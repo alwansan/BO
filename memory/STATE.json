@@ -4698,6 +4698,8 @@
     "liveJniOriginalEngineRetry": "Private JVM switched to SerialGC; rebuild then matching/ABORT pair pending. No gameplay proof or production activation.",
     "liveJniSerialGcResult": "Build50/50; exit-6 at >=1620 frames. SIGSEGV in libjvm during JNI_CreateJavaVM, before TLS event. ABORT run skipped.",
     "javaHostedEngineSharedLinkPending": true,
+    "javaHostedInitialLinkResult": "Failed non-PIC AArch64 relocations in host objects. No engine execution.",
+    "javaHostedPicRetry": "Host sources rebuilding with -fPIC in separate host-pic directory; existing host and gen objects preserved. Shared link result pending.",
     "nativeAdapterLabBuildPending": false,
     "nativeAdapterLabCompiledUnits": 50,
     "nativeAdapterLabRuntimePairPending": false,
