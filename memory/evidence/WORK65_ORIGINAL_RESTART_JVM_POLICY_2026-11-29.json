@@ -1,0 +1,29 @@
+{
+  "date": "2026-11-29",
+  "sourceRevision": "68d1a73",
+  "scope": "private original-engine P1 natural sound construction and menu restart only",
+  "exitCode": 0,
+  "timedOut": false,
+  "minimumRendererFrames": 1800,
+  "nativeSignalMarkers": [],
+  "jniWarnings": 0,
+  "jvmSignalHandlerWarnings": 0,
+  "jvmFatalErrorMarkers": 0,
+  "destroyedMutexWarnings": 0,
+  "jvmFatalReportFiles": 0,
+  "originalRestartQueued": true,
+  "originalRestartRelinkObserved": true,
+  "managerRootScopeObservations": 24,
+  "managerRootGenerationObserved": true,
+  "naturalEmptyToFourAndBindingObserved": true,
+  "ownerReleaseObservations": 0,
+  "lifetimeProven": false,
+  "p2FiringVerified": false,
+  "audioOutputVerified": false,
+  "sharedGameplayVerified": false,
+  "limitations": [
+    "The authored lab exits after original scene removal and relink; this is not full process teardown validation.",
+    "No natural owner release call was witnessed, so independent P2 reservation and release remain unverified.",
+    "Renderer frames, restart and sound observations do not establish Android networked actors or shared campaign gameplay."
+  ]
+}
