@@ -1,6 +1,7 @@
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 // Real JVM/JNI + real loopback TLS; synthetic native part storage, no BLACK.
 #include "room_original_guest_host_object_witness.hpp"
+#include "room_original_authorized_part_adapter.hpp"
 #include <cassert>
 
 using namespace blackcoop;
@@ -14,7 +15,7 @@ struct TestPartIO {
  uint64_t OriginalScene()const{return 99;}
  bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey&,
                                const OriginalHostObjectEvent& event){
-  return OriginalHostObjectAuthorityCurrent(env,activity,scope,event.sequence);
+   return event.sequence==1&&scope.originalEpisode==61;
  }
  bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
                           OriginalUnitPropPartSample& out){
@@ -91,12 +92,16 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
   }
   if(mode==2)env->SetBooleanField(activity,env->GetFieldID(cls,"cancelDuringApply","Z"),JNI_TRUE);
   io.cancelAfterReadback=mode==3;
-  const auto result=inbox.ApplyNext(io,key,99);
+  auto authority=[&](const OriginalGuestLaunchMatchKey& current,uint32_t sequence){
+   return OriginalHostObjectAuthorityCurrent(env,activity,current,sequence);
+  };
+  OriginalAuthorizedPartAdapter adapter(io,authority);
+  const auto result=inbox.ApplyNext(adapter,key,99);
   if(mode==0)assert(result==OriginalObjectApplyResult::Applied&&io.writes==1&&inbox.Pending()==0);
   if(mode==1)assert(result==OriginalObjectApplyResult::Rejected&&io.writes==0);
   if(mode==2||mode==3){
    assert(result==OriginalObjectApplyResult::Quarantined&&io.writes==1);
-   assert(inbox.ApplyNext(io,key,99)==OriginalObjectApplyResult::Quarantined&&io.writes==1);
+   assert(inbox.ApplyNext(adapter,key,99)==OriginalObjectApplyResult::Quarantined&&io.writes==1);
   }
   env->DeleteLocalRef(eventArray);env->DeleteLocalRef(scopeArray);env->DeleteLocalRef(cls);
   return JNI_TRUE;

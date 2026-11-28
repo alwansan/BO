@@ -4686,7 +4686,10 @@
     "localAndroidSourceUnitsPassed": 7,
     "jniPreflightRunId": 46152037974,
     "androidPlatformRunId": 46152037931,
-    "ciLastObserved": "in_progress",
+    "ciLastObserved": "success",
+    "ciVerifiedScenarioCount": 3,
+    "partAuthorityCompositionVerifiedLocally": true,
+    "partAuthorityCompositionOriginalEngineVerified": false,
     "nativeGameplayWriterActivated": false,
     "liveTwoPhonePartApplicationVerified": false,
     "next": "Verify the JNI regression in CI, then compose this authority source with the scoped original-game adapter without enabling unverified writes or JNI under its publication lock. Build a device candidate when there is a concrete integrated test."

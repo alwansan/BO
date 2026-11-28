@@ -1,0 +1,35 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+#pragma once
+#include "room_original_guest_host_object_contract.hpp"
+
+namespace blackcoop {
+// NativeIO owns publication lifetime ONLY within its sample/write methods.
+// Authority may invoke JNI; it must never be invoked under that native lease.
+// This adapter does not enable a writer or establish engine lifetime safety.
+template<class NativeIO,class Authority>
+class OriginalAuthorizedPartAdapter final {
+ NativeIO& native_;
+ Authority& authority_;
+public:
+ OriginalAuthorizedPartAdapter(NativeIO& native,Authority& authority)
+     :native_(native),authority_(authority){}
+ uint64_t OriginalScene()const{return native_.OriginalScene();}
+ bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
+                               const OriginalHostObjectEvent& event){
+  return native_.CurrentOriginalPartEvent(key,event)&&authority_(key,event.sequence);
+ }
+ bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
+                         OriginalUnitPropPartSample& sample){
+  return native_.SampleOriginalPart(key,index,sample);
+ }
+ bool DepleteOriginalPart(const OriginalUnitPropKey& key,
+                          const OriginalUnitPropPartSample& before){
+  return native_.DepleteOriginalPart(key,before);
+ }
+ // This composition deliberately supports parts only, not whole objects.
+ bool ResolveOriginalObject(uint64_t,uint8_t,uint32_t&,uint64_t&){return false;}
+ bool StillOwnsOriginalObject(uint64_t,uint8_t,uint32_t,uint64_t){return false;}
+ bool ApplyOriginalHostState(uint32_t,uint8_t,uint8_t){return false;}
+ bool VerifyOriginalHostState(uint32_t,uint8_t,uint8_t){return false;}
+};
+}
