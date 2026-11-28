@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46169637218 على0e9fa0b: ACTION_CLICK=falseعلىitem_root وprovider-open0؛ ليساستيرادًا. أضيفACTION_FOCUSمعisFocusedثمENTERفقطبعدالتحقق؛ source/runtimeللتغييرالجديدمعلقان. لا تكررتفسيرحقنinputعلىأنهنجاح؛ التاليقراءةfocus/key/provider-openمنالمحاولةالقادمة.
+
 - بدأت [46169637218](https://github.com/alwansan/BO/actions/runs/46169637218) على0e9fa0b معACTION_CLICK؛8اختباراتPythonنجحت، Androidruntimeمعلق وcollectorجارٍ. افحصBO_DOCUMENT_ACCESSIBILITY_CLICK/targetIDثمprovider-openوخروجالمنتقي؛ لااستيرادمننجاحالإجراءوحده.
 
 -46168983764 على41556a7: اختفىNPE وgestureinjected، لكنprovider-open0 والمنتقيلميخرج؛ الصورةمراجعة. intentالأصليOPEN_DOCUMENT/OPENABLE/*/* صحيح. أضيفACTION_CLICKعلىtileمعنتيجةالإجراءوtargetIDفيالدليلالمشفر؛ fallbacktouchفقطعندرفضالإجراء. التالياختبارCI/runtime، لاbootمثبت.

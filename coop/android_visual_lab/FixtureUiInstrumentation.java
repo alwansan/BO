@@ -9,6 +9,7 @@ import android.graphics.Rect;
 import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.List;
@@ -67,10 +68,21 @@ public final class FixtureUiInstrumentation extends Instrumentation {
             boolean clicked=target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
             result.putBoolean("BO_DOCUMENT_ACCESSIBILITY_CLICK",clicked);
             result.putString("BO_DOCUMENT_TARGET_ID",target.getViewIdResourceName());
-            if(!clicked)tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
+            boolean focused=false;
+            if(!clicked){
+                focused=target.performAction(AccessibilityNodeInfo.ACTION_FOCUS);
+                target.refresh();
+                focused=focused&&target.isFocused();
+                result.putBoolean("BO_DOCUMENT_FOCUS_VERIFIED",focused);
+                if(focused){
+                    boolean down=ui.injectInputEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ENTER),true);
+                    boolean up=ui.injectInputEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_ENTER),true);
+                    result.putBoolean("BO_DOCUMENT_KEY_INJECTED",down&&up);
+                }else tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
+            }
             SystemClock.sleep(90);
             AccessibilityNodeInfo after=ui.getRootInActiveWindow();
-            if(!clicked&&after!=null&&picker(after)&&!after.findAccessibilityNodeInfosByText("game.iso").isEmpty())
+            if(!clicked&&!focused&&after!=null&&picker(after)&&!after.findAccessibilityNodeInfosByText("game.iso").isEmpty())
                 tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
             result.putString("BO_DOCUMENT_INPUT","DOCUMENT_GESTURE_INJECTED_NOT_IMPORT_PROOF");
             finish(Activity.RESULT_OK,result);
