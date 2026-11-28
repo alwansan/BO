@@ -4,6 +4,10 @@
 
 ## تشغيل المحول نفسه — معلق
 
+- التشخيص الثاني: exit164/minimum_frames780؛ checkpoints1/2 ترى pending0 poison0 scene-readable0/current0، ثم3/4 ترى pending1 poison0 لكن scene ما زال0/0. إذن المحول رفض قبل writer بسبب غياب المصدر المؤهل عند توقيت الاختبار، لا فشل dequeue أو poison.
+- أضيف PrivateEnsurePartActivity يهيئ ويحتفظ بواجهة TLS على خيط الاختبار مرة، ثم PrivatePropCollisionFrame يرجع للإطارات وينتظر Read+Current الحقيقيين من OriginalModHumanScenes قبل geometry/event. لم يُكتب مخزن مشهد ولم تُحذف بوابة؛ GuestLaunchMatch chronology ما زالت fixture معلنة. prepare في fixture يجدد timestamps للهوية نفسها لدى Java بعد الانتظار، لا original episode جديد.
+- بدأ strict Java compile ثم PIC rebuild/runtime بالتوقيت المعدل؛ النتائج معلقة. لا native runtime قبول أو APK حتى النجاح.
+
 - المحاولة الأولى: build50/50 ثم exit164/minimum_frames780/signals[]؛ TLS event delivered مثبت لكن integrated-applied غائب. غياب علامة2150/2151 في فحص السجل الخاص لا يكفي لتحديد السبب. لا قبول للمسار.
 - أضيفت checkpoints1..4 حول fixture gate/ingest/apply، بقيم pending/poisoned/native-scene-readable/current فقط دون بيانات جزء أو pointers. بدأ rebuild/retry بلا تغيير بوابات الإنتاج؛ النتيجة معلقة. لم يُبنَ APK.
 

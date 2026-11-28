@@ -1,5 +1,7 @@
 ## آخر تحديث Work62 (2026-11-28)
 
+- checkpoints للمحول: inbox1/poison0 لكن native scene readable0/current0؛ الرفض آمن ومحدد. المختبر الآن يهيئ TLS Activity مرة ثم يرجع للإطارات وينتظر OriginalModHumanScenes الحقيقي قبل geometry/event؛ لا حقن مشهد أو تعطيل guard. prepare يجدد Java source timestamps كـfixture. البناء/التشغيل معلقان، default0.
+
 - أول runtime للمحول المدمج فشل exit164/780إطارًا بعد TLS event، بلا applied marker. أضيفت checkpoints1..4: pending/poisoned/native-scene-readable/current فقط؛ لا تخفيف guards. إعادة البناء والتشغيل معلقة. نجاح البديل المختبري لا يثبت هذا المسار.
 
 - بدأ runtime للدالة المدمجة نفسها `ApplyOriginalGuestPartOnFrame` في المحرك الأصلي وJNI/TLS، بمكتبة `private-android-adapter.so`. fixture يهيئ GuestLaunchMatch صراحةً بعد رصد المشهد؛ ليس frontend chronology حقيقيًا ولا هاتفين. يشترط استهلاك inbox بلا poison والهوية/الصحة/collision اللاحقة، والنتيجة معلقة. الإنتاج الافتراضي يبقى0.

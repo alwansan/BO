@@ -36,6 +36,8 @@ public final class PrivatePartAuthorityFixture {
  }
  public int[] prepare(int[] part)throws Exception{
   require(part!=null&&part.length==7);
+  host.observeOriginalStageIdentityFromGameThread(1,0,1);
+  guest.observeOriginalStageIdentityFromGameThread(1,0,1);
   long key=RoomObjectEventWire.propKey(part[0],part[1],part[2]);
   require(host.offerOriginalHostPropDepletionFromGameThread(1,0,1,key,part[3],part[4],part[5],part[6]));
   final int[][] received={null};
