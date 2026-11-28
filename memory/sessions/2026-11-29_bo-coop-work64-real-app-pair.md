@@ -20,6 +20,8 @@
 
 ## القيود والخطوة التالية
 
+متابعة1fc4ed9:29visualtestsPASS. لم يوجدrunنشط عندالتحقق؛dispatch204وبدأ46196707806لتجربةRecentrootresetثمHOST/JOIN/Start. collectorجارٍ، النتيجةمعلقة. هذااختبارpreviewAPKنفسهوليسمنتجco-opمكتمل؛ يجبفصلنجاحالغرفةعنالأجساموالتحكمالمستقلوالتفاعلوالقصة.
+
 بدأ46195329311على882ebc3بعد28visual+3soundtests وdiffcheck وdispatch204؛ collectorجارٍ. querytraceنتيجتهمعلقة.
 
 46194147355على200cc0f: hostbootstrapPASS/nativeimage/menu/appalive، guestpickeremptyroot/runtimeerror. liveROOT_QUERYوDOCUMENT_QUERYيريانfiletrue/1793179648؛ finalrun-asيؤكدنفسالملف. لاCHILD_QUERYمرصود. راجعتAOSPAndroid15DocumentsProvider:BundleoverloadيفوضإلىStringsortoverload؛ أضيفentrylogعندكلاالمسارين وDOCUMENT_RETURNrowsللتفريقبينتعثرrootmetadataوقبلchildcall. streamيحتفظearlywarningsمشفرًاأيضًا. لاguestpermissionsتغييرولاشaredworldادعاء، roomلمتُختبر.

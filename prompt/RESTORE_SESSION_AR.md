@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- المتابعة الحالية: اختباراتvisual29نجحت على1fc4ed9، وتحققنا أن تجاربdualالسابقة مكتملة قبلdispatch204. بدأ [46196707806](https://github.com/alwansan/BO/actions/runs/46196707806) لاختبار إصلاحguestpickerعبرRecent ثمHOST/JOIN/Start. collectorجارٍ؛ لاruntimeنتيجةبعد ولاsharedgameplayمثبت. أول خطوة بعد إشعار اكتماله: افحصbootstrapguestثمdual-summaryوالشاشتين، ولا تكرر التشغيل قبل تحليل الفشل.
 - اكتملbuildالمراقبالموسعexit0وبدأruntimeمحدود120sإلى `/tmp/opencode/work65-root-natural-runtime`؛ النتيجةمعلقة، لاpoll. اقرأaggregate.jsonبعدإشعارالانتهاء.
 - runtime الطبيعي للصوت رصد0→4خانات مستقلة ثمbindingللأربع،3720frames،exit124بسبب المهلة،signals0/JNIwarnings0؛ لاP2fireأوlifetimeمثبت. الدليل الخاص `/tmp/opencode/work65-natural-sound-slots-suphxmty/private-run.log`.
 - مصدر teardown يفرق001417B0فصل الصف مع إبقاءreservation، و001480F0تحريرcollectionالمالك؛ countوmarkerقديبقيانبعدالتحرير. allocationrootالأصلي0xD3F8/caller20BE5B/global2D0D60أضيفإلىledgerالخاص؛ buildالمراقبالموسعجارٍ، ثمشغّلsound_slot_runtime.pyبـallowed-library-dirالخاصبالمضيف. لاSDKgenerationعلىmanagerembedded.
