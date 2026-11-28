@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46168983764 على41556a7: اختفىNPE وgestureinjected، لكنprovider-open0 والمنتقيلميخرج؛ الصورةمراجعة. intentالأصليOPEN_DOCUMENT/OPENABLE/*/* صحيح. أضيفACTION_CLICKعلىtileمعنتيجةالإجراءوtargetIDفيالدليلالمشفر؛ fallbacktouchفقطعندرفضالإجراء. التالياختبارCI/runtime، لاbootمثبت.
+
 - بدأت [46168983764](https://github.com/alwansan/BO/actions/runs/46168983764) على41556a7 بعدنجاح8اختبارات؛ التغييراتوالتسليماتالسابقةمرفوعةعلىexperiment/black-coop. collectorجارٍ؛ Androidcompile/runtimeلإصلاحnullلميثبتبعد. التاليقراءةfailure-stage/stackالمشفر وprovider-open ثمصوراللعبةإنخرجالمنتقي.
 
 - نتيجة46168284489 علىf39d476: instrumentation أعادNullPointerException وprovider-open0؛ لااستيراد أوإقلاع. أضيف null-safe text ومراحلخطأ/stack داخلlogالمشفر؛ سببNPEالدقيقلميثبت بعد. اختبرثمأعدتشغيلالمحاولة؛ الدليل `/tmp/opencode/bo-emulator-visual-46168284489-retry-4kgsoag5/evidence/private`.

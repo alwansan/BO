@@ -4678,7 +4678,8 @@
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
     "runtimeRunId": 46168983764,
     "runtimeSourceRevision": "41556a7",
-    "runtimeStatusLastObserved": "in_progress_null_safe_ui_fixture",
+    "runtimeStatusLastObserved": "failed_picker_remains_after_injected_gesture",
+    "nullSafeUiResult": {"runId": 46168983764, "testedRevision": "41556a7", "instrumentationException": false, "gestureInjected": true, "providerOpenCalls": 0, "nativeImageOpened": false, "nextChange": "Accessibility ACTION_CLICK on document tile with action result and target ID in encrypted evidence"},
     "uiFixtureResult": {"runId": 46168284489, "testedRevision": "f39d476", "providerOpenCalls": 0, "error": "NullPointerException", "nativeImageOpened": false, "nullSafeTextAndFailureStageAdded": true},
     "collectorTransientFailure": "GitHub HTTP502 interrupted first watch; API confirmed run still in_progress; collector restarted for same run without redispatch",
     "pickerActivationResult": {

@@ -64,10 +64,13 @@ public final class FixtureUiInstrumentation extends Instrumentation {
             Rect bounds=new Rect();target.getBoundsInScreen(bounds);
             if(bounds.isEmpty())throw new IllegalStateException("Empty document bounds");
             stage="document-input";
-            tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
+            boolean clicked=target.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+            result.putBoolean("BO_DOCUMENT_ACCESSIBILITY_CLICK",clicked);
+            result.putString("BO_DOCUMENT_TARGET_ID",target.getViewIdResourceName());
+            if(!clicked)tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
             SystemClock.sleep(90);
             AccessibilityNodeInfo after=ui.getRootInActiveWindow();
-            if(after!=null&&picker(after)&&!after.findAccessibilityNodeInfosByText("game.iso").isEmpty())
+            if(!clicked&&after!=null&&picker(after)&&!after.findAccessibilityNodeInfosByText("game.iso").isEmpty())
                 tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
             result.putString("BO_DOCUMENT_INPUT","DOCUMENT_GESTURE_INJECTED_NOT_IMPORT_PROOF");
             finish(Activity.RESULT_OK,result);

@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46168983764 على41556a7: document-input02 يعيدgesture-injected ولااستثناء، provider-open0. راجعت03-runtime02: tilegame.iso1.79GB داخلBLACKLabISO، لميفتح. intentlogيثبتOPEN_DOCUMENT/CATEGORY_OPENABLE/*/*، فلايُفترضdirectorypicker. إضافةACTION_CLICKمباشرعلىaccessibilitytileتسجلbooleanوtargetIDخصوصيًا، وtouchfallbackفقطإنfalse. لاادعاءأنذلكسينجحقبلCI. الدليل `/tmp/opencode/bo-emulator-visual-46168983764-c0ul828x/evidence/private`.
+
 بدأ46168983764 على41556a7 بعد8اختباراتPythonناجحة وdiffcheck وdispatch204. تمpushدونforceبكلالتسليماتالمحليةالسابقة. collectorجارٍ؛ لاAndroidruntimeنتيجةبعد.
 
 اكتمل46168284489 بالفشل الحقيقي: document-input02/03 يعيدانNullPointerException، وREAD_ONLY_DOCUMENT_OPEN0. لاgestureنجاحمثبت ولاimport/nativeboot. فحصالمصدر كشفcontentEqualsعلىgetTextالقابلللـnull؛ صُحح إلىequals(String.valueOf) معحراسui/serviceinfoومرحلةالفشل وstackفيlogcatالمشفر. هذااحتمالسببمصدر، لاstackمثبتمنالتشغيلالقديم. التاليإعادةالتحقق ثمdispatchوالنظرإلىstage/provider-open.
