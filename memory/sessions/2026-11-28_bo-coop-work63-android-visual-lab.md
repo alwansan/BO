@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46174152852على76223b8بعد13tests وdiffcheck وdispatch204. collectorجارٍ؛ إغلاقimportOKومابعدهلميثبتبعد. رسومالعنوانفي46173379103مثبتةبالمراجعة.
+
 **46173379103على15919e0/API35نجحفعليًا:** SAFimport/nativeimage/baselineready/appalive=true، game.isoاختيروأعيدمنDocumentsUI. راجعت03runtime02فتظهررسومBLACKالعربيةالأصليةوشعارالعنوانخلفGameimported/OK، وليستمجردشاشةAndroidأوسواد. CHILD_QUERYfilepresenttrueمرتين، provideropenمرة، nativeimageمرة،FatalSignal0بالفحصالمحدد. السابقrootالفارغغيرمفسرقاطعًا؛ لايُدّعىإصلاحهبتغييرlogging. API35أبقىpreviewAPKنفسهحيًافيهذهالمحاولة، بينماAPI30انهارtranslation؛ ليسضمانتوافقعام.
 
 أضيفإغلاقرسالةGameimportedبالتحقّقمنandroid:id/alertTitle+النص+packageاللعبةثمOK، فيimportloopوruntimewait. regressionيرفضحزمةأخرىوعنوانDeletefiles. التاليالشاشةالتاليةوالمرحلةالأصلية، لاsharedgameplayأومهمةمُثبتةبعد. privateevidence `/tmp/opencode/bo-emulator-visual-46173379103-ohoji_vz/evidence/private`.
