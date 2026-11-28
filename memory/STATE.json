@@ -4679,6 +4679,7 @@
     "runtimeRunId": 46190153744,
     "runtimeSourceRevision": "f866640",
     "runtimeStatusLastObserved": "success_original_first_level_first_person_pixels_and_live_probe_verified",
+    "realAppPairWork64": {"date": "2026-11-29", "implemented": true, "localTestsPassed": 27, "runtimePending": true, "transport": "guest adb reverse24872 -> runner forward24873 -> host24872", "scope": "real APK UI room and Start chronology; no shared gameplay claim", "nativeP2BlockerReviewed": "Original audio entry publication and independent ownership unresolved; production actor and pad gates remain disabled"},
     "firstLevelVisualResult": {
       "verifiedOn": "2026-11-29",
       "runId": 46190153744,

@@ -363,10 +363,11 @@ def run(args):
                     summary.setdefault("mission_intro_skip_attempts_not_loaded", []).append(step)
                 if intro.total_skips >= 2 or not safe:
                     break
+        menu_only = args.stop_at_menu and summary.get("original_menu_ocr_observed_not_gameplay", False)
         recording = subprocess.Popen(
-            ["adb", "-s", args.serial, "shell", "screenrecord", "--time-limit", "60",
+            ["adb", "-s", args.serial, "shell", "screenrecord", "--time-limit", "1" if menu_only else "60",
              "/sdcard/bo-visual.mp4"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for step in range(8):
+        for step in range(0 if menu_only else 8):
             if step == 4:
                 recording.wait(timeout=15)
                 recording = subprocess.Popen(
@@ -459,6 +460,7 @@ if __name__ == "__main__":
     parser.add_argument("--reduced-emulator-display", action="store_true")
     parser.add_argument("--smart-startup", action="store_true")
     parser.add_argument("--open-first-mission", action="store_true")
+    parser.add_argument("--stop-at-menu", action="store_true")
     parser.add_argument("--emulator-root-fixture", action="store_true",
                         help="Explicitly allow adb root on disposable emulator only for data provisioning")
     for name in ("apk", "iso", "private", "summary"):

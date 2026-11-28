@@ -1,0 +1,210 @@
+"""Two real app instances: ordinary UI, explicit adb transport, encrypted evidence."""
+# Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+import argparse
+import concurrent.futures
+import json
+import os
+from pathlib import Path
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+from pair_network import cleanup_commands, forwarding_commands
+from runner import png_size, require_emulator_fixture, select_target
+
+
+def phrase_target(tsv, phrase):
+    import csv
+    import io
+    lines = {}
+    for row in csv.DictReader(io.StringIO(tsv), delimiter="\t"):
+        if float(row.get("conf", -1)) < 50:
+            continue
+        key = tuple(row.get(k) for k in ("block_num", "par_num", "line_num"))
+        lines.setdefault(key, []).append(row)
+    wanted = phrase.casefold().split()
+    for rows in lines.values():
+        words = [r.get("text", "").casefold().strip("\u200e\u200f ") for r in rows]
+        for start in range(len(words) - len(wanted) + 1):
+            if words[start:start + len(wanted)] != wanted:
+                continue
+            matched = rows[start:start + len(wanted)]
+            x0 = min(int(r["left"]) for r in matched)
+            y0 = min(int(r["top"]) for r in matched)
+            x1 = max(int(r["left"]) + int(r["width"]) for r in matched)
+            y1 = max(int(r["top"]) + int(r["height"]) for r in matched)
+            return (x0 + x1) // 2, (y0 + y1) // 2
+    return None
+
+
+class Device:
+    def __init__(self, serial, package, private):
+        self.serial, self.package, self.private = serial, package, private
+        private.mkdir(parents=True, exist_ok=True)
+        self.index = 0
+
+    def adb(self, *args, check=True):
+        result = subprocess.run(["adb", "-s", self.serial, *args],
+                                capture_output=True, timeout=60)
+        if check and result.returncode:
+            (self.private / "adb-error.txt").write_bytes(result.stdout + result.stderr)
+            raise RuntimeError("ADB command failed; private evidence retained")
+        return result.stdout
+
+    def capture(self, stage):
+        self.index += 1
+        name = f"{self.index:02d}-{stage}"
+        image = self.private / (name + ".png")
+        data = self.adb("exec-out", "screencap", "-p")
+        png_size(data)
+        image.write_bytes(data)
+        self.adb("shell", "uiautomator", "dump", "/sdcard/bo-pair.xml", check=False)
+        xml = self.adb("exec-out", "cat", "/sdcard/bo-pair.xml")
+        (self.private / (name + ".xml")).write_bytes(xml)
+        return image, xml
+
+    def press(self, target):
+        x, y = map(str, target)
+        self.adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
+
+    def xml_press(self, xml, labels):
+        target = select_target(xml, set(labels), {self.package})
+        if target:
+            self.press(target)
+            return True
+        return False
+
+    def open_overlay(self, role):
+        for _ in range(10):
+            image, xml = self.capture("open-room")
+            if any(n.get("package") == self.package
+                   and n.get("text") == "حالة الاتصال" for n in ET.fromstring(xml).iter("node")):
+                return
+            nodes = list(ET.fromstring(xml).iter("node"))
+            if (not any(n.get("package") == self.package for n in nodes)
+                    or any(n.get("resource-id") == "android:id/alertTitle" for n in nodes)):
+                raise RuntimeError("Foreign window or modal blocks native room navigation")
+            result = subprocess.run(
+                ["tesseract", str(image), "stdout", "-l", "eng+ara", "--psm", "11", "tsv"],
+                env=dict(os.environ, OMP_THREAD_LIMIT="1"),
+                capture_output=True, timeout=15, check=True)
+            (image.with_suffix(".tsv")).write_bytes(result.stdout)
+            text = result.stdout.decode(errors="replace")
+            # Native original menu first, then its HOST/JOIN row.
+            target = phrase_target(text, "HOST ROOM" if role == "host" else "JOIN ROOM")
+            if target is None:
+                target = phrase_target(text, "CO-OP")
+            if target:
+                self.press(target)
+            time.sleep(3)
+        raise RuntimeError("Native room overlay not reached")
+
+    def wait_text(self, token):
+        for _ in range(12):
+            _, xml = self.capture("room-status")
+            text = " ".join(n.get("text", "") for n in ET.fromstring(xml).iter("node")
+                            if n.get("package") == self.package)
+            if token in text:
+                return xml
+            time.sleep(2)
+        raise RuntimeError("Expected room phase not observed")
+
+
+def run(args):
+    args.private.mkdir(parents=True, exist_ok=False)
+    host = Device(args.host_serial, args.package, args.private / "host-pair")
+    guest = Device(args.guest_serial, args.package, args.private / "guest-pair")
+    summary = {"scope": "two-emulator real app room and Start chronology; not shared gameplay",
+               "room_joined": False, "host_start_pressed": False, "shared_gameplay_verified": False,
+               "error": None}
+    installed = []
+    try:
+        commands = forwarding_commands(host.serial, guest.serial)
+        for device in (host, guest):
+            require_emulator_fixture(device.serial, device.adb("shell", "getprop", "ro.kernel.qemu"))
+        def bootstrap(device):
+            output = args.private / ("bootstrap-" + ("host" if device is host else "guest"))
+            report = args.private / (output.name + ".json")
+            cmd = ["python3", str(Path(__file__).with_name("runner.py")),
+                   "--serial", device.serial, "--package", args.package,
+                   "--apk", str(args.apk), "--iso", str(args.iso), "--iso-mode", "fixture-provider",
+                   "--fixture-apk", str(args.fixture_apk), "--smart-startup", "--stop-at-menu",
+                   "--reduced-emulator-display", "--private", str(output), "--summary", str(report)]
+            with (args.private / (output.name + "-runner.txt")).open("wb") as log:
+                subprocess.run(cmd, stdout=log, stderr=log, timeout=900, check=True)
+            return json.loads(report.read_text())
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            results = list(pool.map(bootstrap, (host, guest)))
+        summary["both_native_images_opened"] = all(r.get("native_image_opened") for r in results)
+        if not all(r.get("original_menu_ocr_observed_not_gameplay") for r in results):
+            raise RuntimeError("Both original menus required before pair UI")
+        for command in commands:
+            subprocess.run(command, capture_output=True, timeout=30, check=True)
+            installed.append(command)
+        summary["explicit_loopback_forwarding_installed"] = True
+        host.open_overlay("host")
+        _, xml = host.capture("host-create")
+        if not host.xml_press(xml, {"بدء الاستضافة"}):
+            raise RuntimeError("Host create button not visible")
+        host.wait_text("HOSTING")
+        guest.open_overlay("guest")
+        _, xml = guest.capture("guest-manual")
+        if not guest.xml_press(xml, {"اتصال يدوي عند الحاجة"}):
+            raise RuntimeError("Manual join button not visible")
+        time.sleep(1)
+        _, xml = guest.capture("guest-address")
+        fields = [n for n in ET.fromstring(xml).iter("node")
+                  if n.get("package") == args.package and n.get("class") == "android.widget.EditText"]
+        if not fields:
+            raise RuntimeError("Join address field not visible")
+        field = fields[-1]
+        # Input is a fixed local test endpoint, never a public address or a credential.
+        target = select_target(ET.tostring(field), {field.get("text", ""), field.get("content-desc", "")},
+                               {args.package})
+        if target is None:
+            raise RuntimeError("Join address bounds invalid")
+        guest.press(target)
+        guest.adb("shell", "input", "text", "127.0.0.1")
+        guest.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        _, xml = guest.capture("guest-join")
+        if not guest.xml_press(xml, {"انضمام"}):
+            raise RuntimeError("Join action not visible")
+        guest.wait_text("JOINED")
+        host.wait_text("2/4")
+        summary["room_joined"] = True
+        _, xml = host.capture("host-start")
+        labels = {n.get("text", "") for n in ET.fromstring(xml).iter("node")
+                  if n.get("package") == args.package and n.get("text", "").startswith("START")
+                  and n.get("enabled") == "true"}
+        if not labels or not host.xml_press(xml, labels):
+            raise RuntimeError("Host Start not enabled/visible")
+        summary["host_start_pressed"] = True
+        for _ in range(8):
+            time.sleep(15)
+            host.capture("after-start")
+            guest.capture("after-start")
+    except Exception as error:
+        summary["error"] = type(error).__name__
+        (args.private / "failure-stage.txt").write_text(str(error))
+    finally:
+        for device in (host, guest):
+            (device.private / "logcat.txt").write_bytes(device.adb("logcat", "-d", check=False))
+            (device.private / "crash.txt").write_bytes(device.adb("logcat", "-d", "-b", "crash", check=False))
+            device.adb("pull", "/sdcard/Download/Games/cl/black log/logs",
+                       str(device.private / "automatic-logs"), check=False)
+        if installed:
+            for command in cleanup_commands(host.serial, guest.serial):
+                subprocess.run(command, capture_output=True, timeout=30, check=False)
+        args.summary.write_text(json.dumps(summary, indent=2) + "\n")
+        print(json.dumps(summary))
+    return 1 if summary["error"] else 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host-serial", default="emulator-5554")
+    parser.add_argument("--guest-serial", default="emulator-5556")
+    parser.add_argument("--package", default="org.bocoop.black.roomnet")
+    for key in ("apk", "iso", "fixture-apk", "private", "summary"):
+        parser.add_argument("--" + key, type=Path, required=True)
+    raise SystemExit(run(parser.parse_args()))

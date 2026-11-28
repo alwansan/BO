@@ -1764,3 +1764,9 @@ APK44876183662SUCCESS؛artifact14696342069 نُزلوفُحصhash. راجع memo
 اكتشفنا portingpete/Black-2006-Recomp@b2512fafd3e181e4febfb298f297245b845ef628،LICENSE MIT قرئ. راجع docs/REFERENCE_BLACK_PC_COOP_AR.md؛PC split-screen لديه player-context وpuppets لكنAIلايستهدفP2 بعد،وليسAndroid/network coop. لا نقل أعمىلـslotcopy؛+250عضويةالمجموعةيحتاجحماية. أداةBOالأصليةmodel_inventory.pyقرأَت271ملفاًمحلياًو4286MODEL،76مرشحbodyبـ10keysفريدة؛protagonistغيرمثبت.3اختباراتحدودوتصنيفPASS،لاgeometry/أصولمصدرة. نتائجآمنةفيOWNER-MODEL-CANDIDATES-20261121.json. تبقىخطةactualactor/control/AI/story،ولاStartوهمي.
 
 FactoryAPK run44944691802 على96413485bdde48981c7000ff9f9ff6019740fa7b:coreنجحوالـgeneratedABIguardنجحوبناءARM64قيدالتجميعوقتكتابةهذاالتحديث. لا تطلبهاتفاًحتىنجاحartifactوفحصه.
+## Work64 — المنتج بعد أول مرحلة مرئية (2026-11-29)
+
+1. اختبار تطبيقين فعليين على محاكيين معforward/reverseصريح، والضغط علىHOST/JOIN/STARTمنالواجهة؛ اجمعchronologyوصورالطرفين، ولا تسمِّ الاتصال عالمًا مشتركًا.
+2. حل نشر وملكيةجداولaudioP2(Work53)، ثمموفرscene-ownedلـsetup/update/retirement؛ أبقِpadfalseحتىالدليل.
+3. استكمالABORT/reloadلمحولWork62بالجسمالمدمجوالـActivityالحقيقية، ثمNPC/الأهدافوتقدمstory. أي نجاحمحاكياتقديمAPKلايثبتالكودالجديد.
+4. مرحلةقبولواحدةمهمةعلىالهاتفينبعدأجساممرئيةوحركة/سلاحمستقلينوعالممشتركأصلي، لاسلسلةتجاربجزئية.

@@ -1,0 +1,23 @@
+# Work64 — تطبيقان حقيقيان وربط صريح بين محاكيين
+
+## الهدف
+
+بعد إثبات المرحلة الأصلية بصريًا في46190153744، طلب المالك مواصلة المنتج الرئيسي: بشر مرئيون في عالم واحد وإكمال القصة. لا تكفي إضافة مختبر أو نجاحTLS؛ يحافظ هذا العمل على فصل الأدلة.
+
+## التنفيذ
+
+- `boot_guest.sh` ينشئAVDثانيًا/API35علىemulator-5556 بذاكرة2GiB ومعالجين وpartition8GiB، بلاroot أوتغييرSELinux.
+- `pair_network.py`: guestlocalhost24872→adb reverse→runnerlocalhost24873→adb forward→hostemulator24872. لا افتراضbroadcastبينNATs. serialانمختلفانemulator-only، no-rebind، cleanupللقاعدتين المحددتين.
+- `dual_runner.py` يجهز التطبيقين الحقيقيين بالتوازي وبـSAF نفسه؛ `--stop-at-menu` يمنع انتظار4دقائق ثمattractmovie قبل فتح الغرفة. OCRينقرCOOPثمHOST/JOINROOM فقط ضمنnativeappبلاحوار. HOST/JOINعبرالواجهةالأصلية، manualaddressثابت127.0.0.1لتجربةADBالمعزولة. يتطلبJOINEDوعرض2/4علىالمضيفقبلSTARTمفعّل. يلتقطحالةالطرفينبعدStart، لايفترضloadedأوsharedworld.
+- workflowيدعم`lab_mode=dual`اختياريًا؛ baselineيبقىافتراضيًا. كلاالمسارينrawمشفرانفقط. لم يُعدَّلAPKاللعبةأوISOأوالحفظ.
+-27اختبارPythonنجحت، shellsyntaxلكلاالسكربتين وpy_compile وdiffcheckنجحت. runtimeالتطبيقينلميثبتبعدالدفع/dispatch.
+
+## المراجعة الأصلية الموازية
+
+مراجعةread-onlyمنوكيلexploreحددتproductionP2مايزالpassiveفي`room_original_post_frame_witness.hpp:380–435` وpadactivationfalse/falseفيprepare. المساعداتOriginalSetupKernelIO/OriginalHumanUpdateTickموجودةلكنليستscene-ownedproviderمنتجًا.
+
+أحدثaudioevidenceWork53: زنادP2تعطل001416D0، entriesفارغة؛ 001480F0→001417B0تحميل/نشر، entriesتوجدخارج0x290row/backingوملكيتهاوتوقيتنشرهاغيرمحسومين. تجاهلالقراءةالفارغةنقلالفشلإلى000BC860وليسإصلاحًا. التاليأدلةنشرoriginalaudioوالملكيةقبلتفعيلprovider؛ لاskipللأصواتأوAIتعديللإظهارنجاحزائف.
+
+## القيود والخطوة التالية
+
+زوجالمحاكياتيفحصAPKpreviewالقديم، فلايُثبتWork62أوممثلP2الجديد. اقرأدليلroom/StartالحقيقيثمحددعائقActivity/nativechronology. بالتوازيأكملالصوت/موفرP2قبلتفعيلpadgates، ثمsharedparts/NPC/objectivesوبكسلاتالأجسام. لاAPKقبولأوطلبهاتفجزئي.

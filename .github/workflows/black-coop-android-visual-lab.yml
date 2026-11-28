@@ -5,6 +5,12 @@ on:
     paths: ['.github/workflows/black-coop-android-visual-lab.yml']
   workflow_dispatch:
     inputs:
+      lab_mode:
+        description: One-emulator baseline or two real app instances with explicit loopback forwarding
+        required: true
+        default: baseline
+        type: choice
+        options: [baseline, dual]
       apk_run:
         description: Successful encrypted APK build run (baseline, not acceptance)
         required: true
@@ -30,9 +36,10 @@ concurrency:
 jobs:
   baseline:
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     env:
       ISO_MODE: ${{ inputs.iso_mode || 'fixture-provider' }}
+      LAB_MODE: ${{ inputs.lab_mode || 'dual' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -115,7 +122,7 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p "$RUNNER_TEMP/black-visual"
-            python3 coop/android_visual_lab/runner.py --apk "$RUNNER_TEMP/black-visual/test.apk" --iso "$RUNNER_TEMP/black-visual/game.iso" --iso-mode "$ISO_MODE" --fixture-apk "$RUNNER_TEMP/black-visual/fixture.apk" --smart-startup --open-first-mission --reduced-emulator-display --private "$RUNNER_TEMP/black-visual/raw" --summary "$RUNNER_TEMP/black-visual/summary.json"
+            bash coop/android_visual_lab/run_visual.sh
       - name: Encrypt private evidence even after failure
         if: always()
         shell: bash
