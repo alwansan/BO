@@ -207,6 +207,8 @@ def run(args):
             if device_digest != digest:
                 raise ValueError("Document fixture ISO mismatch")
             summary["document_provider_copy_verified"] = True
+            from picker_reset import reset_emulator_picker
+            summary["emulator_picker_packages_reset"] = reset_emulator_picker(adb, args.serial)
         else:
             adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
         provider_log = (private / "provider-live-log.txt").open("wb")
