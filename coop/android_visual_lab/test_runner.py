@@ -3,10 +3,14 @@ import struct
 import unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from runner import contains_package, immersive_confirmation_target, import_confirmation_target, picker_document_visible, png_size, require_emulator_fixture, select_target
+from runner import contains_package, immersive_confirmation_target, import_confirmation_target, picker_document_visible, png_size, provider_drawer_target, require_emulator_fixture, select_target
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def test_provider_selection_does_not_tap_toolbar_or_breadcrumb(self):
+        xml = '<hierarchy><node package="picker" resource-id="picker:id/breadcrumb_text" text="BLACK Lab ISO" bounds="[1,2][3,4]"/><node package="picker" resource-id="android:id/title" text="BLACK Lab ISO" bounds="[10,20][30,40]"/></hierarchy>'
+        self.assertEqual(provider_drawer_target(xml, {"picker"}), (20, 30))
+        self.assertIsNone(provider_drawer_target(xml.replace("android:id/title", "picker:id/toolbar"), {"picker"}))
     def test_import_ok_requires_current_test_app_title(self):
         xml = '<hierarchy><node package="game" resource-id="android:id/alertTitle" text="Game imported"/><node package="game" text="OK" bounds="[10,20][30,40]"/></hierarchy>'
         self.assertEqual(import_confirmation_target(xml, "game"), (20, 30))

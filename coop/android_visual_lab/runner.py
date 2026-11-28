@@ -71,6 +71,15 @@ def import_confirmation_target(xml, package):
     return select_target(xml, {"OK"}, {package})
 
 
+def provider_drawer_target(xml, packages):
+    root = ET.fromstring(xml)
+    for node in root.iter("node"):
+        if (node.get("package") in packages and node.get("text") == "BLACK Lab ISO"
+                and node.get("resource-id", "").endswith(":id/title")):
+            return select_target(ET.tostring(node), {"BLACK Lab ISO"}, packages)
+    return None
+
+
 def run(args):
     private = args.private.resolve()
     private.mkdir(parents=True, exist_ok=False)
@@ -195,7 +204,8 @@ def run(args):
         permission_packages = {"com.android.permissioncontroller",
                                "com.google.android.permissioncontroller"}
         picker_packages = {"com.android.documentsui", "com.google.android.documentsui"}
-        for step in range(10):
+        provider_reopens = 0
+        for step in range(16):
             confirmation = immersive_confirmation_target(xml)
             imported = import_confirmation_target(xml, args.package)
             if imported:
@@ -229,11 +239,15 @@ def run(args):
                     else:
                         adb("shell", "input", "keyevent", "KEYCODE_ENTER")
                         summary["picker_enter_activation_attempted"] = True
-            elif args.iso_mode == "fixture-provider" and tap(xml, {"BLACK Lab ISO"}, picker_packages):
-                pass
+            elif args.iso_mode == "fixture-provider" and provider_drawer_target(xml, picker_packages):
+                target = provider_drawer_target(xml, picker_packages)
+                adb("shell", "input", "touchscreen", "tap", *map(str, target))
             elif args.iso_mode == "fixture-provider" and tap(
                     xml, {"Show roots", "Show navigation drawer"}, picker_packages):
-                pass
+                provider_reopens += 1
+                if provider_reopens > 2:
+                    summary["provider_empty_root_recovery_exhausted"] = True
+                    break
             elif tap(xml, {"Downloads", "التنزيلات", "الملفات التي تم تنزيلها"},
                      picker_packages):
                 pass

@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46176451820على10472bbتوقفقبلsmartstartup: منتقيrootفارغ، ISOموجودبنهايةrun. XMLكشفgenericBLACKLabISOيطابقbreadcrumb/toolbar؛ قُيّدselectorبـ:id/titleللdrawerمعإعادةفتحواحدةمحدودة. التاليCIثمsmartstartupOCR/actions؛ لاتعتبرفشلالمنتقيفشلالتخطي.
+
 - اكتملالسابق46175867057علىa7e0b21بنجاح:960x540، فيديوlate60.44sولاFatalSignal؛ الصورةالنهائيةعنوانBLACKوسطرالتعريبينتظرالنقرة. هذهالمحاولةقبلsmartstartupولاتختبره. لاdispatchمكرر؛ انتظر46176451820على10472bb/collectorالجاري.
 
 - بدأت [46176451820](https://github.com/alwansan/BO/actions/runs/46176451820) على10472bbبـsmart-startupحسبفيديوالمالك؛15اختبارًانجحت وcollectorجارٍ. التاليstartupOCR/actionsوالصورلمعرفةبلوغالmenuبلااختياراتعشوائية. reloadمحفوظكتوجيهوليسمفعّلًاقبلstage.
