@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ retry [46164486725](https://github.com/alwansan/BO/actions/runs/46164486725) على `c66b316` بوضعapp-external، آخر حالةin_progress. watcher محلي بحد40دقيقة سيحفظ ciphertext ويفك الدليل في `/tmp/opencode/bo-emulator-visual-46164486725-*/private`. لا نتائج جديدة قبل completion/مراجعة الصور.
+
 - run46163536547 انتهى workflow success وأنتج14PNG وvideo وlogs مشفرة؛ نُزلت وفُكت محليًا إلى `/tmp/opencode/bo-emulator-visual-46163536547-t0w9riob/private`.
 - راجعت 01-launch.png: شاشة BLACK التجريبية Choose ISO فعلية landscape1920×1080. راجعت03-runtime-02.png: DocumentsUI Recent portrait1080×1920 معgame.iso1.79GB. XML يؤكد المنتقي ما زال مفتوحًا. لذلك iso_filename_selected=true كان مجرد tap، لا استيراد أو game boot.
 - ABIlist يتضمن ARM64/native bridge libndk_translation.so، APKثبت وapp process موجود. لا FATAL EXCEPTION في logcat المفحوص، لكن لا دليل native image open أو game pixels. system SecurityException/FileNotFound لم تُنسب للعبة؛ لا تعميم.

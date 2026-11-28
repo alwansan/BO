@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأ [المحاولة46164486725](https://github.com/alwansan/BO/actions/runs/46164486725) على `c66b316` بوضع app-external، جارٍ. watcher سيحمّل ويفك الدليل خصوصيًا. التشغيل الأول انتهى في المنتقي لا اللعبة؛ لا تصفه boot/graphics نجاحًا.
+
 - run46163536547 workflowنجح لكن **الصور تثبت توقفه في DocumentsUI لا اللعبة**؛14صورة وفيديو/logs مفكوكة خصوصيًا في `/tmp/opencode/bo-emulator-visual-46163536547-t0w9riob/private`. ARM64 bridge موجود وAPKثبت، لا image/graphics مثبت. أصلح runner ليرفض picker-stall/native-image-not-open، وأضيف app-external ISO fixture مع SHA داخل الجهاز، منفصل عن SAF.4tests وreplayXML نجحت؛ ادفع workflow لبدء المحاولة التالية.
 
 - بدأ [visual emulator46163536547](https://github.com/alwansan/BO/actions/runs/46163536547) على `fa10348`، جارٍ. ISO manifest39part/1793179648B/SHAf6d15… مطابق للمسار المقصود؛ job يتحقق bytes/hash/XBE فعليًا. watcher محلي سيحمّل ciphertext ويفك الصور خصوصيًا عند اكتماله. لا boot/graphics أو محاكيين مثبتين بعد.

@@ -4676,9 +4676,9 @@
     "emulatorVisualWorkflowImplemented": true,
     "runnerUnitTestsPassed": 3,
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
-    "runtimeRunId": 46163536547,
-    "runtimeSourceRevision": "fa10348",
-    "runtimeStatusLastObserved": "completed_success_but_picker_stalled",
+    "runtimeRunId": 46164486725,
+    "runtimeSourceRevision": "c66b316",
+    "runtimeStatusLastObserved": "in_progress_app_external_retry",
     "firstVisualBaseline": {
       "runId": 46163536547,
       "apkInstalled": true,
