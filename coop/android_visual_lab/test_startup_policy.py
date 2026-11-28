@@ -4,6 +4,15 @@ from startup_policy import StartupPolicy, first_mission_target, normal_difficult
 
 
 class StartupTests(unittest.TestCase):
+    def test_persistent_title_retries_once_after_three_seconds(self):
+        p = StartupPolicy()
+        def title(t):
+            return p.action(t, title=True, menu=False, safe=True)
+        self.assertEqual(title(0), "title_tap")
+        self.assertIsNone(title(2))
+        self.assertEqual(title(3), "title_tap")
+        self.assertIsNone(title(9))
+        self.assertIsNone(title(30))
     def test_difficulty_requires_heading_and_single_normal_label(self):
         text = "text\tconf\tleft\ttop\twidth\theight\nاختيار\t90\t1\t1\t10\t10\nمستوى\t90\t12\t1\t10\t10\nالصعوبة\t90\t24\t1\t10\t10\nعادي\t90\t40\t50\t20\t10\n"
         self.assertEqual(normal_difficulty_target(text), (50, 55))

@@ -48,6 +48,7 @@ class StartupPolicy:
         self.intro_seen_at = None
         self.title_pressed = False
         self.total_skips = 0
+        self.title_attempts = 0
 
     def action(self, now, *, title, menu, safe, cinematic=False):
         if self.done:
@@ -55,8 +56,10 @@ class StartupPolicy:
         if menu or not safe:
             self.done = True
             return None
-        if title and not self.title_pressed:
+        if title and self.title_attempts < 2 and (
+                not self.title_pressed or now - self.last_tap_at >= 3):
             self.title_pressed = True
+            self.title_attempts += 1
             self.title_tapped_at = self.last_tap_at = now
             self.intro_seen_at = None
             self.skips = 0

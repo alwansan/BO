@@ -306,6 +306,9 @@ def run(args):
                     # no coordinate motion, repeats or original memory writes.
                     adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
                     summary.setdefault("startup_actions", []).append(action)
+                    summary.setdefault("startup_action_observations", []).append({
+                        "frame": step, "action": action, "monotonic_seconds": round(time.monotonic(), 3),
+                        "title": title, "cinematic": cinematic, "menu": menu})
                 if policy.done:
                     if (menu and safe and args.open_first_mission
                             and not summary.get("first_mission_menu_item_pressed_not_loaded")):
