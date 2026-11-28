@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46183073784علىe6bd235بعد20tests وdiffcheck؛ collectorجارٍ. dependencyfix/runtimeنتيجتهمعلقة.
+
 46182520456على272eeaa: nativeimageنجحلكنstartup00/TSVثمFileNotFoundError؛ ffmpegالذيأضيفللـglyphلميثبتفيworkflowapt(كانمحليًامتاحًا). أضيفffmpegمعversioncheckقبلownerinputs، وOSErrorفيOCR/cinematicclassificationيمنعالنقرغيرالمصنفويواصلruntimeobservation. لااستنتاجعناللعبةمنfixturedependency، ولاintro/menuselectionاختُبرهذهالمرة.
 
 بدأ46182520456على272eeaaبعد20tests وdiffcheck وdispatch204؛ collectorجارٍ. introoverlaydetectionruntimeنتيجتهمعلقة.

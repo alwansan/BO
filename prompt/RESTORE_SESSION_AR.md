@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46183073784](https://github.com/alwansan/BO/actions/runs/46183073784) علىe6bd235بعد20tests؛ ffmpegdependencyصريح، collectorجارٍ. التاليglyph/intro/menu/بدءالمهمة، لاstageمثبتبعد.
+
 -46182520456على272eeaaتوقفFileNotFoundErrorبعدstartup00: ffmpegغيرمثبتفيActions، لاخلللعبةأوفشلتخطي. أضيفaptffmpeg/versioncheckقبلISOوOSErrorfailclosedللتصنيفمعاستمرارالرصد. التاليCIللـdependencyثمintro/menu/missionselector؛ لاstageمثبت.
 
 - بدأت [46182520456](https://github.com/alwansan/BO/actions/runs/46182520456) على272eeaaبعد20testsومعايرةpauseعلىصورفعلية؛ collectorجارٍ. التاليmenu/firstmissionselectionومابعدها، لامرحلةمثبتةبعد.
