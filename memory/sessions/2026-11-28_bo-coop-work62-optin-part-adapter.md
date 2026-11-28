@@ -4,6 +4,10 @@
 
 ## تشغيل المحول نفسه — معلق
 
+- نتيجة trace: timeout124/minimum_frames3420؛ STOCK_SCENE_READBACK أولًا `[1,1,1,0,0,0]` ثم `[1,0,1,1,0,0]` مرتين: episode/core-stream/player stability موجودة، resource pair لم يبق صالحًا قبل source-match النهائي. لا تثبت أن TLS هو السبب الوحيد.
+- غُيّر fixture في integrated mode فقط إلى state machine `advance()` بين الإطارات (host→join→ticket→attest→commit) بدل انتظار sockets داخل constructor. crypto/keystore/class warming قبل engine main على Java launcher thread، ثم RoomSession bind/advance على خيط اللعبة. لا تعديل أوقات freshness أو native source gates. السلوك القديم غير integrated محفوظ.
+- بدأ strict Java compile ثم PIC rebuild/runtime بهذه التجهيزات؛ النتيجة معلقة. frontend chronology و30observations للضيف ما زالا fixture معلنة، ولا APK أو shared world.
+
 - إعادة التوقيت: build50/50، timeout124/minimum_frames5220/signals[]، lifecycle2130/2131 وcontrols متاحة لكن لا geometry/event لأن انتظار NativeModHumanScene لم ينته. لا نجاح؛ هذا يرفض فرضية تأخير TLS وحده.
 - فُعّل STOCK_SCENE_READBACK المقتصر على ست booleans في نسخة eye witness الخاصة عند integrated flag أيضًا، مع عينات1/100/140 حتى لو runningfalse؛ لا تعديل qualification. parser يضم هذه العلامة. بدأ rebuild/run trace، والنتيجة معلقة. لا timeout أطول كبديل للدليل ولا حقن OriginalModHumanScenes.
 

@@ -1,5 +1,7 @@
 ## آخر تحديث Work62 (2026-11-28)
 
+- trace تأهيل المشهد: timeout124/3420إطارًا، core/stream/player ثابتة لكن resource pair انتهى قبل look-source match. fixture TLS المتزامن مشتبه بتأخير الإطارات، غير محسوم. حُوّل integrated fixture إلى advance بين الإطارات وwarm crypto/class قبل engine start؛ لا تغيير freshness/guards. strict Java ثم runtime معلقان.
+
 - انتظار المصدر الحقيقي انتهى timeout124/5220إطارًا دون geometry/event؛ لا runtime نجاح. فُعّل trace ستة booleans لسلسلة eye/core/stream/resource/stability في المختبر دون تغيير guards؛ rebuild/run معلق. التالي تحديد سبب عدم تأهيل المصدر، لا زيادة timeout أو حقن scene.
 
 - checkpoints للمحول: inbox1/poison0 لكن native scene readable0/current0؛ الرفض آمن ومحدد. المختبر الآن يهيئ TLS Activity مرة ثم يرجع للإطارات وينتظر OriginalModHumanScenes الحقيقي قبل geometry/event؛ لا حقن مشهد أو تعطيل guard. prepare يجدد Java source timestamps كـfixture. البناء/التشغيل معلقان، default0.

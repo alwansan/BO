@@ -7,7 +7,15 @@ import javax.net.ssl.SSLContext;
 /** Private native-engine trial: real room, original scene sampled by caller. */
 public final class PrivatePartAuthorityFixture {
  private final RoomSession host=RoomSession.create(),guest=RoomSession.create();
- private final RoomStoryWire.Ticket ticket;
+ private RoomStoryWire.Ticket ticket;
+ private int phase;
+ private static SSLContext cachedTls;
+ private static byte[] cachedPin;
+ public static void warm()throws Exception{
+  Path identity=Path.of(System.getenv("BO_HEADLESS_CONTROL_TEST_IDENTITY"));
+  cachedTls=TlsRoomTest.host(identity);
+  cachedPin=TlsRoomTest.fingerprint(identity);
+ }
  private interface Check {boolean ready()throws Exception;}
  private static void require(boolean value){if(!value)throw new AssertionError("Private part scope");}
  private static void until(Check check)throws Exception{
@@ -16,9 +24,10 @@ public final class PrivatePartAuthorityFixture {
  }
  public PrivatePartAuthorityFixture()throws Exception{
   Path identity=Path.of(System.getenv("BO_HEADLESS_CONTROL_TEST_IDENTITY"));
-  SSLContext tls=TlsRoomTest.host(identity);
-  byte[] pin=TlsRoomTest.fingerprint(identity);
+  SSLContext tls=cachedTls!=null?cachedTls:TlsRoomTest.host(identity);
+  byte[] pin=cachedPin!=null?cachedPin:TlsRoomTest.fingerprint(identity);
   host.startHost(()->new RoomSession.HostIdentity(tls,pin),InetAddress.getLoopbackAddress(),0,"Host","Part");
+  if(System.getenv("BO_HEADLESS_PROP_INTEGRATED_ADAPTER")!=null){phase=1;return;}
   until(()->host.snapshot().phase==RoomSession.Phase.HOSTING);
   guest.join("127.0.0.1:"+host.snapshot().port,host.snapshot().fingerprint,"Guest");
   until(()->guest.snapshot().phase==RoomSession.Phase.JOINED&&host.snapshot().roster.players.size()==2);
@@ -33,6 +42,30 @@ public final class PrivatePartAuthorityFixture {
   require(guest.attestOriginalRunningSceneFromGameThread(1,0,1,ticket.sceneEpoch,
    (int)ticket.rosterRevision,(int)(ticket.token>>>32),(int)ticket.token,2)==2);
   until(()->host.storyStatus().committed&&guest.storyStatus().committed);
+  phase=4;
+ }
+ public boolean advance(){
+  if(phase==1){
+   if(host.snapshot().phase!=RoomSession.Phase.HOSTING)return false;
+   guest.join("127.0.0.1:"+host.snapshot().port,host.snapshot().fingerprint,"Guest");
+   phase=2;return false;
+  }
+  if(phase==2){
+   if(guest.snapshot().phase!=RoomSession.Phase.JOINED||host.snapshot().roster.players.size()!=2)return false;
+   require(host.bindStoryGameThread()&&guest.bindStoryGameThread());
+   require(host.requestTwoPhoneFirstStageFromLobby());
+   ticket=host.storyStatus().ticket;phase=3;return false;
+  }
+  if(phase==3){
+   if(!ticket.same(guest.storyStatus().ticket))return false;
+   require(host.observeOriginalStageIdentityFromGameThread(1,0,1));
+   require(guest.observeOriginalStageIdentityFromGameThread(1,0,1));
+   require(host.attestOriginalRunningSceneFromGameThread(1,0,1,0,0,0,0,0)==1);
+   require(guest.attestOriginalRunningSceneFromGameThread(1,0,1,ticket.sceneEpoch,
+    (int)ticket.rosterRevision,(int)(ticket.token>>>32),(int)ticket.token,2)==2);
+   phase=4;return false;
+  }
+  return phase==4&&host.storyStatus().committed&&guest.storyStatus().committed;
  }
  public int[] prepare(int[] part)throws Exception{
   require(part!=null&&part.length==7);
