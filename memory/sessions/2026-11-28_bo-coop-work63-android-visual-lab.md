@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46184967282على741c95bبعد21tests وdiffcheck وdispatch204؛ collectorجارٍ. earlyproviderlogالتشخيصيمعلق.
+
 46184003861على6e9e651فشلقبلnativeopen/التخطي: emptyroot/recoveryexhausted. XML02import03يثبتdrawerrowandroid:id/titleموجودومحددصحيحًا، 04عادللrootفارغ؛ ليسنفسbreadcrumbbugالقديم. لاCHILD_QUERYفيfinalringبعدانتظارطويل؛ لايثبتغياباستعلاممبكر. أضيفadbfilteredlogcatBoFixturestreamمنقبلappstartإلىprivateprovider-live-log، ينتهيfinally، وROOT_QUERY/DOCUMENT_QUERYpresence/sizeبلاpath/userdata. التاليالتحقيقفيprovider/filevisibilityعلىAPI35؛ لاتعدّلskipمجددًاحتىيُختبر.
 
 بدأ46184003861على6e9e651بعد21tests وdiffcheck وdispatch204؛ collectorجارٍ. statefixruntimeنتيجتهمعلقة.
