@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- نتيجةjoined-audio-runtime/مكتبة7da5696:exit124/3960frames،generationtrue/24scopechecks،natural0→4+binding،JNIwarnings0/signalsالمسجلة0لكنFORTIFYdestroyedmutex2قرب120s. الإصلاحالجزئيلميحلshutdownالكامل؛ لاcleanlifecycleأوP2ready. مصدرcallbackpumpالثانيمعروف؛ التاليتحديدكلخيوطSDKقبلshutdown، لاإخفاءالتحذيرأواعتبارtimeoutنجاح. dual46199689807مازالتنتظرإشعارالنتيجة.
 - وصلإشعارنجاحbuildjoined-audioexit0؛ بدأruntime120sعلىالمكتبةالجديدةإلى `/tmp/opencode/work65-joined-audio-runtime`؛ نتيجةsignals/FORTIFYمعلقة. لاpollولااستنتاجقبلaggregate.
 - متابعة7da5696:run46199689807مازالin_progressعندفحصAPI، لاإعادةتشغيل. مراجعةSDKdsound.cppتثبتg_lockglobalقبلStartOutput، لكنهناكخيطثانٍStartHostThread("dsound")بحلقةلانهائيةوwait_forعلىنفسالقفل. joined_null_audioيعالجsinkفقطولايثبتوقفcallbackpumpأوالعمرالكامل. لاوصفهكإصلاحteardownمكتمل. انتظرbuildnotificationثمruntimeواعدفحصكلsignals/FORTIFY؛ sourcefactsلاgameplay.
 - متابعة17e8700:dual46199689807مازالin_progressعندالتحقق، لاإعادةdispatch. رمزناabortالخاص:TraceAbort→sound::Render→audio::StartOutput/null_audio.cpp؛ المرجعharnessيشغّلdetachedinfiniteaudioخيطًا. أضيفjoined_null_audio.cppللمختبرالخاصفقطبـjthreadيوقفويjoinعندخروجstatic، لاaudio-bypass؛ fixturecompile/Werrorو5process-exitsPASS. buildprivate-sound-slot-joined-audio.soجارٍ؛ بعدالانتهاءأعدsound_slot_runtimeللتأكدمنغيابdestroyedmutex، لاإثباتP2أوteardownالأصليبعد.
