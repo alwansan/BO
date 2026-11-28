@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46176451820](https://github.com/alwansan/BO/actions/runs/46176451820) على10472bbبـsmart-startupحسبفيديوالمالك؛15اختبارًانجحت وcollectorجارٍ. التاليstartupOCR/actionsوالصورلمعرفةبلوغالmenuبلااختياراتعشوائية. reloadمحفوظكتوجيهوليسمفعّلًاقبلstage.
+
 - توجيه المالك الجديد: تخطي سريع ذكي؛ نقرة بعدسطرالتعريب ثم5s/نقرةاستعراض وإعادةبعد3s؛ reloadلاحقًاداخلstageلتخطيالتعليمات. راجعتcontactsheetلفيديو26.66s: title→intro→menu→COOPROOM. أضيفsmart-startup: OCRمحليeng+ara، titleBLACKكبير، يتوقفmenu/modal، محاولتانفقط، بلاENTERالمؤقتالقديم. OCRrawمشفر؛ reloadغيرمفعّلحتىstage/زرموثوق. اختبارالكودوCIالتاليانمطلوبان، لاادعاءruntimeبعد.
 
 - بدأت [46175867057](https://github.com/alwansan/BO/actions/runs/46175867057) علىa7e0b21بعد13tests؛ دقةمحاكيمنخفضةوفيديوثانٍمتأخر، collectorجارٍ. التاليصور03runtimeوفيديوruntime-lateلتحديدالfrontend/intro؛ لامهمةأولعبمشتركمثبت.
