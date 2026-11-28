@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- **نجح الجمع الحي في المختبر Java-hosted:** حدث الجزء الأصلي عبر RoomSession/TLS/JNI ثم writer+lease/readback وتصادم hit→miss، exit0/1440إطارًا؛ ABORT فعلي بعد الكاتب عزل بلا إعادة، exit0/2280إطارًا. لا signals أو تحذيرات JNI التي يفحصها المشغل. المصدر العام المختبر `a091b5f` والمحول `55365c7`، والتغييرات الخاصة موثقة بالجلسة. لا هاتفين أو كاتب إنتاج مفعل. التالي ABORT قبل الكاتب وإلغاء بعد readback بالمحرك، ثم عمر/unload/concurrency قبل تفعيل محدد؛ لا APK تجميلي.
+
 - نجح shared link بـPIC للوحدات50 exit0. أضيف JNI entry في private-jni.cpp يأخذ JVM القائمة من env ثم يشغّل main؛ pump يهيئ fixture فقط ولا ينشئ JVM ثانية. أضيف تشغيل Java-hosted إلى private-collision-run.py، وبدأ rebuild+المطابق ثم ABORT بالتتابع مع -Xcheck:jni. النتيجة معلقة؛ لا runtime ناجح قبل المخرجات.
 
 - shared link فشل بتشخيص non-PIC في كائنات المضيف، قبل التشغيل. بدأ بناء `-fPIC` في `host-pic` مستقل، دون حذف/تغيير `host` أو `gen`. النتيجة معلقة؛ قد تحتاج generated objects أيضًا PIC إذا رفضها الرابط. حُضر `PrivateEngineLauncher.java` الخاص؛ native entry وإعادة استخدام JVM القائمة لم يُوصلا بعد.

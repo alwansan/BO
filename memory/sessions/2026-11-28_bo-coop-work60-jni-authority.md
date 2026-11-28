@@ -4,6 +4,16 @@
 
 ### بدء الجمع الحي — نتيجة التشغيل معلقة
 
+### النتيجة النهائية للجمع الحي — نجاح محدود بالمختبر
+
+اكتمل Java-hosted rebuild50/50 ثم زوج التشغيل بنجاح:
+
+- المطابق: exit0، minimum_frames1440، signals[]؛ `PROP_LIVE_JNI_TLS_EVENT_DELIVERED` ثم `PROP_WRITE_LEASE_READBACK 1 1` و`PROP_TRANSITION_NATIVE_INBOX_APPLIED` و`PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1` و`PROP_COLLISION_MISS_AFTER_WRITER`. SHA256 العلامات `bba402c19890173637102b6808d3d64aaa5d8d8ae274d52cf1d1fd0df538ad97`.
+- ABORT بعد الكاتب: exit0، minimum_frames2280، signals[]؛ حدث TLS/JNI حي، lease/readback1/1، ثم `PROP_ADAPTER_REVOKED_QUARANTINED_NO_REPLAY`، دون علامة native-inbox-applied، مع تحقق تصادم الجزء بعد الكتابة. SHA256 العلامات `21e13becf384fcfe8b25ecab8010732e8541b2798fb6c197c651ade9698cfbdc`. لا إعادة كتابة ولا rollback.
+- مشغل Python تحقّق من غياب `WARNING in native method` مع -Xcheck:jni. الحدث مولّد من الجزء الحالي داخل المحرك عبر host RoomSession وليس تحميل event fixture؛ وسيط ملف Work58 بقي لاختيار نمط consumer لكنه لا يزود قيم الحدث في المسار الحي.
+- تثبت النتيجة تركيب مصدر التفويض الإنتاجي JNI مع RoomSession/TLS والكاتب الأصلي ضمن publication scope في عملية مختبر واحدة. المشهد المؤهل أصلي، لكن الغرفة وواجهات Activity stand-in داخل المختبر، وليسا جهازين أو Activity Android حقيقية. لا تفعيل تلقائي لكاتب الإنتاج أو pad readiness.
+- أول خطوة: اختبار ABORT الحي قبل الكاتب وبعد readback في هذا المضيف، ثم unload/reload والمنافسة. حدّث production integration فقط بعد هذه الأدلة، ولا تطلب تجربة هاتفين صغيرة من نجاح مختبر الجزء وحده.
+
 نجح بناء PIC: compile50/50 وshared-link exit0، دون إعادة تجميع generated65 أو تعطيل فحوص linker. أضيف JNI `PrivateEngineLauncher.runEngine(String)` في private-jni.cpp يأخذ JavaVM عبر GetJavaVM ثم يستدعي main بصورة المالك الخاصة؛ PrivateStartJavaVm يعيد استعمال JVM القائمة، وpump صار يشترط غياب privateFixture بدل غياب VM. المشغل الخاص ينسخ المكتبة إلى namespace مسموح لمضيف Termux ثم يشغل java مع -Xcheck:jni/-Xint/SerialGC، ويحذف نسخته الخاصة بعد التشغيل. بدأ rebuild مع entry ثم المطابق وبعد نجاحه ABORT بالتتابع. النتيجة معلقة، ولا يجوز مساواة الربط بنجاح المحرك أو الهاتف.
 
 نتيجة shared-link بالقائمة الصحيحة: compile50/50 ثم linker failed مع R_AARCH64 relocations غير مناسبة لـshared library في host/dispatch.o وshaders.o؛ يطلب -fPIC. أضيف مسار `host-pic` مستقل إلى build-host.py و-fPIC فقط عند `BO_PRIVATE_JAVA_HOSTED_LINK`. بدأ البناء البديل بحد600ثانية؛ لم تُحذف الكائنات التنفيذية أو generated65 القديمة. لا نتيجة shared-link بعد؛ لا تفترض PIC للكائنات المولدة قبل تحقق الرابط. حُضر Java launcher الخاص `/tmp/opencode/bo-android-campaign.LRBGg5EP/PrivateEngineLauncher.java`، لكن native entry لاستدعاء المحرك واستعمال JVM الموجودة ما زال مطلوبًا بعد الربط.

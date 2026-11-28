@@ -4690,8 +4690,8 @@
     "ciVerifiedScenarioCount": 3,
     "partAuthorityCompositionVerifiedLocally": true,
     "partAuthorityCompositionOriginalEngineVerified": true,
-    "liveJniAuthorityWithOriginalEngineVerified": false,
-    "liveJniOriginalEngineTrialPending": true,
+    "liveJniAuthorityWithOriginalEngineVerified": true,
+    "liveJniOriginalEngineTrialPending": false,
     "liveJniOriginalEngineBinary": "campaign-work60-live-jni",
     "liveJniPartFixtureStrictJavaCompilePassed": true,
     "liveJniOriginalEngineFirstTrial": "50/50 build; exit -6 at >=780 frames before TLS event delivery. HotSpot G1 virtual-space uncommitted-page guarantee failed during VM initialization.",
@@ -4700,7 +4700,19 @@
     "javaHostedEngineSharedLinkPending": false,
     "javaHostedPicSharedLinkPassed": true,
     "javaHostedExistingVmEntryImplemented": true,
-    "javaHostedLivePairPending": true,
+    "javaHostedLivePairPending": false,
+    "javaHostedLiveMatchingResult": {
+      "exit": 0, "minimumFrames": 1440, "signals": [],
+      "liveTlsEventDeliveredThroughJni": true,
+      "originalWriterReadbackAndCollisionHitToMiss": true,
+      "markerSha256": "bba402c19890173637102b6808d3d64aaa5d8d8ae274d52cf1d1fd0df538ad97"
+    },
+    "javaHostedLiveAbortResult": {
+      "exit": 0, "minimumFrames": 2280, "signals": [],
+      "realTlsAbortAfterOriginalWrite": true,
+      "quarantinedWithoutReplay": true,
+      "markerSha256": "21e13becf384fcfe8b25ecab8010732e8541b2798fb6c197c651ade9698cfbdc"
+    },
     "javaHostedInitialLinkResult": "Failed non-PIC AArch64 relocations in host objects. No engine execution.",
     "javaHostedPicRetry": "Host sources rebuilding with -fPIC in separate host-pic directory; existing host and gen objects preserved. Shared link result pending.",
     "nativeAdapterLabBuildPending": false,
@@ -4728,7 +4740,7 @@
     "nativeAdapterLabBinary": "campaign-work60-authorized-adapter",
     "nativeGameplayWriterActivated": false,
     "liveTwoPhonePartApplicationVerified": false,
-    "next": "Verify the JNI regression in CI, then compose this authority source with the scoped original-game adapter without enabling unverified writes or JNI under its publication lock. Build a device candidate when there is a concrete integrated test."
+    "next": "Live Java-hosted original-engine matching and post-write TLS ABORT passed. Verify pre-write and post-readback ABORT, unload/reload and callback concurrency before production activation; preserve no JNI under native publication lock. Build a device candidate only for a substantive integrated test."
   },
   "workBatch59": {
     "date": "2026-11-28",
