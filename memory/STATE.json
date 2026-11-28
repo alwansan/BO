@@ -4685,6 +4685,7 @@
     "initialSourceFixtureErrorFixed": "New assertions referenced post_frame before assignment; moved after staged header read and restarted full validation.",
     "actualAndroidActivityPartApplyVerified": false,
     "exactIntegratedAdapterNativeTrialPending": true,
+    "integratedAdapterFirstRuntimeResult": "Build50/50; exit164 >=780 frames, TLS event delivered but integrated apply marker absent. Failure stage unresolved; added four bounded checkpoints for inbox and native scene freshness, retry pending. No gate relaxed.",
     "integratedTrialScope": "Original game memory/writer and live JNI/TLS; guest launch-match gate explicitly fixture-seeded from observed scene, not real frontend room chronology or Android Activity.",
     "next": "Check source tests and both Android syntax modes, fix failures, then verify exact opt-in staged adapter in native runtime before any APK device candidate."
   },

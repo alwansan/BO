@@ -1,5 +1,7 @@
 ## آخر تحديث Work62 (2026-11-28)
 
+- أول runtime للمحول المدمج فشل exit164/780إطارًا بعد TLS event، بلا applied marker. أضيفت checkpoints1..4: pending/poisoned/native-scene-readable/current فقط؛ لا تخفيف guards. إعادة البناء والتشغيل معلقة. نجاح البديل المختبري لا يثبت هذا المسار.
+
 - بدأ runtime للدالة المدمجة نفسها `ApplyOriginalGuestPartOnFrame` في المحرك الأصلي وJNI/TLS، بمكتبة `private-android-adapter.so`. fixture يهيئ GuestLaunchMatch صراحةً بعد رصد المشهد؛ ليس frontend chronology حقيقيًا ولا هاتفين. يشترط استهلاك inbox بلا poison والهوية/الصحة/collision اللاحقة، والنتيجة معلقة. الإنتاج الافتراضي يبقى0.
 
 - اكتمل default Android أيضًا:7/7وحدات ناجحة. أصبح source6/6 وتجميع الخيارين7/7 مثبتًا على كود `3d684e7`؛ لا native link أو تشغيل للمحول الإنتاجي. تابع CI ثم اختبار المسار نفسه داخل runtime قبل APK.

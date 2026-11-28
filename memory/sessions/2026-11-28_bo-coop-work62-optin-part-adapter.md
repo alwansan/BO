@@ -4,6 +4,9 @@
 
 ## تشغيل المحول نفسه — معلق
 
+- المحاولة الأولى: build50/50 ثم exit164/minimum_frames780/signals[]؛ TLS event delivered مثبت لكن integrated-applied غائب. غياب علامة2150/2151 في فحص السجل الخاص لا يكفي لتحديد السبب. لا قبول للمسار.
+- أضيفت checkpoints1..4 حول fixture gate/ingest/apply، بقيم pending/poisoned/native-scene-readable/current فقط دون بيانات جزء أو pointers. بدأ rebuild/retry بلا تغيير بوابات الإنتاج؛ النتيجة معلقة. لم يُبنَ APK.
+
 - بدأ PIC build الخاص مع `BO_PRIVATE_INTEGRATED_PART_ADAPTER=1` الذي يضيف compiler macro1 ثم اختبار `private-android-adapter.so` داخل JVM موجودة.
 - بعد تحديد الجزء الأصلي وتلقي الحدث عبر RoomSession/TLS/JNI، فرع المختبر يستعمل `GuestOriginalHostObjects()` الفعلي ويستدعي `ApplyOriginalGuestPartOnFrame` من ترويسة Android المجهزة، لا PrivatePropPartIO writer البديل.
 - SDL JNI env/activity موجهان إلى fixture أثناء الاستدعاء فقط. يشترط inbox Pending0 وPoisonedfalse، ثم فحوص identity/health/world-ray الأصلية الخارجية. marker المطلوب `INTEGRATED_ANDROID_PART_ADAPTER_APPLIED`.
