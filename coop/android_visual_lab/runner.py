@@ -270,7 +270,7 @@ def run(args):
                         ["tesseract", str(image), "stdout", "-l", "eng+ara", "--psm", "11", "tsv"],
                         env=dict(os.environ, OMP_THREAD_LIMIT="1"),
                         capture_output=True, timeout=15, check=True)
-                except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
                     summary["startup_ocr_incomplete"] = True
                     break  # Keep observing the real engine; never tap without classification.
                 (private / f"startup-{step:02d}.tsv").write_bytes(ocr.stdout)
@@ -282,8 +282,9 @@ def run(args):
                         and not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes))
                 try:
                     cinematic = cinematic_overlay(image)
-                except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
                     cinematic = False
+                    summary["startup_cinematic_classifier_incomplete"] = True
                 action = policy.action(time.monotonic(), title=title, menu=menu, safe=safe, cinematic=cinematic)
                 if menu and safe:
                     summary["original_menu_ocr_observed_not_gameplay"] = True

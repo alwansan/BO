@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46182520456على272eeaaتوقفFileNotFoundErrorبعدstartup00: ffmpegغيرمثبتفيActions، لاخلللعبةأوفشلتخطي. أضيفaptffmpeg/versioncheckقبلISOوOSErrorfailclosedللتصنيفمعاستمرارالرصد. التاليCIللـdependencyثمintro/menu/missionselector؛ لاstageمثبت.
+
 - بدأت [46182520456](https://github.com/alwansan/BO/actions/runs/46182520456) على272eeaaبعد20testsومعايرةpauseعلىصورفعلية؛ collectorجارٍ. التاليmenu/firstmissionselectionومابعدها، لامرحلةمثبتةبعد.
 
 -46181361897على2b02462بدأstartupداخلintro(صور15والنهائيةمراجعة)، actions0فلميختبرmissionselector. أضيفكشفglyphpauseالأصليبتباينعمودينفيالموضعالمرئيلاassettemplate، يسمحبدءskipبعد5sمنرصدintroحتىبلاtitle. معايرةصورintro=true/title=false و20testsنجحت؛ التاليCI/menu/mission، لاstageمثبت.
