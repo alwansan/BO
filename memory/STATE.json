@@ -4678,7 +4678,14 @@
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
     "runtimeRunId": 46164486725,
     "runtimeSourceRevision": "c66b316",
-    "runtimeStatusLastObserved": "in_progress_app_external_retry",
+    "runtimeStatusLastObserved": "failed_before_provision_android_scoped_directory",
+    "appExternalFirstResult": {
+      "runId": 46164486725,
+      "apkInstalled": true,
+      "launchRequested": false,
+      "failure": "mkdir app scoped external directory Permission denied before first launch",
+      "gameImageOpened": false
+    },
     "firstVisualBaseline": {
       "runId": 46163536547,
       "apkInstalled": true,

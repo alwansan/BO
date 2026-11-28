@@ -87,11 +87,21 @@ def run(args):
         summary["native_bridge"] = adb("shell", "getprop", "ro.dalvik.vm.native.bridge").decode().strip()
         adb("install", "-r", str(args.apk.resolve()), timeout=180)
         summary["apk_installed"] = True
+        activity = adb("shell", "cmd", "package", "resolve-activity", "--brief",
+                       args.package).decode().strip().splitlines()[-1]
+        if not re.fullmatch(re.escape(args.package) + r"/[A-Za-z0-9_.$]+", activity):
+            raise ValueError("Unexpected launcher")
         # App-supported external assets directory, not private-data access or
         # a permission bypass. Direct fixture provisioning does NOT test SAF.
         if args.iso_mode == "app-external":
+            # Android creates this app's scoped external directory on first
+            # getExternalFilesDir(), not when the APK is merely installed.
+            adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
+            summary["launch_requested"] = True
+            time.sleep(5)
+            capture("00-before-provision")
             destination = f"/sdcard/Android/data/{args.package}/files/assets"
-            adb("shell", "mkdir", "-p", destination)
+            adb("shell", "test", "-d", destination)
             adb("push", str(args.iso.resolve()), destination + "/game.iso.part", timeout=300)
             import hashlib
             with args.iso.open("rb") as stream:
@@ -102,12 +112,9 @@ def run(args):
                 raise ValueError("Emulator ISO copy mismatch")
             adb("shell", "mv", destination + "/game.iso.part", destination + "/game.iso")
             summary["emulator_iso_copy_verified"] = True
+            adb("shell", "am", "force-stop", args.package)
         else:
             adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
-        activity = adb("shell", "cmd", "package", "resolve-activity", "--brief",
-                       args.package).decode().strip().splitlines()[-1]
-        if not re.fullmatch(re.escape(args.package) + r"/[A-Za-z0-9_.$]+", activity):
-            raise ValueError("Unexpected launcher")
         adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
         summary["launch_requested"] = True
         time.sleep(5)

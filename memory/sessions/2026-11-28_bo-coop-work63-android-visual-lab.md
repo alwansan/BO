@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+المحاولة46164486725 فشلت قبل launch/screenshots: adb-errors المشفر يظهر mkdir داخل Android/data للتطبيق Permission denied؛ installنجح. عُدّل الترتيب وفق BlackActivity.onCreate/getExternalFilesDir الذي ينشئassets: launch أولًا وصورة00-before-provision، ثم test-d للمجلد بدل mkdir منshell، ثم ISO.part/checksum/rename وforce-stop/relaunch للتطبيق الاختباري فقط. لا root أو تغيير permissions أو app code. إعادة التشغيل معلقة قبل نشر runner.
+
 بدأ retry [46164486725](https://github.com/alwansan/BO/actions/runs/46164486725) على `c66b316` بوضعapp-external، آخر حالةin_progress. watcher محلي بحد40دقيقة سيحفظ ciphertext ويفك الدليل في `/tmp/opencode/bo-emulator-visual-46164486725-*/private`. لا نتائج جديدة قبل completion/مراجعة الصور.
 
 - run46163536547 انتهى workflow success وأنتج14PNG وvideo وlogs مشفرة؛ نُزلت وفُكت محليًا إلى `/tmp/opencode/bo-emulator-visual-46163536547-t0w9riob/private`.

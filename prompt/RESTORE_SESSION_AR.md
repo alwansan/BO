@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46164486725 فشل قبل الإقلاع: mkdir scoped app external path Permission denied، APKثبت. الدليل مفكوك في `/tmp/opencode/bo-emulator-visual-46164486725-o8d3bq7t/private`. عُدّل runner ليطلق التطبيق أولًا (getExternalFilesDir ينشئassets)، ثم يتحقق من المجلد وينسخISO ويعيدlaunch؛ لا تغيير صلاحيات. إعادة التشغيل لم تبدأ قبل الدفع/dispatch.
+
 - بدأ [المحاولة46164486725](https://github.com/alwansan/BO/actions/runs/46164486725) على `c66b316` بوضع app-external، جارٍ. watcher سيحمّل ويفك الدليل خصوصيًا. التشغيل الأول انتهى في المنتقي لا اللعبة؛ لا تصفه boot/graphics نجاحًا.
 
 - run46163536547 workflowنجح لكن **الصور تثبت توقفه في DocumentsUI لا اللعبة**؛14صورة وفيديو/logs مفكوكة خصوصيًا في `/tmp/opencode/bo-emulator-visual-46163536547-t0w9riob/private`. ARM64 bridge موجود وAPKثبت، لا image/graphics مثبت. أصلح runner ليرفض picker-stall/native-image-not-open، وأضيف app-external ISO fixture مع SHA داخل الجهاز، منفصل عن SAF.4tests وreplayXML نجحت؛ ادفع workflow لبدء المحاولة التالية.
