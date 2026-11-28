@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- نجح تكرارا retained TLS reload بلا تغيير للمكتبة: exit0/1800 و960إطارًا، checkpoints1..5 ورفض الحدث دون writer وإبطال generation. owner counts[3,1049,2] و[3,180,2]؛ لا off-thread مرصود. SHA66c152f2… وa8ca762f… محفوظان كاملين في STATE والجلسة. التالي concurrency؛ الإجهاض التاريخي غير محسوم، لا تسجل production readiness.
+
 - بدأ تكراران bounded لنفس مكتبة retained-reload دون تغيير الكود، بالتتابع ويتوقفان عند أول فشل؛ النتائج معلقة. الهدف اختبار قابلية تكرار النجاح لا إخفاء الإجهاض السابق.
 
 - نجح retained TLS عبر restart الحالي: exit0/1800إطارًا، retained قبل2132 ثم rejected-no-write بعد2133، وعزل inbox عند launch2؛ نفس العناوين وجيل قديم مرفوض. owner callbacks[3,1044,2]، off-thread0 مرصود. SHA `796b2b85dd6d85f7255d14cbebdb3b89b5d957caf7c1ea85d57723ad64961c3a`. الإجهاض السابق غير مفسر؛ يلزم تكرار واستقصاء ثم concurrency، لا تفعيل الإنتاج أو APK الآن.

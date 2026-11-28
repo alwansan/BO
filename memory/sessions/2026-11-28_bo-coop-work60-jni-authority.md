@@ -12,6 +12,8 @@
 
 #### حدث TLS محتفظ عبر restart — معلق
 
+اكتمل التكراران دون تغيير المكتبة بنجاح: الأول exit0/minimum_frames1800 وowner counts[3,1049,2] وSHA256 `66c152f228e349c708929382496af08d4bc2df17ac6b0ff41cefcab7877fa98d`؛ الثاني exit0/minimum_frames960 وcounts[3,180,2] وSHA256 `a8ca762f84abb58d445298b943706b55803d3c9fc2631b7d0160a5842ce62941`. كلاهما أظهر checkpoints1..5 وretained-before-reload وrejected-no-write وstale-lease-rejected/current-accepted وsame-address1/1. اجتاز parser وتحذيرات JNI/handler المفحوصة. ثلاث نجاحات حالية لا تفسر الإجهاض السابق ولا تبرهن جميع تداخلات callbacks؛ التالي concurrency قبل أي تفعيل إنتاج.
+
 **نجح التشغيل الحالي:** build50/50، relink exit0/minimum_frames1800؛ ظهرت `PROP_TLS_EVENT_RETAINED_BEFORE_RELOAD` قبل lifecycle2132/2133، ثم `PROP_RETAINED_TLS_RELOAD_REJECTED_NO_WRITE` و`PROP_RELOAD_STALE_LEASE_REJECTED_CURRENT_ACCEPTED` وإعادة استعمال object/record1/1. شروط C++ أثبتت authority check واحدًا يرفض الحدث القديم دون writer callback، ثم Quarantined عند إدخال launch2 للطابور. owner-thread counts[3,1044,2]، off-thread0 مرصود. SHA256 العلامات `796b2b85dd6d85f7255d14cbebdb3b89b5d957caf7c1ea85d57723ad64961c3a`. اجتاز parser وغياب تحذير native method وتغيير handler المفحوصين.
 
 لا تعتبر checkpoints علاجًا للإجهاض السابق: السبب لم يُحدد، وتشغيل واحد ناجح لا يثبت الاستقرار. يلزم إعادة bounded repeat واستقصاء أي exit-6، ثم concurrency stress. الكاتب في مسار رفض retained-event مجرد عداد وصول يفشل، لا الكاتب الأصلي؛ لا وصول إليه حدث، وهذا هو شرط الاختبار. النتيجة تبقى مختبرًا واحدًا لا Activity هاتفين أو production readiness.
