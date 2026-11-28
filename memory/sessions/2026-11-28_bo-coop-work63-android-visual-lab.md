@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+**46180349311على2218ddeيثبتالتخطيإلىقائمةالأصل:** startup05title،08mainmenuبالعربيةمعبدءالمهمة/الإعدادات/COOP/خروج، imageمراجعةوscreen_flagsmenu=trueفتوقفpolicyعندها. final03runtime07introسلاحمعpauseبعدidle، لايُلغيبلوغالقائمةولايثبتمهمة. إضافة--open-first-missionoptinيضغطphraseبدء+المهمةفقطبنفسblock/par/lineوثقة>=50؛ actualOCR91/88وبوكسمنتصف520,178على960x540. unitيرفضالإعداداتواختلافسطرالكلمتين. لاchoosedifficultyعشوائيولاREADYأوgamewrites.
+
 بدأ46180349311على2218ddeبعد17tests وdiffcheck وdispatch204؛ collectorجارٍ. sustainedtouchفرضيةاختبارلاruntimeنتيجةبعد.
 
 46179265906علىf756748نجحbaselineوتعرّفcreditوأرسلtitle_tap+2intro_skip_attempt، لكنرا‌جعت03runtime07وبقيعنوانالتعريب. لاmenu/skipproof. مصدرnative/touch.cppFingerDownيدخلCursorفيmenusويعتمدالأحداث، فلايُفترضضمانالتقاطtapعلىترجمةبطيئة. التغييرالتاليstationaryswipe400msنفسالإحداثياتليتجاوزframesبطيئة؛ لايُدّعىأنسببالفشلثبتمعدلframes. max3actionsوتوقفmenu/modalكماهما.

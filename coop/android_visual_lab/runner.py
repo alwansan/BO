@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import os
-from startup_policy import StartupPolicy, screen_flags
+from startup_policy import StartupPolicy, first_mission_target, screen_flags
 import json
 from pathlib import Path
 import re
@@ -281,6 +281,14 @@ def run(args):
                         and not contains_package(xml, picker_packages | permission_packages)
                         and not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes))
                 action = policy.action(time.monotonic(), title=title, menu=menu, safe=safe)
+                if menu and safe:
+                    summary["original_menu_ocr_observed_not_gameplay"] = True
+                    if args.open_first_mission:
+                        target = first_mission_target(ocr.stdout.decode(errors="replace"))
+                        if target:
+                            x, y = map(str, target)
+                            adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
+                            summary["first_mission_menu_item_pressed_not_loaded"] = True
                 if action:
                     x, y = str(int(width * .7)), str(int(height * .45))
                     # A stationary 400ms press spans slow translated frames;
@@ -380,6 +388,7 @@ if __name__ == "__main__":
     parser.add_argument("--frontend-confirm", action="store_true")
     parser.add_argument("--reduced-emulator-display", action="store_true")
     parser.add_argument("--smart-startup", action="store_true")
+    parser.add_argument("--open-first-mission", action="store_true")
     parser.add_argument("--emulator-root-fixture", action="store_true",
                         help="Explicitly allow adb root on disposable emulator only for data provisioning")
     for name in ("apk", "iso", "private", "summary"):

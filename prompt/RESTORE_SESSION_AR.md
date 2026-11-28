@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-**نجاحالتخطي:**46180349311على2218ddeوصلstartup08إلىقائمةBLACKالأصليةالعربية؛ راجعتالصورةوOCRmenu=trueفتوقفتالنقرات. النهائيintroبعدidleوليسstage. أضيف--open-first-missionيضغطبدءالمهمةفقطبكلمتينموثوقتينبنفسسطرOCR؛ معايرةTSVالحقيقيةtarget520,178. التاليفحصشاشةمابعداختيارالمهمة؛ لالعبمشتركأوstageمثبت.
+
 - بدأت [46180349311](https://github.com/alwansan/BO/actions/runs/46180349311) على2218ddeبعد17tests؛ collectorجارٍ. التاليراجعstartupوالصورالنهائيةبعدpress400ms؛ لاقبولmenu/skipمنactionsوحدها.
 
 -46179265906علىf756748تعرّفtitleوأرسل3actionsلكن03runtime07مازالعنوانالتعريب؛ لاskipنجاح. التاليضغطtouchثابت400msبدلالtapالخاطفلتمييزmissedinputعلىemulationالبطيء؛ فرضيةفقط، لاABI/gamewritesأونقراتغيرمحدودة.
