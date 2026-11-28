@@ -21,6 +21,12 @@ python3 -m unittest discover -s coop/engine_lab -p test_sound_audit_correction.p
 
 ## المطلوب قبل التفعيل
 
+### تصحيح نطاق الربط وإعادة المرحلة — متابعة17ccae9
+
+`00141560` ليس ربطًا فقط: يفصل/يوقف مداخل الصف القديمة قبل استبدال المجموعة، ويحتفظ ببت الحجز. لذلك رصد binding لا يثبت تحرير مورد المالك. الاستدعاء الكامل `001480F0` يأتي من مرحلة تنظيف ضمن `001554D0` والمدخل المتداخل `0015570D`؛ توجد أيضًا عمليات تحرير خانات مباشرة في تلك المرحلة. الرمز المرصود مربوط فعلًا، لكن صمته أثناء restart الناجح لا يثبت بقاء المجموعة ولا تحريرها.
+
+طلب `RestartLevel` يمر عبر dispatcher أصلي `00112F30` إلى handler غير مباشر لم تُحسم هويته بعد. الخطوة التنفيذية التالية مراقبة root/pool/generation ومراجع الخانات عند initial membership/removal/relink، بقيم مساواة/تغير فقط؛ matching endpoints ليس إثبات عمر مستمر. لا تفعيل P2 أو إعادة استخدام خانة من flags أو count وحدهما.
+
 ## مراقبة البناء الطبيعي المنفذة
 
 أضيف `original_sound_slot_audit.hpp`، فاحصread-onlyيفكrecords12ويحصيالخاناتالمطابقةوالتكراروخارجالمصفوفةوالعناوينالداخليةوreservationmask`1`وmarker/voice. لايُخرجأيpointerولاready؛ `lifetimeProven=false`دائمًا، ويُسقطالعداداتالجزئيةعندreadfailure. اجتازtestC++بـASAN/UBSANو`-Wall -Wextra -Werror -pedantic`بعدمراجعةقناعالحجز.
