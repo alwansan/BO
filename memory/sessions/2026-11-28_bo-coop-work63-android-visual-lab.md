@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46171647730على13ba475 بعد11tests وbashsyntax وdispatch204. collectorجارٍ؛ provider/UIAPKمنفصلانلكنAndroidنتيجتهمالميصدربعد. stagingالواسعأدخل4pycacheعرضًا؛ أزيلتمنindexفقطفيb6417e6دونمسحالمحلي وأضيف.gitignoreداخلandroid_visual_lab. لاprivateassetsضمنهذهالملفات؛ تجنّبadddirectoryالواسعلاحقًا.
+
 46171078564على9ce4c6f: focus/down/uptrue، READ_ONLY_DOCUMENT_OPENظهر17:36:27.226؛ بعدنحوثانيةActivityManagerKillinggameبسببdepends-on-provider-in-dying-proc، gameSIGKILL9. راجعتالصورةالنهائيةlauncher. لاFATALJava/nativeفيالفحصالمحدد، ولاnative-image-open. السببfixturelifetime: instrumentationوproviderبنفسpackage؛ انتهاءالاختبارينهيproviderوتقتلAndroidالعميلالمعتمدعليه. أضيفfixture-ui-manifest/packageAPKمستقلبلاprovider؛ instrumentationيستهدفUIنفسهفقط. providerAPKلاinstrumentationبه، والـrunnerيثبتالاثنين. regressionيؤكدpackageمختلفوغيابproviderفيUI. لاSAFimportcompletionأوGPUرسممثبتحتىالتشغيلالتالي.
 
 بدأ46171078564 على9ce4c6f بعد11tests وdiffcheck وdispatch204. collectorجارٍ؛ التغييراتوالتسليماتالسابقةمرفوعةدونforce. Androidنتيجةvirtualkeyboardمعلقة.
