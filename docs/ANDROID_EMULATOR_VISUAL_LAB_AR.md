@@ -18,6 +18,8 @@
 
 ## حدود وخطوات
 
+**اختبار تطبيقين:** `lab_mode=dual` يطلقAVDثانيًا ويجهزAPK/ISOلكلاالمحاكيين، ثمينقرCOOP/HOST/JOINمنالواجهة. localhost24872للضيفيمرعبرADBreverseإلىrunner24873ثمADBforwardإلىhost24872؛ لااختبارLANbroadcastأوVPNهنا. يشترطJOINEDو2/4وSTARTمفعّل، ويجمعصورالطرفينبعده. rawبمافيهعنوانالتجربةوالسجلاتمشفر؛ summaryلاتدّعيsharedgameplay. اختبارworkflowpushيستخدمdual، أماdispatchفافتراضيهbaseline. لايفتحمسارP2/nativegates، ولايحوّلAPKpreviewإلىنسخةقبول.
+
 **أول تحقق مرحلة فعلية:** تشغيل [46190153744](https://github.com/alwansan/BO/actions/runs/46190153744) على `f866640` وصل تلقائيًا عبر SAF→العنوان→القائمة→بدء المهمة→عادي→تخطي الاستعراض إلى منظور اللاعب داخل المبنى الأصلي. راجعت الصورة النهائية: مسدس وHUD صحة/ذخيرة، مع464 عينة أصلية بلاread failures أوFatalSignalمرصود. [تقرير آمن](../memory/evidence/WORK63_ANDROID_FIRST_LEVEL_VISUAL_2026-11-29.json). هذاAPKpreviewقديم علىAPI35/SwiftShader/ARM64translation، محاكي واحد؛ لا يثبت التحكم المستقل أوWork62 أواللعب المشترك. لا تنشرصوراللعبة/السجلاتrawكنصعام.
 
 **المسار الافتراضي الأحدث:** `fixture-provider`، لا root. تجربة46165884207 أثبتت أن ISO المجهزroot غير مقروء للتطبيق بسبب سياقSELinuxstorage_file؛ لم تُغيّر السياسة. مزودDocumentsProviderاختباريread-only يُثبّت كـAPKdebuggableمستقل، وينشئrun-asالISOداخلملفاتهالخاصةويتحققSHA؛ ثم يختارهالتطبيقعبرSAFويستوردبنفسه. هذا يختبرgrants/importالحقيقيينمنمصدرfixture، دونتغييرAPKاللعبة. أوضاعapp-external/rootتبقىلإعادةتشخيصالنتائجالقديمةوليستطريقةقبولأذونات.
