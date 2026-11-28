@@ -15,6 +15,12 @@ on:
         required: true
         default: d4abb1583c283d55a24322dce41a686fdcbd9b301d8eac263299c459555677d7
         type: string
+      iso_mode:
+        description: app-external provisions supported assets path; saf tests picker
+        required: true
+        default: app-external
+        type: choice
+        options: [app-external, saf]
 permissions:
   contents: read
   actions: read
@@ -25,6 +31,8 @@ jobs:
   baseline:
     runs-on: ubuntu-latest
     timeout-minutes: 35
+    env:
+      ISO_MODE: ${{ inputs.iso_mode || 'app-external' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -99,7 +107,7 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p "$RUNNER_TEMP/black-visual"
-            python3 coop/android_visual_lab/runner.py --apk "$RUNNER_TEMP/black-visual/test.apk" --iso "$RUNNER_TEMP/black-visual/game.iso" --private "$RUNNER_TEMP/black-visual/raw" --summary "$RUNNER_TEMP/black-visual/summary.json"
+            python3 coop/android_visual_lab/runner.py --apk "$RUNNER_TEMP/black-visual/test.apk" --iso "$RUNNER_TEMP/black-visual/game.iso" --iso-mode "$ISO_MODE" --private "$RUNNER_TEMP/black-visual/raw" --summary "$RUNNER_TEMP/black-visual/summary.json"
       - name: Encrypt private evidence even after failure
         if: always()
         shell: bash

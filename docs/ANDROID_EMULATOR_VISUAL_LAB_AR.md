@@ -18,6 +18,8 @@
 
 ## حدود وخطوات
 
+نتيجة البداية46163536547: workflow success وAPK مثبت، لكن مراجعة الصور أثبتت بقاء المنتقي؛ **لا تشغيل لعبة مثبتًا**. runner عُدل كي لا يكتفي بنقرة filename. mode`app-external` يجهز ISO في مجلدassets الخارجي المدعوم ويتحقق منSHA داخل الجهاز لتجربة engine/graphics منفصلة؛ mode`saf` لا يزال لاختبار الاستيراد نفسه. `baseline_ready` يتطلب native image open/وجود العملية/مغادرة المنتقي لكنه ليس دليل رسومات أو gameplay دون الصور.
+
 1. أثبت boot/install/import/native graphics عبر الصور الفعلية وفك الدليل محليًا. UI لا يكفي؛ game screen/المشهد يجب مراجعته.
 2. عالج ARM64/Vulkan/SAF/التخزين من الأدلة، لا تخفيف بوابات world-sync.
 3. ابنِ APK أحدث عند الحاجة؛ تشغيل preview لا يثبت logging fixes أو opt-in writer.

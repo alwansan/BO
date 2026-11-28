@@ -1,5 +1,14 @@
 # Work63 — محاكي Android مرئي بإذن المالك
 
+## أول تشغيل فعلي ومراجعة الصور
+
+- run46163536547 انتهى workflow success وأنتج14PNG وvideo وlogs مشفرة؛ نُزلت وفُكت محليًا إلى `/tmp/opencode/bo-emulator-visual-46163536547-t0w9riob/private`.
+- راجعت 01-launch.png: شاشة BLACK التجريبية Choose ISO فعلية landscape1920×1080. راجعت03-runtime-02.png: DocumentsUI Recent portrait1080×1920 معgame.iso1.79GB. XML يؤكد المنتقي ما زال مفتوحًا. لذلك iso_filename_selected=true كان مجرد tap، لا استيراد أو game boot.
+- ABIlist يتضمن ARM64/native bridge libndk_translation.so، APKثبت وapp process موجود. لا FATAL EXCEPTION في logcat المفحوص، لكن لا دليل native image open أو game pixels. system SecurityException/FileNotFound لم تُنسب للعبة؛ لا تعميم.
+- أصلح runner: snapshot/summary يميز picker-still-visible، وbaseline_ready يشترط native Game:image log وapp process ومغادرة المنتقي. لا يدعي rendered gameplay من ذلك؛ تبقى مراجعة الصور لازمة.
+- أضيف mode app-external للتجربة التالية: بعد install، ISO إلى المسار المدعوم من BlackActivity baseline `Android/data/<package>/files/assets/game.iso`، مع SHA256 داخل الجهاز وrename من.part، دون private-data access أو تغيير apppermissions. هذا fixture provisioning وليس SAF acceptance. وضعsaf يبقى خيارًا مستقلًا.
+- نجحت4tests وreplay لاكتشاف التوقف باستعمال XML الحقيقي، وYAML/bash checks. لم تبدأ المحاولة التالية قبل دفع workflow.
+
 - توجيه المالك: استعمل CP visual QA مرجعًا، أدخل ISO إلى المحاكي واجمع screenshots/video/logs، ثم محاكيين إن أمكن، واحتفظ بالأدوات والقرارات في المشروع.
 - أضيف workflow manual وأداة runner واختبارات محلية. source parts تُقرأ من المسار الذي حدده المالك مع manifest hash/XBE pin. APK preview المعروف baseline فقط؛ لا تفعيل Work62 افتراضيًا أو ادعاء عالم مشترك.
 - نجحت3 unit tests (PNG boundaries/UI selector/foreign package refusal) وYAML/bash syntax وفحص سياسة artifact المشفر. مراجعة CP run46155351614 أكدت success وcommit7ddbcf…، وBO smoke45829168176 نجح سابقًا لـJNI ARM64 فقط.

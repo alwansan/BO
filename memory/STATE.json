@@ -4678,7 +4678,19 @@
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
     "runtimeRunId": 46163536547,
     "runtimeSourceRevision": "fa10348",
-    "runtimeStatusLastObserved": "in_progress",
+    "runtimeStatusLastObserved": "completed_success_but_picker_stalled",
+    "firstVisualBaseline": {
+      "runId": 46163536547,
+      "apkInstalled": true,
+      "screenshotsReviewed": true,
+      "screenshotCount": 14,
+      "nativeBridge": "libndk_translation.so",
+      "finalScreen": "DocumentsUI Recent with game.iso; did not enter game",
+      "isoFilenameTapWasNotImportProof": true,
+      "gameGraphicsVerified": false
+    },
+    "runnerUnitTestsCurrent": 4,
+    "retryProvisionMode": "app-external supported assets directory; verify device SHA256, not SAF acceptance",
     "isoManifestVerifiedMetadata": {
       "parts": 39,
       "bytes": 1793179648,

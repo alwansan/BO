@@ -1,7 +1,7 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import struct
 import unittest
-from runner import png_size, select_target
+from runner import contains_package, png_size, select_target
 
 
 class VisualRunnerTests(unittest.TestCase):
@@ -21,6 +21,11 @@ class VisualRunnerTests(unittest.TestCase):
         self.assertEqual(select_target(xml, {"game.iso"}, {"picker"}), (20, 30))
         self.assertIsNone(select_target(xml.replace("[10,20][30,40]", "[30,40][10,20]"),
                                         {"game.iso"}, {"picker"}))
+
+    def test_picker_detection_is_not_a_tap_success(self):
+        xml = '<hierarchy><node package="com.google.android.documentsui" text="game.iso"/></hierarchy>'
+        self.assertTrue(contains_package(xml, {"com.google.android.documentsui"}))
+        self.assertFalse(contains_package(xml, {"org.bocoop.black.roomnet"}))
 
 
 if __name__ == "__main__":

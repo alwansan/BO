@@ -35,13 +35,21 @@ def select_target(xml, labels, packages):
     return None
 
 
+def contains_package(xml, packages):
+    return any(n.get("package") in packages for n in ET.fromstring(xml).iter("node"))
+
+
 def run(args):
     private = args.private.resolve()
     private.mkdir(parents=True, exist_ok=False)
     summary = {"scope": "one-emulator visual baseline, not shared gameplay",
                "screenshots": [], "apk_installed": False, "launch_requested": False,
                "iso_filename_selected": False, "gameplay_verified": False,
+               "iso_provision_mode": args.iso_mode, "saf_import_verified": False,
+               "native_image_opened": False, "baseline_ready": False,
                "error": None}
+    if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+", args.package):
+        raise ValueError("Invalid package")
 
     def adb(*command, timeout=45, check=True):
         result = subprocess.run(["adb", "-s", args.serial, *command],
@@ -77,10 +85,25 @@ def run(args):
         adb("logcat", "-c")
         summary["emulator_abis"] = adb("shell", "getprop", "ro.product.cpu.abilist").decode().strip()
         summary["native_bridge"] = adb("shell", "getprop", "ro.dalvik.vm.native.bridge").decode().strip()
-        # ISO is copied into a disposable emulator only, never an artifact.
-        adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
         adb("install", "-r", str(args.apk.resolve()), timeout=180)
         summary["apk_installed"] = True
+        # App-supported external assets directory, not private-data access or
+        # a permission bypass. Direct fixture provisioning does NOT test SAF.
+        if args.iso_mode == "app-external":
+            destination = f"/sdcard/Android/data/{args.package}/files/assets"
+            adb("shell", "mkdir", "-p", destination)
+            adb("push", str(args.iso.resolve()), destination + "/game.iso.part", timeout=300)
+            import hashlib
+            with args.iso.open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+            device_digest = adb("shell", "sha256sum", destination + "/game.iso.part",
+                                timeout=120).decode().split()[0]
+            if device_digest != digest:
+                raise ValueError("Emulator ISO copy mismatch")
+            adb("shell", "mv", destination + "/game.iso.part", destination + "/game.iso")
+            summary["emulator_iso_copy_verified"] = True
+        else:
+            adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
         activity = adb("shell", "cmd", "package", "resolve-activity", "--brief",
                        args.package).decode().strip().splitlines()[-1]
         if not re.fullmatch(re.escape(args.package) + r"/[A-Za-z0-9_.$]+", activity):
@@ -96,6 +119,8 @@ def run(args):
             if tap(xml, {"Allow", "While using the app", "السماح", "أثناء استخدام التطبيق"},
                    permission_packages):
                 pass
+            elif args.iso_mode == "app-external":
+                break
             elif tap(xml, {"game.iso"}, picker_packages):
                 summary["iso_filename_selected"] = True
             elif tap(xml, {"Downloads", "التنزيلات", "الملفات التي تم تنزيلها"},
@@ -114,11 +139,15 @@ def run(args):
              "/sdcard/bo-visual.mp4"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for step in range(3):
             time.sleep(25)
-            capture(f"03-runtime-{step:02d}")
+            xml = capture(f"03-runtime-{step:02d}")
         recording.wait(timeout=15)
         recording = None
         adb("pull", "/sdcard/bo-visual.mp4", str(private / "runtime.mp4"), check=False)
         summary["app_process_present"] = bool(adb("shell", "pidof", args.package, check=False).strip())
+        summary["picker_still_visible"] = contains_package(xml, picker_packages)
+        if summary["picker_still_visible"]:
+            summary["failure_stage"] = "picker_still_visible"
+            raise RuntimeError("Picker did not return to application")
     except Exception as error:
         summary["error"] = type(error).__name__
     finally:
@@ -139,6 +168,17 @@ def run(args):
                 str(private / "automatic-logs"), check=False)
         except (OSError, subprocess.TimeoutExpired):
             summary["automatic_log_pull_incomplete"] = True
+        log = private / "logcat.txt"
+        if log.exists():
+            text = log.read_text(errors="replace")
+            summary["native_image_opened"] = "Game: image " in text
+        summary["baseline_ready"] = bool(
+            summary.get("app_process_present") and summary["native_image_opened"]
+            and not summary.get("picker_still_visible", True) and not summary["error"])
+        if not summary["baseline_ready"] and not summary["error"]:
+            summary["error"] = "BaselineNotReady"
+        summary["saf_import_verified"] = bool(
+            args.iso_mode == "saf" and summary["iso_filename_selected"] and summary["baseline_ready"])
         args.summary.write_text(json.dumps(summary, indent=2) + "\n")
         print(json.dumps(summary))
     return 1 if summary["error"] else 0
@@ -148,6 +188,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", default="emulator-5554")
     parser.add_argument("--package", default="org.bocoop.black.roomnet")
+    parser.add_argument("--iso-mode", choices=("saf", "app-external"), default="saf")
     for name in ("apk", "iso", "private", "summary"):
         parser.add_argument("--" + name, type=Path, required=True)
     raise SystemExit(run(parser.parse_args()))
