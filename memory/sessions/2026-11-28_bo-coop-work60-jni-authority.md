@@ -12,6 +12,8 @@
 
 #### حدث TLS محتفظ عبر restart — معلق
 
+المحاولة الثانية بعد حفظ signal handlers: build50/50، exit-6/minimum_frames780؛ lifecycle2130/2131 والهوية المؤلفة وJVM_READY ظهرت، لكن retained-event لم يظهر. لم يوجد hs_err في مجلد التشغيل. أضيفت `PART_JNI_CHECKPOINT 1..5` على stderr بكتابات قصيرة: بدء helper، بعد attach، قبل constructor، بعده، وبعد prepare؛ لا بيانات جزء أو مفاتيح. أضيفت إلى allowlist المشغل، وبدأ rebuild/retry. لا تشخيص سبب الإجهاض بعد ولا نجاح قبول.
+
 المحاولة الأولى: build50/50 ثم timeout124، >=9000إطارًا، صفر lifecycle/retained-event markers؛ فشل parser ولم يثبت السيناريو. أظهر السجل الخاص تحذير JVM بأن InstallAbortTrace في constructor للمكتبة غيّر SIGSEGV handler. أضيف شرط لتجنب هذا المعالج الخاص عندما `BO_HEADLESS_PROP_LIVE_JNI` فعّال، مع إبقاء JVM مالك إشاراته، وشرط parser يرفض `Handler was modified!`. بدأ rebuild/restart مجددًا، والنتيجة معلقة. سبب عدم بلوغ scene markers غير محسوم؛ إصلاح المعالج ليس برهان السبب. حدود نتائج JNI السابقة: كان runner يرفض WARNING in native method فقط، لا هذا التحذير؛ لا يصح ادعاء غياب جميع تحذيرات JVM في النتائج القديمة.
 
 أضيف `PrivatePartAuthorityFixture.originalReloaded()` لإبلاغ RoomSession عن original episode2 فقط بعد رصد relink الأصلي. عند أول authored identity في private-probe، يختار helper جزءًا حيًا بصحة صالحة ويرسل بياناته عبر JNI→host→TLS→guest ثم يحتفظ بـinbox دون تطبيق. بعد restart/relink، callback يبلغ Java بالمشهد الجديد، ثم يحاول تطبيق الحدث القديم بنفس match القديم لعزل أثر فحص JNI؛ يشترط Rejected وwriter-callback0 وauthority-check1. بعد ذلك يمرر match episode2 للطابور ويشترط Quarantined بلا writer. Sample يستعمل المحرك الحقيقي، وwriter اختبار مُعد لعدّ الوصول فقط ويفشل؛ لا كتابة أصلية في هذا السيناريو.

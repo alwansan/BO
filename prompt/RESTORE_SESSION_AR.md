@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- retained reload الثاني وصل lifecycle2130/2131 والهوية ثم exit-6/780إطارًا بعد JVM_READY، دون retained marker أو hs_err. أضيفت checkpoints1..5 محدودة على stderr حول attach/constructor/prepare، وبدأ rebuild+التشغيل. السبب غير محسوم؛ لا نجاح retained-event أو تفعيل إنتاج.
+
 - retained TLS reload الأول فشل timeout124/9000إطارًا دون lifecycle/retained markers. رُصد تحذير JVM: constructor المختبر يستبدل SIGSEGV. أُوقف InstallAbortTrace فقط في Java-hosted live-JNI وأضيف رفض التحذير للـrunner؛ إعادة البناء والتشغيل معلقة. سبب عدم بلوغ المشهد غير محسوم، والاختبارات السابقة لم تكن ترفض هذا النوع من التحذير؛ لا تصفها بأنها خالية من كل تحذيرات JVM.
 
 - بدأ retained TLS reload في Java-hosted: يُولد حدث من جزء أصلي، يحتفظ inbox به قبل restart، ثم source episode2 بعد relink؛ يجب أن يرفض facade القديم دون writer callback، ويعزل الطابور عند ملاحظة launch الجديد. `originalReloaded()` أضيف إلى fixture؛ البناء/التشغيل معلقان. لا تسجل نجاحًا قبل markerَي retained/rejected وexit0.
