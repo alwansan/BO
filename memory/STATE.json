@@ -4701,7 +4701,17 @@
     "javaHostedPicSharedLinkPassed": true,
     "javaHostedExistingVmEntryImplemented": true,
     "javaHostedLivePairPending": false,
-    "javaHostedPreWriteAndPostReadbackAbortPending": true,
+    "javaHostedPreWriteAndPostReadbackAbortPending": false,
+    "livePreWriteAbortResult": {
+      "exit": 0, "minimumFrames": 1620, "signals": [],
+      "rejectedWithoutWriter": true,
+      "markerSha256": "8a81005b0de37bc759f482ba1f2cadd06d16c94601f4d041b891ec0915ae90f6"
+    },
+    "livePostReadbackAbortResult": {
+      "exit": 0, "minimumFrames": 1680, "signals": [],
+      "quarantinedWithoutReplay": true,
+      "markerSha256": "c70be910935ce8af0402005a29da41eba095a9573fad6baf226e3decb430829e"
+    },
     "preWriteAbortFirstAttempt": "exit0 at >=1440 frames, no writer marker; expected rejection marker embedded in nontext stdout, event-delivered marker absent. Strict parser FAILED; do not count accepted. Switched two boundary markers to checked single write syscalls; rerunning pair.",
     "javaHostedLiveMatchingResult": {
       "exit": 0, "minimumFrames": 1440, "signals": [],

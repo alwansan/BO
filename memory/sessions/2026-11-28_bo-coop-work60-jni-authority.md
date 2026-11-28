@@ -8,6 +8,8 @@
 
 #### تشغيل إضافي للإلغاء — معلق
 
+**اكتمل الزوج البديل بنجاح:** build50/50؛ pre-write exit0/minimum_frames1620/signals[] مع delivered و`PROP_LIVE_ABORT_BEFORE_WRITE_REJECTED` ودون WRITE_LEASE_READBACK. SHA256 `8a81005b0de37bc759f482ba1f2cadd06d16c94601f4d041b891ec0915ae90f6`. post-readback exit0/minimum_frames1680/signals[] مع delivered وlease/readback1/1 و`PROP_LIVE_ABORT_AFTER_READBACK_QUARANTINED` وNO_REPLAY وتحقق التصادم hit→miss. SHA256 `c70be910935ce8af0402005a29da41eba095a9573fad6baf226e3decb430829e`. اجتاز parser الصارم وغياب تحذير JNI المفحوص دون تخفيف الشروط. إصلاح إخراج العلامات لا يحسم سبب stdout غير النصي في المحاولة السابقة. التالي اختبار unload/reload مع الحدث الحي وعمر publication؛ لا تفعيل كاتب الإنتاج أو ادعاء هاتفين.
+
 المحاولة الأولى pre-write: build50/50، exit0، >=1440إطارًا، بلا writer marker. فشل parser لأن `PROP_LIVE_JNI_TLS_EVENT_DELIVERED` غائب، و`PROP_LIVE_ABORT_BEFORE_WRITE_REJECTED` موجود مرة داخل سطر غير نصي لا يطابق allowlist. لا نجاح معتمد ولا post-readback run (توقف التسلسل). أُبقيت شروط parser نفسها، واستُبدلت علامتا delivered/rejected بـwrite syscall واحد مع newline وفحص طول الكتابة؛ لا يُقبل الخطأ باعتباره نجاحًا. بدأ rebuild ثم الزوج مجددًا. سبب اختلاط stdout غير محسوم؛ لا تُستنتج سلامة ذاكرة المحرك من تعديل وسيلة إخراج العلامة.
 
 أضيف `BO_PRIVATE_PROP_ABORT_BEFORE=1`: callback يرسل ABORT حقيقيًا عند أول فحص تفويض؛ يلزم Rejected بلا استدعاء الكاتب ويخرج exit0 بعلامة `PROP_LIVE_ABORT_BEFORE_WRITE_REJECTED`. المشغل يرفض وجود أي WRITE_LEASE_READBACK هنا، ولا يطلب تغير تصادم من عملية لم تُكتب.
