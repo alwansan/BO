@@ -1766,6 +1766,8 @@ APK44876183662SUCCESS؛artifact14696342069 نُزلوفُحصhash. راجع memo
 FactoryAPK run44944691802 على96413485bdde48981c7000ff9f9ff6019740fa7b:coreنجحوالـgeneratedABIguardنجحوبناءARM64قيدالتجميعوقتكتابةهذاالتحديث. لا تطلبهاتفاًحتىنجاحartifactوفحصه.
 ## Work64 — المنتج بعد أول مرحلة مرئية (2026-11-29)
 
+تصحيحWork65: 001480F0→001417B0هوresetلاload؛ اتبع00141560/00147FD0لـtablebinding، stride12لا4.3testsلأداةauditالمؤلفةنجحت، buildخاصجارٍ؛ constructor/allocatorللمداخللايزالمطلوبقبلP2trigger.
+
 1. اختبار تطبيقين فعليين على محاكيين معforward/reverseصريح، والضغط علىHOST/JOIN/STARTمنالواجهة؛ اجمعchronologyوصورالطرفين، ولا تسمِّ الاتصال عالمًا مشتركًا.
 2. حل نشر وملكيةجداولaudioP2(Work53)، ثمموفرscene-ownedلـsetup/update/retirement؛ أبقِpadfalseحتىالدليل.
 3. استكمالABORT/reloadلمحولWork62بالجسمالمدمجوالـActivityالحقيقية، ثمNPC/الأهدافوتقدمstory. أي نجاحمحاكياتقديمAPKلايثبتالكودالجديد.

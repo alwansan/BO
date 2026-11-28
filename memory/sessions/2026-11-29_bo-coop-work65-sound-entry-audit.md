@@ -1,0 +1,12 @@
+# Work65 — جداول الصوت الأصلية: تشخيص مصحح
+
+- مراجعةexploreالموازيةread-onlyللمصدرالمولدالخاصصححتWork53: `001480F0/001417B0` reset/teardownلاload؛ `00141560`tablebindingمنcaller`00147FD0`. لاgeneratedbodiesنُشرت.
+- سجلاتentries12بايتومؤشرالمدخلفيأولكلمة؛ auditالقديمcount*4/table+4*iكانخاطئًا. صُححفي`objective-probe.cpp`و`private-audio-pool.inc`المؤلفينخصوصيًا، وتغيّرmarkerLOADإلىRESET.
+- `PrivateAudioPoolExercise` يبنيwrappers/banksدونentrycollectionconstruction/binding؛ لااستقلالسلاحمنmanager-membershipوحدها. لاborrowلمداخلP1mutableولاإلغاءصوتكحل.
+- أضيفتأداةالاستعادةالعامة`sound_audit_correction.py`علىالكودالمؤلففقط، مع3testsللـanchors/رفضdriftبلاكتابةوstride12vs4. كلهاPASSوطابقتالملفينالخاصينبعدالتصحيح.
+- بدأPICbuildخاصمعJava-hostedlinkإلىprivate-audio-entry-audit.so؛ logخاص`/tmp/opencode/bo-audio-entry-audit-build.log`. لاcompileأوruntimeنجاححتىالإشعار.
+- مراجعةread-onlyموازيةتتبعconstructor/allocatorللمداخل؛ لاguestcallsجديدةأوتفعيلproduction. زوجالمحاكيات46193095748على82f1e62جارٍبشكلمنفصل؛ لاخلطبيندليلقديمAPKومحولالصوتالجديد.
+
+التاليbuildresultثمأدلةpublication/provenanceعندالحدالطبيعيوزنادطبيعيبعدامتلاكentryrecordsمستقلة. [الخريطة](../../docs/ORIGINAL_SOUND_ENTRY_PUBLICATION_WORK65_AR.md).
+
+اكتملPICbuildبنجاح: `BO_PRIVATE_ANDROID_HOST_COMPILED 50 of 50`، sharedlibraryموجودة16,633,112bytes. لاتشغيلزنادجديدبعد. تتبعالمصدرأوضحأن00152180يحجز37manager-slotsبحجم0x54باستدعاءavailabilityvtable+18؛ لاهيheapobjectsجديدةلكلمدخل. helper000BA6B0EBXmanager/EAXslotلكنبناءP1يدمجالحجز، فالـhookعليهغيركافٍ. record+0slotpointer/+8zero، +4لمتثبتدلالته. عمرmanagerوعمرreservationمنفصلانولاتزالreleasecontractمطلوبة. مراجعةmetadataالأصليةلرصدmembershipعلىالحدالطبيعيجارٍ.

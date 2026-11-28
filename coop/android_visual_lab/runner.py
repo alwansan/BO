@@ -81,6 +81,11 @@ def provider_drawer_target(xml, packages):
     return None
 
 
+def native_image_read_observed(paths):
+    return any(path.exists() and "Game: image " in path.read_text(errors="replace")
+               for path in paths)
+
+
 def run(args):
     private = args.private.resolve()
     private.mkdir(parents=True, exist_ok=False)
@@ -202,7 +207,7 @@ def run(args):
             adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
         provider_log = (private / "provider-live-log.txt").open("wb")
         provider_stream = subprocess.Popen(
-            ["adb", "-s", args.serial, "logcat", "-v", "threadtime", "BoFixture:I", "*:S"],
+            ["adb", "-s", args.serial, "logcat", "-v", "threadtime", "BoFixture:I", "BLACK:I", "*:S"],
             stdout=provider_log, stderr=subprocess.DEVNULL)
         adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
         summary["launch_requested"] = True
@@ -430,10 +435,8 @@ def run(args):
                 str(private / "automatic-logs"), check=False)
         except (OSError, subprocess.TimeoutExpired):
             summary["automatic_log_pull_incomplete"] = True
-        log = private / "logcat.txt"
-        if log.exists():
-            text = log.read_text(errors="replace")
-            summary["native_image_opened"] = "Game: image " in text
+        summary["native_image_opened"] = native_image_read_observed(
+            [private / "logcat.txt", private / "provider-live-log.txt"])
         summary["baseline_ready"] = bool(
             summary.get("app_process_present") and summary["native_image_opened"]
             and not summary.get("picker_still_visible", True) and not summary["error"])

@@ -1,5 +1,11 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46193095748/82f1e62أقلعالتطبيقانإلىmenuOCRلكنhostmarkerGame:imageضاعتمنfinalringفرفضالاختبارقبلroom. أضيفBLACKlivestreamومراجعةالدليلمنهأوالfinalلنفسrun، معregressionبلاgatebypass. Work65nativeauditالمصححنجح50/50link؛3testsعامةللأداةوطابقةملفيالخاص، لاP2fire. التاليإعادةdualبالـlogالثابتورصدnaturalentryconstructionلـP2.
+
+- Work65PICالمصححنجح50/50وربط.so، لاP2fire/runtimeبعد. sourceأوضح00152180يحجزخاناتmanagerموجودة(37×0x54)لاheapentryalloc؛ 000BA6B0helperEBXmanager/EAXslotلكنP1يدمجالحجز. entry+0pointer/+8zero، manager/per-ownerreleaseعمرهماغيرمثبت. لاguestcallsأوgateتفعيلمنذلك.
+
+- **Work65تصحيحمهم:** فحصالمصدرالخاصحدد001480F0→001417B0كـresetلاload، binding00141560من00147FD0، entriesstride12لا4. صُححملفاauditالمؤلفانخصوصيًاوأداةاستعادةعامةمع3testsPASSوطابقةالخاص. PICbuildجارٍلـprivate-audio-entry-audit.so؛ constructor/provenanceللمداخلتتبعread-onlyمعلق، لاP2triggerنجاحأوتفعيل. [التفاصيل](https://github.com/alwansan/BO/blob/experiment/black-coop/docs/ORIGINAL_SOUND_ENTRY_PUBLICATION_WORK65_AR.md). زوجالمحاكيات46193095748مازالجارٍ.
+
 - بدأت [46193095748](https://github.com/alwansan/BO/actions/runs/46193095748) على82f1e62بـ**محاكيينوتطبيقينفعليين**؛27tests وshell/YAMLنجحت. collectorجارٍ. التاليمراجعةbootstrapالطرفينثمroomJOINED/2of4/Startوchronology؛ لاnetwork/gameplayنجاحمُدّعىقبلالدليل. مراجعةaudioالأصليةموازيةread-onlyجارية.
 
 - **Work64/2026-11-29:** المالكأمرمواصلةالمنتجco-opبعدالمختبر. أضيفزوجAVD/تطبيقينومسارUIHOST/JOIN/STARTعبرforward/reverseصريح، لاbroadcastافتراضي.27tests وshell/py_compileنجحت؛ runtimeمعلققبلالدفع. المراجعةالموازيةأكدتP2productionpassive/padsfalse؛ blockeraudioentrypublication/ownershipفيWork53، لايفتحالـgateمننجاحالغرفة. [جلسةWork64](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-11-29_bo-coop-work64-real-app-pair.md).

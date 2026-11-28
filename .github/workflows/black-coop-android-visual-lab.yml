@@ -55,7 +55,9 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Check visual runner before owner-data processing
-        run: python3 -m unittest discover -s coop/android_visual_lab -v
+        run: |
+          python3 -m unittest discover -s coop/android_visual_lab -v
+          python3 -m unittest discover -s coop/engine_lab -p test_sound_audit_correction.py -v
       - name: Install local-only screen text recognition
         run: |
           sudo apt-get update -qq

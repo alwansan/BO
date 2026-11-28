@@ -20,6 +20,8 @@
 
 ## القيود والخطوة التالية
 
+نتيجة46193095748على82f1e62: كلاbootstrapتقاريرهماmenuOCRtrue/appalive، guestnativeimage=true، لكنhostfinalringلميبقَفيهGame:imageفرفضbaselineبـBaselineNotReady. راجعتhoststartup15فهيmenuchromeأصليةأثناءanimation، لاgameplayأوconnectivity. room/Startلميختبرا. أضيفBLACK:Iإلىfilteredlivestreamالحالي(بعدlogcatclearوقبلappstart)، والـnativeimagegateيفحصfinalringأوالstreamالمحفوظلـrunنفسه. regressionيثبتفقدmarkerمنfinalمعوجودهفيlive، ويرفضغيابهمامنالاثنين. لااستبدالالشرطبمجردmenuOCR.
+
 بدأ [46193095748](https://github.com/alwansan/BO/actions/runs/46193095748) على82f1e62بوضعdualعبرpushالمحدودلـworkflow.27اختبارًاوفحصshell/YAML/pycompileنجحت؛ collectorجارٍإلى `/tmp/opencode/bo-dual-emulator-46193095748-*/evidence/private`. لاruntimeنتيجةبعد. مراجعةread-onlyموازيةتتبعsourceأدواتaudioالأصليةفيالمختبرالخاصلتحديدpublicationprerequisite، دوننشرgeneratedgamecode.
 
 زوجالمحاكياتيفحصAPKpreviewالقديم، فلايُثبتWork62أوممثلP2الجديد. اقرأدليلroom/StartالحقيقيثمحددعائقActivity/nativechronology. بالتوازيأكملالصوت/موفرP2قبلتفعيلpadgates، ثمsharedparts/NPC/objectivesوبكسلاتالأجسام. لاAPKقبولأوطلبهاتفجزئي.
