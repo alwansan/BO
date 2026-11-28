@@ -8,3 +8,5 @@
 - التالي تشغيل baseline على محاكي واحد، تنزيل ciphertext وفك الصور محليًا لتحليل import/graphics/crash، ثم تصميم اتصال محاكيين من الدليل لا التخمين. لا طلب هاتف جديد الآن.
 
 - رُفع المصدر `b949313`، وsecret CMS أُعد عبرstdin دون طباعة المفتاح. أول workflow_dispatch أعاد404 لأن الـworkflow غير مسجل على default branch. لم يُعدل main؛ أضيف push bootstrap ضيق لملف workflow فقط على experiment/black-coop، مع fallback APK run/hash مثبتين عند غياب inputs. لا emulator نتيجة بعد.
+
+- بدأ [run46163536547](https://github.com/alwansan/BO/actions/runs/46163536547) على `fa10348`، آخر حالة in_progress. تحقق manifest metadata39parts/1793179648B/SHA256 `f6d15ff277eb19ef4fb9092e245599c7ae68f5a49c6ac7db60934a32ec246c62`؛ restore runner مطلوب ليحسم التطابق الفعلي. background gh-run-watch سيحمّل artifact عند اكتماله ويفك archive إلى مجلد خاص في `/tmp/opencode/bo-emulator-visual-46163536547-*/private` إن وُجد. لا تكرر polling؛ انتظر completion ثم اقرأ الصور عبر read tool وحلل raw logs محليًا فقط.

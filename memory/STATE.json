@@ -4676,7 +4676,14 @@
     "emulatorVisualWorkflowImplemented": true,
     "runnerUnitTestsPassed": 3,
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
-    "runtimeRunId": null,
+    "runtimeRunId": 46163536547,
+    "runtimeSourceRevision": "fa10348",
+    "runtimeStatusLastObserved": "in_progress",
+    "isoManifestVerifiedMetadata": {
+      "parts": 39,
+      "bytes": 1793179648,
+      "sha256": "f6d15ff277eb19ef4fb9092e245599c7ae68f5a49c6ac7db60934a32ec246c62"
+    },
     "cmsActionsSecretProvisioned": true,
     "initialDispatchResult": "GitHub404 workflow not registered on default branch; main untouched. Added narrowly scoped experiment-branch workflow-file push bootstrap with pinned baseline defaults.",
     "runtimeVerified": false,
