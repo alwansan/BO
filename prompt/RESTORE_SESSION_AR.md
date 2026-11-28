@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- Work65: read-onlyslotsnapshotوobservernatural00152180/00141560اكتملَا؛ maskالحجزصحح1لا2، C++ASAN/UBSANنجح وPIC50/50ربط. لاأيguestcallجديدأوP2ready. runtimeأولرفضJVMnamespaceقبلframes؛ retryمنhostnamespaceالمسموحجارٍبحد120s.4Pythonrestorationtestsتغطّيonce/no-reinstrument. زوجالمحاكيات46195329311مازالجارٍ.
+
 - بدأت [46195329311](https://github.com/alwansan/BO/actions/runs/46195329311) على882ebc3بعد28visual+3soundtests؛ collectorجارٍ. بالتوازيعاملgeneralينفذملفينجديدينفقطoriginal_sound_slot_audit.hpp/testفيengine_lab(observerread-only، لارuntimeأوownershipclaim). انتظرنتيجتيهما؛ لاgameplayنجاح.
 
 -46194147355على200cc0f: hostbootstrapنجح، guestrootفارغ؛ liveROOT/DOCUMENTيريانISO1793179648byteولاأثرCHILD. أضيفDOCUMENT_RETURN/CHILD_BUNDLE_ENTER/CHILD_ENTERوearlywarningsالمشفرةلتحديدمسارAPI35. Fileموجود، فلاguessبأنهضائعأوpermissionتغيير. التاليquerylogثمroom؛ لااتصالمثبت.

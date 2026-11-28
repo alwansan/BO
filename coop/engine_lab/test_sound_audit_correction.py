@@ -3,10 +3,17 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from sound_audit_correction import CORRECTIONS, apply, corrected
+from sound_audit_correction import CORRECTIONS, add_observer, apply, corrected
 
 
 class SoundAuditCorrectionTests(unittest.TestCase):
+    def test_observer_preserves_original_binding_call_once_and_refuses_reinstrumentation(self):
+        text = "X86_EXTERN_FUNC(__imp__sub_00141560);\n    __imp__sub_00141560(ctx,base);\n"
+        result = add_observer(text)
+        self.assertEqual(result.count("__imp__sub_00141560(ctx,base);"), 1)
+        self.assertIn("PrivatePrintSoundSlotCounts(2", result)
+        with self.assertRaises(ValueError):
+            add_observer(result)
     def test_each_known_authored_anchor_corrected_once(self):
         for changes in CORRECTIONS.values():
             text = "\n".join(old for old, _ in changes)

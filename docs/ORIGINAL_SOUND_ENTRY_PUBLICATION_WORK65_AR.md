@@ -21,6 +21,14 @@ python3 -m unittest discover -s coop/engine_lab -p test_sound_audit_correction.p
 
 ## المطلوب قبل التفعيل
 
+## مراقبة البناء الطبيعي المنفذة
+
+أضيف `original_sound_slot_audit.hpp`، فاحصread-onlyيفكrecords12ويحصيالخاناتالمطابقةوالتكراروخارجالمصفوفةوالعناوينالداخليةوreservationmask`1`وmarker/voice. لايُخرجأيpointerولاready؛ `lifetimeProven=false`دائمًا، ويُسقطالعداداتالجزئيةعندreadfailure. اجتازtestC++بـASAN/UBSANو`-Wall -Wextra -Werror -pedantic`بعدمراجعةقناعالحجز.
+
+`original_sound_slot_observer.inc` أُدرجفقطفيالكودالمؤلفللمختبرالخاص: يراقبقبل/بعدnatural00152180باستدعاءالأصلمرةواحدة، وبحد12pass، وبعدnatural00141560عندsourceauditالموجود. لايحجزslotsولايناديguestجديدًاولايثبتlifetime. أدواتالاستعادة تدعم `--observe`وترفضإعادةinstrumentation.
+
+build50/50والـsharedlinkنجحا. أولمحاولةJVMرفضتdlopenمنمسارnamespaceغيرمسموحقبلengineframes؛ أُعيدتبنسخةمؤقتةفيمسارالمضيفالمسموحكماWork60، معXcheck:jni/Xint/SerialGC، runtimeمعلقحتىنتيجته. لايُحتسبفشلnamespaceكفشلصوتأومحرك.
+
 **تحديثالمصدر:**00152180يبنيwrappersثميرزفسlotsمنmanagerarray(37خانة/0x54بايت)بفحصavailabilityvirtual+0x18. 000BA6B0يرزفخانةكـhelperبـEBXmanager/EAXslot-or-zero، لكنbuilderيدمجالمسحلذلكhookhelperوحدهلايغطيP1. هذهخاناتمحركmutableمُهيأةمسبقًا، لاheapallocلكلمدخل. constructorمديرهاوعمرالحجز/الإطلاقلكلمالكمازالامطلوبين؛ لااتصالguestجديدمنهذهالمعلوماتوحدها.
 
 **نتيجةbuild:**المختبرالمصححاجتاز50/50وحداتوربطsharedlibrary. هذاhost-PICللمحركالأصليوليسAPKأوزنادP2أوصوتمثبت.

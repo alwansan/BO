@@ -1,0 +1,28 @@
+name: BLACK read-only sound slot audit contracts
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths:
+      - coop/engine_lab/original_sound_slot_audit.hpp
+      - coop/engine_lab/original_sound_slot_observer.inc
+      - coop/engine_lab/test_original_sound_slot_audit.cpp
+      - coop/engine_lab/sound_audit_correction.py
+      - coop/engine_lab/test_sound_audit_correction.py
+      - .github/workflows/black-coop-sound-slot-audit.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthetic-contracts:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: coop/engine_lab
+          persist-credentials: false
+      - name: Read-only contracts only, not original engine or gameplay
+        run: |
+          python3 -m unittest discover -s coop/engine_lab -p test_sound_audit_correction.py -v
+          c++ -std=c++20 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer coop/engine_lab/test_original_sound_slot_audit.cpp -o "$RUNNER_TEMP/sound-slot-test"
+          "$RUNNER_TEMP/sound-slot-test"
