@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46171078564على9ce4c6f: KEY_DOWN/UP=true وREAD_ONLY_DOCUMENT_OPENظهرلأولمرة. بعدهاActivityManagerقتلgameلأنproviderprocessانتهىمعinstrumentation؛ الصورةالنهائيةlauncher، لاcrashGPUمثبت. أضيفUIAPK/packageمستقلعنproviderليظلFDحيًا. التاليCIوبقاءproviderواكتمالimport/nativeopen، لااستيرادمكتملبعد.
+
 - بدأت [46171078564](https://github.com/alwansan/BO/actions/runs/46171078564) على9ce4c6f بعد11اختبارًا؛ collectorجارٍ. التاليقراءةKEY_DOWN/UPومصدرالخطأثمprovider-openوالصور؛ Androidruntimeلميثبتبعد. لااختبارهاتفيجديد.
 
 -46170337921على36b0ad2: FOCUS_VERIFIED=trueلكنKEY_INJECTED=false/provider-open0. أضيفSOURCE_KEYBOARD/virtualdevice/timestampsونتائجdown/upمنفصلة، وصُححmarkerليقولactivation-attemptedلاgesture-success. Androidنتيجةالتغييرمعلقة؛ لاISOimportأوboot.

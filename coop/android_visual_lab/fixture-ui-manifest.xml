@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.bocoop.black.fixture.ui">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="30"/>
+    <application android:label="BLACK Lab UI" android:debuggable="true" android:allowBackup="false"/>
+    <instrumentation android:name="org.bocoop.black.fixture.FixtureUiInstrumentation"
+        android:targetPackage="org.bocoop.black.fixture.ui"/>
+</manifest>

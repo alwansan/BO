@@ -143,6 +143,8 @@ def run(args):
                 raise ValueError("Document fixture APK required")
             helper = "org.bocoop.black.fixture"
             adb("install", "-t", "-r", str(args.fixture_apk.resolve()), timeout=90)
+            ui_apk = args.fixture_apk.with_name(args.fixture_apk.stem + "-ui.apk")
+            adb("install", "-t", "-r", str(ui_apk.resolve()), timeout=90)
             adb("shell", "run-as", helper, "mkdir", "-p", "files")
             # Debuggable fixture's own UID creates its own file. SAF then
             # grants read access; no root, chcon or SELinux policy changes.
@@ -188,7 +190,7 @@ def run(args):
                     # Never send ENTER after it has returned to the game.
                     if args.iso_mode == "fixture-provider":
                         response = adb("shell", "am", "instrument", "-w", "-r",
-                                       "org.bocoop.black.fixture/.FixtureUiInstrumentation",
+                                       "org.bocoop.black.fixture.ui/org.bocoop.black.fixture.FixtureUiInstrumentation",
                                        timeout=60, check=False)
                         (private / f"document-input-{step:02d}.txt").write_bytes(response)
                         summary["picker_ui_instrumentation_attempted"] = True

@@ -18,3 +18,8 @@ javac --release 8 -Xlint:all,-options -Werror -cp "$jar" -d "$out/classes" coop/
 keytool -genkeypair -alias fixture -keyalg RSA -keysize 2048 -validity 2 -dname CN=DisposableFixture -storetype PKCS12 -keystore "$out/key.p12" -storepass test-only -keypass test-only -noprompt >/dev/null 2>&1
 "$bt/apksigner" sign --ks "$out/key.p12" --ks-pass pass:test-only --out "$destination" "$out/aligned.apk"
 "$bt/apksigner" verify "$destination"
+"$bt/aapt2" link -I "$jar" --manifest coop/android_visual_lab/fixture-ui-manifest.xml -o "$out/ui-unsigned.apk"
+(cd "$out/dex" && zip -q "$out/ui-unsigned.apk" classes.dex)
+"$bt/zipalign" -f 4 "$out/ui-unsigned.apk" "$out/ui-aligned.apk"
+"$bt/apksigner" sign --ks "$out/key.p12" --ks-pass pass:test-only --out "${destination%.apk}-ui.apk" "$out/ui-aligned.apk"
+"$bt/apksigner" verify "${destination%.apk}-ui.apk"

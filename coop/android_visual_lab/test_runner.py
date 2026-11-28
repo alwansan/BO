@@ -49,8 +49,12 @@ class VisualRunnerTests(unittest.TestCase):
         provider = root.find("application/provider")
         self.assertEqual(provider.get(android + "permission"), "android.permission.MANAGE_DOCUMENTS")
         self.assertEqual(provider.get(android + "grantUriPermissions"), "true")
-        self.assertEqual(root.find("instrumentation").get(android + "targetPackage"),
-                         "org.bocoop.black.fixture")
+        self.assertIsNone(root.find("instrumentation"))
+        ui = ET.parse(Path(__file__).with_name("fixture-ui-manifest.xml")).getroot()
+        self.assertNotEqual(ui.get("package"), root.get("package"))
+        self.assertEqual(ui.find("instrumentation").get(android + "targetPackage"),
+                         ui.get("package"))
+        self.assertIsNone(ui.find("application/provider"))
 
     def test_enter_fallback_requires_current_picker_document(self):
         xml = '<hierarchy><node package="picker" text="game.iso" bounds="[1,2][3,4]"/></hierarchy>'
