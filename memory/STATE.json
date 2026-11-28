@@ -4674,7 +4674,17 @@
     "date": "2026-11-28",
     "session": "memory/sessions/2026-11-28_bo-coop-work61-callback-waits.md",
     "baselineCode": "a8f7e9a",
-    "originalPublicationCallbackWaitAuditPending": true,
+    "originalPublicationCallbackWaitAuditPending": false,
+    "originalPublicationCallbackWaitAuditResult": {
+      "exit": 0, "minimumFrames": 960,
+      "ownerThreadCallbacks": [3,186,2],
+      "guestWaitImportCallsWithinCallbacks": [0,0,0],
+      "guestWaitImportKindsObserved": 6,
+      "changedNativeUnitsRecompiled": true,
+      "stalePublicationLeaseRejected": true,
+      "markerSha256": "680a991efe1f73f159801f597ebedab52bc2bf50e1cc84bf5bfb015efbd70358",
+      "limit": "One original restart; host waits, other imports and other paths not covered."
+    },
     "gameplayWriterEnabled": false,
     "next": "Inspect original restart callback wait counts and source coverage. Guest wait imports alone do not cover host locks or all engine paths."
   },

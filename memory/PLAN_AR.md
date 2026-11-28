@@ -1,3 +1,7 @@
+## Work61 — انتظار callbacks الأصلية (2026-11-28)
+
+- نجح restart أصلي exit0/960إطارًا، callbacks[3,186,2] وguest waits المرصودة[0,0,0] ضمن6imports. لا تعمم على host waits أو جميع المسارات؛ أكمل تغطية lock-order قبل الإنتاج. [التفاصيل](sessions/2026-11-28_bo-coop-work61-callback-waits.md).
+
 ## Work60 — فحص JNI الفعلي ورفض ABORT (2026-11-28)
 
 - نجح تداخل Mutation منافس حول writer الأصلي: exit0/2340إطارًا، no-overlap وreadback وعزل بعد الإبطال دون replay. التالي مراجعة lock-order وانتظار original callback bodies قبل اختيار الدمج الإنتاجي، لا تعميم دليل guard على عمر المحرك كله.
