@@ -186,8 +186,15 @@ def run(args):
                 if picker_document_visible(after_tap, picker_packages):
                     # DocumentsUI may focus a document before activating it.
                     # Never send ENTER after it has returned to the game.
-                    adb("shell", "input", "keyevent", "KEYCODE_ENTER")
-                    summary["picker_enter_activation_attempted"] = True
+                    if args.iso_mode == "fixture-provider":
+                        response = adb("shell", "am", "instrument", "-w", "-r",
+                                       "org.bocoop.black.fixture/.FixtureUiInstrumentation",
+                                       timeout=60, check=False)
+                        (private / f"document-input-{step:02d}.txt").write_bytes(response)
+                        summary["picker_ui_instrumentation_attempted"] = True
+                    else:
+                        adb("shell", "input", "keyevent", "KEYCODE_ENTER")
+                        summary["picker_enter_activation_attempted"] = True
             elif args.iso_mode == "fixture-provider" and tap(xml, {"BLACK Lab ISO"}, picker_packages):
                 pass
             elif args.iso_mode == "fixture-provider" and tap(

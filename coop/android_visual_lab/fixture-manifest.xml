@@ -10,4 +10,6 @@
             </intent-filter>
         </provider>
     </application>
+    <instrumentation android:name=".FixtureUiInstrumentation"
+        android:targetPackage="org.bocoop.black.fixture"/>
 </manifest>

@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46167485194 بقي فيDocumentsUI، provider-open0 وBlackImport0؛ inputorientation0 والتركيز صحيحان. أضيف instrumentation يستهدفhelperنفسه فقط: UiAutomation يجدtile باسمgame.iso وiditem_root، يحقنgesture، ولا نقرة ثانية إذا غادرالمنتقي. لاtargetinstrumentationلـAPKاللعبة أوصلاحياتتخزينإضافية. Androidcompile/runtimeمعلقان قبلdispatch.
+
 - بدأت [46167485194](https://github.com/alwansan/BO/actions/runs/46167485194) على `9520378`؛ نجحت8 اختبارات وحارسENTER خارج المنتقي. collector جارٍ. راجع provider-open marker وfocus/input والصور الجديدة قبل استنتاج import أوboot.
 
 -46166756443: provider APK بُني وملفISO داخله متحقق، لكن الصورة النهائية تبقى فيBLACK Lab ISO/منتقي الملفات. لا import أوnativeboot. أضيف بعدtap فحص XML جديد ثمENTER فقط إن بقيgame.iso داخلDocumentsUI، مع focus/input diagnostics وعلامة provider-open. اختبر ثمdispatch؛ لا عودةroot أوتعطيلSELinux.

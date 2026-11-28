@@ -10,8 +10,8 @@ sdk="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
 bt="$ANDROID_HOME/build-tools/34.0.0"
 jar="$ANDROID_HOME/platforms/android-34/android.jar"
 mkdir "$out/classes" "$out/dex"
-javac --release 8 -Xlint:all,-options -Werror -cp "$jar" -d "$out/classes" coop/android_visual_lab/FixtureDocumentsProvider.java
-"$bt/d8" --lib "$jar" --min-api 29 --output "$out/dex" "$out/classes/org/bocoop/black/fixture/FixtureDocumentsProvider.class"
+javac --release 8 -Xlint:all,-options -Werror -cp "$jar" -d "$out/classes" coop/android_visual_lab/FixtureDocumentsProvider.java coop/android_visual_lab/FixtureUiInstrumentation.java
+"$bt/d8" --lib "$jar" --min-api 29 --output "$out/dex" "$out/classes/org/bocoop/black/fixture/"*.class
 "$bt/aapt2" link -I "$jar" --manifest coop/android_visual_lab/fixture-manifest.xml -o "$out/unsigned.apk"
 (cd "$out/dex" && zip -q "$out/unsigned.apk" classes.dex)
 "$bt/zipalign" -f 4 "$out/unsigned.apk" "$out/aligned.apk"

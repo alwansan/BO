@@ -1,0 +1,72 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+package org.bocoop.black.fixture;
+
+import android.app.Activity;
+import android.app.Instrumentation;
+import android.app.UiAutomation;
+import android.accessibilityservice.AccessibilityServiceInfo;
+import android.graphics.Rect;
+import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.InputDevice;
+import android.view.MotionEvent;
+import android.view.accessibility.AccessibilityNodeInfo;
+import java.util.List;
+
+/** Standard test UI automation; never grants target storage privileges. */
+public final class FixtureUiInstrumentation extends Instrumentation {
+    @Override public void onCreate(Bundle arguments){super.onCreate(arguments);start();}
+    private static boolean picker(AccessibilityNodeInfo node){
+        String pkg=String.valueOf(node.getPackageName());
+        return pkg.equals("com.android.documentsui")||pkg.equals("com.google.android.documentsui");
+    }
+    private static void tap(UiAutomation ui,float x,float y){
+        long down=SystemClock.uptimeMillis();
+        MotionEvent press=MotionEvent.obtain(down,down,MotionEvent.ACTION_DOWN,x,y,0);
+        press.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        boolean pressed=ui.injectInputEvent(press,true);press.recycle();
+        SystemClock.sleep(20);
+        MotionEvent release=MotionEvent.obtain(down,SystemClock.uptimeMillis(),MotionEvent.ACTION_UP,x,y,0);
+        release.setSource(InputDevice.SOURCE_TOUCHSCREEN);
+        boolean released=ui.injectInputEvent(release,true);release.recycle();
+        if(!pressed||!released)throw new IllegalStateException("Input injection failed");
+    }
+    @Override public void onStart(){
+        Bundle result=new Bundle();
+        try{
+            UiAutomation ui=getUiAutomation();
+            AccessibilityServiceInfo info=ui.getServiceInfo();
+            info.flags|=AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
+            ui.setServiceInfo(info);
+            ui.waitForIdle(200,3000);
+            AccessibilityNodeInfo root=ui.getRootInActiveWindow();
+            if(root==null)throw new IllegalStateException("No active window");
+            List<AccessibilityNodeInfo> candidates=root.findAccessibilityNodeInfosByText("game.iso");
+            AccessibilityNodeInfo document=null;
+            for(AccessibilityNodeInfo candidate:candidates){
+                if(picker(candidate)&&"game.iso".contentEquals(candidate.getText())){
+                    document=candidate;break;
+                }
+            }
+            if(document==null)throw new IllegalStateException("No picker document");
+            AccessibilityNodeInfo target=document;
+            for(AccessibilityNodeInfo parent=document.getParent();parent!=null;parent=parent.getParent()){
+                if(!picker(parent))break;
+                String id=parent.getViewIdResourceName();
+                if(id!=null&&id.endsWith(":id/item_root")){target=parent;break;}
+            }
+            Rect bounds=new Rect();target.getBoundsInScreen(bounds);
+            if(bounds.isEmpty())throw new IllegalStateException("Empty document bounds");
+            tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
+            SystemClock.sleep(90);
+            AccessibilityNodeInfo after=ui.getRootInActiveWindow();
+            if(after!=null&&picker(after)&&!after.findAccessibilityNodeInfosByText("game.iso").isEmpty())
+                tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
+            result.putString("BO_DOCUMENT_INPUT","DOCUMENT_GESTURE_INJECTED_NOT_IMPORT_PROOF");
+            finish(Activity.RESULT_OK,result);
+        }catch(Exception error){
+            result.putString("BO_DOCUMENT_INPUT_ERROR",error.getClass().getSimpleName());
+            finish(Activity.RESULT_CANCELED,result);
+        }
+    }
+}

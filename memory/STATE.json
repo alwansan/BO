@@ -4678,7 +4678,15 @@
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
     "runtimeRunId": 46167485194,
     "runtimeSourceRevision": "9520378",
-    "runtimeStatusLastObserved": "in_progress_guarded_document_activation",
+    "runtimeStatusLastObserved": "failed_document_not_opened_after_enter",
+    "pickerActivationResult": {
+      "runId": 46167485194,
+      "providerOpenCallsObserved": 0,
+      "pickerStillVisible": true,
+      "inputOrientation": 0,
+      "nativeImageOpened": false
+    },
+    "selfTargetedUiAutomationFixtureImplemented": true,
     "latestVisualRunnerUnitTestsPassed": 8,
     "captureEnabledResult": {
       "runId": 46165884207,
