@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46170337921على36b0ad2: FOCUS_VERIFIED=trueلكنKEY_INJECTED=false/provider-open0. أضيفSOURCE_KEYBOARD/virtualdevice/timestampsونتائجdown/upمنفصلة، وصُححmarkerليقولactivation-attemptedلاgesture-success. Androidنتيجةالتغييرمعلقة؛ لاISOimportأوboot.
+
 - جامع46170337921انقطعشبكيًا؛ RESTأكدin_progressلاAndroidfailure. أضيفcollect.watch_run:3محاولاتمحدودةلإعادةghwatch، فحصterminalstatusقبلتنزيلartifact، ويوقفإنلميؤكداكتمالrun.11testsنجحت. أُعيدcollectorلنفسrunدونdispatch؛ انتظرإشعارالدليلوFOCUS_VERIFIED/provider-open.
 
 - بدأت [46170337921](https://github.com/alwansan/BO/actions/runs/46170337921) على36b0ad2 بعد8اختباراتPythonناجحة؛ collectorجارٍ. تحقّقمنFOCUS_VERIFIED/KEY_INJECTED ثمprovider-openوالصور. Androidcompile/runtimeلهذاالتغييرلميثبتبعد، ولاAPKقبول.

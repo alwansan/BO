@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.InputDevice;
 import android.view.KeyEvent;
+import android.view.KeyCharacterMap;
 import android.view.MotionEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import java.util.List;
@@ -75,8 +76,16 @@ public final class FixtureUiInstrumentation extends Instrumentation {
                 focused=focused&&target.isFocused();
                 result.putBoolean("BO_DOCUMENT_FOCUS_VERIFIED",focused);
                 if(focused){
-                    boolean down=ui.injectInputEvent(new KeyEvent(KeyEvent.ACTION_DOWN,KeyEvent.KEYCODE_ENTER),true);
-                    boolean up=ui.injectInputEvent(new KeyEvent(KeyEvent.ACTION_UP,KeyEvent.KEYCODE_ENTER),true);
+                    long now=SystemClock.uptimeMillis();
+                    boolean down=ui.injectInputEvent(new KeyEvent(now,now,KeyEvent.ACTION_DOWN,
+                        KeyEvent.KEYCODE_ENTER,0,0,KeyCharacterMap.VIRTUAL_KEYBOARD,0,
+                        KeyEvent.FLAG_FROM_SYSTEM,InputDevice.SOURCE_KEYBOARD),true);
+                    SystemClock.sleep(30);
+                    boolean up=ui.injectInputEvent(new KeyEvent(now,SystemClock.uptimeMillis(),KeyEvent.ACTION_UP,
+                        KeyEvent.KEYCODE_ENTER,0,0,KeyCharacterMap.VIRTUAL_KEYBOARD,0,
+                        KeyEvent.FLAG_FROM_SYSTEM,InputDevice.SOURCE_KEYBOARD),true);
+                    result.putBoolean("BO_DOCUMENT_KEY_DOWN",down);
+                    result.putBoolean("BO_DOCUMENT_KEY_UP",up);
                     result.putBoolean("BO_DOCUMENT_KEY_INJECTED",down&&up);
                 }else tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
             }
@@ -84,7 +93,7 @@ public final class FixtureUiInstrumentation extends Instrumentation {
             AccessibilityNodeInfo after=ui.getRootInActiveWindow();
             if(!clicked&&!focused&&after!=null&&picker(after)&&!after.findAccessibilityNodeInfosByText("game.iso").isEmpty())
                 tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
-            result.putString("BO_DOCUMENT_INPUT","DOCUMENT_GESTURE_INJECTED_NOT_IMPORT_PROOF");
+            result.putString("BO_DOCUMENT_INPUT","DOCUMENT_ACTIVATION_ATTEMPTED_NOT_IMPORT_PROOF");
             finish(Activity.RESULT_OK,result);
         }catch(Exception error){
             result.putString("BO_DOCUMENT_INPUT_ERROR",error.getClass().getSimpleName());
