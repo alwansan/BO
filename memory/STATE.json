@@ -4693,6 +4693,15 @@
     "nativeAdapterLabBuildPending": false,
     "nativeAdapterLabCompiledUnits": 50,
     "nativeAdapterLabRuntimePairPending": true,
+    "nativeAdapterLabMatchingResult": {
+      "exit": 0,
+      "minimumFrames": 780,
+      "signals": [],
+      "publicationWriteReadbackPassed": true,
+      "collisionHitToMissVerified": true,
+      "markerSha256": "d17f0ab46c85653978a63acf68624f3cf4e7adc094bf594838716a89672d6f8e",
+      "authoritySource": "private synthetic callback, earlier TLS-derived event fixture; not live JNI"
+    },
     "nativeAdapterLabInitialBuildFailure": "Private staging retained old guest JNI witness; missing declaration, no engine execution. Added witness to explicit private copy list and restarted build with 600s bound.",
     "nativeAdapterLabBinary": "campaign-work60-authorized-adapter",
     "nativeGameplayWriterActivated": false,
