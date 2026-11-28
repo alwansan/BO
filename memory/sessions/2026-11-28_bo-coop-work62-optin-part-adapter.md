@@ -4,6 +4,9 @@
 
 ## تشغيل المحول نفسه — معلق
 
+- إعادة التوقيت: build50/50، timeout124/minimum_frames5220/signals[]، lifecycle2130/2131 وcontrols متاحة لكن لا geometry/event لأن انتظار NativeModHumanScene لم ينته. لا نجاح؛ هذا يرفض فرضية تأخير TLS وحده.
+- فُعّل STOCK_SCENE_READBACK المقتصر على ست booleans في نسخة eye witness الخاصة عند integrated flag أيضًا، مع عينات1/100/140 حتى لو runningfalse؛ لا تعديل qualification. parser يضم هذه العلامة. بدأ rebuild/run trace، والنتيجة معلقة. لا timeout أطول كبديل للدليل ولا حقن OriginalModHumanScenes.
+
 - التشخيص الثاني: exit164/minimum_frames780؛ checkpoints1/2 ترى pending0 poison0 scene-readable0/current0، ثم3/4 ترى pending1 poison0 لكن scene ما زال0/0. إذن المحول رفض قبل writer بسبب غياب المصدر المؤهل عند توقيت الاختبار، لا فشل dequeue أو poison.
 - أضيف PrivateEnsurePartActivity يهيئ ويحتفظ بواجهة TLS على خيط الاختبار مرة، ثم PrivatePropCollisionFrame يرجع للإطارات وينتظر Read+Current الحقيقيين من OriginalModHumanScenes قبل geometry/event. لم يُكتب مخزن مشهد ولم تُحذف بوابة؛ GuestLaunchMatch chronology ما زالت fixture معلنة. prepare في fixture يجدد timestamps للهوية نفسها لدى Java بعد الانتظار، لا original episode جديد.
 - بدأ strict Java compile ثم PIC rebuild/runtime بالتوقيت المعدل؛ النتائج معلقة. لا native runtime قبول أو APK حتى النجاح.

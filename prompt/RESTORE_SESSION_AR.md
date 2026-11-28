@@ -1,5 +1,7 @@
 ## آخر تحديث Work62 (2026-11-28)
 
+- انتظار المصدر الحقيقي انتهى timeout124/5220إطارًا دون geometry/event؛ لا runtime نجاح. فُعّل trace ستة booleans لسلسلة eye/core/stream/resource/stability في المختبر دون تغيير guards؛ rebuild/run معلق. التالي تحديد سبب عدم تأهيل المصدر، لا زيادة timeout أو حقن scene.
+
 - checkpoints للمحول: inbox1/poison0 لكن native scene readable0/current0؛ الرفض آمن ومحدد. المختبر الآن يهيئ TLS Activity مرة ثم يرجع للإطارات وينتظر OriginalModHumanScenes الحقيقي قبل geometry/event؛ لا حقن مشهد أو تعطيل guard. prepare يجدد Java source timestamps كـfixture. البناء/التشغيل معلقان، default0.
 
 - أول runtime للمحول المدمج فشل exit164/780إطارًا بعد TLS event، بلا applied marker. أضيفت checkpoints1..4: pending/poisoned/native-scene-readable/current فقط؛ لا تخفيف guards. إعادة البناء والتشغيل معلقة. نجاح البديل المختبري لا يثبت هذا المسار.
