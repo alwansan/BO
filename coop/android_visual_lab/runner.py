@@ -2,6 +2,7 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import argparse
 import hashlib
+from startup_policy import StartupPolicy, screen_flags
 import json
 from pathlib import Path
 import re
@@ -244,6 +245,28 @@ def run(args):
                 break
             time.sleep(3)
             xml = capture(f"02-import-{step:02d}")
+        if args.smart_startup:
+            policy = StartupPolicy()
+            for step in range(16):
+                xml = capture(f"startup-{step:02d}")
+                image = private / f"startup-{step:02d}.png"
+                ocr = subprocess.run(
+                    ["tesseract", str(image), "stdout", "-l", "eng+ara", "--psm", "11", "tsv"],
+                    capture_output=True, timeout=20, check=True)
+                (private / f"startup-{step:02d}.tsv").write_bytes(ocr.stdout)
+                width, height = png_size(image.read_bytes())
+                title, menu = screen_flags(ocr.stdout.decode(errors="replace"), width)
+                nodes = list(ET.fromstring(xml).iter("node"))
+                safe = (contains_package(xml, {args.package})
+                        and not contains_package(xml, picker_packages | permission_packages)
+                        and not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes))
+                action = policy.action(time.monotonic(), title=title, menu=menu, safe=safe)
+                if action:
+                    adb("shell", "input", "touchscreen", "tap", str(int(width * .7)), str(int(height * .45)))
+                    summary.setdefault("startup_actions", []).append(action)
+                if policy.done:
+                    break
+                time.sleep(3)
         recording = subprocess.Popen(
             ["adb", "-s", args.serial, "shell", "screenrecord", "--time-limit", "60",
              "/sdcard/bo-visual.mp4"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -261,7 +284,7 @@ def run(args):
                 summary["import_confirmation_dismissed"] = True
             if tap(xml, {"Start capture"}, {args.package}):
                 summary["diagnostic_capture_requested"] = True
-            elif step == 2 and args.frontend_confirm:
+            elif step == 2 and args.frontend_confirm and not args.smart_startup:
                 nodes = list(ET.fromstring(xml).iter("node"))
                 if (contains_package(xml, {args.package})
                         and not contains_package(xml, picker_packages | permission_packages)
@@ -333,6 +356,7 @@ if __name__ == "__main__":
     parser.add_argument("--fixture-apk", type=Path)
     parser.add_argument("--frontend-confirm", action="store_true")
     parser.add_argument("--reduced-emulator-display", action="store_true")
+    parser.add_argument("--smart-startup", action="store_true")
     parser.add_argument("--emulator-root-fixture", action="store_true",
                         help="Explicitly allow adb root on disposable emulator only for data provisioning")
     for name in ("apk", "iso", "private", "summary"):

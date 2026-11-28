@@ -4679,6 +4679,7 @@
     "runtimeRunId": 46175867057,
     "runtimeSourceRevision": "a7e0b21",
     "runtimeStatusLastObserved": "in_progress_reduced_display_late_video_observation",
+    "ownerSmartStartupDirective": {"date": "2026-11-28", "videoDurationSeconds": 26.656463, "videoReviewedAsContactSheet": true, "observedSequence": "capture consent, original title, intro, original menu, CO-OP ROOM", "requestedBehavior": "title tap, wait 3-5 seconds, skip tap, retry after 3 seconds; reload may skip in-level instructions", "implemented": "Bounded OCR-based startup policy; stops on recognized menu/modal, max two intro skip attempts; old timed ENTER disabled in smart mode", "runtimePending": true, "reloadAutomationEnabled": false},
     "extendedObservationResult": {"runId": 46174863258, "testedRevision": "7c95200", "workflowConclusion": "success", "reviewedImages": ["03-runtime-03: animated title artwork", "03-runtime-07: dark imagery with pause touch overlay"], "fatalSignalsObserved": 0, "missionVerified": false, "nextChange": "Emulator-only 540x960 display and late 60s recording"},
     "postImportVisualResult": {"runId": 46174152852, "testedRevision": "76223b8", "workflowConclusion": "success", "reviewedPixels": "BLACK original Arabic title with native touch arrows and no modal", "fatalSignalsObserved": 0, "missionVerified": false, "nextChange": "240 second observation and one opt-in ordinary keyboard ENTER after 90 seconds with no modal"},
     "latestVisualLabTestsPassed": 13,
