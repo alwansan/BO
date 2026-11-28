@@ -207,7 +207,7 @@ def run(args):
             adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
         provider_log = (private / "provider-live-log.txt").open("wb")
         provider_stream = subprocess.Popen(
-            ["adb", "-s", args.serial, "logcat", "-v", "threadtime", "BoFixture:I", "BLACK:I", "*:S"],
+            ["adb", "-s", args.serial, "logcat", "-v", "threadtime", "BoFixture:I", "BLACK:I", "*:W"],
             stdout=provider_log, stderr=subprocess.DEVNULL)
         adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
         summary["launch_requested"] = True

@@ -4,6 +4,7 @@ package org.bocoop.black.fixture;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.os.CancellationSignal;
+import android.os.Bundle;
 import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract.Document;
 import android.provider.DocumentsContract.Root;
@@ -42,16 +43,24 @@ public final class FixtureDocumentsProvider extends DocumentsProvider {
         Log.i("BoFixture","DOCUMENT_QUERY kind="+(id.equals("root")?"root":"other")
             +" file_present="+image().isFile()+" size="+image().length());
         MatrixCursor out=new MatrixCursor(projection==null?DOCUMENTS:projection);
-        row(out,id);return out;
+        row(out,id);
+        Log.i("BoFixture","DOCUMENT_QUERY_RETURN rows="+out.getCount());
+        return out;
     }
     @Override public Cursor queryChildDocuments(String parent,String[] projection,String sort)
             throws FileNotFoundException{
+        Log.i("BoFixture","CHILD_QUERY_ENTER root_parent="+("root".equals(parent)));
         if(!parent.equals("root"))throw new FileNotFoundException();
         MatrixCursor out=new MatrixCursor(projection==null?DOCUMENTS:projection);
         boolean present=image().isFile();
         Log.i("BoFixture","CHILD_QUERY file_present="+present+" size="+image().length());
         if(present)row(out,"image");
         return out;
+    }
+    @Override public Cursor queryChildDocuments(String parent,String[] projection,Bundle arguments)
+            throws FileNotFoundException{
+        Log.i("BoFixture","CHILD_QUERY_BUNDLE_ENTER");
+        return super.queryChildDocuments(parent,projection,arguments);
     }
     @Override public ParcelFileDescriptor openDocument(String id,String mode,CancellationSignal signal)
             throws FileNotFoundException{
