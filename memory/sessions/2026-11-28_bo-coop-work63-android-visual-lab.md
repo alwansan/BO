@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46190153744علىf866640بعد24tests وdiffcheck وdispatch204؛ collectorجارٍ. missionintroskipنتيجتهمعلقة.
+
 46189074974على167de97نجحbaselineوالأتمتة: originalmenu/firstmission/Normalpressedtrue، mission-setupصورتان. راجعت03runtime07: cinematicلقصةبعدNormalبترجمةعربيةوزرpause، FatalSignal0بفحصlogcat؛ لاresourcelevel/مرحلةموثقةبهذاالفحصولامشهدلعب. أضيفloopمستقلبعدNormal12polls×3s، pauseglyphشرطكلskip وwait5/retry3/2skipsحدًا؛ لاتيتر/missionselectionعشوائيولاreload/gamewrites. التاليFPV/loaderlogبعدskip، لاsharedworld.
 
 بدأ46189074974على167de97بعد24tests وdiffcheck وdispatch204؛ collectorجارٍ. titleretryruntimeنتيجتهمعلقة.
