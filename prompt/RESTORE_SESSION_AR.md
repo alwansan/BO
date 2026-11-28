@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- متابعة17ccae9:APIdual46201668763مازالin_progressبلاduplicate. بدأexploreعاملread-onlyلتتبعRestartLevelومعرفةهلpoolيستمرعبرreloadأميتحرربمسارغير001480F0؛ لاedits/buildsمنالعامل. session ses_ddb787773ffedjgIk5KlG5mnyp. انتظرنتيجتهوdualnotification؛ لاتعتبرrestartنجاحًاكإثباتreleaseأوP2.
 - نتيجةJVMpolicyعلى68d1a73:exit0/1800rendererframes،originalrestartqueued+relinktrue،JNI/handler/FORTIFY/fatalreports0،rootgenerationtrue/24scopechecks،natural0→4+bindingtrue. ownerreleaseobservations0؛ لاP2lifetime/fire/sharedworldمثبت. الدليلsafe:memory/evidence/WORK65_ORIGINAL_RESTART_JVM_POLICY_2026-11-29.json. خروجالمختبر_Exitبعدrelinkليسfullshutdownproof. التاليtraceمسارreleaseالطبيعيالذيحدثأثناءrestartبدلإعادةاختبارنجاحبنفسه؛ dual46201668763بانتظارالنتيجة.
 - اكتملbuildJVMpolicyexit0وبدأrestart180sإلى `/tmp/opencode/work65-jvm-policy-runtime`؛ انتظرالإشعارثمaggregate/hs_err، لانتائجمسبقة.
 - متابعةb356929:APIdual46201668763مازالin_progress. أضيفBO_HEADLESS_JAVA_HOSTED_RUNTIMEللمشغلوguardInstallAbortTraceالخاصحتىلايستبدلSIGSEGV/SIGABRTعندJVM؛ nativeبدونالflagيحافظعلىdiagnostics. restorationCLI--java-host-signal-policyواختباراتdrift/once؛18soundtestsPASS. buildprivate-sound-jvm-policy.soجارٍ؛ runtimeالتاليبعدإشعارbuildيقارنhandlerwarnings/hs_errبدلإخفاءfaults، لاP2قبول.
