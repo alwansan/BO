@@ -4722,12 +4722,25 @@
       "observedOffThreadCallbacks": 0,
       "markerSha256": "b5306297abf59f83a24691490c839d095183e63c84a23dd6b67d5cdb1e5a0388"
     },
-    "originalReloadRetainedLiveEventVerified": false,
-    "retainedTlsReloadTrialPending": true,
+    "originalReloadRetainedLiveEventVerified": true,
+    "retainedTlsReloadTrialPending": false,
     "retainedTlsReloadFirstTrial": "Build50/50, timeout124 >=9000 frames, no retained-event or lifecycle markers; failed strict parser. JVM reported harness replaced SIGSEGV handler.",
     "retainedTlsReloadRetry": "Skip private InstallAbortTrace in Java-hosted live-JNI mode; require absence of Handler was modified warning. Rebuild/restart pending; timeout cause unproven.",
     "retainedTlsReloadSecondResult": "Build50/50, exit-6 >=780 frames; reached lifecycle2130/2131, authored identity and JVM ready, not retained-event marker. No hs_err file found. Cause unresolved.",
-    "retainedTlsReloadCheckpointRetryPending": true,
+    "retainedTlsReloadCheckpointRetryPending": false,
+    "retainedTlsReloadTwoRepeatsPending": true,
+    "retainedTlsReloadResult": {
+      "exit": 0, "minimumFrames": 1800,
+      "tlsEventRetainedBeforeUnload": true,
+      "oldJavaScopeRejectedWithoutWriterCallback": true,
+      "nativeNewLaunchQuarantinedOldInbox": true,
+      "oldPublicationLeaseRejected": true,
+      "sameObjectAndRecordAddressesReused": true,
+      "ownerThreadCallbacks": [3,1044,2],
+      "observedOffThreadCallbacks": 0,
+      "markerSha256": "796b2b85dd6d85f7255d14cbebdb3b89b5d957caf7c1ea85d57723ad64961c3a",
+      "limit": "One successful run; previous exit-6 unresolved. No stable-runtime or concurrency claim."
+    },
     "preWriteAbortFirstAttempt": "exit0 at >=1440 frames, no writer marker; expected rejection marker embedded in nontext stdout, event-delivered marker absent. Strict parser FAILED; do not count accepted. Switched two boundary markers to checked single write syscalls; rerunning pair.",
     "javaHostedLiveMatchingResult": {
       "exit": 0, "minimumFrames": 1440, "signals": [],

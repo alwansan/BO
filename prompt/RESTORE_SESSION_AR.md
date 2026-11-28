@@ -1,5 +1,9 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- بدأ تكراران bounded لنفس مكتبة retained-reload دون تغيير الكود، بالتتابع ويتوقفان عند أول فشل؛ النتائج معلقة. الهدف اختبار قابلية تكرار النجاح لا إخفاء الإجهاض السابق.
+
+- نجح retained TLS عبر restart الحالي: exit0/1800إطارًا، retained قبل2132 ثم rejected-no-write بعد2133، وعزل inbox عند launch2؛ نفس العناوين وجيل قديم مرفوض. owner callbacks[3,1044,2]، off-thread0 مرصود. SHA `796b2b85dd6d85f7255d14cbebdb3b89b5d957caf7c1ea85d57723ad64961c3a`. الإجهاض السابق غير مفسر؛ يلزم تكرار واستقصاء ثم concurrency، لا تفعيل الإنتاج أو APK الآن.
+
 - retained reload الثاني وصل lifecycle2130/2131 والهوية ثم exit-6/780إطارًا بعد JVM_READY، دون retained marker أو hs_err. أضيفت checkpoints1..5 محدودة على stderr حول attach/constructor/prepare، وبدأ rebuild+التشغيل. السبب غير محسوم؛ لا نجاح retained-event أو تفعيل إنتاج.
 
 - retained TLS reload الأول فشل timeout124/9000إطارًا دون lifecycle/retained markers. رُصد تحذير JVM: constructor المختبر يستبدل SIGSEGV. أُوقف InstallAbortTrace فقط في Java-hosted live-JNI وأضيف رفض التحذير للـrunner؛ إعادة البناء والتشغيل معلقة. سبب عدم بلوغ المشهد غير محسوم، والاختبارات السابقة لم تكن ترفض هذا النوع من التحذير؛ لا تصفها بأنها خالية من كل تحذيرات JVM.

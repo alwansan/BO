@@ -12,6 +12,10 @@
 
 #### حدث TLS محتفظ عبر restart — معلق
 
+**نجح التشغيل الحالي:** build50/50، relink exit0/minimum_frames1800؛ ظهرت `PROP_TLS_EVENT_RETAINED_BEFORE_RELOAD` قبل lifecycle2132/2133، ثم `PROP_RETAINED_TLS_RELOAD_REJECTED_NO_WRITE` و`PROP_RELOAD_STALE_LEASE_REJECTED_CURRENT_ACCEPTED` وإعادة استعمال object/record1/1. شروط C++ أثبتت authority check واحدًا يرفض الحدث القديم دون writer callback، ثم Quarantined عند إدخال launch2 للطابور. owner-thread counts[3,1044,2]، off-thread0 مرصود. SHA256 العلامات `796b2b85dd6d85f7255d14cbebdb3b89b5d957caf7c1ea85d57723ad64961c3a`. اجتاز parser وغياب تحذير native method وتغيير handler المفحوصين.
+
+لا تعتبر checkpoints علاجًا للإجهاض السابق: السبب لم يُحدد، وتشغيل واحد ناجح لا يثبت الاستقرار. يلزم إعادة bounded repeat واستقصاء أي exit-6، ثم concurrency stress. الكاتب في مسار رفض retained-event مجرد عداد وصول يفشل، لا الكاتب الأصلي؛ لا وصول إليه حدث، وهذا هو شرط الاختبار. النتيجة تبقى مختبرًا واحدًا لا Activity هاتفين أو production readiness.
+
 المحاولة الثانية بعد حفظ signal handlers: build50/50، exit-6/minimum_frames780؛ lifecycle2130/2131 والهوية المؤلفة وJVM_READY ظهرت، لكن retained-event لم يظهر. لم يوجد hs_err في مجلد التشغيل. أضيفت `PART_JNI_CHECKPOINT 1..5` على stderr بكتابات قصيرة: بدء helper، بعد attach، قبل constructor، بعده، وبعد prepare؛ لا بيانات جزء أو مفاتيح. أضيفت إلى allowlist المشغل، وبدأ rebuild/retry. لا تشخيص سبب الإجهاض بعد ولا نجاح قبول.
 
 المحاولة الأولى: build50/50 ثم timeout124، >=9000إطارًا، صفر lifecycle/retained-event markers؛ فشل parser ولم يثبت السيناريو. أظهر السجل الخاص تحذير JVM بأن InstallAbortTrace في constructor للمكتبة غيّر SIGSEGV handler. أضيف شرط لتجنب هذا المعالج الخاص عندما `BO_HEADLESS_PROP_LIVE_JNI` فعّال، مع إبقاء JVM مالك إشاراته، وشرط parser يرفض `Handler was modified!`. بدأ rebuild/restart مجددًا، والنتيجة معلقة. سبب عدم بلوغ scene markers غير محسوم؛ إصلاح المعالج ليس برهان السبب. حدود نتائج JNI السابقة: كان runner يرفض WARNING in native method فقط، لا هذا التحذير؛ لا يصح ادعاء غياب جميع تحذيرات JVM في النتائج القديمة.
