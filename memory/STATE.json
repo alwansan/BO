@@ -4689,10 +4689,20 @@
     "ciLastObserved": "success",
     "ciVerifiedScenarioCount": 3,
     "partAuthorityCompositionVerifiedLocally": true,
-    "partAuthorityCompositionOriginalEngineVerified": false,
+    "partAuthorityCompositionOriginalEngineVerified": true,
+    "liveJniAuthorityWithOriginalEngineVerified": false,
     "nativeAdapterLabBuildPending": false,
     "nativeAdapterLabCompiledUnits": 50,
-    "nativeAdapterLabRuntimePairPending": true,
+    "nativeAdapterLabRuntimePairPending": false,
+    "nativeAdapterLabRevocationResult": {
+      "exit": 0,
+      "minimumFrames": 1680,
+      "signals": [],
+      "quarantinedWithoutReplay": true,
+      "publicationWriteReadbackPassed": true,
+      "markerSha256": "4726cd979cfa8f31aeabc516b802b62f2fc96eb64d283e09cd007e9407c5bacb",
+      "authoritySource": "private synthetic revocation after original writer; not live TLS ABORT"
+    },
     "nativeAdapterLabMatchingResult": {
       "exit": 0,
       "minimumFrames": 780,

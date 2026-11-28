@@ -2,6 +2,8 @@
 
 ## تحقق إضافي — 2026-11-28
 
+اكتمل الإلغاء بعد الكاتب: exit0، minimum_frames1680، signals[]؛ `PROP_WRITE_LEASE_READBACK 1 1` و`PROP_ADAPTER_REVOKED_QUARANTINED_NO_REPLAY`، مع نجاح التصادم بعد الكتابة وعدم صدور `PROP_TRANSITION_NATIVE_INBOX_APPLIED`. SHA256 للعلامات `4726cd979cfa8f31aeabc516b802b62f2fc96eb64d283e09cd007e9407c5bacb`. لا rollback: تغير الجزء قبل الإلغاء لكن الطابور عُزل ولم يكرر الكاتب. مصدر الإلغاء callback خاص وليس TLS ABORT حيًا. بهذا ثبت تركيب المحول في المحرك الأصلي مستقلًا عن اختبار JVM/TLS؛ جمعهما بمصدر حي ما زال مطلوبًا قبل الإنتاج.
+
 نتيجة المطابق على مصدر المحول `55365c7`: exit0، minimum_frames780، signals[]؛ `PROP_WRITE_LEASE_READBACK 1 1` و`PROP_TRANSITION_NATIVE_INBOX_APPLIED` و`PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1` و`PROP_COLLISION_MISS_AFTER_WRITER`. تحقق تصادم الجزء قبل/بعد، وSHA256 للعلامات الآمنة `d17f0ab46c85653978a63acf68624f3cf4e7adc094bf594838716a89672d6f8e`. تطابق hash العلامات مع اختبار Work58 متوقع لأن نفس نتائج التحقق أُصدرت؛ لا يعني أنه تشغيل JNI حي. نتيجة الإلغاء ما زالت معلقة.
 
 اكتمل البناء البديل exit0 و`BO_PRIVATE_ANDROID_HOST_COMPILED 50 of 50`. بدأ تشغيلان مستقلان للمحرك مع scoped publication وfixture TLS السابق: المطابق المعتاد، والثاني مع `BO_PRIVATE_PROP_ADAPTER_REVOKE=1`. حد كل تشغيل125ثانية مع مهلة قتل3ثوانٍ. النتائج معلقة؛ كلاهما يفحص تركيب المحول حول الكاتب الأصلي، لا مصدر JNI حي أو Activity هاتف.
