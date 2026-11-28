@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46189074974على167de97نجحbaselineوالأتمتة: originalmenu/firstmission/Normalpressedtrue، mission-setupصورتان. راجعت03runtime07: cinematicلقصةبعدNormalبترجمةعربيةوزرpause، FatalSignal0بفحصlogcat؛ لاresourcelevel/مرحلةموثقةبهذاالفحصولامشهدلعب. أضيفloopمستقلبعدNormal12polls×3s، pauseglyphشرطكلskip وwait5/retry3/2skipsحدًا؛ لاتيتر/missionselectionعشوائيولاreload/gamewrites. التاليFPV/loaderlogبعدskip، لاsharedworld.
+
 بدأ46189074974على167de97بعد24tests وdiffcheck وdispatch204؛ collectorجارٍ. titleretryruntimeنتيجتهمعلقة.
 
 46187981560على3cd6287نجحbaselineلكنactionsintro/titleفقط؛ راجعتstartup23creditلاmainmenu، فلميختبرانتظارlabelsأوdifficulty. أضيفretrytitleواحد>=3sإذاclassifierلايزالtitle، لاretryفيmenu/modal؛ حد2title+4skips6inputs، ويظللـ24pollsسقف. أضيفstartup_action_observationsframe/time/classificationفيsummaryبلاقيمخاصة. السببالمحددلملاحظةtitleبعدinputلميثبت؛ لاادعاءinputأصلححتىالصورة.

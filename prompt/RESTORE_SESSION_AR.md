@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46189074974على167de97نجحtitle→menu→بدءالمهمة→عادي؛ راجعتالنهائيcinematicقصةبترجمةعربيةوpause، ولاFatalSignal. لامرحلةلعبمثبتةبعد. أضيفmission-introloopمحدود12polls/2skipsبعدNormalفقطومعpauseمرئي؛ التاليتحميل/FPVومصادرالمحرك، لارeloadحتىstageمؤكد.
+
 - بدأت [46189074974](https://github.com/alwansan/BO/actions/runs/46189074974) على167de97بعد24tests؛ collectorجارٍ. التاليactionframes/timeوالصورللـtitle/menu/Normal؛ لاstageمثبتبعد.
 
 -46187981560على3cd6287أرسلintro/titleلكنstartup23مازالcredit؛ لامهمة. أضيفretrytitleواحدبعد3sفقطمعtitleمرئي، وبحد2title+4skipsإجمالًاوتوقفmenu/modal. أضيفframe/time/classificationلكلactionلتشخيصinput؛ التاليruntimeلاافتراضسببmiss.

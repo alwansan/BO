@@ -342,6 +342,27 @@ def run(args):
                     adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
                     summary["normal_difficulty_pressed_not_mission_loaded"] = True
                     break
+        if summary.get("normal_difficulty_pressed_not_mission_loaded"):
+            intro = StartupPolicy()
+            for step in range(12):
+                time.sleep(3)
+                xml = capture(f"mission-intro-{step:02d}")
+                safe = (contains_package(xml, {args.package})
+                        and not any(n.get("resource-id") == "android:id/alertTitle"
+                                    for n in ET.fromstring(xml).iter("node")))
+                try:
+                    video = cinematic_overlay(private / f"mission-intro-{step:02d}.png")
+                except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                    summary["mission_intro_classifier_incomplete"] = True
+                    break
+                action = intro.action(time.monotonic(), title=False, menu=False, safe=safe, cinematic=video)
+                if action:
+                    width, height = png_size((private / f"mission-intro-{step:02d}.png").read_bytes())
+                    x, y = str(int(width * .7)), str(int(height * .45))
+                    adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
+                    summary.setdefault("mission_intro_skip_attempts_not_loaded", []).append(step)
+                if intro.total_skips >= 2 or not safe:
+                    break
         recording = subprocess.Popen(
             ["adb", "-s", args.serial, "shell", "screenrecord", "--time-limit", "60",
              "/sdcard/bo-visual.mp4"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
