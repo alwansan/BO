@@ -1,0 +1,93 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+// Real JVM/JNI + real loopback TLS; synthetic native part storage, no BLACK.
+#include "room_original_guest_host_object_witness.hpp"
+#include <cassert>
+
+using namespace blackcoop;
+struct TestPartIO {
+ JNIEnv* env;
+ jobject activity;
+ OriginalGuestLaunchMatchKey scope;
+ OriginalUnitPropPartSample sample;
+ unsigned writes=0;
+ uint64_t OriginalScene()const{return 99;}
+ bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey&,
+                               const OriginalHostObjectEvent& event){
+  return OriginalHostObjectAuthorityCurrent(env,activity,scope,event.sequence);
+ }
+ bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
+                          OriginalUnitPropPartSample& out){
+  assert(key.unitIndex==7&&key.recordCount==20&&key.ordinal==14&&index==1);
+  out=sample;return true;
+ }
+ bool DepleteOriginalPart(const OriginalUnitPropKey&,const OriginalUnitPropPartSample& before){
+  assert(before==sample);
+  ++writes;sample.healthBits=0;sample.definition=UINT32_MAX;
+  const auto cls=env->GetObjectClass(activity);
+  const auto applied=env->GetMethodID(cls,"applied","()V");
+  env->CallVoidMethod(activity,applied);env->DeleteLocalRef(cls);
+  assert(!env->ExceptionCheck());return true;
+ }
+ bool ResolveOriginalObject(uint64_t,uint8_t,uint32_t&,uint64_t&){return false;}
+ bool StillOwnsOriginalObject(uint64_t,uint8_t,uint32_t,uint64_t){return false;}
+ bool ApplyOriginalHostState(uint32_t,uint8_t,uint8_t){return false;}
+ bool VerifyOriginalHostState(uint32_t,uint8_t,uint8_t){return false;}
+};
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
+    JNIEnv* env,jclass,jobject activity,jint mode){
+  assert(mode>=0&&mode<3);
+  const auto cls=env->GetObjectClass(activity);
+  assert(cls&&!env->ExceptionCheck());
+  const auto readScope=env->GetMethodID(cls,"scope","()[I");
+  const auto readEvent=env->GetMethodID(cls,"event","()[I");
+  auto scopeArray=static_cast<jintArray>(env->CallObjectMethod(activity,readScope));
+  assert(!env->ExceptionCheck());
+  auto eventArray=static_cast<jintArray>(env->CallObjectMethod(activity,readEvent));
+  assert(!env->ExceptionCheck());
+  jint raw[9]{},frame[14]{};
+  env->GetIntArrayRegion(scopeArray,0,9,raw);
+  assert(!env->ExceptionCheck());
+  env->GetIntArrayRegion(eventArray,0,14,frame);
+  assert(!env->ExceptionCheck());
+  OriginalGuestLaunchMatchKey key{};
+  key.originalEpisode=raw[0];key.level=raw[1];key.stage=raw[2];key.sceneEpoch=raw[3];
+  key.rosterRevision=raw[4];key.tokenHi=raw[5];key.tokenLo=raw[6];
+  key.selfSlot=raw[7];key.participants=raw[8];
+  assert(!OriginalHostObjectAuthorityCurrent(nullptr,activity,key,1));
+  assert(!OriginalHostObjectAuthorityCurrent(env,nullptr,key,1));
+  const auto objectClass=env->FindClass("java/lang/Object");
+  assert(objectClass&&!env->ExceptionCheck());
+  const auto emptyConstructor=env->GetMethodID(objectClass,"<init>","()V");
+  assert(emptyConstructor&&!env->ExceptionCheck());
+  const auto missingMethodObject=env->NewObject(objectClass,emptyConstructor);
+  assert(missingMethodObject&&!env->ExceptionCheck());
+  assert(!OriginalHostObjectAuthorityCurrent(env,missingMethodObject,key,1)&&!env->ExceptionCheck());
+  env->DeleteLocalRef(missingMethodObject);env->DeleteLocalRef(objectClass);
+  assert(OriginalHostObjectAuthorityCurrent(env,activity,key,1));
+  assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,2));
+  auto bad=key;++bad.tokenLo;
+  assert(!OriginalHostObjectAuthorityCurrent(env,activity,bad,1));
+  const auto throwField=env->GetFieldID(cls,"throwDuringCheck","Z");
+  env->SetBooleanField(activity,throwField,JNI_TRUE);
+  assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,1)&&!env->ExceptionCheck());
+  env->SetBooleanField(activity,throwField,JNI_FALSE);
+  OriginalGuestHostObjectInbox inbox;
+  assert(inbox.Ingest(frame,14,key));
+  TestPartIO io{env,activity,key,{{0x200000,0x210000,0x220000,9},
+      0x230000,3,static_cast<uint32_t>(frame[13]),1,2}};
+  if(mode==1){
+   env->CallVoidMethod(activity,env->GetMethodID(cls,"cancel","()V"));
+   assert(!env->ExceptionCheck());
+  }
+  if(mode==2)env->SetBooleanField(activity,env->GetFieldID(cls,"cancelDuringApply","Z"),JNI_TRUE);
+  const auto result=inbox.ApplyNext(io,key,99);
+  if(mode==0)assert(result==OriginalObjectApplyResult::Applied&&io.writes==1&&inbox.Pending()==0);
+  if(mode==1)assert(result==OriginalObjectApplyResult::Rejected&&io.writes==0);
+  if(mode==2){
+   assert(result==OriginalObjectApplyResult::Quarantined&&io.writes==1);
+   assert(inbox.ApplyNext(io,key,99)==OriginalObjectApplyResult::Quarantined&&io.writes==1);
+  }
+  env->DeleteLocalRef(eventArray);env->DeleteLocalRef(scopeArray);env->DeleteLocalRef(cls);
+  return JNI_TRUE;
+}

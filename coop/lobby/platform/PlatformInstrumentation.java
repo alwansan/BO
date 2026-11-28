@@ -90,7 +90,7 @@ public final class PlatformInstrumentation extends Instrumentation {
             RoomDiagnostics.event("STORY_SAFE_ROTATION_SAMPLE_ABCDEFGHIJKLMNOPQRSTUVWXYZ_0123456789");
         // Exercise the production Java mapping and export with native event
         // values supplied by this fixture; the BLACK game does not execute.
-        for(int code=2129;code<=2149;code++)RoomDiagnostics.originalPostFrameEvent(code);
+        for(int code=2129;code<=2150;code++)RoomDiagnostics.originalPostFrameEvent(code);
         RoomDiagnostics.event("STORY_DIAGNOSTICS_END");
         // Event producer is nonblocking by design; read() is the explicit
         // export barrier that flushes the dedicated bounded IO worker.
@@ -130,7 +130,8 @@ public final class PlatformInstrumentation extends Instrumentation {
             "ORIGINAL_REMOTE_HUMAN_MARKER_RENDER_SUBMITTED",
             "ORIGINAL_GUEST_HOST_PART_IDENTITY_WAITING",
             "ORIGINAL_GUEST_HOST_PART_PRESTATE_DIFFERS",
-            "ORIGINAL_GUEST_HOST_PART_PRESTATE_MATCHED_NO_WRITE"
+            "ORIGINAL_GUEST_HOST_PART_PRESTATE_MATCHED_NO_WRITE",
+            "ORIGINAL_GUEST_PART_AUTHORITY_CHECK_REJECTED"
         };
         int prior=exported.indexOf("STORY_DIAGNOSTICS_BEGIN");
         for(String code:nativeEvents){

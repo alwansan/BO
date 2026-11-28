@@ -115,6 +115,7 @@ public final class RoomDiagnostics {
             case 2146: event("ORIGINAL_GUEST_HOST_PART_IDENTITY_WAITING"); break;
             case 2147: event("ORIGINAL_GUEST_HOST_PART_PRESTATE_DIFFERS"); break;
             case 2148: event("ORIGINAL_GUEST_HOST_PART_PRESTATE_MATCHED_NO_WRITE"); break;
+            case 2149: event("ORIGINAL_GUEST_PART_AUTHORITY_CHECK_REJECTED"); break;
             default: break;
         }
     }

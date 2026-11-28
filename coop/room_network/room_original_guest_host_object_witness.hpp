@@ -11,6 +11,36 @@
 #include <array>
 #include <cstdint>
 namespace blackcoop {
+// Rechecks only the current signed room scope. Never call under a native
+// publication lock; JNI can run Java code. No reference escapes this call.
+inline bool OriginalHostObjectAuthorityCurrent(JNIEnv* env,jobject activity,
+    const OriginalGuestLaunchMatchKey& key,uint32_t sequence)noexcept{
+ if(!env||!activity||!sequence||sequence>INT32_MAX||env->ExceptionCheck())return false;
+ if(env->PushLocalFrame(4)<0){
+  if(env->ExceptionCheck())env->ExceptionClear();
+  return false;
+ }
+ bool accepted=false;
+ const auto cls=env->GetObjectClass(activity);
+ const auto method=cls&&!env->ExceptionCheck()?
+     env->GetMethodID(cls,"coopOriginalHostObjectScopeCurrent","([II)Z"):nullptr;
+ if(method&&!env->ExceptionCheck()){
+  const auto scope=env->NewIntArray(9);
+  if(scope&&!env->ExceptionCheck()){
+   const jint values[]{static_cast<jint>(key.originalEpisode),key.level,key.stage,
+     static_cast<jint>(key.sceneEpoch),static_cast<jint>(key.rosterRevision),
+     static_cast<jint>(key.tokenHi),static_cast<jint>(key.tokenLo),key.selfSlot,key.participants};
+   env->SetIntArrayRegion(scope,0,9,values);
+   if(!env->ExceptionCheck()){
+    const auto result=env->CallBooleanMethod(activity,method,scope,static_cast<jint>(sequence));
+    accepted=!env->ExceptionCheck()&&result==JNI_TRUE;
+   }
+  }
+ }
+ if(env->ExceptionCheck())env->ExceptionClear();
+ env->PopLocalFrame(nullptr);
+ return accepted;
+}
 inline OriginalGuestHostObjectInbox& GuestOriginalHostObjects()noexcept{
  static OriginalGuestHostObjectInbox inbox;
  return inbox;

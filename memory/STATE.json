@@ -20,7 +20,7 @@
     "baselineTag": "v1.5.0",
     "baselineSha": "f3754d6985a8c35204e7df071546e586b10f1806"
   },
-  "lastSession": "memory/sessions/2026-11-28_bo-coop-work59-live-event-authority.md",
+  "lastSession": "memory/sessions/2026-11-28_bo-coop-work60-jni-authority.md",
   "accepted": {
     "NET_001": {
       "status": "pass_loopback_only",
@@ -4669,6 +4669,19 @@
     "mappingUsedForSynchronization": false,
     "acceptanceApk": false,
     "next": "trace the original objective writer and its UI readback in the Android campaign, then verify scoped guest effect and APK diagnostics before activation"
+  },
+  "workBatch60": {
+    "date": "2026-11-28",
+    "session": "memory/sessions/2026-11-28_bo-coop-work60-jni-authority.md",
+    "realJvmJniAndLoopbackTlsVerifiedLocally": true,
+    "jniCheckEnabledAndWarningsRejected": true,
+    "syntheticNativePartAppliedOnceWhenCurrent": true,
+    "abortBeforeApplyRejectedWithZeroWrites": true,
+    "abortDuringApplyQuarantinedWithoutReplay": true,
+    "productionPendingPartReaderRechecksJavaAuthority": true,
+    "nativeGameplayWriterActivated": false,
+    "liveTwoPhonePartApplicationVerified": false,
+    "next": "Verify the JNI regression in CI, then compose this authority source with the scoped original-game adapter without enabling unverified writes or JNI under its publication lock. Build a device candidate when there is a concrete integrated test."
   },
   "workBatch59": {
     "date": "2026-11-28",

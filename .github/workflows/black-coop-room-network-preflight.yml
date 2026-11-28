@@ -341,6 +341,10 @@ jobs:
               "bo/coop/room_network/$source.cpp" -o "$RUNNER_TEMP/$source"
             "$RUNNER_TEMP/$source"
           done
+      - name: Real JNI authority roundtrip and TLS abort (synthetic part only)
+        run: |
+          python3 bo/coop/run_original_object_authority_jni.py \
+            --output "$RUNNER_TEMP/original-object-authority-jni" --cxx g++
       - name: Verify mod-owned placeholder draw preparation against pinned SDK (no GPU submission)
         shell: bash
         run: |

@@ -279,6 +279,20 @@ inline void ObserveOriginalGuestPendingPart(uint32_t world,const OriginalGuestLa
  static uint64_t lastProbe=0;
  if(lastProbe&&now>=lastProbe&&now-lastProbe<250u)return;
  lastProbe=now;
+ auto* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+ if(!env)return;
+ if(env->ExceptionCheck()){env->ExceptionClear();return;}
+ const auto activity=static_cast<jobject>(SDL_GetAndroidActivity());
+ const bool authorized=OriginalHostObjectAuthorityCurrent(env,activity,match,event.sequence);
+ if(activity)env->DeleteLocalRef(activity);
+ if(env->ExceptionCheck()){env->ExceptionClear();return;}
+ if(!authorized){
+  static uint32_t rejectedEpisode=0;
+  if(rejectedEpisode!=scene.episode){
+   rejectedEpisode=scene.episode;SendSafeWorldCodeToAndroid(2149);
+  }
+  return; // never inspect a retained event after its room scope is revoked
+ }
  OriginalUnitPropPartSample sample;
  const int code=!SampleOriginalPropPartOnFrameThread(world,key,event.partIndex,sample)?2146:
        OriginalPartDepletionPreStateMatches(event,sample)?2148:2147;
