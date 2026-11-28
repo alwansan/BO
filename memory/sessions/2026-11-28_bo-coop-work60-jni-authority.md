@@ -2,6 +2,8 @@
 
 ## تحقق إضافي — 2026-11-28
 
+اكتمل البناء البديل exit0 و`BO_PRIVATE_ANDROID_HOST_COMPILED 50 of 50`. بدأ تشغيلان مستقلان للمحرك مع scoped publication وfixture TLS السابق: المطابق المعتاد، والثاني مع `BO_PRIVATE_PROP_ADAPTER_REVOKE=1`. حد كل تشغيل125ثانية مع مهلة قتل3ثوانٍ. النتائج معلقة؛ كلاهما يفحص تركيب المحول حول الكاتب الأصلي، لا مصدر JNI حي أو Activity هاتف.
+
 فشلت محاولة البناء الأولى في cheats.cpp لأن قائمة نسخ المختبر لم تحدث `room_original_guest_host_object_witness.hpp` بعد تحديث post-frame witness. أضيفت الترويسة الدقيقة إلى القائمة، وأعيد البناء بحد600ثانية؛ لا تنفيذ للمحرك في المحاولة الفاشلة ولا نتيجة بناء بديل بعد.
 
 بدأ بناء خاص جديد `campaign-work60-authorized-adapter` بعد تركيب `OriginalAuthorizedPartAdapter` حول `PrivatePropPartIO` الفعلي في `/tmp/opencode/bo-android-campaign.LRBGg5EP/private-collision.inc`. فحص التفويض هنا مختبري، لا JNI: الحالة المطابقة تسمح، و`BO_PRIVATE_PROP_ADAPTER_REVOKE=1` يلغي بعد الكاتب ويتطلب Quarantined بلا إعادة. أضيف ترشيح marker وعدّ تحقق إلى private-collision-run.py. البناء جارٍ ولا نجاح runtime مُدّعى. استخدم fixture الثمانين بايت ومسار Work58 وكتابة publication الاختيارية. لا APK أو كاتب إنتاج.
