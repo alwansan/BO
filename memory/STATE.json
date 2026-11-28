@@ -4724,6 +4724,8 @@
     },
     "originalReloadRetainedLiveEventVerified": false,
     "retainedTlsReloadTrialPending": true,
+    "retainedTlsReloadFirstTrial": "Build50/50, timeout124 >=9000 frames, no retained-event or lifecycle markers; failed strict parser. JVM reported harness replaced SIGSEGV handler.",
+    "retainedTlsReloadRetry": "Skip private InstallAbortTrace in Java-hosted live-JNI mode; require absence of Handler was modified warning. Rebuild/restart pending; timeout cause unproven.",
     "preWriteAbortFirstAttempt": "exit0 at >=1440 frames, no writer marker; expected rejection marker embedded in nontext stdout, event-delivered marker absent. Strict parser FAILED; do not count accepted. Switched two boundary markers to checked single write syscalls; rerunning pair.",
     "javaHostedLiveMatchingResult": {
       "exit": 0, "minimumFrames": 1440, "signals": [],

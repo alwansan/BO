@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- retained TLS reload الأول فشل timeout124/9000إطارًا دون lifecycle/retained markers. رُصد تحذير JVM: constructor المختبر يستبدل SIGSEGV. أُوقف InstallAbortTrace فقط في Java-hosted live-JNI وأضيف رفض التحذير للـrunner؛ إعادة البناء والتشغيل معلقة. سبب عدم بلوغ المشهد غير محسوم، والاختبارات السابقة لم تكن ترفض هذا النوع من التحذير؛ لا تصفها بأنها خالية من كل تحذيرات JVM.
+
 - بدأ retained TLS reload في Java-hosted: يُولد حدث من جزء أصلي، يحتفظ inbox به قبل restart، ثم source episode2 بعد relink؛ يجب أن يرفض facade القديم دون writer callback، ويعزل الطابور عند ملاحظة launch الجديد. `originalReloaded()` أضيف إلى fixture؛ البناء/التشغيل معلقان. لا تسجل نجاحًا قبل markerَي retained/rejected وexit0.
 
 - نجح restart الأصلي مع lease: exit0/960إطارًا، نفس object/record addresses لكن generation قديم مرفوض قبل callback والجديد مقبول. callbacks على خيط المالك [3,181,2]، off-thread0 مرصود فقط. SHA `b5306297abf59f83a24691490c839d095183e63c84a23dd6b67d5cdb1e5a0388`. التالي FIFO حي محتفظ عبر reload ثم concurrency؛ لا تستنتج الإبطال من إعادة resolve جديدة ولا سلامة عامة من thread counts.

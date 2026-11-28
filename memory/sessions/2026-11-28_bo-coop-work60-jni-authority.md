@@ -12,6 +12,8 @@
 
 #### حدث TLS محتفظ عبر restart — معلق
 
+المحاولة الأولى: build50/50 ثم timeout124، >=9000إطارًا، صفر lifecycle/retained-event markers؛ فشل parser ولم يثبت السيناريو. أظهر السجل الخاص تحذير JVM بأن InstallAbortTrace في constructor للمكتبة غيّر SIGSEGV handler. أضيف شرط لتجنب هذا المعالج الخاص عندما `BO_HEADLESS_PROP_LIVE_JNI` فعّال، مع إبقاء JVM مالك إشاراته، وشرط parser يرفض `Handler was modified!`. بدأ rebuild/restart مجددًا، والنتيجة معلقة. سبب عدم بلوغ scene markers غير محسوم؛ إصلاح المعالج ليس برهان السبب. حدود نتائج JNI السابقة: كان runner يرفض WARNING in native method فقط، لا هذا التحذير؛ لا يصح ادعاء غياب جميع تحذيرات JVM في النتائج القديمة.
+
 أضيف `PrivatePartAuthorityFixture.originalReloaded()` لإبلاغ RoomSession عن original episode2 فقط بعد رصد relink الأصلي. عند أول authored identity في private-probe، يختار helper جزءًا حيًا بصحة صالحة ويرسل بياناته عبر JNI→host→TLS→guest ثم يحتفظ بـinbox دون تطبيق. بعد restart/relink، callback يبلغ Java بالمشهد الجديد، ثم يحاول تطبيق الحدث القديم بنفس match القديم لعزل أثر فحص JNI؛ يشترط Rejected وwriter-callback0 وauthority-check1. بعد ذلك يمرر match episode2 للطابور ويشترط Quarantined بلا writer. Sample يستعمل المحرك الحقيقي، وwriter اختبار مُعد لعدّ الوصول فقط ويفشل؛ لا كتابة أصلية في هذا السيناريو.
 
 أضيف مسار Java-hosted في private-prop-identity-run.py مع parser صارم لعلامتي `PROP_TLS_EVENT_RETAINED_BEFORE_RELOAD` و`PROP_RETAINED_TLS_RELOAD_REJECTED_NO_WRITE`، وغياب JNI warning. بدأ strict Java compile ثم PIC build ثم restart تحت150ثانية للمحرك؛ النتائج معلقة. لا تعادل fixture source notification باستدعاء Activity Android، ولا تعلن الإنتاج أو APK.
