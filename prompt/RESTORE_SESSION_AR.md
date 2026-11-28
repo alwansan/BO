@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46169637218](https://github.com/alwansan/BO/actions/runs/46169637218) على0e9fa0b معACTION_CLICK؛8اختباراتPythonنجحت، Androidruntimeمعلق وcollectorجارٍ. افحصBO_DOCUMENT_ACCESSIBILITY_CLICK/targetIDثمprovider-openوخروجالمنتقي؛ لااستيرادمننجاحالإجراءوحده.
+
 -46168983764 على41556a7: اختفىNPE وgestureinjected، لكنprovider-open0 والمنتقيلميخرج؛ الصورةمراجعة. intentالأصليOPEN_DOCUMENT/OPENABLE/*/* صحيح. أضيفACTION_CLICKعلىtileمعنتيجةالإجراءوtargetIDفيالدليلالمشفر؛ fallbacktouchفقطعندرفضالإجراء. التالياختبارCI/runtime، لاbootمثبت.
 
 - بدأت [46168983764](https://github.com/alwansan/BO/actions/runs/46168983764) على41556a7 بعدنجاح8اختبارات؛ التغييراتوالتسليماتالسابقةمرفوعةعلىexperiment/black-coop. collectorجارٍ؛ Androidcompile/runtimeلإصلاحnullلميثبتبعد. التاليقراءةfailure-stage/stackالمشفر وprovider-open ثمصوراللعبةإنخرجالمنتقي.
