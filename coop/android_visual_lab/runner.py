@@ -284,7 +284,13 @@ def run(args):
                      {args.package}):
                 pass
             else:
-                break
+                # A newly launched translated Activity may first expose only
+                # an empty hierarchy, then Android's fullscreen confirmation.
+                # Unknown UI is not import completion: wait without clicking,
+                # bounded by this loop, until real image-open evidence exists.
+                if native_image_read_observed([private / "provider-live-log.txt"]):
+                    break
+                summary["import_ui_wait_observations"] = summary.get("import_ui_wait_observations", 0) + 1
             time.sleep(3)
             xml = capture(f"02-import-{step:02d}")
         if args.smart_startup:
