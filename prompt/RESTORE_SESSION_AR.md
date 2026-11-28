@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46172274297على7ab1e24/API35بقيعندAndroidViewingfullscreen/GotitقبلChooseISO؛ لااختبارتوافقSIGILLبعد. أضيفselectorمحدودبحزمةandroidوعنوانimmersive_cling_titleوالنصالفعلي، معرفضforeign/titlewrong. التاليCIثمISO/nativebootعلىAPI35؛ لاgraphicsمثبت.
+
 - بدأت [46172274297](https://github.com/alwansan/BO/actions/runs/46172274297) على7ab1e24بـAPI35؛11اختبارًانجحت وcollectorجارٍ. التاليقارنABI/bridgeوSIGILLمعAPI30ثمراجعpixels؛ nativeISOreadمثبتفيالسابقلكنلارسومأولعبمشترك.
 
 -46171647730على13ba475حققSAF→nativeGame:image/574filesوبصمةXBEالأصلية. ثمSIGILLفيlibndk_translation/DecodeSimdScalarTwoRegMiscبعدVulkaninit؛ لاgraphicsمثبت. providerlifetimeأُصلح. أضيفتجربةAPI35بدل30، وflagمنفصلsaf_native_image_read_observedدونتخفيفbaseline. التاليABI/nativebridgeوالـcrash/pixelsعلىالصورةالأحدث؛ لاphoneAPKقبول.

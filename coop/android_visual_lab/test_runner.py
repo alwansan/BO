@@ -3,10 +3,15 @@ import struct
 import unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from runner import contains_package, picker_document_visible, png_size, require_emulator_fixture, select_target
+from runner import contains_package, immersive_confirmation_target, picker_document_visible, png_size, require_emulator_fixture, select_target
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def test_immersive_confirmation_requires_system_title(self):
+        xml = '<hierarchy><node package="android" resource-id="android:id/immersive_cling_title" text="Viewing full screen"/><node package="android" text="Got it" bounds="[10,20][30,40]"/></hierarchy>'
+        self.assertEqual(immersive_confirmation_target(xml), (20, 30))
+        self.assertIsNone(immersive_confirmation_target(xml.replace('package="android"', 'package="foreign"')))
+        self.assertIsNone(immersive_confirmation_target(xml.replace("Viewing full screen", "Other dialog")))
     def test_png_requires_actual_signature_and_bounded_dimensions(self):
         image = b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR" + struct.pack(">II", 1280, 720)
         self.assertEqual(png_size(image), (1280, 720))

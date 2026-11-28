@@ -52,6 +52,15 @@ def picker_document_visible(xml, packages):
         return False
 
 
+def immersive_confirmation_target(xml):
+    root = ET.fromstring(xml)
+    if not any(n.get("package") == "android"
+               and n.get("resource-id") == "android:id/immersive_cling_title"
+               and n.get("text") == "Viewing full screen" for n in root.iter("node")):
+        return None
+    return select_target(xml, {"Got it"}, {"android"})
+
+
 def run(args):
     private = args.private.resolve()
     private.mkdir(parents=True, exist_ok=False)
@@ -172,7 +181,11 @@ def run(args):
                                "com.google.android.permissioncontroller"}
         picker_packages = {"com.android.documentsui", "com.google.android.documentsui"}
         for step in range(10):
-            if tap(xml, {"Allow", "While using the app", "السماح", "أثناء استخدام التطبيق"},
+            confirmation = immersive_confirmation_target(xml)
+            if confirmation:
+                adb("shell", "input", "touchscreen", "tap", *map(str, confirmation))
+                summary["system_immersive_confirmation_dismissed"] = True
+            elif tap(xml, {"Allow", "While using the app", "السماح", "أثناء استخدام التطبيق"},
                    permission_packages):
                 pass
             elif tap(xml, {"Start capture"}, {args.package}):
