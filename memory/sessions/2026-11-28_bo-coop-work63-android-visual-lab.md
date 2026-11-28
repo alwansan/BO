@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46166756443 على `a41ee76` بوضع fixture-provider، مع build للـJava DocumentsProvider قبل emulator ومن دون root.7 اختبارات source نجحت وshell/YAML صحيحة؛ لا Android compile/runtime نتيجة بعد. collector جارٍ إلى `/tmp/opencode/bo-emulator-visual-46166756443-*/evidence/private`.
+
 المحاولة46165884207: ISOcopy/checksum وStart capture نجحا، لكن03-runtime-02 صورةسوداء. logcat الأصلي يصرح no-game-files ويتكرر AVC SELinux denied read/getattr لـgame.iso بسياقstorage_file؛ لا FATAL Java أوUnsatisfiedLinkError أوVK_ERROR في الفحص المحدد. هذا فشل fixtureprovisioning لا GPUتشخيص، ولا تُعطلSELinux.
 
 أضيف مزود مستندات Java مستقل read-only بلاnetworkpermissions وبصلاحيةMANAGE_DOCUMENTS وgrantUriPermissions. debugfixtureAPK مخصص لاختبارSAF؛ يُملأملفISOفيprivatefilesباستعمالrun-as/ADBstdinبشكلbinary، ويُراجعSHAداخلUIDالfixture. DocumentsUIيعرضBLACK Lab ISO ثمgame.iso، ويمنحoriginalAPKالقراءة ثمGameImporterالأصليينسخإلىمجلدهبالسياقالصحيح. لا تعديلAPK الأصلي أوpermissions أوsetenforce/chcon، وworkflowلايطلبrootافتراضيًا الآن. UIloopيجربproviderrootوShow roots استنادًا لعناصرDocs، ويعالجStart capture أيضًا أثناءانتظارنسخISO.
