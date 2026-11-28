@@ -4676,9 +4676,10 @@
     "emulatorVisualWorkflowImplemented": true,
     "runnerUnitTestsPassed": 3,
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
-    "runtimeRunId": 46166756443,
-    "runtimeSourceRevision": "a41ee76",
-    "runtimeStatusLastObserved": "failed_picker_activation_with_valid_provider",
+    "runtimeRunId": 46167485194,
+    "runtimeSourceRevision": "9520378",
+    "runtimeStatusLastObserved": "in_progress_guarded_document_activation",
+    "latestVisualRunnerUnitTestsPassed": 8,
     "captureEnabledResult": {
       "runId": 46165884207,
       "isoDeviceHashVerified": true,

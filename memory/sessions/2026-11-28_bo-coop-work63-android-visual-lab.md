@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46167485194 على `9520378` بعد نجاح8 اختبارات وdispatch204؛ collector إلى `/tmp/opencode/bo-emulator-visual-46167485194-*/evidence/private`. لا نتيجة بعد؛ تحقق هل READ_ONLY_DOCUMENT_OPEN وصل وهل GameImporter الأصلي استُدعي بدل تكرار tap في المنتقي.
+
 المحاولة46166756443: provider Java/API build وinstall وrun-as ISO hash نجحا؛ الصورة الفعلية03-runtime-02 تظهر BLACK Lab ISO مع tile game.iso1.79GB. لا BlackImport/open-document في فحصlogcat المحدد، والمنتقي لم يخرج. لاnativebootأوgraphicsنجاح. أضيف explicit touchscreen tap ثم capture/XML جديد؛ KEYCODE_ENTER فقط إذا بقي المستند نفسه داخلDocumentsUI. لاEnterإذاعاد إلىapp أوXMLغيرصالح. أضيفfocuswindowلكلصورة وdumpsysinputخاصةمشفرّة، وLog ثابت READ_ONLY_DOCUMENT_OPEN للمزوّد لتحديدحصولFDopenفعلًا. unitguardلمنعEnterخارجpickerأضيف؛ إعادةالتشغيلمعلقة.
 
 بدأ46166756443 على `a41ee76` بوضع fixture-provider، مع build للـJava DocumentsProvider قبل emulator ومن دون root.7 اختبارات source نجحت وshell/YAML صحيحة؛ لا Android compile/runtime نتيجة بعد. collector جارٍ إلى `/tmp/opencode/bo-emulator-visual-46166756443-*/evidence/private`.

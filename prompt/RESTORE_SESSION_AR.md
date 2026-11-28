@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46167485194](https://github.com/alwansan/BO/actions/runs/46167485194) على `9520378`؛ نجحت8 اختبارات وحارسENTER خارج المنتقي. collector جارٍ. راجع provider-open marker وfocus/input والصور الجديدة قبل استنتاج import أوboot.
+
 -46166756443: provider APK بُني وملفISO داخله متحقق، لكن الصورة النهائية تبقى فيBLACK Lab ISO/منتقي الملفات. لا import أوnativeboot. أضيف بعدtap فحص XML جديد ثمENTER فقط إن بقيgame.iso داخلDocumentsUI، مع focus/input diagnostics وعلامة provider-open. اختبر ثمdispatch؛ لا عودةroot أوتعطيلSELinux.
 
 - بدأت [46166756443](https://github.com/alwansan/BO/actions/runs/46166756443) على `a41ee76` بمزوّد SAF read-only ومن دون root.7 اختبارات محلية نجحت؛ provider Android build وتشغيل اللعبة معلقان. collector يفك الدليل خصوصيًا عند اكتماله؛ راجع صور DocumentsUI ثم import/native logs، لا نجاح من workflow وحده.
