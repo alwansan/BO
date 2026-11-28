@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46186936229علىd4e81eabaseline/menuOCRنجحلكنfirstmissionpressedغائب؛ راجعتstartup14وفيهmenuchrome/DRAG/TAPقبلظهورlabelالعناصر. policydoneعندmenuكانصحيحًالوقفskip، لكنrunnerأنهىمراقبةfirstmissionقبلphrase. أضيفانتظارmenu+safe+missingexacttargetبلاinputحتى24pollsمحدودة؛ لاخفضثقةlabelأونقرإحداثياتمتوقعة. Normaldifficultyلميختبربهذهالمحاولة.
+
 بدأ46186936229علىd4e81eaبعد23tests وdiffcheck وdispatch204؛ collectorجارٍ. Normaldifficultyselectionruntimeمعلق.
 
 46185917507على59aa1eeworkflowنجح، startupactions(title,skip,skip)، originalmenuobserved وfirstmissionpressedtrue. راجعت03runtime07: شاشةاختيارمستوىالصعوبةالأصليةبالعربيةمععاديمحدد، سهل/صعبمرئيان. لامرحلةبعد. أضيفnormal_difficulty_targetيشترطاختيار/مستوى/الصعوبة/عاديكلهابـOCR>=50وواحدعادي؛ 6polls×3sمعOCRsinglethreadوmodal/packageguard، press400مرةفقط. اختباراترفضheadingwrong/duplicate. التاليloading/missionselectionإنظهر، دونgamewritesأوfakeREADY.

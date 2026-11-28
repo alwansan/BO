@@ -268,7 +268,7 @@ def run(args):
             xml = capture(f"02-import-{step:02d}")
         if args.smart_startup:
             policy = StartupPolicy()
-            for step in range(16):
+            for step in range(24):
                 xml = capture(f"startup-{step:02d}")
                 image = private / f"startup-{step:02d}.png"
                 try:
@@ -307,6 +307,12 @@ def run(args):
                     adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
                     summary.setdefault("startup_actions", []).append(action)
                 if policy.done:
+                    if (menu and safe and args.open_first_mission
+                            and not summary.get("first_mission_menu_item_pressed_not_loaded")):
+                        # Menu chrome can precede its animated labels. Observe,
+                        # do not press until the exact mission phrase is present.
+                        time.sleep(3)
+                        continue
                     break
                 time.sleep(3)
         if summary.get("first_mission_menu_item_pressed_not_loaded"):
