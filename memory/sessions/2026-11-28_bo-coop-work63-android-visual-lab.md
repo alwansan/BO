@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46181361897على2b02462بعد18tests وdiffcheck؛ collectorجارٍ. mainmenuskipمثبتبالسابق، firstmissionselectionنتيجتهامعلقة.
+
 **46180349311على2218ddeيثبتالتخطيإلىقائمةالأصل:** startup05title،08mainmenuبالعربيةمعبدءالمهمة/الإعدادات/COOP/خروج، imageمراجعةوscreen_flagsmenu=trueفتوقفpolicyعندها. final03runtime07introسلاحمعpauseبعدidle، لايُلغيبلوغالقائمةولايثبتمهمة. إضافة--open-first-missionoptinيضغطphraseبدء+المهمةفقطبنفسblock/par/lineوثقة>=50؛ actualOCR91/88وبوكسمنتصف520,178على960x540. unitيرفضالإعداداتواختلافسطرالكلمتين. لاchoosedifficultyعشوائيولاREADYأوgamewrites.
 
 بدأ46180349311على2218ddeبعد17tests وdiffcheck وdispatch204؛ collectorجارٍ. sustainedtouchفرضيةاختبارلاruntimeنتيجةبعد.
