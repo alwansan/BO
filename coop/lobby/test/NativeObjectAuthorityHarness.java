@@ -11,7 +11,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     private static native boolean verify(NativeObjectAuthorityHarness activity,int mode);
     public static void main(String[] args)throws Exception{
         System.load(args[1]);
-        for(int mode=0;mode<3;++mode){
+        for(int mode=0;mode<4;++mode){
             try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
                 if(!verify(activity,mode))throw new AssertionError("Native authority result");
                 System.out.println("REAL_JNI_TLS_PART_AUTHORITY_PASS mode="+mode);

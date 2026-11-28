@@ -65,7 +65,7 @@ def run(output, cxx, native_library_dir=None):
     print(result.stdout, end="")
     if result.stderr or "WARNING" in result.stdout:
         raise RuntimeError("JNI verification emitted unexpected diagnostics")
-    for mode in range(3):
+    for mode in range(4):
         marker = f"REAL_JNI_TLS_PART_AUTHORITY_PASS mode={mode}"
         if result.stdout.splitlines().count(marker) != 1:
             raise RuntimeError("Missing JNI/TLS scenario")

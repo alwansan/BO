@@ -4674,6 +4674,8 @@
     "date": "2026-11-28",
     "session": "memory/sessions/2026-11-28_bo-coop-work60-jni-authority.md",
     "realJvmJniAndLoopbackTlsVerifiedLocally": true,
+    "postReadbackAbortJniRegressionPassedLocally": true,
+    "jniRegressionScenarioCount": 4,
     "jniCheckEnabledAndWarningsRejected": true,
     "syntheticNativePartAppliedOnceWhenCurrent": true,
     "abortBeforeApplyRejectedWithZeroWrites": true,

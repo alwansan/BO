@@ -10,6 +10,7 @@ struct TestPartIO {
  OriginalGuestLaunchMatchKey scope;
  OriginalUnitPropPartSample sample;
  unsigned writes=0;
+ bool cancelAfterReadback=false;
  uint64_t OriginalScene()const{return 99;}
  bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey&,
                                const OriginalHostObjectEvent& event){
@@ -18,7 +19,15 @@ struct TestPartIO {
  bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
                           OriginalUnitPropPartSample& out){
   assert(key.unitIndex==7&&key.recordCount==20&&key.ordinal==14&&index==1);
-  out=sample;return true;
+   out=sample;
+   if(cancelAfterReadback&&writes){
+    const auto cls=env->GetObjectClass(activity);
+    const auto cancel=env->GetMethodID(cls,"cancel","()V");
+    env->CallVoidMethod(activity,cancel);
+    assert(!env->ExceptionCheck());
+    env->DeleteLocalRef(cls);
+   }
+   return true;
  }
  bool DepleteOriginalPart(const OriginalUnitPropKey&,const OriginalUnitPropPartSample& before){
   assert(before==sample);
@@ -36,7 +45,7 @@ struct TestPartIO {
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
     JNIEnv* env,jclass,jobject activity,jint mode){
-  assert(mode>=0&&mode<3);
+  assert(mode>=0&&mode<4);
   const auto cls=env->GetObjectClass(activity);
   assert(cls&&!env->ExceptionCheck());
   const auto readScope=env->GetMethodID(cls,"scope","()[I");
@@ -81,10 +90,11 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
    assert(!env->ExceptionCheck());
   }
   if(mode==2)env->SetBooleanField(activity,env->GetFieldID(cls,"cancelDuringApply","Z"),JNI_TRUE);
+  io.cancelAfterReadback=mode==3;
   const auto result=inbox.ApplyNext(io,key,99);
   if(mode==0)assert(result==OriginalObjectApplyResult::Applied&&io.writes==1&&inbox.Pending()==0);
   if(mode==1)assert(result==OriginalObjectApplyResult::Rejected&&io.writes==0);
-  if(mode==2){
+  if(mode==2||mode==3){
    assert(result==OriginalObjectApplyResult::Quarantined&&io.writes==1);
    assert(inbox.ApplyNext(io,key,99)==OriginalObjectApplyResult::Quarantined&&io.writes==1);
   }
