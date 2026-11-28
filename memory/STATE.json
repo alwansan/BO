@@ -4680,6 +4680,7 @@
     "runtimeSourceRevision": "cf606a2",
     "runtimeStatusLastObserved": "guest_menu_pass_host_missing_UI_dump_before_picker",
     "latestDualPending": {"runId": 46199689807, "revision": "17e8700", "lastChecked": "2026-11-29", "status": "in_progress", "noDuplicateDispatched": true},
+    "audioShutdownReview": {"reviewedRevision": "7da5696", "mixerMutexGlobalBeforeStartOutput": true, "secondCallbackPumpInfiniteLoop": true, "source": "private SDK runtime/xdk/dsound.cpp StartHostThread(dsound)", "joinedSinkDoesNotProveWholeRuntimeTeardown": true, "next": "Await pending build then execute bounded runtime; inspect all aborts including callback pump; dual run still pending"},
     "privateAudioShutdownFix": {"source": "coop/engine_lab/joined_null_audio.cpp", "abortSymbolization": "sound::Render on detached audio::StartOutput thread", "referenceSink": "infinite detached thread", "change": "lab-only jthread stop/join before global mixer destruction; original mixer still invoked", "syntheticCompilePassed": true, "processExitChecksPassed": 5, "privateEngineBuild": "in_progress", "originalP2LifecycleVerified": false},
     "freshUiCaptureFix": {"boundedAttempts": 4, "requiresCurrentHierarchy": true, "preventsStaleDumpReuse": true, "visualTestsPassed": 31, "runtimeVerified": false},
     "dualLaunchRetryChange": "Remove ActivityManager -W waiting from main launch; actual native-image/menu evidence gates unchanged; return failure cause not proven",
