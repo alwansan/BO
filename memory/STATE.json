@@ -4676,9 +4676,10 @@
     "emulatorVisualWorkflowImplemented": true,
     "runnerUnitTestsPassed": 3,
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
-    "runtimeRunId": 46164854667,
-    "runtimeSourceRevision": "4f0c1fd",
-    "runtimeStatusLastObserved": "failed_scoped_assets_test_after_first_launch",
+    "runtimeRunId": 46165247520,
+    "runtimeSourceRevision": "56da67d",
+    "runtimeStatusLastObserved": "in_progress_debug_emulator_fixture",
+    "runnerUnitTestsCurrentWithRootGuard": 5,
     "appExternalSecondResult": {
       "runId": 46164854667, "launchRequested": true,
       "screenshots": 1, "failure": "scoped assets test-d returned failure without stderr; no ISO copy",

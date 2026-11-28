@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46165247520 على `56da67d` بوضع debug-emulator-fixture بعد نجاح5 اختبارات، منها رفض استهداف هاتف حقيقي. collector جارٍ إلى `/tmp/opencode/bo-emulator-visual-46165247520-*/evidence/private`؛ انتظر إشعار الاكتمال دون polling، ثم راجع الصور. لا إقلاع أو رسم مثبت بعد.
+
 المحاولة46164854667: workflow failure، launchtrue وصورة00، لكن test-d للمجلد أعاد1 بلاstderr ولم يُنسخISO. لا تمييز قاطع بين عدم وجوده أو وصولshell المحجوب. أضيف `--emulator-root-fixture` صريح في workflow لتجهيز بيانات emulator فقط، يشترط serial emulator-* وro.kernel.qemu1 قبلadbroot ثميتحققid0؛ لا root لجهاز مالك أو تغييرAPKpermissions. يقرأstorage-probe مشفرًا ثم ينشئassetsالمطلوب وينسخISOكالمعتاد. SAF يبقى اختبارًا منفصلًا غيرمقبول. أضيفunitرفضالهواتف.
 
 بدأ [46164854667](https://github.com/alwansan/BO/actions/runs/46164854667) على`4f0c1fd` بعد4testsنجحت؛ dispatchRESTباستخدامworkflowID المسجل أعاد204 دون أي تغييرmain. أضيف collector عام المصدر `coop/android_visual_lab/collect.py` ينتظرgh-run-watch، ينزلciphertext، يفك محليًا، يحد archive5000ملف/2GiB ويستخدمtar datafilter. يحتاجGH_TOKEN من بيئة المالك ومفتاح محلي، ولا يخزنهما في المصدر. watcher جارٍ ويكتب الدليل إلى `/tmp/opencode/bo-emulator-visual-46164854667-*/evidence/private` إن توفّر. النتيجة معلقة.
