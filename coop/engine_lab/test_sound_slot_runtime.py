@@ -1,9 +1,19 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from sound_slot_runtime import summarize, trial_environment
+from sound_slot_runtime import release_observations, summarize, trial_environment
 
 
 class SoundSlotRuntimeTests(unittest.TestCase):
+    def test_release_observation_never_promotes_slot_counts_to_ready(self):
+        row = "1 9 10 4 4 4 4 0 4 0 4 6 6 0 6 0 1 0 1 0 0 0"
+        report = summarize("BO_ANDROID_PRIVATE_SOUND_OWNER_RELEASE " + row, 124)
+        self.assertEqual(report["releaseObservations"][0]["clearedRecords"], 4)
+        self.assertFalse(report["lifetimeProven"])
+        self.assertFalse(report["p2FiringVerified"])
+        with self.assertRaises(ValueError):
+            release_observations("BO_ANDROID_PRIVATE_SOUND_OWNER_RELEASE " + row[:-1] + "1")
+        with self.assertRaises(ValueError):
+            release_observations("BO_ANDROID_PRIVATE_SOUND_OWNER_RELEASE 1 2")
     def test_restart_removes_stale_trial_flags_and_allows_original_pause_path(self):
         env = trial_environment({"PATH": "preserved", "SCRIPT": "old",
                                  "BO_HEADLESS_PROP_TRACE": "1",

@@ -11,6 +11,40 @@ import tempfile
 
 FIELDS = ("phase", "status", "records", "unique", "duplicate", "missing", "null",
           "outside", "interior", "reservation", "builder", "voice")
+RELEASE_FIELDS = (
+    "valid", "stateBefore", "stateAfter", "countBefore", "countAfter", "uniqueBefore",
+    "clearedPlaybackAndFullWord", "reservationBitRemaining", "markerUnchanged",
+    "changedUnrelated", "clearedRecords", "rowStarted", "rowCompleted", "rowEmpty",
+    "rowNonempty", "rowInvalid", "sixRowsOrdered", "alZero", "alOne", "alOther",
+    "ready", "lifetimeProven")
+
+
+def release_observations(text):
+    rows = []
+    prefix = "BO_ANDROID_PRIVATE_SOUND_OWNER_RELEASE "
+    for line in text.splitlines():
+        if not line.startswith(prefix):
+            continue
+        payload = line[len(prefix):]
+        if not re.fullmatch(r"\d+(?: \d+){21}", payload):
+            raise ValueError("Malformed release observation")
+        row = dict(zip(RELEASE_FIELDS, map(int, payload.split())))
+        if any(value > 0xFFFFFFFF for value in row.values()):
+            raise ValueError("Release observation overflow")
+        for key in ("valid", "sixRowsOrdered", "alZero", "alOne", "alOther"):
+            if row[key] > 1:
+                raise ValueError("Invalid release category")
+        if row["ready"] or row["lifetimeProven"]:
+            raise ValueError("Read-only observer cannot claim readiness or lifetime")
+        if row["countBefore"] > 16 or row["countAfter"] > 16 or row["uniqueBefore"] > 16:
+            raise ValueError("Release collection exceeds bound")
+        if any(row[key] > 37 for key in ("clearedPlaybackAndFullWord",
+                                         "reservationBitRemaining", "markerUnchanged", "changedUnrelated")):
+            raise ValueError("Release slot counts exceed manager")
+        rows.append(row)
+        if len(rows) > 32:
+            raise ValueError("Release observer sample limit exceeded")
+    return rows
 
 
 def summarize(text, exit_code):
@@ -44,6 +78,9 @@ def summarize(text, exit_code):
         "destroyedMutexWarnings": len(re.findall(
             r"FORTIFY: pthread_mutex_lock called on a destroyed mutex", text)),
         "snapshots": snapshots,
+        "releaseObservations": release_observations(text),
+        "originalRestartQueued": "BO_ANDROID_PRIVATE_NATIVE_RESTART_QUEUED" in text,
+        "originalRestartRelinkObserved": "BO_ANDROID_PRIVATE_CAMPAIGN_RESTART_ORDER_PASS" in text,
         "managerRootScopeObservations": len(re.findall(
             r"^BO_ANDROID_PRIVATE_SOUND_MANAGER_ROOT_SCOPE [01] [01] [01]$", text, re.M)),
         "managerRootGenerationObserved": bool(re.search(
