@@ -75,6 +75,7 @@ def summarize(text, exit_code):
         "minimumFrames": max(map(int, re.findall(r"renderer: frame (\d+),", text)), default=0),
         "signals": list(map(int, re.findall(r"^private signal=(\d+)$", text, re.M))),
         "jniWarnings": len(re.findall(r"WARNING in native method|JNI DETECTED ERROR", text)),
+        "jvmSignalHandlerWarnings": len(re.findall(r"Warning: SIG[A-Z]+ handler modified!", text)),
         "destroyedMutexWarnings": len(re.findall(
             r"FORTIFY: pthread_mutex_lock called on a destroyed mutex", text)),
         "snapshots": snapshots,

@@ -4,6 +4,10 @@ from sound_slot_runtime import release_observations, summarize, trial_environmen
 
 
 class SoundSlotRuntimeTests(unittest.TestCase):
+    def test_jvm_signal_handler_conflict_is_not_lost_as_zero_jni_warnings(self):
+        report = summarize("Warning: SIGSEGV handler modified!\n", 124)
+        self.assertEqual(report["jvmSignalHandlerWarnings"], 1)
+        self.assertFalse(report["engineCompletedSuccessfully"])
     def test_release_observation_never_promotes_slot_counts_to_ready(self):
         row = "1 9 10 4 4 4 4 0 4 0 4 6 6 0 6 0 1 0 1 0 0 0"
         report = summarize("BO_ANDROID_PRIVATE_SOUND_OWNER_RELEASE " + row, 124)
