@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46164854667 فشل بعدlaunch وقبلISO: test-d للمجلد أعاد1 دونstderr؛ صورة00موجودة، لا image-open. أضيف root fixture اختياري للمحاكي فقط (serial emulator-* وro.kernel.qemu1 ثم id0)، بلا تغييرات أذوناتAPK أو هاتف حقيقي. يلتقطstorage probe خصوصيًا. اختبر ثم ادفعworkflow لبدء المحاولة التالية.
+
 - بدأت [المحاولة46164854667](https://github.com/alwansan/BO/actions/runs/46164854667) على`4f0c1fd` بترتيب launch→app-created-assets→ISO hash→relaunch. dispatch RESTبالـworkflowID نجح204 بلاmain. `coop/android_visual_lab/collect.py` أداة انتظار/download/decrypt خاصة قابلة للاستعادة؛ watcher جارٍ، لا صور جديدة بعد.
 
 -46164486725 فشل قبل الإقلاع: mkdir scoped app external path Permission denied، APKثبت. الدليل مفكوك في `/tmp/opencode/bo-emulator-visual-46164486725-o8d3bq7t/private`. عُدّل runner ليطلق التطبيق أولًا (getExternalFilesDir ينشئassets)، ثم يتحقق من المجلد وينسخISO ويعيدlaunch؛ لا تغيير صلاحيات. إعادة التشغيل لم تبدأ قبل الدفع/dispatch.

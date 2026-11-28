@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+المحاولة46164854667: workflow failure، launchtrue وصورة00، لكن test-d للمجلد أعاد1 بلاstderr ولم يُنسخISO. لا تمييز قاطع بين عدم وجوده أو وصولshell المحجوب. أضيف `--emulator-root-fixture` صريح في workflow لتجهيز بيانات emulator فقط، يشترط serial emulator-* وro.kernel.qemu1 قبلadbroot ثميتحققid0؛ لا root لجهاز مالك أو تغييرAPKpermissions. يقرأstorage-probe مشفرًا ثم ينشئassetsالمطلوب وينسخISOكالمعتاد. SAF يبقى اختبارًا منفصلًا غيرمقبول. أضيفunitرفضالهواتف.
+
 بدأ [46164854667](https://github.com/alwansan/BO/actions/runs/46164854667) على`4f0c1fd` بعد4testsنجحت؛ dispatchRESTباستخدامworkflowID المسجل أعاد204 دون أي تغييرmain. أضيف collector عام المصدر `coop/android_visual_lab/collect.py` ينتظرgh-run-watch، ينزلciphertext، يفك محليًا، يحد archive5000ملف/2GiB ويستخدمtar datafilter. يحتاجGH_TOKEN من بيئة المالك ومفتاح محلي، ولا يخزنهما في المصدر. watcher جارٍ ويكتب الدليل إلى `/tmp/opencode/bo-emulator-visual-46164854667-*/evidence/private` إن توفّر. النتيجة معلقة.
 
 المحاولة46164486725 فشلت قبل launch/screenshots: adb-errors المشفر يظهر mkdir داخل Android/data للتطبيق Permission denied؛ installنجح. عُدّل الترتيب وفق BlackActivity.onCreate/getExternalFilesDir الذي ينشئassets: launch أولًا وصورة00-before-provision، ثم test-d للمجلد بدل mkdir منshell، ثم ISO.part/checksum/rename وforce-stop/relaunch للتطبيق الاختباري فقط. لا root أو تغيير permissions أو app code. إعادة التشغيل معلقة قبل نشر runner.

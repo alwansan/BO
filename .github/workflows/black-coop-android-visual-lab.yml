@@ -107,7 +107,7 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p "$RUNNER_TEMP/black-visual"
-            python3 coop/android_visual_lab/runner.py --apk "$RUNNER_TEMP/black-visual/test.apk" --iso "$RUNNER_TEMP/black-visual/game.iso" --iso-mode "$ISO_MODE" --private "$RUNNER_TEMP/black-visual/raw" --summary "$RUNNER_TEMP/black-visual/summary.json"
+            python3 coop/android_visual_lab/runner.py --apk "$RUNNER_TEMP/black-visual/test.apk" --iso "$RUNNER_TEMP/black-visual/game.iso" --iso-mode "$ISO_MODE" --emulator-root-fixture --private "$RUNNER_TEMP/black-visual/raw" --summary "$RUNNER_TEMP/black-visual/summary.json"
       - name: Encrypt private evidence even after failure
         if: always()
         shell: bash

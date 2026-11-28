@@ -18,6 +18,8 @@
 
 ## حدود وخطوات
 
+ملاحظة scoped storage: محاولتا shell provisioning قبل/بعدlaunch فشلتا قبلISO. workflow يستخدم الآن `--emulator-root-fixture` لتجهيز بيانات محاكي Google APIs userdebug المملوك للاختبار فقط؛ يرفض serial غيرemulator أوro.kernel.qemuغير1 قبل طلبroot، ويتحققid0. هذا لا يختبر أذونات هاتف حقيقي أوSAF ولا يغير التطبيق؛ تُسجل صفةfixtureفيsummary.
+
 بعد اكتمالrun يمكن استعمال `python3 coop/android_visual_lab/collect.py --run <id> --key <private-key.pem> --output <new-private-directory>` معGH_TOKEN في البيئة لتنزيل الدليل المشفر وفكه محليًا. لا ترفع output/private أو المفتاح إلى GitHub. إن لم يكن مجلدassets موجودًا بعدinstall، شغّل التطبيق مرة ليُنشئ مجلده المدعوم ثم تحقق منه؛ لا تغير أذونات التطبيق لتجاوز ذلك.
 
 نتيجة البداية46163536547: workflow success وAPK مثبت، لكن مراجعة الصور أثبتت بقاء المنتقي؛ **لا تشغيل لعبة مثبتًا**. runner عُدل كي لا يكتفي بنقرة filename. mode`app-external` يجهز ISO في مجلدassets الخارجي المدعوم ويتحقق منSHA داخل الجهاز لتجربة engine/graphics منفصلة؛ mode`saf` لا يزال لاختبار الاستيراد نفسه. `baseline_ready` يتطلب native image open/وجود العملية/مغادرة المنتقي لكنه ليس دليل رسومات أو gameplay دون الصور.

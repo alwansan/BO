@@ -4678,7 +4678,13 @@
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
     "runtimeRunId": 46164854667,
     "runtimeSourceRevision": "4f0c1fd",
-    "runtimeStatusLastObserved": "in_progress_launch_before_provision",
+    "runtimeStatusLastObserved": "failed_scoped_assets_test_after_first_launch",
+    "appExternalSecondResult": {
+      "runId": 46164854667, "launchRequested": true,
+      "screenshots": 1, "failure": "scoped assets test-d returned failure without stderr; no ISO copy",
+      "nativeImageOpened": false
+    },
+    "debugEmulatorRootFixtureImplemented": true,
     "appExternalFirstResult": {
       "runId": 46164486725,
       "apkInstalled": true,

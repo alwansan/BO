@@ -1,7 +1,7 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import struct
 import unittest
-from runner import contains_package, png_size, select_target
+from runner import contains_package, png_size, require_emulator_fixture, select_target
 
 
 class VisualRunnerTests(unittest.TestCase):
@@ -26,6 +26,13 @@ class VisualRunnerTests(unittest.TestCase):
         xml = '<hierarchy><node package="com.google.android.documentsui" text="game.iso"/></hierarchy>'
         self.assertTrue(contains_package(xml, {"com.google.android.documentsui"}))
         self.assertFalse(contains_package(xml, {"org.bocoop.black.roomnet"}))
+
+    def test_root_fixture_never_targets_a_phone(self):
+        require_emulator_fixture("emulator-5554", b"1\n")
+        for serial, qemu in (("physical-phone", b"1"), ("emulator-5554", b"0"),
+                              ("emulator-5554", b"")):
+            with self.assertRaises(ValueError):
+                require_emulator_fixture(serial, qemu)
 
 
 if __name__ == "__main__":

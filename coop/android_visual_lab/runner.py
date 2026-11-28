@@ -39,6 +39,11 @@ def contains_package(xml, packages):
     return any(n.get("package") in packages for n in ET.fromstring(xml).iter("node"))
 
 
+def require_emulator_fixture(serial, qemu):
+    if not re.fullmatch(r"emulator-\d+", serial) or qemu.strip() != b"1":
+        raise ValueError("Root fixture is restricted to disposable emulators")
+
+
 def run(args):
     private = args.private.resolve()
     private.mkdir(parents=True, exist_ok=False)
@@ -94,6 +99,13 @@ def run(args):
         # App-supported external assets directory, not private-data access or
         # a permission bypass. Direct fixture provisioning does NOT test SAF.
         if args.iso_mode == "app-external":
+            if args.emulator_root_fixture:
+                require_emulator_fixture(args.serial, adb("shell", "getprop", "ro.kernel.qemu"))
+                adb("root", timeout=60)
+                adb("wait-for-device", timeout=60)
+                if adb("shell", "id", "-u").strip() != b"0":
+                    raise RuntimeError("Debug emulator root unavailable")
+                summary["debug_emulator_root_fixture"] = True
             # Android creates this app's scoped external directory on first
             # getExternalFilesDir(), not when the APK is merely installed.
             adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
@@ -101,6 +113,10 @@ def run(args):
             time.sleep(5)
             capture("00-before-provision")
             destination = f"/sdcard/Android/data/{args.package}/files/assets"
+            (private / "storage-probe.txt").write_bytes(adb(
+                "shell", "ls", "-ld", destination, check=False))
+            if args.emulator_root_fixture:
+                adb("shell", "mkdir", "-p", destination)
             adb("shell", "test", "-d", destination)
             adb("push", str(args.iso.resolve()), destination + "/game.iso.part", timeout=300)
             import hashlib
@@ -196,6 +212,8 @@ if __name__ == "__main__":
     parser.add_argument("--serial", default="emulator-5554")
     parser.add_argument("--package", default="org.bocoop.black.roomnet")
     parser.add_argument("--iso-mode", choices=("saf", "app-external"), default="saf")
+    parser.add_argument("--emulator-root-fixture", action="store_true",
+                        help="Explicitly allow adb root on disposable emulator only for data provisioning")
     for name in ("apk", "iso", "private", "summary"):
         parser.add_argument("--" + name, type=Path, required=True)
     raise SystemExit(run(parser.parse_args()))
