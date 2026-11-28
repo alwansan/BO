@@ -1,5 +1,7 @@
 ## آخر تحديث Work62 (2026-11-28)
 
+- اكتمل default Android أيضًا:7/7وحدات ناجحة. أصبح source6/6 وتجميع الخيارين7/7 مثبتًا على كود `3d684e7`؛ لا native link أو تشغيل للمحول الإنتاجي. تابع CI ثم اختبار المسار نفسه داخل runtime قبل APK.
+
 - على `3d684e7`: نجحت اختبارات source الستة وAndroid opt-in سبع وحدات، وتحقق report passed=true/optin=true. default اجتاز5وحدات ثم انتهى حد120ثانية الكلي؛ أُعيد منفصلًا بحد300ثانية والنتيجة معلقة. لا linking/APK/runtime من هذا الدليل.
 
 - أضيف محول الجزء إلى hook Android الفعلي خلف `BO_COOP_ENABLE_GUEST_PART_APPLY=0` افتراضيًا؛ خيار1 يفعّل publication serialization وnative writer+readback مع JNI خارج lease وعزل الطابور. أضيفت سجلات2150/2151 مرة لكل episode وتجهيز الترويسة/allowlist. source tests وتجميع Android للخيارين جاريان، لا runtime إنتاج أو APK مثبت. [الاستئناف](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-11-28_bo-coop-work62-optin-part-adapter.md).

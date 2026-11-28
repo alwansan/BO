@@ -2,6 +2,8 @@
 
 ## التحقق
 
+- اكتمل إعادة default المنفصلة exit0؛ الوحدات السبع كلها PASS. الآن source6/6 وAndroid source units7/7 لكل من default وopt-in؛ هذا syntax frontend فقط، لا libmain link/runtime أو APK.
+
 - على المصدر `3d684e7` نجحت اختبارات source preparation الستة. نجح تجميع syntax Android للخيار1 لكل الوحدات السبع، وتحقق report.json من passed=true وguest_part_apply_compile_opt_in=true و7records وapk_built=false/gameplay_verified=false.
 - الوضع الافتراضي اجتاز hooks/d3d8/cheats/options_menu/exit_menu ثم حد120ثانية الكلي أنهى الأمر؛ ليس نجاحًا كاملًا أو compiler failure مثبتًا. بدأ run افتراضي منفصل بحد300ثانية، نتيجته معلقة. لا linking أو Android runtime أو APK من هذه النتائج.
 
