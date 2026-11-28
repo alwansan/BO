@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- نتيجةtraced-runtimeبمشغّل5047806ومكتبةrootobserver:exit124/4680frames،rootgenerationمرصودو24scopechecks،natural0→4+binding. لكن قرب120sظهرتFORTIFYdestroyedmutexوsignal6مرتين؛ لاcleanruntime/teardownنجاحولاسببمثبت. أضيفparserلعدادdestroyedmutexمعregression. يلزمsymbolizeخاصللـabortوتحديدshutdownvsruntimeقبلأيP2activation؛ dual46196707806نتيجتهلمتصلبعد.
 - نتيجةroot-natural-runtimeعلىمكتبة1fc4ed9:exit124/4860frames/signals0/JNIwarnings0، natural0→4+bindingمرصود؛23publicationchecksثابتةلكنgeneration0لأنrunnerلميفعّلROOT_ARENA_TRACE. أُصلحenvوأضيفregressionيفصلpublicationعنgenerationوعنlifetime؛ retry120sجارٍإلى `/tmp/opencode/work65-root-traced-runtime`، بلاrebuildأوتفعيلP2. dual46196707806مازالينتظرنتيجته.
 - المتابعة الحالية: اختباراتvisual29نجحت على1fc4ed9، وتحققنا أن تجاربdualالسابقة مكتملة قبلdispatch204. بدأ [46196707806](https://github.com/alwansan/BO/actions/runs/46196707806) لاختبار إصلاحguestpickerعبرRecent ثمHOST/JOIN/Start. collectorجارٍ؛ لاruntimeنتيجةبعد ولاsharedgameplayمثبت. أول خطوة بعد إشعار اكتماله: افحصbootstrapguestثمdual-summaryوالشاشتين، ولا تكرر التشغيل قبل تحليل الفشل.
 - اكتملbuildالمراقبالموسعexit0وبدأruntimeمحدود120sإلى `/tmp/opencode/work65-root-natural-runtime`؛ النتيجةمعلقة، لاpoll. اقرأaggregate.jsonبعدإشعارالانتهاء.

@@ -41,6 +41,8 @@ def summarize(text, exit_code):
         "minimumFrames": max(map(int, re.findall(r"renderer: frame (\d+),", text)), default=0),
         "signals": list(map(int, re.findall(r"^private signal=(\d+)$", text, re.M))),
         "jniWarnings": len(re.findall(r"WARNING in native method|JNI DETECTED ERROR", text)),
+        "destroyedMutexWarnings": len(re.findall(
+            r"FORTIFY: pthread_mutex_lock called on a destroyed mutex", text)),
         "snapshots": snapshots,
         "managerRootScopeObservations": len(re.findall(
             r"^BO_ANDROID_PRIVATE_SOUND_MANAGER_ROOT_SCOPE [01] [01] [01]$", text, re.M)),

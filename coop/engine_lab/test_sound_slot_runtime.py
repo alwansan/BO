@@ -4,6 +4,11 @@ from sound_slot_runtime import summarize
 
 
 class SoundSlotRuntimeTests(unittest.TestCase):
+    def test_timeout_preserves_abort_and_destroyed_mutex_evidence(self):
+        report = summarize("private signal=6\nFORTIFY: pthread_mutex_lock called on a destroyed mutex\n", 124)
+        self.assertEqual(report["signals"], [6])
+        self.assertEqual(report["destroyedMutexWarnings"], 1)
+        self.assertFalse(report["engineCompletedSuccessfully"])
     def test_root_publication_without_generation_is_not_lifetime_proof(self):
         report = summarize("BO_ANDROID_PRIVATE_SOUND_MANAGER_ROOT_SCOPE 0 0 1\n", 124)
         self.assertEqual(report["managerRootScopeObservations"], 1)
