@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46194147355](https://github.com/alwansan/BO/actions/runs/46194147355) على200cc0fلمحاكيينمعBLACKlivestream؛28visualtests+3soundauditنجحت، PIC50/50منفصلنجح. collectorجارٍ. التاليدليلHOST/JOIN/2of4/Startثمstageالطرفين، وبالتوازيtransparentnatural00152180/00141560membershipobserver(لميُكتببعد)، لاsharedgameplayمثبت.
+
 -46193095748/82f1e62أقلعالتطبيقانإلىmenuOCRلكنhostmarkerGame:imageضاعتمنfinalringفرفضالاختبارقبلroom. أضيفBLACKlivestreamومراجعةالدليلمنهأوالfinalلنفسrun، معregressionبلاgatebypass. Work65nativeauditالمصححنجح50/50link؛3testsعامةللأداةوطابقةملفيالخاص، لاP2fire. التاليإعادةdualبالـlogالثابتورصدnaturalentryconstructionلـP2.
 
 - Work65PICالمصححنجح50/50وربط.so، لاP2fire/runtimeبعد. sourceأوضح00152180يحجزخاناتmanagerموجودة(37×0x54)لاheapentryalloc؛ 000BA6B0helperEBXmanager/EAXslotلكنP1يدمجالحجز. entry+0pointer/+8zero، manager/per-ownerreleaseعمرهماغيرمثبت. لاguestcallsأوgateتفعيلمنذلك.
