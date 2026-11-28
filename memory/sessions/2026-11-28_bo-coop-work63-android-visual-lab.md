@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46185917507على59aa1eeبعد22tests وdiffcheck وdispatch204؛ collectorجارٍ. phasebudgetruntimeنتيجتهمعلقة.
+
 46184967282على741c95bنجحSAF/native/appalive؛ actionsاثنانintroقبلtitleثمpolicyتوقف. راجعت03runtime07فهوtitlecredit، لاmenu. أضيفphasebudget:preintro2ثميراقبtitleبلاclick، titleمرةتعيدpostbudget2، totalskips4كحدأقصى؛ لاinputloopمفتوحولاgamewrites. regression0/5/8pre،title20،post25/30/33ثمstop36. rootemptyلميحدثهذهالمرةفلايُدّعىتفسيرهالنهائي.
 
 بدأ46184967282على741c95bبعد21tests وdiffcheck وdispatch204؛ collectorجارٍ. earlyproviderlogالتشخيصيمعلق.
