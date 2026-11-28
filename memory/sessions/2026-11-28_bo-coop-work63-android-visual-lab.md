@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46174152852على76223b8/API35نجاحثان: SAF/nativeopen/appalive، importOKوcaptureconsentأُغلقا. راجعت03runtime02: عنوانBLACKمعسهامtouchبلاmodal؛ FatalSignal0، لاmission. مصدرpinnednative/touch.cpp151يقولmenusarrowsdpad/Enteraccepts/Backspaceback. أضيف--frontend-confirmاختياري: ENTERعاديواحدبعد90sمنالرصدإذاappXMLحاضروpicker/permission/alertTitleغائب. window240s/8صورلتمييزبطءemulationعنانتظارinput؛ الفيديويبقىأول60s. لاعدادgameplayمنinputأومنworkflow، ولااختيارمهمةعشوائي.
+
 بدأ46174152852على76223b8بعد13tests وdiffcheck وdispatch204. collectorجارٍ؛ إغلاقimportOKومابعدهلميثبتبعد. رسومالعنوانفي46173379103مثبتةبالمراجعة.
 
 **46173379103على15919e0/API35نجحفعليًا:** SAFimport/nativeimage/baselineready/appalive=true، game.isoاختيروأعيدمنDocumentsUI. راجعت03runtime02فتظهررسومBLACKالعربيةالأصليةوشعارالعنوانخلفGameimported/OK، وليستمجردشاشةAndroidأوسواد. CHILD_QUERYfilepresenttrueمرتين، provideropenمرة، nativeimageمرة،FatalSignal0بالفحصالمحدد. السابقrootالفارغغيرمفسرقاطعًا؛ لايُدّعىإصلاحهبتغييرlogging. API35أبقىpreviewAPKنفسهحيًافيهذهالمحاولة، بينماAPI30انهارtranslation؛ ليسضمانتوافقعام.

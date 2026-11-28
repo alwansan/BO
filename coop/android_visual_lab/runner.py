@@ -242,8 +242,8 @@ def run(args):
         recording = subprocess.Popen(
             ["adb", "-s", args.serial, "shell", "screenrecord", "--time-limit", "60",
              "/sdcard/bo-visual.mp4"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for step in range(3):
-            time.sleep(25)
+        for step in range(8):
+            time.sleep(30)
             xml = capture(f"03-runtime-{step:02d}")
             imported = import_confirmation_target(xml, args.package)
             if imported:
@@ -251,6 +251,13 @@ def run(args):
                 summary["import_confirmation_dismissed"] = True
             if tap(xml, {"Start capture"}, {args.package}):
                 summary["diagnostic_capture_requested"] = True
+            elif step == 2 and args.frontend_confirm:
+                nodes = list(ET.fromstring(xml).iter("node"))
+                if (contains_package(xml, {args.package})
+                        and not contains_package(xml, picker_packages | permission_packages)
+                        and not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes)):
+                    adb("shell", "input", "keyboard", "keyevent", "KEYCODE_ENTER")
+                    summary["single_frontend_confirm_sent_not_mission_proof"] = True
         recording.wait(timeout=15)
         recording = None
         adb("pull", "/sdcard/bo-visual.mp4", str(private / "runtime.mp4"), check=False)
@@ -313,6 +320,7 @@ if __name__ == "__main__":
     parser.add_argument("--package", default="org.bocoop.black.roomnet")
     parser.add_argument("--iso-mode", choices=("saf", "app-external", "fixture-provider"), default="saf")
     parser.add_argument("--fixture-apk", type=Path)
+    parser.add_argument("--frontend-confirm", action="store_true")
     parser.add_argument("--emulator-root-fixture", action="store_true",
                         help="Explicitly allow adb root on disposable emulator only for data provisioning")
     for name in ("apk", "iso", "private", "summary"):
