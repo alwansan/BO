@@ -2,6 +2,7 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import argparse
 import hashlib
+import os
 from startup_policy import StartupPolicy, screen_flags
 import json
 from pathlib import Path
@@ -264,9 +265,14 @@ def run(args):
             for step in range(16):
                 xml = capture(f"startup-{step:02d}")
                 image = private / f"startup-{step:02d}.png"
-                ocr = subprocess.run(
-                    ["tesseract", str(image), "stdout", "-l", "eng+ara", "--psm", "11", "tsv"],
-                    capture_output=True, timeout=20, check=True)
+                try:
+                    ocr = subprocess.run(
+                        ["tesseract", str(image), "stdout", "-l", "eng+ara", "--psm", "11", "tsv"],
+                        env=dict(os.environ, OMP_THREAD_LIMIT="1"),
+                        capture_output=True, timeout=15, check=True)
+                except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                    summary["startup_ocr_incomplete"] = True
+                    break  # Keep observing the real engine; never tap without classification.
                 (private / f"startup-{step:02d}.tsv").write_bytes(ocr.stdout)
                 width, height = png_size(image.read_bytes())
                 title, menu = screen_flags(ocr.stdout.decode(errors="replace"), width)

@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46177535588على4ca1a6bفشلTimeoutExpiredبعدnativeimageوالاستيراد؛ 12صورحتىstartup03. أعيدتنزيلartifactبعدتعثرdownloadالأولبنجاح. startup00..02XML/TSVحاضرة، startup03XMLحاضروTSVغائب؛ OCRهوtimeoutالمحدد. نواتجOCRجزئيةلاتقرأBLACKبدقة(مرةLACK)، ولاstartupactions؛ لاتوسّعacceptanceبتخمينحروفمنفردة. أضيفOMP_THREAD_LIMIT1ومهلة15s، timeout/CalledProcessErrorيعلّمstartup_ocr_incompleteويوقفالنقرلاالمراقبة. الدليل `/tmp/opencode/bo-emulator-visual-46177535588-retry-ry9l0san/evidence/private`. لامهمةأوتخطيstartupمثبت.
+
 بدأ46177535588على4ca1a6bبعد16tests وdiffcheck وdispatch204؛ collectorجارٍ. sourceselectorالدقيقمرفوع، runtimeنتيجتهلمتصدر.
 
 46176451820على10472bbفشلقبلsmartstartup/nativeopen؛ startup00داخلpickerتوقفبأمان. راجعت03runtime07rootفارغ، finalrun-aslsيثبتISO1793179648byteبـappdatafile/fixtureUID. لاCHILD_QUERYفيlogالمتبقي؛ لايثبتعدمحدوثهقبلrotationbuffer. XMLيثبتBLACKLabISOعلىbreadcrumb_textوعنوانtoolbarبلاresourceID، فالgenerictextselectorيعيدالنقرعليهما. أضيفprovider_drawer_targetيشترط:id/titleوpackagepicker، regressionيمنعbreadcrumb/toolbar. Showrootsمحدودمرتين(الاختيارالأول+reopenواحد)؛ لاloopغيرمحدود. سببrootالفارغالابتدائيلميفسربشكلقاطع، لكنstallselectorمؤكدمنXML.
