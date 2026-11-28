@@ -14,6 +14,10 @@
 
 #### ضغط المنافسة في قفل الإنتاج — اصطناعي محدود
 
+بدأ اختبار `BO_PRIVATE_PROP_WRITER_CONTENTION=1` في مختبر الكاتب الأصلي Java-hosted/TLS/JNI. داخل callback lease يطلق worker يطلب Mutation على نفس OriginalUnitPublications؛ writer ينتظر فقط إشارة attempted الذرية، وليس إكمال worker، ثم يستدعي damage الأصلي ويقرأ الجزء. flag داخل النطاق يتحقق من عدم دخول publisher أثناءه، ويُخفض قبل خروج callback. بعد عودة TryWithGeneration فقط يحدث join، ويتحقق من نجاح الكاتب/lease ودخول publisher دون overlap وتغير الجيل. ApplyPart يجب أن يعزل النتيجة عند إعادة resolve بذاكرة الجيل الجديد، ولا يعيد الكاتب. parser يتطلب `PROP_ORIGINAL_WRITER_CONTENTION_NO_OVERLAP` و`PROP_CONTENTION_GENERATION_QUARANTINED` مع readback والتصادم وغياب native/handler warnings.
+
+البناء والتشغيل معلقان. callback المنافس اصطناعي لا يستدعي unlink/link الأصليين؛ الاختبار سيجمع الكاتب الأصلي مع القفل الحقيقي لكنه لا يثبت lock-order أو أن callback أصليًا لا ينتظر خيطًا ممسكًا بالقفل. لا تفعيل production أو APK acceptance من هذا وحده.
+
 أضيف `test_original_publication_concurrency.cpp` ويستعمل OriginalUnitPublicationActivity نفسه،512دورة. يطلق publisher أثناء write lease، ويتحقق أنه لا يدخل حتى نهاية writer/readback الاصطناعيين؛ join خارج lease فقط، ثم يرفض تطبيق الجيل القديم بلا writer. في الاتجاه الآخر يُمسك publisher النشر ويتأكد المتقدم من رفض فوري للتطبيق وعدم Generation صالح، ثم ينتظر تحريره خارج التطبيق. نجح clang++ مع -Wall/-Wextra/-Werror/-pedantic وASAN/UBSAN وtimeout30s: `PUBLICATION_CONCURRENCY_STRESS_PASS iterations=512 overlap=0 stale_writes=0`. LSAN معطل محليًا لبيئة Android، لا sanitizer warning مُرصد.
 
 أضيف الاختبار إلى source preflight؛ CI لم يُتحقق بعد. لا original callbacks أو native damage writer في هذا الضغط؛ لا يختبر callback يعتمد على خيط آخر قد ينتظر publication mutex. التالي تداخل مضبوط حول الكاتب الأصلي، ثم عزل خطر lock-order ومنافسة الأصل قبل الإنتاج. لا تُفتح بوابة writer من هذا الاختبار وحده.

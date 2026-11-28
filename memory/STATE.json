@@ -4735,6 +4735,7 @@
       "originalEngineCallbacksExercised": false,
       "ciResult": "not yet verified"
     },
+    "originalWriterPublicationContentionTrialPending": true,
     "retainedTlsReloadRepeats": [
       {"exit": 0, "minimumFrames": 1800, "ownerThreadCallbacks": [3,1049,2], "markerSha256": "66c152f228e349c708929382496af08d4bc2df17ac6b0ff41cefcab7877fa98d"},
       {"exit": 0, "minimumFrames": 960, "ownerThreadCallbacks": [3,180,2], "markerSha256": "a8ca762f84abb58d445298b943706b55803d3c9fc2631b7d0160a5842ce62941"}
