@@ -4676,9 +4676,10 @@
     "emulatorVisualWorkflowImplemented": true,
     "runnerUnitTestsPassed": 3,
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
-    "runtimeRunId": 46165247520,
-    "runtimeSourceRevision": "56da67d",
-    "runtimeStatusLastObserved": "completed_failure_waiting_for_capture_consent",
+    "runtimeRunId": 46165884207,
+    "runtimeSourceRevision": "04feee7",
+    "runtimeStatusLastObserved": "in_progress_capture_consent_handled",
+    "visualRunnerLatestTestsPassed": 6,
     "debugFixtureFirstResult": {
       "runId": 46165247520,
       "emulatorIsoCopyVerified": true,
