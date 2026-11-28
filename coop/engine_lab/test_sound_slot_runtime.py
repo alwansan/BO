@@ -1,9 +1,21 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from sound_slot_runtime import summarize
+from sound_slot_runtime import summarize, trial_environment
 
 
 class SoundSlotRuntimeTests(unittest.TestCase):
+    def test_restart_removes_stale_trial_flags_and_allows_original_pause_path(self):
+        env = trial_environment({"PATH": "preserved", "SCRIPT": "old",
+                                 "BO_HEADLESS_PROP_TRACE": "1",
+                                 "BO_HEADLESS_P2_NATIVE_MOTION": "1"}, restart=True)
+        self.assertEqual(env["PATH"], "preserved")
+        self.assertNotIn("SCRIPT", env)
+        self.assertNotIn("BO_HEADLESS_PROP_TRACE", env)
+        self.assertNotIn("BO_HEADLESS_PROP_STOCK_ONLY", env)
+        self.assertNotIn("BO_HEADLESS_P2_NATIVE_MOTION", env)
+        self.assertEqual(env["BO_HEADLESS_NATIVE_RESTART"], "1")
+        self.assertEqual(env["BO_HEADLESS_P2_SOUND_RELEASE_AUDIT"], "1")
+        self.assertEqual(env["BO_HEADLESS_ROOT_ARENA_TRACE"], "1")
     def test_timeout_preserves_abort_and_destroyed_mutex_evidence(self):
         report = summarize("private signal=6\nFORTIFY: pthread_mutex_lock called on a destroyed mutex\n", 124)
         self.assertEqual(report["signals"], [6])

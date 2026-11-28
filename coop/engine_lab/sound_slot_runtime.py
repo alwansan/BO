@@ -57,6 +57,19 @@ def summarize(text, exit_code):
     }
 
 
+def trial_environment(environment, restart=False):
+    env = {k: v for k, v in environment.items() if not k.startswith("BO_HEADLESS_") and k != "SCRIPT"}
+    env.update(BO_HEADLESS_P2_SOUND_SLOT_AUDIT="1", BO_HEADLESS_P2_SOUND_TABLE_SOURCE_AUDIT="1",
+               BO_HEADLESS_ROOT_ARENA_TRACE="1", BO_HEADLESS_ISOLATE_IMMEDIATE="1")
+    if restart:
+        # Existing source-verified pause/menu restart path; no direct cleanup
+        # guest calls. PROP_TRACE would return before the normal pause input.
+        env.update(BO_HEADLESS_NATIVE_RESTART="1", BO_HEADLESS_P2_SOUND_RELEASE_AUDIT="1")
+    else:
+        env.update(BO_HEADLESS_PROP_TRACE="1", BO_HEADLESS_PROP_STOCK_ONLY="1")
+    return env
+
+
 def run(args):
     if not 5 <= args.seconds <= 180:
         raise ValueError("Bounded trial duration required")
@@ -65,11 +78,7 @@ def run(args):
     classes.mkdir()
     subprocess.run(["javac", "--release", "17", "-Xlint:all", "-Werror", "-d",
                     str(classes), str(args.launcher_source)], check=True, capture_output=True)
-    env = {k: v for k, v in os.environ.items() if not k.startswith("BO_HEADLESS_") and k != "SCRIPT"}
-    env.update(BO_HEADLESS_P2_SOUND_SLOT_AUDIT="1", BO_HEADLESS_P2_SOUND_TABLE_SOURCE_AUDIT="1",
-               BO_HEADLESS_ROOT_ARENA_TRACE="1",
-               BO_HEADLESS_PROP_TRACE="1", BO_HEADLESS_PROP_STOCK_ONLY="1",
-               BO_HEADLESS_ISOLATE_IMMEDIATE="1")
+    env = trial_environment(os.environ, args.restart)
     # Existing JVM must load within its allowed host namespace. This is not an
     # APK permission change and the library copy never leaves private storage.
     with tempfile.NamedTemporaryFile(prefix="bo-sound-slots-", suffix=".so",
@@ -95,4 +104,6 @@ if __name__ == "__main__":
     for name in ("library", "launcher-source", "iso", "allowed-library-dir", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--seconds", type=int, default=120)
+    parser.add_argument("--restart", action="store_true",
+                        help="Observe the lab's existing original menu restart; not P2 readiness")
     run(parser.parse_args())
