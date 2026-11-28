@@ -20,6 +20,8 @@
 
 ## القيود والخطوة التالية
 
+46197627233/b6f33b1فشلguestقبلlaunchrequested:copyverifiedtrue،amstart-WعادغيرصفرمعStartingIntentفقط،crashbufferفارغ. density120لمتصلإليهاالتجربة. إزالة-Wمنlaunchالرئيسيخطوةلتجنبlaunchwaitالداخلية؛ السببغيرمثبتولايجوزاعتبارهاrepairruntimeمؤكد. تظلnativeimage/menu/screensشروطالقبول. التاليdualretryواحدوتحليلنتيجته.
+
 46196707806اكتمل:bothimagesopened/forwardingtrue،RoomJoined/Startfalse. HostoverlayXMLفي06hostcreateيثبتIDLEواسمالغرفةلكنزرhoststartغيرظاهر؛ density210على540pxيقصform. أضيفdensity120للـroomphaseمعframebufferنفسه؛ runtimeمعلق. guestpickerاجتاز، فلاكررإصلاحهأوادّعِاتصالًا.
 
 متابعة1fc4ed9:29visualtestsPASS. لم يوجدrunنشط عندالتحقق؛dispatch204وبدأ46196707806لتجربةRecentrootresetثمHOST/JOIN/Start. collectorجارٍ، النتيجةمعلقة. هذااختبارpreviewAPKنفسهوليسمنتجco-opمكتمل؛ يجبفصلنجاحالغرفةعنالأجساموالتحكمالمستقلوالتفاعلوالقصة.

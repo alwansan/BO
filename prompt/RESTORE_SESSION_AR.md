@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- dual46197627233علىb6f33b1فشلقبلroomdensityfix:guestlaunchRequested=false، ISOcopyverified=true، adb-errorsفيهStartingIntentفقطوأمرamstart-Wعادبفشل؛ لادليلcrashفيcrashbuffer. سببعودةالأمرغيرمثبت. أزيل-WمنlaunchالرئيسيفقطلمنعاعتمادهعلىانتظارActivityManager؛ image/screens/menuشروطهالمتغيّرش. التاليretrydualبذاتAPKلتجربةdensity120بعدنجاحbootstrap.
 - dual46196707806على1fc4ed9:bothNativeImages=true/forwarding=true؛ guestpickerتجاوزالعائق. توقفHostcreatebuttonnotvisible:XMLيثبتoverlayIDLEلكنhostformمقصوصأسفل540pxعندdensity210. أضيفdensity120قبلroomUIفقطمعنفسframebuffer؛ لمتختبرruntimeبعد. التاليdualretryثمHOST/JOIN/Start؛ لاroomأوsharedgameplayنجاح.
 - نتيجةtraced-runtimeبمشغّل5047806ومكتبةrootobserver:exit124/4680frames،rootgenerationمرصودو24scopechecks،natural0→4+binding. لكن قرب120sظهرتFORTIFYdestroyedmutexوsignal6مرتين؛ لاcleanruntime/teardownنجاحولاسببمثبت. أضيفparserلعدادdestroyedmutexمعregression. يلزمsymbolizeخاصللـabortوتحديدshutdownvsruntimeقبلأيP2activation؛ dual46196707806نتيجتهلمتصلبعد.
 - نتيجةroot-natural-runtimeعلىمكتبة1fc4ed9:exit124/4860frames/signals0/JNIwarnings0، natural0→4+bindingمرصود؛23publicationchecksثابتةلكنgeneration0لأنrunnerلميفعّلROOT_ARENA_TRACE. أُصلحenvوأضيفregressionيفصلpublicationعنgenerationوعنlifetime؛ retry120sجارٍإلى `/tmp/opencode/work65-root-traced-runtime`، بلاrebuildأوتفعيلP2. dual46196707806مازالينتظرنتيجته.

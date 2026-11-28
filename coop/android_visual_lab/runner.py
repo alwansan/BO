@@ -213,7 +213,10 @@ def run(args):
         provider_stream = subprocess.Popen(
             ["adb", "-s", args.serial, "logcat", "-v", "threadtime", "BoFixture:I", "BLACK:I", "*:W"],
             stdout=provider_log, stderr=subprocess.DEVNULL)
-        adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
+        # Do not wait inside ActivityManager: translated native startup can
+        # outlast its launch wait. Screens and image-open evidence below remain
+        # mandatory; command acceptance alone is never bootstrap success.
+        adb("shell", "am", "start", "-n", activity, timeout=90)
         summary["launch_requested"] = True
         time.sleep(5)
         xml = capture("01-launch")
