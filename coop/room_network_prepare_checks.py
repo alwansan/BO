@@ -56,6 +56,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('"coopOriginalHostObjectiveFrame","([I)[B"',post_frame)
             self.assertIn('"coopOriginalHostObjectiveCurrent","([IJ)Z"',post_frame)
             self.assertIn('"coopOfferOriginalHostPropDepletion","(IIIJIIII)Z"',post_frame)
+            self.assertIn('coopOriginalHostObjectScopeCurrent(int[] scope, int sequence)',java)
+            self.assertIn('RoomAppRooms.isHostObjectScopeCurrentFromGameThread(scope,sequence)',java)
             cheats=(root/'src/game/cheats.cpp').read_text(encoding='utf-8')
             config=(root/'config/game.toml').read_text(encoding='utf-8')
             self.assertIn('at = 0x001DEDC9\ncall = "CoopRouteOriginalSetupModel"',config)

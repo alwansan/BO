@@ -369,14 +369,22 @@ public final class RoomAppRooms {
   * One HOST-only event to verified ORIGINAL guest game thread.
   * Source values only; no game memory, bot AI, or object mutation.
   */
- public static int[] pollHostObjectEventFromGameThread(){
+  public static int[] pollHostObjectEventFromGameThread(){
    RoomSession s;
    synchronized(RoomAppRooms.class){s=active;}
    int[] frame=s==null?new int[]{-1}:s.pollOriginalHostObjectEventFrameFromGameThread();
    if(frame.length==14)
     RoomDiagnostics.event("ORIGINAL_GUEST_HOST_PART_EVENT_DELIVERED_TO_NATIVE");
    return frame;
- }
+  }
+  public static boolean isHostObjectScopeCurrentFromGameThread(int[] scope,int sequence){
+   if(scope==null||scope.length!=9)return false;
+   RoomSession session;
+   synchronized(RoomAppRooms.class){session=active;}
+   final long token=((long)scope[5]<<32)|(scope[6]&0xffffffffL);
+   return session!=null&&session.isOriginalHostObjectScopeCurrentFromGameThread(
+       scope[0],scope[1],scope[2],scope[3],scope[4],token,scope[7],scope[8],sequence);
+  }
  public static boolean offerOriginalHostPropDepletionFromGameThread(int episode,int level,int stage,
      long key,int part,int count,int definition,int healthBits){
   RoomSession s;

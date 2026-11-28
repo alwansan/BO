@@ -868,6 +868,8 @@ public final class RoomSession implements AutoCloseable {
      * [0] means committed but no event currently queued.
      * A part event appends [index,count,definition,healthBits] to the ten-int base.
      */
+    private RoomStoryWire.Ticket deliveredObjectTicket;
+    private int deliveredObjectEpisode,deliveredObjectSequence;
     public int[] pollOriginalHostObjectEventFrameFromGameThread(){
         synchronized(lock){
             if(closed||!validStoryThread()||phase!=Phase.JOINED||
@@ -883,6 +885,13 @@ public final class RoomSession implements AutoCloseable {
             RoomObjectEventWire.Event evt=client.pollHostObjectEvent();
             if(evt==null)return new int[]{0};
             if(!evt.matches(ticket))return new int[]{-1};
+            if(deliveredObjectTicket==null||!deliveredObjectTicket.same(ticket)||
+               deliveredObjectEpisode!=lastSourceStage.originalEpisode){
+                deliveredObjectSequence=0;
+            }
+            deliveredObjectTicket=ticket;
+            deliveredObjectEpisode=lastSourceStage.originalEpisode;
+            deliveredObjectSequence=evt.sequence;
             int[] frame={evt.sceneEpoch,(int)evt.rosterRevision,
                 (int)(evt.token>>>32),(int)evt.token,
                 evt.sequence,evt.tick,(int)(evt.objectKey>>>32),
@@ -894,6 +903,33 @@ public final class RoomSession implements AutoCloseable {
             withPart[12]=evt.part.definition;
             withPart[13]=evt.part.healthBits;
             return withPart;
+        }
+    }
+    /** Authority recheck for a frame already delivered to the native FIFO.
+     * No socket IO, queue consumption or native-write authorization is implied.
+     * Returns false on abort, launch change, stale source or foreign thread. */
+    public boolean isOriginalHostObjectScopeCurrentFromGameThread(
+            int episode,int level,int stage,int epoch,int revision,long token,
+            int slot,int participants,int sequence){
+        synchronized(lock){
+            if(closed||!validStoryThread()||phase!=Phase.JOINED||
+               client==null||!client.isRunning()||!client.storyCommitted()||
+               lastSourceStage==null||originalRunningReadyTicket==null||
+               deliveredObjectTicket==null||sequence<=0||sequence>deliveredObjectSequence||
+               episode!=deliveredObjectEpisode||episode!=lastSourceStage.originalEpisode||
+               episode!=originalRunningReadyEpisode||
+               System.nanoTime()-lastSourceStageAtNs>3000000000L)return false;
+            RoomStoryWire.Ticket ticket=client.storyTicket();
+            RoomWire.State roster=client.snapshot();
+            return ticket!=null&&ticket.same(deliveredObjectTicket)&&
+                ticket.same(originalRunningReadyTicket)&&ticket.mission==level&&
+                ticket.stage==stage&&lastSourceStage.level==level&&lastSourceStage.stage==stage&&
+                ticket.sceneEpoch==epoch&&ticket.rosterRevision==(revision&0xffffffffL)&&
+                ticket.token==token&&ticket.participants==participants&&
+                slot>=2&&slot<=4&&ticket.includes(slot)&&roster!=null&&
+                RoomWire.storySlot(roster,roster.self)==slot&&
+                roster.revision==ticket.rosterRevision&&
+                java.security.MessageDigest.isEqual(roster.session,ticket.session());
         }
     }
     /** Only a verified ORIGINAL GUEST game thread can supply its own

@@ -74,18 +74,55 @@ public final class RoomObjectEventTlsTest {
       return received[0]!=null;
      });
      int[] part=received[0];
-     yes(part[0]==ticket.sceneEpoch&&part[1]==ticket.rosterRevision&&part[4]==2&&part[5]==2&&
+      yes(part[0]==ticket.sceneEpoch&&part[1]==ticket.rosterRevision&&part[4]==2&&part[5]==2&&
          part[6]==7&&part[7]==((20<<16)|14)&&part[8]==RoomObjectEventWire.PART_DEPLETED&&
-         part[9]==1&&part[10]==1&&part[11]==2&&part[12]==3&&part[13]==health);
+          part[9]==1&&part[10]==1&&part[11]==2&&part[12]==3&&part[13]==health);
+      yes(guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
+      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,3));
+      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(60,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
+      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token+1,2,3,2));
+      yes(!host.isOriginalHostObjectScopeCurrentFromGameThread(55,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,1,3,2));
+      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,2,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
+      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+          ticket.sceneEpoch+1,(int)ticket.rosterRevision,ticket.token,2,3,2));
+      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision+1,ticket.token,2,3,2));
+      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,3,3,2));
+      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,7,2));
+      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,0));
     yes(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]==0);
-    final boolean[] foreign={true};
-    Thread worker=new Thread(()->{
-     foreign[0]=guest.pollOriginalHostObjectEventFrameFromGameThread()[0]!=-1;
+     final boolean[] foreign={true,true};
+     Thread worker=new Thread(()->{
+      foreign[0]=guest.pollOriginalHostObjectEventFrameFromGameThread()[0]!=-1;
+      foreign[1]=guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2);
     });
-    worker.start();worker.join();yes(!foreign[0]);
+     worker.start();worker.join();yes(!foreign[0]&&!foreign[1]);
+     yes(guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+         ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
+     Thread.sleep(3100); // source witness freshness, not transport disconnect
+     yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+         ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
+     guest.observeOriginalStageIdentityFromGameThread(61,0,1); // same identity refresh is not a new stage
+     yes(guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+         ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
+     yes(guest.observeOriginalStageIdentityFromGameThread(62,0,1));
+     yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+         ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
     yes(host.cancelStoryFromGameThread());
     until(()->guest.storyStatus().ticket==null);
-    yes(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]==-1);
+     yes(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]==-1);
+     yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+         ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
    }
   }
  public static void main(String[]args)throws Exception{
