@@ -10,6 +10,12 @@
 
 #### عمر الجزء عند restart — تشغيل معلق
 
+#### حدث TLS محتفظ عبر restart — معلق
+
+أضيف `PrivatePartAuthorityFixture.originalReloaded()` لإبلاغ RoomSession عن original episode2 فقط بعد رصد relink الأصلي. عند أول authored identity في private-probe، يختار helper جزءًا حيًا بصحة صالحة ويرسل بياناته عبر JNI→host→TLS→guest ثم يحتفظ بـinbox دون تطبيق. بعد restart/relink، callback يبلغ Java بالمشهد الجديد، ثم يحاول تطبيق الحدث القديم بنفس match القديم لعزل أثر فحص JNI؛ يشترط Rejected وwriter-callback0 وauthority-check1. بعد ذلك يمرر match episode2 للطابور ويشترط Quarantined بلا writer. Sample يستعمل المحرك الحقيقي، وwriter اختبار مُعد لعدّ الوصول فقط ويفشل؛ لا كتابة أصلية في هذا السيناريو.
+
+أضيف مسار Java-hosted في private-prop-identity-run.py مع parser صارم لعلامتي `PROP_TLS_EVENT_RETAINED_BEFORE_RELOAD` و`PROP_RETAINED_TLS_RELOAD_REJECTED_NO_WRITE`، وغياب JNI warning. بدأ strict Java compile ثم PIC build ثم restart تحت150ثانية للمحرك؛ النتائج معلقة. لا تعادل fixture source notification باستدعاء Activity Android، ولا تعلن الإنتاج أو APK.
+
 **اكتمل بنجاح:** build50/50؛ relink exit0/minimum_frames960؛ lifecycle2130→2131→2132→2133، `PROP_RELOAD_STALE_LEASE_REJECTED_CURRENT_ACCEPTED` و`AUTHORED_PROP_RELINK_PUBLICATION_REVOKED 1 1`. نفس عنواني object/record أُعيدا لكن الجيل اختلف، وcallback القديم لم يدخل، والحالي دخل مرة. counts للـunlink/poll/link على owner thread [3,181,2]، قبل الارتباط/خارج الخيط0. SHA256 العلامات `b5306297abf59f83a24691490c839d095183e63c84a23dd6b67d5cdb1e5a0388`. هذه مشاهدة restart واحدة وليست concurrency proof أو FIFO حي عبر reload. لا production activation.
 
 أضيف تحقق في private objective-probe.cpp عند relink الأصلي: احتفاظ `firstHandle.generation` قبل unload، وresolve لاحق لنفس authored key، ثم TryWithGeneration القديم يجب أن يرفض دون دخول callback، والحالي يقبل callback واحدًا. لا كاتب لعبة داخل callback. private-prop-identity-run.py يمرر opt-in publication serialization ويتطلب marker `PROP_RELOAD_STALE_LEASE_REJECTED_CURRENT_ACCEPTED` مع تقرير reuse وthread counts. بدأ `campaign-work60-reload-lease` build ثم restart بحد600ثانية للسلسلة و120ثانية للمحرك. النتيجة معلقة.

@@ -60,5 +60,8 @@ public final class PrivatePartAuthorityFixture {
   require(host.cancelStoryFromGameThread());
   until(()->guest.storyStatus().ticket==null);
  }
+ public void originalReloaded(){
+  require(guest.observeOriginalStageIdentityFromGameThread(2,0,1));
+ }
  public void close(){guest.close();host.close();}
 }

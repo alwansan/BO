@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- بدأ retained TLS reload في Java-hosted: يُولد حدث من جزء أصلي، يحتفظ inbox به قبل restart، ثم source episode2 بعد relink؛ يجب أن يرفض facade القديم دون writer callback، ويعزل الطابور عند ملاحظة launch الجديد. `originalReloaded()` أضيف إلى fixture؛ البناء/التشغيل معلقان. لا تسجل نجاحًا قبل markerَي retained/rejected وexit0.
+
 - نجح restart الأصلي مع lease: exit0/960إطارًا، نفس object/record addresses لكن generation قديم مرفوض قبل callback والجديد مقبول. callbacks على خيط المالك [3,181,2]، off-thread0 مرصود فقط. SHA `b5306297abf59f83a24691490c839d095183e63c84a23dd6b67d5cdb1e5a0388`. التالي FIFO حي محتفظ عبر reload ثم concurrency؛ لا تستنتج الإبطال من إعادة resolve جديدة ولا سلامة عامة من thread counts.
 
 - بدأ اختبار `campaign-work60-reload-lease`: restart أصلي يحتفظ بالهوية القديمة، ويرفض TryWithGeneration القديم بلا دخول callback ويقبل الجيل الحالي بعد relink. البناء/التشغيل معلقان. هذا لا يثبت إبطال حدث FIFO حي يعاد حله بعد reload؛ اختبر تذكرة/episode والطابور أيضًا قبل الإنتاج.
