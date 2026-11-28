@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46179265906علىf756748بعد17tests وdiffcheck وdispatch204. معايرةعلىTSVالخاصةمن46178222627:01false،07/08/10trueللـtitle؛ لاأصولأوOCRrawنُشرت. collectorجارٍ، runtimeالتخطيمازالغيرمثبت.
+
 46178222627على60c682aworkflowنجح/appalive/nativeimage، startup00..15TSVاكتملتولامؤشرOCRtimeout، لكنactions0. فحصTSV: logoمشوهOCR، بينما07..13محمد/عدنان/ELECTRONIC/ARTSكلهابثقة91..96. أضيفconjunctionللأربعكلمات>=85كبديلtitleحسبالمالك؛ لااعتمادالمعربالمخطوءOCRأواسممنفرد. unitيرفضغيابكلمةأوثقةضعيفة. لاruntimeinput/skipمُثبتفيالتشغيلالسابق.
 
 بدأ46178222627على60c682aبعد16tests وdiffcheck وdispatch204؛ collectorجارٍ. OCRsinglethread/failclosedدليلruntimeمعلق.

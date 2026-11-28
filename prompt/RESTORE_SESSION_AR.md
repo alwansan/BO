@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46179265906](https://github.com/alwansan/BO/actions/runs/46179265906) علىf756748بعد17testsومعايرةTSVالحقيقية:startup01ليسtitle،07/08/10titleصحيح. collectorجارٍ؛ التالياctionsوالصورلإثباتtitletap/intro/menu، لامهمةمثبتةبعد.
+
 -46178222627على60c682aنجحOCR16framesبلامهلةلكنactions0: شعارBLACKغيرمقروء. TSV07..13قرأمحمد/عدنان/ELECTRONIC/ARTSبثقة>90؛ أضيفشرطاجتماعالأربع>=85كعلامةtitleحسبتوجيهالمالك، لاتخفيفحروفالشعار. التالياختبارclassifierعلىTSVالحقيقيةثمCI؛ لاskipنجاحبعد.
 
 - بدأت [46178222627](https://github.com/alwansan/BO/actions/runs/46178222627) على60c682aبعد16tests؛ collectorجارٍ. التاليOCRtiming/TSV/titleclassificationوالـstartupactions؛ مهلةOCRلاتسقطرصدالمحركالآن. لاتخطيأومهمةمثبتةبعد.
