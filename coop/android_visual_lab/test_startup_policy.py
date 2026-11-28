@@ -1,9 +1,15 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from startup_policy import StartupPolicy
+from startup_policy import StartupPolicy, screen_flags
 
 
 class StartupTests(unittest.TestCase):
+    def test_owner_title_credit_requires_all_high_confidence_words(self):
+        header = "text\twidth\tconf\n"
+        body = "محمد\t41\t93\nعدنان\t39\t92\nELECTRONIC\t103\t96\nARTS\t43\t96\n"
+        self.assertEqual(screen_flags(header + body, 960), (True, False))
+        self.assertEqual(screen_flags(header + body.replace("عدنان", "غيره"), 960), (False, False))
+        self.assertEqual(screen_flags(header + body.replace("41\t93", "41\t30"), 960), (False, False))
     def test_owner_delays_and_bounded_retries(self):
         p = StartupPolicy()
         def act(t, title=False):

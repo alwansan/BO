@@ -11,6 +11,11 @@ def screen_flags(tsv, width):
     title = any(row.get("text", "").casefold().strip() == "black"
                 and int(row.get("width", 0)) > width * .35
                 and float(row.get("conf", -1)) >= 60 for row in words)
+    # Owner-identified Arabic title credit is more legible than the stylized logo.
+    reliable = {row.get("text", "").strip("\u200e\u200f: ")
+                for row in words if float(row.get("conf", -1)) >= 85}
+    credit = {"محمد", "عدنان", "ELECTRONIC", "ARTS"}.issubset(reliable)
+    title = title or credit
     return title, menu
 
 
