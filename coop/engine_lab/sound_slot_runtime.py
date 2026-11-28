@@ -76,6 +76,7 @@ def summarize(text, exit_code):
         "signals": list(map(int, re.findall(r"^private signal=(\d+)$", text, re.M))),
         "jniWarnings": len(re.findall(r"WARNING in native method|JNI DETECTED ERROR", text)),
         "jvmSignalHandlerWarnings": len(re.findall(r"Warning: SIG[A-Z]+ handler modified!", text)),
+        "jvmFatalErrorMarkers": len(re.findall(r"A fatal error has been detected", text)),
         "destroyedMutexWarnings": len(re.findall(
             r"FORTIFY: pthread_mutex_lock called on a destroyed mutex", text)),
         "snapshots": snapshots,
@@ -98,7 +99,8 @@ def summarize(text, exit_code):
 def trial_environment(environment, restart=False):
     env = {k: v for k, v in environment.items() if not k.startswith("BO_HEADLESS_") and k != "SCRIPT"}
     env.update(BO_HEADLESS_P2_SOUND_SLOT_AUDIT="1", BO_HEADLESS_P2_SOUND_TABLE_SOURCE_AUDIT="1",
-               BO_HEADLESS_ROOT_ARENA_TRACE="1", BO_HEADLESS_ISOLATE_IMMEDIATE="1")
+               BO_HEADLESS_ROOT_ARENA_TRACE="1", BO_HEADLESS_ISOLATE_IMMEDIATE="1",
+               BO_HEADLESS_JAVA_HOSTED_RUNTIME="1")
     if restart:
         # Existing source-verified pause/menu restart path; no direct cleanup
         # guest calls. PROP_TRACE would return before the normal pause input.

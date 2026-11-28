@@ -1,6 +1,8 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- اكتملbuildJVMpolicyexit0وبدأrestart180sإلى `/tmp/opencode/work65-jvm-policy-runtime`؛ انتظرالإشعارثمaggregate/hs_err، لانتائجمسبقة.
+- متابعةb356929:APIdual46201668763مازالin_progress. أضيفBO_HEADLESS_JAVA_HOSTED_RUNTIMEللمشغلوguardInstallAbortTraceالخاصحتىلايستبدلSIGSEGV/SIGABRTعندJVM؛ nativeبدونالflagيحافظعلىdiagnostics. restorationCLI--java-host-signal-policyواختباراتdrift/once؛18soundtestsPASS. buildprivate-sound-jvm-policy.soجارٍ؛ runtimeالتاليبعدإشعارbuildيقارنhandlerwarnings/hs_errبدلإخفاءfaults، لاP2قبول.
 - release-bound-runtime/4be1260اكتملexit124/10740rendererframes،signals11,6/FORTIFY1،slot/root/release0وrestartfalse؛ bindfixلميثبتحلغيابالمسار. logيحتويWarningSIGSEGVhandlermodifiedمنInstallAbortTraceضدJVM؛ أضيفعدادsignalHandlerWarningsلعدمإخفائهخلفJNIwarnings0. لاتكررنفسruntime؛ التاليعزلJNIhostsignalpolicyوأسبابعدمبلوغالمهمة. dual46201668763بانتظارإشعارالنتيجة.
 - e62dacdكشف2fixtureerrorsلغيابمرساةPrivateObjectiveBindالجديدةمنالعينة، صُححتالعينةمعassertonce؛16soundtestsPASSبعدالإصلاح. buildprivate-sound-release-bound.soاكتملexit0وبدأrestart180sإلى `/tmp/opencode/work65-release-bound-runtime`؛ النتيجةمعلقةولاcleanlifecycleclaim.
 - متابعة88d7cb8:dual46201668763مازالin_progress. privateaddr2lineلأولrelease-runsignal11يشيرDisc::Entry/Discdestructorعندالإغلاق، ثمcallbackpump؛ لاP2fireانهيارمثبت. رُصدنقصenableفيPrivateObjectiveBind:release-onlyلميشملشرطربطخيطpublicationالخاص. أضيفSOUND_RELEASE_AUDITلذلكالشرطفقطولأداةrestoration، buildprivate-sound-release-bound.soجارٍ؛ النتيجةمعلقةولايفترضأنهذايفسرغيابكلmarkers. التاليراجعbuildثمrestartوdualnotification.

@@ -30,6 +30,7 @@ class SoundSlotRuntimeTests(unittest.TestCase):
         self.assertEqual(env["BO_HEADLESS_NATIVE_RESTART"], "1")
         self.assertEqual(env["BO_HEADLESS_P2_SOUND_RELEASE_AUDIT"], "1")
         self.assertEqual(env["BO_HEADLESS_ROOT_ARENA_TRACE"], "1")
+        self.assertEqual(env["BO_HEADLESS_JAVA_HOSTED_RUNTIME"], "1")
     def test_timeout_preserves_abort_and_destroyed_mutex_evidence(self):
         report = summarize("private signal=6\nFORTIFY: pthread_mutex_lock called on a destroyed mutex\n", 124)
         self.assertEqual(report["signals"], [6])

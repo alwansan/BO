@@ -4,7 +4,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from sound_release_observer import instrument, restore
+from sound_release_observer import instrument, preserve_jvm_handlers, restore
 
 HERE = pathlib.Path(__file__).resolve().parent
 FIXTURE = """void PrivateObjectiveBind() {
@@ -20,6 +20,19 @@ X86_FUNC(sub_001417B0) {
 
 
 class ReleaseTests(unittest.TestCase):
+    def test_preserve_jvm_handlers_does_not_remove_native_signal_diagnostics(self):
+        text = '''static void InstallAbortTrace() {
+    if(std::getenv("BO_HEADLESS_PROP_LIVE_JNI"))return; // Java owns its signal handlers.
+    std::signal(SIGABRT, TraceAbort);
+    std::signal(SIGSEGV, TraceAbort);
+}'''
+        result = preserve_jvm_handlers(text)
+        self.assertIn('std::getenv("BO_HEADLESS_JAVA_HOSTED_RUNTIME")', result)
+        self.assertEqual(result.count("std::signal(SIGSEGV, TraceAbort);"), 1)
+        with self.assertRaises(ValueError):
+            preserve_jvm_handlers(result)
+        with self.assertRaises(ValueError):
+            preserve_jvm_handlers(text.replace("return;", "return ;"))
     def test_once(self):
         result = instrument(FIXTURE)
         self.assertEqual(result.count('__imp__sub_001417B0(ctx,base);'), 1)

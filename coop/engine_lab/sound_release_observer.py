@@ -47,7 +47,23 @@ def restore(path):
     path.write_text(result)
 
 
+def preserve_jvm_handlers(text):
+    old = '    if(std::getenv("BO_HEADLESS_PROP_LIVE_JNI"))return; // Java owns its signal handlers.'
+    new = ('    if(std::getenv("BO_HEADLESS_PROP_LIVE_JNI")||\n'
+           '       std::getenv("BO_HEADLESS_JAVA_HOSTED_RUNTIME"))return; // Java owns its signal handlers.')
+    if text.count(old) != 1 or "BO_HEADLESS_JAVA_HOSTED_RUNTIME" in text:
+        raise ValueError("Signal policy anchor drift or already instrumented")
+    return text.replace(old, new, 1)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("authored_private_probe", type=Path)
-    restore(parser.parse_args().authored_private_probe)
+    parser.add_argument("--java-host-signal-policy", action="store_true",
+                        help="Patch authored host signal guard instead of probe instrumentation")
+    args = parser.parse_args()
+    if args.java_host_signal_policy:
+        result = preserve_jvm_handlers(args.authored_private_probe.read_text())
+        args.authored_private_probe.write_text(result)
+    else:
+        restore(args.authored_private_probe)
