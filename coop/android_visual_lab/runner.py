@@ -116,6 +116,11 @@ def run(args):
     recording = None
     try:
         adb("logcat", "-c")
+        if args.reduced_emulator_display:
+            require_emulator_fixture(args.serial, adb("shell", "getprop", "ro.kernel.qemu"))
+            adb("shell", "wm", "size", "540x960")
+            adb("shell", "wm", "density", "210")
+            summary["reduced_emulator_display"] = "540x960 density210"
         summary["emulator_abis"] = adb("shell", "getprop", "ro.product.cpu.abilist").decode().strip()
         summary["native_bridge"] = adb("shell", "getprop", "ro.dalvik.vm.native.bridge").decode().strip()
         adb("install", "-r", str(args.apk.resolve()), timeout=180)
@@ -243,6 +248,11 @@ def run(args):
             ["adb", "-s", args.serial, "shell", "screenrecord", "--time-limit", "60",
              "/sdcard/bo-visual.mp4"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         for step in range(8):
+            if step == 4:
+                recording.wait(timeout=15)
+                recording = subprocess.Popen(
+                    ["adb", "-s", args.serial, "shell", "screenrecord", "--time-limit", "60",
+                     "/sdcard/bo-visual-late.mp4"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             time.sleep(30)
             xml = capture(f"03-runtime-{step:02d}")
             imported = import_confirmation_target(xml, args.package)
@@ -261,6 +271,7 @@ def run(args):
         recording.wait(timeout=15)
         recording = None
         adb("pull", "/sdcard/bo-visual.mp4", str(private / "runtime.mp4"), check=False)
+        adb("pull", "/sdcard/bo-visual-late.mp4", str(private / "runtime-late.mp4"), check=False)
         summary["app_process_present"] = bool(adb("shell", "pidof", args.package, check=False).strip())
         summary["picker_still_visible"] = contains_package(xml, picker_packages)
         if summary["picker_still_visible"]:
@@ -321,6 +332,7 @@ if __name__ == "__main__":
     parser.add_argument("--iso-mode", choices=("saf", "app-external", "fixture-provider"), default="saf")
     parser.add_argument("--fixture-apk", type=Path)
     parser.add_argument("--frontend-confirm", action="store_true")
+    parser.add_argument("--reduced-emulator-display", action="store_true")
     parser.add_argument("--emulator-root-fixture", action="store_true",
                         help="Explicitly allow adb root on disposable emulator only for data provisioning")
     for name in ("apk", "iso", "private", "summary"):

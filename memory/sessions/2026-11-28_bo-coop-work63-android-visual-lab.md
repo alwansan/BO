@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46174863258على7c95200نجح240s/appalive/nativeopen، ENTERواحدمسجل. راجعت03runtime03رسومعنوانمتحركةو03runtime07صورةداكنةبـpauseoverlay. FatalSignal0، logالفحصلميقدمlevel/missionproof. أضيف--reduced-emulator-displayoptinبحارسemulator-serial/qemuقبلwm540x960/density210لتقليلكلفةSwiftShader؛ لاAPK/gameassetتعديل. تسجيلثانٍ60sيبدأقبلruntime04إضافةللأول. اختباراتومحاولةهذهالتغييراتمطلوبةقبلنتيجة.
+
 بدأ46174863258على7c95200بعد13tests وdiffcheck؛ collectorجارٍ. هذهالمرة240sو8صورلرصدfrontendبعدENTERواحد. لاAndroidنتيجةلذلكبعد.
 
 46174152852على76223b8/API35نجاحثان: SAF/nativeopen/appalive، importOKوcaptureconsentأُغلقا. راجعت03runtime02: عنوانBLACKمعسهامtouchبلاmodal؛ FatalSignal0، لاmission. مصدرpinnednative/touch.cpp151يقولmenusarrowsdpad/Enteraccepts/Backspaceback. أضيف--frontend-confirmاختياري: ENTERعاديواحدبعد90sمنالرصدإذاappXMLحاضروpicker/permission/alertTitleغائب. window240s/8صورلتمييزبطءemulationعنانتظارinput؛ الفيديويبقىأول60s. لاعدادgameplayمنinputأومنworkflow، ولااختيارمهمةعشوائي.
