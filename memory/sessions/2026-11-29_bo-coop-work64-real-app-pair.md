@@ -20,6 +20,8 @@
 
 ## القيود والخطوة التالية
 
+بدأ46195329311على882ebc3بعد28visual+3soundtests وdiffcheck وdispatch204؛ collectorجارٍ. querytraceنتيجتهمعلقة.
+
 46194147355على200cc0f: hostbootstrapPASS/nativeimage/menu/appalive، guestpickeremptyroot/runtimeerror. liveROOT_QUERYوDOCUMENT_QUERYيريانfiletrue/1793179648؛ finalrun-asيؤكدنفسالملف. لاCHILD_QUERYمرصود. راجعتAOSPAndroid15DocumentsProvider:BundleoverloadيفوضإلىStringsortoverload؛ أضيفentrylogعندكلاالمسارين وDOCUMENT_RETURNrowsللتفريقبينتعثرrootmetadataوقبلchildcall. streamيحتفظearlywarningsمشفرًاأيضًا. لاguestpermissionsتغييرولاشaredworldادعاء، roomلمتُختبر.
 
 بدأ46194147355على200cc0fبعد28visualtests+3soundauditTestsناجحة، معBLACKlivestreamلمنعفقدimageopenevidence. collectorجارٍإلى `/tmp/opencode/bo-dual-emulator-46194147355-*/evidence/private`. لاroom/Startنتيجةبعد.

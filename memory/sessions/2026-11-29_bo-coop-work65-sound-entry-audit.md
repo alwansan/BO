@@ -9,4 +9,6 @@
 
 التاليbuildresultثمأدلةpublication/provenanceعندالحدالطبيعيوزنادطبيعيبعدامتلاكentryrecordsمستقلة. [الخريطة](../../docs/ORIGINAL_SOUND_ENTRY_PUBLICATION_WORK65_AR.md).
 
+بدأعاملgeneralمصرحضمنالمسارالموازيملفينجديدينفقط `original_sound_slot_audit.hpp` و`test_original_sound_slot_audit.cpp`: snapshotread-onlyبـmembership/alignment/12stride/flags/voice/duplicate/overflowcountsonly، lifetimeProvenfalseدائمًا. tests/ASANمعلقةحتىرسالةالعامل؛ لاintegration/runtimeguestدعوىبعد.
+
 اكتملPICbuildبنجاح: `BO_PRIVATE_ANDROID_HOST_COMPILED 50 of 50`، sharedlibraryموجودة16,633,112bytes. لاتشغيلزنادجديدبعد. تتبعالمصدرأوضحأن00152180يحجز37manager-slotsبحجم0x54باستدعاءavailabilityvtable+18؛ لاهيheapobjectsجديدةلكلمدخل. helper000BA6B0EBXmanager/EAXslotلكنبناءP1يدمجالحجز، فالـhookعليهغيركافٍ. record+0slotpointer/+8zero، +4لمتثبتدلالته. عمرmanagerوعمرreservationمنفصلانولاتزالreleasecontractمطلوبة. مراجعةmetadataالأصليةلرصدmembershipعلىالحدالطبيعيجارٍ.
