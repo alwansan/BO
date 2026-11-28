@@ -4,6 +4,7 @@ import argparse
 import concurrent.futures
 import json
 import os
+import runpy
 from pathlib import Path
 import subprocess
 import time
@@ -12,6 +13,12 @@ import xml.etree.ElementTree as ET
 from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
+
+
+def paired_world_contracts(host_events, guest_events):
+    checker = Path(__file__).resolve().parents[1] / "analysis" / "original_shared_world_acceptance.py"
+    evaluate = runpy.run_path(str(checker))["evaluate"]
+    return evaluate(host_events, guest_events)
 
 
 def phrase_target(tsv, phrase):
@@ -118,6 +125,7 @@ def run(args):
                "room_joined": False, "host_start_pressed": False, "shared_gameplay_verified": False,
                "error": None}
     installed = []
+    event_texts = []
     try:
         commands = forwarding_commands(host.serial, guest.serial)
         for device in (host, guest):
@@ -198,6 +206,17 @@ def run(args):
             (device.private / "crash.txt").write_bytes(device.adb("logcat", "-d", "-b", "crash", check=False))
             device.adb("pull", "/sdcard/Download/Games/cl/black log/logs",
                        str(device.private / "automatic-logs"), check=False)
+            # Read only the current app-owned event journal, never concatenate
+            # exported captures from unrelated sessions. Missing data fails shut.
+            events = device.adb("exec-out", "cat",
+                                f"/sdcard/Android/data/{args.package}/files/logs/coop_room_events.log",
+                                check=False)
+            (device.private / "current-room-events.txt").write_bytes(events)
+            event_texts.append(events.decode(errors="replace"))
+        summary["world_contract_preflight"] = paired_world_contracts(*event_texts)
+        # Even all future coarse contracts would only authorize visual/engine
+        # verification, never prove shared gameplay from logs alone.
+        summary["shared_gameplay_verified"] = False
         if installed:
             for command in cleanup_commands(host.serial, guest.serial):
                 subprocess.run(command, capture_output=True, timeout=30, check=False)
