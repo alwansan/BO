@@ -4701,6 +4701,7 @@
     "javaHostedPicSharedLinkPassed": true,
     "javaHostedExistingVmEntryImplemented": true,
     "javaHostedLivePairPending": false,
+    "javaHostedPreWriteAndPostReadbackAbortPending": true,
     "javaHostedLiveMatchingResult": {
       "exit": 0, "minimumFrames": 1440, "signals": [],
       "liveTlsEventDeliveredThroughJni": true,
