@@ -4696,6 +4696,8 @@
     "liveJniPartFixtureStrictJavaCompilePassed": true,
     "liveJniOriginalEngineFirstTrial": "50/50 build; exit -6 at >=780 frames before TLS event delivery. HotSpot G1 virtual-space uncommitted-page guarantee failed during VM initialization.",
     "liveJniOriginalEngineRetry": "Private JVM switched to SerialGC; rebuild then matching/ABORT pair pending. No gameplay proof or production activation.",
+    "liveJniSerialGcResult": "Build50/50; exit-6 at >=1620 frames. SIGSEGV in libjvm during JNI_CreateJavaVM, before TLS event. ABORT run skipped.",
+    "javaHostedEngineSharedLinkPending": true,
     "nativeAdapterLabBuildPending": false,
     "nativeAdapterLabCompiledUnits": 50,
     "nativeAdapterLabRuntimePairPending": false,

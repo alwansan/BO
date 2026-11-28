@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- SerialGC لم يصلح تهيئة JVM المضمن: exit-6/1620إطارًا، SIGSEGV داخل JNI_CreateJavaVM قبل الحدث؛ ABORT لم يعمل. بدأ مسار Java-hosted (كما التطبيق) بفحص ربط المحرك كمكتبة shared مع قائمة الكائنات50 الصحيحة؛ النتيجة معلقة. لا تعتبر نجاح ربط لاحق نجاح JNI/runtime. التالي launcher من Java يستعمل JVM الموجودة بدل إنشاء ثانية.
+
 - أول تشغيل JNI+المحرك: البناء50/50، ثم exit-6 عند780إطارًا قبل تسليم الحدث؛ HotSpot G1 فشل في ضمان صفحات virtual-space أثناء تهيئة JVM. ليست نتيجة writer. أضيف SerialGC للمختبر الخاص وأُعيد البناء ثم زوج المطابق/ABORT بالتتابع؛ النتائج معلقة. لا نجاح حي أو APK مُدّعى.
 
 - بدأ تركيب حي في `campaign-work60-live-jni`: الجزء الأصلي المحدد يمر عبر JNI إلى Host/Guest RoomSession وTLS، ثم يُعاد فحص التفويض بدالة الإنتاج. fixture محفوظ في `coop/lobby/test/PrivatePartAuthorityFixture.java` وتجميع Java الصارم ناجح. البناء ثم تشغيل التطبيق جاريان؛ لا نتيجة runtime بعد. بعد نجاح المطابق أعد التشغيل مع `BO_PRIVATE_PROP_ADAPTER_REVOKE=1` ليرسل Java ABORT فعليًا بعد الكاتب. لا تُعلن هذا نجاحًا قبل المخرجات.

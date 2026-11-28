@@ -4,6 +4,8 @@
 
 ### بدء الجمع الحي — نتيجة التشغيل معلقة
 
+إعادة SerialGC: build50/50، exit-6 عند >=1620إطارًا، SIGSEGV داخل libjvm خلال JNI_CreateJavaVM حسب stack الخاص؛ لا حدث TLS ولا ABORT (السلسلة توقفت عند فشل المطابق). لذلك لا يزال الجمع الحي غير مثبت. الاتجاه التالي Java→JNI→محرك بدل إنشاء JVM داخل executable المحرك. تجربة ربط shared أولية عبر glob جمعت53كائنًا بما فيها variants قديمة، وفشلت فقط duplicate symbols؛ لم يُحذف أي كائن. أضيف `BO_PRIVATE_JAVA_HOSTED_LINK=1` إلى build-host.py لاستعمال قائمة الخمسين الصحيحة، وبدأ `private-java-hosted-probe.so` بحد600ثانية. النتيجة معلقة. بعد الربط يلزم launcher وJNI entry يستعمل JVM القائمة، ولا إنشاء JVM ثانية. هذا تعديل لمضيف الاختبار فقط، لا APK أو كاتب إنتاج.
+
 وصلت نتيجة المحاولة الأولى: build50/50، exit-6، >=780إطارًا، ولم تظهر `PROP_LIVE_JNI_TLS_EVENT_DELIVERED`. كشف فحص محدود للسجل الخاص HotSpot Internal Error g1PageBasedVirtualSpace.cpp:184 وضمان `is_area_uncommitted` أثناء تهيئة JVM. لا تتعامل مع signals[] هنا كنجاح: exit-6 دليل إجهاض، وقد أعاد JVM ضبط معالج إشارات المختبر. أضيف `-XX:+UseSerialGC` إلى JVM الخاص بدل G1 الافتراضي، مع بقاء -Xcheck:jni والحد128MiB؛ بدأ rebuild ثم المطابق وبعد نجاحه فقط ABORT. لا نتيجة إعادة التشغيل بعد. لا يغيّر هذا إعدادات التطبيق أو صلاحيات الجهاز.
 
 أضيف fixture عام المصدر `coop/lobby/test/PrivatePartAuthorityFixture.java` مع Host/Guest RoomSession وTLS فعليين. بعد تأهيل المشهد الأصلي في مختبر C++ تُنشأ الغرفة على خيط المحرك، وترسل `prepare([I)` هوية الجزء الحي وصحته عبر ناشر المضيف ثم تسحب إطار الضيف14كلمة، وتعيد scope+frame20كلمة إلى C++. لا تُستعمل قيم ملف الحدث القديم عند اختيار المسار الحي. `coopOriginalHostObjectScopeCurrent([II)Z` يستعمل فحص RoomSession الإنتاجي، و`abort()` يلغي من المضيف وينتظر وصول إبطال التذكرة لدى الضيف. هذه غرفة داخل مختبر واحد وليست هاتفين.
