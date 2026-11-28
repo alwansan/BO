@@ -4676,9 +4676,9 @@
     "emulatorVisualWorkflowImplemented": true,
     "runnerUnitTestsPassed": 3,
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
-    "runtimeRunId": 46164486725,
-    "runtimeSourceRevision": "c66b316",
-    "runtimeStatusLastObserved": "failed_before_provision_android_scoped_directory",
+    "runtimeRunId": 46164854667,
+    "runtimeSourceRevision": "4f0c1fd",
+    "runtimeStatusLastObserved": "in_progress_launch_before_provision",
     "appExternalFirstResult": {
       "runId": 46164486725,
       "apkInstalled": true,

@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ [46164854667](https://github.com/alwansan/BO/actions/runs/46164854667) على`4f0c1fd` بعد4testsنجحت؛ dispatchRESTباستخدامworkflowID المسجل أعاد204 دون أي تغييرmain. أضيف collector عام المصدر `coop/android_visual_lab/collect.py` ينتظرgh-run-watch، ينزلciphertext، يفك محليًا، يحد archive5000ملف/2GiB ويستخدمtar datafilter. يحتاجGH_TOKEN من بيئة المالك ومفتاح محلي، ولا يخزنهما في المصدر. watcher جارٍ ويكتب الدليل إلى `/tmp/opencode/bo-emulator-visual-46164854667-*/evidence/private` إن توفّر. النتيجة معلقة.
+
 المحاولة46164486725 فشلت قبل launch/screenshots: adb-errors المشفر يظهر mkdir داخل Android/data للتطبيق Permission denied؛ installنجح. عُدّل الترتيب وفق BlackActivity.onCreate/getExternalFilesDir الذي ينشئassets: launch أولًا وصورة00-before-provision، ثم test-d للمجلد بدل mkdir منshell، ثم ISO.part/checksum/rename وforce-stop/relaunch للتطبيق الاختباري فقط. لا root أو تغيير permissions أو app code. إعادة التشغيل معلقة قبل نشر runner.
 
 بدأ retry [46164486725](https://github.com/alwansan/BO/actions/runs/46164486725) على `c66b316` بوضعapp-external، آخر حالةin_progress. watcher محلي بحد40دقيقة سيحفظ ciphertext ويفك الدليل في `/tmp/opencode/bo-emulator-visual-46164486725-*/private`. لا نتائج جديدة قبل completion/مراجعة الصور.
