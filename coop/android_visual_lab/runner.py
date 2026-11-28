@@ -61,6 +61,15 @@ def immersive_confirmation_target(xml):
     return select_target(xml, {"Got it"}, {"android"})
 
 
+def import_confirmation_target(xml, package):
+    root = ET.fromstring(xml)
+    if not any(n.get("package") == package
+               and n.get("resource-id") == "android:id/alertTitle"
+               and n.get("text") == "Game imported" for n in root.iter("node")):
+        return None
+    return select_target(xml, {"OK"}, {package})
+
+
 def run(args):
     private = args.private.resolve()
     private.mkdir(parents=True, exist_ok=False)
@@ -182,7 +191,11 @@ def run(args):
         picker_packages = {"com.android.documentsui", "com.google.android.documentsui"}
         for step in range(10):
             confirmation = immersive_confirmation_target(xml)
-            if confirmation:
+            imported = import_confirmation_target(xml, args.package)
+            if imported:
+                adb("shell", "input", "touchscreen", "tap", *map(str, imported))
+                summary["import_confirmation_dismissed"] = True
+            elif confirmation:
                 adb("shell", "input", "touchscreen", "tap", *map(str, confirmation))
                 summary["system_immersive_confirmation_dismissed"] = True
             elif tap(xml, {"Allow", "While using the app", "السماح", "أثناء استخدام التطبيق"},
@@ -232,6 +245,10 @@ def run(args):
         for step in range(3):
             time.sleep(25)
             xml = capture(f"03-runtime-{step:02d}")
+            imported = import_confirmation_target(xml, args.package)
+            if imported:
+                adb("shell", "input", "touchscreen", "tap", *map(str, imported))
+                summary["import_confirmation_dismissed"] = True
             if tap(xml, {"Start capture"}, {args.package}):
                 summary["diagnostic_capture_requested"] = True
         recording.wait(timeout=15)

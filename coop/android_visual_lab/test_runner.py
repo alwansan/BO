@@ -3,10 +3,15 @@ import struct
 import unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from runner import contains_package, immersive_confirmation_target, picker_document_visible, png_size, require_emulator_fixture, select_target
+from runner import contains_package, immersive_confirmation_target, import_confirmation_target, picker_document_visible, png_size, require_emulator_fixture, select_target
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def test_import_ok_requires_current_test_app_title(self):
+        xml = '<hierarchy><node package="game" resource-id="android:id/alertTitle" text="Game imported"/><node package="game" text="OK" bounds="[10,20][30,40]"/></hierarchy>'
+        self.assertEqual(import_confirmation_target(xml, "game"), (20, 30))
+        self.assertIsNone(import_confirmation_target(xml, "other"))
+        self.assertIsNone(import_confirmation_target(xml.replace("Game imported", "Delete files?"), "game"))
     def test_immersive_confirmation_requires_system_title(self):
         xml = '<hierarchy><node package="android" resource-id="android:id/immersive_cling_title" text="Viewing full screen"/><node package="android" text="Got it" bounds="[10,20][30,40]"/></hierarchy>'
         self.assertEqual(immersive_confirmation_target(xml), (20, 30))

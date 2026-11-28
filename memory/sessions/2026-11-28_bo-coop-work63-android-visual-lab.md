@@ -2,6 +2,10 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+**46173379103على15919e0/API35نجحفعليًا:** SAFimport/nativeimage/baselineready/appalive=true، game.isoاختيروأعيدمنDocumentsUI. راجعت03runtime02فتظهررسومBLACKالعربيةالأصليةوشعارالعنوانخلفGameimported/OK، وليستمجردشاشةAndroidأوسواد. CHILD_QUERYfilepresenttrueمرتين، provideropenمرة، nativeimageمرة،FatalSignal0بالفحصالمحدد. السابقrootالفارغغيرمفسرقاطعًا؛ لايُدّعىإصلاحهبتغييرlogging. API35أبقىpreviewAPKنفسهحيًافيهذهالمحاولة، بينماAPI30انهارtranslation؛ ليسضمانتوافقعام.
+
+أضيفإغلاقرسالةGameimportedبالتحقّقمنandroid:id/alertTitle+النص+packageاللعبةثمOK، فيimportloopوruntimewait. regressionيرفضحزمةأخرىوعنوانDeletefiles. التاليالشاشةالتاليةوالمرحلةالأصلية، لاsharedgameplayأومهمةمُثبتةبعد. privateevidence `/tmp/opencode/bo-emulator-visual-46173379103-ohoji_vz/evidence/private`.
+
 بدأ46173379103على15919e0 بعد12tests وdiffcheck وdispatch204؛ collectorجارٍ. تشخيصchild-query/finalfileلمتصدربعد، sourceمرفوع.
 
 46172818803علىc508dab/API35: tutorialdismissنجح، rootBLACKLabISOبلاtileفيالصورة03runtime02، iso_filename_selectedfalse/nativeopenfalse. SHAداخلfixtureقبلlaunchنجح. فحصlogالمحددلميظهرproviderqueryexceptionقاطعًا؛ لااختراعتشخيصMIMEأوصلاحيات. أضيفBoFixtureCHILD_QUERYfile_present/sizeفيprovider، وfinalrun-asls-lZfiles/game.isoفيrawencrypted. التاليتمييزعدموجودfileعندqueryمنfiltering/UI، ثمفقطتوافقARM.
