@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46173379103على15919e0 بعد12tests وdiffcheck وdispatch204؛ collectorجارٍ. تشخيصchild-query/finalfileلمتصدربعد، sourceمرفوع.
+
 46172818803علىc508dab/API35: tutorialdismissنجح، rootBLACKLabISOبلاtileفيالصورة03runtime02، iso_filename_selectedfalse/nativeopenfalse. SHAداخلfixtureقبلlaunchنجح. فحصlogالمحددلميظهرproviderqueryexceptionقاطعًا؛ لااختراعتشخيصMIMEأوصلاحيات. أضيفBoFixtureCHILD_QUERYfile_present/sizeفيprovider، وfinalrun-asls-lZfiles/game.isoفيrawencrypted. التاليتمييزعدموجودfileعندqueryمنfiltering/UI، ثمفقطتوافقARM.
 
 بدأ46172818803علىc508dabبعد12tests وdiffcheck وdispatch204. collectorجارٍ؛ Androidنتيجةإزالةtutorialلمتصدر. المصدرمرفوعexperiment/black-coop.

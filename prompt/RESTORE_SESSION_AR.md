@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46173379103](https://github.com/alwansan/BO/actions/runs/46173379103) على15919e0؛12testsنجحت وcollectorجارٍ. التالياقرأCHILD_QUERY/file_present/sizeوprovider-final-fileالمشفرلتفسيرrootالفارغعلىAPI35، لاقبولruntimeبعد.
+
 -46172818803علىc508dab/API35أغلقfullscreenلكنrootBLACKLabISOفارغبالصورةرغمSHAقبلالفتح. لاnativeopenأواختبارSIGILL. أضيفchild-queryfilepresence/sizeوfinalrun-aslsللدليلالمشفرلتحديدprovider/filevisibility؛ لاافتراضسببقبلالسجل.
 
 - بدأت [46172818803](https://github.com/alwansan/BO/actions/runs/46172818803) علىc508dab/API35معإغلاقنافذةfullscreenالمحددة؛12testsنجحت، collectorجارٍ. التاليSAF/nativeimageثمSIGILLأوpixels؛ لاقبولgameplayحتىنتيجةفعلية.
