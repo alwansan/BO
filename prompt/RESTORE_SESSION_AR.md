@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46184003861على6e9e651توقفعندrootفارغمجددًا؛ XMLيثبتdrawerselectionصحيحلكنreopenلميكفِ. startupلميختبر. أضيفprovider-live-logمنقبلlaunchحتىلايضيعearlyqueryبدورانlogcat، وROOT/DOCUMENTfilepresence/size؛ التاليسببrootالفارغمنالدليللاguessوlatencyتغييرات.
+
 - بدأت [46184003861](https://github.com/alwansan/BO/actions/runs/46184003861) على6e9e651بعد21tests؛ collectorجارٍ. التاليstartupstate/menu/firstmissionضغطبالاسم، لاstageأوsharedgameplayمثبت.
 
 -46183073784علىe6bd235أرسلintro_skipورجعإلىtitle(صورةstartup03مراجعة)، لكن15sانتهتقبلظهورcredit. أضيفحالةtitleمستقلةبعدintroومهلة120sللرصدالبطيءمعحد1title+2skipsوالتوقفmenu/modal؛ loop16مازالمحدودًا. التاليCIوالـmenu/mission؛ لاstage.

@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46184003861على6e9e651فشلقبلnativeopen/التخطي: emptyroot/recoveryexhausted. XML02import03يثبتdrawerrowandroid:id/titleموجودومحددصحيحًا، 04عادللrootفارغ؛ ليسنفسbreadcrumbbugالقديم. لاCHILD_QUERYفيfinalringبعدانتظارطويل؛ لايثبتغياباستعلاممبكر. أضيفadbfilteredlogcatBoFixturestreamمنقبلappstartإلىprivateprovider-live-log، ينتهيfinally، وROOT_QUERY/DOCUMENT_QUERYpresence/sizeبلاpath/userdata. التاليالتحقيقفيprovider/filevisibilityعلىAPI35؛ لاتعدّلskipمجددًاحتىيُختبر.
+
 بدأ46184003861على6e9e651بعد21tests وdiffcheck وdispatch204؛ collectorجارٍ. statefixruntimeنتيجتهمعلقة.
 
 46183073784علىe6bd235baselineنجح؛ actionintro_skipمرةثمstartup03titleبلاcreditبعد، TSVmenu=falseفليسfalse-menuclassification. Policyانتهىبمهلة15sالتيتشملOCR/uiautomatorlatency. أضيفtitle_pressedمستقل: عندظهورtitleلاحقًابعدintroيرسلtitleمرةويعيدانتظارintroالحقيقي؛ مهلةstate120sبدل15sمعloop16واحدtitle/اثنينskipsكحدأقصى. regressionintro0→skip20→title35→intro40→skip45. لاgameplayأومهمةمثبتة.

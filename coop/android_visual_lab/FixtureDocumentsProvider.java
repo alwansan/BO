@@ -22,6 +22,7 @@ public final class FixtureDocumentsProvider extends DocumentsProvider {
     @Override public boolean onCreate(){return true;}
     private File image(){return new File(getContext().getFilesDir(),"game.iso");}
     @Override public Cursor queryRoots(String[] projection){
+        Log.i("BoFixture","ROOT_QUERY file_present="+image().isFile()+" size="+image().length());
         MatrixCursor out=new MatrixCursor(projection==null?ROOTS:projection);
         out.newRow().add(Root.COLUMN_ROOT_ID,"black-fixture")
             .add(Root.COLUMN_DOCUMENT_ID,"root").add(Root.COLUMN_TITLE,"BLACK Lab ISO")
@@ -38,6 +39,8 @@ public final class FixtureDocumentsProvider extends DocumentsProvider {
             .add(Document.COLUMN_FLAGS,0).add(Document.COLUMN_SIZE,directory?0:image().length());
     }
     @Override public Cursor queryDocument(String id,String[] projection)throws FileNotFoundException{
+        Log.i("BoFixture","DOCUMENT_QUERY kind="+(id.equals("root")?"root":"other")
+            +" file_present="+image().isFile()+" size="+image().length());
         MatrixCursor out=new MatrixCursor(projection==null?DOCUMENTS:projection);
         row(out,id);return out;
     }

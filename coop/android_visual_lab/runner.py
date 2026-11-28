@@ -90,6 +90,8 @@ def run(args):
                "iso_provision_mode": args.iso_mode, "saf_import_verified": False,
                "native_image_opened": False, "baseline_ready": False,
                "error": None}
+    provider_log = None
+    provider_stream = None
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+", args.package):
         raise ValueError("Invalid package")
 
@@ -198,6 +200,10 @@ def run(args):
             summary["document_provider_copy_verified"] = True
         else:
             adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
+        provider_log = (private / "provider-live-log.txt").open("wb")
+        provider_stream = subprocess.Popen(
+            ["adb", "-s", args.serial, "logcat", "-v", "threadtime", "BoFixture:I", "*:S"],
+            stdout=provider_log, stderr=subprocess.DEVNULL)
         adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
         summary["launch_requested"] = True
         time.sleep(5)
@@ -339,6 +345,11 @@ def run(args):
     except Exception as error:
         summary["error"] = type(error).__name__
     finally:
+        if provider_stream is not None:
+            provider_stream.terminate()
+            provider_stream.wait(timeout=10)
+        if provider_log is not None:
+            provider_log.close()
         if args.iso_mode == "fixture-provider":
             try:
                 (private / "provider-final-file.txt").write_bytes(
