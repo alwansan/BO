@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- اختبار writer contention الأول exit159/780إطارًا: no-overlap وlease1/1 وquarantine نجحت، لكن فحص التصادم القديم اشترط نفس generation. أضيف فرع contention مستقل يشترط جيلًا أحدث ونفس unit/object/record/part وhealth0/descriptorMAX وتصادم miss، دون تغيير فحص المسار العادي. إعادة التشغيل معلقة؛ لا نجاح كامل بعد.
+
 - بدأ تداخل publication حول الكاتب الأصلي داخل Java-hosted TLS/JNI: منافس Mutation تجريبي ينتظر lease أثناء damage/readback، join خارجه، ثم تغيّر generation يجب أن يعزل inbox دون replay. النتيجة معلقة. المنافس لا يستدعي unlink/link الأصليين، لذلك لا يحسم lock-order أو waits الأصلية؛ لا إنتاج بعد.
 
 - أضيف `test_original_publication_concurrency.cpp`:512تداخلًا مضبوطًا لقفل الإنتاج مع callbacks اصطناعية، ASAN/UBSAN محلي PASS، overlap0/stale_writes0. أضيف CI ولم تُتحقق نتيجته بعد. لا يثبت انتظار original callbacks أو lifetime شاملًا. التالي تجربة نفس التداخل حول الكاتب الأصلي دون join/JNI داخل lease، واستقصاء exit-6 التاريخي؛ الإنتاج معطل.

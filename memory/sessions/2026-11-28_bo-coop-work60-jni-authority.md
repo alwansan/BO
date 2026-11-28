@@ -14,6 +14,8 @@
 
 #### ضغط المنافسة في قفل الإنتاج — اصطناعي محدود
 
+المحاولة الأولى حول الكاتب الأصلي: build50/50، exit159/minimum_frames780، signals[]؛ live event وORIGINAL_WRITER_CONTENTION_NO_OVERLAP وlease/readback1/1 وCONTENTION_GENERATION_QUARANTINED/NO_REPLAY ظهرت. فشل التحقق الختامي القديم لأنه يستعمل IsOriginalPartDepletion الذي يشترط نفس الجيل، بينما publisher المنافس أبطل الجيل عمدًا. أبقي هذا الشرط للمسار العادي، وأضيف فرع contention فقط يشترط generation أحدث مع تطابق unit/object/record/part/index/count وصحة0 وdescriptorMAX ونتيجة world-ray miss وعدادات ray السابقة نفسها. يصدر علامة مستقلة `CONTENTION_COLLISION_AFTER_REVOCATION_VERIFIED` بدل ادعاء same-scope verification. بدأ rebuild/retry؛ لا نتيجة قبول نهائية بعد.
+
 بدأ اختبار `BO_PRIVATE_PROP_WRITER_CONTENTION=1` في مختبر الكاتب الأصلي Java-hosted/TLS/JNI. داخل callback lease يطلق worker يطلب Mutation على نفس OriginalUnitPublications؛ writer ينتظر فقط إشارة attempted الذرية، وليس إكمال worker، ثم يستدعي damage الأصلي ويقرأ الجزء. flag داخل النطاق يتحقق من عدم دخول publisher أثناءه، ويُخفض قبل خروج callback. بعد عودة TryWithGeneration فقط يحدث join، ويتحقق من نجاح الكاتب/lease ودخول publisher دون overlap وتغير الجيل. ApplyPart يجب أن يعزل النتيجة عند إعادة resolve بذاكرة الجيل الجديد، ولا يعيد الكاتب. parser يتطلب `PROP_ORIGINAL_WRITER_CONTENTION_NO_OVERLAP` و`PROP_CONTENTION_GENERATION_QUARANTINED` مع readback والتصادم وغياب native/handler warnings.
 
 البناء والتشغيل معلقان. callback المنافس اصطناعي لا يستدعي unlink/link الأصليين؛ الاختبار سيجمع الكاتب الأصلي مع القفل الحقيقي لكنه لا يثبت lock-order أو أن callback أصليًا لا ينتظر خيطًا ممسكًا بالقفل. لا تفعيل production أو APK acceptance من هذا وحده.
