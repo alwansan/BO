@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+المحاولة46166756443: provider Java/API build وinstall وrun-as ISO hash نجحا؛ الصورة الفعلية03-runtime-02 تظهر BLACK Lab ISO مع tile game.iso1.79GB. لا BlackImport/open-document في فحصlogcat المحدد، والمنتقي لم يخرج. لاnativebootأوgraphicsنجاح. أضيف explicit touchscreen tap ثم capture/XML جديد؛ KEYCODE_ENTER فقط إذا بقي المستند نفسه داخلDocumentsUI. لاEnterإذاعاد إلىapp أوXMLغيرصالح. أضيفfocuswindowلكلصورة وdumpsysinputخاصةمشفرّة، وLog ثابت READ_ONLY_DOCUMENT_OPEN للمزوّد لتحديدحصولFDopenفعلًا. unitguardلمنعEnterخارجpickerأضيف؛ إعادةالتشغيلمعلقة.
+
 بدأ46166756443 على `a41ee76` بوضع fixture-provider، مع build للـJava DocumentsProvider قبل emulator ومن دون root.7 اختبارات source نجحت وshell/YAML صحيحة؛ لا Android compile/runtime نتيجة بعد. collector جارٍ إلى `/tmp/opencode/bo-emulator-visual-46166756443-*/evidence/private`.
 
 المحاولة46165884207: ISOcopy/checksum وStart capture نجحا، لكن03-runtime-02 صورةسوداء. logcat الأصلي يصرح no-game-files ويتكرر AVC SELinux denied read/getattr لـgame.iso بسياقstorage_file؛ لا FATAL Java أوUnsatisfiedLinkError أوVK_ERROR في الفحص المحدد. هذا فشل fixtureprovisioning لا GPUتشخيص، ولا تُعطلSELinux.

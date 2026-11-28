@@ -8,6 +8,7 @@ import android.os.ParcelFileDescriptor;
 import android.provider.DocumentsContract.Document;
 import android.provider.DocumentsContract.Root;
 import android.provider.DocumentsProvider;
+import android.util.Log;
 import java.io.File;
 import java.io.FileNotFoundException;
 
@@ -50,6 +51,7 @@ public final class FixtureDocumentsProvider extends DocumentsProvider {
     @Override public ParcelFileDescriptor openDocument(String id,String mode,CancellationSignal signal)
             throws FileNotFoundException{
         if(!id.equals("image")||!mode.equals("r"))throw new FileNotFoundException();
+        Log.i("BoFixture","READ_ONLY_DOCUMENT_OPEN");
         return ParcelFileDescriptor.open(image(),ParcelFileDescriptor.MODE_READ_ONLY);
     }
 }

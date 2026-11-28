@@ -45,6 +45,13 @@ def require_emulator_fixture(serial, qemu):
         raise ValueError("Root fixture is restricted to disposable emulators")
 
 
+def picker_document_visible(xml, packages):
+    try:
+        return contains_package(xml, packages) and select_target(xml, {"game.iso"}, packages) is not None
+    except ET.ParseError:
+        return False
+
+
 def run(args):
     private = args.private.resolve()
     private.mkdir(parents=True, exist_ok=False)
@@ -74,6 +81,8 @@ def run(args):
         adb("shell", "uiautomator", "dump", "/sdcard/bo-visual-window.xml", check=False)
         xml = adb("exec-out", "cat", "/sdcard/bo-visual-window.xml", check=False)
         (private / (name + ".xml")).write_bytes(xml)
+        (private / (name + "-focus.txt")).write_bytes(
+            adb("shell", "dumpsys", "window", "windows", check=False))
         return xml
 
     def tap(xml, labels, packages):
@@ -82,7 +91,7 @@ def run(args):
         except ET.ParseError:
             return False
         if target:
-            adb("shell", "input", "tap", *map(str, target))
+            adb("shell", "input", "touchscreen", "tap", *map(str, target))
             return True
         return False
 
@@ -172,6 +181,13 @@ def run(args):
                 break
             elif tap(xml, {"game.iso"}, picker_packages):
                 summary["iso_filename_selected"] = True
+                time.sleep(1)
+                after_tap = capture(f"02-file-tap-{step:02d}")
+                if picker_document_visible(after_tap, picker_packages):
+                    # DocumentsUI may focus a document before activating it.
+                    # Never send ENTER after it has returned to the game.
+                    adb("shell", "input", "keyevent", "KEYCODE_ENTER")
+                    summary["picker_enter_activation_attempted"] = True
             elif args.iso_mode == "fixture-provider" and tap(xml, {"BLACK Lab ISO"}, picker_packages):
                 pass
             elif args.iso_mode == "fixture-provider" and tap(
@@ -214,6 +230,7 @@ def run(args):
             "logcat.txt": ("logcat", "-d"),
             "crash.txt": ("logcat", "-d", "-b", "crash"),
             "anr.txt": ("shell", "dumpsys", "activity", "lastanr"),
+            "input.txt": ("shell", "dumpsys", "input"),
         }.items():
             try:
                 (private / name).write_bytes(adb(*command, check=False))

@@ -3,7 +3,7 @@ import struct
 import unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from runner import contains_package, png_size, require_emulator_fixture, select_target
+from runner import contains_package, picker_document_visible, png_size, require_emulator_fixture, select_target
 
 
 class VisualRunnerTests(unittest.TestCase):
@@ -49,6 +49,12 @@ class VisualRunnerTests(unittest.TestCase):
         provider = root.find("application/provider")
         self.assertEqual(provider.get(android + "permission"), "android.permission.MANAGE_DOCUMENTS")
         self.assertEqual(provider.get(android + "grantUriPermissions"), "true")
+
+    def test_enter_fallback_requires_current_picker_document(self):
+        xml = '<hierarchy><node package="picker" text="game.iso" bounds="[1,2][3,4]"/></hierarchy>'
+        self.assertTrue(picker_document_visible(xml, {"picker"}))
+        self.assertFalse(picker_document_visible(xml.replace('package="picker"', 'package="game"'), {"picker"}))
+        self.assertFalse(picker_document_visible(b"not XML", {"picker"}))
 
 
 if __name__ == "__main__":

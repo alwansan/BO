@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46166756443: provider APK بُني وملفISO داخله متحقق، لكن الصورة النهائية تبقى فيBLACK Lab ISO/منتقي الملفات. لا import أوnativeboot. أضيف بعدtap فحص XML جديد ثمENTER فقط إن بقيgame.iso داخلDocumentsUI، مع focus/input diagnostics وعلامة provider-open. اختبر ثمdispatch؛ لا عودةroot أوتعطيلSELinux.
+
 - بدأت [46166756443](https://github.com/alwansan/BO/actions/runs/46166756443) على `a41ee76` بمزوّد SAF read-only ومن دون root.7 اختبارات محلية نجحت؛ provider Android build وتشغيل اللعبة معلقان. collector يفك الدليل خصوصيًا عند اكتماله؛ راجع صور DocumentsUI ثم import/native logs، لا نجاح من workflow وحده.
 
 -46165884207 وصلت شاشة سوداء؛ logcat يثبت SELinux رفضread/getattr لـISO المجهزroot بسياقstorage_file، لا دليلGPUعطل. أضيف DocumentsProvider اختباري read-only: run-as لappdebuggable ينشئISOداخله، ثم DocumentsUI/SAF يمنح القراءة للتطبيق ويستورد كالمعتاد. workflow الافتراضي الجديد بلاroot أوsetenforce/chcon.7tests وshell/YAMLنجحت؛ build/provider/runtime معلقة حتى الدفع.

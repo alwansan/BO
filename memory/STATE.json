@@ -4678,7 +4678,7 @@
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
     "runtimeRunId": 46166756443,
     "runtimeSourceRevision": "a41ee76",
-    "runtimeStatusLastObserved": "in_progress_readonly_saf_provider",
+    "runtimeStatusLastObserved": "failed_picker_activation_with_valid_provider",
     "captureEnabledResult": {
       "runId": 46165884207,
       "isoDeviceHashVerified": true,
@@ -4689,7 +4689,15 @@
     },
     "safFixtureProviderImplemented": true,
     "safProviderTestsPassedLocally": 7,
-    "safProviderAndroidCompilePending": true,
+    "safProviderAndroidCompilePending": false,
+    "safProviderFirstResult": {
+      "runId": 46166756443,
+      "providerBuiltAndInstalled": true,
+      "providerPrivateIsoHashVerified": true,
+      "reviewedFinalPixels": "BLACK Lab ISO provider root with game.iso visible; picker not exited",
+      "nativeImageOpened": false
+    },
+    "pickerKeyboardFallbackImplemented": true,
     "visualRunnerLatestTestsPassed": 6,
     "debugFixtureFirstResult": {
       "runId": 46165247520,
