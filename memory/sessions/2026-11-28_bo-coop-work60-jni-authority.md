@@ -4,6 +4,8 @@
 
 ### بدء الجمع الحي — نتيجة التشغيل معلقة
 
+وصلت نتيجة المحاولة الأولى: build50/50، exit-6، >=780إطارًا، ولم تظهر `PROP_LIVE_JNI_TLS_EVENT_DELIVERED`. كشف فحص محدود للسجل الخاص HotSpot Internal Error g1PageBasedVirtualSpace.cpp:184 وضمان `is_area_uncommitted` أثناء تهيئة JVM. لا تتعامل مع signals[] هنا كنجاح: exit-6 دليل إجهاض، وقد أعاد JVM ضبط معالج إشارات المختبر. أضيف `-XX:+UseSerialGC` إلى JVM الخاص بدل G1 الافتراضي، مع بقاء -Xcheck:jni والحد128MiB؛ بدأ rebuild ثم المطابق وبعد نجاحه فقط ABORT. لا نتيجة إعادة التشغيل بعد. لا يغيّر هذا إعدادات التطبيق أو صلاحيات الجهاز.
+
 أضيف fixture عام المصدر `coop/lobby/test/PrivatePartAuthorityFixture.java` مع Host/Guest RoomSession وTLS فعليين. بعد تأهيل المشهد الأصلي في مختبر C++ تُنشأ الغرفة على خيط المحرك، وترسل `prepare([I)` هوية الجزء الحي وصحته عبر ناشر المضيف ثم تسحب إطار الضيف14كلمة، وتعيد scope+frame20كلمة إلى C++. لا تُستعمل قيم ملف الحدث القديم عند اختيار المسار الحي. `coopOriginalHostObjectScopeCurrent([II)Z` يستعمل فحص RoomSession الإنتاجي، و`abort()` يلغي من المضيف وينتظر وصول إبطال التذكرة لدى الضيف. هذه غرفة داخل مختبر واحد وليست هاتفين.
 
 في المختبر الخاص أضيف `PrivatePreparePartAuthority` إلى private-jni.cpp مستعملًا آلية JVM الموجودة: طلب الإنشاء على خيط المضيف، ثم attach لخيط المحرك، وإنشاء fixture على نفس خيط RoomSession. private-collision.inc يستدعي دالة JNI الإنتاجية خارج lease؛ عند revoke يرسل ABORT حيًا بعد الكاتب. build/run جارٍ باسم `campaign-work60-live-jni`، بحد600ثانية للبناء+التشغيل، ولم تصل نتيجة بعد. تجميع جميع Java8 core وJava17 fixtures صارمًا نجح بعد إضافة الملف.

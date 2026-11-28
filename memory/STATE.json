@@ -4694,6 +4694,8 @@
     "liveJniOriginalEngineTrialPending": true,
     "liveJniOriginalEngineBinary": "campaign-work60-live-jni",
     "liveJniPartFixtureStrictJavaCompilePassed": true,
+    "liveJniOriginalEngineFirstTrial": "50/50 build; exit -6 at >=780 frames before TLS event delivery. HotSpot G1 virtual-space uncommitted-page guarantee failed during VM initialization.",
+    "liveJniOriginalEngineRetry": "Private JVM switched to SerialGC; rebuild then matching/ABORT pair pending. No gameplay proof or production activation.",
     "nativeAdapterLabBuildPending": false,
     "nativeAdapterLabCompiledUnits": 50,
     "nativeAdapterLabRuntimePairPending": false,
