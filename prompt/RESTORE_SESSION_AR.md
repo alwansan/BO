@@ -1,5 +1,7 @@
 ## آخر تحديث Work61 (2026-11-28)
 
+- نجحت معايرة host audit: exit0/1800إطارًا، total waits88486 وlock-attempts17445676، owner callbacks[3,1048,2] وداخلها covered waits/locks0. SHA `ea04e6090bbc4510b486f5cef10876197082f436ee1e7850a2fc379105ce0f4d`. المراقبات نشطة فعلًا؛ لا تعميم على synchronous I/O/locks غير المغطاة أو كل المسارات. التالي محول إنتاج opt-in مع guards/readback/quarantine واختبار staged Android كامل، دون تفعيل عشوائي أو ادعاء shared world.
+
 - host audit الأول exit0/960إطارًا، callbacks[3,181,2]، covered waits/lock-attempts داخلها كلها0، SHA `a1a138b3c46b1705aa831d438e3dacf6583fc245126b161a9cbf61528e20d1fe`. بدأ تكرار يشترط total host wait/lock counts>0 خارج/داخل callbacks لمعايرة نشاط المراقبات؛ النتيجة معلقة. لا تعمم الصفر إلى deadlock proof أو إنتاج.
 
 - توسّع audit إلى16تعابير host wait/sleep/join و162منشئ mutex بسيط في SDK الخاص؛ build/run الأصلي معلق. الأداة منشورة المصدر `coop/analysis/instrument_publication_host_waits.py --runtime <disposable-runtime>`، واختبار pointer+single-if وتجميع الناتج نجح. counts للأقفال هي محاولات acquisition داخل callback، لا إثبات عدم inversion أو تغطية كل locks/I/O.

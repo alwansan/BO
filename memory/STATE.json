@@ -4694,7 +4694,17 @@
       "plainMutexAcquisitionAttemptsWithinCallbacks": [0,0,0],
       "markerSha256": "a1a138b3c46b1705aa831d438e3dacf6583fc245126b161a9cbf61528e20d1fe"
     },
-    "hostAuditRuntimeActivityCalibrationPending": true,
+    "hostAuditRuntimeActivityCalibrationPending": false,
+    "hostAuditCalibratedResult": {
+      "exit": 0, "minimumFrames": 1800,
+      "totalObservedHostWaitCalls": 88486,
+      "totalObservedPlainLockAcquisitionAttempts": 17445676,
+      "ownerCallbacks": [3,1048,2],
+      "hostWaitCallsWithinCallbacks": [0,0,0],
+      "plainLockAttemptsWithinCallbacks": [0,0,0],
+      "markerSha256": "ea04e6090bbc4510b486f5cef10876197082f436ee1e7850a2fc379105ce0f4d",
+      "limit": "Covered SDK sites on one restart, not universal lock-order or blocking-I/O proof."
+    },
     "hostWaitInstrumentedExpressions": 16,
     "plainMutexInstrumentedConstructors": 162,
     "hostWaitSourceTransformSyntaxPassed": true,

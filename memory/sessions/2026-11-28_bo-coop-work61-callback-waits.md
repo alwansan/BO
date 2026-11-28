@@ -4,6 +4,10 @@
 
 ## توسيع host waits/locks — معلق
 
+**نجحت معايرة النشاط:** build50/50، exit0/minimum_frames1800، `HOST_AUDIT_ACTIVITY 88486 17445676`؛ كلا hookين نشط في runtime. owner callbacks[3,1048,2]، guest/covered-host waits وplain lock attempts داخل callbacks كلها0، مع رفض lease القديم وقبول الحالي وإعادة العناوين1/1. SHA256 العلامات `ea04e6090bbc4510b486f5cef10876197082f436ee1e7850a2fc379105ce0f4d`. هذه المعايرة تمنع تفسير الصفريات بأنها عدم ربط للمراقبات؛ لا تثبت تغطية جميع mutex forms أو synchronous I/O أو مكتبات المضيف أو مسارات محرك غير مجربة.
+
+التالي تركيب محول أجزاء إنتاج opt-in ضمن هذه الحدود وبفحوص JNI/مشهد/generation قبل وبعد وreadback/quarantine، ثم source-stage/Android compile واختبارات rollback/abort/reload المتكاملة قبل تفعيل مدروس. لا يوجد writer إنتاج مفعل أو عالم هاتفين أو APK جديد؛ موارد اللاعبين والقتال والعالم المشترك الأوسع لم تكتمل.
+
 اكتمل أول تشغيل: build50/50، exit0/minimum_frames960، owner callbacks[3,181,2]، guest waits[0,0,0] وhost waits[0,0,0] وplain lock acquisition-attempts[0,0,0] داخل callbacks؛ lifecycle وإبطال lease وإعادة العناوين نجحت. SHA256 العلامات `a1a138b3c46b1705aa831d438e3dacf6583fc245126b161a9cbf61528e20d1fe`.
 
 أضيف total runtime activity count للـhost wait/lock hooks، وبدأ تكرار يشترط `HOST_AUDIT_ACTIVITY waits locks` بقيمتين موجبتين للتأكد من أن hooks المرتبطة تُنفذ فعلًا، لا مجرد صفريات داخل callbacks. النتيجة معلقة؛ هذا لا يحول sampling إلى coverage عامة أو lock-order proof.

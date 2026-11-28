@@ -1,5 +1,7 @@
 ## Work61 — انتظار callbacks الأصلية (2026-11-28)
 
+- معايرة runtime نجحت exit0/1800إطارًا:88486host-waits و17445676lock-attempts إجمالًا، وصفر ضمن callbacks المغطاة. انتقل لمحول إنتاج opt-in واختبار Android stage، مع إبقاء حدود التغطية وreadback/quarantine؛ لا بوابة تفعيل من counts وحدها.
+
 - نجح restart أصلي exit0/960إطارًا، callbacks[3,186,2] وguest waits المرصودة[0,0,0] ضمن6imports. لا تعمم على host waits أو جميع المسارات؛ أكمل تغطية lock-order قبل الإنتاج. [التفاصيل](sessions/2026-11-28_bo-coop-work61-callback-waits.md).
 
 ## Work60 — فحص JNI الفعلي ورفض ABORT (2026-11-28)
