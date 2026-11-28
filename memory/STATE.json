@@ -4691,6 +4691,7 @@
     "partAuthorityCompositionVerifiedLocally": true,
     "partAuthorityCompositionOriginalEngineVerified": false,
     "nativeAdapterLabBuildPending": true,
+    "nativeAdapterLabInitialBuildFailure": "Private staging retained old guest JNI witness; missing declaration, no engine execution. Added witness to explicit private copy list and restarted build with 600s bound.",
     "nativeAdapterLabBinary": "campaign-work60-authorized-adapter",
     "nativeGameplayWriterActivated": false,
     "liveTwoPhonePartApplicationVerified": false,
