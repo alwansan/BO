@@ -4712,6 +4712,8 @@
       "quarantinedWithoutReplay": true,
       "markerSha256": "c70be910935ce8af0402005a29da41eba095a9573fad6baf226e3decb430829e"
     },
+    "originalReloadLeaseTrialPending": true,
+    "originalReloadRetainedLiveEventVerified": false,
     "preWriteAbortFirstAttempt": "exit0 at >=1440 frames, no writer marker; expected rejection marker embedded in nontext stdout, event-delivered marker absent. Strict parser FAILED; do not count accepted. Switched two boundary markers to checked single write syscalls; rerunning pair.",
     "javaHostedLiveMatchingResult": {
       "exit": 0, "minimumFrames": 1440, "signals": [],
