@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- وصلإشعارنجاحbuildjoined-audioexit0؛ بدأruntime120sعلىالمكتبةالجديدةإلى `/tmp/opencode/work65-joined-audio-runtime`؛ نتيجةsignals/FORTIFYمعلقة. لاpollولااستنتاجقبلaggregate.
 - متابعة7da5696:run46199689807مازالin_progressعندفحصAPI، لاإعادةتشغيل. مراجعةSDKdsound.cppتثبتg_lockglobalقبلStartOutput، لكنهناكخيطثانٍStartHostThread("dsound")بحلقةلانهائيةوwait_forعلىنفسالقفل. joined_null_audioيعالجsinkفقطولايثبتوقفcallbackpumpأوالعمرالكامل. لاوصفهكإصلاحteardownمكتمل. انتظرbuildnotificationثمruntimeواعدفحصكلsignals/FORTIFY؛ sourcefactsلاgameplay.
 - متابعة17e8700:dual46199689807مازالin_progressعندالتحقق، لاإعادةdispatch. رمزناabortالخاص:TraceAbort→sound::Render→audio::StartOutput/null_audio.cpp؛ المرجعharnessيشغّلdetachedinfiniteaudioخيطًا. أضيفjoined_null_audio.cppللمختبرالخاصفقطبـjthreadيوقفويjoinعندخروجstatic، لاaudio-bypass؛ fixturecompile/Werrorو5process-exitsPASS. buildprivate-sound-slot-joined-audio.soجارٍ؛ بعدالانتهاءأعدsound_slot_runtimeللتأكدمنغيابdestroyedmutex، لاإثباتP2أوteardownالأصليبعد.
 - dual46198821447/cf606a2:guestnativeimage/menuPASS؛ hostParseErrorمن01launch.xmlالذييحتويcat:NoSuchFileلاXML، قبلpicker. أضيفfresh_ui_xmlلمشغليbaseline/pair:4محاولاتبملفجديدمحذوفقباdump، parsehierarchyإلزامي، لارسمclickمنstaleXML.31visualtestsPASS؛ density120/room/Startمازالتغيرمختبرةبهذهالتجربة. التاليretryبعدنشرالإصلاح.
