@@ -142,6 +142,12 @@ def run(args):
             subprocess.run(command, capture_output=True, timeout=30, check=True)
             installed.append(command)
         summary["explicit_loopback_forwarding_installed"] = True
+        # Bootstrap's density210 clips the fixed room form at 960x540.
+        # Keep the small framebuffer, but give Android controls enough dp.
+        for device in (host, guest):
+            device.adb("shell", "wm", "density", "120")
+        time.sleep(3)
+        summary["room_ui_density"] = 120
         host.open_overlay("host")
         _, xml = host.capture("host-create")
         if not host.xml_press(xml, {"بدء الاستضافة"}):

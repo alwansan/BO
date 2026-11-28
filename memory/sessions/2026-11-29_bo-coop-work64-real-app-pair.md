@@ -20,6 +20,8 @@
 
 ## القيود والخطوة التالية
 
+46196707806اكتمل:bothimagesopened/forwardingtrue،RoomJoined/Startfalse. HostoverlayXMLفي06hostcreateيثبتIDLEواسمالغرفةلكنزرhoststartغيرظاهر؛ density210على540pxيقصform. أضيفdensity120للـroomphaseمعframebufferنفسه؛ runtimeمعلق. guestpickerاجتاز، فلاكررإصلاحهأوادّعِاتصالًا.
+
 متابعة1fc4ed9:29visualtestsPASS. لم يوجدrunنشط عندالتحقق؛dispatch204وبدأ46196707806لتجربةRecentrootresetثمHOST/JOIN/Start. collectorجارٍ، النتيجةمعلقة. هذااختبارpreviewAPKنفسهوليسمنتجco-opمكتمل؛ يجبفصلنجاحالغرفةعنالأجساموالتحكمالمستقلوالتفاعلوالقصة.
 
 بدأ46195329311على882ebc3بعد28visual+3soundtests وdiffcheck وdispatch204؛ collectorجارٍ. querytraceنتيجتهمعلقة.
