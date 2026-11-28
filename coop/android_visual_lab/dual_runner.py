@@ -10,6 +10,7 @@ import time
 import xml.etree.ElementTree as ET
 
 from pair_network import cleanup_commands, forwarding_commands
+from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
 
 
@@ -58,8 +59,7 @@ class Device:
         data = self.adb("exec-out", "screencap", "-p")
         png_size(data)
         image.write_bytes(data)
-        self.adb("shell", "uiautomator", "dump", "/sdcard/bo-pair.xml", check=False)
-        xml = self.adb("exec-out", "cat", "/sdcard/bo-pair.xml")
+        xml = fresh_ui_xml(self.adb, "bo-pair-" + name)
         (self.private / (name + ".xml")).write_bytes(xml)
         return image, xml
 

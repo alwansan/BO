@@ -114,12 +114,12 @@ def run(args):
         return result.stdout + (b"" if result.returncode == 0 else result.stderr)
 
     def capture(name):
+        from ui_capture import fresh_ui_xml
         image = adb("exec-out", "screencap", "-p")
         width, height = png_size(image)
         (private / (name + ".png")).write_bytes(image)
         summary["screenshots"].append({"name": name, "width": width, "height": height})
-        adb("shell", "uiautomator", "dump", "/sdcard/bo-visual-window.xml", check=False)
-        xml = adb("exec-out", "cat", "/sdcard/bo-visual-window.xml", check=False)
+        xml = fresh_ui_xml(adb, "bo-visual-" + name)
         (private / (name + ".xml")).write_bytes(xml)
         (private / (name + "-focus.txt")).write_bytes(
             adb("shell", "dumpsys", "window", "windows", check=False))

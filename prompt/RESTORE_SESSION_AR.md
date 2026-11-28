@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- dual46198821447/cf606a2:guestnativeimage/menuPASS؛ hostParseErrorمن01launch.xmlالذييحتويcat:NoSuchFileلاXML، قبلpicker. أضيفfresh_ui_xmlلمشغليbaseline/pair:4محاولاتبملفجديدمحذوفقباdump، parsehierarchyإلزامي، لارسمclickمنstaleXML.31visualtestsPASS؛ density120/room/Startمازالتغيرمختبرةبهذهالتجربة. التاليretryبعدنشرالإصلاح.
 - dual46197627233علىb6f33b1فشلقبلroomdensityfix:guestlaunchRequested=false، ISOcopyverified=true، adb-errorsفيهStartingIntentفقطوأمرamstart-Wعادبفشل؛ لادليلcrashفيcrashbuffer. سببعودةالأمرغيرمثبت. أزيل-WمنlaunchالرئيسيفقطلمنعاعتمادهعلىانتظارActivityManager؛ image/screens/menuشروطهالمتغيّرش. التاليretrydualبذاتAPKلتجربةdensity120بعدنجاحbootstrap.
 - dual46196707806على1fc4ed9:bothNativeImages=true/forwarding=true؛ guestpickerتجاوزالعائق. توقفHostcreatebuttonnotvisible:XMLيثبتoverlayIDLEلكنhostformمقصوصأسفل540pxعندdensity210. أضيفdensity120قبلroomUIفقطمعنفسframebuffer؛ لمتختبرruntimeبعد. التاليdualretryثمHOST/JOIN/Start؛ لاroomأوsharedgameplayنجاح.
 - نتيجةtraced-runtimeبمشغّل5047806ومكتبةrootobserver:exit124/4680frames،rootgenerationمرصودو24scopechecks،natural0→4+binding. لكن قرب120sظهرتFORTIFYdestroyedmutexوsignal6مرتين؛ لاcleanruntime/teardownنجاحولاسببمثبت. أضيفparserلعدادdestroyedmutexمعregression. يلزمsymbolizeخاصللـabortوتحديدshutdownvsruntimeقبلأيP2activation؛ dual46196707806نتيجتهلمتصلبعد.
