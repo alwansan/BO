@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46187981560على3cd6287بعد23tests وdiffcheck وdispatch204؛ collectorجارٍ. menuanimationwaitruntimeنتيجتهمعلقة.
+
 46186936229علىd4e81eabaseline/menuOCRنجحلكنfirstmissionpressedغائب؛ راجعتstartup14وفيهmenuchrome/DRAG/TAPقبلظهورlabelالعناصر. policydoneعندmenuكانصحيحًالوقفskip، لكنrunnerأنهىمراقبةfirstmissionقبلphrase. أضيفانتظارmenu+safe+missingexacttargetبلاinputحتى24pollsمحدودة؛ لاخفضثقةlabelأونقرإحداثياتمتوقعة. Normaldifficultyلميختبربهذهالمحاولة.
 
 بدأ46186936229علىd4e81eaبعد23tests وdiffcheck وdispatch204؛ collectorجارٍ. Normaldifficultyselectionruntimeمعلق.

@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46187981560](https://github.com/alwansan/BO/actions/runs/46187981560) على3cd6287بعد23tests؛ collectorجارٍ. التاليstartup24polls/mission-setupOCRثمNormalوloading، لاgameplayمثبت.
+
 -46186936229علىd4e81eaوصلmenuأثناءanimationقبلرسمبدءالمهمة؛ startup14مراجعة، firstmissionضغطfalseفـdifficultyلميختبر. أضيفانتظارlabelsبلاinputبعدmenuchrome،24pollsمحدودةبدل16. التاليexactmissionثمNormal؛ لاstageمثبت.
 
 - بدأت [46186936229](https://github.com/alwansan/BO/actions/runs/46186936229) علىd4e81eaبعد23tests؛ collectorجارٍ. التاليmission-setupOCRوعاديثمشاشةالتحميل/المرحلة؛ لاgameplayمنsuccessworkflowفقط.
