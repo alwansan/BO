@@ -33,6 +33,15 @@ class StartupTests(unittest.TestCase):
         self.assertIsNone(p.action(0, title=False, menu=False, safe=True, cinematic=True))
         self.assertEqual(p.action(5, title=False, menu=False, safe=True, cinematic=True), "intro_skip_attempt")
 
+    def test_intro_then_title_is_separate_state_despite_slow_observation(self):
+        p = StartupPolicy()
+        self.assertIsNone(p.action(0, title=False, menu=False, safe=True, cinematic=True))
+        self.assertEqual(p.action(20, title=False, menu=False, safe=True, cinematic=True), "intro_skip_attempt")
+        self.assertEqual(p.action(35, title=True, menu=False, safe=True), "title_tap")
+        self.assertIsNone(p.action(36, title=True, menu=False, safe=True))
+        self.assertIsNone(p.action(40, title=False, menu=False, safe=True, cinematic=True))
+        self.assertEqual(p.action(45, title=False, menu=False, safe=True, cinematic=True), "intro_skip_attempt")
+
     def test_pause_glyph_rejects_flat_or_invalid_patch(self):
         self.assertFalse(pause_glyph(b""))
         self.assertFalse(pause_glyph(bytes([150] * 576)))

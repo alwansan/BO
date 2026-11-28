@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46183073784علىe6bd235baselineنجح؛ actionintro_skipمرةثمstartup03titleبلاcreditبعد، TSVmenu=falseفليسfalse-menuclassification. Policyانتهىبمهلة15sالتيتشملOCR/uiautomatorlatency. أضيفtitle_pressedمستقل: عندظهورtitleلاحقًابعدintroيرسلtitleمرةويعيدانتظارintroالحقيقي؛ مهلةstate120sبدل15sمعloop16واحدtitle/اثنينskipsكحدأقصى. regressionintro0→skip20→title35→intro40→skip45. لاgameplayأومهمةمثبتة.
+
 بدأ46183073784علىe6bd235بعد20tests وdiffcheck؛ collectorجارٍ. dependencyfix/runtimeنتيجتهمعلقة.
 
 46182520456على272eeaa: nativeimageنجحلكنstartup00/TSVثمFileNotFoundError؛ ffmpegالذيأضيفللـglyphلميثبتفيworkflowapt(كانمحليًامتاحًا). أضيفffmpegمعversioncheckقبلownerinputs، وOSErrorفيOCR/cinematicclassificationيمنعالنقرغيرالمصنفويواصلruntimeobservation. لااستنتاجعناللعبةمنfixturedependency، ولاintro/menuselectionاختُبرهذهالمرة.
