@@ -45,7 +45,9 @@ public final class FixtureDocumentsProvider extends DocumentsProvider {
             throws FileNotFoundException{
         if(!parent.equals("root"))throw new FileNotFoundException();
         MatrixCursor out=new MatrixCursor(projection==null?DOCUMENTS:projection);
-        if(image().isFile())row(out,"image");
+        boolean present=image().isFile();
+        Log.i("BoFixture","CHILD_QUERY file_present="+present+" size="+image().length());
+        if(present)row(out,"image");
         return out;
     }
     @Override public ParcelFileDescriptor openDocument(String id,String mode,CancellationSignal signal)

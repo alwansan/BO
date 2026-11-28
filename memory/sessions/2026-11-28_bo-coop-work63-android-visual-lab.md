@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46172818803علىc508dab/API35: tutorialdismissنجح، rootBLACKLabISOبلاtileفيالصورة03runtime02، iso_filename_selectedfalse/nativeopenfalse. SHAداخلfixtureقبلlaunchنجح. فحصlogالمحددلميظهرproviderqueryexceptionقاطعًا؛ لااختراعتشخيصMIMEأوصلاحيات. أضيفBoFixtureCHILD_QUERYfile_present/sizeفيprovider، وfinalrun-asls-lZfiles/game.isoفيrawencrypted. التاليتمييزعدموجودfileعندqueryمنfiltering/UI، ثمفقطتوافقARM.
+
 بدأ46172818803علىc508dabبعد12tests وdiffcheck وdispatch204. collectorجارٍ؛ Androidنتيجةإزالةtutorialلمتصدر. المصدرمرفوعexperiment/black-coop.
 
 46172274297على7ab1e24/API35: appحي، abisx86_64/arm64-v8a وlibndk_translation، لكنالصورة03runtime02تظهرsystemViewingfullscreen/GotitفوقChooseISO. XMLيثبتpackageandroid/idimmersive_cling_titleوandroid:id/ok. لميفتحISOولااختبارSIGILLأصلًا. أضيفhelperمحدودللعنوان/id/packageواختباررفضforeign/wrongtitle؛ يضغطالموافقةالمرئيةثميرجعloopالاستيراد. لاgamepermissionsجديدة.

@@ -245,6 +245,13 @@ def run(args):
     except Exception as error:
         summary["error"] = type(error).__name__
     finally:
+        if args.iso_mode == "fixture-provider":
+            try:
+                (private / "provider-final-file.txt").write_bytes(
+                    adb("shell", "run-as", "org.bocoop.black.fixture",
+                        "ls", "-lZ", "files/game.iso", check=False))
+            except (OSError, subprocess.TimeoutExpired):
+                summary["provider_final_diagnostic_incomplete"] = True
         if recording is not None:
             recording.terminate()
             recording.wait(timeout=10)
