@@ -9,6 +9,9 @@ void PrivateSoundReleaseRowAfter(unsigned ticket);
 }
 """
 ANCHORS = (
+    ('    static const bool enabled=std::getenv("BO_HEADLESS_OBJECTIVE_TRACE")!=nullptr ||\n',
+     '    static const bool enabled=std::getenv("BO_HEADLESS_OBJECTIVE_TRACE")!=nullptr ||\n'
+     '                              std::getenv("BO_HEADLESS_P2_SOUND_RELEASE_AUDIT")!=nullptr ||\n'),
     ('X86_EXTERN_FUNC(__imp__sub_001417B0);',
      DECL + 'X86_EXTERN_FUNC(__imp__sub_001417B0);'),
     ('    __imp__sub_001417B0(ctx,base);',
