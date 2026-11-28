@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+**تحقق2026-11-29 — 46190153744/f866640أولoriginalAndroidlevelvisualbaseline:** راجعت03runtime07وفيهاداخلالمبنىالأصلي/pistol/health/ammoوتحكمtouch. اختياربدءالمهمة/Normalواستعراضالقصةتخطياinputعادي. logBO_STAGE_RESOURCE_OPEN_LEVEL_00_TYPE_0/1، HOOK001endedrecords464/readfailures0، FatalSignal0. JSONprobe466records=1start+160player+180pool+113animation+11LOD+1end؛ 464observationsبالضبط. لايرتقيresourceopenوحدهإلىsceneproof؛ الصورةوالعيناتدليلمنفصل. APKpreview46093543219نفسه، ليسadapterWork62الجديد. لاindependentmovement/networkroom/محاكيين/sharedworld. evidenceallowlistedفيWORK63_ANDROID_FIRST_LEVEL_VISUAL_2026-11-29.json؛ rawgamepixels/probesظلتمشفرة. التاليsource-checkedinputsmokeثمtwo-emulatornetworkexplicitforwarding/Startchronology، دونطلبphonepartialtest.
+
 بدأ46190153744علىf866640بعد24tests وdiffcheck وdispatch204؛ collectorجارٍ. missionintroskipنتيجتهمعلقة.
 
 46189074974على167de97نجحbaselineوالأتمتة: originalmenu/firstmission/Normalpressedtrue، mission-setupصورتان. راجعت03runtime07: cinematicلقصةبعدNormalبترجمةعربيةوزرpause، FatalSignal0بفحصlogcat؛ لاresourcelevel/مرحلةموثقةبهذاالفحصولامشهدلعب. أضيفloopمستقلبعدNormal12polls×3s، pauseglyphشرطكلskip وwait5/retry3/2skipsحدًا؛ لاتيتر/missionselectionعشوائيولاreload/gamewrites. التاليFPV/loaderlogبعدskip، لاsharedworld.
