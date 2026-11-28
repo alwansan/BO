@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46178222627على60c682aبعد16tests وdiffcheck وdispatch204؛ collectorجارٍ. OCRsinglethread/failclosedدليلruntimeمعلق.
+
 46177535588على4ca1a6bفشلTimeoutExpiredبعدnativeimageوالاستيراد؛ 12صورحتىstartup03. أعيدتنزيلartifactبعدتعثرdownloadالأولبنجاح. startup00..02XML/TSVحاضرة، startup03XMLحاضروTSVغائب؛ OCRهوtimeoutالمحدد. نواتجOCRجزئيةلاتقرأBLACKبدقة(مرةLACK)، ولاstartupactions؛ لاتوسّعacceptanceبتخمينحروفمنفردة. أضيفOMP_THREAD_LIMIT1ومهلة15s، timeout/CalledProcessErrorيعلّمstartup_ocr_incompleteويوقفالنقرلاالمراقبة. الدليل `/tmp/opencode/bo-emulator-visual-46177535588-retry-ry9l0san/evidence/private`. لامهمةأوتخطيstartupمثبت.
 
 بدأ46177535588على4ca1a6bبعد16tests وdiffcheck وdispatch204؛ collectorجارٍ. sourceselectorالدقيقمرفوع، runtimeنتيجتهلمتصدر.

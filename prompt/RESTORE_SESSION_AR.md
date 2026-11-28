@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46178222627](https://github.com/alwansan/BO/actions/runs/46178222627) على60c682aبعد16tests؛ collectorجارٍ. التاليOCRtiming/TSV/titleclassificationوالـstartupactions؛ مهلةOCRلاتسقطرصدالمحركالآن. لاتخطيأومهمةمثبتةبعد.
+
 -46177535588على4ca1a6bاختارISO/nativeopenلكنOCRtimeoutفيstartup03قبلأيaction؛ XMLحاضروTSVغائب. أضيفOMP_THREAD_LIMIT=1ومهلة15sمعfail-closedللنقرواستمراررصدالمحركبدلفشلالrunكله. التاليتحققOCR/titleclassificationثمowner-skips، لارuntimeنجاحللتخطيبعد.
 
 - بدأت [46177535588](https://github.com/alwansan/BO/actions/runs/46177535588) على4ca1a6bبعد16tests؛ collectorجارٍ. التالياختيارdrawerالفعليثمnativeopenوstartupOCR/actions. لاdispatchآخرأوphoneطلبقبلالنتيجة.
