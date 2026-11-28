@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- أول pre-write ABORT خرج0/1440إطارًا ولم يكتب، لكن parser رفض السجل: علامة rejection وسط مخرجات غير نصية، وعلامة event-delivered غائبة. لا تُسجل نجاحًا مقبولًا. عُدلت علامتا الحد لاستخدام write syscall واحد مفحوص بدل stdio buffered، وأعيد زوج pre-write/post-readback؛ النتائج معلقة، وسبب اختلاط stdout نفسه غير محسوم.
+
 - بدأ زوج إضافي في نفس مضيف Java: ABORT حي قبل أول تحقق (يشترط Rejected وصفر writer/lease markers)، ثم ABORT بعد قراءة الجزء خارج lease (يشترط Quarantined بلا replay). حُدّد موضع القراءة بعد عينة lease الداخلية، ولا JNI داخل sample/lease. النتائج معلقة. unload/reload لم يُختبر بعد مع الحدث الحي.
 
 - **نجح الجمع الحي في المختبر Java-hosted:** حدث الجزء الأصلي عبر RoomSession/TLS/JNI ثم writer+lease/readback وتصادم hit→miss، exit0/1440إطارًا؛ ABORT فعلي بعد الكاتب عزل بلا إعادة، exit0/2280إطارًا. لا signals أو تحذيرات JNI التي يفحصها المشغل. المصدر العام المختبر `a091b5f` والمحول `55365c7`، والتغييرات الخاصة موثقة بالجلسة. لا هاتفين أو كاتب إنتاج مفعل. التالي ABORT قبل الكاتب وإلغاء بعد readback بالمحرك، ثم عمر/unload/concurrency قبل تفعيل محدد؛ لا APK تجميلي.

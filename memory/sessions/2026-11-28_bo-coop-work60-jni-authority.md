@@ -8,6 +8,8 @@
 
 #### تشغيل إضافي للإلغاء — معلق
 
+المحاولة الأولى pre-write: build50/50، exit0، >=1440إطارًا، بلا writer marker. فشل parser لأن `PROP_LIVE_JNI_TLS_EVENT_DELIVERED` غائب، و`PROP_LIVE_ABORT_BEFORE_WRITE_REJECTED` موجود مرة داخل سطر غير نصي لا يطابق allowlist. لا نجاح معتمد ولا post-readback run (توقف التسلسل). أُبقيت شروط parser نفسها، واستُبدلت علامتا delivered/rejected بـwrite syscall واحد مع newline وفحص طول الكتابة؛ لا يُقبل الخطأ باعتباره نجاحًا. بدأ rebuild ثم الزوج مجددًا. سبب اختلاط stdout غير محسوم؛ لا تُستنتج سلامة ذاكرة المحرك من تعديل وسيلة إخراج العلامة.
+
 أضيف `BO_PRIVATE_PROP_ABORT_BEFORE=1`: callback يرسل ABORT حقيقيًا عند أول فحص تفويض؛ يلزم Rejected بلا استدعاء الكاتب ويخرج exit0 بعلامة `PROP_LIVE_ABORT_BEFORE_WRITE_REJECTED`. المشغل يرفض وجود أي WRITE_LEASE_READBACK هنا، ولا يطلب تغير تصادم من عملية لم تُكتب.
 
 أضيف `BO_PRIVATE_PROP_ABORT_READBACK=1`: NativeIO يعد عينات الجزء بعد الكاتب، والعينة الأولى readback داخل lease، والثانية readback الخارجي في ApplyPart. callback التالي فقط يرسل ABORT؛ يلزم `PROP_LIVE_ABORT_AFTER_READBACK_QUARANTINED` وعزل بلا إعادة. لا JNI داخل SampleOriginalPart أو lease. بدأ rebuild PIC ثم الحالتان بالتتابع مع نفس غرفة/JVM والجزء الأصليين، والنتائج معلقة. اختبار عمر unload/reload مع حدث حي يبقى الخطوة التالية، لا يُستنتج من هذين الاختبارين.
