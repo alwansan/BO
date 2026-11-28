@@ -1,6 +1,8 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import struct
 import unittest
+from pathlib import Path
+import xml.etree.ElementTree as ET
 from runner import contains_package, png_size, require_emulator_fixture, select_target
 
 
@@ -39,6 +41,14 @@ class VisualRunnerTests(unittest.TestCase):
         self.assertEqual(select_target(xml, {"Start capture"}, {"org.bocoop.black.roomnet"}), (60, 50))
         self.assertIsNone(select_target(xml.replace("org.bocoop.black.roomnet", "foreign"),
                                         {"Start capture"}, {"org.bocoop.black.roomnet"}))
+
+    def test_document_provider_requires_saf_grants_and_no_network_permission(self):
+        root = ET.parse(Path(__file__).with_name("fixture-manifest.xml")).getroot()
+        android = "{http://schemas.android.com/apk/res/android}"
+        self.assertEqual(root.findall("uses-permission"), [])
+        provider = root.find("application/provider")
+        self.assertEqual(provider.get(android + "permission"), "android.permission.MANAGE_DOCUMENTS")
+        self.assertEqual(provider.get(android + "grantUriPermissions"), "true")
 
 
 if __name__ == "__main__":

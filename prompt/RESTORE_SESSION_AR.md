@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46165884207 وصلت شاشة سوداء؛ logcat يثبت SELinux رفضread/getattr لـISO المجهزroot بسياقstorage_file، لا دليلGPUعطل. أضيف DocumentsProvider اختباري read-only: run-as لappdebuggable ينشئISOداخله، ثم DocumentsUI/SAF يمنح القراءة للتطبيق ويستورد كالمعتاد. workflow الافتراضي الجديد بلاroot أوsetenforce/chcon.7tests وshell/YAMLنجحت؛ build/provider/runtime معلقة حتى الدفع.
+
 - بدأت [46165884207](https://github.com/alwansan/BO/actions/runs/46165884207) على `04feee7` مع اختيار Start capture؛ نجحت6 اختبارات وcollector جارٍ. نسخ ISO متحقق في التشغيل السابق، لكن لا رسوم أو image-open مثبتًا حتى نتيجة المحاولة.
 
 -46165247520 جهّزISO بنجاح وبصمة داخل emulator مطابقة؛5صور فعلية، الأخيرة capture-consent dialog وليس game screen. native-image-openfalse لذا فشل الاختبار بحق. أضيف نقرStart capture ضمن package الاختبار فقط، مع logsمشفرّة؛ اختبر وادفع ثم dispatch. الدليل الخاص `/tmp/opencode/bo-emulator-visual-46165247520-pzcouc8e/evidence/private`.

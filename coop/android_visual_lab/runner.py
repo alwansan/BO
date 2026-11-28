@@ -1,6 +1,7 @@
 """Bounded real-device visual inspection; raw evidence stays private/encrypted."""
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -119,7 +120,6 @@ def run(args):
                 adb("shell", "mkdir", "-p", destination)
             adb("shell", "test", "-d", destination)
             adb("push", str(args.iso.resolve()), destination + "/game.iso.part", timeout=300)
-            import hashlib
             with args.iso.open("rb") as stream:
                 digest = hashlib.file_digest(stream, "sha256").hexdigest()
             device_digest = adb("shell", "sha256sum", destination + "/game.iso.part",
@@ -129,6 +129,28 @@ def run(args):
             adb("shell", "mv", destination + "/game.iso.part", destination + "/game.iso")
             summary["emulator_iso_copy_verified"] = True
             adb("shell", "am", "force-stop", args.package)
+        elif args.iso_mode == "fixture-provider":
+            if not args.fixture_apk:
+                raise ValueError("Document fixture APK required")
+            helper = "org.bocoop.black.fixture"
+            adb("install", "-t", "-r", str(args.fixture_apk.resolve()), timeout=90)
+            adb("shell", "run-as", helper, "mkdir", "-p", "files")
+            # Debuggable fixture's own UID creates its own file. SAF then
+            # grants read access; no root, chcon or SELinux policy changes.
+            with args.iso.open("rb") as stream, (private / "provider-provision.txt").open("wb") as log:
+                result = subprocess.run(
+                    ["adb", "-s", args.serial, "shell", "-T",
+                     "run-as org.bocoop.black.fixture sh -c 'cat > files/game.iso'"],
+                    stdin=stream, stdout=log, stderr=log, timeout=300)
+            if result.returncode:
+                raise RuntimeError("Document fixture provisioning failed")
+            with args.iso.open("rb") as stream:
+                digest = hashlib.file_digest(stream, "sha256").hexdigest()
+            device_digest = adb("shell", "run-as", helper, "sha256sum", "files/game.iso",
+                                timeout=120).decode().split()[0]
+            if device_digest != digest:
+                raise ValueError("Document fixture ISO mismatch")
+            summary["document_provider_copy_verified"] = True
         else:
             adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
         adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
@@ -150,6 +172,11 @@ def run(args):
                 break
             elif tap(xml, {"game.iso"}, picker_packages):
                 summary["iso_filename_selected"] = True
+            elif args.iso_mode == "fixture-provider" and tap(xml, {"BLACK Lab ISO"}, picker_packages):
+                pass
+            elif args.iso_mode == "fixture-provider" and tap(
+                    xml, {"Show roots", "Show navigation drawer"}, picker_packages):
+                pass
             elif tap(xml, {"Downloads", "التنزيلات", "الملفات التي تم تنزيلها"},
                      picker_packages):
                 pass
@@ -167,6 +194,8 @@ def run(args):
         for step in range(3):
             time.sleep(25)
             xml = capture(f"03-runtime-{step:02d}")
+            if tap(xml, {"Start capture"}, {args.package}):
+                summary["diagnostic_capture_requested"] = True
         recording.wait(timeout=15)
         recording = None
         adb("pull", "/sdcard/bo-visual.mp4", str(private / "runtime.mp4"), check=False)
@@ -205,7 +234,8 @@ def run(args):
         if not summary["baseline_ready"] and not summary["error"]:
             summary["error"] = "BaselineNotReady"
         summary["saf_import_verified"] = bool(
-            args.iso_mode == "saf" and summary["iso_filename_selected"] and summary["baseline_ready"])
+            args.iso_mode in ("saf", "fixture-provider") and summary["iso_filename_selected"]
+            and summary["baseline_ready"])
         args.summary.write_text(json.dumps(summary, indent=2) + "\n")
         print(json.dumps(summary))
     return 1 if summary["error"] else 0
@@ -215,7 +245,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--serial", default="emulator-5554")
     parser.add_argument("--package", default="org.bocoop.black.roomnet")
-    parser.add_argument("--iso-mode", choices=("saf", "app-external"), default="saf")
+    parser.add_argument("--iso-mode", choices=("saf", "app-external", "fixture-provider"), default="saf")
+    parser.add_argument("--fixture-apk", type=Path)
     parser.add_argument("--emulator-root-fixture", action="store_true",
                         help="Explicitly allow adb root on disposable emulator only for data provisioning")
     for name in ("apk", "iso", "private", "summary"):

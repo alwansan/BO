@@ -4678,7 +4678,18 @@
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
     "runtimeRunId": 46165884207,
     "runtimeSourceRevision": "04feee7",
-    "runtimeStatusLastObserved": "in_progress_capture_consent_handled",
+    "runtimeStatusLastObserved": "failed_selinux_denied_root_created_iso",
+    "captureEnabledResult": {
+      "runId": 46165884207,
+      "isoDeviceHashVerified": true,
+      "captureConsentHandled": true,
+      "finalPixels": "black screen",
+      "nativeImageOpened": false,
+      "causeObserved": "SELinux denied game.iso read/getattr, target storage_file context after root provisioning"
+    },
+    "safFixtureProviderImplemented": true,
+    "safProviderTestsPassedLocally": 7,
+    "safProviderAndroidCompilePending": true,
     "visualRunnerLatestTestsPassed": 6,
     "debugFixtureFirstResult": {
       "runId": 46165247520,

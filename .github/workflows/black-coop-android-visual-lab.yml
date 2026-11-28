@@ -16,11 +16,11 @@ on:
         default: d4abb1583c283d55a24322dce41a686fdcbd9b301d8eac263299c459555677d7
         type: string
       iso_mode:
-        description: app-external provisions supported assets path; saf tests picker
+        description: Read-only SAF fixture provider, or previous provisioning modes
         required: true
-        default: app-external
+        default: fixture-provider
         type: choice
-        options: [app-external, saf]
+        options: [fixture-provider, app-external, saf]
 permissions:
   contents: read
   actions: read
@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 35
     env:
-      ISO_MODE: ${{ inputs.iso_mode || 'app-external' }}
+      ISO_MODE: ${{ inputs.iso_mode || 'fixture-provider' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -95,6 +95,8 @@ jobs:
         run: |
           test -c /dev/kvm
           sudo chmod a+rw /dev/kvm
+      - name: Build disposable read-only SAF document provider
+        run: bash coop/android_visual_lab/build_fixture.sh "$RUNNER_TEMP/black-visual/fixture.apk"
       - name: Real Android pixels, import and encrypted diagnostics
         uses: reactivecircus/android-emulator-runner@v2
         with:
@@ -107,7 +109,7 @@ jobs:
           disable-animations: true
           script: |
             mkdir -p "$RUNNER_TEMP/black-visual"
-            python3 coop/android_visual_lab/runner.py --apk "$RUNNER_TEMP/black-visual/test.apk" --iso "$RUNNER_TEMP/black-visual/game.iso" --iso-mode "$ISO_MODE" --emulator-root-fixture --private "$RUNNER_TEMP/black-visual/raw" --summary "$RUNNER_TEMP/black-visual/summary.json"
+            python3 coop/android_visual_lab/runner.py --apk "$RUNNER_TEMP/black-visual/test.apk" --iso "$RUNNER_TEMP/black-visual/game.iso" --iso-mode "$ISO_MODE" --fixture-apk "$RUNNER_TEMP/black-visual/fixture.apk" --private "$RUNNER_TEMP/black-visual/raw" --summary "$RUNNER_TEMP/black-visual/summary.json"
       - name: Encrypt private evidence even after failure
         if: always()
         shell: bash

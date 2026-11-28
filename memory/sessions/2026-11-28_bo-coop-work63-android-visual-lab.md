@@ -2,6 +2,12 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+المحاولة46165884207: ISOcopy/checksum وStart capture نجحا، لكن03-runtime-02 صورةسوداء. logcat الأصلي يصرح no-game-files ويتكرر AVC SELinux denied read/getattr لـgame.iso بسياقstorage_file؛ لا FATAL Java أوUnsatisfiedLinkError أوVK_ERROR في الفحص المحدد. هذا فشل fixtureprovisioning لا GPUتشخيص، ولا تُعطلSELinux.
+
+أضيف مزود مستندات Java مستقل read-only بلاnetworkpermissions وبصلاحيةMANAGE_DOCUMENTS وgrantUriPermissions. debugfixtureAPK مخصص لاختبارSAF؛ يُملأملفISOفيprivatefilesباستعمالrun-as/ADBstdinبشكلbinary، ويُراجعSHAداخلUIDالfixture. DocumentsUIيعرضBLACK Lab ISO ثمgame.iso، ويمنحoriginalAPKالقراءة ثمGameImporterالأصليينسخإلىمجلدهبالسياقالصحيح. لا تعديلAPK الأصلي أوpermissions أوsetenforce/chcon، وworkflowلايطلبrootافتراضيًا الآن. UIloopيجربproviderrootوShow roots استنادًا لعناصرDocs، ويعالجStart capture أيضًا أثناءانتظارنسخISO.
+
+نجحت7Python tests وفحصmanifest/shell/YAML، ولا Android SDKمحليلتجميعprovider؛ CI buildخطوةمستقلةقبلemulator. runtime/buildمعلقان قبلالدفع. الصور/logs الجديدةتظلCMSمشفرّة.
+
 بدأ46165884207 على `04feee7` بعد نجاح6 اختبارات؛ dispatch204. collector ينتظر إلى `/tmp/opencode/bo-emulator-visual-46165884207-*/evidence/private`. الجديد يعالج نافذة الموافقة المثبتة بالصورة ولا يفترض إقلاعًا. انتظر إشعار الاكتمال ثم راجع الصور والسجلات قبل محاكيين.
 
 المحاولة46165247520: نجح debug fixture ونسخISO/checksum في الجهاز، app process حاضر والمنتقي غيرموجود. خمس صور؛ راجعت03-runtime-02.png فوجدت capture-consent dialog بـStart capture/Play without capture، لا اللعبة. native_image_openedfalse/ baselinefalse وworkflowfailure صحيحان. لا تشخيصGPU من هذه الشاشة. أضيف اختيارStart capture داخل packageالاختبار فقط استنادًا للصورة الفعلية وإذن المالك لجمعlogs؛ تبقىrawexportsمشفرّة. اختباررفضforeignpackageأضيف. لا runtime جديد حتىdispatch.

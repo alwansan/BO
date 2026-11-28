@@ -18,6 +18,8 @@
 
 ## حدود وخطوات
 
+**المسار الافتراضي الأحدث:** `fixture-provider`، لا root. تجربة46165884207 أثبتت أن ISO المجهزroot غير مقروء للتطبيق بسبب سياقSELinuxstorage_file؛ لم تُغيّر السياسة. مزودDocumentsProviderاختباريread-only يُثبّت كـAPKdebuggableمستقل، وينشئrun-asالISOداخلملفاتهالخاصةويتحققSHA؛ ثم يختارهالتطبيقعبرSAFويستوردبنفسه. هذا يختبرgrants/importالحقيقيينمنمصدرfixture، دونتغييرAPKاللعبة. أوضاعapp-external/rootتبقىلإعادةتشخيصالنتائجالقديمةوليستطريقةقبولأذونات.
+
 في46165247520 نجح تجهيزISO وبصمته على الجهاز، لكن التطبيق بقي في نافذة موافقة التشخيص. runner يختار الآنStart capture داخل packageالاختبار فقط بناء على مراجعة الصورة؛ إذن المالك لجمعتشخيص المحاكي متوفر، وكلrawlogs/probeتبقىمشفرّة. لا تُسجل نافذة الموافقة كرسومات لعبة.
 
 ملاحظة scoped storage: محاولتا shell provisioning قبل/بعدlaunch فشلتا قبلISO. workflow يستخدم الآن `--emulator-root-fixture` لتجهيز بيانات محاكي Google APIs userdebug المملوك للاختبار فقط؛ يرفض serial غيرemulator أوro.kernel.qemuغير1 قبل طلبroot، ويتحققid0. هذا لا يختبر أذونات هاتف حقيقي أوSAF ولا يغير التطبيق؛ تُسجل صفةfixtureفيsummary.

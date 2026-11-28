@@ -1,0 +1,13 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.bocoop.black.fixture">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="30"/>
+    <application android:label="BLACK Lab ISO" android:debuggable="true" android:allowBackup="false">
+        <provider android:name=".FixtureDocumentsProvider"
+            android:authorities="org.bocoop.black.fixture.documents"
+            android:exported="true" android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS">
+            <intent-filter>
+                <action android:name="android.content.action.DOCUMENTS_PROVIDER"/>
+            </intent-filter>
+        </provider>
+    </application>
+</manifest>
