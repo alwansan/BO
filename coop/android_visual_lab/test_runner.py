@@ -1,0 +1,27 @@
+# Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+import struct
+import unittest
+from runner import png_size, select_target
+
+
+class VisualRunnerTests(unittest.TestCase):
+    def test_png_requires_actual_signature_and_bounded_dimensions(self):
+        image = b"\x89PNG\r\n\x1a\n" + b"\0\0\0\rIHDR" + struct.pack(">II", 1280, 720)
+        self.assertEqual(png_size(image), (1280, 720))
+        for bad in (b"adb failed", image[:20], image[:16] + struct.pack(">II", 0, 720)):
+            with self.assertRaises(ValueError):
+                png_size(bad)
+
+    def test_foreign_package_never_tapped(self):
+        xml = '<hierarchy><node package="foreign" text="game.iso" bounds="[1,2][3,4]"/></hierarchy>'
+        self.assertIsNone(select_target(xml, {"game.iso"}, {"com.android.documentsui"}))
+
+    def test_only_valid_named_target(self):
+        xml = '<hierarchy><node package="picker" text="game.iso" bounds="[10,20][30,40]"/></hierarchy>'
+        self.assertEqual(select_target(xml, {"game.iso"}, {"picker"}), (20, 30))
+        self.assertIsNone(select_target(xml.replace("[10,20][30,40]", "[30,40][10,20]"),
+                                        {"game.iso"}, {"picker"}))
+
+
+if __name__ == "__main__":
+    unittest.main()

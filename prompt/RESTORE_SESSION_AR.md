@@ -1,4 +1,12 @@
+## آخر تحديث Work63 (2026-11-28)
+
+- المالك طلب Android emulator visual QA كمرجع CP run46155351614. أضيف workflow يدوي مع ISO verified من المسار المحدد وAPK مشفر محدد الهوية وصور/فيديو/logs مشفرة؛3tests وYAML/bash والسياسة نجحت. لم يعمل emulator بعد؛ جهّز secret ثم dispatch وراجع الصور الفعلية، ثم محاكيين إن أمكن. preview baseline ليس قبولًا، وABORT Work62 الأخير timeout ولم ينجح. [الاستئناف](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-11-28_bo-coop-work63-android-visual-lab.md).
+
 ## آخر تحديث Work62 (2026-11-28)
+
+- بدأ ABORT للمحول المدمج نفسه: قبل الكاتب يشترط part sample ثابتًا وinbox retained بلا poison؛ بعد readback يُلغى TLS عند فحص التفويض الرابع ويشترط poison مع صحة/collision اللاحقة. النتائج معلقة؛ لا تستعر نجاح ABORT من helper القديم.
+
+- نجح runtime للمحول المدمج نفسه بعد async fixture: exit0/1800إطارًا، real native scene تأهل، inbox1→0 بلا poison وتصادم hit→miss. SHA `58591da52e4fbc042236d0a8e204dc7937554d36868e2492e4a223e7f6079a00`. المصدر الإنتاجي ما زالdefault0، وguest chronology fixture معلنة. التالي ABORT/reload للمحول نفسه وتحقق Android platform logs؛ لا APK هاتفين بعد.
 
 - trace تأهيل المشهد: timeout124/3420إطارًا، core/stream/player ثابتة لكن resource pair انتهى قبل look-source match. fixture TLS المتزامن مشتبه بتأخير الإطارات، غير محسوم. حُوّل integrated fixture إلى advance بين الإطارات وwarm crypto/class قبل engine start؛ لا تغيير freshness/guards. strict Java ثم runtime معلقان.
 

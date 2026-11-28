@@ -20,7 +20,7 @@
     "baselineTag": "v1.5.0",
     "baselineSha": "f3754d6985a8c35204e7df071546e586b10f1806"
   },
-  "lastSession": "memory/sessions/2026-11-28_bo-coop-work62-optin-part-adapter.md",
+  "lastSession": "memory/sessions/2026-11-28_bo-coop-work63-android-visual-lab.md",
   "accepted": {
     "NET_001": {
       "status": "pass_loopback_only",
@@ -4670,6 +4670,17 @@
     "acceptanceApk": false,
     "next": "trace the original objective writer and its UI readback in the Android campaign, then verify scoped guest effect and APK diagnostics before activation"
   },
+  "workBatch63": {
+    "date": "2026-11-28",
+    "session": "memory/sessions/2026-11-28_bo-coop-work63-android-visual-lab.md",
+    "emulatorVisualWorkflowImplemented": true,
+    "runnerUnitTestsPassed": 3,
+    "yamlShellAndEncryptedArtifactPolicyPassed": true,
+    "runtimeRunId": null,
+    "runtimeVerified": false,
+    "twoEmulatorsVerified": false,
+    "next": "Provision private CMS secret, dispatch one-emulator baseline, decrypt and inspect actual pixels/logs. Preserve baseline-versus-current source distinction."
+  },
   "workBatch62": {
     "date": "2026-11-28",
     "session": "memory/sessions/2026-11-28_bo-coop-work62-optin-part-adapter.md",
@@ -4684,14 +4695,25 @@
     "metadataCalibrationTestPassed": true,
     "initialSourceFixtureErrorFixed": "New assertions referenced post_frame before assignment; moved after staged header read and restarted full validation.",
     "actualAndroidActivityPartApplyVerified": false,
-    "exactIntegratedAdapterNativeTrialPending": true,
+    "exactIntegratedAdapterNativeTrialPending": false,
+    "exactIntegratedAdapterAbortPairPending": false,
+    "exactIntegratedAdapterAbortPairResult": "First run timeout124 >=7080 frames without markers; post-readback skipped. Not accepted. Owner steered work to actual Android emulator visual QA.",
     "integratedAdapterFirstRuntimeResult": "Build50/50; exit164 >=780 frames, TLS event delivered but integrated apply marker absent. Failure stage unresolved; added four bounded checkpoints for inbox and native scene freshness, retry pending. No gate relaxed.",
     "integratedAdapterDiagnosticResult": "Build50/50, exit164 >=780 frames. Checkpoints show inbox1/not poisoned but native source Read=false/current=false before and after apply; no source scene readiness at test time.",
     "integratedAdapterTimingRetry": "Warm/cache test TLS Activity first, return to real frame sampling, wait for actual OriginalModHumanScenes readable/current before geometry/event; refresh Java source witness timestamps in prepare. No native scene-store injection or production guard relaxation. Retry pending.",
     "integratedAdapterTimingResult": "Build50/50, timeout124 >=5220 frames; no geometry/event after waiting for native scene readiness. Native qualification remains unresolved, not merely TLS setup delay.",
-    "integratedSceneQualificationTracePending": true,
+    "integratedSceneQualificationTracePending": false,
     "integratedSceneTraceResult": "Timeout124 >=3420 frames; scene-readback1: [1,1,1,0,0,0], later [1,0,1,1,0,0]. Original player/core-stream stable, resource pair no longer valid and final source-match absent.",
-    "integratedAsyncFixtureRetryPending": true,
+    "integratedAsyncFixtureRetryPending": false,
+    "exactIntegratedAdapterNativeResult": {
+      "exit": 0, "minimumFrames": 1800, "signals": [],
+      "realNativeSceneSourceQualified": true,
+      "tlsEventConsumedWithoutPoison": true,
+      "originalPartCollisionHitToMissVerified": true,
+      "productionAdapterBodySha256": "c62875853a74a6777e2bb6a0b03a79e796ad6650c9f3b67f1fc1b3e827a3eedc",
+      "markerSha256": "58591da52e4fbc042236d0a8e204dc7937554d36868e2492e4a223e7f6079a00",
+      "limit": "Java-hosted original-engine lab; guest launch-match chronology is fixture-seeded, not Android Activity/two-phone proof."
+    },
     "integratedTrialScope": "Original game memory/writer and live JNI/TLS; guest launch-match gate explicitly fixture-seeded from observed scene, not real frontend room chronology or Android Activity.",
     "next": "Check source tests and both Android syntax modes, fix failures, then verify exact opt-in staged adapter in native runtime before any APK device candidate."
   },

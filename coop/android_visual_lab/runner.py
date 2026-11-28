@@ -1,0 +1,153 @@
+"""Bounded real-device visual inspection; raw evidence stays private/encrypted."""
+# Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+import argparse
+import json
+from pathlib import Path
+import re
+import struct
+import subprocess
+import time
+import xml.etree.ElementTree as ET
+
+
+def png_size(data):
+    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        raise ValueError("Invalid screencap")
+    width, height = struct.unpack(">II", data[16:24])
+    if not (1 <= width <= 8192 and 1 <= height <= 8192):
+        raise ValueError("Invalid screencap dimensions")
+    return width, height
+
+
+def select_target(xml, labels, packages):
+    """Never tap foreign windows or guessed coordinates."""
+    for node in ET.fromstring(xml).iter("node"):
+        if node.get("package") not in packages:
+            continue
+        if not {node.get("text", ""), node.get("content-desc", "")}.intersection(labels):
+            continue
+        match = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", node.get("bounds", ""))
+        if not match:
+            continue
+        x1, y1, x2, y2 = map(int, match.groups())
+        if 0 <= x1 < x2 <= 8192 and 0 <= y1 < y2 <= 8192:
+            return (x1 + x2) // 2, (y1 + y2) // 2
+    return None
+
+
+def run(args):
+    private = args.private.resolve()
+    private.mkdir(parents=True, exist_ok=False)
+    summary = {"scope": "one-emulator visual baseline, not shared gameplay",
+               "screenshots": [], "apk_installed": False, "launch_requested": False,
+               "iso_filename_selected": False, "gameplay_verified": False,
+               "error": None}
+
+    def adb(*command, timeout=45, check=True):
+        result = subprocess.run(["adb", "-s", args.serial, *command],
+                                capture_output=True, timeout=timeout, check=False)
+        if check and result.returncode:
+            with (private / "adb-errors.txt").open("ab") as stream:
+                stream.write(result.stdout + result.stderr + b"\n")
+            raise RuntimeError("ADB operation failed; inspect encrypted evidence")
+        return result.stdout + (b"" if result.returncode == 0 else result.stderr)
+
+    def capture(name):
+        image = adb("exec-out", "screencap", "-p")
+        width, height = png_size(image)
+        (private / (name + ".png")).write_bytes(image)
+        summary["screenshots"].append({"name": name, "width": width, "height": height})
+        adb("shell", "uiautomator", "dump", "/sdcard/bo-visual-window.xml", check=False)
+        xml = adb("exec-out", "cat", "/sdcard/bo-visual-window.xml", check=False)
+        (private / (name + ".xml")).write_bytes(xml)
+        return xml
+
+    def tap(xml, labels, packages):
+        try:
+            target = select_target(xml, labels, packages)
+        except ET.ParseError:
+            return False
+        if target:
+            adb("shell", "input", "tap", *map(str, target))
+            return True
+        return False
+
+    recording = None
+    try:
+        adb("logcat", "-c")
+        summary["emulator_abis"] = adb("shell", "getprop", "ro.product.cpu.abilist").decode().strip()
+        summary["native_bridge"] = adb("shell", "getprop", "ro.dalvik.vm.native.bridge").decode().strip()
+        # ISO is copied into a disposable emulator only, never an artifact.
+        adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
+        adb("install", "-r", str(args.apk.resolve()), timeout=180)
+        summary["apk_installed"] = True
+        activity = adb("shell", "cmd", "package", "resolve-activity", "--brief",
+                       args.package).decode().strip().splitlines()[-1]
+        if not re.fullmatch(re.escape(args.package) + r"/[A-Za-z0-9_.$]+", activity):
+            raise ValueError("Unexpected launcher")
+        adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
+        summary["launch_requested"] = True
+        time.sleep(5)
+        xml = capture("01-launch")
+        permission_packages = {"com.android.permissioncontroller",
+                               "com.google.android.permissioncontroller"}
+        picker_packages = {"com.android.documentsui", "com.google.android.documentsui"}
+        for step in range(10):
+            if tap(xml, {"Allow", "While using the app", "السماح", "أثناء استخدام التطبيق"},
+                   permission_packages):
+                pass
+            elif tap(xml, {"game.iso"}, picker_packages):
+                summary["iso_filename_selected"] = True
+            elif tap(xml, {"Downloads", "التنزيلات", "الملفات التي تم تنزيلها"},
+                     picker_packages):
+                pass
+            elif tap(xml, {"Choose ISO", "Select ISO", "Select game files", "Browse",
+                           "Choose game files", "Open", "اختيار ملف", "فتح"},
+                     {args.package}):
+                pass
+            else:
+                break
+            time.sleep(3)
+            xml = capture(f"02-import-{step:02d}")
+        recording = subprocess.Popen(
+            ["adb", "-s", args.serial, "shell", "screenrecord", "--time-limit", "60",
+             "/sdcard/bo-visual.mp4"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for step in range(3):
+            time.sleep(25)
+            capture(f"03-runtime-{step:02d}")
+        recording.wait(timeout=15)
+        recording = None
+        adb("pull", "/sdcard/bo-visual.mp4", str(private / "runtime.mp4"), check=False)
+        summary["app_process_present"] = bool(adb("shell", "pidof", args.package, check=False).strip())
+    except Exception as error:
+        summary["error"] = type(error).__name__
+    finally:
+        if recording is not None:
+            recording.terminate()
+            recording.wait(timeout=10)
+        for name, command in {
+            "logcat.txt": ("logcat", "-d"),
+            "crash.txt": ("logcat", "-d", "-b", "crash"),
+            "anr.txt": ("shell", "dumpsys", "activity", "lastanr"),
+        }.items():
+            try:
+                (private / name).write_bytes(adb(*command, check=False))
+            except (OSError, subprocess.TimeoutExpired):
+                summary["diagnostic_capture_incomplete"] = True
+        try:
+            adb("pull", "/sdcard/Download/Games/cl/black log/logs",
+                str(private / "automatic-logs"), check=False)
+        except (OSError, subprocess.TimeoutExpired):
+            summary["automatic_log_pull_incomplete"] = True
+        args.summary.write_text(json.dumps(summary, indent=2) + "\n")
+        print(json.dumps(summary))
+    return 1 if summary["error"] else 0
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--serial", default="emulator-5554")
+    parser.add_argument("--package", default="org.bocoop.black.roomnet")
+    for name in ("apk", "iso", "private", "summary"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    raise SystemExit(run(parser.parse_args()))

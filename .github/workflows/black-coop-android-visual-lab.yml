@@ -1,0 +1,127 @@
+name: BLACK encrypted real Android visual lab
+on:
+  workflow_dispatch:
+    inputs:
+      apk_run:
+        description: Successful encrypted APK build run (baseline, not acceptance)
+        required: true
+        default: '46093543219'
+        type: string
+      apk_sha256:
+        description: Exact decrypted APK SHA256
+        required: true
+        default: d4abb1583c283d55a24322dce41a686fdcbd9b301d8eac263299c459555677d7
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: black-android-visual-lab
+  cancel-in-progress: false
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /coop/
+            /BLACK_FILE_MANIFEST.json
+            /BLACK-Arabic/assets/bundle/game.iso/
+          persist-credentials: false
+          lfs: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Check visual runner before owner-data processing
+        run: python3 -m unittest discover -s coop/android_visual_lab -v
+      - uses: actions/download-artifact@v4
+        with:
+          name: black-coop-experimental-android-arm64-encrypted
+          run-id: ${{ inputs.apk_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/encrypted-apk
+      - name: Restore and verify private inputs
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+          EXPECTED_APK: ${{ inputs.apk_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$PRIVATE_KEY"
+          [[ "$EXPECTED_APK" =~ ^[a-f0-9]{64}$ ]]
+          umask 077
+          mkdir -p "$RUNNER_TEMP/black-visual"
+          printf '%s\n' "$PRIVATE_KEY" > "$RUNNER_TEMP/black-visual/key.pem"
+          openssl cms -decrypt -binary -inform DER \
+            -in "$RUNNER_TEMP/encrypted-apk/BLACK-Android-Coop-Experimental.zip.cms" \
+            -inkey "$RUNNER_TEMP/black-visual/key.pem" -out "$RUNNER_TEMP/black-visual/apk.zip"
+          python3 - <<'PY'
+          import hashlib,json,os,pathlib,sys,zipfile
+          root=pathlib.Path.cwd()
+          work=pathlib.Path(os.environ['RUNNER_TEMP'])/'black-visual'
+          with zipfile.ZipFile(work/'apk.zip') as archive:
+              names=[n for n in archive.namelist() if n.endswith('.apk')]
+              if len(names)!=1: raise ValueError('Expected exactly one APK')
+              data=archive.read(names[0])
+          if hashlib.sha256(data).hexdigest()!=os.environ['EXPECTED_APK']:
+              raise ValueError('APK identity mismatch')
+          (work/'test.apk').write_bytes(data)
+          sys.path.insert(0,str(root/'coop'))
+          from source_audit import restore,ISO,xbe_from_iso
+          records=json.loads((root/'BLACK_FILE_MANIFEST.json').read_text())['files']
+          record=dict(next(r for r in records if r['path']==ISO))
+          record['parts']=[n.replace('BLACK-Arabic_src/','BLACK-Arabic/',1) for n in record['parts']]
+          restore(root,record,work/'game.iso')
+          if xbe_from_iso(work/'game.iso')['sha1']!='c5bfed25449c8212d7a976f15246e87ead57713f':
+              raise ValueError('Owner image mismatch')
+          print('PRIVATE_APK_AND_ISO_IDENTITIES_VERIFIED')
+          PY
+      - name: Enable emulator acceleration
+        run: |
+          test -c /dev/kvm
+          sudo chmod a+rw /dev/kvm
+      - name: Real Android pixels, import and encrypted diagnostics
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -memory 3072 -cores 2 -partition-size 8192
+          disable-animations: true
+          script: |
+            mkdir -p "$RUNNER_TEMP/black-visual"
+            python3 coop/android_visual_lab/runner.py --apk "$RUNNER_TEMP/black-visual/test.apk" --iso "$RUNNER_TEMP/black-visual/game.iso" --private "$RUNNER_TEMP/black-visual/raw" --summary "$RUNNER_TEMP/black-visual/summary.json"
+      - name: Encrypt private evidence even after failure
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/black-visual"
+          if [[ -d "$work/raw" && -s "$work/key.pem" ]]; then
+            openssl req -new -x509 -key "$work/key.pem" -subj /CN=BLACK-Private-Visual-Lab \
+              -days 1 -out "$work/recipient.pem" >/dev/null 2>&1
+            tar -czf "$work/evidence.tar.gz" -C "$work/raw" .
+            openssl cms -encrypt -binary -aes-256-gcm -in "$work/evidence.tar.gz" \
+              -outform DER -out "$work/evidence.tar.gz.cms" "$work/recipient.pem"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: black-visual-private-encrypted
+          retention-days: 7
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/black-visual/evidence.tar.gz.cms
+            ${{ runner.temp }}/black-visual/summary.json
+      - name: Remove private runner material
+        if: always()
+        shell: bash
+        run: |
+          work="$RUNNER_TEMP/black-visual"
+          rm -f "$work/key.pem" "$work/recipient.pem" "$work/test.apk" "$work/apk.zip" "$work/game.iso" "$work/evidence.tar.gz"

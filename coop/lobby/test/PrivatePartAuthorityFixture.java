@@ -9,6 +9,8 @@ public final class PrivatePartAuthorityFixture {
  private final RoomSession host=RoomSession.create(),guest=RoomSession.create();
  private RoomStoryWire.Ticket ticket;
  private int phase;
+ private int abortAfterChecks;
+ public void armAbort(int checks){require(checks>0);abortAfterChecks=checks;}
  private static SSLContext cachedTls;
  private static byte[] cachedPin;
  public static void warm()throws Exception{
@@ -85,8 +87,9 @@ public final class PrivatePartAuthorityFixture {
   System.arraycopy(received[0],0,out,6,14);
   return out;
  }
- public boolean coopOriginalHostObjectScopeCurrent(int[] scope,int sequence){
+ public boolean coopOriginalHostObjectScopeCurrent(int[] scope,int sequence)throws Exception{
   if(scope==null||scope.length!=9)return false;
+  if(abortAfterChecks>0&&--abortAfterChecks==0)abort();
   guest.observeOriginalStageIdentityFromGameThread(1,0,1);
   return guest.isOriginalHostObjectScopeCurrentFromGameThread(scope[0],scope[1],scope[2],
    scope[3],scope[4],((long)scope[5]<<32)|(scope[6]&0xffffffffL),scope[7],scope[8],sequence);

@@ -4,6 +4,12 @@
 
 ## تشغيل المحول نفسه — معلق
 
+- بعد نجاح المطابق بدأ زوج ABORT لنفس الدالة المدمجة: قبل الاستدعاء تُلغى تذكرة TLS ويشترط Pending1/Poisonedfalse وتطابق sample الجزء كاملًا؛ بعد readback fixture `armAbort(4)` يلغي TLS عند فحص التفويض الرابع داخل ApplyNext ويشترط Poisonedtrue ثم فحوص الصحة/التصادم الأصلية. أداة runner تميز علامتي integrated عن البديل القديم. strict Java ثم build/run بالتتابع جارٍ؛ النتائج معلقة.
+
+**نجح المسار المدمج نفسه:** strict Java/PIC build50/50، exit0/minimum_frames1800/signals[]. STOCK_SCENE_READBACK تقدم `[1,1,1,0,0,0]→[1,1,1,1,1,0]→[1,1,1,1,1,1]` وretained-past-file-window. بعد TLS delivered، checkpoints1..4 أثبتت source-readable/current1/1، inbox0→1→0 وpoison0، ثم `INTEGRATED_ANDROID_PART_ADAPTER_APPLIED` والتحقق الختامي scope/collision hit→miss. SHA256 العلامات `58591da52e4fbc042236d0a8e204dc7937554d36868e2492e4a223e7f6079a00`.
+
+دالة المصدر المجهزة مطابقة لجسم ApplyOriginalGuestPartOnFrame العام (SHA256 `c62875853a74a6777e2bb6a0b03a79e796ad6650c9f3b67f1fc1b3e827a3eedc`). مصدر المشهد native حقيقي ولم يُحقن؛ async fixture سمحت له بالتأهل دون تغيير شروطه. GuestLaunchMatch chronology ما زالت seed مختبريًا، وليست original frontend/Activity حية. لا قبول هاتفين أو APK، والافتراضي معطل. التالي ABORT/reload للمحول ذاته، لا استعارة نتائج البديل القديم.
+
 - نتيجة trace: timeout124/minimum_frames3420؛ STOCK_SCENE_READBACK أولًا `[1,1,1,0,0,0]` ثم `[1,0,1,1,0,0]` مرتين: episode/core-stream/player stability موجودة، resource pair لم يبق صالحًا قبل source-match النهائي. لا تثبت أن TLS هو السبب الوحيد.
 - غُيّر fixture في integrated mode فقط إلى state machine `advance()` بين الإطارات (host→join→ticket→attest→commit) بدل انتظار sockets داخل constructor. crypto/keystore/class warming قبل engine main على Java launcher thread، ثم RoomSession bind/advance على خيط اللعبة. لا تعديل أوقات freshness أو native source gates. السلوك القديم غير integrated محفوظ.
 - بدأ strict Java compile ثم PIC rebuild/runtime بهذه التجهيزات؛ النتيجة معلقة. frontend chronology و30observations للضيف ما زالا fixture معلنة، ولا APK أو shared world.
