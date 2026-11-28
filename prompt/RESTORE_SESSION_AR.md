@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- نجح shared link بـPIC للوحدات50 exit0. أضيف JNI entry في private-jni.cpp يأخذ JVM القائمة من env ثم يشغّل main؛ pump يهيئ fixture فقط ولا ينشئ JVM ثانية. أضيف تشغيل Java-hosted إلى private-collision-run.py، وبدأ rebuild+المطابق ثم ABORT بالتتابع مع -Xcheck:jni. النتيجة معلقة؛ لا runtime ناجح قبل المخرجات.
+
 - shared link فشل بتشخيص non-PIC في كائنات المضيف، قبل التشغيل. بدأ بناء `-fPIC` في `host-pic` مستقل، دون حذف/تغيير `host` أو `gen`. النتيجة معلقة؛ قد تحتاج generated objects أيضًا PIC إذا رفضها الرابط. حُضر `PrivateEngineLauncher.java` الخاص؛ native entry وإعادة استخدام JVM القائمة لم يُوصلا بعد.
 
 - SerialGC لم يصلح تهيئة JVM المضمن: exit-6/1620إطارًا، SIGSEGV داخل JNI_CreateJavaVM قبل الحدث؛ ABORT لم يعمل. بدأ مسار Java-hosted (كما التطبيق) بفحص ربط المحرك كمكتبة shared مع قائمة الكائنات50 الصحيحة؛ النتيجة معلقة. لا تعتبر نجاح ربط لاحق نجاح JNI/runtime. التالي launcher من Java يستعمل JVM الموجودة بدل إنشاء ثانية.
