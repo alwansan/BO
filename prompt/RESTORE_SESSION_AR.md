@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46186936229](https://github.com/alwansan/BO/actions/runs/46186936229) علىd4e81eaبعد23tests؛ collectorجارٍ. التاليmission-setupOCRوعاديثمشاشةالتحميل/المرحلة؛ لاgameplayمنsuccessworkflowفقط.
+
 -**46185917507على59aa1eeنجحإلىقائمةالصعوبة:** راجعت03runtime07اختيارمستوىالصعوبة/عادي؛ title/intro/menu/بدءالمهمةتحققتمتتابعة. أضيفاختيارعاديبـOCRعنوانالصعوبة+labelوحيد،6pollsمحدودةلاخياراتعشوائية. التاليشاشةالتحميل/المهمة؛ لاstageأولعبمشتركمثبت.
 
 - بدأت [46185917507](https://github.com/alwansan/BO/actions/runs/46185917507) على59aa1eeبعد22tests؛ collectorجارٍ. التاليمرحلتاسkipثمtitle/menu/بدءالمهمة، لامهمةأولعبمشتركمثبت.
