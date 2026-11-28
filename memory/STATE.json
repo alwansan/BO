@@ -4676,9 +4676,9 @@
     "emulatorVisualWorkflowImplemented": true,
     "runnerUnitTestsPassed": 3,
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
-    "runtimeRunId": 46167485194,
-    "runtimeSourceRevision": "9520378",
-    "runtimeStatusLastObserved": "failed_document_not_opened_after_enter",
+    "runtimeRunId": 46168284489,
+    "runtimeSourceRevision": "f39d476",
+    "runtimeStatusLastObserved": "in_progress_self_targeted_ui_automation",
     "pickerActivationResult": {
       "runId": 46167485194,
       "providerOpenCallsObserved": 0,

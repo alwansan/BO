@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46168284489 على `f39d476` بعد8tests وshell-check ناجحين وdispatch204. collector إلى `/tmp/opencode/bo-emulator-visual-46168284489-*/evidence/private`؛ Androidcompile/runtime للمكوّن الجديد لم يصدر بعد. راجع document-input*.txt وREAD_ONLY_DOCUMENT_OPEN والصور الفعلية.
+
 المحاولة46167485194: ملفproviderمتاح لكنtap/ENTERلميفعّلاه، providerREAD_ONLY_DOCUMENT_OPEN0 وBlackImport0. inputviewport1080×1920/orientation0 وwindowfocusDocumentsUI؛ لا evidenceلخللدوران. AVCالمفحوصلميتضمنرفضحقنinput، فلا تُنسبالمشكلةلذلك.
 
 أضيف FixtureUiInstrumentation إلىhelperAPK ويستهدفنفسpackageفقط، يستخدمUiAutomationالقياسي للوصوللنودgame.iso داخلDocumentsUI، ثمnearestitem_root الحقيقي بدلlabel bounds، ويحقنtouchgestureزوجًا متقاربًا؛ بعدالأوليتأكدمنبقاءالمستندقبلالثاني كيلايلمساللعبة. privateinstrumentationoutputيقولgesture-injected-not-import-proofفقط. buildfixtureيشملclassالجديد؛ موافقةSAFوشروطnativeopenوالصورلازالتضرورية. SDKcompile/runtimeالتاليانمعلقان.
