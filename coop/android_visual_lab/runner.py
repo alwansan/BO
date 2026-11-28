@@ -262,6 +262,9 @@ def run(args):
         summary["saf_import_verified"] = bool(
             args.iso_mode in ("saf", "fixture-provider") and summary["iso_filename_selected"]
             and summary["baseline_ready"])
+        summary["saf_native_image_read_observed"] = bool(
+            args.iso_mode in ("saf", "fixture-provider")
+            and summary["iso_filename_selected"] and summary["native_image_opened"])
         args.summary.write_text(json.dumps(summary, indent=2) + "\n")
         print(json.dumps(summary))
     return 1 if summary["error"] else 0

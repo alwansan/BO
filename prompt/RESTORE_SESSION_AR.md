@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+-46171647730على13ba475حققSAF→nativeGame:image/574filesوبصمةXBEالأصلية. ثمSIGILLفيlibndk_translation/DecodeSimdScalarTwoRegMiscبعدVulkaninit؛ لاgraphicsمثبت. providerlifetimeأُصلح. أضيفتجربةAPI35بدل30، وflagمنفصلsaf_native_image_read_observedدونتخفيفbaseline. التاليABI/nativebridgeوالـcrash/pixelsعلىالصورةالأحدث؛ لاphoneAPKقبول.
+
 - بدأت [46171647730](https://github.com/alwansan/BO/actions/runs/46171647730) على13ba475بـUI/providerAPKمنفصلين؛11tests وshellcheckنجحت. collectorجارٍ، Androidruntimeمعلق. أزيلت4pycacheأضيفتخطأمنالتتبعفقطمعحفظملفاتهاالمحلية؛ أضيفgitignoreمحليالنطاق. التاليبقاءproviderواكتمالSAFimportثمnativeopen/pixels.
 
 -46171078564على9ce4c6f: KEY_DOWN/UP=true وREAD_ONLY_DOCUMENT_OPENظهرلأولمرة. بعدهاActivityManagerقتلgameلأنproviderprocessانتهىمعinstrumentation؛ الصورةالنهائيةlauncher، لاcrashGPUمثبت. أضيفUIAPK/packageمستقلعنproviderليظلFDحيًا. التاليCIوبقاءproviderواكتمالimport/nativeopen، لااستيرادمكتملبعد.
