@@ -4,6 +4,14 @@ from sound_slot_runtime import summarize
 
 
 class SoundSlotRuntimeTests(unittest.TestCase):
+    def test_root_publication_without_generation_is_not_lifetime_proof(self):
+        report = summarize("BO_ANDROID_PRIVATE_SOUND_MANAGER_ROOT_SCOPE 0 0 1\n", 124)
+        self.assertEqual(report["managerRootScopeObservations"], 1)
+        self.assertFalse(report["managerRootGenerationObserved"])
+        self.assertFalse(report["lifetimeProven"])
+        report = summarize("BO_ANDROID_PRIVATE_SOUND_MANAGER_ROOT_SCOPE 1 1 1\n", 124)
+        self.assertTrue(report["managerRootGenerationObserved"])
+        self.assertFalse(report["lifetimeProven"])
     def test_observation_does_not_convert_timeout_to_success_or_p2_ownership(self):
         text = "\n".join([
             "BO_ANDROID_PRIVATE_SOUND_SLOT_SNAPSHOT 0 2 0 0 0 37 0 0 0 0 0 0",

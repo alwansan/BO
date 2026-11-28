@@ -42,6 +42,10 @@ def summarize(text, exit_code):
         "signals": list(map(int, re.findall(r"^private signal=(\d+)$", text, re.M))),
         "jniWarnings": len(re.findall(r"WARNING in native method|JNI DETECTED ERROR", text)),
         "snapshots": snapshots,
+        "managerRootScopeObservations": len(re.findall(
+            r"^BO_ANDROID_PRIVATE_SOUND_MANAGER_ROOT_SCOPE [01] [01] [01]$", text, re.M)),
+        "managerRootGenerationObserved": bool(re.search(
+            r"^BO_ANDROID_PRIVATE_SOUND_MANAGER_ROOT_SCOPE [01] 1 1$", text, re.M)),
         "naturalEmptyToFourAndBindingObserved": (
             any(r["phase"] == 0 and r["status"] == 2 and r["records"] == 0 for r in snapshots)
             and any(four(r, 1) for r in snapshots) and any(four(r, 2) for r in snapshots)),
@@ -61,6 +65,7 @@ def run(args):
                     str(classes), str(args.launcher_source)], check=True, capture_output=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("BO_HEADLESS_") and k != "SCRIPT"}
     env.update(BO_HEADLESS_P2_SOUND_SLOT_AUDIT="1", BO_HEADLESS_P2_SOUND_TABLE_SOURCE_AUDIT="1",
+               BO_HEADLESS_ROOT_ARENA_TRACE="1",
                BO_HEADLESS_PROP_TRACE="1", BO_HEADLESS_PROP_STOCK_ONLY="1",
                BO_HEADLESS_ISOLATE_IMMEDIATE="1")
     # Existing JVM must load within its allowed host namespace. This is not an
