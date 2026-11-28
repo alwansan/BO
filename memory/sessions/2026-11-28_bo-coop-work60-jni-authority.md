@@ -2,6 +2,8 @@
 
 ## تحقق إضافي — 2026-11-28
 
+بدأ بناء خاص جديد `campaign-work60-authorized-adapter` بعد تركيب `OriginalAuthorizedPartAdapter` حول `PrivatePropPartIO` الفعلي في `/tmp/opencode/bo-android-campaign.LRBGg5EP/private-collision.inc`. فحص التفويض هنا مختبري، لا JNI: الحالة المطابقة تسمح، و`BO_PRIVATE_PROP_ADAPTER_REVOKE=1` يلغي بعد الكاتب ويتطلب Quarantined بلا إعادة. أضيف ترشيح marker وعدّ تحقق إلى private-collision-run.py. البناء جارٍ ولا نجاح runtime مُدّعى. استخدم fixture الثمانين بايت ومسار Work58 وكتابة publication الاختيارية. لا APK أو كاتب إنتاج.
+
 اكتمل preflight46152037974 على `05cdcd4` بنجاح: المخرجات تثبت modes0/1/2 و`REAL_JNI_TLS_AUTHORITY_ALL_PASS`. لا تشمل الحالة الرابعة الأحدث.
 
 أضيف محليًا محول أجزاء فقط `OriginalAuthorizedPartAdapter` يجمع NativeIO المقيد مع استعلام التفويض المستقل، ويرفض عمليات الأشياء الكاملة. اختبارات الحالات الأربع تستعمل الآن المحول نفسه، ونجحت مع JVM/TLS حقيقيين و`-Xcheck:jni`. عمر الجزء والكتابة داخل هذا الاختبار اصطناعيان؛ لم يُثبت تركيب المحول في المحرك الأصلي. استعلام التفويض خارج عمليات NativeIO، وعلى موفر المحرك ألا يحتفظ بقفل النشر بين الاستدعاءات. أول خطوة قابلة للتنفيذ: تركيب هذا المحول في مختبر الجزء الأصلي وتوصيل مصدر JNI حي، ثم فحص الإلغاء والقراءة قبل الإنتاج.
