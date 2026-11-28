@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46171078564](https://github.com/alwansan/BO/actions/runs/46171078564) على9ce4c6f بعد11اختبارًا؛ collectorجارٍ. التاليقراءةKEY_DOWN/UPومصدرالخطأثمprovider-openوالصور؛ Androidruntimeلميثبتبعد. لااختبارهاتفيجديد.
+
 -46170337921على36b0ad2: FOCUS_VERIFIED=trueلكنKEY_INJECTED=false/provider-open0. أضيفSOURCE_KEYBOARD/virtualdevice/timestampsونتائجdown/upمنفصلة، وصُححmarkerليقولactivation-attemptedلاgesture-success. Androidنتيجةالتغييرمعلقة؛ لاISOimportأوboot.
 
 - جامع46170337921انقطعشبكيًا؛ RESTأكدin_progressلاAndroidfailure. أضيفcollect.watch_run:3محاولاتمحدودةلإعادةghwatch، فحصterminalstatusقبلتنزيلartifact، ويوقفإنلميؤكداكتمالrun.11testsنجحت. أُعيدcollectorلنفسrunدونdispatch؛ انتظرإشعارالدليلوFOCUS_VERIFIED/provider-open.

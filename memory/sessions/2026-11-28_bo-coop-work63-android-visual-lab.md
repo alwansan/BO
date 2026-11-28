@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46171078564 على9ce4c6f بعد11tests وdiffcheck وdispatch204. collectorجارٍ؛ التغييراتوالتسليماتالسابقةمرفوعةدونforce. Androidنتيجةvirtualkeyboardمعلقة.
+
 46170337921على36b0ad2: FOCUS_VERIFIED=true،KEY_INJECTED=false،ACTION_CLICK=false،provider-open0. إذنfocusنجحورفضinputمحدد؛ لاproofلمشكلةاللعبة. KeyEvent(action,key)القديملايحددsource، أضيفSOURCE_KEYBOARD/KeyCharacterMap.VIRTUAL_KEYBOARD/timestampsمتسقة وdown/upbooleansمنفصلة. markerالقديمgesture-injectedكانمضللًاعندرفضالمفتاح؛ تغيّرإلىactivation-attempted-not-import-proof. collectorنجحفيجمعالدليلالمشفر، workflowفشلشرطpickerبحق.
 
 جامع46170337921الأولانقطعerrorconnectingapi.github.com؛ RESTبعدهrun=in_progressولاfailedstep. أضيفwatch_runيعيدالانتظار3مراتحدًاأقصىويتأكدمنstatus/conclusionبعدwatchexit1، ويفشلقبلdownloadإنلميُؤكداكتمالrun.3regressionsجديدة:transportrejoinنفسrun، terminalfailureبلاretry، unknowncompletionbound.11اختبارًااجتازت. collectorأعيدلنفسrunدونdispatchجديد، الدليلإلى `/tmp/opencode/bo-emulator-visual-46170337921-retry-*/evidence/private`.
