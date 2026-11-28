@@ -2,6 +2,13 @@
 
 ## النتيجة
 
+## توسيع host waits/locks — معلق
+
+- أضيفت أداة المصدر `coop/analysis/instrument_publication_host_waits.py --runtime <disposable-sdk-runtime>`؛ لا تستعملها على checkout مرجعي/ملفات مالك. تضع observer comma-expression حول wait/wait_for/join/sleep_for وتحافظ على مسار control-flow، بما فيه single-line if وpointer receiver؛ وتراقب plain mutex ctor arguments فقط. لا تعيد كتابة جسم الانتظار أو القفل.
+- طُبقت على staging الخاص:16wait expressions و162plain lock constructors. كلا hookين يعد فقط أثناء أجسام publication callbacks الأصلية، ويصدر HOST_COUNTS لكل kind. counters الخاصة بالأقفال محاولات acquisition لا إثبات امتلاكها أو ترتيب أقفال كامل.
+- نجح fixture اصطناعي pointer cv وsingle-line if مع clang++ C++20 -Wall/-Wextra/-Werror/-fsyntax-only، وأنتج1wait و1lock. بدأ build50 ثم restart أصلي بالاسم `campaign-work61-host-waits`؛ النتيجة معلقة.
+- الحدود: إجمالي source sites ليس إثبات تنفيذها جميعًا أو ربط جميع ملفات runtime. لا covers unsupported mutex forms أو synchronous file I/O أو external host libraries. لا تعتبر صفر observed waits سلامة عامة، ولا أقفال قليلة برهان عدم inversion.
+
 - build50/50 ثم relink exit0/minimum_frames960، lifecycle2130→2131→2132→2133؛ الجيل القديم مرفوض والحالي مقبول، والعناوين معادة1/1.
 - owner-thread counts للـunlink/poll/link `[3,186,2]`، خارج الخيط0 مرصود. guest wait-import counts داخل أجسامها `[0,0,0]` لواجهات الانتظار/التأخير الست المحددة.
 - SHA256 العلامات الآمنة `680a991efe1f73f159801f597ebedab52bc2bf50e1cc84bf5bfb015efbd70358`. تحقق timestamp أن objective-probe.o وxboxkrnl.o وcheats.o أعيد تجميعها بعد مصادر instrumentation النهائية. stack نوع callback bounded32 يحافظ على النوع عند التداخل.

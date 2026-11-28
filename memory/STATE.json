@@ -4686,6 +4686,10 @@
       "limit": "One original restart; host waits, other imports and other paths not covered."
     },
     "gameplayWriterEnabled": false,
+    "hostWaitAndLockAuditPending": true,
+    "hostWaitInstrumentedExpressions": 16,
+    "plainMutexInstrumentedConstructors": 162,
+    "hostWaitSourceTransformSyntaxPassed": true,
     "next": "Inspect original restart callback wait counts and source coverage. Guest wait imports alone do not cover host locks or all engine paths."
   },
   "workBatch60": {
