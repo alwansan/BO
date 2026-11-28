@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46168983764 على41556a7 بعد8اختباراتPythonناجحة وdiffcheck وdispatch204. تمpushدونforceبكلالتسليماتالمحليةالسابقة. collectorجارٍ؛ لاAndroidruntimeنتيجةبعد.
+
 اكتمل46168284489 بالفشل الحقيقي: document-input02/03 يعيدانNullPointerException، وREAD_ONLY_DOCUMENT_OPEN0. لاgestureنجاحمثبت ولاimport/nativeboot. فحصالمصدر كشفcontentEqualsعلىgetTextالقابلللـnull؛ صُحح إلىequals(String.valueOf) معحراسui/serviceinfoومرحلةالفشل وstackفيlogcatالمشفر. هذااحتمالسببمصدر، لاstackمثبتمنالتشغيلالقديم. التاليإعادةالتحقق ثمdispatchوالنظرإلىstage/provider-open.
 
 جامع46168284489 الأول أعادexit1/noartifact بسببghwatchHTTP502. فحصRESTبعده أكدأنrun=in_progress وأنrestoreinputsجارية، وليست نتيجةcompile/runtime. أُعيدcollectorلنفسrunدونdispatchإضافي، إلى `/tmp/opencode/bo-emulator-visual-46168284489-retry-*/evidence/private`؛ نتيجةAndroidمعلقة حتىإشعارالاكتمال.

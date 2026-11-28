@@ -4676,9 +4676,9 @@
     "emulatorVisualWorkflowImplemented": true,
     "runnerUnitTestsPassed": 3,
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
-    "runtimeRunId": 46168284489,
-    "runtimeSourceRevision": "f39d476",
-    "runtimeStatusLastObserved": "failed_ui_fixture_null_pointer_before_document_open",
+    "runtimeRunId": 46168983764,
+    "runtimeSourceRevision": "41556a7",
+    "runtimeStatusLastObserved": "in_progress_null_safe_ui_fixture",
     "uiFixtureResult": {"runId": 46168284489, "testedRevision": "f39d476", "providerOpenCalls": 0, "error": "NullPointerException", "nativeImageOpened": false, "nullSafeTextAndFailureStageAdded": true},
     "collectorTransientFailure": "GitHub HTTP502 interrupted first watch; API confirmed run still in_progress; collector restarted for same run without redispatch",
     "pickerActivationResult": {

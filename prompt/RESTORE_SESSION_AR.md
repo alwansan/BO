@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46168983764](https://github.com/alwansan/BO/actions/runs/46168983764) على41556a7 بعدنجاح8اختبارات؛ التغييراتوالتسليماتالسابقةمرفوعةعلىexperiment/black-coop. collectorجارٍ؛ Androidcompile/runtimeلإصلاحnullلميثبتبعد. التاليقراءةfailure-stage/stackالمشفر وprovider-open ثمصوراللعبةإنخرجالمنتقي.
+
 - نتيجة46168284489 علىf39d476: instrumentation أعادNullPointerException وprovider-open0؛ لااستيراد أوإقلاع. أضيف null-safe text ومراحلخطأ/stack داخلlogالمشفر؛ سببNPEالدقيقلميثبت بعد. اختبرثمأعدتشغيلالمحاولة؛ الدليل `/tmp/opencode/bo-emulator-visual-46168284489-retry-4kgsoag5/evidence/private`.
 
 - جامع46168284489 الأول توقف بسببGitHub HTTP502، لا نتيجةAndroid: فحصAPI بعدها أكدrun=in_progress وخطوةrestoreinputsجارية. أُعيد collector لنفسrun دونdispatchجديد إلى `/tmp/opencode/bo-emulator-visual-46168284489-retry-*/evidence/private`؛ انتظر إشعار الاكتمال، ولا تسجل502 كفشل اللعبة.
