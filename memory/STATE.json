@@ -4679,6 +4679,7 @@
     "runtimeRunId": 46170337921,
     "runtimeSourceRevision": "36b0ad2",
     "runtimeStatusLastObserved": "in_progress_verified_document_focus_enter",
+    "collectorBoundedTransportRecovery": {"implemented": true, "localTestsPassed": 11, "runRetriedWithoutRedispatch": 46170337921, "reason": "gh watch network disconnect; REST confirmed in_progress"},
     "accessibilityClickResult": {"runId": 46169637218, "testedRevision": "0e9fa0b", "target": "DocumentsUI item_root", "actionClick": false, "providerOpenCalls": 0, "nextChange": "Verify ACTION_FOCUS and isFocused before injecting ENTER"},
     "nullSafeUiResult": {"runId": 46168983764, "testedRevision": "41556a7", "instrumentationException": false, "gestureInjected": true, "providerOpenCalls": 0, "nativeImageOpened": false, "nextChange": "Accessibility ACTION_CLICK on document tile with action result and target ID in encrypted evidence"},
     "uiFixtureResult": {"runId": 46168284489, "testedRevision": "f39d476", "providerOpenCalls": 0, "error": "NullPointerException", "nativeImageOpened": false, "nullSafeTextAndFailureStageAdded": true},
