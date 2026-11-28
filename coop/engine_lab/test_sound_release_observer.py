@@ -7,7 +7,11 @@ import unittest
 from sound_release_observer import instrument, restore
 
 HERE = pathlib.Path(__file__).resolve().parent
-FIXTURE = """X86_EXTERN_FUNC(__imp__sub_001417B0);
+FIXTURE = """void PrivateObjectiveBind() {
+    static const bool enabled=std::getenv("BO_HEADLESS_OBJECTIVE_TRACE")!=nullptr ||
+                              std::getenv("BO_HEADLESS_PROP_TRACE")!=nullptr;
+}
+X86_EXTERN_FUNC(__imp__sub_001417B0);
 X86_FUNC(sub_001417B0) {
     __imp__sub_001417B0(ctx,base);
 }
@@ -20,6 +24,7 @@ class ReleaseTests(unittest.TestCase):
         result = instrument(FIXTURE)
         self.assertEqual(result.count('__imp__sub_001417B0(ctx,base);'), 1)
         self.assertEqual(result.count('original_sound_release_observer.inc'), 1)
+        self.assertEqual(result.count('std::getenv("BO_HEADLESS_P2_SOUND_RELEASE_AUDIT")'), 1)
         with self.assertRaises(ValueError):
             instrument(result)
 
