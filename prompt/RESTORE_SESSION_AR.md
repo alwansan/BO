@@ -1,3 +1,7 @@
+## آخر تحديث Work61 (2026-11-28)
+
+- بدأ رصد انتظار أجسام callbacks الأصلية unlink/poll/link أثناء restart حقيقي. المختبر يرصد ست واجهات guest wait/delay فقط ويصدر counts دون تغيير الانتظار. `campaign-work61-callback-waits` build/run معلق؛ لا تستنتج host-lock safety أو إنتاجًا من صفر counts. [الاستئناف](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-11-28_bo-coop-work61-callback-waits.md).
+
 ## آخر تحديث Work60 (2026-11-28)
 
 - نجح writer contention الكامل: exit0/2340إطارًا، signals[]، no-overlap وlease/readback1/1 ثم generation-quarantine بلا replay والتحقق المستقل من الهوية/collision بعد الإبطال. SHA `09b5dfaea3cef4f0cda49596acacf1f2bb3e3d55634d2f3f52ed3128d7423747`. المنافس Mutation تجريبي لا original callback body؛ lock-order/المنافسة الأصلية والدمج الإنتاجي لم يثبتا. لا APK جديد.

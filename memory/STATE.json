@@ -20,7 +20,7 @@
     "baselineTag": "v1.5.0",
     "baselineSha": "f3754d6985a8c35204e7df071546e586b10f1806"
   },
-  "lastSession": "memory/sessions/2026-11-28_bo-coop-work60-jni-authority.md",
+  "lastSession": "memory/sessions/2026-11-28_bo-coop-work61-callback-waits.md",
   "accepted": {
     "NET_001": {
       "status": "pass_loopback_only",
@@ -4669,6 +4669,14 @@
     "mappingUsedForSynchronization": false,
     "acceptanceApk": false,
     "next": "trace the original objective writer and its UI readback in the Android campaign, then verify scoped guest effect and APK diagnostics before activation"
+  },
+  "workBatch61": {
+    "date": "2026-11-28",
+    "session": "memory/sessions/2026-11-28_bo-coop-work61-callback-waits.md",
+    "baselineCode": "a8f7e9a",
+    "originalPublicationCallbackWaitAuditPending": true,
+    "gameplayWriterEnabled": false,
+    "next": "Inspect original restart callback wait counts and source coverage. Guest wait imports alone do not cover host locks or all engine paths."
   },
   "workBatch60": {
     "date": "2026-11-28",
