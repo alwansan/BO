@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- نجح writer contention الكامل: exit0/2340إطارًا، signals[]، no-overlap وlease/readback1/1 ثم generation-quarantine بلا replay والتحقق المستقل من الهوية/collision بعد الإبطال. SHA `09b5dfaea3cef4f0cda49596acacf1f2bb3e3d55634d2f3f52ed3128d7423747`. المنافس Mutation تجريبي لا original callback body؛ lock-order/المنافسة الأصلية والدمج الإنتاجي لم يثبتا. لا APK جديد.
+
 - اختبار writer contention الأول exit159/780إطارًا: no-overlap وlease1/1 وquarantine نجحت، لكن فحص التصادم القديم اشترط نفس generation. أضيف فرع contention مستقل يشترط جيلًا أحدث ونفس unit/object/record/part وhealth0/descriptorMAX وتصادم miss، دون تغيير فحص المسار العادي. إعادة التشغيل معلقة؛ لا نجاح كامل بعد.
 
 - بدأ تداخل publication حول الكاتب الأصلي داخل Java-hosted TLS/JNI: منافس Mutation تجريبي ينتظر lease أثناء damage/readback، join خارجه، ثم تغيّر generation يجب أن يعزل inbox دون replay. النتيجة معلقة. المنافس لا يستدعي unlink/link الأصليين، لذلك لا يحسم lock-order أو waits الأصلية؛ لا إنتاج بعد.

@@ -1,5 +1,7 @@
 ## Work60 — فحص JNI الفعلي ورفض ABORT (2026-11-28)
 
+- نجح تداخل Mutation منافس حول writer الأصلي: exit0/2340إطارًا، no-overlap وreadback وعزل بعد الإبطال دون replay. التالي مراجعة lock-order وانتظار original callback bodies قبل اختيار الدمج الإنتاجي، لا تعميم دليل guard على عمر المحرك كله.
+
 - نجح تشغيل retained TLS عبر restart الأصلي دون writer callback، exit0/1800إطارًا مع إبطال Java scope وnative inbox. الإجهاض السابق غير مفسر؛ الأولوية تكرار مضبوط واستقصاء الاستقرار ثم المنافسة قبل التفعيل.
 
 - نجح restart الأصلي مع إعادة استعمال العناوين ورفض lease الجيل القديم بلا callback وقبول الحالي؛ exit0/960إطارًا. يبقى الحدث الحي المحتفظ عبر reload والمنافسة، لا تعد اختبار handle كبرهان FIFO.

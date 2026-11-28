@@ -4735,7 +4735,16 @@
       "originalEngineCallbacksExercised": false,
       "ciResult": "not yet verified"
     },
-    "originalWriterPublicationContentionTrialPending": true,
+    "originalWriterPublicationContentionTrialPending": false,
+    "originalWriterPublicationContentionResult": {
+      "exit": 0, "minimumFrames": 2340, "signals": [],
+      "publicationEnteredOnlyAfterOriginalWriterLease": true,
+      "originalWriterLeaseReadbackPassed": true,
+      "revokedGenerationQuarantinedWithoutReplay": true,
+      "postRevocationIdentityAndCollisionVerified": true,
+      "markerSha256": "09b5dfaea3cef4f0cda49596acacf1f2bb3e3d55634d2f3f52ed3128d7423747",
+      "limit": "Contender uses production Mutation guard but not original link/unlink callback body; engine lock-order safety remains unproven."
+    },
     "originalWriterContentionFirstResult": "Build50/50, exit159 >=780 frames. No-overlap, lease/readback1/1 and generation quarantine/no-replay markers passed, but final same-generation depletion assertion rejected intentionally revoked generation. Added separate post-revocation identity/state/collision verifier for contention only; rerun pending.",
     "retainedTlsReloadRepeats": [
       {"exit": 0, "minimumFrames": 1800, "ownerThreadCallbacks": [3,1049,2], "markerSha256": "66c152f228e349c708929382496af08d4bc2df17ac6b0ff41cefcab7877fa98d"},
