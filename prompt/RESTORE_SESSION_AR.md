@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- نجح restart الأصلي مع lease: exit0/960إطارًا، نفس object/record addresses لكن generation قديم مرفوض قبل callback والجديد مقبول. callbacks على خيط المالك [3,181,2]، off-thread0 مرصود فقط. SHA `b5306297abf59f83a24691490c839d095183e63c84a23dd6b67d5cdb1e5a0388`. التالي FIFO حي محتفظ عبر reload ثم concurrency؛ لا تستنتج الإبطال من إعادة resolve جديدة ولا سلامة عامة من thread counts.
+
 - بدأ اختبار `campaign-work60-reload-lease`: restart أصلي يحتفظ بالهوية القديمة، ويرفض TryWithGeneration القديم بلا دخول callback ويقبل الجيل الحالي بعد relink. البناء/التشغيل معلقان. هذا لا يثبت إبطال حدث FIFO حي يعاد حله بعد reload؛ اختبر تذكرة/episode والطابور أيضًا قبل الإنتاج.
 
 - نجح زوج ABORT الحي بعد إصلاح إخراج العلامات: قبل الكاتب exit0/1620إطارًا، delivered+rejected دون writer؛ وبعد readback exit0/1680إطارًا، lease1/1 ثم quarantined بلا replay وتصادم hit→miss؛ لا signals. SHA قبل `8a81005b0de37bc759f482ba1f2cadd06d16c94601f4d041b891ec0915ae90f6` وبعد `c70be910935ce8af0402005a29da41eba095a9573fad6baf226e3decb430829e`. التالي unload/reload للجزء مع حدث حي، ثم concurrency؛ لا إنتاج أو APK جديد.

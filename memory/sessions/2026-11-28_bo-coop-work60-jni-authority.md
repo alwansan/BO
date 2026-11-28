@@ -10,6 +10,8 @@
 
 #### عمر الجزء عند restart — تشغيل معلق
 
+**اكتمل بنجاح:** build50/50؛ relink exit0/minimum_frames960؛ lifecycle2130→2131→2132→2133، `PROP_RELOAD_STALE_LEASE_REJECTED_CURRENT_ACCEPTED` و`AUTHORED_PROP_RELINK_PUBLICATION_REVOKED 1 1`. نفس عنواني object/record أُعيدا لكن الجيل اختلف، وcallback القديم لم يدخل، والحالي دخل مرة. counts للـunlink/poll/link على owner thread [3,181,2]، قبل الارتباط/خارج الخيط0. SHA256 العلامات `b5306297abf59f83a24691490c839d095183e63c84a23dd6b67d5cdb1e5a0388`. هذه مشاهدة restart واحدة وليست concurrency proof أو FIFO حي عبر reload. لا production activation.
+
 أضيف تحقق في private objective-probe.cpp عند relink الأصلي: احتفاظ `firstHandle.generation` قبل unload، وresolve لاحق لنفس authored key، ثم TryWithGeneration القديم يجب أن يرفض دون دخول callback، والحالي يقبل callback واحدًا. لا كاتب لعبة داخل callback. private-prop-identity-run.py يمرر opt-in publication serialization ويتطلب marker `PROP_RELOAD_STALE_LEASE_REJECTED_CURRENT_ACCEPTED` مع تقرير reuse وthread counts. بدأ `campaign-work60-reload-lease` build ثم restart بحد600ثانية للسلسلة و120ثانية للمحرك. النتيجة معلقة.
 
 حد الدليل المهم: رفض handle/generation قديم لا يثبت أن FIFO event قديم يعاد حله للمرة الأولى بعد reload سيُرفض. لا يجوز استعارة هذا الاختبار لادعاء إبطال الحدث الحي؛ يلزم تحقق episode/ticket والطابور عبر reload أيضًا. لا كاتب إنتاج أو phone trial.

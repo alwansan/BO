@@ -4712,7 +4712,16 @@
       "quarantinedWithoutReplay": true,
       "markerSha256": "c70be910935ce8af0402005a29da41eba095a9573fad6baf226e3decb430829e"
     },
-    "originalReloadLeaseTrialPending": true,
+    "originalReloadLeaseTrialPending": false,
+    "originalReloadLeaseResult": {
+      "exit": 0, "minimumFrames": 960,
+      "objectAndRecordAddressesReused": true,
+      "staleGenerationCallbackRejected": true,
+      "currentGenerationCallbackAccepted": true,
+      "publicationCallbacksOwnerThread": [3,181,2],
+      "observedOffThreadCallbacks": 0,
+      "markerSha256": "b5306297abf59f83a24691490c839d095183e63c84a23dd6b67d5cdb1e5a0388"
+    },
     "originalReloadRetainedLiveEventVerified": false,
     "preWriteAbortFirstAttempt": "exit0 at >=1440 frames, no writer marker; expected rejection marker embedded in nontext stdout, event-delivered marker absent. Strict parser FAILED; do not count accepted. Switched two boundary markers to checked single write syscalls; rerunning pair.",
     "javaHostedLiveMatchingResult": {
