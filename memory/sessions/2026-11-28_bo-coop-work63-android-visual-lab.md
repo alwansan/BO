@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46172818803علىc508dabبعد12tests وdiffcheck وdispatch204. collectorجارٍ؛ Androidنتيجةإزالةtutorialلمتصدر. المصدرمرفوعexperiment/black-coop.
+
 46172274297على7ab1e24/API35: appحي، abisx86_64/arm64-v8a وlibndk_translation، لكنالصورة03runtime02تظهرsystemViewingfullscreen/GotitفوقChooseISO. XMLيثبتpackageandroid/idimmersive_cling_titleوandroid:id/ok. لميفتحISOولااختبارSIGILLأصلًا. أضيفhelperمحدودللعنوان/id/packageواختباررفضforeign/wrongtitle؛ يضغطالموافقةالمرئيةثميرجعloopالاستيراد. لاgamepermissionsجديدة.
 
 بدأ46172274297على7ab1e24بـAPI35بعد11tests وdiffcheckناجحين؛ collectorجارٍ. لاruntimeنتيجةللصورةالأحدثبعد.

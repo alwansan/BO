@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46172818803](https://github.com/alwansan/BO/actions/runs/46172818803) علىc508dab/API35معإغلاقنافذةfullscreenالمحددة؛12testsنجحت، collectorجارٍ. التاليSAF/nativeimageثمSIGILLأوpixels؛ لاقبولgameplayحتىنتيجةفعلية.
+
 -46172274297على7ab1e24/API35بقيعندAndroidViewingfullscreen/GotitقبلChooseISO؛ لااختبارتوافقSIGILLبعد. أضيفselectorمحدودبحزمةandroidوعنوانimmersive_cling_titleوالنصالفعلي، معرفضforeign/titlewrong. التاليCIثمISO/nativebootعلىAPI35؛ لاgraphicsمثبت.
 
 - بدأت [46172274297](https://github.com/alwansan/BO/actions/runs/46172274297) على7ab1e24بـAPI35؛11اختبارًانجحت وcollectorجارٍ. التاليقارنABI/bridgeوSIGILLمعAPI30ثمراجعpixels؛ nativeISOreadمثبتفيالسابقلكنلارسومأولعبمشترك.
