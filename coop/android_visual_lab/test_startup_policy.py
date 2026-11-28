@@ -42,6 +42,22 @@ class StartupTests(unittest.TestCase):
         self.assertIsNone(p.action(40, title=False, menu=False, safe=True, cinematic=True))
         self.assertEqual(p.action(45, title=False, menu=False, safe=True, cinematic=True), "intro_skip_attempt")
 
+    def test_pre_title_budget_does_not_prevent_later_title_and_post_title_skip(self):
+        p = StartupPolicy()
+        def intro(t):
+            return p.action(t, title=False, menu=False, safe=True, cinematic=True)
+        self.assertIsNone(intro(0))
+        self.assertEqual(intro(5), "intro_skip_attempt")
+        self.assertEqual(intro(8), "intro_skip_attempt")
+        self.assertIsNone(intro(11))
+        self.assertFalse(p.done)
+        self.assertEqual(p.action(20, title=True, menu=False, safe=True), "title_tap")
+        self.assertIsNone(intro(25))
+        self.assertEqual(intro(30), "intro_skip_attempt")
+        self.assertEqual(intro(33), "intro_skip_attempt")
+        self.assertIsNone(intro(36))
+        self.assertTrue(p.done)
+
     def test_pause_glyph_rejects_flat_or_invalid_patch(self):
         self.assertFalse(pause_glyph(b""))
         self.assertFalse(pause_glyph(bytes([150] * 576)))

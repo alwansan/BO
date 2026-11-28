@@ -47,6 +47,7 @@ class StartupPolicy:
         self.done = False
         self.intro_seen_at = None
         self.title_pressed = False
+        self.total_skips = 0
 
     def action(self, now, *, title, menu, safe, cinematic=False):
         if self.done:
@@ -58,6 +59,7 @@ class StartupPolicy:
             self.title_pressed = True
             self.title_tapped_at = self.last_tap_at = now
             self.intro_seen_at = None
+            self.skips = 0
             return "title_tap"
         if self.title_tapped_at is None:
             if not title and not cinematic:
@@ -65,13 +67,18 @@ class StartupPolicy:
             self.title_tapped_at = self.last_tap_at = now
         if cinematic and self.intro_seen_at is None:
             self.intro_seen_at = self.last_tap_at = now
-        if self.skips >= 2 or (self.intro_seen_at is not None and now - self.intro_seen_at > 120):
+        if self.total_skips >= 4 or (self.title_pressed and self.skips >= 2):
             self.done = True
+            return None
+        if self.skips >= 2:
+            return None  # Keep watching for the title after pre-title videos.
+        if self.intro_seen_at is not None and now - self.intro_seen_at > 120:
             return None
         delay = 5 if self.skips == 0 else 3
         if cinematic and now - self.last_tap_at >= delay and not title:
             self.last_tap_at = now
             self.skips += 1
+            self.total_skips += 1
             return "intro_skip_attempt"
         return None
 

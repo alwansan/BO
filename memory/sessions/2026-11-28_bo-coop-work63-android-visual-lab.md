@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46184967282على741c95bنجحSAF/native/appalive؛ actionsاثنانintroقبلtitleثمpolicyتوقف. راجعت03runtime07فهوtitlecredit، لاmenu. أضيفphasebudget:preintro2ثميراقبtitleبلاclick، titleمرةتعيدpostbudget2، totalskips4كحدأقصى؛ لاinputloopمفتوحولاgamewrites. regression0/5/8pre،title20،post25/30/33ثمstop36. rootemptyلميحدثهذهالمرةفلايُدّعىتفسيرهالنهائي.
+
 بدأ46184967282على741c95bبعد21tests وdiffcheck وdispatch204؛ collectorجارٍ. earlyproviderlogالتشخيصيمعلق.
 
 46184003861على6e9e651فشلقبلnativeopen/التخطي: emptyroot/recoveryexhausted. XML02import03يثبتdrawerrowandroid:id/titleموجودومحددصحيحًا، 04عادللrootفارغ؛ ليسنفسbreadcrumbbugالقديم. لاCHILD_QUERYفيfinalringبعدانتظارطويل؛ لايثبتغياباستعلاممبكر. أضيفadbfilteredlogcatBoFixturestreamمنقبلappstartإلىprivateprovider-live-log، ينتهيfinally، وROOT_QUERY/DOCUMENT_QUERYpresence/sizeبلاpath/userdata. التاليالتحقيقفيprovider/filevisibilityعلىAPI35؛ لاتعدّلskipمجددًاحتىيُختبر.
