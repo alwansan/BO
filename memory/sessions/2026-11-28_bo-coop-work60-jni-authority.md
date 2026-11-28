@@ -2,6 +2,14 @@
 
 ## تحقق إضافي — 2026-11-28
 
+### بدء الجمع الحي — نتيجة التشغيل معلقة
+
+أضيف fixture عام المصدر `coop/lobby/test/PrivatePartAuthorityFixture.java` مع Host/Guest RoomSession وTLS فعليين. بعد تأهيل المشهد الأصلي في مختبر C++ تُنشأ الغرفة على خيط المحرك، وترسل `prepare([I)` هوية الجزء الحي وصحته عبر ناشر المضيف ثم تسحب إطار الضيف14كلمة، وتعيد scope+frame20كلمة إلى C++. لا تُستعمل قيم ملف الحدث القديم عند اختيار المسار الحي. `coopOriginalHostObjectScopeCurrent([II)Z` يستعمل فحص RoomSession الإنتاجي، و`abort()` يلغي من المضيف وينتظر وصول إبطال التذكرة لدى الضيف. هذه غرفة داخل مختبر واحد وليست هاتفين.
+
+في المختبر الخاص أضيف `PrivatePreparePartAuthority` إلى private-jni.cpp مستعملًا آلية JVM الموجودة: طلب الإنشاء على خيط المضيف، ثم attach لخيط المحرك، وإنشاء fixture على نفس خيط RoomSession. private-collision.inc يستدعي دالة JNI الإنتاجية خارج lease؛ عند revoke يرسل ABORT حيًا بعد الكاتب. build/run جارٍ باسم `campaign-work60-live-jni`، بحد600ثانية للبناء+التشغيل، ولم تصل نتيجة بعد. تجميع جميع Java8 core وJava17 fixtures صارمًا نجح بعد إضافة الملف.
+
+متغيرا المشغل: `BO_PRIVATE_PROP_LIVE_JNI_CLASSES=<classes>` و`BO_PRIVATE_PROP_LIVE_JNI_IDENTITY=<test-only.p12>` مع متغيرات Work58 المعتادة و`BO_PRIVATE_CAMPAIGN_NAME=campaign-work60-live-jni`. المخرجات المنتظرة تشمل `PROP_LIVE_JNI_TLS_EVENT_DELIVERED` ثم تطبيق/تصادم، وفي التشغيل الثاني `PROP_ADAPTER_REVOKED_QUARANTINED_NO_REPLAY`. لا تعتمد النتيجة قبل فحص exit/signals وJNI warnings. ملف Java أصبح في المستودع لا مسار private القديم.
+
 اكتمل الإلغاء بعد الكاتب: exit0، minimum_frames1680، signals[]؛ `PROP_WRITE_LEASE_READBACK 1 1` و`PROP_ADAPTER_REVOKED_QUARANTINED_NO_REPLAY`، مع نجاح التصادم بعد الكتابة وعدم صدور `PROP_TRANSITION_NATIVE_INBOX_APPLIED`. SHA256 للعلامات `4726cd979cfa8f31aeabc516b802b62f2fc96eb64d283e09cd007e9407c5bacb`. لا rollback: تغير الجزء قبل الإلغاء لكن الطابور عُزل ولم يكرر الكاتب. مصدر الإلغاء callback خاص وليس TLS ABORT حيًا. بهذا ثبت تركيب المحول في المحرك الأصلي مستقلًا عن اختبار JVM/TLS؛ جمعهما بمصدر حي ما زال مطلوبًا قبل الإنتاج.
 
 نتيجة المطابق على مصدر المحول `55365c7`: exit0، minimum_frames780، signals[]؛ `PROP_WRITE_LEASE_READBACK 1 1` و`PROP_TRANSITION_NATIVE_INBOX_APPLIED` و`PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1` و`PROP_COLLISION_MISS_AFTER_WRITER`. تحقق تصادم الجزء قبل/بعد، وSHA256 للعلامات الآمنة `d17f0ab46c85653978a63acf68624f3cf4e7adc094bf594838716a89672d6f8e`. تطابق hash العلامات مع اختبار Work58 متوقع لأن نفس نتائج التحقق أُصدرت؛ لا يعني أنه تشغيل JNI حي. نتيجة الإلغاء ما زالت معلقة.

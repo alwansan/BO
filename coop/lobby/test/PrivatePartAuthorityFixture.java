@@ -1,0 +1,64 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+package com.racas.black.coop;
+import java.net.InetAddress;
+import java.nio.file.Path;
+import javax.net.ssl.SSLContext;
+
+/** Private native-engine trial: real room, original scene sampled by caller. */
+public final class PrivatePartAuthorityFixture {
+ private final RoomSession host=RoomSession.create(),guest=RoomSession.create();
+ private final RoomStoryWire.Ticket ticket;
+ private interface Check {boolean ready()throws Exception;}
+ private static void require(boolean value){if(!value)throw new AssertionError("Private part scope");}
+ private static void until(Check check)throws Exception{
+  long limit=System.nanoTime()+8_000_000_000L;
+  while(!check.ready()){require(System.nanoTime()<limit);Thread.sleep(2);}
+ }
+ public PrivatePartAuthorityFixture()throws Exception{
+  Path identity=Path.of(System.getenv("BO_HEADLESS_CONTROL_TEST_IDENTITY"));
+  SSLContext tls=TlsRoomTest.host(identity);
+  byte[] pin=TlsRoomTest.fingerprint(identity);
+  host.startHost(()->new RoomSession.HostIdentity(tls,pin),InetAddress.getLoopbackAddress(),0,"Host","Part");
+  until(()->host.snapshot().phase==RoomSession.Phase.HOSTING);
+  guest.join("127.0.0.1:"+host.snapshot().port,host.snapshot().fingerprint,"Guest");
+  until(()->guest.snapshot().phase==RoomSession.Phase.JOINED&&host.snapshot().roster.players.size()==2);
+  require(host.bindStoryGameThread()&&guest.bindStoryGameThread());
+  require(host.requestTwoPhoneFirstStageFromLobby());
+  ticket=host.storyStatus().ticket;
+  until(()->ticket.same(guest.storyStatus().ticket));
+  // Native caller has already qualified the actual first-stage scene.
+  require(host.observeOriginalStageIdentityFromGameThread(1,0,1));
+  require(guest.observeOriginalStageIdentityFromGameThread(1,0,1));
+  require(host.attestOriginalRunningSceneFromGameThread(1,0,1,0,0,0,0,0)==1);
+  require(guest.attestOriginalRunningSceneFromGameThread(1,0,1,ticket.sceneEpoch,
+   (int)ticket.rosterRevision,(int)(ticket.token>>>32),(int)ticket.token,2)==2);
+  until(()->host.storyStatus().committed&&guest.storyStatus().committed);
+ }
+ public int[] prepare(int[] part)throws Exception{
+  require(part!=null&&part.length==7);
+  long key=RoomObjectEventWire.propKey(part[0],part[1],part[2]);
+  require(host.offerOriginalHostPropDepletionFromGameThread(1,0,1,key,part[3],part[4],part[5],part[6]));
+  final int[][] received={null};
+  until(()->{
+   int[] frame=guest.pollOriginalHostObjectEventFrameFromGameThread();
+   if(frame.length==14)received[0]=frame;
+   return received[0]!=null;
+  });
+  int[] out=new int[20];
+  out[0]=ticket.sceneEpoch;out[1]=(int)ticket.rosterRevision;
+  out[2]=(int)(ticket.token>>>32);out[3]=(int)ticket.token;out[4]=0;out[5]=1;
+  System.arraycopy(received[0],0,out,6,14);
+  return out;
+ }
+ public boolean coopOriginalHostObjectScopeCurrent(int[] scope,int sequence){
+  if(scope==null||scope.length!=9)return false;
+  guest.observeOriginalStageIdentityFromGameThread(1,0,1);
+  return guest.isOriginalHostObjectScopeCurrentFromGameThread(scope[0],scope[1],scope[2],
+   scope[3],scope[4],((long)scope[5]<<32)|(scope[6]&0xffffffffL),scope[7],scope[8],sequence);
+ }
+ public void abort()throws Exception{
+  require(host.cancelStoryFromGameThread());
+  until(()->guest.storyStatus().ticket==null);
+ }
+ public void close(){guest.close();host.close();}
+}
