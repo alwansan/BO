@@ -9,6 +9,7 @@
 ## التنفيذ
 
 - workflow يدوي `black-coop-android-visual-lab.yml`، محاكي واحد API30/google_apis/x86_64 وSwiftShader/KVM. الاختيار يحافظ على مسار الترجمة الذي نجح في smoke؛ لا ضمان أداء/رسوم BLACK بعد.
+- لتسجيل workflow على فرع التجربة دون تعديل main، تغيير ملف workflow نفسه يشغّل baseline المثبت أيضًا. تغييرات كود اللعبة العادية لا تطلق هذا المختبر تلقائيًا.
 - APK مأخوذ من artifact مشفر لrun محدد، وSHA256 مطلوب بعد فك التشفير. البداية الافتراضية preview46093543219 ذات SHA `d4abb1583c283d55a24322dce41a686fdcbd9b301d8eac263299c459555677d7`، النسخة التي فشلت العالم المشترك سابقًا، وليست نسخة قبول أو إثبات إصلاحات Work62.
 - secret `BO_RUNTIME_APK_CMS_KEY` لفك artifact الحالي؛ لا يُطبع أو يُرفع. نفس المفتاح يتيح للمالك فك دليل runtime بعد تشفيره بشهادة مؤقتة من public key المطابق.
 - ISO من `BLACK-Arabic/assets/bundle/game.iso/part-*` الذي حدده المالك؛ يعاد بناءه باستعمال record manifest الأصلي والتحقق من الحجم وSHA256، ثم XBE SHA1c5bf… قبل adb push. لا تعديل لصورة المالك، ولا ISO/APK plaintext في artifacts.

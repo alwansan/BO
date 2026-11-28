@@ -6,3 +6,5 @@
 - يلزم تجهيز secret CMS داخل GitHub Actions، ثم dispatch للمختبر؛ لم تصل نتائج emulator بعد. تُحفظ الصور/الفيديو والسجلات الخام مشفرة، ولا ISO/APK plaintext artifact.
 - Work62 لم يُهمل: اختبار ABORT للمحول المدمج الأخير انتهى timeout124/minimum_frames7080 قبل أي markers، وpost-readback لم يُشغّل بسبب توقف السلسلة. النجاح المطابق السابق لا يعني نجاح هذا الزوج؛ يُستأنف بعد فحص بيئة Android البصرية.
 - التالي تشغيل baseline على محاكي واحد، تنزيل ciphertext وفك الصور محليًا لتحليل import/graphics/crash، ثم تصميم اتصال محاكيين من الدليل لا التخمين. لا طلب هاتف جديد الآن.
+
+- رُفع المصدر `b949313`، وsecret CMS أُعد عبرstdin دون طباعة المفتاح. أول workflow_dispatch أعاد404 لأن الـworkflow غير مسجل على default branch. لم يُعدل main؛ أضيف push bootstrap ضيق لملف workflow فقط على experiment/black-coop، مع fallback APK run/hash مثبتين عند غياب inputs. لا emulator نتيجة بعد.

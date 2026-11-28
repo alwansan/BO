@@ -1,5 +1,8 @@
 name: BLACK encrypted real Android visual lab
 on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-android-visual-lab.yml']
   workflow_dispatch:
     inputs:
       apk_run:
@@ -41,13 +44,13 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: black-coop-experimental-android-arm64-encrypted
-          run-id: ${{ inputs.apk_run }}
+          run-id: ${{ inputs.apk_run || '46093543219' }}
           github-token: ${{ github.token }}
           path: ${{ runner.temp }}/encrypted-apk
       - name: Restore and verify private inputs
         env:
           PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
-          EXPECTED_APK: ${{ inputs.apk_sha256 }}
+          EXPECTED_APK: ${{ inputs.apk_sha256 || 'd4abb1583c283d55a24322dce41a686fdcbd9b301d8eac263299c459555677d7' }}
         shell: bash
         run: |
           set -euo pipefail

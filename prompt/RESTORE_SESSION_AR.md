@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- المصدر `b949313` مرفوع وCMS Actions secret جاهز؛ أول dispatch404 (workflow جديد خارج default). أضيف push bootstrap ضيق لملف workflow على experiment فقط بلا main. التشغيل لم يبدأ بعد حتى دفع bootstrap؛ لا صور/نتائج emulator مُدعاة.
+
 - المالك طلب Android emulator visual QA كمرجع CP run46155351614. أضيف workflow يدوي مع ISO verified من المسار المحدد وAPK مشفر محدد الهوية وصور/فيديو/logs مشفرة؛3tests وYAML/bash والسياسة نجحت. لم يعمل emulator بعد؛ جهّز secret ثم dispatch وراجع الصور الفعلية، ثم محاكيين إن أمكن. preview baseline ليس قبولًا، وABORT Work62 الأخير timeout ولم ينجح. [الاستئناف](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-11-28_bo-coop-work63-android-visual-lab.md).
 
 ## آخر تحديث Work62 (2026-11-28)

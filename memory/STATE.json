@@ -4677,6 +4677,8 @@
     "runnerUnitTestsPassed": 3,
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
     "runtimeRunId": null,
+    "cmsActionsSecretProvisioned": true,
+    "initialDispatchResult": "GitHub404 workflow not registered on default branch; main untouched. Added narrowly scoped experiment-branch workflow-file push bootstrap with pinned baseline defaults.",
     "runtimeVerified": false,
     "twoEmulatorsVerified": false,
     "next": "Provision private CMS secret, dispatch one-emulator baseline, decrypt and inspect actual pixels/logs. Preserve baseline-versus-current source distinction."
