@@ -34,6 +34,12 @@ class VisualRunnerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 require_emulator_fixture(serial, qemu)
 
+    def test_capture_consent_only_in_test_app(self):
+        xml = '<hierarchy><node package="org.bocoop.black.roomnet" text="Start capture" bounds="[20,30][100,70]"/></hierarchy>'
+        self.assertEqual(select_target(xml, {"Start capture"}, {"org.bocoop.black.roomnet"}), (60, 50))
+        self.assertIsNone(select_target(xml.replace("org.bocoop.black.roomnet", "foreign"),
+                                        {"Start capture"}, {"org.bocoop.black.roomnet"}))
+
 
 if __name__ == "__main__":
     unittest.main()

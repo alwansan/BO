@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+المحاولة46165247520: نجح debug fixture ونسخISO/checksum في الجهاز، app process حاضر والمنتقي غيرموجود. خمس صور؛ راجعت03-runtime-02.png فوجدت capture-consent dialog بـStart capture/Play without capture، لا اللعبة. native_image_openedfalse/ baselinefalse وworkflowfailure صحيحان. لا تشخيصGPU من هذه الشاشة. أضيف اختيارStart capture داخل packageالاختبار فقط استنادًا للصورة الفعلية وإذن المالك لجمعlogs؛ تبقىrawexportsمشفرّة. اختباررفضforeignpackageأضيف. لا runtime جديد حتىdispatch.
+
 بدأ46165247520 على `56da67d` بوضع debug-emulator-fixture بعد نجاح5 اختبارات، منها رفض استهداف هاتف حقيقي. collector جارٍ إلى `/tmp/opencode/bo-emulator-visual-46165247520-*/evidence/private`؛ انتظر إشعار الاكتمال دون polling، ثم راجع الصور. لا إقلاع أو رسم مثبت بعد.
 
 المحاولة46164854667: workflow failure، launchtrue وصورة00، لكن test-d للمجلد أعاد1 بلاstderr ولم يُنسخISO. لا تمييز قاطع بين عدم وجوده أو وصولshell المحجوب. أضيف `--emulator-root-fixture` صريح في workflow لتجهيز بيانات emulator فقط، يشترط serial emulator-* وro.kernel.qemu1 قبلadbroot ثميتحققid0؛ لا root لجهاز مالك أو تغييرAPKpermissions. يقرأstorage-probe مشفرًا ثم ينشئassetsالمطلوب وينسخISOكالمعتاد. SAF يبقى اختبارًا منفصلًا غيرمقبول. أضيفunitرفضالهواتف.

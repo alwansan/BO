@@ -142,6 +142,10 @@ def run(args):
             if tap(xml, {"Allow", "While using the app", "السماح", "أثناء استخدام التطبيق"},
                    permission_packages):
                 pass
+            elif tap(xml, {"Start capture"}, {args.package}):
+                # Owner-authorized diagnostic capture in a disposable VM;
+                # exported raw game/probe logs remain encrypted.
+                summary["diagnostic_capture_requested"] = True
             elif args.iso_mode == "app-external":
                 break
             elif tap(xml, {"game.iso"}, picker_packages):

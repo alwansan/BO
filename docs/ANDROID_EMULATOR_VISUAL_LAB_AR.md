@@ -18,6 +18,8 @@
 
 ## حدود وخطوات
 
+في46165247520 نجح تجهيزISO وبصمته على الجهاز، لكن التطبيق بقي في نافذة موافقة التشخيص. runner يختار الآنStart capture داخل packageالاختبار فقط بناء على مراجعة الصورة؛ إذن المالك لجمعتشخيص المحاكي متوفر، وكلrawlogs/probeتبقىمشفرّة. لا تُسجل نافذة الموافقة كرسومات لعبة.
+
 ملاحظة scoped storage: محاولتا shell provisioning قبل/بعدlaunch فشلتا قبلISO. workflow يستخدم الآن `--emulator-root-fixture` لتجهيز بيانات محاكي Google APIs userdebug المملوك للاختبار فقط؛ يرفض serial غيرemulator أوro.kernel.qemuغير1 قبل طلبroot، ويتحققid0. هذا لا يختبر أذونات هاتف حقيقي أوSAF ولا يغير التطبيق؛ تُسجل صفةfixtureفيsummary.
 
 بعد اكتمالrun يمكن استعمال `python3 coop/android_visual_lab/collect.py --run <id> --key <private-key.pem> --output <new-private-directory>` معGH_TOKEN في البيئة لتنزيل الدليل المشفر وفكه محليًا. لا ترفع output/private أو المفتاح إلى GitHub. إن لم يكن مجلدassets موجودًا بعدinstall، شغّل التطبيق مرة ليُنشئ مجلده المدعوم ثم تحقق منه؛ لا تغير أذونات التطبيق لتجاوز ذلك.

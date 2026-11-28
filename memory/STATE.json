@@ -4678,7 +4678,17 @@
     "yamlShellAndEncryptedArtifactPolicyPassed": true,
     "runtimeRunId": 46165247520,
     "runtimeSourceRevision": "56da67d",
-    "runtimeStatusLastObserved": "in_progress_debug_emulator_fixture",
+    "runtimeStatusLastObserved": "completed_failure_waiting_for_capture_consent",
+    "debugFixtureFirstResult": {
+      "runId": 46165247520,
+      "emulatorIsoCopyVerified": true,
+      "appProcessPresent": true,
+      "pickerStillVisible": false,
+      "screenshots": 5,
+      "reviewedFinalScreen": "Optional diagnostic capture consent dialog; Start capture not yet selected",
+      "nativeImageOpened": false
+    },
+    "captureConsentAutomationImplemented": true,
     "runnerUnitTestsCurrentWithRootGuard": 5,
     "appExternalSecondResult": {
       "runId": 46164854667, "launchRequested": true,
