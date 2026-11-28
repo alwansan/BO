@@ -282,7 +282,10 @@ def run(args):
                         and not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes))
                 action = policy.action(time.monotonic(), title=title, menu=menu, safe=safe)
                 if action:
-                    adb("shell", "input", "touchscreen", "tap", str(int(width * .7)), str(int(height * .45)))
+                    x, y = str(int(width * .7)), str(int(height * .45))
+                    # A stationary 400ms press spans slow translated frames;
+                    # no coordinate motion, repeats or original memory writes.
+                    adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
                     summary.setdefault("startup_actions", []).append(action)
                 if policy.done:
                     break
