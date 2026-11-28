@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46170337921](https://github.com/alwansan/BO/actions/runs/46170337921) على36b0ad2 بعد8اختباراتPythonناجحة؛ collectorجارٍ. تحقّقمنFOCUS_VERIFIED/KEY_INJECTED ثمprovider-openوالصور. Androidcompile/runtimeلهذاالتغييرلميثبتبعد، ولاAPKقبول.
+
 -46169637218 على0e9fa0b: ACTION_CLICK=falseعلىitem_root وprovider-open0؛ ليساستيرادًا. أضيفACTION_FOCUSمعisFocusedثمENTERفقطبعدالتحقق؛ source/runtimeللتغييرالجديدمعلقان. لا تكررتفسيرحقنinputعلىأنهنجاح؛ التاليقراءةfocus/key/provider-openمنالمحاولةالقادمة.
 
 - بدأت [46169637218](https://github.com/alwansan/BO/actions/runs/46169637218) على0e9fa0b معACTION_CLICK؛8اختباراتPythonنجحت، Androidruntimeمعلق وcollectorجارٍ. افحصBO_DOCUMENT_ACCESSIBILITY_CLICK/targetIDثمprovider-openوخروجالمنتقي؛ لااستيرادمننجاحالإجراءوحده.

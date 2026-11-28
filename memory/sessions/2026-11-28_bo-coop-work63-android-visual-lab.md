@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46170337921 على36b0ad2 بعد8tests وdiffcheck وdispatch204. collectorجارٍ؛ كلsourceوالتسليماتالسابقةمرفوعةدونforce. لاAndroidنتيجةبعد.
+
 46169637218 على0e9fa0b: document-input02 يثبتACTION_CLICK=false وtargetid=com.google.android.documentsui:id/item_root وprovider-open0. XMLالسابقitem_rootfocusable=true/clickable=false. أضيفACTION_FOCUSثمrefresh/isFocusedقبلحقنENTER؛ لاkeysإذالميثبتfocus، fallbacktouchفقطعندذلك. لاruntimeللتغييرقبلCI. راجعتAOSPandroid11pickerActionHandler: فتحالمستنديمرمنmodeldocument/configenabledثمonDocumentPicked؛ لا دليلأنالمزوّدفتححتىالآن.
 
 بدأ46169637218 على0e9fa0b بعد8tests وdiffcheck وdispatch204؛ collectorجارٍ. sourceوالتسليماتالسابقةمرفوعة، AndroidنتيجةACTION_CLICKلمتصدر.
