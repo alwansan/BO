@@ -4,6 +4,11 @@ from startup_policy import StartupPolicy, first_mission_target, normal_difficult
 
 
 class StartupTests(unittest.TestCase):
+    def test_title_copyright_requires_complete_high_confidence_footer_and_year(self):
+        text = "text\twidth\theight\ttop\tconf\n\t960\t540\t0\t-1\nجميع\t32\t33\t457\t93\nالحقوق\t46\t33\t457\t92\nمحفوظة.\t62\t33\t457\t89\n2006-\t14\t13\t468\t53\n"
+        self.assertEqual(screen_flags(text, 960), (True, False))
+        self.assertEqual(screen_flags(text.replace("2006-", "2007"), 960), (False, False))
+        self.assertEqual(screen_flags(text.replace("457", "57").replace("468", "68"), 960), (False, False))
     def test_persistent_title_retries_once_after_three_seconds(self):
         p = StartupPolicy()
         def title(t):
@@ -63,7 +68,9 @@ class StartupTests(unittest.TestCase):
         self.assertIsNone(intro(0))
         self.assertEqual(intro(5), "intro_skip_attempt")
         self.assertEqual(intro(8), "intro_skip_attempt")
-        self.assertIsNone(intro(11))
+        self.assertEqual(intro(11), "intro_skip_attempt")
+        self.assertEqual(intro(14), "intro_skip_attempt")
+        self.assertIsNone(intro(17))
         self.assertFalse(p.done)
         self.assertEqual(p.action(20, title=True, menu=False, safe=True), "title_tap")
         self.assertIsNone(intro(25))

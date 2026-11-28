@@ -35,7 +35,15 @@ def screen_flags(tsv, width):
     reliable = {row.get("text", "").strip("\u200e\u200f: ")
                 for row in words if float(row.get("conf", -1)) >= 85}
     credit = {"محمد", "عدنان", "ELECTRONIC", "ARTS"}.issubset(reliable)
-    title = title or credit
+    height = max((int(row.get("height", 0)) for row in words), default=0)
+    footer = [row for row in words
+              if height > 0 and int(row.get("top", 0)) >= height * .8]
+    rights = {row.get("text", "").strip("\u200e\u200f: .")
+              for row in footer if float(row.get("conf", -1)) >= 85}
+    copyright_title = ({"جميع", "الحقوق", "محفوظة"}.issubset(rights)
+                       and any("2006" in row.get("text", "")
+                               and float(row.get("conf", -1)) >= 50 for row in footer))
+    title = title or credit or copyright_title
     return title, menu
 
 
@@ -70,10 +78,10 @@ class StartupPolicy:
             self.title_tapped_at = self.last_tap_at = now
         if cinematic and self.intro_seen_at is None:
             self.intro_seen_at = self.last_tap_at = now
-        if self.total_skips >= 4 or (self.title_pressed and self.skips >= 2):
+        if self.total_skips >= 6 or (self.title_pressed and self.skips >= 2):
             self.done = True
             return None
-        if self.skips >= 2:
+        if self.skips >= (2 if self.title_pressed else 4):
             return None  # Keep watching for the title after pre-title videos.
         if self.intro_seen_at is not None and now - self.intro_seen_at > 120:
             return None

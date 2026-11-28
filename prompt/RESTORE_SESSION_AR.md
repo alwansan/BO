@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- dual46201668763/88d7cb8اكتملbothimagestrueلكنmenusغيرمرصودة؛ guest23صورةعنوانBLACKوcopyrightالعربي، host23مازالcinematicبـpauseglyph. OCRlogoالمخصصفشلمحليًا، فلااعتمادعليه. أضيفtitlefooterبـ3كلماتحقوقArabicconf85+2006conf50فيأسفل80%فقط؛ pretitlepause-retries4بدل2معtotal6/posttitle2ومنعمالقوائمثابت.36testsPASS، realguestTSV→titletrueوrealhostPNG→cinematictrue. التاليdualretry؛ لاroom/Startأوsharedgameplayنجاح.
 - متابعة17ccae9:APIdual46201668763مازالin_progressبلاduplicate. بدأexploreعاملread-onlyلتتبعRestartLevelومعرفةهلpoolيستمرعبرreloadأميتحرربمسارغير001480F0؛ لاedits/buildsمنالعامل. session ses_ddb787773ffedjgIk5KlG5mnyp. انتظرنتيجتهوdualnotification؛ لاتعتبرrestartنجاحًاكإثباتreleaseأوP2.
 - نتيجةJVMpolicyعلى68d1a73:exit0/1800rendererframes،originalrestartqueued+relinktrue،JNI/handler/FORTIFY/fatalreports0،rootgenerationtrue/24scopechecks،natural0→4+bindingtrue. ownerreleaseobservations0؛ لاP2lifetime/fire/sharedworldمثبت. الدليلsafe:memory/evidence/WORK65_ORIGINAL_RESTART_JVM_POLICY_2026-11-29.json. خروجالمختبر_Exitبعدrelinkليسfullshutdownproof. التاليtraceمسارreleaseالطبيعيالذيحدثأثناءrestartبدلإعادةاختبارنجاحبنفسه؛ dual46201668763بانتظارالنتيجة.
 - اكتملbuildJVMpolicyexit0وبدأrestart180sإلى `/tmp/opencode/work65-jvm-policy-runtime`؛ انتظرالإشعارثمaggregate/hs_err، لانتائجمسبقة.
