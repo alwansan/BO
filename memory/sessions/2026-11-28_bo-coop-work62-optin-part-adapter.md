@@ -2,6 +2,14 @@
 
 ## التحقق
 
+## تشغيل المحول نفسه — معلق
+
+- بدأ PIC build الخاص مع `BO_PRIVATE_INTEGRATED_PART_ADAPTER=1` الذي يضيف compiler macro1 ثم اختبار `private-android-adapter.so` داخل JVM موجودة.
+- بعد تحديد الجزء الأصلي وتلقي الحدث عبر RoomSession/TLS/JNI، فرع المختبر يستعمل `GuestOriginalHostObjects()` الفعلي ويستدعي `ApplyOriginalGuestPartOnFrame` من ترويسة Android المجهزة، لا PrivatePropPartIO writer البديل.
+- SDL JNI env/activity موجهان إلى fixture أثناء الاستدعاء فقط. يشترط inbox Pending0 وPoisonedfalse، ثم فحوص identity/health/world-ray الأصلية الخارجية. marker المطلوب `INTEGRATED_ANDROID_PART_ADAPTER_APPLIED`.
+- **حد مصدر المشهد:** GuestOriginalLaunchMatch يُهيأ كـfixture معلنة من world/level/stage المرصودين فعليًا مع تذكرة غرفة الاختبار التي تنشأ بعد تحميل المشهد، وتُحاكى30 source observations. لذلك لا يثبت التسلسل الفعلي frontend→prepare→running على Android، ولا readiness أو shared world. NativePartIO نفسه ما زال يراجع OriginalModHumanScenes والفحص الأصلي الحي، وJNI rechecks فعلية.
+- البناء/التشغيل معلقان. بعد نجاح المطابق يلزم ABORT وreload للمسار نفسه، وتشخيص أي فشل دون فتح بوابة الإنتاج. لم يُبنَ APK.
+
 - اكتمل إعادة default المنفصلة exit0؛ الوحدات السبع كلها PASS. الآن source6/6 وAndroid source units7/7 لكل من default وopt-in؛ هذا syntax frontend فقط، لا libmain link/runtime أو APK.
 
 - على المصدر `3d684e7` نجحت اختبارات source preparation الستة. نجح تجميع syntax Android للخيار1 لكل الوحدات السبع، وتحقق report.json من passed=true وguest_part_apply_compile_opt_in=true و7records وapk_built=false/gameplay_verified=false.

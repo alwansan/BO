@@ -4684,6 +4684,8 @@
     "metadataCalibrationTestPassed": true,
     "initialSourceFixtureErrorFixed": "New assertions referenced post_frame before assignment; moved after staged header read and restarted full validation.",
     "actualAndroidActivityPartApplyVerified": false,
+    "exactIntegratedAdapterNativeTrialPending": true,
+    "integratedTrialScope": "Original game memory/writer and live JNI/TLS; guest launch-match gate explicitly fixture-seeded from observed scene, not real frontend room chronology or Android Activity.",
     "next": "Check source tests and both Android syntax modes, fix failures, then verify exact opt-in staged adapter in native runtime before any APK device candidate."
   },
   "workBatch61": {

@@ -1,5 +1,7 @@
 ## آخر تحديث Work62 (2026-11-28)
 
+- بدأ runtime للدالة المدمجة نفسها `ApplyOriginalGuestPartOnFrame` في المحرك الأصلي وJNI/TLS، بمكتبة `private-android-adapter.so`. fixture يهيئ GuestLaunchMatch صراحةً بعد رصد المشهد؛ ليس frontend chronology حقيقيًا ولا هاتفين. يشترط استهلاك inbox بلا poison والهوية/الصحة/collision اللاحقة، والنتيجة معلقة. الإنتاج الافتراضي يبقى0.
+
 - اكتمل default Android أيضًا:7/7وحدات ناجحة. أصبح source6/6 وتجميع الخيارين7/7 مثبتًا على كود `3d684e7`؛ لا native link أو تشغيل للمحول الإنتاجي. تابع CI ثم اختبار المسار نفسه داخل runtime قبل APK.
 
 - على `3d684e7`: نجحت اختبارات source الستة وAndroid opt-in سبع وحدات، وتحقق report passed=true/optin=true. default اجتاز5وحدات ثم انتهى حد120ثانية الكلي؛ أُعيد منفصلًا بحد300ثانية والنتيجة معلقة. لا linking/APK/runtime من هذا الدليل.
