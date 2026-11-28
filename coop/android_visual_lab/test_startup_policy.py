@@ -1,6 +1,6 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from startup_policy import StartupPolicy, first_mission_target, screen_flags
+from startup_policy import StartupPolicy, first_mission_target, pause_glyph, screen_flags
 
 
 class StartupTests(unittest.TestCase):
@@ -18,14 +18,29 @@ class StartupTests(unittest.TestCase):
     def test_owner_delays_and_bounded_retries(self):
         p = StartupPolicy()
         def act(t, title=False):
-            return p.action(t, title=title, menu=False, safe=True)
+            return p.action(t, title=title, menu=False, safe=True, cinematic=t >= 2 and not title)
         self.assertIsNone(act(0))
         self.assertEqual(act(1, True), "title_tap")
-        self.assertIsNone(act(5))
-        self.assertEqual(act(6), "intro_skip_attempt")
-        self.assertIsNone(act(8))
-        self.assertEqual(act(9), "intro_skip_attempt")
+        self.assertIsNone(act(2))
+        self.assertIsNone(act(6))
+        self.assertEqual(act(7), "intro_skip_attempt")
+        self.assertIsNone(act(9))
+        self.assertEqual(act(10), "intro_skip_attempt")
         self.assertIsNone(act(12))
+
+    def test_already_playing_intro_requires_delay_without_title_tap(self):
+        p = StartupPolicy()
+        self.assertIsNone(p.action(0, title=False, menu=False, safe=True, cinematic=True))
+        self.assertEqual(p.action(5, title=False, menu=False, safe=True, cinematic=True), "intro_skip_attempt")
+
+    def test_pause_glyph_rejects_flat_or_invalid_patch(self):
+        self.assertFalse(pause_glyph(b""))
+        self.assertFalse(pause_glyph(bytes([150] * 576)))
+        raw = bytearray(576)
+        for y in range(24):
+            for x in [6, 7, 8, 14, 15, 16]:
+                raw[y * 24 + x] = 160
+        self.assertTrue(pause_glyph(raw))
 
     def test_menu_or_modal_stops_all_further_input(self):
         for safe, menu in [(False, False), (True, True)]:

@@ -2,6 +2,26 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import csv
 import io
+import subprocess
+
+
+def pause_glyph(raw):
+    if len(raw) != 24 * 24:
+        return False
+    def mean(columns):
+        samples = [raw[y * 24 + x] for y in range(4, 20) for x in columns]
+        return sum(samples) / len(samples)
+    left, right, gap, edge = mean(range(6, 9)), mean(range(14, 17)), mean([10, 11]), mean([1, 2, 20, 21])
+    return left > 100 and right > 100 and min(left, right) - max(gap, edge) > 65
+
+
+def cinematic_overlay(image):
+    result = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(image), "-vf",
+         "crop=iw*0.026:ih*0.045:iw*0.515:ih*0.048,scale=24:24,format=gray",
+         "-frames:v", "1", "-f", "rawvideo", "-"],
+        capture_output=True, timeout=10, check=True)
+    return pause_glyph(result.stdout)
 
 
 def screen_flags(tsv, width):
@@ -25,23 +45,27 @@ class StartupPolicy:
         self.last_tap_at = None
         self.skips = 0
         self.done = False
+        self.intro_seen_at = None
 
-    def action(self, now, *, title, menu, safe):
+    def action(self, now, *, title, menu, safe, cinematic=False):
         if self.done:
             return None
         if menu or not safe:
             self.done = True
             return None
         if self.title_tapped_at is None:
-            if not title:
+            if not title and not cinematic:
                 return None
             self.title_tapped_at = self.last_tap_at = now
-            return "title_tap"
-        if self.skips >= 2 or now - self.title_tapped_at > 15:
+            if title:
+                return "title_tap"
+        if cinematic and self.intro_seen_at is None:
+            self.intro_seen_at = self.last_tap_at = now
+        if self.skips >= 2 or (self.intro_seen_at is not None and now - self.intro_seen_at > 15):
             self.done = True
             return None
         delay = 5 if self.skips == 0 else 3
-        if now - self.last_tap_at >= delay and not title:
+        if cinematic and now - self.last_tap_at >= delay and not title:
             self.last_tap_at = now
             self.skips += 1
             return "intro_skip_attempt"

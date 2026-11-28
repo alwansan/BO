@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import os
-from startup_policy import StartupPolicy, first_mission_target, screen_flags
+from startup_policy import StartupPolicy, cinematic_overlay, first_mission_target, screen_flags
 import json
 from pathlib import Path
 import re
@@ -280,7 +280,11 @@ def run(args):
                 safe = (contains_package(xml, {args.package})
                         and not contains_package(xml, picker_packages | permission_packages)
                         and not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes))
-                action = policy.action(time.monotonic(), title=title, menu=menu, safe=safe)
+                try:
+                    cinematic = cinematic_overlay(image)
+                except (subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                    cinematic = False
+                action = policy.action(time.monotonic(), title=title, menu=menu, safe=safe, cinematic=cinematic)
                 if menu and safe:
                     summary["original_menu_ocr_observed_not_gameplay"] = True
                     if args.open_first_mission:
