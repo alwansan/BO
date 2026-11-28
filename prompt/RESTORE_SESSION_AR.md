@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46189074974](https://github.com/alwansan/BO/actions/runs/46189074974) على167de97بعد24tests؛ collectorجارٍ. التاليactionframes/timeوالصورللـtitle/menu/Normal؛ لاstageمثبتبعد.
+
 -46187981560على3cd6287أرسلintro/titleلكنstartup23مازالcredit؛ لامهمة. أضيفretrytitleواحدبعد3sفقطمعtitleمرئي، وبحد2title+4skipsإجمالًاوتوقفmenu/modal. أضيفframe/time/classificationلكلactionلتشخيصinput؛ التاليruntimeلاافتراضسببmiss.
 
 - بدأت [46187981560](https://github.com/alwansan/BO/actions/runs/46187981560) على3cd6287بعد23tests؛ collectorجارٍ. التاليstartup24polls/mission-setupOCRثمNormalوloading، لاgameplayمثبت.

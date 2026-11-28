@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46189074974على167de97بعد24tests وdiffcheck وdispatch204؛ collectorجارٍ. titleretryruntimeنتيجتهمعلقة.
+
 46187981560على3cd6287نجحbaselineلكنactionsintro/titleفقط؛ راجعتstartup23creditلاmainmenu، فلميختبرانتظارlabelsأوdifficulty. أضيفretrytitleواحد>=3sإذاclassifierلايزالtitle، لاretryفيmenu/modal؛ حد2title+4skips6inputs، ويظللـ24pollsسقف. أضيفstartup_action_observationsframe/time/classificationفيsummaryبلاقيمخاصة. السببالمحددلملاحظةtitleبعدinputلميثبت؛ لاادعاءinputأصلححتىالصورة.
 
 بدأ46187981560على3cd6287بعد23tests وdiffcheck وdispatch204؛ collectorجارٍ. menuanimationwaitruntimeنتيجتهمعلقة.
