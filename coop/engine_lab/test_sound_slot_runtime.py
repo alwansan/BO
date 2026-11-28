@@ -1,9 +1,16 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from sound_slot_runtime import release_observations, summarize, trial_environment
+from sound_slot_runtime import pool_continuity_observations, release_observations, summarize, trial_environment
 
 
 class SoundSlotRuntimeTests(unittest.TestCase):
+    def test_pool_endpoint_equality_never_proves_lifetime(self):
+        text = "BO_ANDROID_PRIVATE_SOUND_POOL_CONTINUITY 2133 0 1 0 0 1 1 1 1 0 0 0"
+        report = summarize(text, 0)
+        self.assertEqual(report["poolContinuityObservations"][0]["equal"], 1)
+        self.assertFalse(report["lifetimeProven"])
+        with self.assertRaises(ValueError):
+            pool_continuity_observations(text[:-1] + "1")
     def test_jvm_signal_handler_conflict_is_not_lost_as_zero_jni_warnings(self):
         report = summarize("Warning: SIGSEGV handler modified!\n", 124)
         self.assertEqual(report["jvmSignalHandlerWarnings"], 1)
@@ -31,6 +38,7 @@ class SoundSlotRuntimeTests(unittest.TestCase):
         self.assertEqual(env["BO_HEADLESS_P2_SOUND_RELEASE_AUDIT"], "1")
         self.assertEqual(env["BO_HEADLESS_ROOT_ARENA_TRACE"], "1")
         self.assertEqual(env["BO_HEADLESS_JAVA_HOSTED_RUNTIME"], "1")
+        self.assertEqual(env["BO_HEADLESS_P2_SOUND_POOL_CONTINUITY"], "1")
     def test_timeout_preserves_abort_and_destroyed_mutex_evidence(self):
         report = summarize("private signal=6\nFORTIFY: pthread_mutex_lock called on a destroyed mutex\n", 124)
         self.assertEqual(report["signals"], [6])

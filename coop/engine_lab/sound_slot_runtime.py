@@ -47,6 +47,30 @@ def release_observations(text):
     return rows
 
 
+def pool_continuity_observations(text):
+    fields = ("phase", "category", "equal", "changed", "invalid", "generationSame",
+              "rootSame", "poolSame", "slotsSame", "lifetimeProven", "ready", "reserved")
+    rows = []
+    prefix = "BO_ANDROID_PRIVATE_SOUND_POOL_CONTINUITY "
+    for line in text.splitlines():
+        if not line.startswith(prefix):
+            continue
+        payload = line[len(prefix):]
+        if not re.fullmatch(r"\d+(?: \d+){11}", payload):
+            raise ValueError("Malformed pool continuity observation")
+        row = dict(zip(fields, map(int, payload.split())))
+        if row["phase"] not in (2131, 2132, 2133) or row["category"] > 2:
+            raise ValueError("Invalid pool observation category")
+        if any(row[k] > 1 for k in fields[2:9]) or any(row[k] for k in fields[9:]):
+            raise ValueError("Pool endpoint observation cannot claim lifetime or readiness")
+        if row["equal"] + row["changed"] + row["invalid"] != 1:
+            raise ValueError("Inconsistent pool observation")
+        rows.append(row)
+        if len(rows) > 16:
+            raise ValueError("Pool observation limit exceeded")
+    return rows
+
+
 def summarize(text, exit_code):
     snapshots = []
     prefix = "BO_ANDROID_PRIVATE_SOUND_SLOT_SNAPSHOT "
@@ -81,6 +105,7 @@ def summarize(text, exit_code):
             r"FORTIFY: pthread_mutex_lock called on a destroyed mutex", text)),
         "snapshots": snapshots,
         "releaseObservations": release_observations(text),
+        "poolContinuityObservations": pool_continuity_observations(text),
         "originalRestartQueued": "BO_ANDROID_PRIVATE_NATIVE_RESTART_QUEUED" in text,
         "originalRestartRelinkObserved": "BO_ANDROID_PRIVATE_CAMPAIGN_RESTART_ORDER_PASS" in text,
         "managerRootScopeObservations": len(re.findall(
@@ -104,7 +129,8 @@ def trial_environment(environment, restart=False):
     if restart:
         # Existing source-verified pause/menu restart path; no direct cleanup
         # guest calls. PROP_TRACE would return before the normal pause input.
-        env.update(BO_HEADLESS_NATIVE_RESTART="1", BO_HEADLESS_P2_SOUND_RELEASE_AUDIT="1")
+        env.update(BO_HEADLESS_NATIVE_RESTART="1", BO_HEADLESS_P2_SOUND_RELEASE_AUDIT="1",
+                   BO_HEADLESS_P2_SOUND_POOL_CONTINUITY="1")
     else:
         env.update(BO_HEADLESS_PROP_TRACE="1", BO_HEADLESS_PROP_STOCK_ONLY="1")
     return env

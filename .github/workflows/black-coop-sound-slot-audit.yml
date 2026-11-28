@@ -15,6 +15,9 @@ on:
       - coop/engine_lab/test_sound_release_observer.py
       - coop/engine_lab/sound_slot_runtime.py
       - coop/engine_lab/test_sound_slot_runtime.py
+      - coop/engine_lab/original_sound_pool_continuity.inc
+      - coop/engine_lab/sound_pool_continuity.py
+      - coop/engine_lab/test_sound_pool_continuity.py
       - .github/workflows/black-coop-sound-slot-audit.yml
   workflow_dispatch:
 permissions:
@@ -33,6 +36,7 @@ jobs:
           python3 -m unittest discover -s coop/engine_lab -p test_sound_audit_correction.py -v
           python3 -m unittest discover -s coop/engine_lab -p test_sound_release_observer.py -v
           python3 -m unittest discover -s coop/engine_lab -p test_sound_slot_runtime.py -v
+          python3 -m unittest discover -s coop/engine_lab -p test_sound_pool_continuity.py -v
           python3 -m unittest discover -s coop/engine_lab -p test_joined_null_audio.py -v
           c++ -std=c++20 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-omit-frame-pointer coop/engine_lab/test_original_sound_slot_audit.cpp -o "$RUNNER_TEMP/sound-slot-test"
           "$RUNNER_TEMP/sound-slot-test"
