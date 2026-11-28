@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+46185917507على59aa1eeworkflowنجح، startupactions(title,skip,skip)، originalmenuobserved وfirstmissionpressedtrue. راجعت03runtime07: شاشةاختيارمستوىالصعوبةالأصليةبالعربيةمععاديمحدد، سهل/صعبمرئيان. لامرحلةبعد. أضيفnormal_difficulty_targetيشترطاختيار/مستوى/الصعوبة/عاديكلهابـOCR>=50وواحدعادي؛ 6polls×3sمعOCRsinglethreadوmodal/packageguard، press400مرةفقط. اختباراترفضheadingwrong/duplicate. التاليloading/missionselectionإنظهر، دونgamewritesأوfakeREADY.
+
 بدأ46185917507على59aa1eeبعد22tests وdiffcheck وdispatch204؛ collectorجارٍ. phasebudgetruntimeنتيجتهمعلقة.
 
 46184967282على741c95bنجحSAF/native/appalive؛ actionsاثنانintroقبلtitleثمpolicyتوقف. راجعت03runtime07فهوtitlecredit، لاmenu. أضيفphasebudget:preintro2ثميراقبtitleبلاclick، titleمرةتعيدpostbudget2، totalskips4كحدأقصى؛ لاinputloopمفتوحولاgamewrites. regression0/5/8pre،title20،post25/30/33ثمstop36. rootemptyلميحدثهذهالمرةفلايُدّعىتفسيرهالنهائي.

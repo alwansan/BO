@@ -1,9 +1,14 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from startup_policy import StartupPolicy, first_mission_target, pause_glyph, screen_flags
+from startup_policy import StartupPolicy, first_mission_target, normal_difficulty_target, pause_glyph, screen_flags
 
 
 class StartupTests(unittest.TestCase):
+    def test_difficulty_requires_heading_and_single_normal_label(self):
+        text = "text\tconf\tleft\ttop\twidth\theight\nاختيار\t90\t1\t1\t10\t10\nمستوى\t90\t12\t1\t10\t10\nالصعوبة\t90\t24\t1\t10\t10\nعادي\t90\t40\t50\t20\t10\n"
+        self.assertEqual(normal_difficulty_target(text), (50, 55))
+        self.assertIsNone(normal_difficulty_target(text.replace("الصعوبة", "المهمة")))
+        self.assertIsNone(normal_difficulty_target(text + "عادي\t90\t40\t60\t20\t10\n"))
     def test_first_mission_requires_exact_phrase_same_line(self):
         text = "text\tconf\tblock_num\tpar_num\tline_num\tleft\ttop\twidth\theight\nبدء\t90\t1\t1\t1\t10\t20\t20\t10\nالمهمة\t90\t1\t1\t1\t30\t20\t40\t10\n"
         self.assertEqual(first_mission_target(text), (40, 25))

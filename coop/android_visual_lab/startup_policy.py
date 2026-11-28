@@ -103,3 +103,17 @@ def first_mission_target(tsv):
         bottom = max(int(r["top"]) + int(r["height"]) for r in matched)
         return ((left + right) // 2, (top + bottom) // 2)
     return None
+
+
+def normal_difficulty_target(tsv):
+    rows = list(csv.DictReader(io.StringIO(tsv), delimiter="\t"))
+    good = [r for r in rows if float(r.get("conf", -1)) >= 50]
+    words = {r.get("text", "").strip("\u200e\u200f ") for r in good}
+    if not {"اختيار", "مستوى", "الصعوبة", "عادي"}.issubset(words):
+        return None
+    matches = [r for r in good if r.get("text", "").strip("\u200e\u200f ") == "عادي"]
+    if len(matches) != 1:
+        return None
+    row = matches[0]
+    return (int(row["left"]) + int(row["width"]) // 2,
+            int(row["top"]) + int(row["height"]) // 2)

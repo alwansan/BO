@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import os
-from startup_policy import StartupPolicy, cinematic_overlay, first_mission_target, screen_flags
+from startup_policy import StartupPolicy, cinematic_overlay, first_mission_target, normal_difficulty_target, screen_flags
 import json
 from pathlib import Path
 import re
@@ -309,6 +309,30 @@ def run(args):
                 if policy.done:
                     break
                 time.sleep(3)
+        if summary.get("first_mission_menu_item_pressed_not_loaded"):
+            for step in range(6):
+                time.sleep(3)
+                xml = capture(f"mission-setup-{step:02d}")
+                if (not contains_package(xml, {args.package})
+                        or any(n.get("resource-id") == "android:id/alertTitle"
+                               for n in ET.fromstring(xml).iter("node"))):
+                    break
+                image = private / f"mission-setup-{step:02d}.png"
+                try:
+                    ocr = subprocess.run(
+                        ["tesseract", str(image), "stdout", "-l", "eng+ara", "--psm", "11", "tsv"],
+                        env=dict(os.environ, OMP_THREAD_LIMIT="1"),
+                        capture_output=True, timeout=15, check=True)
+                except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                    summary["difficulty_ocr_incomplete"] = True
+                    break
+                (private / f"mission-setup-{step:02d}.tsv").write_bytes(ocr.stdout)
+                target = normal_difficulty_target(ocr.stdout.decode(errors="replace"))
+                if target:
+                    x, y = map(str, target)
+                    adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
+                    summary["normal_difficulty_pressed_not_mission_loaded"] = True
+                    break
         recording = subprocess.Popen(
             ["adb", "-s", args.serial, "shell", "screenrecord", "--time-limit", "60",
              "/sdcard/bo-visual.mp4"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
