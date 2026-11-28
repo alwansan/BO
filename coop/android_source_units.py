@@ -92,7 +92,7 @@ def stage(upstream, sdk, output):
     return title, runtime
 
 
-def compile_units(upstream, sdk, sdl, output, cxx, expected_api=None):
+def compile_units(upstream, sdk, sdl, output, cxx, expected_api=None, guest_part_apply=False):
     pins = {"android": pin(upstream, ANDROID_PIN), "sdk": pin(sdk, SDK_PIN),
             "sdl": pin(sdl, SDL_PIN)}
     macros = subprocess.check_output(
@@ -110,7 +110,9 @@ def compile_units(upstream, sdk, sdl, output, cxx, expected_api=None):
     includes = [title / "native/compat", title / "native", title / "src",
                 runtime / "runtime", output, sdl / "include"]
     flags = ["-std=c++20", "-fsyntax-only", "-fno-strict-aliasing", "-fsigned-char",
-             "-include", str(title / "native/compat/crt.h")]
+              "-include", str(title / "native/compat/crt.h")]
+    if guest_part_apply:
+        flags += ["-DBO_COOP_ENABLE_GUEST_PART_APPLY=1"]
     for directory in includes:
         flags += ["-I", str(directory)]
     records = []
@@ -127,7 +129,8 @@ def compile_units(upstream, sdk, sdl, output, cxx, expected_api=None):
               "actual_android_arm64": True, "android_min_api": api, "units": records,
               "public_config_symbols_sha256": hashlib.sha256((output / "image_symbols.h").read_bytes()).hexdigest(),
               "original_assets_used": False, "guest_code_generated": False,
-              "linked": False, "apk_built": False, "gameplay_verified": False}
+              "linked": False, "apk_built": False, "gameplay_verified": False,
+              "guest_part_apply_compile_opt_in": guest_part_apply}
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     return report
 
@@ -138,7 +141,9 @@ if __name__ == "__main__":
         parser.add_argument("--" + argument, required=True, type=Path)
     parser.add_argument("--cxx", required=True)
     parser.add_argument("--expected-api", type=int)
+    parser.add_argument("--guest-part-apply", action="store_true",
+                        help="Syntax-check opt-in adapter only; does not build or run an APK")
     args = parser.parse_args()
     report = compile_units(args.upstream.resolve(), args.sdk.resolve(), args.sdl.resolve(),
-                           args.output.resolve(), args.cxx, args.expected_api)
+                            args.output.resolve(), args.cxx, args.expected_api, args.guest_part_apply)
     raise SystemExit(0 if report["passed"] else 1)

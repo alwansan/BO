@@ -9,6 +9,7 @@
 #include "coop/room_original_guest_host_world_witness.hpp"
 #include "coop/room_original_guest_host_npc_witness.hpp"
 #include "coop/room_original_guest_host_object_witness.hpp"
+#include "coop/room_original_authorized_part_adapter.hpp"
 #include "coop/room_original_guest_launch_match_witness.hpp"
 #include "coop/room_original_bot_pool_witness.hpp"
 #include "coop/room_original_objective_source.hpp"
@@ -31,8 +32,15 @@ struct OriginalUnitMembershipMemory {
  }
 };
 
+#ifndef BO_COOP_ENABLE_GUEST_PART_APPLY
+#define BO_COOP_ENABLE_GUEST_PART_APPLY 0
+#endif
 inline OriginalUnitPublicationActivity& OriginalUnitPublications() noexcept {
+#if BO_COOP_ENABLE_GUEST_PART_APPLY
+  static OriginalUnitPublicationActivity activity(true);
+#else
   static OriginalUnitPublicationActivity activity;
+#endif
   return activity;
 }
 
@@ -304,6 +312,71 @@ inline void ObserveOriginalGuestPendingPart(uint32_t world,const OriginalGuestLa
  }
 }
 
+// Explicit build opt-in only. This does not establish complete shared gameplay.
+inline void ApplyOriginalGuestPartOnFrame(X86Context& ctx,uint32_t world,
+                                          const OriginalGuestLaunchMatchKey& match)noexcept{
+#if BO_COOP_ENABLE_GUEST_PART_APPLY
+ struct NativePartIO {
+  X86Context& context;
+  uint32_t world;
+  uint64_t OriginalScene()const{
+   OriginalGuestLaunchMatchKey current{};
+   ModHumanOriginalScene scene{};
+   const auto now=static_cast<uint64_t>(SDL_GetTicks());
+   if(!GuestOriginalLaunchMatch().ReadMatchedKey(current,world)||
+      !OriginalModHumanScenes().Read(now,scene)||scene.world!=world||
+      scene.episode!=current.originalEpisode||scene.level!=current.level||
+      scene.stage!=current.stage||!OriginalModHumanSceneCurrent(scene,now))return 0;
+   return (uint64_t(current.originalEpisode)<<32)|world;
+  }
+  bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
+                                const OriginalHostObjectEvent&)const{
+   return OriginalScene()==((uint64_t(key.originalEpisode)<<32)|world);
+  }
+  bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
+                          OriginalUnitPropPartSample& sample)const{
+   return SampleOriginalPropPartOnFrameThread(world,key,index,sample);
+  }
+  bool DepleteOriginalPart(const OriginalUnitPropKey& key,const OriginalUnitPropPartSample& before){
+   return OriginalUnitPublications().TryWithGeneration(before.prop.generation,[&]{
+    OriginalUnitPropPartSample current,after;
+    if(!SampleOriginalPart(key,before.partIndex,current)||current!=before)return false;
+    X86Context invocation=context;
+    invocation.eax=current.prop.object;
+    kernel::CallGuest(invocation,0x001E5070u,{current.partIndex,current.healthBits,1u});
+    return SampleOriginalPart(key,current.partIndex,after)&&IsOriginalPartDepletion(current,after);
+   });
+  }
+ };
+ auto* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+ if(!env||env->ExceptionCheck())return;
+ const auto activity=static_cast<jobject>(SDL_GetAndroidActivity());
+ if(!activity||env->ExceptionCheck()){
+  if(env->ExceptionCheck())env->ExceptionClear();
+  if(activity)env->DeleteLocalRef(activity);
+  return;
+ }
+ NativePartIO native{ctx,world};
+ auto authority=[&](const OriginalGuestLaunchMatchKey& key,uint32_t sequence){
+  return OriginalHostObjectAuthorityCurrent(env,activity,key,sequence);
+ };
+ OriginalAuthorizedPartAdapter adapter(native,authority);
+ const auto result=GuestOriginalHostObjects().ApplyNext(adapter,match,
+     (uint64_t(match.originalEpisode)<<32)|world);
+ env->DeleteLocalRef(activity);
+ static uint32_t reportedEpisode=0;
+ static unsigned reported=0;
+ if(reportedEpisode!=match.originalEpisode){reportedEpisode=match.originalEpisode;reported=0;}
+ const unsigned bit=result==OriginalObjectApplyResult::Applied?1u:
+     result==OriginalObjectApplyResult::Quarantined?2u:0u;
+ if(bit&&!(reported&bit)){
+  reported|=bit;SendSafeWorldCodeToAndroid(bit==1u?2150:2151);
+ }
+#else
+ (void)ctx;(void)world;(void)match;
+#endif
+}
+
 inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
  static OriginalPostFrameGate gate;
  // Three native host-player lanes and guest canonical source are kept
@@ -351,7 +424,8 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
      GuestOriginalLaunchMatch().ReadMatchedKey(signedMatch,s.world)){
    const uint64_t nativeScene=(uint64_t(signedMatch.originalEpisode)<<32)|s.world;
     const auto now=static_cast<uint64_t>(SDL_GetTicks());
-    ObserveOriginalGuestPendingPart(s.world,signedMatch,now);
+     ObserveOriginalGuestPendingPart(s.world,signedMatch,now);
+     ApplyOriginalGuestPartOnFrame(ctx,s.world,signedMatch);
    const auto& players=OriginalGuestHostWorld();
    const auto& npcs=GuestOriginalHostNpcs();
    guestBarrier.Observe(signedMatch,nativeScene,players,npcs,now);

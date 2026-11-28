@@ -1,3 +1,7 @@
+## آخر تحديث Work62 (2026-11-28)
+
+- أضيف محول الجزء إلى hook Android الفعلي خلف `BO_COOP_ENABLE_GUEST_PART_APPLY=0` افتراضيًا؛ خيار1 يفعّل publication serialization وnative writer+readback مع JNI خارج lease وعزل الطابور. أضيفت سجلات2150/2151 مرة لكل episode وتجهيز الترويسة/allowlist. source tests وتجميع Android للخيارين جاريان، لا runtime إنتاج أو APK مثبت. [الاستئناف](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-11-28_bo-coop-work62-optin-part-adapter.md).
+
 ## آخر تحديث Work61 (2026-11-28)
 
 - نجحت معايرة host audit: exit0/1800إطارًا، total waits88486 وlock-attempts17445676، owner callbacks[3,1048,2] وداخلها covered waits/locks0. SHA `ea04e6090bbc4510b486f5cef10876197082f436ee1e7850a2fc379105ce0f4d`. المراقبات نشطة فعلًا؛ لا تعميم على synchronous I/O/locks غير المغطاة أو كل المسارات. التالي محول إنتاج opt-in مع guards/readback/quarantine واختبار staged Android كامل، دون تفعيل عشوائي أو ادعاء shared world.

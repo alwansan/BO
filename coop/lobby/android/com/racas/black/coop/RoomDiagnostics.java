@@ -116,6 +116,8 @@ public final class RoomDiagnostics {
             case 2147: event("ORIGINAL_GUEST_HOST_PART_PRESTATE_DIFFERS"); break;
             case 2148: event("ORIGINAL_GUEST_HOST_PART_PRESTATE_MATCHED_NO_WRITE"); break;
             case 2149: event("ORIGINAL_GUEST_PART_AUTHORITY_CHECK_REJECTED"); break;
+            case 2150: event("ORIGINAL_GUEST_PART_APPLY_READBACK_VERIFIED"); break;
+            case 2151: event("ORIGINAL_GUEST_PART_APPLY_QUARANTINED"); break;
             default: break;
         }
     }

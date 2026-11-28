@@ -88,6 +88,9 @@ jobs:
           python -m unittest discover -s bo/coop -p test_android_source_units.py -v
           python bo/coop/android_source_units.py --upstream reference --sdk sdk --sdl sdl \
             --output "$RUNNER_TEMP/android-source-units" --cxx "$BO_SOURCE_CXX" --expected-api 29
+          python bo/coop/android_source_units.py --upstream reference --sdk sdk --sdl sdl \
+            --output "$RUNNER_TEMP/android-source-units-part-optin" --cxx "$BO_SOURCE_CXX" \
+            --expected-api 29 --guest-part-apply
           git -C reference diff --exit-code
           git -C sdk diff --exit-code
           git -C sdl diff --exit-code
@@ -100,3 +103,5 @@ jobs:
           path: |
             ${{ runner.temp }}/android-source-units/report.json
             ${{ runner.temp }}/android-source-units/logs/*.log
+            ${{ runner.temp }}/android-source-units-part-optin/report.json
+            ${{ runner.temp }}/android-source-units-part-optin/logs/*.log

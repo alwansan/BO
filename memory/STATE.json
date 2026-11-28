@@ -20,7 +20,7 @@
     "baselineTag": "v1.5.0",
     "baselineSha": "f3754d6985a8c35204e7df071546e586b10f1806"
   },
-  "lastSession": "memory/sessions/2026-11-28_bo-coop-work61-callback-waits.md",
+  "lastSession": "memory/sessions/2026-11-28_bo-coop-work62-optin-part-adapter.md",
   "accepted": {
     "NET_001": {
       "status": "pass_loopback_only",
@@ -4669,6 +4669,17 @@
     "mappingUsedForSynchronization": false,
     "acceptanceApk": false,
     "next": "trace the original objective writer and its UI readback in the Android campaign, then verify scoped guest effect and APK diagnostics before activation"
+  },
+  "workBatch62": {
+    "date": "2026-11-28",
+    "session": "memory/sessions/2026-11-28_bo-coop-work62-optin-part-adapter.md",
+    "androidSourcePartAdapterImplemented": true,
+    "defaultGameplayWriterEnabled": false,
+    "sourceAndAndroidDefaultOptinCompilePending": true,
+    "metadataCalibrationTestPassed": true,
+    "initialSourceFixtureErrorFixed": "New assertions referenced post_frame before assignment; moved after staged header read and restarted full validation.",
+    "actualAndroidActivityPartApplyVerified": false,
+    "next": "Check source tests and both Android syntax modes, fix failures, then verify exact opt-in staged adapter in native runtime before any APK device candidate."
   },
   "workBatch61": {
     "date": "2026-11-28",

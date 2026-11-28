@@ -258,7 +258,7 @@ def prepare(root: pathlib.Path):
         else if (code == 2125) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_SAFE_AI_TARGET_CAPACITY");
         else if (code == 2126) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_SOLDIER_BODY_CAPACITY");
         else if (code == 2127) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_HOST_EXTRA_ACTOR_GATE_SOURCE_ELIGIBLE_NO_GAMEPLAY_ACTOR");
-        else if (code >= 2130 && code <= 2149) com.racas.black.coop.RoomDiagnostics.originalPostFrameEvent(code);
+        else if (code >= 2130 && code <= 2151) com.racas.black.coop.RoomDiagnostics.originalPostFrameEvent(code);
         else if (code == 20) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LAUNCH_DIFFICULTY_EASY_NOT_MISSION");
         else if (code == 21) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LAUNCH_DIFFICULTY_NORMAL_NOT_MISSION");
         else if (code == 22) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LAUNCH_DIFFICULTY_HARD_NOT_MISSION");
@@ -386,6 +386,7 @@ def prepare(root: pathlib.Path):
     pending['src/coop/room_original_guest_host_npc_contract.hpp'] = (HERE / 'room_network/room_original_guest_host_npc_contract.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_guest_host_npc_witness.hpp'] = (HERE / 'room_network/room_original_guest_host_npc_witness.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_guest_host_object_contract.hpp'] = (HERE / 'room_network/room_original_guest_host_object_contract.hpp').read_text(encoding='utf-8')
+    pending['src/coop/room_original_authorized_part_adapter.hpp'] = (HERE / 'room_network/room_original_authorized_part_adapter.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_guest_host_object_witness.hpp'] = (HERE / 'room_network/room_original_guest_host_object_witness.hpp').read_text(encoding='utf-8')
     pending['src/coop/original_first_stage_auto_menu_contract.hpp'] = (HERE / 'room_network/original_first_stage_auto_menu_contract.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_first_stage_auto_menu_witness.hpp'] = (HERE / 'room_network/room_original_first_stage_auto_menu_witness.hpp').read_text(encoding='utf-8')
