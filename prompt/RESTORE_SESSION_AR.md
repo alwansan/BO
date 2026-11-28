@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46180349311](https://github.com/alwansan/BO/actions/runs/46180349311) على2218ddeبعد17tests؛ collectorجارٍ. التاليراجعstartupوالصورالنهائيةبعدpress400ms؛ لاقبولmenu/skipمنactionsوحدها.
+
 -46179265906علىf756748تعرّفtitleوأرسل3actionsلكن03runtime07مازالعنوانالتعريب؛ لاskipنجاح. التاليضغطtouchثابت400msبدلالtapالخاطفلتمييزmissedinputعلىemulationالبطيء؛ فرضيةفقط، لاABI/gamewritesأونقراتغيرمحدودة.
 
 - بدأت [46179265906](https://github.com/alwansan/BO/actions/runs/46179265906) علىf756748بعد17testsومعايرةTSVالحقيقية:startup01ليسtitle،07/08/10titleصحيح. collectorجارٍ؛ التالياctionsوالصورلإثباتtitletap/intro/menu، لامهمةمثبتةبعد.
