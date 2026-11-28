@@ -9,6 +9,8 @@
 
 التاليbuildresultثمأدلةpublication/provenanceعندالحدالطبيعيوزنادطبيعيبعدامتلاكentryrecordsمستقلة. [الخريطة](../../docs/ORIGINAL_SOUND_ENTRY_PUBLICATION_WORK65_AR.md).
 
+متابعة29نوفمبر: naturalrunرصد0→4unique/reserved/builder/voiceثمbinding4،exit124/3720frames،signals0/JNIwarnings0. هذاP1رصدفقط. sourceauditوجد001480F0ESIpoolيحررcollectionstride12ويصفرreservationword، بينما001417B0يفصلrowويحفظbit1؛ marker34/count344ليسادليليملكيةحيةبعدteardown. gameRootallocation0xD3F8من001F3FC0/caller20BE5Bينشئmanager+B308ثمينشرglobal2D0D60. أضيفtupleآخرledgerالخاصدونتغييرفهارسهالقديمة، وأداةrestoration--track-manager-rootوتحققgeneration/publicationbooleansفقط. buildprivate-sound-slot-root-observer.soجارٍ؛ لاتفعيلP2قبلنتيجتهورصدrelease/restartالأصلي.
+
 اكتملالفاحصread-onlyمنالعاملواختباراته، ثممراجعةالأبصححتmaskالحجزإلى1لا2معtestيفرقالمسكين. اجتازC++ASAN/UBSAN/Werrorمحليًا. أضيفobserverincعاممنكودنايراقبnatural00152180قبل/بعد(الأصلمرةواحدة)وبعدbindingالمرصود00141560، تفعيلهenvauditفقطوحد12passes؛ لادعوىstablelifetimeوتظلfalse. أداةالاستعادة--observeمعregressionpreserveonce/refusereinstruments.
 
 بناءPICللنسخةprivate-sound-slot-observer.soنجح50/50. المحاولةالأولىexit1/frames0لأنJVMAndroidnamespaceرفضloadمن/tmp. أعيدالمشغلبنسخةsoمؤقتةبـ`/data/data/com.termux/files/usr/tmp`معXcheckjni/Xint/SerialGCوحد120s، تُحذفنسختهالمؤقتةفقطبعدالتشغيل. لاP2اُنْشئبهذاالمسارولاaudio-bypassمفعّل؛ رصدطبيعيP1لبناءالمداخل. النتيجةمعلقة.

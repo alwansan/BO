@@ -38,6 +38,17 @@ void PrivatePrintSoundSlotCounts(unsigned phase,
         value.reservationBitSet, value.builderMarkerOne, value.voiceNonzero);
     std::fflush(stdout);
 }
+
+void PrivatePrintSoundManagerScope(unsigned phase) {
+    PrivateSoundSlotReadIO io;
+    uint32_t root = 0, after = 0;
+    const bool readable = io.Read32(original_sound_slot_audit::kGameRoot, root);
+    const auto generation = readable ? PrivateRootAllocationGeneration(root, 0xD3F8u) : 0;
+    const bool same = readable && io.Read32(original_sound_slot_audit::kGameRoot, after) && after == root;
+    std::printf("BO_ANDROID_PRIVATE_SOUND_MANAGER_ROOT_SCOPE %u %u %u\n",
+                phase, unsigned(generation != 0), unsigned(same));
+    std::fflush(stdout);
+}
 }
 
 X86_EXTERN_FUNC(__imp__sub_00152180);
@@ -46,7 +57,13 @@ X86_FUNC(sub_00152180) {
     const bool audit = std::getenv("BO_HEADLESS_P2_SOUND_SLOT_AUDIT") &&
         black_pc_ram_span(ctx.esp, 8) && samples.fetch_add(1) < 12;
     const uint32_t pool = audit ? GUEST32(ctx.esp + 4) : 0;
-    if (audit) PrivatePrintSoundSlotCounts(0, PrivateObserveSoundSlots(pool));
+    if (audit) {
+        PrivatePrintSoundManagerScope(0);
+        PrivatePrintSoundSlotCounts(0, PrivateObserveSoundSlots(pool));
+    }
     __imp__sub_00152180(ctx, base);
-    if (audit) PrivatePrintSoundSlotCounts(1, PrivateObserveSoundSlots(pool));
+    if (audit) {
+        PrivatePrintSoundManagerScope(1);
+        PrivatePrintSoundSlotCounts(1, PrivateObserveSoundSlots(pool));
+    }
 }

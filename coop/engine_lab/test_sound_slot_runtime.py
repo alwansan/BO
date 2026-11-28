@@ -1,0 +1,27 @@
+# Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+import unittest
+from sound_slot_runtime import summarize
+
+
+class SoundSlotRuntimeTests(unittest.TestCase):
+    def test_observation_does_not_convert_timeout_to_success_or_p2_ownership(self):
+        text = "\n".join([
+            "BO_ANDROID_PRIVATE_SOUND_SLOT_SNAPSHOT 0 2 0 0 0 37 0 0 0 0 0 0",
+            "BO_ANDROID_PRIVATE_SOUND_SLOT_SNAPSHOT 1 2 4 4 0 33 0 0 0 4 4 4",
+            "BO_ANDROID_PRIVATE_SOUND_SLOT_SNAPSHOT 2 2 4 4 0 33 0 0 0 4 4 4",
+            "renderer: frame 3720,",
+        ])
+        report = summarize(text, 124)
+        self.assertTrue(report["naturalEmptyToFourAndBindingObserved"])
+        self.assertTrue(report["timedOut"])
+        self.assertFalse(report["engineCompletedSuccessfully"])
+        self.assertFalse(report["lifetimeProven"])
+        self.assertFalse(report["p2FiringVerified"])
+
+    def test_malformed_and_inconsistent_counts_rejected(self):
+        for row in ["0 2", "0 2 99 4 0 33 0 0 0 4 4 4", "0 2 4 4 0 37 0 0 0 4 4 4"]:
+            with self.assertRaises(ValueError):
+                summarize("BO_ANDROID_PRIVATE_SOUND_SLOT_SNAPSHOT " + row, 0)
+
+    def test_exit_zero_without_markers_is_not_construction_evidence(self):
+        self.assertFalse(summarize("", 0)["naturalEmptyToFourAndBindingObserved"])

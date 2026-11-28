@@ -3,10 +3,14 @@ import struct
 import unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from runner import contains_package, immersive_confirmation_target, import_confirmation_target, native_image_read_observed, picker_document_visible, png_size, provider_drawer_target, require_emulator_fixture, select_target
+from runner import contains_package, drawer_entry_target, immersive_confirmation_target, import_confirmation_target, native_image_read_observed, picker_document_visible, png_size, provider_drawer_target, require_emulator_fixture, select_target
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def test_root_reset_selects_only_actual_recent_drawer_row(self):
+        xml = '<hierarchy><node package="picker" resource-id="picker:id/breadcrumb_text" text="Recent" bounds="[1,2][3,4]"/><node package="picker" resource-id="android:id/title" text="Recent" bounds="[10,20][30,40]"/></hierarchy>'
+        self.assertEqual(drawer_entry_target(xml, {"picker"}, "Recent"), (20, 30))
+        self.assertIsNone(drawer_entry_target(xml, {"other"}, "Recent"))
     def test_native_image_evidence_survives_final_log_ring_rotation(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:

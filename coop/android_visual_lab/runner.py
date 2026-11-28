@@ -72,13 +72,17 @@ def import_confirmation_target(xml, package):
     return select_target(xml, {"OK"}, {package})
 
 
-def provider_drawer_target(xml, packages):
+def drawer_entry_target(xml, packages, label):
     root = ET.fromstring(xml)
     for node in root.iter("node"):
-        if (node.get("package") in packages and node.get("text") == "BLACK Lab ISO"
+        if (node.get("package") in packages and node.get("text") == label
                 and node.get("resource-id", "").endswith(":id/title")):
-            return select_target(ET.tostring(node), {"BLACK Lab ISO"}, packages)
+            return select_target(ET.tostring(node), {label}, packages)
     return None
+
+
+def provider_drawer_target(xml, packages):
+    return drawer_entry_target(xml, packages, "BLACK Lab ISO")
 
 
 def native_image_read_observed(paths):
@@ -217,6 +221,7 @@ def run(args):
                                "com.google.android.permissioncontroller"}
         picker_packages = {"com.android.documentsui", "com.google.android.documentsui"}
         provider_reopens = 0
+        provider_recent_reset = False
         for step in range(16):
             confirmation = immersive_confirmation_target(xml)
             imported = import_confirmation_target(xml, args.package)
@@ -251,13 +256,19 @@ def run(args):
                     else:
                         adb("shell", "input", "keyevent", "KEYCODE_ENTER")
                         summary["picker_enter_activation_attempted"] = True
+            elif (args.iso_mode == "fixture-provider" and provider_reopens >= 2
+                  and not provider_recent_reset and drawer_entry_target(xml, picker_packages, "Recent")):
+                target = drawer_entry_target(xml, picker_packages, "Recent")
+                adb("shell", "input", "touchscreen", "tap", *map(str, target))
+                provider_recent_reset = True
+                summary["provider_root_reset_via_recent_attempted"] = True
             elif args.iso_mode == "fixture-provider" and provider_drawer_target(xml, picker_packages):
                 target = provider_drawer_target(xml, picker_packages)
                 adb("shell", "input", "touchscreen", "tap", *map(str, target))
             elif args.iso_mode == "fixture-provider" and tap(
                     xml, {"Show roots", "Show navigation drawer"}, picker_packages):
                 provider_reopens += 1
-                if provider_reopens > 2:
+                if provider_reopens > (3 if provider_recent_reset else 2):
                     summary["provider_empty_root_recovery_exhausted"] = True
                     break
             elif tap(xml, {"Downloads", "التنزيلات", "الملفات التي تم تنزيلها"},

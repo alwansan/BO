@@ -3,10 +3,18 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from sound_audit_correction import CORRECTIONS, add_observer, apply, corrected
+from sound_audit_correction import CORRECTIONS, add_manager_root, add_observer, apply, corrected
 
 
 class SoundAuditCorrectionTests(unittest.TestCase):
+    def test_manager_root_is_appended_without_shifting_existing_entries(self):
+        before = "std::array<RootSource,22> rootSources{{\n    {1,2,3},\n    {0x0020C0DBu,0x3960u,0x2D199Cu}\n}};"
+        result = add_manager_root(before)
+        self.assertIn("std::array<RootSource,23>", result)
+        self.assertIn("{1,2,3},", result)
+        self.assertLess(result.index("{0x0020C0DBu"), result.index("{0x0020BE5Bu"))
+        with self.assertRaises(ValueError):
+            add_manager_root(result)
     def test_observer_preserves_original_binding_call_once_and_refuses_reinstrumentation(self):
         text = "X86_EXTERN_FUNC(__imp__sub_00141560);\n    __imp__sub_00141560(ctx,base);\n"
         result = add_observer(text)
