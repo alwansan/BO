@@ -4,6 +4,10 @@
 
 ## توسيع host waits/locks — معلق
 
+اكتمل أول تشغيل: build50/50، exit0/minimum_frames960، owner callbacks[3,181,2]، guest waits[0,0,0] وhost waits[0,0,0] وplain lock acquisition-attempts[0,0,0] داخل callbacks؛ lifecycle وإبطال lease وإعادة العناوين نجحت. SHA256 العلامات `a1a138b3c46b1705aa831d438e3dacf6583fc245126b161a9cbf61528e20d1fe`.
+
+أضيف total runtime activity count للـhost wait/lock hooks، وبدأ تكرار يشترط `HOST_AUDIT_ACTIVITY waits locks` بقيمتين موجبتين للتأكد من أن hooks المرتبطة تُنفذ فعلًا، لا مجرد صفريات داخل callbacks. النتيجة معلقة؛ هذا لا يحول sampling إلى coverage عامة أو lock-order proof.
+
 - أضيفت أداة المصدر `coop/analysis/instrument_publication_host_waits.py --runtime <disposable-sdk-runtime>`؛ لا تستعملها على checkout مرجعي/ملفات مالك. تضع observer comma-expression حول wait/wait_for/join/sleep_for وتحافظ على مسار control-flow، بما فيه single-line if وpointer receiver؛ وتراقب plain mutex ctor arguments فقط. لا تعيد كتابة جسم الانتظار أو القفل.
 - طُبقت على staging الخاص:16wait expressions و162plain lock constructors. كلا hookين يعد فقط أثناء أجسام publication callbacks الأصلية، ويصدر HOST_COUNTS لكل kind. counters الخاصة بالأقفال محاولات acquisition لا إثبات امتلاكها أو ترتيب أقفال كامل.
 - نجح fixture اصطناعي pointer cv وsingle-line if مع clang++ C++20 -Wall/-Wextra/-Werror/-fsyntax-only، وأنتج1wait و1lock. بدأ build50 ثم restart أصلي بالاسم `campaign-work61-host-waits`؛ النتيجة معلقة.

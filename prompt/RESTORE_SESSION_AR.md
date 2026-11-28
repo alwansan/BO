@@ -1,5 +1,7 @@
 ## آخر تحديث Work61 (2026-11-28)
 
+- host audit الأول exit0/960إطارًا، callbacks[3,181,2]، covered waits/lock-attempts داخلها كلها0، SHA `a1a138b3c46b1705aa831d438e3dacf6583fc245126b161a9cbf61528e20d1fe`. بدأ تكرار يشترط total host wait/lock counts>0 خارج/داخل callbacks لمعايرة نشاط المراقبات؛ النتيجة معلقة. لا تعمم الصفر إلى deadlock proof أو إنتاج.
+
 - توسّع audit إلى16تعابير host wait/sleep/join و162منشئ mutex بسيط في SDK الخاص؛ build/run الأصلي معلق. الأداة منشورة المصدر `coop/analysis/instrument_publication_host_waits.py --runtime <disposable-runtime>`، واختبار pointer+single-if وتجميع الناتج نجح. counts للأقفال هي محاولات acquisition داخل callback، لا إثبات عدم inversion أو تغطية كل locks/I/O.
 
 - نجح audit restart: exit0/960إطارًا، owner callbacks[3,186,2]، wait-import counts[0,0,0] ضمن ست واجهات فقط، ورفض generation القديم. تحقق إعادة تجميع الوحدات المعدلة. SHA `680a991efe1f73f159801f597ebedab52bc2bf50e1cc84bf5bfb015efbd70358`. لا host-wait/general deadlock proof. التالي تغطية host waits/source lock-order أو نمط لا يحتفظ بقفل النشر عبر جسم callback؛ الإنتاج معطل.

@@ -4686,7 +4686,15 @@
       "limit": "One original restart; host waits, other imports and other paths not covered."
     },
     "gameplayWriterEnabled": false,
-    "hostWaitAndLockAuditPending": true,
+    "hostWaitAndLockAuditPending": false,
+    "hostWaitAndLockFirstResult": {
+      "exit": 0, "minimumFrames": 960,
+      "ownerCallbacks": [3,181,2],
+      "hostWaitCallsWithinCallbacks": [0,0,0],
+      "plainMutexAcquisitionAttemptsWithinCallbacks": [0,0,0],
+      "markerSha256": "a1a138b3c46b1705aa831d438e3dacf6583fc245126b161a9cbf61528e20d1fe"
+    },
+    "hostAuditRuntimeActivityCalibrationPending": true,
     "hostWaitInstrumentedExpressions": 16,
     "plainMutexInstrumentedConstructors": 162,
     "hostWaitSourceTransformSyntaxPassed": true,
