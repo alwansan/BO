@@ -1,5 +1,10 @@
 # Work62 — محول الجزء الاختياري داخل Android
 
+## التحقق
+
+- على المصدر `3d684e7` نجحت اختبارات source preparation الستة. نجح تجميع syntax Android للخيار1 لكل الوحدات السبع، وتحقق report.json من passed=true وguest_part_apply_compile_opt_in=true و7records وapk_built=false/gameplay_verified=false.
+- الوضع الافتراضي اجتاز hooks/d3d8/cheats/options_menu/exit_menu ثم حد120ثانية الكلي أنهى الأمر؛ ليس نجاحًا كاملًا أو compiler failure مثبتًا. بدأ run افتراضي منفصل بحد300ثانية، نتيجته معلقة. لا linking أو Android runtime أو APK من هذه النتائج.
+
 - الأساس6041523، وأدلة المحرك/TLS/العمر والمنافسة المحدودة محفوظة في Work60/61. لا هاتفين أو عالم مشترك أو APK قبول.
 - `room_original_post_frame_witness.hpp` يضيف macro `BO_COOP_ENABLE_GUEST_PART_APPLY` بقيمة0 افتراضيًا. عند1 فقط، publication guard يسلسل observed callbacks، وpost-frame المؤهل يستدعي ApplyOriginalGuestPartOnFrame بعد قارئ الجزء.
 - NativePartIO يعيد فحص original launch/world/scene/freshness، ويستعمل sample الهوية المؤلفة. writer يحبس TryWithGeneration، يعيد sampling ومطابقة كامل prestate قبل CallGuest001E5070 مع EAX=prop و(partIndex,healthBits,mode1)، ثم يتحقق من depletion داخل lease. OriginalAuthorizedPartAdapter يعيد JNI room scope قبل/بعد عبر ApplyNext الحالي؛ لا JNI أو network waits داخل lease. عدم التأكد يعزل الطابور، لا إعادة أو rollback.
