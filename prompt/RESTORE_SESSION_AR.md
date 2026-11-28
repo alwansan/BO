@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- نتيجة46168284489 علىf39d476: instrumentation أعادNullPointerException وprovider-open0؛ لااستيراد أوإقلاع. أضيف null-safe text ومراحلخطأ/stack داخلlogالمشفر؛ سببNPEالدقيقلميثبت بعد. اختبرثمأعدتشغيلالمحاولة؛ الدليل `/tmp/opencode/bo-emulator-visual-46168284489-retry-4kgsoag5/evidence/private`.
+
 - جامع46168284489 الأول توقف بسببGitHub HTTP502، لا نتيجةAndroid: فحصAPI بعدها أكدrun=in_progress وخطوةrestoreinputsجارية. أُعيد collector لنفسrun دونdispatchجديد إلى `/tmp/opencode/bo-emulator-visual-46168284489-retry-*/evidence/private`؛ انتظر إشعار الاكتمال، ولا تسجل502 كفشل اللعبة.
 
 - بدأت [46168284489](https://github.com/alwansan/BO/actions/runs/46168284489) على `f39d476` مع UiAutomation لبطاقة المستند؛8 اختبارات وshell syntax نجحت، Android build/runtime معلقان. collector جارٍ؛ تحقق من instrumentation output وprovider-open ثم الصور، لا تعتبر حقن gesture استيرادًا.

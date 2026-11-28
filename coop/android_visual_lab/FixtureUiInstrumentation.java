@@ -33,23 +33,29 @@ public final class FixtureUiInstrumentation extends Instrumentation {
     }
     @Override public void onStart(){
         Bundle result=new Bundle();
+        String stage="automation";
         try{
             UiAutomation ui=getUiAutomation();
+            if(ui==null)throw new IllegalStateException("No UI automation");
+            stage="service-info";
             AccessibilityServiceInfo info=ui.getServiceInfo();
+            if(info==null)throw new IllegalStateException("No accessibility service info");
             info.flags|=AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS;
             ui.setServiceInfo(info);
             ui.waitForIdle(200,3000);
+            stage="document-query";
             AccessibilityNodeInfo root=ui.getRootInActiveWindow();
             if(root==null)throw new IllegalStateException("No active window");
             List<AccessibilityNodeInfo> candidates=root.findAccessibilityNodeInfosByText("game.iso");
             AccessibilityNodeInfo document=null;
             for(AccessibilityNodeInfo candidate:candidates){
-                if(picker(candidate)&&"game.iso".contentEquals(candidate.getText())){
+                if(candidate!=null&&picker(candidate)&&"game.iso".equals(String.valueOf(candidate.getText()))){
                     document=candidate;break;
                 }
             }
             if(document==null)throw new IllegalStateException("No picker document");
             AccessibilityNodeInfo target=document;
+            stage="document-bounds";
             for(AccessibilityNodeInfo parent=document.getParent();parent!=null;parent=parent.getParent()){
                 if(!picker(parent))break;
                 String id=parent.getViewIdResourceName();
@@ -57,6 +63,7 @@ public final class FixtureUiInstrumentation extends Instrumentation {
             }
             Rect bounds=new Rect();target.getBoundsInScreen(bounds);
             if(bounds.isEmpty())throw new IllegalStateException("Empty document bounds");
+            stage="document-input";
             tap(ui,bounds.exactCenterX(),bounds.exactCenterY());
             SystemClock.sleep(90);
             AccessibilityNodeInfo after=ui.getRootInActiveWindow();
@@ -66,6 +73,8 @@ public final class FixtureUiInstrumentation extends Instrumentation {
             finish(Activity.RESULT_OK,result);
         }catch(Exception error){
             result.putString("BO_DOCUMENT_INPUT_ERROR",error.getClass().getSimpleName());
+            result.putString("BO_DOCUMENT_INPUT_STAGE",stage);
+            android.util.Log.e("BoFixture","Document UI fixture failed at "+stage,error);
             finish(Activity.RESULT_CANCELED,result);
         }
     }

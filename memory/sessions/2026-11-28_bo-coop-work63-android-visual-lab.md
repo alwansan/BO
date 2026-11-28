@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+اكتمل46168284489 بالفشل الحقيقي: document-input02/03 يعيدانNullPointerException، وREAD_ONLY_DOCUMENT_OPEN0. لاgestureنجاحمثبت ولاimport/nativeboot. فحصالمصدر كشفcontentEqualsعلىgetTextالقابلللـnull؛ صُحح إلىequals(String.valueOf) معحراسui/serviceinfoومرحلةالفشل وstackفيlogcatالمشفر. هذااحتمالسببمصدر، لاstackمثبتمنالتشغيلالقديم. التاليإعادةالتحقق ثمdispatchوالنظرإلىstage/provider-open.
+
 جامع46168284489 الأول أعادexit1/noartifact بسببghwatchHTTP502. فحصRESTبعده أكدأنrun=in_progress وأنrestoreinputsجارية، وليست نتيجةcompile/runtime. أُعيدcollectorلنفسrunدونdispatchإضافي، إلى `/tmp/opencode/bo-emulator-visual-46168284489-retry-*/evidence/private`؛ نتيجةAndroidمعلقة حتىإشعارالاكتمال.
 
 بدأ46168284489 على `f39d476` بعد8tests وshell-check ناجحين وdispatch204. collector إلى `/tmp/opencode/bo-emulator-visual-46168284489-*/evidence/private`؛ Androidcompile/runtime للمكوّن الجديد لم يصدر بعد. راجع document-input*.txt وREAD_ONLY_DOCUMENT_OPEN والصور الفعلية.
