@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+بدأ46175867057علىa7e0b21بعد13tests وdiffcheck؛ collectorجارٍ. reduceddisplay/latevideoنتيجتهمالمتصدر، sourceمرفوع.
+
 46174863258على7c95200نجح240s/appalive/nativeopen، ENTERواحدمسجل. راجعت03runtime03رسومعنوانمتحركةو03runtime07صورةداكنةبـpauseoverlay. FatalSignal0، logالفحصلميقدمlevel/missionproof. أضيف--reduced-emulator-displayoptinبحارسemulator-serial/qemuقبلwm540x960/density210لتقليلكلفةSwiftShader؛ لاAPK/gameassetتعديل. تسجيلثانٍ60sيبدأقبلruntime04إضافةللأول. اختباراتومحاولةهذهالتغييراتمطلوبةقبلنتيجة.
 
 بدأ46174863258على7c95200بعد13tests وdiffcheck؛ collectorجارٍ. هذهالمرة240sو8صورلرصدfrontendبعدENTERواحد. لاAndroidنتيجةلذلكبعد.

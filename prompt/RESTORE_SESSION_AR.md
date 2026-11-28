@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- بدأت [46175867057](https://github.com/alwansan/BO/actions/runs/46175867057) علىa7e0b21بعد13tests؛ دقةمحاكيمنخفضةوفيديوثانٍمتأخر، collectorجارٍ. التاليصور03runtimeوفيديوruntime-lateلتحديدالfrontend/intro؛ لامهمةأولعبمشتركمثبت.
+
 -46174863258على7c95200نجحوبقيحيًا240s: صورة03runtime03عنوانمتحرك، 07داكنةمعpauseoverlay، لاFatalSignalولامهمةمثبتة. أضيفخفضدقةemulatorفقط540x960/210dpiبحارسserial/qemuوفيديوثانٍمتأخر60s. التاليpixels/videoلتمييزبطءالرسموالintro؛ لااستنتاجgameplayمنالشاشةالداكنة.
 
 - بدأت [46174863258](https://github.com/alwansan/BO/actions/runs/46174863258) على7c95200بعد13tests؛ رصد240s/ENTERواحدمحروس، collectorجارٍ. التاليصور03runtime03..07ومؤشراتالمحرك؛ لامهمةمثبتةأولعبمشتركبعد.
