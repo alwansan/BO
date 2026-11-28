@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+وصلتنتيجة46175867057/a7e0b21بعدبدءsmartstartup: workflow/Saf/nativeopen/appaliveنجحت، screenshots960x540وفيديوlate60.438189sموجود، FatalSignal0بفحصlogcat. راجعت03runtime07فتظهرBLACKوسطرالتعريبتمامًامثلنقطةتوجيهالمالك. هذهلاتختبر10472bb؛ لاخلطبينالرأسينولاتكرارdispatch. النتيجةالمعلقة46176451820تبقىالمحاولةالحالية.
+
 بدأ46176451820على10472bbبعد15tests وdiffcheck؛ collectorجارٍ. أولruntimeلـsmartstartupمعلق. محفوظتوجيهالمالكوفيديوهفيملفاتالنطاقوالاستعادة؛ لمينشرالفيديوالخاص.
 
 المالك أرسلvideo26.656463s/2400x1080وشرحtitletapثم3–5s/introskiptapوتكرار3s، وreloadداخلstageلتخطيبعضالتعليمات. راجعتcontactsheetكل3s: consentعند0، title3–6، intro9–15، mainmenu18، COOPROOM21–24. ليسفيديوsharedgameplay. أضيفstartup_policy.pyوtests: OCRمحليtesseracteng+araعلىصورالمحاكي، BLACKكبير>=35%عرضثقة60للـtitle، كلماتmenuعربية/COOP/ROOM/TAPتوقف؛ taptitleثم5sثمskipوتكرار3sواحد، حظرmodal/foreignUI، مهلة15sبعدtitle، max2skips. OCRrawيبقىCMSمشفرًا. smartmodeيعطّلENTERالموقتالقديم؛ لارeloadأوmissionselectionعشوائي. runtimeلميثبتبعد؛ run46175867057السابقلايزالcollectorالخاصبهجارٍعندكتابةالتغيير.
