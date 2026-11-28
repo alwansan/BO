@@ -1,5 +1,7 @@
 ## آخر تحديث Work60 (2026-11-28)
 
+- أضيف `test_original_publication_concurrency.cpp`:512تداخلًا مضبوطًا لقفل الإنتاج مع callbacks اصطناعية، ASAN/UBSAN محلي PASS، overlap0/stale_writes0. أضيف CI ولم تُتحقق نتيجته بعد. لا يثبت انتظار original callbacks أو lifetime شاملًا. التالي تجربة نفس التداخل حول الكاتب الأصلي دون join/JNI داخل lease، واستقصاء exit-6 التاريخي؛ الإنتاج معطل.
+
 - نجح تكرارا retained TLS reload بلا تغيير للمكتبة: exit0/1800 و960إطارًا، checkpoints1..5 ورفض الحدث دون writer وإبطال generation. owner counts[3,1049,2] و[3,180,2]؛ لا off-thread مرصود. SHA66c152f2… وa8ca762f… محفوظان كاملين في STATE والجلسة. التالي concurrency؛ الإجهاض التاريخي غير محسوم، لا تسجل production readiness.
 
 - بدأ تكراران bounded لنفس مكتبة retained-reload دون تغيير الكود، بالتتابع ويتوقفان عند أول فشل؛ النتائج معلقة. الهدف اختبار قابلية تكرار النجاح لا إخفاء الإجهاض السابق.

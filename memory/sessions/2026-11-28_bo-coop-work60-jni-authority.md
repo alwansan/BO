@@ -12,6 +12,12 @@
 
 #### حدث TLS محتفظ عبر restart — معلق
 
+#### ضغط المنافسة في قفل الإنتاج — اصطناعي محدود
+
+أضيف `test_original_publication_concurrency.cpp` ويستعمل OriginalUnitPublicationActivity نفسه،512دورة. يطلق publisher أثناء write lease، ويتحقق أنه لا يدخل حتى نهاية writer/readback الاصطناعيين؛ join خارج lease فقط، ثم يرفض تطبيق الجيل القديم بلا writer. في الاتجاه الآخر يُمسك publisher النشر ويتأكد المتقدم من رفض فوري للتطبيق وعدم Generation صالح، ثم ينتظر تحريره خارج التطبيق. نجح clang++ مع -Wall/-Wextra/-Werror/-pedantic وASAN/UBSAN وtimeout30s: `PUBLICATION_CONCURRENCY_STRESS_PASS iterations=512 overlap=0 stale_writes=0`. LSAN معطل محليًا لبيئة Android، لا sanitizer warning مُرصد.
+
+أضيف الاختبار إلى source preflight؛ CI لم يُتحقق بعد. لا original callbacks أو native damage writer في هذا الضغط؛ لا يختبر callback يعتمد على خيط آخر قد ينتظر publication mutex. التالي تداخل مضبوط حول الكاتب الأصلي، ثم عزل خطر lock-order ومنافسة الأصل قبل الإنتاج. لا تُفتح بوابة writer من هذا الاختبار وحده.
+
 اكتمل التكراران دون تغيير المكتبة بنجاح: الأول exit0/minimum_frames1800 وowner counts[3,1049,2] وSHA256 `66c152f228e349c708929382496af08d4bc2df17ac6b0ff41cefcab7877fa98d`؛ الثاني exit0/minimum_frames960 وcounts[3,180,2] وSHA256 `a8ca762f84abb58d445298b943706b55803d3c9fc2631b7d0160a5842ce62941`. كلاهما أظهر checkpoints1..5 وretained-before-reload وrejected-no-write وstale-lease-rejected/current-accepted وsame-address1/1. اجتاز parser وتحذيرات JNI/handler المفحوصة. ثلاث نجاحات حالية لا تفسر الإجهاض السابق ولا تبرهن جميع تداخلات callbacks؛ التالي concurrency قبل أي تفعيل إنتاج.
 
 **نجح التشغيل الحالي:** build50/50، relink exit0/minimum_frames1800؛ ظهرت `PROP_TLS_EVENT_RETAINED_BEFORE_RELOAD` قبل lifecycle2132/2133، ثم `PROP_RETAINED_TLS_RELOAD_REJECTED_NO_WRITE` و`PROP_RELOAD_STALE_LEASE_REJECTED_CURRENT_ACCEPTED` وإعادة استعمال object/record1/1. شروط C++ أثبتت authority check واحدًا يرفض الحدث القديم دون writer callback، ثم Quarantined عند إدخال launch2 للطابور. owner-thread counts[3,1044,2]، off-thread0 مرصود. SHA256 العلامات `796b2b85dd6d85f7255d14cbebdb3b89b5d957caf7c1ea85d57723ad64961c3a`. اجتاز parser وغياب تحذير native method وتغيير handler المفحوصين.

@@ -345,6 +345,13 @@ jobs:
         run: |
           python3 bo/coop/run_original_object_authority_jni.py \
             --output "$RUNNER_TEMP/original-object-authority-jni" --cxx g++
+      - name: Publication callback concurrency stress (synthetic callbacks)
+        run: |
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread \
+            -fsanitize=address,undefined \
+            bo/coop/room_network/test_original_publication_concurrency.cpp \
+            -o "$RUNNER_TEMP/publication-concurrency"
+          timeout 30s "$RUNNER_TEMP/publication-concurrency"
       - name: Verify mod-owned placeholder draw preparation against pinned SDK (no GPU submission)
         shell: bash
         run: |
