@@ -4679,6 +4679,7 @@
     "runtimeRunId": 46168284489,
     "runtimeSourceRevision": "f39d476",
     "runtimeStatusLastObserved": "in_progress_self_targeted_ui_automation",
+    "collectorTransientFailure": "GitHub HTTP502 interrupted first watch; API confirmed run still in_progress; collector restarted for same run without redispatch",
     "pickerActivationResult": {
       "runId": 46167485194,
       "providerOpenCallsObserved": 0,

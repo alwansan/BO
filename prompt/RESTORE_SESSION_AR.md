@@ -1,5 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
+- جامع46168284489 الأول توقف بسببGitHub HTTP502، لا نتيجةAndroid: فحصAPI بعدها أكدrun=in_progress وخطوةrestoreinputsجارية. أُعيد collector لنفسrun دونdispatchجديد إلى `/tmp/opencode/bo-emulator-visual-46168284489-retry-*/evidence/private`؛ انتظر إشعار الاكتمال، ولا تسجل502 كفشل اللعبة.
+
 - بدأت [46168284489](https://github.com/alwansan/BO/actions/runs/46168284489) على `f39d476` مع UiAutomation لبطاقة المستند؛8 اختبارات وshell syntax نجحت، Android build/runtime معلقان. collector جارٍ؛ تحقق من instrumentation output وprovider-open ثم الصور، لا تعتبر حقن gesture استيرادًا.
 
 -46167485194 بقي فيDocumentsUI، provider-open0 وBlackImport0؛ inputorientation0 والتركيز صحيحان. أضيف instrumentation يستهدفhelperنفسه فقط: UiAutomation يجدtile باسمgame.iso وiditem_root، يحقنgesture، ولا نقرة ثانية إذا غادرالمنتقي. لاtargetinstrumentationلـAPKاللعبة أوصلاحياتتخزينإضافية. Androidcompile/runtimeمعلقان قبلdispatch.

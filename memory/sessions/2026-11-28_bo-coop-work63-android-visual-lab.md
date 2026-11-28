@@ -2,6 +2,8 @@
 
 ## أول تشغيل فعلي ومراجعة الصور
 
+جامع46168284489 الأول أعادexit1/noartifact بسببghwatchHTTP502. فحصRESTبعده أكدأنrun=in_progress وأنrestoreinputsجارية، وليست نتيجةcompile/runtime. أُعيدcollectorلنفسrunدونdispatchإضافي، إلى `/tmp/opencode/bo-emulator-visual-46168284489-retry-*/evidence/private`؛ نتيجةAndroidمعلقة حتىإشعارالاكتمال.
+
 بدأ46168284489 على `f39d476` بعد8tests وshell-check ناجحين وdispatch204. collector إلى `/tmp/opencode/bo-emulator-visual-46168284489-*/evidence/private`؛ Androidcompile/runtime للمكوّن الجديد لم يصدر بعد. راجع document-input*.txt وREAD_ONLY_DOCUMENT_OPEN والصور الفعلية.
 
 المحاولة46167485194: ملفproviderمتاح لكنtap/ENTERلميفعّلاه، providerREAD_ONLY_DOCUMENT_OPEN0 وBlackImport0. inputviewport1080×1920/orientation0 وwindowfocusDocumentsUI؛ لا evidenceلخللدوران. AVCالمفحوصلميتضمنرفضحقنinput، فلا تُنسبالمشكلةلذلك.
