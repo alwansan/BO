@@ -4,6 +4,7 @@
 // The source-confirmed eye at +0x100 is CAMERA EYE, NOT body root or stage ID.
 // Native state is only read. Java checks the room and scene before publication.
 #pragma once
+#include "core/log.h"
 #include "coop/room_original_eye_contract.hpp"
 #include "coop/room_nonfrontend_original_player.hpp"
 #include "coop/room_world_tick.hpp"
@@ -167,6 +168,40 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     static OriginalRunningSceneSourceGate localSceneRun;
     const bool originalLocalSceneRunning=localSceneRun.Observe(
         coreEpisode,world,coreLevel,coreStage,lookSourceMatched);
+    // Read-only gate diagnostic (not READY). Bit mnemonics, low to high:
+    // EP, STREAM, PAIR_GEN, PAIR_FRESH, STABLE, RUNNING, ID_READ,
+    // LEVEL_EQ, STAGE_EQ, PAIRED, PHASE_QUAL, LOOK_MATCH, LOCAL_RUN.
+    // Only predicates leave the process: no identity/value/pointer payload.
+    // Existing eye owner is exclusive; atomics also protect diagnostic-only
+    // accounting without a lock around original leases or JNI. Lifetime cap
+    // never resets on launch/room changes. First snapshot counts toward 16.
+    const uint32_t gateMask=
+        (coreEpisode?1u:0u) |
+        ((coreEpisode&&coreStream.episode==coreEpisode)?1u<<1:0u) |
+        (resourcePair.generation?1u<<2:0u) |
+        (resourcePair.fresh?1u<<3:0u) |
+        (stable.IsStable()?1u<<4:0u) |
+        (running?1u<<5:0u) |
+        (identityReadable?1u<<6:0u) |
+        ((identityReadable&&coreLevel==coreStream.level)?1u<<7:0u) |
+        ((identityReadable&&coreStage==coreStream.stage)?1u<<8:0u) |
+        (paired?1u<<9:0u) |
+        ((candidateReady&&phaseQualifiedEpisode==coreEpisode&&
+          phaseQualifiedWorld==world)?1u<<10:0u) |
+        (lookSourceMatched?1u<<11:0u) |
+        (originalLocalSceneRunning?1u<<12:0u);
+    static std::atomic<uint32_t> lastGateMask{0xFFFFFFFFu};
+    static std::atomic<uint32_t> gateReports{0};
+    if(lastGateMask.exchange(gateMask,std::memory_order_relaxed)!=gateMask){
+        uint32_t reports=gateReports.load(std::memory_order_relaxed);
+        while(reports<16u){
+            if(gateReports.compare_exchange_weak(reports,reports+1u,
+                                                 std::memory_order_relaxed)){
+                LOGR("OriginalSceneGate mask=%u",static_cast<unsigned>(gateMask));
+                break;
+            }
+        }
+    }
     OriginalModHumanScenes().Observe(coreEpisode,world,
         static_cast<uint32_t>(coreLevel),static_cast<uint32_t>(coreStage),
         originalLocalSceneRunning&&lookSourceMatched,at);

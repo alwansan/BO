@@ -318,6 +318,20 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('bool OwnsActor(uint32_t,uint32_t)',kernel)
             self.assertNotIn('OriginalHostProxyEngine()=default;',proxy)
             eye=(root/'src/coop/room_original_eye_witness.hpp').read_text(encoding='utf-8')
+            self.assertEqual(eye,(pathlib.Path(__file__).parent/
+                'room_network/room_original_eye_witness.hpp').read_text(encoding='utf-8'))
+            diagnostic=eye.split('const uint32_t gateMask=',1)[1].split(
+                'OriginalModHumanScenes().Observe',1)[0]
+            self.assertIn('#include "core/log.h"',eye)
+            self.assertIn('while(reports<16u)',diagnostic)
+            self.assertEqual(diagnostic.count('LOGR('),1)
+            self.assertIn('LOGR("OriginalSceneGate mask=%u",static_cast<unsigned>(gateMask));',
+                          diagnostic)
+            for forbidden in ('Observe(', 'ConfirmMatched(', 'SendSafeWorldCodeToAndroid',
+                              'kernel::', 'JNI', '%s', '%p', '%f'):
+                self.assertNotIn(forbidden,diagnostic)
+            for bit in range(1,13):
+                self.assertIn('1u<<'+str(bit)+':0u',diagnostic)
             contract=(root/'src/coop/room_original_eye_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('kernel::G<float>(original_player+0x100)',eye)
             self.assertIn('kernel::G<float>(original_player+0x104)',eye)
