@@ -341,7 +341,7 @@ def run(args):
                     # no coordinate motion, repeats or original memory writes.
                     command = startup_press(action, policy.title_attempts, width, height)
                     adb("shell", "input", *command)
-                    if command[0] == "keyevent":
+                    if command[0] == "gamepad":
                         summary["title_controller_confirm_attempted"] = True
                     summary.setdefault("startup_actions", []).append(action)
                     summary.setdefault("startup_action_observations", []).append({

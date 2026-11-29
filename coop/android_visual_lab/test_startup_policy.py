@@ -16,7 +16,7 @@ class StartupTests(unittest.TestCase):
         self.assertIsNone(p.action(16, title=True, menu=False, safe=True, credit_ready=True))
     def test_controller_confirm_only_on_second_verified_title_attempt(self):
         self.assertEqual(startup_press("title_tap", 2, 960, 540),
-                         ("keyevent", "--longpress", "KEYCODE_BUTTON_A"))
+                         ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_A"))
         self.assertEqual(startup_press("title_tap", 1, 960, 540)[0], "touchscreen")
         self.assertEqual(startup_press("intro_skip_attempt", 2, 960, 540)[0], "touchscreen")
     def test_title_copyright_requires_complete_high_confidence_footer_and_year(self):
