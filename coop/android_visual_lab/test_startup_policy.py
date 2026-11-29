@@ -4,6 +4,23 @@ from startup_policy import PostStartCinematicPolicy, StartupPolicy, credit_from_
 
 
 class StartupTests(unittest.TestCase):
+    def test_early_artwork_does_not_spend_returned_title_budget(self):
+        p = StartupPolicy()
+        for now in (0, 3, 9):
+            self.assertIsNone(p.action(now, title=True, menu=False, safe=True))
+        self.assertEqual(p.title_attempts, 0)
+        self.assertEqual(p.action(24, title=True, menu=False, safe=True,
+                                 credit_ready=True), "title_tap")
+        self.assertEqual(p.action(27, title=True, menu=False, safe=True), "title_tap")
+        self.assertIsNone(p.action(30, title=True, menu=False, safe=True, credit_ready=True))
+        self.assertIsNone(p.action(33, title=False, menu=False, safe=True, cinematic=True))
+        self.assertIsNone(p.action(37, title=False, menu=False, safe=True, cinematic=True))
+        self.assertEqual(p.action(38, title=False, menu=False, safe=True, cinematic=True),
+                         "intro_skip_attempt")
+        # The title credit animates away; its prior witness is not forgotten.
+        self.assertEqual(p.action(41, title=True, menu=False, safe=True), "title_tap")
+        self.assertIsNone(p.action(44, title=True, menu=False, safe=True, credit_ready=True))
+
     def test_post_start_movie_only_two_delayed_presses_never_unclassified_world(self):
         p = PostStartCinematicPolicy()
         self.assertFalse(p.action(0, cinematic=False, safe=True))
@@ -14,16 +31,21 @@ class StartupTests(unittest.TestCase):
         self.assertFalse(p.action(9, cinematic=True, safe=True))
         self.assertTrue(p.action(10, cinematic=True, safe=True))
         self.assertFalse(p.action(20, cinematic=True, safe=True))
-    def test_exact_translator_credit_unlocks_only_one_final_confirmation(self):
+    def test_exact_translator_credit_arms_existing_title_budget(self):
         self.assertTrue(credit_from_tsv("text\tconf\n(@MohammePS4)\t54.6\n"))
         self.assertFalse(credit_from_tsv("text\tconf\n(@MohammePS4)\t40\n"))
         self.assertFalse(credit_from_tsv("text\tconf\n(@Other)\t99\n"))
         p = StartupPolicy()
         for t in (0, 4):
-            self.assertEqual(p.action(t, title=True, menu=False, safe=True), "title_tap")
+            self.assertIsNone(p.action(t, title=True, menu=False, safe=True))
         self.assertIsNone(p.action(8, title=True, menu=False, safe=True))
         self.assertEqual(p.action(12, title=True, menu=False, safe=True, credit_ready=True), "title_tap")
-        self.assertIsNone(p.action(16, title=True, menu=False, safe=True, credit_ready=True))
+        self.assertEqual(p.action(16, title=True, menu=False, safe=True), "title_tap")
+        self.assertIsNone(p.action(19, title=True, menu=False, safe=True, credit_ready=True))
+        self.assertIsNone(p.action(19, title=False, menu=False, safe=True, cinematic=True))
+        self.assertIsNone(p.action(20, title=True, menu=False, safe=True))
+        self.assertEqual(p.action(22, title=True, menu=False, safe=True), "title_tap")
+        self.assertIsNone(p.action(25, title=True, menu=False, safe=True, credit_ready=True))
     def test_controller_confirm_only_on_second_verified_title_attempt(self):
         self.assertEqual(startup_press("title_tap", 2, 960, 540),
                          ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_A"))
@@ -40,7 +62,7 @@ class StartupTests(unittest.TestCase):
     def test_persistent_title_retries_once_after_three_seconds(self):
         p = StartupPolicy()
         def title(t):
-            return p.action(t, title=True, menu=False, safe=True)
+            return p.action(t, title=True, menu=False, safe=True, credit_ready=True)
         self.assertEqual(title(0), "title_tap")
         self.assertIsNone(title(2))
         self.assertEqual(title(3), "title_tap")
@@ -65,7 +87,8 @@ class StartupTests(unittest.TestCase):
     def test_owner_delays_and_bounded_retries(self):
         p = StartupPolicy()
         def act(t, title=False):
-            return p.action(t, title=title, menu=False, safe=True, cinematic=t >= 2 and not title)
+            return p.action(t, title=title, menu=False, safe=True, cinematic=t >= 2 and not title,
+                            credit_ready=title)
         self.assertIsNone(act(0))
         self.assertEqual(act(1, True), "title_tap")
         self.assertIsNone(act(2))
@@ -84,7 +107,7 @@ class StartupTests(unittest.TestCase):
         p = StartupPolicy()
         self.assertIsNone(p.action(0, title=False, menu=False, safe=True, cinematic=True))
         self.assertEqual(p.action(20, title=False, menu=False, safe=True, cinematic=True), "intro_skip_attempt")
-        self.assertEqual(p.action(35, title=True, menu=False, safe=True), "title_tap")
+        self.assertEqual(p.action(35, title=True, menu=False, safe=True, credit_ready=True), "title_tap")
         self.assertIsNone(p.action(36, title=True, menu=False, safe=True))
         self.assertIsNone(p.action(40, title=False, menu=False, safe=True, cinematic=True))
         self.assertEqual(p.action(45, title=False, menu=False, safe=True, cinematic=True), "intro_skip_attempt")
@@ -100,7 +123,7 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(intro(14), "intro_skip_attempt")
         self.assertIsNone(intro(17))
         self.assertFalse(p.done)
-        self.assertEqual(p.action(20, title=True, menu=False, safe=True), "title_tap")
+        self.assertEqual(p.action(20, title=True, menu=False, safe=True, credit_ready=True), "title_tap")
         self.assertIsNone(intro(25))
         self.assertEqual(intro(30), "intro_skip_attempt")
         self.assertEqual(intro(33), "intro_skip_attempt")

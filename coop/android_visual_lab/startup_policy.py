@@ -110,6 +110,8 @@ class StartupPolicy:
         self.title_pressed = False
         self.total_skips = 0
         self.title_attempts = 0
+        self.credit_seen = False
+        self.movie_after_title = False
 
     def action(self, now, *, title, menu, safe, cinematic=False, credit_ready=False):
         if self.done:
@@ -117,7 +119,17 @@ class StartupPolicy:
         if menu or not safe:
             self.done = True
             return None
-        if title and self.title_attempts < (3 if credit_ready else 2) and (
+        # The animated logo/copyright precedes the owner's translator credit.
+        # It identifies the title, not its input-ready point. Preserve the
+        # credit witness when a movie returns to title without its credit yet.
+        if title and not cinematic and credit_ready:
+            self.credit_seen = True
+        if cinematic and not title and self.title_pressed:
+            self.movie_after_title = True
+        # Reserve the final START confirmation for a title observed after a
+        # movie, not another sample of the same slowly advancing title.
+        title_limit = 3 if self.movie_after_title else 2
+        if title and not cinematic and self.credit_seen and self.title_attempts < title_limit and (
                 not self.title_pressed or now - self.last_tap_at >= 3):
             self.title_pressed = True
             self.title_attempts += 1
