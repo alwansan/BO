@@ -207,6 +207,9 @@ def run(args):
             if device_digest != digest:
                 raise ValueError("Document fixture ISO mismatch")
             summary["document_provider_copy_verified"] = True
+            from fixture_settings import enable_original_intro_skip
+            enable_original_intro_skip(adb, args.serial, args.package)
+            summary["original_skip_intros_fixture_setting_verified"] = True
             from picker_reset import reset_emulator_picker
             summary["emulator_picker_packages_reset"] = reset_emulator_picker(adb, args.serial)
         else:
