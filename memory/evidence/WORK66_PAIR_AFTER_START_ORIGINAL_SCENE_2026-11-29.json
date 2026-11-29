@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-29",
+  "runId": 46229753304,
+  "runnerRevision": "0d6a672",
+  "apkBuildRun": 46225560566,
+  "scope": "two real Android emulator apps after ordinary host room Start; independent local scenes, not shared-world acceptance",
+  "workflowExit": 0,
+  "roomJoined": true,
+  "hostStartPressed": true,
+  "movieSkipAttempts": {"host": 2, "guest": 2},
+  "hostFirstPersonGunHealthAmmoVisuallyObserved": true,
+  "guestFinalScreenshot": "black transition with original four-days-earlier caption",
+  "bothLocalPoseAndNonFrontendStableEventsObserved": true,
+  "bothOriginalPostWorldFrameStableEventsObserved": true,
+  "bothOriginalUnitMembershipEventsObserved": true,
+  "guestOriginalSelectedStageMatchEventObserved": true,
+  "bothStoryCommitObserved": false,
+  "remoteIndependentActorsVerified": false,
+  "sharedCombatVerified": false,
+  "sharedObjectivesVerified": false,
+  "sharedGameplayVerified": false,
+  "next": "Measure exact original scene gate prerequisites preventing READY/COMMIT; do not relax scene identity or lifetime gates."
+}
