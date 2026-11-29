@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- dual46244094608/0530aad/APK9ed0045نجحroom/Start؛ hostmask1007→495→487→503؛ chainانقطعتحتىpairfreshعند495،لاسببمحددبعد. guestماسكات0وصورة18فيلمقصة،host18انتقالfourdaysearlier. لاCOMMIT/sharedgameplay. دليلWORK66_CONTINUITY_REVOKED_BEFORE_EXPIRY_2026-11-29.json. العامل ses_dd9a48f69ffelPrpCCgPAie10n ينفذrevoke-reasondiagnosticboundedبلاgap/TTLتغيير؛ التاليreviewtestsثمAPKقياس.
 - guestabort-beforeactualفشلSIGSEGV/-11بعد≥1500framesعندNewObjectPrivatePartAuthorityFixture/JNIchecks1,2,3بلا4؛ TLS/apply/abortmarkersكلهاfalse؛ JNI/JVMfatal/mutexwarnings0. دليلWORK66_GUEST_PART_ABORT_FIXTURE_CRASH_2026-11-29.json. مهم:liveJNIeventمولدمنguestpartولايقرأexternaltransition؛ historicalpositiveلايثبتhostorigin. العامليحققNewObject/oldlibJVMsignalsمقابلWork65policyقبلrunآخر؛ لاproductionenable.
 - launchdiagnosticfixراجع: حفظreturncode/stdout/stderrللمحاولة؛ failureيجمعPID/window/resumed/ANR/XMLمشفرة، يقبلnonzeroفقطPID+matchingforeground/resumed+app-onlyUIبلاmodal؛ غيرذلكfailclosed،لاإعادةمحاولة.50parentvisualtestsPASS. التاليsameAPK46241661857dualبدونrebuildلفحصcontinuity.
 - dual46242847394فشلقبلguestActivity/ISO: summarylaunch_requestedfalse/screenshots0،adb-errorsفقطStartingIntentثمnonzero. hostmenu/HOSTINGنجح؛ continuityfixلميمارس. العامل ses_dd9885289ffek6jB8xKvir15qY يضيفتشخيصreturncode/process/foreground/ANRمحدودًاومشفرًا، قبولlaunchفقطإذاforegroundمؤكدبلاmodalولاretriesتخفيcrash؛ التاليreviewثمsameAPK46241661857trial.

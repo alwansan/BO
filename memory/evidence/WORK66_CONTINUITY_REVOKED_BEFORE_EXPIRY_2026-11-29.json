@@ -1,0 +1,16 @@
+{
+  "runId": 46244094608,
+  "runnerRevision": "0530aad",
+  "apkBuildRun": 46241661857,
+  "apkSourceRevision": "9ed0045",
+  "roomJoined": true,
+  "hostStartPressed": true,
+  "hostMasks": [1007, 495, 487, 503],
+  "guestMasks": [],
+  "finding": "Host retained scene chain revoked while file pair was still fresh; exact revoke cause not yet observed.",
+  "hostFinalScreen": "original four-days-earlier transition",
+  "guestFinalScreen": "original opening story movie",
+  "bothStoryCommit": false,
+  "sharedGameplayVerified": false,
+  "next": "Measure bounded continuity revocation reason without widening limits or assuming gap versus identity mismatch."
+}
