@@ -54,14 +54,49 @@ int main(){
     const OriginalStageResourceScene firstScene{1,0x10000,0,1};
     assert(!evidence.Observe(expiredPair,firstScene,15131));
     assert(evidence.Observe(firstPair,firstScene,15100));
-    assert(!evidence.Observe(expiredPair,firstScene,15131)); // identity not confirmed
-    evidence.ConfirmMatched(firstPair,firstScene,15100);
+    // A fresh exact live identity (not downstream qualification) seeds continuity.
     assert(evidence.Observe(expiredPair,firstScene,15131));
     assert(!evidence.Observe(expiredPair,firstScene,15482)); // observation gap
     assert(!evidence.Observe(expiredPair,firstScene,15483));
-    evidence.ConfirmMatched(firstPair,firstScene,15100);
+    assert(evidence.Observe(firstPair,firstScene,15100));
     assert(!evidence.Observe(expiredPair,{1,0x10000,0,2},15131));
     assert(!evidence.Observe(expiredPair,firstScene,15132)); // no stale reacquisition
+    // Missing/running-false/unreadable/mismatched core-stream samples are
+    // represented by an empty scene by the real eye adapter. Never let a
+    // fresh open alone reserve identity for a later, already expired sample.
+    for(const OriginalStageResourceScene invalid:{
+            OriginalStageResourceScene{}, {0,0x10000,0,1},
+            {1,0,0,1}, {1,0x10000,-1,1}, {1,0x10000,0,16}}){
+        OriginalStageResourceSceneEvidence chain;
+        assert(!chain.Observe(firstPair,invalid,100));
+        assert(!chain.Observe(expiredPair,firstScene,200));
+        assert(chain.Observe(firstPair,firstScene,300));
+        assert(!chain.Observe(expiredPair,invalid,400));
+        assert(!chain.Observe(expiredPair,firstScene,500));
+    }
+    for(const OriginalStageResourceScene foreign:{
+            OriginalStageResourceScene{2,0x10000,0,1},
+            {1,0x20000,0,1}, {1,0x10000,1,1}, {1,0x10000,0,2}}){
+        OriginalStageResourceSceneEvidence chain;
+        assert(chain.Observe(firstPair,firstScene,100));
+        assert(!chain.Observe(expiredPair,foreign,200));
+        assert(!chain.Observe(expiredPair,foreign,300));
+        assert(!chain.Observe(expiredPair,firstScene,400));
+    }
+    for(const uint64_t brokenAt:{99u,451u}){
+        OriginalStageResourceSceneEvidence chain;
+        assert(chain.Observe(firstPair,firstScene,100));
+        assert(!chain.Observe(expiredPair,firstScene,brokenAt));
+        assert(!chain.Observe(expiredPair,firstScene,500));
+    }
+    {
+        OriginalStageResourceSceneEvidence chain;
+        assert(chain.Observe(firstPair,firstScene,100));
+        assert(chain.Observe(expiredPair,firstScene,450)); // exact gap boundary
+        assert(!chain.Observe({firstPair.generation+1,false},firstScene,550));
+        assert(!chain.Observe(expiredPair,firstScene,650));
+        assert(!chain.Observe({0,false},firstScene,750));
+    }
     assert(detector.TakeCandidateFromOriginalPlayer(folder,episode,136));
     assert(folder==0&&episode==1);
     assert(!detector.TakeCandidateFromOriginalPlayer(folder,episode,136));
@@ -78,10 +113,9 @@ int main(){
     assert(detector.ObserveSuccessfulOpen("D:\\levels\\level_00\\LevelDat.bin",row,210));
     const auto restartedPair=detector.ResourcePairForEpisode(2,211);
     const OriginalStageResourceScene restartedScene{2,0x10000,0,1};
-    evidence.ConfirmMatched(firstPair,firstScene,135);
+    assert(evidence.Observe(firstPair,firstScene,135));
     assert(!evidence.Observe(restartedPair,restartedScene,211));
     assert(evidence.Observe(restartedPair,restartedScene,212));
-    evidence.ConfirmMatched(restartedPair,restartedScene,212);
     assert(detector.TakeCandidateFromOriginalPlayer(folder,episode,215));
     assert(folder==0&&episode==2);
     assert(detector.ObserveSuccessfulOpen("D:\\levels\\level_01\\LevelDat.bin",row,216));

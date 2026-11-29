@@ -114,8 +114,8 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         OriginalGuestSpanCommitted(world+0x5AE0u,8u);
     const bool running=phaseReadable&&IsOriginalWorldRunning(
         kernel::R32(world+0x5AE0u),kernel::R32(world+0x5AE4u));
-    // A stable live core and the independently sampled stream can retain
-    // their exact resource pair while final scene qualification continues.
+    // Exact live core/stream identity can retain a currently fresh pair
+    // BEFORE stability. Stability/phase/identity/local gates remain separate.
     const uint64_t identityEnd=static_cast<uint64_t>(world)+0x5AEDu+1u;
     const bool identityReadable=world&&identityEnd<=0x100000000ull&&
         OriginalGuestSpanCommitted(world+0x5AECu,2u);
@@ -124,7 +124,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     const int coreStage=identityReadable?
         static_cast<int>(kernel::G<uint8_t>(world+0x5AEDu)):-1;
     OriginalStageResourceScene resourceScene{};
-    if(running&&stable.IsStable()&&identityReadable&&coreEpisode&&
+    if(running&&game&&state&&state!=game+layout::kFrontEnd&&identityReadable&&coreEpisode&&
        coreStream.episode==coreEpisode&&coreLevel==coreStream.level&&coreStage==coreStream.stage)
         resourceScene={coreEpisode,world,coreLevel,coreStage};
     static OriginalStageResourceSceneEvidence resourceEvidence;
@@ -159,7 +159,6 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     // The source-match class is a stronger read-only identity than file
     // opens alone. No engine scene-ready callback is inferred from it.
     const bool lookSourceMatched=coreStageIdentity.Matched(coreEpisode,world);
-    if(lookSourceMatched)resourceEvidence.ConfirmMatched(resourcePair,resourceScene,at);
     // Independent original launch+selected stage+original stable world
     // correlation. Diagnostic only: NO READY and NO guest loader call.
     const int guestLaunchMatch=GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(

@@ -50,30 +50,30 @@ struct OriginalStageResourceScene {
     bool operator==(const OriginalStageResourceScene&)const noexcept=default;
 };
 
-// A fresh pair must support sustained core/stream identity first. The exact
-// pair can then carry that uninterrupted identity through the final scene gate.
+// Seed only while the pair is fresh AND the caller samples exact live
+// core/stream identity. This is continuity, not stability/scene qualification.
+// No late identity can bootstrap an expired pair.
 class OriginalStageResourceSceneEvidence final {
     OriginalStageResourceScene scene_{};
     uint64_t generation_=0,lastAt_=0;
 public:
     bool Observe(OriginalStageResourcePair pair,OriginalStageResourceScene scene,
                  uint64_t at)noexcept{
-        if(generation_&&(generation_!=pair.generation||scene_!=scene||
-           at<lastAt_||at-lastAt_>350u)){
+        const bool exact=scene.episode&&scene.world&&scene.level>=0&&
+            scene.level<8&&scene.stage>=0&&scene.stage<16&&at;
+        if(!exact||(generation_&&(generation_!=pair.generation||scene_!=scene||
+            at<lastAt_||at-lastAt_>350u))){
             generation_=0;
             return false; // reset downstream witnesses before starting again
         }
         if(!pair.generation||(!generation_&&!pair.fresh))return false;
-        if(generation_)lastAt_=at;
-        return true;
-    }
-    void ConfirmMatched(OriginalStageResourcePair pair,OriginalStageResourceScene scene,
-                        uint64_t at)noexcept{
-        if(!generation_&&pair.generation&&pair.fresh&&scene.episode&&scene.world&&at){
+        if(!generation_){
             generation_=pair.generation;
             scene_=scene;
             lastAt_=at;
         }
+        lastAt_=at;
+        return true;
     }
 };
 inline OriginalStageResource ClassifyOriginalStageResource(std::string_view raw) {
@@ -244,8 +244,8 @@ public:
         std::lock_guard<std::mutex> guard(lock_);
         return fresh(atMs)&&resources_==3&&folder_>=0;
     }
-    // A fully qualified running scene may retain its own pair. A new scene
-    // still needs a fresh pair; callers must prove continuing live identity.
+    // An uninterrupted exact live core/stream chain may retain its own pair
+    // through qualification. A new chain still needs a fresh pair.
     OriginalStageResourcePair ResourcePairForEpisode(uint32_t episode,
                                                      uint64_t atMs=NowMs())const noexcept{
         std::lock_guard<std::mutex> guard(lock_);

@@ -42,16 +42,31 @@ int main(){
     bool phaseMatched=false;
     for(unsigned sample=1;sample<=130;++sample){
         const uint64_t at=5000+sample*100;
-        const OriginalStageResourcePair pair{1,at<=15000};
+        // Measured ordering: pair expires before nonfrontend stability.
+        const OriginalStageResourcePair pair{1,at<=5500};
         player.Observe(100,200,20,sampledScene.world,true);
         const bool paired=resources.Observe(pair,sampledScene,at);
         phaseMatched=phase.Observe(1,sampledScene.world,0x1C,player.IsStable(),paired,true)||
             (phaseMatched&&paired);
         identity.Observe(1,sampledScene.world,phaseMatched,0,1,true,0,1);
         const bool matched=identity.Matched(1,sampledScene.world);
-        if(matched)resources.ConfirmMatched(pair,sampledScene,at);
         assert(matched==(sample>=88));
         assert(scene.Observe(1,sampledScene.world,0,1,matched)==(sample>=117));
+    }
+    // A discontinuity AFTER qualification must clear every downstream gate;
+    // an expired generation cannot bring the qualified scene back.
+    assert(!resources.Observe({1,false},sampledScene,19000));
+    phaseMatched=phase.Observe(1,sampledScene.world,0x1C,true,false,true);
+    assert(!phaseMatched);
+    identity.Observe(1,sampledScene.world,false,0,1,true,0,1);
+    assert(!identity.Matched(1,sampledScene.world));
+    assert(!scene.Observe(1,sampledScene.world,0,1,false));
+    for(unsigned sample=1;sample<=130;++sample){
+        assert(!resources.Observe({1,false},sampledScene,19000+sample*100));
+        assert(!phase.Observe(1,sampledScene.world,0x1C,true,false,true));
+        identity.Observe(1,sampledScene.world,false,0,1,true,0,1);
+        assert(!identity.Matched(1,sampledScene.world));
+        assert(!scene.Observe(1,sampledScene.world,0,1,false));
     }
     std::cout<<"ORIGINAL_NATIVE_STABLE_LOCAL_RUNNING_WORLD_GATE_PASS: stage + original episode + world + 30 new samples; NOT SHARED WORLD\n";
 }
