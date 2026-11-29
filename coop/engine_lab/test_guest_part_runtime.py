@@ -19,8 +19,15 @@ class GuestPartRuntimeTest(unittest.TestCase):
             self.assertFalse(runtime.summarize(
                 text.replace(runtime.PREFIX + marker, ""), 0, "matched")["passed"])
         self.assertFalse(runtime.summarize(text, 124, "matched")["passed"])
+        crashed = runtime.summarize(text, -11, "matched")
+        self.assertFalse(crashed["passed"])
+        self.assertEqual(crashed["terminationSignal"], 11)
         self.assertFalse(runtime.summarize(
             text + "\nprivate signal=6", 0, "matched")["passed"])
+        for warning in ("Warning: SIGSEGV handler modified!",
+                        "A fatal error has been detected",
+                        "FORTIFY: pthread_mutex_lock called on a destroyed mutex"):
+            self.assertFalse(runtime.summarize(text + "\n" + warning, 0, "matched")["passed"])
 
     def test_abort_is_not_matched_success(self):
         text = self.text("PROP_LIVE_JNI_TLS_EVENT_DELIVERED",

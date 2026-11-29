@@ -38,14 +38,17 @@ identity; never transfer a source pointer or substitute pool/index ordering.
 
 ## Next bounded original-engine replay
 
-Use the **existing ARM64 Android/Termux JVM host namespace**, not an x86 Linux
-JVM. The already-built `private-android-adapter.so` and `campaign` were checked
-as ARM64 ELF; the executable needs `/system/bin/linker64`. This Linux harness
-cannot directly execute those binaries.
+Use the **existing ARM64 Android/Termux JVM host namespace**. This harness was
+subsequently checked as aarch64 with `java` resolving to
+`/data/data/com.termux/files/usr/bin/java`; ARM64 ELF is not a blocker here.
 
 Supply the existing compiled Work62 TLS fixture, private test identity and
-source-produced transition file (not newly invented JSON). All paths are
+existing transition file (not newly invented JSON). All paths are
 private inputs; none is exported in `aggregate.json`.
+Important source limit: with live JNI enabled, `ApplyPrivatePropRoomEvent`
+calls `PrivatePreparePartAuthority` using the sampled local part; it does not
+read that external file. Thus this replay tests original writer/authorization
+behavior with a real TLS fixture, NOT independent host-originated destruction.
 
 ```sh
 python3 coop/engine_lab/guest_part_runtime.py \

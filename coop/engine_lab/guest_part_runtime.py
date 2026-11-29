@@ -34,10 +34,14 @@ def summarize(text, exit_code, mode):
         "abort-readback": "INTEGRATED_ABORT_AFTER_READBACK_QUARANTINED",
     }[mode]
     signals = len(re.findall(r"^private signal=\d+$", text, re.M))
-    jni = text.count("WARNING in native method")
-    handlers = text.count("Handler was modified!")
+    jni = len(re.findall(r"WARNING in native method|JNI DETECTED ERROR", text))
+    handlers = len(re.findall(
+        r"Handler was modified!|Warning: SIG[A-Z]+ handler modified!", text))
+    fatal = text.count("A fatal error has been detected")
+    mutex = len(re.findall(r"FORTIFY:.*destroyed mutex", text))
     collision_required = mode != "abort-before"
     passed = (exit_code == 0 and not signals and not jni and not handlers
+              and not fatal and not mutex
               and seen["PROP_LIVE_JNI_TLS_EVENT_DELIVERED"] and seen[expected]
               and (not collision_required
                    or seen["PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1"]))
@@ -47,8 +51,15 @@ def summarize(text, exit_code, mode):
         "scope": "Work62 original-engine integrated adapter; fixture guest launch chronology",
         "mode": mode, "passed": passed, "exitCode": exit_code,
         "signalCount": signals, "jniWarnings": jni, "handlerWarnings": handlers,
+        "terminationSignal": -exit_code if exit_code < 0 else 0,
+        "jvmFatalErrors": fatal, "destroyedMutexWarnings": mutex,
         "minimumFrames": max(map(int, re.findall(r"renderer: frame (\d+),", text)), default=0),
         "observed": seen,
+        "sceneReadbacks": [list(map(int, row.split())) for row in re.findall(
+            r"^BO_ANDROID_PRIVATE_STOCK_SCENE_READBACK ([01](?: [01]){5})$", text, re.M)][-16:],
+        "integratedCheckpoints": [list(map(int, row.split())) for row in re.findall(
+            r"^BO_ANDROID_PRIVATE_INTEGRATED_PART_CHECK ([1-4] \d+ [01] [01] [01])$",
+            text, re.M)][-16:],
         "androidActivityChronologyVerified": False,
         "twoDeviceSharedWorldVerified": False, "productionEnabled": False,
     }
@@ -63,6 +74,7 @@ def trial_environment(base, args):
         BO_HEADLESS_CONTROL_JNI_CLASSES=str(args.classes.resolve()),
         BO_HEADLESS_CONTROL_TEST_IDENTITY=str(args.identity.resolve()),
         BO_HEADLESS_PROP_WRITE_LEASE="1", BO_HEADLESS_ISOLATE_IMMEDIATE="1",
+        BO_HEADLESS_JAVA_HOSTED_RUNTIME="1",
         BO_HEADLESS_PROP_GEOMETRY_QUERY="1",
         BO_HEADLESS_PROP_GEOMETRY_SINGLE_SAMPLE="1",
         BO_HEADLESS_PROP_TRANSITION_TRANSFER=str(args.transition.resolve()),

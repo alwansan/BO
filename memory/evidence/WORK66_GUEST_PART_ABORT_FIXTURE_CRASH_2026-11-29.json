@@ -1,0 +1,20 @@
+{
+  "scope": "exact integrated guest part adapter experiment; fixture launch chronology",
+  "mode": "abort-before",
+  "exitCode": -11,
+  "fatalSignalFromExitCode": 11,
+  "minimumFrames": 1500,
+  "jniCheckpoints": [1, 2, 3],
+  "failureBoundary": "NewObject PrivatePartAuthorityFixture before checkpoint4",
+  "tlsEventDelivered": false,
+  "integratedApplyObserved": false,
+  "abortBeforeVerified": false,
+  "jniWarnings": 0,
+  "jvmFatalReports": 0,
+  "destroyedMutexWarnings": 0,
+  "fixtureSourceProvenance": "TLS event is generated from guest sampled part; external transition file is not consumed in live JNI path",
+  "independentHostDestructionProven": false,
+  "productionEnabled": false,
+  "sharedGameplayVerified": false,
+  "next": "Diagnose exact fixture construction and JVM/native signal policy before another bounded run; then establish separate host-origin event."
+}
