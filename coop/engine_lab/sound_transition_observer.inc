@@ -8,6 +8,10 @@ sound_transition::Audit& NaturalTransitions() {
     static auto* audit=new sound_transition::Audit;
     return *audit;
 }
+sound_transition::Audit& LegacyTransitionShadow() {
+    static auto* audit=new sound_transition::Audit;
+    return *audit;
+}
 struct TransitionRead {
     bool Read32(uint32_t at,uint32_t& value) {
         if(!black_pc_ram_span(at,4u)) return false;
@@ -18,20 +22,28 @@ struct TransitionRead {
         value=GUEST8(at); return true;
     }
 };
-void PrintNaturalTransitions() {
-    const auto r=NaturalTransitions().Snapshot();
-    std::printf("BO_ANDROID_PRIVATE_SOUND_TRANSITIONS %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u 0 0 0\n",
+void PrintTransitionCounts(const char* prefix,const sound_transition::Counts& r) {
+    std::printf("%s %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u %u 0 0 0\n",prefix,
         r.initialized,r.capacitySamples,r.requestedMax,r.unreservedHintMax,
         r.helperReserved,r.helperUnowned,r.ownedReserved,r.published,r.detached,
         r.released,r.recordCleared,r.chainComplete,r.rejected,r.ambiguous,
-        r.readFailed,r.resourceChanged);
+        r.readFailed,r.resourceChanged,r.fullWordClears,r.helperReservationClears,
+        r.ownedUnattributedClears,r.timedClears,r.timedHelperClears,
+        r.timedOwnedUnattributedClears);
     std::fflush(stdout);
+}
+void PrintNaturalTransitions() {
+    PrintTransitionCounts("BO_ANDROID_PRIVATE_SOUND_TRANSITIONS",NaturalTransitions().Snapshot());
+    PrintTransitionCounts("BO_ANDROID_PRIVATE_SOUND_LEGACY_SHADOW",LegacyTransitionShadow().Snapshot());
 }
 void PrivateSoundTransitionInitialization(unsigned phase,unsigned epoch,uint32_t root,
           uint32_t manager,const natural_sound_init::Report* report) noexcept {
     if(!std::getenv("BO_HEADLESS_SOUND_TRANSITIONS")) return;
     try {
-        if(!phase) NaturalTransitions().Begin(epoch,root,manager);
+        if(!phase) {
+            NaturalTransitions().Begin(epoch,root,manager);
+            LegacyTransitionShadow().Begin(epoch,root,manager);
+        }
         else {
             TransitionRead io;
             const bool valid=report && report->completed && report->helpers==37 &&
@@ -39,6 +51,7 @@ void PrivateSoundTransitionInitialization(unsigned phase,unsigned epoch,uint32_t
                 !report->nullResources && !report->duplicateResources &&
                 !report->duplicateSlots && !report->invalid && report->rootSame;
             NaturalTransitions().Initialized(valid,io);
+            LegacyTransitionShadow().Initialized(valid,io);
             PrintNaturalTransitions();
         }
     } catch(...) { /* Instrumentation cannot alter original exception behavior. */ }
@@ -56,15 +69,42 @@ void PrivateSoundTransitionSite(unsigned site,unsigned phase,const X86Context& c
         case sound_transition::Publish:
             pool=ctx.ebp; record=ctx.edi; slot=ctx.eax; break;
         case sound_transition::Detach: slot=ctx.esi; row=ctx.edi; break;
+        case sound_transition::ResetDetach: slot=ctx.esi; row=ctx.ebp; break;
+        case sound_transition::FullClear:
+        case sound_transition::OtherFullClear:
+        case sound_transition::TimedClear: slot=ctx.esi; break;
         case sound_transition::Release:
         case sound_transition::Clear: pool=ctx.esi; slot=ctx.edi; record=ctx.ebp; break;
         case sound_transition::Scan: pool=ctx.ebp; break;
         default: return;
         }
+        const auto before=NaturalTransitions().Snapshot();
         NaturalTransitions().Observe(site,phase,root,pool,slot,record,row,io);
+        const auto after=NaturalTransitions().Snapshot();
+        if(after.rejected!=before.rejected) {
+            static std::atomic<unsigned> rejectionReports{0};
+            if(rejectionReports.fetch_add(1)<1024)
+                std::printf("BO_ANDROID_PRIVATE_SOUND_REJECTION %u %u %u\n",
+                    after.rejected,after.lastRejectedSite,after.lastRejectedReason);
+        }
+        // Counterfactual coverage model, NOT a second original call: omit the
+        // newly covered writes to reproduce and classify the old ledger gap
+        // against the SAME original execution and resource observations.
+        if(site!=sound_transition::FullClear && site!=sound_transition::OtherFullClear &&
+           site!=sound_transition::ResetDetach && site!=sound_transition::TimedClear) {
+            const auto oldBefore=LegacyTransitionShadow().Snapshot();
+            LegacyTransitionShadow().Observe(site,phase,root,pool,slot,record,row,io);
+            const auto oldAfter=LegacyTransitionShadow().Snapshot();
+            if(oldAfter.rejected!=oldBefore.rejected) {
+                static std::atomic<unsigned> oldReports{0};
+                if(oldReports.fetch_add(1)<1024)
+                    std::printf("BO_ANDROID_PRIVATE_SOUND_LEGACY_REJECTION %u %u %u\n",
+                        oldAfter.rejected,oldAfter.lastRejectedSite,oldAfter.lastRejectedReason);
+            }
+        }
         if(phase && site!=sound_transition::Scan) {
             static std::atomic<unsigned> reports{0};
-            if(reports.fetch_add(1)<128) PrintNaturalTransitions();
+            if(reports.fetch_add(1)<256) PrintNaturalTransitions();
         }
     } catch(...) { /* No original CPU context or guest memory writes. */ }
 }

@@ -2,7 +2,7 @@
 import hashlib
 from pathlib import Path
 import unittest
-from sound_transition_instrument import patch_generated,patch_initialization
+from sound_transition_instrument import patch_generated,patch_initialization,patch_restart_host
 
 BODY="\tctx.eax = ctx.eax;\n"  # Authored synthetic statement, not original code.
 SPEC={"00123456":(hashlib.sha256(BODY.strip().encode()).hexdigest(),("00123400",))}
@@ -41,6 +41,16 @@ class InstrumentTest(unittest.TestCase):
         self.assertNotIn("__imp__",text)
         self.assertNotIn("CallGuest",text)
         self.assertNotIn("signal(",text)
+
+    def test_existing_restart_branch_retained_no_new_call(self):
+        text=('    if (std::getenv("BO_HEADLESS_PROP_TRACE")) {\n'
+              'if (pause && (gates & 12u)==12u) QueuePrivateNativeRestart(ui);\n')
+        result=patch_restart_host(text)
+        self.assertEqual(result.count("QueuePrivateNativeRestart(ui)"),1)
+        self.assertIn("controls && frame>=controls+120u",result)
+        self.assertNotIn("CallGuest",result)
+        with self.assertRaises(ValueError):
+            patch_restart_host(result)
 
 
 if __name__=="__main__":

@@ -85,5 +85,45 @@ int main() {
     assert(audit.Snapshot().readFailed==1);
     pair(Reserve,0,1);
     assert(audit.Snapshot().ownedReserved==1);
+    // An unobserved clear is NOT accepted as lifecycle repair.
+    io.words[first+0x3C]=0x71000;
+    Audit c;
+    c.Begin(1,root,manager); c.Initialized(true,io);
+    io.words[second+0x30]=0;
+    c.Observe(Helper,0,root,0,second,0,0,io);
+    io.words[second+0x30]=1;
+    c.Observe(Helper,1,root,0,second,0,0,io);
+    io.words[second+0x30]=0; // Synthetic uncovered original writer.
+    c.Observe(Reserve,0,root,pool,second,record+24,0,io);
+    io.words[second+0x30]=1;
+    c.Observe(Reserve,1,root,pool,second,record+24,0,io);
+    assert(c.Snapshot().lastRejectedReason==StateGap);
+    assert(c.Snapshot().lastRejectedSite==Reserve);
+    // Only the paired reviewed full-word writer repairs the unowned slot state.
+    c.Observe(FullClear,0,root,0,second,0,0,io);
+    io.words[second+0x30]=0;
+    c.Observe(FullClear,1,root,0,second,0,0,io);
+    assert(c.Snapshot().fullWordClears==1 && c.Snapshot().helperReservationClears==1);
+    c.Observe(Reserve,0,root,pool,second,record+24,0,io);
+    io.words[second+0x30]=1;
+    c.Observe(Reserve,1,root,pool,second,record+24,0,io);
+    assert(c.Snapshot().ownedReserved==1);
+    // Timed completion is a separate masked writer, not a full-word clear.
+    Audit d; d.Begin(1,root,manager); d.Initialized(true,io);
+    const uint32_t third=first+2*0x54;
+    io.words[third+0x30]=0;
+    d.Observe(Helper,0,root,0,third,0,0,io);
+    io.words[third+0x30]=1;
+    d.Observe(Helper,1,root,0,third,0,0,io);
+    io.words[third+0x30]=0x103;
+    d.Observe(TimedClear,0,root,0,third,0,0,io);
+    io.words[third+0x30]=0x100;
+    d.Observe(TimedClear,1,root,0,third,0,0,io);
+    assert(d.Snapshot().timedClears==1 && d.Snapshot().timedHelperClears==1);
+    assert(!d.Snapshot().fullWordClears);
+    d.Observe(Helper,0,root,0,third,0,0,io);
+    io.words[third+0x30]=0x101;
+    d.Observe(Helper,1,root,0,third,0,0,io);
+    assert(d.Snapshot().helperReserved==2 && !d.Snapshot().rejected);
     std::puts("SOUND_TRANSITION_AUDIT_PASS");
 }
