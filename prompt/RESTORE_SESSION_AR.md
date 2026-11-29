@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- dual46210504653/a9537efفشلmenusالجهازين؛bothimagestrue/titleباقٍ،room/Startfalse. sourceprompts.cppيعرّفtitlePRESSSTARTوترجمةkeyboardENTER؛nativeLooseKey108→buttonsbit4. أضيفBUTTON_STARTللمحاولةالثالثةفقطبعدexactcredit، Aللسينمائية؛ نفسbudgetبلازيادة. التاليdualretry، إنلميدخلالعنوانيلزمقياسnativeinputingressبدلزيادةOCR/retries.
 - dual46209191735/5cf0b61:hostmenuPASS،guestتجاوزtitleبعدgamepadAثمبقيcinematicpauseglyph(صورةruntime07)،room/Startfalse. intro_skipالقديمtouchspaceلازر؛ أضيفgamepadAلـclassifiedcinematicفقطبنفسdelay/budget. policy.doneيعنيلاinputsإضافيةلكنrunnerيستمررصدmenuضمن24frameبدلbreakمبكر. التاليdualretryواحد؛ لاأجسام/قتال/قصةمثبتة.
 - dual46207645993/9c3ea92اكتملbothimagestrueلكنtitleالجهازينباقٍرغمcredit+3attempts. sourceسببمحدد:BlackActivitydispatchKeyEventيشترطSOURCE_GAMEPAD/JOYSTICKلـnativeLooseKey؛ shellinputkeyeventالقديمkeyboardمصدرهفلايمرالـgate. صُححإلىinputgamepadkeyevent--longpressBUTTON_Aفقطلمحاولةالعنوانالمؤكدة؛ لاإضافةمحاولات. التاليdualretryولاroom/Startأوsharedgameplayclaim.
 - dual46206249970/08d9d28اكتملbothimagestrueلكنالجهازانعندالعنوان؛HOST/JOIN/Startلمتصل. croppedcreditOCRاختُبرعلىآخرصورتيالجهازين:exact(@MohammePS4)conf83/54true؛ أضيفOCRلقصاصتهالثابتةبلاgameassetsوحراسةsafe/no-menu/no-cinematic. titleattemptثالثوأخيريتاحفقطبعدcreditexactconf50؛39testsPASSوالصورالفعليتانtrue. التاليdualretryواحد، لاclaimأجسام/قتال/قصة.

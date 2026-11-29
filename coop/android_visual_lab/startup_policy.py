@@ -7,6 +7,10 @@ import subprocess
 
 
 def startup_press(action, title_attempts, width, height):
+    if action == "title_tap" and title_attempts == 3:
+        # Original title is PRESS START; Android LooseKey(108) maps this to
+        # Xbox buttons bit4. Keep A for the independently classified movies.
+        return ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_START")
     if action == "intro_skip_attempt" or (action == "title_tap" and title_attempts >= 2):
         # Pinned native LooseKey(96) maps Android BUTTON_A to Xbox analog[0].
         # BlackActivity's loose-controller path requires SOURCE_GAMEPAD;

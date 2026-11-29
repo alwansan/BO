@@ -17,6 +17,8 @@ class StartupTests(unittest.TestCase):
     def test_controller_confirm_only_on_second_verified_title_attempt(self):
         self.assertEqual(startup_press("title_tap", 2, 960, 540),
                          ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_A"))
+        self.assertEqual(startup_press("title_tap", 3, 960, 540),
+                         ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_START"))
         self.assertEqual(startup_press("title_tap", 1, 960, 540)[0], "touchscreen")
         self.assertEqual(startup_press("intro_skip_attempt", 2, 960, 540),
                          ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_A"))
