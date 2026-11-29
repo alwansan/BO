@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- launchdiagnosticfixراجع: حفظreturncode/stdout/stderrللمحاولة؛ failureيجمعPID/window/resumed/ANR/XMLمشفرة، يقبلnonzeroفقطPID+matchingforeground/resumed+app-onlyUIبلاmodal؛ غيرذلكfailclosed،لاإعادةمحاولة.50parentvisualtestsPASS. التاليsameAPK46241661857dualبدونrebuildلفحصcontinuity.
 - dual46242847394فشلقبلguestActivity/ISO: summarylaunch_requestedfalse/screenshots0،adb-errorsفقطStartingIntentثمnonzero. hostmenu/HOSTINGنجح؛ continuityfixلميمارس. العامل ses_dd9885289ffek6jB8xKvir15qY يضيفتشخيصreturncode/process/foreground/ANRمحدودًاومشفرًا، قبولlaunchفقطإذاforegroundمؤكدبلاmodalولاretriesتخفيcrash؛ التاليreviewثمsameAPK46241661857trial.
 - guestpartreview: وجدlogWork62exactintegratedPASSبـTLS/inbox0→1→0/collisionhit→miss؛ لاwriterABIجديدمفقود. chronologyكانfixtureseeded،ABORTbefore/readback/reloadللـadapterنفسهغيرمثبتة. أضيفguest_part_runtime.py/4parenttestsPASS وGUEST_PART_EXPERIMENT.md؛ العاملمأذون125sabort-beforeبـJVMالمثبتأوcopyhostPICمعزولإنلزم،لاtransitionمصطنع/productionenable. التاليactualaggregateوتشخيصtimeoutبدلاتكراره.
 - stocksoundtrialعلىed02402:4680frames/timeout124؛ ownedreservation2→publication2،helper35غيرمنسوب،reject33،readfail/ambiguity/resourcechange0؛ endpoint4لايعنيpaired4. detach/release/clear0 وrestartqueuedfalse. mutex2بعدآخرframe/JNI/fatal0. safereportWORK65E_ORIGINAL_OWNER_SOUND_TRANSITIONS_2026-11-29.json. العاملمستمرلتصنيفرفضالمواقعوتغطيةclearsالمثبتة؛ لاتفعيلP2أوfactoryمنcapacityhint7.

@@ -3,10 +3,76 @@ import struct
 import unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
+import subprocess
+import tempfile
+from unittest.mock import patch
+from runner import launch_activity
 from runner import contains_package, drawer_entry_target, fixture_launcher_wait_target, immersive_confirmation_target, import_confirmation_target, native_image_read_observed, picker_document_visible, png_size, provider_drawer_target, require_emulator_fixture, select_target
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def launch_fixture(self, code=1, pid=b"123\n", focus="game.test/.Main",
+                       resumed="game.test/.Main", xml=None):
+        summary = {"launch_requested": False, "gameplay_verified": False}
+        calls = []
+        def adb(*command, **kwargs):
+            calls.append(command)
+            self.assertFalse(summary["launch_requested"])
+            if command[:3] == ("shell", "am", "start"):
+                self.assertIsNone(summary["launch_attempts"][-1]["returncode"])
+                return subprocess.CompletedProcess(command, code, b"Starting: Intent\n", b"")
+            outputs = {"pidof": pid, "window": f"mCurrentFocus=Window{{abc u0 {focus}}}".encode(),
+                       "activity": f"mResumedActivity: ActivityRecord{{abc u0 {resumed} t1}}".encode()}
+            key = command[1] if command[1] == "pidof" else command[2]
+            return subprocess.CompletedProcess(command, 0, outputs.get(key, b""), b"")
+        with tempfile.TemporaryDirectory() as tmp, patch(
+                "ui_capture.fresh_ui_xml", return_value=xml or
+                b'<hierarchy><node package="game.test"/></hierarchy>'):
+            try:
+                launch_activity(adb, Path(tmp), summary, "game.test", "game.test/.Main")
+            except RuntimeError:
+                pass
+            self.assertIn(f"returncode={code}", (Path(tmp) / "launch-01.txt").read_text())
+        self.assertEqual(sum(c[:3] == ("shell", "am", "start") for c in calls), 1)
+        self.assertFalse(summary["gameplay_verified"])
+        return summary
+
+    def test_launch_nonzero_requires_independent_foreground_process_and_screen(self):
+        result = self.launch_fixture()
+        self.assertTrue(result["launch_requested"])
+        self.assertEqual(result["launch_attempts"][0]["returncode"], 1)
+        self.assertTrue(result["launch_attempts"][0]["foreground_confirmed"])
+        for changes in ({"pid": b""}, {"focus": "other.test/.Main"},
+                        {"resumed": "game.test/.Other"},
+                        {"xml": b"<hierarchy/>"}, {"xml": b"invalid"},
+                        {"xml": b'<hierarchy><node package="game.test"/><node package="android" resource-id="android:id/aerr_wait"/></hierarchy>'}):
+            with self.subTest(changes=changes):
+                self.assertFalse(self.launch_fixture(**changes)["launch_requested"])
+
+    def test_launch_zero_records_status_before_request_without_gameplay_inference(self):
+        result = self.launch_fixture(code=0)
+        self.assertTrue(result["launch_requested"])
+        self.assertEqual(result["launch_attempts"][0]["returncode"], 0)
+        self.assertFalse(result["launch_attempts"][0]["foreground_confirmed"])
+
+    def test_launch_timeout_and_failed_diagnostics_fail_closed_without_retry(self):
+        summary = {"launch_requested": False}
+        calls = []
+        def adb(*command, **kwargs):
+            calls.append(command)
+            if command[:3] == ("shell", "am", "start"):
+                raise subprocess.TimeoutExpired("adb", 90, output=b"Starting: Intent")
+            return subprocess.CompletedProcess(command, 1, b"", b"unavailable")
+        with tempfile.TemporaryDirectory() as tmp, patch(
+                "ui_capture.fresh_ui_xml", side_effect=RuntimeError("unavailable")):
+            with self.assertRaisesRegex(RuntimeError, "Launch unconfirmed"):
+                launch_activity(adb, Path(tmp), summary, "game.test", "game.test/.Main")
+            self.assertIn("timeout", (Path(tmp) / "launch-01.txt").read_text())
+            self.assertTrue((Path(tmp) / "launch-01-anr.txt").exists())
+        self.assertFalse(summary["launch_requested"])
+        self.assertIsNone(summary["launch_attempts"][0]["returncode"])
+        self.assertEqual(len(calls), 5)
+
     def test_launcher_recovery_never_accepts_game_anr_or_foreign_dialog(self):
         xml = '<hierarchy><node package="android" resource-id="android:id/alertTitle" text="Pixel Launcher isn&apos;t responding"/><node package="android" resource-id="android:id/aerr_wait" text="Wait" bounds="[10,20][30,40]" enabled="true"/></hierarchy>'
         self.assertEqual(fixture_launcher_wait_target(xml), (20, 30))

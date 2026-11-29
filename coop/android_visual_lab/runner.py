@@ -103,6 +103,73 @@ def native_image_read_observed(paths):
                for path in paths)
 
 
+def launch_activity(adb, private, summary, package, activity, wait=False):
+    """One measured attempt; ambiguous command failures never trigger retries."""
+    from ui_capture import fresh_ui_xml
+    attempts = summary.setdefault("launch_attempts", [])
+    record = {"returncode": None, "accepted": False, "foreground_confirmed": False}
+    attempts.append(record)
+    prefix = private / f"launch-{len(attempts):02d}"
+    try:
+        result = adb("shell", "am", "start", *(("-W",) if wait else ()),
+                     "-n", activity, timeout=90, check=False, return_result=True)
+        record["returncode"] = result.returncode
+        prefix.with_suffix(".txt").write_bytes(
+            f"returncode={result.returncode}\nstdout:\n".encode()
+            + result.stdout + b"\nstderr:\n" + result.stderr)
+        if result.returncode == 0:
+            record["accepted"] = True
+            summary["launch_requested"] = True
+            return
+    except subprocess.TimeoutExpired as error:
+        prefix.with_suffix(".txt").write_bytes(
+            b"timeout\nstdout:\n" + (error.stdout or b"")
+            + b"\nstderr:\n" + (error.stderr or b""))
+    # All probes are read-only, finite and private; diagnostic failure is not
+    # evidence that the app is healthy. Do not dismiss crash/ANR dialogs.
+    probes = {}
+    for name, command in (
+            ("pid", ("shell", "pidof", package)),
+            ("window", ("shell", "dumpsys", "window", "windows")),
+            ("activity", ("shell", "dumpsys", "activity", "activities")),
+            ("anr", ("shell", "dumpsys", "activity", "lastanr"))):
+        try:
+            probe = adb(*command, timeout=10, check=False, return_result=True)
+            prefix.with_name(prefix.name + "-" + name + ".txt").write_bytes(
+                f"returncode={probe.returncode}\n".encode()
+                + probe.stdout + b"\nstderr:\n" + probe.stderr)
+            if probe.returncode == 0:
+                probes[name] = probe.stdout.decode(errors="replace")
+        except (subprocess.TimeoutExpired, OSError):
+            pass
+    try:
+        xml = fresh_ui_xml(lambda *cmd, **kw: adb(*cmd, timeout=10, **kw),
+                           prefix.name, attempts=1)
+        prefix.with_suffix(".xml").write_bytes(xml)
+        nodes = list(ET.fromstring(xml).iter("node"))
+        ui_ok = bool(nodes) and any(n.get("package") == package for n in nodes)
+        ui_ok = ui_ok and all(n.get("package") == package for n in nodes)
+        ui_ok = ui_ok and not any("aerr_" in n.get("resource-id", "")
+                                 for n in nodes)
+    except (RuntimeError, ValueError, ET.ParseError, OSError, subprocess.TimeoutExpired):
+        ui_ok = False
+    component = re.escape(package) + r"/[A-Za-z0-9_.$]+"
+    focus = re.search(r"mCurrentFocus=Window\{[^}\n]*\s(" + component + r")\}",
+                      probes.get("window", ""))
+    resumed = re.search(r"(?:mResumedActivity|topResumedActivity):?\s*=?\s*"
+                        r"ActivityRecord\{[^}\n]*\s(" + component + r")(?:\s|})",
+                        probes.get("activity", ""))
+    healthy = (record["returncode"] is not None
+               and re.fullmatch(r"[1-9]\d*(?:\s+[1-9]\d*)*", probes.get("pid", "").strip())
+               and focus and resumed and focus[1] == resumed[1] and ui_ok)
+    if healthy:
+        record["foreground_confirmed"] = True
+        record["accepted"] = True
+        summary["launch_requested"] = True
+        return
+    raise RuntimeError("Launch unconfirmed; inspect encrypted evidence")
+
+
 def run(args):
     private = args.private.resolve()
     private.mkdir(parents=True, exist_ok=False)
@@ -117,13 +184,16 @@ def run(args):
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+", args.package):
         raise ValueError("Invalid package")
 
-    def adb(*command, timeout=45, check=True):
+    def adb(*command, timeout=45, check=True, return_result=False):
         result = subprocess.run(["adb", "-s", args.serial, *command],
                                 capture_output=True, timeout=timeout, check=False)
         if check and result.returncode:
             with (private / "adb-errors.txt").open("ab") as stream:
-                stream.write(result.stdout + result.stderr + b"\n")
+                stream.write(f"returncode={result.returncode}\n".encode()
+                             + result.stdout + result.stderr + b"\n")
             raise RuntimeError("ADB operation failed; inspect encrypted evidence")
+        if return_result:
+            return result
         return result.stdout + (b"" if result.returncode == 0 else result.stderr)
 
     def capture(name):
@@ -176,8 +246,7 @@ def run(args):
                 summary["debug_emulator_root_fixture"] = True
             # Android creates this app's scoped external directory on first
             # getExternalFilesDir(), not when the APK is merely installed.
-            adb("shell", "am", "start", "-W", "-n", activity, timeout=90)
-            summary["launch_requested"] = True
+            launch_activity(adb, private, summary, args.package, activity, wait=True)
             time.sleep(5)
             capture("00-before-provision")
             destination = f"/sdcard/Android/data/{args.package}/files/assets"
@@ -231,8 +300,7 @@ def run(args):
         # Do not wait inside ActivityManager: translated native startup can
         # outlast its launch wait. Screens and image-open evidence below remain
         # mandatory; command acceptance alone is never bootstrap success.
-        adb("shell", "am", "start", "-n", activity, timeout=90)
-        summary["launch_requested"] = True
+        launch_activity(adb, private, summary, args.package, activity)
         time.sleep(5)
         if args.iso_mode == "fixture-provider":
             # getExternalFilesDir must first be initialized by the real app.
@@ -242,7 +310,7 @@ def run(args):
             from fixture_settings import enable_original_intro_skip
             enable_original_intro_skip(adb, args.serial, args.package)
             summary["original_skip_intros_fixture_setting_verified"] = True
-            adb("shell", "am", "start", "-n", activity, timeout=90)
+            launch_activity(adb, private, summary, args.package, activity)
             time.sleep(5)
         xml = capture("01-launch")
         permission_packages = {"com.android.permissioncontroller",
@@ -259,7 +327,7 @@ def run(args):
                 require_emulator_fixture(args.serial, adb("shell", "getprop", "ro.kernel.qemu"))
                 adb("shell", "input", "touchscreen", "tap", *map(str, launcher_wait))
                 summary["fixture_launcher_wait_attempted"] = True
-                adb("shell", "am", "start", "-n", activity, timeout=90)
+                launch_activity(adb, private, summary, args.package, activity)
             elif imported:
                 adb("shell", "input", "touchscreen", "tap", *map(str, imported))
                 summary["import_confirmation_dismissed"] = True
