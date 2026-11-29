@@ -58,6 +58,11 @@ class GuestPartRuntimeTest(unittest.TestCase):
         self.assertEqual(env["BO_HEADLESS_PROP_TRANSITION_TRANSFER"],
                          str(args.transition.resolve()))
         self.assertEqual(env["BO_HEADLESS_PROP_INTEGRATED_ADAPTER"], "1")
+        # private-collision.inc resets partRayHits before replay and only sets
+        # rayQueryPhase when survey is enabled. Its authored-part preflight
+        # requires that original target-part hit, so both flags are necessary.
+        self.assertEqual(env["BO_HEADLESS_PROP_DEPLETION_SURVEY"], "1")
+        self.assertEqual(env["BO_HEADLESS_PROP_TARGET_RAY_HIT"], "1")
 
 
 if __name__ == "__main__":

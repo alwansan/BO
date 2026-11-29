@@ -1,0 +1,21 @@
+{
+  "scope": "actual exact original engine diagnostic with unchanged library; fixture chronology",
+  "exitCode": 159,
+  "minimumFrames": 2160,
+  "timedOut": false,
+  "newObjectCompleted": true,
+  "terminalFaultReproduced": false,
+  "signalDeliveries": 0,
+  "signalDispositionsUnchangedAndUnblocked": true,
+  "jniWarnings": 0,
+  "jvmFatalMarkers": 0,
+  "sceneReadback": [1, 1, 1, 1, 1, 1],
+  "tlsDelivered": false,
+  "abortVerified": false,
+  "sourceConfirmedRunnerDefect": "Target-hit counters are reset and only repopulated in replay when depletion survey is enabled; runner omitted that flag.",
+  "correctedRunnerFlags": ["BO_HEADLESS_PROP_DEPLETION_SURVEY=1", "BO_HEADLESS_PROP_TARGET_RAY_HIT=1"],
+  "earlierSegvCauseKnown": false,
+  "productionEnabled": false,
+  "independentHostOriginVerified": false,
+  "sharedGameplayVerified": false
+}
