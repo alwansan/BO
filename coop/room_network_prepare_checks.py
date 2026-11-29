@@ -7,6 +7,52 @@ from prepare_probe import BASE_FILES, GAME_FILES
 from prepare_room_network import prepare, PACKAGE, INPUTS
 
 class RoomNetPrepareTests(unittest.TestCase):
+    def test_input_ingress_crlf_placement_and_original_calls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            names=('app/src/main/java/com/racas/black/BlackActivity.java','native/input.cpp')
+            for name in names:
+                p=root/name
+                p.write_bytes(p.read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n'))
+            prepare(root)
+            java=(root/names[0]).read_text()
+            dispatch=java[java.index('public boolean dispatchKeyEvent'):java.index('private static int blackKeyIngressCount')]
+            self.assertEqual(dispatch.count('loose(e,'),1)
+            self.assertEqual(dispatch.count('nativeLooseKey('),1)
+            self.assertEqual(dispatch.count('super.dispatchKeyEvent(e)'),1)
+            self.assertIn('if (e.getRepeatCount() == 0) nativeLooseKey(e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN);',dispatch)
+            self.assertLess(dispatch.index('observeBlackKeyIngress'),dispatch.index('if (looseGatePassed)'))
+            self.assertIn('blackKeyIngressCount >= 16',java)
+            self.assertIn('code != 96 && code != 108 && code != 66',java)
+            pad=(root/names[1]).read_text()
+            self.assertEqual(pad.count('touch::Apply(port, p);'),1)
+            self.assertEqual(pad.count('if (app::kGame.pad) app::kGame.pad(port, p);'),1)
+            self.assertLess(pad.index('touch::Apply(port, p);'),pad.index('input_merged_original_pad_poll0'))
+            self.assertLess(pad.index('input_merged_original_pad_poll0'),pad.index('if (app::kGame.pad)'))
+            self.assertLess(pad.index('input_native_loose'),pad.index('    int bit, analog;'))
+            self.assertIn('transitions<32 && state!=previous',pad)
+            self.assertIn('const int a=p.analog[0]!=0;',pad)
+            self.assertIn('const int start=(p.buttons & (1u<<4))!=0;',pad)
+
+    def test_input_ingress_anchor_drift_is_atomic(self):
+        for name,old,new in (
+                ('app/src/main/java/com/racas/black/BlackActivity.java',
+                 'if (e.getRepeatCount() == 0)', 'if (e.getRepeatCount() <= 0)'),
+                ('native/input.cpp','    int bit, analog;', '    int bit=0, analog;'),
+                ('native/input.cpp','    touch::Apply(port, p);','    touch::Apply(0, p);')):
+            with self.subTest(name=name,anchor=old), tempfile.TemporaryDirectory() as directory:
+                root=pathlib.Path(directory)
+                self.source(root)
+                p=root/name
+                p.write_text(p.read_text().replace(old,new))
+                before={n:(root/n).read_bytes() for n in INPUTS}
+                with self.assertRaises(ValueError):
+                    prepare(root)
+                self.assertFalse((root/'src/coop').exists())
+                for n,data in before.items():
+                    self.assertEqual((root/n).read_bytes(),data)
+
     def source(self, root):
         upstream=pathlib.Path(os.environ['BO_UPSTREAM_REFERENCE'])
         for name in INPUTS:

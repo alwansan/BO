@@ -14,6 +14,42 @@ from prepare_room_ui import prepare as prepare_room_ui
 
 HERE = pathlib.Path(__file__).resolve().parent
 PACKAGE = 'org.bocoop.black.roomnet'
+KEY_DISPATCH = '''    public boolean dispatchKeyEvent(KeyEvent e) {
+        boolean pad = KeyEvent.isGamepadButton(e.getKeyCode()) || (e.getKeyCode() >= KeyEvent.KEYCODE_DPAD_UP
+                && e.getKeyCode() <= KeyEvent.KEYCODE_DPAD_RIGHT);
+        if (pad && loose(e, InputDevice.SOURCE_GAMEPAD | InputDevice.SOURCE_JOYSTICK)) {
+            if (e.getRepeatCount() == 0) nativeLooseKey(e.getKeyCode(), e.getAction() == KeyEvent.ACTION_DOWN);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }'''
+
+
+def observe_key_dispatch(text, name):
+    # Evaluate the original short-circuited gate exactly once, not in the logger.
+    observed = KEY_DISPATCH.replace(
+        '        if (pad && loose(e, InputDevice.SOURCE_GAMEPAD | InputDevice.SOURCE_JOYSTICK)) {',
+        '''        boolean looseGatePassed = pad && loose(e, InputDevice.SOURCE_GAMEPAD | InputDevice.SOURCE_JOYSTICK);
+        observeBlackKeyIngress(e, looseGatePassed);
+        if (looseGatePassed) {''')
+    helper = '''    private static int blackKeyIngressCount;
+    private static synchronized void observeBlackKeyIngress(KeyEvent e, boolean looseGatePassed) {
+        final int code = e.getKeyCode();
+        final int action = e.getAction();
+        if ((code != 96 && code != 108 && code != 66)
+                || (action != KeyEvent.ACTION_DOWN && action != KeyEvent.ACTION_UP)
+                || blackKeyIngressCount >= 16) return;
+        ++blackKeyIngressCount;
+        android.util.Log.i("BLACK", "input_dispatch category=" + code
+                + " down=" + (action == KeyEvent.ACTION_DOWN ? 1 : 0)
+                + " source_gamepad=" + (e.isFromSource(InputDevice.SOURCE_GAMEPAD) ? 1 : 0)
+                + " sourcekeyboard=" + (e.isFromSource(InputDevice.SOURCE_KEYBOARD) ? 1 : 0)
+                + " loosegatepassed=" + (looseGatePassed ? 1 : 0));
+    }
+
+'''
+    return once(text, KEY_DISPATCH, observed + '\n\n' + helper, name)
+
 INPUTS = BASE_FILES + GAME_FILES + ('src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','config/game.toml')
 
 
@@ -49,6 +85,7 @@ def prepare(root: pathlib.Path):
 
     java = 'app/src/main/java/com/racas/black/BlackActivity.java'
     text = pending[java]
+    text = observe_key_dispatch(text.replace('\r\n', '\n'), java)
     text = once(text, 'public class BlackActivity extends SDLActivity {',
                 '''public class BlackActivity extends SDLActivity {
     // Invoked on the game UI thread through a narrow, no-guest-write JNI bridge.
@@ -423,7 +460,35 @@ def prepare(root: pathlib.Path):
     pad_file='native/input.cpp'
     pad=originals[pad_file].decode('utf-8').replace('\r\n','\n')
     pad=once(pad,'#include "host.h"',
-             '#include "host.h"\n#include "coop/room_original_local_pad_tap.hpp"\n#include "coop/room_original_host_inbox.hpp"\n#include "coop/room_original_host_pad_port_bridge.hpp"',pad_file)
+              '#include "host.h"\n#include "coop/room_original_local_pad_tap.hpp"\n#include "coop/room_original_host_inbox.hpp"\n#include "coop/room_original_host_pad_port_bridge.hpp"',pad_file)
+    # Fail closed if upstream changes the observed A/START mapping or original
+    # JNI decisions; diagnostics must never silently describe a different path.
+    for mapping in ('        case 108: bit = 4; break;   // BUTTON_START (Options)',
+                    '        case 96: analog = 0; break;   // BUTTON_A (cross)'):
+        pad=once(pad,mapping,mapping,pad_file)
+    loose_body='''    int bit, analog;
+    LooseKey(code, bit, analog);
+    if (bit < 0 && analog < 0) return;
+    std::lock_guard lock(g_loose_lock);
+    g_loose.seen = true;
+    if (bit >= 0) g_loose.buttons = uint16_t(down ? g_loose.buttons | (1u << bit) : g_loose.buttons & ~(1u << bit));
+    if (analog >= 0) g_loose.analog[analog] = down ? 0xFF : 0;
+}'''
+    pad=once(pad,loose_body,loose_body,pad_file)
+    pad=once(pad,'''                                                                                     jboolean down) {
+    int bit, analog;''',
+    '''                                                                                     jboolean down) {
+    // Diagnostic storage only; no payload outside these three fixed categories.
+    if (code==96 || code==108 || code==66) {
+        static std::mutex diagnosticLock;
+        std::lock_guard diagnosticGuard(diagnosticLock);
+        static unsigned count=0;
+        if (count<16) {
+            ++count;
+            LOGI("input_native_loose category=%d down=%d", int(code), int(down!=0));
+        }
+    }
+    int bit, analog;''',pad_file)
     pad=once(pad,'''    touch::Apply(port, p);
     if (app::kGame.pad) app::kGame.pad(port, p);''',
     '''    // Original local input delivered unchanged; one read-only snapshot
@@ -432,6 +497,23 @@ def prepare(root: pathlib.Path):
     const Pad beforeTouch=p;
     touch::Apply(port, p);
     if (port==0) {
+        // Observe the actual merged report, including neutral release. No Poll
+        // or guest callback here; only diagnostic counters are changed.
+        {
+            static std::mutex diagnosticLock;
+            std::lock_guard diagnosticGuard(diagnosticLock);
+            static unsigned transitions=0;
+            static int previous=-1;
+            const int a=p.analog[0]!=0;
+            const int start=(p.buttons & (1u<<4))!=0;
+            const int state=a | (start<<1);
+            if (transitions<32 && state!=previous) {
+                ++transitions;
+                previous=state;
+                LOGI("input_merged_original_pad_poll0 a=%d start=%d neutral=%d",
+                     a,start,int(state==0));
+            }
+        }
         const bool addedTouch=beforeTouch.connected!=p.connected ||
             beforeTouch.buttons!=p.buttons ||
             beforeTouch.lx!=p.lx || beforeTouch.ly!=p.ly ||
