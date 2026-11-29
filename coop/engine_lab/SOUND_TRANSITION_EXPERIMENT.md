@@ -94,11 +94,15 @@ python3 coop/engine_lab/sound_transition_runtime.py \
   --iso /private/game.iso \
   --allowed-library-dir /data/data/com.termux/files/usr/tmp \
   --output /private/NEW-experiment/trial \
-  --seconds 120
+  --seconds 120 --stock-only
 ```
 
-The runner uses the existing original pause/menu restart path; no direct cleanup
-call or artificial release is added. FIRE/audio bypass is off. Existing JVM
+`--stock-only` uses the already-proven stock-only stage launch/input mode.
+Without it, the runner uses the existing original pause/menu restart mode;
+this mode does not by itself guarantee reaching a stage or queueing restart.
+No direct cleanup call or artificial release is added. Audio bypass/P2 FIRE
+experiments are off; stock-only mode retains its existing original P1 pad script.
+Existing JVM
 Xcheck:jni/Xint/SerialGC and Java-owned signal policy are unchanged. Timeout is
 bounded120s plus3s kill grace, not a clean engine-exit claim. If natural release
 does not occur, report it as unobserved; never force a guest release to fill it.
@@ -119,8 +123,43 @@ Exact compiler/link commands:
 `/tmp/opencode/bo-sound-transitions-iy8nfped/build-commands.json`.
 Build driver:
 `python3 /tmp/opencode/bo-sound-transitions-iy8nfped/build-transitions.py`.
-Its bounded original restart trial was started; do not infer a runtime result
-until its aggregate report is read.
+Its first bounded restart-mode trial completed at exit124 after5820frames:
+37/37 resource sets unique,28 paired helper reservations, all28unattributed,
+0builder/capacity/publication/detach/release observations,0rejections/ambiguities/
+read failures/resource changes. No sound-pool snapshots, restart queued or
+restart relink were observed. This is a measured **coverage blocker**, not an
+owned lifecycle result.
+
+That run had0JNI/signal-handler/JVM-fatal warnings and4destroyed-mutex warnings,
+all after the last observed frame. Its aggregate is
+`/tmp/opencode/bo-sound-transitions-iy8nfped/trial/aggregate.json`.
+A second authorized bounded stock-only run, same library/no rebuild, completed
+in `stock-trial` at exit124 after4680frames:
+
+* natural initialization37/37/37 unique resource roles,0invalid;
+* 4capacity samples, requestedMax4, unreservedHintMax7;
+* **2 paired owner-bound reservations and2 matching empty→slot publications**;
+* 35helper reservations explicitly unattributed;
+* 0detach/release/record-clear/full-chain observations;
+* 33rejections,0ambiguities,0read failures,0resource changes.
+
+The existing endpoint audit independently sees4populated/reserved/bound records.
+The paired ledger accepts only2of them; **do not promote endpoint4 into four
+proved transitions**. Current rejection counters do not identify exact reasons.
+A plausible coverage gap is unobserved clears of previously unowned helper
+reservations, but that is not established by these counts. The next concrete
+patch should split rejection reasons by reviewed site and audit the relevant
+natural full-word-clear writers (e.g. `000BBBB0`), without guessing owners or
+resetting the ledger from endpoints. Include reset-row detach `00141800` if that
+natural teardown path is exercised; current detach coverage is `0014158C` only.
+
+The stock-only run had0JNI/signal-handler/JVM-fatal warnings, no recorded native
+signals, and2destroyed-mutex warnings after the last observed frame. No restart
+was queued or relinked. This establishes bounded **P1** owner-bound construction
+events, not P2 construction, complete lifecycle coverage or factory capacity.
+Safe aggregate:
+`/tmp/opencode/bo-sound-transitions-iy8nfped/stock-trial/aggregate.json`.
+No new guest calls or production activation occurred.
 
 ## Destroyed-mutex warning scope
 
