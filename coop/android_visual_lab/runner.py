@@ -308,7 +308,7 @@ def run(args):
             # Two translated engines can spend longer in original video
             # transitions. This extends observation only: StartupPolicy keeps
             # the same finite press budgets and refuses menus/modals.
-            for step in range(48):
+            for step in range(24):
                 xml = capture(f"startup-{step:02d}")
                 image = private / f"startup-{step:02d}.png"
                 try:

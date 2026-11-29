@@ -1,7 +1,6 @@
 """Two real app instances: ordinary UI, explicit adb transport, encrypted evidence."""
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import argparse
-import concurrent.futures
 import json
 import os
 import runpy
@@ -34,6 +33,15 @@ def replace_local_test_address(device, field):
     if value:
         device.adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * len(value)))
     device.adb("shell", "input", "text", "127.0.0.1")
+
+
+def bootstrap_pair_serially(host, guest, bootstrap):
+    results = [bootstrap(host)]
+    host.adb("shell", "input", "keyevent", "KEYCODE_HOME")
+    results.append(bootstrap(guest))
+    host.adb("shell", "am", "start", "-n",
+             host.package + "/com.racas.black.BlackActivity")
+    return results
 
 
 def phrase_target(tsv, phrase):
@@ -156,8 +164,12 @@ def run(args):
             with (args.private / (output.name + "-runner.txt")).open("wb") as log:
                 subprocess.run(cmd, stdout=log, stderr=log, timeout=900, check=True)
             return json.loads(report.read_text())
-        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-            results = list(pool.map(bootstrap, (host, guest)))
+        # ARM translation, video and OCR for two simultaneous boots compete
+        # heavily on one runner. Bootstrap serially, pause the first app using
+        # normal Android lifecycle, then restore it for the actual paired test.
+        results = bootstrap_pair_serially(host, guest, bootstrap)
+        time.sleep(3)
+        summary["serial_bootstrap_then_both_foreground"] = True
         summary["both_native_images_opened"] = all(r.get("native_image_opened") for r in results)
         if not all(r.get("original_menu_ocr_observed_not_gameplay") for r in results):
             raise RuntimeError("Both original menus required before pair UI")

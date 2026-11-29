@@ -1,10 +1,27 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
 import xml.etree.ElementTree as ET
-from dual_runner import paired_world_contracts, phrase_target, replace_local_test_address
+from dual_runner import bootstrap_pair_serially, paired_world_contracts, phrase_target, replace_local_test_address
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_serial_boot_pauses_host_without_destroying_or_rebooting_it(self):
+        calls = []
+        class Device:
+            package = "test.app"
+            def __init__(self, name):
+                self.name = name
+            def adb(self, *args):
+                calls.append((self.name, args))
+        def bootstrap(device):
+            calls.append((device.name, "bootstrap"))
+            return device.name
+        self.assertEqual(bootstrap_pair_serially(Device("host"), Device("guest"), bootstrap),
+                         ["host", "guest"])
+        self.assertEqual(calls[0], ("host", "bootstrap"))
+        self.assertEqual(calls[1], ("host", ("shell", "input", "keyevent", "KEYCODE_HOME")))
+        self.assertEqual(calls[2], ("guest", "bootstrap"))
+        self.assertEqual(calls[3][1][:4], ("shell", "am", "start", "-n"))
     def test_local_join_address_replaces_existing_default_before_typing(self):
         class Device:
             package = "test.app"
