@@ -3,10 +3,15 @@ import struct
 import unittest
 from pathlib import Path
 import xml.etree.ElementTree as ET
-from runner import contains_package, drawer_entry_target, immersive_confirmation_target, import_confirmation_target, native_image_read_observed, picker_document_visible, png_size, provider_drawer_target, require_emulator_fixture, select_target
+from runner import contains_package, drawer_entry_target, fixture_launcher_wait_target, immersive_confirmation_target, import_confirmation_target, native_image_read_observed, picker_document_visible, png_size, provider_drawer_target, require_emulator_fixture, select_target
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def test_launcher_recovery_never_accepts_game_anr_or_foreign_dialog(self):
+        xml = '<hierarchy><node package="android" resource-id="android:id/alertTitle" text="Pixel Launcher isn&apos;t responding"/><node package="android" resource-id="android:id/aerr_wait" text="Wait" bounds="[10,20][30,40]" enabled="true"/></hierarchy>'
+        self.assertEqual(fixture_launcher_wait_target(xml), (20, 30))
+        self.assertIsNone(fixture_launcher_wait_target(xml.replace("Pixel Launcher", "BLACK")))
+        self.assertIsNone(fixture_launcher_wait_target(xml.replace('package="android"', 'package="other"')))
     def test_root_reset_selects_only_actual_recent_drawer_row(self):
         xml = '<hierarchy><node package="picker" resource-id="picker:id/breadcrumb_text" text="Recent" bounds="[1,2][3,4]"/><node package="picker" resource-id="android:id/title" text="Recent" bounds="[10,20][30,40]"/></hierarchy>'
         self.assertEqual(drawer_entry_target(xml, {"picker"}, "Recent"), (20, 30))

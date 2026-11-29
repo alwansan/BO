@@ -85,6 +85,19 @@ def provider_drawer_target(xml, packages):
     return drawer_entry_target(xml, packages, "BLACK Lab ISO")
 
 
+def fixture_launcher_wait_target(xml):
+    nodes = list(ET.fromstring(xml).iter("node"))
+    if not any(n.get("package") == "android"
+               and n.get("resource-id") == "android:id/alertTitle"
+               and n.get("text") == "Pixel Launcher isn't responding" for n in nodes):
+        return None
+    buttons = [n for n in nodes if n.get("package") == "android"
+               and n.get("resource-id") == "android:id/aerr_wait"]
+    if len(buttons) != 1:
+        return None
+    return select_target(ET.tostring(buttons[0]), {"Wait"}, {"android"})
+
+
 def native_image_read_observed(paths):
     return any(path.exists() and "Game: image " in path.read_text(errors="replace")
                for path in paths)
@@ -240,7 +253,14 @@ def run(args):
         for step in range(16):
             confirmation = immersive_confirmation_target(xml)
             imported = import_confirmation_target(xml, args.package)
-            if imported:
+            launcher_wait = fixture_launcher_wait_target(xml)
+            if (launcher_wait and args.iso_mode == "fixture-provider"
+                    and not summary.get("fixture_launcher_wait_attempted")):
+                require_emulator_fixture(args.serial, adb("shell", "getprop", "ro.kernel.qemu"))
+                adb("shell", "input", "touchscreen", "tap", *map(str, launcher_wait))
+                summary["fixture_launcher_wait_attempted"] = True
+                adb("shell", "am", "start", "-n", activity, timeout=90)
+            elif imported:
                 adb("shell", "input", "touchscreen", "tap", *map(str, imported))
                 summary["import_confirmation_dismissed"] = True
             elif confirmation:
