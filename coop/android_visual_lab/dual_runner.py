@@ -12,6 +12,7 @@ import xml.etree.ElementTree as ET
 from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
+from startup_policy import PostStartCinematicPolicy, cinematic_overlay
 
 
 def paired_world_contracts(host_events, guest_events):
@@ -225,10 +226,23 @@ def run(args):
         if not labels or not host.xml_press(xml, labels):
             raise RuntimeError("Host Start not enabled/visible")
         summary["host_start_pressed"] = True
+        cinematic_policies = [PostStartCinematicPolicy(), PostStartCinematicPolicy()]
         for _ in range(8):
             time.sleep(15)
-            host.capture("after-start")
-            guest.capture("after-start")
+            for device, policy in zip((host, guest), cinematic_policies):
+                image, xml = device.capture("after-start")
+                nodes = list(ET.fromstring(xml).iter("node"))
+                safe = (any(n.get("package") == args.package for n in nodes)
+                        and not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes))
+                try:
+                    movie = cinematic_overlay(image)
+                except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                    movie = False
+                if policy.action(time.monotonic(), cinematic=movie, safe=safe):
+                    device.adb("shell", "input", "gamepad", "keyevent",
+                               "--longpress", "KEYCODE_BUTTON_A")
+        summary["after_start_cinematic_skip_attempts"] = {
+            "host": cinematic_policies[0].attempts, "guest": cinematic_policies[1].attempts}
     except Exception as error:
         summary["error"] = type(error).__name__
         (args.private / "failure-stage.txt").write_text(str(error))

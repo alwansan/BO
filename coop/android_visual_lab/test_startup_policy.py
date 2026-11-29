@@ -1,9 +1,19 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from startup_policy import StartupPolicy, credit_from_tsv, first_mission_target, normal_difficulty_target, pause_glyph, screen_flags, startup_press
+from startup_policy import PostStartCinematicPolicy, StartupPolicy, credit_from_tsv, first_mission_target, normal_difficulty_target, pause_glyph, screen_flags, startup_press
 
 
 class StartupTests(unittest.TestCase):
+    def test_post_start_movie_only_two_delayed_presses_never_unclassified_world(self):
+        p = PostStartCinematicPolicy()
+        self.assertFalse(p.action(0, cinematic=False, safe=True))
+        self.assertFalse(p.action(1, cinematic=True, safe=False))
+        self.assertFalse(p.action(2, cinematic=True, safe=True))
+        self.assertFalse(p.action(6, cinematic=True, safe=True))
+        self.assertTrue(p.action(7, cinematic=True, safe=True))
+        self.assertFalse(p.action(9, cinematic=True, safe=True))
+        self.assertTrue(p.action(10, cinematic=True, safe=True))
+        self.assertFalse(p.action(20, cinematic=True, safe=True))
     def test_exact_translator_credit_unlocks_only_one_final_confirmation(self):
         self.assertTrue(credit_from_tsv("text\tconf\n(@MohammePS4)\t54.6\n"))
         self.assertFalse(credit_from_tsv("text\tconf\n(@MohammePS4)\t40\n"))

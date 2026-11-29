@@ -37,6 +37,27 @@ def translator_credit(image):
     return credit_from_tsv(ocr.stdout.decode(errors="replace")), ocr.stdout
 
 
+class PostStartCinematicPolicy:
+    """Two original confirmation presses only on a classified story movie."""
+    def __init__(self):
+        self.seen_at = None
+        self.last_at = None
+        self.attempts = 0
+
+    def action(self, now, *, cinematic, safe):
+        if not safe or not cinematic or self.attempts >= 2:
+            return False
+        if self.seen_at is None:
+            self.seen_at = now
+            return False
+        previous = self.seen_at if self.last_at is None else self.last_at
+        if now - previous < (5 if self.attempts == 0 else 3):
+            return False
+        self.attempts += 1
+        self.last_at = now
+        return True
+
+
 def pause_glyph(raw):
     if len(raw) != 24 * 24:
         return False
