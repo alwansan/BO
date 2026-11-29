@@ -5,6 +5,22 @@ from dual_runner import bootstrap_pair_serially, paired_world_contracts, phrase_
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_host_room_is_created_before_home_pause_and_guest_boot(self):
+        calls = []
+        class Device:
+            package = "test.app"
+            def __init__(self, name):
+                self.name = name
+            def adb(self, *args):
+                calls.append((self.name, args))
+        def bootstrap(device):
+            calls.append(device.name)
+            return device.name
+        bootstrap_pair_serially(Device("host"), Device("guest"), bootstrap,
+                                lambda: calls.append("host-room-HOSTING"))
+        self.assertEqual(calls[:2], ["host", "host-room-HOSTING"])
+        self.assertEqual(calls[2][1][-1], "KEYCODE_HOME")
+        self.assertEqual(calls[3], "guest")
     def test_serial_boot_pauses_host_without_destroying_or_rebooting_it(self):
         calls = []
         class Device:

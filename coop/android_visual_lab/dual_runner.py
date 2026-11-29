@@ -35,8 +35,10 @@ def replace_local_test_address(device, field):
     device.adb("shell", "input", "text", "127.0.0.1")
 
 
-def bootstrap_pair_serially(host, guest, bootstrap):
+def bootstrap_pair_serially(host, guest, bootstrap, before_pause=None):
     results = [bootstrap(host)]
+    if before_pause is not None:
+        before_pause()
     host.adb("shell", "input", "keyevent", "KEYCODE_HOME")
     results.append(bootstrap(guest))
     host.adb("shell", "am", "start", "-n",
@@ -168,23 +170,28 @@ def run(args):
         # ARM translation, video and OCR for two simultaneous boots compete
         # heavily on one runner. Bootstrap serially, pause the first app using
         # normal Android lifecycle, then restore it for the actual paired test.
-        results = bootstrap_pair_serially(host, guest, bootstrap)
+        def create_host_before_guest_boot():
+            for command in commands:
+                subprocess.run(command, capture_output=True, timeout=30, check=True)
+                installed.append(command)
+            summary["explicit_loopback_forwarding_installed"] = True
+            host.open_overlay("host")
+            _, xml = host.capture("host-create")
+            if not host.xml_press(xml, {"بدء الاستضافة"}):
+                raise RuntimeError("Host create button not visible")
+            host.wait_text("HOSTING")
+            summary["host_room_created_before_guest_bootstrap"] = True
+        results = bootstrap_pair_serially(host, guest, bootstrap, create_host_before_guest_boot)
         time.sleep(3)
         summary["serial_bootstrap_then_both_foreground"] = True
         summary["both_native_images_opened"] = all(r.get("native_image_opened") for r in results)
         if not all(r.get("original_menu_ocr_observed_not_gameplay") for r in results):
             raise RuntimeError("Both original menus required before pair UI")
-        for command in commands:
-            subprocess.run(command, capture_output=True, timeout=30, check=True)
-            installed.append(command)
-        summary["explicit_loopback_forwarding_installed"] = True
         # Density is configured before each Activity launch: changing it here
         # can recreate SDLActivity and invalidate the already observed menu.
         summary["room_ui_density"] = 120
-        host.open_overlay("host")
-        _, xml = host.capture("host-create")
-        if not host.xml_press(xml, {"بدء الاستضافة"}):
-            raise RuntimeError("Host create button not visible")
+        # The already-observed room, not an idle native menu, must survive the
+        # normal HOME/resume lifecycle while the guest initializes.
         host.wait_text("HOSTING")
         guest.open_overlay("guest")
         _, xml = guest.capture("guest-manual")
