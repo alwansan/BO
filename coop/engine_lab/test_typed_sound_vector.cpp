@@ -1,0 +1,72 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+#include "typed_sound_vector_audit.hpp"
+#include <cassert>
+#include <cstdio>
+#include <unordered_map>
+using namespace typed_sound_vector;
+struct IO {
+    std::unordered_map<uint32_t,uint32_t> data;
+    bool Read32(uint32_t at,uint32_t& value) {
+        auto i=data.find(at); if(i==data.end()) return false;
+        value=i->second; return true;
+    }
+    bool Read8(uint32_t at,uint8_t& value) {
+        uint32_t word=0; if(!Read32(at&~3u,word)) return false;
+        value=uint8_t(word>>((at&3u)*8)); return true;
+    }
+};
+int main() {
+    constexpr uint32_t root=0x10000,manager=root+0xB308,slot=manager+0x1200;
+    constexpr uint32_t owner=0x50000,pool=0x80000,record=owner+0x84,poolRecord=pool+0x284;
+    IO io;
+    for(unsigned i=0;i<37;++i) {
+        io.data[slot+i*0x54+0x30]=0;
+        for(unsigned role=0;role<3;++role)
+            io.data[slot+i*0x54+0x38+role*4]=0x90000+role*0x1000+i*4;
+    }
+    io.data[record]=0; io.data[record+4]=0;
+    io.data[pool+0x344]=4; io.data[poolRecord]=0;
+    Audit audit; audit.Begin(1,root,manager); audit.Initialized(true,io);
+    auto pair=[&](Event e,uint32_t before,uint32_t after) {
+        const uint32_t at=e.op==Op::Acquire||e.op==Op::WordClear?e.slot+0x30:e.record;
+        io.data[at]=before; audit.Observe(e,0,io);
+        io.data[at]=after; audit.Observe(e,1,io);
+    };
+    auto vectorEvent=[&](Op op) { return Event{1,op,Kind::Vector84,root,owner,record,slot}; };
+    auto poolEvent=[&](Op op) { return Event{2,op,Kind::Pool12,root,pool,poolRecord,slot}; };
+    pair(vectorEvent(Op::Acquire),0,1);
+    pair(vectorEvent(Op::Publish),0,slot);
+    // A clear endpoint alone cannot drop the old typed owner.
+    pair(poolEvent(Op::Acquire),0,1);
+    assert(audit.Snapshot().lastReason==MissingRelease);
+    assert(audit.Snapshot().retired[1]==0);
+    pair(vectorEvent(Op::WordClear),1,0);
+    // Word clear without original owner-record clear is not reusable.
+    pair(poolEvent(Op::Acquire),0,1);
+    assert(audit.Snapshot().lastReason==MissingRelease);
+    io.data[slot+0x30]=0;
+    pair(vectorEvent(Op::RecordClear),slot,0);
+    pair(poolEvent(Op::Acquire),0,1);
+    pair(poolEvent(Op::Publish),0,slot);
+    auto s=audit.Snapshot();
+    assert(s.acquired[1]==1 && s.published[1]==1 && s.wordCleared[1]==1 && s.retired[1]==1);
+    assert(s.acquired[4]==1 && s.published[4]==1 && s.crossKindReuse==1);
+    assert(s.releaseThenNewOwner==1 && !s.readFailures && !s.ambiguous);
+    // An unattributed helper reservation is never erased by a named vector clear.
+    const uint32_t other=slot+0x54;
+    pair({3,Op::Acquire,Kind::Unknown,root,0,0,other},0,1);
+    io.data[record+4]=other;
+    pair({4,Op::WordClear,Kind::Vector84,root,owner,record+4,other},1,0);
+    assert(audit.Snapshot().lastReason==OwnerMismatch);
+    pair({5,Op::Acquire,Kind::Pool12,root,pool,poolRecord+12,other},0,1);
+    assert(audit.Snapshot().lastReason==MissingRelease);
+    assert(audit.Snapshot().unknownHeld==1);
+    // +4 is a valid vector word but is not a 12-byte pool record.
+    pair({6,Op::Publish,Kind::Pool12,root,pool,poolRecord+4,slot},0,slot);
+    assert(audit.Snapshot().lastReason==OwnerRecordBound);
+    // In-place resource identity change invalidates the epoch, never fabricates life.
+    io.data[slot+0x38]++;
+    pair(poolEvent(Op::WordClear),1,0);
+    assert(audit.Snapshot().resourceChanges==1 && audit.Snapshot().modelFree==0);
+    std::puts("TYPED_SOUND_VECTOR_AUDIT_PASS");
+}

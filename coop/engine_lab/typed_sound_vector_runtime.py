@@ -1,0 +1,103 @@
+# Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+"""One bounded original stock/restart trial with typed owner-vector counters."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+from sound_slot_runtime import trial_environment
+from sound_transition_runtime import summarize as base_summary
+
+KINDS=("vector84","vector144","vector14C","pool12")
+FIELDS=("initialized","unknownAcquired")+tuple(
+    kind+op for op in ("Acquired","Published","WordCleared","Retired") for kind in KINDS
+)+("releaseThenNewOwner","crossKindReuse","rejected","ambiguous","readFailures",
+   "resourceChanges","modelFree","unknownHeld","rootLifetimeProven","p2OwnershipProven",
+   "factoryCapacityProven")
+REASONS=("epoch","slotBound","resourceIdentity","ownerRecordBound","readFailure",
+         "pairMismatch","flags","missingRelease","ownerMismatch","recordValue",
+         "missingPublication","missingWordClear","unknownOwner","bound")
+PREFIX="BO_ANDROID_PRIVATE_TYPED_SOUND "
+
+
+def summarize(text,exit_code):
+    result=base_summary(text,exit_code)
+    rows=[]
+    for line in text.splitlines():
+        if not line.startswith(PREFIX):
+            continue
+        payload=line[len(PREFIX):]
+        if not re.fullmatch(r"\d+(?: \d+){28}",payload):
+            raise ValueError("malformed typed sound aggregate")
+        row=dict(zip(FIELDS,map(int,payload.split())))
+        if (any(v>0xFFFFFFFF for v in row.values()) or
+            any(row[k] for k in FIELDS[-3:]) or
+            row["modelFree"]+row["unknownHeld"]>37 or len(rows)>=516):
+            raise ValueError("typed sound bounds/unsupported lifetime claim")
+        rows.append(row)
+    from typed_sound_vector_instrument import SPEC
+    allowed={int(site,16) for site in SPEC}
+    events={}
+    prefix="BO_ANDROID_PRIVATE_TYPED_SOUND_REJECTION "
+    for line in text.splitlines():
+        if not line.startswith(prefix):
+            continue
+        payload=line[len(prefix):]
+        if not re.fullmatch(r"\d+ \d+ \d+",payload):
+            raise ValueError("malformed typed rejection")
+        seq,site,reason=map(int,payload.split())
+        if not 1<=seq<=2048 or site not in allowed or not 1<=reason<=len(REASONS):
+            raise ValueError("invalid typed rejection")
+        if seq in events and events[seq]!=(site,reason):
+            raise ValueError("ambiguous typed rejection")
+        events[seq]=(site,reason)
+    grouped={}
+    for event in events.values():
+        grouped[event]=grouped.get(event,0)+1
+    result.update(
+        scope="typed original 4-byte owner vectors and separate 12-byte P1 records",
+        typedSnapshots=len(rows),typed=rows[-1] if rows else {},
+        typedRejectionEvents=len(events),
+        typedRejectionsReconciled=bool(rows and len(events)==rows[-1]["rejected"]),
+        typedRejectionReasons=[{"site":f"{site:08X}","reason":REASONS[reason-1],"count":count}
+                               for (site,reason),count in sorted(grouped.items())])
+    return result
+
+
+def run(args):
+    if not 5<=args.seconds<=120:
+        raise ValueError("bounded trial required")
+    args.output.mkdir(parents=True,exist_ok=False)
+    classes=args.output/"classes"; classes.mkdir()
+    subprocess.run(["javac","--release","17","-Xlint:all","-Werror","-d",
+                    str(classes),str(args.launcher_source)],check=True,capture_output=True)
+    env=trial_environment(os.environ,restart=False)
+    env.update(BO_HEADLESS_NATURAL_SOUND_INIT="1",BO_HEADLESS_SOUND_TRANSITIONS="1",
+               BO_HEADLESS_TYPED_SOUND_VECTORS="1",BO_HEADLESS_NATIVE_RESTART="1",
+               BO_HEADLESS_SOUND_TRANSITION_RESTART="1",
+               BO_HEADLESS_P2_SOUND_RELEASE_AUDIT="1",BO_HEADLESS_P2_SOUND_POOL_CONTINUITY="1")
+    with tempfile.NamedTemporaryFile(prefix="bo-typed-sound-",suffix=".so",
+            dir=args.allowed_library_dir,delete=False) as target:
+        target.write(args.library.read_bytes()); copied=Path(target.name)
+    try:
+        with (args.output/"private-run.log").open("w") as log:
+            process=subprocess.run(["timeout","-k","3s",f"{args.seconds}s","java",
+                "-Xcheck:jni","-Xint","-Xmx128m","-XX:+UseSerialGC",
+                "-XX:-UseCompressedOops","-XX:-UseCompressedClassPointers","-cp",
+                str(classes),"com.racas.black.coop.PrivateEngineLauncher",
+                str(copied),str(args.iso)],cwd=args.output,env=env,stdout=log,stderr=log)
+    finally:
+        copied.unlink()
+    report=summarize((args.output/"private-run.log").read_text(errors="replace"),process.returncode)
+    (args.output/"aggregate.json").write_text(json.dumps(report,indent=2)+"\n")
+    print(json.dumps(report))
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    for name in ("library","launcher-source","iso","allowed-library-dir","output"):
+        parser.add_argument("--"+name,type=Path,required=True)
+    parser.add_argument("--seconds",type=int,default=120)
+    run(parser.parse_args())

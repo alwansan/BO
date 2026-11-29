@@ -1,3 +1,11 @@
+## Work66 — خطة الاستئناف، 2026-11-29
+
+1. اقرأ `sessions/2026-11-29_work66-final-handoff.md`. لا تجارب معلقة معروفة؛ لا تعِد builds قديمة.
+2. عالج استمرارية المشهد محليًا: actual paired46247006864 أثبت gap>1s يبطل350ms. ابحث عن دليل إطارات/عمر أصلي لا wall-clock مبسط؛ حافظ على freshness الشبكة، ولا ترفع READY من الغرفة أو pointer ثابت.
+3. اكمل attribution لموارد P2: typed vectors أثبتت تحرير4 وإعادة حجز2 لكن pool12 تحرير0 ومجهول31. بعدها فقط حجز حصري أصلي وسلاح مستقل واستعادةP1 واعتزال، لا نداء constructor عام ثان.
+4. شغّل تشخيص phaseالجديد للـguest fixture في classesمعزولة؛ correctedabort-before timeoutقبلTLS رغمsceneكاملة. أصلح الانتظار المقاس ثم ABORTقبل/بعدreadback وreload للمحوّل نفسه. لا تستبدل دليل host مستقل بحدث مولد منguestpart.
+5. اختبر فعل مضيف مستقل→هوية مؤلفة متطابقة→تطبيق أصلي وتصادم عند الضيف، ثم أجسام/قتال/أهداف وانتقال حملة على الطرفين. هذه معايير المنتج، لا تتحقق من loopback أو tests وحدها.
+
 ## Work61 — انتظار callbacks الأصلية (2026-11-28)
 
 - معايرة runtime نجحت exit0/1800إطارًا:88486host-waits و17445676lock-attempts إجمالًا، وصفر ضمن callbacks المغطاة. انتقل لمحول إنتاج opt-in واختبار Android stage، مع إبقاء حدود التغطية وreadback/quarantine؛ لا بوابة تفعيل من counts وحدها.

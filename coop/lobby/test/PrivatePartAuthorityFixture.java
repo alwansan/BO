@@ -10,6 +10,20 @@ public final class PrivatePartAuthorityFixture {
  private RoomStoryWire.Ticket ticket;
  private int phase;
  private int abortAfterChecks;
+ private int lastProgress=-1,progressReports;
+ // Private lab diagnostics only: fixed state categories, never room identities,
+ // addresses, certificates or sampled game data. No readiness is changed.
+ private void reportProgress(){
+  int hp=host.snapshot().phase.ordinal(),gp=guest.snapshot().phase.ordinal();
+  int count=host.snapshot().roster==null?0:host.snapshot().roster.players.size();
+  boolean hc=host.storyStatus().committed,gc=guest.storyStatus().committed;
+  int code=phase|(hp<<4)|(gp<<8)|(Math.min(count,4)<<12)|(hc?1<<16:0)|(gc?1<<17:0);
+  if(code!=lastProgress&&progressReports<32){
+   lastProgress=code;progressReports++;
+   System.err.println("GUEST_PART_FIXTURE_PROGRESS phase="+phase+" host="+hp+
+    " guest="+gp+" count="+Math.min(count,4)+" hostCommit="+(hc?1:0)+" guestCommit="+(gc?1:0));
+  }
+ }
  public void armAbort(int checks){require(checks>0);abortAfterChecks=checks;}
  private static SSLContext cachedTls;
  private static byte[] cachedPin;
@@ -47,6 +61,7 @@ public final class PrivatePartAuthorityFixture {
   phase=4;
  }
  public boolean advance(){
+  reportProgress();
   if(phase==1){
    if(host.snapshot().phase!=RoomSession.Phase.HOSTING)return false;
    guest.join("127.0.0.1:"+host.snapshot().port,host.snapshot().fingerprint,"Guest");

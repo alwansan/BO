@@ -1,3 +1,10 @@
+## Work66 — الموانع الحالية، 2026-11-29
+
+- paired46247006864: gap>1s يبطلscenecontinuity350ms؛ لاREADY/COMMITمتبادل أوremoteactors/sharedworld.
+- P2: موارد أصلية مهيأة متفردة لكنحجزهالحصريوعمرrootوالسلاح/التحرير غيرمثبتة. typedvectorsلايرثمنهاP2ملكية.
+- guestapply: exactadapterتاريخيcollisionpass، لكنمصدرالحدثguestمحلي. correctedabort-beforeيعلققبلTLS؛ phase diagnosticsتجمعتولمتُشغّل. SIGSEGVالأقدمغيرمفسرولميكررفيtrace.
+- لاproductionpartapply/actorpadactivation، ولاAPKقبول. التفاصيل والخطوات في `sessions/2026-11-29_work66-final-handoff.md`.
+
 ## Work53 — موانع قبول Android الحالية (2026-11-28)
 
 - انقطع اختبار زناد P2 بإشارة `11` في المسار الصوتي؛ لا إثبات ذخيرة أو صوت. انتقال الجزء اجتاز TLS في مختبر بوسيط محلي؛ بقي نشر الضرر العادي وتطبيقه مباشرة في المحرك. تحرير الكاميرا ثبت في توزيع مختبر واحد، دون إثبات مزوّد اعتزال في المنتج.

@@ -1,4 +1,16 @@
-## آخر تحديث Work63 (2026-11-28)
+## ابدأ هنا — تسليم Work66، 2026-11-29
+
+الهدف غير المكتمل: Start واحد ثم عالم قصة BLACK مشترك لكل أعضاء الغرفة، بأجسام وتحكم وقتال وتفاعل وأهداف وتقدم حملة مشترك. لا تُقدّم النسخة الحالية كـco-op مكتمل، ولا تطلب تجربة هاتف جزئية.
+
+اقرأ [تسليم الجلسة الكامل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-11-29_work66-final-handoff.md) ثم [STATE](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/STATE.json) و[الخطة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/PLAN_AR.md). فرع الكتابة الوحيد `experiment/black-coop`؛ حافظ على AI والأصول والحفظ والملفات الخاصة.
+
+- أحدث APK مصدر216abd1، بناء46245843405 ناجح. أحدث زوج46247006864 نجح HOST/JOIN/Start وقبول الموارد، **shared_gameplay_verified=false**. القياس على الجهازين أثبت `reason=1, deltaBucket=4`: فجوات عينات أكثر من ثانية تبطل حد350ms. لا READY/COMMIT مشترك. التالي تصميم استمرارية مرتبطة بإطار/عمر المحرك دون توسيع freshness الشبكة أو اختراع lifetime من pointer ثابت.
+- typed sound trial:2400frames/exit0/restart، تحرير4حجوزات لمتجهي144/14C وإعادةحجز لمالك جديد2؛ P1pool12 تحرير0 ومجهولملكية31. لا ملكيةP2 أو factory مثبتة. كل الأدوات والنتائج الآمنة مرفوعة.
+- corrected guest abort-before:≥3060frames ثمtimeout/-9، sceneكاملة، JNI1..4، بلاTLS/ABORT. أضيف تشخيص phaseمحدود إلى `PrivatePartAuthorityFixture.java` وتجميعه ناجح؛ **لم يُجرّب بعد**. التالي تجميعه في classesمعزولة وتشغيل bounded لمعرفة الانتظار. الحدث القديم مولد منguestpart لاhostمستقل؛ لا تدّع انتقال تدمير بين جهازين.
+- آخر فحوص التسليم:50visual+7guest+7typed ناجحة وjavac ناجح. **لا بناء أو محاكي أو عامل نشط معروف عند التسليم**؛ العمال توقفوا عند حد الاستخدام. لا تعتمد على محادثاتهم، فنتائجهم وأدواتهم هنا.
+- الدليل الآمن: `memory/evidence/WORK66_FINAL_MEASURED_BLOCKERS_2026-11-29.json`. السجلات/الصور/ISO/XBE/مفاتيح الهوية خاصة؛ لا تُرفع علنًا. مسارات/tmpموثقة كوسيلة مساعدة فقط، لا ضمان لبقائها للجلسة الجديدة.
+
+## السجل السابق (تاريخي؛ لا ينسخ أولويات التسليم أعلاه)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
 - exactguesttrace: exit159/2160frames/NewObjectاكتمل/scene[1,1,1,1,1,1]،signals0/dispositionsثابتة/JNI/fatal0؛ SIGSEGVالقديمغيرمكرر. سببpreTLSمثبتrunnerنسيPROP_DEPLETION_SURVEY1وPROP_TARGET_RAY_HIT1إذcounterيتصفردونrepopulation. صُححالrunner7parenttestsPASS؛ العاملمأذونcorrectedabort-before125sبنفسlib/tracerثمreadbackفقطإذاالقبولنجح. دليلWORK66_GUEST_EXACT_TRACE_PRE_TLS_GUARD_2026-11-29.json؛ لاhostoriginأوproductionقبول.

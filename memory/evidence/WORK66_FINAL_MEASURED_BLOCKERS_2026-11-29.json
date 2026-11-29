@@ -1,0 +1,40 @@
+{
+  "pairedRun": 46247006864,
+  "apkBuildRun": 46245843405,
+  "apkSourceRevision": "216abd1",
+  "bothDevicesContinuityRevokeReason": 1,
+  "bothDevicesDeltaBucket": 4,
+  "meaning": "observation gap greater than one second",
+  "roomJoined": true,
+  "hostStartPressed": true,
+  "bothStoryCommit": false,
+  "sharedGameplayVerified": false,
+  "typedSoundTrial": {
+    "exitCode": 0, "minimumFrames": 2400,
+    "restartQueuedAndRelinked": true,
+    "vector144AcquiredPublishedRetired": [2,2,2],
+    "vector14CAcquiredPublishedRetired": [2,2,2],
+    "pool12AcquiredPublishedRetired": [4,4,0],
+    "releaseThenNewOwner": 2, "crossKindReuse": 2,
+    "unknownHeld": 31, "rejected": 113,
+    "readFailures": 0, "resourceChanges": 0,
+    "jniJvmMutexWarnings": 0,
+    "normalTeardownVerified": false,
+    "p2OwnershipProven": false
+  },
+  "correctedGuestAbortTrial": {
+    "exitCode": -9, "timedOut": true, "minimumFrames": 3060,
+    "jniCheckpoints": [1,2,3,4],
+    "sceneReadback": [1,1,1,1,1,1],
+    "tlsDelivered": false, "abortVerified": false,
+    "independentHostOriginVerified": false
+  },
+  "handoffChecks": {
+    "visualTestsPassed": 50,
+    "guestPartTestsPassed": 7,
+    "typedSoundTestsPassed": 7,
+    "fixtureJavaCompilationPassed": true,
+    "typedNativeAsanUbsanFixturesPassed": 2,
+    "stateJsonAndDiffCheckPassed": true
+  }
+}
