@@ -39,6 +39,8 @@ int main(){
     assert(detector.ActiveEpisode()==0);
     assert(detector.BeginOriginalLaunchAttempt(100)==1);
     assert(detector.ActiveEpisode()==1);
+    assert(!detector.ObserveSuccessfulOpen("D:\\levels\\level_00\\LevelDat.bin",row,110));
+    assert(detector.ArmOriginalResourceCollection(1,110));
     assert(detector.ObserveSuccessfulOpen("D:\\levels\\level_00\\LevelDat.bin",row,120));
     assert(!detector.ObserveSuccessfulOpen("D:\\levels\\level_00\\LevelDat.bin",row,125));
     assert(!detector.BothEssentialFilesOpenedForCandidate(125));
@@ -67,6 +69,8 @@ int main(){
     // Same mission restarted: OLD files from epoch 1 must not count.
     assert(detector.BeginOriginalLaunchAttempt(200)==2);
     assert(detector.ActiveEpisode()==2);
+    assert(!detector.ArmOriginalResourceCollection(1,201));
+    assert(detector.ArmOriginalResourceCollection(2,201));
     assert(!detector.ResourcePairForEpisode(1,201).generation);
     assert(!detector.BothEssentialFilesOpenedForCandidate(201));
     assert(detector.ObserveSuccessfulOpen("D:\\levels\\level_00\\Unit_01.bin",row,205));
@@ -88,6 +92,7 @@ int main(){
 
     // No combination of different folders can fake a single loaded level.
     assert(detector.BeginOriginalLaunchAttempt(300)==3);
+    assert(detector.ArmOriginalResourceCollection(3,300));
     assert(detector.ObserveSuccessfulOpen("D:\\levels\\level_01\\LevelDat.bin",row,301));
     assert(detector.ObserveSuccessfulOpen("D:\\levels\\level_03\\Unit_01.bin",row,302));
     assert(!detector.BothEssentialFilesOpenedForCandidate(303));
@@ -98,14 +103,17 @@ int main(){
 
     // Delayed file I/O and old completed pairs expire.
     assert(detector.BeginOriginalLaunchAttempt(1000)==4);
+    assert(detector.ArmOriginalResourceCollection(4,1000));
     assert(detector.ObserveSuccessfulOpen("D:\\levels\\level_04\\LevelDat.bin",row,1010));
     assert(!detector.ObserveSuccessfulOpen("D:\\levels\\level_04\\Unit_01.bin",row,17020));
     assert(!detector.TakeCandidateFromOriginalPlayer(folder,episode,17021));
     assert(detector.BeginOriginalLaunchAttempt(20000)==5);
+    assert(detector.ArmOriginalResourceCollection(5,20000));
     assert(detector.ObserveSuccessfulOpen("D:\\levels\\level_05\\LevelDat.bin",row,20001));
     assert(detector.ObserveSuccessfulOpen("D:\\levels\\level_05\\Unit_01.bin",row,20002));
     assert(!detector.TakeCandidateFromOriginalPlayer(folder,episode,36003));
     assert(detector.BeginOriginalLaunchAttempt(40000)==6);
+    assert(detector.ArmOriginalResourceCollection(6,40000));
     assert(!detector.ObserveSuccessfulOpen("D:\\levels\\level_05\\LevelDat.bin",row,85001));
     assert(!detector.TakeCandidateFromOriginalPlayer(folder,episode,85001));
     assert(!detector.TakeCandidateFromOriginalPlayer(folder,episode,39999));
@@ -114,6 +122,7 @@ int main(){
     // original mission and exact resource, never per thread.
     OriginalStageFileOpenOnce concurrent;
     concurrent.BeginOriginalLaunchAttempt(10000);
+    assert(concurrent.ArmOriginalResourceCollection(1,10000));
     std::vector<std::thread> workers;
     std::atomic<int> opened{0},reported{0};
     for(int i=0;i<16;i++)workers.emplace_back([&]{
@@ -133,5 +142,25 @@ int main(){
     for(auto& th:workers)th.join();
     assert(reported==1);
     assert(concurrent.SeenMask()==(3u<<(7*2)));
+    // A long frontend film consumes neither collection timeout nor open gap.
+    OriginalStageFileOpenOnce delayed;
+    assert(!delayed.ArmOriginalResourceCollection(1,1));
+    assert(delayed.BeginOriginalLaunchAttempt(100)==1);
+    assert(!delayed.ArmOriginalResourceCollection(1,99));
+    assert(!delayed.ObserveSuccessfulOpen("D:\\levels\\level_00\\LevelDat.bin",row,60000));
+    assert(delayed.ArmOriginalResourceCollection(1,60100));
+    assert(delayed.ObserveSuccessfulOpen("D:\\levels\\level_00\\LevelDat.bin",row,60101));
+    assert(!delayed.ArmOriginalResourceCollection(1,75000));
+    assert(!delayed.ObserveSuccessfulOpen("D:\\levels\\level_00\\Unit_01.bin",row,75102));
+    assert(!delayed.ArmOriginalResourceCollection(1,106000));
+    assert(!delayed.ObserveSuccessfulOpen("D:\\levels\\level_00\\Unit_01.bin",row,106001));
+    assert(delayed.BeginOriginalLaunchAttempt(107000)==2);
+    assert(!delayed.BothEssentialFilesOpenedForCandidate(107000));
+    assert(!delayed.ObserveSuccessfulOpen("D:\\levels\\level_00\\Unit_01.bin",row,107001));
+    assert(!delayed.ArmOriginalResourceCollection(1,107002));
+    assert(delayed.ArmOriginalResourceCollection(2,107003));
+    assert(!delayed.ObserveSuccessfulOpen("D:\\levels\\level_00\\LevelDat.bin",row,107002));
+    assert(delayed.ObserveSuccessfulOpen("D:\\levels\\level_00\\Unit_01.bin",row,107004));
+    assert(!delayed.BothEssentialFilesOpenedForCandidate(107004));
     std::cout<<"ORIGINAL_LEVEL_RESOURCE_EPISODE_PASS: fresh launch proof, continuing scene retains its exact pair, folder and episode changes revoke it\n";
 }

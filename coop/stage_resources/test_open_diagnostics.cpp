@@ -14,6 +14,8 @@ int main(){
     d=watched.ObserveDiagnosticLifecycle(4,100);
     assert(d.emit&&d.elapsedBucket==1&&d.episodePresent);
     assert(!watched.ObserveDiagnosticLifecycle(4,100).emit);
+    assert(plain.ArmOriginalResourceCollection(1,100));
+    assert(watched.ArmOriginalResourceCollection(1,100));
     for(unsigned i=0;i<1000;++i){
         assert(!watched.ObserveSuccessfulOpen("unrelated",b,101,&d,2));
         assert(d.emit==(i==0));

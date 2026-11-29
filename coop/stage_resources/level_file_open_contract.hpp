@@ -20,7 +20,7 @@ struct OriginalStageResourcePair {
 // Fixed numeric diagnostics only. Routes: 1 disc, 2 create, 3 open,
 // 4 frontend launch, 5 streaming entry. Classification: 0 other/lifecycle,
 // 1 exact, 2 relative candidate basename, 3 other candidate basename.
-// Reasons: 0 lifecycle/other, 1 accepted, 2 unclassified, 3 no episode,
+// Reasons: 0 lifecycle/other, 1 accepted, 2 unclassified, 3 no armed episode,
 // 4 clock rollback, 5 episode timeout, 6 open-gap timeout, 7 duplicate.
 // Elapsed buckets: 0 absent/rollback, 1 <=1s, 2 <=15s, 3 <=45s, 4 >45s.
 struct OriginalStageOpenDiagnostic {
@@ -130,6 +130,8 @@ class OriginalStageFileOpenOnce final {
     uint8_t resources_=0;
     uint64_t folderGeneration_=0;
     uint64_t startedAtMs_=0,lastFileAtMs_=0;
+    uint64_t launchedAtMs_=0;
+    bool collectionArmed_=false;
     unsigned diagnosticCount_=0,genericRoutes_=0;
     uint32_t diagnosticEpisode_=0;
     uint32_t diagnosticKeys_[32]{};
@@ -162,7 +164,7 @@ class OriginalStageFileOpenOnce final {
     static constexpr uint64_t kEpisodeLimitMs=45000;
     static constexpr uint64_t kOpenGapLimitMs=15000;
     bool fresh(uint64_t atMs)const noexcept{
-        return episode_!=0&&atMs>=startedAtMs_&&
+        return episode_!=0&&collectionArmed_&&atMs>=startedAtMs_&&
                atMs-startedAtMs_<=kEpisodeLimitMs&&
                atMs>=lastFileAtMs_&&atMs-lastFileAtMs_<=kOpenGapLimitMs;
     }
@@ -175,9 +177,20 @@ public:
     uint32_t BeginOriginalLaunchAttempt(uint64_t atMs=NowMs())noexcept{
         std::lock_guard<std::mutex> guard(lock_);
         if(++episode_==0)episode_=1;
-        startedAtMs_=atMs;lastFileAtMs_=atMs;
+        launchedAtMs_=atMs;startedAtMs_=atMs;lastFileAtMs_=atMs;
+        collectionArmed_=false;
         folder_=-1;resources_=0; // Do not carry a previous level's opens
         return episode_;
+    }
+    // Frontend launch precedes the story film. Start the unchanged bounded
+    // collection window at original streaming entry, before its loader call;
+    // repeated entries (including later units) must not renew this episode.
+    bool ArmOriginalResourceCollection(uint32_t episode,uint64_t atMs=NowMs())noexcept{
+        std::lock_guard<std::mutex> guard(lock_);
+        if(!episode||episode!=episode_||collectionArmed_||atMs<launchedAtMs_)return false;
+        collectionArmed_=true;
+        startedAtMs_=atMs;lastFileAtMs_=atMs;
+        return true;
     }
     // Read-only current original launch episode for another source-proven
     // original stage-stream entry. NOT a scene-loaded notification.
@@ -203,7 +216,7 @@ public:
         };
         if(sample.folder<0){observed(classification?2:0);return false;}
         if(!fresh(atMs)){
-            observed(!episode_?3:atMs<startedAtMs_||atMs<lastFileAtMs_?4:
+            observed(!episode_||!collectionArmed_?3:atMs<startedAtMs_||atMs<lastFileAtMs_?4:
                 atMs-startedAtMs_>kEpisodeLimitMs?5:6);
             return false;
         }

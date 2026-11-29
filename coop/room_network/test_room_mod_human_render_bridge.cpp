@@ -101,6 +101,7 @@ int main() {
   auto &source = OriginalModHumanScenes();
   const auto episode = g_originalStageFileOpen.BeginOriginalLaunchAttempt();
   assert(episode == 1);
+  assert(g_originalStageFileOpen.ArmOriginalResourceCollection(episode));
   source.Observe(episode, world, 2, 0, true, 100);
   using Table =
       std::remove_cv_t<std::remove_pointer_t<decltype(JNIEnv{}.functions)>>;

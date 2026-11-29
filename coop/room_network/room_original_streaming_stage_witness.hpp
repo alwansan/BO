@@ -15,10 +15,11 @@
 #include <cstdint>
 namespace blackcoop {
 inline void ObserveOriginalStreamingStageEntry() noexcept {
+    const uint32_t episode=g_originalStageFileOpen.ActiveEpisode();
+    g_originalStageFileOpen.ArmOriginalResourceCollection(episode);
     const auto diagnostic=g_originalStageFileOpen.ObserveDiagnosticLifecycle(5);
     if(diagnostic.emit)
         LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));
-    const uint32_t episode=g_originalStageFileOpen.ActiveEpisode();
     if(!episode)return; // no original frontend launch episode
     const uint32_t game=kernel::R32(layout::kGame);
     if(!game)return;
