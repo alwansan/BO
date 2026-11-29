@@ -12,7 +12,10 @@ def enable_original_intro_skip(adb, serial, package):
     path = folder + "/black.toml"
     command = (f"test ! -e {path} && mkdir -p {folder} && "
                f"printf 'skip_intros = true\\n' > {path}")
-    adb("shell", "run-as", package, "sh", "-c", shlex.quote(command))
-    actual = adb("exec-out", "run-as", package, "cat", path)
+    # run-as does not inherit the app process's external-storage mount access.
+    # The emulator's ordinary ADB shell can provision this one absent fixture
+    # file without root, chmod, SELinux changes, or changing game permissions.
+    adb("shell", "sh", "-c", shlex.quote(command))
+    actual = adb("exec-out", "cat", path)
     if actual.strip() != b"skip_intros = true":
         raise RuntimeError("Original intro setting not verified")

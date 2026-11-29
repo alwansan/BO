@@ -224,7 +224,7 @@ def run(args):
         if args.iso_mode == "fixture-provider":
             # getExternalFilesDir must first be initialized by the real app.
             # No root/chmod: stop before ISO selection, create only an absent
-            # settings file under that app UID, then reload settings normally.
+            # settings file through normal ADB storage, then reload normally.
             adb("shell", "am", "force-stop", args.package)
             from fixture_settings import enable_original_intro_skip
             enable_original_intro_skip(adb, args.serial, args.package)

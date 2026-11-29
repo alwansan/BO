@@ -15,6 +15,8 @@ class FixtureSettingsTests(unittest.TestCase):
         enable_original_intro_skip(adb, "emulator-5554", "test.app")
         self.assertIn("test ! -e /sdcard/Android/data/test.app/files/black.toml", calls[1][-1])
         self.assertNotIn("hdd", calls[1][-1])
+        self.assertNotIn("run-as", calls[1])
+        self.assertNotIn("root", calls[1])
         self.assertEqual(calls[-1][-1], "/sdcard/Android/data/test.app/files/black.toml")
 
     def test_physical_device_refused(self):
