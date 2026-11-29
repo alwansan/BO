@@ -485,7 +485,7 @@ def prepare(root: pathlib.Path):
         static unsigned count=0;
         if (count<16) {
             ++count;
-            LOGI("input_native_loose category=%d down=%d", int(code), int(down!=0));
+            LOGR("input_native_loose category=%d down=%d", int(code), int(down!=0));
         }
     }
     int bit, analog;''',pad_file)
@@ -510,7 +510,7 @@ def prepare(root: pathlib.Path):
             if (transitions<32 && state!=previous) {
                 ++transitions;
                 previous=state;
-                LOGI("input_merged_original_pad_poll0 a=%d start=%d neutral=%d",
+                LOGR("input_merged_original_pad_poll0 a=%d start=%d neutral=%d",
                      a,start,int(state==0));
             }
         }
