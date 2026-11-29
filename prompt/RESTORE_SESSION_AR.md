@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- dual46222800695/b63f644:serialbootstrapنجحوالقائمتان/imageحقيقيتانثمforwardinginstalledtrue. فشلopenroomforeignwindowلأنlivewmDensity120بعدbootstrapأعادhostللـlauncher(صور/XMLوالـconfigchanges،crashbuffer0). نُقلتdensity120لـrunnerقبلActivitylaunchبـ--emulator-density120،لاwmتغييرحيبعدboot. التاليretryإلىHOST/JOIN/Start؛ لاأجسام/قتال/قصةقبول.
 - dual46221297947/d176432فشلbootstraphosttimeout900s؛48startupframesآخرهاtitle،guestmenuPASS. تراجعobserveإلى24بلاbudgetزيادة. hypothesisCPUcontentionيُختبرserialbootstrap:hostboot→AndroidHOME(لاforce-stop)→guestboot→restorehostActivityثمpairednetwork/UI؛ حالةالمحركينلاreset/borrowedgameplay. التاليruntimeهذالتغييرالمحدد؛ إنفشللازيادةtimeouts/retries.
 - dual46220075204/90645d8:settingreadbacktrueكلاالجهازين،guestmenuPASS،hostعندفيلمCriterionفيstartup23،bothimagestrue. nativeingressمثبتسابقًا؛ رُفعobservationمن24إلى48frameفقطوالـinputbudgetsثابتةدونتغيير. هذاانتظارboundedللمحركينلاacceptancebypass، ولايفترضأنskip_introsطبقلكلفيلم. التاليretryثمHOST/JOIN/Startعندالقائمتين.
 - dual46219644305/64733ffفشلبنفسrun-as/sdcardmkdirرغمlaunch. run-asmountaccessليسكـappprocess؛ نُقلإنشاءملفfixtureالغائبإلىADBnormalstorageبدونroot/chmod/chown/SELinux،بنفسqemuguard/test!exists/readback،لاgameISO/save. التاليretryواحدلتثبيتoriginalskip_intros؛ لاroomأوsharedgameplayقبول.

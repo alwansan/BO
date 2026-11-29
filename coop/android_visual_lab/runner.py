@@ -141,8 +141,8 @@ def run(args):
         if args.reduced_emulator_display:
             require_emulator_fixture(args.serial, adb("shell", "getprop", "ro.kernel.qemu"))
             adb("shell", "wm", "size", "540x960")
-            adb("shell", "wm", "density", "210")
-            summary["reduced_emulator_display"] = "540x960 density210"
+            adb("shell", "wm", "density", str(args.emulator_density))
+            summary["reduced_emulator_display"] = f"540x960 density{args.emulator_density}"
         summary["emulator_abis"] = adb("shell", "getprop", "ro.product.cpu.abilist").decode().strip()
         summary["native_bridge"] = adb("shell", "getprop", "ro.dalvik.vm.native.bridge").decode().strip()
         adb("install", "-r", str(args.apk.resolve()), timeout=180)
@@ -512,6 +512,7 @@ if __name__ == "__main__":
     parser.add_argument("--fixture-apk", type=Path)
     parser.add_argument("--frontend-confirm", action="store_true")
     parser.add_argument("--reduced-emulator-display", action="store_true")
+    parser.add_argument("--emulator-density", type=int, choices=(120, 210), default=210)
     parser.add_argument("--smart-startup", action="store_true")
     parser.add_argument("--open-first-mission", action="store_true")
     parser.add_argument("--stop-at-menu", action="store_true")
