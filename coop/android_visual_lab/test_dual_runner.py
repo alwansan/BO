@@ -1,9 +1,26 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from dual_runner import paired_world_contracts, phrase_target
+import xml.etree.ElementTree as ET
+from dual_runner import paired_world_contracts, phrase_target, replace_local_test_address
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_local_join_address_replaces_existing_default_before_typing(self):
+        class Device:
+            package = "test.app"
+            def __init__(self):
+                self.calls = []
+            def press(self, target):
+                self.calls.append(("press", target))
+            def adb(self, *args):
+                self.calls.append(args)
+        device = Device()
+        field = ET.fromstring('<node package="test.app" text="192.168.1.10" bounds="[10,20][50,60]"/>')
+        replace_local_test_address(device, field)
+        self.assertEqual(device.calls[-1], ("shell", "input", "text", "127.0.0.1"))
+        self.assertEqual(device.calls[-2],
+                         ("shell", "input", "keyevent", *(["KEYCODE_DEL"] * 12)))
+        self.assertEqual(device.calls[1][-1], "KEYCODE_MOVE_END")
     def test_connected_committed_pair_is_not_shared_world(self):
         report = paired_world_contracts(
             "1795000000000 ROOM_HOSTING\n1795000000001 STORY_HOST_COMMITTED\n",

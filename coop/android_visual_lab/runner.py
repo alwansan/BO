@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import os
-from startup_policy import StartupPolicy, cinematic_overlay, first_mission_target, normal_difficulty_target, screen_flags
+from startup_policy import StartupPolicy, cinematic_overlay, first_mission_target, normal_difficulty_target, screen_flags, startup_press
 import json
 from pathlib import Path
 import re
@@ -328,10 +328,12 @@ def run(args):
                             adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
                             summary["first_mission_menu_item_pressed_not_loaded"] = True
                 if action:
-                    x, y = str(int(width * .7)), str(int(height * .45))
                     # A stationary 400ms press spans slow translated frames;
                     # no coordinate motion, repeats or original memory writes.
-                    adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "400")
+                    command = startup_press(action, policy.title_attempts, width, height)
+                    adb("shell", "input", *command)
+                    if command[0] == "keyevent":
+                        summary["title_controller_confirm_attempted"] = True
                     summary.setdefault("startup_actions", []).append(action)
                     summary.setdefault("startup_action_observations", []).append({
                         "frame": step, "action": action, "monotonic_seconds": round(time.monotonic(), 3),

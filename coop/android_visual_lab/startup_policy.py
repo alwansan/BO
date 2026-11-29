@@ -5,6 +5,14 @@ import io
 import subprocess
 
 
+def startup_press(action, title_attempts, width, height):
+    if action == "title_tap" and title_attempts == 2:
+        # Pinned native LooseKey(96) maps Android BUTTON_A to Xbox analog[0].
+        return ("keyevent", "--longpress", "KEYCODE_BUTTON_A")
+    x, y = str(int(width * .7)), str(int(height * .45))
+    return ("touchscreen", "swipe", x, y, x, y, "400")
+
+
 def pause_glyph(raw):
     if len(raw) != 24 * 24:
         return False

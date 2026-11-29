@@ -21,6 +21,21 @@ def paired_world_contracts(host_events, guest_events):
     return evaluate(host_events, guest_events)
 
 
+def replace_local_test_address(device, field):
+    value = field.get("text", "")
+    if len(value) > 64:
+        raise RuntimeError("Unexpected join field length")
+    target = select_target(ET.tostring(field), {value, field.get("content-desc", "")},
+                           {device.package})
+    if target is None:
+        raise RuntimeError("Join address bounds invalid")
+    device.press(target)
+    device.adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
+    if value:
+        device.adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * len(value)))
+    device.adb("shell", "input", "text", "127.0.0.1")
+
+
 def phrase_target(tsv, phrase):
     import csv
     import io
@@ -173,14 +188,14 @@ def run(args):
             raise RuntimeError("Join address field not visible")
         field = fields[-1]
         # Input is a fixed local test endpoint, never a public address or a credential.
-        target = select_target(ET.tostring(field), {field.get("text", ""), field.get("content-desc", "")},
-                               {args.package})
-        if target is None:
-            raise RuntimeError("Join address bounds invalid")
-        guest.press(target)
-        guest.adb("shell", "input", "text", "127.0.0.1")
+        replace_local_test_address(guest, field)
         guest.adb("shell", "input", "keyevent", "KEYCODE_BACK")
         _, xml = guest.capture("guest-join")
+        addresses = [n.get("text", "") for n in ET.fromstring(xml).iter("node")
+                     if n.get("package") == args.package
+                     and n.get("class") == "android.widget.EditText"]
+        if not addresses or addresses[-1] != "127.0.0.1":
+            raise RuntimeError("Fixed local join address not confirmed by UI")
         if not guest.xml_press(xml, {"انضمام"}):
             raise RuntimeError("Join action not visible")
         guest.wait_text("JOINED")

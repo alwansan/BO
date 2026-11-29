@@ -1,6 +1,8 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- dual46203087391/d1b966bاكتملhostmenuPASS/guesttitleباقٍبعدtitle_tap2؛ bothimagestrue،room/Startfalse. أضيفBUTTON_Aلمحاولةالعنوانالثانيةالمؤكدةفقط؛ pinnednativeLooseKey96→Xboxanalog0وJavaيرسلkeydown/up. أصلحJOINيمسحdefault192.168.1.10قبل127.0.0.1ويتحققXMLمنالقيمةقبلةJoin. runtimeلهذينمعلق؛ التاليdualretryواحد.
+- continuityruntime/73c5681نجحexit0/960frames/restartrelinktrue/JNI-FORTIFY-handler0؛ phases2131/2132/2133كلهاroot/pool/generation/slotsSame1،ownerrelease0. هذاendpointpersistenceمرصودوليسcontinuousownership/P2readiness. لاكررrestartبلاسبب؛ التاليحجزP2مصدرهأصليمعcleanupخاصوإثباتlifetime، لاافتراضأنrestartيفرغالموارد.
 - اكتملcontinuitybuildexit0و22soundtestsPASS؛ بدأruntime180sإلى `/tmp/opencode/work65-pool-continuity-runtime`، النتيجةمعلقة. dual46203087391مازالينتظرإشعارالجمع.
 - continuityobserverاكتملبـ3ملفاتواختباراتsyntheticstrictC++17/restoration3PASSمنالعامل؛ مراجعةالأبأضافparser12integersوالـrestartflagورفضclaimlifetimeمنendpointsequality. privateintegrationعند2131/2132/2133قبل_Exit، baselineimmutableوforeignthreadrefusedوcap16. buildprivate-sound-pool-continuity.soجارٍ؛ بعدإشعارهشغّلsound_slot_runtime--restartواقرأpoolContinuityObservations. لاP2قبولقبلنتيجته.
 - متابعةd1b966b:APIdual46203087391مازالin_progressبلاduplicate. sourceauditيربط001480F0صحيحًا، callers001554D0/0015570D؛00141560يفصلoldrowsقبلbindingويحتفظreservation، فلااعتبارهbindingفقط. RestartLevelhandlerغيرمباشرلميحسم. بدأgeneralعاملcontinuityobserverread-onlyعند2131/2132/2133قبل_Exit، session ses_ddb72e111ffesalGNVAkAsovzM؛انتظرنتيجتهثممراجعة/build/runtime. لاrelease/lifetimeأوP2قبول.
