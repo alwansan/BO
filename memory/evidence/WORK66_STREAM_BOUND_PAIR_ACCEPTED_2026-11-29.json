@@ -1,0 +1,17 @@
+{
+  "runId": 46239883534,
+  "runnerRevision": "7dc90ab",
+  "apkSourceRevision": "3a4393d",
+  "apkBuildRun": 46238886306,
+  "scope": "original Android paired resource collection and scene prerequisites; not shared gameplay",
+  "roomJoined": true,
+  "hostStartPressed": true,
+  "bothEssentialResourceOpensAccepted": true,
+  "hostMasks": [1007, 487, 503],
+  "guestMasks": [1007, 487, 503],
+  "finding": "Fresh pair observed before player stability; pair freshness expires before stable player quorum completes. Scene qualification remains blocked.",
+  "collectionBoundaryFixRuntimeVerified": true,
+  "bothStoryCommit": false,
+  "sharedGameplayVerified": false,
+  "next": "Review uninterrupted resource-to-scene identity continuity across source stability qualification without widening TTL or accepting stale scene evidence."
+}
