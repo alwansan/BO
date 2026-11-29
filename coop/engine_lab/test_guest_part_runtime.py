@@ -1,0 +1,57 @@
+# Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+import argparse
+from pathlib import Path
+import unittest
+
+import guest_part_runtime as runtime
+
+
+class GuestPartRuntimeTest(unittest.TestCase):
+    def text(self, *markers):
+        return "\n".join(runtime.PREFIX + marker for marker in markers)
+
+    def test_exact_adapter_and_collision_required(self):
+        text = self.text("PROP_LIVE_JNI_TLS_EVENT_DELIVERED",
+                         "INTEGRATED_ANDROID_PART_ADAPTER_APPLIED",
+                         "PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1")
+        self.assertTrue(runtime.summarize(text, 0, "matched")["passed"])
+        for marker in runtime.MARKERS[:2] + runtime.MARKERS[4:]:
+            self.assertFalse(runtime.summarize(
+                text.replace(runtime.PREFIX + marker, ""), 0, "matched")["passed"])
+        self.assertFalse(runtime.summarize(text, 124, "matched")["passed"])
+        self.assertFalse(runtime.summarize(
+            text + "\nprivate signal=6", 0, "matched")["passed"])
+
+    def test_abort_is_not_matched_success(self):
+        text = self.text("PROP_LIVE_JNI_TLS_EVENT_DELIVERED",
+                         "INTEGRATED_ABORT_BEFORE_WRITE_VERIFIED")
+        self.assertTrue(runtime.summarize(text, 0, "abort-before")["passed"])
+        self.assertFalse(runtime.summarize(text, 0, "matched")["passed"])
+        text += "\n" + self.text("INTEGRATED_ANDROID_PART_ADAPTER_APPLIED")
+        self.assertFalse(runtime.summarize(text, 0, "abort-before")["passed"])
+
+    def test_readback_abort_requires_original_collision_check(self):
+        text = self.text("PROP_LIVE_JNI_TLS_EVENT_DELIVERED",
+                         "INTEGRATED_ABORT_AFTER_READBACK_QUARANTINED")
+        self.assertFalse(runtime.summarize(text, 0, "abort-readback")["passed"])
+        text += "\n" + self.text("PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1")
+        report = runtime.summarize(text, 0, "abort-readback")
+        self.assertTrue(report["passed"])
+        self.assertFalse(report["androidActivityChronologyVerified"])
+        self.assertFalse(report["productionEnabled"])
+
+    def test_clean_environment_and_same_private_transition(self):
+        args = argparse.Namespace(classes=Path("classes"), identity=Path("identity"),
+                                  transition=Path("transition"), mode="abort-readback")
+        env = runtime.trial_environment(
+            {"BO_HEADLESS_PROP_ABORT_BEFORE": "1", "SCRIPT": "old", "PATH": "kept"}, args)
+        self.assertNotIn("BO_HEADLESS_PROP_ABORT_BEFORE", env)
+        self.assertNotIn("SCRIPT", env)
+        self.assertEqual(env["PATH"], "kept")
+        self.assertEqual(env["BO_HEADLESS_PROP_TRANSITION_TRANSFER"],
+                         str(args.transition.resolve()))
+        self.assertEqual(env["BO_HEADLESS_PROP_INTEGRATED_ADAPTER"], "1")
+
+
+if __name__ == "__main__":
+    unittest.main()

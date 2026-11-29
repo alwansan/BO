@@ -1,0 +1,120 @@
+"""Replay the existing private original-engine integrated PART adapter experiment.
+
+No instrumentation, engine calls, source qualification or production activation
+is added here. The supplied library must already contain the Work62 experiment.
+Raw logs, ISO, TLS test identity and authored transition stay in private storage.
+"""
+# Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+
+PREFIX = "BO_ANDROID_PRIVATE_"
+MARKERS = (
+    "PROP_LIVE_JNI_TLS_EVENT_DELIVERED",
+    "INTEGRATED_ANDROID_PART_ADAPTER_APPLIED",
+    "INTEGRATED_ABORT_BEFORE_WRITE_VERIFIED",
+    "INTEGRATED_ABORT_AFTER_READBACK_QUARANTINED",
+    "PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1",
+)
+
+
+def summarize(text, exit_code, mode):
+    # These are the existing private experiment's checks, not a new substitute
+    # for source-backed identity, generation lease, original writer or ray test.
+    seen = {marker: PREFIX + marker in text.splitlines() for marker in MARKERS}
+    expected = {
+        "matched": "INTEGRATED_ANDROID_PART_ADAPTER_APPLIED",
+        "abort-before": "INTEGRATED_ABORT_BEFORE_WRITE_VERIFIED",
+        "abort-readback": "INTEGRATED_ABORT_AFTER_READBACK_QUARANTINED",
+    }[mode]
+    signals = len(re.findall(r"^private signal=\d+$", text, re.M))
+    jni = text.count("WARNING in native method")
+    handlers = text.count("Handler was modified!")
+    collision_required = mode != "abort-before"
+    passed = (exit_code == 0 and not signals and not jni and not handlers
+              and seen["PROP_LIVE_JNI_TLS_EVENT_DELIVERED"] and seen[expected]
+              and (not collision_required
+                   or seen["PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1"]))
+    if mode != "matched" and seen["INTEGRATED_ANDROID_PART_ADAPTER_APPLIED"]:
+        passed = False
+    return {
+        "scope": "Work62 original-engine integrated adapter; fixture guest launch chronology",
+        "mode": mode, "passed": passed, "exitCode": exit_code,
+        "signalCount": signals, "jniWarnings": jni, "handlerWarnings": handlers,
+        "minimumFrames": max(map(int, re.findall(r"renderer: frame (\d+),", text)), default=0),
+        "observed": seen,
+        "androidActivityChronologyVerified": False,
+        "twoDeviceSharedWorldVerified": False, "productionEnabled": False,
+    }
+
+
+def trial_environment(base, args):
+    env = {k: v for k, v in base.items()
+           if not k.startswith(("BO_HEADLESS_", "BO_PRIVATE_PROP_")) and k != "SCRIPT"}
+    env.update(
+        BO_HEADLESS_PROP_TRACE="1", BO_HEADLESS_PROP_COLLISION_TRIAL="1",
+        BO_HEADLESS_PROP_INTEGRATED_ADAPTER="1", BO_HEADLESS_PROP_LIVE_JNI="1",
+        BO_HEADLESS_CONTROL_JNI_CLASSES=str(args.classes.resolve()),
+        BO_HEADLESS_CONTROL_TEST_IDENTITY=str(args.identity.resolve()),
+        BO_HEADLESS_PROP_WRITE_LEASE="1", BO_HEADLESS_ISOLATE_IMMEDIATE="1",
+        BO_HEADLESS_PROP_GEOMETRY_QUERY="1",
+        BO_HEADLESS_PROP_GEOMETRY_SINGLE_SAMPLE="1",
+        BO_HEADLESS_PROP_TRANSITION_TRANSFER=str(args.transition.resolve()),
+        BO_HEADLESS_PROP_TRANSITION_CONSUMER="1",
+        BO_HEADLESS_PROP_TRANSITION_TLS_VALUES="1",
+    )
+    if args.mode == "abort-before":
+        env["BO_HEADLESS_PROP_ABORT_BEFORE"] = "1"
+    elif args.mode == "abort-readback":
+        env["BO_HEADLESS_PROP_ABORT_READBACK"] = "1"
+    return env
+
+
+def run(args):
+    if not 5 <= args.seconds <= 180:
+        raise ValueError("Trial duration must be 5..180 seconds")
+    for path in (args.library, args.identity, args.transition, args.iso):
+        if not path.is_file():
+            raise ValueError("A required private experiment input is missing")
+    if not args.classes.is_dir():
+        raise ValueError("Existing compiled Work62 TLS fixture classes required")
+    args.output.mkdir(parents=True, exist_ok=False)
+    env = trial_environment(os.environ, args)
+    with tempfile.NamedTemporaryFile(prefix="bo-guest-part-", suffix=".so",
+                                     dir=args.allowed_library_dir, delete=False) as target:
+        target.write(args.library.read_bytes())
+        copied = Path(target.name)
+    try:
+        with (args.output / "private-run.log").open("w") as log:
+            result = subprocess.run([
+                "timeout", "-k", "3s", f"{args.seconds}s", "java",
+                "-Xcheck:jni", "-Xint", "-Xmx128m", "-XX:+UseSerialGC",
+                "-XX:-UseCompressedOops", "-XX:-UseCompressedClassPointers",
+                "-cp", str(args.classes.resolve()),
+                "com.racas.black.coop.PrivateEngineLauncher",
+                str(copied.resolve()), str(args.iso.resolve()),
+            ], cwd=args.output, env=env, stdout=log, stderr=log)
+    finally:
+        copied.unlink()
+    report = summarize((args.output / "private-run.log").read_text(errors="replace"),
+                       result.returncode, args.mode)
+    (args.output / "aggregate.json").write_text(json.dumps(report, indent=2) + "\n")
+    print(json.dumps(report))
+    return 0 if report["passed"] else 1
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ("library", "classes", "identity", "transition", "iso",
+                 "allowed-library-dir", "output"):
+        parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--mode", choices=("matched", "abort-before", "abort-readback"),
+                        default="matched")
+    parser.add_argument("--seconds", type=int, default=125)
+    raise SystemExit(run(parser.parse_args()))
