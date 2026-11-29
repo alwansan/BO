@@ -77,3 +77,57 @@ python3 -m unittest discover -s coop/engine_lab -p test_guest_part_runtime.py -v
 These four tests validate orchestration/reporting only, not original gameplay.
 Parent session owns RESTORE/STATE updates; no sound/eye/stage-resource files
 were changed.
+
+## JNI boundary investigation (2026-11-29)
+
+The actual abort-before engine replay terminated with SIGSEGV (`exit=-11`) at
+>=1500 frames. Last JNI checkpoint was 3, immediately before `NewObject`; no
+checkpoint 4, TLS-delivered or abort-verified marker occurred. This brackets
+progress, **not the crashing thread or root cause**. The last scene readback was
+`[1,1,1,0,0,0]`. Private evidence:
+`/tmp/opencode/bo-guestpart-abort-before-20261129-a/aggregate.json`.
+
+The old library SHA256 is
+`e3d37c81c72b3e2c860fd64d836875165deeb28f37d49958f4deed3003af1ea0`.
+It lacks the newer Java-hosted-runtime flag, but compiled `InstallAbortTrace`
+already checks `BO_HEADLESS_PROP_LIVE_JNI` and returns before either `signal`
+call. That flag was set during the failed replay. Its compiled JNI startup
+also reuses the existing JavaVM; the signal-reset branch is only for creating
+a new VM. Therefore merely rebuilding the host to add the newer flag is not
+a source-backed fix for this failure.
+
+Added `GuestPartJniBoundary.java` and `guest_part_jni_boundary.cpp` for an actual
+JVM/native-thread diagnostic **without engine entry**. It snapshots SIGSEGV and
+SIGABRT disposition, loads the old library, warms the actual Work62 fixture,
+then attaches a native thread with the SDK's 64 MiB stack and invokes that
+fixture's constructor and close method through JNI. It never installs a handler.
+Each `BO_GUEST_PART_SIGNAL` record is:
+`phase signalOrdinal dispositionSame isDefault isIgnored`; ordinals 0/1 mean
+SIGSEGV/SIGABRT. Phases 0/1/2/3/4 mean baseline/after-library-load/after-warm/
+before-NewObject/after-NewObject.
+
+Both actual 15-second-bounded diagnostics exited 0, completed construction,
+retained both dispositions at all five boundaries, and had zero JNI warnings
+or JVM fatal markers:
+
+* OpenJDK JNI header:
+  `/tmp/opencode/bo-guestpart-jni-boundary-u_iok3tv/aggregate.json`
+* Android-default JNI header (same as the private bridge):
+  `/tmp/opencode/bo-guestpart-android-jni-91wf4sy5/aggregate.json`
+
+Both were compiled with the actual Termux `clang++`, C++17,
+`-Wall -Wextra -Werror -pedantic -shared -fPIC -pthread`; the first additionally
+uses the installed OpenJDK `include` and `include/linux` directories.
+The Java probe is compiled with `javac --release 17 -Xlint:all -Werror`, using
+the existing Work62 classes. Run its main with the same JVM flags as the replay,
+`BO_HEADLESS_PROP_LIVE_JNI=1`, `BO_HEADLESS_PROP_INTEGRATED_ADAPTER=1`,
+the existing identity environment variable, and two private allowed-namespace
+library copies: probe first, unchanged integrated adapter second.
+
+This excludes generic fixture construction, JNI-header selection and library
+load-time handler replacement as reproduced causes. It does not prove signals
+remain unchanged after original engine entry. No engine replay was repeated
+and no speculative host/PIC rebuild was made. Next justified diagnostic is
+read-only signal/thread observation inside the exact engine process at JNI
+entry and immediately around `NewObject`, or a debugger identifying the actual
+faulting thread—not a claim that the constructor caused the crash.

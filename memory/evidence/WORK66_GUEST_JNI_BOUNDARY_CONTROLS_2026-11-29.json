@@ -1,0 +1,14 @@
+{
+  "scope": "actual JVM native-thread fixture construction controls, no original engine entry",
+  "openJdkHeaderExitCode": 0,
+  "androidHeaderExitCode": 0,
+  "bothBoundaryCompleted": true,
+  "signalDispositionsUnchanged": true,
+  "jniWarnings": 0,
+  "jvmFatalMarkers": 0,
+  "oldLibrarySkipsAbortTraceWhenLiveJniEnabled": true,
+  "engineCrashRootCauseKnown": false,
+  "correction": "JNI checkpoint3 does not identify the faulting thread or prove NewObject itself crashed",
+  "next": "Read-only exact engine-process signal/thread observations and terminal fault thread identification before proposing a fix.",
+  "sharedGameplayVerified": false
+}
