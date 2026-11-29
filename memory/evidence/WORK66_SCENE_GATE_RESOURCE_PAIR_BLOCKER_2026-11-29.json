@@ -1,0 +1,16 @@
+{
+  "runId": 46232513806,
+  "runnerRevision": "84795e6",
+  "apkBuildRun": 46231231007,
+  "apkSourceRevision": "c715c2f",
+  "scope": "actual paired Android emulator original scene prerequisite observations; not shared gameplay",
+  "roomJoined": true,
+  "hostStartPressed": true,
+  "hostMasks": [483, 499],
+  "guestMasks": [483, 499],
+  "stableTruePredicates": ["EP", "STREAM", "STABLE", "RUNNING", "ID_READ", "LEVEL_EQ", "STAGE_EQ"],
+  "falsePredicates": ["PAIR_GEN", "PAIR_FRESH", "PAIRED", "PHASE_QUAL", "LOOK_MATCH", "LOCAL_RUN"],
+  "finding": "Both devices lack episode-correlated essential resource pair evidence; downstream readiness qualification is blocked.",
+  "causeOfMissingResourcePair": "under investigation; no timeout or lifecycle correction yet validated",
+  "sharedGameplayVerified": false
+}
