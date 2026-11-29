@@ -18,7 +18,8 @@ class StartupTests(unittest.TestCase):
         self.assertEqual(startup_press("title_tap", 2, 960, 540),
                          ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_A"))
         self.assertEqual(startup_press("title_tap", 1, 960, 540)[0], "touchscreen")
-        self.assertEqual(startup_press("intro_skip_attempt", 2, 960, 540)[0], "touchscreen")
+        self.assertEqual(startup_press("intro_skip_attempt", 2, 960, 540),
+                         ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_A"))
     def test_title_copyright_requires_complete_high_confidence_footer_and_year(self):
         text = "text\twidth\theight\ttop\tconf\n\t960\t540\t0\t-1\nجميع\t32\t33\t457\t93\nالحقوق\t46\t33\t457\t92\nمحفوظة.\t62\t33\t457\t89\n2006-\t14\t13\t468\t53\n"
         self.assertEqual(screen_flags(text, 960), (True, False))

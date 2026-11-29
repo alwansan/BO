@@ -7,7 +7,7 @@ import subprocess
 
 
 def startup_press(action, title_attempts, width, height):
-    if action == "title_tap" and title_attempts >= 2:
+    if action == "intro_skip_attempt" or (action == "title_tap" and title_attempts >= 2):
         # Pinned native LooseKey(96) maps Android BUTTON_A to Xbox analog[0].
         # BlackActivity's loose-controller path requires SOURCE_GAMEPAD;
         # the shell's default keyboard source would bypass nativeLooseKey.

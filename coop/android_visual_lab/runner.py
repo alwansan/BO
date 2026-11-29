@@ -341,13 +341,18 @@ def run(args):
                     # no coordinate motion, repeats or original memory writes.
                     command = startup_press(action, policy.title_attempts, width, height)
                     adb("shell", "input", *command)
-                    if command[0] == "gamepad":
+                    if command[0] == "gamepad" and action == "title_tap":
                         summary["title_controller_confirm_attempted"] = True
                     summary.setdefault("startup_actions", []).append(action)
                     summary.setdefault("startup_action_observations", []).append({
                         "frame": step, "action": action, "monotonic_seconds": round(time.monotonic(), 3),
                         "title": title, "cinematic": cinematic, "menu": menu})
                 if policy.done:
+                    if safe and not menu:
+                        # Exhausted input budget means observe only, not that
+                        # the pending original cinematic/menu transition ended.
+                        time.sleep(3)
+                        continue
                     if (menu and safe and args.open_first_mission
                             and not summary.get("first_mission_menu_item_pressed_not_loaded")):
                         # Menu chrome can precede its animated labels. Observe,
