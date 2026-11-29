@@ -52,6 +52,55 @@ def observe_key_dispatch(text, name):
 
 INPUTS = BASE_FILES + GAME_FILES + ('src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','config/game.toml')
 
+SKIP_VIDEO = '''void SkipVideo(X86Context&, uint8_t*) {
+    bool pressed = SkipPressed();
+    uint32_t game_object = R32(kGame);
+    uint32_t player = game_object + kFrontEnd + kFilmPlayer;
+    uint32_t film = R32(game_object + kCurrentFilm);
+    uint32_t state = R32(player + kFilmState);
+    bool background = film < kFilms && G<uint8_t>(kFilmTable + film * kFilmEntry + kFilmBehindMenu);
+    if (pressed) LOGI("film %u: press in state %X, flags %X", film, state, R32(player + kFilmFlags));
+    // a film keeps the frame time of its start: its frame length, and its clock's step
+    if (uint32_t movie = R32(player); movie && state >= 4 && state <= kFilmPlaying) {
+        G<float>(movie + kMovieFrameLength) = G<float>(kGameFrameTime);
+        G<float>(movie + kMovieClockStep) = G<float>(game_object + kGameClockStep);
+    }
+    if (background || state < 2 || state > kFilmPlaying) return;
+    std::string name = ReadCString(player + kFilmName, 8);
+    bool intro = name.rfind("LO_", 0) == 0 || name.rfind("02_", 0) == 0;
+    if (pressed || (game::Opt().skip_intros && intro)) G<uint8_t>(player + kFilmStop) = 1;
+}'''
+
+
+def observe_skip_video(text, name):
+    # One process-wide budget, with independent pre/post classification history.
+    helper = '''static void ObserveOriginalSkipVideo(unsigned stage, bool pressed, bool skip,
+                                     bool background, unsigned state, bool intro) {
+    static std::mutex mutex;
+    static unsigned transitions = 0;
+    static unsigned previous[2] = {~0u, ~0u};
+    const unsigned category = state > kFilmPlaying ? 0u : state < 2 ? 1u : 2u;
+    const unsigned value = unsigned(pressed) | (unsigned(skip) << 1)
+        | (unsigned(background) << 2) | (category << 3) | (unsigned(intro) << 5);
+    std::lock_guard<std::mutex> lock(mutex);
+    if (transitions >= 32 || previous[stage] == value) return;
+    previous[stage] = value;
+    ++transitions;
+    LOGR("original_skip_video stage=%u pressed=%u skipoption=%u background=%u state=%u intro=%u",
+         stage, unsigned(pressed), unsigned(skip), unsigned(background), category, unsigned(intro));
+}
+
+'''
+    # Include must stay outside any existing namespace; helper needs film constants.
+    observed = SKIP_VIDEO.replace(
+        '    if (background || state < 2 || state > kFilmPlaying) return;',
+        '    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false);\n'
+        '    if (background || state < 2 || state > kFilmPlaying) return;').replace(
+        '    if (pressed || (game::Opt().skip_intros && intro))',
+        '    ObserveOriginalSkipVideo(1, pressed, game::Opt().skip_intros, background, state, intro);\n'
+        '    if (pressed || (game::Opt().skip_intros && intro))')
+    return '#include <mutex>\n' + once(text, SKIP_VIDEO, helper + observed, name)
+
 
 def prepare(root: pathlib.Path):
     root = root.resolve()
@@ -542,6 +591,7 @@ def prepare(root: pathlib.Path):
     # NPC-slot replica renderer remains reference source, never called here.
     draw='src/game/hooks.cpp'
     visual=pending.get(draw,originals[draw].decode('utf-8').replace('\r\n','\n'))
+    visual=observe_skip_video(visual.replace('\r\n','\n'),draw)
     visual += '''
 // Original level grid drawing executes once; then mod-owned human markers.
 // No original NPC clone, model, animation, actor or AI calls in this path.

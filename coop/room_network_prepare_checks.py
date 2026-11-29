@@ -4,9 +4,52 @@ import shutil
 import tempfile
 import unittest
 from prepare_probe import BASE_FILES, GAME_FILES
-from prepare_room_network import prepare, PACKAGE, INPUTS
+from prepare_room_network import prepare, PACKAGE, INPUTS, SKIP_VIDEO
 
 class RoomNetPrepareTests(unittest.TestCase):
+    def test_original_skip_video_crlf_diagnostic_contract(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            path=root/'src/game/hooks.cpp'
+            self.assertIn(SKIP_VIDEO,path.read_text())
+            path.write_bytes(path.read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n'))
+            prepare(root)
+            text=path.read_text()
+            body=text.split('void SkipVideo(X86Context&, uint8_t*) {',1)[1].split('\n}',1)[0]
+            self.assertEqual(body.count('SkipPressed()'),1)
+            self.assertNotIn('input::Poll',body)
+            pre='    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false);\n'
+            post='    ObserveOriginalSkipVideo(1, pressed, game::Opt().skip_intros, background, state, intro);\n'
+            self.assertLess(body.index(pre),body.index('if (background ||'))
+            self.assertLess(body.index('bool intro ='),body.index(post))
+            self.assertLess(body.index(post),body.index('if (pressed ||'))
+            self.assertEqual('void SkipVideo(X86Context&, uint8_t*) {'+body.replace(pre,'').replace(post,'')+'\n}',SKIP_VIDEO)
+            helper=text.split('static void ObserveOriginalSkipVideo(',1)[1].split('\n}',1)[0]
+            self.assertIn('transitions >= 32',helper)
+            self.assertIn('previous[2]',helper)
+            self.assertIn('std::lock_guard<std::mutex> lock(mutex);',helper)
+            self.assertIn('LOGR("original_skip_video stage=%u pressed=%u skipoption=%u background=%u state=%u intro=%u"',helper)
+            self.assertNotIn('LOGI',helper)
+            for forbidden in ('film,','name','path','flags','player','R32','G<'):
+                self.assertNotIn(forbidden,helper)
+
+    def test_original_skip_video_anchor_drift_is_atomic(self):
+        for old in ('bool pressed = SkipPressed();',
+                    'if (background || state < 2 || state > kFilmPlaying) return;',
+                    'bool intro = name.rfind("LO_", 0) == 0 || name.rfind("02_", 0) == 0;',
+                    'G<uint8_t>(player + kFilmStop) = 1;'):
+            with self.subTest(anchor=old), tempfile.TemporaryDirectory() as directory:
+                root=pathlib.Path(directory)
+                self.source(root)
+                path=root/'src/game/hooks.cpp'
+                path.write_text(path.read_text().replace(old,old+' /* drift */'))
+                before={p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+                with self.assertRaises(ValueError):
+                    prepare(root)
+                after={p.relative_to(root):p.read_bytes() for p in root.rglob('*') if p.is_file()}
+                self.assertEqual(before,after)
+
     def test_input_ingress_crlf_placement_and_original_calls(self):
         with tempfile.TemporaryDirectory() as directory:
             root=pathlib.Path(directory)
