@@ -128,7 +128,26 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
        coreStream.episode==coreEpisode&&coreLevel==coreStream.level&&coreStage==coreStream.stage)
         resourceScene={coreEpisode,world,coreLevel,coreStage};
     static OriginalStageResourceSceneEvidence resourceEvidence;
-    const bool paired=resourceEvidence.Observe(resourcePair,resourceScene,at);
+    OriginalStageSceneContinuityDiagnostic continuityDiagnostic{};
+    const bool paired=resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic);
+    // Independent lifetime cap, change-only, fixed numeric predicates. Include
+    // accepted transitions so a later revoke can be distinguished from repeats.
+    // This must not reset/renew resourceEvidence or affect any readiness gate.
+    // Accepted-sample delta jitter must not consume the revoke report budget.
+    const uint32_t continuityCode=continuityDiagnostic.reason?
+        continuityDiagnostic.reason*8u+continuityDiagnostic.deltaBucket:0u;
+    static std::atomic<uint32_t> lastContinuityCode{0xFFFFFFFFu};
+    static std::atomic<uint32_t> continuityReports{0};
+    if(lastContinuityCode.exchange(continuityCode,std::memory_order_relaxed)!=continuityCode){
+        uint32_t reports=continuityReports.load(std::memory_order_relaxed);
+        while(reports<16u){
+            if(continuityReports.compare_exchange_weak(reports,reports+1u,std::memory_order_relaxed)){
+                LOGR("OriginalSceneContinuity reason=%u deltaBucket=%u",
+                     continuityDiagnostic.reason,continuityDiagnostic.deltaBucket);
+                break;
+            }
+        }
+    }
     const bool candidateReady=coreEpisode&&world&&running&&
         stable.IsStable()&&paired&&coreStream.episode==coreEpisode;
     static uint32_t phaseQualifiedEpisode=0,phaseQualifiedWorld=0;

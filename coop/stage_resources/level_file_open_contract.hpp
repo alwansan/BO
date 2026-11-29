@@ -49,6 +49,14 @@ struct OriginalStageResourceScene {
     int level=-1,stage=-1;
     bool operator==(const OriginalStageResourceScene&)const noexcept=default;
 };
+// Fixed numeric diagnostics only; no source identity or raw timestamp escapes.
+// Reasons: 0 accepted, 1 observation gap, 2 clock rollback, 3 changed scene,
+// 4 changed/missing generation, 5 invalid live identity, 6 unseeded expired pair.
+// Delta from the last accepted sample: 0 absent/rollback, 1 <=100ms,
+// 2 <=350ms, 3 <=1000ms, 4 >1000ms. Diagnostic output never changes admission.
+struct OriginalStageSceneContinuityDiagnostic {
+    unsigned reason=0,deltaBucket=0;
+};
 
 // Seed only while the pair is fresh AND the caller samples exact live
 // core/stream identity. This is continuity, not stability/scene qualification.
@@ -58,21 +66,37 @@ class OriginalStageResourceSceneEvidence final {
     uint64_t generation_=0,lastAt_=0;
 public:
     bool Observe(OriginalStageResourcePair pair,OriginalStageResourceScene scene,
-                 uint64_t at)noexcept{
+                 uint64_t at,OriginalStageSceneContinuityDiagnostic* diagnostic=nullptr)noexcept{
+        unsigned deltaBucket=0;
+        if(generation_&&at>=lastAt_){
+            const uint64_t delta=at-lastAt_;
+            deltaBucket=delta<=100u?1u:delta<=350u?2u:delta<=1000u?3u:4u;
+        }
+        auto observed=[&](unsigned reason){
+            if(diagnostic)*diagnostic={reason,deltaBucket};
+        };
         const bool exact=scene.episode&&scene.world&&scene.level>=0&&
             scene.level<8&&scene.stage>=0&&scene.stage<16&&at;
         if(!exact||(generation_&&(generation_!=pair.generation||scene_!=scene||
             at<lastAt_||at-lastAt_>350u))){
+            // Preserve the admission predicate and its precedence. Concurrent
+            // failures report identity, then generation, scene, clock, gap.
+            observed(!exact?5u:generation_!=pair.generation?4u:scene_!=scene?3u:
+                at<lastAt_?2u:1u);
             generation_=0;
             return false; // reset downstream witnesses before starting again
         }
-        if(!pair.generation||(!generation_&&!pair.fresh))return false;
+        if(!pair.generation||(!generation_&&!pair.fresh)){
+            observed(!pair.generation?4u:6u);
+            return false;
+        }
         if(!generation_){
             generation_=pair.generation;
             scene_=scene;
             lastAt_=at;
         }
         lastAt_=at;
+        observed(0);
         return true;
     }
 };

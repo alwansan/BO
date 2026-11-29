@@ -6,6 +6,45 @@
 #include <atomic>
 using namespace blackcoop;
 int main(){
+    // Optional diagnostics are exact reason/bucket metadata only. Compare the
+    // same schedule without diagnostics to prove no admission/state effects.
+    {
+        OriginalStageResourceSceneEvidence withDiagnostic,withoutDiagnostic;
+        const OriginalStageResourceScene scene{1,0x10000,0,1};
+        auto sample=[&](OriginalStageResourcePair pair,OriginalStageResourceScene live,
+                        uint64_t at,bool accepted,unsigned reason,unsigned bucket){
+            OriginalStageSceneContinuityDiagnostic diagnostic{99,99};
+            assert(withDiagnostic.Observe(pair,live,at,&diagnostic)==accepted);
+            assert(withoutDiagnostic.Observe(pair,live,at)==accepted);
+            assert(diagnostic.reason==reason&&diagnostic.deltaBucket==bucket);
+        };
+        sample({1,false},scene,100,false,6,0); // no stale bootstrap
+        sample({1,true},{},100,false,5,0); // fresh files without source identity
+        sample({1,false},scene,200,false,6,0); // late first identity
+        sample({0,true},scene,200,false,4,0);
+        sample({1,true},scene,1000,true,0,0);
+        sample({1,false},scene,1100,true,0,1);
+        sample({1,false},scene,1450,true,0,2); // exact 350ms boundary
+        sample({1,true},scene,1801,false,1,3); // fresh pair still revoked
+        sample({1,true},scene,1900,true,0,0);
+        sample({1,false},scene,2901,false,1,4);
+        sample({1,false},scene,3000,false,6,0);
+        sample({1,true},scene,3100,true,0,0);
+        sample({1,true},scene,3099,false,2,0);
+        sample({1,false},scene,3200,false,6,0);
+        sample({1,true},scene,3300,true,0,0);
+        sample({1,true},{1,0x20000,0,1},3401,false,3,2);
+        sample({1,false},scene,3500,false,6,0);
+        sample({1,true},scene,3600,true,0,0);
+        sample({2,true},scene,3700,false,4,1);
+        sample({2,true},scene,3800,true,0,0);
+        sample({0,false},scene,3900,false,4,1); // missing pair/new launch
+        sample({2,true},scene,4000,true,0,0);
+        sample({2,true},{},4100,false,5,1); // live identity disappeared
+        sample({2,false},scene,4200,false,6,0);
+        sample({2,true},scene,4300,true,0,0);
+        sample({3,true},{},0,false,5,0); // invalid wins over gen/clock
+    }
     auto good=ClassifyOriginalStageResource("D:\\levels\\level_00\\LevelDat.bin");
     assert(good.folder==0&&good.resource==0);
     good=ClassifyOriginalStageResource("\\??\\D:\\LEVELS\\LEVEL_01\\Unit_01.bin");
