@@ -2,15 +2,33 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import csv
 import io
+import re
 import subprocess
 
 
 def startup_press(action, title_attempts, width, height):
-    if action == "title_tap" and title_attempts == 2:
+    if action == "title_tap" and title_attempts >= 2:
         # Pinned native LooseKey(96) maps Android BUTTON_A to Xbox analog[0].
         return ("keyevent", "--longpress", "KEYCODE_BUTTON_A")
     x, y = str(int(width * .7)), str(int(height * .45))
     return ("touchscreen", "swipe", x, y, x, y, "400")
+
+
+def credit_from_tsv(tsv):
+    return any(re.sub(r"[^a-z0-9@]", "", row.get("text", "").casefold()) == "@mohammeps4"
+               and float(row.get("conf", -1)) >= 50
+               for row in csv.DictReader(io.StringIO(tsv), delimiter="\t"))
+
+
+def translator_credit(image):
+    crop = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(image), "-vf",
+         "crop=iw*0.35:ih*0.035:iw*0.34:ih*0.71,scale=1800:-1,format=gray",
+         "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"],
+        capture_output=True, timeout=10, check=True)
+    ocr = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "7", "tsv"],
+                         input=crop.stdout, capture_output=True, timeout=15, check=True)
+    return credit_from_tsv(ocr.stdout.decode(errors="replace")), ocr.stdout
 
 
 def pause_glyph(raw):
@@ -66,13 +84,13 @@ class StartupPolicy:
         self.total_skips = 0
         self.title_attempts = 0
 
-    def action(self, now, *, title, menu, safe, cinematic=False):
+    def action(self, now, *, title, menu, safe, cinematic=False, credit_ready=False):
         if self.done:
             return None
         if menu or not safe:
             self.done = True
             return None
-        if title and self.title_attempts < 2 and (
+        if title and self.title_attempts < (3 if credit_ready else 2) and (
                 not self.title_pressed or now - self.last_tap_at >= 3):
             self.title_pressed = True
             self.title_attempts += 1

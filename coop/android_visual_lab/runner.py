@@ -3,7 +3,7 @@
 import argparse
 import hashlib
 import os
-from startup_policy import StartupPolicy, cinematic_overlay, first_mission_target, normal_difficulty_target, screen_flags, startup_press
+from startup_policy import StartupPolicy, cinematic_overlay, first_mission_target, normal_difficulty_target, screen_flags, startup_press, translator_credit
 import json
 from pathlib import Path
 import re
@@ -318,7 +318,16 @@ def run(args):
                 except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
                     cinematic = False
                     summary["startup_cinematic_classifier_incomplete"] = True
-                action = policy.action(time.monotonic(), title=title, menu=menu, safe=safe, cinematic=cinematic)
+                credit_ready = False
+                if safe and not menu and not cinematic:
+                    try:
+                        credit_ready, credit_tsv = translator_credit(image)
+                        (private / f"startup-{step:02d}-credit.tsv").write_bytes(credit_tsv)
+                        title = title or credit_ready
+                    except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
+                        summary["startup_credit_ocr_incomplete"] = True
+                action = policy.action(time.monotonic(), title=title, menu=menu, safe=safe,
+                                       cinematic=cinematic, credit_ready=credit_ready)
                 if menu and safe:
                     summary["original_menu_ocr_observed_not_gameplay"] = True
                     if args.open_first_mission:

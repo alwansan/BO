@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- dual46206249970/08d9d28اكتملbothimagestrueلكنالجهازانعندالعنوان؛HOST/JOIN/Startلمتصل. croppedcreditOCRاختُبرعلىآخرصورتيالجهازين:exact(@MohammePS4)conf83/54true؛ أضيفOCRلقصاصتهالثابتةبلاgameassetsوحراسةsafe/no-menu/no-cinematic. titleattemptثالثوأخيريتاحفقطبعدcreditexactconf50؛39testsPASSوالصورالفعليتانtrue. التاليdualretryواحد، لاclaimأجسام/قتال/قصة.
 - dual46203087391/d1b966bاكتملhostmenuPASS/guesttitleباقٍبعدtitle_tap2؛ bothimagestrue،room/Startfalse. أضيفBUTTON_Aلمحاولةالعنوانالثانيةالمؤكدةفقط؛ pinnednativeLooseKey96→Xboxanalog0وJavaيرسلkeydown/up. أصلحJOINيمسحdefault192.168.1.10قبل127.0.0.1ويتحققXMLمنالقيمةقبلةJoin. runtimeلهذينمعلق؛ التاليdualretryواحد.
 - continuityruntime/73c5681نجحexit0/960frames/restartrelinktrue/JNI-FORTIFY-handler0؛ phases2131/2132/2133كلهاroot/pool/generation/slotsSame1،ownerrelease0. هذاendpointpersistenceمرصودوليسcontinuousownership/P2readiness. لاكررrestartبلاسبب؛ التاليحجزP2مصدرهأصليمعcleanupخاصوإثباتlifetime، لاافتراضأنrestartيفرغالموارد.
 - اكتملcontinuitybuildexit0و22soundtestsPASS؛ بدأruntime180sإلى `/tmp/opencode/work65-pool-continuity-runtime`، النتيجةمعلقة. dual46203087391مازالينتظرإشعارالجمع.

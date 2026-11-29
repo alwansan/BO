@@ -1,9 +1,19 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from startup_policy import StartupPolicy, first_mission_target, normal_difficulty_target, pause_glyph, screen_flags, startup_press
+from startup_policy import StartupPolicy, credit_from_tsv, first_mission_target, normal_difficulty_target, pause_glyph, screen_flags, startup_press
 
 
 class StartupTests(unittest.TestCase):
+    def test_exact_translator_credit_unlocks_only_one_final_confirmation(self):
+        self.assertTrue(credit_from_tsv("text\tconf\n(@MohammePS4)\t54.6\n"))
+        self.assertFalse(credit_from_tsv("text\tconf\n(@MohammePS4)\t40\n"))
+        self.assertFalse(credit_from_tsv("text\tconf\n(@Other)\t99\n"))
+        p = StartupPolicy()
+        for t in (0, 4):
+            self.assertEqual(p.action(t, title=True, menu=False, safe=True), "title_tap")
+        self.assertIsNone(p.action(8, title=True, menu=False, safe=True))
+        self.assertEqual(p.action(12, title=True, menu=False, safe=True, credit_ready=True), "title_tap")
+        self.assertIsNone(p.action(16, title=True, menu=False, safe=True, credit_ready=True))
     def test_controller_confirm_only_on_second_verified_title_attempt(self):
         self.assertEqual(startup_press("title_tap", 2, 960, 540),
                          ("keyevent", "--longpress", "KEYCODE_BUTTON_A"))
