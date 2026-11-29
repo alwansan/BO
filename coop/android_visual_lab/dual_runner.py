@@ -12,7 +12,15 @@ import xml.etree.ElementTree as ET
 from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
-from startup_policy import PostStartCinematicPolicy, cinematic_overlay
+from startup_policy import PostStartCinematicPolicy, cinematic_overlay, normal_difficulty_target
+
+
+def room_menu_back_key(tsv):
+    # Before room creation only: exact original difficulty heading and row,
+    # never arbitrary menu text, movie, gameplay or an Android modal.
+    if normal_difficulty_target(tsv) is not None:
+        return ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_B")
+    return None
 
 
 def paired_world_contracts(host_events, guest_events):
@@ -108,6 +116,7 @@ class Device:
         return False
 
     def open_overlay(self, role):
+        difficulty_back_sent = False
         for _ in range(10):
             image, xml = self.capture("open-room")
             if any(n.get("package") == self.package
@@ -123,6 +132,12 @@ class Device:
                 capture_output=True, timeout=15, check=True)
             (image.with_suffix(".tsv")).write_bytes(result.stdout)
             text = result.stdout.decode(errors="replace")
+            back = room_menu_back_key(text)
+            if back is not None and not difficulty_back_sent:
+                self.adb("shell", "input", *back)
+                difficulty_back_sent = True
+                time.sleep(3)
+                continue
             # Native original menu first, then its HOST/JOIN row.
             target = phrase_target(text, "HOST ROOM" if role == "host" else "JOIN ROOM")
             if target is None:

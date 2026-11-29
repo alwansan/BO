@@ -1,10 +1,16 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
 import xml.etree.ElementTree as ET
-from dual_runner import bootstrap_pair_serially, paired_world_contracts, phrase_target, replace_local_test_address
+from dual_runner import bootstrap_pair_serially, paired_world_contracts, phrase_target, replace_local_test_address, room_menu_back_key
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_room_navigation_backs_only_from_exact_original_difficulty_page(self):
+        text = "text\tconf\tleft\ttop\twidth\theight\nاختيار\t90\t1\t1\t10\t10\nمستوى\t90\t12\t1\t10\t10\nالصعوبة\t90\t24\t1\t10\t10\nعادي\t90\t40\t50\t20\t10\n"
+        self.assertEqual(room_menu_back_key(text),
+                         ("gamepad", "keyevent", "--longpress", "KEYCODE_BUTTON_B"))
+        self.assertIsNone(room_menu_back_key(text.replace("الصعوبة", "المهمة")))
+        self.assertIsNone(room_menu_back_key(""))
     def test_host_room_is_created_before_home_pause_and_guest_boot(self):
         calls = []
         class Device:
