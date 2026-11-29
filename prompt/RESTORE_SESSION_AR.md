@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- filmgateAPK46225560566/6901bdcSUCCESSnativecompile/package/encrypt؛ decryptedmetadatahash281e5998a4f1ebd7d8788db99e75d9c2f5372da5c05c5d9cfb9b461815ce04ae/22132335Bمطابق. بدأ[dual46226491079](https://github.com/alwansan/BO/actions/runs/46226491079)بنفسrunner6901bdcوfixtureالأصلي؛collectorجارٍ،لاكودتخطيجديد. privateAPK `/tmp/opencode/bo-film-gate-apk-h404gnza`. التالياقرأoriginal_skip_videoمنBLACKliveلكلجهازثمقررعلىدليل.
 - filmgatediagnosticsاكتملوروجع:LOGRstage/pressed/skipoption/background/statecategory/intro،sharedcap32transitions،SkipPressedمرةواحدةوoriginalwrites/returnsثابتة.10preparetestsPASSعلىpinnedreferenceبـCRLFو4driftno-writecases. التاليencryptedAPKbuildواحدثمdualبنفسfixtureلقياسالأصل،لاinputchangesأوownerphoneطلب.
 - dual46223767421/43d3fc8:hostmenuPASS/guestposttitlefilmباقٍ(Liveactioncredits)،bothimagestrue؛لاroom. لاoldAPKretryأوزيادةinputbudgets. بدأgeneralعاملقياسSkipVideoالأصليبـLOGRbounded:pressed/skipoption/background/statecategory/introcategoryفقط(لاfilmnames/ids/pointers)، session ses_dda6af5c8ffeiriWKSXMHLwL7W. التاليمراجعة/testsثمencryptedAPKتشخيصيواحدلقياسبوابةالتخطي، لاbypassoriginalwrites.
 - dual46222800695/b63f644:serialbootstrapنجحوالقائمتان/imageحقيقيتانثمforwardinginstalledtrue. فشلopenroomforeignwindowلأنlivewmDensity120بعدbootstrapأعادhostللـlauncher(صور/XMLوالـconfigchanges،crashbuffer0). نُقلتdensity120لـrunnerقبلActivitylaunchبـ--emulator-density120،لاwmتغييرحيبعدboot. التاليretryإلىHOST/JOIN/Start؛ لاأجسام/قتال/قصةقبول.
