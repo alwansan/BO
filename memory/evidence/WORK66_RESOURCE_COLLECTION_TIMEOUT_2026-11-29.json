@@ -1,0 +1,16 @@
+{
+  "runId": 46237047049,
+  "runnerRevision": "306e6ac",
+  "apkBuildRun": 46234368517,
+  "apkSourceRevision": "61caccd",
+  "scope": "actual original Android resource-open rejection, not shared gameplay",
+  "roomJoined": true,
+  "hostStartPressed": true,
+  "guestDiagnostics": ["R4_C0_W0_B1_E1", "R5_C0_W0_B3_E1", "R1_C1_W6_B3_E1", "R5_C0_W0_B4_E1", "R1_C1_W5_B4_E1"],
+  "guestSceneMasks": [483, 499],
+  "finding": "Exact classified disc opens rejected first by 15-second open-gap limit and later 45-second episode limit; timers began at frontend launch before original streaming.",
+  "hostLimit": "Only frontend-launch diagnostic observed; no host streaming or post-world stability in collected window.",
+  "next": "Separate frontend launch identity from once-per-episode original stream collection boundary; preserve timeout and no-rearm protections.",
+  "bothStoryCommit": false,
+  "sharedGameplayVerified": false
+}
