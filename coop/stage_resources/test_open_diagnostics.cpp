@@ -1,0 +1,46 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+#include "level_file_open_contract.hpp"
+#include <cassert>
+int main(){
+    using namespace blackcoop;
+    OriginalStageFileOpenOnce plain,watched;
+    OriginalStageResource a,b;
+    OriginalStageOpenDiagnostic d;
+    constexpr auto exact="D:\\levels\\level_00\\LevelDat.bin";
+    assert(!watched.ObserveSuccessfulOpen(exact,b,1,&d,1));
+    assert(d.emit&&!d.episodePresent&&d.reason==3&&d.classification==1);
+    plain.BeginOriginalLaunchAttempt(100);
+    watched.BeginOriginalLaunchAttempt(100);
+    d=watched.ObserveDiagnosticLifecycle(4,100);
+    assert(d.emit&&d.elapsedBucket==1&&d.episodePresent);
+    assert(!watched.ObserveDiagnosticLifecycle(4,100).emit);
+    for(unsigned i=0;i<1000;++i){
+        assert(!watched.ObserveSuccessfulOpen("unrelated",b,101,&d,2));
+        assert(d.emit==(i==0));
+    }
+    assert(!watched.ObserveSuccessfulOpen("levels/level_00/Unit_01.bin",b,102,&d,2));
+    assert(d.emit&&d.classification==2&&d.reason==2);
+    assert(!watched.ObserveSuccessfulOpen("X:\\Unit_01.bin",b,102,&d,2));
+    assert(d.emit&&d.classification==3);
+    for(auto at:{101u,102u,15102u,45101u,99u}){
+        const bool x=plain.ObserveSuccessfulOpen(exact,a,at);
+        const bool y=watched.ObserveSuccessfulOpen(exact,b,at,&d,1);
+        assert(x==y&&plain.SeenMask()==watched.SeenMask());
+        assert(plain.ResourcePairForEpisode(1,at).generation==
+               watched.ResourcePairForEpisode(1,at).generation);
+        if(at==102)assert(d.reason==7);
+        if(at==15102)assert(d.reason==6&&d.elapsedBucket==3);
+        if(at==45101)assert(d.reason==5&&d.elapsedBucket==4);
+        if(at==99)assert(d.reason==4&&d.elapsedBucket==0);
+    }
+    unsigned emitted=0;
+    OriginalStageFileOpenOnce capped;
+    for(unsigned i=0;i<100;++i){
+        capped.BeginOriginalLaunchAttempt(100);
+        emitted+=capped.ObserveDiagnosticLifecycle(4,100).emit;
+        emitted+=capped.ObserveDiagnosticLifecycle(5,20000).emit;
+    }
+    assert(emitted==32);
+    assert(OriginalStageOpenClassification(std::string(181,'x'),{})==0);
+    assert(OriginalStageOpenClassification("LevelDat.bin\n",{})==0);
+}

@@ -10,6 +10,7 @@
 #include "coop/room_original_mission_field_hint.hpp"
 #include "game/layout.h"
 #include "xdk/hle.h"
+#include "core/log.h"
 #include <cstdint>
 namespace blackcoop {
 inline uint32_t ObserveOriginalLaunchDifficulty() noexcept{
@@ -18,6 +19,9 @@ inline uint32_t ObserveOriginalLaunchDifficulty() noexcept{
     // New original launch attempt invalidates all previous observed files.
     // Its epoch is diagnostic only; it NEVER creates a story ticket.
     const uint32_t epoch=g_originalStageFileOpen.BeginOriginalLaunchAttempt();
+    const auto diagnostic=g_originalStageFileOpen.ObserveDiagnosticLifecycle(4);
+    if(diagnostic.emit)
+        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));
     // Private original XBE WIDTH source evidence CI44977857722:
     // 0x2D0D60 and 0x2D0D68 accessed as WORD, not DWORD! A 32-bit
     // read included unrelated neighboring memory. The menu 0x2EC598

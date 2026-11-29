@@ -18,12 +18,16 @@ def exactly_once(text,old,new):
 def patched(original):
     s=original
     s=exactly_once(s,'#include "kernel/exports.h"',
-                   '#include "kernel/exports.h"\n#include "kernel/coop_stage_resource_contract.hpp"')
+                   '#include "kernel/exports.h"\n#include "core/log.h"\n#include "kernel/coop_stage_resource_contract.hpp"')
     s=exactly_once(s,'    LOG_FIRST(400, "open %s", name.c_str());\n    return kSuccess;\n}\n\n}  // namespace',
 '''    // Original XBE asked to OPEN an actual disc file; this is NOT stage loaded.
     blackcoop::OriginalStageResource seen;
-    if(blackcoop::g_originalStageFileOpen.ObserveSuccessfulOpen(name,seen))
+    blackcoop::OriginalStageOpenDiagnostic diagnostic;
+    if(blackcoop::g_originalStageFileOpen.ObserveSuccessfulOpen(name,seen,
+            blackcoop::OriginalStageFileOpenOnce::NowMs(),&diagnostic,1))
         LOGR("BO_STAGE_RESOURCE_OPEN_LEVEL_%02d_TYPE_%d_NOT_SCENE",seen.folder,seen.resource);
+    if(diagnostic.emit)
+        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));
     LOG_FIRST(400, "open %s", name.c_str());
     return kSuccess;
 }
@@ -40,8 +44,12 @@ def patched(original):
     IoStatus(iosb, kSuccess, info);
     // Host extracted files behave identically to original mounted ISO.
     blackcoop::OriginalStageResource opened;
-    if(blackcoop::g_originalStageFileOpen.ObserveSuccessfulOpen(name,opened))
+    blackcoop::OriginalStageOpenDiagnostic diagnostic;
+    if(blackcoop::g_originalStageFileOpen.ObserveSuccessfulOpen(name,opened,
+            blackcoop::OriginalStageFileOpenOnce::NowMs(),&diagnostic,2))
         LOGR("BO_STAGE_RESOURCE_OPEN_LEVEL_%02d_TYPE_%d_NOT_SCENE",opened.folder,opened.resource);
+    if(diagnostic.emit)
+        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));
     LOG_FIRST(400, "open %s", name.c_str());''')
     s=exactly_once(s,'''    (void)options;
     W32(handle_out, NewHandle(f));
@@ -54,8 +62,12 @@ def patched(original):
     W32(handle_out, NewHandle(f));
     IoStatus(iosb, kSuccess, 1);
     blackcoop::OriginalStageResource opened;
-    if(blackcoop::g_originalStageFileOpen.ObserveSuccessfulOpen(name,opened))
+    blackcoop::OriginalStageOpenDiagnostic diagnostic;
+    if(blackcoop::g_originalStageFileOpen.ObserveSuccessfulOpen(name,opened,
+            blackcoop::OriginalStageFileOpenOnce::NowMs(),&diagnostic,3))
         LOGR("BO_STAGE_RESOURCE_OPEN_LEVEL_%02d_TYPE_%d_NOT_SCENE",opened.folder,opened.resource);
+    if(diagnostic.emit)
+        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));
     return kSuccess;
 }
 

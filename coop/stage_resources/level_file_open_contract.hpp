@@ -17,6 +17,33 @@ struct OriginalStageResourcePair {
     uint64_t generation=0;
     bool fresh=false;
 };
+// Fixed numeric diagnostics only. Routes: 1 disc, 2 create, 3 open,
+// 4 frontend launch, 5 streaming entry. Classification: 0 other/lifecycle,
+// 1 exact, 2 relative candidate basename, 3 other candidate basename.
+// Reasons: 0 lifecycle/other, 1 accepted, 2 unclassified, 3 no episode,
+// 4 clock rollback, 5 episode timeout, 6 open-gap timeout, 7 duplicate.
+// Elapsed buckets: 0 absent/rollback, 1 <=1s, 2 <=15s, 3 <=45s, 4 >45s.
+struct OriginalStageOpenDiagnostic {
+    bool emit=false,episodePresent=false;
+    unsigned route=0,classification=0,reason=0,elapsedBucket=0;
+};
+inline unsigned OriginalStageOpenClassification(std::string_view path,
+                                                OriginalStageResource sample){
+    if(sample.folder>=0)return 1;
+    if(path.empty()||path.size()>180)return 0;
+    std::string normalized;
+    for(unsigned char c:path){
+        if(c<32||c>126)return 0;
+        if(c=='/')c='\\';
+        if(c>='a'&&c<='z')c=static_cast<unsigned char>(c-'a'+'A');
+        normalized.push_back(static_cast<char>(c));
+    }
+    const auto slash=normalized.find_last_of('\\');
+    const auto basename=std::string_view(normalized).substr(
+        slash==std::string::npos?0:slash+1);
+    if(basename!="LEVELDAT.BIN"&&basename!="UNIT_01.BIN")return 0;
+    return normalized.front()!='\\'&&normalized.find(':')==std::string::npos?2:3;
+}
 struct OriginalStageResourceScene {
     uint32_t episode=0,world=0;
     int level=-1,stage=-1;
@@ -103,6 +130,35 @@ class OriginalStageFileOpenOnce final {
     uint8_t resources_=0;
     uint64_t folderGeneration_=0;
     uint64_t startedAtMs_=0,lastFileAtMs_=0;
+    unsigned diagnosticCount_=0,genericRoutes_=0;
+    uint32_t diagnosticEpisode_=0;
+    uint32_t diagnosticKeys_[32]{};
+    unsigned diagnosticKeyCount_=0;
+    OriginalStageOpenDiagnostic diagnostic(unsigned route,unsigned classification,
+                                            unsigned reason,uint64_t atMs)noexcept{
+        OriginalStageOpenDiagnostic d{false,episode_!=0,route,classification,reason,0};
+        if(episode_&&atMs>=startedAtMs_){
+            const auto elapsed=atMs-startedAtMs_;
+            d.elapsedBucket=elapsed<=1000?1:elapsed<=15000?2:elapsed<=45000?3:4;
+        }
+        if(route<1||route>5||diagnosticCount_>=32)return d;
+        // Generic traffic gets only one event per route for the whole process.
+        if(classification==0&&route<=3){
+            const unsigned bit=1u<<route;
+            if(genericRoutes_&bit)return d;
+            genericRoutes_|=bit;
+        }else{
+            if(diagnosticEpisode_!=episode_){
+                diagnosticEpisode_=episode_;diagnosticKeyCount_=0;
+            }
+            const uint32_t key=route|(classification<<3)|(reason<<5)|
+                (d.elapsedBucket<<9)|(static_cast<unsigned>(d.episodePresent)<<12);
+            for(unsigned i=0;i<diagnosticKeyCount_;++i)
+                if(diagnosticKeys_[i]==key)return d;
+            diagnosticKeys_[diagnosticKeyCount_++]=key;
+        }
+        ++diagnosticCount_;d.emit=true;return d;
+    }
     static constexpr uint64_t kEpisodeLimitMs=45000;
     static constexpr uint64_t kOpenGapLimitMs=15000;
     bool fresh(uint64_t atMs)const noexcept{
@@ -129,21 +185,38 @@ public:
         std::lock_guard<std::mutex> guard(lock_);
         return episode_;
     }
-    bool ObserveSuccessfulOpen(std::string_view path,OriginalStageResource& report,
-                               uint64_t atMs=NowMs()){
-        OriginalStageResource sample=ClassifyOriginalStageResource(path);
-        if(sample.folder<0)return false;
+    OriginalStageOpenDiagnostic ObserveDiagnosticLifecycle(unsigned route,
+                                            uint64_t atMs=NowMs())noexcept{
         std::lock_guard<std::mutex> guard(lock_);
-        if(!fresh(atMs))return false;
+        return diagnostic(route,0,0,atMs);
+    }
+    bool ObserveSuccessfulOpen(std::string_view path,OriginalStageResource& report,
+                                uint64_t atMs=NowMs(),
+                                OriginalStageOpenDiagnostic* observation=nullptr,
+                                unsigned route=0){
+        OriginalStageResource sample=ClassifyOriginalStageResource(path);
+        const unsigned classification=observation?
+            OriginalStageOpenClassification(path,sample):0;
+        std::lock_guard<std::mutex> guard(lock_);
+        auto observed=[&](unsigned reason){
+            if(observation)*observation=diagnostic(route,classification,reason,atMs);
+        };
+        if(sample.folder<0){observed(classification?2:0);return false;}
+        if(!fresh(atMs)){
+            observed(!episode_?3:atMs<startedAtMs_||atMs<lastFileAtMs_?4:
+                atMs-startedAtMs_>kEpisodeLimitMs?5:6);
+            return false;
+        }
         if(folder_!=sample.folder){
             folder_=sample.folder;resources_=0; // no mixed-folder pair
             if(folderGeneration_!=UINT64_MAX)++folderGeneration_;
         }
         const uint8_t bit=static_cast<uint8_t>(1u<<sample.resource);
-        if(resources_&bit)return false;
+        if(resources_&bit){observed(7);return false;}
         resources_=static_cast<uint8_t>(resources_|bit);
         lastFileAtMs_=atMs;
         report=sample;
+        observed(1);
         return true;
     }
     int LastResourceFolderHint()const noexcept{
