@@ -207,9 +207,6 @@ def run(args):
             if device_digest != digest:
                 raise ValueError("Document fixture ISO mismatch")
             summary["document_provider_copy_verified"] = True
-            from fixture_settings import enable_original_intro_skip
-            enable_original_intro_skip(adb, args.serial, args.package)
-            summary["original_skip_intros_fixture_setting_verified"] = True
             from picker_reset import reset_emulator_picker
             summary["emulator_picker_packages_reset"] = reset_emulator_picker(adb, args.serial)
         else:
@@ -224,6 +221,16 @@ def run(args):
         adb("shell", "am", "start", "-n", activity, timeout=90)
         summary["launch_requested"] = True
         time.sleep(5)
+        if args.iso_mode == "fixture-provider":
+            # getExternalFilesDir must first be initialized by the real app.
+            # No root/chmod: stop before ISO selection, create only an absent
+            # settings file under that app UID, then reload settings normally.
+            adb("shell", "am", "force-stop", args.package)
+            from fixture_settings import enable_original_intro_skip
+            enable_original_intro_skip(adb, args.serial, args.package)
+            summary["original_skip_intros_fixture_setting_verified"] = True
+            adb("shell", "am", "start", "-n", activity, timeout=90)
+            time.sleep(5)
         xml = capture("01-launch")
         permission_packages = {"com.android.permissioncontroller",
                                "com.google.android.permissioncontroller"}
