@@ -305,7 +305,10 @@ def run(args):
             xml = capture(f"02-import-{step:02d}")
         if args.smart_startup:
             policy = StartupPolicy()
-            for step in range(24):
+            # Two translated engines can spend longer in original video
+            # transitions. This extends observation only: StartupPolicy keeps
+            # the same finite press budgets and refuses menus/modals.
+            for step in range(48):
                 xml = capture(f"startup-{step:02d}")
                 image = private / f"startup-{step:02d}.png"
                 try:

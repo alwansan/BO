@@ -1,6 +1,7 @@
 ## آخر تحديث Work63 (2026-11-28)
 
 ### متابعة 2026-11-29 — Work65، أساس الكود المختبَر09ebd00
+- dual46220075204/90645d8:settingreadbacktrueكلاالجهازين،guestmenuPASS،hostعندفيلمCriterionفيstartup23،bothimagestrue. nativeingressمثبتسابقًا؛ رُفعobservationمن24إلى48frameفقطوالـinputbudgetsثابتةدونتغيير. هذاانتظارboundedللمحركينلاacceptancebypass، ولايفترضأنskip_introsطبقلكلفيلم. التاليretryثمHOST/JOIN/Startعندالقائمتين.
 - dual46219644305/64733ffفشلبنفسrun-as/sdcardmkdirرغمlaunch. run-asmountaccessليسكـappprocess؛ نُقلإنشاءملفfixtureالغائبإلىADBnormalstorageبدونroot/chmod/chown/SELinux،بنفسqemuguard/test!exists/readback،لاgameISO/save. التاليretryواحدلتثبيتoriginalskip_intros؛ لاroomأوsharedgameplayقبول.
 - dual46219139390/6abf150فشلقبلlaunch:run-asmkdir/sdcard/AndroidPermissiondeniedعلىالجهازين. سُلسلإعدادskip_introsبعدlaunchActivity5sلتهيئةgetExternalFilesDirثمforce-stopقبلISOselectionوكتابةملفغيرموجودبالـUIDنفسهثمrestart؛ لارoot/chmodأوsaveتغيير. التاليretryلهذاالسببالمحددبنفسAPK46217147680؛ لاintro/roomقبولبعد.
 - LOGRdual46217817111/9f63d4cانتهىhostcinematic/guestmenuPASS؛ logsأثبتتdispatch→JNI→mergedPoll0Apress/releaseفيالجهازين، لاإنقطاعinput. استُخدمخيارالأصلskip_introsمنgame_info.cpp/hooks.cppلـfixtureVMجديدفقط:ينشئblack.tomlإنلميوجد،لاoverwrite/hdd/ISO،readbackإلزامي/qemuguard.41visualtestsPASS/sourceoptionconfirmed. التاليdualبنفسAPK46217147680لمرورالمقدماتالأصليةثمroom؛ لاأجسامأوsharedgameplayمثبتة.
