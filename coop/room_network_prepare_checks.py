@@ -148,6 +148,24 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('lifecycle->ObserveRunningFrame(OriginalUnitMembershipMemory{},s.world)',post_frame)
             self.assertIn('ObserveOriginalPostWorldFrame(ctx)',
                           (root/'src/game/cheats.cpp').read_text(encoding='utf-8'))
+            # Frame-gap telemetry observes the original frame boundary without
+            # changing admission or moving/calling the original body twice.
+            frame_header='room_original_frame_continuity_contract.hpp'
+            self.assertEqual((root/'src/coop'/frame_header).read_bytes(),
+                             (pathlib.Path(__file__).parent/'room_network'/frame_header).read_bytes())
+            self.assertEqual(post_frame.count('OriginalLocalFrameGapTrace().Post({});'),2)
+            self.assertIn('OriginalLocalFrameGapTrace().Post(postScope);',post_frame)
+            frame_source=(root/'src/game/cheats.cpp').read_text(encoding='utf-8').split(
+                'X86_FUNC(sub_001F1080) {',1)[1].split('\n}',1)[0]
+            self.assertEqual(frame_source.count('__imp__sub_001F1080(ctx,base)'),1)
+            self.assertLess(frame_source.index('OriginalLocalFrameGapTrace().Enter()'),
+                            frame_source.index('__imp__sub_001F1080(ctx,base)'))
+            self.assertLess(frame_source.index('__imp__sub_001F1080(ctx,base)'),
+                            frame_source.index('ObserveOriginalPostWorldFrame(ctx)'))
+            for filename in ('room_original_launch_difficulty_witness.hpp',
+                             'room_original_streaming_stage_witness.hpp'):
+                self.assertIn('OriginalLocalFrameGapTrace().LifecycleBoundary();',
+                              (root/'src/coop'/filename).read_text(encoding='utf-8'))
             self.assertIn('guestBarrier.MatchesForApplication(',post_frame)
             self.assertIn('"coopOriginalHostObjectiveFrame","([I)[B"',post_frame)
             self.assertIn('"coopOriginalHostObjectiveCurrent","([IJ)Z"',post_frame)
@@ -349,6 +367,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('stable.IsStable()',eye)
             self.assertEqual(eye.count('ResourcePairForEpisode(coreEpisode)'),1)
             self.assertIn('resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic)',eye)
+            self.assertLess(eye.index('OriginalLocalFrameGapTrace().Eye('),
+                            eye.index('resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic)'))
+            self.assertIn('LOGR("OriginalFrameGap gap=%u entry=%u post=%u faults=%u",',eye)
+            self.assertNotIn('TakeForCurrentFrame(',eye)
             self.assertIn('while(reports<16u)',eye)
             self.assertIn('lastContinuityCode.exchange(continuityCode,std::memory_order_relaxed)',eye)
             self.assertIn('LOGR("OriginalSceneContinuity reason=%u deltaBucket=%u",',eye)

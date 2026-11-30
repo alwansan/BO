@@ -29,6 +29,13 @@ jobs:
           ref: f3754d6985a8c35204e7df071546e586b10f1806
           path: reference
           persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /native/
+            /app/
+            /config/game.toml
       - name: Fail-closed room network source stages, no game assets
         env:
           BO_UPSTREAM_REFERENCE: ${{ github.workspace }}/reference
@@ -49,6 +56,11 @@ jobs:
           ref: 99078b119b5d5e0d1d6afb1390e29437c0c984c0
           path: android-sdk
           persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /runtime/
+            /LICENSE
       - name: Verify actual pinned SDK system allocator lifetime reuse
         shell: bash
         run: |
@@ -173,6 +185,12 @@ jobs:
           set -euo pipefail
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined bo/coop/room_network/test_room_original_post_frame_contract.cpp -o "$RUNNER_TEMP/test_post_original_world_frame"
           "$RUNNER_TEMP/test_post_original_world_frame"
+      - name: Original local frame continuity candidate and gap telemetry (synthetic)
+        shell: bash
+        run: |
+          set -euo pipefail
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined -fno-omit-frame-pointer bo/coop/room_network/test_room_original_frame_continuity_contract.cpp -o "$RUNNER_TEMP/test_original_frame_continuity"
+          "$RUNNER_TEMP/test_original_frame_continuity"
       - name: Original host TLS peer pad ports 1-3 (read-only, no game)
         shell: bash
         run: |

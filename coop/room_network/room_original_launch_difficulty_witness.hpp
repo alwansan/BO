@@ -5,6 +5,7 @@
 // game writes. Never auto prepare the story, READY, COMMIT, or call a loader.
 #pragma once
 #include "coop/room_original_launch_difficulty_contract.hpp"
+#include "coop/room_original_frame_continuity_contract.hpp"
 #include "coop/room_world_tick.hpp"
 #include "kernel/coop_stage_resource_contract.hpp"
 #include "coop/room_original_mission_field_hint.hpp"
@@ -14,6 +15,7 @@
 #include <cstdint>
 namespace blackcoop {
 inline uint32_t ObserveOriginalLaunchDifficulty() noexcept{
+    OriginalLocalFrameGapTrace().LifecycleBoundary(); // shadow diagnostic only
     // Source proof: pinned Black-Android cheats.cpp kDifficulty=0x2014C,
     // layout.h kGame=0x2D45F0. This field is not mission/stage selection.
     // New original launch attempt invalidates all previous observed files.

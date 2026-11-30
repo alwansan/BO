@@ -435,6 +435,7 @@ def prepare(root: pathlib.Path):
     for camera_header in ('room_original_world_camera_frame.hpp', 'room_original_world_camera_witness.hpp'):
         pending['src/coop/' + camera_header] = (HERE / 'room_network' / camera_header).read_text(encoding='utf-8')
     pending['src/coop/room_original_post_frame_contract.hpp'] = (HERE / 'room_network/room_original_post_frame_contract.hpp').read_text(encoding='utf-8')
+    pending['src/coop/room_original_frame_continuity_contract.hpp'] = (HERE / 'room_network/room_original_frame_continuity_contract.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_host_multi_actor_lanes.hpp'] = (HERE / 'room_network/room_original_host_multi_actor_lanes.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_host_setup_tick.hpp'] = (HERE / 'room_network/room_original_host_setup_tick.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_guest_canonical_source_barrier.hpp'] = (HERE / 'room_network/room_original_guest_canonical_source_barrier.hpp').read_text(encoding='utf-8')
@@ -675,6 +676,7 @@ void CoopRouteOriginalSetupModel(X86Context& ctx, uint8_t*) {
 // its player2 after vanilla 1F1080, not inside a frontend/menu callback.
 X86_EXTERN_FUNC(__imp__sub_001F1080);
 X86_FUNC(sub_001F1080) {
+    blackcoop::OriginalLocalFrameGapTrace().Enter(); // shadow callback count, not lifetime proof
     __imp__sub_001F1080(ctx,base); // original gameplay MUST execute once
     blackcoop::ObserveOriginalPostWorldFrame(ctx);
 }

@@ -6,6 +6,7 @@
 #pragma once
 #include "core/log.h"
 #include "coop/room_original_eye_contract.hpp"
+#include "coop/room_original_frame_continuity_contract.hpp"
 #include "coop/room_nonfrontend_original_player.hpp"
 #include "coop/room_world_tick.hpp"
 #include "kernel/coop_stage_resource_contract.hpp"
@@ -127,6 +128,26 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     if(running&&game&&state&&state!=game+layout::kFrontEnd&&identityReadable&&coreEpisode&&
        coreStream.episode==coreEpisode&&coreLevel==coreStream.level&&coreStage==coreStream.stage)
         resourceScene={coreEpisode,world,coreLevel,coreStage};
+    // Shadow only: classify the gap between the exact eye-side observations
+    // and original world-frame callbacks on this thread. Never feed the gate.
+    const auto frameGap=OriginalLocalFrameGapTrace().Eye(
+        {resourceScene.episode,resourceScene.world,resourceScene.level,resourceScene.stage},at);
+    if(frameGap.report){
+        const unsigned key=(frameGap.gapBucket<<9)|(frameGap.entryBucket<<7)|
+                           (frameGap.postBucket<<5)|frameGap.faults;
+        static std::atomic<unsigned> lastGapKey{UINT32_MAX};
+        static std::atomic<unsigned> gapReports{0};
+        if(lastGapKey.exchange(key,std::memory_order_relaxed)!=key){
+            unsigned count=gapReports.load(std::memory_order_relaxed);
+            while(count<16u){
+                if(gapReports.compare_exchange_weak(count,count+1u,std::memory_order_relaxed)){
+                    LOGR("OriginalFrameGap gap=%u entry=%u post=%u faults=%u",
+                         frameGap.gapBucket,frameGap.entryBucket,frameGap.postBucket,frameGap.faults);
+                    break;
+                }
+            }
+        }
+    }
     static OriginalStageResourceSceneEvidence resourceEvidence;
     OriginalStageSceneContinuityDiagnostic continuityDiagnostic{};
     const bool paired=resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic);

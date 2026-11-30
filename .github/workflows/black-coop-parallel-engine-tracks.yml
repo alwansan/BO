@@ -18,6 +18,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /coop/
       - name: Test independent original co-op source contract
         shell: bash
         run: |
@@ -40,6 +45,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /coop/
       - name: Test independent original co-op source contract
         shell: bash
         run: |
@@ -61,6 +71,11 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /coop/
       - name: Test independent original co-op source contract
         shell: bash
         run: |

@@ -1,0 +1,65 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "repository": "alwansan/BO",
+  "branch": "experiment/black-coop",
+  "base": "5656cc1b876c69b371bcb987c2b0c93d3044d817",
+  "predecessor": {
+    "apkRun": 46245843405,
+    "apkConclusion": "success",
+    "dualRun": 46247006864,
+    "dualConclusion": "success",
+    "bothSceneCommit": false,
+    "sharedGameplayVerified": false,
+    "continuityReason": 1,
+    "deltaBucket": 4
+  },
+  "local": {
+    "compiler": "g++ 14.2.0",
+    "command": "g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined -fno-omit-frame-pointer coop/room_network/test_room_original_frame_continuity_contract.cpp -o /tmp/bo-frame-continuity-test",
+    "run": "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1 UBSAN_OPTIONS=halt_on_error=1 /tmp/bo-frame-continuity-test",
+    "exitCode": 0,
+    "scenarios": 10,
+    "marker": "ORIGINAL_FRAME_CONTINUITY_CONTRACT_PASS scenarios=10 SYNTHETIC_LIFETIME_AND_FRAME_INPUTS SHADOW_ONLY_NO_READY",
+    "files": [
+      {
+        "path": "coop/room_network/room_original_frame_continuity_contract.hpp",
+        "blob": "48bbb010eaa8f40e1800d46111d9b18c4148ca73",
+        "sha256": "0646bd123a20b9a9ece8a9a69f9921d5c03d290ddd8835073a418e5c6f9287e3"
+      },
+      {
+        "path": "coop/room_network/test_room_original_frame_continuity_contract.cpp",
+        "blob": "31891e0498559524347c653fc677faa05e906757",
+        "sha256": "5c78dd8df1798bd0aa0b4a967281bc4a4905c35b9d5ae1e34994b03d144a744d"
+      }
+    ],
+    "gitClone": "blocked by DNS; exact tested file blobs matched GitHub objects; not a full local checkout"
+  },
+  "harness": {
+    "run": 46270458120,
+    "job": 141369983215,
+    "conclusion": "failure",
+    "testsRun": 106,
+    "errors": 2,
+    "cause": "hard-coded /tmp/opencode absent on runner",
+    "originalEngine": "skipped",
+    "modified": false
+  },
+  "guards": {
+    "wallClock350msUnchanged": true,
+    "networkFreshnessUnchanged": true,
+    "productionFrameContinuityActivated": false,
+    "shadowOnly": true,
+    "actualLifetimeCoverageProven": false,
+    "readyCommitProven": false,
+    "sharedGameplayProven": false,
+    "assetWorkflowsDispatched": false
+  },
+  "ciExpected": [
+    "black-coop-room-network-preflight.yml",
+    "black-coop-parallel-engine-tracks.yml",
+    "black-coop-android-source-units.yml",
+    "black-coop-probe.yml"
+  ],
+  "ciAtPreparation": "not yet pushed; no CI outcome claimed"
+}

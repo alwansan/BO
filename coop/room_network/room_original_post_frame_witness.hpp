@@ -3,6 +3,9 @@
 // 2-player runtime). Lifecycle observations and scoped objective replication.
 #pragma once
 #include "coop/room_original_post_frame_contract.hpp"
+#include "coop/room_original_frame_continuity_contract.hpp"
+#include "coop/room_original_streaming_stage_contract.hpp"
+#include "kernel/coop_stage_resource_contract.hpp"
 #include "coop/room_original_host_multi_actor_lanes.hpp"
 #include "coop/room_original_host_setup_tick.hpp"
 #include "coop/room_original_guest_canonical_source_barrier.hpp"
@@ -390,6 +393,7 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(ownerAt,4u)||
     !OriginalGuestSpanCommitted(physicsAt,4u)||
     !OriginalGuestSpanCommitted(npcAt,4u)){
+   OriginalLocalFrameGapTrace().Post({});
    gate.Reset();return;
  }
  OriginalPostFrameSample s{};
@@ -399,12 +403,26 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(s.owner,0x16C0u)||
     !OriginalGuestSpanCommitted(s.physics,0x2974u)||
     !OriginalGuestSpanCommitted(s.npcPool,0x8540u)){
+   OriginalLocalFrameGapTrace().Post({});
    gate.Reset();return;
  }
  s.corePhase=kernel::R32(s.world+0x5AE0u);
  s.unloadPhase=kernel::R32(s.world+0x5AE4u);
  s.localKind=kernel::R32(s.world+0x30u+0xC4u);
  s.localVtable=kernel::R32(s.world+0x30u); // exact ORIGINAL P1 identity
+ // Count the observed post callback even if it is unqualified. Matching
+ // scope is a diagnostic correlation, NOT evidence of allocation lifetime.
+ OriginalFrameSceneScope postScope{};
+ if(IsOriginalWorldRunning(s.corePhase,s.unloadPhase)&&s.localKind==2u&&
+    s.localVtable==0x0028CFE0u){
+   const auto episode=g_originalStageFileOpen.ActiveEpisode();
+   const auto stream=g_originalStreamingStageHints.ForCorrelatedEpisode(episode);
+   const OriginalUnitMembershipMemory memory;
+   const int level=memory.Read8(s.world+0x5AECu),stage=memory.Read8(s.world+0x5AEDu);
+   if(episode&&stream.episode==episode&&stream.level==level&&stream.stage==stage)
+     postScope={episode,s.world,level,stage};
+ }
+ OriginalLocalFrameGapTrace().Post(postScope);
  const bool stableFrame=gate.Observe(s,true);
  if(stableFrame){
    const bool hasUnitMembership=HasOriginalWorldUnitMembership(OriginalUnitMembershipMemory{},s.world);
