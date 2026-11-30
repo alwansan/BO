@@ -1,10 +1,10 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from typed_sound_vector_runtime import FIELDS,PREFIX,V2_FIELDS,V2_PREFIX,summarize
+from typed_sound_vector_runtime import FIELDS,PREFIX,V2_FIELDS,V2_PREFIX,V3_FIELDS,V3_PREFIX,summarize
 
 
 def report(version=1,**changes):
-    fields,prefix=(V2_FIELDS,V2_PREFIX) if version==2 else (FIELDS,PREFIX)
+    fields,prefix={1:(FIELDS,PREFIX),2:(V2_FIELDS,V2_PREFIX),3:(V3_FIELDS,V3_PREFIX)}[version]
     values={name:0 for name in fields}
     values.update(initialized=1,modelFree=37)
     values.update(changes)
@@ -31,6 +31,22 @@ class TypedRuntimeTest(unittest.TestCase):
         self.assertFalse(new["typed"]["p2OwnershipProven"])
         with self.assertRaises(ValueError):
             summarize(report()+report(version=2),0)
+
+    def test_v3_ownerless_clear_is_quarantined(self):
+        data=report(version=3,modelFree=34,unknownWordCleared=1,
+                    typedWordClearWithoutOwner=1,untrackedWordCleared=1,quarantinedSlots=3)
+        data+=f"BO_ANDROID_PRIVATE_TYPED_SOUND_REJECTION 1 {0xBA65D} 15\n"
+        result=summarize(data,0)
+        self.assertEqual(result["typedSchema"],3)
+        self.assertEqual(result["typed"]["quarantinedSlots"],3)
+        self.assertFalse(result["typed"]["p2OwnershipProven"])
+        self.assertEqual(result["typedRejectionReasons"][0]["reason"],"unprovenRetirement")
+        for invalid in (report(version=3,quarantinedSlots=1),
+                        report(version=3,modelFree=36,quarantinedSlots=2,unknownWordCleared=2),
+                        report(version=3,p2OwnershipProven=1),
+                        data+report(version=2)):
+            with self.assertRaises(ValueError):
+                summarize(invalid,0)
 
     def test_rejection_reconciliation(self):
         text=report(rejected=1)

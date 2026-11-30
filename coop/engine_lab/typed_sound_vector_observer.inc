@@ -18,14 +18,15 @@ struct TypedSoundRead {
 };
 void PrintTypedSound() {
     const auto r=TypedSoundAudit().Snapshot();
-    std::printf("BO_ANDROID_PRIVATE_TYPED_SOUND_V2 %u %u",r.initialized,r.unknownAcquired);
+    std::printf("BO_ANDROID_PRIVATE_TYPED_SOUND_V3 %u %u",r.initialized,r.unknownAcquired);
     for(unsigned k=1;k<=4;++k) std::printf(" %u",r.acquired[k]);
     for(unsigned k=1;k<=4;++k) std::printf(" %u",r.published[k]);
     for(unsigned k=1;k<=4;++k) std::printf(" %u",r.wordCleared[k]);
     for(unsigned k=1;k<=4;++k) std::printf(" %u",r.retired[k]);
-    std::printf(" %u %u %u %u %u %u %u %u 0 0 0\n",r.releaseThenDifferentOwnerAddress,
+    std::printf(" %u %u %u %u %u %u %u %u %u %u %u %u 0 0 0\n",r.releaseThenDifferentOwnerAddress,
         r.crossKindReuse,r.rejected,r.ambiguous,r.readFailures,r.resourceChanges,
-        r.modelFree,r.unknownHeld);
+        r.modelFree,r.unknownHeld,r.unknownWordCleared,r.typedWordClearWithoutOwner,
+        r.untrackedWordCleared,r.quarantinedSlots);
     std::fflush(stdout);
 }
 void PrivateTypedSoundInitialization(unsigned phase,unsigned epoch,uint32_t root,
@@ -87,6 +88,10 @@ void PrivateTypedSoundSite(unsigned site,unsigned phase,const X86Context& ctx) n
             e.op=Op::Publish; e.kind=Kind::Pool12; e.owner=ctx.ebp;
             e.record=ctx.edi; e.slot=ctx.eax;
             break;
+        case 0xBA65D: case 0xBBBCD:
+            e.op=Op::FullWordClear; e.slot=ctx.esi; break;
+        case 0xB9C4E:
+            e.op=Op::TimedWordClear; e.slot=ctx.esi; break;
         case 0x148197: case 0x14819E:
             e.op=site==0x148197?Op::WordClear:Op::RecordClear; e.kind=Kind::Pool12;
             e.owner=ctx.esi; e.record=ctx.ebp; e.slot=ctx.edi;

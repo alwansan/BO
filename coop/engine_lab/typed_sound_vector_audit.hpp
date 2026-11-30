@@ -6,11 +6,12 @@
 #include <thread>
 namespace typed_sound_vector {
 enum class Kind : unsigned { Unknown=0, Vector84=1, Vector144=2, Vector14C=3, Pool12=4 };
-enum class Op : unsigned { Acquire, Publish, WordClear, RecordClear };
+enum class Op : unsigned { Acquire, Publish, WordClear, RecordClear, FullWordClear, TimedWordClear };
 enum Reason : unsigned {
     Epoch=1, SlotBound=2, Resource=3, OwnerRecordBound=4, Read=5,
     Pair=6, Flags=7, MissingRelease=8, OwnerMismatch=9, RecordValue=10,
-    MissingPublication=11, MissingWordClear=12, UnknownOwner=13, Bound=14
+    MissingPublication=11, MissingWordClear=12, UnknownOwner=13, Bound=14,
+    UnprovenRetirement=15
 };
 struct Event {
     unsigned site=0; Op op=Op::Acquire; Kind kind=Kind::Unknown;
@@ -20,10 +21,11 @@ struct Stats {
     unsigned initialized=0,unknownAcquired=0,rejected=0,ambiguous=0;
     unsigned readFailures=0,resourceChanges=0,modelFree=0,unknownHeld=0;
     unsigned releaseThenDifferentOwnerAddress=0,crossKindReuse=0,lastSite=0,lastReason=0;
+    unsigned unknownWordCleared=0,typedWordClearWithoutOwner=0,untrackedWordCleared=0,quarantinedSlots=0;
     std::array<unsigned,5> acquired{},published{},wordCleared{},retired{};
 };
 class Audit {
-    enum State : unsigned { Free, Reserved, Published, Clearing, Unattributed };
+    enum State : unsigned { Free, Reserved, Published, Clearing, Unattributed, Quarantined };
     struct Slot {
         State state=Free; Kind kind=Kind::Unknown,lastKind=Kind::Unknown;
         unsigned owner=0,lastOwner=0; uint32_t record=0;
@@ -114,14 +116,16 @@ public:
             }
         }
         const bool unknown=e.kind==Kind::Unknown;
+        const bool ownerlessClear=e.op==Op::FullWordClear || e.op==Op::TimedWordClear;
+        if(ownerlessClear && (!unknown || e.owner || e.record)) { Fail(e.site,UnknownOwner); return; }
         unsigned owner=0;
         if(!unknown) {
             if(!RecordBound(io,e)) { Fail(e.site,OwnerRecordBound); return; }
             owner=OwnerId(e.kind,e.owner);
             if(!owner) { Fail(e.site,Bound); return; }
-        } else if(e.op!=Op::Acquire) { Fail(e.site,UnknownOwner); return; }
+        } else if(e.op!=Op::Acquire && !ownerlessClear) { Fail(e.site,UnknownOwner); return; }
         uint32_t value=0;
-        if(e.op==Op::Acquire || e.op==Op::WordClear) {
+        if(e.op==Op::Acquire || e.op==Op::WordClear || ownerlessClear) {
             if(!Word(io,e.slot+0x30,value)) { Fail(e.site,Read); return; }
         } else if(!R32(io,e.record,value)) { Fail(e.site,Read); return; }
         if(!phase) {
@@ -143,6 +147,19 @@ public:
         }
         auto& slot=slots_[index];
         const unsigned kind=unsigned(e.kind);
+        if(ownerlessClear) {
+            const uint32_t expected=e.op==Op::FullWordClear?0u:(before.before&0xFFFCu);
+            if(value!=expected) { Fail(e.site,Flags); return; }
+            if(!(before.before&1u) || slot.state==Quarantined) return;
+            // The original word changed, but no matching owner-record clear was
+            // observed. Never turn this into Free or an attributed retirement.
+            if(slot.state==Unattributed) ++stats_.unknownWordCleared;
+            else if(slot.state==Free) ++stats_.untrackedWordCleared;
+            else ++stats_.typedWordClearWithoutOwner;
+            slot.state=Quarantined;
+            return;
+        }
+        if(slot.state==Quarantined) { Fail(e.site,UnprovenRetirement); return; }
         if(e.op==Op::Acquire) {
             if((before.before&1u) || value!=(before.before|1u)) { Fail(e.site,Flags); return; }
             if(slot.state!=Free) { Fail(e.site,MissingRelease); return; }
@@ -183,6 +200,7 @@ public:
         for(const auto& slot:slots_) {
             result.modelFree+=ready_ && slot.state==Free;
             result.unknownHeld+=slot.state==Unattributed;
+            result.quarantinedSlots+=slot.state==Quarantined;
         }
         return result;
     }

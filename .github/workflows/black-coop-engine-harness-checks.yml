@@ -33,3 +33,5 @@ jobs:
           "$RUNNER_TEMP/unit-observer-test"
           c++ -std=c++20 -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined -fno-omit-frame-pointer coop/engine_lab/test_typed_sound_vector.cpp -o "$RUNNER_TEMP/typed-sound-test"
           "$RUNNER_TEMP/typed-sound-test"
+          c++ -std=c++20 -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined -fno-omit-frame-pointer coop/engine_lab/test_typed_sound_vector_wrapper.cpp -o "$RUNNER_TEMP/typed-sound-wrapper-test"
+          "$RUNNER_TEMP/typed-sound-wrapper-test"

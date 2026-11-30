@@ -28,7 +28,9 @@ int main() {
     io.data[pool+0x344]=4; io.data[poolRecord]=0;
     Audit audit; audit.Begin(1,root,manager); audit.Initialized(true,io);
     auto pair=[&](Event e,uint32_t before,uint32_t after) {
-        const uint32_t at=e.op==Op::Acquire||e.op==Op::WordClear?e.slot+0x30:e.record;
+        const bool word=e.op==Op::Acquire||e.op==Op::WordClear||
+            e.op==Op::FullWordClear||e.op==Op::TimedWordClear;
+        const uint32_t at=word?e.slot+0x30:e.record;
         io.data[at]=before; audit.Observe(e,0,io);
         io.data[at]=after; audit.Observe(e,1,io);
     };
@@ -80,6 +82,28 @@ int main() {
     pair({5,Op::Acquire,Kind::Pool12,root,pool,poolRecord+12,other},0,1);
     assert(audit.Snapshot().lastReason==MissingRelease);
     assert(audit.Snapshot().unknownHeld==1);
+    // Exact ownerless clear is distinct from a missing observation, but cannot retire a record.
+    const auto beforeClear=audit.Snapshot();
+    pair({0xBA65D,Op::FullWordClear,Kind::Unknown,root,0,0,other},1,0);
+    s=audit.Snapshot();
+    assert(s.unknownHeld==0 && s.unknownWordCleared==1 && s.quarantinedSlots==1);
+    assert(s.modelFree==beforeClear.modelFree && s.retired==beforeClear.retired);
+    pair({5,Op::Acquire,Kind::Pool12,root,pool,poolRecord+12,other},0,1);
+    assert(audit.Snapshot().lastReason==UnprovenRetirement);
+    // A timed original word clear on an attributed slot cannot masquerade as its owner release.
+    pair({0xB9C4E,Op::TimedWordClear,Kind::Unknown,root,0,0,third},0xA7,0xA4);
+    s=audit.Snapshot();
+    assert(s.typedWordClearWithoutOwner==1 && s.quarantinedSlots==2);
+    pair({7,Op::RecordClear,Kind::Vector144,root,secondOwner,secondOwner+0x144,third},third,0);
+    assert(audit.Snapshot().lastReason==UnprovenRetirement);
+    // A reserved word unknown to the model is never counted as an available slot.
+    const uint32_t fourth=slot+3*0x54;
+    pair({0xBBBCD,Op::FullWordClear,Kind::Unknown,root,0,0,fourth},1,1);
+    assert(audit.Snapshot().lastReason==Flags && audit.Snapshot().quarantinedSlots==2);
+    pair({0xBBBCD,Op::FullWordClear,Kind::Unknown,root,0,0,fourth},1,0);
+    s=audit.Snapshot();
+    assert(s.untrackedWordCleared==1 && s.quarantinedSlots==3);
+    assert(s.retired==beforeClear.retired && s.crossKindReuse==beforeClear.crossKindReuse);
     // +4 is a valid vector word but is not a 12-byte pool record.
     pair({6,Op::Publish,Kind::Pool12,root,pool,poolRecord+4,slot},0,slot);
     assert(audit.Snapshot().lastReason==OwnerRecordBound);

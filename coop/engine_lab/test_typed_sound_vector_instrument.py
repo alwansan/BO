@@ -32,6 +32,14 @@ class TypedInstrumentTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_abi([TEXT.replace(BODY,"changed\n")],{"00123456":(HASH,"00123400")})
 
+    def test_ownerless_clear_uses_previously_reviewed_anchors(self):
+        from sound_transition_instrument import SPEC as base
+        from typed_sound_vector_instrument import SPEC as typed, OWNERLESS_CLEAR_SITES, UNITS
+        self.assertEqual(set(OWNERLESS_CLEAR_SITES),{"000BA65D","000BBBCD","000B9C4E"})
+        for site in OWNERLESS_CLEAR_SITES:
+            self.assertEqual(typed[site],base[site])
+        self.assertIn("x86_recomp.20.cpp",UNITS)
+
     def test_init_patch_and_observer_context_immutability(self):
         text=("    if(ticket) PrivateSoundTransitionInitialization(0,ticket,root,manager,nullptr);\n"
               "        PrivateSoundTransitionInitialization(1,ticket,after,manager,&transitionReport);\n")

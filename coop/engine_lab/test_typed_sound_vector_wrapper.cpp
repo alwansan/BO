@@ -54,5 +54,21 @@ int main() {
     call(0x1525A3,0,reserve); memory[slot+0x30]=1; call(0x1525A3,1,reserve);
     const auto s=TypedSoundAudit().Snapshot();
     assert(s.retired[1]==1 && s.acquired[4]==1 && s.crossKindReuse==1 && !s.rejected);
+    const uint32_t other=slot+0x54, third=slot+2*0x54, fourth=slot+3*0x54;
+    helper.esi=0x54; memory[0x9008]=0x1000; // unclassified caller; no invented owner.
+    call(0xBA6DC,0,helper); memory[other+0x30]=1; call(0xBA6DC,1,helper);
+    X86Context generic{}; generic.esi=other;
+    call(0xBA65D,0,generic); memory[other+0x30]=0; call(0xBA65D,1,generic);
+    generic.esi=slot;
+    call(0xB9C4E,0,generic); memory[slot+0x30]=0; call(0xB9C4E,1,generic);
+    generic.esi=third; memory[third+0x30]=1;
+    call(0xBBBCD,0,generic); memory[third+0x30]=0; call(0xBBBCD,1,generic);
+    const auto q=TypedSoundAudit().Snapshot();
+    assert(q.unknownWordCleared==1 && q.typedWordClearWithoutOwner==1 &&
+           q.untrackedWordCleared==1 && q.quarantinedSlots==3 && !q.rejected);
+    assert(q.retired==s.retired && q.modelFree+2==s.modelFree);
+    generic.esi=fourth; // no reservation bit: no evidence of retirement or quarantine.
+    call(0xBBBCD,0,generic); call(0xBBBCD,1,generic);
+    assert(TypedSoundAudit().Snapshot().quarantinedSlots==3);
     std::puts("TYPED_SOUND_VECTOR_WRAPPER_PASS");
 }

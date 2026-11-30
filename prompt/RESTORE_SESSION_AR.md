@@ -1,3 +1,11 @@
+## ابدأ هنا — Chat Work66: مسح الحجز غير المنسوب، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، دردشة Business فقط، لا Work/Codex. الرأس الأساسي `826bd8e3374675e76962c179fa8f4c4734150d89` مطابق؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-ownerless-sound-clear.md) ثم STATE/PLAN_AR. لا force push أو تعديل AI/أصول/حفظ/منظور أو نشر أسرار.
+- السابق 46448096015/job141950843994 و46448095958 success، 107/107 Python وC++ ASan/UBSan. الجديد: typed V3 يستخدم exact source anchors للـfull/timed clear من Work65F؛ الخانة Quarantined وليس Free، دون مالك أو retire/reuse. لا تعميم على 31 مجهولة أو pool12 التاريخية. CI الجديد pending، checkout DNS blocked، لا اختبار محرك أصلي.
+- التالي: تحقق من markers C++ ledger/wrapper وPython، ثم دليل أصلي مأذون على clear/caller/record/lifetime؛ أو إثبات ordinal/lifetime/paired V2 عبر teardown/reuse وفعل host مستقل. لا 350ms/30 samples/TTL change أو guest writer أو هاتف جزئي. 46247006864 غرفة/Start/resources فقط.
+
+---
+
 ## ابدأ هنا — Chat Work66: تصحيح معنى ملكية الصوت، 2026-11-30
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، دردشة Business عادية فقط، لا Work/Codex. افحص HEAD والفرق واحفظ المحلي؛ لا force push أو تعديل main/AI/أصول/حفظ/POV أو نشر أسرار/سجلات خاصة. الأساس `ec2212a3291d847ce17962ca8dd77570c888f3ff`. [التسليم](../memory/sessions/2026-11-30_chat-work66-sound-owner-address.md) ثم STATE وPLAN_AR.

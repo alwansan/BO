@@ -1,3 +1,9 @@
+## Chat Work66 — مسح الحجز بدون إثبات اعتزال المالك، 2026-11-30
+
+1. [التسليم](sessions/2026-11-30_chat-work66-ownerless-sound-clear.md). تحقق من CI الجديد. السابق 46448096015/46448095958 ناجح 107/107.
+2. V3 typed audit يغطي exact full/timed clears المصدرية؛ الخانة معزولة لا Free أو retired أو reuse. لا إعادة تفسير 31 مجهولة أو Pool12 من اختبار اصطناعي.
+3. بعد CI، مطلوب دليل فعلي مأذون لمواقع clear وربط caller/record retirement أو ordinal/lifetime/paired V2 وhost-origin event مستقل. لا تغيير gates أو 350ms ولا هاتف جزئي.
+
 ## Chat بعد Work66 — فصل عنوان مالك الصوت عن نوع السجل، 2026-11-30
 
 1. CI الجديد 46448096015/job141950843994 و46448095958 ناجحان على 257f92ccc91e4a82f333ebdaeb51549e7ba6854a؛ 107/107 Python وTYPED_SOUND_VECTOR_AUDIT_PASS. [التسليم](sessions/2026-11-30_chat-work66-sound-owner-address.md). CI الدفعة السابقة 4/4 وعلامات TLS الأربع مثبتة.
