@@ -1,0 +1,141 @@
+{
+  "run": 46347608932,
+  "job": 141613490009,
+  "sourceRevision": "c0d37d1952ed66d7e5d2baaacd7c78d4554f58ee",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "clean_stock_avds_only",
+    "expectedImage": "system-images;android-35;google_apis;x86_64",
+    "roles": {
+      "host": {
+        "serial": "emulator-5554",
+        "bootWaitSeconds": 63.641,
+        "abi": {
+          "primaryAbi": "x86_64",
+          "abiList": [
+            "x86_64",
+            "arm64-v8a"
+          ],
+          "kernelMachine": "x86_64",
+          "nativeBridge": "libndk_translation.so",
+          "nativeArmVerified": false,
+          "nativeX86_64Verified": true
+        },
+        "graphics": {
+          "surfaceFlingerGles": "GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)",
+          "glesReported": true,
+          "vulkanAdvertisedFeatures": [
+            "feature:android.hardware.vulkan.compute",
+            "feature:android.hardware.vulkan.level=1",
+            "feature:android.hardware.vulkan.version=4206592"
+          ],
+          "vulkanEnumeration": "physical_devices_enumerated",
+          "vulkanDrawVerified": false
+        },
+        "timing": {
+          "pollCount": 8,
+          "heartbeatCount": 45,
+          "observedPollHz": 2.692,
+          "maxAdbRttMs": 385,
+          "maxDeviceHeartbeatGapMs": 500,
+          "deliberateObserverPause": true,
+          "gaps": [
+            {
+              "hostObservationGapMs": 1400,
+              "guestPollIntervalMs": 1390,
+              "deviceShellHeartbeatCovered": true
+            }
+          ],
+          "deviceShellProgressDuringLongObserverGap": true,
+          "engineSignalAvailable": false,
+          "engineContinuityProven": false
+        },
+        "foregroundDiagnostic": {
+          "launchStatusOk": false,
+          "launchSettingsComponent": true
+        }
+      },
+      "guest": {
+        "serial": "emulator-5556",
+        "bootWaitSeconds": 61.634,
+        "abi": {
+          "primaryAbi": "x86_64",
+          "abiList": [
+            "x86_64",
+            "arm64-v8a"
+          ],
+          "kernelMachine": "x86_64",
+          "nativeBridge": "libndk_translation.so",
+          "nativeArmVerified": false,
+          "nativeX86_64Verified": true
+        },
+        "graphics": {
+          "surfaceFlingerGles": "GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)",
+          "glesReported": true,
+          "vulkanAdvertisedFeatures": [
+            "feature:android.hardware.vulkan.compute",
+            "feature:android.hardware.vulkan.level=1",
+            "feature:android.hardware.vulkan.version=4206592"
+          ],
+          "vulkanEnumeration": "physical_devices_enumerated",
+          "vulkanDrawVerified": false
+        },
+        "timing": {
+          "pollCount": 8,
+          "heartbeatCount": 45,
+          "observedPollHz": 2.692,
+          "maxAdbRttMs": 259,
+          "maxDeviceHeartbeatGapMs": 400,
+          "deliberateObserverPause": true,
+          "gaps": [
+            {
+              "hostObservationGapMs": 1400,
+              "guestPollIntervalMs": 1340,
+              "deviceShellHeartbeatCovered": false
+            }
+          ],
+          "deviceShellProgressDuringLongObserverGap": false,
+          "engineSignalAvailable": false,
+          "engineContinuityProven": false
+        },
+        "foregroundDiagnostic": {
+          "launchStatusOk": true,
+          "launchSettingsComponent": true,
+          "observations": 19,
+          "resumedMarkerCount": 2,
+          "focusMarkerCount": 0,
+          "resumedCategory": "settings",
+          "focusCategory": "other_or_missing",
+          "settingsConfirmed": false
+        }
+      }
+    },
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "readyCommitProven": false,
+    "sharedGameplayVerified": false,
+    "success": false,
+    "hostKvmApiVersion": 12,
+    "emulatorAccelerationUsable": true,
+    "twoDistinctOnlineSerials": true,
+    "distinctScreenshotDigests": null,
+    "observationErrors": [
+      {
+        "role": "host",
+        "stage": "screenshotMetrics",
+        "type": "RuntimeError",
+        "reason": "stock settings activity did not start"
+      },
+      {
+        "role": "guest",
+        "stage": "screenshotMetrics",
+        "type": "RuntimeError",
+        "reason": "stock settings foreground not independently confirmed"
+      }
+    ],
+    "failureStage": "pair_observations",
+    "failureType": "RuntimeError",
+    "failureReason": "one or more independent stock observations failed"
+  }
+}

@@ -127,6 +127,10 @@ def self_test():
     assert not foreground_state(" mLastResumedActivity=ActivityRecord{3 u0 com.android.settings/.Settings}",focus)["settingsConfirmed"]
     assert not foreground_state(settings," mCurrentFocus=Window{4 u0 other.com.android.settings/.Other}")["settingsConfirmed"]
     assert foreground_state(settings," mFocusedWindow=Window{4 u0 com.android.permissioncontroller/.PermissionActivity}")["focusCategory"]=="permission"
+    assert not foreground_state(settings," mFocusedApp=ActivityRecord{3 u0 com.android.settings/.Settings} ")["settingsConfirmed"]
+    assert not foreground_state(settings,focus+"\n mCurrentFocus=Window{4 u0 com.android.systemui/.LockScreen}")["settingsConfirmed"]
+    assert not foreground_state(settings+"\n ResumedActivity: ActivityRecord{5 u0 com.android.systemui/.LockScreen}",focus)["settingsConfirmed"]
+    assert foreground_state(settings,focus+"\n mCurrentFocus=Window{6 u0 com.android.settings/.Settings}")["settingsConfirmed"]
     print("STOCK_LAB_SELF_TEST_PASS")
 
 def wait_boot(serial):
@@ -172,28 +176,45 @@ def graphics(serial):
             "vulkanAdvertisedFeatures":vk,"vulkanEnumeration":query,"vulkanDrawVerified":False}
 
 def foreground_state(activities, windows):
-    """Only bounded categories/booleans; never return raw dumps."""
-    resumed = [l for l in activities.splitlines()
-               if re.search(r"(?:^|\s)(?:topResumedActivity|mResumedActivity|ResumedActivity)\s*[:=]",l,re.I)]
-    focus = [l for l in windows.splitlines()
-             if re.search(r"(?:^|\s)(?:mCurrentFocus|mFocusedWindow)\s*[:=]",l,re.I)]
-    def pkg(lines,name):
-        return any(re.search(r"(?<![\w.])"+re.escape(name)+r"/",l) for l in lines)
-    def category(lines):
-        if pkg(lines,"com.android.settings"):
+    """Bounded categories; never return raw dumps or accept a stale marker."""
+    resumed=[l for l in activities.splitlines()
+             if re.search(r"(?:^|\s)(?:topResumedActivity|mResumedActivity|ResumedActivity)\s*[:=]",l,re.I)]
+    # Prefer the current-focus marker. A focused app is not a focused window.
+    focus=[l for l in windows.splitlines() if re.search(r"(?:^|\s)mCurrentFocus\s*[:=]",l,re.I)]
+    if not focus:
+        focus=[l for l in windows.splitlines() if re.search(r"(?:^|\s)mFocusedWindow\s*[:=]",l,re.I)]
+    def line_category(line):
+        match=re.search(r"(?<![\w.])([a-zA-Z][\w]*(?:\.[\w]+)+)/[\w.$]+",line)
+        package=match.group(1) if match else ""
+        if package=="com.android.settings":
             return "settings"
-        if any(pkg(lines,n) for n in ("com.google.android.setupwizard","com.android.provision")):
+        if package in ("com.google.android.setupwizard","com.android.provision"):
             return "setup"
-        if any(pkg(lines,n) for n in ("com.google.android.permissioncontroller","com.android.permissioncontroller")):
+        if package in ("com.google.android.permissioncontroller","com.android.permissioncontroller"):
             return "permission"
-        if any(pkg(lines,n) for n in ("com.google.android.apps.nexuslauncher","com.android.launcher3")):
+        if package in ("com.google.android.apps.nexuslauncher","com.android.launcher3"):
             return "launcher"
-        if pkg(lines,"com.android.systemui"):
+        if package=="com.android.systemui":
             return "systemui"
         return "other_or_missing"
+    def category(lines):
+        cats={line_category(l) for l in lines}
+        return next(iter(cats)) if len(cats)==1 else ("ambiguous" if cats else "other_or_missing")
     state={"resumedMarkerCount":len(resumed),"focusMarkerCount":len(focus),
            "resumedCategory":category(resumed),"focusCategory":category(focus)}
     state["settingsConfirmed"]=state["resumedCategory"]=="settings" and state["focusCategory"]=="settings"
+    return state
+
+def read_foreground(serial):
+    activities=adb(serial,"shell","dumpsys","activity","activities",timeout=8)
+    # Android 35's "windows" selector omits display-level current focus.
+    windows=adb(serial,"shell","dumpsys","window","displays",timeout=8)
+    state=foreground_state(activities,windows)
+    state["windowQuery"]="displays"
+    if state["focusMarkerCount"]==0:
+        windows=adb(serial,"shell","dumpsys","window",timeout=12)
+        state=foreground_state(activities,windows)
+        state["windowQuery"]="full"
     return state
 
 def screenshot(serial,action,diagnostic):
@@ -202,30 +223,27 @@ def screenshot(serial,action,diagnostic):
     adb(serial,"shell","settings","put","system","screen_off_timeout","600000")
     adb(serial,"shell","input","keyevent","KEYCODE_WAKEUP")
     adb(serial,"shell","wm","dismiss-keyguard")
-    launched=adb(serial,"shell","am","start","-W","-a",action,"-p","com.android.settings",timeout=30)
-    diagnostic["launchStatusOk"]="Status: ok" in launched
-    diagnostic["launchSettingsComponent"]="com.android.settings/" in launched
-    if not diagnostic["launchStatusOk"] or not diagnostic["launchSettingsComponent"]:
-        raise RuntimeError("stock settings activity did not start")
-    deadline=time.monotonic()+18
-    observations=0
+    # Only on disposable stock AVDs: start a fresh Settings activity.
+    adb(serial,"shell","am","force-stop","com.android.settings")
+    launched=adb(serial,"shell","am","start","--user","0","-a",action,"-p","com.android.settings",timeout=15)
+    diagnostic["launchRequestAcknowledged"]="Starting: Intent" in launched
+    diagnostic["launchExplicitError"]=bool(re.search(r"(?:^|\n)\s*(?:Error:|Exception|SecurityException)",launched))
+    # Non-waiting launch is not activity evidence; the independent foreground gate decides.
+    if not diagnostic["launchRequestAcknowledged"] or diagnostic["launchExplicitError"]:
+        raise RuntimeError("stock settings launch request not acknowledged")
+    deadline=time.monotonic()+25
     diagnostic["observations"]=0
     while time.monotonic()<deadline:
-        activities=adb(serial,"shell","dumpsys","activity","activities",timeout=8)
-        windows=adb(serial,"shell","dumpsys","window","windows",timeout=8)
-        state=foreground_state(activities,windows)
-        observations+=1
+        state=read_foreground(serial)
         diagnostic.update(state)
-        diagnostic["observations"]=observations
+        diagnostic["observations"]+=1
         if state["settingsConfirmed"]:
             break
         time.sleep(0.5)
     else:
         raise RuntimeError("stock settings foreground not independently confirmed")
     blob=adb(serial,"exec-out","screencap","-p",timeout=20,binary=True)
-    # Re-check after capture to avoid accepting a transient foreground switch.
-    after=foreground_state(adb(serial,"shell","dumpsys","activity","activities",timeout=8),
-                           adb(serial,"shell","dumpsys","window","windows",timeout=8))
+    after=read_foreground(serial)
     diagnostic["afterCapture"]=after
     if not after["settingsConfirmed"]:
         raise RuntimeError("stock settings foreground changed during capture")
