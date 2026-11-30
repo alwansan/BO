@@ -1,0 +1,105 @@
+# Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+import json
+import subprocess
+import unittest
+from scene_gap_summary import Snapshot, capture_snapshot, summarize_interval, summarize_pair
+
+BOOT = b"11111111-2222-3333-4444-555555555555"
+ID = (b"123", b"456", BOOT)
+V2 = b"OriginalSceneGapV2 gap=4 entry=3 post=2 faults=0 skips=66 boundaries=0 backing=1"
+
+
+def row(n, message, pid=b"123"):
+    return b"11-30 12:00:00.%03d " % n + pid + b" 200 I BLACK   : " + message
+
+
+def snap(*rows, identity=ID):
+    return Snapshot(identity, rows)
+
+
+class SceneGapTests(unittest.TestCase):
+    def setUp(self):
+        self.anchor = row(1, b"unrelated private text 123.45.67.89")
+        self.before = snap(self.anchor)
+
+    def test_only_after_anchor_and_roles_separate(self):
+        before = snap(row(0, V2), self.anchor)
+        host = snap(row(0, V2), self.anchor, row(2, V2), row(3, V2))
+        guest = snap(self.anchor, row(4, V2.replace(b"entry=3", b"entry=0")))
+        result = summarize_pair(before, host, self.before, guest)
+        self.assertTrue(result["both_have_reports"])
+        self.assertEqual(result["host"]["report_count"], 2)
+        self.assertEqual(result["host"]["reports"][0]["count"], 2)
+        self.assertEqual(result["guest"]["reports"][0]["entry"], 0)
+        self.assertFalse(result["shared_gameplay_verified"])
+        encoded = json.dumps(result)
+        for private in ("123.45.67.89", "11111111-2222", "12:00:00", "private text"):
+            self.assertNotIn(private, encoded)
+
+    def test_rotated_old_rows_with_unique_suffix(self):
+        a = tuple(row(i, b"anchor") for i in range(1, 7))
+        result = summarize_interval(snap(*a), snap(*a[2:], row(8, V2)))
+        self.assertEqual(result["report_count"], 1)
+
+    def test_missing_or_ambiguous_anchor(self):
+        for after in (snap(row(2, V2)), snap(self.anchor, self.anchor, row(2, V2))):
+            self.assertEqual(summarize_interval(self.before, after)["status"], "anchor_unavailable")
+
+    def test_restart_and_unavailable(self):
+        for ident in ((b"124", ID[1], ID[2]), (ID[0], b"457", ID[2]), (ID[0], ID[1], b"other boot")):
+            self.assertEqual(summarize_interval(self.before, snap(self.anchor, identity=ident))["status"], "process_changed")
+        self.assertEqual(summarize_interval(None, self.before)["status"], "snapshot_unavailable")
+
+    def test_legacy_and_unrelated_text_are_not_v2(self):
+        after = snap(self.anchor, row(2, b"OriginalFrameGap gap=4 entry=3 post=3 faults=0"),
+                     row(3, b"unrelated " + V2))
+        self.assertEqual(summarize_interval(self.before, after)["status"], "no_v2_marker_observed")
+
+    def test_bad_marker_never_partially_exports(self):
+        for invalid in (V2+b" private", V2.replace(b"gap=4", b"gap=2"),
+                        V2.replace(b"skips=66", b"skips=128"), V2.replace(b"backing=1", b"backing=4"),
+                        V2.replace(b"boundaries=0", b"boundaries=8"), V2.replace(b"gap=4", b"gap=0"),
+                        V2.replace(b"faults=0", b"faults=32"), V2.replace(b"post=2", b"post=-1"),
+                        V2.replace(b"entry=3", b"entry=03")):
+            report = summarize_interval(self.before, snap(self.anchor, row(2, V2), row(3, invalid)))
+            self.assertEqual(report, {"status": "invalid_marker", "reports": [], "report_count": 0})
+
+    def test_cap_and_clock_rollback(self):
+        valid = V2.replace(b"gap=4", b"gap=0").replace(b"faults=0", b"faults=8")
+        self.assertEqual(summarize_interval(self.before, snap(self.anchor, row(2, valid)))["report_count"], 1)
+        self.assertEqual(summarize_interval(self.before, snap(self.anchor, *(row(i, V2) for i in range(2, 19))))["status"], "marker_limit_exceeded")
+
+    def test_capture_checks_identity_before_and_after_and_filters(self):
+        calls = []
+        def read(*args):
+            calls.append(args)
+            if args[1] == "pidof": return b"123\n"
+            if args[-1].endswith("/stat"):
+                return b"123 (a tricky ) name) S " + b"0 "*18 + b"456 0\n"
+            if args[-1].endswith("boot_id"): return BOOT
+            return self.anchor + b"\n" + row(2, V2, b"999") + b"\n"
+        result = capture_snapshot(read, "test.app")
+        self.assertEqual(result.identity, ID)
+        self.assertEqual(result.rows, (self.anchor,))
+        self.assertEqual(sum(c[1] == "pidof" for c in calls), 2)
+        self.assertIn(("logcat", "-b", "main", "-d", "-v", "threadtime", "--pid=123", "BLACK:I", "*:S"), calls)
+        self.assertFalse(any("-c" in c for c in calls))
+
+    def test_capture_fails_closed_on_invalid_process_or_read_failure(self):
+        self.assertIsNone(capture_snapshot(lambda *a: b"123 124", "test.app"))
+        def error(*args): raise subprocess.CalledProcessError(1, args)
+        self.assertIsNone(capture_snapshot(error, "test.app"))
+        calls = 0
+        def restart(*args):
+            nonlocal calls
+            if args[1] == "pidof":
+                calls += 1
+                return b"123" if calls == 1 else b"124"
+            if args[-1].endswith("/stat"): return b"123 (app) S " + b"0 "*18 + b"456 0"
+            if args[-1].endswith("boot_id"): return BOOT
+            return self.anchor
+        self.assertIsNone(capture_snapshot(restart, "test.app"))
+
+
+if __name__ == "__main__":
+    unittest.main()

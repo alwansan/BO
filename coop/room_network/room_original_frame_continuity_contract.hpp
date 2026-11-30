@@ -83,15 +83,24 @@ public:
 // correlation; if callbacks migrate, zero means no callbacks on THIS thread.
 struct OriginalFrameGapDiagnostic {
     bool report=false;
-    unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0;
+    unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0, skips=0;
+};
+// Missing eye-path sample reasons observed on this same thread. A bit is
+// negative diagnostic evidence only, never a lifetime or readiness token.
+enum class OriginalEyeSkip : unsigned {
+    NoPlayer=1u, Throttle=2u, Contended=4u, Eye=8u,
+    Body=16u, ForwardSpan=32u, Yaw=64u
 };
 class OriginalFrameGapTrace final {
     OriginalFrameSceneScope prior_{};
     uint64_t eyeAt_=0;
-    unsigned entries_=0, posts_=0, faults_=0;
+    unsigned entries_=0, posts_=0, faults_=0, skips_=0;
     static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
 public:
     void Enter() noexcept { if(eyeAt_ && entries_<30u) ++entries_; }
+    void EyeSkipped(OriginalEyeSkip reason) noexcept {
+        if(eyeAt_) skips_|=static_cast<unsigned>(reason);
+    }
     // A witnessed launch/stream boundary is evidence AGAINST uninterrupted
     // lifetime. Absence of such a marker is not proof of complete coverage.
     void LifecycleBoundary() noexcept { if(eyeAt_) faults_|=16u; }
@@ -105,7 +114,7 @@ public:
         OriginalFrameGapDiagnostic out{};
         if(eyeAt_){
             out.entryBucket=Bucket(entries_);out.postBucket=Bucket(posts_);
-            out.faults=faults_;
+            out.faults=faults_;out.skips=skips_;
             if(!scope.Exact() || scope!=prior_) out.faults|=4u;
             if(at<eyeAt_ || !at){out.report=true;out.faults|=8u;}
             else {
@@ -114,7 +123,7 @@ public:
                 out.report=delta>350u;
             }
         }
-        prior_=scope;eyeAt_=scope.Exact()?at:0;entries_=posts_=faults_=0;
+        prior_=scope;eyeAt_=scope.Exact()?at:0;entries_=posts_=faults_=skips_=0;
         return out;
     }
 };

@@ -107,5 +107,29 @@ int main(){
         trace.LifecycleBoundary();a=trace.Eye(changed,8600);
         assert(a.report&&a.entryBucket==0&&a.postBucket==0&&a.faults==16);
     }
-    std::cout<<"ORIGINAL_FRAME_CONTINUITY_CONTRACT_PASS scenarios=10 SYNTHETIC_LIFETIME_AND_FRAME_INPUTS SHADOW_ONLY_NO_READY\n";
+    // Every early eye exit is classified only within an existing exact
+    // observation interval; successful/invalid endpoints reset the bits.
+    {
+        OriginalFrameGapTrace trace;const auto scope=P(1).scene;
+        trace.EyeSkipped(OriginalEyeSkip::NoPlayer); // no seed
+        assert(!trace.Eye(scope,100).report);
+        trace.EyeSkipped(OriginalEyeSkip::Throttle);
+        trace.EyeSkipped(OriginalEyeSkip::Contended);
+        trace.EyeSkipped(OriginalEyeSkip::Eye);
+        trace.EyeSkipped(OriginalEyeSkip::Body);
+        trace.EyeSkipped(OriginalEyeSkip::ForwardSpan);
+        trace.EyeSkipped(OriginalEyeSkip::Yaw);
+        trace.Post(scope);
+        auto a=trace.Eye(scope,1301);
+        assert(a.report&&a.gapBucket==4&&a.skips==126u&&a.postBucket==1);
+        trace.EyeSkipped(OriginalEyeSkip::NoPlayer);
+        a=trace.Eye(scope,1401);assert(!a.report&&a.skips==1u);
+        a=trace.Eye(scope,2602);assert(a.report&&a.skips==0u);
+        trace.EyeSkipped(OriginalEyeSkip::Eye);
+        a=trace.Eye({},3803);assert(a.report&&a.skips==8u&&(a.faults&4u));
+        trace.EyeSkipped(OriginalEyeSkip::Yaw);
+        assert(!trace.Eye(scope,5000).report);
+        a=trace.Eye(scope,6201);assert(a.report&&a.skips==0u);
+    }
+    std::cout<<"ORIGINAL_FRAME_CONTINUITY_CONTRACT_PASS scenarios=11 SYNTHETIC_LIFETIME_AND_FRAME_INPUTS SHADOW_ONLY_NO_READY\n";
 }

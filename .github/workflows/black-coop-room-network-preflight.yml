@@ -8,6 +8,10 @@ on:
       - 'coop/room_network_prepare_checks.py'
       - 'coop/room_network/**'
       - 'coop/lobby/**'
+      - 'coop/android_visual_lab/scene_gap_summary.py'
+      - 'coop/android_visual_lab/test_scene_gap_summary.py'
+      - 'coop/android_visual_lab/dual_runner.py'
+      - 'coop/android_visual_lab/test_dual_runner.py'
       - '.github/workflows/black-coop-room-network-preflight.yml'
   workflow_dispatch:
 permissions:
@@ -45,6 +49,10 @@ jobs:
           python3 -m unittest discover -s bo/coop -p room_network_prepare_checks.py -v
           python3 -m unittest discover -s bo/coop -p room_ui_prepare_checks.py -v
           echo 'ROOM_NET_STAGE_PASS: in-game Flash -> Android source transformation is atomic; NO game APK/gameplay claimed'
+      - name: Paired scene-gap summary synthetic privacy and integration fixtures
+        run: |
+          python3 -m unittest discover -s bo/coop/android_visual_lab -p test_scene_gap_summary.py -v
+          python3 -m unittest discover -s bo/coop/android_visual_lab -p test_dual_runner.py -v
       - name: Verify original objective source record encoding and lifetime guards
         run: |
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined \

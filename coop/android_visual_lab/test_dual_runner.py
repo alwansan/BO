@@ -1,10 +1,25 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
+from unittest.mock import patch
 import xml.etree.ElementTree as ET
-from dual_runner import bootstrap_pair_serially, paired_world_contracts, phrase_target, replace_local_test_address, room_menu_back_key
+from dual_runner import capture_scene_snapshot, bootstrap_pair_serially, paired_world_contracts, phrase_target, replace_local_test_address, room_menu_back_key
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_gap_collector_uses_checked_role_specific_adb(self):
+        class Device:
+            serial = "synthetic-guest"
+            package = "test.app"
+        def capture(read, package):
+            self.assertEqual(package, "test.app")
+            return read("shell", "pidof", package)
+        with patch("dual_runner.capture_snapshot", side_effect=capture), \
+             patch("dual_runner.subprocess.check_output", return_value=b"123") as adb:
+            self.assertEqual(capture_scene_snapshot(Device()), b"123")
+            adb.assert_called_once()
+            self.assertEqual(adb.call_args.args[0], ["adb", "-s", "synthetic-guest", "shell", "pidof", "test.app"])
+            self.assertEqual(adb.call_args.kwargs["timeout"], 10)
+
     def test_room_navigation_backs_only_from_exact_original_difficulty_page(self):
         text = "text\tconf\tleft\ttop\twidth\theight\nاختيار\t90\t1\t1\t10\t10\nمستوى\t90\t12\t1\t10\t10\nالصعوبة\t90\t24\t1\t10\t10\nعادي\t90\t40\t50\t20\t10\n"
         self.assertEqual(room_menu_back_key(text),

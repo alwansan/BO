@@ -13,6 +13,7 @@ from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
 from startup_policy import PostStartCinematicPolicy, cinematic_overlay, normal_difficulty_target
+from scene_gap_summary import capture_snapshot, summarize_pair
 
 
 def room_menu_back_key(tsv):
@@ -158,6 +159,15 @@ class Device:
         raise RuntimeError("Expected room phase not observed")
 
 
+def capture_scene_snapshot(device):
+    # Checked adb output is kept only in memory by this additional collector.
+    # No device log clearing, persistence or raw data in the safe summary.
+    def read(*args):
+        return subprocess.check_output(["adb", "-s", device.serial, *args],
+                                       stderr=subprocess.DEVNULL, timeout=10)
+    return capture_snapshot(read, device.package)
+
+
 def run(args):
     args.private.mkdir(parents=True, exist_ok=False)
     host = Device(args.host_serial, args.package, args.private / "host-pair")
@@ -167,6 +177,7 @@ def run(args):
                "error": None}
     installed = []
     event_texts = []
+    scene_before = [None, None]
     try:
         commands = forwarding_commands(host.serial, guest.serial)
         for device in (host, guest):
@@ -238,7 +249,10 @@ def run(args):
         labels = {n.get("text", "") for n in ET.fromstring(xml).iter("node")
                   if n.get("package") == args.package and n.get("text", "").startswith("START")
                   and n.get("enabled") == "true"}
-        if not labels or not host.xml_press(xml, labels):
+        if not labels:
+            raise RuntimeError("Host Start not enabled/visible")
+        scene_before = [capture_scene_snapshot(device) for device in (host, guest)]
+        if not host.xml_press(xml, labels):
             raise RuntimeError("Host Start not enabled/visible")
         summary["host_start_pressed"] = True
         cinematic_policies = [PostStartCinematicPolicy(), PostStartCinematicPolicy()]
@@ -262,6 +276,12 @@ def run(args):
         summary["error"] = type(error).__name__
         (args.private / "failure-stage.txt").write_text(str(error))
     finally:
+        # Only compare a pre-Start anchor with a final snapshot of that process.
+        # Missing/stale/ambiguous evidence cannot affect world acceptance.
+        scene_after = [capture_scene_snapshot(device) if summary["host_start_pressed"] and before is not None else None
+                       for device, before in zip((host, guest), scene_before)]
+        summary["scene_gap_diagnostic"] = summarize_pair(
+            scene_before[0], scene_after[0], scene_before[1], scene_after[1])
         for device in (host, guest):
             (device.private / "logcat.txt").write_bytes(device.adb("logcat", "-d", check=False))
             (device.private / "crash.txt").write_bytes(device.adb("logcat", "-d", "-b", "crash", check=False))

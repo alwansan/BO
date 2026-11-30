@@ -372,8 +372,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic)',eye)
             self.assertLess(eye.index('OriginalLocalFrameGapTrace().Eye('),
                             eye.index('resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic)'))
-            self.assertIn('LOGR("OriginalFrameGap gap=%u entry=%u post=%u faults=%u",',eye)
-            self.assertIn('LOGR("OriginalSceneLifetime boundaries=%u backing=%u",',eye)
+            self.assertIn('LOGR("OriginalSceneGapV2 gap=%u entry=%u post=%u faults=%u skips=%u boundaries=%u backing=%u",',eye)
+            self.assertIn('(frameGap.skips<<17)',eye)
+            early=eye.split('inline void ObserveOriginalPlayerEye(',1)[1].split('uint32_t game=',1)[0]
+            for cause in ('NoPlayer','Throttle','Contended','Eye','Body','ForwardSpan','Yaw'):
+                self.assertEqual(early.count('EyeSkipped(OriginalEyeSkip::'+cause+');return;'),1)
+            self.assertNotIn('OriginalSceneGapV2',early)
             self.assertIn('mem::CoopSystemAllocationGeneration(a,n)',eye)
             self.assertIn('mem::CoopContiguousAllocationGeneration(a,n)',eye)
             self.assertIn('if(OriginalObservedBoundaryFaults(boundaryBefore,boundaryAfter))backing={};',eye)
