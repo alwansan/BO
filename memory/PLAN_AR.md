@@ -1,3 +1,10 @@
+## Chat بعد Work66 — فجوات العين V2 والطرفين، 2026-11-30
+
+1. تحقق من رأس الفرع وCI للكود `f830e6eb2aed3bdab8ee7a91738090fcb42d80b4`؛ الدفعة السابقة 6/6. [التسليم](sessions/2026-11-30_chat-work66-paired-scene-gap-v2.md).
+2. اقرأ [التصميم](../docs/ORIGINAL_PAIRED_SCENE_GAP_V2_AR.md) و[الدليل](../memory/evidence/CHAT_WORK66_PAIRED_SCENE_GAP_V2_2026-11-30.json). اختبارات C++ ASan/UBSan frame11 وlifetime وPython9 ناجحة. سجل V2 موحد للفجوة والرفض وحدود العمر/backing، جامع paired محدود قبل Start إلى final لنفس العملية.
+3. اجمع فئات الطرفين في تشغيل مأذون فقط؛ لا نشر private logs/images. تحقق من صلاحيات قراءة process/logcat وanchor وبلوغ hook001EBD60؛ عدم ظهور marker ليس دليلاً على الاستمرار. لا طلب هاتف جزئي.
+4. أثبت ordinal كامل مستقل وعمر المشهد الحقيقي بما فيه إعادة الاستخدام داخل heap/arena؛ لا تمدد350ms أو 30 samples أو freshness الشبكة ولا تشغل detached continuity قبل البرهان. ثم P2/guest apply وفق Work66، ولا ادعاء قصة مشتركة قبل القبول.
+
 ## Chat بعد Work66 — رصد حدود عمر المشهد، 2026-11-30
 
 1. تحقق من HEAD وCI للكود `2c93f68c77b1983919dc5934e306434b1f6fcf2d`؛ فحوص الدفعة السابقة الأربعة ناجحة. اقرأ [التسليم](sessions/2026-11-30_chat-work66-scene-lifetime.md).

@@ -1,4 +1,40 @@
 {
+  "latestChatPairedSceneGapV2": {
+    "date": "2026-11-30",
+    "base": "c927d4249ed16acc302ab9070c094ca19979429d",
+    "sourceCommit": "f830e6eb2aed3bdab8ee7a91738090fcb42d80b4",
+    "document": "memory/sessions/2026-11-30_chat-work66-paired-scene-gap-v2.md",
+    "design": "docs/ORIGINAL_PAIRED_SCENE_GAP_V2_AR.md",
+    "evidence": "memory/evidence/CHAT_WORK66_PAIRED_SCENE_GAP_V2_2026-11-30.json",
+    "previousCI": {
+      "testedHead": "280c612bee08b41e149df2afd2bcd3535c75e9a0",
+      "completedSuccess": [
+        46345822994,
+        46345823000,
+        46345823119,
+        46345822992,
+        46345823019,
+        46345823008
+      ]
+    },
+    "local": {
+      "frameScenarioGroups": 11,
+      "lifetimeFixturePassed": true,
+      "pythonParserTests": 9,
+      "asanUbsanPassed": true,
+      "leakSanitizerEnabled": false
+    },
+    "marker": "OriginalSceneGapV2",
+    "scope": "same-thread early returns; paired process/boot/anchor-scoped aggregate; not readiness",
+    "actualPairedV2Observed": false,
+    "originalFrameOrdinalProven": false,
+    "originalObjectLifetimeProven": false,
+    "productionContinuityActivated": false,
+    "wallClock350msUnchanged": true,
+    "sharedGameplayVerified": false,
+    "ci": "pending; query actual source push runs",
+    "next": "Complete CI; authorized paired V2 runtime and independent ordinal/lifetime proof; no private logs or partial phone tests."
+  },
   "latestChatSceneLifetime": {
     "date": "2026-11-30",
     "base": "199499f5abdf702c724d351585202b743e786e92",
