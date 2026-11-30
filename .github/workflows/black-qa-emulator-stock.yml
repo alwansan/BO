@@ -4,6 +4,7 @@ on:
     branches: [qa/black-android-emulator]
     paths:
       - 'qa/black-android-emulator/stock_pair.py'
+      - 'qa/black-android-emulator/vulkan/**'
       - '.github/workflows/black-qa-emulator-stock.yml'
 permissions:
   contents: read
@@ -39,8 +40,17 @@ jobs:
           sdkmanager --install 'system-images;android-35;google_apis;x86_64'
           printf 'no\n' | avdmanager create avd --force --name black_qa_host --package 'system-images;android-35;google_apis;x86_64' --device pixel_2
           printf 'no\n' | avdmanager create avd --force --name black_qa_guest --package 'system-images;android-35;google_apis;x86_64' --device pixel_2
-      - name: Observe clean stock host and guest (no engine or APK)
-        run: python3 qa/black-android-emulator/stock_pair.py "$RUNNER_TEMP/black-stock-report/aggregate.json"
+      - name: Build public synthetic native Vulkan executable (no APK)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install 'ndk;27.2.12479018'
+          bash qa/black-android-emulator/vulkan/build.sh "$RUNNER_TEMP/black-vulkan"
+      - name: Observe stock pair and native Vulkan draw (no engine or APK)
+        shell: bash
+        run: |
+          export BLACK_QA_VULKAN_PROBE="$RUNNER_TEMP/black-vulkan/black-qa-vulkan"
+          python3 qa/black-android-emulator/stock_pair.py "$RUNNER_TEMP/black-stock-report/aggregate.json"
       - name: Retain only aggregate observations
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

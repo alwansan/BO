@@ -303,6 +303,46 @@ def timing(serial):
                     g["deviceShellHeartbeatCovered"] for g in gaps),
             "engineSignalAvailable":False,"engineContinuityProven":False}
 
+def vulkan_probe(serial,role,executable):
+    # Disposable AVD only. No package installation, no network inputs, no raw images.
+    remote=adb(serial,"shell","mktemp","-d","/data/local/tmp/black-qa-vk.XXXXXX")
+    if not re.fullmatch(r"/data/local/tmp/black-qa-vk\.[A-Za-z0-9]{6}",remote):
+        raise RuntimeError("unexpected disposable Vulkan directory")
+    try:
+        dest=remote+"/probe"
+        adb(serial,"push",str(executable),dest,timeout=20)
+        adb(serial,"shell","chmod","700",dest)
+        p=subprocess.run(["adb","-s",serial,"shell",dest,role],capture_output=True,timeout=45)
+        try:
+            result=json.loads(p.stdout.decode().strip())
+        except (ValueError,UnicodeError):
+            raise RuntimeError("Vulkan executable did not return bounded JSON")
+        keys={"role","stage","vkResult","apiVersion","width","height","trianglePixels","clearPixels",
+              "otherPixels","centerMatches","cornersClear","drawReadbackVerified"}
+        if not isinstance(result,dict) or set(result)!=keys or result["role"]!=role:
+            raise RuntimeError("unexpected Vulkan evidence schema or role")
+        # Whitelist all output rather than publishing arbitrary process strings.
+        stages={"init","instance","enumerate_count","physical_count","physical_alloc","enumerate_devices",
+                "graphics_queue_and_format","device","image","image_memory_type","image_memory","bind_image",
+                "image_view","readback_buffer","readback_memory_type","readback_memory","bind_readback",
+                "render_pass","framebuffer","vertex_shader","fragment_shader","pipeline_layout","graphics_pipeline",
+                "command_pool","command_buffer","begin_commands","end_commands","fence","submit","fence_wait",
+                "map_readback","invalidate_readback","pixel_oracle","pixel_oracle_pass"}
+        if result["stage"] not in stages or any(type(result[k]) is not int for k in
+                ("vkResult","apiVersion","width","height","trianglePixels","clearPixels","otherPixels")):
+            raise RuntimeError("invalid Vulkan stage or counters")
+        if any(type(result[k]) is not bool for k in ("centerMatches","cornersClear","drawReadbackVerified")):
+            raise RuntimeError("invalid Vulkan flags")
+        result["exitCode"]=p.returncode
+        result["verified"]=(p.returncode==0 and result["stage"]=="pixel_oracle_pass" and result["vkResult"]==0
+            and result["apiVersion"]>=4194304 and result["width"]==32 and result["height"]==32
+            and 260<=result["trianglePixels"]<=310
+            and result["trianglePixels"]+result["clearPixels"]==1024 and result["otherPixels"]==0
+            and result["centerMatches"] and result["cornersClear"] and result["drawReadbackVerified"])
+        return result
+    finally:
+        adb(serial,"shell","rm","-rf",remote,timeout=10)
+
 def main(path):
     report={"schema":1,"evidenceKind":"clean_stock_avds_only",
             "expectedImage":"system-images;android-35;google_apis;x86_64",
@@ -381,6 +421,20 @@ def main(path):
                         errors.append({"stage":"screenshot_pair","reason":"stock role screenshot digests identical"})
                 else:
                     report["distinctScreenshotDigests"]=None
+                executable=os.environ.get("BLACK_QA_VULKAN_PROBE")
+                report["vulkanDrawRequested"]=bool(executable)
+                if executable:
+                    executable=Path(executable)
+                    for role,(serial,name,port,action) in ROLES.items():
+                        observe(role,"vulkanDraw",lambda:vulkan_probe(serial,role,executable))
+                        result=report["roles"][role].get("vulkanDraw",{})
+                        if not result.get("verified",False):
+                            errors.append({"role":role,"stage":"vulkanDraw","reason":"draw/readback oracle not verified"})
+                        elif "graphics" in report["roles"][role]:
+                            report["roles"][role]["graphics"]["vulkanDrawVerified"]=True
+                    report["bothVulkanDrawsVerified"]=all(report["roles"][r].get("vulkanDraw",{}).get("verified",False) for r in ROLES)
+                else:
+                    report["bothVulkanDrawsVerified"]=False
                 report["observationErrors"]=errors
                 if errors:
                     raise RuntimeError("one or more independent stock observations failed")
