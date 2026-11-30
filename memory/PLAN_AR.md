@@ -2,7 +2,7 @@
 
 1. [التسليم](sessions/2026-11-30_chat-work66-host-part-precall-ticket.md). CI السابق على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298/46461769196/46461769252/46461769576 كلها completed success؛ job141999629147 سجّل ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS؛ job141999633810 جمع وحدات Android السبعة بنجاح في الوضعين. لا ربط/تشغيل لعبة.
 2. التقاط كامل تذكرة COMMIT قبل الأصل (session128/epoch/revision/token64/participants)، source/generation/prestate recheck بعد JNI، رفض اختلاف أي كلمة أو guest/stale/unready/foreign thread. TLS test same-host-episode rollover؛ sequence1 للتذكرة الجديدة.
-3. CI pending؛ تحقق OBJECT_EVENT_HOST_PRECALL_TICKET_PASS وAndroid units/source staging. لا تفعيل guest writer أو تعديل 350ms أو AI/الأصول/الحفظ/POV. لا أصل/هاتف جزئي؛ لا تزال host action وpaired lifetime وP2 attribution تحتاج دليلاً أصلياً.
+3. CI على a25cee3da2b325d2f412969582f1981a58a70a8e: 46464783713 in_progress؛ 46464783836 in_progress؛ 46464783474 in_progress؛ 46464783643 in_progress؛ 46464783699 in_progress؛ 46464783778 completed/success. تحقق OBJECT_EVENT_HOST_PRECALL_TICKET_PASS وAndroid units/source staging. لا تفعيل guest writer أو تعديل 350ms أو AI/الأصول/الحفظ/POV. لا أصل/هاتف جزئي؛ لا تزال host action وpaired lifetime وP2 attribution تحتاج دليلاً أصلياً.
 
 ## Chat Work66 — ربط حدث المضيف بحلقة المصدر قبل التحطيم، 2026-11-30
 

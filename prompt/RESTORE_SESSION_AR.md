@@ -2,7 +2,7 @@
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat فقط لا Work/Codex. الأساس `abc90d0ab712b13572c9fe3c6ba296d4be84d1d6`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-part-precall-ticket.md) ثم STATE/PLAN. لا force push/AI/أصول/حفظ/POV أو أسرار.
 - CI السابق على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298/46461769196/46461769252/46461769576 كلها completed success؛ job141999629147 سجّل ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS؛ job141999633810 جمع وحدات Android السبعة بنجاح في الوضعين. لا ربط/تشغيل لعبة.
-- الجديد: قبل original call التقاط التذكرة الملتزمة كاملة في تسع كلمات محلية ثم recheck prestate/generation/scene. Java يقارن expected تحت lock ويقدم التذكرة نفسها لـTLS؛ لا قبول تذكرة جديدة بدلاً من القديمة حتى نفس original episode. CI pending؛ تحقق OBJECT_EVENT_HOST_PRECALL_TICKET_PASS وsource/Android units. no guest writer أو wire/freshness changes.
+- الجديد: قبل original call التقاط التذكرة الملتزمة كاملة في تسع كلمات محلية ثم recheck prestate/generation/scene. Java يقارن expected تحت lock ويقدم التذكرة نفسها لـTLS؛ لا قبول تذكرة جديدة بدلاً من القديمة حتى نفس original episode. CI على a25cee3da2b325d2f412969582f1981a58a70a8e: 46464783713 in_progress؛ 46464783836 in_progress؛ 46464783474 in_progress؛ 46464783643 in_progress؛ 46464783699 in_progress؛ 46464783778 completed/success. تحقق OBJECT_EVENT_HOST_PRECALL_TICKET_PASS وsource/Android units. no guest writer أو wire/freshness changes.
 - لا تشغيل أصل أو إثبات host مستقل داخل اللعبة. المطلوب أصل مأذون وpaired ordinal/lifetime وP2 retirement؛ لا هاتف جزئي، 46247006864 غرفة/Start/resources فقط.
 
 ---
