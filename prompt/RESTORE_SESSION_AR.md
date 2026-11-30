@@ -1,3 +1,18 @@
+## ابدأ هنا — Chat بعد Work66: رصد دورة عمر المشهد، 2026-11-30
+
+**الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. افحص الرأس والفرق، واحفظ أي عمل محلي قبل التعديل؛ لا force push ولا تغيير main/CL/biso. حافظ على AI والأصول والحفظ والمنظور المحلي، ولا تنشر أسرارًا أو سجلات/صورًا/ملفات خاصة. راجع CI قبل كل دفع.
+
+- الأساس `199499f5abdf702c724d351585202b743e786e92`؛ commit المصدر `2c93f68c77b1983919dc5934e306434b1f6fcf2d`. استعلم عن HEAD الحي لأن التوثيق يتبعه. [تسليم الدفعة](../memory/sessions/2026-11-30_chat-work66-scene-lifetime.md)، [التصميم](../docs/ORIGINAL_SCENE_LIFETIME_CHAT_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_SCENE_LIFETIME_2026-11-30.json) ثم STATE وPLAN_AR. سجل Work66 السابق محفوظ أدناه.
+- الدفعة السابقة عند `a6c35ea7e64e2338fa348db2cf7c7c4483cbd198`: 46344679302، 46344679357، 46344679380، 46344679375 **كلها completed success**. APK46245843405 وdual46247006864 ما زالا آخر دليل تشغيل: HOST/JOIN/Start وقبول موارد فقط؛ لا READY/COMMIT ولا shared gameplay، فجوات >1s على الطرفين.
+- الجديد: رصد shadow لحدود original launch/stream/unload (00124CF0/001EDC90/001EBD60) عبر الخيوط؛ كل نداء أصلي مرة واحدة بسياقه دون كتابة أصلية. exact SDK AllocationSize + System/ContiguousGeneration للعنوان الأساسي والحجم الدقيق؛ backing فقط، لا إثبات عمر الكائن الداخلي. لا تعتبر callback أو مؤشراً أو مؤقت world ordinal. مصادقة المسار الجديد فعليًا في المحرك غير متحققة.
+- بجانب `OriginalFrameGap gap entry post faults` أضيف `OriginalSceneLifetime boundaries=%u backing=%u` (mask1 launch/2 stream/4 unload؛ backing0 unknown/1 equal exact backing/2 changed/3 invalid or changed scope). 16 report categories max. الصفر أو تطابق backing ليس دليل غياب teardown. العقد OriginalLocalFrameContinuity ما زال منفصلاً؛ 350ms/30 samples/network TTL ثابتة.
+- تحقق محلي g++14.2 ASan/UBSan exit0 للـlifetime fixture؛ LSan معطل. تطابقت blob IDs للملفين المحليين مع GitHub. تعذر clone المباشر DNS؛ لم يُختبر ربط أو تشغيل Android محليًا.
+- مختبر46270458120 فشل 2/106 لاختبارين يثبتان /tmp/opencode؛ صُححت TemporaryDirectory إلى default. private engine workflow الآن manual-only ويستدعي reusable harness مستقلًا asset-free؛ push يشغّل harness/sound audit المصدر فقط. APK يبقى manual-only؛ أضيف اسما header المراجعين للـallowlist الدقيقة. لا dispatch لأصول غير مأذونة.
+- CI المتوقع: source preflight، Android source units، parallel source، UDP، harness-only، sound audit. عند إعداد الكود نتائج هذه الدفعة لم تصدر؛ تحقق من runs الفعلية.
+- **التالي:** إغلاق CI، ثم إثبات ربط ووصول 001EBD60 وتجميع الفئات المأذون من تشغيل ثنائي. ابحث عن تغطية جميع حدود unload/reload وتدوير الكائن داخل arena، ومصدر ordinal أصلي مستقل؛ لا تفعل الاستمرارية في READY قبل الإثبات. تابع P2 وguest apply حسب Work66، بلا تجربة هاتف جزئية أو ادعاء قصة مشتركة.
+
+---
+
 ## ابدأ هنا — استئناف Chat بعد Work66، 2026-11-30
 
 - آخر فحص CI للرأس الذي حمل المصدر والاستعادة `a6c35ea7e64e2338fa348db2cf7c7c4483cbd198`: [46344679375](https://github.com/alwansan/BO/actions/runs/46344679375) success؛ [46344679357](https://github.com/alwansan/BO/actions/runs/46344679357) in_progress؛ [46344679302](https://github.com/alwansan/BO/actions/runs/46344679302) in_progress؛ [46344679380](https://github.com/alwansan/BO/actions/runs/46344679380) success؛ أربعة مسارات مصدرية فقط، لا APK/visual/original-engine. المصدر الذي تختبره هذه runs مثبت؛ تابع نتائجها قبل أي ادعاء اكتمال.

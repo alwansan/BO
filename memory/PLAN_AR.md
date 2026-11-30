@@ -1,3 +1,11 @@
+## Chat بعد Work66 — رصد حدود عمر المشهد، 2026-11-30
+
+1. تحقق من HEAD وCI للكود `2c93f68c77b1983919dc5934e306434b1f6fcf2d`؛ فحوص الدفعة السابقة الأربعة ناجحة. اقرأ [التسليم](sessions/2026-11-30_chat-work66-scene-lifetime.md).
+2. العقد shadow الجديد يراقب launch/stream/unload عبر الخيوط، وSDK exact backing عند العين. اقرأ [التصميم](../docs/ORIGINAL_SCENE_LIFETIME_CHAT_AR.md). لا proof من pointer أو backing ثابت أو غياب marker. حد350ms/30 samples ثابت.
+3. تحقق من harness المستقل بعد إصلاح tempfile، ومن source preflight وAndroid source units. لا dispatch للـprivate engine أو APK دون مدخلات مأذونة.
+4. تحقق من link/reachability لمسار 001EBD60 ثم قياس طرفين مأذون لفئات gap/entry/post/faults وboundaries/backing. أثبت عمر المشهد الأصلي والتفريغ/reload بما في ذلك reuse الداخلي، وordinal مستقل. العقد يبقى detached حتى الإثبات.
+5. تابع ملكية P2 وتطبيق فعل host مستقل والأهداف والحملة؛ لا تفعيل AI/guest writer أو تجربة هاتف جزئية.
+
 ## Chat بعد Work66 — 2026-11-30
 
 1. تحقق من رأس الفرع وCI للمصدر الجديد `505253059dda58b127a1ab629d4cbbe11b318199`، واقرأ [التسليم](sessions/2026-11-30_chat-work66-frame-continuity.md).
