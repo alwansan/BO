@@ -1,3 +1,8 @@
+## Chat Work66 — إصلاح توقع fixture لتجديد شهادة الحلقة نفسها، 2026-11-30
+
+على a25cee3da2b325d2f412969582f1981a58a70a8e: UDP/Parallel/Android units/Keystore نجحت؛ TLS46464783713/job142010380062 فشل assertion RoomObjectEventTlsTest.java:163 بعد OBJECT_EVENT_RELOAD_SCOPE_REJECTED؛ preflight46464783836/job142010382493 فشل OBJECTIVE_TLS_CHECK_FAIL في driver الذي يضم نفس الاختبار (السجل العام لا يظهر stack داخله). لم يظهر marker الجديد. السبب المؤكد في TLS: refresh الحلقة نفسها يحدث timestamp لكن يرجع false، والاختبار طلب true. لا تعديل لعقد الإنتاج.
+أصلح الاختبار فقط: assert false عند refresh same-episode مع إبقاء episode55، ورفض captured ticket بعد ABORT قبل PREPARE، ثم rollover إلى COMMIT جديد ورفض القديم وقبول الجديد sequence1. CI pending؛ تحقق marker OBJECT_EVENT_HOST_PRECALL_TICKET_PASS. لا تغيير production/350ms/30 samples/guest writer ولا اختبار هاتف أو أصول.
+
 ## Chat Work66 — التذكرة الكاملة قبل نداء تحطيم المضيف، 2026-11-30
 
 1. [التسليم](sessions/2026-11-30_chat-work66-host-part-precall-ticket.md). CI السابق على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298/46461769196/46461769252/46461769576 كلها completed success؛ job141999629147 سجّل ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS؛ job141999633810 جمع وحدات Android السبعة بنجاح في الوضعين. لا ربط/تشغيل لعبة.

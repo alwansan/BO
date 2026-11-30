@@ -1,3 +1,12 @@
+## ابدأ هنا — Chat Work66: إصلاح اختبار تذكرة المضيف، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `6e30052a9e555129f2dd9ef859441cf9a66f5e23`، تحقق من الرأس. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-part-precall-ticket.md) ثم STATE/PLAN.
+- على a25cee3da2b325d2f412969582f1981a58a70a8e: UDP/Parallel/Android units/Keystore نجحت؛ TLS46464783713/job142010380062 فشل assertion RoomObjectEventTlsTest.java:163 بعد OBJECT_EVENT_RELOAD_SCOPE_REJECTED؛ preflight46464783836/job142010382493 فشل OBJECTIVE_TLS_CHECK_FAIL في driver الذي يضم نفس الاختبار (السجل العام لا يظهر stack داخله). لم يظهر marker الجديد. السبب المؤكد في TLS: refresh الحلقة نفسها يحدث timestamp لكن يرجع false، والاختبار طلب true. لا تعديل لعقد الإنتاج.
+- الجديد اختبار فقط: refresh نفس الحلقة يرجع false؛ رفض old ticket بعد ABORT ثم نفس الحلقة وCOMMIT جديد. CI pending، لا تعتبر marker الجديد ناجحاً حتى تحقق logs. لا checkout محلي وDNS فشل. لا تغيير production/guest writer/350ms/30 samples/TTL أو AI/الأصول/الحفظ/POV. لا هاتف جزئي/force push.
+- التالي أغلق CI، ثم أصل مستقل مأذون وpaired ordinal/lifetime وP2 attribution/retirement؛ آخر BLACK ثنائي46247006864 غرفة/Start/resources فقط.
+
+---
+
 ## ابدأ هنا — Chat Work66: تذكرة حدث المضيف قبل الأصل، 2026-11-30
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat فقط لا Work/Codex. الأساس `abc90d0ab712b13572c9fe3c6ba296d4be84d1d6`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-part-precall-ticket.md) ثم STATE/PLAN. لا force push/AI/أصول/حفظ/POV أو أسرار.

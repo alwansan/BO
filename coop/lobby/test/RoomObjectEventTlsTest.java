@@ -159,9 +159,11 @@ public final class RoomObjectEventTlsTest {
          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
      // A new host ticket and fresh original attestation, not a same-ticket
      // refresh, reopen the synthetic source bridge. Old sequence 3 is gone.
-     // Keep the host original episode unchanged to isolate ticket rollover.
-     yes(host.observeOriginalStageIdentityFromGameThread(55,0,1));
+     // Same-episode refresh renews freshness but returns false: it is not
+     // a newly observed original scene. Keep that episode to isolate rollover.
+     yes(!host.observeOriginalStageIdentityFromGameThread(55,0,1));
      yes(host.captureOriginalHostPropTicketFromGameThread(55,0,1).length==0);
+     yes(!host.offerScopedOriginalHostPropDepletionFromGameThread(captured,55,0,1,key,1,2,3,health));
      RoomStoryWire.Ticket next=host.prepareStoryFromGameThread(0,1,ticket.sceneEpoch+1);
      until(()->next.same(guest.storyStatus().ticket));
      yes(guest.observeOriginalStageIdentityFromGameThread(63,0,1));
