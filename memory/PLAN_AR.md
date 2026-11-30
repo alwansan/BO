@@ -1,6 +1,6 @@
 ## Chat بعد Work66 — فصل عنوان مالك الصوت عن نوع السجل، 2026-11-30
 
-1. تحقق من HEAD وCI الجديد؛ [التسليم](sessions/2026-11-30_chat-work66-sound-owner-address.md). CI الدفعة السابقة 4/4 وعلامات TLS الأربع مثبتة.
+1. CI الجديد 46448096015/job141950843994 و46448095958 ناجحان على 257f92ccc91e4a82f333ebdaeb51549e7ba6854a؛ 107/107 Python وTYPED_SOUND_VECTOR_AUDIT_PASS. [التسليم](sessions/2026-11-30_chat-work66-sound-owner-address.md). CI الدفعة السابقة 4/4 وعلامات TLS الأربع مثبتة.
 2. V2 audit يفصل اختلاف عنوان المالك عن crossKindReuse؛ schema1 القديم لا يثبت عنوانين مختلفين. افحص harness C++ وPython، ولا تعتبر أيًّا منهما ملكية P2.
 3. الأولوية الأصلية: إثبات ordinal/lifetime/paired V2 على BLACK مأذون؛ P2 attribution وretirement وفعل host مستقل. لا تغيير 350ms/30 samples/TTL أو تفعيل writer أو هاتف جزئي.
 

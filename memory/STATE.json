@@ -21,7 +21,29 @@
     "localCheckout": false,
     "localGitDnsBlocked": true,
     "localTestsExecuted": false,
-    "newCi": "pending verification",
+    "newCi": {
+      "testedHead": "257f92ccc91e4a82f333ebdaeb51549e7ba6854a",
+      "workflows": [
+        {
+          "id": 46448096015,
+          "status": "completed",
+          "conclusion": "success",
+          "job": 141950843994,
+          "pythonTests": 107,
+          "typedNativeMarker": "TYPED_SOUND_VECTOR_AUDIT_PASS",
+          "nativeSanitizers": [
+            "address",
+            "undefined"
+          ]
+        },
+        {
+          "id": 46448095958,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "scope": "asset-free harness and UDP; no original engine or P2 ownership"
+    },
     "p2OwnershipProven": false,
     "actualOriginalLifetimeProven": false,
     "actualPairedV2Observed": false,

@@ -11,3 +11,7 @@ CI على رأس الأدلة 86cbbc1da8731b87869eeadc0284a7aed03ba4bc: 46352224
 
 ## التالي
 تحقق من CI الجديد ومن marker TYPED_SOUND_VECTOR_AUDIT_PASS. إثبات P2 ما زال يحتاج attribution للحجوزات 31 المجهولة وrelease للـpool12 وroot/arena lifetime وreservation/restore/fire حقيقي. لا إعادة تفسير الأعداد القديمة كدليل P2، ولا تفعيل writer. دليل استمرارية المشهد الحقيقي وطرفا V2 وordinal/teardown/reuse ما زال محجوباً بدون مدخل مأذون. 46247006864 غرفة/Start/resources فقط. لا تمديد 350ms/30 samples/TTL؛ لا اختبار هاتف جزئي ولا تغيير AI/الأصول/الحفظ/POV.
+
+## نتيجة CI المرصودة بعد الدفع
+- رأس المصدر `257f92ccc91e4a82f333ebdaeb51549e7ba6854a`: [46448096015](https://github.com/alwansan/BO/actions/runs/46448096015)/job141950843994 completed success؛ سجل test_versioned_owner_address_metric ... ok، Ran 107 tests، OK، TYPED_SOUND_VECTOR_AUDIT_PASS. C++ شُغّل مع AddressSanitizer وUndefinedBehaviorSanitizer حسب workflow. [46448095958](https://github.com/alwansan/BO/actions/runs/46448095958) UDP completed success.
+- فحص قائمة runs لهذا الرأس أعاد مسارين فقط، كلاهما بلا أصول. لا تشغيل أصل أو دليل P2 أو لعب مشترك جديد. تصحيح المصدر موثق ومختبر على clean runner؛ لا تجربة محلية أو إعادة بناء APK.
