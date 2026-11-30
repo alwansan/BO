@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "evidenceKind": "deterministic_synthetic_only",
+  "testsPassed": 17,
+  "historicalSummary": {
+    "pairedRun": 46247006864,
+    "hostJoinStartAndResourcesAccepted": true,
+    "bothContinuityReason": 1,
+    "bothDeltaBucket": 4,
+    "bothGapsGreaterThanOneSecond": true,
+    "readyCommitProven": false,
+    "exactPollTimesAvailable": false,
+    "harnessRun": 46270458120,
+    "harnessJob": 141369983215,
+    "testsRun": 106,
+    "harnessErrors": 2,
+    "cause": "missing /tmp/opencode parent for TemporaryDirectory",
+    "originalEngineJob": "skipped"
+  },
+  "syntheticPair": {
+    "host": {
+      "role": "host",
+      "samples": 5,
+      "missedSlots": 12,
+      "suppressedWakeups": 0,
+      "observedSampleHz": 2.5,
+      "maxGapMs": 1300,
+      "gapsOver350Ms": 1,
+      "gapsOver1000Ms": 1,
+      "diagnosticGaps": 1,
+      "classes": {
+        "observer_gap_engine_progress": 1,
+        "engine_counter_stall_candidate": 0,
+        "engine_signal_missing": 0,
+        "device_or_observer_unknown": 0,
+        "epoch_changed": 0,
+        "counter_reset": 0
+      },
+      "continuityProven": false,
+      "sharedGameplayVerified": false
+    },
+    "guest": {
+      "role": "guest",
+      "samples": 6,
+      "missedSlots": 11,
+      "suppressedWakeups": 0,
+      "observedSampleHz": 3.125,
+      "maxGapMs": 1200,
+      "gapsOver350Ms": 1,
+      "gapsOver1000Ms": 1,
+      "diagnosticGaps": 1,
+      "classes": {
+        "observer_gap_engine_progress": 0,
+        "engine_counter_stall_candidate": 1,
+        "engine_signal_missing": 0,
+        "device_or_observer_unknown": 0,
+        "epoch_changed": 0,
+        "counter_reset": 0
+      },
+      "continuityProven": false,
+      "sharedGameplayVerified": false
+    }
+  },
+  "androidRuntimeVerified": false,
+  "abiMeasured": false,
+  "kvmMeasured": false,
+  "glesMeasured": false,
+  "vulkanMeasured": false,
+  "adbMeasured": false,
+  "screenshotsCaptured": false,
+  "readyCommitProven": false,
+  "sharedGameplayVerified": false
+}

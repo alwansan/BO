@@ -1,0 +1,32 @@
+name: BLACK isolated synthetic emulator timing
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/**'
+      - '.github/workflows/black-qa-emulator-synthetic.yml'
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator
+      - name: Reproduce synthetic evidence only
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          node qa/black-android-emulator/measure.mjs > "$work/report.json"
+          diff -u qa/black-android-emulator/synthetic-report.json "$work/report.json"
+          cat "$work/report.json"
