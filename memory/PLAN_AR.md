@@ -1,7 +1,7 @@
 ## Chat Work66 — P2: جرد مستدعي الحجز المجهول، 2026-11-30
 
 CI على 36490f5cc9c280ce3023a43b5e11e98cc9874a4d: 46467347014/46467347040/46467347209/46467347010 كلها completed success. job142019539188 وjob142019538734 سجلا OBJECT_EVENT_HOST_PRECALL_TICKET_PASS؛ preflight أيضاً ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وOBJECTIVE_TLS_CHECK_PASS وROOM_NET_JAVA_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS. synthetic/source only.
-V4 يقسم الحجوزات المجهولة حسب مستدعي BA6B0، لا حسب مالك تخميني؛ 0 غير مقروء/صفر، 1 غير مصنف، 2..65 ordinal من census الخاص المباشر. header اختياري خاص خارج repo، لا عناوين في الناتج المنشور. لا حل تاريخي لـ31 أو Pool12. CI pending؛ تحقق TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وTYPED_SOUND_VECTOR_AUDIT_PASS وWRAPPER_PASS؛ ثم census على أصل مأذون وV4 actual، أو دليل original ordinal/lifetime. لا هاتف جزئي أو guest writer أو توسعة 350ms.
+V4 يقسم الحجوزات المجهولة حسب مستدعي BA6B0، لا حسب مالك تخميني؛ 0 غير مقروء/صفر، 1 غير مصنف، 2..65 ordinal من census الخاص المباشر. header اختياري خاص خارج repo، لا عناوين في الناتج المنشور. لا حل تاريخي لـ31 أو Pool12. CI على 85b6f210e173851bce090109a33b06129d14d858: 46470783413 completed/success؛ 46470783156 completed/success؛ تحقق TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وTYPED_SOUND_VECTOR_AUDIT_PASS وWRAPPER_PASS؛ ثم census على أصل مأذون وV4 actual، أو دليل original ordinal/lifetime. لا هاتف جزئي أو guest writer أو توسعة 350ms.
 
 ## Chat Work66 — إصلاح توقع fixture لتجديد شهادة الحلقة نفسها، 2026-11-30
 
