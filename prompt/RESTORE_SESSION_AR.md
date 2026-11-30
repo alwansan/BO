@@ -1,5 +1,7 @@
 ## ابدأ هنا — Chat بعد Work66: قياس فجوات العين والطرفين V2، 2026-11-30
 
+- **CI الفعلي** على الرأس `b33e846519b6bfc30710e83f4ce71bcb1f542d68`: [46347475195](https://github.com/alwansan/BO/actions/runs/46347475195) success؛ [46347475044](https://github.com/alwansan/BO/actions/runs/46347475044) in_progress؛ [46347475002](https://github.com/alwansan/BO/actions/runs/46347475002) in_progress؛ [46347474963](https://github.com/alwansan/BO/actions/runs/46347474963) success؛ job141613070083: تجهيز المصدر واختبارات paired scene-gap/privacy/integration نجحتا. لا مسار APK أو محرك أو visual lab شُغّل. راجع النتائج غير المكتملة عند الاستئناف.
+
 **الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. زامن الرأس والفرق واحفظ المحلي أولًا؛ لا force push، main/CL/biso للقراءة فقط. لا تغير AI أو الأصول أو الحفظ أو المنظور المحلي. لا ترفع سجلات أو أصولاً أو صوراً خاصة أو مفاتيح؛ افحص CI قبل الدفع.
 
 - الأساس `c927d4249ed16acc302ab9070c094ca19979429d`، commit المصدر `f830e6eb2aed3bdab8ee7a91738090fcb42d80b4`. استعلم عن HEAD الحي لأن توثيق النتائج يتبعه. [التسليم](../memory/sessions/2026-11-30_chat-work66-paired-scene-gap-v2.md)، [التصميم](../docs/ORIGINAL_PAIRED_SCENE_GAP_V2_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_PAIRED_SCENE_GAP_V2_2026-11-30.json)، STATE وPLAN_AR. حافظ على تاريخ الدفعات.
