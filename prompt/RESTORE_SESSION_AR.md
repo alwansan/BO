@@ -2,7 +2,7 @@
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `5190b587596e93f2fa7a1f0f3eaf7146df8cc9d6`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-guest-part-progress-summary.md) ثم STATE/PLAN.
 - CI على 64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2: 46476185849/46476185981/46476185962/46476185893 completed success. job142050871940 سجل ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS؛ job142050871953 جمع7 وحدات بالوضعين. source/fixtures فقط.
-- الجديد تقرير فقط: fixtureProgress يقرأ markers المحدودة من Java الموجودة أصلاً، phase/state/count/commit، رفض malformed أو ambiguous، لا raw lines ولا تغيير acceptance. CI pending، تحقق harness/UDP. لا أصل أو تشغيل محلي: /tmp/opencode غير موجود وgit ls-remote DNS failed. المختبر b1c44ca read-only، synthetic لا BLACK pair جديد.
+- الجديد تقرير فقط: fixtureProgress يقرأ markers المحدودة من Java الموجودة أصلاً، phase/state/count/commit، رفض malformed أو ambiguous، لا raw lines ولا تغيير acceptance. CI على 33e25ab3a6fa0699c81169e1d8a221561e5bc90b: 46478849253 completed/success؛ 46478849254 completed/success؛ تحقق harness/UDP. لا أصل أو تشغيل محلي: /tmp/opencode غير موجود وgit ls-remote DNS failed. المختبر b1c44ca read-only، synthetic لا BLACK pair جديد.
 - أقرب تجربة ذات دليل جديد: classes fixture محدثة + المدخلات الأصلية المأذونة، bounded abort-before لمعرفة last phase (Work66 timeout/-9 بعد checkpoints1..4)، لا تكرار دون تشخيص، ثم host action مستقل. paired V2/ordinal/lifetime وP2 V4 actual/Pool12 release مفتوحة. لا تغيير READY/350ms/30 samples/TTL أو AI/الأصول/الحفظ/POV/guest writer، لا APK/ISO dispatch أو force push أو هاتف جزئي. 46247006864 غرفة/Start/resources فقط.
 
 ---
