@@ -30,3 +30,5 @@ jobs:
           node qa/black-android-emulator/measure.mjs > "$work/report.json"
           diff -u qa/black-android-emulator/synthetic-report.json "$work/report.json"
           cat "$work/report.json"
+      - name: Verify archived lab evidence and scope boundaries
+        run: node qa/black-android-emulator/verify_evidence.mjs

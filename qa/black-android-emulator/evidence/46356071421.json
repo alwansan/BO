@@ -1,0 +1,59 @@
+{
+  "run": 46356071421,
+  "job": 141640339544,
+  "sourceRevision": "7c1abd71972800389291f4778f952ae3eb25897e",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "public_native_arm_host_feasibility",
+    "hostMachine": "aarch64",
+    "runnerArch": "ARM64",
+    "nativeLinuxArmCpu": {
+      "elfMachine": 183,
+      "oracles": {
+        "host": {
+          "role": "host",
+          "compiledArch": "aarch64",
+          "pointerBytes": 8,
+          "iterations": 4096,
+          "checksum": 4142101520
+        },
+        "guest": {
+          "role": "guest",
+          "compiledArch": "aarch64",
+          "pointerBytes": 8,
+          "iterations": 4096,
+          "checksum": 2425424578
+        }
+      },
+      "verified": true
+    },
+    "kvm": {
+      "characterDevice": false,
+      "openReadWrite": false,
+      "apiVersion": null,
+      "emptyVmCreated": false,
+      "errno": 2,
+      "outcome": "missing_kvm_device"
+    },
+    "emulator": {
+      "installed": false,
+      "elfMachine": null,
+      "nativeAarch64Elf": false,
+      "adbInstalled": false,
+      "sdkmanagerInstalled": false,
+      "avdmanagerInstalled": false,
+      "accelerationUsable": false
+    },
+    "androidGuest": {
+      "attempted": false,
+      "nativeArmAndroidBootVerified": false,
+      "nativeArmAndroidUserspaceVerified": false,
+      "vulkanDrawVerified": false,
+      "outcome": "blocked_by_kvm"
+    },
+    "gameApkBuilt": false,
+    "privateAssetsUsed": false,
+    "sharedGameplayVerified": false,
+    "probeCompleted": true
+  }
+}

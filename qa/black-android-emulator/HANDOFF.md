@@ -1,0 +1,26 @@
+# BLACK emulator lab — handoff to co-op team (2026-11-30)
+
+**Available, optional, independent.** Work only on `qa/black-android-emulator` here. Main team may use or ignore the lab, with or without this assistant. Do not merge the lab as a dependency or infer readiness of the game.
+
+| Evidence | Run | What is established |
+|---|---|---|
+| Earlier actual BLACK pair | [46247006864](https://github.com/alwansan/BO/actions/runs/46247006864) | HOST/JOIN/Start and resources; >1 s observation gaps; no READY/COMMIT |
+| Harness failure | [46270458120](https://github.com/alwansan/BO/actions/runs/46270458120/job/141369983215) | Missing temp parent, not engine failure |
+| Synthetic scheduler | [46343988357](https://github.com/alwansan/BO/actions/runs/46343988357) | 17 deterministic controls |
+| Stock Android pair | [46349480266](https://github.com/alwansan/BO/actions/runs/46349480266/job/141619443654) | KVM, two x86_64 AVDs, ADB, GLES, distinct Settings screenshots, both shell heartbeats during >1 s polling gaps |
+| Native x86_64 Vulkan draw | [46351688184](https://github.com/alwansan/BO/actions/runs/46351688184/job/141626453717) | 288 triangle + 736 clear pixels per device, no wrong pixels |
+| ARM64 translated CPU/Vulkan | [46353825327](https://github.com/alwansan/BO/actions/runs/46353825327/job/141633163566) | AArch64 ELF direct shell execution and exact readback on x86_64 guests |
+| Native ARM Linux feasibility | [46356071421](https://github.com/alwansan/BO/actions/runs/46356071421/job/141640339544) | Native AArch64 CPU arithmetic; missing /dev/kvm, no Android emulator or SDK tools, no guest attempted |
+
+## Reuse
+Read README and safe JSONs under evidence/. On this branch with Node.js, run:
+```sh
+node qa/black-android-emulator/verify_evidence.mjs
+node qa/black-android-emulator/measure.mjs
+```
+The archive verifier checks report consistency and scope, not cryptographic authenticity or fresh execution. Use the linked CI job logs for provenance. Stock emulator/Vulkan tests may be rerun from the instructions in README on a clean dedicated environment, with no private files or APK. The main team may adapt the independent clock/coverage methodology within its own authorized workflow.
+
+Do not interpret shell heartbeats as engine-frame continuity, observer rate as FPS, a missing heartbeat as a proven freeze, or a fixed pointer as proof of lifetime. The actual historical pair has only a safe aggregate, not exact timestamp replay. READY/COMMIT and shared gameplay remain unproved in this lab.
+
+## Next action
+No unchanged-infrastructure retries. Native ARM Android is blocked on the tested runner, not universally impossible. Reopen that optional path only if an authorized native ARM host with usable KVM and native emulator becomes available. If the main team requests a specific new diagnostic, scope it to synthetic input and this branch; never start the private ISO/APK workflows or require a partial phone test.
