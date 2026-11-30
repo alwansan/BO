@@ -6,7 +6,8 @@
     "previousTestedHead": "64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2",
     "previousCIAllSuccess": true,
     "change": "aggregate existing bounded private fixture advance diagnostics without raw lines; keep acceptance and runtime unchanged",
-    "newCIStatus": "see runs; verify progress summary tests",
+    "newCIStatus": "2/2 completed success; 115 tests and both new progress summary tests verified",
+    "harnessJob": 142060317193,
     "ciTestedHead": "33e25ab3a6fa0699c81169e1d8a221561e5bc90b",
     "ciRuns": [{"id":46478849253,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46478849254,"name":"BLACK engine harness accounting without owner assets","status":"completed","conclusion":"success"}],
     "localGitDnsBlocked": true,
@@ -16,7 +17,7 @@
     "originalHostActionProven": false,
     "originalGuestWriterEnabled": false,
     "labReadOnlyHead": "b1c44ca756715b407e8d501c5373611cf83039df",
-    "next": "verify harness Python and UDP; further original diagnosis requires authorized private input, updated fixture classes and bounded abort-before replay; paired V2/ordinal/lifetime and P2 V4 actual remain; do not repeat source-only checks absent new evidence"
+    "next": "source-only checks complete for this batch; blocked on authorized private input, updated fixture classes and bounded abort-before replay; paired V2/ordinal/lifetime and P2 V4 actual remain; do not repeat source-only checks absent new evidence"
   },
   "latestChatHostObservedBoundary": {
     "date": "2026-11-30",
