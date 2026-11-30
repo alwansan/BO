@@ -1,5 +1,7 @@
 # BLACK Android emulator lab — مختبر مستقل
 
+**مرجع اختياري لاختبارات واجهة Android:** [Google Artemis](https://github.com/google/artemis) أداة للتحكم بواجهة جهاز أو محاكي Android موجود، وليست محاكياً. لفريق co-op والمختبر حرية تقييمها عند الحاجة لاستكشاف خطوات مثل إنشاء الغرفة، انضمام الضيف، وضغط Start. ليست اعتماداً مطلوباً أو بديلاً عن ADB والاختبارات القابلة للتكرار التي تقارن حالة المضيف والضيف وسجلّاتهما بعد Start. لا تغيّر شروط القبول أو توقف الشغل الحالي. لا إعداد أو تثبيت ضمن هذا التوثيق، ولا تُرسل لقطات خاصة أو أسراراً إلى مزوّد خارجي.
+
 ## Scope / النطاق
 Branch: `qa/black-android-emulator` only. Base: `5656cc1b876c69b371bcb987c2b0c93d3044d817`.
 This optional lab does not gate the main co-op team. Do not merge or write into `main` or `experiment/black-coop` from here. The main team may consume the lab with or without its author. No game/AI/save changes, APK build, owner ISO/XBE, private logs/screenshots/identity/keys, private CI dispatch, or owner phone test. No force-push.
