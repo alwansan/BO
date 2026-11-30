@@ -9,3 +9,7 @@ V3 counters bounded، parser يقبل V1/V2 بمعناهما القديم وير
 
 ## التالي
 تحقق من CI على رأس المصدر وmarkers TYPED_SOUND_VECTOR_AUDIT_PASS/TYPED_SOUND_VECTOR_WRAPPER_PASS. عند توفر تشغيل أصلي مأذون، افحص V3 على نفس تجربة restart لتحديد الفارق بين missing release وword clear دون record؛ ابحث عن caller/record clear الأصلي الناقص خصوصًا pool12. لا تنسب الخانة للمالك من endpoint أو عنوان ثابت. مطلوب إثبات ordinal/lifetime/teardown/reuse على الطرفين ودليل فعل مضيف مستقل. 350ms/30 samples/TTL وguest writer وAI/الأصول/الحفظ/POV بلا تغيير؛ لا هاتف جزئي.
+
+## إغلاق CI
+- [46450234527](https://github.com/alwansan/BO/actions/runs/46450234527)/job141958425417 completed success على `f550307ca0ad405f6266f9957f05e2e32144b809`؛ test_ownerless_clear_uses_previously_reviewed_anchors وtest_v3_ownerless_clear_is_quarantined ... ok، Ran 109 tests، TYPED_SOUND_VECTOR_AUDIT_PASS وTYPED_SOUND_VECTOR_WRAPPER_PASS تحت ASan/UBSan. [46450234668](https://github.com/alwansan/BO/actions/runs/46450234668) UDP completed success.
+- النطاق مصدر/fixtures بلا أصول؛ لا P2 أو retirement أصلي أو 31 attribution جديدة. لا تشغيل original engine أو APK خاص.

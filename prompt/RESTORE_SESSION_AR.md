@@ -1,8 +1,8 @@
 ## ابدأ هنا — Chat Work66: مسح الحجز غير المنسوب، 2026-11-30
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، دردشة Business فقط، لا Work/Codex. الرأس الأساسي `826bd8e3374675e76962c179fa8f4c4734150d89` مطابق؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-ownerless-sound-clear.md) ثم STATE/PLAN_AR. لا force push أو تعديل AI/أصول/حفظ/منظور أو نشر أسرار.
-- السابق 46448096015/job141950843994 و46448095958 success، 107/107 Python وC++ ASan/UBSan. الجديد: typed V3 يستخدم exact source anchors للـfull/timed clear من Work65F؛ الخانة Quarantined وليس Free، دون مالك أو retire/reuse. لا تعميم على 31 مجهولة أو pool12 التاريخية. CI الجديد pending، checkout DNS blocked، لا اختبار محرك أصلي.
-- التالي: تحقق من markers C++ ledger/wrapper وPython، ثم دليل أصلي مأذون على clear/caller/record/lifetime؛ أو إثبات ordinal/lifetime/paired V2 عبر teardown/reuse وفعل host مستقل. لا 350ms/30 samples/TTL change أو guest writer أو هاتف جزئي. 46247006864 غرفة/Start/resources فقط.
+- السابق 46448096015/job141950843994 و46448095958 success، 107/107 Python وC++ ASan/UBSan. الجديد: typed V3 يستخدم exact source anchors للـfull/timed clear من Work65F؛ الخانة Quarantined وليس Free، دون مالك أو retire/reuse. لا تعميم على 31 مجهولة أو pool12 التاريخية. CI الجديد مكتمل: [46450234527](https://github.com/alwansan/BO/actions/runs/46450234527)/job141958425417، 109/109 Python وTYPED_SOUND_VECTOR_AUDIT_PASS/TYPED_SOUND_VECTOR_WRAPPER_PASS مع ASan/UBSan، [46450234668](https://github.com/alwansan/BO/actions/runs/46450234668) UDP success، رأس الاختبار f550307ca0ad405f6266f9957f05e2e32144b809. checkout DNS blocked، لا اختبار محرك أصلي.
+- التالي: بعد إغلاق CI، دليل أصلي مأذون على clear/caller/record/lifetime؛ أو إثبات ordinal/lifetime/paired V2 عبر teardown/reuse وفعل host مستقل. لا 350ms/30 samples/TTL change أو guest writer أو هاتف جزئي. 46247006864 غرفة/Start/resources فقط.
 
 ---
 

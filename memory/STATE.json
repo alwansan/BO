@@ -11,7 +11,32 @@
     "schema": 3,
     "localGitDnsBlocked": true,
     "localTestsExecuted": false,
-    "ci": "pending",
+    "ci": {
+      "testedHead": "f550307ca0ad405f6266f9957f05e2e32144b809",
+      "workflows": [
+        {
+          "id": 46450234527,
+          "job": 141958425417,
+          "status": "completed",
+          "conclusion": "success",
+          "pythonTests": 109,
+          "nativeMarkers": [
+            "TYPED_SOUND_VECTOR_AUDIT_PASS",
+            "TYPED_SOUND_VECTOR_WRAPPER_PASS"
+          ],
+          "sanitizers": [
+            "address",
+            "undefined"
+          ]
+        },
+        {
+          "id": 46450234668,
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "scope": "asset-free source contract and synthetic native ledger/wrapper; no original engine or resource retirement proved"
+    },
     "p2OwnershipProven": false,
     "actualOriginalLifetimeProven": false,
     "actualPairedV2Observed": false,
