@@ -1,0 +1,35 @@
+name: BLACK isolated native ARM feasibility
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/native_arm/**'
+      - '.github/workflows/black-qa-emulator-native-arm.yml'
+permissions:
+  contents: read
+jobs:
+  native-arm-feasibility:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator
+      - name: Check synthetic ELF control
+        run: python3 qa/black-android-emulator/native_arm/native_arm.py --self-test
+      - name: Check native ARM host, KVM and optional stock ARM64 guest
+        run: python3 qa/black-android-emulator/native_arm/native_arm.py "$RUNNER_TEMP/black-native-arm/aggregate.json"
+      - name: Retain only aggregate feasibility evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-native-arm-feasibility
+          path: ${{ runner.temp }}/black-native-arm/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

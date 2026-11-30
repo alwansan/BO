@@ -1,0 +1,302 @@
+{
+  "run": 46353825327,
+  "job": 141633163566,
+  "sourceRevision": "718af6c0ccae2d9fdaae22002e77ed28f8fd730d",
+  "elfMachineChecks": [
+    "ELF_MACHINE_VERIFIED black-qa-vulkan 62",
+    "ELF_MACHINE_VERIFIED black-qa-cpu-x86_64 62",
+    "ELF_MACHINE_VERIFIED black-qa-cpu-arm64 183",
+    "ELF_MACHINE_VERIFIED black-qa-vulkan-arm64 183"
+  ],
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "clean_stock_avds_only",
+    "expectedImage": "system-images;android-35;google_apis;x86_64",
+    "roles": {
+      "host": {
+        "serial": "emulator-5554",
+        "bootWaitSeconds": 55.189,
+        "abi": {
+          "primaryAbi": "x86_64",
+          "abiList": [
+            "x86_64",
+            "arm64-v8a"
+          ],
+          "kernelMachine": "x86_64",
+          "nativeBridge": "libndk_translation.so",
+          "nativeArmVerified": false,
+          "nativeX86_64Verified": true
+        },
+        "graphics": {
+          "surfaceFlingerGles": "GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)",
+          "glesReported": true,
+          "vulkanAdvertisedFeatures": [
+            "feature:android.hardware.vulkan.compute",
+            "feature:android.hardware.vulkan.level=1",
+            "feature:android.hardware.vulkan.version=4206592"
+          ],
+          "vulkanEnumeration": "physical_devices_enumerated",
+          "vulkanDrawVerified": true
+        },
+        "timing": {
+          "pollCount": 8,
+          "heartbeatCount": 45,
+          "observedPollHz": 2.686,
+          "maxAdbRttMs": 143,
+          "maxDeviceHeartbeatGapMs": 310,
+          "deliberateObserverPause": true,
+          "gaps": [
+            {
+              "hostObservationGapMs": 1400,
+              "guestPollIntervalMs": 1440,
+              "deviceShellHeartbeatCovered": true
+            }
+          ],
+          "deviceShellProgressDuringLongObserverGap": true,
+          "engineSignalAvailable": false,
+          "engineContinuityProven": false
+        },
+        "foregroundDiagnostic": {
+          "launchRequestAcknowledged": true,
+          "launchExplicitError": false,
+          "observations": 19,
+          "resumedMarkerCount": 2,
+          "focusMarkerCount": 1,
+          "resumedCategory": "settings",
+          "focusCategory": "settings",
+          "settingsConfirmed": true,
+          "windowQuery": "displays",
+          "afterCapture": {
+            "resumedMarkerCount": 2,
+            "focusMarkerCount": 1,
+            "resumedCategory": "settings",
+            "focusCategory": "settings",
+            "settingsConfirmed": true,
+            "windowQuery": "displays"
+          }
+        },
+        "screenshotMetrics": {
+          "width": 720,
+          "height": 1280,
+          "sha256": "79993bb1774d6f55241afed7525ed9d843206ecc38895a07ac9c4055c991b946",
+          "sampledPixels": 1056,
+          "distinctSampledRgb": 56,
+          "brightnessSpan": 132,
+          "nonuniform": true,
+          "stockSettingsForeground": true,
+          "stockIntent": "android.settings.SETTINGS"
+        },
+        "vulkanDraw": {
+          "role": "host",
+          "stage": "pixel_oracle_pass",
+          "vkResult": 0,
+          "apiVersion": 4206592,
+          "width": 32,
+          "height": 32,
+          "trianglePixels": 288,
+          "clearPixels": 736,
+          "otherPixels": 0,
+          "centerMatches": true,
+          "cornersClear": true,
+          "drawReadbackVerified": true,
+          "exitCode": 0,
+          "verified": true
+        },
+        "x86Cpu": {
+          "requestedArch": "x86_64",
+          "elfMachine": 62,
+          "verified": true,
+          "exitCode": 0,
+          "role": "host",
+          "compiledArch": "x86_64",
+          "pointerBytes": 8,
+          "iterations": 4096,
+          "checksum": 4142101520,
+          "outcome": "oracle_pass"
+        },
+        "arm64Cpu": {
+          "requestedArch": "aarch64",
+          "elfMachine": 183,
+          "verified": true,
+          "exitCode": 0,
+          "role": "host",
+          "compiledArch": "aarch64",
+          "pointerBytes": 8,
+          "iterations": 4096,
+          "checksum": 4142101520,
+          "outcome": "oracle_pass"
+        },
+        "arm64CpuExecutionViaTranslationVerified": true,
+        "arm64VulkanViaTranslationVerified": true,
+        "arm64VulkanAttempted": true,
+        "arm64Vulkan": {
+          "role": "host",
+          "stage": "pixel_oracle_pass",
+          "vkResult": 0,
+          "apiVersion": 4206592,
+          "width": 32,
+          "height": 32,
+          "trianglePixels": 288,
+          "clearPixels": 736,
+          "otherPixels": 0,
+          "centerMatches": true,
+          "cornersClear": true,
+          "drawReadbackVerified": true,
+          "exitCode": 0,
+          "verified": true
+        }
+      },
+      "guest": {
+        "serial": "emulator-5556",
+        "bootWaitSeconds": 51.164,
+        "abi": {
+          "primaryAbi": "x86_64",
+          "abiList": [
+            "x86_64",
+            "arm64-v8a"
+          ],
+          "kernelMachine": "x86_64",
+          "nativeBridge": "libndk_translation.so",
+          "nativeArmVerified": false,
+          "nativeX86_64Verified": true
+        },
+        "graphics": {
+          "surfaceFlingerGles": "GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)",
+          "glesReported": true,
+          "vulkanAdvertisedFeatures": [
+            "feature:android.hardware.vulkan.compute",
+            "feature:android.hardware.vulkan.level=1",
+            "feature:android.hardware.vulkan.version=4206592"
+          ],
+          "vulkanEnumeration": "physical_devices_enumerated",
+          "vulkanDrawVerified": true
+        },
+        "timing": {
+          "pollCount": 8,
+          "heartbeatCount": 45,
+          "observedPollHz": 2.691,
+          "maxAdbRttMs": 261,
+          "maxDeviceHeartbeatGapMs": 420,
+          "deliberateObserverPause": true,
+          "gaps": [
+            {
+              "hostObservationGapMs": 1400,
+              "guestPollIntervalMs": 1350,
+              "deviceShellHeartbeatCovered": true
+            }
+          ],
+          "deviceShellProgressDuringLongObserverGap": true,
+          "engineSignalAvailable": false,
+          "engineContinuityProven": false
+        },
+        "foregroundDiagnostic": {
+          "launchRequestAcknowledged": true,
+          "launchExplicitError": false,
+          "observations": 6,
+          "resumedMarkerCount": 2,
+          "focusMarkerCount": 1,
+          "resumedCategory": "settings",
+          "focusCategory": "settings",
+          "settingsConfirmed": true,
+          "windowQuery": "displays",
+          "afterCapture": {
+            "resumedMarkerCount": 2,
+            "focusMarkerCount": 1,
+            "resumedCategory": "settings",
+            "focusCategory": "settings",
+            "settingsConfirmed": true,
+            "windowQuery": "displays"
+          }
+        },
+        "screenshotMetrics": {
+          "width": 720,
+          "height": 1280,
+          "sha256": "9a5a0ee80100f3bc88111620f2092d66a8a8c6bfc52e01ffb8c3e209d30d2e21",
+          "sampledPixels": 1056,
+          "distinctSampledRgb": 44,
+          "brightnessSpan": 120,
+          "nonuniform": true,
+          "stockSettingsForeground": true,
+          "stockIntent": "android.settings.DISPLAY_SETTINGS"
+        },
+        "vulkanDraw": {
+          "role": "guest",
+          "stage": "pixel_oracle_pass",
+          "vkResult": 0,
+          "apiVersion": 4206592,
+          "width": 32,
+          "height": 32,
+          "trianglePixels": 288,
+          "clearPixels": 736,
+          "otherPixels": 0,
+          "centerMatches": true,
+          "cornersClear": true,
+          "drawReadbackVerified": true,
+          "exitCode": 0,
+          "verified": true
+        },
+        "x86Cpu": {
+          "requestedArch": "x86_64",
+          "elfMachine": 62,
+          "verified": true,
+          "exitCode": 0,
+          "role": "guest",
+          "compiledArch": "x86_64",
+          "pointerBytes": 8,
+          "iterations": 4096,
+          "checksum": 2425424578,
+          "outcome": "oracle_pass"
+        },
+        "arm64Cpu": {
+          "requestedArch": "aarch64",
+          "elfMachine": 183,
+          "verified": true,
+          "exitCode": 0,
+          "role": "guest",
+          "compiledArch": "aarch64",
+          "pointerBytes": 8,
+          "iterations": 4096,
+          "checksum": 2425424578,
+          "outcome": "oracle_pass"
+        },
+        "arm64CpuExecutionViaTranslationVerified": true,
+        "arm64VulkanViaTranslationVerified": true,
+        "arm64VulkanAttempted": true,
+        "arm64Vulkan": {
+          "role": "guest",
+          "stage": "pixel_oracle_pass",
+          "vkResult": 0,
+          "apiVersion": 4206592,
+          "width": 32,
+          "height": 32,
+          "trianglePixels": 288,
+          "clearPixels": 736,
+          "otherPixels": 0,
+          "centerMatches": true,
+          "cornersClear": true,
+          "drawReadbackVerified": true,
+          "exitCode": 0,
+          "verified": true
+        }
+      }
+    },
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "readyCommitProven": false,
+    "sharedGameplayVerified": false,
+    "success": true,
+    "hostKvmApiVersion": 12,
+    "emulatorAccelerationUsable": true,
+    "twoDistinctOnlineSerials": true,
+    "distinctScreenshotDigests": true,
+    "vulkanDrawRequested": true,
+    "bothVulkanDrawsVerified": true,
+    "abiExecutionRequested": true,
+    "bothX86CpuOraclesVerified": true,
+    "bothArm64CpuViaTranslationVerified": true,
+    "bothArm64VulkanViaTranslationVerified": true,
+    "nativeArmExecutionVerified": false,
+    "observationErrors": []
+  }
+}
