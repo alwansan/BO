@@ -2,7 +2,7 @@
 
 1. [التسليم](sessions/2026-11-30_chat-work66-host-part-source-episode.md). الدفعة السابقة على 2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe: 46459145715/46459145809/46459145452/46459145461/46459145608/46459145721 كلها completed success. preflight job141990255342 سجّل REAL_JNI_TLS_PART_AUTHORITY_PASS mode=0..8 وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS وREAL_JNI_TLS_AUTHORITY_ALL_PASS.
 2. اللفافة الأصلية لا ترسل حدثاً إذا اختلفت حلقة المصدر أو generation أو لم توجد شهادة مشهد صالحة قبل الأصل، حتى عند ثبات عنوان/مرحلة. لا تعديل لمحتوى النداء الأصلي أو gate الضيف؛ local diagnostics باقية.
-3. تحقق CI الجديد وmarker ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS؛ لا تعمم على lifetime الحقيقي أو فعل host داخل BLACK. المطلوب أصل مأذون مستقل وpaired ordinal/lifetime وP2. لا 350ms/30 samples/TTL أو هاتف جزئي.
+3. CI على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298 in_progress؛ 46461769196 in_progress؛ 46461769252 in_progress؛ 46461769576 completed/success. تحقق marker ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS؛ لا تعمم على lifetime الحقيقي أو فعل host داخل BLACK. المطلوب أصل مأذون مستقل وpaired ordinal/lifetime وP2. لا 350ms/30 samples/TTL أو هاتف جزئي.
 
 ## Chat Work66 — فصل مصدر حدث الجزء عن prestate الضيف، 2026-11-30
 

@@ -2,7 +2,7 @@
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat فقط لا Work/Codex. الأساس `65ed93fb7ed1d3d285342fad20d11a55df18f692`؛ افحص الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-part-source-episode.md) ثم STATE/PLAN. لا force push/AI/أصول/حفظ/POV أو أسرار.
 - الدفعة السابقة على 2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe: 46459145715/46459145809/46459145452/46459145461/46459145608/46459145721 كلها completed success. preflight job141990255342 سجّل REAL_JNI_TLS_PART_AUTHORITY_PASS mode=0..8 وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS وREAL_JNI_TLS_AUTHORITY_ALL_PASS.
-- الجديد: source stamp قبل النداء الأصلي، pure host payload من before/after وauthored key/generation المطابقة، لا source مستحدث بعد reload أو قبل غياب witness. local damage diagnostics باقية، CI pending. لا إثبات original host action أو lifetime كامل؛ local clone DNS blocked. لا تشغيل أصول.
+- الجديد: source stamp قبل النداء الأصلي، pure host payload من before/after وauthored key/generation المطابقة، لا source مستحدث بعد reload أو قبل غياب witness. local damage diagnostics باقية. CI على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298 in_progress؛ 46461769196 in_progress؛ 46461769252 in_progress؛ 46461769576 completed/success. لا إثبات original host action أو lifetime كامل؛ local clone DNS blocked. لا تشغيل أصول.
 - التالي تحقق marker ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وAndroid source units، ثم دليل مستقل مأذون على host action وpaired ordinal/lifetime وP2 retirement. لا تغيير 350ms/30 samples/TTL أو guest writer، لا هاتف جزئي؛ 46247006864 غرفة/Start/resources فقط.
 
 ---
