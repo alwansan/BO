@@ -69,6 +69,7 @@ def run(output, cxx, native_library_dir=None):
         marker = f"REAL_JNI_TLS_PART_AUTHORITY_PASS mode={mode}"
         if result.stdout.splitlines().count(marker) != 1:
             raise RuntimeError("Missing JNI/TLS scenario")
+    print("REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS: shared host JNI bridge, independent synthetic source/readback, no original game")
     print("REAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS: no original game or native gameplay writer")
     print("REAL_JNI_TLS_AUTHORITY_ALL_PASS: no original game or native gameplay writer")
 

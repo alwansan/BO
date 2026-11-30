@@ -1,3 +1,8 @@
+## Chat Work66 — وصل مصدر المضيف الاصطناعي بجسر JNI/TLS الفعلي، 2026-11-30
+
+V4 على 85b6f210e173851bce090109a33b06129d14d858: 46470783413/job142031734906 و46470783156 success؛ Ran113 tests، TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وTYPED_SOUND_VECTOR_AUDIT_PASS وTYPED_SOUND_VECTOR_WRAPPER_PASS. لا أصل أو حل31/Pool12.
+نقل marshaling الموجود إلى shared object witness بلا تغيير التذكرة أو wire/كاتب الضيف. native harness يبني payload من before/after المضيف المستقل ثم same production JNI capture/offer إلى RoomSession وTLS، والضيف يحتفظ بذاكرة fixture مستقلة. رفض capture/offer fault، ticket مغاير، source/generation مغاير. CI pending؛ تحقق REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS و9 modes وAndroid units. لا original run أو هاتف جزئي؛ actual host action/lifetime وP2 ما زالت مفتوحة.
+
 ## Chat Work66 — P2: جرد مستدعي الحجز المجهول، 2026-11-30
 
 CI على 36490f5cc9c280ce3023a43b5e11e98cc9874a4d: 46467347014/46467347040/46467347209/46467347010 كلها completed success. job142019539188 وjob142019538734 سجلا OBJECT_EVENT_HOST_PRECALL_TICKET_PASS؛ preflight أيضاً ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وOBJECTIVE_TLS_CHECK_PASS وROOM_NET_JAVA_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS. synthetic/source only.

@@ -82,30 +82,18 @@ struct OriginalPropDamageObservation {
  std::array<jint,9> ticket{};
 };
 
-// Copy local values only; no JNI reference survives the original damage call.
+// SDL obtains a temporary activity reference; the common JNI adapter copies
+// the ticket and returns before this scope ends.
 inline bool CaptureOriginalHostPropTicket(const OriginalHostPropSourceScope& source,
     std::array<jint,9>& out) noexcept {
  auto* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
- if(!env||env->ExceptionCheck()||!source.episode||source.episode>INT32_MAX)return false;
- if(env->PushLocalFrame(4)<0){
+ if(!env||env->ExceptionCheck())return false;
+ if(env->PushLocalFrame(2)<0){
    if(env->ExceptionCheck())env->ExceptionClear();
    return false;
  }
- bool valid=false;
  const auto activity=static_cast<jobject>(SDL_GetAndroidActivity());
- const auto cls=activity&&!env->ExceptionCheck()?env->GetObjectClass(activity):nullptr;
- const auto method=cls&&!env->ExceptionCheck()?
-     env->GetMethodID(cls,"coopCaptureOriginalHostPropTicket","(III)[I"):nullptr;
- if(method&&!env->ExceptionCheck()){
-   const auto values=static_cast<jintArray>(env->CallObjectMethod(activity,method,
-       static_cast<jint>(source.episode),static_cast<jint>(source.level),
-       static_cast<jint>(source.stage)));
-   if(values&&!env->ExceptionCheck()&&env->GetArrayLength(values)==9&&!env->ExceptionCheck()){
-     std::array<jint,9> copy{};
-     env->GetIntArrayRegion(values,0,9,copy.data());
-     if(!env->ExceptionCheck()&&copy[0]>0){out=copy;valid=true;}
-   }
- }
+ const bool valid=CaptureOriginalHostPropTicket(env,activity,source,out);
  if(env->ExceptionCheck())env->ExceptionClear();
  env->PopLocalFrame(nullptr);
  return valid;
@@ -141,36 +129,19 @@ inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObserva
  if(observed.ticket[0]<=0){report(2141);return;}
  auto* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
  if(!env||env->ExceptionCheck())return;
-  if(env->PushLocalFrame(4)<0){
+ if(env->PushLocalFrame(2)<0){
     if(env->ExceptionCheck())env->ExceptionClear();
     report(2140);
     return;
  }
  const auto activity=static_cast<jobject>(SDL_GetAndroidActivity());
- const auto cls=activity&&!env->ExceptionCheck()?env->GetObjectClass(activity):nullptr;
- const auto method=cls&&!env->ExceptionCheck()?
-   env->GetMethodID(cls,"coopOfferOriginalHostPropDepletion","([IIIIJIIII)Z"):nullptr;
-  jint outcome=2140;
-  if(method&&!env->ExceptionCheck()){
-    const auto expected=env->NewIntArray(9);
-    if(expected&&!env->ExceptionCheck())
-      env->SetIntArrayRegion(expected,0,9,observed.ticket.data());
-    if(expected&&!env->ExceptionCheck()){
-     if(!OriginalModHumanSceneCurrent(scene,SDL_GetTicks())||
-        OriginalUnitPublications().Generation()!=observed.before.prop.generation){
-       outcome=2139;
-     }else{
-      const auto accepted=env->CallBooleanMethod(activity,method,expected,static_cast<jint>(payload.episode),
-       static_cast<jint>(payload.level),static_cast<jint>(payload.stage),static_cast<jlong>(payload.stableKey),
-       static_cast<jint>(payload.partIndex),static_cast<jint>(payload.partCount),
-       static_cast<jint>(payload.definition),static_cast<jint>(payload.previousHealthBits));
-      if(!env->ExceptionCheck())outcome=accepted==JNI_TRUE?2142:2141;
-     }
-    }
-  }
+ const auto outcome=OfferOriginalHostPropPayload(env,activity,observed.ticket,payload,[&]() noexcept {
+   return OriginalModHumanSceneCurrent(scene,SDL_GetTicks())&&
+       OriginalUnitPublications().Generation()==observed.before.prop.generation;
+ });
  if(env->ExceptionCheck())env->ExceptionClear();
-  env->PopLocalFrame(nullptr);
-  report(outcome);
+ env->PopLocalFrame(nullptr);
+ report(static_cast<jint>(outcome));
 }
 
 inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(

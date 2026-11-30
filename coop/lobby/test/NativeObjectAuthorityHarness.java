@@ -20,7 +20,9 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     }
     private final RoomSession host=RoomSession.create(),guest=RoomSession.create();
     private final int[] scope;
-    private final int[] event;
+    private final RoomStoryWire.Ticket ticket;
+    public int captureFault;
+    public boolean throwDuringHostOffer;
     public boolean cancelDuringApply;
     public boolean throwDuringCheck;
     private interface Condition { boolean ready() throws Exception; }
@@ -42,7 +44,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
             host.snapshot().roster.players.size()==2);
         if(!host.bindStoryGameThread()||!guest.bindStoryGameThread()||
            !host.requestTwoPhoneFirstStageFromLobby())throw new AssertionError("Setup");
-        RoomStoryWire.Ticket ticket=host.storyStatus().ticket;
+        ticket=host.storyStatus().ticket;
         until(()->guest.storyStatus().ticket!=null);
         // Host-authored fixture values, not obtained from guest native memory.
         final long hostKey=RoomObjectEventWire.propKey(7,20,14);
@@ -66,27 +68,41 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
         if(host.offerOriginalHostPropDepletionFromGameThread(54,0,1,
             hostKey,1,2,3,hostHealth))
             throw new AssertionError("Stale host episode");
-        if(!host.offerOriginalHostPropDepletionFromGameThread(55,0,1,
-            hostKey,1,2,3,hostHealth))
-            throw new AssertionError("Part offer");
+        // The event must now originate from the native host payload builder
+        // and the shared pre-call ticket / offer JNI adapter, not Java literals.
+        scope=new int[]{61,0,1,ticket.sceneEpoch,(int)ticket.rosterRevision,
+            (int)(ticket.token>>>32),(int)ticket.token,2,3};
+    }
+    public int[] scope(){return scope.clone();}
+    public int[] coopCaptureOriginalHostPropTicket(int episode,int level,int stage){
+        if(captureFault==1)throw new IllegalStateException("Synthetic capture fault");
+        if(captureFault==2)return new int[8];
+        if(captureFault==3)return new int[9];
+        return host.captureOriginalHostPropTicketFromGameThread(episode,level,stage);
+    }
+    public boolean coopOfferOriginalHostPropDepletion(int[] expected,int episode,int level,int stage,
+            long key,int part,int count,int definition,int healthBits){
+        if(throwDuringHostOffer)throw new IllegalStateException("Synthetic offer fault");
+        return host.offerScopedOriginalHostPropDepletionFromGameThread(expected,episode,level,stage,
+            key,part,count,definition,healthBits);
+    }
+    public int[] event()throws Exception{
+        final int hostHealth=Float.floatToRawIntBits(35f);
         final int[][] received={null};
         until(()->{
             int[] next=guest.pollOriginalHostObjectEventFrameFromGameThread();
             if(next.length==14)received[0]=next;
             return received[0]!=null;
         });
-        event=received[0];
+        final int[] event=received[0];
         if(event[0]!=ticket.sceneEpoch||event[1]!=(int)ticket.rosterRevision||
            event[2]!=(int)(ticket.token>>>32)||event[3]!=(int)ticket.token||
            event[4]!=1||event[6]!=7||event[7]!=((20<<16)|14)||
            event[8]!=RoomObjectEventWire.PART_DEPLETED||event[9]!=1||
            event[10]!=1||event[11]!=2||event[12]!=3||event[13]!=hostHealth)
             throw new AssertionError("Host values changed in delivery");
-        scope=new int[]{61,0,1,ticket.sceneEpoch,(int)ticket.rosterRevision,
-            (int)(ticket.token>>>32),(int)ticket.token,2,3};
+        return event.clone();
     }
-    public int[] scope(){return scope.clone();}
-    public int[] event(){return event.clone();}
     public boolean coopOriginalHostObjectScopeCurrent(int[] key,int sequence){
         if(throwDuringCheck)throw new IllegalStateException("Synthetic JNI failure");
         if(key==null||key.length!=9)return false;

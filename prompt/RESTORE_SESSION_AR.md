@@ -1,3 +1,12 @@
+## ابدأ هنا — Chat Work66: وصل host source وJNI/TLS، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `5b61ace2ed37f5a452ea05804a8f99bb9c38508c`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-source-jni-roundtrip.md) ثم STATE/PLAN.
+- V4 على 85b6f210e173851bce090109a33b06129d14d858: 46470783413/job142031734906 و46470783156 success؛ Ran113 tests، TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وTYPED_SOUND_VECTOR_AUDIT_PASS وTYPED_SOUND_VECTOR_WRAPPER_PASS. لا أصل أو حل31/Pool12.
+- الجديد: جسر JNI capture/offer نفسه في production والـfixture؛ native host before/after مستقل يولد payload عبر contract الموجود، ticket exact ثم TLS إلى guest fixture؛ رفض أخطاء capture/offer وسياق/generation/ticket غير مطابقة. 9 modes محفوظة، CI pending. تحقق REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وAndroid source units.
+- لا أصل أو كاتب ضيف حقيقي أو تغيير AI/الأصول/الحفظ/POV/readiness/350ms/30 samples/TTL. لا owner assets أو نشر سجلات أو force push. المطلوب original host action وpaired ordinal/lifetime وP2؛ 46247006864 غرفة/Start/resources فقط. لا هاتف جزئي.
+
+---
+
 ## ابدأ هنا — Chat Work66: P2 caller census، 2026-11-30
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `df147785f6a4449dc759d3ca3f2e50c2b93519d5`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-unknown-sound-caller-census.md) ثم STATE/PLAN.

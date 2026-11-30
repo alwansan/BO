@@ -1,4 +1,19 @@
 {
+  "latestChatHostSourceJniRoundtrip": {
+    "date": "2026-11-30",
+    "base": "5b61ace2ed37f5a452ea05804a8f99bb9c38508c",
+    "document": "memory/sessions/2026-11-30_chat-work66-host-source-jni-roundtrip.md",
+    "previousV4TestedHead": "85b6f210e173851bce090109a33b06129d14d858",
+    "previousV4AllSuccess": true,
+    "change": "share host capture/offer JNI marshaling with independent native synthetic host to TLS to guest test; reject bad capture/offer/source, same guest modes retained",
+    "newCIStatus": "pending",
+    "originalHostActionProven": false,
+    "originalGuestWriterEnabled": false,
+    "localTestsExecuted": false,
+    "localCheckoutUnavailable": true,
+    "ownerAssetWorkflowDispatched": false,
+    "next": "verify source preflight REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS and nine modes, Android source units; actual authorized original host action and paired lifetime/P2 still open"
+  },
   "latestChatUnknownSoundCallerCensus": {
     "date": "2026-11-30",
     "base": "df147785f6a4449dc759d3ca3f2e50c2b93519d5",
@@ -6,7 +21,8 @@
     "previousTestedHead": "36490f5cc9c280ce3023a43b5e11e98cc9874a4d",
     "previousCIAllSuccess": true,
     "change": "optional private direct BA6B0 caller census + bounded V4 anonymous acquisition/held/quarantine groups; compare exact local return in before/after; no ownership attribution or original write",
-    "newCIStatus": "see runs; verify actual harness marker",
+    "newCIStatus": "2/2 completed success; 113 Python tests and sanitized C++ V4 markers verified",
+    "harnessJob": 142031734906,
     "ciTestedHead": "85b6f210e173851bce090109a33b06129d14d858",
     "ciRuns": [{"id":46470783413,"name":"BLACK engine harness accounting without owner assets","status":"completed","conclusion":"success"},{"id":46470783156,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"}],
     "localTestsExecuted": false,
