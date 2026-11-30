@@ -5,6 +5,7 @@
 // NOT a loaded-scene event, peer COMMIT, player-2 setup or shared AI proof.
 #pragma once
 #include "room_original_running_scene_source_gate.hpp"
+#include "room_original_scene_lifetime_trace.hpp"
 #include <array>
 #include <atomic>
 #include <mutex>
@@ -296,6 +297,7 @@ inline bool IsOriginalPartDepletion(const OriginalUnitPropPartSample& before,
 // same source episode. These stamps remain local and are not wire identity.
 struct OriginalHostPropSourceScope {
  uint32_t episode=0,world=0,level=0,stage=0;
+ OriginalBoundarySnapshot boundaries{};
  bool operator==(const OriginalHostPropSourceScope&) const noexcept=default;
 };
 struct OriginalHostPartDepletionPayload {
@@ -312,7 +314,8 @@ inline bool BuildOriginalHostPartDepletionPayload(
     const OriginalUnitPropPartSample& after,uint64_t currentGeneration,
     OriginalHostPartDepletionPayload& out) noexcept {
  if(!captured.episode||captured.episode>INT32_MAX||!captured.world||
-    captured!=current||captured.level!=key.level||captured.stage!=key.stage||
+    captured!=current||OriginalObservedBoundaryFaults(captured.boundaries,current.boundaries)||
+    captured.level!=key.level||captured.stage!=key.stage||
     key.unitIndex>INT32_MAX||!key.recordCount||key.recordCount>UINT16_MAX||
     key.ordinal>=key.recordCount||!currentGeneration||
     currentGeneration!=before.prop.generation||!IsOriginalPartDepletion(before,after))

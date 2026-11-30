@@ -1,3 +1,12 @@
+## ابدأ هنا — Chat Work66: حدث المضيف وحدود lifecycle المرصودة، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `facc94f23ecd9fb33de9c88f2a723057988d0538`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-source-observed-boundary.md) ثم STATE/PLAN.
+- CI على 7baee541a376f625d85e291f66351a6c892c575f: 46473389557/46473389501/46473389347/46473389362/46473389554/46473389405 completed success. job142040953633 سجل REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وmodes0..8 وROOM_NET_JAVA_PASS؛ job142040953940 جمع7 وحدات Android بالوضعين. synthetic/source only.
+- الجديد: snapshot موجودة أصلاً لحدود launch/stream/unload تصبح شرط رفض لحدث host part فقط قبل/بعد الأصل وحتى offer؛ active/changed/poison يرفض، لا lifetime certification. fixture cross-thread transitions same endpoint وactive وpoison؛ CI pending، تحقق ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وREAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وAndroid source.
+- لا تشغيل محرك أو أصل متاح، لا تغيير READY/350ms/30 samples/TTL أو AI/الأصول/الحفظ/POV/guest writer، لا نشر سجلات خاصة أو force push. أصل host action وpaired V2/ordinal/lifetime وP2 actual تبقى مفتوحة؛ 46247006864 غرفة/Start/resources فقط. لا هاتف جزئي.
+
+---
+
 ## ابدأ هنا — Chat Work66: وصل host source وJNI/TLS، 2026-11-30
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `5b61ace2ed37f5a452ea05804a8f99bb9c38508c`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-source-jni-roundtrip.md) ثم STATE/PLAN.

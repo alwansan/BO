@@ -1,3 +1,8 @@
+## Chat Work66 — رفض حدث المضيف عند حد lifecycle مرصود، 2026-11-30
+
+CI على 7baee541a376f625d85e291f66351a6c892c575f: 46473389557/46473389501/46473389347/46473389362/46473389554/46473389405 completed success. job142040953633 سجل REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وmodes0..8 وROOM_NET_JAVA_PASS؛ job142040953940 جمع7 وحدات Android بالوضعين. synthetic/source only.
+استعمال snapshots القائمة لحدود Launch/Stream/Unload قبل sample وقبل capture/بعد recheck وعند build payload وقبل offer JNI. رفض تغير/active/poison ولو تطابق episode/world/key/generation، لا دليل lifetime موجب أو منع كل ABA. لا تعديل hooks الأصلية أو READY أو writer. CI pending؛ تحقق ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وJNI/TLS/Android source. أصل مأذون وpaired ordinal/lifetime وP2 تبقى؛ لا هاتف جزئي.
+
 ## Chat Work66 — وصل مصدر المضيف الاصطناعي بجسر JNI/TLS الفعلي، 2026-11-30
 
 V4 على 85b6f210e173851bce090109a33b06129d14d858: 46470783413/job142031734906 و46470783156 success؛ Ran113 tests، TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وTYPED_SOUND_VECTOR_AUDIT_PASS وTYPED_SOUND_VECTOR_WRAPPER_PASS. لا أصل أو حل31/Pool12.

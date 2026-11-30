@@ -8,3 +8,6 @@
 
 ## CI للرأس الجديد
 رأس المصدر `7baee541a376f625d85e291f66351a6c892c575f`. [46473389501](https://github.com/alwansan/BO/actions/runs/46473389501) BO-COOP parallel original engine tracks (source only): in_progress؛ [46473389554](https://github.com/alwansan/BO/actions/runs/46473389554) BO-COOP Android Keystore and real TLS platform test: in_progress؛ [46473389405](https://github.com/alwansan/BO/actions/runs/46473389405) BO-COOP room network game bridge source preflight: in_progress؛ [46473389347](https://github.com/alwansan/BO/actions/runs/46473389347) BO Android complete source units without game assets: in_progress؛ [46473389362](https://github.com/alwansan/BO/actions/runs/46473389362) BO-COOP real TLS room core: in_progress؛ [46473389557](https://github.com/alwansan/BO/actions/runs/46473389557) BLACK Co-op isolated UDP probe: completed success. لا checkout محلي موجود؛ git ls-remote فشل DNS. لا original engine run ولا ادعاء نجاح marker قبل فحص السجل.
+
+## إغلاق CI
+CI على 7baee541a376f625d85e291f66351a6c892c575f: 46473389557/46473389501/46473389347/46473389362/46473389554/46473389405 completed success. job142040953633 سجل REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وmodes0..8 وROOM_NET_JAVA_PASS؛ job142040953940 جمع7 وحدات Android بالوضعين. synthetic/source only.

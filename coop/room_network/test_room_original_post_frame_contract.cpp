@@ -177,6 +177,37 @@ static void TestAuthoredPropResolution(){
      payload.partIndex==1&&payload.partCount==2&&payload.definition==3&&
      payload.previousHealthBits==0x3F800000u);
  const auto accepted=payload;
+ // Same episode, world, part and publication generation are insufficient
+ // when an observed launch, stream or unload boundary spans the callback.
+ auto witnessed=source;
+ witnessed.boundaries=ObserveOriginalBoundarySnapshot();
+ assert(BuildOriginalHostPartDepletionPayload(witnessed,witnessed,key,beforePart,afterPart,
+     activity.Generation(),payload)&&payload==accepted);
+ for(const auto kind:{OriginalBoundaryKind::Launch,OriginalBoundaryKind::Stream,OriginalBoundaryKind::Unload}){
+   witnessed.boundaries=ObserveOriginalBoundarySnapshot();
+   std::thread worker([&]{
+     const OriginalObservedBoundaryScope boundary(kind);
+   });
+   worker.join();
+   auto next=witnessed;
+   next.boundaries=ObserveOriginalBoundarySnapshot();
+   assert(!BuildOriginalHostPartDepletionPayload(witnessed,next,key,beforePart,afterPart,
+       activity.Generation(),payload)&&payload==accepted);
+   {
+     const OriginalObservedBoundaryScope boundary(kind);
+     next.boundaries=ObserveOriginalBoundarySnapshot();
+     assert(!BuildOriginalHostPartDepletionPayload(next,next,key,beforePart,afterPart,
+         activity.Generation(),payload)&&payload==accepted);
+   }
+   next.boundaries=ObserveOriginalBoundarySnapshot();
+   assert(BuildOriginalHostPartDepletionPayload(next,next,key,beforePart,afterPart,
+       activity.Generation(),payload)&&payload==accepted);
+ }
+ auto poisoned=source;
+ poisoned.boundaries[2]=UINT64_MAX;
+ assert(!BuildOriginalHostPartDepletionPayload(poisoned,poisoned,key,beforePart,afterPart,
+     activity.Generation(),payload)&&payload==accepted);
+ std::cout<<"ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS: reject observed transitions even with matching local endpoints; not lifetime proof\n";
  const OriginalHostPropSourceScope invalidScopes[]={
      {},{56,world,key.level,key.stage},{55,world+0x1000,key.level,key.stage},
      {55,world,1,key.stage},{55,world,key.level,2}};

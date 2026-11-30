@@ -122,7 +122,8 @@ inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObserva
   if(!OriginalModHumanScenes().Read(now,scene)||scene.world!=observed.world||
      !OriginalModHumanSceneCurrent(scene,now)||
      !BuildOriginalHostPartDepletionPayload(observed.source,
-       {scene.episode,scene.world,scene.level,scene.stage},key,observed.before,after,
+       {scene.episode,scene.world,scene.level,scene.stage,ObserveOriginalBoundarySnapshot()},
+       key,observed.before,after,
        OriginalUnitPublications().Generation(),payload)){
     report(2139);return;
   }
@@ -137,7 +138,8 @@ inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObserva
  const auto activity=static_cast<jobject>(SDL_GetAndroidActivity());
  const auto outcome=OfferOriginalHostPropPayload(env,activity,observed.ticket,payload,[&]() noexcept {
    return OriginalModHumanSceneCurrent(scene,SDL_GetTicks())&&
-       OriginalUnitPublications().Generation()==observed.before.prop.generation;
+       OriginalUnitPublications().Generation()==observed.before.prop.generation&&
+       !OriginalObservedBoundaryFaults(observed.source.boundaries,ObserveOriginalBoundarySnapshot());
  });
  if(env->ExceptionCheck())env->ExceptionClear();
  env->PopLocalFrame(nullptr);
@@ -152,6 +154,9 @@ inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(
  if(caller!=0x001E58E8u&&caller!=0x001E55C5u)return {};
  const auto part=memory.Read32(stack+4u);
  if(part>UINT8_MAX)return {};
+ // Only negative evidence: an observed lifecycle transition rejects a host
+ // event; an unchanged stamp does not certify complete object lifetime.
+ const auto boundaries=ObserveOriginalBoundarySnapshot();
  const auto episode=g_originalStageFileOpen.ActiveEpisode();
  const auto generation=OriginalUnitPublications().Generation();
  if(!generation)return {};
@@ -172,15 +177,17 @@ inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(
  if(episode&&OriginalModHumanScenes().Read(now,scene)&&
     scene.episode==episode&&scene.world==world&&scene.level==key.level&&
     scene.stage==key.stage&&OriginalModHumanSceneCurrent(scene,now)&&
-    OriginalUnitPublications().Generation()==generation)
-  source={scene.episode,scene.world,scene.level,scene.stage};
+    OriginalUnitPublications().Generation()==generation&&
+    !OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot()))
+  source={scene.episode,scene.world,scene.level,scene.stage,boundaries};
  std::array<jint,9> ticket{};
  if(source.episode&&CaptureOriginalHostPropTicket(source,ticket)){
    OriginalUnitPropPartSample rechecked{};
    if(!OriginalModHumanSceneCurrent(scene,SDL_GetTicks())||
       OriginalUnitPublications().Generation()!=generation||
       !SampleOriginalPropPartOnFrameThread(world,key,static_cast<uint8_t>(part),rechecked)||
-      rechecked!=before||OriginalUnitPublications().Generation()!=generation)
+      rechecked!=before||OriginalUnitPublications().Generation()!=generation||
+      OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot()))
      ticket={};
  }else ticket={};
  return {world,key,before,source,ticket};
