@@ -1,5 +1,7 @@
 ## ابدأ هنا — استئناف Chat بعد Work66، 2026-11-30
 
+- آخر فحص CI للرأس الذي حمل المصدر والاستعادة `a6c35ea7e64e2338fa348db2cf7c7c4483cbd198`: [46344679375](https://github.com/alwansan/BO/actions/runs/46344679375) success؛ [46344679357](https://github.com/alwansan/BO/actions/runs/46344679357) in_progress؛ [46344679302](https://github.com/alwansan/BO/actions/runs/46344679302) in_progress؛ [46344679380](https://github.com/alwansan/BO/actions/runs/46344679380) success؛ أربعة مسارات مصدرية فقط، لا APK/visual/original-engine. المصدر الذي تختبره هذه runs مثبت؛ تابع نتائجها قبل أي ادعاء اكتمال.
+
 **الفرع الوحيد للكتابة:** `experiment/black-coop` على `alwansan/BO`. دردشة Business العادية فقط بطلب المالك، لا Work أو Codex. زامن الرأس الحي وافحص الفرق واحفظ أي عمل محلي أولاً. لا force push؛ main للقراءة. لا تغيّر AI أو الأصول أو الحفظ أو المنظور المحلي، ولا ترفع ملفات خاصة أو مفاتيح أو صورًا أو سجلات خامًا. افحص محفزات CI قبل كل دفع.
 
 - أساس Work66 المتحقق: `5656cc1b876c69b371bcb987c2b0c93d3044d817`. كود الدفعة: `505253059dda58b127a1ab629d4cbbe11b318199`. رأس الفرع الحي هو نتيجة استعلام GitHub وليس SHA الكود إذا تبعه توثيق.

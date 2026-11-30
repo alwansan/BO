@@ -61,5 +61,36 @@
     "black-coop-android-source-units.yml",
     "black-coop-probe.yml"
   ],
-  "ciAtPreparation": "not yet pushed; no CI outcome claimed"
+  "ciAtPreparation": "not yet pushed; no CI outcome claimed",
+  "ciObservedAfterPush": {
+    "testedHead": "a6c35ea7e64e2338fa348db2cf7c7c4483cbd198",
+    "workflows": [
+      {
+        "id": 46344679375,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46344679357,
+        "name": "BO Android complete source units without game assets",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46344679302,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46344679380,
+        "name": "BO-COOP parallel original engine tracks (source only)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "unexpectedWorkflowCount": 0,
+    "scope": "snapshot only; incomplete runs remain pending"
+  }
 }

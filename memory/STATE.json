@@ -25,7 +25,8 @@
       "reason": "hard-coded /tmp/opencode absent on clean runner",
       "engineSkipped": true
     },
-    "ci": "pending at code preparation; query live branch",
+    "ciTestedHead": "a6c35ea7e64e2338fa348db2cf7c7c4483cbd198",
+    "ci": [{"id":46344679375,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46344679357,"name":"BO Android complete source units without game assets","status":"in_progress","conclusion":null},{"id":46344679302,"name":"BO-COOP room network game bridge source preflight","status":"in_progress","conclusion":null},{"id":46344679380,"name":"BO-COOP parallel original engine tracks (source only)","status":"completed","conclusion":"success"}],
     "next": "Verify asset-free CI; measure both-side gap categories only through authorized path, then prove independent original frame/lifetime coverage including teardown/reuse. Do not use shadow counts to enable READY."
   },
   "latestRestoreVerification": {
