@@ -291,6 +291,38 @@ inline bool IsOriginalPartDepletion(const OriginalUnitPropPartSample& before,
    after.healthBits==0&&after.definition==UINT32_MAX;
 }
 
+// Bind the original damage callback to the original scene observed BEFORE
+// the vanilla call. Same authored stage/address after a restart is not the
+// same source episode. These stamps remain local and are not wire identity.
+struct OriginalHostPropSourceScope {
+ uint32_t episode=0,world=0,level=0,stage=0;
+ bool operator==(const OriginalHostPropSourceScope&) const noexcept=default;
+};
+struct OriginalHostPartDepletionPayload {
+ uint64_t stableKey=0;
+ uint32_t episode=0,definition=0,previousHealthBits=0;
+ uint8_t level=0,stage=0,partIndex=0,partCount=0;
+ bool operator==(const OriginalHostPartDepletionPayload&) const noexcept=default;
+};
+// Independent HOST before/after samples only. Never derive this payload
+// from the consumer's local part or reconstruct it from the endpoint.
+inline bool BuildOriginalHostPartDepletionPayload(
+    const OriginalHostPropSourceScope& captured,const OriginalHostPropSourceScope& current,
+    const OriginalUnitPropKey& key,const OriginalUnitPropPartSample& before,
+    const OriginalUnitPropPartSample& after,uint64_t currentGeneration,
+    OriginalHostPartDepletionPayload& out) noexcept {
+ if(!captured.episode||captured.episode>INT32_MAX||!captured.world||
+    captured!=current||captured.level!=key.level||captured.stage!=key.stage||
+    key.unitIndex>INT32_MAX||!key.recordCount||key.recordCount>UINT16_MAX||
+    key.ordinal>=key.recordCount||!currentGeneration||
+    currentGeneration!=before.prop.generation||!IsOriginalPartDepletion(before,after))
+  return false;
+ out={(uint64_t(key.unitIndex)<<32)|(uint64_t(key.recordCount)<<16)|key.ordinal,
+      captured.episode,before.definition,before.healthBits,key.level,key.stage,
+      before.partIndex,before.partCount};
+ return true;
+}
+
 // Local diagnostic ledger only. The removals never export their ranges.
 class OriginalUnitLifecycle final {
  using Range=unit_observation::Range;

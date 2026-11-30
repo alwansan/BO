@@ -1,4 +1,29 @@
 {
+  "latestChatHostPartSourceEpisode": {
+    "date": "2026-11-30",
+    "base": "65ed93fb7ed1d3d285342fad20d11a55df18f692",
+    "document": "memory/sessions/2026-11-30_chat-work66-host-part-source-episode.md",
+    "priorTestedHead": "2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe",
+    "priorCIRuns": [
+      46459145715,
+      46459145809,
+      46459145452,
+      46459145461,
+      46459145608,
+      46459145721
+    ],
+    "priorCIAllSuccess": true,
+    "priorJniModesPassed": 9,
+    "priorJniJob": 141990255342,
+    "change": "existing host prop callback now captures original source scene before original call; pure payload only on matching source episode, authored key and same publication generation after exact depletion; local diagnostics unchanged",
+    "newCIStatus": "pending",
+    "localGitDnsBlocked": true,
+    "localTestsExecuted": false,
+    "originalIndependentHostActionProven": false,
+    "guestWriterEnabled": false,
+    "ownerAssetWorkflowDispatched": false,
+    "next": "Verify source preflight marker ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS and Android source units; still need authorized independent host action, genuine paired scene lifetime/ordinal and P2 retirement."
+  },
   "latestChatIndependentPartFixture": {
     "date": "2026-11-30",
     "base": "5383cae86ad03aaa8dacfeb5a430ae846e35557c",
@@ -15,9 +40,11 @@
       7,
       8
     ],
-    "ciStatus": "UDP completed success; remaining runs nonterminal when checked",
+    "ciStatus": "6/6 completed success; JNI/TLS modes0..8 and independent prestate marker observed",
+    "jniModesPassed": 9,
+    "jniJob": 141990255342,
     "ciTestedHead": "2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe",
-    "ciRuns": [{"id":46459145715,"job":141990255342,"name":"source preflight (nine JNI/TLS modes)","status":"in_progress"},{"id":46459145809,"job":141990260907,"name":"TLS room core","status":"in_progress"},{"id":46459145452,"name":"parallel source tracks","status":"in_progress"},{"id":46459145461,"job":141990258028,"name":"Android source units","status":"in_progress"},{"id":46459145608,"job":141990254940,"name":"Android synthetic TLS","status":"in_progress"},{"id":46459145721,"job":141990255150,"name":"UDP","status":"completed","conclusion":"success"}],
+    "ciRuns": [{"id":46459145715,"job":141990255342,"name":"source preflight (nine JNI/TLS modes)","status":"completed","conclusion":"success"},{"id":46459145809,"job":141990260907,"name":"TLS room core","status":"completed","conclusion":"success"},{"id":46459145452,"name":"parallel source tracks","status":"completed","conclusion":"success"},{"id":46459145461,"job":141990258028,"name":"Android source units","status":"completed","conclusion":"success"},{"id":46459145608,"job":141990254940,"name":"Android synthetic TLS","status":"completed","conclusion":"success"},{"id":46459145721,"job":141990255150,"name":"UDP","status":"completed","conclusion":"success"}],
     "localGitDnsBlocked": true,
     "localTestsExecuted": false,
     "originalHostProducerProven": false,

@@ -14,3 +14,7 @@
 
 ## CI — متابعة الرأس
 رأس المصدر `2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe`. [46459145715](https://github.com/alwansan/BO/actions/runs/46459145715)/job141990255342 source preflight (nine JNI/TLS modes): in_progress؛ [46459145809](https://github.com/alwansan/BO/actions/runs/46459145809)/job141990260907 TLS room core: in_progress؛ [46459145452](https://github.com/alwansan/BO/actions/runs/46459145452) parallel source tracks: in_progress؛ [46459145461](https://github.com/alwansan/BO/actions/runs/46459145461)/job141990258028 Android source units: in_progress؛ [46459145608](https://github.com/alwansan/BO/actions/runs/46459145608)/job141990254940 Android synthetic TLS: in_progress؛ [46459145721](https://github.com/alwansan/BO/actions/runs/46459145721)/job141990255150 UDP: completed success. لم تصل markers التسع بعد؛ لا ادعاء نجاح قبل ظهورها. لا workflow أصول أو APK إنتاج أو تشغيل أصل بين هذه التشغيلات.
+
+## إغلاق CI
+الدفعة السابقة على 2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe: 46459145715/46459145809/46459145452/46459145461/46459145608/46459145721 كلها completed success. preflight job141990255342 سجّل REAL_JNI_TLS_PART_AUTHORITY_PASS mode=0..8 وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS وREAL_JNI_TLS_AUTHORITY_ALL_PASS.
+النطاق JVM/JNI/TLS حقيقي ومدخلات/ذاكرة اصطناعية؛ لا محرك BLACK أو إثبات فعل مضيف أصلي. لم يعد أي تشغيل من الدفعة معلقاً.

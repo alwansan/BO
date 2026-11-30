@@ -77,9 +77,11 @@ struct OriginalPropDamageObservation {
  uint32_t world=0;
  OriginalUnitPropKey key{};
  OriginalUnitPropPartSample before{};
+ OriginalHostPropSourceScope source{};
 };
 
-inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObservation& observed) noexcept {
+inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObservation& observed,
+    const OriginalUnitPropPartSample& after) noexcept {
   const auto now=static_cast<uint64_t>(SDL_GetTicks());
   static uint32_t diagnosticEpisode=0;
   static uint8_t reported=0;
@@ -97,13 +99,14 @@ inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObserva
   };
   ModHumanOriginalScene scene{};
   const auto& key=observed.key;
+  OriginalHostPartDepletionPayload payload{};
   if(!OriginalModHumanScenes().Read(now,scene)||scene.world!=observed.world||
-     scene.level!=key.level||scene.stage!=key.stage||scene.episode>INT32_MAX||
-     !OriginalModHumanSceneCurrent(scene,now)||key.unitIndex>INT32_MAX){
+     !OriginalModHumanSceneCurrent(scene,now)||
+     !BuildOriginalHostPartDepletionPayload(observed.source,
+       {scene.episode,scene.world,scene.level,scene.stage},key,observed.before,after,
+       OriginalUnitPublications().Generation(),payload)){
     report(2139);return;
   }
- const auto& part=observed.before;
- const uint64_t packed=(uint64_t(key.unitIndex)<<32)|(uint64_t(key.recordCount)<<16)|key.ordinal;
  auto* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
  if(!env)return;
   if(env->PushLocalFrame(4)<0){
@@ -118,13 +121,13 @@ inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObserva
   jint outcome=2140;
   if(method&&!env->ExceptionCheck()){
     if(!OriginalModHumanSceneCurrent(scene,SDL_GetTicks())||
-       OriginalUnitPublications().Generation()!=part.prop.generation){
+       OriginalUnitPublications().Generation()!=observed.before.prop.generation){
       outcome=2139;
     }else{
-      const auto accepted=env->CallBooleanMethod(activity,method,static_cast<jint>(scene.episode),
-       static_cast<jint>(key.level),static_cast<jint>(key.stage),static_cast<jlong>(packed),
-       static_cast<jint>(part.partIndex),static_cast<jint>(part.partCount),
-       static_cast<jint>(part.definition),static_cast<jint>(part.healthBits));
+      const auto accepted=env->CallBooleanMethod(activity,method,static_cast<jint>(payload.episode),
+       static_cast<jint>(payload.level),static_cast<jint>(payload.stage),static_cast<jlong>(payload.stableKey),
+       static_cast<jint>(payload.partIndex),static_cast<jint>(payload.partCount),
+       static_cast<jint>(payload.definition),static_cast<jint>(payload.previousHealthBits));
       if(!env->ExceptionCheck())outcome=accepted==JNI_TRUE?2142:2141;
     }
   }
@@ -141,6 +144,7 @@ inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(
  if(caller!=0x001E58E8u&&caller!=0x001E55C5u)return {};
  const auto part=memory.Read32(stack+4u);
  if(part>UINT8_MAX)return {};
+ const auto episode=g_originalStageFileOpen.ActiveEpisode();
  const auto generation=OriginalUnitPublications().Generation();
  if(!generation)return {};
  const auto world=unit_observation::World(memory);
@@ -152,7 +156,17 @@ inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(
  if(!SampleOriginalPropPartOnFrameThread(world,key,static_cast<uint8_t>(part),before)||
     before.prop.generation!=generation||before.prop.object!=object||
     !before.healthBits||before.definition==UINT32_MAX)return {};
- return {world,key,before};
+ // Keep local damage diagnostics even without an eligible source scene, but
+ // never promote such a callback to a host event based on a later witness.
+ OriginalHostPropSourceScope source{};
+ ModHumanOriginalScene scene{};
+ const auto now=static_cast<uint64_t>(SDL_GetTicks());
+ if(episode&&OriginalModHumanScenes().Read(now,scene)&&
+    scene.episode==episode&&scene.world==world&&scene.level==key.level&&
+    scene.stage==key.stage&&OriginalModHumanSceneCurrent(scene,now)&&
+    OriginalUnitPublications().Generation()==generation)
+  source={scene.episode,scene.world,scene.level,scene.stage};
+ return {world,key,before,source};
 }
 
 inline void ObserveOriginalPropDamageAfter(const OriginalPropDamageObservation& observed) noexcept {
@@ -160,7 +174,7 @@ inline void ObserveOriginalPropDamageAfter(const OriginalPropDamageObservation& 
  OriginalUnitPropPartSample after;
  if(!SampleOriginalPropPartOnFrameThread(observed.world,observed.key,
       observed.before.partIndex,after)||!IsOriginalPartDepletion(observed.before,after))return;
- OfferOriginalPropDepletionToHostRoom(observed);
+ OfferOriginalPropDepletionToHostRoom(observed,after);
  static bool firstDepletion=false;
  if(!firstDepletion){
    firstDepletion=true;

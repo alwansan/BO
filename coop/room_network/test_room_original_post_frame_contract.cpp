@@ -168,12 +168,45 @@ static void TestAuthoredPropResolution(){
  memory.Write32(parts+0x10u,UINT32_MAX);
  assert(SampleOriginalUnitPropPart(memory,live,world,key,1,afterPart));
  assert(IsOriginalPartDepletion(beforePart,afterPart));
+ const OriginalHostPropSourceScope source{55,world,key.level,key.stage};
+ OriginalHostPartDepletionPayload payload{};
+ assert(BuildOriginalHostPartDepletionPayload(source,source,key,beforePart,afterPart,
+     activity.Generation(),payload));
+ assert(payload.stableKey==((uint64_t(7)<<32)|(uint64_t(5)<<16)|4)&&
+     payload.episode==55&&payload.level==0&&payload.stage==1&&
+     payload.partIndex==1&&payload.partCount==2&&payload.definition==3&&
+     payload.previousHealthBits==0x3F800000u);
+ const auto accepted=payload;
+ const OriginalHostPropSourceScope invalidScopes[]={
+     {},{56,world,key.level,key.stage},{55,world+0x1000,key.level,key.stage},
+     {55,world,1,key.stage},{55,world,key.level,2}};
+ for(const auto& wrong:invalidScopes){
+   assert(!BuildOriginalHostPartDepletionPayload(source,wrong,key,beforePart,afterPart,
+       activity.Generation(),payload)&&payload==accepted);
+ }
+ // A later READY cannot qualify a callback that had no source witness before.
+ assert(!BuildOriginalHostPartDepletionPayload({},source,key,beforePart,afterPart,
+     activity.Generation(),payload)&&payload==accepted);
+ assert(!BuildOriginalHostPartDepletionPayload(source,source,key,beforePart,beforePart,
+     activity.Generation(),payload)&&payload==accepted);
+ auto invalidKey=key;invalidKey.ordinal=invalidKey.recordCount;
+ assert(!BuildOriginalHostPartDepletionPayload(source,source,invalidKey,beforePart,afterPart,
+     activity.Generation(),payload)&&payload==accepted);
+ assert(!BuildOriginalHostPartDepletionPayload(source,source,key,beforePart,afterPart,
+     0,payload)&&payload==accepted);
  {
    const OriginalUnitPublicationActivity::Mutation republish(activity);
    assert(!SampleOriginalUnitPropPart(memory,live,world,key,1,afterPart));
  }
  assert(SampleOriginalUnitPropPart(memory,live,world,key,1,afterPart));
  assert(!IsOriginalPartDepletion(beforePart,afterPart)); // recycled identity
+ assert(!BuildOriginalHostPartDepletionPayload(source,source,key,beforePart,afterPart,
+     activity.Generation(),payload)&&payload==accepted);
+ // Even if an old readback is retained, the current generation has changed.
+ auto retainedAfter=beforePart;retainedAfter.healthBits=0;retainedAfter.definition=UINT32_MAX;
+ assert(!BuildOriginalHostPartDepletionPayload(source,source,key,beforePart,retainedAfter,
+     activity.Generation(),payload)&&payload==accepted);
+ std::cout<<"ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS: before/after host values, reject reload and reused publication\n";
  std::cout<<"ORIGINAL_AUTHORED_PROP_RESOLUTION_PASS: packed ordinal, live membership, scene and publication scope\n";
 }
 
