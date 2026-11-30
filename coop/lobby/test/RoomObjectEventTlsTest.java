@@ -118,11 +118,48 @@ public final class RoomObjectEventTlsTest {
      yes(guest.observeOriginalStageIdentityFromGameThread(62,0,1));
      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
+     // Old TLS COMMIT can coexist with a guest reload of the same stage.
+     // Do not dequeue into the native FIFO without the new episode witness.
+     yes(guest.storyStatus().committed&&ticket.same(guest.storyStatus().ticket));
+     yes(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]==-1);
+     host.observeOriginalStageIdentityFromGameThread(55,0,1);
+     yes(host.offerOriginalHostPropDepletionFromGameThread(55,0,1,key,0,2,3,health));
+     for(int i=0;i<20;i++){
+      yes(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]==-1);
+      Thread.sleep(10);
+     }
+     System.out.println("OBJECT_EVENT_RELOAD_SCOPE_REJECTED: same stage, changed original episode, old ticket still committed");
     yes(host.cancelStoryFromGameThread());
     until(()->guest.storyStatus().ticket==null);
      yes(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]==-1);
      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
+     // A new host ticket and fresh original attestation, not a same-ticket
+     // refresh, reopen the synthetic source bridge. Old sequence 3 is gone.
+     yes(host.observeOriginalStageIdentityFromGameThread(56,0,1));
+     RoomStoryWire.Ticket next=host.prepareStoryFromGameThread(0,1,ticket.sceneEpoch+1);
+     until(()->next.same(guest.storyStatus().ticket));
+     yes(guest.observeOriginalStageIdentityFromGameThread(63,0,1));
+     yes(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]==-1);
+     yes(host.attestOriginalRunningSceneFromGameThread(56,0,1,0,0,0,0,0)==1);
+     yes(guest.attestOriginalRunningSceneFromGameThread(63,0,1,next.sceneEpoch,
+          (int)next.rosterRevision,(int)(next.token>>>32),(int)next.token,2)==2);
+     until(()->host.storyStatus().committed&&guest.storyStatus().committed);
+     yes(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]==0);
+     yes(host.offerOriginalHostPropDepletionFromGameThread(56,0,1,key,1,2,3,health));
+     received[0]=null;
+     until(()->{
+      int[] reply=guest.pollOriginalHostObjectEventFrameFromGameThread();
+      if(reply.length==14)received[0]=reply;
+      return received[0]!=null;
+     });
+     yes(received[0][0]==next.sceneEpoch&&received[0][2]==(int)(next.token>>>32)&&
+         received[0][3]==(int)next.token&&received[0][4]==1&&received[0][10]==1);
+     yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(63,0,1,
+         ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,1));
+     yes(guest.isOriginalHostObjectScopeCurrentFromGameThread(63,0,1,
+         next.sceneEpoch,(int)next.rosterRevision,next.token,2,3,1));
+     System.out.println("OBJECT_EVENT_FRESH_TICKET_PASS: old scope denied, new independent synthetic attestation and sequence 1");
    }
   }
  public static void main(String[]args)throws Exception{
@@ -149,15 +186,25 @@ public final class RoomObjectEventTlsTest {
              g3.storyCommitted()&&g4.storyCommitted());
    yes(host.offerObjectEvent(a));
    yes(!host.offerObjectEvent(a));
+   // A stale expected ticket must not consume a valid queued event.
+   byte[] wrongSession=t.session();wrongSession[0]^=1;
+   RoomStoryWire.Ticket wrong=new RoomStoryWire.Ticket(wrongSession,t.token,
+       t.rosterRevision,t.mission,t.stage,t.sceneEpoch,t.participants);
+   for(int i=0;i<20;i++){
+    yes(g2.pollHostObjectEvent(wrong)==null);
+    yes(g2.pollHostObjectEvent((RoomStoryWire.Ticket)null)==null);
+    Thread.sleep(10);
+   }
    final RoomObjectEventWire.Event[] seen=new RoomObjectEventWire.Event[3];
    until(()->{
-    if(seen[0]==null)seen[0]=g2.pollHostObjectEvent();
+    if(seen[0]==null)seen[0]=g2.pollHostObjectEvent(t);
     if(seen[1]==null)seen[1]=g3.pollHostObjectEvent();
     if(seen[2]==null)seen[2]=g4.pollHostObjectEvent();
     return seen[0]!=null&&seen[1]!=null&&seen[2]!=null;
    });
    for(RoomObjectEventWire.Event e:seen)
     yes(e.matches(t)&&e.sequence==1&&e.objectKey==101L&&e.kind==1);
+   System.out.println("OBJECT_EVENT_EXACT_TICKET_FIFO_PASS: stale expected scope cannot pop a valid event");
    yes(g2.pollHostObjectEvent()==null);
    RoomObjectEventWire.Event second=new RoomObjectEventWire.Event(t,2,2,102L,2,3);
    yes(host.offerObjectEvent(second));

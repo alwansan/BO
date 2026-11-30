@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "base": "607651ba97cc19ea984548aefb8bc9c038487f4e",
+  "branch": "experiment/black-coop",
+  "previousAndroidPlatform": {
+    "testedHead": "266261ecfcf544781e598bcc081919f6ca878e3f",
+    "run": 46350275678,
+    "job": 141621969393,
+    "conclusion": "success",
+    "udpRun": 46350275767,
+    "udpConclusion": "success",
+    "pythonDriverTests": 4,
+    "pythonCollectorTests": 9,
+    "nativeBridge": "libndk_translation.so",
+    "markers": [
+      "BO_ARM64_JNI_PASS",
+      "BO_SCENE_GAP_ANDROID_PASS"
+    ],
+    "scope": "actual Android synthetic AArch64 JNI and logcat interval/restart rejection; no original engine"
+  },
+  "sync": {
+    "gitClone": "DNS blocked",
+    "priorLocalFixtureFilesMatched": 10,
+    "currentJavaCheckoutLocal": false,
+    "editedExactBaseBlobs": [
+      {
+        "path": "coop/lobby/java/com/racas/black/coop/RoomTls.java",
+        "blob": "6c2fd6dc85cfc9df3d91296c0db295ef817b6396"
+      },
+      {
+        "path": "coop/lobby/java/com/racas/black/coop/RoomSession.java",
+        "blob": "8b75aff4a143e7bc33b06a7804e251fd23f3b1d8"
+      },
+      {
+        "path": "coop/lobby/test/RoomObjectEventTlsTest.java",
+        "blob": "7493495ff0da7ae506789ed6d05e8872898077f3"
+      }
+    ]
+  },
+  "change": {
+    "scope": "exact ticket before TLS FIFO removal and matching original episode before JNI delivery",
+    "wireVersionChanged": false,
+    "nativeWriterEnabled": false,
+    "wallClock350msChanged": false,
+    "actualEngineCauseEstablished": false
+  },
+  "newTest": {
+    "name": "RoomObjectEventTlsTest",
+    "expectedMarkers": [
+      "OBJECT_EVENT_EXACT_TICKET_FIFO_PASS",
+      "OBJECT_EVENT_RELOAD_SCOPE_REJECTED",
+      "OBJECT_EVENT_FRESH_TICKET_PASS",
+      "OBJECT_EVENT_REAL_TLS_PASS"
+    ],
+    "localExecuted": false,
+    "ci": "pending; check clean runner actual results"
+  },
+  "expectedCI": [
+    "black-coop-real-lobby-core.yml",
+    "black-coop-lobby-android-platform.yml",
+    "black-coop-room-network-preflight.yml",
+    "black-coop-probe.yml"
+  ],
+  "guards": {
+    "sharedGameplayVerified": false,
+    "actualOriginalLifetimeProven": false,
+    "actualPairedV2Observed": false,
+    "ownerAssetWorkflowsDispatched": false
+  }
+}

@@ -874,7 +874,8 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             if(closed||!validStoryThread()||phase!=Phase.JOINED||
                client==null||!client.isRunning()||!client.storyCommitted()||
-               originalRunningReadyTicket==null||lastSourceStage==null)
+               originalRunningReadyTicket==null||lastSourceStage==null||
+               lastSourceStage.originalEpisode!=originalRunningReadyEpisode)
                 return new int[]{-1};
             RoomStoryWire.Ticket ticket=client.storyTicket();
             if(ticket==null||!ticket.same(originalRunningReadyTicket)||
@@ -882,7 +883,11 @@ public final class RoomSession implements AutoCloseable {
                ticket.stage!=lastSourceStage.stage||
                System.nanoTime()-lastSourceStageAtNs>3000000000L)
                 return new int[]{-1};
-            RoomObjectEventWire.Event evt=client.pollHostObjectEvent();
+            // Match the attested ticket under the TLS lifecycle lock
+            // before removing an event, not only after a FIFO pop.
+            RoomObjectEventWire.Event evt=client.pollHostObjectEvent(ticket);
+            if(!client.storyCommitted()||!ticket.same(client.storyTicket()))
+                return new int[]{-1};
             if(evt==null)return new int[]{0};
             if(!evt.matches(ticket))return new int[]{-1};
             if(deliveredObjectTicket==null||!deliveredObjectTicket.same(ticket)||

@@ -783,11 +783,19 @@ public final class RoomTls {
         /** Read one signed event, only from the guest's original game thread.
          * The native engine is deliberately NOT changed by this method. */
         public RoomObjectEventWire.Event pollHostObjectEvent(){
-            synchronized(lifecycle){
-                RoomObjectEventWire.Event event=objectEvents.pollFirst();
-                return !closed.get()&&storyCommitted&&story!=null&&
-                    event!=null&&event.matches(story)?event:null;
-            }
+            synchronized(lifecycle){return pollHostObjectEventLocked(story);}
+        }
+        /** Never dequeue a newer committed ticket on behalf of a stale
+         * game-thread caller. The check and FIFO removal share the reader's
+         * lifecycle lock; an empty/mismatched ticket does not consume data. */
+        public RoomObjectEventWire.Event pollHostObjectEvent(RoomStoryWire.Ticket expected){
+            synchronized(lifecycle){return pollHostObjectEventLocked(expected);}
+        }
+        private RoomObjectEventWire.Event pollHostObjectEventLocked(RoomStoryWire.Ticket expected){
+            if(closed.get()||!storyCommitted||story==null||expected==null||
+               !story.same(expected))return null;
+            RoomObjectEventWire.Event event=objectEvents.peekFirst();
+            return event!=null&&event.matches(story)?objectEvents.removeFirst():null;
         }
         /** Current signed host NPCs. No guest game-engine mutation. */
         public RoomNpcWorldWire.World npcWorld(){
