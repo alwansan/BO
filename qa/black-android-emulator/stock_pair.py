@@ -1,0 +1,332 @@
+#!/usr/bin/env python3
+"""Disposable stock Android pair. No APK, game, private assets, or keys."""
+import concurrent.futures
+import fcntl
+import hashlib
+import json
+import os
+import re
+import struct
+import subprocess
+import sys
+import tempfile
+import time
+import zlib
+from pathlib import Path
+
+ROLES = {"host": ("emulator-5554", "black_qa_host", 5554, "android.settings.SETTINGS"),
+         "guest": ("emulator-5556", "black_qa_guest", 5556, "android.settings.DISPLAY_SETTINGS")}
+
+def command(args, timeout=15, binary=False, required=True):
+    p = subprocess.run(args, capture_output=True, timeout=timeout)
+    if required and p.returncode:
+        raise RuntimeError("command failed: " + args[0] + " (exit " + str(p.returncode) + ")")
+    return p.stdout if binary else p.stdout.decode("utf-8", errors="replace").strip()
+
+def adb(serial, *args, **kwargs):
+    return command(["adb", "-s", serial, *args], **kwargs)
+
+def uptime(text):
+    return int(round(float(text.split()[0]) * 1000))
+
+def bounded_coverage(beats, start, end, limit=350):
+    lo = max((i for i,t in enumerate(beats) if t <= start), default=-1)
+    hi = next((i for i,t in enumerate(beats) if t >= end), -1)
+    if lo < 0 or hi < lo or end <= start:
+        return False
+    return all(0 < beats[i]-beats[i-1] <= limit for i in range(lo+1, hi+1))
+
+def png_metrics(blob):
+    if not blob.startswith(b"\x89PNG\r\n\x1a\n"):
+        raise ValueError("not PNG")
+    offset, data, size = 8, [], None
+    complete = False
+    while offset + 12 <= len(blob):
+        n, tag = struct.unpack_from(">I4s", blob, offset)
+        if offset+n+12 > len(blob):
+            raise ValueError("truncated PNG")
+        part = blob[offset+8:offset+8+n]
+        crc = struct.unpack_from(">I", blob, offset+8+n)[0]
+        if zlib.crc32(tag+part) & 0xffffffff != crc:
+            raise ValueError("PNG CRC mismatch")
+        if tag == b"IHDR":
+            size = struct.unpack(">IIBBBBB", part)
+        elif tag == b"IDAT":
+            data.append(part)
+        elif tag == b"IEND":
+            complete = True
+            break
+        offset += n+12
+    if size is None or not complete:
+        raise ValueError("incomplete PNG")
+    w,h,bits,color,comp,filt,interlace = size
+    if not (0<w<=4096 and 0<h<=4096 and bits==8 and color in (2,6)
+            and comp==filt==interlace==0):
+        raise ValueError("unsupported screenshot PNG layout")
+    bpp = 3 if color == 2 else 4
+    stride = w*bpp
+    raw = zlib.decompress(b"".join(data))
+    if len(raw) != (stride+1)*h:
+        raise ValueError("PNG size mismatch")
+    prev = bytearray(stride)
+    colors, count, lo, hi = set(), 0, 255, 0
+    sx, sy = max(1,w//32), max(1,h//32)
+    for y in range(h):
+        pos = y*(stride+1)
+        ft = raw[pos]
+        row = bytearray(raw[pos+1:pos+1+stride])
+        if ft not in range(5):
+            raise ValueError("unknown PNG filter")
+        if ft:
+            for x in range(stride):
+                a = row[x-bpp] if x>=bpp else 0
+                b = prev[x]
+                c = prev[x-bpp] if x>=bpp else 0
+                if ft == 1:
+                    pred = a
+                elif ft == 2:
+                    pred = b
+                elif ft == 3:
+                    pred = (a+b)//2
+                else:
+                    p = a+b-c
+                    pa,pb,pc = abs(p-a),abs(p-b),abs(p-c)
+                    pred = a if pa<=pb and pa<=pc else b if pb<=pc else c
+                row[x] = (row[x]+pred)&255
+        if y%sy==0:
+            for x in range(0,w,sx):
+                rgb = tuple(row[x*bpp:x*bpp+3])
+                colors.add(rgb)
+                v = sum(rgb)//3
+                lo,hi,count = min(lo,v),max(hi,v),count+1
+        prev = row
+    return {"width":w,"height":h,"sha256":hashlib.sha256(blob).hexdigest(),
+            "sampledPixels":count,"distinctSampledRgb":len(colors),
+            "brightnessSpan":hi-lo,"nonuniform":len(colors)>=3 and hi-lo>=12}
+
+def self_test():
+    def chunk(tag, value):
+        return struct.pack(">I",len(value))+tag+value+struct.pack(">I",zlib.crc32(tag+value)&0xffffffff)
+    header = struct.pack(">IIBBBBB",2,2,8,2,0,0,0)
+    # black/red, then green/blue with a Sub-filtered second row.
+    pixels = b"\x00\x00\x00\x00\xff\x00\x00\x01\x00\xff\x00\x00\x01\xff"
+    blob = (b"\x89PNG\r\n\x1a\n"+chunk(b"IHDR",header)+
+            chunk(b"IDAT",zlib.compress(pixels))+chunk(b"IEND",b""))
+    m = png_metrics(blob)
+    assert m["distinctSampledRgb"]==4 and m["nonuniform"]
+    assert bounded_coverage([0,100,200,300],50,250)
+    assert not bounded_coverage([0,500],50,250)
+    assert not bounded_coverage([100,200],50,150)
+    assert not bounded_coverage([0,100,200],150,100)
+    assert uptime("123.45 55.01")==123450
+    print("STOCK_LAB_SELF_TEST_PASS")
+
+def wait_boot(serial):
+    start=time.monotonic()
+    while time.monotonic()-start<240:
+        try:
+            if adb(serial,"shell","getprop","sys.boot_completed",timeout=8)=="1":
+                adb(serial,"shell","cmd","package","list","packages",timeout=15)
+                return round(time.monotonic()-start,3)
+        except (RuntimeError,subprocess.TimeoutExpired):
+            pass
+        time.sleep(2)
+    raise RuntimeError("bounded Android boot/package-manager wait expired")
+
+def identify(serial):
+    abi=adb(serial,"shell","getprop","ro.product.cpu.abi")
+    abilist=adb(serial,"shell","getprop","ro.product.cpu.abilist").split(",")
+    machine=adb(serial,"shell","uname","-m")
+    bridge=adb(serial,"shell","getprop","ro.dalvik.vm.native.bridge")
+    result={"primaryAbi":abi,"abiList":abilist,"kernelMachine":machine,
+            "nativeBridge":bridge or "not_reported","nativeArmVerified":False,
+            "nativeX86_64Verified":abi==machine=="x86_64"}
+    if not result["nativeX86_64Verified"]:
+        raise RuntimeError("expected x86_64 guest ABI and kernel")
+    return result
+
+def graphics(serial):
+    sf=adb(serial,"shell","dumpsys","SurfaceFlinger",timeout=25)
+    gles=next((l.strip()[:300] for l in sf.splitlines() if l.strip().startswith("GLES:")),None)
+    features=adb(serial,"shell","pm","list","features")
+    vk=[l for l in features.splitlines() if l.startswith("feature:android.hardware.vulkan.")]
+    query="unavailable"
+    try:
+        raw=adb(serial,"shell","cmd","gpu","vkjson",timeout=30)
+        d=json.loads(raw)
+        if isinstance(d,dict) and isinstance(d.get("devices"),list):
+            query="physical_devices_enumerated" if d["devices"] else "no_devices_enumerated"
+        else:
+            query="json_schema_unrecognized"
+    except (ValueError,RuntimeError,subprocess.TimeoutExpired):
+        pass
+    return {"surfaceFlingerGles":gles,"glesReported":gles is not None,
+            "vulkanAdvertisedFeatures":vk,"vulkanEnumeration":query,"vulkanDrawVerified":False}
+
+def screenshot(serial,action):
+    adb(serial,"shell","wm","size","720x1280")
+    adb(serial,"shell","wm","density","320")
+    adb(serial,"shell","input","keyevent","KEYCODE_WAKEUP")
+    adb(serial,"shell","wm","dismiss-keyguard")
+    launched=adb(serial,"shell","am","start","-W","-a",action,timeout=30)
+    if "Status: ok" not in launched or "com.android.settings/" not in launched:
+        raise RuntimeError("stock settings activity did not start")
+    time.sleep(1)
+    activities=adb(serial,"shell","dumpsys","activity","activities",timeout=15)
+    resumed=[l for l in activities.splitlines() if re.search(r"topResumedActivity|mResumedActivity",l)]
+    if not any("com.android.settings/" in l for l in resumed):
+        raise RuntimeError("stock settings not foreground")
+    blob=adb(serial,"exec-out","screencap","-p",timeout=20,binary=True)
+    metrics=png_metrics(blob)
+    metrics["stockSettingsForeground"]=True
+    metrics["stockIntent"]=action
+    if not metrics["nonuniform"]:
+        raise RuntimeError("stock screenshot lacks pixel variation")
+    # Never persist or upload the PNG, raw dumps, or logs.
+    return metrics
+
+def timing(serial):
+    # Independent device-side shell heartbeat and host ADB polling streams.
+    # Compare guest uptime within a role, not across devices or with host clocks.
+    heartbeat=subprocess.Popen(["adb","-s",serial,"shell",
+        "i=0; while [ \"$i\" -lt 45 ]; do cat /proc/uptime; i=$((i+1)); sleep 0.10; done"],
+        stdout=subprocess.PIPE,stderr=subprocess.DEVNULL)
+    samples=[]
+    try:
+        time.sleep(0.35)
+        origin=time.monotonic()
+        # Deliberately omit slots between 0.4 s and 1.8 s.
+        for slot in (0,1,2,9,10,11,12,13):
+            deadline=origin+slot*0.2
+            now=time.monotonic()
+            if now>deadline+0.2:
+                continue
+            time.sleep(max(0,deadline-now))
+            a=time.monotonic()
+            guest=uptime(adb(serial,"shell","cat","/proc/uptime",timeout=5))
+            b=time.monotonic()
+            samples.append((round((a-origin)*1000),round((b-a)*1000),guest))
+        out,_=heartbeat.communicate(timeout=12)
+        if heartbeat.returncode:
+            raise RuntimeError("device heartbeat failed")
+    finally:
+        if heartbeat.poll() is None:
+            heartbeat.kill()
+            heartbeat.communicate()
+    beats=[uptime(l) for l in out.decode().splitlines() if l.strip()]
+    if len(samples)<3 or len(beats)<3:
+        raise RuntimeError("insufficient independent timing observations")
+    if any(b<=a for a,b in zip(beats,beats[1:])):
+        raise RuntimeError("device heartbeat timestamps not strictly increasing")
+    gaps=[]
+    for a,b in zip(samples,samples[1:]):
+        host_gap=b[0]-a[0]
+        if host_gap>350:
+            gaps.append({"hostObservationGapMs":host_gap,"guestPollIntervalMs":b[2]-a[2],
+                         "deviceShellHeartbeatCovered":bounded_coverage(beats,a[2],b[2])})
+    elapsed=samples[-1][0]-samples[0][0]
+    return {"pollCount":len(samples),"heartbeatCount":len(beats),
+            "observedPollHz":round((len(samples)-1)*1000/elapsed,3) if elapsed>0 else None,
+            "maxAdbRttMs":max(x[1] for x in samples),
+            "maxDeviceHeartbeatGapMs":max(b-a for a,b in zip(beats,beats[1:])),
+            "deliberateObserverPause":True,"gaps":gaps,
+            "deviceShellProgressDuringLongObserverGap":any(g["hostObservationGapMs"]>1000 and
+                    g["deviceShellHeartbeatCovered"] for g in gaps),
+            "engineSignalAvailable":False,"engineContinuityProven":False}
+
+def main(path):
+    report={"schema":1,"evidenceKind":"clean_stock_avds_only",
+            "expectedImage":"system-images;android-35;google_apis;x86_64",
+            "roles":{},"gameApkBuilt":False,"gameApkInstalled":False,
+            "privateAssetsUsed":False,"readyCommitProven":False,"sharedGameplayVerified":False,
+            "success":False}
+    procs=[]
+    stage="host_kvm"
+    try:
+        with tempfile.TemporaryDirectory(prefix="black-stock-") as tmp:
+            try:
+                fd=os.open("/dev/kvm",os.O_RDWR)
+                try:
+                    version=fcntl.ioctl(fd,0xAE00,0)
+                finally:
+                    os.close(fd)
+                report["hostKvmApiVersion"]=version
+                if version!=12:
+                    raise RuntimeError("KVM_GET_API_VERSION != 12")
+                acc=command(["emulator","-accel-check"])
+                report["emulatorAccelerationUsable"]=bool(re.search(r"KVM[^\n]*installed and usable",acc,re.I))
+                if not report["emulatorAccelerationUsable"]:
+                    raise RuntimeError("emulator acceleration not reported usable")
+                stage="launch_pair"
+                if not os.environ.get("ANDROID_AVD_HOME"):
+                    raise RuntimeError("ANDROID_AVD_HOME must point to dedicated clean AVD directory")
+                command(["adb","start-server"])
+                if len(command(["adb","devices"]).splitlines())!=1:
+                    raise RuntimeError("ADB already has attached devices; refuse launch")
+                for role,(serial,name,port,action) in ROLES.items():
+                    log=open(Path(tmp)/f"{role}.log","wb")
+                    try:
+                        p=subprocess.Popen(["emulator","-avd",name,"-port",str(port),
+                            "-accel","on","-no-window","-gpu","swiftshader_indirect",
+                            "-no-snapshot","-wipe-data","-no-audio","-no-boot-anim",
+                            "-cores","2","-memory","2048","-partition-size","4096"],
+                            stdout=log,stderr=subprocess.STDOUT)
+                        procs.append((serial,p))
+                    finally:
+                        log.close()
+                stage="boot_pair"
+                with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                    futures={r:pool.submit(wait_boot,x[0]) for r,x in ROLES.items()}
+                    for role,future in futures.items():
+                        report["roles"][role]={"serial":ROLES[role][0],"bootWaitSeconds":future.result()}
+                devices=command(["adb","devices"]).splitlines()
+                online={line.split()[0] for line in devices if line.endswith("\tdevice")}
+                report["twoDistinctOnlineSerials"]=online=={x[0] for x in ROLES.values()}
+                if not report["twoDistinctOnlineSerials"]:
+                    raise RuntimeError("ADB did not identify exactly two intended online devices")
+                for role,(serial,name,port,action) in ROLES.items():
+                    stage=role+"_abi"
+                    report["roles"][role]["abi"]=identify(serial)
+                    stage=role+"_graphics"
+                    report["roles"][role]["graphics"]=graphics(serial)
+                    stage=role+"_screenshot"
+                    report["roles"][role]["screenshotMetrics"]=screenshot(serial,action)
+                stage="pair_timing"
+                with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+                    futures={r:pool.submit(timing,x[0]) for r,x in ROLES.items()}
+                    for role,future in futures.items():
+                        report["roles"][role]["timing"]=future.result()
+                report["distinctScreenshotDigests"]=(report["roles"]["host"]["screenshotMetrics"]["sha256"]
+                    !=report["roles"]["guest"]["screenshotMetrics"]["sha256"])
+                if not report["distinctScreenshotDigests"]:
+                    raise RuntimeError("stock role screenshot digests identical")
+                report["success"]=True
+            finally:
+                for serial,proc in procs:
+                    try:
+                        adb(serial,"emu","kill",timeout=5,required=False)
+                    except (RuntimeError,subprocess.TimeoutExpired):
+                        pass
+                    try:
+                        proc.wait(timeout=10)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                        proc.wait()
+    except Exception as e:
+        report["failureStage"]=stage
+        report["failureType"]=type(e).__name__
+        if isinstance(e,RuntimeError):
+            report["failureReason"]=str(e)
+    finally:
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(json.dumps(report,indent=2)+"\n")
+        print(json.dumps(report,indent=2))
+    return 0 if report["success"] else 1
+
+if __name__=="__main__":
+    if sys.argv[1:]==["--self-test"]:
+        self_test()
+    elif len(sys.argv)==2:
+        raise SystemExit(main(Path(sys.argv[1])))
+    else:
+        raise SystemExit("usage: stock_pair.py REPORT.json | --self-test")

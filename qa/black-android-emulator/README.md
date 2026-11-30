@@ -22,3 +22,15 @@ Synthetic pair: host has observer delay (1300ms gap) with counter progression; g
 
 ## Next batch
 Run stock Android x86_64 AVDs only, with no game APK or ISO. Verify host KVM access and emulator acceleration, each guest ABI via adb getprop, two independent serials, boot and bounded ADB latency, GLES renderer; Vulkan advertised feature versus actual Vulkan execution must be separated. Use controlled stock/synthetic screens (no personal data) for paired screenshot/pixel evidence; collect only aggregate timing and public synthetic evidence. If ARM translation is present label it translated; never infer native ARM or gameplay from boot. If KVM or either AVD fails, retain a bounded failure classification. Feed independently acquired per-role monotonic signals through the timing analyzer, retaining uncertainty for uncovered intervals. No upstream change or phone request.
+
+## Batch 2 — public stock Android pair
+Separate push-only workflow for changes to stock_pair.py or its own workflow. It installs only the public Android 35 google_apis x86_64 SDK image, creates two clean temporary AVDs, and uses no game APK, ISO, private artifact, or custom credential. It never dispatches an inherited workflow. The helper checks Linux KVM API version and emulator -accel-check, launches each guest with -accel on, verifies exact ADB serials, primary ABI and kernel machine, native bridge property, SurfaceFlinger GLES string, Vulkan feature advertisement and (if supported) vkjson device enumeration. Vulkan enumeration is not a draw, and no ARM execution is tested. A boot or successful screenshot is not co-op.
+
+Stock Settings and Display Settings are two public, disposable screen fixtures. The helper checks foreground activity, decodes each actual PNG and records dimensions, SHA256, sampled pixel variation; no PNG/raw output/log is uploaded. Two independent device-side shell heartbeat streams and host ADB polls deliberately omit a block of poll slots. ADB RTT/observation rate is not FPS; device-shell progress does not prove engine progress or rule out all short emulator pauses. No cross-device clock subtraction. Uncovered intervals remain unknown. Aggregate-only CI artifact retained 14 days; logs record the same safe aggregate. Failure stages explicit. The existing 17 deterministic synthetic checks remain separate.
+
+Reproduce on a Linux KVM host with SDK emulator, platform-tools, API 35 google_apis x86_64 image, ANDROID_AVD_HOME pointing to dedicated clean AVDs named black_qa_host and black_qa_guest, and free ADB ports 5554/5556 (the script wipes those dedicated AVDs at boot):
+```sh
+python3 qa/black-android-emulator/stock_pair.py --self-test
+python3 qa/black-android-emulator/stock_pair.py /tmp/black-stock-pair/aggregate.json
+```
+Use dedicated AVDs only, never owner data. Next: inspect exact CI result, preserve bounded aggregate; if needed repair only this harness, then add a separate public synthetic Vulkan execution probe (not an APK).
