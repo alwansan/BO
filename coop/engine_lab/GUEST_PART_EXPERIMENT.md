@@ -131,3 +131,24 @@ and no speculative host/PIC rebuild was made. Next justified diagnostic is
 read-only signal/thread observation inside the exact engine process at JNI
 entry and immediately around `NewObject`, or a debugger identifying the actual
 faulting thread—not a claim that the constructor caused the crash.
+
+## Safe bounded progress summary — Chat Work66, 2026-11-30
+
+The latest corrected abort-before trial in Work66 reached JNI checkpoints 1..4
+and all six scene readback bits, then timed out without TLS/application markers.
+The Java fixture now already emits bounded GUEST_PART_FIXTURE_PROGRESS changes;
+the original runner did not include them in aggregate.json. The report adds
+fixtureProgress from exact fixed-field rows: host-start, guest-join-roster,
+prepare-attest, both-commit, together with last observed host/guest RoomSession
+phase, host roster count and commit booleans. These observations precede each
+advance() call and can race with asynchronous RoomSession work. Not a crash
+thread, definitive stall diagnosis, or readiness proof. A capped sequence may
+be censored; missing or ambiguous/malformed rows are reported explicitly, with
+no raw log lines/identities/addresses. The existing acceptance predicates are
+unchanged and remain separate. Old reports without this marker remain usable.
+
+The new report and fixture tests do not run the original engine. When the owner
+has the existing authorized inputs, compile the updated fixture in fresh private
+classes and perform the already prescribed bounded abort-before replay; examine
+fixtureProgress first, without extending the timeout or jumping to abort-readback.
+The historical local-seeded fixture still cannot prove an independent host action.

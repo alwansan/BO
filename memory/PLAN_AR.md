@@ -1,3 +1,8 @@
+## Chat Work66 — تقرير مراحل انتظار fixture، 2026-11-30
+
+CI على 64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2: 46476185849/46476185981/46476185962/46476185893 completed success. job142050871940 سجل ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS؛ job142050871953 جمع7 وحدات بالوضعين. source/fixtures فقط.
+إضافة fixtureProgress إلى aggregate.json من markers Java السابقة المحدودة32 تغيراً، phase1..4/RoomSession states/roster count/commit booleans، رفض sequence غير صالح أو ملتبس، no raw data؛ cap قد يخفي النهاية، absence ليس دليلاً. لا تغيير acceptance/engine/fixture أو مدة التشغيل. CI pending؛ تحقق harness/UDP. التالي يحتاج classes محدثة وأصل مأذون لتشغيل abort-before المحدود الذي انتهى سابقاً timeout/-9 بعد checkpoints1..4، ثم تشخيص المرحلة، لا retry أعمى أو abort-readback قبلها. paired V2/ordinal/lifetime وP2 census/V4 actual تبقى؛ lab b1c44ca read-only لا تقدم BLACK pair. لا هاتف جزئي أو تشغيل owner assets أو تكرار source-only بلا دليل جديد.
+
 ## Chat Work66 — رفض حدث المضيف عند حد lifecycle مرصود، 2026-11-30
 
 CI على 7baee541a376f625d85e291f66351a6c892c575f: 46473389557/46473389501/46473389347/46473389362/46473389554/46473389405 completed success. job142040953633 سجل REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وmodes0..8 وROOM_NET_JAVA_PASS؛ job142040953940 جمع7 وحدات Android بالوضعين. synthetic/source only.

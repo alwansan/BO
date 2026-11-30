@@ -47,6 +47,55 @@ class GuestPartRuntimeTest(unittest.TestCase):
         self.assertFalse(report["androidActivityChronologyVerified"])
         self.assertFalse(report["productionEnabled"])
 
+    def test_fixture_progress_tracks_last_observation_without_acceptance(self):
+        rows = (
+            "GUEST_PART_FIXTURE_PROGRESS phase=1 host=1 guest=0 count=0 hostCommit=0 guestCommit=0",
+            "GUEST_PART_FIXTURE_PROGRESS phase=1 host=2 guest=0 count=1 hostCommit=0 guestCommit=0",
+            "GUEST_PART_FIXTURE_PROGRESS phase=2 host=2 guest=1 count=1 hostCommit=0 guestCommit=0",
+            "GUEST_PART_FIXTURE_PROGRESS phase=2 host=2 guest=3 count=2 hostCommit=0 guestCommit=0",
+            "GUEST_PART_FIXTURE_PROGRESS phase=3 host=2 guest=3 count=2 hostCommit=0 guestCommit=0",
+            "GUEST_PART_FIXTURE_PROGRESS phase=4 host=2 guest=3 count=2 hostCommit=1 guestCommit=0",
+        )
+        report = runtime.summarize("\n".join(rows), -9, "abort-before")
+        progress = report["fixtureProgress"]
+        self.assertFalse(report["passed"])
+        self.assertEqual(progress["status"], "observed")
+        self.assertEqual(progress["observedChanges"], 6)
+        self.assertEqual(progress["phasesObserved"], [
+            "host-start", "guest-join-roster", "prepare-attest", "both-commit"])
+        self.assertEqual(progress["lastObservation"], {
+            "phase": "both-commit", "host": "HOSTING", "guest": "JOINED",
+            "hostRosterCount": 2, "hostCommitted": True, "guestCommitted": False})
+        self.assertFalse(progress["rootCauseProven"])
+        self.assertFalse(progress["capReached"])
+        # A successful original marker sequence is still independently required.
+        self.assertEqual(runtime.summarize("", -9, "abort-before")["fixtureProgress"],
+                         {"status": "not-observed"})
+
+    def test_fixture_progress_fail_closed_no_private_data(self):
+        first = "GUEST_PART_FIXTURE_PROGRESS phase=1 host=2 guest=0 count=1 hostCommit=0 guestCommit=0"
+        second = first.replace("phase=1", "phase=2").replace("guest=0", "guest=1")
+        for text in (first + " private metadata",
+                     first.replace("host=2", "host=9"),
+                     first.replace("count=1", "count=5"),
+                     first.replace("hostCommit=0", "hostCommit=2"),
+                     second, first + "\n" + first,
+                     first + "\n" + second + "\n" + first,
+                     first + "\n" + second.replace("phase=2", "phase=4")):
+            with self.subTest():
+                self.assertEqual(runtime.fixture_progress(text),
+                                 {"status": "invalid-or-ambiguous"})
+        # A complete cap is a possibly censored observation, not a conclusion.
+        alternating = [first, first.replace("count=1", "count=2")]
+        capped = "\n".join(alternating * 16)
+        self.assertTrue(runtime.fixture_progress(capped)["capReached"])
+        self.assertEqual(runtime.fixture_progress(capped + "\n" + first),
+                         {"status": "invalid-or-ambiguous"})
+        markers = self.text("PROP_LIVE_JNI_TLS_EVENT_DELIVERED",
+                            "INTEGRATED_ABORT_BEFORE_WRITE_VERIFIED")
+        self.assertTrue(runtime.summarize(markers+"\n"+first+" private", 0,
+                                          "abort-before")["passed"])
+
     def test_clean_environment_and_same_private_transition(self):
         args = argparse.Namespace(classes=Path("classes"), identity=Path("identity"),
                                   transition=Path("transition"), mode="abort-readback")

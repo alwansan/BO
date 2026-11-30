@@ -8,3 +8,6 @@ C++ synthetic fixture يختبر each of Launch/Stream/Unload completed cross-th
 
 ## CI للرأس الجديد
 رأس المصدر `64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2`. [46476185893](https://github.com/alwansan/BO/actions/runs/46476185893) BO-COOP room network game bridge source preflight: in_progress؛ [46476185962](https://github.com/alwansan/BO/actions/runs/46476185962) BO Android complete source units without game assets: in_progress؛ [46476185981](https://github.com/alwansan/BO/actions/runs/46476185981) BO-COOP parallel original engine tracks (source only): in_progress؛ [46476185849](https://github.com/alwansan/BO/actions/runs/46476185849) BLACK Co-op isolated UDP probe: completed success. لا اختبار محلي جديد أو تشغيل أصل. لا ادعاء نجاح marker قبل فحص السجل.
+
+## إغلاق CI
+CI على 64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2: 46476185849/46476185981/46476185962/46476185893 completed success. job142050871940 سجل ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS؛ job142050871953 جمع7 وحدات بالوضعين. source/fixtures فقط.
