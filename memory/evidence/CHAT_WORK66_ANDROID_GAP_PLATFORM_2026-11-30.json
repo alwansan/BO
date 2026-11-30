@@ -1,0 +1,75 @@
+{
+  "schema": 1,
+  "date": "2026-11-30",
+  "base": "cfae1d54a7544abe4e969253330b28b14a66e461",
+  "branch": "experiment/black-coop",
+  "previousCI": {
+    "head": "b33e846519b6bfc30710e83f4ce71bcb1f542d68",
+    "success": [
+      46347475002,
+      46347475044,
+      46347474963,
+      46347475195
+    ]
+  },
+  "sourceEvidence": {
+    "worldRootCandidates": 2,
+    "worldRootEvidence": "memory/evidence/WORK_BATCH20_WORLD_XREFS_PINNED_45843350617.json",
+    "pcUnitRestartRun": 45904704260,
+    "pcSameSlotRepublication": 1,
+    "androidUnitSliceSynthetic": true,
+    "independentOriginalOrdinalProven": false,
+    "originalObjectLifetimeProven": false
+  },
+  "local": {
+    "pythonVersion": "3.13.5",
+    "driverTestsPassed": 4,
+    "collectorTestsPassed": 9,
+    "hostNativeFixture": {
+      "compiler": "g++ C++20",
+      "strictWarnings": true,
+      "architectureMacrosSimulated": true,
+      "liblogShim": true,
+      "expectedMarkerMatched": true,
+      "invalidPhasesRejected": true,
+      "actualAndroidOrArm64": false
+    },
+    "files": [
+      {
+        "path": "coop/android_arm64_smoke/SceneGapActivity.java",
+        "blob": "4ff34db0da2d3fe99bedccd53353129f5c77a385",
+        "sha256": "72d5c61ec6564016a51dcfe9b7eb71ade735e66f4b0cc6d2c225b0cd199b4bfc"
+      },
+      {
+        "path": "coop/android_arm64_smoke/scene_gap_probe.cpp",
+        "blob": "ac6d5ad763601777763c0800f8a497b17a82df8c",
+        "sha256": "bce5047d4f270aad1beee8405fd51789ce13704386bf0ffa1723f4344bf5cce9"
+      },
+      {
+        "path": "coop/android_arm64_smoke/check_scene_gap_runtime.py",
+        "blob": "201352855122ab85a08139f85cad3b5d4317d167",
+        "sha256": "d54198b2d0c5fd7d5b1ae3c1a134ebcce1df743e5ae90364f6218d74404d5ccf"
+      },
+      {
+        "path": "coop/android_arm64_smoke/test_scene_gap_runtime.py",
+        "blob": "0eeabafa92e8db97d5b095a5078dcdac6f80e990",
+        "sha256": "b72b77e884cf170059e6a3e8843fa5e90fd154c9613d35a23ddb26eff78a3105"
+      }
+    ],
+    "previousSixBlobsMatched": true,
+    "gitClone": "DNS blocked",
+    "localAndroidSDKAvailable": false
+  },
+  "actualAndroidPlatformTest": "pending at source preparation; read live CI",
+  "scope": {
+    "originalGameRuntime": false,
+    "pairedEngineRuntime": false,
+    "productionChanged": false,
+    "sharedGameplayVerified": false,
+    "ownerAssetWorkflowDispatched": false
+  },
+  "expectedCI": [
+    "black-coop-android-arm64-runtime.yml",
+    "black-coop-probe.yml"
+  ]
+}
