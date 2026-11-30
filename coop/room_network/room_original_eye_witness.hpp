@@ -7,6 +7,8 @@
 #include "core/log.h"
 #include "coop/room_original_eye_contract.hpp"
 #include "coop/room_original_frame_continuity_contract.hpp"
+#include "coop/room_original_scene_lifetime_trace.hpp"
+#include "kernel/memory.h"
 #include "coop/room_nonfrontend_original_player.hpp"
 #include "coop/room_world_tick.hpp"
 #include "kernel/coop_stage_resource_contract.hpp"
@@ -130,11 +132,30 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         resourceScene={coreEpisode,world,coreLevel,coreStage};
     // Shadow only: classify the gap between the exact eye-side observations
     // and original world-frame callbacks on this thread. Never feed the gate.
-    const auto frameGap=OriginalLocalFrameGapTrace().Eye(
-        {resourceScene.episode,resourceScene.world,resourceScene.level,resourceScene.stage},at);
+    const OriginalFrameSceneScope frameScope{
+        resourceScene.episode,resourceScene.world,resourceScene.level,resourceScene.stage};
+    const auto frameGap=OriginalLocalFrameGapTrace().Eye(frameScope,at);
+    // Query only exact SDK backing allocations, not arbitrary readable game
+    // heap objects. No positive lifetime conclusion from matching endpoints.
+    struct BackingIO {
+        uint32_t Size(uint32_t a)const noexcept{return mem::AllocationSize(a);}
+        uint64_t System(uint32_t a,uint32_t n)const noexcept{
+            return mem::CoopSystemAllocationGeneration(a,n);
+        }
+        uint64_t Contiguous(uint32_t a,uint32_t n)const noexcept{
+            return mem::CoopContiguousAllocationGeneration(a,n);
+        }
+    };
+    const auto boundaryBefore=ObserveOriginalBoundarySnapshot();
+    auto backing=ObserveOriginalExactBacking(BackingIO{},frameScope);
+    const auto boundaryAfter=ObserveOriginalBoundarySnapshot();
+    if(OriginalObservedBoundaryFaults(boundaryBefore,boundaryAfter))backing={};
+    static thread_local OriginalLifetimeGapTrace lifetimeTrace;
+    const auto lifetimeGap=lifetimeTrace.Eye(frameScope,boundaryAfter,backing);
     if(frameGap.report){
         const unsigned key=(frameGap.gapBucket<<9)|(frameGap.entryBucket<<7)|
-                           (frameGap.postBucket<<5)|frameGap.faults;
+                           (frameGap.postBucket<<5)|frameGap.faults|
+                           (lifetimeGap.boundaryMask<<12)|(lifetimeGap.backingCategory<<15);
         static std::atomic<unsigned> lastGapKey{UINT32_MAX};
         static std::atomic<unsigned> gapReports{0};
         if(lastGapKey.exchange(key,std::memory_order_relaxed)!=key){
@@ -143,6 +164,8 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                 if(gapReports.compare_exchange_weak(count,count+1u,std::memory_order_relaxed)){
                     LOGR("OriginalFrameGap gap=%u entry=%u post=%u faults=%u",
                          frameGap.gapBucket,frameGap.entryBucket,frameGap.postBucket,frameGap.faults);
+                    LOGR("OriginalSceneLifetime boundaries=%u backing=%u",
+                         lifetimeGap.boundaryMask,lifetimeGap.backingCategory);
                     break;
                 }
             }

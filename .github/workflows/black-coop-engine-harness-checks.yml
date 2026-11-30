@@ -1,0 +1,33 @@
+name: BLACK engine harness accounting without owner assets
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths:
+      - 'coop/engine_lab/**'
+      - '.github/workflows/black-coop-engine-harness-checks.yml'
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  harness-checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: /coop/engine_lab/
+          sparse-checkout-cone-mode: false
+          lfs: false
+          persist-credentials: false
+      - name: Check harness accounting (not engine acceptance)
+        run: |
+          python3 -m unittest discover -s coop/engine_lab -p 'test_*.py' -v
+          cc -std=c11 -Wall -Wextra -Werror coop/engine_lab/test_schedule.c -o "$RUNNER_TEMP/schedule-test"
+          "$RUNNER_TEMP/schedule-test"
+          cc -std=c11 -Wall -Wextra -Werror -Wno-unused-function coop/engine_lab/test_observer.c -lm -o "$RUNNER_TEMP/observer-test"
+          "$RUNNER_TEMP/observer-test"
+          cc -std=c11 -Wall -Wextra -Werror coop/engine_lab/test_audio_observer.c -o "$RUNNER_TEMP/audio-observer-test"
+          "$RUNNER_TEMP/audio-observer-test"
+          cc -std=c11 -Wall -Wextra -Werror coop/engine_lab/test_unit_observer.c -o "$RUNNER_TEMP/unit-observer-test"
+          "$RUNNER_TEMP/unit-observer-test"
