@@ -1,5 +1,7 @@
 ## ابدأ هنا — Chat بعد Work66: اختبار منصة جامع V2، 2026-11-30
 
+- **CI الفعلي** على الرأس `266261ecfcf544781e598bcc081919f6ca878e3f`: [46350275767](https://github.com/alwansan/BO/actions/runs/46350275767) success؛ [46350275678](https://github.com/alwansan/BO/actions/runs/46350275678) in_progress؛ لم يبدأ أي workflow لمحرك BLACK أو أصوله. تحقق من نتيجة ARM64 عند الاستئناف، ولا تعتبر تشغيلًا غير مكتمل نجاحًا.
+
 **الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. زامن HEAD والفرق واحفظ المحلي أولاً؛ لا force push ولا تغيّر main/CL/biso. لا تعدّل AI أو الأصول أو الحفظ أو المنظور المحلي. لا ترفع سجلات أو أصولاً أو صوراً خاصة أو مفاتيح. افحص CI قبل الدفع.
 
 - الأساس `cfae1d54a7544abe4e969253330b28b14a66e461`، commit الكود `f8e5a9565db0ad26fdd6137ef532dcd5eea1e8e6`. استعلم عن الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-android-gap-platform.md)، [التصميم](../docs/ANDROID_SCENE_GAP_PLATFORM_FIXTURE_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_ANDROID_GAP_PLATFORM_2026-11-30.json) ثم STATE وPLAN_AR.

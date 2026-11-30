@@ -27,7 +27,8 @@
     "originalObjectLifetimeProven": false,
     "productionContinuityActivated": false,
     "sharedGameplayVerified": false,
-    "ci": "pending; query actual source push runs",
+    "ciTestedHead": "266261ecfcf544781e598bcc081919f6ca878e3f",
+    "ci": [{"id":46350275767,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46350275678,"name":"BO actual ARM64 JNI and scene-gap collector on synthetic Android emulator","status":"in_progress","conclusion":null}],
     "next": "Complete actual Android synthetic fixture CI; then obtain authorized original paired evidence; no new telemetry-only loop."
   },
   "latestChatPairedSceneGapV2": {

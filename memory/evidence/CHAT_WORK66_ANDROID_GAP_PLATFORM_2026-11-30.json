@@ -71,5 +71,24 @@
   "expectedCI": [
     "black-coop-android-arm64-runtime.yml",
     "black-coop-probe.yml"
-  ]
+  ],
+  "ciObservedAfterPush": {
+    "testedHead": "266261ecfcf544781e598bcc081919f6ca878e3f",
+    "workflows": [
+      {
+        "id": 46350275767,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46350275678,
+        "name": "BO actual ARM64 JNI and scene-gap collector on synthetic Android emulator",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
+    "unexpectedWorkflowCount": 0,
+    "ownerAssetWorkflowDispatched": false
+  }
 }
