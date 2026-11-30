@@ -50,6 +50,7 @@ jobs:
         shell: bash
         run: |
           export BLACK_QA_VULKAN_PROBE="$RUNNER_TEMP/black-vulkan/black-qa-vulkan"
+          export BLACK_QA_ABI_DIR="$RUNNER_TEMP/black-vulkan"
           python3 qa/black-android-emulator/stock_pair.py "$RUNNER_TEMP/black-stock-report/aggregate.json"
       - name: Retain only aggregate observations
         if: always()

@@ -131,6 +131,9 @@ def self_test():
     assert not foreground_state(settings,focus+"\n mCurrentFocus=Window{4 u0 com.android.systemui/.LockScreen}")["settingsConfirmed"]
     assert not foreground_state(settings+"\n ResumedActivity: ActivityRecord{5 u0 com.android.systemui/.LockScreen}",focus)["settingsConfirmed"]
     assert foreground_state(settings,focus+"\n mCurrentFocus=Window{6 u0 com.android.settings/.Settings}")["settingsConfirmed"]
+    assert cpu_checksum("host")==4142101520
+    assert cpu_checksum("guest")==2425424578
+    assert cpu_checksum("host")!=cpu_checksum("guest")
     print("STOCK_LAB_SELF_TEST_PASS")
 
 def wait_boot(serial):
@@ -303,6 +306,68 @@ def timing(serial):
                     g["deviceShellHeartbeatCovered"] for g in gaps),
             "engineSignalAvailable":False,"engineContinuityProven":False}
 
+def cpu_checksum(role):
+    x={"host":0x12345678,"guest":0x87654321}[role]
+    for _ in range(4096):
+        x^=(x<<13)&0xffffffff
+        x^=x>>17
+        x^=(x<<5)&0xffffffff
+    return x
+
+def elf_machine(path):
+    h=Path(path).read_bytes()[:64]
+    if len(h)!=64 or h[:6]!=b"\x7fELF\x02\x01":
+        raise RuntimeError("expected a little-endian ELF64 executable")
+    return struct.unpack_from("<H",h,18)[0]
+
+def cpu_probe(serial,role,executable,arch):
+    """Direct shell execution only. Do not change bridge, SELinux, or binfmt."""
+    machine={"x86_64":62,"aarch64":183}[arch]
+    if elf_machine(executable)!=machine:
+        raise RuntimeError("CPU probe ELF architecture mismatch")
+    remote=adb(serial,"shell","mktemp","-d","/data/local/tmp/black-qa-cpu.XXXXXX")
+    if not re.fullmatch(r"/data/local/tmp/black-qa-cpu\.[A-Za-z0-9]{6}",remote):
+        raise RuntimeError("unexpected disposable CPU directory")
+    result={"requestedArch":arch,"elfMachine":machine,"verified":False}
+    try:
+        dest=remote+"/probe"
+        adb(serial,"push",str(executable),dest,timeout=20)
+        adb(serial,"shell","chmod","700",dest)
+        try:
+            p=subprocess.run(["adb","-s",serial,"shell",dest,role],capture_output=True,timeout=30)
+        except subprocess.TimeoutExpired:
+            result["outcome"]="shell_execution_timeout"
+            return result
+        result["exitCode"]=p.returncode
+        if p.returncode!=0:
+            # Classify only known failure categories; never retain arbitrary stderr.
+            message=(p.stdout+p.stderr).decode("utf-8",errors="replace").lower()
+            if "exec format error" in message or "cannot execute binary file" in message or "not executable: " in message:
+                outcome="direct_shell_exec_format_rejected"
+            elif "permission denied" in message:
+                outcome="direct_shell_permission_denied"
+            elif "no such file or directory" in message or "not found" in message:
+                outcome="direct_shell_loader_or_file_unavailable"
+            else:
+                outcome="direct_shell_nonzero_unclassified"
+            result["outcome"]=outcome
+            return result
+        try:
+            data=json.loads(p.stdout.decode().strip())
+        except (ValueError,UnicodeError):
+            result["outcome"]="invalid_oracle_output"
+            return result
+        expected={"role":role,"compiledArch":arch,"pointerBytes":8,"iterations":4096,"checksum":cpu_checksum(role)}
+        if not isinstance(data,dict) or data!=expected or any(type(data[k]) is not int for k in ("pointerBytes","iterations","checksum")):
+            result["outcome"]="oracle_mismatch"
+            return result
+        result.update(expected)
+        result["verified"]=True
+        result["outcome"]="oracle_pass"
+        return result
+    finally:
+        adb(serial,"shell","rm","-rf",remote,timeout=10)
+
 def vulkan_probe(serial,role,executable):
     # Disposable AVD only. No package installation, no network inputs, no raw images.
     remote=adb(serial,"shell","mktemp","-d","/data/local/tmp/black-qa-vk.XXXXXX")
@@ -435,6 +500,40 @@ def main(path):
                     report["bothVulkanDrawsVerified"]=all(report["roles"][r].get("vulkanDraw",{}).get("verified",False) for r in ROLES)
                 else:
                     report["bothVulkanDrawsVerified"]=False
+                abi_dir=os.environ.get("BLACK_QA_ABI_DIR")
+                report["abiExecutionRequested"]=bool(abi_dir)
+                if abi_dir:
+                    abi_dir=Path(abi_dir)
+                    for role,(serial,name,port,action) in ROLES.items():
+                        row=report["roles"][role]
+                        observe(role,"x86Cpu",lambda:cpu_probe(serial,role,abi_dir/"black-qa-cpu-x86_64","x86_64"))
+                        if not row.get("x86Cpu",{}).get("verified",False):
+                            errors.append({"role":role,"stage":"x86Cpu","reason":"native control not verified"})
+                        # An optional direct-shell compatibility observation; not an app NativeBridge test.
+                        try:
+                            arm=cpu_probe(serial,role,abi_dir/"black-qa-cpu-arm64","aarch64")
+                            row["arm64Cpu"]=arm
+                            row["arm64CpuExecutionViaTranslationVerified"]=(arm["verified"] and
+                                row.get("abi",{}).get("nativeX86_64Verified",False))
+                        except (RuntimeError,subprocess.TimeoutExpired,OSError) as e:
+                            row["arm64Cpu"]={"outcome":"probe_infrastructure_error","type":type(e).__name__,"verified":False}
+                            row["arm64CpuExecutionViaTranslationVerified"]=False
+                        row["arm64VulkanViaTranslationVerified"]=False
+                        row["arm64VulkanAttempted"]=False
+                        if row["arm64CpuExecutionViaTranslationVerified"]:
+                            row["arm64VulkanAttempted"]=True
+                            try:
+                                arm_vk=abi_dir/"black-qa-vulkan-arm64"
+                                if elf_machine(arm_vk)!=183:
+                                    raise RuntimeError("ARM64 Vulkan ELF mismatch")
+                                row["arm64Vulkan"]=vulkan_probe(serial,role,arm_vk)
+                                row["arm64VulkanViaTranslationVerified"]=row["arm64Vulkan"]["verified"]
+                            except (RuntimeError,subprocess.TimeoutExpired,OSError) as e:
+                                row["arm64Vulkan"]={"outcome":"draw_not_verified","type":type(e).__name__,"verified":False}
+                    report["bothX86CpuOraclesVerified"]=all(report["roles"][r].get("x86Cpu",{}).get("verified",False) for r in ROLES)
+                    report["bothArm64CpuViaTranslationVerified"]=all(report["roles"][r]["arm64CpuExecutionViaTranslationVerified"] for r in ROLES)
+                    report["bothArm64VulkanViaTranslationVerified"]=all(report["roles"][r]["arm64VulkanViaTranslationVerified"] for r in ROLES)
+                report["nativeArmExecutionVerified"]=False
                 report["observationErrors"]=errors
                 if errors:
                     raise RuntimeError("one or more independent stock observations failed")

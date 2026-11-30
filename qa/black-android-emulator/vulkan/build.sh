@@ -23,3 +23,18 @@ with (p/"shader_words.h").open("w") as f:
 PY
 "$clang" -std=c11 -O2 -Wall -Wextra -Werror -I"$out" "$src/triangle.c" -lvulkan -o "$out/black-qa-vulkan"
 test -s "$out/black-qa-vulkan"
+
+armclang="$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
+test -x "$armclang"
+"$clang" -std=c11 -O2 -Wall -Wextra -Werror "$src/abi_oracle.c" -o "$out/black-qa-cpu-x86_64"
+"$armclang" -std=c11 -O2 -Wall -Wextra -Werror "$src/abi_oracle.c" -o "$out/black-qa-cpu-arm64"
+"$armclang" -std=c11 -O2 -Wall -Wextra -Werror -I"$out" "$src/triangle.c" -lvulkan -o "$out/black-qa-vulkan-arm64"
+python3 - "$out" <<'PY'
+import pathlib,struct,sys
+root=pathlib.Path(sys.argv[1])
+for name,machine in (("black-qa-vulkan",62),("black-qa-cpu-x86_64",62),
+                     ("black-qa-cpu-arm64",183),("black-qa-vulkan-arm64",183)):
+    h=(root/name).read_bytes()[:64]
+    assert h[:6]==b"\x7fELF\x02\x01" and struct.unpack_from("<H",h,18)[0]==machine, name
+    print(f"ELF_MACHINE_VERIFIED {name} {machine}")
+PY
