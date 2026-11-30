@@ -30,3 +30,6 @@ repaired from endpoint snapshots.
 P2 ownership, factory capacity and root lifetime remain false. No activation
 should follow from these counters alone. See the final Work66 session handoff
 for the exact remaining steps and private-output restoration limits.
+
+## Typed owner-address correction — 2026-11-30
+The historical schema1 `releaseThenNewOwner=2` counted different (kind,address) pairs; both cross-kind observations may have used the same address. Do not infer two distinct owner addresses, allocation lifetimes, or P2 from that run. V2 emits the same bounded layout under `BO_ANDROID_PRIVATE_TYPED_SOUND_V2`, but counts `releaseThenDifferentOwnerAddress` independently from `crossKindReuse`. Legacy reports remain readable and explicitly labeled; mixed schemas fail closed. No new original observation; the lab-only observer still has no guest calls/writes or factory authorization. The asset-free harness now compiles and executes the typed C++ regression with sanitizers.

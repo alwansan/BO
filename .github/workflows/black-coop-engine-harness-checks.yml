@@ -31,3 +31,5 @@ jobs:
           "$RUNNER_TEMP/audio-observer-test"
           cc -std=c11 -Wall -Wextra -Werror coop/engine_lab/test_unit_observer.c -o "$RUNNER_TEMP/unit-observer-test"
           "$RUNNER_TEMP/unit-observer-test"
+          c++ -std=c++20 -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined -fno-omit-frame-pointer coop/engine_lab/test_typed_sound_vector.cpp -o "$RUNNER_TEMP/typed-sound-test"
+          "$RUNNER_TEMP/typed-sound-test"

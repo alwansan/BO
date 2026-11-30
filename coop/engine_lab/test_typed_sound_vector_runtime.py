@@ -1,13 +1,14 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from typed_sound_vector_runtime import FIELDS,PREFIX,summarize
+from typed_sound_vector_runtime import FIELDS,PREFIX,V2_FIELDS,V2_PREFIX,summarize
 
 
-def report(**changes):
-    values={name:0 for name in FIELDS}
+def report(version=1,**changes):
+    fields,prefix=(V2_FIELDS,V2_PREFIX) if version==2 else (FIELDS,PREFIX)
+    values={name:0 for name in fields}
     values.update(initialized=1,modelFree=37)
     values.update(changes)
-    return PREFIX+" ".join(str(values[name]) for name in FIELDS)+"\n"
+    return prefix+" ".join(str(values[name]) for name in fields)+"\n"
 
 
 class TypedRuntimeTest(unittest.TestCase):
@@ -17,6 +18,19 @@ class TypedRuntimeTest(unittest.TestCase):
         self.assertEqual(result["typed"]["vector84Retired"],28)
         self.assertFalse(result["typed"]["factoryCapacityProven"])
         self.assertFalse(result["p2OwnershipProven"])
+
+    def test_versioned_owner_address_metric(self):
+        old=summarize(report(releaseThenNewOwner=2,crossKindReuse=2),0)
+        self.assertEqual(old["typedSchema"],1)
+        self.assertIn("not distinct owner addresses",old["typedOwnerChangeSemantics"])
+        new=summarize(report(version=2,releaseThenDifferentOwnerAddress=1,crossKindReuse=2),0)
+        self.assertEqual(new["typedSchema"],2)
+        self.assertEqual(new["typed"]["releaseThenDifferentOwnerAddress"],1)
+        self.assertEqual(new["typed"]["crossKindReuse"],2)
+        self.assertNotIn("releaseThenNewOwner",new["typed"])
+        self.assertFalse(new["typed"]["p2OwnershipProven"])
+        with self.assertRaises(ValueError):
+            summarize(report()+report(version=2),0)
 
     def test_rejection_reconciliation(self):
         text=report(rejected=1)

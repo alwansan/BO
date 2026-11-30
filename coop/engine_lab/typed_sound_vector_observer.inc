@@ -18,12 +18,12 @@ struct TypedSoundRead {
 };
 void PrintTypedSound() {
     const auto r=TypedSoundAudit().Snapshot();
-    std::printf("BO_ANDROID_PRIVATE_TYPED_SOUND %u %u",r.initialized,r.unknownAcquired);
+    std::printf("BO_ANDROID_PRIVATE_TYPED_SOUND_V2 %u %u",r.initialized,r.unknownAcquired);
     for(unsigned k=1;k<=4;++k) std::printf(" %u",r.acquired[k]);
     for(unsigned k=1;k<=4;++k) std::printf(" %u",r.published[k]);
     for(unsigned k=1;k<=4;++k) std::printf(" %u",r.wordCleared[k]);
     for(unsigned k=1;k<=4;++k) std::printf(" %u",r.retired[k]);
-    std::printf(" %u %u %u %u %u %u %u %u 0 0 0\n",r.releaseThenNewOwner,
+    std::printf(" %u %u %u %u %u %u %u %u 0 0 0\n",r.releaseThenDifferentOwnerAddress,
         r.crossKindReuse,r.rejected,r.ambiguous,r.readFailures,r.resourceChanges,
         r.modelFree,r.unknownHeld);
     std::fflush(stdout);

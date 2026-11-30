@@ -19,7 +19,7 @@ struct Event {
 struct Stats {
     unsigned initialized=0,unknownAcquired=0,rejected=0,ambiguous=0;
     unsigned readFailures=0,resourceChanges=0,modelFree=0,unknownHeld=0;
-    unsigned releaseThenNewOwner=0,crossKindReuse=0,lastSite=0,lastReason=0;
+    unsigned releaseThenDifferentOwnerAddress=0,crossKindReuse=0,lastSite=0,lastReason=0;
     std::array<unsigned,5> acquired{},published{},wordCleared{},retired{};
 };
 class Audit {
@@ -146,8 +146,11 @@ public:
         if(e.op==Op::Acquire) {
             if((before.before&1u) || value!=(before.before|1u)) { Fail(e.site,Flags); return; }
             if(slot.state!=Free) { Fail(e.site,MissingRelease); return; }
-            if(!unknown && slot.lastOwner && slot.lastOwner!=owner) {
-                ++stats_.releaseThenNewOwner;
+            if(!unknown && slot.lastOwner) {
+                // OwnerId includes the record kind for typed matching, not human identity.
+                // A different kind at the same address is not a different owner address.
+                if(owners_[slot.lastOwner-1].address!=e.owner)
+                    ++stats_.releaseThenDifferentOwnerAddress;
                 if(slot.lastKind!=e.kind) ++stats_.crossKindReuse;
             }
             slot.state=unknown?Unattributed:Reserved;

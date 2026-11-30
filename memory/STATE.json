@@ -1,4 +1,36 @@
 {
+  "latestChatSoundOwnerAddress": {
+    "date": "2026-11-30",
+    "base": "ec2212a3291d847ce17962ca8dd77570c888f3ff",
+    "document": "memory/sessions/2026-11-30_chat-work66-sound-owner-address.md",
+    "previousCiTestedHead": "86cbbc1da8731b87869eeadc0284a7aed03ba4bc",
+    "previousCiCompletedSuccess": [
+      46352224235,
+      46352224206,
+      46352224124,
+      46352224187
+    ],
+    "previousTlsJob": 141628128194,
+    "previousTlsMarkers": [
+      "OBJECT_EVENT_EXACT_TICKET_FIFO_PASS",
+      "OBJECT_EVENT_RELOAD_SCOPE_REJECTED",
+      "OBJECT_EVENT_FRESH_TICKET_PASS",
+      "OBJECT_EVENT_REAL_TLS_PASS"
+    ],
+    "change": "lab-only typed sound owner address metric separated from kind changes; versioned aggregate; historical semantics preserved",
+    "localCheckout": false,
+    "localGitDnsBlocked": true,
+    "localTestsExecuted": false,
+    "newCi": "pending verification",
+    "p2OwnershipProven": false,
+    "actualOriginalLifetimeProven": false,
+    "actualPairedV2Observed": false,
+    "sharedGameplayVerified": false,
+    "guestWriterEnabled": false,
+    "wallClock350msChanged": false,
+    "ownerAssetWorkflowDispatched": false,
+    "next": "Verify asset-free harness C++ and Python; authorized original paired V2 or P2 resource attribution/retirement, independent host action."
+  },
   "latestChatObjectDequeueScope": {
     "date": "2026-11-30",
     "base": "607651ba97cc19ea984548aefb8bc9c038487f4e",

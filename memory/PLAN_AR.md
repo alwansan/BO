@@ -1,3 +1,9 @@
+## Chat بعد Work66 — فصل عنوان مالك الصوت عن نوع السجل، 2026-11-30
+
+1. تحقق من HEAD وCI الجديد؛ [التسليم](sessions/2026-11-30_chat-work66-sound-owner-address.md). CI الدفعة السابقة 4/4 وعلامات TLS الأربع مثبتة.
+2. V2 audit يفصل اختلاف عنوان المالك عن crossKindReuse؛ schema1 القديم لا يثبت عنوانين مختلفين. افحص harness C++ وPython، ولا تعتبر أيًّا منهما ملكية P2.
+3. الأولوية الأصلية: إثبات ordinal/lifetime/paired V2 على BLACK مأذون؛ P2 attribution وretirement وفعل host مستقل. لا تغيير 350ms/30 samples/TTL أو تفعيل writer أو هاتف جزئي.
+
 ## Chat بعد Work66 — حراسة سحب أحداث العالم، 2026-11-30
 
 1. تحقق من HEAD وCI للكود `80160ab0f13705675b196fc38d2ec50233d77147`؛ [التسليم](sessions/2026-11-30_chat-work66-object-dequeue-scope.md) و[التصميم](../docs/ORIGINAL_GUEST_OBJECT_DEQUEUE_SCOPE_AR.md) و[الدليل](../memory/evidence/CHAT_WORK66_OBJECT_DEQUEUE_SCOPE_2026-11-30.json).

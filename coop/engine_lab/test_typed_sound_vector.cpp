@@ -51,7 +51,26 @@ int main() {
     auto s=audit.Snapshot();
     assert(s.acquired[1]==1 && s.published[1]==1 && s.wordCleared[1]==1 && s.retired[1]==1);
     assert(s.acquired[4]==1 && s.published[4]==1 && s.crossKindReuse==1);
-    assert(s.releaseThenNewOwner==1 && !s.readFailures && !s.ambiguous);
+    assert(s.releaseThenDifferentOwnerAddress==1 && !s.readFailures && !s.ambiguous);
+    // Reusing a slot across kinds at the SAME owner address is not new-owner evidence.
+    // Changing the address without changing kind counts independently.
+    const uint32_t third=slot+2*0x54, secondOwner=0x60000;
+    auto transact=[&](Kind kind,uint32_t address,uint32_t rec,bool retire) {
+        auto ev=[&](Op op) { return Event{7,op,kind,root,address,rec,third}; };
+        pair(ev(Op::Acquire),0,1);
+        pair(ev(Op::Publish),0,third);
+        if(retire) {
+            pair(ev(Op::WordClear),1,0);
+            pair(ev(Op::RecordClear),third,0);
+        }
+    };
+    transact(Kind::Vector84,owner,record,true);
+    transact(Kind::Vector144,owner,owner+0x144,true);
+    s=audit.Snapshot();
+    assert(s.releaseThenDifferentOwnerAddress==1 && s.crossKindReuse==2);
+    transact(Kind::Vector144,secondOwner,secondOwner+0x144,false);
+    s=audit.Snapshot();
+    assert(s.releaseThenDifferentOwnerAddress==2 && s.crossKindReuse==2);
     // An unattributed helper reservation is never erased by a named vector clear.
     const uint32_t other=slot+0x54;
     pair({3,Op::Acquire,Kind::Unknown,root,0,0,other},0,1);

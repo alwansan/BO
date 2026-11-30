@@ -20,18 +20,28 @@ REASONS=("epoch","slotBound","resourceIdentity","ownerRecordBound","readFailure"
          "pairMismatch","flags","missingRelease","ownerMismatch","recordValue",
          "missingPublication","missingWordClear","unknownOwner","bound")
 PREFIX="BO_ANDROID_PRIVATE_TYPED_SOUND "
+V2_PREFIX="BO_ANDROID_PRIVATE_TYPED_SOUND_V2 "
+V2_FIELDS=tuple("releaseThenDifferentOwnerAddress" if k=="releaseThenNewOwner" else k for k in FIELDS)
 
 
 def summarize(text,exit_code):
     result=base_summary(text,exit_code)
     rows=[]
+    schema=0
     for line in text.splitlines():
-        if not line.startswith(PREFIX):
+        if line.startswith(V2_PREFIX):
+            prefix,fields,version=V2_PREFIX,V2_FIELDS,2
+        elif line.startswith(PREFIX):
+            prefix,fields,version=PREFIX,FIELDS,1
+        else:
             continue
-        payload=line[len(PREFIX):]
+        if schema and schema!=version:
+            raise ValueError("mixed typed sound schemas")
+        schema=version
+        payload=line[len(prefix):]
         if not re.fullmatch(r"\d+(?: \d+){28}",payload):
             raise ValueError("malformed typed sound aggregate")
-        row=dict(zip(FIELDS,map(int,payload.split())))
+        row=dict(zip(fields,map(int,payload.split())))
         if (any(v>0xFFFFFFFF for v in row.values()) or
             any(row[k] for k in FIELDS[-3:]) or
             row["modelFree"]+row["unknownHeld"]>37 or len(rows)>=516):
@@ -59,6 +69,12 @@ def summarize(text,exit_code):
     result.update(
         scope="typed original 4-byte owner vectors and separate 12-byte P1 records",
         typedSnapshots=len(rows),typed=rows[-1] if rows else {},
+        typedSchema=schema,
+        typedOwnerChangeSemantics=(
+            "different observed owner addresses, not allocation lifetime or P2 identity"
+            if schema==2 else
+            "legacy kind/address pair changes, not distinct owner addresses"
+            if schema==1 else "no typed observation"),
         typedRejectionEvents=len(events),
         typedRejectionsReconciled=bool(rows and len(events)==rows[-1]["rejected"]),
         typedRejectionReasons=[{"site":f"{site:08X}","reason":REASONS[reason-1],"count":count}

@@ -1,3 +1,12 @@
+## ابدأ هنا — Chat Work66: تصحيح معنى ملكية الصوت، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، دردشة Business عادية فقط، لا Work/Codex. افحص HEAD والفرق واحفظ المحلي؛ لا force push أو تعديل main/AI/أصول/حفظ/POV أو نشر أسرار/سجلات خاصة. الأساس `ec2212a3291d847ce17962ca8dd77570c888f3ff`. [التسليم](../memory/sessions/2026-11-30_chat-work66-sound-owner-address.md) ثم STATE وPLAN_AR.
+- CI السابق 46352224235/46352224206/46352224124/46352224187 نجاح مكتمل على 86cbbc1da8731b87869eeadc0284a7aed03ba4bc. job141628128194 أثبت markers الأربع TLS مع inputs اصطناعية؛ 46350275678 Android JNI مترجم اصطناعي لا BLACK.
+- الجديد lab-only: OwnerId(kind,address) كان يخلط تبديل النوع مع تبديل المالك. V2 يفصل اختلاف العنوان عن crossKindReuse، schema1 محفوظ بمعناه القديم، لا خلط. اختبار native جديد في harness مع ASan/UBSan وPython schema؛ CI الجديد لم يرصد عند إعداد الدفعة. لا checkout محلي (DNS blocked) ولا تشغيل engine أو APK خاص.
+- التالي: تحقق من CI/marker الجديد ثم دليل أصلي مأذون للطرفين V2 وعمر/ordinal/teardown/reuse، أو P2 attribution/release وفعل host مستقل؛ لا اعتبار تغيير عنوان دليل عمر أو P2. 46247006864 غرفة/Start/resources فقط لا READY/COMMIT. لا توسع350ms/30 samples/TTL ولا تفعيل guest writer أو هاتف جزئي.
+
+---
+
 ## ابدأ هنا — Chat بعد Work66: حراسة سحب أحداث العالم بعد إعادة التحميل، 2026-11-30
 
 - **CI الفعلي** على الرأس `86cbbc1da8731b87869eeadc0284a7aed03ba4bc`: [46352224235](https://github.com/alwansan/BO/actions/runs/46352224235) success؛ [46352224124](https://github.com/alwansan/BO/actions/runs/46352224124) in_progress؛ [46352224187](https://github.com/alwansan/BO/actions/runs/46352224187) in_progress؛ [46352224206](https://github.com/alwansan/BO/actions/runs/46352224206) success؛ job141628127740 تجهيز المصدر clean runner PASS. نتائج الاختبار الجديد تُعتمد فقط بعد التحقق من markers في سجل job141628128194 أو preflight. لا تشغيل محرك خاص أو APK/visual lab.
