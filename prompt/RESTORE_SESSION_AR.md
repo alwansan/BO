@@ -1,3 +1,16 @@
+## ابدأ هنا — Chat بعد Work66: اختبار منصة جامع V2، 2026-11-30
+
+**الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. زامن HEAD والفرق واحفظ المحلي أولاً؛ لا force push ولا تغيّر main/CL/biso. لا تعدّل AI أو الأصول أو الحفظ أو المنظور المحلي. لا ترفع سجلات أو أصولاً أو صوراً خاصة أو مفاتيح. افحص CI قبل الدفع.
+
+- الأساس `cfae1d54a7544abe4e969253330b28b14a66e461`، commit الكود `f8e5a9565db0ad26fdd6137ef532dcd5eea1e8e6`. استعلم عن الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-android-gap-platform.md)، [التصميم](../docs/ANDROID_SCENE_GAP_PLATFORM_FIXTURE_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_ANDROID_GAP_PLATFORM_2026-11-30.json) ثم STATE وPLAN_AR.
+- **CI الدفعة السابقة 4/4** على b33e846519b6bfc30710e83f4ce71bcb1f542d68: 46347475002، 46347475044، 46347474963، 46347475195 جميعها success. آخر تشغيل أصل 46245843405/46247006864: غرفة وStart/resources فقط، لا READY/COMMIT أو shared gameplay.
+- مصدر إضافي: scan45843350617 يذكر كتابتي root مباشرتين مرشحتين (0020BF48/0020BF51)، بلا إثبات alias/coverage؛ PC45904704260 أثبت unit unlink/relink في restart واحد، وAndroid Work46 slice أصلي على ذاكرة اصطناعية. لا يثبت أي منها كل عمر المشهد أو ordinal الإطار أو صلاحية استمرار 350ms. لا تفعّل العقد المنفصل.
+- الجديد: توسيع تطبيق ARM64 smoke الاصطناعي المعزول، لا BLACK. JNI/liblog يولد V2 قديم ثم anchor ثم جديد من العقد نفسه، والجامع الحقيقي يتحقق من delta1 وسلامة الهوية ثم رفض restart. اختبار على محاكي Android30 native bridge، لا أصل أو APK اللعبة أو طرفين حقيقيين. لا root أو تجاوز صلاحيات، ولا raw logcat/هوية خاصة في الملخص. فشل /proc/logcat يجب تسجيله لا تخفيف الحاجز.
+- محليًا Python4/4 driver و9/9 parser؛ host C++ strict مع shim liblog/macros فقط تطابق الفئات ورفض phase مكرر. ليس ARM64/Android محليًا؛ SDK/ADB غير متاحين وclone DNS blocked. بصمات الملفات الأربعة الجديدة وستة ملفات الأساس مطابقة. CI المتوقع ARM64 runtime الاصطناعي وUDP فقط؛ نتائج runtime قيد التحقق عند كتابة الكود.
+- **التالي:** أغلق CI الفعلي، ثم يلزم مسار مأذون لتشغيل V2 داخل BLACK على الطرفين وإثبات ordinal وعمر حقيقي يشمل teardown/reload/reuse؛ لا مزيد من telemetry بلا دليل. لا مدخل أصل أو شهادة تسليم مأذونة متحققة هنا. لا تشغّل workflows الخاصة بلا إذن، لا تغيّر 350ms/30 samples/TTL/READY. أكمل P2 وguest apply وفق Work66 عند توفر الدليل. لا اختبار هاتف جزئي.
+
+---
+
 ## ابدأ هنا — Chat بعد Work66: قياس فجوات العين والطرفين V2، 2026-11-30
 
 - **CI الفعلي** على الرأس `b33e846519b6bfc30710e83f4ce71bcb1f542d68`: [46347475195](https://github.com/alwansan/BO/actions/runs/46347475195) success؛ [46347475044](https://github.com/alwansan/BO/actions/runs/46347475044) in_progress؛ [46347475002](https://github.com/alwansan/BO/actions/runs/46347475002) in_progress؛ [46347474963](https://github.com/alwansan/BO/actions/runs/46347474963) success؛ job141613070083: تجهيز المصدر واختبارات paired scene-gap/privacy/integration نجحتا. لا مسار APK أو محرك أو visual lab شُغّل. راجع النتائج غير المكتملة عند الاستئناف.

@@ -1,4 +1,35 @@
 {
+  "latestChatAndroidGapPlatform": {
+    "date": "2026-11-30",
+    "base": "cfae1d54a7544abe4e969253330b28b14a66e461",
+    "sourceCommit": "f8e5a9565db0ad26fdd6137ef532dcd5eea1e8e6",
+    "document": "memory/sessions/2026-11-30_chat-work66-android-gap-platform.md",
+    "design": "docs/ANDROID_SCENE_GAP_PLATFORM_FIXTURE_AR.md",
+    "evidence": "memory/evidence/CHAT_WORK66_ANDROID_GAP_PLATFORM_2026-11-30.json",
+    "previousCI": {
+      "testedHead": "b33e846519b6bfc30710e83f4ce71bcb1f542d68",
+      "completedSuccess": [
+        46347475002,
+        46347475044,
+        46347474963,
+        46347475195
+      ]
+    },
+    "local": {
+      "driverTests": 4,
+      "parserTests": 9,
+      "hostNativeShimPassed": true,
+      "localAndroid": false
+    },
+    "actualAndroidCollector": "pending",
+    "productionChanged": false,
+    "independentOrdinalProven": false,
+    "originalObjectLifetimeProven": false,
+    "productionContinuityActivated": false,
+    "sharedGameplayVerified": false,
+    "ci": "pending; query actual source push runs",
+    "next": "Complete actual Android synthetic fixture CI; then obtain authorized original paired evidence; no new telemetry-only loop."
+  },
   "latestChatPairedSceneGapV2": {
     "date": "2026-11-30",
     "base": "c927d4249ed16acc302ab9070c094ca19979429d",

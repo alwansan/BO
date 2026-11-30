@@ -1,3 +1,10 @@
+## Chat بعد Work66 — اختبار منصة جامع V2، 2026-11-30
+
+1. تحقق من HEAD وCI للكود `f8e5a9565db0ad26fdd6137ef532dcd5eea1e8e6`؛ CI السابق 4/4. [التسليم](sessions/2026-11-30_chat-work66-android-gap-platform.md).
+2. [التصميم](../docs/ANDROID_SCENE_GAP_PLATFORM_FIXTURE_AR.md) و[الدليل](../memory/evidence/CHAT_WORK66_ANDROID_GAP_PLATFORM_2026-11-30.json): Android fixture المعزول يختبر نفس الجامع عبر JNI/liblog وADB؛ Python13/13 وhost shim نجحا، نتيجة Android الفعلية من CI فقط. لا أصل أو تغيير إنتاجي.
+3. scan root وPC restart وAndroid unit slice أدلة محدودة؛ لا تستنتج lifetime كامل أو ordinal منها. بعد CI المطلوب تشغيل V2 داخل BLACK بطرفين مأذونين وإثبات التغطية، أو تسجيل عائق التفويض ومتابعة الأدلة المصدرية وP2/guest apply دون fake READY.
+4. لا توسع350ms أو freshness أو30 samples، لا اختبار هاتف جزئي، لا تعديل AI/حفظ/أصول/منظور محلي.
+
 ## Chat بعد Work66 — فجوات العين V2 والطرفين، 2026-11-30
 
 1. تحقق من رأس الفرع وCI للكود `f830e6eb2aed3bdab8ee7a91738090fcb42d80b4`؛ الدفعة السابقة 6/6. [التسليم](sessions/2026-11-30_chat-work66-paired-scene-gap-v2.md).
