@@ -1,6 +1,12 @@
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 #include "typed_sound_vector_audit.hpp"
 #include "natural_sound_init_audit.hpp"
+#include <string>
+#if __has_include("typed_sound_caller_map.hpp")
+#include "typed_sound_caller_map.hpp" // optional private, never checked in
+#else
+inline unsigned PrivateTypedCallerGroup(uint32_t caller) noexcept { return caller?1u:0u; }
+#endif
 namespace {
 typed_sound_vector::Audit& TypedSoundAudit() {
     static auto* audit=new typed_sound_vector::Audit;
@@ -18,15 +24,23 @@ struct TypedSoundRead {
 };
 void PrintTypedSound() {
     const auto r=TypedSoundAudit().Snapshot();
-    std::printf("BO_ANDROID_PRIVATE_TYPED_SOUND_V3 %u %u",r.initialized,r.unknownAcquired);
-    for(unsigned k=1;k<=4;++k) std::printf(" %u",r.acquired[k]);
-    for(unsigned k=1;k<=4;++k) std::printf(" %u",r.published[k]);
-    for(unsigned k=1;k<=4;++k) std::printf(" %u",r.wordCleared[k]);
-    for(unsigned k=1;k<=4;++k) std::printf(" %u",r.retired[k]);
-    std::printf(" %u %u %u %u %u %u %u %u %u %u %u %u 0 0 0\n",r.releaseThenDifferentOwnerAddress,
-        r.crossKindReuse,r.rejected,r.ambiguous,r.readFailures,r.resourceChanges,
-        r.modelFree,r.unknownHeld,r.unknownWordCleared,r.typedWordClearWithoutOwner,
-        r.untrackedWordCleared,r.quarantinedSlots);
+    // One line, only bounded anonymous group counts; no caller return addresses.
+    std::string row="BO_ANDROID_PRIVATE_TYPED_SOUND_V4";
+    const auto add=[&](unsigned n) { row+=" "+std::to_string(n); };
+    add(r.initialized); add(r.unknownAcquired);
+    for(unsigned k=1;k<=4;++k) add(r.acquired[k]);
+    for(unsigned k=1;k<=4;++k) add(r.published[k]);
+    for(unsigned k=1;k<=4;++k) add(r.wordCleared[k]);
+    for(unsigned k=1;k<=4;++k) add(r.retired[k]);
+    add(r.releaseThenDifferentOwnerAddress); add(r.crossKindReuse); add(r.rejected);
+    add(r.ambiguous); add(r.readFailures); add(r.resourceChanges); add(r.modelFree);
+    add(r.unknownHeld); add(r.unknownWordCleared); add(r.typedWordClearWithoutOwner);
+    add(r.untrackedWordCleared); add(r.quarantinedSlots);
+    for(auto n:r.unknownByCaller) add(n);
+    for(auto n:r.heldByCaller) add(n);
+    for(auto n:r.quarantinedByCaller) add(n);
+    add(0); add(0); add(0);
+    std::printf("%s\n",row.c_str());
     std::fflush(stdout);
 }
 void PrivateTypedSoundInitialization(unsigned phase,unsigned epoch,uint32_t root,
@@ -57,13 +71,16 @@ void PrivateTypedSoundSite(unsigned site,unsigned phase,const X86Context& ctx) n
             uint32_t caller=0,owner=0,record=0;
             // BA6B0 has saved original ESI, then original EDI. No guessed
             // caller owner: only the three reviewed return sites are typed.
-            if(black_pc_ram_span(ctx.esp,12u) &&
-               io.Read32(ctx.esp+8u,caller) &&
+            if(black_pc_ram_span(ctx.esp,12u) && io.Read32(ctx.esp+8u,caller) &&
                io.Read32(ctx.esp+4u,owner) && io.Read32(ctx.esp,record)) {
                 if(caller==0x14D101) e.kind=Kind::Vector84;
                 if(caller==0x14D162) e.kind=Kind::Vector144;
                 if(caller==0x14D1F5) e.kind=Kind::Vector14C;
                 if(e.kind!=Kind::Unknown) { e.owner=owner; e.record=record; }
+            }
+            if(e.kind==Kind::Unknown) {
+                e.callerReturn=caller;
+                e.callerGroup=PrivateTypedCallerGroup(caller);
             }
             break;
         }

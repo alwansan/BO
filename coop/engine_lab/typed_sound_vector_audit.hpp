@@ -5,6 +5,7 @@
 #include <mutex>
 #include <thread>
 namespace typed_sound_vector {
+inline constexpr unsigned kUnknownCallerGroups=66; // 0 unreadable, 1 unmapped, 2..65 private census ordinals
 enum class Kind : unsigned { Unknown=0, Vector84=1, Vector144=2, Vector14C=3, Pool12=4 };
 enum class Op : unsigned { Acquire, Publish, WordClear, RecordClear, FullWordClear, TimedWordClear };
 enum Reason : unsigned {
@@ -16,6 +17,7 @@ enum Reason : unsigned {
 struct Event {
     unsigned site=0; Op op=Op::Acquire; Kind kind=Kind::Unknown;
     uint32_t root=0,owner=0,record=0,slot=0;
+    uint32_t callerReturn=0; unsigned callerGroup=0; // local only, never owner identity
 };
 struct Stats {
     unsigned initialized=0,unknownAcquired=0,rejected=0,ambiguous=0;
@@ -23,12 +25,14 @@ struct Stats {
     unsigned releaseThenDifferentOwnerAddress=0,crossKindReuse=0,lastSite=0,lastReason=0;
     unsigned unknownWordCleared=0,typedWordClearWithoutOwner=0,untrackedWordCleared=0,quarantinedSlots=0;
     std::array<unsigned,5> acquired{},published{},wordCleared{},retired{};
+    std::array<unsigned,kUnknownCallerGroups> unknownByCaller{},heldByCaller{},quarantinedByCaller{};
 };
 class Audit {
     enum State : unsigned { Free, Reserved, Published, Clearing, Unattributed, Quarantined };
     struct Slot {
         State state=Free; Kind kind=Kind::Unknown,lastKind=Kind::Unknown;
         unsigned owner=0,lastOwner=0; uint32_t record=0;
+        bool unknownReservation=false; unsigned callerGroup=0;
     };
     struct Owner { Kind kind=Kind::Unknown; uint32_t address=0; };
     struct Pending {
@@ -116,6 +120,11 @@ public:
             }
         }
         const bool unknown=e.kind==Kind::Unknown;
+        if(e.callerGroup>=kUnknownCallerGroups ||
+           (e.callerReturn==0)!=(e.callerGroup==0) ||
+           ((e.callerReturn||e.callerGroup)&&(!unknown||e.op!=Op::Acquire))) {
+            Fail(e.site,UnknownOwner); return;
+        }
         const bool ownerlessClear=e.op==Op::FullWordClear || e.op==Op::TimedWordClear;
         if(ownerlessClear && (!unknown || e.owner || e.record)) { Fail(e.site,UnknownOwner); return; }
         unsigned owner=0;
@@ -142,6 +151,7 @@ public:
         if(!before.active || before.index!=index || before.owner!=owner ||
            before.event.site!=e.site || before.event.kind!=e.kind ||
            before.event.op!=e.op || before.event.record!=e.record ||
+           before.event.callerReturn!=e.callerReturn || before.event.callerGroup!=e.callerGroup ||
            before.thread!=std::this_thread::get_id()) {
             ++stats_.ambiguous; Fail(e.site,Pair); return;
         }
@@ -172,7 +182,8 @@ public:
             }
             slot.state=unknown?Unattributed:Reserved;
             slot.kind=e.kind; slot.owner=owner; slot.record=e.record;
-            if(unknown) ++stats_.unknownAcquired;
+            slot.unknownReservation=unknown; slot.callerGroup=e.callerGroup;
+            if(unknown) { ++stats_.unknownAcquired; ++stats_.unknownByCaller[e.callerGroup]; }
             else ++stats_.acquired[kind];
             return;
         }
@@ -201,6 +212,10 @@ public:
             result.modelFree+=ready_ && slot.state==Free;
             result.unknownHeld+=slot.state==Unattributed;
             result.quarantinedSlots+=slot.state==Quarantined;
+            if(slot.unknownReservation) {
+                result.heldByCaller[slot.callerGroup]+=slot.state==Unattributed;
+                result.quarantinedByCaller[slot.callerGroup]+=slot.state==Quarantined;
+            }
         }
         return result;
     }

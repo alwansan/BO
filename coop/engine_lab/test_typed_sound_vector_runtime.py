@@ -1,10 +1,10 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import unittest
-from typed_sound_vector_runtime import FIELDS,PREFIX,V2_FIELDS,V2_PREFIX,V3_FIELDS,V3_PREFIX,summarize
+from typed_sound_vector_runtime import FIELDS,PREFIX,V2_FIELDS,V2_PREFIX,V3_FIELDS,V3_PREFIX,V4_FIELDS,V4_PREFIX,summarize
 
 
 def report(version=1,**changes):
-    fields,prefix={1:(FIELDS,PREFIX),2:(V2_FIELDS,V2_PREFIX),3:(V3_FIELDS,V3_PREFIX)}[version]
+    fields,prefix={1:(FIELDS,PREFIX),2:(V2_FIELDS,V2_PREFIX),3:(V3_FIELDS,V3_PREFIX),4:(V4_FIELDS,V4_PREFIX)}[version]
     values={name:0 for name in fields}
     values.update(initialized=1,modelFree=37)
     values.update(changes)
@@ -45,6 +45,22 @@ class TypedRuntimeTest(unittest.TestCase):
                         report(version=3,modelFree=36,quarantinedSlots=2,unknownWordCleared=2),
                         report(version=3,p2OwnershipProven=1),
                         data+report(version=2)):
+            with self.assertRaises(ValueError):
+                summarize(invalid,0)
+
+    def test_v4_anonymous_groups_reconcile(self):
+        data=report(version=4,modelFree=34,unknownAcquired=3,unknownHeld=2,
+                    unknownWordCleared=1,quarantinedSlots=1,
+                    callerAcquired0=1,callerHeld0=1,callerAcquired1=1,callerHeld1=1,
+                    callerAcquired2=1,callerQuarantined2=1)
+        result=summarize(data,0)
+        self.assertEqual(result["typedSchema"],4)
+        self.assertEqual(result["typed"]["callerQuarantined2"],1)
+        self.assertIn("not owners",result["typedCallerSemantics"])
+        for invalid in (report(version=4,unknownAcquired=1),
+                        report(version=4,unknownHeld=1,modelFree=36),
+                        report(version=4,unknownAcquired=1,callerAcquired2=1,
+                               callerQuarantined2=1),data+report(version=3)):
             with self.assertRaises(ValueError):
                 summarize(invalid,0)
 

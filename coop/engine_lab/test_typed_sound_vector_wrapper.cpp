@@ -67,6 +67,9 @@ int main() {
     assert(q.unknownWordCleared==1 && q.typedWordClearWithoutOwner==1 &&
            q.untrackedWordCleared==1 && q.quarantinedSlots==3 && !q.rejected);
     assert(q.retired==s.retired && q.modelFree+2==s.modelFree);
+    // No private census is present in this fixture: the readable unknown
+    // return belongs to group1, and the clear keeps its provenance group.
+    assert(q.unknownByCaller[1]==1 && q.heldByCaller[1]==0 && q.quarantinedByCaller[1]==1);
     generic.esi=fourth; // no reservation bit: no evidence of retirement or quarantine.
     call(0xBBBCD,0,generic); call(0xBBBCD,1,generic);
     assert(TypedSoundAudit().Snapshot().quarantinedSlots==3);

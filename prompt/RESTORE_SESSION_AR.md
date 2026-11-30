@@ -1,3 +1,12 @@
+## ابدأ هنا — Chat Work66: P2 caller census، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `df147785f6a4449dc759d3ca3f2e50c2b93519d5`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-unknown-sound-caller-census.md) ثم STATE/PLAN.
+- CI على 36490f5cc9c280ce3023a43b5e11e98cc9874a4d: 46467347014/46467347040/46467347209/46467347010 كلها completed success. job142019539188 وjob142019538734 سجلا OBJECT_EVENT_HOST_PRECALL_TICKET_PASS؛ preflight أيضاً ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وOBJECTIVE_TLS_CHECK_PASS وROOM_NET_JAVA_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS. synthetic/source only.
+- الجديد P2: V4 anonymous groups من exact saved caller return، direct census اختياري للنسخ الأصلية المأذونة، private header خارج repo؛ لا ملكية أو release أو capacity من group. لا أصل متاح أو تشغيل محلي، 31 التاريخية لم تنسب وPool12 لم يعتزل. CI pending، تحقق TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وAUDIT/WRAPPER ثم census/actual V4 إذا توفر الأصل.
+- لا force push أو أصول/AI/حفظ/POV أو سجلات خاصة، لا تغيير guest writer/350ms/30 samples/TTL، لا هاتف جزئي. مطلوب أيضاً paired original lifetime/ordinal وhost action مستقل؛ 46247006864 غرفة/Start/resources فقط.
+
+---
+
 ## ابدأ هنا — Chat Work66: إصلاح اختبار تذكرة المضيف، 2026-11-30
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `6e30052a9e555129f2dd9ef859441cf9a66f5e23`، تحقق من الرأس. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-part-precall-ticket.md) ثم STATE/PLAN.

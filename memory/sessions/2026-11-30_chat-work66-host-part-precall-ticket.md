@@ -21,3 +21,6 @@ RoomObjectEventTlsTest يرفض capture قبل READY أو guest/wrong scene/epis
 
 ## متابعة CI لتصحيح الاختبار
 رأس المصدر `36490f5cc9c280ce3023a43b5e11e98cc9874a4d`. [46467347040](https://github.com/alwansan/BO/actions/runs/46467347040) BO-COOP room network game bridge source preflight: in_progress؛ [46467347209](https://github.com/alwansan/BO/actions/runs/46467347209) BO-COOP Android Keystore and real TLS platform test: in_progress؛ [46467347010](https://github.com/alwansan/BO/actions/runs/46467347010) BLACK Co-op isolated UDP probe: in_progress؛ [46467347014](https://github.com/alwansan/BO/actions/runs/46467347014) BO-COOP real TLS room core: in_progress. لا تغيير production بعد الرأس السابق، ولا تشغيل أصول. تحقق جميع التشغيلات التي أُنشئت لهذا الرأس عند الاستئناف.
+
+## إغلاق CI لتصحيح fixture
+CI على 36490f5cc9c280ce3023a43b5e11e98cc9874a4d: 46467347014/46467347040/46467347209/46467347010 كلها completed success. job142019539188 وjob142019538734 سجلا OBJECT_EVENT_HOST_PRECALL_TICKET_PASS؛ preflight أيضاً ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وOBJECTIVE_TLS_CHECK_PASS وROOM_NET_JAVA_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS. synthetic/source only.

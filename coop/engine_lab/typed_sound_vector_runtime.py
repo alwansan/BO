@@ -25,6 +25,11 @@ V2_FIELDS=tuple("releaseThenDifferentOwnerAddress" if k=="releaseThenNewOwner" e
 V3_PREFIX="BO_ANDROID_PRIVATE_TYPED_SOUND_V3 "
 V3_FIELDS=V2_FIELDS[:-3]+("unknownWordCleared","typedWordClearWithoutOwner",
                          "untrackedWordCleared","quarantinedSlots")+V2_FIELDS[-3:]
+CALLER_GROUPS=66
+CALLER_COUNTS=tuple(tuple(f"caller{op}{n}" for n in range(CALLER_GROUPS))
+                    for op in ("Acquired","Held","Quarantined"))
+V4_PREFIX="BO_ANDROID_PRIVATE_TYPED_SOUND_V4 "
+V4_FIELDS=V3_FIELDS[:-3]+sum(CALLER_COUNTS,())+V3_FIELDS[-3:]
 
 
 def summarize(text,exit_code):
@@ -32,7 +37,9 @@ def summarize(text,exit_code):
     rows=[]
     schema=0
     for line in text.splitlines():
-        if line.startswith(V3_PREFIX):
+        if line.startswith(V4_PREFIX):
+            prefix,fields,version=V4_PREFIX,V4_FIELDS,4
+        elif line.startswith(V3_PREFIX):
             prefix,fields,version=V3_PREFIX,V3_FIELDS,3
         elif line.startswith(V2_PREFIX):
             prefix,fields,version=V2_PREFIX,V2_FIELDS,2
@@ -51,9 +58,15 @@ def summarize(text,exit_code):
             any(row[k] for k in FIELDS[-3:]) or
             row["modelFree"]+row["unknownHeld"]+row.get("quarantinedSlots",0)>37 or len(rows)>=516):
             raise ValueError("typed sound bounds/unsupported lifetime claim")
-        if version==3 and row["quarantinedSlots"]>sum(row[k] for k in (
+        if version>=3 and row["quarantinedSlots"]>sum(row[k] for k in (
                 "unknownWordCleared","typedWordClearWithoutOwner","untrackedWordCleared")):
             raise ValueError("unexplained quarantine")
+        if version==4:
+            acquired,held,quarantined=([row[k] for k in group] for group in CALLER_COUNTS)
+            if (sum(acquired)!=row["unknownAcquired"] or sum(held)!=row["unknownHeld"] or
+                sum(quarantined)>min(row["quarantinedSlots"],row["unknownWordCleared"]) or
+                any(h+q>a for a,h,q in zip(acquired,held,quarantined))):
+                raise ValueError("unreconciled anonymous caller groups")
         rows.append(row)
     from typed_sound_vector_instrument import SPEC
     allowed={int(site,16) for site in SPEC}
@@ -85,7 +98,10 @@ def summarize(text,exit_code):
             if schema==1 else "no typed observation"),
         typedUnknownClearSemantics=(
             "original word clear without matching owner retirement; quarantined, never free"
-            if schema==3 else "ownerless clear not tracked by this schema"),
+            if schema>=3 else "ownerless clear not tracked by this schema"),
+        typedCallerSemantics=(
+            "anonymous private direct-call census ordinals, group0 unreadable/zero, group1 unmapped; not owners"
+            if schema==4 else "unknown caller groups not tracked by this schema"),
         typedRejectionEvents=len(events),
         typedRejectionsReconciled=bool(rows and len(events)==rows[-1]["rejected"]),
         typedRejectionReasons=[{"site":f"{site:08X}","reason":REASONS[reason-1],"count":count}

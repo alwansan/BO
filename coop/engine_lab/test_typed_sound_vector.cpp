@@ -75,7 +75,8 @@ int main() {
     assert(s.releaseThenDifferentOwnerAddress==2 && s.crossKindReuse==2);
     // An unattributed helper reservation is never erased by a named vector clear.
     const uint32_t other=slot+0x54;
-    pair({3,Op::Acquire,Kind::Unknown,root,0,0,other},0,1);
+    pair({3,Op::Acquire,Kind::Unknown,root,0,0,other,0x123456,2},0,1);
+    assert(audit.Snapshot().unknownByCaller[2]==1 && audit.Snapshot().heldByCaller[2]==1);
     io.data[record+4]=other;
     pair({4,Op::WordClear,Kind::Vector84,root,owner,record+4,other},1,0);
     assert(audit.Snapshot().lastReason==OwnerMismatch);
@@ -87,6 +88,7 @@ int main() {
     pair({0xBA65D,Op::FullWordClear,Kind::Unknown,root,0,0,other},1,0);
     s=audit.Snapshot();
     assert(s.unknownHeld==0 && s.unknownWordCleared==1 && s.quarantinedSlots==1);
+    assert(s.heldByCaller[2]==0 && s.quarantinedByCaller[2]==1 && s.unknownByCaller[2]==1);
     assert(s.modelFree==beforeClear.modelFree && s.retired==beforeClear.retired);
     pair({5,Op::Acquire,Kind::Pool12,root,pool,poolRecord+12,other},0,1);
     assert(audit.Snapshot().lastReason==UnprovenRetirement);
@@ -104,6 +106,18 @@ int main() {
     s=audit.Snapshot();
     assert(s.untrackedWordCleared==1 && s.quarantinedSlots==3);
     assert(s.retired==beforeClear.retired && s.crossKindReuse==beforeClear.crossKindReuse);
+    // Different unknown caller addresses in the same unmapped group cannot pair.
+    const uint32_t fifth=slot+4*0x54;
+    Event missing{8,Op::Acquire,Kind::Unknown,root,0,0,fifth,0x111111,1};
+    io.data[fifth+0x30]=0; audit.Observe(missing,0,io);
+    missing.callerReturn=0x222222;
+    io.data[fifth+0x30]=1; audit.Observe(missing,1,io);
+    assert(audit.Snapshot().lastReason==Pair && audit.Snapshot().unknownByCaller[1]==0);
+    pair(missing,0,1);
+    assert(audit.Snapshot().unknownByCaller[1]==1 && audit.Snapshot().heldByCaller[1]==1);
+    pair({9,Op::Acquire,Kind::Unknown,root,0,0,slot+5*0x54},0,1);
+    assert(audit.Snapshot().unknownByCaller[0]==1 && audit.Snapshot().heldByCaller[0]==1);
+    std::puts("TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS");
     // +4 is a valid vector word but is not a 12-byte pool record.
     pair({6,Op::Publish,Kind::Pool12,root,pool,poolRecord+4,slot},0,slot);
     assert(audit.Snapshot().lastReason==OwnerRecordBound);
