@@ -831,12 +831,43 @@ public final class RoomSession implements AutoCloseable {
             }catch(IOException unavailable){return false;}
         }
     }
+    // Historical immediate lab offer; not a pre-call provenance witness.
     public boolean offerOriginalHostPropDepletionFromGameThread(
            int episode,int level,int stage,long stableKey,int part,int count,int definition,int healthBits){
         synchronized(lock){
             RoomStoryWire.Ticket t=originalHostObjectTicketLocked(episode);
             if(t==null||t.mission!=level||t.stage!=stage)return false;
             try{
+                return host.offerOriginalPartDepletion(t,stableKey,part,count,definition,healthBits);
+            }catch(IOException unavailable){return false;}
+        }
+    }
+    // Complete immutable ticket as local JNI values, never a wire extension.
+    // Mission/stage and local episode are independently checked by the caller.
+    private static int[] originalHostPropTicketValues(RoomStoryWire.Ticket t){
+        java.nio.ByteBuffer session=java.nio.ByteBuffer.wrap(t.session());
+        return new int[]{t.sceneEpoch,(int)t.rosterRevision,(int)(t.token>>>32),
+            (int)t.token,t.participants,session.getInt(),session.getInt(),
+            session.getInt(),session.getInt()};
+    }
+    /** Capture before the original host damage call; empty means not eligible. */
+    public int[] captureOriginalHostPropTicketFromGameThread(int episode,int level,int stage){
+        synchronized(lock){
+            RoomStoryWire.Ticket t=originalHostObjectTicketLocked(episode);
+            return t==null||t.mission!=level||t.stage!=stage?new int[0]:
+                originalHostPropTicketValues(t);
+        }
+    }
+    /** No late substitution of a new COMMIT for the originally captured scope. */
+    public boolean offerScopedOriginalHostPropDepletionFromGameThread(int[] expected,
+            int episode,int level,int stage,long stableKey,int part,int count,int definition,int healthBits){
+        synchronized(lock){
+            RoomStoryWire.Ticket t=originalHostObjectTicketLocked(episode);
+            if(t==null||t.mission!=level||t.stage!=stage||expected==null||
+               !java.util.Arrays.equals(expected,originalHostPropTicketValues(t)))return false;
+            try{
+                // The TLS server independently checks the same ticket under
+                // its own lifecycle lock before accepting the event.
                 return host.offerOriginalPartDepletion(t,stableKey,part,count,definition,healthBits);
             }catch(IOException unavailable){return false;}
         }

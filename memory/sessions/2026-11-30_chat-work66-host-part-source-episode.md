@@ -14,3 +14,6 @@ ObserveOriginalPropDamageBefore يقبل فقط مساري النداء الأص
 
 ## متابعة CI
 رأس المصدر `83cbcd0240f78ab842df6bc843090069abc9bff9`. [46461769298](https://github.com/alwansan/BO/actions/runs/46461769298) BO-COOP room network game bridge source preflight: in_progress؛ [46461769196](https://github.com/alwansan/BO/actions/runs/46461769196) BO Android complete source units without game assets: in_progress؛ [46461769252](https://github.com/alwansan/BO/actions/runs/46461769252) BO-COOP parallel original engine tracks (source only): in_progress؛ [46461769576](https://github.com/alwansan/BO/actions/runs/46461769576) BLACK Co-op isolated UDP probe: completed success. تحقق marker الجديد قبل قبول الاختبار. لا owner-asset workflow ضمن هذه التشغيلات.
+
+## إغلاق CI
+CI السابق على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298/46461769196/46461769252/46461769576 كلها completed success؛ job141999629147 سجّل ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS؛ job141999633810 جمع وحدات Android السبعة بنجاح في الوضعين. لا ربط/تشغيل لعبة.

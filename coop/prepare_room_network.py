@@ -197,10 +197,14 @@ def prepare(root: pathlib.Path):
     public boolean coopOriginalHostObjectScopeCurrent(int[] scope, int sequence) {
         return com.racas.black.coop.RoomAppRooms.isHostObjectScopeCurrentFromGameThread(scope,sequence);
     }
-    public boolean coopOfferOriginalHostPropDepletion(int episode, int level, int stage, long key,
+    public int[] coopCaptureOriginalHostPropTicket(int episode, int level, int stage) {
+        return com.racas.black.coop.RoomAppRooms.captureOriginalHostPropTicketFromGameThread(
+            episode, level, stage);
+    }
+    public boolean coopOfferOriginalHostPropDepletion(int[] expected, int episode, int level, int stage, long key,
             int part, int count, int definition, int healthBits) {
         return com.racas.black.coop.RoomAppRooms.offerOriginalHostPropDepletionFromGameThread(
-            episode, level, stage, key, part, count, definition, healthBits);
+            expected, episode, level, stage, key, part, count, definition, healthBits);
     }
     public void coopPublishOriginalHostObjectives(int episode, long sequence, byte[] records) {
         com.racas.black.coop.RoomAppRooms.publishOriginalHostObjectivesFromGameThread(
