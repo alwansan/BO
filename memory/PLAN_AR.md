@@ -1,6 +1,6 @@
 ## Chat Work66 — فصل مصدر حدث الجزء عن prestate الضيف، 2026-11-30
 
-1. [التسليم](sessions/2026-11-30_chat-work66-independent-fixture-part.md). المصدر المعزول JNI/TLS لم يعد ينسخ health من event إلى guest sample؛ CI جديد pending، تحقق من modes0..8.
+1. [التسليم](sessions/2026-11-30_chat-work66-independent-fixture-part.md). المصدر المعزول JNI/TLS لم يعد ينسخ health من event إلى guest sample؛ CI الجديد على 2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe: preflight46459145715/job141990255342 (تحقق modes0..8)، TLS46459145809 وparallel46459145452 وAndroid units46459145461 وKeystore46459145608 غير مكتملة؛ UDP46459145721 success.
 2. تحقق رفض guest/stale host/pre-READY، اختلاف health/definition/count بلا كتابة أو replay، missing identity محفوظة، وreload same stage قبل writer. لا proof للعبة الأصلية.
 3. `PrivatePartAuthorityFixture.prepare` التاريخي ما زال local-seeded control، لا تستعمله كدليل host مستقل. التالي منتج host أصلي مأذون ثم إثبات عمر المشهد وP2؛ لا 350ms/30 samples/TTL أو guest writer أو هاتف جزئي.
 

@@ -15,7 +15,9 @@
       7,
       8
     ],
-    "ciStatus": "pending clean CI",
+    "ciStatus": "UDP completed success; remaining runs nonterminal when checked",
+    "ciTestedHead": "2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe",
+    "ciRuns": [{"id":46459145715,"job":141990255342,"name":"source preflight (nine JNI/TLS modes)","status":"in_progress"},{"id":46459145809,"job":141990260907,"name":"TLS room core","status":"in_progress"},{"id":46459145452,"name":"parallel source tracks","status":"in_progress"},{"id":46459145461,"job":141990258028,"name":"Android source units","status":"in_progress"},{"id":46459145608,"job":141990254940,"name":"Android synthetic TLS","status":"in_progress"},{"id":46459145721,"job":141990255150,"name":"UDP","status":"completed","conclusion":"success"}],
     "localGitDnsBlocked": true,
     "localTestsExecuted": false,
     "originalHostProducerProven": false,

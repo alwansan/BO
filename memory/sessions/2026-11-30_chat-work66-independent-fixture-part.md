@@ -11,3 +11,6 @@
 
 ## التالي
 تحقق من CI والـ9 markers ثم اربط منتج host أصلي مستقل ومؤلف ومقيد بعمر المشهد الحقيقي إلى المستهلك، ولا تستخدم قيم guest لإنشاء الحدث. سجل عدم توفر مدخلات مأذونة بدلاً من تكرار control قديم. 350ms/30 samples/TTL وguest writer/AI/الأصول/الحفظ/POV ثابتة. المطلوب كذلك P2 attribution/retirement وpaired ordinal/lifetime V2، وآخر BLACK ثنائي 46247006864 غرفة/Start/resources فقط.
+
+## CI — متابعة الرأس
+رأس المصدر `2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe`. [46459145715](https://github.com/alwansan/BO/actions/runs/46459145715)/job141990255342 source preflight (nine JNI/TLS modes): in_progress؛ [46459145809](https://github.com/alwansan/BO/actions/runs/46459145809)/job141990260907 TLS room core: in_progress؛ [46459145452](https://github.com/alwansan/BO/actions/runs/46459145452) parallel source tracks: in_progress؛ [46459145461](https://github.com/alwansan/BO/actions/runs/46459145461)/job141990258028 Android source units: in_progress؛ [46459145608](https://github.com/alwansan/BO/actions/runs/46459145608)/job141990254940 Android synthetic TLS: in_progress؛ [46459145721](https://github.com/alwansan/BO/actions/runs/46459145721)/job141990255150 UDP: completed success. لم تصل markers التسع بعد؛ لا ادعاء نجاح قبل ظهورها. لا workflow أصول أو APK إنتاج أو تشغيل أصل بين هذه التشغيلات.
