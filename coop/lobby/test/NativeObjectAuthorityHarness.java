@@ -11,7 +11,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     private static native boolean verify(NativeObjectAuthorityHarness activity,int mode);
     public static void main(String[] args)throws Exception{
         System.load(args[1]);
-        for(int mode=0;mode<4;++mode){
+        for(int mode=0;mode<9;++mode){
             try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
                 if(!verify(activity,mode))throw new AssertionError("Native authority result");
                 System.out.println("REAL_JNI_TLS_PART_AUTHORITY_PASS mode="+mode);
@@ -44,14 +44,30 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
            !host.requestTwoPhoneFirstStageFromLobby())throw new AssertionError("Setup");
         RoomStoryWire.Ticket ticket=host.storyStatus().ticket;
         until(()->guest.storyStatus().ticket!=null);
+        // Host-authored fixture values, not obtained from guest native memory.
+        final long hostKey=RoomObjectEventWire.propKey(7,20,14);
+        final int hostHealth=Float.floatToRawIntBits(35f);
+        if(host.offerOriginalHostPropDepletionFromGameThread(55,0,1,
+            hostKey,1,2,3,hostHealth))
+            throw new AssertionError("Host offer before original readiness");
         host.observeOriginalStageIdentityFromGameThread(55,0,1);
         guest.observeOriginalStageIdentityFromGameThread(61,0,1);
         host.attestOriginalRunningSceneFromGameThread(55,0,1,0,0,0,0,0);
         guest.attestOriginalRunningSceneFromGameThread(61,0,1,ticket.sceneEpoch,
             (int)ticket.rosterRevision,(int)(ticket.token>>>32),(int)ticket.token,2);
         until(()->host.storyStatus().committed&&guest.storyStatus().committed);
+        if(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]!=0)
+            throw new AssertionError("Event without host action");
+        // A conflicting guest source cannot manufacture a host transition.
+        if(guest.offerOriginalHostPropDepletionFromGameThread(61,0,1,
+            RoomObjectEventWire.propKey(8,20,14),0,3,9,Float.floatToRawIntBits(15f))||
+            guest.pollOriginalHostObjectEventFrameFromGameThread()[0]!=0)
+            throw new AssertionError("Guest source accepted");
+        if(host.offerOriginalHostPropDepletionFromGameThread(54,0,1,
+            hostKey,1,2,3,hostHealth))
+            throw new AssertionError("Stale host episode");
         if(!host.offerOriginalHostPropDepletionFromGameThread(55,0,1,
-            RoomObjectEventWire.propKey(7,20,14),1,2,3,Float.floatToRawIntBits(35f)))
+            hostKey,1,2,3,hostHealth))
             throw new AssertionError("Part offer");
         final int[][] received={null};
         until(()->{
@@ -60,6 +76,12 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
             return received[0]!=null;
         });
         event=received[0];
+        if(event[0]!=ticket.sceneEpoch||event[1]!=(int)ticket.rosterRevision||
+           event[2]!=(int)(ticket.token>>>32)||event[3]!=(int)ticket.token||
+           event[4]!=1||event[6]!=7||event[7]!=((20<<16)|14)||
+           event[8]!=RoomObjectEventWire.PART_DEPLETED||event[9]!=1||
+           event[10]!=1||event[11]!=2||event[12]!=3||event[13]!=hostHealth)
+            throw new AssertionError("Host values changed in delivery");
         scope=new int[]{61,0,1,ticket.sceneEpoch,(int)ticket.rosterRevision,
             (int)(ticket.token>>>32),(int)ticket.token,2,3};
     }
@@ -72,6 +94,12 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
             key[3],key[4],((long)key[5]<<32)|(key[6]&0xffffffffL),key[7],key[8],sequence);
     }
     public void applied()throws Exception{if(cancelDuringApply)cancel();}
+    // Same authored stage and committed ticket, but a different guest launch.
+    public void reload(){
+        if(!guest.observeOriginalStageIdentityFromGameThread(62,0,1)||
+           !guest.storyStatus().committed)
+            throw new AssertionError("Synthetic reload scope");
+    }
     public void cancel()throws Exception{
         if(!host.cancelStoryFromGameThread())throw new AssertionError("Cancel");
         until(()->guest.storyStatus().ticket==null);

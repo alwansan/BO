@@ -1,3 +1,11 @@
+## ابدأ هنا — Chat Work66: فصل مصدر حدث الجزء في fixture، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat فقط لا Work/Codex. الأساس `5383cae86ad03aaa8dacfeb5a430ae846e35557c` مطابق؛ افحص الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-independent-fixture-part.md) ثم STATE/PLAN. لا force push/AI/أصول/حفظ/POV أو نشر أسرار.
+- الجديد: host fixture مستقل عن guest native prestate، لا نسخ health من frame؛ mode4..6 quarantine عند اختلاف health/definition/count بلا كتابة/replay، mode7 identity wait ثم تطبيق واحد، mode8 same-stage reload يرفض authority قبل read/write. guest/stale host/pre-READY offer مرفوض. CI preflight pending (يتطلب modes0..8). local checkout DNS blocked؛ لم نشغّل محركاً أو APK.
+- PrivatePartAuthorityFixture.prepare ما زال historical local-seeded control، لا دليل host أصلي. آخر P2 V3 CI46450234527 و46450234668 success، 109 Python و2 C++ sanitizer على f550307ca0ad405f6266f9957f05e2e32144b809. التالي تحقق markers ثم أصل مأذون: host action مستقل وordinal/lifetime/paired V2 وP2 attribution/release. لا تغيير 350ms/30 samples/TTL أو guest writer، لا هاتف جزئي؛ 46247006864 غرفة/Start/resources فقط.
+
+---
+
 ## ابدأ هنا — Chat Work66: مسح الحجز غير المنسوب، 2026-11-30
 
 - الفرع الوحيد `alwansan/BO:experiment/black-coop`، دردشة Business فقط، لا Work/Codex. الرأس الأساسي `826bd8e3374675e76962c179fa8f4c4734150d89` مطابق؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-ownerless-sound-clear.md) ثم STATE/PLAN_AR. لا force push أو تعديل AI/أصول/حفظ/منظور أو نشر أسرار.

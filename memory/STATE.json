@@ -1,4 +1,29 @@
 {
+  "latestChatIndependentPartFixture": {
+    "date": "2026-11-30",
+    "base": "5383cae86ad03aaa8dacfeb5a430ae846e35557c",
+    "document": "memory/sessions/2026-11-30_chat-work66-independent-fixture-part.md",
+    "change": "synthetic host-source versus independently initialized guest prestate, no event before host, guest and stale host offers refused; mismatch quarantine, missing identity and same-stage reload rejection",
+    "expectedJniTlsModes": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "ciStatus": "pending clean CI",
+    "localGitDnsBlocked": true,
+    "localTestsExecuted": false,
+    "originalHostProducerProven": false,
+    "originalGuestPartFixtureLegacySeeded": true,
+    "guestWriterEnabled": false,
+    "ownerAssetWorkflowDispatched": false,
+    "next": "Verify nine real TLS/JNI fixture markers then obtain authorized independent original host action and original ordinal/lifetime or P2 retirement."
+  },
   "latestChatOwnerlessSoundClear": {
     "date": "2026-11-30",
     "base": "826bd8e3374675e76962c179fa8f4c4734150d89",

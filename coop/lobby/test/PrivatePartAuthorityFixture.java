@@ -84,6 +84,11 @@ public final class PrivatePartAuthorityFixture {
   }
   return phase==4&&host.storyStatus().committed&&guest.storyStatus().committed;
  }
+ /** Historical local-seeded positive/abort control only. The native caller's
+  * guest part values become a synthetic host event; this is NOT independent
+  * host origin, even if TLS and the engine writer succeed. Do not use this
+  * method to claim host provenance. The independent source test is
+  * NativeObjectAuthorityHarness; original host producer remains unproven. */
  public int[] prepare(int[] part)throws Exception{
   require(part!=null&&part.length==7);
   host.observeOriginalStageIdentityFromGameThread(1,0,1);

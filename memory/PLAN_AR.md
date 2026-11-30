@@ -1,3 +1,9 @@
+## Chat Work66 — فصل مصدر حدث الجزء عن prestate الضيف، 2026-11-30
+
+1. [التسليم](sessions/2026-11-30_chat-work66-independent-fixture-part.md). المصدر المعزول JNI/TLS لم يعد ينسخ health من event إلى guest sample؛ CI جديد pending، تحقق من modes0..8.
+2. تحقق رفض guest/stale host/pre-READY، اختلاف health/definition/count بلا كتابة أو replay، missing identity محفوظة، وreload same stage قبل writer. لا proof للعبة الأصلية.
+3. `PrivatePartAuthorityFixture.prepare` التاريخي ما زال local-seeded control، لا تستعمله كدليل host مستقل. التالي منتج host أصلي مأذون ثم إثبات عمر المشهد وP2؛ لا 350ms/30 samples/TTL أو guest writer أو هاتف جزئي.
+
 ## Chat Work66 — مسح الحجز بدون إثبات اعتزال المالك، 2026-11-30
 
 1. [التسليم](sessions/2026-11-30_chat-work66-ownerless-sound-clear.md). CI الجديد 46450234527/job141958425417 و46450234668 ناجحان على f550307ca0ad405f6266f9957f05e2e32144b809؛ 109/109 Python وTYPED_SOUND_VECTOR_AUDIT_PASS/TYPED_SOUND_VECTOR_WRAPPER_PASS. السابق 46448096015/46448095958 ناجح 107/107.

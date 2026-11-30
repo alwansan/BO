@@ -12,6 +12,8 @@ struct TestPartIO {
  OriginalUnitPropPartSample sample;
  unsigned writes=0;
  bool cancelAfterReadback=false;
+ bool identityAvailable=true;
+ unsigned reads=0;
  uint64_t OriginalScene()const{return 99;}
  bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey&,
                                const OriginalHostObjectEvent& event){
@@ -20,7 +22,8 @@ struct TestPartIO {
  bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
                           OriginalUnitPropPartSample& out){
   assert(key.unitIndex==7&&key.recordCount==20&&key.ordinal==14&&index==1);
-   out=sample;
+   if(!identityAvailable)return false;
+   ++reads;out=sample;
    if(cancelAfterReadback&&writes){
     const auto cls=env->GetObjectClass(activity);
     const auto cancel=env->GetMethodID(cls,"cancel","()V");
@@ -46,7 +49,7 @@ struct TestPartIO {
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
     JNIEnv* env,jclass,jobject activity,jint mode){
-  assert(mode>=0&&mode<4);
+  assert(mode>=0&&mode<9);
   const auto cls=env->GetObjectClass(activity);
   assert(cls&&!env->ExceptionCheck());
   const auto readScope=env->GetMethodID(cls,"scope","()[I");
@@ -84,8 +87,23 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
   env->SetBooleanField(activity,throwField,JNI_FALSE);
   OriginalGuestHostObjectInbox inbox;
   assert(inbox.Ingest(frame,14,key));
-  TestPartIO io{env,activity,key,{{0x200000,0x210000,0x220000,9},
-      0x230000,3,static_cast<uint32_t>(frame[13]),1,2}};
+  // Separate fixture storage: no guest prestate is copied from the TLS event.
+  // Host and guest agree only in the positive control, not by construction.
+  const OriginalUnitPropPartSample matching{{0x200000,0x210000,0x220000,9},
+      0x230000,3,0x420c0000u,1,2}; // guest fixture health 35
+  assert(frame[6]==7&&frame[7]==((20<<16)|14)&&frame[10]==1&&
+      frame[11]==2&&frame[12]==3&&uint32_t(frame[13])==0x420c0000u);
+  TestPartIO io{env,activity,key,matching};
+  if(mode==4)io.sample.healthBits=0x41700000u; // independent guest health 15
+  if(mode==5)io.sample.definition=9;
+  if(mode==6)io.sample.partCount=3;
+  if(mode==7)io.identityAvailable=false;
+  if(mode==8){
+   env->CallVoidMethod(activity,env->GetMethodID(cls,"reload","()V"));
+   assert(!env->ExceptionCheck());
+   assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,1));
+  }
+  const auto guestBefore=io.sample;
   if(mode==1){
    env->CallVoidMethod(activity,env->GetMethodID(cls,"cancel","()V"));
    assert(!env->ExceptionCheck());
@@ -102,6 +120,27 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
   if(mode==2||mode==3){
    assert(result==OriginalObjectApplyResult::Quarantined&&io.writes==1);
    assert(inbox.ApplyNext(adapter,key,99)==OriginalObjectApplyResult::Quarantined&&io.writes==1);
+  }
+  if(mode>=4&&mode<=6){
+   assert(result==OriginalObjectApplyResult::Quarantined&&inbox.Poisoned()&&
+       io.writes==0&&io.reads==1&&io.sample==guestBefore);
+   // Correcting local data later is not permission to replay a quarantined event.
+   io.sample=matching;
+   assert(inbox.ApplyNext(adapter,key,99)==OriginalObjectApplyResult::Quarantined&&
+       io.writes==0&&io.reads==1);
+  }
+  if(mode==7){
+   assert(result==OriginalObjectApplyResult::WaitingForIdentity&&
+       !inbox.Poisoned()&&inbox.Pending()==1&&io.writes==0&&io.reads==0&&io.sample==guestBefore);
+   io.identityAvailable=true;
+   assert(inbox.ApplyNext(adapter,key,99)==OriginalObjectApplyResult::Applied&&
+       io.writes==1&&inbox.Pending()==0);
+   assert(inbox.ApplyNext(adapter,key,99)==OriginalObjectApplyResult::Empty&&io.writes==1);
+  }
+  if(mode==8){
+   assert(result==OriginalObjectApplyResult::Rejected&&io.writes==0&&
+       io.reads==0&&io.sample==guestBefore);
+   assert(inbox.ApplyNext(adapter,key,99)==OriginalObjectApplyResult::Rejected&&io.writes==0);
   }
   env->DeleteLocalRef(eventArray);env->DeleteLocalRef(scopeArray);env->DeleteLocalRef(cls);
   return JNI_TRUE;
