@@ -22,7 +22,8 @@
     "originalLifetimeProven": false,
     "actualPairedV2Observed": false,
     "sharedGameplayVerified": false,
-    "ci": "pending; query actual source push runs",
+    "ciTestedHead": "86cbbc1da8731b87869eeadc0284a7aed03ba4bc",
+    "ci": [{"id":46352224235,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46352224124,"name":"BO-COOP Android Keystore and real TLS platform test","status":"in_progress","conclusion":null},{"id":46352224187,"name":"BO-COOP room network game bridge source preflight","status":"in_progress","conclusion":null},{"id":46352224206,"name":"BO-COOP real TLS room core","status":"completed","conclusion":"success"}],
     "next": "Verify clean CI regression; authorized original paired run, independent ordinal and lifetime, then P2 and real host-origin event per Work66."
   },
   "latestChatAndroidGapPlatform": {

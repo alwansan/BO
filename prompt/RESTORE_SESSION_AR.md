@@ -1,5 +1,7 @@
 ## ابدأ هنا — Chat بعد Work66: حراسة سحب أحداث العالم بعد إعادة التحميل، 2026-11-30
 
+- **CI الفعلي** على الرأس `86cbbc1da8731b87869eeadc0284a7aed03ba4bc`: [46352224235](https://github.com/alwansan/BO/actions/runs/46352224235) success؛ [46352224124](https://github.com/alwansan/BO/actions/runs/46352224124) in_progress؛ [46352224187](https://github.com/alwansan/BO/actions/runs/46352224187) in_progress؛ [46352224206](https://github.com/alwansan/BO/actions/runs/46352224206) success؛ job141628127740 تجهيز المصدر clean runner PASS. نتائج الاختبار الجديد تُعتمد فقط بعد التحقق من markers في سجل job141628128194 أو preflight. لا تشغيل محرك خاص أو APK/visual lab.
+
 **الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. افحص HEAD والفرق واحفظ المحلي، لا force push ولا تعديل main/CL/biso. لا تغيّر AI أو الأصول أو الحفظ أو المنظور المحلي ولا تنشر سجلات/صورًا خاصة أو مفاتيح. راجع CI قبل الدفع.
 
 - الأساس `607651ba97cc19ea984548aefb8bc9c038487f4e`، commit المصدر `80160ab0f13705675b196fc38d2ec50233d77147`. تحقق من HEAD الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-object-dequeue-scope.md)، [التصميم](../docs/ORIGINAL_GUEST_OBJECT_DEQUEUE_SCOPE_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_OBJECT_DEQUEUE_SCOPE_2026-11-30.json) ثم STATE وPLAN_AR.
