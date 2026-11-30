@@ -1,3 +1,16 @@
+## ابدأ هنا — Chat بعد Work66: حراسة سحب أحداث العالم بعد إعادة التحميل، 2026-11-30
+
+**الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. افحص HEAD والفرق واحفظ المحلي، لا force push ولا تعديل main/CL/biso. لا تغيّر AI أو الأصول أو الحفظ أو المنظور المحلي ولا تنشر سجلات/صورًا خاصة أو مفاتيح. راجع CI قبل الدفع.
+
+- الأساس `607651ba97cc19ea984548aefb8bc9c038487f4e`، commit المصدر `80160ab0f13705675b196fc38d2ec50233d77147`. تحقق من HEAD الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-object-dequeue-scope.md)، [التصميم](../docs/ORIGINAL_GUEST_OBJECT_DEQUEUE_SCOPE_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_OBJECT_DEQUEUE_SCOPE_2026-11-30.json) ثم STATE وPLAN_AR.
+- **اختبار Android السابق ناجح فعليًا:** 46350275678/job141621969393، ARM64 JNI عبر libndk_translation.so؛ سجل BO_ARM64_JNI_PASS وBO_SCENE_GAP_ANDROID_PASS، Python4+9، same-process delta/restart rejection. UDP46350275767 success. هذا إثبات منصة تطبيق اصطناعي واحد لا BLACK أو تشغيل طرفين.
+- إصلاح مستقل: JNI-facing RoomSession.pollOriginalHostObjectEventFrameFromGameThread كان لا يشترط originalRunningReadyEpisode==lastSourceStage.originalEpisode قبل FIFO pop، مع أن authority اللاحق يرفضها. أضيف شرط الحلقة قبل السحب. RoomTls.Client.pollHostObjectEvent(expected) يفحص exact ticket تحت lifecycle lock قبل إزالة الحدث؛ لا فقد لحدث تذكرة جديدة بسبب استدعاء قديم. أُعيد فحص commit/ticket بعد السحب. فحص authority قبل/بعد الكتابة باقٍ، لا تفعيل guest writer ولا تغيير wire.
+- RoomObjectEventTlsTest يتضمن wrong/null ticket لا يستهلك الحدث، reload لنفس stage مع TLS commit قديم يجب أن يرد -1، ABORT ثم تذكرة وشواهد اصطناعية جديدة واستلام sequence1. لا ادعاء مصدر host أصلي أو كتابة محرك. لم نثبت أن هذا سبب timeout Work66.
+- تعذر clone المحلي DNS؛ عشرة ملفات fixture السابقة مطابقة لبصمات GitHub ومحفوظة، لا Java checkout حديث محليًا. التعديل على blobs الرأس المثبت؛ التحقق الجديد من clean CI فقط. المتوقع real-lobby core/Android keystore synthetic/source preflight/UDP. APK/private engine/visual غير مطلقة. تابع النتائج قبل ادعاء نجاح.
+- **التالي:** تحقق من CI والـmarkers الجديدة، ثم يلزم تشغيل أصل مأذون V2 على الطرفين وإثبات ordinal وعمر المشهد الحقيقي (teardown/reuse). مسار P2 وguest part abort-before/abort-readback ما زال يحتاج فعل host مستقل أصلي ودليل المحرك؛ لا تتعامل مع TLS الاصطناعي كإثبات. لا توسع350ms/30 samples/TTL/READY ولا تطلب اختبار هاتف جزئي. آخر تشغيل أصل46247006864 غرفة وStart/resources فقط، لا READY/COMMIT أو قصة مشتركة.
+
+---
+
 ## ابدأ هنا — Chat بعد Work66: اختبار منصة جامع V2، 2026-11-30
 
 - **CI الفعلي** على الرأس `266261ecfcf544781e598bcc081919f6ca878e3f`: [46350275767](https://github.com/alwansan/BO/actions/runs/46350275767) success؛ [46350275678](https://github.com/alwansan/BO/actions/runs/46350275678) in_progress؛ لم يبدأ أي workflow لمحرك BLACK أو أصوله. تحقق من نتيجة ARM64 عند الاستئناف، ولا تعتبر تشغيلًا غير مكتمل نجاحًا.

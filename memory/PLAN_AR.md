@@ -1,3 +1,10 @@
+## Chat بعد Work66 — حراسة سحب أحداث العالم، 2026-11-30
+
+1. تحقق من HEAD وCI للكود `80160ab0f13705675b196fc38d2ec50233d77147`؛ [التسليم](sessions/2026-11-30_chat-work66-object-dequeue-scope.md) و[التصميم](../docs/ORIGINAL_GUEST_OBJECT_DEQUEUE_SCOPE_AR.md) و[الدليل](../memory/evidence/CHAT_WORK66_OBJECT_DEQUEUE_SCOPE_2026-11-30.json).
+2. Android collector السابق PASS فعليًا على ARM64 اصطناعي؛ لا دليل محرك أو طرفين. إصلاح سحب حدث الحلقة القديمة قبل FIFO، exact ticket تحت lock. اختبر markers الجديدة على clean Java/TLS CI. لا تفعيل native writer.
+3. بعد CI، يلزم تشغيل BLACK طرفين مأذون وإثبات V2/ordinal/lifetime الحقيقي، بما فيه teardown/reuse. لا تزيد350ms/30 samples/TTL ولا تجعل tests مصدر readiness. عالج P2 وguest apply المستقل حسب Work66، ولا تدّع حل timeout من هذا الإصلاح.
+4. لا اختبار هاتف جزئي ولا تعديل AI/الحفظ/الأصول/POV.
+
 ## Chat بعد Work66 — اختبار منصة جامع V2، 2026-11-30
 
 1. تحقق من HEAD وCI للكود `f8e5a9565db0ad26fdd6137ef532dcd5eea1e8e6`؛ CI السابق 4/4. [التسليم](sessions/2026-11-30_chat-work66-android-gap-platform.md).

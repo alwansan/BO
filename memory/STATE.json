@@ -1,4 +1,30 @@
 {
+  "latestChatObjectDequeueScope": {
+    "date": "2026-11-30",
+    "base": "607651ba97cc19ea984548aefb8bc9c038487f4e",
+    "sourceCommit": "80160ab0f13705675b196fc38d2ec50233d77147",
+    "document": "memory/sessions/2026-11-30_chat-work66-object-dequeue-scope.md",
+    "design": "docs/ORIGINAL_GUEST_OBJECT_DEQUEUE_SCOPE_AR.md",
+    "evidence": "memory/evidence/CHAT_WORK66_OBJECT_DEQUEUE_SCOPE_2026-11-30.json",
+    "previousAndroidCollector": {
+      "run": 46350275678,
+      "job": 141621969393,
+      "conclusion": "success",
+      "udpRun": 46350275767,
+      "scope": "actual ARM64 synthetic Android JNI/logcat only"
+    },
+    "change": "guest original episode and exact TLS ticket checked before JNI FIFO dequeue",
+    "localJavaExecuted": false,
+    "wireChanged": false,
+    "guestWriterEnabled": false,
+    "wallClock350msChanged": false,
+    "actualEngineCauseEstablished": false,
+    "originalLifetimeProven": false,
+    "actualPairedV2Observed": false,
+    "sharedGameplayVerified": false,
+    "ci": "pending; query actual source push runs",
+    "next": "Verify clean CI regression; authorized original paired run, independent ordinal and lifetime, then P2 and real host-origin event per Work66."
+  },
   "latestChatAndroidGapPlatform": {
     "date": "2026-11-30",
     "base": "cfae1d54a7544abe4e969253330b28b14a66e461",
