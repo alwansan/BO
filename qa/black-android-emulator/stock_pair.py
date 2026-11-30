@@ -119,6 +119,14 @@ def self_test():
     assert not bounded_coverage([100,200],50,150)
     assert not bounded_coverage([0,100,200],150,100)
     assert uptime("123.45 55.01")==123450
+    settings="  topResumedActivity=ActivityRecord{1 u0 com.android.settings/.Settings t1}"
+    focus="  mCurrentFocus=Window{2 u0 com.android.settings/.Settings}"
+    assert foreground_state(settings,focus)["settingsConfirmed"]
+    assert foreground_state(" ResumedActivity: ActivityRecord{3 u0 com.android.settings/.Settings}",focus)["settingsConfirmed"]
+    assert not foreground_state(settings," mCurrentFocus=Window{4 u0 com.android.systemui/.LockScreen}")["settingsConfirmed"]
+    assert not foreground_state(" mLastResumedActivity=ActivityRecord{3 u0 com.android.settings/.Settings}",focus)["settingsConfirmed"]
+    assert not foreground_state(settings," mCurrentFocus=Window{4 u0 other.com.android.settings/.Other}")["settingsConfirmed"]
+    assert foreground_state(settings," mFocusedWindow=Window{4 u0 com.android.permissioncontroller/.PermissionActivity}")["focusCategory"]=="permission"
     print("STOCK_LAB_SELF_TEST_PASS")
 
 def wait_boot(serial):
@@ -163,26 +171,69 @@ def graphics(serial):
     return {"surfaceFlingerGles":gles,"glesReported":gles is not None,
             "vulkanAdvertisedFeatures":vk,"vulkanEnumeration":query,"vulkanDrawVerified":False}
 
-def screenshot(serial,action):
+def foreground_state(activities, windows):
+    """Only bounded categories/booleans; never return raw dumps."""
+    resumed = [l for l in activities.splitlines()
+               if re.search(r"(?:^|\s)(?:topResumedActivity|mResumedActivity|ResumedActivity)\s*[:=]",l,re.I)]
+    focus = [l for l in windows.splitlines()
+             if re.search(r"(?:^|\s)(?:mCurrentFocus|mFocusedWindow)\s*[:=]",l,re.I)]
+    def pkg(lines,name):
+        return any(re.search(r"(?<![\w.])"+re.escape(name)+r"/",l) for l in lines)
+    def category(lines):
+        if pkg(lines,"com.android.settings"):
+            return "settings"
+        if any(pkg(lines,n) for n in ("com.google.android.setupwizard","com.android.provision")):
+            return "setup"
+        if any(pkg(lines,n) for n in ("com.google.android.permissioncontroller","com.android.permissioncontroller")):
+            return "permission"
+        if any(pkg(lines,n) for n in ("com.google.android.apps.nexuslauncher","com.android.launcher3")):
+            return "launcher"
+        if pkg(lines,"com.android.systemui"):
+            return "systemui"
+        return "other_or_missing"
+    state={"resumedMarkerCount":len(resumed),"focusMarkerCount":len(focus),
+           "resumedCategory":category(resumed),"focusCategory":category(focus)}
+    state["settingsConfirmed"]=state["resumedCategory"]=="settings" and state["focusCategory"]=="settings"
+    return state
+
+def screenshot(serial,action,diagnostic):
     adb(serial,"shell","wm","size","720x1280")
     adb(serial,"shell","wm","density","320")
+    adb(serial,"shell","settings","put","system","screen_off_timeout","600000")
     adb(serial,"shell","input","keyevent","KEYCODE_WAKEUP")
     adb(serial,"shell","wm","dismiss-keyguard")
-    launched=adb(serial,"shell","am","start","-W","-a",action,timeout=30)
-    if "Status: ok" not in launched or "com.android.settings/" not in launched:
+    launched=adb(serial,"shell","am","start","-W","-a",action,"-p","com.android.settings",timeout=30)
+    diagnostic["launchStatusOk"]="Status: ok" in launched
+    diagnostic["launchSettingsComponent"]="com.android.settings/" in launched
+    if not diagnostic["launchStatusOk"] or not diagnostic["launchSettingsComponent"]:
         raise RuntimeError("stock settings activity did not start")
-    time.sleep(1)
-    activities=adb(serial,"shell","dumpsys","activity","activities",timeout=15)
-    resumed=[l for l in activities.splitlines() if re.search(r"topResumedActivity|mResumedActivity",l)]
-    if not any("com.android.settings/" in l for l in resumed):
-        raise RuntimeError("stock settings not foreground")
+    deadline=time.monotonic()+18
+    observations=0
+    diagnostic["observations"]=0
+    while time.monotonic()<deadline:
+        activities=adb(serial,"shell","dumpsys","activity","activities",timeout=8)
+        windows=adb(serial,"shell","dumpsys","window","windows",timeout=8)
+        state=foreground_state(activities,windows)
+        observations+=1
+        diagnostic.update(state)
+        diagnostic["observations"]=observations
+        if state["settingsConfirmed"]:
+            break
+        time.sleep(0.5)
+    else:
+        raise RuntimeError("stock settings foreground not independently confirmed")
     blob=adb(serial,"exec-out","screencap","-p",timeout=20,binary=True)
+    # Re-check after capture to avoid accepting a transient foreground switch.
+    after=foreground_state(adb(serial,"shell","dumpsys","activity","activities",timeout=8),
+                           adb(serial,"shell","dumpsys","window","windows",timeout=8))
+    diagnostic["afterCapture"]=after
+    if not after["settingsConfirmed"]:
+        raise RuntimeError("stock settings foreground changed during capture")
     metrics=png_metrics(blob)
     metrics["stockSettingsForeground"]=True
     metrics["stockIntent"]=action
     if not metrics["nonuniform"]:
         raise RuntimeError("stock screenshot lacks pixel variation")
-    # Never persist or upload the PNG, raw dumps, or logs.
     return metrics
 
 def timing(serial):
@@ -284,22 +335,37 @@ def main(path):
                 report["twoDistinctOnlineSerials"]=online=={x[0] for x in ROLES.values()}
                 if not report["twoDistinctOnlineSerials"]:
                     raise RuntimeError("ADB did not identify exactly two intended online devices")
+                errors=[]
+                def observe(role,key,fn):
+                    try:
+                        report["roles"][role][key]=fn()
+                    except Exception as e:
+                        error={"role":role,"stage":key,"type":type(e).__name__}
+                        if isinstance(e,RuntimeError):
+                            error["reason"]=str(e)
+                        errors.append(error)
+                stage="pair_observations"
                 for role,(serial,name,port,action) in ROLES.items():
-                    stage=role+"_abi"
-                    report["roles"][role]["abi"]=identify(serial)
-                    stage=role+"_graphics"
-                    report["roles"][role]["graphics"]=graphics(serial)
-                    stage=role+"_screenshot"
-                    report["roles"][role]["screenshotMetrics"]=screenshot(serial,action)
-                stage="pair_timing"
+                    observe(role,"abi",lambda:identify(serial))
+                    observe(role,"graphics",lambda:graphics(serial))
                 with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
                     futures={r:pool.submit(timing,x[0]) for r,x in ROLES.items()}
                     for role,future in futures.items():
-                        report["roles"][role]["timing"]=future.result()
-                report["distinctScreenshotDigests"]=(report["roles"]["host"]["screenshotMetrics"]["sha256"]
-                    !=report["roles"]["guest"]["screenshotMetrics"]["sha256"])
-                if not report["distinctScreenshotDigests"]:
-                    raise RuntimeError("stock role screenshot digests identical")
+                        observe(role,"timing",future.result)
+                for role,(serial,name,port,action) in ROLES.items():
+                    diagnostic={}
+                    report["roles"][role]["foregroundDiagnostic"]=diagnostic
+                    observe(role,"screenshotMetrics",lambda:screenshot(serial,action,diagnostic))
+                if all("screenshotMetrics" in report["roles"][r] for r in ROLES):
+                    report["distinctScreenshotDigests"]=(report["roles"]["host"]["screenshotMetrics"]["sha256"]
+                        !=report["roles"]["guest"]["screenshotMetrics"]["sha256"])
+                    if not report["distinctScreenshotDigests"]:
+                        errors.append({"stage":"screenshot_pair","reason":"stock role screenshot digests identical"})
+                else:
+                    report["distinctScreenshotDigests"]=None
+                report["observationErrors"]=errors
+                if errors:
+                    raise RuntimeError("one or more independent stock observations failed")
                 report["success"]=True
             finally:
                 for serial,proc in procs:

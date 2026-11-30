@@ -1,0 +1,54 @@
+{
+  "run": 46345708913,
+  "job": 141607380712,
+  "sourceRevision": "bd5d75bb07794f0f939770619dc8e7103d0e2f83",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "clean_stock_avds_only",
+    "expectedImage": "system-images;android-35;google_apis;x86_64",
+    "roles": {
+      "host": {
+        "serial": "emulator-5554",
+        "bootWaitSeconds": 44.669,
+        "abi": {
+          "primaryAbi": "x86_64",
+          "abiList": [
+            "x86_64",
+            "arm64-v8a"
+          ],
+          "kernelMachine": "x86_64",
+          "nativeBridge": "libndk_translation.so",
+          "nativeArmVerified": false,
+          "nativeX86_64Verified": true
+        },
+        "graphics": {
+          "surfaceFlingerGles": "GLES: Google (Google Inc.), Android Emulator OpenGL ES Translator (Google SwiftShader), OpenGL ES 3.0 (OpenGL ES 3.0 SwiftShader 4.0.0.1)",
+          "glesReported": true,
+          "vulkanAdvertisedFeatures": [
+            "feature:android.hardware.vulkan.compute",
+            "feature:android.hardware.vulkan.level=1",
+            "feature:android.hardware.vulkan.version=4206592"
+          ],
+          "vulkanEnumeration": "physical_devices_enumerated",
+          "vulkanDrawVerified": false
+        }
+      },
+      "guest": {
+        "serial": "emulator-5556",
+        "bootWaitSeconds": 44.705
+      }
+    },
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "readyCommitProven": false,
+    "sharedGameplayVerified": false,
+    "success": false,
+    "hostKvmApiVersion": 12,
+    "emulatorAccelerationUsable": true,
+    "twoDistinctOnlineSerials": true,
+    "failureStage": "host_screenshot",
+    "failureType": "RuntimeError",
+    "failureReason": "stock settings not foreground"
+  }
+}
