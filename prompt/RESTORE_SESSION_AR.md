@@ -1,5 +1,7 @@
 ## ابدأ هنا — Chat بعد Work66: رصد دورة عمر المشهد، 2026-11-30
 
+- **CI الفعلي** للرأس `280c612bee08b41e149df2afd2bcd3535c75e9a0`: [46345822994](https://github.com/alwansan/BO/actions/runs/46345822994) in_progress؛ [46345823008](https://github.com/alwansan/BO/actions/runs/46345823008) success؛ [46345823019](https://github.com/alwansan/BO/actions/runs/46345823019) success؛ [46345823119](https://github.com/alwansan/BO/actions/runs/46345823119) success؛ [46345822992](https://github.com/alwansan/BO/actions/runs/46345822992) success؛ [46345823000](https://github.com/alwansan/BO/actions/runs/46345823000) success؛ harness-only job141607751414: 106/106 Python + C fixtures PASS؛ الاختباران السابقان ناجحان. preflight job141607750767: staging وscene backing/cross-thread test PASS. لا تشغيل private engine أو APK/visual. النتائج التي لم تكتمل يجب فحصها لاحقًا.
+
 **الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. افحص الرأس والفرق، واحفظ أي عمل محلي قبل التعديل؛ لا force push ولا تغيير main/CL/biso. حافظ على AI والأصول والحفظ والمنظور المحلي، ولا تنشر أسرارًا أو سجلات/صورًا/ملفات خاصة. راجع CI قبل كل دفع.
 
 - الأساس `199499f5abdf702c724d351585202b743e786e92`؛ commit المصدر `2c93f68c77b1983919dc5934e306434b1f6fcf2d`. استعلم عن HEAD الحي لأن التوثيق يتبعه. [تسليم الدفعة](../memory/sessions/2026-11-30_chat-work66-scene-lifetime.md)، [التصميم](../docs/ORIGINAL_SCENE_LIFETIME_CHAT_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_SCENE_LIFETIME_2026-11-30.json) ثم STATE وPLAN_AR. سجل Work66 السابق محفوظ أدناه.

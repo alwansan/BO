@@ -58,5 +58,54 @@
     "black-coop-probe.yml",
     "black-coop-engine-harness-checks.yml",
     "black-coop-sound-slot-audit.yml"
-  ]
+  ],
+  "ciObservedAfterPush": {
+    "testedHead": "280c612bee08b41e149df2afd2bcd3535c75e9a0",
+    "workflows": [
+      {
+        "id": 46345822994,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46345823008,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46345823019,
+        "name": "BO-COOP parallel original engine tracks (source only)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46345823119,
+        "name": "BLACK engine harness accounting without owner assets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46345822992,
+        "name": "BLACK read-only sound slot audit contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46345823000,
+        "name": "BO Android complete source units without game assets",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "harnessJob": 141607751414,
+    "pythonTestsPassed": 106,
+    "previousFailingTestsPassed": true,
+    "preflightJob": 141607750767,
+    "stagingPassed": true,
+    "sceneBackingCrossThreadSyntheticPassed": true,
+    "privateEngineDispatched": false,
+    "assetApkDispatched": false
+  }
 }
