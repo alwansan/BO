@@ -1,3 +1,18 @@
+## ابدأ هنا — استئناف Chat بعد Work66، 2026-11-30
+
+**الفرع الوحيد للكتابة:** `experiment/black-coop` على `alwansan/BO`. دردشة Business العادية فقط بطلب المالك، لا Work أو Codex. زامن الرأس الحي وافحص الفرق واحفظ أي عمل محلي أولاً. لا force push؛ main للقراءة. لا تغيّر AI أو الأصول أو الحفظ أو المنظور المحلي، ولا ترفع ملفات خاصة أو مفاتيح أو صورًا أو سجلات خامًا. افحص محفزات CI قبل كل دفع.
+
+- أساس Work66 المتحقق: `5656cc1b876c69b371bcb987c2b0c93d3044d817`. كود الدفعة: `505253059dda58b127a1ab629d4cbbe11b318199`. رأس الفرع الحي هو نتيجة استعلام GitHub وليس SHA الكود إذا تبعه توثيق.
+- اقرأ [التسليم الجديد](../memory/sessions/2026-11-30_chat-work66-frame-continuity.md) و[تصميم الاستمرارية والقياس](../docs/ORIGINAL_FRAME_CONTINUITY_WORK66_CHAT_AR.md) و[الدليل القابل للإعادة](../memory/evidence/CHAT_WORK66_FRAME_CONTINUITY_2026-11-30.json) ثم STATE وPLAN_AR. تسليم Work66 الأصلي محفوظ أدناه كاملًا.
+- نتيجة حقيقية سابقة: APK46245843405 وdual46247006864 انتهيا success، الغرفة وStart وقبول الموارد فقط؛ لا READY/COMMIT ولا shared gameplay. على الطرفين reason1/deltaBucket4 ثم6. لا توسع350ms أو شروط30 عينة.
+- هذه الدفعة: عقد C++ محلي منفصل لا يستخدم الوقت، يتطلب ordinal إطار كامل وجيل عمر أصلي مستقل ومطابقة بداية/نهاية ونطاق ومورد حديث للبدء. يرفض التخطي والتكرار وتغيير العمر ولو بقي العنوان. **الجيل وordinal الفعليان غير مثبتين؛ العقد غير متصل بقرار READY.** الاختبار الاصطناعي10 مجموعات PASS ASan/UBSan، blob IDs مطابقة للملفين المحليين. LSan معطل محليًا.
+- قياس shadow فقط داخل خطافي 1F1080 قبل/بعد الأصل، والعين، وحدود launch/stream: `OriginalFrameGap gap=%u entry=%u post=%u faults=%u`؛ حد16، فئات فقط، لا pointers أو timestamps. لا تغيير لشروط resourceEvidence أو الشبكة أو JNI. المصدر ينتظر CI ثم قياس Android مأذون.
+- المختبر46270458120: 106 tests، خطآن FileNotFoundError بسبب /tmp/opencode الصلب في test_sound_pool_continuity.py، المحرك skipped. لم نعدل lab لأن push إليه يشغّل مسار مالك الأصول. ليس دليل محرك. التصحيح المقترح default tempfile في سياق harness-only مأذون.
+- CI المصدر فقط: checkout coop محدود، reference/SDK مصدر محدود وLFS=false. مسار APK المعتمد على أصول المالك يبقى manual-only. لا dispatch للمختبر أو APK أو visual lab في هذه الدفعة. تابع CI الفعلي ولا تعتبره ناجحًا قبل قراءة النتيجة.
+- **التالي:** أكمل CI source-units/preflight، ثم اجمع فئات gap/entry/post/faults من تشغيل تشخيصي مأذون على الطرفين إن توفر مسار توصيل آمن. ابحث عن مصدر ordinal مستقل وتغطية teardown/reload الفعلية بما فيها same-address reuse (راجع مسار unload001EBD60). لا تجعل عدّ callbacks أو launch أو pointer ثابت جيل عمر. لا تفعّل العقد قبل الإثبات. بعد ذلك P2/guest apply وبقية خطة Work66، بلا تجربة هاتف جزئية ولا ادعاء قبول.
+
+---
+
 ## ابدأ هنا — تسليم Work66، 2026-11-29
 
 الهدف غير المكتمل: Start واحد ثم عالم قصة BLACK مشترك لكل أعضاء الغرفة، بأجسام وتحكم وقتال وتفاعل وأهداف وتقدم حملة مشترك. لا تُقدّم النسخة الحالية كـco-op مكتمل، ولا تطلب تجربة هاتف جزئية.
