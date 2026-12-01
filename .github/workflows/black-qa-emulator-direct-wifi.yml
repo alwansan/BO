@@ -1,0 +1,44 @@
+name: BLACK isolated direct emulator Wi-Fi
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/network/**'
+      - '.github/workflows/black-qa-emulator-direct-wifi.yml'
+permissions:
+  contents: read
+jobs:
+  direct-wifi:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator
+      - name: Validate synthetic packet limits and oracle
+        run: python3 qa/black-android-emulator/network/direct_wlan.py --self-test
+      - name: Observe direct wlan0 UDP and legacy isolation (no APK)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="$ANDROID_HOME"
+          export PATH="$sdk/emulator:$sdk/platform-tools:$sdk/cmdline-tools/latest/bin:$PATH"
+          if test -c /dev/kvm; then
+            sudo chgrp "$(id -gn)" /dev/kvm
+            sudo chmod g+rw /dev/kvm
+          fi
+          python3 qa/black-android-emulator/network/direct_wlan.py "$RUNNER_TEMP/black-direct-wifi/aggregate.json"
+      - name: Retain only bounded aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-direct-wifi-aggregate
+          path: ${{ runner.temp }}/black-direct-wifi/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

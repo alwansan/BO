@@ -1,0 +1,354 @@
+#!/usr/bin/env python3
+"""Version-gated, same-runner direct wlan0 UDP test. No external probe targets."""
+import concurrent.futures
+import ipaddress
+import json
+import os
+import re
+import secrets
+import select
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+SERIALS={"host":"emulator-5554","guest":"emulator-5556"}
+IMAGE="system-images;android-35;google_apis;x86_64"
+SUBNET=ipaddress.IPv4Network("10.0.2.0/24")
+PORTS={43183,43184}
+NDK="27.2.12479018"
+MIN=(36,5,0)
+
+class Blocked(RuntimeError):
+    pass
+
+def run(args,timeout=20,check=True,env=None,input_data=None):
+    p=subprocess.run([str(a) for a in args],capture_output=True,timeout=timeout,env=env,input=input_data,text=True)
+    if check and p.returncode:
+        raise Blocked("command_nonzero")
+    return p
+
+def adb(serial,*args,timeout=15,env=None,check=True):
+    return run(["adb","-s",serial,*args],timeout,check,env)
+
+def version():
+    p=run(["emulator","-version"],timeout=20,check=False)
+    m=re.search(r"Android emulator version\s+(\d+)\.(\d+)\.(\d+)",p.stdout+p.stderr,re.I)
+    if not m:
+        raise Blocked("emulator_version_unrecognized")
+    return tuple(map(int,m.groups()))
+
+def clean_host_ports():
+    p=run(["ss","-H","-lnut"])
+    for line in p.stdout.splitlines():
+        fields=line.split()
+        if len(fields)<6:
+            raise Blocked("host_listener_query_unrecognized")
+        port=fields[4].rsplit(":",1)[-1]
+        if port.isdecimal() and int(port) in PORTS:
+            return False
+    return True
+
+def no_mappings():
+    if run(["adb","forward","--list"]).stdout.strip():
+        return False
+    for serial in SERIALS.values():
+        if adb(serial,"reverse","--list").stdout.strip():
+            return False
+        text=adb(serial,"emu","redir","list").stdout
+        # Fail closed: only exact documented empty-list responses.
+        lines=[l.strip().lower() for l in text.splitlines() if l.strip()]
+        if any(l not in ("ok","no active redirections","no active redirections.") for l in lines):
+            return False
+        if not lines:
+            return False
+    return clean_host_ports()
+
+def wait_boot(serial,proc):
+    start=time.monotonic()
+    while time.monotonic()-start<220:
+        if proc.poll() is not None:
+            raise Blocked("emulator_exited_before_boot")
+        try:
+            if adb(serial,"shell","getprop","sys.boot_completed",timeout=6).stdout.strip()=="1":
+                adb(serial,"shell","cmd","package","list","packages",timeout=12)
+                adb(serial,"shell","svc","wifi","enable",timeout=12)
+                return
+        except (Blocked,subprocess.TimeoutExpired):
+            pass
+        time.sleep(2)
+    raise Blocked("android_boot_timeout")
+
+def wlan_addr(serial):
+    p=adb(serial,"shell","ip","-o","-4","addr","show","dev","wlan0",check=False)
+    if p.returncode:
+        return None
+    vals=re.findall(r"\binet\s+(\d+\.\d+\.\d+\.\d+)/(\d+)\b",p.stdout)
+    ips=[]
+    for value,prefix in vals:
+        i=ipaddress.IPv4Interface(value+"/"+prefix)
+        if i.ip in SUBNET and 15<=int(str(i.ip).split(".")[-1])<255:
+            ips.append(i.ip)
+    return ips[0] if len(ips)==1 else None
+
+def route_ok(serial,local,peer):
+    p=adb(serial,"shell","ip","-4","route","get",str(peer),"from",str(local),check=False)
+    if p.returncode:
+        return False
+    lines=p.stdout.splitlines()
+    if not lines:
+        return False
+    words=lines[0].split()
+    # Direct on-link peer, not loopback or the host alias/gateway.
+    return (words and words[0]==str(peer) and "via" not in words and
+            re.search(r"\bdev\s+wlan0\b",lines[0]) is not None and
+            re.search(r"\bfrom\s+"+re.escape(str(local))+r"(?:\s|$)",lines[0]) is not None)
+
+def counts(text):
+    d=json.loads(text.strip())
+    names={"sent","validReceived","invalidReceived","sequenceMask","ioErrors"}
+    if not isinstance(d,dict) or set(d)!=names or any(type(d[k]) is not int or not 0<=d[k]<=16 for k in names):
+        raise Blocked("unexpected_diagnostic_counts")
+    if d["sent"]>4 or d["validReceived"]>4 or d["sequenceMask"]>15:
+        raise Blocked("diagnostic_packet_limit_violation")
+    return d
+
+def exact_pass(d):
+    return d=={"sent":4,"validReceived":4,"invalidReceived":0,"sequenceMask":15,"ioErrors":0}
+
+def pair_exchange(src,dst,addresses,remote,letter):
+    # Random correlation tag is only ephemeral synthetic data; never recorded.
+    nonce=secrets.token_hex(8)
+    def argv(role,mode,peer):
+        return ["adb","-s",SERIALS[role],"shell",remote[role],mode,
+                str(addresses[role]),str(addresses[peer]),nonce,letter]
+    server=subprocess.Popen(argv(dst,"server",src),stdout=subprocess.PIPE,
+                            stderr=subprocess.DEVNULL,text=True)
+    try:
+        ready,_,_=select.select([server.stdout],[],[],10)
+        if not ready or server.stdout.readline().strip()!="READY":
+            raise Blocked("diagnostic_listener_not_ready")
+        client=run(argv(src,"client",dst),timeout=12)
+        output,_=server.communicate(timeout=13)
+        if server.returncode:
+            raise Blocked("diagnostic_server_nonzero")
+        a,b=counts(client.stdout),counts(output)
+        return {"client":a,"server":b,"passed":exact_pass(a) and exact_pass(b),
+                "zeroPeerPacketsObserved":a["validReceived"]==0 and b["validReceived"]==0}
+    finally:
+        if server.poll() is None:
+            server.kill()
+            server.communicate()
+
+def stop_pair(procs):
+    for role,p in procs.items():
+        # Do not kill an unrelated device; these exact AVDs were launched here.
+        if p.poll() is None:
+            try:
+                adb(SERIALS[role],"emu","kill",timeout=5,check=False)
+            except (OSError,subprocess.TimeoutExpired):
+                pass
+        try:
+            p.wait(timeout=12)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()
+
+def phase(mode,root,exe):
+    result={"mode":mode,"bootedBoth":False,"roles":{},"directPacketsAttempted":False,
+            "bothDirectionsPassed":False,"noPortMappingsBefore":False,"noPortMappingsAfter":False}
+    procs={}
+    stage="adb_isolation"
+    try:
+        devices=run(["adb","devices"]).stdout.splitlines()
+        if any(l.strip() for l in devices[1:]):
+            raise Blocked("unexpected_existing_adb_devices")
+        stage="launch_clean_pair"
+        env=dict(os.environ,ANDROID_AVD_HOME=str(root/mode))
+        Path(env["ANDROID_AVD_HOME"]).mkdir()
+        for role,serial in SERIALS.items():
+            name="black_net_"+role
+            run(["avdmanager","create","avd","--force","--name",name,"--package",IMAGE,
+                 "--device","pixel_2"],timeout=60,env=env,input_data="no\n")
+            args=["emulator","-avd",name,"-port",serial.split("-")[1],"-accel","on",
+                  "-no-window","-gpu","swiftshader_indirect","-no-snapshot","-wipe-data",
+                  "-no-audio","-no-boot-anim","-cores","2","-memory","2048"]
+            if mode=="legacy":
+                args+=["-feature","-WiFiPacketStream"]
+            with (root/(mode+"-"+role+".log")).open("wb") as log:
+                procs[role]=subprocess.Popen(args,env=env,stdout=log,stderr=subprocess.STDOUT)
+        stage="boot_pair"
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            fs=[pool.submit(wait_boot,SERIALS[r],p) for r,p in procs.items()]
+            for f in fs: f.result()
+        devices=run(["adb","devices"]).stdout.splitlines()
+        if {l.split()[0] for l in devices if l.endswith("\tdevice")}!=set(SERIALS.values()):
+            raise Blocked("pair_serials_not_confirmed")
+        result["bootedBoth"]=True
+        stage="abi"
+        for role,serial in SERIALS.items():
+            abi=adb(serial,"shell","getprop","ro.product.cpu.abi").stdout.strip()
+            kernel=adb(serial,"shell","uname","-m").stdout.strip()
+            result["roles"][role]={"abi":abi if abi in ("x86_64","arm64-v8a","x86","armeabi-v7a") else "other",
+                                   "kernel":kernel if kernel in ("x86_64","aarch64","i686","armv7l") else "other"}
+            if abi!="x86_64" or kernel!="x86_64":
+                raise Blocked("unexpected_guest_abi")
+        stage="wlan0"
+        deadline=time.monotonic()+35
+        addresses={}
+        while time.monotonic()<deadline:
+            addresses={r:wlan_addr(s) for r,s in SERIALS.items()}
+            if all(addresses.values()):
+                if len(set(addresses.values()))==2 or mode=="legacy":
+                    break
+            time.sleep(1)
+        result["bothOwnedWlanAddressesPresent"]=all(addresses.values())
+        result["distinctOwnedWlanAddresses"]=all(addresses.values()) and len(set(addresses.values()))==2
+        stage="no_forwarding_control"
+        result["noPortMappingsBefore"]=no_mappings()
+        if not result["noPortMappingsBefore"]:
+            raise Blocked("forwarding_absence_not_confirmed")
+        if not result["distinctOwnedWlanAddresses"]:
+            result["outcome"]="wlan_addresses_not_distinct_or_missing"
+            result["noPortMappingsAfter"]=no_mappings()
+            return result
+        stage="direct_routes"
+        result["bothDirectWlanRoutes"]=all(route_ok(SERIALS[r],addresses[r],addresses[p])
+            for r,p in (("host","guest"),("guest","host")))
+        if not result["bothDirectWlanRoutes"]:
+            result["outcome"]="direct_wlan_routes_not_confirmed"
+            result["noPortMappingsAfter"]=no_mappings()
+            return result
+        stage="owned_diagnostic"
+        remote={}
+        for role,serial in SERIALS.items():
+            path=adb(serial,"shell","mktemp","-d","/data/local/tmp/black-net.XXXXXX").stdout.strip()
+            if not re.fullmatch(r"/data/local/tmp/black-net\.[A-Za-z0-9]{6}",path):
+                raise Blocked("unexpected_diagnostic_directory")
+            remote[role]=path+"/udp"
+            adb(serial,"push",exe,remote[role],timeout=30)
+            adb(serial,"shell","chmod","700",remote[role])
+        try:
+            result["directPacketsAttempted"]=True
+            result["directions"]={}
+            for src,dst,letter in (("host","guest","h"),("guest","host","g")):
+                result["directions"][src+"To"+dst.capitalize()]=pair_exchange(src,dst,addresses,remote,letter)
+            result["bothDirectionsPassed"]=all(d["passed"] for d in result["directions"].values())
+            result["outcome"]="bidirectional_udp_pass" if result["bothDirectionsPassed"] else "udp_not_fully_verified"
+        finally:
+            for role,path in remote.items():
+                adb(SERIALS[role],"shell","rm","-f",path,timeout=10,check=False)
+        stage="post_no_forwarding_control"
+        result["noPortMappingsAfter"]=no_mappings()
+        if not result["noPortMappingsAfter"]:
+            result["outcome"]="forwarding_absence_not_confirmed_after"
+    except (Blocked,subprocess.TimeoutExpired,OSError,ValueError) as e:
+        result["failureStage"]=stage
+        result["outcome"]=str(e) if isinstance(e,Blocked) else type(e).__name__
+    finally:
+        stop_pair(procs)
+    return result
+
+def main(path):
+    report={"schema":1,"evidenceKind":"owned_same_runner_udp_wlan0",
+            "run":os.environ.get("GITHUB_RUN_ID","local"),"sourceRevision":os.environ.get("GITHUB_SHA","local"),
+            "gameApkBuilt":False,"gameApkInstalled":False,"privateAssetsUsed":False,
+            "externalProbeTargets":False,"sharedGameplayVerified":False,"directWlanUdpVerified":False,
+            "legacyControlVerified":False,"probeCompleted":False}
+    stage="emulator_version"
+    rc=1
+    try:
+        with tempfile.TemporaryDirectory(prefix="black-net-") as tmp:
+            root=Path(tmp)
+            v=version()
+            report["initialEmulatorVersion"]=".".join(map(str,v))
+            if v<MIN:
+                # One public stable SDK update only, not a repeated unsupported experiment.
+                stage="public_emulator_update"
+                p=run(["sdkmanager","--install","emulator"],timeout=300,check=False)
+                report["stableUpdateSucceeded"]=p.returncode==0
+                v=version()
+            report["emulatorVersion"]=".".join(map(str,v))
+            report["versionAtLeast36_5"]=v>=MIN
+            if v<MIN:
+                report.update(outcome="blocked_emulator_version_below_36_5",probeCompleted=True)
+                rc=0
+            else:
+                stage="kvm"
+                if not Path("/dev/kvm").is_char_device():
+                    raise Blocked("kvm_device_missing")
+                acc=run(["emulator","-accel-check"],timeout=20,check=False)
+                report["accelerationUsable"]=acc.returncode==0 and bool(re.search(r"KVM[^\n]*installed and usable",acc.stdout+acc.stderr,re.I))
+                if not report["accelerationUsable"]:
+                    raise Blocked("kvm_acceleration_unavailable")
+                stage="public_sdk_provision"
+                run(["sdkmanager","--install",IMAGE,"ndk;"+NDK],timeout=420)
+                stage="compile_owned_probe"
+                clang=Path(os.environ["ANDROID_HOME"])/"ndk"/NDK/"toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android29-clang"
+                exe=root/"black-net-udp"
+                run([clang,"-std=c11","-O2","-Wall","-Wextra","-Werror",
+                     Path(__file__).with_name("udp_peer.c"),"-o",exe],timeout=60)
+                h=exe.read_bytes()[:64]
+                if h[:6]!=b"\x7fELF\x02\x01" or int.from_bytes(h[18:20],"little")!=62:
+                    raise Blocked("diagnostic_elf_not_x86_64")
+                run(["adb","start-server"])
+                stage="shared_wifi"
+                direct=phase("shared",root,exe)
+                report["shared"]=direct
+                report["directWlanUdpVerified"]=all(direct.get(k) is True for k in
+                    ("bootedBoth","distinctOwnedWlanAddresses","bothDirectWlanRoutes",
+                     "bothDirectionsPassed","noPortMappingsBefore","noPortMappingsAfter"))
+                # If shared Wi-Fi could not pass, record the boundary and do not
+                # boot a second identical pair merely to repeat a failed probe.
+                if report["directWlanUdpVerified"]:
+                    stage="legacy_control"
+                    legacy=phase("legacy",root,exe)
+                    report["legacy"]=legacy
+                    no_path=legacy.get("outcome") in ("wlan_addresses_not_distinct_or_missing",
+                                                     "direct_wlan_routes_not_confirmed")
+                    zero=legacy.get("directPacketsAttempted") and len(legacy.get("directions",{}))==2 and all(
+                        d["zeroPeerPacketsObserved"] and d["client"]["sent"]==4 and
+                        d["client"]["ioErrors"]==0 and d["server"]["ioErrors"]==0
+                        for d in legacy["directions"].values())
+                    report["legacyControlVerified"]=bool(legacy.get("bootedBoth") and
+                        legacy.get("noPortMappingsBefore") and legacy.get("noPortMappingsAfter") and
+                        not legacy.get("bothDirectionsPassed") and (no_path or zero))
+                report["probeCompleted"]=True
+                if report["directWlanUdpVerified"] and report["legacyControlVerified"]:
+                    report["outcome"]="direct_udp_and_legacy_control_verified"
+                    rc=0
+                elif report["directWlanUdpVerified"]:
+                    report["outcome"]="direct_udp_verified_legacy_control_inconclusive"
+                else:
+                    report["outcome"]="direct_udp_not_verified"
+    except (Blocked,subprocess.TimeoutExpired,OSError,KeyError,ValueError) as e:
+        report["failureStage"]=stage
+        report["outcome"]=str(e) if isinstance(e,Blocked) else type(e).__name__
+    finally:
+        path.parent.mkdir(parents=True,exist_ok=True)
+        path.write_text(json.dumps(report,indent=2)+"\n")
+        print(json.dumps(report,indent=2))
+    return rc
+
+def self_test():
+    assert (36,5,0)>=MIN and (36,4,99)<MIN
+    good={"sent":4,"validReceived":4,"invalidReceived":0,"sequenceMask":15,"ioErrors":0}
+    assert exact_pass(counts(json.dumps(good)))
+    assert not exact_pass(dict(good,validReceived=3))
+    assert not exact_pass(dict(good,invalidReceived=1))
+    try:
+        counts(json.dumps(dict(good,sent=5)))
+    except Blocked:
+        pass
+    else:
+        raise AssertionError("packet budget failed")
+    print("DIRECT_WLAN_SELF_TEST_PASS")
+
+if __name__=="__main__":
+    if sys.argv[1:]==["--self-test"]:
+        self_test()
+    elif len(sys.argv)==2:
+        raise SystemExit(main(Path(sys.argv[1])))
+    else:
+        raise SystemExit("usage: direct_wlan.py REPORT.json | --self-test")
