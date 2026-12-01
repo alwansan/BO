@@ -1,3 +1,11 @@
+## ابدأ هنا — Chat Work66: إغلاق CI ومرشح عداد الإطار الأصلي، 2026-12-01
+
+- الفرع الوحيد alwansan/BO:experiment/black-coop؛ Business chat لا Work/Codex. الأساس 3fd4e0ac3adbb09e1a7bcb3bc85b6224783b9d33؛ تحقق HEAD والفرق وActions. [التسليم الجديد](../memory/sessions/2026-12-01_chat-work66-original-frame-count-candidate.md) ثم STATE/PLAN.
+- CI d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343515/46584343558/46584343597 completed success 3/3. job142426434088: scene_gap_summary 12/12 (three new story journal tests ok), dual_runner 8/8; ROOM_NET_JAVA_PASS and REAL_JNI_TLS_AUTHORITY_ALL_PASS. job142426434271: scene_gap_summary 12/12, Android driver 4/4, BO_ARM64_JNI_PASS and BO_SCENE_GAP_ANDROID_PASS (synthetic native marker, scoped logcat, restart rejection; no original engine). The actual Android synthetic driver does not opt into the new room journal read; journal behavior remains mocked/source evidence only.
+- تدقيق تاريخي لمصادر 3a4393d/216abd1: 1007 pair fresh/paired بدون STABLE؛ 495 fresh بدون paired؛ 487 expired؛ 503 stable بدون paired؛ لا PHASE_QUAL/LOOK_MATCH/LOCAL_RUN في الأقنعة. reason1/bucket4 فجوة عين >1s لا lifetime proof. مرجع Android المثبت hooks.cpp kFrameCount مستقل عن timer، reader فقط لا writer/ordinal proof. الخطوة الجديدة: audit standalone source بعد التحقق من push filters (world-xref workflow القديم يطلق owner-private ISO، لا تعديل أو dispatch). لا تغيير gate/350ms/READY/COMMIT/writer/AI/assets/save/POV. next paired original story_progress + V2 عند تفويض قائم، separate abort-before125s، original lifetime/ordinal/P2/host action مفتوحة. لا هاتف جزئي.
+
+---
+
 ## ابدأ هنا — Chat Work66: إغلاق CI وقراءة حدود الزوج الحقيقي لكل دور، 2026-12-01
 
 CI المصدر d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343558 in_progress/pending؛ 46584343597 in_progress/pending؛ 46584343515 completed/success. لا ادعاء نجاح الفحوص الجديدة أو التشغيل الحقيقي دون قراءة job logs.

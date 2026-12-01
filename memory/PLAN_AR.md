@@ -1,3 +1,8 @@
+## Chat Work66 — CI closed, original frame count source lead, 2026-12-01
+
+CI d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343515/46584343558/46584343597 completed success 3/3. job142426434088: scene_gap_summary 12/12 (three new story journal tests ok), dual_runner 8/8; ROOM_NET_JAVA_PASS and REAL_JNI_TLS_AUTHORITY_ALL_PASS. job142426434271: scene_gap_summary 12/12, Android driver 4/4, BO_ARM64_JNI_PASS and BO_SCENE_GAP_ANDROID_PASS (synthetic native marker, scoped logcat, restart rejection; no original engine). The actual Android synthetic driver does not opt into the new room journal read; journal behavior remains mocked/source evidence only.
+[تدقيق الأقنعة ومرشح frame count](sessions/2026-12-01_chat-work66-original-frame-count-candidate.md): 1007 paired/fresh but not STABLE؛ 495 fresh but not PAIRED؛ 487 expired؛ 503 STABLE but not PAIRED. None PHASE_QUAL/LOOK_MATCH/LOCAL_RUN. Pinned Android hooks.cpp kFrameCount (independent from timer) is a source lead, not ordinal proof. Next separate safe writer audit after trigger inventory; old world-xref workflow push invokes owner-private ISO reconstruction, لا تعديل/dispatch. No original run or gate changes. Next authorized paired story_progress/V2 and separate abort-before125s unchanged.
+
 ## Chat Work66 — actual pair role journal checklist, 2026-12-01
 
 CI المصدر d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343558 in_progress/pending؛ 46584343597 in_progress/pending؛ 46584343515 completed/success. لا ادعاء نجاح الفحوص الجديدة أو التشغيل الحقيقي دون قراءة job logs.
