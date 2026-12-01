@@ -17,6 +17,9 @@ from pathlib import Path
 SERIALS={"a":"emulator-5554","b":"emulator-5556"}
 LAUNCH_ORDERS=(("a","b"),("b","a"))
 SETTLE_SECONDS=12
+READINESS_SAMPLE_SECONDS=6
+READINESS_WINDOW_SECONDS=60
+MAX_ADDITIONAL_READINESS_SAMPLES=5
 IMAGE="system-images;android-35;google_apis;x86_64"
 SUBNET=ipaddress.IPv4Network("10.0.2.0/24")
 PORTS={43183,43184}
@@ -477,9 +480,93 @@ def owned_pair_snapshot():
             "routeTable":wlan_route_table(table.stdout,table.returncode,local,peer)}
         if distinct:
             report["routeDiagnostics"][slot]=route_diagnostic(serial,local,peer)
-    report["bothDirectWlanRoutes"]=distinct and all(
+    report["bothDirectWlanRoutes"]=distinct and set(report["routeDiagnostics"])==set(SERIALS) and all(
         d["direct"] for d in report["routeDiagnostics"].values())
+    # Guard a snapshot against an address change during its read-only queries.
+    report["addressesUnchangedWithinSnapshot"]=all(
+        wlan_addr(serial)==addresses[slot] for slot,serial in SERIALS.items())
     return report,addresses
+
+def readiness_complete(snapshot,addresses):
+    return (snapshot.get("bothOwnedWlanAddressesPresent") is True and
+            snapshot.get("distinctOwnedWlanAddresses") is True and
+            snapshot.get("bothDirectWlanRoutes") is True and
+            snapshot.get("addressesUnchangedWithinSnapshot") is True and
+            set(addresses)==set(SERIALS) and all(addresses.values()) and
+            len(set(addresses.values()))==2 and
+            all(snapshot.get("devices",{}).get(slot,{}).get("wifiConnection")=="enabled_connected"
+                for slot in SERIALS) and
+            set(snapshot.get("routeDiagnostics",{}))==set(SERIALS) and
+            all(d.get("direct") is True for d in snapshot["routeDiagnostics"].values()))
+
+def stable_ready_pair(previous,previous_addresses,current,current_addresses):
+    # The two consecutive observations must BOTH be complete. An address
+    # assignment after an incomplete observation is not itself instability.
+    # Actual address churn between complete observations still fails closed.
+    return (readiness_complete(previous,previous_addresses) and
+            readiness_complete(current,current_addresses) and
+            previous_addresses==current_addresses)
+
+def observe_readiness():
+    started=time.monotonic()
+    snapshots={}
+    observations=[]
+    previous=None
+    previous_addresses=None
+    latest=None
+    addresses=None
+    stable=False
+    def sample(label):
+        nonlocal previous,previous_addresses,latest,addresses,stable
+        current,current_addresses=owned_pair_snapshot()
+        stable=(previous is not None and stable_ready_pair(
+            previous,previous_addresses,current,current_addresses))
+        observations.append({"label":label,"elapsedMs":round((time.monotonic()-started)*1000),
+            "completeReadiness":readiness_complete(current,current_addresses),
+            "sameAddressesAsPrevious":previous_addresses==current_addresses if previous is not None else None,
+            "stableCompletePair":stable})
+        if label in ("initial","settled"):
+            snapshots[label]=current
+        else:
+            snapshots.setdefault("additional",[]).append(current)
+        previous,previous_addresses=current,current_addresses
+        latest,addresses=current,current_addresses
+
+    sample("initial")
+    time.sleep(SETTLE_SECONDS)
+    sample("settled")
+    # The first two samples retain the previous baseline. Additional bounded
+    # observations change only the passive readiness window, never Wi-Fi,
+    # routes, interfaces, AVD identity, feature settings or packet budget.
+    for i in range(MAX_ADDITIONAL_READINESS_SAMPLES):
+        if stable or time.monotonic()-started+READINESS_SAMPLE_SECONDS>READINESS_WINDOW_SECONDS:
+            break
+        time.sleep(READINESS_SAMPLE_SECONDS)
+        sample("additional_"+str(i+1))
+    return snapshots,latest,addresses,{
+        "policy":"two_consecutive_complete_stable_route_and_wifi_observations",
+        "initialSettledAddressEquality":observations[1]["sameAddressesAsPrevious"],
+        "sampleIntervalSeconds":READINESS_SAMPLE_SECONDS,
+        "windowStartBudgetSeconds":READINESS_WINDOW_SECONDS,
+        "maxAdditionalSamples":MAX_ADDITIONAL_READINESS_SAMPLES,
+        "samples":observations,
+        "stableCompletePairVerified":stable,
+        "outcome":"stable_complete_pair" if stable else "bounded_readiness_not_verified"}
+
+def packet_admission(addresses):
+    # A last read-only check of both owned endpoints and exact source-qualified
+    # routes. No default-lookup or framework-table fallback can authorize traffic.
+    if not no_mappings():
+        raise Blocked("forwarding_absence_not_confirmed_before_packets")
+    if any(wlan_addr(serial)!=addresses[slot] for slot,serial in SERIALS.items()):
+        raise Blocked("wlan_address_changed_before_packets")
+    routes={}
+    for slot,serial in SERIALS.items():
+        peer="b" if slot=="a" else "a"
+        p=adb(serial,"shell","ip","-4","route","get",str(addresses[peer]),
+              "from",str(addresses[slot]),check=False)
+        routes[slot]=route_observation(addresses[slot],addresses[peer],p.returncode,p.stdout,p.stderr)
+    return routes
 
 def role_projection(snapshot):
     # No game or app role changes the already observed kernel route.
@@ -643,17 +730,12 @@ def phase(mode,root,exe,expected_version,require_boot_banner,launch_order,allow_
         result["noPortMappingsBefore"]=no_mappings()
         if not result["noPortMappingsBefore"]:
             raise Blocked("forwarding_absence_not_confirmed")
-        stage="pre_role_initial_snapshot"
-        first,first_addresses=owned_pair_snapshot()
-        result["preRoleSnapshots"]={"initial":first}
-        # Compare an identical bounded settling interval in each order,
-        # without changing routes, Wi-Fi configuration or issuing test packets.
-        time.sleep(SETTLE_SECONDS)
-        stage="pre_role_settled_snapshot"
-        settled,addresses=owned_pair_snapshot()
-        result["preRoleSnapshots"]["settled"]=settled
+        stage="pre_role_readiness_observation"
+        snapshots,settled,addresses,readiness=observe_readiness()
+        result["preRoleSnapshots"]=snapshots
+        result["readinessObservation"]=readiness
         result["settleSeconds"]=SETTLE_SECONDS
-        result["addressStability"]=first_addresses==addresses and all(addresses.values())
+        result["addressStability"]=readiness["stableCompletePairVerified"]
         result["bothOwnedWlanAddressesPresent"]=settled["bothOwnedWlanAddressesPresent"]
         result["distinctOwnedWlanAddresses"]=settled["distinctOwnedWlanAddresses"]
         result["routeDiagnostics"]=settled["routeDiagnostics"]
@@ -666,18 +748,13 @@ def phase(mode,root,exe,expected_version,require_boot_banner,launch_order,allow_
         elif not result["bothDirectWlanRoutes"]:
             result["outcome"]="direct_wlan_routes_not_confirmed"
         elif not result["addressStability"]:
-            result["outcome"]="wlan_addresses_changed_during_observation"
+            result["outcome"]="bounded_complete_readiness_not_verified"
         elif not allow_packets:
             result["outcome"]="direct_routes_verified_packet_budget_already_used"
         else:
             stage="pre_packet_admission"
-            # All original gates, plus settled/stable address check and
-            # immediate no-redirection recheck, before assigning app roles.
-            if not no_mappings():
-                raise Blocked("forwarding_absence_not_confirmed_before_packets")
-            # Confirm the addresses did not change while reading route state.
-            if any(wlan_addr(serial)!=addresses[slot] for slot,serial in SERIALS.items()):
-                raise Blocked("wlan_address_changed_before_packets")
+            # The two stable full snapshots authorize setup only. Check exact
+            # routes again after executable transfer, before each direction.
             result["diagnosticRoleAssignment"]={"hostSlot":"a","guestSlot":"b"}
             stage="owned_diagnostic"
             remote={}
@@ -689,12 +766,21 @@ def phase(mode,root,exe,expected_version,require_boot_banner,launch_order,allow_
                     remote[slot]=path+"/udp"
                     adb(serial,"push",exe,remote[slot],timeout=30)
                     adb(serial,"shell","chmod","700",remote[slot])
-                result["directPacketsAttempted"]=True
                 result["directions"]={}
+                result["packetAdmissionRoutes"]={}
                 # Swap sender/receiver on the same physical pair, exactly
-                # the existing four-request oracle each direction.
+                # the existing four-request oracle each direction. Never
+                # send when either source-qualified route is no longer valid.
                 for source,target,letter in (("a","b","h"),("b","a","g")):
-                    result["directions"][source+"To"+target.upper()]=pair_exchange(source,target,addresses,remote,letter)
+                    direction=source+"To"+target.upper()
+                    stage="pre_packet_admission"
+                    checks=packet_admission(addresses)
+                    result["packetAdmissionRoutes"][direction]=checks
+                    if not all(d["direct"] for d in checks.values()):
+                        raise Blocked("direct_route_changed_before_packets")
+                    stage="owned_diagnostic"
+                    result["directPacketsAttempted"]=True
+                    result["directions"][direction]=pair_exchange(source,target,addresses,remote,letter)
                 result["bothDirectionsPassed"]=all(d["passed"] for d in result["directions"].values())
                 result["outcome"]="bidirectional_udp_pass" if result["bothDirectionsPassed"] else "udp_not_fully_verified"
             finally:
@@ -803,7 +889,9 @@ def main(path):
                 stage="shared_wifi_order_matrix"
                 phases=[]
                 report["orderMatrix"]={"fixedDeviceSlots":True,"sameBootPolicy":True,
-                    "roleProjectionOnly":True,"maxSharedPacketPhases":1,"phases":phases}
+                    "roleProjectionOnly":True,"maxSharedPacketPhases":1,
+                    "readinessPolicy":"two_consecutive_complete_stable_observations",
+                    "phases":phases}
                 packet_used=False
                 for order in LAUNCH_ORDERS:
                     phase_result=phase("shared",root,exe,v,require_boot_banner,order,not packet_used)
@@ -969,10 +1057,40 @@ def matrix_self_test():
     assert p["b_host"]["hostRouteOutcome"]=="unreachable"
     print("DIRECT_WLAN_ORDER_MATRIX_SELF_TEST_PASS")
 
+def readiness_self_test():
+    import copy
+    addresses={"a":ipaddress.IPv4Address("10.0.2.16"),"b":ipaddress.IPv4Address("10.0.2.17")}
+    ready={"bothOwnedWlanAddressesPresent":True,"distinctOwnedWlanAddresses":True,
+           "bothDirectWlanRoutes":True,"addressesUnchangedWithinSnapshot":True,
+           "devices":{slot:{"wifiConnection":"enabled_connected"} for slot in SERIALS},
+           "routeDiagnostics":{slot:{"direct":True} for slot in SERIALS}}
+    assert readiness_complete(ready,addresses)
+    assert stable_ready_pair(ready,addresses,ready,addresses)
+    incomplete=copy.deepcopy(ready)
+    incomplete["bothOwnedWlanAddressesPresent"]=False
+    missing=dict(addresses,b=None)
+    assert not stable_ready_pair(incomplete,missing,ready,addresses)
+    changed=dict(addresses,b=ipaddress.IPv4Address("10.0.2.18"))
+    assert not stable_ready_pair(ready,addresses,ready,changed)
+    for key in ("bothOwnedWlanAddressesPresent","distinctOwnedWlanAddresses",
+                "bothDirectWlanRoutes","addressesUnchangedWithinSnapshot"):
+        bad=copy.deepcopy(ready)
+        bad[key]=False
+        assert not readiness_complete(bad,addresses)
+    bad=copy.deepcopy(ready)
+    bad["devices"]["b"]["wifiConnection"]="enabled_disconnected"
+    assert not readiness_complete(bad,addresses)
+    bad=copy.deepcopy(ready)
+    bad["routeDiagnostics"]["b"]["direct"]=False
+    assert not stable_ready_pair(ready,addresses,bad,addresses)
+    assert not readiness_complete(ready,dict(addresses,b=addresses["a"]))
+    print("DIRECT_WLAN_READINESS_SELF_TEST_PASS")
+
 def self_test():
     libpulse_self_test()
     route_self_test()
     matrix_self_test()
+    readiness_self_test()
     assert (36,5,0)>=MIN and (36,4,99)<MIN
     assert version_failure_category("error while loading shared libraries: libtest.so")=="missing_runtime_library"
     assert version_failure_category("Exec format error")=="binary_architecture_or_format"

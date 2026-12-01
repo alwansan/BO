@@ -1,0 +1,774 @@
+{
+  "run": 46669902378,
+  "job": 142721944614,
+  "sourceRevision": "564acc8ab53c534e5dcddb9e4d27cd39f6cc2ce6",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_same_runner_udp_wlan0",
+    "run": "46669902378",
+    "sourceRevision": "564acc8ab53c534e5dcddb9e4d27cd39f6cc2ce6",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "directWlanUdpVerified": false,
+    "legacyControlVerified": false,
+    "probeCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "initialToolsAvailable": {
+      "emulator": false,
+      "sdkmanager": true,
+      "avdmanager": true,
+      "adb": true
+    },
+    "emulatorProvisionAttempted": true,
+    "initialEmulatorVersion": null,
+    "stableProvisionExitCode": 0,
+    "toolsAfterProvision": {
+      "emulator": true,
+      "sdkmanager": true,
+      "avdmanager": true,
+      "adb": true
+    },
+    "provisionedVersionDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "versionAtLeast36_5": true,
+    "runtimeVersionCommandSucceeded": true,
+    "accelerationUsable": true,
+    "publicSdkInstallExitCode": 0,
+    "orderMatrix": {
+      "fixedDeviceSlots": true,
+      "sameBootPolicy": true,
+      "roleProjectionOnly": true,
+      "maxSharedPacketPhases": 1,
+      "phases": [
+        {
+          "mode": "shared",
+          "launchOrder": [
+            "a",
+            "b"
+          ],
+          "bootReadyOrder": [
+            "a",
+            "b"
+          ],
+          "deviceSlots": {
+            "a": {
+              "consolePort": 5554,
+              "avdLabel": "black_net_a"
+            },
+            "b": {
+              "consolePort": 5556,
+              "avdLabel": "black_net_b"
+            }
+          },
+          "bootedBoth": true,
+          "devices": {
+            "a": {
+              "abi": "x86_64",
+              "kernel": "x86_64"
+            },
+            "b": {
+              "abi": "x86_64",
+              "kernel": "x86_64"
+            }
+          },
+          "directPacketsAttempted": false,
+          "bothDirectionsPassed": false,
+          "noPortMappingsBefore": true,
+          "noPortMappingsAfter": true,
+          "logicalRolesAssignedBeforeSnapshots": false,
+          "bootRuntimeVersions": {
+            "a": "37.3.10",
+            "b": "37.3.10"
+          },
+          "bootRuntimeVersionConfirmed": true,
+          "preRoleSnapshots": {
+            "initial": {
+              "bothOwnedWlanAddressesPresent": false,
+              "distinctOwnedWlanAddresses": false,
+              "devices": {
+                "a": {
+                  "ownedWlanAddressPresent": true,
+                  "wifiStatusExitCode": 0,
+                  "wifiConnection": "enabled_connected",
+                  "wlanLink": {
+                    "outcome": "query_failed"
+                  },
+                  "linkProperties": {
+                    "exitCode": 0,
+                    "wlanBlockCount": 1,
+                    "completeRouteListCount": 1,
+                    "ownedAddressMatchCount": 1,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "outcome": "observed"
+                  },
+                  "routeTable": {
+                    "exitCode": 0,
+                    "wlanUnicastRouteCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "peerOnLinkWithMatchingSourceCount": 0
+                  }
+                },
+                "b": {
+                  "ownedWlanAddressPresent": false,
+                  "wifiStatusExitCode": 0,
+                  "wifiConnection": "disabled",
+                  "wlanLink": {
+                    "outcome": "query_failed"
+                  },
+                  "linkProperties": {
+                    "exitCode": 0,
+                    "wlanBlockCount": 0,
+                    "completeRouteListCount": 0,
+                    "ownedAddressMatchCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "outcome": "wlan_link_properties_unrecognized"
+                  },
+                  "routeTable": {
+                    "exitCode": 0,
+                    "wlanUnicastRouteCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "peerOnLinkWithMatchingSourceCount": 0
+                  }
+                }
+              },
+              "routeDiagnostics": {},
+              "bothDirectWlanRoutes": false
+            },
+            "settled": {
+              "bothOwnedWlanAddressesPresent": false,
+              "distinctOwnedWlanAddresses": false,
+              "devices": {
+                "a": {
+                  "ownedWlanAddressPresent": true,
+                  "wifiStatusExitCode": 0,
+                  "wifiConnection": "enabled_connected",
+                  "wlanLink": {
+                    "outcome": "query_failed"
+                  },
+                  "linkProperties": {
+                    "exitCode": 0,
+                    "wlanBlockCount": 1,
+                    "completeRouteListCount": 1,
+                    "ownedAddressMatchCount": 1,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "outcome": "observed"
+                  },
+                  "routeTable": {
+                    "exitCode": 0,
+                    "wlanUnicastRouteCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "peerOnLinkWithMatchingSourceCount": 0
+                  }
+                },
+                "b": {
+                  "ownedWlanAddressPresent": false,
+                  "wifiStatusExitCode": 0,
+                  "wifiConnection": "enabled_disconnected",
+                  "wlanLink": {
+                    "outcome": "query_failed"
+                  },
+                  "linkProperties": {
+                    "exitCode": 0,
+                    "wlanBlockCount": 0,
+                    "completeRouteListCount": 0,
+                    "ownedAddressMatchCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "outcome": "wlan_link_properties_unrecognized"
+                  },
+                  "routeTable": {
+                    "exitCode": 0,
+                    "wlanUnicastRouteCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "peerOnLinkWithMatchingSourceCount": 0
+                  }
+                }
+              },
+              "routeDiagnostics": {},
+              "bothDirectWlanRoutes": false
+            }
+          },
+          "settleSeconds": 12,
+          "addressStability": false,
+          "bothOwnedWlanAddressesPresent": false,
+          "distinctOwnedWlanAddresses": false,
+          "routeDiagnostics": {},
+          "bothDirectWlanRoutes": false,
+          "roleProjection": {
+            "a_host": {
+              "hostSlot": "a",
+              "guestSlot": "b",
+              "hostRouteOutcome": "not_measured",
+              "guestRouteOutcome": "not_measured"
+            },
+            "b_host": {
+              "hostSlot": "b",
+              "guestSlot": "a",
+              "hostRouteOutcome": "not_measured",
+              "guestRouteOutcome": "not_measured"
+            }
+          },
+          "outcome": "wlan_addresses_not_distinct_or_missing"
+        },
+        {
+          "mode": "shared",
+          "launchOrder": [
+            "b",
+            "a"
+          ],
+          "bootReadyOrder": [
+            "b",
+            "a"
+          ],
+          "deviceSlots": {
+            "a": {
+              "consolePort": 5554,
+              "avdLabel": "black_net_a"
+            },
+            "b": {
+              "consolePort": 5556,
+              "avdLabel": "black_net_b"
+            }
+          },
+          "bootedBoth": true,
+          "devices": {
+            "a": {
+              "abi": "x86_64",
+              "kernel": "x86_64"
+            },
+            "b": {
+              "abi": "x86_64",
+              "kernel": "x86_64"
+            }
+          },
+          "directPacketsAttempted": false,
+          "bothDirectionsPassed": false,
+          "noPortMappingsBefore": true,
+          "noPortMappingsAfter": true,
+          "logicalRolesAssignedBeforeSnapshots": false,
+          "bootRuntimeVersions": {
+            "a": "37.3.10",
+            "b": "37.3.10"
+          },
+          "bootRuntimeVersionConfirmed": true,
+          "preRoleSnapshots": {
+            "initial": {
+              "bothOwnedWlanAddressesPresent": false,
+              "distinctOwnedWlanAddresses": false,
+              "devices": {
+                "a": {
+                  "ownedWlanAddressPresent": false,
+                  "wifiStatusExitCode": 0,
+                  "wifiConnection": "disabled",
+                  "wlanLink": {
+                    "outcome": "query_failed"
+                  },
+                  "linkProperties": {
+                    "exitCode": 0,
+                    "wlanBlockCount": 0,
+                    "completeRouteListCount": 0,
+                    "ownedAddressMatchCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "outcome": "wlan_link_properties_unrecognized"
+                  },
+                  "routeTable": {
+                    "exitCode": 0,
+                    "wlanUnicastRouteCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "peerOnLinkWithMatchingSourceCount": 0
+                  }
+                },
+                "b": {
+                  "ownedWlanAddressPresent": true,
+                  "wifiStatusExitCode": 0,
+                  "wifiConnection": "enabled_connected",
+                  "wlanLink": {
+                    "outcome": "query_failed"
+                  },
+                  "linkProperties": {
+                    "exitCode": 0,
+                    "wlanBlockCount": 1,
+                    "completeRouteListCount": 1,
+                    "ownedAddressMatchCount": 1,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "outcome": "observed"
+                  },
+                  "routeTable": {
+                    "exitCode": 0,
+                    "wlanUnicastRouteCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "peerOnLinkWithMatchingSourceCount": 0
+                  }
+                }
+              },
+              "routeDiagnostics": {},
+              "bothDirectWlanRoutes": false
+            },
+            "settled": {
+              "bothOwnedWlanAddressesPresent": true,
+              "distinctOwnedWlanAddresses": true,
+              "devices": {
+                "a": {
+                  "ownedWlanAddressPresent": true,
+                  "wifiStatusExitCode": 0,
+                  "wifiConnection": "enabled_connected",
+                  "wlanLink": {
+                    "outcome": "query_failed"
+                  },
+                  "linkProperties": {
+                    "exitCode": 0,
+                    "wlanBlockCount": 1,
+                    "completeRouteListCount": 1,
+                    "ownedAddressMatchCount": 1,
+                    "peerOnLinkRouteCount": 1,
+                    "peerViaGatewayCount": 1,
+                    "outcome": "observed"
+                  },
+                  "routeTable": {
+                    "exitCode": 0,
+                    "wlanUnicastRouteCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "peerOnLinkWithMatchingSourceCount": 0
+                  }
+                },
+                "b": {
+                  "ownedWlanAddressPresent": true,
+                  "wifiStatusExitCode": 0,
+                  "wifiConnection": "enabled_connected",
+                  "wlanLink": {
+                    "outcome": "query_failed"
+                  },
+                  "linkProperties": {
+                    "exitCode": 0,
+                    "wlanBlockCount": 1,
+                    "completeRouteListCount": 1,
+                    "ownedAddressMatchCount": 1,
+                    "peerOnLinkRouteCount": 1,
+                    "peerViaGatewayCount": 1,
+                    "outcome": "observed"
+                  },
+                  "routeTable": {
+                    "exitCode": 0,
+                    "wlanUnicastRouteCount": 0,
+                    "peerOnLinkRouteCount": 0,
+                    "peerViaGatewayCount": 0,
+                    "peerOnLinkWithMatchingSourceCount": 0
+                  }
+                }
+              },
+              "routeDiagnostics": {
+                "a": {
+                  "exitCode": 0,
+                  "destinationMatches": true,
+                  "sourceMatches": true,
+                  "sourceField": "from",
+                  "interface": "wlan0",
+                  "gatewayPresent": false,
+                  "direct": true,
+                  "outcome": "direct_wlan",
+                  "defaultSourceLookup": {
+                    "exitCode": 0,
+                    "destinationMatches": true,
+                    "sourceMatches": true,
+                    "sourceField": "src",
+                    "interface": "wlan0",
+                    "gatewayPresent": false,
+                    "direct": true,
+                    "outcome": "direct_wlan"
+                  }
+                },
+                "b": {
+                  "exitCode": 0,
+                  "destinationMatches": true,
+                  "sourceMatches": true,
+                  "sourceField": "from",
+                  "interface": "wlan0",
+                  "gatewayPresent": false,
+                  "direct": true,
+                  "outcome": "direct_wlan",
+                  "defaultSourceLookup": {
+                    "exitCode": 0,
+                    "destinationMatches": true,
+                    "sourceMatches": true,
+                    "sourceField": "src",
+                    "interface": "wlan0",
+                    "gatewayPresent": false,
+                    "direct": true,
+                    "outcome": "direct_wlan"
+                  }
+                }
+              },
+              "bothDirectWlanRoutes": true
+            }
+          },
+          "settleSeconds": 12,
+          "addressStability": false,
+          "bothOwnedWlanAddressesPresent": true,
+          "distinctOwnedWlanAddresses": true,
+          "routeDiagnostics": {
+            "a": {
+              "exitCode": 0,
+              "destinationMatches": true,
+              "sourceMatches": true,
+              "sourceField": "from",
+              "interface": "wlan0",
+              "gatewayPresent": false,
+              "direct": true,
+              "outcome": "direct_wlan",
+              "defaultSourceLookup": {
+                "exitCode": 0,
+                "destinationMatches": true,
+                "sourceMatches": true,
+                "sourceField": "src",
+                "interface": "wlan0",
+                "gatewayPresent": false,
+                "direct": true,
+                "outcome": "direct_wlan"
+              }
+            },
+            "b": {
+              "exitCode": 0,
+              "destinationMatches": true,
+              "sourceMatches": true,
+              "sourceField": "from",
+              "interface": "wlan0",
+              "gatewayPresent": false,
+              "direct": true,
+              "outcome": "direct_wlan",
+              "defaultSourceLookup": {
+                "exitCode": 0,
+                "destinationMatches": true,
+                "sourceMatches": true,
+                "sourceField": "src",
+                "interface": "wlan0",
+                "gatewayPresent": false,
+                "direct": true,
+                "outcome": "direct_wlan"
+              }
+            }
+          },
+          "bothDirectWlanRoutes": true,
+          "roleProjection": {
+            "a_host": {
+              "hostSlot": "a",
+              "guestSlot": "b",
+              "hostRouteOutcome": "direct_wlan",
+              "guestRouteOutcome": "direct_wlan"
+            },
+            "b_host": {
+              "hostSlot": "b",
+              "guestSlot": "a",
+              "hostRouteOutcome": "direct_wlan",
+              "guestRouteOutcome": "direct_wlan"
+            }
+          },
+          "outcome": "wlan_addresses_changed_during_observation"
+        }
+      ],
+      "outcome": "route_availability_varies_by_phase",
+      "sharedPacketPhasesAttempted": 0,
+      "completedBothOrders": true
+    },
+    "shared": {
+      "mode": "shared",
+      "launchOrder": [
+        "b",
+        "a"
+      ],
+      "bootReadyOrder": [
+        "b",
+        "a"
+      ],
+      "deviceSlots": {
+        "a": {
+          "consolePort": 5554,
+          "avdLabel": "black_net_a"
+        },
+        "b": {
+          "consolePort": 5556,
+          "avdLabel": "black_net_b"
+        }
+      },
+      "bootedBoth": true,
+      "devices": {
+        "a": {
+          "abi": "x86_64",
+          "kernel": "x86_64"
+        },
+        "b": {
+          "abi": "x86_64",
+          "kernel": "x86_64"
+        }
+      },
+      "directPacketsAttempted": false,
+      "bothDirectionsPassed": false,
+      "noPortMappingsBefore": true,
+      "noPortMappingsAfter": true,
+      "logicalRolesAssignedBeforeSnapshots": false,
+      "bootRuntimeVersions": {
+        "a": "37.3.10",
+        "b": "37.3.10"
+      },
+      "bootRuntimeVersionConfirmed": true,
+      "preRoleSnapshots": {
+        "initial": {
+          "bothOwnedWlanAddressesPresent": false,
+          "distinctOwnedWlanAddresses": false,
+          "devices": {
+            "a": {
+              "ownedWlanAddressPresent": false,
+              "wifiStatusExitCode": 0,
+              "wifiConnection": "disabled",
+              "wlanLink": {
+                "outcome": "query_failed"
+              },
+              "linkProperties": {
+                "exitCode": 0,
+                "wlanBlockCount": 0,
+                "completeRouteListCount": 0,
+                "ownedAddressMatchCount": 0,
+                "peerOnLinkRouteCount": 0,
+                "peerViaGatewayCount": 0,
+                "outcome": "wlan_link_properties_unrecognized"
+              },
+              "routeTable": {
+                "exitCode": 0,
+                "wlanUnicastRouteCount": 0,
+                "peerOnLinkRouteCount": 0,
+                "peerViaGatewayCount": 0,
+                "peerOnLinkWithMatchingSourceCount": 0
+              }
+            },
+            "b": {
+              "ownedWlanAddressPresent": true,
+              "wifiStatusExitCode": 0,
+              "wifiConnection": "enabled_connected",
+              "wlanLink": {
+                "outcome": "query_failed"
+              },
+              "linkProperties": {
+                "exitCode": 0,
+                "wlanBlockCount": 1,
+                "completeRouteListCount": 1,
+                "ownedAddressMatchCount": 1,
+                "peerOnLinkRouteCount": 0,
+                "peerViaGatewayCount": 0,
+                "outcome": "observed"
+              },
+              "routeTable": {
+                "exitCode": 0,
+                "wlanUnicastRouteCount": 0,
+                "peerOnLinkRouteCount": 0,
+                "peerViaGatewayCount": 0,
+                "peerOnLinkWithMatchingSourceCount": 0
+              }
+            }
+          },
+          "routeDiagnostics": {},
+          "bothDirectWlanRoutes": false
+        },
+        "settled": {
+          "bothOwnedWlanAddressesPresent": true,
+          "distinctOwnedWlanAddresses": true,
+          "devices": {
+            "a": {
+              "ownedWlanAddressPresent": true,
+              "wifiStatusExitCode": 0,
+              "wifiConnection": "enabled_connected",
+              "wlanLink": {
+                "outcome": "query_failed"
+              },
+              "linkProperties": {
+                "exitCode": 0,
+                "wlanBlockCount": 1,
+                "completeRouteListCount": 1,
+                "ownedAddressMatchCount": 1,
+                "peerOnLinkRouteCount": 1,
+                "peerViaGatewayCount": 1,
+                "outcome": "observed"
+              },
+              "routeTable": {
+                "exitCode": 0,
+                "wlanUnicastRouteCount": 0,
+                "peerOnLinkRouteCount": 0,
+                "peerViaGatewayCount": 0,
+                "peerOnLinkWithMatchingSourceCount": 0
+              }
+            },
+            "b": {
+              "ownedWlanAddressPresent": true,
+              "wifiStatusExitCode": 0,
+              "wifiConnection": "enabled_connected",
+              "wlanLink": {
+                "outcome": "query_failed"
+              },
+              "linkProperties": {
+                "exitCode": 0,
+                "wlanBlockCount": 1,
+                "completeRouteListCount": 1,
+                "ownedAddressMatchCount": 1,
+                "peerOnLinkRouteCount": 1,
+                "peerViaGatewayCount": 1,
+                "outcome": "observed"
+              },
+              "routeTable": {
+                "exitCode": 0,
+                "wlanUnicastRouteCount": 0,
+                "peerOnLinkRouteCount": 0,
+                "peerViaGatewayCount": 0,
+                "peerOnLinkWithMatchingSourceCount": 0
+              }
+            }
+          },
+          "routeDiagnostics": {
+            "a": {
+              "exitCode": 0,
+              "destinationMatches": true,
+              "sourceMatches": true,
+              "sourceField": "from",
+              "interface": "wlan0",
+              "gatewayPresent": false,
+              "direct": true,
+              "outcome": "direct_wlan",
+              "defaultSourceLookup": {
+                "exitCode": 0,
+                "destinationMatches": true,
+                "sourceMatches": true,
+                "sourceField": "src",
+                "interface": "wlan0",
+                "gatewayPresent": false,
+                "direct": true,
+                "outcome": "direct_wlan"
+              }
+            },
+            "b": {
+              "exitCode": 0,
+              "destinationMatches": true,
+              "sourceMatches": true,
+              "sourceField": "from",
+              "interface": "wlan0",
+              "gatewayPresent": false,
+              "direct": true,
+              "outcome": "direct_wlan",
+              "defaultSourceLookup": {
+                "exitCode": 0,
+                "destinationMatches": true,
+                "sourceMatches": true,
+                "sourceField": "src",
+                "interface": "wlan0",
+                "gatewayPresent": false,
+                "direct": true,
+                "outcome": "direct_wlan"
+              }
+            }
+          },
+          "bothDirectWlanRoutes": true
+        }
+      },
+      "settleSeconds": 12,
+      "addressStability": false,
+      "bothOwnedWlanAddressesPresent": true,
+      "distinctOwnedWlanAddresses": true,
+      "routeDiagnostics": {
+        "a": {
+          "exitCode": 0,
+          "destinationMatches": true,
+          "sourceMatches": true,
+          "sourceField": "from",
+          "interface": "wlan0",
+          "gatewayPresent": false,
+          "direct": true,
+          "outcome": "direct_wlan",
+          "defaultSourceLookup": {
+            "exitCode": 0,
+            "destinationMatches": true,
+            "sourceMatches": true,
+            "sourceField": "src",
+            "interface": "wlan0",
+            "gatewayPresent": false,
+            "direct": true,
+            "outcome": "direct_wlan"
+          }
+        },
+        "b": {
+          "exitCode": 0,
+          "destinationMatches": true,
+          "sourceMatches": true,
+          "sourceField": "from",
+          "interface": "wlan0",
+          "gatewayPresent": false,
+          "direct": true,
+          "outcome": "direct_wlan",
+          "defaultSourceLookup": {
+            "exitCode": 0,
+            "destinationMatches": true,
+            "sourceMatches": true,
+            "sourceField": "src",
+            "interface": "wlan0",
+            "gatewayPresent": false,
+            "direct": true,
+            "outcome": "direct_wlan"
+          }
+        }
+      },
+      "bothDirectWlanRoutes": true,
+      "roleProjection": {
+        "a_host": {
+          "hostSlot": "a",
+          "guestSlot": "b",
+          "hostRouteOutcome": "direct_wlan",
+          "guestRouteOutcome": "direct_wlan"
+        },
+        "b_host": {
+          "hostSlot": "b",
+          "guestSlot": "a",
+          "hostRouteOutcome": "direct_wlan",
+          "guestRouteOutcome": "direct_wlan"
+        }
+      },
+      "outcome": "wlan_addresses_changed_during_observation"
+    },
+    "outcome": "direct_udp_not_verified"
+  }
+}
