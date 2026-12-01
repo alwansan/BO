@@ -1,3 +1,11 @@
+## ابدأ هنا — تدخل إشرافي: تشخيص النقل مستقلاً عن المحرك، 2026-12-01
+
+- الفرع الوحيد alwansan/BO:experiment/black-coop؛ Business chat لا Work/Codex. الأساس 2b959d28214621770c5839c91db1737e3c9ed78c؛ تحقق HEAD والفرق. [التسليم](../memory/sessions/2026-12-01_chat-supervisory-paired-transport-option.md) ثم STATE/PLAN؛ [الدليل الآمن](../memory/evidence/CHAT_PAIRED_TRANSPORT_OPTION_46672207660_2026-12-01.json).
+- مختبر QA للقراءة فقط: [46672207660/job142730193997](https://github.com/alwansan/BO/actions/runs/46672207660/job/142730193997) @e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2 directWlanUdpVerified/legacyControlVerified true، 37.3.10، 4/4 each direction، zero APK/engine. Historical capability only؛ optional direct diagnostic، no merge/dependency أو إعادة UDP. Existing dual_runner ADB loopback TLS/TCP، ليس direct WLAN.
+- أحدث original build 46245843405 @216abd1 encrypted artifact15303904014 nonexpired، exact APK SHA256 ec48696fa8479d486cc9e529a0ca3e834dcbda7a8e2a19bea4f436361ac4258c documented، لكن native source لا V2؛ reject. No qualified new APK or live owned pair, no input bytes read. Metadata-only preflight per handoff; require source-bound V2 APK exact hash, disc/owner authorization, then existing dual inputs when authorized (no manual APK/ISO/dispatch here). Distinguish same-run connection proof vs per-role story_progress/V2; missing not failure, no mixed runs. Optional new synthetic pair integration only if live authorized pair available; no repeat prior isolated tests. لا تغيير 350ms/READY/COMMIT/writer/AI/assets/save/POV أو هاتف جزئي؛ original ordinal/lifetime/abort-before/P2 تبقى.
+
+---
+
 ## ابدأ هنا — Chat Work66: standalone frame counter writer audit، 2026-12-01
 
 CI على 6b1a9aec39f5a4537e1da12d1b6626d1263c4fde: expected push 2/2 success فقط: [safe analyzer 46586615678/job142433962031](https://github.com/alwansan/BO/actions/runs/46586615678/job/142433962031) Ran6 tests, all ok including real objdump artificial XBE, classifications/overlap/hash/limits/privacy؛ [UDP 46586615561/job142433961728](https://github.com/alwansan/BO/actions/runs/46586615561/job/142433961728) success. لم يتم تشغيل الأصل، لا صاحب أصول، لا ordinal proof. التالي existing authorized private pinned XBE only; no dispatch.
