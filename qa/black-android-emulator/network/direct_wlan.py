@@ -14,7 +14,9 @@ import tempfile
 import time
 from pathlib import Path
 
-SERIALS={"host":"emulator-5554","guest":"emulator-5556"}
+SERIALS={"a":"emulator-5554","b":"emulator-5556"}
+LAUNCH_ORDERS=(("a","b"),("b","a"))
+SETTLE_SECONDS=12
 IMAGE="system-images;android-35;google_apis;x86_64"
 SUBNET=ipaddress.IPv4Network("10.0.2.0/24")
 PORTS={43183,43184}
@@ -328,12 +330,194 @@ def route_observation(local,peer,exit_code,stdout,stderr=""):
 def route_diagnostic(serial,local,peer):
     p=adb(serial,"shell","ip","-4","route","get",str(peer),"from",str(local),check=False)
     direct=route_observation(local,peer,p.returncode,p.stdout,p.stderr)
-    # A successful source-qualified query is the only route admission gate.
-    # A default-source lookup is diagnostic only and never permits packets.
-    if not direct["direct"]:
-        q=adb(serial,"shell","ip","-4","route","get",str(peer),check=False)
-        direct["defaultSourceLookup"]=route_observation(local,peer,q.returncode,q.stdout,q.stderr)
+    # Compare the query selector on BOTH devices in all cases. The default
+    # lookup is observational only; it cannot authorize a send.
+    q=adb(serial,"shell","ip","-4","route","get",str(peer),check=False)
+    direct["defaultSourceLookup"]=route_observation(local,peer,q.returncode,q.stdout,q.stderr)
     return direct
+
+def wifi_status(text,code):
+    if code:
+        return "query_failed"
+    enabled=bool(re.search(r"(?im)^\s*wifi is enabled\b",text))
+    disabled=bool(re.search(r"(?im)^\s*wifi is disabled\b",text))
+    connected=bool(re.search(r"(?im)^\s*wifi is connected to\b",text))
+    disconnected=bool(re.search(r"(?im)^\s*wifi is (?:not connected|disconnected)\b",text))
+    if enabled and connected and not (disabled or disconnected):
+        return "enabled_connected"
+    if enabled and disconnected and not (disabled or connected):
+        return "enabled_disconnected"
+    if disabled and not (enabled or connected):
+        return "disabled"
+    if enabled and not (disabled or connected or disconnected):
+        return "enabled_connection_unknown"
+    return "unrecognized"
+
+def link_state(text,code):
+    if code:
+        return {"outcome":"query_failed"}
+    rows=[row for row in text.splitlines() if re.match(r"^\s*\d+:\s+wlan0(?:@[^:\s]+)?:",row)]
+    if len(rows)!=1:
+        return {"outcome":"unrecognized"}
+    m=re.search(r"<([^>]+)>",rows[0])
+    state=re.search(r"\bstate\s+([A-Z]+)\b",rows[0])
+    if not m:
+        return {"outcome":"unrecognized"}
+    flags=set(m.group(1).split(","))
+    st=state.group(1).lower() if state and state.group(1) in ("UP","DOWN","DORMANT","UNKNOWN","LOWERLAYERDOWN","NOTPRESENT","TESTING") else "unknown"
+    return {"outcome":"observed","administrativeUp":"UP" in flags,
+            "lowerUp":"LOWER_UP" in flags,"operationalState":st}
+
+def ipv4_prefix(value):
+    try:
+        return ipaddress.IPv4Network(value,strict=False)
+    except ValueError:
+        return None
+
+def link_properties(text,code,local,peer):
+    """Read only explicitly wlan0 LinkProperties blocks. No raw values leave memory."""
+    report={"exitCode":code,"wlanBlockCount":0,"completeRouteListCount":0,
+            "ownedAddressMatchCount":0,"peerOnLinkRouteCount":0,"peerViaGatewayCount":0,
+            "outcome":"query_failed" if code else "wlan_link_properties_unrecognized"}
+    if code:
+        return report
+    for marker in re.finditer(r"\bInterfaceName:\s*wlan0\b",text):
+        report["wlanBlockCount"]+=1
+        # One Android LinkProperties text record, not unrelated subsequent networks.
+        tail=text[marker.end():]
+        boundary=re.search(r"\bInterfaceName:|[{}]\s*[},]|\n\s*NetworkAgentInfo",tail)
+        segment=tail[:boundary.start()] if boundary else tail
+        segment=segment[:24000]
+        addresses=re.search(r"\bLinkAddresses:\s*\[([^\]]*)\]",segment)
+        routes=re.search(r"\bRoutes:\s*\[([^\]]*)\]",segment)
+        if not addresses or not routes:
+            continue
+        report["completeRouteListCount"]+=1
+        if local is not None:
+            for value in re.findall(r"\b(?:\d{1,3}\.){3}\d{1,3}/\d{1,2}\b",addresses.group(1)):
+                try:
+                    if ipaddress.IPv4Interface(value).ip==local:
+                        report["ownedAddressMatchCount"]+=1
+                except ValueError:
+                    pass
+        if peer is not None:
+            for route in routes.group(1).split(","):
+                m=re.fullmatch(r"\s*((?:\d{1,3}\.){3}\d{1,3}/\d{1,2})\s*->\s*(\S+)\s+wlan0(?:\s+.*)?",route)
+                if not m:
+                    continue
+                prefix=ipv4_prefix(m.group(1))
+                if prefix is None or peer not in prefix:
+                    continue
+                if m.group(2)=="0.0.0.0" and prefix.prefixlen>0:
+                    report["peerOnLinkRouteCount"]+=1
+                elif m.group(2)!="0.0.0.0":
+                    try:
+                        ipaddress.IPv4Address(m.group(2))
+                        report["peerViaGatewayCount"]+=1
+                    except ValueError:
+                        pass
+    if report["completeRouteListCount"]:
+        report["outcome"]="observed"
+    return report
+
+def wlan_route_table(text,code,local,peer):
+    """Bounded counts across policy routing tables, not a route admission fallback."""
+    result={"exitCode":code,"wlanUnicastRouteCount":0,
+            "peerOnLinkRouteCount":0,"peerViaGatewayCount":0,
+            "peerOnLinkWithMatchingSourceCount":0}
+    if code:
+        return result
+    for line in text.splitlines():
+        words=line.split()
+        if not words or words[0] in ("local","broadcast","multicast","unreachable","prohibit","blackhole","throw","anycast"):
+            continue
+        if words[0]=="unicast":
+            words=words[1:]
+        if not words:
+            continue
+        devices=[words[i+1] for i,w in enumerate(words[:-1]) if w=="dev"]
+        # Some versions omit dev when a device filter is supplied: keep those
+        # rows unclassified rather than assuming wlan0.
+        if devices!=["wlan0"]:
+            continue
+        prefix=ipv4_prefix("0.0.0.0/0" if words[0]=="default" else words[0])
+        if prefix is None:
+            continue
+        result["wlanUnicastRouteCount"]+=1
+        if peer is None or peer not in prefix:
+            continue
+        if "via" in words:
+            result["peerViaGatewayCount"]+=1
+        elif prefix.prefixlen>0:
+            result["peerOnLinkRouteCount"]+=1
+            sources=[words[i+1] for i,w in enumerate(words[:-1]) if w=="src"]
+            if local is not None and sources==[str(local)]:
+                result["peerOnLinkWithMatchingSourceCount"]+=1
+    return result
+
+def owned_pair_snapshot():
+    # Every address is taken from the two owned AVDs, kept only in memory.
+    addresses={slot:wlan_addr(serial) for slot,serial in SERIALS.items()}
+    distinct=all(addresses.values()) and len(set(addresses.values()))==2
+    report={"bothOwnedWlanAddressesPresent":all(addresses.values()),
+            "distinctOwnedWlanAddresses":distinct,"devices":{},"routeDiagnostics":{},
+            "bothDirectWlanRoutes":False}
+    for slot,serial in SERIALS.items():
+        other="b" if slot=="a" else "a"
+        local=addresses[slot]
+        peer=addresses[other] if distinct else None
+        w=adb(serial,"shell","cmd","wifi","status",check=False)
+        link=adb(serial,"shell","ip","-o","link","show","dev","wlan0",check=False)
+        lp=adb(serial,"shell","dumpsys","connectivity",timeout=25,check=False)
+        table=adb(serial,"shell","ip","-4","route","show","table","all","dev","wlan0",check=False)
+        report["devices"][slot]={"ownedWlanAddressPresent":local is not None,
+            "wifiStatusExitCode":w.returncode,"wifiConnection":wifi_status(w.stdout,w.returncode),
+            "wlanLink":link_state(link.stdout,link.returncode),
+            "linkProperties":link_properties(lp.stdout,lp.returncode,local,peer),
+            "routeTable":wlan_route_table(table.stdout,table.returncode,local,peer)}
+        if distinct:
+            report["routeDiagnostics"][slot]=route_diagnostic(serial,local,peer)
+    report["bothDirectWlanRoutes"]=distinct and all(
+        d["direct"] for d in report["routeDiagnostics"].values())
+    return report,addresses
+
+def role_projection(snapshot):
+    # No game or app role changes the already observed kernel route.
+    # These are projections of the same observation, not new measurements.
+    routes=snapshot.get("routeDiagnostics",{})
+    return {label:{"hostSlot":host,"guestSlot":guest,
+                   "hostRouteOutcome":routes.get(host,{}).get("outcome","not_measured"),
+                   "guestRouteOutcome":routes.get(guest,{}).get("outcome","not_measured")}
+            for label,host,guest in (("a_host","a","b"),("b_host","b","a"))}
+
+def matrix_outcome(phases):
+    if len(phases)!=2:
+        return "incomplete_matrix"
+    if [p.get("launchOrder") for p in phases]!=[["a","b"],["b","a"]]:
+        return "unexpected_matrix_order"
+    if any(p.get("bootReadyOrder")!=p.get("launchOrder") or not p.get("preRoleSnapshots")
+           for p in phases):
+        return "incomplete_matrix"
+    def failed_slot(p):
+        routes=p.get("routeDiagnostics",{})
+        if set(routes)!={"a","b"}:
+            return None
+        failed=[slot for slot,d in routes.items() if d["outcome"]=="unreachable"]
+        if len(failed)==1 and routes["b" if failed[0]=="a" else "a"]["direct"]:
+            return failed[0]
+        return None
+    bad=[failed_slot(p) for p in phases]
+    if all(bad):
+        if bad[0]==bad[1]:
+            return "unreachable_tracks_fixed_device_slot"
+        positions=[p["launchOrder"].index(slot) for p,slot in zip(phases,bad)]
+        if positions[0]==positions[1]:
+            return "unreachable_tracks_first_launch" if positions[0]==0 else "unreachable_tracks_second_launch"
+    if all(p.get("bothDirectWlanRoutes") for p in phases):
+        return "both_orders_direct_routes_verified"
+    if any(p.get("bothDirectWlanRoutes") for p in phases):
+        return "route_availability_varies_by_phase"
+    return "route_boundary_not_localized_by_matrix"
 
 def counts(text):
     d=json.loads(text.strip())
@@ -385,47 +569,62 @@ def stop_pair(procs):
             p.kill()
             p.wait()
 
-def phase(mode,root,exe,expected_version,require_boot_banner):
-    result={"mode":mode,"bootedBoth":False,"roles":{},"directPacketsAttempted":False,
-            "bothDirectionsPassed":False,"noPortMappingsBefore":False,"noPortMappingsAfter":False}
+def phase(mode,root,exe,expected_version,require_boot_banner,launch_order,allow_packets):
+    tag=mode+"-"+"".join(launch_order)
+    result={"mode":mode,"launchOrder":list(launch_order),"bootReadyOrder":[],
+            "deviceSlots":{slot:{"consolePort":int(serial.split("-")[1]),
+                                 "avdLabel":"black_net_"+slot} for slot,serial in SERIALS.items()},
+            "bootedBoth":False,"devices":{},"directPacketsAttempted":False,
+            "bothDirectionsPassed":False,"noPortMappingsBefore":False,"noPortMappingsAfter":False,
+            "logicalRolesAssignedBeforeSnapshots":False}
     procs={}
     stage="adb_isolation"
     try:
-        devices=run(["adb","devices"]).stdout.splitlines()
-        if any(l.strip() for l in devices[1:]):
-            raise Blocked("unexpected_existing_adb_devices")
-        stage="launch_clean_pair"
-        env=dict(os.environ,ANDROID_AVD_HOME=str(root/mode))
+        # A bounded cleanup observation between our own disposable pairs.
+        deadline=time.monotonic()+20
+        while True:
+            devices=run(["adb","devices"]).stdout.splitlines()
+            if not any(l.strip() for l in devices[1:]):
+                break
+            if time.monotonic()>=deadline:
+                raise Blocked("unexpected_existing_adb_devices")
+            time.sleep(2)
+        stage="create_clean_pair"
+        env=dict(os.environ,ANDROID_AVD_HOME=str(root/tag))
         Path(env["ANDROID_AVD_HOME"]).mkdir()
-        for role,serial in SERIALS.items():
-            name="black_net_"+role
-            run(["avdmanager","create","avd","--force","--name",name,"--package",IMAGE,
-                 "--device","pixel_2"],timeout=60,env=env,input_data="no\n")
-            args=["emulator","-avd",name,"-port",serial.split("-")[1],"-accel","on",
+        # Create both with identical settings in fixed identity order.
+        # Only the launch/readiness order is changed between shared phases.
+        for slot in SERIALS:
+            run(["avdmanager","create","avd","--force","--name","black_net_"+slot,
+                 "--package",IMAGE,"--device","pixel_2"],timeout=60,env=env,input_data="no\n")
+        stage="sequential_boot_pair"
+        for slot in launch_order:
+            serial=SERIALS[slot]
+            args=["emulator","-avd","black_net_"+slot,"-port",serial.split("-")[1],"-accel","on",
                   "-no-window","-gpu","swiftshader_indirect","-no-snapshot","-wipe-data",
                   "-no-audio","-no-boot-anim","-cores","2","-memory","2048"]
             if mode=="legacy":
                 args+=["-feature","-WiFiPacketStream"]
-            with (root/(mode+"-"+role+".log")).open("wb") as log:
-                procs[role]=subprocess.Popen(args,env=env,stdout=log,stderr=subprocess.STDOUT)
-        stage="boot_pair"
-        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
-            fs=[pool.submit(wait_boot,SERIALS[r],p) for r,p in procs.items()]
-            for f in fs: f.result()
+            with (root/(tag+"-"+slot+".log")).open("wb") as log:
+                procs[slot]=subprocess.Popen(args,env=env,stdout=log,stderr=subprocess.STDOUT)
+            # Wait for the first AVD's boot/package readiness and Wi-Fi enable
+            # acknowledgement BEFORE launching the second. Same policy both orders.
+            wait_boot(serial,procs[slot])
+            result["bootReadyOrder"].append(slot)
         devices=run(["adb","devices"]).stdout.splitlines()
         if {l.split()[0] for l in devices if l.endswith("\tdevice")}!=set(SERIALS.values()):
             raise Blocked("pair_serials_not_confirmed")
         result["bootedBoth"]=True
         stage="boot_runtime_version"
         result["bootRuntimeVersions"]={}
-        for role in SERIALS:
-            with (root/(mode+"-"+role+".log")).open("rb") as f:
+        for slot in SERIALS:
+            with (root/(tag+"-"+slot+".log")).open("rb") as f:
                 output=f.read(262144).decode("utf-8",errors="replace")
             try:
                 detected=parse_version(output)
             except Blocked:
                 detected=None
-            result["bootRuntimeVersions"][role]=".".join(map(str,detected)) if detected else None
+            result["bootRuntimeVersions"][slot]=".".join(map(str,detected)) if detected else None
             if detected is not None and detected!=expected_version:
                 raise Blocked("boot_runtime_version_mismatch")
             if detected is None and require_boot_banner:
@@ -433,59 +632,74 @@ def phase(mode,root,exe,expected_version,require_boot_banner):
         result["bootRuntimeVersionConfirmed"]=all(
             v==".".join(map(str,expected_version)) for v in result["bootRuntimeVersions"].values())
         stage="abi"
-        for role,serial in SERIALS.items():
+        for slot,serial in SERIALS.items():
             abi=adb(serial,"shell","getprop","ro.product.cpu.abi").stdout.strip()
             kernel=adb(serial,"shell","uname","-m").stdout.strip()
-            result["roles"][role]={"abi":abi if abi in ("x86_64","arm64-v8a","x86","armeabi-v7a") else "other",
+            result["devices"][slot]={"abi":abi if abi in ("x86_64","arm64-v8a","x86","armeabi-v7a") else "other",
                                    "kernel":kernel if kernel in ("x86_64","aarch64","i686","armv7l") else "other"}
             if abi!="x86_64" or kernel!="x86_64":
                 raise Blocked("unexpected_guest_abi")
-        stage="wlan0"
-        deadline=time.monotonic()+35
-        addresses={}
-        while time.monotonic()<deadline:
-            addresses={r:wlan_addr(s) for r,s in SERIALS.items()}
-            if all(addresses.values()):
-                if len(set(addresses.values()))==2 or mode=="legacy":
-                    break
-            time.sleep(1)
-        result["bothOwnedWlanAddressesPresent"]=all(addresses.values())
-        result["distinctOwnedWlanAddresses"]=all(addresses.values()) and len(set(addresses.values()))==2
         stage="no_forwarding_control"
         result["noPortMappingsBefore"]=no_mappings()
         if not result["noPortMappingsBefore"]:
             raise Blocked("forwarding_absence_not_confirmed")
+        stage="pre_role_initial_snapshot"
+        first,first_addresses=owned_pair_snapshot()
+        result["preRoleSnapshots"]={"initial":first}
+        # Compare an identical bounded settling interval in each order,
+        # without changing routes, Wi-Fi configuration or issuing test packets.
+        time.sleep(SETTLE_SECONDS)
+        stage="pre_role_settled_snapshot"
+        settled,addresses=owned_pair_snapshot()
+        result["preRoleSnapshots"]["settled"]=settled
+        result["settleSeconds"]=SETTLE_SECONDS
+        result["addressStability"]=first_addresses==addresses and all(addresses.values())
+        result["bothOwnedWlanAddressesPresent"]=settled["bothOwnedWlanAddressesPresent"]
+        result["distinctOwnedWlanAddresses"]=settled["distinctOwnedWlanAddresses"]
+        result["routeDiagnostics"]=settled["routeDiagnostics"]
+        result["bothDirectWlanRoutes"]=settled["bothDirectWlanRoutes"]
+        # Projection only, performed after both snapshots. No kernel route
+        # is re-labeled as a real change in app state.
+        result["roleProjection"]=role_projection(settled)
         if not result["distinctOwnedWlanAddresses"]:
             result["outcome"]="wlan_addresses_not_distinct_or_missing"
-            result["noPortMappingsAfter"]=no_mappings()
-            return result
-        stage="direct_routes"
-        result["routeDiagnostics"]={r:route_diagnostic(SERIALS[r],addresses[r],addresses[p])
-            for r,p in (("host","guest"),("guest","host"))}
-        result["bothDirectWlanRoutes"]=all(d["direct"] for d in result["routeDiagnostics"].values())
-        if not result["bothDirectWlanRoutes"]:
+        elif not result["bothDirectWlanRoutes"]:
             result["outcome"]="direct_wlan_routes_not_confirmed"
-            result["noPortMappingsAfter"]=no_mappings()
-            return result
-        stage="owned_diagnostic"
-        remote={}
-        for role,serial in SERIALS.items():
-            path=adb(serial,"shell","mktemp","-d","/data/local/tmp/black-net.XXXXXX").stdout.strip()
-            if not re.fullmatch(r"/data/local/tmp/black-net\.[A-Za-z0-9]{6}",path):
-                raise Blocked("unexpected_diagnostic_directory")
-            remote[role]=path+"/udp"
-            adb(serial,"push",exe,remote[role],timeout=30)
-            adb(serial,"shell","chmod","700",remote[role])
-        try:
-            result["directPacketsAttempted"]=True
-            result["directions"]={}
-            for src,dst,letter in (("host","guest","h"),("guest","host","g")):
-                result["directions"][src+"To"+dst.capitalize()]=pair_exchange(src,dst,addresses,remote,letter)
-            result["bothDirectionsPassed"]=all(d["passed"] for d in result["directions"].values())
-            result["outcome"]="bidirectional_udp_pass" if result["bothDirectionsPassed"] else "udp_not_fully_verified"
-        finally:
-            for role,path in remote.items():
-                adb(SERIALS[role],"shell","rm","-f",path,timeout=10,check=False)
+        elif not result["addressStability"]:
+            result["outcome"]="wlan_addresses_changed_during_observation"
+        elif not allow_packets:
+            result["outcome"]="direct_routes_verified_packet_budget_already_used"
+        else:
+            stage="pre_packet_admission"
+            # All original gates, plus settled/stable address check and
+            # immediate no-redirection recheck, before assigning app roles.
+            if not no_mappings():
+                raise Blocked("forwarding_absence_not_confirmed_before_packets")
+            # Confirm the addresses did not change while reading route state.
+            if any(wlan_addr(serial)!=addresses[slot] for slot,serial in SERIALS.items()):
+                raise Blocked("wlan_address_changed_before_packets")
+            result["diagnosticRoleAssignment"]={"hostSlot":"a","guestSlot":"b"}
+            stage="owned_diagnostic"
+            remote={}
+            try:
+                for slot,serial in SERIALS.items():
+                    path=adb(serial,"shell","mktemp","-d","/data/local/tmp/black-net.XXXXXX").stdout.strip()
+                    if not re.fullmatch(r"/data/local/tmp/black-net\.[A-Za-z0-9]{6}",path):
+                        raise Blocked("unexpected_diagnostic_directory")
+                    remote[slot]=path+"/udp"
+                    adb(serial,"push",exe,remote[slot],timeout=30)
+                    adb(serial,"shell","chmod","700",remote[slot])
+                result["directPacketsAttempted"]=True
+                result["directions"]={}
+                # Swap sender/receiver on the same physical pair, exactly
+                # the existing four-request oracle each direction.
+                for source,target,letter in (("a","b","h"),("b","a","g")):
+                    result["directions"][source+"To"+target.upper()]=pair_exchange(source,target,addresses,remote,letter)
+                result["bothDirectionsPassed"]=all(d["passed"] for d in result["directions"].values())
+                result["outcome"]="bidirectional_udp_pass" if result["bothDirectionsPassed"] else "udp_not_fully_verified"
+            finally:
+                for slot,path in remote.items():
+                    adb(SERIALS[slot],"shell","rm","-f",path,timeout=10,check=False)
         stage="post_no_forwarding_control"
         result["noPortMappingsAfter"]=no_mappings()
         if not result["noPortMappingsAfter"]:
@@ -586,20 +800,39 @@ def main(path):
                 if h[:6]!=b"\x7fELF\x02\x01" or int.from_bytes(h[18:20],"little")!=62:
                     raise Blocked("diagnostic_elf_not_x86_64")
                 run(["adb","start-server"])
-                stage="shared_wifi"
-                direct=phase("shared",root,exe,v,require_boot_banner)
+                stage="shared_wifi_order_matrix"
+                phases=[]
+                report["orderMatrix"]={"fixedDeviceSlots":True,"sameBootPolicy":True,
+                    "roleProjectionOnly":True,"maxSharedPacketPhases":1,"phases":phases}
+                packet_used=False
+                for order in LAUNCH_ORDERS:
+                    phase_result=phase("shared",root,exe,v,require_boot_banner,order,not packet_used)
+                    phases.append(phase_result)
+                    packet_used=packet_used or phase_result["directPacketsAttempted"]
+                    # The reversed order tests a new variable only once both
+                    # initial devices reached an actual route/state observation.
+                    if "settled" not in phase_result.get("preRoleSnapshots",{}):
+                        break
+                    if not phase_result.get("noPortMappingsAfter"):
+                        break
+                report["orderMatrix"]["outcome"]=matrix_outcome(phases)
+                report["orderMatrix"]["sharedPacketPhasesAttempted"]=sum(
+                    int(p["directPacketsAttempted"]) for p in phases)
+                report["orderMatrix"]["completedBothOrders"]=(len(phases)==2 and all(
+                    "settled" in p.get("preRoleSnapshots",{}) for p in phases))
+                # Retain the actual packet-bearing phase, if any, as the
+                # shared evidence. Otherwise keep the last boundary observation.
+                direct=next((p for p in phases if p["directPacketsAttempted"]),phases[-1])
                 report["shared"]=direct
                 report["directWlanUdpVerified"]=all(direct.get(k) is True for k in
-                    ("bootedBoth","distinctOwnedWlanAddresses","bothDirectWlanRoutes",
+                    ("bootedBoth","distinctOwnedWlanAddresses","bothDirectWlanRoutes","addressStability",
                      "bothDirectionsPassed","noPortMappingsBefore","noPortMappingsAfter"))
-                # If shared Wi-Fi could not pass, record the boundary and do not
-                # boot a second identical pair merely to repeat a failed probe.
-                if report["directWlanUdpVerified"]:
+                # A legacy control is a different feature setting, not a third
+                # unchanged shared run. Only if the full matrix and UDP pass.
+                if report["directWlanUdpVerified"] and report["orderMatrix"]["completedBothOrders"]:
                     stage="legacy_control"
-                    legacy=phase("legacy",root,exe,v,require_boot_banner)
+                    legacy=phase("legacy",root,exe,v,require_boot_banner,tuple(direct["launchOrder"]),True)
                     report["legacy"]=legacy
-                    # A parser/query failure alone cannot establish legacy
-                    # isolation. Only a measured address or route boundary.
                     route_absent=(legacy.get("outcome")=="direct_wlan_routes_not_confirmed" and
                         any(d["outcome"] in ("unreachable","non_unicast_route","non_wlan_route","gateway_route")
                             for d in legacy.get("routeDiagnostics",{}).values()))
@@ -694,9 +927,52 @@ def route_self_test():
     assert observe("",0)["outcome"]=="empty_output"
     print("DIRECT_ROUTE_DIAGNOSTIC_SELF_TEST_PASS")
 
+def matrix_self_test():
+    a=ipaddress.IPv4Address("10.0.2.16")
+    b=ipaddress.IPv4Address("10.0.2.17")
+    assert wifi_status('Wifi is enabled\nWifi is connected to "synthetic"',0)=="enabled_connected"
+    assert wifi_status("Wifi is enabled\nWifi is not connected",0)=="enabled_disconnected"
+    assert wifi_status("Wifi is disabled",0)=="disabled"
+    assert wifi_status("",2)=="query_failed"
+    assert link_state("7: wlan0: <BROADCAST,UP,LOWER_UP> mtu 1500 state UP",0)=={
+        "outcome":"observed","administrativeUp":True,"lowerUp":True,"operationalState":"up"}
+    lp=link_properties("lp{{InterfaceName: wlan0 LinkAddresses: [ 10.0.2.16/24 ] "
+        "DnsAddresses: [ ] Routes: [ 10.0.2.0/24 -> 0.0.0.0 wlan0 mtu 0, "
+        "0.0.0.0/0 -> 10.0.2.2 wlan0 mtu 0 ]}}",0,a,b)
+    assert lp["outcome"]=="observed" and lp["ownedAddressMatchCount"]==1
+    assert lp["peerOnLinkRouteCount"]==1 and lp["peerViaGatewayCount"]==1
+    assert link_properties("lp{{InterfaceName: eth0 LinkAddresses: [ 10.0.2.16/24 ] "
+        "Routes: [ 10.0.2.0/24 -> 0.0.0.0 eth0 ]}}",0,a,b)["wlanBlockCount"]==0
+    assert link_properties("InterfaceName: wlan0 LinkAddresses: [ 10.0.2.16/24 ] }}, "
+        "InterfaceName: eth0 Routes: [ 10.0.2.0/24 -> 0.0.0.0 wlan0 ]",0,a,b)["completeRouteListCount"]==0
+    table=wlan_route_table("10.0.2.0/24 dev wlan0 table 1021 scope link src 10.0.2.16\n"
+        "default via 10.0.2.2 dev wlan0 table 1021\n"
+        "local 10.0.2.16 dev wlan0 table local\n"
+        "10.0.2.0/24 dev eth0",0,a,b)
+    assert table["wlanUnicastRouteCount"]==2 and table["peerOnLinkRouteCount"]==1
+    assert table["peerViaGatewayCount"]==1 and table["peerOnLinkWithMatchingSourceCount"]==1
+    ok={"direct":True,"outcome":"direct_wlan"}
+    bad={"direct":False,"outcome":"unreachable"}
+    def phase_example(order,failed):
+        return {"launchOrder":list(order),"bootReadyOrder":list(order),
+                "preRoleSnapshots":{"settled":{}},"routeDiagnostics":{slot:bad if slot==failed else ok for slot in SERIALS},
+                "bothDirectWlanRoutes":failed is None}
+    x=phase_example(("a","b"),"b")
+    y=phase_example(("b","a"),"a")
+    assert matrix_outcome([x,y])=="unreachable_tracks_second_launch"
+    assert matrix_outcome([x,phase_example(("b","a"),"b")])=="unreachable_tracks_fixed_device_slot"
+    assert matrix_outcome([phase_example(("a","b"),"a"),phase_example(("b","a"),"b")])=="unreachable_tracks_first_launch"
+    assert matrix_outcome([phase_example(("a","b"),None),phase_example(("b","a"),None)])=="both_orders_direct_routes_verified"
+    assert matrix_outcome([x])=="incomplete_matrix"
+    p=role_projection(x)
+    assert p["a_host"]["guestRouteOutcome"]=="unreachable"
+    assert p["b_host"]["hostRouteOutcome"]=="unreachable"
+    print("DIRECT_WLAN_ORDER_MATRIX_SELF_TEST_PASS")
+
 def self_test():
     libpulse_self_test()
     route_self_test()
+    matrix_self_test()
     assert (36,5,0)>=MIN and (36,4,99)<MIN
     assert version_failure_category("error while loading shared libraries: libtest.so")=="missing_runtime_library"
     assert version_failure_category("Exec format error")=="binary_architecture_or_format"
