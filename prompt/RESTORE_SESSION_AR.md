@@ -1,3 +1,9 @@
+## ابدأ هنا — تدخل إشرافي: إصلاح اعتماد المحاكي للـfixture وحده، 2026-12-01
+
+- alwansan/BO:experiment/black-coop فقط؛ الأساس 5c140c802504c2253dcda3b01b523f6851e6ed16، تحقق HEAD والفرق وActions. [التسليم](../memory/sessions/2026-12-01_chat-supervisory-synthetic-pair-collector.md) ثم STATE/PLAN. تفويض جديد: conditional libpulse0 الرسمي فقط لهذا الـjob الصناعي المؤقت؛ لا تغيير حارس QA العام. Failed 46677815825 Ubuntu26.04 vs success46672207660 Ubuntu24.04؛ pin integrated-pair Ubuntu24.04، exact env/job/ref guard، ldd missing -> one apt update/install then ldd resolved; resolved -> no install؛ أي رفض توقف. تحقق emulator version/KVM before boot؛ phase positives boot/TCP/progress/V2/story/restart. 6 mocked guard tests؛ CI الجديد غير مثبت. لا إعادة بلا سبب، لا UDP ولا private APK/ISO/workflow ولا READY/COMMIT/350ms/writer/AI/assets/save/POV. original V2 APK يبقى منفصلاً. لا هاتف جزئي.
+
+---
+
 ## ابدأ هنا — Chat supervisory: isolated synthetic paired collector, 2026-12-01
 
 CI 49bfe27dbbb6a7bc19524de0545a63704fb94da6: [46677815825/job142750468847](https://github.com/alwansan/BO/actions/runs/46677815825/job/142750468847) completed FAILURE at emulator_version before Java fixture build/AVD boot: SDK37.3.10, exact libpulse.so.0 missing (ldd0), repair_not_authorized_in_this_environment, versionExitCode127/missing_runtime_library. Source/Python setup succeeded; TCP/actual journal/V2/restart not exercised. Safe aggregate [JSON](../memory/evidence/CHAT_SYNTHETIC_PAIRED_COLLECTOR_46677815825_2026-12-01.json). QA archive f53a83ed confirms same helper and version succeeded only after its authorized libpulse0 repair (46672207660), no new same-run proof. No unchanged retry/repair bypass. Reopen only with pre-resolved dependency and verified version/KVM on an authorized disposable runner or explicit separate narrowly scoped repair authorization for this branch; no owner dispatch. Latest original 46245843405 still pre-V2.

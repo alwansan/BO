@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 COLLECTOR = ROOT / "coop/android_visual_lab"
 sys.path.insert(0, str(COLLECTOR))
 from scene_gap_summary import ROOM_ROW, capture_snapshot, summarize_pair, summarize_story_pair
+from job_dependency import ensure_libpulse
 
 PACKAGE = "org.bocoop.paircollectorfixture"
 ACTIVITY = PACKAGE + "/.PairActivity"
@@ -127,38 +128,55 @@ def delta(before, after):
     return b[matches[0]+len(anchor):]
 
 
-def validate_positive(before, after):
+def validate_transport(before, after):
     for role in ROLES:
-        b, a = before[role], after[role]
-        observed = delta(b, a)
-        if not a.rows or not a.rows[-1].endswith(b": BOFixturePair final=1"):
-            raise Blocked("fixture_final_not_observed_at_first_capture")
-        required = (*POST_CODES, *PROGRESS_CODES, "FIXTURE_PROGRESS_OVER_1000MS", "FIXTURE_DONE")
-        if any(observed.count(code) != 1 for code in required) or "FIXTURE_BLOCKED" in observed:
-            raise Blocked("fixture_positive_progress_or_transport_missing")
+        observed = delta(before[role], after[role])
+        if any(observed.count(code) != 1 for code in POST_CODES) or "FIXTURE_BLOCKED" in observed:
+            raise Blocked("fixture_positive_transport_missing")
         if [code for code in observed if code in POST_CODES] != list(POST_CODES):
             raise Blocked("fixture_exchange_order")
+
+
+def validate_progress(before, after):
+    for role in ROLES:
+        observed = delta(before[role], after[role])
+        required = (*PROGRESS_CODES, "FIXTURE_PROGRESS_OVER_1000MS", "FIXTURE_DONE")
+        if any(observed.count(code) != 1 for code in required) or "FIXTURE_BLOCKED" in observed:
+            raise Blocked("fixture_positive_progress_missing")
         if [code for code in observed if code in PROGRESS_CODES] != list(PROGRESS_CODES):
             raise Blocked("fixture_progress_order")
+
+
+def validate_v2(before, after):
     h0, h1 = before["host"], after["host"]
     g0, g1 = before["guest"], after["guest"]
     v2 = summarize_pair(h0, h1, g0, g1)
-    story = summarize_story_pair(h0, h1, g0, g1)
-    for role, skips, steps, missing in (
-        ("host", 2, ["prepare", "local-scene-qualified", "local-ready"], "peer-ready"),
-        ("guest", 8, ["prepare", "local-scene-qualified", "ready-queued"], "ready-sent"),
-    ):
+    for role, skips in (("host", 2), ("guest", 8)):
+        a = after[role]
+        if not a.rows or not a.rows[-1].endswith(b": BOFixturePair final=1"):
+            raise Blocked("fixture_final_not_observed_at_first_capture")
         expected = {"gap": 4, "entry": 2, "post": 2, "faults": 0, "skips": skips,
                     "boundaries": 0, "backing": 0, "count": 1}
         if v2[role] != {"status": "observed", "reports": [expected], "report_count": 1}:
             raise Blocked("fixture_v2_summary_mismatch")
+    if v2["shared_gameplay_verified"]:
+        raise Blocked("fixture_unexpected_acceptance")
+    return v2
+
+
+def validate_story(before, after):
+    story = summarize_story_pair(before["host"], after["host"], before["guest"], after["guest"])
+    for role, steps, missing in (
+        ("host", ["prepare", "local-scene-qualified", "local-ready"], "peer-ready"),
+        ("guest", ["prepare", "local-scene-qualified", "ready-queued"], "ready-sent"),
+    ):
         s = story[role]
         if (s.get("status") != "observed" or s.get("observedChecklist") != steps or
                 s.get("firstUnobserved") != missing or s.get("absenceProvesFailure") is not False):
             raise Blocked("fixture_story_summary_mismatch")
-    if v2["shared_gameplay_verified"] or story["shared_gameplay_verified"]:
+    if story["shared_gameplay_verified"]:
         raise Blocked("fixture_unexpected_acceptance")
-    return v2, story
+    return story
 
 
 def require_direct(lab, addresses):
@@ -187,6 +205,10 @@ def run(args, report):
                     "platforms;android-35", "build-tools;35.0.0"], 420)
             if provision.returncode:
                 raise Blocked("public_sdk_provision_failed")
+            report["stage"] = "job_libpulse_preflight"
+            report["jobLibpulse"] = {}
+            ensure_libpulse(sdk, report["jobLibpulse"], probe=lab.libpulse_dependency,
+                            command=lab.run)
             report["stage"] = "emulator_version"
             diag, repair = {}, {"attempted": False, "installAttempted": False, "verified": False}
             try:
@@ -195,20 +217,24 @@ def run(args, report):
                 report["versionDiagnostic"] = {k: diag[k] for k in (
                     "sdkPackageVersion", "runtimeBannerVersion", "versionExitCode",
                     "versionErrorCategory", "libpulseCheck") if k in diag}
-            # Pinned helper's exact-branch libpulse repair guard remains intact.
-            # This experiment does not authorize any host package repair.
-            if repair["attempted"] or version < lab.MIN:
+            # The pinned helper remains unchanged and must not install anything.
+            # Its fresh ldd query must independently confirm our job preflight.
+            if (repair["attempted"] or version < lab.MIN or diag.get("versionExitCode") != 0
+                    or diag.get("libpulseCheck", {}).get("before", {}).get("status") != "resolved"):
                 raise Blocked("emulator_version_or_repair_not_admitted")
             report["emulatorVersion"] = ".".join(map(str, version))
+            report["emulatorVersionVerified"] = True
             report["stage"] = "kvm"
             if not Path("/dev/kvm").is_char_device():
                 raise Blocked("kvm_missing")
             acc = lab.run(["emulator", "-accel-check"], check=False)
             if acc.returncode or not re.search(r"KVM[^\n]*installed and usable", acc.stdout+acc.stderr, re.I):
                 raise Blocked("kvm_unusable")
+            report["kvmUsable"] = True
             report["stage"] = "fixture_build"
             apk, sha = fixture_apk(lab, sdk, work)
             report["syntheticApkSha256"] = sha
+            report["syntheticFixtureBuilt"] = True
             report["stage"] = "owned_pair"
             env = dict(os.environ, ANDROID_USER_HOME=str(work/"android-user"),
                        ANDROID_EMULATOR_HOME=str(work/"android-user"), ANDROID_AVD_HOME=str(work/"avds"))
@@ -271,6 +297,9 @@ def run(args, report):
             if before["host"].identity[2] == before["guest"].identity[2]:
                 raise Blocked("pair_boot_id_not_distinct")
             require_direct(lab, addresses)
+            if any(codes(s).count("FIXTURE_TRANSPORT_PRE") != 1 for s in before.values()):
+                raise Blocked("fixture_pre_exchange_unconfirmed")
+            report["preStartRoundTripBoth"] = True
             report["stage"] = "observer_pause"
             start = time.monotonic()
             readers["host"]("shell","am","start","-W","-n",ACTIVITY,"--es","command","start")
@@ -279,18 +308,26 @@ def run(args, report):
             time.sleep(8)
             paused = time.monotonic() - start > 1
             after = {role: snapshot(read) for role, read in readers.items()}
-            report["stage"] = "combined_oracles"
-            v2, story = validate_positive(before, after)
+            report["stage"] = "tcp_after_start"
+            validate_transport(before, after)
             require_direct(lab, addresses)
+            report.update(sameRunSyntheticTcpVerified=True, stableDirectRoutesAfter=True,
+                          duringIntervalRoundTripsBoth=2, postProgressRoundTripBoth=True)
+            report["stage"] = "independent_synthetic_progress"
             if not paused:
                 raise Blocked("observer_pause_not_measured")
-            report.update(
-                sameRunSyntheticTcpVerified=True, stableDirectRoutesAfter=True,
-                preStartRoundTripBoth=True, duringIntervalRoundTripsBoth=2,
-                postProgressRoundTripBoth=True, observerNoCapturePauseOver1000ms=True,
-                independentSyntheticProgressCounts={"host":4,"guest":4},
-                bothLocalProgressDurationOver1000ms=True,
-                scene_gap_diagnostic=v2, story_progress=story)
+            validate_progress(before, after)
+            report.update(observerNoCapturePauseOver1000ms=True,
+                          independentSyntheticProgressCounts={"host":4,"guest":4},
+                          bothLocalProgressDurationOver1000ms=True)
+            report["stage"] = "v2_collector"
+            v2 = validate_v2(before, after)
+            report["scene_gap_diagnostic"] = v2
+            report["v2CollectorVerified"] = True
+            report["stage"] = "story_collector"
+            story = validate_story(before, after)
+            report["story_progress"] = story
+            report["storyCollectorVerified"] = True
             report["stage"] = "guest_restart_control"
             readers["guest"]("shell","am","force-stop",PACKAGE)
             readers["guest"]("shell","am","start","-W","-n",ACTIVITY,"--es","command","control")
@@ -316,6 +353,10 @@ def main():
     report = {"schema":1,"scope":"owned_same_run_synthetic_tcp_and_actual_collector_not_engine",
               "sourceRevision":os.environ.get("GITHUB_SHA"),"stage":"admission",
               "integratedSyntheticPairPassed":False,"sameRunSyntheticTcpVerified":False,
+              "emulatorVersionVerified":False,"kvmUsable":False,
+              "syntheticFixtureBuilt":False,"twoOwnedEmulatorsBooted":False,
+              "preStartRoundTripBoth":False,"v2CollectorVerified":False,
+              "storyCollectorVerified":False,"guestRestartRejectedBothCollectors":False,
               "gameApkBuilt":False,"gameApkInstalled":False,"privateAssetsUsed":False,
               "udpProbeRepeated":False,"externalProbeTargets":False,
               "actualEngineContinuityVerified":False,"sharedGameplayVerified":False}

@@ -13,7 +13,8 @@ concurrency:
 jobs:
   integrated-pair:
     if: github.ref == 'refs/heads/experiment/black-coop'
-    runs-on: ubuntu-latest
+    # Match the successful isolated WLAN lab's documented hosted image.
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -44,7 +45,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 -m py_compile qa/black-paired-collector-fixture/run_pair.py
+          python3 -m py_compile qa/black-paired-collector-fixture/run_pair.py qa/black-paired-collector-fixture/job_dependency.py
+          python3 -m unittest discover -s qa/black-paired-collector-fixture -p test_job_dependency.py -v
           if test -c /dev/kvm; then
             sudo chgrp "$(id -gn)" /dev/kvm
             sudo chmod g+rw /dev/kvm

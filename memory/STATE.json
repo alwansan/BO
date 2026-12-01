@@ -1,4 +1,24 @@
 {
+  "latestChatSupervisoryPairDependencyRepair": {
+    "date": "2026-12-01",
+    "base": "5c140c802504c2253dcda3b01b523f6851e6ed16",
+    "document": "memory/sessions/2026-12-01_chat-supervisory-synthetic-pair-collector.md",
+    "authorization": "one job-scoped conditional official Ubuntu libpulse0 install only",
+    "failedRun": 46677815825,
+    "failedImage": "ubuntu-26.04",
+    "referenceRun": 46672207660,
+    "referenceImage": "ubuntu-24.04",
+    "newRunner": "ubuntu-24.04",
+    "newCIStatus": "not yet verified",
+    "expectedPushWorkflows": 1,
+    "repairScope": "exact repo/ref/workflow/job hosted Linux Ubuntu24.04, successful ldd missing only, one normal apt update/install, ldd resolution/version/KVM",
+    "generalGuardChanged": false,
+    "udpRepeated": false,
+    "ownerWorkflowDispatched": false,
+    "actualEngineContinuityVerified": false,
+    "sharedGameplayVerified": false,
+    "next": "verify one new fixture CI job and phase aggregate, stop at specific failure without unchanged retry; original V2 APK admission separate"
+  },
   "latestChatSupervisorySyntheticPairCollector": {
     "date": "2026-12-01",
     "base": "7dd94f559379fdf28a02f6172aab16529a21ea2c",
