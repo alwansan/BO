@@ -1,3 +1,11 @@
+## ابدأ هنا — Chat Work66: standalone frame counter writer audit، 2026-12-01
+
+- alwansan/BO:experiment/black-coop فقط؛ Business chat لا Work/Codex. الأساس 642ab27db92b39483240989f406007654e1c3e47؛ تحقق HEAD والفرق وActions. [التسليم الجديد](../memory/sessions/2026-12-01_chat-work66-frame-counter-xref-audit.md) ثم STATE/PLAN.
+- تدقيق كل 58 workflow trigger: new coop/analysis/original_frame_count_xrefs.py + test وsafe probe-analysis explicit test فقط؛ expected push safe-analyzer وUDP. لا تعديل private world-xref/engine/visual/APK workflows. 6 synthetic tests؛ CI غير مثبت قبل job logs. Scanner pinned original SHA1, bounded linear direct32 inc/add1/zero/store/read وغيرها، no original writer/ordinal/lifetime proof.
+- عند مدخل XBE أصلي مأذون قائم فقط شغّل scanner في البيئة الخاصة وراجع المجاميع؛ لا ISO extraction أو dispatch أو نقل أصول. اثبت writer/control-flow/reset/wrap/thread/full-frame وعمر المشهد قبل أي adapter. paired story_progress/V2 وabort-before125s مستقلان؛ no 350ms/READY/COMMIT/AI/assets/save/POV/guest writer أو هاتف جزئي.
+
+---
+
 ## ابدأ هنا — Chat Work66: إغلاق CI ومرشح عداد الإطار الأصلي، 2026-12-01
 
 - الفرع الوحيد alwansan/BO:experiment/black-coop؛ Business chat لا Work/Codex. الأساس 3fd4e0ac3adbb09e1a7bcb3bc85b6224783b9d33؛ تحقق HEAD والفرق وActions. [التسليم الجديد](../memory/sessions/2026-12-01_chat-work66-original-frame-count-candidate.md) ثم STATE/PLAN.

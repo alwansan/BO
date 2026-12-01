@@ -1,4 +1,22 @@
 {
+  "latestChatFrameCounterXrefAudit": {
+    "date": "2026-12-01",
+    "base": "642ab27db92b39483240989f406007654e1c3e47",
+    "document": "memory/sessions/2026-12-01_chat-work66-frame-counter-xref-audit.md",
+    "sourceCandidate": "RanggaCasper/Black-Android@f3754d6985a8c35204e7df071546e586b10f1806 kFrameCount 0x2F4368",
+    "workflowInventory": 58,
+    "expectedSafePushWorkflows": [
+      "black-coop-probe-analysis.yml",
+      "black-coop-probe.yml"
+    ],
+    "change": "standalone read-only exact-counter candidate classifier and bounded pinned-XBE scan; synthetic x86 tests only; safe CI wiring",
+    "newCIStatus": "not yet verified",
+    "originalBinaryInspected": false,
+    "ownerAssetWorkflowDispatched": false,
+    "oncePerFullFrameProven": false,
+    "originalLifetimeProven": false,
+    "next": "verify exact focused test CI; if authorized pinned original XBE available in existing private environment, run scanner there only, report categories and bounded static locations; validate writer order, reset/wrap/thread/full-frame/lifetime before adapting detached continuity; paired V2/story_progress and abort-before remain"
+  },
   "latestChatOriginalFrameCountCandidate": {
     "date": "2026-12-01",
     "base": "3fd4e0ac3adbb09e1a7bcb3bc85b6224783b9d33",

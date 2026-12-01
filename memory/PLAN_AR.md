@@ -1,3 +1,7 @@
+## Chat Work66 — standalone frame counter writer candidate audit, 2026-12-01
+
+الأساس 642ab27db92b39483240989f406007654e1c3e47؛ [التسليم](sessions/2026-12-01_chat-work66-frame-counter-xref-audit.md). تم تدقيق 58 trigger؛ source الجديد يطابق safe probe-analysis/UDP فقط، أضيف اختبار synthetic explicit. Direct32 inc/add1/zero-store/read/other/ambiguous/overlap؛ bounded static candidates، pinned SHA1، no original ordinal/lifetime proof. CI الجديد غير مثبت؛ افحص actual runs. بعده فقط private pre-existing authorized XBE scanner، لا ISO/dispatch؛ تحقق writer/reset/wrap/thread/order وfull frame/lifetime. paired story_progress/V2 وabort-before125s تبقى، لا تغيير readiness/350ms أو AI/assets/save/POV/writer أو هاتف جزئي.
+
 ## Chat Work66 — CI closed, original frame count source lead, 2026-12-01
 
 CI d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343515/46584343558/46584343597 completed success 3/3. job142426434088: scene_gap_summary 12/12 (three new story journal tests ok), dual_runner 8/8; ROOM_NET_JAVA_PASS and REAL_JNI_TLS_AUTHORITY_ALL_PASS. job142426434271: scene_gap_summary 12/12, Android driver 4/4, BO_ARM64_JNI_PASS and BO_SCENE_GAP_ANDROID_PASS (synthetic native marker, scoped logcat, restart rejection; no original engine). The actual Android synthetic driver does not opt into the new room journal read; journal behavior remains mocked/source evidence only.
