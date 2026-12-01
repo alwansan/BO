@@ -30,3 +30,6 @@ No unchanged-infrastructure retries. Native ARM Android is blocked on the tested
 
 ### Targeted libpulse follow-up (owner-authorized; result pending)
 Read-only RAFT reference [run.sh 36–43](https://github.com/alwansan/raf/blob/cabcf6a39767de36e004cb310d6bc126bd2a4d0c/qa/android-visual-validation/fire34/run.sh#L36-L43), successful run 46504440884. BLACK now tests whether the exact SDK QEMU libpulse.so.0 dependency is missing before version interrogation; only then a single libpulse0 repair is permitted on the disposable hosted Ubuntu runner. No repair or network retry without the specified evidence and a successful version/boot. No new co-op gate or game evidence.
+
+### libpulse follow-up result
+[46589555346](https://github.com/alwansan/BO/actions/runs/46589555346/job/142443731503) verified the exact missing libpulse.so.0 and the one conditional libpulse0 repair. Runtime 37.3.10 and two stock x86_64 AVD boots verified, unique owned wlan0 addresses and no redirections; direct route predicate unverified, no UDP transmitted. Current next diagnostic is bounded source-qualified route output classification, not an additional dependency hypothesis. No network success yet.

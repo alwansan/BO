@@ -271,18 +271,69 @@ def wlan_addr(serial):
             ips.append(i.ip)
     return ips[0] if len(ips)==1 else None
 
-def route_ok(serial,local,peer):
-    p=adb(serial,"shell","ip","-4","route","get",str(peer),"from",str(local),check=False)
-    if p.returncode:
-        return False
-    lines=p.stdout.splitlines()
+def route_observation(local,peer,exit_code,stdout,stderr=""):
+    """Return only bounded categories. Never publish addresses or raw output."""
+    result={"exitCode":exit_code,"destinationMatches":False,"sourceMatches":False,
+            "sourceField":"none","interface":"unknown","gatewayPresent":False,
+            "direct":False,"outcome":"unrecognized"}
+    if exit_code:
+        message=(stdout+"\n"+stderr).lower()
+        if "network is unreachable" in message or "no route to host" in message:
+            result["outcome"]="unreachable"
+        elif "permission denied" in message or "operation not permitted" in message:
+            result["outcome"]="permission_denied"
+        elif "invalid argument" in message or "usage:" in message or "unknown" in message:
+            result["outcome"]="query_unsupported"
+        else:
+            result["outcome"]="query_failed"
+        return result
+    lines=[line.strip() for line in stdout.splitlines() if line.strip()]
     if not lines:
-        return False
+        result["outcome"]="empty_output"
+        return result
     words=lines[0].split()
-    # Direct on-link peer, not loopback or the host alias/gateway.
-    return (words and words[0]==str(peer) and "via" not in words and
-            re.search(r"\bdev\s+wlan0\b",lines[0]) is not None and
-            re.search(r"\bfrom\s+"+re.escape(str(local))+r"(?:\s|$)",lines[0]) is not None)
+    if words[0] in ("local","broadcast","multicast","blackhole","unreachable","prohibit","throw","anycast"):
+        result["outcome"]="non_unicast_route"
+        return result
+    # Additional cache/metadata lines are normal; reject multiple route rows.
+    if any(line.split()[0] not in ("cache",) for line in lines[1:]):
+        result["outcome"]="ambiguous_output"
+        return result
+    result["destinationMatches"]=words[0]==str(peer)
+    def fields(key):
+        return [words[i+1] if i+1<len(words) else ""
+                for i,word in enumerate(words) if word==key]
+    from_values=fields("from")
+    src_values=fields("src")
+    sources=from_values+src_values
+    result["sourceField"]=("both" if from_values and src_values else
+                          "from" if from_values else "src" if src_values else "none")
+    result["sourceMatches"]=bool(sources) and all(x==str(local) for x in sources)
+    devices=fields("dev")
+    result["interface"]=("wlan0" if devices==["wlan0"] else
+                         "other" if len(devices)==1 and devices[0] else "unknown")
+    result["gatewayPresent"]="via" in words
+    if not result["destinationMatches"]:
+        result["outcome"]="destination_mismatch"
+    elif not result["sourceMatches"]:
+        result["outcome"]="source_not_confirmed"
+    elif result["interface"]!="wlan0":
+        result["outcome"]="non_wlan_route" if result["interface"]=="other" else "interface_unconfirmed"
+    elif result["gatewayPresent"]:
+        result["outcome"]="gateway_route"
+    else:
+        result.update(direct=True,outcome="direct_wlan")
+    return result
+
+def route_diagnostic(serial,local,peer):
+    p=adb(serial,"shell","ip","-4","route","get",str(peer),"from",str(local),check=False)
+    direct=route_observation(local,peer,p.returncode,p.stdout,p.stderr)
+    # A successful source-qualified query is the only route admission gate.
+    # A default-source lookup is diagnostic only and never permits packets.
+    if not direct["direct"]:
+        q=adb(serial,"shell","ip","-4","route","get",str(peer),check=False)
+        direct["defaultSourceLookup"]=route_observation(local,peer,q.returncode,q.stdout,q.stderr)
+    return direct
 
 def counts(text):
     d=json.loads(text.strip())
@@ -409,8 +460,9 @@ def phase(mode,root,exe,expected_version,require_boot_banner):
             result["noPortMappingsAfter"]=no_mappings()
             return result
         stage="direct_routes"
-        result["bothDirectWlanRoutes"]=all(route_ok(SERIALS[r],addresses[r],addresses[p])
-            for r,p in (("host","guest"),("guest","host")))
+        result["routeDiagnostics"]={r:route_diagnostic(SERIALS[r],addresses[r],addresses[p])
+            for r,p in (("host","guest"),("guest","host"))}
+        result["bothDirectWlanRoutes"]=all(d["direct"] for d in result["routeDiagnostics"].values())
         if not result["bothDirectWlanRoutes"]:
             result["outcome"]="direct_wlan_routes_not_confirmed"
             result["noPortMappingsAfter"]=no_mappings()
@@ -546,8 +598,12 @@ def main(path):
                     stage="legacy_control"
                     legacy=phase("legacy",root,exe,v,require_boot_banner)
                     report["legacy"]=legacy
-                    no_path=legacy.get("outcome") in ("wlan_addresses_not_distinct_or_missing",
-                                                     "direct_wlan_routes_not_confirmed")
+                    # A parser/query failure alone cannot establish legacy
+                    # isolation. Only a measured address or route boundary.
+                    route_absent=(legacy.get("outcome")=="direct_wlan_routes_not_confirmed" and
+                        any(d["outcome"] in ("unreachable","non_unicast_route","non_wlan_route","gateway_route")
+                            for d in legacy.get("routeDiagnostics",{}).values()))
+                    no_path=legacy.get("outcome")=="wlan_addresses_not_distinct_or_missing" or route_absent
                     zero=legacy.get("directPacketsAttempted") and len(legacy.get("directions",{}))==2 and all(
                         d["zeroPeerPacketsObserved"] and d["client"]["sent"]==4 and
                         d["client"]["ioErrors"]==0 and d["server"]["ioErrors"]==0
@@ -615,8 +671,32 @@ def libpulse_self_test():
     assert len(calls)==2 and not repair["verified"]
     print("LIBPULSE_CONDITIONAL_REPAIR_SELF_TEST_PASS")
 
+def route_self_test():
+    local,peer=ipaddress.IPv4Address("10.0.2.16"),ipaddress.IPv4Address("10.0.2.17")
+    def observe(stdout,code=0,stderr=""):
+        return route_observation(local,peer,code,stdout,stderr)
+    for row in ("10.0.2.17 from 10.0.2.16 dev wlan0 uid 2000\n    cache",
+                "10.0.2.17 dev wlan0 src 10.0.2.16 uid 2000",
+                "10.0.2.17 from 10.0.2.16 dev wlan0 src 10.0.2.16"):
+        assert observe(row)["direct"]
+    for row in ("10.0.2.17 dev wlan0",
+                "10.0.2.17 from 10.0.2.16 dev wlan0 src 10.0.2.15",
+                "10.0.2.17 from 10.0.2.15 dev wlan0",
+                "10.0.2.17 from 10.0.2.16 dev eth0",
+                "10.0.2.17 from 10.0.2.16 via 10.0.2.2 dev wlan0",
+                "10.0.2.18 from 10.0.2.16 dev wlan0",
+                "local 10.0.2.17 from 10.0.2.16 dev wlan0",
+                "10.0.2.17 from 10.0.2.16 dev wlan0 dev eth0",
+                "10.0.2.17 from 10.0.2.16 dev wlan0\n10.0.2.17 dev eth0"):
+        assert not observe(row)["direct"]
+    assert observe("",2,"RTNETLINK answers: Network is unreachable")["outcome"]=="unreachable"
+    assert observe("",2,"RTNETLINK answers: Permission denied")["outcome"]=="permission_denied"
+    assert observe("",0)["outcome"]=="empty_output"
+    print("DIRECT_ROUTE_DIAGNOSTIC_SELF_TEST_PASS")
+
 def self_test():
     libpulse_self_test()
+    route_self_test()
     assert (36,5,0)>=MIN and (36,4,99)<MIN
     assert version_failure_category("error while loading shared libraries: libtest.so")=="missing_runtime_library"
     assert version_failure_category("Exec format error")=="binary_architecture_or_format"
