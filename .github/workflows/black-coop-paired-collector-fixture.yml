@@ -1,0 +1,64 @@
+name: BO owned synthetic pair TCP and actual story/V2 collector
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths:
+      - 'qa/black-paired-collector-fixture/**'
+      - '.github/workflows/black-coop-paired-collector-fixture.yml'
+permissions:
+  contents: read
+concurrency:
+  group: bo-owned-paired-collector-fixture
+  cancel-in-progress: false
+jobs:
+  integrated-pair:
+    if: github.ref == 'refs/heads/experiment/black-coop'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/black-paired-collector-fixture/
+            /coop/android_visual_lab/scene_gap_summary.py
+      - name: Pinned read-only WLAN readiness reference (no packet phase)
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2
+          path: lab-reference
+          persist-credentials: false
+          lfs: false
+          submodules: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /qa/black-android-emulator/network/direct_wlan.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Compile Python fixture and provision KVM access on disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m py_compile qa/black-paired-collector-fixture/run_pair.py
+          if test -c /dev/kvm; then
+            sudo chgrp "$(id -gn)" /dev/kvm
+            sudo chmod g+rw /dev/kvm
+          fi
+      - name: Same owned pair TCP exchange, independent progress, observer gap and restart control
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 qa/black-paired-collector-fixture/run_pair.py --lab-reference lab-reference --report "$RUNNER_TEMP/bo-pair-collector-safe.json"
+      - name: Retain only fixed aggregate (no raw logs or APK)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bo-paired-collector-safe
+          path: ${{ runner.temp }}/bo-pair-collector-safe.json
+          if-no-files-found: warn
+          retention-days: 14

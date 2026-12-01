@@ -1,3 +1,11 @@
+## ابدأ هنا — Chat supervisory: isolated synthetic paired collector, 2026-12-01
+
+- alwansan/BO:experiment/black-coop فقط؛ Business chat لا Work/Codex. الأساس 7dd94f559379fdf28a02f6172aab16529a21ea2c؛ تحقق HEAD والفرق وActions. [التسليم](../memory/sessions/2026-12-01_chat-supervisory-synthetic-pair-collector.md) ثم STATE/PLAN.
+- No new qualifying original V2 APK (46245843405 pre-V2). New independent synthetic fixture on qa/black-paired-collector-fixture + one push-only workflow, no UDP or owner workflow. QA e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2 read-only pinned helper; production collector unchanged. Two owned fresh AVDs, verified fixture APK digest, actual direct TCP PRE/START/DURING/POST on one socket, four independent app-local progress increments >1s, bounded observer pause first snapshots, exact different story/V2 role summaries, guest restart negative control. CI new result not verified. If blocker no unchanged retry/host libpulse repair outside authorized branch. Not engine/TLS/gameplay. No 350ms/READY/COMMIT/guest writer/AI/assets/save/POV changes, no partial phone.
+- بعد CI: original source-bound V2 APK admission remains, original ordinal/lifetime, abort-before125s and P2 host action separate.
+
+---
+
 ## ابدأ هنا — تدخل إشرافي: تشخيص النقل مستقلاً عن المحرك، 2026-12-01
 
 - الفرع الوحيد alwansan/BO:experiment/black-coop؛ Business chat لا Work/Codex. الأساس 2b959d28214621770c5839c91db1737e3c9ed78c؛ تحقق HEAD والفرق. [التسليم](../memory/sessions/2026-12-01_chat-supervisory-paired-transport-option.md) ثم STATE/PLAN؛ [الدليل الآمن](../memory/evidence/CHAT_PAIRED_TRANSPORT_OPTION_46672207660_2026-12-01.json).

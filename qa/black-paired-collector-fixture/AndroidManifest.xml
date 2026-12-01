@@ -1,0 +1,7 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.bocoop.paircollectorfixture">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application android:label="BO Synthetic Pair Collector" android:testOnly="true" android:debuggable="true" android:allowBackup="false">
+        <activity android:name=".PairActivity" android:exported="true" android:launchMode="singleTop" />
+    </application>
+</manifest>
