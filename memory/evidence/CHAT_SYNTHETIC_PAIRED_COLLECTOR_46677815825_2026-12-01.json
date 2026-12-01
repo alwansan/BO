@@ -1,0 +1,70 @@
+{
+  "schema": 1,
+  "scope": "asset_free_same_run_synthetic_tcp_and_actual_collector_attempt_blocked_before_boot",
+  "run": 46677815825,
+  "job": 142750468847,
+  "sourceRevision": "49bfe27dbbb6a7bc19524de0545a63704fb94da6",
+  "workflowConclusion": "failure",
+  "artifactMetadata": {
+    "id": 15505400330,
+    "name": "bo-paired-collector-safe",
+    "apiReportedDigest": "sha256:f01cd3a1ad9acae7d7ce174ede4e6cd84383e293ff67335e887fff748dfc685a",
+    "sizeBytes": 723,
+    "expired": false,
+    "downloaded": false
+  },
+  "observedFrom": "safe aggregate in linked job log; archive digest from API metadata only",
+  "stage": "emulator_version",
+  "failureCategory": "emulator_version_command_failed_with_diagnostic",
+  "versionDiagnostic": {
+    "sdkPackageVersion": "37.3.10",
+    "runtimeBannerVersion": null,
+    "versionExitCode": 127,
+    "versionErrorCategory": "missing_runtime_library",
+    "libpulseCheck": {
+      "before": {
+        "lddExitCode": 0,
+        "status": "missing"
+      },
+      "after": null,
+      "outcome": "repair_not_authorized_in_this_environment"
+    }
+  },
+  "sourceAndPythonPreparationPassed": true,
+  "fixtureJavaBuildReached": false,
+  "ownedPairBootReached": false,
+  "syntheticApkBuilt": false,
+  "syntheticApkInstalled": false,
+  "integratedSyntheticPairPassed": false,
+  "sameRunSyntheticTcpVerified": false,
+  "observerGapIsolatedOnSamePair": false,
+  "actualAndroidJournalTested": false,
+  "actualEngineContinuityVerified": false,
+  "sharedGameplayVerified": false,
+  "udpProbeRepeated": false,
+  "privateAssetsUsed": false,
+  "ownerWorkflowDispatched": false,
+  "labComparison": {
+    "archivedAt": "f53a83edc89db11e9ee0735e48c51b35741e64fa",
+    "archiveBlob": "9f0da435564f5975a5fff307b5419ecd3fde3467",
+    "run": 46672207660,
+    "job": 142730193997,
+    "sourceRevision": "e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2",
+    "sameHelperBlob": "3b221730bf615dcdf74d642af1fa74456739804c",
+    "emulatorVersion": "37.3.10",
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "directWlanUdpVerified": true,
+    "legacyControlVerified": true,
+    "sharedGameplayVerified": false
+  },
+  "originalInput": {
+    "latestListedManualBuild": 46245843405,
+    "sourceV2": false,
+    "newQualifiedApkFound": false
+  },
+  "decision": "No unchanged retry or authorization bypass. Reopen integrated synthetic fixture only when an authorized owned disposable environment has resolved exact runtime dependency and usable emulator/KVM, or explicit branch-specific one-time narrowly conditional dependency repair is separately authorized. Do not automatically promote lab result to same-run engine/collector proof."
+}

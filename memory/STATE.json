@@ -7,7 +7,15 @@
     "workflow": "black-coop-paired-collector-fixture.yml",
     "labReadOnlyRef": "e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2",
     "collectorBlob": "eebfdc2ec574fe8d8d391940010a47488a91386b",
-    "newCIStatus": "not yet verified",
+    "testedSourceHead": "49bfe27dbbb6a7bc19524de0545a63704fb94da6",
+    "newCIStatus": "completed failure before boot: emulator 37.3.10 version exit127, exact libpulse.so.0 missing, repair not authorized on this branch",
+    "newCIRuns": [{"id":46677815825,"job":142750468847,"conclusion":"failure","stage":"emulator_version","artifact":15505400330}],
+    "safeEvidence": "memory/evidence/CHAT_SYNTHETIC_PAIRED_COLLECTOR_46677815825_2026-12-01.json",
+    "integratedSyntheticPairPassed": false,
+    "sameRunSyntheticTcpVerified": false,
+    "actualAndroidJournalTested": false,
+    "ownedPairBootReached": false,
+    "labArchiveHead": "f53a83edc89db11e9ee0735e48c51b35741e64fa",
     "expectedPushWorkflows": 1,
     "scope": "same-run synthetic direct TCP, independent progress during no-capture interval, actual story/V2 Android collector and restart rejection; no UDP repeat",
     "newOriginalApkFound": false,
@@ -15,7 +23,7 @@
     "gameAssetsUsed": false,
     "actualEngineContinuityVerified": false,
     "sharedGameplayVerified": false,
-    "next": "verify new run and safe aggregate; if blocked report exact prerequisite, no unchanged retries; original APK V2 input still blocked"
+    "next": "no unchanged retry; reopen independent synthetic pair only with resolved exact libpulse runtime dependency on authorized disposable runner and successful version/KVM or separately explicit narrow branch-specific repair authorization; original V2 APK still absent; no owner dispatch"
   },
   "latestChatSupervisoryPairedTransportOption": {
     "date": "2026-12-01",
