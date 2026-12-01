@@ -33,3 +33,6 @@ Read-only RAFT reference [run.sh 36–43](https://github.com/alwansan/raf/blob/c
 
 ### libpulse follow-up result
 [46589555346](https://github.com/alwansan/BO/actions/runs/46589555346/job/142443731503) verified the exact missing libpulse.so.0 and the one conditional libpulse0 repair. Runtime 37.3.10 and two stock x86_64 AVD boots verified, unique owned wlan0 addresses and no redirections; direct route predicate unverified, no UDP transmitted. Current next diagnostic is bounded source-qualified route output classification, not an additional dependency hypothesis. No network success yet.
+
+### Direct Wi-Fi route boundary — final observed result
+[46591117078 / job 142448906433](https://github.com/alwansan/BO/actions/runs/46591117078/job/142448906433) at `eac819d4c6b3032c668394de51c04b2cb597d98e`: exact libpulse repair, runtime 37.3.10, both clean x86_64 AVD boots, distinct owned wlan0 addresses, no forwarding confirmed. HOST direct source-qualified wlan0 route verified; GUEST route lookup and default-source diagnostic returned exit 2/unreachable. No packets or legacy phase attempted. Disposition BLOCKED_GUEST_DIRECT_ROUTE_UNREACHABLE; UDP and game remain unverified. Do not repeat unchanged or force routes; optional future investigation requires a new justified authorized hypothesis. Safe report `evidence/46591117078.json`.
