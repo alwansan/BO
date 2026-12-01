@@ -27,7 +27,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sdk="$ANDROID_HOME"
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
           export PATH="$sdk/emulator:$sdk/platform-tools:$sdk/cmdline-tools/latest/bin:$PATH"
           if test -c /dev/kvm; then
             sudo chgrp "$(id -gn)" /dev/kvm

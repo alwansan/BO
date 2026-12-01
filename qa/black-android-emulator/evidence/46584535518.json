@@ -1,0 +1,21 @@
+{
+  "run": 46584535518,
+  "job": 142427078742,
+  "sourceRevision": "b81ed54fc57a37e43d597a215f0a84aede4c19fe",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_same_runner_udp_wlan0",
+    "run": "46584535518",
+    "sourceRevision": "b81ed54fc57a37e43d597a215f0a84aede4c19fe",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "directWlanUdpVerified": false,
+    "legacyControlVerified": false,
+    "probeCompleted": false,
+    "failureStage": "emulator_version",
+    "outcome": "FileNotFoundError"
+  }
+}

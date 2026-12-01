@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import select
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -32,12 +33,42 @@ def run(args,timeout=20,check=True,env=None,input_data=None):
 def adb(serial,*args,timeout=15,env=None,check=True):
     return run(["adb","-s",serial,*args],timeout,check,env)
 
-def version():
-    p=run(["emulator","-version"],timeout=20,check=False)
-    m=re.search(r"Android emulator version\s+(\d+)\.(\d+)\.(\d+)",p.stdout+p.stderr,re.I)
+def sdk_tools():
+    # SDK tools are not guaranteed to be preinstalled on every hosted runner.
+    # Use one consistent SDK root, including when installing the stable emulator.
+    root=Path(os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
+              or "/usr/local/lib/android/sdk").resolve()
+    os.environ["ANDROID_HOME"]=str(root)
+    os.environ["ANDROID_SDK_ROOT"]=str(root)
+    cli=root/"cmdline-tools"
+    dirs=[root/"emulator",root/"platform-tools",cli/"latest"/"bin"]
+    if cli.is_dir():
+        dirs.extend(p/"bin" for p in sorted(cli.iterdir(),reverse=True) if p.is_dir() and p.name!="latest")
+    dirs.append(root/"tools"/"bin")
+    os.environ["PATH"]=os.pathsep.join([*(str(p) for p in dirs),os.environ.get("PATH","")])
+    return root
+
+def installed_tools():
+    return {name:shutil.which(name) is not None
+            for name in ("emulator","sdkmanager","avdmanager","adb")}
+
+def stable_sdk_install(root,packages,timeout):
+    if not shutil.which("sdkmanager"):
+        raise Blocked("sdkmanager_unavailable")
+    return run(["sdkmanager","--sdk_root="+str(root),"--channel=0","--install",*packages],
+               timeout=timeout,check=False)
+
+def parse_version(text):
+    m=re.search(r"Android emulator version\s+(\d+)\.(\d+)\.(\d+)",text,re.I)
     if not m:
         raise Blocked("emulator_version_unrecognized")
     return tuple(map(int,m.groups()))
+
+def version():
+    p=run(["emulator","-version"],timeout=20,check=False)
+    if p.returncode!=0:
+        raise Blocked("emulator_version_command_failed")
+    return parse_version(p.stdout+p.stderr)
 
 def clean_host_ports():
     p=run(["ss","-H","-lnut"])
@@ -256,21 +287,44 @@ def main(path):
             "gameApkBuilt":False,"gameApkInstalled":False,"privateAssetsUsed":False,
             "externalProbeTargets":False,"sharedGameplayVerified":False,"directWlanUdpVerified":False,
             "legacyControlVerified":False,"probeCompleted":False}
-    stage="emulator_version"
+    stage="sdk_tool_discovery"
     rc=1
     try:
         with tempfile.TemporaryDirectory(prefix="black-net-") as tmp:
             root=Path(tmp)
-            v=version()
-            report["initialEmulatorVersion"]=".".join(map(str,v))
-            if v<MIN:
-                # One public stable SDK update only, not a repeated unsupported experiment.
-                stage="public_emulator_update"
-                p=run(["sdkmanager","--install","emulator"],timeout=300,check=False)
-                report["stableUpdateSucceeded"]=p.returncode==0
+            sdk=sdk_tools()
+            initial=installed_tools()
+            report["initialToolsAvailable"]=initial
+            report["emulatorProvisionAttempted"]=False
+            v=None
+            if initial["emulator"]:
+                stage="initial_emulator_version"
+                v=version()
+                report["initialEmulatorVersion"]=".".join(map(str,v))
+            else:
+                report["initialEmulatorVersion"]=None
+            if v is None or v<MIN:
+                # At most one stable public SDK installation/update attempt.
+                stage="public_emulator_provision"
+                if not initial["sdkmanager"]:
+                    report["toolsAfterProvision"]=initial
+                    report["emulatorVersion"]=".".join(map(str,v)) if v is not None else None
+                    report["versionAtLeast36_5"]=False
+                    raise Blocked("sdkmanager_unavailable_for_emulator")
+                report["emulatorProvisionAttempted"]=True
+                p=stable_sdk_install(sdk,["emulator","platform-tools"],420)
+                report["stableProvisionExitCode"]=p.returncode
+                after=installed_tools()
+                report["toolsAfterProvision"]=after
+                if not after["emulator"]:
+                    report["emulatorVersion"]=None
+                    report["versionAtLeast36_5"]=False
+                    raise Blocked("emulator_unavailable_after_stable_provision")
+                stage="provisioned_emulator_version"
                 v=version()
             report["emulatorVersion"]=".".join(map(str,v))
             report["versionAtLeast36_5"]=v>=MIN
+            report["toolsAfterProvision"]=installed_tools()
             if v<MIN:
                 report.update(outcome="blocked_emulator_version_below_36_5",probeCompleted=True)
                 rc=0
@@ -283,9 +337,19 @@ def main(path):
                 if not report["accelerationUsable"]:
                     raise Blocked("kvm_acceleration_unavailable")
                 stage="public_sdk_provision"
-                run(["sdkmanager","--install",IMAGE,"ndk;"+NDK],timeout=420)
+                if not shutil.which("avdmanager"):
+                    raise Blocked("avdmanager_unavailable")
+                packages=[IMAGE,"ndk;"+NDK]
+                if not shutil.which("adb"):
+                    packages.append("platform-tools")
+                p=stable_sdk_install(sdk,packages,420)
+                report["publicSdkInstallExitCode"]=p.returncode
+                if p.returncode:
+                    raise Blocked("public_sdk_provision_failed")
+                if not shutil.which("adb"):
+                    raise Blocked("adb_unavailable_after_provision")
                 stage="compile_owned_probe"
-                clang=Path(os.environ["ANDROID_HOME"])/"ndk"/NDK/"toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android29-clang"
+                clang=sdk/"ndk"/NDK/"toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android29-clang"
                 exe=root/"black-net-udp"
                 run([clang,"-std=c11","-O2","-Wall","-Wextra","-Werror",
                      Path(__file__).with_name("udp_peer.c"),"-o",exe],timeout=60)
@@ -333,6 +397,14 @@ def main(path):
 
 def self_test():
     assert (36,5,0)>=MIN and (36,4,99)<MIN
+    assert parse_version("Android emulator version 36.5.0.0 (build_id 1)") == (36,5,0)
+    assert parse_version("INFO | Android emulator version 36.4.99.0") < MIN
+    try:
+        parse_version("unrecognized output")
+    except Blocked:
+        pass
+    else:
+        raise AssertionError("version recognition must fail closed")
     good={"sent":4,"validReceived":4,"invalidReceived":0,"sequenceMask":15,"ioErrors":0}
     assert exact_pass(counts(json.dumps(good)))
     assert not exact_pass(dict(good,validReceived=3))
