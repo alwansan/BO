@@ -10,7 +10,10 @@
       "black-coop-probe.yml"
     ],
     "change": "standalone read-only exact-counter candidate classifier and bounded pinned-XBE scan; synthetic x86 tests only; safe CI wiring",
-    "newCIStatus": "not yet verified",
+    "testedSourceHead": "6b1a9aec39f5a4537e1da12d1b6626d1263c4fde",
+    "newCIStatus": "2/2 expected safe push workflows completed success; all six focused frame counter tests passed",
+    "newCIRuns": [{"id":46586615678,"job":142433962031,"conclusion":"success"},{"id":46586615561,"job":142433961728,"conclusion":"success"}],
+    "focusedTestsPassed": 6,
     "originalBinaryInspected": false,
     "ownerAssetWorkflowDispatched": false,
     "oncePerFullFrameProven": false,

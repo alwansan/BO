@@ -1,5 +1,7 @@
 ## Chat Work66 — standalone frame counter writer candidate audit, 2026-12-01
 
+CI على 6b1a9aec39f5a4537e1da12d1b6626d1263c4fde: expected push 2/2 success فقط: [safe analyzer 46586615678/job142433962031](https://github.com/alwansan/BO/actions/runs/46586615678/job/142433962031) Ran6 tests, all ok including real objdump artificial XBE, classifications/overlap/hash/limits/privacy؛ [UDP 46586615561/job142433961728](https://github.com/alwansan/BO/actions/runs/46586615561/job/142433961728) success. لم يتم تشغيل الأصل، لا صاحب أصول، لا ordinal proof. التالي existing authorized private pinned XBE only; no dispatch.
+
 الأساس 642ab27db92b39483240989f406007654e1c3e47؛ [التسليم](sessions/2026-12-01_chat-work66-frame-counter-xref-audit.md). تم تدقيق 58 trigger؛ source الجديد يطابق safe probe-analysis/UDP فقط، أضيف اختبار synthetic explicit. Direct32 inc/add1/zero-store/read/other/ambiguous/overlap؛ bounded static candidates، pinned SHA1، no original ordinal/lifetime proof. CI الجديد غير مثبت؛ افحص actual runs. بعده فقط private pre-existing authorized XBE scanner، لا ISO/dispatch؛ تحقق writer/reset/wrap/thread/order وfull frame/lifetime. paired story_progress/V2 وabort-before125s تبقى، لا تغيير readiness/350ms أو AI/assets/save/POV/writer أو هاتف جزئي.
 
 ## Chat Work66 — CI closed, original frame count source lead, 2026-12-01
