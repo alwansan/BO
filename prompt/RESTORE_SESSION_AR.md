@@ -1,3 +1,11 @@
+## ابدأ هنا — Chat Work66: مراجعة الزوج الحقيقي وmilestones لكل دور، 2026-12-01
+
+- الفرع الوحيد alwansan/BO:experiment/black-coop؛ Business chat GPT-6.2 لا Work/Codex. الأساس dd17c64bbc274f81f99f043a755a0b7ba1d72d35؛ تحقق من HEAD الحي والفرق وCI. [التسليم الجديد](../memory/sessions/2026-12-01_chat-work66-paired-gap-milestones.md) ثم STATE/PLAN.
+- [job الزوج 46247006864](https://github.com/alwansan/BO/actions/runs/46247006864/job/141296309735) JSON الآمن يثبت الغرفة وStart؛ Work66 يثبت resources للطرفين؛ no individual READY/COMMIT/shared game proof. reason1/bucket4 >1s لكليهما؛ observer vs engine غير محسوم. corrected abort-before منفصل timeout/-9 JNI1..4/six bits دون TLS/abort؛ fixtureProgress القديمة pre-advance cap32. السابق 33e25ab3 CI115 وUDP success.
+- الجديد: integrated fixture positive milestones1..11 (9/10 بأي ترتيب) مستقلة عن cap؛ runner fixtureMilestones يحدد lastPositive/firstUnobserved لكل دور، 11 existing guard true غير ذري؛ no acceptance changes. تحقق CI الجديد والاختبارات المركزة، لا أصل نُفذ. [شروط runner](../coop/engine_lab/GUEST_PART_EXPERIMENT.md): عند مدخلات مأذونة وموجودة فقط fresh private classes + exact existing adapter/identity/source transition/ISO، ARM64 Termux JVM، new private output؛ abort-before125s ثم افحص milestones/fixtureProgress، لا retry أعمى أو abort-readback قبل تشخيص. V2 paired original ordinal/lifetime/teardown/reuse وP2/host action المستقل مفتوحة. لا 350ms/READY/COMMIT/guest writer/AI/assets/save/POV أو APK/ISO dispatch/هاتف جزئي.
+
+---
+
 ## ابدأ هنا — Chat Work66: تحديد آخر مرحلة مرصودة للـfixture، 2026-11-30
 
 **مرجع اختياري لاختبارات واجهة Android:** [Google Artemis](https://github.com/google/artemis) أداة للتحكم بواجهة جهاز أو محاكي Android موجود، وليست محاكياً. لفريق co-op والمختبر حرية تقييمها عند الحاجة لاستكشاف خطوات مثل إنشاء الغرفة، انضمام الضيف، وضغط Start. ليست اعتماداً مطلوباً أو بديلاً عن ADB والاختبارات القابلة للتكرار التي تقارن حالة المضيف والضيف وسجلّاتهما بعد Start. لا تغيّر شروط القبول أو توقف الشغل الحالي. لا إعداد أو تثبيت ضمن هذا التوثيق، ولا تُرسل لقطات خاصة أو أسراراً إلى مزوّد خارجي.

@@ -152,3 +152,50 @@ has the existing authorized inputs, compile the updated fixture in fresh private
 classes and perform the already prescribed bounded abort-before replay; examine
 fixtureProgress first, without extending the timeout or jumping to abort-readback.
 The historical local-seeded fixture still cannot prove an independent host action.
+
+## 2026-12-01 — Positive integrated fixture milestones, paired evidence review
+
+The old 32-change report is pre-advance and can be censored before a later phase.
+The integrated fixture now emits at most eleven fixed, one-time positive
+boundary rows (GUEST_PART_FIXTURE_MILESTONE step=N), separately from that cap:
+1 host HOSTING observed; 2 guest JOINED + host roster size two observed;
+3 host PREPARE request returned true and ticket captured; 4 exact guest ticket
+match; 5/6 host/guest stage observation returned true; 7/8 host/guest attest
+returned the expected 1/2; 9/10 first positive host/guest commit observation
+(either order); 11 existing advance guard evaluated true. 9/10 are separate,
+non-atomic observations, not a simultaneous commitment certificate.
+The runner reports lastPositive/firstUnobserved for each role, with invalid or
+ambiguous sequences rejected and older captures explicitly not-observed.
+An unobserved boundary is not a failed boundary; a hang, lost output or crash
+can suppress a row. No acceptance, timeout, fixture preparation/writes,
+or game state changes. These are the two RoomSession roles of a local integrated
+fixture, NOT two original Android processes, original scene lifetime, or
+independent host origin.
+
+Use the existing authorized ARM64 Android/Termux JVM namespace only. Rebuild
+the updated Java fixture and its matching RoomSession/TLS dependencies in a
+fresh private classes directory, with the already authorized exact integrated
+adapter library, test identity, original source-produced transition and owner
+ISO retained privately. Check the library is the existing Work62 integrated
+adapter, Java resolves in the same compatible namespace, the allowed library
+copy directory is writable, output is new/private, and all inputs/handling are
+explicitly authorized. Do not create substitute inputs or dispatch private
+workflows. Use the existing command above with --mode abort-before --seconds
+125; no APK/ISO build/dispatch. The ISO path is a previously authorized input
+to the established private engine replay, not permission to obtain an ISO or
+run it elsewhere. Review fixtureMilestones first, then fixtureProgress,
+integratedCheckpoints, sceneReadbacks and acceptance markers. If malformed,
+missing, or contradictory, classify unknown; do not retry blindly. If stage 3
+is reached but step 4 is unobserved, prioritize ticket delivery/match; if steps
+5..8 stop, inspect the exact first unobserved observe/attest boundary; if one
+commit is witnessed, investigate the other role before event delivery. If
+step 11 is seen but no TLS delivery, the next boundary is the existing
+prepare()/event receive path, not scene acceptance. These are investigation
+priorities, not causes. No abort-readback until diagnosis.
+
+For actual paired Android, use the already existing role-specific, same-process
+pre-Start/final V2 collector in dual_runner (not the fixture milestones).
+V2 gap/entry/post/faults/skips/boundaries/backing may narrow the observer vs
+engine gap, but complete original ordinal and lifetime/reuse evidence remain
+required; absence or a constant callback counter does not prove continuity.
+See [paired review](../../memory/sessions/2026-12-01_chat-work66-paired-gap-milestones.md).

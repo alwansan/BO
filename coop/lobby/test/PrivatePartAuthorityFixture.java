@@ -11,12 +11,24 @@ public final class PrivatePartAuthorityFixture {
  private int phase;
  private int abortAfterChecks;
  private int lastProgress=-1,progressReports;
+ private boolean integratedProgress;
+ private int progressMilestones;
+ // Positive boundaries of integrated advance() only, once each and independent
+ // of the change-report cap. No ticket values or original engine state exported.
+ private void milestone(int step){
+  if(!integratedProgress)return;
+  int bit=1<<(step-1);
+  if((progressMilestones&bit)!=0)return;
+  progressMilestones|=bit;
+  System.err.println("GUEST_PART_FIXTURE_MILESTONE step="+step);
+ }
  // Private lab diagnostics only: fixed state categories, never room identities,
  // addresses, certificates or sampled game data. No readiness is changed.
  private void reportProgress(){
   int hp=host.snapshot().phase.ordinal(),gp=guest.snapshot().phase.ordinal();
   int count=host.snapshot().roster==null?0:host.snapshot().roster.players.size();
   boolean hc=host.storyStatus().committed,gc=guest.storyStatus().committed;
+  if(phase==4){if(hc)milestone(9);if(gc)milestone(10);}
   int code=phase|(hp<<4)|(gp<<8)|(Math.min(count,4)<<12)|(hc?1<<16:0)|(gc?1<<17:0);
   if(code!=lastProgress&&progressReports<32){
    lastProgress=code;progressReports++;
@@ -43,7 +55,7 @@ public final class PrivatePartAuthorityFixture {
   SSLContext tls=cachedTls!=null?cachedTls:TlsRoomTest.host(identity);
   byte[] pin=cachedPin!=null?cachedPin:TlsRoomTest.fingerprint(identity);
   host.startHost(()->new RoomSession.HostIdentity(tls,pin),InetAddress.getLoopbackAddress(),0,"Host","Part");
-  if(System.getenv("BO_HEADLESS_PROP_INTEGRATED_ADAPTER")!=null){phase=1;return;}
+  if(System.getenv("BO_HEADLESS_PROP_INTEGRATED_ADAPTER")!=null){integratedProgress=true;phase=1;return;}
   until(()->host.snapshot().phase==RoomSession.Phase.HOSTING);
   guest.join("127.0.0.1:"+host.snapshot().port,host.snapshot().fingerprint,"Guest");
   until(()->guest.snapshot().phase==RoomSession.Phase.JOINED&&host.snapshot().roster.players.size()==2);
@@ -64,25 +76,34 @@ public final class PrivatePartAuthorityFixture {
   reportProgress();
   if(phase==1){
    if(host.snapshot().phase!=RoomSession.Phase.HOSTING)return false;
+   milestone(1); // host HOSTING observed before initiating guest join
    guest.join("127.0.0.1:"+host.snapshot().port,host.snapshot().fingerprint,"Guest");
    phase=2;return false;
   }
   if(phase==2){
    if(guest.snapshot().phase!=RoomSession.Phase.JOINED||host.snapshot().roster.players.size()!=2)return false;
+   milestone(2); // guest JOINED and host roster size two observed
    require(host.bindStoryGameThread()&&guest.bindStoryGameThread());
    require(host.requestTwoPhoneFirstStageFromLobby());
-   ticket=host.storyStatus().ticket;phase=3;return false;
+   ticket=host.storyStatus().ticket;milestone(3);phase=3;return false;
   }
   if(phase==3){
    if(!ticket.same(guest.storyStatus().ticket))return false;
+   milestone(4); // guest exact ticket match, not an Android scene chronology proof
    require(host.observeOriginalStageIdentityFromGameThread(1,0,1));
+   milestone(5);
    require(guest.observeOriginalStageIdentityFromGameThread(1,0,1));
+   milestone(6);
    require(host.attestOriginalRunningSceneFromGameThread(1,0,1,0,0,0,0,0)==1);
+   milestone(7); // host attest returned the expected result
    require(guest.attestOriginalRunningSceneFromGameThread(1,0,1,ticket.sceneEpoch,
     (int)ticket.rosterRevision,(int)(ticket.token>>>32),(int)ticket.token,2)==2);
+   milestone(8); // guest attest returned the expected result
    phase=4;return false;
   }
-  return phase==4&&host.storyStatus().committed&&guest.storyStatus().committed;
+  boolean complete=phase==4&&host.storyStatus().committed&&guest.storyStatus().committed;
+  if(complete){milestone(9);milestone(10);milestone(11);}
+  return complete;
  }
  /** Historical local-seeded positive/abort control only. The native caller's
   * guest part values become a synthetic host event; this is NOT independent

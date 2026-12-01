@@ -1,4 +1,20 @@
 {
+  "latestChatPairedGapMilestones": {
+    "date": "2026-12-01",
+    "base": "dd17c64bbc274f81f99f043a755a0b7ba1d72d35",
+    "document": "memory/sessions/2026-12-01_chat-work66-paired-gap-milestones.md",
+    "previousTestedHead": "33e25ab3a6fa0699c81169e1d8a221561e5bc90b",
+    "previousHarnessTests": 115,
+    "pairedRun": 46247006864,
+    "pairedScope": "room/Start/resources; no individual READY/COMMIT or shared gameplay proof",
+    "gapClassification": "both observed gaps >1s; observer vs engine unknown",
+    "change": "bounded one-time integrated fixture positive milestones, role-specific lastPositive/firstUnobserved independent of progress cap; acceptance unchanged",
+    "newCIStatus": "pending verification",
+    "originalInputsExecuted": false,
+    "ownerAssetWorkflowDispatched": false,
+    "originalGuestWriterEnabled": false,
+    "next": "verify new targeted tests/CI; authorized bounded abort-before with updated private fixture classes then classify actual last milestones; paired original V2/ordinal/lifetime and P2 remain"
+  },
   "latestChatGuestPartProgressSummary": {
     "date": "2026-11-30",
     "base": "5190b587596e93f2fa7a1f0f3eaf7146df8cc9d6",

@@ -1,3 +1,7 @@
+## Chat Work66 — paired evidence and fixture positive milestones, 2026-12-01
+
+الأساس dd17c64bbc274f81f99f043a755a0b7ba1d72d35؛ [مراجعة الزوج وحدود الدليل](sessions/2026-12-01_chat-work66-paired-gap-milestones.md). job46247006864/141296309735 safe summary: room/Start/resources فقط، host_commit_witnessed_both_devices=false ليس نفي الفردين؛ كلاهما >1s ولا فصل observer/stall. السابق 33e25ab3 CI115 + UDP success. جديد: integrated fixture milestones1..11 (9/10 independent) بعد positive boundaries، separate عن cap32، runner lastPositive/firstUnobserved لكل طرف؛ لا قبول أو تغير مهلة. CI الجديد يحتاج التحقق. ثم عند مدخلات أصلية مأذونة فقط fresh private classes + existing adapter/identity/transition/ISO، abort-before125s وفق GUEST_PART_EXPERIMENT، لا تكرار أعمى. V2 paired original ordinal/lifetime/P2 وhost action مستقل تبقى؛ no phone partial/asset dispatch/AI/save/POV/writer/READY changes.
+
 ## Chat Work66 — تقرير مراحل انتظار fixture، 2026-11-30
 
 CI على 64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2: 46476185849/46476185981/46476185962/46476185893 completed success. job142050871940 سجل ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS؛ job142050871953 جمع7 وحدات بالوضعين. source/fixtures فقط.

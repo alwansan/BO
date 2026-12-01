@@ -96,6 +96,46 @@ class GuestPartRuntimeTest(unittest.TestCase):
         self.assertTrue(runtime.summarize(markers+"\n"+first+" private", 0,
                                           "abort-before")["passed"])
 
+    def test_fixture_milestones_survive_cap_and_keep_roles_independent(self):
+        def markers(steps):
+            return "\n".join("GUEST_PART_FIXTURE_MILESTONE step=" + str(n) for n in steps)
+
+        first = "GUEST_PART_FIXTURE_PROGRESS phase=1 host=2 guest=0 count=1 hostCommit=0 guestCommit=0"
+        capped = "\n".join([first, first.replace("count=1", "count=2")] * 16)
+        report = runtime.summarize(capped + "\n" + markers([1, 2, 3]), -9, "abort-before")
+        self.assertTrue(report["fixtureProgress"]["capReached"])
+        m = report["fixtureMilestones"]
+        self.assertEqual(m["host"]["lastPositive"], "host-prepare-request-returned")
+        self.assertEqual(m["guest"]["firstUnobserved"], "guest-exact-ticket-match")
+        report = runtime.summarize(capped + "\n" + markers([*range(1, 9), 10]), -9, "abort-before")
+        m = report["fixtureMilestones"]
+        self.assertEqual(m["host"]["firstUnobserved"], "host-commit-observed")
+        self.assertEqual(m["guest"]["lastPositive"], "guest-commit-observed")
+        self.assertFalse(m["advanceGuardObserved"])
+        self.assertFalse(report["passed"])
+        self.assertFalse(m["rootCauseProven"])
+        m = runtime.fixture_milestones(markers([*range(1, 9), 10, 9, 11]))
+        self.assertTrue(m["advanceGuardObserved"])
+        self.assertIsNone(m["host"]["firstUnobserved"])
+        self.assertIsNone(m["guest"]["firstUnobserved"])
+
+    def test_fixture_milestones_fail_closed_and_do_not_change_acceptance(self):
+        first = "GUEST_PART_FIXTURE_MILESTONE step=1"
+        self.assertEqual(runtime.fixture_milestones(""), {"status": "not-observed"})
+        for text in (first + " private data", first.replace("=1", "=12"),
+                     first.replace("=1", "=2"), first + "\n" + first,
+                     first + "\n" + first.replace("=1", "=3"),
+                     "\n".join(first.replace("=1", "=" + str(n))
+                               for n in [*range(1, 9), 9, 11])):
+            with self.subTest():
+                self.assertEqual(runtime.fixture_milestones(text), {"status": "invalid-or-ambiguous"})
+        accepted = self.text("PROP_LIVE_JNI_TLS_EVENT_DELIVERED",
+                             "INTEGRATED_ABORT_BEFORE_WRITE_VERIFIED")
+        report = runtime.summarize(accepted + "\n" + first + " private data", 0, "abort-before")
+        self.assertTrue(report["passed"])
+        self.assertEqual(report["fixtureMilestones"], {"status": "invalid-or-ambiguous"})
+        self.assertFalse(report["twoDeviceSharedWorldVerified"])
+
     def test_clean_environment_and_same_private_transition(self):
         args = argparse.Namespace(classes=Path("classes"), identity=Path("identity"),
                                   transition=Path("transition"), mode="abort-readback")
