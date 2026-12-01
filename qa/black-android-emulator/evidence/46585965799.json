@@ -1,0 +1,58 @@
+{
+  "run": 46585965799,
+  "job": 142431810488,
+  "sourceRevision": "7a1f94312cffa892af442dc8f5fe8f0eeb3c6e50",
+  "runnerImage": "ubuntu-24.04",
+  "runnerImageVersion": "20261122.23.1",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_same_runner_udp_wlan0",
+    "run": "46585965799",
+    "sourceRevision": "7a1f94312cffa892af442dc8f5fe8f0eeb3c6e50",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "directWlanUdpVerified": false,
+    "legacyControlVerified": false,
+    "probeCompleted": false,
+    "initialToolsAvailable": {
+      "emulator": false,
+      "sdkmanager": true,
+      "avdmanager": true,
+      "adb": true
+    },
+    "emulatorProvisionAttempted": true,
+    "initialEmulatorVersion": null,
+    "stableProvisionExitCode": 0,
+    "toolsAfterProvision": {
+      "emulator": true,
+      "sdkmanager": true,
+      "avdmanager": true,
+      "adb": true
+    },
+    "provisionedVersionDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "versionExitCode": 127,
+      "versionErrorCategory": "missing_runtime_library",
+      "runtimeBannerVersion": null,
+      "loaderChecks": {
+        "launcher": {
+          "available": true,
+          "exitCode": 0,
+          "missingLibraryCount": 0
+        },
+        "qemu": {
+          "available": true,
+          "exitCode": 0,
+          "missingLibraryCount": 24
+        }
+      }
+    },
+    "failureStage": "provisioned_emulator_version",
+    "outcome": "emulator_version_command_failed_with_diagnostic"
+  }
+}
