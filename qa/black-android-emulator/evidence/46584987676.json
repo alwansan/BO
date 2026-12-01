@@ -1,0 +1,38 @@
+{
+  "run": 46584987676,
+  "job": 142428571968,
+  "sourceRevision": "7a4b347524760e6e6f00c7cb3cfcaef6f3a75235",
+  "runnerImage": "ubuntu-26.04",
+  "runnerImageVersion": "20261122.9.1",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_same_runner_udp_wlan0",
+    "run": "46584987676",
+    "sourceRevision": "7a4b347524760e6e6f00c7cb3cfcaef6f3a75235",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "directWlanUdpVerified": false,
+    "legacyControlVerified": false,
+    "probeCompleted": false,
+    "initialToolsAvailable": {
+      "emulator": false,
+      "sdkmanager": true,
+      "avdmanager": true,
+      "adb": true
+    },
+    "emulatorProvisionAttempted": true,
+    "initialEmulatorVersion": null,
+    "stableProvisionExitCode": 0,
+    "toolsAfterProvision": {
+      "emulator": true,
+      "sdkmanager": true,
+      "avdmanager": true,
+      "adb": true
+    },
+    "failureStage": "provisioned_emulator_version",
+    "outcome": "emulator_version_command_failed"
+  }
+}

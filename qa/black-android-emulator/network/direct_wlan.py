@@ -64,11 +64,79 @@ def parse_version(text):
         raise Blocked("emulator_version_unrecognized")
     return tuple(map(int,m.groups()))
 
-def version():
-    p=run(["emulator","-version"],timeout=20,check=False)
+def version_failure_category(text):
+    t=text.lower()
+    if "error while loading shared libraries" in t or "cannot open shared object file" in t:
+        return "missing_runtime_library"
+    if "glibc_" in t and "not found" in t:
+        return "runtime_glibc_version_mismatch"
+    if "exec format error" in t or "cannot execute binary file" in t:
+        return "binary_architecture_or_format"
+    if "permission denied" in t:
+        return "runtime_permission_denied"
+    if "qt platform plugin" in t or "could not connect to display" in t:
+        return "display_or_qt_initialization"
+    if "no avd specified" in t or "missing avd name" in t or "please specify an avd" in t:
+        return "avd_required_for_command"
+    return "unclassified"
+
+def version(sdk,diagnostic):
+    executable=shutil.which("emulator")
+    if not executable:
+        raise Blocked("emulator_not_discoverable")
+    binary=Path(executable).resolve()
+    diagnostic["sdkLauncherSelected"]=binary==(sdk/"emulator"/"emulator").resolve()
+    if not diagnostic["sdkLauncherSelected"]:
+        raise Blocked("emulator_not_from_selected_sdk")
+    with binary.open("rb") as f:
+        h=f.read(64)
+    diagnostic["launcherElfMachine"]=(int.from_bytes(h[18:20],"little")
+         if len(h)>=20 and h[:6]==b"\x7fELF\x02\x01" else None)
+    revision=None
+    props=sdk/"emulator"/"source.properties"
+    if props.is_file():
+        m=re.search(r"(?m)^Pkg\.Revision\s*=\s*(\d+)\.(\d+)\.(\d+)(?:\.\d+)?\s*$",
+                    props.read_text(errors="replace"))
+        if m: revision=tuple(map(int,m.groups()))
+    diagnostic["sdkPackageVersion"]=".".join(map(str,revision)) if revision else None
+    p=run([binary,"-version"],timeout=25,check=False)
+    output=p.stdout+"\n"+p.stderr
+    diagnostic["versionExitCode"]=p.returncode
+    diagnostic["versionErrorCategory"]=version_failure_category(output)
+    diagnostic["runtimeBannerVersion"]=None
+    try:
+        banner=parse_version(output)
+        diagnostic["runtimeBannerVersion"]=".".join(map(str,banner))
+    except Blocked:
+        banner=None
     if p.returncode!=0:
-        raise Blocked("emulator_version_command_failed")
-    return parse_version(p.stdout+p.stderr)
+        # Read-only loader diagnosis of the trusted, installed SDK binaries.
+        # Never emit raw paths, library names, or process output.
+        checks={}
+        qemu=sdk/"emulator"/"qemu"/"linux-x86_64"/"qemu-system-x86_64"
+        for label,exe in (("launcher",binary),("qemu",qemu)):
+            if not exe.is_file() or not shutil.which("ldd"):
+                checks[label]={"available":False}
+                continue
+            dep=run(["ldd",exe],timeout=15,check=False)
+            checks[label]={"available":True,"exitCode":dep.returncode,
+                           "missingLibraryCount":len(re.findall(r"=>\s+not found\b",dep.stdout+"\n"+dep.stderr))}
+        diagnostic["loaderChecks"]=checks
+        if banner is None or revision!=banner or diagnostic["versionErrorCategory"] not in ("unclassified","avd_required_for_command"):
+            raise Blocked("emulator_version_command_failed_with_diagnostic")
+        if any(x.get("missingLibraryCount",0)>0 for x in checks.values()):
+            raise Blocked("emulator_runtime_dependencies_missing")
+        # A nonzero informational command cannot by itself verify the version.
+        # Permit a bounded actual boot attempt only with matching SDK metadata
+        # and banner, and require exact boot-process banner on each AVD.
+        diagnostic["requiresBootBannerConfirmation"]=True
+    elif banner is None:
+        raise Blocked("emulator_version_unrecognized")
+    else:
+        diagnostic["requiresBootBannerConfirmation"]=False
+    if revision is not None and banner!=revision:
+        raise Blocked("emulator_banner_package_version_mismatch")
+    return banner
 
 def clean_host_ports():
     p=run(["ss","-H","-lnut"])
@@ -186,7 +254,7 @@ def stop_pair(procs):
             p.kill()
             p.wait()
 
-def phase(mode,root,exe):
+def phase(mode,root,exe,expected_version,require_boot_banner):
     result={"mode":mode,"bootedBoth":False,"roles":{},"directPacketsAttempted":False,
             "bothDirectionsPassed":False,"noPortMappingsBefore":False,"noPortMappingsAfter":False}
     procs={}
@@ -217,6 +285,22 @@ def phase(mode,root,exe):
         if {l.split()[0] for l in devices if l.endswith("\tdevice")}!=set(SERIALS.values()):
             raise Blocked("pair_serials_not_confirmed")
         result["bootedBoth"]=True
+        stage="boot_runtime_version"
+        result["bootRuntimeVersions"]={}
+        for role in SERIALS:
+            with (root/(mode+"-"+role+".log")).open("rb") as f:
+                output=f.read(262144).decode("utf-8",errors="replace")
+            try:
+                detected=parse_version(output)
+            except Blocked:
+                detected=None
+            result["bootRuntimeVersions"][role]=".".join(map(str,detected)) if detected else None
+            if detected is not None and detected!=expected_version:
+                raise Blocked("boot_runtime_version_mismatch")
+            if detected is None and require_boot_banner:
+                raise Blocked("required_boot_runtime_version_missing")
+        result["bootRuntimeVersionConfirmed"]=all(
+            v==".".join(map(str,expected_version)) for v in result["bootRuntimeVersions"].values())
         stage="abi"
         for role,serial in SERIALS.items():
             abi=adb(serial,"shell","getprop","ro.product.cpu.abi").stdout.strip()
@@ -299,7 +383,8 @@ def main(path):
             v=None
             if initial["emulator"]:
                 stage="initial_emulator_version"
-                v=version()
+                report["initialVersionDiagnostic"]={}
+                v=version(sdk,report["initialVersionDiagnostic"])
                 report["initialEmulatorVersion"]=".".join(map(str,v))
             else:
                 report["initialEmulatorVersion"]=None
@@ -321,9 +406,13 @@ def main(path):
                     report["versionAtLeast36_5"]=False
                     raise Blocked("emulator_unavailable_after_stable_provision")
                 stage="provisioned_emulator_version"
-                v=version()
+                report["provisionedVersionDiagnostic"]={}
+                v=version(sdk,report["provisionedVersionDiagnostic"])
             report["emulatorVersion"]=".".join(map(str,v))
             report["versionAtLeast36_5"]=v>=MIN
+            diag=report.get("provisionedVersionDiagnostic",report.get("initialVersionDiagnostic",{}))
+            require_boot_banner=diag.get("requiresBootBannerConfirmation",False)
+            report["runtimeVersionCommandSucceeded"]=diag.get("versionExitCode")==0
             report["toolsAfterProvision"]=installed_tools()
             if v<MIN:
                 report.update(outcome="blocked_emulator_version_below_36_5",probeCompleted=True)
@@ -358,7 +447,7 @@ def main(path):
                     raise Blocked("diagnostic_elf_not_x86_64")
                 run(["adb","start-server"])
                 stage="shared_wifi"
-                direct=phase("shared",root,exe)
+                direct=phase("shared",root,exe,v,require_boot_banner)
                 report["shared"]=direct
                 report["directWlanUdpVerified"]=all(direct.get(k) is True for k in
                     ("bootedBoth","distinctOwnedWlanAddresses","bothDirectWlanRoutes",
@@ -367,7 +456,7 @@ def main(path):
                 # boot a second identical pair merely to repeat a failed probe.
                 if report["directWlanUdpVerified"]:
                     stage="legacy_control"
-                    legacy=phase("legacy",root,exe)
+                    legacy=phase("legacy",root,exe,v,require_boot_banner)
                     report["legacy"]=legacy
                     no_path=legacy.get("outcome") in ("wlan_addresses_not_distinct_or_missing",
                                                      "direct_wlan_routes_not_confirmed")
@@ -397,6 +486,10 @@ def main(path):
 
 def self_test():
     assert (36,5,0)>=MIN and (36,4,99)<MIN
+    assert version_failure_category("error while loading shared libraries: libtest.so")=="missing_runtime_library"
+    assert version_failure_category("Exec format error")=="binary_architecture_or_format"
+    assert version_failure_category("No AVD specified")=="avd_required_for_command"
+    assert version_failure_category("GLIBC_2.39 not found")=="runtime_glibc_version_mismatch"
     assert parse_version("Android emulator version 36.5.0.0 (build_id 1)") == (36,5,0)
     assert parse_version("INFO | Android emulator version 36.4.99.0") < MIN
     try:
