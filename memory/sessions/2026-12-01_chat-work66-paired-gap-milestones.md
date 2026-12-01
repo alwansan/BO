@@ -21,3 +21,6 @@ PrivatePartAuthorityFixture integrated advance only: 11 positive milestones one-
 
 ## تحقق
 تغيير مصدر/تشخيص خاص وذاكرة فقط، لا مدخلات أصلية. CI الجديد غير مثبت لحظة كتابة هذا التسليم؛ تحقق من head/Actions والفحوص الجديدة قبل اعتبارها ناجحة. لا إعادة الاختبار الاصطناعي القديم يدوياً أو dispatch workflow خاص.
+
+## تحقق محلي بعد نشر المصدر
+تحقق محلي محدود: اختبارا milestones الجديدان 2/2 PASS على Python runner blob 3f116a492a7de0bbe391712f1294ed759013e4ed المطابق GitHub عند 450acb7ec71f6d0e82fe87d2d7ec744459745e1d؛ نسخ طريقتي الاختبار الجديدتين فقط من الملف المنشور، لا إعادة 115 ولا تشغيل أصل. لم يُتحقق من Java compile/CI الجديد بعد؛ combined statuses وPR-filtered workflow query فارغان ولا يثبتان حالة push CI.

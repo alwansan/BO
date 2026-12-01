@@ -1,5 +1,7 @@
 ## Chat Work66 — paired evidence and fixture positive milestones, 2026-12-01
 
+تحقق محلي محدود: اختبارا milestones الجديدان 2/2 PASS على Python runner blob 3f116a492a7de0bbe391712f1294ed759013e4ed المطابق GitHub عند 450acb7ec71f6d0e82fe87d2d7ec744459745e1d؛ نسخ طريقتي الاختبار الجديدتين فقط من الملف المنشور، لا إعادة 115 ولا تشغيل أصل. لم يُتحقق من Java compile/CI الجديد بعد؛ combined statuses وPR-filtered workflow query فارغان ولا يثبتان حالة push CI.
+
 الأساس dd17c64bbc274f81f99f043a755a0b7ba1d72d35؛ [مراجعة الزوج وحدود الدليل](sessions/2026-12-01_chat-work66-paired-gap-milestones.md). job46247006864/141296309735 safe summary: room/Start/resources فقط، host_commit_witnessed_both_devices=false ليس نفي الفردين؛ كلاهما >1s ولا فصل observer/stall. السابق 33e25ab3 CI115 + UDP success. جديد: integrated fixture milestones1..11 (9/10 independent) بعد positive boundaries، separate عن cap32، runner lastPositive/firstUnobserved لكل طرف؛ لا قبول أو تغير مهلة. CI الجديد يحتاج التحقق. ثم عند مدخلات أصلية مأذونة فقط fresh private classes + existing adapter/identity/transition/ISO، abort-before125s وفق GUEST_PART_EXPERIMENT، لا تكرار أعمى. V2 paired original ordinal/lifetime/P2 وhost action مستقل تبقى؛ no phone partial/asset dispatch/AI/save/POV/writer/READY changes.
 
 ## Chat Work66 — تقرير مراحل انتظار fixture، 2026-11-30
