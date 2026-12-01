@@ -10,8 +10,17 @@
     "referenceImage": "ubuntu-24.04",
     "newRunner": "ubuntu-24.04",
     "testedSourceHead": "8e131a19b3baa0ed8389218999f26b1d87ef1f7b",
-    "newCIStatus": "in_progress; setup and Python fixture/guard test/KVM access preparation step success; actual dependency/version/KVM/boot/TCP/collector aggregate not yet available",
-    "newCIRuns": [{"id":46682030833,"job":142765719615,"status":"in_progress","conclusion":null}],
+    "newCIStatus": "completed success; scoped libpulse repair, emulator version/KVM, two boots, actual synthetic TCP, independent progress, actual V2 and story collector, restart rejection; six guard tests passed",
+    "newCIRuns": [{"id":46682030833,"job":142765719615,"status":"completed","conclusion":"success","artifact":15507805494}],
+    "safeEvidence": "memory/evidence/CHAT_SYNTHETIC_PAIRED_COLLECTOR_46682030833_2026-12-01.json",
+    "guardTestsPassed": 6,
+    "integratedSyntheticPairPassed": true,
+    "sameRunSyntheticTcpVerified": true,
+    "actualAndroidJournalTested": true,
+    "v2CollectorVerified": true,
+    "storyCollectorVerified": true,
+    "guestRestartRejected": true,
+    "newOriginalV2ApkFound": false,
     "expectedPushWorkflows": 1,
     "repairScope": "exact repo/ref/workflow/job hosted Linux Ubuntu24.04, successful ldd missing only, one normal apt update/install, ldd resolution/version/KVM",
     "generalGuardChanged": false,
@@ -19,7 +28,7 @@
     "ownerWorkflowDispatched": false,
     "actualEngineContinuityVerified": false,
     "sharedGameplayVerified": false,
-    "next": "verify one new fixture CI job and phase aggregate, stop at specific failure without unchanged retry; original V2 APK admission separate"
+    "next": "close synthetic integration without repeating; source-bound owner-authorized V2-bearing original APK admission remains missing, existing paired loopback path only when authorized; preserve original ordinal/lifetime and P2/abort-before separate"
   },
   "latestChatSupervisorySyntheticPairCollector": {
     "date": "2026-12-01",
