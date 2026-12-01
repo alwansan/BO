@@ -1,5 +1,7 @@
 ## Chat supervisory — single job-scoped dependency repair, 2026-12-01
 
+One push CI [46682030833/job142765719615](https://github.com/alwansan/BO/actions/runs/46682030833/job/142765719615) on 8e131a19b3baa0ed8389218999f26b1d87ef1f7b: in_progress; both checkouts, Java setup and Python fixture/guard tests/KVM access preparation step success. Main integrated step still running; actual libpulse resolution/version/KVM/boot/TCP/V2/story/restart not yet verified. Do not launch another run; read this run's bounded aggregate when complete.
+
 الأساس 5c140c802504c2253dcda3b01b523f6851e6ed16؛ [التسليم](sessions/2026-12-01_chat-supervisory-synthetic-pair-collector.md). Owner authorizes exact conditional libpulse0 repair for isolated integrated-pair. Failed Ubuntu26.04 vs successful Ubuntu24.04. Pin only this job to Ubuntu24.04, exact env guard, ldd missing only one normal apt update/install, ldd resolved, emulator version and KVM required; no policy/QA guard change. Six new mocked guard tests and separate boot/TCP/progress/V2/story/restart phase evidence. One CI attempt pending; no UDP repeat or owner APK/ISO/dispatch; no production gates.
 
 ## Chat supervisory — actual same-run owned synthetic pair experiment, 2026-12-01

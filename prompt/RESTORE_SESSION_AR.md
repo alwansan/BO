@@ -1,5 +1,7 @@
 ## ابدأ هنا — تدخل إشرافي: إصلاح اعتماد المحاكي للـfixture وحده، 2026-12-01
 
+One push CI [46682030833/job142765719615](https://github.com/alwansan/BO/actions/runs/46682030833/job/142765719615) on 8e131a19b3baa0ed8389218999f26b1d87ef1f7b: in_progress; both checkouts, Java setup and Python fixture/guard tests/KVM access preparation step success. Main integrated step still running; actual libpulse resolution/version/KVM/boot/TCP/V2/story/restart not yet verified. Do not launch another run; read this run's bounded aggregate when complete.
+
 - alwansan/BO:experiment/black-coop فقط؛ الأساس 5c140c802504c2253dcda3b01b523f6851e6ed16، تحقق HEAD والفرق وActions. [التسليم](../memory/sessions/2026-12-01_chat-supervisory-synthetic-pair-collector.md) ثم STATE/PLAN. تفويض جديد: conditional libpulse0 الرسمي فقط لهذا الـjob الصناعي المؤقت؛ لا تغيير حارس QA العام. Failed 46677815825 Ubuntu26.04 vs success46672207660 Ubuntu24.04؛ pin integrated-pair Ubuntu24.04، exact env/job/ref guard، ldd missing -> one apt update/install then ldd resolved; resolved -> no install؛ أي رفض توقف. تحقق emulator version/KVM before boot؛ phase positives boot/TCP/progress/V2/story/restart. 6 mocked guard tests؛ CI الجديد غير مثبت. لا إعادة بلا سبب، لا UDP ولا private APK/ISO/workflow ولا READY/COMMIT/350ms/writer/AI/assets/save/POV. original V2 APK يبقى منفصلاً. لا هاتف جزئي.
 
 ---
