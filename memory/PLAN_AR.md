@@ -1,5 +1,7 @@
 ## Chat Work66 — actual pair role journal checklist, 2026-12-01
 
+CI المصدر d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343558 in_progress/pending؛ 46584343597 in_progress/pending؛ 46584343515 completed/success. لا ادعاء نجاح الفحوص الجديدة أو التشغيل الحقيقي دون قراءة job logs.
+
 CI على 450acb7ec71f6d0e82fe87d2d7ec744459745e1d: 46583366092/46583366024/46583366086/46583366184/46583366099 completed success (push 5/5). Job142423183982: test_fixture_milestones_fail_closed_and_do_not_change_acceptance وtest_fixture_milestones_survive_cap_and_keep_roles_independent ok؛ Ran117 tests. Job142423184331 strict Java8 core + Java17 all test *.java compile success؛ job142423183998 ROOM_NET_JAVA_PASS وREAL_JNI_TLS_PART_AUTHORITY_PASS modes0..8 وHOST_SOURCE_TO_GUEST/INDEPENDENT_FIXTURE_PRESTATE/ALL_PASS synthetic فقط. لا original engine.
 الجديد: [التسليم](sessions/2026-12-01_chat-work66-real-pair-story-checklist.md)، story_progress لكل دور من journal موجود، bounded capture within identity bracket + unique pre-Start anchor، no forced event order أو absence inference. تحقق CI الجديد، ثم عند paired original مأذون اقرأ role checklist + V2 gap fields؛ لا READY/COMMIT/350ms أو writer/AI/assets/save/POV changes، لا هاتف جزئي أو dispatch يدوي. abort-before125s المستقل يبقى كما هو.
 

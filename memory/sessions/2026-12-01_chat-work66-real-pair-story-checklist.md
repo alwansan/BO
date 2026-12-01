@@ -12,3 +12,6 @@ fixtureMilestones يخص RoomSession دورين في JVM واحد، لا زوج 
 
 ## الخطوة القابلة للقياس
 عند زوج أصل مأذون عبر المسار الموجود فقط، اقرأ story_progress.host/guest مع scene_gap_diagnostic لكل دور. إذا PREPARE مضيف مرصود ولا guest PREPARE: تحقق نقل/مطابقة التذكرة؛ إذا local scene غير مرصودة مع V2 gap/skips فافحص ordinal/lifetime/teardown/reuse، لا استنتاج observer vs stall من غياب marker؛ إذا host local READY مقابل peer READY/guest ready queue/send: حدد حد النقل المرصود، لا تعتبر queue إرسالاً أو إرسالاً قبولاً. إذا COMMIT لكليهما مرصود: يبقى إثبات نفس تذكرة المشهد وعمره والجسم/التحكم/التفاعل/progress، لا gameplay claim. إذا reset/drop/anchor unavailable فلا تعوض بنجاح job أو retry أعمى. مسار abort-before125s المحلي المأذون يبقى كما في GUEST_PART_EXPERIMENT مع fixtureMilestones؛ لا خلط مع الزوج. P2 actual census/retirement وhost action مستقل لاحقاً. لا انتظار للمختبر الاختياري ولا dispatch يدوي أو أصول خاصة.
+
+## CI المصدر المنشور
+CI المصدر d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343558 in_progress/pending؛ 46584343597 in_progress/pending؛ 46584343515 completed/success. لا ادعاء نجاح الفحوص الجديدة أو التشغيل الحقيقي دون قراءة job logs.
