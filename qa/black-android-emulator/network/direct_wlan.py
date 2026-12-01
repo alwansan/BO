@@ -80,7 +80,85 @@ def version_failure_category(text):
         return "avd_required_for_command"
     return "unclassified"
 
-def version(sdk,diagnostic):
+def libpulse_status(text,exit_code):
+    # Exact soname only: libpulse-simple.so.0, other libraries, or an
+    # unsuccessful dependency query cannot authorize a package installation.
+    if exit_code!=0:
+        return "query_failed"
+    matches=re.findall(r"(?m)^\s*libpulse\.so\.0[ \t]*=>[ \t]*(.+?)[ \t]*$",text)
+    if not matches:
+        return "not_listed"
+    if all(x.strip()=="not found" for x in matches):
+        return "missing"
+    if all(re.fullmatch(r"/\S+[ \t]+\(0x[0-9a-fA-F]+\)",x.strip()) for x in matches):
+        return "resolved"
+    return "ambiguous"
+
+def libpulse_dependency(sdk):
+    qemu=sdk/"emulator"/"qemu"/"linux-x86_64"/"qemu-system-x86_64"
+    if not qemu.is_file() or not os.access(qemu,os.X_OK):
+        return {"status":"qemu_unavailable"}
+    if not shutil.which("ldd"):
+        return {"status":"ldd_unavailable"}
+    try:
+        p=run(["ldd",qemu],timeout=20,check=False)
+    except (OSError,subprocess.TimeoutExpired) as e:
+        return {"status":"query_error","errorType":type(e).__name__}
+    return {"status":libpulse_status(p.stdout+"\n"+p.stderr,p.returncode),
+            "lddExitCode":p.returncode}
+
+def hosted_repair_allowed():
+    # The owner authorized system-package changes only on the disposable
+    # GitHub-hosted Ubuntu 24.04 runner for this exact isolated branch.
+    return (os.environ.get("GITHUB_ACTIONS")=="true" and
+            os.environ.get("RUNNER_ENVIRONMENT")=="github-hosted" and
+            os.environ.get("RUNNER_OS")=="Linux" and
+            os.environ.get("GITHUB_REF")=="refs/heads/qa/black-android-emulator")
+
+def libpulse_preflight(sdk,repair,diagnostic,*,probe=libpulse_dependency,
+                       command=run,allowed=hosted_repair_allowed):
+    check={"before":probe(sdk),"after":None,"outcome":"not_attempted"}
+    diagnostic["libpulseCheck"]=check
+    if check["before"]["status"]!="missing":
+        check["outcome"]="exact_dependency_not_proven_missing"
+        # A previous successful repair may precede an authorized SDK update.
+        # It remains usable only if the current SDK's dependency is resolved.
+        repair["verified"]=bool(repair["verified"] and check["before"]["status"]=="resolved")
+        return
+    repair["verified"]=False
+    if repair["attempted"]:
+        check["outcome"]="single_repair_budget_exhausted"
+        return
+    if not allowed():
+        check["outcome"]="repair_not_authorized_in_this_environment"
+        return
+    # Consume the one attempt before any apt call, including a failed update.
+    repair["attempted"]=True
+    check["outcome"]="apt_update_started"
+    try:
+        p=command(["sudo","-n","apt-get","update","-qq"],timeout=180,check=False)
+        check["aptUpdateExitCode"]=p.returncode
+        if p.returncode==0:
+            check["outcome"]="apt_install_started"
+            repair["installAttempted"]=True
+            p=command(["sudo","-n","apt-get","install","-y","--no-install-recommends","libpulse0"],
+                      timeout=180,check=False)
+            check["aptInstallExitCode"]=p.returncode
+        else:
+            check["outcome"]="apt_update_failed"
+    except (OSError,subprocess.TimeoutExpired) as e:
+        check["outcome"]="apt_command_failed"
+        check["aptErrorType"]=type(e).__name__
+    check["after"]=probe(sdk)
+    repair["verified"]=(check.get("aptUpdateExitCode")==0 and
+                        check.get("aptInstallExitCode")==0 and
+                        check["after"]["status"]=="resolved")
+    if repair["verified"]:
+        check["outcome"]="libpulse_repair_verified"
+    elif check.get("aptInstallExitCode") is not None:
+        check["outcome"]="libpulse_install_or_resolution_failed"
+
+def version(sdk,diagnostic,repair):
     executable=shutil.which("emulator")
     if not executable:
         raise Blocked("emulator_not_discoverable")
@@ -99,10 +177,16 @@ def version(sdk,diagnostic):
                     props.read_text(errors="replace"))
         if m: revision=tuple(map(int,m.groups()))
     diagnostic["sdkPackageVersion"]=".".join(map(str,revision)) if revision else None
+    # Always check the exact dependency before the version command.
+    # Even an unsuccessful repair is followed by this one bounded version
+    # observation, but never by an AVD/network attempt on a failed result.
+    libpulse_preflight(sdk,repair,diagnostic)
     p=run([binary,"-version"],timeout=25,check=False)
     output=p.stdout+"\n"+p.stderr
     diagnostic["versionExitCode"]=p.returncode
     diagnostic["versionErrorCategory"]=version_failure_category(output)
+    diagnostic["versionErrorMentionsLibpulse"]=bool(re.search(
+        r"error while loading shared libraries:[ \t]*libpulse\.so\.0(?:[:\s]|$)",output,re.I))
     diagnostic["runtimeBannerVersion"]=None
     try:
         banner=parse_version(output)
@@ -122,14 +206,10 @@ def version(sdk,diagnostic):
             checks[label]={"available":True,"exitCode":dep.returncode,
                            "missingLibraryCount":len(re.findall(r"=>\s+not found\b",dep.stdout+"\n"+dep.stderr))}
         diagnostic["loaderChecks"]=checks
-        if banner is None or revision!=banner or diagnostic["versionErrorCategory"] not in ("unclassified","avd_required_for_command"):
-            raise Blocked("emulator_version_command_failed_with_diagnostic")
-        if any(x.get("missingLibraryCount",0)>0 for x in checks.values()):
-            raise Blocked("emulator_runtime_dependencies_missing")
-        # A nonzero informational command cannot by itself verify the version.
-        # Permit a bounded actual boot attempt only with matching SDK metadata
-        # and banner, and require exact boot-process banner on each AVD.
-        diagnostic["requiresBootBannerConfirmation"]=True
+        # This owner-authorized attempt is strictly conditional on a
+        # successful version command after the targeted dependency check.
+        # A banner in an unsuccessful command does not permit boot or UDP.
+        raise Blocked("emulator_version_command_failed_with_diagnostic")
     elif banner is None:
         raise Blocked("emulator_version_unrecognized")
     else:
@@ -370,7 +450,9 @@ def main(path):
             "run":os.environ.get("GITHUB_RUN_ID","local"),"sourceRevision":os.environ.get("GITHUB_SHA","local"),
             "gameApkBuilt":False,"gameApkInstalled":False,"privateAssetsUsed":False,
             "externalProbeTargets":False,"sharedGameplayVerified":False,"directWlanUdpVerified":False,
-            "legacyControlVerified":False,"probeCompleted":False}
+            "legacyControlVerified":False,"probeCompleted":False,
+            "libpulseRepair":{"attempted":False,"installAttempted":False,"verified":False}}
+    repair=report["libpulseRepair"]
     stage="sdk_tool_discovery"
     rc=1
     try:
@@ -384,7 +466,7 @@ def main(path):
             if initial["emulator"]:
                 stage="initial_emulator_version"
                 report["initialVersionDiagnostic"]={}
-                v=version(sdk,report["initialVersionDiagnostic"])
+                v=version(sdk,report["initialVersionDiagnostic"],repair)
                 report["initialEmulatorVersion"]=".".join(map(str,v))
             else:
                 report["initialEmulatorVersion"]=None
@@ -407,7 +489,7 @@ def main(path):
                     raise Blocked("emulator_unavailable_after_stable_provision")
                 stage="provisioned_emulator_version"
                 report["provisionedVersionDiagnostic"]={}
-                v=version(sdk,report["provisionedVersionDiagnostic"])
+                v=version(sdk,report["provisionedVersionDiagnostic"],repair)
             report["emulatorVersion"]=".".join(map(str,v))
             report["versionAtLeast36_5"]=v>=MIN
             diag=report.get("provisionedVersionDiagnostic",report.get("initialVersionDiagnostic",{}))
@@ -417,6 +499,12 @@ def main(path):
             if v<MIN:
                 report.update(outcome="blocked_emulator_version_below_36_5",probeCompleted=True)
                 rc=0
+            elif not repair["verified"]:
+                # No proven missing libpulse fixed in this run: record the
+                # bounded capability result and do not repeat the network test.
+                report.update(outcome="blocked_targeted_libpulse_repair_not_verified",
+                              probeCompleted=True)
+                rc=1
             else:
                 stage="kvm"
                 if not Path("/dev/kvm").is_char_device():
@@ -484,7 +572,51 @@ def main(path):
         print(json.dumps(report,indent=2))
     return rc
 
+def libpulse_self_test():
+    from types import SimpleNamespace
+    assert libpulse_status("    libpulse.so.0 => not found\n",0)=="missing"
+    assert libpulse_status("    libpulse.so.0 => /lib/x86_64-linux-gnu/libpulse.so.0 (0x123abc)\n",0)=="resolved"
+    assert libpulse_status("    libpulse-simple.so.0 => not found\n    libfoo.so => not found\n",0)=="not_listed"
+    assert libpulse_status("    libpulse.so.0 => not found\n",1)=="query_failed"
+    assert libpulse_status("    libpulse.so.0 => not found\n    libpulse.so.0 => /lib/libpulse.so.0 (0x123)\n",0)=="ambiguous"
+
+    def exercise(statuses,exits,authorized=True,already_attempted=False):
+        calls=[]
+        states=iter(statuses)
+        codes=iter(exits)
+        repair={"attempted":already_attempted,"installAttempted":False,"verified":False}
+        diag={}
+        def probe(_):
+            return {"status":next(states)}
+        def command(argv,**kwargs):
+            calls.append(argv)
+            return SimpleNamespace(returncode=next(codes))
+        libpulse_preflight(Path("/synthetic"),repair,diag,probe=probe,
+                           command=command,allowed=lambda:authorized)
+        return calls,repair,diag["libpulseCheck"]
+
+    calls,repair,check=exercise(["missing","resolved"],[0,0])
+    assert calls==[["sudo","-n","apt-get","update","-qq"],
+                   ["sudo","-n","apt-get","install","-y","--no-install-recommends","libpulse0"]]
+    assert repair["verified"] and repair["attempted"] and repair["installAttempted"]
+    assert check["outcome"]=="libpulse_repair_verified"
+    for status in ("resolved","not_listed","query_failed","ambiguous","qemu_unavailable"):
+        calls,repair,check=exercise([status],[])
+        assert not calls and not repair["attempted"] and not repair["verified"]
+    calls,repair,check=exercise(["missing"],[],authorized=False)
+    assert not calls and not repair["attempted"]
+    calls,repair,check=exercise(["missing"],[],already_attempted=True)
+    assert not calls and not repair["verified"]
+    calls,repair,check=exercise(["missing","missing"],[100])
+    assert len(calls)==1 and repair["attempted"] and not repair["installAttempted"] and not repair["verified"]
+    calls,repair,check=exercise(["missing","missing"],[0,0])
+    assert len(calls)==2 and repair["installAttempted"] and not repair["verified"]
+    calls,repair,check=exercise(["missing","resolved"],[0,100])
+    assert len(calls)==2 and not repair["verified"]
+    print("LIBPULSE_CONDITIONAL_REPAIR_SELF_TEST_PASS")
+
 def self_test():
+    libpulse_self_test()
     assert (36,5,0)>=MIN and (36,4,99)<MIN
     assert version_failure_category("error while loading shared libraries: libtest.so")=="missing_runtime_library"
     assert version_failure_category("Exec format error")=="binary_architecture_or_format"
