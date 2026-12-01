@@ -10,8 +10,9 @@ class DualRunnerTests(unittest.TestCase):
         class Device:
             serial = "synthetic-guest"
             package = "test.app"
-        def capture(read, package):
+        def capture(read, package, *, include_room_journal=False):
             self.assertEqual(package, "test.app")
+            self.assertTrue(include_room_journal)
             return read("shell", "pidof", package)
         with patch("dual_runner.capture_snapshot", side_effect=capture), \
              patch("dual_runner.subprocess.check_output", return_value=b"123") as adb:

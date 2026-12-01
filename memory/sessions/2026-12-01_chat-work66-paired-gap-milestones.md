@@ -24,3 +24,6 @@ PrivatePartAuthorityFixture integrated advance only: 11 positive milestones one-
 
 ## تحقق محلي بعد نشر المصدر
 تحقق محلي محدود: اختبارا milestones الجديدان 2/2 PASS على Python runner blob 3f116a492a7de0bbe391712f1294ed759013e4ed المطابق GitHub عند 450acb7ec71f6d0e82fe87d2d7ec744459745e1d؛ نسخ طريقتي الاختبار الجديدتين فقط من الملف المنشور، لا إعادة 115 ولا تشغيل أصل. لم يُتحقق من Java compile/CI الجديد بعد؛ combined statuses وPR-filtered workflow query فارغان ولا يثبتان حالة push CI.
+
+## إغلاق CI
+CI على 450acb7ec71f6d0e82fe87d2d7ec744459745e1d: 46583366092/46583366024/46583366086/46583366184/46583366099 completed success (push 5/5). Job142423183982: test_fixture_milestones_fail_closed_and_do_not_change_acceptance وtest_fixture_milestones_survive_cap_and_keep_roles_independent ok؛ Ran117 tests. Job142423184331 strict Java8 core + Java17 all test *.java compile success؛ job142423183998 ROOM_NET_JAVA_PASS وREAL_JNI_TLS_PART_AUTHORITY_PASS modes0..8 وHOST_SOURCE_TO_GUEST/INDEPENDENT_FIXTURE_PRESTATE/ALL_PASS synthetic فقط. لا original engine.

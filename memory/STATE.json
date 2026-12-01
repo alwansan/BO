@@ -1,4 +1,17 @@
 {
+  "latestChatRealPairStoryChecklist": {
+    "date": "2026-12-01",
+    "base": "94c023e12e431f076454a327c17896379fe04785",
+    "document": "memory/sessions/2026-12-01_chat-work66-real-pair-story-checklist.md",
+    "previousTestedHead": "450acb7ec71f6d0e82fe87d2d7ec744459745e1d",
+    "previousCIAllSuccess": true,
+    "change": "role-specific actual paired room journal diagnostic; optional bounded read inside existing process-identity bracket, unique pre-Start anchor, checklist not chronology/acceptance, no additional polling loop",
+    "newCIStatus": "pending verification",
+    "actualPairExecuted": false,
+    "ownerAssetWorkflowDispatched": false,
+    "originalGuestWriterEnabled": false,
+    "next": "verify focused story journal tests and safe push CI; on next authorized actual pair collect story_progress plus scene_gap_diagnostic per role; no inference from missing markers; original ordinal/lifetime and independent host action/P2 remain"
+  },
   "latestChatPairedGapMilestones": {
     "date": "2026-12-01",
     "base": "dd17c64bbc274f81f99f043a755a0b7ba1d72d35",
@@ -9,7 +22,11 @@
     "pairedScope": "room/Start/resources; no individual READY/COMMIT or shared gameplay proof",
     "gapClassification": "both observed gaps >1s; observer vs engine unknown",
     "change": "bounded one-time integrated fixture positive milestones, role-specific lastPositive/firstUnobserved independent of progress cap; acceptance unchanged",
-    "newCIStatus": "push CI not verified; combined status and PR-filtered run query empty",
+    "newCIStatus": "5/5 completed success; 117 harness tests and strict Java fixture compilation verified",
+    "newCIRuns": [46583366092,46583366024,46583366086,46583366184,46583366099],
+    "harnessJob": 142423183982,
+    "javaJob": 142423184331,
+    "preflightJob": 142423183998,
     "localFocusedTests": "2/2 PASS, exact runner blob 3f116a492a7de0bbe391712f1294ed759013e4ed, copied new test methods only; no engine or Java compile",
     "newSourceHead": "450acb7ec71f6d0e82fe87d2d7ec744459745e1d",
     "originalInputsExecuted": false,

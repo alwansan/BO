@@ -2,7 +2,8 @@
 import json
 import subprocess
 import unittest
-from scene_gap_summary import Snapshot, capture_snapshot, summarize_interval, summarize_pair
+from scene_gap_summary import (Snapshot, capture_snapshot, summarize_interval, summarize_pair,
+                               summarize_story_interval, summarize_story_pair)
 
 BOOT = b"11111111-2222-3333-4444-555555555555"
 ID = (b"123", b"456", BOOT)
@@ -68,6 +69,71 @@ class SceneGapTests(unittest.TestCase):
         valid = V2.replace(b"gap=4", b"gap=0").replace(b"faults=0", b"faults=8")
         self.assertEqual(summarize_interval(self.before, snap(self.anchor, row(2, valid)))["report_count"], 1)
         self.assertEqual(summarize_interval(self.before, snap(self.anchor, *(row(i, V2) for i in range(2, 19))))["status"], "marker_limit_exceeded")
+
+    def test_story_progress_role_checklists_not_total_order(self):
+        def journal(*codes, identity=ID):
+            rows = tuple(b"1795000000000 " + code for code in codes)
+            return Snapshot(identity, (), rows)
+        base = (b"APP_ACTIVITY_STARTED", b"STORY_HOST_COMMITTED", b"JOIN_CONNECTED")
+        before = journal(*base)
+        host = journal(*base, b"STORY_HOST_PREPARED", b"STORY_HOST_PEER_READY",
+                       b"ORIGINAL_LOCAL_RUNNING_SCENE_REVOKED")
+        guest = journal(*base, b"STORY_GUEST_PREPARED", b"STORY_GUEST_READY_QUEUED",
+                        b"STORY_GUEST_COMMITTED", b"STORY_GUEST_READY_SENT")
+        report = summarize_story_pair(before, host, before, guest)
+        self.assertEqual(report["host"]["observedChecklist"], ["prepare", "peer-ready"])
+        self.assertEqual(report["host"]["firstUnobserved"], "local-scene-qualified")
+        self.assertEqual(report["host"]["diagnostics"], ["local-scene-revoked"])
+        self.assertEqual(report["guest"]["furthestChecklistEvidence"], "commit")
+        self.assertEqual(report["guest"]["firstUnobserved"], "local-scene-qualified")
+        self.assertFalse(report["guest"]["absenceProvesFailure"])
+        self.assertFalse(report["shared_gameplay_verified"])
+        encoded = json.dumps(report)
+        self.assertNotIn("1795000000000", encoded)
+        self.assertNotIn("11111111-2222", encoded)
+
+    def test_story_progress_fails_closed_on_bad_anchors_attempts_or_loss(self):
+        a = b"1795000000000 JOIN_CONNECTED"
+        prep = b"1795000000001 STORY_HOST_PREPARED"
+        before = Snapshot(ID, (), (a,))
+        def report(*rows, identity=ID):
+            return summarize_story_interval(before, Snapshot(identity, (), rows), "host")
+        self.assertEqual(report(prep)["status"], "anchor_unavailable")
+        self.assertEqual(report(a, a, prep)["status"], "anchor_unavailable")
+        self.assertEqual(report(a, prep, identity=(b"999", ID[1], ID[2]))["status"], "process_changed")
+        self.assertEqual(report(a, prep, prep)["status"], "reset_or_multiple_attempts")
+        self.assertEqual(report(a, prep, b"1795000000002 STORY_HOST_ABORTED")["status"],
+                         "reset_or_multiple_attempts")
+        self.assertEqual(report(a, prep, b"1795000000002 ROOM_LOG_EVENTS_DROPPED")["status"],
+                         "events_dropped")
+        self.assertEqual(report(a, b"1795000000002 STORY_GUEST_COMMITTED")["status"],
+                         "mixed_role_markers")
+        self.assertEqual(report(a, prep + b" private")["status"], "invalid_journal")
+        self.assertEqual(report(a)["status"], "no_story_marker_observed")
+
+    def test_optional_journal_read_inside_identity_bracket(self):
+        calls = []
+        journal = b"1795000000000 JOIN_CONNECTED\n"
+        def read(*args):
+            calls.append(args)
+            if args[1] == "pidof": return b"123"
+            if args[-1].endswith("/stat"):
+                return b"123 (app) S " + b"0 "*18 + b"456 0"
+            if args[-1].endswith("boot_id"): return BOOT
+            if args[0] == "exec-out": return journal
+            return self.anchor + b"\n"
+        result = capture_snapshot(read, "test.app", include_room_journal=True)
+        self.assertEqual(result.room_rows, (journal.rstrip(b"\n"),))
+        self.assertEqual(result.rows, (self.anchor,))
+        call = next(i for i, args in enumerate(calls) if args[0] == "exec-out")
+        pids = [i for i, args in enumerate(calls) if args[1] == "pidof"]
+        self.assertTrue(pids[0] < call < pids[1])
+        self.assertEqual(calls[call][1:4], ("head", "-c", "65537"))
+        journal = b"1795000000000 JOIN_CONNECTED"  # partial write; no journal evidence
+        self.assertEqual(capture_snapshot(read, "test.app", include_room_journal=True).room_rows, ())
+        journal = b"x"*65537
+        self.assertEqual(capture_snapshot(read, "test.app", include_room_journal=True).room_rows, ())
+        self.assertEqual(capture_snapshot(read, "test.app").room_rows, ())
 
     def test_capture_checks_identity_before_and_after_and_filters(self):
         calls = []

@@ -6,6 +6,8 @@ import subprocess
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_REPORTS = 16
+MAX_ROOM_BYTES = 65536
+ROOM_ROW = re.compile(rb"[0-9]{13} ([A-Z0-9_]{1,70})")
 # threadtime format, fixed native tag, main buffer only.
 ROW = re.compile(rb"\d{2}-\d{2} +\d{2}:\d{2}:\d{2}\.\d{3,6} +(\d+) +\d+ +[VDIWEF] +BLACK *: (.*)")
 MARKER = b"OriginalSceneGapV2"
@@ -17,6 +19,7 @@ MARK = re.compile(MARKER + b"".join(b" " + field.encode("ascii") + rb"=(0|[1-9][
 class Snapshot:
     identity: tuple
     rows: tuple
+    room_rows: tuple = ()  # optional private, fixed-format journal rows
 
 
 def _identity(read, package):
@@ -37,7 +40,21 @@ def _identity(read, package):
     return pid, fields[19], boot
 
 
-def capture_snapshot(read, package):
+def _room_rows(read, package):
+    # Existing app-owned journal only. Read at most one bounded current
+    # segment; rotation/partial output must not be stitched by guesswork.
+    try:
+        data = read("exec-out", "head", "-c", str(MAX_ROOM_BYTES + 1),
+                    f"/sdcard/Android/data/{package}/files/logs/coop_room_events.log")
+        if not data or len(data) > MAX_ROOM_BYTES or not data.endswith(b"\n"):
+            return ()
+        rows = tuple(data[:-1].split(b"\n"))
+        return rows if all(ROOM_ROW.fullmatch(row) for row in rows) else ()
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return ()
+
+
+def capture_snapshot(read, package, *, include_room_journal=False):
     """Called with checked adb reader. No log clearing, file writes or export.
 
     Process metadata is private in-memory state only; unavailable metadata
@@ -47,11 +64,14 @@ def capture_snapshot(read, package):
         identity = _identity(read, package)
         data = read("logcat", "-b", "main", "-d", "-v", "threadtime",
                     "--pid=" + identity[0].decode("ascii"), "BLACK:I", "*:S")
-        if len(data) > MAX_BYTES or _identity(read, package) != identity:
+        if len(data) > MAX_BYTES:
+            return None
+        room_rows = _room_rows(read, package) if include_room_journal else ()
+        if _identity(read, package) != identity:
             return None
         rows = tuple(line for line in data.splitlines()
                      if (m := ROW.fullmatch(line)) and m[1] == identity[0])
-        return Snapshot(identity, rows) if rows else None
+        return Snapshot(identity, rows, room_rows) if rows or room_rows else None
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
 
@@ -61,7 +81,7 @@ def _unavailable(reason):
 
 
 def summarize_interval(before, after):
-    if before is None or after is None:
+    if before is None or after is None or not before.rows or not after.rows:
         return _unavailable("snapshot_unavailable")
     if before.identity != after.identity:
         return _unavailable("process_changed")
@@ -111,3 +131,82 @@ def summarize_pair(host_before, host_after, guest_before, guest_after):
             "host": host, "guest": guest,
             "both_have_reports": host["status"] == guest["status"] == "observed",
             "shared_gameplay_verified": False}
+
+# Source-backed RoomTls / RoomDiagnostics codes. This is a checklist, not a
+# forced total order: peer READY can precede host local READY; guest COMMIT
+# may be journaled before the sender worker records READY_SENT.
+STORY_STEPS = {
+    "host": (
+        ("prepare", b"STORY_HOST_PREPARED"),
+        ("local-scene-qualified", b"ORIGINAL_LOCAL_RUNNING_SCENE_QUALIFIED"),
+        ("local-ready", b"STORY_HOST_SCENE_READY"),
+        ("peer-ready", b"STORY_HOST_PEER_READY"),
+        ("commit", b"STORY_HOST_COMMITTED"),
+    ),
+    "guest": (
+        ("prepare", b"STORY_GUEST_PREPARED"),
+        ("local-scene-qualified", b"ORIGINAL_LOCAL_RUNNING_SCENE_QUALIFIED"),
+        ("ready-queued", b"STORY_GUEST_READY_QUEUED"),
+        ("ready-sent", b"STORY_GUEST_READY_SENT"),
+        ("commit", b"STORY_GUEST_COMMITTED"),
+    ),
+}
+STORY_RESETS = frozenset({
+    b"APP_ACTIVITY_STARTED", b"SESSION_STOPPED", b"SESSION_CONNECTING",
+    b"STORY_HOST_ABORTED", b"STORY_GUEST_ABORTED",
+    b"STORY_GUEST_ROSTER_INVALIDATED", b"ROOM_LEFT", b"ROOM_DISCONNECTED",
+    b"STORY_ABORTED",
+})
+STORY_DIAGNOSTICS = (
+    ("local-scene-revoked", b"ORIGINAL_LOCAL_RUNNING_SCENE_REVOKED"),
+    ("stage-identity-cached", b"ORIGINAL_CORE_STREAM_STAGE_IDENTITY_CACHED_NOT_SCENE_READY"),
+    ("guest-ready-queue-full", b"STORY_GUEST_READY_QUEUE_FULL"),
+    ("guest-ready-send-failed", b"STORY_GUEST_READY_SEND_FAILED"),
+)
+
+
+def summarize_story_interval(before, after, role):
+    # Never borrow the other endpoint's journal or infer missing READY from
+    # absence. The pre-Start anchor bounds observation, not event timestamps.
+    steps = STORY_STEPS[role]
+    if before is None or after is None or not before.room_rows or not after.room_rows:
+        return {"status": "journal_unavailable"}
+    if before.identity != after.identity:
+        return {"status": "process_changed"}
+    if any(not ROOM_ROW.fullmatch(row) for row in (*before.room_rows, *after.room_rows)):
+        return {"status": "invalid_journal"}
+    anchor = before.room_rows[-4:]
+    positions = [i for i in range(len(after.room_rows) - len(anchor) + 1)
+                 if after.room_rows[i:i + len(anchor)] == anchor]
+    if len(positions) != 1:
+        return {"status": "anchor_unavailable"}
+    codes = [ROOM_ROW.fullmatch(row)[1]
+             for row in after.room_rows[positions[0] + len(anchor):]]
+    if b"ROOM_LOG_EVENTS_DROPPED" in codes or b"ROOM_AUTOMATIC_LOG_BUFFER_OVERFLOW" in codes:
+        return {"status": "events_dropped"}
+    if any(code in STORY_RESETS for code in codes) or codes.count(steps[0][1]) > 1:
+        return {"status": "reset_or_multiple_attempts"}
+    # Do not publish an assembled role progression from a mixed-role journal.
+    other = "guest" if role == "host" else "host"
+    if any(code in codes for name, code in STORY_STEPS[other]
+           if name != "local-scene-qualified"):
+        return {"status": "mixed_role_markers"}
+    observed = [name for name, code in steps if code in codes]
+    diagnostics = [name for name, code in STORY_DIAGNOSTICS if code in codes]
+    return {
+        "status": "observed" if observed or diagnostics else "no_story_marker_observed",
+        "observedChecklist": observed,
+        "furthestChecklistEvidence": observed[-1] if observed else None,
+        "firstUnobserved": next((name for name, code in steps if code not in codes), None),
+        "diagnostics": diagnostics,
+        "absenceProvesFailure": False,
+    }
+
+
+def summarize_story_pair(host_before, host_after, guest_before, guest_after):
+    return {
+        "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+        "host": summarize_story_interval(host_before, host_after, "host"),
+        "guest": summarize_story_interval(guest_before, guest_after, "guest"),
+        "shared_gameplay_verified": False,
+    }

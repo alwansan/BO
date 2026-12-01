@@ -13,7 +13,7 @@ from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
 from startup_policy import PostStartCinematicPolicy, cinematic_overlay, normal_difficulty_target
-from scene_gap_summary import capture_snapshot, summarize_pair
+from scene_gap_summary import capture_snapshot, summarize_pair, summarize_story_pair
 
 
 def room_menu_back_key(tsv):
@@ -165,7 +165,7 @@ def capture_scene_snapshot(device):
     def read(*args):
         return subprocess.check_output(["adb", "-s", device.serial, *args],
                                        stderr=subprocess.DEVNULL, timeout=10)
-    return capture_snapshot(read, device.package)
+    return capture_snapshot(read, device.package, include_room_journal=True)
 
 
 def run(args):
@@ -281,6 +281,8 @@ def run(args):
         scene_after = [capture_scene_snapshot(device) if summary["host_start_pressed"] and before is not None else None
                        for device, before in zip((host, guest), scene_before)]
         summary["scene_gap_diagnostic"] = summarize_pair(
+            scene_before[0], scene_after[0], scene_before[1], scene_after[1])
+        summary["story_progress"] = summarize_story_pair(
             scene_before[0], scene_after[0], scene_before[1], scene_after[1])
         for device in (host, guest):
             (device.private / "logcat.txt").write_bytes(device.adb("logcat", "-d", check=False))
