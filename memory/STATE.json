@@ -8,26 +8,28 @@
     "cloudHasAdb": false,
     "cloudHasKvm": false,
     "retainedArm64LabInputsAvailable": false,
-    "originalEngineLinkedOrRun": false,
     "localPythonTestsAfterStaleLibraryGuard": 127,
     "sharedGameplayVerified": false,
     "next": "Read the private Windows run safe aggregate. Exact Android follow-up still requires authorized ARM64 lab inputs: integrated abort-before for 180 seconds with update-startup coverage.",
-    "verifiedCommit": "7aa2827fbcdce09bc30284830af22d4a1b3fa5db",
+    "verifiedCommit": "113b7f0d595097e0fc2f3d65c4eb9e2232e810a6",
     "harnessCi": {
-      "run": 47019349116,
+      "run": 47019642830,
       "conclusion": "success",
-      "pythonTests": 126,
+      "pythonTests": 127,
       "wrapperSanitizersPassed": true
     },
     "udpCi": {
-      "run": 47019349100,
+      "run": 47019642806,
       "conclusion": "success"
     },
     "privateWindowsEngineRegression": {
       "run": 47019382119,
+      "commit": "7aa2827fbcdce09bc30284830af22d4a1b3fa5db",
       "status": "in_progress",
       "runtimeBoundSeconds": 300
-    }
+    },
+    "androidPairedFallback": "Existing encrypted build workflow needs the matching public delivery certificate. Latest available encrypted APK is the older pre-V2 build 46245843405.",
+    "privateArm64EngineLinkedOrRun": false
   },
   "work67CodexHandoff": {
     "date": "2026-12-03",
