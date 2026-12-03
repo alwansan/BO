@@ -10,16 +10,16 @@
     "retainedArm64LabInputsAvailable": false,
     "localPythonTestsAfterStaleLibraryGuard": 127,
     "sharedGameplayVerified": false,
-    "next": "Verify the corrected Windows reporting in CI. Exact Android follow-up still requires authorized ARM64 lab inputs or a matching public delivery certificate for the paired Actions route.",
-    "verifiedCommit": "113b7f0d595097e0fc2f3d65c4eb9e2232e810a6",
+    "next": "Recover authorized ARM64 lab inputs and exercise the exact integrated abort-before experiment, or obtain the matching public delivery certificate and build a fresh encrypted Android candidate for paired Actions testing.",
+    "verifiedCommit": "baa579d655102581a4df1ff98cf0d1b8b6f93864",
     "harnessCi": {
-      "run": 47019642830,
+      "run": 47022029108,
       "conclusion": "success",
-      "pythonTests": 127,
+      "pythonTests": 128,
       "wrapperSanitizersPassed": true
     },
     "udpCi": {
-      "run": 47019642806,
+      "run": 47022029045,
       "conclusion": "success"
     },
     "privateWindowsEngineRegression": {
