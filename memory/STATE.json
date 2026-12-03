@@ -10,7 +10,7 @@
     "retainedArm64LabInputsAvailable": false,
     "localPythonTestsAfterStaleLibraryGuard": 127,
     "sharedGameplayVerified": false,
-    "next": "Read the private Windows run safe aggregate. Exact Android follow-up still requires authorized ARM64 lab inputs: integrated abort-before for 180 seconds with update-startup coverage.",
+    "next": "Verify the corrected Windows reporting in CI. Exact Android follow-up still requires authorized ARM64 lab inputs or a matching public delivery certificate for the paired Actions route.",
     "verifiedCommit": "113b7f0d595097e0fc2f3d65c4eb9e2232e810a6",
     "harnessCi": {
       "run": 47019642830,
@@ -25,8 +25,18 @@
     "privateWindowsEngineRegression": {
       "run": 47019382119,
       "commit": "7aa2827fbcdce09bc30284830af22d4a1b3fa5db",
-      "status": "in_progress",
-      "runtimeBoundSeconds": 300
+      "status": "completed",
+      "runtimeBoundSeconds": 300,
+      "conclusion": "failure",
+      "engineBuilt": true,
+      "runtimeElapsedMs": 300234,
+      "reportedBlocker": "mission_not_reached",
+      "originalMissionTicks": 174,
+      "distinctPhysicalTicks": 169,
+      "scriptedActorTicks": 169,
+      "player2ReadyTicks": 0,
+      "completedInputPhases": 0,
+      "interpretation": "Mission loop observed below the 720-sample threshold. All observed distinct actor ticks remained under scripted actor control. No paired player input phases or Android gameplay verified."
     },
     "androidPairedFallback": "Existing encrypted build workflow needs the matching public delivery certificate. Latest available encrypted APK is the older pre-V2 build 46245843405.",
     "privateArm64EngineLinkedOrRun": false

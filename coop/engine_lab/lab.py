@@ -98,8 +98,10 @@ def original_p1_actor_context_restored(data):
 
 def evaluate(data):
     """This evaluates observations; no unit test or join log is engine evidence."""
+    mission_ticks = data.get('mission_ticks', 0)
+    mission_check = 'mission_samples_insufficient' if mission_ticks else 'mission_not_reached'
     checks = [
-        ('mission_not_reached', data.get('mission_ticks', 0) >= 720),
+        (mission_check, mission_ticks >= 720),
         ('p2_not_ready', data.get('p2_ready_ticks', 0) >= 720),
         ('input_phases_incomplete', data.get('phases_completed', 0) >= 8),
         ('actor_identity_unproven', data.get('distinct_actor_ticks', 0) >= 720),

@@ -20,6 +20,12 @@ class LabTests(unittest.TestCase):
         self.assertFalse(lab.evaluate({})['passed'])
         self.assertEqual(lab.evaluate({})['blocker'], 'mission_not_reached')
 
+    def test_mission_samples_below_threshold_do_not_report_absence(self):
+        report = self.module().evaluate({'mission_ticks': 174, 'p2_ready_ticks': 0})
+        self.assertFalse(report['passed'])
+        self.assertEqual(report['blocker'], 'mission_samples_insufficient')
+        self.assertIn('p2_not_ready', report['failed_checks'])
+
     def test_join_message_and_motion_alone_are_insufficient(self):
         lab = self.module()
         evidence = dict(mission_ticks=1000, p2_ready_ticks=900, p1_move_mm=1000,
