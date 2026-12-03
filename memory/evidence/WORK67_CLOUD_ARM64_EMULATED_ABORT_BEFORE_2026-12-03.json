@@ -1,0 +1,152 @@
+{
+  "baseCommit": "81d59d3b851a648c66a16aabe6a57355eb68ab0b",
+  "ciphertextVerified": true,
+  "internalFilesVerified": 688,
+  "environment": {
+    "host": "x86_64",
+    "execution": "QEMU user-mode emulation",
+    "qemu": "10.0.13",
+    "guestUserspace": "reDroid Android 14 ARM64",
+    "java": "Termux OpenJDK 21.0.11 interpreted",
+    "ndk": "r28c API29"
+  },
+  "build": {
+    "originalObjectsPreserved": true,
+    "integratedAdapterAndUpdateStartupLinked": true,
+    "overrideImportBindingVerified": true,
+    "firstLoadFailure": "libcxx_hash_memory_symbol_missing",
+    "recompiledInDisposableCopy": [
+      "SDK kernel/objects.cpp",
+      "SDK kernel/threads.cpp"
+    ],
+    "strictRelink": true,
+    "librarySha256": "74e2b9397c10b1035bee4a29986e7da9b7f2de469d856adab1ccd5f815dcd5a9"
+  },
+  "newTlsIdentity": {
+    "validationEnabled": true,
+    "hostJvmProbe": {
+      "hostHosting": true,
+      "guestJoined": true,
+      "roster": 2,
+      "errorCategory": 0
+    },
+    "emulatedStandaloneProbeTimeoutSeconds": 45
+  },
+  "trialSeconds": 180,
+  "originalEngineJniVmReady": true,
+  "startupPageObservations": [
+    {
+      "page": 0,
+      "eligible": false,
+      "running": false
+    }
+  ],
+  "trial": {
+    "scope": "Work62 original-engine integrated adapter; fixture guest launch chronology",
+    "nativeSceneGateDiagnostic": {
+      "status": "not-observed",
+      "changes": [],
+      "changesAdmission": false
+    },
+    "eyeAdmissionReasons": [],
+    "bootstrapDiagnostic": {
+      "status": "observed",
+      "masks": [
+        4
+      ],
+      "changesAdmission": false
+    },
+    "updateStartupCoverage": {
+      "status": "observed",
+      "minimumCounts": {
+        "pollOutside": 128,
+        "interval": 8,
+        "pollInside": 8
+      }
+    },
+    "originalMovieGateDiagnostic": {
+      "status": "observed",
+      "changes": [
+        {
+          "stage": 0,
+          "pressed": 0,
+          "skipOption": 1,
+          "background": 0,
+          "state": 1,
+          "intro": 0
+        },
+        {
+          "stage": 0,
+          "pressed": 0,
+          "skipOption": 1,
+          "background": 0,
+          "state": 2,
+          "intro": 0
+        },
+        {
+          "stage": 1,
+          "pressed": 0,
+          "skipOption": 1,
+          "background": 0,
+          "state": 2,
+          "intro": 1
+        },
+        {
+          "stage": 0,
+          "pressed": 0,
+          "skipOption": 1,
+          "background": 0,
+          "state": 0,
+          "intro": 0
+        },
+        {
+          "stage": 0,
+          "pressed": 0,
+          "skipOption": 1,
+          "background": 1,
+          "state": 0,
+          "intro": 0
+        },
+        {
+          "stage": 0,
+          "pressed": 0,
+          "skipOption": 1,
+          "background": 1,
+          "state": 2,
+          "intro": 0
+        }
+      ],
+      "changesAdmission": false
+    },
+    "connectionErrorCategories": [],
+    "mode": "abort-before",
+    "passed": false,
+    "exitCode": 124,
+    "signalCount": 0,
+    "jniWarnings": 0,
+    "handlerWarnings": 0,
+    "terminationSignal": 0,
+    "jvmFatalErrors": 0,
+    "destroyedMutexWarnings": 2,
+    "minimumFrames": 120,
+    "observed": {
+      "PROP_LIVE_JNI_TLS_EVENT_DELIVERED": false,
+      "INTEGRATED_ANDROID_PART_ADAPTER_APPLIED": false,
+      "INTEGRATED_ABORT_BEFORE_WRITE_VERIFIED": false,
+      "INTEGRATED_ABORT_AFTER_READBACK_QUARANTINED": false,
+      "PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1": false
+    },
+    "fixtureProgress": {
+      "status": "not-observed"
+    },
+    "fixtureMilestones": {
+      "status": "not-observed"
+    },
+    "sceneReadbacks": [],
+    "integratedCheckpoints": [],
+    "androidActivityChronologyVerified": false,
+    "twoDeviceSharedWorldVerified": false,
+    "productionEnabled": false
+  },
+  "gameplayVerified": false
+}

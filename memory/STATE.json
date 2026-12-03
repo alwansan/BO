@@ -1,4 +1,22 @@
 {
+  "work67CloudRestoredRuntime": {
+    "commit": "81d59d3b851a648c66a16aabe6a57355eb68ab0b",
+    "verifiedInternalFiles": 688,
+    "compiledAndLinkedAndroidArm64": true,
+    "emulatedEngineStarted": true,
+    "engineExitCode": 124,
+    "minimumFrames": 120,
+    "startupCoverageLowerBounds": {
+      "pollOutside": 128,
+      "interval": 8,
+      "pollInside": 8
+    },
+    "missionReached": false,
+    "exactAbortObserved": false,
+    "apkBuilt": false,
+    "evidence": "memory/evidence/WORK67_CLOUD_ARM64_EMULATED_ABORT_BEFORE_2026-12-03.json",
+    "next": "Use compatible native Android ARM64 for the same private 180-second abort-before experiment, with validated new TLS identity and original gates."
+  },
   "work67EncryptedInputTransfer": {
     "date": "2026-12-03",
     "preservedLatestRemoteHead": "a41f4b3",
