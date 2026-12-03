@@ -39,6 +39,14 @@ original object hashes before/after, never overwrites original units/libraries,
 and records build arguments privately. Use `--help` for explicit input paths.
 No production staging, factory activation or guest writer gate is changed.
 
+For exact integrated adapter experiments, pass **`--integrated-adapter`**.
+This explicit private-only option rebuilds both cheats (the adapter body) and
+objective-probe (its lab caller) with the existing opt-in macro, checks the
+integrated ABORT marker is present in the output library, and never changes
+the production default. Without this option, reused objective objects may
+contain the older alternate writer experiment; its markers cannot certify
+the exact integrated adapter. Always retain the exact marker requirement.
+
 After a successful build, use `guest_part_runtime.py` with that library,
 fresh-valid private test identity, isolated current fixture classes, explicit
 matching `--java`, fresh output, mode abort-before and125-second bound. Do not

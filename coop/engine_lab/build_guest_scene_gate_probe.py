@@ -29,6 +29,10 @@ BOOTSTRAP_DIAGNOSTIC = """
     }
 """
 
+def adapter_definitions(enabled):
+    return ["-DBO_COOP_ENABLE_GUEST_PART_APPLY=1"] if enabled else []
+
+
 def run(args):
     if args.output.exists():
         raise ValueError("Fresh private output required")
@@ -55,6 +59,7 @@ def run(args):
     compile_command = [str(args.cxx), "-std=c++20", "-O1", "-g0",
                        "-fno-strict-aliasing", "-fsigned-char", "-fPIC",
                        "-include", str(title / "native/compat/crt.h")]
+    compile_command += adapter_definitions(getattr(args, "integrated_adapter", False))
     compile_command += ["-I" + str(p) for p in includes]
     compile_command += ["-c", str(title / "src/game/cheats.cpp"),
                         "-o", str(args.output / "cheats.o")]
@@ -63,19 +68,31 @@ def run(args):
         BOOTSTRAP_ANCHOR, BOOTSTRAP_ANCHOR + BOOTSTRAP_DIAGNOSTIC))
     host_command = compile_command[:-4] + [
         "-c", str(private_host), "-o", str(args.output / "host.o")]
+    objective_command = compile_command[:-4] + [
+        "-c", str(args.base / "objective-probe.cpp"),
+        "-o", str(args.output / "objective-probe.o")]
     objects = [args.output / "cheats.o" if p == replaced[0] else p for p in objects]
     objects = [args.output / "host.o" if p.name == "047-host.o" else p for p in objects]
+    if getattr(args, "integrated_adapter", False):
+        objects = [args.output / "objective-probe.o" if p.name == "048-objective-probe.o"
+                   else p for p in objects]
     link_command = [str(args.cxx), "-shared",
                     "-Wl,-z,max-page-size=16384,--threads=1",
                     *map(str, objects + generated), "-landroid", "-llog", "-ldl",
                     "-o", str(args.output / "scene-gate.so")]
     (args.output / "private-build-commands.json").write_text(
         json.dumps({"compile": compile_command, "hostCompile": host_command,
+                    "objectiveCompile": objective_command if args.integrated_adapter else None,
                     "link": link_command}, indent=2))
     with (args.output / "private-build.log").open("w") as log:
         subprocess.run(compile_command, stdout=log, stderr=log, check=True)
         subprocess.run(host_command, stdout=log, stderr=log, check=True)
+        if args.integrated_adapter:
+            subprocess.run(objective_command, stdout=log, stderr=log, check=True)
         subprocess.run(link_command, stdout=log, stderr=log, check=True)
+    if args.integrated_adapter and b"INTEGRATED_ABORT_BEFORE_WRITE_VERIFIED" not in (
+            args.output / "scene-gate.so").read_bytes():
+        raise RuntimeError("Requested integrated adapter absent from isolated library")
     if any(hashlib.sha256(Path(p).read_bytes()).hexdigest() != value
            for p, value in preserved.items()):
         raise RuntimeError("Preserved input unexpectedly changed")
@@ -87,4 +104,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("base", "output", "reference", "generated", "sdl-include", "cxx"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--integrated-adapter", action="store_true",
+                        help="Explicit private lab only: rebuild both adapter and caller, never production")
     run(parser.parse_args())

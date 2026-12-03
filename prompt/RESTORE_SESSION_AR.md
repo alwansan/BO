@@ -1,5 +1,7 @@
 ## متابعة Work67 — 2026-12-03
 
+**تقدممثبت:**run-Dexit0/2040frames/noJNI/JVM/mutexwarnings؛lookmatchعندadmitted88وlocalSceneRunعند117/chain30/mask63/sixbitsكاملة،ثمpartTLSeventdelivered. لاخفضgates. ظهرتalternateabortmarkerلاexactintegrated؛ تبين048objectiveالمعاداستخدامهمجمعبـpartapply0. أضيف`--integrated-adapter`خاصبالمختبرليعيدcheats+objectivecallerبـmacro1ويتحققمنوجودmarkerفيالمكتبة؛production0ثابت. build/runE180sجارٍwatcher`sh_2398f184a001UIf5qv7511YBMP`في`/tmp/opencode/bo-work67-scene-gate-build-e/abort-before-trial`. دليلWORK67_LOCAL_SCENE_QUALIFIED_TLS_DELIVERED_2026-12-03.json؛التاليexactintegratedABORTقبل/بعدreadbackلاalternateقبولأوhostoriginclaim.
+
 build-Cactual5520frames/timeout124:eyeAdmission[0]فقط،bootstrap4/12/15،scene5/37/39،sourceMatchedchain0؛bothfixturecommit،لاpartTLS/ABORT. تقريرالعينة100غيرمرصودفلا100عينةمقبولةمؤكدة؛لاinvalidEye/body/yawمقاس. أضيفadmittedSamples0..240كل10عينات،ونافذةlab180sضمنحدالأداةفقطبلاgate/networkTTLتغيير. build+runDجارٍwatcher`sh_2398cd4bf001604LvmaA2WRX01`،output`/tmp/opencode/bo-work67-scene-gate-build-d/abort-before-trial`؛التاليعدادالعيناتلتحديدهلقلةالزمنأوقطعcallbacks،لاrootcauseمؤكدبعد. دليلWORK67_EYE_ADMITTED_BEFORE_SOURCE_QUORUM_2026-12-03.json.
 
 build-Cنجحcompile/link/originalhashpreservedو14tests؛runtime125sجارٍwatcher`sh_239893d5e0019S2w823CURQlxf`في`/tmp/opencode/bo-work67-scene-gate-build-c/abort-before-trial`. اقرأeyeAdmissionReasonsوnativeSceneGateDiagnostic.chainCountعندالإكمالقبلأيإصلاح.

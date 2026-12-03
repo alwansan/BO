@@ -1,0 +1,21 @@
+{
+  "scope": "actual isolated original engine lab; fixture launch and event provenance",
+  "exitCode": 0,
+  "minimumFrames": 2040,
+  "localSceneRun": true,
+  "sourceMatchedAtAdmittedSample": 88,
+  "localQuorumCompletedAtAdmittedSample": 117,
+  "localConsecutiveSamples": 30,
+  "sceneMaskAtQuorum": 63,
+  "sceneReadback": [1,1,1,1,1,1],
+  "tlsElementEventDelivered": true,
+  "alternateAbortBeforeMarkerObserved": true,
+  "exactIntegratedAbortBeforeVerified": false,
+  "exactAdapterApplied": false,
+  "jniJvmMutexWarnings": 0,
+  "finding": "Readiness predicates completed unchanged. Retained objective object was compiled with integrated adapter disabled, so alternate writer-path abort ran.",
+  "fixUnderTest": "Explicit private-only option rebuilds both adapter unit and caller unit and checks integrated marker in output library",
+  "productionGuestApplyChanged": false,
+  "independentHostOriginVerified": false,
+  "sharedGameplayVerified": false
+}

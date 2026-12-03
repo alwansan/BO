@@ -37,12 +37,30 @@
   },
   "work67AdmittedCountTrial": {
     "date": "2026-12-03",
-    "status": "isolated_build_and_bounded_trial_running",
+    "status": "completed_local_quorum_and_tls_delivery_alternate_abort_path_only",
     "watcher": "sh_2398cd4bf001604LvmaA2WRX01",
     "runtimeSecondsBound": 180,
     "gateOrNetworkTimeoutChanges": false,
     "counterCap": 240,
+    "exitCode": 0,
+    "minimumFrames": 2040,
+    "sourceMatchedAtSample": 88,
+    "localQualifiedAtSample": 117,
+    "localConsecutiveSamples": 30,
+    "tlsElementDelivered": true,
+    "exactIntegratedAbortVerified": false,
+    "reusedObjectiveObjectHadIntegratedAdapterDisabled": true,
+    "evidence": "memory/evidence/WORK67_LOCAL_SCENE_QUALIFIED_TLS_DELIVERED_2026-12-03.json",
     "next": "Read actual admitted observation count and source/local quorum progression before changing predicates",
+    "sharedGameplayVerified": false
+  },
+  "work67ExactIntegratedRebuild": {
+    "status": "private_build_and_abort_before_trial_running",
+    "watcher": "sh_2398f184a001UIf5qv7511YBMP",
+    "explicitLabOnlyOption": true,
+    "rebuildsAdapterAndCaller": true,
+    "productionGuestApplyChanged": false,
+    "next": "Verify exact integrated ABORT marker, not alternate writer-path marker",
     "sharedGameplayVerified": false
   },
   "work67NativeSceneGateProbe": {

@@ -3,10 +3,13 @@ from pathlib import Path
 import tempfile
 import unittest
 from guest_scene_gate_instrument import ANCHOR, DIAGNOSTIC, ENTRY, EARLY_BRANCHES, instrument
-from build_guest_scene_gate_probe import BOOTSTRAP_DIAGNOSTIC
+from build_guest_scene_gate_probe import BOOTSTRAP_DIAGNOSTIC, adapter_definitions
 
 
 class SceneInstrumentTests(unittest.TestCase):
+    def test_adapter_requires_explicit_private_lab_option(self):
+        self.assertEqual(adapter_definitions(False), [])
+        self.assertEqual(adapter_definitions(True), ["-DBO_COOP_ENABLE_GUEST_PART_APPLY=1"])
     def test_bootstrap_probe_has_no_input_or_game_mutations(self):
         self.assertNotIn("W32", BOOTSTRAP_DIAGNOSTIC)
         self.assertNotIn("pad.", BOOTSTRAP_DIAGNOSTIC)
