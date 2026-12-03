@@ -47,6 +47,16 @@ the production default. Without this option, reused objective objects may
 contain the older alternate writer experiment; its markers cannot certify
 the exact integrated adapter. Always retain the exact marker requirement.
 
+The optional runtime flag **`--poll-startup`** selects a disposable input
+controller paced by actual port0 pad callbacks, not independently advancing
+renderer frames. It emits at most12 ordinary A/Start pulses, with neutral
+release reports, and permanently stops startup inputs when the existing
+source running-phase observation is true. This is an experimental lab-driver
+alternative, not a verified explanation for all previous boot variability.
+No game state is written, and no story attestation or readiness is fabricated.
+`test_guest_lab_startup_pad.cpp` checks the exact bound and stop behavior with
+strict warnings and ASan/UBSan. Production input and APKs are unchanged.
+
 After a successful build, use `guest_part_runtime.py` with that library,
 fresh-valid private test identity, isolated current fixture classes, explicit
 matching `--java`, fresh output, mode abort-before and125-second bound. Do not

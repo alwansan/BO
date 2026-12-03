@@ -9,6 +9,7 @@ from guest_scene_gate_instrument import instrument
 
 BOOTSTRAP_ANCHOR = "    const auto ready = firstMembership.load();"
 BOOTSTRAP_DIAGNOSTIC = """
+    bool diagnosticBootstrapRunning=false;
     {
         static unsigned lastBootstrap=~0u,bootstrapReports=0;
         unsigned mask=unsigned(ready!=0)|(unsigned(controlsAvailable.load()!=0)<<1);
@@ -18,7 +19,9 @@ BOOTSTRAP_DIAGNOSTIC = """
                mem::IsCommitted(world+0x5AE7u)){
                 mask|=4u;
                 if(kernel::R32(world+0x5AE0u)==0x1Cu&&
-                   kernel::R32(world+0x5AE4u)==0x1Du)mask|=8u;
+                   kernel::R32(world+0x5AE4u)==0x1Du){
+                    mask|=8u;diagnosticBootstrapRunning=true;
+                }
             }
         }
         if(mask!=lastBootstrap&&bootstrapReports<16u){
@@ -47,6 +50,10 @@ def run(args):
     host_source = (args.base / "host.cpp").read_text()
     if host_source.count(BOOTSTRAP_ANCHOR) != 1:
         raise ValueError("Exact authored pad observation anchor required")
+    startup_anchor = """    if (!ready) {
+        if (frame >= 100 && frame % 48 < 5) pad.analog[0] = 255;"""
+    if host_source.count(startup_anchor) != 1:
+        raise ValueError("Exact authored startup input branch required")
     preserved = {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
                  for p in objects + generated}
     args.output.mkdir()
@@ -64,8 +71,18 @@ def run(args):
     compile_command += ["-c", str(title / "src/game/cheats.cpp"),
                         "-o", str(args.output / "cheats.o")]
     private_host = args.output / "host.cpp"
-    private_host.write_text(host_source.replace(
-        BOOTSTRAP_ANCHOR, BOOTSTRAP_ANCHOR + BOOTSTRAP_DIAGNOSTIC))
+    host_source = '#include "guest_lab_startup_pad.hpp"\n' + host_source
+    host_source = host_source.replace(BOOTSTRAP_ANCHOR, BOOTSTRAP_ANCHOR + BOOTSTRAP_DIAGNOSTIC)
+    host_source = host_source.replace(startup_anchor, """    if (!ready) {
+        if(std::getenv("BO_HEADLESS_SOURCE_POLLED_STARTUP")){
+            static blackcoop::GuestLabStartupPad startup;
+            const auto pulse=startup.Next(diagnosticBootstrapRunning);
+            pad.analog[0]=pulse.a?255:0;
+            pad.buttons=(pad.buttons&~16u)|(pulse.start?16u:0u);
+            return;
+        }
+        if (frame >= 100 && frame % 48 < 5) pad.analog[0] = 255;""")
+    private_host.write_text(host_source)
     host_command = compile_command[:-4] + [
         "-c", str(private_host), "-o", str(args.output / "host.o")]
     objective_command = compile_command[:-4] + [

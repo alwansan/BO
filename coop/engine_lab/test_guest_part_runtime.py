@@ -201,6 +201,9 @@ class GuestPartRuntimeTest(unittest.TestCase):
         # requires that original target-part hit, so both flags are necessary.
         self.assertEqual(env["BO_HEADLESS_PROP_DEPLETION_SURVEY"], "1")
         self.assertEqual(env["BO_HEADLESS_PROP_TARGET_RAY_HIT"], "1")
+        self.assertNotIn("BO_HEADLESS_SOURCE_POLLED_STARTUP", env)
+        args.poll_startup = True
+        self.assertEqual(runtime.trial_environment({}, args)["BO_HEADLESS_SOURCE_POLLED_STARTUP"], "1")
 
 
 if __name__ == "__main__":

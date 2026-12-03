@@ -55,12 +55,29 @@
     "sharedGameplayVerified": false
   },
   "work67ExactIntegratedRebuild": {
-    "status": "private_build_and_abort_before_trial_running",
+    "status": "build_passed_exact_marker_present_trial_did_not_enter_mission",
     "watcher": "sh_2398f184a001UIf5qv7511YBMP",
     "explicitLabOnlyOption": true,
     "rebuildsAdapterAndCaller": true,
     "productionGuestApplyChanged": false,
+    "exitCode": 124,
+    "minimumFrames": 10380,
+    "bootstrapMasks": [4],
+    "exactAdapterExercised": false,
     "next": "Verify exact integrated ABORT marker, not alternate writer-path marker",
+    "sharedGameplayVerified": false
+  },
+  "work67SourcePolledLabStartup": {
+    "date": "2026-12-03",
+    "status": "optional_controlled_build_and_runtime_running",
+    "watcher": "sh_239949c5000170qsjihXYjqPza",
+    "maxStartupPresses": 12,
+    "pacedBy": "actual original port0 reports",
+    "stopsOnOriginalRunningPhase": true,
+    "productionInputChanged": false,
+    "gameWritesAdded": false,
+    "causeOfPreviousBootVariabilityProven": false,
+    "next": "Read bounded run result, bootstrap and exact integrated adapter markers",
     "sharedGameplayVerified": false
   },
   "work67NativeSceneGateProbe": {

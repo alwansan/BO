@@ -222,6 +222,8 @@ def trial_environment(base, args):
         env["BO_HEADLESS_PROP_ABORT_BEFORE"] = "1"
     elif args.mode == "abort-readback":
         env["BO_HEADLESS_PROP_ABORT_READBACK"] = "1"
+    if getattr(args, "poll_startup", False):
+        env["BO_HEADLESS_SOURCE_POLLED_STARTUP"] = "1"
     return env
 
 
@@ -269,4 +271,6 @@ if __name__ == "__main__":
     parser.add_argument("--seconds", type=int, default=125)
     parser.add_argument("--java", type=Path,
                         help="Explicit JVM executable matching the private library host ABI")
+    parser.add_argument("--poll-startup", action="store_true",
+                        help="Disposable lab only: finite source-polled startup inputs")
     raise SystemExit(run(parser.parse_args()))

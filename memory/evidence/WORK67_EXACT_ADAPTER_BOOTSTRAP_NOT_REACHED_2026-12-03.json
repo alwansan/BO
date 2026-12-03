@@ -1,0 +1,17 @@
+{
+  "scope": "isolated original engine exact-adapter lab",
+  "exactIntegratedAdapterMarkerPresentInLibrary": true,
+  "originalObjectsUnchanged": true,
+  "exitCode": 124,
+  "minimumFrames": 10380,
+  "bootstrapMasks": [4],
+  "originalRunningPhaseObserved": false,
+  "fixtureProgressObserved": false,
+  "sceneSamplesObserved": false,
+  "tlsEventDelivered": false,
+  "abortVerified": false,
+  "jniJvmWarnings": 0,
+  "destroyedMutexWarnings": 3,
+  "next": "Controlled optional source-polled finite startup input experiment; original driver pulses currently follow renderer frames.",
+  "sharedGameplayVerified": false
+}
