@@ -1,0 +1,23 @@
+{
+  "scope": "actual RoomSession TLS connection using same fixture and host JVM; no story attestation",
+  "oldIdentity": {
+    "certificateValidityCategory": 2,
+    "meaning": "expired",
+    "guestState": "ERROR",
+    "connectionErrorCategory": 5,
+    "exitCode": 1
+  },
+  "freshPrivateTestIdentity": {
+    "certificateValidityCategory": 1,
+    "guestState": "JOINED",
+    "hostState": "HOSTING",
+    "hostRosterCount": 2,
+    "connectionErrorCategory": 0,
+    "exitCode": 0
+  },
+  "certificateChecksDisabled": false,
+  "productionIdentityChanged": false,
+  "storyPrepareOrAttestationInvoked": false,
+  "engineAbortTrial": "running separately with fresh private test identity",
+  "sharedGameplayVerified": false
+}

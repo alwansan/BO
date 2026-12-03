@@ -12,6 +12,17 @@ public final class PrivatePartAuthorityFixture {
  private int abortAfterChecks;
  private int lastProgress=-1,progressReports;
  private int lastConnectionError=-1;
+ int[] connectionProbeState(){
+  return new int[]{host.snapshot().phase.ordinal(),guest.snapshot().phase.ordinal(),
+   host.snapshot().roster==null?0:Math.min(host.snapshot().roster.players.size(),4),
+   connectionErrorCategory(guest.snapshot().description)};
+ }
+ void advanceConnectionProbe(){
+  if(phase==1&&host.snapshot().phase==RoomSession.Phase.HOSTING){
+   guest.join("127.0.0.1:"+host.snapshot().port,host.snapshot().fingerprint,"Guest");
+   phase=2;
+  }
+ }
  static int connectionErrorCategory(String message){
   if(message==null)return 0;
   switch(message){

@@ -1,4 +1,19 @@
 {
+  "work67ExpiredTestIdentity": {
+    "date": "2026-12-03",
+    "causeVerified": true,
+    "oldIdentityExpired": true,
+    "oldJoinTlsFailureCategory": 5,
+    "freshPrivateIdentityJoinExitCode": 0,
+    "freshJoinRosterCount": 2,
+    "certificateChecksDisabled": false,
+    "productionIdentityChanged": false,
+    "evidence": "memory/evidence/WORK67_EXPIRED_TEST_IDENTITY_CAUSE_2026-12-03.json",
+    "engineTrialWatcher": "sh_2395f7a03001f36ghj1AeroOkS",
+    "engineTrialStatus": "running_bounded_abort_before_with_fresh_identity",
+    "next": "Inspect original engine TLS/ABORT markers after completion; no shared gameplay inferred",
+    "sharedGameplayVerified": false
+  },
   "work67Resume": {
     "date": "2026-12-03",
     "status": "completed_guest_enters_ERROR_during_join_before_story",

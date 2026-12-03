@@ -1,5 +1,21 @@
 # Exact integrated guest PART experiment (Work62 continuation)
 
+## Work67 connection preflight (2026-12-03)
+
+The retained test identity expired. A connection-only run with that identity
+failed TLS (category5); a new private seven-day test identity joined with
+roster2/exit0 using unchanged certificate validation. No production identity
+or trust policy was changed. `PrivatePartJoinDiagnostic` reports only fixed
+certificate-validity and connection-state categories and never prepares or
+attests a story. Compile it with the current RoomSession/fixture sources before
+replaying an old experiment; do not disable certificate expiry checks.
+
+Use `guest_part_runtime.py --java /absolute/matching/host/java` when PATH would
+select a different JVM. In this lab Linux Java could not load the retained
+Android `liblog.so` dependency; the existing Termux JVM is the matching host.
+Keep private identities out of commits/artifacts. Connection success alone
+does not verify engine application, ABORT, host-origin destruction or co-op.
+
 Production remains `BO_COOP_ENABLE_GUEST_PART_APPLY=0`. This runner does not
 change that setting, build/instrument a library, manufacture a transition, or
 call an original function itself.
