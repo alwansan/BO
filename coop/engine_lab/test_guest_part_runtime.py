@@ -202,6 +202,21 @@ class GuestPartRuntimeTest(unittest.TestCase):
         self.assertEqual(report["fixtureMilestones"], {"status": "invalid-or-ambiguous"})
         self.assertFalse(report["twoDeviceSharedWorldVerified"])
 
+    def test_update_startup_rejects_a_stale_library_before_launch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            inputs = {name: base / name for name in ("library", "identity", "transition", "iso")}
+            for path in inputs.values():
+                path.touch()
+            classes = base / "classes"
+            classes.mkdir()
+            output = base / "output"
+            args = argparse.Namespace(**inputs, classes=classes, output=output,
+                                      update_startup=True, seconds=180)
+            with self.assertRaisesRegex(ValueError, "not built with private update startup"):
+                runtime.run(args)
+            self.assertFalse(output.exists())
+
     def test_clean_environment_and_same_private_transition(self):
         args = argparse.Namespace(classes=Path("classes"), identity=Path("identity"),
                                   transition=Path("transition"), mode="abort-readback")

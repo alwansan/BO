@@ -122,7 +122,7 @@ def run(args):
     private_host = args.output / "host.cpp"
     host_source = '#include "guest_lab_startup_pad.hpp"\n#include "coop/room_original_first_stage_auto_menu_witness.hpp"\n' + host_source
     host_source = host_source.replace(BOOTSTRAP_ANCHOR, BOOTSTRAP_ANCHOR + BOOTSTRAP_DIAGNOSTIC)
-    host_source = host_source.replace(startup_anchor, """    if (!ready) {
+    startup_route = """    if (!ready) {
         if(std::getenv("BO_HEADLESS_SOURCE_POLLED_STARTUP")){
             static blackcoop::GuestLabStartupPad startup;
             const auto pulse=startup.Next(diagnosticBootstrapRunning,diagnosticStartupEligible);
@@ -130,18 +130,19 @@ def run(args):
             pad.buttons=(pad.buttons&~16u)|(pulse.start?16u:0u);
             return;
         }
-        if (frame >= 100 && frame % 48 < 5) pad.analog[0] = 255;""")
+        if (frame >= 100 && frame % 48 < 5) pad.analog[0] = 255;"""
     if update_startup:
         host_source = "unsigned PrivateGuestUpdatePadBits(int port);\n" + host_source
-        update_route = """    if (!ready) {
-        if(std::getenv("BO_HEADLESS_SOURCE_UPDATE_STARTUP")){
+        update_route = """        if(std::getenv("BO_HEADLESS_SOURCE_UPDATE_STARTUP")){
             const unsigned bits=PrivateGuestUpdatePadBits(port);
             pad.analog[0]=(bits&1u)?255:0;
             pad.buttons=(pad.buttons&~16u)|((bits&2u)?16u:0u);
             return;
         }
 """
-        host_source = host_source.replace("    if (!ready) {\n", update_route, 1)
+        first_line, legacy_routes = startup_route.split("\n", 1)
+        startup_route = first_line + "\n" + update_route + legacy_routes
+    host_source = host_source.replace(startup_anchor, startup_route)
     private_host.write_text(host_source)
     update_command = compile_command[:-4] + [
         "-c", str(Path(__file__).with_name("guest_update_startup.cpp")),

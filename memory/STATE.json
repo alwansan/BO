@@ -9,6 +9,7 @@
     "cloudHasKvm": false,
     "retainedArm64LabInputsAvailable": false,
     "originalEngineLinkedOrRun": false,
+    "localPythonTestsAfterStaleLibraryGuard": 127,
     "sharedGameplayVerified": false,
     "next": "Read the private Windows run safe aggregate. Exact Android follow-up still requires authorized ARM64 lab inputs: integrated abort-before for 180 seconds with update-startup coverage.",
     "verifiedCommit": "7aa2827fbcdce09bc30284830af22d4a1b3fa5db",

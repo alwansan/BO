@@ -267,11 +267,15 @@ def run(args):
             raise ValueError("A required private experiment input is missing")
     if not args.classes.is_dir():
         raise ValueError("Existing compiled Work62 TLS fixture classes required")
+    library = args.library.read_bytes()
+    if getattr(args, "update_startup", False) and (
+            b"BO_GUEST_UPDATE_COVERAGE category=%s count=%u" not in library):
+        raise ValueError("The supplied library was not built with private update startup")
     args.output.mkdir(parents=True, exist_ok=False)
     env = trial_environment(os.environ, args)
     with tempfile.NamedTemporaryFile(prefix="bo-guest-part-", suffix=".so",
                                      dir=args.allowed_library_dir, delete=False) as target:
-        target.write(args.library.read_bytes())
+        target.write(library)
         copied = Path(target.name)
     try:
         with (args.output / "private-run.log").open("w") as log:

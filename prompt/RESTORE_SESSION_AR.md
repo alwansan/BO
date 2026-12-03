@@ -2,7 +2,7 @@
 
 تابع `alwansan/BO:experiment/black-coop` واقرأ [الحالة](../memory/STATE.json) و[خطوات المختبر](../coop/engine_lab/GUEST_SCENE_GATE_PROBE.md). معيار التسليم ظهور المضيف والضيف كشخصيتين مستقلتين في عالم واحد ومتابعة القصة والقتال والأهداف معًا. لا توجد نسخة قبول Android بعد.
 
-على أساس `cfcb7974`، كشف [تشغيل CI رقم 47017143908](https://github.com/alwansan/BO/actions/runs/47017143908) أن sparse checkout أغفل أدوات `coop/prepare_*.py` التي يحتاج إليها اختبار المختبر. ضُمّت إلى checkout وأضيف فحص wrapper بمطهرَي ASan وUBSan. أضيف خيار `--update-startup` للباني والمشغّل الخاصين، مع فحص رموز ELF للـweak entry والـimport قبل الربط وبعده، وتوجيه HeadlessPad وعدادات تغطية محدودة. صححنا استعلام port0 قبل أول تحديث ليعود حياديًا دون تعطيل الساعة. لا تفعيل لمسار الإنتاج.
+على أساس `cfcb7974`، كشف [تشغيل CI رقم 47017143908](https://github.com/alwansan/BO/actions/runs/47017143908) أن sparse checkout أغفل أدوات `coop/prepare_*.py` التي يحتاج إليها اختبار المختبر. ضُمّت إلى checkout وأضيف فحص wrapper بمطهرَي ASan وUBSan. أضيف خيار `--update-startup` للباني والمشغّل الخاصين، مع فحص رموز ELF للـweak entry والـimport قبل الربط وبعده، وتوجيه HeadlessPad وعدادات تغطية محدودة. صححنا استعلام port0 قبل أول تحديث ليعود حياديًا دون تعطيل الساعة. توجيه الإدخال مرتبط بموضع HeadlessPad المحدد، والمشغّل يرفض مكتبة قديمة عند طلب هذا الخيار قبل بدء التجربة. لا تفعيل لمسار الإنتاج.
 
 التحقق على `7aa2827`: نجح [CI المختبر 47019349116](https://github.com/alwansan/BO/actions/runs/47019349116) بـ126 اختبار Python وفحص wrapper بالمطهّرات، ونجح [UDP 47019349100](https://github.com/alwansan/BO/actions/runs/47019349100). [مختبر المحرك الأصلي على Windows 47019382119](https://github.com/alwansan/BO/actions/runs/47019382119) جارٍ بحد تشغيل 300 ثانية. اقرأ نتيجته الآمنة بعد الاكتمال.
 
