@@ -115,14 +115,18 @@ def compile_units(upstream, sdk, sdl, output, cxx, expected_api=None, guest_part
         flags += ["-DBO_COOP_ENABLE_GUEST_PART_APPLY=1"]
     for directory in includes:
         flags += ["-I", str(directory)]
+    sources = {unit: title / unit for unit in UNITS}
+    # Compile the authored lab wrapper separately from the staged title.
+    lab_unit = "engine_lab/guest_update_startup.cpp"
+    sources[lab_unit] = Path(__file__).resolve().parent / lab_unit
     records = []
-    for unit in UNITS:
+    for unit, source in sources.items():
         log = logs / (unit.replace("/", "_") + ".log")
         with log.open("w") as stream:
-            result = subprocess.run([cxx, *flags, str(title / unit)],
+            result = subprocess.run([cxx, *flags, str(source)],
                                     stdout=stream, stderr=subprocess.STDOUT)
         records.append({"unit": unit, "exit_code": result.returncode,
-                        "staged_sha256": hashlib.sha256((title / unit).read_bytes()).hexdigest()})
+                        "staged_sha256": hashlib.sha256(source.read_bytes()).hexdigest()})
         print(f"ANDROID_SOURCE_UNIT {'PASS' if result.returncode == 0 else 'FAIL'} {unit}", flush=True)
     report = {"passed": all(r["exit_code"] == 0 for r in records), "pins": pins,
               "compiler": subprocess.check_output([cxx, "--version"], text=True).splitlines()[0],

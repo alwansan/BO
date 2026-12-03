@@ -5,6 +5,7 @@ on:
     branches: [experiment/black-coop]
     paths:
       - 'coop/*.py'
+      - 'coop/engine_lab/guest_update_startup*'
       - 'coop/room_network/**'
       - 'coop/probe/**'
       - 'coop/stage_resources/**'
@@ -81,7 +82,7 @@ jobs:
           fi
           test -x "$compiler"
           echo "BO_SOURCE_CXX=$compiler" >> "$GITHUB_ENV"
-      - name: Calibrate config metadata and compile all seven complete staged units
+      - name: Calibrate config metadata and compile staged units and the private startup wrapper
         shell: bash
         run: |
           set -euo pipefail
