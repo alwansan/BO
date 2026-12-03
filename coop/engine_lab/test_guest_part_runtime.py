@@ -2,11 +2,30 @@
 import argparse
 from pathlib import Path
 import unittest
+from unittest import mock
+import tempfile
 
 import guest_part_runtime as runtime
 
 
 class GuestPartRuntimeTest(unittest.TestCase):
+    def test_explicit_jvm_is_used_instead_of_path_default(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name in ("library", "identity", "transition", "iso"):
+                (root / name).write_bytes(b"fixture")
+            (root / "classes").mkdir()
+            args = argparse.Namespace(
+                **{name: root / name for name in
+                   ("library", "identity", "transition", "iso", "classes")},
+                allowed_library_dir=root, output=root / "output",
+                mode="abort-before", seconds=5, java=root / "host-jvm")
+            with mock.patch.object(runtime.subprocess, "run") as run, \
+                    mock.patch("builtins.print"):
+                run.return_value.returncode = 0
+                runtime.run(args)
+            self.assertEqual(run.call_args.args[0][4], str(args.java))
+
     def text(self, *markers):
         return "\n".join(runtime.PREFIX + marker for marker in markers)
 

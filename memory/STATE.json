@@ -1,4 +1,15 @@
 {
+  "work67Resume": {
+    "date": "2026-12-03",
+    "status": "bounded_guest_fixture_phase_diagnostic_running",
+    "firstAttempt": "failed before engine: PATH selected Linux JVM, missing liblog.so",
+    "fix": "explicit --java host JVM argument, no game library rebuild",
+    "testsPassed": 5,
+    "watcher": "sh_239563afd0018Xv0AK3KMg37V9",
+    "privateOutput": "/tmp/opencode/bo-work67-guest-phase-3sw1kv2t/termux-trial",
+    "next": "Read completed fixture phase diagnostic and fix measured wait before TLS; preserve production gates",
+    "sharedGameplayVerified": false
+  },
   "latestRestoreVerification": {
     "date": "2026-11-29",
     "verified_commit": "216abd1",

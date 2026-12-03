@@ -107,7 +107,8 @@ def run(args):
     try:
         with (args.output / "private-run.log").open("w") as log:
             result = subprocess.run([
-                "timeout", "-k", "3s", f"{args.seconds}s", "java",
+                "timeout", "-k", "3s", f"{args.seconds}s",
+                str(getattr(args, "java", None) or "java"),
                 "-Xcheck:jni", "-Xint", "-Xmx128m", "-XX:+UseSerialGC",
                 "-XX:-UseCompressedOops", "-XX:-UseCompressedClassPointers",
                 "-cp", str(args.classes.resolve()),
@@ -131,4 +132,6 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=("matched", "abort-before", "abort-readback"),
                         default="matched")
     parser.add_argument("--seconds", type=int, default=125)
+    parser.add_argument("--java", type=Path,
+                        help="Explicit JVM executable matching the private library host ABI")
     raise SystemExit(run(parser.parse_args()))

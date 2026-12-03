@@ -1,3 +1,7 @@
+## متابعة Work67 — 2026-12-03
+
+استؤنف العمل بطلب المالك. أول تشغيل phase diagnostics فشل قبل دخول المحرك لأن PATH اختار Linux JVM ولم يجد liblog.so. أضيف `guest_part_runtime.py --java` لاختيار JVM المضيف صراحة، مع regression:5اختبارات ناجحة. التجربة المصححة بنفس المكتبة/classesالمعزولة وTermux JVM جارية بحد125s، watcher `sh_239563afd0018Xv0AK3KMg37V9`؛ لا polling أو تشغيل مكرر. ناتجها الخاص `/tmp/opencode/bo-work67-guest-phase-3sw1kv2t/termux-trial`. التالي قراءة `GUEST_PART_FIXTURE_PROGRESS` لتحديد phaseالانتظار قبلTLS. لا تفعيل إنتاجي أو ادعاءhostorigin. السجل التالي هو تسليم الجلسة السابقة.
+
 ## ابدأ هنا — تسليم Work66، 2026-11-29
 
 الهدف غير المكتمل: Start واحد ثم عالم قصة BLACK مشترك لكل أعضاء الغرفة، بأجسام وتحكم وقتال وتفاعل وأهداف وتقدم حملة مشترك. لا تُقدّم النسخة الحالية كـco-op مكتمل، ولا تطلب تجربة هاتف جزئية.
