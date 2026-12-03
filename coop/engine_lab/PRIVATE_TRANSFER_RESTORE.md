@@ -1,5 +1,12 @@
 # Private Work67 input transfer
 
+Verified uploaded asset:
+https://github.com/alwansan/BO/releases/tag/work67-private-input-transfer-20261203
+
+GitHub asset825254760 has size1366415424 and SHA256
+`c71f3926e13a119b072fa2e8d22d667e694d145e1e1c73097889e92d65f3e45a`,
+matching the locally verified ciphertext. Full decryption and tar listing passed.
+
 This transfer preserves existing lab inputs, **not a runnable co-op APK or
 gameplay certification**. Never commit decrypted files, the password, or the
 private manifest. Keep all restoration in private storage.
