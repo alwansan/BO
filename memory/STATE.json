@@ -1,4 +1,17 @@
 {
+  "work67CloudContinuation": {
+    "date": "2026-12-03",
+    "baseline": "cfcb7974886eab9d9681b9d4ff9e878de1fac9e0",
+    "status": "private_update_startup_builder_route_implemented_runtime_pending",
+    "ciPreviousFailureRun": 47017143908,
+    "ciPreviousFailure": "sparse_checkout_missing_prepare_room_network",
+    "cloudHasAdb": false,
+    "cloudHasKvm": false,
+    "retainedArm64LabInputsAvailable": false,
+    "originalEngineLinkedOrRun": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify push CI, then build with authorized private ARM64 lab inputs and run one 180-second integrated abort-before experiment with update-startup coverage. No acceptance APK yet."
+  },
   "work67CodexHandoff": {
     "date": "2026-12-03",
     "baselinePublishedHead": "81408f9",

@@ -28,7 +28,9 @@ int main(){
     X86Context ctx;
     sub_0020F6A0(ctx,nullptr);
     assert(calls==1&&ctx.eax==3&&ctx.esp==104&&ctx.flags==8);
-    enabled=true;throwOriginal=true;
+    enabled=true;
+    assert(PrivateGuestUpdatePadBits(0)==0);
+    throwOriginal=true;
     try{sub_0020F6A0(ctx,nullptr);assert(false);}catch(const std::runtime_error&){}
     assert(calls==2&&ctx.eax==6&&PrivateGuestUpdatePadBits(0)==0);
     throwOriginal=false;

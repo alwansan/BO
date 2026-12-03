@@ -4,6 +4,7 @@ on:
     branches: [experiment/black-coop]
     paths:
       - 'coop/engine_lab/**'
+      - 'coop/prepare_*.py'
       - '.github/workflows/black-coop-engine-harness-checks.yml'
   workflow_dispatch:
   workflow_call:
@@ -16,7 +17,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: /coop/engine_lab/
+          sparse-checkout: |
+            /coop/engine_lab/
+            /coop/prepare_*.py
           sparse-checkout-cone-mode: false
           lfs: false
           persist-credentials: false
@@ -35,3 +38,5 @@ jobs:
           "$RUNNER_TEMP/typed-sound-test"
           c++ -std=c++20 -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined -fno-omit-frame-pointer coop/engine_lab/test_typed_sound_vector_wrapper.cpp -o "$RUNNER_TEMP/typed-sound-wrapper-test"
           "$RUNNER_TEMP/typed-sound-wrapper-test"
+          c++ -std=c++20 -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined -fno-omit-frame-pointer coop/engine_lab/test_guest_update_startup.cpp -o "$RUNNER_TEMP/guest-update-startup-test"
+          "$RUNNER_TEMP/guest-update-startup-test"

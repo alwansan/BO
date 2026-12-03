@@ -73,3 +73,17 @@ fixture-local, not an independently observed host action.
 
 Current implementation has disposable-copy and source-drift Python tests.
 Original runtime results must be reported separately, not inferred from tests.
+
+For the update-owned alternative, use `--update-startup` on both the private
+builder and the runtime runner. The builder uses `--nm` (default `llvm-nm`)
+to verify the generated weak entry and strong import, then checks the linked
+strong override and retained import. The private pad route takes precedence
+over the older pre-membership startup routes. Polls outside an update return
+neutral startup buttons, including polls before the first original update.
+
+For one 180-second abort-before trial, combine the builder flag with
+`--integrated-adapter`. Read `updateStartupCoverage.minimumCounts` in the
+private aggregate alongside the bootstrap and movie diagnostics. Counts are
+lower bounds reported at powers of two through 1024 for original intervals,
+eligible intervals, and port-0 polls inside and outside them. These counts
+describe coverage and cannot establish mission entry or adapter acceptance.

@@ -64,6 +64,19 @@ def adapter_definitions(enabled):
     return ["-DBO_COOP_ENABLE_GUEST_PART_APPLY=1"] if enabled else []
 
 
+def require_update_binding(nm, objects, expected):
+    names = {"sub_0020F6A0", "__imp__sub_0020F6A0"}
+    found = {name: [] for name in names}
+    listing = subprocess.run([nm, "--defined-only", "--extern-only", *map(str, objects)],
+                             check=True, capture_output=True, text=True).stdout
+    for line in listing.splitlines():
+        fields = line.split()
+        if len(fields) == 3 and fields[2] in found:
+            found[fields[2]].append(fields[1])
+    if found != expected:
+        raise RuntimeError("Original update override/import binding differs from the reviewed ABI")
+
+
 def run(args):
     if args.output.exists():
         raise ValueError("Fresh private output required")
@@ -84,6 +97,11 @@ def run(args):
         raise ValueError("Exact authored startup input branch required")
     preserved = {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
                  for p in objects + generated}
+    update_startup = args.update_startup
+    generated_binding = {"sub_0020F6A0": ["W"], "__imp__sub_0020F6A0": ["T"]}
+    linked_binding = {"sub_0020F6A0": ["T"], "__imp__sub_0020F6A0": ["T"]}
+    if update_startup:
+        require_update_binding(args.nm, generated, generated_binding)
     args.output.mkdir()
     instrument(args.base / "title", args.output / "title")
     title = args.output / "title"
@@ -113,7 +131,21 @@ def run(args):
             return;
         }
         if (frame >= 100 && frame % 48 < 5) pad.analog[0] = 255;""")
+    if update_startup:
+        host_source = "unsigned PrivateGuestUpdatePadBits(int port);\n" + host_source
+        update_route = """    if (!ready) {
+        if(std::getenv("BO_HEADLESS_SOURCE_UPDATE_STARTUP")){
+            const unsigned bits=PrivateGuestUpdatePadBits(port);
+            pad.analog[0]=(bits&1u)?255:0;
+            pad.buttons=(pad.buttons&~16u)|((bits&2u)?16u:0u);
+            return;
+        }
+"""
+        host_source = host_source.replace("    if (!ready) {\n", update_route, 1)
     private_host.write_text(host_source)
+    update_command = compile_command[:-4] + [
+        "-c", str(Path(__file__).with_name("guest_update_startup.cpp")),
+        "-o", str(args.output / "guest-update-startup.o")]
     host_command = compile_command[:-4] + [
         "-c", str(private_host), "-o", str(args.output / "host.o")]
     objective_command = compile_command[:-4] + [
@@ -127,6 +159,8 @@ def run(args):
     if getattr(args, "integrated_adapter", False):
         objects = [args.output / "objective-probe.o" if p.name == "048-objective-probe.o"
                    else p for p in objects]
+    if update_startup:
+        objects.append(args.output / "guest-update-startup.o")
     link_command = [str(args.cxx), "-shared",
                     "-Wl,-z,max-page-size=16384,--threads=1",
                     *map(str, objects + generated), "-landroid", "-llog", "-ldl",
@@ -135,6 +169,7 @@ def run(args):
         json.dumps({"compile": compile_command, "hostCompile": host_command,
                     "objectiveCompile": objective_command if args.integrated_adapter else None,
                     "hooksCompile": hooks_command,
+                    "updateCompile": update_command if update_startup else None,
                     "link": link_command}, indent=2))
     with (args.output / "private-build.log").open("w") as log:
         subprocess.run(compile_command, stdout=log, stderr=log, check=True)
@@ -142,7 +177,11 @@ def run(args):
         subprocess.run(hooks_command, stdout=log, stderr=log, check=True)
         if args.integrated_adapter:
             subprocess.run(objective_command, stdout=log, stderr=log, check=True)
+        if update_startup:
+            subprocess.run(update_command, stdout=log, stderr=log, check=True)
         subprocess.run(link_command, stdout=log, stderr=log, check=True)
+    if update_startup:
+        require_update_binding(args.nm, [args.output / "scene-gate.so"], linked_binding)
     if args.integrated_adapter and b"INTEGRATED_ABORT_BEFORE_WRITE_VERIFIED" not in (
             args.output / "scene-gate.so").read_bytes():
         raise RuntimeError("Requested integrated adapter absent from isolated library")
@@ -150,6 +189,7 @@ def run(args):
            for p, value in preserved.items()):
         raise RuntimeError("Preserved input unexpectedly changed")
     print(json.dumps({"unitCompiled": True, "libraryLinked": True,
+                      "updateStartupSymbolBindingVerified": update_startup,
                       "preservedInputsUnchanged": True}))
 
 
@@ -159,4 +199,7 @@ if __name__ == "__main__":
         parser.add_argument("--" + name, type=Path, required=True)
     parser.add_argument("--integrated-adapter", action="store_true",
                         help="Explicit private lab only: rebuild both adapter and caller, never production")
+    parser.add_argument("--update-startup", action="store_true",
+                        help="Build the disposable original-update-owned startup wrapper")
+    parser.add_argument("--nm", default="llvm-nm", help="ELF symbol reader for --update-startup")
     run(parser.parse_args())

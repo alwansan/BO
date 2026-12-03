@@ -1,3 +1,13 @@
+## انسخ إلى Codex — متابعة Cloud بتاريخ 2026-12-03
+
+تابع `alwansan/BO:experiment/black-coop` واقرأ [الحالة](../memory/STATE.json) و[خطوات المختبر](../coop/engine_lab/GUEST_SCENE_GATE_PROBE.md). معيار التسليم ظهور المضيف والضيف كشخصيتين مستقلتين في عالم واحد ومتابعة القصة والقتال والأهداف معًا. لا توجد نسخة قبول Android بعد.
+
+على أساس `cfcb7974`، كشف [تشغيل CI رقم 47017143908](https://github.com/alwansan/BO/actions/runs/47017143908) أن sparse checkout أغفل أدوات `coop/prepare_*.py` التي يحتاج إليها اختبار المختبر. ضُمّت إلى checkout وأضيف فحص wrapper بمطهرَي ASan وUBSan. أضيف خيار `--update-startup` للباني والمشغّل الخاصين، مع فحص رموز ELF للـweak entry والـimport قبل الربط وبعده، وتوجيه HeadlessPad وعدادات تغطية محدودة. صححنا استعلام port0 قبل أول تحديث ليعود حياديًا دون تعطيل الساعة. لا تفعيل لمسار الإنتاج.
+
+هذه البيئة Cloud هي x86_64 بلا ADB أو KVM، ومسار `/tmp/opencode` السابق ومدخلات مختبر ARM64 المحتفظ بها غائبة. لم يُبنَ أو يُشغَّل محرك ARM64 لعمل هذه الدفعة. أول تجربة حين تتاح المدخلات المأذونة: بناء مع `--integrated-adapter --update-startup` ثم تشغيل `abort-before` مرة واحدة لمدة 180 ثانية بالخيار نفسه، وقراءة `updateStartupCoverage` مع bootstrap وmovie وTLS. ثبّت نتيجة الاختبار على GitHub قبل أي تغيير يوسع القبول. لا ترسل للمستخدم اختبار هاتف جزئيًا.
+
+---
+
 ## انسخ إلى Codex — آخر تسليم 2026-12-03
 
 تابع BLACK Android story co-op في `alwansan/BO`، فرع الكتابة الوحيد `experiment/black-coop`. اقرأ [الحالة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/STATE.json) و[تسليم هذه الدفعة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-03_work67-update-owned-startup-handoff.md). الهدف عالم أصلي واحد بأجسام بشر مستقلة وقتال وأهداف وقصة مشتركة؛ لم يتحقق بعد. لا اختبارات هاتف جزئية، ولا تعديل AI/الأصول/الحفظ، ولا نشر ملفات المالك أو المفاتيح والسجلات الخاصة.

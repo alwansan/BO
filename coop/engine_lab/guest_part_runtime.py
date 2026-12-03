@@ -122,6 +122,25 @@ def fixture_milestones(text):
     }
 
 
+def update_startup_coverage(text):
+    prefix = "BO_GUEST_UPDATE_COVERAGE "
+    counts = {}
+    for line in text.splitlines():
+        if not line.startswith(prefix):
+            continue
+        match = re.fullmatch(
+            prefix + r"category=(interval|eligible|pollInside|pollOutside) count=([0-9]{1,4})",
+            line)
+        if not match:
+            return {"status": "invalid"}
+        category, value = match[1], int(match[2])
+        expected = counts.get(category, 0) * 2 or 1
+        if value != expected or value > 1024:
+            return {"status": "invalid"}
+        counts[category] = value
+    return {"status": "observed" if counts else "not-observed", "minimumCounts": counts}
+
+
 def summarize(text, exit_code, mode):
     # These are the existing private experiment's checks, not a new substitute
     # for source-backed identity, generation lease, original writer or ray test.
@@ -182,6 +201,7 @@ def summarize(text, exit_code, mode):
             "masks": bootstrap_masks[:16] if bootstrap_valid else [],
             "changesAdmission": False,
         },
+        "updateStartupCoverage": update_startup_coverage(text),
         "originalMovieGateDiagnostic": {
             "status": ("invalid" if len(movie_rows) > 32 else
                        "observed" if movie_rows else "not-observed"),
@@ -234,6 +254,8 @@ def trial_environment(base, args):
         env["BO_HEADLESS_PROP_ABORT_READBACK"] = "1"
     if getattr(args, "poll_startup", False):
         env["BO_HEADLESS_SOURCE_POLLED_STARTUP"] = "1"
+    if getattr(args, "update_startup", False):
+        env["BO_HEADLESS_SOURCE_UPDATE_STARTUP"] = "1"
     return env
 
 
@@ -281,6 +303,9 @@ if __name__ == "__main__":
     parser.add_argument("--seconds", type=int, default=125)
     parser.add_argument("--java", type=Path,
                         help="Explicit JVM executable matching the private library host ABI")
-    parser.add_argument("--poll-startup", action="store_true",
+    startup = parser.add_mutually_exclusive_group()
+    startup.add_argument("--update-startup", action="store_true",
+                         help="Use a private library built with --update-startup")
+    startup.add_argument("--poll-startup", action="store_true",
                         help="Disposable lab only: finite source-polled startup inputs")
     raise SystemExit(run(parser.parse_args()))

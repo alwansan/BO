@@ -9,6 +9,17 @@ import guest_part_runtime as runtime
 
 
 class GuestPartRuntimeTest(unittest.TestCase):
+    def test_update_coverage_reports_lower_bounds_without_granting_acceptance(self):
+        prefix = "BO_GUEST_UPDATE_COVERAGE "
+        text = "\n".join(prefix + row for row in (
+            "category=pollOutside count=1", "category=interval count=1",
+            "category=eligible count=1", "category=pollInside count=1",
+            "category=pollInside count=2"))
+        report = runtime.summarize(text, 0, "abort-before")
+        self.assertEqual(report["updateStartupCoverage"]["minimumCounts"]["pollInside"], 2)
+        self.assertFalse(report["passed"])
+        self.assertEqual(runtime.update_startup_coverage(text + "\n" + text)["status"], "invalid")
+
     def test_movie_gate_keeps_only_existing_bounded_categories(self):
         report = runtime.summarize(
             "original_skip_video stage=1 pressed=1 skipoption=1 background=0 state=2 intro=0\n",

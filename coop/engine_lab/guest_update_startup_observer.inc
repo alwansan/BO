@@ -2,7 +2,11 @@
 // Caller supplies reviewed source state and opt-in; no additional game calls.
 static blackcoop::GuestUpdateStartupClock& PrivateUpdateStartupClock(){
     // Intentional process-lifetime lab state: no mutex teardown under a JVM.
-    static auto* clock=new blackcoop::GuestUpdateStartupClock;
+    static auto* clock=new blackcoop::GuestUpdateStartupClock(
+        [](const char* category,unsigned count){
+            std::printf("BO_GUEST_UPDATE_COVERAGE category=%s count=%u\n",category,count);
+            std::fflush(stdout);
+        });
     return *clock;
 }
 unsigned PrivateGuestUpdatePadBits(int port){
