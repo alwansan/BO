@@ -57,6 +57,14 @@ No game state is written, and no story attestation or readiness is fabricated.
 `test_guest_lab_startup_pad.cpp` checks the exact bound and stop behavior with
 strict warnings and ASan/UBSan. Production input and APKs are unchanged.
 
+The finite source-polled input trial did **not** enter a mission. It is not a
+proven startup fix. The next build also reuses the existing source-tested
+`prepare_room_network.observe_skip_video` instrumentation in its private hooks
+copy. This preserves the original single `SkipPressed()` and stop decision and
+prints only bounded movie eligibility/input categories (not movie names/IDs).
+The builder now rebuilds hooks in addition to cheats/host and optional caller.
+Do not increase inputs or timeout again without these measured categories.
+
 After a successful build, use `guest_part_runtime.py` with that library,
 fresh-valid private test identity, isolated current fixture classes, explicit
 matching `--java`, fresh output, mode abort-before and125-second bound. Do not

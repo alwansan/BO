@@ -9,6 +9,12 @@ import guest_part_runtime as runtime
 
 
 class GuestPartRuntimeTest(unittest.TestCase):
+    def test_movie_gate_keeps_only_existing_bounded_categories(self):
+        report = runtime.summarize(
+            "original_skip_video stage=1 pressed=1 skipoption=1 background=0 state=2 intro=0\n",
+            0, "abort-before")
+        self.assertEqual(report["originalMovieGateDiagnostic"]["changes"][0]["pressed"], 1)
+        self.assertFalse(report["passed"])
     def test_native_scene_probe_is_bounded_and_not_acceptance(self):
         report = runtime.summarize(
             "BO_GUEST_SCENE_GATE mask=47 chainBucket=1\n"

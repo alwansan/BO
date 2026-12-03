@@ -1,0 +1,20 @@
+{
+  "scope": "controlled private lab startup input experiment only",
+  "nativeAsanUbsanStartupPlanPassed": true,
+  "buildLinked": true,
+  "preservedInputsUnchanged": true,
+  "exactIntegratedAdapterMarkerPresent": true,
+  "startupPulseBudget": 12,
+  "runtimeSecondsBound": 180,
+  "exitCode": 124,
+  "minimumFrames": 2580,
+  "bootstrapMasks": [4],
+  "missionEntered": false,
+  "sourcePolledStartupFixVerified": false,
+  "tlsEventDelivered": false,
+  "abortVerified": false,
+  "jniJvmWarnings": 0,
+  "destroyedMutexWarnings": 2,
+  "next": "Reuse already source-tested original movie skip gate diagnostics in the isolated lab, without changing movie decisions or increasing inputs.",
+  "sharedGameplayVerified": false
+}

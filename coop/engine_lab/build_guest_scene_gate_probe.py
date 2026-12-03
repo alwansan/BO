@@ -5,7 +5,10 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import sys
 from guest_scene_gate_instrument import instrument
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from prepare_room_network import observe_skip_video
 
 BOOTSTRAP_ANCHOR = "    const auto ready = firstMembership.load();"
 BOOTSTRAP_DIAGNOSTIC = """
@@ -59,6 +62,9 @@ def run(args):
     args.output.mkdir()
     instrument(args.base / "title", args.output / "title")
     title = args.output / "title"
+    hooks = title / "src/game/hooks.cpp"
+    hooks.write_text(observe_skip_video(
+        hooks.read_text().replace("\r\n", "\n"), "private lab original movie gate"))
     includes = [title / "src", title / "native", title / "native/compat",
                 args.base / "sdk/runtime", args.reference / "harness",
                 args.reference / "harness/compat", args.generated,
@@ -88,8 +94,11 @@ def run(args):
     objective_command = compile_command[:-4] + [
         "-c", str(args.base / "objective-probe.cpp"),
         "-o", str(args.output / "objective-probe.o")]
+    hooks_command = compile_command[:-4] + [
+        "-c", str(hooks), "-o", str(args.output / "hooks.o")]
     objects = [args.output / "cheats.o" if p == replaced[0] else p for p in objects]
     objects = [args.output / "host.o" if p.name == "047-host.o" else p for p in objects]
+    objects = [args.output / "hooks.o" if p.name == "020-hooks.o" else p for p in objects]
     if getattr(args, "integrated_adapter", False):
         objects = [args.output / "objective-probe.o" if p.name == "048-objective-probe.o"
                    else p for p in objects]
@@ -100,10 +109,12 @@ def run(args):
     (args.output / "private-build-commands.json").write_text(
         json.dumps({"compile": compile_command, "hostCompile": host_command,
                     "objectiveCompile": objective_command if args.integrated_adapter else None,
+                    "hooksCompile": hooks_command,
                     "link": link_command}, indent=2))
     with (args.output / "private-build.log").open("w") as log:
         subprocess.run(compile_command, stdout=log, stderr=log, check=True)
         subprocess.run(host_command, stdout=log, stderr=log, check=True)
+        subprocess.run(hooks_command, stdout=log, stderr=log, check=True)
         if args.integrated_adapter:
             subprocess.run(objective_command, stdout=log, stderr=log, check=True)
         subprocess.run(link_command, stdout=log, stderr=log, check=True)

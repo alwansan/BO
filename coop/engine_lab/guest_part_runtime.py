@@ -163,6 +163,9 @@ def summarize(text, exit_code, mode):
     bootstrap_masks = [int(value) for value in re.findall(
         r"^BO_GUEST_BOOTSTRAP mask=(\d+)$", text, re.M)]
     bootstrap_valid = len(bootstrap_masks) <= 16 and all(value <= 15 for value in bootstrap_masks)
+    movie_rows = re.findall(
+        r"original_skip_video stage=([01]) pressed=([01]) skipoption=([01]) "
+        r"background=([01]) state=([012]) intro=([01])(?:\s|$)", text)
     return {
         "scope": "Work62 original-engine integrated adapter; fixture guest launch chronology",
         "nativeSceneGateDiagnostic": {
@@ -177,6 +180,13 @@ def summarize(text, exit_code, mode):
             "status": ("invalid" if not bootstrap_valid else
                        "observed" if bootstrap_masks else "not-observed"),
             "masks": bootstrap_masks[:16] if bootstrap_valid else [],
+            "changesAdmission": False,
+        },
+        "originalMovieGateDiagnostic": {
+            "status": ("invalid" if len(movie_rows) > 32 else
+                       "observed" if movie_rows else "not-observed"),
+            "changes": [dict(zip(("stage","pressed","skipOption","background","state","intro"),
+                                 map(int, row))) for row in movie_rows[:32]],
             "changesAdmission": False,
         },
         "connectionErrorCategories": list(dict.fromkeys(
