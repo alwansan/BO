@@ -3,9 +3,15 @@ from pathlib import Path
 import tempfile
 import unittest
 from guest_scene_gate_instrument import ANCHOR, DIAGNOSTIC, instrument
+from build_guest_scene_gate_probe import BOOTSTRAP_DIAGNOSTIC
 
 
 class SceneInstrumentTests(unittest.TestCase):
+    def test_bootstrap_probe_has_no_input_or_game_mutations(self):
+        self.assertNotIn("W32", BOOTSTRAP_DIAGNOSTIC)
+        self.assertNotIn("pad.", BOOTSTRAP_DIAGNOSTIC)
+        self.assertNotIn("CallGuest", BOOTSTRAP_DIAGNOSTIC)
+        self.assertIn("bootstrapReports<16u", BOOTSTRAP_DIAGNOSTIC)
     def test_disposable_copy_keeps_source_and_observation_once(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory); title = root / "title"

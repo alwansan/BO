@@ -17,7 +17,13 @@ existing single scene observation. No game data/identity/coordinates are printed
 - The diagnostic chain is only a mirror for comparison, not a readiness source.
 - At most32 changed reports; accepted input samples do not get new engine calls.
 
-`build_guest_scene_gate_probe.py` rebuilds one authored cheats unit and links a
+`BO_GUEST_BOOTSTRAP mask=N` adds a separate read-only observation at the existing
+local pad callback: membership observed(bit0), controls available(bit1), readable
+world phase fields(bit2), original running load/unload phases(bit3). It has16
+changed reports maximum and never changes pad data. Missing scene observations
+must not be called a failed scene gate when bootstrap has not reached the scene.
+
+`build_guest_scene_gate_probe.py` rebuilds authored cheats and host units and links a
 new private library from the reviewed existing host-PIC object set. It verifies
 original object hashes before/after, never overwrites original units/libraries,
 and records build arguments privately. Use `--help` for explicit input paths.

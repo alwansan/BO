@@ -7,6 +7,27 @@ from pathlib import Path
 import subprocess
 from guest_scene_gate_instrument import instrument
 
+BOOTSTRAP_ANCHOR = "    const auto ready = firstMembership.load();"
+BOOTSTRAP_DIAGNOSTIC = """
+    {
+        static unsigned lastBootstrap=~0u,bootstrapReports=0;
+        unsigned mask=unsigned(ready!=0)|(unsigned(controlsAvailable.load()!=0)<<1);
+        if(mem::IsCommitted(layout::kWorld)){
+            const uint32_t world=kernel::R32(layout::kWorld);
+            if(world&&world<=0xFFFFA517u&&mem::IsCommitted(world+0x5AE0u)&&
+               mem::IsCommitted(world+0x5AE7u)){
+                mask|=4u;
+                if(kernel::R32(world+0x5AE0u)==0x1Cu&&
+                   kernel::R32(world+0x5AE4u)==0x1Du)mask|=8u;
+            }
+        }
+        if(mask!=lastBootstrap&&bootstrapReports<16u){
+            lastBootstrap=mask;++bootstrapReports;
+            std::printf("BO_GUEST_BOOTSTRAP mask=%u\\n",mask);
+            std::fflush(stdout);
+        }
+    }
+"""
 
 def run(args):
     if args.output.exists():
@@ -19,6 +40,9 @@ def run(args):
     replaced = [p for p in objects if p.name == "019-cheats.o"]
     if len(replaced) != 1:
         raise ValueError("Exactly one original authored cheats unit required")
+    host_source = (args.base / "host.cpp").read_text()
+    if host_source.count(BOOTSTRAP_ANCHOR) != 1:
+        raise ValueError("Exact authored pad observation anchor required")
     preserved = {str(p): hashlib.sha256(p.read_bytes()).hexdigest()
                  for p in objects + generated}
     args.output.mkdir()
@@ -34,15 +58,23 @@ def run(args):
     compile_command += ["-I" + str(p) for p in includes]
     compile_command += ["-c", str(title / "src/game/cheats.cpp"),
                         "-o", str(args.output / "cheats.o")]
+    private_host = args.output / "host.cpp"
+    private_host.write_text(host_source.replace(
+        BOOTSTRAP_ANCHOR, BOOTSTRAP_ANCHOR + BOOTSTRAP_DIAGNOSTIC))
+    host_command = compile_command[:-4] + [
+        "-c", str(private_host), "-o", str(args.output / "host.o")]
     objects = [args.output / "cheats.o" if p == replaced[0] else p for p in objects]
+    objects = [args.output / "host.o" if p.name == "047-host.o" else p for p in objects]
     link_command = [str(args.cxx), "-shared",
                     "-Wl,-z,max-page-size=16384,--threads=1",
                     *map(str, objects + generated), "-landroid", "-llog", "-ldl",
                     "-o", str(args.output / "scene-gate.so")]
     (args.output / "private-build-commands.json").write_text(
-        json.dumps({"compile": compile_command, "link": link_command}, indent=2))
+        json.dumps({"compile": compile_command, "hostCompile": host_command,
+                    "link": link_command}, indent=2))
     with (args.output / "private-build.log").open("w") as log:
         subprocess.run(compile_command, stdout=log, stderr=log, check=True)
+        subprocess.run(host_command, stdout=log, stderr=log, check=True)
         subprocess.run(link_command, stdout=log, stderr=log, check=True)
     if any(hashlib.sha256(Path(p).read_bytes()).hexdigest() != value
            for p, value in preserved.items()):

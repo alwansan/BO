@@ -1,0 +1,21 @@
+{
+  "scope": "isolated authored original-engine lab scene-gate observation",
+  "sourceRevision": "cc6a7e0",
+  "unitCompiled": true,
+  "libraryLinked": true,
+  "preservedInputsUnchanged": true,
+  "exitCode": 124,
+  "minimumFrames": 7020,
+  "actualJvmReadyObserved": true,
+  "nativeSceneGateSamplesObserved": false,
+  "fixtureProgressObserved": false,
+  "sceneReadbacksObserved": false,
+  "partEventDelivered": false,
+  "abortVerified": false,
+  "jniJvmFatalWarnings": 0,
+  "destroyedMutexWarnings": 4,
+  "rootCauseOfAbsentSceneSamplesKnown": false,
+  "qualificationGateFailureProvenByThisRun": false,
+  "sharedGameplayVerified": false,
+  "next": "Observe source-bound lab bootstrap/input phase before another part-event replay. Renderer frames and JVM readiness alone do not prove original mission entry."
+}

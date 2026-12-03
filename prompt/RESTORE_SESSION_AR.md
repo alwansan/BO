@@ -1,5 +1,11 @@
 ## متابعة Work67 — 2026-12-03
 
+bootstrapbuild-bنجحcompile/link/inputhashpreservedو3tests؛run125sجارٍwatcher`sh_2396c8d03001RqQQlHYaXs8gc8`،output`/tmp/opencode/bo-work67-scene-gate-build-b/abort-before-trial`. اقرأBO_GUEST_BOOTSTRAPقبلتفسيرsceneprobe؛ لاruntimeنجاححتىالنتيجة.
+
+أضيفقياسbootstrapعندpadcallbackالأصلي،readonlymaskلـmembership/controls/readableworld/runningphase،16تغيرًافقطوبلاتعديلpadأوgame. بناءنسخةمعزولةلوحدتيcheats/hostجارٍwatcher`sh_2396c21ff001SljSJcWbWObXPk`في`/tmp/opencode/bo-work67-scene-gate-build-b`؛التاليcompile/linkresultثمrunواحدلتحديدهلدخلالمختبرالمرحلةأصلًا. لا تفسرغيابsceneprobeبأنهgatefailure.
+
+انتهىscene-gateprobecc6a7e0: buildPASS/preservedinputsunchanged،run7020frames/timeout124،JVMreadyفقط؛ لاعيناتBO_GUEST_SCENE_GATEولاfixtureProgressولاsceneReadback. إذنالمسارلميمارسولايُستنتجسببlocalSceneRunمنهذاالrun. دليل`WORK67_SCENE_GATE_PROBE_UNEXERCISED_2026-12-03.json`. التاليsource-boundbootstrap/inputphaseللمختبرقبلإعادةpartreplay؛لاcounter/READYتجاوز. لاتجربةنشطةمنهذهالدفعة. نجاحidentity/join/bothfixturecommitفيالتجربةالسابقةيبقىمثبتًا،لاgameplay.
+
 بناءscene-gateنجحunitCompiled/libraryLinked/preservedInputsUnchangedكلهاtrue،2instrumenttestsPASS. تجربة125sجاريةwatcher`sh_23966d714001KYPCrqUiX8WUqy`،ناتج`/tmp/opencode/bo-work67-scene-gate-build-a/abort-before-trial`. التاليقائمة`BO_GUEST_SCENE_GATE mask/chainBucket`ثمسببالـreset/earlyreturn،لاشروطتغيرت. لا تعِدتجربةقبلnotification.
 
 أضيفقياسlab-onlyبعدOriginalModHumanScenes.Observeبلافحوصقبولجديدة: maskrunning/stable/paired/lookMatch/localRun/sameIdentity وchainBucket0/<30/≥30،cap32. أدوات`guest_scene_gate_instrument.py`و`build_guest_scene_gate_probe.py`؛تعليمات`GUEST_SCENE_GATE_PROBE.md`. بناءوحدةcheatsواحدةمعزولةجارٍwatcher`sh_239663dac001qLBr4eN0XQJQLk`في`/tmp/opencode/bo-work67-scene-gate-build-a`؛التاليالنتيجةثمrun125sبنفسfreshidentity/classes. لامساسبـ350ms/READY/COMMIT/networkTTLأوعملwriter.

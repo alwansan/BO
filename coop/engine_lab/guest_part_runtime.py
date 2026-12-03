@@ -155,12 +155,21 @@ def summarize(text, exit_code, mode):
             gate_valid = False
             continue
         gate_changes.append({"mask": int(match[1]), "chainBucket": int(match[2])})
+    bootstrap_masks = [int(value) for value in re.findall(
+        r"^BO_GUEST_BOOTSTRAP mask=(\d+)$", text, re.M)]
+    bootstrap_valid = len(bootstrap_masks) <= 16 and all(value <= 15 for value in bootstrap_masks)
     return {
         "scope": "Work62 original-engine integrated adapter; fixture guest launch chronology",
         "nativeSceneGateDiagnostic": {
             "status": ("invalid" if not gate_valid else
                        "observed" if gate_changes else "not-observed"),
             "changes": gate_changes,
+            "changesAdmission": False,
+        },
+        "bootstrapDiagnostic": {
+            "status": ("invalid" if not bootstrap_valid else
+                       "observed" if bootstrap_masks else "not-observed"),
+            "masks": bootstrap_masks[:16] if bootstrap_valid else [],
             "changesAdmission": False,
         },
         "connectionErrorCategories": list(dict.fromkeys(
