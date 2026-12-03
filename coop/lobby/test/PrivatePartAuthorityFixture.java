@@ -11,6 +11,23 @@ public final class PrivatePartAuthorityFixture {
  private int phase;
  private int abortAfterChecks;
  private int lastProgress=-1,progressReports;
+ private int lastConnectionError=-1;
+ static int connectionErrorCategory(String message){
+  if(message==null)return 0;
+  switch(message){
+   case "Incompatible game version":return 1;
+   case "Room is full":return 2;
+   case "Too many failed attempts":return 3;
+   case "Room rejected":return 4;
+   case "Automatic connection failed; check that both phones use the same game build":return 5;
+   case "Could not prepare the automatic connection":return 6;
+   case "Network timeout: check Wi-Fi and access-point isolation":return 7;
+   case "Host unreachable: check Wi-Fi or VPN peer connectivity":return 8;
+   case "Invalid or unreachable host address":return 9;
+   case "Network connection closed or unavailable":return 10;
+   default:return 0;
+  }
+ }
  private boolean integratedProgress;
  private int progressMilestones;
  // Positive boundaries of integrated advance() only, once each and independent
@@ -25,6 +42,13 @@ public final class PrivatePartAuthorityFixture {
  // Private lab diagnostics only: fixed state categories, never room identities,
  // addresses, certificates or sampled game data. No readiness is changed.
  private void reportProgress(){
+  if(guest.snapshot().phase==RoomSession.Phase.ERROR){
+   int category=connectionErrorCategory(guest.snapshot().description);
+   if(category!=lastConnectionError){
+    lastConnectionError=category;
+    System.err.println("GUEST_PART_CONNECTION_ERROR category="+category);
+   }
+  }
   int hp=host.snapshot().phase.ordinal(),gp=guest.snapshot().phase.ordinal();
   int count=host.snapshot().roster==null?0:host.snapshot().roster.players.size();
   boolean hc=host.storyStatus().committed,gc=guest.storyStatus().committed;

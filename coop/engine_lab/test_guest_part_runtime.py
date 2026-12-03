@@ -9,6 +9,15 @@ import guest_part_runtime as runtime
 
 
 class GuestPartRuntimeTest(unittest.TestCase):
+    def test_connection_categories_are_fixed_and_never_grant_acceptance(self):
+        report = runtime.summarize(
+            "GUEST_PART_CONNECTION_ERROR category=8\n"
+            "GUEST_PART_CONNECTION_ERROR category=8\n"
+            "GUEST_PART_CONNECTION_ERROR category=10\n"
+            "GUEST_PART_CONNECTION_ERROR category=99\n"
+            "GUEST_PART_CONNECTION_ERROR category=private-address\n", 0, "abort-before")
+        self.assertEqual(report["connectionErrorCategories"], [8,10])
+        self.assertFalse(report["passed"])
     def test_explicit_jvm_is_used_instead_of_path_default(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

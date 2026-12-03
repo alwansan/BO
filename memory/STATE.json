@@ -18,6 +18,16 @@
     "next": "Inspect sanitized fixture RoomSession connection error category; do not retry ABORT until guest joins. Preserve newer remote V2 and source/lifetime work.",
     "sharedGameplayVerified": false
   },
+  "work67ConnectionCategoryTrial": {
+    "date": "2026-12-03",
+    "status": "bounded_current_room_source_trial_running",
+    "watcher": "sh_2395af928001PFoBRrCMM9zFAt",
+    "fixedCategoriesOnly": true,
+    "rawAddressCertificateErrorExported": false,
+    "pythonTestsPassed": 10,
+    "next": "Read completed connection error category, fix measured source cause before any ABORT retry; no authentication relaxation",
+    "sharedGameplayVerified": false
+  },
   "latestChatSupervisoryPairDependencyRepair": {
     "date": "2026-12-01",
     "base": "5c140c802504c2253dcda3b01b523f6851e6ed16",

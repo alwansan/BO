@@ -1,5 +1,7 @@
 ## متابعة Work67 — 2026-12-03
 
+أضيف تصنيف اتصال ثابت فيPrivatePartAuthorityFixture: الأرقام فقط منرسائلRoomSessionالمعقمة،لاعنوانأوشهادة/سببخام. أضيفconnectionErrorCategoriesللتقريرولايفتحالقبول؛10اختباراتPythonPASS. تشغيلواحد125sجارٍبـclassesمنمصادرRoomالحاليةوTermuxJVM،watcher`sh_2395af928001PFoBRrCMM9zFAt`؛ انتظرنتيجتهقبلretry. اختبارJavaالجديدPrivatePartConnectionCategoryTestيغطيunknown/fixedcategories.
+
 استؤنف العمل بطلب المالك. اكتُشفت تحديثاتremoteحتىb9d98c4ودُمجتدونإسقاطها؛ لا تكرر أعمالV2/العداد/المختبرالصناعيأدناه. أول تشغيل فشل قبل المحرك لأنPATHاختارLinuxJVM/liblogمفقود. أضيف`guest_part_runtime.py --java`؛9اختباراتبعدالدمجPASS. actualphase trialمعTermuxJVM:3660frames/timeout124/JNI1..4،المضيفHOSTINGوالضيفERRORفيphase2guest-join-roster؛ لاTLS/event/ABORT/COMMIT. السببداخلjoinغيرمعروفبعد،لاwriterhangمُثبت. دليل`memory/evidence/WORK67_GUEST_FIXTURE_PHASE_2026-12-03.json`. التاليعرضفئةخطأRoomSessionالمعقمةفيfixtureقبلأيABORTretry؛ حافظعلىجميعبواباتالإنتاج. لاjobsنشطةمنهذهالدفعة. privateoutput`/tmp/opencode/bo-work67-guest-phase-3sw1kv2t/termux-trial`.
 ## ابدأ هنا — تدخل إشرافي: إصلاح اعتماد المحاكي للـfixture وحده، 2026-12-01
 

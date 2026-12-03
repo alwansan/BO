@@ -147,6 +147,9 @@ def summarize(text, exit_code, mode):
         passed = False
     return {
         "scope": "Work62 original-engine integrated adapter; fixture guest launch chronology",
+        "connectionErrorCategories": list(dict.fromkeys(
+            int(value) for value in re.findall(
+                r"^GUEST_PART_CONNECTION_ERROR category=(10|[0-9])$", text, re.M)))[:16],
         "mode": mode, "passed": passed, "exitCode": exit_code,
         "signalCount": signals, "jniWarnings": jni, "handlerWarnings": handlers,
         "terminationSignal": -exit_code if exit_code < 0 else 0,
