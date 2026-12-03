@@ -1,9 +1,15 @@
-name: BO actual ARM64 JNI on official translated Android emulator
+name: BO actual ARM64 JNI and scene-gap collector on synthetic Android emulator
 on:
   workflow_dispatch:
   push:
     branches: [experiment/black-coop]
-    paths: ['coop/android_arm64_smoke/**', '.github/workflows/black-coop-android-arm64-runtime.yml']
+    paths:
+      - 'coop/android_arm64_smoke/**'
+      - 'coop/android_visual_lab/scene_gap_summary.py'
+      - 'coop/android_visual_lab/test_scene_gap_summary.py'
+      - 'coop/room_network/room_original_frame_continuity_contract.hpp'
+      - 'coop/room_network/room_original_scene_lifetime_trace.hpp'
+      - '.github/workflows/black-coop-android-arm64-runtime.yml'
 permissions:
   contents: read
 jobs:
@@ -13,12 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: coop/android_arm64_smoke
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /coop/android_arm64_smoke/
+            /coop/android_visual_lab/scene_gap_summary.py
+            /coop/android_visual_lab/test_scene_gap_summary.py
+            /coop/room_network/room_original_frame_continuity_contract.hpp
+            /coop/room_network/room_original_scene_lifetime_trace.hpp
+          lfs: false
           persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - name: Compile AArch64-only JNI APK and execute on official Google APIs native bridge
+      - name: Execute AArch64 JNI and scoped synthetic scene-gap capture on official Google APIs native bridge
         shell: bash
         run: bash coop/android_arm64_smoke/run.sh

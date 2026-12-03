@@ -41,6 +41,74 @@ inline bool OriginalHostObjectAuthorityCurrent(JNIEnv* env,jobject activity,
  env->PopLocalFrame(nullptr);
  return accepted;
 }
+// Host counterpart: exact committed ticket values cross the JNI boundary
+// before the original call; no JNI reference survives that call.
+inline bool CaptureOriginalHostPropTicket(JNIEnv* env,jobject activity,
+    const OriginalHostPropSourceScope& source,std::array<jint,9>& out) noexcept {
+ if(!env||!activity||env->ExceptionCheck()||!source.episode||source.episode>INT32_MAX)return false;
+ if(env->PushLocalFrame(4)<0){
+   if(env->ExceptionCheck())env->ExceptionClear();
+   return false;
+ }
+ bool valid=false;
+ const auto cls=env->GetObjectClass(activity);
+ const auto method=cls&&!env->ExceptionCheck()?
+     env->GetMethodID(cls,"coopCaptureOriginalHostPropTicket","(III)[I"):nullptr;
+ if(method&&!env->ExceptionCheck()){
+   const auto values=static_cast<jintArray>(env->CallObjectMethod(activity,method,
+       static_cast<jint>(source.episode),static_cast<jint>(source.level),
+       static_cast<jint>(source.stage)));
+   if(values&&!env->ExceptionCheck()&&env->GetArrayLength(values)==9&&!env->ExceptionCheck()){
+     std::array<jint,9> copy{};
+     env->GetIntArrayRegion(values,0,9,copy.data());
+     if(!env->ExceptionCheck()&&copy[0]>0){out=copy;valid=true;}
+   }
+ }
+ if(env->ExceptionCheck())env->ExceptionClear();
+ env->PopLocalFrame(nullptr);
+ return valid;
+}
+
+// Only marshals the independently constructed host payload. Check the local
+// source once more AFTER JNI array setup and immediately before calling Java.
+// Never run this under a native publication lease.
+enum class OriginalHostPropOfferResult : int {
+ SourceInvalid=2139,BridgeUnavailable=2140,NotAccepted=2141,Accepted=2142
+};
+template<class Current>
+inline OriginalHostPropOfferResult OfferOriginalHostPropPayload(JNIEnv* env,jobject activity,
+    const std::array<jint,9>& ticket,const OriginalHostPartDepletionPayload& payload,
+    Current&& current) noexcept {
+ using Result=OriginalHostPropOfferResult;
+ if(ticket[0]<=0)return Result::NotAccepted;
+ if(!env||!activity||env->ExceptionCheck())return Result::BridgeUnavailable;
+ if(env->PushLocalFrame(4)<0){
+   if(env->ExceptionCheck())env->ExceptionClear();
+   return Result::BridgeUnavailable;
+ }
+ auto outcome=Result::BridgeUnavailable;
+ const auto cls=env->GetObjectClass(activity);
+ const auto method=cls&&!env->ExceptionCheck()?
+   env->GetMethodID(cls,"coopOfferOriginalHostPropDepletion","([IIIIJIIII)Z"):nullptr;
+ if(method&&!env->ExceptionCheck()){
+   const auto expected=env->NewIntArray(9);
+   if(expected&&!env->ExceptionCheck())env->SetIntArrayRegion(expected,0,9,ticket.data());
+   if(expected&&!env->ExceptionCheck()){
+     if(!current())outcome=Result::SourceInvalid;
+     else {
+       const auto accepted=env->CallBooleanMethod(activity,method,expected,static_cast<jint>(payload.episode),
+           static_cast<jint>(payload.level),static_cast<jint>(payload.stage),static_cast<jlong>(payload.stableKey),
+           static_cast<jint>(payload.partIndex),static_cast<jint>(payload.partCount),
+           static_cast<jint>(payload.definition),static_cast<jint>(payload.previousHealthBits));
+       if(!env->ExceptionCheck())outcome=accepted==JNI_TRUE?Result::Accepted:Result::NotAccepted;
+     }
+   }
+ }
+ if(env->ExceptionCheck())env->ExceptionClear();
+ env->PopLocalFrame(nullptr);
+ return outcome;
+}
+
 inline OriginalGuestHostObjectInbox& GuestOriginalHostObjects()noexcept{
  static OriginalGuestHostObjectInbox inbox;
  return inbox;

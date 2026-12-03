@@ -8,8 +8,7 @@ from sound_pool_continuity import HOST, PROBE, NAME, restore
 
 class ContinuityTests(unittest.TestCase):
     def test_restoration_fail_closed(self):
-        with tempfile.TemporaryDirectory(prefix="continuity-",
-                                         dir="/tmp/opencode") as tmp:
+        with tempfile.TemporaryDirectory(prefix="continuity-") as tmp:
             d = Path(tmp)
             (d / "host.cpp").write_text(HOST)
             (d / "objective-probe.cpp").write_text("drift")
@@ -86,8 +85,7 @@ int main() {
     assert(poisoned.Observe(2133,invalid).invalid==1);
 }
 '''
-        with tempfile.TemporaryDirectory(prefix="continuity-",
-                                         dir="/tmp/opencode") as tmp:
+        with tempfile.TemporaryDirectory(prefix="continuity-") as tmp:
             cpp = Path(tmp) / "test.cpp"
             exe = Path(tmp) / "test"
             cpp.write_text(source)

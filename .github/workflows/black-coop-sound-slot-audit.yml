@@ -29,7 +29,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: coop/engine_lab
+          sparse-checkout: /coop/engine_lab/
+          sparse-checkout-cone-mode: false
+          lfs: false
           persist-credentials: false
       - name: Read-only contracts only, not original engine or gameplay
         run: |

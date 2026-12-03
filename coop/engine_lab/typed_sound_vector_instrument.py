@@ -4,7 +4,7 @@ import argparse
 import hashlib
 from pathlib import Path
 import re
-from sound_transition_instrument import BUILDERS, restore as install_base, patch_initialization as base_patch_init
+from sound_transition_instrument import BUILDERS, SPEC as BASE_SPEC, restore as install_base, patch_initialization as base_patch_init
 
 STORE="3f046ac40d3b8b0491c1c198750355e80ff6fe63b4ad43ecfcf5e74a8ded263b"
 ZERO="04b96fe963c94656a2a1e8d30337166678d8d382cbb12f9c1895045b9e866f37"
@@ -22,7 +22,10 @@ SPEC={
  "00148197":("d12cde74b87af630b73bc4b93c5d1e57763129177e3d3496c7a24199b48e59e6",("001480F0",)),
  "0014819E":("105fd7a65a9fbb61a700efd47ee14b758eec3a7c40d4c047a047d82203c558ff",("001480F0",)),
 }
-UNITS=("x86_recomp.19.cpp","x86_recomp.34.cpp","x86_recomp.35.cpp")
+# Reuse the already reviewed exact original word-write anchors; no guessed ABI.
+OWNERLESS_CLEAR_SITES=("000BA65D","000BBBCD","000B9C4E")
+SPEC.update({site:BASE_SPEC[site] for site in OWNERLESS_CLEAR_SITES})
+UNITS=("x86_recomp.19.cpp","x86_recomp.20.cpp","x86_recomp.34.cpp","x86_recomp.35.cpp")
 ABI={
  "000BA6B0":("a3c91c4e478234bfff81298a747d82544511e2a3152e8b878da4d353c87a7383","000BA6B0"),
  "000BA6B1":("9330c26d08da1f6ec2a767d2d39ab4fbec483b0abd685c58e43fa66af230c137","000BA6B0"),

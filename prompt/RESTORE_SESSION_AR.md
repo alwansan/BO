@@ -1,6 +1,241 @@
 ## متابعة Work67 — 2026-12-03
 
-استؤنف العمل بطلب المالك. أول تشغيل phase diagnostics فشل قبل دخول المحرك لأن PATH اختار Linux JVM ولم يجد liblog.so. أضيف `guest_part_runtime.py --java` لاختيار JVM المضيف صراحة، مع regression:5اختبارات ناجحة. التجربة المصححة بنفس المكتبة/classesالمعزولة وTermux JVM جارية بحد125s، watcher `sh_239563afd0018Xv0AK3KMg37V9`؛ لا polling أو تشغيل مكرر. ناتجها الخاص `/tmp/opencode/bo-work67-guest-phase-3sw1kv2t/termux-trial`. التالي قراءة `GUEST_PART_FIXTURE_PROGRESS` لتحديد phaseالانتظار قبلTLS. لا تفعيل إنتاجي أو ادعاءhostorigin. السجل التالي هو تسليم الجلسة السابقة.
+استؤنف العمل بطلب المالك. اكتُشفت تحديثاتremoteحتىb9d98c4ودُمجتدونإسقاطها؛ لا تكرر أعمالV2/العداد/المختبرالصناعيأدناه. أول تشغيل فشل قبل المحرك لأنPATHاختارLinuxJVM/liblogمفقود. أضيف`guest_part_runtime.py --java`؛9اختباراتبعدالدمجPASS. actualphase trialمعTermuxJVM:3660frames/timeout124/JNI1..4،المضيفHOSTINGوالضيفERRORفيphase2guest-join-roster؛ لاTLS/event/ABORT/COMMIT. السببداخلjoinغيرمعروفبعد،لاwriterhangمُثبت. دليل`memory/evidence/WORK67_GUEST_FIXTURE_PHASE_2026-12-03.json`. التاليعرضفئةخطأRoomSessionالمعقمةفيfixtureقبلأيABORTretry؛ حافظعلىجميعبواباتالإنتاج. لاjobsنشطةمنهذهالدفعة. privateoutput`/tmp/opencode/bo-work67-guest-phase-3sw1kv2t/termux-trial`.
+## ابدأ هنا — تدخل إشرافي: إصلاح اعتماد المحاكي للـfixture وحده، 2026-12-01
+
+[46682030833/job142765719615](https://github.com/alwansan/BO/actions/runs/46682030833/job/142765719615) on 8e131a19b3baa0ed8389218999f26b1d87ef1f7b completed SUCCESS (only expected push CI 1/1); Ubuntu24.04, six guard tests PASS, exact libpulse missing -> apt update/install0 -> ldd resolved, independent helper ldd resolved/version exit0 37.3.10, KVM usable. Both clean AVDs/fixture SHA match, stable direct routes/no mapping before/after, actual synthetic TCP PRE/START/DURING_1/DURING_2/POST, 4 independent synthetic increments per role over >1s and observer no-capture gap, V2+story actual Android collector and guest process-restart rejection passed. V2 injected categories host skip2/guest8; host firstUnobserved peer-ready, guest ready-sent despite healthy TCP; absenceProvesFailure false. Original engine/TLS/frame/lifetime/co-op NOT proven, no UDP repeat/owner input. Synthetic track closed; latest listed original APK46245843405 pre-V2 remains ineligible. Next admitted source-bound V2 original input only when owner authorized, existing loopback paired runner unchanged; optional direct WLAN is not a production dependency. [Safe aggregate](../memory/evidence/CHAT_SYNTHETIC_PAIRED_COLLECTOR_46682030833_2026-12-01.json).
+
+One push CI [46682030833/job142765719615](https://github.com/alwansan/BO/actions/runs/46682030833/job/142765719615) on 8e131a19b3baa0ed8389218999f26b1d87ef1f7b: in_progress; both checkouts, Java setup and Python fixture/guard tests/KVM access preparation step success. Main integrated step still running; actual libpulse resolution/version/KVM/boot/TCP/V2/story/restart not yet verified. Do not launch another run; read this run's bounded aggregate when complete.
+
+- alwansan/BO:experiment/black-coop فقط؛ الأساس 5c140c802504c2253dcda3b01b523f6851e6ed16، تحقق HEAD والفرق وActions. [التسليم](../memory/sessions/2026-12-01_chat-supervisory-synthetic-pair-collector.md) ثم STATE/PLAN. تفويض جديد: conditional libpulse0 الرسمي فقط لهذا الـjob الصناعي المؤقت؛ لا تغيير حارس QA العام. Failed 46677815825 Ubuntu26.04 vs success46672207660 Ubuntu24.04؛ pin integrated-pair Ubuntu24.04، exact env/job/ref guard، ldd missing -> one apt update/install then ldd resolved; resolved -> no install؛ أي رفض توقف. تحقق emulator version/KVM before boot؛ phase positives boot/TCP/progress/V2/story/restart. 6 mocked guard tests؛ CI الجديد غير مثبت. لا إعادة بلا سبب، لا UDP ولا private APK/ISO/workflow ولا READY/COMMIT/350ms/writer/AI/assets/save/POV. original V2 APK يبقى منفصلاً. لا هاتف جزئي.
+
+---
+
+## ابدأ هنا — Chat supervisory: isolated synthetic paired collector, 2026-12-01
+
+CI 49bfe27dbbb6a7bc19524de0545a63704fb94da6: [46677815825/job142750468847](https://github.com/alwansan/BO/actions/runs/46677815825/job/142750468847) completed FAILURE at emulator_version before Java fixture build/AVD boot: SDK37.3.10, exact libpulse.so.0 missing (ldd0), repair_not_authorized_in_this_environment, versionExitCode127/missing_runtime_library. Source/Python setup succeeded; TCP/actual journal/V2/restart not exercised. Safe aggregate [JSON](../memory/evidence/CHAT_SYNTHETIC_PAIRED_COLLECTOR_46677815825_2026-12-01.json). QA archive f53a83ed confirms same helper and version succeeded only after its authorized libpulse0 repair (46672207660), no new same-run proof. No unchanged retry/repair bypass. Reopen only with pre-resolved dependency and verified version/KVM on an authorized disposable runner or explicit separate narrowly scoped repair authorization for this branch; no owner dispatch. Latest original 46245843405 still pre-V2.
+
+- alwansan/BO:experiment/black-coop فقط؛ Business chat لا Work/Codex. الأساس 7dd94f559379fdf28a02f6172aab16529a21ea2c؛ تحقق HEAD والفرق وActions. [التسليم](../memory/sessions/2026-12-01_chat-supervisory-synthetic-pair-collector.md) ثم STATE/PLAN.
+- No new qualifying original V2 APK (46245843405 pre-V2). New independent synthetic fixture on qa/black-paired-collector-fixture + one push-only workflow, no UDP or owner workflow. QA e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2 read-only pinned helper; production collector unchanged. Two owned fresh AVDs, verified fixture APK digest, actual direct TCP PRE/START/DURING/POST on one socket, four independent app-local progress increments >1s, bounded observer pause first snapshots, exact different story/V2 role summaries, guest restart negative control. CI new result not verified. If blocker no unchanged retry/host libpulse repair outside authorized branch. Not engine/TLS/gameplay. No 350ms/READY/COMMIT/guest writer/AI/assets/save/POV changes, no partial phone.
+- بعد CI: original source-bound V2 APK admission remains, original ordinal/lifetime, abort-before125s and P2 host action separate.
+
+---
+
+## ابدأ هنا — تدخل إشرافي: تشخيص النقل مستقلاً عن المحرك، 2026-12-01
+
+- الفرع الوحيد alwansan/BO:experiment/black-coop؛ Business chat لا Work/Codex. الأساس 2b959d28214621770c5839c91db1737e3c9ed78c؛ تحقق HEAD والفرق. [التسليم](../memory/sessions/2026-12-01_chat-supervisory-paired-transport-option.md) ثم STATE/PLAN؛ [الدليل الآمن](../memory/evidence/CHAT_PAIRED_TRANSPORT_OPTION_46672207660_2026-12-01.json).
+- مختبر QA للقراءة فقط: [46672207660/job142730193997](https://github.com/alwansan/BO/actions/runs/46672207660/job/142730193997) @e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2 directWlanUdpVerified/legacyControlVerified true، 37.3.10، 4/4 each direction، zero APK/engine. Historical capability only؛ optional direct diagnostic، no merge/dependency أو إعادة UDP. Existing dual_runner ADB loopback TLS/TCP، ليس direct WLAN.
+- أحدث original build 46245843405 @216abd1 encrypted artifact15303904014 nonexpired، exact APK SHA256 ec48696fa8479d486cc9e529a0ca3e834dcbda7a8e2a19bea4f436361ac4258c documented، لكن native source لا V2؛ reject. No qualified new APK or live owned pair, no input bytes read. Metadata-only preflight per handoff; require source-bound V2 APK exact hash, disc/owner authorization, then existing dual inputs when authorized (no manual APK/ISO/dispatch here). Distinguish same-run connection proof vs per-role story_progress/V2; missing not failure, no mixed runs. Optional new synthetic pair integration only if live authorized pair available; no repeat prior isolated tests. لا تغيير 350ms/READY/COMMIT/writer/AI/assets/save/POV أو هاتف جزئي؛ original ordinal/lifetime/abort-before/P2 تبقى.
+
+---
+
+## ابدأ هنا — Chat Work66: standalone frame counter writer audit، 2026-12-01
+
+CI على 6b1a9aec39f5a4537e1da12d1b6626d1263c4fde: expected push 2/2 success فقط: [safe analyzer 46586615678/job142433962031](https://github.com/alwansan/BO/actions/runs/46586615678/job/142433962031) Ran6 tests, all ok including real objdump artificial XBE, classifications/overlap/hash/limits/privacy؛ [UDP 46586615561/job142433961728](https://github.com/alwansan/BO/actions/runs/46586615561/job/142433961728) success. لم يتم تشغيل الأصل، لا صاحب أصول، لا ordinal proof. التالي existing authorized private pinned XBE only; no dispatch.
+
+- alwansan/BO:experiment/black-coop فقط؛ Business chat لا Work/Codex. الأساس 642ab27db92b39483240989f406007654e1c3e47؛ تحقق HEAD والفرق وActions. [التسليم الجديد](../memory/sessions/2026-12-01_chat-work66-frame-counter-xref-audit.md) ثم STATE/PLAN.
+- تدقيق كل 58 workflow trigger: new coop/analysis/original_frame_count_xrefs.py + test وsafe probe-analysis explicit test فقط؛ expected push safe-analyzer وUDP. لا تعديل private world-xref/engine/visual/APK workflows. 6 synthetic tests؛ CI غير مثبت قبل job logs. Scanner pinned original SHA1, bounded linear direct32 inc/add1/zero/store/read وغيرها، no original writer/ordinal/lifetime proof.
+- عند مدخل XBE أصلي مأذون قائم فقط شغّل scanner في البيئة الخاصة وراجع المجاميع؛ لا ISO extraction أو dispatch أو نقل أصول. اثبت writer/control-flow/reset/wrap/thread/full-frame وعمر المشهد قبل أي adapter. paired story_progress/V2 وabort-before125s مستقلان؛ no 350ms/READY/COMMIT/AI/assets/save/POV/guest writer أو هاتف جزئي.
+
+---
+
+## ابدأ هنا — Chat Work66: إغلاق CI ومرشح عداد الإطار الأصلي، 2026-12-01
+
+- الفرع الوحيد alwansan/BO:experiment/black-coop؛ Business chat لا Work/Codex. الأساس 3fd4e0ac3adbb09e1a7bcb3bc85b6224783b9d33؛ تحقق HEAD والفرق وActions. [التسليم الجديد](../memory/sessions/2026-12-01_chat-work66-original-frame-count-candidate.md) ثم STATE/PLAN.
+- CI d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343515/46584343558/46584343597 completed success 3/3. job142426434088: scene_gap_summary 12/12 (three new story journal tests ok), dual_runner 8/8; ROOM_NET_JAVA_PASS and REAL_JNI_TLS_AUTHORITY_ALL_PASS. job142426434271: scene_gap_summary 12/12, Android driver 4/4, BO_ARM64_JNI_PASS and BO_SCENE_GAP_ANDROID_PASS (synthetic native marker, scoped logcat, restart rejection; no original engine). The actual Android synthetic driver does not opt into the new room journal read; journal behavior remains mocked/source evidence only.
+- تدقيق تاريخي لمصادر 3a4393d/216abd1: 1007 pair fresh/paired بدون STABLE؛ 495 fresh بدون paired؛ 487 expired؛ 503 stable بدون paired؛ لا PHASE_QUAL/LOOK_MATCH/LOCAL_RUN في الأقنعة. reason1/bucket4 فجوة عين >1s لا lifetime proof. مرجع Android المثبت hooks.cpp kFrameCount مستقل عن timer، reader فقط لا writer/ordinal proof. الخطوة الجديدة: audit standalone source بعد التحقق من push filters (world-xref workflow القديم يطلق owner-private ISO، لا تعديل أو dispatch). لا تغيير gate/350ms/READY/COMMIT/writer/AI/assets/save/POV. next paired original story_progress + V2 عند تفويض قائم، separate abort-before125s، original lifetime/ordinal/P2/host action مفتوحة. لا هاتف جزئي.
+
+---
+
+## ابدأ هنا — Chat Work66: إغلاق CI وقراءة حدود الزوج الحقيقي لكل دور، 2026-12-01
+
+CI المصدر d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343558 in_progress/pending؛ 46584343597 in_progress/pending؛ 46584343515 completed/success. لا ادعاء نجاح الفحوص الجديدة أو التشغيل الحقيقي دون قراءة job logs.
+
+- الفرع الوحيد alwansan/BO:experiment/black-coop؛ Business chat لا Work/Codex. الأساس 94c023e12e431f076454a327c17896379fe04785؛ تحقق من HEAD والفرق وActions. [التسليم](../memory/sessions/2026-12-01_chat-work66-real-pair-story-checklist.md) ثم STATE/PLAN.
+- CI على 450acb7ec71f6d0e82fe87d2d7ec744459745e1d: 46583366092/46583366024/46583366086/46583366184/46583366099 completed success (push 5/5). Job142423183982: test_fixture_milestones_fail_closed_and_do_not_change_acceptance وtest_fixture_milestones_survive_cap_and_keep_roles_independent ok؛ Ran117 tests. Job142423184331 strict Java8 core + Java17 all test *.java compile success؛ job142423183998 ROOM_NET_JAVA_PASS وREAL_JNI_TLS_PART_AUTHORITY_PASS modes0..8 وHOST_SOURCE_TO_GUEST/INDEPENDENT_FIXTURE_PRESTATE/ALL_PASS synthetic فقط. لا original engine.
+- الجديد story_progress داخل dual_runner: checked bounded current room journal داخل نفس PID/start/boot bracket قبل Start وfinal، unique retained anchor؛ host/guest fixed PREPARE/local-qualified/READY/peer-or-send/COMMIT checklists وdiagnostic markers، لا total order أو live/acceptance proof. dropped/reset/duplicate/mixed/partial/unavailable fail closed. تحقق CI الجديد. عند paired original مأذون اقرأ story_progress + scene_gap_diagnostic (V2) لكل طرف؛ لا استنتاج observer/stall من غياب marker. لا manual APK/ISO dispatch أو أصول/سجلات خاصة أو اختبار هاتف جزئي؛ 350ms/READY/COMMIT/guest writer/AI/assets/save/POV unchanged. مسار abort-before125s المأذون مستقل، original ordinal/lifetime/teardown/reuse وP2/host action تبقى.
+
+---
+
+## ابدأ هنا — Chat Work66: مراجعة الزوج الحقيقي وmilestones لكل دور، 2026-12-01
+
+تحقق محلي محدود: اختبارا milestones الجديدان 2/2 PASS على Python runner blob 3f116a492a7de0bbe391712f1294ed759013e4ed المطابق GitHub عند 450acb7ec71f6d0e82fe87d2d7ec744459745e1d؛ نسخ طريقتي الاختبار الجديدتين فقط من الملف المنشور، لا إعادة 115 ولا تشغيل أصل. لم يُتحقق من Java compile/CI الجديد بعد؛ combined statuses وPR-filtered workflow query فارغان ولا يثبتان حالة push CI.
+
+- الفرع الوحيد alwansan/BO:experiment/black-coop؛ Business chat GPT-6.2 لا Work/Codex. الأساس dd17c64bbc274f81f99f043a755a0b7ba1d72d35؛ تحقق من HEAD الحي والفرق وCI. [التسليم الجديد](../memory/sessions/2026-12-01_chat-work66-paired-gap-milestones.md) ثم STATE/PLAN.
+- [job الزوج 46247006864](https://github.com/alwansan/BO/actions/runs/46247006864/job/141296309735) JSON الآمن يثبت الغرفة وStart؛ Work66 يثبت resources للطرفين؛ no individual READY/COMMIT/shared game proof. reason1/bucket4 >1s لكليهما؛ observer vs engine غير محسوم. corrected abort-before منفصل timeout/-9 JNI1..4/six bits دون TLS/abort؛ fixtureProgress القديمة pre-advance cap32. السابق 33e25ab3 CI115 وUDP success.
+- الجديد: integrated fixture positive milestones1..11 (9/10 بأي ترتيب) مستقلة عن cap؛ runner fixtureMilestones يحدد lastPositive/firstUnobserved لكل دور، 11 existing guard true غير ذري؛ no acceptance changes. تحقق CI الجديد والاختبارات المركزة، لا أصل نُفذ. [شروط runner](../coop/engine_lab/GUEST_PART_EXPERIMENT.md): عند مدخلات مأذونة وموجودة فقط fresh private classes + exact existing adapter/identity/source transition/ISO، ARM64 Termux JVM، new private output؛ abort-before125s ثم افحص milestones/fixtureProgress، لا retry أعمى أو abort-readback قبل تشخيص. V2 paired original ordinal/lifetime/teardown/reuse وP2/host action المستقل مفتوحة. لا 350ms/READY/COMMIT/guest writer/AI/assets/save/POV أو APK/ISO dispatch/هاتف جزئي.
+
+---
+
+## ابدأ هنا — Chat Work66: تحديد آخر مرحلة مرصودة للـfixture، 2026-11-30
+
+**مرجع اختياري لاختبارات واجهة Android:** [Google Artemis](https://github.com/google/artemis) أداة للتحكم بواجهة جهاز أو محاكي Android موجود، وليست محاكياً. لفريق co-op والمختبر حرية تقييمها عند الحاجة لاستكشاف خطوات مثل إنشاء الغرفة، انضمام الضيف، وضغط Start. ليست اعتماداً مطلوباً أو بديلاً عن ADB والاختبارات القابلة للتكرار التي تقارن حالة المضيف والضيف وسجلّاتهما بعد Start. لا تغيّر شروط القبول أو توقف الشغل الحالي. لا إعداد أو تثبيت ضمن هذا التوثيق، ولا تُرسل لقطات خاصة أو أسراراً إلى مزوّد خارجي.
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `5190b587596e93f2fa7a1f0f3eaf7146df8cc9d6`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-guest-part-progress-summary.md) ثم STATE/PLAN.
+- CI على 64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2: 46476185849/46476185981/46476185962/46476185893 completed success. job142050871940 سجل ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS؛ job142050871953 جمع7 وحدات بالوضعين. source/fixtures فقط.
+- الجديد تقرير فقط: fixtureProgress يقرأ markers المحدودة من Java الموجودة أصلاً، phase/state/count/commit، رفض malformed أو ambiguous، لا raw lines ولا تغيير acceptance. CI على 33e25ab3a6fa0699c81169e1d8a221561e5bc90b: 46478849253 completed/success؛ 46478849254 completed/success؛ CI 46478849254/job142060317193 success: test_fixture_progress_fail_closed_no_private_data وtest_fixture_progress_tracks_last_observation_without_acceptance ok؛ Ran115 tests، TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وAUDIT/WRAPPER_PASS. UDP46478849253 success. لا أصل أو فعل host أو تشخيص timeout حقيقي جديد. لا أصل أو تشغيل محلي: /tmp/opencode غير موجود وgit ls-remote DNS failed. المختبر b1c44ca read-only، synthetic لا BLACK pair جديد.
+- أقرب تجربة ذات دليل جديد: classes fixture محدثة + المدخلات الأصلية المأذونة، bounded abort-before لمعرفة last phase (Work66 timeout/-9 بعد checkpoints1..4)، لا تكرار دون تشخيص، ثم host action مستقل. paired V2/ordinal/lifetime وP2 V4 actual/Pool12 release مفتوحة. لا تغيير READY/350ms/30 samples/TTL أو AI/الأصول/الحفظ/POV/guest writer، لا APK/ISO dispatch أو force push أو هاتف جزئي. 46247006864 غرفة/Start/resources فقط.
+
+---
+
+## ابدأ هنا — Chat Work66: حدث المضيف وحدود lifecycle المرصودة، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `facc94f23ecd9fb33de9c88f2a723057988d0538`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-source-observed-boundary.md) ثم STATE/PLAN.
+- CI على 7baee541a376f625d85e291f66351a6c892c575f: 46473389557/46473389501/46473389347/46473389362/46473389554/46473389405 completed success. job142040953633 سجل REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وmodes0..8 وROOM_NET_JAVA_PASS؛ job142040953940 جمع7 وحدات Android بالوضعين. synthetic/source only.
+- الجديد: snapshot موجودة أصلاً لحدود launch/stream/unload تصبح شرط رفض لحدث host part فقط قبل/بعد الأصل وحتى offer؛ active/changed/poison يرفض، لا lifetime certification. fixture cross-thread transitions same endpoint وactive وpoison؛ CI على 64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2: 46476185893 in_progress؛ 46476185962 in_progress؛ 46476185981 in_progress؛ 46476185849 completed/success؛ تحقق ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وREAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وAndroid source.
+- لا تشغيل محرك أو أصل متاح، لا تغيير READY/350ms/30 samples/TTL أو AI/الأصول/الحفظ/POV/guest writer، لا نشر سجلات خاصة أو force push. أصل host action وpaired V2/ordinal/lifetime وP2 actual تبقى مفتوحة؛ 46247006864 غرفة/Start/resources فقط. لا هاتف جزئي.
+
+---
+
+## ابدأ هنا — Chat Work66: وصل host source وJNI/TLS، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `5b61ace2ed37f5a452ea05804a8f99bb9c38508c`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-source-jni-roundtrip.md) ثم STATE/PLAN.
+- V4 على 85b6f210e173851bce090109a33b06129d14d858: 46470783413/job142031734906 و46470783156 success؛ Ran113 tests، TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وTYPED_SOUND_VECTOR_AUDIT_PASS وTYPED_SOUND_VECTOR_WRAPPER_PASS. لا أصل أو حل31/Pool12.
+- الجديد: جسر JNI capture/offer نفسه في production والـfixture؛ native host before/after مستقل يولد payload عبر contract الموجود، ticket exact ثم TLS إلى guest fixture؛ رفض أخطاء capture/offer وسياق/generation/ticket غير مطابقة. 9 modes محفوظة، CI على 7baee541a376f625d85e291f66351a6c892c575f: 46473389501 in_progress؛ 46473389554 in_progress؛ 46473389405 in_progress؛ 46473389347 in_progress؛ 46473389362 in_progress؛ 46473389557 completed/success. تحقق REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وAndroid source units.
+- لا أصل أو كاتب ضيف حقيقي أو تغيير AI/الأصول/الحفظ/POV/readiness/350ms/30 samples/TTL. لا owner assets أو نشر سجلات أو force push. المطلوب original host action وpaired ordinal/lifetime وP2؛ 46247006864 غرفة/Start/resources فقط. لا هاتف جزئي.
+
+---
+
+## ابدأ هنا — Chat Work66: P2 caller census، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `df147785f6a4449dc759d3ca3f2e50c2b93519d5`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-unknown-sound-caller-census.md) ثم STATE/PLAN.
+- CI على 36490f5cc9c280ce3023a43b5e11e98cc9874a4d: 46467347014/46467347040/46467347209/46467347010 كلها completed success. job142019539188 وjob142019538734 سجلا OBJECT_EVENT_HOST_PRECALL_TICKET_PASS؛ preflight أيضاً ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وOBJECTIVE_TLS_CHECK_PASS وROOM_NET_JAVA_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS. synthetic/source only.
+- الجديد P2: V4 anonymous groups من exact saved caller return، direct census اختياري للنسخ الأصلية المأذونة، private header خارج repo؛ لا ملكية أو release أو capacity من group. لا أصل متاح أو تشغيل محلي، 31 التاريخية لم تنسب وPool12 لم يعتزل. CI على 85b6f210e173851bce090109a33b06129d14d858: 46470783413 completed/success؛ 46470783156 completed/success؛ تحقق TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وAUDIT/WRAPPER ثم census/actual V4 إذا توفر الأصل.
+- لا force push أو أصول/AI/حفظ/POV أو سجلات خاصة، لا تغيير guest writer/350ms/30 samples/TTL، لا هاتف جزئي. مطلوب أيضاً paired original lifetime/ordinal وhost action مستقل؛ 46247006864 غرفة/Start/resources فقط.
+
+---
+
+## ابدأ هنا — Chat Work66: إصلاح اختبار تذكرة المضيف، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat لا Work/Codex. الأساس `6e30052a9e555129f2dd9ef859441cf9a66f5e23`، تحقق من الرأس. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-part-precall-ticket.md) ثم STATE/PLAN.
+- على a25cee3da2b325d2f412969582f1981a58a70a8e: UDP/Parallel/Android units/Keystore نجحت؛ TLS46464783713/job142010380062 فشل assertion RoomObjectEventTlsTest.java:163 بعد OBJECT_EVENT_RELOAD_SCOPE_REJECTED؛ preflight46464783836/job142010382493 فشل OBJECTIVE_TLS_CHECK_FAIL في driver الذي يضم نفس الاختبار (السجل العام لا يظهر stack داخله). لم يظهر marker الجديد. السبب المؤكد في TLS: refresh الحلقة نفسها يحدث timestamp لكن يرجع false، والاختبار طلب true. لا تعديل لعقد الإنتاج.
+- الجديد اختبار فقط: refresh نفس الحلقة يرجع false؛ رفض old ticket بعد ABORT ثم نفس الحلقة وCOMMIT جديد. CI على 36490f5cc9c280ce3023a43b5e11e98cc9874a4d: 46467347040 in_progress؛ 46467347209 in_progress؛ 46467347010 in_progress؛ 46467347014 in_progress؛ لا تعتبر marker الجديد ناجحاً حتى تحقق logs. لا checkout محلي وDNS فشل. لا تغيير production/guest writer/350ms/30 samples/TTL أو AI/الأصول/الحفظ/POV. لا هاتف جزئي/force push.
+- التالي أغلق CI، ثم أصل مستقل مأذون وpaired ordinal/lifetime وP2 attribution/retirement؛ آخر BLACK ثنائي46247006864 غرفة/Start/resources فقط.
+
+---
+
+## ابدأ هنا — Chat Work66: تذكرة حدث المضيف قبل الأصل، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat فقط لا Work/Codex. الأساس `abc90d0ab712b13572c9fe3c6ba296d4be84d1d6`؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-part-precall-ticket.md) ثم STATE/PLAN. لا force push/AI/أصول/حفظ/POV أو أسرار.
+- CI السابق على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298/46461769196/46461769252/46461769576 كلها completed success؛ job141999629147 سجّل ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS؛ job141999633810 جمع وحدات Android السبعة بنجاح في الوضعين. لا ربط/تشغيل لعبة.
+- الجديد: قبل original call التقاط التذكرة الملتزمة كاملة في تسع كلمات محلية ثم recheck prestate/generation/scene. Java يقارن expected تحت lock ويقدم التذكرة نفسها لـTLS؛ لا قبول تذكرة جديدة بدلاً من القديمة حتى نفس original episode. CI على a25cee3da2b325d2f412969582f1981a58a70a8e: 46464783713 in_progress؛ 46464783836 in_progress؛ 46464783474 in_progress؛ 46464783643 in_progress؛ 46464783699 in_progress؛ 46464783778 completed/success. تحقق OBJECT_EVENT_HOST_PRECALL_TICKET_PASS وsource/Android units. no guest writer أو wire/freshness changes.
+- لا تشغيل أصل أو إثبات host مستقل داخل اللعبة. المطلوب أصل مأذون وpaired ordinal/lifetime وP2 retirement؛ لا هاتف جزئي، 46247006864 غرفة/Start/resources فقط.
+
+---
+
+## ابدأ هنا — Chat Work66: حلقة مصدر حدث الجزء قبل الأصل، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat فقط لا Work/Codex. الأساس `65ed93fb7ed1d3d285342fad20d11a55df18f692`؛ افحص الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-host-part-source-episode.md) ثم STATE/PLAN. لا force push/AI/أصول/حفظ/POV أو أسرار.
+- الدفعة السابقة على 2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe: 46459145715/46459145809/46459145452/46459145461/46459145608/46459145721 كلها completed success. preflight job141990255342 سجّل REAL_JNI_TLS_PART_AUTHORITY_PASS mode=0..8 وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS وREAL_JNI_TLS_AUTHORITY_ALL_PASS.
+- الجديد: source stamp قبل النداء الأصلي، pure host payload من before/after وauthored key/generation المطابقة، لا source مستحدث بعد reload أو قبل غياب witness. local damage diagnostics باقية. CI على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298/46461769196/46461769252/46461769576 completed success. لا إثبات original host action أو lifetime كامل؛ local clone DNS blocked. لا تشغيل أصول.
+- التالي تحقق marker ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وAndroid source units، ثم دليل مستقل مأذون على host action وpaired ordinal/lifetime وP2 retirement. لا تغيير 350ms/30 samples/TTL أو guest writer، لا هاتف جزئي؛ 46247006864 غرفة/Start/resources فقط.
+
+---
+
+## ابدأ هنا — Chat Work66: فصل مصدر حدث الجزء في fixture، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، Business chat فقط لا Work/Codex. الأساس `5383cae86ad03aaa8dacfeb5a430ae846e35557c` مطابق؛ افحص الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-independent-fixture-part.md) ثم STATE/PLAN. لا force push/AI/أصول/حفظ/POV أو نشر أسرار.
+- الجديد: host fixture مستقل عن guest native prestate، لا نسخ health من frame؛ mode4..6 quarantine عند اختلاف health/definition/count بلا كتابة/replay، mode7 identity wait ثم تطبيق واحد، mode8 same-stage reload يرفض authority قبل read/write. guest/stale host/pre-READY offer مرفوض. CI على 2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe: [preflight46459145715](https://github.com/alwansan/BO/actions/runs/46459145715)/job141990255342 (يتطلب modes0..8)، 46459145809/45452/45461/45608 غير مكتملة؛ [UDP46459145721](https://github.com/alwansan/BO/actions/runs/46459145721) success. local checkout DNS blocked؛ لم نشغّل محركاً أو APK.
+- PrivatePartAuthorityFixture.prepare ما زال historical local-seeded control، لا دليل host أصلي. آخر P2 V3 CI46450234527 و46450234668 success، 109 Python و2 C++ sanitizer على f550307ca0ad405f6266f9957f05e2e32144b809. التالي تحقق markers ثم أصل مأذون: host action مستقل وordinal/lifetime/paired V2 وP2 attribution/release. لا تغيير 350ms/30 samples/TTL أو guest writer، لا هاتف جزئي؛ 46247006864 غرفة/Start/resources فقط.
+
+---
+
+## ابدأ هنا — Chat Work66: مسح الحجز غير المنسوب، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، دردشة Business فقط، لا Work/Codex. الرأس الأساسي `826bd8e3374675e76962c179fa8f4c4734150d89` مطابق؛ تحقق من الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-ownerless-sound-clear.md) ثم STATE/PLAN_AR. لا force push أو تعديل AI/أصول/حفظ/منظور أو نشر أسرار.
+- السابق 46448096015/job141950843994 و46448095958 success، 107/107 Python وC++ ASan/UBSan. الجديد: typed V3 يستخدم exact source anchors للـfull/timed clear من Work65F؛ الخانة Quarantined وليس Free، دون مالك أو retire/reuse. لا تعميم على 31 مجهولة أو pool12 التاريخية. CI الجديد مكتمل: [46450234527](https://github.com/alwansan/BO/actions/runs/46450234527)/job141958425417، 109/109 Python وTYPED_SOUND_VECTOR_AUDIT_PASS/TYPED_SOUND_VECTOR_WRAPPER_PASS مع ASan/UBSan، [46450234668](https://github.com/alwansan/BO/actions/runs/46450234668) UDP success، رأس الاختبار f550307ca0ad405f6266f9957f05e2e32144b809. checkout DNS blocked، لا اختبار محرك أصلي.
+- التالي: بعد إغلاق CI، دليل أصلي مأذون على clear/caller/record/lifetime؛ أو إثبات ordinal/lifetime/paired V2 عبر teardown/reuse وفعل host مستقل. لا 350ms/30 samples/TTL change أو guest writer أو هاتف جزئي. 46247006864 غرفة/Start/resources فقط.
+
+---
+
+## ابدأ هنا — Chat Work66: تصحيح معنى ملكية الصوت، 2026-11-30
+
+- الفرع الوحيد `alwansan/BO:experiment/black-coop`، دردشة Business عادية فقط، لا Work/Codex. افحص HEAD والفرق واحفظ المحلي؛ لا force push أو تعديل main/AI/أصول/حفظ/POV أو نشر أسرار/سجلات خاصة. الأساس `ec2212a3291d847ce17962ca8dd77570c888f3ff`. [التسليم](../memory/sessions/2026-11-30_chat-work66-sound-owner-address.md) ثم STATE وPLAN_AR.
+- CI السابق 46352224235/46352224206/46352224124/46352224187 نجاح مكتمل على 86cbbc1da8731b87869eeadc0284a7aed03ba4bc. job141628128194 أثبت markers الأربع TLS مع inputs اصطناعية؛ 46350275678 Android JNI مترجم اصطناعي لا BLACK.
+- الجديد lab-only: OwnerId(kind,address) كان يخلط تبديل النوع مع تبديل المالك. V2 يفصل اختلاف العنوان عن crossKindReuse، schema1 محفوظ بمعناه القديم، لا خلط. اختبار native جديد في harness مع ASan/UBSan وPython schema؛ CI الجديد مكتمل: [46448096015](https://github.com/alwansan/BO/actions/runs/46448096015)/job141950843994، 107/107 Python وTYPED_SOUND_VECTOR_AUDIT_PASS مع ASan/UBSan؛ [46448095958](https://github.com/alwansan/BO/actions/runs/46448095958) UDP success؛ رأس الاختبار 257f92ccc91e4a82f333ebdaeb51549e7ba6854a. لا checkout محلي (DNS blocked) ولا تشغيل engine أو APK خاص.
+- التالي: بعد إغلاق CI وmarker، دليل أصلي مأذون للطرفين V2 وعمر/ordinal/teardown/reuse، أو P2 attribution/release وفعل host مستقل؛ لا اعتبار تغيير عنوان دليل عمر أو P2. 46247006864 غرفة/Start/resources فقط لا READY/COMMIT. لا توسع350ms/30 samples/TTL ولا تفعيل guest writer أو هاتف جزئي.
+
+---
+
+## ابدأ هنا — Chat بعد Work66: حراسة سحب أحداث العالم بعد إعادة التحميل، 2026-11-30
+
+- **CI الفعلي** على الرأس `86cbbc1da8731b87869eeadc0284a7aed03ba4bc`: [46352224235](https://github.com/alwansan/BO/actions/runs/46352224235) success؛ [46352224124](https://github.com/alwansan/BO/actions/runs/46352224124) in_progress؛ [46352224187](https://github.com/alwansan/BO/actions/runs/46352224187) in_progress؛ [46352224206](https://github.com/alwansan/BO/actions/runs/46352224206) success؛ job141628127740 تجهيز المصدر clean runner PASS. نتائج الاختبار الجديد تُعتمد فقط بعد التحقق من markers في سجل job141628128194 أو preflight. لا تشغيل محرك خاص أو APK/visual lab.
+
+**الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. افحص HEAD والفرق واحفظ المحلي، لا force push ولا تعديل main/CL/biso. لا تغيّر AI أو الأصول أو الحفظ أو المنظور المحلي ولا تنشر سجلات/صورًا خاصة أو مفاتيح. راجع CI قبل الدفع.
+
+- الأساس `607651ba97cc19ea984548aefb8bc9c038487f4e`، commit المصدر `80160ab0f13705675b196fc38d2ec50233d77147`. تحقق من HEAD الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-object-dequeue-scope.md)، [التصميم](../docs/ORIGINAL_GUEST_OBJECT_DEQUEUE_SCOPE_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_OBJECT_DEQUEUE_SCOPE_2026-11-30.json) ثم STATE وPLAN_AR.
+- **اختبار Android السابق ناجح فعليًا:** 46350275678/job141621969393، ARM64 JNI عبر libndk_translation.so؛ سجل BO_ARM64_JNI_PASS وBO_SCENE_GAP_ANDROID_PASS، Python4+9، same-process delta/restart rejection. UDP46350275767 success. هذا إثبات منصة تطبيق اصطناعي واحد لا BLACK أو تشغيل طرفين.
+- إصلاح مستقل: JNI-facing RoomSession.pollOriginalHostObjectEventFrameFromGameThread كان لا يشترط originalRunningReadyEpisode==lastSourceStage.originalEpisode قبل FIFO pop، مع أن authority اللاحق يرفضها. أضيف شرط الحلقة قبل السحب. RoomTls.Client.pollHostObjectEvent(expected) يفحص exact ticket تحت lifecycle lock قبل إزالة الحدث؛ لا فقد لحدث تذكرة جديدة بسبب استدعاء قديم. أُعيد فحص commit/ticket بعد السحب. فحص authority قبل/بعد الكتابة باقٍ، لا تفعيل guest writer ولا تغيير wire.
+- RoomObjectEventTlsTest يتضمن wrong/null ticket لا يستهلك الحدث، reload لنفس stage مع TLS commit قديم يجب أن يرد -1، ABORT ثم تذكرة وشواهد اصطناعية جديدة واستلام sequence1. لا ادعاء مصدر host أصلي أو كتابة محرك. لم نثبت أن هذا سبب timeout Work66.
+- تعذر clone المحلي DNS؛ عشرة ملفات fixture السابقة مطابقة لبصمات GitHub ومحفوظة، لا Java checkout حديث محليًا. التعديل على blobs الرأس المثبت؛ التحقق الجديد من clean CI فقط. المتوقع real-lobby core/Android keystore synthetic/source preflight/UDP. APK/private engine/visual غير مطلقة. تابع النتائج قبل ادعاء نجاح.
+- **التالي:** تحقق من CI والـmarkers الجديدة، ثم يلزم تشغيل أصل مأذون V2 على الطرفين وإثبات ordinal وعمر المشهد الحقيقي (teardown/reuse). مسار P2 وguest part abort-before/abort-readback ما زال يحتاج فعل host مستقل أصلي ودليل المحرك؛ لا تتعامل مع TLS الاصطناعي كإثبات. لا توسع350ms/30 samples/TTL/READY ولا تطلب اختبار هاتف جزئي. آخر تشغيل أصل46247006864 غرفة وStart/resources فقط، لا READY/COMMIT أو قصة مشتركة.
+
+---
+
+## ابدأ هنا — Chat بعد Work66: اختبار منصة جامع V2، 2026-11-30
+
+- **CI الفعلي** على الرأس `266261ecfcf544781e598bcc081919f6ca878e3f`: [46350275767](https://github.com/alwansan/BO/actions/runs/46350275767) success؛ [46350275678](https://github.com/alwansan/BO/actions/runs/46350275678) in_progress؛ لم يبدأ أي workflow لمحرك BLACK أو أصوله. تحقق من نتيجة ARM64 عند الاستئناف، ولا تعتبر تشغيلًا غير مكتمل نجاحًا.
+
+**الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. زامن HEAD والفرق واحفظ المحلي أولاً؛ لا force push ولا تغيّر main/CL/biso. لا تعدّل AI أو الأصول أو الحفظ أو المنظور المحلي. لا ترفع سجلات أو أصولاً أو صوراً خاصة أو مفاتيح. افحص CI قبل الدفع.
+
+- الأساس `cfae1d54a7544abe4e969253330b28b14a66e461`، commit الكود `f8e5a9565db0ad26fdd6137ef532dcd5eea1e8e6`. استعلم عن الرأس الحي. [التسليم](../memory/sessions/2026-11-30_chat-work66-android-gap-platform.md)، [التصميم](../docs/ANDROID_SCENE_GAP_PLATFORM_FIXTURE_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_ANDROID_GAP_PLATFORM_2026-11-30.json) ثم STATE وPLAN_AR.
+- **CI الدفعة السابقة 4/4** على b33e846519b6bfc30710e83f4ce71bcb1f542d68: 46347475002، 46347475044، 46347474963، 46347475195 جميعها success. آخر تشغيل أصل 46245843405/46247006864: غرفة وStart/resources فقط، لا READY/COMMIT أو shared gameplay.
+- مصدر إضافي: scan45843350617 يذكر كتابتي root مباشرتين مرشحتين (0020BF48/0020BF51)، بلا إثبات alias/coverage؛ PC45904704260 أثبت unit unlink/relink في restart واحد، وAndroid Work46 slice أصلي على ذاكرة اصطناعية. لا يثبت أي منها كل عمر المشهد أو ordinal الإطار أو صلاحية استمرار 350ms. لا تفعّل العقد المنفصل.
+- الجديد: توسيع تطبيق ARM64 smoke الاصطناعي المعزول، لا BLACK. JNI/liblog يولد V2 قديم ثم anchor ثم جديد من العقد نفسه، والجامع الحقيقي يتحقق من delta1 وسلامة الهوية ثم رفض restart. اختبار على محاكي Android30 native bridge، لا أصل أو APK اللعبة أو طرفين حقيقيين. لا root أو تجاوز صلاحيات، ولا raw logcat/هوية خاصة في الملخص. فشل /proc/logcat يجب تسجيله لا تخفيف الحاجز.
+- محليًا Python4/4 driver و9/9 parser؛ host C++ strict مع shim liblog/macros فقط تطابق الفئات ورفض phase مكرر. ليس ARM64/Android محليًا؛ SDK/ADB غير متاحين وclone DNS blocked. بصمات الملفات الأربعة الجديدة وستة ملفات الأساس مطابقة. CI المتوقع ARM64 runtime الاصطناعي وUDP فقط؛ نتائج runtime قيد التحقق عند كتابة الكود.
+- **التالي:** أغلق CI الفعلي، ثم يلزم مسار مأذون لتشغيل V2 داخل BLACK على الطرفين وإثبات ordinal وعمر حقيقي يشمل teardown/reload/reuse؛ لا مزيد من telemetry بلا دليل. لا مدخل أصل أو شهادة تسليم مأذونة متحققة هنا. لا تشغّل workflows الخاصة بلا إذن، لا تغيّر 350ms/30 samples/TTL/READY. أكمل P2 وguest apply وفق Work66 عند توفر الدليل. لا اختبار هاتف جزئي.
+
+---
+
+## ابدأ هنا — Chat بعد Work66: قياس فجوات العين والطرفين V2، 2026-11-30
+
+- **CI الفعلي** على الرأس `b33e846519b6bfc30710e83f4ce71bcb1f542d68`: [46347475195](https://github.com/alwansan/BO/actions/runs/46347475195) success؛ [46347475044](https://github.com/alwansan/BO/actions/runs/46347475044) in_progress؛ [46347475002](https://github.com/alwansan/BO/actions/runs/46347475002) in_progress؛ [46347474963](https://github.com/alwansan/BO/actions/runs/46347474963) success؛ job141613070083: تجهيز المصدر واختبارات paired scene-gap/privacy/integration نجحتا. لا مسار APK أو محرك أو visual lab شُغّل. راجع النتائج غير المكتملة عند الاستئناف.
+
+**الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. زامن الرأس والفرق واحفظ المحلي أولًا؛ لا force push، main/CL/biso للقراءة فقط. لا تغير AI أو الأصول أو الحفظ أو المنظور المحلي. لا ترفع سجلات أو أصولاً أو صوراً خاصة أو مفاتيح؛ افحص CI قبل الدفع.
+
+- الأساس `c927d4249ed16acc302ab9070c094ca19979429d`، commit المصدر `f830e6eb2aed3bdab8ee7a91738090fcb42d80b4`. استعلم عن HEAD الحي لأن توثيق النتائج يتبعه. [التسليم](../memory/sessions/2026-11-30_chat-work66-paired-scene-gap-v2.md)، [التصميم](../docs/ORIGINAL_PAIRED_SCENE_GAP_V2_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_PAIRED_SCENE_GAP_V2_2026-11-30.json)، STATE وPLAN_AR. حافظ على تاريخ الدفعات.
+- **CI السابق** عند 280c612bee08b41e149df2afd2bcd3535c75e9a0: 46345822994/23000/23119/22992/23019/23008 كلها success؛ harness106/106. آخر تشغيل أصلي APK46245843405 وdual46247006864: room/Start/resource فقط؛ لا READY/COMMIT ولا shared gameplay؛ فجوات>1s للطرفين.
+- فحص المصدر وجد مسار العين يرفض pose/throttle/CAS قبل شاهد المشهد. أضيفت أسباب الرفض إلى telemetry على نفس الخيط، دون تغيير الشرط أو العودة أو clock. سجل واحد `OriginalSceneGapV2 gap=%u entry=%u post=%u faults=%u skips=%u boundaries=%u backing=%u` بدلاً من السطرين القديمين؛ حد16 change-only. skips mask1 NoPlayer/2 throttle/4 contention/8 eye/16 body/32 forward span/64 yaw. صفر ليس دليل حدوث update أو تغطية عمر. OriginalSceneContinuity بقي كما هو.
+- جامع `coop/android_visual_lab/scene_gap_summary.py` وdual_runner: baseline قبل Start لكل طرف وfinal لنفس العملية، تحقق PID/start ticks/boot ID داخلياً وanchor log فريد ومحتفظ به. فئات محددة/عدادات فقط؛ لا raw/pid/timestamp/private content في الملخص الجديد. missing/restart/ambiguous/invalid/over-cap لا نتيجة؛ no marker لا يعني no gap. صلاحيات /proc/logcat والـtag/retention لم تُختبر فعليًا على Android. لا تعديل لمسار قبول اللعب.
+- محليًا ASan+UBSan: frame fixture11 groups وlifetime fixture PASS (LSan disabled)، Python parser9/9 synthetic. تطابقت blob IDs لأربعة ملفات الاختبار الجديدة/المعدلة مع GitHub. clone المحلي DNS blocked؛ source preflight وAndroid source units يجربان checkout وتجهيز نظيف. لا APK جديدة أو تشغيل أصلي.
+- CI المتوقع source preflight/Android units/parallel/UDP فقط؛ لم نعدل workflow الخاص بالـvisual، وprivate engine/APK manual-only. لا dispatch لأصول غير مأذونة. سجل CI بعد الدفع.
+- **التالي:** تحقق من CI، ثم المطلوب قياس V2 للطرفين عبر تشغيل أصلي مأذون لا ينشر سجلات/صوراً خاصة. لا تجعلها دفعة قياس متكررة بلا دليل؛ إذا تعذر مسار التشغيل سجّل العائق، وواصل بحث دليل ordinal الأصلي وlifetime/teardown/reload الحقيقي، بما فيه reuse داخل arena. لا تفعّل OriginalLocalFrameContinuity ولا توسع350ms/30 samples/TTL. اتبع Work66 لإكمال P2 وguest apply والأهداف. لا تجربة هاتف جزئية.
+
+---
+
+## ابدأ هنا — Chat بعد Work66: رصد دورة عمر المشهد، 2026-11-30
+
+- **CI الفعلي** للرأس `280c612bee08b41e149df2afd2bcd3535c75e9a0`: [46345822994](https://github.com/alwansan/BO/actions/runs/46345822994) in_progress؛ [46345823008](https://github.com/alwansan/BO/actions/runs/46345823008) success؛ [46345823019](https://github.com/alwansan/BO/actions/runs/46345823019) success؛ [46345823119](https://github.com/alwansan/BO/actions/runs/46345823119) success؛ [46345822992](https://github.com/alwansan/BO/actions/runs/46345822992) success؛ [46345823000](https://github.com/alwansan/BO/actions/runs/46345823000) success؛ harness-only job141607751414: 106/106 Python + C fixtures PASS؛ الاختباران السابقان ناجحان. preflight job141607750767: staging وscene backing/cross-thread test PASS. لا تشغيل private engine أو APK/visual. النتائج التي لم تكتمل يجب فحصها لاحقًا.
+
+**الفرع الوحيد** `alwansan/BO:experiment/black-coop`؛ دردشة Business العادية فقط، لا Work/Codex. افحص الرأس والفرق، واحفظ أي عمل محلي قبل التعديل؛ لا force push ولا تغيير main/CL/biso. حافظ على AI والأصول والحفظ والمنظور المحلي، ولا تنشر أسرارًا أو سجلات/صورًا/ملفات خاصة. راجع CI قبل كل دفع.
+
+- الأساس `199499f5abdf702c724d351585202b743e786e92`؛ commit المصدر `2c93f68c77b1983919dc5934e306434b1f6fcf2d`. استعلم عن HEAD الحي لأن التوثيق يتبعه. [تسليم الدفعة](../memory/sessions/2026-11-30_chat-work66-scene-lifetime.md)، [التصميم](../docs/ORIGINAL_SCENE_LIFETIME_CHAT_AR.md)، [الدليل](../memory/evidence/CHAT_WORK66_SCENE_LIFETIME_2026-11-30.json) ثم STATE وPLAN_AR. سجل Work66 السابق محفوظ أدناه.
+- الدفعة السابقة عند `a6c35ea7e64e2338fa348db2cf7c7c4483cbd198`: 46344679302، 46344679357، 46344679380، 46344679375 **كلها completed success**. APK46245843405 وdual46247006864 ما زالا آخر دليل تشغيل: HOST/JOIN/Start وقبول موارد فقط؛ لا READY/COMMIT ولا shared gameplay، فجوات >1s على الطرفين.
+- الجديد: رصد shadow لحدود original launch/stream/unload (00124CF0/001EDC90/001EBD60) عبر الخيوط؛ كل نداء أصلي مرة واحدة بسياقه دون كتابة أصلية. exact SDK AllocationSize + System/ContiguousGeneration للعنوان الأساسي والحجم الدقيق؛ backing فقط، لا إثبات عمر الكائن الداخلي. لا تعتبر callback أو مؤشراً أو مؤقت world ordinal. مصادقة المسار الجديد فعليًا في المحرك غير متحققة.
+- بجانب `OriginalFrameGap gap entry post faults` أضيف `OriginalSceneLifetime boundaries=%u backing=%u` (mask1 launch/2 stream/4 unload؛ backing0 unknown/1 equal exact backing/2 changed/3 invalid or changed scope). 16 report categories max. الصفر أو تطابق backing ليس دليل غياب teardown. العقد OriginalLocalFrameContinuity ما زال منفصلاً؛ 350ms/30 samples/network TTL ثابتة.
+- تحقق محلي g++14.2 ASan/UBSan exit0 للـlifetime fixture؛ LSan معطل. تطابقت blob IDs للملفين المحليين مع GitHub. تعذر clone المباشر DNS؛ لم يُختبر ربط أو تشغيل Android محليًا.
+- مختبر46270458120 فشل 2/106 لاختبارين يثبتان /tmp/opencode؛ صُححت TemporaryDirectory إلى default. private engine workflow الآن manual-only ويستدعي reusable harness مستقلًا asset-free؛ push يشغّل harness/sound audit المصدر فقط. APK يبقى manual-only؛ أضيف اسما header المراجعين للـallowlist الدقيقة. لا dispatch لأصول غير مأذونة.
+- CI المتوقع: source preflight، Android source units، parallel source، UDP، harness-only، sound audit. عند إعداد الكود نتائج هذه الدفعة لم تصدر؛ تحقق من runs الفعلية.
+- **التالي:** إغلاق CI، ثم إثبات ربط ووصول 001EBD60 وتجميع الفئات المأذون من تشغيل ثنائي. ابحث عن تغطية جميع حدود unload/reload وتدوير الكائن داخل arena، ومصدر ordinal أصلي مستقل؛ لا تفعل الاستمرارية في READY قبل الإثبات. تابع P2 وguest apply حسب Work66، بلا تجربة هاتف جزئية أو ادعاء قصة مشتركة.
+
+---
+
+## ابدأ هنا — استئناف Chat بعد Work66، 2026-11-30
+
+- آخر فحص CI للرأس الذي حمل المصدر والاستعادة `a6c35ea7e64e2338fa348db2cf7c7c4483cbd198`: [46344679375](https://github.com/alwansan/BO/actions/runs/46344679375) success؛ [46344679357](https://github.com/alwansan/BO/actions/runs/46344679357) in_progress؛ [46344679302](https://github.com/alwansan/BO/actions/runs/46344679302) in_progress؛ [46344679380](https://github.com/alwansan/BO/actions/runs/46344679380) success؛ أربعة مسارات مصدرية فقط، لا APK/visual/original-engine. المصدر الذي تختبره هذه runs مثبت؛ تابع نتائجها قبل أي ادعاء اكتمال.
+
+**الفرع الوحيد للكتابة:** `experiment/black-coop` على `alwansan/BO`. دردشة Business العادية فقط بطلب المالك، لا Work أو Codex. زامن الرأس الحي وافحص الفرق واحفظ أي عمل محلي أولاً. لا force push؛ main للقراءة. لا تغيّر AI أو الأصول أو الحفظ أو المنظور المحلي، ولا ترفع ملفات خاصة أو مفاتيح أو صورًا أو سجلات خامًا. افحص محفزات CI قبل كل دفع.
+
+- أساس Work66 المتحقق: `5656cc1b876c69b371bcb987c2b0c93d3044d817`. كود الدفعة: `505253059dda58b127a1ab629d4cbbe11b318199`. رأس الفرع الحي هو نتيجة استعلام GitHub وليس SHA الكود إذا تبعه توثيق.
+- اقرأ [التسليم الجديد](../memory/sessions/2026-11-30_chat-work66-frame-continuity.md) و[تصميم الاستمرارية والقياس](../docs/ORIGINAL_FRAME_CONTINUITY_WORK66_CHAT_AR.md) و[الدليل القابل للإعادة](../memory/evidence/CHAT_WORK66_FRAME_CONTINUITY_2026-11-30.json) ثم STATE وPLAN_AR. تسليم Work66 الأصلي محفوظ أدناه كاملًا.
+- نتيجة حقيقية سابقة: APK46245843405 وdual46247006864 انتهيا success، الغرفة وStart وقبول الموارد فقط؛ لا READY/COMMIT ولا shared gameplay. على الطرفين reason1/deltaBucket4 ثم6. لا توسع350ms أو شروط30 عينة.
+- هذه الدفعة: عقد C++ محلي منفصل لا يستخدم الوقت، يتطلب ordinal إطار كامل وجيل عمر أصلي مستقل ومطابقة بداية/نهاية ونطاق ومورد حديث للبدء. يرفض التخطي والتكرار وتغيير العمر ولو بقي العنوان. **الجيل وordinal الفعليان غير مثبتين؛ العقد غير متصل بقرار READY.** الاختبار الاصطناعي10 مجموعات PASS ASan/UBSan، blob IDs مطابقة للملفين المحليين. LSan معطل محليًا.
+- قياس shadow فقط داخل خطافي 1F1080 قبل/بعد الأصل، والعين، وحدود launch/stream: `OriginalFrameGap gap=%u entry=%u post=%u faults=%u`؛ حد16، فئات فقط، لا pointers أو timestamps. لا تغيير لشروط resourceEvidence أو الشبكة أو JNI. المصدر ينتظر CI ثم قياس Android مأذون.
+- المختبر46270458120: 106 tests، خطآن FileNotFoundError بسبب /tmp/opencode الصلب في test_sound_pool_continuity.py، المحرك skipped. لم نعدل lab لأن push إليه يشغّل مسار مالك الأصول. ليس دليل محرك. التصحيح المقترح default tempfile في سياق harness-only مأذون.
+- CI المصدر فقط: checkout coop محدود، reference/SDK مصدر محدود وLFS=false. مسار APK المعتمد على أصول المالك يبقى manual-only. لا dispatch للمختبر أو APK أو visual lab في هذه الدفعة. تابع CI الفعلي ولا تعتبره ناجحًا قبل قراءة النتيجة.
+- **التالي:** أكمل CI source-units/preflight، ثم اجمع فئات gap/entry/post/faults من تشغيل تشخيصي مأذون على الطرفين إن توفر مسار توصيل آمن. ابحث عن مصدر ordinal مستقل وتغطية teardown/reload الفعلية بما فيها same-address reuse (راجع مسار unload001EBD60). لا تجعل عدّ callbacks أو launch أو pointer ثابت جيل عمر. لا تفعّل العقد قبل الإثبات. بعد ذلك P2/guest apply وبقية خطة Work66، بلا تجربة هاتف جزئية ولا ادعاء قبول.
+
+---
 
 ## ابدأ هنا — تسليم Work66، 2026-11-29
 

@@ -1,0 +1,13 @@
+# Chat Work66 — حدود lifecycle في حدث المضيف، 2026-11-30
+
+الأساس `facc94f23ecd9fb33de9c88f2a723057988d0538` مطابق للرأس الحي. CI على 7baee541a376f625d85e291f66351a6c892c575f: 46473389557/46473389501/46473389347/46473389362/46473389554/46473389405 completed success. job142040953633 سجل REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وmodes0..8 وROOM_NET_JAVA_PASS؛ job142040953940 جمع7 وحدات Android بالوضعين. synthetic/source only.
+
+حارس source السابق يطابق scene/episode والـpublication generation، لكنه لا يرفض مباشرة launch/unload المرصودين في OriginalObservedBoundaries ما لم تتغير تلك القيم. نستخدم negative evidence فقط، دون تفعيل detached ordinal/lifetime contract. snapshot قبل قراءة source، تشترط idle unchanged قبل capture وبعد JNI/recheck، تدخل في scope الذي يفحص build payload وبعد الأصل، ثم تعاد المقارنة قبل CallBooleanMethod عبر current lambda. event يفشل إذا تغيرت العلامة أو كانت active/poison حتى إذا ظلت نفس قيم endpoint. الأصل ينفذ مرة واحدة كما سابقاً، local diagnostics باقية، لا تعديل READY أو native writer أو الشبكة. التحقق لا يثبت التغطية الكاملة لكل teardown ولا atomic lease أثناء Java؛ وقد يسقط حدثاً حين يعبر حد تحميل مرصود. لا دليل أن هذا حدث بالفعل في BLACK.
+
+C++ synthetic fixture يختبر each of Launch/Stream/Unload completed cross-thread between endpoints مع generation/scene نفسهما، active same stamp، poison، positive fresh idle snapshot. source staging assertions تربط الحارس بالمسار نفسه. CI pending، لا اختبار محلي ولا original engine. المطلوب الحقيقي ما زال host destruction مستقل وpaired V2/ordinal/lifetime وP2 actual V4/Pool12 release. لا APK/ISO أو owner asset dispatch أو هاتف جزئي؛ 46247006864 غرفة/Start/resources فقط.
+
+## CI للرأس الجديد
+رأس المصدر `64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2`. [46476185893](https://github.com/alwansan/BO/actions/runs/46476185893) BO-COOP room network game bridge source preflight: in_progress؛ [46476185962](https://github.com/alwansan/BO/actions/runs/46476185962) BO Android complete source units without game assets: in_progress؛ [46476185981](https://github.com/alwansan/BO/actions/runs/46476185981) BO-COOP parallel original engine tracks (source only): in_progress؛ [46476185849](https://github.com/alwansan/BO/actions/runs/46476185849) BLACK Co-op isolated UDP probe: completed success. لا اختبار محلي جديد أو تشغيل أصل. لا ادعاء نجاح marker قبل فحص السجل.
+
+## إغلاق CI
+CI على 64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2: 46476185849/46476185981/46476185962/46476185893 completed success. job142050871940 سجل ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS؛ job142050871953 جمع7 وحدات بالوضعين. source/fixtures فقط.

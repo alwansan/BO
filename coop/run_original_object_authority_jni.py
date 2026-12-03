@@ -65,10 +65,12 @@ def run(output, cxx, native_library_dir=None):
     print(result.stdout, end="")
     if result.stderr or "WARNING" in result.stdout:
         raise RuntimeError("JNI verification emitted unexpected diagnostics")
-    for mode in range(4):
+    for mode in range(9):
         marker = f"REAL_JNI_TLS_PART_AUTHORITY_PASS mode={mode}"
         if result.stdout.splitlines().count(marker) != 1:
             raise RuntimeError("Missing JNI/TLS scenario")
+    print("REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS: shared host JNI bridge, independent synthetic source/readback, no original game")
+    print("REAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS: no original game or native gameplay writer")
     print("REAL_JNI_TLS_AUTHORITY_ALL_PASS: no original game or native gameplay writer")
 
 

@@ -385,12 +385,17 @@ public final class RoomAppRooms {
    return session!=null&&session.isOriginalHostObjectScopeCurrentFromGameThread(
        scope[0],scope[1],scope[2],scope[3],scope[4],token,scope[7],scope[8],sequence);
   }
- public static boolean offerOriginalHostPropDepletionFromGameThread(int episode,int level,int stage,
-     long key,int part,int count,int definition,int healthBits){
+ public static int[] captureOriginalHostPropTicketFromGameThread(int episode,int level,int stage){
   RoomSession s;
   synchronized(RoomAppRooms.class){s=active;}
-  return s!=null&&s.offerOriginalHostPropDepletionFromGameThread(
-      episode,level,stage,key,part,count,definition,healthBits);
+  return s==null?new int[0]:s.captureOriginalHostPropTicketFromGameThread(episode,level,stage);
+ }
+ public static boolean offerOriginalHostPropDepletionFromGameThread(int[] expected,
+     int episode,int level,int stage,long key,int part,int count,int definition,int healthBits){
+  RoomSession s;
+  synchronized(RoomAppRooms.class){s=active;}
+  return s!=null&&s.offerScopedOriginalHostPropDepletionFromGameThread(
+      expected,episode,level,stage,key,part,count,definition,healthBits);
  }
  // Source-only native gamepad -> authenticated GUEST TLS inputs.
  // Exact COMMITTED ticket scope resets the per-story sequence.

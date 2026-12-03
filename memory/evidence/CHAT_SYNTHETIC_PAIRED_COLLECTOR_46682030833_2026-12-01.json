@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "date": "2026-12-01",
+  "scope": "verified integrated synthetic pair only; injected V2 and role-coded story journal, not original engine",
+  "run": 46682030833,
+  "job": 142765719615,
+  "sourceRevision": "8e131a19b3baa0ed8389218999f26b1d87ef1f7b",
+  "workflowConclusion": "success",
+  "runnerImage": "ubuntu-24.04",
+  "guardTestsPassed": 6,
+  "expectedPushRunsObserved": 1,
+  "artifactMetadata": {
+    "id": 15507805494,
+    "name": "bo-paired-collector-safe",
+    "apiReportedDigest": "sha256:dcde03a5655467253d65e6c92c1430e3f7aa9a84c72ee46f58bb800140dfb91b",
+    "expired": false,
+    "sizeBytes": 1463,
+    "downloaded": false
+  },
+  "observedFrom": "bounded safe aggregate printed by the linked job; artifact checksum API metadata only",
+  "aggregate": {
+    "actualEngineContinuityVerified": false,
+    "bothInstalledFixtureDigestsMatch": true,
+    "bothLocalProgressDurationOver1000ms": true,
+    "collectorBlob": "eebfdc2ec574fe8d8d391940010a47488a91386b",
+    "duringIntervalRoundTripsBoth": 2,
+    "emulatorVersion": "37.3.10",
+    "emulatorVersionVerified": true,
+    "externalProbeTargets": false,
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "guestRestartRejectedBothCollectors": true,
+    "hostEvidenceUnchangedByGuestRestart": true,
+    "independentSyntheticProgressCounts": {
+      "guest": 4,
+      "host": 4
+    },
+    "integratedSyntheticPairPassed": true,
+    "jobLibpulse": {
+      "after": {
+        "lddExitCode": 0,
+        "status": "resolved"
+      },
+      "aptInstallExitCode": 0,
+      "aptUpdateExitCode": 0,
+      "attempted": true,
+      "before": {
+        "lddExitCode": 0,
+        "status": "missing"
+      },
+      "installAttempted": true,
+      "outcome": "libpulse0_repair_verified",
+      "scope": "authorized_integrated_pair_hosted_ubuntu_24_04",
+      "verified": true
+    },
+    "kvmUsable": true,
+    "labReference": "e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2",
+    "observerNoCapturePauseOver1000ms": true,
+    "postProgressRoundTripBoth": true,
+    "preStartRoundTripBoth": true,
+    "privateAssetsUsed": false,
+    "sameRunSyntheticTcpVerified": true,
+    "scene_gap_diagnostic": {
+      "both_have_reports": true,
+      "guest": {
+        "report_count": 1,
+        "reports": [
+          {
+            "backing": 0,
+            "boundaries": 0,
+            "count": 1,
+            "entry": 2,
+            "faults": 0,
+            "gap": 4,
+            "post": 2,
+            "skips": 8
+          }
+        ],
+        "status": "observed"
+      },
+      "host": {
+        "report_count": 1,
+        "reports": [
+          {
+            "backing": 0,
+            "boundaries": 0,
+            "count": 1,
+            "entry": 2,
+            "faults": 0,
+            "gap": 4,
+            "post": 2,
+            "skips": 2
+          }
+        ],
+        "status": "observed"
+      },
+      "scope": "observed_capped_logcat_categories_pre_start_to_final_not_lifetime_or_gameplay_proof",
+      "shared_gameplay_verified": false
+    },
+    "schema": 1,
+    "scope": "owned_same_run_synthetic_tcp_and_actual_collector_not_engine",
+    "sharedGameplayVerified": false,
+    "sourceRevision": "8e131a19b3baa0ed8389218999f26b1d87ef1f7b",
+    "stableDirectRoutesAfter": true,
+    "stableDirectRoutesBefore": true,
+    "stage": "complete",
+    "storyCollectorVerified": true,
+    "story_progress": {
+      "guest": {
+        "absenceProvesFailure": false,
+        "diagnostics": [],
+        "firstUnobserved": "ready-sent",
+        "furthestChecklistEvidence": "ready-queued",
+        "observedChecklist": [
+          "prepare",
+          "local-scene-qualified",
+          "ready-queued"
+        ],
+        "status": "observed"
+      },
+      "host": {
+        "absenceProvesFailure": false,
+        "diagnostics": [],
+        "firstUnobserved": "peer-ready",
+        "furthestChecklistEvidence": "local-ready",
+        "observedChecklist": [
+          "prepare",
+          "local-scene-qualified",
+          "local-ready"
+        ],
+        "status": "observed"
+      },
+      "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+      "shared_gameplay_verified": false
+    },
+    "syntheticApkSha256": "2aa932686fc7f4e489b39a3f94fcc5297a0e57ed127adab25d1e4584eabd5da3",
+    "syntheticFixtureBuilt": true,
+    "twoOwnedEmulatorsBooted": true,
+    "udpProbeRepeated": false,
+    "v2CollectorVerified": true,
+    "versionDiagnostic": {
+      "libpulseCheck": {
+        "after": null,
+        "before": {
+          "lddExitCode": 0,
+          "status": "resolved"
+        },
+        "outcome": "exact_dependency_not_proven_missing"
+      },
+      "runtimeBannerVersion": "37.3.10",
+      "sdkPackageVersion": "37.3.10",
+      "versionErrorCategory": "unclassified",
+      "versionExitCode": 0
+    }
+  },
+  "interpretation": {
+    "sameRunApplicationTcpAndObserverIsolationVerifiedForSyntheticFixture": true,
+    "syntheticProgressIndependentOfObserver": true,
+    "actualAndroidJournalAndLogcatCollectorExercised": true,
+    "missingStoryStagesRetainedDespiteHealthySyntheticTcp": true,
+    "guestRestartRejectedWithoutChangingRetainedHostSummary": true,
+    "originalTlsOrEngineContinuityVerified": false,
+    "originalFrameOrdinalOrLifetimeProven": false,
+    "originalCoopProven": false,
+    "ownerWorkflowDispatched": false,
+    "newOriginalV2ApkFound": false,
+    "latestListedOriginalBuild": 46245843405,
+    "next": "No repeat synthetic UDP/pair; current collector can be used on an independently authorized source-bound V2 original APK through existing paired loopback runner. Direct WLAN remains optional and requires its own game transport integration; do not substitute synthetic TCP for game TLS. Original ordinal/lifetime/P2/abort-before remain separate."
+  }
+}

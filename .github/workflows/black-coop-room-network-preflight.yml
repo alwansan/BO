@@ -8,6 +8,10 @@ on:
       - 'coop/room_network_prepare_checks.py'
       - 'coop/room_network/**'
       - 'coop/lobby/**'
+      - 'coop/android_visual_lab/scene_gap_summary.py'
+      - 'coop/android_visual_lab/test_scene_gap_summary.py'
+      - 'coop/android_visual_lab/dual_runner.py'
+      - 'coop/android_visual_lab/test_dual_runner.py'
       - '.github/workflows/black-coop-room-network-preflight.yml'
   workflow_dispatch:
 permissions:
@@ -29,6 +33,13 @@ jobs:
           ref: f3754d6985a8c35204e7df071546e586b10f1806
           path: reference
           persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /src/
+            /native/
+            /app/
+            /config/game.toml
       - name: Fail-closed room network source stages, no game assets
         env:
           BO_UPSTREAM_REFERENCE: ${{ github.workspace }}/reference
@@ -38,6 +49,10 @@ jobs:
           python3 -m unittest discover -s bo/coop -p room_network_prepare_checks.py -v
           python3 -m unittest discover -s bo/coop -p room_ui_prepare_checks.py -v
           echo 'ROOM_NET_STAGE_PASS: in-game Flash -> Android source transformation is atomic; NO game APK/gameplay claimed'
+      - name: Paired scene-gap summary synthetic privacy and integration fixtures
+        run: |
+          python3 -m unittest discover -s bo/coop/android_visual_lab -p test_scene_gap_summary.py -v
+          python3 -m unittest discover -s bo/coop/android_visual_lab -p test_dual_runner.py -v
       - name: Verify original objective source record encoding and lifetime guards
         run: |
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined \
@@ -49,6 +64,11 @@ jobs:
           ref: 99078b119b5d5e0d1d6afb1390e29437c0c984c0
           path: android-sdk
           persist-credentials: false
+          lfs: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /runtime/
+            /LICENSE
       - name: Verify actual pinned SDK system allocator lifetime reuse
         shell: bash
         run: |
@@ -173,6 +193,18 @@ jobs:
           set -euo pipefail
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined bo/coop/room_network/test_room_original_post_frame_contract.cpp -o "$RUNNER_TEMP/test_post_original_world_frame"
           "$RUNNER_TEMP/test_post_original_world_frame"
+      - name: Original local frame continuity candidate and gap telemetry (synthetic)
+        shell: bash
+        run: |
+          set -euo pipefail
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined -fno-omit-frame-pointer bo/coop/room_network/test_room_original_frame_continuity_contract.cpp -o "$RUNNER_TEMP/test_original_frame_continuity"
+          "$RUNNER_TEMP/test_original_frame_continuity"
+      - name: Original scene backing and observed cross-thread boundaries (synthetic)
+        shell: bash
+        run: |
+          set -euo pipefail
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread -fsanitize=address,undefined -fno-omit-frame-pointer bo/coop/room_network/test_room_original_scene_lifetime_trace.cpp -o "$RUNNER_TEMP/test_scene_lifetime_trace"
+          "$RUNNER_TEMP/test_scene_lifetime_trace"
       - name: Original host TLS peer pad ports 1-3 (read-only, no game)
         shell: bash
         run: |

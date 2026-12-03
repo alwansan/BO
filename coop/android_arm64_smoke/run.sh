@@ -11,17 +11,20 @@ cleanup() {
     rm -f "$out/signing.p12"
 }
 trap cleanup EXIT
+# Source fixtures before the emulator; no original data required.
+python3 -m unittest discover -s coop/android_arm64_smoke -p test_scene_gap_runtime.py -v
+python3 -m unittest discover -s coop/android_visual_lab -p test_scene_gap_summary.py -v
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
 "$sdk/sdkmanager" --install 'platforms;android-34' 'build-tools;34.0.0' 'system-images;android-30;google_apis;x86_64' 'ndk;28.2.13676358' 'platform-tools' 'emulator' </dev/null
 bt="$ANDROID_HOME/build-tools/34.0.0"
 jar="$ANDROID_HOME/platforms/android-34/android.jar"
 cxx="$ANDROID_HOME/ndk/28.2.13676358/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang++"
 mkdir -p "$out/classes" "$out/dex" "$out/package/lib/arm64-v8a"
-"$cxx" -std=c++20 -Wall -Wextra -Werror -shared -fPIC -static-libstdc++ coop/android_arm64_smoke/probe.cpp -o "$out/package/lib/arm64-v8a/libbo_arm64_smoke.so"
+"$cxx" -std=c++20 -Wall -Wextra -Werror -shared -fPIC -static-libstdc++ coop/android_arm64_smoke/probe.cpp coop/android_arm64_smoke/scene_gap_probe.cpp -llog -o "$out/package/lib/arm64-v8a/libbo_arm64_smoke.so"
 file "$out/package/lib/arm64-v8a/libbo_arm64_smoke.so" | tee "$out/elf.txt"
 grep -q 'ARM aarch64' "$out/elf.txt"
-javac --release 8 -Xlint:all,-options -Werror -cp "$jar" -d "$out/classes" coop/android_arm64_smoke/Arm64Instrumentation.java
-"$bt/d8" --lib "$jar" --min-api 29 --output "$out/dex" "$out/classes/org/bocoop/arm64smoke/Arm64Instrumentation.class"
+javac --release 8 -Xlint:all,-options -Werror -cp "$jar" -d "$out/classes" coop/android_arm64_smoke/Arm64Instrumentation.java coop/android_arm64_smoke/SceneGapActivity.java
+"$bt/d8" --lib "$jar" --min-api 29 --output "$out/dex" "$out/classes/org/bocoop/arm64smoke/Arm64Instrumentation.class" "$out/classes/org/bocoop/arm64smoke/SceneGapActivity.class"
 "$bt/aapt2" link -I "$jar" --manifest coop/android_arm64_smoke/AndroidManifest.xml -o "$out/unsigned.apk"
 cp "$out/dex/classes.dex" "$out/package/classes.dex"
 (cd "$out/package" && zip -q -r "$out/unsigned.apk" classes.dex lib)
@@ -56,3 +59,6 @@ timeout -k 5s 60s "$adb" -s emulator-5554 shell pm install -t -r /data/local/tmp
 timeout -k 5s 90s "$adb" -s emulator-5554 shell am instrument -w -r org.bocoop.arm64smoke/org.bocoop.arm64smoke.Arm64Instrumentation | tee "$out/result.txt"
 grep -q 'BO_ARM64_JNI_PASS:' "$out/result.txt"
 grep -q 'INSTRUMENTATION_CODE: -1' "$out/result.txt"
+# Same-process marker collection and actual process-restart rejection on the
+# clean fixture device. No game or private evidence, no raw logcat in CI.
+python3 coop/android_arm64_smoke/check_scene_gap_runtime.py --adb "$adb" --serial emulator-5554

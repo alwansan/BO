@@ -197,10 +197,14 @@ def prepare(root: pathlib.Path):
     public boolean coopOriginalHostObjectScopeCurrent(int[] scope, int sequence) {
         return com.racas.black.coop.RoomAppRooms.isHostObjectScopeCurrentFromGameThread(scope,sequence);
     }
-    public boolean coopOfferOriginalHostPropDepletion(int episode, int level, int stage, long key,
+    public int[] coopCaptureOriginalHostPropTicket(int episode, int level, int stage) {
+        return com.racas.black.coop.RoomAppRooms.captureOriginalHostPropTicketFromGameThread(
+            episode, level, stage);
+    }
+    public boolean coopOfferOriginalHostPropDepletion(int[] expected, int episode, int level, int stage, long key,
             int part, int count, int definition, int healthBits) {
         return com.racas.black.coop.RoomAppRooms.offerOriginalHostPropDepletionFromGameThread(
-            episode, level, stage, key, part, count, definition, healthBits);
+            expected, episode, level, stage, key, part, count, definition, healthBits);
     }
     public void coopPublishOriginalHostObjectives(int episode, long sequence, byte[] records) {
         com.racas.black.coop.RoomAppRooms.publishOriginalHostObjectivesFromGameThread(
@@ -435,6 +439,8 @@ def prepare(root: pathlib.Path):
     for camera_header in ('room_original_world_camera_frame.hpp', 'room_original_world_camera_witness.hpp'):
         pending['src/coop/' + camera_header] = (HERE / 'room_network' / camera_header).read_text(encoding='utf-8')
     pending['src/coop/room_original_post_frame_contract.hpp'] = (HERE / 'room_network/room_original_post_frame_contract.hpp').read_text(encoding='utf-8')
+    pending['src/coop/room_original_frame_continuity_contract.hpp'] = (HERE / 'room_network/room_original_frame_continuity_contract.hpp').read_text(encoding='utf-8')
+    pending['src/coop/room_original_scene_lifetime_trace.hpp'] = (HERE / 'room_network/room_original_scene_lifetime_trace.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_host_multi_actor_lanes.hpp'] = (HERE / 'room_network/room_original_host_multi_actor_lanes.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_host_setup_tick.hpp'] = (HERE / 'room_network/room_original_host_setup_tick.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_guest_canonical_source_barrier.hpp'] = (HERE / 'room_network/room_original_guest_canonical_source_barrier.hpp').read_text(encoding='utf-8')
@@ -675,6 +681,7 @@ void CoopRouteOriginalSetupModel(X86Context& ctx, uint8_t*) {
 // its player2 after vanilla 1F1080, not inside a frontend/menu callback.
 X86_EXTERN_FUNC(__imp__sub_001F1080);
 X86_FUNC(sub_001F1080) {
+    blackcoop::OriginalLocalFrameGapTrace().Enter(); // shadow callback count, not lifetime proof
     __imp__sub_001F1080(ctx,base); // original gameplay MUST execute once
     blackcoop::ObserveOriginalPostWorldFrame(ctx);
 }
@@ -734,7 +741,7 @@ X86_FUNC(sub_001E5070) {
     # Original upstream files remain untouched and output stays LF.
     launch=pending.get(difficulty,originals[difficulty].decode('utf-8')).replace('\r\n','\n')
     launch=once(launch,'#include "xdk/hle.h"',
-                '#include "xdk/hle.h"\n#include "coop/room_world_tick.hpp"\n#include "coop/room_original_launch_difficulty_witness.hpp"\n#include "coop/room_original_streaming_stage_witness.hpp"\n#include "coop/room_original_guest_prepared_story_witness.hpp"',difficulty)
+                '#include "xdk/hle.h"\n#include "coop/room_world_tick.hpp"\n#include "coop/room_original_launch_difficulty_witness.hpp"\n#include "coop/room_original_scene_lifetime_trace.hpp"\n#include "coop/room_original_streaming_stage_witness.hpp"\n#include "coop/room_original_guest_prepared_story_witness.hpp"',difficulty)
     # Pinned upstream original FRONTEND frame wrapper. In PREPARE phase the
     # guest has no body, so original player-update hooks never run. Poll
     # only the verified TLS ticket on this actual original frontend tick.
@@ -742,7 +749,8 @@ X86_FUNC(sub_001E5070) {
         '    Unlock();\n    __imp__sub_00115030(ctx, base);\n    OfferBlackOps();',
         '    Unlock();\n    blackcoop::ObserveOriginalGuestPreparedStoryFrontend();\n    __imp__sub_00115030(ctx, base);\n    OfferBlackOps();',difficulty)
     launch=once(launch,'    __imp__sub_00124CF0(ctx, base);',
-        '''    blackcoop::ObserveMissionLaunchCandidate(); // attempt, NOT loaded scene
+        '''    const blackcoop::OriginalObservedBoundaryScope observedLaunch(blackcoop::OriginalBoundaryKind::Launch);
+    blackcoop::ObserveMissionLaunchCandidate(); // attempt, NOT loaded scene
     const uint32_t originalLaunchEpisode=blackcoop::ObserveOriginalLaunchDifficulty();
     __imp__sub_00124CF0(ctx, base); // ORIGINAL call unchanged
     blackcoop::ObserveOriginalLaunchReturn(originalLaunchEpisode); // B AFTER, WORD''',difficulty)
@@ -757,8 +765,19 @@ X86_FUNC(sub_001E5070) {
 // NEVER guest auto-launch or actual scene-loaded signal.
 X86_EXTERN_FUNC(__imp__sub_001EDC90);
 X86_FUNC(sub_001EDC90) {
+    const blackcoop::OriginalObservedBoundaryScope observedStream(blackcoop::OriginalBoundaryKind::Stream);
     blackcoop::ObserveOriginalStreamingStageEntry();
     __imp__sub_001EDC90(ctx, base); // unchanged original game function
+}
+
+// Pinned PC source references this original unload-phase function. Count
+// observed entries/returns, not complete teardown coverage or object lifetime.
+// No new original invocation; original arguments/result remain untouched.
+X86_EXTERN_FUNC(__imp__sub_001EBD60);
+X86_FUNC(sub_001EBD60) {
+    const blackcoop::OriginalObservedBoundaryScope observedUnload(blackcoop::OriginalBoundaryKind::Unload);
+    blackcoop::OriginalLocalFrameGapTrace().LifecycleBoundary();
+    __imp__sub_001EBD60(ctx, base);
 }''',difficulty)
     pending[difficulty]=launch
 

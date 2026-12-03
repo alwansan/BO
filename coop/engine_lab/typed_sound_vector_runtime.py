@@ -18,24 +18,55 @@ FIELDS=("initialized","unknownAcquired")+tuple(
    "factoryCapacityProven")
 REASONS=("epoch","slotBound","resourceIdentity","ownerRecordBound","readFailure",
          "pairMismatch","flags","missingRelease","ownerMismatch","recordValue",
-         "missingPublication","missingWordClear","unknownOwner","bound")
+         "missingPublication","missingWordClear","unknownOwner","bound","unprovenRetirement")
 PREFIX="BO_ANDROID_PRIVATE_TYPED_SOUND "
+V2_PREFIX="BO_ANDROID_PRIVATE_TYPED_SOUND_V2 "
+V2_FIELDS=tuple("releaseThenDifferentOwnerAddress" if k=="releaseThenNewOwner" else k for k in FIELDS)
+V3_PREFIX="BO_ANDROID_PRIVATE_TYPED_SOUND_V3 "
+V3_FIELDS=V2_FIELDS[:-3]+("unknownWordCleared","typedWordClearWithoutOwner",
+                         "untrackedWordCleared","quarantinedSlots")+V2_FIELDS[-3:]
+CALLER_GROUPS=66
+CALLER_COUNTS=tuple(tuple(f"caller{op}{n}" for n in range(CALLER_GROUPS))
+                    for op in ("Acquired","Held","Quarantined"))
+V4_PREFIX="BO_ANDROID_PRIVATE_TYPED_SOUND_V4 "
+V4_FIELDS=V3_FIELDS[:-3]+sum(CALLER_COUNTS,())+V3_FIELDS[-3:]
 
 
 def summarize(text,exit_code):
     result=base_summary(text,exit_code)
     rows=[]
+    schema=0
     for line in text.splitlines():
-        if not line.startswith(PREFIX):
+        if line.startswith(V4_PREFIX):
+            prefix,fields,version=V4_PREFIX,V4_FIELDS,4
+        elif line.startswith(V3_PREFIX):
+            prefix,fields,version=V3_PREFIX,V3_FIELDS,3
+        elif line.startswith(V2_PREFIX):
+            prefix,fields,version=V2_PREFIX,V2_FIELDS,2
+        elif line.startswith(PREFIX):
+            prefix,fields,version=PREFIX,FIELDS,1
+        else:
             continue
-        payload=line[len(PREFIX):]
-        if not re.fullmatch(r"\d+(?: \d+){28}",payload):
+        if schema and schema!=version:
+            raise ValueError("mixed typed sound schemas")
+        schema=version
+        payload=line[len(prefix):]
+        if not re.fullmatch(r"\d+(?: \d+){"+str(len(fields)-1)+r"}",payload):
             raise ValueError("malformed typed sound aggregate")
-        row=dict(zip(FIELDS,map(int,payload.split())))
+        row=dict(zip(fields,map(int,payload.split())))
         if (any(v>0xFFFFFFFF for v in row.values()) or
             any(row[k] for k in FIELDS[-3:]) or
-            row["modelFree"]+row["unknownHeld"]>37 or len(rows)>=516):
+            row["modelFree"]+row["unknownHeld"]+row.get("quarantinedSlots",0)>37 or len(rows)>=516):
             raise ValueError("typed sound bounds/unsupported lifetime claim")
+        if version>=3 and row["quarantinedSlots"]>sum(row[k] for k in (
+                "unknownWordCleared","typedWordClearWithoutOwner","untrackedWordCleared")):
+            raise ValueError("unexplained quarantine")
+        if version==4:
+            acquired,held,quarantined=([row[k] for k in group] for group in CALLER_COUNTS)
+            if (sum(acquired)!=row["unknownAcquired"] or sum(held)!=row["unknownHeld"] or
+                sum(quarantined)>min(row["quarantinedSlots"],row["unknownWordCleared"]) or
+                any(h+q>a for a,h,q in zip(acquired,held,quarantined))):
+                raise ValueError("unreconciled anonymous caller groups")
         rows.append(row)
     from typed_sound_vector_instrument import SPEC
     allowed={int(site,16) for site in SPEC}
@@ -59,6 +90,18 @@ def summarize(text,exit_code):
     result.update(
         scope="typed original 4-byte owner vectors and separate 12-byte P1 records",
         typedSnapshots=len(rows),typed=rows[-1] if rows else {},
+        typedSchema=schema,
+        typedOwnerChangeSemantics=(
+            "different observed owner addresses, not allocation lifetime or P2 identity"
+            if schema>=2 else
+            "legacy kind/address pair changes, not distinct owner addresses"
+            if schema==1 else "no typed observation"),
+        typedUnknownClearSemantics=(
+            "original word clear without matching owner retirement; quarantined, never free"
+            if schema>=3 else "ownerless clear not tracked by this schema"),
+        typedCallerSemantics=(
+            "anonymous private direct-call census ordinals, group0 unreadable/zero, group1 unmapped; not owners"
+            if schema==4 else "unknown caller groups not tracked by this schema"),
         typedRejectionEvents=len(events),
         typedRejectionsReconciled=bool(rows and len(events)==rows[-1]["rejected"]),
         typedRejectionReasons=[{"site":f"{site:08X}","reason":REASONS[reason-1],"count":count}

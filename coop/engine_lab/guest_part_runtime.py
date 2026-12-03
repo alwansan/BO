@@ -24,6 +24,104 @@ MARKERS = (
 )
 
 
+# Exact fixed-field diagnostic from PrivatePartAuthorityFixture.reportProgress.
+# The fixture prints on advance(), before work for that phase, at most 32
+# changes. This is a separate diagnostic, NOT an acceptance condition.
+PROGRESS_PREFIX = "GUEST_PART_FIXTURE_PROGRESS"
+PROGRESS_ROW = re.compile(
+    r"GUEST_PART_FIXTURE_PROGRESS phase=([1-4]) host=([0-4]) guest=([0-4])"
+    r" count=([0-4]) hostCommit=([01]) guestCommit=([01])")
+# Keep these enum ordinals in sync with RoomSession.Phase.
+ROOM_PHASES = ("IDLE", "CONNECTING", "HOSTING", "JOINED", "ERROR")
+FIXTURE_PHASES = ("", "host-start", "guest-join-roster", "prepare-attest",
+                  "both-commit")
+
+
+def fixture_progress(text):
+    rows = []
+    for line in text.splitlines():
+        if not line.startswith(PROGRESS_PREFIX):
+            continue
+        match = PROGRESS_ROW.fullmatch(line)
+        if not match or len(rows) >= 32:
+            return {"status": "invalid-or-ambiguous"}
+        row = tuple(map(int, match.groups()))
+        if ((not rows and row[0] != 1) or
+                (rows and (row == rows[-1] or
+                           row[0] not in (rows[-1][0], rows[-1][0] + 1)))):
+            # A reset, missing phase, duplicate or multiple fixture instances
+            # cannot be treated as a single observed sequence.
+            return {"status": "invalid-or-ambiguous"}
+        rows.append(row)
+    if not rows:
+        return {"status": "not-observed"}
+    phase, host, guest, count, hc, gc = rows[-1]
+    return {
+        "status": "observed",
+        "observedChanges": len(rows),
+        "capReached": len(rows) == 32,
+        "phasesObserved": [FIXTURE_PHASES[n] for n in sorted({r[0] for r in rows})],
+        "lastObservation": {
+            "phase": FIXTURE_PHASES[phase],
+            "host": ROOM_PHASES[host], "guest": ROOM_PHASES[guest],
+            "hostRosterCount": count, "hostCommitted": bool(hc),
+            "guestCommitted": bool(gc),
+        },
+        "rootCauseProven": False,
+    }
+
+
+# Positive one-time boundaries from integrated advance(), independent of
+# the existing 32-change progress cap. Steps 9 and 10 can occur in either
+# order; 11 records the existing advance guard returning true (not atomic).
+MILESTONE_PREFIX = "GUEST_PART_FIXTURE_MILESTONE"
+MILESTONE_ROW = re.compile(r"GUEST_PART_FIXTURE_MILESTONE step=([1-9]|10|11)")
+MILESTONE_NAMES = (
+    "", "host-hosting-observed", "guest-joined-host-roster-two",
+    "host-prepare-request-returned", "guest-exact-ticket-match",
+    "host-stage-observation-returned", "guest-stage-observation-returned",
+    "host-attest-returned-1", "guest-attest-returned-2",
+    "host-commit-observed", "guest-commit-observed", "advance-guard-true",
+)
+
+
+def fixture_milestones(text):
+    seen = set()
+    for line in text.splitlines():
+        if not line.startswith(MILESTONE_PREFIX):
+            continue
+        match = MILESTONE_ROW.fullmatch(line)
+        if not match:
+            return {"status": "invalid-or-ambiguous"}
+        step = int(match[1])
+        if (step in seen or
+                (step <= 8 and step != len(seen) + 1) or
+                (step >= 9 and not set(range(1, 9)).issubset(seen)) or
+                (step == 11 and not {9, 10}.issubset(seen))):
+            return {"status": "invalid-or-ambiguous"}
+        seen.add(step)
+    if not seen:
+        return {"status": "not-observed"}
+
+    def role(steps):
+        observed = [MILESTONE_NAMES[n] for n in steps if n in seen]
+        return {
+            "lastPositive": observed[-1] if observed else None,
+            "firstUnobserved": next((MILESTONE_NAMES[n] for n in steps
+                                     if n not in seen), None),
+        }
+
+    return {
+        "status": "observed",
+        "scope": "integrated-fixture-positive-boundaries-not-android-chronology",
+        "observedCount": len(seen),
+        "host": role((1, 2, 3, 5, 7, 9)),
+        "guest": role((2, 4, 6, 8, 10)),
+        "advanceGuardObserved": 11 in seen,
+        "rootCauseProven": False,
+    }
+
+
 def summarize(text, exit_code, mode):
     # These are the existing private experiment's checks, not a new substitute
     # for source-backed identity, generation lease, original writer or ray test.
@@ -55,6 +153,8 @@ def summarize(text, exit_code, mode):
         "jvmFatalErrors": fatal, "destroyedMutexWarnings": mutex,
         "minimumFrames": max(map(int, re.findall(r"renderer: frame (\d+),", text)), default=0),
         "observed": seen,
+        "fixtureProgress": fixture_progress(text),
+        "fixtureMilestones": fixture_milestones(text),
         "sceneReadbacks": [list(map(int, row.split())) for row in re.findall(
             r"^BO_ANDROID_PRIVATE_STOCK_SCENE_READBACK ([01](?: [01]){5})$", text, re.M)][-16:],
         "integratedCheckpoints": [list(map(int, row.split())) for row in re.findall(

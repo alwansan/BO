@@ -6,6 +6,9 @@
 #pragma once
 #include "core/log.h"
 #include "coop/room_original_eye_contract.hpp"
+#include "coop/room_original_frame_continuity_contract.hpp"
+#include "coop/room_original_scene_lifetime_trace.hpp"
+#include "kernel/memory.h"
 #include "coop/room_nonfrontend_original_player.hpp"
 #include "coop/room_world_tick.hpp"
 #include "kernel/coop_stage_resource_contract.hpp"
@@ -62,34 +65,46 @@ inline jbyteArray ReadOriginalObjectiveRecords(JNIEnv* env, uint32_t world,
 }
 
 inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
-    if(!original_player)return;
+    if(!original_player){
+        OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::NoPlayer);return;
+    }
     static std::atomic<uint64_t> lastMs{0};
     uint64_t at=static_cast<uint64_t>(SDL_GetTicks());
     uint64_t was=lastMs.load(std::memory_order_relaxed);
-    if(was>0&&at>=was&&at-was<100)return; // at most 10Hz JNI samples
-    if(!lastMs.compare_exchange_strong(was,at,std::memory_order_acq_rel))
-        return;
+    if(was>0&&at>=was&&at-was<100){ // at most 10Hz JNI samples
+        OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::Throttle);return;
+    }
+    if(!lastMs.compare_exchange_strong(was,at,std::memory_order_acq_rel)){
+        OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::Contended);return;
+    }
     // Pinned RanggaCasper/Black-Android hooks.cpp: kPlayerEye=0x100,
     // read via G<float> only after current player object was validated.
     OriginalEyeCm result{};
     if(!QuantizeOriginalEye(kernel::G<float>(original_player+0x100),
                             kernel::G<float>(original_player+0x104),
-                            kernel::G<float>(original_player+0x108),result))
-        return;
+                            kernel::G<float>(original_player+0x108),result)){
+        OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::Eye);return;
+    }
     // The original actor BODY FEET are independently at +0xA0 (source-known
     // from the pinned MIT PC recomp's black_puppet_follow).
     OriginalBodyFeetCm body{};
     if(!QuantizeOriginalBodyFeet(kernel::G<float>(original_player+0xA0),
                                   kernel::G<float>(original_player+0xA4),
-                                  kernel::G<float>(original_player+0xA8),body))return;
+                                  kernel::G<float>(original_player+0xA8),body)){
+        OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::Body);return;
+    }
     // Pinned original Xbox gameplay uses player+0xF0 forward to fire.
     // Read both feet and look on the same authenticated ORIGINAL thread.
     // An invalid original forward must never fabricate yaw from touch delta.
-    if(!OriginalGuestSpanCommitted(original_player+0xF0u,12u))return;
+    if(!OriginalGuestSpanCommitted(original_player+0xF0u,12u)){
+        OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::ForwardSpan);return;
+    }
     int32_t sourceYaw=0;
     if(!QuantizeOriginalForwardYaw(
           kernel::G<float>(original_player+0xF0u),
-          kernel::G<float>(original_player+0xF8u),sourceYaw))return;
+          kernel::G<float>(original_player+0xF8u),sourceYaw)){
+        OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::Yaw);return;
+    }
     // Same frontend state predicate as pinned original exit_menu.cpp.
     // A stable non-frontend original player is a diagnostic candidate only.
     // DO NOT send STORY_READY, PREPARE, COMMIT or modify original game state.
@@ -127,6 +142,48 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     if(running&&game&&state&&state!=game+layout::kFrontEnd&&identityReadable&&coreEpisode&&
        coreStream.episode==coreEpisode&&coreLevel==coreStream.level&&coreStage==coreStream.stage)
         resourceScene={coreEpisode,world,coreLevel,coreStage};
+    // Shadow only: classify the gap between the exact eye-side observations
+    // and original world-frame callbacks on this thread. Never feed the gate.
+    const OriginalFrameSceneScope frameScope{
+        resourceScene.episode,resourceScene.world,resourceScene.level,resourceScene.stage};
+    const auto frameGap=OriginalLocalFrameGapTrace().Eye(frameScope,at);
+    // Query only exact SDK backing allocations, not arbitrary readable game
+    // heap objects. No positive lifetime conclusion from matching endpoints.
+    struct BackingIO {
+        uint32_t Size(uint32_t a)const noexcept{return mem::AllocationSize(a);}
+        uint64_t System(uint32_t a,uint32_t n)const noexcept{
+            return mem::CoopSystemAllocationGeneration(a,n);
+        }
+        uint64_t Contiguous(uint32_t a,uint32_t n)const noexcept{
+            return mem::CoopContiguousAllocationGeneration(a,n);
+        }
+    };
+    const auto boundaryBefore=ObserveOriginalBoundarySnapshot();
+    auto backing=ObserveOriginalExactBacking(BackingIO{},frameScope);
+    const auto boundaryAfter=ObserveOriginalBoundarySnapshot();
+    if(OriginalObservedBoundaryFaults(boundaryBefore,boundaryAfter))backing={};
+    static thread_local OriginalLifetimeGapTrace lifetimeTrace;
+    const auto lifetimeGap=lifetimeTrace.Eye(frameScope,boundaryAfter,backing);
+    if(frameGap.report){
+        const unsigned key=(frameGap.gapBucket<<9)|(frameGap.entryBucket<<7)|
+                           (frameGap.postBucket<<5)|frameGap.faults|
+                           (lifetimeGap.boundaryMask<<12)|(lifetimeGap.backingCategory<<15)|
+                           (frameGap.skips<<17);
+        static std::atomic<unsigned> lastGapKey{UINT32_MAX};
+        static std::atomic<unsigned> gapReports{0};
+        if(lastGapKey.exchange(key,std::memory_order_relaxed)!=key){
+            unsigned count=gapReports.load(std::memory_order_relaxed);
+            while(count<16u){
+                if(gapReports.compare_exchange_weak(count,count+1u,std::memory_order_relaxed)){
+                    // One record prevents pairing unrelated lines across threads.
+                    LOGR("OriginalSceneGapV2 gap=%u entry=%u post=%u faults=%u skips=%u boundaries=%u backing=%u",
+                         frameGap.gapBucket,frameGap.entryBucket,frameGap.postBucket,frameGap.faults,
+                         frameGap.skips,lifetimeGap.boundaryMask,lifetimeGap.backingCategory);
+                    break;
+                }
+            }
+        }
+    }
     static OriginalStageResourceSceneEvidence resourceEvidence;
     OriginalStageSceneContinuityDiagnostic continuityDiagnostic{};
     const bool paired=resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic);

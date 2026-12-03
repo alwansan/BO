@@ -1,3 +1,137 @@
+## Chat supervisory — single job-scoped dependency repair, 2026-12-01
+
+[46682030833/job142765719615](https://github.com/alwansan/BO/actions/runs/46682030833/job/142765719615) on 8e131a19b3baa0ed8389218999f26b1d87ef1f7b completed SUCCESS (only expected push CI 1/1); Ubuntu24.04, six guard tests PASS, exact libpulse missing -> apt update/install0 -> ldd resolved, independent helper ldd resolved/version exit0 37.3.10, KVM usable. Both clean AVDs/fixture SHA match, stable direct routes/no mapping before/after, actual synthetic TCP PRE/START/DURING_1/DURING_2/POST, 4 independent synthetic increments per role over >1s and observer no-capture gap, V2+story actual Android collector and guest process-restart rejection passed. V2 injected categories host skip2/guest8; host firstUnobserved peer-ready, guest ready-sent despite healthy TCP; absenceProvesFailure false. Original engine/TLS/frame/lifetime/co-op NOT proven, no UDP repeat/owner input. Synthetic track closed; latest listed original APK46245843405 pre-V2 remains ineligible. Next admitted source-bound V2 original input only when owner authorized, existing loopback paired runner unchanged; optional direct WLAN is not a production dependency. [Safe aggregate](evidence/CHAT_SYNTHETIC_PAIRED_COLLECTOR_46682030833_2026-12-01.json).
+
+One push CI [46682030833/job142765719615](https://github.com/alwansan/BO/actions/runs/46682030833/job/142765719615) on 8e131a19b3baa0ed8389218999f26b1d87ef1f7b: in_progress; both checkouts, Java setup and Python fixture/guard tests/KVM access preparation step success. Main integrated step still running; actual libpulse resolution/version/KVM/boot/TCP/V2/story/restart not yet verified. Do not launch another run; read this run's bounded aggregate when complete.
+
+الأساس 5c140c802504c2253dcda3b01b523f6851e6ed16؛ [التسليم](sessions/2026-12-01_chat-supervisory-synthetic-pair-collector.md). Owner authorizes exact conditional libpulse0 repair for isolated integrated-pair. Failed Ubuntu26.04 vs successful Ubuntu24.04. Pin only this job to Ubuntu24.04, exact env guard, ldd missing only one normal apt update/install, ldd resolved, emulator version and KVM required; no policy/QA guard change. Six new mocked guard tests and separate boot/TCP/progress/V2/story/restart phase evidence. One CI attempt pending; no UDP repeat or owner APK/ISO/dispatch; no production gates.
+
+## Chat supervisory — actual same-run owned synthetic pair experiment, 2026-12-01
+
+CI 49bfe27dbbb6a7bc19524de0545a63704fb94da6: [46677815825/job142750468847](https://github.com/alwansan/BO/actions/runs/46677815825/job/142750468847) completed FAILURE at emulator_version before Java fixture build/AVD boot: SDK37.3.10, exact libpulse.so.0 missing (ldd0), repair_not_authorized_in_this_environment, versionExitCode127/missing_runtime_library. Source/Python setup succeeded; TCP/actual journal/V2/restart not exercised. Safe aggregate [JSON](evidence/CHAT_SYNTHETIC_PAIRED_COLLECTOR_46677815825_2026-12-01.json). QA archive f53a83ed confirms same helper and version succeeded only after its authorized libpulse0 repair (46672207660), no new same-run proof. No unchanged retry/repair bypass. Reopen only with pre-resolved dependency and verified version/KVM on an authorized disposable runner or explicit separate narrowly scoped repair authorization for this branch; no owner dispatch. Latest original 46245843405 still pre-V2.
+
+الأساس 7dd94f559379fdf28a02f6172aab16529a21ea2c؛ [التسليم](sessions/2026-12-01_chat-supervisory-synthetic-pair-collector.md). No new original qualified APK. New isolated qa/black-paired-collector-fixture, one narrow asset-free push workflow; pinned read-only lab and unmodified collector; actual direct TCP challenge/reply, independent progress >1s during observer pause, exact role story/V2 and restart rejection. Synthetic fixture APK only in CI, no UDP repeat or owner files/dispatch; lab repair guard not overridden. CI pending; verify aggregate before claims. No production gate/writer/AI/assets/save/POV changes; original ordinal/lifetime/abort-before/P2 remain.
+
+## Chat supervisory — optional paired transport/engine isolation, 2026-12-01
+
+الأساس 2b959d28214621770c5839c91db1737e3c9ed78c. [الدليل/شروط المدخل](sessions/2026-12-01_chat-supervisory-paired-transport-option.md) و[aggregate](evidence/CHAT_PAIRED_TRANSPORT_OPTION_46672207660_2026-12-01.json). Lab 46672207660/job142730193997 on e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2: direct WLAN UDP 4/4 per direction, legacy negative path, no APK. مرجع اختياري لا dependency/acceptance. Existing real pair dual_runner explicit ADB loopback TLS/TCP, role story_progress+V2. Latest original build46245843405/216abd1 encrypted nonexpired but no V2 source; reject for combined diagnostic. No newer qualified input or live owned pair verified; do not repeat old UDP or isolated collector. Next metadata-only candidate provenance/verified decrypted hash + disc manifest/authorization, then existing dual path only when authorized; optional new paired synthetic same-run app exchange and independent progress during controlled observer pause. No private dispatch or gate/writer/AI/assets/save/POV changes; no phone.
+
+## Chat Work66 — standalone frame counter writer candidate audit, 2026-12-01
+
+CI على 6b1a9aec39f5a4537e1da12d1b6626d1263c4fde: expected push 2/2 success فقط: [safe analyzer 46586615678/job142433962031](https://github.com/alwansan/BO/actions/runs/46586615678/job/142433962031) Ran6 tests, all ok including real objdump artificial XBE, classifications/overlap/hash/limits/privacy؛ [UDP 46586615561/job142433961728](https://github.com/alwansan/BO/actions/runs/46586615561/job/142433961728) success. لم يتم تشغيل الأصل، لا صاحب أصول، لا ordinal proof. التالي existing authorized private pinned XBE only; no dispatch.
+
+الأساس 642ab27db92b39483240989f406007654e1c3e47؛ [التسليم](sessions/2026-12-01_chat-work66-frame-counter-xref-audit.md). تم تدقيق 58 trigger؛ source الجديد يطابق safe probe-analysis/UDP فقط، أضيف اختبار synthetic explicit. Direct32 inc/add1/zero-store/read/other/ambiguous/overlap؛ bounded static candidates، pinned SHA1، no original ordinal/lifetime proof. CI الجديد غير مثبت؛ افحص actual runs. بعده فقط private pre-existing authorized XBE scanner، لا ISO/dispatch؛ تحقق writer/reset/wrap/thread/order وfull frame/lifetime. paired story_progress/V2 وabort-before125s تبقى، لا تغيير readiness/350ms أو AI/assets/save/POV/writer أو هاتف جزئي.
+
+## Chat Work66 — CI closed, original frame count source lead, 2026-12-01
+
+CI d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343515/46584343558/46584343597 completed success 3/3. job142426434088: scene_gap_summary 12/12 (three new story journal tests ok), dual_runner 8/8; ROOM_NET_JAVA_PASS and REAL_JNI_TLS_AUTHORITY_ALL_PASS. job142426434271: scene_gap_summary 12/12, Android driver 4/4, BO_ARM64_JNI_PASS and BO_SCENE_GAP_ANDROID_PASS (synthetic native marker, scoped logcat, restart rejection; no original engine). The actual Android synthetic driver does not opt into the new room journal read; journal behavior remains mocked/source evidence only.
+[تدقيق الأقنعة ومرشح frame count](sessions/2026-12-01_chat-work66-original-frame-count-candidate.md): 1007 paired/fresh but not STABLE؛ 495 fresh but not PAIRED؛ 487 expired؛ 503 STABLE but not PAIRED. None PHASE_QUAL/LOOK_MATCH/LOCAL_RUN. Pinned Android hooks.cpp kFrameCount (independent from timer) is a source lead, not ordinal proof. Next separate safe writer audit after trigger inventory; old world-xref workflow push invokes owner-private ISO reconstruction, لا تعديل/dispatch. No original run or gate changes. Next authorized paired story_progress/V2 and separate abort-before125s unchanged.
+
+## Chat Work66 — actual pair role journal checklist, 2026-12-01
+
+CI المصدر d03d673930a66d3a805348bf25b32b7cb8e67b6a: 46584343558 in_progress/pending؛ 46584343597 in_progress/pending؛ 46584343515 completed/success. لا ادعاء نجاح الفحوص الجديدة أو التشغيل الحقيقي دون قراءة job logs.
+
+CI على 450acb7ec71f6d0e82fe87d2d7ec744459745e1d: 46583366092/46583366024/46583366086/46583366184/46583366099 completed success (push 5/5). Job142423183982: test_fixture_milestones_fail_closed_and_do_not_change_acceptance وtest_fixture_milestones_survive_cap_and_keep_roles_independent ok؛ Ran117 tests. Job142423184331 strict Java8 core + Java17 all test *.java compile success؛ job142423183998 ROOM_NET_JAVA_PASS وREAL_JNI_TLS_PART_AUTHORITY_PASS modes0..8 وHOST_SOURCE_TO_GUEST/INDEPENDENT_FIXTURE_PRESTATE/ALL_PASS synthetic فقط. لا original engine.
+الجديد: [التسليم](sessions/2026-12-01_chat-work66-real-pair-story-checklist.md)، story_progress لكل دور من journal موجود، bounded capture within identity bracket + unique pre-Start anchor، no forced event order أو absence inference. تحقق CI الجديد، ثم عند paired original مأذون اقرأ role checklist + V2 gap fields؛ لا READY/COMMIT/350ms أو writer/AI/assets/save/POV changes، لا هاتف جزئي أو dispatch يدوي. abort-before125s المستقل يبقى كما هو.
+
+## Chat Work66 — paired evidence and fixture positive milestones, 2026-12-01
+
+تحقق محلي محدود: اختبارا milestones الجديدان 2/2 PASS على Python runner blob 3f116a492a7de0bbe391712f1294ed759013e4ed المطابق GitHub عند 450acb7ec71f6d0e82fe87d2d7ec744459745e1d؛ نسخ طريقتي الاختبار الجديدتين فقط من الملف المنشور، لا إعادة 115 ولا تشغيل أصل. لم يُتحقق من Java compile/CI الجديد بعد؛ combined statuses وPR-filtered workflow query فارغان ولا يثبتان حالة push CI.
+
+الأساس dd17c64bbc274f81f99f043a755a0b7ba1d72d35؛ [مراجعة الزوج وحدود الدليل](sessions/2026-12-01_chat-work66-paired-gap-milestones.md). job46247006864/141296309735 safe summary: room/Start/resources فقط، host_commit_witnessed_both_devices=false ليس نفي الفردين؛ كلاهما >1s ولا فصل observer/stall. السابق 33e25ab3 CI115 + UDP success. جديد: integrated fixture milestones1..11 (9/10 independent) بعد positive boundaries، separate عن cap32، runner lastPositive/firstUnobserved لكل طرف؛ لا قبول أو تغير مهلة. CI الجديد يحتاج التحقق. ثم عند مدخلات أصلية مأذونة فقط fresh private classes + existing adapter/identity/transition/ISO، abort-before125s وفق GUEST_PART_EXPERIMENT، لا تكرار أعمى. V2 paired original ordinal/lifetime/P2 وhost action مستقل تبقى؛ no phone partial/asset dispatch/AI/save/POV/writer/READY changes.
+
+## Chat Work66 — تقرير مراحل انتظار fixture، 2026-11-30
+
+CI على 64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2: 46476185849/46476185981/46476185962/46476185893 completed success. job142050871940 سجل ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS؛ job142050871953 جمع7 وحدات بالوضعين. source/fixtures فقط.
+إضافة fixtureProgress إلى aggregate.json من markers Java السابقة المحدودة32 تغيراً، phase1..4/RoomSession states/roster count/commit booleans، رفض sequence غير صالح أو ملتبس، no raw data؛ cap قد يخفي النهاية، absence ليس دليلاً. لا تغيير acceptance/engine/fixture أو مدة التشغيل. CI على 33e25ab3a6fa0699c81169e1d8a221561e5bc90b: 46478849253 completed/success؛ 46478849254 completed/success؛ CI 46478849254/job142060317193 success: test_fixture_progress_fail_closed_no_private_data وtest_fixture_progress_tracks_last_observation_without_acceptance ok؛ Ran115 tests، TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وAUDIT/WRAPPER_PASS. UDP46478849253 success. لا أصل أو فعل host أو تشخيص timeout حقيقي جديد. التالي يحتاج classes محدثة وأصل مأذون لتشغيل abort-before المحدود الذي انتهى سابقاً timeout/-9 بعد checkpoints1..4، ثم تشخيص المرحلة، لا retry أعمى أو abort-readback قبلها. paired V2/ordinal/lifetime وP2 census/V4 actual تبقى؛ lab b1c44ca read-only لا تقدم BLACK pair. لا هاتف جزئي أو تشغيل owner assets أو تكرار source-only بلا دليل جديد.
+
+## Chat Work66 — رفض حدث المضيف عند حد lifecycle مرصود، 2026-11-30
+
+CI على 7baee541a376f625d85e291f66351a6c892c575f: 46473389557/46473389501/46473389347/46473389362/46473389554/46473389405 completed success. job142040953633 سجل REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS وmodes0..8 وROOM_NET_JAVA_PASS؛ job142040953940 جمع7 وحدات Android بالوضعين. synthetic/source only.
+استعمال snapshots القائمة لحدود Launch/Stream/Unload قبل sample وقبل capture/بعد recheck وعند build payload وقبل offer JNI. رفض تغير/active/poison ولو تطابق episode/world/key/generation، لا دليل lifetime موجب أو منع كل ABA. لا تعديل hooks الأصلية أو READY أو writer. CI على 64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2: 46476185893 in_progress؛ 46476185962 in_progress؛ 46476185981 in_progress؛ 46476185849 completed/success؛ تحقق ORIGINAL_HOST_PROP_OBSERVED_BOUNDARY_PASS وJNI/TLS/Android source. أصل مأذون وpaired ordinal/lifetime وP2 تبقى؛ لا هاتف جزئي.
+
+## Chat Work66 — وصل مصدر المضيف الاصطناعي بجسر JNI/TLS الفعلي، 2026-11-30
+
+V4 على 85b6f210e173851bce090109a33b06129d14d858: 46470783413/job142031734906 و46470783156 success؛ Ran113 tests، TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وTYPED_SOUND_VECTOR_AUDIT_PASS وTYPED_SOUND_VECTOR_WRAPPER_PASS. لا أصل أو حل31/Pool12.
+نقل marshaling الموجود إلى shared object witness بلا تغيير التذكرة أو wire/كاتب الضيف. native harness يبني payload من before/after المضيف المستقل ثم same production JNI capture/offer إلى RoomSession وTLS، والضيف يحتفظ بذاكرة fixture مستقلة. رفض capture/offer fault، ticket مغاير، source/generation مغاير. CI على 7baee541a376f625d85e291f66351a6c892c575f: 46473389501 in_progress؛ 46473389554 in_progress؛ 46473389405 in_progress؛ 46473389347 in_progress؛ 46473389362 in_progress؛ 46473389557 completed/success؛ تحقق REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS و9 modes وAndroid units. لا original run أو هاتف جزئي؛ actual host action/lifetime وP2 ما زالت مفتوحة.
+
+## Chat Work66 — P2: جرد مستدعي الحجز المجهول، 2026-11-30
+
+CI على 36490f5cc9c280ce3023a43b5e11e98cc9874a4d: 46467347014/46467347040/46467347209/46467347010 كلها completed success. job142019539188 وjob142019538734 سجلا OBJECT_EVENT_HOST_PRECALL_TICKET_PASS؛ preflight أيضاً ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وOBJECTIVE_TLS_CHECK_PASS وROOM_NET_JAVA_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS. synthetic/source only.
+V4 يقسم الحجوزات المجهولة حسب مستدعي BA6B0، لا حسب مالك تخميني؛ 0 غير مقروء/صفر، 1 غير مصنف، 2..65 ordinal من census الخاص المباشر. header اختياري خاص خارج repo، لا عناوين في الناتج المنشور. لا حل تاريخي لـ31 أو Pool12. CI على 85b6f210e173851bce090109a33b06129d14d858: 46470783413 completed/success؛ 46470783156 completed/success؛ تحقق TYPED_SOUND_UNKNOWN_CALLER_GROUPS_PASS وTYPED_SOUND_VECTOR_AUDIT_PASS وWRAPPER_PASS؛ ثم census على أصل مأذون وV4 actual، أو دليل original ordinal/lifetime. لا هاتف جزئي أو guest writer أو توسعة 350ms.
+
+## Chat Work66 — إصلاح توقع fixture لتجديد شهادة الحلقة نفسها، 2026-11-30
+
+على a25cee3da2b325d2f412969582f1981a58a70a8e: UDP/Parallel/Android units/Keystore نجحت؛ TLS46464783713/job142010380062 فشل assertion RoomObjectEventTlsTest.java:163 بعد OBJECT_EVENT_RELOAD_SCOPE_REJECTED؛ preflight46464783836/job142010382493 فشل OBJECTIVE_TLS_CHECK_FAIL في driver الذي يضم نفس الاختبار (السجل العام لا يظهر stack داخله). لم يظهر marker الجديد. السبب المؤكد في TLS: refresh الحلقة نفسها يحدث timestamp لكن يرجع false، والاختبار طلب true. لا تعديل لعقد الإنتاج.
+أصلح الاختبار فقط: assert false عند refresh same-episode مع إبقاء episode55، ورفض captured ticket بعد ABORT قبل PREPARE، ثم rollover إلى COMMIT جديد ورفض القديم وقبول الجديد sequence1. CI على 36490f5cc9c280ce3023a43b5e11e98cc9874a4d: 46467347040 in_progress؛ 46467347209 in_progress؛ 46467347010 in_progress؛ 46467347014 in_progress. تحقق marker OBJECT_EVENT_HOST_PRECALL_TICKET_PASS. لا تغيير production/350ms/30 samples/guest writer ولا اختبار هاتف أو أصول.
+
+## Chat Work66 — التذكرة الكاملة قبل نداء تحطيم المضيف، 2026-11-30
+
+1. [التسليم](sessions/2026-11-30_chat-work66-host-part-precall-ticket.md). CI السابق على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298/46461769196/46461769252/46461769576 كلها completed success؛ job141999629147 سجّل ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS؛ job141999633810 جمع وحدات Android السبعة بنجاح في الوضعين. لا ربط/تشغيل لعبة.
+2. التقاط كامل تذكرة COMMIT قبل الأصل (session128/epoch/revision/token64/participants)، source/generation/prestate recheck بعد JNI، رفض اختلاف أي كلمة أو guest/stale/unready/foreign thread. TLS test same-host-episode rollover؛ sequence1 للتذكرة الجديدة.
+3. CI على a25cee3da2b325d2f412969582f1981a58a70a8e: 46464783713 in_progress؛ 46464783836 in_progress؛ 46464783474 in_progress؛ 46464783643 in_progress؛ 46464783699 in_progress؛ 46464783778 completed/success. تحقق OBJECT_EVENT_HOST_PRECALL_TICKET_PASS وAndroid units/source staging. لا تفعيل guest writer أو تعديل 350ms أو AI/الأصول/الحفظ/POV. لا أصل/هاتف جزئي؛ لا تزال host action وpaired lifetime وP2 attribution تحتاج دليلاً أصلياً.
+
+## Chat Work66 — ربط حدث المضيف بحلقة المصدر قبل التحطيم، 2026-11-30
+
+1. [التسليم](sessions/2026-11-30_chat-work66-host-part-source-episode.md). الدفعة السابقة على 2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe: 46459145715/46459145809/46459145452/46459145461/46459145608/46459145721 كلها completed success. preflight job141990255342 سجّل REAL_JNI_TLS_PART_AUTHORITY_PASS mode=0..8 وREAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS وREAL_JNI_TLS_AUTHORITY_ALL_PASS.
+2. اللفافة الأصلية لا ترسل حدثاً إذا اختلفت حلقة المصدر أو generation أو لم توجد شهادة مشهد صالحة قبل الأصل، حتى عند ثبات عنوان/مرحلة. لا تعديل لمحتوى النداء الأصلي أو gate الضيف؛ local diagnostics باقية.
+3. CI على 83cbcd0240f78ab842df6bc843090069abc9bff9: 46461769298/46461769196/46461769252/46461769576 completed success. تحقق marker ORIGINAL_HOST_PROP_SOURCE_SCOPE_PASS؛ لا تعمم على lifetime الحقيقي أو فعل host داخل BLACK. المطلوب أصل مأذون مستقل وpaired ordinal/lifetime وP2. لا 350ms/30 samples/TTL أو هاتف جزئي.
+
+## Chat Work66 — فصل مصدر حدث الجزء عن prestate الضيف، 2026-11-30
+
+1. [التسليم](sessions/2026-11-30_chat-work66-independent-fixture-part.md). المصدر المعزول JNI/TLS لم يعد ينسخ health من event إلى guest sample؛ CI الجديد على 2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe: preflight46459145715/job141990255342 (تحقق modes0..8)، TLS46459145809 وparallel46459145452 وAndroid units46459145461 وKeystore46459145608 غير مكتملة؛ UDP46459145721 success.
+2. تحقق رفض guest/stale host/pre-READY، اختلاف health/definition/count بلا كتابة أو replay، missing identity محفوظة، وreload same stage قبل writer. لا proof للعبة الأصلية.
+3. `PrivatePartAuthorityFixture.prepare` التاريخي ما زال local-seeded control، لا تستعمله كدليل host مستقل. التالي منتج host أصلي مأذون ثم إثبات عمر المشهد وP2؛ لا 350ms/30 samples/TTL أو guest writer أو هاتف جزئي.
+
+## Chat Work66 — مسح الحجز بدون إثبات اعتزال المالك، 2026-11-30
+
+1. [التسليم](sessions/2026-11-30_chat-work66-ownerless-sound-clear.md). CI الجديد 46450234527/job141958425417 و46450234668 ناجحان على f550307ca0ad405f6266f9957f05e2e32144b809؛ 109/109 Python وTYPED_SOUND_VECTOR_AUDIT_PASS/TYPED_SOUND_VECTOR_WRAPPER_PASS. السابق 46448096015/46448095958 ناجح 107/107.
+2. V3 typed audit يغطي exact full/timed clears المصدرية؛ الخانة معزولة لا Free أو retired أو reuse. لا إعادة تفسير 31 مجهولة أو Pool12 من اختبار اصطناعي.
+3. بعد CI، مطلوب دليل فعلي مأذون لمواقع clear وربط caller/record retirement أو ordinal/lifetime/paired V2 وhost-origin event مستقل. لا تغيير gates أو 350ms ولا هاتف جزئي.
+
+## Chat بعد Work66 — فصل عنوان مالك الصوت عن نوع السجل، 2026-11-30
+
+1. CI الجديد 46448096015/job141950843994 و46448095958 ناجحان على 257f92ccc91e4a82f333ebdaeb51549e7ba6854a؛ 107/107 Python وTYPED_SOUND_VECTOR_AUDIT_PASS. [التسليم](sessions/2026-11-30_chat-work66-sound-owner-address.md). CI الدفعة السابقة 4/4 وعلامات TLS الأربع مثبتة.
+2. V2 audit يفصل اختلاف عنوان المالك عن crossKindReuse؛ schema1 القديم لا يثبت عنوانين مختلفين. افحص harness C++ وPython، ولا تعتبر أيًّا منهما ملكية P2.
+3. الأولوية الأصلية: إثبات ordinal/lifetime/paired V2 على BLACK مأذون؛ P2 attribution وretirement وفعل host مستقل. لا تغيير 350ms/30 samples/TTL أو تفعيل writer أو هاتف جزئي.
+
+## Chat بعد Work66 — حراسة سحب أحداث العالم، 2026-11-30
+
+1. تحقق من HEAD وCI للكود `80160ab0f13705675b196fc38d2ec50233d77147`؛ [التسليم](sessions/2026-11-30_chat-work66-object-dequeue-scope.md) و[التصميم](../docs/ORIGINAL_GUEST_OBJECT_DEQUEUE_SCOPE_AR.md) و[الدليل](../memory/evidence/CHAT_WORK66_OBJECT_DEQUEUE_SCOPE_2026-11-30.json).
+2. Android collector السابق PASS فعليًا على ARM64 اصطناعي؛ لا دليل محرك أو طرفين. إصلاح سحب حدث الحلقة القديمة قبل FIFO، exact ticket تحت lock. اختبر markers الجديدة على clean Java/TLS CI. لا تفعيل native writer.
+3. بعد CI، يلزم تشغيل BLACK طرفين مأذون وإثبات V2/ordinal/lifetime الحقيقي، بما فيه teardown/reuse. لا تزيد350ms/30 samples/TTL ولا تجعل tests مصدر readiness. عالج P2 وguest apply المستقل حسب Work66، ولا تدّع حل timeout من هذا الإصلاح.
+4. لا اختبار هاتف جزئي ولا تعديل AI/الحفظ/الأصول/POV.
+
+## Chat بعد Work66 — اختبار منصة جامع V2، 2026-11-30
+
+1. تحقق من HEAD وCI للكود `f8e5a9565db0ad26fdd6137ef532dcd5eea1e8e6`؛ CI السابق 4/4. [التسليم](sessions/2026-11-30_chat-work66-android-gap-platform.md).
+2. [التصميم](../docs/ANDROID_SCENE_GAP_PLATFORM_FIXTURE_AR.md) و[الدليل](../memory/evidence/CHAT_WORK66_ANDROID_GAP_PLATFORM_2026-11-30.json): Android fixture المعزول يختبر نفس الجامع عبر JNI/liblog وADB؛ Python13/13 وhost shim نجحا، نتيجة Android الفعلية من CI فقط. لا أصل أو تغيير إنتاجي.
+3. scan root وPC restart وAndroid unit slice أدلة محدودة؛ لا تستنتج lifetime كامل أو ordinal منها. بعد CI المطلوب تشغيل V2 داخل BLACK بطرفين مأذونين وإثبات التغطية، أو تسجيل عائق التفويض ومتابعة الأدلة المصدرية وP2/guest apply دون fake READY.
+4. لا توسع350ms أو freshness أو30 samples، لا اختبار هاتف جزئي، لا تعديل AI/حفظ/أصول/منظور محلي.
+
+## Chat بعد Work66 — فجوات العين V2 والطرفين، 2026-11-30
+
+1. تحقق من رأس الفرع وCI للكود `f830e6eb2aed3bdab8ee7a91738090fcb42d80b4`؛ الدفعة السابقة 6/6. [التسليم](sessions/2026-11-30_chat-work66-paired-scene-gap-v2.md).
+2. اقرأ [التصميم](../docs/ORIGINAL_PAIRED_SCENE_GAP_V2_AR.md) و[الدليل](../memory/evidence/CHAT_WORK66_PAIRED_SCENE_GAP_V2_2026-11-30.json). اختبارات C++ ASan/UBSan frame11 وlifetime وPython9 ناجحة. سجل V2 موحد للفجوة والرفض وحدود العمر/backing، جامع paired محدود قبل Start إلى final لنفس العملية.
+3. اجمع فئات الطرفين في تشغيل مأذون فقط؛ لا نشر private logs/images. تحقق من صلاحيات قراءة process/logcat وanchor وبلوغ hook001EBD60؛ عدم ظهور marker ليس دليلاً على الاستمرار. لا طلب هاتف جزئي.
+4. أثبت ordinal كامل مستقل وعمر المشهد الحقيقي بما فيه إعادة الاستخدام داخل heap/arena؛ لا تمدد350ms أو 30 samples أو freshness الشبكة ولا تشغل detached continuity قبل البرهان. ثم P2/guest apply وفق Work66، ولا ادعاء قصة مشتركة قبل القبول.
+
+## Chat بعد Work66 — رصد حدود عمر المشهد، 2026-11-30
+
+1. تحقق من HEAD وCI للكود `2c93f68c77b1983919dc5934e306434b1f6fcf2d`؛ فحوص الدفعة السابقة الأربعة ناجحة. اقرأ [التسليم](sessions/2026-11-30_chat-work66-scene-lifetime.md).
+2. العقد shadow الجديد يراقب launch/stream/unload عبر الخيوط، وSDK exact backing عند العين. اقرأ [التصميم](../docs/ORIGINAL_SCENE_LIFETIME_CHAT_AR.md). لا proof من pointer أو backing ثابت أو غياب marker. حد350ms/30 samples ثابت.
+3. تحقق من harness المستقل بعد إصلاح tempfile، ومن source preflight وAndroid source units. لا dispatch للـprivate engine أو APK دون مدخلات مأذونة.
+4. تحقق من link/reachability لمسار 001EBD60 ثم قياس طرفين مأذون لفئات gap/entry/post/faults وboundaries/backing. أثبت عمر المشهد الأصلي والتفريغ/reload بما في ذلك reuse الداخلي، وordinal مستقل. العقد يبقى detached حتى الإثبات.
+5. تابع ملكية P2 وتطبيق فعل host مستقل والأهداف والحملة؛ لا تفعيل AI/guest writer أو تجربة هاتف جزئية.
+
+## Chat بعد Work66 — 2026-11-30
+
+1. تحقق من رأس الفرع وCI للمصدر الجديد `505253059dda58b127a1ab629d4cbbe11b318199`، واقرأ [التسليم](sessions/2026-11-30_chat-work66-frame-continuity.md).
+2. العقد المنفصل اجتاز10 مجموعات اصطناعية. **لا adapter إنتاجي** قبل إثبات ordinal كامل مستقل وتغطية عمر وتفريغ/reload حقيقية. حد350ms و30 عينة ثابتان.
+3. القياس shadow `OriginalFrameGap gap entry post faults` يفرق غياب callbacks المرصودة عن وجودها أثناء فجوة العين، مع علامات lifecycle وscope؛ راجع [التصميم](../docs/ORIGINAL_FRAME_CONTINUITY_WORK66_CHAT_AR.md). إن توفر مسار تشغيل ثنائي مأذون، اجمع فئات الطرفين فقط؛ لا raw logs/images ولا dispatch يحمل بيانات غير مأذونة.
+4. أعد النظر في مصدر unload001EBD60 وتغطية إعادة استخدام العنوان عبر الإطارات/الخيوط؛ لا تستنتج العمر من callback counter أو pointer. إذا غاب البرهان أبق الحاجز الإنتاجي كما هو.
+5. المختبر اختياري:46270458120 أخفق قبل المحرك لأن /tmp/opencode غير موجود في اختبارين؛ تصحيح tempfile في harness-only منفصل بعد مراجعة CI. لا تنتظر المختبر. تابع بعدها موارد P2 وفعل host مستقل وguest apply حسب خطة Work66، ولا تجربة هاتف جزئية.
+
 ## Work66 — خطة الاستئناف، 2026-11-29
 
 1. اقرأ `sessions/2026-11-29_work66-final-handoff.md`. لا تجارب معلقة معروفة؛ لا تعِد builds قديمة.

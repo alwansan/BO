@@ -148,10 +148,44 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('lifecycle->ObserveRunningFrame(OriginalUnitMembershipMemory{},s.world)',post_frame)
             self.assertIn('ObserveOriginalPostWorldFrame(ctx)',
                           (root/'src/game/cheats.cpp').read_text(encoding='utf-8'))
+            # Frame-gap telemetry observes the original frame boundary without
+            # changing admission or moving/calling the original body twice.
+            frame_header='room_original_frame_continuity_contract.hpp'
+            self.assertEqual((root/'src/coop'/frame_header).read_bytes(),
+                             (pathlib.Path(__file__).parent/'room_network'/frame_header).read_bytes())
+            lifetime_header='room_original_scene_lifetime_trace.hpp'
+            self.assertEqual((root/'src/coop'/lifetime_header).read_bytes(),
+                             (pathlib.Path(__file__).parent/'room_network'/lifetime_header).read_bytes())
+            self.assertEqual(post_frame.count('OriginalLocalFrameGapTrace().Post({});'),2)
+            self.assertIn('OriginalLocalFrameGapTrace().Post(postScope);',post_frame)
+            frame_source=(root/'src/game/cheats.cpp').read_text(encoding='utf-8').split(
+                'X86_FUNC(sub_001F1080) {',1)[1].split('\n}',1)[0]
+            self.assertEqual(frame_source.count('__imp__sub_001F1080(ctx,base)'),1)
+            self.assertLess(frame_source.index('OriginalLocalFrameGapTrace().Enter()'),
+                            frame_source.index('__imp__sub_001F1080(ctx,base)'))
+            self.assertLess(frame_source.index('__imp__sub_001F1080(ctx,base)'),
+                            frame_source.index('ObserveOriginalPostWorldFrame(ctx)'))
+            for filename in ('room_original_launch_difficulty_witness.hpp',
+                             'room_original_streaming_stage_witness.hpp'):
+                self.assertIn('OriginalLocalFrameGapTrace().LifecycleBoundary();',
+                              (root/'src/coop'/filename).read_text(encoding='utf-8'))
             self.assertIn('guestBarrier.MatchesForApplication(',post_frame)
             self.assertIn('"coopOriginalHostObjectiveFrame","([I)[B"',post_frame)
             self.assertIn('"coopOriginalHostObjectiveCurrent","([IJ)Z"',post_frame)
-            self.assertIn('"coopOfferOriginalHostPropDepletion","(IIIJIIII)Z"',post_frame)
+            object_witness=(root/'src/coop/room_original_guest_host_object_witness.hpp').read_text(encoding='utf-8')
+            self.assertIn('"coopCaptureOriginalHostPropTicket","(III)[I"',object_witness)
+            self.assertIn('"coopOfferOriginalHostPropDepletion","([IIIIJIIII)Z"',object_witness)
+            self.assertIn('coopCaptureOriginalHostPropTicket(int episode, int level, int stage)',java)
+            self.assertIn('coopOfferOriginalHostPropDepletion(int[] expected,',java)
+            self.assertIn('CaptureOriginalHostPropTicket(source,ticket)',post_frame)
+            self.assertIn('CaptureOriginalHostPropTicket(env,activity,source,out)',post_frame)
+            self.assertIn('OfferOriginalHostPropPayload(env,activity,observed.ticket,payload',post_frame)
+            self.assertIn('OriginalUnitPublications().Generation()==observed.before.prop.generation',post_frame)
+            self.assertIn('OriginalObservedBoundaryFaults(observed.source.boundaries,ObserveOriginalBoundarySnapshot())',post_frame)
+            self.assertIn('const auto boundaries=ObserveOriginalBoundarySnapshot();',post_frame)
+            self.assertEqual(post_frame.count('OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot())'),2)
+            contract=(root/'src/coop/room_original_post_frame_contract.hpp').read_text(encoding='utf-8')
+            self.assertIn('OriginalObservedBoundaryFaults(captured.boundaries,current.boundaries)',contract)
             self.assertIn('coopOriginalHostObjectScopeCurrent(int[] scope, int sequence)',java)
             self.assertIn('RoomAppRooms.isHostObjectScopeCurrentFromGameThread(scope,sequence)',java)
             self.assertIn('OriginalHostObjectAuthorityCurrent(env,activity,match,event.sequence)',post_frame)
@@ -349,6 +383,19 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('stable.IsStable()',eye)
             self.assertEqual(eye.count('ResourcePairForEpisode(coreEpisode)'),1)
             self.assertIn('resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic)',eye)
+            self.assertLess(eye.index('OriginalLocalFrameGapTrace().Eye('),
+                            eye.index('resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic)'))
+            self.assertIn('LOGR("OriginalSceneGapV2 gap=%u entry=%u post=%u faults=%u skips=%u boundaries=%u backing=%u",',eye)
+            self.assertIn('(frameGap.skips<<17)',eye)
+            early=eye.split('inline void ObserveOriginalPlayerEye(',1)[1].split('uint32_t game=',1)[0]
+            for cause in ('NoPlayer','Throttle','Contended','Eye','Body','ForwardSpan','Yaw'):
+                self.assertEqual(early.count('EyeSkipped(OriginalEyeSkip::'+cause+');return;'),1)
+            self.assertNotIn('OriginalSceneGapV2',early)
+            self.assertIn('mem::CoopSystemAllocationGeneration(a,n)',eye)
+            self.assertIn('mem::CoopContiguousAllocationGeneration(a,n)',eye)
+            self.assertIn('if(OriginalObservedBoundaryFaults(boundaryBefore,boundaryAfter))backing={};',eye)
+            self.assertNotIn('OriginalLocalFrameContinuity ',eye)
+            self.assertNotIn('TakeForCurrentFrame(',eye)
             self.assertIn('while(reports<16u)',eye)
             self.assertIn('lastContinuityCode.exchange(continuityCode,std::memory_order_relaxed)',eye)
             self.assertIn('LOGR("OriginalSceneContinuity reason=%u deltaBucket=%u",',eye)
@@ -385,6 +432,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('g_originalMissionFieldHints.CompleteOriginalLaunch(',difficulty_witness)
             self.assertIn('blackcoop::ObserveOriginalLaunchReturn(originalLaunchEpisode)',difficulty)
             self.assertIn('X86_FUNC(sub_001EDC90)',difficulty)
+            for symbol,kind in (('00124CF0','Launch'),('001EDC90','Stream'),('001EBD60','Unload')):
+                wrapped=difficulty.split('X86_FUNC(sub_'+symbol+') {',1)[1].split('\n}',1)[0]
+                original='__imp__sub_'+symbol+'(ctx, base)'
+                self.assertEqual(wrapped.count(original),1)
+                self.assertLess(wrapped.index('OriginalBoundaryKind::'+kind),wrapped.index(original))
+                self.assertNotIn('CallGuest(',wrapped)
             self.assertIn('blackcoop::ObserveOriginalStreamingStageEntry()',difficulty)
             self.assertIn('blackcoop::ObserveOriginalStreamingStageEntry();\n    __imp__sub_001EDC90(ctx, base); // unchanged original game function',difficulty)
             self.assertIn('blackcoop::ObserveOriginalGuestPreparedStoryFrontend()',difficulty)

@@ -1,0 +1,135 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+#include "room_original_frame_continuity_contract.hpp"
+#include <cassert>
+#include <iostream>
+#include <thread>
+using namespace blackcoop;
+static OriginalLocalFramePoint P(uint64_t frame,uint64_t life=9,uint64_t pair=3){
+    return {{1,0x100000u,0,1},frame,life,pair,true};
+}
+static bool Step(OriginalLocalFrameContinuity& c,OriginalLocalFramePoint p,bool fresh){
+    return c.ObserveCompletedFrame(p,p,fresh);
+}
+int main(){
+    // Frames can remain consecutive across arbitrarily slow host scheduling;
+    // wall-clock freshness is not supplied to this local-only contract.
+    {
+        OriginalLocalFrameContinuity c;
+        assert(Step(c,P(1),true));assert(c.TakeForCurrentFrame(P(1)));
+        assert(!c.TakeForCurrentFrame(P(1)));
+        // A hypothetical 1.2s pause before the next fully witnessed frame.
+        assert(Step(c,P(2),false));assert(!c.TakeForCurrentFrame(P(1)));
+        assert(c.TakeForCurrentFrame(P(2)));
+    }
+    // Unknown original lifetime cannot seed or retain, even at same address.
+    {
+        OriginalLocalFrameContinuity c;
+        assert(!Step(c,P(1,0),true));assert(Step(c,P(2),true));
+        assert(!Step(c,P(3,0),false));assert(!c.TakeForCurrentFrame(P(2)));
+        assert(!Step(c,P(4),true));assert(Step(c,P(5,10,4),true));
+    }
+    // Teardown/reuse within a frame: equal address, different lifetime.
+    {
+        OriginalLocalFrameContinuity c;
+        assert(Step(c,P(1),true));
+        assert(!c.ObserveCompletedFrame(P(2),P(2,10),false));
+        assert(!c.TakeForCurrentFrame(P(1)));assert(!Step(c,P(3,10),true));
+        assert(Step(c,P(4,10,4),true));
+    }
+    // New lifetime across frames, explicit invalidation, and expired pair.
+    {
+        OriginalLocalFrameContinuity c;
+        assert(Step(c,P(1),true));assert(!Step(c,P(2,10),false));
+        assert(!Step(c,P(3,10,4),false));assert(Step(c,P(4,10,4),true));
+        c.Invalidate();assert(!c.TakeForCurrentFrame(P(4,10,4)));
+        assert(!Step(c,P(5,10,4),true));assert(Step(c,P(6,11,5),true));
+    }
+    // A skipped original frame cannot be inferred from two equal endpoints.
+    {
+        OriginalLocalFrameContinuity c;
+        assert(Step(c,P(1),true));assert(!Step(c,P(3),false));
+        assert(!Step(c,P(4),true));assert(Step(c,P(5,10,4),true));
+    }
+    // Duplicate, rollback and invalid end identity all fail closed.
+    {
+        OriginalLocalFrameContinuity c;
+        assert(Step(c,P(2),true));assert(!Step(c,P(2),true));
+        assert(!Step(c,P(1,10,4),true));assert(Step(c,P(3,10,4),true));
+        auto end=P(4,10,4);end.scene.stage=2;
+        assert(!c.ObserveCompletedFrame(P(4,10,4),end,true));
+        assert(!c.TakeForCurrentFrame(P(3,10,4)));
+    }
+    // Resource changes cannot preserve an old seed. New seeds require fresh.
+    {
+        OriginalLocalFrameContinuity c;
+        assert(!Step(c,P(1),false));assert(Step(c,P(2),true));
+        assert(!Step(c,P(3,9,4),true));assert(!Step(c,P(4,9,4),false));
+        assert(Step(c,P(5,9,4),true));
+        auto bad=P(6,9,4);bad.sourceExact=false;
+        assert(!Step(c,bad,false));assert(!c.TakeForCurrentFrame(P(5,9,4)));
+    }
+    // A stale/foreign consumer cannot read or mutate the owner chain.
+    {
+        OriginalLocalFrameContinuity c;
+        assert(Step(c,P(1),true));
+        bool observed=true,taken=true;
+        std::thread worker([&]{observed=Step(c,P(2),false);taken=c.TakeForCurrentFrame(P(1));c.Invalidate();});
+        worker.join();assert(!observed&&!taken);
+        assert(c.TakeForCurrentFrame(P(1)));assert(Step(c,P(2),false));
+    }
+    // Frame wrap/exhaustion fails closed. Invalid exact scope never seeds.
+    {
+        OriginalLocalFrameContinuity c;
+        assert(Step(c,P(UINT64_MAX),true));assert(!Step(c,P(1,10,4),true));
+        assert(!c.TakeForCurrentFrame(P(UINT64_MAX)));
+        OriginalLocalFrameContinuity d;
+        auto bad=P(1);bad.scene.world=0xFFFFFFF0u;assert(!Step(d,bad,true));
+        bad=P(2);bad.scene.episode=0;assert(!Step(d,bad,true));
+        bad=P(3);bad.scene.level=8;assert(!Step(d,bad,true));
+    }
+    // Diagnostics distinguish no observed post callback, normal callbacks,
+    // bad/changed endpoints, rollback, and saturate without exposing values.
+    {
+        OriginalFrameGapTrace trace;const auto scope=P(1).scene;
+        assert(!trace.Eye(scope,100).report);
+        auto a=trace.Eye(scope,1301);assert(a.report&&a.gapBucket==4&&a.entryBucket==0&&a.postBucket==0&&!a.faults);
+        for(unsigned i=0;i<40;i++){trace.Enter();trace.Post(scope);}
+        a=trace.Eye(scope,2602);assert(a.report&&a.gapBucket==4&&a.entryBucket==3&&a.postBucket==3&&!a.faults);
+        trace.Enter();trace.LifecycleBoundary();trace.Post({});
+        auto changed=scope;changed.stage=2;trace.Post(changed);
+        a=trace.Eye(changed,3100);assert(a.report&&a.gapBucket==3&&a.entryBucket==1&&a.postBucket==2&&a.faults==23);
+        trace.Post(changed);a=trace.Eye(changed,3450);assert(!a.report&&a.gapBucket==2&&a.postBucket==1);
+        a=trace.Eye(changed,3449);assert(a.report&&a.gapBucket==0&&a.faults==8);
+        a=trace.Eye({},4700);assert(a.report&&a.faults==4);
+        trace.Post(changed);assert(!trace.Eye(changed,6000).report);
+        trace.Enter();a=trace.Eye(changed,7300);
+        assert(a.report&&a.entryBucket==1&&a.postBucket==0&&!a.faults);
+        trace.LifecycleBoundary();a=trace.Eye(changed,8600);
+        assert(a.report&&a.entryBucket==0&&a.postBucket==0&&a.faults==16);
+    }
+    // Every early eye exit is classified only within an existing exact
+    // observation interval; successful/invalid endpoints reset the bits.
+    {
+        OriginalFrameGapTrace trace;const auto scope=P(1).scene;
+        trace.EyeSkipped(OriginalEyeSkip::NoPlayer); // no seed
+        assert(!trace.Eye(scope,100).report);
+        trace.EyeSkipped(OriginalEyeSkip::Throttle);
+        trace.EyeSkipped(OriginalEyeSkip::Contended);
+        trace.EyeSkipped(OriginalEyeSkip::Eye);
+        trace.EyeSkipped(OriginalEyeSkip::Body);
+        trace.EyeSkipped(OriginalEyeSkip::ForwardSpan);
+        trace.EyeSkipped(OriginalEyeSkip::Yaw);
+        trace.Post(scope);
+        auto a=trace.Eye(scope,1301);
+        assert(a.report&&a.gapBucket==4&&a.skips==126u&&a.postBucket==1);
+        trace.EyeSkipped(OriginalEyeSkip::NoPlayer);
+        a=trace.Eye(scope,1401);assert(!a.report&&a.skips==1u);
+        a=trace.Eye(scope,2602);assert(a.report&&a.skips==0u);
+        trace.EyeSkipped(OriginalEyeSkip::Eye);
+        a=trace.Eye({},3803);assert(a.report&&a.skips==8u&&(a.faults&4u));
+        trace.EyeSkipped(OriginalEyeSkip::Yaw);
+        assert(!trace.Eye(scope,5000).report);
+        a=trace.Eye(scope,6201);assert(a.report&&a.skips==0u);
+    }
+    std::cout<<"ORIGINAL_FRAME_CONTINUITY_CONTRACT_PASS scenarios=11 SYNTHETIC_LIFETIME_AND_FRAME_INPUTS SHADOW_ONLY_NO_READY\n";
+}

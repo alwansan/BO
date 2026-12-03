@@ -6,6 +6,7 @@
 // host mission selection or game world ready. NEVER write guest memory.
 #pragma once
 #include "coop/room_original_streaming_stage_contract.hpp"
+#include "coop/room_original_frame_continuity_contract.hpp"
 #include "coop/room_original_guest_prepared_story_witness.hpp"
 #include "coop/room_original_guest_launch_match_witness.hpp"
 #include "kernel/coop_stage_resource_contract.hpp"
@@ -15,6 +16,7 @@
 #include <cstdint>
 namespace blackcoop {
 inline void ObserveOriginalStreamingStageEntry() noexcept {
+    OriginalLocalFrameGapTrace().LifecycleBoundary(); // shadow diagnostic only
     const uint32_t episode=g_originalStageFileOpen.ActiveEpisode();
     g_originalStageFileOpen.ArmOriginalResourceCollection(episode);
     const auto diagnostic=g_originalStageFileOpen.ObserveDiagnosticLifecycle(5);

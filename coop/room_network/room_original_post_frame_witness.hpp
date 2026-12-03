@@ -3,6 +3,9 @@
 // 2-player runtime). Lifecycle observations and scoped objective replication.
 #pragma once
 #include "coop/room_original_post_frame_contract.hpp"
+#include "coop/room_original_frame_continuity_contract.hpp"
+#include "coop/room_original_streaming_stage_contract.hpp"
+#include "kernel/coop_stage_resource_contract.hpp"
 #include "coop/room_original_host_multi_actor_lanes.hpp"
 #include "coop/room_original_host_setup_tick.hpp"
 #include "coop/room_original_guest_canonical_source_barrier.hpp"
@@ -16,6 +19,7 @@
 #include "coop/room_mod_human_presentation_witness.hpp"
 #include "coop/room_world_tick.hpp"
 #include "kernel/kernel.h"
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <new>
@@ -74,9 +78,29 @@ struct OriginalPropDamageObservation {
  uint32_t world=0;
  OriginalUnitPropKey key{};
  OriginalUnitPropPartSample before{};
+ OriginalHostPropSourceScope source{};
+ std::array<jint,9> ticket{};
 };
 
-inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObservation& observed) noexcept {
+// SDL obtains a temporary activity reference; the common JNI adapter copies
+// the ticket and returns before this scope ends.
+inline bool CaptureOriginalHostPropTicket(const OriginalHostPropSourceScope& source,
+    std::array<jint,9>& out) noexcept {
+ auto* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+ if(!env||env->ExceptionCheck())return false;
+ if(env->PushLocalFrame(2)<0){
+   if(env->ExceptionCheck())env->ExceptionClear();
+   return false;
+ }
+ const auto activity=static_cast<jobject>(SDL_GetAndroidActivity());
+ const bool valid=CaptureOriginalHostPropTicket(env,activity,source,out);
+ if(env->ExceptionCheck())env->ExceptionClear();
+ env->PopLocalFrame(nullptr);
+ return valid;
+}
+
+inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObservation& observed,
+    const OriginalUnitPropPartSample& after) noexcept {
   const auto now=static_cast<uint64_t>(SDL_GetTicks());
   static uint32_t diagnosticEpisode=0;
   static uint8_t reported=0;
@@ -94,40 +118,32 @@ inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObserva
   };
   ModHumanOriginalScene scene{};
   const auto& key=observed.key;
+  OriginalHostPartDepletionPayload payload{};
   if(!OriginalModHumanScenes().Read(now,scene)||scene.world!=observed.world||
-     scene.level!=key.level||scene.stage!=key.stage||scene.episode>INT32_MAX||
-     !OriginalModHumanSceneCurrent(scene,now)||key.unitIndex>INT32_MAX){
+     !OriginalModHumanSceneCurrent(scene,now)||
+     !BuildOriginalHostPartDepletionPayload(observed.source,
+       {scene.episode,scene.world,scene.level,scene.stage,ObserveOriginalBoundarySnapshot()},
+       key,observed.before,after,
+       OriginalUnitPublications().Generation(),payload)){
     report(2139);return;
   }
- const auto& part=observed.before;
- const uint64_t packed=(uint64_t(key.unitIndex)<<32)|(uint64_t(key.recordCount)<<16)|key.ordinal;
+ if(observed.ticket[0]<=0){report(2141);return;}
  auto* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
- if(!env)return;
-  if(env->PushLocalFrame(4)<0){
+ if(!env||env->ExceptionCheck())return;
+ if(env->PushLocalFrame(2)<0){
     if(env->ExceptionCheck())env->ExceptionClear();
     report(2140);
     return;
  }
  const auto activity=static_cast<jobject>(SDL_GetAndroidActivity());
- const auto cls=activity&&!env->ExceptionCheck()?env->GetObjectClass(activity):nullptr;
- const auto method=cls&&!env->ExceptionCheck()?
-   env->GetMethodID(cls,"coopOfferOriginalHostPropDepletion","(IIIJIIII)Z"):nullptr;
-  jint outcome=2140;
-  if(method&&!env->ExceptionCheck()){
-    if(!OriginalModHumanSceneCurrent(scene,SDL_GetTicks())||
-       OriginalUnitPublications().Generation()!=part.prop.generation){
-      outcome=2139;
-    }else{
-      const auto accepted=env->CallBooleanMethod(activity,method,static_cast<jint>(scene.episode),
-       static_cast<jint>(key.level),static_cast<jint>(key.stage),static_cast<jlong>(packed),
-       static_cast<jint>(part.partIndex),static_cast<jint>(part.partCount),
-       static_cast<jint>(part.definition),static_cast<jint>(part.healthBits));
-      if(!env->ExceptionCheck())outcome=accepted==JNI_TRUE?2142:2141;
-    }
-  }
+ const auto outcome=OfferOriginalHostPropPayload(env,activity,observed.ticket,payload,[&]() noexcept {
+   return OriginalModHumanSceneCurrent(scene,SDL_GetTicks())&&
+       OriginalUnitPublications().Generation()==observed.before.prop.generation&&
+       !OriginalObservedBoundaryFaults(observed.source.boundaries,ObserveOriginalBoundarySnapshot());
+ });
  if(env->ExceptionCheck())env->ExceptionClear();
-  env->PopLocalFrame(nullptr);
-  report(outcome);
+ env->PopLocalFrame(nullptr);
+ report(static_cast<jint>(outcome));
 }
 
 inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(
@@ -138,6 +154,10 @@ inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(
  if(caller!=0x001E58E8u&&caller!=0x001E55C5u)return {};
  const auto part=memory.Read32(stack+4u);
  if(part>UINT8_MAX)return {};
+ // Only negative evidence: an observed lifecycle transition rejects a host
+ // event; an unchanged stamp does not certify complete object lifetime.
+ const auto boundaries=ObserveOriginalBoundarySnapshot();
+ const auto episode=g_originalStageFileOpen.ActiveEpisode();
  const auto generation=OriginalUnitPublications().Generation();
  if(!generation)return {};
  const auto world=unit_observation::World(memory);
@@ -149,7 +169,28 @@ inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(
  if(!SampleOriginalPropPartOnFrameThread(world,key,static_cast<uint8_t>(part),before)||
     before.prop.generation!=generation||before.prop.object!=object||
     !before.healthBits||before.definition==UINT32_MAX)return {};
- return {world,key,before};
+ // Keep local damage diagnostics even without an eligible source scene, but
+ // never promote such a callback to a host event based on a later witness.
+ OriginalHostPropSourceScope source{};
+ ModHumanOriginalScene scene{};
+ const auto now=static_cast<uint64_t>(SDL_GetTicks());
+ if(episode&&OriginalModHumanScenes().Read(now,scene)&&
+    scene.episode==episode&&scene.world==world&&scene.level==key.level&&
+    scene.stage==key.stage&&OriginalModHumanSceneCurrent(scene,now)&&
+    OriginalUnitPublications().Generation()==generation&&
+    !OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot()))
+  source={scene.episode,scene.world,scene.level,scene.stage,boundaries};
+ std::array<jint,9> ticket{};
+ if(source.episode&&CaptureOriginalHostPropTicket(source,ticket)){
+   OriginalUnitPropPartSample rechecked{};
+   if(!OriginalModHumanSceneCurrent(scene,SDL_GetTicks())||
+      OriginalUnitPublications().Generation()!=generation||
+      !SampleOriginalPropPartOnFrameThread(world,key,static_cast<uint8_t>(part),rechecked)||
+      rechecked!=before||OriginalUnitPublications().Generation()!=generation||
+      OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot()))
+     ticket={};
+ }else ticket={};
+ return {world,key,before,source,ticket};
 }
 
 inline void ObserveOriginalPropDamageAfter(const OriginalPropDamageObservation& observed) noexcept {
@@ -157,7 +198,7 @@ inline void ObserveOriginalPropDamageAfter(const OriginalPropDamageObservation& 
  OriginalUnitPropPartSample after;
  if(!SampleOriginalPropPartOnFrameThread(observed.world,observed.key,
       observed.before.partIndex,after)||!IsOriginalPartDepletion(observed.before,after))return;
- OfferOriginalPropDepletionToHostRoom(observed);
+ OfferOriginalPropDepletionToHostRoom(observed,after);
  static bool firstDepletion=false;
  if(!firstDepletion){
    firstDepletion=true;
@@ -390,6 +431,7 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(ownerAt,4u)||
     !OriginalGuestSpanCommitted(physicsAt,4u)||
     !OriginalGuestSpanCommitted(npcAt,4u)){
+   OriginalLocalFrameGapTrace().Post({});
    gate.Reset();return;
  }
  OriginalPostFrameSample s{};
@@ -399,12 +441,26 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(s.owner,0x16C0u)||
     !OriginalGuestSpanCommitted(s.physics,0x2974u)||
     !OriginalGuestSpanCommitted(s.npcPool,0x8540u)){
+   OriginalLocalFrameGapTrace().Post({});
    gate.Reset();return;
  }
  s.corePhase=kernel::R32(s.world+0x5AE0u);
  s.unloadPhase=kernel::R32(s.world+0x5AE4u);
  s.localKind=kernel::R32(s.world+0x30u+0xC4u);
  s.localVtable=kernel::R32(s.world+0x30u); // exact ORIGINAL P1 identity
+ // Count the observed post callback even if it is unqualified. Matching
+ // scope is a diagnostic correlation, NOT evidence of allocation lifetime.
+ OriginalFrameSceneScope postScope{};
+ if(IsOriginalWorldRunning(s.corePhase,s.unloadPhase)&&s.localKind==2u&&
+    s.localVtable==0x0028CFE0u){
+   const auto episode=g_originalStageFileOpen.ActiveEpisode();
+   const auto stream=g_originalStreamingStageHints.ForCorrelatedEpisode(episode);
+   const OriginalUnitMembershipMemory memory;
+   const int level=memory.Read8(s.world+0x5AECu),stage=memory.Read8(s.world+0x5AEDu);
+   if(episode&&stream.episode==episode&&stream.level==level&&stream.stage==stage)
+     postScope={episode,s.world,level,stage};
+ }
+ OriginalLocalFrameGapTrace().Post(postScope);
  const bool stableFrame=gate.Observe(s,true);
  if(stableFrame){
    const bool hasUnitMembership=HasOriginalWorldUnitMembership(OriginalUnitMembershipMemory{},s.world);

@@ -1,0 +1,26 @@
+{
+  "scope": "actual original engine with isolated compiled fixture phase diagnostics; unchanged old private library",
+  "hostJvmExplicit": true,
+  "mode": "abort-before",
+  "exitCode": 124,
+  "minimumFrames": 3660,
+  "jniCheckpoints": [1,2,3,4],
+  "phaseChanges": [
+    {"phase":1,"host":1,"guest":0,"count":0},
+    {"phase":1,"host":2,"guest":0,"count":1},
+    {"phase":2,"host":2,"guest":1,"count":1},
+    {"phase":2,"host":2,"guest":4,"count":1}
+  ],
+  "lastPhaseMeaning": "guest-join-roster",
+  "lastHostState": "HOSTING",
+  "lastGuestState": "ERROR",
+  "lastHostRosterCount": 1,
+  "hostAndGuestCommitted": false,
+  "tlsEventDelivered": false,
+  "abortVerified": false,
+  "jniJvmWarnings": 0,
+  "destroyedMutexWarnings": 2,
+  "connectionErrorRootCauseKnown": false,
+  "sharedGameplayVerified": false,
+  "next": "Inspect sanitized RoomSession connection error category in fixture before any more writer/ABORT experiments."
+}

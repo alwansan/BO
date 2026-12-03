@@ -1,0 +1,134 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+#pragma once
+#include <cstdint>
+#include <thread>
+
+namespace blackcoop {
+struct OriginalFrameSceneScope {
+    uint32_t episode=0, world=0;
+    int level=-1, stage=-1;
+    bool operator==(const OriginalFrameSceneScope&) const noexcept=default;
+    bool Exact() const noexcept {
+        return episode && world>=0x10000u && uint64_t(world)+0x5CC0u<=0x100000000ull &&
+            level>=0 && level<8 && stage>=0 && stage<16;
+    }
+};
+
+// Detached local proof contract. The future source adapter MUST independently
+// prove an original full-frame ordinal and an allocation/teardown lifetime
+// serial, including same-address reuse. An observed pointer, file-open
+// generation, callback count, launch episode or elapsed time is NOT that
+// lifetime proof. Missing proof is represented by zero, never synthesized.
+struct OriginalLocalFramePoint {
+    OriginalFrameSceneScope scene{};
+    uint64_t frame=0, lifetime=0, pairGeneration=0;
+    bool sourceExact=false;
+    bool operator==(const OriginalLocalFramePoint&) const noexcept=default;
+    bool Valid() const noexcept {
+        return sourceExact && scene.Exact() && frame && lifetime && pairGeneration;
+    }
+};
+
+// No wall-clock or network state: evidence can be consumed only at the
+// independently witnessed, completed original frame. Never a READY/COMMIT
+// decision. The existing 350ms wall-clock guards remain separate and unchanged.
+class OriginalLocalFrameContinuity final {
+    const std::thread::id owner_=std::this_thread::get_id();
+    OriginalLocalFramePoint current_{};
+    uint64_t lastSeen_=0, retiredPair_=0;
+    bool consumed_=false;
+    bool OnOwner() const noexcept { return owner_==std::this_thread::get_id(); }
+    void Retire() noexcept {
+        if(current_.pairGeneration>retiredPair_) retiredPair_=current_.pairGeneration;
+        current_={};consumed_=false;
+    }
+public:
+    OriginalLocalFrameContinuity()=default;
+    OriginalLocalFrameContinuity(const OriginalLocalFrameContinuity&)=delete;
+    OriginalLocalFrameContinuity& operator=(const OriginalLocalFrameContinuity&)=delete;
+    // Explicit original lifecycle invalidation, even if pointers are reused.
+    void Invalidate() noexcept { if(OnOwner()) Retire(); }
+    bool ObserveCompletedFrame(const OriginalLocalFramePoint& begin,
+                              const OriginalLocalFramePoint& end,
+                              bool freshResourcePair) noexcept {
+        if(!OnOwner()) return false;
+        const bool ordered=begin.frame && begin.frame>lastSeen_;
+        const bool contiguous=lastSeen_ && lastSeen_!=UINT64_MAX && begin.frame==lastSeen_+1;
+        if(begin.frame>lastSeen_) lastSeen_=begin.frame;
+        if(end.frame>lastSeen_) lastSeen_=end.frame;
+        if(!ordered || !begin.Valid() || !end.Valid() || begin!=end){
+            Retire();return false;
+        }
+        if(current_.frame && (!contiguous || current_.scene!=end.scene ||
+              current_.lifetime!=end.lifetime || current_.pairGeneration!=end.pairGeneration)){
+            Retire();return false;
+        }
+        // A broken chain cannot bootstrap from the old pair, even if still
+        // wall-clock fresh. A new seed needs a newly correlated fresh pair.
+        if(!current_.frame && (!freshResourcePair || end.pairGeneration<=retiredPair_))
+            return false;
+        current_=end;consumed_=false;return true;
+    }
+    // Caller supplies the current independently observed frame point, not
+    // a retained copy from an older callback. One consumption per frame.
+    bool TakeForCurrentFrame(const OriginalLocalFramePoint& now) noexcept {
+        if(!OnOwner() || consumed_ || !now.Valid() || current_!=now) return false;
+        consumed_=true;return true;
+    }
+};
+
+// Shadow telemetry for the actual eye/world callbacks. Counts observed
+// entry/post callbacks only, NOT complete lifetime coverage, original frame IDs,
+// elapsed game time, or authorization. Thread-local scope avoids cross-thread
+// correlation; if callbacks migrate, zero means no callbacks on THIS thread.
+struct OriginalFrameGapDiagnostic {
+    bool report=false;
+    unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0, skips=0;
+};
+// Missing eye-path sample reasons observed on this same thread. A bit is
+// negative diagnostic evidence only, never a lifetime or readiness token.
+enum class OriginalEyeSkip : unsigned {
+    NoPlayer=1u, Throttle=2u, Contended=4u, Eye=8u,
+    Body=16u, ForwardSpan=32u, Yaw=64u
+};
+class OriginalFrameGapTrace final {
+    OriginalFrameSceneScope prior_{};
+    uint64_t eyeAt_=0;
+    unsigned entries_=0, posts_=0, faults_=0, skips_=0;
+    static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
+public:
+    void Enter() noexcept { if(eyeAt_ && entries_<30u) ++entries_; }
+    void EyeSkipped(OriginalEyeSkip reason) noexcept {
+        if(eyeAt_) skips_|=static_cast<unsigned>(reason);
+    }
+    // A witnessed launch/stream boundary is evidence AGAINST uninterrupted
+    // lifetime. Absence of such a marker is not proof of complete coverage.
+    void LifecycleBoundary() noexcept { if(eyeAt_) faults_|=16u; }
+    void Post(const OriginalFrameSceneScope& scope) noexcept {
+        if(!eyeAt_) return;
+        if(posts_<30u) ++posts_;
+        if(!scope.Exact()) faults_|=1u;
+        else if(scope!=prior_) faults_|=2u;
+    }
+    OriginalFrameGapDiagnostic Eye(const OriginalFrameSceneScope& scope,uint64_t at) noexcept {
+        OriginalFrameGapDiagnostic out{};
+        if(eyeAt_){
+            out.entryBucket=Bucket(entries_);out.postBucket=Bucket(posts_);
+            out.faults=faults_;out.skips=skips_;
+            if(!scope.Exact() || scope!=prior_) out.faults|=4u;
+            if(at<eyeAt_ || !at){out.report=true;out.faults|=8u;}
+            else {
+                const auto delta=at-eyeAt_;
+                out.gapBucket=delta<=100u?1u:delta<=350u?2u:delta<=1000u?3u:4u;
+                out.report=delta>350u;
+            }
+        }
+        prior_=scope;eyeAt_=scope.Exact()?at:0;entries_=posts_=faults_=skips_=0;
+        return out;
+    }
+};
+inline OriginalFrameGapTrace& OriginalLocalFrameGapTrace() noexcept {
+    static thread_local OriginalFrameGapTrace trace;
+    return trace;
+}
+} // namespace blackcoop
