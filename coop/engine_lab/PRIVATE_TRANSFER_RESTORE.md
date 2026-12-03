@@ -53,3 +53,17 @@ outside the asset/receipt channel.
 An ordinary code handoff receipt is not evidence of Android shared gameplay.
 Future APK/emulator tests must identify the exact source/APK hashes and
 actually exercise original application and independent players.
+
+### Rebuild with Android NDK r28c / API 29
+
+If the retained SDK objects require `std::__ndk1::__hash_memory` and the
+selected Android libc++ lacks it, pass `--rebuild-sdk-libcxx` to
+`build_guest_scene_gate_probe.py` along with
+`--integrated-adapter --update-startup`. It rebuilds the archived SDK
+`kernel/objects.cpp` and `kernel/threads.cpp` in the fresh output directory
+and links with undefined-symbol checks enabled. The original object hashes
+and the generated override/import checks still apply.
+
+This option reproduced the emulated trial's library byte-for-byte with
+the restored inputs and the same NDK. It makes no runtime compatibility
+claim for another JVM, device, or libc++ version.

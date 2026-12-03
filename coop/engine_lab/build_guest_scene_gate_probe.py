@@ -92,6 +92,10 @@ def run(args):
     }
     if args.integrated_adapter:
         replacements["048-objective-probe.o"] = args.output / "objective-probe.o"
+    sdk_rebuilds = {}
+    if getattr(args, "rebuild_sdk_libcxx", False):
+        sdk_rebuilds = {"010-objects.o": "objects.cpp", "013-threads.o": "threads.cpp"}
+        replacements.update({name: args.output / name for name in sdk_rebuilds})
     missing = sorted(replacements.keys() - {p.name for p in objects})
     if missing:
         raise ValueError("Required authored lab objects missing: " + ", ".join(missing))
@@ -161,11 +165,18 @@ def run(args):
         "-o", str(args.output / "objective-probe.o")]
     hooks_command = compile_command[:-4] + [
         "-c", str(hooks), "-o", str(args.output / "hooks.o")]
+    sdk_commands = [
+        compile_command[:-4] + [
+            "-c", str(args.base / "sdk/runtime/kernel" / source),
+            "-o", str(replacements[name])]
+        for name, source in sdk_rebuilds.items()
+    ]
     objects = [replacements.get(p.name, p) for p in objects]
     if update_startup:
         objects.append(args.output / "guest-update-startup.o")
     link_command = [str(args.cxx), "-shared",
                     "-Wl,-z,max-page-size=16384,--threads=1",
+                    *(["-Wl,-z,defs"] if sdk_commands else []),
                     *map(str, objects + generated), "-landroid", "-llog", "-ldl",
                     "-o", str(args.output / "scene-gate.so")]
     (args.output / "private-build-commands.json").write_text(
@@ -173,7 +184,7 @@ def run(args):
                     "objectiveCompile": objective_command if args.integrated_adapter else None,
                     "hooksCompile": hooks_command,
                     "updateCompile": update_command if update_startup else None,
-                    "link": link_command}, indent=2))
+                    "sdkCompile": sdk_commands, "link": link_command}, indent=2))
     with (args.output / "private-build.log").open("w") as log:
         subprocess.run(compile_command, stdout=log, stderr=log, check=True)
         subprocess.run(host_command, stdout=log, stderr=log, check=True)
@@ -182,6 +193,8 @@ def run(args):
             subprocess.run(objective_command, stdout=log, stderr=log, check=True)
         if update_startup:
             subprocess.run(update_command, stdout=log, stderr=log, check=True)
+        for command in sdk_commands:
+            subprocess.run(command, stdout=log, stderr=log, check=True)
         subprocess.run(link_command, stdout=log, stderr=log, check=True)
     if update_startup:
         require_update_binding(args.nm, [args.output / "scene-gate.so"], linked_binding)
@@ -193,6 +206,7 @@ def run(args):
         raise RuntimeError("Preserved input unexpectedly changed")
     print(json.dumps({"unitCompiled": True, "libraryLinked": True,
                       "updateStartupSymbolBindingVerified": update_startup,
+                      "sdkLibcxxObjectsRebuilt": sorted(sdk_rebuilds),
                       "preservedInputsUnchanged": True}))
 
 
@@ -204,5 +218,7 @@ if __name__ == "__main__":
                         help="Explicit private lab only: rebuild both adapter and caller, never production")
     parser.add_argument("--update-startup", action="store_true",
                         help="Build the disposable original-update-owned startup wrapper")
+    parser.add_argument("--rebuild-sdk-libcxx", action="store_true",
+                        help="Recompile the two retained SDK objects with the selected libc++ and require a strict link")
     parser.add_argument("--nm", default="llvm-nm", help="ELF symbol reader for --update-startup")
     run(parser.parse_args())
