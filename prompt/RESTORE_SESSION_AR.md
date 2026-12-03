@@ -2328,3 +2328,6 @@ Next implement real encrypted host mission control messages, verified game-threa
 
 ## ما لم ينجز من الهدف
 لا جسمبشريبعبد،لاsharedStart أوmission prepare/load/ready،ولاstatewireللشخصية/game-threadremotecontext بعد. ثمAI/combat/story/latejoin/friendlyfire والأسماء و60sdown/5srevive وانتقالاتالمراحل. وجودlocalactorعلىكلجهازلا يزامنالعالمتلقائياً؛لا تسوّق لُعبتينمنفصلتينكـco-op. تابعالهدفالأصليبأربعةبشر،معحفظالسنغلبلايروالأصل. حدثSTATE/MEMORY/PLAN/ISSUES/RESTOREبعدكلدفعةوCI.
+## نقل المدخلات للمالك والجلسة التالية — 2026-12-03
+
+تأكد وجود مدخلات Work67 الأصلية محليًا؛ حُفظت تعديلات الجلسة الأحدث بعمل fast-forward إلى `a41f4b3`. اكتمل أرشيف خاص مشفّر حجمه1366415424 بايت في `/tmp/opencode/black-work67-private-transfer`، واجتاز فك التشفير وقراءة فهرس tar كاملًا. مفتاحه منفصل `DECRYPTION_KEY.txt` لا يُرفع. الرفع جارٍ لمسودة إصدار `work67-private-input-transfer-20261203`؛ لا تفترض إتمامه قبل الحالة النهائية. بصمة ciphertext وتعريف الحزمة في `memory/evidence/WORK67_PRIVATE_TRANSFER_RECEIPT_2026-12-03.json`. اتبع `coop/engine_lab/PRIVATE_TRANSFER_RESTORE.md`. الحزمة لا تشمل JVM/compiler/system libraries ولا هوية TLS القديمة؛ وفّر Android ARM64 host متوافقًا وأنشئ هوية اختبار جديدة. ليست شهادة gameplay أو APK؛ لا تساو نقل المدخلات باختبار التشغيل.

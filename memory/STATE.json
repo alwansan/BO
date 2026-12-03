@@ -1,4 +1,20 @@
 {
+  "work67EncryptedInputTransfer": {
+    "date": "2026-12-03",
+    "preservedLatestRemoteHead": "a41f4b3",
+    "status": "encrypted_archive_decrypt_and_tar_verified_upload_running",
+    "decryptAndFullArchiveListPassed": true,
+    "bytes": 1366415424,
+    "receipt": "memory/evidence/WORK67_PRIVATE_TRANSFER_RECEIPT_2026-12-03.json",
+    "releaseTag": "work67-private-input-transfer-20261203",
+    "uploadWatcher": "sh_239db878b001bzoWIJmP1oyzVu",
+    "verifyWatcher": "sh_239dbc1a1001huFYQWcTcPdVlk",
+    "keyStoredSeparatelyNotPublished": true,
+    "tlsIdentityIncluded": false,
+    "hostJvmCompilerIncluded": false,
+    "instructions": "coop/engine_lab/PRIVATE_TRANSFER_RESTORE.md",
+    "sharedGameplayVerified": false
+  },
   "work67CloudContinuation": {
     "startupOwnershipVerification": {
       "verifiedCommit": "5aafa9022d309976005f42a7760fdbc80b75d75a",

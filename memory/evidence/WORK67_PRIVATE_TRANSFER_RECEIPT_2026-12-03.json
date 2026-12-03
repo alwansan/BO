@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "sourceHead": "a41f4b3",
+  "encryptedArchive": "black-work67-inputs.tar.gz.enc",
+  "bytes": 1366415424,
+  "sha256": "c71f3926e13a119b072fa2e8d22d667e694d145e1e1c73097889e92d65f3e45a",
+  "encryption": "AES-256-CBC/PBKDF2-SHA256 iterations600000",
+  "keyPublished": false,
+  "tlsIdentityIncluded": false,
+  "toolchainIncluded": false,
+  "manifestInsideEncryptedArchive": true,
+  "runtimeOrGameplayCertificate": false,
+  "releaseTag": "work67-private-input-transfer-20261203"
+}
