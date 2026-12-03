@@ -22,13 +22,15 @@ class GuestUpdateStartupClock final {
 public:
     explicit GuestUpdateStartupClock(void (*report)(const char*,unsigned)=nullptr)
         : report_(report) {}
-    bool Begin(bool eligible,bool running){
+    template <typename Sample>
+    bool Begin(Sample sample){
         std::lock_guard<std::mutex> lock(mutex_);
         const auto thread=std::this_thread::get_id();
         if(owner_==std::thread::id{})owner_=thread;
         if(poisoned_||owner_!=thread||active_){
             poisoned_=true;bits_=0;return false;
         }
+        const auto [eligible,running]=sample();
         active_=true;
         Observe("interval",intervals_);
         if(eligible&&!running)Observe("eligible",eligibleIntervals_);

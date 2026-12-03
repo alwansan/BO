@@ -6,10 +6,10 @@
 struct X86Context {unsigned eax=0,esp=100,flags=9;};
 #define X86_FUNC(name) void name(X86Context& ctx,unsigned char* base)
 static bool enabled=false,throwOriginal=false,reenter=false;
-static unsigned calls=0,presses=0;
+static unsigned calls=0,presses=0,samples=0;
 struct PrivateStartupState {bool eligible=true,running=false;};
 static bool PrivateUpdateStartupEnabled(){return enabled;}
-static PrivateStartupState PrivateReadStartupState(){return {};}
+static PrivateStartupState PrivateReadStartupState(){++samples;return {};}
 #include "guest_update_startup_observer.inc"
 X86_FUNC(__imp__sub_0020F6A0){
     (void)base;++calls;
@@ -38,11 +38,16 @@ int main(){
         sub_0020F6A0(ctx,nullptr);assert(PrivateGuestUpdatePadBits(0)==0);
     }
     assert(presses==60);
+    const unsigned beforeReentry=samples;
     reenter=true;sub_0020F6A0(ctx,nullptr);
+    assert(samples==beforeReentry+1);
     assert(PrivateGuestUpdatePadBits(0)==0);
     blackcoop::GuestUpdateStartupClock foreign;
-    assert(foreign.Begin(true,false));
-    std::thread t([&]{assert(!foreign.Begin(true,false));assert(foreign.Read(0)==0);});
-    t.join();foreign.End();assert(!foreign.Begin(true,false));
+    unsigned foreignSamples=0;
+    auto sample=[&]{++foreignSamples;return PrivateStartupState{};};
+    assert(foreign.Begin(sample));
+    std::thread t([&]{assert(!foreign.Begin(sample));assert(foreign.Read(0)==0);});
+    t.join();foreign.End();assert(!foreign.Begin(sample));
+    assert(foreignSamples==1);
     std::puts("GUEST_UPDATE_STARTUP_WRAPPER_PASS");
 }

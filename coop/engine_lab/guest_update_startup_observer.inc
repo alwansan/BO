@@ -16,8 +16,7 @@ X86_FUNC(__imp__sub_0020F6A0);
 X86_FUNC(sub_0020F6A0){
     bool armed=false;
     if(PrivateUpdateStartupEnabled()){
-        const auto state=PrivateReadStartupState();
-        armed=PrivateUpdateStartupClock().Begin(state.eligible,state.running);
+        armed=PrivateUpdateStartupClock().Begin(PrivateReadStartupState);
     }
     struct Leave {
         bool armed;
