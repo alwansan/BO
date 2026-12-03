@@ -1,5 +1,15 @@
 {
   "work67CloudContinuation": {
+    "startupOwnershipVerification": {
+      "verifiedCommit": "5aafa9022d309976005f42a7760fdbc80b75d75a",
+      "androidNdkApi": 29,
+      "androidSourceCompilationRun": 47023661620,
+      "harnessRun": 47023661558,
+      "isolatedUdpRun": 47023661733,
+      "ownerCheckBeforeStartupSampling": true,
+      "apkBuilt": false,
+      "arm64HandsetTrial": "Owner can test when co-op candidate is ready."
+    },
     "privateLabReplacementPreflight": "Requires all selected objects by name before staging; local harness and GitHub Actions 47022296862 passed 129 tests; isolated UDP 47022296842 passed.",
     "date": "2026-12-03",
     "baseline": "cfcb7974886eab9d9681b9d4ff9e878de1fac9e0",
