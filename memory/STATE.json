@@ -1,6 +1,6 @@
 {
   "work67CloudRestoredRuntime": {
-    "sdkLibcxxBuilderOption": "--rebuild-sdk-libcxx reproduced trial library byte-for-byte; 129 local harness tests passed",
+    "sdkLibcxxBuilderOption": "--rebuild-sdk-libcxx reproduced trial library byte-for-byte; 129 local and GitHub Actions harness tests passed (47030773254); isolated UDP passed (47030773402)",
     "commit": "81d59d3b851a648c66a16aabe6a57355eb68ab0b",
     "verifiedInternalFiles": 688,
     "compiledAndLinkedAndroidArm64": true,
