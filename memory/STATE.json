@@ -1,6 +1,6 @@
 {
   "work67CloudContinuation": {
-    "privateLabReplacementPreflight": "Requires all selected objects by name before staging; local harness 129 tests passed.",
+    "privateLabReplacementPreflight": "Requires all selected objects by name before staging; local harness and GitHub Actions 47022296862 passed 129 tests; isolated UDP 47022296842 passed.",
     "date": "2026-12-03",
     "baseline": "cfcb7974886eab9d9681b9d4ff9e878de1fac9e0",
     "status": "private_update_startup_builder_route_implemented_runtime_pending",
