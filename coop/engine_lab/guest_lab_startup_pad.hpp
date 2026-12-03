@@ -10,9 +10,9 @@ class GuestLabStartupPad final {
     bool stopped_=false;
 public:
     struct Pulse { bool a=false,start=false; };
-    Pulse Next(bool running)noexcept{
+    Pulse Next(bool running,bool eligible=true)noexcept{
         if(running)stopped_=true;
-        if(stopped_||reports_>=672u)return {};
+        if(stopped_||!eligible||reports_>=672u)return {};
         const unsigned report=reports_++;
         if(report<96u)return {};
         const unsigned elapsed=report-96u,attempt=elapsed/48u;

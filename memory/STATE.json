@@ -1,4 +1,21 @@
 {
+  "work67CodexHandoff": {
+    "date": "2026-12-03",
+    "baselinePublishedHead": "81408f9",
+    "status": "update_owned_lab_wrapper_tested_and_unit_compiled_not_linked_or_run",
+    "activeBackgroundJobs": false,
+    "activeSubagents": false,
+    "supersedesHistoricalRunningStatuses": true,
+    "trialG": {"exitCode":124,"minimumFrames":2520,"bootstrapMasks":[4],"movieChanges":32,"pressedPreClassificationRows":11,"pressedBackgroundRows":10},
+    "trialH": {"exitCode":124,"minimumFrames":10320,"bootstrapMasks":[4],"movieObserved":false,"missionEntryVerified":false,"destroyedMutexWarnings":4},
+    "actualWrapperSanitizersPassed": true,
+    "privateNativeUnitCompileExit": 0,
+    "engineLinkedOrRuntimeVerified": false,
+    "productionActivationChanged": false,
+    "next": "Explicit private build/link and HeadlessPad getter integration, bounded coverage diagnostics, then one180s run; no weakened gates",
+    "handoff": "memory/sessions/2026-12-03_work67-update-owned-startup-handoff.md",
+    "sharedGameplayVerified": false
+  },
   "work67BootstrapProbe": {
     "date": "2026-12-03",
     "status": "completed_mission_entered_source_matched_local_quorum_pending",

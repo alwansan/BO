@@ -1,4 +1,16 @@
-## متابعة Work67 — 2026-12-03
+## انسخ إلى Codex — آخر تسليم 2026-12-03
+
+تابع BLACK Android story co-op في `alwansan/BO`، فرع الكتابة الوحيد `experiment/black-coop`. اقرأ [الحالة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/STATE.json) و[تسليم هذه الدفعة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-03_work67-update-owned-startup-handoff.md). الهدف عالم أصلي واحد بأجسام بشر مستقلة وقتال وأهداف وقصة مشتركة؛ لم يتحقق بعد. لا اختبارات هاتف جزئية، ولا تعديل AI/الأصول/الحفظ، ولا نشر ملفات المالك أو المفاتيح والسجلات الخاصة.
+
+المثبت: تجربة D أكملت localSceneRun عند العينة117/سلسلة30 وسلمت حدث TLS، لكنها استخدمت مسار ABORT البديل، لا المحوّل المدمج المطلوب. E/F/G/H لم تدخل المرحلة. G أثبت وصول الضغط وخيار skip=1؛ 10 من11 حالات ضغط مرصودة قبل التصنيف وقعت على فيلم الخلفية. H المؤهلة بصفحة أصلية جاهزة بقيت bootstrap4/10320frames/timeout124؛ لا movie/scene/TLS/ABORT مرصود، فلا نجاح مزعوم.
+
+أضيفت أداة مختبر فقط `guest_update_startup.cpp` و`guest_update_startup_observer.inc` و`guest_update_startup_clock.hpp`: نبضة ثابتة لقراءات Poll المتكررة ضمن استدعاء التحديث الأصلي0020F6A0، بحد12 نبضة، وصفحة عنوان/صعوبة مصدرية، وتوقف دائم عند running. اجتاز اختبار wrapper الفعلي مع ASan/UBSan وتجميع وحدة بالمترجم الخاص؛ **لم تُربط أو تُشغّل داخل المحرك بعد**. لا إثبات frame ordinal/lifetime من ذلك.
+
+أول خطوة: ربط الوحدة اختياريًا في builder، وتوصيل `PrivateGuestUpdatePadBits(int)` إلى HeadlessPad تحت `BO_HEADLESS_SOURCE_UPDATE_STARTUP` قبل المسار القديم؛ تحقق من رموز override/import الفعلية دون تعديل generated الأصلي أو تكرار استدعائه. ثم تشغيل معزول واحد180s، وقياس eligibility/interval/Poll coverage قبل أي توسيع ميزانية. بعد دخول المرحلة اختبر exact integrated ABORT-before/readback، ثم فعل مضيف مستقل وتطبيق أصلي مطابق. يبقى production partapply والـremote actors معطّلين.
+
+لا تشغيل خلفية أو عامل نشط معروف الآن؛ كل أسطر «جارٍ» أدناه تاريخية ومنتهية. ملفات `/tmp/opencode` خاصة بهذه البيئة وقد لا توجد لدى Codex؛ أعد اكتشاف المدخلات المصرح بها ولا تطلب رفع الملفات مجددًا قبل فحص المصادر. آخر رأس منشور قبل هذه الدفعة `81408f9`؛ لا تخلط نجاح الوحدات مع runtime.
+
+## متابعة Work67 — سجل تاريخي 2026-12-03
 
 runFpollstartup:ASan/UBSanPASS/buildlinked/originalhashpreserved،2580frames/timeout124/bootstrap4فقط؛لايفسرالتذبذبولايمارسexactABORT. دليلWORK67_POLL_STARTUP_DID_NOT_REACH_MISSION_2026-12-03.json. أُعيداستعمال`observe_skip_video`المختبرمنprepare_room_networkفيhooksالمعزولةفقط،بلاfilmdecision/inputbudgetتغيير. build/runGبنفسpollinputجارٍwatcher`sh_23999682d001p16HYTHCSLgKsR`،output`/tmp/opencode/bo-work67-scene-gate-build-g/abort-before-trial`. التاليoriginalMovieGateDiagnostic(pressed/skipOption/background/state/intro)قبلأيclick/timeoutتغيير.
 

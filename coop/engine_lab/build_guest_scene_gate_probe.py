@@ -13,6 +13,7 @@ from prepare_room_network import observe_skip_video
 BOOTSTRAP_ANCHOR = "    const auto ready = firstMembership.load();"
 BOOTSTRAP_DIAGNOSTIC = """
     bool diagnosticBootstrapRunning=false;
+    bool diagnosticStartupEligible=false;
     {
         static unsigned lastBootstrap=~0u,bootstrapReports=0;
         unsigned mask=unsigned(ready!=0)|(unsigned(controlsAvailable.load()!=0)<<1);
@@ -24,6 +25,30 @@ BOOTSTRAP_DIAGNOSTIC = """
                 if(kernel::R32(world+0x5AE0u)==0x1Cu&&
                    kernel::R32(world+0x5AE4u)==0x1Du){
                     mask|=8u;diagnosticBootstrapRunning=true;
+                }
+            }
+        }
+        if(!diagnosticBootstrapRunning&&mem::IsCommitted(layout::kUi)){
+            const uint32_t ui=kernel::R32(layout::kUi);
+            const uint32_t extent=layout::kUiReady+4u;
+            if(blackcoop::OriginalUiSpan(ui,extent)&&
+               blackcoop::OriginalUiSpan(ui+layout::kPageName,32u)){
+                const auto page=blackcoop::OriginalUiPage(
+                    static_cast<const char*>(kernel::HostPtr(ui+layout::kPageName)));
+                const bool known=page==blackcoop::OriginalFirstStageMenuPage::TitleInitial||
+                    page==blackcoop::OriginalFirstStageMenuPage::TitleProgress||
+                    page==blackcoop::OriginalFirstStageMenuPage::Difficulty;
+                diagnosticStartupEligible=known&&
+                    kernel::R32(ui+layout::kPageReady)==layout::kPageRunning&&
+                    kernel::R32(ui+layout::kPageAsked)!=1u&&
+                    kernel::R32(ui+layout::kPageLeaving)==0u;
+                static unsigned lastUi=~0u,uiReports=0;
+                const unsigned uiCode=unsigned(page)|(unsigned(diagnosticStartupEligible)<<4);
+                if(uiCode!=lastUi&&uiReports<16u){
+                    lastUi=uiCode;++uiReports;
+                    std::printf("BO_GUEST_STARTUP_UI category=%u ready=%u\\n",
+                                unsigned(page),unsigned(diagnosticStartupEligible));
+                    std::fflush(stdout);
                 }
             }
         }
@@ -77,12 +102,12 @@ def run(args):
     compile_command += ["-c", str(title / "src/game/cheats.cpp"),
                         "-o", str(args.output / "cheats.o")]
     private_host = args.output / "host.cpp"
-    host_source = '#include "guest_lab_startup_pad.hpp"\n' + host_source
+    host_source = '#include "guest_lab_startup_pad.hpp"\n#include "coop/room_original_first_stage_auto_menu_witness.hpp"\n' + host_source
     host_source = host_source.replace(BOOTSTRAP_ANCHOR, BOOTSTRAP_ANCHOR + BOOTSTRAP_DIAGNOSTIC)
     host_source = host_source.replace(startup_anchor, """    if (!ready) {
         if(std::getenv("BO_HEADLESS_SOURCE_POLLED_STARTUP")){
             static blackcoop::GuestLabStartupPad startup;
-            const auto pulse=startup.Next(diagnosticBootstrapRunning);
+            const auto pulse=startup.Next(diagnosticBootstrapRunning,diagnosticStartupEligible);
             pad.analog[0]=pulse.a?255:0;
             pad.buttons=(pad.buttons&~16u)|(pulse.start?16u:0u);
             return;

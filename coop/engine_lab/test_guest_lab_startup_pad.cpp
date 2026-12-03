@@ -14,6 +14,14 @@ int main(){
         was=p.a||p.start;
     }
     assert(a==45&&starts==15&&pressEdges==12);
+    blackcoop::GuestLabStartupPad gated;
+    for(unsigned i=0;i<5000;++i){
+        const auto p=gated.Next(false,false);assert(!p.a&&!p.start);
+    }
+    for(unsigned i=0;i<96;++i){
+        const auto p=gated.Next(false,true);assert(!p.a&&!p.start);
+    }
+    assert(gated.Next(false,true).a);
     blackcoop::GuestLabStartupPad stopped;
     for(unsigned i=0;i<100;++i)(void)stopped.Next(false);
     const auto neutral=stopped.Next(true);assert(!neutral.a&&!neutral.start);
