@@ -85,9 +85,16 @@ def run(args):
     generated = sorted(args.base.joinpath("gen").glob("*.o"))
     if len(objects) != 50 or len(generated) != 65:
         raise ValueError("Reviewed authored lab object layout required")
-    replaced = [p for p in objects if p.name == "019-cheats.o"]
-    if len(replaced) != 1:
-        raise ValueError("Exactly one original authored cheats unit required")
+    replacements = {
+        "019-cheats.o": args.output / "cheats.o",
+        "020-hooks.o": args.output / "hooks.o",
+        "047-host.o": args.output / "host.o",
+    }
+    if args.integrated_adapter:
+        replacements["048-objective-probe.o"] = args.output / "objective-probe.o"
+    missing = sorted(replacements.keys() - {p.name for p in objects})
+    if missing:
+        raise ValueError("Required authored lab objects missing: " + ", ".join(missing))
     host_source = (args.base / "host.cpp").read_text()
     if host_source.count(BOOTSTRAP_ANCHOR) != 1:
         raise ValueError("Exact authored pad observation anchor required")
@@ -154,12 +161,7 @@ def run(args):
         "-o", str(args.output / "objective-probe.o")]
     hooks_command = compile_command[:-4] + [
         "-c", str(hooks), "-o", str(args.output / "hooks.o")]
-    objects = [args.output / "cheats.o" if p == replaced[0] else p for p in objects]
-    objects = [args.output / "host.o" if p.name == "047-host.o" else p for p in objects]
-    objects = [args.output / "hooks.o" if p.name == "020-hooks.o" else p for p in objects]
-    if getattr(args, "integrated_adapter", False):
-        objects = [args.output / "objective-probe.o" if p.name == "048-objective-probe.o"
-                   else p for p in objects]
+    objects = [replacements.get(p.name, p) for p in objects]
     if update_startup:
         objects.append(args.output / "guest-update-startup.o")
     link_command = [str(args.cxx), "-shared",

@@ -1,15 +1,38 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 from pathlib import Path
+from types import SimpleNamespace
 import tempfile
 import unittest
 from guest_scene_gate_instrument import ANCHOR, DIAGNOSTIC, ENTRY, EARLY_BRANCHES, instrument
-from build_guest_scene_gate_probe import BOOTSTRAP_DIAGNOSTIC, adapter_definitions
+from build_guest_scene_gate_probe import BOOTSTRAP_DIAGNOSTIC, adapter_definitions, run
 
 
 class SceneInstrumentTests(unittest.TestCase):
     def test_adapter_requires_explicit_private_lab_option(self):
         self.assertEqual(adapter_definitions(False), [])
         self.assertEqual(adapter_definitions(True), ["-DBO_COOP_ENABLE_GUEST_PART_APPLY=1"])
+    def test_required_replacements_cannot_be_hidden_by_matching_object_counts(self):
+        required = ("019-cheats.o", "020-hooks.o", "047-host.o", "048-objective-probe.o")
+        for missing in required:
+            with self.subTest(missing=missing), tempfile.TemporaryDirectory() as directory:
+                base = Path(directory)
+                host = base / "host-pic"
+                generated = base / "gen"
+                host.mkdir()
+                generated.mkdir()
+                for name in required:
+                    if name != missing:
+                        (host / name).touch()
+                for i in range(47):
+                    (host / f"other-{i}.o").touch()
+                for i in range(65):
+                    (generated / f"generated-{i}.o").touch()
+                output = base / "output"
+                with self.assertRaisesRegex(ValueError, "Required authored lab objects missing") as error:
+                    run(SimpleNamespace(base=base, output=output, integrated_adapter=True))
+                self.assertIn(missing, str(error.exception))
+                self.assertFalse(output.exists())
+
     def test_bootstrap_probe_has_no_input_or_game_mutations(self):
         self.assertNotIn("W32", BOOTSTRAP_DIAGNOSTIC)
         self.assertNotIn("pad.", BOOTSTRAP_DIAGNOSTIC)
