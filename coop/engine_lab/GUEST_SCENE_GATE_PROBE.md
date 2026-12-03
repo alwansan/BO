@@ -17,6 +17,12 @@ existing single scene observation. No game data/identity/coordinates are printed
 - The diagnostic chain is only a mirror for comparison, not a readiness source.
 - At most32 changed reports; accepted input samples do not get new engine calls.
 
+The follow-up probe adds bounded `chainCount` (0..30, a report every five
+increments) and `BO_GUEST_EYE_ADMISSION reason=N`:0 admitted,1 absent player,
+3 invalid eye quantization,4 invalid body quantization,5 unavailable forward
+span,6 invalid forward yaw. Original expressions run once and original returns
+remain unchanged. Normal 10Hz throttling does not consume the report budget.
+
 `BO_GUEST_BOOTSTRAP mask=N` adds a separate read-only observation at the existing
 local pad callback: membership observed(bit0), controls available(bit1), readable
 world phase fields(bit2), original running load/unload phases(bit3). It has16

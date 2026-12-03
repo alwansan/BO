@@ -150,11 +150,14 @@ def summarize(text, exit_code, mode):
     gate_changes = []
     gate_valid = len(gate_rows) <= 32
     for line in gate_rows[:32]:
-        match = re.fullmatch(r"BO_GUEST_SCENE_GATE mask=(\d+) chainBucket=([012])", line)
-        if not match or int(match[1]) > 63:
+        match = re.fullmatch(r"BO_GUEST_SCENE_GATE mask=(\d+) chainBucket=([012])(?: chainCount=(\d+))?", line)
+        if not match or int(match[1]) > 63 or (match[3] is not None and int(match[3]) > 30):
             gate_valid = False
             continue
-        gate_changes.append({"mask": int(match[1]), "chainBucket": int(match[2])})
+        row = {"mask": int(match[1]), "chainBucket": int(match[2])}
+        if match[3] is not None:
+            row["chainCount"] = int(match[3])
+        gate_changes.append(row)
     bootstrap_masks = [int(value) for value in re.findall(
         r"^BO_GUEST_BOOTSTRAP mask=(\d+)$", text, re.M)]
     bootstrap_valid = len(bootstrap_masks) <= 16 and all(value <= 15 for value in bootstrap_masks)
@@ -166,6 +169,8 @@ def summarize(text, exit_code, mode):
             "changes": gate_changes,
             "changesAdmission": False,
         },
+        "eyeAdmissionReasons": [int(value) for value in re.findall(
+            r"^BO_GUEST_EYE_ADMISSION reason=([013456])$", text, re.M)][:32],
         "bootstrapDiagnostic": {
             "status": ("invalid" if not bootstrap_valid else
                        "observed" if bootstrap_masks else "not-observed"),

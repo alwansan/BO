@@ -1,5 +1,9 @@
 ## متابعة Work67 — 2026-12-03
 
+build-Cنجحcompile/link/originalhashpreservedو14tests؛runtime125sجارٍwatcher`sh_239893d5e0019S2w823CURQlxf`في`/tmp/opencode/bo-work67-scene-gate-build-c/abort-before-trial`. اقرأeyeAdmissionReasonsوnativeSceneGateDiagnostic.chainCountعندالإكمالقبلأيإصلاح.
+
+نتيجةbuild-b:5460frames/timeout124،bootstrap4→12→15 يثبتدخولالمرحلةوالتحكم؛scene5→37→39→47 وchain<30،لاlocalSceneRunأوpartTLS. bothfixtureCOMMIT/11milestonesموجودة؛ السببالمحددلتوقفالعيناتغيرمعروف. دليل`WORK67_NATIVE_SCENE_QUORUM_PENDING_2026-12-03.json`. أضيفقياسreadonlyلـearlyreturns(null/eye/body/span/yaw)وchainCount0..30كل5عينات،cap32؛لاQuantizeمكررأوتغييرgate. بناءCجارٍwatcher`sh_23988bbf90015agOGfQHHlAAg7`في`/tmp/opencode/bo-work67-scene-gate-build-c`. التاليbuildنتيجتهثمrunواحد،لازيادةمهلوخفضعينات.
+
 bootstrapbuild-bنجحcompile/link/inputhashpreservedو3tests؛run125sجارٍwatcher`sh_2396c8d03001RqQQlHYaXs8gc8`،output`/tmp/opencode/bo-work67-scene-gate-build-b/abort-before-trial`. اقرأBO_GUEST_BOOTSTRAPقبلتفسيرsceneprobe؛ لاruntimeنجاححتىالنتيجة.
 
 أضيفقياسbootstrapعندpadcallbackالأصلي،readonlymaskلـmembership/controls/readableworld/runningphase،16تغيرًافقطوبلاتعديلpadأوgame. بناءنسخةمعزولةلوحدتيcheats/hostجارٍwatcher`sh_2396c21ff001SljSJcWbWObXPk`في`/tmp/opencode/bo-work67-scene-gate-build-b`؛التاليcompile/linkresultثمrunواحدلتحديدهلدخلالمختبرالمرحلةأصلًا. لا تفسرغيابsceneprobeبأنهgatefailure.

@@ -1,15 +1,34 @@
 {
   "work67BootstrapProbe": {
     "date": "2026-12-03",
-    "status": "isolated_build_passed_bounded_engine_trial_running",
+    "status": "completed_mission_entered_source_matched_local_quorum_pending",
     "watcher": "sh_2396c8d03001RqQQlHYaXs8gc8",
     "instrumentTestsPassed": 3,
     "buildAndLinkPassed": true,
     "preservedInputsUnchanged": true,
+    "exitCode": 124,
+    "minimumFrames": 5460,
+    "bootstrapMasks": [4,12,15],
+    "sceneMasks": [5,37,39,47],
+    "lastChainBucket": 1,
+    "partEventDelivered": false,
+    "activeWatcher": false,
     "mask": "membership, controls, readable original world, original running load/unload phases",
     "changeReportCap": 16,
     "padOrGameMutation": false,
-    "next": "On successful build run once to distinguish mission entry from absent scene samples",
+    "next": "Observe exact original eye-admission early returns and matched-chain counts",
+    "sharedGameplayVerified": false
+  },
+  "work67EyeAdmissionProbe": {
+    "date": "2026-12-03",
+    "status": "isolated_build_passed_bounded_runtime_running",
+    "watcher": "sh_239893d5e0019S2w823CURQlxf",
+    "testsPassed": 14,
+    "buildLinkedAndOriginalInputsPreserved": true,
+    "gateChanges": false,
+    "newGameCalls": false,
+    "diagnosticCap": 32,
+    "next": "Read completed runtime eye-admission reasons and chainCount; no further replay before result",
     "sharedGameplayVerified": false
   },
   "work67NativeSceneGateProbe": {

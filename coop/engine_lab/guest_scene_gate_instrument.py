@@ -24,14 +24,41 @@ DIAGNOSTIC = """
         const unsigned mask=unsigned(running)|(unsigned(stable.IsStable())<<1)|
             (unsigned(paired)<<2)|(unsigned(lookSourceMatched)<<3)|
             (unsigned(originalLocalSceneRunning)<<4)|(unsigned(same)<<5);
-        const unsigned code=mask|(chainBucket<<6);
+        const unsigned code=mask|(chainBucket<<6)|((diagnosticChain/5u)<<8);
         if(code!=diagnosticLast&&diagnosticReports<32){
             diagnosticLast=code;++diagnosticReports;
-            std::printf("BO_GUEST_SCENE_GATE mask=%u chainBucket=%u\\n",mask,chainBucket);
+            std::printf("BO_GUEST_SCENE_GATE mask=%u chainBucket=%u chainCount=%u\\n",
+                        mask,chainBucket,diagnosticChain);
             std::fflush(stdout);
         }
     }
 """
+ENTRY = "inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{"
+ENTRY_DIAGNOSTIC = """
+    static unsigned eyeDiagnosticReports=0,eyeDiagnosticLast=~0u;
+    auto eyeDiagnostic=[](unsigned reason){
+        if(reason!=eyeDiagnosticLast&&eyeDiagnosticReports<32u){
+            eyeDiagnosticLast=reason;++eyeDiagnosticReports;
+            std::printf("BO_GUEST_EYE_ADMISSION reason=%u\\n",reason);
+            std::fflush(stdout);
+        }
+    };
+"""
+# Only exact authored branches; original expressions execute once, unchanged.
+EARLY_BRANCHES = (
+    ("    if(!original_player)return;",
+     "    if(!original_player){eyeDiagnostic(1);return;}"),
+    ("kernel::G<float>(original_player+0x108),result))\n        return;",
+     "kernel::G<float>(original_player+0x108),result))\n        {eyeDiagnostic(3);return;}"),
+    ("kernel::G<float>(original_player+0xA8),body))return;",
+     "kernel::G<float>(original_player+0xA8),body)){eyeDiagnostic(4);return;}"),
+    ("    if(!OriginalGuestSpanCommitted(original_player+0xF0u,12u))return;",
+     "    if(!OriginalGuestSpanCommitted(original_player+0xF0u,12u)){eyeDiagnostic(5);return;}"),
+    ("kernel::G<float>(original_player+0xF8u),sourceYaw))return;",
+     "kernel::G<float>(original_player+0xF8u),sourceYaw)){eyeDiagnostic(6);return;}"),
+    ("    uint32_t game=kernel::R32(layout::kGame);",
+     "    eyeDiagnostic(0);\n    uint32_t game=kernel::R32(layout::kGame);"),
+)
 
 
 def instrument(title, destination):
@@ -39,6 +66,12 @@ def instrument(title, destination):
     text = source.read_text()
     if text.count(ANCHOR) != 1 or "BO_GUEST_SCENE_GATE" in text:
         raise ValueError("Exact reviewed scene observation anchor required")
+    for old, _ in ((ENTRY, ""), *EARLY_BRANCHES):
+        if text.count(old) != 1:
+            raise ValueError("Exact reviewed eye admission anchors required")
+    text = text.replace(ENTRY, ENTRY + ENTRY_DIAGNOSTIC)
+    for old, new in EARLY_BRANCHES:
+        text = text.replace(old, new)
     if destination.exists():
         raise ValueError("Fresh private destination required")
     # Validate first. Only private authored source trees, never assets/generated

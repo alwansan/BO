@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile
 import unittest
-from guest_scene_gate_instrument import ANCHOR, DIAGNOSTIC, instrument
+from guest_scene_gate_instrument import ANCHOR, DIAGNOSTIC, ENTRY, EARLY_BRANCHES, instrument
 from build_guest_scene_gate_probe import BOOTSTRAP_DIAGNOSTIC
 
 
@@ -18,10 +18,11 @@ class SceneInstrumentTests(unittest.TestCase):
             (title / "src/coop").mkdir(parents=True)
             (title / "native").mkdir()
             source = title / "src/coop/room_original_eye_witness.hpp"
-            source.write_text(ANCHOR)
+            original = ENTRY + "\n" + "\n".join(old for old, _ in EARLY_BRANCHES) + "\n" + ANCHOR
+            source.write_text(original)
             instrument(title, root / "copy")
             output = (root / "copy/src/coop/room_original_eye_witness.hpp").read_text()
-            self.assertEqual(source.read_text(), ANCHOR)
+            self.assertEqual(source.read_text(), original)
             self.assertEqual(output.count(ANCHOR), 1)
             self.assertIn(DIAGNOSTIC, output)
             self.assertNotIn("CallGuest", DIAGNOSTIC)

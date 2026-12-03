@@ -1,0 +1,24 @@
+{
+  "scope": "actual isolated original engine with scene and bootstrap diagnostics",
+  "exitCode": 124,
+  "minimumFrames": 5460,
+  "bootstrapMasks": [4,12,15],
+  "originalMissionAndControlsObserved": true,
+  "sceneChanges": [
+    {"mask":5,"chainBucket":0},
+    {"mask":37,"chainBucket":0},
+    {"mask":39,"chainBucket":0},
+    {"mask":47,"chainBucket":1}
+  ],
+  "sourceMatchFirstObservedAfterRenderFrameAtLeast": 1980,
+  "localSceneRunObserved": false,
+  "bothFixtureCommit": true,
+  "fixtureMilestonesObserved": 11,
+  "partEventDelivered": false,
+  "abortVerified": false,
+  "jniJvmWarnings": 0,
+  "destroyedMutexWarnings": 2,
+  "exactQuorumStopReasonKnown": false,
+  "sharedGameplayVerified": false,
+  "next": "Measure original eye-admission early returns and bounded matched-chain counts without repeating expressions or altering qualification."
+}
