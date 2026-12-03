@@ -10,7 +10,23 @@
     "retainedArm64LabInputsAvailable": false,
     "originalEngineLinkedOrRun": false,
     "sharedGameplayVerified": false,
-    "next": "Verify push CI, then build with authorized private ARM64 lab inputs and run one 180-second integrated abort-before experiment with update-startup coverage. No acceptance APK yet."
+    "next": "Read the private Windows run safe aggregate. Exact Android follow-up still requires authorized ARM64 lab inputs: integrated abort-before for 180 seconds with update-startup coverage.",
+    "verifiedCommit": "7aa2827fbcdce09bc30284830af22d4a1b3fa5db",
+    "harnessCi": {
+      "run": 47019349116,
+      "conclusion": "success",
+      "pythonTests": 126,
+      "wrapperSanitizersPassed": true
+    },
+    "udpCi": {
+      "run": 47019349100,
+      "conclusion": "success"
+    },
+    "privateWindowsEngineRegression": {
+      "run": 47019382119,
+      "status": "in_progress",
+      "runtimeBoundSeconds": 300
+    }
   },
   "work67CodexHandoff": {
     "date": "2026-12-03",

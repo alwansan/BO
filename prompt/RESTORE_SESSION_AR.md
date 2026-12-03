@@ -4,6 +4,8 @@
 
 على أساس `cfcb7974`، كشف [تشغيل CI رقم 47017143908](https://github.com/alwansan/BO/actions/runs/47017143908) أن sparse checkout أغفل أدوات `coop/prepare_*.py` التي يحتاج إليها اختبار المختبر. ضُمّت إلى checkout وأضيف فحص wrapper بمطهرَي ASan وUBSan. أضيف خيار `--update-startup` للباني والمشغّل الخاصين، مع فحص رموز ELF للـweak entry والـimport قبل الربط وبعده، وتوجيه HeadlessPad وعدادات تغطية محدودة. صححنا استعلام port0 قبل أول تحديث ليعود حياديًا دون تعطيل الساعة. لا تفعيل لمسار الإنتاج.
 
+التحقق على `7aa2827`: نجح [CI المختبر 47019349116](https://github.com/alwansan/BO/actions/runs/47019349116) بـ126 اختبار Python وفحص wrapper بالمطهّرات، ونجح [UDP 47019349100](https://github.com/alwansan/BO/actions/runs/47019349100). [مختبر المحرك الأصلي على Windows 47019382119](https://github.com/alwansan/BO/actions/runs/47019382119) جارٍ بحد تشغيل 300 ثانية. اقرأ نتيجته الآمنة بعد الاكتمال.
+
 هذه البيئة Cloud هي x86_64 بلا ADB أو KVM، ومسار `/tmp/opencode` السابق ومدخلات مختبر ARM64 المحتفظ بها غائبة. لم يُبنَ أو يُشغَّل محرك ARM64 لعمل هذه الدفعة. أول تجربة حين تتاح المدخلات المأذونة: بناء مع `--integrated-adapter --update-startup` ثم تشغيل `abort-before` مرة واحدة لمدة 180 ثانية بالخيار نفسه، وقراءة `updateStartupCoverage` مع bootstrap وmovie وTLS. ثبّت نتيجة الاختبار على GitHub قبل أي تغيير يوسع القبول. لا ترسل للمستخدم اختبار هاتف جزئيًا.
 
 ---
