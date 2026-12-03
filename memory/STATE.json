@@ -10,8 +10,16 @@
     "productionIdentityChanged": false,
     "evidence": "memory/evidence/WORK67_EXPIRED_TEST_IDENTITY_CAUSE_2026-12-03.json",
     "engineTrialWatcher": "sh_2395f7a03001f36ghj1AeroOkS",
-    "engineTrialStatus": "running_bounded_abort_before_with_fresh_identity",
-    "next": "Inspect original engine TLS/ABORT markers after completion; no shared gameplay inferred",
+    "engineTrialStatus": "completed_fixture_both_commit_but_no_part_event",
+    "engineTrialExitCode": 124,
+    "engineTrialMinimumFrames": 3840,
+    "fixtureHostAndGuestCommitted": true,
+    "allElevenFixtureMilestonesObserved": true,
+    "partEventTlsDelivered": false,
+    "abortVerified": false,
+    "nativeLastSceneBits": [1,1,1,1,1,0],
+    "engineResultEvidence": "memory/evidence/WORK67_FRESH_IDENTITY_ENGINE_COMMIT_2026-12-03.json",
+    "next": "Measure exact native scene read/current early-return and final localSceneRun quorum after fixture warm-up; no acceptance relaxation",
     "sharedGameplayVerified": false
   },
   "work67Resume": {
@@ -35,7 +43,7 @@
   },
   "work67ConnectionCategoryTrial": {
     "date": "2026-12-03",
-    "status": "bounded_current_room_source_trial_running",
+    "status": "completed_without_fixture_progress; isolated_connection_probe_then_identified_expired_certificate",
     "watcher": "sh_2395af928001PFoBRrCMM9zFAt",
     "fixedCategoriesOnly": true,
     "rawAddressCertificateErrorExported": false,

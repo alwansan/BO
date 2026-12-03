@@ -1,5 +1,7 @@
 ## متابعة Work67 — 2026-12-03
 
+آخرنتيجة: الهويةالجديدةنجحتداخلالمحركأيضًا:3840frames/timeout124،HOSTING/JOINED/roster2،COMMIT للطرفين و11fixturemilestones/advanceGuardكلهاشوهدت؛ لاحدثعنصرTLSأوABORT. آخرnativebits[1,1,1,1,1,0] حيثالبتالأخيرlocalSceneRun. مصدرالمختبر`PrivatePropCollisionFrame`يرجعقبلgeometry/eventإنلميكنOriginalModHumanScenesقابلًاللقراءةوحاليًا. الخطوةالتاليةقياسهذاالـearlyreturnوالـ30samplesالأخيرةدونتخفيفgate. الدليل`WORK67_FRESH_IDENTITY_ENGINE_COMMIT_2026-12-03.json`. لاrunنشطمنهذهالدفعة؛ نجاحfixtureCOMMITلايعنيAndroidchronologyأوعالممشترك.
+
 **السبب مثبت وحُل في المختبر:** شهادةidentityالاختباريةالقديمةexpired؛Javaconnection-onlyبنفسRoomSession/JVMأعادvalidity2/errorTLS5/exit1. هويةاختبارجديدةمعزولةأعادتvalidity1/HOSTING+JOINED/roster2/exit0،دونتعطيلcertificatecheckأوتغييرهويةالإنتاج. دليل`WORK67_EXPIRED_TEST_IDENTITY_CAUSE_2026-12-03.json`. تجربةالمحركabort-beforeبالهويةالجديدةجارية125s،watcher`sh_2395f7a03001f36ghj1AeroOkS`،outputخاص`/tmp/opencode/bo-work67-fresh-test-identity-833x_hme/engine-abort-before`. التاليقراءةTLS/ABORTبعدالإكمال؛لاhostorigin/gameplayقبولمننجاحjoin.
 
 أضيف تصنيف اتصال ثابت فيPrivatePartAuthorityFixture: الأرقام فقط منرسائلRoomSessionالمعقمة،لاعنوانأوشهادة/سببخام. أضيفconnectionErrorCategoriesللتقريرولايفتحالقبول؛10اختباراتPythonPASS. تشغيلواحد125sجارٍبـclassesمنمصادرRoomالحاليةوTermuxJVM،watcher`sh_2395af928001PFoBRrCMM9zFAt`؛ انتظرنتيجتهقبلretry. اختبارJavaالجديدPrivatePartConnectionCategoryTestيغطيunknown/fixedcategories.

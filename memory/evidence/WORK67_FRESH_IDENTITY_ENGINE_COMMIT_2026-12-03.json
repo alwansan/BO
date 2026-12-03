@@ -1,0 +1,23 @@
+{
+  "scope": "actual original engine with current Java room fixture and fresh private test identity; fixture chronology only",
+  "exitCode": 124,
+  "minimumFrames": 3840,
+  "connectionErrorCategories": [],
+  "lastFixturePhase": "both-commit",
+  "hostState": "HOSTING",
+  "guestState": "JOINED",
+  "hostRosterCount": 2,
+  "hostCommitted": true,
+  "guestCommitted": true,
+  "allElevenFixtureMilestonesObserved": true,
+  "advanceGuardObserved": true,
+  "lastObservedNativeSceneBits": [1,1,1,1,1,0],
+  "tlsElementEventDelivered": false,
+  "integratedApplyObserved": false,
+  "abortVerified": false,
+  "jniJvmWarnings": 0,
+  "destroyedMutexWarnings": 2,
+  "independentHostOriginVerified": false,
+  "sharedGameplayVerified": false,
+  "next": "Measure exact native scene qualification/early-return point after fixture warm-up before preparing any original part event; do not loosen gates."
+}
