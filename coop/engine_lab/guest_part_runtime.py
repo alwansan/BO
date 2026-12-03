@@ -150,13 +150,15 @@ def summarize(text, exit_code, mode):
     gate_changes = []
     gate_valid = len(gate_rows) <= 32
     for line in gate_rows[:32]:
-        match = re.fullmatch(r"BO_GUEST_SCENE_GATE mask=(\d+) chainBucket=([012])(?: chainCount=(\d+))?", line)
-        if not match or int(match[1]) > 63 or (match[3] is not None and int(match[3]) > 30):
+        match = re.fullmatch(r"BO_GUEST_SCENE_GATE mask=(\d+) chainBucket=([012])(?: chainCount=(\d+))?(?: admittedSamples=(\d+))?", line)
+        if not match or int(match[1]) > 63 or (match[3] is not None and int(match[3]) > 30) or (match[4] is not None and int(match[4]) > 240):
             gate_valid = False
             continue
         row = {"mask": int(match[1]), "chainBucket": int(match[2])}
         if match[3] is not None:
             row["chainCount"] = int(match[3])
+        if match[4] is not None:
+            row["admittedSamples"] = int(match[4])
         gate_changes.append(row)
     bootstrap_masks = [int(value) for value in re.findall(
         r"^BO_GUEST_BOOTSTRAP mask=(\d+)$", text, re.M)]

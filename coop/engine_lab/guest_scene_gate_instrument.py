@@ -12,10 +12,11 @@ DIAGNOSTIC = """
     {
         static uint32_t diagnosticEpisode=0,diagnosticWorld=0;
         static int diagnosticLevel=-1,diagnosticStage=-1;
-        static unsigned diagnosticChain=0,diagnosticReports=0;
+        static unsigned diagnosticChain=0,diagnosticReports=0,diagnosticSamples=0;
         static unsigned diagnosticLast=~0u;
         const bool same=diagnosticEpisode==coreEpisode&&diagnosticWorld==world&&
             diagnosticLevel==coreLevel&&diagnosticStage==coreStage;
+        if(diagnosticSamples<240u)++diagnosticSamples;
         if(!same||!lookSourceMatched)diagnosticChain=0;
         if(lookSourceMatched&&diagnosticChain<30)++diagnosticChain;
         diagnosticEpisode=coreEpisode;diagnosticWorld=world;
@@ -24,11 +25,12 @@ DIAGNOSTIC = """
         const unsigned mask=unsigned(running)|(unsigned(stable.IsStable())<<1)|
             (unsigned(paired)<<2)|(unsigned(lookSourceMatched)<<3)|
             (unsigned(originalLocalSceneRunning)<<4)|(unsigned(same)<<5);
-        const unsigned code=mask|(chainBucket<<6)|((diagnosticChain/5u)<<8);
+        const unsigned code=mask|(chainBucket<<6)|((diagnosticChain/5u)<<8)|
+            ((diagnosticSamples/10u)<<12);
         if(code!=diagnosticLast&&diagnosticReports<32){
             diagnosticLast=code;++diagnosticReports;
-            std::printf("BO_GUEST_SCENE_GATE mask=%u chainBucket=%u chainCount=%u\\n",
-                        mask,chainBucket,diagnosticChain);
+            std::printf("BO_GUEST_SCENE_GATE mask=%u chainBucket=%u chainCount=%u admittedSamples=%u\\n",
+                        mask,chainBucket,diagnosticChain,diagnosticSamples);
             std::fflush(stdout);
         }
     }

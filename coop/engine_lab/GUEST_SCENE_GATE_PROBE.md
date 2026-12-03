@@ -22,6 +22,10 @@ increments) and `BO_GUEST_EYE_ADMISSION reason=N`:0 admitted,1 absent player,
 3 invalid eye quantization,4 invalid body quantization,5 unavailable forward
 span,6 invalid forward yaw. Original expressions run once and original returns
 remain unchanged. Normal 10Hz throttling does not consume the report budget.
+`admittedSamples` counts at most240 observed admissions, reported every10.
+The subsequent lab measurement uses the runner's existing180-second maximum
+to distinguish insufficient observation time from stopped callbacks. This is
+not an expansion of any scene freshness, network timeout or readiness predicate.
 
 `BO_GUEST_BOOTSTRAP mask=N` adds a separate read-only observation at the existing
 local pad callback: membership observed(bit0), controls available(bit1), readable

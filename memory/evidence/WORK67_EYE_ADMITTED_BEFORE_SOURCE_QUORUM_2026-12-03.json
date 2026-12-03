@@ -1,0 +1,19 @@
+{
+  "scope": "actual isolated original engine lab, not Android Activity chronology",
+  "exitCode": 124,
+  "minimumFrames": 5520,
+  "eyeAdmissionReasons": [0],
+  "bootstrapMasks": [4,12,15],
+  "sceneMasks": [5,37,39],
+  "matchedChainCount": 0,
+  "nativeSceneReadbackReport100Observed": false,
+  "bothFixtureCommit": true,
+  "partEventDelivered": false,
+  "abortVerified": false,
+  "jniJvmWarnings": 0,
+  "destroyedMutexWarnings": 1,
+  "finding": "No instrumented eye/body/yaw admission rejection observed. Source identity quorum not completed within observed window; missing report100 indicates fewer than100 admitted observations in this retained lab counter.",
+  "rootCauseKnown": false,
+  "next": "Count admitted observations explicitly and compare progress in a bounded180-second lab window without changing any scene/network gate.",
+  "sharedGameplayVerified": false
+}

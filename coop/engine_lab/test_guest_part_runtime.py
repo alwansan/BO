@@ -22,6 +22,14 @@ class GuestPartRuntimeTest(unittest.TestCase):
             "BO_GUEST_BOOTSTRAP mask=0\nBO_GUEST_BOOTSTRAP mask=15\n", 0, "abort-before")
         self.assertEqual(bootstrap["bootstrapDiagnostic"]["masks"], [0,15])
         self.assertFalse(bootstrap["passed"])
+        counted = runtime.summarize(
+            "BO_GUEST_SCENE_GATE mask=47 chainBucket=1 chainCount=20 admittedSamples=110\n",
+            0, "abort-before")
+        self.assertEqual(counted["nativeSceneGateDiagnostic"]["changes"][0]["admittedSamples"], 110)
+        invalid_count = runtime.summarize(
+            "BO_GUEST_SCENE_GATE mask=47 chainBucket=1 chainCount=20 admittedSamples=241\n",
+            0, "abort-before")
+        self.assertEqual(invalid_count["nativeSceneGateDiagnostic"]["status"], "invalid")
     def test_connection_categories_are_fixed_and_never_grant_acceptance(self):
         report = runtime.summarize(
             "GUEST_PART_CONNECTION_ERROR category=8\n"

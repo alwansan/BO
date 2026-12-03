@@ -21,14 +21,28 @@
   },
   "work67EyeAdmissionProbe": {
     "date": "2026-12-03",
-    "status": "isolated_build_passed_bounded_runtime_running",
-    "watcher": "sh_239893d5e0019S2w823CURQlxf",
+    "status": "completed_admission_valid_source_quorum_incomplete",
+    "activeWatcher": false,
+    "exitCode": 124,
+    "minimumFrames": 5520,
+    "eyeAdmissionReasons": [0],
+    "sceneMasks": [5,37,39],
     "testsPassed": 14,
     "buildLinkedAndOriginalInputsPreserved": true,
     "gateChanges": false,
     "newGameCalls": false,
     "diagnosticCap": 32,
-    "next": "Read completed runtime eye-admission reasons and chainCount; no further replay before result",
+    "next": "Explicit admitted observation counts and bounded180-second lab measurement, no network/gate changes",
+    "sharedGameplayVerified": false
+  },
+  "work67AdmittedCountTrial": {
+    "date": "2026-12-03",
+    "status": "isolated_build_and_bounded_trial_running",
+    "watcher": "sh_2398cd4bf001604LvmaA2WRX01",
+    "runtimeSecondsBound": 180,
+    "gateOrNetworkTimeoutChanges": false,
+    "counterCap": 240,
+    "next": "Read actual admitted observation count and source/local quorum progression before changing predicates",
     "sharedGameplayVerified": false
   },
   "work67NativeSceneGateProbe": {
