@@ -145,8 +145,24 @@ def summarize(text, exit_code, mode):
                    or seen["PROP_TRANSITION_SCOPE_AND_MISS_VERIFIED 1"]))
     if mode != "matched" and seen["INTEGRATED_ANDROID_PART_ADAPTER_APPLIED"]:
         passed = False
+    gate_rows = [line for line in text.splitlines()
+                 if line.startswith("BO_GUEST_SCENE_GATE ")]
+    gate_changes = []
+    gate_valid = len(gate_rows) <= 32
+    for line in gate_rows[:32]:
+        match = re.fullmatch(r"BO_GUEST_SCENE_GATE mask=(\d+) chainBucket=([012])", line)
+        if not match or int(match[1]) > 63:
+            gate_valid = False
+            continue
+        gate_changes.append({"mask": int(match[1]), "chainBucket": int(match[2])})
     return {
         "scope": "Work62 original-engine integrated adapter; fixture guest launch chronology",
+        "nativeSceneGateDiagnostic": {
+            "status": ("invalid" if not gate_valid else
+                       "observed" if gate_changes else "not-observed"),
+            "changes": gate_changes,
+            "changesAdmission": False,
+        },
         "connectionErrorCategories": list(dict.fromkeys(
             int(value) for value in re.findall(
                 r"^GUEST_PART_CONNECTION_ERROR category=(10|[0-9])$", text, re.M)))[:16],

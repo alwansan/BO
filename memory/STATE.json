@@ -1,4 +1,19 @@
 {
+  "work67NativeSceneGateProbe": {
+    "date": "2026-12-03",
+    "status": "isolated_build_passed_bounded_engine_trial_running",
+    "watcher": "sh_23966d714001KYPCrqUiX8WUqy",
+    "instrumentTestsPassed": 2,
+    "unitCompiled": true,
+    "libraryLinked": true,
+    "preservedInputsUnchanged": true,
+    "instructions": "coop/engine_lab/GUEST_SCENE_GATE_PROBE.md",
+    "privateOutput": "/tmp/opencode/bo-work67-scene-gate-build-a",
+    "gateChanges": false,
+    "newGuestCalls": false,
+    "next": "Read completed bounded engine trial; observe source-match quorum resets before any predicate changes",
+    "sharedGameplayVerified": false
+  },
   "work67ExpiredTestIdentity": {
     "date": "2026-12-03",
     "causeVerified": true,

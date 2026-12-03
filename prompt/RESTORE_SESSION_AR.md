@@ -1,5 +1,9 @@
 ## متابعة Work67 — 2026-12-03
 
+بناءscene-gateنجحunitCompiled/libraryLinked/preservedInputsUnchangedكلهاtrue،2instrumenttestsPASS. تجربة125sجاريةwatcher`sh_23966d714001KYPCrqUiX8WUqy`،ناتج`/tmp/opencode/bo-work67-scene-gate-build-a/abort-before-trial`. التاليقائمة`BO_GUEST_SCENE_GATE mask/chainBucket`ثمسببالـreset/earlyreturn،لاشروطتغيرت. لا تعِدتجربةقبلnotification.
+
+أضيفقياسlab-onlyبعدOriginalModHumanScenes.Observeبلافحوصقبولجديدة: maskrunning/stable/paired/lookMatch/localRun/sameIdentity وchainBucket0/<30/≥30،cap32. أدوات`guest_scene_gate_instrument.py`و`build_guest_scene_gate_probe.py`؛تعليمات`GUEST_SCENE_GATE_PROBE.md`. بناءوحدةcheatsواحدةمعزولةجارٍwatcher`sh_239663dac001qLBr4eN0XQJQLk`في`/tmp/opencode/bo-work67-scene-gate-build-a`؛التاليالنتيجةثمrun125sبنفسfreshidentity/classes. لامساسبـ350ms/READY/COMMIT/networkTTLأوعملwriter.
+
 آخرنتيجة: الهويةالجديدةنجحتداخلالمحركأيضًا:3840frames/timeout124،HOSTING/JOINED/roster2،COMMIT للطرفين و11fixturemilestones/advanceGuardكلهاشوهدت؛ لاحدثعنصرTLSأوABORT. آخرnativebits[1,1,1,1,1,0] حيثالبتالأخيرlocalSceneRun. مصدرالمختبر`PrivatePropCollisionFrame`يرجعقبلgeometry/eventإنلميكنOriginalModHumanScenesقابلًاللقراءةوحاليًا. الخطوةالتاليةقياسهذاالـearlyreturnوالـ30samplesالأخيرةدونتخفيفgate. الدليل`WORK67_FRESH_IDENTITY_ENGINE_COMMIT_2026-12-03.json`. لاrunنشطمنهذهالدفعة؛ نجاحfixtureCOMMITلايعنيAndroidchronologyأوعالممشترك.
 
 **السبب مثبت وحُل في المختبر:** شهادةidentityالاختباريةالقديمةexpired؛Javaconnection-onlyبنفسRoomSession/JVMأعادvalidity2/errorTLS5/exit1. هويةاختبارجديدةمعزولةأعادتvalidity1/HOSTING+JOINED/roster2/exit0،دونتعطيلcertificatecheckأوتغييرهويةالإنتاج. دليل`WORK67_EXPIRED_TEST_IDENTITY_CAUSE_2026-12-03.json`. تجربةالمحركabort-beforeبالهويةالجديدةجارية125s،watcher`sh_2395f7a03001f36ghj1AeroOkS`،outputخاص`/tmp/opencode/bo-work67-fresh-test-identity-833x_hme/engine-abort-before`. التاليقراءةTLS/ABORTبعدالإكمال؛لاhostorigin/gameplayقبولمننجاحjoin.

@@ -9,6 +9,15 @@ import guest_part_runtime as runtime
 
 
 class GuestPartRuntimeTest(unittest.TestCase):
+    def test_native_scene_probe_is_bounded_and_not_acceptance(self):
+        report = runtime.summarize(
+            "BO_GUEST_SCENE_GATE mask=47 chainBucket=1\n"
+            "BO_GUEST_SCENE_GATE mask=63 chainBucket=2\n", 0, "abort-before")
+        self.assertEqual(report["nativeSceneGateDiagnostic"]["status"], "observed")
+        self.assertFalse(report["passed"])
+        invalid = runtime.summarize(
+            "BO_GUEST_SCENE_GATE mask=64 chainBucket=2\n", 0, "abort-before")
+        self.assertEqual(invalid["nativeSceneGateDiagnostic"]["status"], "invalid")
     def test_connection_categories_are_fixed_and_never_grant_acceptance(self):
         report = runtime.summarize(
             "GUEST_PART_CONNECTION_ERROR category=8\n"
