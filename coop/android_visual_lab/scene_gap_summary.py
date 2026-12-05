@@ -15,6 +15,18 @@ FIELDS = ("gap", "entry", "post", "faults", "skips", "boundaries", "backing")
 MARK = re.compile(MARKER + b"".join(b" " + field.encode("ascii") + rb"=(0|[1-9][0-9]{0,2})" for field in FIELDS))
 
 
+# Exact low-to-high bits emitted by room_original_eye_witness.hpp gateMask.
+# Equalities are reported predicates, not independent positive stage proof.
+GATE_MARKER = b"OriginalSceneGate"
+GATE = re.compile(GATE_MARKER + rb" mask=(0|[1-9][0-9]{0,3})")
+GATE_PREDICATES = (
+    "episode-nonzero", "stream-same-episode", "resource-pair-generation",
+    "resource-pair-fresh", "nonfrontend-player-stable", "running-phase",
+    "core-identity-readable", "core-level-equals-stream",
+    "core-stage-equals-stream", "resource-pair-retained",
+    "phase-qualified", "look-source-matched", "local-run-gate",
+)
+
 @dataclass(frozen=True, repr=False)
 class Snapshot:
     identity: tuple
@@ -80,24 +92,31 @@ def _unavailable(reason):
     return {"status": reason, "reports": [], "report_count": 0}
 
 
-def summarize_interval(before, after):
+def _native_delta(before, after):
     if before is None or after is None or not before.rows or not after.rows:
-        return _unavailable("snapshot_unavailable")
+        return "snapshot_unavailable", ()
     if before.identity != after.identity:
-        return _unavailable("process_changed")
+        return "process_changed", ()
     # Require the exact, unique final up-to-four rows from the pre-Start
     # snapshot in the final snapshot. If ring rotation loses the anchor or
     # duplicate anchors are ambiguous, never use a guessed time cut.
     anchor = before.rows[-4:]
     if not anchor:
-        return _unavailable("anchor_unavailable")
+        return "anchor_unavailable", ()
     positions = [i for i in range(len(after.rows) - len(anchor) + 1)
                  if after.rows[i:i + len(anchor)] == anchor]
     if len(positions) != 1:
-        return _unavailable("anchor_unavailable")
+        return "anchor_unavailable", ()
+    return None, after.rows[positions[0] + len(anchor):]
+
+
+def summarize_interval(before, after):
+    error, rows = _native_delta(before, after)
+    if error:
+        return _unavailable(error)
     counts = {}
     total = 0
-    for row in after.rows[positions[0] + len(anchor):]:
+    for row in rows:
         m = ROW.fullmatch(row)
         if not m or m[1] != after.identity[0]:
             return _unavailable("invalid_snapshot")
@@ -131,6 +150,56 @@ def summarize_pair(host_before, host_after, guest_before, guest_after):
             "host": host, "guest": guest,
             "both_have_reports": host["status"] == guest["status"] == "observed",
             "shared_gameplay_verified": False}
+
+def summarize_gate_interval(before, after):
+    """Independent capped gate-mask observations; no current-ready inference."""
+    error, rows = _native_delta(before, after)
+    if error:
+        return _unavailable(error)
+    counts = {}
+    total = 0
+    for row in rows:
+        m = ROW.fullmatch(row)
+        if not m or m[1] != after.identity[0]:
+            return _unavailable("invalid_snapshot")
+        msg = m[2]
+        if not msg.startswith(GATE_MARKER):
+            continue
+        parsed = GATE.fullmatch(msg)
+        if not parsed:
+            return _unavailable("invalid_marker")
+        mask = int(parsed[1])
+        if mask >= (1 << len(GATE_PREDICATES)):
+            return _unavailable("invalid_marker")
+        total += 1
+        if total > MAX_REPORTS:
+            return _unavailable("marker_limit_exceeded")
+        counts[mask] = counts.get(mask, 0) + 1
+    # Sorted categories, NOT a trajectory. A lifetime change-only cap can
+    # hide later reports; a true/false bit is only that sampled predicate.
+    return {
+        "status": "observed" if total else "no_scene_gate_marker_observed",
+        "reports": [
+            {"mask": mask,
+             "predicates_true": [name for i, name in enumerate(GATE_PREDICATES)
+                                 if mask & (1 << i)],
+             "predicates_false": [name for i, name in enumerate(GATE_PREDICATES)
+                                  if not mask & (1 << i)],
+             "count": n}
+            for mask, n in sorted(counts.items())
+        ],
+        "report_count": total,
+    }
+
+
+def summarize_gate_pair(host_before, host_after, guest_before, guest_after):
+    return {
+        "scope": "observed_capped_gate_predicates_not_current_readiness_or_causality",
+        "host": summarize_gate_interval(host_before, host_after),
+        "guest": summarize_gate_interval(guest_before, guest_after),
+        "shared_gameplay_verified": False,
+    }
+
 
 # Source-backed RoomTls / RoomDiagnostics codes. This is a checklist, not a
 # forced total order: peer READY can precede host local READY; guest COMMIT

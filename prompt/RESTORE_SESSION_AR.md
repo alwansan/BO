@@ -1,10 +1,22 @@
+## Chat Work68 — شروط تأهل المشهد لكل طرف، 2026-12-05
+
+على `5d817342d65e78dbebd0d85f9251e9288abd1a4c` اكتملت CI السابقة 3/3: preflight 47556689594/job145788452724، Android JNI synthetic 47556689564/job145788452367، UDP 47556689578. اختبارا render-submission نجحا في سجلّي preflight وAndroid (14/14 parser)، وظهرت BO_ARM64_JNI_PASS وBO_SCENE_GAP_ANDROID_PASS. لا original engine أو إثبات journal حي للغرفة.
+
+الفجوة المستقلة: room_original_eye_witness.hpp:246–279 يسجل OriginalSceneGate mask=0..8191 (13 شرطًا، change-only، cap16 للعملية)، بينما الملخص السابق يقرأ V2 gap والـjournal فقط. أضفنا scene_gate_diagnostic منفصلاً إلى dual_runner باستخدام نفس snapshot والـanchor والعملية لكل طرف. يعرض أسماء البتات المرفوعة وغير المرفوعة لكل قناع مميز وعدد السجلات المرصودة. لا قراءات إضافية أو تغيير original gate/350ms/30 samples/READY/COMMIT/acceptance، ولا خلط نتائج القناع مع V2. ترتيب التقارير تصنيف لا chronology؛ البت ليس سببًا مثبتًا، وغياب marker ليس فشلاً.
+
+اختباران parser جديدان: مطابقة ترتيب 13 شرطًا، دور مستقل، استبعاد قبل anchor، invalid range/shape/PID/restart/anchor/cap، استقلال V2 وخصوصية الملخص. في Android ARM64 JNI smoke المعزول أضفنا قناعين اصطناعيين فقط 7 قبل anchor و4095 بعده؛ driver يتحقق من 4095 (local-run-gate غير مرفوع) ورفض إعادة العملية، واختبار ثالث يتحقق من أن V2 وحده لا ينجح دون القناع المتوقع. العلامة المطلوبة BO_SCENE_GATE_ANDROID_PASS. لا ربط محرك اللعبة أو ملفاتها أو مفاتيحها. x86_64 native bridge ليس قبول ARM64 أو الهاتفين.
+
+لم تُشغّل الاختبارات الجديدة محليًا. تدقيق 59 workflow السابق ما زال مطابقًا (لا تغييرات workflow منذ 6e8f985)، المتوقع source preflight وAndroid synthetic smoke وUDP فقط. التالي 16 parser و5 driver وعلامة Android الجديدة؛ ثم متابعة فجوة مصدرية مستقلة عند غياب البيئة الأصلية، لا إعادة مسار Work66 الخاص أو سلسلة الحركة أو فرع المختبر.
+
+---
+
 ## Chat Work68 — حد إرسال مجسم الطرف المقابل في تشخيص الزوج، 2026-12-05
 
 توجيه المالك: تعذر ARM64 لا يوقف مسار العمل؛ اختر فحصًا مستقلاً مفيدًا بالمتاح، بلا إعادة تشغيل خاص أو نقل مدخلات/مفاتيح، ولا مساواة x86_64 بقبول الهاتفين. الأساس `7e0288f986a184420f975c7a2c227cdfc8604cca`. قرئ [job Work66 141296309735](https://github.com/alwansan/BO/actions/runs/46247006864/job/141296309735) كمرجع فقط؛ الحقول الآمنة المطبوعة room_joined=true وhost_start_pressed=true وboth_native_images_opened=true وhost_commit_witnessed_both_devices=false وworld_contract_preflight=not_ready وshared_gameplay_verified=false. لا artifact مشفر أو تشغيل جديد. دليل WORK66_FINAL_MEASURED_BLOCKERS: reason1/bucket4 للطرفين (>1 ثانية بين المشاهدات)، لا حسم observer vs engine، ولا نفي فردي لكل READY/COMMIT من AND.
 
 المصدر الحالي: room_mod_human_render_bridge.inc:57–63 يرسل 2145 مرة لكل episode بعد submitted>0؛ room_mod_human_presentation.hpp:89–105 يحصي اكتمال مجسم واحد أو أكثر، RoomDiagnostics.java:114 يسجل ORIGINAL_REMOTE_HUMAN_MARKER_RENDER_SUBMITTED. ملخص story_progress في scene_gap_summary.py لم يذكره، رغم استخدام dual_runner للملخص نفسه. أضفناه كـdiagnostic ثابت باسم remote-human-render-submitted لكل دور داخل نفس journal delta المربوط بالعملية والـanchor؛ لا تغيير checklist أو شروط قبول أو timestamps أو قراءات أو JNI أو الرسم. اختباران جديدان لفصل الدورين، عدم استنتاج COMMIT أو visibility من marker، تجاهل ما قبل anchor، رفض reset/restart/drop/mixed/invalid؛ shared_gameplay_verified يبقى false. لا إثبات pixel أو أن الحدثان لنفس التذكرة أو اللحظة، ولا فشل من غياب marker. لا تعديل إنتاج.
 
-الفحوص الجديدة لم تُشغّل محليًا. المتوقع من الفرق بعد تدقيق 59 workflow غير متغيرة: source preflight وUDP وAndroid ARM64 JNI smoke الاصطناعي الذي يستخدم صورة Google APIs x86_64 وAPK اختبارية بلا أصول اللعبة. لا dispatch يدوي للمسار الخاص أو APK/ISO المالك أو فرع المختبر. التالي تحقق الاختبارين ثم تابع فجوة مصدرية مستقلة عند استمرار غياب ARM64؛ لا تعِد سلسلة الحركة المغلقة ولا تغيّر قبول الهاتفين.
+الفحوص لم تُشغّل محليًا؛ اكتملت CI الثلاث بنجاح على الرأس المنشور، والاختباران مثبتان في job145788452724 وjob145788452367. المسارات المطابقة بعد تدقيق 59 workflow غير متغيرة: source preflight وUDP وAndroid ARM64 JNI smoke الاصطناعي الذي يستخدم صورة Google APIs x86_64 وAPK اختبارية بلا أصول اللعبة. لا dispatch يدوي للمسار الخاص أو APK/ISO المالك أو فرع المختبر. التالي تحقق الاختبارين ثم تابع فجوة مصدرية مستقلة عند استمرار غياب ARM64؛ لا تعِد سلسلة الحركة المغلقة ولا تغيّر قبول الهاتفين.
 
 ---
 

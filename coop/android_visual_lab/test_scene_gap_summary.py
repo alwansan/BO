@@ -3,7 +3,8 @@ import json
 import subprocess
 import unittest
 from scene_gap_summary import (Snapshot, capture_snapshot, summarize_interval, summarize_pair,
-                               summarize_story_interval, summarize_story_pair)
+                               summarize_story_interval, summarize_story_pair,
+                               summarize_gate_interval, summarize_gate_pair)
 
 BOOT = b"11111111-2222-3333-4444-555555555555"
 ID = (b"123", b"456", BOOT)
@@ -162,6 +163,65 @@ class SceneGapTests(unittest.TestCase):
                          {"status": "process_changed"})
         self.assertEqual(report(a, marker + b"_UNKNOWN")["status"],
                          "no_story_marker_observed")
+
+    def test_gate_masks_are_role_specific_and_anchor_bounded(self):
+        earlier = row(0, b"OriginalSceneGate mask=8191")
+        before = snap(earlier, self.anchor)
+        host = snap(earlier, self.anchor, row(2, b"OriginalSceneGate mask=4095"),
+                    row(3, V2), row(4, b"OriginalSceneGate mask=4095"))
+        guest = snap(self.anchor, row(5, b"OriginalSceneGate mask=0"))
+        # Use the same retained suffix, with an independent guest baseline.
+        report = summarize_gate_pair(before, host, self.before, guest)
+        self.assertEqual(report["host"]["report_count"], 2)
+        self.assertEqual(report["host"]["reports"][0]["mask"], 4095)
+        self.assertEqual(report["host"]["reports"][0]["count"], 2)
+        self.assertEqual(report["host"]["reports"][0]["predicates_false"], ["local-run-gate"])
+        self.assertEqual(report["host"]["reports"][0]["predicates_true"], [
+            "episode-nonzero", "stream-same-episode", "resource-pair-generation",
+            "resource-pair-fresh", "nonfrontend-player-stable", "running-phase",
+            "core-identity-readable", "core-level-equals-stream",
+            "core-stage-equals-stream", "resource-pair-retained",
+            "phase-qualified", "look-source-matched"])
+        self.assertEqual(report["guest"]["reports"][0]["predicates_true"], [])
+        self.assertEqual(len(report["guest"]["reports"][0]["predicates_false"]), 13)
+        self.assertFalse(report["shared_gameplay_verified"])
+        self.assertEqual(summarize_interval(before, host)["report_count"], 1)
+        full = summarize_gate_interval(self.before, snap(
+            self.anchor, row(2, b"OriginalSceneGate mask=8191")))
+        self.assertEqual(full["reports"][0]["predicates_false"], [])
+        self.assertEqual(len(full["reports"][0]["predicates_true"]), 13)
+        self.assertNotIn("12:00:00", json.dumps(report))
+        self.assertNotIn("11111111-2222", json.dumps(report))
+        self.assertNotIn("private text", json.dumps(report))
+
+    def test_gate_masks_fail_closed_independently_of_v2(self):
+        valid = b"OriginalSceneGate mask=1"
+        for invalid in (b"OriginalSceneGate mask=8192",
+                        b"OriginalSceneGate mask=01",
+                        b"OriginalSceneGate mask=-1",
+                        b"OriginalSceneGate mask=1 private",
+                        b"OriginalSceneGate mask=12345"):
+            after = snap(self.anchor, row(2, valid), row(3, V2), row(4, invalid))
+            self.assertEqual(summarize_gate_interval(self.before, after),
+                {"status": "invalid_marker", "reports": [], "report_count": 0})
+            self.assertEqual(summarize_interval(self.before, after)["report_count"], 1)
+        after = snap(self.anchor, *(row(i, valid) for i in range(2, 19)))
+        self.assertEqual(summarize_gate_interval(self.before, after)["status"],
+                         "marker_limit_exceeded")
+        for after in (snap(row(2, valid)), snap(self.anchor, self.anchor, row(2, valid))):
+            self.assertEqual(summarize_gate_interval(self.before, after)["status"],
+                             "anchor_unavailable")
+        self.assertEqual(summarize_gate_interval(self.before, snap(
+            self.anchor, row(2, valid), identity=(b"124", ID[1], ID[2])))["status"],
+            "process_changed")
+        self.assertEqual(summarize_gate_interval(self.before, snap(
+            self.anchor, row(2, valid, b"999")))["status"], "invalid_snapshot")
+        self.assertEqual(summarize_gate_interval(self.before, snap(
+            self.anchor, row(2, b"unrelated " + valid)))["status"],
+            "no_scene_gate_marker_observed")
+        malformed_v2 = snap(self.anchor, row(2, valid), row(3, V2 + b" extra"))
+        self.assertEqual(summarize_gate_interval(self.before, malformed_v2)["report_count"], 1)
+        self.assertEqual(summarize_interval(self.before, malformed_v2)["status"], "invalid_marker")
 
     def test_optional_journal_read_inside_identity_bracket(self):
         calls = []

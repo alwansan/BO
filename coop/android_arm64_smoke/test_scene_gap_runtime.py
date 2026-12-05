@@ -13,11 +13,13 @@ def row(number, message, pid=b"123"):
 
 def fixtures():
     old = row(1, b"OriginalSceneGapV2 gap=3 entry=1 post=1 faults=0 skips=0 boundaries=0 backing=1")
-    anchors = tuple(row(i + 1, b"BOFixtureSceneGap anchor=%d" % i) for i in range(1, 5))
-    baseline = Snapshot(ID, (old,) + anchors)
-    marker = row(6, b"OriginalSceneGapV2 gap=4 entry=2 post=2 faults=0 skips=66 boundaries=4 backing=2")
-    final = Snapshot(ID, baseline.rows + (marker, row(7, FINAL)))
-    restart = Snapshot((b"321", b"789", ID[2]), (row(8, BASELINE, b"321"),))
+    old_gate = row(2, b"OriginalSceneGate mask=7")
+    anchors = tuple(row(i + 2, b"BOFixtureSceneGap anchor=%d" % i) for i in range(1, 5))
+    baseline = Snapshot(ID, (old, old_gate) + anchors)
+    marker = row(7, b"OriginalSceneGapV2 gap=4 entry=2 post=2 faults=0 skips=66 boundaries=4 backing=2")
+    gate = row(8, b"OriginalSceneGate mask=4095")
+    final = Snapshot(ID, baseline.rows + (marker, gate, row(9, FINAL)))
+    restart = Snapshot((b"321", b"789", ID[2]), (row(10, BASELINE, b"321"),))
     return baseline, final, restart
 
 
@@ -31,6 +33,16 @@ class RuntimeDriverTests(unittest.TestCase):
             check_reports(before, before, restart)
         with self.assertRaisesRegex(Blocked, "restart_not_rejected"):
             check_reports(before, after, after)
+
+    def test_gate_marker_required_independently_of_gap_marker(self):
+        before, after, restart = fixtures()
+        missing = Snapshot(ID, after.rows[:-2] + after.rows[-1:])
+        with self.assertRaisesRegex(Blocked, "unexpected_gate_interval_summary"):
+            check_reports(before, missing, restart)
+        wrong = Snapshot(ID, after.rows[:-2] + (
+            row(8, b"OriginalSceneGate mask=8191"), after.rows[-1]))
+        with self.assertRaisesRegex(Blocked, "unexpected_gate_interval_summary"):
+            check_reports(before, wrong, restart)
 
     def test_start_sequence_and_per_process_capture(self):
         calls = []

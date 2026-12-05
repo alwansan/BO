@@ -34,6 +34,10 @@ Java_org_bocoop_arm64smoke_SceneGapActivity_emitSceneGap(JNIEnv*,jclass,jint pha
         "OriginalSceneGapV2 gap=%u entry=%u post=%u faults=%u skips=%u boundaries=%u backing=%u",
         gap.gapBucket,gap.entryBucket,gap.postBucket,gap.faults,gap.skips,
         life.boundaryMask,life.backingCategory);
+    // Deliberately synthetic gate bits: exercise the production log format
+    // and collector's anchor handling, NOT the original scene predicate.
+    __android_log_print(ANDROID_LOG_INFO,"BLACK","OriginalSceneGate mask=%u",
+                        phase==1?7u:4095u);
     if(phase==1){
         for(unsigned i=1;i<=4;++i)
             __android_log_print(ANDROID_LOG_INFO,"BLACK","BOFixtureSceneGap anchor=%u",i);

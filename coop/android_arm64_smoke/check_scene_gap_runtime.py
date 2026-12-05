@@ -9,7 +9,7 @@ import sys
 import time
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "android_visual_lab"))
-from scene_gap_summary import capture_snapshot, summarize_interval
+from scene_gap_summary import capture_snapshot, summarize_interval, summarize_gate_interval
 
 PACKAGE = "org.bocoop.arm64smoke"
 ACTIVITY = PACKAGE + "/.SceneGapActivity"
@@ -17,6 +17,14 @@ BASELINE = b"BOFixtureSceneGap anchor=4"
 FINAL = b"BOFixtureSceneGap final=1"
 EXPECTED = {"gap": 4, "entry": 2, "post": 2, "faults": 0, "skips": 66,
             "boundaries": 4, "backing": 2, "count": 1}
+EXPECTED_GATE = {"mask": 4095, "count": 1,
+                 "predicates_true": [
+                     "episode-nonzero", "stream-same-episode", "resource-pair-generation",
+                     "resource-pair-fresh", "nonfrontend-player-stable", "running-phase",
+                     "core-identity-readable", "core-level-equals-stream",
+                     "core-stage-equals-stream", "resource-pair-retained",
+                     "phase-qualified", "look-source-matched"],
+                 "predicates_false": ["local-run-gate"]}
 
 
 class Blocked(RuntimeError):
@@ -40,6 +48,12 @@ def check_reports(before, after, restarted):
     rejected = summarize_interval(after, restarted)
     if rejected != {"status": "process_changed", "reports": [], "report_count": 0}:
         raise Blocked("restart_not_rejected")
+    gate = summarize_gate_interval(before, after)
+    if gate != {"status": "observed", "reports": [EXPECTED_GATE], "report_count": 1}:
+        raise Blocked("unexpected_gate_interval_summary")
+    if summarize_gate_interval(after, restarted) != {
+            "status": "process_changed", "reports": [], "report_count": 0}:
+        raise Blocked("gate_restart_not_rejected")
 
 
 def run(read):
@@ -80,6 +94,7 @@ def main():
         except (OSError, subprocess.SubprocessError):
             pass
     print("BO_SCENE_GAP_ANDROID_PASS: native ARM64 synthetic marker; scoped logcat interval and process restart rejection; NO_ORIGINAL_ENGINE")
+    print("BO_SCENE_GATE_ANDROID_PASS: synthetic 13-bit gate marker; pre-anchor excluded and process restart rejected; NO_ORIGINAL_ENGINE")
     return 0
 
 

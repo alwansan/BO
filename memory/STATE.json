@@ -1,4 +1,39 @@
 {
+  "work68ChatPairedSceneGatePredicates": {
+    "date": "2026-12-05",
+    "base": "5d817342d65e78dbebd0d85f9251e9288abd1a4c",
+    "scope": "Independent original scene predicate diagnostic from existing read-only source; do not rerun original private runtime",
+    "source": [
+      "coop/room_network/room_original_eye_witness.hpp:246-279 (13 predicate bits and process lifetime change-only cap 16)",
+      "coop/android_visual_lab/scene_gap_summary.py (existing scoped logcat interval)",
+      "coop/android_visual_lab/dual_runner.py:279-286 (separate host/guest captures)"
+    ],
+    "changes": [
+      "Collect OriginalSceneGate mask=0..8191 separately by role as observed predicate categories and counts, after unique pre-Start anchor and process identity check",
+      "Keep V2, story progress and world acceptance independent; retain existing row format, cap16, no new log reads or marker emission in original engine",
+      "Extend asset-free AArch64 JNI fixture on x86_64 Google APIs emulator with synthetic pre-anchor mask7 and post-anchor mask4095; check exact mapping and real process-restart rejection"
+    ],
+    "tests": [
+      "test_gate_masks_are_role_specific_and_anchor_bounded",
+      "test_gate_masks_fail_closed_independently_of_v2",
+      "test_gate_marker_required_independently_of_gap_marker"
+    ],
+    "expectedMarker": "BO_SCENE_GATE_ANDROID_PASS",
+    "validation": "new changes reviewed from source; no local execution; clean CI pending",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-arm64-runtime.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "59 previously audited triggers unchanged from 6e8f985; changed test/collector/synthetic fixture paths match three known asset-free workflows only",
+    "interpretation": "13 bits are predicates at an emitted observation, not independent source proof or first failing causal predicate. Sorted counts are not chronology; change-only capped marker absence is not failure. Masks across roles do not establish shared ticket, frame lifetime, READY or COMMIT. 4095 fixture intentionally lacks local-run bit; not measured original BLACK.",
+    "originalEngineChanged": false,
+    "privateInputsAccessed": false,
+    "privateRuntimeDispatched": false,
+    "acceptanceChanged": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify 16 parser tests, 5 driver tests and exact new Android synthetic marker, then pursue original source integration gaps independent of closed synthetic movement chain if native ARM64 remains unavailable. Do not infer original scene entry from synthetic logs or repeat unchanged private trials."
+  },
   "work68ChatPairedRenderObservation": {
     "date": "2026-12-05",
     "base": "7e0288f986a184420f975c7a2c227cdfc8604cca",
@@ -26,7 +61,7 @@
       "test_render_submission_is_role_specific_not_commit_or_visibility",
       "test_render_submission_does_not_survive_invalid_story_interval"
     ],
-    "validation": "source reviewed; local tests not run; CI pending verification",
+    "validation": "3/3 completed success on 5d817342d65e78dbebd0d85f9251e9288abd1a4c; two new render diagnostic tests and 14/14 parser tests passed in jobs 145788452724 and 145788452367; AArch64 JNI and scoped synthetic V2 logcat/restart markers passed in 145788452367, not original scene or actual room journal",
     "expectedPushWorkflows": [
       "black-coop-room-network-preflight.yml",
       "black-coop-android-arm64-runtime.yml",
