@@ -283,6 +283,24 @@ int main() {
              b[i].argb == a[i].argb);
     }
   };
+  auto turned = [](const auto &base, const auto &after, float x, float z,
+                   float sign) {
+    for (size_t i = 0; i < base.size(); ++i) {
+      const float expectedX = x + sign * (base[i].z - z);
+      const float expectedZ = z - sign * (base[i].x - x);
+      assert(std::fabs(after[i].x - expectedX) < .001f &&
+             std::fabs(after[i].z - expectedZ) < .001f &&
+             after[i].y == base[i].y && after[i].argb == base[i].argb);
+    }
+  };
+  auto checkTaper = [](const auto &verts, float x, float z) {
+    for (const auto &v : verts) {
+      if (v.z > z)
+        assert(std::fabs(std::fabs(v.x - x) - .1125f) < .001f);
+      else
+        assert(std::fabs(std::fabs(v.x - x) - .225f) < .001f);
+    }
+  };
   // Host sees ONLY guest 2. Forty cm of remote movement changes Z only.
   const auto guestBefore = drawPose(1, 2);
   checkBox(guestBefore, 90.75f, 140.f, 110.f, 0xff40c0ffu);
@@ -291,6 +309,11 @@ int main() {
   const auto guestAfter = drawPose(1, 2);
   checkBox(guestAfter, 90.75f, 140.f, 110.4f, 0xff40c0ffu);
   shifted(guestBefore, guestAfter, 0.f, .4f);
+  checkTaper(guestAfter, 90.75f, 110.4f);
+  ++values[10]; values[20] = 9000; // stationary guest turns toward +X
+  const auto guestTurn = drawPose(1, 2);
+  turned(guestAfter, guestTurn, 90.75f, 110.4f, 1.f);
+  values[20] = 0;
   // Separate guest-local episode, same signed ticket; now ONLY host 1.
   assert(g_originalStageFileOpen.BeginOriginalLaunchAttempt() == 3);
   assert(g_originalStageFileOpen.ArmOriginalResourceCollection(3));
@@ -304,8 +327,14 @@ int main() {
   const auto hostAfter = drawPose(2, 1);
   checkBox(hostAfter, 91.2f, 140.f, 110.f, 0xffffc040u);
   shifted(hostBefore, hostAfter, 1.2f, 0.f);
-  assert(draws == 7 && allocations == 10 && frees == 10 && !pending &&
+  checkTaper(hostAfter, 91.2f, 110.f);
+  ++values[10]; values[20] = -9000; // stationary host turns toward -X
+  const auto hostTurn = drawPose(2, 1);
+  turned(hostAfter, hostTurn, 91.2f, 110.f, -1.f);
+  assert(draws == 9 && allocations == 12 && frees == 12 && !pending &&
          renderDiagnostics == 3);
+  std::cout << "TWO_ROLE_RENDER_HEADING_PASS: opposite peer yaw rotates "
+               "tapered footprint, feet and colors unchanged; SYNTHETIC SOURCE ONLY\n";
   std::cout << "TWO_ROLE_RENDER_VERTEX_MOTION_PASS: opposite peer only, "
                "all 36 uploaded vertices translated, color and camera preserved; "
                "SYNTHETIC SOURCE ONLY\n";

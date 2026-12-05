@@ -243,9 +243,39 @@ int main() {
                   "host_readback_guest_peer","host_self_absent","host_identity_only_clear");
         checkRole(guestView,29,2,0.5f,24,40,16,0xffffc040u,
                   "guest_readback_host_peer","guest_self_absent","guest_identity_only_clear");
+        // Top-down owned-surface view: a stationary opposite peer must
+        // change its footprint when its canonical yaw changes. Swap world
+        // Y/Z into clip depth/height and scale the vertical extent into
+        // the owned depth range. This is an artificial camera.
+        const std::array<float,16> topDown{1,0,0,0, 0,0,.5f,0,
+                                         0,.5f,0,0, 0,0,0,1};
+        blackcoop::OriginalWorldCameraFrame headingCamera;
+        headingCamera.view=kIdentity;
+        headingCamera.projection=topDown;
+        auto headingFrame=hostView;
+        headingFrame[17]=0; headingFrame[18]=10; headingFrame[19]=0;
+        for (int yaw : {9000,-9000}) {
+            headingFrame[20]=yaw;
+            ++headingFrame[10];
+            blackcoop::ModHumanPresentation heading;
+            Require(blackcoop::DecodeModHumanPresentation(headingFrame.data(),headingFrame.size(),
+                        11,0,1,heading),"heading presentation decode failed");
+            clear(1.0f);
+            Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,headingCamera,
+                        heading,[]{return true;})==1,"heading draw incomplete");
+            sync();
+            // Off-center Y selects a cross-section of the footprint.
+            // The symmetric section is independent of screen Y inversion;
+            // +90 faces +X, while -90 faces -X.
+            ExpectColor(Pixel(color,26,34),yaw>0?0xff40c0ffu:kClear,
+                        yaw>0?"heading_plus90_rear":"heading_minus90_front_clear");
+            ExpectColor(Pixel(color,37,34),yaw>0?kClear:0xff40c0ffu,
+                        yaw>0?"heading_plus90_front_clear":"heading_minus90_rear");
+            Require(SameInputState(original,before),"heading draw changed original State");
+        }
         backend->Flush();
         const auto memoryAfter=mem::Query();
-        Require(upload.allocated==9 && upload.freed==9 && !upload.quarantined &&
+        Require(upload.allocated==11 && upload.freed==11 && !upload.quarantined &&
                 !upload.earlyFree && !upload.badRelease,"kernel upload lease/fence/release invariant failed");
         Require(memoryBefore.contiguous_used==memoryAfter.contiguous_used &&
                 memoryBefore.system_used==memoryAfter.system_used,"upload allocations leaked");
@@ -255,9 +285,10 @@ int main() {
         color.Free(); depth.Free();
         ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext(); DestroyWindow(app::window);
         std::ofstream result("rasterization-result.json");
-        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":9,"fenced_upload_frees":9,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
+        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":11,"fenced_upload_frees":11,"canonical_heading_color_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
         Require(bool(result),"result metadata write failed");
-        std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections, 9 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed, 11 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("ACTUAL_SDK_WARP_RASTERIZATION_PASS color_depth_occlusion_no_depth_write_real_queue_fence_no_assets_no_gameplay");
         return 0;
     } catch (const std::exception& e) {

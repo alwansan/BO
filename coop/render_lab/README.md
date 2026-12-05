@@ -20,7 +20,7 @@ the pinned texture-header decoder, then exercises `PrepareModPlaceholderDraw`
 and `SubmitModPlaceholder` with the actual `ModPlaceholderUploadKernel` and
 `CreateThreadedBackend(CreateBackend())`. The real queue fence must complete
 before upload storage is freed. Instrumentation checks resource busy state,
-nine released header/data pairs and unchanged allocation totals/input State.
+eleven released header/data pairs and unchanged allocation totals/input State.
 
 The full-ticket presentation decoder and batch submitter also receive a
 synthetic four-human facade frame and render three separated peer markers.
@@ -34,6 +34,13 @@ horizontal projection scales place the opposite peer at different readback
 positions. Both views require the opposite peer's color and clear pixels at
 their local self position and an identity-only position. This extends real SDK
 pixel evidence, not concurrent rendering, camera attestation or Android play.
+
+The mod-owned human silhouette tapers its forward face and rotates about its
+feet using the already bounded canonical yaw field. Two additional top-down
+synthetic views hold position constant and reverse heading from +90 to -90 degrees;
+color readback must swap the broad-rear and narrow-front test pixels. This
+uses the same 36-vertex fenced upload per human, not an original actor, actual
+weapon aim, collision or a new network message.
 
 `Backend::Sync` reads back owned color pixels. Assertions check clear color,
 box color, untouched exterior, occlusion by an owned cleared depth plane and

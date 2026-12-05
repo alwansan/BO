@@ -1,4 +1,40 @@
 {
+  "work68ChatCanonicalHeadingMarker": {
+    "date": "2026-12-05",
+    "base": "f4cefad64e249620ec5c4a64ccef8942150ea7cd",
+    "scope": "Production mod-owned visual marker now consumes existing canonical heading; no original actor, gameplay or authority change",
+    "source": [
+      "coop/lobby/java/com/racas/black/coop/RoomSession.java:683-720,774-776",
+      "coop/room_network/room_original_eye_contract.hpp (yaw convention atan2(forwardX,forwardZ))",
+      "coop/room_network/room_mod_human_presentation.hpp (previously ignored decoded body.yaw at geometry preparation)"
+    ],
+    "change": "PrepareModHumanMarkerDraw narrows +Z face to half width, rotates existing 36 vertices around body feet by canonical yaw (0 = +Z, +90 = +X), preserves color, height, local position, state, upload size and fence path. No schema/transport/room/scene/READY change. Host kinematics uses canonical input heading; actual guest aim is not independently established.",
+    "tests": [
+      "test_room_mod_human_render_bridge.cpp: preserve prior translated vertex tests; +90 guest and -90 host on stationary feet, all 36 vertices and peer colors compared; tapered front and unchanged source memory; TWO_ROLE_RENDER_HEADING_PASS",
+      "render_lab.cpp: two top-down synthetic projection readbacks for +90/-90 at same position; expected broad/narrow footprint pixels switch; 30 total color comparisons and 11 allocations/frees, no State mutation/leak; CANONICAL_HEADING_WARP_READBACK_PASS"
+    ],
+    "files": [
+      "coop/room_network/room_mod_human_presentation.hpp",
+      "coop/room_network/test_room_mod_human_render_bridge.cpp",
+      "coop/render_lab/render_lab.cpp",
+      "coop/render_lab/README.md"
+    ],
+    "validation": "Not compiled or executed locally. CI pending; top-down synthetic projection and pixel expectations not verified yet. This is a temporary visual marker, not a new character or weapon aim implementation.",
+    "workflowAudit": "Existing 59 workflow definitions unchanged since 6e8f985; active known asset-free triggers source preflight, Android source units, parallel engine tracks, WARP and isolated UDP. No manual dispatch, owner/private APK or emulator lab.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-mod-render-lab.yml",
+      "black-coop-probe.yml"
+    ],
+    "productionChanged": true,
+    "privateInputsAccessed": false,
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "acceptanceChanged": false,
+    "next": "Check exact heading source and WARP markers, all five CI results, and 30 comparisons/11 leases. On failure isolate verified compile/fixture/readback issue; do not repeat unchanged trials. Do not keep polishing placeholder shape or extend fixtures without an independent gap. Return to original actor/scene and shared action integration with available authorized source; no ARM64/phone acceptance inference."
+  },
   "work68ChatReciprocalWarpReadback": {
     "date": "2026-12-05",
     "base": "9077103bd3e46a1fa688e881cc3250b601ae264f",
@@ -15,7 +51,7 @@
       "coop/render_lab/README.md"
     ],
     "expectedMarker": "RECIPROCAL_ROLE_WARP_READBACK_PASS",
-    "validation": "not compiled or run locally; expected WARP CI pending. Pixel expectations are derived from the synthetic projection geometry; exact pinned shader implementation could not be retrieved directly. Existing WARP CI pins and builds the SDK unchanged except the established disposable software-adapter selection.",
+    "validation": "2/2 success on f4cefad64e249620ec5c4a64ccef8942150ea7cd; WARP run47561607390/job145803913737 exact RECIPROCAL_ROLE_WARP_READBACK_PASS and ACTUAL_SDK_WARP_RASTERIZATION_PASS, all 24 logged actual/expected colors exactly equal, 9 fenced leases per passing marker and assertions; UDP47561607373 success. Sequential synthetic owned views, not Android or original engine.",
     "workflowAudit": "no workflow changes since audited 6e8f985; only render_lab paths and documentation; active existing WARP and UDP triggers; no private owner or Android lab workflow",
     "expectedPushWorkflows": [
       "black-coop-mod-render-lab.yml",

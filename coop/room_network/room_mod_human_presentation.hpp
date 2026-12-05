@@ -73,6 +73,37 @@ inline bool SameModHumanTicket(const ModHumanPresentation &a,
          a.participants == b.participants && a.self == b.self &&
          a.session == b.session;
 }
+// Directional mod-owned silhouette, not a physical actor. Keep feet,
+// height, peer color and the existing 36-vertex upload. Narrow +Z face
+// then rotate: 0 faces +Z and +90 faces +X (original yaw convention).
+// Heading is a canonical presentation value, not proof of real guest aim.
+inline bool PrepareModHumanMarkerDraw(const gpu::State &target,
+                                      const OriginalWorldCameraFrame &camera,
+                                      const ModHumanPresentation::Body &body,
+                                      uint32_t color, ModPlaceholderDraw &out) {
+  if (body.yaw < -18000 || body.yaw > 18000)
+    return false;
+  const float x = float(body.x) / 100.f, y = float(body.y) / 100.f,
+              z = float(body.z) / 100.f;
+  ModPlaceholderDraw candidate;
+  if (!PrepareModPlaceholderDraw(target, camera.view, camera.projection,
+                                 {x, y, z, .45f, 1.7f, .45f, color}, candidate))
+    return false;
+  constexpr double radians = 3.14159265358979323846 / 18000.0;
+  const double angle = double(body.yaw) * radians;
+  const double co = std::cos(angle), si = std::sin(angle);
+  for (auto &v : candidate.vertices) {
+    const double lz = double(v.z) - double(z);
+    const double lx = (double(v.x) - double(x)) * (lz > 0.0 ? .5 : 1.0);
+    v.x = float(double(x) + co * lx + si * lz);
+    v.z = float(double(z) - si * lx + co * lz);
+    if (!std::isfinite(v.x) || !std::isfinite(v.z))
+      return false;
+  }
+  out = std::move(candidate);
+  return true;
+}
+
 // Merely a mod-owned visual marker. It has no original actor, collision,
 // weapons, model resources, AI registration or gameplay readiness semantics.
 template <class IO, class Scope>
@@ -91,10 +122,7 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
     if (b.peer < 1 || b.peer > 4 || b.peer == p.self)
       break;
     ModPlaceholderDraw draw;
-    if (!PrepareModPlaceholderDraw(target, camera.view, camera.projection,
-                                   {float(b.x) / 100.f, float(b.y) / 100.f,
-                                    float(b.z) / 100.f, .45f, 1.7f, .45f,
-                                    colors[b.peer - 1]},
+    if (!PrepareModHumanMarkerDraw(target, camera, b, colors[b.peer - 1],
                                    draw))
       break;
     if (SubmitModPlaceholder(backend, io, draw, scope) !=
