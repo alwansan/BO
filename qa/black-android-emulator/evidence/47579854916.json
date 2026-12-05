@@ -1,0 +1,252 @@
+{
+  "run": 47579854916,
+  "job": 145861593419,
+  "sourceRevision": "9a5a53cadecce41075dba0c1dbe36fd4e3c626f9",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_frame_callback_retirement",
+    "run": "47579854916",
+    "sourceRevision": "9a5a53cadecce41075dba0c1dbe36fd4e3c626f9",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalled": true,
+    "frameCallbackRetirementVerified": true,
+    "delayedControlObserved": true,
+    "freshChainVerified": true,
+    "actualRenderedFramesVerified": false,
+    "fpsVerified": false,
+    "gameSchedulerTested": false,
+    "windowPresentationVerified": false,
+    "rawFrameTimestampsRetained": false,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 87,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "application": {
+      "outcome": "pass",
+      "identityVerified": true,
+      "mainThreadOnly": true,
+      "sameChoreographer": true,
+      "callbackError": false,
+      "postedA": true,
+      "postedOld": true,
+      "postedControl": true,
+      "removedOld": true,
+      "postedB": true,
+      "postedFinal": true,
+      "cleanupReturned": true,
+      "reachedFinal": true,
+      "aCount": 1,
+      "bCount": 1,
+      "controlCount": 1,
+      "finalCount": 1,
+      "oldCount": 0,
+      "unexpected": 0,
+      "delayMs": 500,
+      "quietTargetMs": 300,
+      "delayedPostMs": 0,
+      "removedMs": 0,
+      "finalPostMs": 517,
+      "finalArrivalMs": 1035,
+      "quietMs": 319,
+      "events": [
+        {
+          "label": "A",
+          "frameDeltaNs": 0,
+          "uptimeDeltaMs": 0
+        },
+        {
+          "label": "B1",
+          "frameDeltaNs": 16666666,
+          "uptimeDeltaMs": 17
+        },
+        {
+          "label": "control",
+          "frameDeltaNs": 516666646,
+          "uptimeDeltaMs": 517
+        },
+        {
+          "label": "B2",
+          "frameDeltaNs": 1033333292,
+          "uptimeDeltaMs": 1035
+        }
+      ]
+    },
+    "instrumentationResultCode": -1,
+    "outcome": "main_looper_delayed_frame_callback_removed_control_and_fresh_chain_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 43,
+    "matchedDelayedControlRequired": true,
+    "cancellationBeforeDueRequired": true,
+    "eitherControlB1OrderingAccepted": true,
+    "lateOldCallbackRejected": true,
+    "partialNotPromoted": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}
