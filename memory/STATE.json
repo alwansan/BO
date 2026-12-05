@@ -1,4 +1,33 @@
 {
+  "work68ChatObjectiveCaptureContinuity": {
+    "date": "2026-12-06",
+    "base": "cc3fd28d3ed1b28fbe4be55e776c063a9a02edb0",
+    "previousValidation": {
+      "sourcePreflight": 47570160419,
+      "steps": "40/40 success",
+      "androidSource": 47570160372,
+      "udp": 47570160375,
+      "marker": "OBJECTIVE_OPTIONAL_SOURCE_ROOM_CONTINUES_PASS"
+    },
+    "scope": "Source-only test distinguishing loss before network sampling from latest-only TLS publication; no production or acceptance changes.",
+    "source": [
+      "coop/room_network/room_original_eye_witness.hpp:327-330,404-416",
+      "coop/room_network/room_original_objective_source.hpp:68-98,111-153"
+    ],
+    "finding": "Original objective publication is gated by the scene sample interval of 1000 ms; intermediate states can be missed before transport. No live missed transition measured; historical writer evidence does not establish complete source coverage.",
+    "test": "Capture independent synthetic table states for row 0 activation then completion and row 1 activation; each adjacent selection succeeds, skipped intermediate or multiple changed rows rejected. ORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS. No engine, TLS, mutation of production memory or acceptance change.",
+    "validation": "Not run locally; CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify marker and CI; only pursue independently supported original capture evidence, no widening writer or repeating resolved synthetic tests."
+  },
   "work68ChatOptionalObjectiveSourceAvailability": {
     "date": "2026-12-05",
     "base": "920e8e6945ecc6d6ac9fc7487df76630167b6386",

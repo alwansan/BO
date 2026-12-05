@@ -1,3 +1,13 @@
+## Chat Work68 — فصل فجوة التقاط انتقالات الأهداف عن TLS، 2026-12-06
+
+على `cc3fd28d3ed1b28fbe4be55e776c063a9a02edb0` اكتملت CI 3/3: preflight47570160419/job145830911929 (40/40 steps؛ 11+4 source tests، 16+8 diagnostics، ROOM_NET_STAGE_PASS وROOM_NET_JAVA_PASS وOBJECTIVE_OPTIONAL_SOURCE_ROOM_CONTINUES_PASS)، Android source47570160372، UDP47570160375. التصحيح السابق اقتصر على room_network_prepare_checks.py (+5/-1)، لا سلوك أو قبول.
+
+قيد أسبق من النقل: room_original_eye_witness.hpp:327–330 يحدد sampleScene كل 1000ms (مع شروطه وإعادة ضبط الوقت)، و404–416 ينشر قيم الأهداف فقط عند نفس العينة وsignedHostEpoch>0. لا يثبت هذا فقدًا حيًا، لكنه لا يضمن التقاط الحالة الوسيطة قبل TLS. Work35/41/48 دليل تاريخي على كتّاب أصليين مختلفين وتهيئة منفصلة؛ لا إعادة تشغيل خاص ولا ادعاء تغطية كل الكتّاب.
+
+أضفنا اختبارًا في test_room_original_objective_source.cpp فقط: جدول اصطناعي صالح، التقاط مستقل للحالات 0→1→3 لصف ثم تفعيل صف ثانٍ، قبول كل انتقال منفرد بالمنتقي الحالي، رفض اللقطة المجمعة بعد تخطي حالة أو تغير صفين قبل أي نقل. العلامة ORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS؛ ليست قياس توقيت محرك أو نقل أو تطبيق فعلي. لا تعديل إنتاج/READY/COMMIT/كاتب أو شروط قبول. لم يُشغّل محليًا؛ تحقق العلامة وCI ثم افحص دليل التقاط أصلي إيجابي دون توسيع الكاتب. المشغلات المدققة لم تتغير منذ 6e8f985؛ متوقع preflight وAndroid source units وparallel وUDP. لا مسار خاص أو ملفات مالك أو مفاتيح أو مختبر. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — إبقاء الغرفة متصلة عند غياب جدول الأهداف الاختياري، 2026-12-05
 
 على `920e8e6945ecc6d6ac9fc7487df76630167b6386` اكتملت CI 5/5: preflight47562539383/job145806890550 أثبت TWO_ROLE_RENDER_HEADING_PASS واختبار الحركة، WARP47562539410/job145806890715 أثبت CANONICAL_HEADING_WARP_READBACK_PASS و30/30 مطابقة ألوان حرفية و11 تخصيصًا/تحريرًا، Android source47562539382 وparallel47562539378 وUDP47562539384 ناجحة. لا محرك Android أصلي، أُغلق تحسين المجسم المؤقت.

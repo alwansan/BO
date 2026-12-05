@@ -101,6 +101,46 @@ int main() {
     memory.Write32(descriptors + 0x14, 2);
     assert(!SelectOriginalSimpleObjectiveCompletion(memory, table, records, completed, plan));
 
+    // Source sampling can omit a legitimate intermediate state even before
+    // any transport or guest application. Capture each ordinary synthetic
+    // table state independently; do not relax the one-transition selector.
+    {
+        ObjectiveMemory progression = memory;
+        progression.Write32(descriptors + 0x14, 1);
+        progression.Write32(rows + 8, 0);
+        progression.Write32(rows + 20, 0);
+        std::vector<uint8_t> initial, activated, completedFirst, activatedSecond;
+        assert(CaptureOriginalObjectiveRecords(progression, world, 1, 1, initial));
+        progression.Write32(rows + 8, 1);
+        assert(CaptureOriginalObjectiveRecords(progression, world, 1, 1, activated));
+        progression.Write32(rows + 8, 3);
+        assert(CaptureOriginalObjectiveRecords(progression, world, 1, 1, completedFirst));
+        progression.Write32(rows + 20, 1);
+        assert(CaptureOriginalObjectiveRecords(progression, world, 1, 1, activatedSecond));
+
+        blackcoop::objective_source::Table progressionTable{};
+        assert(blackcoop::objective_source::ReadTable(progression, world, 1, 1, progressionTable));
+        blackcoop::OriginalObjectiveActivation step{};
+        assert(SelectOriginalObjectiveActivation(initial, activated, step));
+        assert(step.ordinal == 0);
+        assert(SelectOriginalSimpleObjectiveCompletion(
+            progression, progressionTable, activated, completedFirst, step));
+        assert(step.ordinal == 0);
+        assert(SelectOriginalObjectiveActivation(completedFirst, activatedSecond, step));
+        assert(step.ordinal == 1);
+
+        // A skipped capture is not a single authorized change. No writer
+        // runs in this fixture, and rejected selections keep the prior plan.
+        assert(!SelectOriginalObjectiveActivation(initial, completedFirst, step));
+        assert(!SelectOriginalSimpleObjectiveCompletion(
+            progression, progressionTable, initial, completedFirst, step));
+        assert(!SelectOriginalObjectiveActivation(activated, activatedSecond, step));
+        assert(!SelectOriginalSimpleObjectiveCompletion(
+            progression, progressionTable, activated, activatedSecond, step));
+        assert(step.ordinal == 1);
+        std::cout << "ORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS: ordered synthetic source samples; skipped states rejected; NO_ENGINE_OR_TLS\n";
+    }
+
     assert(!CaptureOriginalObjectiveRecords(memory, world, 1, 0, records));
     memory.Write32(rows + 12, descriptors);
     assert(!CaptureOriginalObjectiveRecords(memory, world, 1, 1, records));
