@@ -1,4 +1,32 @@
 {
+  "work68ChatObjectiveRoleDiagnostics": {
+    "date": "2026-12-06",
+    "base": "cf830590d82ae22088c9b8fe72ebfb182118adc2",
+    "previousValidation": {
+      "preflight": 47572015059,
+      "androidSource": 47572015224,
+      "parallel": 47572015058,
+      "udp": 47572015109,
+      "marker": "ORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS"
+    },
+    "scope": "Read-only existing role-specific objective transport and native readback journal diagnostics, no production or acceptance change.",
+    "source": [
+      "coop/lobby/java/com/racas/black/coop/RoomTls.java:538,848,1058-1062",
+      "coop/lobby/android/com/racas/black/coop/RoomDiagnostics.java:103-106",
+      "coop/lobby/android/com/racas/black/coop/RoomAppRooms.java:12"
+    ],
+    "boundary": "Android staging currently polls before local-player update; no linked original objective writer observer established in the permitted pinned open source. Historical Windows observer is not Android proof. No private runtime or assets.",
+    "change": "Add fixed host/guest objective diagnostic names to same scoped journal delta; ignore other role's objective codes; never infer chronology, same ticket, checklist or acceptance. Two synthetic parser tests cover role isolation, readback success/failure, missing source, anchoring, privacy and existing fail-closed conditions.",
+    "validation": "Not run locally; CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-arm64-runtime.yml",
+      "black-coop-probe.yml"
+    ],
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify CI and parser; avoid repeated diagnostics, proceed with independent source-backed gap while original writer linkage unavailable."
+  },
   "work68ChatObjectiveCaptureContinuity": {
     "date": "2026-12-06",
     "base": "cc3fd28d3ed1b28fbe4be55e776c063a9a02edb0",

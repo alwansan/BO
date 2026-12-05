@@ -1,3 +1,13 @@
+## Chat Work68 — فصل دليل نقل الأهداف عن القراءة الأصلية في ملخص الطرفين، 2026-12-06
+
+على `cf830590d82ae22088c9b8fe72ebfb182118adc2` اكتملت CI 4/4: preflight47572015059/job145836769053 وAndroid source47572015224 وparallel47572015058 وUDP47572015109. ظهرت ORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS؛ لا إعادة للاختبار المحسوم.
+
+نقطة الالتقاط الأصلية ما زالت غير مؤهلة: prepare_room_network.py:643–659 يراقب اللاعب قبل تحديثه، وroom_original_eye_witness.hpp:67–107,327–330,404–416 تربط النشر بقبول العين والجسم والاتجاه والعينة 1000ms. room_original_post_frame_witness.hpp:478–490 يطبق لدى الضيف بعد إطار العالم. Work35/41 أثبتا رصد كاتبين في Windows تاريخيًا؛ لم نجد ربط لفافتهما بإعداد Android الحالي أو في config/game.toml وملفات اللعبة المصدرية المثبتة المقروءة من مرجع Android المفتوح. لا تعني صلاحية ترجمة وحدات Android وجود الربط الفعلي أو تغطية كل الانتقالات. لا نسخ ملفات خاصة أو تنفيذ الكاتب أو نقل النشر إلى نهاية الإطار.
+
+خطوة تشخيص مستقلة: RoomTls.java:538,848,1058–1062 وRoomDiagnostics.java:103–106 تصدر أصلًا تسع علامات ثابتة للنقل، غياب المصدر والقراءة اللاحقة. scene_gap_summary.py يضيفها فقط إلى diagnostics لكل دور من نفس journal delta؛ لا استنتاج تسلسل أو مطابقة تذكرة/صف بين الطرفين، ولا إدخالها في checklist أو قبول العالم. اختباران parser جديدان لفصل الأدوار والمرساة والخصوصية والحواجز القائمة. لا تعديل إنتاج أو شروط قبول أو قراءات جديدة أو تشغيل خاص. الاختبارات لم تُشغّل محليًا؛ workflow audit لم يتغير منذ 6e8f985، المتوقع preflight وAndroid JNI synthetic (x86_64 native bridge، ليس ARM64 أصليًا) وUDP. الهاتفان NOT_READY. التالي تحقق CI ثم انتقل إلى فجوة مستقلة بدل تكرار سلسلة الرصد دون دليل جديد على نقطة الالتقاط الأصلية.
+
+---
+
 ## Chat Work68 — فصل فجوة التقاط انتقالات الأهداف عن TLS، 2026-12-06
 
 على `cc3fd28d3ed1b28fbe4be55e776c063a9a02edb0` اكتملت CI 3/3: preflight47570160419/job145830911929 (40/40 steps؛ 11+4 source tests، 16+8 diagnostics، ROOM_NET_STAGE_PASS وROOM_NET_JAVA_PASS وOBJECTIVE_OPTIONAL_SOURCE_ROOM_CONTINUES_PASS)، Android source47570160372، UDP47570160375. التصحيح السابق اقتصر على room_network_prepare_checks.py (+5/-1)، لا سلوك أو قبول.

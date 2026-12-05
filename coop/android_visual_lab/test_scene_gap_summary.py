@@ -164,6 +164,59 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(report(a, marker + b"_UNKNOWN")["status"],
                          "no_story_marker_observed")
 
+    def test_objective_diagnostics_are_role_specific_and_not_acceptance(self):
+        def journal(*codes, identity=ID):
+            return Snapshot(identity, (), tuple(
+                b"1795000000000 " + code for code in codes))
+        old = b"OBJECTIVE_GUEST_SOURCE_UNAVAILABLE_AT_READY"
+        base = (old, b"JOIN_CONNECTED")
+        before = journal(*base)
+        host = journal(*base, b"OBJECTIVE_HOST_FIRST_PART_SENT",
+                       b"OBJECTIVE_GUEST_COMPLETED")
+        guest = journal(*base, b"OBJECTIVE_GUEST_STARTED",
+                        b"OBJECTIVE_GUEST_COMPLETED",
+                        b"OBJECTIVE_GUEST_REJECTED",
+                        b"ORIGINAL_GUEST_OBJECTIVE_ACTIVATION_READBACK_VERIFIED",
+                        b"ORIGINAL_GUEST_SIMPLE_OBJECTIVE_COMPLETION_READBACK_FAILED",
+                        b"OBJECTIVE_HOST_FIRST_PART_SENT")
+        report = summarize_story_pair(before, host, before, guest)
+        self.assertEqual(report["host"]["diagnostics"], ["objective-first-part-sent"])
+        self.assertEqual(report["guest"]["diagnostics"], [
+            "objective-assembly-started", "objective-assembly-completed",
+            "objective-assembly-rejected", "objective-activation-readback-verified",
+            "objective-completion-readback-failed"])
+        for role in ("host", "guest"):
+            self.assertEqual(report[role]["observedChecklist"], [])
+            self.assertIsNone(report[role]["furthestChecklistEvidence"])
+            self.assertFalse(report[role]["absenceProvesFailure"])
+        self.assertFalse(report["shared_gameplay_verified"])
+        self.assertNotIn("1795000000000", json.dumps(report))
+        self.assertNotIn("11111111-2222", json.dumps(report))
+
+    def test_objective_diagnostics_keep_existing_interval_guards(self):
+        a = b"1795000000000 JOIN_CONNECTED"
+        marker = b"1795000000001 OBJECTIVE_GUEST_SOURCE_UNAVAILABLE_AT_READY"
+        before = Snapshot(ID, (), (a,))
+        def report(*rows, identity=ID):
+            return summarize_story_interval(before, Snapshot(identity, (), rows), "guest")
+        other = (b"1795000000002 ORIGINAL_GUEST_OBJECTIVE_ACTIVATION_READBACK_FAILED",
+                 b"1795000000003 ORIGINAL_GUEST_SIMPLE_OBJECTIVE_COMPLETION_READBACK_VERIFIED")
+        self.assertEqual(report(a, marker, *other)["diagnostics"], [
+            "objective-source-unavailable", "objective-activation-readback-failed",
+            "objective-completion-readback-verified"])
+        for after, status in (
+                ((marker,), "anchor_unavailable"),
+                ((a, a, marker), "anchor_unavailable"),
+                ((a, marker, b"1795000000002 STORY_GUEST_ABORTED"), "reset_or_multiple_attempts"),
+                ((a, marker, b"1795000000002 ROOM_LOG_EVENTS_DROPPED"), "events_dropped"),
+                ((a, marker, b"1795000000002 STORY_HOST_COMMITTED"), "mixed_role_markers"),
+                ((a, marker + b" private"), "invalid_journal")):
+            self.assertEqual(report(*after), {"status": status})
+        self.assertEqual(report(a, marker, identity=(b"999", ID[1], ID[2])),
+                         {"status": "process_changed"})
+        self.assertEqual(report(a, marker + b"_UNKNOWN")["status"],
+                         "no_story_marker_observed")
+
     def test_gate_masks_are_role_specific_and_anchor_bounded(self):
         earlier = row(0, b"OriginalSceneGate mask=8191")
         before = snap(earlier, self.anchor)

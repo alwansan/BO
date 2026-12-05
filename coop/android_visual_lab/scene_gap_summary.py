@@ -237,6 +237,25 @@ STORY_DIAGNOSTICS = (
 )
 
 
+# Existing value-channel and native readback events, scoped by room role.
+# Presence does not correlate a sequence across peers or prove gameplay.
+OBJECTIVE_DIAGNOSTICS = {
+    "host": (
+        ("objective-first-part-sent", b"OBJECTIVE_HOST_FIRST_PART_SENT"),
+    ),
+    "guest": (
+        ("objective-source-unavailable", b"OBJECTIVE_GUEST_SOURCE_UNAVAILABLE_AT_READY"),
+        ("objective-assembly-started", b"OBJECTIVE_GUEST_STARTED"),
+        ("objective-assembly-completed", b"OBJECTIVE_GUEST_COMPLETED"),
+        ("objective-assembly-rejected", b"OBJECTIVE_GUEST_REJECTED"),
+        ("objective-activation-readback-verified", b"ORIGINAL_GUEST_OBJECTIVE_ACTIVATION_READBACK_VERIFIED"),
+        ("objective-activation-readback-failed", b"ORIGINAL_GUEST_OBJECTIVE_ACTIVATION_READBACK_FAILED"),
+        ("objective-completion-readback-verified", b"ORIGINAL_GUEST_SIMPLE_OBJECTIVE_COMPLETION_READBACK_VERIFIED"),
+        ("objective-completion-readback-failed", b"ORIGINAL_GUEST_SIMPLE_OBJECTIVE_COMPLETION_READBACK_FAILED"),
+    ),
+}
+
+
 def summarize_story_interval(before, after, role):
     # Never borrow the other endpoint's journal or infer missing READY from
     # absence. The pre-Start anchor bounds observation, not event timestamps.
@@ -264,7 +283,8 @@ def summarize_story_interval(before, after, role):
            if name != "local-scene-qualified"):
         return {"status": "mixed_role_markers"}
     observed = [name for name, code in steps if code in codes]
-    diagnostics = [name for name, code in STORY_DIAGNOSTICS if code in codes]
+    diagnostics = [name for name, code in (*STORY_DIAGNOSTICS, *OBJECTIVE_DIAGNOSTICS[role])
+                   if code in codes]
     return {
         "status": "observed" if observed or diagnostics else "no_story_marker_observed",
         "observedChecklist": observed,
