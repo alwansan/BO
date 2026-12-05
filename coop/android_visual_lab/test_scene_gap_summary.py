@@ -111,6 +111,58 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(report(a, prep + b" private")["status"], "invalid_journal")
         self.assertEqual(report(a)["status"], "no_story_marker_observed")
 
+    def test_render_submission_is_role_specific_not_commit_or_visibility(self):
+        marker = b"ORIGINAL_REMOTE_HUMAN_MARKER_RENDER_SUBMITTED"
+        def journal(*codes, identity=ID):
+            return Snapshot(identity, (), tuple(
+                b"1795000000000 " + code for code in codes))
+        base = (marker, b"JOIN_CONNECTED")
+        before = journal(*base)
+        host = journal(*base, b"STORY_HOST_PREPARED",
+                       b"STORY_HOST_COMMITTED", marker)
+        guest = journal(*base, b"STORY_GUEST_PREPARED",
+                        b"STORY_GUEST_COMMITTED")
+        result = summarize_story_pair(before, host, before, guest)
+        self.assertIn("remote-human-render-submitted", result["host"]["diagnostics"])
+        self.assertNotIn("remote-human-render-submitted", result["guest"]["diagnostics"])
+        self.assertEqual(result["host"]["furthestChecklistEvidence"], "commit")
+        self.assertEqual(result["guest"]["furthestChecklistEvidence"], "commit")
+        self.assertEqual(result["host"]["firstUnobserved"], "local-scene-qualified")
+        self.assertFalse(result["guest"]["absenceProvesFailure"])
+        self.assertFalse(result["shared_gameplay_verified"])
+        # A marker alone does not establish any unobserved story milestone.
+        guest_only_marker = journal(*base, marker)
+        result = summarize_story_pair(before, host, before, guest_only_marker)
+        self.assertEqual(result["guest"]["observedChecklist"], [])
+        self.assertIsNone(result["guest"]["furthestChecklistEvidence"])
+        self.assertEqual(result["guest"]["firstUnobserved"], "prepare")
+        self.assertIn("remote-human-render-submitted", result["guest"]["diagnostics"])
+        self.assertFalse(result["shared_gameplay_verified"])
+        self.assertNotIn("1795000000000", json.dumps(result))
+        self.assertNotIn("11111111-2222", json.dumps(result))
+
+    def test_render_submission_does_not_survive_invalid_story_interval(self):
+        a = b"1795000000000 JOIN_CONNECTED"
+        marker = b"1795000000001 ORIGINAL_REMOTE_HUMAN_MARKER_RENDER_SUBMITTED"
+        before = Snapshot(ID, (), (a,))
+        def report(*rows, identity=ID):
+            return summarize_story_interval(before, Snapshot(identity, (), rows), "host")
+        for after, status in (
+                ((marker,), "anchor_unavailable"),
+                ((a, a, marker), "anchor_unavailable"),
+                ((a, marker, b"1795000000002 STORY_HOST_ABORTED"),
+                 "reset_or_multiple_attempts"),
+                ((a, marker, b"1795000000002 ROOM_LOG_EVENTS_DROPPED"),
+                 "events_dropped"),
+                ((a, marker, b"1795000000002 STORY_GUEST_COMMITTED"),
+                 "mixed_role_markers"),
+                ((a, marker + b" private"), "invalid_journal")):
+            self.assertEqual(report(*after), {"status": status})
+        self.assertEqual(report(a, marker, identity=(b"999", ID[1], ID[2])),
+                         {"status": "process_changed"})
+        self.assertEqual(report(a, marker + b"_UNKNOWN")["status"],
+                         "no_story_marker_observed")
+
     def test_optional_journal_read_inside_identity_bracket(self):
         calls = []
         journal = b"1795000000000 JOIN_CONNECTED\n"

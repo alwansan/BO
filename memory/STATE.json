@@ -1,4 +1,44 @@
 {
+  "work68ChatPairedRenderObservation": {
+    "date": "2026-12-05",
+    "base": "7e0288f986a184420f975c7a2c227cdfc8604cca",
+    "scope": "Read-only Work66 reference and independent source diagnostic extension; no owner runtime or asset access",
+    "historicalRun": 46247006864,
+    "historicalJob": 141296309735,
+    "historicalSafeAggregate": {
+      "room_joined": true,
+      "host_start_pressed": true,
+      "both_native_images_opened": true,
+      "host_commit_witnessed_both_devices": false,
+      "world_contract_preflight": "not_ready",
+      "shared_gameplay_verified": false
+    },
+    "historicalGap": "both devices reason1/bucket4, observation gap >1s; no attribution to observer or engine from aggregate",
+    "source": [
+      "coop/room_network/room_mod_human_render_bridge.inc:57-63",
+      "coop/room_network/room_mod_human_presentation.hpp:89-105",
+      "coop/lobby/android/com/racas/black/coop/RoomDiagnostics.java:114",
+      "coop/android_visual_lab/scene_gap_summary.py:135-203",
+      "coop/android_visual_lab/dual_runner.py:279-286"
+    ],
+    "diagnostic": "remote-human-render-submitted, existing native event 2145, per-role anchored journal diagnostic only; at least one completed marker draw/fence; no pixels, actual actor, same ticket or event ordering inferred",
+    "newTests": [
+      "test_render_submission_is_role_specific_not_commit_or_visibility",
+      "test_render_submission_does_not_survive_invalid_story_interval"
+    ],
+    "validation": "source reviewed; local tests not run; CI pending verification",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-arm64-runtime.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "59 prior audited triggers unchanged since 6e8f985; only existing source/preflight and synthetic Android smoke (no owner assets) match",
+    "ownerAssetsAccessed": false,
+    "privateRuntimeDispatched": false,
+    "acceptanceChanged": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify the two new parser tests, source preflight and synthetic Android smoke. If native ARM64 remains unavailable, continue independent source gaps toward original scene/reciprocal visual evidence, not repeated private runtime or closed movement fixtures. Do not equate x86_64 native bridge smoke or render-submission event with original Android gameplay."
+  },
   "work67ChatSyntheticMovementClosure": {
     "date": "2026-12-05",
     "verifiedHead": "28e0fcedf89fc5e0447147ba8633179b9ed5b8f4",

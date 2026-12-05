@@ -1,3 +1,13 @@
+## Chat Work68 — حد إرسال مجسم الطرف المقابل في تشخيص الزوج، 2026-12-05
+
+توجيه المالك: تعذر ARM64 لا يوقف مسار العمل؛ اختر فحصًا مستقلاً مفيدًا بالمتاح، بلا إعادة تشغيل خاص أو نقل مدخلات/مفاتيح، ولا مساواة x86_64 بقبول الهاتفين. الأساس `7e0288f986a184420f975c7a2c227cdfc8604cca`. قرئ [job Work66 141296309735](https://github.com/alwansan/BO/actions/runs/46247006864/job/141296309735) كمرجع فقط؛ الحقول الآمنة المطبوعة room_joined=true وhost_start_pressed=true وboth_native_images_opened=true وhost_commit_witnessed_both_devices=false وworld_contract_preflight=not_ready وshared_gameplay_verified=false. لا artifact مشفر أو تشغيل جديد. دليل WORK66_FINAL_MEASURED_BLOCKERS: reason1/bucket4 للطرفين (>1 ثانية بين المشاهدات)، لا حسم observer vs engine، ولا نفي فردي لكل READY/COMMIT من AND.
+
+المصدر الحالي: room_mod_human_render_bridge.inc:57–63 يرسل 2145 مرة لكل episode بعد submitted>0؛ room_mod_human_presentation.hpp:89–105 يحصي اكتمال مجسم واحد أو أكثر، RoomDiagnostics.java:114 يسجل ORIGINAL_REMOTE_HUMAN_MARKER_RENDER_SUBMITTED. ملخص story_progress في scene_gap_summary.py لم يذكره، رغم استخدام dual_runner للملخص نفسه. أضفناه كـdiagnostic ثابت باسم remote-human-render-submitted لكل دور داخل نفس journal delta المربوط بالعملية والـanchor؛ لا تغيير checklist أو شروط قبول أو timestamps أو قراءات أو JNI أو الرسم. اختباران جديدان لفصل الدورين، عدم استنتاج COMMIT أو visibility من marker، تجاهل ما قبل anchor، رفض reset/restart/drop/mixed/invalid؛ shared_gameplay_verified يبقى false. لا إثبات pixel أو أن الحدثان لنفس التذكرة أو اللحظة، ولا فشل من غياب marker. لا تعديل إنتاج.
+
+الفحوص الجديدة لم تُشغّل محليًا. المتوقع من الفرق بعد تدقيق 59 workflow غير متغيرة: source preflight وUDP وAndroid ARM64 JNI smoke الاصطناعي الذي يستخدم صورة Google APIs x86_64 وAPK اختبارية بلا أصول اللعبة. لا dispatch يدوي للمسار الخاص أو APK/ISO المالك أو فرع المختبر. التالي تحقق الاختبارين ثم تابع فجوة مصدرية مستقلة عند استمرار غياب ARM64؛ لا تعِد سلسلة الحركة المغلقة ولا تغيّر قبول الهاتفين.
+
+---
+
 ## Chat Work67 — إغلاق سلسلة الحركة الاصطناعية وحاجز التشغيل، 2026-12-05
 
 تحققت CI الأربع على `28e0fcedf89fc5e0447147ba8633179b9ed5b8f4`: [source preflight 47550734551](https://github.com/alwansan/BO/actions/runs/47550734551)، [Android source 47550734566](https://github.com/alwansan/BO/actions/runs/47550734566)، [parallel 47550734521](https://github.com/alwansan/BO/actions/runs/47550734521)، [UDP 47550734502](https://github.com/alwansan/BO/actions/runs/47550734502). ظهرت `TWO_ROLE_RENDER_VERTEX_MOTION_PASS` و`MOD_HUMAN_NATIVE_BRIDGE_PASS` في job145769593404. سلسلة المشهد المحلي + حركة الدورين عبر TLS + إزاحة رؤوس المجسم في backend الاختباري مغلقة كمصدر/fixture فقط. لا تكرار بلا نقص مستقل، ولا استنتاج لعب مشترك أو GPU حي.

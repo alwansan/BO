@@ -162,6 +162,9 @@ STORY_DIAGNOSTICS = (
     ("stage-identity-cached", b"ORIGINAL_CORE_STREAM_STAGE_IDENTITY_CACHED_NOT_SCENE_READY"),
     ("guest-ready-queue-full", b"STORY_GUEST_READY_QUEUE_FULL"),
     ("guest-ready-send-failed", b"STORY_GUEST_READY_SEND_FAILED"),
+    # Native 2145: at least one remote marker completed its draw/fence path.
+    # Episode-deduplicated; not a pixel witness, chronology or ticket match.
+    ("remote-human-render-submitted", b"ORIGINAL_REMOTE_HUMAN_MARKER_RENDER_SUBMITTED"),
 )
 
 
