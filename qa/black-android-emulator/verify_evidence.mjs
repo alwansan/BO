@@ -77,4 +77,108 @@ for(const mutate of [
  let rejected=false;try{verifyEvidence(copied)}catch{rejected=true}
  if(!rejected)throw Error("negative control unexpectedly passed");negatives++;
 }
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives},null,2));
+// Batch 10b: check archived consistency, not fresh execution or cryptographic provenance.
+function verifyArchivedWlan(record) {
+  const require=(condition,message)=>{if(!condition)throw Error("WLAN: "+message)};
+  const sha="e7ae5ba3a4fb135fbecccb2117c6a91893e2f6e2";
+  const a=record.aggregate, m=a.orderMatrix, phases=m.phases, legacy=a.legacy;
+  require(record.run===46672207660&&record.job===142730193997&&record.sourceRevision===sha&&
+    a.schema===1&&a.evidenceKind==="owned_same_runner_udp_wlan0"&&a.run==="46672207660"&&a.sourceRevision===sha,"archive identifiers");
+  require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified"].every(k=>a[k]===false),"scope");
+  const v=a.provisionedVersionDiagnostic, lp=v.libpulseCheck;
+  require(a.emulatorVersion==="37.3.10"&&a.versionAtLeast36_5===true&&a.runtimeVersionCommandSucceeded===true&&a.accelerationUsable===true&&
+    v.runtimeBannerVersion===a.emulatorVersion&&v.versionExitCode===0&&a.libpulseRepair.attempted===true&&a.libpulseRepair.installAttempted===true&&a.libpulseRepair.verified===true&&
+    lp.before.status==="missing"&&lp.after.status==="resolved"&&lp.aptUpdateExitCode===0&&lp.aptInstallExitCode===0,"runtime and bounded repair");
+  const slots=["a","b"], directions=["aToB","bToA"];
+  const strictRoute=r=>r?.exitCode===0&&r.destinationMatches===true&&r.sourceMatches===true&&
+    r.interface==="wlan0"&&r.gatewayPresent===false&&r.direct===true&&r.outcome==="direct_wlan";
+  const pairRoutes=r=>slots.every(k=>strictRoute(r?.[k]));
+  require(m.fixedDeviceSlots===true&&m.sameBootPolicy===true&&m.roleProjectionOnly===true&&
+    m.completedBothOrders===true&&m.maxSharedPacketPhases===1&&phases.length===2,"order matrix");
+  function boot(p,order,mode){
+    require(p.mode===mode&&p.launchOrder.join(",")===order&&p.bootReadyOrder.join(",")===order&&
+      p.bootedBoth===true&&p.bootRuntimeVersionConfirmed===true&&p.logicalRolesAssignedBeforeSnapshots===false&&
+      slots.every(k=>p.devices[k].abi==="x86_64"&&p.devices[k].kernel==="x86_64"&&p.bootRuntimeVersions[k]===a.emulatorVersion),"boot and role boundary");
+    require(p.noPortMappingsBefore===true&&p.noPortMappingsAfter===true,"forwarding boundary");
+  }
+  boot(phases[0],"a,b","shared");boot(phases[1],"b,a","shared");boot(legacy,"a,b","legacy");
+  require([phases[1],legacy].every(p=>JSON.stringify(p.deviceSlots)===JSON.stringify(phases[0].deviceSlots)),"fixed slot identity");
+  function observations(p){
+    const o=p.readinessObservation, s=o.samples;
+    const snapshots=[p.preRoleSnapshots.initial,p.preRoleSnapshots.settled,...p.preRoleSnapshots.additional];
+    require(o.policy==="two_consecutive_complete_stable_route_and_wifi_observations"&&o.sampleIntervalSeconds===6&&
+      o.windowStartBudgetSeconds===60&&o.maxAdditionalSamples===5&&s.length===snapshots.length&&s.length>=2&&s.length<=7,"bounded observation shape");
+    for(let i=0;i<s.length;i++){
+      const item=s[i],snap=snapshots[i],prev=s[i-1];
+      require(item.label===(i===0?"initial":i===1?"settled":"additional_"+(i-1))&&Number.isSafeInteger(item.elapsedMs)&&
+        item.elapsedMs>=0&&(!prev||item.elapsedMs>prev.elapsedMs),"observation order");
+      const complete=snap.bothOwnedWlanAddressesPresent===true&&snap.distinctOwnedWlanAddresses===true&&
+        snap.addressesUnchangedWithinSnapshot===true&&snap.bothDirectWlanRoutes===true&&pairRoutes(snap.routeDiagnostics)&&
+        slots.every(k=>snap.devices[k].ownedWlanAddressPresent===true&&snap.devices[k].wifiConnection==="enabled_connected");
+      require(item.completeReadiness===complete,"snapshot completeness");
+      require(i===0?item.sameAddressesAsPrevious===null:typeof item.sameAddressesAsPrevious==="boolean","address equality evidence");
+      const stable=i>0&&prev.completeReadiness===true&&item.completeReadiness===true&&item.sameAddressesAsPrevious===true;
+      require(item.stableCompletePair===stable,"stable observation");
+      require(!stable||i===s.length-1,"no samples after stable pair");
+    }
+    const stable=s.at(-1).stableCompletePair;
+    require(o.stableCompletePairVerified===stable&&p.addressStability===stable,"readiness summary");
+    return {samples:s,snapshots,stable};
+  }
+  const first=observations(phases[0]),second=observations(phases[1]),control=observations(legacy);
+  require(first.stable&&second.stable&&phases.every(p=>p.bothOwnedWlanAddressesPresent===true&&
+    p.distinctOwnedWlanAddresses===true&&p.bothDirectWlanRoutes===true&&pairRoutes(p.routeDiagnostics)),"two stable shared orders");
+  require(m.sharedPacketPhasesAttempted===1&&phases[0].directPacketsAttempted===true&&phases[0].bothDirectionsPassed===true&&
+    phases[1].directPacketsAttempted===false&&phases[1].bothDirectionsPassed===false&&phases[1].directions===undefined&&phases[1].packetAdmissionRoutes===undefined,"one packet phase");
+  require(Object.keys(phases[0].directions).length===2&&Object.keys(phases[0].packetAdmissionRoutes).length===2,"direction set");
+  for(const k of directions){
+    const d=phases[0].directions[k];
+    require(pairRoutes(phases[0].packetAdmissionRoutes[k]),"packet admission route");
+    require(d.passed===true&&d.zeroPeerPacketsObserved===false&&["client","server"].every(side=>{
+      const x=d[side];return x.sent===4&&x.validReceived===4&&x.invalidReceived===0&&x.sequenceMask===15&&x.ioErrors===0;
+    }),"packet counts");
+  }
+  require(legacy.directPacketsAttempted===false&&legacy.bothDirectionsPassed===false&&legacy.directions===undefined&&
+    legacy.packetAdmissionRoutes===undefined&&!control.stable&&control.samples.length===7&&
+    control.snapshots.every(s=>s.distinctOwnedWlanAddresses===false)&&legacy.distinctOwnedWlanAddresses===false&&
+    legacy.bothOwnedWlanAddressesPresent===true&&legacy.bothDirectWlanRoutes===false&&legacy.outcome==="wlan_addresses_not_distinct_or_missing","legacy address control only");
+  require(JSON.stringify(a.shared)===JSON.stringify(phases[0]),"shared summary mismatch");
+  require(a.probeCompleted===true&&a.directWlanUdpVerified===true&&a.legacyControlVerified===true&&
+    a.outcome==="direct_udp_and_legacy_control_verified","archived outcome");
+  return {run:record.run,job:record.job,sourceRevision:sha,archivedConsistencyVerified:true,
+    sharedOrdersStable:2,packetBearingSharedPhases:1,requestPackets:8,ackPackets:8,
+    stableObservationElapsedMs:[first.samples.at(-1).elapsedMs,second.samples.at(-1).elapsedMs],
+    legacyAddressControlVerified:true,legacyDatagramsMeasured:false,freshEmulatorExecution:false,sharedGameplayVerified:false};
+}
+
+function checkWlanNegatives(record) {
+  const cases=[
+    ["archive identifiers",r=>r.sourceRevision="wrong"],
+    ["scope",r=>r.aggregate.sharedGameplayVerified=true],
+    ["runtime and bounded repair",r=>r.aggregate.libpulseRepair.verified=false],
+    ["boot and role boundary",r=>r.aggregate.orderMatrix.phases[1].bootReadyOrder.reverse()],
+    ["forwarding boundary",r=>r.aggregate.orderMatrix.phases[0].noPortMappingsAfter=false],
+    ["snapshot completeness",r=>r.aggregate.orderMatrix.phases[1].preRoleSnapshots.additional.at(-1).devices.a.wifiConnection="enabled_disconnected"],
+    ["observation order",r=>r.aggregate.orderMatrix.phases[0].readinessObservation.samples.at(-1).elapsedMs=0],
+    ["stable observation",r=>r.aggregate.orderMatrix.phases[1].readinessObservation.samples.at(-1).sameAddressesAsPrevious=false],
+    ["one packet phase",r=>r.aggregate.orderMatrix.phases[1].directPacketsAttempted=true],
+    ["packet counts",r=>r.aggregate.orderMatrix.phases[0].directions.aToB.client.validReceived=3],
+    ["packet admission route",r=>r.aggregate.orderMatrix.phases[0].packetAdmissionRoutes.bToA.b.gatewayPresent=true],
+    ["legacy address control only",r=>r.aggregate.legacy.directPacketsAttempted=true],
+    ["shared summary mismatch",r=>r.aggregate.shared.bothDirectionsPassed=false],
+    ["archived outcome",r=>r.aggregate.legacyControlVerified=false]
+  ];
+  let rejected=0;
+  for(const [reason,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(record));mutate(copy);
+    let error;try{verifyArchivedWlan(copy)}catch(e){error=e}
+    if(error?.message!=="WLAN: "+reason)throw Error("WLAN negative control did not reject at expected boundary: "+reason);
+    rejected++;
+  }
+  return rejected;
+}
+
+const wlanRecord=JSON.parse(readFileSync(new URL("./evidence/46672207660.json",import.meta.url),"utf8"));
+const wlan=verifyArchivedWlan(wlanRecord);
+const wlanNegatives=checkWlanNegatives(wlanRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives}},null,2));
