@@ -13,6 +13,7 @@ import zipfile
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent/"app_native"))
 import native_probe as n
+import sdk_gate
 w=n.w
 
 PACKAGE="org.blacklab.surfaceprobe"
@@ -199,10 +200,9 @@ def probe(path):
             report["accelerationUsable"]=acc.returncode==0 and bool(re.search(
                 r"KVM[^\n]*installed and usable",acc.stdout+acc.stderr,re.I))
             need(report["accelerationUsable"],"kvm_acceleration_unavailable")
-            stage="public_sdk"
-            report["publicSdkInstallExitCode"]=w.stable_sdk_install(
-                sdk,[w.IMAGE,"platforms;android-35","build-tools;"+n.BUILD_TOOLS],420).returncode
-            need(report["publicSdkInstallExitCode"]==0,"sdk_provision_failed")
+            stage="public_sdk_inventory"
+            report["publicSdkInventory"]={}
+            need(sdk_gate.prepare(sdk,report["publicSdkInventory"]),"sdk_inventory_admission_failed")
             stage="synthetic_surface_build"
             apk=build_apk(sdk,root/"build"); report["syntheticApkBuilt"]=True
             stage="adb_isolation"
@@ -275,6 +275,7 @@ def probe(path):
 
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]:
+        print(json.dumps(sdk_gate.self_test()))
         self_test()
     elif len(sys.argv)==2:
         raise SystemExit(probe(Path(sys.argv[1])))
