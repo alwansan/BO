@@ -843,4 +843,113 @@ function checkAudioHelpArchiveNegatives(r){
 const audioHelpRecord=JSON.parse(readFileSync(new URL("./evidence/47566538543.json",import.meta.url),"utf8"));
 const audioHelpArchive=verifyAudioHelpArchive(audioHelpRecord);
 const audioHelpNegatives=checkAudioHelpArchiveNegatives(audioHelpRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives}},null,2));
+// Batch 18: preserve write, settled readback, and observed process lifetime boundaries independently.
+function verifyCheckpointArchive(r) {
+  const require=(ok,why)=>{if(!ok)throw Error("CHECKPOINT: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  require(r?.run===47569581094&&r.job===145829085226&&r.sourceRevision==="250b5ee28126aa46766f2dad7a71a015b69709b6"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_atomic_checkpoint","archive identity");
+  require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","appDataCleared","externalStorageUsed","rawCheckpointRetained","gameSaveTouched","crashRecoveryVerified","powerLossDurabilityVerified"].every(k=>a[k]===false),"scope");
+  require(["syntheticApkBuilt","syntheticApkInstalled","seedCommitVerified","explicitRollbackVerified","rollbackPersistedAcrossProcessVerified","replacementCommitVerified","replacementPersistedAcrossProcessVerified","distinctProcessLifetimesVerified","checkpointLifecycleVerified","appResultObserved","probeCompleted"].every(k=>a[k]===true)&&a.completedPhases===4&&a.failureStage===undefined&&a.outcome==="private_atomic_checkpoint_and_explicit_rollback_across_four_processes_verified","result summary");
+  require(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&a.libpulseRepair?.attempted===true&&a.libpulseRepair?.installAttempted===true&&a.libpulseRepair?.verified===true&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  require(t?.oracleSelfTestPassed===true&&t.negativeControlsRejected===46&&t.finishWithoutReadbackNotPromoted===true&&t.rollbackWithoutFreshProcessNotPromoted===true&&t.samePidOrUidChangeRejected===true&&t.partialCheckpointNotPromoted===true,"checkpoint self-test");
+  require(s?.inventoryOraclePassed===true&&s.noBundledRetry===true&&s.incompletePackageRejected===true&&s.missingPackageFailureStops===true&&s.rawSdkOutputRetained===false&&s.initialDataLayoutOraclePassed===true&&s.missingOrAmbiguousDataRejected===true,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64";
+  const inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=x=>Array.isArray(x)&&x.length===0;
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(",")===[...ks].sort().join(",");
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&v.revision?.join(",")===rev&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  require(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===87&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  require(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,"2,0,0",true,null)&&present(fin[platform],"2,0,0",true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,"35,0,0",null,null)&&present(fin[tools],"35,0,0",null,null),"existing SDK packages");
+  const x=p[image];
+  require(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,"9,0,0",null,"official_empty_data_marker")&&present(fin[image],"9,0,0",null,"official_empty_data_marker"),"system image admission");
+  require(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const phases=["seed","rollback","replace","verify"],pids=[1980,2152,2394,2673],afterSamples=[3,3,4,3],uid=10209;
+  // These are exact SHA-256 values independently regenerated from the public BLCP format before publication.
+  const hashes=[null,"1c93feff7606f1b26c1340bef651a54a05f16da32134dada9af9dd01c44aa3fd","bc044576e459d841b4273e92d5f4fd46f1816231050637f614ba91caaa0d85d1"];
+  const absence=(v,samples)=>keys(v,["samples","consecutiveAbsentSamples","ownedProcessAbsent","priorPidsAbsent"])&&v.samples===samples&&v.consecutiveAbsentSamples===2&&v.ownedProcessAbsent===true&&v.priorPidsAbsent===true;
+  const readFlags=["directoryCleanBefore","directoryCleanAfter","headerVerified","baseReadMatches","expectedBytesMatch"];
+  let reads=0,bytes=0;
+  const inspect=(v,g)=>{
+    if(g===null){require(v===null,"absent read boundary");return;}
+    require(keys(v,[...readFlags,"bytes","baseBytes","generation","sha256","baseSha256"])&&v.generation===g&&v.bytes===512&&v.baseBytes===512&&v.sha256===hashes[g]&&v.baseSha256===hashes[g],"read generation size digest");
+    require(readFlags.every(k=>v[k]===true),"settled read evidence");
+    reads++;bytes+=v.bytes;
+  };
+  require(Array.isArray(a.phases)&&a.phases.length===4,"phase inventory");
+  for(const [i,row] of a.phases.entries()){
+    require(keys(row,["phase","before","application","instrumentationCode","after"])&&row.phase===phases[i]&&row.instrumentationCode===-1,"phase order and result");
+    require(absence(row.before,2)&&absence(row.after,afterSamples[i]),"observed process absence");
+    const app=row.application,commit=i===0||i===2,rollback=i===1,writing=i!==3,count=commit?512:rollback?73:-1;
+    require(app?.phase===phases[i]&&app.boundary==="complete"&&app.outcome==="pass"&&app.uid===uid&&app.pid===pids[i]&&app.primaryAbi==="x86_64"&&app.kernelArch==="x86_64"&&["appUidVerified","processNameVerified","process64Bit","privateDirectoryVerified"].every(k=>app[k]===true),"app process identity");
+    require(app.initialEmptyVerified===(i===0)&&app.cleanupFailWriteAttempted===false,"initial directory and cleanup");
+    require(app.startWriteReturned===writing&&app.finishWriteReturned===commit&&app.failWriteReturned===rollback&&app.writeMode===(commit?"commit":rollback?"rollback":"none")&&app.writeReturnedBytes===count&&app.stagedSize===count&&app.stagedPosition===count,"write boundary");
+    inspect(app.beforeRead,i===0?null:i===3?2:1);
+    inspect(app.afterRead,i===3?null:i===2?2:1);
+  }
+  require(new Set(a.phases.map(x=>x.application.pid)).size===4&&reads===6&&bytes===3072&&hashes[1]!==hashes[2],"aggregate read/process counts");
+  return {archivedRecordsChecked:1,run:r.run,completedPhases:4,distinctSyntheticProcesses:4,stableSyntheticUid:true,observedBeforeAfterAbsenceBoundaries:8,consecutiveAbsenceSamplesRequired:2,commitsVerified:2,explicitRollbackVerified:true,partialReplacementBytes:73,committedRecordBytes:512,verifiedReadObservations:reads,verifiedReadBytes:bytes,readObservationsAcrossNewProcesses:3,rollbackPersistedAcrossProcessVerified:true,replacementPersistedAcrossProcessVerified:true,finalGeneration:2,crashRecoveryVerified:false,powerLossDurabilityVerified:false,concurrentWritersVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkCheckpointArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],
+    ["archive identity",x=>x.aggregate.sourceRevision="wrong"],
+    ["scope",x=>x.aggregate.gameSaveTouched=true],
+    ["scope",x=>x.aggregate.appDataCleared=true],
+    ["scope",x=>x.aggregate.crashRecoveryVerified=true],
+    ["scope",x=>x.aggregate.powerLossDurabilityVerified=true],
+    ["scope",x=>x.aggregate.nativeArm64Verified=true],
+    ["scope",x=>x.aggregate.sharedGameplayVerified=true],
+    ["result summary",x=>x.aggregate.completedPhases=3],
+    ["result summary",x=>x.aggregate.rollbackPersistedAcrossProcessVerified=false],
+    ["result summary",x=>x.aggregate.replacementPersistedAcrossProcessVerified=false],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],
+    ["checkpoint self-test",x=>x.oracleSelfTest.negativeControlsRejected=45],
+    ["checkpoint self-test",x=>x.oracleSelfTest.rollbackWithoutFreshProcessNotPromoted=false],
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ["phase inventory",x=>x.aggregate.phases.pop()],
+    ["phase order and result",x=>x.aggregate.phases[1].phase="replace"],
+    ["phase order and result",x=>x.aggregate.phases[2].instrumentationCode=0],
+    ["observed process absence",x=>x.aggregate.phases[1].before.priorPidsAbsent=false],
+    ["observed process absence",x=>x.aggregate.phases[2].after.ownedProcessAbsent=false],
+    ["observed process absence",x=>x.aggregate.phases[3].after.consecutiveAbsentSamples=1],
+    ["observed process absence",x=>x.aggregate.phases[0].before.samples=1],
+    ["app process identity",x=>x.aggregate.phases[1].application.pid=1980],
+    ["app process identity",x=>x.aggregate.phases[2].application.uid=10210],
+    ["app process identity",x=>x.aggregate.phases[3].application.processNameVerified=false],
+    ["app process identity",x=>x.aggregate.phases[0].application.privateDirectoryVerified=false],
+    ["initial directory and cleanup",x=>x.aggregate.phases[0].application.initialEmptyVerified=false],
+    ["initial directory and cleanup",x=>x.aggregate.phases[1].application.cleanupFailWriteAttempted=true],
+    ["write boundary",x=>x.aggregate.phases[0].application.finishWriteReturned=false],
+    ["write boundary",x=>x.aggregate.phases[1].application.failWriteReturned=false],
+    ["write boundary",x=>x.aggregate.phases[1].application.stagedSize=512],
+    ["write boundary",x=>x.aggregate.phases[1].application.stagedPosition=72],
+    ["write boundary",x=>x.aggregate.phases[3].application.startWriteReturned=true],
+    ["absent read boundary",x=>x.aggregate.phases[3].application.afterRead=x.aggregate.phases[3].application.beforeRead],
+    ["read generation size digest",x=>x.aggregate.phases[1].application.afterRead.generation=2],
+    ["read generation size digest",x=>x.aggregate.phases[2].application.beforeRead=x.aggregate.phases[2].application.afterRead],
+    ["read generation size digest",x=>x.aggregate.phases[3].application.beforeRead.sha256="0".repeat(64)],
+    ["read generation size digest",x=>x.aggregate.phases[2].application.afterRead.baseBytes=511],
+    ["settled read evidence",x=>x.aggregate.phases[1].application.afterRead.directoryCleanBefore=false],
+    ["settled read evidence",x=>x.aggregate.phases[2].application.afterRead.directoryCleanAfter=false],
+    ["settled read evidence",x=>x.aggregate.phases[3].application.beforeRead.baseReadMatches=false],
+    ["settled read evidence",x=>x.aggregate.phases[3].application.beforeRead.expectedBytesMatch=false]
+  ];
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);
+    let err;try{verifyCheckpointArchive(copy)}catch(e){err=e}
+    if(err?.message!=="CHECKPOINT: "+why)throw Error("CHECKPOINT mutation did not reject: "+why);
+    rejected++;
+  }
+  return rejected;
+}
+
+const checkpointRecord=JSON.parse(readFileSync(new URL("./evidence/47569581094.json",import.meta.url),"utf8"));
+const checkpointArchive=verifyCheckpointArchive(checkpointRecord);
+const checkpointNegatives=checkCheckpointArchiveNegatives(checkpointRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives}},null,2));

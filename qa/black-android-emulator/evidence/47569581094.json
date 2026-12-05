@@ -1,0 +1,434 @@
+{
+  "run": 47569581094,
+  "job": 145829085226,
+  "sourceRevision": "250b5ee28126aa46766f2dad7a71a015b69709b6",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_atomic_checkpoint",
+    "run": "47569581094",
+    "sourceRevision": "250b5ee28126aa46766f2dad7a71a015b69709b6",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalled": true,
+    "completedPhases": 4,
+    "phases": [
+      {
+        "phase": "seed",
+        "before": {
+          "samples": 2,
+          "consecutiveAbsentSamples": 2,
+          "ownedProcessAbsent": true,
+          "priorPidsAbsent": true
+        },
+        "application": {
+          "phase": "seed",
+          "boundary": "complete",
+          "outcome": "pass",
+          "appUidVerified": true,
+          "processNameVerified": true,
+          "process64Bit": true,
+          "privateDirectoryVerified": true,
+          "initialEmptyVerified": true,
+          "startWriteReturned": true,
+          "finishWriteReturned": true,
+          "failWriteReturned": false,
+          "cleanupFailWriteAttempted": false,
+          "uid": 10209,
+          "pid": 1980,
+          "primaryAbi": "x86_64",
+          "kernelArch": "x86_64",
+          "beforeRead": null,
+          "afterRead": {
+            "directoryCleanBefore": true,
+            "directoryCleanAfter": true,
+            "bytes": 512,
+            "baseBytes": 512,
+            "generation": 1,
+            "headerVerified": true,
+            "sha256": "1c93feff7606f1b26c1340bef651a54a05f16da32134dada9af9dd01c44aa3fd",
+            "baseSha256": "1c93feff7606f1b26c1340bef651a54a05f16da32134dada9af9dd01c44aa3fd",
+            "baseReadMatches": true,
+            "expectedBytesMatch": true
+          },
+          "writeMode": "commit",
+          "writeReturnedBytes": 512,
+          "stagedSize": 512,
+          "stagedPosition": 512
+        },
+        "instrumentationCode": -1,
+        "after": {
+          "samples": 3,
+          "consecutiveAbsentSamples": 2,
+          "ownedProcessAbsent": true,
+          "priorPidsAbsent": true
+        }
+      },
+      {
+        "phase": "rollback",
+        "before": {
+          "samples": 2,
+          "consecutiveAbsentSamples": 2,
+          "ownedProcessAbsent": true,
+          "priorPidsAbsent": true
+        },
+        "application": {
+          "phase": "rollback",
+          "boundary": "complete",
+          "outcome": "pass",
+          "appUidVerified": true,
+          "processNameVerified": true,
+          "process64Bit": true,
+          "privateDirectoryVerified": true,
+          "initialEmptyVerified": false,
+          "startWriteReturned": true,
+          "finishWriteReturned": false,
+          "failWriteReturned": true,
+          "cleanupFailWriteAttempted": false,
+          "uid": 10209,
+          "pid": 2152,
+          "primaryAbi": "x86_64",
+          "kernelArch": "x86_64",
+          "beforeRead": {
+            "directoryCleanBefore": true,
+            "directoryCleanAfter": true,
+            "bytes": 512,
+            "baseBytes": 512,
+            "generation": 1,
+            "headerVerified": true,
+            "sha256": "1c93feff7606f1b26c1340bef651a54a05f16da32134dada9af9dd01c44aa3fd",
+            "baseSha256": "1c93feff7606f1b26c1340bef651a54a05f16da32134dada9af9dd01c44aa3fd",
+            "baseReadMatches": true,
+            "expectedBytesMatch": true
+          },
+          "afterRead": {
+            "directoryCleanBefore": true,
+            "directoryCleanAfter": true,
+            "bytes": 512,
+            "baseBytes": 512,
+            "generation": 1,
+            "headerVerified": true,
+            "sha256": "1c93feff7606f1b26c1340bef651a54a05f16da32134dada9af9dd01c44aa3fd",
+            "baseSha256": "1c93feff7606f1b26c1340bef651a54a05f16da32134dada9af9dd01c44aa3fd",
+            "baseReadMatches": true,
+            "expectedBytesMatch": true
+          },
+          "writeMode": "rollback",
+          "writeReturnedBytes": 73,
+          "stagedSize": 73,
+          "stagedPosition": 73
+        },
+        "instrumentationCode": -1,
+        "after": {
+          "samples": 3,
+          "consecutiveAbsentSamples": 2,
+          "ownedProcessAbsent": true,
+          "priorPidsAbsent": true
+        }
+      },
+      {
+        "phase": "replace",
+        "before": {
+          "samples": 2,
+          "consecutiveAbsentSamples": 2,
+          "ownedProcessAbsent": true,
+          "priorPidsAbsent": true
+        },
+        "application": {
+          "phase": "replace",
+          "boundary": "complete",
+          "outcome": "pass",
+          "appUidVerified": true,
+          "processNameVerified": true,
+          "process64Bit": true,
+          "privateDirectoryVerified": true,
+          "initialEmptyVerified": false,
+          "startWriteReturned": true,
+          "finishWriteReturned": true,
+          "failWriteReturned": false,
+          "cleanupFailWriteAttempted": false,
+          "uid": 10209,
+          "pid": 2394,
+          "primaryAbi": "x86_64",
+          "kernelArch": "x86_64",
+          "beforeRead": {
+            "directoryCleanBefore": true,
+            "directoryCleanAfter": true,
+            "bytes": 512,
+            "baseBytes": 512,
+            "generation": 1,
+            "headerVerified": true,
+            "sha256": "1c93feff7606f1b26c1340bef651a54a05f16da32134dada9af9dd01c44aa3fd",
+            "baseSha256": "1c93feff7606f1b26c1340bef651a54a05f16da32134dada9af9dd01c44aa3fd",
+            "baseReadMatches": true,
+            "expectedBytesMatch": true
+          },
+          "afterRead": {
+            "directoryCleanBefore": true,
+            "directoryCleanAfter": true,
+            "bytes": 512,
+            "baseBytes": 512,
+            "generation": 2,
+            "headerVerified": true,
+            "sha256": "bc044576e459d841b4273e92d5f4fd46f1816231050637f614ba91caaa0d85d1",
+            "baseSha256": "bc044576e459d841b4273e92d5f4fd46f1816231050637f614ba91caaa0d85d1",
+            "baseReadMatches": true,
+            "expectedBytesMatch": true
+          },
+          "writeMode": "commit",
+          "writeReturnedBytes": 512,
+          "stagedSize": 512,
+          "stagedPosition": 512
+        },
+        "instrumentationCode": -1,
+        "after": {
+          "samples": 4,
+          "consecutiveAbsentSamples": 2,
+          "ownedProcessAbsent": true,
+          "priorPidsAbsent": true
+        }
+      },
+      {
+        "phase": "verify",
+        "before": {
+          "samples": 2,
+          "consecutiveAbsentSamples": 2,
+          "ownedProcessAbsent": true,
+          "priorPidsAbsent": true
+        },
+        "application": {
+          "phase": "verify",
+          "boundary": "complete",
+          "outcome": "pass",
+          "appUidVerified": true,
+          "processNameVerified": true,
+          "process64Bit": true,
+          "privateDirectoryVerified": true,
+          "initialEmptyVerified": false,
+          "startWriteReturned": false,
+          "finishWriteReturned": false,
+          "failWriteReturned": false,
+          "cleanupFailWriteAttempted": false,
+          "uid": 10209,
+          "pid": 2673,
+          "primaryAbi": "x86_64",
+          "kernelArch": "x86_64",
+          "beforeRead": {
+            "directoryCleanBefore": true,
+            "directoryCleanAfter": true,
+            "bytes": 512,
+            "baseBytes": 512,
+            "generation": 2,
+            "headerVerified": true,
+            "sha256": "bc044576e459d841b4273e92d5f4fd46f1816231050637f614ba91caaa0d85d1",
+            "baseSha256": "bc044576e459d841b4273e92d5f4fd46f1816231050637f614ba91caaa0d85d1",
+            "baseReadMatches": true,
+            "expectedBytesMatch": true
+          },
+          "afterRead": null,
+          "writeMode": "none",
+          "writeReturnedBytes": -1,
+          "stagedSize": -1,
+          "stagedPosition": -1
+        },
+        "instrumentationCode": -1,
+        "after": {
+          "samples": 3,
+          "consecutiveAbsentSamples": 2,
+          "ownedProcessAbsent": true,
+          "priorPidsAbsent": true
+        }
+      }
+    ],
+    "seedCommitVerified": true,
+    "explicitRollbackVerified": true,
+    "rollbackPersistedAcrossProcessVerified": true,
+    "replacementCommitVerified": true,
+    "replacementPersistedAcrossProcessVerified": true,
+    "distinctProcessLifetimesVerified": true,
+    "checkpointLifecycleVerified": true,
+    "appDataCleared": false,
+    "externalStorageUsed": false,
+    "rawCheckpointRetained": false,
+    "gameSaveTouched": false,
+    "crashRecoveryVerified": false,
+    "powerLossDurabilityVerified": false,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 87,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "outcome": "private_atomic_checkpoint_and_explicit_rollback_across_four_processes_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 46,
+    "finishWithoutReadbackNotPromoted": true,
+    "rollbackWithoutFreshProcessNotPromoted": true,
+    "samePidOrUidChangeRejected": true,
+    "partialCheckpointNotPromoted": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}
