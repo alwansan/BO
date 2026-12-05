@@ -413,4 +413,99 @@ function checkSurfaceArchiveNegatives(records) {
 const surfaceRecords=[47552960979,47553862879,47554897837].map(id=>JSON.parse(readFileSync(new URL("./evidence/"+id+".json",import.meta.url),"utf8")));
 const surfaceArchive=verifySurfaceArchives(surfaceRecords);
 const surfaceNegatives=checkSurfaceArchiveNegatives(surfaceRecords);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives}},null,2));
+// Batch 14: verify composed Vulkan WSI evidence without implying teardown or recreation.
+function verifyPresentArchive(record) {
+  const require=(c,m)=>{if(!c)throw Error("PRESENT: "+m)};
+  const id=47556939976,job=145789262298,sha="26d76d6ce036273993220d6b26189af340b5119c",a=record?.aggregate;
+  require(record?.run===id&&record.job===job&&record.sourceRevision===sha&&a?.run===String(id)&&a.sourceRevision===sha&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_vulkan_swapchain","archive identity");
+  require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","physicalDisplayVerified","screenshotsRetained","activityRecreationAttempted","presentResourceTeardownVerified"].every(k=>a[k]===false),"scope");
+  require(["syntheticApkBuilt","syntheticApkInstalled","swapchainReady","appResultObserved","vulkanPresentationVerified","probeCompleted"].every(k=>a[k]===true)&&a.presentPathFrames===2&&a.composedFrames===2&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="app_vulkan_swapchain_composed_frames_verified","result summary");
+  require(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&
+    a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&
+    a.libpulseRepair?.attempted===true&&a.libpulseRepair?.installAttempted===true&&a.libpulseRepair?.verified===true&&
+    a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  const t=record.oracleSelfTest,i=record.inventorySelfTest;
+  require(t?.oracleSelfTestPassed===true&&t.negativeControlsRejected===34&&t.presentWithoutDisplayNotPromoted===true,"present self-test");
+  require(i?.inventoryOraclePassed===true&&i.noBundledRetry===true&&i.incompletePackageRejected===true&&i.missingPackageFailureStops===true&&i.rawSdkOutputRetained===false&&i.initialDataLayoutOraclePassed===true&&i.missingOrAmbiguousDataRejected===true,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64";
+  const inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=x=>Array.isArray(x)&&x.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&v.revision?.join(",")===rev&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  require(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&
+    [p,fin].every(x=>Object.keys(x??{}).sort().join(",")===[platform,tools,image].sort().join(",")),"SDK admission policy");
+  require(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,"2,0,0",true,null)&&present(fin[platform],"2,0,0",true,null)&&
+    p[tools].install===null&&p[tools].after===null&&present(p[tools].before,"35,0,0",null,null)&&present(fin[tools],"35,0,0",null,null),"existing SDK packages");
+  const x=p[image];
+  require(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&
+    present(x.after,"9,0,0",null,"official_empty_data_marker")&&present(fin[image],"9,0,0",null,"official_empty_data_marker"),"system image admission");
+  const ndk=a.ndkInventory;
+  require(ndk?.before?.state==="absent"&&ndk.before.revisionMatches===false&&ndk.before.compilerExecutable===false&&ndk.install?.attempted===true&&ndk.install.exitCode===0&&empty(ndk.install.categories)&&ndk.after?.state==="present"&&ndk.after.revisionMatches===true&&ndk.after.compilerExecutable===true,"NDK admission");
+  const pkg=a.packageIdentity;
+  require(pkg?.elfMachine===62&&pkg.elfClassBits===64&&pkg.elfType===3&&pkg.nativeLibraryEntries===1&&[pkg.librarySha256,pkg.apkSha256].every(x=>typeof x==="string"&&/^[0-9a-f]{64}$/.test(x)),"APK and native identity");
+  const g=a.guestIdentity,app=a.application;
+  require(g?.abi==="x86_64"&&g.kernel==="x86_64"&&g.api===35&&g.bootRuntimeMatches===true&&app?.appUidVerified===true&&app.process64Bit===true&&app.primaryAbi==="x86_64"&&app.kernelArch==="x86_64"&&app.libraryLoaded===true,"guest and app identity");
+  require(app.boundary==="complete"&&app.outcome==="pass"&&app.stableInitialSurface===true&&app.sameSurfaceBothFrames===true&&app.initialSurfaceChanges===1&&app.viewWidth===912&&app.viewHeight===1752,"surface identity");
+  const v=app.nativeInit;
+  require(v?.stage==="ready"&&v.vkResult===0&&v.ready===true&&v.nativeMachine===62&&v.pointerBytes===8&&v.nativeUidMatches===true&&v.nativePidMatches===true&&v.windowOwned===true&&v.graphicsPresentQueue===true,"native window and process identity");
+  require(v.windowWidth===app.viewWidth&&v.extentWidth===app.viewWidth&&v.windowHeight===app.viewHeight&&v.extentHeight===app.viewHeight&&v.apiVersion===4206592&&v.format===37&&v.colorSpace===0&&v.fifo===true&&v.compositeAlpha===8&&v.imageCount===4,"swapchain identity");
+  require(Array.isArray(app.frames)&&app.frames.length===2,"frame count");
+  for(const [j,f] of app.frames.entries()){
+    require(f.frame===j+1&&f.stage==="complete"&&f.imageIndex===j&&f.imageIndex<v.imageCount,"frame identity");
+    require(f.vkResult===0&&f.acquireResult===0&&f.commandsRecorded===true&&f.submitResult===0&&f.presentResult===0&&f.perSwapchainResult===0&&f.submitFenceResult===0&&f.presentPathComplete===true,"present path");
+    require(f.displaySamples===1&&f.displayMatchPoints===36&&f.otherPalettePoints===0&&f.displayVerified===true&&f.stableSurface===true,"composed display");
+    require(f.postNativeReturnToObservedMs===[205,94][j],"observation time");
+  }
+  return {archivedRecordsChecked:1,run:id,x86VulkanSwapchainVerified:true,presentPathFrames:2,composedFrames:2,matchedSamplePoints:72,otherPaletteSamplePoints:0,swapchainImageCount:4,postNativeReturnToObservedMs:app.frames.map(f=>f.postNativeReturnToObservedMs),
+    actualPresentationTimestampMeasured:false,presentResourceTeardownVerified:false,swapchainRecreationVerified:false,shaderGeometryPresentationVerified:false,physicalDisplayVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkPresentArchiveNegatives(record) {
+  const cases=[
+    ["archive identity",r=>r.job=0],
+    ["scope",r=>r.aggregate.nativeArm64Verified=true],
+    ["scope",r=>r.aggregate.presentResourceTeardownVerified=true],
+    ["scope",r=>r.aggregate.activityRecreationAttempted=true],
+    ["scope",r=>r.aggregate.sharedGameplayVerified=true],
+    ["scope",r=>r.aggregate.screenshotsRetained=true],
+    ["scope",r=>r.aggregate.physicalDisplayVerified=true],
+    ["result summary",r=>r.aggregate.composedFrames=1],
+    ["result summary",r=>r.aggregate.vulkanPresentationVerified=false],
+    ["runtime identity",r=>r.aggregate.runtimeDiagnostic.runtimeBannerVersion="wrong"],
+    ["present self-test",r=>r.oracleSelfTest.presentWithoutDisplayNotPromoted=false],
+    ["inventory self-test",r=>r.inventorySelfTest.noBundledRetry=false],
+    ["SDK admission policy",r=>r.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",r=>r.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",r=>r.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="userdata_image"],
+    ["NDK admission",r=>r.aggregate.ndkInventory.after.revisionMatches=false],
+    ["APK and native identity",r=>r.aggregate.packageIdentity.elfMachine=183],
+    ["APK and native identity",r=>r.aggregate.packageIdentity.apkSha256="unverified"],
+    ["guest and app identity",r=>r.aggregate.application.process64Bit=false],
+    ["surface identity",r=>r.aggregate.application.sameSurfaceBothFrames=false],
+    ["native window and process identity",r=>r.aggregate.application.nativeInit.nativePidMatches=false],
+    ["native window and process identity",r=>r.aggregate.application.nativeInit.graphicsPresentQueue=false],
+    ["swapchain identity",r=>r.aggregate.application.nativeInit.extentWidth=911],
+    ["swapchain identity",r=>r.aggregate.application.nativeInit.imageCount=1],
+    ["frame count",r=>r.aggregate.application.frames.pop()],
+    ["frame identity",r=>r.aggregate.application.frames[1].imageIndex=4],
+    ["present path",r=>r.aggregate.application.frames[1].presentResult=1000001003],
+    ["present path",r=>r.aggregate.application.frames[1].perSwapchainResult=-1000001004],
+    ["present path",r=>r.aggregate.application.frames[0].submitFenceResult=2],
+    ["composed display",r=>r.aggregate.application.frames[1].displayVerified=false],
+    ["composed display",r=>r.aggregate.application.frames[1].otherPalettePoints=1],
+    ["composed display",r=>r.aggregate.application.frames[0].displayMatchPoints=35],
+    ["observation time",r=>r.aggregate.application.frames[0].postNativeReturnToObservedMs=0]
+  ];
+  let rejected=0;
+  for(const [reason,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(record));mutate(copy);
+    let error;try{verifyPresentArchive(copy)}catch(e){error=e}
+    if(error?.message!=="PRESENT: "+reason)throw Error("PRESENT negative control did not reject at expected boundary: "+reason);
+    rejected++;
+  }
+  return rejected;
+}
+
+const presentRecord=JSON.parse(readFileSync(new URL("./evidence/47556939976.json",import.meta.url),"utf8"));
+const presentArchive=verifyPresentArchive(presentRecord);
+const presentNegatives=checkPresentArchiveNegatives(presentRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives}},null,2));
