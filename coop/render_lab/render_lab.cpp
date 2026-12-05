@@ -273,9 +273,30 @@ int main() {
                         yaw>0?"heading_plus90_front_clear":"heading_minus90_rear");
             Require(SameInputState(original,before),"heading draw changed original State");
         }
+        // Two overlapping on-screen markers with separated clip depths.
+        // Keep world depth read-only: order must use the current camera,
+        // not the peer number or the world-space Z coordinate.
+        const std::array<int32_t,28> overlapping{
+            1,11,0,1,7,3,0,123,7,1,3,2,0,1,2,3,
+            2,0,-85,25,0,0,3,0,-85,75,0,0};
+        blackcoop::ModHumanPresentation stacked;
+        Require(blackcoop::DecodeModHumanPresentation(overlapping.data(),overlapping.size(),
+                    11,0,1,stacked),"overlap presentation decode failed");
+        blackcoop::OriginalWorldCameraFrame stackCamera;
+        stackCamera.view=kIdentity; stackCamera.projection=kIdentity;
+        for(bool reverse : {false,true}){
+            if(reverse){stackCamera.projection[10]=-1;stackCamera.projection[14]=1;}
+            clear(1.0f);
+            Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,stackCamera,
+                        stacked,[]{return true;})==2,"overlap marker draw incomplete");
+            sync();
+            ExpectColor(Pixel(color,32,32),reverse?0xff70e080u:0xff40c0ffu,
+                        reverse?"reversed_projected_depth_near_peer3":"projected_depth_near_peer2");
+            Require(SameInputState(original,before),"overlap draw changed original State");
+        }
         backend->Flush();
         const auto memoryAfter=mem::Query();
-        Require(upload.allocated==11 && upload.freed==11 && !upload.quarantined &&
+        Require(upload.allocated==15 && upload.freed==15 && !upload.quarantined &&
                 !upload.earlyFree && !upload.badRelease,"kernel upload lease/fence/release invariant failed");
         Require(memoryBefore.contiguous_used==memoryAfter.contiguous_used &&
                 memoryBefore.system_used==memoryAfter.system_used,"upload allocations leaked");
@@ -285,10 +306,11 @@ int main() {
         color.Free(); depth.Free();
         ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext(); DestroyWindow(app::window);
         std::ofstream result("rasterization-result.json");
-        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":11,"fenced_upload_frees":11,"canonical_heading_color_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
+        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":15,"fenced_upload_frees":15,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
         Require(bool(result),"result metadata write failed");
         std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
-        std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed, 11 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("PEER_PROJECTED_DEPTH_WARP_READBACK_PASS separated overlapping silhouettes, reversed projection, 15 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("ACTUAL_SDK_WARP_RASTERIZATION_PASS color_depth_occlusion_no_depth_write_real_queue_fence_no_assets_no_gameplay");
         return 0;
     } catch (const std::exception& e) {

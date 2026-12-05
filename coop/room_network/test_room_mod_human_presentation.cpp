@@ -73,6 +73,34 @@ int main() {
                                       2, 0, p));
     assert(p.count == uint32_t(total - 1));
   }
+  // Synthetic projected-depth intervals, not world Z or peer number.
+  gpu::State target;
+  target.rt.header=100; target.zs.header=200;
+  target.viewport={0,0,64,64,0,1};
+  OriginalWorldCameraFrame camera;
+  camera.view={1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1};
+  camera.projection=camera.view;
+  ModHumanPresentation overlap;
+  overlap.self=1; overlap.count=2;
+  overlap.bodies[0]={2,0,-85,25,0,0};
+  overlap.bodies[1]={3,0,-85,75,0,0};
+  const std::array<uint32_t,3> originalOrder{0,1,2}, farFirst{1,0,2};
+  assert(ModHumanDrawOrder(target,camera,overlap)==farFirst);
+  camera.projection[10]=-1; camera.projection[14]=1;
+  assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+  camera.projection=camera.view;
+  overlap.bodies[1].z=30;
+  assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+  overlap.bodies[1].z=100; // intersects clip boundary: no new rejection
+  assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+  overlap.count=3;
+  camera.projection[10]=.5f;
+  overlap.bodies[0].z=75;
+  overlap.bodies[1].z=25;
+  overlap.bodies[2]={4,0,-85,125,0,0};
+  const std::array<uint32_t,3> threeFarFirst{2,0,1};
+  assert(ModHumanDrawOrder(target,camera,overlap)==threeFarFirst);
+  std::cout<<"MOD_HUMAN_PROJECTED_DEPTH_ORDER_PASS separated intervals, reversed projection and ambiguous fallback; SYNTHETIC SOURCE ONLY\n";
   std::cout << "MOD_HUMAN_PRESENTATION_DECODE_PASS full identity and original "
                "scene; no gameplay\n";
 }

@@ -42,6 +42,12 @@ color readback must swap the broad-rear and narrow-front test pixels. This
 uses the same 36-vertex fenced upload per human, not an original actor, actual
 weapon aim, collision or a new network message.
 
+Two more owned-surface views overlap two different peer silhouettes at disjoint
+projected depth intervals. Reversing synthetic projection depth reverses which
+peer is nearer. The center pixel must match the nearer peer in both views,
+without enabling world depth writes. Intersecting or clipped depth intervals
+are not a general per-pixel occlusion solution.
+
 `Backend::Sync` reads back owned color pixels. Assertions check clear color,
 box color, untouched exterior, occlusion by an owned cleared depth plane and
 visibility after depth clear. Drawing a farther box over a nearer box verifies

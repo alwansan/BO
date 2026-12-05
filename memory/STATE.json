@@ -1,4 +1,39 @@
 {
+  "work68ChatProjectedPeerDepthOrder": {
+    "date": "2026-12-06",
+    "base": "09b974bbfbae786a1428257691d5f38a1ce43301",
+    "previousValidation": {
+      "realTls": 47579718979,
+      "realTlsJob": 145861152243,
+      "preflight": 47579718948,
+      "androidTls": 47579718931,
+      "udp": 47579718911,
+      "marker": "HOST_PRESENTATION_PUBLISHED_TICK_PASS",
+      "all": "success"
+    },
+    "scope": "Mod-owned marker draw ordering only; original world depth stays read-only. No original actor, gameplay or acceptance changes.",
+    "source": [
+      "coop/room_network/room_mod_placeholder_draw.hpp:70-74",
+      "coop/room_network/room_mod_human_presentation.hpp:119-132",
+      "coop/render_lab/render_lab.cpp:166-179",
+      "TGP482/XboxXBERecomp@99078b119b5d5e0d1d6afb1390e29437c0c984c0 runtime/gpu/d3d12.cpp:2072-2086,2109-2126; runtime/gpu/shaders.cpp:731-733"
+    ],
+    "finding": "With depth writes disabled, a later farther marker can cover a nearer marker at the same screen location. Existing WARP deliberately demonstrated no depth writes for individually submitted boxes. No observed original engine defect.",
+    "change": "For two or three markers, calculate projected z/w intervals from prepared geometry; stable topological order puts strictly separated farther intervals first. Ambiguous/clipped input retains prior order. Overlapping intervals are not exact per-pixel occlusion. Preserve single peer path, depth read-only, geometry, colors, scopes and fences; extra CPU preparation not measured.",
+    "test": "C++ depth interval/reversed projection/overlap/clip order fixture; MOD_HUMAN_PROJECTED_DEPTH_ORDER_PASS. Two additional owned WARP surfaces with opposite nearest peers under reversed synthetic projection: PEER_PROJECTED_DEPTH_WARP_READBACK_PASS; 34 color comparisons, 15 allocations/frees expected. No original game camera or pixels.",
+    "validation": "Not compiled locally; CI pending.",
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-probe.yml",
+      "black-coop-mod-render-lab.yml"
+    ],
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify actual CI markers and WARP color/lease results; avoid repeated settled render tests."
+  },
   "work68ChatPublishedPresentationTick": {
     "date": "2026-12-06",
     "base": "373fc63ed94b2b5afe74cc828ec1d9890a233e69",

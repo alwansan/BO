@@ -104,6 +104,76 @@ inline bool PrepareModHumanMarkerDraw(const gpu::State &target,
   return true;
 }
 
+// The SDK fixed-function path uses row vectors: world(identity) * view *
+// projection, then a monotone viewport depth mapping. With depth writes off,
+// render strictly separated projected depth intervals far-to-near. This is
+// not per-pixel depth sorting for intersecting silhouettes.
+struct ModHumanDepthInterval {
+  double nearDepth = 1.0, farDepth = 0.0;
+};
+inline bool ModHumanProjectedDepth(const ModPlaceholderDraw &draw,
+                                   const OriginalWorldCameraFrame &camera,
+                                   ModHumanDepthInterval &out) noexcept {
+  auto transform = [](const std::array<double,4> &v,
+                      const std::array<float,16> &m) {
+    std::array<double,4> result{};
+    for (size_t c = 0; c < 4; ++c)
+      for (size_t r = 0; r < 4; ++r)
+        result[c] += v[r] * double(m[r * 4 + c]);
+    return result;
+  };
+  ModHumanDepthInterval range;
+  for (const auto &v : draw.vertices) {
+    const auto clip = transform(transform({v.x,v.y,v.z,1.0}, camera.view),
+                                camera.projection);
+    // Clipped/ambiguous depth retains the previous peer order. Never hide
+    // a body or infer an original camera/actor from this visual heuristic.
+    if (!std::isfinite(clip[2]) || !std::isfinite(clip[3]) ||
+        clip[3] <= 0.0 || clip[2] < 0.0 || clip[2] > clip[3])
+      return false;
+    const double depth = clip[2] / clip[3];
+    if (depth < range.nearDepth) range.nearDepth = depth;
+    if (depth > range.farDepth) range.farDepth = depth;
+  }
+  out = range;
+  return true;
+}
+inline std::array<uint32_t,3> ModHumanDrawOrder(
+    const gpu::State &target, const OriginalWorldCameraFrame &camera,
+    const ModHumanPresentation &p) {
+  const std::array<uint32_t,3> original{0,1,2};
+  if (p.count < 2 || p.count > 3) return original;
+  std::array<ModHumanDepthInterval,3> ranges{};
+  for (uint32_t i = 0; i < p.count; ++i) {
+    const auto &body = p.bodies[i];
+    if (body.peer < 1 || body.peer > 4 || body.peer == p.self)
+      return original;
+    ModPlaceholderDraw draw;
+    if (!PrepareModHumanMarkerDraw(target,camera,body,0xffffffffu,draw) ||
+        !ModHumanProjectedDepth(draw,camera,ranges[i]))
+      return original;
+  }
+  // Stable topological selection for at most three bodies. An entire
+  // farther interval must precede a nearer one; ties keep peer order
+  // where possible. A small numerical margin avoids near-equality flips.
+  auto order = original;
+  std::array<bool,3> used{};
+  for (uint32_t at = 0; at < p.count; ++at) {
+    bool selected = false;
+    for (uint32_t i = 0; i < p.count; ++i) {
+      if (used[i]) continue;
+      bool blocked = false;
+      for (uint32_t j = 0; j < p.count; ++j)
+        if (!used[j] && ranges[j].nearDepth > ranges[i].farDepth + 1e-5)
+          blocked = true;
+      if (blocked) continue;
+      order[at] = i; used[i] = true; selected = true; break;
+    }
+    if (!selected) return original;
+  }
+  return order;
+}
+
 // Merely a mod-owned visual marker. It has no original actor, collision,
 // weapons, model resources, AI registration or gameplay readiness semantics.
 template <class IO, class Scope>
@@ -117,8 +187,9 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
   constexpr std::array<uint32_t, 4> colors{0xffffc040u, 0xff40c0ffu,
                                            0xff70e080u, 0xffd080ffu};
   uint32_t completed = 0;
+  const auto order = ModHumanDrawOrder(target,camera,p);
   for (uint32_t i = 0; i < p.count; i++) {
-    const auto &b = p.bodies[i];
+    const auto &b = p.bodies[order[i]];
     if (b.peer < 1 || b.peer > 4 || b.peer == p.self)
       break;
     ModPlaceholderDraw draw;
