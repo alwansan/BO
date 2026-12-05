@@ -1073,4 +1073,130 @@ function checkCoverArchiveNegatives(r){
 const coverRecord=JSON.parse(readFileSync(new URL("./evidence/47571444060.json",import.meta.url),"utf8"));
 const coverArchive=verifyCoverArchive(coverRecord);
 const coverNegatives=checkCoverArchiveNegatives(coverRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives}},null,2));
+// Batch 20: exact observed ingress, framework-generated cancellation, and subsequent ownership.
+function verifyInterceptArchive(r){
+  const require=(ok,why)=>{if(!ok)throw Error("INTERCEPT: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  require(r?.run===47573296387&&r.job===145840835915&&r.sourceRevision==="4b1f8b39cd137b5f230f5825c29c97b6737d3d42"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_parent_intercept_cancel","archive identity");
+  require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","explicitCancelInjected","windowManagerCancellationVerified","physicalTouchVerified","gameInputInjected","inputLatencyMeasured"].every(k=>a[k]===false),"scope");
+  require(["syntheticApkBuilt","syntheticApkInstalled","childInitialDeliveryVerified","frameworkChildCancelVerified","parentStreamCompletionVerified","freshChildGestureVerified","parentInterceptLifecycleVerified","appResultObserved","probeCompleted"].every(k=>a[k]===true)&&a.displayCheckpointsVerified===6&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="owned_framework_generated_child_cancel_parent_completion_fresh_child_verified","result summary");
+  require(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&a.libpulseRepair?.attempted===true&&a.libpulseRepair?.installAttempted===true&&a.libpulseRepair?.verified===true&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  require(t?.oracleSelfTestPassed===true&&t.negativeControlsRejected===49&&t.injectedCancelRejected===true&&t.triggerMoveNotParentDelivery===true&&t.cancelCoordinateMismatchReportedNotRequired===true&&t.cancelWithoutParentCompletionOrFreshGestureNotPromoted===true,"intercept self-test");
+  require(s?.inventoryOraclePassed===true&&s.noBundledRetry===true&&s.incompletePackageRejected===true&&s.missingPackageFailureStops===true&&s.rawSdkOutputRetained===false&&s.initialDataLayoutOraclePassed===true&&s.missingOrAmbiguousDataRejected===true,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(",")===[...ks].sort().join(",");
+  const empty=x=>Array.isArray(x)&&x.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&v.revision?.join(",")===rev&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  require(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===83&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  require(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,"2,0,0",true,null)&&present(fin[platform],"2,0,0",true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,"35,0,0",null,null)&&present(fin[tools],"35,0,0",null,null),"existing SDK packages");
+  const x=p[image];
+  require(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,"9,0,0",null,"official_empty_data_marker")&&present(fin[image],"9,0,0",null,"official_empty_data_marker"),"system image admission");
+  require(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application,flags=["appUidVerified","processNameVerified","process64Bit","stableOwnedHierarchy"],counters=["childCancels","childUps","parentMoves","parentUps","intercepts"];
+  require(keys(app,[...flags,...counters,"boundary","outcome","primaryAbi","kernelArch","viewWidth","viewHeight","injectionAttempts","injectionCallsReturned","injectedCancelCount","acceptedEvents","rejectedEvents","firstReject","activeMask","events","displayObservations"])&&flags.every(k=>app[k]===true)&&app.boundary==="complete"&&app.outcome==="pass"&&app.primaryAbi==="x86_64"&&app.kernelArch==="x86_64"&&app.viewWidth===828&&app.viewHeight===1668,"application identity");
+  require(app.injectionAttempts===7&&app.injectionCallsReturned===7&&app.acceptedEvents===7&&app.rejectedEvents===0&&app.injectedCancelCount===0&&app.firstReject==="none"&&app.activeMask===0&&counters.every(k=>app[k]===1),"application accounting");
+  const expected=[
+    [0,3,0,1,[["inspect",0,false],["child",0,false]]],
+    [2,3,1,1,[["inspect",2,false],["child",2,false]]],
+    [2,3,1,2,[["inspect",2,true],["child",3,false]]],
+    [2,3,2,2,[["parent",2,false]]],
+    [1,3,2,0,[["parent",1,false]]],
+    [0,9,0,1,[["inspect",0,false],["child",0,false]]],
+    [1,9,1,0,[["inspect",1,false],["child",1,false]]]
+  ];
+  require(Array.isArray(app.events)&&app.events.length===7,"event inventory");
+  let callbackCount=0,positionalMatches=0,cancelCount=0;
+  for(const [i,e] of app.events.entries()){
+    const [action,id,before,after,calls]=expected[i];
+    require(keys(e,["step","injectedAction","id","beforeMask","afterMask","ingressVerified","handled","callbacks",...counters])&&e.step===i+1&&e.injectedAction===action&&e.id===id&&e.ingressVerified===true&&e.handled===true&&e.beforeMask===before&&e.afterMask===after,"ingress transition");
+    const values=[i>=2,i>=6,i>=3,i>=4,i>=2].map(Number);
+    require(counters.every((k,j)=>e[k]===values[j]),"per-event counters");
+    require(Array.isArray(e.callbacks)&&e.callbacks.length===calls.length,"callback count");
+    for(const [j,q] of e.callbacks.entries()){
+      const [role,received,intercepted]=calls[j];
+      require(keys(q,["role","action","id","intercepted","sourceVerified","streamTimeVerified","coordinatesFinite","localCoordinatesMatched"])&&q.role===role&&q.action===received&&q.id===id&&q.intercepted===intercepted,"callback order");
+      require(q.sourceVerified===true&&q.streamTimeVerified===true&&q.coordinatesFinite===true,"callback identity");
+      require(q.localCoordinatesMatched===(received!==3),"observed coordinate match");
+      callbackCount++;if(received===3)cancelCount++;else positionalMatches++;
+    }
+  }
+  require(callbackCount===12&&positionalMatches===11&&cancelCount===1,"callback totals");
+  const checkpoints=[[0,0,3],[2,1,2],[3,2,2],[5,0,1],[6,1,2],[7,0,2]];
+  require(Array.isArray(app.displayObservations)&&app.displayObservations.length===6,"display inventory");
+  for(const [i,d] of app.displayObservations.entries()){
+    const [step,mask,samples]=checkpoints[i];
+    require(keys(d,["step","mask","samples","matchPoints","priorMarkerPoints","verified"])&&d.step===step&&d.mask===mask&&d.samples===samples&&d.matchPoints===36&&d.priorMarkerPoints===0&&d.verified===true,"display evidence");
+  }
+  return {archivedRecordsChecked:1,run:r.run,acceptedIngressEvents:7,actualCallbacks:callbackCount,positionalCallbacksMatched:positionalMatches,frameworkChildCancels:1,injectedCancels:0,cancelCoordinatesFinite:true,cancelLocalCoordinatesMatched:false,triggerMoveDeliveredToParentOnTouch:false,childUpAfterIntercept:false,parentMoveAndUpVerified:true,freshChildDownUpVerified:true,finalActiveMask:0,displayCheckpoints:6,matchingColorPoints:216,priorMarkerPoints:0,windowManagerCancellationVerified:false,physicalTouchVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkInterceptArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],
+    ["archive identity",x=>x.aggregate.sourceRevision="wrong"],
+    ["scope",x=>x.aggregate.explicitCancelInjected=true],
+    ["scope",x=>x.aggregate.windowManagerCancellationVerified=true],
+    ["scope",x=>x.aggregate.physicalTouchVerified=true],
+    ["scope",x=>x.aggregate.gameInputInjected=true],
+    ["scope",x=>x.aggregate.nativeArm64Verified=true],
+    ["scope",x=>x.aggregate.sharedGameplayVerified=true],
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],
+    ["result summary",x=>x.aggregate.frameworkChildCancelVerified=false],
+    ["result summary",x=>x.aggregate.freshChildGestureVerified=false],
+    ["result summary",x=>x.aggregate.displayCheckpointsVerified=5],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],
+    ["intercept self-test",x=>x.oracleSelfTest.negativeControlsRejected=48],
+    ["intercept self-test",x=>x.oracleSelfTest.triggerMoveNotParentDelivery=false],
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ["application identity",x=>x.aggregate.application.stableOwnedHierarchy=false],
+    ["application identity",x=>x.aggregate.application.processNameVerified=false],
+    ["application identity",x=>x.aggregate.application.viewWidth=827],
+    ["application accounting",x=>x.aggregate.application.injectedCancelCount=1],
+    ["application accounting",x=>x.aggregate.application.childUps=2],
+    ["application accounting",x=>x.aggregate.application.parentUps=0],
+    ["application accounting",x=>x.aggregate.application.activeMask=1],
+    ["event inventory",x=>x.aggregate.application.events.pop()],
+    ["ingress transition",x=>x.aggregate.application.events[2].injectedAction=3],
+    ["ingress transition",x=>x.aggregate.application.events[2].afterMask=3],
+    ["ingress transition",x=>x.aggregate.application.events[0].handled=false],
+    ["ingress transition",x=>x.aggregate.application.events[5].id=3],
+    ["per-event counters",x=>x.aggregate.application.events[2].childCancels=0],
+    ["per-event counters",x=>x.aggregate.application.events[4].childUps=1],
+    ["per-event counters",x=>x.aggregate.application.events[3].parentMoves=0],
+    ["callback count",x=>x.aggregate.application.events[2].callbacks.push(x.aggregate.application.events[3].callbacks[0])],
+    ["callback count",x=>x.aggregate.application.events[2].callbacks.pop()],
+    ["callback order",x=>x.aggregate.application.events[2].callbacks.reverse()],
+    ["callback order",x=>x.aggregate.application.events[2].callbacks[0].intercepted=false],
+    ["callback order",x=>x.aggregate.application.events[2].callbacks[1].action=2],
+    ["callback order",x=>x.aggregate.application.events[4].callbacks[0].role="child"],
+    ["callback order",x=>x.aggregate.application.events[6].callbacks[1].id=3],
+    ["callback identity",x=>x.aggregate.application.events[2].callbacks[1].sourceVerified=false],
+    ["callback identity",x=>x.aggregate.application.events[2].callbacks[1].streamTimeVerified=false],
+    ["callback identity",x=>x.aggregate.application.events[2].callbacks[1].coordinatesFinite=false],
+    ["observed coordinate match",x=>x.aggregate.application.events[2].callbacks[1].localCoordinatesMatched=true],
+    ["observed coordinate match",x=>x.aggregate.application.events[1].callbacks[1].localCoordinatesMatched=false],
+    ["display inventory",x=>x.aggregate.application.displayObservations.pop()],
+    ["display evidence",x=>x.aggregate.application.displayObservations[2].matchPoints=35],
+    ["display evidence",x=>x.aggregate.application.displayObservations[2].priorMarkerPoints=1],
+    ["display evidence",x=>x.aggregate.application.displayObservations[4].mask=0],
+    ["display evidence",x=>x.aggregate.application.displayObservations[5].samples=0],
+    ["display evidence",x=>x.aggregate.application.displayObservations[5].verified=false]
+  ];
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;
+    try{verifyInterceptArchive(copy)}catch(e){err=e}
+    if(err?.message!=="INTERCEPT: "+why)throw Error("INTERCEPT mutation did not reject: "+why+" / "+err?.message);
+    rejected++;
+  }
+  return rejected;
+}
+
+const interceptRecord=JSON.parse(readFileSync(new URL("./evidence/47573296387.json",import.meta.url),"utf8"));
+const interceptArchive=verifyInterceptArchive(interceptRecord);
+const interceptNegatives=checkInterceptArchiveNegatives(interceptRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives}},null,2));

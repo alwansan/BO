@@ -1,0 +1,512 @@
+{
+  "run": 47573296387,
+  "job": 145840835915,
+  "sourceRevision": "4b1f8b39cd137b5f230f5825c29c97b6737d3d42",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_parent_intercept_cancel",
+    "run": "47573296387",
+    "sourceRevision": "4b1f8b39cd137b5f230f5825c29c97b6737d3d42",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalled": true,
+    "childInitialDeliveryVerified": true,
+    "frameworkChildCancelVerified": true,
+    "parentStreamCompletionVerified": true,
+    "freshChildGestureVerified": true,
+    "parentInterceptLifecycleVerified": true,
+    "displayCheckpointsVerified": 6,
+    "explicitCancelInjected": false,
+    "windowManagerCancellationVerified": false,
+    "physicalTouchVerified": false,
+    "gameInputInjected": false,
+    "inputLatencyMeasured": false,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 83,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "application": {
+      "boundary": "complete",
+      "outcome": "pass",
+      "appUidVerified": true,
+      "processNameVerified": true,
+      "process64Bit": true,
+      "stableOwnedHierarchy": true,
+      "viewWidth": 828,
+      "viewHeight": 1668,
+      "injectionAttempts": 7,
+      "injectionCallsReturned": 7,
+      "injectedCancelCount": 0,
+      "acceptedEvents": 7,
+      "rejectedEvents": 0,
+      "activeMask": 0,
+      "childCancels": 1,
+      "childUps": 1,
+      "parentMoves": 1,
+      "parentUps": 1,
+      "intercepts": 1,
+      "firstReject": "none",
+      "primaryAbi": "x86_64",
+      "kernelArch": "x86_64",
+      "events": [
+        {
+          "step": 1,
+          "injectedAction": 0,
+          "id": 3,
+          "ingressVerified": true,
+          "beforeMask": 0,
+          "callbacks": [
+            {
+              "role": "inspect",
+              "action": 0,
+              "id": 3,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            },
+            {
+              "role": "child",
+              "action": 0,
+              "id": 3,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            }
+          ],
+          "handled": true,
+          "afterMask": 1,
+          "childCancels": 0,
+          "childUps": 0,
+          "parentMoves": 0,
+          "parentUps": 0,
+          "intercepts": 0
+        },
+        {
+          "step": 2,
+          "injectedAction": 2,
+          "id": 3,
+          "ingressVerified": true,
+          "beforeMask": 1,
+          "callbacks": [
+            {
+              "role": "inspect",
+              "action": 2,
+              "id": 3,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            },
+            {
+              "role": "child",
+              "action": 2,
+              "id": 3,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            }
+          ],
+          "handled": true,
+          "afterMask": 1,
+          "childCancels": 0,
+          "childUps": 0,
+          "parentMoves": 0,
+          "parentUps": 0,
+          "intercepts": 0
+        },
+        {
+          "step": 3,
+          "injectedAction": 2,
+          "id": 3,
+          "ingressVerified": true,
+          "beforeMask": 1,
+          "callbacks": [
+            {
+              "role": "inspect",
+              "action": 2,
+              "id": 3,
+              "intercepted": true,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            },
+            {
+              "role": "child",
+              "action": 3,
+              "id": 3,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": false
+            }
+          ],
+          "handled": true,
+          "afterMask": 2,
+          "childCancels": 1,
+          "childUps": 0,
+          "parentMoves": 0,
+          "parentUps": 0,
+          "intercepts": 1
+        },
+        {
+          "step": 4,
+          "injectedAction": 2,
+          "id": 3,
+          "ingressVerified": true,
+          "beforeMask": 2,
+          "callbacks": [
+            {
+              "role": "parent",
+              "action": 2,
+              "id": 3,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            }
+          ],
+          "handled": true,
+          "afterMask": 2,
+          "childCancels": 1,
+          "childUps": 0,
+          "parentMoves": 1,
+          "parentUps": 0,
+          "intercepts": 1
+        },
+        {
+          "step": 5,
+          "injectedAction": 1,
+          "id": 3,
+          "ingressVerified": true,
+          "beforeMask": 2,
+          "callbacks": [
+            {
+              "role": "parent",
+              "action": 1,
+              "id": 3,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            }
+          ],
+          "handled": true,
+          "afterMask": 0,
+          "childCancels": 1,
+          "childUps": 0,
+          "parentMoves": 1,
+          "parentUps": 1,
+          "intercepts": 1
+        },
+        {
+          "step": 6,
+          "injectedAction": 0,
+          "id": 9,
+          "ingressVerified": true,
+          "beforeMask": 0,
+          "callbacks": [
+            {
+              "role": "inspect",
+              "action": 0,
+              "id": 9,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            },
+            {
+              "role": "child",
+              "action": 0,
+              "id": 9,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            }
+          ],
+          "handled": true,
+          "afterMask": 1,
+          "childCancels": 1,
+          "childUps": 0,
+          "parentMoves": 1,
+          "parentUps": 1,
+          "intercepts": 1
+        },
+        {
+          "step": 7,
+          "injectedAction": 1,
+          "id": 9,
+          "ingressVerified": true,
+          "beforeMask": 1,
+          "callbacks": [
+            {
+              "role": "inspect",
+              "action": 1,
+              "id": 9,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            },
+            {
+              "role": "child",
+              "action": 1,
+              "id": 9,
+              "intercepted": false,
+              "sourceVerified": true,
+              "streamTimeVerified": true,
+              "coordinatesFinite": true,
+              "localCoordinatesMatched": true
+            }
+          ],
+          "handled": true,
+          "afterMask": 0,
+          "childCancels": 1,
+          "childUps": 1,
+          "parentMoves": 1,
+          "parentUps": 1,
+          "intercepts": 1
+        }
+      ],
+      "displayObservations": [
+        {
+          "step": 0,
+          "mask": 0,
+          "samples": 3,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 2,
+          "mask": 1,
+          "samples": 2,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 3,
+          "mask": 2,
+          "samples": 2,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 5,
+          "mask": 0,
+          "samples": 1,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 6,
+          "mask": 1,
+          "samples": 2,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 7,
+          "mask": 0,
+          "samples": 2,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        }
+      ]
+    },
+    "instrumentationResultCode": -1,
+    "outcome": "owned_framework_generated_child_cancel_parent_completion_fresh_child_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 49,
+    "injectedCancelRejected": true,
+    "triggerMoveNotParentDelivery": true,
+    "cancelCoordinateMismatchReportedNotRequired": true,
+    "cancelWithoutParentCompletionOrFreshGestureNotPromoted": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}
