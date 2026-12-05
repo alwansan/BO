@@ -200,9 +200,52 @@ int main() {
         Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,syntheticCamera,
                     people,[]{return false;})==0&&upload.allocated==beforeRejected,
                 "rejected presentation scope allocated or drew");
+        // Independent synthetic view configurations for the two local roles.
+        // Clear between them: these are sequential views of owned test surfaces,
+        // not concurrent engines, real Android cameras or a shared game world.
+        // The non-unit diagonal projection factors are intentional: sampling
+        // an identity-only location must remain clear, while the projected
+        // opposite peer must produce its actual readback color.
+        const std::array<int32_t,22> hostView{
+            1,11,0,1,7,3,0,123,3,1,2,1,0,1,2,3,
+            2,50,-85,60,0,0};
+        const std::array<int32_t,22> guestView{
+            1,29,0,1,7,3,0,123,3,2,2,1,0,1,2,3,
+            1,-50,-85,60,0,0};
+        auto checkRole = [&](const std::array<int32_t,22>& frame, uint32_t episode,
+                             uint32_t self, float horizontalScale, uint32_t peerX,
+                             uint32_t selfX, uint32_t identityOnlyX, uint32_t peerColor,
+                             const char* peerLabel, const char* selfLabel,
+                             const char* projectionLabel) {
+            blackcoop::ModHumanPresentation remote;
+            Require(blackcoop::DecodeModHumanPresentation(frame.data(), frame.size(),
+                        episode,0,1,remote), "reciprocal role decode failed");
+            Require(remote.self==self && remote.count==1 &&
+                        remote.bodies[0].peer==3-self,
+                    "reciprocal role identity failed");
+            blackcoop::OriginalWorldCameraFrame camera;
+            camera.view=kIdentity;
+            camera.projection=kIdentity;
+            camera.projection[0]=horizontalScale;
+            clear(1.0f);
+            Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,camera,
+                        remote,[]{return true;})==1, "reciprocal role draw incomplete");
+            sync();
+            ExpectColor(Pixel(color,peerX,32),peerColor,peerLabel);
+            ExpectColor(Pixel(color,selfX,32),kClear,selfLabel);
+            ExpectColor(Pixel(color,identityOnlyX,32),kClear,projectionLabel);
+            Require(SameInputState(original,before),"reciprocal role changed original State");
+        };
+        // Host: projected peer center +0.75 (x56), width .675 NDC.
+        // Guest: projected peer center -0.25 (x24), width .225 NDC.
+        // Identity-only positions x42/x16 lie outside the respective new box.
+        checkRole(hostView,11,1,1.5f,58,8,42,0xff40c0ffu,
+                  "host_readback_guest_peer","host_self_absent","host_identity_only_clear");
+        checkRole(guestView,29,2,0.5f,24,40,16,0xffffc040u,
+                  "guest_readback_host_peer","guest_self_absent","guest_identity_only_clear");
         backend->Flush();
         const auto memoryAfter=mem::Query();
-        Require(upload.allocated==7 && upload.freed==7 && !upload.quarantined &&
+        Require(upload.allocated==9 && upload.freed==9 && !upload.quarantined &&
                 !upload.earlyFree && !upload.badRelease,"kernel upload lease/fence/release invariant failed");
         Require(memoryBefore.contiguous_used==memoryAfter.contiguous_used &&
                 memoryBefore.system_used==memoryAfter.system_used,"upload allocations leaked");
@@ -212,8 +255,9 @@ int main() {
         color.Free(); depth.Free();
         ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext(); DestroyWindow(app::window);
         std::ofstream result("rasterization-result.json");
-        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":7,"fenced_upload_frees":7,"full_ticket_three_human_markers":true,"source_state_unchanged":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
+        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":9,"fenced_upload_frees":9,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
         Require(bool(result),"result metadata write failed");
+        std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections, 9 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("ACTUAL_SDK_WARP_RASTERIZATION_PASS color_depth_occlusion_no_depth_write_real_queue_fence_no_assets_no_gameplay");
         return 0;
     } catch (const std::exception& e) {

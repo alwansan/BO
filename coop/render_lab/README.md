@@ -20,13 +20,20 @@ the pinned texture-header decoder, then exercises `PrepareModPlaceholderDraw`
 and `SubmitModPlaceholder` with the actual `ModPlaceholderUploadKernel` and
 `CreateThreadedBackend(CreateBackend())`. The real queue fence must complete
 before upload storage is freed. Instrumentation checks resource busy state,
-seven released header/data pairs and unchanged allocation totals/input State.
+nine released header/data pairs and unchanged allocation totals/input State.
 
 The full-ticket presentation decoder and batch submitter also receive a
 synthetic four-human facade frame and render three separated peer markers.
 Three center colors and untouched exterior are checked; rejected scope must
 allocate nothing. This tests the real rendering path, not the live JNI or
 BLACK camera.
+
+Two further sequential owned-surface views decode independent host/guest local
+scene identities and a matching two-person synthetic ticket. Distinct diagonal
+horizontal projection scales place the opposite peer at different readback
+positions. Both views require the opposite peer's color and clear pixels at
+their local self position and an identity-only position. This extends real SDK
+pixel evidence, not concurrent rendering, camera attestation or Android play.
 
 `Backend::Sync` reads back owned color pixels. Assertions check clear color,
 box color, untouched exterior, occlusion by an owned cleared depth plane and

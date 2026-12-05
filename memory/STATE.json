@@ -1,4 +1,33 @@
 {
+  "work68ChatReciprocalWarpReadback": {
+    "date": "2026-12-05",
+    "base": "9077103bd3e46a1fa688e881cc3250b601ae264f",
+    "scope": "Distinct reciprocal pixel-readback check on existing asset-free actual SDK WARP test, not another synthetic movement or startup fixture",
+    "source": [
+      "coop/render_lab/render_lab.cpp",
+      "coop/render_lab/README.md",
+      "coop/room_network/room_mod_human_presentation.hpp:20-105"
+    ],
+    "previousEvidence": "Work16 WARP run 45802030321 verified 16 owned color comparisons, 7 fenced allocations/frees, including three peers from one synthetic camera. Work67 verified translated vertices on a synthetic backend, not reciprocal actual pixel output.",
+    "change": "Two sequential independently configured role views, distinct local scene episodes and diagonal synthetic horizontal projection scales 1.5 and 0.5. Both use actual production decode and submit, same real SDK threaded backend and owned color/depth surfaces cleared between views. Require opposite peer color, no self color at its hypothetical projected position, and clear at an identity-only position. Existing tests retained. Expected 24 color comparisons and 9 matched fenced allocation/free pairs, no quarantine/leak/State mutation.",
+    "files": [
+      "coop/render_lab/render_lab.cpp",
+      "coop/render_lab/README.md"
+    ],
+    "expectedMarker": "RECIPROCAL_ROLE_WARP_READBACK_PASS",
+    "validation": "not compiled or run locally; expected WARP CI pending. Pixel expectations are derived from the synthetic projection geometry; exact pinned shader implementation could not be retrieved directly. Existing WARP CI pins and builds the SDK unchanged except the established disposable software-adapter selection.",
+    "workflowAudit": "no workflow changes since audited 6e8f985; only render_lab paths and documentation; active existing WARP and UDP triggers; no private owner or Android lab workflow",
+    "expectedPushWorkflows": [
+      "black-coop-mod-render-lab.yml",
+      "black-coop-probe.yml"
+    ],
+    "productionChanged": false,
+    "privateInputsAccessed": false,
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "acceptanceChanged": false,
+    "next": "Verify exact reciprocal readback marker and result JSON (24 pixel comparisons/9 fenced leases) against new head. If failure, distinguish compile/adapter/actual readback failure; no retry without a demonstrated fix. Passing sequential owned views does not establish BLACK camera, actual Android engine, independent original human actors, or shared world. Continue independent useful product gap under existing scope; do not extend the completed startup/movement chain without new evidence."
+  },
   "work68ChatActualLaunchStreamWitness": {
     "date": "2026-12-05",
     "base": "4ae535f0eb27a350aa687b5be52c4f7b89fcaf36",
@@ -20,7 +49,7 @@
       "repeat stream preserves first correlation and pair; guest key not qualified; exact diagnostic sequence and unchanged synthetic memory, no READY or original engine"
     ],
     "marker": "ORIGINAL_LAUNCH_STREAM_WITNESS_PASS",
-    "validation": "new fixture not compiled or executed locally; clean CI pending",
+    "validation": "4/4 success on 9077103bd3e46a1fa688e881cc3250b601ae264f; preflight 47560605824/job145800739514 exact ORIGINAL_LAUNCH_STREAM_WITNESS_PASS and prior two role menu markers; Android source 47560605772, parallel 47560605746, UDP 47560605890 all success; no original engine",
     "workflowAudit": "previous 59 trigger audit unchanged; exact same two test paths as prior successful batch, four expected active source/synthetic runs",
     "expectedPushWorkflows": [
       "black-coop-room-network-preflight.yml",
