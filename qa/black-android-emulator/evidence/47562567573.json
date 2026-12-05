@@ -1,0 +1,468 @@
+{
+  "run": 47562567573,
+  "job": 145806981771,
+  "sourceRevision": "c77f1126e0d5b231cf6a8b240abe9748e17dbbe9",
+  "aggregate": {
+    "schema": 2,
+    "evidenceKind": "owned_single_x86_64_app_multitouch",
+    "coordinatePolicy": "local_required_except_nonpositional_cancel",
+    "cancelLocalCoordinatesMatched": false,
+    "run": "47562567573",
+    "sourceRevision": "c77f1126e0d5b231cf6a8b240abe9748e17dbbe9",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalled": true,
+    "normalMultiTouchVerified": true,
+    "pointerIndexShiftVerified": true,
+    "cancelClearedVerified": true,
+    "freshGestureVerified": true,
+    "displayCheckpointsVerified": 8,
+    "multiTouchDispatchVerified": true,
+    "physicalTouchVerified": false,
+    "gameInputInjected": false,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 83,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "application": {
+      "boundary": "complete",
+      "outcome": "pass",
+      "appUidVerified": true,
+      "process64Bit": true,
+      "primaryAbi": "x86_64",
+      "kernelArch": "x86_64",
+      "stableOwnedView": true,
+      "viewWidth": 912,
+      "viewHeight": 1752,
+      "injectionAttempts": 12,
+      "injectionCallsReturned": 12,
+      "acceptedEvents": 12,
+      "rejectedEvents": 0,
+      "firstReject": "none",
+      "activeMask": 0,
+      "events": [
+        {
+          "step": 1,
+          "action": 0,
+          "changedId": 3,
+          "indexOf3": 0,
+          "indexOf9": -1,
+          "beforeMask": 0,
+          "eventMask": 1,
+          "afterMask": 1,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 2,
+          "action": 5,
+          "changedId": 9,
+          "indexOf3": 0,
+          "indexOf9": 1,
+          "beforeMask": 1,
+          "eventMask": 3,
+          "afterMask": 3,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 3,
+          "action": 2,
+          "changedId": -1,
+          "indexOf3": 0,
+          "indexOf9": 1,
+          "beforeMask": 3,
+          "eventMask": 3,
+          "afterMask": 3,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 4,
+          "action": 6,
+          "changedId": 3,
+          "indexOf3": 0,
+          "indexOf9": 1,
+          "beforeMask": 3,
+          "eventMask": 3,
+          "afterMask": 2,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 5,
+          "action": 2,
+          "changedId": -1,
+          "indexOf3": -1,
+          "indexOf9": 0,
+          "beforeMask": 2,
+          "eventMask": 2,
+          "afterMask": 2,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 6,
+          "action": 1,
+          "changedId": 9,
+          "indexOf3": -1,
+          "indexOf9": 0,
+          "beforeMask": 2,
+          "eventMask": 2,
+          "afterMask": 0,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 7,
+          "action": 0,
+          "changedId": 9,
+          "indexOf3": -1,
+          "indexOf9": 0,
+          "beforeMask": 0,
+          "eventMask": 2,
+          "afterMask": 2,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 8,
+          "action": 5,
+          "changedId": 3,
+          "indexOf3": 1,
+          "indexOf9": 0,
+          "beforeMask": 2,
+          "eventMask": 3,
+          "afterMask": 3,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 9,
+          "action": 2,
+          "changedId": -1,
+          "indexOf3": 1,
+          "indexOf9": 0,
+          "beforeMask": 3,
+          "eventMask": 3,
+          "afterMask": 3,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 10,
+          "action": 3,
+          "changedId": -1,
+          "indexOf3": 1,
+          "indexOf9": 0,
+          "beforeMask": 3,
+          "eventMask": 3,
+          "afterMask": 0,
+          "coordinatePolicy": "cancel_nonpositional",
+          "coordinatesFinite": true,
+          "coordinatesVerified": false,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 11,
+          "action": 0,
+          "changedId": 3,
+          "indexOf3": 0,
+          "indexOf9": -1,
+          "beforeMask": 0,
+          "eventMask": 1,
+          "afterMask": 1,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        },
+        {
+          "step": 12,
+          "action": 1,
+          "changedId": 3,
+          "indexOf3": 0,
+          "indexOf9": -1,
+          "beforeMask": 1,
+          "eventMask": 1,
+          "afterMask": 0,
+          "coordinatePolicy": "local_required",
+          "coordinatesFinite": true,
+          "coordinatesVerified": true,
+          "sourceVerified": true,
+          "streamTimeVerified": true
+        }
+      ],
+      "displayObservations": [
+        {
+          "step": 0,
+          "expectedMask": 0,
+          "samples": 4,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 3,
+          "expectedMask": 3,
+          "samples": 2,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 4,
+          "expectedMask": 2,
+          "samples": 2,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 6,
+          "expectedMask": 0,
+          "samples": 1,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 9,
+          "expectedMask": 3,
+          "samples": 1,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 10,
+          "expectedMask": 0,
+          "samples": 2,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 11,
+          "expectedMask": 1,
+          "samples": 2,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        },
+        {
+          "step": 12,
+          "expectedMask": 0,
+          "samples": 1,
+          "matchPoints": 36,
+          "priorMarkerPoints": 0,
+          "verified": true
+        }
+      ]
+    },
+    "instrumentationResultCode": -1,
+    "outcome": "owned_app_multitouch_and_cancel_reset_display_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 43,
+    "cancelWithoutFreshGestureNotPromoted": true,
+    "inputWithoutDisplayNotPromoted": true,
+    "cancelCoordinateMismatchReportedNotRequired": true,
+    "positionalCoordinateMismatchRejected": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}

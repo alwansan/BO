@@ -615,4 +615,112 @@ function checkRetireArchiveNegatives(record) {
 const retireRecord=JSON.parse(readFileSync(new URL("./evidence/47558931280.json",import.meta.url),"utf8"));
 const retireArchive=verifyRetireArchive(retireRecord);
 const retireNegatives=checkRetireArchiveNegatives(retireRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives}},null,2));
+// Batch 16/16a: distinguish the failed positional CANCEL contract from the corrected measured result.
+function verifyTouchArchives(records) {
+  const require=(c,m)=>{if(!c)throw Error("TOUCH: "+m)};
+  const expected=[[47561733669,145804317400,"ea6fd4338cfa0e80c3bf430b77102c74a5dcd192"],[47562567573,145806981771,"c77f1126e0d5b231cf6a8b240abe9748e17dbbe9"]];
+  const keys=["step","action","changedId","indexOf3","indexOf9","beforeMask","eventMask","afterMask"];
+  const tuples=[[1,0,3,0,-1,0,1,1],[2,5,9,0,1,1,3,3],[3,2,-1,0,1,3,3,3],[4,6,3,0,1,3,3,2],[5,2,-1,-1,0,2,2,2],[6,1,9,-1,0,2,2,0],[7,0,9,-1,0,0,2,2],[8,5,3,1,0,2,3,3],[9,2,-1,1,0,3,3,3],[10,3,-1,1,0,3,3,0],[11,0,3,0,-1,0,1,1],[12,1,3,0,-1,1,1,0]];
+  const checkpoints=[[0,0],[3,3],[4,2],[6,0],[9,3],[10,0],[11,1],[12,0]];
+  const samples=[[2,1,3,2,2],[4,2,2,1,1,2,2,1]];
+  require(Array.isArray(records)&&records.length===2,"record count");
+  const ordered=expected.map(([id,job,sha],i)=>{
+    const hits=records.filter(r=>r.run===id);require(hits.length===1,"record uniqueness");
+    const r=hits[0],a=r.aggregate,pass=i===1;
+    require(r.job===job&&r.sourceRevision===sha&&a?.run===String(id)&&a.sourceRevision===sha&&a.schema===i+1&&a.evidenceKind==="owned_single_x86_64_app_multitouch","archive identity");
+    require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","physicalDisplayVerified","physicalTouchVerified","gameInputInjected","vulkanPresentationVerified","screenshotsRetained"].every(k=>a[k]===false),"scope");
+    require(["syntheticApkBuilt","syntheticApkInstalled","normalMultiTouchVerified","pointerIndexShiftVerified","appResultObserved"].every(k=>a[k]===true)&&["cancelClearedVerified","freshGestureVerified","multiTouchDispatchVerified","probeCompleted"].every(k=>a[k]===pass)&&a.displayCheckpointsVerified===(pass?8:5)&&a.instrumentationResultCode===(pass?-1:0),"result summary");
+    require(pass?(a.failureStage===undefined&&a.outcome==="owned_app_multitouch_and_cancel_reset_display_verified"):(a.failureStage==="multitouch_instrumentation"&&a.outcome==="multitouch_dispatch_oracle_failed"),"run boundary");
+    require(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&a.libpulseRepair?.attempted===true&&a.libpulseRepair?.installAttempted===true&&a.libpulseRepair?.verified===true&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+    const t=r.oracleSelfTest,s=r.inventorySelfTest;
+    require(t?.oracleSelfTestPassed===true&&t.negativeControlsRejected===(pass?43:35)&&t.cancelWithoutFreshGestureNotPromoted===true&&t.inputWithoutDisplayNotPromoted===true,"touch self-test");
+    require(pass?(t.cancelCoordinateMismatchReportedNotRequired===true&&t.positionalCoordinateMismatchRejected===true):(t.cancelCoordinateMismatchReportedNotRequired===undefined&&t.positionalCoordinateMismatchRejected===undefined),"coordinate self-test policy");
+    require(s?.inventoryOraclePassed===true&&s.noBundledRetry===true&&s.incompletePackageRejected===true&&s.missingPackageFailureStops===true&&s.rawSdkOutputRetained===false&&s.initialDataLayoutOraclePassed===true&&s.missingOrAmbiguousDataRejected===true,"inventory self-test");
+    const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64";
+    const inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+    const empty=x=>Array.isArray(x)&&x.length===0;
+    const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&v.revision?.join(",")===rev&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+    require(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&[p,fin].every(x=>Object.keys(x??{}).sort().join(",")===[platform,tools,image].sort().join(",")),"SDK admission policy");
+    require(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,"2,0,0",true,null)&&present(fin[platform],"2,0,0",true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,"35,0,0",null,null)&&present(fin[tools],"35,0,0",null,null),"existing SDK packages");
+    const x=p[image];
+    require(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,"9,0,0",null,"official_empty_data_marker")&&present(fin[image],"9,0,0",null,"official_empty_data_marker"),"system image admission");
+    const g=a.guestIdentity,app=a.application;
+    require(g?.abi==="x86_64"&&g.kernel==="x86_64"&&g.api===35&&g.bootRuntimeMatches===true&&app?.appUidVerified===true&&app.process64Bit===true&&app.primaryAbi==="x86_64"&&app.kernelArch==="x86_64"&&app.stableOwnedView===true&&app.viewWidth===912&&app.viewHeight===1752,"owned view identity");
+    require(app.injectionAttempts===(pass?12:10)&&app.injectionCallsReturned===app.injectionAttempts&&app.acceptedEvents===(pass?12:9)&&app.rejectedEvents===(pass?0:1)&&app.firstReject===(pass?"none":"coordinates")&&app.activeMask===(pass?0:3)&&app.boundary===(pass?"complete":"input_dispatch")&&app.outcome===(pass?"pass":"input_unverified"),"dispatch boundary");
+    require(Array.isArray(app.events)&&app.events.length===app.acceptedEvents,"event count");
+    require(pass?(a.coordinatePolicy==="local_required_except_nonpositional_cancel"&&a.cancelLocalCoordinatesMatched===false):(a.coordinatePolicy===undefined&&a.cancelLocalCoordinatesMatched===undefined),"aggregate coordinate policy");
+    for(const [j,e] of app.events.entries()){
+      require(keys.every((k,kidx)=>e[k]===tuples[j][kidx])&&e.sourceVerified===true&&e.streamTimeVerified===true,"event identity and state");
+      if(pass){
+        require(e.coordinatePolicy===(j===9?"cancel_nonpositional":"local_required")&&e.coordinatesFinite===true&&e.coordinatesVerified===(j!==9),"actual coordinate evidence");
+      }else require(e.coordinatesVerified===true&&e.coordinatePolicy===undefined&&e.coordinatesFinite===undefined,"prior coordinate evidence");
+    }
+    require(Array.isArray(app.displayObservations)&&app.displayObservations.length===(pass?8:5),"display count");
+    for(const [j,d] of app.displayObservations.entries()){
+      require(d.step===checkpoints[j][0]&&d.expectedMask===checkpoints[j][1]&&d.step<=app.events.length&&d.samples===samples[i][j],"checkpoint identity");
+      require(d.matchPoints===36&&d.priorMarkerPoints===0&&d.verified===true,"checkpoint display");
+    }
+    return r;
+  });
+  return {archivedRecordsChecked:2,partialRun:expected[0][0],partialAcceptedEvents:9,partialRejectedEvents:1,partialActiveMask:3,partialDisplayCheckpoints:5,partialCancelVerified:false,priorExactCoordinateTransformKnown:false,completedRun:expected[1][0],acceptedEvents:12,rejectedEvents:0,normalMultiTouchVerified:true,pointerIndexShiftVerified:true,positionalEventsMatched:11,cancelCoordinatesFinite:true,cancelLocalCoordinatesMatched:false,cancelClearedVerified:true,freshGestureVerified:true,finalActiveMask:0,displayCheckpointsVerified:8,matchedSamplePoints:288,priorMarkerPoints:0,systemInitiatedCancellationVerified:false,physicalTouchVerified:false,inputLatencyMeasured:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkTouchArchiveNegatives(records) {
+  const cases=[
+    ["record count",r=>r.pop()],
+    ["record uniqueness",r=>r[1].run=r[0].run],
+    ["archive identity",r=>r[1].job=0],
+    ["archive identity",r=>r[1].aggregate.schema=1],
+    ["scope",r=>r[1].aggregate.gameInputInjected=true],
+    ["scope",r=>r[1].aggregate.nativeArm64Verified=true],
+    ["scope",r=>r[1].aggregate.physicalTouchVerified=true],
+    ["scope",r=>r[1].aggregate.sharedGameplayVerified=true],
+    ["scope",r=>r[1].aggregate.screenshotsRetained=true],
+    ["result summary",r=>r[0].aggregate.cancelClearedVerified=true],
+    ["result summary",r=>r[1].aggregate.freshGestureVerified=false],
+    ["result summary",r=>r[1].aggregate.displayCheckpointsVerified=7],
+    ["run boundary",r=>r[0].aggregate.failureStage="sdk"],
+    ["runtime identity",r=>r[1].aggregate.runtimeDiagnostic.runtimeBannerVersion="wrong"],
+    ["touch self-test",r=>r[1].oracleSelfTest.negativeControlsRejected=42],
+    ["coordinate self-test policy",r=>r[1].oracleSelfTest.positionalCoordinateMismatchRejected=false],
+    ["inventory self-test",r=>r[1].inventorySelfTest.noBundledRetry=false],
+    ["SDK admission policy",r=>r[1].aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",r=>r[1].aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",r=>r[1].aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="userdata_image"],
+    ["owned view identity",r=>r[1].aggregate.application.stableOwnedView=false],
+    ["dispatch boundary",r=>r[0].aggregate.application.activeMask=0],
+    ["dispatch boundary",r=>r[0].aggregate.application.firstReject="none"],
+    ["dispatch boundary",r=>r[1].aggregate.application.acceptedEvents=11],
+    ["event count",r=>r[1].aggregate.application.events.pop()],
+    ["aggregate coordinate policy",r=>r[1].aggregate.cancelLocalCoordinatesMatched=true],
+    ["aggregate coordinate policy",r=>r[0].aggregate.cancelLocalCoordinatesMatched=false],
+    ["event identity and state",r=>r[1].aggregate.application.events[3].changedId=9],
+    ["event identity and state",r=>r[1].aggregate.application.events[4].indexOf9=1],
+    ["event identity and state",r=>r[1].aggregate.application.events[9].afterMask=3],
+    ["event identity and state",r=>r[1].aggregate.application.events[10].beforeMask=2],
+    ["event identity and state",r=>r[1].aggregate.application.events[9].streamTimeVerified=false],
+    ["actual coordinate evidence",r=>r[1].aggregate.application.events[9].coordinatesVerified=true],
+    ["actual coordinate evidence",r=>r[1].aggregate.application.events[9].coordinatesFinite=false],
+    ["actual coordinate evidence",r=>r[1].aggregate.application.events[2].coordinatePolicy="cancel_nonpositional"],
+    ["actual coordinate evidence",r=>r[1].aggregate.application.events[10].coordinatesVerified=false],
+    ["prior coordinate evidence",r=>r[0].aggregate.application.events[8].coordinatesVerified=false],
+    ["display count",r=>r[1].aggregate.application.displayObservations.pop()],
+    ["checkpoint identity",r=>r[1].aggregate.application.displayObservations[5].expectedMask=3],
+    ["checkpoint identity",r=>r[1].aggregate.application.displayObservations[6].step=10],
+    ["checkpoint display",r=>r[1].aggregate.application.displayObservations[5].priorMarkerPoints=1],
+    ["checkpoint display",r=>r[1].aggregate.application.displayObservations[7].matchPoints=35]
+  ];
+  let rejected=0;
+  for(const [reason,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(records));mutate(copy);
+    let error;try{verifyTouchArchives(copy)}catch(e){error=e}
+    if(error?.message!=="TOUCH: "+reason)throw Error("TOUCH negative control did not reject at expected boundary: "+reason);
+    rejected++;
+  }
+  return rejected;
+}
+
+const touchRecords=[47561733669,47562567573].map(id=>JSON.parse(readFileSync(new URL("./evidence/"+id+".json",import.meta.url),"utf8")));
+const touchArchives=verifyTouchArchives(touchRecords);
+const touchNegatives=checkTouchArchiveNegatives(touchRecords);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives}},null,2));
