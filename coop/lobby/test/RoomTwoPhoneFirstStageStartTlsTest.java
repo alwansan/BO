@@ -15,6 +15,19 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
             Thread.sleep(15);
         }
     }
+    // Compare each role's actual native presentation facade against the
+    // opposite avatar in the committed value snapshot, never its own body.
+    private static void checkOtherPose(RoomSession role,RoomStoryWire.Ticket t,
+            int episode,int self,RoomWorldSnapshotWire.Avatar other){
+        int[] f=role.otherHumanPresentationFromGameThread();
+        ok(f.length==22&&f[0]==1&&f[1]==episode&&
+           f[2]==t.mission&&f[3]==t.stage&&f[4]==t.sceneEpoch&&
+           f[5]==(int)t.rosterRevision&&f[8]==3&&f[9]==self&&
+           f[10]>0&&f[11]==1);
+        ok(f[16]==other.playerId&&other.playerId!=self&&
+           f[17]==other.xCm&&f[18]==other.yCm&&f[19]==other.zCm&&
+           f[20]==other.yawCentiDeg&&f[21]==other.flags);
+    }
     public static void main(String[]args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
         byte[] fingerprint=TlsRoomTest.fingerprint(Paths.get(args[0]));
@@ -109,6 +122,51 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
             RoomWorldSnapshotWire.Snapshot values=guest.readHostWorldFromGameThread();
             ok(values.avatars.size()==2&&values.avatars.get(0).playerId==1&&
                values.avatars.get(1).playerId==2);
+            // Ordinary independent movement of both roles, before sending
+            // additional human input. Eye coordinates are deliberately
+            // distinct from feet; the host-owned pose must use body samples.
+            RoomWorldSnapshotWire.Avatar seed=values.avatars.get(1);
+            final int hostX=values.avatars.get(0).xCm+120;
+            ok(host.observeOriginalEyeFromGameThread(
+                1300,1400,1500,hostX,14000,11000,2500));
+            final int[] hostMovedTick={0};
+            until(()->{
+                RoomWorldSnapshotWire.Snapshot w=guest.readHostWorldFromGameThread();
+                if(w==null||w.tick<=values.tick)return false;
+                ok(w.matches(t)&&w.avatars.size()==2);
+                RoomWorldSnapshotWire.Avatar h=w.avatars.get(0),g=w.avatars.get(1);
+                ok(h.playerId==1&&h.xCm==hostX&&h.yCm==14000&&
+                   h.zCm==11000&&h.yawCentiDeg==2500);
+                ok(g.playerId==2&&g.xCm==seed.xCm&&g.yCm==seed.yCm&&
+                   g.zCm==seed.zCm);
+                checkOtherPose(host,t,77,1,g);
+                checkOtherPose(guest,t,91,2,h);
+                hostMovedTick[0]=w.tick;
+                return true;
+            });
+            // A normal guest body step within the existing first-source
+            // reconciliation bound must change only the guest's visual pose.
+            final int guestZ=seed.zCm+40;
+            ok(guest.observeOriginalEyeFromGameThread(
+                1600,1700,1800,seed.xCm,seed.yCm,guestZ,0));
+            until(()->{
+                // Keep the host source unchanged while the single guest
+                // sample crosses the real loopback TLS connection.
+                ok(host.observeOriginalEyeFromGameThread(
+                    1300,1400,1500,hostX,14000,11000,2500));
+                RoomWorldSnapshotWire.Snapshot w=guest.readHostWorldFromGameThread();
+                if(w==null||w.tick<=hostMovedTick[0])return false;
+                ok(w.matches(t)&&w.avatars.size()==2);
+                RoomWorldSnapshotWire.Avatar h=w.avatars.get(0),g=w.avatars.get(1);
+                ok(h.playerId==1&&h.xCm==hostX&&h.yCm==14000&&
+                   h.zCm==11000&&h.yawCentiDeg==2500);
+                if(g.zCm==seed.zCm)return false;
+                ok(g.playerId==2&&g.xCm==seed.xCm&&g.yCm==seed.yCm&&g.zCm==guestZ);
+                checkOtherPose(host,t,77,1,g);
+                checkOtherPose(guest,t,91,2,h);
+                return true;
+            });
+            System.out.println("TWO_ROLE_INDEPENDENT_BODY_MOTION_PASS: host moves then guest moves, opposite presentation values; SYNTHETIC SOURCE ONLY");
             ok(guest.offerHumanInputFromGameThread(
                 1,1000,0,0,false,false));
             until(()->!host.drainHumanInputsFromGameThread().isEmpty());

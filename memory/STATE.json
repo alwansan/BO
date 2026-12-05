@@ -1,4 +1,31 @@
 {
+  "work67ChatIndependentBodyMotion": {
+    "date": "2026-12-05",
+    "base": "8a291029c05b079c24567b19a62fb47eeffef111",
+    "scope": "Ordinary independent two-role body motion in existing real loopback TLS RoomSession test; source samples synthetic",
+    "test": "coop/lobby/test/RoomTwoPhoneFirstStageStartTlsTest.java",
+    "testBlobBefore": "a8ffdb1b679d327c647690a1c46258474d76c682",
+    "addedLines": 58,
+    "checks": [
+      "host body moves while guest seed stays fixed",
+      "single guest body sample changes guest canonical visual pose only",
+      "both opposite-body presentation facades agree with scoped world snapshot, excluding self"
+    ],
+    "marker": "TWO_ROLE_INDEPENDENT_BODY_MOTION_PASS",
+    "localValidation": "not run in current chat; exact clean CI pending",
+    "workflowAudit": "59 workflow triggers reviewed on preceding base; compare confirms unchanged workflow files; lobby paths match real-lobby-core, lobby-android-platform, room-network-preflight, probe",
+    "expectedPushWorkflows": [
+      "black-coop-real-lobby-core.yml",
+      "black-coop-lobby-android-platform.yml",
+      "black-coop-room-network-preflight.yml",
+      "black-coop-probe.yml"
+    ],
+    "originalEngineExecuted": false,
+    "sharedGameplayVerified": false,
+    "acceptanceApkReady": false,
+    "productionChanged": false,
+    "next": "Verify exact marker and four push workflows; retain original paired Android scene/body/physics acceptance and no private inputs."
+  },
   "work67ChatIndependentSceneTimelines": {
     "date": "2026-12-05",
     "base": "6e8f985289672de45749c04895b139bd95bb6bb7",
@@ -19,7 +46,7 @@
       "black-coop-room-network-preflight.yml",
       "black-coop-probe.yml"
     ],
-    "ciStatus": "pending verification after publication",
+    "ciStatus": "4/4 completed success on 8a291029c05b079c24567b19a62fb47eeffef111; exact INDEPENDENT_LOCAL_SCENE_TIMELINES_PASS observed in jobs 145763466129 and 145763466103",
     "originalEngineExecuted": false,
     "sharedGameplayVerified": false,
     "acceptanceApkReady": false,
