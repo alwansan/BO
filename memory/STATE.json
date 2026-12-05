@@ -1,4 +1,29 @@
 {
+  "work68ChatOptionalObjectiveSourceAvailability": {
+    "date": "2026-12-05",
+    "base": "920e8e6945ecc6d6ac9fc7487df76630167b6386",
+    "scope": "Independent ordinary objective-channel availability fix for source-attested guest READY, no native writer or room authority change.",
+    "source": [
+      "coop/lobby/java/com/racas/black/coop/RoomSession.java:323-388 (optional local objective table at source attestation)",
+      "coop/lobby/java/com/racas/black/coop/RoomTls.java:720-750,810-855,1002-1015 (pre-READY binding, queued READY, existing revoked-channel drop)"
+    ],
+    "defect": "Normal source attestation can queue READY with no local objective table. Previously a valid host objective publication to that guest after COMMIT could close the TLS connection due to missing binding. Source-derived availability problem, not measured original runtime or an authority-flaw reproduction.",
+    "change": "Only RoomSession's original source-attested guest path uses package-private acknowledgeOriginalSceneLoaded. Existing checks, queue semantics, low-level acknowledgeSceneLoaded behavior unchanged. After accepted READY queue, within lifecycle lock and before worker sends, absent optional objective IDs permanently revoke this ticket's objective channel using existing clear/drop logic. Bound guest unaffected, failed queue does not revoke, new PREPARE resets as before. No late binding or acceptance of unbound objective values.",
+    "test": "RoomObjectiveSessionTlsTest.checkOptionalObjectiveSource: fresh ordinary loopback TLS room, host and two authorized guests, one no optional local table, one independent table; both queue source READY and COMMIT, host sends one ordinary objective chunk per peer, bound guest reads exact completion, then both receive later ordinary host-world values on same connections. Check unavailable guest stays JOINED with no objective values. Existing nine scenarios retained; new marker OBJECTIVE_OPTIONAL_SOURCE_ROOM_CONTINUES_PASS. No malformed input, permission flaw experiment, game or private keys.",
+    "separateObjectiveLimit": "RoomTls.offerObjectiveSnapshot replaces each peer pending publication and latestObjectiveSnapshot exposes latest completion only; native SelectOneStateTransition accepts one differing row and supported single transition, thus intermediate changes may be skipped in an ordinary sequence. Do not widen native writer or claim full objective synchronization. A positive original source/guest readback with ordered progression remains needed.",
+    "validation": "New changes source-reviewed only; no local execution. Expected four CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-real-lobby-core.yml",
+      "black-coop-lobby-android-platform.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "No workflow changes since 6e8f985; lobby paths trigger only the four previously audited asset-free source/real TLS/synthetic Android/UDP workflows; no private engine or owner APK dispatch.",
+    "acceptanceChanged": false,
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify new positive optional-source marker and four CI conclusions; check no bound guest regression. Then independent original source/guest apply work only with existing authorized evidence; no private rerun or permission-flaw reproduction. Actual shared actor, original objective progress and phone acceptance remain open."
+  },
   "work68ChatCanonicalHeadingMarker": {
     "date": "2026-12-05",
     "base": "f4cefad64e249620ec5c4a64ccef8942150ea7cd",
@@ -19,7 +44,7 @@
       "coop/render_lab/render_lab.cpp",
       "coop/render_lab/README.md"
     ],
-    "validation": "Not compiled or executed locally. CI pending; top-down synthetic projection and pixel expectations not verified yet. This is a temporary visual marker, not a new character or weapon aim implementation.",
+    "validation": "5/5 success on 920e8e6945ecc6d6ac9fc7487df76630167b6386; preflight47562539383/job145806890550 TWO_ROLE_RENDER_HEADING_PASS and prior motion marker; WARP47562539410/job145806890715 CANONICAL_HEADING_WARP_READBACK_PASS, exact 30/30 color comparisons, 11 fenced leases; Android source47562539382, parallel47562539378, UDP47562539384 success. No Android original-engine runtime.",
     "workflowAudit": "Existing 59 workflow definitions unchanged since 6e8f985; active known asset-free triggers source preflight, Android source units, parallel engine tracks, WARP and isolated UDP. No manual dispatch, owner/private APK or emulator lab.",
     "expectedPushWorkflows": [
       "black-coop-room-network-preflight.yml",

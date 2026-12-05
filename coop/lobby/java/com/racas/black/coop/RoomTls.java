@@ -808,6 +808,15 @@ public final class RoomTls {
          * joining a lobby never calls this and cannot start a solo mission.
          */
         public boolean acknowledgeSceneLoaded(int mission,int stage,int epoch)throws IOException{
+            return queueSceneLoaded(mission,stage,epoch,false);
+        }
+        // Only the source-attested RoomSession path declares its local
+        // objective table optional. Preserve the lower-level API contract.
+        boolean acknowledgeOriginalSceneLoaded(int mission,int stage,int epoch)throws IOException{
+            return queueSceneLoaded(mission,stage,epoch,true);
+        }
+        private boolean queueSceneLoaded(int mission,int stage,int epoch,
+                                         boolean optionalObjectiveSource)throws IOException{
             synchronized(lifecycle){
                 RoomWire.State state=view;
                 RoomStoryWire.Ticket ticket=story;
@@ -827,6 +836,16 @@ public final class RoomTls {
                 }catch(RejectedExecutionException unavailable){
                     record("STORY_GUEST_READY_QUEUE_FULL");
                     return false;
+                }
+                // The original scene may be ready while its optional
+                // objective table is unavailable. Keep READY independent:
+                // disable objective consumption for this ticket only, before
+                // the queued READY can be sent. Do not accept unbound IDs.
+                // If queuing failed above, the pre-READY binding stays open.
+                if(optionalObjectiveSource&&objectiveIds==null&&!objectiveSourceRevoked){
+                    clearObjectivesLocked();
+                    objectiveSourceRevoked=true;
+                    record("OBJECTIVE_GUEST_SOURCE_UNAVAILABLE_AT_READY");
                 }
                 storyReadySent=true;
                 record("STORY_GUEST_READY_QUEUED");

@@ -10,6 +10,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import javax.net.ssl.SSLContext;
 
 /** Four real TLS endpoints, SYNTHETIC original-game callbacks and descriptors.
@@ -56,6 +57,104 @@ public final class RoomObjectiveSessionTlsTest {
         }
         return true;
     }
+    // Ordinary positive room lifecycle: one guest cannot read its optional
+    // local objective table yet, while another has independently bound IDs.
+    // All callbacks and records are synthetic. No invalid wire input,
+    // forged authority, native writes or original engine are involved.
+    private static void checkOptionalObjectiveSource(RoomSession.IdentitySource identity,
+                                                     InetAddress loop) throws Exception {
+        try(RoomSession host=RoomSession.create();
+            RoomSession missing=RoomSession.create();
+            RoomSession bound=RoomSession.create()) {
+            AtomicInteger sent=new AtomicInteger();
+            AtomicBoolean unavailable=new AtomicBoolean();
+            host.setReporter(code->{
+                if("OBJECTIVE_HOST_FIRST_PART_SENT".equals(code))sent.incrementAndGet();
+            });
+            missing.setReporter(code->{
+                if("OBJECTIVE_GUEST_SOURCE_UNAVAILABLE_AT_READY".equals(code))
+                    unavailable.set(true);
+            });
+            host.startHost(identity,loop,0,"Host","OptionalObjectives");
+            until("optional host",()->host.snapshot().phase==RoomSession.Phase.HOSTING);
+            String address="127.0.0.1:"+host.snapshot().port;
+            String fingerprint=host.snapshot().fingerprint;
+            missing.join(address,fingerprint,"GuestWithoutTable");
+            bound.join(address,fingerprint,"GuestWithTable");
+            RoomSession[] guests={missing,bound};
+            until("optional roster",()->{
+                if(host.snapshot().roster.players.size()!=3)return false;
+                for(RoomSession g:guests)if(g.snapshot().phase!=RoomSession.Phase.JOINED||
+                    g.snapshot().roster.players.size()!=3)return false;
+                return true;
+            });
+            ok(host.bindStoryGameThread(),"optional host thread");
+            for(RoomSession g:guests)ok(g.bindStoryGameThread(),"optional guest thread");
+            ok(host.requestTwoPhoneFirstStageFromLobby(),"optional PREPARE");
+            RoomStoryWire.Ticket ticket=host.storyStatus().ticket;
+            until("optional prepared",()->{
+                for(RoomSession g:guests){
+                    RoomStoryWire.Ticket t=g.storyStatus().ticket;
+                    if(t==null||!t.same(ticket))return false;
+                }
+                return true;
+            });
+            ok(host.observeOriginalStageIdentityFromGameThread(1,0,1),"optional host stage");
+            ok(host.attestOriginalRunningSceneFromGameThread(1,0,1,0,0,0,0,0)==1,
+                "optional host source READY");
+            for(int i=0;i<guests.length;i++){
+                RoomSession g=guests[i];
+                int episode=10+i;
+                ok(g.observeOriginalStageIdentityFromGameThread(episode,0,1),
+                    "optional guest stage");
+                RoomWire.State roster=g.snapshot().roster;
+                int slot=RoomWire.storySlot(roster,roster.self);
+                byte[] local=i==0?null:records(1,0);
+                ok(g.attestOriginalRunningSceneFromGameThread(episode,0,1,
+                    ticket.sceneEpoch,(int)ticket.rosterRevision,
+                    (int)(ticket.token>>>32),(int)ticket.token,slot,local)==2,
+                    "optional guest source READY");
+            }
+            ok(unavailable.get(),"missing local table explicitly disabled at queued READY");
+            until("optional COMMIT",()->host.storyStatus().committed&&
+                missing.storyStatus().committed&&bound.storyStatus().committed);
+            ok(host.publishOriginalHostObjectiveSnapshotFromGameThread(1,1,records(1,1)),
+                "ordinary host objective publication");
+            // One record => one chunk per peer. Wait until the real host
+            // writer has sent both chunks, then send ordinary world values.
+            // TCP ordering on each connection proves later world receipt
+            // cannot bypass the earlier objective chunk.
+            until("optional objective sent to both",()->sent.get()==2);
+            until("bound guest receives objective",()->{
+                bound.observeOriginalStageIdentityFromGameThread(11,0,1);
+                return allReceived(new RoomSession[]{bound},1,1,1);
+            });
+            List<RoomWorldSnapshotWire.Avatar> avatars=Arrays.asList(
+                new RoomWorldSnapshotWire.Avatar(1,0,0,0,0,0),
+                new RoomWorldSnapshotWire.Avatar(2,75,0,0,0,0),
+                new RoomWorldSnapshotWire.Avatar(3,150,0,0,0,0));
+            final int[] tick={0};
+            until("ordinary world continues for both",()->{
+                ok(host.storyStatus().committed&&missing.storyStatus().committed&&
+                    bound.storyStatus().committed,"optional room remains committed");
+                ok(missing.snapshot().phase==RoomSession.Phase.JOINED&&
+                    missing.snapshot().roster.players.size()==3,"optional guest remains joined");
+                if(missing.readHostWorldFromGameThread()!=null&&
+                    bound.readHostWorldFromGameThread()!=null)return true;
+                ok(host.publishWorldSnapshotFromGameThread(++tick[0],avatars),
+                    "ordinary world publication after objective chunks");
+                return false;
+            });
+            ok(missing.readHostObjectivesFromGameThread()==null,
+                "no objective values without local binding");
+            ok(!missing.bindOriginalObjectiveIdsFromGameThread(10,ids(1)),
+                "no late binding on this ticket");
+            System.out.println("OBJECTIVE_OPTIONAL_SOURCE_ROOM_CONTINUES_PASS "+
+                "bound guest receives values; unbound guest remains joined; "+
+                "both receive later world snapshot; SYNTHETIC SOURCE ONLY");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
         byte[] pin=TlsRoomTest.fingerprint(Paths.get(args[0]));
@@ -288,6 +387,7 @@ public final class RoomObjectiveSessionTlsTest {
                     "new commit not an original scene attestation");
             passed("new_ticket_rebind_requires_fresh_native_attestation");
         }
+        checkOptionalObjectiveSource(identity,loop);
         ok(cases==9,"expected scenario cardinality");
         System.out.println("OBJECTIVE_SESSION_REAL_TLS_PASS scenarios=9 guests=3 records=4096 SYNTHETIC_STAGE_AND_IDS_NO_ANDROID_ENGINE");
     }
