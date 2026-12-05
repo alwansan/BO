@@ -508,4 +508,111 @@ function checkPresentArchiveNegatives(record) {
 const presentRecord=JSON.parse(readFileSync(new URL("./evidence/47556939976.json",import.meta.url),"utf8"));
 const presentArchive=verifyPresentArchive(presentRecord);
 const presentNegatives=checkPresentArchiveNegatives(presentRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives}},null,2));
+// Batch 15: verify EXT feature admission and both fences before each ordered retirement.
+function verifyRetireArchive(record) {
+  const require=(c,m)=>{if(!c)throw Error("RETIRE: "+m)};
+  const id=47558931280,job=145795460281,sha="ca354d06c53971a500a0dee9456c0fac9c1991c2",a=record?.aggregate;
+  require(record?.run===id&&record.job===job&&record.sourceRevision===sha&&a?.run===String(id)&&a.sourceRevision===sha&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_vulkan_present_retirement","archive identity");
+  require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","physicalDisplayVerified","screenshotsRetained"].every(k=>a[k]===false),"scope");
+  require(["syntheticApkBuilt","syntheticApkInstalled","activityRecreationAttempted","freshSurfaceVerified","presentResourceTeardownVerified","swapchainRecreationVerified","maintenanceFeatureEnabled","appResultObserved","vulkanPresentationVerified","probeCompleted"].every(k=>a[k]===true)&&["admittedGenerations","presentPathFrames","composedFrames","retiredGenerations"].every(k=>a[k]===2)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="explicit_present_fence_retirement_and_recreation_verified","result summary");
+  require(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&
+    a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&
+    a.libpulseRepair?.attempted===true&&a.libpulseRepair?.installAttempted===true&&a.libpulseRepair?.verified===true&&
+    a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  const t=record.oracleSelfTest,i=record.inventorySelfTest;
+  require(t?.oracleSelfTestPassed===true&&t.negativeControlsRejected===38&&t.unsupportedFeatureNotPromoted===true&&t.unresolvedPresentNotRetired===true,"retirement self-test");
+  require(i?.inventoryOraclePassed===true&&i.noBundledRetry===true&&i.incompletePackageRejected===true&&i.missingPackageFailureStops===true&&i.rawSdkOutputRetained===false&&i.initialDataLayoutOraclePassed===true&&i.missingOrAmbiguousDataRejected===true,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64";
+  const inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=x=>Array.isArray(x)&&x.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&v.revision?.join(",")===rev&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  require(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&
+    [p,fin].every(x=>Object.keys(x??{}).sort().join(",")===[platform,tools,image].sort().join(",")),"SDK admission policy");
+  require(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,"2,0,0",true,null)&&present(fin[platform],"2,0,0",true,null)&&
+    p[tools].install===null&&p[tools].after===null&&present(p[tools].before,"35,0,0",null,null)&&present(fin[tools],"35,0,0",null,null),"existing SDK packages");
+  const x=p[image];
+  require(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&
+    present(x.after,"9,0,0",null,"official_empty_data_marker")&&present(fin[image],"9,0,0",null,"official_empty_data_marker"),"system image admission");
+  const ndk=a.ndkInventory;
+  require(ndk?.before?.state==="absent"&&ndk.before.revisionMatches===false&&ndk.before.compilerExecutable===false&&ndk.install?.attempted===true&&ndk.install.exitCode===0&&empty(ndk.install.categories)&&ndk.after?.state==="present"&&ndk.after.revisionMatches===true&&ndk.after.compilerExecutable===true,"NDK admission");
+  const pkg=a.packageIdentity;
+  require(pkg?.elfMachine===62&&pkg.elfClassBits===64&&pkg.elfType===3&&pkg.nativeLibraryEntries===1&&[pkg.librarySha256,pkg.apkSha256].every(x=>typeof x==="string"&&/^[0-9a-f]{64}$/.test(x)),"APK and native identity");
+  const g=a.guestIdentity,app=a.application;
+  require(g?.abi==="x86_64"&&g.kernel==="x86_64"&&g.api===35&&g.bootRuntimeMatches===true&&app?.appUidVerified===true&&app.process64Bit===true&&app.primaryAbi==="x86_64"&&app.kernelArch==="x86_64"&&app.libraryLoaded===true,"guest and app identity");
+  require(app.boundary==="complete"&&app.outcome==="pass"&&app.activityCreations===2&&["recreateRequested","oldActivityRetired","oldActivityDestroyed","oldSurfaceDestroyed","newActivityDistinct","newSurfaceDistinct","newViewDistinct"].every(k=>app[k]===true),"fresh surface lifecycle");
+  require(Array.isArray(app.generations)&&app.generations.length===2,"generation count");
+  for(const [j,g] of app.generations.entries()){
+    require(g.generation===j+1&&g.viewWidth===912&&g.viewHeight===[1752,1626][j]&&g.surfaceChanges===1,"generation identity");
+    const v=g.nativeInit;
+    require(v?.generation===g.generation&&v.stage==="ready"&&v.vkResult===0&&v.ready===true&&v.nativeMachine===62&&v.pointerBytes===8&&v.nativeUidMatches===true&&v.nativePidMatches===true&&v.windowOwned===true&&v.graphicsPresentQueue===true,"native window and process identity");
+    require(v.loaderApiVersion===4206592&&v.apiVersion===4206592&&["instanceExtensionsObserved","surfaceCapabilities2","surfaceMaintenanceExt","deviceExtensionsObserved","swapchainExt","swapchainMaintenanceExt","featureObserved","featureSupported","featureEnabled"].every(k=>v[k]===true),"EXT maintenance admission");
+    require(v.windowWidth===g.viewWidth&&v.extentWidth===g.viewWidth&&v.windowHeight===g.viewHeight&&v.extentHeight===g.viewHeight&&v.format===37&&v.colorSpace===0&&v.fifo===true&&v.compositeAlpha===8&&v.imageCount===4,"swapchain identity");
+    const f=g.frame;
+    require(f?.frame===g.generation&&f.stage==="complete"&&f.imageIndex===0&&f.imageIndex<v.imageCount,"frame identity");
+    require(f.vkResult===0&&f.acquireResult===0&&f.commandsRecorded===true&&f.submitResult===0&&f.presentResult===0&&f.perSwapchainResult===0&&f.presentPathComplete===true,"present path");
+    require(f.submitFenceResult===0&&f.presentFenceResult===0,"both fence waits");
+    require(f.displaySamples===2&&f.displayMatchPoints===36&&f.otherPalettePoints===0&&f.displayVerified===true&&f.stableSurface===true,"composed display");
+    require(f.postNativeReturnToObservedMs===[1008,429][j],"observation time");
+    const q=g.retirement;
+    require(q?.generation===g.generation&&q.stage==="retired"&&q.submitFenceStatus===0&&q.presentFenceStatus===0,"retirement fence recheck");
+    require(q.destroyCallsReturned===true&&q.windowReferenceReleased===true&&q.retired===true,"resource retirement");
+  }
+  return {archivedRecordsChecked:1,run:id,x86ExtPresentFenceVerified:true,admittedGenerations:2,composedFrames:2,matchedSamplePoints:72,otherPaletteSamplePoints:0,retiredGenerations:2,orderedFreshSurfaceRecreationVerified:true,postNativeReturnToObservedMs:app.generations.map(g=>g.frame.postNativeReturnToObservedMs),actualPresentationTimestampMeasured:false,generalLeakFreedomVerified:false,concurrentLifecycleStressVerified:false,physicalDisplayVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkRetireArchiveNegatives(record) {
+  const cases=[
+    ["archive identity",r=>r.job=0],
+    ["scope",r=>r.aggregate.nativeArm64Verified=true],
+    ["scope",r=>r.aggregate.sharedGameplayVerified=true],
+    ["scope",r=>r.aggregate.physicalPhonePairVerified=true],
+    ["scope",r=>r.aggregate.screenshotsRetained=true],
+    ["result summary",r=>r.aggregate.retiredGenerations=1],
+    ["result summary",r=>r.aggregate.swapchainRecreationVerified=false],
+    ["runtime identity",r=>r.aggregate.runtimeDiagnostic.runtimeBannerVersion="wrong"],
+    ["retirement self-test",r=>r.oracleSelfTest.unresolvedPresentNotRetired=false],
+    ["retirement self-test",r=>r.oracleSelfTest.unsupportedFeatureNotPromoted=false],
+    ["inventory self-test",r=>r.inventorySelfTest.initialDataLayoutOraclePassed=false],
+    ["SDK admission policy",r=>r.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",r=>r.aggregate.publicSdkInventory.packages["build-tools;35.0.0"].install={attempted:true}],
+    ["system image admission",r=>r.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="userdata_image"],
+    ["NDK admission",r=>r.aggregate.ndkInventory.after.compilerExecutable=false],
+    ["APK and native identity",r=>r.aggregate.packageIdentity.elfMachine=183],
+    ["guest and app identity",r=>r.aggregate.application.primaryAbi="arm64-v8a"],
+    ["fresh surface lifecycle",r=>r.aggregate.application.oldSurfaceDestroyed=false],
+    ["fresh surface lifecycle",r=>r.aggregate.application.newSurfaceDistinct=false],
+    ["generation count",r=>r.aggregate.application.generations.pop()],
+    ["generation identity",r=>r.aggregate.application.generations[1].generation=1],
+    ["native window and process identity",r=>r.aggregate.application.generations[0].nativeInit.nativePidMatches=false],
+    ["EXT maintenance admission",r=>r.aggregate.application.generations[0].nativeInit.surfaceMaintenanceExt=false],
+    ["EXT maintenance admission",r=>r.aggregate.application.generations[1].nativeInit.swapchainMaintenanceExt=false],
+    ["EXT maintenance admission",r=>r.aggregate.application.generations[1].nativeInit.featureObserved=false],
+    ["EXT maintenance admission",r=>r.aggregate.application.generations[1].nativeInit.featureEnabled=false],
+    ["swapchain identity",r=>r.aggregate.application.generations[1].nativeInit.extentHeight=1752],
+    ["frame identity",r=>r.aggregate.application.generations[1].frame.frame=1],
+    ["present path",r=>r.aggregate.application.generations[0].frame.presentResult=1000001003],
+    ["both fence waits",r=>r.aggregate.application.generations[0].frame.submitFenceResult=2],
+    ["both fence waits",r=>r.aggregate.application.generations[0].frame.presentFenceResult=2],
+    ["composed display",r=>r.aggregate.application.generations[1].frame.displayMatchPoints=35],
+    ["composed display",r=>r.aggregate.application.generations[1].frame.otherPalettePoints=1],
+    ["observation time",r=>r.aggregate.application.generations[0].frame.postNativeReturnToObservedMs=0],
+    ["retirement fence recheck",r=>r.aggregate.application.generations[0].retirement.presentFenceStatus=1],
+    ["retirement fence recheck",r=>r.aggregate.application.generations[1].retirement.submitFenceStatus=1],
+    ["resource retirement",r=>r.aggregate.application.generations[0].retirement.destroyCallsReturned=false],
+    ["resource retirement",r=>r.aggregate.application.generations[0].retirement.windowReferenceReleased=false],
+    ["resource retirement",r=>r.aggregate.application.generations[1].retirement.retired=false]
+  ];
+  let rejected=0;
+  for(const [reason,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(record));mutate(copy);
+    let error;try{verifyRetireArchive(copy)}catch(e){error=e}
+    if(error?.message!=="RETIRE: "+reason)throw Error("RETIRE negative control did not reject at expected boundary: "+reason);
+    rejected++;
+  }
+  return rejected;
+}
+
+const retireRecord=JSON.parse(readFileSync(new URL("./evidence/47558931280.json",import.meta.url),"utf8"));
+const retireArchive=verifyRetireArchive(retireRecord);
+const retireNegatives=checkRetireArchiveNegatives(retireRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives}},null,2));
