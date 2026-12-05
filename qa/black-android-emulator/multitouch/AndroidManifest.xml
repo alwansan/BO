@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.blacklab.touchprobe">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <application android:label="BLACK Lab Touch Probe" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".TouchActivity" android:exported="false"
+            android:screenOrientation="portrait"/>
+    </application>
+    <instrumentation android:name=".TouchProbe"
+        android:targetPackage="org.blacklab.touchprobe" android:functionalTest="true"/>
+</manifest>
