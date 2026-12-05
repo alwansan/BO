@@ -723,4 +723,51 @@ function checkTouchArchiveNegatives(records) {
 const touchRecords=[47561733669,47562567573].map(id=>JSON.parse(readFileSync(new URL("./evidence/"+id+".json",import.meta.url),"utf8")));
 const touchArchives=verifyTouchArchives(touchRecords);
 const touchNegatives=checkTouchArchiveNegatives(touchRecords);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives}},null,2));
+// Batch 17: pre-AVD admission failure is not an audio-runtime failure.
+function verifyAudioAdmissionArchive(r){
+  const require=(ok,why)=>{if(!ok)throw Error("AUDIO_ADMISSION: "+why)};
+  const a=r?.aggregate,h=a?.hostAudio,t=r?.oracleSelfTest,i=r?.inventorySelfTest;
+  require(r?.run===47564659556&&r.job===145813576752&&r.sourceRevision==="b7b00f115c287ec5919815a4d89d2e34f757bcfc"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_audiotrack_lifecycle","identity");
+  require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","physicalAudioVerified","waveformCaptureVerified","audioSamplesRetained","microphoneUsed","gameAudioPlayed"].every(k=>a[k]===false),"scope");
+  require(["syntheticApkBuilt","syntheticApkInstalled","pcmWriteVerified","initialPlaybackProgressVerified","pauseStableVerified","resumedPlaybackProgressVerified","stopResetVerified","trackReleaseVerified","hostOutputConnectionVerified","audioTrackLifecycleVerified","appResultObserved","probeCompleted"].every(k=>a[k]===false),"preboot result");
+  require(a.failureStage==="host_audio_admission"&&a.outcome==="audio_backend_tokens_unverified"&&["application","guestIdentity","instrumentationResultCode","publicSdkInventory"].every(k=>!(k in a)),"failure boundary");
+  require(a.emulatorVersion==="37.3.10"&&a.emulatorProvisionExitCode===0&&a.accelerationUsable===true&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion==="37.3.10"&&a.runtimeDiagnostic?.runtimeBannerVersion==="37.3.10"&&a.runtimeDiagnostic?.versionExitCode===0&&a.libpulseRepair?.attempted===true&&a.libpulseRepair?.installAttempted===true&&a.libpulseRepair?.verified===true&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  require(h&&["privateServerReady","singleNullSinkVerified","emptyPlaybackBeforeBoot","uncorkedOwnedSinkInputObserved","serverStopped","backendHelpOutputAdmitted","backendHelpInputDisabledAdmitted"].every(k=>h[k]===false)&&h.observations===0&&h.maxOwnedSinkInputs===0&&h.sourceOutputsAbsentAtObservations===true&&h.ownedStreamsOnlyAtObservations===true,"host admission defaults");
+  require(Object.keys(h).sort().join(",")===[
+    "privateServerReady","singleNullSinkVerified","emptyPlaybackBeforeBoot","sourceOutputsAbsentAtObservations",
+    "ownedStreamsOnlyAtObservations","observations","maxOwnedSinkInputs","uncorkedOwnedSinkInputObserved",
+    "serverStopped","backendHelpOutputAdmitted","backendHelpInputDisabledAdmitted"].sort().join(","),"no retrospective host evidence");
+  require(t?.oracleSelfTestPassed===true&&t.negativeControlsRejected===42&&t.writeWithoutProgressNotPromoted===true&&t.guestWithoutHostConnectionNotPromoted===true&&t.pauseWithoutResumeNotPromoted===true,"audio self-test");
+  require(i?.inventoryOraclePassed===true&&i.noBundledRetry===true&&i.incompletePackageRejected===true&&i.missingPackageFailureStops===true&&i.rawSdkOutputRetained===false&&i.initialDataLayoutOraclePassed===true&&i.missingOrAmbiguousDataRejected===true,"SDK self-test");
+  return {archivedRecordsChecked:1,run:r.run,failedStage:a.failureStage,priorOutputHelpAdmitted:false,priorInputHelpAdmitted:false,priorHelpExitCodesKnown:false,priorBackendUnsupportedProven:false,privateServerStarted:false,hostStreamsObserved:0,absenceOfRecordingMeasured:false,guestBooted:false,audioTrackTested:false,physicalAudioVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkAudioAdmissionArchiveNegatives(r){
+  const cases=[
+    ["identity",x=>x.job=0],["scope",x=>x.aggregate.microphoneUsed=true],
+    ["scope",x=>x.aggregate.waveformCaptureVerified=true],["scope",x=>x.aggregate.nativeArm64Verified=true],
+    ["preboot result",x=>x.aggregate.syntheticApkBuilt=true],["preboot result",x=>x.aggregate.audioTrackLifecycleVerified=true],
+    ["failure boundary",x=>x.aggregate.failureStage="pcm_write"],["failure boundary",x=>x.aggregate.guestIdentity={abi:"x86_64"}],
+    ["failure boundary",x=>x.aggregate.publicSdkInventory={}],["runtime identity",x=>x.aggregate.runtimeDiagnostic.runtimeBannerVersion="wrong"],
+    ["host admission defaults",x=>x.aggregate.hostAudio.observations=1],
+    ["host admission defaults",x=>x.aggregate.hostAudio.privateServerReady=true],
+    ["host admission defaults",x=>x.aggregate.hostAudio.backendHelpOutputAdmitted=true],
+    ["no retrospective host evidence",x=>x.aggregate.hostAudio.outputHelpExitCode=1],
+    ["no retrospective host evidence",x=>x.aggregate.hostAudio.toolsPresentBefore=true],
+    ["audio self-test",x=>x.oracleSelfTest.guestWithoutHostConnectionNotPromoted=false],
+    ["SDK self-test",x=>x.inventorySelfTest.initialDataLayoutOraclePassed=false]
+  ];
+  let count=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);
+    let err;try{verifyAudioAdmissionArchive(copy)}catch(e){err=e}
+    if(err?.message!=="AUDIO_ADMISSION: "+why)throw Error("AUDIO_ADMISSION mutation did not reject: "+why);
+    count++;
+  }
+  return count;
+}
+
+const audioAdmissionRecord=JSON.parse(readFileSync(new URL("./evidence/47564659556.json",import.meta.url),"utf8"));
+const audioAdmissionArchive=verifyAudioAdmissionArchive(audioAdmissionRecord);
+const audioAdmissionNegatives=checkAudioAdmissionArchiveNegatives(audioAdmissionRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives}},null,2));
