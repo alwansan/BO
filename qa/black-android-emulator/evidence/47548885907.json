@@ -1,0 +1,239 @@
+{
+  "run": 47548885907,
+  "job": 145763731878,
+  "sourceRevision": "6af7b22ee77be7c3ea33e221c674bc9d4126c794",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_x86_64_app_uid_udp_wlan0",
+    "networkSelectionPolicy": "explicit_unique_owned_wifi_per_socket",
+    "run": "47548885907",
+    "sourceRevision": "6af7b22ee77be7c3ea33e221c674bc9d4126c794",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalledBoth": true,
+    "appUidUdpVerified": false,
+    "probeCompleted": false,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "directions": {
+      "aToB": {
+        "listenerReady": true,
+        "admissionRoutes": {
+          "a": {
+            "exitCode": 0,
+            "destinationMatches": true,
+            "sourceMatches": true,
+            "sourceField": "from",
+            "interface": "wlan0",
+            "gatewayPresent": false,
+            "direct": true,
+            "outcome": "direct_wlan"
+          },
+          "b": {
+            "exitCode": 0,
+            "destinationMatches": true,
+            "sourceMatches": true,
+            "sourceField": "from",
+            "interface": "wlan0",
+            "gatewayPresent": false,
+            "direct": true,
+            "outcome": "direct_wlan"
+          }
+        },
+        "clientStarted": true,
+        "client": {
+          "appUidVerified": 1,
+          "boundOwnedAddress": 1,
+          "defaultNetworkCategory": "none",
+          "errorCategory": "none",
+          "explicitWifiBound": 1,
+          "failureBoundary": "complete",
+          "internetPermissionGranted": 1,
+          "invalidReceived": 0,
+          "ioErrors": 0,
+          "matchingWifiNetworks": 1,
+          "networkStatePermissionGranted": 1,
+          "outcome": "pass",
+          "selectedWifiIsDefault": 0,
+          "sent": 4,
+          "sequenceMask": 15,
+          "validReceived": 4,
+          "resultCode": -1
+        },
+        "server": {
+          "appUidVerified": 1,
+          "boundOwnedAddress": 1,
+          "defaultNetworkCategory": "none",
+          "errorCategory": "none",
+          "explicitWifiBound": 1,
+          "failureBoundary": "complete",
+          "internetPermissionGranted": 1,
+          "invalidReceived": 0,
+          "ioErrors": 0,
+          "matchingWifiNetworks": 1,
+          "networkStatePermissionGranted": 1,
+          "outcome": "pass",
+          "selectedWifiIsDefault": 0,
+          "sent": 4,
+          "sequenceMask": 15,
+          "validReceived": 4,
+          "resultCode": -1
+        },
+        "passed": true
+      },
+      "bToA": {
+        "listenerReady": true,
+        "admissionRoutes": {
+          "a": {
+            "exitCode": 0,
+            "destinationMatches": true,
+            "sourceMatches": true,
+            "sourceField": "from",
+            "interface": "wlan0",
+            "gatewayPresent": false,
+            "direct": true,
+            "outcome": "direct_wlan"
+          },
+          "b": {
+            "exitCode": 0,
+            "destinationMatches": true,
+            "sourceMatches": true,
+            "sourceField": "from",
+            "interface": "wlan0",
+            "gatewayPresent": false,
+            "direct": true,
+            "outcome": "direct_wlan"
+          }
+        },
+        "clientStarted": true,
+        "client": {
+          "appUidVerified": 1,
+          "boundOwnedAddress": 1,
+          "defaultNetworkCategory": "none",
+          "errorCategory": "access_denied",
+          "explicitWifiBound": 1,
+          "failureBoundary": "send_request",
+          "internetPermissionGranted": 1,
+          "invalidReceived": 0,
+          "ioErrors": 1,
+          "matchingWifiNetworks": 1,
+          "networkStatePermissionGranted": 1,
+          "outcome": "socket_or_runtime_error",
+          "selectedWifiIsDefault": 0,
+          "sent": 0,
+          "sequenceMask": 0,
+          "validReceived": 0,
+          "resultCode": 0
+        },
+        "server": {
+          "appUidVerified": 1,
+          "boundOwnedAddress": 1,
+          "defaultNetworkCategory": "wifi",
+          "errorCategory": "timeout",
+          "explicitWifiBound": 1,
+          "failureBoundary": "receive",
+          "internetPermissionGranted": 1,
+          "invalidReceived": 0,
+          "ioErrors": 1,
+          "matchingWifiNetworks": 1,
+          "networkStatePermissionGranted": 1,
+          "outcome": "timeout",
+          "selectedWifiIsDefault": 1,
+          "sent": 0,
+          "sequenceMask": 0,
+          "validReceived": 0,
+          "resultCode": 0
+        },
+        "passed": false
+      }
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInstallExitCode": 0,
+    "bootReadyOrder": [
+      "a",
+      "b"
+    ],
+    "devices": {
+      "a": {
+        "abi": "x86_64",
+        "kernel": "x86_64",
+        "bootRuntimeMatches": true
+      },
+      "b": {
+        "abi": "x86_64",
+        "kernel": "x86_64",
+        "bootRuntimeMatches": true
+      }
+    },
+    "noPortMappingsBefore": true,
+    "readinessObservation": {
+      "policy": "two_consecutive_complete_stable_route_and_wifi_observations",
+      "initialSettledAddressEquality": false,
+      "sampleIntervalSeconds": 6,
+      "windowStartBudgetSeconds": 60,
+      "maxAdditionalSamples": 5,
+      "samples": [
+        {
+          "label": "initial",
+          "elapsedMs": 749,
+          "completeReadiness": false,
+          "sameAddressesAsPrevious": null,
+          "stableCompletePair": false
+        },
+        {
+          "label": "settled",
+          "elapsedMs": 13823,
+          "completeReadiness": true,
+          "sameAddressesAsPrevious": false,
+          "stableCompletePair": false
+        },
+        {
+          "label": "additional_1",
+          "elapsedMs": 20998,
+          "completeReadiness": true,
+          "sameAddressesAsPrevious": true,
+          "stableCompletePair": true
+        }
+      ],
+      "stableCompletePairVerified": true,
+      "outcome": "stable_complete_pair"
+    },
+    "noPortMappingsAfter": true,
+    "failureStage": "app_udp_b_to_a",
+    "outcome": "app_packet_oracle_failed"
+  }
+}
