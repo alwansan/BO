@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.blacklab.presentprobe">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <application android:label="BLACK Lab Vulkan Present" android:allowBackup="false"
+        android:extractNativeLibs="true" android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".PresentActivity" android:exported="false"
+            android:screenOrientation="portrait"/>
+    </application>
+    <instrumentation android:name=".PresentProbe"
+        android:targetPackage="org.blacklab.presentprobe" android:functionalTest="true"/>
+</manifest>
