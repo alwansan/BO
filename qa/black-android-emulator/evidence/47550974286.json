@@ -1,0 +1,145 @@
+{
+  "run": 47550974286,
+  "job": 145770379283,
+  "sourceRevision": "04357a23bbe67cd638c8dfddf328247d7e733f14",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_process_jni_vulkan",
+    "run": "47550974286",
+    "sourceRevision": "04357a23bbe67cd638c8dfddf328247d7e733f14",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "arm64RuntimeAttempted": false,
+    "syntheticApksBuilt": true,
+    "syntheticX86ApkInstalled": true,
+    "appNativeCpuVerified": true,
+    "appVulkanDrawVerified": true,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "drawSourceBlobs": {
+      "triangle.c": "841f3a06eb50f3078dbb9a27ef656dad5ecda853",
+      "triangle.vert": "ee6204683c6b35830330049f6c28f1fbaa7f34e5",
+      "triangle.frag": "050cead4de398ec67c22516722e6498de2668942"
+    },
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInstallExitCode": 0,
+    "packageIdentity": {
+      "x86_64": {
+        "elfMachine": 62,
+        "elfClassBits": 64,
+        "elfType": 3,
+        "nativeLibraryEntries": 1,
+        "librarySha256": "7c189d73e778c7d879c30e3e02f43ca4af51534562c81c103839ff0264493121",
+        "apkSha256": "2e0c347d2d65079a5d5bb1e548128771f71f7d7c10bbdf1aaebaa9c992d5f6df"
+      },
+      "arm64-v8a": {
+        "elfMachine": 183,
+        "elfClassBits": 64,
+        "elfType": 3,
+        "nativeLibraryEntries": 1,
+        "librarySha256": "0cac00e2f91fa8633b6daa4956b7cf9a1f3d68d811890e9f5cf0f2ab23db7a84",
+        "apkSha256": "c51a8edce678c23aca5652efe5df1954cd02f7677061711cec34d5b3483976f0"
+      }
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "application": {
+      "boundary": "complete",
+      "outcome": "pass",
+      "appUidVerified": true,
+      "process64Bit": true,
+      "primaryAbi": "x86_64",
+      "kernelArch": "x86_64",
+      "libraryLoaded": true,
+      "nativeMachine": 62,
+      "pointerBytes": 8,
+      "nativeUidMatches": true,
+      "nativePidMatches": true,
+      "cpuIterations": 4096,
+      "cpuHostChecksum": 4142101520,
+      "cpuGuestChecksum": 2425424578,
+      "cpuVerified": true,
+      "draws": [
+        {
+          "role": "host",
+          "stage": "pixel_oracle_pass",
+          "returnCode": 0,
+          "vkResult": 0,
+          "apiVersion": 4206592,
+          "width": 32,
+          "height": 32,
+          "trianglePixels": 288,
+          "clearPixels": 736,
+          "otherPixels": 0,
+          "centerMatches": true,
+          "cornersClear": true,
+          "drawReadbackVerified": true,
+          "unresolvedSubmit": false
+        },
+        {
+          "role": "guest",
+          "stage": "pixel_oracle_pass",
+          "returnCode": 0,
+          "vkResult": 0,
+          "apiVersion": 4206592,
+          "width": 32,
+          "height": 32,
+          "trianglePixels": 288,
+          "clearPixels": 736,
+          "otherPixels": 0,
+          "centerMatches": true,
+          "cornersClear": true,
+          "drawReadbackVerified": true,
+          "unresolvedSubmit": false
+        }
+      ]
+    },
+    "instrumentationResultCode": -1,
+    "outcome": "app_jni_cpu_and_vulkan_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 17,
+    "partialResultNotPromoted": true,
+    "sourcePinsVerified": true
+  }
+}

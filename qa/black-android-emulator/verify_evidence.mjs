@@ -181,4 +181,123 @@ function checkWlanNegatives(record) {
 const wlanRecord=JSON.parse(readFileSync(new URL("./evidence/46672207660.json",import.meta.url),"utf8"));
 const wlan=verifyArchivedWlan(wlanRecord);
 const wlanNegatives=checkWlanNegatives(wlanRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives}},null,2));
+// Batch 11/11a/12: preserve partial app-network versus x86 app-native and ARM build-only boundaries.
+function verifyAppArchives(records) {
+  const require=(c,m)=>{if(!c)throw Error("APP: "+m)};
+  const expected=[
+    [47548109370,145761291446,"6a3fdbe71c2ec915c912d53785e45db8f11391c5"],
+    [47548885907,145763731878,"6af7b22ee77be7c3ea33e221c674bc9d4126c794"],
+    [47550974286,145770379283,"04357a23bbe67cd638c8dfddf328247d7e733f14"]];
+  require(Array.isArray(records)&&records.length===3,"record count");
+  const ordered=expected.map(([id,job,sha])=>{
+    const hits=records.filter(r=>r.run===id);
+    require(hits.length===1,"record uniqueness");
+    const r=hits[0],a=r.aggregate;
+    require(r.job===job&&r.sourceRevision===sha&&a?.run===String(id)&&a.sourceRevision===sha&&a.schema===1,"archive identity");
+    require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified"].every(k=>a[k]===false),"scope");
+    require(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.publicSdkInstallExitCode===0&&
+      a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&
+      a.libpulseRepair?.verified===true&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+    return r;
+  });
+  const [first,second,native]=ordered.map(r=>r.aggregate);
+  const direct=r=>r?.exitCode===0&&r.destinationMatches===true&&r.sourceMatches===true&&r.sourceField==="from"&&r.interface==="wlan0"&&r.gatewayPresent===false&&r.direct===true&&r.outcome==="direct_wlan";
+  const pair=d=>d?.listenerReady===true&&d.clientStarted===true&&Object.keys(d.admissionRoutes??{}).length===2&&["a","b"].every(k=>direct(d.admissionRoutes[k]));
+  const uid=x=>x?.appUidVerified===1&&x.internetPermissionGranted===1&&x.boundOwnedAddress===1;
+  const selected=x=>uid(x)&&x.networkStatePermissionGranted===1&&x.explicitWifiBound===1&&x.matchingWifiNetworks===1;
+  const defaults=(x,category,flag)=>x.defaultNetworkCategory===category&&x.selectedWifiIsDefault===flag;
+  const zero=x=>uid(x)&&x.sent===0&&x.validReceived===0&&x.invalidReceived===0&&x.sequenceMask===0&&x.ioErrors===1&&x.resultCode===0;
+  const passed=x=>selected(x)&&x.sent===4&&x.validReceived===4&&x.invalidReceived===0&&x.sequenceMask===15&&x.ioErrors===0&&x.resultCode===-1&&x.outcome==="pass"&&x.failureBoundary==="complete"&&x.errorCategory==="none";
+  for(const a of [first,second]){
+    require(a.evidenceKind==="owned_x86_64_app_uid_udp_wlan0"&&a.syntheticApkBuilt===true&&a.syntheticApkInstalledBoth===true&&
+      a.appUidUdpVerified===false&&a.probeCompleted===false&&a.outcome==="app_packet_oracle_failed","network summary boundary");
+    require(a.bootReadyOrder?.join(",")==="a,b"&&["a","b"].every(k=>a.devices?.[k]?.abi==="x86_64"&&a.devices[k].kernel==="x86_64"&&a.devices[k].bootRuntimeMatches===true)&&
+      a.noPortMappingsBefore===true,"network guest identity");
+    const o=a.readinessObservation,s=o?.samples;
+    require(o?.policy==="two_consecutive_complete_stable_route_and_wifi_observations"&&o.stableCompletePairVerified===true&&o.outcome==="stable_complete_pair"&&
+      o.sampleIntervalSeconds===6&&o.windowStartBudgetSeconds===60&&o.maxAdditionalSamples===5&&s?.length===3&&
+      s.every((v,i)=>v.label===["initial","settled","additional_1"][i]&&Number.isSafeInteger(v.elapsedMs)&&v.elapsedMs>=0&&
+        (!i||v.elapsedMs>s[i-1].elapsedMs)&&v.completeReadiness===(i>0)&&v.sameAddressesAsPrevious===(i===0?null:i===2)&&v.stableCompletePair===(i===2)),"readiness");
+    require(Object.values(a.directions).every(pair),"direct admission");
+  }
+  require(first.networkSelectionPolicy===undefined&&first.failureStage==="app_udp_a_to_b"&&first.noPortMappingsAfter===undefined&&Object.keys(first.directions).join(",")==="aToB","first attempt observation boundary");
+  const initial=first.directions.aToB;
+  require(initial.passed===false&&zero(initial.client)&&initial.client.outcome==="socket_or_runtime_error"&&zero(initial.server)&&initial.server.outcome==="timeout","first failure");
+  require(second.networkSelectionPolicy==="explicit_unique_owned_wifi_per_socket"&&second.failureStage==="app_udp_b_to_a"&&second.noPortMappingsAfter===true&&Object.keys(second.directions).sort().join(",")==="aToB,bToA","second attempt observation boundary");
+  const f=second.directions.aToB,b=second.directions.bToA;
+  require(f.passed===true&&passed(f.client)&&passed(f.server)&&[f.client,f.server].every(x=>defaults(x,"none",0)),"one role assignment pass");
+  require(b.passed===false&&[b.client,b.server].every(x=>selected(x)&&zero(x))&&
+    b.client.failureBoundary==="send_request"&&b.client.errorCategory==="access_denied"&&b.client.outcome==="socket_or_runtime_error"&&defaults(b.client,"none",0)&&
+    b.server.failureBoundary==="receive"&&b.server.errorCategory==="timeout"&&b.server.outcome==="timeout"&&defaults(b.server,"wifi",1),"reverse denial");
+  require(native.evidenceKind==="owned_single_x86_64_app_process_jni_vulkan"&&native.arm64RuntimeAttempted===false&&
+    native.syntheticApksBuilt===true&&native.syntheticX86ApkInstalled===true&&native.appResultObserved===true&&
+    native.appNativeCpuVerified===true&&native.appVulkanDrawVerified===true&&native.probeCompleted===true&&native.instrumentationResultCode===-1&&
+    native.outcome==="app_jni_cpu_and_vulkan_verified","native summary boundary");
+  const pins={"triangle.c":"841f3a06eb50f3078dbb9a27ef656dad5ecda853","triangle.vert":"ee6204683c6b35830330049f6c28f1fbaa7f34e5","triangle.frag":"050cead4de398ec67c22516722e6498de2668942"};
+  require(Object.keys(native.drawSourceBlobs??{}).length===3&&Object.entries(pins).every(([k,v])=>native.drawSourceBlobs[k]===v),"draw source pins");
+  const pk=native.packageIdentity;
+  require(Object.keys(pk??{}).sort().join(",")==="arm64-v8a,x86_64"&&Object.entries({"x86_64":62,"arm64-v8a":183}).every(([abi,machine])=>{
+    const x=pk[abi];return x.elfMachine===machine&&x.elfClassBits===64&&x.elfType===3&&x.nativeLibraryEntries===1&&
+      [x.librarySha256,x.apkSha256].every(s=>typeof s==="string"&&/^[0-9a-f]{64}$/.test(s));
+  })&&pk.x86_64.librarySha256!==pk["arm64-v8a"].librarySha256&&pk.x86_64.apkSha256!==pk["arm64-v8a"].apkSha256,"separate ABI package identity");
+  const g=native.guestIdentity,app=native.application;
+  require(g?.abi==="x86_64"&&g.kernel==="x86_64"&&g.api===35&&g.bootRuntimeMatches===true&&
+    app?.primaryAbi==="x86_64"&&app.kernelArch==="x86_64"&&app.nativeMachine===62&&app.pointerBytes===8&&
+    ["appUidVerified","process64Bit","libraryLoaded","nativeUidMatches","nativePidMatches"].every(k=>app[k]===true),"native process identity");
+  require(app.cpuIterations===4096&&app.cpuHostChecksum===4142101520&&app.cpuGuestChecksum===2425424578&&app.cpuVerified===true,"native CPU oracle");
+  require(app.boundary==="complete"&&app.outcome==="pass"&&Array.isArray(app.draws)&&app.draws.length===2&&app.draws.every((d,i)=>
+    d.role===["host","guest"][i]&&d.stage==="pixel_oracle_pass"&&d.returnCode===0&&d.vkResult===0&&d.apiVersion===4206592&&
+    d.width===32&&d.height===32&&d.trianglePixels===288&&d.clearPixels===736&&d.otherPixels===0&&
+    d.centerMatches===true&&d.cornersClear===true&&d.drawReadbackVerified===true&&d.unresolvedSubmit===false),"native Vulkan oracle");
+  const test=ordered[2].oracleSelfTest;
+  require(test?.oracleSelfTestPassed===true&&test.negativeControlsRejected===17&&test.partialResultNotPromoted===true&&test.sourcePinsVerified===true,"native job self-test");
+  return {archivedRecordsChecked:3,networkRuns:[expected[0][0],expected[1][0]],oneAppRequestReplyRoleVerified:true,completedRequestPackets:4,completedAckPackets:4,
+    fullRoleSwapVerified:false,reverseSendDenialObserved:true,reverseDenialRootCauseVerified:false,
+    nativeAppRun:expected[2][0],x86AppCpuVerified:true,x86AppVulkanVerified:true,offscreenDrawsVerified:2,
+    arm64PackageIdentityVerified:true,nativeArm64RuntimeVerified:false,physicalPhonePairVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkAppArchiveNegatives(records) {
+  const cases=[
+    ["record count",r=>r.pop()],
+    ["record uniqueness",r=>r[1].run=r[0].run],
+    ["archive identity",r=>r[2].job=0],
+    ["scope",r=>r[2].aggregate.nativeArm64Verified=true],
+    ["scope",r=>r[1].aggregate.sharedGameplayVerified=true],
+    ["scope",r=>r[2].aggregate.physicalPhonePairVerified=true],
+    ["runtime identity",r=>r[2].aggregate.runtimeDiagnostic.runtimeBannerVersion="wrong"],
+    ["network summary boundary",r=>r[1].aggregate.appUidUdpVerified=true],
+    ["readiness",r=>r[1].aggregate.readinessObservation.samples[2].stableCompletePair=false],
+    ["direct admission",r=>r[1].aggregate.directions.bToA.admissionRoutes.b.gatewayPresent=true],
+    ["first attempt observation boundary",r=>r[0].aggregate.noPortMappingsAfter=true],
+    ["first failure",r=>r[0].aggregate.directions.aToB.client.sent=1],
+    ["second attempt observation boundary",r=>r[1].aggregate.noPortMappingsAfter=false],
+    ["one role assignment pass",r=>r[1].aggregate.directions.aToB.server.validReceived=3],
+    ["one role assignment pass",r=>r[1].aggregate.directions.aToB.client.explicitWifiBound=0],
+    ["reverse denial",r=>r[1].aggregate.directions.bToA.client.errorCategory="network_unreachable"],
+    ["reverse denial",r=>r[1].aggregate.directions.bToA.client.sent=1],
+    ["native summary boundary",r=>r[2].aggregate.arm64RuntimeAttempted=true],
+    ["draw source pins",r=>r[2].aggregate.drawSourceBlobs["triangle.c"]="wrong"],
+    ["separate ABI package identity",r=>r[2].aggregate.packageIdentity["arm64-v8a"].elfMachine=62],
+    ["native process identity",r=>r[2].aggregate.application.nativePidMatches=false],
+    ["native process identity",r=>r[2].aggregate.application.kernelArch="aarch64"],
+    ["native CPU oracle",r=>r[2].aggregate.application.cpuGuestChecksum=0],
+    ["native Vulkan oracle",r=>r[2].aggregate.application.draws.pop()],
+    ["native Vulkan oracle",r=>r[2].aggregate.application.draws[1].otherPixels=1],
+    ["native Vulkan oracle",r=>r[2].aggregate.application.draws[0].unresolvedSubmit=true],
+    ["native job self-test",r=>r[2].oracleSelfTest.negativeControlsRejected=16]
+  ];
+  let rejected=0;
+  for(const [reason,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(records));mutate(copy);
+    let error;try{verifyAppArchives(copy)}catch(e){error=e}
+    if(error?.message!=="APP: "+reason)throw Error("APP negative control did not reject at expected boundary: "+reason);
+    rejected++;
+  }
+  return rejected;
+}
+
+const appRecords=[47548109370,47548885907,47550974286].map(id=>JSON.parse(readFileSync(new URL("./evidence/"+id+".json",import.meta.url),"utf8")));
+const appArchive=verifyAppArchives(appRecords);
+const appNegatives=checkAppArchiveNegatives(appRecords);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives}},null,2));
