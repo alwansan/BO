@@ -1,4 +1,47 @@
 {
+  "work67ChatSyntheticMovementClosure": {
+    "date": "2026-12-05",
+    "verifiedHead": "28e0fcedf89fc5e0447147ba8633179b9ed5b8f4",
+    "ci": [
+      {
+        "run": 47550734551,
+        "result": "success",
+        "job": 145769593404,
+        "markers": [
+          "TWO_ROLE_RENDER_VERTEX_MOTION_PASS",
+          "MOD_HUMAN_NATIVE_BRIDGE_PASS"
+        ]
+      },
+      {
+        "run": 47550734566,
+        "result": "success"
+      },
+      {
+        "run": 47550734521,
+        "result": "success"
+      },
+      {
+        "run": 47550734502,
+        "result": "success"
+      }
+    ],
+    "syntheticMovementChain": "closed: independent local scene timelines, real loopback TLS two-role body motion with synthetic source, and exact native bridge uploaded vertex movement with synthetic backend",
+    "environmentObservation": {
+      "kernel": "Linux",
+      "architecture": "x86_64",
+      "adbInPath": false,
+      "kvmDevicePresent": false,
+      "androidGetpropInPath": false,
+      "nativeAndroidArm64Available": false
+    },
+    "runtimeAdmission": "BLOCKED_IN_CURRENT_ENVIRONMENT; no new original runtime attempted; prior QEMU abort-before timed out before mission; no assumption that source success removes bootstrap or original-world blocker",
+    "privateInputsAccessed": false,
+    "originalEngineExecuted": false,
+    "sharedGameplayVerified": false,
+    "acceptanceApkReady": false,
+    "productionChanged": false,
+    "next": "Use an already authorized compatible native Android ARM64 environment and existing matching inputs; verify environment and source/build identity before any trial. Preserve existing bounds and gates. Prioritize ordinary original scene entry, reciprocal human presentation and independent movement; actual host-authoritative interaction and joint stage progression still required. Do not repeat failed unchanged QEMU or permission-reproduction fixture; do not request a minor owner-phone test or dispatch owner ISO/APK workflows. No work on separate emulator branch."
+  },
   "work67ChatTwoRoleRenderVertexMotion": {
     "date": "2026-12-05",
     "base": "f5ba090c1511d54c533d86b8076d2a5b691050b0",
@@ -13,7 +56,7 @@
       "guest +40cm Z and host +120cm X on distinct local episodes; all vertices shift on intended axis only",
       "unchanged camera state and final original memory check; allocation/fence/free counts"
     ],
-    "validation": "new fixture not compiled locally; clean CI pending",
+    "validation": "4/4 completed success on 28e0fcedf89fc5e0447147ba8633179b9ed5b8f4; exact TWO_ROLE_RENDER_VERTEX_MOTION_PASS and MOD_HUMAN_NATIVE_BRIDGE_PASS observed in source preflight job 145769593404; fixture not compiled locally; no live GPU or original Android gameplay",
     "workflowAudit": "prior 59 trigger audit; compared both subsequent commits, no workflow changed; room_network test path matches only source preflight, Android source units, parallel source tracks, UDP",
     "expectedPushWorkflows": [
       "black-coop-room-network-preflight.yml",
