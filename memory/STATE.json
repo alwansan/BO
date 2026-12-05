@@ -1,4 +1,40 @@
 {
+  "work68ChatActualFirstStageMenuWitness": {
+    "date": "2026-12-05",
+    "base": "3dad13311982ce68a230359d9fb65a56c18dc17e",
+    "scope": "Ordinary first-stage menu request and confirm through actual staged native witness on two independent synthetic processes; no original runtime",
+    "source": [
+      "coop/room_network/room_original_first_stage_auto_menu_witness.hpp:50-147",
+      "coop/room_network/original_first_stage_auto_menu_contract.hpp",
+      "RanggaCasper/Black-Android@f3754d6985a8c35204e7df071546e586b10f1806/src/game/layout.h"
+    ],
+    "test": "coop/room_network/test_original_first_stage_auto_menu_witness.cpp",
+    "testBlob": "713579f6af94486ad49a2838d82872377b57e972",
+    "runner": "coop/room_network_prepare_checks.py:test_original_first_stage_auto_menu_actual_witness",
+    "runnerBlob": "565208f1bdd191ca3607a20519118baf7353c191",
+    "checks": [
+      "actual staged witness with exact pinned upstream layout; synthetic external memory/JNI/SDL only",
+      "separate host/guest processes, one valid first-stage intent each",
+      "loading page waits; original title requests Difficulty once; input-not-ready and existing input preserved; ordinary confirm once; subsequent ticks do not confirm again",
+      "whole synthetic memory comparison, balanced fixture JNI refs, unchanged context and only diagnostics 92/93"
+    ],
+    "marker": "ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=host / role=guest",
+    "validation": "new fixture not run locally; clean CI pending",
+    "workflowAudit": "unchanged workflow definitions since 6e8f985; reviewed specific top-level source-test path triggers as well as room_network path; owner APK/runtime and visual lab triggers excluded",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-probe.yml"
+    ],
+    "productionChanged": false,
+    "privateRuntimeDispatched": false,
+    "privateInputsAccessed": false,
+    "sharedGameplayVerified": false,
+    "acceptanceChanged": false,
+    "decision": "No production retry change: existing readable page span checks cover the request destination in stable layout. This does not prove a runtime fault or causal explanation for Work66.",
+    "next": "Verify both role-specific markers in source preflight and all matching CI. Continue independent original scene/presentation integration gap if native Android ARM64 remains unavailable. Do not repeat private workflows, closed synthetic movement checks, or permission-flaw reproduction."
+  },
   "work68ChatPairedSceneGatePredicates": {
     "date": "2026-12-05",
     "base": "5d817342d65e78dbebd0d85f9251e9288abd1a4c",
@@ -19,7 +55,7 @@
       "test_gate_marker_required_independently_of_gap_marker"
     ],
     "expectedMarker": "BO_SCENE_GATE_ANDROID_PASS",
-    "validation": "new changes reviewed from source; no local execution; clean CI pending",
+    "validation": "3/3 completed success on 3dad13311982ce68a230359d9fb65a56c18dc17e; job145791625863 parser 16/16; job145791625738 parser 16/16, driver 5/5, exact BO_SCENE_GATE_ANDROID_PASS and BO_ARM64_JNI_PASS; synthetic x86_64 bridge, not original gameplay",
     "expectedPushWorkflows": [
       "black-coop-room-network-preflight.yml",
       "black-coop-android-arm64-runtime.yml",

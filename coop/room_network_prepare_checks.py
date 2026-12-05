@@ -1,12 +1,52 @@
 import os
 import pathlib
 import shutil
+import subprocess
 import tempfile
 import unittest
 from prepare_probe import BASE_FILES, GAME_FILES
 from prepare_room_network import prepare, PACKAGE, INPUTS, SKIP_VIDEO
 
 class RoomNetPrepareTests(unittest.TestCase):
+    def test_original_first_stage_auto_menu_actual_witness(self):
+        # Exercise the actual staged witness with the exact pinned layout.
+        # Stub only the external runtime boundary; never run the game.
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            prepare(root)
+            upstream=pathlib.Path(os.environ['BO_UPSTREAM_REFERENCE'])
+            layout=root/'src/game/layout.h'
+            shutil.copy2(upstream/'src/game/layout.h', layout)
+            self.assertEqual(layout.read_bytes(), (upstream/'src/game/layout.h').read_bytes())
+            stubs=root/'synthetic-runtime'
+            # The fixture C++ TU declares the narrow runtime shim before
+            # including the real headers. Do not copy/mock the layout itself.
+            for name in ('jni.h', 'SDL3/SDL.h', 'SDL3/SDL_system.h',
+                         'kernel/kernel.h', 'kernel/memory.h', 'xdk/hle.h'):
+                header=stubs/name
+                header.parent.mkdir(parents=True, exist_ok=True)
+                header.write_text('#pragma once\n')
+            source=pathlib.Path(__file__).resolve().parent/'room_network/test_original_first_stage_auto_menu_witness.cpp'
+            binary=root/'test-first-stage-menu-witness'
+            compiled=subprocess.run([
+                'g++', '-std=c++20', '-O1', '-g', '-Wall', '-Wextra',
+                '-Werror', '-pedantic', '-pthread', '-fsanitize=address,undefined',
+                '-fno-omit-frame-pointer', '-I', str(stubs), '-I', str(root/'src'),
+                str(source), '-o', str(binary)
+            ], capture_output=True, text=True, timeout=60)
+            self.assertEqual(compiled.returncode, 0, compiled.stdout+compiled.stderr)
+            env=dict(os.environ, ASAN_OPTIONS='detect_leaks=1:halt_on_error=1',
+                     UBSAN_OPTIONS='halt_on_error=1')
+            # Separate processes intentionally have independent static menu gates.
+            for role in ('host', 'guest'):
+                result=subprocess.run([str(binary), role], env=env,
+                                      capture_output=True, text=True, timeout=15)
+                self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
+                self.assertIn('ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role='+role,
+                              result.stdout)
+                print(result.stdout, end='', flush=True)
+
     def test_original_skip_video_crlf_diagnostic_contract(self):
         with tempfile.TemporaryDirectory() as directory:
             root=pathlib.Path(directory)

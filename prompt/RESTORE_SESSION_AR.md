@@ -1,3 +1,13 @@
+## Chat Work68 — اختبار المستدعي الفعلي لقائمة بدء المهمة، 2026-12-05
+
+على `3dad13311982ce68a230359d9fb65a56c18dc17e` اكتملت CI السابقة 3/3: preflight 47557703723/job145791625863 (16/16 parser)، Android synthetic 47557703760/job145791625738 (16/16 parser، 5/5 driver، BO_ARM64_JNI_PASS وBO_SCENE_GATE_ANDROID_PASS)، UDP 47557703712. لا محرك أصلي أو قبول مشترك.
+
+المراجعة السابقة فصلت قرار OriginalFirstStageAutoMenuGate عن تنفيذ الطلب في room_original_first_stage_auto_menu_witness.hpp. لا تعديل retry: اتضح من layout.h المرجعي أن تغطية الصفحات الموجودة تشمل وجهة طلب الصعوبة عند ثبات الذاكرة؛ لا خلل حي أو تفسير لنتيجة Work66 مثبت. الجديد test_original_first_stage_auto_menu_witness.cpp واستدعاؤه داخل room_network_prepare_checks.py يترجمان المستدعي الفعلي بعد prepare مع layout.h نفسه من RanggaCasper/Black-Android@f3754d6985a8c35204e7df071546e586b10f1806. البدائل تخص SDL/JNI وذاكرة اصطناعية فقط، لا محاكاة ABI JNI حقيقي. عمليتان مستقلتان host/guest، تذكرة اختبار صحيحة، صفحة عنوان مستقرة تطلب Difficulty مرة، انتظار جاهزية الإدخال وحفظ الإدخال الموجود، تأكيد واحد، وعدم تكراره بعد استهلاكه. مقارنة الذاكرة الاصطناعية كاملة ومراجع JNI الاختبارية والسجل 92/93 فقط. لا تغيير إنتاج أو استدعاء loader/READY أو إثبات استجابة المحرك الفعلية.
+
+العلامة المطلوبة ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS لكل role. لم يُشغّل الاختبار الجديد محليًا؛ CI معلقة. تدقيق المشغلات السابق مطابق دون تعديل workflows؛ ملفات room_network وroom_network_prepare_checks تطابق preflight وAndroid source units وparallel source tracks وUDP. لا مسار أصل أو APK/ISO المالك أو مختبر، لا اختبارات هاتف جزئية. بعد تحقق العلامتين تابع فجوة مصدرية مستقلة؛ عدم توفر ARM64 لا يوقف العمل ولا يفتح قبول الهاتفين.
+
+---
+
 ## Chat Work68 — شروط تأهل المشهد لكل طرف، 2026-12-05
 
 على `5d817342d65e78dbebd0d85f9251e9288abd1a4c` اكتملت CI السابقة 3/3: preflight 47556689594/job145788452724، Android JNI synthetic 47556689564/job145788452367، UDP 47556689578. اختبارا render-submission نجحا في سجلّي preflight وAndroid (14/14 parser)، وظهرت BO_ARM64_JNI_PASS وBO_SCENE_GAP_ANDROID_PASS. لا original engine أو إثبات journal حي للغرفة.
@@ -6,7 +16,7 @@
 
 اختباران parser جديدان: مطابقة ترتيب 13 شرطًا، دور مستقل، استبعاد قبل anchor، invalid range/shape/PID/restart/anchor/cap، استقلال V2 وخصوصية الملخص. في Android ARM64 JNI smoke المعزول أضفنا قناعين اصطناعيين فقط 7 قبل anchor و4095 بعده؛ driver يتحقق من 4095 (local-run-gate غير مرفوع) ورفض إعادة العملية، واختبار ثالث يتحقق من أن V2 وحده لا ينجح دون القناع المتوقع. العلامة المطلوبة BO_SCENE_GATE_ANDROID_PASS. لا ربط محرك اللعبة أو ملفاتها أو مفاتيحها. x86_64 native bridge ليس قبول ARM64 أو الهاتفين.
 
-لم تُشغّل الاختبارات الجديدة محليًا. تدقيق 59 workflow السابق ما زال مطابقًا (لا تغييرات workflow منذ 6e8f985)، المتوقع source preflight وAndroid synthetic smoke وUDP فقط. التالي 16 parser و5 driver وعلامة Android الجديدة؛ ثم متابعة فجوة مصدرية مستقلة عند غياب البيئة الأصلية، لا إعادة مسار Work66 الخاص أو سلسلة الحركة أو فرع المختبر.
+لم تُشغّل الاختبارات محليًا؛ اكتملت CI الثلاث وظهرت العلامة المطلوبة في job145791625738 مع 16 parser و5 driver. تدقيق 59 workflow السابق ما زال مطابقًا (لا تغييرات workflow منذ 6e8f985)، المتوقع source preflight وAndroid synthetic smoke وUDP فقط. التالي 16 parser و5 driver وعلامة Android الجديدة؛ ثم متابعة فجوة مصدرية مستقلة عند غياب البيئة الأصلية، لا إعادة مسار Work66 الخاص أو سلسلة الحركة أو فرع المختبر.
 
 ---
 
