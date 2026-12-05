@@ -1,4 +1,5 @@
 #include "room_original_guest_launch_match_contract.hpp"
+#include "room_original_running_scene_source_gate.hpp"
 #include <cassert>
 #include <iostream>
 #include <thread>
@@ -11,7 +12,57 @@ static OriginalGuestPreparedStory p(uint32_t epoch,uint8_t mission,
     s.participants=slot==2?3:7;
     return s;
 }
+// Two independent local source timelines; these are synthetic observations,
+// not an actual room, renderer, original engine, or Android READY/COMMIT.
+static void testIndependentSceneProgress(){
+    OriginalRunningSceneSourceGate hostScene,guestScene;
+    OriginalGuestLaunchMatchGate guestLaunch;
+    OriginalGuestLaunchMatchKey key{};
+    constexpr uint32_t hostWorld=0x10000u,guestWorld=0x20000u;
+    const auto first=p(200,3,2);
+    assert(guestLaunch.ObserveOriginalStreamingEntry(10,3,2,&first)==78);
+    for(int i=1;i<=30;++i){
+        assert(hostScene.Observe(1,hostWorld,3,2,true)==(i==30));
+        assert(!guestScene.Observe(10,guestWorld,3,2,false));
+        assert(!guestLaunch.ObserveOriginalRunningWorld(10,guestWorld,3,2,false));
+        assert(!guestLaunch.ReadMatchedKey(key));
+    }
+    for(int i=1;i<=30;++i){
+        assert(hostScene.Observe(1,hostWorld,3,2,true));
+        assert(guestScene.Observe(10,guestWorld,3,2,true)==(i==30));
+        assert(guestLaunch.ObserveOriginalRunningWorld(10,guestWorld,3,2,true)==(i==30?81:0));
+        assert(guestLaunch.ReadMatchedKey(key,guestWorld)==(i==30));
+    }
+    assert(key.originalEpisode==10&&key.sceneEpoch==200&&key.level==3&&key.stage==2);
+    // Reload the very same stage locally, without a prepared story ticket.
+    // Local RUNNING can recover independently; the previous launch key cannot.
+    assert(guestLaunch.ObserveOriginalStreamingEntry(11,3,2,nullptr)==0);
+    assert(!guestLaunch.ReadMatchedKey(key));
+    for(int i=1;i<=30;++i){
+        assert(hostScene.Observe(1,hostWorld,3,2,true));
+        assert(guestScene.Observe(11,guestWorld,3,2,true)==(i==30));
+        assert(!guestLaunch.ObserveOriginalRunningWorld(11,guestWorld,3,2,true));
+        assert(!guestLaunch.ReadMatchedKey(key));
+    }
+    // A new prepared stage advances each role's own episode and sample chain.
+    const auto next=p(201,3,3);
+    assert(guestLaunch.ObserveOriginalStreamingEntry(12,3,3,&next)==78);
+    for(int i=1;i<=30;++i){
+        assert(hostScene.Observe(2,hostWorld,3,3,true)==(i==30));
+        assert(!guestScene.Observe(12,guestWorld,3,3,false));
+        assert(!guestLaunch.ObserveOriginalRunningWorld(12,guestWorld,3,3,false));
+        assert(!guestLaunch.ReadMatchedKey(key));
+    }
+    for(int i=1;i<=30;++i){
+        assert(guestScene.Observe(12,guestWorld,3,3,true)==(i==30));
+        assert(guestLaunch.ObserveOriginalRunningWorld(12,guestWorld,3,3,true)==(i==30?81:0));
+        assert(guestLaunch.ReadMatchedKey(key,guestWorld)==(i==30));
+    }
+    assert(key.originalEpisode==12&&key.sceneEpoch==201&&key.level==3&&key.stage==3);
+    std::cout<<"INDEPENDENT_LOCAL_SCENE_TIMELINES_PASS: host ahead, guest independent, same-stage reload without ticket, next stage; SOURCE FIXTURE ONLY\n";
+}
 int main(){
+    testIndependentSceneProgress();
     OriginalGuestLaunchMatchGate g;
     OriginalGuestLaunchMatchKey result{};
     auto a=p(100,3,0);
