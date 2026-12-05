@@ -1,0 +1,420 @@
+{
+  "run": 47575186166,
+  "job": 145846770888,
+  "sourceRevision": "3bbd2fd846da6752c9769689df4e18649cf8232d",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_bound_service_retirement",
+    "run": "47575186166",
+    "sourceRevision": "3bbd2fd846da6752c9769689df4e18649cf8232d",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalled": true,
+    "initialReplyVerified": true,
+    "deferredAckVerified": true,
+    "freshBindingReplyVerified": true,
+    "retiredReplyRejectedVerified": true,
+    "allBindingsReleasedVerified": true,
+    "hostProcessPairVerified": true,
+    "boundServiceRetirementVerified": true,
+    "binderDeathVerified": false,
+    "serviceRestartVerified": false,
+    "serviceProcessExitVerified": false,
+    "externalServiceContacted": false,
+    "gameIpcTested": false,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 83,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "hostProcesses": {
+      "samples": 14,
+      "pairSamples": 11,
+      "observedPairs": [
+        [
+          2012,
+          2054
+        ]
+      ],
+      "inventoryValid": true
+    },
+    "application": {
+      "boundary": "complete",
+      "outcome": "pass",
+      "clientIdentityVerified": true,
+      "clientUid": 10209,
+      "clientPid": 2012,
+      "servicePid": 2054,
+      "connectedCount": 3,
+      "unbindCount": 3,
+      "sendCount": 5,
+      "unexpected": 0,
+      "connectionFailures": 0,
+      "staleRejected": 1,
+      "cleanupVerified": true,
+      "activeGeneration": 0,
+      "finalState": {
+        "generation": 2,
+        "nonce": 2021,
+        "value": 222,
+        "acceptedCount": 2
+      },
+      "trace": [
+        "bind_keeper_returned",
+        "connected_keeper",
+        "bind_a_returned",
+        "connected_a",
+        "activate_a",
+        "send_a_value",
+        "reply_a_value",
+        "send_a_hold",
+        "reply_a_held_ack",
+        "retire_a",
+        "unbind_a_returned",
+        "bind_b_returned",
+        "connected_b",
+        "activate_b",
+        "send_b_value",
+        "reply_b_value",
+        "send_b_release",
+        "reply_a_late",
+        "send_b_confirm",
+        "reply_b_confirm_ack",
+        "retire_b",
+        "unbind_b_returned",
+        "unbind_keeper_returned"
+      ],
+      "replies": [
+        {
+          "kind": 11,
+          "endpointGeneration": 1,
+          "generation": 1,
+          "nonce": 1011,
+          "ordinal": 1,
+          "sequence": 1,
+          "value": 111,
+          "senderUid": 10209,
+          "serviceUid": 10209,
+          "servicePid": 2054,
+          "clientPidEcho": 2012,
+          "serviceIdentityVerified": true,
+          "serviceVerifiedRequestUid": true,
+          "sameServiceInstance": true,
+          "activeGeneration": 1,
+          "ownerUnbound": false,
+          "before": {
+            "generation": 0,
+            "nonce": 0,
+            "value": 0,
+            "acceptedCount": 0
+          },
+          "decision": "accept",
+          "after": {
+            "generation": 1,
+            "nonce": 1011,
+            "value": 111,
+            "acceptedCount": 1
+          }
+        },
+        {
+          "kind": 12,
+          "endpointGeneration": 1,
+          "generation": 1,
+          "nonce": 1012,
+          "ordinal": 2,
+          "sequence": 2,
+          "value": 0,
+          "senderUid": 10209,
+          "serviceUid": 10209,
+          "servicePid": 2054,
+          "clientPidEcho": 2012,
+          "serviceIdentityVerified": true,
+          "serviceVerifiedRequestUid": true,
+          "sameServiceInstance": true,
+          "activeGeneration": 1,
+          "ownerUnbound": false,
+          "before": {
+            "generation": 1,
+            "nonce": 1011,
+            "value": 111,
+            "acceptedCount": 1
+          },
+          "decision": "ack",
+          "after": {
+            "generation": 1,
+            "nonce": 1011,
+            "value": 111,
+            "acceptedCount": 1
+          }
+        },
+        {
+          "kind": 11,
+          "endpointGeneration": 2,
+          "generation": 2,
+          "nonce": 2021,
+          "ordinal": 3,
+          "sequence": 3,
+          "value": 222,
+          "senderUid": 10209,
+          "serviceUid": 10209,
+          "servicePid": 2054,
+          "clientPidEcho": 2012,
+          "serviceIdentityVerified": true,
+          "serviceVerifiedRequestUid": true,
+          "sameServiceInstance": true,
+          "activeGeneration": 2,
+          "ownerUnbound": false,
+          "before": {
+            "generation": 1,
+            "nonce": 1011,
+            "value": 111,
+            "acceptedCount": 1
+          },
+          "decision": "accept",
+          "after": {
+            "generation": 2,
+            "nonce": 2021,
+            "value": 222,
+            "acceptedCount": 2
+          }
+        },
+        {
+          "kind": 13,
+          "endpointGeneration": 1,
+          "generation": 1,
+          "nonce": 1012,
+          "ordinal": 2,
+          "sequence": 4,
+          "value": 999,
+          "senderUid": 10209,
+          "serviceUid": 10209,
+          "servicePid": 2054,
+          "clientPidEcho": 2012,
+          "serviceIdentityVerified": true,
+          "serviceVerifiedRequestUid": true,
+          "sameServiceInstance": true,
+          "activeGeneration": 2,
+          "ownerUnbound": true,
+          "before": {
+            "generation": 2,
+            "nonce": 2021,
+            "value": 222,
+            "acceptedCount": 2
+          },
+          "decision": "reject_retired",
+          "after": {
+            "generation": 2,
+            "nonce": 2021,
+            "value": 222,
+            "acceptedCount": 2
+          }
+        },
+        {
+          "kind": 14,
+          "endpointGeneration": 2,
+          "generation": 2,
+          "nonce": 2023,
+          "ordinal": 5,
+          "sequence": 5,
+          "value": 0,
+          "senderUid": 10209,
+          "serviceUid": 10209,
+          "servicePid": 2054,
+          "clientPidEcho": 2012,
+          "serviceIdentityVerified": true,
+          "serviceVerifiedRequestUid": true,
+          "sameServiceInstance": true,
+          "activeGeneration": 2,
+          "ownerUnbound": false,
+          "before": {
+            "generation": 2,
+            "nonce": 2021,
+            "value": 222,
+            "acceptedCount": 2
+          },
+          "decision": "ack",
+          "after": {
+            "generation": 2,
+            "nonce": 2021,
+            "value": 222,
+            "acceptedCount": 2
+          }
+        }
+      ]
+    },
+    "instrumentationResultCode": -1,
+    "outcome": "same_uid_cross_process_messenger_retired_binding_reply_rejected_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 50,
+    "bindReturnWithoutCallbackRejected": true,
+    "unboundWithoutObservedStaleReplyNotPromoted": true,
+    "sameUidDistinctProcessEvidenceRequired": true,
+    "staleReplyMutationRejected": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}

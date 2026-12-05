@@ -1199,4 +1199,117 @@ function checkInterceptArchiveNegatives(r){
 const interceptRecord=JSON.parse(readFileSync(new URL("./evidence/47573296387.json",import.meta.url),"utf8"));
 const interceptArchive=verifyInterceptArchive(interceptRecord);
 const interceptNegatives=checkInterceptArchiveNegatives(interceptRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives}},null,2));
+// Batch 21: preserve actual process pair, binding callbacks, late reply, and unchanged accepted state.
+function verifyIpcArchive(r){
+  const require=(ok,why)=>{if(!ok)throw Error("IPC: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  require(r?.run===47575186166&&r.job===145846770888&&r.sourceRevision==="3bbd2fd846da6752c9769689df4e18649cf8232d"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_bound_service_retirement","archive identity");
+  require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","binderDeathVerified","serviceRestartVerified","serviceProcessExitVerified","externalServiceContacted","gameIpcTested"].every(k=>a[k]===false),"scope");
+  require(["syntheticApkBuilt","syntheticApkInstalled","initialReplyVerified","deferredAckVerified","freshBindingReplyVerified","retiredReplyRejectedVerified","allBindingsReleasedVerified","hostProcessPairVerified","boundServiceRetirementVerified","appResultObserved","probeCompleted"].every(k=>a[k]===true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="same_uid_cross_process_messenger_retired_binding_reply_rejected_verified","result summary");
+  require(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&a.libpulseRepair?.attempted===true&&a.libpulseRepair?.installAttempted===true&&a.libpulseRepair?.verified===true&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  require(t?.oracleSelfTestPassed===true&&t.negativeControlsRejected===50&&t.bindReturnWithoutCallbackRejected===true&&t.unboundWithoutObservedStaleReplyNotPromoted===true&&t.sameUidDistinctProcessEvidenceRequired===true&&t.staleReplyMutationRejected===true,"IPC self-test");
+  require(s?.inventoryOraclePassed===true&&s.noBundledRetry===true&&s.incompletePackageRejected===true&&s.missingPackageFailureStops===true&&s.rawSdkOutputRetained===false&&s.initialDataLayoutOraclePassed===true&&s.missingOrAmbiguousDataRejected===true,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(",")===[...ks].sort().join(",");
+  const equal=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const empty=x=>Array.isArray(x)&&x.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&v.revision?.join(",")===rev&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  require(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===83&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  require(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,"2,0,0",true,null)&&present(fin[platform],"2,0,0",true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,"35,0,0",null,null)&&present(fin[tools],"35,0,0",null,null),"existing SDK packages");
+  const x=p[image];
+  require(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,"9,0,0",null,"official_empty_data_marker")&&present(fin[image],"9,0,0",null,"official_empty_data_marker"),"system image admission");
+  require(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application,host=a.hostProcesses,uid=10209,client=2012,service=2054;
+  require(keys(app,["boundary","outcome","clientIdentityVerified","clientUid","clientPid","servicePid","connectedCount","unbindCount","sendCount","unexpected","connectionFailures","staleRejected","cleanupVerified","activeGeneration","finalState","trace","replies"])&&app.boundary==="complete"&&app.outcome==="pass"&&app.clientIdentityVerified===true&&app.clientUid===uid&&app.clientPid===client&&app.servicePid===service&&client!==service,"client and service identity");
+  require(keys(host,["samples","pairSamples","observedPairs","inventoryValid"])&&host.inventoryValid===true&&host.samples===14&&host.pairSamples===11&&equal(host.observedPairs,[[client,service]]),"independent process inventory");
+  require(app.connectedCount===3&&app.unbindCount===3&&app.sendCount===5&&app.unexpected===0&&app.connectionFailures===0&&app.staleRejected===1&&app.cleanupVerified===true&&app.activeGeneration===0,"connection and cleanup accounting");
+  const trace=["bind_keeper_returned","connected_keeper","bind_a_returned","connected_a","activate_a","send_a_value","reply_a_value","send_a_hold","reply_a_held_ack","retire_a","unbind_a_returned","bind_b_returned","connected_b","activate_b","send_b_value","reply_b_value","send_b_release","reply_a_late","send_b_confirm","reply_b_confirm_ack","retire_b","unbind_b_returned","unbind_keeper_returned"];
+  require(equal(app.trace,trace),"connection and reply trace");
+  const state=(generation,nonce,value,acceptedCount)=>({generation,nonce,value,acceptedCount});
+  const first=state(1,1011,111,1),second=state(2,2021,222,2),states=[state(0,0,0,0),first,first,second,second,second];
+  const plan=[[11,1,1011,1,1,111,1,false,"accept"],[12,1,1012,2,2,0,1,false,"ack"],[11,2,2021,3,3,222,2,false,"accept"],[13,1,1012,2,4,999,2,true,"reject_retired"],[14,2,2023,5,5,0,2,false,"ack"]];
+  const fields=["kind","endpointGeneration","generation","nonce","ordinal","sequence","value","senderUid","serviceUid","servicePid","clientPidEcho","serviceIdentityVerified","serviceVerifiedRequestUid","sameServiceInstance","activeGeneration","ownerUnbound","before","decision","after"];
+  require(Array.isArray(app.replies)&&app.replies.length===5,"reply inventory");
+  for(const [i,q] of app.replies.entries()){
+    const [kind,g,nonce,ordinal,seq,value,active,unbound,decision]=plan[i];
+    require(keys(q,fields)&&q.kind===kind&&q.endpointGeneration===g&&q.generation===g&&q.nonce===nonce&&q.ordinal===ordinal&&q.sequence===seq&&q.value===value&&q.activeGeneration===active&&q.ownerUnbound===unbound&&q.decision===decision,"reply owner and order");
+    require(q.senderUid===uid&&q.serviceUid===uid&&q.servicePid===service&&q.clientPidEcho===client&&q.serviceIdentityVerified===true&&q.serviceVerifiedRequestUid===true&&q.sameServiceInstance===true,"reply identity");
+    require(equal(q.before,states[i])&&equal(q.after,states[i+1]),"accepted state transition");
+  }
+  require(equal(app.finalState,second)&&app.replies[3].value===999&&equal(app.replies[3].before,app.replies[3].after),"final accepted state");
+  return {archivedRecordsChecked:1,run:r.run,sameUid:true,distinctProcesses:2,hostProcessPairSamples:11,hostInventorySamples:14,actualConnectedCallbacks:3,unbindReturns:3,requests:5,replies:5,acceptedValues:2,retiredRepliesObserved:1,retiredRepliesRejected:1,finalAcceptedGeneration:2,finalAcceptedValue:222,retiredReplyValue:999,oldReplyChangedAcceptedState:false,allOwnedBindingsReleased:true,binderDeathVerified:false,serviceRestartVerified:false,serviceProcessExitVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkIpcArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],
+    ["archive identity",x=>x.aggregate.sourceRevision="wrong"],
+    ["scope",x=>x.aggregate.binderDeathVerified=true],
+    ["scope",x=>x.aggregate.serviceRestartVerified=true],
+    ["scope",x=>x.aggregate.serviceProcessExitVerified=true],
+    ["scope",x=>x.aggregate.externalServiceContacted=true],
+    ["scope",x=>x.aggregate.gameIpcTested=true],
+    ["scope",x=>x.aggregate.nativeArm64Verified=true],
+    ["scope",x=>x.aggregate.sharedGameplayVerified=true],
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],
+    ["result summary",x=>x.aggregate.retiredReplyRejectedVerified=false],
+    ["result summary",x=>x.aggregate.hostProcessPairVerified=false],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],
+    ["IPC self-test",x=>x.oracleSelfTest.negativeControlsRejected=49],
+    ["IPC self-test",x=>x.oracleSelfTest.unboundWithoutObservedStaleReplyNotPromoted=false],
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ["client and service identity",x=>x.aggregate.application.clientIdentityVerified=false],
+    ["client and service identity",x=>x.aggregate.application.servicePid=2012],
+    ["client and service identity",x=>x.aggregate.application.clientUid=10210],
+    ["independent process inventory",x=>x.aggregate.hostProcesses.pairSamples=1],
+    ["independent process inventory",x=>x.aggregate.hostProcesses.inventoryValid=false],
+    ["independent process inventory",x=>x.aggregate.hostProcesses.observedPairs.push([2012,2055])],
+    ["independent process inventory",x=>x.aggregate.hostProcesses.observedPairs=[[2054,2012]]],
+    ["connection and cleanup accounting",x=>x.aggregate.application.connectedCount=2],
+    ["connection and cleanup accounting",x=>x.aggregate.application.unbindCount=2],
+    ["connection and cleanup accounting",x=>x.aggregate.application.sendCount=4],
+    ["connection and cleanup accounting",x=>x.aggregate.application.staleRejected=0],
+    ["connection and cleanup accounting",x=>x.aggregate.application.cleanupVerified=false],
+    ["connection and cleanup accounting",x=>x.aggregate.application.activeGeneration=2],
+    ["connection and cleanup accounting",x=>x.aggregate.application.connectionFailures=1],
+    ["connection and reply trace",x=>x.aggregate.application.trace.splice(3,1)],
+    ["connection and reply trace",x=>x.aggregate.application.trace.splice(10,1)],
+    ["connection and reply trace",x=>x.aggregate.application.trace[17]="reply_b_confirm_ack"],
+    ["connection and reply trace",x=>{const t=x.aggregate.application.trace;[t[15],t[17]]=[t[17],t[15]]}],
+    ["reply inventory",x=>x.aggregate.application.replies.pop()],
+    ["reply owner and order",x=>x.aggregate.application.replies[3].ownerUnbound=false],
+    ["reply owner and order",x=>x.aggregate.application.replies[3].endpointGeneration=2],
+    ["reply owner and order",x=>x.aggregate.application.replies[3].decision="accept"],
+    ["reply owner and order",x=>x.aggregate.application.replies[3].activeGeneration=1],
+    ["reply owner and order",x=>x.aggregate.application.replies[4].nonce=2022],
+    ["reply owner and order",x=>x.aggregate.application.replies[3].sequence=3],
+    ["reply owner and order",x=>x.aggregate.application.replies[3].value=222],
+    ["reply identity",x=>x.aggregate.application.replies[2].senderUid=10210],
+    ["reply identity",x=>x.aggregate.application.replies[3].sameServiceInstance=false],
+    ["reply identity",x=>x.aggregate.application.replies[3].serviceVerifiedRequestUid=false],
+    ["reply identity",x=>x.aggregate.application.replies[4].servicePid=2055],
+    ["reply identity",x=>x.aggregate.application.replies[4].clientPidEcho=2054],
+    ["accepted state transition",x=>x.aggregate.application.replies[1].after.value=999],
+    ["accepted state transition",x=>x.aggregate.application.replies[3].after.value=999],
+    ["accepted state transition",x=>x.aggregate.application.replies[3].after.acceptedCount=3],
+    ["accepted state transition",x=>x.aggregate.application.replies[4].before.generation=1],
+    ["final accepted state",x=>x.aggregate.application.finalState.value=999]
+  ];
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;
+    try{verifyIpcArchive(copy)}catch(e){err=e}
+    if(err?.message!=="IPC: "+why)throw Error("IPC mutation did not reject: "+why+" / "+err?.message);
+    rejected++;
+  }
+  return rejected;
+}
+
+const ipcRecord=JSON.parse(readFileSync(new URL("./evidence/47575186166.json",import.meta.url),"utf8"));
+const ipcArchive=verifyIpcArchive(ipcRecord);
+const ipcNegatives=checkIpcArchiveNegatives(ipcRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives}},null,2));
