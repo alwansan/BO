@@ -1,0 +1,276 @@
+{
+  "run": 47566538543,
+  "job": 145819463471,
+  "sourceRevision": "13aec0bff5a5f100778b9a96a3077ccf9a761943",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "emulator_audio_help_metadata_only",
+    "run": "47566538543",
+    "sourceRevision": "13aec0bff5a5f100778b9a96a3077ccf9a761943",
+    "priorBlockedRun": 47564659556,
+    "priorHelpExitCodesKnown": false,
+    "avdCreated": false,
+    "guestBootAttempted": false,
+    "androidImageInstalled": false,
+    "audioServerStarted": false,
+    "audioBackendSelected": false,
+    "audioTrackTested": false,
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "gameAudioPlayed": false,
+    "privateAssetsUsed": false,
+    "microphoneUsed": false,
+    "audioSamplesRetained": false,
+    "rawHelpRetained": false,
+    "nativeArm64Verified": false,
+    "physicalAudioVerified": false,
+    "sharedGameplayVerified": false,
+    "externalProbeTargets": false,
+    "diagnosticCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "probes": {
+      "general": {
+        "exitCode": 0,
+        "category": "help_returned",
+        "stdoutNonempty": true,
+        "stderrNonempty": false,
+        "optionRows": {
+          "audio": true,
+          "audio-in": false,
+          "audio-out": false,
+          "no-audio": true,
+          "noaudio": true,
+          "audiodev": false,
+          "audio-help": false
+        },
+        "knownBackendRows": [],
+        "pulseRowWithDescription": false,
+        "environmentOrHardwareMentions": {
+          "QEMU_AUDIO_DRV": false,
+          "QEMU_AUDIO_OUT_DRV": false,
+          "QEMU_AUDIO_IN_DRV": false,
+          "hw.audioInput": false,
+          "hw.audioOutput": false
+        },
+        "priorOutputRegexMatched": false,
+        "priorInputRegexMatched": false
+      },
+      "all": {
+        "exitCode": 0,
+        "category": "help_returned",
+        "stdoutNonempty": true,
+        "stderrNonempty": false,
+        "optionRows": {
+          "audio": true,
+          "audio-in": false,
+          "audio-out": false,
+          "no-audio": true,
+          "noaudio": true,
+          "audiodev": false,
+          "audio-help": false
+        },
+        "knownBackendRows": [
+          "none",
+          "alsa",
+          "oss",
+          "sdl"
+        ],
+        "pulseRowWithDescription": false,
+        "environmentOrHardwareMentions": {
+          "QEMU_AUDIO_DRV": true,
+          "QEMU_AUDIO_OUT_DRV": true,
+          "QEMU_AUDIO_IN_DRV": true,
+          "hw.audioInput": false,
+          "hw.audioOutput": false
+        },
+        "priorOutputRegexMatched": false,
+        "priorInputRegexMatched": true
+      },
+      "audio": {
+        "exitCode": 0,
+        "category": "help_returned",
+        "stdoutNonempty": true,
+        "stderrNonempty": false,
+        "optionRows": {
+          "audio": false,
+          "audio-in": false,
+          "audio-out": false,
+          "no-audio": false,
+          "noaudio": false,
+          "audiodev": false,
+          "audio-help": false
+        },
+        "knownBackendRows": [],
+        "pulseRowWithDescription": false,
+        "environmentOrHardwareMentions": {
+          "QEMU_AUDIO_DRV": false,
+          "QEMU_AUDIO_OUT_DRV": false,
+          "QEMU_AUDIO_IN_DRV": false,
+          "hw.audioInput": false,
+          "hw.audioOutput": false
+        },
+        "priorOutputRegexMatched": false,
+        "priorInputRegexMatched": false
+      },
+      "output": {
+        "exitCode": 1,
+        "category": "unknown_option_or_topic",
+        "stdoutNonempty": false,
+        "stderrNonempty": true,
+        "optionRows": {
+          "audio": false,
+          "audio-in": false,
+          "audio-out": false,
+          "no-audio": false,
+          "noaudio": false,
+          "audiodev": false,
+          "audio-help": false
+        },
+        "knownBackendRows": [],
+        "pulseRowWithDescription": false,
+        "environmentOrHardwareMentions": {
+          "QEMU_AUDIO_DRV": false,
+          "QEMU_AUDIO_OUT_DRV": false,
+          "QEMU_AUDIO_IN_DRV": false,
+          "hw.audioInput": false,
+          "hw.audioOutput": false
+        },
+        "priorOutputRegexMatched": false,
+        "priorInputRegexMatched": false
+      },
+      "input": {
+        "exitCode": 1,
+        "category": "unknown_option_or_topic",
+        "stdoutNonempty": false,
+        "stderrNonempty": true,
+        "optionRows": {
+          "audio": false,
+          "audio-in": false,
+          "audio-out": false,
+          "no-audio": false,
+          "noaudio": false,
+          "audiodev": false,
+          "audio-help": false
+        },
+        "knownBackendRows": [],
+        "pulseRowWithDescription": false,
+        "environmentOrHardwareMentions": {
+          "QEMU_AUDIO_DRV": false,
+          "QEMU_AUDIO_OUT_DRV": false,
+          "QEMU_AUDIO_IN_DRV": false,
+          "hw.audioInput": false,
+          "hw.audioOutput": false
+        },
+        "priorOutputRegexMatched": false,
+        "priorInputRegexMatched": false
+      },
+      "hardware": {
+        "exitCode": 1,
+        "category": "unknown_option_or_topic",
+        "stdoutNonempty": false,
+        "stderrNonempty": true,
+        "optionRows": {
+          "audio": false,
+          "audio-in": false,
+          "audio-out": false,
+          "no-audio": false,
+          "noaudio": false,
+          "audiodev": false,
+          "audio-help": false
+        },
+        "knownBackendRows": [],
+        "pulseRowWithDescription": false,
+        "environmentOrHardwareMentions": {
+          "QEMU_AUDIO_DRV": false,
+          "QEMU_AUDIO_OUT_DRV": false,
+          "QEMU_AUDIO_IN_DRV": false,
+          "hw.audioInput": false,
+          "hw.audioOutput": false
+        },
+        "priorOutputRegexMatched": false,
+        "priorInputRegexMatched": false
+      },
+      "qemu": {
+        "exitCode": 0,
+        "category": "help_returned",
+        "stdoutNonempty": true,
+        "stderrNonempty": false,
+        "optionRows": {
+          "audio": false,
+          "audio-in": false,
+          "audio-out": false,
+          "no-audio": true,
+          "noaudio": false,
+          "audiodev": false,
+          "audio-help": true
+        },
+        "knownBackendRows": [],
+        "pulseRowWithDescription": false,
+        "environmentOrHardwareMentions": {
+          "QEMU_AUDIO_DRV": false,
+          "QEMU_AUDIO_OUT_DRV": false,
+          "QEMU_AUDIO_IN_DRV": false,
+          "hw.audioInput": false,
+          "hw.audioOutput": false
+        },
+        "priorOutputRegexMatched": false,
+        "priorInputRegexMatched": false
+      }
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "sameReportedVersionAsBlockedRun": true,
+    "launcherSha256": "5c48296df39c35bad694a361312e3c9915e47d4061eed475b061c98625599173",
+    "isolatedAvdHomeRemainedEmpty": true,
+    "summary": {
+      "priorOutputGateWouldPass": false,
+      "priorInputGateWouldPass": false,
+      "legacyOutputTopicReturned": false,
+      "legacyInputTopicReturned": false,
+      "anyAudioOutOptionRow": false,
+      "anyAudioInOptionRow": false,
+      "qemuAudiodevOptionRow": false,
+      "audioInputHardwareMention": false,
+      "audioOutputHardwareMention": false,
+      "runtimeBackendSupportVerified": false,
+      "safeInputDisabledVerified": false,
+      "audioOutputConnectionVerified": false,
+      "audioTrackTested": false
+    },
+    "outcome": "help_metadata_observed_not_audio_admission"
+  },
+  "classifierSelfTest": {
+    "helpClassifierSelfTestPassed": true,
+    "fixturesChecked": 15,
+    "helpNotPromotedToRuntimeSupport": true,
+    "legacyRegexComparedSeparately": true,
+    "descriptionCannotCrossLineOrStream": true
+  }
+}

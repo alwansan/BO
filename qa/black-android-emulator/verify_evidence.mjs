@@ -770,4 +770,77 @@ function checkAudioAdmissionArchiveNegatives(r){
 const audioAdmissionRecord=JSON.parse(readFileSync(new URL("./evidence/47564659556.json",import.meta.url),"utf8"));
 const audioAdmissionArchive=verifyAudioAdmissionArchive(audioAdmissionRecord);
 const audioAdmissionNegatives=checkAudioAdmissionArchiveNegatives(audioAdmissionRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives}},null,2));
+// Batch 17b: observed help metadata must never be promoted to audio runtime admission.
+function verifyAudioHelpArchive(r){
+  const require=(ok,why)=>{if(!ok)throw Error("AUDIO_HELP: "+why)};
+  const a=r?.aggregate,t=r?.classifierSelfTest;
+  require(r?.run===47566538543&&r.job===145819463471&&r.sourceRevision==="13aec0bff5a5f100778b9a96a3077ccf9a761943"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="emulator_audio_help_metadata_only"&&a.priorBlockedRun===47564659556&&a.priorHelpExitCodesKnown===false,"archive identity");
+  require(["avdCreated","guestBootAttempted","androidImageInstalled","audioServerStarted","audioBackendSelected","audioTrackTested","gameApkBuilt","gameApkInstalled","gameAudioPlayed","privateAssetsUsed","microphoneUsed","audioSamplesRetained","rawHelpRetained","nativeArm64Verified","physicalAudioVerified","sharedGameplayVerified","externalProbeTargets"].every(k=>a[k]===false),"metadata-only scope");
+  require(a.diagnosticCompleted===true&&a.isolatedAvdHomeRemainedEmpty===true&&a.outcome==="help_metadata_observed_not_audio_admission"&&a.failureStage===undefined&&["application","guestIdentity","instrumentationResultCode","publicSdkInventory","hostAudio"].every(k=>!(k in a)),"diagnostic boundary");
+  require(a.emulatorVersion==="37.3.10"&&a.sameReportedVersionAsBlockedRun===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&a.libpulseRepair?.attempted===true&&a.libpulseRepair?.installAttempted===true&&a.libpulseRepair?.verified===true&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved"&&a.launcherSha256==="5c48296df39c35bad694a361312e3c9915e47d4061eed475b061c98625599173","launcher identity");
+  require(t?.helpClassifierSelfTestPassed===true&&t.fixturesChecked===15&&t.helpNotPromotedToRuntimeSupport===true&&t.legacyRegexComparedSeparately===true&&t.descriptionCannotCrossLineOrStream===true,"classifier self-test");
+  const names=["general","all","audio","output","input","hardware","qemu"];
+  const options=["audio","audio-in","audio-out","no-audio","noaudio","audiodev","audio-help"];
+  const mentions=["QEMU_AUDIO_DRV","QEMU_AUDIO_OUT_DRV","QEMU_AUDIO_IN_DRV","hw.audioInput","hw.audioOutput"];
+  const trueOptions=[["audio","no-audio","noaudio"],["audio","no-audio","noaudio"],[],[],[],[],["no-audio","audio-help"]];
+  const sameKeys=(v,keys)=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(",")===[...keys].sort().join(",");
+  require(sameKeys(a.probes,names),"probe inventory");
+  for(const [i,name] of names.entries()){
+    const x=a.probes[name],ok=[0,1,2,6].includes(i);
+    require(sameKeys(x,["exitCode","category","stdoutNonempty","stderrNonempty","optionRows","knownBackendRows","pulseRowWithDescription","environmentOrHardwareMentions","priorOutputRegexMatched","priorInputRegexMatched"])&&x.exitCode===(ok?0:1)&&x.category===(ok?"help_returned":"unknown_option_or_topic")&&x.stdoutNonempty===ok&&x.stderrNonempty===!ok,"help command result");
+    require(sameKeys(x.optionRows,options)&&options.every(k=>x.optionRows[k]===trueOptions[i].includes(k)),"option row observations");
+    require(Array.isArray(x.knownBackendRows)&&JSON.stringify(x.knownBackendRows)===JSON.stringify(i===1?["none","alsa","oss","sdl"]:[])&&x.pulseRowWithDescription===false,"backend row observations");
+    require(sameKeys(x.environmentOrHardwareMentions,mentions)&&mentions.every((k,j)=>x.environmentOrHardwareMentions[k]===(i===1&&j<3)),"environment mentions");
+    require(x.priorOutputRegexMatched===false&&x.priorInputRegexMatched===(i===1),"legacy regex observations");
+  }
+  const summaryKeys=["priorOutputGateWouldPass","priorInputGateWouldPass","legacyOutputTopicReturned","legacyInputTopicReturned","anyAudioOutOptionRow","anyAudioInOptionRow","qemuAudiodevOptionRow","audioInputHardwareMention","audioOutputHardwareMention","runtimeBackendSupportVerified","safeInputDisabledVerified","audioOutputConnectionVerified","audioTrackTested"];
+  require(sameKeys(a.summary,summaryKeys)&&summaryKeys.every(k=>a.summary[k]===false),"summary and nonpromotion");
+  return {archivedRecordsChecked:1,run:r.run,priorBlockedRun:a.priorBlockedRun,helpCommandsObserved:7,successfulHelpCommands:4,unknownOptionOrTopicCommands:3,legacyOutputTopicExitCode:1,legacyInputTopicExitCode:1,knownHelpBackendRows:["none","alsa","oss","sdl"],pulseBackendRowObserved:false,separateAudioInOutOptionRowsObserved:false,priorExactHelpExitCodesKnown:false,runtimeBackendSupportVerified:false,safeInputDisabledVerified:false,guestBooted:false,audioTrackTested:false,physicalAudioVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkAudioHelpArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],
+    ["archive identity",x=>x.aggregate.priorHelpExitCodesKnown=true],
+    ["metadata-only scope",x=>x.aggregate.avdCreated=true],
+    ["metadata-only scope",x=>x.aggregate.guestBootAttempted=true],
+    ["metadata-only scope",x=>x.aggregate.audioServerStarted=true],
+    ["metadata-only scope",x=>x.aggregate.microphoneUsed=true],
+    ["metadata-only scope",x=>x.aggregate.rawHelpRetained=true],
+    ["metadata-only scope",x=>x.aggregate.nativeArm64Verified=true],
+    ["diagnostic boundary",x=>x.aggregate.isolatedAvdHomeRemainedEmpty=false],
+    ["diagnostic boundary",x=>x.aggregate.application={}],
+    ["diagnostic boundary",x=>x.aggregate.outcome="audio_supported"],
+    ["launcher identity",x=>x.aggregate.launcherSha256="0".repeat(64)],
+    ["launcher identity",x=>x.aggregate.runtimeDiagnostic.runtimeBannerVersion="wrong"],
+    ["classifier self-test",x=>x.classifierSelfTest.fixturesChecked=12],
+    ["classifier self-test",x=>x.classifierSelfTest.descriptionCannotCrossLineOrStream=false],
+    ["probe inventory",x=>delete x.aggregate.probes.qemu],
+    ["help command result",x=>x.aggregate.probes.output.exitCode=0],
+    ["help command result",x=>x.aggregate.probes.input.category="help_returned"],
+    ["help command result",x=>x.aggregate.probes.hardware.stderrNonempty=false],
+    ["option row observations",x=>x.aggregate.probes.all.optionRows["audio-out"]=true],
+    ["option row observations",x=>x.aggregate.probes.qemu.optionRows.audiodev=true],
+    ["backend row observations",x=>x.aggregate.probes.all.knownBackendRows.push("pa")],
+    ["backend row observations",x=>x.aggregate.probes.all.pulseRowWithDescription=true],
+    ["environment mentions",x=>x.aggregate.probes.all.environmentOrHardwareMentions["hw.audioInput"]=true],
+    ["legacy regex observations",x=>x.aggregate.probes.input.priorInputRegexMatched=true],
+    ["summary and nonpromotion",x=>x.aggregate.summary.runtimeBackendSupportVerified=true],
+    ["summary and nonpromotion",x=>x.aggregate.summary.safeInputDisabledVerified=true],
+    ["summary and nonpromotion",x=>x.aggregate.summary.audioOutputConnectionVerified=true],
+    ["summary and nonpromotion",x=>x.aggregate.summary.audioTrackTested=true]
+  ];
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;
+    try{verifyAudioHelpArchive(copy)}catch(e){err=e}
+    if(err?.message!=="AUDIO_HELP: "+why)throw Error("AUDIO_HELP mutation did not reject: "+why);
+    rejected++;
+  }
+  return rejected;
+}
+
+const audioHelpRecord=JSON.parse(readFileSync(new URL("./evidence/47566538543.json",import.meta.url),"utf8"));
+const audioHelpArchive=verifyAudioHelpArchive(audioHelpRecord);
+const audioHelpNegatives=checkAudioHelpArchiveNegatives(audioHelpRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives}},null,2));
