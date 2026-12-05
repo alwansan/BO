@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.blacklab.streamprobe">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <application android:label="BLACK Lab TCP Stream Probe" android:allowBackup="false"/>
+    <instrumentation android:name=".StreamProbe" android:targetPackage="org.blacklab.streamprobe" android:functionalTest="true"/>
+</manifest>
