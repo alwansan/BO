@@ -181,6 +181,14 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 return inputSlots.size()==3;
             });
             ok(inputSlots.containsAll(Arrays.asList(2,3,4)));
+            // Input updates the host's private motion preview, not the
+            // already published canonical tick. Until the next original eye
+            // publication, both the tick and all visible values stay paired.
+            ok(Arrays.equals(hostBodies,host.allOtherHumanBodiesFromGameThread()));
+            int[] beforePublish=host.otherHumanPresentationFromGameThread();
+            ok(beforePublish.length==34&&beforePublish[10]==initial.tick&&
+               Arrays.equals(Arrays.copyOfRange(beforePublish,16,34),
+                             Arrays.copyOfRange(hostBodies,5,23)));
             ok(host.observeOriginalEyeFromGameThread(
                 1200,1400,1700,10000,12000,14000,4500));
             until(()->{
@@ -203,7 +211,17 @@ public final class RoomFourHumanOriginalStageTlsTest {
                    initial.avatars.get(actualSlots[1]-1).zCm);
                 ok(world.avatars.get(actualSlots[2]-1).xCm<
                    initial.avatars.get(actualSlots[2]-1).xCm);
+                int[] published=host.otherHumanPresentationFromGameThread();
+                ok(published.length==34&&published[10]==world.tick);
+                for(int p=2;p<=4;p++){
+                    RoomWorldSnapshotWire.Avatar a=world.avatars.get(p-1);
+                    int at=16+6*(p-2);
+                    ok(published[at]==a.playerId&&published[at+1]==a.xCm&&
+                       published[at+2]==a.yCm&&published[at+3]==a.zCm&&
+                       published[at+4]==a.yawCentiDeg&&published[at+5]==a.flags);
+                }
             }
+            System.out.println("HOST_PRESENTATION_PUBLISHED_TICK_PASS: independent input waits for next accepted source publication; same tick and values; SYNTHETIC SOURCE ONLY");
             // Real encrypted sockets now deliver the original second
             // phone's actual BLACK character BODY FEET as source samples.
             // HOST clamps/reconciles them before broadcasting its canonical

@@ -64,6 +64,10 @@ public final class RoomSession implements AutoCloseable {
     }
     private LocalEye lastEye;
     private int localEyeTransportSeq,hostEyeWorldTick;
+    // Host presentation uses the same immutable values/tick as its accepted
+    // original-eye publication, not a mutable kinematic preview between ticks.
+    private RoomWorldSnapshotWire.Snapshot publishedEyeWorld;
+    private long publishedEyeWorldAtNs;
     private boolean eyeBridgeErrorLogged,remoteOriginalFeetLogged;
     // HOST game-thread value-only remote HUMAN movement proxy.
     // Source: real BLACK actor feet; inputs: authenticated TLS socket peers.
@@ -469,7 +473,12 @@ public final class RoomSession implements AutoCloseable {
                         avatars.addAll(hostHumanPoses.remotePoses(exact));
                     }
                     avatars.sort((a,b)->Integer.compare(a.playerId,b.playerId));
-                    host.offerWorldSnapshot(++hostEyeWorldTick,avatars);
+                    int tick=++hostEyeWorldTick;
+                    if(host.offerWorldSnapshot(tick,avatars)&&exact!=null&&
+                       exact.same(host.storyTicket())){
+                        publishedEyeWorld=RoomWorldSnapshotWire.create(exact,tick,avatars);
+                        publishedEyeWorldAtNs=lastEye.atNs;
+                    }
                 }
             }catch(IOException sourceOrTransportError){
                 // No identity, world coords or private error content in logs.
@@ -606,6 +615,15 @@ public final class RoomSession implements AutoCloseable {
             return client.worldSnapshot();
         }
     }
+    // Only called under the RoomSession lock, on the existing game thread.
+    // An accepted offer is not delivery to every peer. Preserve the existing
+    // freshness budget; a newer eye callback alone cannot refresh old values.
+    private RoomWorldSnapshotWire.Snapshot currentPublishedEyeWorld(
+            RoomStoryWire.Ticket ticket){
+        RoomWorldSnapshotWire.Snapshot snap=publishedEyeWorld;
+        long age=System.nanoTime()-publishedEyeWorldAtNs;
+        return snap!=null&&snap.matches(ticket)&&age>=0&&age<=350000000L?snap:null;
+    }
     /**
      * One authenticated TWO-HUMAN original body source for a future BOT LOOK.
      * Exact [epoch, rosterRevision, worldTick, localSlot, otherSlot,
@@ -633,12 +651,11 @@ public final class RoomSession implements AutoCloseable {
                    host.storyCommitted()){
                     state=host.snapshot();
                     self=RoomWire.storySlot(state,state.self);peer=2;
-                    if(self!=1||hostEyeWorldTick<=0||lastEye==null||
-                       System.nanoTime()-lastEye.atNs>350000000L)return empty;
-                    for(RoomWorldSnapshotWire.Avatar v:
-                        hostHumanPoses.remotePoses(t))
+                    RoomWorldSnapshotWire.Snapshot w=currentPublishedEyeWorld(t);
+                    if(self!=1||w==null||w.avatars.size()!=2)return empty;
+                    for(RoomWorldSnapshotWire.Avatar v:w.avatars)
                         if(v.playerId==peer)other=v;
-                    tick=hostEyeWorldTick;
+                    tick=w.tick;
                 }else if(phase==Phase.JOINED&&client!=null&&
                          client.isRunning()&&client.storyCommitted()){
                     state=client.snapshot();
@@ -745,10 +762,11 @@ public final class RoomSession implements AutoCloseable {
                 java.util.List<RoomWorldSnapshotWire.Avatar> peers=
                     new java.util.ArrayList<>(3);
                 if(hosting){
-                    if(hostEyeWorldTick<=0||lastEye==null||
-                       System.nanoTime()-lastEye.atNs>350000000L)return empty;
-                    tick=hostEyeWorldTick;
-                    peers.addAll(hostHumanPoses.remotePoses(t));
+                    RoomWorldSnapshotWire.Snapshot w=currentPublishedEyeWorld(t);
+                    if(w==null||w.avatars.size()!=roster.players.size())return empty;
+                    tick=w.tick;
+                    for(RoomWorldSnapshotWire.Avatar v:w.avatars)
+                        if(v.playerId!=self)peers.add(v);
                 }else{
                     RoomWorldSnapshotWire.Snapshot w=client.worldSnapshot();
                     if(w==null||!w.matches(t)||w.tick<=0||
@@ -1098,6 +1116,7 @@ public final class RoomSession implements AutoCloseable {
             storyGameThread=null;lastEye=null;
             hostHumanPoses.resetForNewRoom();
             localEyeTransportSeq=0;hostEyeWorldTick=0;hostNpcTick=0;eyeBridgeErrorLogged=false;remoteOriginalFeetLogged=false;
+            publishedEyeWorld=null;publishedEyeWorldAtNs=0;
             lastStageResourceFolder=-1;lastStageResourceObservedAt=0;
             lastSourceStage=null;lastSourceStageAtNs=0;
             sourceStagePrepare.reset();
@@ -1240,6 +1259,7 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             ++generation;storyGameThread=null;lastEye=null;
             localEyeTransportSeq=0;hostEyeWorldTick=0;hostNpcTick=0;eyeBridgeErrorLogged=false;remoteOriginalFeetLogged=false;
+            publishedEyeWorld=null;publishedEyeWorldAtNs=0;
             lastStageResourceFolder=-1;lastStageResourceObservedAt=0;
             lastSourceStage=null;lastSourceStageAtNs=0;
             sourceStagePrepare.reset();

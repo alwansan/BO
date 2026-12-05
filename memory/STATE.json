@@ -1,4 +1,32 @@
 {
+  "work68ChatPublishedPresentationTick": {
+    "date": "2026-12-06",
+    "base": "373fc63ed94b2b5afe74cc828ec1d9890a233e69",
+    "sdkReference": {
+      "url": "https://github.com/TGP482/XboxXBERecomp/blob/99078b119b5d5e0d1d6afb1390e29437c0c984c0/runtime/kernel/memory.cpp",
+      "blobShaSuppliedByOwner": "be024fa749cb0ab92f3b0198d409648ca2085301",
+      "scope": "One-time read-only owner reference retained as supplied. No re-audit or original object lifetime/presentation ownership proof; no native setup activation."
+    },
+    "scope": "Host value-only presentation consistency with accepted original-eye publication; no native gameplay or acceptance changes.",
+    "source": [
+      "coop/lobby/java/com/racas/black/coop/RoomSession.java:445-472,575-590,636-641,748-751",
+      "coop/lobby/java/com/racas/black/coop/RoomTls.java:139-163"
+    ],
+    "finding": "Host presentation reads mutable motion preview with the prior publication-attempt tick; guests read immutable completed world snapshots. Source-derived inconsistency between ordinary updates, not measured runtime.",
+    "change": "Keep immutable snapshot only after accepted original-eye offer on same current ticket. Host presentation facades read that snapshot with its own sample age, existing 350ms, original ticket/roster guards and session reset. No wire, engine, input integration, or readiness change.",
+    "test": "Four-human real loopback TLS synthetic source: after independent input drain before next eye publication, host tick/values remain same; after publication all remote fields and tick match each received guest snapshot. HOST_PRESENTATION_PUBLISHED_TICK_PASS. No original engine or pixels.",
+    "validation": "Not run locally; CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-real-lobby-core.yml",
+      "black-coop-lobby-android-platform.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify CI and marker, continue independent source-backed progress."
+  },
   "work68ChatPinnedPcResourceReuseBoundary": {
     "date": "2026-12-06",
     "base": "765995ca535cc01f68522e428565afe0f65d0085",
