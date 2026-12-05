@@ -20,14 +20,40 @@ PACKAGE_SPECS={
                            ("aapt2","d8","zipalign","apksigner")),
     "system-images;android-35;google_apis;x86_64":(
         "system-images/android-35/google_apis/x86_64",
-        ("system.img","ramdisk.img","kernel-ranchu","userdata.img"),()),
+        ("system.img","ramdisk.img","kernel-ranchu"),()),
 }
+
+def initial_data(root,target,revision):
+    # Public QEMU AVD_IMAGE_LIST maps INITDATA to userdata.img and INITZIP
+    # to data. createUserData supports generating ext4 from that directory;
+    # creatUserDataExt4Img selects an empty image when empty_data_disk exists.
+    # Narrow alternate to the actual observed Android 35 r09 package.
+    # The empty-data sentinel may legitimately have length zero.
+    raw=target/"userdata.img"
+    data=target/"data"
+    marker=data/"empty_data_disk"
+    try:
+        if (raw.is_file() and not raw.is_symlink()
+            and raw.resolve().is_relative_to(target.resolve()) and raw.stat().st_size>0
+            and not data.exists() and not data.is_symlink()):
+            return "userdata_image"
+        if (revision==[9,0,0] and not raw.exists() and not raw.is_symlink()
+            and data.is_dir() and not data.is_symlink()
+            and data.resolve().is_relative_to(target.resolve())
+            and data.resolve().is_relative_to(root.resolve())
+            and marker.is_file() and not marker.is_symlink()
+            and marker.resolve().is_relative_to(data.resolve())):
+            return "official_empty_data_marker"
+    except OSError:
+        pass
+    return "unverified_or_ambiguous"
 
 def inventory(root,package):
     relative,required,executables=PACKAGE_SPECS[package]
     target=root/relative
     result={"state":"absent","metadataMatches":False,"revision":None,
-            "missingRequiredFiles":[],"nonExecutableTools":[],"platformJarReadable":None}
+            "missingRequiredFiles":[],"nonExecutableTools":[],"platformJarReadable":None,
+            "initialDataLayout":None}
     # A broken symlink or a non-directory is incomplete, not absence.
     if not target.exists() and not target.is_symlink():
         return result
@@ -62,6 +88,10 @@ def inventory(root,package):
                 result["platformJarReadable"]="android/app/Activity.class" in jar.namelist()
         except (OSError,zipfile.BadZipFile):
             pass
+    if package=="system-images;android-35;google_apis;x86_64":
+        result["initialDataLayout"]=initial_data(root,target,result["revision"])
+        if result["initialDataLayout"]=="unverified_or_ambiguous":
+            result["missingRequiredFiles"].append("initial_data_layout")
     exact_revision=(package!="build-tools;35.0.0" or result["revision"]==[35,0,0])
     if (result["metadataMatches"] and exact_revision and not result["missingRequiredFiles"]
         and not result["nonExecutableTools"] and result["platformJarReadable"] is not False):
@@ -106,7 +136,7 @@ def install_absent(root,package,timeout=420):
             "categories":classify(result.stdout+"\n"+result.stderr) if result.returncode else []}
 
 def prepare(root,report,*,observe=inventory,install=install_absent):
-    report["policy"]="inventory_first_single_missing_package_no_retry"
+    report["policy"]="inventory_first_verified_initial_data_layout_no_retry"
     report["previousBundledInstallRepeated"]=False
     report["availableGiBAtStart"]=shutil.disk_usage(root).free//(1024**3)
     entries=report["packages"]={}
@@ -150,6 +180,8 @@ def self_test():
                     with zipfile.ZipFile(file,"w") as jar:jar.writestr("android/app/Activity.class",b"fixture")
                 else:file.write_bytes(b"fixture")
                 if name in executables:file.chmod(0o700)
+            if package==image:
+                (target/"userdata.img").write_bytes(b"fixture")
         calls=[]
         def fake_install(path,package):
             assert path==root and package not in calls
@@ -166,6 +198,32 @@ def self_test():
         assert all(v["state"]=="present" for v in report["finalInventory"].values())
         calls.clear()
         assert prepare(root,{},install=fake_install) and not calls
+        image_dir=root/PACKAGE_SPECS[image][0]
+        assert inventory(root,image)["initialDataLayout"]=="userdata_image"
+        (image_dir/"userdata.img").unlink()
+        assert inventory(root,image)["state"]=="incomplete"
+        data=image_dir/"data"
+        data.mkdir()
+        marker=data/"empty_data_disk"
+        marker.touch()
+        # Wrong revision must not authorize this narrow alternate.
+        assert inventory(root,image)["state"]=="incomplete"
+        package_xml=image_dir/"package.xml"
+        package_xml.write_text(package_xml.read_text().replace("<major>35</major>","<major>9</major>"))
+        assert inventory(root,image)["state"]=="present"
+        assert inventory(root,image)["initialDataLayout"]=="official_empty_data_marker"
+        assert prepare(root,{},install=fake_install) and not calls
+        marker.unlink()
+        assert inventory(root,image)["state"]=="incomplete"
+        marker.symlink_to(root/PACKAGE_SPECS[platform][0]/"android.jar")
+        assert inventory(root,image)["state"]=="incomplete"
+        marker.unlink(); marker.touch()
+        (image_dir/"userdata.img").write_bytes(b"fixture")
+        assert inventory(root,image)["state"]=="incomplete" # ambiguous layout
+        (image_dir/"userdata.img").unlink()
+        marker.unlink(); data.rmdir()
+        (image_dir/"userdata.img").write_bytes(b"fixture")
+        assert inventory(root,image)["state"]=="present"
         (root/PACKAGE_SPECS[tools][0]/"aapt2").chmod(0o600)
         assert not prepare(root,report,install=fake_install) and not calls
         assert report["outcome"]=="incomplete_local_package"
@@ -182,4 +240,5 @@ def self_test():
         assert classify("License not accepted")==["license_not_accepted"]
         assert classify("opaque failure")==["unclassified"]
     return {"inventoryOraclePassed":True,"noBundledRetry":True,"incompletePackageRejected":True,
-            "missingPackageFailureStops":True,"rawSdkOutputRetained":False}
+            "missingPackageFailureStops":True,"rawSdkOutputRetained":False,
+            "initialDataLayoutOraclePassed":True,"missingOrAmbiguousDataRejected":True}
