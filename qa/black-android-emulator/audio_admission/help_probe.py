@@ -30,12 +30,14 @@ def classify(code,stdout,stderr):
     # Keep only allowlisted facts, not raw help, paths, identifiers or arbitrary
     # extracted words. Separate token/row recognition from exit success.
     body=stdout+"\n"+stderr
-    options={key:bool(re.search(r"(?mi)^\s*-"+re.escape(key)+r"(?=\s|,|=|$)",body))
+    options={key:bool(re.search(r"(?mi)^[ \t]*-"+re.escape(key)+r"(?=[ \t]|,|=|$)",body))
              for key in ("audio","audio-in","audio-out","no-audio","noaudio","audiodev","audio-help")}
     mentions={key:bool(re.search(r"\b"+re.escape(key)+r"\b",body,re.I))
               for key in ("QEMU_AUDIO_DRV","QEMU_AUDIO_OUT_DRV","QEMU_AUDIO_IN_DRV","hw.audioInput","hw.audioOutput")}
-    rows=[t for t in BACKENDS if re.search(r"(?mi)^\s*"+re.escape(t)+r"(?=\s|:|,|$)",body)]
-    pa_description=bool(re.search(r"(?mi)^\s*(?:pa|pulseaudio)(?:\s|:)+[^\n]*pulse",body))
+    rows=[t for t in BACKENDS if re.search(r"(?mi)^[ \t]*"+re.escape(t)+r"(?=[ \t]|:|,|$)",body)]
+    # Horizontal whitespace only: a description must be on the token's own
+    # line, not on another line or across the stdout/stderr separator.
+    pa_description=bool(re.search(r"(?mi)^[ \t]*(?:pa|pulseaudio)[ \t:]+[^\r\n]*pulse",body))
     legacy_pa=bool(re.search(r"(?mi)^\s*pa\s+.*pulse",stdout+stderr))
     legacy_none=bool(re.search(r"(?m)^\s*none(?:\s|$)",stdout+stderr))
     unknown=bool(re.search(r"(?i)\b(?:unknown|unrecognized|unsupported|invalid)\s+(?:(?:command.line|help)\s+)?(?:option|argument|parameter|topic)\b",body))
@@ -85,6 +87,9 @@ def self_test():
     # Preserve the exact old stdout+stderr regex, including its boundary artifact.
     # The new row classifier separates streams with a newline.
     assert not split["pulseRowWithDescription"] and split["priorOutputRegexMatched"]
+    assert not classify(0,"  pa\n  PulseAudio output","")["pulseRowWithDescription"]
+    assert not classify(0,"  pa\r\n  PulseAudio output","")["pulseRowWithDescription"]
+    assert classify(0,"  pa:\tPulseAudio output","")["pulseRowWithDescription"]
     prose=classify(0,"Use pa or none; QEMU_AUDIO_DRV selects a backend.","")
     assert prose["knownBackendRows"]==[] and not prose["priorOutputRegexMatched"] and prose["environmentOrHardwareMentions"]["QEMU_AUDIO_DRV"]
     unknown=classify(1,"","unknown option: -help-audio-out")
@@ -103,8 +108,9 @@ def self_test():
     assert result["qemuAudiodevOptionRow"] and not result["runtimeBackendSupportVerified"] and not result["safeInputDisabledVerified"]
     def timeout(*a,**kw):raise subprocess.TimeoutExpired("emulator",20)
     assert observe("output",PROBES["output"],{},timeout)=={"exitCode":None,"category":"timeout"}
-    print(json.dumps({"helpClassifierSelfTestPassed":True,"fixturesChecked":12,
-                      "helpNotPromotedToRuntimeSupport":True,"legacyRegexComparedSeparately":True}))
+    print(json.dumps({"helpClassifierSelfTestPassed":True,"fixturesChecked":15,
+                      "helpNotPromotedToRuntimeSupport":True,"legacyRegexComparedSeparately":True,
+                      "descriptionCannotCrossLineOrStream":True}))
 
 def diagnostic(path):
     report={"schema":1,"evidenceKind":"emulator_audio_help_metadata_only",
