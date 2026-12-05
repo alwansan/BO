@@ -131,3 +131,6 @@ Safe exact aggregate: `evidence/46672207660.json`. **Disposition: DIRECT_WLAN_UD
 
 ## Batch 11 — app-UID UDP diagnostic (2026-12-05)
 New owner-authorized isolated Android test, not a repeat of the shell/launch-order matrix. See [app_sandbox/README.md](app_sandbox/README.md) for exact scope, acceptance, conditional ARM64 alternatives and limits. A source-built synthetic instrumentation APK only, on one clean x86_64 pair, with exact local peer, stable readiness, app UID/INTERNET/owned bind and packet oracle. Result pending actual CI; no game/private APK or ISO, no external probe targets, no co-op change.
+
+### Batch 11a — app-level send boundary (2026-12-05)
+Run [47548109370](https://github.com/alwansan/BO/actions/runs/47548109370) built and installed the synthetic package and verified stable direct WLAN, app UID/INTERNET and local bind; client first send did not complete, server timeout, reverse not attempted. Safe job aggregate `evidence/47548109370.json`. One new variable: explicit framework-selected owned Wi-Fi socket binding and bounded failure classification; [details](app_sandbox/README.md). Result pending, no game/phone/ARM64 acceptance or unchanged retry.

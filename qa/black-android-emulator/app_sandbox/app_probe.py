@@ -20,7 +20,20 @@ PACKAGE = "org.blacklab.wlan"
 COMPONENT = PACKAGE + "/.PeerProbe"
 BUILD_TOOLS = "35.0.0"
 FIELDS = ("sent", "validReceived", "invalidReceived", "sequenceMask", "ioErrors",
-          "appUidVerified", "internetPermissionGranted", "boundOwnedAddress", "outcome")
+          "appUidVerified", "internetPermissionGranted", "boundOwnedAddress",
+          "networkStatePermissionGranted", "matchingWifiNetworks", "selectedWifiIsDefault",
+          "explicitWifiBound", "defaultNetworkCategory", "failureBoundary", "errorCategory", "outcome")
+FLAGS = ("appUidVerified", "internetPermissionGranted", "boundOwnedAddress",
+         "networkStatePermissionGranted", "selectedWifiIsDefault", "explicitWifiBound")
+ENUMS = {
+    "defaultNetworkCategory": {"not_observed", "none", "wifi", "other", "vpn", "unknown"},
+    "failureBoundary": {"identity", "arguments", "framework_network_selection", "network_bind",
+                        "local_bind", "network_recheck", "send_request", "receive", "send_ack", "complete"},
+    "errorCategory": {"none", "network_unreachable", "host_unreachable", "access_denied",
+                      "address_unavailable", "address_in_use", "network_down", "connection_refused",
+                      "other_errno", "timeout", "main_thread_policy", "security", "socket_exception",
+                      "io_exception", "admission", "other_exception"},
+}
 OUTCOMES = {"pass", "packet_mismatch", "timeout", "security_exception",
             "admission_or_identity", "socket_or_runtime_error", "not_started"}
 
@@ -38,14 +51,18 @@ def parse_result(output):
     codes = re.findall(r"(?m)^INSTRUMENTATION_CODE: (-?\d+)\r?$", output)
     need(len(codes) == 1 and codes[0] in ("-1", "0"), "instrumentation_code_invalid")
     need(fields["outcome"] in OUTCOMES, "instrumentation_outcome_invalid")
-    for key in FIELDS[:-1]:
+    need(all(fields[k] in allowed for k,allowed in ENUMS.items()), "instrumentation_category_invalid")
+    for key in FIELDS:
+        if key=="outcome" or key in ENUMS:
+            continue
         need(re.fullmatch(r"[0-9]{1,2}", fields[key]) is not None,
              "instrumentation_counter_invalid")
         fields[key] = int(fields[key])
     need(0 <= fields["sent"] <= 4 and 0 <= fields["validReceived"] <= 4
          and 0 <= fields["invalidReceived"] <= 1 and 0 <= fields["sequenceMask"] <= 15
          and 0 <= fields["ioErrors"] <= 1
-         and all(fields[k] in (0, 1) for k in FIELDS[5:8]), "instrumentation_budget_invalid")
+         and all(fields[k] in (0, 1) for k in FLAGS)
+         and fields["matchingWifiNetworks"] in (0,1,2), "instrumentation_budget_invalid")
     fields["resultCode"] = int(codes[0])
     return fields
 
@@ -53,10 +70,14 @@ def exact_pass(p):
     return (p["resultCode"] == -1 and p["outcome"] == "pass"
             and p["sent"] == p["validReceived"] == 4 and p["sequenceMask"] == 15
             and p["invalidReceived"] == p["ioErrors"] == 0
-            and all(p[k] == 1 for k in FIELDS[5:8]))
+            and all(p[k] == 1 for k in FLAGS if k!="selectedWifiIsDefault")
+            and p["matchingWifiNetworks"] == 1 and p["failureBoundary"] == "complete"
+            and p["errorCategory"] == "none" and p["defaultNetworkCategory"] in ("none","wifi","other")
+            and (p["selectedWifiIsDefault"]==0 or p["defaultNetworkCategory"]=="wifi"))
 
 def self_test():
-    fields = dict(zip(FIELDS, [4, 4, 0, 15, 0, 1, 1, 1, "pass"]))
+    fields = dict(zip(FIELDS, [4, 4, 0, 15, 0, 1, 1, 1, 1, 1, 0, 1,
+                               "other", "complete", "none", "pass"]))
     def output(d=fields, code=-1):
         return "".join("INSTRUMENTATION_RESULT: %s=%s\n" % (k,v) for k,v in d.items()) + \
             "INSTRUMENTATION_CODE: %s\n" % code
@@ -64,10 +85,17 @@ def self_test():
     for changed in (dict(fields, validReceived=3), dict(fields, appUidVerified=0),
                     dict(fields, internetPermissionGranted=0), dict(fields, boundOwnedAddress=0),
                     dict(fields, invalidReceived=1), dict(fields, sequenceMask=7),
-                    dict(fields, ioErrors=1), dict(fields, outcome="timeout")):
+                    dict(fields, ioErrors=1), dict(fields, outcome="timeout"),
+                    dict(fields, networkStatePermissionGranted=0),
+                    dict(fields, matchingWifiNetworks=0), dict(fields, matchingWifiNetworks=2),
+                    dict(fields, explicitWifiBound=0), dict(fields, defaultNetworkCategory="vpn"),
+                    dict(fields, selectedWifiIsDefault=1), dict(fields, failureBoundary="send_request"),
+                    dict(fields, errorCategory="socket_exception")):
         assert not exact_pass(parse_result(output(changed)))
     assert not exact_pass(parse_result(output(code=0)))
     for bad in (output(dict(fields, sent=5)), output(dict(fields, outcome="unknown")),
+                output(dict(fields, errorCategory="raw exception text")),
+                output(dict(fields, matchingWifiNetworks=3)),
                 output({k:v for k,v in fields.items() if k!="sent"}),
                 output()+"INSTRUMENTATION_RESULT: sent=4\n", output()+"INSTRUMENTATION_CODE: -1\n"):
         try:
@@ -133,7 +161,14 @@ def exchange(source, target, addresses, out):
             readable,_,_=select.select([server.stdout],[],[],remaining)
             need(bool(readable), "app_listener_ready_timeout")
             data=os.read(server.stdout.fileno(),4096)
-            need(bool(data), "app_listener_exited_before_ready")
+            if not data:
+                # A listener rejected before READY may still have a valid bounded
+                # instrumentation result. Retain it rather than a raw exception/log.
+                try:
+                    out["server"]=parse_result(prefix.decode("utf-8"))
+                except (w.Blocked,UnicodeError):
+                    out["serverResultAvailable"]=False
+                raise w.Blocked("app_listener_exited_before_ready")
             prefix.extend(data)
             need(len(prefix)<=32768, "unexpected_instrumentation_output_size")
         out["listenerReady"]=True
@@ -153,6 +188,7 @@ def exchange(source, target, addresses, out):
 
 def probe(path):
     report={"schema":1,"evidenceKind":"owned_x86_64_app_uid_udp_wlan0",
+            "networkSelectionPolicy":"explicit_unique_owned_wifi_per_socket",
             "run":os.environ.get("GITHUB_RUN_ID","local"),
             "sourceRevision":os.environ.get("GITHUB_SHA","local"),
             "gameApkBuilt":False,"gameApkInstalled":False,"privateAssetsUsed":False,
@@ -255,6 +291,11 @@ def probe(path):
                 report["outcome"]="app_uid_bidirectional_udp_verified"
                 rc=0
             finally:
+                if report.get("noPortMappingsBefore") and "noPortMappingsAfter" not in report:
+                    try:
+                        report["noPortMappingsAfter"]=w.no_mappings()
+                    except (w.Blocked,subprocess.TimeoutExpired,OSError,ValueError):
+                        report["noPortMappingsAfter"]=False
                 w.stop_pair(procs)
     except (w.Blocked,subprocess.TimeoutExpired,OSError,ValueError,KeyError) as e:
         report["failureStage"]=stage
