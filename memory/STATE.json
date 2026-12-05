@@ -1,4 +1,35 @@
 {
+  "work68ChatIndependentGuestRelease": {
+    "date": "2026-12-06",
+    "base": "2b9b1e8977be7dced31f0c837ef4032b51987b66",
+    "previousValidation": {
+      "preflight": 47575878893,
+      "androidSource": 47575878902,
+      "parallel": 47575878905,
+      "udp": 47575879433,
+      "all": "success"
+    },
+    "scope": "Ordinary positive independent guest input-release transport on existing authenticated room; test-only, no production changes.",
+    "source": [
+      "coop/prepare_room_network.py:547-586",
+      "coop/room_network/room_original_local_pad_tap.hpp:23-32",
+      "coop/room_network/room_original_trusted_input_witness.hpp:73-87",
+      "coop/lobby/java/com/racas/black/coop/RoomTls.java:246-260,905-918"
+    ],
+    "finding": "Latest-only source and transport snapshots do not guarantee every short button edge. No measured original input loss. Preserve current neutral/TTL and do not synthesize/replay buttons.",
+    "test": "Three ordinary rounds on the same TLS story ticket: one guest in turn releases all move/look axes and buttons while two independently send held values; compare peer, compact slot, exact ticket, sequence, axes, flags and yaw. Await each round, not a short-pulse or stress test. HUMAN_INPUT_INDEPENDENT_RELEASE_PASS. Existing burst starts at 5 instead of 2; preserve original tests.",
+    "validation": "Not run locally; CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-real-lobby-core.yml",
+      "black-coop-lobby-android-platform.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify CI/marker, then independent original actor setup source gap, without enabling native gameplay or repeating settled input transport tests."
+  },
   "work68ChatNpcIncompleteSource": {
     "date": "2026-12-06",
     "base": "ea69324f51fa49e81bc3c6f98929bd7c20775af8",

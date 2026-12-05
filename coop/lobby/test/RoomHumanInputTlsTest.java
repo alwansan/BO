@@ -70,9 +70,47 @@ public final class RoomHumanInputTlsTest {
              ok(received.get(id3).lookX==0&&received.get(id3).lookY==-32768);
              ok(received.get(id4).lookX==32767&&received.get(id4).lookY==0);
             ok(host.drainLatestTrustedInputs().isEmpty());
+            // Ordinary independent release: each guest in turn releases
+            // its controls while the other two continue sending held values.
+            // Observe each round before the next; no short-edge guarantee.
+            RoomTls.Client[] guests={guest2,guest3,guest4};
+            int[] ids={id2,id3,id4};
+            int[] yaw={-12000,18000,9000};
+            for(int released=0;released<guests.length;released++){
+                int sequence=2+released;
+                int[][] expected=new int[3][6];
+                received.clear();
+                for(int p=0;p<guests.length;p++){
+                    boolean held=p!=released;
+                    expected[p]=new int[]{held?100*(p+1):0,held?-80*(p+1):0,
+                        held?1200*(p+1):0,held?-1400*(p+1):0,
+                        held&&p!=1?1:0,held&&p!=0?1:0};
+                    int[] e=expected[p];
+                    ok(guests[p].offerHumanInput(story,sequence,e[0],e[1],yaw[p],
+                            e[2],e[3],e[4]!=0,e[5]!=0));
+                }
+                until(()->{
+                    for(RoomTls.Server.TrustedInput input:host.drainLatestTrustedInputs()){
+                        if(input.value.sequence==sequence){
+                            received.put(input.peerId,input.value);
+                            ok(compactSlots.get(input.peerId)==input.playerSlot);
+                        }
+                    }
+                    return received.size()==3;
+                });
+                for(int p=0;p<guests.length;p++){
+                    RoomHumanInputWire.Input input=received.get(ids[p]);
+                    int[] e=expected[p];
+                    ok(input!=null&&input.matches(story)&&input.sequence==sequence&&
+                       input.moveX==e[0]&&input.moveY==e[1]&&input.yaw==yaw[p]&&
+                       input.lookX==e[2]&&input.lookY==e[3]&&
+                       input.fire==(e[4]!=0)&&input.jump==(e[5]!=0));
+                }
+            }
+            System.out.println("HUMAN_INPUT_INDEPENDENT_RELEASE_PASS: three ordinary per-peer held/released rounds on one TLS ticket; SYNTHETIC SOURCE ONLY");
             // Send a high-rate burst through one-slot queue. Only newest
             // samples need survive; no socket writes from the caller thread.
-            for(int i=2;i<=15;i++)
+            for(int i=5;i<=15;i++)
                 ok(guest2.offerHumanInput(i,i*10,0,0,false,false));
             final java.util.concurrent.atomic.AtomicInteger latest=
                 new java.util.concurrent.atomic.AtomicInteger();
