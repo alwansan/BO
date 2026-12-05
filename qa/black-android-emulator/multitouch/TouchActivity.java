@@ -75,16 +75,22 @@ public final class TouchActivity extends Activity {
 
     static final class EventEvidence {
         final int step,action,changed,index3,index9,before,eventMask,after;
-        EventEvidence(int step,int action,int changed,int i3,int i9,int before,int em,int after) {
+        final boolean localCoordinatesMatched;
+        EventEvidence(int step,int action,int changed,int i3,int i9,int before,int em,int after,
+                      boolean localCoordinatesMatched) {
             this.step=step;this.action=action;this.changed=changed;index3=i3;index9=i9;
             this.before=before;eventMask=em;this.after=after;
+            this.localCoordinatesMatched=localCoordinatesMatched;
         }
         JSONObject json() throws Exception {
             JSONObject r=new JSONObject();
             r.put("step",step);r.put("action",action);r.put("changedId",changed);
             r.put("indexOf3",index3);r.put("indexOf9",index9);
             r.put("beforeMask",before);r.put("eventMask",eventMask);r.put("afterMask",after);
-            r.put("coordinatesVerified",true);r.put("sourceVerified",true);r.put("streamTimeVerified",true);
+            r.put("coordinatePolicy",action==MotionEvent.ACTION_CANCEL?"cancel_nonpositional":"local_required");
+            r.put("coordinatesFinite",true);
+            r.put("coordinatesVerified",localCoordinatesMatched);
+            r.put("sourceVerified",true);r.put("streamTimeVerified",true);
             return r;
         }
     }
@@ -119,15 +125,23 @@ public final class TouchActivity extends Activity {
             int action=e.getActionMasked(),count=e.getPointerCount(),changed=-1,em=0;
             if(action!=plan.action||count!=plan.ids.length) return reject("action_or_count");
             if(!e.isFromSource(InputDevice.SOURCE_TOUCHSCREEN)) return reject("source");
+            boolean localCoordinatesMatched=true;
             for(int i=0;i<count;i++){
                 int id=e.getPointerId(i),b=bit(id);
                 if(b==0||(em&b)!=0||id!=plan.ids[i]) return reject("pointer_identity");
                 em|=b;
                 if(e.getToolType(i)!=MotionEvent.TOOL_TYPE_FINGER) return reject("tool_type");
                 float x=e.getX(i),y=e.getY(i);
-                if(!Float.isFinite(x)||!Float.isFinite(y)
-                    ||Math.abs(x-getWidth()*plan.x[i]/100f)>4
-                    ||Math.abs(y-getHeight()*plan.y[i]/100f)>4) return reject("coordinates");
+                if(!Float.isFinite(x)||!Float.isFinite(y)) return reject("coordinates");
+                boolean localMatch=Math.abs(x-getWidth()*plan.x[i]/100f)<=4
+                    &&Math.abs(y-getHeight()*plan.y[i]/100f)<=4;
+                localCoordinatesMatched &= localMatch;
+                // AOSP ViewGroup.dispatchTransformedTouchEvent dispatches CANCEL
+                // without the ordinary child-coordinate transform. CANCEL ends
+                // the stream; it must not commit a position-based action.
+                // Keep the measured match/mismatch, and require exact coordinates
+                // for every positional event. This is still the same owned stream.
+                if(action!=MotionEvent.ACTION_CANCEL&&!localMatch) return reject("coordinates");
             }
             if(action==MotionEvent.ACTION_DOWN||action==MotionEvent.ACTION_UP
                 ||action==MotionEvent.ACTION_POINTER_DOWN||action==MotionEvent.ACTION_POINTER_UP) {
@@ -168,7 +182,7 @@ public final class TouchActivity extends Activity {
             if(next==0) downTime=-1;
             lastTime=et;mask=next;
             events.add(new EventEvidence(events.size()+1,action,changed,
-                       e.findPointerIndex(3),e.findPointerIndex(9),before,em,next));
+                       e.findPointerIndex(3),e.findPointerIndex(9),before,em,next,localCoordinatesMatched));
             invalidate();
             return true;
         }

@@ -24,8 +24,8 @@ FIELDS=set(FLAGS)|{"boundary","outcome","primaryAbi","kernelArch","viewWidth","v
     "injectionAttempts","injectionCallsReturned","acceptedEvents","rejectedEvents","firstReject","activeMask",
     "events","displayObservations"}
 EVENT_NUM=("step","action","changedId","indexOf3","indexOf9","beforeMask","eventMask","afterMask")
-EVENT_FLAGS=("coordinatesVerified","sourceVerified","streamTimeVerified")
-EVENT_FIELDS=set(EVENT_NUM)|set(EVENT_FLAGS)
+EVENT_FLAGS=("coordinatesFinite","sourceVerified","streamTimeVerified")
+EVENT_FIELDS=set(EVENT_NUM)|set(EVENT_FLAGS)|{"coordinatePolicy","coordinatesVerified"}
 DISPLAY_FIELDS={"step","expectedMask","samples","matchPoints","priorMarkerPoints","verified"}
 # Independently encoded expected evidence tuple: step, action, changed ID, indexes 3/9, masks before/event/after.
 EXPECTED=[
@@ -40,8 +40,12 @@ REJECTIONS=set("""none unexpected_event action_or_count source pointer_identity 
 action_index changed_pointer event_time fresh_down_time stream_down_time active_pointer_state""".split())
 
 def event_pass(e,i):
+    cancel=EXPECTED[i][1]==3
     return (type(e) is dict and set(e)==EVENT_FIELDS and all(type(e[k]) is int for k in EVENT_NUM)
-            and tuple(e[k] for k in EVENT_NUM)==EXPECTED[i] and all(e[k] is True for k in EVENT_FLAGS))
+            and tuple(e[k] for k in EVENT_NUM)==EXPECTED[i] and all(e[k] is True for k in EVENT_FLAGS)
+            and type(e["coordinatesVerified"]) is bool
+            and e["coordinatePolicy"]==("cancel_nonpositional" if cancel else "local_required")
+            and (cancel or e["coordinatesVerified"] is True))
 
 def checkpoint_pass(d):
     return (d["verified"] is True and 1<=d["samples"]<=12
@@ -100,7 +104,9 @@ def parse_result(output):
     return r,code
 
 def self_test():
-    es=[dict(zip(EVENT_NUM,e),**{k:True for k in EVENT_FLAGS}) for e in EXPECTED]
+    es=[dict(zip(EVENT_NUM,e),**{k:True for k in EVENT_FLAGS},
+             coordinatePolicy="cancel_nonpositional" if e[1]==3 else "local_required",
+             coordinatesVerified=e[1]!=3) for e in EXPECTED]
     ds=[{"step":s,"expectedMask":m,"samples":1,"matchPoints":36,"priorMarkerPoints":0,"verified":True}
         for s,m in CHECKPOINTS]
     good={**{k:True for k in FLAGS},"boundary":"complete","outcome":"pass","primaryAbi":"x86_64",
@@ -109,7 +115,12 @@ def self_test():
         "activeMask":0,"events":es,"displayObservations":ds}
     def output(r,code=-1):
         return "INSTRUMENTATION_RESULT: reportJson="+json.dumps(r)+"\nINSTRUMENTATION_CODE: "+str(code)+"\n"
-    r,code=parse_result(output(good));assert full_pass(r,code)
+    r,code=parse_result(output(good));assert full_pass(r,code) and r["events"][9]["coordinatesVerified"] is False
+    # A CANCEL with matching local coordinates also satisfies the nonpositional
+    # contract. The actual boolean must be retained in either case.
+    matching=list(es);matching[9]=dict(matching[9],coordinatesVerified=True)
+    r,code=parse_result(output(dict(good,events=matching)))
+    assert full_pass(r,code) and r["events"][9]["coordinatesVerified"] is True
     cases=[dict(good,**{k:False}) for k in FLAGS]
     cases.extend([dict(good,acceptedEvents=11),dict(good,injectionAttempts=11),dict(good,injectionCallsReturned=11),
                   dict(good,activeMask=2),dict(good,primaryAbi="other"),dict(good,rejectedEvents=1),
@@ -118,7 +129,11 @@ def self_test():
     for idx,change in [(3,{"changedId":9}),(4,{"indexOf9":1}),(4,{"indexOf3":0}),
                        (3,{"afterMask":1}),(5,{"beforeMask":3}),(9,{"action":1}),(9,{"eventMask":2}),
                        (9,{"afterMask":3}),(10,{"beforeMask":2}),(10,{"changedId":9}),
-                       (2,{"coordinatesVerified":False}),(2,{"sourceVerified":False}),(6,{"streamTimeVerified":False})]:
+                       (2,{"coordinatesVerified":False}),(2,{"sourceVerified":False}),(6,{"streamTimeVerified":False}),
+                       (2,{"coordinatePolicy":"cancel_nonpositional"}),(9,{"coordinatePolicy":"local_required"}),
+                       (9,{"coordinatesVerified":None}),(9,{"coordinatesVerified":0}),
+                       (9,{"coordinatesFinite":False}),(9,{"sourceVerified":False}),
+                       (9,{"streamTimeVerified":False}),(9,{"indexOf3":0})]:
         changed=list(es);changed[idx]=dict(changed[idx],**change);cases.append(dict(good,events=changed))
     for idx,change in [(0,{"verified":False}),(2,{"matchPoints":35}),(5,{"priorMarkerPoints":1}),
                        (5,{"expectedMask":3}),(6,{"step":10}),(7,{"samples":0}),(7,{"verified":False})]:
@@ -140,7 +155,8 @@ def self_test():
     r,code=parse_result(output(partial,0))
     assert r["activeMask"]==0 and r["acceptedEvents"]==10 and not full_pass(r,code)
     print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,
-        "cancelWithoutFreshGestureNotPromoted":True,"inputWithoutDisplayNotPromoted":True}))
+        "cancelWithoutFreshGestureNotPromoted":True,"inputWithoutDisplayNotPromoted":True,
+        "cancelCoordinateMismatchReportedNotRequired":True,"positionalCoordinateMismatchRejected":True}))
 
 def build_apk(sdk,root):
     root.mkdir()
@@ -169,7 +185,8 @@ def build_apk(sdk,root):
     return signed
 
 def probe(path):
-    report={"schema":1,"evidenceKind":"owned_single_x86_64_app_multitouch",
+    report={"schema":2,"evidenceKind":"owned_single_x86_64_app_multitouch",
+            "coordinatePolicy":"local_required_except_nonpositional_cancel","cancelLocalCoordinatesMatched":None,
             "run":os.environ.get("GITHUB_RUN_ID","local"),"sourceRevision":os.environ.get("GITHUB_SHA","local"),
             "gameApkBuilt":False,"gameApkInstalled":False,"privateAssetsUsed":False,"externalProbeTargets":False,
             "sharedGameplayVerified":False,"physicalPhonePairVerified":False,"nativeArm64Verified":False,
@@ -257,6 +274,8 @@ def probe(path):
                 report["normalMultiTouchVerified"]=len(es)>=6
                 report["pointerIndexShiftVerified"]=len(es)>=5 and es[3]["indexOf9"]==1 and es[4]["indexOf9"]==0
                 report["cancelClearedVerified"]=len(es)>=10 and es[9]["action"]==3 and es[9]["afterMask"]==0
+                if len(es)>=10:
+                    report["cancelLocalCoordinatesMatched"]=es[9]["coordinatesVerified"]
                 report["freshGestureVerified"]=len(es)==12 and es[10]["beforeMask"]==0 and es[11]["afterMask"]==0
                 report["displayCheckpointsVerified"]=sum(checkpoint_pass(d) for d in app["displayObservations"])
                 need(full_pass(app,code),"multitouch_dispatch_oracle_failed")
