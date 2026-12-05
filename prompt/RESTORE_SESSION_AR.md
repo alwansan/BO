@@ -1,3 +1,15 @@
+## Chat Work68 — حدود إعادة استخدام موارد P2 في المرجع المثبت، 2026-12-06
+
+على `765995ca535cc01f68522e428565afe0f65d0085` اكتملت CI 4/4: preflight47577825492 وAndroid source47577825432 وparallel47577825399/job145855125233 وUDP47577825397. ظهر ORIGINAL_SETUP_ALL_BINDINGS_PREFLIGHT_PASS وORIGINAL_BLACK_P2_P3_P4_MULTIFRAME_SETUP_CONTRACT_PASS_NO_LIVE_GUEST_CALL. لا إعادة لاختبار المجدول.
+
+دليل مصدري جديد من مرجع MIT PC المثبت [portingpete/Black-2006-Recomp@b2512fafd3e181e4febfb298f297245b845ef628، src/recomp_manual.c:1968–1988](https://github.com/portingpete/Black-2006-Recomp/blob/b2512fafd3e181e4febfb298f297245b845ef628/src/recomp_manual.c#L1968-L1988): black_p2_make يعيد النجاح عند بقاء black_p2_owner، وإلا يخصص خمس كتل عن طريق xbox_HeapAlloc ويستدعي مهيئ الكاميرا. [2393–2417](https://github.com/portingpete/Black-2006-Recomp/blob/b2512fafd3e181e4febfb298f297245b845ef628/src/recomp_manual.c#L2393-L2417) يقرأ core الحالي ويصفر حالة P2 ومراجع العرض عند مرحلة غير running، ثم يعيد الإعداد؛ لا تحرير للكتل الخمس ولا إثبات destructor في هذين المسارين. هذا قرار إعادة استخدام في مود PC، لا عقد عمر أصلي في Android.
+
+تحققنا من submodule third_party/xboxrecomp عند e4b621706a3b5e58c084838d1f27547548cf27a8 عبر شجرة المرجع و.gitmodules. [src/kernel/xbox_memory_layout.c:2788–2818](https://github.com/portingpete/xboxrecomp/blob/e4b621706a3b5e58c084838d1f27547548cf27a8/src/kernel/xbox_memory_layout.c#L2788-L2818) يعيد استخدام كتلة محررة مناسبة؛ [2897–2930](https://github.com/portingpete/xboxrecomp/blob/e4b621706a3b5e58c084838d1f27547548cf27a8/src/kernel/xbox_memory_layout.c#L2897-L2930) يقبل استعلام الحجم من داخل كتلة حية ويعيد الباقي، ويحرر بالعنوان الأساسي. لا يقدم هذا الاستعلام جيل تخصيص، ولا يثبت أن core أو camera الأصليين تخصيصات مستقلة من ذلك المخصص. لا نقل لسياسة PC أو مساواة size بالجيل. لم يتيسر جلب SDK Android memory.cpp من المرجع المثبت عبر الاتصال أو صفحة GitHub؛ لا دليل جديد على مخصص Android من تلك المحاولة.
+
+القرار: لا توصيل OriginalSetupKernelIO بالمحرك. أول مدخل ناقص هو دليل إنشاء/إنهاء core وcamera الأصليين وعلاقتهما بقاعدة تخصيص وعمر مستقل، ثم سياق العرض الكامل؛ SDK backing وobserved boundaries لا يكفيان. حفظنا هذه النتيجة في الاستعادة والحالة فقط، لا كود/اختبارات أو تغيير قبول أو مسار خاص أو ملفات لعبة/مفاتيح أو مختبر. تدقيق المشغلات لم يتغير منذ 6e8f985؛ لا طلب تشغيل جديد، والمتوقع صفر دفعات مصدر لفرق التوثيق. الهاتفان NOT_READY. عند الاستئناف لا تكرر تدقيق مخصص PC أو mock scheduler؛ ابحث عن دليل أصلي إيجابي جديد أو انتقل إلى فجوة مستقلة مفيدة في عرض/حركة اللاعبين من مصدر مفتوح مؤهل.
+
+---
+
 ## Chat Work68 — فحص ربط جميع مسارات إعداد الأجسام قبل بدء الدفعة، 2026-12-06
 
 على `153f2ac8cec2af3741719264da42a42a730ae151` اكتملت CI 4/4: real TLS47576796605/job145851851417 وpreflight47576796616/job145851851061 أثبتا HUMAN_INPUT_INDEPENDENT_RELEASE_PASS وHUMAN_INPUT_TLS_PASS؛ Android platform47576796623 وUDP47576796587 ناجحان. لا إعادة لاختبار الإدخال.

@@ -1,4 +1,29 @@
 {
+  "work68ChatPinnedPcResourceReuseBoundary": {
+    "date": "2026-12-06",
+    "base": "765995ca535cc01f68522e428565afe0f65d0085",
+    "previousValidation": {
+      "preflight": 47577825492,
+      "androidSource": 47577825432,
+      "parallel": 47577825399,
+      "parallelJob": 145855125233,
+      "udp": 47577825397,
+      "marker": "ORIGINAL_SETUP_ALL_BINDINGS_PREFLIGHT_PASS",
+      "all": "success"
+    },
+    "scope": "Documentation-only pinned open PC reference lifetime boundary, not original Android runtime evidence.",
+    "references": [
+      "portingpete/Black-2006-Recomp@b2512fafd3e181e4febfb298f297245b845ef628 src/recomp_manual.c:1968-1988,2393-2417",
+      "portingpete/xboxrecomp@e4b621706a3b5e58c084838d1f27547548cf27a8 src/kernel/xbox_memory_layout.c:2788-2818,2897-2930"
+    ],
+    "finding": "Pinned PC mod reuses cached P2 resources across observed mission changes; neither reviewed path frees all five blocks or establishes original teardown. Its runtime helper reuses freed blocks and HeapBlockSize accepts interior addresses, returning remaining bytes, not a generation. Not evidence that original Android core/camera are independently allocated or that a PC lifetime policy is valid.",
+    "decision": "Do not port cached-pointer reuse or infer allocator generations. Need original core/camera construction/teardown evidence plus independently owned presentation contexts. SDK backing and observed scene boundaries remain insufficient.",
+    "blocker": "Pinned Android SDK memory.cpp unavailable through connector and public page; no new original Android allocator provenance.",
+    "validation": "Previous four CI runs successful. Documentation only; no new tests or requested runs.",
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Avoid repeating PC allocator or mock scheduler audit; pursue new original source evidence or an independent useful source-backed display/movement gap."
+  },
   "work68ChatSetupAllBindingsPreflight": {
     "date": "2026-12-06",
     "base": "153f2ac8cec2af3741719264da42a42a730ae151",
