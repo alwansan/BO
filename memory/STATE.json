@@ -1,4 +1,35 @@
 {
+  "work68ChatNpcIncompleteSource": {
+    "date": "2026-12-06",
+    "base": "ea69324f51fa49e81bc3c6f98929bd7c20775af8",
+    "previousValidation": {
+      "preflight": 47574901078,
+      "realTls": 47574901098,
+      "androidTls": 47574901084,
+      "udp": 47574901061,
+      "marker": "NPC_PUBLICATION_BOUNDARY_SEQUENCE_PASS"
+    },
+    "scope": "Read-only NPC source completeness for existing candidate definition, no engine mutation or permission/acceptance changes.",
+    "identityBoundary": "Host slot values do not identify the guest NPC; historical Unit.bin ordinal membership proof concerns a different unit domain and does not establish a stable NPC identity or lifetime.",
+    "source": [
+      "coop/room_network/room_original_host_npc_source_witness.hpp:31-64",
+      "coop/room_network/room_original_guest_host_npc_contract.hpp:76-78,107-119"
+    ],
+    "finding": "An existing model+controller candidate with an unavailable model span or invalid position/health was silently omitted from a complete snapshot. No live failure measured.",
+    "change": "Preserve existing candidate exclusion; withhold full observation on unavailable eligible candidate instead of publishing a partial pool. Preserve numeric bounds, death handling, root recheck, cadence, TLS, and all acceptance gates. May reduce data availability during invalid samples; not absence/death proof.",
+    "test": "Staged source guard in room_network_prepare_checks.py verifies single exclusion continue and whole-scan rejection paths before JNI; no original engine execution.",
+    "validation": "Not run locally; CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify preflight and source units; do not repeat NPC tests or invent native stable identities without new evidence."
+  },
   "work68ChatNpcPublicationPair": {
     "date": "2026-12-06",
     "base": "a86c60f5e8ab9e4378446c72af6bb468ecd7b8ea",

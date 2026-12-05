@@ -267,6 +267,16 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('coopRecordOriginalPlayerEye(int xCm,int yCm,int zCm,',java)
             self.assertIn('coopPollTrustedHumanInputsFromGameThread()',java)
             self.assertIn('coopPollHostWorldSnapshotFromGameThread()',java)
+            # A source-unavailable NPC candidate must not become a complete
+            # snapshot with that slot silently omitted. This is source-only.
+            npc_source=(root/'src/coop/room_original_host_npc_source_witness.hpp').read_text(encoding='utf-8')
+            scan=npc_source.split('for(uint32_t i=0;i<32u;i++){',1)[1].split('uint32_t stillRoot=0;',1)[0]
+            self.assertEqual(scan.count('continue;'),1)
+            self.assertIn('if(!templatePtr||!controller)continue;',scan)
+            self.assertIn('if(!OriginalGuestSpanCommitted(templatePtr,0x60u))return;',scan)
+            self.assertIn('!std::isfinite(hp)||hp< -10000.0f||hp>10000.0f)return;',scan)
+            self.assertLess(npc_source.index('stillRoot!=root)return;'),
+                            npc_source.index('env->CallVoidMethod(activity,method,raw)'))
             self.assertIn('coopPollOtherHumanPresentationFromGameThread()',java)
             hooks=(root/'src/game/hooks.cpp').read_text(encoding='utf-8')
             self.assertIn('ReadOriginalModHumanPresentation(env,activity,originalGrid,now,scene,packet)',hooks)

@@ -35,15 +35,17 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
      !OriginalBotSlotRead(npc+0x324u,controller))return;
   // Controllers are genuinely original AI-owned actors. A detached
   // human soldier LOOK deliberately has controller=0 and is excluded.
-  if(!templatePtr||!controller||
-     !OriginalGuestSpanCommitted(templatePtr,0x60u))continue;
+  if(!templatePtr||!controller)continue;
+  // A candidate NPC whose model cannot be read is not an empty slot.
+  // Withhold this entire observation rather than publish a partial pool.
+  if(!OriginalGuestSpanCommitted(templatePtr,0x60u))return;
   const float x=kernel::G<float>(npc+0xA0u),
               y=kernel::G<float>(npc+0xA4u),
               z=kernel::G<float>(npc+0xA8u),
               hp=kernel::G<float>(npc+0x2F0u);
   OriginalBodyFeetCm feet{};
   if(!QuantizeOriginalBodyFeet(x,y,z,feet)||
-     !std::isfinite(hp)||hp< -10000.0f||hp>10000.0f)continue;
+     !std::isfinite(hp)||hp< -10000.0f||hp>10000.0f)return;
   // The original BLACK bullet receiver checks +0x384 (dying) while the
   // character state also contains +0x3AD. A killed soldier can retain an
   // AI-owned model/controller even after its health falls below zero.
