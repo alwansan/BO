@@ -39,6 +39,12 @@ class OriginalHumanSetupTick final {
    io.Read32(scope_.p1Actor+0xC4u,kind)&&kind==2u&&
    io.CorePhase(scope_.world)==0x1Cu;
  }
+ friend class OriginalSetupFrameScheduler;
+ // Read-only batch preflight. Tick still checks live() immediately before
+ // entering a lane; this does not establish original allocator provenance.
+ template<class IO>bool BindingCurrent(IO& io)const{
+  return onOwner()&&bound_&&!poisoned_&&live(io);
+ }
 public:
  OriginalHumanSetupTick()=default;
  OriginalHumanSetupTick(const OriginalHumanSetupTick&)=delete;
@@ -314,6 +320,14 @@ public:
   for(unsigned i=0;i<3;i++)if(mask_&(2u<<i))
    if(!scopes_[i].peer||!io[i])return OriginalSetupState::Rejected;
   frame_=frame;bool all=true;
+  // Do not begin setup for an earlier lane when a later participant's
+  // existing binding has already become unavailable before this frame.
+  try{
+   for(unsigned i=0;i<3;i++)if(mask_&(2u<<i))
+    if(!lanes_.At(static_cast<uint8_t>(i+2))->BindingCurrent(*io[i])){
+     poisoned_=true;return OriginalSetupState::Quarantined;
+    }
+  }catch(...){poisoned_=true;return OriginalSetupState::Quarantined;}
   for(unsigned i=0;i<3;i++)if(mask_&(2u<<i)){
    auto& lane=*lanes_.At(static_cast<uint8_t>(i+2));
    try{

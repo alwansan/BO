@@ -1,4 +1,36 @@
 {
+  "work68ChatSetupAllBindingsPreflight": {
+    "date": "2026-12-06",
+    "base": "153f2ac8cec2af3741719264da42a42a730ae151",
+    "previousValidation": {
+      "preflight": 47576796616,
+      "realTls": 47576796605,
+      "androidTls": 47576796623,
+      "udp": 47576796587,
+      "marker": "HUMAN_INPUT_INDEPENDENT_RELEASE_PASS"
+    },
+    "scope": "Inactive original-human setup scheduler contract only; no native engine activation, authority or acceptance changes.",
+    "source": [
+      "coop/room_network/room_original_post_frame_witness.hpp:425-426,475-477",
+      "coop/room_network/room_original_host_setup_tick.hpp:311-329,343-350",
+      "coop/room_network/room_original_host_player_storage_kernel.hpp:239-242"
+    ],
+    "finding": "Setup batch checked lane presence first but each live binding only when its turn started. A later lane whose previously bound scope has retired could be discovered after earlier setup callbacks. Source-level contract gap, not observed original runtime.",
+    "change": "Private read-only BindingCurrent preflights all participant lanes before first setup Tick. Keep each existing live check, timeout, restoration, serial execution and quarantine. No original caller.",
+    "test": "MockEngine: one normal setup round, last lane changes scope before next round, entire batch quarantines without any new entry/setup/restore, no retry on old scope. ORIGINAL_SETUP_ALL_BINDINGS_PREFLIGHT_PASS. No engine call.",
+    "blocker": "Real original game-heap core/actor/presentation lifetime and independent context provider remain missing. Exact SDK allocation tracking is not game heap provenance. Pinned SDK memory.cpp unavailable via connector; no inferred binding.",
+    "validation": "Not run locally; CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify CI/marker, avoid repeating settled mock tests; require new positive source evidence for native provider."
+  },
   "work68ChatIndependentGuestRelease": {
     "date": "2026-12-06",
     "base": "2b9b1e8977be7dced31f0c837ef4032b51987b66",

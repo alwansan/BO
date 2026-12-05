@@ -128,6 +128,29 @@ int main(){
   assert(engines[1].calls==0&&engines[2].calls==0);
  }
  {
+  // All previously bound participants are checked before the next
+  // setup round. A changed source scope of the last lane must not
+  // cause another setup/restore round for the earlier two lanes.
+  OriginalSetupFrameScheduler scheduler;
+  std::array<MockEngine,3> engines{};
+  std::array<MockEngine*,3> io{&engines[0],&engines[1],&engines[2]};
+  for(uint8_t p=2;p<=4;p++){
+   const auto s=scoped(p);auto& e=engines[p-2];
+   e.actor=s.ownedActor;e.owner=s.ownedOwner;
+   assert(scheduler.Bind(e,s,15));
+  }
+  assert(scheduler.Tick(io,1)==OriginalSetupState::Waiting);
+  for(const auto& e:engines)assert(e.calls==1&&e.entered==1&&e.left==1);
+  engines[2].scene=100;
+  assert(scheduler.Tick(io,2)==OriginalSetupState::Quarantined);
+  for(const auto& e:engines)assert(e.calls==1&&e.entered==1&&e.left==1);
+  assert(scheduler.Quarantined());
+  engines[2].scene=99;
+  assert(scheduler.Tick(io,3)==OriginalSetupState::Quarantined);
+  for(const auto& e:engines)assert(e.calls==1&&e.entered==1&&e.left==1);
+  std::cout<<"ORIGINAL_SETUP_ALL_BINDINGS_PREFLIGHT_PASS: synthetic lanes; no additional entry on retired scope; NO_LIVE_GUEST_CALL\n";
+ }
+ {
   struct UpdateIO:MockEngine {
    bool ready=false;unsigned updates=0;
    bool ReadyForOriginalHumanUpdate(const OriginalSetupScene&,uint32_t){return ready;}
