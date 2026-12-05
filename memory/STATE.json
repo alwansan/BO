@@ -1,4 +1,41 @@
 {
+  "work68ChatOriginalPartJournalDiagnostics": {
+    "date": "2026-12-06",
+    "base": "99de413e9dfb6c8563ee9627af3fa61e27e8d65c",
+    "previousValidation": {
+      "preflight": 47581626438,
+      "preflightJob": 145867146802,
+      "androidSource": 47581626526,
+      "parallel": 47581626436,
+      "warp": 47581626435,
+      "udp": 47581626529,
+      "all": "success",
+      "marker": "ORIGINAL_CAMERA_OBSERVED_IDENTITY_RETIRE_PASS"
+    },
+    "scope": "Existing production-named original prop/part diagnostic events in the bounded role journal report only. Not the private fixture milestones or gameplay acceptance.",
+    "source": [
+      "coop/prepare_room_network.py:337,727-729",
+      "coop/room_network/room_original_post_frame_witness.hpp:100-207,317-418",
+      "coop/room_network/room_original_guest_host_object_witness.hpp:116-155",
+      "coop/lobby/android/com/racas/black/coop/RoomDiagnostics.java:107-120",
+      "coop/lobby/java/com/racas/black/coop/RoomTls.java:211-243",
+      "coop/android_visual_lab/scene_gap_summary.py:204-285",
+      "coop/android_visual_lab/dual_runner.py:288,305"
+    ],
+    "finding": "Original part producer/consumer markers already distinguish local depletion, offer outcome, general object inbox, read-only prestate, and optional apply readback. Existing paired story report omits them. No new runtime event or source authority proof.",
+    "change": "Add bounded role-specific PROP_DIAGNOSTICS and shared local depletion label. Preserve all interval guards, story checklist, exact code matching and acceptance. No chronology or cross-peer event correlation; process-once markers may precede anchor. No change to optional part writer default OFF.",
+    "test": "Two parser regressions: existing markers on independent roles, pre-anchor exclusion, no acceptance, all existing interval guards and privacy. No engine or game files.",
+    "validation": "Not run locally; CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-scene-gate-lab.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify CI, then new positive original evidence or independent product gap. Do not repeat settled diagnostic/renderer tests. Independent original host action and guest same-object lifecycle/readback and true actors remain missing."
+  },
   "work68ChatObservedCameraIdentityRetire": {
     "date": "2026-12-06",
     "base": "a620c5fc08b295fe0e755e76c37ffe001f5d04a4",

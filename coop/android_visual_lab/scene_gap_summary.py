@@ -234,6 +234,9 @@ STORY_DIAGNOSTICS = (
     # Native 2145: at least one remote marker completed its draw/fence path.
     # Episode-deduplicated; not a pixel witness, chronology or ticket match.
     ("remote-human-render-submitted", b"ORIGINAL_REMOTE_HUMAN_MARKER_RENDER_SUBMITTED"),
+    # Both local roles can observe original part depletion. This once-per-
+    # process marker is neither a host-origin attestation nor a network event.
+    ("local-prop-part-depletion-observed", b"ORIGINAL_AUTHORED_PROP_PART_DEPLETION_OBSERVED"),
 )
 
 
@@ -252,6 +255,29 @@ OBJECTIVE_DIAGNOSTICS = {
         ("objective-activation-readback-failed", b"ORIGINAL_GUEST_OBJECTIVE_ACTIVATION_READBACK_FAILED"),
         ("objective-completion-readback-verified", b"ORIGINAL_GUEST_SIMPLE_OBJECTIVE_COMPLETION_READBACK_VERIFIED"),
         ("objective-completion-readback-failed", b"ORIGINAL_GUEST_SIMPLE_OBJECTIVE_COMPLETION_READBACK_FAILED"),
+    ),
+}
+
+
+# Existing original part producer/consumer events, NOT the private fixture
+# milestones. A queued offer is not delivery; the general object inbox event
+# is not part-specific. A matched prestate is explicitly read-only. The final
+# two guest events are from the optional part adapter, not full world acceptance.
+PROP_DIAGNOSTICS = {
+    "host": (
+        ("prop-offer-native-scope-rejected", b"ORIGINAL_HOST_PROP_OFFER_NATIVE_SCOPE_REJECTED"),
+        ("prop-offer-jni-unavailable", b"ORIGINAL_HOST_PROP_OFFER_JNI_UNAVAILABLE"),
+        ("prop-offer-room-rejected", b"ORIGINAL_HOST_PROP_OFFER_ROOM_REJECTED"),
+        ("prop-offer-room-queued", b"ORIGINAL_HOST_PROP_OFFER_ROOM_QUEUED"),
+    ),
+    "guest": (
+        ("host-object-inbox-observed", b"ORIGINAL_GUEST_HOST_OBJECT_EVENT_INBOX_NOT_NATIVE_DOOR_APPLIED"),
+        ("host-part-identity-waiting", b"ORIGINAL_GUEST_HOST_PART_IDENTITY_WAITING"),
+        ("host-part-prestate-differs", b"ORIGINAL_GUEST_HOST_PART_PRESTATE_DIFFERS"),
+        ("host-part-prestate-matched-no-write", b"ORIGINAL_GUEST_HOST_PART_PRESTATE_MATCHED_NO_WRITE"),
+        ("part-authority-check-rejected", b"ORIGINAL_GUEST_PART_AUTHORITY_CHECK_REJECTED"),
+        ("part-apply-readback-verified", b"ORIGINAL_GUEST_PART_APPLY_READBACK_VERIFIED"),
+        ("part-apply-quarantined", b"ORIGINAL_GUEST_PART_APPLY_QUARANTINED"),
     ),
 }
 
@@ -283,7 +309,9 @@ def summarize_story_interval(before, after, role):
            if name != "local-scene-qualified"):
         return {"status": "mixed_role_markers"}
     observed = [name for name, code in steps if code in codes]
-    diagnostics = [name for name, code in (*STORY_DIAGNOSTICS, *OBJECTIVE_DIAGNOSTICS[role])
+    diagnostics = [name for name, code in (*STORY_DIAGNOSTICS,
+                                          *OBJECTIVE_DIAGNOSTICS[role],
+                                          *PROP_DIAGNOSTICS[role])
                    if code in codes]
     return {
         "status": "observed" if observed or diagnostics else "no_story_marker_observed",

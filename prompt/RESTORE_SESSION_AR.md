@@ -1,3 +1,15 @@
+## Chat Work68 — فصل تشخيص حدث الجزء الأصلي عن قبوله في التقرير الثنائي، 2026-12-06
+
+على `99de413e9dfb6c8563ee9627af3fa61e27e8d65c` اكتملت CI 5/5: preflight47581626438/job145867146802 أثبت ORIGINAL_CAMERA_OBSERVED_IDENTITY_RETIRE_PASS وORIGINAL_CAMERA_NATIVE_WITNESS_PASS؛ Android source47581626526 وparallel47581626436 وWARP47581626435 وUDP47581626529 ناجحة. لا إعادة لتدقيق الكاميرا/العمق/المخصص.
+
+مسار جزء قابل للتدمير موجود في المصدر الفعلي، لا ننفي ربط المنتج: prepare_room_network.py:727–729 يرصد قبل/بعد الاستدعاء الأصلي مرة واحدة؛ room_original_post_frame_witness.hpp:100–207 يفصل depletion المحلي (2138 مرة لكل process) عن native scope/JNI/رفض الغرفة/الحجز (2139–2142 لكل episode). RoomTls.java:211–243 يقبل الحجز في FIFO، وليس إثبات وصول. room_original_guest_host_object_witness.hpp:116–155 يودع قيمة event في inbox (103 عام لأي object event وليس جزءًا بالضرورة). post_frame_witness:317–354 يقرأ الهوية وprestate دون كتابة (2146–2149)؛ 357–418 يربط التطبيق الاختياري بعلامتي 2150/2151، وBO_COOP_ENABLE_GUEST_PART_APPLY=0 ثابت افتراضيًا. RoomDiagnostics.java:107–120 وprepare_room_network.py:337 يعرّفان أسماء السجل الدقيقة. لا نخلط ذلك مع fixture milestones أو أصل host مستقل مثبت.
+
+فجوة تقريرية مستقلة: scene_gap_summary.py:204–285 يعرض story/objective/render لكنه لا يعرض هذه العلامات الموجودة. أضيف local-prop diagnostic مشترك للدورين وPROP_DIAGNOSTICS لكل دور، لا تسلسل زمني/ربط حدث بين الجهازين ولا checklist قبول. حجز host ليس تسليمًا، inbox ليس تطبيقًا، prestate matched ليس كتابة، readback الاختياري ليس عالمًا مشتركًا. غياب marker (خصوصًا one-shot قبل anchor) ليس نفيًا للفعل. dual_runner.py:288,305 وقواعد original_shared_world_acceptance.py لا تتغير.
+
+اختباران parser: فصل المصدر/الحجز/الاستلام/prestate/readback والعزل، دور مستقل واستبعاد pre-anchor، عدم ترقية checklist أو shared_gameplay_verified، بقاء حراس process/anchor/reset/drops/mixed-role ومخرجات معقمة. لا تعديل إنتاج أو JNI أو كاتب/بوابات/مسار خاص، لا بيانات مالك/مفاتيح أو مختبر مستقل. لم يُشغل محليًا؛ تدقيق المشغلات بلا تغيير منذ 6e8f985، متوقع preflight وAndroid synthetic scene-gate وUDP. العائق الأصلي: إثبات فعل host مستقل وتطبيقه بنفس الهوية والعمر على guest في محرك Android مأذون، مع الأجسام الحقيقية. الهاتفان NOT_READY؛ التالي تحقق CI ثم دليل أصلي إيجابي أو فجوة منتج مستقلة، لا تكرار parser/object/renderer دون دليل جديد.
+
+---
+
 ## Chat Work68 — منع عودة لقطة كاميرا قديمة بعد تغيّر هوية مرصود، 2026-12-06
 
 على `a620c5fc08b295fe0e755e76c37ffe001f5d04a4` اكتملت CI 5/5: WARP47580685707/job145864182460 أثبت PEER_PROJECTED_DEPTH_WARP_READBACK_PASS، 34 مقارنة لون و15 تخصيص/تحرير، ولونا peer2 وpeer3 متطابقان عند عكس الإسقاط. preflight47580685730/job145864182188 أثبت MOD_HUMAN_PROJECTED_DEPTH_ORDER_PASS؛ Android source47580685727 وparallel47580685799 وUDP47580685830 ناجحة. لا إعادة لتمرين العمق.

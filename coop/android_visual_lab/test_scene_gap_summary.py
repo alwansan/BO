@@ -217,6 +217,67 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(report(a, marker + b"_UNKNOWN")["status"],
                          "no_story_marker_observed")
 
+    def test_original_part_diagnostics_distinguish_local_queue_inbox_and_apply(self):
+        def journal(*codes):
+            return Snapshot(ID, (), tuple(b"1795000000000 " + code for code in codes))
+        local = b"ORIGINAL_AUTHORED_PROP_PART_DEPLETION_OBSERVED"
+        queued = b"ORIGINAL_HOST_PROP_OFFER_ROOM_QUEUED"
+        inbox = b"ORIGINAL_GUEST_HOST_OBJECT_EVENT_INBOX_NOT_NATIVE_DOOR_APPLIED"
+        matched = b"ORIGINAL_GUEST_HOST_PART_PRESTATE_MATCHED_NO_WRITE"
+        applied = b"ORIGINAL_GUEST_PART_APPLY_READBACK_VERIFIED"
+        base = (local, applied, b"JOIN_CONNECTED")
+        before = journal(*base)
+        host = journal(*base,
+                       b"ORIGINAL_HOST_PROP_OFFER_NATIVE_SCOPE_REJECTED",
+                       b"ORIGINAL_HOST_PROP_OFFER_JNI_UNAVAILABLE",
+                       b"ORIGINAL_HOST_PROP_OFFER_ROOM_REJECTED", queued, inbox)
+        guest = journal(*base, local, inbox,
+                        b"ORIGINAL_GUEST_HOST_PART_IDENTITY_WAITING",
+                        b"ORIGINAL_GUEST_HOST_PART_PRESTATE_DIFFERS",
+                        matched, b"ORIGINAL_GUEST_PART_AUTHORITY_CHECK_REJECTED",
+                        queued)
+        report = summarize_story_pair(before, host, before, guest)
+        self.assertEqual(report["host"]["diagnostics"], [
+            "prop-offer-native-scope-rejected", "prop-offer-jni-unavailable",
+            "prop-offer-room-rejected", "prop-offer-room-queued"])
+        self.assertEqual(report["guest"]["diagnostics"], [
+            "local-prop-part-depletion-observed", "host-object-inbox-observed",
+            "host-part-identity-waiting", "host-part-prestate-differs",
+            "host-part-prestate-matched-no-write", "part-authority-check-rejected"])
+        # An observed apply on a later valid interval remains diagnostic,
+        # even when a quarantine is also reported and no story marker exists.
+        after = journal(*base, applied, b"ORIGINAL_GUEST_PART_APPLY_QUARANTINED")
+        report = summarize_story_pair(before, host, before, after)
+        self.assertEqual(report["guest"]["diagnostics"], [
+            "part-apply-readback-verified", "part-apply-quarantined"])
+        for role in ("host", "guest"):
+            self.assertEqual(report[role]["observedChecklist"], [])
+            self.assertIsNone(report[role]["furthestChecklistEvidence"])
+            self.assertFalse(report[role]["absenceProvesFailure"])
+        self.assertFalse(report["shared_gameplay_verified"])
+        self.assertNotIn("1795000000000", json.dumps(report))
+        self.assertNotIn("11111111-2222", json.dumps(report))
+
+    def test_original_part_diagnostics_keep_existing_interval_guards(self):
+        a = b"1795000000000 JOIN_CONNECTED"
+        marker = b"1795000000001 ORIGINAL_HOST_PROP_OFFER_ROOM_QUEUED"
+        before = Snapshot(ID, (), (a,))
+        def report(*rows, identity=ID):
+            return summarize_story_interval(before, Snapshot(identity, (), rows), "host")
+        self.assertEqual(report(a, marker)["diagnostics"], ["prop-offer-room-queued"])
+        for after, status in (
+                ((marker,), "anchor_unavailable"),
+                ((a, a, marker), "anchor_unavailable"),
+                ((a, marker, b"1795000000002 STORY_HOST_ABORTED"), "reset_or_multiple_attempts"),
+                ((a, marker, b"1795000000002 ROOM_LOG_EVENTS_DROPPED"), "events_dropped"),
+                ((a, marker, b"1795000000002 STORY_GUEST_COMMITTED"), "mixed_role_markers"),
+                ((a, marker + b" private"), "invalid_journal")):
+            self.assertEqual(report(*after), {"status": status})
+        self.assertEqual(report(a, marker, identity=(b"999", ID[1], ID[2])),
+                         {"status": "process_changed"})
+        self.assertEqual(report(a, marker + b"_UNKNOWN")["status"],
+                         "no_story_marker_observed")
+
     def test_gate_masks_are_role_specific_and_anchor_bounded(self):
         earlier = row(0, b"OriginalSceneGate mask=8191")
         before = snap(earlier, self.anchor)
