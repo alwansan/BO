@@ -3,6 +3,8 @@
 #include "room_mod_human_presentation_witness.hpp"
 #include "room_original_world_camera_witness.hpp"
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cassert>
 #include <cstdarg>
 #include <cstring>
@@ -17,6 +19,7 @@ static unsigned clockCalls = 0, expireAfter = 0;
 static JNIEnv *diagnosticEnv = nullptr;
 static jobject diagnosticActivity = nullptr;
 static unsigned renderDiagnostics = 0;
+static std::array<blackcoop::ModPlaceholderVertex, 36> completedVertices{};
 void *SDL_GetAndroidJNIEnv() { return diagnosticEnv; }
 void *SDL_GetAndroidActivity() { return diagnosticActivity; }
 static uint64_t TestClock() noexcept {
@@ -74,8 +77,9 @@ struct DeferredBackend : gpu::Backend {
   void WaitFence(uint32_t f) override {
     assert(f == draws && pending);
     const auto data = kernel::R32(queued.streams[0].vb + 4);
-    blackcoop::ModPlaceholderVertex v{};
-    std::memcpy(&v, kernel::HostPtr(data), sizeof(v));
+    std::memcpy(completedVertices.data(), kernel::HostPtr(data),
+                sizeof(completedVertices));
+    const auto &v = completedVertices.front();
     assert(v.argb != 0 && v.x > -200000 && v.x < 200000);
     pending = false;
   }
@@ -134,7 +138,7 @@ int main() {
   table.GetArrayLength = [](JNIEnv *, jarray) -> jsize { return length; };
   table.GetIntArrayRegion = [](JNIEnv *, jintArray, jsize first, jsize n,
                                jint *out) {
-    assert(first == 0 && n == 34);
+    assert(first == 0 && n == length && (n == 22 || n == 34));
     ++regions;
     std::copy_n(values.begin(), n, out);
   };
@@ -229,6 +233,82 @@ int main() {
   });
   foreign.join();
   assert(renderDiagnostics == 1);
+  // Two independent local-role fixtures of one signed two-human scene.
+  // Exercise the existing JNI -> actual bridge -> deferred upload path.
+  // These are value fixtures, not two engines or a GPU pixel readback.
+  assert(g_originalStageFileOpen.ArmOriginalResourceCollection(2));
+  source.Observe(2, world, 2, 0, true, 100);
+  length = 22;
+  values = {1, 2, 2, 0, 2, 1, 0, 124, 3, 1, 1, 1,
+            0, 1, 2, 3, 2, 9075, 14000, 11000, 0, 0};
+  auto drawPose = [&](uint32_t self, uint32_t peer) {
+    ModHumanOriginalScene liveScene;
+    ModHumanPresentation livePacket;
+    assert(ReadOriginalModHumanPresentation(&env, activity, world + 0x4960,
+                                            101, liveScene, livePacket));
+    assert(livePacket.self == self && livePacket.count == 1 &&
+           livePacket.bodies[0].peer == peer && peer != self);
+    const unsigned d = draws, a = allocations, f = frees;
+    ObserveOriginalWorldCameraAfterBegin(rw, 1);
+    DrawOriginalModHumans(liveScene, livePacket, world + 0x4960, TestClock,
+                          &env, activity);
+    assert(draws == d + 1 && allocations == a + 1 && frees == f + 1 &&
+           !pending);
+    assert(s.transforms == before.transforms &&
+           s.streams[0].vb == before.streams[0].vb);
+    return completedVertices;
+  };
+  auto checkBox = [](const auto &verts, float x, float y, float z,
+                     uint32_t color) {
+    float minX = verts[0].x, maxX = minX;
+    float minY = verts[0].y, maxY = minY;
+    float minZ = verts[0].z, maxZ = minZ;
+    for (const auto &v : verts) {
+      assert(std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z));
+      assert(v.argb == color);
+      minX = std::min(minX, v.x); maxX = std::max(maxX, v.x);
+      minY = std::min(minY, v.y); maxY = std::max(maxY, v.y);
+      minZ = std::min(minZ, v.z); maxZ = std::max(maxZ, v.z);
+    }
+    auto close = [](float a, float b) { return std::fabs(a - b) < .001f; };
+    assert(close(minX, x - .225f) && close(maxX, x + .225f));
+    assert(close(minY, y) && close(maxY, y + 1.7f));
+    assert(close(minZ, z - .225f) && close(maxZ, z + .225f));
+  };
+  auto shifted = [](const auto &a, const auto &b, float dx, float dz) {
+    for (size_t i = 0; i < a.size(); ++i) {
+      assert(std::fabs(b[i].x - a[i].x - dx) < .001f &&
+             std::fabs(b[i].y - a[i].y) < .001f &&
+             std::fabs(b[i].z - a[i].z - dz) < .001f &&
+             b[i].argb == a[i].argb);
+    }
+  };
+  // Host sees ONLY guest 2. Forty cm of remote movement changes Z only.
+  const auto guestBefore = drawPose(1, 2);
+  checkBox(guestBefore, 90.75f, 140.f, 110.f, 0xff40c0ffu);
+  ++values[10];
+  values[19] += 40;
+  const auto guestAfter = drawPose(1, 2);
+  checkBox(guestAfter, 90.75f, 140.f, 110.4f, 0xff40c0ffu);
+  shifted(guestBefore, guestAfter, 0.f, .4f);
+  // Separate guest-local episode, same signed ticket; now ONLY host 1.
+  assert(g_originalStageFileOpen.BeginOriginalLaunchAttempt() == 3);
+  assert(g_originalStageFileOpen.ArmOriginalResourceCollection(3));
+  source.Observe(3, world, 2, 0, true, 100);
+  values[1] = 3; values[9] = 2; values[10] = 1; values[16] = 1;
+  values[17] = 9000; values[18] = 14000; values[19] = 11000;
+  const auto hostBefore = drawPose(2, 1);
+  checkBox(hostBefore, 90.f, 140.f, 110.f, 0xffffc040u);
+  ++values[10];
+  values[17] += 120;
+  const auto hostAfter = drawPose(2, 1);
+  checkBox(hostAfter, 91.2f, 140.f, 110.f, 0xffffc040u);
+  shifted(hostBefore, hostAfter, 1.2f, 0.f);
+  assert(draws == 7 && allocations == 10 && frees == 10 && !pending &&
+         renderDiagnostics == 3);
+  std::cout << "TWO_ROLE_RENDER_VERTEX_MOTION_PASS: opposite peer only, "
+               "all 36 uploaded vertices translated, color and camera preserved; "
+               "SYNTHETIC SOURCE ONLY\n";
   // All guest game bytes outside the two mod-owned allocations remain exact.
   for (size_t i = 0; i < memory.size(); i++) {
     if ((i >= 0x100000 && i < 0x100240) || (i >= 0x110000 && i < 0x110014))

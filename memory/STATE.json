@@ -1,4 +1,32 @@
 {
+  "work67ChatTwoRoleRenderVertexMotion": {
+    "date": "2026-12-05",
+    "base": "f5ba090c1511d54c533d86b8076d2a5b691050b0",
+    "scope": "Ordinary two-role movement at existing native draw bridge fixture; no source/production changes",
+    "test": "coop/room_network/test_room_mod_human_render_bridge.cpp",
+    "testBlobBefore": "d50d959d1120cd587ab8080a60f3591a13b16cb6",
+    "netTestLines": 80,
+    "marker": "TWO_ROLE_RENDER_VERTEX_MOTION_PASS",
+    "checks": [
+      "two-role 22-int presentation frames, opposite peer only",
+      "deferred fence reads all 36 uploaded vertices, correct cm-to-m conversion and per-peer colors",
+      "guest +40cm Z and host +120cm X on distinct local episodes; all vertices shift on intended axis only",
+      "unchanged camera state and final original memory check; allocation/fence/free counts"
+    ],
+    "validation": "new fixture not compiled locally; clean CI pending",
+    "workflowAudit": "prior 59 trigger audit; compared both subsequent commits, no workflow changed; room_network test path matches only source preflight, Android source units, parallel source tracks, UDP",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-probe.yml"
+    ],
+    "originalEngineExecuted": false,
+    "sharedGameplayVerified": false,
+    "acceptanceApkReady": false,
+    "productionChanged": false,
+    "next": "Verify exact render marker in source preflight. Stop extending synthetic movement chain once green; return to actual original paired scene/render/body admission with authorized compatible Android ARM64 environment. No owner-input/APK/ISO dispatch from this chat."
+  },
   "work67ChatIndependentBodyMotion": {
     "date": "2026-12-05",
     "base": "8a291029c05b079c24567b19a62fb47eeffef111",
@@ -13,6 +41,7 @@
     ],
     "marker": "TWO_ROLE_INDEPENDENT_BODY_MOTION_PASS",
     "localValidation": "not run in current chat; exact clean CI pending",
+    "ciStatus": "4/4 completed success on f5ba090c1511d54c533d86b8076d2a5b691050b0; exact TWO_ROLE_INDEPENDENT_BODY_MOTION_PASS observed in real TLS job 145766412684; source preflight did not print this marker; Android platform was a synthetic test APK, not original gameplay",
     "workflowAudit": "59 workflow triggers reviewed on preceding base; compare confirms unchanged workflow files; lobby paths match real-lobby-core, lobby-android-platform, room-network-preflight, probe",
     "expectedPushWorkflows": [
       "black-coop-real-lobby-core.yml",
