@@ -1,4 +1,32 @@
 {
+  "work68ChatNpcPublicationPair": {
+    "date": "2026-12-06",
+    "base": "a86c60f5e8ab9e4378446c72af6bb468ecd7b8ea",
+    "previousValidation": {
+      "preflight": 47573954268,
+      "androidSynthetic": 47573954243,
+      "udp": 47573954248,
+      "parserTests": 18
+    },
+    "scope": "Independent ordinary NPC value transport consistency; no native actor, authority, acceptance, TTL, or private runtime changes.",
+    "source": [
+      "coop/lobby/java/com/racas/black/coop/RoomTls.java:159-175,255-262,496-511"
+    ],
+    "finding": "Two independent latest-only fragment references can be selected from different ordinary source updates. Source-derived possible incomplete publication, not observed live or permission-flaw reproduction.",
+    "change": "One private immutable NpcPublication containing both encoded parts and one AtomicReference per peer; atomically publish, select and clear it on existing lifecycle paths. Keep latest-only, control ordering, socket guards and receiver unchanged.",
+    "test": "Extend ordinary loopback TLS test to sample 32/25/24/32 NPC values on same ticket, check every field and tick, retain empty/abort assertions. NPC_PUBLICATION_BOUNDARY_SEQUENCE_PASS. No actual game engine or fault injection.",
+    "validation": "Not run locally; CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-real-lobby-core.yml",
+      "black-coop-lobby-android-platform.yml",
+      "black-coop-probe.yml"
+    ],
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify CI and new marker; continue independent work, do not enable native NPC apply without qualified original identity."
+  },
   "work68ChatObjectiveRoleDiagnostics": {
     "date": "2026-12-06",
     "base": "cf830590d82ae22088c9b8fe72ebfb182118adc2",

@@ -77,6 +77,14 @@ public final class RoomTls {
         private int lastWorldSnapshotTick,lastNpcSnapshotTick,lastObjectEventSequence,lastObjectEventTick;
         private long lastObjectiveSequence;
 
+        // A latest-only NPC publication owns both encoded parts of one tick.
+        // Encoded arrays are private and never modified after publication.
+        private static final class NpcPublication {
+            final byte[] first, second;
+            NpcPublication(byte[] first,byte[] second){
+                this.first=first;this.second=second;
+            }
+        }
         // One immutable publication may be shared by three peers. Each peer
         // has its own cursor; parts never occupy the eight-entry control FIFO.
         private static final class ObjectivePublication {
@@ -167,10 +175,10 @@ public final class RoomTls {
                 byte[] first=RoomNpcWorldWire.encode(chunks.get(0));
                 byte[] second=chunks.size()==2?
                     RoomNpcWorldWire.encode(chunks.get(1)):null;
+                NpcPublication publication=new NpcPublication(first,second);
                 lastNpcSnapshotTick=tick;
                 for(Peer p:peers.values())if(!p.dead.get()){
-                    p.latestNpcFirst.set(first);
-                    p.latestNpcSecond.set(second);
+                    p.latestNpc.set(publication);
                 }
                 return true;
             }
@@ -258,8 +266,7 @@ public final class RoomTls {
             volatile long lastSeen=now();
             volatile Thread writer;
             final AtomicReference<byte[]> latestWorldFrame=new AtomicReference<>();
-            final AtomicReference<byte[]> latestNpcFirst=new AtomicReference<>();
-            final AtomicReference<byte[]> latestNpcSecond=new AtomicReference<>();
+            final AtomicReference<NpcPublication> latestNpc=new AtomicReference<>();
             // Guarded by Server.lock. A superseding offer replaces both as
             // one operation; an already-selected frame stays before ABORT on
             // this peer's single writer, never after it.
@@ -354,7 +361,7 @@ public final class RoomTls {
                 lastWorldSnapshotTick=lastNpcSnapshotTick=lastObjectEventSequence=lastObjectEventTick=0;
                 lastObjectiveSequence=0;
                 for(Peer p:peers.values()){
-                    p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpcFirst.set(null);p.latestNpcSecond.set(null);
+                    p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpc.set(null);
                     p.lastEyeSequence=0;p.latestEye=null;p.latestEyeAt=0;
                     p.objective=null;p.objectivePart=0;
                 }
@@ -402,7 +409,7 @@ public final class RoomTls {
             lastWorldSnapshotTick=lastNpcSnapshotTick=lastObjectEventSequence=lastObjectEventTick=0;
             lastObjectiveSequence=0;
             for(Peer p:peers.values()){
-                p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpcFirst.set(null);p.latestNpcSecond.set(null);
+                p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpc.set(null);
                     p.lastEyeSequence=0;p.latestEye=null;p.latestEyeAt=0;
                 p.objective=null;p.objectivePart=0;
             }
@@ -493,8 +500,9 @@ public final class RoomTls {
                             // Controls that arrived meanwhile get the next turn.
                             if(owned.stopRequested)break;
                             if(!owned.outbound.isEmpty())continue;
-                            byte[] a=owned.latestNpcFirst.getAndSet(null);
-                            byte[] b=owned.latestNpcSecond.getAndSet(null);
+                            NpcPublication npcPublication=owned.latestNpc.getAndSet(null);
+                            byte[] a=npcPublication==null?null:npcPublication.first;
+                            byte[] b=npcPublication==null?null:npcPublication.second;
                             for(byte[] chunk:new byte[][]{a,b}){
                                 if(chunk==null)continue;
                                 RoomNpcWorldWire.Chunk npc=

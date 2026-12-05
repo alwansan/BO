@@ -57,6 +57,33 @@ public final class RoomNpcWorldTlsTest {
    });
    RoomNpcWorldWire.World first=guest.readOriginalHostNpcWorldFromGameThread();
    ok(first.matches(t)&&first.npcs.get(31).slot==31);
+   // Ordinary successive source samples cross the two-part/one-part
+   // boundary on the same room and ticket. Each completion must contain
+   // exactly the matching values, including its last occupied source slot.
+   int previous=first.tick;
+   for(int count:new int[]{25,24,32}){
+    ArrayList<RoomNpcWorldWire.Npc> expected=new ArrayList<>();
+    for(int i=0;i<count;i++)
+     expected.add(new RoomNpcWorldWire.Npc(i,i*90+count,0,-i*70,9000-count-i*30,i%2));
+    host.observeOriginalStageIdentityFromGameThread(55,0,1); // refresh same source episode
+    ok(host.publishOriginalHostNpcWorldFromGameThread(55,expected));
+    final int prior=previous;
+    RoomNpcWorldWire.World[] accepted={null};
+    until(()->{
+     RoomNpcWorldWire.World value=guest.readOriginalHostNpcWorldFromGameThread();
+     if(value==null||value.tick<=prior)return false;
+     accepted[0]=value;return true;
+    });
+    RoomNpcWorldWire.World value=accepted[0];
+    ok(value.matches(t)&&value.npcs.size()==count);
+    for(int i=0;i<count;i++){
+     RoomNpcWorldWire.Npc a=value.npcs.get(i),b=expected.get(i);
+     ok(a.slot==b.slot&&a.xCm==b.xCm&&a.yCm==b.yCm&&a.zCm==b.zCm&&
+        a.healthCenti==b.healthCenti&&a.flags==b.flags);
+    }
+    previous=value.tick;
+   }
+   System.out.println("NPC_PUBLICATION_BOUNDARY_SEQUENCE_PASS: 32/25/24/32 values on one TLS room; SYNTHETIC SOURCE ONLY");
    ok(!host.publishOriginalHostNpcWorldFromGameThread(56,npcs));
    ok(host.publishOriginalHostNpcWorldFromGameThread(55,Collections.emptyList()));
    until(()->{
