@@ -1,0 +1,545 @@
+{
+  "run": 47571444060,
+  "job": 145834997291,
+  "sourceRevision": "a7e6738e8c9dd9ca390de969faffd20b5de109c3",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_cover_return_work",
+    "run": "47571444060",
+    "sourceRevision": "a7e6738e8c9dd9ca390de969faffd20b5de109c3",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalled": true,
+    "initialPeriodicWorkVerified": true,
+    "opaqueOwnedCoverVerified": true,
+    "stoppedWorkSuspensionVerified": true,
+    "sameInstanceReturnVerified": true,
+    "callbackRetirementVerified": true,
+    "coverReturnLifecycleVerified": true,
+    "appWideBackgroundRestrictionVerified": false,
+    "externalHomeNavigationAttempted": false,
+    "gameWorkSuspended": false,
+    "activityRecreationAttempted": false,
+    "performanceMeasured": false,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 87,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "application": {
+      "boundary": "complete",
+      "outcome": "pass",
+      "appUidVerified": true,
+      "processNameVerified": true,
+      "process64Bit": true,
+      "coverLaunchRequested": true,
+      "coverFinishRequested": true,
+      "cleanupVerified": true,
+      "initial": {
+        "sameOriginal": true,
+        "sameView": true,
+        "sameCover": true,
+        "sameTask": false,
+        "workReady": true,
+        "coverReady": false,
+        "workStarted": true,
+        "workResumed": true,
+        "workDestroyed": false,
+        "coverDestroyed": false,
+        "armed": true,
+        "active": true,
+        "pending": true,
+        "queued": true,
+        "coverTraceOverflow": false,
+        "workCreations": 1,
+        "coverCreations": 0,
+        "token": 731,
+        "ticks": 3,
+        "posts": 4,
+        "removed": 0,
+        "activations": 1,
+        "deactivations": 0,
+        "violations": 0,
+        "workTrace": [
+          "create",
+          "start",
+          "resume"
+        ],
+        "coverTrace": [],
+        "activationBases": [
+          0
+        ]
+      },
+      "stopped": {
+        "sameOriginal": true,
+        "sameView": true,
+        "sameCover": true,
+        "sameTask": true,
+        "workReady": false,
+        "coverReady": true,
+        "workStarted": false,
+        "workResumed": false,
+        "workDestroyed": false,
+        "coverDestroyed": false,
+        "armed": true,
+        "active": false,
+        "pending": false,
+        "queued": false,
+        "coverTraceOverflow": false,
+        "workCreations": 1,
+        "coverCreations": 1,
+        "token": 731,
+        "ticks": 11,
+        "posts": 12,
+        "removed": 1,
+        "activations": 1,
+        "deactivations": 1,
+        "violations": 0,
+        "workTrace": [
+          "create",
+          "start",
+          "resume",
+          "pause",
+          "stop"
+        ],
+        "coverTrace": [
+          "create",
+          "start",
+          "resume"
+        ],
+        "activationBases": [
+          0
+        ]
+      },
+      "returned": {
+        "sameOriginal": true,
+        "sameView": true,
+        "sameCover": true,
+        "sameTask": true,
+        "workReady": true,
+        "coverReady": false,
+        "workStarted": true,
+        "workResumed": true,
+        "workDestroyed": false,
+        "coverDestroyed": true,
+        "armed": true,
+        "active": true,
+        "pending": true,
+        "queued": true,
+        "coverTraceOverflow": false,
+        "workCreations": 1,
+        "coverCreations": 1,
+        "token": 731,
+        "ticks": 18,
+        "posts": 20,
+        "removed": 1,
+        "activations": 2,
+        "deactivations": 1,
+        "violations": 0,
+        "workTrace": [
+          "create",
+          "start",
+          "resume",
+          "pause",
+          "stop",
+          "restart",
+          "start",
+          "resume"
+        ],
+        "coverTrace": [
+          "create",
+          "start",
+          "resume",
+          "pause",
+          "stop",
+          "destroy"
+        ],
+        "activationBases": [
+          0,
+          11
+        ]
+      },
+      "cleanup": {
+        "sameOriginal": true,
+        "sameView": true,
+        "sameCover": true,
+        "sameTask": true,
+        "workReady": true,
+        "coverReady": false,
+        "workStarted": true,
+        "workResumed": true,
+        "workDestroyed": false,
+        "coverDestroyed": true,
+        "armed": false,
+        "active": false,
+        "pending": false,
+        "queued": false,
+        "coverTraceOverflow": false,
+        "workCreations": 1,
+        "coverCreations": 1,
+        "token": 731,
+        "ticks": 18,
+        "posts": 20,
+        "removed": 2,
+        "activations": 2,
+        "deactivations": 2,
+        "violations": 0,
+        "workTrace": [
+          "create",
+          "start",
+          "resume",
+          "pause",
+          "stop",
+          "restart",
+          "start",
+          "resume"
+        ],
+        "coverTrace": [
+          "create",
+          "start",
+          "resume",
+          "pause",
+          "stop",
+          "destroy"
+        ],
+        "activationBases": [
+          0,
+          11
+        ]
+      },
+      "primaryAbi": "x86_64",
+      "kernelArch": "x86_64",
+      "quiet": [
+        {
+          "elapsedMs": 0,
+          "state": {
+            "sameOriginal": true,
+            "sameView": true,
+            "sameCover": true,
+            "sameTask": true,
+            "workReady": false,
+            "coverReady": true,
+            "workStarted": false,
+            "workResumed": false,
+            "workDestroyed": false,
+            "coverDestroyed": false,
+            "armed": true,
+            "active": false,
+            "pending": false,
+            "queued": false,
+            "coverTraceOverflow": false,
+            "workCreations": 1,
+            "coverCreations": 1,
+            "token": 731,
+            "ticks": 11,
+            "posts": 12,
+            "removed": 1,
+            "activations": 1,
+            "deactivations": 1,
+            "violations": 0,
+            "workTrace": [
+              "create",
+              "start",
+              "resume",
+              "pause",
+              "stop"
+            ],
+            "coverTrace": [
+              "create",
+              "start",
+              "resume"
+            ],
+            "activationBases": [
+              0
+            ]
+          }
+        },
+        {
+          "elapsedMs": 551,
+          "state": {
+            "sameOriginal": true,
+            "sameView": true,
+            "sameCover": true,
+            "sameTask": true,
+            "workReady": false,
+            "coverReady": true,
+            "workStarted": false,
+            "workResumed": false,
+            "workDestroyed": false,
+            "coverDestroyed": false,
+            "armed": true,
+            "active": false,
+            "pending": false,
+            "queued": false,
+            "coverTraceOverflow": false,
+            "workCreations": 1,
+            "coverCreations": 1,
+            "token": 731,
+            "ticks": 11,
+            "posts": 12,
+            "removed": 1,
+            "activations": 1,
+            "deactivations": 1,
+            "violations": 0,
+            "workTrace": [
+              "create",
+              "start",
+              "resume",
+              "pause",
+              "stop"
+            ],
+            "coverTrace": [
+              "create",
+              "start",
+              "resume"
+            ],
+            "activationBases": [
+              0
+            ]
+          }
+        },
+        {
+          "elapsedMs": 1101,
+          "state": {
+            "sameOriginal": true,
+            "sameView": true,
+            "sameCover": true,
+            "sameTask": true,
+            "workReady": false,
+            "coverReady": true,
+            "workStarted": false,
+            "workResumed": false,
+            "workDestroyed": false,
+            "coverDestroyed": false,
+            "armed": true,
+            "active": false,
+            "pending": false,
+            "queued": false,
+            "coverTraceOverflow": false,
+            "workCreations": 1,
+            "coverCreations": 1,
+            "token": 731,
+            "ticks": 11,
+            "posts": 12,
+            "removed": 1,
+            "activations": 1,
+            "deactivations": 1,
+            "violations": 0,
+            "workTrace": [
+              "create",
+              "start",
+              "resume",
+              "pause",
+              "stop"
+            ],
+            "coverTrace": [
+              "create",
+              "start",
+              "resume"
+            ],
+            "activationBases": [
+              0
+            ]
+          }
+        }
+      ],
+      "displays": [
+        {
+          "phase": 0,
+          "samples": 3,
+          "matchPoints": 9,
+          "otherColorPoints": 0,
+          "verified": true
+        },
+        {
+          "phase": 1,
+          "samples": 1,
+          "matchPoints": 9,
+          "otherColorPoints": 0,
+          "verified": true
+        },
+        {
+          "phase": 2,
+          "samples": 1,
+          "matchPoints": 9,
+          "otherColorPoints": 0,
+          "verified": true
+        }
+      ]
+    },
+    "instrumentationResultCode": -1,
+    "outcome": "owned_activity_cover_suspend_same_instance_return_and_callback_retirement_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 56,
+    "pauseWithoutStopNotPromoted": true,
+    "quietWithoutReturnNotPromoted": true,
+    "duplicateCallbackLedgerRejected": true,
+    "returnWithoutDisplayNotPromoted": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}

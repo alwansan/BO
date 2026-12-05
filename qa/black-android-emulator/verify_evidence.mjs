@@ -952,4 +952,125 @@ function checkCheckpointArchiveNegatives(r){
 const checkpointRecord=JSON.parse(readFileSync(new URL("./evidence/47569581094.json",import.meta.url),"utf8"));
 const checkpointArchive=verifyCheckpointArchive(checkpointRecord);
 const checkpointNegatives=checkCheckpointArchiveNegatives(checkpointRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives}},null,2));
+// Batch 19: distinguish actual stopped suspension, original-instance return, and final callback retirement.
+function verifyCoverArchive(r){
+  const require=(ok,why)=>{if(!ok)throw Error("COVER: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  require(r?.run===47571444060&&r.job===145834997291&&r.sourceRevision==="a7e6738e8c9dd9ca390de969faffd20b5de109c3"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_cover_return_work","archive identity");
+  require(["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","appWideBackgroundRestrictionVerified","externalHomeNavigationAttempted","gameWorkSuspended","activityRecreationAttempted","performanceMeasured"].every(k=>a[k]===false),"scope");
+  require(["syntheticApkBuilt","syntheticApkInstalled","initialPeriodicWorkVerified","opaqueOwnedCoverVerified","stoppedWorkSuspensionVerified","sameInstanceReturnVerified","callbackRetirementVerified","coverReturnLifecycleVerified","appResultObserved","probeCompleted"].every(k=>a[k]===true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="owned_activity_cover_suspend_same_instance_return_and_callback_retirement_verified","result summary");
+  require(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&a.libpulseRepair?.attempted===true&&a.libpulseRepair?.installAttempted===true&&a.libpulseRepair?.verified===true&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  require(t?.oracleSelfTestPassed===true&&t.negativeControlsRejected===56&&t.pauseWithoutStopNotPromoted===true&&t.quietWithoutReturnNotPromoted===true&&t.duplicateCallbackLedgerRejected===true&&t.returnWithoutDisplayNotPromoted===true,"cover self-test");
+  require(s?.inventoryOraclePassed===true&&s.noBundledRetry===true&&s.incompletePackageRejected===true&&s.missingPackageFailureStops===true&&s.rawSdkOutputRetained===false&&s.initialDataLayoutOraclePassed===true&&s.missingOrAmbiguousDataRejected===true,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64";
+  const inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&Object.keys(v).sort().join(",")===[...ks].sort().join(",");
+  const equal=(v,w)=>JSON.stringify(v)===JSON.stringify(w);
+  const empty=x=>Array.isArray(x)&&x.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&v.revision?.join(",")===rev&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  require(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===87&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  require(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,"2,0,0",true,null)&&present(fin[platform],"2,0,0",true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,"35,0,0",null,null)&&present(fin[tools],"35,0,0",null,null),"existing SDK packages");
+  const x=p[image];
+  require(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,"9,0,0",null,"official_empty_data_marker")&&present(fin[image],"9,0,0",null,"official_empty_data_marker"),"system image admission");
+  require(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application,flags=["appUidVerified","processNameVerified","process64Bit","coverLaunchRequested","coverFinishRequested","cleanupVerified"];
+  require(keys(app,[...flags,"boundary","outcome","initial","stopped","returned","cleanup","primaryAbi","kernelArch","quiet","displays"])&&flags.every(k=>app[k]===true)&&app.boundary==="complete"&&app.outcome==="pass"&&app.primaryAbi==="x86_64"&&app.kernelArch==="x86_64","application identity");
+  const bool=["sameOriginal","sameView","sameCover","sameTask","workReady","coverReady","workStarted","workResumed","workDestroyed","coverDestroyed","armed","active","pending","queued","coverTraceOverflow"];
+  const num=["workCreations","coverCreations","token","ticks","posts","removed","activations","deactivations","violations"];
+  const names=["initial","stopped","returned","cleanup"];
+  const initial=["create","start","resume"],stopped=[...initial,"pause","stop"],returned=[...stopped,"restart","start","resume"],coverDone=[...stopped,"destroy"];
+  const ticks=[3,11,18,18],posts=[4,12,20,20],removed=[0,1,1,2],activation=[1,1,2,2],deactivation=[0,1,1,2];
+  function inspect(v,i){
+    require(keys(v,[...bool,...num,"workTrace","coverTrace","activationBases"])&&bool.every(k=>typeof v[k]==="boolean")&&num.every(k=>Number.isInteger(v[k])),"snapshot schema");
+    require(v.sameOriginal&&v.sameView&&v.sameCover&&!v.workDestroyed&&!v.coverTraceOverflow&&v.workCreations===1&&v.coverCreations===(i===0?0:1)&&v.token===731&&v.sameTask===(i!==0),"retained owner identity");
+    require(v.workReady===(i!==1)&&v.workStarted===(i!==1)&&v.workResumed===(i!==1)&&v.coverReady===(i===1)&&v.coverDestroyed===(i>=2),"lifecycle state");
+    require(equal(v.workTrace,[initial,stopped,returned,returned][i])&&equal(v.coverTrace,[[],initial,coverDone,coverDone][i]),"lifecycle trace");
+    require(v.armed===(i!==3)&&v.active===(i===0||i===2)&&v.pending===v.active&&v.queued===v.pending&&v.violations===0,"callback ownership");
+    require(v.ticks===ticks[i]&&v.posts===posts[i]&&v.removed===removed[i]&&v.posts===v.ticks+v.removed+Number(v.pending),"callback accounting");
+    require(v.activations===activation[i]&&v.deactivations===deactivation[i]&&equal(v.activationBases,i<2?[0]:[0,11])&&v.activations===v.activationBases.length,"activation accounting");
+  }
+  names.forEach((name,i)=>inspect(app[name],i));
+  require(Array.isArray(app.quiet)&&app.quiet.length===3,"quiet inventory");
+  for(const [i,q] of app.quiet.entries()){
+    require(keys(q,["elapsedMs","state"])&&q.elapsedMs===[0,551,1101][i]&&(i===0||q.elapsedMs-app.quiet[i-1].elapsedMs>=500),"quiet elapsed");
+    inspect(q.state,1);
+    require(Object.keys(app.stopped).every(k=>equal(q.state[k],app.stopped[k])),"quiet ledger");
+  }
+  require(Array.isArray(app.displays)&&app.displays.length===3,"display inventory");
+  for(const [i,d] of app.displays.entries())require(keys(d,["phase","samples","matchPoints","otherColorPoints","verified"])&&d.phase===i&&d.samples===[3,1,1][i]&&d.matchPoints===9&&d.otherColorPoints===0&&d.verified===true,"display evidence");
+  require(app.returned.ticks-app.stopped.ticks===7&&app.cleanup.posts===app.cleanup.ticks+app.cleanup.removed&&app.cleanup.activations===app.cleanup.deactivations,"final accounting");
+  return {archivedRecordsChecked:1,run:r.run,initialTicks:3,stoppedTicks:11,quietObservedMs:1101,ticksDuringQuiet:0,returnedTicks:18,newTicksAfterReturn:7,posts:20,removedCallbacks:2,activations:2,deactivations:2,remainingCallbacks:0,workActivityCreations:1,coverActivityCreations:1,sameActivityAndViewVerified:true,retainedToken:731,displayCheckpoints:3,matchingColorPoints:27,otherColorPoints:0,appWideBackgroundRestrictionVerified:false,gameWorkSuspended:false,performanceMeasured:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkCoverArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],
+    ["archive identity",x=>x.aggregate.sourceRevision="wrong"],
+    ["scope",x=>x.aggregate.gameWorkSuspended=true],
+    ["scope",x=>x.aggregate.appWideBackgroundRestrictionVerified=true],
+    ["scope",x=>x.aggregate.activityRecreationAttempted=true],
+    ["scope",x=>x.aggregate.nativeArm64Verified=true],
+    ["scope",x=>x.aggregate.sharedGameplayVerified=true],
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],
+    ["result summary",x=>x.aggregate.stoppedWorkSuspensionVerified=false],
+    ["result summary",x=>x.aggregate.callbackRetirementVerified=false],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],
+    ["cover self-test",x=>x.oracleSelfTest.negativeControlsRejected=55],
+    ["cover self-test",x=>x.oracleSelfTest.returnWithoutDisplayNotPromoted=false],
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ["application identity",x=>x.aggregate.application.coverFinishRequested=false],
+    ["application identity",x=>x.aggregate.application.processNameVerified=false],
+    ["snapshot schema",x=>delete x.aggregate.application.initial.pending],
+    ["snapshot schema",x=>x.aggregate.application.stopped.queued=0],
+    ["retained owner identity",x=>x.aggregate.application.returned.sameOriginal=false],
+    ["retained owner identity",x=>x.aggregate.application.returned.sameView=false],
+    ["retained owner identity",x=>x.aggregate.application.returned.token=730],
+    ["retained owner identity",x=>x.aggregate.application.returned.workCreations=2],
+    ["retained owner identity",x=>x.aggregate.application.stopped.sameTask=false],
+    ["lifecycle state",x=>x.aggregate.application.stopped.workStarted=true],
+    ["lifecycle state",x=>x.aggregate.application.stopped.coverReady=false],
+    ["lifecycle state",x=>x.aggregate.application.returned.coverDestroyed=false],
+    ["lifecycle trace",x=>x.aggregate.application.stopped.workTrace.pop()],
+    ["lifecycle trace",x=>x.aggregate.application.returned.workTrace.splice(5,1)],
+    ["lifecycle trace",x=>x.aggregate.application.returned.coverTrace.pop()],
+    ["callback ownership",x=>x.aggregate.application.stopped.active=true],
+    ["callback ownership",x=>x.aggregate.application.stopped.queued=true],
+    ["callback ownership",x=>x.aggregate.application.cleanup.pending=true],
+    ["callback ownership",x=>x.aggregate.application.returned.violations=1],
+    ["callback accounting",x=>x.aggregate.application.initial.posts=5],
+    ["callback accounting",x=>x.aggregate.application.stopped.ticks=12],
+    ["callback accounting",x=>{x.aggregate.application.returned.removed++;x.aggregate.application.returned.posts++}],
+    ["callback accounting",x=>x.aggregate.application.cleanup.removed=1],
+    ["activation accounting",x=>x.aggregate.application.returned.activationBases=[0,10]],
+    ["activation accounting",x=>x.aggregate.application.returned.activations=3],
+    ["activation accounting",x=>x.aggregate.application.cleanup.deactivations=1],
+    ["quiet inventory",x=>x.aggregate.application.quiet.pop()],
+    ["quiet elapsed",x=>x.aggregate.application.quiet[1].elapsedMs=499],
+    ["quiet elapsed",x=>x.aggregate.application.quiet[2].elapsedMs=1100],
+    ["callback accounting",x=>{x.aggregate.application.quiet[2].state.ticks++;x.aggregate.application.quiet[2].state.posts++}],
+    ["callback ownership",x=>x.aggregate.application.quiet[1].state.pending=true],
+    ["display inventory",x=>x.aggregate.application.displays.pop()],
+    ["display evidence",x=>x.aggregate.application.displays[0].matchPoints=8],
+    ["display evidence",x=>x.aggregate.application.displays[1].otherColorPoints=1],
+    ["display evidence",x=>x.aggregate.application.displays[2].verified=false],
+    ["display evidence",x=>x.aggregate.application.displays[2].phase=1],
+    ["display evidence",x=>x.aggregate.application.displays[0].samples=0]
+  ];
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);
+    let err;try{verifyCoverArchive(copy)}catch(e){err=e}
+    if(err?.message!=="COVER: "+why)throw Error("COVER mutation did not reject: "+why+" / "+err?.message);
+    rejected++;
+  }
+  return rejected;
+}
+
+const coverRecord=JSON.parse(readFileSync(new URL("./evidence/47571444060.json",import.meta.url),"utf8"));
+const coverArchive=verifyCoverArchive(coverRecord);
+const coverNegatives=checkCoverArchiveNegatives(coverRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives}},null,2));
