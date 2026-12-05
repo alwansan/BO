@@ -1,0 +1,47 @@
+name: BLACK isolated Android audio lifecycle
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/audio_lifecycle/*.py'
+      - 'qa/black-android-emulator/audio_lifecycle/*.java'
+      - 'qa/black-android-emulator/audio_lifecycle/AndroidManifest.xml'
+      - '.github/workflows/black-qa-emulator-audio-lifecycle.yml'
+permissions:
+  contents: read
+jobs:
+  audio-lifecycle:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator
+      - name: Validate audio lifecycle and host connection evidence oracles
+        run: python3 qa/black-android-emulator/audio_lifecycle/audio_probe.py --self-test
+      - name: Admit isolated virtual audio output and run one synthetic app
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
+          export PATH="$sdk/emulator:$sdk/platform-tools:$sdk/cmdline-tools/latest/bin:$PATH"
+          if test -c /dev/kvm; then
+            sudo chgrp "$(id -gn)" /dev/kvm
+            sudo chmod g+rw /dev/kvm
+          fi
+          python3 qa/black-android-emulator/audio_lifecycle/audio_probe.py "$RUNNER_TEMP/black-audio/aggregate.json"
+      - name: Retain only bounded aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-audio-lifecycle-aggregate
+          path: ${{ runner.temp }}/black-audio/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
