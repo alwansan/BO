@@ -60,6 +60,18 @@ public:
       frame_ = {};
     }
   }
+  // A positively observed change of the original camera identity retires
+  // this capture; merely returning to the old numeric roots is not a begin.
+  // Only the capture owner may retire it. This is not lifetime provenance.
+  bool RetireChangedIdentity(OriginalCameraIdentity id) noexcept {
+    if (!bound_ || !owner() || !valid_ ||
+        (id.world == frame_.source.world &&
+         id.renderer == frame_.source.renderer &&
+         id.rwCamera == frame_.source.rwCamera))
+      return false;
+    Invalidate();
+    return true;
+  }
   bool Observe(OriginalCameraIdentity id, const gpu::State &current) noexcept {
     if (!owner())
       return false;

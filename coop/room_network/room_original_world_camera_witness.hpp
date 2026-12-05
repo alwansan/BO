@@ -79,11 +79,18 @@ ReadCurrentOriginalWorldCameraFrame(OriginalWorldCameraFrame &out) noexcept {
       OriginalWorldCameraSource().Invalidate();
       return false;
     }
-    if (!OriginalCameraSpan(renderer, 0xD594) ||
-        kernel::R32(renderer + 0xD590) != renderer + 0xD450)
+    if (!OriginalCameraSpan(renderer, 0xD594))
       return false;
-    return OriginalWorldCameraSource().Read(
-        {world, renderer, kernel::R32(renderer + 0xD4A8)}, d3d::State(), out);
+    auto &source = OriginalWorldCameraSource();
+    const OriginalCameraIdentity id{world, renderer,
+                                    kernel::R32(renderer + 0xD4A8)};
+    if (source.RetireChangedIdentity(id)) {
+      OriginalWorldCameraAvailable().store(false);
+      return false;
+    }
+    if (kernel::R32(renderer + 0xD590) != renderer + 0xD450)
+      return false;
+    return source.Read(id, d3d::State(), out);
   } catch (...) {
     return false;
   }

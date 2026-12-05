@@ -1,4 +1,46 @@
 {
+  "work68ChatObservedCameraIdentityRetire": {
+    "date": "2026-12-06",
+    "base": "a620c5fc08b295fe0e755e76c37ffe001f5d04a4",
+    "previousValidation": {
+      "warp": 47580685707,
+      "warpJob": 145864182460,
+      "preflight": 47580685730,
+      "preflightJob": 145864182188,
+      "androidSource": 47580685727,
+      "parallel": 47580685799,
+      "udp": 47580685830,
+      "all": "success",
+      "markers": [
+        "PEER_PROJECTED_DEPTH_WARP_READBACK_PASS",
+        "MOD_HUMAN_PROJECTED_DEPTH_ORDER_PASS"
+      ],
+      "colorComparisons": 34,
+      "fencedLeases": 15
+    },
+    "scope": "Mod-owned camera capture lifetime on observed readable identity change only, not original object lifetime, new engine hooks, or readiness.",
+    "source": [
+      "coop/room_network/room_original_world_camera_frame.hpp:92-112",
+      "coop/room_network/room_original_world_camera_witness.hpp:74-86",
+      "portingpete/Black-2006-Recomp@b2512fafd3e181e4febfb298f297245b845ef628 src/recomp_manual.c:1113-1124,2481-2491"
+    ],
+    "finding": "Identity mismatch rejected one read without retiring the capture; old numeric identity could be read again without a fresh camera begin. Source-derived, no observed original Android defect.",
+    "change": "RetireChangedIdentity on capture owner, under existing SDK lock, after readable running world and renderer identity; clear availability. Preserve existing active camera and exact state comparisons, including temporary matrix drift recovery with unchanged identity. May suppress markers until next begin; no original end hook or lifetime inference.",
+    "test": "Synthetic NativeWitness normal identity observation round: world, renderer, RW camera change and return; no accepted old capture until fresh begin with larger serial. Preserve same-identity matrix restoration and original memory equality. ORIGINAL_CAMERA_OBSERVED_IDENTITY_RETIRE_PASS.",
+    "blocker": "Pinned PC documents world render begin/end, but Android end-call ABI and reachability remain unproven. No full original lifecycle/physical actor proof. No allocator re-audit.",
+    "validation": "Not compiled locally; CI pending.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-probe.yml",
+      "black-coop-mod-render-lab.yml"
+    ],
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify actual CI and marker, then independent source evidence toward original gameplay; avoid repeating depth and camera identity fixtures."
+  },
   "work68ChatProjectedPeerDepthOrder": {
     "date": "2026-12-06",
     "base": "09b974bbfbae786a1428257691d5f38a1ce43301",

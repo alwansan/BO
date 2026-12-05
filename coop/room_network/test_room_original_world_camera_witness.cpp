@@ -35,6 +35,12 @@ int main() {
   s.viewport = {0, 0, 640, 480, 0, 1};
   s.transforms[2] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
   s.transforms[3] = s.transforms[2];
+  // Independently readable alternative source identities in the fixture.
+  constexpr uint32_t otherWorld = 0x20000, otherRenderer = 0x50000;
+  kernel::W32(otherWorld + 0x5AE0, 0x1C);
+  kernel::W32(otherWorld + 0x5AE4, 0x1D);
+  kernel::W32(otherRenderer + 0xD4A8, rw);
+  kernel::W32(otherRenderer + 0xD590, otherRenderer + 0xD450);
   const auto originalMemory = memory;
   ObserveOriginalWorldCameraAfterBegin(rw, 1);
   assert(OriginalWorldCameraAvailable().load());
@@ -71,6 +77,26 @@ int main() {
   s.transforms[3][12] = 1;
   assert(!ReadCurrentOriginalWorldCameraFrame(frame));
   s.transforms[3][12] = 0;
+  // A temporary numerical SDK-state mismatch with the same identity keeps
+  // the previous semantics: restoration alone is not an identity change.
+  assert(ReadCurrentOriginalWorldCameraFrame(frame));
+  // A different original world/renderer/RW camera observed on this thread
+  // retires the captured begin even if the old root later reappears.
+  auto changedIdentity = [&](uint32_t field, uint32_t oldValue, uint32_t newValue) {
+    const auto previousSerial = frame.serial;
+    kernel::W32(field, newValue);
+    assert(!ReadCurrentOriginalWorldCameraFrame(frame));
+    assert(!OriginalWorldCameraAvailable().load());
+    kernel::W32(field, oldValue);
+    assert(!ReadCurrentOriginalWorldCameraFrame(frame));
+    ObserveOriginalWorldCameraAfterBegin(rw, 1);
+    assert(ReadCurrentOriginalWorldCameraFrame(frame));
+    assert(frame.serial > previousSerial);
+  };
+  changedIdentity(0x2D45D4, world, otherWorld);
+  changedIdentity(0x2D67F4, renderer, otherRenderer);
+  changedIdentity(renderer + 0xD4A8, rw, rw + 4);
+  std::cout << "ORIGINAL_CAMERA_OBSERVED_IDENTITY_RETIRE_PASS: world, renderer, RW changes require fresh begin; SYNTHETIC SOURCE ONLY\n";
   ObserveOriginalWorldCameraAfterBegin(rw + 4, 1);
   assert(!ReadCurrentOriginalWorldCameraFrame(frame));
   assert(memory == originalMemory);

@@ -1,3 +1,15 @@
+## Chat Work68 — منع عودة لقطة كاميرا قديمة بعد تغيّر هوية مرصود، 2026-12-06
+
+على `a620c5fc08b295fe0e755e76c37ffe001f5d04a4` اكتملت CI 5/5: WARP47580685707/job145864182460 أثبت PEER_PROJECTED_DEPTH_WARP_READBACK_PASS، 34 مقارنة لون و15 تخصيص/تحرير، ولونا peer2 وpeer3 متطابقان عند عكس الإسقاط. preflight47580685730/job145864182188 أثبت MOD_HUMAN_PROJECTED_DEPTH_ORDER_PASS؛ Android source47580685727 وparallel47580685799 وUDP47580685830 ناجحة. لا إعادة لتمرين العمق.
+
+فجوة مستقلة في عمر لقطة الكاميرا: room_original_world_camera_frame.hpp:92–112 يرفض اختلاف world/renderer/rwCamera عند القراءة لكنه يحتفظ باللقطة؛ room_original_world_camera_witness.hpp:74–86 يبطلها عند خروج العالم من running فقط، فإذا شوهدت هوية أخرى صالحة للقراءة ثم عادت الأرقام السابقة قد يقبل begin سابقًا دون begin جديد. لا عطل حي مثبت. أضيف RetireChangedIdentity على خيط المالك وتحت قفل SDK، ويستعمله المستهلك بعد قراءة الهوية الأصلية (world running وrenderer span)، ويصفر available عند اختلافها المرصود. يبقى فحص active camera والمصفوفات/targets/viewport/scissors ورفض الخيط الآخر؛ اختلاف مصفوفة مؤقت مع الهوية نفسها لا يغيّر السلوك. لا زيادة صلاحية أو تعديل أصل أو رفع GPU أو بوابة READY/COMMIT. قد ينخفض توفر العرض إلى أن يأتي begin جديد.
+
+اختبار NativeWitness بذاكرة اصطناعية: كل من world وrenderer وRW ينتقل إلى هوية أخرى مقروءة ثم تعود القيمة القديمة؛ رفض القراءة يستمر حتى begin جديدة وserial أكبر. حفظ قبول استعادة المصفوفة مع الهوية نفسها، وفحص تطابق الذاكرة الأصلية الاصطناعية. العلامة ORIGINAL_CAMERA_OBSERVED_IDENTITY_RETIRE_PASS. لا إثبات كامل lifecycle أو إعادة استعمال العنوان دون حدث مرصود. لم يُجمع محليًا.
+
+دليل مستقل على حدود المصدر: [مرجع PC المثبت src/recomp_manual.c:1113–1124](https://github.com/portingpete/Black-2006-Recomp/blob/b2512fafd3e181e4febfb298f297245b845ef628/src/recomp_manual.c#L1113-L1124) يصف 1EE820 كمسار رسم العالم وله begin/end؛ [2481–2491](https://github.com/portingpete/Black-2006-Recomp/blob/b2512fafd3e181e4febfb298f297245b845ef628/src/recomp_manual.c#L2481-L2491) يضع الرسم الإضافي بعد grid الأصلي. لا دليل جديد على ABI/وصول نهاية الكاميرا في Android المثبت؛ لذلك لم نضف hook نهاية ولم نفترض أن الهوية المتساوية تكفي لعمر حقيقي. لم نعد تدقيق المخصص. المشغلات المدققة بلا تغيير منذ 6e8f985؛ متوقع preflight وAndroid source units وparallel وUDP وWARP بسبب ترويسة الكاميرا المشتركة، لا dispatch يدوي أو مختبر Android/أصول/مفاتيح. الهاتفان NOT_READY. التالي تحقق CI والعلامة، ثم لا تعِد العمق أو الهوية دون دليل lifecycle أصلي جديد.
+
+---
+
 ## Chat Work68 — ترتيب المجسمات المؤقتة حسب العمق المرئي، 2026-12-06
 
 على `09b974bbfbae786a1428257691d5f38a1ce43301` اكتملت CI 4/4: TLS47579718979/job145861152243 أثبت HOST_PRESENTATION_PUBLISHED_TICK_PASS؛ preflight47579718948 وAndroid platform47579718931 وUDP47579718911 ناجحة. لا إعادة لفحص اللقطة أو المخصص.
