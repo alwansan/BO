@@ -16,6 +16,7 @@ public final class RoomTls {
     private RoomTls() {}
     private static final AtomicInteger THREAD_ID=new AtomicInteger();
     private static final SecureRandom RANDOM=new SecureRandom();
+    static final long INPUT_FRESH_MS=250L;
     private static long now(){return System.nanoTime()/1_000_000L;}
     private static byte[] nonce(){byte[] b=new byte[16];RANDOM.nextBytes(b);return b;}
     // Fixed, non-sensitive event codes ONLY; no peer/user/network/secret data.
@@ -103,8 +104,11 @@ public final class RoomTls {
             public final int peerId; // authenticated socket's raw wire ID
             public final int playerSlot; // story roster ordinal 2..4
             public final RoomHumanInputWire.Input value;
-            private TrustedInput(int wireId,int slot,RoomHumanInputWire.Input value){
+            // Host monotonic receive time, not a guest-supplied timestamp.
+            final long receivedAtMs;
+            private TrustedInput(int wireId,int slot,RoomHumanInputWire.Input value,long receivedAtMs){
                 peerId=wireId;playerSlot=slot;this.value=value;
+                this.receivedAtMs=receivedAtMs;
             }
         }
         public static final class TrustedEye {
@@ -253,9 +257,9 @@ public final class RoomTls {
                     RoomHumanInputWire.Input input=peer.latestInput;
                     peer.latestInput=null;
                     if(input!=null&&!peer.dead.get()&&input.matches(story)&&
-                       at>=peer.latestInputAt&&at-peer.latestInputAt<=250&&
+                       at>=peer.latestInputAt&&at-peer.latestInputAt<=INPUT_FRESH_MS&&
                        storySlots.containsKey(peer.id))
-                        result.add(new TrustedInput(peer.id,storySlots.get(peer.id),input));
+                        result.add(new TrustedInput(peer.id,storySlots.get(peer.id),input,peer.latestInputAt));
                 }
                 return result;
             }

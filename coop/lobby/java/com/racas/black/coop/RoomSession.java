@@ -470,7 +470,7 @@ public final class RoomSession implements AutoCloseable {
                                 event("ORIGINAL_HOST_GUEST_FEET_RECONCILED_VISUAL_VALUES_ONLY");
                             }
                         }
-                        avatars.addAll(hostHumanPoses.remotePoses(exact));
+                        avatars.addAll(hostHumanPoses.remotePoses(exact,System.nanoTime()/1_000_000L));
                     }
                     avatars.sort((a,b)->Integer.compare(a.playerId,b.playerId));
                     int tick=++hostEyeWorldTick;
@@ -593,7 +593,7 @@ public final class RoomSession implements AutoCloseable {
                     final long now=System.nanoTime();
                     for(RoomTls.Server.TrustedInput sample:accepted)
                         hostHumanPoses.acceptAuthenticated(exact,sample.playerSlot,
-                                                           sample.value,now);
+                                                           sample.value,now,sample.receivedAtMs);
                 }
             }
             return accepted;

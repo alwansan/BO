@@ -24,7 +24,7 @@ final class RoomHostHumanKinematics {
 
     private static final class Slot {
         int x,y,z,yaw,flags,sequence;
-        long lastInputNs,lastSourceNs;
+        long lastInputNs,lastSourceNs,lastInputReceivedAtMs;
         int lastSourceSeq;
         boolean sourceActive;
     }
@@ -78,7 +78,7 @@ final class RoomHostHumanKinematics {
      * and host's current committed ticket. No value affects game RAM.
      */
     boolean acceptAuthenticated(RoomStoryWire.Ticket source,int peer,
-                                RoomHumanInputWire.Input input,long nowNs){
+                                RoomHumanInputWire.Input input,long nowNs,long receivedAtMs){
         if(!sameOwner()||!seeded||!scope(source)||peer<2||peer>4||
            !ticket.includes(peer)||input==null||!input.matches(ticket)||
            nowNs<=0)return false;
@@ -104,6 +104,7 @@ final class RoomHostHumanKinematics {
         // original weapon physics, NPC AI or quest state.
         p.flags=(input.fire?1:0)|(input.jump?2:0);
         p.sequence=input.sequence;p.lastInputNs=nowNs;
+        p.lastInputReceivedAtMs=receivedAtMs;
         return true;
     }
     /**
@@ -138,15 +139,22 @@ final class RoomHostHumanKinematics {
         p.sourceActive=true;
         return true;
     }
-    List<RoomWorldSnapshotWire.Avatar> remotePoses(RoomStoryWire.Ticket current)
+    List<RoomWorldSnapshotWire.Avatar> remotePoses(RoomStoryWire.Ticket current,long nowMs)
         throws IOException {
         if(!sameOwner()||!seeded||!scope(current))
             return java.util.Collections.emptyList();
         List<RoomWorldSnapshotWire.Avatar> avatars=new ArrayList<>(3);
         for(int id=2;id<=4;id++){
             Slot p=slots[id];
-            if(p!=null)avatars.add(new RoomWorldSnapshotWire.Avatar(
-                id,p.x,p.y,p.z,p.yaw,p.flags));
+            if(p!=null){
+                // Retain the last pose and heading, but do not republish stale
+                // momentary controls with a new host world tick. Drain time and
+                // subsequent eye/feet observations cannot refresh input age.
+                final boolean fresh=p.sequence>0&&nowMs>=p.lastInputReceivedAtMs&&
+                    nowMs-p.lastInputReceivedAtMs<=RoomTls.INPUT_FRESH_MS;
+                avatars.add(new RoomWorldSnapshotWire.Avatar(
+                    id,p.x,p.y,p.z,p.yaw,fresh?p.flags:0));
+            }
         }
         return avatars;
     }

@@ -1,4 +1,30 @@
 {
+  "work68ChatTransientControlsReceiveAge": {
+    "date": "2026-12-06",
+    "base": "a84e45aa3ef66830f25639e175e86921ddd6fe57",
+    "previousValidation": {
+      "all": "success",
+      "preflight": 47583332893,
+      "preflightJob": 145872572893,
+      "androidSource": 47583332875,
+      "parallel": 47583332894,
+      "udp": 47583332963,
+      "marker": "ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS"
+    },
+    "scope": "Host value-only world snapshots: expire fire/jump independently per human at new publication using existing 250 ms TLS receive age. Retain pose, heading, movement rules, ticket and prior immutable tick. No original actor, shot, jump, or world application.",
+    "source": [
+      "coop/lobby/java/com/racas/black/coop/RoomTls.java:246-260,569",
+      "coop/lobby/java/com/racas/black/coop/RoomHostHumanKinematics.java:80-107,141-151",
+      "coop/lobby/java/com/racas/black/coop/RoomSession.java:449-481,584-599"
+    ],
+    "change": "Carry host-side monotonic receive timestamp from existing TrustedInput to each accepted slot. At next publication emit neutral flags if past same 250ms limit; drain time and eye/feet updates do not renew it. No wire format, freshness of existing immutable snapshots, pose, READY/COMMIT or native changes. Flags are intent only; no actual firing/jumping inferred.",
+    "test": "RoomHostHumanKinematicsTest deterministic delayed drain, 250/251ms boundary, distinct peer expiries, preserved pose/yaw, replay and original eye/feet nonrenewal, fresh input and new ticket. HOST_TRANSIENT_CONTROLS_RECEIVE_AGE_PASS expected; not executed locally.",
+    "validation": "Pending new push CI; previous four completed success.",
+    "workflowAudit": "No workflow changes since 6e8f985; relevant normal preflight, real TLS, Android synthetic TLS and UDP only; no private workflow dispatch.",
+    "sharedGameplayVerified": false,
+    "privateRuntimeDispatched": false,
+    "next": "Verify new head CI/marker, then seek independent positive original body/world evidence; do not repeat expired-control fixture or claim phone acceptance."
+  },
   "work68ChatLaunchAttemptRetiresGuestMatch": {
     "date": "2026-12-06",
     "base": "f715fd191c8a2356650f80a5e9ff087fca97a534",
