@@ -1565,4 +1565,90 @@ function checkImageArchiveNegatives(r){
 const imageRecord=JSON.parse(readFileSync(new URL("./evidence/47581620267.json",import.meta.url),"utf8"));
 const imageArchive=verifyImageArchive(imageRecord);
 const imageNegatives=checkImageArchiveNegatives(imageRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives}},null,2));
+// Batch 25: preserve actual short EOF rejection and fresh connection state.
+function verifyStreamArchive(r){
+  const req=(ok,why)=>{if(!ok)throw Error("STREAM: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&eq(Object.keys(v).sort(),[...ks].sort());
+  const all=(v,ks,value)=>ks.every(k=>v?.[k]===value);
+  req(r?.run===47583437171&&r.job===145872905908&&r.sourceRevision==="38d474949aa1d7e934335dbcafda1347ea501754"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_loopback_tcp_stream","archive identity");
+  req(all(a,["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","wlanVerified","crossDeviceVerified","tlsVerified","gameProtocolTested","rawPayloadRetained","socketAddressesRetained","packetBoundariesMeasured"],false),"scope");
+  req(all(a,["syntheticApkBuilt","syntheticApkInstalled","loopbackTcpFramingVerified","truncatedRequestRejected","freshConnectionVerified","appResultObserved","probeCompleted"],true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="loopback_tcp_short_eof_rejected_fresh_connection_verified","result summary");
+  req(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&all(a.libpulseRepair,["attempted","installAttempted","verified"],true)&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  req(t?.negativeControlsRejected===91&&all(t,["oracleSelfTestPassed","exactShortEofRequired","truncatedStateUnchangedRequired","freshConnectionRequired","independentDigestsRequired","loopbackAndHalfCloseRequired","partialNotPromoted"],true),"stream self-test");
+  req(all(s,["inventoryOraclePassed","noBundledRetry","incompletePackageRejected","missingPackageFailureStops","initialDataLayoutOraclePassed","missingOrAmbiguousDataRejected"],true)&&s.rawSdkOutputRetained===false,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=v=>Array.isArray(v)&&v.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&eq(v.revision,rev)&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  req(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===83&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  req(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,[2,0,0],true,null)&&present(fin[platform],[2,0,0],true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,[35,0,0],null,null)&&present(fin[tools],[35,0,0],null,null),"existing SDK packages");
+  const x=p[image];
+  req(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,[9,0,0],null,"official_empty_data_marker")&&present(fin[image],[9,0,0],null,"official_empty_data_marker"),"system image admission");
+  req(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application,flags=["identityVerified","internetPermission","listenerLoopbackVerified","listenerClosed","workerTerminated"];
+  req(keys(app,[...flags,"outcome","connections","finalGeneration","acceptedCount"])&&app.outcome==="pass"&&all(app,flags,true),"app identity and cleanup");
+  req(app.finalGeneration===3&&app.acceptedCount===2,"final state");
+  const rows=app.connections;
+  req(Array.isArray(rows)&&rows.length===3,"connection inventory");
+  const rf=["serverEndpointVerified","headerVerified","serverEof","requestPrefixVerified","serverOutputShutdown","serverClosed","clientEndpointVerified","clientOutputShutdown","clientEof","clientResponseVerified","clientClosed"];
+  const states=["generation","beforeGeneration","beforeAccepted","afterGeneration","afterAccepted"];
+  const counts=["serverReadBytes","serverResponseBytes","clientWriteBytes","clientWriteCalls","clientReadBytes"];
+  const df=["serverRequestSha256","serverResponseSha256","clientRequestSha256","clientResponseSha256"];
+  const expected=[
+    {state:[1,0,0,1,1],count:[64,64,64,3,64],request:"deb8f6a0f96af0ded99a42c0e71bd8f7fb937069e3a2546a64700aeb98fb97d6",response:"1e7c907cbb86cbed2e647c0eeecddf8b4355e211b592952a3b67945d2865a32a"},
+    {state:[2,1,1,1,1],count:[23,0,23,2,0],request:"a735672b22883d0216c9c786a62f0e874ac9a8c7116a5b7487cdb21decc79fc9",response:"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+    {state:[3,1,1,3,2],count:[64,64,64,3,64],request:"af8b2ad377a16d61cda527bf9fe4ec2f2e171f8bb79d2c17929598958eecc446",response:"bb1d9bf2718d996cebaa332b9c322ea399f0f85e97f769075032cc5b999af61c"}
+  ];
+  for(let i=0;i<3;i++){
+    const e=rows[i],v=expected[i];
+    req(keys(e,[...rf,...states,...counts,...df,"accepted"])&&all(e,rf,true),"connection endpoint EOF and retirement");
+    req(eq(states.map(k=>e[k]),v.state)&&e.accepted===(i!==1),"connection state transition");
+    req(eq(counts.map(k=>e[k]),v.count),"connection byte accounting");
+    req(eq(df.map(k=>e[k]),[v.request,v.response,v.request,v.response]),"payload digests");
+  }
+  return {archivedRecordsChecked:1,run:r.run,serialConnections:3,completeRequestsAccepted:2,truncatedRequestsRejected:1,requestPayloadBytes:151,responsePayloadBytes:128,truncatedRequestBytes:23,truncatedResponseBytes:0,rejectedStateUnchanged:true,finalGeneration:3,finalAcceptedCount:2,clientServerEofObservations:6,explicitSocketCloses:6,workerAndListenerRetired:true,crossDeviceVerified:false,wlanVerified:false,tlsVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkStreamArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],["archive identity",x=>x.aggregate.sourceRevision="wrong"],["archive identity",x=>x.aggregate.run="0"],
+    ...["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","wlanVerified","crossDeviceVerified","tlsVerified","gameProtocolTested","rawPayloadRetained","socketAddressesRetained","packetBoundariesMeasured"].map(k=>["scope",x=>x.aggregate[k]=true]),
+    ...["syntheticApkBuilt","syntheticApkInstalled","loopbackTcpFramingVerified","truncatedRequestRejected","freshConnectionVerified","appResultObserved","probeCompleted"].map(k=>["result summary",x=>x.aggregate[k]=false]),
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],["result summary",x=>x.aggregate.failureStage="tcp_stream"],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],["runtime identity",x=>x.aggregate.accelerationUsable=false],
+    ["stream self-test",x=>x.oracleSelfTest.negativeControlsRejected=90],
+    ...["oracleSelfTestPassed","exactShortEofRequired","truncatedStateUnchangedRequired","freshConnectionRequired","independentDigestsRequired","loopbackAndHalfCloseRequired","partialNotPromoted"].map(k=>["stream self-test",x=>x.oracleSelfTest[k]=false]),
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ...["identityVerified","internetPermission","listenerLoopbackVerified","listenerClosed","workerTerminated"].map(k=>["app identity and cleanup",x=>x.aggregate.application[k]=false]),
+    ["app identity and cleanup",x=>x.aggregate.application.outcome="incomplete"],
+    ["final state",x=>x.aggregate.application.finalGeneration=2],["final state",x=>x.aggregate.application.acceptedCount=3],
+    ["connection inventory",x=>x.aggregate.application.connections.pop()],["connection inventory",x=>x.aggregate.application.connections.push(x.aggregate.application.connections[2])],
+    ["connection state transition",x=>x.aggregate.application.connections.reverse()]
+  ];
+  for(let i=0;i<3;i++){
+    for(const k of ["serverEndpointVerified","headerVerified","serverEof","requestPrefixVerified","serverOutputShutdown","serverClosed","clientEndpointVerified","clientOutputShutdown","clientEof","clientResponseVerified","clientClosed"])cases.push(["connection endpoint EOF and retirement",x=>x.aggregate.application.connections[i][k]=false]);
+    cases.push(["connection endpoint EOF and retirement",x=>x.aggregate.application.connections[i].rawPayload=[]]);
+    for(const k of ["generation","beforeGeneration","beforeAccepted","afterGeneration","afterAccepted"])cases.push(["connection state transition",x=>x.aggregate.application.connections[i][k]++]);
+    cases.push(["connection state transition",x=>x.aggregate.application.connections[i].accepted=!x.aggregate.application.connections[i].accepted]);
+    for(const k of ["serverReadBytes","serverResponseBytes","clientWriteBytes","clientWriteCalls","clientReadBytes"])cases.push(["connection byte accounting",x=>x.aggregate.application.connections[i][k]++]);
+    for(const k of ["serverRequestSha256","serverResponseSha256","clientRequestSha256","clientResponseSha256"])cases.push(["payload digests",x=>x.aggregate.application.connections[i][k]="0".repeat(64)]);
+  }
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;
+    try{verifyStreamArchive(copy)}catch(e){err=e}
+    if(err?.message!=="STREAM: "+why)throw Error("STREAM mutation did not reject: "+why+" / "+err?.message);
+    rejected++;
+  }
+  return rejected;
+}
+
+const streamRecord=JSON.parse(readFileSync(new URL("./evidence/47583437171.json",import.meta.url),"utf8"));
+const streamArchive=verifyStreamArchive(streamRecord);
+const streamNegatives=checkStreamArchiveNegatives(streamRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives}},null,2));
