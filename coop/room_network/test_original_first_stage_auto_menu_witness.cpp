@@ -14,8 +14,8 @@ std::vector<uint8_t> memory(0x400000u, 0);
 std::array<int32_t, 8> plan{23, 0, 1, 17, 0, 19, 1, 3};
 std::vector<int32_t> events;
 uint64_t now = 1000;
-unsigned polls = 0;
-int activity, cls, planMethod, eventMethod, array;
+unsigned polls = 0, preparedPolls = 0;
+int activity, cls, planMethod, preparedMethod, eventMethod, array;
 int refs = 0;
 
 template <class T>
@@ -43,13 +43,19 @@ struct JNIEnv {
             assert(std::string_view(signature) == "()[I");
             return &fixture::planMethod;
         }
+        if (std::string_view(name) == "coopPollGuestPreparedStoryFromOriginalFrontend") {
+            assert(std::string_view(signature) == "()[I");
+            return &fixture::preparedMethod;
+        }
         assert(std::string_view(name) == "coopRecordWorldTick");
         assert(std::string_view(signature) == "(I)V");
         return &fixture::eventMethod;
     }
     jobject CallObjectMethod(jobject obj, jmethodID method) {
-        assert(obj == &fixture::activity && method == &fixture::planMethod);
-        ++fixture::polls;
+        assert(obj == &fixture::activity);
+        assert(method == &fixture::planMethod || method == &fixture::preparedMethod);
+        if (method == &fixture::planMethod) ++fixture::polls;
+        else ++fixture::preparedPolls;
         ++fixture::refs;
         return &fixture::array;
     }
@@ -91,6 +97,7 @@ template <class T> T G(uint32_t at) {
     return value;
 }
 uint32_t R32(uint32_t at) { return G<uint32_t>(at); }
+uint16_t R16(uint32_t at) { return G<uint16_t>(at); }
 void W32(uint32_t at, uint32_t value) {
     fixture::put(fixture::memory, at, value);
 }
@@ -109,9 +116,80 @@ bool IsCommitted(uint32_t page) {
 // exact pinned upstream source, and the witness is the actual staged header.
 #include "coop/room_original_first_stage_auto_menu_witness.hpp"
 
+// The source launch/stream observers share the real stage resource contract.
+// LOGR is an external logging boundary only; never print raw fixture memory.
+template<class... Args> void LOGR(const char*, Args...) {}
+#include "coop/room_original_launch_difficulty_witness.hpp"
+#include "coop/room_original_streaming_stage_witness.hpp"
+
+static void CheckLaunchStream() {
+    using namespace blackcoop;
+    constexpr uint32_t game = 0x10000u;
+    fixture::plan[6] = 2;
+    kernel::W32(layout::kGame, game);
+    kernel::W32(game + 0x2014Cu, 1u); // Normal, not mission identity.
+    fixture::put(fixture::memory, game + 0x2020Cu, uint8_t{0});
+    fixture::put(fixture::memory, game + 0x2020Eu, uint8_t{1});
+    const auto unchanged = fixture::memory;
+
+    // Ordinary guest PREPARE from the actual staged frontend observer.
+    // Its inputs are entirely synthetic; no live TLS credentials or loader.
+    ObserveOriginalGuestPreparedStoryFrontend();
+    assert(fixture::preparedPolls == 1 && fixture::refs == 0);
+    assert((fixture::events == std::vector<int32_t>{76}));
+    fixture::now += 150u;
+
+    // Natural original launch and stream entry are separate callbacks.
+    ObserveMissionLaunchCandidate();
+    const uint32_t episode = ObserveOriginalLaunchDifficulty();
+    assert(episode && g_originalStageFileOpen.ActiveEpisode() == episode);
+    assert(g_originalStreamingStageHints.ForCorrelatedEpisode(episode).episode == 0);
+    assert(g_originalMissionFieldHints.ForCorrelatedEpisode(episode).episode == 0);
+    OriginalStageResource resource{};
+    // This is a synthetic open-result record, never an actual file operation.
+    constexpr auto first = R"(D:\LEVELS\LEVEL_00\LEVELDAT.BIN)";
+    constexpr auto second = R"(D:\LEVELS\LEVEL_00\UNIT_01.BIN)";
+    assert(!g_originalStageFileOpen.ObserveSuccessfulOpen(first, resource));
+    assert(!g_originalStageFileOpen.ResourcePairForEpisode(episode).generation);
+    ObserveOriginalLaunchReturn(episode);
+    assert(g_originalMissionFieldHints.ForCorrelatedEpisode(episode).episode == episode);
+    assert((fixture::events == std::vector<int32_t>{76, 3, 21}));
+
+    fixture::now += 150u;
+    ObserveOriginalStreamingStageEntry();
+    const auto stage = g_originalStreamingStageHints.ForCorrelatedEpisode(episode);
+    assert(stage.episode == episode && stage.level == 0 && stage.stage == 1);
+    assert((fixture::events == std::vector<int32_t>{76, 3, 21, 78}));
+    assert(!g_originalStageFileOpen.ResourcePairForEpisode(episode).generation);
+
+    // Accepted opens come only after the original stream callback arms
+    // collection. One file is insufficient; the exact pair is observable.
+    assert(g_originalStageFileOpen.ObserveSuccessfulOpen(first, resource));
+    assert(!g_originalStageFileOpen.ResourcePairForEpisode(episode).generation);
+    assert(g_originalStageFileOpen.ObserveSuccessfulOpen(second, resource));
+    const auto pair = g_originalStageFileOpen.ResourcePairForEpisode(episode);
+    assert(pair.generation && pair.fresh);
+    // The first selected stage is retained; repeated stream observation
+    // does not publish another match or replace the accepted resource pair.
+    ObserveOriginalStreamingStageEntry();
+    const auto retained = g_originalStageFileOpen.ResourcePairForEpisode(episode);
+    assert(retained.generation == pair.generation && retained.fresh);
+    assert((fixture::events == std::vector<int32_t>{76, 3, 21, 78}));
+    OriginalGuestLaunchMatchKey key{};
+    assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
+    assert(fixture::refs == 0 && fixture::memory == unchanged);
+    std::cout << "ORIGINAL_LAUNCH_STREAM_WITNESS_PASS: natural callback fixture, "
+                 "resource collection after stream only, first source match, "
+                 "NO_READY_OR_ORIGINAL_ENGINE\n";
+}
+
 int main(int argc, char** argv) {
     assert(argc == 2);
     const std::string_view role = argv[1];
+    if (role == "launch-stream") {
+        CheckLaunchStream();
+        return 0;
+    }
     assert(role == "host" || role == "guest");
     fixture::plan[6] = role == "host" ? 1 : 2;
     constexpr uint32_t game = 0x10000u, ui = 0x50000u;

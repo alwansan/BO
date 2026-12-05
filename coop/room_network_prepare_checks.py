@@ -19,11 +19,18 @@ class RoomNetPrepareTests(unittest.TestCase):
             layout=root/'src/game/layout.h'
             shutil.copy2(upstream/'src/game/layout.h', layout)
             self.assertEqual(layout.read_bytes(), (upstream/'src/game/layout.h').read_bytes())
+            # Same resource contract installed by prepare_stage_resource_watch.
+            resource_header=root/'src/kernel/coop_stage_resource_contract.hpp'
+            resource_header.parent.mkdir(parents=True, exist_ok=True)
+            resource_source=pathlib.Path(__file__).resolve().parent/'stage_resources/level_file_open_contract.hpp'
+            shutil.copy2(resource_source, resource_header)
+            self.assertEqual(resource_header.read_bytes(), resource_source.read_bytes())
             stubs=root/'synthetic-runtime'
             # The fixture C++ TU declares the narrow runtime shim before
             # including the real headers. Do not copy/mock the layout itself.
             for name in ('jni.h', 'SDL3/SDL.h', 'SDL3/SDL_system.h',
-                         'kernel/kernel.h', 'kernel/memory.h', 'xdk/hle.h'):
+                         'kernel/kernel.h', 'kernel/memory.h', 'xdk/hle.h',
+                         'core/log.h'):
                 header=stubs/name
                 header.parent.mkdir(parents=True, exist_ok=True)
                 header.write_text('#pragma once\n')
@@ -39,12 +46,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             env=dict(os.environ, ASAN_OPTIONS='detect_leaks=1:halt_on_error=1',
                      UBSAN_OPTIONS='halt_on_error=1')
             # Separate processes intentionally have independent static menu gates.
-            for role in ('host', 'guest'):
+            for role, marker in (
+                    ('host', 'ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=host'),
+                    ('guest', 'ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=guest'),
+                    ('launch-stream', 'ORIGINAL_LAUNCH_STREAM_WITNESS_PASS')):
                 result=subprocess.run([str(binary), role], env=env,
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
-                self.assertIn('ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role='+role,
-                              result.stdout)
+                self.assertIn(marker, result.stdout)
                 print(result.stdout, end='', flush=True)
 
     def test_original_skip_video_crlf_diagnostic_contract(self):

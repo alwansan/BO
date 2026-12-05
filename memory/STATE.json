@@ -1,4 +1,40 @@
 {
+  "work68ChatActualLaunchStreamWitness": {
+    "date": "2026-12-05",
+    "base": "4ae535f0eb27a350aa687b5be52c4f7b89fcaf36",
+    "scope": "Independent actual staged launch/stream witness integration, ordinary positive guest path with fixture data; no original engine or private input",
+    "source": [
+      "coop/prepare_room_network.py:744-770",
+      "coop/room_network/room_original_launch_difficulty_witness.hpp",
+      "coop/room_network/room_original_streaming_stage_witness.hpp",
+      "coop/room_network/room_original_guest_prepared_story_witness.hpp",
+      "coop/stage_resources/level_file_open_contract.hpp"
+    ],
+    "test": "coop/room_network/test_original_first_stage_auto_menu_witness.cpp",
+    "testBlob": "d08b93c5a1aa159d374c0edcd1dadef415e2c17b",
+    "runnerBlob": "27fed3bce1a7e6858309ae3aaedb159f9e49bbec",
+    "checks": [
+      "third independent fixture process, existing staged headers and exact resource contract",
+      "positive guest frontend PREPARE observation, ordinary launch attempt and original launch return source correlation",
+      "resource collection unarmed after launch; first real stream observer arms it and correlates stage identity; one synthetic resource success insufficient, accepted pair after second",
+      "repeat stream preserves first correlation and pair; guest key not qualified; exact diagnostic sequence and unchanged synthetic memory, no READY or original engine"
+    ],
+    "marker": "ORIGINAL_LAUNCH_STREAM_WITNESS_PASS",
+    "validation": "new fixture not compiled or executed locally; clean CI pending",
+    "workflowAudit": "previous 59 trigger audit unchanged; exact same two test paths as prior successful batch, four expected active source/synthetic runs",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-probe.yml"
+    ],
+    "productionChanged": false,
+    "privateInputsAccessed": false,
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "acceptanceChanged": false,
+    "next": "Check exact new marker and four CI outcomes. Do not keep extending menu/launch fixtures once positive source handoff verified; choose independent actionable original scene or reciprocal presentation gap without private dispatch or repeating authority-flaw test. Native ARM64 original runtime and phone acceptance remain unverified."
+  },
   "work68ChatActualFirstStageMenuWitness": {
     "date": "2026-12-05",
     "base": "3dad13311982ce68a230359d9fb65a56c18dc17e",
@@ -19,7 +55,7 @@
       "whole synthetic memory comparison, balanced fixture JNI refs, unchanged context and only diagnostics 92/93"
     ],
     "marker": "ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=host / role=guest",
-    "validation": "new fixture not run locally; clean CI pending",
+    "validation": "4/4 completed success on 4ae535f0eb27a350aa687b5be52c4f7b89fcaf36; source preflight job145797829757 contains both ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=host and role=guest, actual-witness test ok; no original engine",
     "workflowAudit": "unchanged workflow definitions since 6e8f985; reviewed specific top-level source-test path triggers as well as room_network path; owner APK/runtime and visual lab triggers excluded",
     "expectedPushWorkflows": [
       "black-coop-room-network-preflight.yml",
