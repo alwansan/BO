@@ -5,6 +5,7 @@
 // game writes. Never auto prepare the story, READY, COMMIT, or call a loader.
 #pragma once
 #include "coop/room_original_launch_difficulty_contract.hpp"
+#include "coop/room_original_guest_launch_match_witness.hpp"
 #include "coop/room_original_frame_continuity_contract.hpp"
 #include "coop/room_world_tick.hpp"
 #include "kernel/coop_stage_resource_contract.hpp"
@@ -21,6 +22,7 @@ inline uint32_t ObserveOriginalLaunchDifficulty() noexcept{
     // New original launch attempt invalidates all previous observed files.
     // Its epoch is diagnostic only; it NEVER creates a story ticket.
     const uint32_t epoch=g_originalStageFileOpen.BeginOriginalLaunchAttempt();
+    GuestOriginalLaunchMatch().ObserveOriginalLaunchAttempt(epoch);
     const auto diagnostic=g_originalStageFileOpen.ObserveDiagnosticLifecycle(4);
     if(diagnostic.emit)
         LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));

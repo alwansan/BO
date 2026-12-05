@@ -178,6 +178,54 @@ static void CheckLaunchStream() {
     OriginalGuestLaunchMatchKey key{};
     assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
     assert(fixture::refs == 0 && fixture::memory == unchanged);
+
+    // Admit only a synthetic source-correlation chain for the first launch.
+    // The actual staged launch witness must then retire it before streaming
+    // or player updates, even when the next launch has no cached PREPARE.
+    constexpr uint32_t syntheticWorld = 0x20000u;
+    for(int i=1;i<=30;++i)
+        assert(GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(
+                   episode,syntheticWorld,0,1,true)==(i==30?81:0));
+    assert(GuestOriginalLaunchMatch().ReadMatchedKey(key,syntheticWorld));
+    assert(key.originalEpisode==episode);
+    const auto nextPlan=fixture::plan;
+    fixture::plan.fill(0);
+    fixture::now+=150u;
+    ObserveOriginalGuestPreparedStoryFrontend();
+    assert(GuestOriginalLaunchMatch().ReadMatchedKey(key,syntheticWorld));
+    ObserveMissionLaunchCandidate();
+    const uint32_t next=ObserveOriginalLaunchDifficulty();
+    assert(next>episode);
+    assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key,syntheticWorld));
+    assert(!g_originalStreamingStageHints.ForCorrelatedEpisode(next).episode);
+    assert(!g_originalStageFileOpen.ResourcePairForEpisode(episode).generation);
+    // No subsequent eye observation is needed to retire the older key.
+    ObserveOriginalLaunchReturn(next);
+    fixture::now+=150u;
+    ObserveOriginalStreamingStageEntry();
+    for(int i=0;i<30;++i){
+        assert(!GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(
+                    next,syntheticWorld,0,1,true));
+        assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
+    }
+    // A fresh plan for a later genuine launch still admits the usual chain.
+    fixture::plan=nextPlan;
+    ++fixture::plan[0];++fixture::plan[5];
+    fixture::now+=150u;
+    ObserveOriginalGuestPreparedStoryFrontend();
+    ObserveMissionLaunchCandidate();
+    const uint32_t renewed=ObserveOriginalLaunchDifficulty();
+    assert(renewed>next&&!GuestOriginalLaunchMatch().ReadMatchedKey(key));
+    ObserveOriginalLaunchReturn(renewed);
+    ObserveOriginalStreamingStageEntry();
+    for(int i=1;i<=30;++i){
+        assert(GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(
+                   renewed,syntheticWorld,0,1,true)==(i==30?81:0));
+        assert(GuestOriginalLaunchMatch().ReadMatchedKey(key)==(i==30));
+    }
+    assert(key.originalEpisode==renewed&&key.sceneEpoch==uint32_t(fixture::plan[0]));
+    assert(fixture::refs==0&&fixture::memory==unchanged);
+    std::cout << "ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS: actual staged launch witness, no next streaming/eye needed, later independent source chain; SYNTHETIC SOURCE ONLY\n";
     std::cout << "ORIGINAL_LAUNCH_STREAM_WITNESS_PASS: natural callback fixture, "
                  "resource collection after stream only, first source match, "
                  "NO_READY_OR_ORIGINAL_ENGINE\n";

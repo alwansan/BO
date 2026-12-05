@@ -1,3 +1,15 @@
+## Chat Work68 — إبطال مطابقة إطلاق الضيف عند بدء محاولة أصلية جديدة، 2026-12-06
+
+على `f715fd191c8a2356650f80a5e9ff087fca97a534` اكتملت CI 3/3: preflight47582545818/job145870107834 وAndroid synthetic47582545787/job145870107846 أثبتا نجاح اختباري original_part_diagnostics و20/20 parser؛ BO_ARM64_JNI_PASS (JNI AArch64 معزول) وBO_SCENE_GATE_ANDROID_PASS (13-bit synthetic only)، وUDP47582545737 ناجح. لا إعادة للتقرير أو الكاميرا/العمق/المخصص.
+
+فجوة مصدرية مستقلة من المسار المجهز الحقيقي: prepare_room_network.py:749–756 ينفذ ObserveOriginalLaunchDifficulty ثم original مرة واحدة ثم readback. level_file_open_contract.hpp:201–211 يبدأ episode جديدة ويسقط ملفات المصدر القديمة. room_original_guest_launch_match_contract.hpp:34–42,73–95 يبطل مطابقة سابقة عند وصول streaming أو running بحلقة أحدث، لكن streaming witness:33–44 يستدعي المطابقة فقط إذا Fresh PREPARE، ولا استدعاء في launch witness:23. لذا يظل احتمال قراءة key قديمة في الفترة بعد محاولة الإطلاق وقبل مراقب أحدث، حتى إذا لم يصل PREPARE/stream/eye. الاختبار المباشر السابق لنفس gate مع nullptr أثبت العقد فقط وليس هذا المستدعي. لا عطل حي أو تطبيق حدث قديم مثبت.
+
+التغيير: ObserveOriginalLaunchAttempt تحت mutex المطابقة نفسها يقدّم watermark للحلقة الأعلى ويمسح الدليل السابق؛ مستدعى فور BeginOriginalLaunchAttempt في launch witness. لا استدعاء loader جديد أو تغيير ترتيب original، ولا قبول مبكر أو تغيير thresholds/1200ms/30 samples/READY/COMMIT. هذا حد محاولة وليس نجاح إطلاق، وقد يحجب قراءة المطابقة السابقة حتى لو رفض الأصل المحاولة؛ ملفات المورد كانت تُبطل أصلًا عند الحد نفسه. لا إثبات wrap أو teardown غير مرصود أو خيط محرك فعلي.
+
+Regression داخل test_original_first_stage_auto_menu_witness.cpp يستخدم المستدعي الفعلي المجهز وlayout المثبت: chain اصطناعي 30 لربط launch الأول، إزالة PREPARE، launch جديدة تحجب المفتاح قبل أي stream/eye؛ stream دون plan و30 عينة لا تعيد المفتاح، ثم launch ثالثة بخطة جديدة و30 عينة تستعيد مطابقة مستقلة، والذاكرة ومراجع JNI دون تغيير غير متوقع. preflight يطلب ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS إلى جانب علامة stream القديمة. لا أصل/ملفات لعبة/مفاتيح أو مسار خاص/مختبر Android. لم يُجمع محليًا؛ تدقيق المشغلات بلا تعديل منذ 6e8f985؛ متوقع preflight وAndroid source units وparallel وUDP. الهاتفان NOT_READY. التالي تحقق CI، ثم دليل مستقل نحو الأجسام أو العالم الأصلي دون تكرار launch fixture أو تشخيص سابق.
+
+---
+
 ## Chat Work68 — فصل تشخيص حدث الجزء الأصلي عن قبوله في التقرير الثنائي، 2026-12-06
 
 على `99de413e9dfb6c8563ee9627af3fa61e27e8d65c` اكتملت CI 5/5: preflight47581626438/job145867146802 أثبت ORIGINAL_CAMERA_OBSERVED_IDENTITY_RETIRE_PASS وORIGINAL_CAMERA_NATIVE_WITNESS_PASS؛ Android source47581626526 وparallel47581626436 وWARP47581626435 وUDP47581626529 ناجحة. لا إعادة لتدقيق الكاميرا/العمق/المخصص.

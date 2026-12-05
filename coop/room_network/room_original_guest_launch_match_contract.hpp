@@ -27,6 +27,16 @@ public:
     void Reset()noexcept{
         std::lock_guard<std::mutex> guard(mutex_);resetLocked();
     }
+    // The genuine frontend launch-attempt observer already retires the
+    // previous resource episode. Retire its local correlation at that
+    // boundary too, even if no PREPARE, streaming or player callback follows.
+    // This does NOT attest that the original launch succeeded.
+    void ObserveOriginalLaunchAttempt(uint32_t episode)noexcept{
+        std::lock_guard<std::mutex> guard(mutex_);
+        if(episode>sourceEpisode_){
+            resetLocked();sourceEpisode_=episode;
+        }
+    }
     // Exact first original streaming entry of one original frontend
     // launch; NO fabricated launch from host network packets.
     // 78 = original selected stage MATCHES host plan,

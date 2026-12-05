@@ -54,6 +54,9 @@ class RoomNetPrepareTests(unittest.TestCase):
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 self.assertIn(marker, result.stdout)
+                if role == 'launch-stream':
+                    self.assertIn('ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS',
+                                  result.stdout)
                 print(result.stdout, end='', flush=True)
 
     def test_original_skip_video_crlf_diagnostic_contract(self):

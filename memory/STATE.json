@@ -1,4 +1,43 @@
 {
+  "work68ChatLaunchAttemptRetiresGuestMatch": {
+    "date": "2026-12-06",
+    "base": "f715fd191c8a2356650f80a5e9ff087fca97a534",
+    "previousValidation": {
+      "preflight": 47582545818,
+      "preflightJob": 145870107834,
+      "androidSynthetic": 47582545787,
+      "androidSyntheticJob": 145870107846,
+      "udp": 47582545737,
+      "all": "success",
+      "parserTests": 20,
+      "markers": [
+        "BO_ARM64_JNI_PASS",
+        "BO_SCENE_GATE_ANDROID_PASS"
+      ]
+    },
+    "scope": "Existing original launch-attempt boundary now retires older local guest launch correlation immediately. No original write/loader or acceptance threshold change.",
+    "source": [
+      "coop/prepare_room_network.py:749-756",
+      "coop/stage_resources/level_file_open_contract.hpp:201-211",
+      "coop/room_network/room_original_guest_launch_match_contract.hpp:34-42,73-95",
+      "coop/room_network/room_original_streaming_stage_witness.hpp:33-44",
+      "coop/room_network/room_original_launch_difficulty_witness.hpp:23"
+    ],
+    "finding": "The launch wrapper advances resource episode before original launch, but earlier guest match can survive until later streaming/running observation. Streaming caller only reaches match gate with fresh PREPARE. Prior direct gate null-plan test does not cover this interval. Source-derived, no measured original defect.",
+    "change": "Advance guest match source episode and retire old key under existing mutex immediately after BeginOriginalLaunchAttempt. Preserve stream entry rules, 30 samples, TTLs, READY/COMMIT, original call once. May revoke old candidate even if original attempt is rejected, consistent with existing resource-episode retirement. No new claim of lifecycle or success.",
+    "test": "Actual staged native launch/stream witness synthetic chain: prior matched key, cleared PREPARE, next launch retires before stream/eye, no fresh plan cannot recover, later new launch and usual 30-sample chain can match; memory and JNI refs unchanged. Preflight requires ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS. No original engine.",
+    "validation": "Not compiled locally; CI pending.",
+    "workflowAudit": "No workflow changes since 6e8f985.",
+    "expectedPushWorkflows": [
+      "black-coop-room-network-preflight.yml",
+      "black-coop-android-source-units.yml",
+      "black-coop-parallel-engine-tracks.yml",
+      "black-coop-probe.yml"
+    ],
+    "privateRuntimeDispatched": false,
+    "sharedGameplayVerified": false,
+    "next": "Verify actual CI and marker; seek independent positive original source evidence toward native bodies/world. Do not repeat settled launch/parser fixtures."
+  },
   "work68ChatOriginalPartJournalDiagnostics": {
     "date": "2026-12-06",
     "base": "99de413e9dfb6c8563ee9627af3fa61e27e8d65c",
