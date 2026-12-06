@@ -1,3 +1,13 @@
+## Chat Work68 — تصحيح توقع تجهيز مصدر V14، 2026-12-06
+
+على `cb113065d0f0a9411ac715cf286d3d735b258824` CI 6/7: realTLS47599288936/job145923538633 أثبت WORLD_ORIGINAL_POSE_STATUS_WIRE_PASS وHOST_ORIGINAL_POSE_PUBLICATION_AGE_PASS وTHREE_GUEST_RECENT_POSE_FOUR_VIEWS_PASS؛ Android source47599288930 وAndroid TLS47599288929 وparallel47599288934 وUDP47599288940 وWARP47599288944 ناجحة. WARP job145923538718 أثبت علامات الرسم الاصطناعي المعروفة، لا لعبة أصلية.
+
+فشل preflight47599288945/job145923538660 في test_network_test_package_has_real_but_isolated_android_bridge، السطر667: توقع إنشاء Avatar للمضيف بستة معاملات قبل V14، والمصدر الآن يضيف true لحداثة عينة المضيف. 11 اختبار تجهيز، فشل واحد. علامة MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS لم تثبت في هذا التشغيل.
+
+التصحيح الوحيد خارج وثيقتي الاستعادة/الحالة: توقع الاستدعاء الفعلي `avatars.add(new RoomWorldSnapshotWire.Avatar(1,bx,by,bz,sourceYaw,0,true))` بدل القديم. لا تعديل إنتاج أو بروتوكول أو TTL أو مشغل أو تخفيف قبول. لا إعادة يدوية للستة الناجحة ولا مسار خاص أو أصول/مفاتيح أو مختبر. التالي تحقق preflight المصحح والعلامة الفعلية، ثم فجوة أصلية مستقلة في الجسم/التفاعل؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — فصل موضع البشر الأصلي الحديث عن الموضع المحفوظ في العرض، 2026-12-06
 
 على `94c3822a4924130a864646feb3ed7c3f37a67937` CI 4/4: preflight47598202232/job145920097859 أثبت ORIGINAL_POST_FRAME_APPLICATION_SCENE_PASS؛ parallel47598202234 وAndroid source47598202262 وUDP47598202230 ناجحة. لا إعادة لتأهيل post frame.

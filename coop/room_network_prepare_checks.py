@@ -664,7 +664,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('QuantizeOriginalForwardYaw(',eye)
             self.assertIn('sourceYaw',eye)
             self.assertIn('RotateOriginalSoldierHorizontalBasis(', (root/'src/coop/room_original_live_remote_bot.hpp').read_text(encoding='utf-8'))
-            self.assertIn('avatars.add(new RoomWorldSnapshotWire.Avatar(1,bx,by,bz,sourceYaw,0))',
+            self.assertIn('avatars.add(new RoomWorldSnapshotWire.Avatar(1,bx,by,bz,sourceYaw,0,true))',
                (root/'app/src/main/java/com/racas/black/coop/RoomSession.java').read_text(encoding='utf-8'))
             self.assertIn('QuantizeOriginalGuestPad(',pad)
             self.assertIn('coopOfferOriginalGuestController',pad)

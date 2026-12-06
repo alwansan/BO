@@ -1,4 +1,31 @@
 {
+  "work68ChatV14SourceAssertionRepair": {
+    "date": "2026-12-06",
+    "base": "cb113065d0f0a9411ac715cf286d3d735b258824",
+    "previousValidation": {
+      "success": 6,
+      "failure": 1,
+      "realTls": 47599288936,
+      "realTlsJob": 145923538633,
+      "markers": [
+        "WORLD_ORIGINAL_POSE_STATUS_WIRE_PASS",
+        "HOST_ORIGINAL_POSE_PUBLICATION_AGE_PASS",
+        "THREE_GUEST_RECENT_POSE_FOUR_VIEWS_PASS"
+      ],
+      "androidSource": 47599288930,
+      "androidPlatform": 47599288929,
+      "parallel": 47599288934,
+      "udp": 47599288940,
+      "warp": 47599288944,
+      "warpJob": 145923538718,
+      "failedPreflight": 47599288945,
+      "failedJob": 145923538660
+    },
+    "finding": "Preflight test_network_test_package_has_real_but_isolated_android_bridge line 667 expected old six-argument host Avatar constructor. Its only observed failure was a stale exact source assertion, not a compiler or runtime failure. Remaining native bridge marker MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS not verified in that run.",
+    "change": "Change only the exact preflight expectation to require the V14 production host Avatar call with true recent-original-pose argument. No production code, TTL, protocol, workflow, or acceptance change. No private run, assets, keys or lab changes.",
+    "next": "Verify corrected source preflight and actual MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS; do not manually rerun the already-successful V14 checks. Then pursue independent original body or interaction provider. Phone pair NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatRecentOriginalPoseDraw": {
     "date": "2026-12-06",
     "base": "94c3822a4924130a864646feb3ed7c3f37a67937",
