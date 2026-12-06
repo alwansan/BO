@@ -1,3 +1,13 @@
+## Chat Work68 — توقيت الحركة المؤقتة قبل امتلاك موضع القدم الأصلي، 2026-12-06
+
+على `78c948a4cb38b892f1d11f023b783242795e2c49` CI 6/6 ناجحة: preflight47663116467/job146124936537 أثبت حرفيًا REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS؛ parallel47663116325، TLS47663116363، Android source47663116348، Android47663116402 وUDP47663116505 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة عن تسوية القدم الأصلية وعمر الأزرار: RoomHostHumanKinematics.java:57–87 كان يحدد خطوة الحركة المؤقتة بوقت سحب خيط اللعبة nowNs، لا بالفاصل بين استلام عينتين من نفس الضيف. اختلاف تأخر السحب قد يزيد/ينقص حركة المعاينة قبل وصول موضع أصلي مستقل. نستخدم زمن TLS الموثوق receivedAtMs لكل خانة، أول خطوة25ms وسقف50ms و300cm/s كما كانت. عينتان مختلفتا sequence في الميلي ثانية نفسها لا تحركان الموضع لكن تقبلان النية والاتجاه قبل امتلاك المصدر. فحص صلاحية الاستلام 250ms مجددًا عند الاستعمال، رفض المستقبل والرجوع دون استهلاك sequence. بعد امتلاك المصدر تبقى المواضع والاتجاه الأصليان مستقلين عن pad؛ لا تعديل wire أو TLS writer أو READY/COMMIT أو AI/actor/physics أو حفظ. لا عطل هاتف مقاس.
+
+RoomHostHumanKinematicsTest: فاصل استلام20ms مع سحب140ms ينتج6cm، وفاصل60ms مع سحب5ms ينتج15cm تحت السقف؛ release بنفس الميلي ثانية بلا حركة، رفض rollback/expired/future ثم قبول sequence نفسه بعينة صالحة، خانة ثالثة مستقلة ورابعة دون حركة، إعادة تذكرة. HOST_PAD_PREVIEW_RECEIPT_CLOCK_PASS متوقعة في runner العادي؛ staging يثبت ربط الحارس والحساب. لم يشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — حفظ ترتيب أحداث الأجسام عند تعذر JNI قبل القراءة، 2026-12-06
 
 على `7db4d3db8826e77a52117cc05e9673ad3d2e211d` CI 5/5: TLS47661869762/job146120990800 أثبت HOST_SOURCE_PRE_READY_UNLOAD_TLS_PASS وORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47661869770 وAndroid source47661869723 وpreflight47661869718 وUDP47661869727 ناجحة. لا إعادة يدوية.

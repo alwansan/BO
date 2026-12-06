@@ -1,4 +1,25 @@
 {
+  "work68ChatPadPreviewReceiptClock": {
+    "date": "2026-12-06",
+    "base": "78c948a4cb38b892f1d11f023b783242795e2c49",
+    "validation": {
+      "success": 6,
+      "preflight": 47663116467,
+      "preflightJob": 146124936537,
+      "parallel": 47663116325,
+      "tls": 47663116363,
+      "androidSource": 47663116348,
+      "android": 47663116402,
+      "udp": 47663116505,
+      "markers": [
+        "REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS"
+      ]
+    },
+    "change": "Independent host pad-only temporary movement preview before original feet ownership: derive capped step from per-slot trusted TLS receipt intervals, not game-thread drain intervals. Same receipt millisecond admits new heading/intent/release with zero step; reject rollback/future/expired receipt without consuming sequence. Existing source-owned pose, reconciliation, 25ms first/50ms cap, controls, roster, ticket, wire and native actor gates preserved.",
+    "test": "HOST_PAD_PREVIEW_RECEIPT_CLOCK_PASS expected from existing RoomHostHumanKinematicsTest: 20ms vs 60ms receipts with opposing drain delays, 6cm vs capped 15cm, same-ms release, rollback/future/expired refusal and subsequent same sequence acceptance, other slots and next ticket. Staging checks real helper. No local execution.",
+    "next": "Verify ordinary CI and literal marker; then independent gameplay gap. No private path or assets, no emulator lab, no physical phone readiness.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatObjectPrecallContinuity": {
     "date": "2026-12-06",
     "base": "7db4d3db8826e77a52117cc05e9673ad3d2e211d",

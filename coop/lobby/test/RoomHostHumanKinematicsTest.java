@@ -196,7 +196,54 @@ public final class RoomHostHumanKinematicsTest {
             200000000L,200L));
         System.out.println("HOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS: source-owned pose permits independent button intent/release, preview bounds and replay remain guarded; synthetic only");
     }
+    // Distinct from original feet reconciliation: this covers the temporary
+    // pad-only preview before the first independent source pose arrives.
+    static void previewReceiptClock()throws Exception{
+        RoomStoryWire.Ticket t=ticket(1,1,15);
+        RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+        ok(host.observeHostSourceFeet(t,1000,2000,3000));
+        ok(host.acceptAuthenticated(t,2,input(t,1,1000,0,0,true,false),
+            1100000000L,1000L));
+        ok(host.acceptAuthenticated(t,3,input(t,1,1000,0,0,false,true),
+            1100000000L,1000L));
+        ok(find(host.remotePoses(t,1100L),2).xCm==1083);
+        ok(find(host.remotePoses(t,1100L),3).xCm==1158);
+        // Only 5ms elapsed between drains, but slot 3 receipts differ by 60ms.
+        ok(host.acceptAuthenticated(t,3,input(t,2,1000,0,0,false,true),
+            1105000000L,1060L));
+        ok(find(host.remotePoses(t,1105L),3).xCm==1173); // 50ms cap
+        // Slot 2's drains differ by 140ms, its receipts by only 20ms.
+        ok(host.acceptAuthenticated(t,2,input(t,2,1000,0,0,true,true),
+            1240000000L,1020L));
+        RoomWorldSnapshotWire.Avatar p=find(host.remotePoses(t,1240L),2);
+        ok(p.xCm==1089&&p.flags==3&&!p.recentOriginalPose);
+        // Equal clock tick must still admit newer button release and heading.
+        ok(host.acceptAuthenticated(t,2,input(t,3,1000,0,9000,false,false),
+            1250000000L,1020L));
+        p=find(host.remotePoses(t,1250L),2);
+        ok(p.xCm==1089&&p.flags==0&&p.yawCentiDeg==9000);
+        // None of these refusals consume sequence 4.
+        ok(!host.acceptAuthenticated(t,2,input(t,4,1000,0,0,true,false),
+            1250000000L,1019L)); // rollback
+        ok(!host.acceptAuthenticated(t,2,input(t,4,1000,0,0,true,false),
+            1271000000L,1020L)); // expired between transport drain and use
+        ok(!host.acceptAuthenticated(t,2,input(t,4,1000,0,0,true,false),
+            1300000000L,1301L)); // future receipt
+        ok(host.acceptAuthenticated(t,2,input(t,4,1000,0,0,true,false),
+            1300000000L,1250L));
+        p=find(host.remotePoses(t,1300L),2);
+        ok(p.xCm==1104&&p.flags==1);
+        ok(find(host.remotePoses(t,1300L),3).xCm==1173);
+        ok(find(host.remotePoses(t,1300L),4).xCm==1225);
+        RoomStoryWire.Ticket next=ticket(2,2,15);
+        ok(host.observeHostSourceFeet(next,1000,2000,3000));
+        ok(host.acceptAuthenticated(next,2,input(next,1,1000,0,0,false,false),
+            1320000000L,1320L));
+        ok(find(host.remotePoses(next,1320L),2).xCm==1083);
+        System.out.println("HOST_PAD_PREVIEW_RECEIPT_CLOCK_PASS: independent bounded pad-only preview steps from trusted receipt times, equal-time release, rollback/expiry rejection, new ticket reset; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
+        previewReceiptClock();
         sourcePoseBoundaryControlsIndependent();
         originalPosePublicationAge();
         transientControlsExpire();

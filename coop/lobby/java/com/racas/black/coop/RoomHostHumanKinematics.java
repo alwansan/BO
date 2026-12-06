@@ -24,7 +24,7 @@ final class RoomHostHumanKinematics {
 
     private static final class Slot {
         int x,y,z,yaw,flags,sequence;
-        long lastInputNs,lastSourceReceivedAtNs,lastInputReceivedAtMs;
+        long lastSourceReceivedAtNs,lastInputReceivedAtMs;
         int lastSourceSeq;
         boolean sourceActive;
     }
@@ -83,12 +83,19 @@ final class RoomHostHumanKinematics {
            !ticket.includes(peer)||input==null||!input.matches(ticket)||
            nowNs<=0)return false;
         Slot p=slots[peer];
-        if(p==null||input.sequence<=p.sequence)return false;
-        long dtNs=p.lastInputNs==0?25000000L:nowNs-p.lastInputNs;
-        if(dtNs<0)return false;
+        if(p==null||input.sequence<=p.sequence||
+           RoomTls.remainingInputFreshMs(receivedAtMs,nowNs/1_000_000L)<0)
+            return false;
+        // A delayed game-thread drain must not inflate a speculative pad
+        // step, or shrink another peer's step. Use the same host monotonic
+        // receipt domain as the TLS freshness guard, never the guest clock.
+        if(p.sequence>0&&receivedAtMs<p.lastInputReceivedAtMs)return false;
+        long dtMs=p.sequence==0?25L:receivedAtMs-p.lastInputReceivedAtMs;
+        if(dtMs<0)return false;
+        // Same-millisecond samples may still update intent with zero step.
         // Network stalls cannot create teleports or accelerated catch-up.
-        dtNs=Math.min(50000000L,dtNs);
-        double step=((double)WALK_CM_S*dtNs)/1000000000.0;
+        dtMs=Math.min(50L,dtMs);
+        double step=((double)WALK_CM_S*dtMs)/1000.0;
         final double dx=input.moveX/1000.0, dz=input.moveY/1000.0;
         final double norm=Math.max(1.0,Math.sqrt(dx*dx+dz*dz));
         int vx=(int)Math.round(dx/norm*step), vz=(int)Math.round(dz/norm*step);
@@ -108,7 +115,7 @@ final class RoomHostHumanKinematics {
         // These buttons are value-only; fire/jump must never directly invoke
         // original weapon physics, NPC AI or quest state.
         p.flags=(input.fire?1:0)|(input.jump?2:0);
-        p.sequence=input.sequence;p.lastInputNs=nowNs;
+        p.sequence=input.sequence;
         p.lastInputReceivedAtMs=receivedAtMs;
         return true;
     }
