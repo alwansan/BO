@@ -1,4 +1,22 @@
 {
+  "work68ChatOriginalWeaponDropSource": {
+    "date": "2026-12-06",
+    "base": "93ee55e920db5aac1832c10b1c46eec42399afe0",
+    "validation": {
+      "all": "success",
+      "preflight": 47599761996,
+      "job": 145925040534,
+      "marker": "MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS",
+      "tests": 11,
+      "androidSource": 47599761982,
+      "udp": 47599762024
+    },
+    "finding": "Independent original weapon-drop interaction source from pinned public PC generator (649–666) and observer (2951–3015): distinct cleanup/policy/attempt/internal publication observation. 001E0FCE is internal label, not callable entry. Android original hooks.cpp:312–376 separately observes ammo decrease around original 001EEFD0 before restoring cheat ammo, not drop/hit proof. Pinned Android config has instruction-hook pattern but not these four sites; BO current prepare has no weapon-drop source adapter. No authored NPC or pickup mapping or actual lifetime established.",
+    "decision": "Document source boundary and next source-qualification/acceptance only; no speculative hook, writer, identity, or another detached mock. Do not copy diagnostic raw address logging or cheat settings. V14 unchanged.",
+    "reference": "docs/ORIGINAL_WEAPON_DROP_SOURCE_AR.md",
+    "next": "Independently qualify the actual Android internal weapon publication observation and local identity if source available; otherwise choose a distinct functional interaction path with proven source. Do not repeat PC drop census, allocator or placeholder checks. No private assets, keys or lab.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatV14SourceAssertionRepair": {
     "date": "2026-12-06",
     "base": "cb113065d0f0a9411ac715cf286d3d735b258824",

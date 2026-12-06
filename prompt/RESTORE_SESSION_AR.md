@@ -1,3 +1,13 @@
+## Chat Work68 — مصدر تفاعل إسقاط السلاح الأصلي، 2026-12-06
+
+على `93ee55e920db5aac1832c10b1c46eec42399afe0` CI 3/3: preflight47599761996/job145925040534 أثبت MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS و11 اختبار تجهيز؛ Android source47599761982 وUDP47599762024 ناجحان. بهذا أُغلق تصحيح V14؛ لا إعادة لفحوص المجسم.
+
+دليل مستقل جديد: [PC generator:649–666](https://github.com/portingpete/Black-2006-Recomp/blob/b2512fafd3e181e4febfb298f297245b845ef628/scripts/generate.py#L649-L666) يفرق cleanup001E68B0/EAX، policy001E7090/[ESP+4]، attempt001E0EB0/EAX، وloc_001E0FCE/ESI داخل الدالة (مرشح تسجيل السلاح المكاني حسب شرح المرجع). [المراقب](https://github.com/portingpete/Black-2006-Recomp/blob/b2512fafd3e181e4febfb298f297245b845ef628/src/recomp_manual.c#L2951-L3015) وREADME weapon_trace يفصلان موت الشخصية عن إسقاط ناجح؛ لا تسلسل إلزامي أو إثبات ظهور/جمع السلاح. لا تحويل label داخلي إلى CallGuest ولا افتراض ESI بعد رجوع الدالة. [Android hooks.cpp:312–376](https://github.com/RanggaCasper/Black-Android/blob/f3754d6985a8c35204e7df071546e586b10f1806/src/game/hooks.cpp#L312-L376) يرصد نقصان الذخيرة بعد الأصل 001EEFD0 وقبل RestoreAmmo؛ ليس إثبات إصابة أو إسقاط. config/game.toml المرجعي يدعم hook تعليمة ولكن نقاط الإسقاط الأربع غير موجودة فيه، وBO prepare لا يربطها.
+
+حُفظ [التحقيق وشروط القبول](../docs/ORIGINAL_WEAPON_DROP_SOURCE_AR.md). أول دليل ناقص: تأهيل نقطة نشر أصلية في Android وعلاقة الكائن بالعضوية والعمر، ثم هوية مشتركة/تطبيق مقروء دون تكرار. لا كود أو mock أو تفعيل hook/part/P2 أو تغيير V14/AI/حفظ. لم يثبت مصدر NPC authored جديد أو جسم أصلي. لا مسار خاص أو أصول/مفاتيح أو مختبر. تدقيق المشغلات بلا تغييرات منذ 6e8f985، فرق توثيق فقط. التالي تحقق الرأس ثم المصدر المستقل المفقود إن توفر، وإلا فجوة تفاعل أخرى مؤهلة؛ لا إعادة census الإسقاط أو المجسمات أو المخصص. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — تصحيح توقع تجهيز مصدر V14، 2026-12-06
 
 على `cb113065d0f0a9411ac715cf286d3d735b258824` CI 6/7: realTLS47599288936/job145923538633 أثبت WORLD_ORIGINAL_POSE_STATUS_WIRE_PASS وHOST_ORIGINAL_POSE_PUBLICATION_AGE_PASS وTHREE_GUEST_RECENT_POSE_FOUR_VIEWS_PASS؛ Android source47599288930 وAndroid TLS47599288929 وparallel47599288934 وUDP47599288940 وWARP47599288944 ناجحة. WARP job145923538718 أثبت علامات الرسم الاصطناعي المعروفة، لا لعبة أصلية.
