@@ -1,4 +1,23 @@
 {
+  "work68ChatNameTexturePresentSlots": {
+    "date": "2026-12-06",
+    "base": "c31242514e066e8c2463df8b17bc99313b44c8d2",
+    "validation": {
+      "success": 5,
+      "preflight": 47610583587,
+      "job": 145959092196,
+      "marker": "MOD_NAME_MASK_JNI_SCOPE_PASS",
+      "androidSource": 47610583579,
+      "engine": 47610583571,
+      "parallel": 47610583608,
+      "udp": 47610583798
+    },
+    "source": "Android reference f3754d6 native/vulkan.cpp:2666–2708 caches same data address once per present and checks address-keyed target cache before texture binding; Present:3262–3303 advances presents_. SDK render_thread.cpp:176–185 queues Present and waits previous present only; Fence/WaitFence:223–229 and Wait:369–383 confirm queue consumption. SDK texture.cpp:428–438 MarkDirty updates dirty epoch.",
+    "change": "Stage bounded three-slot texture ownership helper, reserve 3*196608 bytes + headers before first draw (timing must be independently established). Exact identical byte reuse, changed bytes reject within confirmed present, require nonbusy and MarkDirty, explicit teardown only. Existing WARP lab uses actual helper instead of manual texture allocation; tests distinct slots, rejected fourth, no same-present rewrite even after fence, real queued Present and fence then same-address changed alpha readback, bounded allocations and teardown.",
+    "expected": "MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS; no local run; new CI pending",
+    "next": "Verify WARP and source CI; qualify actual Android reserve point before any backend draw/target alias, present notification only after actual original Present and safe bounded vertex submit; no production invocation yet. No live original/Android name draw or phone readiness. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNameMaskJniScope": {
     "date": "2026-12-06",
     "base": "c35cc711d041a7a3442a194425ea73c5db6be744",

@@ -22,6 +22,7 @@
 #include "room_mod_placeholder_upload_kernel.hpp"
 #include "room_mod_human_presentation.hpp"
 #include "room_mod_name_texture.hpp"
+#include "room_mod_name_texture_slots.hpp"
 
 namespace kernel { uint8_t* g_base = nullptr; }
 namespace app {
@@ -135,6 +136,8 @@ int main() {
         // Actual SDK renderer and actual SDK deferred queue, no fake backend.
         auto backend=gpu::CreateThreadedBackend(gpu::CreateBackend());
         Require(backend && backend->Init(kWidth,kHeight),"actual SDK WARP Backend::Init failed");
+        blackcoop::ModNameTextureSlots nameSlots(*backend);
+        Require(nameSlots.ReserveBeforeFirstDraw(*backend),"bounded name texture reservation failed");
         OwnedSurface color(0x12),depth(0x2e); // LIN_A8R8G8B8 / LIN_D24S8.
         gpu::State original;
         original.rt=color.state; original.zs=depth.state;
@@ -304,8 +307,8 @@ int main() {
         Require(SameInputState(original,before),"source state mutated");
         // New, separately scoped real SDK test. Synthetic alpha mask in
         // RoomNameRaster's exact byte format, NOT an actual Arabic glyph image.
-        // Keep these unique resources immutable until the backend is destroyed:
-        // pinned BindGuestTexture caches once per present for the same address.
+        // Fixed slots stay allocated until teardown; test exact same-address
+        // replacement only after the real queued Present has completed.
         std::array<uint8_t,4+16*8> mask{};
         mask[1]=16;mask[3]=8;
         for(unsigned y=2;y<=5;++y){
@@ -335,21 +338,16 @@ int main() {
                 "unqualified name accepted");
         Require(!nameQuad.state.textures[0]&&!nameQuad.state.streams[0].vb,
                 "detached name quad carried a resource");
-        const uint32_t nameData=mem::AllocContiguous(uint32_t(tex.bgra.size()),0,0xffffffffu,4096);
-        const uint32_t nameHeader=mem::AllocSystem(20);
+        uint32_t nameHeader=0;
+        Require(nameSlots.Acquire(*backend,0,tex,nameHeader),"name slot unavailable");
         const uint32_t nameVertexData=mem::AllocContiguous(uint32_t(sizeof(nameQuad.vertices)),0,0xffffffffu,4096);
         const uint32_t nameVertexHeader=mem::AllocSystem(20);
-        Require(nameData&&nameHeader&&nameVertexData&&nameVertexHeader,"name resources unavailable");
-        std::memcpy(kernel::HostPtr(nameData),tex.bgra.data(),tex.bgra.size());
-        kernel::W32(nameHeader,0x40001u);
-        kernel::W32(nameHeader+4,mem::PhysicalFromVirtual(nameData));
-        kernel::W32(nameHeader+8,0);
-        kernel::W32(nameHeader+12,tex.format);
-        kernel::W32(nameHeader+16,tex.size);
+        Require(nameHeader&&nameVertexData&&nameVertexHeader,"name resources unavailable");
         gpu::TextureDesc nameDesc;
-        Require(gpu::Describe(nameHeader,nameDesc)&&nameDesc.data==nameData&&
+        Require(gpu::Describe(nameHeader,nameDesc)&&nameDesc.data&&
                 nameDesc.format==0x12&&nameDesc.width==16&&nameDesc.height==8&&
                 nameDesc.pitch==64&&nameDesc.linear,"name texture ABI mismatch");
+        const uint32_t nameData=nameDesc.data;
         std::memcpy(kernel::HostPtr(nameVertexData),nameQuad.vertices.data(),sizeof(nameQuad.vertices));
         std::memset(kernel::HostPtr(nameVertexHeader),0,20);
         kernel::W32(nameVertexHeader,1);
@@ -372,24 +370,76 @@ int main() {
         ExpectColor(Pixel(color,28,33),kClear,"name_above_anchor_only");
         clear(0.1f);drawName();
         ExpectColor(Pixel(color,28,28),kClear,"world_depth_occludes_name");
+        // Same-size but different alpha mask: the old cached image must
+        // remain unchanged throughout the same present, despite completed
+        // draw fences. A second fixed slot can serve a different peer now.
+        auto changedMask=mask;
+        for(unsigned y=2;y<=5;++y)for(unsigned x=2;x<=6;++x)changedMask[4+y*16+x]=0;
+        blackcoop::ModNameTexture changed;
+        Require(blackcoop::PrepareModNameTexture(changedMask.data(),changedMask.size(),changed),
+                "replacement alpha conversion failed");
+        uint32_t repeat=0,other=0,third=0,rejected=0;
+        Require(nameSlots.Acquire(*backend,0,tex,repeat)&&repeat==nameHeader,
+                "same texture did not reuse fixed slot");
+        Require(!nameSlots.Acquire(*backend,0,changed,rejected)&&!rejected,
+                "same-present replacement accepted");
+        Require(nameSlots.Acquire(*backend,1,changed,other)&&other!=nameHeader&&
+                nameSlots.Acquire(*backend,2,tex,third)&&third!=other&&third!=nameHeader&&
+                !nameSlots.Acquire(*backend,3,tex,rejected),
+                "name slots not independently bounded");
+        gpu::TextureDesc otherDesc,thirdDesc;
+        Require(gpu::Describe(other,otherDesc)&&gpu::Describe(third,thirdDesc)&&
+                otherDesc.data!=nameData&&thirdDesc.data!=nameData&&thirdDesc.data!=otherDesc.data,
+                "name slots alias data addresses");
+        clear(1.0f);drawName();
+        ExpectColor(Pixel(color,28,28),0xffffffffu,"same_present_original_mask");
+        nameQuad.state.textures[0]=other;
+        clear(1.0f);drawName();
+        ExpectColor(Pixel(color,28,28),kClear,"same_present_independent_peer_mask");
+        ExpectColor(Pixel(color,35,28),0xff889098u,"independent_peer_partial_alpha");
+        nameQuad.state.textures[0]=nameHeader;
+        const auto dirtyBefore=gpu::DirtyEpoch(nameData);
+        // Real SDK Present (not a synthetic epoch increment), then wait for
+        // the actual deferred backend to process it before rewriting bytes.
+        backend->Present(color.state);
+        Require(nameSlots.ConfirmSubmittedPresent(*backend),"present fence failed");
+        const auto boundedBefore=mem::Query();
+        Require(nameSlots.Acquire(*backend,0,changed,repeat)&&repeat==nameHeader&&
+                gpu::DirtyEpoch(nameData)>dirtyBefore,
+                "confirmed-present replacement failed");
+        gpu::TextureDesc replaced;
+        Require(gpu::Describe(repeat,replaced)&&replaced.data==nameData,
+                "replacement changed address");
+        clear(1.0f);drawName();
+        ExpectColor(Pixel(color,28,28),kClear,"same_address_new_present_mask");
+        ExpectColor(Pixel(color,35,28),0xff889098u,"replacement_partial_alpha");
+        Require(!nameSlots.Acquire(*backend,0,tex,rejected),
+                "second same-present replacement accepted");
+        const auto boundedAfter=mem::Query();
+        Require(boundedBefore.contiguous_used==boundedAfter.contiguous_used&&
+                boundedBefore.system_used==boundedAfter.system_used,
+                "replacement allocated more guest memory");
         Require(SameInputState(original,before),"name draw mutated original State");
         backend->Flush();
         ImGui_ImplDX12_Shutdown();
         backend.reset(); // no surface/header release while backend can use them.
         mem::FreeSystem(nameVertexHeader);mem::FreeContiguous(nameVertexData);
-        mem::FreeSystem(nameHeader);mem::FreeContiguous(nameData);
+        nameSlots.ReleaseAfterBackendStopped();
         Require(!mem::AllocationSize(nameHeader)&&!mem::AllocationSize(nameData)&&
+                !mem::AllocationSize(other)&&!mem::AllocationSize(otherDesc.data)&&
+                !mem::AllocationSize(third)&&!mem::AllocationSize(thirdDesc.data)&&
                 !mem::AllocationSize(nameVertexHeader)&&!mem::AllocationSize(nameVertexData),
                 "name storage not released after backend teardown");
         color.Free(); depth.Free();
         ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext(); DestroyWindow(app::window);
         std::ofstream result("rasterization-result.json");
-        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":15,"fenced_upload_frees":15,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_resources_immutable_until_backend_teardown":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
+        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":15,"fenced_upload_frees":15,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_slots_fixed_until_backend_teardown":true,"name_same_address_replacement_after_confirmed_present":true,"name_same_present_rewrite_rejected":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
         Require(bool(result),"result metadata write failed");
         std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("PEER_PROJECTED_DEPTH_WARP_READBACK_PASS separated overlapping silhouettes, reversed projection, 15 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
-        std::puts("MOD_NAME_MASK_WARP_READBACK_PASS synthetic alpha/transparent/occlusion, immutable owned texture; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("MOD_NAME_MASK_WARP_READBACK_PASS synthetic alpha/transparent/occlusion, bounded owned texture slots; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS three fixed slots, same-present rejection, real queued present then same-address new mask; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("ACTUAL_SDK_WARP_RASTERIZATION_PASS color_depth_occlusion_no_depth_write_real_queue_fence_no_assets_no_gameplay");
         return 0;
     } catch (const std::exception& e) {

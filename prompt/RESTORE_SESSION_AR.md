@@ -1,3 +1,13 @@
+## Chat Work68 — ثلاث خانات texture واختبار إعادة الاستخدام بعد Present، 2026-12-06
+
+على `c31242514e066e8c2463df8b17bc99313b44c8d2` CI 5/5: preflight47610583587/job145959092196 أثبت MOD_NAME_MASK_JNI_SCOPE_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS؛ Android source47610583579 وharness47610583571 وparallel47610583608 وUDP47610583798 ناجحة. لا إعادة يدوية.
+
+Android f3754d6 native/vulkan.cpp:2666–2708 يثبت cache address مرة لكل present ويبحث عن target بالعنوان أولًا؛ Present:3262–3303 يزيد presents_. SDK render_thread.cpp:176–185 يصف Present المؤجل الذي ينتظر السابق فقط، وFence/WaitFence:223–229,369–383 يؤكد استهلاك الطابور. texture.cpp:428–438 MarkDirty. أضيف room_mod_name_texture_slots.hpp: ثلاث خانات ثابتة (3*196608 byte+headers)، حجز قبل أول رسم شرط يحتاج إثباتًا فعليًا، identical bytes فقط خلال present، تغيير بعد present مؤكد وnot busy وMarkDirty. تحرير فقط بعد إنهاء backend. WARP يستخدم الخانات نفسها ويختبر عدم alias/رفض الرابعة، منع إعادة الكتابة رغم fence، actual Present+fence ثم قراءة القناع الجديد بنفس العنوان بلا تخصيص إضافي. متوقع MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS، غير مشغل محليًا. لا استدعاء إنتاجي.
+
+التالي تحقق CI وتأهيل موضع الحجز الفعلي قبل رسم Android وtarget cache، وإشعار Present الحقيقي وvertex submit محدود؛ WARP لا يثبت Vulkan runtime أو الاسم في BLACK. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — جسر قناع الاسم JNI محدود، 2026-12-06
 
 على `c35cc711d041a7a3442a194425ea73c5db6be744` CI 6/6: Android47609043304/job145954234860 أثبت ROOM_NAME_MASK_SCOPE_ASYNC_PASS؛ preflight47609043333 وTLS47609043414 وAndroid source47609043329 وharness47609043305 وUDP47609043335 ناجحة. لا إعادة يدوية.

@@ -65,6 +65,17 @@ The SDK caches a same-address texture once per present: even a completed fence
 does not establish safe reuse for different name bytes in the same present.
 This helper is not invoked by the production game bridge.
 
+The next WARP test reserves three fixed texture slots before the first draw.
+Each occupies at most 196608 data bytes plus its header. Identical masks can
+reuse a slot; changed bytes must be rejected within the same present even after
+fences. Independent slots must have distinct data addresses. After the actual
+threaded SDK Present and a completed queue fence, a same-size changed mask is
+uploaded with MarkDirty to the exact same address and verified by readback,
+without new guest allocations. Only after backend teardown are slots freed.
+Android Vulkan source also uses a once-per-present address-keyed cache, but
+WARP does not establish its live rendering or the original game's allocation
+ordering. The staged slot helper is not invoked by the game bridge.
+
 Artifacts contain only synthetic test diagnostics, pin/deviation metadata and
 licenses. No game image, generated guest source, APK, binary, owner log, save or
 secret is fetched or uploaded. Passing this lab establishes neither BLACK's live
