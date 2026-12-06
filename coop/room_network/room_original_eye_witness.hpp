@@ -80,8 +80,14 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     }
     // Pinned RanggaCasper/Black-Android hooks.cpp: kPlayerEye=0x100,
     // read via G<float> only after current player object was validated.
+    const auto readable=[&](uint32_t offset) noexcept {
+        return OriginalPlayerVectorReadable(original_player,offset,
+            [](uint32_t at,uint32_t bytes) noexcept {
+                return OriginalGuestSpanCommitted(at,bytes);
+            });
+    };
     OriginalEyeCm result{};
-    if(!QuantizeOriginalEye(kernel::G<float>(original_player+0x100),
+    if(!readable(0x100u)||!QuantizeOriginalEye(kernel::G<float>(original_player+0x100),
                             kernel::G<float>(original_player+0x104),
                             kernel::G<float>(original_player+0x108),result)){
         OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::Eye);return;
@@ -89,7 +95,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     // The original actor BODY FEET are independently at +0xA0 (source-known
     // from the pinned MIT PC recomp's black_puppet_follow).
     OriginalBodyFeetCm body{};
-    if(!QuantizeOriginalBodyFeet(kernel::G<float>(original_player+0xA0),
+    if(!readable(0xA0u)||!QuantizeOriginalBodyFeet(kernel::G<float>(original_player+0xA0),
                                   kernel::G<float>(original_player+0xA4),
                                   kernel::G<float>(original_player+0xA8),body)){
         OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::Body);return;
@@ -97,7 +103,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     // Pinned original Xbox gameplay uses player+0xF0 forward to fire.
     // Read both feet and look on the same authenticated ORIGINAL thread.
     // An invalid original forward must never fabricate yaw from touch delta.
-    if(!OriginalGuestSpanCommitted(original_player+0xF0u,12u)){
+    if(!readable(0xF0u)){
         OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::ForwardSpan);return;
     }
     int32_t sourceYaw=0;

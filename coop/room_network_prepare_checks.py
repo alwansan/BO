@@ -669,6 +669,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             for cause in ('NoPlayer','Throttle','Contended','Eye','Body','ForwardSpan','Yaw'):
                 self.assertEqual(early.count('EyeSkipped(OriginalEyeSkip::'+cause+');return;'),1)
             self.assertNotIn('OriginalSceneGapV2',early)
+            self.assertIn('OriginalPlayerVectorReadable(original_player,offset,',early)
+            self.assertIn('return OriginalGuestSpanCommitted(at,bytes);',early)
+            self.assertIn('if(!readable(0x100u)||!QuantizeOriginalEye(',early)
+            self.assertIn('if(!readable(0xA0u)||!QuantizeOriginalBodyFeet(',early)
+            self.assertLess(early.index('if(!readable(0xF0u)){'),
+                            early.index('if(!QuantizeOriginalForwardYaw('))
             self.assertIn('mem::CoopSystemAllocationGeneration(a,n)',eye)
             self.assertIn('mem::CoopContiguousAllocationGeneration(a,n)',eye)
             self.assertIn('if(OriginalObservedBoundaryFaults(boundaryBefore,boundaryAfter))backing={};',eye)

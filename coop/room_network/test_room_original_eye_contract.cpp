@@ -4,6 +4,35 @@
 #include <iostream>
 #include <limits>
 int main(){
+    // Exact original vector ranges, with a synthetic guest-page probe.
+    // A vector crossing a page boundary requires both pages, and wrapped
+    // addresses must never be passed to the commitment checker.
+    unsigned probes=0;uint32_t checkedAt=0,checkedSize=0;
+    bool secondPage=true;
+    const auto contains=[&](uint32_t at,uint32_t size) noexcept {
+        ++probes;checkedAt=at;checkedSize=size;
+        return at>=0x10000u&&uint64_t(at)+size<=0x12000u&&
+               (uint64_t(at)+size<=0x11000u||secondPage);
+    };
+    constexpr uint32_t player=0x10ef8u;
+    assert(blackcoop::OriginalPlayerVectorReadable(player,0xA0u,contains));
+    assert(checkedAt==player+0xA0u&&checkedSize==12u);
+    assert(blackcoop::OriginalPlayerVectorReadable(player,0xF0u,contains));
+    assert(checkedAt==player+0xF0u&&checkedSize==12u);
+    assert(blackcoop::OriginalPlayerVectorReadable(player,0x100u,contains));
+    assert(checkedAt==0x10ff8u&&checkedSize==12u);
+    secondPage=false;
+    assert(!blackcoop::OriginalPlayerVectorReadable(player,0x100u,contains));
+    assert(blackcoop::OriginalPlayerVectorReadable(player,0xA0u,contains));
+    assert(blackcoop::OriginalPlayerVectorReadable(player,0xF0u,contains));
+    const unsigned before=probes;
+    assert(!blackcoop::OriginalPlayerVectorReadable(0,0x100u,contains));
+    assert(!blackcoop::OriginalPlayerVectorReadable(0xffffff00u,0x100u,contains));
+    assert(!blackcoop::OriginalPlayerVectorReadable(0xffffff08u,0xF0u,contains));
+    assert(!blackcoop::OriginalPlayerVectorReadable(0xffffff60u,0xA0u,contains));
+    assert(!blackcoop::OriginalPlayerVectorReadable(player,0x104u,contains));
+    assert(probes==before);
+    std::cout<<"ORIGINAL_PLAYER_VECTOR_SPAN_BEFORE_READ_PASS exact eye/feet/forward spans, cross-page failure and overflow rejection; synthetic memory only\n";
     blackcoop::OriginalEyeCm out{};
     assert(blackcoop::QuantizeOriginalEye(1.234f,-2.0f,0.005f,out));
     assert(out.x==123&&out.y==-200&&out.z==0);

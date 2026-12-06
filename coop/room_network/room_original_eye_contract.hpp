@@ -29,6 +29,18 @@ public:
         return true;
     }
 };
+// A valid original player identity alone does not establish that all
+// three floats of each source vector are in committed guest pages.
+// Keep address addition in 64 bits before the existing commitment probe.
+template<class Contains>
+inline bool OriginalPlayerVectorReadable(uint32_t player,uint32_t offset,
+                                         Contains&& contains) noexcept {
+    if(player<0x10000u||(offset!=0xA0u&&offset!=0xF0u&&offset!=0x100u))
+        return false;
+    const uint64_t address=uint64_t(player)+offset;
+    return address+12u<=0x100000000ull&&
+           contains(static_cast<uint32_t>(address),12u);
+}
 struct OriginalEyeCm {
     int32_t x=0,y=0,z=0;
 };

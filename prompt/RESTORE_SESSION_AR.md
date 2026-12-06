@@ -1,3 +1,13 @@
+## Chat Work68 — حراسة قراءة متجهات اللاعب الأصلي قبل أخذ العينة، 2026-12-06
+
+على `098cb5aa6370e74c53939927d743cf5a03396ff7` CI 5/5: preflight47682120028/job146185344769 أثبت ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS وORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS وROOM_NET_STAGE_PASS؛ parallel47682120062 وAndroid source47682119958 وharness47682120123 وUDP47682119974 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في مصدر الحركة والعرض: room_original_eye_witness.hpp:83–107 يقرأ عين +0x100 وقدم +0xA0 دون فحص span الخاص بالمتجه قبل G<float>، بينما forward +0xF0 يتحقق من الصفحات لكن الجمع 32-bit. prepare_room_network.py: hook 001E5FA0 يثبت player/kind فقط، لا عمر تخصيص أو تغطية كل متجه. لا crash حي مقاس. أضيف OriginalPlayerVectorReadable للمدخلات الثلاثة المحددة، حساب 64-bit و12 bytes، يمنع overflow قبل probe ويمرر إلى OriginalGuestSpanCommitted الموجود. short circuit قبل القراءة؛ أسباب Eye/Body/ForwardSpan/Yaw وترقيمها والـ100ms والـquantizers والحلقات وREADY/COMMIT/wire كما كانت. لا تحويل موضع/اتجاه أو فحص ملكية كائن من مجرد page commitment؛ لا علاج فجوة lifetime أو ادعاء أن كل الذاكرة الأصلية آمنة.
+
+اختبار C++ الحالي: نطاقات الثلاثة و12 bytes، عين عابرة لصفحتين غير مكتملتين مع بقاء القدم/الاتجاه صالحين، رفض wrap وoffset خارج الثلاثة قبل probe. ORIGINAL_PLAYER_VECTOR_SPAN_BEFORE_READ_PASS متوقعة، staging يثبت الحارس قبل القراءة. لم يُشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إعادة فحص تركيز Continue الأصلي للمهمة اللاحقة، 2026-12-06
 
 على `2f84e7ae84f5ccc8a224c5e033f740ab9157800f` CI 4/4: preflight47681123125/job146182152931 أثبت ORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS وORIGINAL_GUEST_HOST_NPC_AVATAR_BARRIER_PASS_NO_ENGINE_APPLY؛ parallel47681123007 وAndroid source47681123104 وUDP47681123012 ناجحة. لا إعادة يدوية.
