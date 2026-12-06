@@ -368,6 +368,9 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('prepareObservedHostStageFromGameThread()',staging)
             self.assertIn('guestPreparedStoryFromOriginalFrontend()',staging)
             self.assertIn('originalGuestFrontendThread',staging)
+            self.assertIn('host.firstStageFrontendPlan():',staging)
+            self.assertIn('client.pendingFrontendPlan(true);',staging)
+            self.assertIn('return client.pendingFrontendPlan(false);',staging)
             self.assertIn('coopPollGuestPreparedStoryFromOriginalFrontend()',java)
             self.assertIn('sourceStagePrepare.nextOffer(',staging)
             self.assertIn('ORIGINAL_HOST_STAGE_TLS_PREPARE_QUEUED_NOT_SCENE_READY',
@@ -375,6 +378,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('hostHumanPoses.acceptAuthenticated(',staging)
             self.assertIn('hostHumanPoses.acceptAuthenticated(exact,sample.playerSlot,',staging)
             tls=(root/'app/src/main/java/com/racas/black/coop/RoomTls.java').read_text(encoding='utf-8')
+            host_frontend=tls.split('int[] firstStageFrontendPlan(){',1)[1].split('/** A false hostSceneLoaded()',1)[0]
+            guest_frontend=tls.split('int[] pendingFrontendPlan(boolean firstStageOnly){',1)[1].split('/**',1)[0]
+            self.assertIn('synchronized(lock){',host_frontend)
+            self.assertIn('packPendingFrontendPlan(story,storyCommitted,snapshot(),true,true)',host_frontend)
+            self.assertIn('synchronized(lifecycle){',guest_frontend)
+            self.assertIn('packPendingFrontendPlan(story,storyCommitted,view,false,firstStageOnly)',guest_frontend)
             self.assertIn('new TrustedInput(peer.id,storySlots.get(peer.id),input,peer.latestInputAt)',tls)
             self.assertIn('at-peer.latestInputAt<=INPUT_FRESH_MS',tls)
             self.assertIn('sample.value,now,sample.receivedAtMs)',staging)

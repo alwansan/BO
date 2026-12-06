@@ -1,3 +1,13 @@
+## Chat Work68 — قراءة PREPARE للقائمة الأصلية ضمن دورة TLS واحدة، 2026-12-06
+
+على `c64364a1705631e285b5cdde80ce74e2176a5553` CI 3/3: preflight47648177900/job146077893124 أكد 11 اختبار تجهيز ناجحة وعلامات GUEST_HUMAN_RECEIVE_BUDGET_JAVA_PASS وGUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS وGUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS؛ Android source47648177902 وUDP47648177955 ناجحة. لا إعادة يدوية.
+
+فجوة دخول مستقلة عن إعادة فحص القائمة native: RoomSession.java:255–317 يقرأ storyTicket ثم roster ثم COMMIT باستدعاءات منفصلة لقفل النقل، مع احتمال إلغاء واستبدال PREPARE بنفس roster في الوسط. أصلحنا تسليم القيم: Server.firstStageFrontendPlan تحت lock (snapshot reentrant)، Client.pendingFrontendPlan تحت lifecycle مع view، helper واحد يطابق ticket/roster/session/self/participants وpending، first-stage فقط للمسار الأول؛ RoomSession يحفظ قفل الجلسة ومالك frontend ويفوض القراءة. لا socket I/O ولا تغيير wire/READY/COMMIT أو loader/حفظ أو شروط native القائمة. كل قراءة تمثل لحظة قبول واحدة، لا ضمان ذري حتى إجراء القائمة التالي، لا عطل هاتف مقاس.
+
+اختبار RoomFirstStageFourHumanStartTlsTest يطابق مصفوفتَي الخطة عند الضيف، ABORT يصفرهما، START جديد بنفس roster وبـtoken جديد، COMMIT يصفرهما، ثم PREPARE لاحقة 1/2 تعطي خطة الضيف وحدها ولا تفتح first-stage. FRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS متوقعة؛ فحص staging يثبت المستدعي وموضع القفل. اختبار اصطناعي، لم يشغل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تصحيح فحص تجهيز غلاف عمر لقطة البشر، 2026-12-06
 
 على `4b7751b7f823a76093cde75554e1713baaca9735` CI 5/6: TLS47647544930/job146075843185 أثبت GUEST_HUMAN_RECEIVE_BUDGET_JAVA_PASS؛ parallel47647544921/job146075843369 أثبت GUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS وGUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS. Android source47647545021 وAndroid TLS47647544887 وUDP47647544898 ناجحة. Source preflight47647545022/job146075843324 فشل في 1/11 فحص تجهيز، عند room_network_prepare_checks.py:924 بسبب توقع نصي قديم RoomGuestHostWorldSource.pack(before,source,roster)، قبل تنفيذ الفحوص اللاحقة في ذلك المشغل.

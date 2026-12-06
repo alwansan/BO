@@ -75,6 +75,25 @@ public final class RoomTls {
             this.ticket=ticket;this.committed=committed;this.readyMask=readyMask;
         }
     }
+    // Caller holds the transport's lifecycle monitor. No socket I/O:
+    // pack a pending plan using one ticket, roster and COMMIT observation.
+    private static int[] packPendingFrontendPlan(RoomStoryWire.Ticket ticket,
+            boolean committed,RoomWire.State roster,boolean hosting,boolean firstStageOnly){
+        final int[] empty=new int[8];
+        if(ticket==null||committed||roster==null||ticket.sceneEpoch<=0||
+           ticket.mission<0||ticket.mission>7||ticket.stage<0||ticket.stage>15||
+           (firstStageOnly&&(ticket.mission!=0||ticket.stage!=1))||
+           (ticket.participants!=3&&ticket.participants!=7&&ticket.participants!=15)||
+           roster.players.size()!=Integer.bitCount(ticket.participants)||
+           roster.revision!=ticket.rosterRevision||
+           !MessageDigest.isEqual(roster.session,ticket.session()))return empty;
+        int self=RoomWire.storySlot(roster,roster.self);
+        if(self<1||self>4||!ticket.includes(self)||
+           (hosting?self!=1:self==1))return empty;
+        return new int[]{ticket.sceneEpoch,ticket.mission,ticket.stage,
+            (int)ticket.rosterRevision,(int)(ticket.token>>>32),
+            (int)ticket.token,self,ticket.participants};
+    }
     /**
      * Receive-side tombstones for ONE authenticated socket, under Server.lock.
      * A retired packet can never become gameplay or READY. The opposite TLS
@@ -467,6 +486,13 @@ public final class RoomTls {
                 if(closed||story==null||revision!=story.rosterRevision)
                     return new StoryProgress(null,false,-1);
                 return new StoryProgress(story,storyCommitted,storyReadyMask);
+            }
+        }
+        int[] firstStageFrontendPlan(){
+            synchronized(lock){
+                if(closed||story==null||storyCommitted)return new int[8];
+                try{return packPendingFrontendPlan(story,storyCommitted,snapshot(),true,true);}
+                catch(IOException unavailable){return new int[8];}
             }
         }
         /** A false hostSceneLoaded() may mean WAITING for guests, not
@@ -941,6 +967,12 @@ public final class RoomTls {
                 if(closed.get()||story==null)return new StoryProgress(null,false,-1);
                 // Guests never infer other participants' READY from a local queue.
                 return new StoryProgress(story,storyCommitted,-1);
+            }
+        }
+        int[] pendingFrontendPlan(boolean firstStageOnly){
+            synchronized(lifecycle){
+                if(closed.get())return new int[8];
+                return packPendingFrontendPlan(story,storyCommitted,view,false,firstStageOnly);
             }
         }
         /**

@@ -1,4 +1,24 @@
 {
+  "work68ChatPendingFrontendPlanLifecycle": {
+    "date": "2026-12-06",
+    "base": "c64364a1705631e285b5cdde80ce74e2176a5553",
+    "validation": {
+      "success": 3,
+      "preflight": 47648177900,
+      "job": 146077893124,
+      "androidSource": 47648177902,
+      "udp": 47648177955,
+      "markers": [
+        "GUEST_HUMAN_RECEIVE_BUDGET_JAVA_PASS",
+        "GUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS",
+        "GUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS"
+      ]
+    },
+    "change": "Pack original frontend pending story plans under one TLS lifecycle observation on host and guest; preserve local thread ownership, exact roster/role and first-stage scope.",
+    "test": "FRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS expected; same-roster abort/replacement, commit and later plan separation, no original engine; not locally run.",
+    "next": "Verify CI and marker; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHumanCanonicalReceiveBudgetPreflight": {
     "date": "2026-12-06",
     "base": "4b7751b7f823a76093cde75554e1713baaca9735",

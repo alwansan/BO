@@ -2,6 +2,7 @@
 package com.racas.black.coop;
 import java.net.InetAddress;
 import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLContext;
 /** REAL encrypted four-human room; FIRST-stage UI START and ticket propagation.
@@ -60,7 +61,9 @@ public final class RoomFirstStageFourHumanStartTlsTest {
     int[] intent=guest.firstStageAutoMenuPlanFromOriginalFrontend();
     ok(index>=2&&index<=4&&intent[0]==t.sceneEpoch&&
        intent[1]==0&&intent[2]==1&&intent[6]==index&&intent[7]==15);
-    ok(guest.guestPreparedStoryFromOriginalFrontend()[6]==index);
+    ok(Arrays.equals(intent,guest.guestPreparedStoryFromOriginalFrontend()));
+    ok(intent[3]==(int)t.rosterRevision&&intent[4]==(int)(t.token>>>32)&&
+       intent[5]==(int)t.token);
     ok(!guest.storyStatus().committed); // START not READY/COMMIT
    }
    ok(!host.storyStatus().committed);
@@ -72,8 +75,62 @@ public final class RoomFirstStageFourHumanStartTlsTest {
     return true;
    });
    ok(host.firstStageAutoMenuPlanFromOriginalFrontend()[0]==0);
-   for(RoomSession g:guests)
-    ok(g.firstStageAutoMenuPlanFromOriginalFrontend()[0]==0);
+   for(RoomSession g:guests){
+    ok(Arrays.equals(g.firstStageAutoMenuPlanFromOriginalFrontend(),new int[8]));
+    ok(Arrays.equals(g.guestPreparedStoryFromOriginalFrontend(),new int[8]));
+   }
+   // New PREPARE on the same roster must not inherit the retired token.
+   ok(host.requestTwoPhoneFirstStageFromLobby());
+   RoomStoryWire.Ticket next=host.storyStatus().ticket;
+   ok(next!=null&&!next.same(t)&&next.rosterRevision==t.rosterRevision);
+   until(()->{
+    for(RoomSession g:guests){
+     RoomStoryWire.Ticket current=g.storyStatus().ticket;
+     if(current==null||!current.same(next))return false;
+    }
+    return true;
+   });
+   for(RoomSession g:guests){
+    int[] frame=g.guestPreparedStoryFromOriginalFrontend();
+    ok(Arrays.equals(frame,g.firstStageAutoMenuPlanFromOriginalFrontend()));
+    ok(frame[0]==next.sceneEpoch&&frame[4]==(int)(next.token>>>32)&&
+       frame[5]==(int)next.token);
+    ok(g.bindStoryGameThread());
+    ok(g.reportSceneLoadedFromGameThread(0,1,next.sceneEpoch));
+   }
+   host.reportSceneLoadedFromGameThread(0,1,next.sceneEpoch);
+   until(()->{
+    if(!host.storyStatus().committed)return false;
+    for(RoomSession g:guests)if(!g.storyStatus().committed)return false;
+    return true;
+   });
+   ok(Arrays.equals(host.firstStageAutoMenuPlanFromOriginalFrontend(),new int[8]));
+   for(RoomSession g:guests){
+    ok(Arrays.equals(g.firstStageAutoMenuPlanFromOriginalFrontend(),new int[8]));
+    ok(Arrays.equals(g.guestPreparedStoryFromOriginalFrontend(),new int[8]));
+   }
+   ok(host.cancelStoryFromGameThread());
+   until(()->{
+    for(RoomSession g:guests)if(g.storyStatus().ticket!=null)return false;
+    return true;
+   });
+   RoomStoryWire.Ticket later=host.prepareStoryFromGameThread(1,2,next.sceneEpoch+1);
+   until(()->{
+    for(RoomSession g:guests){
+     RoomStoryWire.Ticket current=g.storyStatus().ticket;
+     if(current==null||!current.same(later))return false;
+    }
+    return true;
+   });
+   ok(Arrays.equals(host.firstStageAutoMenuPlanFromOriginalFrontend(),new int[8]));
+   for(RoomSession g:guests){
+    int[] frame=g.guestPreparedStoryFromOriginalFrontend();
+    ok(frame[0]==later.sceneEpoch&&frame[1]==1&&frame[2]==2&&
+       frame[3]==(int)later.rosterRevision&&frame[4]==(int)(later.token>>>32)&&
+       frame[5]==(int)later.token&&frame[6]>=2&&frame[6]<=4&&frame[7]==15);
+    ok(Arrays.equals(g.firstStageAutoMenuPlanFromOriginalFrontend(),new int[8]));
+   }
+   System.out.println("FRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS exact first/later PREPARE, same-roster replacement, COMMIT/ABORT invalidation; synthetic only");
   }
   System.out.println("FOUR_HUMAN_FIRST_STAGE_START_TLS_PASS: 4 signed slot-scoped auto-menu intents, fail-closed ABORT; NO original engine loader/AI");
  }

@@ -261,30 +261,8 @@ public final class RoomSession implements AutoCloseable {
             if(originalGuestFrontendThread==null)
                 originalGuestFrontendThread=Thread.currentThread();
             if(originalGuestFrontendThread!=Thread.currentThread())return empty;
-            RoomStoryWire.Ticket ticket=phase==Phase.HOSTING?
-                host.storyTicket():client.storyTicket();
-            if(ticket==null||ticket.mission!=0||ticket.stage!=1||
-               (ticket.participants!=3&&ticket.participants!=7&&ticket.participants!=15)||
-               ticket.sceneEpoch<=0||
-               (phase==Phase.HOSTING?host.storyCommitted():client.storyCommitted()))
-                return empty;
-            try{
-                RoomWire.State roster=phase==Phase.HOSTING?
-                    host.snapshot():client.snapshot();
-                if(roster==null||(roster.players.size()<2||roster.players.size()>4)||
-                   roster.players.size()!=Integer.bitCount(ticket.participants)||
-                   roster.revision!=ticket.rosterRevision||
-                   !java.security.MessageDigest.isEqual(
-                       roster.session,ticket.session()))return empty;
-                int self=RoomWire.storySlot(roster,roster.self);
-                if((self<1||self>4)||
-                   (phase==Phase.HOSTING&&self!=1)||
-                   (phase==Phase.JOINED&&self==1)||!ticket.includes(self))
-                    return empty;
-                return new int[]{ticket.sceneEpoch,0,1,
-                    (int)ticket.rosterRevision,(int)(ticket.token>>>32),
-                    (int)ticket.token,self,ticket.participants};
-            }catch(IOException unavailable){return empty;}
+            return phase==Phase.HOSTING?host.firstStageFrontendPlan():
+                client.pendingFrontendPlan(true);
         }
     }
     /** Original native FRONTEND callback on guest: TLS-authenticated host
@@ -299,21 +277,7 @@ public final class RoomSession implements AutoCloseable {
             if(originalGuestFrontendThread==null)
                 originalGuestFrontendThread=Thread.currentThread();
             if(originalGuestFrontendThread!=Thread.currentThread())return empty;
-            RoomStoryWire.Ticket ticket=client.storyTicket();
-            RoomWire.State roster=client.snapshot();
-            if(ticket==null||roster==null||client.storyCommitted()||
-               ticket.mission<0||ticket.mission>7||
-               ticket.stage<0||ticket.stage>15||
-               roster.revision!=ticket.rosterRevision||
-               !java.security.MessageDigest.isEqual(roster.session,ticket.session())||
-               roster.players.size()<2||roster.players.size()>4||
-               roster.players.size()!=Integer.bitCount(ticket.participants))
-                return empty;
-            int slot=RoomWire.storySlot(roster,roster.self);
-            if(slot<2||slot>4||!ticket.includes(slot))return empty;
-            return new int[]{ticket.sceneEpoch,ticket.mission,ticket.stage,
-                (int)ticket.rosterRevision,(int)(ticket.token>>>32),
-                (int)ticket.token,slot,ticket.participants};
+            return client.pendingFrontendPlan(false);
         }
     }
     /**
