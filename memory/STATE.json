@@ -1,4 +1,26 @@
 {
+  "work68ChatNextStagePrelaunchPrepare": {
+    "date": "2026-12-06",
+    "base": "d1493150c93935e85ef01816b624ea250a25d028",
+    "validation": {
+      "success": 2,
+      "warp": 47615362380,
+      "job": 145974154369,
+      "marker": "MOD_NAME_PRODUCTION_SUBMIT_WARP_PASS",
+      "udp": 47615362448
+    },
+    "source": [
+      "Pinned Black-Android f3754d6 src/game/difficulty.cpp:84–90 original frontend tick and :108–113 actual mission-start attempt wrapper",
+      "prepare_room_network.py:788–810 staged periodic 150ms JNI and original launch/stream ordering",
+      "RoomSession.java:133–175/215–233 host observed stage offer; :280–303 guest PREPARE facade; :319–388 independent READY",
+      "room_original_streaming_stage_witness.hpp:33–44 previously correlated cached frontend sample at first streaming entry"
+    ],
+    "finding": "A host PREPARE available at the next genuine guest launch between normal 150ms frontend polls was not guaranteed to be the ticket sampled by first stream entry. Host currently prepares after observing its own new source stage; not proof guest auto-advances or that timely ticket arrives in actual play.",
+    "change": "Force the same exact authenticated guest PREPARE JNI read in the original launch-attempt witness before original call, bypass cadence only there. Pin successful nonempty read to original episode; first stream requires that exact still-fresh ticket, unchanged by later ordinary poll; late/replaced ticket cannot retrospectively match. Existing 1200ms freshness, original launch/stream functions, 30 source observations and Java READY checks unchanged; no loader, save, wire or game-state write.",
+    "test": "Extend actual staged launch-stream fixture: first ordinary chain retained; ticket arrives after an independent launch -> no match; new distinct level/stage ticket arrives between polls before later launch -> forced poll and matched 30 samples; ticket replacement after launch -> no match. Source order guard and marker ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS. No local run; CI pending.",
+    "next": "Verify source and Android CI, then inspect source-proven later campaign transition/guest launch availability without inventing auto-loader or weakening READY. Names WARP qualification closed. No private path/assets/keys/lab or phone trial.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatProductionNameSubmitWarp": {
     "date": "2026-12-06",
     "base": "ec908c68fc6831ee8bcd4df50bd2c8029ea2150f",

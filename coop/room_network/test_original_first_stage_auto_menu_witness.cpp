@@ -142,6 +142,7 @@ static void CheckLaunchStream() {
     // Natural original launch and stream entry are separate callbacks.
     ObserveMissionLaunchCandidate();
     const uint32_t episode = ObserveOriginalLaunchDifficulty();
+    assert(fixture::preparedPolls==2&&fixture::refs==0);
     assert(episode && g_originalStageFileOpen.ActiveEpisode() == episode);
     assert(g_originalStreamingStageHints.ForCorrelatedEpisode(episode).episode == 0);
     assert(g_originalMissionFieldHints.ForCorrelatedEpisode(episode).episode == 0);
@@ -202,29 +203,54 @@ static void CheckLaunchStream() {
     // No subsequent eye observation is needed to retire the older key.
     ObserveOriginalLaunchReturn(next);
     fixture::now+=150u;
+    // A PREPARE arriving after the real launch attempt may be observed by
+    // the frontend, but cannot adopt the already-started local scene.
+    fixture::plan=nextPlan;
+    ++fixture::plan[0];++fixture::plan[5];
+    ObserveOriginalGuestPreparedStoryFrontend();
     ObserveOriginalStreamingStageEntry();
     for(int i=0;i<30;++i){
         assert(!GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(
                     next,syntheticWorld,0,1,true));
         assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
     }
-    // A fresh plan for a later genuine launch still admits the usual chain.
-    fixture::plan=nextPlan;
-    ++fixture::plan[0];++fixture::plan[5];
-    fixture::now+=150u;
+    // The next mission/stage ticket arrives BETWEEN ordinary frontend polls.
+    // Force the exact authenticated facade read before the new launch, not
+    // after it. No new loader call or weakened 30-sample READY gate.
+    ++fixture::plan[0];++fixture::plan[5];fixture::plan[1]=1;fixture::plan[2]=2;
+    fixture::put(fixture::memory,game+0x2020Cu,uint8_t{1});
+    fixture::put(fixture::memory,game+0x2020Eu,uint8_t{2});
+    const auto transitionMemory=fixture::memory;
+    ++fixture::now;
+    const auto pollsBefore=fixture::preparedPolls;
     ObserveOriginalGuestPreparedStoryFrontend();
+    assert(fixture::preparedPolls==pollsBefore); // cadence still in force
     ObserveMissionLaunchCandidate();
     const uint32_t renewed=ObserveOriginalLaunchDifficulty();
+    assert(fixture::preparedPolls==pollsBefore+1&&fixture::refs==0);
     assert(renewed>next&&!GuestOriginalLaunchMatch().ReadMatchedKey(key));
     ObserveOriginalLaunchReturn(renewed);
     ObserveOriginalStreamingStageEntry();
     for(int i=1;i<=30;++i){
         assert(GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(
-                   renewed,syntheticWorld,0,1,true)==(i==30?81:0));
+                   renewed,syntheticWorld,1,2,true)==(i==30?81:0));
         assert(GuestOriginalLaunchMatch().ReadMatchedKey(key)==(i==30));
     }
-    assert(key.originalEpisode==renewed&&key.sceneEpoch==uint32_t(fixture::plan[0]));
-    assert(fixture::refs==0&&fixture::memory==unchanged);
+    assert(key.originalEpisode==renewed&&key.sceneEpoch==uint32_t(fixture::plan[0])&&
+           key.level==1&&key.stage==2&&key.tokenLo==uint32_t(fixture::plan[5]));
+    assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    // Revoking/replacing a captured ticket between launch and streaming
+    // invalidates the exact launch binding, even for the same stage.
+    const uint32_t replaced=ObserveOriginalLaunchDifficulty();
+    ++fixture::plan[0];++fixture::plan[5];fixture::now+=150u;
+    ObserveOriginalGuestPreparedStoryFrontend();
+    ObserveOriginalLaunchReturn(replaced);ObserveOriginalStreamingStageEntry();
+    for(int i=0;i<30;++i){
+        assert(!GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(replaced,syntheticWorld,1,2,true));
+        assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
+    }
+    assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    std::cout<<"ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS exact launch poll between ticks, later independent mission/stage, late and replaced ticket rejected; SYNTHETIC SOURCE ONLY\n";
     std::cout << "ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS: actual staged launch witness, no next streaming/eye needed, later independent source chain; SYNTHETIC SOURCE ONLY\n";
     std::cout << "ORIGINAL_LAUNCH_STREAM_WITNESS_PASS: natural callback fixture, "
                  "resource collection after stream only, first source match, "

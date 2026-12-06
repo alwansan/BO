@@ -36,8 +36,8 @@ inline void ObserveOriginalStreamingStageEntry() noexcept {
         // Only the original game chooses to enter this loader. A host PREPARE
         // cannot invoke this function or change the selected source bytes.
         OriginalGuestPreparedStory prepared{};
-        if(GuestOriginalFrontendPrepare().Fresh(
-                static_cast<uint64_t>(SDL_GetTicks()),prepared)){
+        if(GuestOriginalFrontendPrepare().FreshForLaunch(
+                episode,static_cast<uint64_t>(SDL_GetTicks()),prepared)){
             const int event=GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry(
                 episode,static_cast<int>(level),static_cast<int>(stage),&prepared);
             if(event)SendSafeWorldCodeToAndroid(event); // 78/79 fixed coarse

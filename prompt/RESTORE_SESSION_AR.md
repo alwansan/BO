@@ -1,3 +1,13 @@
+## Chat Work68 — التقاط PREPARE عند محاولة المرحلة التالية الأصلية، 2026-12-06
+
+على `d1493150c93935e85ef01816b624ea250a25d028` CI 2/2: WARP47615362380/job145974154369 أثبت MOD_NAME_PRODUCTION_SUBMIT_WARP_PASS؛ 7 completed +1 rejected، 8 releases وtwo_names_left/right/revoked pixels مطابقة، UDP47615362448 ناجح. أغلق تأهيل الأسماء المعزول؛ لا إعادة.
+
+Android f3754d6 difficulty.cpp:84–90 frontend tick و108–113 actual mission-launch attempt. سابقًا أول stream يقارن cache الدوري150ms؛ PREPARE المرحلة الجديدة قد يصل بين poll وlaunch. القراءة نفسها عبر JNI الآن تُجبر عند ObserveOriginalLaunchDifficulty(epoch) قبل الأصل، وتثبّت accepted ticket لهذا episode؛ FreshForLaunch عند أول stream يطلب نفس التذكرة الحية ضمن TTL1200ms الحالي. وصول PREPARE بعد launch أو استبداله أثناء التحميل لا يطابق بأثر رجعي. اختبار actual staged witness اصطناعي: مرحلة مختلفة 1/2 بين pollين، 30 samples، late/replaced رفض؛ متوقع ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS؛ لم يشغل محليًا. لا تعديل loader/READY/COMMIT/wire/save أو مدد. host offer ما زال بعد source stage، ولا انتقال تلقائي لاحق أو عالم مشترك مثبت.
+
+التالي تحقق CI ثم فجوة انتقال أصلية مستقلة مدعومة بالمصدر، لا auto-loader مختلق أو تخفيف READY. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — اختبار SubmitModNameQuad الإنتاجي في WARP، 2026-12-06
 
 على `ec908c68fc6831ee8bcd4df50bd2c8029ea2150f` CI 6/6: preflight47613080214/job145966940962 أثبت MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS وMOD_NAME_MASK_JNI_SCOPE_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS؛ Android source47613080198 وWARP47613080257 وparallel47613080210 وharness47613080258 وUDP47613080192 ناجحة. لا إعادة يدوية.

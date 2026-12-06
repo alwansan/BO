@@ -57,6 +57,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                 if role == 'launch-stream':
                     self.assertIn('ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS',
                                   result.stdout)
+                    self.assertIn('ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS',result.stdout)
                 print(result.stdout, end='', flush=True)
 
     def test_original_skip_video_crlf_diagnostic_contract(self):
@@ -590,7 +591,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertEqual(stream.count('g_originalStageFileOpen.ArmOriginalResourceCollection(episode)'),1)
             self.assertNotIn('ArmOriginalResourceCollection',difficulty_witness)
             self.assertIn('GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry(',stream)
-            self.assertIn('GuestOriginalFrontendPrepare().Fresh(',stream)
+            self.assertIn('GuestOriginalFrontendPrepare().FreshForLaunch(',stream)
+            self.assertIn('if(epoch)ObserveOriginalGuestPreparedStoryFrontend(epoch);',difficulty_witness)
+            self.assertIn('if(launchEpisode&&accepted)',prepared)
+            self.assertIn('PinLaunch(launchEpisode,at)',prepared)
+            launch_body=difficulty.split('X86_FUNC(sub_00124CF0) {',1)[1].split('\n}',1)[0]
+            self.assertLess(launch_body.index('ObserveOriginalLaunchDifficulty()'),launch_body.index('__imp__sub_00124CF0(ctx, base)'))
             self.assertIn('GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(',eye)
             self.assertIn('OriginalRunningSceneSourceGate localSceneRun',eye)
             self.assertIn('localSceneRun.Observe(',eye)

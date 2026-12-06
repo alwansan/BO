@@ -18,10 +18,11 @@ inline OriginalGuestPreparedStoryInbox& GuestOriginalFrontendPrepare()noexcept{
     static OriginalGuestPreparedStoryInbox inbox;
     return inbox;
 }
-inline void ObserveOriginalGuestPreparedStoryFrontend()noexcept{
+inline void ObserveOriginalGuestPreparedStoryFrontend(uint32_t launchEpisode=0)noexcept{
     static uint64_t lastPoll=0;
     const uint64_t at=static_cast<uint64_t>(SDL_GetTicks());
-    if(lastPoll&&at>=lastPoll&&at-lastPoll<150)return;
+    if(launchEpisode)GuestOriginalFrontendPrepare().BeginLaunch(launchEpisode);
+    if(!launchEpisode&&lastPoll&&at>=lastPoll&&at-lastPoll<150)return;
     lastPoll=at;
     JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
     jobject activity=static_cast<jobject>(SDL_GetAndroidActivity());
@@ -55,8 +56,11 @@ inline void ObserveOriginalGuestPreparedStoryFrontend()noexcept{
                 }else{
                     std::array<int32_t,8> safe{};
                     for(size_t i=0;i<8;i++)safe[i]=static_cast<int32_t>(raw[i]);
+                    bool accepted=false;
                     const int code=GuestOriginalFrontendPrepare().Ingest(
-                        safe.data(),safe.size(),at);
+                        safe.data(),safe.size(),at,&accepted);
+                    if(launchEpisode&&accepted)
+                        GuestOriginalFrontendPrepare().PinLaunch(launchEpisode,at);
                     // Fixed coarse code only; no room address, player names,
                     // scene token, stage bytes or private game pointers logged.
                     if(code==76||code==77)SendSafeWorldCodeToAndroid(code);
