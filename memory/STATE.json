@@ -1,4 +1,31 @@
 {
+  "work68ChatGuestNpcReceiveBudgetStaging": {
+    "date": "2026-12-06",
+    "base": "5427a6049447d36ec3170c276f97f8cd4d145738",
+    "validation": {
+      "success": 5,
+      "total": 6,
+      "failedPreflight": 47641234245,
+      "failedPreflightJob": 146055881259,
+      "tls": 47641234218,
+      "tlsJob": 146055880976,
+      "parallel": 47641234247,
+      "parallelJob": 146055881227,
+      "androidSource": 47641234235,
+      "android": 47641234210,
+      "udp": 47641234166,
+      "markers": [
+        "GUEST_NPC_RECEIVE_BUDGET_JAVA_PASS",
+        "GUEST_NPC_RECEIVE_BUDGET_NATIVE_PASS",
+        "ORIGINAL_HOST_NPC_GUEST_INBOX_PASS",
+        "ORIGINAL_CANONICAL_INBOX_SCOPE_PASS"
+      ]
+    },
+    "change": "Repair obsolete staging assertions for npcReceived and check lifecycle lock, exact ticket, trailing budget and native query order/expiry. No runtime or fixture changes.",
+    "test": "Source preflight expected; no local run.",
+    "next": "Verify preflight and native marker; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestNpcReceiveBudget": {
     "date": "2026-12-06",
     "base": "250a95ed38cd649372a7f36c79306da5a61cb688",

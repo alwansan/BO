@@ -1,3 +1,11 @@
+## Chat Work68 — تحديث فحص تجهيز مصدر عمر NPC، 2026-12-06
+
+على `5427a6049447d36ec3170c276f97f8cd4d145738` نجحت 5/6: TLS47641234218/job146055880976 أثبت GUEST_NPC_RECEIVE_BUDGET_JAVA_PASS، وparallel47641234247/job146055881227 أثبت GUEST_NPC_RECEIVE_BUDGET_NATIVE_PASS وORIGINAL_HOST_NPC_GUEST_INBOX_PASS وORIGINAL_CANONICAL_INBOX_SCOPE_PASS. Android source47641234235، Android TLS47641234210، UDP47641234166 ناجحة. Source preflight47641234245/job146055881259 توقف في room_network_prepare_checks.py:386 قبل C++ بسبب assertion نصي قديم لاسم npcWorld؛ السطر388 أيضاً كان يتوقع المستدعي القديم. لا إعادة تشغيل يدوية.
+
+التصحيح محصور في فحص تجهيز المصدر: يتطلب تفويض npcWorld إلى npcReceived، القفل وتقييم العمر والتذكرة واللقطة تحت القفل نفسه، واستخدام received في RoomSession مع كلمة المدة. يتحقق من ترتيب queryStarted قبل JNI وقراءة الشكل الجديد وتمرير المدة وحدود freshness في عقد native. لا تغيير في كود التشغيل أو fixtures أو wire أو المحرك أو صلاحيات. لم يُشغّل محلياً، لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق تشغيل preflight الجديد وعلامة Native، ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work68 — حفظ عمر لقطة NPC المستلمة عند عبور JNI، 2026-12-06
 
 على `250a95ed38cd649372a7f36c79306da5a61cb688` CI 5/5: preflight47639418400/job146050110223 أثبت MOD_NAME_PEER_LOCAL_SKIP_CONTINUITY_PASS وMOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS؛ Android source47639418374، parallel47639418403، WARP47639418383، UDP47639418407 ناجحة. لا إعادة يدوية.
