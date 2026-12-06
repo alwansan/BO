@@ -1,4 +1,40 @@
 {
+  "work68ChatControlShapeAliasCorrection": {
+    "date": "2026-12-06",
+    "base": "febbd80c4a20c502f7d5041c952ccb0eda267db1",
+    "previousValidation": {
+      "androidSource": 47588697947,
+      "engineHarness": 47588697920,
+      "udp": 47588698054,
+      "preflight": {
+        "run": 47588697927,
+        "job": 145889727914,
+        "result": "failure"
+      },
+      "parallel": {
+        "run": 47588697957,
+        "job": 145889728416,
+        "result": "failure",
+        "otherTwoJobs": "success"
+      },
+      "failure": "Both runs exit 134 at test_room_original_host_extra_actor_contract.cpp:32, assertion read()==ControlPadShaped. New fixture defect, not observed Android gameplay."
+    },
+    "finding": "world+0x354 == (world+0x30)+0x324. The fixture initialized the same map key twice with incompatible manager and actor-controller pointer values. std::map retained the first. In pinned PC source the selected pointer supplies both controller shape and its +A8 input-source read.",
+    "change": "Use one read of the aliased pointer per sample, preserve double-sample equality, all read/shape checks, events 2152-2156 and untouched 2120-2127. Fixture defines pad and script controller storage within actor, a single alias key and distinct +A8 source words; verify switching back to pad preserves its source after clearing scripted source, then explicitly clear pad source to assert null. No relaxed assertions, engine writes, allocator changes or new workflows.",
+    "localValidation": {
+      "scope": "Isolated exact observer and fixture sections copied into a small C++20 harness; unchanged IsOriginalWorldRunning predicate; not whole staged source or Android build",
+      "flags": "-std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=undefined",
+      "extractedObserverFNV1a32": "c9087635",
+      "extractedFixtureFNV1a32": "bde51540",
+      "result": "ORIGINAL_LOCAL_CONTROL_SHAPE_HINTS_PASS",
+      "productionHeaderBlob": "c9b0f100291b9b41a87e0a9a2cfdb83324b5a783",
+      "testBlob": "66f3a6522e7a2a59e1e4c1eb4d68bc5c6cf5cacf"
+    },
+    "workflowAudit": "No workflow changes since 6e8f985; ordinary push CI only.",
+    "sharedGameplayVerified": false,
+    "privateRuntimeDispatched": false,
+    "next": "Verify both failed CI lanes and marker on corrected head. Do not repeat control-shape fixture thereafter; original actor/body and shared world acceptance remain unproven."
+  },
   "work68ChatLocalControlShapeHints": {
     "date": "2026-12-06",
     "base": "f6b75504ef0b8f67b0ccd6449fa7c093710159ac",

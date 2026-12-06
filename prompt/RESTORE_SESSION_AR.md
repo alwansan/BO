@@ -1,3 +1,13 @@
+## Chat Work68 — تصحيح alias في اختبار رصد التحكم الأصلي، 2026-12-06
+
+على `febbd80c4a20c502f7d5041c952ccb0eda267db1` CI 3/5: Android source47588697947 وengine harness47588697920 وUDP47588698054 ناجحة. preflight47588697927/job145889727914 وparallel47588697957/job145889728416 فشلا في assertion السطر 32 من test_room_original_host_extra_actor_contract.cpp (read()==ControlPadShaped، exit134)؛ مسارا parallel الآخران ناجحان. لا عطل Android حي مثبت.
+
+السبب في fixture الذي أضفناه: world+0x354 == player+0x324 عندما player=world+0x30؛ أدخلت الخريطة مفتاحًا مكررًا بقيمتين متعارضتين، فاحتفظت بالأولى. [مرجع PC المثبت](https://github.com/portingpete/Black-2006-Recomp/blob/b2512fafd3e181e4febfb298f297245b845ef628/src/recomp_manual.c#L2252-L2291) يستخدم المتحكم المختار و+0xA8. التصحيح: قراءة الحقل المشترك مرة لكل عينة، مع بقاء العينتين والتحقق من الصفحات والأشكال. fixture بمفتاح واحد، مصدر +A8 مستقل لكل pad/script؛ إفراغ script ثم العودة إلى pad يحفظ مصدره، ثم إفراغ pad صراحة لاختبار null. لا تغيير gates أو event mapping أو AI أو إنشاء أجسام.
+
+تحقق محلي محدود ناجح: استخرج نص enum/observer وfixture بالضبط من التعديل المجهز (FNV1a32 c9087635 وbde51540 متطابقان)، مع IsOriginalWorldRunning غير المتغير في harness صغير C++20، g++ -Wall -Wextra -Werror -pedantic -fsanitize=undefined؛ ORIGINAL_LOCAL_CONTROL_SHAPE_HINTS_PASS ظهر. ليس اختبار CI الكامل أو Android. تدقيق المشغلات بلا تغيير منذ 6e8f985. لا تشغيل خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق المسارين والعلامة ثم لا تكرر هذا fixture، انتقل لدليل مستقل نحو أجسام وعالم أصليين.
+
+---
+
 ## Chat Work68 — فصل رصد التحكم السينمائي عن سعة الأجسام على Android، 2026-12-06
 
 على `f6b75504ef0b8f67b0ccd6449fa7c093710159ac` CI 5/5: realTLS47587728082/job145886615571 أثبت GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS؛ preflight47587728028 وAndroid source47587728053 وAndroid platform47587728269 وUDP47587728045. لا إعادة لفحص نطاق الحلقة أو الحركة.

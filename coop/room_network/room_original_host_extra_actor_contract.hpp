@@ -20,7 +20,7 @@ template<class Memory>
 uint8_t ReadOriginalLocalControlHints(const Memory& m,uint32_t world,
                                       uint32_t player)noexcept{
  struct Sample {
-  uint32_t owner=0,manager=0,controller=0,source=0;
+  uint32_t owner=0,controller=0,source=0;
   uint8_t hold=0;
   bool operator==(const Sample&)const noexcept=default;
  };
@@ -34,12 +34,13 @@ uint8_t ReadOriginalLocalControlHints(const Memory& m,uint32_t world,
      !IsOriginalWorldRunning(m.Read32(world+0x5AE0u),m.Read32(world+0x5AE4u))||
      m.Read32(player)!=0x28CFE0u||m.Read32(player+0xC4u)!=2u)return false;
   a.owner=m.Read32(0x2D12B8u);
-  a.manager=m.Read32(world+0x354u);
-  if((a.owner&3u)||(a.manager&3u)||
-     !span(a.owner,0x16C0u)||!span(a.manager,0xB0u))return false;
+  // world+0x354 == player+0x324: one original controller pointer,
+  // not two independently allocated managers. Read the alias only once.
+  a.controller=m.Read32(world+0x354u);
+  if((a.owner&3u)||(a.controller&3u)||
+     !span(a.owner,0x16C0u)||!span(a.controller,0xB0u))return false;
   a.hold=m.Read8(a.owner+0x821u);
-  a.controller=m.Read32(player+0x324u);
-  a.source=m.Read32(a.manager+0xA8u);
+  a.source=m.Read32(a.controller+0xA8u);
   return !a.source||(!(a.source&3u)&&span(a.source,0x40u));
  };
  Sample first{},again{};

@@ -6,13 +6,15 @@
 namespace {
 struct ControlMemory {
  static constexpr uint32_t world=0x100000u,player=world+0x30u,
-     owner=0x200000u,manager=0x210000u,source=0x220000u;
+     owner=0x200000u,pad=player+0x4F0u,scripted=player+0x800u,
+     source=0x220000u;
+ static_assert(world+0x354u==player+0x324u);
  std::map<uint32_t,uint32_t> values{
   {0x2D45D4u,world},{0x2D12B8u,owner},
   {world+0x5AE0u,0x1Cu},{world+0x5AE4u,0x1Du},
   {player,0x28CFE0u},{player+0xC4u,2u},
-  {world+0x354u,manager},{owner+0x821u,0u},
-  {player+0x324u,player+0x4F0u},{manager+0xA8u,source}};
+  {world+0x354u,pad},{owner+0x821u,0u},
+  {pad+0xA8u,source},{scripted+0xA8u,source}};
  uint32_t unreadable=0;
  bool drift=false;
  mutable unsigned ownerReads=0;
@@ -34,13 +36,15 @@ void localControlHints(){
  assert(read()==ControlOwnerHeld);
  m.values[m.player+0x324u]=m.player+0x800u;
  assert(read()==(ControlOwnerHeld|ControlScripted));
- m.values[m.manager+0xA8u]=0;
+ m.values[m.scripted+0xA8u]=0;
  assert(read()==(ControlOwnerHeld|ControlScripted|ControlNoSource));
  m.values[m.owner+0x821u]=0;
  assert(read()==(ControlScripted|ControlNoSource));
- m.values[m.player+0x324u]=m.player+0x4F0u;
+ m.values[m.player+0x324u]=m.pad;
+ assert(read()==ControlPadShaped); // pad's source was not cleared by the script
+ m.values[m.pad+0xA8u]=0;
  assert(read()==ControlNoSource);
- m.values[m.manager+0xA8u]=m.source;
+ m.values[m.pad+0xA8u]=m.source;
  m.values[m.player+0x324u]=0;
  assert(read()==ControlUnavailable);
  m.values[m.player+0x324u]=m.player+0x4F0u;
