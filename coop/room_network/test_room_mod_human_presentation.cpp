@@ -42,6 +42,20 @@ int main() {
   assert(DecodeModHumanPresentation(recent.data(),recent.size(),90,2,0,status));
   assert(ModHumanHasRecentOriginalPose(status,2)&&ModHumanHasRecentOriginalPose(status,3));
   assert(!ModHumanHasRecentOriginalPose(status,4)&&!ModHumanHasRecentOriginalPose(status,1));
+  assert(ModHumanPadIntentForPeer(status,2)==0&&ModHumanPadIntentForPeer(status,3)==1&&
+         ModHumanPadIntentForPeer(status,4)==-1&&ModHumanPadIntentForPeer(status,1)==-1);
+  auto changed=status;
+  changed.tick++;
+  changed.bodies[1].flags=4;
+  assert(!ModHumanPadTintStillCurrent(status,changed,3));
+  assert(ModHumanPadTintStillCurrent(changed,status,3)); // neutral may lag a press
+  assert(ModHumanPadTintStillCurrent(status,status,3));
+  changed.bodies[0].flags=0;
+  assert(!ModHumanPadTintStillCurrent(status,changed,2));
+  assert(ModHumanPadIntentColor(0xff40c0ffu,0)==0xff40c0ffu);
+  assert(ModHumanPadIntentColor(0xff40c0ffu,1)==0xff9f809fu);
+  assert(ModHumanPadIntentColor(0xff40c0ffu,2)==0xff40df9fu);
+  assert(ModHumanPadIntentColor(0xff40c0ffu,3)==0xff9fdfffu);
   auto zeroToken = f;
   zeroToken[6] = zeroToken[7] = 0;
   assert(!DecodeModHumanPresentation(zeroToken.data(), 34, 90, 2, 0, p));

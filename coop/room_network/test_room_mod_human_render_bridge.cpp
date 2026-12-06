@@ -376,6 +376,33 @@ int main() {
   turned(hostAfter, hostTurn, 91.2f, 110.f, -1.f);
   assert(draws == 9 && allocations == 12 && frees == 12 && !pending &&
          renderDiagnostics == 3);
+  // Guest's view of host: changing pad intent tints the SAME owned
+  // geometry, never moves its feet or claims a weapon/jump animation.
+  const std::array<uint32_t,3> intentColors{0xffff8040u,0xff9fdf40u,0xffffdf9fu};
+  for(int32_t intent=1;intent<=3;++intent){
+    ++values[10];values[21]=4|intent;
+    const auto tinted=drawPose(2,1);
+    for(size_t i=0;i<tinted.size();++i){
+      assert(tinted[i].x==hostTurn[i].x&&tinted[i].y==hostTurn[i].y&&
+             tinted[i].z==hostTurn[i].z&&tinted[i].argb==intentColors[intent-1]);
+    }
+  }
+  ModHumanOriginalScene intentScene;
+  ModHumanPresentation activeIntent;
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,intentScene,activeIntent));
+  ObserveOriginalWorldCameraAfterBegin(rw,1);
+  afterAllocation=[] { ++values[10];values[21]=4; };
+  DrawOriginalModHumans(intentScene,activeIntent,world+0x4960,TestClock,&env,activity);
+  afterAllocation=nullptr;
+  // Release arrived before the final scope check: do not enqueue old tint.
+  assert(draws==12&&allocations==16&&frees==16&&!pending);
+  const auto neutralHost=drawPose(2,1);
+  for(size_t i=0;i<neutralHost.size();++i){
+    assert(neutralHost[i].x==hostTurn[i].x&&neutralHost[i].y==hostTurn[i].y&&
+           neutralHost[i].z==hostTurn[i].z&&neutralHost[i].argb==hostTurn[i].argb);
+  }
+  assert(draws==13&&allocations==17&&frees==17&&!pending);
+  std::cout<<"MOD_HUMAN_PAD_INTENT_NATIVE_PASS host intent colors on unchanged geometry, release during upload rejects old tint, neutral returns; synthetic only\n";
   // Same signed scene, four-person presentation: only peer 3 has a
   // recent original source. Retained 1/4 remain in the complete roster.
   length=34;
@@ -388,7 +415,7 @@ int main() {
          ModHumanHasRecentOriginalPose(mixedPacket,3)&&!ModHumanHasRecentOriginalPose(mixedPacket,4));
   ObserveOriginalWorldCameraAfterBegin(rw,1);
   DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
-  assert(draws==10&&allocations==13&&frees==13&&!pending);
+  assert(draws==14&&allocations==18&&frees==18&&!pending);
   checkBox(completedVertices,91.5f,140.f,110.f,0xff70e080u);
   // The peer loses its recent sample during allocation; a newer world
   // tick and retained pose must not allow a stale marker to be submitted.
@@ -396,13 +423,13 @@ int main() {
   afterAllocation=[] { ++values[10]; values[27]=0; };
   DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
   afterAllocation=nullptr;
-  assert(draws==10&&allocations==14&&frees==14&&!pending);
+  assert(draws==14&&allocations==19&&frees==19&&!pending);
   // A later original-source publication for peer 4 draws only that peer.
   ++values[10]; values[33]=4;
   assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,mixedScene,mixedPacket));
   ObserveOriginalWorldCameraAfterBegin(rw,1);
   DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
-  assert(draws==11&&allocations==15&&frees==15&&!pending);
+  assert(draws==15&&allocations==20&&frees==20&&!pending);
   checkBox(completedVertices,92.25f,140.f,110.f,0xffd080ffu);
   std::cout<<"MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS: independent visible peers, held roster, revoke during upload, source returns; synthetic only\n";
   std::cout << "TWO_ROLE_RENDER_HEADING_PASS: opposite peer yaw rotates "
@@ -507,7 +534,7 @@ int main() {
   assert(!pollName());afterReply=nullptr;--values[4];
   afterReply=[] {++values[10];values[21]=0;};
   assert(!pollName());afterReply=nullptr;--values[10];values[21]=4;
-  assert(label.bgra==maskBefore&&draws==11&&allocations==15&&frees==15);
+  assert(label.bgra==maskBefore&&draws==15&&allocations==20&&frees==20);
   assert(pollName());
   std::cout<<"MOD_NAME_MASK_JNI_SCOPE_PASS exact bounded schema3 copy, local refs, malformed/oversize and stale source rejected; synthetic only\n";
   // Actual staged original bridge with in-frustum synthetic named body.
@@ -519,30 +546,30 @@ int main() {
     DrawOriginalModHumans(nameScene,named,world+0x4960,TestClock,&env,activity);
   };
   drawNamed();
-  assert(draws==12&&nameDraws==1&&nameAllocations==1&&nameFrees==1&&dirtyMarks==1&&!pending);
+  assert(draws==16&&nameDraws==1&&nameAllocations==1&&nameFrees==1&&dirtyMarks==1&&!pending);
   assert(completedNameVertices[0].y>0&&completedNameVertices[2].y==0&&
          completedNameVertices[0].z==.5f&&s.transforms==before.transforms&&
          s.streams[0].vb==before.streams[0].vb&&!s.textures[0]);
   // Empty mask never suppresses the already completed body.
   maskLength=0;drawNamed();maskLength=36;
-  assert(draws==13&&nameDraws==1&&nameAllocations==1);
+  assert(draws==17&&nameDraws==1&&nameAllocations==1);
   // A rename or a changed camera after vertex allocation rejects only label.
   afterNameAllocation=[] {values[23]='B';values[22]=1;values[24]=0;};
   drawNamed();afterNameAllocation=nullptr;
-  assert(draws==14&&nameDraws==1&&nameAllocations==2&&nameFrees==2);
+  assert(draws==18&&nameDraws==1&&nameAllocations==2&&nameFrees==2);
   values[22]=2;values[23]=0xd8;values[24]=0xb9;
   afterNameAllocation=[] {d3d::State().viewport.w=320;};
   drawNamed();afterNameAllocation=nullptr;s.viewport.w=640;
-  assert(draws==15&&nameDraws==1&&nameAllocations==3&&nameFrees==3);
+  assert(draws==19&&nameDraws==1&&nameAllocations==3&&nameFrees==3);
   // Failed body submission cannot authorize even polling a name.
   auto priorRequests=requests;
   afterAllocation=[] {++values[4];};
   drawNamed();afterAllocation=nullptr;--values[4];
-  assert(draws==15&&nameDraws==1&&requests==priorRequests);
+  assert(draws==19&&nameDraws==1&&requests==priorRequests);
   // Failed name fence permanently isolates optional queue; uncertain
   // vertices are not freed. The fake backend is not recovered/reused.
   nameFenceFailure=true;drawNamed();
-  assert(draws==16&&nameDraws==2&&nameAllocations==4&&nameFrees==3&&pending);
+  assert(draws==20&&nameDraws==2&&nameAllocations==4&&nameFrees==3&&pending);
   std::cout<<"MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS completed body first, detached label, stale/camera/empty rejection, quarantined name fence; synthetic only\n";
 
 

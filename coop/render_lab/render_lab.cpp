@@ -251,6 +251,26 @@ int main() {
                   "host_readback_guest_peer","host_self_absent","host_identity_only_clear");
         checkRole(guestView,29,2,0.5f,24,40,16,0xffffc040u,
                   "guest_readback_host_peer","guest_self_absent","guest_identity_only_clear");
+        // Same original production submitter, both reciprocal synthetic roles.
+        // Color alone denotes momentary input intent, not a weapon or jump.
+        const std::array<uint32_t,4> guestIntentColors{
+            0xff40c0ffu,0xff9f809fu,0xff40df9fu,0xff9fdfffu};
+        const std::array<uint32_t,4> hostIntentColors{
+            0xffffc040u,0xffff8040u,0xff9fdf40u,0xffffdf9fu};
+        const std::array<const char*,4> guestIntentLabels{
+            "guest_intent_released","guest_intent_rt","guest_intent_a","guest_intent_both"};
+        const std::array<const char*,4> hostIntentLabels{
+            "host_intent_released","host_intent_rt","host_intent_a","host_intent_both"};
+        auto tintedHostView=hostView;
+        auto tintedGuestView=guestView;
+        for(int32_t intent : {1,2,3,0}){
+            ++tintedHostView[10];tintedHostView[21]=4|intent;
+            ++tintedGuestView[10];tintedGuestView[21]=4|intent;
+            checkRole(tintedHostView,11,1,1.5f,58,8,42,guestIntentColors[intent],
+                      guestIntentLabels[intent],"tinted_host_self_absent","tinted_host_exterior");
+            checkRole(tintedGuestView,29,2,0.5f,24,40,16,hostIntentColors[intent],
+                      hostIntentLabels[intent],"tinted_guest_self_absent","tinted_guest_exterior");
+        }
         // Top-down owned-surface view: a stationary opposite peer must
         // change its footprint when its canonical yaw changes. Swap world
         // Y/Z into clip depth/height and scale the vertical extent into
@@ -304,7 +324,7 @@ int main() {
         }
         backend->Flush();
         const auto memoryAfter=mem::Query();
-        Require(upload.allocated==15 && upload.freed==15 && !upload.quarantined &&
+        Require(upload.allocated==23 && upload.freed==23 && !upload.quarantined &&
                 !upload.earlyFree && !upload.badRelease,"kernel upload lease/fence/release invariant failed");
         Require(memoryBefore.contiguous_used==memoryAfter.contiguous_used &&
                 memoryBefore.system_used==memoryAfter.system_used,"upload allocations leaked");
@@ -463,11 +483,12 @@ int main() {
         color.Free(); depth.Free();
         ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext(); DestroyWindow(app::window);
         std::ofstream result("rasterization-result.json");
-        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":15,"fenced_upload_frees":15,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_slots_fixed_until_backend_teardown":true,"name_same_address_replacement_after_confirmed_present":true,"name_same_present_rewrite_rejected":true,"production_name_submit":true,"name_vertex_allocations":8,"name_vertex_frees":8,"two_simultaneous_name_quads":true,"post_upload_revocation_no_draw":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
+        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":23,"fenced_upload_frees":23,"pad_intent_color_readback":true,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_slots_fixed_until_backend_teardown":true,"name_same_address_replacement_after_confirmed_present":true,"name_same_present_rewrite_rejected":true,"production_name_submit":true,"name_vertex_allocations":8,"name_vertex_frees":8,"two_simultaneous_name_quads":true,"post_upload_revocation_no_draw":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
         Require(bool(result),"result metadata write failed");
         std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed; NO_ANDROID_OR_ORIGINAL_ENGINE");
-        std::puts("PEER_PROJECTED_DEPTH_WARP_READBACK_PASS separated overlapping silhouettes, reversed projection, 15 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("PEER_PROJECTED_DEPTH_WARP_READBACK_PASS separated overlapping silhouettes, reversed projection; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("MOD_HUMAN_PAD_INTENT_WARP_PASS reciprocal intent1/2/3/0 color readback, self absent, 23 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_MASK_WARP_READBACK_PASS synthetic alpha/transparent/occlusion, bounded owned texture slots; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS three fixed slots, same-present rejection, real queued present then same-address new mask; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_PRODUCTION_SUBMIT_WARP_PASS two distinct masks/positions in one view, seven completed draws, eight fenced/rejected vertex releases, no revoked draw; NO_ANDROID_OR_ORIGINAL_ENGINE");

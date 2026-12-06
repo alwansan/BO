@@ -1,4 +1,30 @@
 {
+  "work68ChatModHumanPadIntentTint": {
+    "date": "2026-12-06",
+    "base": "4635ded838ed6221eda76a37b42ff61a195bd0e1",
+    "validation": {
+      "success": 7,
+      "preflight": 47622102395,
+      "preflightJob": 145995270995,
+      "preflightMarker": "ORIGINAL_SCENE_PAD_INTENT_PASS",
+      "tls": 47622102383,
+      "tlsJob": 145995271095,
+      "tlsMarker": "HOST_ORIGINAL_PAD_INTENT_TLS_PASS",
+      "android": 47622102384,
+      "androidSource": 47622102423,
+      "parallel": 47622102380,
+      "harness": 47622102462,
+      "udp": 47622102537
+    },
+    "source": [
+      "room_mod_human_presentation.hpp:232–264 marker ignores momentary input bits",
+      "room_mod_human_render_bridge.inc:44–60 production ticket/pose scope checked before and after vertex upload"
+    ],
+    "change": "Tint existing mod-owned marker by current RT/A intent 0..3 with integer 50% blend retaining peer-color contribution. Recent original pose required, old active tint rejected when a newer observed snapshot changes/releases the intent; neutral can lag a new press, existing rejected-batch semantics retained. No new draw or game action.",
+    "test": "Synthetic production bridge vertex fixture, no enqueue of released active tint, neutral geometry exact: MOD_HUMAN_PAD_INTENT_NATIVE_PASS expected. Asset-free actual SDK WARP reciprocal role colors at intent1/2/3/0, exterior/self absent, 23 fenced marker leases, existing name tests: MOD_HUMAN_PAD_INTENT_WARP_PASS expected; metadata enforced. Not run locally.",
+    "next": "Verify CI and markers, then independent source-proven original interaction rather than additional marker cosmetics. No engine gameplay/phones asserted.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostOriginalPadIntent": {
     "date": "2026-12-06",
     "base": "a6181ad578dd009e630f42e8c8be6721106e9466",

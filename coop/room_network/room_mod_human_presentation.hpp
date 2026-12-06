@@ -116,6 +116,41 @@ inline bool ModHumanHasRecentOriginalPose(const ModHumanPresentation &p,
       return (p.bodies[i].flags & kModHumanRecentOriginalPose) != 0;
   return false;
 }
+// An input bit is only a momentary pad INTENT in the host publication.
+// It is never a shot, hit, jump animation or a physics event.
+inline int32_t ModHumanPadIntentForPeer(const ModHumanPresentation &p,
+                                      uint32_t peer) noexcept {
+  for (uint32_t i=0; i<p.count && i<p.bodies.size(); ++i) {
+    const auto &b=p.bodies[i];
+    if (b.peer==peer)
+      return b.flags>=4 && b.flags<=7 ? b.flags&3 : -1;
+  }
+  return -1;
+}
+inline bool ModHumanPadTintStillCurrent(const ModHumanPresentation &captured,
+                                       const ModHumanPresentation &live,
+                                       uint32_t peer) noexcept {
+  const int32_t before=ModHumanPadIntentForPeer(captured,peer);
+  const int32_t now=ModHumanPadIntentForPeer(live,peer);
+  // A neutral marker may lag a new press by a frame, but a captured
+  // active tint may never survive an OBSERVED release/changed intent.
+  return before>=0 && now>=0 && (before==0 || before==now);
+}
+inline uint32_t ModHumanPadIntentColor(uint32_t peerColor,int32_t intent) noexcept {
+  uint32_t tint=0;
+  switch(intent) {
+    case 1: tint=0xffff4040u;break; // RT intent, warm tint
+    case 2: tint=0xff40ff40u;break; // A intent, green tint
+    case 3: tint=0xffffffffu;break; // both, lighter tint
+    default:return peerColor;
+  }
+  // Preserve peer-specific color contribution and original alpha. Exact
+  // integer blend, no extra geometry, resources or game state changes.
+  uint32_t color=peerColor&0xff000000u;
+  for (unsigned shift=0; shift<=16; shift+=8)
+    color|=((((peerColor>>shift)&255u)+((tint>>shift)&255u))/2u)<<shift;
+  return color;
+}
 inline bool SameModHumanTicket(const ModHumanPresentation &a,
                                const ModHumanPresentation &b) noexcept {
   return a.originalEpisode == b.originalEpisode && a.level == b.level &&
@@ -252,8 +287,8 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
     // Scope is checked again for this specific peer before allocation/draw.
     const auto peerScope = [&] { return scope(b.peer); };
     ModPlaceholderDraw draw;
-    if (!PrepareModHumanMarkerDraw(target, camera, b, colors[b.peer - 1],
-                                   draw))
+    const uint32_t color=ModHumanPadIntentColor(colors[b.peer - 1],b.flags&3);
+    if (!PrepareModHumanMarkerDraw(target, camera, b, color, draw))
       break;
     if (SubmitModPlaceholder(backend, io, draw, peerScope) !=
         ModPlaceholderSubmitResult::Completed)

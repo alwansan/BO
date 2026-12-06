@@ -20,7 +20,7 @@ the pinned texture-header decoder, then exercises `PrepareModPlaceholderDraw`
 and `SubmitModPlaceholder` with the actual `ModPlaceholderUploadKernel` and
 `CreateThreadedBackend(CreateBackend())`. The real queue fence must complete
 before upload storage is freed. Instrumentation checks resource busy state,
-eleven released header/data pairs and unchanged allocation totals/input State.
+23 released header/data pairs in the current marker suite and unchanged allocation totals/input State.
 
 The full-ticket presentation decoder and batch submitter also receive a
 synthetic four-human facade frame and render three separated peer markers.
@@ -41,6 +41,12 @@ synthetic views hold position constant and reverse heading from +90 to -90 degre
 color readback must swap the broad-rear and narrow-front test pixels. This
 uses the same 36-vertex fenced upload per human, not an original actor, actual
 weapon aim, collision or a new network message.
+
+Eight further synthetic role views exercise the production marker tint for
+held RT, held A, both and release. The opposite peer's base color is blended
+with a fixed tint; the normal color returns on release. The same geometry,
+self-exclusion, untouched exterior and fence accounting are required. These
+colors indicate controller intent only, not a shot, hit, jump, or animation.
 
 Two more owned-surface views overlap two different peer silhouettes at disjoint
 projected depth intervals. Reversing synthetic projection depth reverses which

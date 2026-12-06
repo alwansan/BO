@@ -53,6 +53,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
              SameModHumanTicket(packet, livePacket) &&
              livePacket.tick >= packet.tick &&
              ModHumanHasRecentOriginalPose(livePacket, peer) &&
+             ModHumanPadTintStillCurrent(packet, livePacket, peer) &&
              OriginalModHumanSceneCurrent(scene, clock()) &&
              ReadCurrentOriginalWorldCameraFrame(current) &&
              current.serial == camera.serial &&

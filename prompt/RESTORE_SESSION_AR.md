@@ -1,3 +1,15 @@
+## Chat Work68 — عرض نية تحكم الطرف المقابل على المجسم المؤقت، 2026-12-06
+
+على `4635ded838ed6221eda76a37b42ff61a195bd0e1` CI 7/7: preflight47622102395/job145995270995 أثبت ORIGINAL_SCENE_PAD_INTENT_PASS وROOM_NET_STAGE_PASS وROOM_NET_JAVA_PASS؛ TLS47622102383/job145995271095 أثبت HOST_ORIGINAL_PAD_INTENT_TLS_PASS؛ Android platform47622102384 وsource47622102423 وparallel47622102380 وharness47622102462 وUDP47622102537 ناجحة. لا إعادة للدفعة.
+
+فجوة مستقلة في المستهلك: room_mod_human_presentation.hpp:232–264 يستخدم لون الخانة فقط رغم وصول flags؛ room_mod_human_render_bridge.inc:44–60 يعيد قراءة ticket/pose قبل التخصيص وبعد upload. أضيف tint للـmarker المؤقت نفسه فقط: RT دافئ، A أخضر، كلاهما أفتح، neutral لون الخانة؛ مزج صحيح 50% يحفظ مساهمة اللون الخاص بالخانة، لا تغيير هندسة/أقدام/اسم/depth/تخصيص إضافي. لا محاكاة إطلاق أو قفز أو ضرر. يظل البت4 شرط الظهور. بعد وصول release أو تغير نية مرصودة، يُرفض اللون النشط القديم عند فحص scope الأخير؛ neutral قد يتأخر إطارًا عند الضغط الجديد. رفض draw قد يؤجل باقي batch لذلك الإطار حسب السياسة القائمة؛ لا retry؛ ما بعد آخر فحص ليس ذريًا مع enqueue.
+
+اختبار decoder وfixture الجسر الفعلي: host من منظور guest، تطابق كل36 vertex عدا اللون في 1/2/3، release أثناء allocate يرفض enqueue ويحرر lease، neutral التالي. MOD_HUMAN_PAD_INTENT_NATIVE_PASS متوقع. WARP asset-free يضيف 8 views للدورين 1/2/3/0 بألوان readback مستقلة وself/exterior clear، 23 leases كاملة بدل15، metadata مطلوبة في workflow نفسه؛ MOD_HUMAN_PAD_INTENT_WARP_PASS متوقع. لم تُشغّل الاختبارات محليًا؛ CI غير متحقق. هذا تحسين عرض مؤقت فقط، لا renderer أصلي أو لعب حي أو حركة سلاح. لا تغيير wire V14/READY/COMMIT/engine/part/P2، ولا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+التالي تحقق CI والعلامتين، ثم أولوية فجوة تفاعل أصلية قابلة للإثبات (لا مزيد من ألوان المجسم بلا فشل ملموس). حافظ على القبول الحقيقي للهاتفين منفصلًا.
+
+---
+
 ## Chat Work68 — نقل أوامر تحكم المضيف الأصلية إلى لقطة جميع الضيوف، 2026-12-06
 
 على `a6181ad578dd009e630f42e8c8be6721106e9466` CI 4/4: Android47621325995/job145992842508 أثبت HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS وINSTRUMENTATION_CODE -1؛ TLS47621325870/job145992842079 أثبت HOST_NEXT_STAGE_READY_PROGRESS_PASS؛ preflight47621325886 وUDP47621325904 ناجحة. لا إعادة للدفعة.
