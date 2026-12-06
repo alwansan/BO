@@ -1,4 +1,23 @@
 {
+  "work68ChatScopedAsyncNameMasks": {
+    "date": "2026-12-06",
+    "base": "602f733294ebe063797daca768773817bf08fa2c",
+    "validation": {
+      "success": 5,
+      "warp": 47607383194,
+      "job": 145948988674,
+      "marker": "MOD_NAME_MASK_WARP_READBACK_PASS",
+      "preflight": 47607383177,
+      "androidSource": 47607383229,
+      "parallel": 47607383175,
+      "udp": 47607383256
+    },
+    "finding": "Android mask generation and synthetic SDK alpha/depth readback passed independently. Need avoid shaping every game frame, stale names and cross-ticket results; GPU lifetime still not qualified.",
+    "change": "Add RoomNameMaskCache, explicit staged Activity facade re-reading current named RoomSession source, exact complete scope and peer/name, nondecreasing tick, recent-source flag, active session check. One daemon worker at a time, no queued requests, at most three retained peer masks, defensive copy, old entry result rejected on scope replacement or shutdown. Optional empty response does not modify body feed. Not called from native yet.",
+    "test": "Android29 instrumentation blocked A worker then replaces ticket B, repeated polls do not start extra workers, result matches actual B raster, mutation independent, motion/tick advance reuses cache, stale tick/renamed/retained/self reject, clear rebuilds. Expected ROOM_NAME_MASK_SCOPE_ASYNC_PASS. New CI unverified; no local execution.",
+    "next": "Verify CI then qualify bounded native JNI copy and GPU texture ownership/reuse before actual name draw. No private path/assets/keys/lab or phone tests. Original bodies/shared gameplay unverified.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNameTextureWarp": {
     "date": "2026-12-06",
     "base": "d7f8fb6fd6afe5412409e1e4be1f7ddd52b191dd",

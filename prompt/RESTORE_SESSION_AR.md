@@ -1,3 +1,13 @@
+## Chat Work68 — cache أسماء مرتبطة بالتذكرة خارج خيط اللعبة، 2026-12-06
+
+على `602f733294ebe063797daca768773817bf08fa2c` CI 5/5: WARP47607383194/job145948988674 أثبت MOD_NAME_MASK_WARP_READBACK_PASS (opaque/partial/transparent/placement/depth جميعها مطابقة)، preflight47607383177 وAndroid source47607383229 وparallel47607383175 وUDP47607383256 ناجحة. لا إعادة يدوية.
+
+أضيف RoomNameMaskCache وواجهة Activity coopPollOriginalNameMaskFromGameThread: native يمرر إطار العرض المتوقع وpeer، وRoomAppRooms يعيد قراءة namedOtherHumanPresentationFromGameThread من الجلسة النشطة ويتحقق من استمرارها. مفتاح CPU هو كل التذكرة وepisode وself وpeer والاسم الدقيق، لا tick/position؛ يشترط tick الحالي غير أقدم وrecent source. عامل daemon واحد دون طابور، حتى3 أقنعة، نسخة دفاعية، إسقاط نتيجة A عند استبدال التذكرة أو shutdown. فشل الاسم لا يعدّل feed الجسم. لا استدعاء native فعلي بعد ولا GPU/cache عناوين. اختبار Android29 يحجز A ثم يبدل B ويتحقق من الصورة الفعلية لـB، وعدم تكرار shaping، وإبطال الجيل والاسم والتوقيت وretained/self. متوقع ROOM_NAME_MASK_SCOPE_ASYNC_PASS؛ لم يشغّل محليًا.
+
+التالي تحقق CI ثم تأهيل نسخ JNI محدود وملكية GPU دون إعادة استخدام عنوان خلال present، قبل تفعيل اسم فوق المجسم. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — قناع الاسم كـtexture واختبار WARP، 2026-12-06
 
 على `d7f8fb6fd6afe5412409e1e4be1f7ddd52b191dd` CI 6/6: Android47606498025/job145946170674 أثبت ROOM_NAME_RASTER_ANDROID_PASS؛ preflight47606497975 وTLS47606497971 وAndroid source47606497954 وharness47606497958 وUDP47606497956 ناجحة. لا إعادة يدوية.

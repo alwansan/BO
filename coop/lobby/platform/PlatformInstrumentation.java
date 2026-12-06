@@ -187,11 +187,79 @@ public final class PlatformInstrumentation extends Instrumentation {
         check(RoomNameRaster.rasterize("a\u202eb".getBytes(java.nio.charset.StandardCharsets.UTF_8)).length==0);
         check(RoomNameRaster.rasterize(" a".getBytes(java.nio.charset.StandardCharsets.UTF_8)).length==0);
     }
+    private static int[] nameFrame(int epoch,int token,int tick,String name){
+        int[] f=new int[55];
+        int[] head={3,1,0,1,epoch,1,0,token,3,1,tick,1,0,1,2,3,2,0,0,0,0,4};
+        System.arraycopy(head,0,f,0,head.length);
+        byte[] bytes=name.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        f[22]=bytes.length;
+        for(int j=0;j<bytes.length;j++)f[23+j]=bytes[j]&255;
+        return f;
+    }
+    private static byte[] awaitMask(RoomNameMaskCache cache,int[] expected,int[] live)throws Exception{
+        long until=System.nanoTime()+4_000_000_000L;
+        for(;;){
+            byte[] result=cache.poll(expected,live,2);
+            if(result.length!=0)return result;
+            check(System.nanoTime()<until);
+            Thread.sleep(5);
+        }
+    }
+    private static void verifyNameCache()throws Exception{
+        java.util.concurrent.CountDownLatch started=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.CountDownLatch release=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicInteger calls=new java.util.concurrent.atomic.AtomicInteger();
+        java.util.concurrent.atomic.AtomicBoolean offThread=new java.util.concurrent.atomic.AtomicBoolean(true);
+        Thread caller=Thread.currentThread();
+        RoomNameMaskCache cache=new RoomNameMaskCache(bytes->{
+            if(Thread.currentThread()==caller)offThread.set(false);
+            if(calls.incrementAndGet()==1){
+                started.countDown();
+                try{
+                    if(!release.await(4,java.util.concurrent.TimeUnit.SECONDS))return new byte[0];
+                }catch(InterruptedException interrupted){
+                    Thread.currentThread().interrupt();return new byte[0];
+                }
+            }
+            return RoomNameRaster.rasterize(bytes);
+        });
+        int[] a=nameFrame(1,11,1,"Alpha");
+        int[] b=nameFrame(2,12,1,"\u0639\u0644\u064a");
+        try{
+            check(cache.poll(a,a,2).length==0);
+            check(started.await(2,java.util.concurrent.TimeUnit.SECONDS));
+            for(int i=0;i<100;i++)check(cache.poll(a,a,2).length==0);
+            check(calls.get()==1);
+            check(cache.poll(b,b,2).length==0);
+            check(cache.poll(a,b,2).length==0);
+            check(calls.get()==1);
+        }finally{release.countDown();}
+        byte[] result=awaitMask(cache,b,b);
+        check(calls.get()==2&&offThread.get());
+        byte[] expected=nameMask("\u0639\u0644\u064a");
+        check(java.util.Arrays.equals(result,expected));
+        result[0]^=1;
+        int[] moved=b.clone();moved[10]=2;moved[17]=100;
+        check(java.util.Arrays.equals(cache.poll(b,moved,2),expected));
+        check(cache.poll(moved,b,2).length==0);
+        int[] retired=moved.clone();retired[21]=0;
+        check(cache.poll(b,retired,2).length==0);
+        int[] renamed=nameFrame(2,12,2,"Other");
+        check(cache.poll(b,renamed,2).length==0);
+        check(cache.poll(b,b,1).length==0);
+        check(calls.get()==2);
+        cache.clear();
+        check(cache.poll(b,moved,2).length==0);
+        check(java.util.Arrays.equals(awaitMask(cache,b,moved),expected));
+        check(calls.get()==3);
+        cache.clear();
+    }
     @Override public void onCreate(Bundle arguments){super.onCreate(arguments);start();}
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
             verifyNameRaster();
+            verifyNameCache();
             verifyAutomaticRoomLog();
             verifySafeRotatedRoomLogs();
             RoomIdentity first=RoomIdentity.load(),second=RoomIdentity.load();
@@ -362,7 +430,7 @@ public final class PlatformInstrumentation extends Instrumentation {
             while(Thread.getAllStackTraces().keySet().stream().anyMatch(t->t.isAlive()&&t.getName().startsWith("bo-room-"))){
                 if(System.nanoTime()>deadline)throw new AssertionError("Room threads survived close");Thread.sleep(10);
             }
-             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
+             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             android.util.Log.e("BlackTlsPlatform","Platform test failed",failure);

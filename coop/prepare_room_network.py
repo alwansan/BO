@@ -182,6 +182,9 @@ def prepare(root: pathlib.Path):
     public int[] coopPollOtherHumanPresentationFromGameThread() {
         return com.racas.black.coop.RoomAppRooms.pollOtherHumanPresentationFromGameThread();
     }
+    public byte[] coopPollOriginalNameMaskFromGameThread(int[] expected,int peer) {
+        return com.racas.black.coop.RoomAppRooms.pollOriginalNameMaskFromGameThread(expected,peer);
+    }
     public int[] coopPollAllOtherHumanBodiesFromGameThread() {
         return com.racas.black.coop.RoomAppRooms.pollAllOtherHumanBodiesFromGameThread();
     }
@@ -436,6 +439,7 @@ def prepare(root: pathlib.Path):
         'RoomIdentity.java': 'lobby/android/com/racas/black/coop/RoomIdentity.java',
         'RoomAppRooms.java': 'lobby/android/com/racas/black/coop/RoomAppRooms.java',
         'RoomNameRaster.java': 'lobby/android/com/racas/black/coop/RoomNameRaster.java',
+        'RoomNameMaskCache.java': 'lobby/android/com/racas/black/coop/RoomNameMaskCache.java',
         'RoomOverlay.java': 'lobby/android/com/racas/black/coop/RoomOverlay.java',
         'RoomDiagnostics.java': 'lobby/android/com/racas/black/coop/RoomDiagnostics.java',
     }

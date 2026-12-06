@@ -328,6 +328,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             raster=root/'app/src/main/java/com/racas/black/coop/RoomNameRaster.java'
             source=pathlib.Path(__file__).resolve().parent/'lobby/android/com/racas/black/coop/RoomNameRaster.java'
             self.assertEqual(raster.read_text(encoding='utf-8'),source.read_text(encoding='utf-8'))
+            self.assertIn('coopPollOriginalNameMaskFromGameThread(int[] expected,int peer)',java)
+            self.assertIn('nameMasks.poll(expected,current,peer)',facade)
+            cache=root/'app/src/main/java/com/racas/black/coop/RoomNameMaskCache.java'
+            self.assertEqual(cache.read_text(encoding='utf-8'),source.with_name('RoomNameMaskCache.java').read_text(encoding='utf-8'))
             self.assertIn('coopOfferOriginalGuestController(int x,int y,int yaw,int lookX,int lookY,',java)
             self.assertIn('RoomAppRooms.offerOriginalGuestControllerFromGameThread(',java)
             self.assertIn('RoomAppRooms.pollHostWorldSnapshotFromGameThread()',java)

@@ -299,6 +299,20 @@ public final class RoomAppRooms {
   synchronized(RoomAppRooms.class){s=active;}
   return s==null?new int[16]:s.namedOtherHumanPresentationFromGameThread();
  }
+ private static final RoomNameMaskCache nameMasks=new RoomNameMaskCache(RoomNameRaster::rasterize);
+ /** Native supplies its decoded presentation frame and peer. Re-read the
+  * active committed source. Empty during shaping; body feed is independent. */
+ public static byte[] pollOriginalNameMaskFromGameThread(int[] expected,int peer){
+  if(expected==null||expected.length>133||peer<1||peer>4)return new byte[0];
+  RoomSession s;
+  synchronized(RoomAppRooms.class){s=active;}
+  if(s==null)return new byte[0];
+  int[] current=s.namedOtherHumanPresentationFromGameThread();
+  synchronized(RoomAppRooms.class){
+   if(active!=s)return new byte[0];
+   return nameMasks.poll(expected,current,peer);
+  }
+ }
  /** Current HOST-authoritative bounded other-human BOT LOOK bodies. */
  public static int[] pollAllOtherHumanBodiesFromGameThread(){
   RoomSession s;
@@ -419,7 +433,7 @@ public final class RoomAppRooms {
  }
  public static void shutdown(){
   RoomSession old;RoomPresence.Service beacon;
-   synchronized(RoomAppRooms.class){epoch++;starting=false;old=active;beacon=presence;active=null;presence=null;padSession=null;padTicket=null;padSequence=0;poseSeen=false;}
+   synchronized(RoomAppRooms.class){epoch++;starting=false;old=active;beacon=presence;active=null;presence=null;padSession=null;padTicket=null;padSequence=0;poseSeen=false;nameMasks.clear();}
   if(beacon!=null)beacon.close();if(old!=null)old.close();
  }
  public static String statusLine(int row){
