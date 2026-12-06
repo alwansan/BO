@@ -126,6 +126,28 @@ def self_test():
     def output(r,code=-1):return "INSTRUMENTATION_RESULT: reportJson="+json.dumps(r)+"\nINSTRUMENTATION_CODE: "+str(code)+"\n"
     def checkpoints(values):return "".join("INSTRUMENTATION_STATUS: blacklabCheckpoint="+str(i)+"\nINSTRUMENTATION_STATUS_CODE: 100\n" for i in values)
     assert full_pass(*parse_result(output(good)))
+    # Reject cross-language acceptance drift before provisioning a guest.
+    java_source=(HERE/"ArmTextureLayersProbe.java").read_text()
+    def java_oracle_matches(s):
+        f=re.findall(r'static final String\[\] FIELDS=\{([^{}]+)\};',s)
+        e=re.findall(r'static final long\[\] EXPECTED=\{([^{}]+)\};',s)
+        if len(f)!=1 or len(e)!=1:return False
+        names=re.findall(r'"([A-Za-z][A-Za-z0-9]*)"',f[0])
+        if ",".join('"'+k+'"' for k in names)!=re.sub(r'\s+','',f[0]) or tuple(names)!=NATIVE:return False
+        tokens=[v.strip() for v in e[0].split(",")]
+        if len(tokens)!=len(EXPECTED) or any(not re.fullmatch(r'(0|[1-9][0-9]*)(L)?',v) for v in tokens):return False
+        values=[int(v.rstrip("L")) for v in tokens]
+        return values==EXPECTED and all(v<=2147483647 or t.endswith("L") for v,t in zip(values,tokens))
+    assert java_oracle_matches(java_source)
+    java_mutations=(
+        java_source.replace("2732101211L","399059433",1),
+        java_source.replace("2732101211L","2732101211",1),
+        java_source.replace('"machine","pointerBytes"','"pointerBytes","machine"',1),
+        java_source.replace("EXPECTED={183,8,","EXPECTED={183,",1),
+        java_source.replace("EXPECTED={183,8,","EXPECTED={183,8,8,",1),
+    )
+    for mutant in java_mutations:
+        assert mutant!=java_source and not java_oracle_matches(mutant)
     # Independent spatial RGBA byte oracle, not raw output or driver state.
     def pixels(epoch):
         layer=epoch%2;phase=epoch//2
@@ -237,10 +259,10 @@ def self_test():
     assert selected_arm64("    primaryCpuAbi=arm64-v8a\n    secondaryCpuAbi=null\n")
     for bad in ("","primaryCpuAbi=x86_64\n","primaryCpuAbi=arm64-v8a\nprimaryCpuAbi=arm64-v8a\n"):
         assert not selected_arm64(bad);rejected+=1
-    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected+31,
+    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected+36,
         "arm64MachineAndCallerTidRequired":True,"x86GuestAndBridgeAdvertisementRequired":True,"arm64PackageSelectionRequired":True,
         "pbufferAndCurrentContextRequired":True,"arrayStorageAndUploadAdmissionRequired":True,
-        "layerAndPatchPhaseSequenceRequired":True,"independentBaSubimageOracleVerified":True,"variableAlphaAndBothObservedChannelsRequired":True,"fixedDualUnitBindingsAcrossUploadsRequired":True,"observedPatchFootprintAndRestorationRequired":True,"noArrayFboOrGeneratedMipmapsRequired":True,
+        "layerAndPatchPhaseSequenceRequired":True,"independentBaSubimageOracleVerified":True,"variableAlphaAndBothObservedChannelsRequired":True,"javaPythonExpectedFieldsAndValuesRequired":True,"fixedDualUnitBindingsAcrossUploadsRequired":True,"observedPatchFootprintAndRestorationRequired":True,"noArrayFboOrGeneratedMipmapsRequired":True,
         "textureLayerFramebufferProgramAndContextRetirementRequired":True,"enumNamespaceCollisionRejected":True,
         "boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True,"partialNotPromoted":True}))
 
