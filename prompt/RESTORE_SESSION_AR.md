@@ -1,3 +1,13 @@
+## Chat Work68 — توحيد صلاحية المشهد الملتزم به للمضيف مع أحداث العالم، 2026-12-06
+
+على `adeeb5f757cc34dcdf7b483dc0dd4238440a29ec` CI 5/5: TLS47693423009/job146220862746 أثبت ORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS وORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS؛ preflight47693423266 وAndroid source47693422949 وAndroid platform47693422934 وUDP47693422943 ناجحة. لا إعادة يدوية.
+
+فجوة مصدر native مستقلة عن قبول READY: RoomSession.hostCommittedOriginalSceneEpochFromGameThread يقبل تذكرة ومرحلة مع age>3s فقط ولا يثبت تطابق الحلقة المحلية المصدقة. يستعمله room_original_eye_witness.hpp:383–423 في حاجز extra actor ومصدر NPC/objectives. الآن يفوض إلى originalHostObjectTicketLocked(originalRunningReadyEpisode)؛ الحارس المشترك يرفض أيضًا episode متقاعدة وstamp صفراً وage سالباً، مع إبقاء 3s وتطابق الحلقة والتذكرة. يحمي capture/offer لأجزاء الجسم وأحداثه أيضًا، وتبقى حراس input/NPC/objective الإضافية. لا زيادة صلاحية، لا actor/AI/loader/READY/COMMIT/wire/save أو ضمان ذرية بعد القراءة. لا عطل هاتف مقاس.
+
+RoomFourHumanOriginalStageTlsTest قبل أول event: حقن stamp غائب/future/expired ثم ready episode مختلفة وretirement؛ epoch=0 وprop capture فارغ ورفض sequence1 مع بقاء COMMIT. استعادة المصدر تُعيد epoch/prop نفسها ثم تمر سلسلة70 حدثًا من sequence1 كما كانت. ORIGINAL_HOST_SIGNED_EPOCH_OBJECT_SCOPE_TLS_PASS متوقعة؛ staging يثبت التفويض والحارس. لم يُشغّل محليًا؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تثبيت READY المضيف على هوية تذكرته الأصلية، 2026-12-06
 
 على `d0ac0d678d13231cfc737437ca4d38597f2b4b6d` CI 4/4: TLS47692417643/job146217684189 أثبت HOST_PEER_LOCAL_WORLD_QUEUE_EXPIRY_TLS_PASS وWORLD_TLS_FANOUT_PASS وHOST_WORLD_CONTROL_SELECTION_PASS؛ preflight47692417762 وAndroid platform47692417623 وUDP47692417727 ناجحة. لا إعادة يدوية.

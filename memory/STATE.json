@@ -1,4 +1,25 @@
 {
+  "work68ChatOriginalHostSignedEpochObjectScope": {
+    "date": "2026-12-06",
+    "base": "adeeb5f757cc34dcdf7b483dc0dd4238440a29ec",
+    "validation": {
+      "success": 5,
+      "tls": 47693423009,
+      "tlsJob": 146220862746,
+      "preflight": 47693423266,
+      "androidSource": 47693422949,
+      "androidPlatform": 47693422934,
+      "udp": 47693422943,
+      "markers": [
+        "ORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS",
+        "ORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS"
+      ]
+    },
+    "change": "Native signed host scene epoch uses the existing exact originalHostObjectTicketLocked gate, rather than its weaker duplicate. Shared gate now rejects retired episode, absent stamp and negative age, preserves 3s maximum, exact current ticket and local ready episode. Existing callers keep their explicit guards. Prevents stale source epoch eligibility and object/part admission, no actual engine actor activation, no wire/READY/COMMIT changes.",
+    "test": "ORIGINAL_HOST_SIGNED_EPOCH_OBJECT_SCOPE_TLS_PASS expected. Existing four-human TLS fixture injects absent/future/expired stamp, mismatched attested episode and retired episode before first reliable object event; epoch zero, empty prop capture, sequence1 offer refused, room committed. Restore witness, same epoch/prop identity and normal 70-event sequence from 1 reaches two eligible peers. No local run or real game reproduction.",
+    "next": "Verify normal CI and marker then independent product gap. No private path/assets/keys or emulator branch. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalHostReadyExactAdmission": {
     "date": "2026-12-06",
     "base": "d0ac0d678d13231cfc737437ca4d38597f2b4b6d",

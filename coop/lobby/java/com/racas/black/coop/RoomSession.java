@@ -135,16 +135,8 @@ public final class RoomSession implements AutoCloseable {
      */
     public int hostCommittedOriginalSceneEpochFromGameThread(){
         synchronized(lock){
-            if(closed||!validStoryThread()||phase!=Phase.HOSTING||
-               host==null||!host.isRunning()||!host.storyCommitted()||
-               originalRunningReadyTicket==null||lastSourceStage==null||
-               System.nanoTime()-lastSourceStageAtNs>3000000000L)
-                return 0;
-            RoomStoryWire.Ticket t=host.storyTicket();
-            if(t==null||!t.same(originalRunningReadyTicket)||
-               t.sceneEpoch<=0||t.mission!=lastSourceStage.level||
-               t.stage!=lastSourceStage.stage)return 0;
-            return t.sceneEpoch;
+            RoomStoryWire.Ticket t=originalHostObjectTicketLocked(originalRunningReadyEpisode);
+            return t!=null?t.sceneEpoch:0;
         }
     }
     // Called under the session lock, only after accepting a source identity.
@@ -1169,14 +1161,17 @@ public final class RoomSession implements AutoCloseable {
             }catch(IOException unavailable){return false;}
         }
     }
+    // Shared local source gate for the signed native host epoch and the
+    // original object/part producers (also used by NPC/input/objectives).
     private RoomStoryWire.Ticket originalHostObjectTicketLocked(int episode){
         if(closed||!validStoryThread()||phase!=Phase.HOSTING||
            host==null||!host.isRunning()||!host.storyCommitted()||
-           episode<=0||lastSourceStage==null||
+           episode<=0||episode<=retiredOriginalSceneEpisode||lastSourceStage==null||
            lastSourceStage.originalEpisode!=episode||
            originalRunningReadyEpisode!=episode||
-           System.nanoTime()-lastSourceStageAtNs>3000000000L||
-           originalRunningReadyTicket==null)return null;
+           lastSourceStageAtNs==0||originalRunningReadyTicket==null)return null;
+        final long age=System.nanoTime()-lastSourceStageAtNs;
+        if(age<0||age>3000000000L)return null;
         RoomStoryWire.Ticket t=host.storyTicket();
         return t!=null&&t.same(originalRunningReadyTicket)&&
             t.mission==lastSourceStage.level&&t.stage==lastSourceStage.stage?t:null;

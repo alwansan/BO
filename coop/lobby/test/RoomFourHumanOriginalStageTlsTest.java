@@ -107,6 +107,47 @@ public final class RoomFourHumanOriginalStageTlsTest {
             }
         }finally{stamp.setLong(session,saved);}
     }
+    // The native signed epoch and host object publishers must share the
+    // same independently attested episode and source age. The room stays
+    // committed; only the test injects impossible local witness values.
+    private static void rejectHostEpochAndObjectSource(RoomSession host,
+            RoomStoryWire.Ticket ticket,int episode)throws Exception{
+        java.lang.reflect.Field stamp=RoomSession.class.getDeclaredField("lastSourceStageAtNs");
+        java.lang.reflect.Field ready=RoomSession.class.getDeclaredField("originalRunningReadyEpisode");
+        java.lang.reflect.Field retired=RoomSession.class.getDeclaredField("retiredOriginalSceneEpisode");
+        stamp.setAccessible(true);ready.setAccessible(true);retired.setAccessible(true);
+        long saved=stamp.getLong(host);
+        int savedReady=ready.getInt(host),savedRetired=retired.getInt(host);
+        ok(savedReady==episode&&host.hostCommittedOriginalSceneEpochFromGameThread()==ticket.sceneEpoch);
+        int[] prop=host.captureOriginalHostPropTicketFromGameThread(episode,ticket.mission,ticket.stage);
+        ok(prop.length==9);
+        Condition rejected=()->{
+            ok(host.hostCommittedOriginalSceneEpochFromGameThread()==0);
+            ok(host.captureOriginalHostPropTicketFromGameThread(episode,ticket.mission,ticket.stage).length==0);
+            ok(!host.offerOriginalHostObjectEventFromGameThread(episode,1,1,1001L,
+                RoomObjectEventWire.DESTROYED,1));
+            ok(host.storyStatus().committed&&ticket.same(host.storyStatus().ticket));
+            return true;
+        };
+        try{
+            for(long invalid:new long[]{0,System.nanoTime()+TimeUnit.SECONDS.toNanos(60),
+                                        System.nanoTime()-TimeUnit.SECONDS.toNanos(60)}){
+                stamp.setLong(host,invalid);
+                ok(rejected.valid());
+            }
+            stamp.setLong(host,saved);
+            ready.setInt(host,episode+1);
+            ok(rejected.valid());
+            ready.setInt(host,savedReady);
+            retired.setInt(host,episode);
+            ok(rejected.valid());
+        }finally{
+            stamp.setLong(host,saved);ready.setInt(host,savedReady);retired.setInt(host,savedRetired);
+        }
+        ok(host.hostCommittedOriginalSceneEpochFromGameThread()==ticket.sceneEpoch);
+        ok(Arrays.equals(prop,host.captureOriginalHostPropTicketFromGameThread(
+            episode,ticket.mission,ticket.stage)));
+    }
     // Check the values delivered to the actual native presentation facade
     // for one viewpoint, not a snapshot manufactured by the test.
     private static boolean sameView(int[] frame,RoomWorldSnapshotWire.Snapshot world,
@@ -732,6 +773,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
             // traverse its socket while the other two guests consume every
             // event in order. A later world publication is a reader-order
             // barrier, not a sleep-based assertion of delivery.
+            host.observeOriginalStageIdentityFromGameThread(90,2,0);
+            rejectHostEpochAndObjectSource(host,ticket,90);
             for(int eventSeq=1;eventSeq<=70;eventSeq++){
                 final int expectedSequence=eventSeq;
                 host.observeOriginalStageIdentityFromGameThread(90,2,0);
@@ -764,6 +807,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                host.snapshot().roster.players.size()==4&&allCommitted(host,guests));
             ok(second.pollHostObjectEventFromGameThread()==null&&
                Arrays.equals(second.pollOriginalHostObjectEventFrameFromGameThread(),new int[]{-1}));
+            System.out.println("ORIGINAL_HOST_SIGNED_EPOCH_OBJECT_SCOPE_TLS_PASS missing/future/expired source, mismatched ready episode and retirement reject epoch and event admission; restored source delivers original sequence 1; synthetic only");
             System.out.println("RETIRED_GUEST_OBJECT_STREAM_TLS_PASS 70 ordered events delivered to active peers; retired peer processes later world on same room and ticket without object backlog; synthetic only");
             System.out.println("ORIGINAL_GUEST_UNLOAD_LOCAL_SCOPE_TLS_PASS one guest retires exact local scene before next episode, no stale pad/world/object scope, other peers and room preserved; synthetic only");
             System.out.println("GUEST_NATIVE_CANONICAL_FRAME_SCOPE_PASS: matching native envelope on humans and NPCs, positive empty pool, changed episode tombstones; SYNTHETIC SOURCE ONLY");

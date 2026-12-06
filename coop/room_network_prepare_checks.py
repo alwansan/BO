@@ -1055,7 +1055,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('signedHostSceneEpoch',actorGate)
             self.assertIn('inputs.signedStoryEpoch=signedHostSceneEpoch',actorGate)
             self.assertIn('inputs.inputEpoch=OriginalHostHumanInputs().Epoch()',actorGate)
-            self.assertIn('hostCommittedOriginalSceneEpochFromGameThread()', (root/'app/src/main/java/com/racas/black/coop/RoomSession.java').read_text(encoding='utf-8'))
+            signed_epoch=staging.split('public int hostCommittedOriginalSceneEpochFromGameThread(){',1)[1].split('// Called under the session lock',1)[0]
+            self.assertIn('originalHostObjectTicketLocked(originalRunningReadyEpisode)',signed_epoch)
+            self.assertIn('return t!=null?t.sceneEpoch:0;',signed_epoch)
+            host_object_scope=staging.split('private RoomStoryWire.Ticket originalHostObjectTicketLocked(int episode){',1)[1].split('/** Guest consumes',1)[0]
+            self.assertIn('episode<=retiredOriginalSceneEpisode',host_object_scope)
+            self.assertIn('lastSourceStageAtNs==0',host_object_scope)
+            self.assertIn('originalRunningReadyEpisode!=episode',host_object_scope)
+            self.assertIn('if(age<0||age>3000000000L)return null;',host_object_scope)
+            self.assertIn('t.same(originalRunningReadyTicket)',host_object_scope)
             self.assertNotIn('inputs.signedStoryEpoch=OriginalHostHumanInputs().Epoch()',actorGate)
             self.assertIn('OriginalHostHumanInputs().Fresh(peer,command)',actorGate)
             self.assertIn('ReadOriginalHostPhysicsProxyCapacity(',actorGate)
