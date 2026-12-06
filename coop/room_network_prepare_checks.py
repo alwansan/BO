@@ -524,7 +524,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('NpcPublication publication=new NpcPublication(story,first,second,System.nanoTime());',tls)
             npc_selector=tls.split('private NpcPart selectNpcPartLocked(',1)[1].split('static final class ObjectivePublication',1)[0]
             self.assertIn('p.objective.freshAt(publication.publishedAtNs)&&',tls)
-            objective_writer=tls.split('byte[] objectiveFrame=null;',1)[1].split('}catch(IOException e){owned.stop();}',1)[0]
+            self.assertIn('static final int OBJECTIVE_PARTS_PER_CYCLE=8;',tls)
+            objective_writer=tls.split('for(int objectivePartInCycle=0;',1)[1].split('}catch(IOException e){owned.stop();}',1)[0]
+            self.assertIn('objectivePartInCycle<OBJECTIVE_PARTS_PER_CYCLE;',objective_writer)
+            self.assertLess(objective_writer.index('synchronized(lock){'),
+                            objective_writer.index('owned.outbound.isEmpty()'))
+            self.assertLess(objective_writer.index('owned.outbound.isEmpty()'),
+                            objective_writer.index('selectedObjective=publication;'))
+            self.assertIn('if(objectiveFrame==null)break;',objective_writer)
+            self.assertIn('OBJECTIVE_HOST_BOUNDED_BURST_SENT',objective_writer)
             self.assertLess(objective_writer.index('selectedObjective=publication;'),
                             objective_writer.index('!selectedObjective.freshAt(objectiveClock.getAsLong())'))
             self.assertLess(objective_writer.index('!selectedObjective.freshAt(objectiveClock.getAsLong())'),

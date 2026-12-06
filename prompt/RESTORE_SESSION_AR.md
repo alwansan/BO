@@ -1,3 +1,13 @@
+## Chat Work68 — تسريع نقل أهداف المهمة المتعددة الأجزاء، 2026-12-07
+
+على `3c6356fc7429b5d6c6b522c0c637d9f996ccddb4` CI 5/5: preflight47714192801/job146286531656 أكد MOD_NAME_VERTICAL_EDGE_FIT_PASS؛ WARP47714192763/job146286531867 أكد MOD_NAME_VERTICAL_EDGE_FIT_WARP_PASS؛ Android source47714192800 وparallel47714192764 وUDP47714192799 ناجحة. لا إعادة يدوية.
+
+فجوة تقدم مهمة مستقلة: writer يستدعي control poll لمدة20ms بين كل جزء من لقطة تصل158 جزءاً، أي نحو3.16s انتظار اسمي عند غياب controls؛ تغير المحتوى الدوري كل1s قد يستبدل اللقطة قبل اكتمالها. القرار: 8 أجزاء أهداف كحد أقصى للدورة (20 دورة تقريباً بدلاً من158؛ انتظار اسمي400ms فقط، ليس قياس زمن نقل). إعادة فحص ticket/roster/COMMIT/control FIFO قبل اختيار كل جزء، وكما السابق expiry مباشرة قبل write؛ break عند عدم وجود جزء مؤهل/انتهاء صلاحية، ثم العودة إلى دورة التحكم/world/NPC. لا lock على socket write، لا تغيير wire أو latest-only/identical coalesce/15s queue/15s assembly/3s consumption أو READY/COMMIT/AI/save. قد تتأخر lanes الأخرى بقدر كتابة الأجزاء المحدودة؛ لا ضمان زمن الشبكة أو اكتمال أمام تغير مستمر أو socket blocked.
+
+RoomObjectiveTlsTest يحافظ على 12 حالة؛ دليل دورة 8 كاملة عبر diagnostic آمن مرة لكل peer، استمرار عروض WORLD بعد first part بدلاً من اشتراط عدد عروض مرتبط ببطء النقل، اكتمال158 جزءاً عند ثلاثة ضيوف، والفحص القائم PONG قبل آخر جزء. العلامتان OBJECTIVE_BOUNDED_BURST_WORLD_TLS_PASS وOBJECTIVE_BURST_CONTROL_PRIORITY_TLS_PASS متوقعتان. اختبارات supersession/abort/expiry/recovery موجودة كما كانت؛ staging يفحص حد الدورة وإعادة فحص التحكم قبل اختيار كل جزء. لم يشغّل محلياً؛ لا قياس Android أو مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — بقاء أسماء اللاعبين قرب الحافة العلوية، 2026-12-07
 
 على `45a0bbc22fe80e8f3f95a1722265931d82281cb0` CI 5/5: preflight47713092653/job146283094387 أكد HOST_QUEUED_OBJECTIVE_EXPIRY_TLS_PASS وOBJECTIVE_REAL_TLS_PASS scenarios=12؛ TLS47713092605 وAndroid platform47713092639 وAndroid source47713092589 وUDP47713092664 ناجحة. لا إعادة يدوية.

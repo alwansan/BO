@@ -215,6 +215,10 @@ public final class RoomTls {
         private boolean storyCommitted;
         private int lastWorldSnapshotTick,lastNpcSnapshotTick,lastObjectEventSequence,lastObjectEventTick;
         private long lastObjectiveSequence;
+        // A maximum-size table takes 158 parts. A bounded burst avoids
+        // paying the 20ms control poll for each part, but yields to world
+        // and NPC lanes each cycle and rechecks controls for every part.
+        static final int OBJECTIVE_PARTS_PER_CYCLE=8;
         // Production uses only the host's monotonic clock. The package-private
         // start overload permits a deterministic queue-age fixture.
         private final java.util.function.LongSupplier objectiveClock;
@@ -490,7 +494,7 @@ public final class RoomTls {
             final AtomicReference<HostWorldPublication> latestWorldFrame=new AtomicReference<>();
             // Writer-owned, at most one coarse expiry notification per socket.
             boolean reportedExpiredWorld,reportedExpiredNpc,reportedExpiredNpcContinuation,
-                    reportedExpiredObjective;
+                    reportedExpiredObjective,reportedObjectiveBurst;
             // Both references are guarded by Server.lock: at most one
             // latest unstarted publication and one selected pair remainder.
             NpcPublication latestNpc,npcContinuation;
@@ -850,49 +854,60 @@ public final class RoomTls {
                                 RoomWire.write(out,selected.frame);
                                 if(selected.firstOfPair)record("NPC_HOST_FIRST_PART_SENT");
                             }
-                            byte[] objectiveFrame=null;
-                            ObjectivePublication selectedObjective=null;
-                            int selectedPart=-1;
-                            synchronized(lock){
-                                ObjectivePublication publication=owned.objective;
-                                if(closed||story==null||!storyCommitted||
-                                   revision!=story.rosterRevision||owned.dead.get()||
-                                   owned.stopRequested||publication==null||
-                                   !publication.ticket.same(story)){
-                                    owned.objective=null;owned.objectivePart=0;
-                                }else if(owned.outbound.isEmpty()){
-                                    // In particular COMMIT must have left the
-                                    // FIFO before the first objective is selected.
-                                    selectedObjective=publication;
-                                    selectedPart=owned.objectivePart++;
-                                    objectiveFrame=RoomWire.frame(RoomWire.OBJECTIVE_CHUNK,
-                                        publication.chunks.body(selectedPart));
-                                    if(owned.objectivePart==publication.chunks.partCount()){
+                            for(int objectivePartInCycle=0;
+                                objectivePartInCycle<OBJECTIVE_PARTS_PER_CYCLE;
+                                ++objectivePartInCycle){
+                                byte[] objectiveFrame=null;
+                                ObjectivePublication selectedObjective=null;
+                                int selectedPart=-1;
+                                synchronized(lock){
+                                    ObjectivePublication publication=owned.objective;
+                                    if(closed||story==null||!storyCommitted||
+                                       revision!=story.rosterRevision||owned.dead.get()||
+                                       owned.stopRequested||publication==null||
+                                       !publication.ticket.same(story)){
                                         owned.objective=null;owned.objectivePart=0;
-                                    }
-                                }
-                            }
-                            if(owned.stopRequested)break;
-                            if(objectiveFrame!=null){
-                                // Selection and framing do not renew the queue
-                                // budget. Never erase a newer offer while dropping
-                                // the remainder of an expired selected publication.
-                                if(!selectedObjective.freshAt(objectiveClock.getAsLong())){
-                                    synchronized(lock){
-                                        if(owned.objective==selectedObjective){
+                                    }else if(owned.outbound.isEmpty()){
+                                        // In particular COMMIT must have left the
+                                        // FIFO before the first objective is selected.
+                                        selectedObjective=publication;
+                                        selectedPart=owned.objectivePart++;
+                                        objectiveFrame=RoomWire.frame(RoomWire.OBJECTIVE_CHUNK,
+                                            publication.chunks.body(selectedPart));
+                                        if(owned.objectivePart==publication.chunks.partCount()){
                                             owned.objective=null;owned.objectivePart=0;
                                         }
                                     }
-                                    if(!owned.reportedExpiredObjective){
-                                        owned.reportedExpiredObjective=true;
-                                        record("HOST_QUEUED_OBJECTIVE_EXPIRED");
+                                }
+                                if(owned.stopRequested)break;
+                                if(objectiveFrame==null)break;
+                                {
+                                    // Selection and framing do not renew the queue
+                                    // budget. Never erase a newer offer while dropping
+                                    // the remainder of an expired selected publication.
+                                    if(!selectedObjective.freshAt(objectiveClock.getAsLong())){
+                                        synchronized(lock){
+                                            if(owned.objective==selectedObjective){
+                                                owned.objective=null;owned.objectivePart=0;
+                                            }
+                                        }
+                                        if(!owned.reportedExpiredObjective){
+                                            owned.reportedExpiredObjective=true;
+                                            record("HOST_QUEUED_OBJECTIVE_EXPIRED");
+                                        }
+                                        break;
+                                    }else{
+                                        RoomWire.write(out,objectiveFrame);
+                                        // Fixed diagnostic only, outside all state locks.
+                                        // Observers must return promptly; they run on this
+                                        // network worker, never on a game thread.
+                                        if(selectedPart==0)record("OBJECTIVE_HOST_FIRST_PART_SENT");
+                                        if(objectivePartInCycle+1==OBJECTIVE_PARTS_PER_CYCLE&&
+                                           !owned.reportedObjectiveBurst){
+                                            owned.reportedObjectiveBurst=true;
+                                            record("OBJECTIVE_HOST_BOUNDED_BURST_SENT");
+                                        }
                                     }
-                                }else{
-                                    RoomWire.write(out,objectiveFrame);
-                                    // Fixed diagnostic only, outside all state locks.
-                                    // Observers must return promptly; they run on this
-                                    // network worker, never on a game thread.
-                                    if(selectedPart==0)record("OBJECTIVE_HOST_FIRST_PART_SENT");
                                 }
                             }
                         }

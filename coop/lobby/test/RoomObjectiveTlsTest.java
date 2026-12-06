@@ -201,9 +201,13 @@ public final class RoomObjectiveTlsTest {
                 AtomicInteger worldTick = new AtomicInteger();
                 ScheduledExecutorService worldPump = Executors.newSingleThreadScheduledExecutor();
                 AtomicBoolean identicalRefresh = new AtomicBoolean();
+                AtomicBoolean boundedBurst = new AtomicBoolean();
+                AtomicInteger worldOffersAtFirst = new AtomicInteger(-1);
                 host.setSafeEventSink(code -> {
+                    if ("OBJECTIVE_HOST_BOUNDED_BURST_SENT".equals(code)) boundedBurst.set(true);
                     if (FIRST_SENT.equals(code) && identicalRefresh.compareAndSet(false, true)) {
                         try {
+                            worldOffersAtFirst.set(worldOffers.get());
                             // Ordinary newer source offers AFTER a physical
                             // first part, with byte-identical record values.
                             require(host.offerObjectiveSnapshot(ticket, 2, records(MAX_RECORDS, 0)),
@@ -230,7 +234,11 @@ public final class RoomObjectiveTlsTest {
                     host.setSafeEventSink(null);
                     require(!host.offerObjectiveSnapshot(ticket, 3, records(MAX_RECORDS, 0)),
                             "coalesced source sequence still consumes watermark");
-                    require(worldOffers.get() > 50, "continuous WORLD load actually offered");
+                    // Check progress during the transfer, not a minimum
+                    // elapsed time that would punish a faster writer.
+                    require(boundedBurst.get()&&worldOffersAtFirst.get()>=0&&
+                            worldOffers.get()>worldOffersAtFirst.get(),
+                            "bounded objective burst with continuing WORLD offers");
                     for (RoomTls.Client guest : guests) {
                         verify(guest.latestObjectiveSnapshot(ticket), ticket, 1, MAX_RECORDS, 0);
                         RoomWorldSnapshotWire.Snapshot world = guest.worldSnapshot();
@@ -252,6 +260,7 @@ public final class RoomObjectiveTlsTest {
                                 "identical in-flight offers did not restart transfer");
                     }
                     System.out.println("OBJECTIVE_IDENTICAL_INFLIGHT_REFRESH_PASS three guests, 158 parts, unchanged refresh preserves cursor, later refresh completes; SYNTHETIC ONLY");
+                    System.out.println("OBJECTIVE_BOUNDED_BURST_WORLD_TLS_PASS full eight-part cycle and continuing WORLD, three completed 158-part snapshots; SYNTHETIC ONLY");
                 } finally {
                     host.setSafeEventSink(null);
                     worldPump.shutdownNow();
@@ -502,6 +511,7 @@ public final class RoomObjectiveTlsTest {
                         "PONG processed while objective stream still in progress");
                 verify(assembler.latest(ticket), ticket, 1, MAX_RECORDS, 7);
                 passed("heartbeat_pong_precedes_last_of_158_parts");
+                System.out.println("OBJECTIVE_BURST_CONTROL_PRIORITY_TLS_PASS PONG before final part, exact complete table; SYNTHETIC ONLY");
 
                 // Direction is an ordinary protocol contract: a joined guest is
                 // never an authoritative objective producer, even for its own ticket.
