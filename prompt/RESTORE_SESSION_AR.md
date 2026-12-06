@@ -1,3 +1,11 @@
+## Chat Work68 — تصحيح بيانات اختبار انتهاء نشر العالم لدى ضيف متأخر، 2026-12-06
+
+على `228da08cac8dcc3aca6c467499094de78f5dbd09` CI 3/5: Android source47691459298 وAndroid platform47691459055 وUDP47691459012 ناجحة. TLS47691459037/job146214668843 فشل RoomWorldSnapshotTlsTest.java:68 عند held.await. preflight47691459069/job146214668250 فشل OBJECTIVE_TLS_CHECK_FAIL بعد نجاح objective real/session وSTORY_TLS_PASS؛ الاختبار التالي في check_objective_tls.py هو RoomWorldSnapshotTlsTest، لكن stderr الداخلي غير متاح والأثر غير مرفوع، فلا نجزم بتطابق الاستثناء. لا إعادة للرأس الفاشل.
+
+السبب المثبت لفشل TLS: fixture عرضت NPC فارغة (single part) بينما RoomTls.selectNpcPartLocked يعين firstOfPair فقط إذا latest.second!=null؛ NPC_HOST_FIRST_PART_SENT لا تصدر للجزء الواحد. تصحيح test فقط: PER_CHUNK+1 (25) NPC اصطناعية صالحة، assert split==2، نفس تعليق writer وإشارات expiry وبقاء الغرفة وtick2. التقط fast client داخل predicate لتجنب قراءة تتجاوز TTL بعد نجاحها. لا تغيير الإنتاج/350ms/ترتيب القنوات أو runner/READY/COMMIT/AI/save؛ لا تعطيل assert أو retry. لم يشغل محليًا. التالي تحقق CI والعلامة HOST_PEER_LOCAL_WORLD_QUEUE_EXPIRY_TLS_PASS قبل فجوة أخرى. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — استقلال صلاحية نشر عالم البشر لكل ضيف متأخر، 2026-12-06
 
 على `8e725c7ba3e9fef8755d10742b8f7bd2640dace7` CI 5/5: preflight47690506557/job146211647666 أثبت MOD_BODY_RESOURCE_BUSY_FENCE_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS وMOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS؛ parallel47690506554 وAndroid source47690506570 وWARP47690506553 وUDP47690506594 ناجحة. لا إعادة يدوية.

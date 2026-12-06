@@ -1,4 +1,23 @@
 {
+  "work68ChatHostPeerWorldQueueExpiryFixture": {
+    "date": "2026-12-06",
+    "base": "228da08cac8dcc3aca6c467499094de78f5dbd09",
+    "validation": {
+      "success": 3,
+      "failure": 2,
+      "tls": 47691459037,
+      "tlsJob": 146214668843,
+      "preflight": 47691459069,
+      "preflightJob": 146214668250,
+      "androidSource": 47691459298,
+      "androidPlatform": 47691459055,
+      "udp": 47691459012
+    },
+    "cause": "Real TLS failed in RoomWorldSnapshotTlsTest.checkPeerLocalWorldExpiry line 68 waiting on held latch; fixture offered empty NPC list, split gives one chunk and selectNpcPartLocked marks firstOfPair only when latest.second != null. Preflight objective TLS checker passed objective real/session and story tests then failed at following world test stage; captured exception unavailable, probable same failure not separately confirmed.",
+    "change": "Test only: use PER_CHUNK+1 valid synthetic NPC records (25) and assert split=2 before offer; capture observed fast guest inside until predicate rather than reading its expiring completion again. Production HostWorldPublication and 350ms guard unchanged; all original test checks retained, no retries, no workflow modification.",
+    "next": "Verify new ordinary CI and HOST_PEER_LOCAL_WORLD_QUEUE_EXPIRY_TLS_PASS before further product work. No private path/assets/keys or emulator branch. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostPeerWorldQueueExpiry": {
     "date": "2026-12-06",
     "base": "8e725c7ba3e9fef8755d10742b8f7bd2640dace7",

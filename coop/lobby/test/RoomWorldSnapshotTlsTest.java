@@ -64,13 +64,26 @@ public final class RoomWorldSnapshotTlsTest {
                 }else if("HOST_QUEUED_WORLD_EXPIRED".equals(code))expired.countDown();
             });
             try{
-                ok(host.offerNpcWorld(1,Collections.emptyList()));
+                // NPC_HOST_FIRST_PART_SENT is emitted only for a TWO-part
+                // publication (NpcPart.firstOfPair). Empty/single-part
+                // worlds cannot trigger the writer hold.
+                List<RoomNpcWorldWire.Npc> pair=new ArrayList<>();
+                for(int i=0;i<=RoomNpcWorldWire.PER_CHUNK;i++)
+                    pair.add(new RoomNpcWorldWire.Npc(i,i*17,0,-i,7000-i,0));
+                ok(RoomNpcWorldWire.split(ticket,1,pair).size()==2);
+                ok(host.offerNpcWorld(1,pair));
                 ok(held.await(2,TimeUnit.SECONDS));
                 List<RoomWorldSnapshotWire.Avatar> avatars=Arrays.asList(A(1,100),A(2,200),A(3,300));
                 ok(host.offerWorldSnapshot(ticket,1,avatars));
-                until(()->hasThree(two,1,ticket)||hasThree(three,1,ticket));
-                boolean twoFast=hasThree(two,1,ticket);
-                RoomTls.Client slow=twoFast?three:two;
+                // Capture which guest was observed fresh in the predicate;
+                // a second read could cross its receive-expiry boundary.
+                final RoomTls.Client[] fast={null};
+                until(()->{
+                    if(hasThree(two,1,ticket))fast[0]=two;
+                    else if(hasThree(three,1,ticket))fast[0]=three;
+                    return fast[0]!=null;
+                });
+                RoomTls.Client slow=fast[0]==two?three:two;
                 ok(slow.worldSnapshot()==null);
                 // Keep the selected peer's writer occupied beyond the
                 // complete local publication budget, without replacing it.
