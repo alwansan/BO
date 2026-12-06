@@ -1,3 +1,13 @@
+## Chat Work68 — انتقال أربعة لاعبين إلى مرحلة مختلفة على TLS دون تبديل الغرفة، 2026-12-06
+
+على `8d8f2e9225f3732205d7ee19abb652a9950342f2` CI 4/4: preflight47616302184/job145977090092 أثبت ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS وORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS؛ Android source47616302171 وparallel47616302210 وUDP47616302172 ناجحة. لا إعادة.
+
+RoomFourHumanOriginalStageTlsTest:441–492 السابق rejoin لنفس 2/0؛ أضيف بعده اختبار اتصال TLS فعلي بأربعة أعضاء وsource callbacks اصطناعية إلى 3/1 بلا تغيير session/revision/slots/IDs. نشر prior world/NPC ثم host abort/prepare بتذكرة جديدة، منع بيانات قديمة وREADY من local stage السابق؛ كل READY جديدة قبل COMMIT، لا بيانات حتى نشر جديد، seed feet/NPC مختلفة وscope/view الضيوف. متوقع FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS، CI جديد غير متحقق، لم يشغل محليًا. اختبار فقط، لا تغيير loader/READY/COMMIT/wire/engine. لا يثبت انتقال BLACK تلقائيًا أو لعب الهواتف.
+
+التالي تحقق TLS/preflight ثم مدخل أصلي مستقل يثبت selection/launch لمرحلة لاحقة قبل تفعيل أي انتقال تلقائي. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — التقاط PREPARE عند محاولة المرحلة التالية الأصلية، 2026-12-06
 
 على `d1493150c93935e85ef01816b624ea250a25d028` CI 2/2: WARP47615362380/job145974154369 أثبت MOD_NAME_PRODUCTION_SUBMIT_WARP_PASS؛ 7 completed +1 rejected، 8 releases وtwo_names_left/right/revoked pixels مطابقة، UDP47615362448 ناجح. أغلق تأهيل الأسماء المعزول؛ لا إعادة.

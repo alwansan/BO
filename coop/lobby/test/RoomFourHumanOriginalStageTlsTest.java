@@ -490,6 +490,113 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 ok(attest(g,freshOriginalEpisode,currentCompactSlot,next)==2);
             }
             until(()->allCommitted(host,guests));
+            // Independent campaign transition, NOT another reconnect.
+            // Keep all four authenticated sockets and roster unchanged.
+            int[] nextSlots=new int[3],wireIds=new int[3];
+            for(int i=0;i<3;i++){
+                RoomWire.State r=guests[i].snapshot().roster;
+                nextSlots[i]=RoomWire.storySlot(r,r.self);
+                wireIds[i]=r.self;
+            }
+            // Establish actual prior-ticket traffic, not a fabricated cache.
+            ok(host.observeOriginalEyeFromGameThread(
+                1200,1400,1700,10000,12000,14000,4500,90,2,0));
+            ok(host.publishOriginalHostNpcWorldFromGameThread(90,
+                Arrays.asList(new RoomNpcWorldWire.Npc(0,10,20,30,100,0))));
+            until(()->{
+                for(RoomSession g:guests){
+                    RoomWorldSnapshotWire.Snapshot w=g.readHostWorldFromGameThread();
+                    RoomNpcWorldWire.World n=g.readOriginalHostNpcWorldFromGameThread();
+                    if(w==null||n==null||!w.matches(next)||!n.matches(next)||
+                       n.npcs.size()!=1)return false;
+                }
+                return true;
+            });
+            // A different source-matched level/stage on the host retires
+            // the previous ticket. This callback is synthetic, not a loader.
+            ok(host.observeOriginalStageIdentityFromGameThread(91,3,1));
+            ok(host.storyStatus().ticket==null);
+            ok(Arrays.stream(host.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
+            ok(!host.publishOriginalHostNpcWorldFromGameThread(90,
+                java.util.Collections.emptyList()));
+            ok(host.prepareObservedHostStageFromGameThread());
+            RoomStoryWire.Ticket campaign=host.storyStatus().ticket;
+            ok(campaign!=null&&campaign.sceneEpoch>next.sceneEpoch&&
+               campaign.mission==3&&campaign.stage==1&&campaign.token!=next.token&&
+               campaign.rosterRevision==next.rosterRevision&&campaign.participants==15&&
+               Arrays.equals(campaign.session(),next.session()));
+            until(()->allStory(guests,campaign));
+            ok(!host.storyStatus().committed);
+            for(int i=0;i<3;i++){
+                RoomSession g=guests[i];
+                RoomWire.State r=g.snapshot().roster;
+                ok(r.self==wireIds[i]&&RoomWire.storySlot(r,r.self)==nextSlots[i]);
+                int[] plan=g.guestPreparedStoryFromOriginalFrontend();
+                ok(plan.length==8&&plan[0]==campaign.sceneEpoch&&plan[1]==3&&
+                   plan[2]==1&&plan[3]==(int)campaign.rosterRevision&&
+                   plan[4]==(int)(campaign.token>>>32)&&plan[5]==(int)campaign.token&&
+                   plan[6]==nextSlots[i]&&plan[7]==15);
+                ok(!g.storyStatus().committed&&g.readHostWorldFromGameThread()==null&&
+                   g.readOriginalHostNpcWorldFromGameThread()==null);
+                ok(Arrays.equals(g.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
+                ok(Arrays.equals(g.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));
+                ok(attest(g,220+i,nextSlots[i],campaign)==0); // still prior local stage
+            }
+            ok(host.attestOriginalRunningSceneFromGameThread(91,3,1,0,0,0,0,0)==1);
+            for(int i=0;i<3;i++){
+                RoomSession g=guests[i];
+                final int episode=320+i;
+                ok(g.observeOriginalStageIdentityFromGameThread(episode,3,1));
+                // Even correct new local stage cannot reuse prior TLS ticket.
+                ok(attest(g,episode,nextSlots[i],next)==0);
+                ok(attest(g,episode,nextSlots[i],campaign)==2);
+                if(i<2)ok(!host.storyStatus().committed);
+            }
+            until(()->allCommitted(host,guests));
+            ok(host.hostCommittedOriginalSceneEpochFromGameThread()==campaign.sceneEpoch);
+            // COMMIT alone is not a new pose or NPC publication.
+            ok(Arrays.stream(host.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
+            for(RoomSession g:guests){
+                ok(g.readHostWorldFromGameThread()==null&&g.readOriginalHostNpcWorldFromGameThread()==null);
+                ok(Arrays.stream(g.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
+            }
+            // New stage starts with different source feet and NPC values.
+            // Remote seed poses must be reset, not retain the prior world's
+            // position or recently sampled controls.
+            ok(host.publishOriginalHostNpcWorldFromGameThread(91,
+                Arrays.asList(new RoomNpcWorldWire.Npc(0,110,220,330,75,0))));
+            until(()->{
+                host.observeOriginalStageIdentityFromGameThread(91,3,1);
+                ok(host.observeOriginalEyeFromGameThread(
+                    -1200,1800,3100,-10000,22000,24000,-3500,91,3,1));
+                for(int i=0;i<3;i++){
+                    RoomSession g=guests[i];
+                    g.observeOriginalStageIdentityFromGameThread(320+i,3,1);
+                    RoomWorldSnapshotWire.Snapshot w=g.readHostWorldFromGameThread();
+                    RoomNpcWorldWire.World n=g.readOriginalHostNpcWorldFromGameThread();
+                    if(w==null||n==null||!w.matches(campaign)||!n.matches(campaign))return false;
+                    ok(w.avatars.size()==4&&n.npcs.size()==1);
+                    for(int slot=1;slot<=4;slot++){
+                        RoomWorldSnapshotWire.Avatar a=w.avatars.get(slot-1);
+                        ok(a.playerId==slot&&a.xCm==-10000+(slot-1)*75&&
+                           a.yCm==22000&&a.zCm==24000&&a.flags==0&&
+                           a.yawCentiDeg==(slot==1?-3500:0)&&a.recentOriginalPose==(slot==1));
+                    }
+                    RoomNpcWorldWire.Npc npc=n.npcs.get(0);
+                    ok(npc.slot==0&&npc.xCm==110&&npc.yCm==220&&npc.zCm==330&&npc.healthCenti==75);
+                    int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
+                    int[] nativeNpc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
+                    if(humans.length!=36||nativeNpc.length!=17)return false;
+                    ok(humans[0]==320+i&&humans[8]==campaign.sceneEpoch&&
+                       nativeNpc[0]==320+i&&nativeNpc[8]==campaign.sceneEpoch&&
+                       Arrays.equals(Arrays.copyOf(humans,8),Arrays.copyOf(nativeNpc,8)));
+                    int[] view=g.otherHumanPresentationFromGameThread();
+                    if(view.length!=34||view[10]!=w.tick)return false;
+                    ok(sameView(view,w,320+i,nextSlots[i],campaign));
+                }
+                return true;
+            });
+            System.out.println("FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS: distinct stage, unchanged authenticated roster, old frames retired, all fresh READY, new source values; SYNTHETIC ENGINE ONLY");
             ok(host.cancelStoryFromGameThread());
             until(()->{
                 for(RoomSession g:guests)

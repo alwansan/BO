@@ -1,4 +1,22 @@
 {
+  "work68ChatFourHumanNextStageSameRoster": {
+    "date": "2026-12-06",
+    "base": "8d8f2e9225f3732205d7ee19abb652a9950342f2",
+    "validation": {
+      "success": 4,
+      "preflight": 47616302184,
+      "job": 145977090092,
+      "marker": "ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS",
+      "androidSource": 47616302171,
+      "parallel": 47616302210,
+      "udp": 47616302172
+    },
+    "finding": "Existing RoomFourHumanOriginalStageTlsTest:441–492 tests roster leave/rejoin and same level/stage. RoomSession.java:133–175,215–233,319–388 supports a source-matched different stage with unchanged roster; host observes new local stage then aborts and prepares; this cannot guarantee natural later launch on both devices.",
+    "change": "Test-only extension after prior four-person rejoin COMMIT, establish old live world and NPC data, then synthetic host stage 2/0 -> 3/1 without disconnect/rejoin. Verify same session/revision/slots/ids, new epoch/token, pending guest facade, no cached data or READY on old local stage, all fresh source READY before COMMIT, no world before new publication, new host feet seed and NPC values with native scope and guest view. No production/loader/gate/wire change.",
+    "expected": "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS; new push CI not verified; no local run",
+    "next": "Verify TLS and preflight. Further actual source path must establish original later-stage selection/launch before offering automatic guest continuation; no private path, assets, keys, lab or physical microtest. Do not repeat same-stage or name qualification.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNextStagePrelaunchPrepare": {
     "date": "2026-12-06",
     "base": "d1493150c93935e85ef01816b624ea250a25d028",
