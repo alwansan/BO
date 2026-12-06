@@ -1,3 +1,13 @@
+## Chat Work68 — خطوة Continue الأصلية للمهمة اللاحقة عند الضيف، 2026-12-06
+
+على `2ed70a0032c5f7bc31347a72dfde0fad669ca4a3` CI 4/4: Android platform47617895030/job145982114326 أكد BO_TLS_OWNED_EMULATOR_SHUTDOWN_PASS وBO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP وTLS_PLATFORM_PASS، cleanup ناجح دون KILL؛ TLS47617895043 وpreflight47617895035 وUDP47617895126 ناجحة. لا إعادة.
+
+Android f3754d6 difficulty.cpp:1–5,17–31 flags فتح المهمة محليًا؛ exit_menu.cpp:53–63 stock continueButton للـblacktitlemenu بعد تقدم القصة، 234–273 root/focus/cursor hook. PC b2512fafd black_native_menu.inc:555–565 Continue إلى MissionModeSelect مرجع فقط. مسار مستقل للضيف mission1..7، مهمة مفتوحة في صعوبة محلية واحدة على الأقل، title progress مستقر وinput خالٍ، focus مطابق لزر Continue الأصلي عبر Member الحالي واستعادة ctx. قراءة JNI exact بعد focus ونفس ticket ثم إعادة guards وconfirm مرة واحدة؛ لا اختيار مهمة/صعوبة أو فتح مراحل/حفظ أو loader أو READY/COMMIT. اختبار actual staged witness later-menu اصطناعي، متوقع ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS؛ CI جديد غير متحقق، لم يشغل محليًا. صُحح anchor قبل الكتابة. لا إثبات وصول القائمة الحقيقية أو نتيجة script.
+
+التالي تحقق CI ثم تأهيل اختيار المهمة والصعوبة الأصلي دون حقول مخترعة. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — نجاح انتقال الغرفة وتصحيح إغلاق محاكي TLS الاصطناعي، 2026-12-06
 
 على `e7fce1bd97f6996f7acf779488a67ecc79952fe6` CI 3/4: TLS47617074845/job145979532435 أثبت FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47617074862 وUDP47617074868 ناجحة. Android platform47617074863/job145979532996: build/instrumentation SUCCESS، TLS_PLATFORM_PASS وROOM_NAME_RASTER_ANDROID_PASS وROOM_NAME_MASK_SCOPE_ASYNC_PASS وINSTRUMENTATION_CODE -1؛ cleanup وحده FAILURE (`rm: ... black_tls.avd: Directory not empty`). ليست نتيجة لعب أصلية.

@@ -18,24 +18,26 @@ inline OriginalGuestPreparedStoryInbox& GuestOriginalFrontendPrepare()noexcept{
     static OriginalGuestPreparedStoryInbox inbox;
     return inbox;
 }
-inline void ObserveOriginalGuestPreparedStoryFrontend(uint32_t launchEpisode=0)noexcept{
+inline bool ObserveOriginalGuestPreparedStoryFrontend(uint32_t launchEpisode=0,
+                                                      bool exactMenuRead=false)noexcept{
     static uint64_t lastPoll=0;
     const uint64_t at=static_cast<uint64_t>(SDL_GetTicks());
     if(launchEpisode)GuestOriginalFrontendPrepare().BeginLaunch(launchEpisode);
-    if(!launchEpisode&&lastPoll&&at>=lastPoll&&at-lastPoll<150)return;
+    if(!launchEpisode&&!exactMenuRead&&lastPoll&&at>=lastPoll&&at-lastPoll<150)return false;
     lastPoll=at;
     JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
     jobject activity=static_cast<jobject>(SDL_GetAndroidActivity());
-    if(!env||!activity){GuestOriginalFrontendPrepare().Clear();return;}
+    if(!env||!activity){GuestOriginalFrontendPrepare().Clear();return false;}
     jclass cls=env->GetObjectClass(activity);
     if(!cls){
         if(env->ExceptionCheck())env->ExceptionClear();
         GuestOriginalFrontendPrepare().Clear();
-        env->DeleteLocalRef(activity);return;
+        env->DeleteLocalRef(activity);return false;
     }
     jmethodID method=env->GetMethodID(
         cls,"coopPollGuestPreparedStoryFromOriginalFrontend","()[I");
     if(env->ExceptionCheck())env->ExceptionClear();
+    bool accepted=false;
     if(!method){GuestOriginalFrontendPrepare().Clear();}
     else{
         jobject response=env->CallObjectMethod(activity,method);
@@ -56,7 +58,6 @@ inline void ObserveOriginalGuestPreparedStoryFrontend(uint32_t launchEpisode=0)n
                 }else{
                     std::array<int32_t,8> safe{};
                     for(size_t i=0;i<8;i++)safe[i]=static_cast<int32_t>(raw[i]);
-                    bool accepted=false;
                     const int code=GuestOriginalFrontendPrepare().Ingest(
                         safe.data(),safe.size(),at,&accepted);
                     if(launchEpisode&&accepted)
@@ -71,5 +72,6 @@ inline void ObserveOriginalGuestPreparedStoryFrontend(uint32_t launchEpisode=0)n
     }
     env->DeleteLocalRef(cls);
     env->DeleteLocalRef(activity);
+    return accepted;
 }
 } // namespace blackcoop

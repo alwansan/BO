@@ -836,6 +836,21 @@ X86_FUNC(sub_001EBD60) {
     menu=once(menu,
         'void ExitMenu(X86Context& ctx, uint8_t*) {\n    X86Context saved = ctx;\n    Tick(ctx, ctx.ebp);',
         'void ExitMenu(X86Context& ctx, uint8_t*) {\n    X86Context saved = ctx;\n    blackcoop::ObserveOriginalFirstStageAutoMenu(ctx);\n    Tick(ctx, ctx.ebp);',exit_menu)
+    # Stock post-progress title's Continue button; use the original
+    # ExitMenu Tick's already resolved Flash root and exact focus.
+    menu=once(menu,
+        '    if (const TitleMenu* title = FindTitleMenu(page)) {\n        ReleaseTitleAudio();',
+        '''    if (const TitleMenu* title = FindTitleMenu(page)) {
+        if (title == &kTitleMenus[1]) {
+            blackcoop::ObserveOriginalLaterMissionContinue(ctx,[&]() {
+                X86Context saved = ctx;
+                const uint32_t stock = Member(ctx, root, "continueButton");
+                const uint32_t focus = Member(ctx, Member(ctx, root, "MyMenu"), "mFocusButton");
+                ctx = saved;
+                return stock && focus == stock;
+            });
+        }
+        ReleaseTitleAudio();''',exit_menu)
     pending[exit_menu]=menu
 
     # Read-only observation of the ORIGINAL title's actual parsed Xbox

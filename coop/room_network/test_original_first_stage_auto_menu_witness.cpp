@@ -257,9 +257,67 @@ static void CheckLaunchStream() {
                  "NO_READY_OR_ORIGINAL_ENGINE\n";
 }
 
+static void CheckLaterMissionMenu() {
+    using namespace blackcoop;
+    constexpr uint32_t game=0x10000u,ui=0x50000u;
+    X86Context ctx{ui};
+    kernel::W32(layout::kGame,game);
+    kernel::W32(game+layout::kGameState,game+layout::kFrontEnd);
+    kernel::W32(layout::kUi,ui);
+    fixture::put(fixture::memory,ui+layout::kUiReady,uint8_t{1});
+    fixture::put(fixture::memory,ui+layout::kInputOn,uint8_t{1});
+    kernel::W32(ui+layout::kPageReady,layout::kPageRunning);
+    std::memcpy(kernel::HostPtr(ui+layout::kPageName),"blacktitlemenu",15);
+    fixture::plan={23,1,1,17,0,19,2,3};
+    ObserveOriginalGuestPreparedStoryFrontend();
+    unsigned focusCalls=0;bool focus=false,replace=false;
+    auto focused=[&]{
+        ++focusCalls;
+        if(replace)++fixture::plan[5];
+        return focus;
+    };
+    auto poll=[&](bool confirm){
+        const auto before=fixture::memory;
+        ObserveOriginalLaterMissionContinue(ctx,focused);
+        auto expected=before;
+        if(confirm)fixture::put(expected,ui+layout::kMenuInput,uint32_t(layout::kInputConfirm));
+        assert(fixture::memory==expected&&fixture::refs==0&&ctx.ebp==ui);
+        fixture::now+=150;
+    };
+    poll(false); // no local difficulty unlock, no focus lookup
+    assert(focusCalls==0);
+    fixture::put(fixture::memory,0x2D0D9Eu+0x100u+0x20u,uint8_t{1});
+    poll(false);assert(focusCalls==1); // other stock button selected
+    focus=true;
+    kernel::W32(ui+layout::kMenuInput,layout::kInputDown);
+    poll(false);assert(focusCalls==1); // preserve user input
+    kernel::W32(ui+layout::kMenuInput,layout::kNoInput);
+    replace=true;
+    poll(false);assert(focusCalls==2); // ticket changed during focus
+    replace=false;
+    poll(true);assert(focusCalls==3); // exact ticket, only input changed
+    kernel::W32(ui+layout::kMenuInput,layout::kNoInput);
+    poll(false);assert(focusCalls==3);
+    auto saved=fixture::plan;
+    fixture::plan.fill(0);ObserveOriginalGuestPreparedStoryFrontend();
+    poll(false);
+    fixture::plan=saved;ObserveOriginalGuestPreparedStoryFrontend();
+    poll(false);assert(focusCalls==3); // disappearance cannot re-arm
+    ++fixture::plan[0];++fixture::plan[5];ObserveOriginalGuestPreparedStoryFrontend();
+    kernel::W32(ui+layout::kPageAsked,1);
+    poll(false);assert(focusCalls==3);
+    kernel::W32(ui+layout::kPageAsked,0);
+    poll(true);assert(focusCalls==4);
+    kernel::W32(ui+layout::kMenuInput,layout::kNoInput);
+    fixture::plan[1]=0;++fixture::plan[0];++fixture::plan[5];
+    ObserveOriginalGuestPreparedStoryFrontend();
+    poll(false);assert(focusCalls==4);
+    std::cout<<"ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS local unlock, exact focus/ticket, ordinary input preserved, once per ticket; SYNTHETIC SOURCE ONLY\n";
+}
 int main(int argc, char** argv) {
     assert(argc == 2);
     const std::string_view role = argv[1];
+    if(role=="later-menu"){CheckLaterMissionMenu();return 0;}
     if (role == "launch-stream") {
         CheckLaunchStream();
         return 0;

@@ -1,10 +1,11 @@
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 // Based on SAME original XBE, MIT PC black_native_menu.inc bnm_page()
 // (request page by +0x3820/0x3884), original BLACK menu input kConfirm.
-// Original frontend update sub_00115030 is the SOLE game-thread caller.
+// Actual menu input is issued only from the original ExitMenu cursor hook.
 // Never force stage READY, create a player, or bypass original save checks.
 #pragma once
 #include "coop/original_first_stage_auto_menu_contract.hpp"
+#include "coop/room_original_guest_prepared_story_witness.hpp"
 #include "coop/room_world_tick.hpp"
 #include "game/layout.h"
 #include "kernel/kernel.h"
@@ -144,5 +145,57 @@ inline void ObserveOriginalFirstStageAutoMenu(X86Context& ctx)noexcept{
   kernel::W32(ui+layout::kMenuInput,layout::kInputConfirm);
   SendSafeWorldCodeToAndroid(93);
  }
+}
+// Android difficulty.cpp:1-5,17-31: native mission unlock bytes. Never
+// alter them, assume selected difficulty, or infer mission completion.
+inline bool OriginalLaterMissionOpen(uint8_t mission)noexcept{
+ if(mission<1||mission>7)return false;
+ for(uint32_t d=0;d<4;d++){
+  const uint32_t at=0x2D0D9Eu+d*0x100u+mission*0x20u;
+  if(OriginalUiSpan(at,1)&&kernel::G<uint8_t>(at)==1)return true;
+ }
+ return false;
+}
+template<class FocusedStockContinue>
+inline void ObserveOriginalLaterMissionContinue(X86Context& ctx,
+                                      FocusedStockContinue focused)noexcept{
+ static OriginalLaterMissionContinueGate gate;
+ static uint64_t lastCheck=0;
+ const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
+ if(lastCheck&&now>=lastCheck&&now-lastCheck<150)return;
+ lastCheck=now;
+ OriginalGuestPreparedStory proposed{};
+ if(!GuestOriginalFrontendPrepare().Fresh(now,proposed)||
+    !gate.CanContinue(proposed)||!OriginalLaterMissionOpen(proposed.mission))return;
+ auto ready=[&]()noexcept{
+  if(!OriginalUiSpan(layout::kGame,4)||!OriginalUiSpan(layout::kUi,4))return false;
+  const uint32_t game=kernel::R32(layout::kGame),ui=kernel::R32(layout::kUi);
+  if(!game||!ui||ctx.ebp!=ui||
+     uint64_t(game)+layout::kGameState+4>0xffffffffull||
+     uint64_t(ui)+layout::kUiReady+1>0xffffffffull||
+     !OriginalUiSpan(game+layout::kGameState,4)||
+     kernel::R32(game+layout::kGameState)!=game+layout::kFrontEnd||
+     !OriginalUiSpan(ui+layout::kPageReady,4)||
+     !OriginalUiSpan(ui+layout::kPageName,0x54u)||
+     !OriginalUiSpan(ui+layout::kPageLeaving,4)||
+     !OriginalUiSpan(ui+layout::kUiReady,1)||
+     !OriginalUiSpan(ui+layout::kInputOn,2)||
+     !OriginalUiSpan(ui+layout::kMenuInput,4))return false;
+  return OriginalUiPage(static_cast<const char*>(kernel::HostPtr(ui+layout::kPageName)))==
+            OriginalFirstStageMenuPage::TitleProgress&&
+     kernel::R32(ui+layout::kPageReady)==layout::kPageRunning&&
+     kernel::R32(ui+layout::kPageLeaving)==0&&
+     kernel::R32(ui+layout::kPageAsked)!=1&&layout::InputTaken(ui)&&
+     kernel::R32(ui+layout::kMenuInput)==layout::kNoInput;
+ };
+ if(!ready()||!focused())return;
+ // Re-read the exact authenticated facade after stock focus validation.
+ // A late replacement cannot authorize this action.
+ if(!ObserveOriginalGuestPreparedStoryFrontend(0,true))return;
+ OriginalGuestPreparedStory current{};
+ if(!GuestOriginalFrontendPrepare().Fresh(static_cast<uint64_t>(SDL_GetTicks()),current)||
+    !SameLaterMissionMenuTicket(proposed,current)||!ready()||
+    !OriginalLaterMissionOpen(current.mission)||!gate.Consume(current))return;
+ kernel::W32(ctx.ebp+layout::kMenuInput,layout::kInputConfirm);
 }
 }

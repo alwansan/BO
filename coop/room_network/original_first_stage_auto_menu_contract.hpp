@@ -4,6 +4,7 @@
 #pragma once
 #include <cstdint>
 #include <thread>
+#include "room_original_guest_prepared_story_contract.hpp"
 namespace blackcoop {
 struct OriginalFirstStageMenuIntent {
  uint32_t epoch=0,revision=0,tokenHi=0,tokenLo=0;
@@ -57,6 +58,31 @@ public:
    pageRequested_=true;return OriginalFirstStageMenuAction::RequestDifficulty;
   }
   return OriginalFirstStageMenuAction::None;
+ }
+};
+// Later-mission permission is for the stock Continue menu action only.
+inline bool SameLaterMissionMenuTicket(const OriginalGuestPreparedStory& a,
+                                       const OriginalGuestPreparedStory& b)noexcept{
+ return a.sceneEpoch==b.sceneEpoch&&a.revision==b.revision&&a.tokenHi==b.tokenHi&&
+        a.tokenLo==b.tokenLo&&a.mission==b.mission&&a.stage==b.stage&&
+        a.selfSlot==b.selfSlot&&a.participants==b.participants;
+}
+class OriginalLaterMissionContinueGate final {
+ OriginalGuestPreparedStory used_{};
+ std::thread::id owner_{};
+public:
+ bool CanContinue(const OriginalGuestPreparedStory& p)const noexcept{
+  return p.sceneEpoch&&p.revision&&(p.tokenHi||p.tokenLo)&&
+     !(p.tokenHi&0x80000000u)&&p.mission>=1&&p.mission<=7&&p.stage<=15&&
+     p.selfSlot>=2&&p.selfSlot<=4&&
+     (p.participants==3||p.participants==7||p.participants==15)&&
+     (p.participants&(1u<<(p.selfSlot-1)))&&
+     (owner_==std::thread::id{}||owner_==std::this_thread::get_id())&&
+     !SameLaterMissionMenuTicket(used_,p);
+ }
+ bool Consume(const OriginalGuestPreparedStory& p)noexcept{
+  if(!CanContinue(p))return false;
+  owner_=std::this_thread::get_id();used_=p;return true;
  }
 };
 }

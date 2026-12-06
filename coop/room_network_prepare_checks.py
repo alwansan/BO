@@ -49,6 +49,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             for role, marker in (
                     ('host', 'ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=host'),
                     ('guest', 'ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=guest'),
+                    ('later-menu', 'ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS'),
                     ('launch-stream', 'ORIGINAL_LAUNCH_STREAM_WITNESS_PASS')):
                 result=subprocess.run([str(binary), role], env=env,
                                       capture_output=True, text=True, timeout=15)
@@ -579,10 +580,17 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('#include "coop/room_original_first_stage_auto_menu_witness.hpp"',exit_menu)
             self.assertIn('blackcoop::ObserveOriginalFirstStageAutoMenu(ctx);\n    Tick(ctx, ctx.ebp);',exit_menu)
             self.assertEqual(exit_menu.count('blackcoop::ObserveOriginalFirstStageAutoMenu(ctx)'),1)
+            self.assertEqual(exit_menu.count('blackcoop::ObserveOriginalLaterMissionContinue(ctx,'),1)
+            self.assertIn('title == &kTitleMenus[1]',exit_menu)
+            self.assertIn('Member(ctx, root, "continueButton")',exit_menu)
+            self.assertIn('return stock && focus == stock;',exit_menu)
             witness=(root/'src/coop/room_original_first_stage_auto_menu_witness.hpp').read_text(encoding='utf-8')
             self.assertIn('ctx.ebp!=ui',witness)
             self.assertIn('layout::kUi',witness)
             self.assertIn('layout::kMenuInput,layout::kInputConfirm',witness)
+            self.assertIn('ObserveOriginalGuestPreparedStoryFrontend(0,true)',witness)
+            self.assertIn('SameLaterMissionMenuTicket(proposed,current)',witness)
+            self.assertIn('OriginalLaterMissionOpen(current.mission)',witness)
             self.assertIn('#include "coop/room_original_guest_prepared_story_witness.hpp"',difficulty)
             prepared=(root/'src/coop/room_original_guest_prepared_story_witness.hpp').read_text(encoding='utf-8')
             self.assertIn('coopPollGuestPreparedStoryFromOriginalFrontend',prepared)

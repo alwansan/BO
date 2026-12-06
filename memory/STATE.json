@@ -1,4 +1,31 @@
 {
+  "work68ChatLaterMissionStockContinue": {
+    "date": "2026-12-06",
+    "base": "2ed70a0032c5f7bc31347a72dfde0fad669ca4a3",
+    "validation": {
+      "success": 4,
+      "android": 47617895030,
+      "job": 145982114326,
+      "markers": [
+        "BO_TLS_OWNED_EMULATOR_SHUTDOWN_PASS",
+        "BO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP",
+        "TLS_PLATFORM_PASS"
+      ],
+      "tls": 47617895043,
+      "preflight": 47617895035,
+      "udp": 47617895126
+    },
+    "source": [
+      "Black-Android f3754d6 src/game/difficulty.cpp:1–5,17–31 native mission-open flags by difficulty, 8 missions",
+      "src/game/exit_menu.cpp:53–63 post-progress stock continueButton, :234–273 original menu focus, root and cursor hook",
+      "PC b2512fafd src/black_native_menu.inc:555–565 Continue MissionModeSelect (PC reference only)"
+    ],
+    "finding": "Existing first-stage menu route restricted to 0/1. Android stock post-progress title has a distinct Continue button; later mission selection and loader remain unqualified.",
+    "change": "Guest pending mission1..7 only, at least one local original unlocked difficulty, original title idle and ready, stock continueButton equals actual focus through existing Flash Member accessor and restored context. Exact authenticated facade reread after focus, unchanged full plan, still valid UI/open, once per ticket. Only ordinary confirm field; no mission/difficulty selection or save/unlock/loader/READY/COMMIT change. Host and mission0 unaffected.",
+    "test": "Actual staged witness independent later-menu role: locked, other focus, user input, replacement, confirm, repeat/disappearance, busy page, new ticket, mission0; whole synthetic memory comparison. Expected ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS; no local run; CI pending. Initial text anchor rejected before writing and corrected.",
+    "next": "Verify source and Android units, then qualify stock mission selection/difficulty without guessing fields or bypassing saves. No private path, assets, keys or lab branch. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatAndroidTlsOwnedEmulatorShutdown": {
     "date": "2026-12-06",
     "base": "e7fce1bd97f6996f7acf779488a67ecc79952fe6",
