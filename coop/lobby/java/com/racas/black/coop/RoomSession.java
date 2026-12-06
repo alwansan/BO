@@ -946,8 +946,26 @@ public final class RoomSession implements AutoCloseable {
             return frame;
         }
     }
+    // The older all-body JNI source is polled by the original eye
+    // witness independently of the ticketed marker/name presentation.
+    // Transport COMMIT alone must not let a reloaded guest repopulate it.
+    private RoomStoryWire.Ticket originalOtherHumanBodyTicketLocked(){
+        if(phase==Phase.JOINED)return originalGuestSourceTicketLocked();
+        if(phase!=Phase.HOSTING||host==null)return null;
+        RoomStoryWire.Ticket ticket=host.storyTicket();
+        return originalHostInputScopeCurrentLocked(ticket)?ticket:null;
+    }
     public int[] allOtherHumanBodiesFromGameThread(){
-        return allOtherHumanBodiesFromGameThread(false);
+        synchronized(lock){
+            final int[] empty=new int[5];
+            RoomStoryWire.Ticket before=originalOtherHumanBodyTicketLocked();
+            if(before==null)return empty;
+            int[] bodies=allOtherHumanBodiesFromGameThread(false);
+            if(bodies.length<11||bodies[0]!=before.sceneEpoch||
+               bodies[1]!=(int)before.rosterRevision||
+               !before.same(originalOtherHumanBodyTicketLocked()))return empty;
+            return bodies;
+        }
     }
     private int[] allOtherHumanBodiesFromGameThread(boolean presentation){
         synchronized(lock){

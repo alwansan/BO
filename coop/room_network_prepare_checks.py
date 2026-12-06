@@ -402,6 +402,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('sample.value,now,sample.receivedAtMs)',staging)
             self.assertIn('hostHumanPoses.remotePosesAtNs(exact,System.nanoTime())',staging)
             self.assertIn('allOtherHumanBodiesFromGameThread(true)',staging)
+            legacy_bodies=staging.split('private RoomStoryWire.Ticket originalOtherHumanBodyTicketLocked()',1)[1].split('private int[] allOtherHumanBodiesFromGameThread(boolean presentation)',1)[0]
+            self.assertIn('if(phase==Phase.JOINED)return originalGuestSourceTicketLocked();',legacy_bodies)
+            self.assertIn('originalHostInputScopeCurrentLocked(ticket)?ticket:null',legacy_bodies)
+            self.assertLess(legacy_bodies.index('before=originalOtherHumanBodyTicketLocked()'),
+                            legacy_bodies.index('bodies=allOtherHumanBodiesFromGameThread(false)'))
+            self.assertIn('!before.same(originalOtherHumanBodyTicketLocked())',legacy_bodies)
+            self.assertIn('s.allOtherHumanBodiesFromGameThread()', 
+                (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('presentation?v.presentationFlags():v.flags',staging)
             self.assertIn('RoomWire.storySlot(current,current.self)',tls)
             retirement=tls.split('boolean discardPendingOriginalSource(',1)[1].split('boolean revokeOriginalObjectSource(',1)[0]

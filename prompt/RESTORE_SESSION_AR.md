@@ -1,3 +1,13 @@
+## Chat Work68 — تأهيل مصدر جميع الأجسام القديمة مع المشهد المحلي، 2026-12-06
+
+على `804460849743d1b7f0fba4187896d45ef67380b8` CI 4/4: preflight47670051440/job146146826186 أثبت ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS وORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS وORIGINAL_SCENE_PAD_INTENT_PASS؛ parallel47670051407 وAndroid source47670051382 وUDP47670051455 ناجحة. لا إعادة يدوية.
+
+فجوة مستدعٍ مختلفة عن نطاق canonical world/NPC وعن الرسم المؤقت: room_original_eye_witness.hpp:404–407 يستدعي PollOriginalOtherHumanBodySource؛ room_other_human_body_source_witness.hpp يقرأ coopPollAllOtherHumanBodiesFromGameThread، وRoomAppRooms.java:330–333 ينقل allOtherHumanBodiesFromGameThread() التي كانت تفحص COMMIT/roster دون الحلقة المحلية الجاهزة. قد تعود تغذية الأجسام المخصصة للمظهر الأصلي بعد reload مع بقاء تذكرة TLS القديمة. لا عطل هاتف أو actor حي مقاس. غلاف عام للدالة الحالية يقارن exact attested host/guest ticket قبل/بعد التعبئة بنفس source guards الموجودة؛ عند عدم التطابق يعيد خمسة أصفار قائمة. لا تغيير شكل الحزمة/flags/raw transport API/renderer أو JNI native cache أو إعداد actor/AI/READY/COMMIT/save. مسار singular التشخيصي لم يتغير؛ لا تفعيل أي كاتب.
+
+اختبار TLS الحالي بأربعة أطراف: الأجسام قبل التقاعد متاحة، guest unload ثم episode جديدة ونشر host حديث على التذكرة السابقة لا يعيدان قيمًا لهذا الضيف؛ بقية القراءات تستمر. ORIGINAL_LEGACY_BODY_SOURCE_EPISODE_PASS متوقعة، staging يربط الغلاف بالمستدعي. لم يُشغّل محليًا. لا ضمان إبطال فوري بين polls أو دليل original actor؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إعادة قراءة تقرير تحكم الضيف بعد تجهيز JNI، 2026-12-06
 
 على `6df87ec0fa1a7d9b6bef4d7ca068ac14628df4d8` CI 5/5: TLS47668938186/job146143277191 أثبت GUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS وGUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47668938193 وAndroid source47668938217 وpreflight47668938170 وUDP47668938296 ناجحة. لا إعادة يدوية.

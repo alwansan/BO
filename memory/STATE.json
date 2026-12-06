@@ -1,4 +1,25 @@
 {
+  "work68ChatLegacyBodySourceEpisode": {
+    "date": "2026-12-06",
+    "base": "804460849743d1b7f0fba4187896d45ef67380b8",
+    "validation": {
+      "success": 4,
+      "preflight": 47670051440,
+      "preflightJob": 146146826186,
+      "parallel": 47670051407,
+      "androidSource": 47670051382,
+      "udp": 47670051455,
+      "markers": [
+        "ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS",
+        "ORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS",
+        "ORIGINAL_SCENE_PAD_INTENT_PASS"
+      ]
+    },
+    "change": "Original eye witness's separate legacy all-other-human body JNI facade previously used raw committed transport even after local guest scene retirement. Wrap existing raw pack with exact attested host/guest ticket checks before and after; preserve five-zero revocation, flags and layout. Raw world diagnostic and named renderer unchanged; no actor/application activation.",
+    "test": "ORIGINAL_LEGACY_BODY_SOURCE_EPISODE_PASS expected: existing four-peer TLS path confirms legacy views, retires one guest, new local episode and fresh old-ticket world still return zeros while host/other guests retain views. Staging checks actual public facade. No local execution.",
+    "next": "Verify ordinary CI and marker; continue independent gap. No private path/assets/keys or Android emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestPadFinalReport": {
     "date": "2026-12-06",
     "base": "6df87ec0fa1a7d9b6bef4d7ca068ac14628df4d8",

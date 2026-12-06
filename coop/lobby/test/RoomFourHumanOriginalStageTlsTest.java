@@ -651,6 +651,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(attest(second,120,actualSlots[0],ticket)==0);
             ok(!scopedInput(second,ticket,120,actualSlots[0],2,1000,0,0,true,false));
             ok(Arrays.stream(second.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
+            ok(Arrays.equals(second.allOtherHumanBodiesFromGameThread(),new int[5]));
             ok(Arrays.equals(second.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
             ok(Arrays.equals(second.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));
             ok(Arrays.equals(second.pollOriginalHostObjectEventFrameFromGameThread(),new int[]{-1}));
@@ -669,6 +670,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(Arrays.stream(second.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
             ok(Arrays.stream(second.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
             ok(second.storyStatus().committed&&!second.storyStatus().guestLocalSourceConfirmed);
+            ok(Arrays.equals(second.allOtherHumanBodiesFromGameThread(),new int[5]));
             // Transport remains committed; neither retained nor newer local
             // episode can queue production pad input against this ticket.
             ok(!scopedInput(second,ticket,120,actualSlots[0],2,1000,0,1500,true,false));
@@ -685,9 +687,15 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 if(raw==null||!raw.npcs.isEmpty()||second.readHostWorldFromGameThread()==null)
                     return false;
                 ok(second.storyStatus().committed);
+                ok(Arrays.equals(second.allOtherHumanBodiesFromGameThread(),new int[5]));
                 ok(Arrays.equals(second.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
                 ok(Arrays.equals(second.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));
+                int[] hostLegacy=host.allOtherHumanBodiesFromGameThread();
+                if(hostLegacy.length!=23||hostLegacy[0]!=ticket.sceneEpoch)return false;
                 for(RoomSession g:new RoomSession[]{third,fourth}){
+                    int[] legacy=g.allOtherHumanBodiesFromGameThread();
+                    if(legacy.length!=23||legacy[0]!=ticket.sceneEpoch||
+                       legacy[1]!=(int)ticket.rosterRevision)return false;
                     int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
                     int[] npc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
                     if(humans.length!=37||npc.length!=12||npc[8]!=ticket.sceneEpoch||npc[10]!=0||npc[11]<0||npc[11]>350)
@@ -697,6 +705,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 }
                 return true;
             });
+            System.out.println("ORIGINAL_LEGACY_BODY_SOURCE_EPISODE_PASS older all-body JNI facade retired for one guest despite fresh raw transport, other views retained; synthetic only");
             // Independent receive-queue regression: the unloaded guest no
             // longer polls objects. More than its 64-entry limit must still
             // traverse its socket while the other two guests consume every
