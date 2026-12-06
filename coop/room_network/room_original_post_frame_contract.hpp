@@ -83,6 +83,46 @@ inline int UnitSlot(uint32_t world,uint32_t unit) noexcept {
 }
 } // namespace unit_observation
 
+// Read-only checkpoint-source observation, from pinned PC
+// black_checkpoint.inc. Local header pointer never leaves native.
+struct OriginalCheckpointState {
+ uint32_t header=0,unit=0;
+ uint8_t count=0;
+ bool live=false;
+ bool operator==(const OriginalCheckpointState&)const noexcept=default;
+};
+template<class Memory>
+bool ReadOriginalCheckpointState(const Memory& memory,
+        const OriginalFrameSceneScope& scope,OriginalCheckpointState& out) noexcept {
+ if(!scope.Exact()||scope.stage!=1||scope.level==2)return false;
+ auto read=[&](OriginalCheckpointState& s) noexcept {
+  const auto world=scope.world;
+  if(!unit_observation::Running(memory,world)||
+     unit_observation::Scene(memory,world)!=uint32_t(scope.level)*256u+uint32_t(scope.stage)||
+     memory.Read32(world+0x30u)!=0x28CFE0u||
+     memory.Read32(world+0x30u+0xC4u)!=2u||
+     !memory.Contains(0x2F3BF8u,1u)||!memory.Contains(0x2A7EDCu,4u))return false;
+  s.header=memory.Read32(world+0x5AF4u);
+  if(s.header<0x10000u||(s.header&3u)||uint64_t(s.header)+0x13u>0x100000000ull||
+     !memory.Contains(s.header,0x13u))return false;
+  s.count=memory.Read8(s.header+0x11u);
+  const auto live=memory.Read8(0x2F3BF8u);
+  if(!s.count||s.count>127u||live>1u)return false;
+  s.live=live==1u;
+  s.unit=s.live?memory.Read32(0x2A7EDCu):0u;
+  return !s.live||(s.unit>=2u&&s.unit<=s.count);
+ };
+ OriginalCheckpointState first{},again{};
+ if(!read(first)||!read(again)||first!=again)return false;
+ out=first;return true;
+}
+inline bool IsOriginalCheckpointAdvance(const OriginalCheckpointState& before,
+                                         const OriginalCheckpointState& after) noexcept {
+ return before.header&&before.header==after.header&&before.count==after.count&&
+     after.live&&after.unit>=2u&&after.unit<=after.count&&
+     ((!before.live&&before.unit==0u)||(before.live&&before.unit<after.unit));
+}
+
 // No addresses, ordinals, or lifetime handles leave this membership check.
 template<class Memory>
 bool HasOriginalWorldUnitMembership(const Memory& memory,uint32_t world) noexcept {

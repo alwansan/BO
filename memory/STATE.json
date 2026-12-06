@@ -1,4 +1,15 @@
 {
+  "work68ChatCheckpointAdvanceSource": {
+    "date": "2026-12-06",
+    "base": "5e355f1f59b20493a7cfb721684b544cd3b54535",
+    "previousRuns": 0,
+    "finding": "Pinned public PC black_checkpoint.inc black_cp_save observes live flag byte 0x2F3BF8 and bounded checkpoint unit word 0x2A7EDC, from mission header count at core+0x5AF4 -> +0x11. PC wraps original 001C8D20 and calls save afterward. Independent checkpoint progression source; not the previous weapon-drop census, no Android natural runtime demonstrated.",
+    "change": "Read-only before/after original callback in staged Android cheats.cpp, original invoked once. Require preexisting local scene qualification and original frame thread, running core/P1, stage1 excluding level2 as reference, bounded header count, double-read live 0/1 and unit 2..count. Log bounded per-episode unit advance only on same observed scene/header/count, no observed boundary fault; no disk save, load, network, objective or actor state mutation. Existing checkpoint may be present but unchanged; no claim of full coverage or confirmed disk save. Android generation/link/runtime not verified.",
+    "expectedMarker": "ORIGINAL_CHECKPOINT_ADVANCE_SOURCE_PASS",
+    "tests": "synthetic byte memory states and preparation exact callback order; not run locally",
+    "next": "Verify preflight and Android source units; do not infer actual Android linkage/reachability. If unavailable or failed, remove speculative connection rather than enable new original calls. Need original bodies and cross-device checkpoint/interaction authority.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalWeaponDropSource": {
     "date": "2026-12-06",
     "base": "93ee55e920db5aac1832c10b1c46eec42399afe0",

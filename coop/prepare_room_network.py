@@ -356,6 +356,8 @@ def prepare(root: pathlib.Path):
         else if (code == 2154) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CONTROL_SCRIPTED_SHAPE_OBSERVED");
         else if (code == 2155) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CONTROL_NO_SOURCE_OBSERVED");
         else if (code == 2156) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CONTROL_PAD_SHAPE_NO_INPUT_PROOF");
+        else if (code >= 2402 && code <= 2527)
+            com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CHECKPOINT_UNIT_"+(code-2400)+"_ADVANCE_SOURCE_HINT");
         else if (code == 20) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LAUNCH_DIFFICULTY_EASY_NOT_MISSION");
         else if (code == 21) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LAUNCH_DIFFICULTY_NORMAL_NOT_MISSION");
         else if (code == 22) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LAUNCH_DIFFICULTY_HARD_NOT_MISSION");
@@ -726,6 +728,15 @@ X86_FUNC(sub_001EB440) {
     const uint32_t unit=lifecycle?lifecycle->BeforeLink(memory,ctx.esp):0;
     __imp__sub_001EB440(ctx,base);
     if(lifecycle)lifecycle->AfterLink(memory,unit);
+}
+
+// Natural original checkpoint callback (pinned PC black_checkpoint.inc).
+// Sample only around the original, never invoke it to manufacture progress.
+X86_EXTERN_FUNC(__imp__sub_001C8D20);
+X86_FUNC(sub_001C8D20) {
+    const auto before=blackcoop::ObserveOriginalCheckpointBefore();
+    __imp__sub_001C8D20(ctx,base);
+    blackcoop::ObserveOriginalCheckpointAfter(before);
 }
 
 // Observe only the two original impact/damage return sites.

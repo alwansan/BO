@@ -407,7 +407,46 @@ static void TestPostFrameApplicationScene(){
  std::cout<<"ORIGINAL_POST_FRAME_APPLICATION_SCENE_PASS: exact stage/episode at same address, 30 observations, absent source resets; synthetic only\n";
 }
 
+static void TestOriginalCheckpointSource(){
+ UnitFixture memory;
+ constexpr uint32_t world=0x100000,header=0x120000;
+ constexpr OriginalFrameSceneScope scope{17,world,0,1};
+ memory.Write32(0x2D45D4u,world);
+ memory.Write32(world+0x5AE0u,0x1Cu);
+ memory.Write32(world+0x5AE4u,0x1Du);
+ memory.Write32(world+0x5AECu,0x100u);
+ memory.Write32(world+0x30u,0x28CFE0u);
+ memory.Write32(world+0x30u+0xC4u,2u);
+ memory.Write32(world+0x5AF4u,header);
+ memory.bytes[header+0x11u]=7;
+ OriginalCheckpointState absent{},first{},next{};
+ assert(ReadOriginalCheckpointState(memory,scope,absent)&&!absent.live&&absent.unit==0);
+ memory.bytes[0x2F3BF8u]=1;
+ memory.Write32(0x2A7EDCu,2u);
+ const auto before=memory.bytes;
+ assert(ReadOriginalCheckpointState(memory,scope,first)&&first.live&&first.unit==2);
+ assert(memory.bytes==before&&IsOriginalCheckpointAdvance(absent,first));
+ assert(!IsOriginalCheckpointAdvance(first,first));
+ memory.Write32(0x2A7EDCu,3u);
+ assert(ReadOriginalCheckpointState(memory,scope,next)&&IsOriginalCheckpointAdvance(first,next));
+ assert(!IsOriginalCheckpointAdvance(next,first));
+ assert(!ReadOriginalCheckpointState(memory,{17,world,0,0},next));
+ memory.Write32(0x2A7EDCu,8u);
+ assert(!ReadOriginalCheckpointState(memory,scope,next));
+ memory.Write32(0x2A7EDCu,3u);
+ memory.bytes[0x2F3BF8u]=2;
+ assert(!ReadOriginalCheckpointState(memory,scope,next));
+ memory.bytes[0x2F3BF8u]=1;
+ memory.Write32(world+0x5AF4u,0xFFFFFFF0u);
+ assert(!ReadOriginalCheckpointState(memory,scope,next));
+ memory.Write32(world+0x5AF4u,header);
+ memory.Write32(world+0x5AE4u,0x1Eu);
+ assert(!ReadOriginalCheckpointState(memory,scope,next));
+ std::cout<<"ORIGINAL_CHECKPOINT_ADVANCE_SOURCE_PASS: new live unit and later advance, same-unit/rollback/unavailable rejected; synthetic only\n";
+}
+
 int main(){
+ TestOriginalCheckpointSource();
  TestPostFrameApplicationScene();
  TestUnitMembership();
  TestAuthoredPropResolution();

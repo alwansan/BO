@@ -220,6 +220,14 @@ class RoomNetPrepareTests(unittest.TestCase):
                             frame_source.index('__imp__sub_001F1080(ctx,base)'))
             self.assertLess(frame_source.index('__imp__sub_001F1080(ctx,base)'),
                             frame_source.index('ObserveOriginalPostWorldFrame(ctx)'))
+            checkpoint_source=(root/'src/game/cheats.cpp').read_text(encoding='utf-8').split(
+                'X86_FUNC(sub_001C8D20) {',1)[1].split('\n}',1)[0]
+            self.assertEqual(checkpoint_source.count('__imp__sub_001C8D20(ctx,base)'),1)
+            self.assertLess(checkpoint_source.index('ObserveOriginalCheckpointBefore()'),
+                            checkpoint_source.index('__imp__sub_001C8D20(ctx,base)'))
+            self.assertLess(checkpoint_source.index('__imp__sub_001C8D20(ctx,base)'),
+                            checkpoint_source.index('ObserveOriginalCheckpointAfter(before)'))
+            self.assertIn('ORIGINAL_LOCAL_CHECKPOINT_UNIT_',java)
             for filename in ('room_original_launch_difficulty_witness.hpp',
                              'room_original_streaming_stage_witness.hpp'):
                 self.assertIn('OriginalLocalFrameGapTrace().LifecycleBoundary();',

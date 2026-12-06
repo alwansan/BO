@@ -74,6 +74,47 @@ inline bool SampleOriginalPropPartOnFrameThread(uint32_t world,const OriginalUni
       world,key,partIndex,out);
 }
 
+// Observe a native checkpoint callback invoked by the original game.
+// No disk save, restore, loading request or authoritative network event.
+struct OriginalCheckpointObservation {
+ ModHumanOriginalScene scene{};
+ OriginalCheckpointState before{};
+ OriginalBoundarySnapshot boundaries{};
+};
+inline OriginalCheckpointObservation ObserveOriginalCheckpointBefore() noexcept {
+ if(!OriginalUnitLifecycleOnFrameThread())return {};
+ const auto now=static_cast<uint64_t>(SDL_GetTicks());
+ OriginalCheckpointObservation result{};
+ result.boundaries=ObserveOriginalBoundarySnapshot();
+ if(!OriginalModHumanScenes().Read(now,result.scene)||
+    !OriginalModHumanSceneCurrent(result.scene,now)||
+    !ReadOriginalCheckpointState(OriginalUnitMembershipMemory{},
+        {result.scene.episode,result.scene.world,int(result.scene.level),int(result.scene.stage)},result.before)||
+    OriginalObservedBoundaryFaults(result.boundaries,ObserveOriginalBoundarySnapshot()))
+   return {};
+ return result;
+}
+inline void ObserveOriginalCheckpointAfter(const OriginalCheckpointObservation& prior) noexcept {
+ if(!prior.scene.episode||!OriginalUnitLifecycleOnFrameThread())return;
+ const auto now=static_cast<uint64_t>(SDL_GetTicks());
+ OriginalCheckpointState after{};
+ if(!OriginalModHumanSceneCurrent(prior.scene,now)||
+    OriginalObservedBoundaryFaults(prior.boundaries,ObserveOriginalBoundarySnapshot())||
+    !ReadOriginalCheckpointState(OriginalUnitMembershipMemory{},
+        {prior.scene.episode,prior.scene.world,int(prior.scene.level),int(prior.scene.stage)},after)||
+    !OriginalModHumanSceneCurrent(prior.scene,SDL_GetTicks())||
+    OriginalObservedBoundaryFaults(prior.boundaries,ObserveOriginalBoundarySnapshot())||
+    !IsOriginalCheckpointAdvance(prior.before,after))return;
+ // Bounded per launch. A unit number is not an engine object identity.
+ static thread_local uint32_t episode=0;
+ static thread_local std::array<bool,128> emitted{};
+ if(episode!=prior.scene.episode){episode=prior.scene.episode;emitted={};}
+ if(!emitted[after.unit]){
+   emitted[after.unit]=true;
+   SendSafeWorldCodeToAndroid(static_cast<jint>(2400u+after.unit));
+ }
+}
+
 struct OriginalPropDamageObservation {
  uint32_t world=0;
  OriginalUnitPropKey key{};

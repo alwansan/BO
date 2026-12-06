@@ -1,3 +1,15 @@
+## Chat Work68 — مصدر تقدم نقطة الحفظ الأصلية، 2026-12-06
+
+على `5e355f1f59b20493a7cfb721684b544cd3b54535` لا تشغيلات push لفرق التوثيق السابق. لا إعادة لفحص V14 أو census الإسقاط.
+
+مسار مستقل لتقدم القصة: [PC black_checkpoint.inc](https://github.com/portingpete/Black-2006-Recomp/blob/b2512fafd3e181e4febfb298f297245b845ef628/src/black_checkpoint.inc) يلف 001C8D20 الأصلية ثم black_cp_save؛ الأخير يقرأ علم checkpoint الحي 0x2F3BF8 ورقم unit 0x2A7EDC مع عدد الوحدات في header +0x11 (core+0x5AF4). هذا ليس إثبات تحميل مرحلة جديدة أو حفظ Android، ولا مبرر لنقل دوال حفظ PC.
+
+أضيف مصدر قراءة فقط حول الاستدعاء الأصلي 001C8D20 في cheats.cpp المجهز، الأصل مرة واحدة. قبل/بعد يتطلبان خيط الإطار ومشهدًا محليًا مؤهلًا وcore/P1 وstage1 مع استبعاد level2 كما في المرجع، header وعدد محدود وعلم0/1، unit2..count، قراءتين متطابقتين؛ لا حدث إلا أول live أو تقدم رقم مع نفس المشهد/header/count وغياب حدود مرصودة. سجل محلي واحد لكل unit في الحلقة، ORIGINAL_LOCAL_CHECKPOINT_UNIT_n_ADVANCE_SOURCE_HINT. لا قراءة أسماء/ملفات/مخزون/حفظ أو كتابة محرك أو network event أو طلب تحميل. لا إثبات عمر أو تغطية callbacks أو حفظ فعلي. لم تُجمع محليًا؛ ربط وتوليد وتشغيل Android الحقيقي غير مثبت.
+
+fixture ذاكرة: غياب ثم 2 ثم 3، تكرار/رجوع ومرحلة مختلفة وعلم/header/حدود غير صالحة، وذاكرة بلا تغيير. فحص التحضير يثبت ترتيب المراقب حول الأصل مرة واحدة. ORIGINAL_CHECKPOINT_ADVANCE_SOURCE_PASS متوقع. لا تغيير V14 أو READY/COMMIT أو AI/حفظ/part apply/P2 أو مشغلات منذ 6e8f985، لا مسار خاص أو أصول/مفاتيح أو مختبر. التالي تحقق CI والعلامة؛ لا اعتبار compile ربطًا أو قبولًا حيًا. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — مصدر تفاعل إسقاط السلاح الأصلي، 2026-12-06
 
 على `93ee55e920db5aac1832c10b1c46eec42399afe0` CI 3/3: preflight47599761996/job145925040534 أثبت MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS و11 اختبار تجهيز؛ Android source47599761982 وUDP47599762024 ناجحان. بهذا أُغلق تصحيح V14؛ لا إعادة لفحوص المجسم.
