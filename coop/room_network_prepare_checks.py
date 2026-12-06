@@ -510,6 +510,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn("currentCanonicalTicketLocked(expected)&&worldSnapshot!=null&&\n                    worldSnapshot.matches(expected)&&remaining>=0?\n                    new WorldReceived(worldSnapshot,remaining):null;",tls)
             self.assertIn('npcWorld(RoomStoryWire.Ticket expected){\n            NpcReceived value=npcReceived(expected);',tls)
             self.assertIn('return expected!=null&&offerNpcWorld(expected,tick,npcs);',tls)
+            self.assertIn('NpcPublication publication=new NpcPublication(story,first,second,System.nanoTime());',tls)
+            npc_selector=tls.split('private NpcPart selectNpcPartLocked(',1)[1].split('private static final class ObjectivePublication',1)[0]
+            self.assertIn('new NpcPart(pending,true)',npc_selector)
+            self.assertIn('new NpcPart(latest,false)',npc_selector)
+            npc_writer=tls.split('for(int part=0;part<2;part++){',1)[1].split('byte[] objectiveFrame=null;',1)[0]
+            self.assertLess(npc_writer.index('selected=selectNpcPartLocked('),npc_writer.index('selected.publication.freshAt(System.nanoTime())'))
+            self.assertLess(npc_writer.index('selected.publication.freshAt(System.nanoTime())'),npc_writer.index('RoomWire.write(out,selected.frame)'))
+            self.assertIn('if(owned.npcContinuation==selected.publication)',npc_writer)
+            self.assertIn('break; // leave the objective lane eligible',npc_writer)
             npc_offer=tls.split('private boolean offerNpcWorld(RoomStoryWire.Ticket expected,',1)[1].split('/**',1)[0]
             self.assertIn('synchronized(lock){',npc_offer)
             self.assertLess(npc_offer.index('(expected!=null&&!story.same(expected))'),npc_offer.index('RoomNpcWorldWire.split(story,tick,npcs)'))

@@ -1,4 +1,23 @@
 {
+  "work68ChatNpcQueueExpiry": {
+    "date": "2026-12-07",
+    "base": "312a801c3ebe3095d45e179d300dfbdab5649d9e",
+    "validation": {
+      "success": 4,
+      "preflight": 47704981497,
+      "preflightJob": 146257337399,
+      "parallel": 47704981535,
+      "androidSource": 47704981486,
+      "udp": 47704981498,
+      "markers": [
+        "ORIGINAL_OBJECTIVE_FINAL_AUTHORITY_ORDER_PASS"
+      ]
+    },
+    "change": "Shared host NPC publication timestamp and 350ms local queue budget checked before each part write; expired unstarted pair drops only its own staged tail, expired continuation drops independently, retains newer latest and objective lane. No receiver/wire/AI or actual gameplay changes.",
+    "test": "HOST_NPC_QUEUE_EXPIRY_TLS_PASS expected: real pinned raw TLS socket, hold writer after first part, expired tail and unstarted pair absent, same ticket receives single and paired snapshots. Deterministic age boundaries plus staging checks. Not run locally.",
+    "next": "Verify CI and marker; no private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatObjectiveFinalAuthority": {
     "date": "2026-12-07",
     "base": "f620f001be25592c0ff641477b627d84dd73a330",

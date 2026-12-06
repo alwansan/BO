@@ -212,19 +212,29 @@ public final class RoomTls {
 
         // An unstarted NPC publication is latest-only. Once its first
         // part is selected, its remaining part belongs to that peer until
-        // sent or the exact story is retired. Arrays are immutable.
-        private static final class NpcPublication {
+        // sent, expired, or the exact story is retired. Both parts share
+        // the immutable local publication timestamp, never a selection time.
+        static final class NpcPublication {
             final RoomStoryWire.Ticket ticket;
             final byte[] first, second;
-            NpcPublication(RoomStoryWire.Ticket ticket,byte[] first,byte[] second){
+            private final long publishedAtNs;
+            NpcPublication(RoomStoryWire.Ticket ticket,byte[] first,byte[] second,long publishedAtNs){
                 this.ticket=ticket;this.first=first;this.second=second;
+                this.publishedAtNs=publishedAtNs;
+            }
+            boolean freshAt(long atNs){
+                long age=atNs-publishedAtNs;
+                return age>=0&&age<=TimeUnit.MILLISECONDS.toNanos(350);
             }
         }
         private static final class NpcPart {
+            final NpcPublication publication;
             final byte[] frame;
-            final boolean firstOfPair;
-            NpcPart(byte[] frame,boolean firstOfPair){
-                this.frame=frame;this.firstOfPair=firstOfPair;
+            final boolean firstOfPair,continuation;
+            NpcPart(NpcPublication publication,boolean continuation){
+                this.publication=publication;this.continuation=continuation;
+                frame=continuation?publication.second:publication.first;
+                firstOfPair=!continuation&&publication.second!=null;
             }
         }
         // Caller holds Server.lock. No socket write occurs here. Controls
@@ -235,14 +245,14 @@ public final class RoomTls {
             NpcPublication pending=p.npcContinuation;
             if(pending!=null){
                 p.npcContinuation=null;
-                if(pending.ticket.same(story))return new NpcPart(pending.second,false);
+                if(pending.ticket.same(story))return new NpcPart(pending,true);
             }
             if(continuationOnly)return null;
             NpcPublication latest=p.latestNpc;
             p.latestNpc=null;
             if(latest==null||!latest.ticket.same(story))return null;
             if(latest.second!=null)p.npcContinuation=latest;
-            return new NpcPart(latest.first,latest.second!=null);
+            return new NpcPart(latest,false);
         }
         // One immutable publication may be shared by three peers. Each peer
         // has its own cursor; parts never occupy the eight-entry control FIFO.
@@ -357,7 +367,7 @@ public final class RoomTls {
                 byte[] first=RoomNpcWorldWire.encode(chunks.get(0));
                 byte[] second=chunks.size()==2?
                     RoomNpcWorldWire.encode(chunks.get(1)):null;
-                NpcPublication publication=new NpcPublication(story,first,second);
+                NpcPublication publication=new NpcPublication(story,first,second,System.nanoTime());
                 lastNpcSnapshotTick=tick;
                 for(Peer p:peers.values())if(!p.dead.get()){
                     p.latestNpc=publication;
@@ -459,7 +469,7 @@ public final class RoomTls {
             volatile Thread writer;
             final AtomicReference<HostWorldPublication> latestWorldFrame=new AtomicReference<>();
             // Writer-owned, at most one coarse expiry notification per socket.
-            boolean reportedExpiredWorld;
+            boolean reportedExpiredWorld,reportedExpiredNpc,reportedExpiredNpcContinuation;
             // Both references are guarded by Server.lock: at most one
             // latest unstarted publication and one selected pair remainder.
             NpcPublication latestNpc,npcContinuation;
@@ -790,6 +800,26 @@ public final class RoomTls {
                                     selected=selectNpcPartLocked(owned,part!=0);
                                 }
                                 if(selected==null||owned.stopRequested)break;
+                                // Never start or finish a pair after its
+                                // shared local queue budget. If part zero
+                                // expired before write, discard its own
+                                // staged tail too, not a newer publication.
+                                if(!selected.publication.freshAt(System.nanoTime())){
+                                    synchronized(lock){
+                                        if(owned.npcContinuation==selected.publication)
+                                            owned.npcContinuation=null;
+                                    }
+                                    if(selected.continuation){
+                                        if(!owned.reportedExpiredNpcContinuation){
+                                            owned.reportedExpiredNpcContinuation=true;
+                                            record("HOST_QUEUED_NPC_CONTINUATION_EXPIRED");
+                                        }
+                                    }else if(!owned.reportedExpiredNpc){
+                                        owned.reportedExpiredNpc=true;
+                                        record("HOST_QUEUED_NPC_EXPIRED");
+                                    }
+                                    break; // leave the objective lane eligible
+                                }
                                 RoomWire.write(out,selected.frame);
                                 if(selected.firstOfPair)record("NPC_HOST_FIRST_PART_SENT");
                             }

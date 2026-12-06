@@ -71,6 +71,69 @@ public final class RoomNpcWorldTlsTest {
   ok(RoomTls.Client.npcRemainingMs(completed.firstReceivedAtMs,4000)==350);
   System.out.println("NPC_FIRST_PART_RECEIVE_BUDGET_PASS first-part age, duplicate, expiration, clear and single chunk; synthetic only");
  }
+ // Physical frame order on a real pinned TLS socket. Delay only the
+ // writer's existing post-first-part diagnostic; no malformed packets.
+ private static void expiredPublicationAndTail(SSLContext server,SSLContext client)throws Exception{
+  InetAddress loop=InetAddress.getByName("127.0.0.1");
+  try(RoomTls.Server host=RoomTls.Server.start(server,loop,0,"Host","NPC queue expiry");
+      SSLSocket socket=(SSLSocket)client.getSocketFactory().createSocket(loop,host.port())){
+   socket.setSoTimeout(5000);socket.setTcpNoDelay(true);socket.startHandshake();
+   DataInputStream in=new DataInputStream(socket.getInputStream());
+   DataOutputStream out=new DataOutputStream(socket.getOutputStream());
+   RoomWire.write(out,RoomWire.join(new RoomWire.Join("NPC fixture",new byte[16])));
+   ok(next(in,RoomWire.ACCEPT).type==RoomWire.ACCEPT);
+   RoomStoryWire.Ticket t=commit(host,in,out,0,1,21);
+   long start=TimeUnit.SECONDS.toNanos(1);
+   RoomTls.Server.NpcPublication age=new RoomTls.Server.NpcPublication(
+      t,new byte[]{1},new byte[]{2},start);
+   ok(!age.freshAt(start-1)&&age.freshAt(start+TimeUnit.MILLISECONDS.toNanos(350)));
+   ok(!age.freshAt(start+TimeUnit.MILLISECONDS.toNanos(350)+1));
+   List<RoomNpcWorldWire.Npc> pair=new ArrayList<>();
+   for(int i=0;i<32;i++)pair.add(new RoomNpcWorldWire.Npc(i,i,0,0,7000,0));
+   java.util.concurrent.CountDownLatch held=new java.util.concurrent.CountDownLatch(1),
+      release=new java.util.concurrent.CountDownLatch(1),
+      expiredTail=new java.util.concurrent.CountDownLatch(1),
+      expiredStart=new java.util.concurrent.CountDownLatch(1);
+   AtomicBoolean first=new AtomicBoolean(),holdFailed=new AtomicBoolean();
+   host.setSafeEventSink(code->{
+    if("NPC_HOST_FIRST_PART_SENT".equals(code)&&first.compareAndSet(false,true)){
+     held.countDown();
+     try{if(!release.await(5,TimeUnit.SECONDS))holdFailed.set(true);}
+     catch(InterruptedException e){Thread.currentThread().interrupt();holdFailed.set(true);}
+    }else if("HOST_QUEUED_NPC_CONTINUATION_EXPIRED".equals(code))expiredTail.countDown();
+    else if("HOST_QUEUED_NPC_EXPIRED".equals(code))expiredStart.countDown();
+   });
+   try{
+    ok(host.offerNpcWorld(1,pair));
+    ok(held.await(3,TimeUnit.SECONDS));
+    RoomNpcWorldWire.Chunk partial=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
+    ok(partial.matches(t)&&partial.tick==1&&partial.part==0&&partial.parts==2);
+    RoomTls.Client.NpcAssembly assembly=new RoomTls.Client.NpcAssembly();
+    ok(assembly.accept(partial,1000)==null);
+    ok(host.offerNpcWorld(2,pair)); // newer, but not selected by the held writer
+    Thread.sleep(450);
+    release.countDown();
+    ok(expiredTail.await(3,TimeUnit.SECONDS)&&expiredStart.await(3,TimeUnit.SECONDS));
+    ok(!holdFailed.get()&&host.storyCommitted()&&t.same(host.storyTicket()));
+    ok(!host.offerNpcWorld(2,pair)); // rejected ticks are not reissued
+    List<RoomNpcWorldWire.Npc> nextValues=Collections.singletonList(
+        new RoomNpcWorldWire.Npc(7,555,0,77,4444,0));
+    ok(host.offerNpcWorld(3,nextValues));
+    // No expired tail of tick 1 or either chunk of tick 2 may precede this.
+    RoomNpcWorldWire.Chunk fresh=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
+    ok(fresh.matches(t)&&fresh.tick==3&&fresh.part==0&&fresh.parts==1);
+    RoomTls.Client.NpcCompletion completed=assembly.accept(fresh,1500);
+    ok(completed!=null&&completed.world.tick==3&&completed.world.npcs.size()==1&&
+       completed.world.npcs.get(0).xCm==555);
+    ok(host.offerNpcWorld(4,pair));
+    RoomNpcWorldWire.Chunk a=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
+    RoomNpcWorldWire.Chunk b=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
+    ok(a.tick==4&&a.part==0&&b.tick==4&&b.part==1&&
+       RoomNpcWorldWire.complete(a,b).npcs.size()==32);
+   }finally{release.countDown();host.setSafeEventSink(null);}
+  }
+  System.out.println("HOST_NPC_QUEUE_EXPIRY_TLS_PASS expired selected tail and unstarted pair absent on wire; same ticket recovers single and paired snapshots; synthetic only");
+ }
  private static void interleavedPair(SSLContext server,SSLContext client)throws Exception{
   InetAddress loop=InetAddress.getByName("127.0.0.1");
   try(RoomTls.Server host=RoomTls.Server.start(server,loop,0,"Host","NPC continuation");
@@ -148,6 +211,7 @@ public final class RoomNpcWorldTlsTest {
   SSLContext context=TlsRoomTest.host(Paths.get(args[0]));
   byte[] fp=TlsRoomTest.fingerprint(Paths.get(args[0]));
   interleavedPair(context,RoomTls.pinnedContext(fp));
+  expiredPublicationAndTail(context,RoomTls.pinnedContext(fp));
   RoomSession.IdentitySource identity=()->new RoomSession.HostIdentity(context,fp);
   try(RoomSession host=RoomSession.create();RoomSession guest=RoomSession.create()){
    host.startHost(identity,InetAddress.getByName("127.0.0.1"),0,"Host","NPC world");

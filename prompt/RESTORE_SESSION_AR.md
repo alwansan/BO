@@ -1,3 +1,13 @@
+## Chat Work68 — صلاحية طابور NPC قبل إرسال كل جزء، 2026-12-07
+
+على `312a801c3ebe3095d45e179d300dfbdab5649d9e` CI 4/4: preflight47704981497/job146257337399 أكد ORIGINAL_OBJECTIVE_FINAL_AUTHORITY_ORDER_PASS؛ parallel47704981535 وAndroid source47704981486 وUDP47704981498 ناجحة. لا إعادة يدوية.
+
+فجوة نقل NPC مستقلة عن استمرارية الزوج وعمر الجزء الأول عند الاستقبال: RoomTls.Server.NpcPublication لم تحمل وقت نشر محلي. يحمل الآن الجزآن نفس timestamp عند العرض، وتتحقق صلاحية350ms وعمر غير سالب لكل جزء بعد الاختيار وقبل write. عند انتهاء الجزء الأول يسقط remainder المطابق بالهوية فقط، وعند انتهاء continuation يسقط دون إرسال؛ latest الأحدث لا يتغير. خروج من دورة NPC لا يحجب objective lane. تشخيص ثابت لكل نوع مرة لكل socket. لا تغيير receiver assembly/TTL أو wire أو ترتيب controls/READY/COMMIT أو AI/save؛ لا ضمان لعمر المصدر قبل العرض أو أثناء socket write، ولا عطل حي مقاس.
+
+RoomNpcWorldTlsTest: TLS pinned حقيقي مع مستلم خام يراقب ترتيب الحزم، احتجاز writer بعد جزء0 من tick1 عبر diagnostic الحالي، نشر tick2 زوجًا، تجاوز350ms، انتظار تشخيصي سقوط tail والبداية، إثبات أن أول حزمة تالية tick3 مفردة وأن tick4 الزوجية تكتمل لنفس COMMIT. fixture assembly يقبل tick3 بعد الجزء القديم غير المكتمل. حدود350ms/rollback حتمية؛ HOST_NPC_QUEUE_EXPIRY_TLS_PASS متوقعة؛ staging ترتيب الحارس/المسح. لم يشغّل محليًا؛ لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة.
+
+---
+
 ## Chat Work68 — إعادة تحقق TLS للأهداف قبل الكاتب الأصلي، 2026-12-07
 
 على `f620f001be25592c0ff641477b627d84dd73a330` CI 5/5: TLS47703939205/job146254031632 أكد ORIGINAL_PRE_READY_SOURCE_AGE_TLS_PASS؛ Android source47703939232 وAndroid platform47703939209 وpreflight47703939241 وUDP47703939218 ناجحة. لا إعادة يدوية.
