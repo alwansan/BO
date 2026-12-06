@@ -99,7 +99,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
     private static void threeIndependentFeet(RoomSession host,RoomSession[] guests,
                     int[] slots,RoomStoryWire.Ticket ticket)throws Exception{
         // Finish any previous publication and use its actual retained values.
-        ok(host.observeOriginalEyeFromGameThread(1200,1400,1700,10000,12000,14000,4500));
+        ok(host.observeOriginalEyeFromGameThread(1200,1400,1700,10000,12000,14000,4500,90,2,0));
         int[] before=host.otherHumanPresentationFromGameThread();
         ok(before.length==34);
         int[][] expected=new int[5][3];
@@ -113,7 +113,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             // Eye coordinates are deliberately different from the feet.
             ok(guests[i].observeOriginalEyeFromGameThread(
                 -3000-i,4000+i,5000+i,expected[slot][0],expected[slot][1],
-                expected[slot][2],-1000-i));
+                expected[slot][2],-1000-i,120+i,2,0));
         }
         until(()->{
             int[] published=host.otherHumanPresentationFromGameThread();
@@ -126,7 +126,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             if(!reached){
                 // The latest-only TLS stream may skip intermediate ticks.
                 // Stop publishing once all three source targets are present.
-                ok(host.observeOriginalEyeFromGameThread(1200,1400,1700,10000,12000,14000,4500));
+                ok(host.observeOriginalEyeFromGameThread(1200,1400,1700,10000,12000,14000,4500,90,2,0));
                 return false;
             }
             for(int i=0;i<guests.length;i++){
@@ -222,7 +222,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             // NOW source-based host first-person body feet seeds three
             // independent value-only proxies, not original game actors.
             ok(host.observeOriginalEyeFromGameThread(
-                1200,1400,1700,10000,12000,14000,4500));
+                1200,1400,1700,10000,12000,14000,4500,90,2,0));
             until(()->{
                 for(RoomSession g:guests){
                     RoomWorldSnapshotWire.Snapshot w=g.readHostWorldFromGameThread();
@@ -273,7 +273,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                Arrays.equals(Arrays.copyOfRange(beforePublish,16,34),
                              Arrays.copyOfRange(hostBodies,5,23)));
             ok(host.observeOriginalEyeFromGameThread(
-                1200,1400,1700,10000,12000,14000,4500));
+                1200,1400,1700,10000,12000,14000,4500,90,2,0));
             until(()->{
                 for(RoomSession g:guests){
                     RoomWorldSnapshotWire.Snapshot w=g.readHostWorldFromGameThread();
@@ -312,10 +312,10 @@ public final class RoomFourHumanOriginalStageTlsTest {
             int oldSecondX=second.readHostWorldFromGameThread()
                 .avatars.get(actualSlots[0]-1).xCm;
             ok(second.observeOriginalEyeFromGameThread(
-                0,2000,0,oldSecondX+500,12000,14000,-3200));
+                0,2000,0,oldSecondX+500,12000,14000,-3200,120,2,0));
             until(()->{
                 host.observeOriginalEyeFromGameThread(
-                    1200,1400,1700,10000,12000,14000,4500);
+                    1200,1400,1700,10000,12000,14000,4500,90,2,0);
                 RoomWorldSnapshotWire.Snapshot canonical=
                     second.readHostWorldFromGameThread();
                 return canonical!=null&&canonical.avatars.size()==4&&
@@ -332,7 +332,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 Arrays.asList(new RoomNpcWorldWire.Npc(0,10,20,30,100,0))));
             until(()->{
                 ok(host.observeOriginalEyeFromGameThread(
-                    1200,1400,1700,10000,12000,14000,4500));
+                    1200,1400,1700,10000,12000,14000,4500,90,2,0));
                 for(RoomSession g:guests){
                     int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
                     int[] npc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
@@ -356,7 +356,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(host.publishOriginalHostNpcWorldFromGameThread(90,java.util.Collections.emptyList()));
             until(()->{
                 ok(host.observeOriginalEyeFromGameThread(
-                    1200,1400,1700,10000,12000,14000,4500));
+                    1200,1400,1700,10000,12000,14000,4500,90,2,0));
                 RoomNpcWorldWire.World raw=second.readOriginalHostNpcWorldFromGameThread();
                 if(raw==null||!raw.npcs.isEmpty()||second.readHostWorldFromGameThread()==null)
                     return false;

@@ -425,7 +425,7 @@ public final class RoomSession implements AutoCloseable {
         }
     }
     boolean observeOriginalEyeFromGameThread(int x,int y,int z,int bx,int by,int bz,
-                                              int sourceYaw){
+                                              int sourceYaw,int episode,int level,int stage){
         synchronized(lock){
             if(closed||(phase!=Phase.HOSTING&&phase!=Phase.JOINED)||
                x< -20000000||x>20000000||y< -20000000||y>20000000||
@@ -442,12 +442,25 @@ public final class RoomSession implements AutoCloseable {
             // not a confirmed body transform, remote game actor or stage proof.
             // Story still requires a separately verified engine scene-loaded
             // callback before COMMIT. Never initiate PREPARE/READY here.
+            // The native callback carries the CURRENT independent running
+            // scene identity (episode=0 if not qualified). A cached prior
+            // READY or COMMITTED ticket cannot authorize this new sample.
+            final long sourceAge=System.nanoTime()-lastSourceStageAtNs;
+            if(episode<=0||lastSourceStage==null||originalRunningReadyTicket==null||
+               episode!=originalRunningReadyEpisode||
+               episode!=lastSourceStage.originalEpisode||level!=lastSourceStage.level||
+               stage!=lastSourceStage.stage||sourceAge<0||sourceAge>3000000000L)
+                return true; // valid local diagnostic only
             try{
-                if(phase==Phase.JOINED&&client!=null&&client.storyCommitted()&&
-                   localEyeTransportSeq<Integer.MAX_VALUE){
-                    client.offerOriginalCameraEye(++localEyeTransportSeq,x,y,z,bx,by,bz);
-                }else if(phase==Phase.HOSTING&&host!=null&&host.storyCommitted()&&
-                         hostEyeWorldTick<Integer.MAX_VALUE){
+                if(phase==Phase.JOINED&&client!=null&&localEyeTransportSeq<Integer.MAX_VALUE){
+                    RoomStoryWire.Ticket exact=originalGuestSourceTicketLocked();
+                    if(exact!=null)client.offerOriginalCameraEye(exact,
+                        ++localEyeTransportSeq,x,y,z,bx,by,bz);
+                }else if(phase==Phase.HOSTING&&host!=null&&host.isRunning()&&
+                         host.storyCommitted()&&hostEyeWorldTick<Integer.MAX_VALUE){
+                    RoomStoryWire.Ticket exact=host.storyTicket();
+                    if(exact==null||!exact.same(originalRunningReadyTicket)||
+                       exact.mission!=level||exact.stage!=stage)return true;
                     java.util.List<RoomWorldSnapshotWire.Avatar> avatars=
                         new java.util.ArrayList<>(4);
                     // The real original actor's +0xA0 BODY FEET, not eye +0x100.
@@ -457,8 +470,7 @@ public final class RoomSession implements AutoCloseable {
                     // TLS socket, and move the host VISUAL pose only through
                     // sequence/epoch/slot and speed-clamped reconciliation.
                     // No raw guest pointer, actor or physics enters BLACK.
-                    RoomStoryWire.Ticket exact=host.storyTicket();
-                    if(exact!=null&&hostHumanPoses.observeHostSourceFeet(
+                    if(hostHumanPoses.observeHostSourceFeet(
                            exact,bx,by,bz)){
                         long nowNs=System.nanoTime();
                         for(RoomTls.Server.TrustedEye eye:
@@ -474,7 +486,7 @@ public final class RoomSession implements AutoCloseable {
                     }
                     avatars.sort((a,b)->Integer.compare(a.playerId,b.playerId));
                     int tick=++hostEyeWorldTick;
-                    if(host.offerWorldSnapshot(tick,avatars)&&exact!=null&&
+                    if(host.offerWorldSnapshot(exact,tick,avatars)&&
                        exact.same(host.storyTicket())){
                         publishedEyeWorld=RoomWorldSnapshotWire.create(exact,tick,avatars);
                         publishedEyeWorldAtNs=lastEye.atNs;

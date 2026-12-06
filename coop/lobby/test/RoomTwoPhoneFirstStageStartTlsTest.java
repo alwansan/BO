@@ -106,9 +106,19 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
                 91,0,1,t.sceneEpoch,(int)t.rosterRevision,
                 (int)(t.token>>>32),(int)t.token,2)==2);
             until(()->host.storyStatus().committed&&guest.storyStatus().committed);
+            // An admitted local eye is not itself a current source-stage
+            // publication. Cached READY/COMMIT are still the old episode.
             ok(host.observeOriginalEyeFromGameThread(
-                1300,1400,1500,9000,14000,11000,-7500));
+                1300,1400,1500,9999,14000,11000,-7500,0,-1,-1));
+            ok(host.localCameraEyeFromGameThread()!=null);
+            ok(host.otherHumanPresentationFromGameThread().length==16);
+            ok(host.observeOriginalEyeFromGameThread(
+                1300,1400,1500,9999,14000,11000,-7500,78,0,1));
+            ok(host.otherHumanPresentationFromGameThread().length==16);
+            ok(host.observeOriginalEyeFromGameThread(
+                1300,1400,1500,9000,14000,11000,-7500,77,0,1));
             until(()->guest.readHostWorldFromGameThread()!=null);
+            ok(guest.readHostWorldFromGameThread().tick==1);
             ok(guest.readHostWorldFromGameThread().avatars.get(0).yawCentiDeg==-7500);
             int[] hostOther=host.otherHumanBodySourceFromGameThread();
             int[] guestOther=guest.otherHumanBodySourceFromGameThread();
@@ -128,7 +138,7 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
             RoomWorldSnapshotWire.Avatar seed=values.avatars.get(1);
             final int hostX=values.avatars.get(0).xCm+120;
             ok(host.observeOriginalEyeFromGameThread(
-                1300,1400,1500,hostX,14000,11000,2500));
+                1300,1400,1500,hostX,14000,11000,2500,77,0,1));
             final int[] hostMovedTick={0};
             until(()->{
                 RoomWorldSnapshotWire.Snapshot w=guest.readHostWorldFromGameThread();
@@ -147,13 +157,30 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
             // A normal guest body step within the existing first-source
             // reconciliation bound must change only the guest's visual pose.
             final int guestZ=seed.zCm+40;
+            // A different native episode arrives BEFORE the stage refresh.
+            // It must not enter the old COMMITTED ticket's feet stream.
             ok(guest.observeOriginalEyeFromGameThread(
-                1600,1700,1800,seed.xCm,seed.yCm,guestZ,0));
+                1600,1700,1800,seed.xCm+5000,seed.yCm,seed.zCm,0,92,0,1));
+            ok(guest.localCameraEyeFromGameThread()!=null);
+            // Give the actual TLS writer/reader opportunities to deliver any
+            // erroneously queued sample while the host keeps publishing.
+            long checkUntil=System.nanoTime()+150000000L;
+            do{
+                ok(host.observeOriginalEyeFromGameThread(
+                    1300,1400,1500,hostX,14000,11000,2500,77,0,1));
+                int[] hostFrame=host.otherHumanPresentationFromGameThread();
+                ok(hostFrame.length==22&&hostFrame[17]==seed.xCm&&
+                   hostFrame[18]==seed.yCm&&hostFrame[19]==seed.zCm);
+                Thread.sleep(10);
+            }while(System.nanoTime()<checkUntil);
+            ok(guest.storyStatus().committed);
+            ok(guest.observeOriginalEyeFromGameThread(
+                1600,1700,1800,seed.xCm,seed.yCm,guestZ,0,91,0,1));
             until(()->{
                 // Keep the host source unchanged while the single guest
                 // sample crosses the real loopback TLS connection.
                 ok(host.observeOriginalEyeFromGameThread(
-                    1300,1400,1500,hostX,14000,11000,2500));
+                    1300,1400,1500,hostX,14000,11000,2500,77,0,1));
                 RoomWorldSnapshotWire.Snapshot w=guest.readHostWorldFromGameThread();
                 if(w==null||w.tick<=hostMovedTick[0])return false;
                 ok(w.matches(t)&&w.avatars.size()==2);
@@ -166,6 +193,7 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
                 checkOtherPose(guest,t,91,2,h);
                 return true;
             });
+            System.out.println("ORIGINAL_EYE_PUBLICATION_EPISODE_SCOPE_PASS: unqualified or changed source cannot publish on cached COMMIT; SYNTHETIC SOURCE ONLY");
             System.out.println("TWO_ROLE_INDEPENDENT_BODY_MOTION_PASS: host moves then guest moves, opposite presentation values; SYNTHETIC SOURCE ONLY");
             ok(guest.offerHumanInputFromGameThread(
                 1,1000,0,0,false,false));

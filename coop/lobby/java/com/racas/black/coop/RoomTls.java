@@ -142,8 +142,13 @@ public final class RoomTls {
          */
         public boolean offerWorldSnapshot(int tick,
                  List<RoomWorldSnapshotWire.Avatar> avatars)throws IOException{
+            return offerWorldSnapshot(null,tick,avatars);
+        }
+        boolean offerWorldSnapshot(RoomStoryWire.Ticket expected,int tick,
+                 List<RoomWorldSnapshotWire.Avatar> avatars)throws IOException{
             synchronized(lock){
                 if(closed||story==null||!storyCommitted||
+                   (expected!=null&&!expected.same(story))||
                    revision!=story.rosterRevision||tick<=lastWorldSnapshotTick)
                     return false;
                 RoomWorldSnapshotWire.Snapshot snap=
@@ -888,10 +893,15 @@ public final class RoomTls {
         /** Original native camera update, no socket I/O on caller thread. */
         public boolean offerOriginalCameraEye(int sequence,int x,int y,int z,int bx,int by,int bz)
             throws IOException{
+            return offerOriginalCameraEye(null,sequence,x,y,z,bx,by,bz);
+        }
+        boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,
+                int sequence,int x,int y,int z,int bx,int by,int bz)throws IOException{
             synchronized(lifecycle){
                 RoomStoryWire.Ticket ticket=story;
                 RoomWire.State state=view;
                 if(closed.get()||!storyCommitted||ticket==null||state==null||
+                   (expected!=null&&!expected.same(ticket))||
                    state.revision!=ticket.rosterRevision||
                    !MessageDigest.isEqual(state.session,ticket.session())||
                    sequence<=lastQueuedEyeSequence)return false;

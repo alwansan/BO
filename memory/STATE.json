@@ -1,4 +1,23 @@
 {
+  "work68ChatEyePublicationEpisodeScope": {
+    "date": "2026-12-06",
+    "base": "c5016a5226b6da166daf7faa75f8d372b2dd7eac",
+    "previousValidation": {
+      "all": "success",
+      "preflight": 47592144509,
+      "job": 145900739783,
+      "marker": "ORIGINAL_VISUAL_MUTABLE_RANGES_DISTINCT_PASS",
+      "parallel": 47592144491,
+      "androidSource": 47592144506,
+      "udp": 47592144490
+    },
+    "finding": "Native eye callback runs before stage refresh and may run without current sceneQualified, while RoomSession previously publishes eyes/feet or host world using cached COMMIT alone. New local episode with same mission/stage before Java refresh could supply wrong-source values. Independent of prior guest receive-side guard. No observed live fault.",
+    "change": "Pass current source-qualified episode/level/stage along with eye and feet via existing JNI method extended to 10 ints; zero episode means local diagnostic only. Match exact ready local episode, cached stage and existing 3s freshness; guest reuses originalGuestSourceTicketLocked; host checks exact ready ticket. Pass expected ticket into TLS offer under existing lifecycle/server lock to avoid encoding for changed ticket. Preserve raw transport test overloads, wire format, local eye/motion diagnostics, pose clamps, READY/COMMIT and engine. Does not retract a queued prior valid packet or assert immediate native source retirement.",
+    "test": "Adapt all 13 eye-source callback callsites in two/four-human existing TLS tests (scanned all 34 lobby Java tests), update native/Java staging checks. Two-phone fixture unqualified and wrong host episode before refresh produce no world; first qualified snapshot tick 1. Wrong guest episode before refresh gives local sample but bounded 150ms observations of host publication leave that slot unchanged, then valid source moves guest. Expected ORIGINAL_EYE_PUBLICATION_EPISODE_SCOPE_PASS. Bounded observation is not proof of every scheduling interleaving. Not run locally.",
+    "workflowAudit": "No workflow changes since 6e8f985; ordinary push CI only.",
+    "sharedGameplayVerified": false,
+    "next": "Verify source and real TLS CI plus exact marker, correct concrete failures only; then another independent product gap. No live engine actor creation or phone acceptance."
+  },
   "work68ChatVisualMutableRanges": {
     "date": "2026-12-06",
     "base": "bb1b33ca43bdf83790071e133d6d1e0ea79e7a69",

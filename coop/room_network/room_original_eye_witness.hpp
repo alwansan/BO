@@ -297,12 +297,15 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     if(!env||!activity)return;
     jclass cls=env->GetObjectClass(activity);
     if(cls){
-        jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIII)V");
+        jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIIIIII)V");
         if(method)env->CallVoidMethod(activity,method,
             static_cast<jint>(result.x),static_cast<jint>(result.y),
             static_cast<jint>(result.z),static_cast<jint>(body.x),
             static_cast<jint>(body.y),static_cast<jint>(body.z),
-            static_cast<jint>(sourceYaw));
+            static_cast<jint>(sourceYaw),
+            static_cast<jint>(sceneQualified?coreEpisode:0u),
+            static_cast<jint>(sceneQualified?coreLevel:-1),
+            static_cast<jint>(sceneQualified?coreStage:-1));
         if(env->ExceptionCheck())env->ExceptionClear();
         // Only a source-matched ORIGINAL stage may become a value-only hint
         // for the room, never a scene-loaded report or STORY_READY.
