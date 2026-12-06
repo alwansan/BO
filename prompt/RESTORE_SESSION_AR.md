@@ -1,3 +1,13 @@
+## Chat Work68 — صلاحية لقطة البشر عند نهاية تجهيز العرض، 2026-12-07
+
+على `59c23af1d48ad21c7852bfd8083cdf8cca3d4cab` CI 4/4: preflight47710055130/job146273390382 أكد ORIGINAL_CAMERA_UNREADABLE_IDENTITY_RETIRE_PASS؛ parallel47710055189 وAndroid source47710055232 وUDP47710055182 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة عن ختم المرحلة وعن لقطة الكاميرا: RoomSession يفحص عمر world أثناء تعبئة poses ثم يعيد فحص تذكرة المصدر فقط بعد تجهيز schema2/3 أو legacy bodies. قد تنتهي صلاحية world أو يستبدله TLS guest أثناء تجهيز roster/names. أضف originalOtherHumanWorldTickCurrentLocked بعد تحقق التذكرة النهائي: يقرأ currentPublishedEyeWorld للمضيف أو client.worldSnapshot للضيف (مهلة350ms القائمة) ويشترط exact tick والتذكرة. لا إعادة تعبئة أو تجديد مهلة أو retry؛ قرار محافظ يسقط هذه القراءة عند تبدل tick ويترك التالية للدورة العادية. لا ضمان ذرية بعد الحارس أو عمر المصدر قبل استلام TLS، ولا تغيير wire/JNI/READY/COMMIT/AI/save/الرسم أو عطل هاتف مقاس.
+
+RoomFourHumanOriginalStageTlsTest يستدعي الحارس النهائي الفعلي بعد التقاط tick على أربعة أطراف، يرفض رقم tick مختلفاً وختم world مستقبلياً/منتهياً ويحافظ على COMMIT؛ الواجهات الثلاث تعيد tombstone في الحالات المحقونة ثم يرجع الحارس صالحاً عند الاستعادة. لا محاكاة سباق فعلي أثناء تجهيز الاسم؛ staging يثبت وضع الحارس بعد التعبئة وبعد تحقق التذكرة. ORIGINAL_HUMAN_PRESENTATION_FINAL_WORLD_TICK_TLS_PASS متوقعة. لم يشغّل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إبطال لقطة عرض اللاعبين عند تعذر قراءة هوية الكاميرا، 2026-12-07
 
 على `54725a27568a088c0a56d7efea1368b74f0e8478` CI 3/3: preflight47707908315 وAndroid source47707908393 وUDP47707908303 ناجحة. لا إعادة يدوية.

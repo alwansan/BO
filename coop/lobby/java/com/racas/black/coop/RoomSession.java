@@ -1000,9 +1000,11 @@ public final class RoomSession implements AutoCloseable {
                     for(int j=0;j<name.length;j++)frame[at+1+j]=name[j]&255;
                 }
             }
-            // Both schemas recheck the exact local source after packing.
-            // No renewal of stage freshness, and no changes to TLS.
-            return t.same(originalOtherHumanBodyTicketLocked())?frame:empty;
+            // Both schemas recheck the exact local source AND selected world
+            // tick after packing. A fresh stage alone cannot renew an expired
+            // or superseded canonical pose publication.
+            return t.same(originalOtherHumanBodyTicketLocked())&&
+                originalOtherHumanWorldTickCurrentLocked(t,poses[2])?frame:empty;
         }
     }
     // Shared original source authority for legacy all-body values and
@@ -1022,9 +1024,21 @@ public final class RoomSession implements AutoCloseable {
             int[] bodies=allOtherHumanBodiesFromGameThread(false);
             if(bodies.length<11||bodies[0]!=before.sceneEpoch||
                bodies[1]!=(int)before.rosterRevision||
-               !before.same(originalOtherHumanBodyTicketLocked()))return empty;
+               !before.same(originalOtherHumanBodyTicketLocked())||
+               !originalOtherHumanWorldTickCurrentLocked(before,bodies[2]))return empty;
             return bodies;
         }
+    }
+    // The caller holds RoomSession.lock and has revalidated the local source.
+    // Same ticket/tick identifies the immutable published world; do not renew
+    // its receive age or repack a different tick in an existing frame.
+    private boolean originalOtherHumanWorldTickCurrentLocked(
+            RoomStoryWire.Ticket ticket,int tick){
+        if(ticket==null||tick<=0)return false;
+        final RoomWorldSnapshotWire.Snapshot current=
+            phase==Phase.HOSTING?currentPublishedEyeWorld(ticket):
+            phase==Phase.JOINED&&client!=null?client.worldSnapshot(ticket):null;
+        return current!=null&&current.matches(ticket)&&current.tick==tick;
     }
     private int[] allOtherHumanBodiesFromGameThread(boolean presentation){
         synchronized(lock){

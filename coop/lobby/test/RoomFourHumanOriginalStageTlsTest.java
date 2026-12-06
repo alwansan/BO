@@ -139,6 +139,45 @@ public final class RoomFourHumanOriginalStageTlsTest {
             }
         }finally{stamp.setLong(session,saved);}
     }
+    // Invoke the actual final publication guard on the already selected
+    // tick. Inject age only after capturing that tick; no sleeps or new
+    // TLS world publication, and no production test hook.
+    private static void checkPresentationFinalWorld(RoomSession session,
+            RoomStoryWire.Ticket ticket,boolean hosting)throws Exception{
+        java.lang.reflect.Method guard=RoomSession.class.getDeclaredMethod(
+            "originalOtherHumanWorldTickCurrentLocked",RoomStoryWire.Ticket.class,int.class);
+        guard.setAccessible(true);
+        java.lang.reflect.Field lock=RoomSession.class.getDeclaredField("lock");
+        lock.setAccessible(true);
+        synchronized(lock.get(session)){
+            Object target=session;
+            if(!hosting){
+                java.lang.reflect.Field client=RoomSession.class.getDeclaredField("client");
+                client.setAccessible(true);target=client.get(session);
+            }
+            java.lang.reflect.Field stamp=target.getClass().getDeclaredField(
+                hosting?"publishedEyeWorldAtNs":"lastWorldSnapshotAt");
+            stamp.setAccessible(true);
+            int[] live=session.otherHumanPresentationFromGameThread();
+            ok(live.length==34&&live[10]>0);
+            int tick=live[10];
+            long saved=stamp.getLong(target);
+            long second=hosting?TimeUnit.SECONDS.toNanos(1):1000L;
+            try{
+                ok((Boolean)guard.invoke(session,ticket,tick));
+                ok(!(Boolean)guard.invoke(session,ticket,tick+1));
+                for(long invalid:new long[]{saved+60*second,saved-60*second}){
+                    stamp.setLong(target,invalid);
+                    ok(!(Boolean)guard.invoke(session,ticket,tick));
+                    ok(Arrays.equals(session.otherHumanPresentationFromGameThread(),new int[16]));
+                    ok(Arrays.equals(session.namedOtherHumanPresentationFromGameThread(),new int[16]));
+                    ok(Arrays.equals(session.allOtherHumanBodiesFromGameThread(),new int[5]));
+                    ok(session.storyStatus().committed);
+                }
+            }finally{stamp.setLong(target,saved);}
+            ok((Boolean)guard.invoke(session,ticket,tick));
+        }
+    }
     // Test only: keep the same committed TLS ticket, ready identity and
     // transport snapshot but remove the local stamp or retire its episode.
     // The production guest scope must reject all of these native channels.
@@ -649,6 +688,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
             rejectPresentationSourceAge(host);
             for(RoomSession g:guests)rejectPresentationSourceAge(g);
             System.out.println("ORIGINAL_HUMAN_PRESENTATION_SOURCE_AGE_TLS_PASS host and all three guests, future/expired original source rejects both schemas without clearing COMMIT; synthetic source only");
+            checkPresentationFinalWorld(host,ticket,true);
+            for(RoomSession g:guests)checkPresentationFinalWorld(g,ticket,false);
+            System.out.println("ORIGINAL_HUMAN_PRESENTATION_FINAL_WORLD_TICK_TLS_PASS exact selected tick and receive age at final guard, four viewpoints, COMMIT retained; synthetic source only");
             Thread foreign=new Thread(()->ok(Arrays.stream(
                 host.otherHumanPresentationFromGameThread()).allMatch(n->n==0)));
             final Throwable[] foreignFailure=new Throwable[1];
