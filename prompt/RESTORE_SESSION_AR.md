@@ -1,3 +1,13 @@
+## Chat Work68 — منع تحرير مورد رؤوس الجسم مع سياج مكتمل ومورد مشغول، 2026-12-06
+
+على `befe7656c456fad86a01a8df4009edb69d28a65d` CI 5/5: TLS47689366716/job146208072682 أثبت GUEST_QUEUED_MOTION_EXPIRY_TLS_PASS وGUEST_MOTION_SELECTION_FAIRNESS_PASS وGUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS؛ preflight47689366768 وAndroid source47689366790 وAndroid platform47689366713 وUDP47689366721 ناجحة. لا إعادة يدوية.
+
+فجوة رسم مستقلة عن ترتيب العمق والأسماء: [SDK99078b1 render_thread.cpp:222–231](https://github.com/TGP482/XboxXBERecomp/blob/99078b119b5d5e0d1d6afb1390e29437c0c984c0/runtime/gpu/render_thread.cpp#L222-L231) يرجع Fence من uint32 بينما Busy يستخدم last_use/done كاملين uint64 (468/480). room_mod_name_submit.hpp يتحقق بالفعل من Busy؛ room_mod_placeholder_submit.hpp يكتفي بالسياج قبل Free. لا عطل حي أو wrap مقاس. أضيف شرط Busy لرؤوس الجسم بعد WaitFence؛ عند الانشغال يعزل lease ويوقف batch عبر النتيجة القائمة، لا يمنح completed bit أو أسماء. Drain الصريح يرفض تحرير أي معزول إذا بقي أحدها Busy. لا استدعاء Drain تلقائي أو إعادة استخدام غير مؤكدة أو انتظار إضافي أو تغيير geometry/pose/texture/AI/حفظ/محرك.
+
+test_room_mod_human_render_bridge.cpp: نفس body batch وledger الفعليين، backend اصطناعي يعيد fence مكتملًا مع مورد رؤوس busy؛ يتوقف بعد الجسم الأول بلا completed أو تحرير، Drain أثناء الانشغال مرفوض، وبعد idle الصريح يحرر مرة واحدة. MOD_BODY_RESOURCE_BUSY_FENCE_PASS متوقعة؛ staging يتحقق من ترتيب الحراس قبل Free. لم يُشغّل محليًا؛ ليس إثبات GPU/Android أو لعب هاتفين. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — منع تجديد عمر حركة الضيف المنتظرة عند الإرسال، 2026-12-06
 
 على `1f14bbe6bda9dc4eba1284dd656db8cc09473dbd` CI 5/5: TLS47688333651/job146204882850 أثبت ORIGINAL_OBJECTIVE_LOCAL_SOURCE_SCOPE_TLS_PASS وOBJECTIVE_SESSION_REAL_TLS_PASS (9 cases)؛ preflight47688333614 وAndroid source47688333638 وAndroid platform47688333637 وUDP47688333645 ناجحة. لا إعادة يدوية.

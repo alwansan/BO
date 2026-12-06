@@ -95,6 +95,11 @@ public:
     backend.WaitFence(fence);
     if (backend.FencePending(fence))
       return false;
+    // Recovery must prove every quarantined resource idle before
+    // releasing any of them, even if the numeric fence is complete.
+    for (const auto &e : entries_)
+      if (e.quarantined && backend.Busy(e.lease.header))
+        return false;
     for (auto &e : entries_)
       if (e.quarantined) {
         e.quarantined = false;

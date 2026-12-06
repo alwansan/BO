@@ -49,7 +49,10 @@ SubmitModPlaceholder(gpu::Backend &backend, IO &io,
       return ModPlaceholderSubmitResult::Quarantined;
     }
     backend.WaitFence(fence);
-    if (backend.FencePending(fence)) {
+    // The threaded SDK fence truncates the batch ID to uint32_t;
+    // Busy uses the full resource last-use ID. Never release on a
+    // completed numeric fence alone while this vertex header is busy.
+    if (backend.FencePending(fence) || backend.Busy(lease.header)) {
       io.Quarantine(lease);
       return ModPlaceholderSubmitResult::Quarantined;
     }

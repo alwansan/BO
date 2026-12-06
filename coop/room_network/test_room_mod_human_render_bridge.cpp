@@ -14,7 +14,7 @@
 #include <vector>
 static std::vector<uint8_t> memory(0x300000);
 static unsigned allocations = 0, frees = 0, draws = 0;
-static bool pending = false;
+static bool pending = false, vertexBusy = false, allowEmptyFence = false;
 static unsigned nameDraws=0,nameAllocations=0,nameFrees=0,textureReservations=0,dirtyMarks=0;
 static uint32_t nextHeader=0;
 static bool nameFenceFailure=false;
@@ -63,10 +63,13 @@ uint32_t AllocSystem(uint32_t n, uint32_t) {
 void FreeContiguous(uint32_t p) {
   assert(!pending);
   if(p==0x120000){++nameFrees;return;}
-  assert(p == 0x100000);
+  assert(p == 0x100000 && !vertexBusy);
   ++frees;
 }
-void FreeSystem(uint32_t p) { assert((p == 0x110000||p==0x131000) && !pending); }
+void FreeSystem(uint32_t p) {
+  assert((p == 0x110000||p==0x131000) && !pending);
+  if(p==0x110000)assert(!vertexBusy);
+}
 uint32_t PhysicalFromVirtual(uint32_t p) { return p; }
 } // namespace mem
 namespace gpu {
@@ -99,11 +102,12 @@ struct DeferredBackend : gpu::Backend {
     pending = true;
   }
   uint32_t Fence() override {
-    assert(pending);
+    assert(pending||allowEmptyFence);
     return nameFenceFailure&&queued.vs_handle==0x142?0:draws+nameDraws;
   }
   void WaitFence(uint32_t f) override {
-    assert(f == draws+nameDraws && pending);
+    assert(f == draws+nameDraws);
+    if(!pending){assert(allowEmptyFence);return;}
     const auto data = kernel::R32(queued.streams[0].vb + 4);
     if(queued.vs_handle==0x142){
       const auto texture=kernel::R32(queued.textures[0]+4);
@@ -119,6 +123,7 @@ struct DeferredBackend : gpu::Backend {
     pending = false;
   }
   bool FencePending(uint32_t) override { return pending; }
+  bool Busy(uint32_t resource) override { return resource==0x110000&&vertexBusy; }
 };
 namespace d3d {
 static gpu::State state;
@@ -659,6 +664,30 @@ int main() {
   assert(draws==beforeFailedBodies+1&&nameDraws==beforeFailedNames&&
          requests==beforeFailedRequests&&!pending);
   std::cout<<"MOD_NAME_PEER_LOCAL_SKIP_CONTINUITY_PASS only completed peers labeled after safe skip; terminal partial batch suppresses all labels; synthetic only\n";
+  // Exercise the actual body batch and actual kernel lease ledger with a
+  // completed numeric fence but a still-busy vertex header. The fixture
+  // does not reproduce an SDK wrap on hardware or modify original state.
+  {
+    OriginalWorldCameraFrame current;
+    ObserveOriginalWorldCameraAfterBegin(rw,1);
+    assert(ReadCurrentOriginalWorldCameraFrame(current));
+    ModPlaceholderUploadKernel isolated(*d3d::g_backend);
+    const auto beforeBusyDraws=draws,beforeBusyAlloc=allocations,beforeBusyFree=frees;
+    uint32_t completed=0;
+    bool finished=true;
+    vertexBusy=true;
+    assert(SubmitModHumanPresentation(*d3d::g_backend,isolated,s,current,named,
+        [](uint32_t){return true;},&completed,&finished)==0);
+    assert(!pending&&completed==0&&!finished&&draws==beforeBusyDraws+1&&
+           allocations==beforeBusyAlloc+1&&frees==beforeBusyFree);
+    allowEmptyFence=true;
+    assert(!isolated.Drain(*d3d::g_backend)&&frees==beforeBusyFree);
+    vertexBusy=false;
+    assert(isolated.Drain(*d3d::g_backend)&&frees==beforeBusyFree+1);
+    assert(isolated.Drain(*d3d::g_backend)&&frees==beforeBusyFree+1);
+    allowEmptyFence=false;
+    std::cout<<"MOD_BODY_RESOURCE_BUSY_FENCE_PASS completed numeric fence with busy vertex quarantines and stops batch; explicit idle drain releases once; synthetic only\n";
+  }
   // Restore the single-peer fixture for the uncertain name-fence test.
   values=singleValues;length=55;
   assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));

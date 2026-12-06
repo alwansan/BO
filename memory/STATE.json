@@ -1,4 +1,27 @@
 {
+  "work68ChatBodyResourceBusyFence": {
+    "date": "2026-12-06",
+    "base": "befe7656c456fad86a01a8df4009edb69d28a65d",
+    "validation": {
+      "success": 5,
+      "tls": 47689366716,
+      "tlsJob": 146208072682,
+      "preflight": 47689366768,
+      "androidSource": 47689366790,
+      "androidPlatform": 47689366713,
+      "udp": 47689366721,
+      "markers": [
+        "GUEST_QUEUED_MOTION_EXPIRY_TLS_PASS",
+        "GUEST_MOTION_SELECTION_FAIRNESS_PASS",
+        "GUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS"
+      ]
+    },
+    "source": "Pinned MIT SDK TGP482/XboxXBERecomp@99078b119b5d5e0d1d6afb1390e29437c0c984c0 runtime/gpu/render_thread.cpp lines 117-133,222-231,348-351,468,480: uint32 fence ID vs uint64 last_use and done counters; name submit already checks Busy.",
+    "change": "Body marker vertex release also requires !Busy(header) after WaitFence; busy or exception quarantines through existing failure result; existing batch completion mask prevents labels after terminal body failure. Explicit Drain checks all quarantined resource headers idle before freeing any; no automatic recovery caller, no extra draw, wait or engine state modification.",
+    "test": "MOD_BODY_RESOURCE_BUSY_FENCE_PASS expected: actual body submission/batch and kernel lease ledger in existing deferred synthetic fixture; numeric fence completes but Busy remains; quarantine stops first body, no completed bit, no free, Drain while busy fails, explicit idle Drain frees exactly once. No reproduction of SDK wrap or Android runtime execution.",
+    "next": "Verify ordinary CI and marker; no re-run of settled queue test. Continue independent product gap. No private path/assets/keys or emulator branch. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestQueuedMotionExpiry": {
     "date": "2026-12-06",
     "base": "1f14bbe6bda9dc4eba1284dd656db8cc09473dbd",

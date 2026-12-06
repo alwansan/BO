@@ -367,6 +367,12 @@ class RoomNetPrepareTests(unittest.TestCase):
                          'room_mod_name_mask_witness.hpp','room_mod_name_texture_slots.hpp',
                          'room_mod_name_texture_lifetime.hpp','room_mod_name_submit.hpp'):
                 self.assertTrue((root/'src/coop'/name).is_file())
+            body_submit=(root/'src/coop/room_mod_placeholder_submit.hpp').read_text(encoding='utf-8')
+            self.assertLess(body_submit.index('backend.WaitFence(fence);'),body_submit.index('backend.FencePending(fence) || backend.Busy(lease.header)'))
+            body_after_wait=body_submit.split('backend.WaitFence(fence);',1)[1]
+            self.assertLess(body_after_wait.index('backend.Busy(lease.header)'),body_after_wait.index('io.Free(lease);'))
+            body_drain=(root/'src/coop/room_mod_placeholder_upload_kernel.hpp').read_text(encoding='utf-8').split('bool Drain(',1)[1]
+            self.assertLess(body_drain.index('backend.Busy(e.lease.header)'),body_drain.index('e.quarantined = false;'))
             facade=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8')
             self.assertIn('s.namedOtherHumanPresentationFromGameThread()',facade)
             raster=root/'app/src/main/java/com/racas/black/coop/RoomNameRaster.java'
