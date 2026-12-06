@@ -326,10 +326,53 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(reconciledSecondX>oldSecondX&&
                reconciledSecondX-oldSecondX<=73);
             threeIndependentFeet(host,guests,actualSlots,ticket);
+            // Both native source channels see the attested local scene.
+            host.observeOriginalStageIdentityFromGameThread(90,2,0);
+            ok(host.publishOriginalHostNpcWorldFromGameThread(90,
+                Arrays.asList(new RoomNpcWorldWire.Npc(0,10,20,30,100,0))));
+            until(()->{
+                ok(host.observeOriginalEyeFromGameThread(
+                    1200,1400,1700,10000,12000,14000,4500));
+                for(RoomSession g:guests){
+                    int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
+                    int[] npc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
+                    if(humans.length!=28||npc.length!=9)return false;
+                    ok(humans[0]==ticket.sceneEpoch&&npc[0]==ticket.sceneEpoch&&
+                       npc[2]==1&&npc[3]==0&&npc[4]==10&&npc[5]==20&&
+                       npc[6]==30&&npc[7]==100&&npc[8]==0);
+                }
+                return true;
+            });
             // Same level/stage but a NEW native loading episode cannot borrow
-            // the old committed ticket's local readiness.
+            // the old committed ticket's local readiness. Raw transport can
+            // still be committed and fresh; native authority must be absent.
             ok(second.observeOriginalStageIdentityFromGameThread(150,2,0));
             ok(Arrays.stream(second.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
+            ok(second.storyStatus().committed);
+            ok(Arrays.equals(second.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
+            ok(Arrays.equals(second.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));
+            // Fresh updates on that old TLS ticket do not reauthorize the
+            // changed guest. Other guests retain their own independent scope.
+            ok(host.publishOriginalHostNpcWorldFromGameThread(90,java.util.Collections.emptyList()));
+            until(()->{
+                ok(host.observeOriginalEyeFromGameThread(
+                    1200,1400,1700,10000,12000,14000,4500));
+                RoomNpcWorldWire.World raw=second.readOriginalHostNpcWorldFromGameThread();
+                if(raw==null||!raw.npcs.isEmpty()||second.readHostWorldFromGameThread()==null)
+                    return false;
+                ok(second.storyStatus().committed);
+                ok(Arrays.equals(second.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
+                ok(Arrays.equals(second.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));
+                for(RoomSession g:new RoomSession[]{third,fourth}){
+                    int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
+                    int[] npc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
+                    if(humans.length!=28||npc.length!=3||npc[0]!=ticket.sceneEpoch||npc[2]!=0)
+                        return false;
+                    ok(npc[1]>0);
+                }
+                return true;
+            });
+            System.out.println("GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS: fresh committed transport cannot authorize changed local episode; independent peers and empty NPC pool preserved; SYNTHETIC SOURCE ONLY");
             int priorWireId=fourth.snapshot().roster.self;
             fourth.stop(); // network leave must ABORT all committed worlds
             until(()->host.snapshot().roster.players.size()==3&&

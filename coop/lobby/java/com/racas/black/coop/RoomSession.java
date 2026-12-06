@@ -615,6 +615,61 @@ public final class RoomSession implements AutoCloseable {
             return client.worldSnapshot();
         }
     }
+    // Native canonical-source reads require the same independently attested
+    // local running episode as the presentation/objective consumers.
+    // A still-COMMITTED transport ticket alone is not local scene authority.
+    // Caller holds lock. This does not attest a new episode or change TLS.
+    private RoomStoryWire.Ticket originalGuestSourceTicketLocked(){
+        if(closed||!validStoryThread()||phase!=Phase.JOINED||client==null||
+           !client.isRunning()||!client.storyCommitted()||lastSourceStage==null||
+           originalRunningReadyTicket==null||originalRunningReadyEpisode<=0||
+           originalRunningReadyEpisode!=lastSourceStage.originalEpisode)
+            return null;
+        long age=System.nanoTime()-lastSourceStageAtNs;
+        if(age<0||age>3000000000L)return null;
+        RoomStoryWire.Ticket t=client.storyTicket();
+        RoomWire.State roster=client.snapshot();
+        if(t==null||!t.same(originalRunningReadyTicket)||
+           t.mission!=lastSourceStage.level||t.stage!=lastSourceStage.stage||
+           roster==null||roster.revision!=t.rosterRevision||
+           roster.players.size()!=Integer.bitCount(t.participants)||
+           !java.security.MessageDigest.isEqual(roster.session,t.session()))return null;
+        int self=RoomWire.storySlot(roster,roster.self);
+        return self>=2&&self<=4&&t.includes(self)?t:null;
+    }
+    /** Canonical human values to native; four zeroes revoke the native inbox. */
+    public int[] pollOriginalGuestHumanWorldFrameFromGameThread(){
+        synchronized(lock){
+            final int[] empty=new int[4];
+            RoomStoryWire.Ticket before=originalGuestSourceTicketLocked();
+            if(before==null)return empty;
+            RoomWorldSnapshotWire.Snapshot source=client.worldSnapshot();
+            RoomWire.State roster=client.snapshot();
+            try{
+                int[] frame=RoomGuestHostWorldSource.pack(before,source,roster);
+                return before.same(originalGuestSourceTicketLocked())?frame:empty;
+            }catch(IOException invalid){return empty;}
+        }
+    }
+    /** Canonical NPC values to native; three zeroes revoke the native inbox.
+     * A real empty NPC pool has positive epoch/tick and remains distinct. */
+    public int[] pollOriginalGuestNpcWorldFrameFromGameThread(){
+        synchronized(lock){
+            final int[] empty=new int[3];
+            RoomStoryWire.Ticket before=originalGuestSourceTicketLocked();
+            if(before==null)return empty;
+            RoomNpcWorldWire.World source=client.npcWorld();
+            if(source==null||!source.matches(before))return empty;
+            int[] frame=new int[3+source.npcs.size()*6];
+            frame[0]=source.epoch;frame[1]=source.tick;frame[2]=source.npcs.size();
+            for(int i=0;i<source.npcs.size();i++){
+                RoomNpcWorldWire.Npc n=source.npcs.get(i);int at=3+i*6;
+                frame[at]=n.slot;frame[at+1]=n.xCm;frame[at+2]=n.yCm;
+                frame[at+3]=n.zCm;frame[at+4]=n.healthCenti;frame[at+5]=n.flags;
+            }
+            return before.same(originalGuestSourceTicketLocked())?frame:empty;
+        }
+    }
     // Only called under the RoomSession lock, on the existing game thread.
     // An accepted offer is not delivery to every peer. Preserve the existing
     // freshness budget; a newer eye callback alone cannot refresh old values.

@@ -277,21 +277,9 @@ public final class RoomAppRooms {
   * No app UI, network thread, original NPC/actor pointer or game write here.
   */
  public static int[] pollHostWorldSnapshotFromGameThread(){
-  final int[] empty=new int[]{0,0,0,0};
   RoomSession session;
   synchronized(RoomAppRooms.class){session=active;}
-  if(session==null)return empty;
-  RoomSession.StoryStatus before=session.storyStatus();
-  if(!before.committed||before.ticket==null)return empty;
-  RoomWorldSnapshotWire.Snapshot source=session.readHostWorldFromGameThread();
-  RoomSession.Status status=session.snapshot();
-  RoomSession.StoryStatus after=session.storyStatus();
-  if(!after.committed||after.ticket==null||
-     !before.ticket.same(after.ticket)||source==null||
-     status.phase!=RoomSession.Phase.JOINED||status.roster==null)
-   return empty;
-  try{return RoomGuestHostWorldSource.pack(after.ticket,source,status.roster);}
-  catch(java.io.IOException invalidHostWorld){return empty;}
+  return session==null?new int[4]:session.pollOriginalGuestHumanWorldFrameFromGameThread();
  }
  /**
   * Strict source-only HOST-authoritative two-phone other-human pose.
@@ -352,18 +340,7 @@ public final class RoomAppRooms {
  public static int[] pollHostOriginalNpcWorldFromGameThread(){
   RoomSession s;
   synchronized(RoomAppRooms.class){s=active;}
-  if(s==null)return new int[3];
-  RoomNpcWorldWire.World w=s.readOriginalHostNpcWorldFromGameThread();
-  if(w==null)return new int[3];
-  int[] answer=new int[3+w.npcs.size()*6];
-  answer[0]=w.epoch;answer[1]=w.tick;answer[2]=w.npcs.size();
-  for(int i=0;i<w.npcs.size();i++){
-   RoomNpcWorldWire.Npc n=w.npcs.get(i);int at=3+i*6;
-   answer[at]=n.slot;answer[at+1]=n.xCm;answer[at+2]=n.yCm;
-   answer[at+3]=n.zCm;answer[at+4]=n.healthCenti;
-   answer[at+5]=n.flags;
-  }
-  return answer;
+  return s==null?new int[3]:s.pollOriginalGuestNpcWorldFrameFromGameThread();
  }
  /**
   * One HOST-only event to verified ORIGINAL guest game thread.

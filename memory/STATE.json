@@ -1,4 +1,34 @@
 {
+  "work68ChatNativeCanonicalEpisodeScope": {
+    "date": "2026-12-06",
+    "base": "6fb6089acd1313352dd303a2fa5371d156ff986d",
+    "previousValidation": {
+      "all": "success",
+      "realTls": 47586848782,
+      "realTlsJob": 145883762625,
+      "preflight": 47586848823,
+      "androidPlatform": 47586848824,
+      "udp": 47586848845,
+      "markers": [
+        "THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS",
+        "FOUR_ORIGINAL_STAGE_REAL_TLS_PASS"
+      ]
+    },
+    "finding": "Native canonical human and NPC JNI readers previously checked COMMITTED TLS/epoch but not the independently attested local original episode; presentation and objectives already did. A new observed local episode may leave guest transport committed while the previous original scene cannot borrow readiness. No live defect or engine write inferred.",
+    "source": [
+      "RoomAppRooms.java:279-295,352-367",
+      "RoomSession.java:133-175,611-617,700-725,825-835,1042-1058",
+      "room_original_guest_host_world_witness.hpp:18-51",
+      "room_original_guest_host_npc_witness.hpp:16-49",
+      "room_original_guest_canonical_source_barrier.hpp:27-39,86-95"
+    ],
+    "change": "Route the two actual native value readers through RoomSession under its existing lock. Require current local episode == ready episode and fresh stage identity (existing 3s), current committed exact ready ticket and matching roster/session/guest slot, before and after assembling values. Preserve 4/3 zero revocation, positive empty NPC world, existing JNI frame lengths, raw transport access, TTL, READY/COMMIT, and all native writers. Not a full-ticket proof inside native cached inbox; no changes to canonical barrier or native application.",
+    "test": "Existing four-human real TLS test now reads actual native facade outputs, publishes 1 NPC, changes only one local episode while TLS remains COMMITTED, refreshes old-ticket human and empty NPC values, asserts only changed guest sees revocation and other guests see positive empty NPC world. Marker GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS expected; no local run.",
+    "workflowAudit": "No workflow changes since 6e8f985; normal push CI only. No private runtime or lab.",
+    "sharedGameplayVerified": false,
+    "privateRuntimeDispatched": false,
+    "next": "Verify new CI and marker. Do not repeat scope regression; original NPC stable cross-device identity and original actor allocation/teardown remain unproven."
+  },
   "work68ChatThreeGuestFeetFourViewpoints": {
     "date": "2026-12-06",
     "base": "92ba0b2685ee68f3c7325344c9418e6491cfc3e3",
