@@ -485,6 +485,44 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 }
                 return true;
             });
+            // Independent receive-queue regression: the unloaded guest no
+            // longer polls objects. More than its 64-entry limit must still
+            // traverse its socket while the other two guests consume every
+            // event in order. A later world publication is a reader-order
+            // barrier, not a sleep-based assertion of delivery.
+            for(int eventSeq=1;eventSeq<=70;eventSeq++){
+                final int expectedSequence=eventSeq;
+                host.observeOriginalStageIdentityFromGameThread(90,2,0);
+                ok(host.offerOriginalHostObjectEventFromGameThread(90,eventSeq,eventSeq,
+                    1000L+eventSeq,RoomObjectEventWire.DESTROYED,1));
+                final boolean[] consumed={false,false};
+                until(()->{
+                    RoomSession[] active={third,fourth};
+                    for(int n=0;n<active.length;n++){
+                        if(consumed[n])continue;
+                        active[n].observeOriginalStageIdentityFromGameThread(121+n,2,0);
+                        int[] event=active[n].pollOriginalHostObjectEventFrameFromGameThread();
+                        if(event.length==1){ok(event[0]==0);continue;}
+                        ok(event.length==10&&event[4]==expectedSequence&&event[5]==expectedSequence&&
+                           event[6]==0&&event[7]==1000+expectedSequence&&
+                           event[8]==RoomObjectEventWire.DESTROYED&&event[9]==1);
+                        consumed[n]=true;
+                    }
+                    return consumed[0]&&consumed[1];
+                });
+            }
+            until(()->{
+                host.observeOriginalStageIdentityFromGameThread(90,2,0);
+                ok(host.observeOriginalEyeFromGameThread(1300,1400,1700,11000,12000,14000,4500,90,2,0));
+                RoomWorldSnapshotWire.Snapshot after=second.readHostWorldFromGameThread();
+                return after!=null&&after.matches(ticket)&&after.avatars.get(0).xCm==11000;
+            });
+            ok(second.snapshot().phase==RoomSession.Phase.JOINED&&
+               second.snapshot().roster.revision==ticket.rosterRevision&&
+               host.snapshot().roster.players.size()==4&&allCommitted(host,guests));
+            ok(second.pollHostObjectEventFromGameThread()==null&&
+               Arrays.equals(second.pollOriginalHostObjectEventFrameFromGameThread(),new int[]{-1}));
+            System.out.println("RETIRED_GUEST_OBJECT_STREAM_TLS_PASS 70 ordered events delivered to active peers; retired peer processes later world on same room and ticket without object backlog; synthetic only");
             System.out.println("ORIGINAL_GUEST_UNLOAD_LOCAL_SCOPE_TLS_PASS one guest retires exact local scene before next episode, no stale pad/world/object scope, other peers and room preserved; synthetic only");
             System.out.println("GUEST_NATIVE_CANONICAL_FRAME_SCOPE_PASS: matching native envelope on humans and NPCs, positive empty pool, changed episode tombstones; SYNTHETIC SOURCE ONLY");
             System.out.println("GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS: fresh committed transport cannot authorize changed local episode; independent peers and empty NPC pool preserved; SYNTHETIC SOURCE ONLY");
@@ -652,6 +690,24 @@ public final class RoomFourHumanOriginalStageTlsTest {
             until(()->allCommitted(host,guests));
             ok(host.storyStatus().readyMask==15);
             ok(host.hostCommittedOriginalSceneEpochFromGameThread()==campaign.sceneEpoch);
+            // A new attested ticket restores ordered object consumption,
+            // including on the previously retired guest's same connection.
+            host.observeOriginalStageIdentityFromGameThread(91,3,1);
+            ok(host.offerOriginalHostObjectEventFromGameThread(91,1,1,2001L,
+                RoomObjectEventWire.DESTROYED,1));
+            final boolean[] nextObjectSeen=new boolean[3];
+            until(()->{
+                for(int i=0;i<guests.length;i++){
+                    if(nextObjectSeen[i])continue;
+                    guests[i].observeOriginalStageIdentityFromGameThread(320+i,3,1);
+                    int[] event=guests[i].pollOriginalHostObjectEventFrameFromGameThread();
+                    if(event.length==1){ok(event[0]==0);continue;}
+                    ok(event.length==10&&event[0]==campaign.sceneEpoch&&event[4]==1&&event[7]==2001);
+                    nextObjectSeen[i]=true;
+                }
+                return nextObjectSeen[0]&&nextObjectSeen[1]&&nextObjectSeen[2];
+            });
+            System.out.println("RETIRED_GUEST_OBJECT_STREAM_NEW_TICKET_PASS all three new local sources receive sequence one; synthetic only");
             // COMMIT alone is not a new pose or NPC publication.
             ok(Arrays.stream(host.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
             for(RoomSession g:guests){

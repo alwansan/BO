@@ -162,6 +162,12 @@ public final class RoomSession implements AutoCloseable {
                     event("ORIGINAL_HOST_STAGE_MISMATCH_ABORTED");
                 }
             }
+            // A newer local episode cannot reattest the old READY ticket.
+            // Retire its object FIFO, never the host's replacement PREPARE.
+            if(phase==Phase.JOINED&&client!=null&&
+               originalRunningReadyTicket!=null&&episode!=originalRunningReadyEpisode){
+                client.revokeOriginalObjectSource(originalRunningReadyTicket);
+            }
             // A fresh original stage episode must revoke even a fully
             // received TLS objective snapshot before the next game read.
             if(phase==Phase.JOINED&&client!=null&&
@@ -1305,8 +1311,10 @@ public final class RoomSession implements AutoCloseable {
                lastSourceStage.level!=level||lastSourceStage.stage!=stage)return false;
             // Revoke only local engine authority. A later authenticated
             // PREPARE or the other guests' current story is not ours to cancel.
-            if(originalRunningReadyTicket!=null&&originalRunningReadyEpisode==episode)
+            if(originalRunningReadyTicket!=null&&originalRunningReadyEpisode==episode){
                 client.discardPendingOriginalSource(originalRunningReadyTicket);
+                client.revokeOriginalObjectSource(originalRunningReadyTicket);
+            }
             if(originalObjectiveBindingTicket!=null&&originalObjectiveBindingEpisode==episode)
                 client.revokeObjectiveSource(originalObjectiveBindingTicket);
             retiredOriginalSceneEpisode=episode;

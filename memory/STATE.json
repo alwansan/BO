@@ -1,4 +1,24 @@
 {
+  "work68ChatRetiredGuestObjectStream": {
+    "date": "2026-12-06",
+    "base": "54d430137212c9526db373058522fd37cd9df75e",
+    "validation": {
+      "success": 4,
+      "tls": 47629602900,
+      "tlsJob": 146018837523,
+      "android": 47629602878,
+      "preflight": 47629602934,
+      "udp": 47629602894,
+      "markers": [
+        "GUEST_MOTION_SELECTION_FAIRNESS_PASS",
+        "GUEST_MIXED_MOTION_TLS_PASS"
+      ]
+    },
+    "change": "Exact previously attested local object source retirement clears FIFO and continues validating/discarding ordered host events without overflowing retired guest. Active guest FIFO unchanged. New PREPARE resets revocation. No wire/engine changes.",
+    "test": "RETIRED_GUEST_OBJECT_STREAM_TLS_PASS / RETIRED_GUEST_OBJECT_STREAM_NEW_TICKET_PASS expected; synthetic 70-event real TLS and fresh ticket; not locally run.",
+    "next": "Verify CI and markers, independent original interaction or story gap, no private path.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestMotionSelection": {
     "date": "2026-12-06",
     "base": "4f2845e27952079248624de50a83f91ef6542f2e",

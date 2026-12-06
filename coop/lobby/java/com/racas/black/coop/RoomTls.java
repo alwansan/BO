@@ -824,7 +824,10 @@ public final class RoomTls {
         private RoomNpcWorldWire.Chunk pendingNpc;
         private int lastNpcTick,lastObjectEventSequence,lastObjectEventTick;
         // FIFO, not latest-only. Overflow rejects the peer rather than
-        // dropping a destruction event and leaving two world states apart.
+        // dropping a destruction event in a locally eligible scene.
+        // Under lifecycle; a positively retired local source cannot resume
+        // consumption on the same attested ticket.
+        private boolean objectSourceRevoked;
         private final ArrayDeque<RoomObjectEventWire.Event> objectEvents=
             new ArrayDeque<>();
         private volatile long lastNpcAt;
@@ -908,6 +911,17 @@ public final class RoomTls {
                 return true;
             }
         }
+        /** Retire consumption only for the exact locally attested ticket.
+         * Keep validating the stream's sequence and tick, even after discard.
+         * No wire message or host story cancellation follows. */
+        boolean revokeOriginalObjectSource(RoomStoryWire.Ticket exact){
+            synchronized(lifecycle){
+                if(closed.get()||story==null||exact==null||!story.same(exact)||
+                   !storyReadySent)return false;
+                objectSourceRevoked=true;objectEvents.clear();
+                return true;
+            }
+        }
         /** A local verified scene change permanently revokes objective
          * values for this ticket; a new PREPARE is required to bind again.
          * In-flight chunks are ignored rather than killing an otherwise valid
@@ -981,7 +995,7 @@ public final class RoomTls {
             synchronized(lifecycle){return pollHostObjectEventLocked(expected);}
         }
         private RoomObjectEventWire.Event pollHostObjectEventLocked(RoomStoryWire.Ticket expected){
-            if(closed.get()||!storyCommitted||story==null||expected==null||
+            if(closed.get()||objectSourceRevoked||!storyCommitted||story==null||expected==null||
                !story.same(expected))return null;
             RoomObjectEventWire.Event event=objectEvents.peekFirst();
             return event!=null&&event.matches(story)?objectEvents.removeFirst():null;
@@ -1187,6 +1201,7 @@ public final class RoomTls {
                                 lastQueuedEyeSequence=0;cameraFrames.clear();firstCameraEyeSent.set(false);
                                 worldSnapshot=null;lastWorldSnapshotTick=0;lastWorldSnapshotAt=0;
                                 npcWorld=null;pendingNpc=null;lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
+                                objectSourceRevoked=false;
                                 clearObjectivesLocked();objectiveSourceRevoked=false;
                                 record("STORY_GUEST_PREPARED");
                             }
@@ -1299,9 +1314,16 @@ public final class RoomTls {
                                (event.sequence!=lastObjectEventSequence+1||
                                 event.tick<lastObjectEventTick))
                                 throw new IOException("Stale or missing original world event");
-                            if(objectEvents.size()>=64)
-                                throw new IOException("Original world object FIFO overflow");
-                            objectEvents.addLast(event);
+                            // A retired local scene cannot consume even one
+                            // of these events. Do not accumulate them until
+                            // overflow disconnects an otherwise valid room.
+                            // The exact ticket and sequence checks above
+                            // still apply, including after local retirement.
+                            if(!objectSourceRevoked){
+                                if(objectEvents.size()>=64)
+                                    throw new IOException("Original world object FIFO overflow");
+                                objectEvents.addLast(event);
+                            }
                             lastObjectEventSequence=event.sequence;
                             lastObjectEventTick=event.tick;
                         }

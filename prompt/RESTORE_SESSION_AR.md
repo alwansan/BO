@@ -1,3 +1,13 @@
+## Chat Work68 — استمرار الغرفة عند وصول أحداث الأجسام بعد إبطال مشهد الضيف، 2026-12-06
+
+على `54d430137212c9526db373058522fd37cd9df75e` CI 4/4: TLS47629602900/job146018837523 أثبت GUEST_MOTION_SELECTION_FAIRNESS_PASS وGUEST_MIXED_MOTION_TLS_PASS؛ Android47629602878، preflight47629602934، UDP47629602894 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في استقبال الأحداث: RoomSession.java:1298–1320 يبطل native object consumer محليًا، بينما RoomTls.java:1291–1307 يستمر في FIFO سعة64 لنفس COMMIT؛ بعد 65 حدثًا غير مستهلك قد ينقطع اتصال الضيف وتلغى قصة الآخرين. المصدر يثبت الإمكانية لا عطلًا حيًا. أضيف revokeOriginalObjectSource تحت lifecycle، exact already-READY ticket، يمسح FIFO ويمنع استهلاكها حتى PREPARE جديد. مستدعى عند positive unload أو original episode أحدث من attested episode؛ لا TTL أو غياب قراءة وحدهما، لا إبطال PREPARE البديلة. كل حدث وارد بعد الإبطال ما زال يخضع parse/COMMIT/session/revision/token/sequence+1/nondecreasing tick ثم يسقط بلا queue ويحفظ watermark. بقية الضيوف والـhost FIFO وفشل overflow عند المصدر المؤهل كما كانت. لا guest ABORT/withdrawal protocol أو wire أو loader أو تطبيق أحداث/أصول؛ لا ضمان أمام انقطاع الشبكة أو host outbound overflow.
+
+اختبار أربعة TLS: 70 حدثًا متسلسلًا بعد retirement المحلي، active peers يستهلكان كل حدث، الضيف المتقاعد يتلقى world أحدث على نفس room/revision/ticket عبر حاجز ترتيب reader دون polling للأجسام خلال burst، ولا retained object. تذكرة لاحقة وشواهد مستقلة تعيد sequence1 للجميع؛ GUEST/RETIRED markers: RETIRED_GUEST_OBJECT_STREAM_TLS_PASS وRETIRED_GUEST_OBJECT_STREAM_NEW_TICKET_PASS متوقعتان. لم يشغلا محليًا. لا مسار خاص أو مفاتيح/أصول أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة في التفاعل الأصلي.
+
+---
+
 ## Chat Work68 — اختيار متناوب لنقل حركة الضيف وموضعه، 2026-12-06
 
 على `4f2845e27952079248624de50a83f91ef6542f2e` CI 4/4: TLS47628816010/job146016342851 أثبت GUEST_LOCAL_SOURCE_STATUS_TLS_PASS؛ Android47628816024/job146016343138 أثبت GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS وINSTRUMENTATION_CODE -1؛ preflight47628816173 وUDP47628816036 ناجحة. لا إعادة يدوية.
