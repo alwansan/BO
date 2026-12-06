@@ -1,3 +1,13 @@
+## Chat Work68 — أول نشر للأهداف بعد COMMIT مستقل عن مؤقت READY، 2026-12-06
+
+على `d8847ff77c2aabe02d0fe3e22e07548ec7acff89` CI 5/5: TLS47670972024/job146149747048 أثبت ORIGINAL_LEGACY_BODY_SOURCE_EPISODE_PASS وGUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47670971981 وAndroid47670971975 وAndroid source47670972044 وUDP47670972032 ناجحة. لا إعادة يدوية.
+
+فجوة توقيت مستقلة: room_original_eye_witness.hpp:337–362 يضبط sampleScene كل 1000ms لتأكيد READY؛ 413–425 يستعمل المؤقت نفسه لنشر أهداف المضيف رغم أن COMMIT قد يصل بعد عينة READY مباشرة. هذا يؤخر أول محاولة نشر حتى عينة READY التالية؛ لا قياس تأخير حي. أضيف OriginalHostObjectivePublishCadence مستقلًا، يسمح بمحاولة النشر عند أول eye sample موجودة تحمل signedHostEpoch موجبًا ومصدرًا مؤهلًا؛ يحافظ على 1000ms بين المحاولات لنفس episode/world/level/stage/epoch حتى عند فشل القراءة أو غياب مؤقت، ويرفض rollback داخل النطاق نفسه. scope مختلف يبدأ مستقلًا. هذا منظم توقيت لا سلطة؛ Java يبقي فحص التذكرة الأصلية الكاملة، وغياب signed epoch لا ينشر. لا تغيير READY/COMMIT/wire/sequence/حدود السجلات أو الكاتب أو مسار التحميل/الحفظ أو زيادة معدل النشر الدوري. قد يتأخر اتصال جديد يعيد نفس epoch ونفس الهوية الأصلية حتى نهاية الثانية؛ لا ضمان إرسال أول عينة أو التقاط الحالات الوسيطة أو حل استبدال المحتوى المتغير.
+
+اختبار C++ الحالي يثبت أول محاولة بين عينتي READY، حد 999/1000ms، transient loss/rollback، تبديل المرحلة والepoch؛ ORIGINAL_HOST_OBJECTIVE_FIRST_COMMIT_SAMPLE_PASS متوقعة، staging يثبت المستدعي الفعلي بعد signed epoch دون sampleScene. لم يشغل محليًا. لا إثبات تقدم هدف أو لعب حقيقي على هاتفين، لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تأهيل مصدر جميع الأجسام القديمة مع المشهد المحلي، 2026-12-06
 
 على `804460849743d1b7f0fba4187896d45ef67380b8` CI 4/4: preflight47670051440/job146146826186 أثبت ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS وORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS وORIGINAL_SCENE_PAD_INTENT_PASS؛ parallel47670051407 وAndroid source47670051382 وUDP47670051455 ناجحة. لا إعادة يدوية.

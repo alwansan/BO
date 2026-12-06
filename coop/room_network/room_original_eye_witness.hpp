@@ -410,7 +410,11 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         // guest NPC, objective, weapon, damage or scripted scene.
         PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,
             originalLocalSceneRunning&&lookSourceMatched&&peerMask!=0);
-        if(sampleScene&&signedHostEpoch>0&&at>0&&at<=INT64_MAX){
+        // A READY sample is not COMMIT; publish on the first existing eye
+        // sample that observes the committed host, then at the prior 1Hz
+        // cadence. No extra player hook or change to READY sampling.
+        static thread_local OriginalHostObjectivePublishCadence objectiveCadence;
+        if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at)){
             jmethodID publish=env->GetMethodID(cls,"coopPublishOriginalHostObjectives","(IJ[B)V");
             if(env->ExceptionCheck())env->ExceptionClear();
             else if(publish){

@@ -735,6 +735,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('localSceneRun.Observe(',eye)
             self.assertIn('"coopAttestOriginalRunningScene","(IIIIIIII[B)V"',eye)
             self.assertIn('"coopPublishOriginalHostObjectives","(IJ[B)V"',eye)
+            self.assertIn('const bool sampleScene=originalLocalSceneRunning&&',eye)
+            self.assertIn('if(sampleScene){',eye)
+            self.assertNotIn('if(sampleScene&&signedHostEpoch',eye)
+            self.assertIn('static thread_local OriginalHostObjectivePublishCadence objectiveCadence;',eye)
+            self.assertLess(eye.index('signedHostEpoch=env->CallIntMethod(activity,epochMethod)'),
+                            eye.index('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))'))
+            self.assertLess(eye.index('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))'),
+                            eye.index('"coopPublishOriginalHostObjectives","(IJ[B)V"'))
             self.assertIn('coopAttestOriginalRunningScene(int episode,int level,int stage,',java)
             self.assertIn('originalRunningSceneFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('attestOriginalRunningSceneFromGameThread(',staging)

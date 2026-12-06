@@ -1,4 +1,26 @@
 {
+  "work68ChatObjectiveFirstCommitSample": {
+    "date": "2026-12-06",
+    "base": "d8847ff77c2aabe02d0fe3e22e07548ec7acff89",
+    "validation": {
+      "success": 5,
+      "tls": 47670972024,
+      "tlsJob": 146149747048,
+      "preflight": 47670971981,
+      "android": 47670971975,
+      "androidSource": 47670972044,
+      "udp": 47670972032,
+      "markers": [
+        "ORIGINAL_LEGACY_BODY_SOURCE_EPISODE_PASS",
+        "GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Host objective source publication had reused READY reattestation's 1s sample gate. Independently schedule first attempt on existing qualified original eye sample observing positive signed host epoch; subsequent attempts at existing 1Hz per episode/world/stage/epoch, including failures. Transient absence or same-scope time rollback does not restart. Existing Java exact ticket authority, wire, READY timer, objective records and apply conditions unchanged.",
+    "test": "ORIGINAL_HOST_OBJECTIVE_FIRST_COMMIT_SAMPLE_PASS expected in existing objective source C++ test: first COMMIT between READY samples, attempt cadence, transient loss, rollback, new scope and epoch. Source preflight ties caller to scheduler. No local run; synthetic clock not measured game latency, no guarantee capture of intermediate objective transitions.",
+    "next": "Verify ordinary CI and marker, then independent gap; no private path/assets/keys or Android emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatLegacyBodySourceEpisode": {
     "date": "2026-12-06",
     "base": "804460849743d1b7f0fba4187896d45ef67380b8",

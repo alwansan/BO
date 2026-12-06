@@ -8,6 +8,32 @@
 #include <vector>
 
 namespace blackcoop {
+
+// Original eye samples already run at a bounded cadence. Objective
+// publication attempts must not wait for the separate periodic READY
+// attestation after a host COMMIT first becomes visible.
+// This is a scheduler, not scene authority: Java still verifies the full
+// current attested ticket. Keep the existing one-second periodic limit,
+// including failed reads/bridge attempts and transient scope loss.
+class OriginalHostObjectivePublishCadence final {
+    uint32_t episode_=0,world_=0,epoch_=0;
+    int level_=-1,stage_=-1;
+    uint64_t lastAttempt_=0;
+public:
+    bool Take(uint32_t episode,uint32_t world,int level,int stage,
+              int signedEpoch,uint64_t now) noexcept {
+        if(!episode||!world||level<0||level>7||stage<0||stage>15||
+           signedEpoch<=0||!now||now>INT64_MAX)return false;
+        const uint32_t epoch=static_cast<uint32_t>(signedEpoch);
+        if(episode==episode_&&world==world_&&epoch==epoch_&&
+           level==level_&&stage==stage_&&lastAttempt_&&
+           (now<lastAttempt_||now-lastAttempt_<1000u))return false;
+        episode_=episode;world_=world;epoch_=epoch;level_=level;stage_=stage;
+        lastAttempt_=now;
+        return true;
+    }
+};
+
 namespace objective_source {
 
 constexpr uint32_t kMaxRecords = 4096;

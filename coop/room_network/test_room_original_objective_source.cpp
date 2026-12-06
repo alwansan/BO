@@ -188,5 +188,28 @@ int main() {
     memory.replaceWorldOnReadback = true;
     assert(!CaptureOriginalObjectiveRecords(memory, world, 1, 1, records));
     assert(records == expected);
+    // READY's independent timer can have just fired before COMMIT.
+    // No objective attempt while uncommitted; the first signed sample
+    // need not wait for the next one-second attestation.
+    {
+        blackcoop::OriginalHostObjectivePublishCadence cadence;
+        assert(!cadence.Take(20,world,1,1,0,1000));
+        assert(cadence.Take(20,world,1,1,7,1100));
+        assert(!cadence.Take(20,world,1,1,7,1101));
+        assert(!cadence.Take(20,world,1,1,0,1500));
+        assert(!cadence.Take(20,world,1,1,7,1501)); // transient loss
+        assert(!cadence.Take(20,world,1,1,7,2099));
+        assert(cadence.Take(20,world,1,1,7,2100));
+        assert(!cadence.Take(20,world,1,1,7,2099)); // same-scope rollback
+        assert(!cadence.Take(20,world,1,1,7,2100));
+        assert(cadence.Take(21,world,1,2,8,2200)); // new qualified stage
+        assert(!cadence.Take(21,world,1,2,8,2201));
+        assert(cadence.Take(21,world,1,2,9,2300)); // replacement signed epoch
+        assert(!cadence.Take(21,world,1,2,0,2400));
+        assert(!cadence.Take(21,world,1,2,9,2401));
+        assert(cadence.Take(21,world,1,2,9,3300));
+        assert(!cadence.Take(21,world,8,2,10,3400));
+        std::cout << "ORIGINAL_HOST_OBJECTIVE_FIRST_COMMIT_SAMPLE_PASS: first committed sample independent of READY timer; 1Hz per scope, transient loss and rollback do not restart; synthetic only\n";
+    }
     std::cout << "ORIGINAL_OBJECTIVE_SOURCE_PASS\n";
 }
