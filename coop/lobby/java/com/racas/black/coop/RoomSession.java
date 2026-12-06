@@ -654,24 +654,47 @@ public final class RoomSession implements AutoCloseable {
             return client.offerHumanInput(current,seq,x,y,yaw,lookX,lookY,fire,jump);
         }
     }
-    /** Trust comes from TLS peer identity; no direct NPC or guest memory writes. */
+    /** Trust comes from TLS peer identity; generic transport fixture API. */
     public java.util.List<RoomTls.Server.TrustedInput> drainHumanInputsFromGameThread(){
         synchronized(lock){
             if(!validStoryThread()||phase!=Phase.HOSTING||host==null)
                 return java.util.Collections.emptyList();
-            java.util.List<RoomTls.Server.TrustedInput> accepted=
-                host.drainLatestTrustedInputs();
-            if(host.storyCommitted()){
-                RoomStoryWire.Ticket exact=host.storyTicket();
-                if(exact!=null){
-                    final long now=System.nanoTime();
-                    for(RoomTls.Server.TrustedInput sample:accepted)
-                        hostHumanPoses.acceptAuthenticated(exact,sample.playerSlot,
-                                                           sample.value,now,sample.receivedAtMs);
-                }
-            }
-            return accepted;
+            return drainHumanInputsLocked(null);
         }
+    }
+    // A production native poll needs both the authenticated current ticket
+    // and the independently attested HOST original episode. Null revokes
+    // native scope; an empty list on an eligible ticket is only an idle poll.
+    // No native actor authorization or engine-memory mutation follows.
+    public java.util.List<RoomTls.Server.TrustedInput> drainOriginalHostInputsFromGameThread(
+            RoomStoryWire.Ticket expected){
+        synchronized(lock){
+            if(!originalHostInputScopeCurrentLocked(expected))return null;
+            java.util.List<RoomTls.Server.TrustedInput> result=drainHumanInputsLocked(expected);
+            return originalHostInputScopeCurrentLocked(expected)?result:null;
+        }
+    }
+    public boolean originalHostInputScopeCurrentFromGameThread(RoomStoryWire.Ticket expected){
+        synchronized(lock){return originalHostInputScopeCurrentLocked(expected);}
+    }
+    private boolean originalHostInputScopeCurrentLocked(RoomStoryWire.Ticket expected){
+        if(expected==null||originalRunningReadyEpisode<=retiredOriginalSceneEpisode||
+           System.nanoTime()-lastSourceStageAtNs<0)return false;
+        RoomStoryWire.Ticket current=originalHostObjectTicketLocked(originalRunningReadyEpisode);
+        return current!=null&&current.same(expected);
+    }
+    private java.util.List<RoomTls.Server.TrustedInput> drainHumanInputsLocked(RoomStoryWire.Ticket expected){
+        java.util.List<RoomTls.Server.TrustedInput> accepted=host.drainLatestTrustedInputs(expected);
+        if(host.storyCommitted()){
+            RoomStoryWire.Ticket exact=host.storyTicket();
+            if(exact!=null&&(expected==null||exact.same(expected))){
+                final long now=System.nanoTime();
+                for(RoomTls.Server.TrustedInput sample:accepted)
+                    hostHumanPoses.acceptAuthenticated(exact,sample.playerSlot,
+                                                       sample.value,now,sample.receivedAtMs);
+            }
+        }
+        return accepted;
     }
     /** Publish original HOST game-derived locations after verified COMMIT. */
     public boolean publishWorldSnapshotFromGameThread(int tick,

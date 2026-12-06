@@ -174,11 +174,41 @@ public final class RoomFourHumanOriginalStageTlsTest {
         System.out.println("THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS: independent XYZ feet through RoomSession and TLS; exact common tick, all four viewpoints exclude self; SYNTHETIC SOURCE ONLY");
     }
 
+    // Transport COMMIT alone is deliberately possible in a fixture. It
+    // must not authorize the production original-host input facade.
+    private static void checkTransportOnlyInput(RoomSession.IdentitySource source,InetAddress loop)
+        throws Exception{
+        try(RoomSession host=RoomSession.create();RoomSession guest=RoomSession.create()){
+            host.startHost(source,loop,0,"Host","Transport only");
+            until(()->host.snapshot().phase==RoomSession.Phase.HOSTING);
+            RoomSession.Status endpoint=host.snapshot();
+            guest.join("127.0.0.1:"+endpoint.port,endpoint.fingerprint,"Guest");
+            until(()->guest.snapshot().phase==RoomSession.Phase.JOINED&&
+                guest.snapshot().roster.players.size()==2&&host.snapshot().roster.players.size()==2);
+            ok(host.bindStoryGameThread()&&guest.bindStoryGameThread());
+            RoomStoryWire.Ticket t=host.prepareStoryFromGameThread(0,1,1);
+            until(()->t.same(guest.storyStatus().ticket));
+            ok(!host.reportSceneLoadedFromGameThread(0,1,1));
+            ok(guest.reportSceneLoadedFromGameThread(0,1,1));
+            until(()->allCommitted(host,new RoomSession[]{guest}));
+            ok(!host.originalHostInputScopeCurrentFromGameThread(t));
+            ok(guest.offerHumanInputFromGameThread(1,0,0,0,false,false));
+            until(()->{
+                ok(host.drainOriginalHostInputsFromGameThread(t)==null);
+                for(RoomTls.Server.TrustedInput input:host.drainHumanInputsFromGameThread())
+                    if(input.playerSlot==2&&input.value.sequence==1&&input.value.matches(t))return true;
+                return false;
+            });
+            ok(host.storyStatus().committed&&guest.storyStatus().committed);
+        }
+        System.out.println("HOST_INPUT_TRANSPORT_ONLY_REJECTED_PASS raw COMMIT does not authorize original host intake; synthetic only");
+    }
     public static void main(String[] args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
         byte[] fingerprint=TlsRoomTest.fingerprint(Paths.get(args[0]));
         RoomSession.IdentitySource source=()->new RoomSession.HostIdentity(tls,fingerprint);
         InetAddress loop=InetAddress.getByName("127.0.0.1");
+        checkTransportOnlyInput(source,loop);
         try(RoomSession host=RoomSession.create();
             RoomSession second=RoomSession.create();
             RoomSession third=RoomSession.create();
@@ -291,15 +321,27 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(scopedInput(third,ticket,121,actualSlots[1],1,0,1000,-500,false,true));
             ok(scopedInput(fourth,ticket,122,actualSlots[2],1,-1000,0,0,true,true));
             Set<Integer> inputSlots=new HashSet<>();
+            RoomStoryWire.Ticket wrongInputTicket=new RoomStoryWire.Ticket(ticket.session(),
+                ticket.token==Long.MAX_VALUE?ticket.token-1:ticket.token+1,
+                ticket.rosterRevision,ticket.mission,ticket.stage,ticket.sceneEpoch,ticket.participants);
+            ok(host.drainOriginalHostInputsFromGameThread(null)==null&&
+               host.drainOriginalHostInputsFromGameThread(wrongInputTicket)==null);
             until(()->{
-                for(RoomTls.Server.TrustedInput sample:
-                        host.drainHumanInputsFromGameThread()){
+                java.util.List<RoomTls.Server.TrustedInput> scoped=host.drainOriginalHostInputsFromGameThread(ticket);
+                ok(scoped!=null);
+                for(RoomTls.Server.TrustedInput sample:scoped){
                     if(sample.value.sequence==1&&sample.playerSlot>=2&&
                        sample.playerSlot<=4)inputSlots.add(sample.playerSlot);
                 }
                 return inputSlots.size()==3;
             });
             ok(inputSlots.containsAll(Arrays.asList(2,3,4)));
+            ok(host.originalHostInputScopeCurrentFromGameThread(ticket));
+            java.util.concurrent.atomic.AtomicBoolean foreignInputDenied=new java.util.concurrent.atomic.AtomicBoolean();
+            Thread foreignInput=new Thread(()->foreignInputDenied.set(
+                host.drainOriginalHostInputsFromGameThread(ticket)==null));
+            foreignInput.start();foreignInput.join();
+            ok(foreignInputDenied.get());
             // Input updates the host's private motion preview, not the
             // already published canonical tick. Until the next original eye
             // publication, both the tick and all visible values stay paired.
@@ -619,6 +661,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(!host.prepareObservedHostStageFromGameThread());
             ok(host.attestOriginalRunningSceneFromGameThread(90,2,0,0,0,0,0,0)==0);
             ok(host.hostCommittedOriginalSceneEpochFromGameThread()==0);
+            ok(host.drainOriginalHostInputsFromGameThread(next)==null);
             ok(Arrays.stream(host.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
             until(()->{
                 for(int i=0;i<3;i++){
@@ -788,11 +831,15 @@ public final class RoomFourHumanOriginalStageTlsTest {
             }
             Set<Integer> freshInputs=new HashSet<>();
             until(()->{
-                for(RoomTls.Server.TrustedInput sample:host.drainHumanInputsFromGameThread())
+                ok(host.drainOriginalHostInputsFromGameThread(next)==null);
+                java.util.List<RoomTls.Server.TrustedInput> scoped=host.drainOriginalHostInputsFromGameThread(campaign);
+                ok(scoped!=null);
+                for(RoomTls.Server.TrustedInput sample:scoped)
                     if(sample.value.sequence==1)freshInputs.add(sample.playerSlot);
                 return freshInputs.size()==3;
             });
             ok(freshInputs.containsAll(Arrays.asList(2,3,4)));
+            System.out.println("ORIGINAL_HOST_SCOPED_INPUT_TLS_PASS current attested host ticket, foreign thread and retired ticket denied, all three inputs resume on next stage; synthetic only");
             System.out.println("ORIGINAL_GUEST_SCOPED_PAD_TLS_PASS current original source, same-stage reload retires old input scope, later qualified ticket resumes three guests; synthetic only");
             ok(host.cancelStoryFromGameThread());
             until(()->{

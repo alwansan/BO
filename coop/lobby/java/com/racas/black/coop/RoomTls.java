@@ -334,8 +334,12 @@ public final class RoomTls {
             }
         }
         public List<TrustedInput> drainLatestTrustedInputs(){
+            return drainLatestTrustedInputs(null);
+        }
+        List<TrustedInput> drainLatestTrustedInputs(RoomStoryWire.Ticket expected){
             synchronized(lock){
-                if(closed||story==null||!storyCommitted||revision!=story.rosterRevision)
+                if(closed||story==null||!storyCommitted||revision!=story.rosterRevision||
+                   (expected!=null&&!story.same(expected)))
                     return Collections.emptyList();
                 List<TrustedInput> result=new ArrayList<>(3);
                 long at=now();

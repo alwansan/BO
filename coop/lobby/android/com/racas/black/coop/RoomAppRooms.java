@@ -248,10 +248,11 @@ public final class RoomAppRooms {
   RoomSession.StoryStatus before=session.storyStatus();
   if(!before.committed||before.ticket==null)return new int[]{0,0};
   java.util.List<RoomTls.Server.TrustedInput> source=
-      session.drainHumanInputsFromGameThread();
+      session.drainOriginalHostInputsFromGameThread(before.ticket);
   RoomSession.StoryStatus after=session.storyStatus();
-  if(!after.committed||after.ticket==null||!before.ticket.same(after.ticket)||
-     source.size()>3)return new int[]{0,0};
+  if(source==null||!after.committed||after.ticket==null||!before.ticket.same(after.ticket)||
+     source.size()>3||!session.originalHostInputScopeCurrentFromGameThread(after.ticket))
+      return new int[]{0,0};
   java.util.ArrayList<RoomTls.Server.TrustedInput> items=
       new java.util.ArrayList<>(source);
   items.sort((a,b)->Integer.compare(a.playerSlot,b.playerSlot));
@@ -274,6 +275,8 @@ public final class RoomAppRooms {
     activity|=inputFlags(input.moveX,input.moveY,input.lookX,input.lookY,input.fire,input.jump);
     last=trusted.playerSlot;
    }
+   if(!session.originalHostInputScopeCurrentFromGameThread(after.ticket))
+       return new int[]{0,0};
    hostInput.sample(activity);
   return frame;
  }

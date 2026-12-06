@@ -1,3 +1,13 @@
+## Chat Work68 — ربط استقبال تحكم المضيف بتأهيل مشهده الأصلي، 2026-12-06
+
+على `03a197dbbc79c4e963b42df9b238a2a3f675acf6` CI 4/4: preflight47634050523/job146032932292 أثبت ORIGINAL_FIRST_STAGE_ACTION_RECHECK_PASS وORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS لكل role=host/guest؛ Android source47634050537، parallel47634050528، UDP47634050548 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة: RoomAppRooms.java:244–272 يتحقق من transport COMMIT فقط قبل drainHumanInputsFromGameThread؛ RoomSession.java:658–677 يستهلك latest inputs حتى لو لم يثبت المشهد الأصلي. Native actor gate مستقل وما زال غير مؤهل؛ لا عطل حي. أضيف drainOriginalHostInputsFromGameThread(expected) لنطاق المضيف المؤهل نفسه المستعمل لأحداث الأجسام (exact ticket/local READY episode/source age3s/مالك الخيط)، مع رفض episode المتقاعد والـclock rollback. null يعني غياب نطاق native، empty يعني poll صالح بلا إدخال. RoomTls.Server drain يتحقق من expected داخل lock قبل استهلاك latest slots، ثم RoomSession وRoomAppRooms يعيدان فحص النطاق قبل تسليم frame؛ [0,0] يبطل inbox عند فقد الأهلية. generic transport fixture API باق، لا wire أو TTL أو gate actor أو تحميل أو engine writes. لا ضمان ذري بعد آخر check ولا إثبات actual actor.
+
+اختبار TLS مستقل transport-only COMMIT يرفض production drain بينما يستمر generic transport ويحفظ الغرفة؛ HOST_INPUT_TRANSPORT_ONLY_REJECTED_PASS متوقع. فحص أربعة أطراف الحالي يستعمل الدالة الإنتاجية عند التذكرة الأولى والتالية، wrong/null/foreign thread/retired ticket لا تؤهل، sequence1 من الثلاثة على التذكرة التالية؛ ORIGINAL_HOST_SCOPED_INPUT_TLS_PASS متوقع. لم يشغل محلياً. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة أصلية مستقلة.
+
+---
+
 ## Chat Work68 — إعادة تحقق تذكرة START قبل إجراء القائمة الأصلية، 2026-12-06
 
 على `0d3a5c81c145a500b8ffbe1bf0706d7c2255b4f5` CI 5/5: preflight47633152436/job146030095906 أثبت MOD_HUMAN_PEER_LOCAL_DRAW_SKIP_PASS وMOD_HUMAN_PAD_INTENT_NATIVE_PASS وMOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS. Android source47633152391، parallel47633152393، WARP47633152360، UDP47633152359 ناجحة. لا إعادة يدوية.

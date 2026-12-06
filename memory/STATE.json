@@ -1,4 +1,24 @@
 {
+  "work68ChatOriginalHostInputScope": {
+    "date": "2026-12-06",
+    "base": "03a197dbbc79c4e963b42df9b238a2a3f675acf6",
+    "validation": {
+      "success": 4,
+      "preflight": 47634050523,
+      "preflightJob": 146032932292,
+      "androidSource": 47634050537,
+      "parallel": 47634050528,
+      "udp": 47634050548,
+      "markers": [
+        "ORIGINAL_FIRST_STAGE_ACTION_RECHECK_PASS role=host",
+        "ORIGINAL_FIRST_STAGE_ACTION_RECHECK_PASS role=guest"
+      ]
+    },
+    "change": "Production original host input drain requires exact currently attested original host episode and ticket. Expected ticket verified under TLS server lock, revoked scope maps to zero native frame. Raw transport API retained.",
+    "test": "HOST_INPUT_TRANSPORT_ONLY_REJECTED_PASS / ORIGINAL_HOST_SCOPED_INPUT_TLS_PASS expected, synthetic TLS not locally run.",
+    "next": "Verify CI and both markers; independent original interaction or story gap; no private path.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatFirstStageActionRecheck": {
     "date": "2026-12-06",
     "base": "0d3a5c81c145a500b8ffbe1bf0706d7c2255b4f5",
