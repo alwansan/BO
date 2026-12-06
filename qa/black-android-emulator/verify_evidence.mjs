@@ -2977,4 +2977,65 @@ function checkNativeLoaderArchiveNegatives(r,prior){
 const nativeLoaderRecord=JSON.parse(readFileSync(new URL("./evidence/47610804845.json",import.meta.url),"utf8"));
 const nativeLoaderArchive=verifyNativeLoaderArchive(nativeLoaderRecord,nativeLooperRecord);
 const nativeLoaderNegatives=checkNativeLoaderArchiveNegatives(nativeLoaderRecord,nativeLooperRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives},eglDepthCompleteArchive:{...eglDepthCompleteArchive,negativeControlsRejected:eglDepthCompleteNegatives},jniBufferArchive:{...jniBufferArchive,negativeControlsRejected:jniBufferNegatives},binderReconnectArchive:{...binderReconnectArchive,negativeControlsRejected:binderReconnectNegatives},hardwareBufferArchive:{...hardwareBufferArchive,negativeControlsRejected:hardwareBufferNegatives},hardwareTransferArchive:{...hardwareTransferArchive,negativeControlsRejected:hardwareTransferNegatives},nativeLooperArchive:{...nativeLooperArchive,negativeControlsRejected:nativeLooperNegatives},nativeLoaderArchive:{...nativeLoaderArchive,negativeControlsRejected:nativeLoaderNegatives}},null,2));
+
+// Batch 42: exact observed bounded native file mapping isolation and lifetime.
+function verifyNativeFileMappingArchive(r,prior){
+  const assert=(ok,msg)=>{if(!ok)throw Error("NATIVE FILE MAPPING: "+msg)};
+  const equal=(x,y,p)=>{
+    if(x===null||y===null||typeof x!=="object"||typeof y!=="object"){assert(x===y,p);return}
+    assert(Array.isArray(x)===Array.isArray(y),p);
+    const xk=Object.keys(x).sort(),yk=Object.keys(y).sort();
+    assert(JSON.stringify(xk)===JSON.stringify(yk),p+" keys");
+    for(const k of yk)equal(x[k],y[k],p+"."+k);
+  };
+  const fields=(ks,v)=>Object.fromEntries(ks.split(" ").map(k=>[k,v]));
+  const sourceRevision="6fe46bd8134f69865ac607c44752db8550a6b710",run=47611596961,p=4096;
+  const envKeys=["libpulseRepair","emulatorProvisionExitCode","runtimeDiagnostic","emulatorVersion","accelerationUsable","publicSdkInventory","ndkInventory","guestIdentity"];
+  assert(prior.run===47610804845&&prior.aggregate.guestIdentity.abi==="x86_64","reference archive");
+  const env=Object.fromEntries(envKeys.map(k=>[k,prior.aggregate[k]]));
+  const hash=g=>{let h=2166136261;for(let i=0;i<p;i++)h=Math.imul(h^((g*67+i*13+Math.floor(i/17)*29)&255),16777619)>>>0;return h};
+  const observations={privateInitial:21,sharedInitial:21,privateModified:22,sharedAfterPrivate:21,fileAfterPrivate:21,sharedAfterClose:21,sharedModified:23,firstPage:11,middlePage:23,lastPage:31};
+  const readbacks=Object.fromEntries(Object.entries(observations).flatMap(([k,g])=>[[k+"Matches",p],[k+"Hash",hash(g)]]));
+  const native={machine:62,pointerBytes:8,uidMatches:1,pidMatches:1,pageBytes:p,fileBytes:3*p,dirOwned:1,fileOwned:1,initialSizeVerified:1,initialWriteBytes:3*p,maps:2,privateWriteBytes:p,privateUnmapped:1,ownerClosed:1,sharedWriteBytes:p,syncSucceeded:1,reopenedSameFile:1,eofVerified:1,readerClosed:1,sharedUnmapped:1,unlinked:1,absentVerified:1,dirClosed:1,callerRetained:1,eventCount:19,...readbacks};
+  const trace=Array.from({length:19},(_,i)=>i+1);
+  const expected={run,job:145962291248,sourceRevision,aggregate:{schema:1,evidenceKind:"owned_single_x86_64_app_native_file_mapping",run:String(run),sourceRevision,
+    ...fields("gameApkBuilt gameApkInstalled privateAssetsUsed externalProbeTargets sharedGameplayVerified physicalPhonePairVerified nativeArm64Verified vulkanPresentationVerified physicalDisplayVerified screenshotsRetained concurrentMappingAccessVerified physicalStorageDurabilityVerified mappingPerformanceVerified gameFileMappingTested rawThreadIdsRetained rawPathsDescriptorsOrAddressesRetained",false),
+    ...fields("syntheticApkBuilt syntheticApkInstalled nativePrivateFileMappingIsolationVerified nativeSharedMappingAfterFdCloseVerified nativeFileMappingReopenAndCleanupVerified appResultObserved probeCompleted",true),
+    ...env,
+    packageIdentity:{elfMachine:62,elfClassBits:64,elfType:3,nativeLibraryEntries:1,librarySha256:"89732c659bb29aed000cc17cb51bddac89008b7cafe1a430475b741148cee9bc",apkSha256:"726ce2cd996f27d50947821c65ef46d30fa88e54b2e4779758f95ba8ee609d7c"},
+    application:{outcome:"pass",identityVerified:true,libraryLoaded:true,javaCallerRetained:true,native,trace},
+    instrumentationResultCode:-1,outcome:"native_file_mapping_private_isolation_shared_visibility_after_fd_close_verified"},
+    oracleSelfTest:{negativeControlsRejected:137,...fields("oracleSelfTestPassed pageSizeAndOffsetRequired privateMappingIsolationRequired sharedMappingAfterFdCloseRequired reopenedFileAndAdjacentPagesRequired syncUnmapAndCleanupRequired partialNotPromoted",true)},
+    inventorySelfTest:{...fields("inventoryOraclePassed noBundledRetry incompletePackageRejected missingPackageFailureStops initialDataLayoutOraclePassed missingOrAmbiguousDataRejected",true),rawSdkOutputRetained:false}};
+  equal(r,expected,"record");
+  const v=r.aggregate.application.native,readBytes=Object.keys(observations).reduce((n,k)=>n+v[k+"Matches"],0),writeBytes=v.initialWriteBytes+v.privateWriteBytes+v.sharedWriteBytes;
+  assert(readBytes===10*p&&writeBytes===5*p&&v.maps===v.privateUnmapped+v.sharedUnmapped&&v.eventCount===r.aggregate.application.trace.length&&new Set(Object.values(observations).map(hash)).size===5,"file mapping accounting");
+  return {archivedRecordsChecked:1,run,elfMachine:62,pageBytes:p,fileBytes:v.fileBytes,maps:v.maps,unmaps:v.privateUnmapped+v.sharedUnmapped,initialWriteBytes:v.initialWriteBytes,privateWriteBytes:v.privateWriteBytes,sharedWriteBytes:v.sharedWriteBytes,totalWriteBytes:writeBytes,readObservations:10,exactReadByteComparisons:readBytes,distinctChecksums:5,privateIsolationVerified:true,sharedAfterFdCloseVerified:true,independentReopenVerified:true,adjacentPagesVerified:true,syncSucceeded:true,cleanupVerified:true,observedEvents:v.eventCount,concurrentMappingAccessVerified:false,physicalStorageDurabilityVerified:false,mappingPerformanceVerified:false,gameFileMappingTested:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkNativeFileMappingArchiveNegatives(r,prior){
+  let rejected=0;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const at=(x,path)=>path.reduce((v,k)=>v[k],x);
+  const trial=(path,mutate)=>{const copy=clone(r);mutate(at(copy,path));let err;try{verifyNativeFileMappingArchive(copy,prior)}catch(e){err=e}if(!err?.message.startsWith("NATIVE FILE MAPPING: "))throw Error("mutation not rejected at "+path.join("."));rejected++};
+  const walk=(v,path)=>{
+    if(v===null||typeof v!=="object")return;
+    if(Array.isArray(v)){
+      trial(path,a=>a.push(null));
+      for(let i=0;i<v.length;i++){trial(path,a=>a.splice(i,1));if(i+1<v.length&&JSON.stringify(v[i])!==JSON.stringify(v[i+1]))trial(path,a=>{[a[i],a[i+1]]=[a[i+1],a[i]]});}
+    }else{
+      trial(path,a=>a.unexpectedRawField=1);
+      for(const k of Object.keys(v))trial(path,a=>delete a[k]);
+    }
+    for(const [k,x] of Object.entries(v)){
+      if(x!==null&&typeof x==="object")walk(x,[...path,k]);
+      else trial(path,a=>{a[k]=x===null?0:typeof x==="boolean"?!x:typeof x==="number"?x+1:x+"-mutated"});
+    }
+  };
+  walk(r,[]);return rejected;
+}
+
+const nativeFileMappingRecord=JSON.parse(readFileSync(new URL("./evidence/47611596961.json",import.meta.url),"utf8"));
+const nativeFileMappingArchive=verifyNativeFileMappingArchive(nativeFileMappingRecord,nativeLoaderRecord);
+const nativeFileMappingNegatives=checkNativeFileMappingArchiveNegatives(nativeFileMappingRecord,nativeLoaderRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives},eglDepthCompleteArchive:{...eglDepthCompleteArchive,negativeControlsRejected:eglDepthCompleteNegatives},jniBufferArchive:{...jniBufferArchive,negativeControlsRejected:jniBufferNegatives},binderReconnectArchive:{...binderReconnectArchive,negativeControlsRejected:binderReconnectNegatives},hardwareBufferArchive:{...hardwareBufferArchive,negativeControlsRejected:hardwareBufferNegatives},hardwareTransferArchive:{...hardwareTransferArchive,negativeControlsRejected:hardwareTransferNegatives},nativeLooperArchive:{...nativeLooperArchive,negativeControlsRejected:nativeLooperNegatives},nativeLoaderArchive:{...nativeLoaderArchive,negativeControlsRejected:nativeLoaderNegatives},nativeFileMappingArchive:{...nativeFileMappingArchive,negativeControlsRejected:nativeFileMappingNegatives}},null,2));
