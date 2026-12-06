@@ -1,4 +1,27 @@
 {
+  "work68ChatUnloadHeaderDependencyFix": {
+    "date": "2026-12-06",
+    "base": "1963f7a123e0936694704e04feb07501e3704525",
+    "validation": {
+      "success": 6,
+      "failure": 1,
+      "preflight": 47623839491,
+      "preflightJob": 146000707139,
+      "failureReason": "test_original_first_stage_auto_menu_actual_witness fatal gpu/backend.h transitive renderer dependency",
+      "tls": 47623839495,
+      "tlsJob": 146000707190,
+      "tlsMarker": "ORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS",
+      "android": 47623839478,
+      "androidSource": 47623839466,
+      "parallel": 47623839470,
+      "harness": 47623839471,
+      "udp": 47623839476
+    },
+    "change": "Extract exact existing scene/thread/freshness witness and committed span helper into lightweight shared headers. Preserve production definitions and unload semantics; no Java or wire edits. Staged fixture exercises actual unload JNI before/after on owned synthetic values, scope refusal and local-ref release.",
+    "test": "ORIGINAL_UNLOAD_JNI_WITNESS_PASS and ORIGINAL_RUNNING_UNLOAD_PHASE_PASS expected. New CI pending; not run locally.",
+    "next": "Verify preflight before any further feature. Do not re-run prior successful TLS manually; phone gameplay NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalHostUnloadRetirement": {
     "date": "2026-12-06",
     "base": "99a2f40660603e29509c146a9ae21364c7b04d12",

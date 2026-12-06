@@ -1,3 +1,11 @@
+## Chat Work68 — إصلاح اعتماد فحص التفريغ على الرسم، 2026-12-06
+
+على `1963f7a123e0936694704e04feb07501e3704525` CI 6/7: TLS47623839495/job146000707190 أثبت ORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS وHOST_NEXT_STAGE_READY_PROGRESS_PASS. Android47623839478، Android source47623839466، parallel47623839470، harness47623839471 وUDP47623839476 ناجحة. preflight47623839491/job146000707139 فشل في test_original_first_stage_auto_menu_actual_witness: fatal error gpu/backend.h من اعتماد room_original_launch_difficulty_witness -> room_mod_human_presentation_witness -> renderer. لم يصل فحص predicate الجديد، فلا نسجل نجاحه.
+
+تصحيح محصور: نقل تعريف ModHumanOriginalScene/Scenes/OriginalModHumanSceneCurrent نفسه دون تغيير إلى room_original_scene_scope_witness.hpp، وفحص OriginalGuestSpanCommitted نفسه إلى room_original_guest_span.hpp. المستهلكون الأصليون يستوردون التعريف ذاته، وlaunch/unload يستورد الترويسات الخفيفة فقط؛ لا GPU أو NPC survey dependency. staging وsource checks تتبع المسارين؛ لا استبدال للترويسات الحقيقية بmock GPU ولا تغيير شروط READY/COMMIT/unload/TTL أو Java/TLS. أضيف دور unload للfixture الأصلي الموجود: ذاكرة اصطناعية وJNI local frame mock لواجهة النقل فقط، يختبر actual staged before/after، لا تغير/غياب تأهل/تغير root/stage/episode/thread/TTL، وقيم episode/level/stage وحدها، الذاكرة دون كتابة وrefs تعود صفرًا؛ ORIGINAL_UNLOAD_JNI_WITNESS_PASS متوقع، مع ORIGINAL_RUNNING_UNLOAD_PHASE_PASS في بقية preflight. لم نشغل محليًا. لا مسار خاص أو أصول/مفاتيح أو مختبر. التالي تحقق CI وmarkerَي native؛ لا تعِد TLS الناجح يدويًا. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — إبطال تذكرة المضيف عند تفريغ المشهد الأصلي المرصود، 2026-12-06
 
 على `99a2f40660603e29509c146a9ae21364c7b04d12` CI 5/5: preflight47622960896/job145997967491 أثبت MOD_HUMAN_PAD_INTENT_NATIVE_PASS؛ WARP47622960897/job145997967916 أثبت MOD_HUMAN_PAD_INTENT_WARP_PASS (23 fenced leases)؛ Android source47622961026 وparallel47622960921 وUDP47622960893 ناجحة. لا إعادة أو توسعة ألوان المجسم.

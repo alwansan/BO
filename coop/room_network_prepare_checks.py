@@ -50,7 +50,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                     ('host', 'ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=host'),
                     ('guest', 'ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=guest'),
                     ('later-menu', 'ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS'),
-                    ('launch-stream', 'ORIGINAL_LAUNCH_STREAM_WITNESS_PASS')):
+                    ('launch-stream', 'ORIGINAL_LAUNCH_STREAM_WITNESS_PASS'),
+                    ('unload', 'ORIGINAL_UNLOAD_JNI_WITNESS_PASS')):
                 result=subprocess.run([str(binary), role], env=env,
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
@@ -335,7 +336,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('g_backend->Present(SurfaceOf(g_buffers[1]));\n        blackcoop::OriginalModNameTextures().ObserveSubmittedPresent(*g_backend);',swap)
             self.assertEqual(sdkdraw.count('ObserveSubmittedPresent(*g_backend)'),1)
             self.assertNotIn('ConfirmSubmittedPresent',swap)
-            for name in ('room_mod_human_presentation.hpp','room_mod_human_presentation_witness.hpp',
+            for name in ('room_original_scene_scope_witness.hpp','room_original_guest_span.hpp',
+                         'room_mod_human_presentation.hpp','room_mod_human_presentation_witness.hpp',
                          'room_mod_placeholder_draw.hpp','room_mod_placeholder_submit.hpp',
                          'room_mod_placeholder_upload_kernel.hpp','room_mod_name_texture.hpp',
                          'room_mod_name_mask_witness.hpp','room_mod_name_texture_slots.hpp',
@@ -583,6 +585,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(unload.index('__imp__sub_001EBD60(ctx, base)'),unload.index('ObserveOriginalUnloadAfter(unloadBefore)'))
             self.assertIn('ObservedOriginalRunningUnload(before,after)',difficulty_witness)
             self.assertIn('OriginalModHumanSceneCurrent(scene,now)',difficulty_witness)
+            self.assertIn('#include "coop/room_original_scene_scope_witness.hpp"',difficulty_witness)
+            self.assertIn('#include "coop/room_original_guest_span.hpp"',difficulty_witness)
+            self.assertNotIn('room_mod_human_presentation_witness.hpp',difficulty_witness)
+            self.assertNotIn('room_original_bot_pool_witness.hpp',difficulty_witness)
             self.assertIn('"coopRetireOriginalHostUnload","(III)V"',difficulty_witness)
             self.assertIn('coopRetireOriginalHostUnload(int episode,int level,int stage)',java)
             self.assertIn('RoomAppRooms.retireOriginalHostUnloadFromGameThread(',java)
@@ -676,7 +682,9 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('ObserveOriginalBotPoolSourceHint(coreEpisode,candidateReady',eye)
             pool=(root/'src/coop/room_original_bot_pool_witness.hpp').read_text(encoding='utf-8')
             poolContract=(root/'src/coop/room_original_bot_pool_contract.hpp').read_text(encoding='utf-8')
-            self.assertIn('mem::IsCommitted(',pool)
+            span=(root/'src/coop/room_original_guest_span.hpp').read_text(encoding='utf-8')
+            self.assertIn('#include "room_original_guest_span.hpp"',pool)
+            self.assertIn('mem::IsCommitted(',span)
             self.assertIn('kPoolGlobal=0x002D1980u',pool)
             self.assertIn('kFirst=0xA0u,kStride=0x3C0u,kCount=32u',pool)
             self.assertIn('model!=0u,controller!=0u',pool)

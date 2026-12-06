@@ -16,7 +16,9 @@ std::vector<int32_t> events;
 uint64_t now = 1000;
 unsigned polls = 0, preparedPolls = 0;
 int activity, cls, planMethod, preparedMethod, eventMethod, array;
-int refs = 0;
+int refs = 0, localFrameBase = -1;
+int unloadMethod;
+std::vector<std::array<int32_t,3>> unloads;
 
 template <class T>
 void put(std::vector<uint8_t>& bytes, uint32_t at, T value) {
@@ -47,6 +49,10 @@ struct JNIEnv {
             assert(std::string_view(signature) == "()[I");
             return &fixture::preparedMethod;
         }
+        if (std::string_view(name) == "coopRetireOriginalHostUnload") {
+            assert(std::string_view(signature) == "(III)V");
+            return &fixture::unloadMethod;
+        }
         assert(std::string_view(name) == "coopRecordWorldTick");
         assert(std::string_view(signature) == "(I)V");
         return &fixture::eventMethod;
@@ -62,6 +68,21 @@ struct JNIEnv {
     void CallVoidMethod(jobject obj, jmethodID method, jint code) {
         assert(obj == &fixture::activity && method == &fixture::eventMethod);
         fixture::events.push_back(code);
+    }
+    void CallVoidMethod(jobject obj,jmethodID method,jint episode,jint level,jint stage) {
+        assert(obj==&fixture::activity&&method==&fixture::unloadMethod);
+        fixture::unloads.push_back({episode,level,stage});
+    }
+    jint PushLocalFrame(jint capacity) {
+        assert(capacity>=2&&fixture::localFrameBase==-1);
+        fixture::localFrameBase=fixture::refs;
+        return 0;
+    }
+    jobject PopLocalFrame(jobject retained) {
+        assert(retained==nullptr&&fixture::localFrameBase>=0);
+        fixture::refs=fixture::localFrameBase;
+        fixture::localFrameBase=-1;
+        return nullptr;
     }
     jsize GetArrayLength(jintArray arr) {
         assert(arr == &fixture::array);
@@ -257,6 +278,56 @@ static void CheckLaunchStream() {
                  "NO_READY_OR_ORIGINAL_ENGINE\n";
 }
 
+// Actual staged production unload observer; the fixture alone changes
+// phase bytes, exactly as an original call would. No original game runs.
+static void CheckUnloadWitness() {
+    using namespace blackcoop;
+    constexpr uint32_t world=0x20000u, root=0x002D45D4u;
+    const auto episode=g_originalStageFileOpen.BeginOriginalLaunchAttempt();
+    assert(episode);
+    kernel::W32(root,world);
+    kernel::W32(world+0x5AE0u,0x1Cu);
+    kernel::W32(world+0x5AE4u,0x1Du);
+    fixture::put(fixture::memory,world+0x5AECu,uint8_t{2});
+    fixture::put(fixture::memory,world+0x5AEDu,uint8_t{1});
+    assert(!ObserveOriginalUnloadBefore().Exact());
+    OriginalModHumanScenes().Observe(episode,world,2,1,true,fixture::now);
+    const auto before=ObserveOriginalUnloadBefore();
+    assert(before.Exact()&&before.episode==episode&&before.world==world);
+    ObserveOriginalUnloadAfter(before); // no change
+    assert(fixture::unloads.empty());
+    // Different root or stage cannot retire the captured scene.
+    kernel::W32(world+0x5AE4u,0x1Eu);
+    kernel::W32(root,world+4);
+    ObserveOriginalUnloadAfter(before);
+    kernel::W32(root,world);
+    fixture::put(fixture::memory,world+0x5AEDu,uint8_t{2});
+    ObserveOriginalUnloadAfter(before);
+    fixture::put(fixture::memory,world+0x5AEDu,uint8_t{1});
+    assert(fixture::unloads.empty()&&fixture::refs==0);
+    const auto snapshot=fixture::memory;
+    ObserveOriginalUnloadAfter(before);
+    const std::array<int32_t,3> expected{static_cast<int32_t>(episode),2,1};
+    assert(fixture::unloads.size()==1&&fixture::unloads[0]==expected);
+    assert(fixture::memory==snapshot&&fixture::refs==0&&fixture::localFrameBase==-1);
+    // Source was no longer running, then an old captured episode is retired.
+    assert(!ObserveOriginalUnloadBefore().Exact());
+    const auto fresh=g_originalStageFileOpen.BeginOriginalLaunchAttempt();
+    assert(fresh>episode);
+    ObserveOriginalUnloadAfter(before);
+    assert(fixture::unloads.size()==1);
+    kernel::W32(world+0x5AE4u,0x1Du);
+    OriginalModHumanScenes().Observe(fresh,world,2,1,true,fixture::now);
+    bool offThread=false;
+    std::thread other([&]{offThread=ObserveOriginalUnloadBefore().Exact();});
+    other.join();
+    assert(!offThread);
+    fixture::now+=351;
+    assert(!ObserveOriginalUnloadBefore().Exact());
+    assert(fixture::unloads.size()==1&&fixture::refs==0);
+    std::cout<<"ORIGINAL_UNLOAD_JNI_WITNESS_PASS actual staged before/after, exact scoped values, no writes, local refs released; synthetic source only\n";
+}
+
 static void CheckLaterMissionMenu() {
     using namespace blackcoop;
     constexpr uint32_t game=0x10000u,ui=0x50000u;
@@ -318,6 +389,7 @@ int main(int argc, char** argv) {
     assert(argc == 2);
     const std::string_view role = argv[1];
     if(role=="later-menu"){CheckLaterMissionMenu();return 0;}
+    if(role=="unload"){CheckUnloadWitness();return 0;}
     if (role == "launch-stream") {
         CheckLaunchStream();
         return 0;
