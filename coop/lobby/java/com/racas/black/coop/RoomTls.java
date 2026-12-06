@@ -115,8 +115,11 @@ public final class RoomTls {
             public final int peerId;
             public final int playerSlot;
             public final RoomCameraEyeWire.Eye camera;
-            private TrustedEye(int wireId,int slot,RoomCameraEyeWire.Eye value){
-                peerId=wireId;playerSlot=slot;camera=value;
+            // Host monotonic time at validated receive, never the guest clock
+            // or the later game-thread poll time.
+            final long receivedAtNs;
+            private TrustedEye(int wireId,int slot,RoomCameraEyeWire.Eye value,long receivedAtNs){
+                peerId=wireId;playerSlot=slot;camera=value;this.receivedAtNs=receivedAtNs;
             }
         }
         /** Non-consuming, fresh source-origin samples from authenticated TLS sockets. */
@@ -125,13 +128,14 @@ public final class RoomTls {
                 if(closed||story==null||!storyCommitted||
                    revision!=story.rosterRevision)return Collections.emptyList();
                 List<TrustedEye> result=new ArrayList<>(3);
-                long at=now();
+                long at=System.nanoTime();
                 for(Peer p:peers.values()){
                     RoomCameraEyeWire.Eye eye=p.latestEye;
                     if(eye!=null&&!p.dead.get()&&eye.matches(story)&&
                        storySlots.containsKey(p.id)&&
-                       at>=p.latestEyeAt&&at-p.latestEyeAt<=300)
-                        result.add(new TrustedEye(p.id,storySlots.get(p.id),eye));
+                       at>=p.latestEyeAtNs&&at-p.latestEyeAtNs<=300000000L)
+                        result.add(new TrustedEye(p.id,storySlots.get(p.id),eye,
+                                                  p.latestEyeAtNs));
                 }
                 return result;
             }
@@ -285,7 +289,7 @@ public final class RoomTls {
             int lastInputSequence;
             int lastEyeSequence;
             RoomCameraEyeWire.Eye latestEye;
-            long latestEyeAt;
+            long latestEyeAtNs;
             RoomHumanInputWire.Input latestInput;
             long latestInputAt;
             final AtomicBoolean dead=new AtomicBoolean();
@@ -371,7 +375,7 @@ public final class RoomTls {
                 lastObjectiveSequence=0;
                 for(Peer p:peers.values()){
                     p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpc.set(null);
-                    p.lastEyeSequence=0;p.latestEye=null;p.latestEyeAt=0;
+                    p.lastEyeSequence=0;p.latestEye=null;p.latestEyeAtNs=0;
                     p.objective=null;p.objectivePart=0;
                 }
                 storySlots.clear();storySlots.putAll(slots);
@@ -419,7 +423,7 @@ public final class RoomTls {
             lastObjectiveSequence=0;
             for(Peer p:peers.values()){
                 p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpc.set(null);
-                    p.lastEyeSequence=0;p.latestEye=null;p.latestEyeAt=0;
+                    p.lastEyeSequence=0;p.latestEye=null;p.latestEyeAtNs=0;
                 p.objective=null;p.objectivePart=0;
             }
             if(old!=null)record("STORY_HOST_ABORTED");
@@ -589,7 +593,7 @@ public final class RoomTls {
                                eye.sequence<=owned.lastEyeSequence)
                                 throw new IOException("Stale or uncommitted original eye");
                             owned.lastEyeSequence=eye.sequence;
-                            owned.latestEye=eye;owned.latestEyeAt=now();
+                            owned.latestEye=eye;owned.latestEyeAtNs=System.nanoTime();
                         }
                         continue;
                     }

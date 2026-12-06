@@ -1,3 +1,15 @@
+## Chat Work68 — توقيت تسوية موضع الضيف من وصول المصدر، 2026-12-06
+
+على `f8f6417b8bc5acc3bb5b35cdb30ec919916e0449` CI 5/5: realTLS47594901164/job145909486460 أثبت HOST_ORIGINAL_POSE_HEADING_PASS وTHREE_GUEST_SOURCE_HEADINGS_PASS حرفياً؛ Android source47594901122 وAndroid platform47594901126 وpreflight47594901129 وUDP47594901189 ناجحة. لا إعادة لفحص الاتجاه دون سبب.
+
+فجوة مستقلة في الحركة: RoomTls يحتفظ بزمن قبول eye/feet لدى المضيف ويقيد حداثته 300ms، لكن TrustedEye لم يكن يحمل الوقت، وRoomSession كان يعطي reconcileOriginalGuestFeet وقت قراءة خيط اللعبة المشترك. اختلاف تأخر القراءة عن تباعد الوصول قد يزيد/ينقص خطوة التسوية المسموحة (20ms مقابل 200ms). لا عطل هاتف مقاس؛ رقم world جديد مع موضع محفوظ ليس دليل حداثة أصلية.
+
+التصحيح: ختم System.nanoTime عند قبول العينة في TLS، ونقله كقيمة immutable داخل TrustedEye إلى kinematics لكل خانة. مدة الحداثة الاسمية 300ms باقية بدقة ns. حد الحركة 12cm + 600cm/s، أول عينة100ms وسقف فجوة300ms، التذكرة/sequence وflags والبذور والاحتفاظ بالموضع تبقى كما هي. V13 وJNI وREADY/COMMIT والمحرك وAI والحفظ وphysical readiness بلا تغيير. زمن الاستلام لا يثبت زمن المحاكاة على الضيف، ولا يثبت حداثة الموضع المعاد نشره.
+
+اختبار حتمي منفصل: 20ms تمنح 24cm و200ms تمنح 132cm لخانتين مستقلتين، رفض replay والساعة الأقدم ثم قبول sequence صحيح. اختبار TLS يتحقق من ختم الاستلام ضمن زمن الإرسال/القراءة، ثبات الختم عند تكرار القراءة إن ظل طازجاً، وختم مستقل للرقم التالي. العلامتان HOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS وORIGINAL_EYE_RECEIVE_CLOCK_PASS متوقعتان، لم تُشغّلا محلياً. لا تغيير مشغلات منذ 6e8f985؛ تشغيل CI الاعتيادي فقط، لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة؛ لا ادعاء جسم أصلي أو عالم مشترك.
+
+---
+
 ## Chat Work68 — اتجاه الجسم من العينة الأصلية نفسها، 2026-12-06
 
 على `08095c84361d7f8a09e6d480b8377850aa0f3312` CI 6/6: realTLS47594065923/job145906858017 أثبت GUEST_NATIVE_CANONICAL_FRAME_SCOPE_PASS وGUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS؛ preflight47594065863/job145906857758 أثبت ORIGINAL_CANONICAL_INBOX_SCOPE_PASS؛ parallel47594065860 وAndroid source47594065851 وAndroid platform47594065852 وUDP47594065884 ناجحة. لا إعادة لفحص النطاق.

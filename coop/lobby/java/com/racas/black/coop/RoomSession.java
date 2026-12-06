@@ -472,11 +472,10 @@ public final class RoomSession implements AutoCloseable {
                     // No raw guest pointer, actor or physics enters BLACK.
                     if(hostHumanPoses.observeHostSourceFeet(
                            exact,bx,by,bz)){
-                        long nowNs=System.nanoTime();
                         for(RoomTls.Server.TrustedEye eye:
                                 host.latestVerifiedCameraEyes()){
                             if(hostHumanPoses.reconcileOriginalGuestFeet(exact,
-                                    eye.playerSlot,eye.camera,nowNs)&&
+                                    eye.playerSlot,eye.camera,eye.receivedAtNs)&&
                                !remoteOriginalFeetLogged){
                                 remoteOriginalFeetLogged=true;
                                 event("ORIGINAL_HOST_GUEST_FEET_RECONCILED_VISUAL_VALUES_ONLY");

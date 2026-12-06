@@ -24,7 +24,7 @@ final class RoomHostHumanKinematics {
 
     private static final class Slot {
         int x,y,z,yaw,flags,sequence;
-        long lastInputNs,lastSourceNs,lastInputReceivedAtMs;
+        long lastInputNs,lastSourceReceivedAtNs,lastInputReceivedAtMs;
         int lastSourceSeq;
         boolean sourceActive;
     }
@@ -114,15 +114,17 @@ final class RoomHostHumanKinematics {
      * speed-limit in 3D; no teleport, engine actor or physics write.
      */
     boolean reconcileOriginalGuestFeet(RoomStoryWire.Ticket current,int slot,
-          RoomCameraEyeWire.Eye sample,long nowNs){
+          RoomCameraEyeWire.Eye sample,long receivedAtNs){
         if(!sameOwner()||!seeded||!scope(current)||
            slot<2||slot>4||!ticket.includes(slot)||sample==null||
-           !sample.matches(ticket)||nowNs<=0)return false;
+           !sample.matches(ticket)||receivedAtNs<=0)return false;
         Slot p=slots[slot];
         if(p==null||sample.sequence<=p.lastSourceSeq||
-           (p.lastSourceNs!=0&&nowNs<=p.lastSourceNs))return false;
-        final long deltaNs=p.lastSourceNs==0?100000000L:
-            Math.min(300000000L,nowNs-p.lastSourceNs);
+           (p.lastSourceReceivedAtNs!=0&&receivedAtNs<=p.lastSourceReceivedAtNs))return false;
+        // The speed budget belongs to successive accepted source receipts.
+        // Delayed/conflated game-thread polls must not inflate or shrink it.
+        final long deltaNs=p.lastSourceReceivedAtNs==0?100000000L:
+            Math.min(300000000L,receivedAtNs-p.lastSourceReceivedAtNs);
         final double maxStep=12.0+600.0*(double)deltaNs/1000000000.0;
         final long dx=(long)sample.bodyXcm-p.x;
         final long dy=(long)sample.bodyYcm-p.y;
@@ -137,7 +139,7 @@ final class RoomHostHumanKinematics {
            nz< -MAX_CM||nz>MAX_CM)return false;
         p.x=(int)nx;p.y=(int)ny;p.z=(int)nz;
         p.yaw=sample.yawCentiDeg;
-        p.lastSourceSeq=sample.sequence;p.lastSourceNs=nowNs;
+        p.lastSourceSeq=sample.sequence;p.lastSourceReceivedAtNs=receivedAtNs;
         p.sourceActive=true;
         return true;
     }

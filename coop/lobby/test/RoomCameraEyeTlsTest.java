@@ -58,14 +58,21 @@ public final class RoomCameraEyeTlsTest {
             ok(c.acknowledgeSceneLoaded(0,0,7));
             until(()->host.storyCommitted()&&a.storyCommitted()&&
                     b.storyCommitted()&&c.storyCommitted());
+            final long beforeFirstOfferNs=System.nanoTime();
             ok(a.offerOriginalCameraEye(1,111,112,113,11,12,13,4500));
             ok(b.offerOriginalCameraEye(1,211,212,213,21,22,23,-9000));
             ok(c.offerOriginalCameraEye(1,311,312,313,31,32,33,18000));
             ok(!a.offerOriginalCameraEye(1,900,900,900,90,90,90,0));
             Map<Integer,RoomCameraEyeWire.Eye> seen=new HashMap<>();
+            Map<Integer,Long> receiptNs=new HashMap<>();
             until(()->{
-                for(RoomTls.Server.TrustedEye trusted:host.latestVerifiedCameraEyes())
+                for(RoomTls.Server.TrustedEye trusted:host.latestVerifiedCameraEyes()){
+                    ok(trusted.receivedAtNs>=beforeFirstOfferNs&&
+                       trusted.receivedAtNs<=System.nanoTime());
+                    Long previous=receiptNs.putIfAbsent(trusted.peerId,trusted.receivedAtNs);
+                    ok(previous==null||previous.longValue()==trusted.receivedAtNs);
                     seen.put(trusted.peerId,trusted.camera);
+                }
                 return seen.size()==3;
             });
             ok(seen.get(ia).xCm==111&&seen.get(ib).yCm==212&&seen.get(ic).zCm==313);
@@ -80,6 +87,22 @@ public final class RoomCameraEyeTlsTest {
             ok(host.offerWorldSnapshot(1,avatars));
             until(()->hasStoryTick(a,1,story,4)&&hasStoryTick(b,1,story,4)&&
                     hasStoryTick(c,1,story,4));
+            // A new sequence owns its own host receipt; rereads of the
+            // first sequence above never assign a later poll timestamp.
+            final long beforeSecondOfferNs=System.nanoTime();
+            ok(a.offerOriginalCameraEye(2,114,115,116,14,15,16,4500));
+            until(()->{
+                for(RoomTls.Server.TrustedEye trusted:host.latestVerifiedCameraEyes()){
+                    if(trusted.peerId==ia&&trusted.camera.sequence==2){
+                        ok(trusted.receivedAtNs>=beforeSecondOfferNs&&
+                           trusted.receivedAtNs>receiptNs.get(ia)&&
+                           trusted.receivedAtNs<=System.nanoTime());
+                        return true;
+                    }
+                }
+                return false;
+            });
+            System.out.println("ORIGINAL_EYE_RECEIVE_CLOCK_PASS: immutable per-sample host monotonic receipt on authenticated TLS; synthetic source only");
             // The original source sample must not retain stale guest coords.
             Thread.sleep(350);
             ok(host.latestVerifiedCameraEyes().isEmpty());

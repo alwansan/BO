@@ -94,8 +94,39 @@ public final class RoomHostHumanKinematicsTest {
         ok(find(host.remotePoses(next,400L),2).yawCentiDeg==6000);
         System.out.println("HOST_ORIGINAL_POSE_HEADING_PASS: source yaw owns visual heading after feet; independent slots and replay guard; SYNTHETIC SOURCE ONLY");
     }
+    // A stalled game thread must not give a recently received pair a larger
+    // movement budget. These times are the source receipts, not poll times.
+    static void sourceReceiptControlsReconciliation()throws Exception{
+        RoomStoryWire.Ticket t=ticket(1,1,15);
+        RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+        ok(host.observeHostSourceFeet(t,1000,2000,3000));
+        final long first=1000000000L;
+        ok(host.reconcileOriginalGuestFeet(t,2,
+            new RoomCameraEyeWire.Eye(t,1,0,0,0,1075,2000,3000,0),first));
+        ok(host.reconcileOriginalGuestFeet(t,3,
+            new RoomCameraEyeWire.Eye(t,1,0,0,0,1150,2000,3000,0),first));
+        // Slot 2's receipts are 20ms apart: 12 + 600 * .020 = 24 cm.
+        ok(host.reconcileOriginalGuestFeet(t,2,
+            new RoomCameraEyeWire.Eye(t,2,0,0,0,2075,2000,3000,0),first+20000000L));
+        // Slot 3's independently received pair is 200ms apart: 132 cm.
+        ok(host.reconcileOriginalGuestFeet(t,3,
+            new RoomCameraEyeWire.Eye(t,2,0,0,0,2150,2000,3000,0),first+200000000L));
+        List<RoomWorldSnapshotWire.Avatar> after=host.remotePoses(t,2000L);
+        ok(find(after,2).xCm==1099&&find(after,3).xCm==1282&&
+           find(after,4).xCm==1225);
+        ok(!host.reconcileOriginalGuestFeet(t,2,
+            new RoomCameraEyeWire.Eye(t,2,0,0,0,2075,2000,3000,0),first+300000000L));
+        ok(!host.reconcileOriginalGuestFeet(t,2,
+            new RoomCameraEyeWire.Eye(t,3,0,0,0,2075,2000,3000,0),first+10000000L));
+        ok(find(host.remotePoses(t,2000L),2).xCm==1099);
+        ok(host.reconcileOriginalGuestFeet(t,2,
+            new RoomCameraEyeWire.Eye(t,3,0,0,0,2075,2000,3000,0),first+220000000L));
+        ok(find(host.remotePoses(t,2000L),2).xCm==1231);
+        System.out.println("HOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS: independent receipt intervals, replay/rollback rejection, unchanged clamp; synthetic values only");
+    }
     public static void main(String[]args)throws Exception{
         transientControlsExpire();
+        sourceReceiptControlsReconciliation();
         sourceHeadingOwnsPose();
         RoomStoryWire.Ticket first=ticket(1,1,15),changed=ticket(2,2,15);
         RoomHostHumanKinematics host=new RoomHostHumanKinematics();

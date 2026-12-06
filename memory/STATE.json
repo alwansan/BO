@@ -1,4 +1,27 @@
 {
+  "work68ChatOriginalFeetReceiveClock": {
+    "date": "2026-12-06",
+    "base": "f8f6417b8bc5acc3bb5b35cdb30ec919916e0449",
+    "previousValidation": {
+      "all": "success",
+      "realTls": 47594901164,
+      "job": 145909486460,
+      "markers": [
+        "HOST_ORIGINAL_POSE_HEADING_PASS",
+        "THREE_GUEST_SOURCE_HEADINGS_PASS"
+      ],
+      "androidSource": 47594901122,
+      "androidPlatform": 47594901126,
+      "preflight": 47594901129,
+      "udp": 47594901189
+    },
+    "finding": "RoomTls stamps latestEyeAt at validated receipt and filters at nominal 300ms. TrustedEye omitted that timestamp and RoomSession passed a later common game-thread poll timestamp to reconcileOriginalGuestFeet. Two authenticated source receipts 20ms apart could get a 200ms movement budget after a delayed drain; the reverse could under-budget movement. Source inspection, no measured phone fault. Last retained placeholder pose with a newer world tick still does not prove a fresh source.",
+    "change": "Use host System.nanoTime at validated receive; retain immutable receipt in TrustedEye, keep nominal 300ms window (nanosecond precision), and pass receipt to per-slot kinematics. Keep sequence/ticket/reset, 12cm + 600cm/s clamp, 100ms first-sample and 300ms gap cap, input flags, placeholders and presentation protocol unchanged. No V13 wire/JNI/READY/COMMIT/physical readiness or engine changes. Host receipt time is not guest simulation time, no exact motion or source-freshness guarantee.",
+    "test": "Deterministic per-slot synthetic reconciliation: 20ms => 24cm, 200ms => 132cm; distinct slots, replay and earlier clock rejected, later correct sample accepted. Existing real-TLS test checks per-sample receive timestamp bounded by send and read, same sequence immutable when reread and second sequence has new receipt. Expected HOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS and ORIGINAL_EYE_RECEIVE_CLOCK_PASS; not run locally.",
+    "workflowAudit": "No workflow diff since 6e8f985; private engine/APK manual, encrypted visual lab push only on its own workflow file. Normal source/TLS push CI only. No private run, assets, keys, or lab branch.",
+    "sharedGameplayVerified": false,
+    "next": "Verify new CI and literal receive-clock markers; correct concrete failures only. Then independent gap toward actual original actor or story progression; do not infer physical gameplay or new source freshness from a retained world tick."
+  },
   "work68ChatOriginalSourceHeading": {
     "date": "2026-12-06",
     "base": "08095c84361d7f8a09e6d480b8377850aa0f3312",
