@@ -1,3 +1,13 @@
+## Chat Work68 — حفظ عمر لقطة NPC منذ أول جزء مستلم، 2026-12-06
+
+على `52cee3bdf76685a30b9d4fb9b2fea410bd45f9f0` CI 5/5: TLS47650364267/job146084763540 أثبت COMMITTED_MISSION_JOIN_PRESERVES_ROSTER_TLS_PASS وFRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47650364232 وAndroid source47650364199 وpreflight47650364256 وUDP47650364071 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة عن حفظ continuation لدى المضيف وعن نقل الميزانية عبر JNI: RoomTls.java:1494–1503 كان يعين lastNpcAt عند الجزء الأخير من tick ذي جزأين؛ تأخير الجزء الثاني قد يجعل الجزء الأول القديم يظهر حديثاً للقراءة. لا عطل هاتف مقاس. تحت lifecycle نفسه أضيف NpcAssembly يحفظ ساعة استقبال الجزء الأول ويعيدها مع القيمة المكتملة؛ part0 مكرر/أقدم من pending لا يجددها. single part يحتفظ بساعة وصوله. تستمر مصادقة ticket وتقدم lastNpcTick والتحقق من شكل الزوج، لكن القراءة الحالية ترفض العمر >350ms منذ الأول، دون تمديد JNI. clear في مسارات PREPARE/ABORT/roster/close الأربعة. لا ضمان عمر المصدر قبل أول استقبال، ولا تغيير wire/حد350ms/READY/COMMIT أو AI/engine apply.
+
+اختبار حتمي في RoomNpcWorldTlsTest على نفس المساعد الإنتاجي: 32 قيمة وduplicate، باقي5/0/expired عند 345/350/351ms، زوج متأخر، clear ثم remainder، ثم لقطة24 بقيمة350ms. فحص staging يثبت المستدعي والقفل والطابع الزمني ومسارات المسح. العلامة NPC_FIRST_PART_RECEIVE_BUDGET_PASS متوقعة؛ لم يُشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — حماية المهمة الملتزم بها من انضمام جديد غير متزامن، 2026-12-06
 
 على `2ac2ed7a59d6dd6ae38e8313037bc6a2bc83104a` CI 5/5: TLS47648566095/job146079125973 أثبت FRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS وFOUR_HUMAN_FIRST_STAGE_START_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47648566100 وAndroid source47648566139 وpreflight47648566154 وUDP47648566164 ناجحة. لا إعادة يدوية.

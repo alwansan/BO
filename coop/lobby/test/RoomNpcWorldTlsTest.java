@@ -41,6 +41,36 @@ public final class RoomNpcWorldTlsTest {
   ok(RoomStoryWire.parse(next(in,RoomWire.STORY_COMMIT)).same(t));
   return t;
  }
+ // Use the production reader's assembly with an explicit local monotonic
+ // clock. No sleep, scheduling assumptions or game-engine evidence.
+ private static void firstPartReceiveBudget(RoomStoryWire.Ticket t)throws Exception{
+  ArrayList<RoomNpcWorldWire.Npc> npcs=new ArrayList<>();
+  for(int i=0;i<32;i++)npcs.add(new RoomNpcWorldWire.Npc(i,i,0,0,7000,0));
+  List<RoomNpcWorldWire.Chunk> pair=RoomNpcWorldWire.split(t,1,npcs);
+  RoomTls.Client.NpcAssembly assembly=new RoomTls.Client.NpcAssembly();
+  ok(assembly.accept(pair.get(0),1000)==null);
+  ok(assembly.accept(pair.get(0),1300)==null); // duplicate does not renew
+  RoomTls.Client.NpcCompletion completed=assembly.accept(pair.get(1),1345);
+  ok(completed!=null&&completed.world.matches(t)&&completed.world.npcs.size()==32);
+  ok(completed.firstReceivedAtMs==1000);
+  ok(RoomTls.Client.npcRemainingMs(completed.firstReceivedAtMs,1345)==5);
+  ok(RoomTls.Client.npcRemainingMs(completed.firstReceivedAtMs,1350)==0);
+  ok(RoomTls.Client.npcRemainingMs(completed.firstReceivedAtMs,1351)==-1);
+  pair=RoomNpcWorldWire.split(t,2,npcs);
+  ok(assembly.accept(pair.get(0),2000)==null);
+  completed=assembly.accept(pair.get(1),2351);
+  ok(completed!=null&&completed.world.tick==2&&
+     RoomTls.Client.npcRemainingMs(completed.firstReceivedAtMs,2351)==-1);
+  pair=RoomNpcWorldWire.split(t,3,npcs);
+  ok(assembly.accept(pair.get(0),3000)==null);
+  assembly.clear();
+  ok(assembly.accept(pair.get(1),3010)==null); // ABORT/PREPARE clear seam
+  List<RoomNpcWorldWire.Chunk> single=RoomNpcWorldWire.split(t,4,npcs.subList(0,24));
+  completed=assembly.accept(single.get(0),4000);
+  ok(completed!=null&&completed.world.tick==4&&completed.world.npcs.size()==24);
+  ok(RoomTls.Client.npcRemainingMs(completed.firstReceivedAtMs,4000)==350);
+  System.out.println("NPC_FIRST_PART_RECEIVE_BUDGET_PASS first-part age, duplicate, expiration, clear and single chunk; synthetic only");
+ }
  private static void interleavedPair(SSLContext server,SSLContext client)throws Exception{
   InetAddress loop=InetAddress.getByName("127.0.0.1");
   try(RoomTls.Server host=RoomTls.Server.start(server,loop,0,"Host","NPC continuation");
@@ -51,6 +81,7 @@ public final class RoomNpcWorldTlsTest {
    RoomWire.write(out,RoomWire.join(new RoomWire.Join("NPC fixture",new byte[16])));
    ok(next(in,RoomWire.ACCEPT).type==RoomWire.ACCEPT);
    RoomStoryWire.Ticket t=commit(host,in,out,0,1,21);
+   firstPartReceiveBudget(t);
    ArrayList<RoomNpcWorldWire.Npc> first=new ArrayList<>();
    for(int i=0;i<32;i++)first.add(new RoomNpcWorldWire.Npc(i,i*17,0,-i,7000-i,0));
    List<RoomNpcWorldWire.Npc> replacement=Collections.singletonList(

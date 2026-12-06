@@ -912,7 +912,7 @@ public final class RoomTls {
         private boolean objectiveSourceRevoked;
         private long objectiveReceivingSequence,objectiveSnapshotAtNs;
         private static final long OBJECTIVE_TTL_NS=3000000000L;
-        private RoomNpcWorldWire.Chunk pendingNpc;
+        private final NpcAssembly npcAssembly=new NpcAssembly();
         private int lastNpcTick,lastObjectEventSequence,lastObjectEventTick;
         // FIFO, not latest-only. Overflow rejects the peer rather than
         // dropping a destruction event in a locally eligible scene.
@@ -1146,6 +1146,37 @@ public final class RoomTls {
         static int npcRemainingMs(long received,long at){
             return worldRemainingMs(received,at);
         }
+        // Reader-owned assembly, guarded by lifecycle. Both chunks belong to
+        // one source tick: the continuation cannot renew its receive budget.
+        static final class NpcCompletion {
+            final RoomNpcWorldWire.World world;
+            final long firstReceivedAtMs;
+            NpcCompletion(RoomNpcWorldWire.World world,long firstReceivedAtMs){
+                this.world=world;this.firstReceivedAtMs=firstReceivedAtMs;
+            }
+        }
+        static final class NpcAssembly {
+            private RoomNpcWorldWire.Chunk pending;
+            private long firstAtMs;
+            void clear(){pending=null;firstAtMs=0;}
+            NpcCompletion accept(RoomNpcWorldWire.Chunk part,long at)throws IOException{
+                if(part.part==0){
+                    // A repeated/older first part must not restart the clock.
+                    if(pending!=null&&part.tick<=pending.tick)return null;
+                    if(part.parts==1){
+                        clear();
+                        return new NpcCompletion(RoomNpcWorldWire.complete(part,null),at);
+                    }
+                    pending=part;firstAtMs=at;return null;
+                }
+                if(pending==null||pending.tick!=part.tick||pending.parts!=2){
+                    clear();return null;
+                }
+                NpcCompletion completed=new NpcCompletion(
+                    RoomNpcWorldWire.complete(pending,part),firstAtMs);
+                clear();return completed;
+            }
+        }
         NpcReceived npcReceived(RoomStoryWire.Ticket expected){
             synchronized(lifecycle){
                 int remaining=npcRemainingMs(lastNpcAt,now());
@@ -1351,7 +1382,7 @@ public final class RoomTls {
                                 lastQueuedInputSequence=0;inputFrames.clear();firstHumanInputSent.set(false);
                                 lastQueuedEyeSequence=0;cameraFrames.clear();firstCameraEyeSent.set(false);
                                 worldSnapshot=null;lastWorldSnapshotTick=0;lastWorldSnapshotAt=0;
-                                npcWorld=null;pendingNpc=null;lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
+                                npcWorld=null;npcAssembly.clear();lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
                                 objectSourceRevoked=false;
                                 clearObjectivesLocked();objectiveSourceRevoked=false;
                                 record("STORY_GUEST_PREPARED");
@@ -1377,7 +1408,7 @@ public final class RoomTls {
                                 lastQueuedInputSequence=0;inputFrames.clear();firstHumanInputSent.set(false);
                                 lastQueuedEyeSequence=0;cameraFrames.clear();firstCameraEyeSent.set(false);
                                 worldSnapshot=null;lastWorldSnapshotTick=0;lastWorldSnapshotAt=0;
-                                npcWorld=null;pendingNpc=null;lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
+                                npcWorld=null;npcAssembly.clear();lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
                                 clearObjectivesLocked();
                                 record("STORY_GUEST_ABORTED");
                             }
@@ -1490,17 +1521,10 @@ public final class RoomTls {
                                !part.matches(story))
                                 throw new IOException("Untrusted original host NPC source");
                             if(part.tick<=lastNpcTick)continue;
-                            if(part.part==0){
-                                pendingNpc=part;
-                                if(part.parts==1){
-                                    npcWorld=RoomNpcWorldWire.complete(part,null);
-                                    lastNpcTick=part.tick;lastNpcAt=now();pendingNpc=null;
-                                }
-                            }else{
-                                if(pendingNpc==null||pendingNpc.tick!=part.tick||
-                                   pendingNpc.parts!=2){pendingNpc=null;continue;}
-                                npcWorld=RoomNpcWorldWire.complete(pendingNpc,part);
-                                lastNpcTick=part.tick;lastNpcAt=now();pendingNpc=null;
+                            NpcCompletion completed=npcAssembly.accept(part,now());
+                            if(completed!=null){
+                                npcWorld=completed.world;lastNpcTick=completed.world.tick;
+                                lastNpcAt=completed.firstReceivedAtMs;
                             }
                         }
                         continue;
@@ -1516,7 +1540,7 @@ public final class RoomTls {
                             lastQueuedInputSequence=0;inputFrames.clear();firstHumanInputSent.set(false);
                                 lastQueuedEyeSequence=0;cameraFrames.clear();firstCameraEyeSent.set(false);
                                 worldSnapshot=null;lastWorldSnapshotTick=0;lastWorldSnapshotAt=0;
-                                npcWorld=null;pendingNpc=null;lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
+                                npcWorld=null;npcAssembly.clear();lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
                             clearObjectivesLocked();
                             record("STORY_GUEST_ROSTER_INVALIDATED");
                         }
@@ -1532,7 +1556,7 @@ public final class RoomTls {
                 lastQueuedInputSequence=0;inputFrames.clear();firstHumanInputSent.set(false);
                                 lastQueuedEyeSequence=0;cameraFrames.clear();firstCameraEyeSent.set(false);
                                 worldSnapshot=null;lastWorldSnapshotTick=0;lastWorldSnapshotAt=0;
-                                npcWorld=null;pendingNpc=null;lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
+                                npcWorld=null;npcAssembly.clear();lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
                 clearObjectivesLocked();
             }
             readyWriter.shutdownNow();

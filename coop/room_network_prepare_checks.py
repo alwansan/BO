@@ -415,6 +415,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('npcWorld(RoomStoryWire.Ticket expected){\n            NpcReceived value=npcReceived(expected);',tls)
             self.assertIn('npcReceived(RoomStoryWire.Ticket expected){\n            synchronized(lifecycle){\n                int remaining=npcRemainingMs(lastNpcAt,now());',tls)
             self.assertIn('currentCanonicalTicketLocked(expected)&&npcWorld!=null&&\n                    npcWorld.matches(expected)&&remaining>=0?\n                    new NpcReceived(npcWorld,remaining):null;',tls)
+            npc_reader=tls.split('if(packet.type==RoomWire.NPC_WORLD){',1)[1].split('if(packet.type!=RoomWire.ROSTER)',1)[0]
+            self.assertIn('synchronized(lifecycle){',npc_reader)
+            self.assertLess(npc_reader.index('if(part.tick<=lastNpcTick)continue;'),npc_reader.index('npcAssembly.accept(part,now())'))
+            self.assertIn('lastNpcAt=completed.firstReceivedAtMs;',npc_reader)
+            self.assertIn('if(pending!=null&&part.tick<=pending.tick)return null;',tls)
+            self.assertEqual(tls.count('npcWorld=null;npcAssembly.clear();lastNpcTick=0;lastNpcAt=0;'),4)
             self.assertIn("RoomTls.Client.WorldReceived received=client.worldReceived(before);",staging)
             self.assertIn("RoomGuestHostWorldSource.pack(before,received.world,roster)",staging)
             self.assertIn("timed[timed.length-1]=received.remainingMs;",staging)

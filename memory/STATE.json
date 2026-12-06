@@ -1,4 +1,26 @@
 {
+  "work68ChatNpcFirstPartReceiveBudget": {
+    "date": "2026-12-06",
+    "base": "52cee3bdf76685a30b9d4fb9b2fea410bd45f9f0",
+    "validation": {
+      "success": 5,
+      "tls": 47650364267,
+      "tlsJob": 146084763540,
+      "android": 47650364232,
+      "androidSource": 47650364199,
+      "preflight": 47650364256,
+      "udp": 47650364071,
+      "markers": [
+        "COMMITTED_MISSION_JOIN_PRESERVES_ROSTER_TLS_PASS",
+        "FRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Preserve the original first local receive time of two-part NPC snapshots through assembly and existing Java/JNI receive budget; duplicate first part cannot renew; clear pending assembly on all existing ticket resets. No wire or engine change.",
+    "test": "NPC_FIRST_PART_RECEIVE_BUDGET_PASS expected: deterministic production assembler with first-part timestamp, duplicate, 345/350/351ms, reset and single part; not locally run.",
+    "next": "Verify new CI and marker; independent ordinary interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatCommittedMissionAdmission": {
     "date": "2026-12-06",
     "base": "2ac2ed7a59d6dd6ae38e8313037bc6a2bc83104a",
