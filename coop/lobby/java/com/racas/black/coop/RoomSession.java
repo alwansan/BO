@@ -1340,6 +1340,14 @@ public final class RoomSession implements AutoCloseable {
             return true;
         }
     }
+    /** Explicit host lobby action, pending ticket only. Never a game reset.
+     * The TLS owner rechecks the exact ticket and COMMIT under its lock. */
+    public boolean cancelPendingStoryFromLobby(RoomStoryWire.Ticket expected){
+        synchronized(lock){
+            return !closed&&phase==Phase.HOSTING&&host!=null&&host.isRunning()&&
+                   expected!=null&&host.cancelPendingStoryIfCurrent(expected);
+        }
+    }
     /** Host scene unload/cancel invalidates its prepared ticket. */
     public boolean cancelStoryFromGameThread(){
         synchronized(lock){

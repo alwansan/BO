@@ -1,3 +1,13 @@
+## Chat Work68 — إلغاء المضيف طلب المرحلة المعلّق دون مغادرة الغرفة، 2026-12-06
+
+على `f2dec81dcde41f2ad976107dd221d4e9605d19de` CI 4/4: Android47658794635/job146111309421 أثبت GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS وINSTRUMENTATION_CODE -1؛ TLS47658794586/job146111308999 أثبت GUEST_READY_DISPLAY_LIFECYCLE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47658794669 وUDP47658794572 ناجحة. خطأ التجميع السابق أُغلق؛ لا إعادة يدوية.
+
+فجوة منتج مستقلة بعد تنبيه الضيف بحاجته لتذكرة جديدة: RoomSession.java:1344 يسمح بالإلغاء من game thread فقط، والواجهة لا تعرض سحب PREPARE. أضيف cancelPendingStoryFromLobby(expected) للمضيف فقط ثم cancelPendingStoryIfCurrent تحت Server.lock، يرفض null/old/COMMITTED ويطلب revision الحالية قبل abortStoryLocked نفسه. لا تغيير للإلغاء الأصلي عند unload. زر المضيف مرتبط بتذكرة معروضة وroster exact عبر hostReadyMask؛ النقر يرسل التذكرة الملتقطة ويعيد التحقق، يخفي بعد نجاح/تبدل ولا يغلق الغرفة. لا إيقاف تحميل محلي جارٍ، لا إعادة تحميل أو reset أو reoffer تلقائي؛ sourceStagePrepare وسياسة READY/COMMIT والحفظ/AI/wire كما كانت. لا حل تلقائي لمهمة ضيف متقاعدة ولا لعب مشترك مثبت. لم نغير بروتوكول الاكتشاف (لا حقل availability مصدق فيه).
+
+SessionTest: host/guest real TLS، رفض stale/null/guest/COMMITTED، إلغاء pending من خيط lobby، roster ثابت، تذكرة تالية وCOMMIT. Android29 dialog المضيف فعلي مع guest TLS وcallbacks اصطناعية؛ زر السحب، الغرفة/slot/revision ثابتة، تذكرة لاحقة COMMIT محمية حتى إن بقي زر قديم قبل poll. HOST_PENDING_STORY_WITHDRAWAL_TLS_PASS وHOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS متوقعتان؛ الثانية إلزامية في runner. لم يشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تصحيح اسم متغير اختبار واجهة READY، 2026-12-06
 
 على `6a738ce9a07be8b06cb9a43111ad64e8559c3a14` CI 3/4: TLS47658024017/job146108891713 أثبت GUEST_READY_DISPLAY_LIFECYCLE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47658024115 وUDP47658024018 ناجحة. Android47658024028/job146108891812 فشل في javac: PlatformInstrumentation.java:550 variable waiting is already defined in method onStart()، تعريف roster سابق L354؛ لم يصل للاختبار التنفيذي. لا إعادة يدوية للفحوص المحسومة.

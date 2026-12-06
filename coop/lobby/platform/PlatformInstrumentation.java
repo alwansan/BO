@@ -621,6 +621,63 @@ public final class PlatformInstrumentation extends Instrumentation {
             int scansAfter=RoomDiagnostics.read().split(" SCAN_STARTED\\n",-1).length;
             check(scansAfter==scansBefore);
             check(RoomAppRooms.obtain().snapshot().phase==RoomSession.Phase.HOSTING);
+            // Actual host overlay: withdraw only the exact pending story.
+            // A separate local TLS guest stays connected; engine is synthetic.
+            RoomSession withdrawHost=RoomAppRooms.obtain();
+            try(RoomSession withdrawGuest=RoomSession.create()){
+                withdrawGuest.joinAutomatic("127.0.0.1:"+withdrawHost.snapshot().port,"Withdrawal guest");
+                long withdrawUntil=System.nanoTime()+7_000_000_000L;
+                while(withdrawGuest.snapshot().phase!=RoomSession.Phase.JOINED||
+                      withdrawHost.snapshot().roster.players.size()!=2){
+                    check(System.nanoTime()<withdrawUntil);Thread.sleep(20);
+                }
+                check(withdrawHost.bindStoryGameThread()&&withdrawGuest.bindStoryGameThread());
+                RoomStoryWire.Ticket pendingWithdrawal=withdrawHost.prepareStoryFromGameThread(1,2,71);
+                withdrawUntil=System.nanoTime()+7_000_000_000L;
+                while(!pendingWithdrawal.same(withdrawGuest.storyStatus().ticket)){
+                    check(System.nanoTime()<withdrawUntil);Thread.sleep(20);
+                }
+                int withdrawSelf=withdrawGuest.snapshot().roster.self;
+                long withdrawRevision=withdrawHost.snapshot().roster.revision;
+                java.util.concurrent.atomic.AtomicBoolean clickedWithdraw=new java.util.concurrent.atomic.AtomicBoolean();
+                while(!clickedWithdraw.get()){
+                    check(System.nanoTime()<withdrawUntil);
+                    runOnMainSync(()->clickedWithdraw.set(RoomOverlay.cancelPendingStageForTest()));
+                    if(!clickedWithdraw.get())Thread.sleep(50);
+                }
+                while(withdrawGuest.storyStatus().ticket!=null){
+                    check(System.nanoTime()<withdrawUntil);Thread.sleep(20);
+                }
+                check(withdrawHost.storyStatus().ticket==null&&
+                    withdrawHost.snapshot().roster.revision==withdrawRevision&&
+                    withdrawGuest.snapshot().phase==RoomSession.Phase.JOINED&&
+                    withdrawGuest.snapshot().roster.self==withdrawSelf);
+                runOnMainSync(()->{
+                    check(RoomOverlay.isShowingForTest());
+                    check(!RoomOverlay.cancelPendingStageForTest());
+                });
+                RoomStoryWire.Ticket protectedWithdrawal=withdrawHost.prepareStoryFromGameThread(1,3,72);
+                withdrawUntil=System.nanoTime()+7_000_000_000L;
+                while(!protectedWithdrawal.same(withdrawGuest.storyStatus().ticket)){
+                    check(System.nanoTime()<withdrawUntil);Thread.sleep(20);
+                }
+                check(!withdrawHost.cancelPendingStoryFromLobby(pendingWithdrawal));
+                check(!withdrawHost.reportSceneLoadedFromGameThread(1,3,72));
+                check(withdrawGuest.reportSceneLoadedFromGameThread(1,3,72));
+                while(!withdrawHost.storyStatus().committed||!withdrawGuest.storyStatus().committed){
+                    check(System.nanoTime()<withdrawUntil);Thread.sleep(20);
+                }
+                check(!withdrawHost.cancelPendingStoryFromLobby(protectedWithdrawal));
+                // Even if the old pending button has not yet repolled,
+                // the click's exact TLS guard cannot cancel this COMMIT.
+                runOnMainSync(()->RoomOverlay.cancelPendingStageForTest());
+                check(withdrawHost.storyStatus().committed&&withdrawGuest.storyStatus().committed);
+                Thread.sleep(450);
+                runOnMainSync(()->{
+                    check(RoomOverlay.isShowingForTest());
+                    check(!RoomOverlay.cancelPendingStageForTest());
+                });
+            }
             waitForIdleSync();
             sendKeyDownUpSync(KeyEvent.KEYCODE_BACK);
             waitForIdleSync();
@@ -630,7 +687,7 @@ public final class PlatformInstrumentation extends Instrumentation {
             while(Thread.getAllStackTraces().keySet().stream().anyMatch(t->t.isAlive()&&t.getName().startsWith("bo-room-"))){
                 if(System.nanoTime()>deadline)throw new AssertionError("Room threads survived close");Thread.sleep(10);
             }
-             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears; GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS distinct local source label during room COMMIT and new PREPARE; GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS observed stage differs from target, matching observation clears hint without READY; GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS pending queued/retired hints and disabled reload action, same room; synthetic only;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
+             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears; GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS distinct local source label during room COMMIT and new PREPARE; GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS observed stage differs from target, matching observation clears hint without READY; GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS pending queued/retired hints and disabled reload action, same room; synthetic only; HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS actual host dialog, room retained, committed ticket protected; synthetic only;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             android.util.Log.e("BlackTlsPlatform","Platform test failed",failure);

@@ -597,6 +597,15 @@ public final class RoomTls {
                 abortStoryLocked();return true;
             }
         }
+        // An explicit lobby withdrawal is narrower than engine unload.
+        // Test exact identity and pending state atomically with COMMIT.
+        boolean cancelPendingStoryIfCurrent(RoomStoryWire.Ticket exact){
+            synchronized(lock){
+                if(closed||story==null||storyCommitted||exact==null||
+                   !story.same(exact)||revision!=story.rosterRevision)return false;
+                abortStoryLocked();return true;
+            }
+        }
         /** Engine callback only, AFTER local host stage is actually loaded. */
         public boolean hostSceneLoaded(int mission,int stage,int epoch)throws IOException{
             synchronized(lock){

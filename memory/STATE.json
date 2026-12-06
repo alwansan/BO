@@ -1,4 +1,26 @@
 {
+  "work68ChatHostPendingStoryWithdrawal": {
+    "date": "2026-12-06",
+    "base": "f2dec81dcde41f2ad976107dd221d4e9605d19de",
+    "validation": {
+      "success": 4,
+      "android": 47658794635,
+      "androidJob": 146111309421,
+      "tls": 47658794586,
+      "tlsJob": 146111308999,
+      "preflight": 47658794669,
+      "udp": 47658794572,
+      "markers": [
+        "GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS",
+        "GUEST_READY_DISPLAY_LIFECYCLE_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Host-only explicit lobby withdrawal of exact PENDING story under TLS roster lock, committed/stale/guest refused. Host overlay displays action for exact roster and captured ticket, keeps dialog and room; no game reset, no automatic reoffer or native reload, existing source stage gate unchanged.",
+    "test": "HOST_PENDING_STORY_WITHDRAWAL_TLS_PASS and HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS expected; session real TLS and actual host Android dialog with synthetic stage callbacks. No local execution.",
+    "next": "Verify CI and markers then choose independent ordinary interaction/story gap. No phone microtest.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestLaterMissionReadyDisplayCompileFix": {
     "date": "2026-12-06",
     "base": "6a738ce9a07be8b06cb9a43111ad64e8559c3a14",

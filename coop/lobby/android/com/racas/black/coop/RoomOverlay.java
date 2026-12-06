@@ -47,9 +47,9 @@ public final class RoomOverlay {
     private LinearLayout hostPanel,joinPanel,results,manualPanel;
     private EditText hostName,roomName,guestName,ip;
     private TextView status,scanStatus,notice;
-    private Button twoPhoneStart,continueMission;
+    private Button twoPhoneStart,continueMission,cancelPendingStage;
     private TextView missionTarget;
-    private RoomStoryWire.Ticket displayedLaterMission;
+    private RoomStoryWire.Ticket displayedLaterMission,displayedPendingCancellation;
     private boolean closed;
     private int tab;
     private String lastPhase="";
@@ -64,6 +64,7 @@ public final class RoomOverlay {
             String phase=state.phase.name();
             if(!phase.equals(lastPhase)){lastPhase=phase;RoomDiagnostics.event("ROOM_"+phase);}
             updateLaterMission(state,story);
+            updatePendingCancellation(state,story);
             // A signed HOST first-stage PREPARE already reached this guest.
             // Dismiss only the overlay, NEVER stop the shared TLS room.
             // The ORIGINAL BLACK frontend remains responsible for stage load.
@@ -161,6 +162,30 @@ public final class RoomOverlay {
         // TLS session, select a locked mission, call a loader or send READY.
         dialog.dismiss();
     }
+    // Display eligibility only. The session/TLS owner decides the action.
+    static RoomStoryWire.Ticket pendingCancellationTarget(RoomSession.Status state,
+            RoomSession.StoryStatus story){
+        return !story.committed&&hostReadyMask(state,story)>=0?story.ticket:null;
+    }
+    private void updatePendingCancellation(RoomSession.Status state,RoomSession.StoryStatus story){
+        displayedPendingCancellation=pendingCancellationTarget(state,story);
+        boolean visible=displayedPendingCancellation!=null;
+        cancelPendingStage.setVisibility(visible?View.VISIBLE:View.GONE);
+        cancelPendingStage.setEnabled(visible);
+        if(visible)cancelPendingStage.setText("إلغاء طلب المرحلة المعلّق — "+
+            displayedPendingCancellation.mission+" / "+displayedPendingCancellation.stage);
+    }
+    private void cancelDisplayedPendingStage(){
+        RoomStoryWire.Ticket expected=displayedPendingCancellation;
+        if(expected==null||!session.cancelPendingStoryFromLobby(expected)){
+            updatePendingCancellation(session.snapshot(),session.storyStatus());
+            notice.setText("تغيّر طلب المرحلة أو اكتمل تأكيده؛ لم يُلغَ.");
+            return;
+        }
+        updatePendingCancellation(session.snapshot(),session.storyStatus());
+        RoomDiagnostics.event("ROOM_PENDING_STORY_CANCELLED_FROM_LOBBY");
+        notice.setText("أُلغي طلب المرحلة فقط. الغرفة باقية؛ لا يوقف هذا التحميل المحلي أو يعيد تشغيل المهمة. تابع عبر اللعبة الأصلية.");
+    }
     public static void show(Activity activity,int action){
         if(action!=-102&&action!=-103)return;
         if(active!=null&&!active.closed&&active.activity==activity){
@@ -201,6 +226,10 @@ public final class RoomOverlay {
     static boolean continueLaterMissionForTest(){
         return active!=null&&active.continueMission.isEnabled()&&
             active.continueMission.getVisibility()==View.VISIBLE&&active.continueMission.performClick();
+    }
+    static boolean cancelPendingStageForTest(){
+        return active!=null&&active.cancelPendingStage.isEnabled()&&
+            active.cancelPendingStage.getVisibility()==View.VISIBLE&&active.cancelPendingStage.performClick();
     }
     private RoomOverlay(Activity context){
         activity=context;RoomAppRooms.attach(context);session=RoomAppRooms.obtain();
@@ -263,6 +292,10 @@ public final class RoomOverlay {
             this::startTwoPhoneFirstStage);
         twoPhoneStart.setTag("room_story_start_first_room");
         twoPhoneStart.setEnabled(false);
+        cancelPendingStage=button(statusPanel,"إلغاء طلب المرحلة المعلّق",this::cancelDisplayedPendingStage);
+        cancelPendingStage.setTag("room_story_cancel_pending");
+        cancelPendingStage.setVisibility(View.GONE);
+        cancelPendingStage.setEnabled(false);
         missionTarget=label(statusPanel,"",13,FG);
         missionTarget.setVisibility(View.GONE);
         continueMission=button(statusPanel,"متابعة المهمة المطلوبة في اللعبة",this::continueLaterMission);

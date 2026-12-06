@@ -102,6 +102,9 @@ public final class SessionTest {
                      guestEvents.contains("STORY_GUEST_READY_SENT")&&
                      guestEvents.contains("STORY_GUEST_COMMITTED"));
             check(!remote.reportSceneLoadedFromGameThread(0,0,17)); // no duplicate READY
+            check(!owner.cancelPendingStoryFromLobby(first)); // COMMIT protected
+            check(!remote.cancelPendingStoryFromLobby(first)); // never guest
+            check(owner.storyStatus().committed&&remote.storyStatus().committed);
             check(owner.cancelStoryFromGameThread());
             until(()->remote.storyStatus().ticket==null);
             until(()->hostEvents.contains("STORY_HOST_ABORTED")&&
@@ -109,9 +112,29 @@ public final class SessionTest {
             check(!remote.storyStatus().committed);
             RoomStoryWire.Ticket second=owner.prepareStoryFromGameThread(1,0,18);
             check(second.token!=first.token);
-            until(()->remote.storyStatus().ticket!=null);
-            check(owner.cancelStoryFromGameThread());
+            until(()->second.same(remote.storyStatus().ticket));
+            final RoomWire.State beforeWithdraw=owner.snapshot().roster;
+            check(!owner.cancelPendingStoryFromLobby(first)); // stale UI
+            check(!owner.cancelPendingStoryFromLobby(null));
+            check(!remote.cancelPendingStoryFromLobby(second));
+            check(second.same(owner.storyStatus().ticket));
+            java.util.concurrent.atomic.AtomicBoolean withdrew=new java.util.concurrent.atomic.AtomicBoolean();
+            Thread lobby=new Thread(()->withdrew.set(owner.cancelPendingStoryFromLobby(second)));
+            lobby.start();lobby.join();
+            check(withdrew.get());
             until(()->remote.storyStatus().ticket==null);
+            check(owner.storyStatus().ticket==null&&!owner.cancelPendingStoryFromLobby(second));
+            check(owner.snapshot().roster.revision==beforeWithdraw.revision&&
+                owner.snapshot().roster.players.size()==2&&remote.snapshot().phase==RoomSession.Phase.JOINED);
+            RoomStoryWire.Ticket afterWithdraw=owner.prepareStoryFromGameThread(1,1,19);
+            until(()->afterWithdraw.same(remote.storyStatus().ticket));
+            check(!owner.cancelPendingStoryFromLobby(second));
+            check(afterWithdraw.same(owner.storyStatus().ticket));
+            check(!owner.reportSceneLoadedFromGameThread(1,1,19));
+            check(remote.reportSceneLoadedFromGameThread(1,1,19));
+            until(()->owner.storyStatus().committed&&remote.storyStatus().committed);
+            check(!owner.cancelPendingStoryFromLobby(afterWithdraw));
+            System.out.println("HOST_PENDING_STORY_WITHDRAWAL_TLS_PASS exact pending only, guest/stale/committed refused, room retained and new stage commits; synthetic only");
             remote.stop();
             check(!remote.bindStoryGameThread());
             check(!remote.reportSceneLoadedFromGameThread(1,0,18));
