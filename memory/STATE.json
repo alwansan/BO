@@ -1,4 +1,26 @@
 {
+  "work68ChatHostWorldControlSelection": {
+    "date": "2026-12-06",
+    "base": "a0a2213685f33c7b409268b9b48fd2dae84f35b6",
+    "validation": {
+      "success": 5,
+      "tls": 47652926071,
+      "tlsJob": 146092795066,
+      "android": 47652926084,
+      "androidSource": 47652926128,
+      "preflight": 47652926103,
+      "udp": 47652926236,
+      "markers": [
+        "ORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS",
+        "FOUR_HUMAN_FIRST_STAGE_START_TLS_PASS"
+      ]
+    },
+    "change": "Keep an unselected host human-world latest value when a control arrives before writer selection. Select under existing Server.lock and current COMMIT, control priority, latest-only conflation and existing retirement preserved. Already selected writes are not revoked.",
+    "test": "HOST_WORLD_CONTROL_SELECTION_PASS expected: deterministic actual selection helper, pending control and newer value, idle selection, clear on story retirement. Source preflight checks actual writer; no local execution.",
+    "next": "Verify new CI and marker; independent ordinary interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalGuestExactReadyAdmission": {
     "date": "2026-12-06",
     "base": "7308b5de35afac9ac9c2f35c7e2eb306b27467de",

@@ -49,6 +49,34 @@ public final class RoomStoryTlsTest {
         ok(queue.poll()==roster&&queue.poll()==prepare&&queue.poll()==pong&&queue.isEmpty());
         System.out.println("HOST_CONTROL_HEARTBEAT_RESERVATION_PASS PONG cannot steal reserved PREPARE capacity; FIFO and full-queue rejection retained; synthetic only");
     }
+    // Actual writer selection helper with bounded, independent control and
+    // latest-value lanes. A pending control must not destroy an unsent pose.
+    private static void worldSelectionRespectsControl()throws Exception{
+        Object monitor=new Object();
+        java.util.concurrent.ArrayBlockingQueue<byte[]> control=
+            new java.util.concurrent.ArrayBlockingQueue<>(8);
+        java.util.concurrent.atomic.AtomicReference<byte[]> latest=
+            new java.util.concurrent.atomic.AtomicReference<>();
+        byte[] world1={1},world2={2},world3={3},pong=RoomWire.pulse(RoomWire.PONG,1);
+        synchronized(monitor){
+            latest.set(world1);
+            ok(RoomTls.offerHostHeartbeat(monitor,control,pong));
+            ok(RoomTls.takeHostWorldFrame(monitor,control,latest)==null&&latest.get()==world1);
+            // Conflation still applies while a control is pending.
+            latest.set(world2);
+            ok(RoomTls.takeHostWorldFrame(monitor,control,latest)==null&&latest.get()==world2);
+        }
+        ok(control.poll()==pong);
+        ok(RoomTls.takeHostWorldFrame(monitor,control,latest)==world2&&latest.get()==null);
+        ok(RoomTls.takeHostWorldFrame(monitor,control,latest)==null);
+        synchronized(monitor){
+            latest.set(world3);
+            ok(RoomTls.offerHostHeartbeat(monitor,control,pong));
+            latest.set(null); // existing story retirement clears the lane
+        }
+        ok(control.poll()==pong&&RoomTls.takeHostWorldFrame(monitor,control,latest)==null);
+        System.out.println("HOST_WORLD_CONTROL_SELECTION_PASS pending control retains latest unsent value, conflation and retirement; synthetic only");
+    }
     // Explicit deterministic time and scope cases; no sleeps or game state.
     private static void retiredIngressContract()throws Exception{
         RoomTls.RetiredPeerIngress peer=new RoomTls.RetiredPeerIngress();
@@ -316,6 +344,7 @@ public final class RoomStoryTlsTest {
         SSLContext guestContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(identity));
         InetAddress loop=InetAddress.getByName("127.0.0.1");
         heartbeatRespectsControlReservation();
+        worldSelectionRespectsControl();
         retiredIngressContract();
         firstStageRosterAdmission(hostContext,guestContext,loop);
         committedMissionAdmission(hostContext,guestContext,loop);

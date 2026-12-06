@@ -1,3 +1,13 @@
+## Chat Work68 — حفظ لقطة البشر غير المختارة عند أولوية التحكم، 2026-12-06
+
+على `a0a2213685f33c7b409268b9b48fd2dae84f35b6` CI 5/5: TLS47652926071/job146092795066 أثبت ORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS وFOUR_HUMAN_FIRST_STAGE_START_TLS_PASS؛ Android TLS47652926084 وAndroid source47652926128 وpreflight47652926103 وUDP47652926236 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة عن عمر NPC وعن تناوب guest motion: RoomTls.java:690–713 كان يأخذ latestWorldFrame قبل Server.lock ثم يسقطه عند ظهور control في الفاصل. قد يخسر الضيف آخر لقطة بشرية مقبولة دون سبب من المشهد؛ لا عطل هاتف مقاس. الآن takeHostWorldFrame تحت monitor نفسه لمنتجي control وworld (PONG أيضاً تحت lock)، لا يأخذ المرجع إلا عند فراغ control وبعد current COMMIT/roster/peer guard؛ parse ومطابقة story قبل الاختيار النهائي وsocket write خارج lock. Control الذي يصل بعد الاختيار له الدورة التالية؛ لا سحب إرسال مختار. يبقى latest-only والسعة وأولوية control وNPC/objective lanes ومسح PREPARE/ABORT وwire وTTL/READY/COMMIT كما كانت. لا ضمان وصول أو عمر المصدر قبل الاستلام أو أجسام/AI أصلية.
+
+اختبار RoomStoryTlsTest حتمي للمساعد الإنتاجي: control موجود يحتفظ باللقطة، نشر أحدث يستبدلها، بعد تفريغ control تُختار الأحدث مرة واحدة، clear يمنع إعادة لقطة متقاعدة. فحص staging يثبت الحارس والمستدعي. HOST_WORLD_CONTROL_SELECTION_PASS متوقعة؛ لم يشغل محلياً. لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — ربط حجز READY الأصلية بالتذكرة الملتقطة، 2026-12-06
 
 على `7308b5de35afac9ac9c2f35c7e2eb306b27467de` CI 5/5: TLS47652080130/job146090201260 أثبت NPC_FIRST_PART_RECEIVE_BUDGET_PASS وNPC_PUBLICATION_BOUNDARY_SEQUENCE_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47652080146 وAndroid source47652080469 وpreflight47652080168 وUDP47652080241 ناجحة. لا إعادة يدوية.

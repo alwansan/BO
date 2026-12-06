@@ -404,6 +404,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('host.prepareStoryForRoster(0,1,epoch,current.revision)',staging)
             self.assertIn('if(!dead.get()&&!offerHostHeartbeat(lock,outbound,data))stop();',tls)
             self.assertIn('synchronized(monitor){return outbound.offer(frame);}',tls)
+            self.assertIn('synchronized(monitor){return outbound.isEmpty()?latest.getAndSet(null):null;}',tls)
+            world_writer=tls.split('owned.writer=thread(()->{',1)[1].split('// A bounded data cycle',1)[0]
+            self.assertIn('synchronized(lock){',world_writer)
+            self.assertLess(world_writer.index('revision!=story.rosterRevision'),world_writer.index('takeHostWorldFrame(lock,owned.outbound,owned.latestWorldFrame)'))
+            self.assertLess(world_writer.index('takeHostWorldFrame(lock,owned.outbound,owned.latestWorldFrame)'),world_writer.index('RoomWire.write(out,frame)'))
+            self.assertNotIn('owned.latestWorldFrame.getAndSet(null)',world_writer)
             self.assertIn('owned.send(RoomWire.pulse(RoomWire.PONG,sequence));',tls)
             roster_admission=tls.split('RoomStoryWire.Ticket prepareStoryForRoster(',1)[1].split('/** Stage unload',1)[0]
             self.assertIn('synchronized(lock){',roster_admission)

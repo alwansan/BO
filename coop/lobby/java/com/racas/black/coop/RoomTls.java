@@ -32,6 +32,13 @@ public final class RoomTls {
                                       byte[] frame){
         synchronized(monitor){return outbound.offer(frame);}
     }
+    // Do not consume an unselected human world publication on behalf of
+    // a pending control. All control offers and world publication use
+    // this monitor; the worker may independently remove control frames.
+    static byte[] takeHostWorldFrame(Object monitor,ArrayBlockingQueue<byte[]> outbound,
+                                     AtomicReference<byte[]> latest){
+        synchronized(monitor){return outbound.isEmpty()?latest.getAndSet(null):null;}
+    }
     private static long now(){return System.nanoTime()/1_000_000L;}
     private static byte[] nonce(){byte[] b=new byte[16];RANDOM.nextBytes(b);return b;}
     // Fixed, non-sensitive event codes ONLY; no peer/user/network/secret data.
@@ -693,17 +700,16 @@ public final class RoomTls {
                             byte[] control=owned.outbound.poll(20,TimeUnit.MILLISECONDS);
                             if(owned.stopRequested)break;
                             if(control!=null){RoomWire.write(out,control);continue;}
-                            byte[] frame=owned.latestWorldFrame.getAndSet(null);
+                            byte[] frame;
+                            synchronized(lock){
+                                if(closed||story==null||!storyCommitted||
+                                   revision!=story.rosterRevision||
+                                   owned.dead.get()||owned.stopRequested)continue;
+                                frame=takeHostWorldFrame(lock,owned.outbound,owned.latestWorldFrame);
+                                if(frame!=null&&!RoomWorldSnapshotWire.parse(
+                                       RoomWire.decode(frame)).matches(story))continue;
+                            }
                             if(frame!=null){
-                                RoomWorldSnapshotWire.Snapshot sample=
-                                    RoomWorldSnapshotWire.parse(RoomWire.decode(frame));
-                                synchronized(lock){
-                                    if(closed||story==null||!storyCommitted||
-                                       revision!=story.rosterRevision||
-                                       !sample.matches(story)||owned.dead.get()||owned.stopRequested||
-                                       !owned.outbound.isEmpty())
-                                        continue;
-                                }
                                 if(owned.stopRequested)break;
                                 RoomWire.write(out,frame);
                             }
