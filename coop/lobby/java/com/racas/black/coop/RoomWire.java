@@ -15,6 +15,9 @@ public final class RoomWire {
         STORY_PREPARE=8, STORY_READY=9, STORY_COMMIT=10, STORY_ABORT=11, HUMAN_INPUT=12, WORLD_SNAPSHOT=13, HUMAN_CAMERA_EYE=14, NPC_WORLD=15, OBJECT_EVENT=16, OBJECTIVE_CHUNK=17;
     // Source eye/feet/yaw is one observation. Reject pre-v13 profiles.
     public static final int MAX_FRAME=512, MAX_PLAYERS=4, VERSION=14, PROFILE=14;
+    // Existing bounded REJECT reason field. Joining a committed mission
+    // requires a future exact-world catch-up protocol, not roster reset.
+    public static final int REJECT_ACTIVE_STORY=4;
     private static final byte[] IMAGE=hex("c5bfed25449c8212d7a976f15246e87ead57713f");
     public static final class Incompatible extends IOException {
         private static final long serialVersionUID=1L;

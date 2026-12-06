@@ -666,18 +666,25 @@ public final class RoomTls {
                 RoomWire.Join request;
                 try{request=RoomWire.parseJoin(RoomWire.decode(RoomWire.read(in)));}
                 catch(RoomWire.Incompatible e){reject(out,2);return;}
+                int rejection=3; // full or exhausted room
                 synchronized(lock){
                     if(closed)return;
                     if(peers.size()<3&&nextId<Integer.MAX_VALUE&&revision<0xffffffffL){
-                        // Any roster revision change invalidates an uncommitted
-                        // barrier; it must not silently start a solo mission.
-                        abortStoryLocked();
-                        peer=new Peer(nextId++,request,socket);peers.put(peer.id,peer);revision++;
-                        // Fresh queue; no network write occurs under the roster lock.
-                        if(!peer.outbound.offer(state(RoomWire.ACCEPT,peer.id,peer.echo)))throw new IOException("Fresh queue full");
+                        // Do not interrupt a committed mission merely to
+                        // admit a new socket. Mid-mission catch-up is not
+                        // implemented; joining between tickets still works.
+                        if(story!=null&&storyCommitted){
+                            rejection=RoomWire.REJECT_ACTIVE_STORY;
+                        }else{
+                            // Preserve existing PREPARE roster-change policy.
+                            abortStoryLocked();
+                            peer=new Peer(nextId++,request,socket);peers.put(peer.id,peer);revision++;
+                            // Fresh queue; no network write occurs under the roster lock.
+                            if(!peer.outbound.offer(state(RoomWire.ACCEPT,peer.id,peer.echo)))throw new IOException("Fresh queue full");
+                        }
                     }
                 }
-                if(peer==null){reject(out,3);return;}
+                if(peer==null){reject(out,rejection);return;}
                 pending.remove(socket);
                 final Peer owned=peer;
                 owned.writer=thread(()->{

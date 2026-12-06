@@ -232,6 +232,58 @@ public final class RoomStoryTlsTest {
         }
         System.out.println("FIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS stale revision and same-count replacement produce no PREPARE; current roster commits; synthetic only");
     }
+    // A real third socket must not retire an existing committed story
+    // just to gain membership. This is NOT mid-mission world catch-up.
+    private static void committedMissionAdmission(SSLContext hostContext,SSLContext guestContext,
+                                                   InetAddress loop)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Mission");
+            RoomTls.Client existing=RoomTls.Client.connect(guestContext,loop,host.port(),"Existing")){
+            RoomStoryWire.Ticket ticket=host.prepareStory(0,1,41);
+            until(()->ticket.same(existing.storyTicket()));
+            ok(!host.hostSceneLoaded(0,1,41));
+            ok(existing.acknowledgeSceneLoaded(0,1,41));
+            until(()->host.storyCommitted()&&existing.storyCommitted());
+            RoomWire.State roster=host.snapshot();
+            final int id=existing.snapshot().self;
+            java.util.List<RoomWorldSnapshotWire.Avatar> poses=java.util.Arrays.asList(
+                new RoomWorldSnapshotWire.Avatar(1,100,200,300,0,0),
+                new RoomWorldSnapshotWire.Avatar(2,175,200,300,0,0));
+            ok(host.offerWorldSnapshot(ticket,1,poses));
+            until(()->{RoomWorldSnapshotWire.Snapshot w=existing.worldSnapshot(ticket);
+                return w!=null&&w.tick==1;});
+            ok(existing.offerHumanInput(ticket,1,100,0,0,0,0,true,false));
+            until(()->host.drainLatestTrustedInputs(ticket).stream().anyMatch(v->
+                v.peerId==id&&v.value.sequence==1));
+            try{
+                RoomTls.Client unexpected=RoomTls.Client.connect(guestContext,loop,host.port(),"Late");
+                unexpected.close();
+                throw new AssertionError("Late admission interrupted mission");
+            }catch(RoomTls.Rejected rejected){ok(rejected.reason==RoomWire.REJECT_ACTIVE_STORY);}
+            ok(host.snapshot().revision==roster.revision&&host.snapshot().players.size()==2&&
+               ticket.same(host.storyTicket())&&host.storyCommitted()&&
+               ticket.same(existing.storyTicket())&&existing.storyCommitted());
+            ok(host.offerWorldSnapshot(ticket,2,poses));
+            until(()->{RoomWorldSnapshotWire.Snapshot w=existing.worldSnapshot(ticket);
+                return w!=null&&w.tick==2;});
+            ok(existing.snapshot().revision==roster.revision&&existing.snapshot().self==id);
+            ok(existing.offerHumanInput(ticket,2,0,0,0,0,0,false,false));
+            until(()->host.drainLatestTrustedInputs(ticket).stream().anyMatch(v->
+                v.peerId==id&&v.value.sequence==2&&!v.value.fire));
+            ok(host.cancelStory());
+            until(()->existing.storyTicket()==null);
+            try(RoomTls.Client admitted=RoomTls.Client.connect(guestContext,loop,host.port(),"Late")){
+                until(()->host.snapshot().players.size()==3&&existing.snapshot().players.size()==3);
+                ok(admitted.snapshot().players.size()==3&&
+                   host.snapshot().revision>roster.revision&&host.storyTicket()==null);
+                RoomStoryWire.Ticket next=host.prepareStory(1,2,42);
+                until(()->next.same(existing.storyTicket())&&next.same(admitted.storyTicket()));
+                ok(next.participants==7&&!host.hostSceneLoaded(1,2,42));
+                ok(existing.acknowledgeSceneLoaded(1,2,42)&&admitted.acknowledgeSceneLoaded(1,2,42));
+                until(()->host.storyCommitted()&&existing.storyCommitted()&&admitted.storyCommitted());
+            }
+        }
+        System.out.println("COMMITTED_MISSION_JOIN_PRESERVES_ROSTER_TLS_PASS late admission refused without ABORT, current world/input continue, join after cancel and new PREPARE; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
         var identity=Paths.get(args[0]);
         SSLContext hostContext=TlsRoomTest.host(identity);
@@ -240,6 +292,7 @@ public final class RoomStoryTlsTest {
         heartbeatRespectsControlReservation();
         retiredIngressContract();
         firstStageRosterAdmission(hostContext,guestContext,loop);
+        committedMissionAdmission(hostContext,guestContext,loop);
         delayedStoryIngress(hostContext,guestContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Campaign");
             RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Remote human")){

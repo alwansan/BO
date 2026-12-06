@@ -1394,7 +1394,9 @@ public final class RoomSession implements AutoCloseable {
         if(cause instanceof RoomTls.Rejected) {
             int reason=((RoomTls.Rejected)cause).reason;
             message=reason==2?"Incompatible game version":
-                    reason==3?"Room is full":reason==5?"Too many failed attempts":"Room rejected";
+                    reason==3?"Room is full":
+                    reason==RoomWire.REJECT_ACTIVE_STORY?"Mission in progress; join between missions":
+                    reason==5?"Too many failed attempts":"Room rejected";
         } else if(cause instanceof SSLHandshakeException) {
             message="Automatic connection failed; check that both phones use the same game build";
         } else if(cause instanceof GeneralSecurityException) {

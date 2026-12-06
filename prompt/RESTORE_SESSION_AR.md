@@ -1,3 +1,13 @@
+## Chat Work68 — حماية المهمة الملتزم بها من انضمام جديد غير متزامن، 2026-12-06
+
+على `2ac2ed7a59d6dd6ae38e8313037bc6a2bc83104a` CI 5/5: TLS47648566095/job146079125973 أثبت FRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS وFOUR_HUMAN_FIRST_STAGE_START_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47648566100 وAndroid source47648566139 وpreflight47648566154 وUDP47648566164 ناجحة. لا إعادة يدوية.
+
+قرار مؤقت صريح لحماية استمرار اللعب: RoomTls.java:669–680 كان ينفذ abortStoryLocked() عند أي JOIN بسعة متاحة، حتى بعد COMMIT، فيفقد جميع الأعضاء التذكرة دون catch-up للعالم. لا عطل حي مقاس. تحت قفل العضوية نفسه نرفض انضمام socket جديد حين تكون التذكرة COMMITTED، قبل أي abort/revision/peer allocation. REJECT_ACTIVE_STORY=4 ضمن حقل REJECT المسموح 1..5، دون تغيير wire/profile أو فتح قدرة لعب. full=3 كما كان، I/O خارج القفل. رسالة RoomSession تبين أن الانضمام متاح بين المهام؛ عند PREPARE غير ملتزم أو غياب تذكرة يبقى السلوك السابق، وخروج عضو ما زال يبطل التذكرة كما كان. هذا يقيّد late join مؤقتاً، ليس تحقيقاً لمطلب المالك الخاص بالانضمام أثناء اللعب، ولا يحل مزامنة عالم الداخل أو reconnect دون reload. لا تغيير READY/COMMIT أو حفظ/محرك.
+
+اختبار TLS فعلي (قيم اصطناعية): مضيف وضيف COMMITTED مع world tick1 وinput seq1، ثالث مرفوض بالسبب4، العضوية والتذكرة وCOMMIT محفوظة، world tick2 وinput seq2 تستمران، ثم إلغاء صريح ودخول الثالث لنفس الغرفة وPREPARE/COMMIT للمرحلة التالية. COMMITTED_MISSION_JOIN_PRESERVES_ROSTER_TLS_PASS متوقعة. فحص staging للرفض والرسالة. لم يشغل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — قراءة PREPARE للقائمة الأصلية ضمن دورة TLS واحدة، 2026-12-06
 
 على `c64364a1705631e285b5cdde80ce74e2176a5553` CI 3/3: preflight47648177900/job146077893124 أكد 11 اختبار تجهيز ناجحة وعلامات GUEST_HUMAN_RECEIVE_BUDGET_JAVA_PASS وGUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS وGUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS؛ Android source47648177902 وUDP47648177955 ناجحة. لا إعادة يدوية.
