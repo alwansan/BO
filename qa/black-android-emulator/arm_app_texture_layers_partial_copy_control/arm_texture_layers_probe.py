@@ -235,19 +235,29 @@ def self_test():
     assert stage_flags(v)["untouchedBytesPreserved"] and not stage_flags(v)["copiedRegionsExact"] and v["cycle1ChangedBytes"]==0
     stray=images.copy();stray[7]=bytearray(stray[7]);stray[7][0]=123;v=fixture(stray)
     assert stage_flags(v)["copiedRegionsExact"] and not stage_flags(v)["untouchedBytesPreserved"] and v["cycle1OutsideChangedBytes"]==1
-    shifted=images.copy();shifted[7]=bytearray(shifted[7]);sx,sy,dx,dy,w,h=RECTS[1]
-    for y in range(h):
-        for x in range(w):
+    shifted=images.copy();shifted[7]=bytearray(shifted[7]);sx,sy,dx,dy,width,height=RECTS[1]
+    for y in range(height):
+        for x in range(width):
             a=((dy+y)*8+dx+x)*4;b=((sy+y)*8+sx+x+1)*4
             shifted[7][a:a+4]=images[5][b:b+4]
     v=fixture(shifted)
     assert stage_flags(v)["untouchedBytesPreserved"] and not stage_flags(v)["copiedRegionsMatchSource"] and not stage_flags(v)["copiedRegionsExact"]
     occupied=set()
-    for sx,sy,dx,dy,w,h in RECTS:
-        assert min(sx,sy,dx,dy)>0 and sx+w<=8 and sy+h<=8 and dx+w<=8 and dy+h<=8 and w*h==6
-        region={(x,y) for x in range(dx,dx+w) for y in range(dy,dy+h)}
+    for sx,sy,dx,dy,width,height in RECTS:
+        assert min(sx,sy,dx,dy)>0 and sx+width<=8 and sy+height<=8 and dx+width<=8 and dy+height<=8 and width*height==6
+        region={(x,y) for x in range(dx,dx+width) for y in range(dy,dy+height)}
         assert not occupied&region;occupied|=region
     assert len(occupied)==18 and all(165 not in pixels(p) for p in range(6))
+    # The imported lab wrapper supplies Blocked to the negative-control handlers.
+    # A local width alias named w would make every handler fail with AttributeError.
+    import symtable
+    def wrapper_is_global(source_text):
+        scopes=[s for s in symtable.symtable(source_text,"arm_texture_layers_probe.py","exec").get_children() if s.get_name()=="self_test"]
+        return len(scopes)==1 and scopes[0].lookup("w").is_global() and not scopes[0].lookup("w").is_local()
+    python_source=Path(__file__).read_text()
+    assert wrapper_is_global(python_source)
+    shadowed=python_source.replace("sx,sy,dx,dy,width,height=RECTS[1]","sx,sy,dx,dy,w,h=RECTS[1]",1)
+    assert shadowed!=python_source and not wrapper_is_global(shadowed)
     source=(HERE/"arm_texture_layers_probe.c").read_text()
     assert enum_identifiers_distinct(source) and not enum_identifiers_distinct(source.replace("SIDE=8","F_MACHINE=8"))
     assert sorted(int(x) for x in re.findall(r"\brequire_check\((\d+),",source))==list(range(1,MAX_CHECK_SITE+1))
@@ -270,7 +280,7 @@ def self_test():
         x=deepcopy(good);x["trace"].pop(i);cases.append(x)
     for i in range(len(TRACE)-1):
         x=deepcopy(good);x["trace"][i:i+2]=reversed(x["trace"][i:i+2]);cases.append(x)
-    rejected=1
+    rejected=2
     for x in cases:
         try:parse_result(output(x))
         except w.Blocked:rejected+=1
@@ -311,7 +321,7 @@ def self_test():
         changed=bytearray(elf);changed[off]=value
         assert not arm64_shared_elf(changed);rejected+=1
     assert not arm64_shared_elf(elf[:19]);rejected+=1
-    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"oneContextThreeAlternatingCyclesRequired":True,"singleInitialClearAndPriorCopyRetentionRequired":True,"coordinateUniqueSourcesAndDisjointPartialRectanglesRequired":True,"noOpOffsetAndOutsideWriteFixturesVerified":True,"independentPaletteMatrixVerified":True,"pixelMismatchCompletionAcceptedWithoutExactPass":True,"strictOperationGuardsRequired":True,"priorAcceptanceNotPromoted":True,"translatedArm64ElfAndPackageAdmissionRequired":True,"comparableGuestConfigurationRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True}))
+    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"oneContextThreeAlternatingCyclesRequired":True,"singleInitialClearAndPriorCopyRetentionRequired":True,"coordinateUniqueSourcesAndDisjointPartialRectanglesRequired":True,"noOpOffsetAndOutsideWriteFixturesVerified":True,"labWrapperNameShadowRejected":True,"independentPaletteMatrixVerified":True,"pixelMismatchCompletionAcceptedWithoutExactPass":True,"strictOperationGuardsRequired":True,"priorAcceptanceNotPromoted":True,"translatedArm64ElfAndPackageAdmissionRequired":True,"comparableGuestConfigurationRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True}))
 
 def build_apk(sdk,root):
     root.mkdir()
