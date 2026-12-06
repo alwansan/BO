@@ -1,0 +1,409 @@
+{
+  "run": 47609203018,
+  "job": 145954738290,
+  "sourceRevision": "0379c7783907e6871aa18cddcd7831e342c64a10",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_hardware_buffer_transfer",
+    "run": "47609203018",
+    "sourceRevision": "0379c7783907e6871aa18cddcd7831e342c64a10",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalled": true,
+    "crossProcessBufferTransferVerified": true,
+    "crossProcessBidirectionalVisibilityVerified": true,
+    "remoteBufferSurvivedOwnerClose": true,
+    "remoteBufferCloseVerified": true,
+    "gpuBufferImportVerified": false,
+    "concurrentBufferAccessVerified": false,
+    "independentHostProcessInventoryVerified": false,
+    "physicalGpuVerified": false,
+    "gameGraphicsBufferTested": false,
+    "rawBufferIdsRetained": false,
+    "rawPixelsRetained": false,
+    "rawProcessIdsRetained": false,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 87,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "ndkInventory": {
+      "before": {
+        "state": "absent",
+        "revisionMatches": false,
+        "compilerExecutable": false
+      },
+      "install": {
+        "attempted": true,
+        "exitCode": 0,
+        "categories": []
+      },
+      "after": {
+        "state": "present",
+        "revisionMatches": true,
+        "compilerExecutable": true
+      }
+    },
+    "packageIdentity": {
+      "elfMachine": 62,
+      "elfClassBits": 64,
+      "elfType": 3,
+      "nativeLibraryEntries": 1,
+      "librarySha256": "b4b18ca64cb761f9510c101dfa5622639f4cf3f107033c40f7ca1f65f6cff0ee",
+      "apkSha256": "8c9348b808fe2a2ca37db0d286d5503a772263b19c5bf20dec879c789f5d4895"
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "application": {
+      "outcome": "pass",
+      "identityVerified": true,
+      "libraryLoaded": true,
+      "supported": true,
+      "sameBufferId": true,
+      "distinctWorker": true,
+      "requestUidVerified": true,
+      "ownerClosed": true,
+      "workerClosed": true,
+      "clientRetained": true,
+      "cleanupVerified": true,
+      "binds": 1,
+      "connections": 1,
+      "sends": 2,
+      "replies": 2,
+      "unbinds": 1,
+      "unexpected": 0,
+      "phases": [
+        {
+          "phase": "owner_write_1",
+          "process": "client",
+          "native": {
+            "machine": 62,
+            "pointerBytes": 8,
+            "uidMatches": 1,
+            "pidMatches": 1,
+            "width": 13,
+            "height": 9,
+            "layers": 1,
+            "format": 1,
+            "cpuUsageVerified": 1,
+            "descStride": 13,
+            "lockCode": 0,
+            "planeCount": 1,
+            "pixelStride": 4,
+            "rowStride": 52,
+            "bytesWritten": 468,
+            "bytesMatched": 0,
+            "hash": 0,
+            "unlockCode": 0,
+            "acquired": 1,
+            "released": 1
+          },
+          "callerAndWrapperRetained": true
+        },
+        {
+          "phase": "worker_read_1",
+          "process": "worker",
+          "native": {
+            "machine": 62,
+            "pointerBytes": 8,
+            "uidMatches": 1,
+            "pidMatches": 1,
+            "width": 13,
+            "height": 9,
+            "layers": 1,
+            "format": 1,
+            "cpuUsageVerified": 1,
+            "descStride": 13,
+            "lockCode": 0,
+            "planeCount": 1,
+            "pixelStride": 4,
+            "rowStride": 52,
+            "bytesWritten": 0,
+            "bytesMatched": 468,
+            "hash": 3147098489,
+            "unlockCode": 0,
+            "acquired": 1,
+            "released": 1
+          },
+          "callerAndWrapperRetained": true
+        },
+        {
+          "phase": "worker_write_2",
+          "process": "worker",
+          "native": {
+            "machine": 62,
+            "pointerBytes": 8,
+            "uidMatches": 1,
+            "pidMatches": 1,
+            "width": 13,
+            "height": 9,
+            "layers": 1,
+            "format": 1,
+            "cpuUsageVerified": 1,
+            "descStride": 13,
+            "lockCode": 0,
+            "planeCount": 1,
+            "pixelStride": 4,
+            "rowStride": 52,
+            "bytesWritten": 468,
+            "bytesMatched": 0,
+            "hash": 0,
+            "unlockCode": 0,
+            "acquired": 1,
+            "released": 1
+          },
+          "callerAndWrapperRetained": true
+        },
+        {
+          "phase": "owner_read_2",
+          "process": "client",
+          "native": {
+            "machine": 62,
+            "pointerBytes": 8,
+            "uidMatches": 1,
+            "pidMatches": 1,
+            "width": 13,
+            "height": 9,
+            "layers": 1,
+            "format": 1,
+            "cpuUsageVerified": 1,
+            "descStride": 13,
+            "lockCode": 0,
+            "planeCount": 1,
+            "pixelStride": 4,
+            "rowStride": 52,
+            "bytesWritten": 0,
+            "bytesMatched": 468,
+            "hash": 328622349,
+            "unlockCode": 0,
+            "acquired": 1,
+            "released": 1
+          },
+          "callerAndWrapperRetained": true
+        },
+        {
+          "phase": "worker_read_2_after_close",
+          "process": "worker",
+          "native": {
+            "machine": 62,
+            "pointerBytes": 8,
+            "uidMatches": 1,
+            "pidMatches": 1,
+            "width": 13,
+            "height": 9,
+            "layers": 1,
+            "format": 1,
+            "cpuUsageVerified": 1,
+            "descStride": 13,
+            "lockCode": 0,
+            "planeCount": 1,
+            "pixelStride": 4,
+            "rowStride": 52,
+            "bytesWritten": 0,
+            "bytesMatched": 468,
+            "hash": 328622349,
+            "unlockCode": 0,
+            "acquired": 1,
+            "released": 1
+          },
+          "callerAndWrapperRetained": true
+        }
+      ],
+      "trace": [
+        "identity",
+        "library_loaded",
+        "supported",
+        "bind_returned",
+        "connected",
+        "allocated",
+        "owner_write_1_checked",
+        "transfer_sent",
+        "worker_read_1_checked",
+        "worker_write_2_checked",
+        "worker_ack",
+        "owner_read_2_checked",
+        "owner_closed",
+        "final_sent",
+        "worker_read_2_after_close_checked",
+        "worker_closed",
+        "final_ack",
+        "unbind_returned",
+        "complete"
+      ]
+    },
+    "instrumentationResultCode": -1,
+    "outcome": "hardware_buffer_remote_transfer_bidirectional_visibility_and_owner_close_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 306,
+    "actualRemoteTransferRequired": true,
+    "sameBufferIdentityRequired": true,
+    "serialBidirectionalVisibilityRequired": true,
+    "postOwnerCloseRemoteReadRequired": true,
+    "explicitRemoteCloseRequired": true,
+    "partialNotPromoted": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}

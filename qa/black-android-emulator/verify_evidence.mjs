@@ -2799,4 +2799,65 @@ function checkHardwareBufferArchiveNegatives(r){
 const hardwareBufferRecord=JSON.parse(readFileSync(new URL("./evidence/47607538112.json",import.meta.url),"utf8"));
 const hardwareBufferArchive=verifyHardwareBufferArchive(hardwareBufferRecord);
 const hardwareBufferNegatives=checkHardwareBufferArchiveNegatives(hardwareBufferRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives},eglDepthCompleteArchive:{...eglDepthCompleteArchive,negativeControlsRejected:eglDepthCompleteNegatives},jniBufferArchive:{...jniBufferArchive,negativeControlsRejected:jniBufferNegatives},binderReconnectArchive:{...binderReconnectArchive,negativeControlsRejected:binderReconnectNegatives},hardwareBufferArchive:{...hardwareBufferArchive,negativeControlsRejected:hardwareBufferNegatives}},null,2));
+
+// Batch 39: exact observed remote CPU buffer identity, order, scope and lifetime.
+function verifyHardwareTransferArchive(r,prior) {
+  const assert=(ok,msg)=>{if(!ok)throw Error("HARDWARE TRANSFER: "+msg)};
+  const equal=(x,y,p)=>{
+    if(x===null||y===null||typeof x!=="object"||typeof y!=="object"){assert(x===y,p);return}
+    assert(Array.isArray(x)===Array.isArray(y),p);
+    const xk=Object.keys(x).sort(),yk=Object.keys(y).sort();
+    assert(JSON.stringify(xk)===JSON.stringify(yk),p+" keys");
+    for(const k of yk)equal(x[k],y[k],p+"."+k);
+  };
+  const fields=(ks,v)=>Object.fromEntries(ks.split(" ").map(k=>[k,v]));
+  const sourceRevision="0379c7783907e6871aa18cddcd7831e342c64a10", run=47609203018;
+  const hash=g=>{let h=2166136261;for(let y=0;y<9;y++)for(let x=0;x<13;x++)for(let c=0;c<4;c++)h=Math.imul(h^((g*71+x*13+y*29+c*37)&255),16777619)>>>0;return h};
+  assert(hash(1)===3147098489&&hash(2)===328622349,"independent checksum");
+  const phases=[["owner_write_1","client",1,true],["worker_read_1","worker",1,false],["worker_write_2","worker",2,true],["owner_read_2","client",2,false],["worker_read_2_after_close","worker",2,false]].map(([phase,process,g,write])=>({phase,process,native:{machine:62,pointerBytes:8,uidMatches:1,pidMatches:1,width:13,height:9,layers:1,format:1,cpuUsageVerified:1,descStride:13,lockCode:0,planeCount:1,pixelStride:4,rowStride:52,bytesWritten:write?468:0,bytesMatched:write?0:468,hash:write?0:hash(g),unlockCode:0,acquired:1,released:1},callerAndWrapperRetained:true}));
+  const trace=["identity","library_loaded","supported","bind_returned","connected","allocated","owner_write_1_checked","transfer_sent","worker_read_1_checked","worker_write_2_checked","worker_ack","owner_read_2_checked","owner_closed","final_sent","worker_read_2_after_close_checked","worker_closed","final_ack","unbind_returned","complete"];
+  // The observed admission subrecords are identical to the separately validated Batch 38 archive.
+  const envKeys=["libpulseRepair","emulatorProvisionExitCode","runtimeDiagnostic","emulatorVersion","accelerationUsable","publicSdkInventory","ndkInventory","guestIdentity"];
+  assert(prior.run===47607538112&&prior.aggregate.emulatorVersion==="37.3.10"&&prior.aggregate.guestIdentity.abi==="x86_64","reference archive");
+  const env=Object.fromEntries(envKeys.map(k=>[k,prior.aggregate[k]]));
+  const expected={run,job:145954738290,sourceRevision,aggregate:{schema:1,evidenceKind:"owned_single_x86_64_app_hardware_buffer_transfer",run:String(run),sourceRevision,
+    ...fields("gameApkBuilt gameApkInstalled privateAssetsUsed externalProbeTargets sharedGameplayVerified physicalPhonePairVerified nativeArm64Verified vulkanPresentationVerified physicalDisplayVerified screenshotsRetained gpuBufferImportVerified concurrentBufferAccessVerified independentHostProcessInventoryVerified physicalGpuVerified gameGraphicsBufferTested rawBufferIdsRetained rawPixelsRetained rawProcessIdsRetained",false),
+    ...fields("syntheticApkBuilt syntheticApkInstalled crossProcessBufferTransferVerified crossProcessBidirectionalVisibilityVerified remoteBufferSurvivedOwnerClose remoteBufferCloseVerified appResultObserved probeCompleted",true),
+    ...env,
+    packageIdentity:{elfMachine:62,elfClassBits:64,elfType:3,nativeLibraryEntries:1,librarySha256:"b4b18ca64cb761f9510c101dfa5622639f4cf3f107033c40f7ca1f65f6cff0ee",apkSha256:"8c9348b808fe2a2ca37db0d286d5503a772263b19c5bf20dec879c789f5d4895"},
+    application:{outcome:"pass",...fields("identityVerified libraryLoaded supported sameBufferId distinctWorker requestUidVerified ownerClosed workerClosed clientRetained cleanupVerified",true),binds:1,connections:1,sends:2,replies:2,unbinds:1,unexpected:0,phases,trace},
+    instrumentationResultCode:-1,outcome:"hardware_buffer_remote_transfer_bidirectional_visibility_and_owner_close_verified"},
+    oracleSelfTest:{negativeControlsRejected:306,...fields("oracleSelfTestPassed actualRemoteTransferRequired sameBufferIdentityRequired serialBidirectionalVisibilityRequired postOwnerCloseRemoteReadRequired explicitRemoteCloseRequired partialNotPromoted",true)},
+    inventorySelfTest:{...fields("inventoryOraclePassed noBundledRetry incompletePackageRejected missingPackageFailureStops initialDataLayoutOraclePassed missingOrAmbiguousDataRejected",true),rawSdkOutputRetained:false}};
+  equal(r,expected,"record");
+  const actual=r.aggregate.application.phases, sum=k=>actual.reduce((n,p)=>n+p.native[k],0);
+  assert(sum("bytesWritten")===936&&sum("bytesMatched")===1404&&sum("acquired")===5&&sum("released")===5,"byte and reference accounting");
+  return {archivedRecordsChecked:1,run,elfMachine:62,width:13,height:9,descriptorStride:13,pixelStrideBytes:4,rowStrideBytes:52,bytesWritten:936,exactReadByteComparisons:1404,postOwnerCloseRemoteReadBytes:468,distinctChecksums:2,locks:5,unlocks:5,acquires:5,releases:5,observedEvents:trace.length,binds:1,connections:1,sends:2,replies:2,unbinds:1,sameBufferId:true,distinctWorker:true,remoteBufferSurvivedOwnerClose:true,remoteBufferCloseVerified:true,crossProcessBufferTransferVerified:true,gpuBufferImportVerified:false,concurrentBufferAccessVerified:false,independentHostProcessInventoryVerified:false,physicalGpuVerified:false,gameGraphicsBufferTested:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkHardwareTransferArchiveNegatives(r,prior){
+  let rejected=0;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const at=(x,path)=>path.reduce((v,k)=>v[k],x);
+  const trial=(path,mutate)=>{const copy=clone(r);mutate(at(copy,path));let err;try{verifyHardwareTransferArchive(copy,prior)}catch(e){err=e}if(!err?.message.startsWith("HARDWARE TRANSFER: "))throw Error("mutation not rejected at "+path.join("."));rejected++};
+  const walk=(v,path)=>{
+    if(v===null||typeof v!=="object")return;
+    if(Array.isArray(v)){
+      trial(path,a=>a.push(null));
+      for(let i=0;i<v.length;i++){trial(path,a=>a.splice(i,1));if(i+1<v.length&&JSON.stringify(v[i])!==JSON.stringify(v[i+1]))trial(path,a=>{[a[i],a[i+1]]=[a[i+1],a[i]]});}
+    }else{
+      trial(path,a=>a.unexpectedRawField=1);
+      for(const k of Object.keys(v))trial(path,a=>delete a[k]);
+    }
+    for(const [k,x] of Object.entries(v)){
+      if(x!==null&&typeof x==="object")walk(x,[...path,k]);
+      else trial(path,a=>{a[k]=x===null?0:typeof x==="boolean"?!x:typeof x==="number"?x+1:x+"-mutated"});
+    }
+  };
+  walk(r,[]);return rejected;
+}
+
+const hardwareTransferRecord=JSON.parse(readFileSync(new URL("./evidence/47609203018.json",import.meta.url),"utf8"));
+const hardwareTransferArchive=verifyHardwareTransferArchive(hardwareTransferRecord,hardwareBufferRecord);
+const hardwareTransferNegatives=checkHardwareTransferArchiveNegatives(hardwareTransferRecord,hardwareBufferRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives},eglDepthCompleteArchive:{...eglDepthCompleteArchive,negativeControlsRejected:eglDepthCompleteNegatives},jniBufferArchive:{...jniBufferArchive,negativeControlsRejected:jniBufferNegatives},binderReconnectArchive:{...binderReconnectArchive,negativeControlsRejected:binderReconnectNegatives},hardwareBufferArchive:{...hardwareBufferArchive,negativeControlsRejected:hardwareBufferNegatives},hardwareTransferArchive:{...hardwareTransferArchive,negativeControlsRejected:hardwareTransferNegatives}},null,2));
