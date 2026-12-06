@@ -358,6 +358,7 @@ def prepare(root: pathlib.Path):
         else if (code == 2156) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CONTROL_PAD_SHAPE_NO_INPUT_PROOF");
         else if (code >= 2402 && code <= 2527)
             com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CHECKPOINT_UNIT_"+(code-2400)+"_ADVANCE_SOURCE_HINT");
+        else if (code == 2530) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_PLAYER_AI_HEALTH_DECREASE_SOURCE_HINT");
         else if (code == 20) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LAUNCH_DIFFICULTY_EASY_NOT_MISSION");
         else if (code == 21) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LAUNCH_DIFFICULTY_NORMAL_NOT_MISSION");
         else if (code == 22) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LAUNCH_DIFFICULTY_HARD_NOT_MISSION");
@@ -669,6 +670,22 @@ X86_FUNC(sub_0002B830) {
     game=once(game,'    bo_probe::ObservePlayer(me,base);\n    if (me && me == Player() && R32(me + kCharKind) == kPlayerKind) {',
         '''    if (!extraHuman) bo_probe::ObservePlayer(me,base);
     if (!extraHuman && me && me == Player() && R32(me + kCharKind) == kPlayerKind) {''',cheat)
+    # Use the existing pinned soldier receiver; never change Doom/Spare,
+    # the original receiver or any damage policy. No new original call.
+    game=once(game,'''X86_FUNC(sub_001E74B0) {
+    Doomed doomed = Doom(ctx.ecx, R32(ctx.esp + 0x18));
+    __imp__sub_001E74B0(ctx, base);
+    Spare(doomed);
+}''','''X86_FUNC(sub_001E74B0) {
+    const auto observed = game::Opt().one_hit_kill ?
+        blackcoop::OriginalNpcHitObservation{} :
+        blackcoop::ObserveOriginalNpcHitBefore(ctx.ecx, ctx.esp);
+    Doomed doomed = Doom(ctx.ecx, R32(ctx.esp + 0x18));
+    __imp__sub_001E74B0(ctx, base);
+    Spare(doomed);
+    if (!game::Opt().one_hit_kill && !doomed.who)
+        blackcoop::ObserveOriginalNpcHitAfter(observed);
+}''',cheat)
     # Verified same original post-frame boundary as native PC dual-control
     # source. No extra actor setup or second world tick.
     config = originals['config/game.toml'].decode('utf-8').replace('\r\n', '\n')

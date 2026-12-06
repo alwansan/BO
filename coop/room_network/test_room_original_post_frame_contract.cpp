@@ -445,7 +445,53 @@ static void TestOriginalCheckpointSource(){
  std::cout<<"ORIGINAL_CHECKPOINT_ADVANCE_SOURCE_PASS: new live unit and later advance, same-unit/rollback/unavailable rejected; synthetic only\n";
 }
 
+static void TestOriginalLocalNpcHitSource(){
+ UnitFixture memory;
+ constexpr uint32_t world=0x100000u,pool=0x130000u,victim=pool+0xA0u+3u*0x3C0u;
+ constexpr uint32_t model=0x150000u,controller=0x160000u,attacker=world+0x30u;
+ constexpr OriginalFrameSceneScope scope{18,world,0,1};
+ memory.Write32(0x2D45D4u,world);
+ memory.Write32(world+0x5AE0u,0x1Cu);
+ memory.Write32(world+0x5AE4u,0x1Du);
+ memory.Write32(world+0x5AECu,0x100u);
+ memory.Write32(attacker,0x28CFE0u);
+ memory.Write32(attacker+0xC4u,2u);
+ memory.Write32(0x2D1980u,pool);
+ memory.Write32(victim,0x28C000u);
+ memory.Write32(victim+0x320u,model);
+ memory.Write32(victim+0x324u,controller);
+ memory.Write32(victim+0x2F0u,0x42C80000u); // 100
+ OriginalLocalNpcHitSample before{},after{};
+ const auto unchanged=memory.bytes;
+ assert(ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,before));
+ assert(memory.bytes==unchanged&&!IsOriginalLocalNpcHealthDecrease(before,before));
+ assert(!ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker+4,after));
+ assert(!ReadOriginalLocalNpcHitSample(memory,scope,victim+4,attacker,after));
+ assert(!ReadOriginalLocalNpcHitSample(memory,scope,pool+0xA0u+32u*0x3C0u,attacker,after));
+ assert(!ReadOriginalLocalNpcHitSample(memory,{18,world,1,1},victim,attacker,after));
+ memory.Write32(victim+0x2F0u,0x42480000u); // 50
+ assert(ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
+ assert(IsOriginalLocalNpcHealthDecrease(before,after));
+ memory.Write32(victim+0x324u,controller+4u);
+ assert(ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
+ assert(!IsOriginalLocalNpcHealthDecrease(before,after));
+ memory.Write32(victim+0x324u,0);
+ assert(!ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
+ memory.Write32(victim+0x324u,controller);
+ memory.Write32(victim+0x2F0u,0x7F800001u);
+ assert(!ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
+ memory.Write32(victim+0x2F0u,0xBF800000u); // negative finite after native hit
+ assert(ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
+ assert(IsOriginalLocalNpcHealthDecrease(before,after));
+ auto alreadyDying=before;alreadyDying.dying=true;
+ assert(!IsOriginalLocalNpcHealthDecrease(alreadyDying,after));
+ memory.Write32(world+0x5AE4u,0x1Eu);
+ assert(!ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
+ std::cout<<"ORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS: local attacker, same AI pool member, health decrease, no writes; synthetic only\n";
+}
+
 int main(){
+ TestOriginalLocalNpcHitSource();
  TestOriginalCheckpointSource();
  TestPostFrameApplicationScene();
  TestUnitMembership();

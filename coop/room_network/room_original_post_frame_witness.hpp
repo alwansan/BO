@@ -115,6 +115,67 @@ inline void ObserveOriginalCheckpointAfter(const OriginalCheckpointObservation& 
  }
 }
 
+// The existing natural soldier receiver remains the sole damage caller.
+// No new guest call or write. The one-hit-kill option excludes the observation
+// at both endpoints so Doom/Spare cannot become a native damage witness.
+struct OriginalNpcHitObservation {
+ ModHumanOriginalScene scene{};
+ OriginalLocalNpcHitSample before{};
+ OriginalBoundarySnapshot boundaries{};
+};
+inline OriginalNpcHitObservation ObserveOriginalNpcHitBefore(
+    uint32_t victim,uint32_t stack) noexcept {
+ const OriginalUnitMembershipMemory memory;
+ if(!OriginalUnitLifecycleOnFrameThread()||(stack&3u)||!memory.Contains(stack,0x1cu))return {};
+ OriginalNpcHitObservation result{};
+ result.boundaries=ObserveOriginalBoundarySnapshot();
+ const auto now=static_cast<uint64_t>(SDL_GetTicks());
+ if(!OriginalModHumanScenes().Read(now,result.scene)||
+    !OriginalModHumanSceneCurrent(result.scene,now)||
+    !ReadOriginalLocalNpcHitSample(memory,
+        {result.scene.episode,result.scene.world,int(result.scene.level),int(result.scene.stage)},
+        victim,memory.Read32(stack+0x18u),result.before)||
+    OriginalObservedBoundaryFaults(result.boundaries,ObserveOriginalBoundarySnapshot()))return {};
+ return result;
+}
+struct OriginalNpcHitPending {
+ OriginalFrameSceneScope scope{};
+ OriginalBoundarySnapshot boundaries{};
+};
+inline OriginalNpcHitPending& PendingOriginalNpcHit() noexcept {
+ static thread_local OriginalNpcHitPending pending;
+ return pending;
+}
+inline void ObserveOriginalNpcHitAfter(const OriginalNpcHitObservation& observed) noexcept {
+ if(!observed.scene.episode||!OriginalUnitLifecycleOnFrameThread())return;
+ const auto now=static_cast<uint64_t>(SDL_GetTicks());
+ const OriginalFrameSceneScope scope{observed.scene.episode,observed.scene.world,
+                                    int(observed.scene.level),int(observed.scene.stage)};
+ OriginalLocalNpcHitSample after{};
+ if(!OriginalModHumanSceneCurrent(observed.scene,now)||
+    OriginalObservedBoundaryFaults(observed.boundaries,ObserveOriginalBoundarySnapshot())||
+    !ReadOriginalLocalNpcHitSample(OriginalUnitMembershipMemory{},scope,
+         observed.before.victim,scope.world+0x30u,after)||
+    !OriginalModHumanSceneCurrent(observed.scene,SDL_GetTicks())||
+    OriginalObservedBoundaryFaults(observed.boundaries,ObserveOriginalBoundarySnapshot())||
+    !IsOriginalLocalNpcHealthDecrease(observed.before,after))return;
+ // Retain only the observed scene and boundary stamp. No victim identity
+ // or damage amount crosses JNI; a local pool slot is not a network key.
+ PendingOriginalNpcHit()={scope,observed.boundaries};
+}
+inline void FlushOriginalNpcHit(const OriginalFrameSceneScope& postScope) noexcept {
+ auto& pending=PendingOriginalNpcHit();
+ const auto observed=pending;
+ pending={};
+ if(!postScope.Exact()||observed.scope!=postScope||
+    OriginalObservedBoundaryFaults(observed.boundaries,ObserveOriginalBoundarySnapshot()))return;
+ static thread_local uint32_t reportedEpisode=0;
+ if(reportedEpisode!=postScope.episode){
+  reportedEpisode=postScope.episode;
+  SendSafeWorldCodeToAndroid(2530);
+ }
+}
+
 struct OriginalPropDamageObservation {
  uint32_t world=0;
  OriginalUnitPropKey key{};
@@ -474,6 +535,7 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(physicsAt,4u)||
     !OriginalGuestSpanCommitted(npcAt,4u)){
    OriginalLocalFrameGapTrace().Post({});
+   FlushOriginalNpcHit({});
    gate.Reset();applicationScene.Reset();guestBarrier.Reset();return;
  }
  OriginalPostFrameSample s{};
@@ -484,6 +546,7 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(s.physics,0x2974u)||
     !OriginalGuestSpanCommitted(s.npcPool,0x8540u)){
    OriginalLocalFrameGapTrace().Post({});
+   FlushOriginalNpcHit({});
    gate.Reset();applicationScene.Reset();guestBarrier.Reset();return;
  }
  s.corePhase=kernel::R32(s.world+0x5AE0u);
@@ -504,6 +567,7 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
  }
  OriginalLocalFrameGapTrace().Post(postScope);
  applicationScene.Observe(postScope);
+ FlushOriginalNpcHit(postScope);
  const bool stableFrame=gate.Observe(s,true);
  if(stableFrame){
    const bool hasUnitMembership=HasOriginalWorldUnitMembership(OriginalUnitMembershipMemory{},s.world);

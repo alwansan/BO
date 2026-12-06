@@ -1,4 +1,23 @@
 {
+  "work68ChatOriginalLocalNpcHitSource": {
+    "date": "2026-12-06",
+    "base": "1c4433f9b07b96ade2ae7c2005562501109bd69a",
+    "priorValidation": {
+      "success": 4,
+      "preflight": 47602369553,
+      "job": 145933262734,
+      "marker": "OBJECTIVE_IDENTICAL_INFLIGHT_REFRESH_PASS",
+      "objectiveTls": "11 scenarios",
+      "tls": 47602369522,
+      "androidTls": 47602369552,
+      "udp": 47602369519
+    },
+    "finding": "Pinned Android src/game/cheats.cpp:80–87 already wraps native soldier damage receiver 001E74B0, ECX victim, sixth argument entry ESP+0x18 attacker. Unlike a periodic NPC HP sample, this can correlate local P1 attacker with observed AI-owned original character health decrease. Existing source does not establish enemy faction, cross-device identity or original object lifetime.",
+    "change": "Exact staging replacement preserves Doom/native receiver once/Spare ordering and skips observations when one-hit-kill enabled or Doom applied. Read-only local P1/scene + NPC pool stride membership, same root/vtable/model/controller, bounded raw finite health before/after; exclude already dying/dead, null controller, changed identity. Positive observation deferred as scene/boundary stamp only to matching post-frame; invalid scopes discard pending. Once per episode coarse code 2530, no victim pointer, HP, damage count or network message. Not a hit policy, friendly-fire change, remote actor, guest damage writer, or proof of allocation lifetime.",
+    "test": "Existing synthetic post-frame C++ fixture validates local attacker, slot geometry, read-only health decrease, unchanged health, foreign attacker, controller replacement/detached puppet, invalid float, negative finite, already dying, unload. Source checks original callback once and exact order plus post-frame discard. Expected ORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS; not run locally.",
+    "next": "Verify CI and marker, then independent functional path to source-proven original bodies and shared interactions. Do not repeat health observation or original allocator census. Actual Android runtime/cross-device NPC identity unverified; no phone trial.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatObjectiveIdenticalInflightRefresh": {
     "date": "2026-12-06",
     "base": "81e47cf4341f93ec909bf293d6ad45af698e7f50",

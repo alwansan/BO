@@ -123,6 +123,59 @@ inline bool IsOriginalCheckpointAdvance(const OriginalCheckpointState& before,
      ((!before.live&&before.unit==0u)||(before.live&&before.unit<after.unit));
 }
 
+// Existing Android soldier receiver 001E74B0: ECX is the victim and
+// entry ESP+0x18 is the attacker. Match the original local P1 and the
+// same AI-owned character-pool member at both endpoints. This is a
+// local source observation, NOT cross-device identity or lifetime proof.
+struct OriginalLocalNpcHitSample {
+ uint32_t pool=0,victim=0,vtable=0,model=0,controller=0,healthBits=0;
+ bool dying=false,dead=false;
+ bool operator==(const OriginalLocalNpcHitSample&)const noexcept=default;
+};
+template<class Memory>
+bool ReadOriginalLocalNpcHitSample(const Memory& memory,
+    const OriginalFrameSceneScope& scope,uint32_t victim,uint32_t attacker,
+    OriginalLocalNpcHitSample& out) noexcept {
+ constexpr uint32_t poolAt=0x002D1980u,offset=0xA0u,stride=0x3C0u,count=32u;
+ if(!scope.Exact()||attacker!=scope.world+0x30u||victim==attacker)return false;
+ auto read=[&](OriginalLocalNpcHitSample& s) noexcept {
+  const auto world=scope.world;
+  if(!unit_observation::Running(memory,world)||
+     unit_observation::Scene(memory,world)!=uint32_t(scope.level)*256u+uint32_t(scope.stage)||
+     memory.Read32(attacker)!=0x28CFE0u||memory.Read32(attacker+0xC4u)!=2u||
+     !memory.Contains(poolAt,4u))return false;
+  s.pool=memory.Read32(poolAt);
+  if(s.pool<0x10000u||(s.pool&3u)||
+     uint64_t(s.pool)+offset+stride*count>0x100000000ull||
+     victim<s.pool+offset||victim-(s.pool+offset)>=stride*count||
+     (victim-(s.pool+offset))%stride||
+     !memory.Contains(victim,stride))return false;
+  s.victim=victim;
+  s.vtable=memory.Read32(victim);
+  s.model=memory.Read32(victim+0x320u);
+  s.controller=memory.Read32(victim+0x324u);
+  if(!s.vtable||!s.model||!s.controller||!memory.Contains(s.model,0x60u))return false;
+  s.healthBits=memory.Read32(victim+0x2F0u);
+  s.dying=memory.Read32(victim+0x384u)!=0u;
+  s.dead=memory.Read8(victim+0x3ADu)!=0u;
+  // IEEE binary32 magnitude <= 10000, as in the host NPC value source.
+  // Compare raw bits: no evaluation of an invalid float or FP-state change.
+  return (s.healthBits&0x7fffffffu)<=0x461c4000u;
+ };
+ OriginalLocalNpcHitSample first{},again{};
+ if(!read(first)||!read(again)||first!=again)return false;
+ out=first;return true;
+}
+inline bool IsOriginalLocalNpcHealthDecrease(const OriginalLocalNpcHitSample& a,
+                                             const OriginalLocalNpcHitSample& b) noexcept {
+ if(!a.pool||!a.victim||!a.model||!a.controller||!a.vtable||
+    a.pool!=b.pool||a.victim!=b.victim||a.vtable!=b.vtable||
+    a.model!=b.model||a.controller!=b.controller||a.dying||a.dead||
+    !a.healthBits||a.healthBits>0x461c4000u||
+    (b.healthBits&0x7fffffffu)>0x461c4000u)return false;
+ return (b.healthBits&0x80000000u)!=0u||b.healthBits<a.healthBits;
+}
+
 // No addresses, ordinals, or lifetime handles leave this membership check.
 template<class Memory>
 bool HasOriginalWorldUnitMembership(const Memory& memory,uint32_t world) noexcept {

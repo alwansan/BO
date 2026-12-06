@@ -228,6 +228,21 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(checkpoint_source.index('__imp__sub_001C8D20(ctx,base)'),
                             checkpoint_source.index('ObserveOriginalCheckpointAfter(before)'))
             self.assertIn('ORIGINAL_LOCAL_CHECKPOINT_UNIT_',java)
+            hit_source=(root/'src/game/cheats.cpp').read_text(encoding='utf-8').split(
+                'X86_FUNC(sub_001E74B0) {',1)[1].split('\n}',1)[0]
+            self.assertEqual(hit_source.count('__imp__sub_001E74B0(ctx, base)'),1)
+            self.assertLess(hit_source.index('ObserveOriginalNpcHitBefore(ctx.ecx, ctx.esp)'),
+                            hit_source.index('Doom(ctx.ecx, R32(ctx.esp + 0x18))'))
+            self.assertLess(hit_source.index('Doom(ctx.ecx, R32(ctx.esp + 0x18))'),
+                            hit_source.index('__imp__sub_001E74B0(ctx, base)'))
+            self.assertLess(hit_source.index('__imp__sub_001E74B0(ctx, base)'),
+                            hit_source.index('Spare(doomed)'))
+            self.assertLess(hit_source.index('Spare(doomed)'),
+                            hit_source.index('ObserveOriginalNpcHitAfter(observed)'))
+            self.assertIn('if (!game::Opt().one_hit_kill && !doomed.who)',hit_source)
+            self.assertIn('FlushOriginalNpcHit(postScope);',post_frame)
+            self.assertEqual(post_frame.count('FlushOriginalNpcHit({});'),2)
+            self.assertIn('ORIGINAL_LOCAL_PLAYER_AI_HEALTH_DECREASE_SOURCE_HINT',java)
             for filename in ('room_original_launch_difficulty_witness.hpp',
                              'room_original_streaming_stage_witness.hpp'):
                 self.assertIn('OriginalLocalFrameGapTrace().LifecycleBoundary();',

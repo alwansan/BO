@@ -1,3 +1,15 @@
+## Chat Work68 — مصدر إصابة شخصية أصلية بفعل اللاعب المحلي، 2026-12-06
+
+على `1c4433f9b07b96ade2ae7c2005562501109bd69a` CI 4/4: preflight47602369553/job145933262734 أثبت OBJECTIVE_IDENTICAL_INFLIGHT_REFRESH_PASS وOBJECTIVE_REAL_TLS_PASS scenarios=11؛ realTLS47602369522 وAndroid TLS47602369552 وUDP47602369519 ناجحة. لا إعادة لاختبار تطابق الأهداف.
+
+فجوة أصلية مستقلة: [Android cheats.cpp:80–87](https://github.com/RanggaCasper/Black-Android/blob/f3754d6985a8c35204e7df071546e586b10f1806/src/game/cheats.cpp#L80-L87) يلف مستقبل ضرر الشخصية 001E74B0؛ ECX مصاب، entry ESP+0x18 مهاجم. المصدر الحالي للـNPC ينشر HP دوريًا بلا نسبة انخفاض إلى فعل. حافظنا على Doom ثم الأصل مرة واحدة ثم Spare؛ لا مراقبة مع one_hit_kill أو Doom فعلي. لا تغيير ضرر أو سياسة friendly fire.
+
+رصد قراءة فقط قبل/بعد: خيط إطار مؤهل، المشهد نفسه وP1 الأصلي هو المهاجم، خانة ضمن pool الأصلي 32×0x3C0، model/controller وvtable/root متطابقة، صحة binary32 محدودة قبل/بعد، قبل ليس dying/dead، انخفاض حقيقي في القيمة المرصودة. لا إثبات عدو/حليف أو عمر كائن أو هوية مشتركة. المراقب يحتفظ بنطاق المشهد وحدود مرصودة فقط، يؤجل JNI حتى postScope المطابق بعد الإطار؛ المسار غير الصالح يسقط pending. رمز 2530 ORIGINAL_LOCAL_PLAYER_AI_HEALTH_DECREASE_SOURCE_HINT مرة لكل حلقة مرصودة؛ لا HP/عناوين/رقم NPC أو حدث شبكة.
+
+اختبار ذاكرة اصطناعية للمهاجم والخانة والتغير/عدم التغير وتبديل controller وغيابه وNaN والقيمة السالبة وdying والتفريغ؛ تجهيز المصدر يثبت ترتيب الأصل وعدم تغييره. ORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS متوقع، لم يُشغّل محليًا. لا تفعيل P2 أو جزء أو استدعاء أصلي إضافي أو نقل أصول/مفاتيح أو مسار خاص أو مختبر. المشغلات المدققة بلا تغيير منذ 6e8f985. التالي تحقق CI والعلامة ثم فجوة جسم/تفاعل مستقلة، لا تكرار فحص المصدر. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — عدم إلغاء إرسال الأهداف عند تطابق المحتوى، 2026-12-06
 
 على `81e47cf4341f93ec909bf293d6ad45af698e7f50` CI 5/5: preflight47601675954/job145931074157 أثبت ORIGINAL_CHECKPOINT_ADVANCE_SOURCE_PASS و11 اختبار تجهيز؛ Android source47601675855 وengine harness47601675846 وparallel47601675852 وUDP47601675880 ناجحة. لا إعادة لفحص checkpoint، ولا قبول Android حي.
