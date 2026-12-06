@@ -149,12 +149,62 @@ public final class RoomStoryTlsTest {
         }
         System.out.println("RETIRED_STORY_INGRESS_TLS_PASS delayed READY/input/eye discarded before and after fresh COMMIT; same socket and roster; current replay refused; synthetic protocol only");
     }
+    // Deterministically place normal membership changes between the
+    // caller's roster read and the actual production queue admission.
+    // PONG on each unchanged socket is a FIFO barrier: no stale PREPARE
+    // (not even a PREPARE followed by ABORT) may precede it.
+    private static void firstStageRosterAdmission(SSLContext hostContext,SSLContext guestContext,
+                                                 InetAddress loop)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Roster admission");
+            DelayedGuest first=new DelayedGuest(guestContext,loop,host.port())){
+            until(()->host.snapshot().players.size()==2);
+            long two=host.snapshot().revision;
+            long three;
+            try(DelayedGuest joining=new DelayedGuest(guestContext,loop,host.port())){
+                until(()->host.snapshot().players.size()==3);
+                three=host.snapshot().revision;
+                ok(three>two);
+                try{host.prepareStoryForRoster(0,1,1,two);throw new AssertionError("Stale roster accepted");}
+                catch(java.io.IOException expected){}
+                ok(host.storyTicket()==null);
+                first.ping(1);joining.ping(1);
+                first.pong(1);joining.pong(1);
+            }
+            until(()->host.snapshot().players.size()==2);
+            try(DelayedGuest replacement=new DelayedGuest(guestContext,loop,host.port())){
+                until(()->host.snapshot().players.size()==3);
+                long current=host.snapshot().revision;
+                ok(current>three);
+                // Same headcount does not mean the same membership.
+                try{host.prepareStoryForRoster(0,1,1,three);throw new AssertionError("Replaced roster accepted");}
+                catch(java.io.IOException expected){}
+                try{host.prepareStoryForRoster(0,1,1,0);throw new AssertionError("Missing revision accepted");}
+                catch(java.io.IOException expected){}
+                ok(host.storyTicket()==null&&!host.storyCommitted());
+                first.ping(2);replacement.ping(1);
+                first.pong(2);replacement.pong(1);
+                RoomStoryWire.Ticket accepted=host.prepareStoryForRoster(0,1,1,current);
+                ok(accepted.rosterRevision==current&&accepted.participants==7&&accepted.sceneEpoch==1);
+                first.expectStory(RoomWire.STORY_PREPARE,accepted);
+                replacement.expectStory(RoomWire.STORY_PREPARE,accepted);
+                ok(!host.storyCommitted()&&host.storyProgress().readyMask==0);
+                ok(!host.hostSceneLoaded(0,1,1));
+                first.send(RoomStoryWire.encode(RoomWire.STORY_READY,accepted));
+                replacement.send(RoomStoryWire.encode(RoomWire.STORY_READY,accepted));
+                first.expectStory(RoomWire.STORY_COMMIT,accepted);
+                replacement.expectStory(RoomWire.STORY_COMMIT,accepted);
+                ok(host.storyCommitted());
+            }
+        }
+        System.out.println("FIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS stale revision and same-count replacement produce no PREPARE; current roster commits; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
         var identity=Paths.get(args[0]);
         SSLContext hostContext=TlsRoomTest.host(identity);
         SSLContext guestContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(identity));
         InetAddress loop=InetAddress.getByName("127.0.0.1");
         retiredIngressContract();
+        firstStageRosterAdmission(hostContext,guestContext,loop);
         delayedStoryIngress(hostContext,guestContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Campaign");
             RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Remote human")){

@@ -1,4 +1,28 @@
 {
+  "work68ChatFirstStageExactRosterAdmission": {
+    "date": "2026-12-06",
+    "base": "0ee0b0354c6f67b7c833670ef63e2a160987c18e",
+    "validation": {
+      "success": 3,
+      "preflight": 47641936538,
+      "preflightJob": 146058045725,
+      "androidSource": 47641936548,
+      "udp": 47641936613,
+      "markers": [
+        "GUEST_NPC_RECEIVE_BUDGET_JAVA_PASS"
+      ],
+      "nativeEvidence": {
+        "head": "5427a6049447d36ec3170c276f97f8cd4d145738",
+        "run": 47641234247,
+        "job": 146055881227,
+        "marker": "GUEST_NPC_RECEIVE_BUDGET_NATIVE_PASS"
+      }
+    },
+    "change": "First-stage lobby START checks exact observed roster revision under TLS Server.lock before enqueue; exact-ticket cleanup only; later source-driven stages unchanged.",
+    "test": "FIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS expected; real pinned loopback sockets, stale join and same-count replacement, PONG FIFO boundary, current roster COMMIT with synthetic readiness; not locally run.",
+    "next": "Verify CI and marker; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestNpcReceiveBudgetStaging": {
     "date": "2026-12-06",
     "base": "5427a6049447d36ec3170c276f97f8cd4d145738",

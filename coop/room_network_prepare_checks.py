@@ -382,6 +382,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('allOtherHumanBodiesFromGameThread(true)',staging)
             self.assertIn('presentation?v.presentationFlags():v.flags',staging)
             self.assertIn('RoomWire.storySlot(current,current.self)',tls)
+            self.assertIn('host.prepareStoryForRoster(0,1,epoch,current.revision)',staging)
+            roster_admission=tls.split('RoomStoryWire.Ticket prepareStoryForRoster(',1)[1].split('/** Stage unload',1)[0]
+            self.assertIn('synchronized(lock){',roster_admission)
+            self.assertLess(roster_admission.index('expectedRevision<=0||revision!=expectedRevision'),roster_admission.index('return prepareStory(mission,stage,epoch);'))
+            self.assertIn('if(ticket!=null)host.cancelStoryIfCurrent(ticket);',staging)
             self.assertIn('worldSnapshot(RoomStoryWire.Ticket expected){\n            synchronized(lifecycle){',tls)
             self.assertIn('npcWorld(RoomStoryWire.Ticket expected){\n            NpcReceived value=npcReceived(expected);',tls)
             self.assertIn('npcReceived(RoomStoryWire.Ticket expected){\n            synchronized(lifecycle){\n                int remaining=npcRemainingMs(lastNpcAt,now());',tls)

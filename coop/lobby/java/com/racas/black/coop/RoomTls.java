@@ -510,6 +510,18 @@ public final class RoomTls {
                 return ticket;
             }
         }
+        // A first-stage lobby request is based on one roster snapshot.
+        // Reject a changed revision before any PREPARE or fresh roster is
+        // queued. The nested monitor is reentrant; membership cannot change
+        // between this check and prepareStory's queue admission.
+        RoomStoryWire.Ticket prepareStoryForRoster(int mission,int stage,int epoch,
+                                                   long expectedRevision)throws IOException{
+            synchronized(lock){
+                if(expectedRevision<=0||revision!=expectedRevision)
+                    throw new IOException("Story roster changed");
+                return prepareStory(mission,stage,epoch);
+            }
+        }
         /** Stage unload, peer departure or owner cancellation. NOT a game reset. */
         public boolean cancelStory(){
             synchronized(lock){

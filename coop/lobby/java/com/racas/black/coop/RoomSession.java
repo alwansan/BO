@@ -208,13 +208,14 @@ public final class RoomSession implements AutoCloseable {
                 int epoch=sourceStagePrepare.nextTwoPhoneFirstStageEpoch(
                     current.revision,current.players.size()-1,false);
                 if(epoch==0)return false;
-                RoomStoryWire.Ticket ticket=host.prepareStory(0,1,epoch);
+                RoomStoryWire.Ticket ticket=host.prepareStoryForRoster(0,1,epoch,current.revision);
                 if(ticket==null||ticket.mission!=0||ticket.stage!=1||
                    ticket.participants!=((1<<current.players.size())-1)||
                    ticket.rosterRevision!=current.revision||
                    !sourceStagePrepare.markTwoPhoneFirstStageOffered(
                        ticket.rosterRevision,epoch)){
-                    host.cancelStory();return false;
+                    if(ticket!=null)host.cancelStoryIfCurrent(ticket);
+                    return false;
                 }
                 event("ROOM_FIRST_STAGE_PREPARED_NEEDS_ORIGINAL_LAUNCH");
                 return true;

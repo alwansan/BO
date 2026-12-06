@@ -1,3 +1,13 @@
+## Chat Work68 — قبول START على مراجعة العضوية نفسها قبل الإرسال، 2026-12-06
+
+على `0ee0b0354c6f67b7c833670ef63e2a160987c18e` CI 3/3: preflight47641936538/job146058045725 نجح في 11 فحص تجهيز وGUEST_NPC_RECEIVE_BUDGET_JAVA_PASS؛ Android source47641936548 وUDP47641936613 ناجحة. Native marker مثبت على5427a604/job146055881227 بلا تغيير كود التشغيل في تصحيح preflight. لا إعادة يدوية.
+
+فجوة دخول مستقلة: RoomSession.java:201–219 يلتقط roster ثم host.prepareStory قبل مقارنة revision الناتجة. RoomTls.java:476–510 يدرج PREPARE قبل أن يعرف المستدعي أن العضوية تغيرت؛ قد يراه الضيف كطلب إطلاق ثم ABORT. لا عطل حي مقاس. أضيف prepareStoryForRoster(expectedRevision) تحت Server.lock نفسه قبل استدعاء prepareStory المتداخل reentrant؛ رفض revision غير الموجبة أو المختلفة قبل أي إدراج/تعديل تذكرة، حتى عند نفس عدد اللاعبين. مسار START من اللوبي يستخدم مراجعة snapshot الحالية؛ cleanup الاستثنائي يلغى exact ticket فقط. لا تغيير مسار source-driven later-stage الذي يقبل العضوية الفعلية، ولا wire/READY/COMMIT/epoch allocation أو engine loader أو actor. لا ضمان بعد تحرير القفل؛ مغادرة بعد قبول PREPARE ما زالت تلغيه بالطريق الطبيعي.
+
+اختبار RoomStoryTlsTest: ضيف موجود ثم انضمام آخر بين قراءة revision والطلب؛ رفض بلا PREPARE حتى PONG على المقبسين. خروج الثاني واستبداله بنفس العدد يرفض revision القديمة أيضاً؛ صفر مرفوض. المراجعة الحالية تقبل نفس epoch وتصل التذكرة إلى كليهما ثم COMMIT بعد READY اصطناعي؛ FIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS متوقع. فحص staging يتحقق من موضع القفل والمستدعي. لا تشغيل محلي أو مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تحديث فحص تجهيز مصدر عمر NPC، 2026-12-06
 
 على `5427a6049447d36ec3170c276f97f8cd4d145738` نجحت 5/6: TLS47641234218/job146055880976 أثبت GUEST_NPC_RECEIVE_BUDGET_JAVA_PASS، وparallel47641234247/job146055881227 أثبت GUEST_NPC_RECEIVE_BUDGET_NATIVE_PASS وORIGINAL_HOST_NPC_GUEST_INBOX_PASS وORIGINAL_CANONICAL_INBOX_SCOPE_PASS. Android source47641234235، Android TLS47641234210، UDP47641234166 ناجحة. Source preflight47641234245/job146055881259 توقف في room_network_prepare_checks.py:386 قبل C++ بسبب assertion نصي قديم لاسم npcWorld؛ السطر388 أيضاً كان يتوقع المستدعي القديم. لا إعادة تشغيل يدوية.
