@@ -125,19 +125,24 @@ public final class RoomOverlay {
         int slot=RoomWire.storySlot(roster,roster.self);
         return slot>=2&&slot<=4&&t.includes(slot)?t:null;
     }
-    private static String laterMissionHint(RoomStoryWire.Ticket t){
-        return "المهمة المطلوبة من المضيف — رقم المستوى في اللعبة: "+t.mission+
-            " / المرحلة: "+t.stage+
-            "\nارجع إلى اللعبة واختر المهمة المفتوحة من القائمة الأصلية. الاتصال يبقى قائمًا؛ التحميل والجاهزية لم يُؤكَّدا بعد.";
+    private static String laterMissionHint(RoomStoryWire.Ticket t,RoomSession.StoryStatus story){
+        String target="المهمة المطلوبة من المضيف — رقم المستوى في اللعبة: "+t.mission+
+            " / المرحلة: "+t.stage;
+        if(story.guestReadyRetired)
+            return target+"\nتقاعد المصدر المحلي لهذه التذكرة. يلزم طلب مرحلة جديد من المضيف؛ إعادة التحميل وحدها لا تعيد READY. الاتصال بالغرفة مستقل.";
+        if(story.guestReadyQueued)
+            return target+"\nأُدرج READY المحلي لهذه التذكرة؛ انتظر تأكيد الغرفة دون إعادة اختيار المهمة. الإدراج لا يثبت وصوله أو استمرار المشهد.";
+        return target+"\nارجع إلى اللعبة واختر المهمة المفتوحة من القائمة الأصلية. الاتصال يبقى قائمًا؛ التحميل والجاهزية لم يتأكدا بعد.";
     }
     private void updateLaterMission(RoomSession.Status state,RoomSession.StoryStatus story){
         displayedLaterMission=laterMissionTarget(state.phase,story,state.roster);
         boolean visible=displayedLaterMission!=null;
         missionTarget.setVisibility(visible?View.VISIBLE:View.GONE);
-        continueMission.setVisibility(visible?View.VISIBLE:View.GONE);
-        continueMission.setEnabled(visible);
+        boolean mayContinue=visible&&!story.guestReadyQueued&&!story.guestReadyRetired;
+        continueMission.setVisibility(mayContinue?View.VISIBLE:View.GONE);
+        continueMission.setEnabled(mayContinue);
         if(visible){
-            String hint=laterMissionHint(displayedLaterMission);
+            String hint=laterMissionHint(displayedLaterMission,story);
             if(!hint.equals(missionTarget.getText().toString()))missionTarget.setText(hint);
         }else missionTarget.setText("");
     }
@@ -146,7 +151,8 @@ public final class RoomOverlay {
         RoomSession.Status state=session.snapshot();
         RoomSession.StoryStatus story=session.storyStatus();
         RoomStoryWire.Ticket current=laterMissionTarget(state.phase,story,state.roster);
-        if(expected==null||current==null||!current.same(expected)){
+        if(expected==null||current==null||!current.same(expected)||
+           story.guestReadyQueued||story.guestReadyRetired){
             updateLaterMission(state,story);
             notice.setText("تغيّر طلب المرحلة. راجع المهمة المطلوبة حاليًا.");
             return;

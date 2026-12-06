@@ -1,4 +1,25 @@
 {
+  "work68ChatGuestLaterMissionReadyDisplay": {
+    "date": "2026-12-06",
+    "base": "057b977d715ecbcd182ad7df336dda98af2ed0c3",
+    "validation": {
+      "success": 4,
+      "parallel": 47656899383,
+      "androidSource": 47656899387,
+      "preflight": 47656899386,
+      "preflightJob": 146105306795,
+      "udp": 47656899400,
+      "markers": [
+        "ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS",
+        "ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS",
+        "ORIGINAL_LAUNCH_STREAM_WITNESS_PASS"
+      ]
+    },
+    "change": "Expose local guest READY admission and source retirement as display-only immutable fields of the current TLS StoryProgress. Later-mission target remains visible during pending, but the special continue/select prompt is hidden after READY queued or source retired; explicit generic back remains. Retired requires a new host ticket; no resend, scene attestation or room cancellation.",
+    "test": "GUEST_READY_DISPLAY_LIFECYCLE_TLS_PASS and GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS expected; four-human fixture and actual Android dialog with live TLS/synthetic stage callbacks, host not ready, guest queued, unload, ABORT, same connection. No local execution.",
+    "next": "Verify CI and markers, then select independent ordinary interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatStreamingEntryExactPrepareRefresh": {
     "date": "2026-12-06",
     "base": "d298c53c50fb610d8480ed72f280340c2007ac0f",

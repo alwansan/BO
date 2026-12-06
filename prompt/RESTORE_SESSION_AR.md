@@ -1,3 +1,13 @@
+## Chat Work68 — فصل طلب متابعة المهمة عن انتظار READY المحلي، 2026-12-06
+
+على `057b977d715ecbcd182ad7df336dda98af2ed0c3` CI 4/4: preflight47656899386/job146105306795 أثبت ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS وORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS وORIGINAL_LAUNCH_STREAM_WITNESS_PASS؛ parallel47656899383 وAndroid source47656899387 وUDP47656899400 ناجحة. لا إعادة يدوية.
+
+فجوة واجهة مستقلة: RoomOverlay.java:115–157 يعرض طلب اختيار المهمة اللاحقة حتى بعدما حُجز READY للضيف طالما المضيف/آخرون لم يؤكدوا. إعادة الاختيار قد تهدم التأهيل المحلي؛ لا عطل حي مقاس. RoomTls.Client يحتفظ storyReadySent (حجز لا وصول) وreadySourceRetired تحت lifecycle، الآن ينقلهما مع نفس StoryProgress إلى StoryStatus للعرض فقط. الهدف المطابق يبقى ظاهرًا قبل COMMIT، لكن زر المتابعة الخاص بالاختيار يخفي بعد الحجز أو التقاعد، ويظهر انتظار التأكيد دون إعادة اختيار أو حاجة لتذكرة جديدة عند تقاعد المصدر. إعادة فحص عند click. زر الرجوع العام للعبة يبقى؛ لا تغيير في إرسال READY أو مسح/إعادة ضبطه أو التذكرة أو شروط المحرك/COMMIT/التحميل/الحفظ. صلاحية 3s الحالية مستقلة، لا استمرار مشهد مثبت.
+
+اختبار TLS أربعة أطراف للحجز قبل COMMIT، التقاعد، عدم استنتاج host، تصفير التذكرة الجديدة. Android29 dialog/TLS حقيقي مع مصدر اصطناعي: هدف لاحق، المضيف غير READY، حجز الضيف، نص الانتظار وزر غير متاح، unload ونص طلب جديد مع بقاء الغرفة، ABORT يمسح الحقول. GUEST_READY_DISPLAY_LIFECYCLE_TLS_PASS وGUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS متوقعتان؛ الثانية مطلوبة في runner. التحضير الأول توقف قبل كتابة بسبب مطابقة نص عربي مشكول؛ صحح anchor. لم يشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إعادة قراءة PREPARE عند أول دخول أصلي للتحميل، 2026-12-06
 
 على `d298c53c50fb610d8480ed72f280340c2007ac0f` CI 5/5: TLS47656060979/job146102607636 أثبت HOST_NPC_EXACT_PUBLICATION_SCOPE_TLS_PASS وNPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47656061020 وAndroid source47656061025 وpreflight47656060896 وUDP47656060962 ناجحة. لا إعادة يدوية.

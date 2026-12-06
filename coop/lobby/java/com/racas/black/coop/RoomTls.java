@@ -78,8 +78,14 @@ public final class RoomTls {
         final RoomStoryWire.Ticket ticket;
         final boolean committed;
         final int readyMask; // -1: unavailable (including every guest)
+        final boolean guestReadyQueued,guestReadyRetired;
         private StoryProgress(RoomStoryWire.Ticket ticket,boolean committed,int readyMask){
+            this(ticket,committed,readyMask,false,false);
+        }
+        private StoryProgress(RoomStoryWire.Ticket ticket,boolean committed,int readyMask,
+                              boolean guestReadyQueued,boolean guestReadyRetired){
             this.ticket=ticket;this.committed=committed;this.readyMask=readyMask;
+            this.guestReadyQueued=guestReadyQueued;this.guestReadyRetired=guestReadyRetired;
         }
     }
     // Caller holds the transport's lifecycle monitor. No socket I/O:
@@ -989,7 +995,8 @@ public final class RoomTls {
             synchronized(lifecycle){
                 if(closed.get()||story==null)return new StoryProgress(null,false,-1);
                 // Guests never infer other participants' READY from a local queue.
-                return new StoryProgress(story,storyCommitted,-1);
+                return new StoryProgress(story,storyCommitted,-1,
+                    storyReadySent,readySourceRetired);
             }
         }
         int[] pendingFrontendPlan(boolean firstStageOnly){

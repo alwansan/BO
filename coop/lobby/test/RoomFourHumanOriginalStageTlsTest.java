@@ -422,6 +422,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                    (((long)frontend[4]<<32)|(frontend[5]&0xffffffffL))==ticket.token);
                 ok(!guests[i].storyStatus().committed);
                 ok(!guests[i].storyStatus().guestLocalSourceConfirmed);
+                ok(!guests[i].storyStatus().guestReadyQueued&&!guests[i].storyStatus().guestReadyRetired);
             }
             ok(host.attestOriginalRunningSceneFromGameThread(
                 90,2,0,0,0,0,0,0)==1);
@@ -432,7 +433,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 ok(g.observeOriginalStageIdentityFromGameThread(episode,2,0));
                 ok(attest(g,episode,actualSlots[i],ticket)==2);
                 RoomSession.StoryStatus local=g.storyStatus();
-                ok(ticket.same(local.ticket)&&local.guestLocalSourceConfirmed);
+                ok(ticket.same(local.ticket)&&local.guestLocalSourceConfirmed&&
+                   local.guestReadyQueued&&!local.guestReadyRetired);
                 if(i<2){
                     ok(!host.storyStatus().committed&&!local.committed);
                     ok(!guests[i+1].storyStatus().guestLocalSourceConfirmed);
@@ -656,6 +658,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
                third.storyStatus().committed&&fourth.storyStatus().committed&&
                ticket.same(host.storyStatus().ticket)&&host.snapshot().roster.players.size()==4);
             ok(!second.storyStatus().guestLocalSourceConfirmed);
+            ok(second.storyStatus().guestReadyQueued&&second.storyStatus().guestReadyRetired);
+            ok(!host.storyStatus().guestReadyQueued&&!host.storyStatus().guestReadyRetired);
             third.observeOriginalStageIdentityFromGameThread(121,2,0);
             ok(third.storyStatus().guestLocalSourceConfirmed);
             // Same level/stage but a NEW native loading episode cannot borrow
@@ -871,6 +875,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 ok(!g.storyStatus().committed&&g.readHostWorldFromGameThread()==null&&
                    g.readOriginalHostNpcWorldFromGameThread()==null);
                 ok(!g.storyStatus().guestLocalSourceConfirmed);
+                ok(!g.storyStatus().guestReadyQueued&&!g.storyStatus().guestReadyRetired);
                 ok(Arrays.equals(g.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
                 ok(Arrays.equals(g.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));
                 ok(attest(g,220+i,nextSlots[i],campaign)==0); // still prior local stage
@@ -914,6 +919,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             until(()->allCommitted(host,guests));
             ok(host.storyStatus().readyMask==15);
             System.out.println("GUEST_OBSERVED_STAGE_MISMATCH_TLS_PASS mismatched local observation, no READY, matching newer source, same room; synthetic only");
+            System.out.println("GUEST_READY_DISPLAY_LIFECYCLE_TLS_PASS queued independently of COMMIT, retired source, host unknown and new ticket resets; synthetic only");
             ok(host.hostCommittedOriginalSceneEpochFromGameThread()==campaign.sceneEpoch);
             // A new attested ticket restores ordered object consumption,
             // including on the previously retired guest's same connection.

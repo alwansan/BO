@@ -509,20 +509,24 @@ public final class RoomSession implements AutoCloseable {
         /** Display-only recent local source attestation for this guest's exact ticket.
          * Not a native scene read, a new READY, or permission to play. */
         public final boolean guestLocalSourceConfirmed;
+        /** Historical local READY admission/retirement for this exact TLS
+         * ticket. Queued is not delivery; neither flag proves a live scene. */
+        public final boolean guestReadyQueued,guestReadyRetired;
         /** Display-only recent local stage identity, not a loaded-scene claim.
          * Both values are -1 without a recent, non-retired observation. */
         public final int guestObservedLevel,guestObservedStage;
         private StoryStatus(RoomStoryWire.Ticket ticket,boolean committed,int readyMask,
                             boolean guestLocalSourceConfirmed,int guestObservedLevel,
-                            int guestObservedStage){
+                            int guestObservedStage,boolean guestReadyQueued,boolean guestReadyRetired){
             this.ticket=ticket;this.committed=committed;this.readyMask=readyMask;
             this.guestLocalSourceConfirmed=guestLocalSourceConfirmed;
+            this.guestReadyQueued=guestReadyQueued;this.guestReadyRetired=guestReadyRetired;
             this.guestObservedLevel=guestObservedLevel;this.guestObservedStage=guestObservedStage;
         }
         private StoryStatus(RoomTls.StoryProgress progress,boolean guestLocalSourceConfirmed,
                             int guestObservedLevel,int guestObservedStage){
             this(progress.ticket,progress.committed,progress.readyMask,guestLocalSourceConfirmed,
-                guestObservedLevel,guestObservedStage);
+                guestObservedLevel,guestObservedStage,progress.guestReadyQueued,progress.guestReadyRetired);
         }
     }
 
@@ -574,7 +578,7 @@ public final class RoomSession implements AutoCloseable {
                 return new StoryStatus(progress,guestLocalSourceConfirmedLocked(progress.ticket),
                     observed==null?-1:observed.level,observed==null?-1:observed.stage);
             }
-            return new StoryStatus(null,false,-1,false,-1,-1);
+            return new StoryStatus(null,false,-1,false,-1,-1,false,false);
         }
     }
     /**
