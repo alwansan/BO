@@ -1,3 +1,13 @@
+## Chat Work68 — نطاق المصدر المحلي لعرض الجسم والاسم، 2026-12-06
+
+على `d856a67d9d0bb2d31d5f63765b5b5dd1ad03996b` CI 5/5: preflight47684296772/job146192231796 أثبت MOD_NAME_HORIZONTAL_EDGE_FIT_PASS؛ WARP47684296684/job146192229949 أثبت MOD_NAME_HORIZONTAL_EDGE_FIT_WARP_PASS وMOD_NAME_PRODUCTION_SUBMIT_WARP_PASS؛ parallel47684296683 وAndroid source47684296708 وUDP47684296745 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة عن legacy all-body السابق: RoomSession.java:950–1011 في schema2/3 النشطتين يختبر age>3s فقط، فيقبل age السالب، وبعد التعبئة يعيد فحص COMMIT لا صلاحية المصدر المحلي. استخدم originalOtherHumanBodyTicketLocked نفسه قبل استخراج poses وبعده وقبل إرجاع كلا الشكلين، فيطبق حارس المضيف للتقاعد/age وحارس الضيف الدقيق للمصدر والroster. نفس القفل والشكل والاسم وعمر المصدر3s/لقطة350ms، لا تجديد مهلة أو تغيير GPU/AI/actor/wire/READY/COMMIT أو حفظ. لا ضمان ذرية بعد آخر فحص أو عطل هاتف مقاس.
+
+اختبار TLS الأربعة الموجود يحقن timestamp مستقبليًا ومنتهيًا في fixture JVM فقط عبر reflection، يحفظ التذكرة/COMMIT ويقارن tombstone16/16/5 عند المضيف وثلاثة ضيوف، ثم يعيد timestamp السابق. ORIGINAL_HUMAN_PRESENTATION_SOURCE_AGE_TLS_PASS متوقعة؛ staging يثبت ترتيب إعادة تحقق الحارس، لم يُشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إبقاء اسم اللاعب المرئي قرب الحافة الأفقية، 2026-12-06
 
 على `d33bf4b90f820e38f8bb693d1bacbe28e46ba864` CI 4/4: preflight47683129662/job146188528689 أثبت ORIGINAL_PLAYER_VECTOR_SPAN_BEFORE_READ_PASS وORIGINAL_PLAYER_EYE_AND_BODY_FEET_CONTRACT_PASS؛ parallel47683129690 وAndroid source47683129639 وUDP47683129628 ناجحة. لا إعادة يدوية.

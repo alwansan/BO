@@ -89,6 +89,24 @@ public final class RoomFourHumanOriginalStageTlsTest {
         frame[35]=0;
         ok(session.namedOtherHumanPresentationFromGameThread()[35]!=0);
     }
+    // Fault-inject the source timestamp only in this JVM fixture, keeping
+    // the genuine TLS ticket and canonical poses intact. A future source
+    // stamp and an expired stamp must fail both presentation schemas.
+    private static void rejectPresentationSourceAge(RoomSession session)throws Exception{
+        java.lang.reflect.Field stamp=RoomSession.class.getDeclaredField("lastSourceStageAtNs");
+        stamp.setAccessible(true);
+        long saved=stamp.getLong(session);
+        try{
+            for(long invalid:new long[]{System.nanoTime()+TimeUnit.SECONDS.toNanos(60),
+                                       System.nanoTime()-TimeUnit.SECONDS.toNanos(60)}){
+                stamp.setLong(session,invalid);
+                ok(Arrays.equals(session.otherHumanPresentationFromGameThread(),new int[16]));
+                ok(Arrays.equals(session.namedOtherHumanPresentationFromGameThread(),new int[16]));
+                ok(Arrays.equals(session.allOtherHumanBodiesFromGameThread(),new int[5]));
+                ok(session.storyStatus().committed);
+            }
+        }finally{stamp.setLong(session,saved);}
+    }
     // Check the values delivered to the actual native presentation facade
     // for one viewpoint, not a snapshot manufactured by the test.
     private static boolean sameView(int[] frame,RoomWorldSnapshotWire.Snapshot world,
@@ -473,6 +491,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
             namedPresentation(host,1,names);
             for(int i=0;i<3;i++)namedPresentation(guests[i],actualSlots[i],names);
             System.out.println("FOUR_VIEW_ROSTER_LABEL_UTF8_PASS original slot mapping and Unicode labels; synthetic pose source, no text rendering");
+            rejectPresentationSourceAge(host);
+            for(RoomSession g:guests)rejectPresentationSourceAge(g);
+            System.out.println("ORIGINAL_HUMAN_PRESENTATION_SOURCE_AGE_TLS_PASS host and all three guests, future/expired original source rejects both schemas without clearing COMMIT; synthetic source only");
             Thread foreign=new Thread(()->ok(Arrays.stream(
                 host.otherHumanPresentationFromGameThread()).allMatch(n->n==0)));
             final Throwable[] foreignFailure=new Throwable[1];

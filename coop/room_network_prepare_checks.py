@@ -433,6 +433,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('sample.value,now,sample.receivedAtMs)',staging)
             self.assertIn('hostHumanPoses.remotePosesAtNs(exact,System.nanoTime())',staging)
             self.assertIn('allOtherHumanBodiesFromGameThread(true)',staging)
+            render_source=staging.split('private int[] otherHumanPresentationFromGameThread(boolean named)',1)[1].split('private RoomStoryWire.Ticket originalOtherHumanBodyTicketLocked()',1)[0]
+            self.assertLess(render_source.index('t=originalOtherHumanBodyTicketLocked()'),
+                            render_source.index('poses=allOtherHumanBodiesFromGameThread(true)'))
+            self.assertIn('if(!t.same(originalOtherHumanBodyTicketLocked())||',render_source)
+            self.assertLess(render_source.index('if(named){'),
+                            render_source.index('return t.same(originalOtherHumanBodyTicketLocked())?frame:empty;'))
             legacy_bodies=staging.split('private RoomStoryWire.Ticket originalOtherHumanBodyTicketLocked()',1)[1].split('private int[] allOtherHumanBodiesFromGameThread(boolean presentation)',1)[0]
             self.assertIn('if(phase==Phase.JOINED)return originalGuestSourceTicketLocked();',legacy_bodies)
             self.assertIn('originalHostInputScopeCurrentLocked(ticket)?ticket:null',legacy_bodies)

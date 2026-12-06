@@ -1,4 +1,27 @@
 {
+  "work68ChatPresentationOriginalSourceAge": {
+    "date": "2026-12-06",
+    "base": "d856a67d9d0bb2d31d5f63765b5b5dd1ad03996b",
+    "validation": {
+      "success": 5,
+      "preflight": 47684296772,
+      "preflightJob": 146192231796,
+      "warp": 47684296684,
+      "warpJob": 146192229949,
+      "parallel": 47684296683,
+      "androidSource": 47684296708,
+      "udp": 47684296745,
+      "markers": [
+        "MOD_NAME_HORIZONTAL_EDGE_FIT_PASS",
+        "MOD_NAME_HORIZONTAL_EDGE_FIT_WARP_PASS",
+        "MOD_NAME_PRODUCTION_SUBMIT_WARP_PASS"
+      ]
+    },
+    "change": "Both active original marker/name presentation schemas use the same local host/guest exact source authority as the legacy all-body reader, before pose extraction, after extraction and after packing. Existing host retired-episode/negative-age and guest source age checks now apply; a negative age is not fresh. Same 3s stage and 350ms world read budgets, no change in packet shapes or name bytes, no new scope/READY/COMMIT/actor/AI authority. Final scope check not atomic with JNI or GPU.",
+    "test": "ORIGINAL_HUMAN_PRESENTATION_SOURCE_AGE_TLS_PASS expected from existing genuine four-human TLS test with synthetic source timestamp injection via fixture-only reflection: future and expired timestamps reject schema 2, schema 3 and legacy view on all roles while retaining COMMIT; restore original timestamp. Existing normal pose/name tests retained. No local execution or original gameplay.",
+    "next": "Verify ordinary CI and marker then independent product gap. No private path/assets/keys or emulator branch; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNameHorizontalEdgeFit": {
     "date": "2026-12-06",
     "base": "d33bf4b90f820e38f8bb693d1bacbe28e46ba864",

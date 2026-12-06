@@ -950,24 +950,15 @@ public final class RoomSession implements AutoCloseable {
     private int[] otherHumanPresentationFromGameThread(boolean named){
         synchronized(lock){
             final int[] empty=new int[16];
-            if(closed||!validStoryThread()||lastSourceStage==null||
-               originalRunningReadyTicket==null||originalRunningReadyEpisode<=0||
-               originalRunningReadyEpisode!=lastSourceStage.originalEpisode||
-               System.nanoTime()-lastSourceStageAtNs>3000000000L)return empty;
-            final boolean hosting=phase==Phase.HOSTING&&host!=null&&
-                                  host.isRunning()&&host.storyCommitted();
-            final boolean joined=phase==Phase.JOINED&&client!=null&&
-                                 client.isRunning()&&client.storyCommitted();
-            if(!hosting&&!joined)return empty;
-            RoomStoryWire.Ticket t=hosting?host.storyTicket():client.storyTicket();
-            if(t==null||!t.same(originalRunningReadyTicket)||
-               t.mission!=lastSourceStage.level||t.stage!=lastSourceStage.stage)
-                return empty;
+            // Use the same original host/guest source authority as the
+            // all-body reader, including negative age and retired scope.
+            RoomStoryWire.Ticket t=originalOtherHumanBodyTicketLocked();
+            if(t==null)return empty;
+            final boolean hosting=phase==Phase.HOSTING;
             // Reentrant lock keeps the independently attested source and the
             // existing canonical-pose facade in the same RoomSession scope.
             int[] poses=allOtherHumanBodiesFromGameThread(true);
-            RoomStoryWire.Ticket after=hosting?host.storyTicket():client.storyTicket();
-            if(!t.same(after)||!(hosting?host.storyCommitted():client.storyCommitted())||
+            if(!t.same(originalOtherHumanBodyTicketLocked())||
                poses.length<11||poses[0]!=t.sceneEpoch||
                poses[1]!=(int)t.rosterRevision||poses[2]<=0||
                poses[4]!=Integer.bitCount(t.participants)-1)return empty;
@@ -1004,16 +995,15 @@ public final class RoomSession implements AutoCloseable {
                     frame[at]=name.length;
                     for(int j=0;j<name.length;j++)frame[at+1+j]=name[j]&255;
                 }
-                RoomStoryWire.Ticket current=hosting?host.storyTicket():client.storyTicket();
-                if(!t.same(current)||!(hosting?host.storyCommitted():client.storyCommitted()))
-                    return empty;
             }
-            return frame;
+            // Both schemas recheck the exact local source after packing.
+            // No renewal of stage freshness, and no changes to TLS.
+            return t.same(originalOtherHumanBodyTicketLocked())?frame:empty;
         }
     }
-    // The older all-body JNI source is polled by the original eye
-    // witness independently of the ticketed marker/name presentation.
-    // Transport COMMIT alone must not let a reloaded guest repopulate it.
+    // Shared original source authority for legacy all-body values and
+    // ticketed marker/name presentation. Transport COMMIT alone must
+    // not let a reloaded guest repopulate either view.
     private RoomStoryWire.Ticket originalOtherHumanBodyTicketLocked(){
         if(phase==Phase.JOINED)return originalGuestSourceTicketLocked();
         if(phase!=Phase.HOSTING||host==null)return null;
