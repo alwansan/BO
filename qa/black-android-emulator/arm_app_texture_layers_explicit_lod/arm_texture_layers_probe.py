@@ -371,7 +371,7 @@ def probe(path):
                 need(report["instrumentationStatus"]["checkpointCount"]==30,"complete_checkpoint_sequence_required")
                 report["nativeEs3PbufferContextVerified"]=True
                 report["nativeArrayLayerStorageVerified"]=True
-                                report["nativeArraySamplerPixelsVerified"]=True
+                report["nativeArraySamplerPixelsVerified"]=True
                 report["nativeTextureLayerRetirementVerified"]=True
                 report["probeCompleted"]=True
                 report["translatedArm64ExplicitArrayLodVerified"]=True
