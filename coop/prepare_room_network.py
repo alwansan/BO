@@ -853,11 +853,15 @@ X86_FUNC(sub_001EBD60) {
         '''    if (const TitleMenu* title = FindTitleMenu(page)) {
         if (title == &kTitleMenus[1]) {
             blackcoop::ObserveOriginalLaterMissionContinue(ctx,[&]() {
+                if (R32(flash::kPlayerReady) != 1 || !R32(flash::kPlayer) ||
+                    flash::Level(flash::kMenuLevel) != root) return false;
                 X86Context saved = ctx;
                 const uint32_t stock = Member(ctx, root, "continueButton");
                 const uint32_t focus = Member(ctx, Member(ctx, root, "MyMenu"), "mFocusButton");
                 ctx = saved;
-                return stock && focus == stock;
+                return stock && focus == stock &&
+                       R32(flash::kPlayerReady) == 1 && R32(flash::kPlayer) &&
+                       flash::Level(flash::kMenuLevel) == root;
             });
         }
         ReleaseTitleAudio();''',exit_menu)

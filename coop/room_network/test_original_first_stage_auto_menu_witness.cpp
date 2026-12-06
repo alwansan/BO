@@ -408,11 +408,12 @@ static void CheckLaterMissionMenu() {
     std::memcpy(kernel::HostPtr(ui+layout::kPageName),"blacktitlemenu",15);
     fixture::plan={23,1,1,17,0,19,2,3};
     ObserveOriginalGuestPreparedStoryFrontend();
-    unsigned focusCalls=0;bool focus=false,replace=false;
+    unsigned focusCalls=0;bool focus=false,replace=false,loseDuringRefresh=false;
+    unsigned focusAllowedAtPoll=0;
     auto focused=[&]{
         ++focusCalls;
         if(replace)++fixture::plan[5];
-        return focus;
+        return focus&&(!loseDuringRefresh||fixture::preparedPolls==focusAllowedAtPoll);
     };
     auto poll=[&](bool confirm){
         const auto before=fixture::memory;
@@ -433,23 +434,29 @@ static void CheckLaterMissionMenu() {
     replace=true;
     poll(false);assert(focusCalls==2); // ticket changed during focus
     replace=false;
-    poll(true);assert(focusCalls==3); // exact ticket, only input changed
+    // The first focus is valid; the forced JNI plan read occurs before
+    // the second focus lookup. Simulate a different stock button then.
+    loseDuringRefresh=true;focusAllowedAtPoll=fixture::preparedPolls;
+    poll(false);assert(focusCalls==4&&fixture::preparedPolls>focusAllowedAtPoll);
+    loseDuringRefresh=false;
+    poll(true);assert(focusCalls==6); // same ticket remains unconsumed
     kernel::W32(ui+layout::kMenuInput,layout::kNoInput);
-    poll(false);assert(focusCalls==3);
+    poll(false);assert(focusCalls==6);
     auto saved=fixture::plan;
     fixture::plan.fill(0);ObserveOriginalGuestPreparedStoryFrontend();
     poll(false);
     fixture::plan=saved;ObserveOriginalGuestPreparedStoryFrontend();
-    poll(false);assert(focusCalls==3); // disappearance cannot re-arm
+    poll(false);assert(focusCalls==6); // disappearance cannot re-arm
     ++fixture::plan[0];++fixture::plan[5];ObserveOriginalGuestPreparedStoryFrontend();
     kernel::W32(ui+layout::kPageAsked,1);
-    poll(false);assert(focusCalls==3);
+    poll(false);assert(focusCalls==6);
     kernel::W32(ui+layout::kPageAsked,0);
-    poll(true);assert(focusCalls==4);
+    poll(true);assert(focusCalls==8);
     kernel::W32(ui+layout::kMenuInput,layout::kNoInput);
     fixture::plan[1]=0;++fixture::plan[0];++fixture::plan[5];
     ObserveOriginalGuestPreparedStoryFrontend();
-    poll(false);assert(focusCalls==4);
+    poll(false);assert(focusCalls==8);
+    std::cout<<"ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS focus lost across forced plan read, no confirm or consumption; same ticket later permitted; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS local unlock, exact focus/ticket, ordinary input preserved, once per ticket; SYNTHETIC SOURCE ONLY\n";
 }
 int main(int argc, char** argv) {

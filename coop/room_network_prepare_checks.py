@@ -61,6 +61,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                                   result.stdout)
                     self.assertIn('ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS',result.stdout)
                     self.assertIn('ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS',result.stdout)
+                if role == 'later-menu':
+                    self.assertIn('ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS',result.stdout)
                 if role == 'unload':
                     self.assertIn('ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS',result.stdout)
                 print(result.stdout, end='', flush=True)
@@ -741,7 +743,9 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertEqual(exit_menu.count('blackcoop::ObserveOriginalLaterMissionContinue(ctx,'),1)
             self.assertIn('title == &kTitleMenus[1]',exit_menu)
             self.assertIn('Member(ctx, root, "continueButton")',exit_menu)
-            self.assertIn('return stock && focus == stock;',exit_menu)
+            self.assertIn('return stock && focus == stock &&',exit_menu)
+            self.assertIn('flash::Level(flash::kMenuLevel) != root) return false;',exit_menu)
+            self.assertIn('flash::Level(flash::kMenuLevel) == root;',exit_menu)
             witness=(root/'src/coop/room_original_first_stage_auto_menu_witness.hpp').read_text(encoding='utf-8')
             self.assertIn('ctx.ebp!=ui',witness)
             self.assertIn('layout::kUi',witness)
@@ -749,6 +753,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('ObserveOriginalGuestPreparedStoryFrontend(0,true)',witness)
             self.assertIn('SameLaterMissionMenuTicket(proposed,current)',witness)
             self.assertIn('OriginalLaterMissionOpen(current.mission)',witness)
+            later_menu=witness.split('inline void ObserveOriginalLaterMissionContinue(',1)[1]
+            self.assertLess(later_menu.index('if(!ready()||!focused())return;'),
+                            later_menu.index('ObserveOriginalGuestPreparedStoryFrontend(0,true)'))
+            self.assertLess(later_menu.index('ObserveOriginalGuestPreparedStoryFrontend(0,true)'),
+                            later_menu.index('if(!focused()||!ready()||!gate.Consume(current))return;'))
+            self.assertLess(later_menu.index('if(!focused()||!ready()||!gate.Consume(current))return;'),
+                            later_menu.index('kernel::W32(ctx.ebp+layout::kMenuInput,layout::kInputConfirm)'))
             self.assertIn('#include "coop/room_original_guest_prepared_story_witness.hpp"',difficulty)
             prepared=(root/'src/coop/room_original_guest_prepared_story_witness.hpp').read_text(encoding='utf-8')
             self.assertIn('coopPollGuestPreparedStoryFromOriginalFrontend',prepared)

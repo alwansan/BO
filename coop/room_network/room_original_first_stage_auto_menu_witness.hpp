@@ -209,7 +209,11 @@ inline void ObserveOriginalLaterMissionContinue(X86Context& ctx,
  OriginalGuestPreparedStory current{};
  if(!GuestOriginalFrontendPrepare().Fresh(static_cast<uint64_t>(SDL_GetTicks()),current)||
     !SameLaterMissionMenuTicket(proposed,current)||!ready()||
-    !OriginalLaterMissionOpen(current.mission)||!gate.Consume(current))return;
+    !OriginalLaterMissionOpen(current.mission))return;
+ // The original stock focus can change during the authenticated read.
+ // Check the same live Flash root and stock Continue again, then preserve
+ // any ordinary input/page transition observed during that final lookup.
+ if(!focused()||!ready()||!gate.Consume(current))return;
  kernel::W32(ctx.ebp+layout::kMenuInput,layout::kInputConfirm);
 }
 }

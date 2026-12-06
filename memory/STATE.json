@@ -1,4 +1,24 @@
 {
+  "work68ChatLaterMissionFinalFocus": {
+    "date": "2026-12-06",
+    "base": "2f84e7ae84f5ccc8a224c5e033f740ab9157800f",
+    "validation": {
+      "success": 4,
+      "preflight": 47681123125,
+      "preflightJob": 146182152931,
+      "parallel": 47681123007,
+      "androidSource": 47681123104,
+      "udp": 47681123012,
+      "markers": [
+        "ORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS",
+        "ORIGINAL_GUEST_HOST_NPC_AVATAR_BARRIER_PASS_NO_ENGINE_APPLY"
+      ]
+    },
+    "change": "Later-mission stock Continue checked focus before forced authenticated plan read but did not check it again before confirming. Recheck focus after exact plan and local mission check, then ready/input before consuming ticket. Staged original focus callback now verifies same current Flash menu root and live player before and after stock Member lookups. No changes to original menu logic, saved unlocks, loading, READY/COMMIT or application policy.",
+    "test": "ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS expected in actual staged witness with synthetic layout and JNI, valid initial focus lost after forced refresh prevents confirm/consumption; same ticket subsequently succeeds once. Prior replacement/ordinary input/local unlock tests retained. No local execution or original engine proof.",
+    "next": "Verify ordinary CI and marker, then independent product gap. No private path/assets/keys or emulator branch. Physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatObjectiveFinalSourceScope": {
     "date": "2026-12-06",
     "base": "0e5d9270d10e9d10d25fa6db44f121f843423b03",

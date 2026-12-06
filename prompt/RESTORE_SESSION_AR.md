@@ -1,3 +1,13 @@
+## Chat Work68 — إعادة فحص تركيز Continue الأصلي للمهمة اللاحقة، 2026-12-06
+
+على `2f84e7ae84f5ccc8a224c5e033f740ab9157800f` CI 4/4: preflight47681123125/job146182152931 أثبت ORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS وORIGINAL_GUEST_HOST_NPC_AVATAR_BARRIER_PASS_NO_ENGINE_APPLY؛ parallel47681123007 وAndroid source47681123104 وUDP47681123012 ناجحة. لا إعادة يدوية.
+
+فجوة انتقال مستقلة: room_original_first_stage_auto_menu_witness.hpp: ObserveOriginalLaterMissionContinue يفحص stock focus قبل forced JNI refresh فقط؛ ready بعد refresh لا يثبت أن Continue ما زال محدداً. لا عطل حي مقاس. أعد فحص focused بعد exact ticket وlocal unlock ثم ready/input قبل Consume/CONFIRM. prepare_room_network.py يضيف في lambda الأصلية فحص Flash player ready/current menu root قبل وبعد Member الحالي، بنفس root الملتقط من Tick. مرجع Android المثبت f3754d6 src/game/exit_menu.cpp:234–273. لا تجاوز اختيار المستخدم أو إضافة loader أو تعديل حفظ/unlock/READY/COMMIT أو تغيير مهلة150ms أو ادعاء ذرية. رفض التركيز لا يستهلك التذكرة.
+
+اختبار staged witness الفعلي بذاكرة/JNI اصطناعيين يغيّر focus عند forced plan read ويقارن كل الذاكرة؛ نفس ticket تبقى مؤهلة لمحاولة ناجحة واحدة لاحقاً. ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS متوقعة وإلزامية في preflight؛ تبقى فحوص replacement/input/فتح المهمة. لم يُشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إعادة التحقق من مصدر الأهداف قبل الكاتب الأصلي، 2026-12-06
 
 على `0e5d9270d10e9d10d25fa6db44f121f843423b03` CI 5/5: Android47679143279/job146175842515 أثبت HOST_FIRST_STAGE_START_ELIGIBILITY_ANDROID_PASS مع INSTRUMENTATION_CODE:-1 وخروج المحاكي قبل التنظيف؛ TLS47679143235 وpreflight47679143237 وAndroid source47679143256 وUDP47679143253 ناجحة. لا إعادة يدوية.
