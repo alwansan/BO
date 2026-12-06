@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.blacklab.armtexturelayersdualcopycontrol">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+    <application android:label="BLACK Lab Translated ARM64 ES3 Texture Layers Dual Copy Control" android:allowBackup="false" android:extractNativeLibs="true"/>
+    <instrumentation android:name=".ArmTextureLayersProbe" android:targetPackage="org.blacklab.armtexturelayersdualcopycontrol" android:functionalTest="true"/>
+</manifest>
