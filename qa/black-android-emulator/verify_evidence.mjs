@@ -1807,4 +1807,92 @@ function checkServiceRetireArchiveNegatives(r){
 const serviceRetireRecord=JSON.parse(readFileSync(new URL("./evidence/47586913724.json",import.meta.url),"utf8"));
 const serviceRetireArchive=verifyServiceRetireArchive(serviceRetireRecord);
 const serviceRetireNegatives=checkServiceRetireArchiveNegatives(serviceRetireRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives}},null,2));
+// Batch 28: preserve actual EGL window retirement, retained resources and separate display samples.
+function verifyEglWindowArchive(r){
+  const req=(ok,why)=>{if(!ok)throw Error("EGL WINDOW: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&eq(Object.keys(v).sort(),[...ks].sort());
+  const all=(v,ks,value)=>ks.every(k=>v?.[k]===value);
+  req(r?.run===47589667786&&r.job===145892818400&&r.sourceRevision==="b4ae1aa023fcb88bdcb89c4e6fc43ca37f0c8129"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_egl_window_lifetime","archive identity");
+  req(all(a,["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","actualFirstPresentationTimeVerified","fpsVerified","physicalGpuVerified","gameRendererTested","rawPixelsRetained"],false),"scope");
+  req(all(a,["syntheticApkBuilt","syntheticApkInstalled","eglWindowSwapVerified","composedDisplaySamplesVerified","retainedContextResourcesVerified","nativeWindowRetirementVerified","appResultObserved","probeCompleted"],true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="egl_window_swap_composed_samples_retained_context_verified","result summary");
+  req(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&all(a.libpulseRepair,["attempted","installAttempted","verified"],true)&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  req(t?.negativeControlsRejected===96&&all(t,["oracleSelfTestPassed","oneContextAndUploadRequired","bothGlAndDisplayRequired","oldSurfaceRetirementRequired","freshSurfaceRequired","partialNotPromoted"],true),"window self-test");
+  req(all(s,["inventoryOraclePassed","noBundledRetry","incompletePackageRejected","missingPackageFailureStops","initialDataLayoutOraclePassed","missingOrAmbiguousDataRejected"],true)&&s.rawSdkOutputRetained===false,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=v=>Array.isArray(v)&&v.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&eq(v.revision,rev)&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  req(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===83&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  req(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,[2,0,0],true,null)&&present(fin[platform],[2,0,0],true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,[35,0,0],null,null)&&present(fin[tools],[35,0,0],null,null),"existing SDK packages");
+  const x=p[image];
+  req(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,[9,0,0],null,"official_empty_data_marker")&&present(fin[image],[9,0,0],null,"official_empty_data_marker"),"system image admission");
+  req(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application,flags=["identityVerified","mainOnly","configVerified","contextCreated","resourcesCreated","retainedResources","distinctViews","contextDestroyed","displayTerminated","threadReleased","finalNoCurrent"],counts=["contextCreations","uploads","programCreations","bufferCreations","unexpectedDestroys","activityCreations"];
+  req(keys(app,[...flags,...counts,"outcome","clientVersion","eglError","glError","trace","phases"])&&app.outcome==="pass"&&all(app,flags,true),"window identity resources and cleanup");
+  req(eq(counts.map(k=>app[k]),[1,1,1,1,0,1]),"resource accounting");
+  req(app.clientVersion===3&&app.eglError===12288&&app.glError===0,"observed EGL and GL status");
+  const trace=["identity","context_created","add_1","created_1","egl_surface_1","resources_created","readback_1","swap_1","unbind_1","display_1","egl_destroy_1","remove_1","destroyed_1","retired_1","add_2","created_2","egl_surface_2","resources_retained","readback_2","swap_2","unbind_2","display_2","egl_destroy_2","remove_2","destroyed_2","retired_2","context_destroyed","display_terminated","thread_released","no_current"];
+  req(eq(app.trace,trace),"observed window retirement order");
+  const pf=["currentVerified","swapReturned","noCurrentAfterSwap","displayVerified","eglSurfaceDestroyed"];
+  const pc=["generation","width","height","glMatchPoints","glOtherPalettePoints","displaySamples","displayMatchPoints","displayOtherPalettePoints","created","destroyed","changed"];
+  req(Array.isArray(app.phases)&&app.phases.length===2,"phase inventory");
+  for(let i=0;i<2;i++){
+    const p=app.phases[i];
+    req(keys(p,[...pf,...pc])&&all(p,pf,true),"phase identity swap display and cleanup");
+    req(p.generation===i+1&&p.width===912&&p.height===1752&&p.created===1&&p.destroyed===1&&p.changed===1,"observed surface geometry and callbacks");
+    req(p.glMatchPoints===36&&p.glOtherPalettePoints===0&&p.displayMatchPoints===36&&p.displayOtherPalettePoints===0,"sample oracle");
+    req(p.displaySamples===i+1,"observed display sampling attempts");
+  }
+  return {archivedRecordsChecked:1,run:r.run,contextCreations:1,programCreations:1,textureUploads:1,vertexBufferCreations:1,activityCreations:1,distinctWindowSurfaces:2,actualSwapReturns:2,eglSurfaceDestroyReturns:2,actualSurfaceDestroyedCallbacks:2,retainedContextResourcesVerified:true,glPointObservations:72,composedPointObservations:72,otherPalettePoints:0,displaySamplingAttempts:[1,2],observedEvents:30,unexpectedDestroys:0,finalNoCurrent:true,physicalGpuVerified:false,physicalDisplayVerified:false,actualFirstPresentationTimeVerified:false,fpsVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkEglWindowArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],["archive identity",x=>x.aggregate.sourceRevision="wrong"],["archive identity",x=>x.aggregate.run="0"],
+    ...["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","actualFirstPresentationTimeVerified","fpsVerified","physicalGpuVerified","gameRendererTested","rawPixelsRetained"].map(k=>["scope",x=>x.aggregate[k]=true]),
+    ...["syntheticApkBuilt","syntheticApkInstalled","eglWindowSwapVerified","composedDisplaySamplesVerified","retainedContextResourcesVerified","nativeWindowRetirementVerified","appResultObserved","probeCompleted"].map(k=>["result summary",x=>x.aggregate[k]=false]),
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],["result summary",x=>x.aggregate.failureStage="egl_window"],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],["runtime identity",x=>x.aggregate.accelerationUsable=false],
+    ["window self-test",x=>x.oracleSelfTest.negativeControlsRejected=95],
+    ...["oracleSelfTestPassed","oneContextAndUploadRequired","bothGlAndDisplayRequired","oldSurfaceRetirementRequired","freshSurfaceRequired","partialNotPromoted"].map(k=>["window self-test",x=>x.oracleSelfTest[k]=false]),
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ...["identityVerified","mainOnly","configVerified","contextCreated","resourcesCreated","retainedResources","distinctViews","contextDestroyed","displayTerminated","threadReleased","finalNoCurrent"].map(k=>["window identity resources and cleanup",x=>x.aggregate.application[k]=false]),
+    ["window identity resources and cleanup",x=>x.aggregate.application.outcome="incomplete"],
+    ["window identity resources and cleanup",x=>x.aggregate.application.rawHandles=[1,2]],
+    ...["contextCreations","uploads","programCreations","bufferCreations","unexpectedDestroys","activityCreations"].map(k=>["resource accounting",x=>x.aggregate.application[k]++]),
+    ["observed EGL and GL status",x=>x.aggregate.application.clientVersion=2],
+    ["observed EGL and GL status",x=>x.aggregate.application.eglError=12289],
+    ["observed EGL and GL status",x=>x.aggregate.application.glError=1280],
+    ...Array.from({length:30},(_,i)=>["observed window retirement order",x=>x.aggregate.application.trace.splice(i,1)]),
+    ...[8,10,12,13,16,17,22,24,26].map(i=>["observed window retirement order",x=>{const t=x.aggregate.application.trace;[t[i],t[i+1]]=[t[i+1],t[i]]}]),
+    ["observed window retirement order",x=>x.aggregate.application.trace.splice(18,0,"resources_created")],
+    ["phase inventory",x=>x.aggregate.application.phases.pop()],
+    ["phase inventory",x=>x.aggregate.application.phases.push(x.aggregate.application.phases[1])],
+    ["observed surface geometry and callbacks",x=>x.aggregate.application.phases.reverse()]
+  ];
+  for(let i=0;i<2;i++){
+    for(const k of ["currentVerified","swapReturned","noCurrentAfterSwap","displayVerified","eglSurfaceDestroyed"])cases.push(["phase identity swap display and cleanup",x=>x.aggregate.application.phases[i][k]=false]);
+    cases.push(["phase identity swap display and cleanup",x=>x.aggregate.application.phases[i].rawPixels=[]]);
+    for(const k of ["generation","width","height","created","destroyed","changed"])cases.push(["observed surface geometry and callbacks",x=>x.aggregate.application.phases[i][k]++]);
+    for(const k of ["glMatchPoints","glOtherPalettePoints","displayMatchPoints","displayOtherPalettePoints"])cases.push(["sample oracle",x=>x.aggregate.application.phases[i][k]++]);
+    cases.push(["observed display sampling attempts",x=>x.aggregate.application.phases[i].displaySamples++]);
+  }
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;
+    try{verifyEglWindowArchive(copy)}catch(e){err=e}
+    if(err?.message!=="EGL WINDOW: "+why)throw Error("EGL WINDOW mutation did not reject: "+why+" / "+err?.message);
+    rejected++;
+  }
+  return rejected;
+}
+
+const eglWindowRecord=JSON.parse(readFileSync(new URL("./evidence/47589667786.json",import.meta.url),"utf8"));
+const eglWindowArchive=verifyEglWindowArchive(eglWindowRecord);
+const eglWindowNegatives=checkEglWindowArchiveNegatives(eglWindowRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives}},null,2));
