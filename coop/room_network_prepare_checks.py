@@ -268,7 +268,10 @@ class RoomNetPrepareTests(unittest.TestCase):
                             objective_apply.index('env->CallObjectMethod(activity,poll,scope)'))
             self.assertLess(objective_apply.index('env->CallBooleanMethod(activity,current,scope,'),
                             objective_apply.index('if(!javaCurrent())return 0;'))
-            final_authority='!ConfirmOriginalObjectiveFinalAuthority(javaCurrent,sourceCurrent))return 0;'
+            final_authority='!ConfirmOriginalObjectiveFinalAuthority(javaCurrent,preparedCurrent))return 0;'
+            self.assertIn('return ConfirmOriginalObjectivePreparedState(memory,world,key.level,key.stage,',objective_apply)
+            self.assertIn('table,remote,selected,activation,parameter,preparedMenu)&&sourceCurrent();',objective_apply)
+            self.assertIn('preparedMenu=menu;',objective_apply)
             self.assertLess(objective_apply.index('if(!javaCurrent())return 0;'),
                             objective_apply.index('objective_source::Table reread{};'))
             self.assertLess(objective_apply.index('objective_source::Table reread{};'),
@@ -279,6 +282,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                             objective_apply.index('quarantined=true;'))
             objective_contract=(root/'src/coop/room_original_objective_source.hpp').read_text(encoding='utf-8')
             self.assertIn('return javaCurrent()&&nativeCurrent();',objective_contract)
+            self.assertIn('finalTable==expected;',objective_contract)
+            self.assertIn('memory.Read32(descriptor+0x10u)!=parameter',objective_contract)
             self.assertLess(objective_apply.index('quarantined=true;'),
                             objective_apply.index('kernel::CallGuest(invocation,writer,'))
             self.assertIn('"coopOriginalHostObjectiveFrame","([I)[B"',post_frame)

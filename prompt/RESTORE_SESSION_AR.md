@@ -1,3 +1,13 @@
+## Chat Work68 — إعادة تحقق حالة الهدف المحلي بعد آخر JNI، 2026-12-07
+
+على `8bc5fd34bedb5e96be5fd029f97dac3e37805ca7` CI 4/4: parallel47717180031/job146296087880 أكد GUEST_SCOPED_HUMAN_INVALIDATION_PASS وGUEST_SCOPED_NPC_INVALIDATION_PASS؛ preflight47717179997/job146296087633 أكد human marker؛ Android source47717179964 وUDP47717179938 ناجحة. لا إعادة يدوية.
+
+فجوة تنفيذ تقدم المهمة مستقلة: ApplyOriginalGuestObjectiveTransition يختار الكاتب/selector/parameter من جدول محلي، ثم آخر Java authority وnative cached source؛ لا يعيد قراءة الحالة المحلية بعد JNI الأخير. أضيف ConfirmOriginalObjectivePreparedState داخل preparedCurrent بعد Java وقبل sourceCurrent النهائي: نفس ReadTable/التقاط السجلات/المنتقي الفردي، نفس ordinal/selector، شروط activation أو completion الموجودة، نفس parameter وmenu root/context المُجهز للإكمال، وReadTable نهائي مطابق. لا إعادة اختيار هدف ولا تعديل ذاكرة من helper؛ exception أو mismatch يرفض قبل quarantine/CallGuest/sequence. لا تغيير ABI أو الكاتب أو أنواع الانتقال أو readback أو صلاحية 100/350ms أو READY/COMMIT/AI/save/wire. قد يستغرق إعادة الالتقاط وقتاً ويؤجل المحاولة إذا انتهت صلاحية المصدر؛ لا ضمان ذرية بعد الحارس ولا عطل هاتف مقاس.
+
+اختبار المصدر الاصطناعي يؤكد الحارس الإيجابي ثم رفض تغييرات counter/state/صف آخر/parameter/threshold/menu root/context/running/root، واستعادة الحالة، وقبول activation ورفض flags المحظورة. ORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS متوقعة؛ staging يتحقق من ترتيب Java ثم إعادة القراءة ثم native ثم writer. لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إبطال قيم البشر وNPC عند تعارض قراءة scoped، 2026-12-07
 
 على `4788c6d620484729c24f0dbbbcf0d8e76503fc69` CI 6/6: preflight47716138038/job146292705119 أكد ORIGINAL_GUEST_OBJECT_PAUSE_CLASSIFICATION_TLS_PASS وREAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS؛ TLS47716137985 وAndroid platform47716138001 وAndroid source47716138039 وparallel47716137998 وUDP47716137999 ناجحة. لا إعادة يدوية.

@@ -394,7 +394,7 @@ inline void ApplyOriginalGuestObjectiveTransition(
           target.selectorHigh!=selected.selectorHigh)return 0;
        const uint32_t descriptor=table.descriptors+target.ordinal*objective_source::kDescriptorSize;
        X86Context invocation=ctx;
-       uint32_t writer=0, parameter=0;
+       uint32_t writer=0, parameter=0, preparedMenu=0;
        if(activation){
          if(memory.Read8(descriptor+0x15u)&0x3Eu)return 0; // exclude initialization rows
          invocation.edi=world+0x930u;
@@ -406,6 +406,7 @@ inline void ApplyOriginalGuestObjectiveTransition(
          const auto menu=memory.Read32(menuRoot);
          if(!memory.Contains(menu,0x21074u)||
             memory.Read32(menu+0x21070u)!=menu+0x20F78u)return 0;
+         preparedMenu=menu;
          invocation.ebx=world+0x930u;
          writer=0x001BA710u;
          parameter=memory.Read32(descriptor+0x10u); // threshold-1 path uses the local descriptor
@@ -415,8 +416,12 @@ inline void ApplyOriginalGuestObjectiveTransition(
        // local table reread. Recheck it, then the native source at the
        // current time (the JNI call itself may exhaust its receive budget).
        // No attempted write, sequence advance or quarantine on rejection.
+       const auto preparedCurrent=[&]() noexcept {
+         return ConfirmOriginalObjectivePreparedState(memory,world,key.level,key.stage,
+                    table,remote,selected,activation,parameter,preparedMenu)&&sourceCurrent();
+       };
        if(!dispatch::Find(writer)||
-          !ConfirmOriginalObjectiveFinalAuthority(javaCurrent,sourceCurrent))return 0;
+          !ConfirmOriginalObjectiveFinalAuthority(javaCurrent,preparedCurrent))return 0;
        quarantined=true;
        kernel::CallGuest(invocation,writer,{target.selectorLow,target.selectorHigh,parameter});
        if(!objective_source::ReadTable(memory,world,key.level,key.stage,reread)||reread!=table||

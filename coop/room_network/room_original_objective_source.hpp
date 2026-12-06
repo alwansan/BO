@@ -217,4 +217,41 @@ bool SelectOriginalSimpleObjectiveCompletion(const Memory& memory, const objecti
     return true;
 }
 
+// Revalidate the already prepared transition AFTER the final Java query.
+// No new target selection is authorized: the exact table, selector, writer
+// eligibility and completion parameter/context must still be current.
+// Read-only, bounded by the existing table limit; not an atomic lifetime lease.
+template<class Memory>
+bool ConfirmOriginalObjectivePreparedState(const Memory& memory,uint32_t world,
+        uint8_t level,uint8_t stage,const objective_source::Table& expected,
+        std::span<const uint8_t> remote,const OriginalObjectiveActivation& selected,
+        bool activation,uint32_t parameter,uint32_t preparedMenu) noexcept {
+    try {
+        objective_source::Table table{};
+        std::vector<uint8_t> local;
+        if(!objective_source::ReadTable(memory,world,level,stage,table)||table!=expected||
+           !CaptureOriginalObjectiveRecords(memory,world,level,stage,local))return false;
+        OriginalObjectiveActivation current{};
+        if(!(activation?SelectOriginalObjectiveActivation(local,remote,current):
+             SelectOriginalSimpleObjectiveCompletion(memory,table,local,remote,current))||
+           current.ordinal!=selected.ordinal||current.selectorLow!=selected.selectorLow||
+           current.selectorHigh!=selected.selectorHigh)return false;
+        const uint32_t descriptor=table.descriptors+current.ordinal*objective_source::kDescriptorSize;
+        if(activation){
+            if(parameter!=1u||preparedMenu||(memory.Read8(descriptor+0x15u)&0x3Eu))
+                return false;
+        }else{
+            constexpr uint32_t menuRoot=0x2D45F0u;
+            if(!preparedMenu||!memory.Contains(menuRoot,4u)||
+               memory.Read32(menuRoot)!=preparedMenu||
+               !memory.Contains(preparedMenu,0x21074u)||
+               memory.Read32(preparedMenu+0x21070u)!=preparedMenu+0x20F78u||
+               memory.Read32(descriptor+0x10u)!=parameter)return false;
+        }
+        objective_source::Table finalTable{};
+        return objective_source::ReadTable(memory,world,level,stage,finalTable)&&
+               finalTable==expected;
+    }catch(...){return false;}
+}
+
 }  // namespace blackcoop

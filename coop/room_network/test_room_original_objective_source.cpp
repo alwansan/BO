@@ -134,6 +134,46 @@ int main() {
     memory.Write32(descriptors + 0x14, 2);
     assert(!SelectOriginalSimpleObjectiveCompletion(memory, table, records, completed, plan));
 
+    // Revalidate the exact prepared target after the final authority query.
+    // Mutations model data changed during JNI; no original writer is called.
+    {
+        using blackcoop::ConfirmOriginalObjectivePreparedState;
+        ObjectiveMemory prepared=memory;
+        constexpr uint32_t menu=0x40000u,parameter=17u;
+        prepared.Write32(0x2D45F0u,menu);
+        prepared.Write32(menu+0x21070u,menu+0x20F78u);
+        prepared.Write32(descriptors+0x10u,parameter);
+        prepared.Write32(descriptors+0x14u,1u);
+        blackcoop::OriginalObjectiveActivation selected{};
+        assert(SelectOriginalSimpleObjectiveCompletion(prepared,table,records,completed,selected));
+        const auto current=[&](){
+            return ConfirmOriginalObjectivePreparedState(prepared,world,1,1,table,
+                       completed,selected,false,parameter,menu);
+        };
+        assert(current());
+        // Each change independently invalidates the exact prepared call.
+        for(const auto at:{rows+4u,rows+8u,rows+20u,descriptors+0x10u,
+                           descriptors+0x14u,0x2D45F0u,menu+0x21070u,
+                           world+0x5AE4u,world+0x930u}){
+            const auto previous=prepared.Read32(at);
+            prepared.Write32(at,previous^1u);
+            assert(!current());
+            prepared.Write32(at,previous);
+            assert(current());
+        }
+        prepared.Write32(rows+8u,0u);
+        assert(SelectOriginalObjectiveActivation(
+            std::span<const uint8_t>(records),records,selected)==false);
+        auto before=records;before[12]=0;
+        assert(SelectOriginalObjectiveActivation(before,records,selected));
+        assert(ConfirmOriginalObjectivePreparedState(prepared,world,1,1,table,
+                   records,selected,true,1u,0u));
+        prepared.Write32(descriptors+0x14u,0x201u);
+        assert(!ConfirmOriginalObjectivePreparedState(prepared,world,1,1,table,
+                   records,selected,true,1u,0u));
+        std::cout<<"ORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS exact target, local values, writer flags/parameter/menu and scene revalidated; synthetic only\n";
+    }
+
     // Source sampling can omit a legitimate intermediate state even before
     // any transport or guest application. Capture each ordinary synthetic
     // table state independently; do not relax the one-transition selector.
