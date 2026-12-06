@@ -3,6 +3,8 @@
 // EnsureBackend constructs once, no reset/recreation in this pinned source.
 #include "coop/room_mod_human_presentation_witness.hpp"
 #include "coop/room_mod_name_mask_witness.hpp"
+#include "coop/room_mod_name_texture_lifetime.hpp"
+#include "coop/room_mod_name_submit.hpp"
 #include "coop/room_mod_placeholder_upload_kernel.hpp"
 #include "coop/room_original_world_camera_witness.hpp"
 #include "coop/room_world_tick.hpp"
@@ -56,12 +58,53 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
              current.serial == camera.serial &&
              current.source.world == scene.world && stageMatches();
     };
+    uint32_t completedPeers=0;
     const auto submitted=SubmitModHumanPresentation(*d3d::g_backend, upload, d3d::State(),
-                                                     camera, packet, scope);
+                                                     camera, packet, scope,&completedPeers);
     static uint32_t reportedEpisode=0;
     if(submitted&&reportedEpisode!=scene.episode){
       reportedEpisode=scene.episode;
       SendSafeWorldCodeToAndroid(2145);
+    }
+    // Optional name batch only after every eligible body has completed.
+    // A partially failed body queue must not be followed by optional draws.
+    uint32_t wanted=0;
+    for(size_t i=0;i<packet.count&&i<packet.bodies.size();++i){
+      const auto& b=packet.bodies[i];
+      if(b.peer>=1&&b.peer<=4&&b.peer!=packet.self&&
+         (b.flags&kModHumanRecentOriginalPose))wanted|=1u<<(b.peer-1);
+    }
+    if(!wanted||completedPeers!=wanted)return;
+    static ModNameVertexUploadKernel nameUpload(*d3d::g_backend);
+    static bool nameQueueUncertain=false;
+    if(nameQueueUncertain||!nameUpload.BackendIs(*d3d::g_backend))return;
+    const auto order=ModHumanDrawOrder(d3d::State(),camera,packet);
+    for(size_t at=0;at<packet.count&&at<packet.bodies.size();++at){
+      const size_t slot=order[at];
+      const auto& b=packet.bodies[slot];
+      if(b.peer<1||b.peer>4||!(completedPeers&(1u<<(b.peer-1)))||
+         !ModHumanValidLabel(b.name,b.nameLength))continue;
+      const auto nameScope=[&]{
+        OriginalWorldCameraFrame current;
+        ModHumanOriginalScene liveScene;
+        ModHumanPresentation livePacket;
+        return ReadOriginalModHumanPresentation(env,activity,grid,clock(),liveScene,livePacket)&&
+               SameModNameSource(packet,livePacket,b.peer)&&
+               OriginalModHumanSceneCurrent(scene,clock())&&
+               ReadCurrentOriginalWorldCameraFrame(current)&&
+               current.serial==camera.serial&&current.source.world==scene.world&&stageMatches();
+      };
+      ModNameTexture texture;
+      ModNameQuad quad;
+      if(!nameScope()||
+         !ReadOriginalModNameTexture(env,activity,grid,clock,scene,packet,b.peer,texture)||
+         !PrepareModNameQuad(d3d::State(),camera,b,texture,quad)||!nameScope())continue;
+      uint32_t textureHeader=0;
+      if(!OriginalModNameTextures().Acquire(*d3d::g_backend,slot,texture,textureHeader))continue;
+      if(SubmitModNameQuad(*d3d::g_backend,nameUpload,quad,textureHeader,nameScope)==
+         ModPlaceholderSubmitResult::Quarantined){
+        nameQueueUncertain=true;break;
+      }
     }
     // Completed leases are freed by the real fence path. Quarantine remains
     // bounded inside upload; never free uncertain queued data on room leave.

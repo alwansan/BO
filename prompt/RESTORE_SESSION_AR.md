@@ -1,3 +1,13 @@
+## Chat Work68 — استدعاء أسماء المود من جسر رسم BLACK الأصلي، 2026-12-06
+
+على `8fa70233a64be5a4459bed00dd4bb24c550db93d` CI 5/5: preflight47612201769/job145964172870 أثبت MOD_NAME_TEXTURE_LIFETIME_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS؛ Android source47612201768 وparallel47612201800 وharness47612201747 وUDP47612201762 ناجحة. لا إعادة يدوية.
+
+SDK99078b1 vertex.cpp:298–302,390–397 يقرأ vertex bytes عند assembly؛ render_thread.cpp:279–325/433 يسجل header ثم يرسم مؤجلًا. أضيف room_mod_name_submit.hpp وledger vertex مستقل144 byte/3 leases؛ alias الجسم يبقى576/8. الجسر الأصلي يحدد completed peer mask ثم يرسل الاسم فقط بعد اكتمال كل الأجسام المؤهلة؛ JNI mask وslot بفهرس roster، كاميرا أصلية ونطاق التذكرة/الاسم/peer قبل Acquire وبعد allocation، state منفصلة وdepth بلا كتابة. فشل الاسم/خارج الشاشة لا يخفي الجسم؛ fence غير مؤكد يعزل vertex ويعطل مسار الأسماء لهذا process؛ لا تحرير texture عند الخروج. fixture اصطناعي يثبت body ثم name، empty/rename/camera drift/failed body/uncertain fence؛ متوقع MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS. غير مشغّل محليًا؛ لا قبول Android أو رؤية فعلية.
+
+التالي تحقق CI، ثم تحقق WARP من submit helper نفسه وحدود Android، وانتقل إلى فجوة لعب مستقلة. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — موضع حجز texture وإشعار Present الأصلي، 2026-12-06
 
 على `66750ff24db55844357c4038f1f8a650b635f96b` CI 6/6: WARP47611388311/job145961634270 أثبت MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS (same-address new mask وindependent peer وpartial جميعها مطابقة)، preflight47611388319 وAndroid source47611388320 وparallel47611388281 وharness47611388304 وUDP47611388294 ناجحة. لا إعادة يدوية.

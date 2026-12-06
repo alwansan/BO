@@ -9,13 +9,15 @@ namespace blackcoop {
 // Actual pinned SDK allocation bridge. Must outlive its pending leases and
 // remain on its original thread. Destruction never frees uncertain queued
 // memory. Explicit Drain after a backend recovery is required for quarantine.
-class ModPlaceholderUploadKernel {
+template<uint32_t Bytes,size_t Slots>
+class ModVertexUploadKernel {
+  static_assert(Bytes>0&&Slots>0);
   struct Entry {
     ModPlaceholderLease lease{};
     bool quarantined = false;
   };
   gpu::Backend *const backend_;
-  std::array<Entry, 8> entries_{};
+  std::array<Entry, Slots> entries_{};
   const std::thread::id owner_ = std::this_thread::get_id();
   bool owner() const noexcept { return owner_ == std::this_thread::get_id(); }
   Entry *find(const ModPlaceholderLease &l) noexcept {
@@ -27,20 +29,20 @@ class ModPlaceholderUploadKernel {
   }
 
 public:
-  explicit ModPlaceholderUploadKernel(gpu::Backend &backend)
+  explicit ModVertexUploadKernel(gpu::Backend &backend)
       : backend_(&backend) {}
   bool BackendIs(const gpu::Backend &backend) const noexcept {
     return owner() && backend_ == &backend;
   }
-  ModPlaceholderUploadKernel(const ModPlaceholderUploadKernel &) = delete;
-  ModPlaceholderUploadKernel &
-  operator=(const ModPlaceholderUploadKernel &) = delete;
+  ModVertexUploadKernel(const ModVertexUploadKernel &) = delete;
+  ModVertexUploadKernel &
+  operator=(const ModVertexUploadKernel &) = delete;
   bool Allocate(ModPlaceholderLease &out) {
     if (!owner())
       return false;
     for (auto &e : entries_)
       if (!e.lease.header) {
-        const auto data = mem::AllocContiguous(576, 0, 0xFFFFFFFFu, 0x1000);
+        const auto data = mem::AllocContiguous(Bytes, 0, 0xFFFFFFFFu, 0x1000);
         if (!data)
           return false;
         const auto header = mem::AllocSystem(20);
@@ -57,10 +59,11 @@ public:
   bool Upload(const ModPlaceholderLease &l, const void *bytes,
               uint32_t size) noexcept {
     auto *e = owner() ? find(l) : nullptr;
-    if (!e || e->quarantined || !bytes || size != 576)
+    if (!e || e->quarantined || !bytes || size != Bytes)
       return false;
     // Same resource header ABI as pinned Android d3d8.cpp UpVertices.
     std::memcpy(kernel::HostPtr(l.data), bytes, size);
+    std::memset(kernel::HostPtr(l.header),0,20);
     kernel::W32(l.header, 1);
     kernel::W32(l.header + 4, mem::PhysicalFromVirtual(l.data));
     return true;
@@ -100,4 +103,5 @@ public:
     return true;
   }
 };
+using ModPlaceholderUploadKernel=ModVertexUploadKernel<576,8>;
 } // namespace blackcoop

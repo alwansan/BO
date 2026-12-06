@@ -1,4 +1,23 @@
 {
+  "work68ChatOriginalNameSubmit": {
+    "date": "2026-12-06",
+    "base": "8fa70233a64be5a4459bed00dd4bb24c550db93d",
+    "validation": {
+      "success": 5,
+      "preflight": 47612201769,
+      "job": 145964172870,
+      "marker": "MOD_NAME_TEXTURE_LIFETIME_PASS",
+      "androidSource": 47612201768,
+      "parallel": 47612201800,
+      "engine": 47612201747,
+      "udp": 47612201762
+    },
+    "source": "Pinned SDK vertex.cpp:298–302,390–397 reads raw vertex bytes at assembly; render_thread.cpp:279–325 snapshots resource headers, :433 executes Draw later, hence fenced independent vertex bytes required.",
+    "change": "Production staged original render bridge now records exact completed peer mask and submits optional name quads after all eligible bodies complete. Each name uses existing scoped JNI mask, original captured camera, same ticket/label and peer recheck before acquire and after vertex allocation; compact roster index maps to fixed slot; independent 144-byte vertex upload ledger max3 and detached state. Missing/invalid/offscreen/stale mask skips label without changing body; uncertain name fence quarantines vertex and disables name queue for process, no release of texture on room exit. Body alias keeps 576-byte/8 slots.",
+    "test": "Existing actual bridge fixture extended with fixed synthetic texture memory and real helper, in-frustum named body then name draw, empty mask, rename and camera drift after vertex alloc, rejected body no label poll, failed name fence no free. Expected MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS; synthetic only, new CI pending, no local run.",
+    "next": "Verify CI; qualify actual WARP name submit helper and Android original renderer limitations; continue next independent gameplay gap. No phone microtests, no private workflow/assets/keys/lab. Original actor/gameplay not proved.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNameTextureOriginalLifetime": {
     "date": "2026-12-06",
     "base": "66750ff24db55844357c4038f1f8a650b635f96b",

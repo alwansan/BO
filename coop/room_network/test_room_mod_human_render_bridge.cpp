@@ -2,6 +2,7 @@
 // backend.
 #include "room_mod_human_presentation_witness.hpp"
 #include "room_original_world_camera_witness.hpp"
+#include "room_mod_name_texture.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -14,6 +15,11 @@
 static std::vector<uint8_t> memory(0x300000);
 static unsigned allocations = 0, frees = 0, draws = 0;
 static bool pending = false;
+static unsigned nameDraws=0,nameAllocations=0,nameFrees=0,textureReservations=0,dirtyMarks=0;
+static uint32_t nextHeader=0;
+static bool nameFenceFailure=false;
+static void (*afterNameAllocation)()=nullptr;
+static std::array<blackcoop::ModNameVertex,6> completedNameVertices{};
 static void (*afterAllocation)() = nullptr;
 static unsigned clockCalls = 0, expireAfter = 0;
 static JNIEnv *diagnosticEnv = nullptr;
@@ -34,22 +40,38 @@ bool IsCommitted(uint32_t p) {
   return p >= 0x10000 && uint64_t(p) + 4096 <= memory.size();
 }
 uint32_t AllocContiguous(uint32_t n, uint32_t, uint32_t, uint32_t) {
-  assert(n == 576 && !pending);
+  assert(!pending);
+  if(n==768u*64u*4u){
+    assert(textureReservations<3);
+    nextHeader=0x130000+32*textureReservations;
+    return 0x180000+0x30000*textureReservations++;
+  }
+  if(n==sizeof(completedNameVertices)){
+    ++nameAllocations;nextHeader=0x131000;
+    if(afterNameAllocation)afterNameAllocation();
+    return 0x120000;
+  }
+  assert(n == 576);nextHeader=0x110000;
   ++allocations;
   if (afterAllocation) afterAllocation();
   return 0x100000;
 }
 uint32_t AllocSystem(uint32_t n, uint32_t) {
-  assert(n == 20);
-  return 0x110000;
+  assert(n == 20&&nextHeader);
+  const auto h=nextHeader;nextHeader=0;return h;
 }
 void FreeContiguous(uint32_t p) {
-  assert(p == 0x100000 && !pending);
+  assert(!pending);
+  if(p==0x120000){++nameFrees;return;}
+  assert(p == 0x100000);
   ++frees;
 }
-void FreeSystem(uint32_t p) { assert(p == 0x110000 && !pending); }
+void FreeSystem(uint32_t p) { assert((p == 0x110000||p==0x131000) && !pending); }
 uint32_t PhysicalFromVirtual(uint32_t p) { return p; }
 } // namespace mem
+namespace gpu {
+void MarkDirty(uint32_t header){assert(header>=0x130000&&header<=0x130040);++dirtyMarks;}
+}
 struct DeferredBackend : gpu::Backend {
   gpu::State queued{};
   bool Init(uint32_t, uint32_t) override { return true; }
@@ -64,19 +86,31 @@ struct DeferredBackend : gpu::Backend {
   void SetGamma(const uint8_t *) override {}
   void Draw(const gpu::State &s, uint32_t p, uint32_t start, uint32_t n,
             const uint8_t *ix) override {
-    assert(!pending && p == 5 && start == 0 && n == 36 && !ix);
-    assert(s.vs_handle == 0x42 && s.streams[0].stride == 16);
+    assert(!pending && p == 5 && start == 0 && !ix);
+    if(n==6){
+      assert(s.vs_handle==0x142&&s.streams[0].stride==24&&s.textures[0]);
+      assert(s.simple[gpu::kMZWriteEnable/4]==0&&s.simple[gpu::kMBlendEnable/4]==1);
+      ++nameDraws;
+    }else{
+      assert(n==36&&s.vs_handle==0x42&&s.streams[0].stride==16);
+      ++draws;
+    }
     queued = s;
     pending = true;
-    ++draws;
   }
   uint32_t Fence() override {
     assert(pending);
-    return draws;
+    return nameFenceFailure&&queued.vs_handle==0x142?0:draws+nameDraws;
   }
   void WaitFence(uint32_t f) override {
-    assert(f == draws && pending);
+    assert(f == draws+nameDraws && pending);
     const auto data = kernel::R32(queued.streams[0].vb + 4);
+    if(queued.vs_handle==0x142){
+      assert(data==0x120000&&kernel::R32(queued.textures[0]+4)==0x180000);
+      std::memcpy(completedNameVertices.data(),kernel::HostPtr(data),sizeof(completedNameVertices));
+      assert(kernel::G<uint8_t>(0x180000+64+2*4+3)==255);
+      pending=false;return;
+    }
     std::memcpy(completedVertices.data(), kernel::HostPtr(data),
                 sizeof(completedVertices));
     const auto &v = completedVertices.front();
@@ -193,6 +227,7 @@ int main() {
   s.transforms[2] = {1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1};
   s.transforms[3] = s.transforms[2];
   const gpu::State before = s;
+  assert(OriginalModNameTextures().ReserveAtBackendInit(*d3d::g_backend)&&textureReservations==3);
   const auto original = memory;
   ObserveOriginalWorldCameraAfterBegin(rw, 1);
   DrawOriginalModHumans(scene, packet, world + 0x4960, TestClock, &env, activity);
@@ -411,6 +446,7 @@ int main() {
       assert(std::strcmp(signature,"([II)[B")==0);
       return missingName?nullptr:reinterpret_cast<jmethodID>(6);
     }
+    if(std::strcmp(name,"coopRecordWorldTick")==0)return reinterpret_cast<jmethodID>(5);
     assert(std::strcmp(name,"coopPollOtherHumanPresentationFromGameThread")==0&&
            std::strcmp(signature,"()[I")==0);
     return reinterpret_cast<jmethodID>(2);
@@ -474,5 +510,40 @@ int main() {
   assert(label.bgra==maskBefore&&draws==11&&allocations==15&&frees==15);
   assert(pollName());
   std::cout<<"MOD_NAME_MASK_JNI_SCOPE_PASS exact bounded schema3 copy, local refs, malformed/oversize and stale source rejected; synthetic only\n";
+  // Actual staged original bridge with in-frustum synthetic named body.
+  // Existing body counts remain independent of the optional label queue.
+  values[17]=0;values[18]=-185;values[19]=50;
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+  const auto drawNamed=[&]{
+    ObserveOriginalWorldCameraAfterBegin(rw,1);
+    DrawOriginalModHumans(nameScene,named,world+0x4960,TestClock,&env,activity);
+  };
+  drawNamed();
+  assert(draws==12&&nameDraws==1&&nameAllocations==1&&nameFrees==1&&dirtyMarks==1&&!pending);
+  assert(completedNameVertices[0].y>0&&completedNameVertices[2].y==0&&
+         completedNameVertices[0].z==.5f&&s.transforms==before.transforms&&
+         s.streams[0].vb==before.streams[0].vb&&!s.textures[0]);
+  // Empty mask never suppresses the already completed body.
+  maskLength=0;drawNamed();maskLength=36;
+  assert(draws==13&&nameDraws==1&&nameAllocations==1);
+  // A rename or a changed camera after vertex allocation rejects only label.
+  afterNameAllocation=[] {values[23]='B';values[22]=1;values[24]=0;};
+  drawNamed();afterNameAllocation=nullptr;
+  assert(draws==14&&nameDraws==1&&nameAllocations==2&&nameFrees==2);
+  values[22]=2;values[23]=0xd8;values[24]=0xb9;
+  afterNameAllocation=[] {d3d::State().viewport.w=320;};
+  drawNamed();afterNameAllocation=nullptr;s.viewport.w=640;
+  assert(draws==15&&nameDraws==1&&nameAllocations==3&&nameFrees==3);
+  // Failed body submission cannot authorize even polling a name.
+  auto priorRequests=requests;
+  afterAllocation=[] {++values[4];};
+  drawNamed();afterAllocation=nullptr;--values[4];
+  assert(draws==15&&nameDraws==1&&requests==priorRequests);
+  // Failed name fence permanently isolates optional queue; uncertain
+  // vertices are not freed. The fake backend is not recovered/reused.
+  nameFenceFailure=true;drawNamed();
+  assert(draws==16&&nameDraws==2&&nameAllocations==4&&nameFrees==3&&pending);
+  std::cout<<"MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS completed body first, detached label, stale/camera/empty rejection, quarantined name fence; synthetic only\n";
+
 
 }

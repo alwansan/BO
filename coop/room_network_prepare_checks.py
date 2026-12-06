@@ -319,6 +319,9 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('SubmitModHumanPresentation(*d3d::g_backend',sdkdraw)
             self.assertIn('ReadOriginalModHumanPresentation(env, activity, grid, clock(),',sdkdraw)
             self.assertIn('SameModHumanTicket(packet, livePacket)',sdkdraw)
+            self.assertIn('completedPeers!=wanted',sdkdraw)
+            self.assertIn('SameModNameSource(packet,livePacket,b.peer)',sdkdraw)
+            self.assertIn('SubmitModNameQuad(*d3d::g_backend,nameUpload,quad,textureHeader,nameScope)',sdkdraw)
             init=sdkdraw.split('void EnsureBackend(uint32_t w, uint32_t h) {',1)[1].split('\n}',1)[0]
             self.assertIn('if (initialized && g_backend)\n        blackcoop::OriginalModNameTextures().ReserveAtBackendInit(*g_backend);',init)
             self.assertLess(init.index('CreateThreadedBackend'),init.index('ReserveAtBackendInit'))
@@ -331,7 +334,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                          'room_mod_placeholder_draw.hpp','room_mod_placeholder_submit.hpp',
                          'room_mod_placeholder_upload_kernel.hpp','room_mod_name_texture.hpp',
                          'room_mod_name_mask_witness.hpp','room_mod_name_texture_slots.hpp',
-                         'room_mod_name_texture_lifetime.hpp'):
+                         'room_mod_name_texture_lifetime.hpp','room_mod_name_submit.hpp'):
                 self.assertTrue((root/'src/coop'/name).is_file())
             facade=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8')
             self.assertIn('s.namedOtherHumanPresentationFromGameThread()',facade)

@@ -232,7 +232,8 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
                                     const gpu::State &target,
                                     const OriginalWorldCameraFrame &camera,
                                     const ModHumanPresentation &p,
-                                    Scope scope) {
+                                    Scope scope,uint32_t* completedPeers=nullptr) {
+  if(completedPeers)*completedPeers=0;
   if (p.count < 1 || p.count > 3)
     return 0;
   constexpr std::array<uint32_t, 4> colors{0xffffc040u, 0xff40c0ffu,
@@ -258,6 +259,7 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
         ModPlaceholderSubmitResult::Completed)
       break;
     ++completed;
+    if(completedPeers)*completedPeers|=1u<<(b.peer-1);
   }
   return completed;
 }
