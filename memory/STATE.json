@@ -1,4 +1,24 @@
 {
+  "work68ChatStoryRosterLabel": {
+    "date": "2026-12-06",
+    "base": "bbcb82e7f4c1c42d3728e906e95805707746585b",
+    "validation": {
+      "success": 4,
+      "preflight": 47698737219,
+      "preflightJob": 146237631049,
+      "parallel": 47698737232,
+      "androidSource": 47698737229,
+      "udp": 47698737225,
+      "markers": [
+        "ORIGINAL_EYE_SCENE_ROOT_SPAN_PASS",
+        "ORIGINAL_NONFRONTEND_STABLE_WITNESS_PASS"
+      ]
+    },
+    "change": "General lobby PREPARE/COMMIT and target label is display-scoped to matching roster and role; mismatches show updating rather than a stage claim. No snapshot atomicity, no protocol or action change.",
+    "test": "ROOM_STORY_ROSTER_LABEL_ANDROID_PASS expected: actual TLS host/guest PREPARE and COMMIT, stale one-player host roster and opposite role rejected, actual guest COMMIT text. Marker required by runner; not run locally.",
+    "next": "Verify CI and marker. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalEyeSceneRootSpan": {
     "date": "2026-12-06",
     "base": "dab0835e700fccc0fbc0b996e00e9b0f5434d60d",

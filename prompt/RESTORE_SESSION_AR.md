@@ -1,3 +1,13 @@
+## Chat Work68 — مطابقة نص حالة القصة مع قائمة اللاعبين المعروضة، 2026-12-06
+
+على `bbcb82e7f4c1c42d3728e906e95805707746585b` CI 4/4: preflight47698737219/job146237631049 أكد ORIGINAL_EYE_SCENE_ROOT_SPAN_PASS وORIGINAL_NONFRONTEND_STABLE_WITNESS_PASS؛ parallel47698737232 وAndroid source47698737229 وUDP47698737225 ناجحة. لم يشغل الاختبار محليًا؛ سجل CI هو الدليل. لا إعادة يدوية.
+
+فجوة عرض مستقلة عن START وREADY واللوحات: RoomOverlay.java:583–608 يعرض story.ticket وPREPARE/COMMIT دون مطابقة roster المقروء منفصلاً؛ يمكن مزج roster قديمة مع قصة أحدث. أضيف storyStageLabel للعرض فقط: host يستخدم hostReadyMask الحالي، guest يطابق session/revision/count/slot ويتطلب readyMask=-1. عند عدم المطابقة يظهر نص تحديث لا PREPARE/COMMIT/هدف أو رصد محلي من اللقطة غير المتطابقة. لا ادعاء ذرية أو عطل حي، لا تغيير اتصال/تحميل/READY/COMMIT/AI/save أو أزرار.
+
+Android instrumentation الحالي: TLS حقيقي مع مصدر اصطناعي، host/guest PREPARE وCOMMIT صالحان، roster قبل انضمام الضيف وحالة الدور المقابل ترفضان، تأكيد نص COMMIT في لوحة الضيف الفعلية. ROOM_STORY_ROSTER_LABEL_ANDROID_PASS متوقعة وإلزامية في runner. لم يُشغّل محليًا؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — حراسة جذور المشهد في رصد حركة اللاعب، 2026-12-06
 
 على `dab0835e700fccc0fbc0b996e00e9b0f5434d60d` CI 3/3: preflight47697589609/job146234014704 أكد ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS وROOM_NET_STAGE_PASS، Android source47697589546 وUDP47697589586 ناجحة. التصحيح السابق اختبار فقط؛ لا إعادة يدوية.

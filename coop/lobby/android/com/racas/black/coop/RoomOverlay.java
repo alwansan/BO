@@ -580,6 +580,29 @@ public final class RoomOverlay {
             default:return "START: الطلب غير متاح الآن.";
         }
     }
+    // Status and story progress are separate snapshots. Never attribute a
+    // PREPARE/COMMIT or target stage to an unmatched displayed roster.
+    // This is a display-only consistency check, not engine admission.
+    static String storyStageLabel(RoomSession.Status state,RoomSession.StoryStatus story){
+        RoomStoryWire.Ticket t=story.ticket;
+        RoomWire.State r=state.roster;
+        if(t==null||r==null)return "";
+        if(state.phase==RoomSession.Phase.HOSTING){
+            if(hostReadyMask(state,story)<0)return "";
+        }else if(state.phase==RoomSession.Phase.JOINED){
+            if(story.readyMask!=-1||
+               (t.participants!=3&&t.participants!=7&&t.participants!=15)||
+               r.players==null||r.players.size()!=Integer.bitCount(t.participants)||
+               r.revision!=t.rosterRevision||
+               !java.security.MessageDigest.isEqual(r.session,t.session()))return "";
+            int slot=RoomWire.storySlot(r,r.self);
+            if(slot<2||slot>4||!t.includes(slot))return "";
+        }else return "";
+        return "المستوى "+t.mission+" / المرحلة "+t.stage+
+            (story.committed?
+                "\nSTORY TLS COMMIT: اكتملت جاهزية الغرفة للمرحلة؛ القتال المشترك غير مثبت.":
+                "\nSTORY PREPARE: طلب المرحلة وصل؛ ينتظر تأكيد تحميل BLACK الأصلي على جميع الأجهزة.");
+    }
     private String describe(RoomSession.Status state,RoomSession.StoryStatus story,
                             RoomSession.FirstStageStartStatus startStatus){
         StringBuilder out=new StringBuilder("STATE: ").append(state.phase);
@@ -597,13 +620,14 @@ public final class RoomOverlay {
             String progress=hostReadyLabel(state,story);
             if(!progress.isEmpty())out.append("\n").append(progress);
             if(story.ticket!=null){
-                out.append("\nالمستوى ").append(story.ticket.mission)
-                   .append(" / المرحلة ").append(story.ticket.stage);
-                out.append(story.committed?
-                    "\nSTORY TLS COMMIT: اكتملت جاهزية الغرفة للمرحلة؛ القتال المشترك غير مثبت.":
-                    "\nSTORY PREPARE: طلب المرحلة وصل؛ ينتظر تأكيد تحميل BLACK الأصلي على جميع الأجهزة.");
-                String local=guestLocalSourceLabel(state,story);
-                if(!local.isEmpty())out.append("\n").append(local);
+                String stage=storyStageLabel(state,story);
+                if(stage.isEmpty()){
+                    out.append("\nحالة المرحلة قيد التحديث؛ لم تتطابق بعد مع قائمة اللاعبين المعروضة.");
+                }else{
+                    out.append("\n").append(stage);
+                    String local=guestLocalSourceLabel(state,story);
+                    if(!local.isEmpty())out.append("\n").append(local);
+                }
             }else out.append("\n").append(firstStageStartLabel(startStatus));
         }
         return out.toString();
