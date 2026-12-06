@@ -216,7 +216,7 @@
     },
     {
       "id": 54,
-      "expression": "eglGetCurrentContext()==ctx&&s.v[F_DIRECT_READ_BEFORE_SHADER_CHECKS]==2&&s.v[F_COPY_ARRAY_CALLS]==2&&s.v[F_COPY_2D_CALLS]==1&&s.v[F_COPIES]==6&&s.v[F_COPY_PRECLEAR_READBACKS]==6&&s.v[F_COPY_READBACKS]==6&&s.v[F_SAMPLER_DRAWS]==1&&(GLuint)get_int(GL_READ_FRAMEBUFFER_BINDING)==fb[3]&&(GLuint)get_int(GL_DRAW_FRAMEBUFFER_BINDING)==fb[3]"
+      "expression": "eglGetCurrentContext()==ctx&&s.v[F_DIRECT_READ_BEFORE_SHADER_CHECKS]==2&&s.v[F_COPY_ARRAY_CALLS]==2&&s.v[F_COPY_2D_CALLS]==1&&s.v[F_COPIES]==3&&s.v[F_COPY_PRECLEAR_READBACKS]==3&&s.v[F_COPY_READBACKS]==3&&s.v[F_SAMPLER_DRAWS]==1&&(GLuint)get_int(GL_READ_FRAMEBUFFER_BINDING)==fb[3]&&(GLuint)get_int(GL_DRAW_FRAMEBUFFER_BINDING)==fb[3]"
     },
     {
       "id": 55,

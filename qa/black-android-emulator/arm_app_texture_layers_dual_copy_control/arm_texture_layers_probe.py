@@ -217,6 +217,17 @@ def self_test():
     assert source_map["readbackEpochs"]==["directArray0","preclearArray0","copyArray0","sample0","preclear0","copy0","source0Retained","copy0BeforeOverwrite","directArray1","preclearArray1","copyArray1","sample1","preclear1","copy1","source1Retained","copy1BeforeOverwrite","directArray0Again","preclearArray0Again","copyArray0Again","sample0Again","preclear0Again","copy0Again","source0AgainRetained"] and source_map["expectedPaletteEpochs"]==EPOCHS and source_map["pairIndices"]==PAIR_INDICES and source_map["directReadIndices"]==[0,8,16] and source_map["shaderReadIndices"]==[3,11,19] and source_map["arrayPreclearIndices"]==[1,9,17] and source_map["arrayCopyIndices"]==[2,10,18]
     ordered=["F_READ_0_HASH]=","F_READ_1_HASH]=","F_READ_2_HASH]=","F_READ_3_HASH]=","F_READ_4_HASH]=","F_READ_5_HASH]=","F_READ_6_HASH]=","F_READ_7_HASH]=","F_READ_8_HASH]=","F_READ_9_HASH]=","F_READ_10_HASH]=","F_READ_11_HASH]=","F_READ_12_HASH]=","F_READ_13_HASH]=","F_READ_14_HASH]=","F_READ_15_HASH]=","F_READ_16_HASH]=","F_READ_17_HASH]=","F_READ_18_HASH]=","F_READ_19_HASH]=","F_READ_20_HASH]=","F_READ_21_HASH]=","F_READ_22_HASH]="]
     positions=[source.index(x) for x in ordered];assert positions==sorted(positions) and len(set(positions))==len(positions)
+    def copy_order_counts_ok(text):
+        guards=[line for line in text.splitlines() if "++s.v[F_ARRAY_COPY_BEFORE_SHADER_CHECKS];" in line]
+        if len(guards)!=3:return False
+        for i,line in enumerate(guards):
+            expected_counts={"F_DIRECT_READ_BEFORE_SHADER_CHECKS":i+1,"F_COPY_ARRAY_CALLS":i+1,"F_COPY_2D_CALLS":i,
+                "F_COPIES":2*i+1,"F_COPY_PRECLEAR_READBACKS":2*i+1,"F_COPY_READBACKS":2*i+1,"F_SAMPLER_DRAWS":i}
+            for field,count in expected_counts.items():
+                if re.findall(r"s\.v\["+field+r"\]==(\d+)\b",line)!=[str(count)]:return False
+        return True
+    assert copy_order_counts_ok(source)
+    assert not copy_order_counts_ok(source.replace("s.v[F_COPIES]==3&&s.v[F_COPY_PRECLEAR_READBACKS]==3&&s.v[F_COPY_READBACKS]==3","s.v[F_COPIES]==6&&s.v[F_COPY_PRECLEAR_READBACKS]==6&&s.v[F_COPY_READBACKS]==6"))
     cases=[]
     for k in FLAGS:
         x=deepcopy(good);x[k]=False;cases.append(x)
@@ -229,7 +240,7 @@ def self_test():
         x=deepcopy(good);x["trace"].pop(i);cases.append(x)
     for i in range(len(TRACE)-1):
         x=deepcopy(good);x["trace"][i:i+2]=reversed(x["trace"][i:i+2]);cases.append(x)
-    rejected=1
+    rejected=2
     for x in cases:
         try:parse_result(output(x))
         except w.Blocked:rejected+=1
@@ -270,7 +281,7 @@ def self_test():
         changed=bytearray(elf);changed[off]=value
         assert not arm64_shared_elf(changed);rejected+=1
     assert not arm64_shared_elf(elf[:19]);rejected+=1
-    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"oneContextThreeAlternatingCyclesRequired":True,"freshPreclearsAndPriorCopyRetentionRequired":True,"reusedArrayFboReadBeforeEachShaderRequired":True,"directMismatchDoesNotInvalidateExactShaderCopyRoute":True,"arrayCopyBeforeEachFreshShaderRequired":True,"arrayCopyMismatchOrNoOpDoesNotInvalidateExactShaderRoute":True,"independentPaletteMatrixVerified":True,"pixelMismatchCompletionAcceptedWithoutExactPass":True,"strictOperationGuardsRequired":True,"priorAcceptanceNotPromoted":True,"translatedArm64ElfAndPackageAdmissionRequired":True,"comparableGuestConfigurationRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True}))
+    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"oneContextThreeAlternatingCyclesRequired":True,"freshPreclearsAndPriorCopyRetentionRequired":True,"reusedArrayFboReadBeforeEachShaderRequired":True,"directMismatchDoesNotInvalidateExactShaderCopyRoute":True,"arrayCopyBeforeEachFreshShaderRequired":True,"perCycleCopyOrderCountsVerified":True,"arrayCopyMismatchOrNoOpDoesNotInvalidateExactShaderRoute":True,"independentPaletteMatrixVerified":True,"pixelMismatchCompletionAcceptedWithoutExactPass":True,"strictOperationGuardsRequired":True,"priorAcceptanceNotPromoted":True,"translatedArm64ElfAndPackageAdmissionRequired":True,"comparableGuestConfigurationRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True}))
 
 def build_apk(sdk,root):
     root.mkdir()
