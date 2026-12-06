@@ -93,7 +93,7 @@ gpu::State &State() { return state; }
 std::recursive_mutex &Lock() { return mutex; }
 } // namespace d3d
 #include "room_mod_human_render_bridge.inc"
-static std::array<jint, 34> values{
+static std::array<jint, 133> values{
     2,   1,   2,   0,    1, 1, 0,   123, 15,  1, 7, 3, 0,   1,   2,   3, 2,
     100, 200, 300, 4500, 4, 3, 400, 500, 600, 0, 4, 4, 700, 800, 900, 0, 4};
 static jsize length = 34;
@@ -138,7 +138,7 @@ int main() {
   table.GetArrayLength = [](JNIEnv *, jarray) -> jsize { return length; };
   table.GetIntArrayRegion = [](JNIEnv *, jintArray, jsize first, jsize n,
                                jint *out) {
-    assert(first == 0 && n == length && (n == 22 || n == 34));
+    assert(first == 0 && n == length && (n == 22 || n == 34 || n == 133));
     ++regions;
     std::copy_n(values.begin(), n, out);
   };
@@ -149,9 +149,17 @@ int main() {
   diagnosticActivity = activity;
   ModHumanOriginalScene scene;
   ModHumanPresentation packet;
+  values[0]=3;length=133;
+  values[34]=1;values[35]='A';
+  values[67]=2;values[68]=0xd8;values[69]=0xb9;
+  values[100]=1;values[101]='C';
   assert(ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, 101,
                                           scene, packet));
   assert(deleted == 2 && regions == 1 && packet.count == 3);
+  assert(packet.bodies[1].peer==3&&packet.bodies[1].nameLength==2&&
+         packet.bodies[1].name[0]==0xd8&&packet.bodies[1].name[1]==0xb9);
+  std::cout<<"MOD_HUMAN_ROSTER_LABEL_JNI_PASS bounded schema 3 copy; synthetic only\n";
+  values[0]=2;
   length = 16;
   assert(!ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, 101,
                                            scene, packet));

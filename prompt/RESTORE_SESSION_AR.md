@@ -1,3 +1,13 @@
+## Chat Work68 — أسماء اللاعبين في بيانات العرض الأصلية، 2026-12-06
+
+على `c7d5242e5bbf5a1c5f4ab7892405aa9b6d6fa959` CI 5/5: preflight47603382899/job145936462929 أثبت ORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS و11 اختبار تجهيز؛ Android source47603382885 وengine harness47603382950 وparallel47603382928 وUDP47603382881 ناجحة. لا إعادة لفحص الإصابة.
+
+متطلب مستقل من المالك: اسم اللاعب فوق مجسمه. RoomWire يدقق NFC وUTF-8 حتى32 byte، والقائمة مرتبطة بجلسة ومراجعة التذكرة؛ العرض السابق ينقل compact slot دون الاسم. أضيف schema3 محلي JNI فقط: header وposes كما هما، بعدهما لكل pose طول1..32 و32 byte values مع padding صفر. RoomSession يتحقق من roster session/revision/cardinality/self ويقرأ الاسم من compact slot، يعيد فحص التذكرة/COMMIT بعد النسخ. RoomAppRooms الفعلي يستخدم namedOtherHumanPresentationFromGameThread. لا تغيير V14 أو raw canonical أو schema2 Java الاختباري؛ native يقبل schema2 القديم وschema3 بحد133 int، يدقق UTF-8/length/padding ويحتفظ بالاسم بجسمه. الاسم ليس هوية أصلية ولا يكتب إلى log. لا تغيير إرسال المجسم أو GPU أو قبول المشهد.
+
+اختبار TLS أربع وجهات بأسماء عربية وUnicode إضافي وslot مستقل، array مستقل وسقوط الجيل؛ native decoder وJNI fixture لاختبار البايتات والرفض. المتوقع FOUR_VIEW_ROSTER_LABEL_UTF8_PASS وMOD_HUMAN_ROSTER_LABEL_DECODE_PASS وMOD_HUMAN_ROSTER_LABEL_JNI_PASS، لم يُشغّل محليًا. **لم يرسم الاسم بعد**؛ التالي بعد CI تأهيل مصدر رسم نص mod-owned مع تشكيل Unicode/عمق/كاميرا دون ادعاء ظهور حي. لا تفعيل P2 أو part أو حفظ أو مسار خاص أو نقل أصول/مفاتيح أو فرع مختبر. تدقيق المشغلات بلا تغيير منذ6e8f985. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — مصدر إصابة شخصية أصلية بفعل اللاعب المحلي، 2026-12-06
 
 على `1c4433f9b07b96ade2ae7c2005562501109bd69a` CI 4/4: preflight47602369553/job145933262734 أثبت OBJECTIVE_IDENTICAL_INFLIGHT_REFRESH_PASS وOBJECTIVE_REAL_TLS_PASS scenarios=11؛ realTLS47602369522 وAndroid TLS47602369552 وUDP47602369519 ناجحة. لا إعادة لاختبار تطابق الأهداف.

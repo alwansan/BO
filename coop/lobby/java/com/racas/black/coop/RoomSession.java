@@ -782,6 +782,16 @@ public final class RoomSession implements AutoCloseable {
      * a current native camera/frame; the consumer must verify those separately.
      */
     public int[] otherHumanPresentationFromGameThread(){
+        return otherHumanPresentationFromGameThread(false);
+    }
+    /** Local JNI schema 3: exact poses plus roster-owned UTF-8 names.
+     * Each trailing record contains byte length followed by 32 byte values
+     * (zero padding), in the corresponding pose's compact slot order.
+     * No wire change, display-name-derived identity or name logging. */
+    public int[] namedOtherHumanPresentationFromGameThread(){
+        return otherHumanPresentationFromGameThread(true);
+    }
+    private int[] otherHumanPresentationFromGameThread(boolean named){
         synchronized(lock){
             final int[] empty=new int[16];
             if(closed||!validStoryThread()||lastSourceStage==null||
@@ -805,8 +815,9 @@ public final class RoomSession implements AutoCloseable {
                poses.length<11||poses[0]!=t.sceneEpoch||
                poses[1]!=(int)t.rosterRevision||poses[2]<=0||
                poses[4]!=Integer.bitCount(t.participants)-1)return empty;
-            int[] frame=new int[16+6*poses[4]];
-            frame[0]=2;frame[1]=originalRunningReadyEpisode;
+            final int poseEnd=16+6*poses[4];
+            int[] frame=new int[poseEnd+(named?33*poses[4]:0)];
+            frame[0]=named?3:2;frame[1]=originalRunningReadyEpisode;
             frame[2]=t.mission;frame[3]=t.stage;frame[4]=t.sceneEpoch;
             frame[5]=(int)t.rosterRevision;frame[6]=(int)(t.token>>>32);
             frame[7]=(int)t.token;frame[8]=t.participants;frame[9]=poses[3];
@@ -818,6 +829,27 @@ public final class RoomSession implements AutoCloseable {
                             ((id[j+2]&255)<<8)|(id[j+3]&255);
             }
             System.arraycopy(poses,5,frame,16,poses.length-5);
+            if(named){
+                RoomWire.State roster=hosting?host.snapshot():client.snapshot();
+                if(roster==null||roster.revision!=t.rosterRevision||
+                   !java.security.MessageDigest.isEqual(roster.session,t.session())||
+                   roster.players.size()!=Integer.bitCount(t.participants)||
+                   RoomWire.storySlot(roster,roster.self)!=poses[3])return empty;
+                for(int i=0;i<poses[4];i++){
+                    int slot=poses[5+i*6],at=poseEnd+i*33;
+                    if(slot<1||slot>roster.players.size()||slot==poses[3]||
+                       RoomWire.storySlot(roster,roster.players.get(slot-1).id)!=slot)
+                        return empty;
+                    byte[] name=roster.players.get(slot-1).name.getBytes(
+                        java.nio.charset.StandardCharsets.UTF_8);
+                    if(name.length<1||name.length>32)return empty;
+                    frame[at]=name.length;
+                    for(int j=0;j<name.length;j++)frame[at+1+j]=name[j]&255;
+                }
+                RoomStoryWire.Ticket current=hosting?host.storyTicket():client.storyTicket();
+                if(!t.same(current)||!(hosting?host.storyCommitted():client.storyCommitted()))
+                    return empty;
+            }
             return frame;
         }
     }

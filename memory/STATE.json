@@ -1,4 +1,23 @@
 {
+  "work68ChatRosterNamePresentation": {
+    "date": "2026-12-06",
+    "base": "c7d5242e5bbf5a1c5f4ab7892405aa9b6d6fa959",
+    "priorValidation": {
+      "success": 5,
+      "preflight": 47603382899,
+      "job": 145936462929,
+      "marker": "ORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS",
+      "androidSource": 47603382885,
+      "engineHarness": 47603382950,
+      "parallel": 47603382928,
+      "udp": 47603382881
+    },
+    "finding": "Owner product explicitly requires player names above bodies. Existing RoomWire validates NFC UTF-8 up to 32 bytes, roster is ticket session/revision-scoped, pose bridge delivers compact slots without names. Native renderer has no qualified text/glyph path.",
+    "change": "Actual Android facade uses local schema 3, same full ticket, local episode and poses plus exact 1..32 UTF-8 name bytes for each remote compact slot from ticket-matched roster. Rechecks commit and ticket after copy. Bounded 55/94/133 ints; native decoder accepts existing schema 2 for old fixture and schema 3, rejects malformed UTF-8/length/padding, retains byte array on body. No names as identity/log or wire change. Existing marker submission unchanged; no text is rendered yet.",
+    "test": "Four-view real TLS test uses distinct Arabic and supplementary Unicode labels, independent expected slot mapping, fresh array, old episode revocation. Native decode and JNI fixture exercise schema3 and malformed cases. Expected FOUR_VIEW_ROSTER_LABEL_UTF8_PASS, MOD_HUMAN_ROSTER_LABEL_DECODE_PASS, MOD_HUMAN_ROSTER_LABEL_JNI_PASS. Not run locally.",
+    "next": "Verify CI. Then qualify bounded mod-owned text rendering with correct Unicode shaping and depth/camera scope; do not represent schema3 alone as names drawn, do not substitute slot or transliteration. Original actors and shared gameplay still unverified.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalLocalNpcHitSource": {
     "date": "2026-12-06",
     "base": "1c4433f9b07b96ade2ae7c2005562501109bd69a",

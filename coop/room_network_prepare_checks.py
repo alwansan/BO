@@ -324,7 +324,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                          'room_mod_placeholder_upload_kernel.hpp'):
                 self.assertTrue((root/'src/coop'/name).is_file())
             facade=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8')
-            self.assertIn('s.otherHumanPresentationFromGameThread()',facade)
+            self.assertIn('s.namedOtherHumanPresentationFromGameThread()',facade)
             self.assertIn('coopOfferOriginalGuestController(int x,int y,int yaw,int lookX,int lookY,',java)
             self.assertIn('RoomAppRooms.offerOriginalGuestControllerFromGameThread(',java)
             self.assertIn('RoomAppRooms.pollHostWorldSnapshotFromGameThread()',java)

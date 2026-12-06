@@ -68,6 +68,19 @@ public final class RoomFourHumanOriginalStageTlsTest {
         frame[0]=0;frame[16]=99; // caller cannot mutate retained source values
         ok(session.otherHumanPresentationFromGameThread()[0]==2);
     }
+    private static void namedPresentation(RoomSession session,int self,String[] names){
+        int[] frame=session.namedOtherHumanPresentationFromGameThread();
+        ok(frame.length==133&&frame[0]==3&&frame[9]==self&&frame[11]==3);
+        for(int i=0;i<3;i++){
+            int slot=frame[16+i*6],at=34+i*33;
+            ok(slot>=1&&slot<=4&&slot!=self);
+            byte[] bytes=names[slot].getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            ok(frame[at]==bytes.length);
+            for(int j=0;j<32;j++)ok(frame[at+1+j]==(j<bytes.length?(bytes[j]&255):0));
+        }
+        frame[35]=0;
+        ok(session.namedOtherHumanPresentationFromGameThread()[35]!=0);
+    }
     // Check the values delivered to the actual native presentation facade
     // for one viewpoint, not a snapshot manufactured by the test.
     private static boolean sameView(int[] frame,RoomWorldSnapshotWire.Snapshot world,
@@ -170,8 +183,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
             RoomSession.Status endpoint=host.snapshot();
             String address="127.0.0.1:"+endpoint.port;
             second.join(address,endpoint.fingerprint,"Guest two");
-            third.join(address,endpoint.fingerprint,"Guest three");
-            fourth.join(address,endpoint.fingerprint,"Guest four");
+            third.join(address,endpoint.fingerprint,"\u0639\u0644\u064a");
+            fourth.join(address,endpoint.fingerprint,"Guest \ud83d\ude00");
             until(()->{
                 if(host.snapshot().roster.players.size()!=4)return false;
                 for(RoomSession g:guests)
@@ -247,6 +260,12 @@ public final class RoomFourHumanOriginalStageTlsTest {
             }
             presentation(host,ticket,90,1);
             for(int i=0;i<3;i++)presentation(guests[i],ticket,120+i,actualSlots[i]);
+            String[] names=new String[5];
+            names[1]="Original host";names[actualSlots[0]]="Guest two";
+            names[actualSlots[1]]="\u0639\u0644\u064a";names[actualSlots[2]]="Guest \ud83d\ude00";
+            namedPresentation(host,1,names);
+            for(int i=0;i<3;i++)namedPresentation(guests[i],actualSlots[i],names);
+            System.out.println("FOUR_VIEW_ROSTER_LABEL_UTF8_PASS original slot mapping and Unicode labels; synthetic pose source, no text rendering");
             Thread foreign=new Thread(()->ok(Arrays.stream(
                 host.otherHumanPresentationFromGameThread()).allMatch(n->n==0)));
             final Throwable[] foreignFailure=new Throwable[1];
@@ -392,6 +411,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             // still be committed and fresh; native authority must be absent.
             ok(second.observeOriginalStageIdentityFromGameThread(150,2,0));
             ok(Arrays.stream(second.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
+            ok(Arrays.stream(second.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
             ok(second.storyStatus().committed);
             ok(Arrays.equals(second.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
             ok(Arrays.equals(second.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));

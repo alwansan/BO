@@ -297,7 +297,7 @@ public final class RoomAppRooms {
  public static int[] pollOtherHumanPresentationFromGameThread(){
   RoomSession s;
   synchronized(RoomAppRooms.class){s=active;}
-  return s==null?new int[16]:s.otherHumanPresentationFromGameThread();
+  return s==null?new int[16]:s.namedOtherHumanPresentationFromGameThread();
  }
  /** Current HOST-authoritative bounded other-human BOT LOOK bodies. */
  public static int[] pollAllOtherHumanBodiesFromGameThread(){

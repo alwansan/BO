@@ -80,6 +80,30 @@ int main() {
                                       2, 0, p));
     assert(p.count == uint32_t(total - 1));
   }
+  // Local schema 3: exact bytes of different names follow pose order.
+  std::array<int32_t,133> named{};
+  std::copy(f.begin(),f.end(),named.begin());
+  named[0]=3;
+  named[34]=1;named[35]='A';
+  named[67]=4; // Arabic letters (U+0639 U+0644)
+  named[68]=0xd8;named[69]=0xb9;named[70]=0xd9;named[71]=0x84;
+  named[100]=4; // supplementary Unicode scalar
+  named[101]=0xf0;named[102]=0x9f;named[103]=0x98;named[104]=0x80;
+  assert(DecodeModHumanPresentation(named.data(),named.size(),90,2,0,p));
+  assert(p.bodies[0].peer==2&&p.bodies[0].nameLength==1&&p.bodies[0].name[0]=='A');
+  assert(p.bodies[1].peer==3&&p.bodies[1].nameLength==4&&p.bodies[1].name[2]==0xd9);
+  assert(p.bodies[2].peer==4&&p.bodies[2].nameLength==4&&p.bodies[2].name[3]==0x80);
+  const auto goodNamed=p;
+  auto malformed=named;
+  malformed[69]=0x7f;
+  assert(!DecodeModHumanPresentation(malformed.data(),malformed.size(),90,2,0,p));
+  malformed=named;malformed[36]=1; // nonzero padding
+  assert(!DecodeModHumanPresentation(malformed.data(),malformed.size(),90,2,0,p));
+  malformed=named;malformed[100]=3; // truncated supplementary scalar
+  assert(!DecodeModHumanPresentation(malformed.data(),malformed.size(),90,2,0,p));
+  assert(!DecodeModHumanPresentation(named.data(),named.size()-1,90,2,0,p));
+  assert(p.bodies[1].name==goodNamed.bodies[1].name&&SameModHumanTicket(p,goodNamed));
+  std::cout<<"MOD_HUMAN_ROSTER_LABEL_DECODE_PASS exact UTF-8 and peer order, malformed bytes rejected; synthetic only\n";
   // Synthetic projected-depth intervals, not world Z or peer number.
   gpu::State target;
   target.rt.header=100; target.zs.header=200;

@@ -107,20 +107,20 @@ ReadOriginalModHumanPresentation(JNIEnv *env, jobject activity, uint32_t grid,
     return false;
   }
   const jsize n = env->GetArrayLength(reply);
-  if (env->ExceptionCheck() || (n != 22 && n != 28 && n != 34)) {
+  if (env->ExceptionCheck() || (n != 22 && n != 28 && n != 34 && n != 55 && n != 94 && n != 133)) {
     if (env->ExceptionCheck())
       env->ExceptionClear();
     env->DeleteLocalRef(reply);
     return false;
   }
-  std::array<jint, 34> raw{};
+  std::array<jint, 133> raw{};
   env->GetIntArrayRegion(reply, 0, n, raw.data());
   env->DeleteLocalRef(reply);
   if (env->ExceptionCheck()) {
     env->ExceptionClear();
     return false;
   }
-  std::array<int32_t, 34> f{};
+  std::array<int32_t, 133> f{};
   for (jsize i = 0; i < n; i++)
     f[size_t(i)] = int32_t(raw[size_t(i)]);
   ModHumanPresentation p;

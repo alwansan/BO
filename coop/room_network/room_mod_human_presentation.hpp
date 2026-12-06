@@ -14,9 +14,38 @@ struct ModHumanPresentation {
   struct Body {
     uint32_t peer = 0;
     int32_t x = 0, y = 0, z = 0, yaw = 0, flags = 0;
+    uint8_t nameLength = 0;
+    std::array<uint8_t,32> name{};
+    // Exact bounded UTF-8 label bytes, not an actor key or log value.
   };
   std::array<Body, 3> bodies{};
 };
+// Schema 3 retains every UTF-8 byte of the roster label. Reject malformed
+// encodings rather than replacing glyphs or treating a byte as a character.
+// Java's canonical NFC and additional name rules are enforced at room ingress.
+inline bool ModHumanValidLabel(const std::array<uint8_t,32>& bytes,
+                               uint32_t length) noexcept {
+  if(!length||length>bytes.size())return false;
+  for(uint32_t i=length;i<bytes.size();++i)if(bytes[i])return false;
+  for(uint32_t i=0;i<length;){
+    uint32_t cp=bytes[i++], extra=0, min=0;
+    if(cp<0x80u){}
+    else if(cp>=0xc2u&&cp<=0xdfu){cp&=0x1fu;extra=1;min=0x80u;}
+    else if(cp>=0xe0u&&cp<=0xefu){cp&=0x0fu;extra=2;min=0x800u;}
+    else if(cp>=0xf0u&&cp<=0xf4u){cp&=7u;extra=3;min=0x10000u;}
+    else return false;
+    if(extra>length-i)return false;
+    for(uint32_t j=0;j<extra;++j){
+      const uint32_t b=bytes[i++];
+      if((b&0xc0u)!=0x80u)return false;
+      cp=(cp<<6)|(b&0x3fu);
+    }
+    if(cp<min||cp>0x10ffffu||(cp>=0xd800u&&cp<=0xdfffu)||
+       cp<0x20u||(cp>=0x7fu&&cp<=0x9fu)||cp==0x2028u||cp==0x2029u)
+      return false;
+  }
+  return true;
+}
 // Source is the synchronous RoomSession JNI facade, not a UDP packet. The
 // independent ORIGINAL scene episode and loaded level/stage MUST be supplied
 // by the original eye/scene witness. Full room identity stays with the values.
@@ -24,12 +53,13 @@ inline bool DecodeModHumanPresentation(const int32_t *f, size_t n,
                                        uint32_t episode, uint32_t level,
                                        uint32_t stage,
                                        ModHumanPresentation &out) noexcept {
-  if (!f || !episode || n < 22 || n > 34 || f[0] != 2 || f[1] <= 0 ||
+  if (!f || !episode || n < 22 || n > 133 ||
+      (f[0] != 2 && f[0] != 3) || f[1] <= 0 ||
       uint32_t(f[1]) != episode || f[2] < 0 || f[2] > 7 ||
       uint32_t(f[2]) != level || f[3] < 0 || f[3] > 15 ||
       uint32_t(f[3]) != stage || f[4] <= 0 || !uint32_t(f[5]) || f[6] < 0 ||
       (!f[6] && !f[7]) || f[9] < 1 || f[9] > 4 || f[10] <= 0 || f[11] < 1 ||
-      f[11] > 3 || n != 16u + 6u * uint32_t(f[11]))
+      f[11] > 3 || n != 16u + (f[0]==3?39u:6u) * uint32_t(f[11]))
     return false;
   const uint32_t total = uint32_t(f[11]) + 1;
   if (uint32_t(f[8]) != (1u << total) - 1u || uint32_t(f[9]) > total)
@@ -60,6 +90,17 @@ inline bool DecodeModHumanPresentation(const int32_t *f, size_t n,
       return false;
     p.bodies[i] = {uint32_t(id), f[j + 1], f[j + 2],
                    f[j + 3],     f[j + 4], f[j + 5]};
+    if(f[0]==3){
+      auto& body=p.bodies[i];
+      const size_t at=16u+6u*p.count+33u*i;
+      if(f[at]<1||f[at]>32)return false;
+      body.nameLength=static_cast<uint8_t>(f[at]);
+      for(size_t k=0;k<body.name.size();++k){
+        if(f[at+1+k]<0||f[at+1+k]>255)return false;
+        body.name[k]=static_cast<uint8_t>(f[at+1+k]);
+      }
+      if(!ModHumanValidLabel(body.name,body.nameLength))return false;
+    }
     previous = uint32_t(id);
     mask |= 1u << (previous - 1);
   }
