@@ -185,6 +185,9 @@ public final class RoomOverlay {
     static boolean isShowingForTest(){
         return active!=null&&!active.closed&&active.dialog.isShowing();
     }
+    static String statusTextForTest(){
+        return active==null?"":active.status.getText().toString();
+    }
     static String laterMissionHintForTest(){
         if(active==null||active.missionTarget.getVisibility()!=View.VISIBLE)return "";
         return active.missionTarget.getText().toString();
@@ -450,6 +453,24 @@ public final class RoomOverlay {
         return "تأكيد READY للمرحلة: "+Integer.bitCount(mask)+"/"+
             Integer.bitCount(story.ticket.participants);
     }
+    // The roster and story are polled separately. A local observation must
+    // not be attributed to a different room, roster revision or guest slot.
+    static String guestLocalSourceLabel(RoomSession.Status state,RoomSession.StoryStatus story){
+        RoomStoryWire.Ticket t=story.ticket;
+        RoomWire.State r=state.roster;
+        if(state.phase!=RoomSession.Phase.JOINED||t==null||r==null||
+           (t.participants!=3&&t.participants!=7&&t.participants!=15)||
+           r.players==null||r.players.size()!=Integer.bitCount(t.participants)||
+           r.revision!=t.rosterRevision||
+           !java.security.MessageDigest.isEqual(r.session,t.session()))return "";
+        int slot=RoomWire.storySlot(r,r.self);
+        if(slot<2||slot>4||!t.includes(slot))return "";
+        if(!story.guestLocalSourceConfirmed)
+            return "لا يوجد تأكيد محلي حديث لهذه المرحلة؛ الاتصال بالغرفة مستقل.";
+        return story.committed?
+            "آخر تأكيد محلي حديث لهذه المرحلة؛ استمرار المشهد واللعب المشترك غير مثبتين.":
+            "آخر تأكيد محلي حديث؛ أُدرج READY للإرسال، وليس تأكيداً لوصوله للمضيف.";
+    }
     private String describe(RoomSession.Status state,RoomSession.StoryStatus story){
         StringBuilder out=new StringBuilder("STATE: ").append(state.phase);
         if(!state.description.isEmpty())out.append("\n").append(state.description);
@@ -471,6 +492,8 @@ public final class RoomOverlay {
                 out.append(story.committed?
                     "\nSTORY TLS COMMIT: اكتملت جاهزية الغرفة للمرحلة؛ القتال المشترك غير مثبت.":
                     "\nSTORY PREPARE: طلب المرحلة وصل؛ ينتظر تأكيد تحميل BLACK الأصلي على جميع الأجهزة.");
+                String local=guestLocalSourceLabel(state,story);
+                if(!local.isEmpty())out.append("\n").append(local);
             }else out.append("\nSTART: متاح للهوست عند اتصال 2–4 لاعبين، المرحلة الأولى افتراضياً.");
         }
         return out.toString();

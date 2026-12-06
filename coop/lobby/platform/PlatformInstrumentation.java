@@ -409,11 +409,35 @@ public final class PlatformInstrumentation extends Instrumentation {
                  while(!hosting.storyStatus().committed||!joining.storyStatus().committed){
                      check(System.nanoTime()<until);Thread.sleep(20);
                  }
+                 joining.observeOriginalStageIdentityFromGameThread(20,0,1);
+                 check(joining.storyStatus().guestLocalSourceConfirmed);
+                 check(RoomOverlay.guestLocalSourceLabel(hosting.snapshot(),joining.storyStatus()).isEmpty());
                  runOnMainSync(()->{
                      RoomOverlay.show(harness,-103);
                      check(RoomOverlay.isShowingForTest());
                      check(RoomOverlay.laterMissionHintForTest().isEmpty());
                  });
+                 java.util.concurrent.atomic.AtomicBoolean localHint=new java.util.concurrent.atomic.AtomicBoolean();
+                 until=System.nanoTime()+7_000_000_000L;
+                 while(!localHint.get()){
+                     check(System.nanoTime()<until);
+                     joining.observeOriginalStageIdentityFromGameThread(20,0,1);
+                     runOnMainSync(()->localHint.set(RoomOverlay.statusTextForTest().contains(
+                         "آخر تأكيد محلي حديث لهذه المرحلة")));
+                     if(!localHint.get())Thread.sleep(50);
+                 }
+                 check(joining.retireOriginalSceneUnloadFromGameThread(20,0,1));
+                 until=System.nanoTime()+7_000_000_000L;
+                 localHint.set(false);
+                 while(!localHint.get()){
+                     check(System.nanoTime()<until);
+                     runOnMainSync(()->localHint.set(RoomOverlay.statusTextForTest().contains(
+                         "لا يوجد تأكيد محلي حديث لهذه المرحلة")));
+                     if(!localHint.get())Thread.sleep(50);
+                 }
+                 check(joining.snapshot().phase==RoomSession.Phase.JOINED&&
+                     prepared.same(joining.storyStatus().ticket)&&
+                     joining.storyStatus().committed&&hosting.storyStatus().committed);
                  int oldSelf=joining.snapshot().roster.self;
                  check(hosting.observeOriginalStageIdentityFromGameThread(11,1,2));
                  check(hosting.prepareObservedHostStageFromGameThread());
@@ -435,6 +459,9 @@ public final class PlatformInstrumentation extends Instrumentation {
                  RoomWire.State laterRoster=joining.snapshot().roster;
                  check(RoomOverlay.hostReadyMask(joining.snapshot(),hostProgress)==-1);
                  check(RoomOverlay.hostReadyLabel(hostRoster,joining.storyStatus()).isEmpty());
+                 check(!joining.storyStatus().guestLocalSourceConfirmed&&
+                     RoomOverlay.guestLocalSourceLabel(joining.snapshot(),joining.storyStatus()).contains(
+                         "لا يوجد تأكيد محلي حديث لهذه المرحلة"));
                  check(later.same(RoomOverlay.laterMissionTarget(RoomSession.Phase.JOINED,
                      joining.storyStatus(),laterRoster)));
                  check(RoomOverlay.laterMissionTarget(RoomSession.Phase.HOSTING,
@@ -471,6 +498,7 @@ public final class PlatformInstrumentation extends Instrumentation {
                  while(joining.storyStatus().ticket!=null){
                      check(System.nanoTime()<until);Thread.sleep(20);
                  }
+                 check(RoomOverlay.guestLocalSourceLabel(joining.snapshot(),joining.storyStatus()).isEmpty());
                  hintReady.set(true);
                  while(hintReady.get()){
                      check(System.nanoTime()<until);
@@ -518,7 +546,7 @@ public final class PlatformInstrumentation extends Instrumentation {
             while(Thread.getAllStackTraces().keySet().stream().anyMatch(t->t.isAlive()&&t.getName().startsWith("bo-room-"))){
                 if(System.nanoTime()>deadline)throw new AssertionError("Room threads survived close");Thread.sleep(10);
             }
-             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
+             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears; GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS distinct local source label during room COMMIT and new PREPARE;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             android.util.Log.e("BlackTlsPlatform","Platform test failed",failure);

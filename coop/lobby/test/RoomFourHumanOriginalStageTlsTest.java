@@ -228,6 +228,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                    frontend[7]==15&&frontend[3]==(int)ticket.rosterRevision&&
                    (((long)frontend[4]<<32)|(frontend[5]&0xffffffffL))==ticket.token);
                 ok(!guests[i].storyStatus().committed);
+                ok(!guests[i].storyStatus().guestLocalSourceConfirmed);
             }
             ok(host.attestOriginalRunningSceneFromGameThread(
                 90,2,0,0,0,0,0,0)==1);
@@ -237,7 +238,12 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 RoomSession g=guests[i];
                 ok(g.observeOriginalStageIdentityFromGameThread(episode,2,0));
                 ok(attest(g,episode,actualSlots[i],ticket)==2);
-                if(i<2)ok(!host.storyStatus().committed);
+                RoomSession.StoryStatus local=g.storyStatus();
+                ok(ticket.same(local.ticket)&&local.guestLocalSourceConfirmed);
+                if(i<2){
+                    ok(!host.storyStatus().committed&&!local.committed);
+                    ok(!guests[i+1].storyStatus().guestLocalSourceConfirmed);
+                }
             }
             until(()->allCommitted(host,guests));
             ok(host.hostCommittedOriginalSceneEpochFromGameThread()==ticket.sceneEpoch);
@@ -412,6 +418,14 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 }
                 return true;
             });
+            // The independent display snapshot can be read on a non-game thread.
+            second.observeOriginalStageIdentityFromGameThread(120,2,0);
+            java.util.concurrent.atomic.AtomicBoolean displayLocalReady=
+                new java.util.concurrent.atomic.AtomicBoolean(false);
+            Thread displayThread=new Thread(()->displayLocalReady.set(
+                second.storyStatus().guestLocalSourceConfirmed));
+            displayThread.start();displayThread.join();
+            ok(displayLocalReady.get()&&!host.storyStatus().guestLocalSourceConfirmed);
             // Positive local unload retires only this guest's source even
             // before a different episode or any HOST ABORT arrives.
             ok(!second.retireOriginalSceneUnloadFromGameThread(120,2,1));
@@ -434,13 +448,16 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(host.storyStatus().committed&&second.storyStatus().committed&&
                third.storyStatus().committed&&fourth.storyStatus().committed&&
                ticket.same(host.storyStatus().ticket)&&host.snapshot().roster.players.size()==4);
+            ok(!second.storyStatus().guestLocalSourceConfirmed);
+            third.observeOriginalStageIdentityFromGameThread(121,2,0);
+            ok(third.storyStatus().guestLocalSourceConfirmed);
             // Same level/stage but a NEW native loading episode cannot borrow
             // the old committed ticket's local readiness. Raw transport can
             // still be committed and fresh; native authority must be absent.
             ok(second.observeOriginalStageIdentityFromGameThread(150,2,0));
             ok(Arrays.stream(second.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
             ok(Arrays.stream(second.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
-            ok(second.storyStatus().committed);
+            ok(second.storyStatus().committed&&!second.storyStatus().guestLocalSourceConfirmed);
             // Transport remains committed; neither retained nor newer local
             // episode can queue production pad input against this ticket.
             ok(!scopedInput(second,ticket,120,actualSlots[0],2,1000,0,1500,true,false));
@@ -606,6 +623,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                    plan[6]==nextSlots[i]&&plan[7]==15);
                 ok(!g.storyStatus().committed&&g.readHostWorldFromGameThread()==null&&
                    g.readOriginalHostNpcWorldFromGameThread()==null);
+                ok(!g.storyStatus().guestLocalSourceConfirmed);
                 ok(Arrays.equals(g.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
                 ok(Arrays.equals(g.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));
                 ok(attest(g,220+i,nextSlots[i],campaign)==0); // still prior local stage
@@ -621,6 +639,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 ok(attest(g,episode,nextSlots[i],next)==0);
                 ok(attest(g,episode,nextSlots[i],campaign)==2);
                 ok(!g.retireOriginalSceneUnloadFromGameThread(120+i,2,0)); // late old callback
+                ok(g.storyStatus().guestLocalSourceConfirmed);
                 receivedReady|=1<<(nextSlots[i]-1);
                 final int expectedReady=receivedReady;
                 until(()->{
@@ -727,6 +746,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             });
             ok(!host.storyStatus().committed&&host.storyStatus().ticket==null&&
                host.storyStatus().readyMask==-1);
+            System.out.println("GUEST_LOCAL_SOURCE_STATUS_TLS_PASS exact local attestation independent of COMMIT; new ticket requires fresh source; synthetic only");
             System.out.println("HOST_NEXT_STAGE_READY_PROGRESS_PASS: exact four-slot READY progress resets on new ticket and abort; guests do not infer peers; synthetic engine only");
         }
         System.out.println("FOUR_ORIGINAL_STAGE_REAL_TLS_PASS: 4 humans, original source attestation facade, all READY, host authoritative 4 slots, three encrypted inputs and 3 peers' world, abort, rejoin ID+ and new epoch; SYNTHETIC engine callbacks ONLY");

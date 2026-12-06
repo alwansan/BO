@@ -1,4 +1,30 @@
 {
+  "work68ChatGuestLocalSourceStatus": {
+    "date": "2026-12-06",
+    "base": "3e606ae7c36fa2df725292c3dd502ba0754baf2c",
+    "validation": {
+      "success": 7,
+      "preflight": 47627135928,
+      "preflightJob": 146011052507,
+      "tls": 47627135961,
+      "tlsJob": 146011052451,
+      "markers": [
+        "ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS",
+        "ORIGINAL_GUEST_UNLOAD_LOCAL_SCOPE_TLS_PASS",
+        "ORIGINAL_GUEST_UNLOAD_OBJECTIVE_SCOPE_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ],
+      "androidPlatform": 47627135950,
+      "androidSource": 47627135978,
+      "parallel": 47627135933,
+      "harness": 47627135931,
+      "udp": 47627135963
+    },
+    "change": "Display-only recent guest local source attestation separately from room COMMIT and READY receipt; same ticket/episode and Java 3s freshness, exact guest roster, no native authorization or new network events.",
+    "test": "GUEST_LOCAL_SOURCE_STATUS_TLS_PASS / GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS expected; latter required by platform runner; not locally executed.",
+    "next": "Verify CI and markers then choose independent functional original story/interaction gap; no private path or phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestUnloadLocalScope": {
     "date": "2026-12-06",
     "base": "3928678fa503072088f7af493fb8b1603661ee03",

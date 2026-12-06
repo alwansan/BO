@@ -532,11 +532,16 @@ public final class RoomSession implements AutoCloseable {
         public final boolean committed;
         /** Host-observed READY bits in exact ticket roster order; -1 if unknown. */
         public final int readyMask;
-        private StoryStatus(RoomStoryWire.Ticket ticket,boolean committed,int readyMask){
+        /** Display-only recent local source attestation for this guest's exact ticket.
+         * Not a native scene read, a new READY, or permission to play. */
+        public final boolean guestLocalSourceConfirmed;
+        private StoryStatus(RoomStoryWire.Ticket ticket,boolean committed,int readyMask,
+                            boolean guestLocalSourceConfirmed){
             this.ticket=ticket;this.committed=committed;this.readyMask=readyMask;
+            this.guestLocalSourceConfirmed=guestLocalSourceConfirmed;
         }
-        private StoryStatus(RoomTls.StoryProgress progress){
-            this(progress.ticket,progress.committed,progress.readyMask);
+        private StoryStatus(RoomTls.StoryProgress progress,boolean guestLocalSourceConfirmed){
+            this(progress.ticket,progress.committed,progress.readyMask,guestLocalSourceConfirmed);
         }
     }
 
@@ -555,14 +560,29 @@ public final class RoomSession implements AutoCloseable {
     private boolean validStoryThread(){
         return !closed&&storyGameThread!=null&&storyGameThread==Thread.currentThread();
     }
+    // Observation of Java's last accepted source only; UI may read this from
+    // a different thread. Do not reuse this predicate to admit native work.
+    // Same three-second observation limit as the native Java ingress guard.
+    private boolean guestLocalSourceConfirmedLocked(RoomStoryWire.Ticket ticket){
+        if(ticket==null||storyGameThread==null||lastSourceStage==null||
+           originalRunningReadyTicket==null||!ticket.same(originalRunningReadyTicket)||
+           originalRunningReadyEpisode<=retiredOriginalSceneEpisode||
+           originalRunningReadyEpisode!=lastSourceStage.originalEpisode||
+           ticket.mission!=lastSourceStage.level||ticket.stage!=lastSourceStage.stage)
+            return false;
+        long age=System.nanoTime()-lastSourceStageAtNs;
+        return lastSourceStageAtNs!=0&&age>=0&&age<=3000000000L;
+    }
     /** Never auto-starts a level or publishes READY when a guest joins. */
     public StoryStatus storyStatus(){
         synchronized(lock){
             if(host!=null&&phase==Phase.HOSTING)
-                return new StoryStatus(host.storyProgress());
-            if(client!=null&&phase==Phase.JOINED&&client.isRunning())
-                return new StoryStatus(client.storyProgress());
-            return new StoryStatus(null,false,-1);
+                return new StoryStatus(host.storyProgress(),false);
+            if(client!=null&&phase==Phase.JOINED&&client.isRunning()){
+                RoomTls.StoryProgress progress=client.storyProgress();
+                return new StoryStatus(progress,guestLocalSourceConfirmedLocked(progress.ticket));
+            }
+            return new StoryStatus(null,false,-1,false);
         }
     }
     /**

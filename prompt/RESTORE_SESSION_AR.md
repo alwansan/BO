@@ -1,3 +1,13 @@
+## Chat Work68 — فصل تأكيد المشهد المحلي للضيف عن تأكيد الغرفة في الواجهة، 2026-12-06
+
+على `3e606ae7c36fa2df725292c3dd502ba0754baf2c` CI 7/7: preflight47627135928/job146011052507 أثبت ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS وORIGINAL_GUEST_UNLOAD_OBJECTIVE_SCOPE_TLS_PASS؛ TLS47627135961/job146011052451 أثبت ORIGINAL_GUEST_UNLOAD_LOCAL_SCOPE_TLS_PASS وORIGINAL_GUEST_UNLOAD_OBJECTIVE_SCOPE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. Android platform47627135950، Android source47627135978، parallel47627135933، harness47627135931، UDP47627135963 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة: RoomSession.java:530–568 يعرض ticket/COMMIT وREADY mask التاريخي فقط، وRoomOverlay.java:468–473 لا يميز تأكيد المصدر المحلي الحالي عند الضيف من تأكيد الغرفة. أضيف حقل قراءة فقط guestLocalSourceConfirmed من نفس snapshot TLS تحت قفل session، يتطلب exact attested ticket/local episode/level/stage غير مستهلكة وملاحظة Java حديثة ضمن 3s القائم؛ لا native read ولا صالح لاستعماله كحارس تشغيل. واجهة الضيف تربط النص بالدور/session/revision/roster/slot المطابقين؛ قبل COMMIT التأكيد المحلي يعني إدراج READY للإرسال لا وصوله، وبعد COMMIT تعلن الملاحظة الحديثة أو غيابها دون ادعاء المشهد أو قطع الغرفة. انقضاء freshness قد ينتج من توقف game thread أثناء overlay؛ الغياب ليس unload مثبتاً. لا تغيير wire/READY/COMMIT أو تحميل أو أصول. إذا لم يصل native retirement إلى Java، قد تبقى الملاحظة حتى انتهاء freshness؛ ليست ضماناً لاستمرار المشهد.
+
+اختبار TLS الحالي يضيف قراءة non-game thread ومراحل pending/confirmed/new ticket/retired؛ Android29 يختبر نص TextView الفعلي أثناء COMMIT وبعد local source retirement وبقاء نفس الغرفة، ثم PREPARE جديد/إلغاء؛ GUEST_LOCAL_SOURCE_STATUS_TLS_PASS وGUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS متوقعتان، الثانية إلزامية في runner. لم تُشغّل محلياً. التالي تحقق CI الموجود والعلامتين؛ لا تعد هذا مسار قبول حقيقي أو إثباتاً للعب بهاتفين. لا مسار خاص أو مفاتيح/أصول أو مختبر. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — إبطال صلاحية المشهد المحلي عند تفريغ الضيف الأصلي، 2026-12-06
 
 على `3928678fa503072088f7af493fb8b1603661ee03` CI 4/4: TLS47626242692/job146008226116 أثبت RETIRED_STORY_INGRESS_CONTRACT_PASS وRETIRED_STORY_INGRESS_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. preflight47626242690 وAndroid47626242724 وUDP47626242700 ناجحة. لا إعادة للفحص.
