@@ -88,6 +88,9 @@ public final class RoomSession implements AutoCloseable {
     // confirmation; native source cannot authorize an unrelated TLS story.
     private RoomStoryWire.Ticket originalRunningReadyTicket;
     private int originalRunningReadyEpisode;
+    // Host-only tombstone after an observed original unload. Retain the
+    // monotonic native episode and story epoch; do not reoffer this source.
+    private int retiredOriginalHostEpisode;
     // Guest original scene's own independently enumerated objective IDs.
     // The binding is revoked permanently on a newer native stage episode.
     private RoomStoryWire.Ticket originalObjectiveBindingTicket;
@@ -134,7 +137,7 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             if(closed||!validStoryThread()||
                (phase!=Phase.HOSTING&&phase!=Phase.JOINED)||
-               episode<=0||level<0||level>8||stage<0||stage>15||
+               episode<=retiredOriginalHostEpisode||level<0||level>8||stage<0||stage>15||
                (lastSourceStage!=null&&episode<lastSourceStage.originalEpisode))
                 return false;
             long now=System.nanoTime();
@@ -216,6 +219,7 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             if(!validStoryThread()||phase!=Phase.HOSTING||host==null||
                !host.isRunning()||lastSourceStage==null||
+               lastSourceStage.originalEpisode<=retiredOriginalHostEpisode||
                host.storyTicket()!=null)return false;
             try{
                 RoomWire.State state=host.snapshot();
@@ -329,7 +333,7 @@ public final class RoomSession implements AutoCloseable {
          int tokenHi,int tokenLo,int guestSlot,byte[] localObjectives){
         synchronized(lock){
             if(closed||!validStoryThread()||
-               lastSourceStage==null||episode<=0||
+               lastSourceStage==null||episode<=retiredOriginalHostEpisode||
                lastSourceStage.originalEpisode!=episode||
                lastSourceStage.level!=level||lastSourceStage.stage!=stage||
                level<0||level>7||stage<0||stage>15||
@@ -1222,6 +1226,34 @@ public final class RoomSession implements AutoCloseable {
         }
     }
 
+    /** Only a positive source-qualified original unload callback may retire
+     * the exact host ticket whose local stage was previously attested.
+     * Network ABORT is not a game reset or a new PREPARE. */
+    boolean retireOriginalHostUnloadFromGameThread(int episode,int level,int stage){
+        synchronized(lock){
+            if(closed||!validStoryThread()||phase!=Phase.HOSTING||host==null||
+               !host.isRunning()||episode<=retiredOriginalHostEpisode||
+               lastSourceStage==null||lastSourceStage.originalEpisode!=episode||
+               lastSourceStage.level!=level||lastSourceStage.stage!=stage||
+               originalRunningReadyEpisode!=episode||originalRunningReadyTicket==null||
+               originalRunningReadyTicket.mission!=level||originalRunningReadyTicket.stage!=stage)
+                return false;
+            final RoomStoryWire.Ticket expected=originalRunningReadyTicket;
+            // If a roster change already canceled the story, retire its
+            // local source too, but never touch an unrelated live PREPARE.
+            RoomStoryWire.Ticket current=host.storyTicket();
+            if(current!=null&&!current.same(expected))return false;
+            if(current!=null&&!host.cancelStoryIfCurrent(expected)&&host.storyTicket()!=null)
+                return false;
+            retiredOriginalHostEpisode=episode;
+            originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
+            lastSourceStageAtNs=0;lastEye=null;
+            publishedEyeWorld=null;publishedEyeWorldAtNs=0;
+            hostHumanPoses.resetForNewRoom();
+            event("ORIGINAL_HOST_UNLOAD_STORY_RETIRED");
+            return true;
+        }
+    }
     /** Host scene unload/cancel invalidates its prepared ticket. */
     public boolean cancelStoryFromGameThread(){
         synchronized(lock){
@@ -1256,6 +1288,7 @@ public final class RoomSession implements AutoCloseable {
             sourceStagePrepare.reset();
             originalGuestFrontendThread=null;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
+            retiredOriginalHostEpisode=0;
             originalObjectiveBindingTicket=null;originalObjectiveBindingEpisode=0;
             oldHost=host;oldClient=client;oldAnnouncer=announcer;
             host=null;client=null;announcer=null;phase=Phase.CONNECTING;
@@ -1399,6 +1432,7 @@ public final class RoomSession implements AutoCloseable {
             sourceStagePrepare.reset();
             originalGuestFrontendThread=null;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
+            retiredOriginalHostEpisode=0;
             originalObjectiveBindingTicket=null;originalObjectiveBindingEpisode=0;
             oldHost=host;oldClient=client;oldAnnouncer=announcer;
             host=null;client=null;announcer=null;phase=Phase.IDLE;description="";fingerprint="";

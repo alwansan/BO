@@ -14,6 +14,25 @@ constexpr bool IsOriginalWorldRunning(uint32_t loadPhase,uint32_t unloadPhase)no
     return loadPhase==0x1Cu&&unloadPhase==0x1Du;
 }
 
+// Negative-only observation inside the original unload wrapper. The
+// running pair and known non-running unload range are already source
+// documented; this proves only that this sampled scene left that pair.
+struct OriginalUnloadPhaseSample {
+    uint32_t episode=0,world=0,load=0,unload=0;
+    int level=-1,stage=-1;
+    bool Exact()const noexcept {
+        return episode&&world>=0x10000u&&!(world&3u)&&
+            uint64_t(world)+0x5AEEu<=0x100000000ull&&
+            level>=0&&level<8&&stage>=0&&stage<16;
+    }
+};
+inline bool ObservedOriginalRunningUnload(const OriginalUnloadPhaseSample& before,
+                                          const OriginalUnloadPhaseSample& after)noexcept {
+    return before.Exact()&&after.Exact()&&before.episode==after.episode&&
+        before.world==after.world&&before.level==after.level&&before.stage==after.stage&&
+        IsOriginalWorldRunning(before.load,before.unload)&&after.load==0x1Cu&&
+        after.unload>=0x1Eu&&after.unload<=0x21u;
+}
 class OriginalRunningSceneSourceGate final {
     uint32_t episode_=0,world_=0;
     int level_=-1,stage_=-1;

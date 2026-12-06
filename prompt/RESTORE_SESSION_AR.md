@@ -1,3 +1,13 @@
+## Chat Work68 — إبطال تذكرة المضيف عند تفريغ المشهد الأصلي المرصود، 2026-12-06
+
+على `99a2f40660603e29509c146a9ae21364c7b04d12` CI 5/5: preflight47622960896/job145997967491 أثبت MOD_HUMAN_PAD_INTENT_NATIVE_PASS؛ WARP47622960897/job145997967916 أثبت MOD_HUMAN_PAD_INTENT_WARP_PASS (23 fenced leases)؛ Android source47622961026 وparallel47622960921 وUDP47622960893 ناجحة. لا إعادة أو توسعة ألوان المجسم.
+
+فجوة انتقال مستقلة: room_original_running_scene_source_gate.hpp:11–15 يثبت عقد الزوج running 1C/1D و001EBD60 original unload يغير حقل unload؛ prepare_room_network.py:813–821 كان يسجل boundary فقط. RoomSession.java:133–175 و1225–1230 يبطل ticket عند مصدر مرحلة أخرى أو cancel صريح، لا وصلة unload. أضيف رصد قبل/بعد الأصل مرة واحدة: scene المحلية المؤهلة على خيطها من OriginalModHumanScenes وactive episode، نفس world/level/stage readable، انتقال 1C/1D إلى 1C/1E..21 (النطاق non-running الموجود في اختبار العقد). لا استنتاج من فقدان pointer أو غياب القراءة أو تغير العالم؛ لا إثبات تغطية كل unload أو عمر allocation. JNI ينقل episode/level/stage فقط. Java يتحقق من host ومالك الخيط وsource episode والـticket السابق READY؛ cancel exact تحت lock TLS، أو retirement إن كان roster ألغى القديم بالفعل. يرفض replacement PREPARE. Tombstone محلي يمنع reoffer/READY لنفس episode، يبقي عداد storyEpoch وتذكرة المرحلة الجديدة الممكنة والعضوية؛ لا إغلاق غرفة/loader/AI/part/P2 أو حفظ أو تغيير wire. إذا لم يُرصد الانتقال المؤهل فلا إبطال من هذا المسار.
+
+اختبار phase fixture يقبل الانتقال المقيّد ويرفض غياب/تغير identity/phase؛ ORIGINAL_RUNNING_UNLOAD_PHASE_PASS متوقع. أربعة TLS sockets: wrong scope/guest/off-thread رفض، unload اصطناعي يبطل READY واللقطات قبل مصدر المرحلة التالية، نفس العضوية، لا reoffer/duplicate أو إلغاء PREPARE اللاحق، يستمر اختبار 3/1 وREADY. ORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS متوقع. تجهيز المصدر يثبت ترتيب الأصل. لم يُشغّل محليًا؛ CI الجديد غير متحقق. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة في دخول/تفاعل أصلي؛ لا ادعاء انتقال فعلي من fixture.
+
+---
+
 ## Chat Work68 — عرض نية تحكم الطرف المقابل على المجسم المؤقت، 2026-12-06
 
 على `4635ded838ed6221eda76a37b42ff61a195bd0e1` CI 7/7: preflight47622102395/job145995270995 أثبت ORIGINAL_SCENE_PAD_INTENT_PASS وROOM_NET_STAGE_PASS وROOM_NET_JAVA_PASS؛ TLS47622102383/job145995271095 أثبت HOST_ORIGINAL_PAD_INTENT_TLS_PASS؛ Android platform47622102384 وsource47622102423 وparallel47622102380 وharness47622102462 وUDP47622102537 ناجحة. لا إعادة للدفعة.

@@ -512,8 +512,38 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 }
                 return true;
             });
-            // A different source-matched level/stage on the host retires
-            // the previous ticket. This callback is synthetic, not a loader.
+            // Positive original unload facade: the old room story retires
+            // BEFORE any new source stage arrives. Four sockets stay joined.
+            ok(!host.retireOriginalHostUnloadFromGameThread(89,2,0));
+            ok(!host.retireOriginalHostUnloadFromGameThread(90,2,1));
+            ok(!guests[0].retireOriginalHostUnloadFromGameThread(220,2,0));
+            ok(next.same(host.storyStatus().ticket)&&host.storyStatus().committed);
+            final java.util.concurrent.atomic.AtomicBoolean offThread=
+                new java.util.concurrent.atomic.AtomicBoolean(true);
+            Thread foreignUnload=new Thread(()->offThread.set(
+                host.retireOriginalHostUnloadFromGameThread(90,2,0)));
+            foreignUnload.start();foreignUnload.join();
+            ok(!offThread.get());
+            ok(host.retireOriginalHostUnloadFromGameThread(90,2,0));
+            ok(!host.retireOriginalHostUnloadFromGameThread(90,2,0));
+            ok(host.storyStatus().ticket==null&&host.storyStatus().readyMask==-1);
+            ok(!host.observeOriginalStageIdentityFromGameThread(90,2,0));
+            ok(!host.prepareObservedHostStageFromGameThread());
+            ok(host.attestOriginalRunningSceneFromGameThread(90,2,0,0,0,0,0,0)==0);
+            ok(host.hostCommittedOriginalSceneEpochFromGameThread()==0);
+            ok(Arrays.stream(host.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
+            until(()->{
+                for(int i=0;i<3;i++){
+                    RoomSession g=guests[i];
+                    if(g.storyStatus().ticket!=null)return false;
+                    RoomSession.Status status=g.snapshot();
+                    ok(status.phase==RoomSession.Phase.JOINED&&status.roster.self==wireIds[i]&&
+                       status.roster.revision==next.rosterRevision&&status.roster.players.size()==4);
+                    ok(g.readHostWorldFromGameThread()==null&&g.readOriginalHostNpcWorldFromGameThread()==null);
+                }
+                return true;
+            });
+            // New source stage creates a strictly later ticket, not a loader.
             ok(host.observeOriginalStageIdentityFromGameThread(91,3,1));
             ok(host.storyStatus().ticket==null);
             ok(Arrays.stream(host.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
@@ -526,6 +556,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
                campaign.rosterRevision==next.rosterRevision&&campaign.participants==15&&
                Arrays.equals(campaign.session(),next.session()));
             until(()->allStory(guests,campaign));
+            ok(!host.retireOriginalHostUnloadFromGameThread(90,2,0));
+            ok(campaign.same(host.storyStatus().ticket));
+            System.out.println("ORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS: old ticket aborted before next source, same four sockets, old episode cannot reoffer or cancel new PREPARE; synthetic source only");
             RoomSession.StoryStatus initialProgress=host.storyStatus();
             ok(campaign.same(initialProgress.ticket)&&!initialProgress.committed&&
                initialProgress.readyMask==0);

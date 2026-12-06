@@ -202,6 +202,11 @@ public final class RoomAppRooms {
   else if(ready==2)
    RoomDiagnostics.event("ORIGINAL_GUEST_RUNNING_LOCAL_SCENE_TLS_READY_NO_SHARED_AI");
  }
+ public static void retireOriginalHostUnloadFromGameThread(int episode,int level,int stage){
+  RoomSession session;
+  synchronized(RoomAppRooms.class){session=active;}
+  if(session!=null)session.retireOriginalHostUnloadFromGameThread(episode,level,stage);
+ }
  public static void originalStageIdentityFromGameThread(int episode,int level,int stage){
   if(episode<=0||level<0||level>8||stage<0||stage>15)return;
   RoomSession session;

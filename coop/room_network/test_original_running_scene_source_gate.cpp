@@ -12,6 +12,33 @@ int main(){
     static_assert(!IsOriginalWorldRunning(0x16,0x1D));
     for(uint32_t phase=0x1E;phase<=0x21;++phase)
         assert(!IsOriginalWorldRunning(0x1C,phase));
+    using blackcoop::OriginalUnloadPhaseSample;
+    using blackcoop::ObservedOriginalRunningUnload;
+    const OriginalUnloadPhaseSample before{7,0x10000,0x1C,0x1D,2,1};
+    auto after=before;
+    assert(!ObservedOriginalRunningUnload(before,after));
+    for(uint32_t phase=0x1E;phase<=0x21;++phase){
+        after.unload=phase;
+        assert(ObservedOriginalRunningUnload(before,after));
+    }
+    assert(!ObservedOriginalRunningUnload({},after));
+    assert(!ObservedOriginalRunningUnload(before,{}));
+    assert(!ObservedOriginalRunningUnload(after,before));
+    after=before;after.unload=0x1E;after.episode++;
+    assert(!ObservedOriginalRunningUnload(before,after));
+    after=before;after.unload=0x1E;after.world+=4;
+    assert(!ObservedOriginalRunningUnload(before,after));
+    after=before;after.unload=0x1E;after.level++;
+    assert(!ObservedOriginalRunningUnload(before,after));
+    after=before;after.unload=0x1E;after.stage++;
+    assert(!ObservedOriginalRunningUnload(before,after));
+    after=before;after.unload=0x1E;after.load=0x16;
+    assert(!ObservedOriginalRunningUnload(before,after));
+    after=before;after.unload=0;
+    assert(!ObservedOriginalRunningUnload(before,after));
+    after.unload=0x22;
+    assert(!ObservedOriginalRunningUnload(before,after));
+    std::cout<<"ORIGINAL_RUNNING_UNLOAD_PHASE_PASS: exact qualified source pair to non-running unload phase, changed identity or unavailable rejected; synthetic only\n";
     OriginalRunningSceneSourceGate scene;
     assert(!scene.Observe(0,1,0,0,true));
     assert(!scene.Observe(1,0,0,0,true));

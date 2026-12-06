@@ -1,4 +1,29 @@
 {
+  "work68ChatOriginalHostUnloadRetirement": {
+    "date": "2026-12-06",
+    "base": "99a2f40660603e29509c146a9ae21364c7b04d12",
+    "validation": {
+      "success": 5,
+      "preflight": 47622960896,
+      "preflightJob": 145997967491,
+      "preflightMarker": "MOD_HUMAN_PAD_INTENT_NATIVE_PASS",
+      "warp": 47622960897,
+      "warpJob": 145997967916,
+      "warpMarker": "MOD_HUMAN_PAD_INTENT_WARP_PASS",
+      "androidSource": 47622961026,
+      "parallel": 47622960921,
+      "udp": 47622960893
+    },
+    "source": [
+      "room_original_running_scene_source_gate.hpp:11–15 existing load/unload pair and test rejects 0x1e..0x21",
+      "prepare_room_network.py:813–821 existing original unload wrapper",
+      "RoomSession.java:133–175,1225–1230 old cancellation paths"
+    ],
+    "change": "Original qualified same episode/world/level/stage read before and after single original unload; only observed 1C/1D to 1C/1E..21. JNI sends only episode/level/stage. Exact prior host READY ticket canceled under TLS lock; already-aborted local source may retire, unrelated ticket refused. Tombstone suppresses old source reoffer/READY while preserving monotonic story epoch and room roster. No engine writes, new loader, admission, wire change or lifetime assertion.",
+    "test": "Synthetic native phase predicate ORIGINAL_RUNNING_UNLOAD_PHASE_PASS, exact host unload facade and next-stage four-socket TLS ORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS; source order checks. New CI pending; not run locally.",
+    "next": "Verify CI and markers; independent original gameplay interaction/next stage. Positive witness not complete unload coverage or actual BLACK gameplay.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatModHumanPadIntentTint": {
     "date": "2026-12-06",
     "base": "4635ded838ed6221eda76a37b42ff61a195bd0e1",

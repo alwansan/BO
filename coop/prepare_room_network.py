@@ -244,6 +244,12 @@ def prepare(root: pathlib.Path):
         com.racas.black.coop.RoomAppRooms.originalRunningSceneFromGameThread(
             episode,level,stage,sceneEpoch,rosterRevision,tokenHi,tokenLo,slot,objectives);
     }
+    // Positive original unload-phase transition. Retires only the matching
+    // host's old story ticket; never a game loader or room disconnect.
+    public void coopRetireOriginalHostUnload(int episode,int level,int stage) {
+        com.racas.black.coop.RoomAppRooms.retireOriginalHostUnloadFromGameThread(
+            episode,level,stage);
+    }
     // Matched original core/stream level and stage as values on the genuine
     // BLACK game thread. NOT a loaded-scene callback, never auto PREPARE.
     public void coopRecordOriginalStageIdentity(int episode,int level,int stage) {
@@ -817,7 +823,9 @@ X86_EXTERN_FUNC(__imp__sub_001EBD60);
 X86_FUNC(sub_001EBD60) {
     const blackcoop::OriginalObservedBoundaryScope observedUnload(blackcoop::OriginalBoundaryKind::Unload);
     blackcoop::OriginalLocalFrameGapTrace().LifecycleBoundary();
+    const auto unloadBefore=blackcoop::ObserveOriginalUnloadBefore();
     __imp__sub_001EBD60(ctx, base);
+    blackcoop::ObserveOriginalUnloadAfter(unloadBefore);
 }''',difficulty)
     pending[difficulty]=launch
 

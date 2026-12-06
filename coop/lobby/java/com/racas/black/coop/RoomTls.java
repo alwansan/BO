@@ -413,6 +413,14 @@ public final class RoomTls {
                 abortStoryLocked();return true;
             }
         }
+        // Observed local unload may retire ONLY its previously attested
+        // ticket, never a replacement PREPARE on the same connection.
+        boolean cancelStoryIfCurrent(RoomStoryWire.Ticket exact){
+            synchronized(lock){
+                if(closed||story==null||exact==null||!story.same(exact))return false;
+                abortStoryLocked();return true;
+            }
+        }
         /** Engine callback only, AFTER local host stage is actually loaded. */
         public boolean hostSceneLoaded(int mission,int stage,int epoch)throws IOException{
             synchronized(lock){

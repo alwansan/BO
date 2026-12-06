@@ -11,11 +11,65 @@
 #include "coop/room_world_tick.hpp"
 #include "kernel/coop_stage_resource_contract.hpp"
 #include "coop/room_original_mission_field_hint.hpp"
+#include "coop/room_original_running_scene_source_gate.hpp"
+#include "coop/room_mod_human_presentation_witness.hpp"
+#include "coop/room_original_bot_pool_witness.hpp"
 #include "game/layout.h"
 #include "xdk/hle.h"
 #include "core/log.h"
 #include <cstdint>
 namespace blackcoop {
+// Reuse the independently qualified original scene and thread witness.
+// Unreadable/replaced world or changed stage is NOT positive unload evidence.
+inline OriginalUnloadPhaseSample ReadOriginalUnloadPhase(
+        uint32_t episode,uint32_t world,int level,int stage)noexcept{
+    OriginalUnloadPhaseSample value{episode,world,0,0,level,stage};
+    constexpr uint32_t root=0x002D45D4u;
+    if(!value.Exact()||g_originalStageFileOpen.ActiveEpisode()!=episode||
+       !OriginalGuestSpanCommitted(root,4u)||kernel::R32(root)!=world||
+       !OriginalGuestSpanCommitted(world+0x5AE0u,14u)||
+       kernel::G<uint8_t>(world+0x5AECu)!=level||
+       kernel::G<uint8_t>(world+0x5AEDu)!=stage)return {};
+    value.load=kernel::R32(world+0x5AE0u);
+    value.unload=kernel::R32(world+0x5AE4u);
+    if(kernel::R32(root)!=world||g_originalStageFileOpen.ActiveEpisode()!=episode)
+        return {};
+    return value;
+}
+inline OriginalUnloadPhaseSample ObserveOriginalUnloadBefore()noexcept{
+    const auto now=static_cast<uint64_t>(SDL_GetTicks());
+    ModHumanOriginalScene scene{};
+    if(!OriginalModHumanScenes().Read(now,scene)||
+       !OriginalModHumanSceneCurrent(scene,now))return {};
+    const auto sample=ReadOriginalUnloadPhase(scene.episode,scene.world,
+        static_cast<int>(scene.level),static_cast<int>(scene.stage));
+    return IsOriginalWorldRunning(sample.load,sample.unload)?sample:OriginalUnloadPhaseSample{};
+}
+inline void ObserveOriginalUnloadAfter(const OriginalUnloadPhaseSample& before)noexcept{
+    if(!before.Exact())return;
+    const auto after=ReadOriginalUnloadPhase(before.episode,before.world,before.level,before.stage);
+    if(!ObservedOriginalRunningUnload(before,after))return;
+    // No pointer, memory bytes or engine operation crosses JNI. Java will
+    // require the exact host's previously READY ticket and same game thread.
+    JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    if(!env||env->ExceptionCheck())return;
+    if(env->PushLocalFrame(2)<0){
+        if(env->ExceptionCheck())env->ExceptionClear();
+        return;
+    }
+    jobject activity=static_cast<jobject>(SDL_GetAndroidActivity());
+    if(activity&&!env->ExceptionCheck()){
+        jclass cls=env->GetObjectClass(activity);
+        if(cls&&!env->ExceptionCheck()){
+            jmethodID method=env->GetMethodID(cls,"coopRetireOriginalHostUnload","(III)V");
+            if(method&&!env->ExceptionCheck())
+                env->CallVoidMethod(activity,method,static_cast<jint>(before.episode),
+                    static_cast<jint>(before.level),static_cast<jint>(before.stage));
+        }
+    }
+    if(env->ExceptionCheck())env->ExceptionClear();
+    env->PopLocalFrame(nullptr);
+}
 inline uint32_t ObserveOriginalLaunchDifficulty() noexcept{
     OriginalLocalFrameGapTrace().LifecycleBoundary(); // shadow diagnostic only
     // Source proof: pinned Black-Android cheats.cpp kDifficulty=0x2014C,
