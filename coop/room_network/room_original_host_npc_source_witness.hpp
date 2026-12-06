@@ -14,13 +14,14 @@
 #include <cmath>
 namespace blackcoop {
 inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls,
-    uint32_t episode,bool originalSceneVerified)noexcept{
- static uint64_t last=0;
- if(!originalSceneVerified||!episode){last=0;return;}
+    uint32_t episode,bool originalSceneVerified,int32_t signedHostEpoch)noexcept{
+ // A joined roster alone does not authorize even a source scan. Wait
+ // for a positive committed host epoch, without spending the read budget.
+ // Attempts (including unsuccessful reads) remain capped per scope.
+ static thread_local OriginalHostNpcPublishCadence cadence;
+ if(!env||!activity||!cls)return;
  const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
- if(last&&now>=last&&now-last<200u)return; // <=5Hz and no socket on this thread
- last=now;
- if(!env||!activity||!cls||episode>0x7fffffffu)return;
+ if(!cadence.Take(originalSceneVerified,episode,signedHostEpoch,now))return;
  constexpr uint32_t poolAddr=0x002D1980u,off=0xA0u,stride=0x3C0u;
  uint32_t root=0;
  if(!OriginalBotSlotRead(poolAddr,root)||!root||

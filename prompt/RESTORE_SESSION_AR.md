@@ -1,3 +1,13 @@
+## Chat Work68 — بدء قراءة NPC بعد تأكيد المضيف، 2026-12-06
+
+على `748046489c81c841ac02b3c94ca71f975ef44bcb` CI 5/5: Android47674086866/job146159703915 أثبت GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS حرفيًا مع INSTRUMENTATION_CODE:-1 وخروج المحاكي المملوك قبل التنظيف؛ TLS47674086880 وpreflight47674086876 وAndroid source47674086804 وUDP47674086820 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة عن واجهة READY وعن قبول نشر NPC داخل TLS: room_original_eye_witness.hpp:365–412 يقرأ signedHostEpoch لكن مستدعي PublishOriginalHostNpcValues كان يكتفي بقناع العضوية. room_original_host_npc_source_witness.hpp:18–23 يستهلك مؤقت200ms قبل قراءة pool، حتى عندما لا توجد COMMIT مؤهلة ويُرفض العرض عند Java. لا قياس تأخير أو عطل حي. الآن القراءة لا تبدأ إلا مع مشاهدة epoch موجب من بوابة المضيف الحالية ومصدر محلي مؤهل؛ OriginalHostNpcPublishCadence يحتفظ بحد200ms للمحاولات (حتى الفاشلة) في نفس الحلقة والepoch ولا يعيد المؤقت عند فقد مؤقت أو rollback؛ نطاق جديد مستقل. هذا ليس ضمان COMMIT بعد آخر قراءة أو نجاح أول إرسال. Java يبقي الحارس الدقيق للتذكرة والحلقة، ولا تغيير صفوف NPC/AI/apply/wire/READY/COMMIT أو مؤقت الأهداف أو الحفظ.
+
+اختبار C++ الحالي يضيف ORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS (قبل COMMIT، 199/200ms، فقد مؤقت، rollback، حلقة وepoch جديدان)؛ staging يتحقق من مرور signedHostEpoch ومن الحارس قبل pool. لم يُشغّل محليًا؛ لا اختبار محرك أو هاتفين. لا تشغيل للمسار الخاص أو نقل أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إبقاء لوحة المرحلة الأولى عند READY مسجلة أو متقاعدة، 2026-12-06
 
 على `265891d899da9c9b10f9faee9df550830c200a9a` CI 5/5: TLS47673140117/job146156709182 أثبت HOST_EXPLICIT_OBSERVED_STAGE_RETRY_TLS_PASS وHOST_PENDING_STORY_WITHDRAWAL_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47673140109 وAndroid47673140134 وAndroid source47673140205 وUDP47673140191 ناجحة. لا إعادة يدوية.

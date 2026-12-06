@@ -40,5 +40,24 @@ int main(){
     assert(std::fabs(x+1.f)<0.0001f&&std::fabs(z)<0.0001f);
     assert(!blackcoop::RotateOriginalSoldierHorizontalBasis(nan,1,0,0,x,z));
     assert(!blackcoop::RotateOriginalSoldierHorizontalBasis(1,0,18001,0,x,z));
+    blackcoop::OriginalHostNpcPublishCadence npcCadence;
+    // PREPARE / connected players alone must not consume a scan attempt.
+    assert(!npcCadence.Take(true,90,0,1000));
+    assert(!npcCadence.Take(false,90,7,1000));
+    assert(!npcCadence.Take(true,0,7,1000));
+    assert(!npcCadence.Take(true,90,7,0));
+    assert(npcCadence.Take(true,90,7,1001));
+    assert(!npcCadence.Take(true,90,7,1200)); // 199 ms
+    assert(npcCadence.Take(true,90,7,1201)); // 200 ms
+    assert(!npcCadence.Take(false,90,7,1202));
+    assert(!npcCadence.Take(true,90,0,1203));
+    assert(!npcCadence.Take(true,90,7,1204)); // no reset after transient loss
+    assert(!npcCadence.Take(true,90,7,1200)); // clock rollback
+    assert(npcCadence.Take(true,91,7,1205)); // new original episode
+    assert(!npcCadence.Take(true,91,7,1206));
+    assert(npcCadence.Take(true,91,8,1207)); // new signed stage epoch
+    assert(!npcCadence.Take(true,91,8,1406));
+    assert(npcCadence.Take(true,91,8,1407));
+    std::cout<<"ORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS first eligible read, per-scope 200ms budget, no pre-COMMIT or transient reset; synthetic clock only\n";
     std::cout<<"ORIGINAL_PLAYER_EYE_AND_BODY_FEET_CONTRACT_PASS: original +0xF0 forward heading, actor +0xA0 feet, safe planar soldier orientation; not a remote physics actor or scene READY\n";
 }

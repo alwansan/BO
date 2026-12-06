@@ -409,7 +409,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         // values. Guests see them via signed TLS. Neither action mutates a
         // guest NPC, objective, weapon, damage or scripted scene.
         PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,
-            originalLocalSceneRunning&&lookSourceMatched&&peerMask!=0);
+            originalLocalSceneRunning&&lookSourceMatched&&peerMask!=0,signedHostEpoch);
         // A READY sample is not COMMIT; publish on the first existing eye
         // sample that observes the committed host, then at the prior 1Hz
         // cadence. No extra player hook or change to READY sampling.

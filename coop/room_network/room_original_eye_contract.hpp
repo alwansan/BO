@@ -11,6 +11,24 @@
 #include <cstdint>
 
 namespace blackcoop {
+// Source scan scheduling only: the authenticated host epoch must already
+// have been observed. Java remains the authority for the exact ticket.
+// A temporary loss of qualification cannot restart the 5 Hz budget.
+class OriginalHostNpcPublishCadence final {
+    uint32_t episode_=0,epoch_=0;
+    uint64_t lastAttempt_=0;
+public:
+    bool Take(bool qualified,uint32_t episode,int32_t signedEpoch,
+              uint64_t now) noexcept {
+        if(!qualified||!episode||episode>0x7fffffffu||
+           signedEpoch<=0||!now)return false;
+        const auto epoch=static_cast<uint32_t>(signedEpoch);
+        if(episode==episode_&&epoch==epoch_&&lastAttempt_&&
+           (now<lastAttempt_||now-lastAttempt_<200u))return false;
+        episode_=episode;epoch_=epoch;lastAttempt_=now;
+        return true;
+    }
+};
 struct OriginalEyeCm {
     int32_t x=0,y=0,z=0;
 };

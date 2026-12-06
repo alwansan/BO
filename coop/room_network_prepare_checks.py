@@ -305,6 +305,9 @@ class RoomNetPrepareTests(unittest.TestCase):
             # A source-unavailable NPC candidate must not become a complete
             # snapshot with that slot silently omitted. This is source-only.
             npc_source=(root/'src/coop/room_original_host_npc_source_witness.hpp').read_text(encoding='utf-8')
+            self.assertIn('static thread_local OriginalHostNpcPublishCadence cadence;',npc_source)
+            self.assertLess(npc_source.index('cadence.Take(originalSceneVerified,episode,signedHostEpoch,now)'),
+                            npc_source.index('OriginalBotSlotRead(poolAddr,root)'))
             scan=npc_source.split('for(uint32_t i=0;i<32u;i++){',1)[1].split('uint32_t stillRoot=0;',1)[0]
             self.assertEqual(scan.count('continue;'),1)
             self.assertIn('if(!templatePtr||!controller)continue;',scan)
@@ -747,6 +750,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('const bool sampleScene=originalLocalSceneRunning&&',eye)
             self.assertIn('if(sampleScene){',eye)
             self.assertNotIn('if(sampleScene&&signedHostEpoch',eye)
+            self.assertIn('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,\n'
+                          '            originalLocalSceneRunning&&lookSourceMatched&&peerMask!=0,signedHostEpoch);',eye)
+            self.assertLess(eye.index('signedHostEpoch=env->CallIntMethod(activity,epochMethod)'),
+                            eye.index('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,'))
             self.assertIn('static thread_local OriginalHostObjectivePublishCadence objectiveCadence;',eye)
             self.assertLess(eye.index('signedHostEpoch=env->CallIntMethod(activity,epochMethod)'),
                             eye.index('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))'))

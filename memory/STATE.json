@@ -1,4 +1,24 @@
 {
+  "work68ChatHostNpcCommittedReadCadence": {
+    "date": "2026-12-06",
+    "base": "748046489c81c841ac02b3c94ca71f975ef44bcb",
+    "validation": {
+      "success": 5,
+      "tls": 47674086880,
+      "preflight": 47674086876,
+      "android": 47674086866,
+      "androidJob": 146159703915,
+      "androidSource": 47674086804,
+      "udp": 47674086820,
+      "markers": [
+        "GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS"
+      ]
+    },
+    "change": "Native host NPC pool scan used connected peer mask, not the positive signed committed host epoch; it could spend a 200ms attempt before Java would accept publication. Gate source read by existing signedHostEpoch observation and scope attempts by original episode and signed epoch; same-scope rollback/transient invalid observation does not restart the cadence. Existing Java exact ticket authority, NPC records, wire, READY/COMMIT, objective schedule and AI/application unchanged.",
+    "test": "ORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS expected in the existing pure C++ eye contract test (pre-COMMIT, 199/200ms, loss, rollback, new scope); preflight checks gate before pool read and actual caller uses signed epoch. Not run locally; no measured latency, no guarantee successful or immediate receipt, no phone gameplay.",
+    "next": "Verify ordinary CI and marker, then independent gap; no private path/assets/keys or Android emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatFirstStageReadyDisplay": {
     "date": "2026-12-06",
     "base": "265891d899da9c9b10f9faee9df550830c200a9a",
