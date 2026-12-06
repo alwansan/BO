@@ -1,0 +1,201 @@
+/* Owned native ES3 std140 uniform reflection, range remap and isolated subdata update under ARM64 translation. */
+#include <jni.h>
+#include <EGL/egl.h>
+#include <EGL/eglext.h>
+#include <GLES3/gl3.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <string.h>
+#include <unistd.h>
+#include <sys/types.h>
+#if !defined(__aarch64__)
+#error This probe is intentionally AArch64 only.
+#endif
+enum { F_MACHINE, F_POINTER_BYTES, F_UID_MATCHES, F_PID_MATCHES, F_TID_MATCHES, F_DISPLAY_INITIALIZED, F_API_BOUND, F_RGBA_PBUFFER_CONFIG_VERIFIED, F_PBUFFER_CREATED, F_PBUFFER_DIMENSIONS_VERIFIED, F_CONTEXT_CREATED, F_CLIENT_VERSION_ADMITTED, F_CURRENT_BINDING_VERIFIED, F_GL_MAJOR_ADMITTED, F_COMPILED_SHADERS, F_LINKED_PROGRAM, F_TARGET_TEXTURE_CREATED, F_FRAMEBUFFER_COMPLETE, F_UNIFORM_BLOCK_BYTES, F_UNIFORM_MEMBERS, F_FRAGMENT_BLOCK_VERIFIED, F_INITIAL_BLOCK_BINDING_ZERO, F_LEFT_OFFSET, F_RIGHT_OFFSET, F_MEMBER_LAYOUT_VERIFIED, F_OFFSET_ALIGNMENT, F_ALIGNMENT_ADMITTED, F_EMPTY_VAO_CREATED, F_UNIFORM_BUFFER_CREATED, F_BUFFER_BYTES, F_INITIAL_UPLOAD_BYTES, F_FIRST_RANGE_OFFSET, F_SECOND_RANGE_OFFSET, F_RANGE_BYTES, F_INITIAL_INDEXED_BINDINGS_ZERO, F_RANGE_BINDINGS, F_BLOCK_REMAPS, F_INDEXED_RANGE_CHECKS, F_GENERIC_UNBOUND_CHECKS, F_BLOCK_BINDING_CHECKS, F_SUB_DATA_UPDATES, F_SUB_DATA_BYTES, F_DRAWS, F_READBACKS, F_FIRST_MATCHES, F_FIRST_HASH, F_SECOND_MATCHES, F_SECOND_HASH, F_PATCHED_MATCHES, F_PATCHED_HASH, F_RETURN_MATCHES, F_RETURN_HASH, F_TOTAL_BYTE_COMPARISONS, F_RETURN_BYTES_IDENTICAL, F_SECOND_RIGHT_UNCHANGED_BYTES, F_SECOND_LEFT_CHANGED_RGB_BYTES, F_SECOND_LEFT_UNCHANGED_ALPHA_BYTES, F_INDEXED_BINDINGS_CLEARED, F_GL_OBJECTS_DELETED, F_GL_ERRORS_ABSENT, F_BINDING_RELEASED, F_CONTEXT_DESTROYED, F_SURFACE_DESTROYED, F_DISPLAY_TERMINATED, F_CALLER_RETAINED, F_EVENT_COUNT, F_FIELD_COUNT };
+enum { SIDE=8, PIXEL_BYTES=256, BLOCK_BYTES=32, FIRST_OFFSET=4096, SECOND_OFFSET=8192, TOTAL_BYTES=8224, TRACE_SIZE=42 };
+_Static_assert(PIXEL_BYTES==SIDE*SIDE*4,"RGBA byte count");
+_Static_assert(sizeof(GLfloat)==4&&FIRST_OFFSET+BLOCK_BYTES<SECOND_OFFSET&&SECOND_OFFSET+BLOCK_BYTES==TOTAL_BYTES,"bounded uniform layout");
+typedef struct {jlong v[F_FIELD_COUNT+TRACE_SIZE];int events;} State;
+static void need(int ok){if(!ok)abort();}
+static void mark(State *s,int e){need(s->events<TRACE_SIZE);s->v[F_FIELD_COUNT+s->events++]=e;}
+static void egl_ok(void){need(eglGetError()==EGL_SUCCESS);}
+static void gl_ok(void){need(glGetError()==GL_NO_ERROR);}
+static int config_value(EGLDisplay d,EGLConfig c,EGLint attr){
+    EGLint v=0;need(eglGetConfigAttrib(d,c,attr,&v)==EGL_TRUE);return v;
+}
+static GLuint shader(State *s,GLenum type,const GLchar *source){
+    GLuint sh=glCreateShader(type);need(sh!=0);glShaderSource(sh,1,&source,NULL);glCompileShader(sh);
+    GLint status=0;glGetShaderiv(sh,GL_COMPILE_STATUS,&status);need(status==GL_TRUE&&glIsShader(sh));
+    gl_ok();++s->v[F_COMPILED_SHADERS];return sh;
+}
+static GLint get_int(GLenum name){GLint v=-1;glGetIntegerv(name,&v);gl_ok();return v;}
+static GLint block_param(GLuint program,GLuint block,GLenum name){
+    GLint v=-1;glGetActiveUniformBlockiv(program,block,name,&v);gl_ok();return v;
+}
+static GLint indexed(GLenum name,GLuint slot){GLint v=-1;glGetIntegeri_v(name,slot,&v);gl_ok();return v;}
+static GLint64 indexed64(GLenum name,GLuint slot){GLint64 v=-1;glGetInteger64i_v(name,slot,&v);gl_ok();return v;}
+static GLint buffer_size(void){GLint v=-1;glGetBufferParameteriv(GL_UNIFORM_BUFFER,GL_BUFFER_SIZE,&v);gl_ok();return v;}
+static int admitted_alignment(GLint a){return a>0&&a<=FIRST_OFFSET&&FIRST_OFFSET%a==0&&SECOND_OFFSET%a==0;}
+static void reflect_members(State *s,GLuint program,GLuint block){
+    const GLchar *names[]={"leftColor","rightColor"};
+    GLuint ids[2]={GL_INVALID_INDEX,GL_INVALID_INDEX};GLint q[2]={-1,-1};
+    glGetUniformIndices(program,2,names,ids);gl_ok();
+    need(ids[0]!=GL_INVALID_INDEX&&ids[1]!=GL_INVALID_INDEX&&ids[0]!=ids[1]);
+    glGetActiveUniformBlockiv(program,block,GL_UNIFORM_BLOCK_ACTIVE_UNIFORM_INDICES,q);gl_ok();
+    need(((GLuint)q[0]==ids[0]&&(GLuint)q[1]==ids[1])||((GLuint)q[0]==ids[1]&&(GLuint)q[1]==ids[0]));
+    glGetActiveUniformsiv(program,2,ids,GL_UNIFORM_OFFSET,q);gl_ok();
+    need(q[0]==0&&q[1]==16);s->v[F_LEFT_OFFSET]=q[0];s->v[F_RIGHT_OFFSET]=q[1];
+    glGetActiveUniformsiv(program,2,ids,GL_UNIFORM_TYPE,q);gl_ok();need(q[0]==GL_FLOAT_VEC4&&q[1]==GL_FLOAT_VEC4);
+    glGetActiveUniformsiv(program,2,ids,GL_UNIFORM_SIZE,q);gl_ok();need(q[0]==1&&q[1]==1);
+    glGetActiveUniformsiv(program,2,ids,GL_UNIFORM_BLOCK_INDEX,q);gl_ok();need((GLuint)q[0]==block&&(GLuint)q[1]==block);
+    s->v[F_MEMBER_LAYOUT_VERIFIED]=1;
+}
+static void remap(State *s,GLuint program,GLuint block,GLuint slot){
+    glUniformBlockBinding(program,block,slot);gl_ok();++s->v[F_BLOCK_REMAPS];
+}
+static void check_ranges(State *s,GLuint program,GLuint block,GLuint ubo,GLuint vao,GLuint slot){
+    need((GLuint)get_int(GL_CURRENT_PROGRAM)==program&&(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&get_int(GL_UNIFORM_BUFFER_BINDING)==0);
+    ++s->v[F_GENERIC_UNBOUND_CHECKS];
+    for(GLuint i=1;i<=2;i++){
+        need((GLuint)indexed(GL_UNIFORM_BUFFER_BINDING,i)==ubo&&indexed64(GL_UNIFORM_BUFFER_START,i)==(i==1?FIRST_OFFSET:SECOND_OFFSET)
+             &&indexed64(GL_UNIFORM_BUFFER_SIZE,i)==BLOCK_BYTES);++s->v[F_INDEXED_RANGE_CHECKS];
+    }
+    need((GLuint)block_param(program,block,GL_UNIFORM_BLOCK_BINDING)==slot);++s->v[F_BLOCK_BINDING_CHECKS];
+}
+static void complete(GLuint fbo){
+    need((GLuint)get_int(GL_DRAW_FRAMEBUFFER_BINDING)==fbo&&(GLuint)get_int(GL_READ_FRAMEBUFFER_BINDING)==fbo);
+    need(glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE);gl_ok();
+}
+static uint32_t readback(State *s,GLuint fbo,GLubyte *out,int g){
+    complete(fbo);
+    need(get_int(GL_PIXEL_PACK_BUFFER_BINDING)==0&&get_int(GL_PACK_ALIGNMENT)==1&&get_int(GL_PACK_ROW_LENGTH)==0
+         &&get_int(GL_PACK_SKIP_ROWS)==0&&get_int(GL_PACK_SKIP_PIXELS)==0&&get_int(GL_READ_BUFFER)==GL_COLOR_ATTACHMENT0);
+    glReadPixels(0,0,SIDE,SIDE,GL_RGBA,GL_UNSIGNED_BYTE,out);gl_ok();
+    uint32_t h=UINT32_C(2166136261);
+    for(int y=0;y<SIDE;y++)for(int x=0;x<SIDE;x++)for(int k=0;k<4;k++){
+        GLubyte expected=(GLubyte)((k==3||(x<4?(g==1?k==0:g==2?k==2:k<2):(g==1?k==1:1)))*255);
+        GLubyte b=out[(y*SIDE+x)*4+k];need(b==expected);h=(h^b)*UINT32_C(16777619);++s->v[F_TOTAL_BYTE_COMPARISONS];
+    }
+    ++s->v[F_READBACKS];return h;
+}
+JNIEXPORT jlongArray JNICALL Java_org_blacklab_armuboprobe_ArmUboProbe_observe(JNIEnv *env,jclass cls,jint uid,jint pid,jint tid){
+    (void)cls;State s={0};
+    s.v[F_MACHINE]=183;s.v[F_POINTER_BYTES]=sizeof(void *);
+    s.v[F_UID_MATCHES]=getuid()==(uid_t)uid;s.v[F_PID_MATCHES]=getpid()==(pid_t)pid;s.v[F_TID_MATCHES]=gettid()==(pid_t)tid;
+    need(s.v[F_UID_MATCHES]&&s.v[F_PID_MATCHES]&&s.v[F_TID_MATCHES]);mark(&s,1);
+    need(eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY);egl_ok();
+    EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY);need(d!=EGL_NO_DISPLAY);
+    EGLint major=0,minor=0;need(eglInitialize(d,&major,&minor)==EGL_TRUE);
+    need(major>1||(major==1&&minor>=4));egl_ok();s.v[F_DISPLAY_INITIALIZED]=1;mark(&s,2);
+    need(eglBindAPI(EGL_OPENGL_ES_API)==EGL_TRUE&&eglQueryAPI()==EGL_OPENGL_ES_API);egl_ok();s.v[F_API_BOUND]=1;mark(&s,3);
+    const EGLint attrs[]={EGL_SURFACE_TYPE,EGL_PBUFFER_BIT,EGL_RENDERABLE_TYPE,EGL_OPENGL_ES3_BIT_KHR,
+       EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_ALPHA_SIZE,8,EGL_NONE};
+    EGLConfig cfg=NULL;EGLint count=0;need(eglChooseConfig(d,attrs,&cfg,1,&count)==EGL_TRUE&&count==1);
+    need((config_value(d,cfg,EGL_SURFACE_TYPE)&EGL_PBUFFER_BIT)!=0&&
+         (config_value(d,cfg,EGL_RENDERABLE_TYPE)&EGL_OPENGL_ES3_BIT_KHR)!=0&&
+         config_value(d,cfg,EGL_RED_SIZE)>=8&&config_value(d,cfg,EGL_GREEN_SIZE)>=8&&
+         config_value(d,cfg,EGL_BLUE_SIZE)>=8&&config_value(d,cfg,EGL_ALPHA_SIZE)>=8);
+    egl_ok();s.v[F_RGBA_PBUFFER_CONFIG_VERIFIED]=1;mark(&s,4);
+    const EGLint pbattrs[]={EGL_WIDTH,SIDE,EGL_HEIGHT,SIDE,EGL_NONE};
+    EGLSurface surface=eglCreatePbufferSurface(d,cfg,pbattrs);need(surface!=EGL_NO_SURFACE);
+    s.v[F_PBUFFER_CREATED]=1;EGLint w=0,h=0;
+    need(eglQuerySurface(d,surface,EGL_WIDTH,&w)==EGL_TRUE&&eglQuerySurface(d,surface,EGL_HEIGHT,&h)==EGL_TRUE&&w==SIDE&&h==SIDE);
+    egl_ok();s.v[F_PBUFFER_DIMENSIONS_VERIFIED]=1;mark(&s,5);
+    const EGLint ctxattrs[]={EGL_CONTEXT_CLIENT_VERSION,3,EGL_NONE};
+    EGLContext ctx=eglCreateContext(d,cfg,EGL_NO_CONTEXT,ctxattrs);need(ctx!=EGL_NO_CONTEXT);
+    s.v[F_CONTEXT_CREATED]=1;EGLint version=0;
+    need(eglQueryContext(d,ctx,EGL_CONTEXT_CLIENT_VERSION,&version)==EGL_TRUE&&version==3);
+    egl_ok();s.v[F_CLIENT_VERSION_ADMITTED]=1;mark(&s,6);
+    need(eglMakeCurrent(d,surface,surface,ctx)==EGL_TRUE);
+    need(eglGetCurrentContext()==ctx&&eglGetCurrentDisplay()==d&&eglGetCurrentSurface(EGL_DRAW)==surface&&eglGetCurrentSurface(EGL_READ)==surface);
+    egl_ok();gl_ok();s.v[F_CURRENT_BINDING_VERIFIED]=1;mark(&s,7);
+    GLint glMajor=0;glGetIntegerv(GL_MAJOR_VERSION,&glMajor);
+    const GLubyte *versionString=glGetString(GL_VERSION);
+    need(glMajor==3&&versionString!=NULL&&strncmp((const char *)versionString,"OpenGL ES 3.",12)==0);
+    gl_ok();s.v[F_GL_MAJOR_ADMITTED]=1;mark(&s,8);
+    const GLchar *vs="#version 300 es\nvoid main(){gl_Position=vec4(gl_VertexID==1?3.0:-1.0,gl_VertexID==2?3.0:-1.0,0.0,1.0);}";
+    const GLchar *fs="#version 300 es\nprecision mediump float;layout(std140) uniform Palette {vec4 leftColor;vec4 rightColor;};out vec4 outColor;void main(){outColor=gl_FragCoord.x<4.0?leftColor:rightColor;}";
+    GLuint vert=shader(&s,GL_VERTEX_SHADER,vs),frag=shader(&s,GL_FRAGMENT_SHADER,fs);mark(&s,9);
+    GLuint program=glCreateProgram();need(program!=0);glAttachShader(program,vert);glAttachShader(program,frag);glLinkProgram(program);
+    GLint linked=0,blocks=0;glGetProgramiv(program,GL_LINK_STATUS,&linked);glGetProgramiv(program,GL_ACTIVE_UNIFORM_BLOCKS,&blocks);
+    need(linked==GL_TRUE&&glIsProgram(program)&&blocks==1);glUseProgram(program);gl_ok();s.v[F_LINKED_PROGRAM]=1;mark(&s,10);
+    GLuint texture=0,fbo=0;glGenTextures(1,&texture);need(texture!=0);glBindTexture(GL_TEXTURE_2D,texture);
+    glTexStorage2D(GL_TEXTURE_2D,1,GL_RGBA8,SIDE,SIDE);need(glIsTexture(texture));gl_ok();s.v[F_TARGET_TEXTURE_CREATED]=1;mark(&s,11);
+    glGenFramebuffers(1,&fbo);need(fbo!=0);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
+    glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,texture,0);
+    const GLenum color=GL_COLOR_ATTACHMENT0;glDrawBuffers(1,&color);glReadBuffer(color);
+    need(glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE&&glIsFramebuffer(fbo));gl_ok();s.v[F_FRAMEBUFFER_COMPLETE]=1;mark(&s,12);
+    GLuint block=glGetUniformBlockIndex(program,"Palette");gl_ok();need(block!=GL_INVALID_INDEX);
+    GLint bytes=block_param(program,block,GL_UNIFORM_BLOCK_DATA_SIZE),members=block_param(program,block,GL_UNIFORM_BLOCK_ACTIVE_UNIFORMS);
+    need(bytes==BLOCK_BYTES&&members==2&&block_param(program,block,GL_UNIFORM_BLOCK_REFERENCED_BY_FRAGMENT_SHADER)==GL_TRUE
+        &&block_param(program,block,GL_UNIFORM_BLOCK_REFERENCED_BY_VERTEX_SHADER)==GL_FALSE&&block_param(program,block,GL_UNIFORM_BLOCK_BINDING)==0);
+    s.v[F_UNIFORM_BLOCK_BYTES]=bytes;s.v[F_UNIFORM_MEMBERS]=members;s.v[F_FRAGMENT_BLOCK_VERIFIED]=1;s.v[F_INITIAL_BLOCK_BINDING_ZERO]=1;mark(&s,13);
+    reflect_members(&s,program,block);mark(&s,14);
+    GLint alignment=get_int(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT);
+    need(admitted_alignment(alignment)&&get_int(GL_MAX_UNIFORM_BUFFER_BINDINGS)>=3&&get_int(GL_MAX_UNIFORM_BLOCK_SIZE)>=BLOCK_BYTES);
+    s.v[F_OFFSET_ALIGNMENT]=alignment;s.v[F_ALIGNMENT_ADMITTED]=1;mark(&s,15);
+    GLuint vao=0,ubo=0;glGenVertexArrays(1,&vao);need(vao!=0);glBindVertexArray(vao);
+    need(glIsVertexArray(vao)&&(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&get_int(GL_ELEMENT_ARRAY_BUFFER_BINDING)==0);
+    GLint enabled=-1;glGetVertexAttribiv(0,GL_VERTEX_ATTRIB_ARRAY_ENABLED,&enabled);need(enabled==GL_FALSE);gl_ok();s.v[F_EMPTY_VAO_CREATED]=1;mark(&s,16);
+    GLfloat store[TOTAL_BYTES/sizeof(GLfloat)]={0};
+    const GLfloat a[8]={1,0,0,1,0,1,0,1},b[8]={0,0,1,1,1,1,1,1};
+    memcpy((unsigned char *)store+FIRST_OFFSET,a,sizeof(a));memcpy((unsigned char *)store+SECOND_OFFSET,b,sizeof(b));
+    glGenBuffers(1,&ubo);need(ubo!=0);glBindBuffer(GL_UNIFORM_BUFFER,ubo);glBufferData(GL_UNIFORM_BUFFER,sizeof(store),store,GL_DYNAMIC_DRAW);
+    need(glIsBuffer(ubo)&&buffer_size()==TOTAL_BYTES);gl_ok();
+    s.v[F_UNIFORM_BUFFER_CREATED]=1;s.v[F_BUFFER_BYTES]=TOTAL_BYTES;s.v[F_INITIAL_UPLOAD_BYTES]=sizeof(store);
+    s.v[F_FIRST_RANGE_OFFSET]=FIRST_OFFSET;s.v[F_SECOND_RANGE_OFFSET]=SECOND_OFFSET;s.v[F_RANGE_BYTES]=BLOCK_BYTES;mark(&s,17);
+    need(indexed(GL_UNIFORM_BUFFER_BINDING,1)==0&&indexed(GL_UNIFORM_BUFFER_BINDING,2)==0);s.v[F_INITIAL_INDEXED_BINDINGS_ZERO]=1;
+    glBindBufferRange(GL_UNIFORM_BUFFER,1,ubo,FIRST_OFFSET,BLOCK_BYTES);gl_ok();++s.v[F_RANGE_BINDINGS];
+    glBindBufferRange(GL_UNIFORM_BUFFER,2,ubo,SECOND_OFFSET,BLOCK_BYTES);gl_ok();++s.v[F_RANGE_BINDINGS];
+    glBindBuffer(GL_UNIFORM_BUFFER,0);gl_ok();mark(&s,18);
+    glViewport(0,0,SIDE,SIDE);glDisable(GL_BLEND);glDisable(GL_DITHER);glDisable(GL_SCISSOR_TEST);
+    glDisable(GL_DEPTH_TEST);glDisable(GL_CULL_FACE);glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
+    glPixelStorei(GL_PACK_ALIGNMENT,1);glPixelStorei(GL_PACK_ROW_LENGTH,0);glPixelStorei(GL_PACK_SKIP_ROWS,0);glPixelStorei(GL_PACK_SKIP_PIXELS,0);
+    glBindBuffer(GL_PIXEL_PACK_BUFFER,0);gl_ok();
+    GLubyte images[4][PIXEL_BYTES];
+    const int matchFields[4]={F_FIRST_MATCHES,F_SECOND_MATCHES,F_PATCHED_MATCHES,F_RETURN_MATCHES};
+    const int hashFields[4]={F_FIRST_HASH,F_SECOND_HASH,F_PATCHED_HASH,F_RETURN_HASH};
+    for(int i=0;i<4;i++){
+        GLuint slot=i==0||i==3?1:2;int g=i==0||i==3?1:i+1,e=19+i*4;
+        if(i==2){
+            const GLfloat patch[4]={1,1,0,1};
+            glBindBuffer(GL_UNIFORM_BUFFER,ubo);need(buffer_size()==TOTAL_BYTES);
+            glBufferSubData(GL_UNIFORM_BUFFER,SECOND_OFFSET,sizeof(patch),patch);gl_ok();++s.v[F_SUB_DATA_UPDATES];s.v[F_SUB_DATA_BYTES]=sizeof(patch);
+            glBindBuffer(GL_UNIFORM_BUFFER,0);gl_ok();
+        }else remap(&s,program,block,slot);
+        mark(&s,e);check_ranges(&s,program,block,ubo,vao,slot);mark(&s,e+1);
+        complete(fbo);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);glDrawArrays(GL_TRIANGLES,0,3);gl_ok();
+        ++s.v[F_DRAWS];mark(&s,e+2);
+        uint32_t h=readback(&s,fbo,images[i],g);s.v[matchFields[i]]=PIXEL_BYTES;s.v[hashFields[i]]=h;mark(&s,e+3);
+    }
+    for(int i=0;i<PIXEL_BYTES;i++){
+        need(images[0][i]==images[3][i]);++s.v[F_RETURN_BYTES_IDENTICAL];
+        int x=(i/4)%SIDE,k=i%4;
+        if(x>=4){need(images[1][i]==images[2][i]);++s.v[F_SECOND_RIGHT_UNCHANGED_BYTES];}
+        else if(k==3){need(images[1][i]==images[2][i]);++s.v[F_SECOND_LEFT_UNCHANGED_ALPHA_BYTES];}
+        else{need(images[1][i]!=images[2][i]);++s.v[F_SECOND_LEFT_CHANGED_RGB_BYTES];}
+    }
+    need(s.v[F_TOTAL_BYTE_COMPARISONS]==1024&&s.v[F_RETURN_BYTES_IDENTICAL]==256&&s.v[F_SECOND_RIGHT_UNCHANGED_BYTES]==128
+        &&s.v[F_SECOND_LEFT_CHANGED_RGB_BYTES]==96&&s.v[F_SECOND_LEFT_UNCHANGED_ALPHA_BYTES]==32);mark(&s,35);
+    for(GLuint i=1;i<=2;i++){
+        glBindBufferBase(GL_UNIFORM_BUFFER,i,0);gl_ok();need(indexed(GL_UNIFORM_BUFFER_BINDING,i)==0);++s.v[F_INDEXED_BINDINGS_CLEARED];
+    }
+    glBindBuffer(GL_UNIFORM_BUFFER,0);need(get_int(GL_UNIFORM_BUFFER_BINDING)==0);mark(&s,36);
+    glBindVertexArray(0);glBindTexture(GL_TEXTURE_2D,0);glBindFramebuffer(GL_FRAMEBUFFER,0);glUseProgram(0);
+    glDeleteBuffers(1,&ubo);glDeleteVertexArrays(1,&vao);glDeleteFramebuffers(1,&fbo);glDeleteTextures(1,&texture);
+    glDeleteProgram(program);glDeleteShader(vert);glDeleteShader(frag);
+    need(!glIsBuffer(ubo)&&!glIsVertexArray(vao)&&!glIsFramebuffer(fbo)&&!glIsTexture(texture)&&!glIsProgram(program)&&!glIsShader(vert)&&!glIsShader(frag));
+    gl_ok();s.v[F_GL_OBJECTS_DELETED]=7;s.v[F_GL_ERRORS_ABSENT]=1;mark(&s,37);
+    need(eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE);
+    need(eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&
+         eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE);
+    egl_ok();s.v[F_BINDING_RELEASED]=1;mark(&s,38);
+    need(eglDestroyContext(d,ctx)==EGL_TRUE);egl_ok();s.v[F_CONTEXT_DESTROYED]=1;mark(&s,39);
+    need(eglDestroySurface(d,surface)==EGL_TRUE);egl_ok();s.v[F_SURFACE_DESTROYED]=1;mark(&s,40);
+    need(eglTerminate(d)==EGL_TRUE);egl_ok();s.v[F_DISPLAY_TERMINATED]=1;mark(&s,41);
+    s.v[F_CALLER_RETAINED]=getuid()==(uid_t)uid&&getpid()==(pid_t)pid&&gettid()==(pid_t)tid;need(s.v[F_CALLER_RETAINED]);mark(&s,42);
+    s.v[F_EVENT_COUNT]=s.events;need(s.events==TRACE_SIZE);
+    jlongArray out=(*env)->NewLongArray(env,F_FIELD_COUNT+TRACE_SIZE);
+    if(out!=NULL)(*env)->SetLongArrayRegion(env,out,0,F_FIELD_COUNT+TRACE_SIZE,s.v);
+    return out;
+}
