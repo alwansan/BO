@@ -61,9 +61,17 @@ public final class RoomObjectiveChunks {
     /** An immutable, canonical body sequence; every body accessor returns a copy. */
     public static final class EncodedSnapshot {
         private final byte[][] bodies;
+        // The validated defensive copy, not a digest-only equality test.
+        // Bounded by MAX_RECORDS; never exposed to the caller.
+        private final byte[] records;
 
-        private EncodedSnapshot(byte[][] ownedBodies) {
+        private EncodedSnapshot(byte[][] ownedBodies, byte[] ownedRecords) {
             bodies = ownedBodies;
+            records = ownedRecords;
+        }
+
+        boolean sameRecords(EncodedSnapshot other) {
+            return other != null && Arrays.equals(records, other.records);
         }
 
         public int partCount() {
@@ -126,7 +134,7 @@ public final class RoomObjectiveChunks {
                 throw new IOException("Objective body exceeds room frame budget");
             }
         }
-        return new EncodedSnapshot(bodies);
+        return new EncodedSnapshot(bodies, copy);
     }
 
     /**

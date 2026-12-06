@@ -1,4 +1,23 @@
 {
+  "work68ChatObjectiveIdenticalInflightRefresh": {
+    "date": "2026-12-06",
+    "base": "81e47cf4341f93ec909bf293d6ad45af698e7f50",
+    "priorValidation": {
+      "success": 5,
+      "preflight": 47601675954,
+      "job": 145931074157,
+      "marker": "ORIGINAL_CHECKPOINT_ADVANCE_SOURCE_PASS",
+      "androidSource": 47601675855,
+      "engineHarness": 47601675846,
+      "parallel": 47601675852,
+      "udp": 47601675880
+    },
+    "finding": "Active original host objective callback can offer unchanged records each second; server.offerObjectiveSnapshot previously replaced every peer publication and reset its cursor even for identical bytes. Writer polls control 20ms and sends at most one objective part per cycle, maximum 158 parts. Repeated unchanged offers can prevent completion of large tables. No measured original phone failure.",
+    "change": "Retain per-peer unfinished publication and cursor only when exact ticket and full validated immutable record bytes match. EncodedSnapshot retains bounded defensive record copy; no hash-only equality. Changed records still supersede, old source sequence consumed globally, completed peer accepts same content on next offer normally. Existing PREPARE/ABORT, receiver assembly and completed TTL, wire V14, objective writer acceptance unchanged. Does not deliver every distinct transition or prove original game applied any.",
+    "test": "Real four-peer loopback TLS: first part of 158 physically sent, two new identical offers, all guests complete original sequence, replay watermark retained, next same-content offer after completion refreshes on all guests, continuous world traffic. Existing changed-content supersession/abort retained, renumbered sequences only. Expected OBJECTIVE_IDENTICAL_INFLIGHT_REFRESH_PASS. Not run locally.",
+    "next": "Verify source preflight and real TLS marker. Need independent actual original body or interaction proof; preserve distinct objective transitions only with ordered source evidence and safe application semantics. Phone pair NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatCheckpointAdvanceSource": {
     "date": "2026-12-06",
     "base": "5e355f1f59b20493a7cfb721684b544cd3b54535",

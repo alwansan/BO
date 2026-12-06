@@ -200,6 +200,19 @@ public final class RoomObjectiveTlsTest {
                 AtomicInteger worldOffers = new AtomicInteger();
                 AtomicInteger worldTick = new AtomicInteger();
                 ScheduledExecutorService worldPump = Executors.newSingleThreadScheduledExecutor();
+                AtomicBoolean identicalRefresh = new AtomicBoolean();
+                host.setSafeEventSink(code -> {
+                    if (FIRST_SENT.equals(code) && identicalRefresh.compareAndSet(false, true)) {
+                        try {
+                            // Ordinary newer source offers AFTER a physical
+                            // first part, with byte-identical record values.
+                            require(host.offerObjectiveSnapshot(ticket, 2, records(MAX_RECORDS, 0)),
+                                    "first identical source refresh accepted");
+                            require(host.offerObjectiveSnapshot(ticket, 3, records(MAX_RECORDS, 0)),
+                                    "second identical source refresh accepted");
+                        } catch (Throwable problem) { callbackFailure.compareAndSet(null, problem); }
+                    }
+                });
                 try {
                     worldPump.scheduleAtFixedRate(() -> {
                         try {
@@ -212,8 +225,11 @@ public final class RoomObjectiveTlsTest {
                     Arrays.fill(offered, (byte) 0); // producer no longer owns the queued bytes
                     until("4096 records despite continuously offered WORLD", () -> {
                         callbackSucceeded(callbackFailure);
-                        return allAt(guests, ticket, 1);
+                        return identicalRefresh.get() && allAt(guests, ticket, 1);
                     });
+                    host.setSafeEventSink(null);
+                    require(!host.offerObjectiveSnapshot(ticket, 3, records(MAX_RECORDS, 0)),
+                            "coalesced source sequence still consumes watermark");
                     require(worldOffers.get() > 50, "continuous WORLD load actually offered");
                     for (RoomTls.Client guest : guests) {
                         verify(guest.latestObjectiveSnapshot(ticket), ticket, 1, MAX_RECORDS, 0);
@@ -221,7 +237,23 @@ public final class RoomObjectiveTlsTest {
                         require(world != null && world.avatars.size() == 4 && world.matches(ticket),
                                 "WORLD also progresses during objective transfer");
                     }
+                    // No global dedup: after completion, the same state can
+                    // refresh its ordinary receiver TTL using a new serial.
+                    require(host.offerObjectiveSnapshot(ticket, 4, records(MAX_RECORDS, 0)),
+                            "completed identical value can be sent again");
+                    until("identical content refresh after completion", () -> {
+                        callbackSucceeded(callbackFailure);
+                        return allAt(guests, ticket, 4);
+                    });
+                    for (int i = 0; i < guests.size(); i++) {
+                        verify(guests.get(i).latestObjectiveSnapshot(ticket), ticket, 4, MAX_RECORDS, 0);
+                        require(!completions.get(i).contains(Long.valueOf(2)) &&
+                                !completions.get(i).contains(Long.valueOf(3)),
+                                "identical in-flight offers did not restart transfer");
+                    }
+                    System.out.println("OBJECTIVE_IDENTICAL_INFLIGHT_REFRESH_PASS three guests, 158 parts, unchanged refresh preserves cursor, later refresh completes; SYNTHETIC ONLY");
                 } finally {
+                    host.setSafeEventSink(null);
                     worldPump.shutdownNow();
                     require(worldPump.awaitTermination(2, TimeUnit.SECONDS), "world fixture stopped");
                 }
@@ -232,21 +264,21 @@ public final class RoomObjectiveTlsTest {
                 host.setSafeEventSink(code -> {
                     if (FIRST_SENT.equals(code) && superseded.compareAndSet(false, true)) {
                         try {
-                            require(host.offerObjectiveSnapshot(ticket, 3, records(MAX_RECORDS, 3)),
+                            require(host.offerObjectiveSnapshot(ticket, 6, records(MAX_RECORDS, 3)),
                                     "newer snapshot supersedes a physically started transfer");
                         } catch (Throwable problem) { callbackFailure.compareAndSet(null, problem); }
                     }
                 });
-                require(host.offerObjectiveSnapshot(ticket, 2, records(MAX_RECORDS, 2)), "older pending offer");
+                require(host.offerObjectiveSnapshot(ticket, 5, records(MAX_RECORDS, 2)), "older pending offer");
                 until("new snapshot after first old part was sent", () -> {
                     callbackSucceeded(callbackFailure);
-                    return superseded.get() && allAt(guests, ticket, 3);
+                    return superseded.get() && allAt(guests, ticket, 6);
                 });
                 host.setSafeEventSink(null);
-                require(!host.offerObjectiveSnapshot(ticket, 2, records(MAX_RECORDS, 2)), "old offer cannot replay");
+                require(!host.offerObjectiveSnapshot(ticket, 5, records(MAX_RECORDS, 2)), "old offer cannot replay");
                 for (int i = 0; i < guests.size(); i++) {
-                    verify(guests.get(i).latestObjectiveSnapshot(ticket), ticket, 3, MAX_RECORDS, 3);
-                    require(!completions.get(i).contains(Long.valueOf(2)), "partial superseded value never published");
+                    verify(guests.get(i).latestObjectiveSnapshot(ticket), ticket, 6, MAX_RECORDS, 3);
+                    require(!completions.get(i).contains(Long.valueOf(5)), "partial superseded value never published");
                     require(guests.get(i).isRunning(), "heartbeat survives multiple large snapshots");
                 }
                 callbackSucceeded(callbackFailure);
@@ -259,7 +291,7 @@ public final class RoomObjectiveTlsTest {
                         catch (Throwable problem) { callbackFailure.compareAndSet(null, problem); }
                     }
                 });
-                require(host.offerObjectiveSnapshot(ticket, 4, records(MAX_RECORDS, 4)), "abort fixture offer");
+                require(host.offerObjectiveSnapshot(ticket, 7, records(MAX_RECORDS, 4)), "abort fixture offer");
                 until("ABORT invalidates all guests", () -> {
                     callbackSucceeded(callbackFailure);
                     if (!aborted.get() || host.storyTicket() != null) return false;
@@ -270,11 +302,11 @@ public final class RoomObjectiveTlsTest {
                 for (int i = 0; i < guests.size(); i++) {
                     require(guests.get(i).latestObjectiveSnapshot(ticket) == null,
                             "ABORT revokes old completed and pending values");
-                    require(!completions.get(i).contains(Long.valueOf(4)), "aborted partial value never published");
+                    require(!completions.get(i).contains(Long.valueOf(7)), "aborted partial value never published");
                     require(guests.get(i).isRunning(), "ABORT preserves room connection");
                     guests.get(i).setSafeEventSink(null);
                 }
-                require(!host.offerObjectiveSnapshot(ticket, 5, records(MAX_RECORDS, 5)), "cancelled ticket rejected");
+                require(!host.offerObjectiveSnapshot(ticket, 8, records(MAX_RECORDS, 5)), "cancelled ticket rejected");
                 passed("abort_after_first_part_revokes_pending_and_complete");
 
                 RoomStoryWire.Ticket next = host.prepareStory(1, 3, 12);

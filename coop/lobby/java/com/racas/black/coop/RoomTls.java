@@ -214,6 +214,12 @@ public final class RoomTls {
                     RoomObjectiveChunks.encode(story,sequence,records));
                 lastObjectiveSequence=sequence;
                 for(Peer p:peers.values()){
+                    // An identical periodic source refresh must not restart
+                    // an unfinished multipart transfer. Retain the old serial
+                    // and cursor for THIS peer; serials may skip. Once its
+                    // last part is selected, a later offer refreshes normally.
+                    if(p.objective!=null&&p.objective.ticket.same(story)&&
+                       p.objective.chunks.sameRecords(publication.chunks))continue;
                     p.objective=publication;p.objectivePart=0;
                 }
                 return true;
@@ -280,9 +286,10 @@ public final class RoomTls {
             volatile Thread writer;
             final AtomicReference<byte[]> latestWorldFrame=new AtomicReference<>();
             final AtomicReference<NpcPublication> latestNpc=new AtomicReference<>();
-            // Guarded by Server.lock. A superseding offer replaces both as
-            // one operation; an already-selected frame stays before ABORT on
-            // this peer's single writer, never after it.
+            // Guarded by Server.lock. A changed offer replaces both as one
+            // operation; identical content retains the unfinished cursor.
+            // An already-selected frame stays before ABORT on this peer's
+            // single writer, never after it.
             ObjectivePublication objective;
             int objectivePart;
             volatile boolean stopRequested;
