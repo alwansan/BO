@@ -1,0 +1,216 @@
+{
+  "schema": 1,
+  "description": "Batch74 strict assertion site and native phase mapping; no raw pixels",
+  "checks": [
+    {
+      "id": 1,
+      "expression": "s->events<TRACE_SIZE&&e==s->events+1"
+    },
+    {
+      "id": 2,
+      "expression": "eglGetError()==EGL_SUCCESS"
+    },
+    {
+      "id": 3,
+      "expression": "glGetError()==GL_NO_ERROR"
+    },
+    {
+      "id": 4,
+      "expression": "eglGetConfigAttrib(d,c,attr,&v)==EGL_TRUE"
+    },
+    {
+      "id": 5,
+      "expression": "glIsRenderbuffer(rb)&&(GLuint)get_int(GL_RENDERBUFFER_BINDING)==rb"
+    },
+    {
+      "id": 6,
+      "expression": "samples==(multisample?REQUESTED_SAMPLES:0)"
+    },
+    {
+      "id": 7,
+      "expression": "rb_value(GL_RENDERBUFFER_INTERNAL_FORMAT)==GL_RGBA8&&rb_value(GL_RENDERBUFFER_RED_SIZE)==8&& rb_value(GL_RENDERBUFFER_GREEN_SIZE)==8&&rb_value(GL_RENDERBUFFER_BLUE_SIZE)==8&&rb_value(GL_RENDERBUFFER_ALPHA_SIZE)==8"
+    },
+    {
+      "id": 8,
+      "expression": "rb_value(GL_RENDERBUFFER_WIDTH)==SIDE&&rb_value(GL_RENDERBUFFER_HEIGHT)==SIDE"
+    },
+    {
+      "id": 9,
+      "expression": "glIsFramebuffer(fbo)&&glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE"
+    },
+    {
+      "id": 10,
+      "expression": "attach_value(GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE)==GL_RENDERBUFFER&&(GLuint)attach_value(GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME)==rb"
+    },
+    {
+      "id": 11,
+      "expression": "sampleBuffers==(multisample?1:0)&&get_int(GL_SAMPLES)==samples"
+    },
+    {
+      "id": 12,
+      "expression": "(GLuint)get_int(GL_READ_FRAMEBUFFER_BINDING)==read&&(GLuint)get_int(GL_DRAW_FRAMEBUFFER_BINDING)==draw&& get_int(GL_READ_BUFFER)==GL_COLOR_ATTACHMENT0&&get_int(GL_DRAW_BUFFER0)==GL_COLOR_ATTACHMENT0"
+    },
+    {
+      "id": 13,
+      "expression": "glCheckFramebufferStatus(GL_READ_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE&&glCheckFramebufferStatus(GL_DRAW_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE"
+    },
+    {
+      "id": 14,
+      "expression": "get_int(GL_SAMPLE_BUFFERS)==(drawSamples?1:0)&&get_int(GL_SAMPLES)==drawSamples"
+    },
+    {
+      "id": 15,
+      "expression": "glIsEnabled(GL_SCISSOR_TEST)==GL_FALSE"
+    },
+    {
+      "id": 16,
+      "expression": "source!=dest"
+    },
+    {
+      "id": 17,
+      "expression": "glIsEnabled(GL_SCISSOR_TEST)==GL_FALSE"
+    },
+    {
+      "id": 18,
+      "expression": "get_int(GL_PIXEL_PACK_BUFFER_BINDING)==0&&get_int(GL_PACK_ALIGNMENT)==1&& get_int(GL_PACK_ROW_LENGTH)==0&&get_int(GL_PACK_SKIP_PIXELS)==0&&get_int(GL_PACK_SKIP_ROWS)==0"
+    },
+    {
+      "id": 19,
+      "expression": "value==expected[k]"
+    },
+    {
+      "id": 20,
+      "expression": "s.v[F_UID_MATCHES]&&s.v[F_PID_MATCHES]&&s.v[F_TID_MATCHES]"
+    },
+    {
+      "id": 21,
+      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY"
+    },
+    {
+      "id": 22,
+      "expression": "d!=EGL_NO_DISPLAY"
+    },
+    {
+      "id": 23,
+      "expression": "eglInitialize(d,&major,&minor)==EGL_TRUE"
+    },
+    {
+      "id": 24,
+      "expression": "major>1||(major==1&&minor>=4)"
+    },
+    {
+      "id": 25,
+      "expression": "eglBindAPI(EGL_OPENGL_ES_API)==EGL_TRUE&&eglQueryAPI()==EGL_OPENGL_ES_API"
+    },
+    {
+      "id": 26,
+      "expression": "eglChooseConfig(d,attrs,&cfg,1,&count)==EGL_TRUE&&count==1"
+    },
+    {
+      "id": 27,
+      "expression": "(config_value(d,cfg,EGL_SURFACE_TYPE)&EGL_PBUFFER_BIT)!=0&& (config_value(d,cfg,EGL_RENDERABLE_TYPE)&EGL_OPENGL_ES3_BIT_KHR)!=0&& config_value(d,cfg,EGL_RED_SIZE)>=8&&config_value(d,cfg,EGL_GREEN_SIZE)>=8&& config_value(d,cfg,EGL_BLUE_SIZE)>=8&&config_value(d,cfg,EGL_ALPHA_SIZE)>=8"
+    },
+    {
+      "id": 28,
+      "expression": "surface!=EGL_NO_SURFACE"
+    },
+    {
+      "id": 29,
+      "expression": "eglQuerySurface(d,surface,EGL_WIDTH,&w)==EGL_TRUE&&eglQuerySurface(d,surface,EGL_HEIGHT,&h)==EGL_TRUE&&w==SIDE&&h==SIDE"
+    },
+    {
+      "id": 30,
+      "expression": "ctx!=EGL_NO_CONTEXT"
+    },
+    {
+      "id": 31,
+      "expression": "eglQueryContext(d,ctx,EGL_CONTEXT_CLIENT_VERSION,&version)==EGL_TRUE&&version==3"
+    },
+    {
+      "id": 32,
+      "expression": "eglMakeCurrent(d,surface,surface,ctx)==EGL_TRUE"
+    },
+    {
+      "id": 33,
+      "expression": "eglGetCurrentContext()==ctx&&eglGetCurrentDisplay()==d&&eglGetCurrentSurface(EGL_DRAW)==surface&&eglGetCurrentSurface(EGL_READ)==surface"
+    },
+    {
+      "id": 34,
+      "expression": "glMajor==3&&versionString!=NULL&&strncmp((const char *)versionString,\"OpenGL ES 3.\",12)==0"
+    },
+    {
+      "id": 35,
+      "expression": "get_int(GL_MAX_SAMPLES)>=REQUESTED_SAMPLES&&get_int(GL_MAX_RENDERBUFFER_SIZE)>=SIDE"
+    },
+    {
+      "id": 36,
+      "expression": "countSamples>=1&&countSamples<=64"
+    },
+    {
+      "id": 37,
+      "expression": "counts[i]>0"
+    },
+    {
+      "id": 38,
+      "expression": "found"
+    },
+    {
+      "id": 39,
+      "expression": "rb[0]!=0&&rb[1]!=0&&rb[0]!=rb[1]&&fb[0]!=0&&fb[1]!=0&&fb[0]!=fb[1]"
+    },
+    {
+      "id": 40,
+      "expression": "images[1][i]==images[2][i]"
+    },
+    {
+      "id": 41,
+      "expression": "s.v[F_CHANGED_BYTES]==128&&s.v[F_UNCHANGED_BYTES]==128&&s.v[F_TOTAL_BYTE_COMPARISONS]==1024"
+    },
+    {
+      "id": 42,
+      "expression": "get_int(GL_DRAW_FRAMEBUFFER_BINDING)==0&&get_int(GL_READ_FRAMEBUFFER_BINDING)==0&&get_int(GL_RENDERBUFFER_BINDING)==0"
+    },
+    {
+      "id": 43,
+      "expression": "!glIsFramebuffer(fb[0])&&!glIsFramebuffer(fb[1])&&!glIsRenderbuffer(rb[0])&&!glIsRenderbuffer(rb[1])"
+    },
+    {
+      "id": 44,
+      "expression": "eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE"
+    },
+    {
+      "id": 45,
+      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE"
+    },
+    {
+      "id": 46,
+      "expression": "eglDestroyContext(d,ctx)==EGL_TRUE"
+    },
+    {
+      "id": 47,
+      "expression": "eglDestroySurface(d,surface)==EGL_TRUE"
+    },
+    {
+      "id": 48,
+      "expression": "eglTerminate(d)==EGL_TRUE"
+    },
+    {
+      "id": 49,
+      "expression": "s.v[F_CALLER_RETAINED]"
+    },
+    {
+      "id": 50,
+      "expression": "s.events==TRACE_SIZE"
+    }
+  ],
+  "nativeCheckpointOffset": 3,
+  "expectedTraceLength": 27,
+  "side": 8,
+  "requestedSamples": 4,
+  "readbackEpochs": [
+    "black_baseline",
+    "red_left_green_right_resolve",
+    "retained_first_after_source_change",
+    "blue_lower_white_upper_resolve"
+  ]
+}
