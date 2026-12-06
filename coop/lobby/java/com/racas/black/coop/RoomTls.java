@@ -51,6 +51,15 @@ public final class RoomTls {
         public final int reason;
         Rejected(int reason){super("Room rejected request ("+reason+")");this.reason=reason;}
     }
+    // One immutable lifecycle observation, not a new wire message.
+    static final class StoryProgress {
+        final RoomStoryWire.Ticket ticket;
+        final boolean committed;
+        final int readyMask; // -1: unavailable (including every guest)
+        private StoryProgress(RoomStoryWire.Ticket ticket,boolean committed,int readyMask){
+            this.ticket=ticket;this.committed=committed;this.readyMask=readyMask;
+        }
+    }
     public static final class Server implements AutoCloseable {
         private final SSLServerSocket listener;
         private final Thread acceptor;
@@ -338,6 +347,13 @@ public final class RoomTls {
         public boolean isRunning(){return !closed;}
         public RoomStoryWire.Ticket storyTicket(){synchronized(lock){return story;}}
         public boolean storyCommitted(){synchronized(lock){return story!=null&&storyCommitted;}}
+        StoryProgress storyProgress(){
+            synchronized(lock){
+                if(closed||story==null||revision!=story.rosterRevision)
+                    return new StoryProgress(null,false,-1);
+                return new StoryProgress(story,storyCommitted,storyReadyMask);
+            }
+        }
         /** A false hostSceneLoaded() may mean WAITING for guests, not
          * rejection. Check the original host READY bit under same lock.
          * Exact ticket identity avoids attributing an old ready after abort.
@@ -745,6 +761,13 @@ public final class RoomTls {
         }
         public RoomWire.State snapshot(){RoomWire.State value=view;return value==null?null:RoomWire.copy(value);}
         public RoomStoryWire.Ticket storyTicket(){return story;}
+        StoryProgress storyProgress(){
+            synchronized(lifecycle){
+                if(closed.get()||story==null)return new StoryProgress(null,false,-1);
+                // Guests never infer other participants' READY from a local queue.
+                return new StoryProgress(story,storyCommitted,-1);
+            }
+        }
         /**
          * Bind a locally established descriptor table, never IDs copied from
          * network data. Call after PREPARE and before acknowledgeSceneLoaded.

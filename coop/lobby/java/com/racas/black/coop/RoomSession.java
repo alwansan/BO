@@ -517,8 +517,13 @@ public final class RoomSession implements AutoCloseable {
     public static final class StoryStatus {
         public final RoomStoryWire.Ticket ticket;
         public final boolean committed;
-        private StoryStatus(RoomStoryWire.Ticket ticket,boolean committed){
-            this.ticket=ticket;this.committed=committed;
+        /** Host-observed READY bits in exact ticket roster order; -1 if unknown. */
+        public final int readyMask;
+        private StoryStatus(RoomStoryWire.Ticket ticket,boolean committed,int readyMask){
+            this.ticket=ticket;this.committed=committed;this.readyMask=readyMask;
+        }
+        private StoryStatus(RoomTls.StoryProgress progress){
+            this(progress.ticket,progress.committed,progress.readyMask);
         }
     }
 
@@ -541,10 +546,10 @@ public final class RoomSession implements AutoCloseable {
     public StoryStatus storyStatus(){
         synchronized(lock){
             if(host!=null&&phase==Phase.HOSTING)
-                return new StoryStatus(host.storyTicket(),host.storyCommitted());
+                return new StoryStatus(host.storyProgress());
             if(client!=null&&phase==Phase.JOINED&&client.isRunning())
-                return new StoryStatus(client.storyTicket(),client.storyCommitted());
-            return new StoryStatus(null,false);
+                return new StoryStatus(client.storyProgress());
+            return new StoryStatus(null,false,-1);
         }
     }
     /**

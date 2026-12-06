@@ -526,7 +526,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
                campaign.rosterRevision==next.rosterRevision&&campaign.participants==15&&
                Arrays.equals(campaign.session(),next.session()));
             until(()->allStory(guests,campaign));
-            ok(!host.storyStatus().committed);
+            RoomSession.StoryStatus initialProgress=host.storyStatus();
+            ok(campaign.same(initialProgress.ticket)&&!initialProgress.committed&&
+               initialProgress.readyMask==0);
             for(int i=0;i<3;i++){
                 RoomSession g=guests[i];
                 RoomWire.State r=g.snapshot().roster;
@@ -543,6 +545,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 ok(attest(g,220+i,nextSlots[i],campaign)==0); // still prior local stage
             }
             ok(host.attestOriginalRunningSceneFromGameThread(91,3,1,0,0,0,0,0)==1);
+            ok(host.storyStatus().readyMask==1);
+            int receivedReady=1;
             for(int i=0;i<3;i++){
                 RoomSession g=guests[i];
                 final int episode=320+i;
@@ -550,9 +554,17 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 // Even correct new local stage cannot reuse prior TLS ticket.
                 ok(attest(g,episode,nextSlots[i],next)==0);
                 ok(attest(g,episode,nextSlots[i],campaign)==2);
-                if(i<2)ok(!host.storyStatus().committed);
+                receivedReady|=1<<(nextSlots[i]-1);
+                final int expectedReady=receivedReady;
+                until(()->{
+                    RoomSession.StoryStatus progress=host.storyStatus();
+                    return campaign.same(progress.ticket)&&progress.readyMask==expectedReady;
+                });
+                RoomSession.StoryStatus progress=host.storyStatus();
+                ok(progress.committed==(i==2)&&g.storyStatus().readyMask==-1);
             }
             until(()->allCommitted(host,guests));
+            ok(host.storyStatus().readyMask==15);
             ok(host.hostCommittedOriginalSceneEpochFromGameThread()==campaign.sceneEpoch);
             // COMMIT alone is not a new pose or NPC publication.
             ok(Arrays.stream(host.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
@@ -603,7 +615,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
                     if(g.storyStatus().ticket!=null)return false;
                 return true;
             });
-            ok(!host.storyStatus().committed);
+            ok(!host.storyStatus().committed&&host.storyStatus().ticket==null&&
+               host.storyStatus().readyMask==-1);
+            System.out.println("HOST_NEXT_STAGE_READY_PROGRESS_PASS: exact four-slot READY progress resets on new ticket and abort; guests do not infer peers; synthetic engine only");
         }
         System.out.println("FOUR_ORIGINAL_STAGE_REAL_TLS_PASS: 4 humans, original source attestation facade, all READY, host authoritative 4 slots, three encrypted inputs and 3 peers' world, abort, rejoin ID+ and new epoch; SYNTHETIC engine callbacks ONLY");
     }

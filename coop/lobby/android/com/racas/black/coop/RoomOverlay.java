@@ -428,14 +428,43 @@ public final class RoomOverlay {
         }catch(Exception ignored){}
         return result.toString();
     }
+    // A separately polled roster may have changed. Never attach a READY bit
+    // to a name unless the host roster still matches this exact story scope.
+    static int hostReadyMask(RoomSession.Status state,RoomSession.StoryStatus story){
+        RoomStoryWire.Ticket t=story.ticket;
+        RoomWire.State r=state.roster;
+        int mask=story.readyMask;
+        if(state.phase!=RoomSession.Phase.HOSTING||t==null||r==null||
+           mask<0||(mask&~t.participants)!=0||
+           (t.participants!=3&&t.participants!=7&&t.participants!=15)||
+           r.players==null||r.players.size()!=Integer.bitCount(t.participants)||
+           r.revision!=t.rosterRevision||
+           !java.security.MessageDigest.isEqual(r.session,t.session())||
+           RoomWire.storySlot(r,r.self)!=1||
+           (story.committed&&mask!=t.participants))return -1;
+        return mask;
+    }
+    static String hostReadyLabel(RoomSession.Status state,RoomSession.StoryStatus story){
+        int mask=hostReadyMask(state,story);
+        if(mask<0)return "";
+        return "تأكيد READY للمرحلة: "+Integer.bitCount(mask)+"/"+
+            Integer.bitCount(story.ticket.participants);
+    }
     private String describe(RoomSession.Status state,RoomSession.StoryStatus story){
         StringBuilder out=new StringBuilder("STATE: ").append(state.phase);
         if(!state.description.isEmpty())out.append("\n").append(state.description);
         if(state.phase==RoomSession.Phase.HOSTING)out.append("\nعنوان المضيف للاتصال اليدوي: ").append(addresses());
         if(state.roster!=null){
             out.append("\nاللاعبون المتصلون: ").append(state.roster.players.size()).append("/4");
-            for(RoomWire.Player player:state.roster.players)
+            int ready=hostReadyMask(state,story);
+            for(int index=0;index<state.roster.players.size();index++){
+                RoomWire.Player player=state.roster.players.get(index);
                 out.append("\n").append(player.id).append(" · ").append(player.name);
+                if(ready>=0)out.append((ready&(1<<index))!=0?
+                    " · وصل READY":" · لم يصل READY");
+            }
+            String progress=hostReadyLabel(state,story);
+            if(!progress.isEmpty())out.append("\n").append(progress);
             if(story.ticket!=null){
                 out.append("\nالمستوى ").append(story.ticket.mission)
                    .append(" / المرحلة ").append(story.ticket.stage);

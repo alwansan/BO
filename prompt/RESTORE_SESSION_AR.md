@@ -1,3 +1,15 @@
+## Chat Work68 — جاهزية كل لاعب للمهمة التالية عند المضيف، 2026-12-06
+
+على `eedf2002741a309dab2113f9a03e6f984261c072` CI 4/4: Android platform47619594168/job145987427365 (ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS بحسب تسليم المالك)، TLS47619594204 وpreflight47619594164 وUDP47619594186 ناجحة. لا إعادة يدوية.
+
+فجوة دخول المرحلة: RoomTls.java:339–349,380,401–428,609–619 يحتفظ بقناع READY للـhost والضيوف المصادق عليهم؛ RoomSession.java:517–547 كان يعرض ticket/COMMIT بقراءتين، وRoomOverlay.java:431–445 لا يوضح من ينتظر. أضيف snapshot قراءة واحدة تحت قفل TLS، قناع host فقط؛ guest -1 (unknown). يعرض المضيف عداد READY ووسم كل اسم عند تطابق الدور/session/revision/عدد وترتيب roster مع تذكرة القصة. إبطال/مرحلة جديدة يمسح القناع، لا READY من الواجهة ولا تغيير wire/loader/COMMIT/save. لا ادعاء قبول حي.
+
+اختبار جديد ضمن TLS بأربعة أطراف على انتقال 3/1: 0 ثم host1 ثم READY متدرج حسب compact slots حتى15، guest لا يستنتج القناع، إلغاء يخفيه. Android29: فحص دالة عرض الإنتاج بقيم TLS فعلية وشواهد أصل اصطناعية عند 0/2 و1/2 وguest unknown/abort. العلامتان HOST_NEXT_STAGE_READY_PROGRESS_PASS وHOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS؛ الثانية إلزامية في runner. لم يشغلا محليًا؛ CI الجديد غير متحقق. فحص Android لا يثبت بكسلات واجهة المضيف أو تحميل الأصل.
+
+التالي تحقق CI والعلامتين ثم فجوة تفاعل أصلية مستقلة؛ لا إعادة زر Continue أو عرض هدف الضيف. المصدر المقروء difficulty.cpp:92–105 لا يثبت حقل المهمة المختارة. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — عرض المهمة اللاحقة ومسار متابعة يدوي مع بقاء الغرفة، 2026-12-06
 
 على `da66358247c462618ff6938498e00cbc8169b18d` CI 5/5: preflight47618888454/job145985222321 أثبت ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS ومساري first-stage؛ Android source47618888457 وparallel47618888439 وharness47618888461 وUDP47618888427 ناجحة. لا إعادة.
