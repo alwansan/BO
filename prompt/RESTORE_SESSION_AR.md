@@ -1,3 +1,13 @@
+## Chat Work68 — ختم المصدر المحلي وتقاعد حلقة الضيف، 2026-12-06
+
+على `6fec77e88212845c5dce07afc06b002fd8defa3a` CI 5/5: TLS47700676883/job146243772016 أكد ORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS؛ Android source47700676806 وpreflight47700676772 وAndroid platform47700676836 وUDP47700676816 ناجحة. لا إعادة يدوية.
+
+فجوة دفاعية في الجهة المقابلة للمضيف: RoomSession.originalGuestSourceTicketLocked يطابق الحلقة والتذكرة وعمر 3s لكنه لا يرفض صراحةً stamp صفر أو ready episode <= retired floor، بعكس حارس العرض guestLocalSourceConfirmedLocked وحارس المضيف. أضيف الشرطان قبل حساب العمر/قراءة تذكرة النقل. الحارس القائم يشمل input/camera/canonical world/presentation/objects/objectives؛ لا تغيير lifecycle أو النقل أو READY/COMMIT أو AI/save. في المسار المعتاد unload يمسح حقول READY فعلاً؛ الاختبار يحقن تركيبة غير متسقة دفاعياً ولا يثبت وقوعها على هاتف. stamp صفر اختبار sentinel؛ لا ساعة اصطناعية لإثبات عمره أقل من 3s.
+
+RoomFourHumanOriginalStageTlsTest: على COMMIT ولقطة بشرية حديثة للضيوف الثلاثة، حقن stamp صفر أو retired floor مع إبقاء ticket/ready identity؛ input seq1 مرفوض، camera لا تستهلك sequence، canonical human frame tombstone، COMMIT باق. بعد استعادة fixture تعود قراءة العالم وinput seq1 يصل إلى المضيف من الثلاثة. ORIGINAL_GUEST_SOURCE_STAMP_RETIREMENT_TLS_PASS متوقعة؛ staging يثبت الحارسين داخل الدالة. لم يُشغّل محليًا؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — أهلية نشر مواقع البشر من المصدر الأصلي للمضيف، 2026-12-06
 
 على `9af680f2019bff5704fb178bb35d976082b8515b` CI 4/4: Android platform47699779001/job146240933954 أثبت ROOM_STORY_ROSTER_LABEL_ANDROID_PASS وINSTRUMENTATION_CODE:-1؛ TLS47699779058 وpreflight47699779052 وUDP47699778996 ناجحة. لا إعادة يدوية.

@@ -1153,6 +1153,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('s.pollOriginalGuestNpcWorldFrameFromGameThread()',app)
             self.assertIn('int[] frame=originalGuestCanonicalEnvelopeLocked(before,roster,timed);',staging)
             self.assertIn('originalRunningReadyEpisode!=lastSourceStage.originalEpisode',staging)
+            guest_source=staging.split('private RoomStoryWire.Ticket originalGuestSourceTicketLocked(){',1)[1].split('private int[] originalGuestCanonicalEnvelopeLocked(',1)[0]
+            self.assertLess(guest_source.index('originalRunningReadyEpisode<=retiredOriginalSceneEpisode'),
+                            guest_source.index('RoomStoryWire.Ticket t=client.storyTicket();'))
+            self.assertLess(guest_source.index('lastSourceStageAtNs==0'),
+                            guest_source.index('long age=System.nanoTime()-lastSourceStageAtNs;'))
             self.assertIn('before.same(originalGuestSourceTicketLocked())?frame:empty',staging)
             self.assertIn('session.offerScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,',app)
             self.assertIn('RoomStoryWire.Ticket current=originalGuestSourceTicketLocked();',staging)

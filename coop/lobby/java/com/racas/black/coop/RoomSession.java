@@ -779,7 +779,9 @@ public final class RoomSession implements AutoCloseable {
         if(closed||!validStoryThread()||phase!=Phase.JOINED||client==null||
            !client.isRunning()||!client.storyCommitted()||lastSourceStage==null||
            originalRunningReadyTicket==null||originalRunningReadyEpisode<=0||
-           originalRunningReadyEpisode!=lastSourceStage.originalEpisode)
+           originalRunningReadyEpisode<=retiredOriginalSceneEpisode||
+           originalRunningReadyEpisode!=lastSourceStage.originalEpisode||
+           lastSourceStageAtNs==0)
             return null;
         long age=System.nanoTime()-lastSourceStageAtNs;
         if(age<0||age>3000000000L)return null;

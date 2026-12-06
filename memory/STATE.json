@@ -1,4 +1,24 @@
 {
+  "work68ChatGuestSourceStampRetirement": {
+    "date": "2026-12-06",
+    "base": "6fec77e88212845c5dce07afc06b002fd8defa3a",
+    "validation": {
+      "success": 5,
+      "tls": 47700676883,
+      "tlsJob": 146243772016,
+      "androidSource": 47700676806,
+      "preflight": 47700676772,
+      "androidPlatform": 47700676836,
+      "udp": 47700676816,
+      "markers": [
+        "ORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS"
+      ]
+    },
+    "change": "Guest original source gate explicitly rejects zero source stamp and ready episode at or below retired floor, before existing age/ticket checks. Same local diagnostic and TLS lifecycle; defensive inconsistent-source state, no live failure or gameplay proof.",
+    "test": "ORIGINAL_GUEST_SOURCE_STAMP_RETIREMENT_TLS_PASS expected, three guests on same TLS COMMIT with recent human world, missing/retired source denies scoped input and camera sequence and canonical world read, restored scope accepts seq1. Staging guard checks. Not run locally; zero stamp sentinel without mocked clock.",
+    "next": "Verify CI and marker. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostHumanWorldSourceScope": {
     "date": "2026-12-06",
     "base": "9af680f2019bff5704fb178bb35d976082b8515b",

@@ -107,6 +107,43 @@ public final class RoomFourHumanOriginalStageTlsTest {
             }
         }finally{stamp.setLong(session,saved);}
     }
+    // Test only: keep the same committed TLS ticket, ready identity and
+    // transport snapshot but remove the local stamp or retire its episode.
+    // The production guest scope must reject all of these native channels.
+    private static void rejectGuestMissingOrRetiredSource(RoomSession guest,
+            RoomStoryWire.Ticket ticket,int episode,int slot)throws Exception{
+        java.lang.reflect.Field stamp=RoomSession.class.getDeclaredField("lastSourceStageAtNs");
+        java.lang.reflect.Field retired=RoomSession.class.getDeclaredField("retiredOriginalSceneEpisode");
+        java.lang.reflect.Field seq=RoomSession.class.getDeclaredField("localEyeTransportSeq");
+        stamp.setAccessible(true);retired.setAccessible(true);seq.setAccessible(true);
+        final long savedStamp=stamp.getLong(guest);
+        final int savedRetired=retired.getInt(guest),savedSeq=seq.getInt(guest);
+        ok(savedStamp!=0&&episode>savedRetired&&savedSeq==0);
+        int[] live=guest.pollOriginalGuestHumanWorldFrameFromGameThread();
+        ok(live.length==37&&live[0]==episode&&live[8]==ticket.sceneEpoch);
+        Condition rejected=()->{
+            ok(!scopedInput(guest,ticket,episode,slot,1,1000,0,1500,true,false));
+            ok(guest.observeOriginalEyeFromGameThread(10,20,30,400,500,600,0,
+                episode,ticket.mission,ticket.stage));
+            ok(seq.getInt(guest)==savedSeq);
+            ok(Arrays.equals(guest.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
+            RoomSession.StoryStatus story=guest.storyStatus();
+            ok(story.committed&&ticket.same(story.ticket)&&!story.guestLocalSourceConfirmed);
+            return true;
+        };
+        try{
+            stamp.setLong(guest,0);
+            ok(rejected.valid());
+            stamp.setLong(guest,savedStamp);
+            retired.setInt(guest,episode);
+            ok(rejected.valid());
+        }finally{
+            stamp.setLong(guest,savedStamp);retired.setInt(guest,savedRetired);
+        }
+        live=guest.pollOriginalGuestHumanWorldFrameFromGameThread();
+        ok(live.length==37&&live[0]==episode&&live[8]==ticket.sceneEpoch&&
+           guest.storyStatus().guestLocalSourceConfirmed);
+    }
     // The native signed epoch and host object publishers must share the
     // same independently attested episode and source age. The room stays
     // committed; only the test injects impossible local witness values.
@@ -586,6 +623,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
             RoomWorldSnapshotWire.Snapshot initial=second.readHostWorldFromGameThread();
             ok(initial.avatars.get(0).xCm==10000&&initial.avatars.get(0).playerId==1);
             for(int i=0;i<4;i++)ok(initial.avatars.get(i).playerId==i+1);
+            for(int i=0;i<3;i++)
+                rejectGuestMissingOrRetiredSource(guests[i],ticket,120+i,actualSlots[i]);
             ok(scopedInput(second,ticket,120,actualSlots[0],1,1000,0,1500,true,false));
             ok(scopedInput(third,ticket,121,actualSlots[1],1,0,1000,-500,false,true));
             ok(scopedInput(fourth,ticket,122,actualSlots[2],1,-1000,0,0,true,true));
@@ -605,6 +644,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 return inputSlots.size()==3;
             });
             ok(inputSlots.containsAll(Arrays.asList(2,3,4)));
+            System.out.println("ORIGINAL_GUEST_SOURCE_STAMP_RETIREMENT_TLS_PASS missing or retired source denies input, camera sequence and human world read on all three guests; restored scope delivers input sequence 1; synthetic only");
             ok(host.originalHostInputScopeCurrentFromGameThread(ticket));
             java.util.concurrent.atomic.AtomicBoolean foreignInputDenied=new java.util.concurrent.atomic.AtomicBoolean();
             Thread foreignInput=new Thread(()->foreignInputDenied.set(
