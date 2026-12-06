@@ -1,3 +1,13 @@
+## Chat Work68 — ثلاثة مصادر أقدام مستقلة وأربع وجهات عرض، 2026-12-06
+
+على `92ba0b2685ee68f3c7325344c9418e6491cfc3e3` اكتملت CI 3/3: preflight47585806180/job145880419824 (11/11 تجهيز و20 parser؛ ROOM_NET_STAGE_PASS وROOM_NET_JAVA_PASS)، Android source47585806263 وUDP47585806198. انتهى فشل الفحص السابق؛ لا إعادة لاختبارات الأزرار.
+
+فجوة اختبار وظيفي مستقلة: RoomCameraEyeTlsTest:61–80 أثبت ثلاث عينات قدم على TLS ولكنه يصنع snapshot بنفسه؛ RoomFourHumanOriginalStageTlsTest:229–244 يمر عبر RoomSession الفعلي وتسوية المضيف لقدم ضيف واحد فقط. RoomSession.java:446–481,700–798 وRoomHostHumanKinematics.java:114–140 هي المسارات المجهزة للمنتج، لا محرك أصلي. لا عطل حي مثبت.
+
+أضيف في الاختبار الحالي فقط: ثلاث عينات اصطناعية عبر الضيوف الثلاثة على التذكرة ذاتها، حركة كل منهم على محور مختلف 7/-9/11cm ضمن حد التسوية الأساسي 12cm مع عيون مختلفة عن الأقدام. انتظر لقطة المضيف الفعلية بالقيم الثلاث، ثم قارن كل الحقول والتذكرة وtick نفسه لدى كل الضيوف وواجهات العرض الأربع، دون ظهور الذات. يبقى اختبار الحد لضيف واحد واختبارات الإدخال والإلغاء/إعادة الانضمام السابقة. marker THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS متوقع؛ لا تعديل إنتاج أو wire أو TTL/READY/COMMIT. هذا دليل نقل/تسوية قيم وليس رسم بكسلات أو استقلال ممثل أو فيزياء/عالم أصلي. لم يُشغل محلياً. تدقيق المشغلات بلا تغيير منذ 6e8f985؛ المتوقع preflight وreal TLS وAndroid synthetic TLS وUDP. لا مسار خاص أو ملفات لعبة/مفاتيح أو فرع مختبر. الهاتفان NOT_READY؛ التالي تحقق CI والعلامة، ثم دليل مستقل نحو أجسام وعالم أصليين.
+
+---
+
 ## Chat Work68 — تصحيح فحص تجهيز مصدر توقيت الأزرار، 2026-12-06
 
 على `bd290c6c372523b86778cd66fc267b4c012ee7b4` تحقق الرأس وCI 3/4: real TLS47585184444/job145878446197 ناجح وظهر حرفياً HOST_TRANSIENT_CONTROLS_RECEIVE_AGE_PASS وHOST_TRUSTED_HUMAN_KINEMATIC_PREVIEW_PASS وHOST_PRESENTATION_PUBLISHED_TICK_PASS؛ Android platform47585184426/job145878446180 ناجح وTLS_PLATFORM_PASS (Android29 synthetic، لا محرك BLACK)، UDP47585184428 ناجح. preflight47585184421/job145878446084 فشل في 1/11 من فحوص تجهيز المصدر لأن room_network_prepare_checks.py:319 ما زال يطلب منشئ TrustedInput بثلاثة معاملات؛ لم يصل للمراحل اللاحقة.

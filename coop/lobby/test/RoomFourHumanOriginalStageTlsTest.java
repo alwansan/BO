@@ -67,6 +67,89 @@ public final class RoomFourHumanOriginalStageTlsTest {
         frame[0]=0;frame[16]=99; // caller cannot mutate retained source values
         ok(session.otherHumanPresentationFromGameThread()[0]==1);
     }
+    // Check the values delivered to the actual native presentation facade
+    // for one viewpoint, not a snapshot manufactured by the test.
+    private static boolean sameView(int[] frame,RoomWorldSnapshotWire.Snapshot world,
+                                    int episode,int self,RoomStoryWire.Ticket ticket){
+        if(frame.length!=34||world==null||world.tick!=frame[10])return false;
+        ok(world.matches(ticket)&&world.avatars.size()==4);
+        ok(frame[0]==1&&frame[1]==episode&&frame[2]==ticket.mission&&
+           frame[3]==ticket.stage&&frame[4]==ticket.sceneEpoch&&
+           frame[5]==(int)ticket.rosterRevision&&
+           frame[6]==(int)(ticket.token>>>32)&&frame[7]==(int)ticket.token&&
+           frame[8]==ticket.participants&&frame[9]==self&&frame[11]==3);
+        byte[] session=ticket.session();
+        for(int i=0;i<4;i++){
+            int j=i*4;
+            ok(frame[12+i]==((session[j]&255)<<24| (session[j+1]&255)<<16|
+                            (session[j+2]&255)<<8| (session[j+3]&255)));
+        }
+        int at=16;
+        for(RoomWorldSnapshotWire.Avatar a:world.avatars){
+            if(a.playerId==self)continue;
+            ok(frame[at]==a.playerId&&frame[at+1]==a.xCm&&
+               frame[at+2]==a.yCm&&frame[at+3]==a.zCm&&
+               frame[at+4]==a.yawCentiDeg&&frame[at+5]==a.flags);
+            at+=6;
+        }
+        ok(at==frame.length);
+        return true;
+    }
+
+    private static void threeIndependentFeet(RoomSession host,RoomSession[] guests,
+                    int[] slots,RoomStoryWire.Ticket ticket)throws Exception{
+        // Finish any previous publication and use its actual retained values.
+        ok(host.observeOriginalEyeFromGameThread(1200,1400,1700,10000,12000,14000,4500));
+        int[] before=host.otherHumanPresentationFromGameThread();
+        ok(before.length==34);
+        int[][] expected=new int[5][3];
+        final int[] shifts={7,-9,11}; // separate axes; within even the 12cm base cap
+        for(int i=0;i<guests.length;i++){
+            int slot=slots[i],at=16+6*(slot-2);
+            ok(before[at]==slot);
+            for(int axis=0;axis<3;axis++)
+                expected[slot][axis]=before[at+1+axis];
+            expected[slot][i]+=shifts[i];
+            // Eye coordinates are deliberately different from the feet.
+            ok(guests[i].observeOriginalEyeFromGameThread(
+                -3000-i,4000+i,5000+i,expected[slot][0],expected[slot][1],
+                expected[slot][2],-1000-i));
+        }
+        until(()->{
+            int[] published=host.otherHumanPresentationFromGameThread();
+            boolean reached=published.length==34&&published[10]>before[10];
+            for(int slot=2;slot<=4&&reached;slot++){
+                int at=16+6*(slot-2);
+                reached=published[at]==slot&&published[at+1]==expected[slot][0]&&
+                    published[at+2]==expected[slot][1]&&published[at+3]==expected[slot][2];
+            }
+            if(!reached){
+                // The latest-only TLS stream may skip intermediate ticks.
+                // Stop publishing once all three source targets are present.
+                ok(host.observeOriginalEyeFromGameThread(1200,1400,1700,10000,12000,14000,4500));
+                return false;
+            }
+            for(int i=0;i<guests.length;i++){
+                RoomWorldSnapshotWire.Snapshot w=guests[i].readHostWorldFromGameThread();
+                if(w==null||w.tick!=published[10])return false;
+                ok(w.matches(ticket)&&w.avatars.size()==4);
+                for(int slot=1;slot<=4;slot++){
+                    RoomWorldSnapshotWire.Avatar a=w.avatars.get(slot-1);
+                    ok(a.playerId==slot);
+                    if(slot==1)ok(a.xCm==10000&&a.yCm==12000&&a.zCm==14000&&
+                                  a.yawCentiDeg==4500);
+                    else ok(a.xCm==expected[slot][0]&&a.yCm==expected[slot][1]&&
+                            a.zCm==expected[slot][2]);
+                }
+                if(!sameView(published,w,90,1,ticket)||
+                   !sameView(guests[i].otherHumanPresentationFromGameThread(),
+                             w,120+i,slots[i],ticket))return false;
+            }
+            return true;
+        });
+        System.out.println("THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS: independent XYZ feet through RoomSession and TLS; exact common tick, all four viewpoints exclude self; SYNTHETIC SOURCE ONLY");
+    }
+
     public static void main(String[] args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
         byte[] fingerprint=TlsRoomTest.fingerprint(Paths.get(args[0]));
@@ -242,6 +325,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 .avatars.get(actualSlots[0]-1).xCm;
             ok(reconciledSecondX>oldSecondX&&
                reconciledSecondX-oldSecondX<=73);
+            threeIndependentFeet(host,guests,actualSlots,ticket);
             // Same level/stage but a NEW native loading episode cannot borrow
             // the old committed ticket's local readiness.
             ok(second.observeOriginalStageIdentityFromGameThread(150,2,0));

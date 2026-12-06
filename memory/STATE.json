@@ -1,4 +1,34 @@
 {
+  "work68ChatThreeGuestFeetFourViewpoints": {
+    "date": "2026-12-06",
+    "base": "92ba0b2685ee68f3c7325344c9418e6491cfc3e3",
+    "previousValidation": {
+      "all": "success",
+      "preflight": 47585806180,
+      "preflightJob": 145880419824,
+      "androidSource": 47585806263,
+      "udp": 47585806198,
+      "sourceStageTests": 11,
+      "parserTests": 20,
+      "markers": [
+        "ROOM_NET_STAGE_PASS",
+        "ROOM_NET_JAVA_PASS"
+      ]
+    },
+    "finding": "Existing RoomCameraEyeTlsTest checks 3 peer eye/feet inputs at TLS level; RoomFourHumanOriginalStageTlsTest lines 229-244 only drives one guest's reconciled original feet through the actual RoomSession host publication. Existing input movement and snapshot tick tests are distinct. Not a measured runtime defect.",
+    "source": [
+      "coop/lobby/test/RoomCameraEyeTlsTest.java:61-80",
+      "coop/lobby/test/RoomFourHumanOriginalStageTlsTest.java:229-244",
+      "coop/lobby/java/com/racas/black/coop/RoomSession.java:446-481,700-798",
+      "coop/lobby/java/com/racas/black/coop/RoomHostHumanKinematics.java:114-140"
+    ],
+    "change": "Test only: all three authenticated guests supply different original-source-shaped feet (synthetic), each moves on a different axis by 7/-9/11cm, within existing 12cm base reconciliation cap. Deliberately different eye coordinates. Wait for the actual host publication containing all three exact targets, compare same tick and full body rows of all four native presentation facades, excluding each local self. Preserve old one-peer clamp test, input/abort/rejoin checks and all production code.",
+    "test": "THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS expected. New regression not run locally. Uses existing real TLS test workflow, no game assets or private path.",
+    "workflowAudit": "No workflow changes since 6e8f985. Expected preflight, real TLS, Android synthetic platform, UDP. No manual dispatch.",
+    "sharedGameplayVerified": false,
+    "privateRuntimeDispatched": false,
+    "next": "Verify CI marker, then original body/world positive evidence; do not repeat the settled synthetic feet or button checks."
+  },
   "work68ChatTransientControlsSourceCheck": {
     "date": "2026-12-06",
     "base": "bd290c6c372523b86778cd66fc267b4c012ee7b4",
