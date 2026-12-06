@@ -1,3 +1,13 @@
+## Chat Work68 — استمرار FIFO عند توقف شاهد المشهد مؤقتاً، 2026-12-07
+
+على `40e7c159a8c47054280a7cdc2601b255ffdd8b6c` CI 5/5: preflight47715222396/job146289795719 أكد OBJECTIVE_BOUNDED_BURST_WORLD_TLS_PASS وOBJECTIVE_BURST_CONTROL_PRIORITY_TLS_PASS وOBJECTIVE_REAL_TLS_PASS scenarios=12؛ TLS47715222338 وAndroid platform47715222378 وAndroid source47715222336 وUDP47715222395 ناجحة. لا إعادة يدوية.
+
+فجوة تفاعل مستقلة: pollOriginalHostObjectEventFrameFromGameThread يعيد -1 لجميع حالات رفض source، فيمسح native FIFO+watermark حتى عندما يكون COMMIT والهوية الأصلية الكاملة نفسهما وعمر ختم غير صفري فقط غير صالح. بعد الاستعادة قد تكون أول sequence متاحة >1 فيرفضها native. نضيف -2 داخلياً عبر فحص الهوية الكاملة نفسها مع تجاهل العمر لأغراض تصنيف التوقف فقط، دون تجاهل stamp صفر/retirement/episode/ticket/roster/thread. no-arg gate يبقى fresh لجميع مستهلكي السلطة والنشر. لا dequeue أو apply عند -2؛ native يحتفظ FIFO+watermark كما عند تعذر pre-call، ويظل OriginalHostObjectAuthorityCurrent رافضاً. -1/invalid/unknown post-call/scene loss تبقى reset؛ لا ضمان تعافٍ إذا تغير native scene أو امتلأ الطابور. لا تغيير wire أو مدة3s أو سعة/ترتيب/READY/COMMIT أو تفعيل BO_COOP_ENABLE_GUEST_PART_APPLY أو engine/AI/save. لا عطل هاتف مقاس.
+
+RoomObjectEventTlsTest: future/expired stamp يرجع -2 بلا pop أو authority؛ صفر -1، استعادة seq2، اختبارات reload/ABORT/new ticket القائمة. REAL JNI fixture يحفظ seq1 في native، يحقن age عبر Java الحقيقي أثناء انتظار seq2، استدعاءان لا يمسحان FIFO ولا يأذنان لـseq1، ثم refresh عادي وseq2 بالترتيب؛ فشل مجهول بعد dequeue يبقى reset. ORIGINAL_GUEST_OBJECT_PAUSE_CLASSIFICATION_TLS_PASS وREAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS متوقعتان. لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين، ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تسريع نقل أهداف المهمة المتعددة الأجزاء، 2026-12-07
 
 على `3c6356fc7429b5d6c6b522c0c637d9f996ccddb4` CI 5/5: preflight47714192801/job146286531656 أكد MOD_NAME_VERTICAL_EDGE_FIT_PASS؛ WARP47714192763/job146286531867 أكد MOD_NAME_VERTICAL_EDGE_FIT_WARP_PASS؛ Android source47714192800 وparallel47714192764 وUDP47714192799 ناجحة. لا إعادة يدوية.

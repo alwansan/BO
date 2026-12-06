@@ -39,19 +39,25 @@ public final class RoomObjectEventTlsTest {
    for(long invalid:new long[]{System.nanoTime()+TimeUnit.SECONDS.toNanos(60),
                               System.nanoTime()-TimeUnit.SECONDS.toNanos(60)}){
     stamp.setLong(guest,invalid);
-    yes(java.util.Arrays.equals(guest.pollOriginalHostObjectEventFrameFromGameThread(),new int[]{-1}));
+    yes(java.util.Arrays.equals(guest.pollOriginalHostObjectEventFrameFromGameThread(),new int[]{-2}));
     yes(queuedObjectSequence(guest)==2);
     yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
         ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,1));
     yes(guest.storyStatus().committed&&ticket.same(guest.storyStatus().ticket));
    }
+   // No attested timestamp is distinct from a stale nonzero one.
+   stamp.setLong(guest,0);
+   yes(java.util.Arrays.equals(guest.pollOriginalHostObjectEventFrameFromGameThread(),new int[]{-1}));
+   yes(queuedObjectSequence(guest)==2);
+   yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+       ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,1));
   }finally{stamp.setLong(guest,saved);}
   yes(guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
       ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,1));
  }
  /** Full RoomSession -> real TLS -> guest ORIGINAL GAME-THREAD JNI
    * frame; native scene signals are synthetic here, never a BLACK engine.
-   * Ensures -1 abort, 0 no-event and exact object/part host frames. */
+   * Ensures -1 revocation, -2 temporary age denial, 0 no-event and exact object/part host frames. */
   static void sessionBridge(String identityPath)throws Exception {
    SSLContext context=TlsRoomTest.host(Paths.get(identityPath));
    byte[] fingerprint=TlsRoomTest.fingerprint(Paths.get(identityPath));
@@ -137,6 +143,7 @@ public final class RoomObjectEventTlsTest {
          part[6]==7&&part[7]==((20<<16)|14)&&part[8]==RoomObjectEventWire.PART_DEPLETED&&
           part[9]==1&&part[10]==1&&part[11]==2&&part[12]==3&&part[13]==health);
      System.out.println("ORIGINAL_GUEST_OBJECT_SOURCE_AGE_FIFO_TLS_PASS: invalid local age cannot pop queued seq2 or authorize seq1; restored fixture consumes exact seq2; no engine apply");
+     System.out.println("ORIGINAL_GUEST_OBJECT_PAUSE_CLASSIFICATION_TLS_PASS nonzero invalid age paused, missing stamp and reload revoked, exact FIFO restored; synthetic only");
       yes(guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
           ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
       yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,

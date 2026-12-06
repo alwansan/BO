@@ -782,6 +782,11 @@ public final class RoomSession implements AutoCloseable {
     // A still-COMMITTED transport ticket alone is not local scene authority.
     // Caller holds lock. This does not attest a new episode or change TLS.
     private RoomStoryWire.Ticket originalGuestSourceTicketLocked(){
+        return originalGuestSourceTicketLocked(true);
+    }
+    // requireFresh=false is ONLY for classifying a paused object poll.
+    // It never authorizes dequeue, publication, consumption or engine use.
+    private RoomStoryWire.Ticket originalGuestSourceTicketLocked(boolean requireFresh){
         if(closed||!validStoryThread()||phase!=Phase.JOINED||client==null||
            !client.isRunning()||!client.storyCommitted()||lastSourceStage==null||
            originalRunningReadyTicket==null||originalRunningReadyEpisode<=0||
@@ -790,7 +795,7 @@ public final class RoomSession implements AutoCloseable {
            lastSourceStageAtNs==0)
             return null;
         long age=System.nanoTime()-lastSourceStageAtNs;
-        if(age<0||age>3000000000L)return null;
+        if(requireFresh&&(age<0||age>3000000000L))return null;
         RoomStoryWire.Ticket t=client.storyTicket();
         RoomWire.State roster=client.snapshot();
         if(t==null||!t.same(originalRunningReadyTicket)||
@@ -1213,8 +1218,10 @@ public final class RoomSession implements AutoCloseable {
     }
     /**
      * JNI-friendly source-scoped object-event transfer onto ORIGINAL GUEST
-     * BLACK game thread. [-1] means ABORT/uncommitted/wrong source thread;
-     * [0] means committed but no event currently queued.
+     * BLACK game thread. [-1] means revoked/uncommitted/wrong source identity;
+     * [-2] means exact local identity and committed ticket, but source age
+     * is currently invalid. Neither dequeues nor authorizes application.
+     * [0] means eligible but no event currently queued.
      * A part event appends [index,count,definition,healthBits] to the ten-int base.
      */
     private RoomStoryWire.Ticket deliveredObjectTicket;
@@ -1224,7 +1231,8 @@ public final class RoomSession implements AutoCloseable {
             // Check the complete local source authority BEFORE the irreversible
             // FIFO pop, including negative age and exact compact roster.
             RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();
-            if(ticket==null)return new int[]{-1};
+            if(ticket==null)return new int[]{
+                originalGuestSourceTicketLocked(false)==null?-1:-2};
             // Match the attested ticket under the TLS lifecycle lock
             // before removing an event, not only after a FIFO pop.
             RoomObjectEventWire.Event evt=client.pollHostObjectEvent(ticket);

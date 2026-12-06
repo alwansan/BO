@@ -224,6 +224,8 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyPoll(
  assert(fault&&!env->ExceptionCheck());
  const auto wait=env->GetFieldID(cls,"waitForObjectPoll","Z");
  assert(wait&&!env->ExceptionCheck());
+ const auto stale=env->GetFieldID(cls,"staleObjectSource","Z");
+ assert(stale&&!env->ExceptionCheck());
  const auto noPollClass=env->FindClass("java/lang/Object");
  assert(noPollClass&&!env->ExceptionCheck());
  const auto exceptionClass=env->FindClass("java/lang/IllegalStateException");
@@ -247,8 +249,17 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyPoll(
  assert(env->ThrowNew(exceptionClass,"Synthetic pre-call fault")==0);
  PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,true);
  assert(!env->ExceptionCheck()&&inbox.Pending()==1);
+ // Real Java source-age denial (not a fabricated JNI return): already
+ // accepted seq1 stays pending, seq2 is not removed, authority is false.
+ env->SetBooleanField(activity,stale,JNI_TRUE);
+ poll();poll();
+ assert(!env->ExceptionCheck()&&inbox.Pending()==1&&!inbox.Poisoned());
+ assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,1));
+ env->SetBooleanField(activity,stale,JNI_FALSE);
  poll();
  assert(inbox.Pending()==2&&!inbox.Poisoned());
+ assert(OriginalHostObjectAuthorityCurrent(env,activity,key,1)&&
+        OriginalHostObjectAuthorityCurrent(env,activity,key,2));
  OriginalHostObjectEvent first{},second{};
  assert(inbox.Take(first)&&inbox.Take(second)&&inbox.Pending()==0);
  assert(first.sequence==1&&second.sequence==2&&first.objectKey!=second.objectKey);

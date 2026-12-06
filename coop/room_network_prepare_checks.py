@@ -1186,7 +1186,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             object_poll=staging.split('public int[] pollOriginalHostObjectEventFrameFromGameThread(){',1)[1].split('public boolean isOriginalHostObjectScopeCurrentFromGameThread(',1)[0]
             object_scope=staging.split('public boolean isOriginalHostObjectScopeCurrentFromGameThread(',1)[1].split('public boolean bindOriginalObjectiveIdsFromGameThread(',1)[0]
             self.assertLess(object_poll.index('RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();'),object_poll.index('client.pollHostObjectEvent(ticket)'))
-            self.assertLess(object_poll.index('if(ticket==null)return new int[]{-1};'),object_poll.index('client.pollHostObjectEvent(ticket)'))
+            self.assertLess(object_poll.index('originalGuestSourceTicketLocked(false)==null?-1:-2'),object_poll.index('client.pollHostObjectEvent(ticket)'))
+            self.assertEqual(staging.count('originalGuestSourceTicketLocked(false)'),1)
+            self.assertIn('if(requireFresh&&(age<0||age>3000000000L))return null;',staging)
+            self.assertIn('if(raw[0]!=0&&raw[0]!=-2)GuestOriginalHostObjects().Reset();',obj)
             self.assertIn('RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();',object_scope)
             objective_publish=staging.split('public boolean publishOriginalHostObjectiveSnapshotFromGameThread(',1)[1].split('public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread()',1)[0]
             objective_read=staging.split('public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread()',1)[1].split('public boolean isHostObjectiveSnapshotCurrentFromGameThread(',1)[0]

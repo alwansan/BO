@@ -156,9 +156,11 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
  }
  env->DeleteLocalRef(arr);
  if(n==1){
-  if(raw[0]==-1)GuestOriginalHostObjects().Reset(); // uncommitted/abort
-  else if(raw[0]!=0)GuestOriginalHostObjects().Reset();
-  return; // zero means "no new event", NOT a disconnect
+  // -2: the Java source identity is unchanged but its age is invalid.
+  // No dequeue occurred; preserve the ordered inbox and replay watermark.
+  // Apply still needs the independent fresh Java authority at every use.
+  if(raw[0]!=0&&raw[0]!=-2)GuestOriginalHostObjects().Reset();
+  return; // zero means no new event; -2 means temporarily unavailable
  }
   std::array<int32_t,kPartWords> safe{};
   for(jsize i=0;i<n;i++)safe[static_cast<size_t>(i)]=

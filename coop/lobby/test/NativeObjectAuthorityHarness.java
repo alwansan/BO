@@ -21,6 +21,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
         try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
             if(!verifyPoll(activity))throw new AssertionError("Native poll continuity");
             System.out.println("REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS");
+            System.out.println("REAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS same ticket pauses without dequeue or authority, exact FIFO resumes; synthetic only");
         }
     }
     private final RoomSession host=RoomSession.create(),guest=RoomSession.create();
@@ -30,7 +31,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     public boolean throwDuringHostOffer;
     public boolean cancelDuringApply;
     public boolean throwDuringCheck;
-    public boolean throwAfterObjectDequeue,waitForObjectPoll;
+    public boolean throwAfterObjectDequeue,waitForObjectPoll,staleObjectSource;
     public void queuePollFixtureEvent(int ordinal)throws Exception{
         host.observeOriginalStageIdentityFromGameThread(55,0,1);
         if(!host.offerOriginalHostPropDepletionFromGameThread(55,0,1,
@@ -41,7 +42,11 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     public int[] coopPollHostObjectEventFromGameThread()throws Exception{
         final int[][] received={null};
         until(()->{
-            guest.observeOriginalStageIdentityFromGameThread(61,0,1);
+            if(staleObjectSource){
+                java.lang.reflect.Field stamp=RoomSession.class.getDeclaredField("lastSourceStageAtNs");
+                stamp.setAccessible(true);
+                stamp.setLong(guest,System.nanoTime()-TimeUnit.SECONDS.toNanos(60));
+            }else guest.observeOriginalStageIdentityFromGameThread(61,0,1);
             int[] next=guest.pollOriginalHostObjectEventFrameFromGameThread();
             if(waitForObjectPoll&&next.length==1&&next[0]==0)return false;
             received[0]=next;return true;
