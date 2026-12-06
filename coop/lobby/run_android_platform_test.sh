@@ -4,11 +4,19 @@ set -euo pipefail
 : "${RUNNER_TEMP:?Temporary runner directory required}"
 out="$RUNNER_TEMP/black-tls-platform"
 mkdir -p "$out/classes" "$out/dex"
+source "$(dirname "${BASH_SOURCE[0]}")/platform/stop_owned_emulator.sh"
 cleanup() {
-    code=$?
+    local code=$?
     if [[ "$code" != 0 && -f "$out/emulator.log" ]]; then tail -100 "$out/emulator.log"; fi
-    if [[ -n "${emulator_pid:-}" ]]; then kill "$emulator_pid" 2>/dev/null || true; fi
-    rm -f "$out/signing.p12"
+    if [[ -n "${emulator_pid:-}" ]]; then
+        if stop_owned_emulator "$emulator_pid"; then
+            echo "BO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP"
+        elif [[ "$code" == 0 ]]; then
+            code=1
+        fi
+    fi
+    if ! rm -f "$out/signing.p12" && [[ "$code" == 0 ]]; then code=1; fi
+    exit "$code"
 }
 trap cleanup EXIT
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin"

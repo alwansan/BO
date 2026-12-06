@@ -1,3 +1,13 @@
+## Chat Work68 — نجاح انتقال الغرفة وتصحيح إغلاق محاكي TLS الاصطناعي، 2026-12-06
+
+على `e7fce1bd97f6996f7acf779488a67ecc79952fe6` CI 3/4: TLS47617074845/job145979532435 أثبت FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47617074862 وUDP47617074868 ناجحة. Android platform47617074863/job145979532996: build/instrumentation SUCCESS، TLS_PLATFORM_PASS وROOM_NAME_RASTER_ANDROID_PASS وROOM_NAME_MASK_SCOPE_ASYNC_PASS وINSTRUMENTATION_CODE -1؛ cleanup وحده FAILURE (`rm: ... black_tls.avd: Directory not empty`). ليست نتيجة لعب أصلية.
+
+run_android_platform_test.sh:7–13 كان يرسل TERM دون انتظار الطفل. أضيف helper stop_owned_emulator: TERM/انتظار محدود10s ثم KILL/انتظار محدود5s عند الحاجة، wait/reap للـPID المملوك وحده، preserve exit status؛ لا global kill أو retry rm أو إخفاء فشل. اختبار shell مستقل late-write بعد TERM ثم removal، exited/invalid PID قبل SDK. متوقع BO_TLS_OWNED_EMULATOR_SHUTDOWN_PASS وBO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP؛ CI جديد غير متحقق ولم يشغل محليًا. تعديل مختبر TLS الاصطناعي داخل فرع co-op فقط، لا فرع QA أو إنتاج.
+
+التالي تحقق CI الجديد، ثم source مستقل للانتقال الأصلي اللاحق؛ انتقال TLS المختبر محسوم ولا يُعاد بلا سبب. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — انتقال أربعة لاعبين إلى مرحلة مختلفة على TLS دون تبديل الغرفة، 2026-12-06
 
 على `8d8f2e9225f3732205d7ee19abb652a9950342f2` CI 4/4: preflight47616302184/job145977090092 أثبت ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS وORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS؛ Android source47616302171 وparallel47616302210 وUDP47616302172 ناجحة. لا إعادة.

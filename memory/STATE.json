@@ -1,4 +1,26 @@
 {
+  "work68ChatAndroidTlsOwnedEmulatorShutdown": {
+    "date": "2026-12-06",
+    "base": "e7fce1bd97f6996f7acf779488a67ecc79952fe6",
+    "validation": {
+      "success": 3,
+      "failed": 1,
+      "tls": 47617074845,
+      "tlsJob": 145979532435,
+      "marker": "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS",
+      "preflight": 47617074862,
+      "udp": 47617074868,
+      "android": 47617074863,
+      "androidJob": 145979532996,
+      "androidInstrumentation": "TLS_PLATFORM_PASS, ROOM_NAME_RASTER_ANDROID_PASS, ROOM_NAME_MASK_SCOPE_ASYNC_PASS, INSTRUMENTATION_CODE -1; instrumentation step success",
+      "failure": "Remove synthetic APKs and test identities: rm cannot remove black_tls.avd: Directory not empty, exit 1"
+    },
+    "finding": "run_android_platform_test.sh:7–13 EXIT trap sends kill to the directly launched child without waiting; the separate workflow cleanup begins immediately. Observed directory removal failure is consistent with shutdown still writing files. No observed Android instrumentation or new stage TLS failure.",
+    "change": "Only synthetic platform test cleanup: bounded TERM poll, then KILL fallback for the owned child PID, wait/reap before cleanup returns. Preserve prior failure exit code, fail on unconfirmed shutdown; existing final removal still strict, no rm retry or global process kill. Add independent shell fixture late write after TERM, exited child and invalid PID cases before SDK work. No game/production changes.",
+    "expected": "BO_TLS_OWNED_EMULATOR_SHUTDOWN_PASS and BO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP; new CI not verified; no local run",
+    "next": "Verify automatic platform cleanup and all existing results. New original later-stage selection/launch source remains needed; do not repeat WARP or TLS campaign proof without concrete failure. No private path/assets/keys/lab/phone test.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatFourHumanNextStageSameRoster": {
     "date": "2026-12-06",
     "base": "8d8f2e9225f3732205d7ee19abb652a9950342f2",
