@@ -1,3 +1,13 @@
+## Chat Work68 — ربط حجز READY الأصلية بالتذكرة الملتقطة، 2026-12-06
+
+على `7308b5de35afac9ac9c2f35c7e2eb306b27467de` CI 5/5: TLS47652080130/job146090201260 أثبت NPC_FIRST_PART_RECEIVE_BUDGET_PASS وNPC_PUBLICATION_BOUNDARY_SEQUENCE_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47652080146 وAndroid source47652080469 وpreflight47652080168 وUDP47652080241 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في قبول مشهد الضيف: RoomSession.java:334–364 يتحقق من token/revision/slot والتذكرة الملتقطة، لكنه كان يمرر إلى RoomTls.Client.acknowledgeOriginalSceneLoaded:1198–1224 رقم المهمة/المرحلة/epoch فقط، وقفل session لا يوقف reader. الآن يمرر نفس Ticket immutable، وqueueSceneLoaded يرفض null في الواجهة الأصلية ويرفض expected غير مطابق تحت lifecycle قبل حجز READY أو تعطيل الأهداف الاختيارية. العامل يحتفظ بفحصه السابق، وواجهة fixture العامة بلا تغيير دلالي. لا تغيير wire أو loader أو شروط READY الأصلية/COMMIT أو إرسال سحْب. لا فشل حي مرصود؛ epoch الإنتاجي متزايد، لذلك لا نزعم إعادة إنتاج سباق على الهاتف.
+
+اختبار TLS حقيقي مع PREPARE بديلة تتعمد إعادة استعمال mission/stage/epoch نفسها مع token مختلف (اختبار عقد النقل، لا سلوك تخصيص epoch الإنتاجي): رفض القديم وnull قبل أي queue، ثم قبول الحالي مرة واحدة وCOMMIT. فحص staging للمستدعي والحارس قبل readyWriter. العلامة ORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS متوقعة؛ لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — حفظ عمر لقطة NPC منذ أول جزء مستلم، 2026-12-06
 
 على `52cee3bdf76685a30b9d4fb9b2fea410bd45f9f0` CI 5/5: TLS47650364267/job146084763540 أثبت COMMITTED_MISSION_JOIN_PRESERVES_ROSTER_TLS_PASS وFRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47650364232 وAndroid source47650364199 وpreflight47650364256 وUDP47650364071 ناجحة. لا إعادة يدوية.

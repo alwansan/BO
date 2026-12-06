@@ -1,4 +1,26 @@
 {
+  "work68ChatOriginalGuestExactReadyAdmission": {
+    "date": "2026-12-06",
+    "base": "7308b5de35afac9ac9c2f35c7e2eb306b27467de",
+    "validation": {
+      "success": 5,
+      "tls": 47652080130,
+      "tlsJob": 146090201260,
+      "android": 47652080146,
+      "androidSource": 47652080469,
+      "preflight": 47652080168,
+      "udp": 47652080241,
+      "markers": [
+        "NPC_FIRST_PART_RECEIVE_BUDGET_PASS",
+        "NPC_PUBLICATION_BOUNDARY_SEQUENCE_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Require the exact captured guest ticket at original READY queue admission under Client.lifecycle, before any enqueue or objective policy mutation. Generic transport fixture path and worker checks unchanged.",
+    "test": "ORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS expected: real TLS replacement with intentionally reused scene numbers/epoch and distinct token; stale and null refuse, current admits once and commits; synthetic only; not locally run.",
+    "next": "Verify CI and marker; choose independent ordinary interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNpcFirstPartReceiveBudget": {
     "date": "2026-12-06",
     "base": "52cee3bdf76685a30b9d4fb9b2fea410bd45f9f0",

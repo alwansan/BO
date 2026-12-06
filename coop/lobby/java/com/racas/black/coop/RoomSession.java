@@ -358,7 +358,7 @@ public final class RoomSession implements AutoCloseable {
                                              ids[i],0,ids[i].length);
                         bindOriginalObjectiveIds(ticket,episode,ids);
                     }
-                    if(!client.acknowledgeOriginalSceneLoaded(level,stage,sceneEpoch))
+                    if(!client.acknowledgeOriginalSceneLoaded(ticket,level,stage,sceneEpoch))
                         return 0;
                     originalRunningReadyTicket=ticket;
                     originalRunningReadyEpisode=episode;

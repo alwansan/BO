@@ -1192,19 +1192,22 @@ public final class RoomTls {
          * joining a lobby never calls this and cannot start a solo mission.
          */
         public boolean acknowledgeSceneLoaded(int mission,int stage,int epoch)throws IOException{
-            return queueSceneLoaded(mission,stage,epoch,false);
+            return queueSceneLoaded(null,mission,stage,epoch,false);
         }
         // Only the source-attested RoomSession path declares its local
-        // objective table optional. Preserve the lower-level API contract.
-        boolean acknowledgeOriginalSceneLoaded(int mission,int stage,int epoch)throws IOException{
-            return queueSceneLoaded(mission,stage,epoch,true);
+        // objective table optional. Its captured ticket must still be
+        // current when the TLS reader's lifecycle admits READY.
+        boolean acknowledgeOriginalSceneLoaded(RoomStoryWire.Ticket expected,
+                    int mission,int stage,int epoch)throws IOException{
+            return expected!=null&&queueSceneLoaded(expected,mission,stage,epoch,true);
         }
-        private boolean queueSceneLoaded(int mission,int stage,int epoch,
+        private boolean queueSceneLoaded(RoomStoryWire.Ticket expected,int mission,int stage,int epoch,
                                          boolean optionalObjectiveSource)throws IOException{
             synchronized(lifecycle){
                 RoomWire.State state=view;
                 RoomStoryWire.Ticket ticket=story;
                 if(closed.get()||ticket==null||storyReadySent||storyCommitted||
+                   (expected!=null&&!ticket.same(expected))||
                    mission!=ticket.mission||stage!=ticket.stage||epoch!=ticket.sceneEpoch||
                    state==null||state.revision!=ticket.rosterRevision||
                    !MessageDigest.isEqual(state.session,ticket.session()))return false;

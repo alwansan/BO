@@ -284,6 +284,32 @@ public final class RoomStoryTlsTest {
         }
         System.out.println("COMMITTED_MISSION_JOIN_PRESERVES_ROSTER_TLS_PASS late admission refused without ABORT, current world/input continue, join after cancel and new PREPARE; synthetic only");
     }
+    // A replacement with deliberately reused scene numbers exercises the
+    // exact-ticket boundary independently of production epoch allocation.
+    private static void originalReadyAdmission(SSLContext hostContext,SSLContext guestContext,
+                                               InetAddress loop)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Ready scope");
+            RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Guest")){
+            RoomStoryWire.Ticket old=host.prepareStory(0,1,41);
+            until(()->old.same(guest.storyTicket()));
+            ok(host.cancelStory());
+            until(()->guest.storyTicket()==null);
+            RoomStoryWire.Ticket current=host.prepareStory(0,1,41);
+            until(()->current.same(guest.storyTicket()));
+            ok(!old.same(current)&&old.rosterRevision==current.rosterRevision);
+            java.util.concurrent.atomic.AtomicInteger queued=new java.util.concurrent.atomic.AtomicInteger();
+            guest.setSafeEventSink(code->{if("STORY_GUEST_READY_QUEUED".equals(code))queued.incrementAndGet();});
+            ok(!host.hostSceneLoaded(0,1,41));
+            ok(!guest.acknowledgeOriginalSceneLoaded(old,0,1,41));
+            ok(!guest.acknowledgeOriginalSceneLoaded(null,0,1,41));
+            ok(queued.get()==0&&!host.storyCommitted()&&current.same(guest.storyTicket()));
+            ok(guest.acknowledgeOriginalSceneLoaded(current,0,1,41));
+            ok(!guest.acknowledgeOriginalSceneLoaded(current,0,1,41));
+            until(()->host.storyCommitted()&&guest.storyCommitted());
+            ok(queued.get()==1&&current.same(host.storyTicket())&&current.same(guest.storyTicket()));
+        }
+        System.out.println("ORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS stale token and null refused before queue, current token commits; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
         var identity=Paths.get(args[0]);
         SSLContext hostContext=TlsRoomTest.host(identity);
@@ -293,6 +319,7 @@ public final class RoomStoryTlsTest {
         retiredIngressContract();
         firstStageRosterAdmission(hostContext,guestContext,loop);
         committedMissionAdmission(hostContext,guestContext,loop);
+        originalReadyAdmission(hostContext,guestContext,loop);
         delayedStoryIngress(hostContext,guestContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Campaign");
             RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Remote human")){
