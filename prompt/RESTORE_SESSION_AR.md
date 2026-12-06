@@ -1,3 +1,13 @@
+## Chat Work68 — قناع الاسم كـtexture واختبار WARP، 2026-12-06
+
+على `d7f8fb6fd6afe5412409e1e4be1f7ddd52b191dd` CI 6/6: Android47606498025/job145946170674 أثبت ROOM_NAME_RASTER_ANDROID_PASS؛ preflight47606497975 وTLS47606497971 وAndroid source47606497954 وharness47606497958 وUDP47606497956 ناجحة. لا إعادة يدوية.
+
+مرجع SDK99078b1 runtime/gpu/texture.cpp:269–297 يحدد LIN_A8R8G8B8 وpitch64؛ d3d12.cpp:1727–1757 يخزن texture بنفس عنوان البيانات مرة لكل present؛ fence لا يكفي لإعادة تدوير عنوان باسم آخر خلال present نفسها. shaders.cpp:385 يقسم إحداثيات linear على حجم texture. أضيف room_mod_name_texture.hpp لتحويل قناع Android إلى BGRA محدود، وquad NDC فوق marker عند y+1.85 مع مقياس قراءة أولي وحدود viewport، TEX1/alpha blend/depth test بلا depth writes، دون استدعاء إنتاجي. مختبر WARP الموجود على co-op يستخدم قناعًا اصطناعيًا مستقلًا لا صورة عربية فعلية، texture وvertex ثابتين حتى إنهاء backend، يقارن opaque/partial/transparent/above-anchor وworld depth؛ رفض border/خلف الكاميرا/seed. متوقع MOD_NAME_MASK_WARP_READBACK_PASS، لم يُشغّل محليًا. لا ادعاء قبول Android أو اسم مرئي أو جسم أصلي.
+
+التالي تحقق WARP ثم تأهيل JNI وcache وعمر texture دون إعادة عنوان خلال present؛ لا تعطيل الجسم عند فشل الاسم. لا تشغيل خاص أو نقل أصول/مفاتيح أو تعديل فرع المختبر. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — مصدر صورة نص اسم اللاعب من Android، 2026-12-06
 
 على `8e67b0423fb2b53562ec70cdda47c8252b9e5fe5` CI 4/4: TLS47605708451/job145943695422 أثبت FOUR_VIEW_ROSTER_LABEL_UTF8_PASS؛ preflight47605708443/job145943695186 أثبت MOD_HUMAN_ROSTER_LABEL_DECODE_PASS وMOD_HUMAN_ROSTER_LABEL_JNI_PASS؛ Android TLS47605708465 وUDP47605708446 ناجحة. لا إعادة يدوية.

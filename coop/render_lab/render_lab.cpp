@@ -21,6 +21,7 @@
 #include "kernel/memory.h"
 #include "room_mod_placeholder_upload_kernel.hpp"
 #include "room_mod_human_presentation.hpp"
+#include "room_mod_name_texture.hpp"
 
 namespace kernel { uint8_t* g_base = nullptr; }
 namespace app {
@@ -301,16 +302,94 @@ int main() {
         Require(memoryBefore.contiguous_used==memoryAfter.contiguous_used &&
                 memoryBefore.system_used==memoryAfter.system_used,"upload allocations leaked");
         Require(SameInputState(original,before),"source state mutated");
+        // New, separately scoped real SDK test. Synthetic alpha mask in
+        // RoomNameRaster's exact byte format, NOT an actual Arabic glyph image.
+        // Keep these unique resources immutable until the backend is destroyed:
+        // pinned BindGuestTexture caches once per present for the same address.
+        std::array<uint8_t,4+16*8> mask{};
+        mask[1]=16;mask[3]=8;
+        for(unsigned y=2;y<=5;++y){
+            for(unsigned x=2;x<=6;++x)mask[4+y*16+x]=255;
+            for(unsigned x=9;x<=13;++x)mask[4+y*16+x]=128;
+        }
+        blackcoop::ModNameTexture tex;
+        Require(blackcoop::PrepareModNameTexture(mask.data(),mask.size(),tex) &&
+                tex.width==16 && tex.height==8 && tex.pitch==64 &&
+                tex.bgra.size()==512,"name alpha conversion failed");
+        auto invalidMask=mask;invalidMask[4]=255;
+        Require(!blackcoop::PrepareModNameTexture(invalidMask.data(),invalidMask.size(),tex)&&
+                tex.width==16,"invalid border accepted or output replaced");
+        blackcoop::OriginalWorldCameraFrame nameCamera;
+        nameCamera.serial=1;nameCamera.view=kIdentity;nameCamera.projection=kIdentity;
+        blackcoop::ModHumanPresentation::Body named;
+        named.peer=2;named.y=-185;named.z=50;named.flags=4;
+        named.nameLength=1;named.name[0]='A';
+        blackcoop::ModNameQuad nameQuad;
+        Require(blackcoop::PrepareModNameQuad(original,nameCamera,named,tex,nameQuad),
+                "name quad preparation failed");
+        auto behind=nameCamera;behind.projection[15]=-1;
+        Require(!blackcoop::PrepareModNameQuad(original,behind,named,tex,nameQuad),
+                "behind-camera name accepted");
+        auto seed=named;seed.flags=0;
+        Require(!blackcoop::PrepareModNameQuad(original,nameCamera,seed,tex,nameQuad),
+                "unqualified name accepted");
+        Require(!nameQuad.state.textures[0]&&!nameQuad.state.streams[0].vb,
+                "detached name quad carried a resource");
+        const uint32_t nameData=mem::AllocContiguous(uint32_t(tex.bgra.size()),0,0xffffffffu,4096);
+        const uint32_t nameHeader=mem::AllocSystem(20);
+        const uint32_t nameVertexData=mem::AllocContiguous(uint32_t(sizeof(nameQuad.vertices)),0,0xffffffffu,4096);
+        const uint32_t nameVertexHeader=mem::AllocSystem(20);
+        Require(nameData&&nameHeader&&nameVertexData&&nameVertexHeader,"name resources unavailable");
+        std::memcpy(kernel::HostPtr(nameData),tex.bgra.data(),tex.bgra.size());
+        kernel::W32(nameHeader,0x40001u);
+        kernel::W32(nameHeader+4,mem::PhysicalFromVirtual(nameData));
+        kernel::W32(nameHeader+8,0);
+        kernel::W32(nameHeader+12,tex.format);
+        kernel::W32(nameHeader+16,tex.size);
+        gpu::TextureDesc nameDesc;
+        Require(gpu::Describe(nameHeader,nameDesc)&&nameDesc.data==nameData&&
+                nameDesc.format==0x12&&nameDesc.width==16&&nameDesc.height==8&&
+                nameDesc.pitch==64&&nameDesc.linear,"name texture ABI mismatch");
+        std::memcpy(kernel::HostPtr(nameVertexData),nameQuad.vertices.data(),sizeof(nameQuad.vertices));
+        std::memset(kernel::HostPtr(nameVertexHeader),0,20);
+        kernel::W32(nameVertexHeader,1);
+        kernel::W32(nameVertexHeader+4,mem::PhysicalFromVirtual(nameVertexData));
+        nameQuad.state.textures[0]=nameHeader;
+        nameQuad.state.streams[0]={nameVertexHeader,sizeof(blackcoop::ModNameVertex)};
+        auto drawName=[&]{
+            backend->Draw(nameQuad.state,5,0,6,nullptr);
+            const auto fence=backend->Fence();
+            Require(fence!=0,"name fence unavailable");
+            backend->WaitFence(fence);
+            Require(!backend->FencePending(fence)&&!backend->Busy(nameHeader)&&
+                    !backend->Busy(nameVertexHeader),"name resources still busy");
+            sync();
+        };
+        clear(1.0f);drawName();
+        ExpectColor(Pixel(color,28,28),0xffffffffu,"opaque_name_mask");
+        ExpectColor(Pixel(color,35,28),0xff889098u,"partial_name_alpha_blend");
+        ExpectColor(Pixel(color,32,28),kClear,"transparent_name_mask");
+        ExpectColor(Pixel(color,28,33),kClear,"name_above_anchor_only");
+        clear(0.1f);drawName();
+        ExpectColor(Pixel(color,28,28),kClear,"world_depth_occludes_name");
+        Require(SameInputState(original,before),"name draw mutated original State");
+        backend->Flush();
         ImGui_ImplDX12_Shutdown();
         backend.reset(); // no surface/header release while backend can use them.
+        mem::FreeSystem(nameVertexHeader);mem::FreeContiguous(nameVertexData);
+        mem::FreeSystem(nameHeader);mem::FreeContiguous(nameData);
+        Require(!mem::AllocationSize(nameHeader)&&!mem::AllocationSize(nameData)&&
+                !mem::AllocationSize(nameVertexHeader)&&!mem::AllocationSize(nameVertexData),
+                "name storage not released after backend teardown");
         color.Free(); depth.Free();
         ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext(); DestroyWindow(app::window);
         std::ofstream result("rasterization-result.json");
-        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":15,"fenced_upload_frees":15,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
+        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":15,"fenced_upload_frees":15,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_resources_immutable_until_backend_teardown":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
         Require(bool(result),"result metadata write failed");
         std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("PEER_PROJECTED_DEPTH_WARP_READBACK_PASS separated overlapping silhouettes, reversed projection, 15 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("MOD_NAME_MASK_WARP_READBACK_PASS synthetic alpha/transparent/occlusion, immutable owned texture; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("ACTUAL_SDK_WARP_RASTERIZATION_PASS color_depth_occlusion_no_depth_write_real_queue_fence_no_assets_no_gameplay");
         return 0;
     } catch (const std::exception& e) {

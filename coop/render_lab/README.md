@@ -55,6 +55,16 @@ that placeholders do not write depth. The SDK's Sync API does not expose depth
 readback; this lab reports depth behavior through rasterized color, not a depth
 pixel dump. Any Init, compilation or readback failure fails the job.
 
+A new name-mask test converts a synthetic Android-format alpha bitmap into a
+64-byte pitched linear A8R8G8B8 SDK texture and prepares a detached, projected
+quad above a synthetic marker. The actual WARP readback must verify opaque,
+partial-alpha and transparent pixels, placement and depth occlusion. All four
+texture/vertex allocations stay immutable until backend teardown; no claim of
+safe texture-address recycling, live camera or actual glyph rendering.
+The SDK caches a same-address texture once per present: even a completed fence
+does not establish safe reuse for different name bytes in the same present.
+This helper is not invoked by the production game bridge.
+
 Artifacts contain only synthetic test diagnostics, pin/deviation metadata and
 licenses. No game image, generated guest source, APK, binary, owner log, save or
 secret is fetched or uploaded. Passing this lab establishes neither BLACK's live

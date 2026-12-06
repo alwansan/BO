@@ -1,4 +1,24 @@
 {
+  "work68ChatNameTextureWarp": {
+    "date": "2026-12-06",
+    "base": "d7f8fb6fd6afe5412409e1e4be1f7ddd52b191dd",
+    "validation": {
+      "success": 6,
+      "androidPlatform": 47606498025,
+      "job": 145946170674,
+      "marker": "ROOM_NAME_RASTER_ANDROID_PASS",
+      "preflight": 47606497975,
+      "realTls": 47606497971,
+      "androidSource": 47606497954,
+      "engineHarness": 47606497958,
+      "udp": 47606497956
+    },
+    "finding": "Pinned SDK runtime/gpu/texture.cpp:269–297 and d3d12.cpp:1727–1757 define LIN_A8R8G8B8 and per-present same-data-address texture cache. Existing production vertex upload cannot safely imply name texture reuse. shaders.cpp:385 divides linear texture coordinates by texture size.",
+    "change": "Detached RoomNameRaster mask conversion into bounded pitched BGRA and camera-projected name quad above mod marker, detached FVF XYZ DIFFUSE TEX1, alpha blend and read-only world depth. Real existing WARP test adds synthetic alpha texture with owned immutable data/header and vertex pair until backend teardown. Pixel checks opaque/half-alpha/transparent/above anchor/depth rejection; rejects malformed border and behind camera/unqualified pose. WARP sparse checkout includes helper. No production call or actual glyph image, cache, live scene or wire change.",
+    "expected": "MOD_NAME_MASK_WARP_READBACK_PASS; new CI not verified locally",
+    "next": "Verify WARP readback then qualify production JNI/caching and lifetime; no same-address reuse based on fence alone, no phone test or private path. Actual names in BLACK and gameplay unverified.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNameRasterAndroid": {
     "date": "2026-12-06",
     "base": "8e67b0423fb2b53562ec70cdda47c8252b9e5fe5",
