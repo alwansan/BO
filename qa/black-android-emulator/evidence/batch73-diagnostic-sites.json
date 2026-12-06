@@ -1,0 +1,274 @@
+{
+  "schema": 1,
+  "description": "Batch73 strict original assertion sites, bounded last completed native phase and failed site only; no raw captured values",
+  "checks": [
+    {
+      "id": 1,
+      "expression": "s->events<TRACE_SIZE&&e==s->events+1"
+    },
+    {
+      "id": 2,
+      "expression": "eglGetError()==EGL_SUCCESS"
+    },
+    {
+      "id": 3,
+      "expression": "glGetError()==GL_NO_ERROR"
+    },
+    {
+      "id": 4,
+      "expression": "eglGetConfigAttrib(d,c,attr,&v)==EGL_TRUE"
+    },
+    {
+      "id": 5,
+      "expression": "sh!=0"
+    },
+    {
+      "id": 6,
+      "expression": "status==GL_TRUE&&glIsShader(sh)"
+    },
+    {
+      "id": 7,
+      "expression": "active==expected&&paused==GL_FALSE"
+    },
+    {
+      "id": 8,
+      "expression": "get_int(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING)==0&&get_indexed(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING)==0"
+    },
+    {
+      "id": 9,
+      "expression": "(GLuint)get_int(GL_COPY_READ_BUFFER_BINDING)==buffer"
+    },
+    {
+      "id": 10,
+      "expression": "bytes==BUFFER_BYTES&&mapped==GL_FALSE"
+    },
+    {
+      "id": 11,
+      "expression": "p!=NULL"
+    },
+    {
+      "id": 12,
+      "expression": "mapped==GL_TRUE"
+    },
+    {
+      "id": 13,
+      "expression": "b==expected[i]"
+    },
+    {
+      "id": 14,
+      "expression": "glUnmapBuffer(GL_COPY_READ_BUFFER)==GL_TRUE"
+    },
+    {
+      "id": 15,
+      "expression": "mapped==GL_FALSE"
+    },
+    {
+      "id": 16,
+      "expression": "get_int(GL_COPY_READ_BUFFER_BINDING)==0"
+    },
+    {
+      "id": 17,
+      "expression": "s.v[F_UID_MATCHES]&&s.v[F_PID_MATCHES]&&s.v[F_TID_MATCHES]"
+    },
+    {
+      "id": 18,
+      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY"
+    },
+    {
+      "id": 19,
+      "expression": "d!=EGL_NO_DISPLAY"
+    },
+    {
+      "id": 20,
+      "expression": "eglInitialize(d,&major,&minor)==EGL_TRUE"
+    },
+    {
+      "id": 21,
+      "expression": "major>1||(major==1&&minor>=4)"
+    },
+    {
+      "id": 22,
+      "expression": "eglBindAPI(EGL_OPENGL_ES_API)==EGL_TRUE&&eglQueryAPI()==EGL_OPENGL_ES_API"
+    },
+    {
+      "id": 23,
+      "expression": "eglChooseConfig(d,attrs,&cfg,1,&count)==EGL_TRUE&&count==1"
+    },
+    {
+      "id": 24,
+      "expression": "(config_value(d,cfg,EGL_SURFACE_TYPE)&EGL_PBUFFER_BIT)!=0&& (config_value(d,cfg,EGL_RENDERABLE_TYPE)&EGL_OPENGL_ES3_BIT_KHR)!=0&& config_value(d,cfg,EGL_RED_SIZE)>=8&&config_value(d,cfg,EGL_GREEN_SIZE)>=8&& config_value(d,cfg,EGL_BLUE_SIZE)>=8&&config_value(d,cfg,EGL_ALPHA_SIZE)>=8"
+    },
+    {
+      "id": 25,
+      "expression": "surface!=EGL_NO_SURFACE"
+    },
+    {
+      "id": 26,
+      "expression": "eglQuerySurface(d,surface,EGL_WIDTH,&w)==EGL_TRUE&&eglQuerySurface(d,surface,EGL_HEIGHT,&h)==EGL_TRUE&&w==SIDE&&h==SIDE"
+    },
+    {
+      "id": 27,
+      "expression": "ctx!=EGL_NO_CONTEXT"
+    },
+    {
+      "id": 28,
+      "expression": "eglQueryContext(d,ctx,EGL_CONTEXT_CLIENT_VERSION,&version)==EGL_TRUE&&version==3"
+    },
+    {
+      "id": 29,
+      "expression": "eglMakeCurrent(d,surface,surface,ctx)==EGL_TRUE"
+    },
+    {
+      "id": 30,
+      "expression": "eglGetCurrentContext()==ctx&&eglGetCurrentDisplay()==d&&eglGetCurrentSurface(EGL_DRAW)==surface&&eglGetCurrentSurface(EGL_READ)==surface"
+    },
+    {
+      "id": 31,
+      "expression": "glMajor==3&&versionString!=NULL&&strncmp((const char *)versionString,\"OpenGL ES 3.\",12)==0"
+    },
+    {
+      "id": 32,
+      "expression": "*(const unsigned char *)&one==1"
+    },
+    {
+      "id": 33,
+      "expression": "program!=0"
+    },
+    {
+      "id": 34,
+      "expression": "linked==GL_TRUE&&glIsProgram(program)&&mode==GL_INTERLEAVED_ATTRIBS&&countVarying==1&&maxName==9"
+    },
+    {
+      "id": 35,
+      "expression": "length==8&&varyingSize==1&&varyingType==GL_INT_VEC4&&memcmp(name,\"captured\",9)==0"
+    },
+    {
+      "id": 36,
+      "expression": "biasLocation>=0"
+    },
+    {
+      "id": 37,
+      "expression": "get_int(GL_MAX_TRANSFORM_FEEDBACK_INTERLEAVED_COMPONENTS)>=4&&get_int(GL_MAX_TRANSFORM_FEEDBACK_SEPARATE_ATTRIBS)>=1"
+    },
+    {
+      "id": 38,
+      "expression": "vao!=0"
+    },
+    {
+      "id": 39,
+      "expression": "glIsVertexArray(vao)&&(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&get_int(GL_ELEMENT_ARRAY_BUFFER_BINDING)==0&&get_int(GL_ARRAY_BUFFER_BINDING)==0"
+    },
+    {
+      "id": 40,
+      "expression": "get_int(GL_DRAW_FRAMEBUFFER_BINDING)==0&&get_int(GL_READ_FRAMEBUFFER_BINDING)==0&&glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE"
+    },
+    {
+      "id": 41,
+      "expression": "tf!=0"
+    },
+    {
+      "id": 42,
+      "expression": "glIsTransformFeedback(tf)&&(GLuint)get_int(GL_TRANSFORM_FEEDBACK_BINDING)==tf"
+    },
+    {
+      "id": 43,
+      "expression": "get_indexed(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING)==0"
+    },
+    {
+      "id": 44,
+      "expression": "buffer!=0"
+    },
+    {
+      "id": 45,
+      "expression": "glIsBuffer(buffer)&&actualSize==BUFFER_BYTES"
+    },
+    {
+      "id": 46,
+      "expression": "glIsEnabled(GL_RASTERIZER_DISCARD)==GL_FALSE"
+    },
+    {
+      "id": 47,
+      "expression": "glIsEnabled(GL_RASTERIZER_DISCARD)==GL_TRUE"
+    },
+    {
+      "id": 48,
+      "expression": "query!=0"
+    },
+    {
+      "id": 49,
+      "expression": "(GLuint)get_indexed(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING)==buffer&& get_range(GL_TRANSFORM_FEEDBACK_BUFFER_START)==offsets[epoch]&&get_range(GL_TRANSFORM_FEEDBACK_BUFFER_SIZE)==CAPTURE_BYTES&& (GLuint)get_int(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING)==buffer"
+    },
+    {
+      "id": 50,
+      "expression": "actualBias==biases[epoch]&&(GLuint)get_int(GL_CURRENT_PROGRAM)==program"
+    },
+    {
+      "id": 51,
+      "expression": "glIsQuery(query)"
+    },
+    {
+      "id": 52,
+      "expression": "glIsEnabled(GL_RASTERIZER_DISCARD)==GL_TRUE"
+    },
+    {
+      "id": 53,
+      "expression": "written==VERTEX_COUNT"
+    },
+    {
+      "id": 54,
+      "expression": "get_indexed(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING)==0&&get_int(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING)==0"
+    },
+    {
+      "id": 55,
+      "expression": "glIsEnabled(GL_RASTERIZER_DISCARD)==GL_FALSE"
+    },
+    {
+      "id": 56,
+      "expression": "get_int(GL_TRANSFORM_FEEDBACK_BINDING)==0&&get_indexed(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING)==0&& get_int(GL_TRANSFORM_FEEDBACK_BUFFER_BINDING)==0&&get_int(GL_COPY_READ_BUFFER_BINDING)==0&& get_int(GL_VERTEX_ARRAY_BINDING)==0&&get_int(GL_CURRENT_PROGRAM)==0"
+    },
+    {
+      "id": 57,
+      "expression": "!glIsQuery(query)&&!glIsTransformFeedback(tf)&&!glIsBuffer(buffer)&&!glIsVertexArray(vao)&& !glIsProgram(program)&&!glIsShader(vert)&&!glIsShader(frag)"
+    },
+    {
+      "id": 58,
+      "expression": "eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE"
+    },
+    {
+      "id": 59,
+      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE"
+    },
+    {
+      "id": 60,
+      "expression": "eglDestroyContext(d,ctx)==EGL_TRUE"
+    },
+    {
+      "id": 61,
+      "expression": "eglDestroySurface(d,surface)==EGL_TRUE"
+    },
+    {
+      "id": 62,
+      "expression": "eglTerminate(d)==EGL_TRUE"
+    },
+    {
+      "id": 63,
+      "expression": "s.v[F_CALLER_RETAINED]"
+    },
+    {
+      "id": 64,
+      "expression": "s.events==TRACE_SIZE"
+    }
+  ],
+  "nativeCheckpointOffset": 3,
+  "expectedTraceLength": 34,
+  "epochBiases": [
+    10,
+    30
+  ],
+  "offsets": [
+    16,
+    96
+  ],
+  "bufferBytes": 176,
+  "captureBytes": 64
+}
