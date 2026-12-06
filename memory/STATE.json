@@ -1,4 +1,23 @@
 {
+  "work68ChatPreReadySourceAge": {
+    "date": "2026-12-06",
+    "base": "c51d43bf4195f9f4fb5318c0eaa79dd570db875f",
+    "validation": {
+      "success": 4,
+      "preflight": 47702860826,
+      "preflightJob": 146250646142,
+      "parallel": 47702860811,
+      "androidSource": 47702860815,
+      "udp": 47702860892,
+      "markers": [
+        "ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS"
+      ]
+    },
+    "change": "Reject absent/future/expired original stage observation before host/guest source READY and independent objective ID binding, preserve existing 3s limit and exact ticket checks. No transport or gameplay changes.",
+    "test": "ORIGINAL_PRE_READY_SOURCE_AGE_TLS_PASS expected: four real TLS sockets with synthetic source, invalid timestamp rejects pre-READY/binding, restored stamp binds and commits same ticket. Staging ordering checks. Not run locally.",
+    "next": "Verify CI and marker. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHumanBridgeAcquireRevocation": {
     "date": "2026-12-06",
     "base": "e5ee352f7d06569e8716a80e45ad59f3fe43cda4",

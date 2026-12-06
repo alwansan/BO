@@ -376,7 +376,7 @@ public final class RoomSession implements AutoCloseable {
                lastSourceStage.originalEpisode!=episode||
                lastSourceStage.level!=level||lastSourceStage.stage!=stage||
                level<0||level>7||stage<0||stage>15||
-               System.nanoTime()-lastSourceStageAtNs>3000000000L)return 0;
+               !originalSourceStageFreshLocked())return 0;
             try{
                 if(phase==Phase.HOSTING&&host!=null&&host.isRunning()){
                     RoomStoryWire.Ticket ticket=host.storyTicket();
@@ -613,6 +613,12 @@ public final class RoomSession implements AutoCloseable {
     }
     private boolean validStoryThread(){
         return !closed&&storyGameThread!=null&&storyGameThread==Thread.currentThread();
+    }
+    // Caller holds lock. Missing/future source observations are not
+    // fresh simply because their signed age is below the upper bound.
+    private boolean originalSourceStageFreshLocked(){
+        final long age=System.nanoTime()-lastSourceStageAtNs;
+        return lastSourceStageAtNs!=0&&age>=0&&age<=3000000000L;
     }
     // Observation of Java's last accepted source only; UI may read this from
     // a different thread. Do not reuse this predicate to admit native work.
@@ -1265,7 +1271,7 @@ public final class RoomSession implements AutoCloseable {
                client==null||!client.isRunning()||client.storyCommitted()||
                localEpisode<=retiredOriginalSceneEpisode||lastSourceStage==null||
                lastSourceStage.originalEpisode!=localEpisode||
-                System.nanoTime()-lastSourceStageAtNs>3000000000L)return false;
+               !originalSourceStageFreshLocked())return false;
             RoomStoryWire.Ticket t=client.storyTicket();
             if(t==null||t.mission!=lastSourceStage.level||
                t.stage!=lastSourceStage.stage||

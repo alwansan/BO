@@ -1,3 +1,13 @@
+## Chat Work68 — صلاحية عمر المصدر قبل READY وربط الأهداف، 2026-12-06
+
+على `c51d43bf4195f9f4fb5318c0eaa79dd570db875f` CI 4/4: preflight47702860826/job146250646142 أكد ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS؛ parallel47702860811 وAndroid source47702860815 وUDP47702860892 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة عن أهلية COMMIT/نشر البشر: RoomSession.java:379,1268 يرفض age>3s فقط قبل attestation المحلية (host/guest) وقبل ربط معرفات الأهداف المستقلة. ختم مستقبلي يعطي عمرًا سالبًا ويجتاز الشرط السابق؛ صفر sentinel يحتاج رفضًا صريحًا. أضيف originalSourceStageFreshLocked للحالتين فقط مع الشرط !=0 && age>=0 && age<=3s، قبل أي READY أو bind. لا تغيير تأكيد التذكرة أو العضوية أو READY عبر TLS أو cadence/wire/AI/save. لا ادعاء وقوع توقيت مستقبلي فعلي أو rollback أو ذرية بعد الفحص.
+
+RoomFourHumanOriginalStageTlsTest: مصدر اصطناعي على PREPARE الحقيقي، حقن future/expired/zero لدى المضيف وكل ضيف. لا READY أو binding أو COMMIT، قناع المضيف يبقى صفرًا قبل READY، استعادة الختم الصحيح تسمح بربط IDs الاختبار المستقلة ثم READY المعتادة وCOMMIT لنفس التذكرة على 4 sockets. ORIGINAL_PRE_READY_SOURCE_AGE_TLS_PASS متوقعة؛ staging يتحقق من ترتيب الحارس. لم يُشغّل محليًا؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إبطال قراءتي البشر عند فشل تجهيز JNI المشترك، 2026-12-06
 
 على `e5ee352f7d06569e8716a80e45ad59f3fe43cda4` CI 5/5: TLS47701754863/job146247148054 أكد ORIGINAL_GUEST_SOURCE_STAMP_RETIREMENT_TLS_PASS؛ preflight47701754963 وAndroid source47701754869 وAndroid platform47701754868 وUDP47701754977 ناجحة. لا إعادة يدوية.

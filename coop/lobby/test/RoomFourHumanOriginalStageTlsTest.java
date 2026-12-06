@@ -89,6 +89,38 @@ public final class RoomFourHumanOriginalStageTlsTest {
         frame[35]=0;
         ok(session.namedOtherHumanPresentationFromGameThread()[35]!=0);
     }
+    // Test-only impossible source timestamps on a real pending TLS ticket.
+    // Neither local READY nor independent objective binding may be admitted.
+    private static void rejectPreReadySourceAge(RoomSession session,
+            RoomStoryWire.Ticket ticket,int episode,int slot)throws Exception{
+        java.lang.reflect.Field stamp=RoomSession.class.getDeclaredField("lastSourceStageAtNs");
+        java.lang.reflect.Field binding=RoomSession.class.getDeclaredField("originalObjectiveBindingTicket");
+        stamp.setAccessible(true);binding.setAccessible(true);
+        long saved=stamp.getLong(session);
+        byte[] records=new byte[RoomObjectiveChunks.RECORD_BYTES];records[0]=1;
+        byte[][] ids={Arrays.copyOf(records,8)};
+        ok(binding.get(session)==null&&!session.storyStatus().committed);
+        try{
+            for(long invalid:new long[]{System.nanoTime()+TimeUnit.SECONDS.toNanos(60),
+                    System.nanoTime()-TimeUnit.SECONDS.toNanos(60),0}){
+                stamp.setLong(session,invalid);
+                if(slot!=1)ok(!session.bindOriginalObjectiveIdsFromGameThread(episode,ids));
+                int result=slot==1?session.attestOriginalRunningSceneFromGameThread(
+                    episode,ticket.mission,ticket.stage,0,0,0,0,0):
+                    session.attestOriginalRunningSceneFromGameThread(
+                        episode,ticket.mission,ticket.stage,ticket.sceneEpoch,(int)ticket.rosterRevision,
+                        (int)(ticket.token>>>32),(int)ticket.token,slot,records);
+                ok(result==0&&binding.get(session)==null);
+                RoomSession.StoryStatus state=session.storyStatus();
+                ok(ticket.same(state.ticket)&&!state.committed&&
+                   !state.guestReadyQueued&&!state.guestLocalSourceConfirmed);
+                if(slot==1)ok(state.readyMask==0);
+            }
+        }finally{stamp.setLong(session,saved);}
+        // The same original observation and ticket, not a replacement or
+        // a network reset, may recover the independent objective binding.
+        if(slot!=1)ok(session.bindOriginalObjectiveIdsFromGameThread(episode,ids));
+    }
     // Fault-inject the source timestamp only in this JVM fixture, keeping
     // the genuine TLS ticket and canonical poses intact. A future source
     // stamp and an expired stamp must fail both presentation schemas.
@@ -558,6 +590,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 ok(!guests[i].storyStatus().guestLocalSourceConfirmed);
                 ok(!guests[i].storyStatus().guestReadyQueued&&!guests[i].storyStatus().guestReadyRetired);
             }
+            rejectPreReadySourceAge(host,ticket,90,1);
             ok(host.attestOriginalRunningSceneFromGameThread(
                 90,2,0,0,0,0,0,0)==1);
             ok(!host.storyStatus().committed);
@@ -565,6 +598,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 int episode=120+i;
                 RoomSession g=guests[i];
                 ok(g.observeOriginalStageIdentityFromGameThread(episode,2,0));
+                rejectPreReadySourceAge(g,ticket,episode,actualSlots[i]);
                 ok(attest(g,episode,actualSlots[i],ticket)==2);
                 RoomSession.StoryStatus local=g.storyStatus();
                 ok(ticket.same(local.ticket)&&local.guestLocalSourceConfirmed&&
@@ -575,6 +609,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 }
             }
             until(()->allCommitted(host,guests));
+            System.out.println("ORIGINAL_PRE_READY_SOURCE_AGE_TLS_PASS future/expired/missing original source cannot bind objectives or admit host/guest READY; same ticket commits after recovery on four sockets; synthetic only");
             ok(host.hostCommittedOriginalSceneEpochFromGameThread()==ticket.sceneEpoch);
             ok(host.attestOriginalRunningSceneFromGameThread(
                 90,2,0,0,0,0,0,0)==0); // duplicate source cannot rearm READY

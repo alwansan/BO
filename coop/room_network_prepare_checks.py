@@ -853,6 +853,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('coopAttestOriginalRunningScene(int episode,int level,int stage,',java)
             self.assertIn('originalRunningSceneFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('attestOriginalRunningSceneFromGameThread(',staging)
+            pre_ready=staging.split('int tokenHi,int tokenLo,int guestSlot,byte[] localObjectives){',1)[1].split('/** Source-only evidence',1)[0]
+            self.assertLess(pre_ready.index('!originalSourceStageFreshLocked()'),pre_ready.index('host.hostOriginalSceneLoaded('))
+            self.assertLess(pre_ready.index('!originalSourceStageFreshLocked()'),pre_ready.index('client.acknowledgeOriginalSceneLoaded('))
+            bind_scope=staging.split('public boolean bindOriginalObjectiveIdsFromGameThread(',1)[1].split('private boolean bindOriginalObjectiveIds(',1)[0]
+            self.assertLess(bind_scope.index('!originalSourceStageFreshLocked()'),bind_scope.index('return bindOriginalObjectiveIds('))
+            fresh_stage=staging.split('private boolean originalSourceStageFreshLocked(){',1)[1].split('}',1)[0]
+            self.assertIn('lastSourceStageAtNs!=0&&age>=0&&age<=3000000000L',fresh_stage)
             self.assertIn('if(!client.acknowledgeOriginalSceneLoaded(ticket,level,stage,sceneEpoch))',staging)
             self.assertNotIn('client.acknowledgeSceneLoaded(level,stage,sceneEpoch)',staging)
             self.assertIn('return queueSceneLoaded(null,mission,stage,epoch,false);',tls)
