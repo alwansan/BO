@@ -1,3 +1,15 @@
+## Chat Work68 — إبطال صلاحية المشهد المحلي عند تفريغ الضيف الأصلي، 2026-12-06
+
+على `3928678fa503072088f7af493fb8b1603661ee03` CI 4/4: TLS47626242692/job146008226116 أثبت RETIRED_STORY_INGRESS_CONTRACT_PASS وRETIRED_STORY_INGRESS_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. preflight47626242690 وAndroid47626242724 وUDP47626242700 ناجحة. لا إعادة للفحص.
+
+فجوة أصلية: ObserveOriginalUnloadAfter كان يثبت انتقال running pair لنفس world/episode/level/stage لكن JNI يتجه إلى HOST فقط؛ الضيف يبقى محليًا مع witness وlaunch key إلى أن يفقد freshness أو يبدأ حلقة جديدة. Java observeOriginalStageIdentity يرفض حلقة أقل، وليس الحلقة الحالية بعد تفريغها. لم نقس عطلًا حيًا.
+
+التغيير: نفس positive unload source ونفس استدعاء الأصل مرة واحدة؛ native ModHumanOriginalScenes.Retire يستهلك الحلقة الحالية عند owner exact، وGuestOriginalLaunchMatch.RetireOriginalUnload يمنع إعادة match/stream لنفس الحلقة؛ eye lookSourceMatched لا يعيد التأهل. الإبطال قبل JNI حتى عند عدم إتاحة Java. JNI موحد coopRetireOriginalSceneUnload(III)V؛ HOST يبقي شروط الإبطال السابقة، JOINED يستهلك الحلقة المحلية المطابقة فقط، يزيل readiness المحلية وobjective binding/retained object scope، يمنع refresh/rebind/READY القديم، ويسقط input/camera غير المختارة للكتابة لنفس التذكرة. لا إلغاء لقصة المضيف أو تغيير wire/READY/COMMIT العالمي. raw TLS transport قد يبقى COMMITTED، والحزم التي اختارها writer أو وصلت سابقًا لا تسترجع؛ لا ادعاء إبلاغ المضيف بانتهاء تحميل الضيف. إعادة دخول تتطلب حلقة أصلية جديدة وPREPARE مطابقًا؛ لا bypass. لا تعديل loader/AI/save/أصول.
+
+اختبار staged unload: exact owner/non-owner، إبطال key والمشهد فورًا ومنع إعادة تأهل الحلقة حتى إن عاد running pair اصطناعيًا، حلقة أحدث سليمة، JNI refs. أربعة TLS: guest unload قبل next source مع بقاء المضيف والآخرين؛ pad/world/object gated، old refresh/ready/late unload refused، الانتقال الموجود. objective test retained snapshot revoked one guest only. العلامات ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS وORIGINAL_GUEST_UNLOAD_LOCAL_SCOPE_TLS_PASS وORIGINAL_GUEST_UNLOAD_OBJECTIVE_SCOPE_TLS_PASS متوقعة، لم تشغل محليًا. لا خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — الحفاظ على الغرفة عند وصول حزم المهمة الملغاة متأخرة، 2026-12-06
 
 على `8a907aef4827ae8d9b111e5973bfdc614626fa21` CI 7/7: preflight47625398604/job146005622817 أثبت ORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS وROOM_NET_JAVA_PASS، TLS47625398608/job146005623028 أثبت ORIGINAL_GUEST_SCOPED_PAD_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. Android47625398685، Android source47625398591، parallel47625398641، harness47625398597، UDP47625398613 ناجحة. لا إعادة لفحص محسوم.

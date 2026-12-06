@@ -244,10 +244,10 @@ def prepare(root: pathlib.Path):
         com.racas.black.coop.RoomAppRooms.originalRunningSceneFromGameThread(
             episode,level,stage,sceneEpoch,rosterRevision,tokenHi,tokenLo,slot,objectives);
     }
-    // Positive original unload-phase transition. Retires only the matching
-    // host's old story ticket; never a game loader or room disconnect.
-    public void coopRetireOriginalHostUnload(int episode,int level,int stage) {
-        com.racas.black.coop.RoomAppRooms.retireOriginalHostUnloadFromGameThread(
+    // Positive original unload-phase transition. Host retires its old ticket;
+    // guest retires only local authority. No game loader or room disconnect.
+    public void coopRetireOriginalSceneUnload(int episode,int level,int stage) {
+        com.racas.black.coop.RoomAppRooms.retireOriginalSceneUnloadFromGameThread(
             episode,level,stage);
     }
     // Matched original core/stream level and stage as values on the genuine

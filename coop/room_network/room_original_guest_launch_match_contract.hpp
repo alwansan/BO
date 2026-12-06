@@ -73,6 +73,13 @@ public:
             resetLocked();sourceEpisode_=episode;
         }
     }
+    // A positively observed original unload consumes this local episode.
+    // Do not let another streaming or stable-player sample rebind it.
+    void RetireOriginalUnload(uint32_t episode)noexcept{
+        std::lock_guard<std::mutex> guard(mutex_);
+        if(!episode||episode<sourceEpisode_)return;
+        resetLocked();sourceEpisode_=episode;hasSample_=true;
+    }
     // Exact first original streaming entry of one original frontend
     // launch; NO fabricated launch from host network packets.
     // 78 = original selected stage MATCHES host plan,

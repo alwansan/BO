@@ -14,6 +14,7 @@ class ModHumanOriginalScenes {
   std::mutex lock_;
   std::thread::id owner_{};
   bool bound_ = false;
+  uint32_t retiredEpisode_ = 0;
   ModHumanOriginalScene scene_{};
 
 public:
@@ -23,6 +24,7 @@ public:
       std::lock_guard<std::mutex> lock(lock_);
       if (bound_ && owner_ != std::this_thread::get_id())
         return;
+      if (episode && episode <= retiredEpisode_) return;
       if (!stable || !episode || world < 0x10000 ||
           uint64_t(world) + 0x5cc0 > 0x100000000ull || level > 7 ||
           stage > 15 || !now) {
@@ -36,6 +38,25 @@ public:
       scene_ = {episode, world, level, stage, now};
     } catch (...) {
     }
+  }
+  // Only the same original owner may consume the positive before/after
+  // unload witness. A newer scene or another live identity wins.
+  bool Retire(uint32_t episode,uint32_t world,uint32_t level,uint32_t stage) noexcept {
+    try {
+      std::lock_guard<std::mutex> lock(lock_);
+      if(!bound_||owner_!=std::this_thread::get_id()||!episode||
+         episode<=retiredEpisode_||
+         g_originalStageFileOpen.ActiveEpisode()!=episode||
+         (scene_.episode&&(scene_.episode!=episode||scene_.world!=world||
+                            scene_.level!=level||scene_.stage!=stage)))return false;
+      retiredEpisode_=episode;scene_={};return true;
+    } catch (...) {return false;}
+  }
+  bool Retired(uint32_t episode) noexcept {
+    try {
+      std::lock_guard<std::mutex> lock(lock_);
+      return episode&&episode<=retiredEpisode_;
+    } catch (...) {return true;}
   }
   bool Read(uint64_t now, ModHumanOriginalScene &out) noexcept {
     try {

@@ -60,6 +60,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                     self.assertIn('ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS',
                                   result.stdout)
                     self.assertIn('ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS',result.stdout)
+                if role == 'unload':
+                    self.assertIn('ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS',result.stdout)
                 print(result.stdout, end='', flush=True)
 
     def test_original_skip_video_crlf_diagnostic_contract(self):
@@ -589,9 +591,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('#include "coop/room_original_guest_span.hpp"',difficulty_witness)
             self.assertNotIn('room_mod_human_presentation_witness.hpp',difficulty_witness)
             self.assertNotIn('room_original_bot_pool_witness.hpp',difficulty_witness)
-            self.assertIn('"coopRetireOriginalHostUnload","(III)V"',difficulty_witness)
-            self.assertIn('coopRetireOriginalHostUnload(int episode,int level,int stage)',java)
-            self.assertIn('RoomAppRooms.retireOriginalHostUnloadFromGameThread(',java)
+            self.assertIn('"coopRetireOriginalSceneUnload","(III)V"',difficulty_witness)
+            self.assertIn('coopRetireOriginalSceneUnload(int episode,int level,int stage)',java)
+            self.assertIn('RoomAppRooms.retireOriginalSceneUnloadFromGameThread(',java)
+            self.assertIn('OriginalModHumanScenes().Retire(before.episode,before.world,',difficulty_witness)
+            self.assertIn('GuestOriginalLaunchMatch().RetireOriginalUnload(before.episode)',difficulty_witness)
+            self.assertIn('!OriginalModHumanScenes().Retired(coreEpisode)',eye)
+            self.assertIn('session.retireOriginalSceneUnloadFromGameThread(episode,level,stage)',facade)
             self.assertIn('blackcoop::ObserveOriginalStreamingStageEntry()',difficulty)
             self.assertIn('blackcoop::ObserveOriginalStreamingStageEntry();\n    __imp__sub_001EDC90(ctx, base); // unchanged original game function',difficulty)
             self.assertIn('blackcoop::ObserveOriginalGuestPreparedStoryFrontend()',difficulty)

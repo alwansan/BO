@@ -235,7 +235,8 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         phaseQualifiedEpisode==coreEpisode&&phaseQualifiedWorld==world);
     // The source-match class is a stronger read-only identity than file
     // opens alone. No engine scene-ready callback is inferred from it.
-    const bool lookSourceMatched=coreStageIdentity.Matched(coreEpisode,world);
+    const bool lookSourceMatched=coreStageIdentity.Matched(coreEpisode,world)&&
+        !OriginalModHumanScenes().Retired(coreEpisode);
     // Independent original launch+selected stage+original stable world
     // correlation. Diagnostic only: NO READY and NO guest loader call.
     const int guestLaunchMatch=GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(

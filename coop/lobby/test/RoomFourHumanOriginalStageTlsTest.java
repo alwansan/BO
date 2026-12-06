@@ -412,6 +412,28 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 }
                 return true;
             });
+            // Positive local unload retires only this guest's source even
+            // before a different episode or any HOST ABORT arrives.
+            ok(!second.retireOriginalSceneUnloadFromGameThread(120,2,1));
+            java.util.concurrent.atomic.AtomicBoolean foreignGuestUnload=
+                new java.util.concurrent.atomic.AtomicBoolean(true);
+            Thread wrongUnloadThread=new Thread(()->foreignGuestUnload.set(
+                second.retireOriginalSceneUnloadFromGameThread(120,2,0)));
+            wrongUnloadThread.start();wrongUnloadThread.join();
+            ok(!foreignGuestUnload.get());
+            ok(second.retireOriginalSceneUnloadFromGameThread(120,2,0));
+            ok(!second.retireOriginalSceneUnloadFromGameThread(120,2,0));
+            ok(!second.observeOriginalStageIdentityFromGameThread(120,2,0));
+            ok(second.originalStageCandidateFromGameThread()==null);
+            ok(attest(second,120,actualSlots[0],ticket)==0);
+            ok(!scopedInput(second,ticket,120,actualSlots[0],2,1000,0,0,true,false));
+            ok(Arrays.stream(second.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
+            ok(Arrays.equals(second.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
+            ok(Arrays.equals(second.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));
+            ok(Arrays.equals(second.pollOriginalHostObjectEventFrameFromGameThread(),new int[]{-1}));
+            ok(host.storyStatus().committed&&second.storyStatus().committed&&
+               third.storyStatus().committed&&fourth.storyStatus().committed&&
+               ticket.same(host.storyStatus().ticket)&&host.snapshot().roster.players.size()==4);
             // Same level/stage but a NEW native loading episode cannot borrow
             // the old committed ticket's local readiness. Raw transport can
             // still be committed and fresh; native authority must be absent.
@@ -446,6 +468,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 }
                 return true;
             });
+            System.out.println("ORIGINAL_GUEST_UNLOAD_LOCAL_SCOPE_TLS_PASS one guest retires exact local scene before next episode, no stale pad/world/object scope, other peers and room preserved; synthetic only");
             System.out.println("GUEST_NATIVE_CANONICAL_FRAME_SCOPE_PASS: matching native envelope on humans and NPCs, positive empty pool, changed episode tombstones; SYNTHETIC SOURCE ONLY");
             System.out.println("GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS: fresh committed transport cannot authorize changed local episode; independent peers and empty NPC pool preserved; SYNTHETIC SOURCE ONLY");
             int priorWireId=fourth.snapshot().roster.self;
@@ -597,6 +620,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 // Even correct new local stage cannot reuse prior TLS ticket.
                 ok(attest(g,episode,nextSlots[i],next)==0);
                 ok(attest(g,episode,nextSlots[i],campaign)==2);
+                ok(!g.retireOriginalSceneUnloadFromGameThread(120+i,2,0)); // late old callback
                 receivedReady|=1<<(nextSlots[i]-1);
                 final int expectedReady=receivedReady;
                 until(()->{

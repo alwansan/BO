@@ -49,7 +49,7 @@ struct JNIEnv {
             assert(std::string_view(signature) == "()[I");
             return &fixture::preparedMethod;
         }
-        if (std::string_view(name) == "coopRetireOriginalHostUnload") {
+        if (std::string_view(name) == "coopRetireOriginalSceneUnload") {
             assert(std::string_view(signature) == "(III)V");
             return &fixture::unloadMethod;
         }
@@ -294,6 +294,13 @@ static void CheckUnloadWitness() {
     OriginalModHumanScenes().Observe(episode,world,2,1,true,fixture::now);
     const auto before=ObserveOriginalUnloadBefore();
     assert(before.Exact()&&before.episode==episode&&before.world==world);
+    // Establish the actual launch-match contract with synthetic source only.
+    OriginalGuestPreparedStory prepared{23,17,0,19,2,1,2,3};
+    assert(GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry(episode,2,1,&prepared)==78);
+    for(int i=0;i<30;++i)
+        GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(episode,world,2,1,true);
+    OriginalGuestLaunchMatchKey match{};
+    assert(GuestOriginalLaunchMatch().ReadMatchedKey(match,world));
     ObserveOriginalUnloadAfter(before); // no change
     assert(fixture::unloads.empty());
     // Different root or stage cannot retire the captured scene.
@@ -306,11 +313,29 @@ static void CheckUnloadWitness() {
     fixture::put(fixture::memory,world+0x5AEDu,uint8_t{1});
     assert(fixture::unloads.empty()&&fixture::refs==0);
     const auto snapshot=fixture::memory;
+    // A foreign thread cannot consume the owner's qualified unload witness.
+    std::thread foreign([&]{ObserveOriginalUnloadAfter(before);});
+    foreign.join();
+    assert(fixture::unloads.empty()&&GuestOriginalLaunchMatch().ReadMatchedKey(match,world));
     ObserveOriginalUnloadAfter(before);
     const std::array<int32_t,3> expected{static_cast<int32_t>(episode),2,1};
     assert(fixture::unloads.size()==1&&fixture::unloads[0]==expected);
     assert(fixture::memory==snapshot&&fixture::refs==0&&fixture::localFrameBase==-1);
-    // Source was no longer running, then an old captured episode is retired.
+    // Native authority is gone immediately, not after its 350ms TTL.
+    ModHumanOriginalScene retired{};
+    assert(OriginalModHumanScenes().Retired(episode));
+    assert(!OriginalModHumanScenes().Read(fixture::now,retired));
+    assert(!GuestOriginalLaunchMatch().ReadMatchedKey(match,world));
+    ObserveOriginalUnloadAfter(before);
+    assert(fixture::unloads.size()==1);
+    // Even if the same bytes look running again, the old episode is consumed.
+    kernel::W32(world+0x5AE4u,0x1Du);
+    OriginalModHumanScenes().Observe(episode,world,2,1,true,fixture::now);
+    assert(!OriginalModHumanScenes().Read(fixture::now,retired));
+    assert(!GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry(episode,2,1,&prepared));
+    for(int i=0;i<30;++i)
+        assert(!GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(episode,world,2,1,true));
+    assert(!GuestOriginalLaunchMatch().ReadMatchedKey(match,world));
     assert(!ObserveOriginalUnloadBefore().Exact());
     const auto fresh=g_originalStageFileOpen.BeginOriginalLaunchAttempt();
     assert(fresh>episode);
@@ -318,6 +343,15 @@ static void CheckUnloadWitness() {
     assert(fixture::unloads.size()==1);
     kernel::W32(world+0x5AE4u,0x1Du);
     OriginalModHumanScenes().Observe(fresh,world,2,1,true,fixture::now);
+    assert(OriginalModHumanScenes().Read(fixture::now,retired)&&retired.episode==fresh);
+    GuestOriginalLaunchMatch().ObserveOriginalLaunchAttempt(fresh);
+    ++prepared.sceneEpoch;++prepared.tokenLo;
+    assert(GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry(fresh,2,1,&prepared)==78);
+    for(int i=0;i<30;++i)
+        GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(fresh,world,2,1,true);
+    assert(GuestOriginalLaunchMatch().ReadMatchedKey(match,world)&&match.originalEpisode==fresh);
+    ObserveOriginalUnloadAfter(before);
+    assert(OriginalModHumanScenes().Read(fixture::now,retired)&&retired.episode==fresh);
     bool offThread=false;
     std::thread other([&]{offThread=ObserveOriginalUnloadBefore().Exact();});
     other.join();
@@ -325,6 +359,7 @@ static void CheckUnloadWitness() {
     fixture::now+=351;
     assert(!ObserveOriginalUnloadBefore().Exact());
     assert(fixture::unloads.size()==1&&fixture::refs==0);
+    std::cout<<"ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS immediate local retirement, same episode cannot requalify, newer launch unaffected; synthetic source only\n";
     std::cout<<"ORIGINAL_UNLOAD_JNI_WITNESS_PASS actual staged before/after, exact scoped values, no writes, local refs released; synthetic source only\n";
 }
 

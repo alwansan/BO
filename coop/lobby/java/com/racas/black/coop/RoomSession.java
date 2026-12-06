@@ -88,9 +88,9 @@ public final class RoomSession implements AutoCloseable {
     // confirmation; native source cannot authorize an unrelated TLS story.
     private RoomStoryWire.Ticket originalRunningReadyTicket;
     private int originalRunningReadyEpisode;
-    // Host-only tombstone after an observed original unload. Retain the
-    // monotonic native episode and story epoch; do not reoffer this source.
-    private int retiredOriginalHostEpisode;
+    // Local tombstone after a positive original unload, for either role.
+    // Retain monotonic native and story epochs; do not requalify this source.
+    private int retiredOriginalSceneEpisode;
     // Guest original scene's own independently enumerated objective IDs.
     // The binding is revoked permanently on a newer native stage episode.
     private RoomStoryWire.Ticket originalObjectiveBindingTicket;
@@ -137,7 +137,7 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             if(closed||!validStoryThread()||
                (phase!=Phase.HOSTING&&phase!=Phase.JOINED)||
-               episode<=retiredOriginalHostEpisode||level<0||level>8||stage<0||stage>15||
+               episode<=retiredOriginalSceneEpisode||level<0||level>8||stage<0||stage>15||
                (lastSourceStage!=null&&episode<lastSourceStage.originalEpisode))
                 return false;
             long now=System.nanoTime();
@@ -219,7 +219,7 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             if(!validStoryThread()||phase!=Phase.HOSTING||host==null||
                !host.isRunning()||lastSourceStage==null||
-               lastSourceStage.originalEpisode<=retiredOriginalHostEpisode||
+               lastSourceStage.originalEpisode<=retiredOriginalSceneEpisode||
                host.storyTicket()!=null)return false;
             try{
                 RoomWire.State state=host.snapshot();
@@ -333,7 +333,7 @@ public final class RoomSession implements AutoCloseable {
          int tokenHi,int tokenLo,int guestSlot,byte[] localObjectives){
         synchronized(lock){
             if(closed||!validStoryThread()||
-               lastSourceStage==null||episode<=retiredOriginalHostEpisode||
+               lastSourceStage==null||episode<=retiredOriginalSceneEpisode||
                lastSourceStage.originalEpisode!=episode||
                lastSourceStage.level!=level||lastSourceStage.stage!=stage||
                level<0||level>7||stage<0||stage>15||
@@ -399,6 +399,7 @@ public final class RoomSession implements AutoCloseable {
     public OriginalStageCandidate originalStageCandidateFromGameThread(){
         synchronized(lock){
             if(!validStoryThread()||lastSourceStage==null||
+               lastSourceStage.originalEpisode<=retiredOriginalSceneEpisode||
                System.nanoTime()-lastSourceStageAtNs>60000000000L)return null;
             OriginalStageCandidate value=lastSourceStage;
             return new OriginalStageCandidate(value.originalEpisode,value.level,value.stage);
@@ -1151,7 +1152,7 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             if(closed||!validStoryThread()||phase!=Phase.JOINED||
                client==null||!client.isRunning()||client.storyCommitted()||
-               localEpisode<=0||lastSourceStage==null||
+               localEpisode<=retiredOriginalSceneEpisode||lastSourceStage==null||
                lastSourceStage.originalEpisode!=localEpisode||
                 System.nanoTime()-lastSourceStageAtNs>3000000000L)return false;
             RoomStoryWire.Ticket t=client.storyTicket();
@@ -1251,7 +1252,7 @@ public final class RoomSession implements AutoCloseable {
     boolean retireOriginalHostUnloadFromGameThread(int episode,int level,int stage){
         synchronized(lock){
             if(closed||!validStoryThread()||phase!=Phase.HOSTING||host==null||
-               !host.isRunning()||episode<=retiredOriginalHostEpisode||
+               !host.isRunning()||episode<=retiredOriginalSceneEpisode||
                lastSourceStage==null||lastSourceStage.originalEpisode!=episode||
                lastSourceStage.level!=level||lastSourceStage.stage!=stage||
                originalRunningReadyEpisode!=episode||originalRunningReadyTicket==null||
@@ -1264,12 +1265,36 @@ public final class RoomSession implements AutoCloseable {
             if(current!=null&&!current.same(expected))return false;
             if(current!=null&&!host.cancelStoryIfCurrent(expected)&&host.storyTicket()!=null)
                 return false;
-            retiredOriginalHostEpisode=episode;
+            retiredOriginalSceneEpisode=episode;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
             lastSourceStageAtNs=0;lastEye=null;
             publishedEyeWorld=null;publishedEyeWorldAtNs=0;
             hostHumanPoses.resetForNewRoom();
             event("ORIGINAL_HOST_UNLOAD_STORY_RETIRED");
+            return true;
+        }
+    }
+    /** Role-neutral native callback; guest unload never cancels host story. */
+    boolean retireOriginalSceneUnloadFromGameThread(int episode,int level,int stage){
+        synchronized(lock){
+            if(phase==Phase.HOSTING)
+                return retireOriginalHostUnloadFromGameThread(episode,level,stage);
+            if(closed||!validStoryThread()||phase!=Phase.JOINED||client==null||
+               !client.isRunning()||episode<=retiredOriginalSceneEpisode||
+               lastSourceStage==null||lastSourceStage.originalEpisode!=episode||
+               lastSourceStage.level!=level||lastSourceStage.stage!=stage)return false;
+            // Revoke only local engine authority. A later authenticated
+            // PREPARE or the other guests' current story is not ours to cancel.
+            if(originalRunningReadyTicket!=null&&originalRunningReadyEpisode==episode)
+                client.discardPendingOriginalSource(originalRunningReadyTicket);
+            if(originalObjectiveBindingTicket!=null&&originalObjectiveBindingEpisode==episode)
+                client.revokeObjectiveSource(originalObjectiveBindingTicket);
+            retiredOriginalSceneEpisode=episode;
+            originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
+            originalObjectiveBindingTicket=null;originalObjectiveBindingEpisode=0;
+            deliveredObjectTicket=null;deliveredObjectEpisode=deliveredObjectSequence=0;
+            lastSourceStageAtNs=0;lastEye=null;
+            event("ORIGINAL_GUEST_UNLOAD_LOCAL_SOURCE_RETIRED");
             return true;
         }
     }
@@ -1307,7 +1332,7 @@ public final class RoomSession implements AutoCloseable {
             sourceStagePrepare.reset();
             originalGuestFrontendThread=null;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
-            retiredOriginalHostEpisode=0;
+            retiredOriginalSceneEpisode=0;
             originalObjectiveBindingTicket=null;originalObjectiveBindingEpisode=0;
             oldHost=host;oldClient=client;oldAnnouncer=announcer;
             host=null;client=null;announcer=null;phase=Phase.CONNECTING;
@@ -1451,7 +1476,7 @@ public final class RoomSession implements AutoCloseable {
             sourceStagePrepare.reset();
             originalGuestFrontendThread=null;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
-            retiredOriginalHostEpisode=0;
+            retiredOriginalSceneEpisode=0;
             originalObjectiveBindingTicket=null;originalObjectiveBindingEpisode=0;
             oldHost=host;oldClient=client;oldAnnouncer=announcer;
             host=null;client=null;announcer=null;phase=Phase.IDLE;description="";fingerprint="";

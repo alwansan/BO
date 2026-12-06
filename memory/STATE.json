@@ -1,4 +1,24 @@
 {
+  "work68ChatGuestUnloadLocalScope": {
+    "date": "2026-12-06",
+    "base": "3928678fa503072088f7af493fb8b1603661ee03",
+    "validation": {
+      "success": 4,
+      "tls": 47626242692,
+      "tlsJob": 146008226116,
+      "markers": [
+        "RETIRED_STORY_INGRESS_CONTRACT_PASS",
+        "RETIRED_STORY_INGRESS_TLS_PASS"
+      ],
+      "preflight": 47626242690,
+      "android": 47626242724,
+      "udp": 47626242700
+    },
+    "change": "Existing positive original unload retires exact local native scene episode and guest launch-match, before JNI. Role-neutral JNI routes host old exact ticket cancel or guest local-only source retirement. Guest loses local readiness/objective binding/object authority, same episode cannot refresh/reattest; pending not-selected camera and pad frames cleared on exact ticket. No host ABORT from guest, global COMMIT remains possible, no new wire/loader/engine write. Earlier selected/sent packets not recalled; not guest withdrawal protocol.",
+    "test": "ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS / ORIGINAL_GUEST_UNLOAD_LOCAL_SCOPE_TLS_PASS / ORIGINAL_GUEST_UNLOAD_OBJECTIVE_SCOPE_TLS_PASS expected; synthetic actual source fixture and real TLS. Not run locally.",
+    "next": "Verify CI and markers, then prioritize independent functional story or original interaction gap; no private path or phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatRetiredStoryIngress": {
     "date": "2026-12-06",
     "base": "8a907aef4827ae8d9b111e5973bfdc614626fa21",

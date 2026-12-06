@@ -49,8 +49,13 @@ inline void ObserveOriginalUnloadAfter(const OriginalUnloadPhaseSample& before)n
     if(!before.Exact())return;
     const auto after=ReadOriginalUnloadPhase(before.episode,before.world,before.level,before.stage);
     if(!ObservedOriginalRunningUnload(before,after))return;
-    // No pointer, memory bytes or engine operation crosses JNI. Java will
-    // require the exact host's previously READY ticket and same game thread.
+    // Revoke the native scene and guest launch evidence even if Android
+    // cannot receive the callback. This is local authority, not a loader.
+    if(!OriginalModHumanScenes().Retire(before.episode,before.world,
+        static_cast<uint32_t>(before.level),static_cast<uint32_t>(before.stage)))return;
+    GuestOriginalLaunchMatch().RetireOriginalUnload(before.episode);
+    // No pointer, memory bytes or engine operation crosses JNI. Java
+    // independently checks the matching source and role on its game thread.
     JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
     if(!env||env->ExceptionCheck())return;
     if(env->PushLocalFrame(2)<0){
@@ -61,7 +66,7 @@ inline void ObserveOriginalUnloadAfter(const OriginalUnloadPhaseSample& before)n
     if(activity&&!env->ExceptionCheck()){
         jclass cls=env->GetObjectClass(activity);
         if(cls&&!env->ExceptionCheck()){
-            jmethodID method=env->GetMethodID(cls,"coopRetireOriginalHostUnload","(III)V");
+            jmethodID method=env->GetMethodID(cls,"coopRetireOriginalSceneUnload","(III)V");
             if(method&&!env->ExceptionCheck())
                 env->CallVoidMethod(activity,method,static_cast<jint>(before.episode),
                     static_cast<jint>(before.level),static_cast<jint>(before.stage));

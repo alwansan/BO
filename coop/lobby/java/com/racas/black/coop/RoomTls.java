@@ -877,6 +877,17 @@ public final class RoomTls {
                 return true;
             }
         }
+        // Local unload: drop not-yet-selected publications from the exact
+        // attested ticket without resetting sequences or changing story state.
+        // A writer that already selected a frame may still finish sending it.
+        boolean discardPendingOriginalSource(RoomStoryWire.Ticket exact){
+            synchronized(lifecycle){
+                if(closed.get()||story==null||exact==null||!story.same(exact))
+                    return false;
+                inputFrames.clear();cameraFrames.clear();
+                return true;
+            }
+        }
         /** A local verified scene change permanently revokes objective
          * values for this ticket; a new PREPARE is required to bind again.
          * In-flight chunks are ignored rather than killing an otherwise valid

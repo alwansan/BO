@@ -299,6 +299,14 @@ public final class RoomObjectiveSessionTlsTest {
             ok(g3.isHostObjectiveSnapshotCurrentFromGameThread(62,beforeNewer),"new sample consumable");
             passed("consume_ttl_episode_thread_and_fresh_recovery");
 
+            ok(g2.retireOriginalSceneUnloadFromGameThread(61,0,1),"positive guest unload");
+            ok(g2.readHostObjectivesFromGameThread()==null,"unload revokes current read");
+            ok(!g2.isHostObjectiveSnapshotCurrentFromGameThread(61,beforeScene),"unload revokes retained completion");
+            ok(!g2.observeOriginalStageIdentityFromGameThread(61,0,1),"unloaded episode cannot refresh");
+            ok(g2.storyStatus().committed&&host.storyStatus().committed,"local unload does not cancel story");
+            ok(g3.readHostObjectivesFromGameThread()!=null&&g4.readHostObjectivesFromGameThread()!=null,
+               "other guests retain own objective source");
+            System.out.println("ORIGINAL_GUEST_UNLOAD_OBJECTIVE_SCOPE_TLS_PASS local unload revokes only one guest before new launch");
             ok(g2.observeOriginalStageIdentityFromGameThread(100,0,1),
                "new local episode even with same mission and stage");
             ok(g2.readHostObjectivesFromGameThread()==null,"revoked read");
