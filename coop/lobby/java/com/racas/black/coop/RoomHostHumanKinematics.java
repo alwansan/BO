@@ -96,10 +96,11 @@ final class RoomHostHumanKinematics {
             return false;
         long nx=(long)p.x+vx,nz=(long)p.z+vz;
         if(nx< -MAX_CM||nx>MAX_CM||nz< -MAX_CM||nz>MAX_CM)return false;
-        // Once the real guest original feet have arrived, input updates only
-        // intent/buttons; do NOT integrate a second fictional trajectory.
-        if(!p.sourceActive){p.x=(int)nx;p.z=(int)nz;}
-        p.yaw=input.yaw;
+        // Once an original pose has arrived, the sampled position AND
+        // forward heading remain authoritative for visual values. Pad
+        // intent (even a newer sequence or missing-yaw neutral fallback)
+        // must not replace that pose with another trajectory or heading.
+        if(!p.sourceActive){p.x=(int)nx;p.z=(int)nz;p.yaw=input.yaw;}
         // These buttons are value-only; fire/jump must never directly invoke
         // original weapon physics, NPC AI or quest state.
         p.flags=(input.fire?1:0)|(input.jump?2:0);
@@ -135,6 +136,7 @@ final class RoomHostHumanKinematics {
         if(nx< -MAX_CM||nx>MAX_CM||ny< -MAX_CM||ny>MAX_CM||
            nz< -MAX_CM||nz>MAX_CM)return false;
         p.x=(int)nx;p.y=(int)ny;p.z=(int)nz;
+        p.yaw=sample.yawCentiDeg;
         p.lastSourceSeq=sample.sequence;p.lastSourceNs=nowNs;
         p.sourceActive=true;
         return true;

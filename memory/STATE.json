@@ -1,4 +1,30 @@
 {
+  "work68ChatOriginalSourceHeading": {
+    "date": "2026-12-06",
+    "base": "08095c84361d7f8a09e6d480b8377850aa0f3312",
+    "previousValidation": {
+      "all": "success",
+      "realTls": 47594065923,
+      "realTlsJob": 145906858017,
+      "markers": [
+        "GUEST_NATIVE_CANONICAL_FRAME_SCOPE_PASS",
+        "GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS"
+      ],
+      "preflight": 47594065863,
+      "preflightJob": 145906857758,
+      "nativeMarker": "ORIGINAL_CANONICAL_INBOX_SCOPE_PASS",
+      "parallel": 47594065860,
+      "androidSource": 47594065851,
+      "androidPlatform": 47594065852,
+      "udp": 47594065884
+    },
+    "finding": "RoomSession source-qualified eye/feet already receives original forward yaw (native QuantizeOriginalForwardYaw). The guest encoder dropped it: RoomCameraEyeWire body60 contained only eye and feet; RoomHostHumanKinematics used independent pad yaw even after sourceActive. A newer pad sequence or neutral fallback could give a heading unrelated to the accepted feet observation. No measured phone fault.",
+    "change": "HUMAN_CAMERA_EYE adds signed yaw int32 [-18000,18000] (body64/frame72). Strict RoomWire VERSION/PROFILE13 rejects older v12; same build required across peers. Existing JNI source shape, other wire bodies, source scope, source replay, time bounds, position clamp, flags, READY/COMMIT and engine unchanged. Reconcile accepted source sets per-slot yaw; after sourceActive, separate pad commands affect intent/flags but not visual heading. Before first source, pad yaw remains placeholder. Last accepted heading persists during source gap; no freshness/gameplay assertion.",
+    "test": "Wire exact length, legacy profile/version/body and invalid yaw rejection; real TLS verifies 3 distinct raw source headings; deterministic host kinematics tests per-slot pose/flags, stale replay, neutral-pad heading retention, standing turn and new ticket; existing four-human RoomSession test requires distinct exact source yaw in all four presentation viewpoints. Expected HOST_ORIGINAL_POSE_HEADING_PASS and THREE_GUEST_SOURCE_HEADINGS_PASS. Not run locally.",
+    "workflowAudit": "No workflow changes since 6e8f985. Ordinary push CI only. No private runtime/assets/keys/lab.",
+    "sharedGameplayVerified": false,
+    "next": "Verify CI and exact markers. Correct concrete failures only. Then independent functional gap, not a repeat of source-heading test; original native actor lifetime/renderer still blocked."
+  },
   "work68ChatNativeCanonicalInboxScope": {
     "date": "2026-12-06",
     "base": "9e813b391ffba006880a86822283bd7c28d61b43",

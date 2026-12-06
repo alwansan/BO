@@ -43,7 +43,7 @@ public final class RoomHostHumanKinematicsTest {
             1252000000L,1252L));
         ok(host.observeHostSourceFeet(t,5000,6000,7000));
         ok(host.reconcileOriginalGuestFeet(t,2,
-            new RoomCameraEyeWire.Eye(t,1,0,0,0,last.xCm+50,last.yCm,last.zCm),
+            new RoomCameraEyeWire.Eye(t,1,0,0,0,last.xCm+50,last.yCm,last.zCm,0),
             1253000000L));
         ok(find(host.remotePoses(t,1253L),2).flags==0);
         ok(host.acceptAuthenticated(t,2,input(t,2,0,0,-4500,false,true),
@@ -59,8 +59,44 @@ public final class RoomHostHumanKinematicsTest {
         for(RoomWorldSnapshotWire.Avatar p:host.remotePoses(next,1506L))ok(p.flags==0);
         System.out.println("HOST_TRANSIENT_CONTROLS_RECEIVE_AGE_PASS: per-slot expiry at publication; original receipt clock; pose retained; synthetic values only");
     }
+    static void sourceHeadingOwnsPose()throws Exception{
+        RoomStoryWire.Ticket t=ticket(1,1,15);
+        RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+        ok(host.observeHostSourceFeet(t,1000,2000,3000));
+        for(int id=2;id<=4;id++){
+            ok(host.acceptAuthenticated(t,id,input(t,1,0,0,1000*id,false,false),
+                100000000L,100L));
+            ok(find(host.remotePoses(t,100L),id).yawCentiDeg==1000*id);
+            int x=find(host.remotePoses(t,100L),id).xCm;
+            int yaw=id==2?18000:id==3?-9000:4500;
+            ok(host.reconcileOriginalGuestFeet(t,id,new RoomCameraEyeWire.Eye(
+                t,1,0,0,0,x,2000,3000,yaw),200000000L));
+            ok(find(host.remotePoses(t,200L),id).yawCentiDeg==yaw);
+            ok(host.acceptAuthenticated(t,id,input(t,2,1000,0,0,true,false),
+                225000000L,225L));
+            RoomWorldSnapshotWire.Avatar pose=find(host.remotePoses(t,225L),id);
+            ok(pose.yawCentiDeg==yaw&&pose.xCm==x&&pose.flags==1);
+            ok(!host.reconcileOriginalGuestFeet(t,id,new RoomCameraEyeWire.Eye(
+                t,1,0,0,0,x,2000,3000,0),250000000L));
+            ok(find(host.remotePoses(t,250L),id).yawCentiDeg==yaw);
+        }
+        // An original turn without a body step changes only that slot.
+        int x=find(host.remotePoses(t,300L),2).xCm;
+        ok(host.reconcileOriginalGuestFeet(t,2,new RoomCameraEyeWire.Eye(
+            t,2,0,0,0,x,2000,3000,-17900),300000000L));
+        ok(find(host.remotePoses(t,300L),2).yawCentiDeg==-17900);
+        ok(find(host.remotePoses(t,300L),3).yawCentiDeg==-9000);
+        ok(find(host.remotePoses(t,300L),4).yawCentiDeg==4500);
+        RoomStoryWire.Ticket next=ticket(2,2,15);
+        ok(host.observeHostSourceFeet(next,1000,2000,3000));
+        ok(host.acceptAuthenticated(next,2,input(next,1,0,0,6000,false,false),
+            400000000L,400L));
+        ok(find(host.remotePoses(next,400L),2).yawCentiDeg==6000);
+        System.out.println("HOST_ORIGINAL_POSE_HEADING_PASS: source yaw owns visual heading after feet; independent slots and replay guard; SYNTHETIC SOURCE ONLY");
+    }
     public static void main(String[]args)throws Exception{
         transientControlsExpire();
+        sourceHeadingOwnsPose();
         RoomStoryWire.Ticket first=ticket(1,1,15),changed=ticket(2,2,15);
         RoomHostHumanKinematics host=new RoomHostHumanKinematics();
         ok(!host.observeHostSourceFeet(null,100,200,300));
@@ -90,7 +126,7 @@ public final class RoomHostHumanKinematicsTest {
         // pose accuracy, but are bounded and NEVER copied directly.
         int preSource=find(host.remotePoses(first,10100L),2).xCm;
         RoomCameraEyeWire.Eye realFeet=new RoomCameraEyeWire.Eye(first,1,
-            0,0,0,preSource+600,2000,3000);
+            0,0,0,preSource+600,2000,3000,0);
         ok(!host.reconcileOriginalGuestFeet(changed,2,realFeet,10100000000L));
         ok(!host.reconcileOriginalGuestFeet(first,1,realFeet,10100000000L));
         ok(!host.reconcileOriginalGuestFeet(first,5,realFeet,10100000000L));
@@ -107,12 +143,12 @@ public final class RoomHostHumanKinematicsTest {
         ok(find(host.remotePoses(first,10110L),2).flags==2);
         ok(host.reconcileOriginalGuestFeet(first,2,
             new RoomCameraEyeWire.Eye(first,2,0,0,0,
-                preSource+700,2000,3000),10150000000L));
+                preSource+700,2000,3000,0),10150000000L));
         ok(find(host.remotePoses(first,10150L),2).xCm>reconciled);
         // A fresh original source from a different scene is always rejected.
         ok(!host.reconcileOriginalGuestFeet(first,2,
             new RoomCameraEyeWire.Eye(changed,3,0,0,0,
-                preSource+50,2000,3000),10200000000L));
+                preSource+50,2000,3000,0),10200000000L));
         two=find(host.remotePoses(first,10200L),2);
         // Observing original host actor again must NOT teleport remote people.
         ok(host.observeHostSourceFeet(first,5000,7000,9000));

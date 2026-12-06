@@ -1,3 +1,15 @@
+## Chat Work68 — اتجاه الجسم من العينة الأصلية نفسها، 2026-12-06
+
+على `08095c84361d7f8a09e6d480b8377850aa0f3312` CI 6/6: realTLS47594065923/job145906858017 أثبت GUEST_NATIVE_CANONICAL_FRAME_SCOPE_PASS وGUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS؛ preflight47594065863/job145906857758 أثبت ORIGINAL_CANONICAL_INBOX_SCOPE_PASS؛ parallel47594065860 وAndroid source47594065851 وAndroid platform47594065852 وUDP47594065884 ناجحة. لا إعادة لفحص النطاق.
+
+فجوة مستقلة في حركة العرض: room_original_eye_witness.hpp يقرأ forward yaw مع العين والأقدام؛ RoomSession.java يمرره للمضيف لكن يسقطه عند offerOriginalCameraEye للضيف؛ RoomCameraEyeWire body60 وRoomHostHumanKinematics.java يعتمدان على yaw حزمة pad منفصلة حتى بعد sourceActive. قد يظهر اتجاه لا يخص عينة الأقدام أو يتغير بسبب neutral fallback؛ لا عطل هاتف مقاس.
+
+التصحيح: HUMAN_CAMERA_EYE type14 يضيف yaw int32 بحد ±18000 (body64/frame72)؛ VERSION/PROFILE13، رفض v12 عمدًا، يجب تطابق النسخة لدى كل الأطراف. JNI وبقية الحزم وتذكرة المصدر وsequence/TTL/clamp/READY/COMMIT والمحرك بلا تغيير. yaw العينة الأصلية المقبولة يملك اتجاه العرض بعد sourceActive؛ pad يبقى للأزرار/intent، وyaw المؤقت قبل أول مصدر فقط. دوران دون انتقال ممكن من عينة أصلية. يحتفظ بآخر اتجاه عند انقطاع المصدر؛ ليس برهان حداثة. لا تغيير الحفظ أو AI أو الجسد أو تفعيل clone.
+
+اختبارات wire للحدود والطول والإصدار السابق، TLS ثلاثة مصادر اتجاهات مختلفة، fixture kinematics للحركة والدوران دون نقل والإدخال المحايد/replay وتبدل التذكرة؛ اختبار RoomSession أربعة بشر يتحقق من اتجاه كل عينة في أربع وجهات عرض. العلامتان HOST_ORIGINAL_POSE_HEADING_PASS وTHREE_GUEST_SOURCE_HEADINGS_PASS متوقعتان، لم تُشغّلا محليًا. تحديث وثيقة بروتوكول الغرفة وفحص التجهيز؛ المشغلات بلا تغيير منذ 6e8f985. لا تشغيل خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة دون إعادة الاختبار؛ لا ادعاء عرض أصل أو مشاركة لعبة.
+
+---
+
 ## Chat Work68 — نطاق اللقطتين المخزنتين في native قبل قبول العالم، 2026-12-06
 
 على `9e813b391ffba006880a86822283bd7c28d61b43` CI 7/7: realTLS47593210653/job145904152450 أثبت ORIGINAL_EYE_PUBLICATION_EPISODE_SCOPE_PASS وTWO_ROLE_INDEPENDENT_BODY_MOTION_PASS وTHREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS. Android platform47593210914، Android source47593210713، preflight47593210714، parallel47593210934، harness47593210698 وUDP47593210718 ناجحة. لا إعادة للإرسال.

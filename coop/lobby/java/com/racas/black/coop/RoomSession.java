@@ -455,7 +455,7 @@ public final class RoomSession implements AutoCloseable {
                 if(phase==Phase.JOINED&&client!=null&&localEyeTransportSeq<Integer.MAX_VALUE){
                     RoomStoryWire.Ticket exact=originalGuestSourceTicketLocked();
                     if(exact!=null)client.offerOriginalCameraEye(exact,
-                        ++localEyeTransportSeq,x,y,z,bx,by,bz);
+                        ++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw);
                 }else if(phase==Phase.HOSTING&&host!=null&&host.isRunning()&&
                          host.storyCommitted()&&hostEyeWorldTick<Integer.MAX_VALUE){
                     RoomStoryWire.Ticket exact=host.storyTicket();

@@ -11,11 +11,11 @@ public final class WireTest {
   byte[] frame=RoomWire.join(join);
   check(RoomWire.parseJoin(RoomWire.decode(frame)).name.equals("علي"));
   byte[] wrong=frame.clone();wrong[4]=99;rejects(()->RoomWire.decode(wrong));
-  // Version 9 peers cannot safely consume the new objective chunk stream.
-   check(RoomWire.VERSION==12&&RoomWire.PROFILE==12);
-  byte[] oldVersion=frame.clone();oldVersion[4]=9;
+  // Version 12 peers cannot consume the expanded source eye/feet/yaw.
+  check(RoomWire.VERSION==13&&RoomWire.PROFILE==13);
+  byte[] oldVersion=frame.clone();oldVersion[4]=12;
   rejects(()->RoomWire.decode(oldVersion));
-  byte[] oldProfile=frame.clone();oldProfile[8+20]=0;oldProfile[8+20+1]=9;
+  byte[] oldProfile=frame.clone();oldProfile[8+20]=0;oldProfile[8+20+1]=12;
   rejects(()->RoomWire.parseJoin(RoomWire.decode(oldProfile)));
   // Framing bounds only: the objective assembler separately validates bodies.
   byte[] objectiveFrame=RoomWire.frame(RoomWire.OBJECTIVE_CHUNK,new byte[504]);

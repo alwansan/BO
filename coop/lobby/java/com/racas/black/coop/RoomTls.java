@@ -891,12 +891,12 @@ public final class RoomTls {
             }
         }
         /** Original native camera update, no socket I/O on caller thread. */
-        public boolean offerOriginalCameraEye(int sequence,int x,int y,int z,int bx,int by,int bz)
+        public boolean offerOriginalCameraEye(int sequence,int x,int y,int z,int bx,int by,int bz,int yaw)
             throws IOException{
-            return offerOriginalCameraEye(null,sequence,x,y,z,bx,by,bz);
+            return offerOriginalCameraEye(null,sequence,x,y,z,bx,by,bz,yaw);
         }
         boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,
-                int sequence,int x,int y,int z,int bx,int by,int bz)throws IOException{
+                int sequence,int x,int y,int z,int bx,int by,int bz,int yaw)throws IOException{
             synchronized(lifecycle){
                 RoomStoryWire.Ticket ticket=story;
                 RoomWire.State state=view;
@@ -905,7 +905,7 @@ public final class RoomTls {
                    state.revision!=ticket.rosterRevision||
                    !MessageDigest.isEqual(state.session,ticket.session())||
                    sequence<=lastQueuedEyeSequence)return false;
-                byte[] frame=RoomCameraEyeWire.encode(ticket,sequence,x,y,z,bx,by,bz);
+                byte[] frame=RoomCameraEyeWire.encode(ticket,sequence,x,y,z,bx,by,bz,yaw);
                 lastQueuedEyeSequence=sequence;
                 cameraFrames.clear();
                 return cameraFrames.offer(frame);

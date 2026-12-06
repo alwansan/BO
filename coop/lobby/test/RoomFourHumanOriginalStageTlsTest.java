@@ -103,6 +103,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
         int[] before=host.otherHumanPresentationFromGameThread();
         ok(before.length==34);
         int[][] expected=new int[5][3];
+        int[] headings=new int[5];
         final int[] shifts={7,-9,11}; // separate axes; within even the 12cm base cap
         for(int i=0;i<guests.length;i++){
             int slot=slots[i],at=16+6*(slot-2);
@@ -110,6 +111,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             for(int axis=0;axis<3;axis++)
                 expected[slot][axis]=before[at+1+axis];
             expected[slot][i]+=shifts[i];
+            headings[slot]=-1000-i;
             // Eye coordinates are deliberately different from the feet.
             ok(guests[i].observeOriginalEyeFromGameThread(
                 -3000-i,4000+i,5000+i,expected[slot][0],expected[slot][1],
@@ -121,7 +123,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
             for(int slot=2;slot<=4&&reached;slot++){
                 int at=16+6*(slot-2);
                 reached=published[at]==slot&&published[at+1]==expected[slot][0]&&
-                    published[at+2]==expected[slot][1]&&published[at+3]==expected[slot][2];
+                    published[at+2]==expected[slot][1]&&published[at+3]==expected[slot][2]&&
+                    published[at+4]==headings[slot];
             }
             if(!reached){
                 // The latest-only TLS stream may skip intermediate ticks.
@@ -139,7 +142,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                     if(slot==1)ok(a.xCm==10000&&a.yCm==12000&&a.zCm==14000&&
                                   a.yawCentiDeg==4500);
                     else ok(a.xCm==expected[slot][0]&&a.yCm==expected[slot][1]&&
-                            a.zCm==expected[slot][2]);
+                            a.zCm==expected[slot][2]&&a.yawCentiDeg==headings[slot]);
                 }
                 if(!sameView(published,w,90,1,ticket)||
                    !sameView(guests[i].otherHumanPresentationFromGameThread(),
@@ -147,6 +150,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             }
             return true;
         });
+        System.out.println("THREE_GUEST_SOURCE_HEADINGS_PASS: exact original pose heading for each guest on four viewpoints; SYNTHETIC SOURCE ONLY");
         System.out.println("THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS: independent XYZ feet through RoomSession and TLS; exact common tick, all four viewpoints exclude self; SYNTHETIC SOURCE ONLY");
     }
 
