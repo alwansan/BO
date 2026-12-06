@@ -2206,4 +2206,89 @@ function checkNativeAssetArchiveNegatives(r){
 const nativeAssetRecord=JSON.parse(readFileSync(new URL("./evidence/47595718412.json",import.meta.url),"utf8"));
 const nativeAssetArchive=verifyNativeAssetArchive(nativeAssetRecord);
 const nativeAssetNegatives=checkNativeAssetArchiveNegatives(nativeAssetRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives}},null,2));
+// Batch 32: preserve actual native condition predicate, timeout, exact payloads and cleanup.
+function verifyNativeSyncArchive(r){
+  const req=(ok,why)=>{if(!ok)throw Error("NATIVE SYNC: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&eq(Object.keys(v).sort(),[...ks].sort());
+  const all=(v,ks,value)=>ks.every(k=>v?.[k]===value);
+  req(r?.run===47597523016&&r.job===145917905741&&r.sourceRevision==="19d92df0372face3f1aaa6cf0eba990f130783c9"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_native_sync","archive identity");
+  req(all(a,["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","nativeThreadPoolVerified","lockFreeOrderingVerified","schedulerPerformanceVerified","gameNativeThreadsTested","rawThreadIdsRetained","rawPayloadRetained"],false),"scope");
+  req(all(a,["syntheticApkBuilt","syntheticApkInstalled","nativeConditionHandoffVerified","nativeMonotonicTimeoutVerified","nativeSyncRetirementVerified","appResultObserved","probeCompleted"],true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="native_condition_empty_wake_timeout_payload_handoff_retirement_verified","result summary");
+  req(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&all(a.libpulseRepair,["attempted","installAttempted","verified"],true)&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  req(t?.negativeControlsRejected===86&&all(t,["oracleSelfTestPassed","emptySignalNotWorkRequired","monotonicTimeoutRequired","twoPayloadChecksumsRequired","joinBeforeDestroyRequired","partialNotPromoted"],true),"native sync self-test");
+  req(all(s,["inventoryOraclePassed","noBundledRetry","incompletePackageRejected","missingPackageFailureStops","initialDataLayoutOraclePassed","missingOrAmbiguousDataRejected"],true)&&s.rawSdkOutputRetained===false,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=v=>Array.isArray(v)&&v.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&eq(v.revision,rev)&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  req(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===83&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  req(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,[2,0,0],true,null)&&present(fin[platform],[2,0,0],true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,[35,0,0],null,null)&&present(fin[tools],[35,0,0],null,null),"existing SDK packages");
+  const x=p[image];
+  req(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,[9,0,0],null,"official_empty_data_marker")&&present(fin[image],[9,0,0],null,"official_empty_data_marker"),"system image admission");
+  const ndk=a.ndkInventory;
+  req(keys(ndk,["before","install","after"])&&ndk.before?.state==="absent"&&ndk.before.revisionMatches===false&&ndk.before.compilerExecutable===false&&ndk.install?.attempted===true&&ndk.install.exitCode===0&&empty(ndk.install.categories)&&ndk.after?.state==="present"&&ndk.after.revisionMatches===true&&ndk.after.compilerExecutable===true,"observed NDK admission");
+  const id=a.packageIdentity;
+  req(keys(id,["elfMachine","elfClassBits","elfType","nativeLibraryEntries","librarySha256","apkSha256"])&&id.elfMachine===62&&id.elfClassBits===64&&id.elfType===3&&id.nativeLibraryEntries===1&&id.librarySha256==="d1217486465cfd980b91622cc10a22385774db3738cc91638e0b6498f2cd1428"&&id.apkSha256==="d48034b21f327d852e490f2bf64ecbf89380194dc8cff680e89ec528ca1074ea","observed signed package identity");
+  req(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application,v=app?.native;
+  req(keys(app,["outcome","identityVerified","libraryLoaded","javaCallerRetained","native","trace"])&&app.outcome==="pass"&&all(app,["identityVerified","libraryLoaded","javaCallerRetained"],true),"native app summary");
+  req(keys(v,["machine","pointerBytes","uidMatches","pidMatches","monotonicClock","workerDistinct","workerIdentity","emptyWake","timeoutVerified","timeoutMs","consumed","pending","matches1","matches2","hash1","hash2","created","joined","workerCondDestroyed","callerCondDestroyed","mutexDestroyed","condAttrDestroyed","callerUnlocked","eventCount"]),"native record shape");
+  req(v.machine===62&&v.pointerBytes===8&&all(v,["uidMatches","pidMatches","workerDistinct","workerIdentity"],1),"native worker identity");
+  req(all(v,["monotonicClock","emptyWake","timeoutVerified"],1)&&v.timeoutMs===200,"observed empty wake and timeout");
+  const checksum=g=>{
+    let h=2166136261;
+    for(let i=0;i<1024;i++)h=Math.imul(h^((g*71+i*13+Math.floor(i/17)*29)&255),16777619)>>>0;
+    return h;
+  };
+  req(v.consumed===2&&v.pending===0&&v.matches1===1024&&v.matches2===1024&&v.hash1===612350729&&v.hash2===4184588677&&v.hash1===checksum(1)&&v.hash2===checksum(2),"exact payload handoff");
+  req(all(v,["created","joined","workerCondDestroyed","callerCondDestroyed","mutexDestroyed","condAttrDestroyed","callerUnlocked"],1),"join and synchronization cleanup");
+  req(v.eventCount===15&&eq(app.trace,Array.from({length:15},(_,i)=>i+1)),"observed synchronization order");
+  return {archivedRecordsChecked:1,run:r.run,elfMachine:62,nativeWorkerCreates:1,emptySignalWakeVerified:true,monotonicTimeoutMs:200,payloadsConsumed:2,pendingPayloads:0,exactByteComparisons:2048,payloadChecksums:[612350729,4184588677],workerJoins:1,conditionsDestroyed:2,mutexDestroyed:true,callerUnlocked:true,javaCallerRetained:true,observedEvents:15,lockFreeOrderingVerified:false,schedulerPerformanceVerified:false,gameNativeThreadsTested:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkNativeSyncArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],["archive identity",x=>x.aggregate.sourceRevision="wrong"],["archive identity",x=>x.aggregate.run="0"],
+    ...["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","nativeThreadPoolVerified","lockFreeOrderingVerified","schedulerPerformanceVerified","gameNativeThreadsTested","rawThreadIdsRetained","rawPayloadRetained"].map(k=>["scope",x=>x.aggregate[k]=true]),
+    ...["syntheticApkBuilt","syntheticApkInstalled","nativeConditionHandoffVerified","nativeMonotonicTimeoutVerified","nativeSyncRetirementVerified","appResultObserved","probeCompleted"].map(k=>["result summary",x=>x.aggregate[k]=false]),
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],["result summary",x=>x.aggregate.failureStage="native_sync"],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],["runtime identity",x=>x.aggregate.accelerationUsable=false],
+    ["native sync self-test",x=>x.oracleSelfTest.negativeControlsRejected=85],
+    ...["oracleSelfTestPassed","emptySignalNotWorkRequired","monotonicTimeoutRequired","twoPayloadChecksumsRequired","joinBeforeDestroyRequired","partialNotPromoted"].map(k=>["native sync self-test",x=>x.oracleSelfTest[k]=false]),
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["observed NDK admission",x=>x.aggregate.ndkInventory.before.state="present"],["observed NDK admission",x=>x.aggregate.ndkInventory.install.exitCode=1],["observed NDK admission",x=>x.aggregate.ndkInventory.after.compilerExecutable=false],["observed NDK admission",x=>x.aggregate.ndkInventory.after.revisionMatches=false],
+    ...["elfMachine","elfClassBits","elfType","nativeLibraryEntries"].map(k=>["observed signed package identity",x=>x.aggregate.packageIdentity[k]++]),
+    ...["librarySha256","apkSha256"].map(k=>["observed signed package identity",x=>x.aggregate.packageIdentity[k]="0".repeat(64)]),
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ...["identityVerified","libraryLoaded","javaCallerRetained"].map(k=>["native app summary",x=>x.aggregate.application[k]=false]),
+    ["native app summary",x=>x.aggregate.application.outcome="incomplete"],["native app summary",x=>x.aggregate.application.rawPayload=[]],
+    ...Object.keys(r.aggregate.application.native).map(k=>["native record shape",x=>delete x.aggregate.application.native[k]]),
+    ["native record shape",x=>x.aggregate.application.native.tid=123],
+    ...["machine","pointerBytes","uidMatches","pidMatches","workerDistinct","workerIdentity"].map(k=>["native worker identity",x=>x.aggregate.application.native[k]++]),
+    ...["monotonicClock","emptyWake","timeoutVerified"].map(k=>["observed empty wake and timeout",x=>x.aggregate.application.native[k]=0]),
+    ...[0,199,201,5001].map(v=>["observed empty wake and timeout",x=>x.aggregate.application.native.timeoutMs=v]),
+    ...["consumed","pending","matches1","matches2","hash1","hash2"].map(k=>["exact payload handoff",x=>x.aggregate.application.native[k]++]),
+    ["exact payload handoff",x=>{const v=x.aggregate.application.native;[v.hash1,v.hash2]=[v.hash2,v.hash1]}],
+    ...["created","joined","workerCondDestroyed","callerCondDestroyed","mutexDestroyed","condAttrDestroyed","callerUnlocked"].map(k=>["join and synchronization cleanup",x=>x.aggregate.application.native[k]=0]),
+    ["observed synchronization order",x=>x.aggregate.application.native.eventCount--],
+    ...Array.from({length:15},(_,i)=>["observed synchronization order",x=>x.aggregate.application.trace.splice(i,1)]),
+    ...Array.from({length:14},(_,i)=>["observed synchronization order",x=>{const t=x.aggregate.application.trace;[t[i],t[i+1]]=[t[i+1],t[i]]}])
+  ];
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;
+    try{verifyNativeSyncArchive(copy)}catch(e){err=e}
+    if(err?.message!=="NATIVE SYNC: "+why)throw Error("NATIVE SYNC mutation did not reject: "+why+" / "+err?.message);
+    rejected++;
+  }
+  return rejected;
+}
+
+const nativeSyncRecord=JSON.parse(readFileSync(new URL("./evidence/47597523016.json",import.meta.url),"utf8"));
+const nativeSyncArchive=verifyNativeSyncArchive(nativeSyncRecord);
+const nativeSyncNegatives=checkNativeSyncArchiveNegatives(nativeSyncRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives}},null,2));
