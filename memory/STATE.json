@@ -1,4 +1,31 @@
 {
+  "work68ChatGuestScopedPad": {
+    "date": "2026-12-06",
+    "base": "f61c741542934fae399d5cfe1c2938632bc88a8c",
+    "validation": {
+      "success": 5,
+      "preflight": 47624444132,
+      "preflightJob": 146002607676,
+      "markers": [
+        "ORIGINAL_UNLOAD_JNI_WITNESS_PASS",
+        "ORIGINAL_RUNNING_UNLOAD_PHASE_PASS"
+      ],
+      "androidSource": 47624444152,
+      "parallel": 47624444183,
+      "harness": 47624444232,
+      "udp": 47624444161
+    },
+    "source": [
+      "room_original_trusted_input_witness.hpp original P1 40Hz",
+      "room_original_guest_pad_witness.hpp prior unscoped LocalPadTap read",
+      "RoomAppRooms.java prior committed-ticket-only input offer",
+      "RoomSession.java existing originalGuestSourceTicketLocked"
+    ],
+    "change": "Production guest controls require fresh owner-thread original scene, exact matched launch scope, live world/root/running phase and source stage; originalPlayer equals layout::kWorldPlayer in current world. Existing host intent report gate generalized without policy change. Full guest pad sample after qualification; JNI native signed scope + controls; Java validates exact current attested local episode and ticket before enqueue. Generic fixture transport and V14 unchanged. Already queued packets may arrive; host receive freshness unchanged. No shared simulation or actor effects.",
+    "test": "ORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS and ORIGINAL_GUEST_SCOPED_PAD_TLS_PASS expected; four existing TLS sockets, old source rejected after local reload, next qualified stage resumes. Not run locally.",
+    "next": "Verify CI and markers; next independent functional original interaction, not cosmetic changes.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatUnloadHeaderDependencyFix": {
     "date": "2026-12-06",
     "base": "1963f7a123e0936694704e04feb07501e3704525",

@@ -404,7 +404,8 @@ public final class RoomAppRooms {
  private static final java.util.concurrent.atomic.AtomicBoolean padErrorLogged=
      new java.util.concurrent.atomic.AtomicBoolean();
  public static boolean offerOriginalGuestControllerFromGameThread(
-    int x,int y,int yaw,int lookX,int lookY,boolean fire,boolean jump){
+    int episode,int level,int stage,int sceneEpoch,int revision,int tokenHi,int tokenLo,
+    int slot,int participants,int x,int y,int yaw,int lookX,int lookY,boolean fire,boolean jump){
   if(x< -1000||x>1000||y< -1000||y>1000||
      yaw< -18000||yaw>18000||
      !RoomHumanInputWire.validStick(lookX)||!RoomHumanInputWire.validStick(lookY))return false;
@@ -427,7 +428,9 @@ public final class RoomAppRooms {
    sequence=++padSequence;
   }
   try {
-    final boolean queued=session.offerHumanInputFromGameThread(ticket,sequence,x,y,yaw,lookX,lookY,fire,jump);
+    final boolean queued=session.offerScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,
+        sceneEpoch,revision,(((long)tokenHi)<<32)|(tokenLo&0xffffffffL),slot,participants,
+        sequence,x,y,yaw,lookX,lookY,fire,jump);
     guestInput.sample(queued?inputFlags(x,y,lookX,lookY,fire,jump):0);
     return queued;
   }catch(java.io.IOException rejected){

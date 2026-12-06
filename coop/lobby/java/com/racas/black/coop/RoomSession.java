@@ -608,6 +608,25 @@ public final class RoomSession implements AutoCloseable {
                  client.offerHumanInput(expected,seq,x,y,yaw,lookX,lookY,fire,jump);
         }
     }
+    /** Production native controller input must belong to the independently
+     * attested current original guest launch, not merely a committed socket.
+     * Retain generic transport fixture API above; production uses this scope. */
+    public boolean offerScopedOriginalGuestInputFromGameThread(
+            RoomStoryWire.Ticket expected,int episode,int level,int stage,int epoch,
+            int revision,long token,int slot,int participants,int seq,int x,int y,int yaw,
+            int lookX,int lookY,boolean fire,boolean jump)throws IOException{
+        synchronized(lock){
+            RoomStoryWire.Ticket current=originalGuestSourceTicketLocked();
+            if(current==null||expected==null||!current.same(expected)||episode!=originalRunningReadyEpisode||
+               level!=current.mission||stage!=current.stage||epoch!=current.sceneEpoch||
+               (revision&0xffffffffL)!=current.rosterRevision||token!=current.token||
+               participants!=current.participants||slot<2||slot>4||!current.includes(slot))
+                return false;
+            RoomWire.State roster=client.snapshot();
+            if(roster==null||RoomWire.storySlot(roster,roster.self)!=slot)return false;
+            return client.offerHumanInput(current,seq,x,y,yaw,lookX,lookY,fire,jump);
+        }
+    }
     /** Trust comes from TLS peer identity; no direct NPC or guest memory writes. */
     public java.util.List<RoomTls.Server.TrustedInput> drainHumanInputsFromGameThread(){
         synchronized(lock){

@@ -33,6 +33,12 @@ public final class RoomFourHumanOriginalStageTlsTest {
             t.mission,t.stage,t.sceneEpoch,(int)t.rosterRevision,
             (int)(t.token>>>32),(int)t.token,slot);
     }
+    private static boolean scopedInput(RoomSession guest,RoomStoryWire.Ticket t,
+            int episode,int slot,int seq,int x,int y,int yaw,boolean fire,boolean jump)throws Exception{
+        return guest.offerScopedOriginalGuestInputFromGameThread(t,episode,t.mission,t.stage,
+            t.sceneEpoch,(int)t.rosterRevision,t.token,slot,t.participants,
+            seq,x,y,yaw,0,0,fire,jump);
+    }
     private static boolean allStory(RoomSession[] guests,RoomStoryWire.Ticket t){
         for(RoomSession g:guests){
             RoomStoryWire.Ticket current=g.storyStatus().ticket;
@@ -275,9 +281,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
             RoomWorldSnapshotWire.Snapshot initial=second.readHostWorldFromGameThread();
             ok(initial.avatars.get(0).xCm==10000&&initial.avatars.get(0).playerId==1);
             for(int i=0;i<4;i++)ok(initial.avatars.get(i).playerId==i+1);
-            ok(second.offerHumanInputFromGameThread(1,1000,0,1500,true,false));
-            ok(third.offerHumanInputFromGameThread(1,0,1000,-500,false,true));
-            ok(fourth.offerHumanInputFromGameThread(1,-1000,0,0,true,true));
+            ok(scopedInput(second,ticket,120,actualSlots[0],1,1000,0,1500,true,false));
+            ok(scopedInput(third,ticket,121,actualSlots[1],1,0,1000,-500,false,true));
+            ok(scopedInput(fourth,ticket,122,actualSlots[2],1,-1000,0,0,true,true));
             Set<Integer> inputSlots=new HashSet<>();
             until(()->{
                 for(RoomTls.Server.TrustedInput sample:
@@ -413,6 +419,10 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(Arrays.stream(second.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
             ok(Arrays.stream(second.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
             ok(second.storyStatus().committed);
+            // Transport remains committed; neither retained nor newer local
+            // episode can queue production pad input against this ticket.
+            ok(!scopedInput(second,ticket,120,actualSlots[0],2,1000,0,1500,true,false));
+            ok(!scopedInput(second,ticket,150,actualSlots[0],2,1000,0,1500,true,false));
             ok(Arrays.equals(second.pollOriginalGuestHumanWorldFrameFromGameThread(),new int[4]));
             ok(Arrays.equals(second.pollOriginalGuestNpcWorldFrameFromGameThread(),new int[3]));
             // Fresh updates on that old TLS ticket do not reauthorize the
@@ -668,6 +678,23 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 });
             }
             System.out.println("HOST_ORIGINAL_PAD_INTENT_TLS_PASS: four sockets, host bits 1/2/3/0 reach each guest presentation; synthetic source only, no weapon action");
+            // Fresh original guest episode under the exact later ticket:
+            // production scoped input resumes on the same connection.
+            for(int i=0;i<3;i++){
+                RoomSession g=guests[i];
+                g.observeOriginalStageIdentityFromGameThread(320+i,3,1);
+                ok(!scopedInput(g,campaign,220+i,nextSlots[i],1,0,0,0,false,false));
+                ok(!scopedInput(g,next,320+i,nextSlots[i],1,0,0,0,false,false));
+                ok(scopedInput(g,campaign,320+i,nextSlots[i],1,0,0,0,false,false));
+            }
+            Set<Integer> freshInputs=new HashSet<>();
+            until(()->{
+                for(RoomTls.Server.TrustedInput sample:host.drainHumanInputsFromGameThread())
+                    if(sample.value.sequence==1)freshInputs.add(sample.playerSlot);
+                return freshInputs.size()==3;
+            });
+            ok(freshInputs.containsAll(Arrays.asList(2,3,4)));
+            System.out.println("ORIGINAL_GUEST_SCOPED_PAD_TLS_PASS current original source, same-stage reload retires old input scope, later qualified ticket resumes three guests; synthetic only");
             ok(host.cancelStoryFromGameThread());
             until(()->{
                 for(RoomSession g:guests)

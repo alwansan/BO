@@ -53,26 +53,35 @@ public:
 // a port-0 report strictly after its qualification, never a cached report
 // from a preceding scene. These bits describe button intent, not shots,
 // jumping physics, hits or an original remote actor.
-class OriginalScenePadIntent final {
+class OriginalScenePadReportGate final {
     uint32_t episode_=0,world_=0;
     int32_t level_=-1,stage_=-1;
     uint64_t floor_=0,last_=0,serialFloor_=0;
 public:
-    int32_t Observe(const OriginalLocalPadTap& tap,bool qualified,
+    OriginalLocalPadFrame Observe(const OriginalLocalPadTap& tap,bool qualified,
                     uint32_t episode,uint32_t world,int32_t level,
                     int32_t stage,uint64_t nowMs)noexcept {
         if(!qualified||!episode||!world||level<0||level>7||
            stage<0||stage>15||!nowMs){
-            *this={};return 0;
+            *this={};return {};
         }
         if(episode_!=episode||world_!=world||level_!=level||stage_!=stage||
            nowMs<last_){
             episode_=episode;world_=world;level_=level;stage_=stage;
             floor_=last_=nowMs;
-            serialFloor_=tap.CaptureSerial();return 0;
+            serialFloor_=tap.CaptureSerial();return {};
         }
         last_=nowMs;
-        const auto report=tap.ReadAfter(nowMs,floor_,serialFloor_);
+        return tap.ReadAfter(nowMs,floor_,serialFloor_);
+    }
+};
+class OriginalScenePadIntent final {
+    OriginalScenePadReportGate reports_;
+public:
+    int32_t Observe(const OriginalLocalPadTap& tap,bool qualified,
+                    uint32_t episode,uint32_t world,int32_t level,
+                    int32_t stage,uint64_t nowMs)noexcept {
+        const auto report=reports_.Observe(tap,qualified,episode,world,level,stage,nowMs);
         const auto command=QuantizeOriginalGuestPad(report.connected,report.lx,
             report.ly,report.a,report.rightTrigger);
         return (command.fire?1:0)|(command.jump?2:0);

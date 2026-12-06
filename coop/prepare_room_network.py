@@ -258,9 +258,11 @@ def prepare(root: pathlib.Path):
     }
     // Only the pinned original Xbox SDL gamepad report from the ORIGINAL
     // player callback is eligible; Java sends only after story COMMIT.
-    public boolean coopOfferOriginalGuestController(int x,int y,int yaw,int lookX,int lookY,
-                                                      boolean fire,boolean jump) {
+    public boolean coopOfferOriginalGuestController(int episode,int level,int stage,
+          int sceneEpoch,int revision,int tokenHi,int tokenLo,int slot,int participants,
+          int x,int y,int yaw,int lookX,int lookY,boolean fire,boolean jump) {
         return com.racas.black.coop.RoomAppRooms.offerOriginalGuestControllerFromGameThread(
+                episode,level,stage,sceneEpoch,revision,tokenHi,tokenLo,slot,participants,
                 x,y,yaw,lookX,lookY,fire,jump);
     }
 ''', java)

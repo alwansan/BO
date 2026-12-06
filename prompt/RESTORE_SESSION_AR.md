@@ -1,3 +1,15 @@
+## Chat Work68 — نطاق المشهد والتذكرة لإدخال تحكم الضيف الأصلي، 2026-12-06
+
+على `f61c741542934fae399d5cfe1c2938632bc88a8c` CI 5/5: preflight47624444132/job146002607676 أثبت ORIGINAL_UNLOAD_JNI_WITNESS_PASS وORIGINAL_RUNNING_UNLOAD_PHASE_PASS وROOM_NET_JAVA_PASS؛ Android source47624444152 وparallel47624444183 وharness47624444232 وUDP47624444161 ناجحة. تصحيح التفريغ أُغلق؛ TLS السابق ناجح، لا إعادة.
+
+فجوة مستقلة: room_original_trusted_input_witness.hpp:65–91 يستدعي controller عند تحديث P1 الحقيقي 40Hz؛ room_original_guest_pad_witness.hpp:16–51 لم يطابق launch/current scene، RoomAppRooms.java:406–437 وRoomSession.java:603–609 اكتفيا COMMIT للتذكرة المتاحة. قد يرسل ضيف أعاد تحميل مشهدًا قيمًا إلى تذكرة المشهد السابق رغم حجب native world facade. لا عطل حي مقاس.
+
+التغيير: ReadOriginalGuestPadScope يستعمل نفس شاهد المشهد المؤهل (350ms/owner)، active episode، GuestOriginalLaunchMatch.ReadMatchedKey لنفس العالم وكامل signed key، kWorld root وP1 الفعلي (pinned Android cheats.cpp:28 layout.h:34–35)، وحقل running pair وlevel/stage الحيين. إعادة التحقق قبل JNI؛ لا قراءة أصول أو كتابة محرك. استخراج OriginalScenePadReportGate من حارس host intent القائم يحافظ على سلوكه، ويعيد report كاملاً بما فيه look axes للضيف فقط بعد التقاط لاحق للتأهل، neutral عند انتهاء250ms/disconnect/تبدل أو فقدان scope مرصود/rollback. لا Poll جديد. JNI 14 ints+2 bools يحمل 9 scope fields+5 axes/yaw؛ Java production facade يتحقق عبر originalGuestSourceTicketLocked من نفس current exact TLS ticket/local episode/level/stage/epoch/revision/token/slot/participants قبل queue. generic transport test API وwire V14 وREADY/COMMIT ثابتة. لا إلغاء TLS عالميًا عند فقدان المشهد؛ الحزم المقبولة سابقًا في writer قد تصل، صلاحية استقبال المضيف250ms كما كانت. لا ضمان نبض قصير أو إطلاق/قفز أصلي.
+
+اختبار التقرير الكامل/expiry/scope، ORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS متوقع؛ أربعة TLS sockets عبر الدالة الإنتاجية: أول إدخال من الثلاثة، رفض episode القديم والجديد بعد reload لنفس stage مع بقاء COMMIT، قبول fresh stage من الثلاثة فقط مع current ticket، ORIGINAL_GUEST_SCOPED_PAD_TLS_PASS متوقع. فحص تجهيز native/Java، لم نشغل محليًا؛ لا assets/keys/مسار خاص أو فرع المختبر. التالي تحقق CI، ثم فجوة تفاعل مستقلة قابلة للإثبات؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — إصلاح اعتماد فحص التفريغ على الرسم، 2026-12-06
 
 على `1963f7a123e0936694704e04feb07501e3704525` CI 6/7: TLS47623839495/job146000707190 أثبت ORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS وHOST_NEXT_STAGE_READY_PROGRESS_PASS. Android47623839478، Android source47623839466، parallel47623839470، harness47623839471 وUDP47623839476 ناجحة. preflight47623839491/job146000707139 فشل في test_original_first_stage_auto_menu_actual_witness: fatal error gpu/backend.h من اعتماد room_original_launch_difficulty_witness -> room_mod_human_presentation_witness -> renderer. لم يصل فحص predicate الجديد، فلا نسجل نجاحه.

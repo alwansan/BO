@@ -63,6 +63,24 @@ int main(){
     assert(intent.Observe(tap,true,2,100,0,2,684)==0); // old report cannot revive
     tap.Capture({true,true,0,0,0,255},685);
     assert(intent.Observe(tap,true,2,100,0,2,686)==1);
+    OriginalScenePadReportGate guestReports;
+    tap.Capture({true,true,16000,-22000,255,255,12000,-10000},700);
+    assert(!guestReports.Observe(tap,true,5,100,2,0,701).connected);
+    tap.Capture({true,true,16000,-22000,255,255,12000,-10000},702);
+    auto scoped=guestReports.Observe(tap,true,5,100,2,0,703);
+    assert(scoped.connected&&scoped.fromTouch&&scoped.lx==16000&&scoped.ly==-22000&&
+           scoped.rx==12000&&scoped.ry==-10000&&scoped.a==255&&scoped.rightTrigger==255);
+    assert(guestReports.Observe(tap,true,5,100,2,0,952).connected);
+    scoped=guestReports.Observe(tap,true,5,100,2,0,953);
+    assert(!scoped.connected&&scoped.lx==0&&scoped.ly==0&&scoped.rx==0&&scoped.ry==0&&
+           scoped.a==0&&scoped.rightTrigger==0);
+    tap.Capture({true,true,16000,-22000,255,255,12000,-10000},954);
+    assert(!guestReports.Observe(tap,true,6,100,2,0,955).connected);
+    tap.Capture({true,true,16000,-22000,255,255,12000,-10000},956);
+    assert(guestReports.Observe(tap,true,6,100,2,0,957).connected);
+    assert(!guestReports.Observe(tap,false,6,100,2,0,958).connected);
+    assert(!guestReports.Observe(tap,true,6,100,2,0,959).connected);
+    std::cout<<"ORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS full axes/buttons after qualified scene only, expiry and episode/gate loss neutral\n";
     std::cout<<"ORIGINAL_SCENE_PAD_INTENT_PASS: post-qualification original report only, independent fire/jump intent, expiry/release/new scene/rollback neutral\n";
     std::cout<<"ORIGINAL_TOUCH_MERGED_PAD_TAP_PASS: sampled once after touch::Apply, stale/release goes neutral, no second pad Poll and no game memory writes\n";
 }
