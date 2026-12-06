@@ -1,4 +1,26 @@
 {
+  "work68ChatHostPeerWorldQueueExpiry": {
+    "date": "2026-12-06",
+    "base": "8e725c7ba3e9fef8755d10742b8f7bd2640dace7",
+    "validation": {
+      "success": 5,
+      "preflight": 47690506557,
+      "preflightJob": 146211647666,
+      "parallel": 47690506554,
+      "androidSource": 47690506570,
+      "warp": 47690506553,
+      "udp": 47690506594,
+      "markers": [
+        "MOD_BODY_RESOURCE_BUSY_FENCE_PASS",
+        "MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS",
+        "MOD_HUMAN_NATIVE_BRIDGE_PASS"
+      ]
+    },
+    "change": "Host human world latest-only fanout now carries one immutable publication enqueue timestamp shared by all independent peer slots. Sender queue age 350ms, matching existing nominal guest receive window; reject negative/expired age immediately before each peer write. Keep control-first lock order, exact story/roster/tick validation, independent peer slots, no retry or sequence reset; expired selection still serves NPC/objective lanes. Coarse marker once per socket. No wire/READY/COMMIT/host published visual values/engine changes. Does not prove end-to-end age or bound socket writes.",
+    "test": "HOST_PEER_LOCAL_WORLD_QUEUE_EXPIRY_TLS_PASS expected; deterministic age boundaries and actual two-client TLS test holds just one host writer after genuine NPC first-part send. Other guest receives tick1; held peer drops it after 400ms with room intact; tick2 reaches both. Existing RoomStoryTlsTest generic selection still covers control preservation. No local execution.",
+    "next": "Verify CI and marker before next independent product gap; no private path/assets/keys or emulator branch. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatBodyResourceBusyFence": {
     "date": "2026-12-06",
     "base": "befe7656c456fad86a01a8df4009edb69d28a65d",

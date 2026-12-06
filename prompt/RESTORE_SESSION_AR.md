@@ -1,3 +1,13 @@
+## Chat Work68 — استقلال صلاحية نشر عالم البشر لكل ضيف متأخر، 2026-12-06
+
+على `8e725c7ba3e9fef8755d10742b8f7bd2640dace7` CI 5/5: preflight47690506557/job146211647666 أثبت MOD_BODY_RESOURCE_BUSY_FENCE_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS وMOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS؛ parallel47690506554 وAndroid source47690506570 وWARP47690506553 وUDP47690506594 ناجحة. لا إعادة يدوية.
+
+فجوة نشر مستقلة عن تحكم الضيف وقراءة snapshot بعد الاستلام: RoomTls.java:315–318/734–741 يحمل latestWorldFrame لكل ضيف bytes فقط. تأخر writer أحد الضيوف قد يحيي لقطة عالم بشر منتهية عند الاستلام بينما بقية الضيوف تقدموا. أضيف HostWorldPublication مع نفس timestamp immutable لكل خانات fanout المستقلة. حد انتظار350ms مثل مدة استقبال البشر الاسمية؛ فحص عمر سالب/منتهٍ قبل write لكل ضيف بعد exact story وcontrol-first تحت lock. لا تمديد عند select، لا تغيير tick أو wire أو host display/READY/COMMIT/AI/save؛ الاستبعاد لا يتخطى NPC/objective lanes. لا ضمان لعمر عينة الأصل أو وقت socket write. سجل ثابت مرة لكل socket.
+
+RoomWorldSnapshotTlsTest: حدود350ms وrollback، TLS فعلي مع ضيفين وتعليق writer واحد بعد إرسال جزء NPC، الآخر يستقبل tick1؛ بعد400ms يُستبعد لدى المتأخر وتبقى الغرفة، tick2 يصل للاثنين دون إعادة tick1. HOST_PEER_LOCAL_WORLD_QUEUE_EXPIRY_TLS_PASS متوقعة. selector العام يحافظ على اختبار أولوية control السابق؛ staging يثبت timestamp وفحص ما قبل write. لم يشغّل محليًا؛ لا قبول محرك أو هاتفين. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — منع تحرير مورد رؤوس الجسم مع سياج مكتمل ومورد مشغول، 2026-12-06
 
 على `befe7656c456fad86a01a8df4009edb69d28a65d` CI 5/5: TLS47689366716/job146208072682 أثبت GUEST_QUEUED_MOTION_EXPIRY_TLS_PASS وGUEST_MOTION_SELECTION_FAIRNESS_PASS وGUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS؛ preflight47689366768 وAndroid source47689366790 وAndroid platform47689366713 وUDP47689366721 ناجحة. لا إعادة يدوية.

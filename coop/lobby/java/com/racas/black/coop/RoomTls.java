@@ -35,9 +35,23 @@ public final class RoomTls {
     // Do not consume an unselected human world publication on behalf of
     // a pending control. All control offers and world publication use
     // this monitor; the worker may independently remove control frames.
-    static byte[] takeHostWorldFrame(Object monitor,ArrayBlockingQueue<byte[]> outbound,
-                                     AtomicReference<byte[]> latest){
+    static <T> T takeHostWorldFrame(Object monitor,ArrayBlockingQueue<byte[]> outbound,
+                                     AtomicReference<T> latest){
         synchronized(monitor){return outbound.isEmpty()?latest.getAndSet(null):null;}
+    }
+    // A host publication's age is shared across independent peer slots.
+    // Replacing/selecting the reference does not start a new local lifetime.
+    // This limit covers queue residence, not travel over a TLS socket.
+    static final class HostWorldPublication {
+        final byte[] frame;
+        private final long publishedAtNs;
+        HostWorldPublication(byte[] frame,long publishedAtNs){
+            this.frame=frame;this.publishedAtNs=publishedAtNs;
+        }
+        boolean freshAt(long atNs){
+            long age=atNs-publishedAtNs;
+            return age>=0&&age<=TimeUnit.MILLISECONDS.toNanos(350);
+        }
     }
     private static long now(){return System.nanoTime()/1_000_000L;}
     private static byte[] nonce(){byte[] b=new byte[16];RANDOM.nextBytes(b);return b;}
@@ -313,9 +327,10 @@ public final class RoomTls {
                 if(seen!=story.participants)
                     throw new IOException("Incomplete compact story snapshot");
                 byte[] wire=RoomWorldSnapshotWire.encode(snap);
+                HostWorldPublication publication=new HostWorldPublication(wire,System.nanoTime());
                 lastWorldSnapshotTick=tick;
                 for(Peer peer:peers.values())
-                    if(!peer.dead.get())peer.latestWorldFrame.set(wire);
+                    if(!peer.dead.get())peer.latestWorldFrame.set(publication);
                 return true;
             }
         }
@@ -442,7 +457,9 @@ public final class RoomTls {
             final ArrayBlockingQueue<byte[]> outbound=new ArrayBlockingQueue<>(8);
             volatile long lastSeen=now();
             volatile Thread writer;
-            final AtomicReference<byte[]> latestWorldFrame=new AtomicReference<>();
+            final AtomicReference<HostWorldPublication> latestWorldFrame=new AtomicReference<>();
+            // Writer-owned, at most one coarse expiry notification per socket.
+            boolean reportedExpiredWorld;
             // Both references are guarded by Server.lock: at most one
             // latest unstarted publication and one selected pair remainder.
             NpcPublication latestNpc,npcContinuation;
@@ -726,18 +743,25 @@ public final class RoomTls {
                             byte[] control=owned.outbound.poll(20,TimeUnit.MILLISECONDS);
                             if(owned.stopRequested)break;
                             if(control!=null){RoomWire.write(out,control);continue;}
-                            byte[] frame;
+                            HostWorldPublication world;
                             synchronized(lock){
                                 if(closed||story==null||!storyCommitted||
                                    revision!=story.rosterRevision||
                                    owned.dead.get()||owned.stopRequested)continue;
-                                frame=takeHostWorldFrame(lock,owned.outbound,owned.latestWorldFrame);
-                                if(frame!=null&&!RoomWorldSnapshotWire.parse(
-                                       RoomWire.decode(frame)).matches(story))continue;
+                                world=takeHostWorldFrame(lock,owned.outbound,owned.latestWorldFrame);
+                                if(world!=null&&!RoomWorldSnapshotWire.parse(
+                                       RoomWire.decode(world.frame)).matches(story))continue;
                             }
-                            if(frame!=null){
+                            if(world!=null){
                                 if(owned.stopRequested)break;
-                                RoomWire.write(out,frame);
+                                // Still outside Server.lock; dropping one old
+                                // world value must not skip NPC/objective lanes.
+                                if(world.freshAt(System.nanoTime())){
+                                    RoomWire.write(out,world.frame);
+                                }else if(!owned.reportedExpiredWorld){
+                                    owned.reportedExpiredWorld=true;
+                                    record("HOST_QUEUED_WORLD_EXPIRED");
+                                }
                             }
                             // A bounded data cycle serves world, NPC and objective
                             // lanes. Do not continue after a world sample: a 50Hz

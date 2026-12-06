@@ -29,6 +29,63 @@ public final class RoomWorldSnapshotTlsTest {
         return value!=null&&value.tick==tick&&value.matches(story)&&
                value.avatars.size()==4;
     }
+    private static boolean hasThree(RoomTls.Client guest,int tick,RoomStoryWire.Ticket ticket){
+        RoomWorldSnapshotWire.Snapshot value=guest.worldSnapshot();
+        return value!=null&&value.tick==tick&&value.matches(ticket)&&value.avatars.size()==3;
+    }
+    // Use the real per-peer writer and an existing after-send diagnostic.
+    // Only one writer is held, so the other socket must still get the value.
+    private static void checkPeerLocalWorldExpiry(SSLContext server,SSLContext client,
+                                                  InetAddress loop)throws Exception{
+        final long start=TimeUnit.SECONDS.toNanos(1);
+        RoomTls.HostWorldPublication age=new RoomTls.HostWorldPublication(new byte[]{1},start);
+        ok(!age.freshAt(start-1)&&age.freshAt(start+TimeUnit.MILLISECONDS.toNanos(350)));
+        ok(!age.freshAt(start+TimeUnit.MILLISECONDS.toNanos(350)+1));
+        try(RoomTls.Server host=RoomTls.Server.start(server,loop,0,"Host","Independent world queue");
+            RoomTls.Client two=RoomTls.Client.connect(client,loop,host.port(),"Two");
+            RoomTls.Client three=RoomTls.Client.connect(client,loop,host.port(),"Three")){
+            until(()->host.snapshot().players.size()==3&&two.snapshot().players.size()==3&&
+                three.snapshot().players.size()==3);
+            RoomStoryWire.Ticket ticket=host.prepareStory(0,0,1);
+            until(()->ticket.same(two.storyTicket())&&ticket.same(three.storyTicket()));
+            ok(!host.hostSceneLoaded(0,0,1));
+            ok(two.acknowledgeSceneLoaded(0,0,1)&&three.acknowledgeSceneLoaded(0,0,1));
+            until(()->host.storyCommitted()&&two.storyCommitted()&&three.storyCommitted());
+            java.util.concurrent.CountDownLatch held=new java.util.concurrent.CountDownLatch(1),
+                release=new java.util.concurrent.CountDownLatch(1),
+                expired=new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.atomic.AtomicBoolean first=new java.util.concurrent.atomic.AtomicBoolean(),
+                holdFailed=new java.util.concurrent.atomic.AtomicBoolean();
+            host.setSafeEventSink(code->{
+                if("NPC_HOST_FIRST_PART_SENT".equals(code)&&first.compareAndSet(false,true)){
+                    held.countDown();
+                    try{if(!release.await(5,TimeUnit.SECONDS))holdFailed.set(true);}
+                    catch(InterruptedException e){Thread.currentThread().interrupt();holdFailed.set(true);}
+                }else if("HOST_QUEUED_WORLD_EXPIRED".equals(code))expired.countDown();
+            });
+            try{
+                ok(host.offerNpcWorld(1,Collections.emptyList()));
+                ok(held.await(2,TimeUnit.SECONDS));
+                List<RoomWorldSnapshotWire.Avatar> avatars=Arrays.asList(A(1,100),A(2,200),A(3,300));
+                ok(host.offerWorldSnapshot(ticket,1,avatars));
+                until(()->hasThree(two,1,ticket)||hasThree(three,1,ticket));
+                boolean twoFast=hasThree(two,1,ticket);
+                RoomTls.Client slow=twoFast?three:two;
+                ok(slow.worldSnapshot()==null);
+                // Keep the selected peer's writer occupied beyond the
+                // complete local publication budget, without replacing it.
+                Thread.sleep(400);
+                release.countDown();
+                ok(expired.await(2,TimeUnit.SECONDS)&&!holdFailed.get());
+                ok(slow.worldSnapshot()==null&&host.storyCommitted()&&two.storyCommitted()&&
+                    three.storyCommitted()&&ticket.same(slow.storyTicket()));
+                ok(!host.offerWorldSnapshot(ticket,1,avatars));
+                ok(host.offerWorldSnapshot(ticket,2,avatars));
+                until(()->hasThree(two,2,ticket)&&hasThree(three,2,ticket));
+            }finally{release.countDown();host.setSafeEventSink(null);}
+        }
+        System.out.println("HOST_PEER_LOCAL_WORLD_QUEUE_EXPIRY_TLS_PASS fast guest receives, delayed guest drops expired publication, fresh tick reaches both; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
         ok(RoomTls.Client.worldRemainingMs(1000,1000)==350);
         ok(RoomTls.Client.worldRemainingMs(1000,1345)==5);
@@ -41,6 +98,7 @@ public final class RoomWorldSnapshotTlsTest {
         SSLContext serverContext=TlsRoomTest.host(identity);
         SSLContext clientContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(identity));
         InetAddress loop=InetAddress.getByName("127.0.0.1");
+        checkPeerLocalWorldExpiry(serverContext,clientContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(serverContext,loop,0,"Host","Campaign");
             RoomTls.Client two=RoomTls.Client.connect(clientContext,loop,host.port(),"Two");
             RoomTls.Client three=RoomTls.Client.connect(clientContext,loop,host.port(),"Three");
