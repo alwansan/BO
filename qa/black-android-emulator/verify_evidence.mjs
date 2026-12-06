@@ -1737,4 +1737,74 @@ function checkMemoryArchiveNegatives(r){
 const memoryRecord=JSON.parse(readFileSync(new URL("./evidence/47585120640.json",import.meta.url),"utf8"));
 const memoryArchive=verifyMemoryArchive(memoryRecord);
 const memoryNegatives=checkMemoryArchiveNegatives(memoryRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives}},null,2));
+// Batch 27: preserve actual last-client destruction and fresh bound-only service state.
+function verifyServiceRetireArchive(r){
+  const req=(ok,why)=>{if(!ok)throw Error("SERVICE RETIRE: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&eq(Object.keys(v).sort(),[...ks].sort());
+  const all=(v,ks,value)=>ks.every(k=>v?.[k]===value);
+  req(r?.run===47586913724&&r.job===145883979485&&r.sourceRevision==="39922f6f5359d8ab0fabe3f8ea2c604051760c15"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_bound_service_retirement","archive identity");
+  req(all(a,["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","crossProcessIpcVerified","binderDeathVerified","processExitVerified","forcedStopUsed","gameServiceTested"],false),"scope");
+  req(all(a,["syntheticApkBuilt","syntheticApkInstalled","remainingClientVerified","lastClientDestroyVerified","freshServiceStateVerified","appResultObserved","probeCompleted"],true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="last_client_destroy_and_fresh_bound_service_state_verified","result summary");
+  req(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&all(a.libpulseRepair,["attempted","installAttempted","verified"],true)&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  req(t?.negativeControlsRejected===58&&all(t,["oracleSelfTestPassed","remainingClientRequired","actualDestroyBeforeFreshBindRequired","freshZeroStateRequired","secondDestroyRequired","partialNotPromoted"],true),"service self-test");
+  req(all(s,["inventoryOraclePassed","noBundledRetry","incompletePackageRejected","missingPackageFailureStops","initialDataLayoutOraclePassed","missingOrAmbiguousDataRejected"],true)&&s.rawSdkOutputRetained===false,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=v=>Array.isArray(v)&&v.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&eq(v.revision,rev)&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  req(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===83&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  req(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,[2,0,0],true,null)&&present(fin[platform],[2,0,0],true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,[35,0,0],null,null)&&present(fin[tools],[35,0,0],null,null),"existing SDK packages");
+  const x=p[image];
+  req(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,[9,0,0],null,"official_empty_data_marker")&&present(fin[image],[9,0,0],null,"official_empty_data_marker"),"system image admission");
+  req(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application,flags=["identityVerified","mainOnly","sameInstance","retainedAfterA","firstDestroyObserved","freshInstance","freshZero","secondDestroyObserved"],counts=["connections","unbindReturns","creates","binds","unbinds","destroys","unexpected","active"],values=["afterAValue","secondValue","freshValue","thirdValue"];
+  req(keys(app,[...flags,...counts,...values,"outcome","quietMs","trace"])&&app.outcome==="pass"&&all(app,flags,true),"service identity and lifecycle");
+  req(eq(counts.map(k=>app[k]),[3,3,2,2,2,2,0,0]),"callback accounting");
+  req(eq(values.map(k=>app[k]),[111,222,0,333]),"retained and fresh state");
+  req(app.quietMs===301&&app.quietMs>=300,"observed remaining-client interval");
+  const trace=["identity","bind_A","create_1","onbind_1","connected_A","A_write_111","bind_B","connected_B","B_read_111","unbind_A","B_after_A_111","B_write_222","unbind_B","onunbind_1","destroy_1","retired_1_observed","bind_C","create_2","onbind_2","connected_C","C_read_0","C_write_333","unbind_C","onunbind_2","destroy_2","retired_2_observed"];
+  req(eq(app.trace,trace),"observed last-client lifecycle order");
+  return {archivedRecordsChecked:1,run:r.run,actualConnections:3,explicitUnbindReturns:3,actualCreates:2,actualOnBindCallbacks:2,actualOnUnbindCallbacks:2,actualDestroys:2,observedEvents:26,unexpectedCallbacks:0,finalActiveInstances:0,remainingClientObservationMs:301,remainingClientValue:111,firstServiceFinalValue:222,freshServiceInitialValue:0,secondServiceFinalValue:333,actualDestroyBeforeFreshBindVerified:true,crossProcessIpcVerified:false,binderDeathVerified:false,processExitVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkServiceRetireArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],["archive identity",x=>x.aggregate.sourceRevision="wrong"],["archive identity",x=>x.aggregate.run="0"],
+    ...["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","crossProcessIpcVerified","binderDeathVerified","processExitVerified","forcedStopUsed","gameServiceTested"].map(k=>["scope",x=>x.aggregate[k]=true]),
+    ...["syntheticApkBuilt","syntheticApkInstalled","remainingClientVerified","lastClientDestroyVerified","freshServiceStateVerified","appResultObserved","probeCompleted"].map(k=>["result summary",x=>x.aggregate[k]=false]),
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],["result summary",x=>x.aggregate.failureStage="service_retirement"],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],["runtime identity",x=>x.aggregate.accelerationUsable=false],
+    ["service self-test",x=>x.oracleSelfTest.negativeControlsRejected=57],
+    ...["oracleSelfTestPassed","remainingClientRequired","actualDestroyBeforeFreshBindRequired","freshZeroStateRequired","secondDestroyRequired","partialNotPromoted"].map(k=>["service self-test",x=>x.oracleSelfTest[k]=false]),
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ...["identityVerified","mainOnly","sameInstance","retainedAfterA","firstDestroyObserved","freshInstance","freshZero","secondDestroyObserved"].map(k=>["service identity and lifecycle",x=>x.aggregate.application[k]=false]),
+    ["service identity and lifecycle",x=>x.aggregate.application.outcome="incomplete"],
+    ["service identity and lifecycle",x=>x.aggregate.application.rawBinderToken="unexpected"],
+    ...["connections","unbindReturns","creates","binds","unbinds","destroys","unexpected","active"].map(k=>["callback accounting",x=>x.aggregate.application[k]++]),
+    ...["afterAValue","secondValue","freshValue","thirdValue"].map(k=>["retained and fresh state",x=>x.aggregate.application[k]++]),
+    ["retained and fresh state",x=>x.aggregate.application.freshValue=222],
+    ...[299,300,302].map(v=>["observed remaining-client interval",x=>x.aggregate.application.quietMs=v]),
+    ...Array.from({length:26},(_,i)=>["observed last-client lifecycle order",x=>x.aggregate.application.trace.splice(i,1)]),
+    ...[9,12,14,15,22,24].map(i=>["observed last-client lifecycle order",x=>{const t=x.aggregate.application.trace;[t[i],t[i+1]]=[t[i+1],t[i]]}]),
+    ["observed last-client lifecycle order",x=>x.aggregate.application.trace.push("unexpected_death")],
+    ["observed last-client lifecycle order",x=>x.aggregate.application.trace[14]="destroy_2"]
+  ];
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;
+    try{verifyServiceRetireArchive(copy)}catch(e){err=e}
+    if(err?.message!=="SERVICE RETIRE: "+why)throw Error("SERVICE RETIRE mutation did not reject: "+why+" / "+err?.message);
+    rejected++;
+  }
+  return rejected;
+}
+
+const serviceRetireRecord=JSON.parse(readFileSync(new URL("./evidence/47586913724.json",import.meta.url),"utf8"));
+const serviceRetireArchive=verifyServiceRetireArchive(serviceRetireRecord);
+const serviceRetireNegatives=checkServiceRetireArchiveNegatives(serviceRetireRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives}},null,2));
