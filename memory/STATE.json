@@ -1,4 +1,23 @@
 {
+  "work68ChatVisualMutableRanges": {
+    "date": "2026-12-06",
+    "base": "bb1b33ca43bdf83790071e133d6d1e0ea79e7a69",
+    "previousValidation": {
+      "all": "success",
+      "preflight": 47591435880,
+      "job": 145898493999,
+      "marker": "ORIGINAL_VISUAL_FREE_MEMBERSHIP_PASS",
+      "parallel": 47591435873,
+      "androidSource": 47591435904,
+      "udp": 47591435914
+    },
+    "finding": "The active read-only appearance survey reduces instance/part pointers to committed booleans. Distinct free-list members could still overlap mutable visual storage. PC pinned recomp_manual.c:2009-2061 preserves each character's instance/part pointers and copies 0x70 and 0x3C0 bytes into the destination; this is a layout reference, not Android lifetime/ABI proof.",
+    "change": "In the existing survey retain three local pointer values per slot until comparison, validate each blank candidate's three ranges (0x240,0x70,0x3C0) are aligned/bounded and nonoverlapping with each other and each nonzero sampled range from every other slot including incomplete rows. Exact adjacency allowed; model template excluded. Require this evidence alongside prior membership and shape for counts/proposals. No new log values/pointers, no clone activation, no original writes. Conservative sampled overlap check, not complete transitive ownership or generation/atomicity/ABI proof.",
+    "test": "Existing bot-pool fixture adds exact alias, partial overlap with occupied row, same-row overlap, ineligible neighbor, wrap and adjacency. Earlier membership fixture supplies distinct-range evidence explicitly. Expected ORIGINAL_VISUAL_MUTABLE_RANGES_DISTINCT_PASS. Not run locally.",
+    "workflowAudit": "No workflow changes since 6e8f985; ordinary source push CI only.",
+    "sharedGameplayVerified": false,
+    "next": "Verify CI and marker; then leave appearance capacity checks for a different functional gap. No clone activation without genuine original lifetime/setup/render evidence."
+  },
   "work68ChatVisualFreeMembership": {
     "date": "2026-12-06",
     "base": "d6e4d9552b19480ae320745c8a865d4ed11a5c92",

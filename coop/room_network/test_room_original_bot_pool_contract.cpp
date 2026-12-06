@@ -19,7 +19,7 @@ static void freeMembershipSurvey(){
     assert(ReadOriginalFreeSoldierMask(read,root,mask)&&mask==0);
     std::array<OriginalBotPoolSlotEvidence,32> slots{};
     slots[5]={true,true,true,true,true};
-    for(uint32_t i:{28u,29u,30u,31u})slots[i]={false,false,true,true,true};
+    for(uint32_t i:{28u,29u,30u,31u})slots[i]={false,false,true,true,true,false,true};
     assert(CountOriginalBotLookSlots(slots).emptyVisualSlots==0);
     mem[table]=actor(29);mem[table+12]=actor(30);mem[table+124]=actor(31);
     mem[container+8]=3;
@@ -64,8 +64,51 @@ static void freeMembershipSurvey(){
     assert(planner.Observe(3,root,14,slots)==OriginalHumanLookPlanState::Proposed);
     std::cout<<"ORIGINAL_VISUAL_FREE_MEMBERSHIP_PASS: sparse list and back-reference; capacity and proposals only; SYNTHETIC SOURCE ONLY\n";
 }
+static void distinctVisualRanges(){
+    std::array<OriginalBotPoolSlotEvidence,32> slots{};
+    std::array<OriginalBotVisualRanges,32> ranges{};
+    slots[5]={true,true,true,true,true};
+    ranges[5]={0x20000u,0x20240u,0x202B0u};
+    for(uint32_t i:{29u,30u,31u}){
+        slots[i]={false,false,true,true,true,true};
+        const uint32_t base=0x30000u+(i-29u)*0x670u;
+        ranges[i]={base,base+0x240u,base+0x2B0u};
+    }
+    const auto clean=ranges;
+    auto count=[&](){
+        MarkOriginalBotDistinctVisualRanges(slots,ranges);
+        return CountOriginalBotLookSlots(slots).emptyVisualSlots;
+    };
+    // Adjacent end/start boundaries are not an overlap.
+    assert(count()==3);
+    OriginalHumanLookPlanner planner;
+    assert(planner.Observe(1,0x12000u,14,slots)==OriginalHumanLookPlanState::Proposed);
+    // Exact alias between two otherwise eligible blank instances.
+    ranges[30].instance=ranges[29].instance;
+    assert(count()==1&&!OriginalLookEmpty(slots[29])&&
+           !OriginalLookEmpty(slots[30])&&OriginalLookEmpty(slots[31]));
+    assert(planner.Observe(1,0x12000u,14,slots)==OriginalHumanLookPlanState::Invalidated);
+    // Partial overlap with a live soldier's mutable part buffer.
+    ranges=clean;ranges[31].partA=ranges[5].partB+4u;
+    assert(count()==2&&!OriginalLookEmpty(slots[31]));
+    assert(CountOriginalBotLookSlots(slots).sourceLooks==1);
+    // A slot's own instance must not overlap its own part buffer.
+    ranges=clean;ranges[29].partB=ranges[29].instance+4u;
+    assert(count()==2&&!OriginalLookEmpty(slots[29]));
+    // A partially readable/ineligible neighboring slot still contributes
+    // its nonzero observed range; never infer that its storage is free.
+    ranges=clean;ranges[10].partA=ranges[30].partB+4u;
+    assert(count()==2&&!OriginalLookEmpty(slots[30]));
+    ranges=clean;ranges[31].partB=0xFFFFFF00u;
+    assert(count()==2&&!OriginalLookEmpty(slots[31]));
+    ranges=clean;assert(count()==3);
+    assert(planner.Observe(1,0x12000u,14,slots)==OriginalHumanLookPlanState::Invalidated);
+    assert(planner.Observe(2,0x12000u,14,slots)==OriginalHumanLookPlanState::Proposed);
+    std::cout<<"ORIGINAL_VISUAL_MUTABLE_RANGES_DISTINCT_PASS: disjoint observed instance and part ranges; no allocation or renderer proof; SYNTHETIC SOURCE ONLY\n";
+}
 int main(){
     freeMembershipSurvey();
+    distinctVisualRanges();
     std::array<OriginalBotPoolSlotEvidence,32> slots{};
     OriginalBotPoolAvailability summary=CountOriginalBotLookSlots(slots);
     assert(summary.coarseCode()==60&&!summary.potentialOneToThreeHumans());
@@ -75,9 +118,9 @@ int main(){
     assert(summary.sourceLooks==1&&summary.coarseCode()==61);
     // Three unused original character slots have allocated visual buffers,
     // no model and no live controller. They are NOT yet reserved.
-    slots[31]={false,false,true,true,true,true};
-    slots[30]={false,false,true,true,true,true};
-    slots[29]={false,false,true,true,true,true};
+    slots[31]={false,false,true,true,true,true,true};
+    slots[30]={false,false,true,true,true,true,true};
+    slots[29]={false,false,true,true,true,true,true};
     summary=CountOriginalBotLookSlots(slots);
     assert(summary.sourceLooks==1&&summary.emptyVisualSlots==3);
     assert(summary.potentialOneToThreeHumans()&&summary.coarseCode()==64);
@@ -95,7 +138,7 @@ int main(){
     // Any original friendly/hostile model is allowed; appearance-only
     // readiness is not a game actor, collision, AI or stage READY.
     slots[6]={true,false,true,true,true};
-    slots[30]={false,false,true,true,true,true};
+    slots[30]={false,false,true,true,true,true,true};
     slots[29].controller=false;
     slots[31].instanceValid=true;
     summary=CountOriginalBotLookSlots(slots);
@@ -112,9 +155,9 @@ int main(){
     proposalSlots[5]={true,true,true,true,true};
     assert(planner.Observe(1,0x12000,0x02,proposalSlots)==
            OriginalHumanLookPlanState::InsufficientBlankSlots);
-    proposalSlots[31]={false,false,true,true,true,true};
-    proposalSlots[30]={false,false,true,true,true,true};
-    proposalSlots[29]={false,false,true,true,true,true};
+    proposalSlots[31]={false,false,true,true,true,true,true};
+    proposalSlots[30]={false,false,true,true,true,true,true};
+    proposalSlots[29]={false,false,true,true,true,true,true};
     assert(planner.Observe(1,0x12000,0x02,proposalSlots)==
            OriginalHumanLookPlanState::Proposed);
     assert(planner.Candidate().appearanceSlot==5);

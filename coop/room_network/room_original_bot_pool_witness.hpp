@@ -44,6 +44,7 @@ inline bool ReadOriginalBotPoolAvailability(
     uint32_t freeBefore=0,freeAfter=0;
     if(!ReadOriginalFreeSoldierMask(OriginalBotSlotRead,root,freeBefore))return false;
     std::array<OriginalBotPoolSlotEvidence,kCount> slots{};
+    std::array<OriginalBotVisualRanges,kCount> ranges{};
     for(uint32_t i=0;i<kCount;i++){
         const uint32_t ch=root+kFirst+i*kStride;
         uint32_t model=0,controller=0,instance=0,partA=0,partB=0;
@@ -52,6 +53,7 @@ inline bool ReadOriginalBotPoolAvailability(
            !OriginalBotSlotRead(ch+0x328,instance)||
            !OriginalBotSlotRead(ch+0x34C,partA)||
            !OriginalBotSlotRead(ch+0x350,partB))return false;
+        ranges[i]={instance,partA,partB};
         slots[i]={
             model!=0u,controller!=0u,
             instance!=0u&&OriginalGuestSpanCommitted(instance,0x240u),
@@ -71,6 +73,7 @@ inline bool ReadOriginalBotPoolAvailability(
        freeAfter!=freeBefore||
        !OriginalBotSlotRead(kPoolGlobal,stillRoot)||stillRoot!=root)return false;
     MarkOriginalBotFreeSlots(slots,freeAfter);
+    MarkOriginalBotDistinctVisualRanges(slots,ranges);
     availability=CountOriginalBotLookSlots(slots);
     if(inspectedSlots)*inspectedSlots=slots;
     return true;

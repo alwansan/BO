@@ -13,7 +13,47 @@ struct OriginalBotPoolSlotEvidence{
     bool model=false,controller=false;
     bool instanceValid=false,partABufferValid=false,partBBufferValid=false;
     bool freeContainerMember=false; // independently observed native list membership
+    bool distinctVisualRanges=false; // sampled ranges, NOT ownership or lifetime
 };
+// Mutable regions from the existing PC-derived layout: instance and two
+// part buffers. Model templates are deliberately not included: sharing art
+// is different from sharing mutable pose storage.
+struct OriginalBotVisualRanges{
+    uint32_t instance=0,partA=0,partB=0;
+    uint32_t At(size_t i)const noexcept{
+        return i==0?instance:i==1?partA:partB;
+    }
+};
+inline void MarkOriginalBotDistinctVisualRanges(
+ std::array<OriginalBotPoolSlotEvidence,32>& slots,
+ const std::array<OriginalBotVisualRanges,32>& ranges)noexcept{
+    constexpr std::array<uint32_t,3> sizes{0x240u,0x70u,0x3C0u};
+    for(size_t i=0;i<slots.size();++i){
+        auto& slot=slots[i];
+        slot.distinctVisualRanges=false;
+        if(slot.model||slot.controller||!slot.instanceValid||
+           !slot.partABufferValid||!slot.partBBufferValid)continue;
+        bool distinct=true;
+        for(size_t a=0;a<sizes.size()&&distinct;++a){
+            const uint32_t begin=ranges[i].At(a);
+            const uint64_t end=uint64_t(begin)+sizes[a];
+            if(begin<0x10000u||(begin&3u)||end>0x100000000ull){
+                distinct=false;break;
+            }
+            for(size_t j=0;j<ranges.size()&&distinct;++j){
+                for(size_t b=0;b<sizes.size();++b){
+                    if(i==j&&a==b)continue;
+                    const uint32_t other=ranges[j].At(b);
+                    // Even a readable candidate cannot overlap a nonzero
+                    // pointer from an incomplete/occupied neighboring slot.
+                    if(other&&uint64_t(begin)<uint64_t(other)+sizes[b]&&
+                       uint64_t(other)<end){distinct=false;break;}
+                }
+            }
+        }
+        slot.distinctVisualRanges=distinct;
+    }
+}
 inline void MarkOriginalBotFreeSlots(
  std::array<OriginalBotPoolSlotEvidence,32>& slots,uint32_t mask)noexcept{
     for(size_t i=0;i<slots.size();++i)
@@ -43,7 +83,7 @@ inline OriginalBotPoolAvailability CountOriginalBotLookSlots(
         // If the original game has given a character an NPC controller it
         // must never be borrowed even if its model field is zero.
         if(!s.model&&!s.controller&&s.instanceValid&&
-           s.partABufferValid&&s.partBBufferValid&&s.freeContainerMember)
+           s.partABufferValid&&s.partBBufferValid&&s.freeContainerMember&&s.distinctVisualRanges)
             ++counted.emptyVisualSlots;
     }
     return counted;
@@ -65,7 +105,7 @@ inline bool OriginalLookSource(const OriginalBotPoolSlotEvidence& s)noexcept{
 }
 inline bool OriginalLookEmpty(const OriginalBotPoolSlotEvidence& s)noexcept{
     return !s.model&&!s.controller&&s.instanceValid&&
-           s.partABufferValid&&s.partBBufferValid&&s.freeContainerMember;
+           s.partABufferValid&&s.partBBufferValid&&s.freeContainerMember&&s.distinctVisualRanges;
 }
 class OriginalHumanLookPlanner final{
     uint32_t originalEpisode_=0,world_=0;

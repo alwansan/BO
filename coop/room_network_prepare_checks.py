@@ -593,6 +593,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('ReadOriginalFreeSoldierMask(OriginalBotSlotRead,root,freeAfter)',pool)
             self.assertIn('freeAfter!=freeBefore',pool)
             self.assertIn('MarkOriginalBotFreeSlots(slots,freeAfter)',pool)
+            self.assertIn('ranges[i]={instance,partA,partB}',pool)
+            self.assertIn('MarkOriginalBotDistinctVisualRanges(slots,ranges)',pool)
             self.assertIn('planner.InvalidateUnavailable()',pool)
             self.assertIn('OriginalHumanLookPlanner planner',pool)
             self.assertIn('ReadOriginalBotPoolAvailability(summary,&slots)',pool)
