@@ -1,0 +1,306 @@
+{
+  "run": 47622976524,
+  "job": 145998019362,
+  "sourceRevision": "f29123a2206ef382804452f3d5b3e9affb0d7d72",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_translated_arm64_native_timerfd",
+    "run": "47622976524",
+    "sourceRevision": "f29123a2206ef382804452f3d5b3e9affb0d7d72",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalled": true,
+    "nativeTimerfdPendingCancellationVerified": true,
+    "nativeTimerfdUnreadCancellationVerified": true,
+    "nativeTimerfdFreshOneShotVerified": true,
+    "concurrentTimerAccessVerified": false,
+    "periodicTimerCoalescingVerified": false,
+    "schedulerPerformanceVerified": false,
+    "gameTimerLoopTested": false,
+    "rawThreadIdsRetained": false,
+    "rawDescriptorsRetained": false,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "translationAdvertisementVerified": true,
+    "arm64InstallAttempted": true,
+    "installedArm64AbiSelected": true,
+    "translatedArm64NativeTimerfdVerified": true,
+    "nativeArmGuestBootVerified": false,
+    "translationPerformanceVerified": false,
+    "rawProcessIdsRetained": false,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 87,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "ndkInventory": {
+      "before": {
+        "state": "absent",
+        "revisionMatches": false,
+        "compilerExecutable": false
+      },
+      "install": {
+        "attempted": true,
+        "exitCode": 0,
+        "categories": []
+      },
+      "after": {
+        "state": "present",
+        "revisionMatches": true,
+        "compilerExecutable": true
+      }
+    },
+    "packageIdentity": {
+      "elfMachine": 183,
+      "elfClassBits": 64,
+      "elfType": 3,
+      "nativeLibraryEntries": 1,
+      "librarySha256": "1275faaeb86e489f7626aab2e292caac9b06a341c2d9077f1719e97f3f2959a3",
+      "apkSha256": "5b960d6825bee574acc0398404af31d472ea5f0dd0a10c4aabcd63d9251a8f9b"
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "translationAdmission": {
+      "arm64AbiAdvertised": true,
+      "bridgeMatchesExpected": true
+    },
+    "installExitCode": 0,
+    "installSuccessMarker": true,
+    "packageAbiQueryExitCode": 0,
+    "application": {
+      "outcome": "pass",
+      "identityVerified": true,
+      "libraryLoaded": true,
+      "javaCallerRetained": true,
+      "native": {
+        "machine": 183,
+        "pointerBytes": 8,
+        "uidMatches": 1,
+        "pidMatches": 1,
+        "timerCreated": 1,
+        "fdFlags": 1,
+        "initialIdle": 1,
+        "initialDisarmed": 1,
+        "arms": 4,
+        "disarms": 2,
+        "pendingBeforeCancel": 1,
+        "remainingOnCancel": 1,
+        "afterPendingCancelIdle": 1,
+        "afterPendingCancelDisarmed": 1,
+        "firstReady": 1,
+        "firstCount": 1,
+        "firstDrained": 1,
+        "firstDisarmed": 1,
+        "unreadReady": 1,
+        "unreadDisarmed": 1,
+        "afterUnreadCancelIdle": 1,
+        "afterUnreadCancelDisarmed": 1,
+        "absoluteArm": 1,
+        "finalReady": 1,
+        "finalCount": 1,
+        "finalDrained": 1,
+        "finalDisarmed": 1,
+        "fdClosed": 1,
+        "callerRetained": 1,
+        "tidMatches": 1,
+        "eventCount": 19
+      },
+      "trace": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ]
+    },
+    "instrumentationResultCode": -1,
+    "outcome": "arm64_app_native_timerfd_pending_and_unread_cancel_fresh_one_shot_via_translation_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 119,
+    "arm64MachineAndCallerTidRequired": true,
+    "x86GuestAndBridgeAdvertisementRequired": true,
+    "arm64PackageSelectionRequired": true,
+    "pendingCancellationRequired": true,
+    "unreadReadinessCancellationRequired": true,
+    "exactOneShotCountsRequired": true,
+    "absoluteRearmRequired": true,
+    "disarmAndCloseRequired": true,
+    "partialNotPromoted": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}
