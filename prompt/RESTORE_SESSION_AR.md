@@ -1,3 +1,13 @@
+## Chat Work68 — إعادة قراءة PREPARE عند أول دخول أصلي للتحميل، 2026-12-06
+
+على `d298c53c50fb610d8480ed72f280340c2007ac0f` CI 5/5: TLS47656060979/job146102607636 أثبت HOST_NPC_EXACT_PUBLICATION_SCOPE_TLS_PASS وNPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47656061020 وAndroid source47656061025 وpreflight47656060896 وUDP47656060962 ناجحة. لا إعادة يدوية.
+
+فجوة دخول مستقلة عن تثبيت التذكرة قبل launch: room_original_streaming_stage_witness.hpp:31–44 يعتمد FreshForLaunch على cache بحد1200ms من آخر قراءة frontend. تحميل أبطأ دون frontend poll قد يفقد تطابق تذكرة ما زالت pending؛ والعكس قد يبقى cache صالحًا بعد ABORT/استبدال غير مرصود. لا عطل هاتف مقاس. أول stream طبيعي فقط يجبر الآن ObserveOriginalGuestPreparedStoryFrontend(0,true) ثم FreshForLaunch لنفس episode. لا PinLaunch هنا، لا إعادة تثبيت للمتأخر/البديل؛ نفس مالك frontend وTTL1200ms وموارد المصدر و30 samples وREADY/COMMIT وloader/wire/AI والحفظ. قراءة JNI لحظية لا ضمان ذرية بعد رجوعها؛ إذا تغيرت التذكرة بعدها فحارس READY الكامل باق.
+
+اختبار المستدعي الفعلي المجهز مع JNI/SDL ومصدر اصطناعي: مرور1201ms بلا poll ثم نفس التذكرة بعد قراءة حديثة، استبدال في الفاصل القصير وABORT في الفاصل مع cache صالح، منع إعادة ربط عند تكرار stream، الذاكرة الاصطناعية ومراجع JNI سليمة. ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS متوقعة؛ لم يشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — نطاق نشر NPC الأصلي عند المضيف، 2026-12-06
 
 على `f14253057b9467eb0aa374c5573aeaad3cfd6687` CI 5/5: TLS47654929529/job146099054660 أثبت HOST_WORLD_CONTROL_SELECTION_PASS وNPC_PAIR_CONTROL_INTERLEAVE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47654929550 وAndroid source47654929612 وpreflight47654929576 وUDP47654929514 ناجحة. لا إعادة يدوية.

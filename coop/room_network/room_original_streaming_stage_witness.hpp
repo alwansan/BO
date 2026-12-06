@@ -36,7 +36,13 @@ inline void ObserveOriginalStreamingStageEntry() noexcept {
         // Only the original game chooses to enter this loader. A host PREPARE
         // cannot invoke this function or change the selected source bytes.
         OriginalGuestPreparedStory prepared{};
-        if(GuestOriginalFrontendPrepare().FreshForLaunch(
+        // Loading may take longer than the frontend cache's 1200ms,
+        // or a replacement may arrive before its next ordinary poll.
+        // Read the current pending ticket at this exact original entry,
+        // without a launchEpisode argument: this may refresh the same
+        // pinned plan, but can never pin a late or replacement plan.
+        if(ObserveOriginalGuestPreparedStoryFrontend(0,true)&&
+           GuestOriginalFrontendPrepare().FreshForLaunch(
                 episode,static_cast<uint64_t>(SDL_GetTicks()),prepared)){
             const int event=GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry(
                 episode,static_cast<int>(level),static_cast<int>(stage),&prepared);

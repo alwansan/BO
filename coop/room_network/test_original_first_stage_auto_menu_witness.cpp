@@ -256,7 +256,14 @@ static void CheckLaunchStream() {
     assert(fixture::preparedPolls==pollsBefore+1&&fixture::refs==0);
     assert(renewed>next&&!GuestOriginalLaunchMatch().ReadMatchedKey(key));
     ObserveOriginalLaunchReturn(renewed);
+    // Simulate a slow original loader without any intervening frontend
+    // callback. The pinned launch remains exact, but its cached read expired.
+    fixture::now+=1201u;
+    OriginalGuestPreparedStory expired{};
+    assert(!GuestOriginalFrontendPrepare().FreshForLaunch(renewed,fixture::now,expired));
+    const auto beforeStreaming=fixture::preparedPolls;
     ObserveOriginalStreamingStageEntry();
+    assert(fixture::preparedPolls==beforeStreaming+1);
     for(int i=1;i<=30;++i){
         assert(GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(
                    renewed,syntheticWorld,1,2,true)==(i==30?81:0));
@@ -268,14 +275,34 @@ static void CheckLaunchStream() {
     // Revoking/replacing a captured ticket between launch and streaming
     // invalidates the exact launch binding, even for the same stage.
     const uint32_t replaced=ObserveOriginalLaunchDifficulty();
-    ++fixture::plan[0];++fixture::plan[5];fixture::now+=150u;
-    ObserveOriginalGuestPreparedStoryFrontend();
+    ++fixture::plan[0];++fixture::plan[5];++fixture::now;
+    // Cache still has the earlier plan, and no periodic poll has run.
+    assert(GuestOriginalFrontendPrepare().FreshForLaunch(replaced,fixture::now,expired));
+    const auto replacementPolls=fixture::preparedPolls;
     ObserveOriginalLaunchReturn(replaced);ObserveOriginalStreamingStageEntry();
+    assert(fixture::preparedPolls==replacementPolls+1);
     for(int i=0;i<30;++i){
         assert(!GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(replaced,syntheticWorld,1,2,true));
         assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
     }
+    // An ordinary ABORT after launch, also between polls, must prevent
+    // correlation on first streaming entry. Repeated entries cannot pin.
+    const auto active=fixture::plan;
+    const uint32_t aborted=ObserveOriginalLaunchDifficulty();
+    fixture::plan.fill(0);++fixture::now;
+    assert(GuestOriginalFrontendPrepare().FreshForLaunch(aborted,fixture::now,expired));
+    const auto abortPolls=fixture::preparedPolls;
+    ObserveOriginalLaunchReturn(aborted);ObserveOriginalStreamingStageEntry();
+    assert(fixture::preparedPolls==abortPolls+1);
+    fixture::plan=active;++fixture::plan[0];++fixture::plan[5];
+    ObserveOriginalStreamingStageEntry();
+    assert(fixture::preparedPolls==abortPolls+1);
+    for(int i=0;i<30;++i){
+        assert(!GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(aborted,syntheticWorld,1,2,true));
+        assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
+    }
     assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    std::cout<<"ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS expired cache with same pinned plan, unseen replacement and abort rejected; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS exact launch poll between ticks, later independent mission/stage, late and replaced ticket rejected; SYNTHETIC SOURCE ONLY\n";
     std::cout << "ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS: actual staged launch witness, no next streaming/eye needed, later independent source chain; SYNTHETIC SOURCE ONLY\n";
     std::cout << "ORIGINAL_LAUNCH_STREAM_WITNESS_PASS: natural callback fixture, "

@@ -1,4 +1,26 @@
 {
+  "work68ChatStreamingEntryExactPrepareRefresh": {
+    "date": "2026-12-06",
+    "base": "d298c53c50fb610d8480ed72f280340c2007ac0f",
+    "validation": {
+      "success": 5,
+      "tls": 47656060979,
+      "tlsJob": 146102607636,
+      "android": 47656061020,
+      "androidSource": 47656061025,
+      "preflight": 47656060896,
+      "udp": 47656060962,
+      "markers": [
+        "HOST_NPC_EXACT_PUBLICATION_SCOPE_TLS_PASS",
+        "NPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "At the actual first original streaming entry, refresh the live pending TLS facade without a launch episode, then require the existing prelaunch pin. Slow load can refresh the same still-pending ticket without enlarging 1200ms freshness; replacement/abort/late plan cannot pin at streaming. No loader, READY/COMMIT, resource proof or wire changes.",
+    "test": "ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS expected: actual staged native witness synthetic shims; delayed 1201ms no poll accepts same pin after fresh read; replacement and ABORT between polls rejected; no repeat rebind, unchanged synthetic memory and JNI refs. Not locally run.",
+    "next": "Verify CI and source marker, then select independent ordinary interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostNpcExactPublicationScope": {
     "date": "2026-12-06",
     "base": "f14253057b9467eb0aa374c5573aeaad3cfd6687",

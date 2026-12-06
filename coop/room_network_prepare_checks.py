@@ -60,6 +60,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                     self.assertIn('ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS',
                                   result.stdout)
                     self.assertIn('ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS',result.stdout)
+                    self.assertIn('ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS',result.stdout)
                 if role == 'unload':
                     self.assertIn('ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS',result.stdout)
                 print(result.stdout, end='', flush=True)
@@ -687,6 +688,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertNotIn('ArmOriginalResourceCollection',difficulty_witness)
             self.assertIn('GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry(',stream)
             self.assertIn('GuestOriginalFrontendPrepare().FreshForLaunch(',stream)
+            self.assertIn('if(ObserveOriginalGuestPreparedStoryFrontend(0,true)&&',stream)
+            self.assertLess(stream.index('if(first){'),stream.index('ObserveOriginalGuestPreparedStoryFrontend(0,true)'))
+            self.assertLess(stream.index('ObserveOriginalGuestPreparedStoryFrontend(0,true)'),stream.index('GuestOriginalFrontendPrepare().FreshForLaunch('))
+            self.assertNotIn('PinLaunch(',stream)
             self.assertIn('if(epoch)ObserveOriginalGuestPreparedStoryFrontend(epoch);',difficulty_witness)
             self.assertIn('if(launchEpisode&&accepted)',prepared)
             self.assertIn('PinLaunch(launchEpisode,at)',prepared)
