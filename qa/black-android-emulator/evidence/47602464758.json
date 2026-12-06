@@ -1,0 +1,406 @@
+{
+  "run": 47602464758,
+  "job": 145933556259,
+  "sourceRevision": "214aab0bf7d7173802075d1721baa6de9b9f3e97",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_egl_complete_depth_texture",
+    "run": "47602464758",
+    "sourceRevision": "214aab0bf7d7173802075d1721baa6de9b9f3e97",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": true,
+    "syntheticApkInstalled": true,
+    "incompleteFramebufferRejected": false,
+    "incompleteClearErrorTested": false,
+    "completeTargetGuardsVerified": true,
+    "depthOcclusionVerified": true,
+    "depthOnlyClearVerified": true,
+    "renderToTextureVerified": true,
+    "physicalGpuVerified": false,
+    "gameRendererTested": false,
+    "rawPixelsRetained": false,
+    "appResultObserved": true,
+    "probeCompleted": true,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 87,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "guestIdentity": {
+      "abi": "x86_64",
+      "kernel": "x86_64",
+      "api": 35,
+      "bootRuntimeMatches": true
+    },
+    "application": {
+      "eglError": 12288,
+      "glError": 0,
+      "eglMajor": 1,
+      "eglMinor": 4,
+      "clientVersion": 3,
+      "emptyStatus": 36055,
+      "depthBits": 16,
+      "completeStatus": 36053,
+      "framebufferDepthBits": 16,
+      "detachedStatus": 36055,
+      "outcome": "pass",
+      "trace": [
+        "identity",
+        "config_verified",
+        "current_verified",
+        "empty_fbo_incomplete",
+        "empty_target_not_rendered",
+        "attachments_verified",
+        "programs_ready",
+        "depth_disabled_control",
+        "draw_control",
+        "depth_enabled",
+        "draw_depth",
+        "sample_default",
+        "draw_sample",
+        "depth_clear_only",
+        "draw_preserved",
+        "draw_far_after_clear",
+        "draw_blue",
+        "sample_default_again",
+        "draw_sample_blue",
+        "attachments_detached",
+        "empty_fbo_again",
+        "objects_deleted",
+        "unbound",
+        "surface_destroyed",
+        "context_destroyed",
+        "display_terminated",
+        "thread_released",
+        "no_current"
+      ],
+      "draws": [
+        {
+          "label": "control",
+          "pattern": 1,
+          "red": 0,
+          "green": 1024,
+          "blue": 0,
+          "other": 0,
+          "spatialMatches": 1024,
+          "sha256": "56419a079049271b37eea3515c12bbafb46578e6ac4db012c61395ef8b2e5a68"
+        },
+        {
+          "label": "depth",
+          "pattern": 2,
+          "red": 512,
+          "green": 512,
+          "blue": 0,
+          "other": 0,
+          "spatialMatches": 1024,
+          "sha256": "531b42afea4ea2a6c8dac4c2bcb69b70d38b405f2256530effad6a4deb9991b9"
+        },
+        {
+          "label": "sample",
+          "pattern": 2,
+          "red": 512,
+          "green": 512,
+          "blue": 0,
+          "other": 0,
+          "spatialMatches": 1024,
+          "sha256": "531b42afea4ea2a6c8dac4c2bcb69b70d38b405f2256530effad6a4deb9991b9"
+        },
+        {
+          "label": "preserved",
+          "pattern": 2,
+          "red": 512,
+          "green": 512,
+          "blue": 0,
+          "other": 0,
+          "spatialMatches": 1024,
+          "sha256": "531b42afea4ea2a6c8dac4c2bcb69b70d38b405f2256530effad6a4deb9991b9"
+        },
+        {
+          "label": "blue",
+          "pattern": 3,
+          "red": 0,
+          "green": 0,
+          "blue": 1024,
+          "other": 0,
+          "spatialMatches": 1024,
+          "sha256": "590d140f13d7c4fac61d0745e2ece4e5afc4ce50af80f4a8470f5fcf00495101"
+        },
+        {
+          "label": "sample_blue",
+          "pattern": 3,
+          "red": 0,
+          "green": 0,
+          "blue": 1024,
+          "other": 0,
+          "spatialMatches": 1024,
+          "sha256": "590d140f13d7c4fac61d0745e2ece4e5afc4ce50af80f4a8470f5fcf00495101"
+        }
+      ],
+      "guards": [
+        {
+          "operation": "clear_control",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "control_near",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "control_far",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "read_control",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "clear_depth",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "depth_near",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "depth_far",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "read_depth",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "clear_sample",
+          "target": "default",
+          "complete": true
+        },
+        {
+          "operation": "sample_sample",
+          "target": "default",
+          "complete": true
+        },
+        {
+          "operation": "read_sample",
+          "target": "default",
+          "complete": true
+        },
+        {
+          "operation": "clear_depth_only",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "read_preserved",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "blue_far",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "read_blue",
+          "target": "offscreen",
+          "complete": true
+        },
+        {
+          "operation": "clear_sample_blue",
+          "target": "default",
+          "complete": true
+        },
+        {
+          "operation": "sample_sample_blue",
+          "target": "default",
+          "complete": true
+        },
+        {
+          "operation": "read_sample_blue",
+          "target": "default",
+          "complete": true
+        }
+      ],
+      "solidDraws": 5,
+      "sampleDraws": 2,
+      "depthClears": 3
+    },
+    "instrumentationResultCode": -1,
+    "outcome": "egl_complete_target_depth_clear_and_render_to_texture_verified"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 226,
+    "allRenderOperationsGuarded": true,
+    "incompleteClearErrorNotTested": true,
+    "depthDisabledControlRequired": true,
+    "depthOcclusionRequired": true,
+    "depthOnlyClearPreservationRequired": true,
+    "separateTargetSamplingRequired": true,
+    "exactSpatialDigestsRequired": true,
+    "partialNotPromoted": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}

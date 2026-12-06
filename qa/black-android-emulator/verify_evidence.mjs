@@ -2449,4 +2449,93 @@ function checkEglDepthPartialArchiveNegatives(r){
 const eglDepthPartialRecord=JSON.parse(readFileSync(new URL("./evidence/47600879687.json",import.meta.url),"utf8"));
 const eglDepthPartialArchive=verifyEglDepthPartialArchive(eglDepthPartialRecord);
 const eglDepthPartialNegatives=checkEglDepthPartialArchiveNegatives(eglDepthPartialRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives}},null,2));
+// Batch 35: preserve positive complete-target results without promoting the failed Batch 34 negative criterion.
+function verifyEglDepthCompleteArchive(r){
+  const req=(ok,why)=>{if(!ok)throw Error("EGL DEPTH COMPLETE: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&eq(Object.keys(v).sort(),[...ks].sort());
+  const all=(v,ks,value)=>ks.every(k=>v?.[k]===value);
+  req(r?.run===47602464758&&r.job===145933556259&&r.sourceRevision==="214aab0bf7d7173802075d1721baa6de9b9f3e97"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_egl_complete_depth_texture","archive identity");
+  req(all(a,["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","physicalGpuVerified","gameRendererTested","rawPixelsRetained"],false),"scope");
+  req(a.incompleteFramebufferRejected===false&&a.incompleteClearErrorTested===false,"failed negative criterion not promoted");
+  req(all(a,["syntheticApkBuilt","syntheticApkInstalled","completeTargetGuardsVerified","depthOcclusionVerified","depthOnlyClearVerified","renderToTextureVerified","appResultObserved","probeCompleted"],true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="egl_complete_target_depth_clear_and_render_to_texture_verified","result summary");
+  req(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&all(a.libpulseRepair,["attempted","installAttempted","verified"],true)&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  req(t?.negativeControlsRejected===226&&all(t,["oracleSelfTestPassed","allRenderOperationsGuarded","incompleteClearErrorNotTested","depthDisabledControlRequired","depthOcclusionRequired","depthOnlyClearPreservationRequired","separateTargetSamplingRequired","exactSpatialDigestsRequired","partialNotPromoted"],true),"depth complete self-test");
+  req(all(s,["inventoryOraclePassed","noBundledRetry","incompletePackageRejected","missingPackageFailureStops","initialDataLayoutOraclePassed","missingOrAmbiguousDataRejected"],true)&&s.rawSdkOutputRetained===false,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=v=>Array.isArray(v)&&v.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&eq(v.revision,rev)&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  req(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===87&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  req(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,[2,0,0],true,null)&&present(fin[platform],[2,0,0],true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,[35,0,0],null,null)&&present(fin[tools],[35,0,0],null,null),"existing SDK packages");
+  const x=p[image];
+  req(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,[9,0,0],null,"official_empty_data_marker")&&present(fin[image],[9,0,0],null,"official_empty_data_marker"),"system image admission");
+  req(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application;
+  req(keys(app,["eglError","glError","eglMajor","eglMinor","clientVersion","emptyStatus","depthBits","completeStatus","framebufferDepthBits","detachedStatus","outcome","trace","draws","guards","solidDraws","sampleDraws","depthClears"])&&app.outcome==="pass","application shape");
+  req(app.eglError===12288&&app.glError===0&&app.eglMajor===1&&app.eglMinor===4&&app.clientVersion===3,"observed EGL versions and errors");
+  req(app.emptyStatus===36055&&app.completeStatus===36053&&app.detachedStatus===36055&&app.depthBits===16&&app.framebufferDepthBits===16,"attachment states and depth size");
+  req(app.solidDraws===5&&app.sampleDraws===2&&app.depthClears===3,"draw and depth clear counts");
+  const trace=["identity","config_verified","current_verified","empty_fbo_incomplete","empty_target_not_rendered","attachments_verified","programs_ready","depth_disabled_control","draw_control","depth_enabled","draw_depth","sample_default","draw_sample","depth_clear_only","draw_preserved","draw_far_after_clear","draw_blue","sample_default_again","draw_sample_blue","attachments_detached","empty_fbo_again","objects_deleted","unbound","surface_destroyed","context_destroyed","display_terminated","thread_released","no_current"];
+  req(eq(app.trace,trace),"observed render and retirement order");
+  const guardOps=[["clear_control","offscreen"],["control_near","offscreen"],["control_far","offscreen"],["read_control","offscreen"],["clear_depth","offscreen"],["depth_near","offscreen"],["depth_far","offscreen"],["read_depth","offscreen"],["clear_sample","default"],["sample_sample","default"],["read_sample","default"],["clear_depth_only","offscreen"],["read_preserved","offscreen"],["blue_far","offscreen"],["read_blue","offscreen"],["clear_sample_blue","default"],["sample_sample_blue","default"],["read_sample_blue","default"]];
+  req(Array.isArray(app.guards)&&app.guards.length===18,"guard inventory");
+  for(let i=0;i<18;i++){const g=app.guards[i],[operation,target]=guardOps[i];req(keys(g,["operation","target","complete"])&&g.operation===operation&&g.target===target&&g.complete===true,"observed complete target guard");}
+  req(Array.isArray(app.draws)&&app.draws.length===6,"draw inventory");
+  const phases=[["control",1],["depth",2],["sample",2],["preserved",2],["blue",3],["sample_blue",3]];
+  const colors=[[0,1024,0],[512,512,0],[0,0,1024]];
+  const hashes=["56419a079049271b37eea3515c12bbafb46578e6ac4db012c61395ef8b2e5a68","531b42afea4ea2a6c8dac4c2bcb69b70d38b405f2256530effad6a4deb9991b9","590d140f13d7c4fac61d0745e2ece4e5afc4ce50af80f4a8470f5fcf00495101"];
+  let pixels=0;
+  for(let i=0;i<6;i++){const d=app.draws[i],[label,pattern]=phases[i];req(keys(d,["label","pattern","red","green","blue","other","spatialMatches","sha256"])&&d.label===label&&d.pattern===pattern,"draw phase identity");req(eq([d.red,d.green,d.blue],colors[pattern-1])&&d.other===0&&d.spatialMatches===1024&&d.sha256===hashes[pattern-1],"exact spatial readback");pixels+=d.spatialMatches;}
+  req(pixels===6144,"pixel accounting");
+  return {archivedRecordsChecked:1,run:r.run,eglVersion:"1.4",clientVersion:3,depthBits:16,framebufferDepthBits:16,emptyStatus:36055,completeStatus:36053,detachedStatus:36055,guardedOperations:18,offscreenGuards:12,defaultGuards:6,solidDraws:5,sampleDraws:2,depthClears:3,readbacks:6,exactPixelObservations:pixels,distinctDigests:3,otherPixels:0,observedEvents:28,incompleteClearErrorTested:false,incompleteFramebufferRejected:false,priorBatch34FailureResolved:false,physicalGpuVerified:false,gameRendererTested:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkEglDepthCompleteArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],["archive identity",x=>x.aggregate.sourceRevision="wrong"],["archive identity",x=>x.aggregate.run="0"],
+    ...["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","physicalGpuVerified","gameRendererTested","rawPixelsRetained"].map(k=>["scope",x=>x.aggregate[k]=true]),
+    ...["incompleteFramebufferRejected","incompleteClearErrorTested"].map(k=>["failed negative criterion not promoted",x=>x.aggregate[k]=true]),
+    ...["syntheticApkBuilt","syntheticApkInstalled","completeTargetGuardsVerified","depthOcclusionVerified","depthOnlyClearVerified","renderToTextureVerified","appResultObserved","probeCompleted"].map(k=>["result summary",x=>x.aggregate[k]=false]),
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],["result summary",x=>x.aggregate.failureStage="egl_depth_complete"],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],["runtime identity",x=>x.aggregate.accelerationUsable=false],
+    ["depth complete self-test",x=>x.oracleSelfTest.negativeControlsRejected=225],
+    ...["oracleSelfTestPassed","allRenderOperationsGuarded","incompleteClearErrorNotTested","depthDisabledControlRequired","depthOcclusionRequired","depthOnlyClearPreservationRequired","separateTargetSamplingRequired","exactSpatialDigestsRequired","partialNotPromoted"].map(k=>["depth complete self-test",x=>x.oracleSelfTest[k]=false]),
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ...Object.keys(r.aggregate.application).map(k=>["application shape",x=>delete x.aggregate.application[k]]),
+    ["application shape",x=>x.aggregate.application.outcome="incomplete"],["application shape",x=>x.aggregate.application.incompleteClearError=1286],["application shape",x=>x.aggregate.application.rawPixels=[]],
+    ...["eglError","glError","eglMajor","eglMinor","clientVersion"].map(k=>["observed EGL versions and errors",x=>x.aggregate.application[k]++]),
+    ...["emptyStatus","completeStatus","detachedStatus","depthBits","framebufferDepthBits"].map(k=>["attachment states and depth size",x=>x.aggregate.application[k]++]),
+    ...["solidDraws","sampleDraws","depthClears"].map(k=>["draw and depth clear counts",x=>x.aggregate.application[k]--]),
+    ...Array.from({length:28},(_,i)=>["observed render and retirement order",x=>x.aggregate.application.trace.splice(i,1)]),
+    ...Array.from({length:27},(_,i)=>["observed render and retirement order",x=>{const t=x.aggregate.application.trace;[t[i],t[i+1]]=[t[i+1],t[i]]}]),
+    ["observed render and retirement order",x=>x.aggregate.application.trace[4]="incomplete_clear_rejected"],
+    ["guard inventory",x=>x.aggregate.application.guards.push(x.aggregate.application.guards[0])],
+    ["draw inventory",x=>x.aggregate.application.draws.pop()],
+    ["draw inventory",x=>x.aggregate.application.draws.push(x.aggregate.application.draws[0])],
+    ["draw phase identity",x=>x.aggregate.application.draws.reverse()]
+  ];
+  for(let i=0;i<18;i++){
+    cases.push(["guard inventory",x=>x.aggregate.application.guards.splice(i,1)]);
+    for(const k of ["operation","target","complete"])cases.push(["observed complete target guard",x=>{const g=x.aggregate.application.guards[i];g[k]=k==="operation"?"wrong":k==="target"?(g.target==="default"?"offscreen":"default"):false}]);
+    cases.push(["observed complete target guard",x=>x.aggregate.application.guards[i].handle=123]);
+    if(i<17)cases.push(["observed complete target guard",x=>{const g=x.aggregate.application.guards;[g[i],g[i+1]]=[g[i+1],g[i]]}]);
+  }
+  for(let i=0;i<6;i++){
+    cases.push(["draw phase identity",x=>x.aggregate.application.draws[i].label="wrong"],["draw phase identity",x=>x.aggregate.application.draws[i].pattern=0],["draw phase identity",x=>x.aggregate.application.draws[i].raw=[]]);
+    for(const k of ["red","green","blue","other","spatialMatches"])cases.push(["exact spatial readback",x=>x.aggregate.application.draws[i][k]++]);
+    cases.push(["exact spatial readback",x=>x.aggregate.application.draws[i].sha256="0".repeat(64)]);
+  }
+  let rejected=0;
+  for(const [why,mutate] of cases){const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;try{verifyEglDepthCompleteArchive(copy)}catch(e){err=e}if(err?.message!=="EGL DEPTH COMPLETE: "+why)throw Error("mutation did not reject: "+why+" / "+err?.message);rejected++;}
+  return rejected;
+}
+
+const eglDepthCompleteRecord=JSON.parse(readFileSync(new URL("./evidence/47602464758.json",import.meta.url),"utf8"));
+const eglDepthCompleteArchive=verifyEglDepthCompleteArchive(eglDepthCompleteRecord);
+const eglDepthCompleteNegatives=checkEglDepthCompleteArchiveNegatives(eglDepthCompleteRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives},eglDepthCompleteArchive:{...eglDepthCompleteArchive,negativeControlsRejected:eglDepthCompleteNegatives}},null,2));
