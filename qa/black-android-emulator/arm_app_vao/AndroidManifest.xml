@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.blacklab.armvaoprobe">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+    <application android:label="BLACK Lab Translated ARM64 ES3 VAO Probe" android:allowBackup="false" android:extractNativeLibs="true"/>
+    <instrumentation android:name=".ArmVaoProbe" android:targetPackage="org.blacklab.armvaoprobe" android:functionalTest="true"/>
+</manifest>
