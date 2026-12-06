@@ -54,7 +54,7 @@ def region_counts(images,k,route):
     expected=pixels(3+k);other=pixels(1-LAYERS[k]);counts=[0]*7
     for y in range(8):
         for x in range(8):
-            for ch in range(8):
+            for ch in range(4):
                 i=(y*8+x)*4+ch
                 if dx<=x<dx+width and dy<=y<dy+height:
                     j=((sy+y-dy)*8+sx+x-dx)*4+ch
@@ -239,7 +239,20 @@ def self_test():
         return v
     def output(r,code=-1):return "INSTRUMENTATION_RESULT: reportJson="+json.dumps(r)+"\nINSTRUMENTATION_CODE: "+str(code)+"\n"
     def checkpoints(values):return "".join("INSTRUMENTATION_STATUS: blacklabCheckpoint="+str(i)+"\nINSTRUMENTATION_STATUS_CODE: 100\n" for i in values)
+    # The palette count is eight; each pixel still has exactly four RGBA channels.
+    import ast
+    def rgba_channel_domain_ok(source_text):
+        functions=[x for x in ast.parse(source_text).body if isinstance(x,ast.FunctionDef) and x.name=="region_counts"]
+        if len(functions)!=1:return False
+        loops=[x for x in ast.walk(functions[0]) if isinstance(x,ast.For) and isinstance(x.target,ast.Name) and x.target.id=="ch"]
+        return len(loops)==1 and isinstance(loops[0].iter,ast.Call) and isinstance(loops[0].iter.func,ast.Name) and loops[0].iter.func.id=="range" and len(loops[0].iter.args)==1 and isinstance(loops[0].iter.args[0],ast.Constant) and loops[0].iter.args[0].value==4
+    region_source=Path(__file__).read_text()
+    assert rgba_channel_domain_ok(region_source)
+    expanded=region_source.replace("for ch in range(4):","for ch in range(8):",1)
+    assert expanded!=region_source and not rgba_channel_domain_ok(expanded)
+    assert all(len(pixels(p))==256 for p in range(8))
     images=[pixels(e) for e in EPOCHS]
+    assert all(region_counts(images,k,route)==[24,24,6,232,232,18,0] for k in range(3) for route in range(2))
     good={**{k:True for k in FLAGS},"outcome":"diagnostic_complete","trace":TRACE.copy(),"native":fixture(images),"lastCompletedPhase":46,"nativeDiagnostic":None}
     assert full_pass(*parse_result(output(good))) and all(stage_flags(good["native"]).values())
     for idx,stage,epoch in ((11,"shaderSamplesExact",0),(12,"shaderBeforeEpochsExact",2),(13,"shaderCopiesExact",3),(14,"retainedSourcesExact",0),(15,"priorCopiesRetainedExact",3),(19,"shaderSamplesExact",1),(21,"shaderCopiesExact",4),(22,"retainedSourcesExact",1),(9,"arrayBeforeEpochsExact",2),(10,"arrayCopiesExact",3)):
@@ -312,7 +325,7 @@ def self_test():
         x=deepcopy(good);x["trace"].pop(i);cases.append(x)
     for i in range(len(TRACE)-1):
         x=deepcopy(good);x["trace"][i:i+2]=reversed(x["trace"][i:i+2]);cases.append(x)
-    rejected=3
+    rejected=4
     for x in cases:
         try:parse_result(output(x))
         except w.Blocked:rejected+=1
@@ -353,7 +366,7 @@ def self_test():
         changed=bytearray(elf);changed[off]=value
         assert not arm64_shared_elf(changed);rejected+=1
     assert not arm64_shared_elf(elf[:19]);rejected+=1
-    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"oneContextThreeAlternatingCyclesRequired":True,"twoInitialClearsAndSeparateDestinationHistoriesRequired":True,"coordinateUniqueDisjointPartialRectanglesRequired":True,"wrongLayerOffsetNoOpAndOutsideCorruptionFixturesVerified":True,"labWrapperNameShadowRejected":True,"reusedArrayFboReadBeforeEachShaderRequired":True,"directMismatchDoesNotInvalidateExactShaderCopyRoute":True,"arrayCopyBeforeEachFreshShaderRequired":True,"perCycleCopyOrderCountsVerified":True,"arrayCopyMismatchOrNoOpDoesNotInvalidateExactShaderRoute":True,"independentPaletteMatrixVerified":True,"pixelMismatchCompletionAcceptedWithoutExactPass":True,"strictOperationGuardsRequired":True,"priorAcceptanceNotPromoted":True,"translatedArm64ElfAndPackageAdmissionRequired":True,"comparableGuestConfigurationRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True}))
+    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"oneContextThreeAlternatingCyclesRequired":True,"twoInitialClearsAndSeparateDestinationHistoriesRequired":True,"coordinateUniqueDisjointPartialRectanglesRequired":True,"wrongLayerOffsetNoOpAndOutsideCorruptionFixturesVerified":True,"labWrapperNameShadowRejected":True,"rgbaChannelDomainExpansionRejected":True,"reusedArrayFboReadBeforeEachShaderRequired":True,"directMismatchDoesNotInvalidateExactShaderCopyRoute":True,"arrayCopyBeforeEachFreshShaderRequired":True,"perCycleCopyOrderCountsVerified":True,"arrayCopyMismatchOrNoOpDoesNotInvalidateExactShaderRoute":True,"independentPaletteMatrixVerified":True,"pixelMismatchCompletionAcceptedWithoutExactPass":True,"strictOperationGuardsRequired":True,"priorAcceptanceNotPromoted":True,"translatedArm64ElfAndPackageAdmissionRequired":True,"comparableGuestConfigurationRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True}))
 
 def build_apk(sdk,root):
     root.mkdir()
