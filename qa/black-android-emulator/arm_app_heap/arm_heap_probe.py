@@ -51,6 +51,19 @@ def selected_arm64(text):
 def translation_admission(abi,kernel,api,abilist,bridge):
     return abi=="x86_64" and kernel=="x86_64" and api=="35" and "arm64-v8a" in abilist.split(",") and bridge=="libndk_translation.so"
 
+def enum_identifiers_distinct(source):
+    # This probe deliberately has two simple file-scope enum declarations.
+    # Check the complete shared identifier namespace, not only report fields.
+    groups=re.findall(r"\benum\s*\{([^{}]*)\}\s*;",source)
+    if len(groups)!=2:return False
+    names=[]
+    for group in groups:
+        for part in group.split(","):
+            match=re.fullmatch(r"\s*([A-Z][A-Z0-9_]*)\s*(?:=\s*\d+\s*)?",part)
+            if not match:return False
+            names.append(match.group(1))
+    return len(names)==len(set(names))
+
 def self_test():
     from copy import deepcopy
     good={**{k:True for k in FLAGS},"outcome":"pass","trace":TRACE.copy(),"native":dict(zip(NATIVE,EXPECTED))}
@@ -72,7 +85,12 @@ def self_test():
     x=deepcopy(good);x["native"]["totalBytesWritten"]=True;cases.append(x)
     for key,value in (("machine",62),("tidMatches",0)):
         x=deepcopy(good);x["native"][key]=value;cases.append(x)
-    rejected=0
+    source=(HERE/"arm_heap_probe.c").read_text()
+    assert enum_identifiers_distinct(source)
+    assert source.count("REQUESTED_ALIGNMENT=256")==1
+    collision=source.replace("REQUESTED_ALIGNMENT=256","ALIGNMENT=256")
+    assert not enum_identifiers_distinct(collision)
+    rejected=1  # source namespace collision control, distinct from runtime report controls
     for x in cases:
         try:r,code=parse_result(output(x))
         except w.Blocked:rejected+=1
@@ -94,7 +112,7 @@ def self_test():
     print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,
         "arm64MachineAndCallerTidRequired":True,"x86GuestAndBridgeAdvertisementRequired":True,"arm64PackageSelectionRequired":True,
         "callocZeroRequired":True,"alignmentAndInvalidAlignmentRequired":True,"resizePrefixAndIndependentAllocationRequired":True,
-        "exactByteAccountingAndRetirementRequired":True,"partialNotPromoted":True}))
+        "exactByteAccountingAndRetirementRequired":True,"enumNamespaceCollisionRejected":True,"partialNotPromoted":True}))
 
 def build_apk(sdk,root):
     root.mkdir()
