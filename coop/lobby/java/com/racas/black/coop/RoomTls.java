@@ -60,6 +60,68 @@ public final class RoomTls {
             this.ticket=ticket;this.committed=committed;this.readyMask=readyMask;
         }
     }
+    /**
+     * Receive-side tombstones for ONE authenticated socket, under Server.lock.
+     * A retired packet can never become gameplay or READY. The opposite TLS
+     * direction has no ordering with ABORT, so a small, time-bounded history
+     * lets previously eligible frames finish in flight without leaving the
+     * room. Unknown, replayed or never-eligible frames remain protocol errors.
+     */
+    static final class RetiredPeerIngress {
+        static final int MAX_TICKETS=4;
+        static final long GRACE_MS=5000L;
+        private static final class Entry {
+            final RoomStoryWire.Ticket ticket;
+            final boolean committed;
+            final long retiredAt;
+            boolean readyReceived;
+            int inputSequence,eyeSequence;
+            Entry(RoomStoryWire.Ticket ticket,boolean committed,boolean readyReceived,
+                  int inputSequence,int eyeSequence,long retiredAt){
+                this.ticket=ticket;this.committed=committed;this.readyReceived=readyReceived;
+                this.inputSequence=inputSequence;this.eyeSequence=eyeSequence;this.retiredAt=retiredAt;
+            }
+        }
+        private final Deque<Entry> entries=new ArrayDeque<>(MAX_TICKETS);
+        private void prune(long at){
+            for(Iterator<Entry> it=entries.iterator();it.hasNext();){
+                Entry e=it.next();
+                if(at<e.retiredAt||at-e.retiredAt>GRACE_MS)it.remove();
+            }
+        }
+        void remember(RoomStoryWire.Ticket ticket,boolean committed,boolean readyReceived,
+                      int inputSequence,int eyeSequence,long at){
+            if(ticket==null)return;
+            prune(at);
+            for(Entry e:entries)if(e.ticket.same(ticket))return;
+            if(entries.size()==MAX_TICKETS)entries.removeFirst();
+            entries.addLast(new Entry(ticket,committed,readyReceived,inputSequence,eyeSequence,at));
+        }
+        boolean discardReady(RoomStoryWire.Ticket ready,long at){
+            prune(at);
+            for(Entry e:entries)if(e.ticket.same(ready)){
+                if(e.committed||e.readyReceived)return false;
+                e.readyReceived=true;return true;
+            }
+            return false;
+        }
+        boolean discardInput(RoomHumanInputWire.Input input,long at){
+            prune(at);
+            for(Entry e:entries)if(input.matches(e.ticket)){
+                if(!e.committed||input.sequence<=e.inputSequence)return false;
+                e.inputSequence=input.sequence;return true;
+            }
+            return false;
+        }
+        boolean discardEye(RoomCameraEyeWire.Eye eye,long at){
+            prune(at);
+            for(Entry e:entries)if(eye.matches(e.ticket)){
+                if(!e.committed||eye.sequence<=e.eyeSequence)return false;
+                e.eyeSequence=eye.sequence;return true;
+            }
+            return false;
+        }
+    }
     public static final class Server implements AutoCloseable {
         private final SSLServerSocket listener;
         private final Thread acceptor;
@@ -302,6 +364,8 @@ public final class RoomTls {
             ObjectivePublication objective;
             int objectivePart;
             volatile boolean stopRequested;
+            // Never shared across sockets or carried into a rejoin.
+            final RetiredPeerIngress retiredIngress=new RetiredPeerIngress();
             int lastInputSequence;
             int lastEyeSequence;
             RoomCameraEyeWire.Eye latestEye;
@@ -449,6 +513,15 @@ public final class RoomTls {
         }
         private void abortStoryLocked(){
             RoomStoryWire.Ticket old=story;
+            if(old!=null){
+                final long retiredAt=now();
+                for(Peer p:peers.values()){
+                    Integer slot=storySlots.get(p.id);
+                    if(!p.dead.get()&&slot!=null&&slot>=2&&old.includes(slot))
+                        p.retiredIngress.remember(old,storyCommitted,(storyReadyMask&(1<<(slot-1)))!=0,
+                            p.lastInputSequence,p.lastEyeSequence,retiredAt);
+                }
+            }
             story=null;storyReadyMask=0;storyCommitted=false;storySlots.clear();
             lastWorldSnapshotTick=lastNpcSnapshotTick=lastObjectEventSequence=lastObjectEventTick=0;
             lastObjectiveSequence=0;
@@ -604,6 +677,9 @@ public final class RoomTls {
                         if(++inputPackets>60)throw new IOException("Input rate exceeded");
                         RoomHumanInputWire.Input input=RoomHumanInputWire.parse(p);
                         synchronized(lock){
+                            if(!closed&&!owned.dead.get()&&!owned.stopRequested&&
+                               (story==null||!input.matches(story))&&
+                               owned.retiredIngress.discardInput(input,now()))continue;
                             if(closed||story==null||!storyCommitted||
                                revision!=story.rosterRevision||
                                !storySlots.containsKey(owned.id)||!input.matches(story)||
@@ -618,6 +694,9 @@ public final class RoomTls {
                         if(++eyePackets>15)throw new IOException("Peer camera sample rate exceeded");
                         RoomCameraEyeWire.Eye eye=RoomCameraEyeWire.parse(p);
                         synchronized(lock){
+                            if(!closed&&!owned.dead.get()&&!owned.stopRequested&&
+                               (story==null||!eye.matches(story))&&
+                               owned.retiredIngress.discardEye(eye,now()))continue;
                             if(closed||story==null||!storyCommitted||
                                revision!=story.rosterRevision||
                                !storySlots.containsKey(owned.id)||!eye.matches(story)||
@@ -633,6 +712,9 @@ public final class RoomTls {
                     if(p.type==RoomWire.STORY_READY){
                         RoomStoryWire.Ticket ready=RoomStoryWire.parse(p);
                         synchronized(lock){
+                            if(!closed&&!owned.dead.get()&&!owned.stopRequested&&
+                               (story==null||!story.same(ready))&&
+                               owned.retiredIngress.discardReady(ready,now()))continue;
                             Integer slot=storySlots.get(owned.id);
                             if(story==null||storyCommitted||revision!=story.rosterRevision||
                                slot==null||!story.same(ready)||

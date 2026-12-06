@@ -1,3 +1,15 @@
+## Chat Work68 — الحفاظ على الغرفة عند وصول حزم المهمة الملغاة متأخرة، 2026-12-06
+
+على `8a907aef4827ae8d9b111e5973bfdc614626fa21` CI 7/7: preflight47625398604/job146005622817 أثبت ORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS وROOM_NET_JAVA_PASS، TLS47625398608/job146005623028 أثبت ORIGINAL_GUEST_SCOPED_PAD_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. Android47625398685، Android source47625398591، parallel47625398641، harness47625398597، UDP47625398613 ناجحة. لا إعادة لفحص محسوم.
+
+فجوة انتقال مستقلة: RoomTls.java:450–469 كان يبطل story/slots/cache ثم يرسل ABORT؛ استقبال host 603–645 يقطع socket إذا لم تطابق READY/input/eye التذكرة الحالية، حتى لو كانت الحزمة من التذكرة الملغاة المعروفة. إرسال guest 939–958 و1002–1038 يترك lock قبل I/O؛ اتجاهات TLS مستقلة، فلا يمنع فحص المرسل وصول حزمة قديمة بعد ABORT. لا ندّعي عطلًا حيًا مرصودًا.
+
+التغيير داخل RoomTls فقط: لكل peer socket سجل retirement محدود 4 تذاكر/5000ms (نافذة اختيرت بحد heartbeat/read الموجود، لا توسيع freshness gameplay). قبل مسح storySlots/ready/sequences تحفظ فقط التذكرة الأصلية التي شملته، committed/ready bit وwatermarks. بعد parse/rate limits، mismatch مع التذكرة الحالية فقط: تذكرة ملغاة مطابقة بالكامل لحقول wire، READY واحد كان مستحقًا وغير مستلم في PREPARE، أو input/eye متزايد sequence من تذكرة COMMIT سابقة، تُهمل ولا تدخل أي inbox أو READY bit أو refresh. لا تمديد grace عند وصول packet؛ current-ticket replay/premature، unknown/expired/evicted/never-eligible/duplicate يبقى protocol error. Socket جديد لا يرث السجل؛ لا V14 change أو READY/COMMIT/source guards أو original engine/AI/asset/save. لا إثبات أنها أُرسلت قبل الإلغاء؛ نافذة إسقاط فقط للمعروف، ولا ضمان إبقاء اتصال بعد تجاوزها.
+
+RoomStoryTlsTest: عقد deterministic per-socket/sequence/expiry/bound/rollback؛ وpinned real TLS raw fixture بترتيب وصول متحكم به (تأخير old READY ثم old input/eye قبل/بعد next COMMIT، PONG يثبت نفس socket، revision/id ثابتان، القيم القديمة لا تدخل، fresh inputs sequence1، current replay يفصل). العلامتان RETIRED_STORY_INGRESS_CONTRACT_PASS وRETIRED_STORY_INGRESS_TLS_PASS متوقعتان. لا تشغيل محلي أو خاص أو مفاتيح/أصول أو فرع مختبر؛ CI pending. التالي تحقق الفحوص والعلامتين ثم فجوة مستقلة للتفاعل الأصلي/القصة؛ NOT_READY للهاتفين.
+
+---
+
 ## Chat Work68 — نطاق المشهد والتذكرة لإدخال تحكم الضيف الأصلي، 2026-12-06
 
 على `f61c741542934fae399d5cfe1c2938632bc88a8c` CI 5/5: preflight47624444132/job146002607676 أثبت ORIGINAL_UNLOAD_JNI_WITNESS_PASS وORIGINAL_RUNNING_UNLOAD_PHASE_PASS وROOM_NET_JAVA_PASS؛ Android source47624444152 وparallel47624444183 وharness47624444232 وUDP47624444161 ناجحة. تصحيح التفريغ أُغلق؛ TLS السابق ناجح، لا إعادة.

@@ -1,4 +1,33 @@
 {
+  "work68ChatRetiredStoryIngress": {
+    "date": "2026-12-06",
+    "base": "8a907aef4827ae8d9b111e5973bfdc614626fa21",
+    "validation": {
+      "success": 7,
+      "preflight": 47625398604,
+      "preflightJob": 146005622817,
+      "tls": 47625398608,
+      "tlsJob": 146005623028,
+      "markers": [
+        "ORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS",
+        "ORIGINAL_GUEST_SCOPED_PAD_TLS_PASS"
+      ],
+      "androidPlatform": 47625398685,
+      "androidSource": 47625398591,
+      "parallel": 47625398641,
+      "harness": 47625398597,
+      "udp": 47625398613
+    },
+    "source": [
+      "RoomTls.java:450–469 retire story clears slots and sequences",
+      "RoomTls.java:603–645 host stale READY/input/eye terminates peer",
+      "RoomTls.java:939–958,1002–1038 guest checks then I/O in independent TLS direction"
+    ],
+    "change": "Per authenticated socket bounded four retired ticket ingress tombstones, 5000ms from ABORT (existing heartbeat/read bound). Exact known previously eligible retired messages only, one previously outstanding READY or monotonic input/eye from old COMMIT, discard without publishing or changing current readiness. Rate limits, parse, current and unknown invalid checks retained; no grace extension, new socket no inheritance. No wire/game changes. No proof of send time or survival beyond bound.",
+    "test": "RoomStoryTlsTest deterministic tombstones + pinned raw TLS fixture old READY and input/eye before/after next COMMIT, PONG and roster unchanged, new input and replay error. RETIRED_STORY_INGRESS_CONTRACT_PASS, RETIRED_STORY_INGRESS_TLS_PASS expected. Not run locally.",
+    "next": "Verify CI and two markers; independent functional original interaction/mission gap. No game runtime or phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestScopedPad": {
     "date": "2026-12-06",
     "base": "f61c741542934fae399d5cfe1c2938632bc88a8c",

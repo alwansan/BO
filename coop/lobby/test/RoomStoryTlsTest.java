@@ -15,11 +15,147 @@ public final class RoomStoryTlsTest {
             Thread.sleep(15);
         }
     }
+    // Explicit deterministic time and scope cases; no sleeps or game state.
+    private static void retiredIngressContract()throws Exception{
+        RoomTls.RetiredPeerIngress peer=new RoomTls.RetiredPeerIngress();
+        RoomTls.RetiredPeerIngress unrelated=new RoomTls.RetiredPeerIngress();
+        byte[] session=new byte[16];
+        RoomStoryWire.Ticket pending=new RoomStoryWire.Ticket(session,1,1,0,0,1,3);
+        RoomStoryWire.Ticket committed=new RoomStoryWire.Ticket(session,2,1,1,0,2,3);
+        peer.remember(pending,false,false,0,0,100);
+        ok(!unrelated.discardReady(pending,101));
+        ok(!peer.discardInput(new RoomHumanInputWire.Input(pending,1,0,0,0,false,false),101));
+        ok(!peer.discardEye(new RoomCameraEyeWire.Eye(pending,1,0,0,0,0,0,0,0),101));
+        ok(peer.discardReady(pending,101));
+        ok(!peer.discardReady(pending,102));
+        peer.remember(committed,true,true,7,8,200);
+        ok(!peer.discardReady(committed,201));
+        ok(!peer.discardInput(new RoomHumanInputWire.Input(committed,7,0,0,0,false,false),201));
+        ok(peer.discardInput(new RoomHumanInputWire.Input(committed,8,0,0,0,false,false),201));
+        ok(!peer.discardInput(new RoomHumanInputWire.Input(committed,8,0,0,0,false,false),202));
+        ok(!peer.discardEye(new RoomCameraEyeWire.Eye(committed,8,0,0,0,0,0,0,0),202));
+        ok(peer.discardEye(new RoomCameraEyeWire.Eye(committed,9,0,0,0,0,0,0,0),5200));
+        ok(!peer.discardEye(new RoomCameraEyeWire.Eye(committed,10,0,0,0,0,0,0,0),5201));
+        RoomStoryWire.Ticket[] recent=new RoomStoryWire.Ticket[5];
+        for(int i=0;i<recent.length;i++){
+            recent[i]=new RoomStoryWire.Ticket(session,10+i,1,0,0,10+i,3);
+            peer.remember(recent[i],false,false,0,0,5300+i);
+        }
+        ok(!peer.discardReady(recent[0],5310));
+        for(int i=1;i<recent.length;i++)ok(peer.discardReady(recent[i],5310));
+        RoomStoryWire.Ticket unknown=new RoomStoryWire.Ticket(session,99,1,0,0,14,3);
+        ok(!peer.discardReady(unknown,5310));
+        peer.remember(pending,false,false,0,0,5400);
+        ok(!peer.discardReady(pending,5399)); // observed clock rollback
+        ok(!peer.discardReady(pending,5401)); // no revival
+        System.out.println("RETIRED_STORY_INGRESS_CONTRACT_PASS bounded per-socket scope, sequence, expiry, unknown/refused and rollback");
+    }
+    // A pinned TLS protocol fixture controls arrival order at the real server.
+    // It does not run BLACK or modify production client workers.
+    private static final class DelayedGuest implements AutoCloseable {
+        final javax.net.ssl.SSLSocket socket;
+        final java.io.DataInputStream in;
+        final java.io.DataOutputStream out;
+        final RoomWire.State joined;
+        DelayedGuest(SSLContext context,InetAddress addr,int port)throws Exception{
+            socket=(javax.net.ssl.SSLSocket)context.getSocketFactory().createSocket(addr,port);
+            socket.setSoTimeout(5000);socket.setTcpNoDelay(true);socket.startHandshake();
+            in=new java.io.DataInputStream(socket.getInputStream());
+            out=new java.io.DataOutputStream(socket.getOutputStream());
+            send(RoomWire.join(new RoomWire.Join("Delayed fixture",new byte[16])));
+            RoomWire.Packet accepted=RoomWire.decode(RoomWire.read(in));
+            ok(accepted.type==RoomWire.ACCEPT);
+            joined=RoomWire.parseState(accepted);
+        }
+        void send(byte[] frame)throws Exception{RoomWire.write(out,frame);}
+        RoomWire.Packet expect(int type)throws Exception{
+            long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(8);
+            while(System.nanoTime()<deadline){
+                RoomWire.Packet p=RoomWire.decode(RoomWire.read(in));
+                if(p.type==type)return p;
+                ok(p.type==RoomWire.ROSTER);
+            }
+            throw new AssertionError("Delayed guest control deadline");
+        }
+        void expectStory(int type,RoomStoryWire.Ticket ticket)throws Exception{
+            ok(RoomStoryWire.parse(expect(type)).same(ticket));
+        }
+        void ping(long seq)throws Exception{send(RoomWire.pulse(RoomWire.PING,seq));}
+        void pong(long seq)throws Exception{ok(RoomWire.parsePulse(expect(RoomWire.PONG))==seq);}
+        @Override public void close()throws java.io.IOException{socket.close();}
+    }
+    private static void delayedStoryIngress(SSLContext hostContext,SSLContext guestContext,
+                                            InetAddress loop)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Transitions");
+            DelayedGuest guest=new DelayedGuest(guestContext,loop,host.port())){
+            int id=guest.joined.self;
+            long revision=guest.joined.revision;
+            RoomStoryWire.Ticket old=host.prepareStory(0,1,41);
+            guest.expectStory(RoomWire.STORY_PREPARE,old);
+            ok(!host.hostSceneLoaded(0,1,41));
+            ok(host.cancelStory());
+            RoomStoryWire.Ticket next=host.prepareStory(1,0,42);
+            // Old READY reaches host after ABORT, before guest reads ABORT.
+            // PONG proves the same socket processed it, not a reconnection.
+            guest.send(RoomStoryWire.encode(RoomWire.STORY_READY,old));
+            guest.ping(1);
+            guest.expectStory(RoomWire.STORY_ABORT,old);
+            guest.expectStory(RoomWire.STORY_PREPARE,next);
+            guest.pong(1);
+            ok(next.same(host.storyTicket())&&!host.storyCommitted()&&host.storyProgress().readyMask==0);
+            ok(!host.hostSceneLoaded(1,0,42));
+            guest.send(RoomStoryWire.encode(RoomWire.STORY_READY,next));
+            guest.expectStory(RoomWire.STORY_COMMIT,next);
+            ok(host.storyCommitted());
+            guest.send(RoomHumanInputWire.encode(next,1,200,0,0,true,false));
+            guest.send(RoomCameraEyeWire.encode(next,1,10,20,30,40,50,60,0));
+            guest.ping(2);guest.pong(2);
+            // Read accepted values before aborting; the retained ingress
+            // tombstone must preserve sequence watermarks, not these values.
+            java.util.List<RoomTls.Server.TrustedInput> first=host.drainLatestTrustedInputs();
+            ok(first.size()==1&&first.get(0).peerId==id&&first.get(0).value.matches(next));
+            ok(host.latestVerifiedCameraEyes().size()==1);
+            ok(host.cancelStory());
+            RoomStoryWire.Ticket latest=host.prepareStory(2,1,43);
+            guest.send(RoomHumanInputWire.encode(next,2,900,0,0,true,true));
+            guest.send(RoomCameraEyeWire.encode(next,2,100,200,300,400,500,600,0));
+            guest.ping(3);
+            guest.expectStory(RoomWire.STORY_ABORT,next);
+            guest.expectStory(RoomWire.STORY_PREPARE,latest);
+            guest.pong(3);
+            ok(latest.same(host.storyTicket())&&host.storyProgress().readyMask==0);
+            ok(host.drainLatestTrustedInputs().isEmpty()&&host.latestVerifiedCameraEyes().isEmpty());
+            ok(!host.hostSceneLoaded(2,1,43));
+            guest.send(RoomStoryWire.encode(RoomWire.STORY_READY,latest));
+            guest.expectStory(RoomWire.STORY_COMMIT,latest);
+            // Even after the new COMMIT, an eligible delayed prior-ticket
+            // frame is discarded, never inserted in the new live inbox.
+            guest.send(RoomHumanInputWire.encode(next,3,800,0,0,true,true));
+            guest.send(RoomCameraEyeWire.encode(next,3,100,200,300,400,500,600,0));
+            guest.ping(4);guest.pong(4);
+            ok(host.drainLatestTrustedInputs().isEmpty()&&host.latestVerifiedCameraEyes().isEmpty());
+            ok(latest.same(host.storyTicket())&&host.storyCommitted()&&
+               host.snapshot().revision==revision&&host.snapshot().players.size()==2&&
+               host.snapshot().players.get(1).id==id);
+            guest.send(RoomHumanInputWire.encode(latest,1,300,0,0,false,true));
+            guest.send(RoomCameraEyeWire.encode(latest,1,11,22,33,44,55,66,0));
+            guest.ping(5);guest.pong(5);
+            java.util.List<RoomTls.Server.TrustedInput> current=host.drainLatestTrustedInputs();
+            ok(current.size()==1&&current.get(0).peerId==id&&current.get(0).value.matches(latest));
+            ok(host.latestVerifiedCameraEyes().size()==1&&host.latestVerifiedCameraEyes().get(0).camera.matches(latest));
+            // Current-ticket replay still terminates the offending peer.
+            guest.send(RoomHumanInputWire.encode(latest,1,300,0,0,false,true));
+            until(()->host.snapshot().players.size()==1&&host.storyTicket()==null);
+        }
+        System.out.println("RETIRED_STORY_INGRESS_TLS_PASS delayed READY/input/eye discarded before and after fresh COMMIT; same socket and roster; current replay refused; synthetic protocol only");
+    }
     public static void main(String[]args)throws Exception{
         var identity=Paths.get(args[0]);
         SSLContext hostContext=TlsRoomTest.host(identity);
         SSLContext guestContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(identity));
         InetAddress loop=InetAddress.getByName("127.0.0.1");
+        retiredIngressContract();
+        delayedStoryIngress(hostContext,guestContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Campaign");
             RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Remote human")){
             until(()->guest.snapshot()!=null&&guest.snapshot().players.size()==2);
