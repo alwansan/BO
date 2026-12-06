@@ -1290,17 +1290,10 @@ public final class RoomSession implements AutoCloseable {
     public boolean publishOriginalHostObjectiveSnapshotFromGameThread(
             int localEpisode,long sequence,byte[] records){
         synchronized(lock){
-            if(closed||!validStoryThread()||phase!=Phase.HOSTING||
-               host==null||!host.isRunning()||!host.storyCommitted()||
-               localEpisode<=0||lastSourceStage==null||
-               lastSourceStage.originalEpisode!=localEpisode||
-               System.nanoTime()-lastSourceStageAtNs>3000000000L||
-                originalRunningReadyTicket==null||
-                originalRunningReadyEpisode!=localEpisode)return false;
-            RoomStoryWire.Ticket t=host.storyTicket();
-            if(t==null||!t.same(originalRunningReadyTicket)||
-               t.mission!=lastSourceStage.level||
-               t.stage!=lastSourceStage.stage)return false;
+            if(localEpisode<=retiredOriginalSceneEpisode||
+               System.nanoTime()-lastSourceStageAtNs<0)return false;
+            RoomStoryWire.Ticket t=originalHostObjectTicketLocked(localEpisode);
+            if(t==null)return false;
             try{return host.offerObjectiveSnapshot(t,sequence,records);}
             catch(IOException rejected){return false;}
         }
@@ -1309,20 +1302,13 @@ public final class RoomSession implements AutoCloseable {
      * identity and exact current TLS ticket. Never applies engine state. */
     public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread(){
         synchronized(lock){
-            if(closed||!validStoryThread()||phase!=Phase.JOINED||
-               client==null||!client.isRunning()||!client.storyCommitted()||
-               lastSourceStage==null||originalRunningReadyTicket==null||
-               originalObjectiveBindingTicket==null||
-                originalObjectiveBindingEpisode!=lastSourceStage.originalEpisode||
-                originalRunningReadyEpisode!=originalObjectiveBindingEpisode||
-               System.nanoTime()-lastSourceStageAtNs>3000000000L)
-                return null;
-            RoomStoryWire.Ticket t=client.storyTicket();
-            if(t==null||!t.same(originalRunningReadyTicket)||
+            RoomStoryWire.Ticket t=originalGuestSourceTicketLocked();
+            if(t==null||originalObjectiveBindingTicket==null||
                !t.same(originalObjectiveBindingTicket)||
-               t.mission!=lastSourceStage.level||t.stage!=lastSourceStage.stage)
+               originalRunningReadyEpisode!=originalObjectiveBindingEpisode)
                 return null;
-            return client.latestObjectiveSnapshot(t);
+            RoomObjectiveChunks.Snapshot value=client.latestObjectiveSnapshot(t);
+            return value!=null&&t.same(originalGuestSourceTicketLocked())?value:null;
         }
     }
 

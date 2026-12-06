@@ -1067,6 +1067,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(object_poll.index('RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();'),object_poll.index('client.pollHostObjectEvent(ticket)'))
             self.assertLess(object_poll.index('if(ticket==null)return new int[]{-1};'),object_poll.index('client.pollHostObjectEvent(ticket)'))
             self.assertIn('RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();',object_scope)
+            objective_publish=staging.split('public boolean publishOriginalHostObjectiveSnapshotFromGameThread(',1)[1].split('public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread()',1)[0]
+            objective_read=staging.split('public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread()',1)[1].split('public boolean isHostObjectiveSnapshotCurrentFromGameThread(',1)[0]
+            self.assertLess(objective_publish.index('System.nanoTime()-lastSourceStageAtNs<0'),objective_publish.index('originalHostObjectTicketLocked(localEpisode)'))
+            self.assertLess(objective_publish.index('originalHostObjectTicketLocked(localEpisode)'),objective_publish.index('host.offerObjectiveSnapshot(t,sequence,records)'))
+            self.assertLess(objective_read.index('RoomStoryWire.Ticket t=originalGuestSourceTicketLocked();'),objective_read.index('client.latestObjectiveSnapshot(t)'))
+            self.assertIn('value!=null&&t.same(originalGuestSourceTicketLocked())?value:null',objective_read)
             self.assertIn('ORIGINAL_GUEST_HOST_OBJECT_EVENT_INBOX_NOT_NATIVE_DOOR_APPLIED',java)
             self.assertNotIn('CallGuest(',guest+guestContract)
             self.assertIn('auto& inbox=OriginalHostHumanInputs()',verified)

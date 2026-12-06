@@ -1,4 +1,26 @@
 {
+  "work68ChatObjectiveLocalSourceScope": {
+    "date": "2026-12-06",
+    "base": "dc722f5bcdea0e3ef4f3cd559ba240fd2b399ded",
+    "validation": {
+      "success": 5,
+      "tls": 47687387236,
+      "tlsJob": 146201892879,
+      "preflight": 47687387234,
+      "androidSource": 47687387179,
+      "androidPlatform": 47687387151,
+      "udp": 47687387198,
+      "markers": [
+        "ORIGINAL_GUEST_OBJECT_SOURCE_AGE_FIFO_TLS_PASS",
+        "OBJECT_EVENT_FRESH_TICKET_PASS",
+        "OBJECT_EVENT_REAL_TLS_PASS"
+      ]
+    },
+    "change": "Original host objective publication uses existing exact host event-source guard with explicit retired episode and negative source age rejection (same guard pattern as original NPC publication). Original guest objective read uses existing exact guest source ticket/roster/age guard before and after retrieving the immutable TLS completion and retains exact independent objective binding. No change to pre-READY binding, assembly timeout, receive TTL, wire, writer ABI, readiness, AI or saved state.",
+    "test": "ORIGINAL_OBJECTIVE_LOCAL_SOURCE_SCOPE_TLS_PASS expected in existing four-session TLS test; fixture-only future/expired stage timestamp prevents host sequence 1 offer, restore then normal sequence 1 succeeds; guest read, scoped and retained consume reject invalid source, restore exact completion, all other guests retain values. Existing scenario cardinality unchanged. No local execution or actual engine application.",
+    "next": "Verify new ordinary CI and marker, then independent gameplay gap. No private path/assets/keys or emulator branch. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestObjectSourceAgeFifo": {
     "date": "2026-12-06",
     "base": "2f5e65e198b6eff839250fd406e5648c7fac5efa",

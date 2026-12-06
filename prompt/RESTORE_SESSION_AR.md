@@ -1,3 +1,13 @@
+## Chat Work68 — نطاق مصدر تقدم الأهداف عند النشر والاستهلاك، 2026-12-06
+
+على `dc722f5bcdea0e3ef4f3cd559ba240fd2b399ded` CI 5/5: TLS47687387236/job146201892879 أثبت حرفيًا ORIGINAL_GUEST_OBJECT_SOURCE_AGE_FIFO_TLS_PASS وOBJECT_EVENT_FRESH_TICKET_PASS وOBJECT_EVENT_REAL_TLS_PASS؛ preflight47687387234 وAndroid source47687387179 وAndroid platform47687387151 وUDP47687387198 ناجحة. لا إعادة يدوية.
+
+فجوة مسار تقدم مستقلة عن FIFO وعن فحص الكاتب native النهائي: RoomSession.java:1290–1325 يتحقق age>3s فقط عند نشر الأهداف وقراءتها؛ المصدر ذو العمر السالب لا ينبغي أن يستهلك sequence أو يؤهل completion. النشر يستعمل أصل حارس أحداث المضيف نفسه مع رفض retired/negative-age كما في NPC. القراءة تستعمل originalGuestSourceTicketLocked قبل وبعد استخراج completion من TLS، مع نفس binding ticket/episode المستقل. لا تغيير binding قبل READY أو assembly15s أو completion TTL3s أو writer/native/AI/save/wire/READY/COMMIT. لا ادعاء ذرية بعد الفحص أو عطل مقاس في اللعبة.
+
+اختبار RoomObjectiveSessionTlsTest الحالي: TLS حقيقي ومصدر اصطناعي، timestamp مستقبلي/منتهٍ عند المضيف يرفض sequence1 ثم يقبله بعد الاستعادة، الضيف يرفض القراءة والقيمة المحتفظ بها وscoped JNI، يعيد نفس completion بعد الاستعادة وتبقى القيم الثلاث وCOMMIT صحيحة. ORIGINAL_OBJECTIVE_LOCAL_SOURCE_SCOPE_TLS_PASS متوقعة؛ staging يثبت الحراس قبل النشر/الاستخراج. لم يُشغّل محليًا؛ الهاتفان NOT_READY. لا مسار خاص أو أصول/مفاتيح أو تعديل فرع المختبر. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — حفظ طابور أحداث الأجسام قبل أهلية المشهد المحلي، 2026-12-06
 
 على `2f5e65e198b6eff839250fd406e5648c7fac5efa` CI 5/5: TLS47685312128 (العلامة ORIGINAL_HUMAN_PRESENTATION_SOURCE_AGE_TLS_PASS واردة في رسالة الاستعادة؛ تحققنا من نجاح التشغيل)، Android source47685312127 وAndroid platform47685312233 وpreflight47685312134 وUDP47685312217 ناجحة. لا إعادة للفحوص المحسومة.

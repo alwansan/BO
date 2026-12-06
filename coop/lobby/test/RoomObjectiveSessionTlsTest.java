@@ -57,6 +57,42 @@ public final class RoomObjectiveSessionTlsTest {
         }
         return true;
     }
+    // Fixture-only timestamp injection. No wire alteration or engine write.
+    private static void rejectHostObjectiveSourceAge(RoomSession host)throws Exception{
+        java.lang.reflect.Field stamp=RoomSession.class.getDeclaredField("lastSourceStageAtNs");
+        stamp.setAccessible(true);
+        long saved=stamp.getLong(host);
+        try{
+            for(long invalid:new long[]{System.nanoTime()+TimeUnit.SECONDS.toNanos(60),
+                                       System.nanoTime()-TimeUnit.SECONDS.toNanos(60)}){
+                stamp.setLong(host,invalid);
+                ok(!host.publishOriginalHostObjectiveSnapshotFromGameThread(50,1,records(4096,9)),
+                    "invalid host source cannot consume publication sequence");
+                ok(host.storyStatus().committed,"host COMMIT preserved");
+            }
+        }finally{stamp.setLong(host,saved);}
+    }
+    private static void rejectGuestObjectiveSourceAge(RoomSession guest,
+            RoomObjectiveChunks.Snapshot retained,RoomStoryWire.Ticket ticket,int slot)throws Exception{
+        java.lang.reflect.Field stamp=RoomSession.class.getDeclaredField("lastSourceStageAtNs");
+        stamp.setAccessible(true);
+        long saved=stamp.getLong(guest);
+        try{
+            for(long invalid:new long[]{System.nanoTime()+TimeUnit.SECONDS.toNanos(60),
+                                       System.nanoTime()-TimeUnit.SECONDS.toNanos(60)}){
+                stamp.setLong(guest,invalid);
+                ok(guest.readHostObjectivesFromGameThread()==null,"invalid guest source cannot read");
+                ok(!guest.isHostObjectiveSnapshotCurrentFromGameThread(61,retained),
+                    "invalid guest source cannot consume retained completion");
+                ok(guest.scopedHostObjectivesFromGameThread(61,0,1,ticket.sceneEpoch,
+                    (int)ticket.rosterRevision,ticket.token,slot,ticket.participants)==null,
+                    "invalid guest source cannot consume scoped completion");
+                ok(guest.storyStatus().committed&&ticket.same(guest.storyStatus().ticket),
+                    "guest COMMIT preserved");
+            }
+        }finally{stamp.setLong(guest,saved);}
+        ok(guest.readHostObjectivesFromGameThread()==retained,"restore same current completion");
+    }
     // Ordinary positive room lifecycle: one guest cannot read its optional
     // local objective table yet, while another has independently bound IDs.
     // All callbacks and records are synthetic. No invalid wire input,
@@ -244,6 +280,7 @@ public final class RoomObjectiveSessionTlsTest {
             ok(!g3.bindOriginalObjectiveIdsFromGameThread(62,expected),"no late rebind");
             ok(!host.publishOriginalHostObjectiveSnapshotFromGameThread(51,1,records(4096,0)),
                "wrong host source");
+            rejectHostObjectiveSourceAge(host);
             byte[] offered=records(4096,0);
             ok(host.publishOriginalHostObjectiveSnapshotFromGameThread(50,1,offered),
                "verified host synthetic source offer");
@@ -259,6 +296,9 @@ public final class RoomObjectiveSessionTlsTest {
             RoomWire.State guestState=g2.snapshot().roster;
             int guestSlot=RoomWire.storySlot(guestState,guestState.self);
             int differentSlot=guestSlot==2?3:2;
+            rejectGuestObjectiveSourceAge(g2,retained,ticket,guestSlot);
+            ok(allReceived(guests,1,4096,0),"all guest values remain exact after source fixture");
+            System.out.println("ORIGINAL_OBJECTIVE_LOCAL_SOURCE_SCOPE_TLS_PASS host invalid age cannot consume sequence; guest invalid age cannot read or consume retained completion; synthetic source only");
             ok(g2.scopedHostObjectivesFromGameThread(61,0,1,ticket.sceneEpoch,
                 (int)ticket.rosterRevision,ticket.token,guestSlot,ticket.participants)==retained,
                 "current exact native scope");
