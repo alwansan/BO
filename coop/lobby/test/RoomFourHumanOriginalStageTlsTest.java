@@ -148,6 +148,44 @@ public final class RoomFourHumanOriginalStageTlsTest {
         ok(Arrays.equals(prop,host.captureOriginalHostPropTicketFromGameThread(
             episode,ticket.mission,ticket.stage)));
     }
+    // Before the first host world publication, fault-inject local source
+    // evidence only. The camera remains a local diagnostic, but neither
+    // the world tick nor its accepted snapshot may be created or renewed.
+    private static void rejectHostHumanWorldSource(RoomSession host,
+            RoomStoryWire.Ticket ticket,int episode)throws Exception{
+        java.lang.reflect.Field stamp=RoomSession.class.getDeclaredField("lastSourceStageAtNs");
+        java.lang.reflect.Field retired=RoomSession.class.getDeclaredField("retiredOriginalSceneEpisode");
+        java.lang.reflect.Field tick=RoomSession.class.getDeclaredField("hostEyeWorldTick");
+        java.lang.reflect.Field published=RoomSession.class.getDeclaredField("publishedEyeWorld");
+        java.lang.reflect.Field publishedAt=RoomSession.class.getDeclaredField("publishedEyeWorldAtNs");
+        for(java.lang.reflect.Field f:new java.lang.reflect.Field[]{stamp,retired,tick,published,publishedAt})
+            f.setAccessible(true);
+        final long savedStamp=stamp.getLong(host),savedPublishedAt=publishedAt.getLong(host);
+        final int savedRetired=retired.getInt(host),savedTick=tick.getInt(host);
+        final Object savedWorld=published.get(host);
+        ok(savedTick==0&&savedWorld==null);
+        Condition rejected=()->{
+            ok(host.observeOriginalEyeFromGameThread(10,20,30,400,500,600,0,
+                episode,ticket.mission,ticket.stage,3));
+            ok(tick.getInt(host)==savedTick&&published.get(host)==savedWorld&&
+               publishedAt.getLong(host)==savedPublishedAt);
+            ok(host.storyStatus().committed&&ticket.same(host.storyStatus().ticket));
+            return true;
+        };
+        try{
+            for(long invalid:new long[]{0,System.nanoTime()+TimeUnit.SECONDS.toNanos(60),
+                    System.nanoTime()-TimeUnit.SECONDS.toNanos(60)}){
+                stamp.setLong(host,invalid);
+                ok(rejected.valid());
+            }
+            stamp.setLong(host,savedStamp);
+            retired.setInt(host,episode);
+            ok(rejected.valid());
+        }finally{
+            stamp.setLong(host,savedStamp);retired.setInt(host,savedRetired);
+        }
+        ok(host.hostCommittedOriginalSceneEpochFromGameThread()==ticket.sceneEpoch);
+    }
     // Check the values delivered to the actual native presentation facade
     // for one viewpoint, not a snapshot manufactured by the test.
     private static boolean sameView(int[] frame,RoomWorldSnapshotWire.Snapshot world,
@@ -503,6 +541,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(host.hostCommittedOriginalSceneEpochFromGameThread()==ticket.sceneEpoch);
             ok(host.attestOriginalRunningSceneFromGameThread(
                 90,2,0,0,0,0,0,0)==0); // duplicate source cannot rearm READY
+            rejectHostHumanWorldSource(host,ticket,90);
             // NOW source-based host first-person body feet seeds three
             // independent value-only proxies, not original game actors.
             ok(host.observeOriginalEyeFromGameThread(
@@ -511,9 +550,12 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 for(RoomSession g:guests){
                     RoomWorldSnapshotWire.Snapshot w=g.readHostWorldFromGameThread();
                     if(w==null||w.tick<1||w.avatars.size()!=4)return false;
+                    ok(w.tick==1&&w.matches(ticket)&&w.avatars.get(0).playerId==1&&
+                       w.avatars.get(0).xCm==10000);
                 }
                 return true;
             });
+            System.out.println("ORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS missing/future/expired and retired source do not consume world tick; restored source delivers tick 1 to all three guests; synthetic only");
             int[] hostBodies=host.allOtherHumanBodiesFromGameThread();
             ok(hostBodies.length==23&&hostBodies[0]==ticket.sceneEpoch&&
                hostBodies[3]==1&&hostBodies[4]==3&&

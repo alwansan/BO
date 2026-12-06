@@ -673,6 +673,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('client.offerOriginalCameraEye(exact,',session)
             self.assertIn('++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw)',session)
             self.assertIn('host.offerWorldSnapshot(exact,tick,avatars)',session)
+            host_eye=session.split('else if(phase==Phase.HOSTING&&host!=null&&host.isRunning()&&',1)[1].split('}catch(IOException sourceOrTransportError)',1)[0]
+            self.assertLess(host_eye.index('RoomStoryWire.Ticket exact=originalHostObjectTicketLocked(episode);'),
+                            host_eye.index('hostHumanPoses.observeHostSourceFeet('))
+            self.assertLess(host_eye.index('if(!exact.same(originalHostObjectTicketLocked(episode)))return true;'),
+                            host_eye.index('int tick=++hostEyeWorldTick;'))
+            self.assertIn('if(host.offerWorldSnapshot(exact,tick,avatars)&&\n                       exact.same(originalHostObjectTicketLocked(episode))){',host_eye)
             self.assertIn('SDL_GetAndroidJNIEnv()',eye)
             self.assertIn('NonFrontendOriginalPlayerWitness stable;',eye)
             self.assertIn('#include "kernel/coop_stage_resource_contract.hpp"',eye)

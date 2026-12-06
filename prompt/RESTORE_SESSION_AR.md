@@ -1,3 +1,13 @@
+## Chat Work68 — أهلية نشر مواقع البشر من المصدر الأصلي للمضيف، 2026-12-06
+
+على `9af680f2019bff5704fb178bb35d976082b8515b` CI 4/4: Android platform47699779001/job146240933954 أثبت ROOM_STORY_ROSTER_LABEL_ANDROID_PASS وINSTRUMENTATION_CODE:-1؛ TLS47699779058 وpreflight47699779052 وUDP47699778996 ناجحة. لا إعادة يدوية.
+
+فجوة حركة مستقلة عن NPC/prop/objective وعن عرض حالة المهمة: RoomSession.observeOriginalEyeFromGameThread كان يستعمل ticket/episode/age دون صريح رفض retirement أو stamp صفر في فرع نشر البشر. استخدم originalHostObjectTicketLocked(episode) قبل إعداد poses، وأعد exact source check قبل tick/offer وبعد القبول قبل تحديث cache. رصد الكاميرا المحلي يبقى مستقلاً. لا تغيير cadence أو معادلة reconciliation أو wire/READY/COMMIT/AI/save؛ لا rollback لعرض قبله TLS ولا ضمان ذرية بعد الفحص الأخير؛ تغييرات preview أثناء التجهيز لا تُعد نشرًا. لا عطل حي مقاس.
+
+RoomFourHumanOriginalStageTlsTest: قبل أول world tick على COMMIT قائم، حقن stamp صفر/future/expired وretired episode اصطناعيًا؛ كل callback يبقى مقبولاً للرصد المحلي لكن لا tick أو snapshot/cache timestamp. بعد الاستعادة يصل tick1 والقدم الفعلية من fixture للضيوف الثلاثة. ORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS متوقعة؛ staging يثبت الحارس قبل poses/tick/cache. لم يُشغّل محليًا؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — مطابقة نص حالة القصة مع قائمة اللاعبين المعروضة، 2026-12-06
 
 على `bbcb82e7f4c1c42d3728e906e95805707746585b` CI 4/4: preflight47698737219/job146237631049 أكد ORIGINAL_EYE_SCENE_ROOT_SPAN_PASS وORIGINAL_NONFRONTEND_STABLE_WITNESS_PASS؛ parallel47698737232 وAndroid source47698737229 وUDP47698737225 ناجحة. لم يشغل الاختبار محليًا؛ سجل CI هو الدليل. لا إعادة يدوية.

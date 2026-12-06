@@ -510,9 +510,10 @@ public final class RoomSession implements AutoCloseable {
                         ++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw);
                 }else if(phase==Phase.HOSTING&&host!=null&&host.isRunning()&&
                          host.storyCommitted()&&hostEyeWorldTick<Integer.MAX_VALUE){
-                    RoomStoryWire.Ticket exact=host.storyTicket();
-                    if(exact==null||!exact.same(originalRunningReadyTicket)||
-                       exact.mission!=level||exact.stage!=stage)return true;
+                    // Use the same live original source gate as the other
+                    // host world producers, including retirement and stamp.
+                    RoomStoryWire.Ticket exact=originalHostObjectTicketLocked(episode);
+                    if(exact==null||exact.mission!=level||exact.stage!=stage)return true;
                     java.util.List<RoomWorldSnapshotWire.Avatar> avatars=
                         new java.util.ArrayList<>(4);
                     // The real original actor's +0xA0 BODY FEET, not eye +0x100.
@@ -536,9 +537,12 @@ public final class RoomSession implements AutoCloseable {
                         avatars.addAll(hostHumanPoses.remotePosesAtNs(exact,System.nanoTime()));
                     }
                     avatars.sort((a,b)->Integer.compare(a.playerId,b.playerId));
+                    // Reconciliation can consume time. Do not consume a
+                    // world tick or offer a frame on a now-ineligible source.
+                    if(!exact.same(originalHostObjectTicketLocked(episode)))return true;
                     int tick=++hostEyeWorldTick;
                     if(host.offerWorldSnapshot(exact,tick,avatars)&&
-                       exact.same(host.storyTicket())){
+                       exact.same(originalHostObjectTicketLocked(episode))){
                         publishedEyeWorld=RoomWorldSnapshotWire.create(exact,tick,avatars);
                         publishedEyeWorldAtNs=lastEye.atNs;
                     }

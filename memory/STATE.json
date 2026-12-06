@@ -1,4 +1,24 @@
 {
+  "work68ChatHostHumanWorldSourceScope": {
+    "date": "2026-12-06",
+    "base": "9af680f2019bff5704fb178bb35d976082b8515b",
+    "validation": {
+      "success": 4,
+      "androidPlatform": 47699779001,
+      "androidPlatformJob": 146240933954,
+      "tls": 47699779058,
+      "preflight": 47699779052,
+      "udp": 47699778996,
+      "markers": [
+        "ROOM_STORY_ROSTER_LABEL_ANDROID_PASS",
+        "INSTRUMENTATION_CODE:-1"
+      ]
+    },
+    "change": "Host original eye world publication uses shared live original source ticket before pose preparation, rechecks before tick/offer and before accepted display cache. Local camera diagnostics remain independent. No rollback of accepted TLS frames, no atomicity claim or gameplay proof.",
+    "test": "ORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS expected, four real TLS sockets/synthetic source; missing/future/expired stamp or retired episode cannot consume first world tick/cache; restored source delivers tick 1 to all guests. Staging ordering checks. Not run locally.",
+    "next": "Verify CI and marker. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatStoryRosterLabel": {
     "date": "2026-12-06",
     "base": "bbcb82e7f4c1c42d3728e906e95805707746585b",
