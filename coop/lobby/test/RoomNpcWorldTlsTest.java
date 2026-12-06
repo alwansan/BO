@@ -1,10 +1,15 @@
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 package com.racas.black.coop;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.net.InetAddress;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocket;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 /** REAL TLS host-to-guest original-NPC state transport; game source callbacks
  * remain SYNTHETIC here and do NOT imply shared BLACK AI or actor mutations. */
 public final class RoomNpcWorldTlsTest {
@@ -17,9 +22,88 @@ public final class RoomNpcWorldTlsTest {
    Thread.sleep(12);
   }
  }
+ // A normal pinned TLS receiver verifies physical frame order, not just
+ // the latest completed value (which could hide a lost first publication).
+ private static RoomWire.Packet next(DataInputStream in,int type)throws Exception{
+  for(int i=0;i<8;i++){
+   RoomWire.Packet p=RoomWire.decode(RoomWire.read(in));
+   if(p.type==type)return p;
+   ok(p.type==RoomWire.ROSTER);
+  }
+  throw new AssertionError("expected NPC/control frame");
+ }
+ private static RoomStoryWire.Ticket commit(RoomTls.Server host,DataInputStream in,
+           DataOutputStream out,int mission,int stage,int epoch)throws Exception{
+  RoomStoryWire.Ticket t=host.prepareStory(mission,stage,epoch);
+  ok(RoomStoryWire.parse(next(in,RoomWire.STORY_PREPARE)).same(t));
+  ok(!host.hostSceneLoaded(mission,stage,epoch));
+  RoomWire.write(out,RoomStoryWire.encode(RoomWire.STORY_READY,t));
+  ok(RoomStoryWire.parse(next(in,RoomWire.STORY_COMMIT)).same(t));
+  return t;
+ }
+ private static void interleavedPair(SSLContext server,SSLContext client)throws Exception{
+  InetAddress loop=InetAddress.getByName("127.0.0.1");
+  try(RoomTls.Server host=RoomTls.Server.start(server,loop,0,"Host","NPC continuation");
+      SSLSocket socket=(SSLSocket)client.getSocketFactory().createSocket(loop,host.port())){
+   socket.setSoTimeout(5000);socket.setTcpNoDelay(true);socket.startHandshake();
+   DataInputStream in=new DataInputStream(socket.getInputStream());
+   DataOutputStream out=new DataOutputStream(socket.getOutputStream());
+   RoomWire.write(out,RoomWire.join(new RoomWire.Join("NPC fixture",new byte[16])));
+   ok(next(in,RoomWire.ACCEPT).type==RoomWire.ACCEPT);
+   RoomStoryWire.Ticket t=commit(host,in,out,0,1,21);
+   ArrayList<RoomNpcWorldWire.Npc> first=new ArrayList<>();
+   for(int i=0;i<32;i++)first.add(new RoomNpcWorldWire.Npc(i,i*17,0,-i,7000-i,0));
+   List<RoomNpcWorldWire.Npc> replacement=Collections.singletonList(
+       new RoomNpcWorldWire.Npc(8,555,0,77,4444,0));
+   AtomicBoolean interposed=new AtomicBoolean();
+   AtomicReference<Throwable> failure=new AtomicReference<>();
+   host.setSafeEventSink(code->{
+    if("NPC_HOST_FIRST_PART_SENT".equals(code)&&interposed.compareAndSet(false,true)){
+     try{
+      // Called after physical part zero and outside Server.lock. Insert
+      // one ordinary reliable object event, then a newer latest NPC value.
+      ok(host.offerObjectEvent(new RoomObjectEventWire.Event(t,1,1,42,
+          RoomObjectEventWire.ACTIVATED,1)));
+      ok(host.offerNpcWorld(2,replacement));
+     }catch(Throwable e){failure.set(e);}
+    }
+   });
+   ok(host.offerNpcWorld(1,first));
+   RoomNpcWorldWire.Chunk a=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
+   ok(a.tick==1&&a.part==0&&a.parts==2&&a.matches(t));
+   RoomObjectEventWire.Event event=RoomObjectEventWire.parse(next(in,RoomWire.OBJECT_EVENT));
+   ok(event.sequence==1&&event.matches(t)&&event.objectKey==42);
+   RoomNpcWorldWire.Chunk b=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
+   RoomNpcWorldWire.World completed=RoomNpcWorldWire.complete(a,b);
+   ok(completed.tick==1&&completed.npcs.size()==32&&completed.npcs.get(31).xCm==31*17);
+   RoomNpcWorldWire.Chunk c=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
+   ok(c.tick==2&&c.part==0&&c.parts==1&&c.npcs.size()==1&&c.npcs.get(0).xCm==555);
+   ok(interposed.get()&&failure.get()==null);
+   System.out.println("NPC_PAIR_CONTROL_INTERLEAVE_TLS_PASS first part, ordered object event, retained second part, newer snapshot; synthetic only");
+   // An old remainder must not follow an ABORT or appear on a new ticket.
+   AtomicBoolean canceled=new AtomicBoolean();
+   host.setSafeEventSink(code->{
+    if("NPC_HOST_FIRST_PART_SENT".equals(code)&&canceled.compareAndSet(false,true)){
+     try{ok(host.cancelStory());}catch(Throwable e){failure.set(e);}
+    }
+   });
+   ok(host.offerNpcWorld(3,first));
+   RoomNpcWorldWire.Chunk old=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
+   ok(old.tick==3&&old.part==0&&old.parts==2);
+   ok(RoomStoryWire.parse(next(in,RoomWire.STORY_ABORT)).same(t));
+   ok(canceled.get()&&failure.get()==null);
+   host.setSafeEventSink(null);
+   RoomStoryWire.Ticket fresh=commit(host,in,out,1,2,22);
+   ok(host.offerNpcWorld(1,replacement));
+   RoomNpcWorldWire.Chunk live=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
+   ok(live.matches(fresh)&&live.tick==1&&live.parts==1&&live.npcs.get(0).xCm==555);
+   System.out.println("NPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS same socket, new ticket sequence, no old tail; synthetic only");
+  }
+ }
  public static void main(String[]args)throws Exception {
   SSLContext context=TlsRoomTest.host(Paths.get(args[0]));
   byte[] fp=TlsRoomTest.fingerprint(Paths.get(args[0]));
+  interleavedPair(context,RoomTls.pinnedContext(fp));
   RoomSession.IdentitySource identity=()->new RoomSession.HostIdentity(context,fp);
   try(RoomSession host=RoomSession.create();RoomSession guest=RoomSession.create()){
    host.startHost(identity,InetAddress.getByName("127.0.0.1"),0,"Host","NPC world");

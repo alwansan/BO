@@ -1,3 +1,13 @@
+## Chat Work68 — اكتمال لقطة NPC عند تداخل أحداث الأجسام، 2026-12-06
+
+على `113a0252ef619fefbdebe5ea941160cd5855dea2` CI 5/5: TLS47634912887/job146035693316 أثبت HOST_INPUT_TRANSPORT_ONLY_REJECTED_PASS وORIGINAL_HOST_SCOPED_INPUT_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android platform47634912812 وsource47634912848 وpreflight47634912838 وUDP47634912835 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة بعد نشر الزوج الذري السابق: RoomTls.java:624–645 يسحب latestNpc مرة واحدة، ثم يسقط الجزء الثاني إذا دخل control FIFO بعد الأول. قد لا تكتمل لقطة 25..32 NPC مع حدث أصل موثوق عادي. لا عطل حي مقاس. يحتفظ كل peer الآن بمرجع واحد latest غير مختار ومرجع واحد continuation للزوج المختار تحت Server.lock. اختيار الأجزاء بعد فحص COMMIT/roster/exact ticket وفراغ FIFO؛ إن ظهر control يؤجل remainder إلى الدورة التالية، ولا يستبدله نشر أحدث حتى اختيار الجزء الثاني. الـlatest الجديد conflated كما كان، لا توسيع FIFO ولا تغيير wire أو receiver أو مصدر NPC؛ اختيار جزء قد يسبق ABORT المتزامن، لكن نفس writer يرسله قبل ABORT، ومسح PREPARE/ABORT يشمل المرجعين. لا ضمان اكتمال أمام تحكم مستمر أو شبكة محجوبة أو مهلة freshness؛ لا ادعاء تطابق هوية NPC أو تطبيق AI.
+
+اختبار RoomNpcWorldTlsTest عبر pinned TLS raw receiver عادي: callback ثابت خارج lock بعد physical part0 يدرج OBJECT_EVENT ثم لقطة أحدث؛ ترتيب part0/event/part1/latest وقيم 32/1 على نفس ticket؛ NPC_PAIR_CONTROL_INTERLEAVE_TLS_PASS. حالة أخرى ABORT بعد part0 ثم PREPARE/COMMIT جديد على نفس socket وtick1 دون remainder قديم؛ NPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS. اختبارات session الأصلية باقية؛ لم نشغل محليًا. لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — ربط استقبال تحكم المضيف بتأهيل مشهده الأصلي، 2026-12-06
 
 على `03a197dbbc79c4e963b42df9b238a2a3f675acf6` CI 4/4: preflight47634050523/job146032932292 أثبت ORIGINAL_FIRST_STAGE_ACTION_RECHECK_PASS وORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS لكل role=host/guest؛ Android source47634050537، parallel47634050528، UDP47634050548 ناجحة. لا إعادة يدوية.

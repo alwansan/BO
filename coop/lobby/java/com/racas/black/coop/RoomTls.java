@@ -149,13 +149,39 @@ public final class RoomTls {
         private int lastWorldSnapshotTick,lastNpcSnapshotTick,lastObjectEventSequence,lastObjectEventTick;
         private long lastObjectiveSequence;
 
-        // A latest-only NPC publication owns both encoded parts of one tick.
-        // Encoded arrays are private and never modified after publication.
+        // An unstarted NPC publication is latest-only. Once its first
+        // part is selected, its remaining part belongs to that peer until
+        // sent or the exact story is retired. Arrays are immutable.
         private static final class NpcPublication {
+            final RoomStoryWire.Ticket ticket;
             final byte[] first, second;
-            NpcPublication(byte[] first,byte[] second){
-                this.first=first;this.second=second;
+            NpcPublication(RoomStoryWire.Ticket ticket,byte[] first,byte[] second){
+                this.ticket=ticket;this.first=first;this.second=second;
             }
+        }
+        private static final class NpcPart {
+            final byte[] frame;
+            final boolean firstOfPair;
+            NpcPart(byte[] frame,boolean firstOfPair){
+                this.frame=frame;this.firstOfPair=firstOfPair;
+            }
+        }
+        // Caller holds Server.lock. No socket write occurs here. Controls
+        // always win before selection, including the story COMMIT/ABORT FIFO.
+        private NpcPart selectNpcPartLocked(Peer p,boolean continuationOnly){
+            if(closed||story==null||!storyCommitted||revision!=story.rosterRevision||
+               p.dead.get()||p.stopRequested||!p.outbound.isEmpty())return null;
+            NpcPublication pending=p.npcContinuation;
+            if(pending!=null){
+                p.npcContinuation=null;
+                if(pending.ticket.same(story))return new NpcPart(pending.second,false);
+            }
+            if(continuationOnly)return null;
+            NpcPublication latest=p.latestNpc;
+            p.latestNpc=null;
+            if(latest==null||!latest.ticket.same(story))return null;
+            if(latest.second!=null)p.npcContinuation=latest;
+            return new NpcPart(latest.first,latest.second!=null);
         }
         // One immutable publication may be shared by three peers. Each peer
         // has its own cursor; parts never occupy the eight-entry control FIFO.
@@ -259,10 +285,10 @@ public final class RoomTls {
                 byte[] first=RoomNpcWorldWire.encode(chunks.get(0));
                 byte[] second=chunks.size()==2?
                     RoomNpcWorldWire.encode(chunks.get(1)):null;
-                NpcPublication publication=new NpcPublication(first,second);
+                NpcPublication publication=new NpcPublication(story,first,second);
                 lastNpcSnapshotTick=tick;
                 for(Peer p:peers.values())if(!p.dead.get()){
-                    p.latestNpc.set(publication);
+                    p.latestNpc=publication;
                 }
                 return true;
             }
@@ -360,7 +386,9 @@ public final class RoomTls {
             volatile long lastSeen=now();
             volatile Thread writer;
             final AtomicReference<byte[]> latestWorldFrame=new AtomicReference<>();
-            final AtomicReference<NpcPublication> latestNpc=new AtomicReference<>();
+            // Both references are guarded by Server.lock: at most one
+            // latest unstarted publication and one selected pair remainder.
+            NpcPublication latestNpc,npcContinuation;
             // Guarded by Server.lock. A changed offer replaces both as one
             // operation; identical content retains the unfinished cursor.
             // An already-selected frame stays before ABORT on this peer's
@@ -465,7 +493,7 @@ public final class RoomTls {
                 lastWorldSnapshotTick=lastNpcSnapshotTick=lastObjectEventSequence=lastObjectEventTick=0;
                 lastObjectiveSequence=0;
                 for(Peer p:peers.values()){
-                    p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpc.set(null);
+                    p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpc=null;p.npcContinuation=null;
                     p.lastEyeSequence=0;p.latestEye=null;p.latestEyeAtNs=0;
                     p.objective=null;p.objectivePart=0;
                 }
@@ -530,7 +558,7 @@ public final class RoomTls {
             lastWorldSnapshotTick=lastNpcSnapshotTick=lastObjectEventSequence=lastObjectEventTick=0;
             lastObjectiveSequence=0;
             for(Peer p:peers.values()){
-                p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpc.set(null);
+                p.lastInputSequence=0;p.latestInput=null;p.latestWorldFrame.set(null);p.latestNpc=null;p.npcContinuation=null;
                     p.lastEyeSequence=0;p.latestEye=null;p.latestEyeAtNs=0;
                 p.objective=null;p.objectivePart=0;
             }
@@ -621,22 +649,17 @@ public final class RoomTls {
                             // Controls that arrived meanwhile get the next turn.
                             if(owned.stopRequested)break;
                             if(!owned.outbound.isEmpty())continue;
-                            NpcPublication npcPublication=owned.latestNpc.getAndSet(null);
-                            byte[] a=npcPublication==null?null:npcPublication.first;
-                            byte[] b=npcPublication==null?null:npcPublication.second;
-                            for(byte[] chunk:new byte[][]{a,b}){
-                                if(chunk==null)continue;
-                                RoomNpcWorldWire.Chunk npc=
-                                    RoomNpcWorldWire.parse(RoomWire.decode(chunk));
+                            // At most one NPC publication per cycle. If a
+                            // control arrived after part zero, retain part one
+                            // for the next eligible cycle instead of dropping it.
+                            for(int part=0;part<2;part++){
+                                NpcPart selected;
                                 synchronized(lock){
-                                    if(closed||story==null||!storyCommitted||
-                                       revision!=story.rosterRevision||
-                                       !npc.matches(story)||owned.dead.get()||owned.stopRequested||
-                                       !owned.outbound.isEmpty())
-                                        continue;
+                                    selected=selectNpcPartLocked(owned,part!=0);
                                 }
-                                if(owned.stopRequested)break;
-                                RoomWire.write(out,chunk);
+                                if(selected==null||owned.stopRequested)break;
+                                RoomWire.write(out,selected.frame);
+                                if(selected.firstOfPair)record("NPC_HOST_FIRST_PART_SENT");
                             }
                             byte[] objectiveFrame=null;
                             int selectedPart=-1;

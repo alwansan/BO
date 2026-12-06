@@ -1,4 +1,26 @@
 {
+  "work68ChatNpcPairContinuation": {
+    "date": "2026-12-06",
+    "base": "113a0252ef619fefbdebe5ea941160cd5855dea2",
+    "validation": {
+      "success": 5,
+      "tls": 47634912887,
+      "tlsJob": 146035693316,
+      "android": 47634912812,
+      "androidSource": 47634912848,
+      "preflight": 47634912838,
+      "udp": 47634912835,
+      "markers": [
+        "HOST_INPUT_TRANSPORT_ONLY_REJECTED_PASS",
+        "ORIGINAL_HOST_SCOPED_INPUT_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Bounded per-peer NPC continuation survives normal reliable-control interposition; new latest coalesces separately; exact ticket and FIFO checks under server lock; abort/prepare clear both. No source/engine/receiver change.",
+    "test": "NPC_PAIR_CONTROL_INTERLEAVE_TLS_PASS / NPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS expected, pinned real TLS synthetic values, not locally run.",
+    "next": "Verify CI and both markers; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalHostInputScope": {
     "date": "2026-12-06",
     "base": "03a197dbbc79c4e963b42df9b238a2a3f675acf6",
