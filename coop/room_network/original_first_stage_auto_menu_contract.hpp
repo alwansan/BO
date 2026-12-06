@@ -34,6 +34,25 @@ public:
    // Transient frontend/JNI loss cannot make the same signed START fire again.
    if(!confirmSent_){intent_={};pageRequested_=false;}
  }
+ // Non-consuming decision: the witness may revalidate the authenticated
+ // plan and stock menu before committing a request or CONFIRM.
+ OriginalFirstStageMenuAction Preview(
+  const OriginalFirstStageMenuIntent& in,
+  OriginalFirstStageMenuPage page,bool stableFrontEnd,bool menuIdle,
+  bool inputReady)const noexcept{
+  if((owned_&&owner_!=std::this_thread::get_id())||!in.valid()||
+     !stableFrontEnd||!menuIdle)return OriginalFirstStageMenuAction::None;
+  const bool same=intent_.same(in);
+  if(same&&confirmSent_)return OriginalFirstStageMenuAction::None;
+  if(page==OriginalFirstStageMenuPage::Difficulty)
+   return inputReady?OriginalFirstStageMenuAction::PressConfirm:OriginalFirstStageMenuAction::None;
+  if((!same||!pageRequested_)&&
+     (page==OriginalFirstStageMenuPage::TitleInitial||
+      page==OriginalFirstStageMenuPage::TitleProgress||
+      page==OriginalFirstStageMenuPage::Options))
+   return OriginalFirstStageMenuAction::RequestDifficulty;
+  return OriginalFirstStageMenuAction::None;
+ }
  OriginalFirstStageMenuAction Observe(
   const OriginalFirstStageMenuIntent& in,
   OriginalFirstStageMenuPage page,bool stableFrontEnd,bool menuIdle,
@@ -45,19 +64,10 @@ public:
   if(!intent_.same(in)){
    intent_=in;pageRequested_=confirmSent_=false;
   }
-  if(!stableFrontEnd||!menuIdle||confirmSent_)
-   return OriginalFirstStageMenuAction::None;
-  if(page==OriginalFirstStageMenuPage::Difficulty){
-   if(!inputReady)return OriginalFirstStageMenuAction::None;
-   confirmSent_=true;return OriginalFirstStageMenuAction::PressConfirm;
-  }
-  if(!pageRequested_&&
-     (page==OriginalFirstStageMenuPage::TitleInitial||
-      page==OriginalFirstStageMenuPage::TitleProgress||
-      page==OriginalFirstStageMenuPage::Options)){
-   pageRequested_=true;return OriginalFirstStageMenuAction::RequestDifficulty;
-  }
-  return OriginalFirstStageMenuAction::None;
+  const auto action=Preview(in,page,stableFrontEnd,menuIdle,inputReady);
+  if(action==OriginalFirstStageMenuAction::PressConfirm)confirmSent_=true;
+  else if(action==OriginalFirstStageMenuAction::RequestDifficulty)pageRequested_=true;
+  return action;
  }
 };
 // Later-mission permission is for the stock Continue menu action only.

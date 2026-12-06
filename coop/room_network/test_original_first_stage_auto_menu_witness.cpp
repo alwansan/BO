@@ -15,6 +15,8 @@ std::array<int32_t, 8> plan{23, 0, 1, 17, 0, 19, 1, 3};
 std::vector<int32_t> events;
 uint64_t now = 1000;
 unsigned polls = 0, preparedPolls = 0;
+unsigned changeAtPlanPoll = 0;
+void (*changePlanOrMenu)() = nullptr;
 int activity, cls, planMethod, preparedMethod, eventMethod, array;
 int refs = 0, localFrameBase = -1;
 int unloadMethod;
@@ -60,8 +62,11 @@ struct JNIEnv {
     jobject CallObjectMethod(jobject obj, jmethodID method) {
         assert(obj == &fixture::activity);
         assert(method == &fixture::planMethod || method == &fixture::preparedMethod);
-        if (method == &fixture::planMethod) ++fixture::polls;
-        else ++fixture::preparedPolls;
+        if (method == &fixture::planMethod) {
+            ++fixture::polls;
+            if(fixture::changePlanOrMenu&&fixture::polls==fixture::changeAtPlanPoll)
+                fixture::changePlanOrMenu();
+        } else ++fixture::preparedPolls;
         ++fixture::refs;
         return &fixture::array;
     }
@@ -447,10 +452,10 @@ int main(int argc, char** argv) {
     // Each poll is on the same original frontend-owner fixture thread.
     // Compare all bytes, not just the requested fields.
     auto poll = [&](const std::vector<uint8_t>& expected,
-                    const std::vector<int32_t>& events) {
+                    const std::vector<int32_t>& events,unsigned expectedReads=1) {
         const unsigned before = fixture::polls;
         blackcoop::ObserveOriginalFirstStageAutoMenu(ctx);
-        assert(fixture::polls == before + 1);
+        assert(fixture::polls == before + expectedReads);
         assert(fixture::memory == expected);
         assert(fixture::events == events);
         assert(fixture::refs == 0 && ctx.ebp == ui);
@@ -461,11 +466,20 @@ int main(int argc, char** argv) {
     poll(loading, {});
     // Stable original title page: exactly one ordinary Difficulty request.
     kernel::W32(ui + layout::kPageReady, layout::kPageRunning);
+    // ABORT after the first authenticated read but before the page action.
+    // A failed recheck must not consume the page request.
+    const auto originalPlan=fixture::plan;
+    fixture::changeAtPlanPoll=fixture::polls+2;
+    fixture::changePlanOrMenu=[] {fixture::plan.fill(0);};
+    const auto canceledPage=fixture::memory;
+    poll(canceledPage, {},2);
+    fixture::changePlanOrMenu=nullptr;
+    fixture::plan=originalPlan;
     auto requested = fixture::memory;
     std::memset(requested.data() + ui + layout::kTargetPage, 0, 0x20u);
     std::memcpy(requested.data() + ui + layout::kTargetPage, "Difficulty", 10u);
     fixture::put(requested, ui + layout::kPageAsked, uint32_t{1});
-    poll(requested, {92});
+    poll(requested, {92},2);
     auto unchanged = fixture::memory;
     poll(unchanged, {92});
 
@@ -480,19 +494,38 @@ int main(int argc, char** argv) {
     kernel::W32(ui + layout::kMenuInput, layout::kInputDown);
     unchanged = fixture::memory;
     poll(unchanged, {92});
-    // Now the genuine page accepts input; only the confirm field changes.
+    // A replacement ticket in the second read cannot trigger the original
+    // captured CONFIRM, even if mission and local stock page are unchanged.
     kernel::W32(ui + layout::kMenuInput, layout::kNoInput);
+    fixture::changeAtPlanPoll=fixture::polls+2;
+    fixture::changePlanOrMenu=[] {++fixture::plan[0];++fixture::plan[5];};
+    const auto replacedConfirm=fixture::memory;
+    poll(replacedConfirm, {92},2);
+    fixture::changePlanOrMenu=nullptr;
+    fixture::plan=originalPlan;
+    // The ticket remains exact, but the stock menu receives ordinary input
+    // during the second read. Preserve that input and do not consume CONFIRM.
+    auto ordinary=fixture::memory;
+    fixture::put(ordinary,ui+layout::kMenuInput,uint32_t(layout::kInputDown));
+    fixture::changeAtPlanPoll=fixture::polls+2;
+    fixture::changePlanOrMenu=[] {kernel::W32(0x50000u+layout::kMenuInput,layout::kInputDown);};
+    poll(ordinary,{92},2);
+    fixture::changePlanOrMenu=nullptr;
+    kernel::W32(ui+layout::kMenuInput,layout::kNoInput);
+    // Now the genuine page accepts input; only the confirm field changes.
     auto confirmed = fixture::memory;
     fixture::put(confirmed, ui + layout::kMenuInput,
                  static_cast<uint32_t>(layout::kInputConfirm));
-    poll(confirmed, {92, 93});
+    poll(confirmed, {92, 93},2);
     // The original page consumes input, then observes another two ticks.
     // The same Start must never be confirmed again.
     kernel::W32(ui + layout::kMenuInput, layout::kNoInput);
     unchanged = fixture::memory;
     poll(unchanged, {92, 93});
     poll(unchanged, {92, 93});
-    assert(fixture::polls == 8);
+    assert(fixture::polls == 16);
+    std::cout<<"ORIGINAL_FIRST_STAGE_ACTION_RECHECK_PASS role="<<role
+             <<" canceled/replaced ticket and stock input reject before consume; synthetic only\n";
     std::cout << "ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=" << role
               << ": one Difficulty request, one confirm, no other writes; "
                  "SYNTHETIC SOURCE ONLY\n";

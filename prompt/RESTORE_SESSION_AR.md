@@ -1,3 +1,13 @@
+## Chat Work68 — إعادة تحقق تذكرة START قبل إجراء القائمة الأصلية، 2026-12-06
+
+على `0d3a5c81c145a500b8ffbe1bf0706d7c2255b4f5` CI 5/5: preflight47633152436/job146030095906 أثبت MOD_HUMAN_PEER_LOCAL_DRAW_SKIP_PASS وMOD_HUMAN_PAD_INTENT_NATIVE_PASS وMOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS. Android source47633152391، parallel47633152393، WARP47633152360، UDP47633152359 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في الدخول الأصلي للمهمة الأولى: room_original_first_stage_auto_menu_witness.hpp:48–147 يقرأ START مرة ثم يستهلك gate قبل إجراء Difficulty أو CONFIRM. بخلاف later Continue، لا إعادة تحقق عند تغير التذكرة أثناء إعداد إجراء القائمة. لا عطل حي مقاس. استخراج قراءة frame نفسها؛ Preview غير مستهلكة، ثم فقط عند إجراء ممكن قراءة JNI ثانية لكل 8 كلمات بما فيها roster/participants، إعادة تحقق game/UI/page/idle/input من المصدر، target span قبل Consume. mismatch أو input جديد يمنع الإجراء دون استهلاك one-shot، next normal poll يقرر من جديد؛ لا retry داخل poll ولا تغيير 150ms أو mission0/stage1 أو شروط gate/READY/COMMIT أو save/loader. مجرد نافذة أضيق قبل الكتابة الأصلية الموجودة، لا ضمان ذري مع network worker بعد آخر قراءة. لا فتح مهمة مقفلة أو توسيع لاحق Continue.
+
+اختبار actual staged witness لنوعي host/guest يحقن إلغاء أثناء القراءة الثانية لطلب الصفحة، استبدال ticket عند CONFIRM، input عادي يصل قبل الإجراء، ويقارن كامل الذاكرة وrefs والـone-shot؛ ORIGINAL_FIRST_STAGE_ACTION_RECHECK_PASS لكل role متوقع إضافة للعلامة الأصلية. لم يشغل محلياً. لا خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين لكل دور ثم فجوة مستقلة في دخول/تفاعل أصلية.
+
+---
+
 ## Chat Work68 — استقلال رسم اللاعبين عند فقدان عينة لاعب واحد، 2026-12-06
 
 على `bfbcd7877a64877c8be7b49b1ffa09ab4a61fed3` CI 4/4: TLS47630403077/job146021385205 أثبت RETIRED_GUEST_OBJECT_STREAM_TLS_PASS وRETIRED_GUEST_OBJECT_STREAM_NEW_TICKET_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. Android47630403073، preflight47630403066، UDP47630403072 ناجحة. لا إعادة يدوية.

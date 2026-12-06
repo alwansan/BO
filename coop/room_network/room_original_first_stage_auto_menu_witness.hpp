@@ -48,23 +48,20 @@ inline OriginalFirstStageMenuPage OriginalUiPage(const char* p)noexcept{
  if(prefix("Difficulty"))return OriginalFirstStageMenuPage::Difficulty;
  return OriginalFirstStageMenuPage::Untrusted;
 }
-inline void ObserveOriginalFirstStageAutoMenu(X86Context& ctx)noexcept{
- static uint64_t lastPoll=0;
- const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
- if(lastPoll&&now>=lastPoll&&now-lastPoll<150)return;
- lastPoll=now;
+inline std::array<jint,8> ReadOriginalFirstStageMenuFrame()noexcept{
+ std::array<jint,8> frame{};
  JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+ if(!env)return frame;
  jobject activity=static_cast<jobject>(SDL_GetAndroidActivity());
- if(!env||!activity)return;
+ if(!activity)return frame;
  jclass cls=env->GetObjectClass(activity);
  if(!cls){
   if(env->ExceptionCheck())env->ExceptionClear();
-  env->DeleteLocalRef(activity);return;
+  env->DeleteLocalRef(activity);return frame;
  }
  jmethodID method=env->GetMethodID(cls,
   "coopPollFirstStageAutoMenuPlanFromOriginalFrontend","()[I");
- if(env->ExceptionCheck())env->ExceptionClear();
- std::array<jint,8> frame{};
+ if(env->ExceptionCheck()){env->ExceptionClear();method=nullptr;}
  if(method){
   jobject response=env->CallObjectMethod(activity,method);
   if(env->ExceptionCheck())env->ExceptionClear();
@@ -82,6 +79,14 @@ inline void ObserveOriginalFirstStageAutoMenu(X86Context& ctx)noexcept{
   }
  }
  env->DeleteLocalRef(cls);env->DeleteLocalRef(activity);
+ return frame;
+}
+inline void ObserveOriginalFirstStageAutoMenu(X86Context& ctx)noexcept{
+ static uint64_t lastPoll=0;
+ const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
+ if(lastPoll&&now>=lastPoll&&now-lastPoll<150)return;
+ lastPoll=now;
+ const auto frame=ReadOriginalFirstStageMenuFrame();
  OriginalFirstStageMenuIntent plan{};
  if(frame[0]>0&&frame[1]==0&&frame[2]==1&&frame[3]>0&&
     (frame[4]!=0||frame[5]!=0)&&
@@ -93,48 +98,57 @@ inline void ObserveOriginalFirstStageAutoMenu(X86Context& ctx)noexcept{
         static_cast<uint32_t>(frame[4]),
         static_cast<uint32_t>(frame[5]),
         static_cast<uint8_t>(frame[6])};
- uint32_t game=0;
- if(OriginalUiSpan(layout::kGame,4))
-  game=kernel::R32(layout::kGame);
- if(!game||static_cast<uint64_t>(game)+layout::kFrontEnd+
-                layout::kUiReady>0xffffffffull){
-  FirstStageAutoMenu().Reset();return;
+ // Read the actual stock menu context both before and after the final
+ // authenticated plan read. A changed UI, pending transition or ordinary
+ // input cannot borrow the first observation.
+ struct MenuSample {
+  uint32_t game=0,ui=0;
+  OriginalFirstStageMenuPage page=OriginalFirstStageMenuPage::Untrusted;
+  bool idle=false,inputReady=false;
+ };
+ const auto readMenu=[&](MenuSample& out)noexcept{
+  const uint32_t game=OriginalUiSpan(layout::kGame,4)?kernel::R32(layout::kGame):0u;
+  const uint32_t ui=OriginalUiSpan(layout::kUi,4)?kernel::R32(layout::kUi):0u;
+  if(!game||!ui||ctx.ebp!=ui||
+     uint64_t(game)+layout::kFrontEnd+layout::kUiReady>0xffffffffull||
+     uint64_t(ui)+layout::kUiReady>0xffffffffull||
+     !OriginalUiSpan(game+layout::kGameState,4u)||
+     kernel::R32(game+layout::kGameState)!=game+layout::kFrontEnd||
+     !OriginalUiSpan(ui+layout::kPageReady,4u)||
+     !OriginalUiSpan(ui+layout::kPageName,0x54u)||
+     !OriginalUiSpan(ui+layout::kPageLeaving,4u)||
+     !OriginalUiSpan(ui+layout::kPageAsked,4u)||
+     !OriginalUiSpan(ui+layout::kUiReady,1u)||
+     !OriginalUiSpan(ui+layout::kInputOn,2u)||
+     !OriginalUiSpan(ui+layout::kMenuInput,4u))return false;
+  out={game,ui,OriginalUiPage(static_cast<const char*>(kernel::HostPtr(ui+layout::kPageName))),
+       kernel::R32(ui+layout::kPageReady)==layout::kPageRunning&&
+       kernel::R32(ui+layout::kPageLeaving)==0u&&kernel::R32(ui+layout::kPageAsked)!=1u,
+       layout::InputTaken(ui)&&kernel::R32(ui+layout::kMenuInput)==layout::kNoInput};
+  return true;
+ };
+ MenuSample initial{};
+ if(!readMenu(initial)){FirstStageAutoMenu().Reset();return;}
+ const auto proposed=FirstStageAutoMenu().Preview(
+     plan,initial.page,true,initial.idle,initial.inputReady);
+ if(proposed==OriginalFirstStageMenuAction::None){
+  FirstStageAutoMenu().Observe(plan,initial.page,true,initial.idle,initial.inputReady);
+  return;
  }
- // BLACK's game + kFrontEnd identifies the GAME STATE, not the menu
- // manager. The real frontend manager is *[layout::kUi]=0x2D199C
- // (the same object passed in EBP to the original menu hook).
- // Comparing ctx.ebp to game+kFrontEnd made ALL auto-start requests
- // silently fail even while the authenticated room was live.
- const uint32_t ui=OriginalUiSpan(layout::kUi,4u)?
-   kernel::R32(layout::kUi):0u;
- const bool originalFront=OriginalUiSpan(game+layout::kGameState,4u)&&
-    kernel::R32(game+layout::kGameState)==game+layout::kFrontEnd;
- // Called ONLY inside original ExitMenu @ game.toml 0x124374, after
- // the game's cursor input and BEFORE Flash script. Its EBP equals
- // the current original UI manager. The earlier difficulty-selection
- // tick does not guarantee either fact and must NEVER inject CONFIRM.
- if(!originalFront||!ui||ctx.ebp!=ui||
-    static_cast<uint64_t>(ui)+layout::kUiReady>0xffffffffull||
-    !OriginalUiSpan(ui+layout::kPageReady,4u)||
-    !OriginalUiSpan(ui+layout::kPageName,0x54u)||
-    !OriginalUiSpan(ui+layout::kPageLeaving,4u)||
-    !OriginalUiSpan(ui+layout::kUiReady,1u)||
-    !OriginalUiSpan(ui+layout::kInputOn,2u)||
-    !OriginalUiSpan(ui+layout::kMenuInput,4u)){
-  FirstStageAutoMenu().Reset();return;
- }
- const auto page=OriginalUiPage(
-   static_cast<const char*>(kernel::HostPtr(ui+layout::kPageName)));
- const bool pageIdle=
-  kernel::R32(ui+layout::kPageReady)==layout::kPageRunning&&
-  kernel::R32(ui+layout::kPageLeaving)==0u&&
-  kernel::R32(ui+layout::kPageAsked)!=1u;
- const bool inputReady=layout::InputTaken(ui)&&
-  kernel::R32(ui+layout::kMenuInput)==layout::kNoInput;
+ // Compare every word, including the participant mask. A new ticket is
+ // considered on the next normal frontend tick, never substituted here.
+ if(ReadOriginalFirstStageMenuFrame()!=frame)return;
+ MenuSample current{};
+ if(!readMenu(current)||current.game!=initial.game||current.ui!=initial.ui||
+    current.page!=initial.page||
+    FirstStageAutoMenu().Preview(plan,current.page,true,current.idle,current.inputReady)!=proposed)
+  return;
+ const uint32_t ui=current.ui;
+ if(proposed==OriginalFirstStageMenuAction::RequestDifficulty&&
+    !OriginalUiSpan(ui+layout::kTargetPage,0x20u))return;
  const auto action=FirstStageAutoMenu().Observe(
-  plan,page,true,pageIdle,inputReady);
+     plan,current.page,true,current.idle,current.inputReady);
  if(action==OriginalFirstStageMenuAction::RequestDifficulty){
-  if(!OriginalUiSpan(ui+layout::kTargetPage,0x20u))return;
   char* at=static_cast<char*>(
    kernel::HostPtr(ui+layout::kTargetPage));
   std::memset(at,0,0x20u);

@@ -1,4 +1,26 @@
 {
+  "work68ChatFirstStageActionRecheck": {
+    "date": "2026-12-06",
+    "base": "0d3a5c81c145a500b8ffbe1bf0706d7c2255b4f5",
+    "validation": {
+      "success": 5,
+      "preflight": 47633152436,
+      "preflightJob": 146030095906,
+      "androidSource": 47633152391,
+      "parallel": 47633152393,
+      "warp": 47633152360,
+      "udp": 47633152359,
+      "markers": [
+        "MOD_HUMAN_PEER_LOCAL_DRAW_SKIP_PASS",
+        "MOD_HUMAN_PAD_INTENT_NATIVE_PASS",
+        "MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS"
+      ]
+    },
+    "change": "Non-consuming first-stage menu preview, second exact eight-word START read and stock menu context/input recheck immediately before existing page/confirm action. No loader, READY or wire change.",
+    "test": "ORIGINAL_FIRST_STAGE_ACTION_RECHECK_PASS host and guest expected; actual staged synthetic JNI fixture, not locally executed.",
+    "next": "Verify CI and both roles; continue independent original story/interaction gap; no private path.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatPeerLocalDrawSkip": {
     "date": "2026-12-06",
     "base": "bfbcd7877a64877c8be7b49b1ffa09ab4a61fed3",
