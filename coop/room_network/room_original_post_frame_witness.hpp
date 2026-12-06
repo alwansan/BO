@@ -309,12 +309,22 @@ inline void ObserveOriginalPropDamageAfter(const OriginalPropDamageObservation& 
 }
 
 inline void ApplyOriginalGuestObjectiveTransition(
-    X86Context& ctx, uint32_t world, const OriginalGuestLaunchMatchKey& key) noexcept {
+    X86Context& ctx, uint32_t world, const OriginalGuestLaunchMatchKey& key,
+    const OriginalGuestCanonicalSourceBarrier& guestBarrier) noexcept {
   static bool quarantined=false;
   static uint64_t lastPollAt=0, appliedSequence=0;
   static uint32_t appliedEpisode=0, appliedEpoch=0, appliedTokenHi=0, appliedTokenLo=0;
   const uint64_t now=SDL_GetTicks();
   if(quarantined||(lastPollAt&&now>=lastPollAt&&now-lastPollAt<250))return;
+  const uint64_t nativeScene=(uint64_t(key.originalEpisode)<<32)|world;
+  const auto sourceCurrent=[&]() noexcept {
+    OriginalGuestLaunchMatchKey live{};
+    if(g_originalStageFileOpen.ActiveEpisode()!=key.originalEpisode||
+       !GuestOriginalLaunchMatch().ReadMatchedKey(live,world))return false;
+    return guestBarrier.MatchesForObjectiveDispatch(key,live,nativeScene,
+        OriginalGuestHostWorld(),GuestOriginalHostNpcs(),SDL_GetTicks());
+  };
+  if(!sourceCurrent())return;
   lastPollAt=now;
   if((ctx.esp&3u)||ctx.esp<16u||!OriginalGuestSpanCommitted(ctx.esp-16u,16u))return;
 
@@ -398,7 +408,10 @@ inline void ApplyOriginalGuestObjectiveTransition(
          parameter=memory.Read32(descriptor+0x10u); // threshold-1 path uses the local descriptor
          failedReadback=2137;
        }
-       if(!dispatch::Find(writer))return 0;
+       // The earlier frame authorization may have expired during JNI
+       // and the exact local table reread. No attempted write, sequence
+       // advance or quarantine on a pre-dispatch source rejection.
+       if(!dispatch::Find(writer)||!sourceCurrent())return 0;
        quarantined=true;
        kernel::CallGuest(invocation,writer,{target.selectorLow,target.selectorHigh,parameter});
        if(!objective_source::ReadTable(memory,world,key.level,key.stage,reread)||reread!=table||
@@ -595,7 +608,7 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
    const auto& npcs=GuestOriginalHostNpcs();
    guestBarrier.Observe(signedMatch,nativeScene,players,npcs,now);
    if(guestBarrier.MatchesForApplication(signedMatch,nativeScene,players,npcs,now))
-      ApplyOriginalGuestObjectiveTransition(ctx,s.world,signedMatch);
+      ApplyOriginalGuestObjectiveTransition(ctx,s.world,signedMatch,guestBarrier);
  }else guestBarrier.Reset();
 }
 } // namespace blackcoop

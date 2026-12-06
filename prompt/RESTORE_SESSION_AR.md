@@ -1,3 +1,13 @@
+## Chat Work68 — إعادة التحقق من مصدر الأهداف قبل الكاتب الأصلي، 2026-12-06
+
+على `0e5d9270d10e9d10d25fa6db44f121f843423b03` CI 5/5: Android47679143279/job146175842515 أثبت HOST_FIRST_STAGE_START_ELIGIBILITY_ANDROID_PASS مع INSTRUMENTATION_CODE:-1 وخروج المحاكي قبل التنظيف؛ TLS47679143235 وpreflight47679143237 وAndroid source47679143256 وUDP47679143253 ناجحة. لا إعادة يدوية.
+
+فجوة تطبيق مستقلة: room_original_post_frame_witness.hpp:597–598 يفحص حاجز البشر/NPC قبل ApplyOriginalGuestObjectiveTransition؛ تجهيز JNI وقراءة الجدول المحلي ثانية قد يستهلك مدة اللقطة حتى الكاتب في 401–403. لا عطل حي مقاس. مرّر نفس guestBarrier، وافحص الحلقة الأصلية النشطة وlive matched launch للعالم، والتذكرة/اللقطتين نفسيهما بالوقت الحالي قبل تجهيز JNI ثم بعد dispatch::Find وقبل quarantine/CallGuest. MatchesForObjectiveDispatch لا يستدعي Observe ولا يجدد المهلة. رفض قبل الكاتب لا يستهلك sequence ولا يعزل الكاتب. لا تغيير الكاتب/ABI أو الاختيار/Java authority/إعادة قراءة الجدول/readback أو 250ms أو حدود freshness أو P2/partapply/AI/save/wire. لا ضمان الذرية عبر JNI أو إثبات التطبيق داخل اللعبة.
+
+اختبار C++ الحالي يثبت أهلية بداية التجهيز ثم انتهاء budget للبشر أو NPC أو quorum كل على حدة، رفض تغير token/episode/world والساعة السابقة، لا تجديد. ORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS متوقعة؛ staging يثبت ترتيب حارس الاستدعاء قبل الكاتب والعزل. لم يُشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — أهلية زر START الأول من المالك نفسه، 2026-12-06
 
 على `94ac38beec7f88ea5f5e6352a0ff0d824aab044d` CI 4/4: Android47678163147/job146172702307 أثبت ROOM_NAME_MASK_BOUNDED_RECOVERY_ANDROID_PASS مع INSTRUMENTATION_CODE:-1 وخروج المحاكي المملوك قبل التنظيف؛ TLS47678163207 وpreflight47678163151 وUDP47678163183 ناجحة. لا إعادة يدوية.

@@ -1,4 +1,26 @@
 {
+  "work68ChatObjectiveFinalSourceScope": {
+    "date": "2026-12-06",
+    "base": "0e5d9270d10e9d10d25fa6db44f121f843423b03",
+    "validation": {
+      "success": 5,
+      "android": 47679143279,
+      "androidJob": 146175842515,
+      "tls": 47679143235,
+      "preflight": 47679143237,
+      "androidSource": 47679143256,
+      "udp": 47679143253,
+      "markers": [
+        "HOST_FIRST_STAGE_START_ELIGIBILITY_ANDROID_PASS",
+        "INSTRUMENTATION_CODE: -1",
+        "BO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP"
+      ]
+    },
+    "change": "Original post-frame guest objective adapter only checked canonical human/NPC quorum at caller before JNI and original table preparation. Recheck the same barrier using current native time, original episode and live matched launch before JNI preparation and immediately before existing original writer. Both receive budgets and existing distinct-frame quorum remain unchanged; no observation or refresh on dispatch check. Rejection before writer does not quarantine or advance applied sequence. Existing exact Java objective authority check, table reread, writer ABI, readback, throttle and feature flags remain unchanged.",
+    "test": "ORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS expected from existing C++ canonical barrier test: human expiry, NPC expiry, quorum expiry, changed token/episode/scene, rollback. Existing staging asserts final source check order. No local execution or original game proof.",
+    "next": "Verify ordinary CI and marker then independent product gap. No private path/assets/keys or emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatFirstStageStartEligibility": {
     "date": "2026-12-06",
     "base": "94ac38beec7f88ea5f5e6352a0ff0d824aab044d",

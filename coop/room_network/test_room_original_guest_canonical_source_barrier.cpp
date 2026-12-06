@@ -309,6 +309,37 @@ int main(){
   assert(!barrier.Observe(key,0x100000,humans,npcs,1008));
   std::cout<<"GUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS expired human receipt blocks fresh NPC/quorum; synthetic only\n";
  }
+ // Same authorization as the production final objective dispatch, with
+ // a synthetic preparation interval. No native writer runs in this test.
+ for(unsigned variant=0;variant<3;++variant){
+  OriginalGuestHostWorldInbox humans;OriginalGuestHostNpcInbox npcs;
+  OriginalGuestCanonicalSourceBarrier barrier;
+  OriginalGuestLaunchMatchKey key{};
+  key.originalEpisode=9;key.sceneEpoch=23;key.rosterRevision=6;
+  key.selfSlot=2;key.participants=3;key.tokenLo=99;
+  constexpr uint64_t scene=(uint64_t(9)<<32)|0x100000u;
+  int32_t poses[]={23,1,2,2,1,100,200,300,0,0,2,120,200,300,0,0};
+  const int32_t enemies[]={23,1,0};
+  assert(npcs.IngestScoped(key,enemies,3,1000,variant==1?7:350));
+  for(int i=0;i<3;++i){
+   poses[1]=i+1;
+   assert(humans.IngestScoped(key,poses,16,1000+i,variant==0?5:350));
+   assert(barrier.Observe(key,scene,humans,npcs,1000+i)==(i==2));
+  }
+  assert(barrier.MatchesForObjectiveDispatch(key,key,scene,humans,npcs,1002));
+  auto changed=key;++changed.tokenLo;
+  assert(!barrier.MatchesForObjectiveDispatch(key,changed,scene,humans,npcs,1002));
+  changed=key;++changed.originalEpisode;
+  assert(!barrier.MatchesForObjectiveDispatch(key,changed,scene,humans,npcs,1002));
+  assert(!barrier.MatchesForObjectiveDispatch(key,key,scene+1,humans,npcs,1002));
+  assert(!barrier.MatchesForObjectiveDispatch(key,key,scene,humans,npcs,1001));
+  const uint64_t last=variant==2?1102:1007;
+  assert(barrier.MatchesForObjectiveDispatch(key,key,scene,humans,npcs,last));
+  assert(!barrier.MatchesForObjectiveDispatch(key,key,scene,humans,npcs,last+1));
+  // Querying at dispatch does not observe a new frame or extend the budget.
+  assert(!barrier.MatchesForObjectiveDispatch(key,key,scene,humans,npcs,last+2));
+ }
+ std::cout<<"ORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS human/NPC/quorum expiry, live launch replacement and rollback before writer; synthetic only\n";
  OriginalGuestHostWorldInbox world;OriginalGuestHostNpcInbox npc;
  OriginalGuestCanonicalSourceBarrier gate;
  OriginalGuestLaunchMatchKey key{};

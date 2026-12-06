@@ -96,6 +96,16 @@ public:
     players.MatchesSourceScope(key)&&npcs.MatchesSourceScope(key)&&
     players.Fresh(now)&&npcs.Fresh(now);
  }
+ // Final read-only objective dispatch check. A new live launch cannot
+ // borrow the earlier frame's quorum, and preparation must not renew
+ // either canonical receive budget or the barrier's distinct-frame age.
+ bool MatchesForObjectiveDispatch(const OriginalGuestLaunchMatchKey& expected,
+      const OriginalGuestLaunchMatchKey& live,uint64_t scene,
+      const OriginalGuestHostWorldInbox& players,const OriginalGuestHostNpcInbox& npcs,
+      uint64_t now)const noexcept{
+   return SameOriginalGuestCanonicalScope(expected,live)&&
+          MatchesForApplication(expected,scene,players,npcs,now);
+ }
  // Source state is NOT equivalent to applying native NPCs, doors or quests.
  bool OriginalGuestEngineApplied()const noexcept{return false;}
 };
