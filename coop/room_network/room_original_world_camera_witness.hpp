@@ -68,20 +68,26 @@ ReadCurrentOriginalWorldCameraFrame(OriginalWorldCameraFrame &out) noexcept {
     return false;
   try {
     std::lock_guard<std::recursive_mutex> lock(d3d::Lock());
-    if (!OriginalWorldCameraAvailable().load() ||
-        !OriginalCameraSpan(0x2D45D4, 4) || !OriginalCameraSpan(0x2D67F4, 4))
+    if (!OriginalWorldCameraAvailable().load())
       return false;
+    auto &source = OriginalWorldCameraSource();
+    // An unreadable original identity cannot establish continuity. Retire
+    // the capture under the SDK lock; restoring pages is not a camera begin.
+    const auto retire = [&]() noexcept {
+      OriginalWorldCameraAvailable().store(false);
+      source.Invalidate();
+      return false;
+    };
+    if (!OriginalCameraSpan(0x2D45D4, 4) ||
+        !OriginalCameraSpan(0x2D67F4, 4))
+      return retire();
     const auto world = kernel::R32(0x2D45D4), renderer = kernel::R32(0x2D67F4);
     if (!OriginalCameraSpan(world, 0x5CC0) ||
         !IsOriginalWorldRunning(kernel::R32(world + 0x5AE0),
-                                kernel::R32(world + 0x5AE4))) {
-      OriginalWorldCameraAvailable().store(false);
-      OriginalWorldCameraSource().Invalidate();
-      return false;
-    }
+                                kernel::R32(world + 0x5AE4)))
+      return retire();
     if (!OriginalCameraSpan(renderer, 0xD594))
-      return false;
-    auto &source = OriginalWorldCameraSource();
+      return retire();
     const OriginalCameraIdentity id{world, renderer,
                                     kernel::R32(renderer + 0xD4A8)};
     if (source.RetireChangedIdentity(id)) {

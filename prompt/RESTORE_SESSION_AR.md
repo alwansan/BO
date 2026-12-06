@@ -1,3 +1,13 @@
+## Chat Work68 — إبطال لقطة عرض اللاعبين عند تعذر قراءة هوية الكاميرا، 2026-12-07
+
+على `54725a27568a088c0a56d7efea1368b74f0e8478` CI 3/3: preflight47707908315 وAndroid source47707908393 وUDP47707908303 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة عن اختلاف هوية كاميرا مقروءة سابقًا: ReadCurrentOriginalWorldCameraFrame يرفض فقد صفحة root أو renderer span دون إبطال اللقطة، فتعود لقطة begin سابقة عند عودة القراءة. يوحد الآن retire تحت قفل SDK، يصفر available ويستدعي Invalidate عند تعذر root/world/renderer أو عدم running. يبقى رفض active camera المؤقت واختلاف مصفوفات/targets/viewport/scissors كما كان، وكذلك حارس المالك والهوية المقروءة. DrawOriginalModHumans يستهلك هذه الدالة قبل الرسم وأثناء فحص كل body/name. قرار محافظ: يتوقف العرض إلى begin صالح جديد، لا ضمان lifetime أو عطل هاتف مقاس أو تغيير محرك/رسم/AI/save/READY/COMMIT/wire.
+
+test_room_original_world_camera_witness.cpp يحقن فقد صفحات root/world/renderer وrenderer صفراً؛ رفض قبل وبعد استعادة الذاكرة ثم serial أحدث عند begin جديد. يحافظ على فحص المصفوفة المؤقتة وتقاعد الهوية المقروءة وعدم تغيير الذاكرة. ORIGINAL_CAMERA_UNREADABLE_IDENTITY_RETIRE_PASS متوقعة في preflight الحالي. لم يُشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تصحيح ترتيب تعريف متغير فحص حداثة حركة الضيف، 2026-12-07
 
 على `a4afd496718e5b3117ed5f64f1c356113cd5d68b` CI 4/5: TLS47706947854/job146263545904 أكد HOST_GUEST_FEET_RECONCILE_USE_AGE_PASS؛ Android source47706947927 وAndroid platform47706948009 وUDP47706948027 ناجحة. preflight47706948110/job146263546498 فشل في test_network_test_package_has_real_but_isolated_android_bridge:405 بـUnboundLocalError للمتغير tls قبل تعريفه.

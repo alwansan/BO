@@ -6,12 +6,14 @@
 #include <thread>
 #include <vector>
 static std::vector<uint8_t> memory(0x300000);
+static uint32_t blockedPage = 0;
 namespace kernel {
 uint8_t *g_base = memory.data();
 }
 namespace mem {
 bool IsCommitted(uint32_t p) {
-  return p >= 0x10000 && uint64_t(p) + 4096 <= memory.size();
+  return p != blockedPage && p >= 0x10000 &&
+         uint64_t(p) + 4096 <= memory.size();
 }
 } // namespace mem
 namespace d3d {
@@ -80,6 +82,33 @@ int main() {
   // A temporary numerical SDK-state mismatch with the same identity keeps
   // the previous semantics: restoration alone is not an identity change.
   assert(ReadCurrentOriginalWorldCameraFrame(frame));
+  // A missing identity page is not a transient numerical SDK-state mismatch.
+  // Its restoration alone must not resurrect the previously captured begin.
+  auto unreadableIdentity = [&](uint32_t page) {
+    const auto previousSerial = frame.serial;
+    blockedPage = page;
+    assert(!ReadCurrentOriginalWorldCameraFrame(frame));
+    assert(!OriginalWorldCameraAvailable().load());
+    blockedPage = 0;
+    assert(!ReadCurrentOriginalWorldCameraFrame(frame));
+    ObserveOriginalWorldCameraAfterBegin(rw, 1);
+    assert(ReadCurrentOriginalWorldCameraFrame(frame));
+    assert(frame.serial > previousSerial);
+  };
+  unreadableIdentity(0x2D4000); // world root slot
+  unreadableIdentity(0x2D6000); // renderer root slot
+  unreadableIdentity(world + 0x5000);
+  unreadableIdentity(renderer + 0xD000);
+  const auto previousSerial = frame.serial;
+  kernel::W32(0x2D67F4, 0);
+  assert(!ReadCurrentOriginalWorldCameraFrame(frame));
+  assert(!OriginalWorldCameraAvailable().load());
+  kernel::W32(0x2D67F4, renderer);
+  assert(!ReadCurrentOriginalWorldCameraFrame(frame));
+  ObserveOriginalWorldCameraAfterBegin(rw, 1);
+  assert(ReadCurrentOriginalWorldCameraFrame(frame));
+  assert(frame.serial > previousSerial);
+  std::cout << "ORIGINAL_CAMERA_UNREADABLE_IDENTITY_RETIRE_PASS: fresh begin required after lost identity pages; SYNTHETIC SOURCE ONLY\n";
   // A different original world/renderer/RW camera observed on this thread
   // retires the captured begin even if the old root later reappears.
   auto changedIdentity = [&](uint32_t field, uint32_t oldValue, uint32_t newValue) {
