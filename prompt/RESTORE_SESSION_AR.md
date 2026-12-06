@@ -1,3 +1,13 @@
+## Chat Work68 — حماية هوية أول دخول تحميل أصلي عند تعذر المصدر، 2026-12-06
+
+على `26d2a44a32f63e22b515b5ae9a14a2df4a2ec79b` CI 5/5: TLS47694399023/job146223955496 أثبت ORIGINAL_HOST_SIGNED_EPOCH_OBJECT_SCOPE_TLS_PASS وRETIRED_GUEST_OBJECT_STREAM_TLS_PASS؛ preflight47694399060 وAndroid source47694398983 وAndroid platform47694398977 وUDP47694398999 ناجحة. لا إعادة يدوية.
+
+فجوة مصدر انتقال مستقلة عن تحديث PREPARE عند stream: room_original_streaming_stage_witness.hpp:25–35 يقرأ game ثم byte عند 0x2020C/0x2020E بلا span؛ game==0 يعيد قبل CaptureAtStreamingEntry، ما يسمح لمدخل لاحق من الحلقة نفسها بتسمية الأول. أضيف فحص صفحة الجذر وحساب امتداد uint64 وفحص 3 bytes committed قبل القراءة. عند فقد المصدر يحفظ أول دخول زوج unknown (-1,-1) في العقد الذري القائم، بلا poll أو correlation للضيف؛ تكرار الدخول لا يعيد تسمية الحلقة؛ launch مستقلة جديدة يمكنها التأهل. إبقاء تسليح resource collection والتقاط PREPARE عند القراءة السليمة ومدة1200ms و30 samples وREADY/COMMIT والـloader دون تغيير؛ لا إثبات lifetime من pages. قرار محافظ: قد تفقد الحلقة غير القابلة للرصد أهلية الربط، لا إعادة بناء الهوية من مدخل لاحق. لا crash هاتف مقاس.
+
+test_original_first_stage_auto_menu_witness.cpp داخل launch-stream الفعلي: جذر صفر، overflow، صفحة خارج fixture، صفحة حقلي المرحلة محجوبة، صفحة الجذر محجوبة. الرفض قبل byte/JNI، unknown ثابت بعد رجوع القراءة، لا matched key، launch جديدة قابلة للقراءة تتأهل بعينة30 مع نفس الذاكرة ومراجع JNI متوازنة. ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS متوقعة ومطلوبة في preflight؛ لم يُشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة.
+
+---
+
 ## Chat Work68 — توحيد صلاحية المشهد الملتزم به للمضيف مع أحداث العالم، 2026-12-06
 
 على `adeeb5f757cc34dcdf7b483dc0dd4238440a29ec` CI 5/5: TLS47693423009/job146220862746 أثبت ORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS وORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS؛ preflight47693423266 وAndroid source47693422949 وAndroid platform47693422934 وUDP47693422943 ناجحة. لا إعادة يدوية.

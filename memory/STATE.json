@@ -1,4 +1,25 @@
 {
+  "work68ChatOriginalFirstStreamSourceSpan": {
+    "date": "2026-12-06",
+    "base": "26d2a44a32f63e22b515b5ae9a14a2df4a2ec79b",
+    "validation": {
+      "success": 5,
+      "tls": 47694399023,
+      "tlsJob": 146223955496,
+      "preflight": 47694399060,
+      "androidSource": 47694398983,
+      "androidPlatform": 47694398977,
+      "udp": 47694398999,
+      "markers": [
+        "ORIGINAL_HOST_SIGNED_EPOCH_OBJECT_SCOPE_TLS_PASS",
+        "RETIRED_GUEST_OBJECT_STREAM_TLS_PASS"
+      ]
+    },
+    "change": "Original streaming-entry observer now verifies root page, uint64 extent and exact committed 3-byte field span before level/stage reads; genuine first entry lacking readable identity records unknown pair in existing immutable first-entry observation and does not query guest plan. Repeat cannot replace unknown with later identity. Subsequent new launch remains eligible. No original loader, source byte writes, new PREPARE or readiness criteria changes, no allocation lifetime proof. Conservative loss of availability for that launch if first observation unavailable.",
+    "test": "ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS expected. Actual staged launch-stream fixture with missing root, overflow, out-of-range page, inaccessible selected-stage page and inaccessible root page; unknown preserved on subsequent readable entry, no JNI poll or matched key, fresh readable launch independently recovers. Synthetic memory unchanged and JNI references balanced. No local execution.",
+    "next": "Verify normal CI and marker. No private path/assets/keys or emulator branch; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalHostSignedEpochObjectScope": {
     "date": "2026-12-06",
     "base": "adeeb5f757cc34dcdf7b483dc0dd4238440a29ec",

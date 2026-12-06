@@ -14,6 +14,7 @@ std::vector<uint8_t> memory(0x400000u, 0);
 std::array<int32_t, 8> plan{23, 0, 1, 17, 0, 19, 1, 3};
 std::vector<int32_t> events;
 uint64_t now = 1000;
+uint32_t blockedPage = 0; // fixture-only inaccessible guest page
 unsigned polls = 0, preparedPolls = 0;
 unsigned changeAtPlanPoll = 0;
 void (*changePlanOrMenu)() = nullptr;
@@ -118,6 +119,7 @@ struct X86Context { uint32_t ebp = 0; };
 namespace kernel {
 template <class T> T G(uint32_t at) {
     assert(uint64_t(at) + sizeof(T) <= fixture::memory.size());
+    assert(!fixture::blockedPage||(at&~0xfffu)!=fixture::blockedPage);
     T value{};
     std::memcpy(&value, fixture::memory.data() + at, sizeof(T));
     return value;
@@ -134,7 +136,8 @@ void* HostPtr(uint32_t at) {
 }
 namespace mem {
 bool IsCommitted(uint32_t page) {
-    return page >= 0x10000u && uint64_t(page) + 4096 <= fixture::memory.size();
+    return page >= 0x10000u && uint64_t(page) + 4096 <= fixture::memory.size() &&
+           page!=fixture::blockedPage;
 }
 }
 
@@ -302,6 +305,50 @@ static void CheckLaunchStream() {
         assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
     }
     assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    // Genuine first entry with missing/unreadable source: no raw byte
+    // read, no JNI poll, and no late correlation after the source returns.
+    // Each fault uses a separate original launch; launch itself is healthy.
+    const auto rejectUnreadableEntry=[&](uint32_t rootValue,uint32_t blockedPage){
+        ++fixture::plan[0];++fixture::plan[5];++fixture::now;
+        const uint32_t missing=ObserveOriginalLaunchDifficulty();
+        ObserveOriginalLaunchReturn(missing);
+        assert(GuestOriginalFrontendPrepare().FreshForLaunch(missing,fixture::now,expired));
+        const auto before=fixture::preparedPolls;
+        kernel::W32(layout::kGame,rootValue);
+        fixture::blockedPage=blockedPage;
+        ObserveOriginalStreamingStageEntry();
+        fixture::blockedPage=0;
+        kernel::W32(layout::kGame,game);
+        const auto unknown=g_originalStreamingStageHints.ForCorrelatedEpisode(missing);
+        assert(unknown.episode==missing&&unknown.level==-1&&unknown.stage==-1);
+        assert(fixture::preparedPolls==before);
+        ObserveOriginalStreamingStageEntry();
+        const auto retained=g_originalStreamingStageHints.ForCorrelatedEpisode(missing);
+        assert(retained.episode==missing&&retained.level==-1&&retained.stage==-1);
+        assert(fixture::preparedPolls==before);
+        for(int i=0;i<30;++i){
+            assert(!GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(missing,syntheticWorld,1,2,true));
+            assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
+        }
+        assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    };
+    rejectUnreadableEntry(0u,0u);
+    rejectUnreadableEntry(0xfffe0000u,0u);
+    rejectUnreadableEntry(0x3e0000u,0u);
+    rejectUnreadableEntry(game,(game+0x2020Cu)&~0xfffu);
+    rejectUnreadableEntry(game,layout::kGame&~0xfffu);
+    ++fixture::plan[0];++fixture::plan[5];++fixture::now;
+    const uint32_t readableLaunch=ObserveOriginalLaunchDifficulty();
+    ObserveOriginalLaunchReturn(readableLaunch);
+    ObserveOriginalStreamingStageEntry();
+    const auto recovered=g_originalStreamingStageHints.ForCorrelatedEpisode(readableLaunch);
+    assert(recovered.episode==readableLaunch&&recovered.level==1&&recovered.stage==2);
+    for(int i=1;i<=30;++i)
+        assert(GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(
+            readableLaunch,syntheticWorld,1,2,true)==(i==30?81:0));
+    assert(GuestOriginalLaunchMatch().ReadMatchedKey(key)&&key.originalEpisode==readableLaunch);
+    assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    std::cout<<"ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS missing root/overflow/uncommitted source freezes unknown first entry, readable next launch recovers; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS expired cache with same pinned plan, unseen replacement and abort rejected; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS exact launch poll between ticks, later independent mission/stage, late and replaced ticket rejected; SYNTHETIC SOURCE ONLY\n";
     std::cout << "ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS: actual staged launch witness, no next streaming/eye needed, later independent source chain; SYNTHETIC SOURCE ONLY\n";

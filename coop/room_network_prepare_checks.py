@@ -61,6 +61,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                                   result.stdout)
                     self.assertIn('ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS',result.stdout)
                     self.assertIn('ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS',result.stdout)
+                    self.assertIn('ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS',result.stdout)
                 if role == 'later-menu':
                     self.assertIn('ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS',result.stdout)
                 if role == 'unload':
@@ -791,6 +792,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('GuestOriginalFrontendPrepare().Ingest(',prepared)
             stream=(root/'src/coop/room_original_streaming_stage_witness.hpp').read_text(encoding='utf-8')
             self.assertEqual(stream.count('g_originalStageFileOpen.ArmOriginalResourceCollection(episode)'),1)
+            self.assertIn('OriginalGuestSpanCommitted(layout::kGame,4u)',stream)
+            self.assertIn('uint64_t(game)+0x2020Eu+1u<=0x100000000ull',stream)
+            self.assertIn('OriginalGuestSpanCommitted(game+0x2020Cu,3u)',stream)
+            self.assertIn('readable?kernel::G<uint8_t>(game+0x2020Cu):UINT32_MAX',stream)
+            self.assertIn('readable?kernel::G<uint8_t>(game+0x2020Eu):UINT32_MAX',stream)
+            self.assertLess(stream.index('g_originalStreamingStageHints.CaptureAtStreamingEntry('),stream.index('if(!readable)return;'))
             self.assertNotIn('ArmOriginalResourceCollection',difficulty_witness)
             self.assertIn('GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry(',stream)
             self.assertIn('GuestOriginalFrontendPrepare().FreshForLaunch(',stream)

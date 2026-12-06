@@ -9,6 +9,7 @@
 #include "coop/room_original_frame_continuity_contract.hpp"
 #include "coop/room_original_guest_prepared_story_witness.hpp"
 #include "coop/room_original_guest_launch_match_witness.hpp"
+#include "coop/room_original_guest_span.hpp"
 #include "kernel/coop_stage_resource_contract.hpp"
 #include "game/layout.h"
 #include "xdk/hle.h"
@@ -23,16 +24,24 @@ inline void ObserveOriginalStreamingStageEntry() noexcept {
     if(diagnostic.emit)
         LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));
     if(!episode)return; // no original frontend launch episode
-    const uint32_t game=kernel::R32(layout::kGame);
-    if(!game)return;
+    const uint32_t game=OriginalGuestSpanCommitted(layout::kGame,4u)?
+        kernel::R32(layout::kGame):0u;
     // Pinned PC source references original function 0x001EDC90 and these
     // exact byte-width offsets. Source XBE confirms the direct reads.
     // Read only; subsequent source resource-pair+player gates are separate.
-    const uint32_t level=kernel::G<uint8_t>(game+0x2020C);
-    const uint32_t stage=kernel::G<uint8_t>(game+0x2020E);
+    // Compute the full span in 64 bits before any derived guest address.
+    const bool readable=game>=0x10000u&&
+        uint64_t(game)+0x2020Eu+1u<=0x100000000ull&&
+        OriginalGuestSpanCommitted(game+0x2020Cu,3u);
+    const uint32_t level=readable?kernel::G<uint8_t>(game+0x2020Cu):UINT32_MAX;
+    const uint32_t stage=readable?kernel::G<uint8_t>(game+0x2020Eu):UINT32_MAX;
+    // A genuine first entry with unavailable identity is still the first
+    // entry. Preserve its unknown fields; a later callback must not relabel
+    // this launch or attach a pinned plan retroactively.
     const bool first=g_originalStreamingStageHints.CaptureAtStreamingEntry(
         episode,level,stage);
     if(first){
+        if(!readable)return;
         // Only the original game chooses to enter this loader. A host PREPARE
         // cannot invoke this function or change the selected source bytes.
         OriginalGuestPreparedStory prepared{};
