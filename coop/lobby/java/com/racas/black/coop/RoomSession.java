@@ -1200,17 +1200,10 @@ public final class RoomSession implements AutoCloseable {
     private int deliveredObjectEpisode,deliveredObjectSequence;
     public int[] pollOriginalHostObjectEventFrameFromGameThread(){
         synchronized(lock){
-            if(closed||!validStoryThread()||phase!=Phase.JOINED||
-               client==null||!client.isRunning()||!client.storyCommitted()||
-               originalRunningReadyTicket==null||lastSourceStage==null||
-               lastSourceStage.originalEpisode!=originalRunningReadyEpisode)
-                return new int[]{-1};
-            RoomStoryWire.Ticket ticket=client.storyTicket();
-            if(ticket==null||!ticket.same(originalRunningReadyTicket)||
-               ticket.mission!=lastSourceStage.level||
-               ticket.stage!=lastSourceStage.stage||
-               System.nanoTime()-lastSourceStageAtNs>3000000000L)
-                return new int[]{-1};
+            // Check the complete local source authority BEFORE the irreversible
+            // FIFO pop, including negative age and exact compact roster.
+            RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();
+            if(ticket==null)return new int[]{-1};
             // Match the attested ticket under the TLS lifecycle lock
             // before removing an event, not only after a FIFO pop.
             RoomObjectEventWire.Event evt=client.pollHostObjectEvent(ticket);
@@ -1245,14 +1238,10 @@ public final class RoomSession implements AutoCloseable {
             int episode,int level,int stage,int epoch,int revision,long token,
             int slot,int participants,int sequence){
         synchronized(lock){
-            if(closed||!validStoryThread()||phase!=Phase.JOINED||
-               client==null||!client.isRunning()||!client.storyCommitted()||
-               lastSourceStage==null||originalRunningReadyTicket==null||
-               deliveredObjectTicket==null||sequence<=0||sequence>deliveredObjectSequence||
-               episode!=deliveredObjectEpisode||episode!=lastSourceStage.originalEpisode||
-               episode!=originalRunningReadyEpisode||
-               System.nanoTime()-lastSourceStageAtNs>3000000000L)return false;
-            RoomStoryWire.Ticket ticket=client.storyTicket();
+            RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();
+            if(ticket==null||deliveredObjectTicket==null||sequence<=0||
+               sequence>deliveredObjectSequence||episode!=deliveredObjectEpisode||
+               episode!=originalRunningReadyEpisode)return false;
             RoomWire.State roster=client.snapshot();
             return ticket!=null&&ticket.same(deliveredObjectTicket)&&
                 ticket.same(originalRunningReadyTicket)&&ticket.mission==level&&

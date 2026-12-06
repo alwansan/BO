@@ -1062,6 +1062,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertNotIn('CallGuest(',obj+objContract)
             app=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8')
             self.assertIn('pollOriginalHostObjectEventFrameFromGameThread()',app)
+            object_poll=staging.split('public int[] pollOriginalHostObjectEventFrameFromGameThread(){',1)[1].split('public boolean isOriginalHostObjectScopeCurrentFromGameThread(',1)[0]
+            object_scope=staging.split('public boolean isOriginalHostObjectScopeCurrentFromGameThread(',1)[1].split('public boolean bindOriginalObjectiveIdsFromGameThread(',1)[0]
+            self.assertLess(object_poll.index('RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();'),object_poll.index('client.pollHostObjectEvent(ticket)'))
+            self.assertLess(object_poll.index('if(ticket==null)return new int[]{-1};'),object_poll.index('client.pollHostObjectEvent(ticket)'))
+            self.assertIn('RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();',object_scope)
             self.assertIn('ORIGINAL_GUEST_HOST_OBJECT_EVENT_INBOX_NOT_NATIVE_DOOR_APPLIED',java)
             self.assertNotIn('CallGuest(',guest+guestContract)
             self.assertIn('auto& inbox=OriginalHostHumanInputs()',verified)

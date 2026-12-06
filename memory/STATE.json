@@ -1,4 +1,23 @@
 {
+  "work68ChatGuestObjectSourceAgeFifo": {
+    "date": "2026-12-06",
+    "base": "2f5e65e198b6eff839250fd406e5648c7fac5efa",
+    "validation": {
+      "success": 5,
+      "tls": 47685312128,
+      "androidSource": 47685312127,
+      "androidPlatform": 47685312233,
+      "preflight": 47685312134,
+      "udp": 47685312217,
+      "markers": [
+        "ORIGINAL_HUMAN_PRESENTATION_SOURCE_AGE_TLS_PASS (reported in restore; run success independently verified)"
+      ]
+    },
+    "change": "Guest original object event FIFO pop and retained-event authority now share existing exact local source ticket guard, rejecting future/expired source age and wrong compact roster before irreversible dequeue. Existing exact TLS poll and post-pop COMMIT/ticket checks preserved. No change to event wire, bounds, sequence, READY/COMMIT, engine application, or native stream recovery.",
+    "test": "ORIGINAL_GUEST_OBJECT_SOURCE_AGE_FIFO_TLS_PASS expected in existing RoomObjectEventTlsTest with real TLS and synthetic original source. Wait for queued seq2 under actual lifecycle lock via fixture reflection; inject future/expired timestamp, check no pop and no retained seq1 authority, same COMMIT, then restore stamp and consume exact seq2. Staging asserts guard before pop. Not run locally; no native stream continuity or engine apply proven.",
+    "next": "Verify ordinary CI and marker, then independent gameplay gap. No private path/assets/keys or emulator branch. Physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatPresentationOriginalSourceAge": {
     "date": "2026-12-06",
     "base": "d856a67d9d0bb2d31d5f63765b5b5dd1ad03996b",

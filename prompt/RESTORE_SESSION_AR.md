@@ -1,3 +1,13 @@
+## Chat Work68 — حفظ طابور أحداث الأجسام قبل أهلية المشهد المحلي، 2026-12-06
+
+على `2f5e65e198b6eff839250fd406e5648c7fac5efa` CI 5/5: TLS47685312128 (العلامة ORIGINAL_HUMAN_PRESENTATION_SOURCE_AGE_TLS_PASS واردة في رسالة الاستعادة؛ تحققنا من نجاح التشغيل)، Android source47685312127 وAndroid platform47685312233 وpreflight47685312134 وUDP47685312217 ناجحة. لا إعادة للفحوص المحسومة.
+
+فجوة مستقلة عن رسم الجسم والاسم وعن فحص JNI قبل القراءة: RoomSession.java:1201–1258 كان يرفض age>3s فقط عند FIFO pop وعند التحقق من حدث مسلّم؛ age السالب يسمح بسحب حدث لا يمكن إرجاعه إلى الطابور. استخدم originalGuestSourceTicketLocked قبل السحب ولصلاحية الحدث المحتفظ به، بنفس هوية الحلقة والتذكرة والعضوية وعمر المصدر. ابق exact TLS pop وفحص COMMIT/ticket بعد السحب كما كانا. لا إعادة ترتيب أو إعادة بث أو تمديد مهلة أو تغيير wire/READY/COMMIT/AI/save أو native writer. لا ضمان ذرية عبر JNI ولا تعافي native stream بعد -1.
+
+في RoomObjectEventTlsTest الحالي TLS حقيقي ومصدر اصطناعي: انتظر وصول seq2 دون سحبها عبر فحص fixture تحت lifecycle lock، حقن timestamp مستقبلي أو منتهٍ، تحقق -1 وبقاء seq2 ورفض صلاحية seq1 مع بقاء COMMIT، ثم استعادة timestamp واستهلاك seq2 كاملة. ORIGINAL_GUEST_OBJECT_SOURCE_AGE_FIFO_TLS_PASS متوقعة؛ staging يثبت الحارس قبل FIFO. لم يُشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — نطاق المصدر المحلي لعرض الجسم والاسم، 2026-12-06
 
 على `d856a67d9d0bb2d31d5f63765b5b5dd1ad03996b` CI 5/5: preflight47684296772/job146192231796 أثبت MOD_NAME_HORIZONTAL_EDGE_FIT_PASS؛ WARP47684296684/job146192229949 أثبت MOD_NAME_HORIZONTAL_EDGE_FIT_WARP_PASS وMOD_NAME_PRODUCTION_SUBMIT_WARP_PASS؛ parallel47684296683 وAndroid source47684296708 وUDP47684296745 ناجحة. لا إعادة يدوية.

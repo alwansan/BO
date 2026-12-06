@@ -14,7 +14,42 @@ public final class RoomObjectEventTlsTest {
    Thread.sleep(12);
   }
  }
-  /** Full RoomSession -> real TLS -> guest ORIGINAL GAME-THREAD JNI
+  // Fixture-only inspection under the actual TLS lifecycle lock: establish
+ // that the next event really arrived, without removing or fabricating it.
+ private static int queuedObjectSequence(RoomSession guest)throws Exception{
+  java.lang.reflect.Field clientField=RoomSession.class.getDeclaredField("client");
+  clientField.setAccessible(true);
+  RoomTls.Client client=(RoomTls.Client)clientField.get(guest);
+  java.lang.reflect.Field lockField=RoomTls.Client.class.getDeclaredField("lifecycle");
+  java.lang.reflect.Field queueField=RoomTls.Client.class.getDeclaredField("objectEvents");
+  lockField.setAccessible(true);queueField.setAccessible(true);
+  synchronized(lockField.get(client)){
+   RoomObjectEventWire.Event event=(RoomObjectEventWire.Event)
+       ((java.util.ArrayDeque<?>)queueField.get(client)).peekFirst();
+   return event==null?0:event.sequence;
+  }
+ }
+ private static void rejectObjectSourceAge(RoomSession guest,RoomStoryWire.Ticket ticket)
+     throws Exception{
+  until(()->queuedObjectSequence(guest)==2);
+  java.lang.reflect.Field stamp=RoomSession.class.getDeclaredField("lastSourceStageAtNs");
+  stamp.setAccessible(true);
+  long saved=stamp.getLong(guest);
+  try{
+   for(long invalid:new long[]{System.nanoTime()+TimeUnit.SECONDS.toNanos(60),
+                              System.nanoTime()-TimeUnit.SECONDS.toNanos(60)}){
+    stamp.setLong(guest,invalid);
+    yes(java.util.Arrays.equals(guest.pollOriginalHostObjectEventFrameFromGameThread(),new int[]{-1}));
+    yes(queuedObjectSequence(guest)==2);
+    yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+        ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,1));
+    yes(guest.storyStatus().committed&&ticket.same(guest.storyStatus().ticket));
+   }
+  }finally{stamp.setLong(guest,saved);}
+  yes(guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
+      ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,1));
+ }
+ /** Full RoomSession -> real TLS -> guest ORIGINAL GAME-THREAD JNI
    * frame; native scene signals are synthetic here, never a BLACK engine.
    * Ensures -1 abort, 0 no-event and exact object/part host frames. */
   static void sessionBridge(String identityPath)throws Exception {
@@ -90,6 +125,7 @@ public final class RoomObjectEventTlsTest {
      yes(!host.offerOriginalHostPropDepletionFromGameThread(55,0,2,key,1,2,3,health));
      yes(!host.offerOriginalHostPropDepletionFromGameThread(55,0,1,key,1,2,3,0));
      yes(host.offerScopedOriginalHostPropDepletionFromGameThread(captured,55,0,1,key,1,2,3,health));
+     rejectObjectSourceAge(guest,ticket);
      received[0]=null;
      until(()->{
       int[] reply=guest.pollOriginalHostObjectEventFrameFromGameThread();
@@ -100,6 +136,7 @@ public final class RoomObjectEventTlsTest {
       yes(part[0]==ticket.sceneEpoch&&part[1]==ticket.rosterRevision&&part[4]==2&&part[5]==2&&
          part[6]==7&&part[7]==((20<<16)|14)&&part[8]==RoomObjectEventWire.PART_DEPLETED&&
           part[9]==1&&part[10]==1&&part[11]==2&&part[12]==3&&part[13]==health);
+     System.out.println("ORIGINAL_GUEST_OBJECT_SOURCE_AGE_FIFO_TLS_PASS: invalid local age cannot pop queued seq2 or authorize seq1; restored fixture consumes exact seq2; no engine apply");
       yes(guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
           ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,2));
       yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
