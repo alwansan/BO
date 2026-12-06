@@ -1,4 +1,25 @@
 {
+  "work68ChatGuestMotionWriteBoundary": {
+    "date": "2026-12-06",
+    "base": "05d0c797d220d703a639888e835ad96ca9b0065f",
+    "validation": {
+      "success": 4,
+      "android": 47667976287,
+      "androidJob": 146140226926,
+      "preflight": 47667976338,
+      "tls": 47667976394,
+      "udp": 47667976291,
+      "markers": [
+        "LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS",
+        "INSTRUMENTATION_CODE: -1",
+        "BO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP"
+      ]
+    },
+    "change": "Separate queue removal from lifecycle authorization of guest motion: reject new camera/input offers for exact retired source; actual writer checks retired state, canonical ticket/roster/session after selection and before output lock. Already authorized writes may still reach host. No wire/TTL/sequence/READY/COMMIT or engine actor change.",
+    "test": "GUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS expected in existing real TLS test; owned detached packets exercise actual writer predicate before/after retirement, no socket injection, another guest sends normally, new PREPARE restores both channels. Not a forced scheduling race. Staging checks production call order and admission guards. No local execution.",
+    "next": "Verify ordinary CI and marker, then independent gameplay gap; no private path/assets/keys or Android emulator branch. Physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatLevelZeroOtherStageReturn": {
     "date": "2026-12-06",
     "base": "c26a43ab63fbbb9394adbc7304c327e1bb2f40a5",

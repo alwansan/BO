@@ -958,8 +958,9 @@ public final class RoomTls {
         private int lastWorldSnapshotTick;
         private volatile boolean storyReadySent,storyCommitted;
         // Guarded by lifecycle. A retired original local source cannot send
-        // a READY task that has not yet passed the worker's selection check.
-        // Do not reset the one-shot queue reservation or revoke a sent READY.
+        // a READY task or motion frame that has not yet passed the worker's
+        // lifecycle selection check. Do not retract an authorized write or
+        // reset the one-shot READY reservation.
         private boolean readySourceRetired;
         private volatile String failure="";
         private volatile java.util.function.Consumer<String> safeEventSink;
@@ -1038,7 +1039,8 @@ public final class RoomTls {
         }
         // Local unload or newer source episode: drop not-yet-selected
         // publications from the exact attested ticket. No sequence or story
-        // reset. A writer that already selected a frame may still send it.
+        // reset. A writer that already passed lifecycle authorization may
+        // still send its frame; merely removing it from a queue is not enough.
         boolean discardPendingOriginalSource(RoomStoryWire.Ticket exact){
             final boolean inputDiscarded,cameraDiscarded;
             synchronized(lifecycle){
@@ -1313,7 +1315,7 @@ public final class RoomTls {
             synchronized(lifecycle){
                 RoomStoryWire.Ticket ticket=story;
                 RoomWire.State state=view;
-                if(closed.get()||!storyCommitted||ticket==null||state==null||
+                if(closed.get()||readySourceRetired||!storyCommitted||ticket==null||state==null||
                    (expected!=null&&!expected.same(ticket))||
                    state.revision!=ticket.rosterRevision||
                    !MessageDigest.isEqual(state.session,ticket.session())||
@@ -1334,7 +1336,7 @@ public final class RoomTls {
             synchronized(lifecycle){
                 RoomStoryWire.Ticket ticket=story;
                 RoomWire.State state=view;
-                 if(closed.get()||!storyCommitted||ticket==null||state==null||
+                 if(closed.get()||readySourceRetired||!storyCommitted||ticket==null||state==null||
                     (expected!=null&&!expected.same(ticket))||
                    state.revision!=ticket.rosterRevision||
                    !MessageDigest.isEqual(state.session,ticket.session())||
@@ -1345,6 +1347,20 @@ public final class RoomTls {
                 return inputFrames.offer(frame);
             }
         }
+        // Queue removal is not authorization. The original source can
+        // retire in the interval between poll() and this lifecycle check.
+        // Package-private for deterministic checks of that boundary; no I/O.
+        boolean motionFrameCurrentForWrite(RoomWire.Packet packet)throws IOException{
+            synchronized(lifecycle){
+                RoomStoryWire.Ticket ticket=story;
+                if(readySourceRetired||!currentCanonicalTicketLocked(ticket))return false;
+                if(packet.type==RoomWire.HUMAN_CAMERA_EYE)
+                    return RoomCameraEyeWire.parse(packet).matches(ticket);
+                if(packet.type==RoomWire.HUMAN_INPUT)
+                    return RoomHumanInputWire.parse(packet).matches(ticket);
+                throw new IOException("Invalid local movement packet");
+            }
+        }
         private void writeInputs(){
             GuestMotionSelector selector=new GuestMotionSelector();
             try{
@@ -1353,16 +1369,9 @@ public final class RoomTls {
                     if(frame==null)continue;
                     RoomWire.Packet packet=RoomWire.decode(frame);
                     boolean camera=packet.type==RoomWire.HUMAN_CAMERA_EYE;
-                    RoomStoryWire.Ticket ticket;
-                    synchronized(lifecycle){
-                        ticket=story;
-                        if(closed.get()||!storyCommitted||ticket==null)continue;
-                        if(camera){
-                            if(!RoomCameraEyeWire.parse(packet).matches(ticket))continue;
-                        }else if(packet.type==RoomWire.HUMAN_INPUT){
-                            if(!RoomHumanInputWire.parse(packet).matches(ticket))continue;
-                        }else throw new IOException("Invalid local movement packet");
-                    }
+                    if(!motionFrameCurrentForWrite(packet))continue;
+                    // Authorization has happened under lifecycle. Do not hold
+                    // that monitor during I/O or claim a later unload retracts it.
                     synchronized(out){
                         if(closed.get())return;
                         RoomWire.write(out,frame);

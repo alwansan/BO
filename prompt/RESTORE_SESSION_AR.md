@@ -1,3 +1,13 @@
+## Chat Work68 — فصل سحب حركة الضيف عن قبول إرسالها بعد تقاعد المصدر، 2026-12-06
+
+على `05d0c797d220d703a639888e835ad96ca9b0065f` CI 4/4: Android47667976287/job146140226926 أثبت LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS وINSTRUMENTATION_CODE:-1 وBO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP؛ TLS47667976394 وpreflight47667976338 وUDP47667976291 ناجحة. لا إعادة يدوية.
+
+فجوة مختلفة عن حذف الخانتين عند unload/حلقة أحدث: RoomTls.java:1348–1376 يسحب latest motion خارج lifecycle ثم يتحقق من التذكرة فقط. قد يتقاعد المصدر بعد poll وقبل فحص القبول؛ التذكرة/COMMIT تبقيان عمدًا. نرفض العرض الجديد لنفس المصدر المتقاعد في offerHumanInput/offerOriginalCameraEye، ونضع predicate إنتاجية واحدة تحت lifecycle بعد السحب وقبل قفل out تتطلب عدم readySourceRetired وcurrentCanonicalTicketLocked ومطابقة الحزمة. لا استرجاع لإرسال اجتاز هذا الفحص بالفعل؛ لا قفل lifecycle خلال I/O أو تغيير wire/TTL/sequence/READY/COMMIT/AI/actor/save أو مهلة. لا عطل هاتف مقاس.
+
+RoomHumanInputTlsTest: على اتصال TLS فعلي، قيم مفصولة محلية تمثل سحبًا سبق التقاعد؛ اختبار predicate المستعملة فعليًا قبل/بعد retirement، رفض عروض جديدة، بقاء نفس COMMIT وعضوية أربعة؛ ضيف آخر يرسل عاديًا؛ ABORT ثم PREPARE جديدة تقبل القناتين وتسلسل1 دون قبول القيم القديمة. ليس حقن حزم أو إثبات race بخيط حقيقي؛ staging يفحص ترتيب الاستدعاءات والحارسين. GUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS متوقعة، لم يُشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — متابعة يدوية لمرحلة أخرى داخل المستوى صفر، 2026-12-06
 
 على `c26a43ab63fbbb9394adbc7304c327e1bb2f40a5` CI 5/5: preflight47666862622/job146136718326 أثبت MOD_HUMAN_VISIBLE_DEPTH_ORDER_PASS، WARP47666862627/job146136718358 أثبت VISIBLE_PEER_DEPTH_WARP_READBACK_PASS وACTUAL_SDK_WARP_RASTERIZATION_PASS؛ parallel47666862681 وAndroid source47666862593 وUDP47666862614 ناجحة. لا إعادة يدوية.

@@ -410,6 +410,17 @@ class RoomNetPrepareTests(unittest.TestCase):
             ready_worker=tls.split('private void sendReadyFromNetworkWorker(',1)[1].split('public boolean offerOriginalCameraEye(',1)[0]
             self.assertIn('retired=readySourceRetired;',ready_worker)
             self.assertLess(ready_worker.index('if(retired)'),ready_worker.index('synchronized(out)'))
+            motion_authority=tls.split('boolean motionFrameCurrentForWrite(',1)[1].split('private void writeInputs()',1)[0]
+            self.assertIn('synchronized(lifecycle){',motion_authority)
+            self.assertIn('if(readySourceRetired||!currentCanonicalTicketLocked(ticket))return false;',motion_authority)
+            motion_worker=tls.split('private void writeInputs()',1)[1].split('public String failure()',1)[0]
+            self.assertLess(motion_worker.index('selector.next('),motion_worker.index('motionFrameCurrentForWrite(packet)'))
+            self.assertLess(motion_worker.index('motionFrameCurrentForWrite(packet)'),motion_worker.index('synchronized(out)'))
+            camera_offer=tls.split('boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,',1)[1].split('/** Only the RoomSession',1)[0]
+            input_offer=tls.split('boolean offerHumanInput(RoomStoryWire.Ticket expected,',1)[1].split('boolean motionFrameCurrentForWrite(',1)[0]
+            for motion_offer in (camera_offer,input_offer):
+                self.assertIn('synchronized(lifecycle){',motion_offer)
+                self.assertIn('closed.get()||readySourceRetired||!storyCommitted',motion_offer)
             self.assertIn('story=incoming;storyReadySent=false;storyCommitted=false;\n                                readySourceRetired=false;',tls)
             self.assertIn('host.prepareStoryForRoster(0,1,epoch,current.revision)',staging)
             self.assertIn('if(!dead.get()&&!offerHostHeartbeat(lock,outbound,data))stop();',tls)

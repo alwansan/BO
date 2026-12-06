@@ -189,6 +189,31 @@ public final class RoomHumanInputTlsTest {
                     if(input.peerId==id2)latest.set(input.value.sequence);
                 return latest.get()==15;
             });
+            // Model dequeue-to-authorization without relying on scheduling
+            // or injecting packets into the socket. Exercise the actual
+            // writer predicate on the real Client using owned encodings.
+            var selectedInput=RoomWire.decode(RoomHumanInputWire.encode(
+                story,16,100,0,0,true,false));
+            var selectedEye=RoomWire.decode(RoomCameraEyeWire.encode(
+                story,2,100,200,300,10,20,30,0));
+            ok(guest2.motionFrameCurrentForWrite(selectedInput)&&
+               guest2.motionFrameCurrentForWrite(selectedEye));
+            ok(guest2.discardPendingOriginalSource(story));
+            ok(!guest2.motionFrameCurrentForWrite(selectedInput)&&
+               !guest2.motionFrameCurrentForWrite(selectedEye));
+            ok(!guest2.offerHumanInput(story,16,100,0,0,0,0,true,false));
+            ok(!guest2.offerOriginalCameraEye(story,2,100,200,300,10,20,30,0));
+            ok(guest2.storyCommitted()&&story.same(guest2.storyTicket())&&
+               host.storyCommitted()&&host.snapshot().players.size()==4);
+            ok(guest3.motionFrameCurrentForWrite(selectedInput)&&
+               guest3.motionFrameCurrentForWrite(selectedEye));
+            ok(guest3.offerHumanInput(story,6,0,0,0,0,0,false,false));
+            until(()->{
+                for(RoomTls.Server.TrustedInput sample:host.drainLatestTrustedInputs())
+                    if(sample.peerId==id3&&sample.value.sequence==6&&sample.value.matches(story))
+                        return true;
+                return false;
+            });
             ok(host.cancelStory());
             until(()->guest2.storyTicket()==null&&guest3.storyTicket()==null&&guest4.storyTicket()==null);
             ok(!guest2.offerHumanInput(16,0,0,0,false,false));
@@ -203,7 +228,14 @@ public final class RoomHumanInputTlsTest {
             ok(guest3.acknowledgeSceneLoaded(1,0,14));
             ok(guest4.acknowledgeSceneLoaded(1,0,14));
              until(()->host.storyCommitted()&&guest2.storyCommitted()&&guest3.storyCommitted()&&guest4.storyCommitted());
+             ok(!guest2.motionFrameCurrentForWrite(selectedInput)&&
+                !guest2.motionFrameCurrentForWrite(selectedEye));
              ok(!guest2.offerHumanInput(story,16,700,0,0,12,34,false,false));
+             ok(guest2.motionFrameCurrentForWrite(RoomWire.decode(
+                 RoomHumanInputWire.encode(next,1,700,0,0,false,false))));
+             ok(guest2.motionFrameCurrentForWrite(RoomWire.decode(
+                 RoomCameraEyeWire.encode(next,1,100,200,300,10,20,30,0))));
+             ok(guest2.offerOriginalCameraEye(next,1,100,200,300,10,20,30,0));
              ok(guest2.offerHumanInput(1,700,0,0,false,false));
             until(()->{
                 for(RoomTls.Server.TrustedInput input:host.drainLatestTrustedInputs())
@@ -211,6 +243,7 @@ public final class RoomHumanInputTlsTest {
                 return false;
             });
         }
+        System.out.println("GUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS exact lifecycle authorization refuses retired dequeued values and new offers, other guest and next ticket remain eligible; synthetic only");
         System.out.println("HUMAN_INPUT_TLS_PASS: 3 real encrypted guests, 3 distinct authenticated identities, committed story/scene binding, conflated movement, abort/restart");
         System.out.println("NO BLACK gameplay scene, actual player input sampling, NPC model, host actor writes, quest or shared-world motion");
     }
