@@ -230,10 +230,16 @@ inline std::array<uint32_t,3> ModHumanDrawOrder(
   const std::array<uint32_t,3> original{0,1,2};
   if (p.count < 2 || p.count > 3) return original;
   std::array<ModHumanDepthInterval,3> ranges{};
+  std::array<bool,3> visible{};
   for (uint32_t i = 0; i < p.count; ++i) {
     const auto &body = p.bodies[i];
     if (body.peer < 1 || body.peer > 4 || body.peer == p.self)
       return original;
+    // The roster includes seed/held poses that SubmitModHumanPresentation
+    // will never draw. Their clipped depths must not disable ordering of
+    // the independently visible peers.
+    if (!(body.flags & kModHumanRecentOriginalPose)) continue;
+    visible[i] = true;
     ModPlaceholderDraw draw;
     if (!PrepareModHumanMarkerDraw(target,camera,body,0xffffffffu,draw) ||
         !ModHumanProjectedDepth(draw,camera,ranges[i]))
@@ -245,12 +251,15 @@ inline std::array<uint32_t,3> ModHumanDrawOrder(
   auto order = original;
   std::array<bool,3> used{};
   for (uint32_t at = 0; at < p.count; ++at) {
+    // Keep hidden roster indices in their original places; only permute
+    // visible indices. Both the body and name passes use this permutation.
+    if (!visible[at]) continue;
     bool selected = false;
     for (uint32_t i = 0; i < p.count; ++i) {
-      if (used[i]) continue;
+      if (!visible[i] || used[i]) continue;
       bool blocked = false;
       for (uint32_t j = 0; j < p.count; ++j)
-        if (!used[j] && ranges[j].nearDepth > ranges[i].farDepth + 1e-5)
+        if (visible[j] && !used[j] && ranges[j].nearDepth > ranges[i].farDepth + 1e-5)
           blocked = true;
       if (blocked) continue;
       order[at] = i; used[i] = true; selected = true; break;

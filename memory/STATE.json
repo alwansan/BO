@@ -1,4 +1,25 @@
 {
+  "work68ChatVisiblePeerDepthOrder": {
+    "date": "2026-12-06",
+    "base": "f58c7ea5a37891d07892537e1cf963cedc92b669",
+    "validation": {
+      "success": 4,
+      "preflight": 47665927244,
+      "preflightJob": 146133751458,
+      "parallel": 47665927328,
+      "androidSource": 47665927253,
+      "udp": 47665927240,
+      "markers": [
+        "ORIGINAL_OBJECTIVE_ROW_READBACK_PASS",
+        "ORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS",
+        "ORIGINAL_OBJECTIVE_SOURCE_PASS"
+      ]
+    },
+    "change": "Mod-owned temporary body depth order only uses initially visible recent original poses. Nonrendered retained/seed slots keep original indices and cannot force clipped fallback for two recent peers; visible clipped fallback, full roster, name indexing, scope and fences unchanged.",
+    "test": "MOD_HUMAN_VISIBLE_DEPTH_ORDER_PASS expected in normal C++ tests: hidden slot at each of three indices, two visible separated/reversed depths, one visible, visible clipped fallback. Existing asset-free WARP pair now includes third retained clipped pose, both color readbacks and 23 fenced allocations unchanged; VISIBLE_PEER_DEPTH_WARP_READBACK_PASS expected. No local execution.",
+    "next": "Verify normal CI and both markers before independent gameplay gap. No private path/assets/keys or Android emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatObjectiveRowReadback": {
     "date": "2026-12-06",
     "base": "83672523f58a939337c063f4038797853eafb124",

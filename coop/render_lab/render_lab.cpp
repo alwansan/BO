@@ -304,9 +304,11 @@ int main() {
         // Two overlapping on-screen markers with separated clip depths.
         // Keep world depth read-only: order must use the current camera,
         // not the peer number or the world-space Z coordinate.
-        const std::array<int32_t,28> overlapping{
-            2,11,0,1,7,3,0,123,7,1,3,2,0,1,2,3,
-            2,0,-85,25,0,4,3,0,-85,75,0,4};
+        // A third roster member has only a retained pose outside clip
+        // depth. It must neither draw nor disable ordering of the pair.
+        const std::array<int32_t,34> overlapping{
+            2,11,0,1,7,3,0,123,15,1,3,3,0,1,2,3,
+            2,0,-85,25,0,4,3,0,-85,75,0,4,4,0,-85,50000,0,0};
         blackcoop::ModHumanPresentation stacked;
         Require(blackcoop::DecodeModHumanPresentation(overlapping.data(),overlapping.size(),
                     11,0,1,stacked),"overlap presentation decode failed");
@@ -488,6 +490,7 @@ int main() {
         std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("PEER_PROJECTED_DEPTH_WARP_READBACK_PASS separated overlapping silhouettes, reversed projection; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("VISIBLE_PEER_DEPTH_WARP_READBACK_PASS two recent overlapping peers, third retained clipped pose not drawn; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_HUMAN_PAD_INTENT_WARP_PASS reciprocal intent1/2/3/0 color readback, self absent, 23 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_MASK_WARP_READBACK_PASS synthetic alpha/transparent/occlusion, bounded owned texture slots; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS three fixed slots, same-present rejection, real queued present then same-address new mask; NO_ANDROID_OR_ORIGINAL_ENGINE");

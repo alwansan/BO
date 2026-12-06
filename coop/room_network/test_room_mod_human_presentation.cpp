@@ -127,8 +127,8 @@ int main() {
   camera.projection=camera.view;
   ModHumanPresentation overlap;
   overlap.self=1; overlap.count=2;
-  overlap.bodies[0]={2,0,-85,25,0,0};
-  overlap.bodies[1]={3,0,-85,75,0,0};
+  overlap.bodies[0]={2,0,-85,25,0,4};
+  overlap.bodies[1]={3,0,-85,75,0,4};
   const std::array<uint32_t,3> originalOrder{0,1,2}, farFirst{1,0,2};
   assert(ModHumanDrawOrder(target,camera,overlap)==farFirst);
   camera.projection[10]=-1; camera.projection[14]=1;
@@ -142,10 +142,38 @@ int main() {
   camera.projection[10]=.5f;
   overlap.bodies[0].z=75;
   overlap.bodies[1].z=25;
-  overlap.bodies[2]={4,0,-85,125,0,0};
+  overlap.bodies[2]={4,0,-85,125,0,4};
   const std::array<uint32_t,3> threeFarFirst{2,0,1};
   assert(ModHumanDrawOrder(target,camera,overlap)==threeFarFirst);
   std::cout<<"MOD_HUMAN_PROJECTED_DEPTH_ORDER_PASS separated intervals, reversed projection and ambiguous fallback; SYNTHETIC SOURCE ONLY\n";
+  // A retained, clipped position is not part of the visible batch. In
+  // every roster slot, the two recent poses must keep their depth order.
+  camera.projection=camera.view;
+  for(uint32_t hidden=0;hidden<3;++hidden){
+    uint32_t near=3,far=3;
+    for(uint32_t i=0;i<3;++i){
+      auto& body=overlap.bodies[i];
+      body={i+2,0,-85,50000,0,0};
+      if(i==hidden)continue;
+      body.flags=4;
+      if(near==3){near=i;body.z=25;}
+      else{far=i;body.z=75;}
+    }
+    auto expected=originalOrder;
+    expected[near]=far;expected[far]=near;
+    assert(ModHumanDrawOrder(target,camera,overlap)==expected);
+    camera.projection[10]=-1;camera.projection[14]=1;
+    assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+    camera.projection=camera.view;
+    // If that same clipped peer really is visible, preserve the existing
+    // conservative fallback rather than inventing a clipped-depth order.
+    overlap.bodies[hidden].flags=4;
+    assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+    overlap.bodies[hidden].flags=0;
+    overlap.bodies[far].flags=0;
+    assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+  }
+  std::cout<<"MOD_HUMAN_VISIBLE_DEPTH_ORDER_PASS hidden clipped roster slots do not block recent peers, visible clipped fallback retained; SYNTHETIC SOURCE ONLY\n";
   std::cout << "MOD_HUMAN_PRESENTATION_DECODE_PASS full identity and original "
                "scene; no gameplay\n";
 }

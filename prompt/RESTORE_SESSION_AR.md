@@ -1,3 +1,13 @@
+## Chat Work68 — استقلال ترتيب العمق عن موضع لاعب غير مرسوم، 2026-12-06
+
+على `f58c7ea5a37891d07892537e1cf963cedc92b669` CI 4/4: preflight47665927244/job146133751458 أثبت ORIGINAL_OBJECTIVE_ROW_READBACK_PASS وORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS وORIGINAL_OBJECTIVE_SOURCE_PASS؛ parallel47665927328 وAndroid source47665927253 وUDP47665927240 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة: room_mod_human_presentation.hpp:222–252 يحسب العمق لكل أعضاء packet، حتى seed/held بلا recent pose الذين يتخطاهم SubmitModHumanPresentation. إذا كان الموضع غير المرسوم خارج clip يعود الترتيب كله للأقران، وقد يغطي الجسم البعيد القريب رغم عدم رسم الثالث. لا عطل هاتف مقاس. احسب مجالات العمق فقط للأجسام ذات recent pose؛ أبق خانات غير المرسوم في مواضع فهارسها، وبدّل فهارس المرئيين فقط. الحالات الملتبسة/القص للاعب مرئي تبقى fallback السابقة؛ لا تغيير roster/geometry/tint/texture/lease/حراس المشهد أو المحرك. ترتيب الأسماء يستعمل نفس permutation وcompleted mask.
+
+اختبار C++ لكل موضع مخفي من الثلاثة، إسقاط عادي ومعكوس، مرئي واحد، قص مرئي يبقي fallback؛ MOD_HUMAN_VISIBLE_DEPTH_ORDER_PASS متوقعة. اختبار SDK WARP الخالي من الأصول الحالي للزوج المتداخل أضيف له عضو ثالث retained خارج clip، نتيجتا اللون والـ23 leases/frees كما كانت، VISIBLE_PEER_DEPTH_WARP_READBACK_PASS متوقعة. لم يُجمع أو يُشغّل محليًا؛ لا تعديل مشغلات أو مسار خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — اتساق صفوف مصدر الأهداف قبل نشر اللقطة، 2026-12-06
 
 على `83672523f58a939337c063f4038797853eafb124` CI 5/5: TLS47664984592/job146130795706 أثبت HOST_PAD_PREVIEW_RECEIPT_CLOCK_PASS وHOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47664984614 وAndroid source47664984630 وpreflight47664984662 وUDP47664984563 ناجحة. لا إعادة يدوية.
