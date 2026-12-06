@@ -1,3 +1,13 @@
+## Chat Work68 — نطاق نشر NPC الأصلي عند المضيف، 2026-12-06
+
+على `f14253057b9467eb0aa374c5573aeaad3cfd6687` CI 5/5: TLS47654929529/job146099054660 أثبت HOST_WORLD_CONTROL_SELECTION_PASS وNPC_PAIR_CONTROL_INTERLEAVE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47654929550 وAndroid source47654929612 وpreflight47654929576 وUDP47654929514 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في منتج NPC: RoomSession.java:1005–1021 كان يتحقق من تذكرة المضيف والمرحلة لكن لا يقارن صراحة الحلقة المصدّقة originalRunningReadyEpisode، ثم offerNpcWorld لا يحمل expected ticket إلى Server.lock. الآن يستعمل نفس أصل نطاق المضيف للأحداث، يرفض الحلقة المتقاعدة وclock rollback، ويمرر التذكرة immutable إلى offerOriginalNpcWorld؛ null والقديم يرفضان قبل split/watermark داخل القفل. الواجهة الخام للاختبار باقية، لا تغيير شكل NPC أو TTL أو wire أو ترتيب READY/COMMIT أو AI/apply. لا عطل هاتف مثبت أو ادعاء إعادة إنتاج سباق. مراجعة الأهداف: RoomObjectiveTlsTest:263–284 يشترط أن اللقطة الجزئية ذات محتوى مستبدل لا تكتمل؛ لا تغيير لهذه السياسة.
+
+اختبار RoomNpcWorldTlsTest على نفس TLS socket بعد ABORT وCOMMIT جديد: exact old/null لا يستهلك tick1، current يقبل وduplicate يرفض، المستلم يرى القيم الحالية؛ HOST_NPC_EXACT_PUBLICATION_SCOPE_TLS_PASS متوقعة. فحص staging يربط المستدعي والحارس. لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — حفظ لقطة البشر غير المختارة عند أولوية التحكم، 2026-12-06
 
 على `a0a2213685f33c7b409268b9b48fd2dae84f35b6` CI 5/5: TLS47652926071/job146092795066 أثبت ORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS وFOUR_HUMAN_FIRST_STAGE_START_TLS_PASS؛ Android TLS47652926084 وAndroid source47652926128 وpreflight47652926103 وUDP47652926236 ناجحة. لا إعادة يدوية.

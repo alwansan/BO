@@ -1005,19 +1005,13 @@ public final class RoomSession implements AutoCloseable {
     public boolean publishOriginalHostNpcWorldFromGameThread(int originalEpisode,
               java.util.List<RoomNpcWorldWire.Npc> npcs){
         synchronized(lock){
-            if(closed||!validStoryThread()||phase!=Phase.HOSTING||
-               host==null||!host.isRunning()||!host.storyCommitted()||
-               originalEpisode<=0||lastSourceStage==null||
-               lastSourceStage.originalEpisode!=originalEpisode||
-               System.nanoTime()-lastSourceStageAtNs>3000000000L||
-               originalRunningReadyTicket==null||hostNpcTick==Integer.MAX_VALUE)
-                return false;
-            RoomStoryWire.Ticket t=host.storyTicket();
-            if(t==null||!t.same(originalRunningReadyTicket)||
-               t.mission!=lastSourceStage.level||
-               t.stage!=lastSourceStage.stage)return false;
+            if(originalEpisode<=retiredOriginalSceneEpisode||
+               System.nanoTime()-lastSourceStageAtNs<0||
+               hostNpcTick==Integer.MAX_VALUE)return false;
+            RoomStoryWire.Ticket t=originalHostObjectTicketLocked(originalEpisode);
+            if(t==null)return false;
             try {
-                if(!host.offerNpcWorld(hostNpcTick+1,npcs))return false;
+                if(!host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs))return false;
                 hostNpcTick++;return true;
             }catch(IOException unavailable){return false;}
         }

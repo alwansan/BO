@@ -317,8 +317,18 @@ public final class RoomTls {
         // two latest-only TLS chunks. Socket writes stay off game thread.
         public boolean offerNpcWorld(int tick,List<RoomNpcWorldWire.Npc> npcs)
                 throws IOException {
+            return offerNpcWorld(null,tick,npcs);
+        }
+        // Original producer must publish only on its captured COMMIT.
+        boolean offerOriginalNpcWorld(RoomStoryWire.Ticket expected,int tick,
+                 List<RoomNpcWorldWire.Npc> npcs)throws IOException{
+            return expected!=null&&offerNpcWorld(expected,tick,npcs);
+        }
+        private boolean offerNpcWorld(RoomStoryWire.Ticket expected,int tick,
+                 List<RoomNpcWorldWire.Npc> npcs)throws IOException{
             synchronized(lock){
                 if(closed||story==null||!storyCommitted||
+                   (expected!=null&&!story.same(expected))||
                    revision!=story.rosterRevision||tick<=lastNpcSnapshotTick)
                     return false;
                 List<RoomNpcWorldWire.Chunk> chunks=

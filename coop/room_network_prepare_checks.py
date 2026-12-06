@@ -419,6 +419,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn("worldReceived(RoomStoryWire.Ticket expected){\n            synchronized(lifecycle){\n                int remaining=worldRemainingMs(lastWorldSnapshotAt,now());",tls)
             self.assertIn("currentCanonicalTicketLocked(expected)&&worldSnapshot!=null&&\n                    worldSnapshot.matches(expected)&&remaining>=0?\n                    new WorldReceived(worldSnapshot,remaining):null;",tls)
             self.assertIn('npcWorld(RoomStoryWire.Ticket expected){\n            NpcReceived value=npcReceived(expected);',tls)
+            self.assertIn('return expected!=null&&offerNpcWorld(expected,tick,npcs);',tls)
+            npc_offer=tls.split('private boolean offerNpcWorld(RoomStoryWire.Ticket expected,',1)[1].split('/**',1)[0]
+            self.assertIn('synchronized(lock){',npc_offer)
+            self.assertLess(npc_offer.index('(expected!=null&&!story.same(expected))'),npc_offer.index('RoomNpcWorldWire.split(story,tick,npcs)'))
+            npc_producer=staging.split('public boolean publishOriginalHostNpcWorldFromGameThread(',1)[1].split('/**',1)[0]
+            self.assertIn('originalHostObjectTicketLocked(originalEpisode)',npc_producer)
+            self.assertIn('host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs)',npc_producer)
             self.assertIn('npcReceived(RoomStoryWire.Ticket expected){\n            synchronized(lifecycle){\n                int remaining=npcRemainingMs(lastNpcAt,now());',tls)
             self.assertIn('currentCanonicalTicketLocked(expected)&&npcWorld!=null&&\n                    npcWorld.matches(expected)&&remaining>=0?\n                    new NpcReceived(npcWorld,remaining):null;',tls)
             npc_reader=tls.split('if(packet.type==RoomWire.NPC_WORLD){',1)[1].split('if(packet.type!=RoomWire.ROSTER)',1)[0]

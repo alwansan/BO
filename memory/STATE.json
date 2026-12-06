@@ -1,4 +1,26 @@
 {
+  "work68ChatHostNpcExactPublicationScope": {
+    "date": "2026-12-06",
+    "base": "f14253057b9467eb0aa374c5573aeaad3cfd6687",
+    "validation": {
+      "success": 5,
+      "tls": 47654929529,
+      "tlsJob": 146099054660,
+      "android": 47654929550,
+      "androidSource": 47654929612,
+      "preflight": 47654929576,
+      "udp": 47654929514,
+      "markers": [
+        "HOST_WORLD_CONTROL_SELECTION_PASS",
+        "NPC_PAIR_CONTROL_INTERLEAVE_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Bind original host NPC publication to independently attested local episode and captured current ticket; exact under Server.lock before watermark or publication. Raw transport fixture remains; no wire or apply change.",
+    "test": "HOST_NPC_EXACT_PUBLICATION_SCOPE_TLS_PASS expected: same socket after ABORT/new COMMIT, old/null exact ticket refuses first new tick, current source accepted, duplicate rejected; source preflight checks producer and lock. Not run locally.",
+    "next": "Verify new CI and marker; select independent ordinary interaction or story gap. Changed objective supersession remains deliberate (RoomObjectiveTlsTest requires old partial never published).",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostWorldControlSelection": {
     "date": "2026-12-06",
     "base": "a0a2213685f33c7b409268b9b48fd2dae84f35b6",

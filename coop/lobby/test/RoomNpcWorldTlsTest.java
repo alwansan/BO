@@ -125,10 +125,16 @@ public final class RoomNpcWorldTlsTest {
    ok(canceled.get()&&failure.get()==null);
    host.setSafeEventSink(null);
    RoomStoryWire.Ticket fresh=commit(host,in,out,1,2,22);
-   ok(host.offerNpcWorld(1,replacement));
+   // A captured old source (even with the first legal tick for the new
+   // story) may not consume the new watermark or supply new-story values.
+   ok(!host.offerOriginalNpcWorld(t,1,first));
+   ok(!host.offerOriginalNpcWorld(null,1,first));
+   ok(host.offerOriginalNpcWorld(fresh,1,replacement));
+   ok(!host.offerOriginalNpcWorld(fresh,1,first));
    RoomNpcWorldWire.Chunk live=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
    ok(live.matches(fresh)&&live.tick==1&&live.parts==1&&live.npcs.get(0).xCm==555);
    System.out.println("NPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS same socket, new ticket sequence, no old tail; synthetic only");
+   System.out.println("HOST_NPC_EXACT_PUBLICATION_SCOPE_TLS_PASS old/null ticket rejected before new tick, current values accepted; synthetic only");
   }
  }
  public static void main(String[]args)throws Exception {
