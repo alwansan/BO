@@ -500,6 +500,7 @@ def prepare(root: pathlib.Path):
     pending['src/coop/room_original_host_npc_source_witness.hpp'] = (HERE / 'room_network/room_original_host_npc_source_witness.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_guest_host_npc_contract.hpp'] = (HERE / 'room_network/room_original_guest_host_npc_contract.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_guest_host_npc_witness.hpp'] = (HERE / 'room_network/room_original_guest_host_npc_witness.hpp').read_text(encoding='utf-8')
+    pending['src/coop/room_original_eye_value_bridge.hpp'] = (HERE / 'room_network/room_original_eye_value_bridge.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_guest_host_object_contract.hpp'] = (HERE / 'room_network/room_original_guest_host_object_contract.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_authorized_part_adapter.hpp'] = (HERE / 'room_network/room_original_authorized_part_adapter.hpp').read_text(encoding='utf-8')
     pending['src/coop/room_original_guest_host_object_witness.hpp'] = (HERE / 'room_network/room_original_guest_host_object_witness.hpp').read_text(encoding='utf-8')

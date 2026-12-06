@@ -28,6 +28,7 @@
 #include "coop/room_original_host_extra_actor_witness.hpp"
 #include "coop/room_original_host_npc_source_witness.hpp"
 #include "coop/room_original_guest_host_npc_witness.hpp"
+#include "coop/room_original_eye_value_bridge.hpp"
 #include "coop/room_original_guest_host_object_witness.hpp"
 #include "coop/room_original_objective_source.hpp"
 #include "game/layout.h"
@@ -307,11 +308,11 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     // host-owned humans? Strict read-only; no actor insertion or AI change.
     ObserveOriginalAiTargetPoolSourceHint(coreEpisode,world,
         originalLocalSceneRunning&&lookSourceMatched);
-    JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
-    jobject activity=static_cast<jobject>(SDL_GetAndroidActivity());
-    if(!env||!activity)return;
-    jclass cls=env->GetObjectClass(activity);
-    if(cls){
+    JNIEnv* env=nullptr;
+    jobject activity=nullptr;
+    jclass cls=nullptr;
+    if(!AcquireOriginalEyeValueBridge(env,activity,cls))return;
+    {
         static OriginalScenePadIntent padIntent;
         const int32_t padIntentFlags=padIntent.Observe(LocalPadTap(),sceneQualified,
             coreEpisode,world,coreLevel,coreStage,static_cast<uint64_t>(SDL_GetTicks()));
@@ -448,7 +449,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,
             originalLocalSceneRunning&&lookSourceMatched);
         env->DeleteLocalRef(cls);
-    }else if(env->ExceptionCheck())env->ExceptionClear();
+    }
     env->DeleteLocalRef(activity);
     // Only a STABLE original non-frontend player and fresh file-open pair
     // from the SAME original launch episode. No stale previous mission files.

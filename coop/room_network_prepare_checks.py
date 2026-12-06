@@ -52,7 +52,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                     ('later-menu', 'ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS'),
                     ('launch-stream', 'ORIGINAL_LAUNCH_STREAM_WITNESS_PASS'),
                     ('unload', 'ORIGINAL_UNLOAD_JNI_WITNESS_PASS'),
-                    ('input-bridge-failure', 'ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS')):
+                    ('input-bridge-failure', 'ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS'),
+                    ('eye-value-bridge-failure', 'ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS')):
                 result=subprocess.run([str(binary), role], env=env,
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
@@ -711,7 +712,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(host_eye.index('if(!exact.same(originalHostObjectTicketLocked(episode)))return true;'),
                             host_eye.index('int tick=++hostEyeWorldTick;'))
             self.assertIn('if(host.offerWorldSnapshot(exact,tick,avatars)&&\n                       exact.same(originalHostObjectTicketLocked(episode))){',host_eye)
-            self.assertIn('SDL_GetAndroidJNIEnv()',eye)
+            eye_bridge=(root/'src/coop/room_original_eye_value_bridge.hpp').read_text(encoding='utf-8')
+            self.assertIn('SDL_GetAndroidJNIEnv()',eye_bridge)
+            self.assertLess(eye.index('if(!AcquireOriginalEyeValueBridge(env,activity,cls))return;'),
+                            eye.index('PollOriginalOtherHumanBodySource(env,activity,cls,'))
+            self.assertLess(eye.index('if(!AcquireOriginalEyeValueBridge(env,activity,cls))return;'),
+                            eye.index('PollHostNpcValuesOnOriginalGuestThread(env,activity,cls,'))
+            self.assertIn('AllOtherHumanBodies().Reset();',eye_bridge)
+            self.assertIn('GuestOriginalHostNpcs().Clear();',eye_bridge)
+            self.assertNotIn('GuestOriginalHostObjects()',eye_bridge)
             self.assertIn('NonFrontendOriginalPlayerWitness stable;',eye)
             self.assertIn('#include "kernel/coop_stage_resource_contract.hpp"',eye)
             self.assertIn('g_originalStageFileOpen',eye)

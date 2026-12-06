@@ -1,3 +1,13 @@
+## Chat Work68 — إبطال قراءتي العين عند تعذر تجهيز JNI، 2026-12-07
+
+على `1f5590ea09a2c38a0d3fd9d3d18806c61fe4eb15` CI 5/5: TLS47711100884/job146276704007 أكد ORIGINAL_HUMAN_PRESENTATION_FINAL_WORLD_TICK_TLS_PASS؛ Android platform47711100812 وpreflight47711100881 وAndroid source47711100849 وUDP47711100904 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة عن مسار trusted input 40Hz: في ObserveOriginalPlayerEye قد يفشل الحصول على env/activity/class قبل PollHostNpcValuesOnOriginalGuestThread وPollOriginalOtherHumanBodySource، فيبقى cache قديم رغم سياسة إبطال القيم عند تعذر bridge داخل poll. NPC شرط حاجز dispatch للأهداف. أضيف AcquireOriginalEyeValueBridge في رأس مشترك مستعمل فعليًا: رفض pending exception حتى مع مرجع غير صفري، عدم طلب activity بلا env، تحرير refs والإبطال الفوري للقراءتين عند فشل التجهيز. لا مسح FIFO أحداث الأجسام أو watermark الخاص به عند عدم dequeue، ولا تغيير cadence/350ms/READY/COMMIT/AI/save/wire أو actor. لا عطل هاتف مقاس؛ لا ضمان ذرية بعد التحقق.
+
+fixture staged auto-menu witness بدور eye-value-bridge-failure: سبعة أعطال acquisition اصطناعية (بما فيها pending مسبقًا) ونجاح طبيعي؛ NPC scoped وother humans حديثة قبل كل حالة، إثبات الإبطال أو بقاء القيم عند النجاح، refs متوازنة وذاكرة ثابتة؛ staging يثبت استدعاء helper قبل القراءتين وعدم مسح طابور الأحداث. ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS متوقعة ومطلوبة. لم يُشغّل محليًا؛ لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — صلاحية لقطة البشر عند نهاية تجهيز العرض، 2026-12-07
 
 على `59c23af1d48ad21c7852bfd8083cdf8cca3d4cab` CI 4/4: preflight47710055130/job146273390382 أكد ORIGINAL_CAMERA_UNREADABLE_IDENTITY_RETIRE_PASS؛ parallel47710055189 وAndroid source47710055232 وUDP47710055182 ناجحة. لا إعادة يدوية.

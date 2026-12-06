@@ -172,6 +172,7 @@ template<class... Args> void LOGR(const char*, Args...) {}
 #include "coop/room_original_launch_difficulty_witness.hpp"
 #include "coop/room_original_streaming_stage_witness.hpp"
 #include "coop/room_original_trusted_input_witness.hpp"
+#include "coop/room_original_eye_value_bridge.hpp"
 
 static void CheckInputBridgeFailure(){
     using namespace blackcoop;
@@ -207,6 +208,47 @@ static void CheckInputBridgeFailure(){
         fixture::now+=25u;
     }
     std::cout<<"ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS six JNI acquisition failures revoke both read channels, preserve host replay watermark and balance local refs; SYNTHETIC ONLY\n";
+}
+
+static void CheckEyeValueBridgeFailure(){
+    using namespace blackcoop;
+    auto& bodies=AllOtherHumanBodies();
+    auto& npcs=GuestOriginalHostNpcs();
+    OriginalGuestLaunchMatchKey scope{};
+    scope.originalEpisode=9;scope.sceneEpoch=17;scope.rosterRevision=2;
+    scope.tokenLo=3;scope.selfSlot=2;scope.participants=3;
+    const auto unchanged=fixture::memory;
+    for(unsigned fault=0;fault<=7;++fault){
+        const auto tick=static_cast<int32_t>(fault+1);
+        const int32_t people[]={17,2,tick,2,1,1,100,200,300,0,0};
+        const int32_t enemies[]={17,tick,1,0,10,20,30,100,0};
+        assert(bodies.Ingest(people,11,fixture::now));
+        assert(npcs.IngestScoped(scope,enemies,9,fixture::now));
+        OriginalOtherHumanBody body{};OriginalNpcValue npc{};
+        assert(bodies.Read(1,fixture::now,body)&&npcs.Read(0,fixture::now,npc));
+        assert(npcs.MatchesSourceScope(scope));
+        const auto activityGets=fixture::activityGets,classGets=fixture::classGets;
+        if(fault==7)fixture::exceptionPending=true;
+        else fixture::inputBridgeFault=fault;
+        JNIEnv* env=nullptr;jobject activity=nullptr;jclass cls=nullptr;
+        const bool acquired=AcquireOriginalEyeValueBridge(env,activity,cls);
+        fixture::inputBridgeFault=0;
+        if(!fault){
+            assert(acquired&&env&&activity&&cls);
+            assert(bodies.Read(1,fixture::now,body)&&npcs.Read(0,fixture::now,npc));
+            env->DeleteLocalRef(cls);env->DeleteLocalRef(activity);
+        }else{
+            assert(!acquired&&!activity&&!cls);
+            assert(!bodies.Read(1,fixture::now,body)&&!bodies.Self());
+            assert(!npcs.Fresh(fixture::now)&&!npcs.Read(0,fixture::now,npc)&&
+                   !npcs.MatchesSourceScope(scope)&&!npcs.Epoch());
+        }
+        assert(fixture::activityGets==activityGets+((fault==1||fault==7)?0u:1u));
+        assert(fixture::classGets==classGets+((fault==0||(fault>=3&&fault<=5))?1u:0u));
+        assert(!fixture::exceptionPending&&fixture::refs==0&&fixture::memory==unchanged);
+        fixture::now+=100u;
+    }
+    std::cout<<"ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS seven acquisition failures clear NPC and other-human values, success retains values, balanced refs; SYNTHETIC ONLY\n";
 }
 
 static void CheckLaunchStream() {
@@ -570,6 +612,7 @@ int main(int argc, char** argv) {
     if(role=="later-menu"){CheckLaterMissionMenu();return 0;}
     if(role=="unload"){CheckUnloadWitness();return 0;}
     if(role=="input-bridge-failure"){CheckInputBridgeFailure();return 0;}
+    if(role=="eye-value-bridge-failure"){CheckEyeValueBridgeFailure();return 0;}
     if (role == "launch-stream") {
         CheckLaunchStream();
         return 0;
