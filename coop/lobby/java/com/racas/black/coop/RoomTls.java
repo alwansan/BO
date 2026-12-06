@@ -1046,11 +1046,28 @@ public final class RoomTls {
             return worldSnapshot(story);
         }
         RoomWorldSnapshotWire.Snapshot worldSnapshot(RoomStoryWire.Ticket expected){
+            WorldReceived value=worldReceived(expected);
+            return value==null?null:value.world;
+        }
+        // Immutable human completion and remaining receive duration under
+        // the same lifecycle lock. A native poll cannot renew its lifetime.
+        static final class WorldReceived {
+            final RoomWorldSnapshotWire.Snapshot world;
+            final int remainingMs;
+            WorldReceived(RoomWorldSnapshotWire.Snapshot world,int remainingMs){
+                this.world=world;this.remainingMs=remainingMs;
+            }
+        }
+        static int worldRemainingMs(long received,long at){
+            if(received<=0||at<received||at-received>350)return -1;
+            return 350-(int)(at-received);
+        }
+        WorldReceived worldReceived(RoomStoryWire.Ticket expected){
             synchronized(lifecycle){
-                long age=now()-lastWorldSnapshotAt;
+                int remaining=worldRemainingMs(lastWorldSnapshotAt,now());
                 return currentCanonicalTicketLocked(expected)&&worldSnapshot!=null&&
-                    worldSnapshot.matches(expected)&&lastWorldSnapshotAt>0&&
-                    age>=0&&age<=350?worldSnapshot:null;
+                    worldSnapshot.matches(expected)&&remaining>=0?
+                    new WorldReceived(worldSnapshot,remaining):null;
             }
         }
         /** Read one signed event, only from the guest's original game thread.
@@ -1088,8 +1105,7 @@ public final class RoomTls {
             }
         }
         static int npcRemainingMs(long received,long at){
-            if(received<=0||at<received||at-received>350)return -1;
-            return 350-(int)(at-received);
+            return worldRemainingMs(received,at);
         }
         NpcReceived npcReceived(RoomStoryWire.Ticket expected){
             synchronized(lifecycle){

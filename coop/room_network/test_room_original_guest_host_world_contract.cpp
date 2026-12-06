@@ -60,5 +60,24 @@ int main(){
     assert(!guest.Ingest(valid,22,0));
     assert(!guest.Ingest(clear,4,1500));
     assert(guest.Scene()==0&&!guest.ReadRemote(1,1500,remote));
+    // Native acceptance consumes only the remaining TLS receive budget.
+    blackcoop::OriginalGuestLaunchMatchKey scope{};
+    scope.originalEpisode=10;scope.sceneEpoch=17;scope.rosterRevision=2;
+    scope.tokenLo=3;scope.selfSlot=3;scope.participants=7;
+    assert(guest.IngestScoped(scope,valid,22,2000,5));
+    assert(guest.Fresh(2005)&&guest.ReadRemote(1,2005,remote));
+    assert(guest.PlayerMask(2005)==7u&&!guest.Fresh(2006));
+    assert(!guest.ReadRemote(1,2006,remote)&&guest.PlayerMask(2006)==0);
+    assert(!guest.IngestScoped(scope,valid,22,2006,350));
+    assert(!guest.Fresh(2006));
+    int32_t refreshed[22];for(int i=0;i<22;++i)refreshed[i]=valid[i];
+    refreshed[1]=3;
+    assert(!guest.IngestScoped(scope,refreshed,22,2010,351));
+    assert(guest.IngestScoped(scope,refreshed,22,2010,0));
+    assert(guest.Fresh(2010)&&!guest.Fresh(2011));
+    refreshed[1]=4;
+    assert(guest.IngestScoped(scope,refreshed,22,2020,350));
+    assert(guest.Fresh(2370)&&!guest.Fresh(2371));
+    std::cout<<"GUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS: remaining receive duration, duplicate, zero budget and new tick; synthetic only\n";
     std::cout<<"GUEST_ORIGINAL_HOST_WORLD_INBOX_PASS: trusted host snapshot, 3 remote humans, TTL, epoch/identity, no original actor writes\n";
 }

@@ -287,6 +287,28 @@ void Run(){
 } // namespace synthetic_mission
 
 int main(){
+ // The NPC source and recent quorum alone cannot revive an expired
+ // human frame whose receive duration was nearly exhausted before JNI.
+ {
+  OriginalGuestHostWorldInbox humans;OriginalGuestHostNpcInbox npcs;
+  OriginalGuestCanonicalSourceBarrier barrier;
+  OriginalGuestLaunchMatchKey key{};
+  key.originalEpisode=2;key.sceneEpoch=23;key.rosterRevision=6;
+  key.selfSlot=2;key.participants=3;key.tokenLo=99;
+  int32_t poses[]={23,1,2,2,1,100,200,300,0,0,2,120,200,300,0,0};
+  int32_t enemies[]={23,1,0};
+  assert(npcs.IngestScoped(key,enemies,3,1000));
+  for(int i=0;i<3;++i){
+   poses[1]=i+1;
+   assert(humans.IngestScoped(key,poses,16,1000+i,5));
+   assert(barrier.Observe(key,0x100000,humans,npcs,1000+i)==(i==2));
+  }
+  assert(barrier.MatchesForApplication(key,0x100000,humans,npcs,1007));
+  assert(barrier.SourceCoherent(1008)&&npcs.Fresh(1008));
+  assert(!barrier.MatchesForApplication(key,0x100000,humans,npcs,1008));
+  assert(!barrier.Observe(key,0x100000,humans,npcs,1008));
+  std::cout<<"GUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS expired human receipt blocks fresh NPC/quorum; synthetic only\n";
+ }
  OriginalGuestHostWorldInbox world;OriginalGuestHostNpcInbox npc;
  OriginalGuestCanonicalSourceBarrier gate;
  OriginalGuestLaunchMatchKey key{};

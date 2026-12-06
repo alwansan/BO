@@ -30,6 +30,13 @@ public final class RoomWorldSnapshotTlsTest {
                value.avatars.size()==4;
     }
     public static void main(String[]args)throws Exception{
+        ok(RoomTls.Client.worldRemainingMs(1000,1000)==350);
+        ok(RoomTls.Client.worldRemainingMs(1000,1345)==5);
+        ok(RoomTls.Client.worldRemainingMs(1000,1350)==0);
+        ok(RoomTls.Client.worldRemainingMs(1000,1351)==-1);
+        ok(RoomTls.Client.worldRemainingMs(1000,999)==-1);
+        ok(RoomTls.Client.worldRemainingMs(0,0)==-1);
+        System.out.println("GUEST_HUMAN_RECEIVE_BUDGET_JAVA_PASS deterministic receive duration; synthetic only");
         var identity=Paths.get(args[0]);
         SSLContext serverContext=TlsRoomTest.host(identity);
         SSLContext clientContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(identity));
@@ -92,15 +99,18 @@ public final class RoomWorldSnapshotTlsTest {
             RoomTls.Client[] guests={two,three,four};
             until(()->{
                 for(RoomTls.Client guest:guests){
-                    RoomWorldSnapshotWire.Snapshot humans=guest.worldSnapshot(second);
+                    RoomTls.Client.WorldReceived received=guest.worldReceived(second);
                     RoomNpcWorldWire.World npcs=guest.npcWorld(second);
-                    if(humans==null||npcs==null)return false;
+                    if(received==null||npcs==null)return false;
+                    ok(received.remainingMs>=0&&received.remainingMs<=350);
+                    RoomWorldSnapshotWire.Snapshot humans=received.world;
                     ok(humans.matches(second)&&humans.tick==1&&humans.avatars.size()==4);
                     ok(npcs.matches(second)&&npcs.tick==1&&npcs.npcs.isEmpty());
                     // A caller retained the previous exact ticket while the
                     // new ticket already owns fresh frames in both channels.
                     ok(guest.worldSnapshot(ticket)==null&&guest.npcWorld(ticket)==null);
                     ok(guest.worldSnapshot(null)==null&&guest.npcWorld(null)==null);
+                    ok(guest.worldReceived(ticket)==null&&guest.worldReceived(null)==null);
                 }
                 return true;
             });

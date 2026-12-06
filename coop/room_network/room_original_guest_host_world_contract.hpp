@@ -20,6 +20,7 @@ class OriginalGuestHostWorldInbox final {
     bool bound_=false;
     uint32_t scene_=0,tick_=0,self_=0;
     uint64_t lastAt_=0;
+    uint32_t freshBudget_=static_cast<uint32_t>(kFreshMs);
     OriginalGuestLaunchMatchKey sourceScope_{};
     bool onOwner()const noexcept{
         return !bound_||std::this_thread::get_id()==owner_;
@@ -63,19 +64,20 @@ public:
         scene_=static_cast<uint32_t>(epoch);
         self_=static_cast<uint32_t>(self);
         tick_=static_cast<uint32_t>(tick);
-        lastAt_=nowMs;
+        lastAt_=nowMs;freshBudget_=static_cast<uint32_t>(kFreshMs);
         actors_=incoming;
         sourceScope_={}; // raw test/transport input cannot prove a local scope
         return true;
     }
     bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
-                      const int32_t* data,size_t n,uint64_t now)noexcept{
-        if(!onOwner()||!ValidOriginalGuestCanonicalScope(scope)||!data||n<4||
+                      const int32_t* data,size_t n,uint64_t now,
+                      uint32_t remainingMs=static_cast<uint32_t>(kFreshMs))noexcept{
+        if(remainingMs>kFreshMs||!onOwner()||!ValidOriginalGuestCanonicalScope(scope)||!data||n<4||
            data[0]<=0||static_cast<uint32_t>(data[0])!=scope.sceneEpoch||
            data[2]!=scope.selfSlot)return false;
         if(!SameOriginalGuestCanonicalScope(scope,sourceScope_))Clear();
         if(!Ingest(data,n,now))return false;
-        sourceScope_=scope;return true;
+        sourceScope_=scope;freshBudget_=remainingMs;return true;
     }
     bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{
         return onOwner()&&ValidOriginalGuestCanonicalScope(scope)&&
@@ -84,20 +86,21 @@ public:
     bool ReadRemote(uint8_t id,uint64_t nowMs,OriginalHostAvatar& out)const noexcept{
         if(!bound_||!onOwner()||!scene_||!tick_||!lastAt_||
            id<1||id>4||id==self_||actors_[id].id!=id||
-           nowMs<lastAt_||nowMs-lastAt_>kFreshMs)
+           nowMs<lastAt_||nowMs-lastAt_>freshBudget_)
             return false;
         out=actors_[id];return true;
     }
     bool Clear()noexcept{
         if(!onOwner())return false;
-        actors_={};scene_=tick_=self_=0;lastAt_=0;sourceScope_={};return true;
+        actors_={};scene_=tick_=self_=0;lastAt_=0;
+        freshBudget_=static_cast<uint32_t>(kFreshMs);sourceScope_={};return true;
     }
     uint32_t Scene()const noexcept{return onOwner()?scene_:0;}
     uint32_t Self()const noexcept{return onOwner()?self_:0;}
     uint32_t Tick()const noexcept{return onOwner()?tick_:0;}
     bool Fresh(uint64_t now)const noexcept{
         return onOwner()&&bound_&&scene_&&tick_&&lastAt_&&
-          now>=lastAt_&&now-lastAt_<=kFreshMs;
+          now>=lastAt_&&now-lastAt_<=freshBudget_;
     }
     bool HasPlayer(uint8_t id,uint64_t now)const noexcept{
         return Fresh(now)&&id>=1&&id<=4&&actors_[id].id==id;

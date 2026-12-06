@@ -1,3 +1,13 @@
+## Chat Work68 — الحفاظ على عمر استقبال لقطة البشر في native، 2026-12-06
+
+على `db0673dc9c4036943fce8c4667f1314ba2bf07ec` CI 5/5: TLS47645554296/job146069545701 أثبت HOST_CONTROL_HEARTBEAT_RESERVATION_PASS وFIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47645554289 وAndroid source47645554315 وpreflight47645554292 وUDP47645554297 ناجحة. لا إعادة يدوية.
+
+قناة البشر مستقلة عن NPC المصححة سابقاً: RoomTls.java:1048–1054 يرفض لقطة أقدم من350ms من استقبالها؛ RoomSession.java:773–786 يمررها دون العمر، وroom_original_guest_host_world_witness.hpp يبدأ ساعة جديدة بعد JNI، بينما world inbox يمنح350ms جديدة. human inbox شرط مستقل لـOriginalGuestCanonicalSourceBarrier؛ لا يكفي إصلاح NPC. أضيف WorldReceived مع اللقطة immutable والمدة الباقية تحت lifecycle، append كلمة إلى JNI البشري فقط (13+6*count، 25..37، أربعة أصفار للإبطال). raw pack وwire وواجهات العرض المسماة تبقى كما كانت. native يبدأ زمن المدة قبل JNI، يرفض طول/ميزانية خاطئة، يحتفظ بالمدة عند tick أحدث فقط؛ ReadRemote/Fresh/PlayerMask يحترمونها. لا مقارنة ساعات مطلقة أو ضمان عمر المصدر قبل الاستقبال؛ لا تغيير حدود350ms أو quorum100ms أو roster/READY/COMMIT أو أي actor/apply. Java/native من البناء نفسه مطلوب.
+
+اختبارات Java deterministic 350/5/0/expired/rollback، TLS exact ticket + duration، أربعة أطراف JNI 37 كلمة مع budget؛ native 5ms/duplicate/351/0/new tick؛ barrier يرفض البشر المنتهين مع NPC حديثة وquorum لا يزال صالحاً. العلامات GUEST_HUMAN_RECEIVE_BUDGET_JAVA_PASS وGUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS وGUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS متوقعة. فحص staging للوصلات والشكل. لم يشغل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامات ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — عزل PONG عن حجز طابور PREPARE، 2026-12-06
 
 على `24fc31e23b19008c2efa01782fde665773856244` CI 5/5: TLS47644736725/job146066940805 أثبت HOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS وHOST_ORIGINAL_POSE_PUBLICATION_AGE_PASS وHOST_TRANSIENT_CONTROLS_RECEIVE_AGE_PASS؛ Android TLS47644736754 وAndroid source47644736775 وpreflight47644736729 وUDP47644736726 ناجحة. لا إعادة يدوية.

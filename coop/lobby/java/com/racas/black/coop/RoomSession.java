@@ -776,11 +776,15 @@ public final class RoomSession implements AutoCloseable {
             final int[] empty=new int[4];
             RoomStoryWire.Ticket before=originalGuestSourceTicketLocked();
             if(before==null)return empty;
-            RoomWorldSnapshotWire.Snapshot source=client.worldSnapshot(before);
+            RoomTls.Client.WorldReceived received=client.worldReceived(before);
+            if(received==null||!received.world.matches(before))return empty;
             RoomWire.State roster=client.snapshot();
             try{
-                int[] frame=originalGuestCanonicalEnvelopeLocked(before,roster,
-                    RoomGuestHostWorldSource.pack(before,source,roster));
+                int[] values=RoomGuestHostWorldSource.pack(before,received.world,roster);
+                // JNI-only duration, outside the raw canonical value layout.
+                int[] timed=java.util.Arrays.copyOf(values,values.length+1);
+                timed[timed.length-1]=received.remainingMs;
+                int[] frame=originalGuestCanonicalEnvelopeLocked(before,roster,timed);
                 return frame!=null&&before.same(originalGuestSourceTicketLocked())?frame:empty;
             }catch(IOException invalid){return empty;}
         }

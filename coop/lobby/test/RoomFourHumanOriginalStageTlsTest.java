@@ -610,7 +610,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 for(RoomSession g:guests){
                     int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
                     int[] npc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
-                    if(humans.length!=36||npc.length!=18)return false;
+                    if(humans.length!=37||npc.length!=18)return false;
                     int guestIndex=Arrays.asList(guests).indexOf(g);
                     int[] scope={120+guestIndex,(int)ticket.rosterRevision,
                        (int)(ticket.token>>>32),(int)ticket.token,
@@ -618,6 +618,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                     ok(Arrays.equals(scope,Arrays.copyOf(humans,8))&&
                        Arrays.equals(scope,Arrays.copyOf(npc,8)));
                     ok(humans[8]==ticket.sceneEpoch&&humans[10]==actualSlots[guestIndex]&&
+                        humans[36]>=0&&humans[36]<=350&&
                        npc[8]==ticket.sceneEpoch&&npc[10]==1&&npc[11]==0&&
                        npc[12]==10&&npc[13]==20&&npc[14]==30&&npc[15]==100&&npc[16]==0&&
                         npc[17]>=0&&npc[17]<=350);
@@ -685,9 +686,10 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 for(RoomSession g:new RoomSession[]{third,fourth}){
                     int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
                     int[] npc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
-                    if(humans.length!=36||npc.length!=12||npc[8]!=ticket.sceneEpoch||npc[10]!=0||npc[11]<0||npc[11]>350)
+                    if(humans.length!=37||npc.length!=12||npc[8]!=ticket.sceneEpoch||npc[10]!=0||npc[11]<0||npc[11]>350)
                         return false;
-                    ok(npc[9]>0&&Arrays.equals(Arrays.copyOf(humans,8),Arrays.copyOf(npc,8)));
+                    ok(npc[9]>0&&humans[36]>=0&&humans[36]<=350&&
+                        Arrays.equals(Arrays.copyOf(humans,8),Arrays.copyOf(npc,8)));
                 }
                 return true;
             });
@@ -963,8 +965,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
                     ok(npc.slot==0&&npc.xCm==110&&npc.yCm==220&&npc.zCm==330&&npc.healthCenti==75);
                     int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
                     int[] nativeNpc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
-                    if(humans.length!=36||nativeNpc.length!=18)return false;
+                    if(humans.length!=37||nativeNpc.length!=18)return false;
                     ok(humans[0]==320+i&&humans[8]==campaign.sceneEpoch&&
+                        humans[36]>=0&&humans[36]<=350&&
                        nativeNpc[0]==320+i&&nativeNpc[8]==campaign.sceneEpoch&&
                         nativeNpc[17]>=0&&nativeNpc[17]<=350&&
                        Arrays.equals(Arrays.copyOf(humans,8),Arrays.copyOf(nativeNpc,8)));

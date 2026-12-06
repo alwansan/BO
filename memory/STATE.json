@@ -1,4 +1,26 @@
 {
+  "work68ChatHumanCanonicalReceiveBudget": {
+    "date": "2026-12-06",
+    "base": "db0673dc9c4036943fce8c4667f1314ba2bf07ec",
+    "validation": {
+      "success": 5,
+      "tls": 47645554296,
+      "tlsJob": 146069545701,
+      "android": 47645554289,
+      "androidSource": 47645554315,
+      "preflight": 47645554292,
+      "udp": 47645554297,
+      "markers": [
+        "HOST_CONTROL_HEARTBEAT_RESERVATION_PASS",
+        "FIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Preserve independent human canonical snapshot receive lifetime across JNI; exact immutable value and duration, conservative query start, no extension by duplicate; raw pack/wire and presentation unchanged.",
+    "test": "GUEST_HUMAN_RECEIVE_BUDGET_JAVA_PASS, GUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS, GUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS expected; not locally run.",
+    "next": "Verify CI and markers; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostHeartbeatReservation": {
     "date": "2026-12-06",
     "base": "24fc31e23b19008c2efa01782fde665773856244",

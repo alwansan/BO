@@ -16,11 +16,13 @@ inline OriginalGuestHostWorldInbox& OriginalGuestHostWorld()noexcept{
     return world;
 }
 inline void PollOriginalGuestHostWorld(JNIEnv* env,jobject activity,jclass cls)noexcept{
-    if(!env||!activity||!cls)return;
+    if(!env||!activity||!cls){OriginalGuestHostWorld().Clear();return;}
     jmethodID method=env->GetMethodID(cls,
         "coopPollHostWorldSnapshotFromGameThread","()[I");
     if(env->ExceptionCheck()){env->ExceptionClear();OriginalGuestHostWorld().Clear();return;}
     if(!method){OriginalGuestHostWorld().Clear();return;}
+    // Start the native duration no later than the Java receive-age read.
+    const uint64_t queryStarted=static_cast<uint64_t>(SDL_GetTicks());
     jobject response=env->CallObjectMethod(activity,method);
     if(env->ExceptionCheck()){
         env->ExceptionClear();OriginalGuestHostWorld().Clear();return;
@@ -28,28 +30,33 @@ inline void PollOriginalGuestHostWorld(JNIEnv* env,jobject activity,jclass cls)n
     if(!response){OriginalGuestHostWorld().Clear();return;}
     jintArray frame=static_cast<jintArray>(response);
     const jsize n=env->GetArrayLength(frame);
-    if(env->ExceptionCheck()||n<4||n>36){
+    if(env->ExceptionCheck()||n<4||n>37){
         if(env->ExceptionCheck())env->ExceptionClear();
         OriginalGuestHostWorld().Clear();env->DeleteLocalRef(frame);return;
     }
-    std::array<jint,36> received{};
+    std::array<jint,37> received{};
     env->GetIntArrayRegion(frame,0,n,received.data());
     if(env->ExceptionCheck()){
         env->ExceptionClear();OriginalGuestHostWorld().Clear();
         env->DeleteLocalRef(frame);return;
     }
     env->DeleteLocalRef(frame);
-    std::array<int32_t,36> safe{};
+    std::array<int32_t,37> safe{};
     for(jsize i=0;i<n;i++)safe[static_cast<size_t>(i)]=
         static_cast<int32_t>(received[static_cast<size_t>(i)]);
-    const uint64_t nowMs=static_cast<uint64_t>(SDL_GetTicks());
     auto& inbox=OriginalGuestHostWorld();
     OriginalGuestLaunchMatchKey scope{};
-    if(!DecodeOriginalGuestCanonicalScope(safe.data(),static_cast<size_t>(n),scope)){
+    if(!DecodeOriginalGuestCanonicalScope(safe.data(),static_cast<size_t>(n),scope)||
+       n<13||safe[11]<2||safe[11]>4||n!=13+6*safe[11]||
+       safe[static_cast<size_t>(n)-1]<0||safe[static_cast<size_t>(n)-1]>350||
+       !queryStarted){
         inbox.Clear();return;
     }
+    const auto budget=static_cast<uint32_t>(safe[static_cast<size_t>(n)-1]);
     if(inbox.IngestScoped(scope,safe.data()+kOriginalCanonicalScopeWords,
-                       static_cast<size_t>(n)-kOriginalCanonicalScopeWords,nowMs)){
+                       static_cast<size_t>(n)-kOriginalCanonicalScopeWords-1u,
+                       queryStarted,budget)&&
+       inbox.Fresh(static_cast<uint64_t>(SDL_GetTicks()))){
         static std::atomic<bool> logged{false};
         bool prior=false;
         if(logged.compare_exchange_strong(prior,true,std::memory_order_acq_rel))
