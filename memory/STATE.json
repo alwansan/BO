@@ -1,4 +1,24 @@
 {
+  "work68ChatNamePeerLocalSkipContinuity": {
+    "date": "2026-12-06",
+    "base": "0dbd5a9b589056b2f26fd6e620dfdbb1a995cff8",
+    "validation": {
+      "success": 4,
+      "tls": 47638502444,
+      "tlsJob": 146047192954,
+      "android": 47638502387,
+      "preflight": 47638502414,
+      "udp": 47638502410,
+      "markers": [
+        "GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Clean body traversal status distinguishes explicit peer-local skips from terminal failure. Only completed peer names may follow a clean traversal, with unchanged exact source and lease checks. Terminal partial batch still prohibits labels.",
+    "test": "MOD_NAME_PEER_LOCAL_SKIP_CONTINUITY_PASS expected; staged bridge synthetic JNI/memory/deferred backend, no local run.",
+    "next": "Verify CI and marker; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNewEpisodePendingMotion": {
     "date": "2026-12-06",
     "base": "b7ce9d7ea5dff9b35c7713d92c9d32b347d3a05b",

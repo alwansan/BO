@@ -276,8 +276,10 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
                                     const gpu::State &target,
                                     const OriginalWorldCameraFrame &camera,
                                     const ModHumanPresentation &p,
-                                    Scope scope,uint32_t* completedPeers=nullptr) {
+                                    Scope scope,uint32_t* completedPeers=nullptr,
+                                    bool* finishedWithoutBatchFailure=nullptr) {
   if(completedPeers)*completedPeers=0;
+  if(finishedWithoutBatchFailure)*finishedWithoutBatchFailure=false;
   if (p.count < 1 || p.count > 3)
     return 0;
   constexpr std::array<uint32_t, 4> colors{0xffffc040u, 0xff40c0ffu,
@@ -287,7 +289,7 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
   for (uint32_t i = 0; i < p.count; i++) {
     const auto &b = p.bodies[order[i]];
     if (b.peer < 1 || b.peer > 4 || b.peer == p.self)
-      break;
+      return completed;
     // Do not turn a seed or a retained pose into a visible live player.
     // The full participant roster remains in p, independent of visibility.
     if (!(b.flags & kModHumanRecentOriginalPose))
@@ -302,7 +304,7 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
     ModPlaceholderDraw draw;
     const uint32_t color=ModHumanPadIntentColor(colors[b.peer - 1],b.flags&3);
     if (!PrepareModHumanMarkerDraw(target, camera, b, color, draw))
-      break;
+      return completed;
     const auto result=SubmitModPlaceholder(backend, io, draw, peerScope);
     // Rejected has no queued work from this lease. Only an explicit
     // peer-local scope rejection allows other peers to be attempted.
@@ -311,10 +313,14 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
         decision==ModHumanDrawScope::SkipPeer)
       continue;
     if (result!=ModPlaceholderSubmitResult::Completed)
-      break;
+      return completed;
     ++completed;
     if(completedPeers)*completedPeers|=1u<<(b.peer-1);
   }
+  // Only ordinary source omissions and explicit peer-local rejections
+  // can reach this point without completing every initially eligible body.
+  // A common-scope/geometry/upload/fence failure is never a clean batch.
+  if(finishedWithoutBatchFailure)*finishedWithoutBatchFailure=true;
   return completed;
 }
 } // namespace blackcoop

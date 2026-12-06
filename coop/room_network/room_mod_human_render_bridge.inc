@@ -65,22 +65,20 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
       return ModHumanDrawScope::Current;
     };
     uint32_t completedPeers=0;
+    bool bodyBatchFinished=false;
     const auto submitted=SubmitModHumanPresentation(*d3d::g_backend, upload, d3d::State(),
-                                                     camera, packet, scope,&completedPeers);
+                                                     camera, packet, scope,&completedPeers,
+                                                     &bodyBatchFinished);
     static uint32_t reportedEpisode=0;
     if(submitted&&reportedEpisode!=scene.episode){
       reportedEpisode=scene.episode;
       SendSafeWorldCodeToAndroid(2145);
     }
-    // Optional name batch only after every eligible body has completed.
-    // A partially failed body queue must not be followed by optional draws.
-    uint32_t wanted=0;
-    for(size_t i=0;i<packet.count&&i<packet.bodies.size();++i){
-      const auto& b=packet.bodies[i];
-      if(b.peer>=1&&b.peer<=4&&b.peer!=packet.self&&
-         (b.flags&kModHumanRecentOriginalPose))wanted|=1u<<(b.peer-1);
-    }
-    if(!wanted||completedPeers!=wanted)return;
+    // A harmless peer-local skip must not suppress names of the other
+    // completed bodies. Never proceed after a terminal body-batch failure,
+    // even if some earlier draws completed. Each label still revalidates
+    // its own exact source, camera and texture/vertex lease.
+    if(!bodyBatchFinished||!completedPeers)return;
     static ModNameVertexUploadKernel nameUpload(*d3d::g_backend);
     static bool nameQueueUncertain=false;
     if(nameQueueUncertain||!nameUpload.BackendIs(*d3d::g_backend))return;

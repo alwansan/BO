@@ -106,9 +106,10 @@ struct DeferredBackend : gpu::Backend {
     assert(f == draws+nameDraws && pending);
     const auto data = kernel::R32(queued.streams[0].vb + 4);
     if(queued.vs_handle==0x142){
-      assert(data==0x120000&&kernel::R32(queued.textures[0]+4)==0x180000);
+      const auto texture=kernel::R32(queued.textures[0]+4);
+      assert(data==0x120000&&(texture==0x180000||texture==0x1b0000||texture==0x1e0000));
       std::memcpy(completedNameVertices.data(),kernel::HostPtr(data),sizeof(completedNameVertices));
-      assert(kernel::G<uint8_t>(0x180000+64+2*4+3)==255);
+      assert(kernel::G<uint8_t>(texture+64+2*4+3)==255);
       pending=false;return;
     }
     std::memcpy(completedVertices.data(), kernel::HostPtr(data),
@@ -482,7 +483,7 @@ int main() {
   // The existing int-array fixture only accepted older lengths; replace
   // its copy callback for the schema3 two-human frame.
   table.GetIntArrayRegion=[](JNIEnv*,jintArray,jsize first,jsize n,jint* out){
-    assert(first==0&&n==length&&n==55);
+    assert(first==0&&n==length&&(n==55||n==133));
     std::copy_n(values.begin(),n,out);
   };
   assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
@@ -494,6 +495,7 @@ int main() {
   static bool badMask=false,copyError=false,missingName=false;
   static void (*afterReply)()=nullptr;
   static std::array<jint,133> requestInts{};
+  static uint32_t requestedPeers=0;
   table.GetMethodID=[](JNIEnv*,jclass,const char* name,const char* signature)->jmethodID{
     if(std::strcmp(name,"coopPollOriginalNameMaskFromGameThread")==0){
       assert(std::strcmp(signature,"([II)[B")==0);
@@ -505,18 +507,24 @@ int main() {
     return reinterpret_cast<jmethodID>(2);
   };
   table.NewIntArray=[](JNIEnv*,jsize n)->jintArray{
-    assert(n==55);return reinterpret_cast<jintArray>(7);
+    assert(n==length&&(n==55||n==133));return reinterpret_cast<jintArray>(7);
   };
   table.SetIntArrayRegion=[](JNIEnv*,jintArray array,jsize first,jsize n,const jint* in){
-    assert(array==reinterpret_cast<jintArray>(7)&&first==0&&n==55);
+    assert(array==reinterpret_cast<jintArray>(7)&&first==0&&n==length&&(n==55||n==133));
     std::copy_n(in,n,requestInts.begin());
   };
   table.CallObjectMethodV=[](JNIEnv*,jobject,jmethodID method,va_list args)->jobject{
     if(method==reinterpret_cast<jmethodID>(2))return reinterpret_cast<jobject>(3);
     assert(method==reinterpret_cast<jmethodID>(6));
     assert(va_arg(args,jobject)==reinterpret_cast<jobject>(7));
-    assert(va_arg(args,jint)==1);
-    assert(std::equal(requestInts.begin(),requestInts.begin()+55,values.begin()));
+    const auto peer=static_cast<uint32_t>(va_arg(args,jint));
+    ModHumanPresentation expectedMask,liveMask;
+    assert(DecodeModHumanPresentation(requestInts.data(),size_t(length),3,2,0,expectedMask));
+    assert(DecodeModHumanPresentation(values.data(),size_t(length),3,2,0,liveMask));
+    // The real cache accepts an advancing tick for an unchanged exact
+    // peer/name/ticket; the captured frame need not equal the newer roster poses.
+    assert(SameModNameSource(expectedMask,liveMask,peer));
+    requestedPeers|=1u<<(peer-1);
     ++requests;
     if(afterReply)afterReply();
     return reinterpret_cast<jobject>(8);
@@ -592,10 +600,46 @@ int main() {
   afterAllocation=[] {++values[4];};
   drawNamed();afterAllocation=nullptr;--values[4];
   assert(draws==23&&nameDraws==1&&requests==priorRequests);
+  // Three named in-frustum peers. Retirement of the first during upload
+  // must not hide the two other names. Use the same exact staged bridge,
+  // with normal captured-frame name requests and later live values.
+  const auto singleValues=values;
+  values={3,3,2,0,3,-1,0,-123,15,2,9,3,-1,1,2,-3,
+          1,-30,-185,50,0,4,3,0,-185,50,0,4,4,30,-185,50,0,4};
+  length=133;
+  values[34]=1;values[35]='A';
+  values[67]=2;values[68]=0xd8;values[69]=0xb9;
+  values[100]=1;values[101]='C';
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+  const auto beforePartialBodies=draws,beforePartialNames=nameDraws;
+  const auto beforePartialRequests=requests;
+  requestedPeers=0;
+  afterAllocation=[] {if(values[21]){++values[10];values[21]=0;}};
+  drawNamed();afterAllocation=nullptr;
+  assert(draws==beforePartialBodies+2&&nameDraws==beforePartialNames+2&&
+         requests==beforePartialRequests+2&&requestedPeers==((1u<<2)|(1u<<3))&&!pending);
+  // A terminal batch failure AFTER one completed body still blocks every
+  // optional label. Revocation during the second allocation changes ticket.
+  ++values[10];values[21]=4;
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+  const auto beforeFailedBodies=draws,beforeFailedNames=nameDraws;
+  const auto beforeFailedRequests=requests;
+  static unsigned partialAttempt=0;
+  afterAllocation=[] {if(++partialAttempt==2)++values[4];};
+  drawNamed();afterAllocation=nullptr;
+  assert(draws==beforeFailedBodies+1&&nameDraws==beforeFailedNames&&
+         requests==beforeFailedRequests&&!pending);
+  std::cout<<"MOD_NAME_PEER_LOCAL_SKIP_CONTINUITY_PASS only completed peers labeled after safe skip; terminal partial batch suppresses all labels; synthetic only\n";
+  // Restore the single-peer fixture for the uncertain name-fence test.
+  values=singleValues;length=55;
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
   // Failed name fence permanently isolates optional queue; uncertain
   // vertices are not freed. The fake backend is not recovered/reused.
+  const auto beforeFenceBodies=draws,beforeFenceNames=nameDraws;
+  const auto beforeFenceAlloc=nameAllocations,beforeFenceFree=nameFrees;
   nameFenceFailure=true;drawNamed();
-  assert(draws==24&&nameDraws==2&&nameAllocations==4&&nameFrees==3&&pending);
+  assert(draws==beforeFenceBodies+1&&nameDraws==beforeFenceNames+1&&
+         nameAllocations==beforeFenceAlloc+1&&nameFrees==beforeFenceFree&&pending);
   std::cout<<"MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS completed body first, detached label, stale/camera/empty rejection, quarantined name fence; synthetic only\n";
 
 

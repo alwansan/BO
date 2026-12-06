@@ -327,7 +327,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('ModHumanPadTintStillCurrent(packet, livePacket, peer)',sdkdraw)
             presentation=(root/'src/coop/room_mod_human_presentation.hpp').read_text(encoding='utf-8')
             self.assertIn('ModHumanPadIntentColor(colors[b.peer - 1],b.flags&3)',presentation)
-            self.assertIn('completedPeers!=wanted',sdkdraw)
+            self.assertIn('if(!bodyBatchFinished||!completedPeers)return;',sdkdraw)
+            self.assertIn('&bodyBatchFinished);',sdkdraw)
+            self.assertIn('if(finishedWithoutBatchFailure)*finishedWithoutBatchFailure=false;',presentation)
+            self.assertIn('if(finishedWithoutBatchFailure)*finishedWithoutBatchFailure=true;',presentation)
             self.assertIn('SameModNameSource(packet,livePacket,b.peer)',sdkdraw)
             self.assertIn('SubmitModNameQuad(*d3d::g_backend,nameUpload,quad,textureHeader,nameScope)',sdkdraw)
             init=sdkdraw.split('void EnsureBackend(uint32_t w, uint32_t h) {',1)[1].split('\n}',1)[0]

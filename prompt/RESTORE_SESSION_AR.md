@@ -1,3 +1,13 @@
+## Chat Work68 — استمرار أسماء اللاعبين الآخرين عند تخطي علامة لاعب واحد، 2026-12-06
+
+على `0dbd5a9b589056b2f26fd6e620dfdbb1a995cff8` CI 4/4: TLS47638502444/job146047192954 أثبت GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47638502387 وpreflight47638502414 وUDP47638502410 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة: room_mod_human_presentation.hpp:277–319 يسمح بتخطي peer-local مؤهل صراحة عند فقدان recent pose أو تغير tint، ويكمل بقية الأجسام. لكن room_mod_human_render_bridge.inc:76–83 يشترط completedPeers==wanted للدفعة الكاملة، فيسقط أسماء الأجسام المكتملة أيضًا. التغيير: output bool مستقل finishedWithoutBatchFailure يبدأ false ويصبح true فقط عند إكمال traversal دون terminal failure؛ تخطي آمن أو غياب recent pose لا يعد فشلاً عامًا. اسم كل peer مرسوم ومكتمل فقط عند clean traversal وcompleted mask، مع نفس revalidation للهوية/الاسم/الكاميرا/المشهد/الهدف والـtexture/vertex lease. أي invalid geometry أو common scope أو فشل allocate/upload/fence يبقي false حتى لو اكتمل جسم سابق. لا تغيير ترتيب/هندسة/ألوان/texture cache أو آلية fence أو محرك/actor/AI/READY. لا عطل حي مقاس.
+
+اختبار staged bridge الحقيقي بذاكرة/JNI/backend مؤجل اصطناعي: ثلاثة أسماء in-frustum، فقدان صلاحية peer1 خلال allocation، peer3/4 يكملان مع طلبين اسميين مطابقين بلا طلب للمتقاعد؛ ثم فشل common ticket أثناء تخصيص الجسم الثاني بعد اكتمال الأول يمنع كل الأسماء. يحافظ على اختبار name fence quarantine الموجود. MOD_NAME_PEER_LOCAL_SKIP_CONTINUITY_PASS متوقع؛ فحص staging يؤكد الحارس الجديد. لم يشغل محليًا، لا مسار خاص أو أصول/مفاتيح أو مختبر. هذا لا يثبت رسم الاسم أو جسم أصلي على هاتف حقيقي؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إلغاء عينات الحركة المنتظرة عند رصد حلقة ضيف جديدة، 2026-12-06
 
 على `b7ce9d7ea5dff9b35c7713d92c9d32b347d3a05b` CI 4/4: TLS47637572076/job146044185489 أثبت GUEST_OBSERVED_STAGE_MISMATCH_TLS_PASS؛ Android47637572085/job146044185502 أثبت GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS وINSTRUMENTATION_CODE:-1؛ preflight47637572136 وUDP47637572121 ناجحة. لا إعادة يدوية.
