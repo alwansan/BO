@@ -25,7 +25,17 @@ COMPONENT=PACKAGE+"/.ArmInstanceProbe"
 FLAGS=("identityVerified","libraryLoaded","javaCallerRetained")
 FIELDS=set(FLAGS)|{"outcome","native","trace","lastCompletedPhase","nativeDiagnostic"}
 MAX_CHECK_SITE=53
-DIAGNOSTIC_FIELDS={"lastCompletedPhase","failedCheck","attributeIndex","attributeProperty"}
+DIVISOR_FIELDS=("divisorExpectedCategory","divisorNativeCategory","divisorNativeErrorCategory",
+                "divisorJavaStatus","divisorJavaCategory","divisorJavaErrorCategory")
+DIAGNOSTIC_FIELDS={"lastCompletedPhase","failedCheck","attributeIndex","attributeProperty"}|set(DIVISOR_FIELDS)
+def divisor_diagnostic_valid(d):
+    if not all(n.integer(d[k],0,8) for k in DIVISOR_FIELDS):return False
+    expected,actual,error,status,java_value,java_error=(d[k] for k in DIVISOR_FIELDS)
+    if expected==0:return not any((actual,error,status,java_value,java_error)) and d["attributeProperty"]!=7
+    return (d["attributeProperty"]==7 and d["failedCheck"] in (3,7) and 2<=expected<=4
+        and 1<=actual<=5 and 1<=error<=5 and 1<=status<=8
+        and (expected!=actual if d["failedCheck"]==7 else expected==actual and error!=1)
+        and ((1<=java_value<=5 and 1<=java_error<=5) if status==4 else java_value==java_error==0))
 NATIVE=("machine","pointerBytes","uidMatches","pidMatches","tidMatches","displayInitialized","apiBound","rgbaPbufferConfigVerified","pbufferCreated","pbufferDimensionsVerified","contextCreated","clientVersionAdmitted","currentBindingVerified","glMajorAdmitted","compiledShaders","linkedProgram","targetTextureCreated","framebufferComplete","vertexArrayCreated","initialAttributeStateVerified","vertexBuffersCreated","positionBytesUploaded","instanceOffsetBytesUploaded","instanceColorBytesUploaded","attributeSetups","initialDivisorSetups","divisorChanges","attributeCaptureChecks","globalArrayBufferZeroChecks","divisor2Draws","divisor1Draws","zeroInstanceDraws","instancedDrawCommands","instancesRequested","readbacks","firstMatches","firstHash","secondMatches","secondHash","zeroMatches","zeroHash","returnMatches","returnHash","totalByteComparisons","divisorChangeChangedBytes","divisorChangeUnchangedBytes","returnBytesIdentical","glObjectsDeleted","glErrorsAbsent","bindingReleased","contextDestroyed","surfaceDestroyed","displayTerminated","callerRetained","eventCount")
 EXPECTED=[183,8,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,3,32,32,64,3,3,2,12,4,2,1,1,4,12,4,256,1360160389,256,1336155205,256,2464626629,256,1360160389,1024,96,160,256,9,1,1,1,1,1,1,41]
 TRACE=list(range(1,42))
@@ -43,6 +53,7 @@ def validate(r):
              and n.integer(diag["failedCheck"],1,MAX_CHECK_SITE)
              and n.integer(diag["attributeIndex"],0,3) and n.integer(diag["attributeProperty"],0,8)
              and ((diag["attributeIndex"]==3)==(diag["attributeProperty"]==0))
+             and divisor_diagnostic_valid(diag)
              and r["outcome"]=="incomplete" and not native and not tr
              and all(r[k] is True for k in FLAGS),"native_diagnostic_shape")
     return r
@@ -176,7 +187,7 @@ def self_test():
     assert diagnostic_consistent(good,complete_status)
     stopped=classify_instrumentation(checkpoint_output(range(23))+"INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nINSTRUMENTATION_CODE: 0\n")
     assert stopped["lastNativePhase"]==19 and stopped["checkpointCount"]==23 and stopped["processCrashMarkerObserved"] and stopped["reportMarkerCategory"]=="none"
-    failed=deepcopy(partial);failed.update(lastCompletedPhase=19,nativeDiagnostic={"lastCompletedPhase":19,"failedCheck":7,"attributeIndex":2,"attributeProperty":6})
+    failed=deepcopy(partial);failed.update(lastCompletedPhase=19,nativeDiagnostic={"lastCompletedPhase":19,"failedCheck":7,"attributeIndex":2,"attributeProperty":6,**dict.fromkeys(DIVISOR_FIELDS,0)})
     app,code=parse_result(output(failed,0))
     assert not full_pass(app,code) and diagnostic_consistent(app,stopped)
     for seq in ([1],[0,2],[0,0],[0,1,45],list(range(46))):
@@ -206,13 +217,35 @@ def self_test():
         try:app,code=parse_result(output(x))
         except w.Blocked:rejected+=1
         else:assert not full_pass(app,code);rejected+=1
+    divisor=deepcopy(failed)
+    divisor["nativeDiagnostic"].update(attributeIndex=1,attributeProperty=7,failedCheck=7,
+        divisorExpectedCategory=3,divisorNativeCategory=2,divisorNativeErrorCategory=1,
+        divisorJavaStatus=4,divisorJavaCategory=3,divisorJavaErrorCategory=1)
+    assert not full_pass(*parse_result(output(divisor,0)))
+    for key,value in (("divisorExpectedCategory",0),("divisorExpectedCategory",2),("divisorNativeCategory",3),
+                      ("divisorNativeErrorCategory",0),("divisorJavaStatus",0),("divisorJavaStatus",2),
+                      ("divisorJavaCategory",0),("divisorJavaErrorCategory",6),("attributeProperty",6),("failedCheck",4)):
+        x=deepcopy(divisor);x["nativeDiagnostic"][key]=value
+        try:parse_result(output(x,0))
+        except w.Blocked:rejected+=1
+        else:raise AssertionError("invalid divisor diagnostic accepted")
+    for status in (1,2,3,5,6,7,8):
+        x=deepcopy(divisor);x["nativeDiagnostic"].update(divisorJavaStatus=status,divisorJavaCategory=0,divisorJavaErrorCategory=0)
+        assert not full_pass(*parse_result(output(x,0)))
+    x=deepcopy(divisor);x["nativeDiagnostic"].update(failedCheck=3,divisorNativeCategory=3,divisorNativeErrorCategory=2)
+    assert not full_pass(*parse_result(output(x,0)))
+    for key,value in (("divisorNativeErrorCategory",1),("divisorNativeCategory",2)):
+        changed=deepcopy(x);changed["nativeDiagnostic"][key]=value
+        try:parse_result(output(changed,0))
+        except w.Blocked:rejected+=1
+        else:raise AssertionError("invalid query error diagnostic accepted")
     # Every original assertion has exactly one stable ID in this revision.
     check_ids=[int(x) for x in re.findall(r"\brequire_check\((\d+),",source)]
     assert check_ids==list(range(1,MAX_CHECK_SITE+1))
     print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,
         "arm64MachineAndCallerTidRequired":True,"x86GuestAndBridgeAdvertisementRequired":True,"arm64PackageSelectionRequired":True,
         "pbufferAndCurrentContextRequired":True,"es3FramebufferAndProgramRequired":True,"divisorTransitionsAndExactFourReadbacksRequired":True,
-        "instanceBufferAndContextRetirementRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True,"partialNotPromoted":True}))
+        "instanceBufferAndContextRetirementRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True,"boundedDivisorComparisonVerified":True,"javaComparisonCannotOverrideNativeFailure":True,"partialNotPromoted":True}))
 
 def build_apk(sdk,root):
     root.mkdir()
@@ -270,7 +303,7 @@ def probe(path):
             "nativeWindowPresentationVerified":False,"physicalGpuVerified":False,"crossContextSharingVerified":False,"arbitraryVertexFormatsVerified":False,"indexedInstancingVerified":False,"indirectInstancingVerified":False,"instancePerformanceVerified":False,"generalEs3CompatibilityVerified":False,
             "gameInstancePathTested":False,"rawGlNamesRetained":False,"rawPixelBytesRetained":False,
             "appResultObserved":False,"probeCompleted":False,"translationAdvertisementVerified":False,
-            "instrumentationDiagnosticEnabled":True,"rawInstrumentationOutputRetained":False,
+            "instrumentationDiagnosticEnabled":True,"divisorComparisonDiagnosticEnabled":True,"rawInstrumentationOutputRetained":False,
             "arm64InstallAttempted":False,"installedArm64AbiSelected":False,"translatedArm64NativeInstanceVerified":False,
             "nativeArmGuestBootVerified":False,"translationPerformanceVerified":False,"rawProcessIdsRetained":False,
             "libpulseRepair":{"attempted":False,"installAttempted":False,"verified":False}}

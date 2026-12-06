@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "scope": "Batch 71b bounded observation categories; never full acceptance on failed native query",
+  "divisorCategories": {
+    "0": "not_observed",
+    "1": "initial_sentinel_minus_one",
+    "2": "zero",
+    "3": "one",
+    "4": "two",
+    "5": "other"
+  },
+  "errorCategories": {
+    "0": "not_observed",
+    "1": "no_error",
+    "2": "invalid_enum",
+    "3": "invalid_value",
+    "4": "invalid_operation",
+    "5": "other"
+  },
+  "javaStatus": {
+    "0": "not_applicable",
+    "1": "native_binding_guard_before_failed",
+    "2": "java_identity_or_binding_guard_failed",
+    "3": "java_prequery_error",
+    "4": "java_query_observed_with_binding_guards",
+    "5": "java_binding_guard_after_failed",
+    "6": "java_exception",
+    "7": "jni_exception_or_invalid_callback_result",
+    "8": "native_binding_guard_after_failed"
+  },
+  "qualification": "Same owned Java caller/TID, current non-null Java EGL bindings retained, matching current VAO/program names in memory, original native EGL/GL bindings before/after. Not cross-ABI EGL handle equivalence or proof of GPU state. Original native failure remains failure even if Java matches."
+}

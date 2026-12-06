@@ -24,8 +24,11 @@ typedef struct {
     jmp_buf escape;
     JNIEnv *env;
     jobject self;
-    jmethodID callback;
+    jmethodID callback,compareCallback;
+    EGLDisplay display;EGLContext context;EGLSurface surface;
+    GLuint vao,program;
     int lastPhase,failedCheck,attributeIndex,attributeProperty;
+    int expectedDivisor,nativeDivisor,nativeQueryError,javaStatus,javaDivisor,javaQueryError;
 } Diagnostic;
 static _Thread_local Diagnostic diagnostic;
 static void fail_check(int site){
@@ -51,11 +54,40 @@ static int property_code(GLenum name){
         default:return 0;
     }
 }
+/* Zero is not-observed; never retain arbitrary values or GL/EGL handles. */
+static int divisor_category(GLint v){return v==-1?1:v==0?2:v==1?3:v==2?4:5;}
+static int error_category(GLenum e){return e==GL_NO_ERROR?1:e==GL_INVALID_ENUM?2:e==GL_INVALID_VALUE?3:e==GL_INVALID_OPERATION?4:5;}
+static int comparison_binding(void){
+    if(diagnostic.display==EGL_NO_DISPLAY||diagnostic.context==EGL_NO_CONTEXT||
+       diagnostic.surface==EGL_NO_SURFACE||diagnostic.vao==0||diagnostic.program==0)return 0;
+    if(eglGetCurrentDisplay()!=diagnostic.display||eglGetCurrentContext()!=diagnostic.context||
+       eglGetCurrentSurface(EGL_DRAW)!=diagnostic.surface||eglGetCurrentSurface(EGL_READ)!=diagnostic.surface)return 0;
+    if(eglGetError()!=EGL_SUCCESS)return 0;
+    GLint vao=-1,program=-1;
+    glGetIntegerv(GL_VERTEX_ARRAY_BINDING,&vao);glGetIntegerv(GL_CURRENT_PROGRAM,&program);
+    GLenum e=glGetError();return e==GL_NO_ERROR&&(GLuint)vao==diagnostic.vao&&(GLuint)program==diagnostic.program;
+}
+static void compare_failed_divisor(GLuint index,GLint expected,GLint actual,GLenum error){
+    diagnostic.expectedDivisor=divisor_category(expected);diagnostic.nativeDivisor=divisor_category(actual);
+    diagnostic.nativeQueryError=error_category(error);
+    if(!comparison_binding()){diagnostic.javaStatus=1;return;}
+    JNIEnv *env=diagnostic.env;
+    jint packed=(*env)->CallIntMethod(env,diagnostic.self,diagnostic.compareCallback,(jint)index,(jint)diagnostic.vao,(jint)diagnostic.program);
+    if((*env)->ExceptionCheck(env)){(*env)->ExceptionClear(env);diagnostic.javaStatus=7;return;}
+    if(!comparison_binding()){diagnostic.javaStatus=8;return;}
+    if(packed<0||packed>699){diagnostic.javaStatus=7;return;}
+    int status=packed/100,value=(packed/10)%10,queryError=packed%10;
+    if(status<2||status>6||(status==4?(value<1||value>5||queryError<1||queryError>5):(value!=0||queryError!=0))){
+        diagnostic.javaStatus=7;return;
+    }
+    diagnostic.javaStatus=status;diagnostic.javaDivisor=value;diagnostic.javaQueryError=queryError;
+}
 static jlongArray diagnostic_result(JNIEnv *env){
     if((*env)->ExceptionCheck(env))return NULL;
-    const jlong values[4]={diagnostic.lastPhase,diagnostic.failedCheck,diagnostic.attributeIndex,diagnostic.attributeProperty};
-    jlongArray result=(*env)->NewLongArray(env,4);
-    if(result!=NULL)(*env)->SetLongArrayRegion(env,result,0,4,values);
+    const jlong values[10]={diagnostic.lastPhase,diagnostic.failedCheck,diagnostic.attributeIndex,diagnostic.attributeProperty,
+        diagnostic.expectedDivisor,diagnostic.nativeDivisor,diagnostic.nativeQueryError,diagnostic.javaStatus,diagnostic.javaDivisor,diagnostic.javaQueryError};
+    jlongArray result=(*env)->NewLongArray(env,10);
+    if(result!=NULL)(*env)->SetLongArrayRegion(env,result,0,10,values);
     return result;
 }
 static void mark(State *s,int e){require_check(1,s->events<TRACE_SIZE);s->v[F_FIELD_COUNT+s->events++]=e;checkpoint(e);}
@@ -72,7 +104,15 @@ static GLuint shader(State *s,GLenum type,const GLchar *source){
 static GLint get_int(GLenum name){GLint v=-1;glGetIntegerv(name,&v);gl_ok();return v;}
 static void attrib(GLuint index,GLenum name,GLint expected){
     diagnostic.attributeIndex=(int)index;diagnostic.attributeProperty=property_code(name);
-    GLint v=-1;glGetVertexAttribiv(index,name,&v);require_check(7,v==expected);gl_ok();
+    GLint v=-1;glGetVertexAttribiv(index,name,&v);
+    GLenum queryError=GL_NO_ERROR;
+    if(name==GL_VERTEX_ATTRIB_ARRAY_DIVISOR){
+        queryError=glGetError();
+        if(v!=expected||queryError!=GL_NO_ERROR)compare_failed_divisor(index,expected,v,queryError);
+    }
+    require_check(7,v==expected);
+    if(name==GL_VERTEX_ATTRIB_ARRAY_DIVISOR){if(queryError!=GL_NO_ERROR)fail_check(3);}
+    else gl_ok();
     diagnostic.attributeIndex=3;diagnostic.attributeProperty=0;
 }
 static void setup(State *s,GLuint buffer,GLuint index,GLint size,const GLfloat *data,GLsizeiptr bytes,int field){
@@ -144,7 +184,7 @@ static jlongArray execute(JNIEnv *env,jint uid,jint pid,jint tid){
     egl_ok();s.v[F_CLIENT_VERSION_ADMITTED]=1;mark(&s,6);
     require_check(27,eglMakeCurrent(d,surface,surface,ctx)==EGL_TRUE);
     require_check(28,eglGetCurrentContext()==ctx&&eglGetCurrentDisplay()==d&&eglGetCurrentSurface(EGL_DRAW)==surface&&eglGetCurrentSurface(EGL_READ)==surface);
-    egl_ok();gl_ok();s.v[F_CURRENT_BINDING_VERIFIED]=1;mark(&s,7);
+    egl_ok();gl_ok();diagnostic.display=d;diagnostic.context=ctx;diagnostic.surface=surface;s.v[F_CURRENT_BINDING_VERIFIED]=1;mark(&s,7);
     GLint glMajor=0;glGetIntegerv(GL_MAJOR_VERSION,&glMajor);
     const GLubyte *versionString=glGetString(GL_VERSION);
     require_check(29,glMajor==3&&versionString!=NULL&&strncmp((const char *)versionString,"OpenGL ES 3.",12)==0);
@@ -155,7 +195,7 @@ static jlongArray execute(JNIEnv *env,jint uid,jint pid,jint tid){
     GLuint program=glCreateProgram();require_check(30,program!=0);glAttachShader(program,vert);glAttachShader(program,frag);glLinkProgram(program);
     GLint linked=0;glGetProgramiv(program,GL_LINK_STATUS,&linked);
     require_check(31,linked==GL_TRUE&&glIsProgram(program)&&glGetAttribLocation(program,"aPos")==0&&glGetAttribLocation(program,"aOffset")==1&&glGetAttribLocation(program,"aColor")==2);
-    glUseProgram(program);gl_ok();s.v[F_LINKED_PROGRAM]=1;mark(&s,10);
+    glUseProgram(program);gl_ok();diagnostic.program=program;s.v[F_LINKED_PROGRAM]=1;mark(&s,10);
     GLuint texture=0,fbo=0;glGenTextures(1,&texture);require_check(32,texture!=0);glBindTexture(GL_TEXTURE_2D,texture);
     glTexStorage2D(GL_TEXTURE_2D,1,GL_RGBA8,SIDE,SIDE);require_check(33,glIsTexture(texture));gl_ok();s.v[F_TARGET_TEXTURE_CREATED]=1;mark(&s,11);
     glGenFramebuffers(1,&fbo);require_check(34,fbo!=0);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
@@ -163,7 +203,7 @@ static jlongArray execute(JNIEnv *env,jint uid,jint pid,jint tid){
     const GLenum color=GL_COLOR_ATTACHMENT0;glDrawBuffers(1,&color);glReadBuffer(color);
     require_check(35,glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE&&glIsFramebuffer(fbo));gl_ok();s.v[F_FRAMEBUFFER_COMPLETE]=1;mark(&s,12);
     require_check(36,get_int(GL_MAX_VERTEX_ATTRIBS)>=3);
-    GLuint vao=0,buffers[3]={0};glGenVertexArrays(1,&vao);require_check(37,vao!=0);glBindVertexArray(vao);require_check(38,glIsVertexArray(vao));
+    GLuint vao=0,buffers[3]={0};glGenVertexArrays(1,&vao);require_check(37,vao!=0);glBindVertexArray(vao);require_check(38,glIsVertexArray(vao));diagnostic.vao=vao;
     for(GLuint i=0;i<3;i++){attrib(i,GL_VERTEX_ATTRIB_ARRAY_ENABLED,GL_FALSE);attrib(i,GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING,0);attrib(i,GL_VERTEX_ATTRIB_ARRAY_DIVISOR,0);}
     require_check(39,get_int(GL_ELEMENT_ARRAY_BUFFER_BINDING)==0);gl_ok();s.v[F_VERTEX_ARRAY_CREATED]=1;s.v[F_INITIAL_ATTRIBUTE_STATE_VERIFIED]=1;mark(&s,13);
     glGenBuffers(3,buffers);for(int i=0;i<3;i++){require_check(40,buffers[i]!=0);for(int j=0;j<i;j++)require_check(41,buffers[i]!=buffers[j]);}
@@ -220,11 +260,17 @@ static jlongArray execute(JNIEnv *env,jint uid,jint pid,jint tid){
 JNIEXPORT jlongArray JNICALL Java_org_blacklab_arminstanceprobe_ArmInstanceProbe_observe(JNIEnv *env,jobject self,jint uid,jint pid,jint tid){
     diagnostic.env=env;diagnostic.self=self;diagnostic.lastPhase=-1;diagnostic.failedCheck=0;
     diagnostic.attributeIndex=3;diagnostic.attributeProperty=0;
+    diagnostic.expectedDivisor=0;diagnostic.nativeDivisor=0;diagnostic.nativeQueryError=0;
+    diagnostic.javaStatus=0;diagnostic.javaDivisor=0;diagnostic.javaQueryError=0;
+    diagnostic.display=EGL_NO_DISPLAY;diagnostic.context=EGL_NO_CONTEXT;diagnostic.surface=EGL_NO_SURFACE;
+    diagnostic.vao=0;diagnostic.program=0;
     jclass cls=(*env)->GetObjectClass(env,self);
     if(cls==NULL)return NULL;
     diagnostic.callback=(*env)->GetMethodID(env,cls,"nativeCheckpoint","(I)V");
+    if(diagnostic.callback==NULL){(*env)->DeleteLocalRef(env,cls);return NULL;}
+    diagnostic.compareCallback=(*env)->GetMethodID(env,cls,"compareDivisor","(III)I");
     (*env)->DeleteLocalRef(env,cls);
-    if(diagnostic.callback==NULL)return NULL;
+    if(diagnostic.compareCallback==NULL)return NULL;
     if(setjmp(diagnostic.escape)!=0)return diagnostic_result(env);
     checkpoint(0);
     return execute(env,uid,pid,tid);
