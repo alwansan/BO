@@ -3038,4 +3038,63 @@ function checkNativeFileMappingArchiveNegatives(r,prior){
 const nativeFileMappingRecord=JSON.parse(readFileSync(new URL("./evidence/47611596961.json",import.meta.url),"utf8"));
 const nativeFileMappingArchive=verifyNativeFileMappingArchive(nativeFileMappingRecord,nativeLoaderRecord);
 const nativeFileMappingNegatives=checkNativeFileMappingArchiveNegatives(nativeFileMappingRecord,nativeLoaderRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives},eglDepthCompleteArchive:{...eglDepthCompleteArchive,negativeControlsRejected:eglDepthCompleteNegatives},jniBufferArchive:{...jniBufferArchive,negativeControlsRejected:jniBufferNegatives},binderReconnectArchive:{...binderReconnectArchive,negativeControlsRejected:binderReconnectNegatives},hardwareBufferArchive:{...hardwareBufferArchive,negativeControlsRejected:hardwareBufferNegatives},hardwareTransferArchive:{...hardwareTransferArchive,negativeControlsRejected:hardwareTransferNegatives},nativeLooperArchive:{...nativeLooperArchive,negativeControlsRejected:nativeLooperNegatives},nativeLoaderArchive:{...nativeLoaderArchive,negativeControlsRejected:nativeLoaderNegatives},nativeFileMappingArchive:{...nativeFileMappingArchive,negativeControlsRejected:nativeFileMappingNegatives}},null,2));
+
+// Batch 43: exact observed monotonic timer descriptor cancellation and rearm.
+function verifyNativeTimerFdArchive(r,prior){
+  const assert=(ok,msg)=>{if(!ok)throw Error("NATIVE TIMERFD: "+msg)};
+  const equal=(x,y,p)=>{
+    if(x===null||y===null||typeof x!=="object"||typeof y!=="object"){assert(x===y,p);return}
+    assert(Array.isArray(x)===Array.isArray(y),p);
+    const xk=Object.keys(x).sort(),yk=Object.keys(y).sort();
+    assert(JSON.stringify(xk)===JSON.stringify(yk),p+" keys");
+    for(const k of yk)equal(x[k],y[k],p+"."+k);
+  };
+  const fields=(ks,v)=>Object.fromEntries(ks.split(" ").map(k=>[k,v]));
+  const sourceRevision="03480ba7578e2205e1f9f5858a8986e7e848785c",run=47612392855;
+  const envKeys=["libpulseRepair","emulatorProvisionExitCode","runtimeDiagnostic","emulatorVersion","accelerationUsable","publicSdkInventory","ndkInventory","guestIdentity"];
+  assert(prior.run===47611596961&&prior.aggregate.guestIdentity.abi==="x86_64","reference archive");
+  const env=Object.fromEntries(envKeys.map(k=>[k,prior.aggregate[k]]));
+  const native={machine:62,pointerBytes:8,uidMatches:1,pidMatches:1,timerCreated:1,fdFlags:1,initialIdle:1,initialDisarmed:1,arms:4,disarms:2,pendingBeforeCancel:1,remainingOnCancel:1,afterPendingCancelIdle:1,afterPendingCancelDisarmed:1,firstReady:1,firstCount:1,firstDrained:1,firstDisarmed:1,unreadReady:1,unreadDisarmed:1,afterUnreadCancelIdle:1,afterUnreadCancelDisarmed:1,absoluteArm:1,finalReady:1,finalCount:1,finalDrained:1,finalDisarmed:1,fdClosed:1,callerRetained:1,eventCount:19};
+  const trace=Array.from({length:19},(_,i)=>i+1);
+  const expected={run,job:145964774331,sourceRevision,aggregate:{schema:1,evidenceKind:"owned_single_x86_64_app_native_timerfd",run:String(run),sourceRevision,
+    ...fields("gameApkBuilt gameApkInstalled privateAssetsUsed externalProbeTargets sharedGameplayVerified physicalPhonePairVerified nativeArm64Verified vulkanPresentationVerified physicalDisplayVerified screenshotsRetained concurrentTimerAccessVerified periodicTimerCoalescingVerified schedulerPerformanceVerified gameTimerLoopTested rawThreadIdsRetained rawDescriptorsRetained",false),
+    ...fields("syntheticApkBuilt syntheticApkInstalled nativeTimerfdPendingCancellationVerified nativeTimerfdUnreadCancellationVerified nativeTimerfdFreshOneShotVerified appResultObserved probeCompleted",true),
+    ...env,
+    packageIdentity:{elfMachine:62,elfClassBits:64,elfType:3,nativeLibraryEntries:1,librarySha256:"5d00785aa8bf41a820f7419308dfa9a84b8325742d3af3c67c7c4433cd0b9285",apkSha256:"37fb23fa238bbd3e590121f0dbc48533cb2eb6d4bc41520cab5f2b10f29f29af"},
+    application:{outcome:"pass",identityVerified:true,libraryLoaded:true,javaCallerRetained:true,native,trace},
+    instrumentationResultCode:-1,outcome:"native_timerfd_pending_and_unread_cancel_fresh_one_shot_verified"},
+    oracleSelfTest:{negativeControlsRejected:107,...fields("oracleSelfTestPassed pendingCancellationRequired unreadReadinessCancellationRequired exactOneShotCountsRequired absoluteRearmRequired disarmAndCloseRequired partialNotPromoted",true)},
+    inventorySelfTest:{...fields("inventoryOraclePassed noBundledRetry incompletePackageRejected missingPackageFailureStops initialDataLayoutOraclePassed missingOrAmbiguousDataRejected",true),rawSdkOutputRetained:false}};
+  equal(r,expected,"record");
+  const v=r.aggregate.application.native;
+  const readiness=v.firstReady+v.unreadReady+v.finalReady,readCounts=v.firstCount+v.finalCount,idleChecks=v.initialIdle+v.pendingBeforeCancel+v.afterPendingCancelIdle+v.firstDrained+v.afterUnreadCancelIdle+v.finalDrained;
+  assert(v.arms===v.disarms+readCounts&&readiness===readCounts+v.unreadReady&&idleChecks===6&&v.eventCount===r.aggregate.application.trace.length,"timer lifecycle accounting");
+  return {archivedRecordsChecked:1,run,elfMachine:62,arms:v.arms,explicitDisarms:v.disarms,readinessNotifications:readiness,exactCounterReads:2,readCounts:[v.firstCount,v.finalCount],unreadReadinessCleared:v.unreadReady,idleChecks,observedEvents:v.eventCount,pendingCancellationVerified:true,unreadCancellationVerified:true,absoluteRearmVerified:true,fdClosed:true,concurrentTimerAccessVerified:false,periodicTimerCoalescingVerified:false,schedulerPerformanceVerified:false,gameTimerLoopTested:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkNativeTimerFdArchiveNegatives(r,prior){
+  let rejected=0;
+  const clone=x=>JSON.parse(JSON.stringify(x));
+  const at=(x,path)=>path.reduce((v,k)=>v[k],x);
+  const trial=(path,mutate)=>{const copy=clone(r);mutate(at(copy,path));let err;try{verifyNativeTimerFdArchive(copy,prior)}catch(e){err=e}if(!err?.message.startsWith("NATIVE TIMERFD: "))throw Error("mutation not rejected at "+path.join("."));rejected++};
+  const walk=(v,path)=>{
+    if(v===null||typeof v!=="object")return;
+    if(Array.isArray(v)){
+      trial(path,a=>a.push(null));
+      for(let i=0;i<v.length;i++){trial(path,a=>a.splice(i,1));if(i+1<v.length&&JSON.stringify(v[i])!==JSON.stringify(v[i+1]))trial(path,a=>{[a[i],a[i+1]]=[a[i+1],a[i]]});}
+    }else{
+      trial(path,a=>a.unexpectedRawField=1);
+      for(const k of Object.keys(v))trial(path,a=>delete a[k]);
+    }
+    for(const [k,x] of Object.entries(v)){
+      if(x!==null&&typeof x==="object")walk(x,[...path,k]);
+      else trial(path,a=>{a[k]=x===null?0:typeof x==="boolean"?!x:typeof x==="number"?x+1:x+"-mutated"});
+    }
+  };
+  walk(r,[]);return rejected;
+}
+
+const nativeTimerFdRecord=JSON.parse(readFileSync(new URL("./evidence/47612392855.json",import.meta.url),"utf8"));
+const nativeTimerFdArchive=verifyNativeTimerFdArchive(nativeTimerFdRecord,nativeFileMappingRecord);
+const nativeTimerFdNegatives=checkNativeTimerFdArchiveNegatives(nativeTimerFdRecord,nativeFileMappingRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives},eglDepthCompleteArchive:{...eglDepthCompleteArchive,negativeControlsRejected:eglDepthCompleteNegatives},jniBufferArchive:{...jniBufferArchive,negativeControlsRejected:jniBufferNegatives},binderReconnectArchive:{...binderReconnectArchive,negativeControlsRejected:binderReconnectNegatives},hardwareBufferArchive:{...hardwareBufferArchive,negativeControlsRejected:hardwareBufferNegatives},hardwareTransferArchive:{...hardwareTransferArchive,negativeControlsRejected:hardwareTransferNegatives},nativeLooperArchive:{...nativeLooperArchive,negativeControlsRejected:nativeLooperNegatives},nativeLoaderArchive:{...nativeLoaderArchive,negativeControlsRejected:nativeLoaderNegatives},nativeFileMappingArchive:{...nativeFileMappingArchive,negativeControlsRejected:nativeFileMappingNegatives},nativeTimerFdArchive:{...nativeTimerFdArchive,negativeControlsRejected:nativeTimerFdNegatives}},null,2));
