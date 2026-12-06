@@ -163,9 +163,12 @@ public final class RoomSession implements AutoCloseable {
                 }
             }
             // A newer local episode cannot reattest the old READY ticket.
-            // Retire its object FIFO, never the host's replacement PREPARE.
+            // Drop its unselected movement and retire its object FIFO, even
+            // when the original unload callback was not observed. The exact
+            // old ticket check must not affect a replacement PREPARE.
             if(phase==Phase.JOINED&&client!=null&&
                originalRunningReadyTicket!=null&&episode!=originalRunningReadyEpisode){
+                client.discardPendingOriginalSource(originalRunningReadyTicket);
                 client.revokeOriginalObjectSource(originalRunningReadyTicket);
             }
             // A fresh original stage episode must revoke even a fully

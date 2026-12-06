@@ -1,3 +1,13 @@
+## Chat Work68 — إلغاء عينات الحركة المنتظرة عند رصد حلقة ضيف جديدة، 2026-12-06
+
+على `b7ce9d7ea5dff9b35c7713d92c9d32b347d3a05b` CI 4/4: TLS47637572076/job146044185489 أثبت GUEST_OBSERVED_STAGE_MISMATCH_TLS_PASS؛ Android47637572085/job146044185502 أثبت GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS وINSTRUMENTATION_CODE:-1؛ preflight47637572136 وUDP47637572121 ناجحة. لا إعادة يدوية.
+
+فجوة حركة مستقلة: RoomSession.java:165–179 عند مصدر حلقة محلية أحدث يبطل object/objective scope، وتمنع مطابقة originalGuestSourceTicketLocked عند 737–756 عروض الحركة الجديدة. لكن discardPendingOriginalSource كان يُستدعى فقط عند التفريغ الإيجابي 1345–1366. أضيف استدعاء دالة الإزالة نفسها عند تغير الحلقة المحلية المثبتة، على تذكرة READY القديمة المحددة، دون تغيير lastRunningReady أو إعادة ترتيب PREPARE/COMMIT أو تذكرة المضيف. RoomTls.java:938–947 يحتفظ بفحص exact تحت lifecycle؛ poll لكل خانة سعتها1 يحذف فقط ما لم يختَره الكاتب، مع علامتين ثابتتين حين حُذفت عينات فعلاً (لا محتوى أو معرف أو عنوان). لا استرجاع لحزمة اختيرت بالفعل أو وصلت، ولا ادعاء وقف حركة أصلية أو عطل حي مقاس. لا تغيير wire أو مهلة أو شروط READY أو writer/AI/actor.
+
+اختبار TLS مستقل RoomFourHumanOriginalStageTlsTest: مصدر اصطناعي مؤهل على هاتفين افتراضيين (JVM)، إيقاف مؤقت محدود للكاتب داخل callback التشخيصي الحالي بعد إرسال أول input فعلياً، ثم حجز أحدث input وcamera، ورصد حلقة جديدة بنفس level/stage دون callback unload. علامتا الإزالة تثبتان وجود وإزالة الخانتين لا clear فارغ. نفس الغرفة وCOMMIT محفوظان؛ منع عروض المصدرين القديم والجديد على التذكرة القديمة، ثم PREPARE/READY/COMMIT لاحقة على نفس الغرفة واستقبال seq1 على التذكرة الجديدة. GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS متوقعة. لا اختبار محلي أو مسار خاص أو أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إظهار اختلاف المرحلة المرصودة محليًا للضيف، 2026-12-06
 
 على `d9bd071f3e71af844a1a74650b34f78fbe19d969` CI 6/6: preflight47636815318/job146041806359 أثبت ORIGINAL_HOST_INPUT_RECEIVE_BUDGET_NATIVE_PASS وORIGINAL_VERIFIED_TLS_INPUT_NATIVE_INBOX_PASS وHOST_INPUT_RECEIVE_BUDGET_JAVA_PASS؛ TLS47636815555/job146041807212 أثبت Java marker؛ Android platform47636815317 وsource47636815328 وparallel47636815332 وUDP47636815404 ناجحة. لا إعادة يدوية.

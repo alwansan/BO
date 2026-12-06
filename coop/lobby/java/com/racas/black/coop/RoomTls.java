@@ -935,16 +935,23 @@ public final class RoomTls {
                 return true;
             }
         }
-        // Local unload: drop not-yet-selected publications from the exact
-        // attested ticket without resetting sequences or changing story state.
-        // A writer that already selected a frame may still finish sending it.
+        // Local unload or newer source episode: drop not-yet-selected
+        // publications from the exact attested ticket. No sequence or story
+        // reset. A writer that already selected a frame may still send it.
         boolean discardPendingOriginalSource(RoomStoryWire.Ticket exact){
+            final boolean inputDiscarded,cameraDiscarded;
             synchronized(lifecycle){
                 if(closed.get()||story==null||exact==null||!story.same(exact))
                     return false;
-                inputFrames.clear();cameraFrames.clear();
-                return true;
+                // Each queue has capacity one. poll distinguishes an actual
+                // removed publication from one already selected by the writer.
+                inputDiscarded=inputFrames.poll()!=null;
+                cameraDiscarded=cameraFrames.poll()!=null;
             }
+            // Fixed codes only, emitted outside the TLS lifecycle lock.
+            if(inputDiscarded)record("ORIGINAL_GUEST_PENDING_INPUT_DISCARDED");
+            if(cameraDiscarded)record("ORIGINAL_GUEST_PENDING_CAMERA_DISCARDED");
+            return true;
         }
         /** Retire consumption only for the exact locally attested ticket.
          * Keep validating the stream's sequence and tick, even after discard.

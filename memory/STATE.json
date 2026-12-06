@@ -1,4 +1,25 @@
 {
+  "work68ChatNewEpisodePendingMotion": {
+    "date": "2026-12-06",
+    "base": "b7ce9d7ea5dff9b35c7713d92c9d32b347d3a05b",
+    "validation": {
+      "success": 4,
+      "tls": 47637572076,
+      "tlsJob": 146044185489,
+      "android": 47637572085,
+      "androidJob": 146044185502,
+      "preflight": 47637572136,
+      "udp": 47637572121,
+      "markers": [
+        "GUEST_OBSERVED_STAGE_MISMATCH_TLS_PASS",
+        "GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS"
+      ]
+    },
+    "change": "Discard exact old attested guest ticket's pending pad/camera at a newer observed original episode, including when unload was not seen. Preserve room/COMMIT/sequence state and replacement ticket. Fixed actual-removal diagnostics.",
+    "test": "GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS expected; real JVM TLS and synthetic source with bounded first-send diagnostic hold; not locally run.",
+    "next": "Verify CI and marker; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestObservedStageMismatch": {
     "date": "2026-12-06",
     "base": "d9bd071f3e71af844a1a74650b34f78fbe19d969",

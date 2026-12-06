@@ -8,6 +8,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.atomic.AtomicBoolean;
 import javax.net.ssl.SSLContext;
 
 /**
@@ -203,12 +205,93 @@ public final class RoomFourHumanOriginalStageTlsTest {
         }
         System.out.println("HOST_INPUT_TRANSPORT_ONLY_REJECTED_PASS raw COMMIT does not authorize original host intake; synthetic only");
     }
+    // Ordinary newer local episode, without relying on an unload callback.
+    // Hold the existing first-send diagnostic briefly so both latest motion
+    // slots are genuinely pending. No fake input transport or socket write
+    // from the original game thread is introduced.
+    private static void checkNewEpisodeDiscardsPendingMotion(
+            RoomSession.IdentitySource source,InetAddress loop)throws Exception{
+        try(RoomSession host=RoomSession.create();RoomSession guest=RoomSession.create()){
+            host.startHost(source,loop,0,"Host","New local episode");
+            until(()->host.snapshot().phase==RoomSession.Phase.HOSTING);
+            RoomSession.Status endpoint=host.snapshot();
+            guest.join("127.0.0.1:"+endpoint.port,endpoint.fingerprint,"Guest");
+            until(()->guest.snapshot().phase==RoomSession.Phase.JOINED&&
+                guest.snapshot().roster.players.size()==2&&host.snapshot().roster.players.size()==2);
+            ok(host.bindStoryGameThread()&&guest.bindStoryGameThread());
+            ok(host.requestTwoPhoneFirstStageFromLobby());
+            RoomStoryWire.Ticket t=host.storyStatus().ticket;
+            until(()->t.same(guest.storyStatus().ticket));
+            ok(host.observeOriginalStageIdentityFromGameThread(10,0,1));
+            ok(guest.observeOriginalStageIdentityFromGameThread(20,0,1));
+            ok(host.attestOriginalRunningSceneFromGameThread(10,0,1,0,0,0,0,0)==1);
+            ok(attest(guest,20,2,t)==2);
+            until(()->allCommitted(host,new RoomSession[]{guest}));
+            CountDownLatch writerHeld=new CountDownLatch(1),releaseWriter=new CountDownLatch(1);
+            AtomicBoolean inputDropped=new AtomicBoolean(),cameraDropped=new AtomicBoolean();
+            AtomicBoolean holdFailed=new AtomicBoolean();
+            guest.setReporter(code->{
+                if("HUMAN_INPUT_TLS_FIRST_SENT".equals(code)){
+                    writerHeld.countDown();
+                    try{if(!releaseWriter.await(2,TimeUnit.SECONDS))holdFailed.set(true);}
+                    catch(InterruptedException e){Thread.currentThread().interrupt();holdFailed.set(true);}
+                }else if("ORIGINAL_GUEST_PENDING_INPUT_DISCARDED".equals(code))
+                    inputDropped.set(true);
+                else if("ORIGINAL_GUEST_PENDING_CAMERA_DISCARDED".equals(code))
+                    cameraDropped.set(true);
+            });
+            try{
+                ok(scopedInput(guest,t,20,2,1,0,0,0,false,false));
+                ok(writerHeld.await(2,TimeUnit.SECONDS));
+                guest.observeOriginalStageIdentityFromGameThread(20,0,1);
+                ok(scopedInput(guest,t,20,2,2,1000,0,0,true,false));
+                ok(guest.observeOriginalEyeFromGameThread(10,20,30,40,50,60,0,20,0,1));
+                ok(!inputDropped.get()&&!cameraDropped.get());
+                ok(guest.observeOriginalStageIdentityFromGameThread(21,0,1));
+                // No positive unload was supplied. Both removal markers
+                // correspond to actual queue entries, not an empty clear.
+                ok(inputDropped.get()&&cameraDropped.get()&&!holdFailed.get());
+                ok(guest.storyStatus().committed&&t.same(guest.storyStatus().ticket)&&
+                    !guest.storyStatus().guestLocalSourceConfirmed);
+                ok(!scopedInput(guest,t,20,2,3,0,0,0,false,false));
+                ok(!scopedInput(guest,t,21,2,3,0,0,0,false,false));
+                ok(host.storyStatus().committed&&t.same(host.storyStatus().ticket)&&
+                    host.snapshot().roster.players.size()==2);
+            }finally{
+                releaseWriter.countDown();
+                guest.setReporter(null);
+            }
+            ok(host.cancelStoryFromGameThread());
+            until(()->guest.storyStatus().ticket==null);
+            ok(host.observeOriginalStageIdentityFromGameThread(11,1,2));
+            ok(host.prepareObservedHostStageFromGameThread());
+            RoomStoryWire.Ticket next=host.storyStatus().ticket;
+            ok(next!=null&&!next.same(t)&&next.rosterRevision==t.rosterRevision&&
+                Arrays.equals(next.session(),t.session()));
+            until(()->next.same(guest.storyStatus().ticket));
+            ok(guest.observeOriginalStageIdentityFromGameThread(22,1,2));
+            ok(host.attestOriginalRunningSceneFromGameThread(11,1,2,0,0,0,0,0)==1);
+            ok(attest(guest,22,2,next)==2);
+            until(()->allCommitted(host,new RoomSession[]{guest}));
+            ok(scopedInput(guest,next,22,2,1,0,0,0,false,false));
+            until(()->{
+                java.util.List<RoomTls.Server.TrustedInput> drained=
+                    host.drainOriginalHostInputsFromGameThread(next);
+                ok(drained!=null);
+                for(RoomTls.Server.TrustedInput input:drained)
+                    if(input.playerSlot==2&&input.value.sequence==1&&input.value.matches(next))return true;
+                return false;
+            });
+        }
+        System.out.println("GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS two queued channels removed without unload, same room COMMIT retained, later ticket resumes; synthetic only");
+    }
     public static void main(String[] args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
         byte[] fingerprint=TlsRoomTest.fingerprint(Paths.get(args[0]));
         RoomSession.IdentitySource source=()->new RoomSession.HostIdentity(tls,fingerprint);
         InetAddress loop=InetAddress.getByName("127.0.0.1");
         checkTransportOnlyInput(source,loop);
+        checkNewEpisodeDiscardsPendingMotion(source,loop);
         try(RoomSession host=RoomSession.create();
             RoomSession second=RoomSession.create();
             RoomSession third=RoomSession.create();
