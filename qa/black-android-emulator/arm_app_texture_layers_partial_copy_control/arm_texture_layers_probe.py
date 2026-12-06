@@ -1,0 +1,512 @@
+#!/usr/bin/env python3
+"""Batch90: accumulating partial copies from alternating translated ARM64 shader sources."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import struct
+import sys
+import tempfile
+import zipfile
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/"surface_lifecycle"))
+import surface_probe as prior
+n=prior.n
+w=prior.w
+sdk_gate=prior.sdk_gate
+need=prior.need
+sys.path.insert(0,str(HERE.parent/"vulkan_present"))
+from present_probe import prepare_ndk
+PACKAGE="org.blacklab.armtexturelayerspartialcopycontrol"
+COMPONENT=PACKAGE+"/.ArmTextureLayersProbe"
+FLAGS=("identityVerified","libraryLoaded","javaCallerRetained")
+FIELDS=set(FLAGS)|{"outcome","native","trace","lastCompletedPhase","nativeDiagnostic"}
+MAX_CHECK_SITE=66
+DIAGNOSTIC_FIELDS={"lastCompletedPhase","failedCheck"}
+NATIVE=["machine","pointerBytes","uidMatches","pidMatches","tidMatches","displayInitialized","apiBound","rgbaPbufferConfigVerified","pbufferCreated","pbufferDimensionsVerified","contextCreated","clientVersionAdmitted","currentBindingVerified","glMajorAdmitted","arrayLimitsAdmitted","arrayTexturesCreated","allocatedLayers","arrayImmutableStorageVerified","arraySamplingStateVerified","layerUploads","uploadedBytes","framebufferNamesGenerated","layerAttachments","layerTargetChecks","targetTexturesCreated","targetAttachmentChecks","compiledShaders","linkedProgram","samplerUniformsLocated","vertexArrayCreated","samplerBindingsVerified","samplerDraws","samplerTargetClears","layerReadbacks","samplerReadbacks","read0Matches","read0Hash","read1Matches","read1Hash","read2Matches","read2Hash","read3Matches","read3Hash","read4Matches","read4Hash","read5Matches","read5Hash","read6Matches","read6Hash","read7Matches","read7Hash","read8Matches","read8Hash","read9Matches","read9Hash","read10Matches","read10Hash","read11Matches","read11Hash","read12Matches","read12Hash","read13Matches","read13Hash","read0Palette0Matches","read0Palette1Matches","read0Palette2Matches","read0Palette3Matches","read0Palette4Matches","read0Palette5Matches","read1Palette0Matches","read1Palette1Matches","read1Palette2Matches","read1Palette3Matches","read1Palette4Matches","read1Palette5Matches","read2Palette0Matches","read2Palette1Matches","read2Palette2Matches","read2Palette3Matches","read2Palette4Matches","read2Palette5Matches","read3Palette0Matches","read3Palette1Matches","read3Palette2Matches","read3Palette3Matches","read3Palette4Matches","read3Palette5Matches","read4Palette0Matches","read4Palette1Matches","read4Palette2Matches","read4Palette3Matches","read4Palette4Matches","read4Palette5Matches","read5Palette0Matches","read5Palette1Matches","read5Palette2Matches","read5Palette3Matches","read5Palette4Matches","read5Palette5Matches","read6Palette0Matches","read6Palette1Matches","read6Palette2Matches","read6Palette3Matches","read6Palette4Matches","read6Palette5Matches","read7Palette0Matches","read7Palette1Matches","read7Palette2Matches","read7Palette3Matches","read7Palette4Matches","read7Palette5Matches","read8Palette0Matches","read8Palette1Matches","read8Palette2Matches","read8Palette3Matches","read8Palette4Matches","read8Palette5Matches","read9Palette0Matches","read9Palette1Matches","read9Palette2Matches","read9Palette3Matches","read9Palette4Matches","read9Palette5Matches","read10Palette0Matches","read10Palette1Matches","read10Palette2Matches","read10Palette3Matches","read10Palette4Matches","read10Palette5Matches","read11Palette0Matches","read11Palette1Matches","read11Palette2Matches","read11Palette3Matches","read11Palette4Matches","read11Palette5Matches","read12Palette0Matches","read12Palette1Matches","read12Palette2Matches","read12Palette3Matches","read12Palette4Matches","read12Palette5Matches","read13Palette0Matches","read13Palette1Matches","read13Palette2Matches","read13Palette3Matches","read13Palette4Matches","read13Palette5Matches","read0SentinelBytes","read1SentinelBytes","read2SentinelBytes","read3SentinelBytes","read4SentinelBytes","read5SentinelBytes","read6SentinelBytes","read7SentinelBytes","read8SentinelBytes","read9SentinelBytes","read10SentinelBytes","read11SentinelBytes","read12SentinelBytes","read13SentinelBytes","cycle0FullSourceToDestinationMatches","cycle0BeforeToAfterMatches","cycle0SourceRetainedMatches","cycle1FullSourceToDestinationMatches","cycle1BeforeToAfterMatches","cycle1SourceRetainedMatches","cycle2FullSourceToDestinationMatches","cycle2BeforeToAfterMatches","cycle2SourceRetainedMatches","firstCopyRetainedBeforeOverwriteMatches","secondCopyRetainedBeforeOverwriteMatches","firstToSecondCopyMatches","secondToThirdCopyMatches","firstToThirdCopyMatches","totalByteComparisons","bindingsCleared","glObjectsDeleted","glErrorsAbsent","bindingReleased","contextDestroyed","surfaceDestroyed","displayTerminated","callerRetained","copyTargetTexturesCreated","copyTargetChecks","copyBindingChecks","copyTargetClears","copies","copyReadbacks","copyPreclearReadbacks","source2DReadbacks","copy2DCalls","copyArrayCalls","copySourceTargetChecks","noArrayFboThroughoutVerified","sameContextCycleChecks","priorCopyReadbacks","cycle0ChangedBytes","cycle1ChangedBytes","cycle2ChangedBytes","copyBeforeReadbacks","partialRectChecks","nonoverlapRectSequenceVerified","cycle0RegionSourceMatches","cycle0RegionExpectedMatches","cycle0OutsidePriorMatches","cycle0OutsideExpectedMatches","cycle0RegionChangedBytes","cycle0OutsideChangedBytes","cycle1RegionSourceMatches","cycle1RegionExpectedMatches","cycle1OutsidePriorMatches","cycle1OutsideExpectedMatches","cycle1RegionChangedBytes","cycle1OutsideChangedBytes","cycle2RegionSourceMatches","cycle2RegionExpectedMatches","cycle2OutsidePriorMatches","cycle2OutsideExpectedMatches","cycle2RegionChangedBytes","cycle2OutsideChangedBytes","eventCount"]
+EXPECTED=[183,8,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,512,4,0,0,1,10,2,1,2,1,3,3,3,0,3,256,2042014981,256,3640637381,256,1862959956,256,2042014981,256,1862959956,256,1687821317,256,1862959956,256,885345152,256,1687821317,256,885345152,256,2042014981,256,885345152,256,921845395,256,2042014981,256,64,64,70,70,70,64,64,256,238,220,202,70,64,238,256,238,220,256,64,64,70,70,70,70,64,238,256,238,220,64,256,64,64,64,64,70,64,238,256,238,220,70,64,220,238,256,238,64,256,64,64,64,64,70,64,220,238,256,238,256,64,64,70,70,70,70,64,220,238,256,238,70,64,202,220,238,256,256,64,64,70,70,70,0,0,0,0,0,0,0,0,0,0,0,0,0,0,70,238,256,64,238,256,70,238,256,256,256,238,238,220,3584,1,11,1,1,1,1,1,1,1,10,6,1,3,3,1,3,3,0,3,1,3,2,18,18,18,2,3,1,24,24,232,232,18,0,24,24,232,232,18,0,24,24,232,232,18,0,37]
+VARIABLE_MAX=[-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,4294967295,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,256,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,256,256,256,-1,-1,-1,24,24,232,232,24,232,24,24,232,232,24,232,24,24,232,232,24,232,-1]
+EPOCHS=[0,2,3,0,3,1,3,4,1,4,0,4,5,0]
+PAIR_KEYS=["cycle0FullSourceToDestinationMatches","cycle0BeforeToAfterMatches","cycle0SourceRetainedMatches","cycle1FullSourceToDestinationMatches","cycle1BeforeToAfterMatches","cycle1SourceRetainedMatches","cycle2FullSourceToDestinationMatches","cycle2BeforeToAfterMatches","cycle2SourceRetainedMatches","firstCopyRetainedBeforeOverwriteMatches","secondCopyRetainedBeforeOverwriteMatches","firstToSecondCopyMatches","secondToThirdCopyMatches","firstToThirdCopyMatches"]
+PAIR_INDICES=[[0,2],[1,2],[0,3],[5,7],[6,7],[5,8],[10,12],[11,12],[10,13],[2,4],[7,9],[2,7],[7,12],[2,12]]
+TRACE=list(range(1,38))
+RECTS=[[2,1,1,1,3,2],[1,3,5,1,2,3],[4,4,2,5,3,2]]
+LAYERS=[0,1,0]
+def pixels(epoch):
+    def layer_pixels(layer):
+        return bytearray(c for y in range(8) for x in range(8) for c in (16+112*layer+x,32+112*layer+y,48+128*layer+y*8+x,255))
+    if epoch<2:return layer_pixels(epoch)
+    out=bytearray([255,0,255,255]*64)
+    for k in range(epoch-2):
+        sx,sy,dx,dy,w,h=RECTS[k];source=layer_pixels(LAYERS[k])
+        for y in range(h):
+            for x in range(w):
+                a=((dy+y)*8+dx+x)*4;b=((sy+y)*8+sx+x)*4
+                out[a:a+4]=source[b:b+4]
+    return out
+def region_counts(images,k):
+    sx,sy,dx,dy,w,h=RECTS[k]
+    sample,before,after=images[5*k:5*k+3]
+    expected=pixels(3+k);counts=[0]*6
+    for y in range(8):
+        for x in range(8):
+            for ch in range(4):
+                i=(y*8+x)*4+ch
+                if dx<=x<dx+w and dy<=y<dy+h:
+                    j=((sy+y-dy)*8+sx+x-dx)*4+ch
+                    counts[0]+=after[i]==sample[j];counts[1]+=after[i]==expected[i];counts[4]+=after[i]!=before[i]
+                else:
+                    counts[2]+=after[i]==before[i];counts[3]+=after[i]==expected[i];counts[5]+=after[i]!=before[i]
+    return counts
+REGION_SUFFIXES=("RegionSourceMatches","RegionExpectedMatches","OutsidePriorMatches","OutsideExpectedMatches","RegionChangedBytes","OutsideChangedBytes")
+def fnv(data):
+    h=2166136261
+    for b in data:h=((h^b)*16777619)&0xffffffff
+    return h
+def same(a,b):
+    return sum(x==y for x,y in zip(a,b))
+def valid_native(v):
+    if type(v) is not dict or set(v)!=set(NATIVE):return False
+    for i,k in enumerate(NATIVE):
+        maximum=VARIABLE_MAX[i]
+        if not n.integer(v[k],0,0xffffffff):return False
+        if maximum>=0:
+            if v[k]>maximum:return False
+        elif v[k]!=EXPECTED[i]:return False
+    palettes=[pixels(p) for p in range(6)]
+    for i,epoch in enumerate(EPOCHS):
+        row=[v[f"read{i}Palette{p}Matches"] for p in range(6)]
+        if row[epoch]!=v[f"read{i}Matches"]:return False
+        if any(x+v[f"read{i}SentinelBytes"]>256 for x in row):return False
+        for p in range(6):
+            if row[p]==256 and (v[f"read{i}Hash"]!=fnv(palettes[p]) or row!=[same(palettes[p],q) for q in palettes]):return False
+        for a in range(6):
+            for b in range(a+1,6):
+                d=256-same(palettes[a],palettes[b])
+                if abs(row[a]-row[b])>d or row[a]+row[b]>512-d:return False
+    for (a,b),k in zip(PAIR_INDICES,PAIR_KEYS):
+        d=256-v[k]
+        if any(abs(v[f"read{a}Palette{p}Matches"]-v[f"read{b}Palette{p}Matches"])>d for p in range(6)):return False
+        if abs(v[f"read{a}SentinelBytes"]-v[f"read{b}SentinelBytes"])>d:return False
+        if d==0 and v[f"read{a}Hash"]!=v[f"read{b}Hash"]:return False
+        if v[f"read{a}Matches"]==256 and v[f"read{b}Matches"]==256 and v[k]!=same(palettes[EPOCHS[a]],palettes[EPOCHS[b]]):return False
+    for i in range(3):
+        rs,re,op,oe,rc,oc=[v[f"cycle{i}"+s] for s in REGION_SUFFIXES]
+        if op+oc!=232 or rc+oc!=v[f"cycle{i}ChangedBytes"] or rc+oc+v[PAIR_KEYS[3*i+1]]!=256:return False
+        if re+oe!=v[f"read{5*i+2}Matches"]:return False
+        if v[f"read{5*i}Matches"]==256 and rs!=re:return False
+        if v[f"read{5*i+1}Matches"]==256 and v[f"read{5*i+2}Matches"]==256 and (rc,oc)!=(18,0):return False
+        if v[f"read{5*i+1}Matches"]==256 and v[f"read{5*i+2}Matches"]==256 and op!=232:return False
+    return True
+def complete_fields(r):
+    return (r["outcome"]=="diagnostic_complete" and all(r[k] is True for k in FLAGS) and r["trace"]==TRACE and valid_native(r["native"])
+        and r["lastCompletedPhase"]==37 and r["nativeDiagnostic"] is None)
+def validate(r):
+    need(type(r) is dict and set(r)==FIELDS and all(type(r[k]) is bool for k in FLAGS),"app_shape")
+    need(r["outcome"] in ("diagnostic_complete","incomplete"),"app_category")
+    tr=r["trace"];need(type(tr) is list and len(tr)<=37 and all(n.integer(v,1,37) for v in tr),"trace_shape")
+    phase=r["lastCompletedPhase"];diag=r["nativeDiagnostic"]
+    need(n.integer(phase,-1,37),"last_native_phase_shape")
+    if diag is not None:
+        need(type(diag) is dict and set(diag)==DIAGNOSTIC_FIELDS and n.integer(diag["lastCompletedPhase"],0,37)
+             and diag["lastCompletedPhase"]==phase and n.integer(diag["failedCheck"],1,MAX_CHECK_SITE)
+             and r["outcome"]=="incomplete" and all(r[k] is True for k in FLAGS),"native_diagnostic_shape")
+    if r["outcome"]=="incomplete":
+        need(r["native"]=={} and tr==[],"incomplete_counters_rejected")
+    else:need(complete_fields(r),"invalid_complete_diagnostic")
+    return r
+def diagnostic_pass(r,code):
+    return code==-1 and complete_fields(r)
+def exact_reads(v,indices):
+    return valid_native(v) and all(v[f"read{i}Matches"]==256 for i in indices)
+def full_pass(r,code):
+    return diagnostic_pass(r,code) and all(r["native"][k]==EXPECTED[i] for i,k in enumerate(NATIVE))
+def stage_flags(v):
+    valid=valid_native(v)
+    return {"shaderSamplesExact":exact_reads(v,(0,5,10)),"initialDestinationExact":exact_reads(v,(1,)),
+        "preCopyEpochsExact":exact_reads(v,(1,6,11)),"partialCopiesExact":exact_reads(v,(2,7,12)),
+        "retainedSourcesExact":exact_reads(v,(3,8,13)),"priorCopiesRetainedExact":exact_reads(v,(4,9)),
+        "copiedRegionsMatchSource":valid and all(v[f"cycle{i}RegionSourceMatches"]==24 for i in range(3)),
+        "copiedRegionsExact":valid and all(v[f"cycle{i}RegionExpectedMatches"]==24 for i in range(3)),
+        "untouchedBytesPreserved":valid and all(v[f"cycle{i}OutsidePriorMatches"]==232 and v[f"cycle{i}OutsideChangedBytes"]==0 for i in range(3)),
+        "untouchedBytesExact":valid and all(v[f"cycle{i}OutsideExpectedMatches"]==232 for i in range(3)),
+        "cumulativePartialRouteExact":valid and all(v[k]==EXPECTED[i] for i,k in enumerate(NATIVE))}
+def cardinality(values):
+    return "none" if not values else "one" if len(values)==1 else "multiple"
+
+def classify_instrumentation(output):
+    # Store only bounded status categories and a contiguous own-app checkpoint prefix.
+    # No stdout, stack, process IDs, raw GL names or pixel data are retained.
+    lines=output.splitlines()
+    report_lines=[s for s in lines if s.startswith("INSTRUMENTATION_RESULT: reportJson=")]
+    code_lines=[s for s in lines if s.startswith("INSTRUMENTATION_CODE:")]
+    markers=[i for i,s in enumerate(lines) if s.startswith("INSTRUMENTATION_STATUS: blacklabCheckpoint=")]
+    own_codes=sum(s=="INSTRUMENTATION_STATUS_CODE: 100" for s in lines)
+    checkpoints=[]
+    valid=len(markers)<=41 and own_codes==len(markers)
+    for i in markers[:41]:
+        match=re.fullmatch(r"INSTRUMENTATION_STATUS: blacklabCheckpoint=(0|[1-9][0-9]?)",lines[i])
+        if (not match or i+1>=len(lines) or lines[i+1]!="INSTRUMENTATION_STATUS_CODE: 100"
+                or int(match.group(1))!=len(checkpoints) or int(match.group(1))>40):
+            valid=False;break
+        checkpoints.append(int(match.group(1)))
+    if not valid:checkpoints=[]
+    code_class=cardinality(code_lines)
+    if code_class=="one":
+        line=code_lines[0]
+        code_class=("success" if line=="INSTRUMENTATION_CODE: -1" else "canceled" if line=="INSTRUMENTATION_CODE: 0"
+                    else "other" if re.fullmatch(r"INSTRUMENTATION_CODE: -?[0-9]+",line) else "malformed")
+    report_class=cardinality(report_lines)
+    if report_class=="one":
+        line=report_lines[0]
+        if len(line)>12000+len("INSTRUMENTATION_RESULT: reportJson=") or not re.fullmatch(r"INSTRUMENTATION_RESULT: reportJson=\{.*\}",line):
+            report_class="malformed_or_oversize"
+        else:report_class="single_candidate"
+    return {"reportMarkerCategory":report_class,"completionCodeCategory":code_class,
+        "checkpointSequenceValid":valid,"checkpointCount":len(checkpoints),
+        "lastCheckpoint":checkpoints[-1] if checkpoints else None,
+        "lastNativePhase":checkpoints[-1]-3 if checkpoints and checkpoints[-1]>=3 else None,
+        "processCrashMarkerObserved":any(s in ("INSTRUMENTATION_RESULT: shortMsg=Process crashed.","INSTRUMENTATION_RESULT: shortMsg=Process crashed") for s in lines),
+        "instrumentationFailedMarkerObserved":any(s.startswith("INSTRUMENTATION_FAILED:") for s in lines),
+        "rawOutputRetained":False}
+
+def diagnostic_consistent(app,status):
+    phase=app["lastCompletedPhase"]
+    return (status["checkpointSequenceValid"] and
+        (status["lastNativePhase"]==phase if phase>=0 else status["lastNativePhase"] is None))
+
+def parse_result(output):
+    items=re.findall(r"(?m)^INSTRUMENTATION_RESULT: reportJson=(\{[^\r\n]*\})\r?$",output)
+    codes=re.findall(r"(?m)^INSTRUMENTATION_CODE: (-?\d+)\r?$",output)
+    need(len(items)==1 and len(items[0])<=12000 and len(codes)==1 and codes[0] in ("-1","0"),"report_missing_or_ambiguous")
+    r=validate(json.loads(items[0],object_pairs_hook=n.strict_pairs));code=int(codes[0])
+    need((code==-1)==(r["outcome"]=="diagnostic_complete"),"instrumentation_code_mismatch")
+    return r,code
+def selected_arm64(text):
+    return re.findall(r"(?m)^\s*primaryCpuAbi=(\S+)\s*$",text)==["arm64-v8a"]
+
+def comparable_guest_admission(abi,kernel,api,abilist,bridge):
+    # Same guest configuration as Batch89; ARM64-only ELF, selected package ABI and completed JNI observation are separately required.
+    return abi=="x86_64" and kernel=="x86_64" and api=="35" and {"x86_64","arm64-v8a"}<=set(abilist.split(",")) and bridge=="libndk_translation.so"
+
+def arm64_shared_elf(native):
+    return len(native)>=64 and native[:6]==b"\x7fELF\x02\x01" and struct.unpack_from("<HH",native,16)==(3,183)
+
+def enum_identifiers_distinct(source):
+    # This probe deliberately has two simple file-scope enum declarations.
+    # Check the complete shared identifier namespace, not only report fields.
+    groups=re.findall(r"\benum\s*\{([^{}]*)\}\s*;",source)
+    if len(groups)!=2:return False
+    names=[]
+    for group in groups:
+        for part in group.split(","):
+            match=re.fullmatch(r"\s*([A-Z][A-Z0-9_]*)\s*(?:=\s*\d+\s*)?",part)
+            if not match:return False
+            names.append(match.group(1))
+    return len(names)==len(set(names))
+
+def self_test():
+    from copy import deepcopy
+    def fixture(images):
+        v=dict(zip(NATIVE,EXPECTED))
+        for i,epoch in enumerate(EPOCHS):
+            v[f"read{i}Matches"]=same(images[i],pixels(epoch))
+            v[f"read{i}Hash"]=fnv(images[i])
+            for p in range(6):v[f"read{i}Palette{p}Matches"]=same(images[i],pixels(p))
+            v[f"read{i}SentinelBytes"]=images[i].count(165)
+        for (a,b),k in zip(PAIR_INDICES,PAIR_KEYS):v[k]=same(images[a],images[b])
+        for i in range(3):
+            v[f"cycle{i}ChangedBytes"]=256-v[PAIR_KEYS[3*i+1]]
+            for suffix,count in zip(REGION_SUFFIXES,region_counts(images,i)):v[f"cycle{i}"+suffix]=count
+        return v
+    def output(r,code=-1):return "INSTRUMENTATION_RESULT: reportJson="+json.dumps(r)+"\nINSTRUMENTATION_CODE: "+str(code)+"\n"
+    def checkpoints(values):return "".join("INSTRUMENTATION_STATUS: blacklabCheckpoint="+str(i)+"\nINSTRUMENTATION_STATUS_CODE: 100\n" for i in values)
+    images=[pixels(e) for e in EPOCHS]
+    good={**{k:True for k in FLAGS},"outcome":"diagnostic_complete","trace":TRACE.copy(),"native":fixture(images),"lastCompletedPhase":37,"nativeDiagnostic":None}
+    assert full_pass(*parse_result(output(good))) and all(stage_flags(good["native"]).values())
+    for idx,stage,epoch in ((5,"shaderSamplesExact",0),(6,"preCopyEpochsExact",2),(7,"partialCopiesExact",3),(8,"retainedSourcesExact",0),(9,"priorCopiesRetainedExact",3),(10,"shaderSamplesExact",1),(12,"partialCopiesExact",4),(13,"retainedSourcesExact",1)):
+        wrong=images.copy();wrong[idx]=pixels(epoch);bad=deepcopy(good);bad["native"]=fixture(wrong)
+        assert diagnostic_pass(*parse_result(output(bad))) and not full_pass(*parse_result(output(bad))) and not stage_flags(bad["native"])[stage]
+    # A no-op, an in-region offset error and a stray write outside the region have independent classifications.
+    stale=images.copy();stale[7]=stale[6];v=fixture(stale)
+    assert stage_flags(v)["untouchedBytesPreserved"] and not stage_flags(v)["copiedRegionsExact"] and v["cycle1ChangedBytes"]==0
+    stray=images.copy();stray[7]=bytearray(stray[7]);stray[7][0]=123;v=fixture(stray)
+    assert stage_flags(v)["copiedRegionsExact"] and not stage_flags(v)["untouchedBytesPreserved"] and v["cycle1OutsideChangedBytes"]==1
+    shifted=images.copy();shifted[7]=bytearray(shifted[7]);sx,sy,dx,dy,w,h=RECTS[1]
+    for y in range(h):
+        for x in range(w):
+            a=((dy+y)*8+dx+x)*4;b=((sy+y)*8+sx+x+1)*4
+            shifted[7][a:a+4]=images[5][b:b+4]
+    v=fixture(shifted)
+    assert stage_flags(v)["untouchedBytesPreserved"] and not stage_flags(v)["copiedRegionsMatchSource"] and not stage_flags(v)["copiedRegionsExact"]
+    occupied=set()
+    for sx,sy,dx,dy,w,h in RECTS:
+        assert min(sx,sy,dx,dy)>0 and sx+w<=8 and sy+h<=8 and dx+w<=8 and dy+h<=8 and w*h==6
+        region={(x,y) for x in range(dx,dx+w) for y in range(dy,dy+h)}
+        assert not occupied&region;occupied|=region
+    assert len(occupied)==18 and all(165 not in pixels(p) for p in range(6))
+    source=(HERE/"arm_texture_layers_probe.c").read_text()
+    assert enum_identifiers_distinct(source) and not enum_identifiers_distinct(source.replace("SIDE=8","F_MACHINE=8"))
+    assert sorted(int(x) for x in re.findall(r"\brequire_check\((\d+),",source))==list(range(1,MAX_CHECK_SITE+1))
+    assert [int(x) for x in re.findall(r"\bmark\(&s,(\d+)\)",source)]==TRACE
+    assert "glFramebufferTextureLayer" not in source and source.count("eglCreateContext(")==1 and source.count("eglDestroyContext(")==1 and source.count("preclear(&s,")==1 and source.count("copy_source(&s,fb[2],dest,-1,")==3 and "glCopyTexSubImage2D(GL_TEXTURE_2D,0,r.dx,r.dy,r.sx,r.sy,r.w,r.h)" in source
+    source_map=json.loads((HERE/"diagnostic_sites.json").read_text())
+    assert [x["id"] for x in source_map["checks"]]==list(range(1,MAX_CHECK_SITE+1))
+    assert source_map["readbackEpochs"]==["sample0","initialDestination","partial0","source0Retained","partial0BeforeNextDraw","sample1","destinationBeforePartial1","partial1","source1Retained","partial1BeforeNextDraw","sample0Again","destinationBeforePartial2","partial2","source0AgainRetained"] and source_map["expectedPaletteEpochs"]==EPOCHS and source_map["pairIndices"]==PAIR_INDICES and source_map["rectangles"]==RECTS
+    ordered=["F_READ_0_HASH]=","F_READ_1_HASH]=","F_READ_2_HASH]=","F_READ_3_HASH]=","F_READ_4_HASH]=","F_READ_5_HASH]=","F_READ_6_HASH]=","F_READ_7_HASH]=","F_READ_8_HASH]=","F_READ_9_HASH]=","F_READ_10_HASH]=","F_READ_11_HASH]=","F_READ_12_HASH]=","F_READ_13_HASH]="]
+    positions=[source.index(x) for x in ordered];assert positions==sorted(positions) and len(set(positions))==len(positions)
+    cases=[]
+    for k in FLAGS:
+        x=deepcopy(good);x[k]=False;cases.append(x)
+    for k in NATIVE:
+        x=deepcopy(good);x["native"].pop(k);cases.append(x)
+        x=deepcopy(good);x["native"][k]=0x100000000;cases.append(x)
+    for k,value in (("rawGlName",4),("rawPixelBytes",[165]),("samplerDraws",True),("read0Hash",1),("read0SentinelBytes",1),("copyBindingChecks",4),("copyTargetClears",3),("copyBeforeReadbacks",1),("partialRectChecks",2),("nonoverlapRectSequenceVerified",0),("cycle1OutsidePriorMatches",231),("cycle1RegionExpectedMatches",23),("cycle1OutsideChangedBytes",1),("sameContextCycleChecks",2),("priorCopyReadbacks",1),("noArrayFboThroughoutVerified",0),("copyArrayCalls",1),("contextCreated",2),("copyTargetTexturesCreated",2),("cycle1ChangedBytes",0)):
+        x=deepcopy(good);x["native"][k]=value;cases.append(x)
+    for i in range(len(TRACE)):
+        x=deepcopy(good);x["trace"].pop(i);cases.append(x)
+    for i in range(len(TRACE)-1):
+        x=deepcopy(good);x["trace"][i:i+2]=reversed(x["trace"][i:i+2]);cases.append(x)
+    rejected=1
+    for x in cases:
+        try:parse_result(output(x))
+        except w.Blocked:rejected+=1
+        else:raise AssertionError("invalid diagnostic accepted")
+    for bad in (output(good,0),output(good)*2,output(good).replace('"machine": 183','"machine": 183, "machine": 183',1)):
+        try:parse_result(bad)
+        except (w.Blocked,ValueError):rejected+=1
+        else:raise AssertionError("malformed report accepted")
+    partial=deepcopy(good);partial.update(outcome="incomplete",trace=[],native={},lastCompletedPhase=20,nativeDiagnostic={"lastCompletedPhase":20,"failedCheck":1})
+    assert not diagnostic_pass(*parse_result(output(partial,0)))
+    stopped=classify_instrumentation(checkpoints(range(24))+output(partial,0))
+    assert stopped["lastNativePhase"]==20 and diagnostic_consistent(partial,stopped)
+    status=classify_instrumentation(checkpoints(range(41))+output(good))
+    assert status["checkpointSequenceValid"] and status["checkpointCount"]==41 and status["lastNativePhase"]==37 and diagnostic_consistent(good,status)
+    assert not diagnostic_consistent(good,stopped);rejected+=1
+    for seq in ([1],[0,2],[0,0],list(range(42))):
+        assert not classify_instrumentation(checkpoints(seq))["checkpointSequenceValid"];rejected+=1
+    for key,value in (("lastCompletedPhase",21),("failedCheck",0),("failedCheck",MAX_CHECK_SITE+1)):
+        x=deepcopy(partial);x["nativeDiagnostic"][key]=value
+        try:parse_result(output(x,0))
+        except w.Blocked:rejected+=1
+        else:raise AssertionError("invalid diagnostic accepted")
+    x=deepcopy(partial);x["native"]=good["native"]
+    try:parse_result(output(x,0))
+    except w.Blocked:rejected+=1
+    else:raise AssertionError("incomplete counters accepted")
+    admitted=("x86_64","x86_64","35","x86_64,arm64-v8a","libndk_translation.so")
+    assert comparable_guest_admission(*admitted)
+    for i,bad in enumerate(("arm64-v8a","aarch64","34","x86_64","0")):
+        changed=list(admitted);changed[i]=bad
+        assert not comparable_guest_admission(*changed);rejected+=1
+    assert selected_arm64("    primaryCpuAbi=arm64-v8a\n    secondaryCpuAbi=null\n")
+    for bad in ("","primaryCpuAbi=x86_64\n","primaryCpuAbi=arm64-v8a\nprimaryCpuAbi=arm64-v8a\n"):
+        assert not selected_arm64(bad);rejected+=1
+    elf=bytearray(64);elf[:6]=b"\x7fELF\x02\x01";struct.pack_into("<HH",elf,16,3,183)
+    assert arm64_shared_elf(elf)
+    for off,value in ((4,1),(5,2),(16,2),(18,62)):
+        changed=bytearray(elf);changed[off]=value
+        assert not arm64_shared_elf(changed);rejected+=1
+    assert not arm64_shared_elf(elf[:19]);rejected+=1
+    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"oneContextThreeAlternatingCyclesRequired":True,"singleInitialClearAndPriorCopyRetentionRequired":True,"coordinateUniqueSourcesAndDisjointPartialRectanglesRequired":True,"noOpOffsetAndOutsideWriteFixturesVerified":True,"independentPaletteMatrixVerified":True,"pixelMismatchCompletionAcceptedWithoutExactPass":True,"strictOperationGuardsRequired":True,"priorAcceptanceNotPromoted":True,"translatedArm64ElfAndPackageAdmissionRequired":True,"comparableGuestConfigurationRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True}))
+
+def build_apk(sdk,root):
+    root.mkdir()
+    tools=sdk/"build-tools"/n.BUILD_TOOLS
+    android=sdk/"platforms/android-35/android.jar"
+    classes,dex=root/"classes",root/"dex"
+    classes.mkdir(); dex.mkdir()
+    jar,unsigned,aligned,signed=(root/name for name in ("classes.jar","unsigned.apk","aligned.apk","synthetic.apk"))
+    w.run(["javac","--release","8","-classpath",android,"-d",classes,
+           HERE/"ArmTextureLayersProbe.java"],timeout=60)
+    w.run(["jar","--create","--file",jar,"-C",classes,"."],timeout=30)
+    w.run([tools/"d8","--lib",android,"--min-api","29","--output",dex,jar],timeout=90)
+    need((dex/"classes.dex").is_file() and len(list(dex.glob("classes*.dex")))==1,"dex_output")
+    w.run([tools/"aapt2","link","--manifest",HERE/"AndroidManifest.xml","-I",android,
+           "--min-sdk-version","29","--target-sdk-version","35","-o",unsigned],timeout=60)
+    lib=root/"libblackarmtexturelayerspartialcopycontrol.so"
+    compiler=sdk/"ndk"/w.NDK/"toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android29-clang"
+    need(compiler.is_file() and os.access(compiler,os.X_OK),"arm64_compiler_unavailable")
+    w.run([compiler,"-std=c11","-O2","-Wall","-Wextra","-Werror","-fPIC","-shared",
+           "-fvisibility=hidden","-Wl,--no-undefined","-Wl,-soname,libblackarmtexturelayerspartialcopycontrol.so",
+           HERE/"arm_texture_layers_probe.c","-lEGL","-lGLESv3","-o",lib],timeout=90)
+    native=lib.read_bytes()
+    need(arm64_shared_elf(native),
+         "jni_shared_elf_identity")
+    dynamic=w.run([compiler.parent/"llvm-readelf","-d",lib],timeout=30).stdout
+    needed=re.findall(r"\(NEEDED\).*?\[([^\]]+)\]",dynamic)
+    need(needed.count("libEGL.so")==1 and needed.count("libGLESv3.so")==1,"egl_gles3_dependencies_missing_or_ambiguous")
+    with zipfile.ZipFile(unsigned,"a",compression=zipfile.ZIP_DEFLATED) as z:
+        z.write(dex/"classes.dex","classes.dex")
+        z.write(lib,"lib/arm64-v8a/libblackarmtexturelayerspartialcopycontrol.so")
+    w.run([tools/"zipalign","-f","4",unsigned,aligned],timeout=30)
+    key=root/"ephemeral.p12"; password=secrets.token_hex(16)
+    w.run(["keytool","-genkeypair","-storetype","PKCS12","-keystore",key,"-storepass",password,
+           "-keypass",password,"-alias","synthetic","-keyalg","RSA","-keysize","2048",
+           "-validity","2","-dname","CN=BLACK Lab Synthetic Translated ARM64 ES3 Texture Layers"],timeout=60)
+    w.run([tools/"apksigner","sign","--ks",key,"--ks-key-alias","synthetic",
+           "--ks-pass","pass:"+password,"--key-pass","pass:"+password,"--out",signed,aligned],timeout=60)
+    w.run([tools/"apksigner","verify","--verbose",signed],timeout=30)
+    with zipfile.ZipFile(signed) as z:
+        name="lib/arm64-v8a/libblackarmtexturelayerspartialcopycontrol.so"
+        need([x for x in z.namelist() if x.startswith("lib/") and not x.endswith("/")]==[name]
+             and z.read(name)==native and z.read("classes.dex")== (dex/"classes.dex").read_bytes(),
+             "signed_apk_abi_only_identity")
+    return signed,{"elfMachine":183,"elfClassBits":64,"elfType":3,"nativeLibraryEntries":1,"eglGles3DependenciesVerified":True,
+                   "librarySha256":hashlib.sha256(native).hexdigest(),
+                   "apkSha256":hashlib.sha256(signed.read_bytes()).hexdigest()}
+
+def probe(path):
+    report={"schema":1,"evidenceKind":"owned_single_x86_64_app_translated_arm64_texture_layers_partial_copy_control",
+            "run":os.environ.get("GITHUB_RUN_ID","local"),"sourceRevision":os.environ.get("GITHUB_SHA","local"),
+            "gameApkBuilt":False,"gameApkInstalled":False,"privateAssetsUsed":False,"externalProbeTargets":False,
+            "sharedGameplayVerified":False,"physicalPhonePairVerified":False,"nativeArm64Verified":False,
+            "vulkanPresentationVerified":False,"physicalDisplayVerified":False,
+            "screenshotsRetained":False,"syntheticApkBuilt":False,"syntheticApkInstalled":False,
+            "nativeEs3PbufferContextVerified":False,"nativeArrayLayerStorageVerified":False,"nativeLayerAttachmentSwitchingVerified":False,"nativeSelectiveLayerUpdateVerified":False,"nativeArraySamplerPixelsVerified":False,"nativeTextureLayerRetirementVerified":False,
+            "nativeWindowPresentationVerified":False,"physicalGpuVerified":False,"crossContextSharingVerified":False,"arbitraryVertexFormatsVerified":False,"arrayMipmappingVerified":False,"arrayFilteringVerified":False,"textureLayerPerformanceVerified":False,"generalEs3CompatibilityVerified":False,
+            "gameTextureLayerPathTested":False,"rawGlNamesRetained":False,"rawPixelBytesRetained":False,
+            "appResultObserved":False,"probeCompleted":False,"diagnosticCompleted":False,"batch75AcceptanceRemainsFalse":True,"batch76ExactAcceptanceRemainsFalse":True,"batch77ExactAcceptanceRemainsFalse":True,"batch78ExactAcceptanceRemainsFalse":True,"batch79ExactAcceptanceRemainsFalse":True,"batch80ExactAcceptanceRemainsFalse":True,"batch81ExactAcceptanceRemainsFalse":True,"batch82ExactAcceptanceRemainsFalse":True,"batch83ExactAcceptanceRemainsFalse":True,"batch84ExactAcceptanceRemainsFalse":True,"batch85ExactAcceptanceRemainsFalse":True,"batch86ExactAcceptanceRemainsFalse":True,"batch87ExactAcceptanceRemainsFalse":True,"batch88ExactAcceptanceRemainsFalse":True,"batch89ExactAcceptanceRemainsFalse":True,"allOperationGuardsCompleted":False,"comparableGuestConfigurationVerified":False,"translatedArm64PartialCopyControlCompleted":False,"translationCausationEstablished":False,"batch90StageExact":{},"batch90CumulativePartialRouteExact":False,"batch90SingleContextVerified":False,"batch90UntouchedBytesPreserved":False,"batch90CopiedRegionsExact":False,
+            "instrumentationDiagnosticEnabled":True,"rawInstrumentationOutputRetained":False,
+            "arm64InstallAttempted":False,"installedArm64AbiSelected":False,"batch90DirectArrayPathTested":False,"batch90ExactTextureLayersVerified":False,
+            "nativeArmGuestBootVerified":False,"translationPerformanceVerified":False,"rawProcessIdsRetained":False,
+            "libpulseRepair":{"attempted":False,"installAttempted":False,"verified":False}}
+    rc=1; stage="host_admission"
+    try:
+        need(w.hosted_repair_allowed(),"exact_hosted_lab_branch_required")
+        need(Path("/dev/kvm").is_char_device(),"kvm_device_missing")
+        with tempfile.TemporaryDirectory(prefix="black-arm-layer-partial-copy-control-") as tmp:
+            root=Path(tmp); sdk=w.sdk_tools(); repair=report["libpulseRepair"]
+            stage="emulator_runtime"; version=None; diag={}
+            if w.installed_tools()["emulator"]:
+                version=w.version(sdk,diag,repair)
+                report["initialVersionDiagnostic"]=diag
+            if version is None or version<w.MIN:
+                stage="emulator_provision"
+                report["emulatorProvisionExitCode"]=w.stable_sdk_install(sdk,["emulator","platform-tools"],420).returncode
+                need(report["emulatorProvisionExitCode"]==0,"emulator_provision_failed")
+                stage="emulator_runtime"; diag={}
+                version=w.version(sdk,diag,repair)
+            report["runtimeDiagnostic"]=diag
+            report["emulatorVersion"]=".".join(map(str,version))
+            need(version>=w.MIN and diag.get("versionExitCode")==0,"runtime_version_gate")
+            need(diag["libpulseCheck"]["before"]["status"]=="resolved" or repair["verified"] is True,
+                 "libpulse_dependency_not_verified")
+            stage="acceleration"
+            acc=w.run(["emulator","-accel-check"],timeout=20,check=False)
+            report["accelerationUsable"]=acc.returncode==0 and bool(re.search(
+                r"KVM[^\n]*installed and usable",acc.stdout+acc.stderr,re.I))
+            need(report["accelerationUsable"],"kvm_acceleration_unavailable")
+            stage="public_sdk_inventory"
+            report["publicSdkInventory"]={}
+            need(sdk_gate.prepare(sdk,report["publicSdkInventory"]),"sdk_inventory_admission_failed")
+            stage="public_ndk_inventory"
+            report["ndkInventory"]={}
+            need(prepare_ndk(sdk,report["ndkInventory"]),"ndk_inventory_admission_failed")
+            stage="synthetic_native_texture_layers_build"
+            apk,report["packageIdentity"]=build_apk(sdk,root/"build"); report["syntheticApkBuilt"]=True
+            stage="adb_isolation"
+            w.run(["adb","start-server"])
+            need(not any(l.strip() for l in w.run(["adb","devices"]).stdout.splitlines()[1:]),
+                 "unexpected_existing_adb_devices")
+            env=dict(os.environ,ANDROID_AVD_HOME=str(root/"avds"))
+            Path(env["ANDROID_AVD_HOME"]).mkdir()
+            serial=w.SERIALS["a"]; proc=None
+            try:
+                stage="create_single_avd"
+                w.run(["avdmanager","create","avd","--force","--name","black_arm_layer_partial_copy_control",
+                       "--package",w.IMAGE,"--device","pixel_2"],timeout=60,env=env,input_data="no\n")
+                stage="boot_single_avd"
+                args=["emulator","-avd","black_arm_layer_partial_copy_control","-port",serial.split("-")[1],
+                      "-accel","on","-no-window","-gpu","swiftshader_indirect","-no-snapshot",
+                      "-wipe-data","-no-audio","-no-boot-anim","-cores","2","-memory","2048"]
+                with (root/"boot.log").open("wb") as log:
+                    proc=subprocess.Popen(args,env=env,stdout=log,stderr=subprocess.STDOUT)
+                n.wait_boot(serial,proc)
+                devices=[l for l in w.run(["adb","devices"]).stdout.splitlines()[1:] if l.strip()]
+                need(devices==[serial+"\tdevice"],"single_owned_device_not_confirmed")
+                stage="guest_identity"
+                abi=w.adb(serial,"shell","getprop","ro.product.cpu.abi").stdout.strip()
+                kernel=w.adb(serial,"shell","uname","-m").stdout.strip()
+                api=w.adb(serial,"shell","getprop","ro.build.version.sdk").stdout.strip()
+                with (root/"boot.log").open("rb") as f:
+                    banner=w.parse_version(f.read(262144).decode("utf-8",errors="replace"))
+                report["guestIdentity"]={"abi":abi if abi=="x86_64" else "other",
+                    "kernel":kernel if kernel=="x86_64" else "other",
+                    "api":35 if api=="35" else None,"bootRuntimeMatches":banner==version}
+                need(abi=="x86_64" and kernel=="x86_64" and api=="35" and banner==version,
+                     "guest_abi_runtime_mismatch")
+                stage="comparable_guest_configuration"
+                abilist=w.adb(serial,"shell","getprop","ro.product.cpu.abilist").stdout.strip()
+                bridge=w.adb(serial,"shell","getprop","ro.dalvik.vm.native.bridge").stdout.strip()
+                report["comparableGuestConfiguration"]={"x86_64AbiAdvertised":"x86_64" in abilist.split(","),"arm64AbiAdvertised":"arm64-v8a" in abilist.split(","),
+                    "bridgeMatchesExpected":bridge=="libndk_translation.so"}
+                need(comparable_guest_admission(abi,kernel,api,abilist,bridge),"comparable_guest_configuration_not_admitted")
+                report["comparableGuestConfigurationVerified"]=True
+                stage="install_arm64_only_synthetic_app"
+                report["arm64InstallAttempted"]=True
+                install=w.adb(serial,"install","--no-streaming",str(apk),timeout=60,check=False)
+                report["installExitCode"]=install.returncode
+                report["installSuccessMarker"]="Success" in install.stdout.splitlines()
+                need(install.returncode==0 and report["installSuccessMarker"],"arm64_only_install_failed")
+                report["syntheticApkInstalled"]=True
+                stage="selected_package_abi"
+                pkg=w.adb(serial,"shell","dumpsys","package",PACKAGE,timeout=30,check=False)
+                report["packageAbiQueryExitCode"]=pkg.returncode
+                report["installedArm64AbiSelected"]=pkg.returncode==0 and selected_arm64(pkg.stdout)
+                need(report["installedArm64AbiSelected"],"arm64_package_selection_unverified")
+                stage="native_texture_layers_instrumentation"
+                result=w.adb(serial,"shell","am","instrument","-w","-r",COMPONENT,timeout=240,check=False)
+                report["instrumentationTransportExitZero"]=result.returncode==0
+                report["instrumentationStatus"]=classify_instrumentation(result.stdout)
+                need(result.returncode==0,"instrumentation_transport_failed")
+                app,code=parse_result(result.stdout)
+                report["application"]=app
+                report["instrumentationResultCode"]=code
+                report["appResultObserved"]=True
+                report["checkpointReportConsistent"]=diagnostic_consistent(app,report["instrumentationStatus"])
+                need(report["checkpointReportConsistent"],"checkpoint_report_mismatch")
+                need(diagnostic_pass(app,code),"native_texture_layers_diagnostic_incomplete")
+                status=report["instrumentationStatus"]
+                need(status["checkpointCount"]==41 and not status["processCrashMarkerObserved"] and not status["instrumentationFailedMarkerObserved"] and status["completionCodeCategory"]=="success" and status["reportMarkerCategory"]=="single_candidate","complete_checkpoint_sequence_required")
+                exact=full_pass(app,code)
+                report["diagnosticCompleted"]=True
+                report["translatedArm64PartialCopyControlCompleted"]=True
+                report["allOperationGuardsCompleted"]=True
+                report["nativeEs3PbufferContextVerified"]=True
+                report["nativeArrayLayerStorageVerified"]=True
+                stages=stage_flags(app["native"])
+                report["batch90StageExact"]=stages
+                report["batch90CumulativePartialRouteExact"]=exact
+                report["batch90UntouchedBytesPreserved"]=stages["untouchedBytesPreserved"]
+                report["batch90CopiedRegionsExact"]=stages["copiedRegionsExact"]
+                report["batch90SingleContextVerified"]=True
+                report["nativeArraySamplerPixelsVerified"]=stages["shaderSamplesExact"]
+                report["nativeTextureLayerRetirementVerified"]=True
+                report["probeCompleted"]=True
+                report["outcome"]="translated_arm64_texture_layer_partial_copy_completed_exact_route" if exact else "translated_arm64_texture_layer_partial_copy_completed_pixel_mismatch"
+                rc=0
+            finally:
+                if proc is not None:
+                    w.stop_pair({"a":proc})
+    except (w.Blocked,subprocess.TimeoutExpired,OSError,ValueError,KeyError,TypeError) as e:
+        report["failureStage"]=stage
+        report["outcome"]=str(e) if isinstance(e,w.Blocked) else type(e).__name__
+    finally:
+        path.parent.mkdir(parents=True,exist_ok=True)
+        data=json.dumps(report,indent=2)+"\n"
+        path.write_text(data)
+        print(data,end="")
+    return rc
+
+if __name__=="__main__":
+    if sys.argv[1:]==["--self-test"]:
+        print(json.dumps(sdk_gate.self_test()))
+        self_test()
+    elif len(sys.argv)==2:
+        raise SystemExit(probe(Path(sys.argv[1])))
+    else:
+        raise SystemExit("usage: arm_texture_layers_probe.py REPORT.json | --self-test")
