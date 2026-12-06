@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.blacklab.windowprobe">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <application android:label="BLACK Lab EGL Window Probe" android:allowBackup="false"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <activity android:name=".WindowActivity" android:exported="false"
+            android:screenOrientation="portrait"/>
+    </application>
+    <instrumentation android:name=".WindowProbe"
+        android:targetPackage="org.blacklab.windowprobe" android:functionalTest="true"/>
+</manifest>
