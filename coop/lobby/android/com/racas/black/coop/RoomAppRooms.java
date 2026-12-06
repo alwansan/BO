@@ -235,7 +235,9 @@ public final class RoomAppRooms {
  /**
   * TRUE TLS peer-identity-validated HUMAN INPUT drained on the actual BLACK
   * original game thread only, after a real story COMMIT.
-  * Shape: [sceneEpoch, count, [trustedPeer,sequence,moveX,moveY,yaw,fire|jump,lookX,lookY]*].
+  * Shape: [sceneEpoch, count, [trustedPeer,sequence,moveX,moveY,yaw,fire|jump,lookX,lookY,remainingMs]*].
+  * remainingMs is the original host TLS receive budget (0..250, -1 expired).
+  * An expired latest row still consumes its sequence but cannot renew intent.
   * The TLS server enforces identity, ticket, revision, sequence and 250ms
   * freshness before creating TrustedInput. The native side ALSO validates.
   * Returns [0,0] to immediately purge native state when story is not live.
@@ -256,7 +258,7 @@ public final class RoomAppRooms {
   java.util.ArrayList<RoomTls.Server.TrustedInput> items=
       new java.util.ArrayList<>(source);
   items.sort((a,b)->Integer.compare(a.playerSlot,b.playerSlot));
-  int[] frame=new int[2+items.size()*8];
+  int[] frame=new int[2+items.size()*9];
   frame[0]=after.ticket.sceneEpoch;
    frame[1]=items.size();
    int last=1;
@@ -266,13 +268,16 @@ public final class RoomAppRooms {
    RoomHumanInputWire.Input input=trusted.value;
    if(trusted.playerSlot<=last||trusted.playerSlot>4||input==null||
       !input.matches(after.ticket)||input.sequence<=0)return new int[]{0,0};
-   int at=2+i*8;
+   int at=2+i*9;
    frame[at]=trusted.playerSlot;frame[at+1]=input.sequence;
    frame[at+2]=input.moveX;frame[at+3]=input.moveY;
    frame[at+4]=input.yaw;
    frame[at+5]=(input.fire?1:0)|(input.jump?2:0);
     frame[at+6]=input.lookX;frame[at+7]=input.lookY;
-    activity|=inputFlags(input.moveX,input.moveY,input.lookX,input.lookY,input.fire,input.jump);
+    int remaining=RoomTls.remainingInputFreshMs(trusted.receivedAtMs,System.nanoTime()/1_000_000L);
+    frame[at+8]=remaining;
+    if(remaining>=0)
+        activity|=inputFlags(input.moveX,input.moveY,input.lookX,input.lookY,input.fire,input.jump);
     last=trusted.playerSlot;
    }
    if(!session.originalHostInputScopeCurrentFromGameThread(after.ticket))

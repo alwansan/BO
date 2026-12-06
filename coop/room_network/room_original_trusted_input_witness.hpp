@@ -31,6 +31,7 @@ inline void PollOriginalHostHumanInputs(JNIEnv* env,jobject activity,jclass cls)
         "coopPollTrustedHumanInputsFromGameThread","()[I");
     if(env->ExceptionCheck()){env->ExceptionClear();inbox.ClearCommands();return;}
     if(!method){inbox.ClearCommands();return;}
+    const auto queryStarted=std::chrono::steady_clock::now();
     jobject reply=env->CallObjectMethod(activity,method);
     if(env->ExceptionCheck()){
         env->ExceptionClear();
@@ -60,7 +61,8 @@ inline void PollOriginalHostHumanInputs(JNIEnv* env,jobject activity,jclass cls)
     env->DeleteLocalRef(frame);
     std::array<int32_t,kMaxFrame> safe{};
     for(jsize i=0;i<n;++i)safe[static_cast<size_t>(i)]=static_cast<int32_t>(raw[static_cast<size_t>(i)]);
-    if(inbox.Ingest(safe.data(),static_cast<size_t>(n))!=0){
+    if(inbox.Ingest(safe.data(),static_cast<size_t>(n),
+                    std::chrono::steady_clock::now(),queryStarted)!=0){
         static std::atomic<bool> first{false};
         bool expected=false;
         if(first.compare_exchange_strong(expected,true,std::memory_order_acq_rel))

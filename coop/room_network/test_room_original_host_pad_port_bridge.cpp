@@ -20,9 +20,9 @@ static bool neutral(const TestPad& p){
 }
 int main(){
  OriginalHostHumanInbox& inbox=OriginalHostHumanInputs();
- const int32_t frame[]={52,3,2,11,1000,-1000,1500,3,15000,-14000,
-                               3,12,-250,750,-1000,1,1024,0,
-                               4,13,0,0,0,2,0,-1024};
+ const int32_t frame[]={52,3,2,11,1000,-1000,1500,3,15000,-14000,250,
+                               3,12,-250,750,-1000,1,1024,0,250,
+                               4,13,0,0,0,2,0,-1024,250};
  assert(inbox.Ingest(frame,std::size(frame))==3);
  auto pad=physical();
  assert(OriginalHostPadPortBridge::Route(pad,inbox,52,0,true,true)
@@ -61,7 +61,7 @@ int main(){
   assert(neutral(otherPad));
  });other.join();
  assert(!foreignApplied);
- const int32_t newer[]={53,1,2,1,-100,100,0,1,0,0};
+ const int32_t newer[]={53,1,2,1,-100,100,0,1,0,0,250};
  assert(inbox.Ingest(newer,std::size(newer))==1);
  pad=physical();
  assert(OriginalHostPadPortBridge::Route(pad,inbox,53,1,true,true)

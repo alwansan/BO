@@ -17,6 +17,14 @@ public final class RoomTls {
     private static final AtomicInteger THREAD_ID=new AtomicInteger();
     private static final SecureRandom RANDOM=new SecureRandom();
     static final long INPUT_FRESH_MS=250L;
+    // Same host monotonic millisecond domain as TrustedInput.receivedAtMs.
+    // Only a bounded remaining duration crosses JNI, never an absolute
+    // timestamp from a different language or a guest-supplied clock.
+    static int remainingInputFreshMs(long receivedAtMs,long atMs){
+        if(atMs<receivedAtMs)return -1;
+        long age=atMs-receivedAtMs;
+        return age<0||age>INPUT_FRESH_MS?-1:(int)(INPUT_FRESH_MS-age);
+    }
     private static long now(){return System.nanoTime()/1_000_000L;}
     private static byte[] nonce(){byte[] b=new byte[16];RANDOM.nextBytes(b);return b;}
     // Fixed, non-sensitive event codes ONLY; no peer/user/network/secret data.

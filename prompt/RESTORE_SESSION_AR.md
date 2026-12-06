@@ -1,3 +1,13 @@
+## Chat Work68 — عدم تجديد عمر إدخال TLS عند دخوله native، 2026-12-06
+
+على `d6d6a6d73608ac553f54adb0e4b8c01fa6c699b9` CI 4/4: TLS47635853163/job146038740658 أثبت NPC_PAIR_CONTROL_INTERLEAVE_TLS_PASS وNPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS وNPC_PUBLICATION_BOUNDARY_SEQUENCE_PASS وORIGINAL_NPC_WORLD_REAL_TLS_PASS؛ Android47635853099، preflight47635853098، UDP47635853241 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في الحركة: RoomTls.java:335–351 يقبل latest input خلال 250ms من host receipt، وRoomAppRooms.java:244–280 يسقط زمن الاستلام في JNI، ثم room_original_trusted_input_contract.hpp:61–92 يعطي 75ms من لحظة ingest. بذلك قد تبقى عينة قرب نهاية 250ms صالحة للـnative بعد انتهاء عمرها الأصلي، دون عطل حي مقاس. التغيير JNI داخلي فقط: الكلمة التاسعة remainingMs محسوبة من نفس receivedAtMs/monotonic Java (0..250، -1 expired/rollback). native يأخذ steady_clock قبل JNI، يحفظ deadline مستقل لكل peer من ذلك الوقت + remaining؛ Fresh يتطلبه إضافة إلى 75ms و3 polls الحاليين. عينة أحدث منتهية تزيل الأمر القديم وتحفظ sequence watermark؛ لا إعادة FIRE/JUMP ولا تغير wire V14/أعمار TLS/READY/COMMIT/actor readiness، لا مقارنة clock absolute بين اللغتين. احتساب المدة من بداية JNI محافظ ولا يضمن توقيت original execution؛ Java millisecond granularity باقية. تتطلب الواجهة الداخلية نسختي Java/native المتوافقتين من البناء نفسه.
+
+تحديث fixtures الأصلية الثلاثة لشكل 9، C++ deterministic: 5ms vs250ms، 2ms bridge delay، 75ms cap، expired newer row/replay، -1، malformed budget، next epoch. ORIGINAL_HOST_INPUT_RECEIVE_BUDGET_NATIVE_PASS متوقع. Java boundary helper على زمن receipt الاصطناعي ومع عينة TLS حقيقية: HOST_INPUT_RECEIVE_BUDGET_JAVA_PASS متوقع. فحص staging يثبت التاسع وموضع queryStarted قبل JNI. لم تُشغّل محليًا. لا خاص أو أصول/مفاتيح أو مختبر، لا ممثل أصلي مؤهل؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — اكتمال لقطة NPC عند تداخل أحداث الأجسام، 2026-12-06
 
 على `113a0252ef619fefbdebe5ea941160cd5855dea2` CI 5/5: TLS47634912887/job146035693316 أثبت HOST_INPUT_TRANSPORT_ONLY_REJECTED_PASS وORIGINAL_HOST_SCOPED_INPUT_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android platform47634912812 وsource47634912848 وpreflight47634912838 وUDP47634912835 ناجحة. لا إعادة يدوية.

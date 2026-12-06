@@ -53,6 +53,12 @@ public final class RoomHumanInputTlsTest {
     }
     public static void main(String[]args)throws Exception{
         checkMotionSelector();
+        ok(RoomTls.remainingInputFreshMs(1000,1000)==250);
+        ok(RoomTls.remainingInputFreshMs(1000,1245)==5);
+        ok(RoomTls.remainingInputFreshMs(1000,1250)==0);
+        ok(RoomTls.remainingInputFreshMs(1000,1251)==-1);
+        ok(RoomTls.remainingInputFreshMs(1000,999)==-1);
+        System.out.println("HOST_INPUT_RECEIVE_BUDGET_JAVA_PASS same monotonic receipt clock, inclusive boundary and rollback rejection");
         SSLContext hostContext=TlsRoomTest.host(Paths.get(args[0]));
         SSLContext guestContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(Paths.get(args[0])));
         InetAddress addr=InetAddress.getByName("127.0.0.1");
@@ -85,7 +91,8 @@ public final class RoomHumanInputTlsTest {
             Map<Integer,Integer> compactSlots=new HashMap<>();
             until(()->{
                 for(RoomTls.Server.TrustedInput input:host.drainLatestTrustedInputs())
-                    {received.put(input.peerId,input.value);
+                    {ok(RoomTls.remainingInputFreshMs(input.receivedAtMs,input.receivedAtMs+245L)==5);
+                     received.put(input.peerId,input.value);
                      compactSlots.put(input.peerId,input.playerSlot);}
                 return received.size()==3;
             });

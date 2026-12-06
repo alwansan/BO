@@ -5,9 +5,9 @@
 using namespace blackcoop;
 int main(){
  OriginalHostHumanInbox inbox;OriginalHostRemotePadValue out{};
- const int32_t all[]={42,3,2,10,1000,-1000,1200,3,-32768,32767,
-                       3,11,-750,250,-1200,1,0,0,
-                       4,12,0,0,-18000,2,1,-1};
+ const int32_t all[]={42,3,2,10,1000,-1000,1200,3,-32768,32767,250,
+                               3,11,-750,250,-1200,1,0,0,250,
+                               4,12,0,0,-18000,2,1,-1,250};
  assert(inbox.Ingest(all,sizeof(all)/sizeof(all[0]))==3);
  assert(!OriginalHostRemotePadPlan::Preview(inbox,42,0,true,true,out));
  assert(!OriginalHostRemotePadPlan::Preview(inbox,42,4,true,true,out));
@@ -36,7 +36,7 @@ int main(){
  for(int i=0;i<4;i++)assert(inbox.Ingest(idle,2)==0);
  assert(!OriginalHostRemotePadPlan::Preview(inbox,42,1,true,true,out));
  assert(!out.connected&&out.lx==0&&out.analog[7]==0);
- const int32_t next[]={43,1,2,1,-100,100,0,1,0,0};
+ const int32_t next[]={43,1,2,1,-100,100,0,1,0,0,250};
  assert(inbox.Ingest(next,std::size(next))==1);
  assert(!OriginalHostRemotePadPlan::Preview(inbox,42,1,true,true,out));
  assert(OriginalHostRemotePadPlan::Preview(inbox,43,1,true,true,out));

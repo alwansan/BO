@@ -1,4 +1,25 @@
 {
+  "work68ChatHostInputReceiveBudget": {
+    "date": "2026-12-06",
+    "base": "d6d6a6d73608ac553f54adb0e4b8c01fa6c699b9",
+    "validation": {
+      "success": 4,
+      "tls": 47635853163,
+      "tlsJob": 146038740658,
+      "android": 47635853099,
+      "preflight": 47635853098,
+      "udp": 47635853241,
+      "markers": [
+        "NPC_PAIR_CONTROL_INTERLEAVE_TLS_PASS",
+        "NPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS",
+        "NPC_PUBLICATION_BOUNDARY_SEQUENCE_PASS"
+      ]
+    },
+    "change": "JNI-only ninth word carries remaining host receive duration. Per-peer deadline conservatively starts at JNI query entry and supplements existing 75ms/3-poll cap. Expired newer sequence clears command without replay.",
+    "test": "ORIGINAL_HOST_INPUT_RECEIVE_BUDGET_NATIVE_PASS / HOST_INPUT_RECEIVE_BUDGET_JAVA_PASS expected, not locally run.",
+    "next": "Verify CI and both markers; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNpcPairContinuation": {
     "date": "2026-12-06",
     "base": "113a0252ef619fefbdebe5ea941160cd5855dea2",
