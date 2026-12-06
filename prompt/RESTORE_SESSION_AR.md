@@ -1,3 +1,13 @@
+## Chat Work68 — استقلال ترتيب اللاعبين عن مجسم خارج عمق الرؤية كلياً، 2026-12-07
+
+على `4b2775de955609bc96c8c486637dcb3c4bcb0f8f` CI 4/4: preflight47718194902/job146299366413 أكد ORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS وORIGINAL_OBJECTIVE_FINAL_AUTHORITY_ORDER_PASS؛ parallel47718194896 وAndroid source47718194904 وUDP47718194880 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة: ModHumanDrawOrder يحتفظ بالترتيب الأصلي للجميع عند أي depth clip لجسم recent، حتى لو كانت كل رؤوسه خارج نفس مستوى near أو far، فلا يمكن أن يغطي الجسمين الآخرين المرئيين. نميز strictly all z<0 أو all z>w عبر جميع الرؤوس homogeneous finite؛ نستثني ذلك الفهرس من ترتيب العمق فقط، مع إبقاء فهرسه ومسار الرسم/الـlease والأسماء كما كانت. لا culling جديد، ولا استنتاج عمق للجسم المقصوص جزئياً؛ partial/mixed/nonfinite/geometry failure تبقى fallback كاملة. لا تغيير geometry أو viewport/depth state أو source/ticket/READY/COMMIT/AI/save. لا عطل حي مقاس.
+
+اختبار ModHumanPresentation: الخانة الثالثة المؤهلة خارج near/far بالكامل في كل موضع من3، الترتيب العكسي، partial clip عند105/-5cm يحتفظ fallback، hidden cases كما كانت. MOD_HUMAN_WHOLE_DEPTH_CLIP_ORDER_PASS متوقعة. WARP السابق يبقى؛ نضيف حالتين بنفس المجسم الثالث المؤهل ونفس التداخل والانعكاس، submit3 وقراءة pixel للقريب، كل leases 29 تخصيص/تحرير بدلاً من23، State ثابت. WHOLE_DEPTH_CLIP_PEER_WARP_PASS متوقعة. لم يُشغّل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامتين.
+
+---
+
 ## Chat Work68 — إعادة تحقق حالة الهدف المحلي بعد آخر JNI، 2026-12-07
 
 على `8bc5fd34bedb5e96be5fd029f97dac3e37805ca7` CI 4/4: parallel47717180031/job146296087880 أكد GUEST_SCOPED_HUMAN_INVALIDATION_PASS وGUEST_SCOPED_NPC_INVALIDATION_PASS؛ preflight47717179997/job146296087633 أكد human marker؛ Android source47717179964 وUDP47717179938 ناجحة. لا إعادة يدوية.

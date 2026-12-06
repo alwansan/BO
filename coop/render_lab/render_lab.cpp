@@ -324,9 +324,24 @@ int main() {
                         reverse?"reversed_projected_depth_near_peer3":"projected_depth_near_peer2");
             Require(SameInputState(original,before),"overlap draw changed original State");
         }
+        // Repeat with the third source pose eligible but wholly outside
+        // the homogeneous depth volume. All three leases must complete;
+        // the clipped geometry must not change the visible pair's pixels.
+        stacked.bodies[2].flags=4;
+        for(bool reverse : {false,true}){
+            stackCamera.projection=kIdentity;
+            if(reverse){stackCamera.projection[10]=-1;stackCamera.projection[14]=1;}
+            clear(1.0f);
+            Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,stackCamera,
+                        stacked,[](uint32_t){return true;})==3,"clipped third peer submit incomplete");
+            sync();
+            ExpectColor(Pixel(color,32,32),reverse?0xff70e080u:0xff40c0ffu,
+                        reverse?"clipped_third_reverse_near_peer3":"clipped_third_near_peer2");
+            Require(SameInputState(original,before),"clipped third draw changed original State");
+        }
         backend->Flush();
         const auto memoryAfter=mem::Query();
-        Require(upload.allocated==23 && upload.freed==23 && !upload.quarantined &&
+        Require(upload.allocated==29 && upload.freed==29 && !upload.quarantined &&
                 !upload.earlyFree && !upload.badRelease,"kernel upload lease/fence/release invariant failed");
         Require(memoryBefore.contiguous_used==memoryAfter.contiguous_used &&
                 memoryBefore.system_used==memoryAfter.system_used,"upload allocations leaked");
@@ -502,12 +517,13 @@ int main() {
         color.Free(); depth.Free();
         ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext(); DestroyWindow(app::window);
         std::ofstream result("rasterization-result.json");
-        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":23,"fenced_upload_frees":23,"pad_intent_color_readback":true,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_slots_fixed_until_backend_teardown":true,"name_same_address_replacement_after_confirmed_present":true,"name_same_present_rewrite_rejected":true,"production_name_submit":true,"name_vertex_allocations":8,"name_vertex_frees":8,"two_simultaneous_name_quads":true,"on_screen_name_horizontal_edge_fit":true,"on_screen_name_vertical_edge_fit":true,"post_upload_revocation_no_draw":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
+        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":29,"fenced_upload_frees":29,"whole_depth_clipped_peer_order_readback":true,"pad_intent_color_readback":true,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_slots_fixed_until_backend_teardown":true,"name_same_address_replacement_after_confirmed_present":true,"name_same_present_rewrite_rejected":true,"production_name_submit":true,"name_vertex_allocations":8,"name_vertex_frees":8,"two_simultaneous_name_quads":true,"on_screen_name_horizontal_edge_fit":true,"on_screen_name_vertical_edge_fit":true,"post_upload_revocation_no_draw":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
         Require(bool(result),"result metadata write failed");
         std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("PEER_PROJECTED_DEPTH_WARP_READBACK_PASS separated overlapping silhouettes, reversed projection; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("VISIBLE_PEER_DEPTH_WARP_READBACK_PASS two recent overlapping peers, third retained clipped pose not drawn; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("WHOLE_DEPTH_CLIP_PEER_WARP_PASS eligible third submitted but fully depth-clipped, two overlapping peers ordered in both projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_HUMAN_PAD_INTENT_WARP_PASS reciprocal intent1/2/3/0 color readback, self absent, 23 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_MASK_WARP_READBACK_PASS synthetic alpha/transparent/occlusion, bounded owned texture slots; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS three fixed slots, same-present rejection, real queued present then same-address new mask; NO_ANDROID_OR_ORIGINAL_ENGINE");

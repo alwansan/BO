@@ -165,15 +165,27 @@ int main() {
     camera.projection[10]=-1;camera.projection[14]=1;
     assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
     camera.projection=camera.view;
-    // If that same clipped peer really is visible, preserve the existing
-    // conservative fallback rather than inventing a clipped-depth order.
+    // Recent source eligibility is not proof of raster visibility. An
+    // entire body beyond one depth plane must not block the remaining pair.
     overlap.bodies[hidden].flags=4;
+    assert(ModHumanDrawOrder(target,camera,overlap)==expected);
+    overlap.bodies[hidden].z=-50000;
+    assert(ModHumanDrawOrder(target,camera,overlap)==expected);
+    camera.projection[10]=-1;camera.projection[14]=1;
+    assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+    camera.projection=camera.view;
+    // A partially clipped body remains ambiguous, even when its anchor
+    // is outside the depth volume. Preserve conservative fallback.
+    overlap.bodies[hidden].z=105;
+    assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+    overlap.bodies[hidden].z=-5;
     assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
     overlap.bodies[hidden].flags=0;
     overlap.bodies[far].flags=0;
     assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
   }
-  std::cout<<"MOD_HUMAN_VISIBLE_DEPTH_ORDER_PASS hidden clipped roster slots do not block recent peers, visible clipped fallback retained; SYNTHETIC SOURCE ONLY\n";
+  std::cout<<"MOD_HUMAN_VISIBLE_DEPTH_ORDER_PASS hidden clipped roster slots do not block recent peers, partial clipped fallback retained; SYNTHETIC SOURCE ONLY\n";
+  std::cout<<"MOD_HUMAN_WHOLE_DEPTH_CLIP_ORDER_PASS fully outside either depth plane cannot disable pair ordering, partial clipping conservative; SYNTHETIC SOURCE ONLY\n";
   std::cout << "MOD_HUMAN_PRESENTATION_DECODE_PASS full identity and original "
                "scene; no gameplay\n";
 }

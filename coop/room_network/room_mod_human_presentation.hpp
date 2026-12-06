@@ -199,7 +199,9 @@ struct ModHumanDepthInterval {
 };
 inline bool ModHumanProjectedDepth(const ModPlaceholderDraw &draw,
                                    const OriginalWorldCameraFrame &camera,
-                                   ModHumanDepthInterval &out) noexcept {
+                                   ModHumanDepthInterval &out,
+                                   bool *whollyDepthClipped=nullptr) noexcept {
+  if(whollyDepthClipped)*whollyDepthClipped=false;
   auto transform = [](const std::array<double,4> &v,
                       const std::array<float,16> &m) {
     std::array<double,4> result{};
@@ -209,17 +211,27 @@ inline bool ModHumanProjectedDepth(const ModPlaceholderDraw &draw,
     return result;
   };
   ModHumanDepthInterval range;
+  bool allBeforeNear=true,allBeyondFar=true,ambiguous=false;
   for (const auto &v : draw.vertices) {
     const auto clip = transform(transform({v.x,v.y,v.z,1.0}, camera.view),
                                 camera.projection);
-    // Clipped/ambiguous depth retains the previous peer order. Never hide
-    // a body or infer an original camera/actor from this visual heuristic.
-    if (!std::isfinite(clip[2]) || !std::isfinite(clip[3]) ||
-        clip[3] <= 0.0 || clip[2] < 0.0 || clip[2] > clip[3])
+    // A triangle cannot intersect the depth volume if ALL its vertices
+    // are strictly outside the SAME homogeneous clip plane (z<0 or z>w).
+    // Keep partial/mixed clipping and non-finite results ambiguous.
+    if (!std::isfinite(clip[2]) || !std::isfinite(clip[3]))
       return false;
+    allBeforeNear &= clip[2] < 0.0;
+    allBeyondFar &= clip[2] > clip[3];
+    if (clip[3] <= 0.0 || clip[2] < 0.0 || clip[2] > clip[3]) {
+      ambiguous=true;continue;
+    }
     const double depth = clip[2] / clip[3];
     if (depth < range.nearDepth) range.nearDepth = depth;
     if (depth > range.farDepth) range.farDepth = depth;
+  }
+  if(ambiguous){
+    if(whollyDepthClipped)*whollyDepthClipped=allBeforeNear||allBeyondFar;
+    return false;
   }
   out = range;
   return true;
@@ -239,11 +251,18 @@ inline std::array<uint32_t,3> ModHumanDrawOrder(
     // will never draw. Their clipped depths must not disable ordering of
     // the independently visible peers.
     if (!(body.flags & kModHumanRecentOriginalPose)) continue;
-    visible[i] = true;
     ModPlaceholderDraw draw;
-    if (!PrepareModHumanMarkerDraw(target,camera,body,0xffffffffu,draw) ||
-        !ModHumanProjectedDepth(draw,camera,ranges[i]))
+    if (!PrepareModHumanMarkerDraw(target,camera,body,0xffffffffu,draw))
       return original;
+    bool whollyDepthClipped=false;
+    if(!ModHumanProjectedDepth(draw,camera,ranges[i],&whollyDepthClipped)){
+      // A wholly clipped body keeps its roster position but cannot obscure
+      // the two on-screen bodies. This changes ONLY the sort permutation;
+      // the ordinary draw path still submits and validates every eligible peer.
+      if(whollyDepthClipped)continue;
+      return original;
+    }
+    visible[i] = true;
   }
   // Stable topological selection for at most three bodies. An entire
   // farther interval must precede a nearer one; ties keep peer order
