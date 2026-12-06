@@ -426,8 +426,16 @@ public final class RoomSession implements AutoCloseable {
     }
     boolean observeOriginalEyeFromGameThread(int x,int y,int z,int bx,int by,int bz,
                                               int sourceYaw,int episode,int level,int stage){
+        return observeOriginalEyeFromGameThread(x,y,z,bx,by,bz,sourceYaw,episode,level,stage,0);
+    }
+    // Fresh original port-0 pad INTENT accompanies this source sample.
+    // Guests still publish their own controls via the existing input path.
+    boolean observeOriginalEyeFromGameThread(int x,int y,int z,int bx,int by,int bz,
+                                              int sourceYaw,int episode,int level,int stage,
+                                              int padIntentFlags){
         synchronized(lock){
             if(closed||(phase!=Phase.HOSTING&&phase!=Phase.JOINED)||
+               (padIntentFlags&~3)!=0||
                x< -20000000||x>20000000||y< -20000000||y>20000000||
                z< -20000000||z>20000000||
                bx< -20000000||bx>20000000||by< -20000000||by>20000000||
@@ -464,7 +472,7 @@ public final class RoomSession implements AutoCloseable {
                     java.util.List<RoomWorldSnapshotWire.Avatar> avatars=
                         new java.util.ArrayList<>(4);
                     // The real original actor's +0xA0 BODY FEET, not eye +0x100.
-                    avatars.add(new RoomWorldSnapshotWire.Avatar(1,bx,by,bz,sourceYaw,0,true));
+                    avatars.add(new RoomWorldSnapshotWire.Avatar(1,bx,by,bz,sourceYaw,padIntentFlags,true));
                     // The host owns the canonical positions: the guest's
                     // original-game body feet arrive over an authenticated
                     // TLS socket, and move the host VISUAL pose only through

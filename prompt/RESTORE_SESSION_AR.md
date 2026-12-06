@@ -1,3 +1,13 @@
+## Chat Work68 — نقل أوامر تحكم المضيف الأصلية إلى لقطة جميع الضيوف، 2026-12-06
+
+على `a6181ad578dd009e630f42e8c8be6721106e9466` CI 4/4: Android47621325995/job145992842508 أثبت HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS وINSTRUMENTATION_CODE -1؛ TLS47621325870/job145992842079 أثبت HOST_NEXT_STAGE_READY_PROGRESS_PASS؛ preflight47621325886 وUDP47621325904 ناجحة. لا إعادة للدفعة.
+
+فجوة تفاعل مستقلة: RoomSession.java:427–492 ينشر المضيف بflags=0 دائمًا رغم أن guest flags تمثل fire/jump، وroom_original_local_pad_tap.hpp:9–37 وprepare_room_network.py:562–595 يلتقطان report المنفذ0 الأصلي بعد touch::Apply. room_original_eye_witness.hpp:284–309 يربط العين/القدمين/الاتجاه بحلقة المشهد. أضيفت قراءة report أحدث من أول تأهل لنفس episode/world/level/stage، عداد التقاط محلي يمنع عودة تقرير سابق بعد رجوع الساعة، حد250ms القائم، neutral عند غياب/انقطاع/انتهاء/تبديل/رجوع الساعة؛ لا Poll إضافي. نفس quantizer RT/A. JNI المحلي يمرر bit0/1 مع عينة الموضع، Java يرفض flags خارج3 ويضعها في avatar1 فقط؛ guest input مستقل كما كان. V14 والتذكرة وشروط READY/COMMIT وAI/part apply/P2 والتحميل والحفظ دون تغيير. لا إطلاق/قفز/إصابة فعلية أو رسم حركة مثبت؛ renderer الحالي لا يستخدم هذه البتات كسلاح أو حركة.
+
+اختبار tap/scene fixture يتوقع ORIGINAL_SCENE_PAD_INTENT_PASS (الحد الزمني، استبدال stage/episode، neutral/release والساعة). اختبار TLS أربعة أطراف على المرحلة الحالية يمرر 1/2/3/0 من source اصطناعي إلى world وواجهات العرض الثلاث بلا تغيير flags للضيوف؛ HOST_ORIGINAL_PAD_INTENT_TLS_PASS متوقع. تجهيز المصدر يطابق توقيع JNI الجديد. لم يشغلا محليًا؛ CI الجديد غير متحقق. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق العلامتين وCI ثم خطوة تفاعل أصلية مستقلة أو مستهلك عرض مؤهل، لا ادعاء قتال من أزرار النية.
+
+---
+
 ## Chat Work68 — جاهزية كل لاعب للمهمة التالية عند المضيف، 2026-12-06
 
 على `eedf2002741a309dab2113f9a03e6f984261c072` CI 4/4: Android platform47619594168/job145987427365 (ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS بحسب تسليم المالك)، TLS47619594204 وpreflight47619594164 وUDP47619594186 ناجحة. لا إعادة يدوية.

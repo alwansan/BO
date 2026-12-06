@@ -5,6 +5,7 @@
 #pragma once
 #include <cstdint>
 #include <mutex>
+#include "room_original_guest_pad_contract.hpp"
 namespace blackcoop {
 struct OriginalLocalPadFrame {
     bool connected=false;
@@ -16,25 +17,65 @@ struct OriginalLocalPadFrame {
 class OriginalLocalPadTap final {
     mutable std::mutex lock_;
     OriginalLocalPadFrame frame_{};
-    uint64_t timestamp_=0;
+    uint64_t timestamp_=0,serial_=0;
     static constexpr uint64_t kFreshMs=250;
 public:
     // Keep all axes, buttons and the timestamp in the same report.
     void Capture(OriginalLocalPadFrame sample,uint64_t nowMs)noexcept {
         if(nowMs==0)return;
         std::lock_guard guard(lock_);
+        if(serial_==UINT64_MAX){frame_={};timestamp_=0;return;}
+        ++serial_;
         frame_=sample;
         timestamp_=nowMs;
     }
     OriginalLocalPadFrame Read(uint64_t nowMs)const noexcept {
+        return ReadAfter(nowMs,0,0);
+    }
+    uint64_t CaptureSerial()const noexcept {
         std::lock_guard guard(lock_);
-        if(!timestamp_||nowMs<timestamp_||nowMs-timestamp_>kFreshMs)return {};
+        return serial_;
+    }
+    OriginalLocalPadFrame ReadAfter(uint64_t nowMs,uint64_t afterMs,
+                                    uint64_t afterSerial)const noexcept {
+        std::lock_guard guard(lock_);
+        if(!timestamp_||serial_<=afterSerial||timestamp_<=afterMs||nowMs<timestamp_||
+           nowMs-timestamp_>kFreshMs)return {};
         return frame_;
     }
     void Reset()noexcept{
         std::lock_guard guard(lock_);
         frame_={};
         timestamp_=0;
+    }
+};
+// Game-thread-only value gate. A new qualified original scene must see
+// a port-0 report strictly after its qualification, never a cached report
+// from a preceding scene. These bits describe button intent, not shots,
+// jumping physics, hits or an original remote actor.
+class OriginalScenePadIntent final {
+    uint32_t episode_=0,world_=0;
+    int32_t level_=-1,stage_=-1;
+    uint64_t floor_=0,last_=0,serialFloor_=0;
+public:
+    int32_t Observe(const OriginalLocalPadTap& tap,bool qualified,
+                    uint32_t episode,uint32_t world,int32_t level,
+                    int32_t stage,uint64_t nowMs)noexcept {
+        if(!qualified||!episode||!world||level<0||level>7||
+           stage<0||stage>15||!nowMs){
+            *this={};return 0;
+        }
+        if(episode_!=episode||world_!=world||level_!=level||stage_!=stage||
+           nowMs<last_){
+            episode_=episode;world_=world;level_=level;stage_=stage;
+            floor_=last_=nowMs;
+            serialFloor_=tap.CaptureSerial();return 0;
+        }
+        last_=nowMs;
+        const auto report=tap.ReadAfter(nowMs,floor_,serialFloor_);
+        const auto command=QuantizeOriginalGuestPad(report.connected,report.lx,
+            report.ly,report.a,report.rightTrigger);
+        return (command.fire?1:0)|(command.jump?2:0);
     }
 };
 inline OriginalLocalPadTap& LocalPadTap()noexcept{

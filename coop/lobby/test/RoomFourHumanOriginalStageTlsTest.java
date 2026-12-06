@@ -609,6 +609,32 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 return true;
             });
             System.out.println("FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS: distinct stage, unchanged authenticated roster, old frames retired, all fresh READY, new source values; SYNTHETIC ENGINE ONLY");
+            // Host-local momentary controls previously published constant zero.
+            // Verify each new host intent and its release through real TLS
+            // and the actual native presentation facade of all three guests.
+            ok(!host.observeOriginalEyeFromGameThread(
+                -1200,1800,3100,-10000,22000,24000,-3500,91,3,1,4));
+            for(int flags:new int[]{1,2,3,0}){
+                until(()->{
+                    host.observeOriginalStageIdentityFromGameThread(91,3,1);
+                    ok(host.observeOriginalEyeFromGameThread(
+                        -1200,1800,3100,-10000,22000,24000,-3500,91,3,1,flags));
+                    for(int i=0;i<3;i++){
+                        RoomSession g=guests[i];
+                        g.observeOriginalStageIdentityFromGameThread(320+i,3,1);
+                        RoomWorldSnapshotWire.Snapshot w=g.readHostWorldFromGameThread();
+                        if(w==null||!w.matches(campaign)||w.avatars.size()!=4||
+                           w.avatars.get(0).flags!=flags)return false;
+                        ok(w.avatars.get(0).recentOriginalPose);
+                        for(int slot=1;slot<4;slot++)ok(w.avatars.get(slot).flags==0);
+                        int[] view=g.otherHumanPresentationFromGameThread();
+                        if(!sameView(view,w,320+i,nextSlots[i],campaign))return false;
+                        ok(view[16]==1&&view[21]==(flags|RoomWorldSnapshotWire.RECENT_ORIGINAL_POSE));
+                    }
+                    return true;
+                });
+            }
+            System.out.println("HOST_ORIGINAL_PAD_INTENT_TLS_PASS: four sockets, host bits 1/2/3/0 reach each guest presentation; synthetic source only, no weapon action");
             ok(host.cancelStoryFromGameThread());
             until(()->{
                 for(RoomSession g:guests)

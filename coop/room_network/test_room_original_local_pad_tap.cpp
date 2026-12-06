@@ -28,5 +28,41 @@ int main(){
     sample=tap.Read(320);
     assert(sample.connected&&sample.fromTouch&&sample.lx==-32768&&sample.ly==32767);
     tap.Reset();assert(!tap.Read(330).connected);
+    OriginalScenePadIntent intent;
+    tap.Capture({true,true,0,0,255,255},400);
+    assert(intent.Observe(tap,true,1,100,0,1,410)==0);
+    assert(intent.Observe(tap,true,1,100,0,1,411)==0);
+    // Reports from before or at the qualifying sample are not accepted.
+    tap.Capture({true,true,0,0,255,255},410);
+    assert(intent.Observe(tap,true,1,100,0,1,412)==0);
+    tap.Capture({true,true,0,0,0,128},413);
+    assert(intent.Observe(tap,true,1,100,0,1,414)==1);
+    tap.Capture({true,true,0,0,128,127},415);
+    assert(intent.Observe(tap,true,1,100,0,1,416)==2);
+    tap.Capture({true,true,0,0,255,255},417);
+    assert(intent.Observe(tap,true,1,100,0,1,667)==3);
+    assert(intent.Observe(tap,true,1,100,0,1,668)==0);
+    tap.Capture({true,true,0,0,255,255},669);
+    assert(intent.Observe(tap,true,2,100,0,1,670)==0); // same world, new episode
+    assert(intent.Observe(tap,true,2,100,0,1,671)==0);
+    tap.Capture({true,true,0,0,255,255},672);
+    assert(intent.Observe(tap,true,2,100,0,1,673)==3);
+    assert(intent.Observe(tap,true,2,100,0,2,674)==0); // changed stage
+    tap.Capture({true,true,0,0,0,255},675);
+    assert(intent.Observe(tap,true,2,100,0,2,676)==1);
+    tap.Capture({false,false,0,0,255,255},677);
+    assert(intent.Observe(tap,true,2,100,0,2,678)==0);
+    tap.Capture({true,true,0,0,255,255},679);
+    assert(intent.Observe(tap,true,2,100,0,2,680)==3);
+    assert(intent.Observe(tap,false,2,100,0,2,681)==0);
+    assert(intent.Observe(tap,true,2,100,0,2,682)==0);
+    tap.Capture({true,true,0,0,255,255},683);
+    assert(intent.Observe(tap,true,2,100,0,2,684)==3);
+    assert(intent.Observe(tap,true,2,100,0,2,600)==0); // clock rollback
+    assert(intent.Observe(tap,true,2,100,0,2,601)==0);
+    assert(intent.Observe(tap,true,2,100,0,2,684)==0); // old report cannot revive
+    tap.Capture({true,true,0,0,0,255},685);
+    assert(intent.Observe(tap,true,2,100,0,2,686)==1);
+    std::cout<<"ORIGINAL_SCENE_PAD_INTENT_PASS: post-qualification original report only, independent fire/jump intent, expiry/release/new scene/rollback neutral\n";
     std::cout<<"ORIGINAL_TOUCH_MERGED_PAD_TAP_PASS: sampled once after touch::Apply, stale/release goes neutral, no second pad Poll and no game memory writes\n";
 }

@@ -6,6 +6,7 @@
 #pragma once
 #include "core/log.h"
 #include "coop/room_original_eye_contract.hpp"
+#include "coop/room_original_local_pad_tap.hpp"
 #include "coop/room_original_frame_continuity_contract.hpp"
 #include "coop/room_original_scene_lifetime_trace.hpp"
 #include "kernel/memory.h"
@@ -297,7 +298,10 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     if(!env||!activity)return;
     jclass cls=env->GetObjectClass(activity);
     if(cls){
-        jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIIIIII)V");
+        static OriginalScenePadIntent padIntent;
+        const int32_t padIntentFlags=padIntent.Observe(LocalPadTap(),sceneQualified,
+            coreEpisode,world,coreLevel,coreStage,static_cast<uint64_t>(SDL_GetTicks()));
+        jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIIIIIII)V");
         if(method)env->CallVoidMethod(activity,method,
             static_cast<jint>(result.x),static_cast<jint>(result.y),
             static_cast<jint>(result.z),static_cast<jint>(body.x),
@@ -305,7 +309,8 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
             static_cast<jint>(sourceYaw),
             static_cast<jint>(sceneQualified?coreEpisode:0u),
             static_cast<jint>(sceneQualified?coreLevel:-1),
-            static_cast<jint>(sceneQualified?coreStage:-1));
+            static_cast<jint>(sceneQualified?coreStage:-1),
+            static_cast<jint>(padIntentFlags));
         if(env->ExceptionCheck())env->ExceptionClear();
         // Only a source-matched ORIGINAL stage may become a value-only hint
         // for the room, never a scene-loaded report or STORY_READY.
