@@ -9,6 +9,7 @@ import javax.net.ssl.SSLContext;
 /** Real TLS and RoomSession, synthetic original scene and part values; no game. */
 public final class NativeObjectAuthorityHarness implements AutoCloseable {
     private static native boolean verify(NativeObjectAuthorityHarness activity,int mode);
+    private static native boolean verifyPoll(NativeObjectAuthorityHarness activity);
     public static void main(String[] args)throws Exception{
         System.load(args[1]);
         for(int mode=0;mode<9;++mode){
@@ -16,6 +17,10 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
                 if(!verify(activity,mode))throw new AssertionError("Native authority result");
                 System.out.println("REAL_JNI_TLS_PART_AUTHORITY_PASS mode="+mode);
             }
+        }
+        try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
+            if(!verifyPoll(activity))throw new AssertionError("Native poll continuity");
+            System.out.println("REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS");
         }
     }
     private final RoomSession host=RoomSession.create(),guest=RoomSession.create();
@@ -25,6 +30,26 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     public boolean throwDuringHostOffer;
     public boolean cancelDuringApply;
     public boolean throwDuringCheck;
+    public boolean throwAfterObjectDequeue,waitForObjectPoll;
+    public void queuePollFixtureEvent(int ordinal)throws Exception{
+        host.observeOriginalStageIdentityFromGameThread(55,0,1);
+        if(!host.offerOriginalHostPropDepletionFromGameThread(55,0,1,
+                RoomObjectEventWire.propKey(7,20,ordinal),1,2,3,
+                Float.floatToRawIntBits(35f)))
+            throw new AssertionError("Synthetic poll event offer");
+    }
+    public int[] coopPollHostObjectEventFromGameThread()throws Exception{
+        final int[][] received={null};
+        until(()->{
+            guest.observeOriginalStageIdentityFromGameThread(61,0,1);
+            int[] next=guest.pollOriginalHostObjectEventFrameFromGameThread();
+            if(waitForObjectPoll&&next.length==1&&next[0]==0)return false;
+            received[0]=next;return true;
+        });
+        if(throwAfterObjectDequeue&&received[0].length==14)
+            throw new IllegalStateException("Synthetic failure after dequeue");
+        return received[0];
+    }
     private interface Condition { boolean ready() throws Exception; }
     private static void until(Condition condition)throws Exception{
         long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(10);

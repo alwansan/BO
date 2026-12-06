@@ -875,6 +875,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             objContract=(root/'src/coop/room_original_guest_host_object_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('coopPollHostObjectEventFromGameThread',obj)
             self.assertIn('GuestOriginalHostObjects().Ingest(',obj)
+            object_poll=obj.split('inline void PollHostObjectEventsOnOriginalGuestThread(',1)[1]
+            before_call,after_call=object_poll.split('jobject response=env->CallObjectMethod(activity,method);',1)
+            self.assertIn('GuestOriginalHostObjects().CheckLocalLaunch(key)',before_call)
+            lookup=before_call.split('jmethodID method=env->GetMethodID(cls,',1)[1]
+            self.assertNotIn('GuestOriginalHostObjects().Reset()',lookup)
+            self.assertIn('if(!method)return;',lookup)
+            self.assertIn('env->ExceptionClear();GuestOriginalHostObjects().Reset();return;',after_call)
             self.assertIn('PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,',eye)
             self.assertIn('OriginalGuestHostObjectInbox',objContract)
             self.assertIn('kCapacity=64u',objContract)

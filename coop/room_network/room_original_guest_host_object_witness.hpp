@@ -115,7 +115,7 @@ inline OriginalGuestHostObjectInbox& GuestOriginalHostObjects()noexcept{
 }
 inline void PollHostObjectEventsOnOriginalGuestThread(
  JNIEnv* env,jobject activity,jclass cls,bool verifiedOriginalScene)noexcept{
- if(!verifiedOriginalScene||!env||!activity||!cls){
+ if(!verifiedOriginalScene){
   GuestOriginalHostObjects().Reset();return;
  }
  OriginalGuestLaunchMatchKey key{};
@@ -123,10 +123,18 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
   GuestOriginalHostObjects().Reset();return;
  }
  if(!GuestOriginalHostObjects().CheckLocalLaunch(key))return;
+ // Before invoking Java, no event can have been dequeued by this poll.
+ // A temporary bridge failure must not erase the accepted FIFO or its
+ // sequence watermark. The consumer still checks live Java authority.
+ if(!env)return;
+ if(env->ExceptionCheck()){env->ExceptionClear();return;}
+ if(!activity||!cls)return;
  jmethodID method=env->GetMethodID(cls,
     "coopPollHostObjectEventFromGameThread","()[I");
- if(env->ExceptionCheck()){env->ExceptionClear();GuestOriginalHostObjects().Reset();return;}
- if(!method){GuestOriginalHostObjects().Reset();return;}
+ if(env->ExceptionCheck()){env->ExceptionClear();return;}
+ if(!method)return;
+ // After invocation the dequeue outcome may be unknown. Retain the
+ // existing fail-closed reset policy for every such failure.
  jobject response=env->CallObjectMethod(activity,method);
  if(env->ExceptionCheck()){
   env->ExceptionClear();GuestOriginalHostObjects().Reset();return;

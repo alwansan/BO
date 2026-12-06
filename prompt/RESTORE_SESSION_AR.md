@@ -1,3 +1,13 @@
+## Chat Work68 — حفظ ترتيب أحداث الأجسام عند تعذر JNI قبل القراءة، 2026-12-06
+
+على `7db4d3db8826e77a52117cc05e9673ad3d2e211d` CI 5/5: TLS47661869762/job146120990800 أثبت HOST_SOURCE_PRE_READY_UNLOAD_TLS_PASS وORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47661869770 وAndroid source47661869723 وpreflight47661869718 وUDP47661869727 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في تسليم أحداث الأجسام: room_original_guest_host_object_witness.hpp:116–155 كان Reset عند تعذر JNI/method lookup قبل CallObjectMethod، رغم عدم dequeue في Java؛ يفقد FIFO وwatermark وقد يرفض sequence التالية التي تبدأ من >1. لا عطل حي مقاس. بعد verifiedOriginalScene وReadMatchedKey وCheckLocalLaunch كما كانت، نعزل فشل ما قبل الاستدعاء: env/activity/class غير متاحة أو exception/lookup لا تمس FIFO أو watermark. فقد المصدر أو المطابقة ونتيجة -1/invalid أو استثناء بعد Java تبقى سياسة Reset السابقة، دون إعادة تشغيل حدث مجهول أو تعديل تسلسل/سعة/مفاتيح أو wire. صلاحية قراءة/تطبيق الحدث تبقى OriginalHostObjectAuthorityCurrent وsource/generation/prestate؛ لا استنتاج صحة TLS أثناء الغياب، ولا تفعيل BO_COOP_ENABLE_GUEST_PART_APPLY أو محوّل عام أو كتابة محرك.
+
+تمديد runner JNI/TLS الاعتيادي الموجود: أحداث TLS host/guest اصطناعية seq1..5؛ method lookup مفقود ومراجع غائبة واستثناء سابق لا تحذف seq1، ثم قبول seq2 وترتيبهما، قراءة zero، seq3، استثناء بعد dequeue seq4 يمسح، seq5 لا يبدأ stream من جديد. لا SDL/BLACK فعلي (diagnostic stubs فقط). REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS إلزامية في runner؛ staging يثبت حدود الاستدعاء. لم يشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إبطال طلب المضيف المصدري عند التفريغ قبل READY، 2026-12-06
 
 على `d1fbde8f77d24d5d582e25b6fac3b2f20af7fea4` CI 5/5: TLS47660840848/job146117716714 أثبت FRONTEND_LOCAL_READY_LAUNCH_RETIREMENT_TLS_PASS وFRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47660840812 وAndroid source47660840774 وpreflight47660840892 وUDP47660840773 ناجحة. لا إعادة يدوية.

@@ -5,6 +5,10 @@
 #include <cassert>
 
 using namespace blackcoop;
+// The real JNI poll is exercised below. No Android activity or diagnostic
+// provider is installed in this desktop fixture.
+void* SDL_GetAndroidJNIEnv(){return nullptr;}
+void* SDL_GetAndroidActivity(){return nullptr;}
 struct TestPartIO {
  JNIEnv* env;
  jobject activity;
@@ -187,4 +191,83 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
   }
   env->DeleteLocalRef(eventArray);env->DeleteLocalRef(scopeArray);env->DeleteLocalRef(cls);
   return JNI_TRUE;
+}
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyPoll(
+    JNIEnv* env,jclass,jobject activity){
+ const auto cls=env->GetObjectClass(activity);
+ assert(cls&&!env->ExceptionCheck());
+ const auto readScope=env->GetMethodID(cls,"scope","()[I");
+ assert(readScope&&!env->ExceptionCheck());
+ const auto scopeArray=static_cast<jintArray>(env->CallObjectMethod(activity,readScope));
+ assert(scopeArray&&!env->ExceptionCheck());
+ jint raw[9]{};
+ env->GetIntArrayRegion(scopeArray,0,9,raw);
+ assert(!env->ExceptionCheck());
+ env->DeleteLocalRef(scopeArray);
+ const OriginalGuestPreparedStory plan{uint32_t(raw[3]),uint32_t(raw[4]),
+     uint32_t(raw[5]),uint32_t(raw[6]),uint8_t(raw[1]),uint8_t(raw[2]),
+     uint8_t(raw[7]),uint8_t(raw[8])};
+ auto& gate=GuestOriginalLaunchMatch();
+ gate.Reset();
+ assert(gate.ObserveOriginalStreamingEntry(uint32_t(raw[0]),raw[1],raw[2],&plan)==78);
+ for(unsigned i=0;i<30;++i)gate.ObserveOriginalRunningWorld(
+     uint32_t(raw[0]),0x100000u,raw[1],raw[2],true);
+ OriginalGuestLaunchMatchKey key{};
+ assert(gate.ReadMatchedKey(key));
+ auto& inbox=GuestOriginalHostObjects();
+ inbox.Reset();
+ const auto offer=env->GetMethodID(cls,"queuePollFixtureEvent","(I)V");
+ assert(offer&&!env->ExceptionCheck());
+ const auto fault=env->GetFieldID(cls,"throwAfterObjectDequeue","Z");
+ assert(fault&&!env->ExceptionCheck());
+ const auto wait=env->GetFieldID(cls,"waitForObjectPoll","Z");
+ assert(wait&&!env->ExceptionCheck());
+ const auto noPollClass=env->FindClass("java/lang/Object");
+ assert(noPollClass&&!env->ExceptionCheck());
+ const auto exceptionClass=env->FindClass("java/lang/IllegalStateException");
+ assert(exceptionClass&&!env->ExceptionCheck());
+ auto queue=[&](jint ordinal){
+  env->CallVoidMethod(activity,offer,ordinal);
+  assert(!env->ExceptionCheck());
+ };
+ auto poll=[&](){PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,true);};
+ env->SetBooleanField(activity,wait,JNI_TRUE);
+ queue(14);poll();
+ assert(inbox.Pending()==1&&!inbox.Poisoned());
+ // The lookup cannot invoke Java. Missing resources and a pending JNI
+ // exception also cannot remove the next frame from the Java queue.
+ queue(15);
+ PollHostObjectEventsOnOriginalGuestThread(nullptr,activity,cls,true);
+ PollHostObjectEventsOnOriginalGuestThread(env,nullptr,cls,true);
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,nullptr,true);
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,noPollClass,true);
+ assert(!env->ExceptionCheck()&&inbox.Pending()==1);
+ assert(env->ThrowNew(exceptionClass,"Synthetic pre-call fault")==0);
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,true);
+ assert(!env->ExceptionCheck()&&inbox.Pending()==1);
+ poll();
+ assert(inbox.Pending()==2&&!inbox.Poisoned());
+ OriginalHostObjectEvent first{},second{};
+ assert(inbox.Take(first)&&inbox.Take(second)&&inbox.Pending()==0);
+ assert(first.sequence==1&&second.sequence==2&&first.objectKey!=second.objectKey);
+ env->SetBooleanField(activity,wait,JNI_FALSE);
+ poll(); // successful zero result must retain the sequence watermark
+ env->SetBooleanField(activity,wait,JNI_TRUE);
+ queue(16);poll();assert(inbox.Pending()==1);
+ // Once Java has actually removed an event, its exception is not
+ // equivalent to a failed method lookup. Do not retain a partial stream.
+ env->SetBooleanField(activity,fault,JNI_TRUE);
+ queue(17);poll();
+ assert(!env->ExceptionCheck()&&inbox.Pending()==0);
+ env->SetBooleanField(activity,fault,JNI_FALSE);
+ queue(18);poll();
+ assert(inbox.Pending()==0&&!inbox.Take(first)); // cannot restart at seq 5
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,false);
+ assert(inbox.Pending()==0);
+ env->DeleteLocalRef(exceptionClass);
+ env->DeleteLocalRef(noPollClass);
+ env->DeleteLocalRef(cls);
+ return JNI_TRUE;
 }

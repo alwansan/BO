@@ -1,4 +1,26 @@
 {
+  "work68ChatObjectPrecallContinuity": {
+    "date": "2026-12-06",
+    "base": "7db4d3db8826e77a52117cc05e9673ad3d2e211d",
+    "validation": {
+      "success": 5,
+      "tls": 47661869762,
+      "tlsJob": 146120990800,
+      "android": 47661869770,
+      "androidSource": 47661869723,
+      "preflight": 47661869718,
+      "udp": 47661869727,
+      "markers": [
+        "HOST_SOURCE_PRE_READY_UNLOAD_TLS_PASS",
+        "ORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Native ordered host-object poll retains accepted FIFO and watermark only for provably pre-invocation JNI unavailability while original scene and launch key remain valid. Scope loss, post-invocation uncertain dequeue and malformed/revoked result retain existing reset policy; live authority checks before consumption unchanged. No engine writer activation.",
+    "test": "REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS expected from existing ordinary JVM/JNI/TLS runner: two genuine TLS fixture events, missing JNI method/resources/pending exception before call, ordered dequeue, zero poll, post-dequeue exception reset and rejection of seq5 as first event. Java callbacks and storage synthetic, no local execution.",
+    "next": "Verify new existing CI and literal marker then independent ordinary gameplay gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostSourcePreReadyUnload": {
     "date": "2026-12-06",
     "base": "d1fbde8f77d24d5d582e25b6fac3b2f20af7fea4",
