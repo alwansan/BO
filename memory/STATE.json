@@ -1,4 +1,23 @@
 {
+  "work68ChatProductionNameSubmitWarp": {
+    "date": "2026-12-06",
+    "base": "ec908c68fc6831ee8bcd4df50bd2c8029ea2150f",
+    "validation": {
+      "success": 6,
+      "preflight": 47613080214,
+      "job": 145966940962,
+      "marker": "MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS",
+      "androidSource": 47613080198,
+      "warp": 47613080257,
+      "parallel": 47613080210,
+      "engine": 47613080258,
+      "udp": 47613080192
+    },
+    "change": "WARP now exercises actual SubmitModNameQuad and ModNameVertexUploadKernel instead of manually retained VB. Two distinct synthetic names simultaneously at left/right anchors with opaque/partial/clear pixel comparisons, rejection before alloc and after upload with no draw and other peer unchanged. Seven completed draws plus one post-upload rejection = eight released header/data pairs, no early free, quarantine, leak or input state mutation. Mandatory result metadata; sparse checkout includes production helper. No production code changes. Prior preparation rejected mismatched workflow indentation before writing; corrected exact substring anchor.",
+    "expected": "MOD_NAME_PRODUCTION_SUBMIT_WARP_PASS; new CI pending; no local run",
+    "next": "Verify WARP and move to first independent original gameplay/interaction/scene gap; don't repeat label rendering qualification absent concrete failure. Android Vulkan runtime, actual camera and visibility on two phones remain unverified. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalNameSubmit": {
     "date": "2026-12-06",
     "base": "8fa70233a64be5a4459bed00dd4bb24c550db93d",

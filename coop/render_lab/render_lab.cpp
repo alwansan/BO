@@ -23,6 +23,7 @@
 #include "room_mod_human_presentation.hpp"
 #include "room_mod_name_texture.hpp"
 #include "room_mod_name_texture_slots.hpp"
+#include "room_mod_name_submit.hpp"
 
 namespace kernel { uint8_t* g_base = nullptr; }
 namespace app {
@@ -75,12 +76,13 @@ struct OwnedSurface {
 
 // This delegates allocation/upload/free to the actual production bridge.
 // Instrumentation checks queued resource use has ended before freeing.
-struct CheckedUpload {
+template<class Actual>
+struct CheckedVertexUpload {
     gpu::Backend& backend;
-    blackcoop::ModPlaceholderUploadKernel actual;
+    Actual actual;
     uint32_t allocated=0, freed=0, quarantined=0;
     bool earlyFree=false, badRelease=false;
-    explicit CheckedUpload(gpu::Backend& b):backend(b),actual(b) {}
+    explicit CheckedVertexUpload(gpu::Backend& b):backend(b),actual(b) {}
     bool BackendIs(const gpu::Backend& b) const noexcept { return actual.BackendIs(b); }
     bool Allocate(blackcoop::ModPlaceholderLease& l) {
         if (!actual.Allocate(l)) return false;
@@ -99,6 +101,8 @@ struct CheckedUpload {
         ++quarantined; actual.Quarantine(l);
     }
 };
+using CheckedUpload=CheckedVertexUpload<blackcoop::ModPlaceholderUploadKernel>;
+using CheckedNameUpload=CheckedVertexUpload<blackcoop::ModNameVertexUploadKernel>;
 
 uint32_t Pixel(const OwnedSurface& color,uint32_t x,uint32_t y) {
     return kernel::R32(color.data+y*kPitch+x*4);
@@ -340,35 +344,29 @@ int main() {
                 "detached name quad carried a resource");
         uint32_t nameHeader=0;
         Require(nameSlots.Acquire(*backend,0,tex,nameHeader),"name slot unavailable");
-        const uint32_t nameVertexData=mem::AllocContiguous(uint32_t(sizeof(nameQuad.vertices)),0,0xffffffffu,4096);
-        const uint32_t nameVertexHeader=mem::AllocSystem(20);
-        Require(nameHeader&&nameVertexData&&nameVertexHeader,"name resources unavailable");
+        Require(nameHeader,"name resource unavailable");
+        CheckedNameUpload nameUpload(*backend);
+        const auto nameMemoryBefore=mem::Query();
         gpu::TextureDesc nameDesc;
         Require(gpu::Describe(nameHeader,nameDesc)&&nameDesc.data&&
                 nameDesc.format==0x12&&nameDesc.width==16&&nameDesc.height==8&&
                 nameDesc.pitch==64&&nameDesc.linear,"name texture ABI mismatch");
         const uint32_t nameData=nameDesc.data;
-        std::memcpy(kernel::HostPtr(nameVertexData),nameQuad.vertices.data(),sizeof(nameQuad.vertices));
-        std::memset(kernel::HostPtr(nameVertexHeader),0,20);
-        kernel::W32(nameVertexHeader,1);
-        kernel::W32(nameVertexHeader+4,mem::PhysicalFromVirtual(nameVertexData));
-        nameQuad.state.textures[0]=nameHeader;
-        nameQuad.state.streams[0]={nameVertexHeader,sizeof(blackcoop::ModNameVertex)};
-        auto drawName=[&]{
-            backend->Draw(nameQuad.state,5,0,6,nullptr);
-            const auto fence=backend->Fence();
-            Require(fence!=0,"name fence unavailable");
-            backend->WaitFence(fence);
-            Require(!backend->FencePending(fence)&&!backend->Busy(nameHeader)&&
-                    !backend->Busy(nameVertexHeader),"name resources still busy");
+        // Exercise the actual production submission/vertex ledger instead
+        // of retaining a manual VB and calling Backend::Draw directly.
+        auto drawName=[&](const blackcoop::ModNameQuad& quad,uint32_t texture){
+            Require(blackcoop::SubmitModNameQuad(*backend,nameUpload,quad,texture,[]{return true;})==
+                    blackcoop::ModPlaceholderSubmitResult::Completed,"fenced name submission failed");
+            Require(!backend->Busy(texture)&&!quad.state.textures[0]&&!quad.state.streams[0].vb,
+                    "name texture busy or prepared state mutated");
             sync();
         };
-        clear(1.0f);drawName();
+        clear(1.0f);drawName(nameQuad,nameHeader);
         ExpectColor(Pixel(color,28,28),0xffffffffu,"opaque_name_mask");
         ExpectColor(Pixel(color,35,28),0xff889098u,"partial_name_alpha_blend");
         ExpectColor(Pixel(color,32,28),kClear,"transparent_name_mask");
         ExpectColor(Pixel(color,28,33),kClear,"name_above_anchor_only");
-        clear(0.1f);drawName();
+        clear(0.1f);drawName(nameQuad,nameHeader);
         ExpectColor(Pixel(color,28,28),kClear,"world_depth_occludes_name");
         // Same-size but different alpha mask: the old cached image must
         // remain unchanged throughout the same present, despite completed
@@ -391,13 +389,41 @@ int main() {
         Require(gpu::Describe(other,otherDesc)&&gpu::Describe(third,thirdDesc)&&
                 otherDesc.data!=nameData&&thirdDesc.data!=nameData&&thirdDesc.data!=otherDesc.data,
                 "name slots alias data addresses");
-        clear(1.0f);drawName();
+        clear(1.0f);drawName(nameQuad,nameHeader);
         ExpectColor(Pixel(color,28,28),0xffffffffu,"same_present_original_mask");
-        nameQuad.state.textures[0]=other;
-        clear(1.0f);drawName();
+        clear(1.0f);drawName(nameQuad,other);
         ExpectColor(Pixel(color,28,28),kClear,"same_present_independent_peer_mask");
         ExpectColor(Pixel(color,35,28),0xff889098u,"independent_peer_partial_alpha");
-        nameQuad.state.textures[0]=nameHeader;
+        // Distinct peers in one owned view, no clear between submissions.
+        // The second draw must consume its own vertices and mask rather
+        // than the first draw's recycled VB or texture.
+        auto left=named,right=named;left.x=-50;right.x=50;right.peer=3;right.name[0]='B';
+        blackcoop::ModNameQuad leftQuad,rightQuad;
+        Require(blackcoop::PrepareModNameQuad(original,nameCamera,left,tex,leftQuad)&&
+                blackcoop::PrepareModNameQuad(original,nameCamera,right,changed,rightQuad),
+                "two name quads preparation failed");
+        clear(1.0f);
+        drawName(leftQuad,nameHeader);drawName(rightQuad,other);
+        ExpectColor(Pixel(color,12,28),0xffffffffu,"two_names_left_opaque");
+        ExpectColor(Pixel(color,19,28),0xff889098u,"two_names_left_partial");
+        ExpectColor(Pixel(color,44,28),kClear,"two_names_right_transparent");
+        ExpectColor(Pixel(color,51,28),0xff889098u,"two_names_right_partial");
+        ExpectColor(Pixel(color,32,28),kClear,"two_names_between_clear");
+        // Reject before allocation and after the upload without issuing a
+        // draw. A full opaque mask would overwrite the right transparent
+        // pixel if the second scope check were missed.
+        const auto beforeReject=nameUpload.allocated;
+        Require(blackcoop::SubmitModNameQuad(*backend,nameUpload,rightQuad,nameHeader,[]{return false;})==
+                blackcoop::ModPlaceholderSubmitResult::Rejected&&nameUpload.allocated==beforeReject,
+                "initial name scope rejection allocated");
+        unsigned scopeChecks=0;
+        Require(blackcoop::SubmitModNameQuad(*backend,nameUpload,rightQuad,nameHeader,[&]{return ++scopeChecks==1;})==
+                blackcoop::ModPlaceholderSubmitResult::Rejected&&scopeChecks==2&&
+                nameUpload.allocated==beforeReject+1&&nameUpload.freed==nameUpload.allocated,
+                "post-upload name scope rejection did not free");
+        sync();
+        ExpectColor(Pixel(color,44,28),kClear,"revoked_name_no_draw");
+        ExpectColor(Pixel(color,12,28),0xffffffffu,"revoked_name_other_peer_unchanged");
         const auto dirtyBefore=gpu::DirtyEpoch(nameData);
         // Real SDK Present (not a synthetic epoch increment), then wait for
         // the actual deferred backend to process it before rewriting bytes.
@@ -410,7 +436,7 @@ int main() {
         gpu::TextureDesc replaced;
         Require(gpu::Describe(repeat,replaced)&&replaced.data==nameData,
                 "replacement changed address");
-        clear(1.0f);drawName();
+        clear(1.0f);drawName(nameQuad,nameHeader);
         ExpectColor(Pixel(color,28,28),kClear,"same_address_new_present_mask");
         ExpectColor(Pixel(color,35,28),0xff889098u,"replacement_partial_alpha");
         Require(!nameSlots.Acquire(*backend,0,tex,rejected),
@@ -421,25 +447,30 @@ int main() {
                 "replacement allocated more guest memory");
         Require(SameInputState(original,before),"name draw mutated original State");
         backend->Flush();
+        const auto nameMemoryAfter=mem::Query();
+        Require(nameUpload.allocated==8&&nameUpload.freed==8&&!nameUpload.quarantined&&
+                !nameUpload.earlyFree&&!nameUpload.badRelease&&
+                nameMemoryBefore.contiguous_used==nameMemoryAfter.contiguous_used&&
+                nameMemoryBefore.system_used==nameMemoryAfter.system_used,
+                "production name vertex lease accounting failed");
         ImGui_ImplDX12_Shutdown();
         backend.reset(); // no surface/header release while backend can use them.
-        mem::FreeSystem(nameVertexHeader);mem::FreeContiguous(nameVertexData);
         nameSlots.ReleaseAfterBackendStopped();
         Require(!mem::AllocationSize(nameHeader)&&!mem::AllocationSize(nameData)&&
                 !mem::AllocationSize(other)&&!mem::AllocationSize(otherDesc.data)&&
-                !mem::AllocationSize(third)&&!mem::AllocationSize(thirdDesc.data)&&
-                !mem::AllocationSize(nameVertexHeader)&&!mem::AllocationSize(nameVertexData),
+                !mem::AllocationSize(third)&&!mem::AllocationSize(thirdDesc.data),
                 "name storage not released after backend teardown");
         color.Free(); depth.Free();
         ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext(); DestroyWindow(app::window);
         std::ofstream result("rasterization-result.json");
-        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":15,"fenced_upload_frees":15,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_slots_fixed_until_backend_teardown":true,"name_same_address_replacement_after_confirmed_present":true,"name_same_present_rewrite_rejected":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
+        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":15,"fenced_upload_frees":15,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_slots_fixed_until_backend_teardown":true,"name_same_address_replacement_after_confirmed_present":true,"name_same_present_rewrite_rejected":true,"production_name_submit":true,"name_vertex_allocations":8,"name_vertex_frees":8,"two_simultaneous_name_quads":true,"post_upload_revocation_no_draw":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
         Require(bool(result),"result metadata write failed");
         std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("PEER_PROJECTED_DEPTH_WARP_READBACK_PASS separated overlapping silhouettes, reversed projection, 15 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_MASK_WARP_READBACK_PASS synthetic alpha/transparent/occlusion, bounded owned texture slots; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS three fixed slots, same-present rejection, real queued present then same-address new mask; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("MOD_NAME_PRODUCTION_SUBMIT_WARP_PASS two distinct masks/positions in one view, seven completed draws, eight fenced/rejected vertex releases, no revoked draw; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("ACTUAL_SDK_WARP_RASTERIZATION_PASS color_depth_occlusion_no_depth_write_real_queue_fence_no_assets_no_gameplay");
         return 0;
     } catch (const std::exception& e) {

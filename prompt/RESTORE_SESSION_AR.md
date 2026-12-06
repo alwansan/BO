@@ -1,3 +1,13 @@
+## Chat Work68 — اختبار SubmitModNameQuad الإنتاجي في WARP، 2026-12-06
+
+على `ec908c68fc6831ee8bcd4df50bd2c8029ea2150f` CI 6/6: preflight47613080214/job145966940962 أثبت MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS وMOD_NAME_MASK_JNI_SCOPE_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS؛ Android source47613080198 وWARP47613080257 وparallel47613080210 وharness47613080258 وUDP47613080192 ناجحة. لا إعادة يدوية.
+
+استبدال VB اليدوي في مختبر WARP باستدعاء SubmitModNameQuad وModNameVertexUploadKernel الفعليين، قناعا peer مختلفان في view واحدة بلا clear بينهما، مقارنة opaque/partial/transparent ورفض scope قبل التخصيص وبعد upload بلا رسم. المتوقع 7 completed +1 rejected =8 header/data releases، no busy free/quarantine/leak/input mutation؛ metadata إلزامية وsparse checkout للترويسة الفعلية. صُحح anchor الـworkflow الذي رفض التحضير السابق قبل أي كتابة. متوقع MOD_NAME_PRODUCTION_SUBMIT_WARP_PASS؛ لا تشغيل محلي، CI جديد غير متحقق. لا تغيير مصدر إنتاجي.
+
+التالي تحقق WARP ثم انتقل لفجوة مستقلة في الظهور/التفاعل/القصة الأصلية، دون إعادة تأهيل الأسماء بلا فشل ملموس. WARP لا يثبت Vulkan أو الكاميرا/الأسماء الفعلية على الهاتف. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — استدعاء أسماء المود من جسر رسم BLACK الأصلي، 2026-12-06
 
 على `8fa70233a64be5a4459bed00dd4bb24c550db93d` CI 5/5: preflight47612201769/job145964172870 أثبت MOD_NAME_TEXTURE_LIFETIME_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS؛ Android source47612201768 وparallel47612201800 وharness47612201747 وUDP47612201762 ناجحة. لا إعادة يدوية.

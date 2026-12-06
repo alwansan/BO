@@ -58,12 +58,13 @@ pixel dump. Any Init, compilation or readback failure fails the job.
 A new name-mask test converts a synthetic Android-format alpha bitmap into a
 64-byte pitched linear A8R8G8B8 SDK texture and prepares a detached, projected
 quad above a synthetic marker. The actual WARP readback must verify opaque,
-partial-alpha and transparent pixels, placement and depth occlusion. All four
-texture/vertex allocations stay immutable until backend teardown; no claim of
-safe texture-address recycling, live camera or actual glyph rendering.
+partial-alpha and transparent pixels, placement and depth occlusion. The initial immutable-resource test was
+followed by fixed texture-slot reuse and the real production name submission
+helper below; no claim of live camera or actual glyph rendering.
 The SDK caches a same-address texture once per present: even a completed fence
 does not establish safe reuse for different name bytes in the same present.
-This helper is not invoked by the production game bridge.
+The production game bridge now invokes this helper with independently checked
+camera and ticket scope; this lab cannot establish that those checks pass live.
 
 The next WARP test reserves three fixed texture slots before the first draw.
 Each occupies at most 196608 data bytes plus its header. Identical masks can
@@ -74,7 +75,18 @@ uploaded with MarkDirty to the exact same address and verified by readback,
 without new guest allocations. Only after backend teardown are slots freed.
 Android Vulkan source also uses a once-per-present address-keyed cache, but
 WARP does not establish its live rendering or the original game's allocation
-ordering. The staged slot helper is not invoked by the game bridge.
+ordering. The original source now stages a lifecycle adapter, but the live
+Android backend is not run here.
+
+The name pixel checks now call the actual production SubmitModNameQuad and
+ModNameVertexUploadKernel, not a manually retained vertex buffer. Two distinct
+synthetic peer labels draw at separate positions in the same owned view.
+The second peer's transparent and partial pixels must not borrow the first
+peer's opaque mask. Rejected scope before allocation and after upload must
+not draw. Seven completed draws plus one post-upload rejection must release
+all eight vertex header/data pairs, with no busy free, quarantine, leaked
+guest allocation or changed input State. These checks do not run the original
+game, JNI, Android font rasterization or Vulkan.
 
 Artifacts contain only synthetic test diagnostics, pin/deviation metadata and
 licenses. No game image, generated guest source, APK, binary, owner log, save or

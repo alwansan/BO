@@ -9,6 +9,7 @@ on:
       - 'coop/room_network/room_mod_human_presentation.hpp'
       - 'coop/room_network/room_mod_name_texture.hpp'
       - 'coop/room_network/room_mod_name_texture_slots.hpp'
+      - 'coop/room_network/room_mod_name_submit.hpp'
       - 'coop/room_network/room_original_world_camera_frame.hpp'
       - 'coop/room_network/room_mod_placeholder_draw.hpp'
       - 'coop/room_network/room_mod_placeholder_submit.hpp'
@@ -36,6 +37,7 @@ jobs:
             /coop/room_network/room_mod_human_presentation.hpp
             /coop/room_network/room_mod_name_texture.hpp
             /coop/room_network/room_mod_name_texture_slots.hpp
+            /coop/room_network/room_mod_name_submit.hpp
             /coop/room_network/room_original_world_camera_frame.hpp
             /coop/room_network/room_mod_placeholder_draw.hpp
             /coop/room_network/room_mod_placeholder_submit.hpp
@@ -103,7 +105,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item build/rasterization-result.json evidence/rasterization-result.json
           $result = Get-Content evidence/rasterization-result.json -Raw | ConvertFrom-Json
-          if (-not $result.passed) { throw 'Missing passing rasterization result' }
+          if (-not $result.passed -or -not $result.production_name_submit -or $result.name_vertex_allocations -ne 8 -or $result.name_vertex_frees -ne 8 -or -not $result.two_simultaneous_name_quads -or -not $result.post_upload_revocation_no_draw) { throw 'Missing passing production name submission evidence' }
       - name: Collect asset-free diagnostics only
         if: always()
         shell: pwsh
