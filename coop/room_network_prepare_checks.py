@@ -266,9 +266,18 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(objective_apply.index('if(!sourceCurrent())return;'),
                             objective_apply.index('env->CallObjectMethod(activity,poll,scope)'))
             self.assertLess(objective_apply.index('env->CallBooleanMethod(activity,current,scope,'),
-                            objective_apply.index('if(!dispatch::Find(writer)||!sourceCurrent())return 0;'))
-            self.assertLess(objective_apply.index('if(!dispatch::Find(writer)||!sourceCurrent())return 0;'),
+                            objective_apply.index('if(!javaCurrent())return 0;'))
+            final_authority='!ConfirmOriginalObjectiveFinalAuthority(javaCurrent,sourceCurrent))return 0;'
+            self.assertLess(objective_apply.index('if(!javaCurrent())return 0;'),
+                            objective_apply.index('objective_source::Table reread{};'))
+            self.assertLess(objective_apply.index('objective_source::Table reread{};'),
+                            objective_apply.index(final_authority))
+            self.assertLess(objective_apply.index('if(!dispatch::Find(writer)||'),
+                            objective_apply.index(final_authority))
+            self.assertLess(objective_apply.index(final_authority),
                             objective_apply.index('quarantined=true;'))
+            objective_contract=(root/'src/coop/room_original_objective_source.hpp').read_text(encoding='utf-8')
+            self.assertIn('return javaCurrent()&&nativeCurrent();',objective_contract)
             self.assertLess(objective_apply.index('quarantined=true;'),
                             objective_apply.index('kernel::CallGuest(invocation,writer,'))
             self.assertIn('"coopOriginalHostObjectiveFrame","([I)[B"',post_frame)

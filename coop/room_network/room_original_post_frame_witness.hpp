@@ -380,8 +380,11 @@ inline void ApplyOriginalGuestObjectiveTransition(
        const bool activation=SelectOriginalObjectiveActivation(local,remote,target);
        if(!activation&&!SelectOriginalSimpleObjectiveCompletion(memory,table,local,remote,target))return 0;
        const auto selected=target;
-      const auto accepted=env->CallBooleanMethod(activity,current,scope,static_cast<jlong>(sequence));
-      if(env->ExceptionCheck()||accepted!=JNI_TRUE)return 0;
+      const auto javaCurrent=[&]() noexcept {
+        const auto accepted=env->CallBooleanMethod(activity,current,scope,static_cast<jlong>(sequence));
+        return !env->ExceptionCheck()&&accepted==JNI_TRUE;
+      };
+      if(!javaCurrent())return 0;
       objective_source::Table reread{};
        if(!objective_source::ReadTable(memory,world,key.level,key.stage,reread)||reread!=table||
           !CaptureOriginalObjectiveRecords(memory,world,key.level,key.stage,local))return 0;
@@ -408,10 +411,12 @@ inline void ApplyOriginalGuestObjectiveTransition(
          parameter=memory.Read32(descriptor+0x10u); // threshold-1 path uses the local descriptor
          failedReadback=2137;
        }
-       // The earlier frame authorization may have expired during JNI
-       // and the exact local table reread. No attempted write, sequence
-       // advance or quarantine on a pre-dispatch source rejection.
-       if(!dispatch::Find(writer)||!sourceCurrent())return 0;
+       // The exact TLS completion may be superseded or aborted during
+       // local table reread. Recheck it, then the native source at the
+       // current time (the JNI call itself may exhaust its receive budget).
+       // No attempted write, sequence advance or quarantine on rejection.
+       if(!dispatch::Find(writer)||
+          !ConfirmOriginalObjectiveFinalAuthority(javaCurrent,sourceCurrent))return 0;
        quarantined=true;
        kernel::CallGuest(invocation,writer,{target.selectorLow,target.selectorHigh,parameter});
        if(!objective_source::ReadTable(memory,world,key.level,key.stage,reread)||reread!=table||

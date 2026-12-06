@@ -34,6 +34,35 @@ struct ObjectiveMemory {
 };
 
 int main() {
+    // Same final gate used by the staged post-frame writer. Independent
+    // synthetic authority probes; never invoke an original engine writer.
+    {
+        using blackcoop::ConfirmOriginalObjectiveFinalAuthority;
+        bool javaLive=true,nativeLive=true,expireDuringJava=false;
+        unsigned javaCalls=0,nativeCalls=0,dispatches=0;
+        const auto javaCurrent=[&]() noexcept {
+            ++javaCalls;
+            if(expireDuringJava)nativeLive=false;
+            return javaLive;
+        };
+        const auto nativeCurrent=[&]() noexcept {
+            ++nativeCalls;return nativeLive;
+        };
+        const auto tryDispatch=[&]() {
+            if(ConfirmOriginalObjectiveFinalAuthority(javaCurrent,nativeCurrent))++dispatches;
+        };
+        assert(javaCurrent()); // initial completion accepted before local preparation
+        javaLive=false; // ABORT or newer completion during preparation
+        tryDispatch();
+        assert(javaCalls==2&&nativeCalls==0&&dispatches==0);
+        javaLive=true;expireDuringJava=true; // expiry during final JNI check
+        tryDispatch();
+        assert(javaCalls==3&&nativeCalls==1&&dispatches==0);
+        expireDuringJava=false;nativeLive=true;
+        tryDispatch();
+        assert(javaCalls==4&&nativeCalls==2&&dispatches==1);
+        std::cout<<"ORIGINAL_OBJECTIVE_FINAL_AUTHORITY_ORDER_PASS retired completion, native expiry during final query, fresh recovery; SYNTHETIC ONLY\n";
+    }
     ObjectiveMemory memory;
     constexpr auto world = ObjectiveMemory::world, data = ObjectiveMemory::levelData;
     constexpr auto descriptors = ObjectiveMemory::descriptors, rows = ObjectiveMemory::rows;

@@ -34,6 +34,16 @@ public:
     }
 };
 
+// Final independent read-only authority checks, AFTER local preparation.
+// Java rechecks the exact completion; native must be sampled afterwards
+// because the JNI check can itself consume the remaining freshness budget.
+// This is a last observation, not an atomic lease through the engine call.
+template<class JavaCurrent,class NativeCurrent>
+inline bool ConfirmOriginalObjectiveFinalAuthority(
+    JavaCurrent&& javaCurrent,NativeCurrent&& nativeCurrent) noexcept {
+    return javaCurrent()&&nativeCurrent();
+}
+
 namespace objective_source {
 
 constexpr uint32_t kMaxRecords = 4096;

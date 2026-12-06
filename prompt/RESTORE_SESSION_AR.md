@@ -1,3 +1,13 @@
+## Chat Work68 — إعادة تحقق TLS للأهداف قبل الكاتب الأصلي، 2026-12-07
+
+على `f620f001be25592c0ff641477b627d84dd73a330` CI 5/5: TLS47703939205/job146254031632 أكد ORIGINAL_PRE_READY_SOURCE_AGE_TLS_PASS؛ Android source47703939232 وAndroid platform47703939209 وpreflight47703939241 وUDP47703939218 ناجحة. لا إعادة يدوية.
+
+فجوة تقدم مهمة مستقلة عن فحص canonical native النهائي السابق: ApplyOriginalGuestObjectiveTransition يفحص coopOriginalHostObjectiveCurrent قبل reread للجدول المحلي واختيار writer، ثم يفحص native source فقط. وصول ABORT أو completion أحدث أثناء التجهيز لا يلزم أن ينعكس فوراً في native cached humans/NPC. أبق أول تحقق Java، وأعد نفس فحص sequence/scope بعد reread/اختيار writer وdispatch::Find، ثم native sourceCurrent بعد JNI بواسطة ConfirmOriginalObjectiveFinalAuthority. رفض قبل quarantine/CallGuest لا يستهلك sequence ولا يكتب. لا تغيير ABI/كاتب/هدف/قراءة محلية/250ms/READY/COMMIT أو AI/save/wire، لا ضمان ذرية بعد آخر فحص أو إعادة دخول native، لا سباق هاتف مقاس.
+
+test_room_original_objective_source.cpp يختبر الحارس المستعمل فعلياً عبر callbacks اصطناعية: قبول أول، supersession أو abort قبل آخر فحص يمنع الكاتب، expiry أثناء آخر Java query يمنع الكاتب، fresh recovery يجيز dispatch fixture فقط. ORIGINAL_OBJECTIVE_FINAL_AUTHORITY_ORDER_PASS متوقعة؛ staging يثبت ترتيب الفحصين وإعادة قراءة الجدول وقبل quarantine. دليل TLS السابق RoomObjectiveSessionTlsTest بالفعل يرفض completion مستبدلة/ABORT؛ لا تعديل أو إعادة يدوية لتلك الفحوص. لم يُشغّل الاختبار الجديد محلياً. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة.
+
+---
+
 ## Chat Work68 — صلاحية عمر المصدر قبل READY وربط الأهداف، 2026-12-06
 
 على `c51d43bf4195f9f4fb5318c0eaa79dd570db875f` CI 4/4: preflight47702860826/job146250646142 أكد ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS؛ parallel47702860811 وAndroid source47702860815 وUDP47702860892 ناجحة. لا إعادة يدوية.

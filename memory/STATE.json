@@ -1,4 +1,24 @@
 {
+  "work68ChatObjectiveFinalAuthority": {
+    "date": "2026-12-07",
+    "base": "f620f001be25592c0ff641477b627d84dd73a330",
+    "validation": {
+      "success": 5,
+      "tls": 47703939205,
+      "tlsJob": 146254031632,
+      "preflight": 47703939241,
+      "androidSource": 47703939232,
+      "androidPlatform": 47703939209,
+      "udp": 47703939218,
+      "markers": [
+        "ORIGINAL_PRE_READY_SOURCE_AGE_TLS_PASS"
+      ]
+    },
+    "change": "Final objective dispatch rechecks exact Java completion after local table reread and before native source check and original writer; pre-dispatch rejection does not consume sequence or quarantine. No atomicity or gameplay claim.",
+    "test": "ORIGINAL_OBJECTIVE_FINAL_AUTHORITY_ORDER_PASS expected; actual helper with synthetic authority probes; Java supersession/abort and native expiry during final query refuse dispatch, recovery allowed; staging ordering. Previous real TLS completion revocation evidence unchanged. Not run locally.",
+    "next": "Verify CI and marker. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatPreReadySourceAge": {
     "date": "2026-12-06",
     "base": "c51d43bf4195f9f4fb5318c0eaa79dd570db875f",
