@@ -543,9 +543,59 @@ public final class PlatformInstrumentation extends Instrumentation {
                      check(RoomOverlay.isShowingForTest());
                      check(!RoomOverlay.continueLaterMissionForTest());
                  });
+                 // A different stage of level zero is not the exact 0/1
+                 // automatic initial launch. Test the actual overlay over
+                 // TLS; synthetic stage identity does not prove availability.
+                 check(hosting.observeOriginalStageIdentityFromGameThread(12,0,2));
+                 check(hosting.prepareObservedHostStageFromGameThread());
+                 RoomStoryWire.Ticket sameLevel=hosting.storyStatus().ticket;
+                 check(sameLevel!=null&&sameLevel.mission==0&&sameLevel.stage==2);
+                 until=System.nanoTime()+7_000_000_000L;
+                 while(!sameLevel.same(joining.storyStatus().ticket)){
+                     check(System.nanoTime()<until);Thread.sleep(20);
+                 }
+                 check(sameLevel.same(RoomOverlay.laterMissionTarget(RoomSession.Phase.JOINED,
+                     joining.storyStatus(),joining.snapshot().roster)));
+                 check(!RoomOverlay.shouldDismissGuestOnNewFirstStage(RoomSession.Phase.JOINED,
+                     joining.storyStatus(),joining.snapshot().roster,null));
+                 hintReady.set(false);
+                 until=System.nanoTime()+7_000_000_000L;
+                 while(!hintReady.get()){
+                     check(System.nanoTime()<until);
+                     runOnMainSync(()->hintReady.set(RoomOverlay.laterMissionHintForTest().contains(
+                         "رقم المستوى في اللعبة: 0 / المرحلة: 2")&&
+                         RoomOverlay.laterMissionHintForTest().contains("لا يحدد المرحلة أو يحمّلها")));
+                     if(!hintReady.get())Thread.sleep(50);
+                 }
+                 runOnMainSync(()->{
+                     check(RoomOverlay.isShowingForTest());
+                     check(RoomOverlay.continueLaterMissionForTest());
+                 });
+                 waitForIdleSync();
+                 runOnMainSync(()->check(!RoomOverlay.isShowingForTest()&&!harness.isFinishing()));
+                 check(joining.snapshot().phase==RoomSession.Phase.JOINED&&
+                     joining.snapshot().roster.self==oldSelf&&sameLevel.same(joining.storyStatus().ticket)&&
+                     hosting.storyStatus().readyMask==0&&!joining.storyStatus().guestReadyQueued&&
+                     !joining.storyStatus().committed&&!hosting.storyStatus().committed);
+                 runOnMainSync(()->RoomOverlay.show(harness,-103));
+                 check(hosting.cancelStoryFromGameThread());
+                 until=System.nanoTime()+7_000_000_000L;
+                 while(joining.storyStatus().ticket!=null){
+                     check(System.nanoTime()<until);Thread.sleep(20);
+                 }
+                 hintReady.set(true);
+                 while(hintReady.get()){
+                     check(System.nanoTime()<until);
+                     runOnMainSync(()->hintReady.set(!RoomOverlay.laterMissionHintForTest().isEmpty()));
+                     if(hintReady.get())Thread.sleep(50);
+                 }
+                 runOnMainSync(()->{
+                     check(RoomOverlay.isShowingForTest());
+                     check(!RoomOverlay.continueLaterMissionForTest());
+                 });
                  // New pending mission, with HOST deliberately not READY.
                  // Guest READY admission must not invite a second local launch.
-                 check(hosting.observeOriginalStageIdentityFromGameThread(12,2,1));
+                 check(hosting.observeOriginalStageIdentityFromGameThread(13,2,1));
                  check(hosting.prepareObservedHostStageFromGameThread());
                  RoomStoryWire.Ticket pendingGuestReadyTicket=hosting.storyStatus().ticket;
                  check(pendingGuestReadyTicket!=null&&pendingGuestReadyTicket.mission==2&&pendingGuestReadyTicket.stage==1);
@@ -687,7 +737,7 @@ public final class PlatformInstrumentation extends Instrumentation {
             while(Thread.getAllStackTraces().keySet().stream().anyMatch(t->t.isAlive()&&t.getName().startsWith("bo-room-"))){
                 if(System.nanoTime()>deadline)throw new AssertionError("Room threads survived close");Thread.sleep(10);
             }
-             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears; GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS distinct local source label during room COMMIT and new PREPARE; GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS observed stage differs from target, matching observation clears hint without READY; GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS pending queued/retired hints and disabled reload action, same room; synthetic only; HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS actual host dialog, room retained, committed ticket protected; synthetic only;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
+             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS synthetic 0/2 ticket, no auto-dismiss, explicit return, room and pending state retained, abort clears; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears; GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS distinct local source label during room COMMIT and new PREPARE; GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS observed stage differs from target, matching observation clears hint without READY; GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS pending queued/retired hints and disabled reload action, same room; synthetic only; HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS actual host dialog, room retained, committed ticket protected; synthetic only;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             android.util.Log.e("BlackTlsPlatform","Platform test failed",failure);

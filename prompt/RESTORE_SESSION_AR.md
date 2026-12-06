@@ -1,3 +1,13 @@
+## Chat Work68 — متابعة يدوية لمرحلة أخرى داخل المستوى صفر، 2026-12-06
+
+على `c26a43ab63fbbb9394adbc7304c327e1bb2f40a5` CI 5/5: preflight47666862622/job146136718326 أثبت MOD_HUMAN_VISIBLE_DEPTH_ORDER_PASS، WARP47666862627/job146136718358 أثبت VISIBLE_PEER_DEPTH_WARP_READBACK_PASS وACTUAL_SDK_WARP_RASTERIZATION_PASS؛ parallel47666862681 وAndroid source47666862593 وUDP47666862614 ناجحة. لا إعادة يدوية.
+
+فجوة واجهة انتقال مستقلة: RoomOverlay.java:95–127 يستثني فقط 0/1 في بوابة auto-dismiss، لكن laterMissionTarget يستبعد mission0 كلها؛ تذكرة أخرى من المستوى0 مثل 0/2 لا تجد مسار متابعة مخصص رغم أن RoomStoryWire/sourceStagePrepare يسمحان stage0..15. ليس إثبات وجود 0/2 كمرحلة قابلة للاختيار أو تحميل Android. نعرض هدف pending لكل تذكرة سليمة غير 0/1، مع شروط session/revision/slot/roster وREADY/retirement كما كانت. النص للمستوى0 يوضح أن الرجوع لا يحدد المرحلة أو يحمّلها؛ لا تغيير auto-dismiss الأول أو native later menu أو loader/READY/COMMIT/wire/save. لا ادعاء عطل حي.
+
+اختبار PlatformInstrumentation الحالي: بعد إلغاء هدف 1/2، مصدر اصطناعي مستقل 0/2 وPREPARE TLS حقيقي؛ الهدف ظاهر ولا auto-dismiss، زر صريح يغلق overlay فقط مع بقاء نفس الغرفة والتذكرة وقناع host READY=0 وعدم READY للضيف؛ إعادة فتح وإلغاء يمسح الهدف، ثم تستمر حالة pending READY السابقة. LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS إلزامية في runner العادي، لم يُشغّل محليًا. لا تعديل workflow أو مسار خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — استقلال ترتيب العمق عن موضع لاعب غير مرسوم، 2026-12-06
 
 على `f58c7ea5a37891d07892537e1cf963cedc92b669` CI 4/4: preflight47665927244/job146133751458 أثبت ORIGINAL_OBJECTIVE_ROW_READBACK_PASS وORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS وORIGINAL_OBJECTIVE_SOURCE_PASS؛ parallel47665927328 وAndroid source47665927253 وUDP47665927240 ناجحة. لا إعادة يدوية.

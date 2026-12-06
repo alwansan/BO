@@ -118,7 +118,11 @@ public final class RoomOverlay {
         if(phase!=RoomSession.Phase.JOINED||story.committed||story.ticket==null||
            roster==null)return null;
         RoomStoryWire.Ticket t=story.ticket;
-        if(t.mission<1||t.mission>7||t.stage<0||t.stage>15||t.sceneEpoch<=0||
+        // Only the exact initial 0/1 ticket uses the first-stage auto
+        // path. Another stage in level zero is an explicit return target,
+        // not a claim that the original frontend can select/load it.
+        if(t.mission<0||t.mission>7||(t.mission==0&&t.stage==1)||
+           t.stage<0||t.stage>15||t.sceneEpoch<=0||
            (t.participants!=3&&t.participants!=7&&t.participants!=15)||
            roster.players==null||roster.players.size()!=Integer.bitCount(t.participants)||
            roster.revision!=t.rosterRevision||
@@ -133,6 +137,8 @@ public final class RoomOverlay {
             return target+"\nتقاعد المصدر المحلي لهذه التذكرة. يلزم طلب مرحلة جديد من المضيف؛ إعادة التحميل وحدها لا تعيد READY. الاتصال بالغرفة مستقل.";
         if(story.guestReadyQueued)
             return target+"\nأُدرج READY المحلي لهذه التذكرة؛ انتظر تأكيد الغرفة دون إعادة اختيار المهمة. الإدراج لا يثبت وصوله أو استمرار المشهد.";
+        if(t.mission==0)
+            return target+"\nارجع إلى اللعبة لمتابعة المرحلة عبر المسار الأصلي. هذا الزر لا يحدد المرحلة أو يحمّلها؛ الاتصال يبقى قائمًا.";
         return target+"\nارجع إلى اللعبة واختر المهمة المفتوحة من القائمة الأصلية. الاتصال يبقى قائمًا؛ التحميل والجاهزية لم يتأكدا بعد.";
     }
     private void updateLaterMission(RoomSession.Status state,RoomSession.StoryStatus story){

@@ -1,4 +1,27 @@
 {
+  "work68ChatLevelZeroOtherStageReturn": {
+    "date": "2026-12-06",
+    "base": "c26a43ab63fbbb9394adbc7304c327e1bb2f40a5",
+    "validation": {
+      "success": 5,
+      "preflight": 47666862622,
+      "preflightJob": 146136718326,
+      "warp": 47666862627,
+      "warpJob": 146136718358,
+      "parallel": 47666862681,
+      "androidSource": 47666862593,
+      "udp": 47666862614,
+      "markers": [
+        "MOD_HUMAN_VISIBLE_DEPTH_ORDER_PASS",
+        "VISIBLE_PEER_DEPTH_WARP_READBACK_PASS",
+        "ACTUAL_SDK_WARP_RASTERIZATION_PASS"
+      ]
+    },
+    "change": "Exact first-stage 0/1 only remains excluded from manual continuation. Authenticated level 0 other stage tickets now expose manual return through the same roster/READY guards. Copy explicitly does not promise selection/loading. No change to native first-stage or later-mission automation, story scope, READY/COMMIT, wire or saves.",
+    "test": "LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS required by existing ordinary Android platform runner: synthetic original 0/2 PREPARE via real TLS, actual dialog remains open, explicit return keeps exact pending ticket and no READY; reopen then ABORT clears. Existing later-mission READY case remains. No local execution.",
+    "next": "Verify normal CI and marker, then independent gameplay gap; no private path/assets/keys or Android emulator branch. Physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatVisiblePeerDepthOrder": {
     "date": "2026-12-06",
     "base": "f58c7ea5a37891d07892537e1cf963cedc92b669",
