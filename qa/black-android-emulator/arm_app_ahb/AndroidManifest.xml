@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.blacklab.armahbprobe">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <application android:label="BLACK Lab Translated ARM64 HardwareBuffer Probe" android:allowBackup="false" android:extractNativeLibs="true"/>
+    <instrumentation android:name=".ArmAhbProbe" android:targetPackage="org.blacklab.armahbprobe" android:functionalTest="true"/>
+</manifest>
