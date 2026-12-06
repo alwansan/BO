@@ -1651,4 +1651,90 @@ function checkStreamArchiveNegatives(r){
 const streamRecord=JSON.parse(readFileSync(new URL("./evidence/47583437171.json",import.meta.url),"utf8"));
 const streamArchive=verifyStreamArchive(streamRecord);
 const streamNegatives=checkStreamArchiveNegatives(streamRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives}},null,2));
+// Batch 26: preserve observed mapping protection, owner close and exact byte readback.
+function verifyMemoryArchive(r){
+  const req=(ok,why)=>{if(!ok)throw Error("MEMORY: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&eq(Object.keys(v).sort(),[...ks].sort());
+  const all=(v,ks,value)=>ks.every(k=>v?.[k]===value);
+  const digests=["19359d1435e9e96e1e907318d82644c6055efd522404ca3b7ccc2f4e4af3ca0e","6c7af33ee067019e1f45c90fa4b3f01142a000971c3c3fc013b9ed4c75a64362","70503d39eaaacdceb03b437c18094f0524d7bedb9c7c567583ad3d87b831791a"];
+  req(r?.run===47585120640&&r.job===145878239550&&r.sourceRevision==="3159bb137a08c9e4076edada0f5866af6b7b0be5"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_shared_memory_lifetime","archive identity");
+  req(all(a,["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","crossProcessSharingVerified","allocatorReclamationVerified","concurrentMemoryOrderingVerified","rawBytesRetained","gameMemoryTested"],false),"scope");
+  req(all(a,["syntheticApkBuilt","syntheticApkInstalled","sharedMemoryProtectionVerified","existingMappingLifetimeVerified","afterOwnerCloseVerified","appResultObserved","probeCompleted"],true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="shared_memory_new_rw_denied_existing_maps_survive_owner_close_verified","result summary");
+  req(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&all(a.libpulseRepair,["attempted","installAttempted","verified"],true)&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  req(t?.negativeControlsRejected===90&&all(t,["oracleSelfTestPassed","newWritableMapDenialRequired","existingWritableMapStillUsableRequired","readOnlyWriteRejectionRequired","afterOwnerCloseReadWriteRequired","independentDigestsRequired","partialNotPromoted"],true)&&eq(t.expectedDigests,digests),"memory self-test");
+  req(all(s,["inventoryOraclePassed","noBundledRetry","incompletePackageRejected","missingPackageFailureStops","initialDataLayoutOraclePassed","missingOrAmbiguousDataRejected"],true)&&s.rawSdkOutputRetained===false,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=v=>Array.isArray(v)&&v.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&eq(v.revision,rev)&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  req(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===83&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  req(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,[2,0,0],true,null)&&present(fin[platform],[2,0,0],true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,[35,0,0],null,null)&&present(fin[tools],[35,0,0],null,null),"existing SDK packages");
+  const x=p[image];
+  req(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,[9,0,0],null,"official_empty_data_marker")&&present(fin[image],[9,0,0],null,"official_empty_data_marker"),"system image admission");
+  req(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application,flags=["identityVerified","regionCreated","rwMapped","protectRead","newRwRejected","roMapped","roWriteRejected","ownerClosed","rwUnmapped","roUnmapped"];
+  req(keys(app,[...flags,"outcome","mapError","size","writes","readCount","trace","reads"])&&app.outcome==="pass"&&all(app,flags,true),"mapping and cleanup");
+  req(app.mapError==="EPERM","observed protection errno");
+  req(app.size===4096&&app.writes===3&&app.readCount===7,"byte and operation accounting");
+  const trace=["identity","create","map_rw","write_1","read_rw_1","protect_read","new_rw_rejected","map_ro","read_ro_1","ro_put_rejected","read_ro_1_unchanged","write_2","read_ro_2","close_owner","read_ro_after_close","write_3_after_close","read_rw_3","read_ro_3","unmap_ro","unmap_rw"];
+  req(eq(app.trace,trace),"observed mapping lifetime order");
+  const expected=[["read_rw_1",1,false],["read_ro_1",1,true],["read_ro_1_unchanged",1,true],["read_ro_2",2,true],["read_ro_after_close",2,true],["read_rw_3",3,false],["read_ro_3",3,true]];
+  req(Array.isArray(app.reads)&&app.reads.length===7,"read inventory");
+  for(let i=0;i<7;i++){
+    const e=app.reads[i],[label,g,ro]=expected[i];
+    req(keys(e,["label","generation","readOnly","direct","size","matches","otherBytes","sha256"])&&e.label===label&&e.generation===g&&e.readOnly===ro&&e.direct===true,"read mapping identity");
+    req(e.size===4096&&e.matches===4096&&e.otherBytes===0&&e.sha256===digests[g-1],"exact byte oracle");
+  }
+  return {archivedRecordsChecked:1,run:r.run,ownedRegionBytes:4096,newWritableMapDenied:true,observedErrno:"EPERM",readOnlyPutRejected:true,existingMappingAfterOwnerCloseVerified:true,writeOperations:3,readObservations:7,exactByteObservations:28672,otherBytes:0,distinctGenerationDigests:3,explicitUnmaps:2,crossProcessSharingVerified:false,allocatorReclamationVerified:false,concurrentMemoryOrderingVerified:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkMemoryArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],["archive identity",x=>x.aggregate.sourceRevision="wrong"],["archive identity",x=>x.aggregate.run="0"],
+    ...["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","crossProcessSharingVerified","allocatorReclamationVerified","concurrentMemoryOrderingVerified","rawBytesRetained","gameMemoryTested"].map(k=>["scope",x=>x.aggregate[k]=true]),
+    ...["syntheticApkBuilt","syntheticApkInstalled","sharedMemoryProtectionVerified","existingMappingLifetimeVerified","afterOwnerCloseVerified","appResultObserved","probeCompleted"].map(k=>["result summary",x=>x.aggregate[k]=false]),
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],["result summary",x=>x.aggregate.failureStage="shared_memory"],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],["runtime identity",x=>x.aggregate.accelerationUsable=false],
+    ["memory self-test",x=>x.oracleSelfTest.negativeControlsRejected=89],["memory self-test",x=>x.oracleSelfTest.expectedDigests.reverse()],
+    ...["oracleSelfTestPassed","newWritableMapDenialRequired","existingWritableMapStillUsableRequired","readOnlyWriteRejectionRequired","afterOwnerCloseReadWriteRequired","independentDigestsRequired","partialNotPromoted"].map(k=>["memory self-test",x=>x.oracleSelfTest[k]=false]),
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ...["identityVerified","regionCreated","rwMapped","protectRead","newRwRejected","roMapped","roWriteRejected","ownerClosed","rwUnmapped","roUnmapped"].map(k=>["mapping and cleanup",x=>x.aggregate.application[k]=false]),
+    ["mapping and cleanup",x=>x.aggregate.application.outcome="incomplete"],
+    ...["none","EACCES","other"].map(v=>["observed protection errno",x=>x.aggregate.application.mapError=v]),
+    ...["size","writes","readCount"].map(k=>["byte and operation accounting",x=>x.aggregate.application[k]--]),
+    ...[2,5,6,7,9,10,11,13,14,15,18,19].map(i=>["observed mapping lifetime order",x=>x.aggregate.application.trace.splice(i,1)]),
+    ["observed mapping lifetime order",x=>{const t=x.aggregate.application.trace;[t[13],t[14]]=[t[14],t[13]]}],
+    ["read inventory",x=>x.aggregate.application.reads.pop()],
+    ["read inventory",x=>x.aggregate.application.reads.push(x.aggregate.application.reads[6])],
+    ["read mapping identity",x=>x.aggregate.application.reads.reverse()]
+  ];
+  for(let i=0;i<7;i++){
+    cases.push(["read mapping identity",x=>x.aggregate.application.reads[i].generation++]);
+    cases.push(["read mapping identity",x=>x.aggregate.application.reads[i].label="wrong"]);
+    cases.push(["read mapping identity",x=>x.aggregate.application.reads[i].readOnly=!x.aggregate.application.reads[i].readOnly]);
+    cases.push(["read mapping identity",x=>x.aggregate.application.reads[i].direct=false]);
+    cases.push(["read mapping identity",x=>x.aggregate.application.reads[i].rawBytes=[]]);
+    cases.push(["exact byte oracle",x=>x.aggregate.application.reads[i].size--]);
+    cases.push(["exact byte oracle",x=>x.aggregate.application.reads[i].matches--]);
+    cases.push(["exact byte oracle",x=>x.aggregate.application.reads[i].otherBytes++]);
+    cases.push(["exact byte oracle",x=>x.aggregate.application.reads[i].sha256="0".repeat(64)]);
+  }
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;
+    try{verifyMemoryArchive(copy)}catch(e){err=e}
+    if(err?.message!=="MEMORY: "+why)throw Error("MEMORY mutation did not reject: "+why+" / "+err?.message);
+    rejected++;
+  }
+  return rejected;
+}
+
+const memoryRecord=JSON.parse(readFileSync(new URL("./evidence/47585120640.json",import.meta.url),"utf8"));
+const memoryArchive=verifyMemoryArchive(memoryRecord);
+const memoryNegatives=checkMemoryArchiveNegatives(memoryRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives}},null,2));
