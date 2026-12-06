@@ -831,6 +831,17 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('OriginalModHumanSceneCurrent(scene,now)',pad)
             self.assertIn('IsOriginalWorldRunning(kernel::R32(scene.world+0x5AE0u)',pad)
             self.assertIn('SameOriginalGuestCanonicalScope(scope,currentScope)',pad)
+            self.assertLess(pad.index('reports.Observe(LocalPadTap(),qualified,'),
+                            pad.index('env->GetMethodID(cls,'))
+            self.assertLess(pad.index('SameOriginalGuestCanonicalScope(scope,currentScope)'),
+                            pad.index('const auto sendAt='))
+            self.assertIn('OriginalModHumanSceneCurrent(currentScene,sendAt)',pad)
+            self.assertLess(pad.index('const auto sendAt='),
+                            pad.index('report=reports.Observe(LocalPadTap(),true,'))
+            self.assertLess(pad.index('report=reports.Observe(LocalPadTap(),true,'),
+                            pad.index('QuantizeOriginalGuestPad(report.connected,'))
+            self.assertLess(pad.index('QuantizeOriginalGuestPad(report.connected,'),
+                            pad.index('env->CallBooleanMethod(activity,method,'))
             self.assertNotIn('input::Poll(0);',pad)
             stagedInput=(root/'native/input.cpp').read_text(encoding='utf-8')
             self.assertIn('const Pad beforeTouch=p;',stagedInput)

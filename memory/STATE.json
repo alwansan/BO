@@ -1,4 +1,26 @@
 {
+  "work68ChatGuestPadFinalReport": {
+    "date": "2026-12-06",
+    "base": "6df87ec0fa1a7d9b6bef4d7ca068ac14628df4d8",
+    "validation": {
+      "success": 5,
+      "tls": 47668938186,
+      "tlsJob": 146143277191,
+      "android": 47668938193,
+      "androidSource": 47668938217,
+      "preflight": 47668938170,
+      "udp": 47668938296,
+      "markers": [
+        "GUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS",
+        "GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Guest pad witness establishes existing qualification floor before JNI preparation, revalidates exact scene and then copies the latest already-captured port0 report using final native time. Expired/released controls are neutral; newer complete report wins. No duplicate input poll, wire, rate, TTL, actor/application, or game save change.",
+    "test": "ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS expected in existing C++ local pad tap test: time boundary during preparation, release, new complete sample, rollback; staged checks bind final read after exact scope check and before JNI call. No local execution, not a forced JNI timing race.",
+    "next": "Verify ordinary CI and marker then independent gameplay gap. No private path/assets/keys or Android emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestMotionWriteBoundary": {
     "date": "2026-12-06",
     "base": "05d0c797d220d703a639888e835ad96ca9b0065f",

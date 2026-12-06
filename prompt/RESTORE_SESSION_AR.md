@@ -1,3 +1,13 @@
+## Chat Work68 — إعادة قراءة تقرير تحكم الضيف بعد تجهيز JNI، 2026-12-06
+
+على `6df87ec0fa1a7d9b6bef4d7ca068ac14628df4d8` CI 5/5: TLS47668938186/job146143277191 أثبت GUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS وGUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47668938193 وAndroid source47668938217 وpreflight47668938170 وUDP47668938296 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في مصدر الحركة لا استقبال TLS: room_original_guest_pad_witness.hpp:43–70 كان يحتفظ بتقرير port0 قبل GetMethodID/قراءة yaw/إعادة تحقق التذكرة والمشهد. انتهاء250ms أو release أثناء التجهيز قد يرسل قيمة قديمة ويبدأ عمر استقبال جديد. لا عطل هاتف مقاس. نحافظ على Observe الأول لتثبيت floor؛ بعد فحص exact currentScope نقرأ الوقت من SDL مجددًا ونتحقق من صلاحية currentScene، ثم Observe على نفس gate وLocalPadTap الموجودة. التقرير المنتهي/المحرر neutral، والأحدث الكامل يستبدل السابق بكل محاوره وأزراره؛ لا input::Poll جديد أو تغيير TTL/rate/wire/READY/COMMIT/yaw أو كتابة محرك. لا ضمان بعد آخر قراءة وقبل Java/TLS.
+
+test_room_original_local_pad_tap.cpp: عينة held صالحة عند بداية التجهيز ومنتهية في آخره، release أحدث، عينة كاملة أحدث بمحاور مختلفة، rollback يحجب القديم. ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS متوقعة. staging يتحقق من ترتيب floor ثم lookup ثم exact scope ثم وقت/قراءة نهائيين قبل JNI. لا تشغيل محلي أو race JNI مقاس، لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — فصل سحب حركة الضيف عن قبول إرسالها بعد تقاعد المصدر، 2026-12-06
 
 على `05d0c797d220d703a639888e835ad96ca9b0065f` CI 4/4: Android47667976287/job146140226926 أثبت LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS وINSTRUMENTATION_CODE:-1 وBO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP؛ TLS47667976394 وpreflight47667976338 وUDP47667976291 ناجحة. لا إعادة يدوية.

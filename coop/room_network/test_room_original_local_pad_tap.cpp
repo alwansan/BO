@@ -81,6 +81,37 @@ int main(){
     assert(!guestReports.Observe(tap,false,6,100,2,0,958).connected);
     assert(!guestReports.Observe(tap,true,6,100,2,0,959).connected);
     std::cout<<"ORIGINAL_GUEST_SCOPED_PAD_REPORT_PASS full axes/buttons after qualified scene only, expiry and episode/gate loss neutral\n";
+    // Two observations of the same qualified scene bracket preparation.
+    // A held sample at the start must not be renewed by the final send.
+    OriginalScenePadReportGate publishReports;
+    assert(!publishReports.Observe(tap,true,7,100,2,0,1000).connected);
+    tap.Capture({true,true,16000,-22000,255,255,12000,-10000},1001);
+    auto before=publishReports.Observe(tap,true,7,100,2,0,1250);
+    assert(before.connected&&before.a==255&&before.rightTrigger==255);
+    auto finalReport=publishReports.Observe(tap,true,7,100,2,0,1252);
+    command=QuantizeOriginalGuestPad(finalReport.connected,finalReport.lx,
+        finalReport.ly,finalReport.a,finalReport.rightTrigger);
+    assert(!finalReport.connected&&finalReport.rx==0&&finalReport.ry==0&&
+           command.moveX==0&&command.moveY==0&&!command.fire&&!command.jump);
+    // A newly captured release wins over a still-fresh held report.
+    tap.Capture({true,true,16000,-22000,255,255,12000,-10000},1253);
+    before=publishReports.Observe(tap,true,7,100,2,0,1254);
+    assert(before.connected&&before.rightTrigger==255);
+    tap.Capture({false,false,0,0,0,0},1255);
+    finalReport=publishReports.Observe(tap,true,7,100,2,0,1256);
+    assert(!finalReport.connected&&finalReport.rx==0&&finalReport.ry==0&&
+           finalReport.a==0&&finalReport.rightTrigger==0);
+    // A newer valid report is copied as one unit, not mixed with old axes.
+    tap.Capture({true,true,-16000,22000,0,255,-12000,10000},1257);
+    finalReport=publishReports.Observe(tap,true,7,100,2,0,1258);
+    command=QuantizeOriginalGuestPad(finalReport.connected,finalReport.lx,
+        finalReport.ly,finalReport.a,finalReport.rightTrigger);
+    assert(finalReport.connected&&finalReport.rx==-12000&&finalReport.ry==10000&&
+           command.moveX<0&&command.moveY>0&&command.fire&&!command.jump);
+    // A rollback between the two observations resets the qualification floor.
+    assert(!publishReports.Observe(tap,true,7,100,2,0,1256).connected);
+    assert(!publishReports.Observe(tap,true,7,100,2,0,1259).connected);
+    std::cout<<"ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS expiry, release and newer complete sample during preparation, rollback neutral; synthetic only\n";
     std::cout<<"ORIGINAL_SCENE_PAD_INTENT_PASS: post-qualification original report only, independent fire/jump intent, expiry/release/new scene/rollback neutral\n";
     std::cout<<"ORIGINAL_TOUCH_MERGED_PAD_TAP_PASS: sampled once after touch::Apply, stale/release goes neutral, no second pad Poll and no game memory writes\n";
 }

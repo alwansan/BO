@@ -46,13 +46,11 @@ inline void OfferOriginalGuestController(JNIEnv* env,jobject activity,
     ModHumanOriginalScene scene{};
     OriginalGuestLaunchMatchKey scope{};
     const bool qualified=ReadOriginalGuestPadScope(originalPlayer,now,scene,scope);
-    const OriginalLocalPadFrame report=reports.Observe(LocalPadTap(),qualified,
+    // Establish the qualification floor before any JNI preparation. Do
+    // not retain this first report as the one to publish.
+    (void)reports.Observe(LocalPadTap(),qualified,
         scene.episode,scene.world,static_cast<int>(scene.level),static_cast<int>(scene.stage),now);
     if(!qualified)return;
-    // A disconnected/expired touch frame must send a NEUTRAL release, not
-    // leave FIRE/JUMP latched remotely after the player raises a finger.
-    const auto command=QuantizeOriginalGuestPad(report.connected,report.lx,
-        report.ly,report.a,report.rightTrigger);
     jmethodID method=env->GetMethodID(cls,
         "coopOfferOriginalGuestController","(IIIIIIIIIIIIIIZZ)Z");
     if(env->ExceptionCheck()){env->ExceptionClear();return;}
@@ -78,6 +76,19 @@ inline void OfferOriginalGuestController(JNIEnv* env,jobject activity,
        currentScene.world!=scene.world||!SameOriginalGuestCanonicalScope(scope,currentScope)){
         (void)reports.Observe(LocalPadTap(),false,0,0,-1,-1,0);return;
     }
+    // Method lookup and heading/scene checks may have taken time. Use
+    // the latest already captured report, at the final native time, so a
+    // release or expiry during preparation cannot renew held controls.
+    // No second input::Poll, new wire field, or engine input callback.
+    const auto sendAt=static_cast<uint64_t>(SDL_GetTicks());
+    if(!OriginalModHumanSceneCurrent(currentScene,sendAt)){
+        (void)reports.Observe(LocalPadTap(),false,0,0,-1,-1,0);return;
+    }
+    const OriginalLocalPadFrame report=reports.Observe(LocalPadTap(),true,
+        currentScene.episode,currentScene.world,static_cast<int>(currentScene.level),
+        static_cast<int>(currentScene.stage),sendAt);
+    const auto command=QuantizeOriginalGuestPad(report.connected,report.lx,
+        report.ly,report.a,report.rightTrigger);
     const jboolean accepted=env->CallBooleanMethod(activity,method,
         static_cast<jint>(scope.originalEpisode),static_cast<jint>(scope.level),
         static_cast<jint>(scope.stage),static_cast<jint>(scope.sceneEpoch),
