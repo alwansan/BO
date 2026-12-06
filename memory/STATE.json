@@ -1,4 +1,30 @@
 {
+  "work68ChatNativeCanonicalInboxScope": {
+    "date": "2026-12-06",
+    "base": "9e813b391ffba006880a86822283bd7c28d61b43",
+    "previousValidation": {
+      "all": "success",
+      "realTls": 47593210653,
+      "job": 145904152450,
+      "marker": "ORIGINAL_EYE_PUBLICATION_EPISODE_SCOPE_PASS",
+      "additionalMarkers": [
+        "TWO_ROLE_INDEPENDENT_BODY_MOTION_PASS",
+        "THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS"
+      ],
+      "androidPlatform": 47593210914,
+      "androidSource": 47593210713,
+      "preflight": 47593210714,
+      "parallel": 47593210934,
+      "harness": 47593210698,
+      "udp": 47593210718
+    },
+    "finding": "OriginalGuestCanonicalSourceBarrier previously compared the native inbox epoch/self/mask but not the source local episode, revision, token, level/stage or participant scope. Java guards at source-read time did not tag stored native frames. Same epoch new token could borrow a cached NPC frame and earn quorum from advancing human ticks; historical synthetic revision-only scenario explicitly permitted old NPC reuse. No observed Android fault.",
+    "change": "Prefix successful JNI-only human/NPC frames with eight values [local episode, revision, token hi/lo, level, stage, self, participants]; raw epoch/tick/rows retained after prefix, 4/3 zero tombstones unchanged, positive empty NPC now 11 ints. Full TLS ticket including session still verified in Java; existing native launch key has no independent session128 field. Decode bounded envelope; IngestScoped clears prior tick/cache on changed scope and records scope only after accepted raw ingest; raw Ingest cannot attest scope. Both Observe and MatchesForApplication require exact scope match of BOTH inboxes to launch key. No new original writer, no changed wire protocol or READY/COMMIT. No claim atomic across two JNI reads or immediate revocation before next observation.",
+    "test": "Update existing four-human real-TLS fixture to compare both eight-word prefixes and positive empty vs tombstone. Native canonical fixture refuses unscoped pair, same epoch new token with fresh old NPC and advancing new human ticks, accepts independently scoped empty NPC plus three observations, rejects after clear, validates unsigned low token/revision. Existing revision-only fixture now requires fresh NPC scope, preserves teardown and ordered apply assertions. Expected GUEST_NATIVE_CANONICAL_FRAME_SCOPE_PASS and ORIGINAL_CANONICAL_INBOX_SCOPE_PASS. Not run locally.",
+    "workflowAudit": "No workflow changes since 6e8f985; ordinary push CI only.",
+    "sharedGameplayVerified": false,
+    "next": "Verify CI and both exact markers. Correct only concrete failures. Do not repeat same-scope regression or claim original NPC application. Continue independent product path."
+  },
   "work68ChatEyePublicationEpisodeScope": {
     "date": "2026-12-06",
     "base": "c5016a5226b6da166daf7faa75f8d372b2dd7eac",

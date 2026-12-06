@@ -336,10 +336,16 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 for(RoomSession g:guests){
                     int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
                     int[] npc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
-                    if(humans.length!=28||npc.length!=9)return false;
-                    ok(humans[0]==ticket.sceneEpoch&&npc[0]==ticket.sceneEpoch&&
-                       npc[2]==1&&npc[3]==0&&npc[4]==10&&npc[5]==20&&
-                       npc[6]==30&&npc[7]==100&&npc[8]==0);
+                    if(humans.length!=36||npc.length!=17)return false;
+                    int guestIndex=Arrays.asList(guests).indexOf(g);
+                    int[] scope={120+guestIndex,(int)ticket.rosterRevision,
+                       (int)(ticket.token>>>32),(int)ticket.token,
+                       ticket.mission,ticket.stage,actualSlots[guestIndex],ticket.participants};
+                    ok(Arrays.equals(scope,Arrays.copyOf(humans,8))&&
+                       Arrays.equals(scope,Arrays.copyOf(npc,8)));
+                    ok(humans[8]==ticket.sceneEpoch&&humans[10]==actualSlots[guestIndex]&&
+                       npc[8]==ticket.sceneEpoch&&npc[10]==1&&npc[11]==0&&
+                       npc[12]==10&&npc[13]==20&&npc[14]==30&&npc[15]==100&&npc[16]==0);
                 }
                 return true;
             });
@@ -366,12 +372,13 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 for(RoomSession g:new RoomSession[]{third,fourth}){
                     int[] humans=g.pollOriginalGuestHumanWorldFrameFromGameThread();
                     int[] npc=g.pollOriginalGuestNpcWorldFrameFromGameThread();
-                    if(humans.length!=28||npc.length!=3||npc[0]!=ticket.sceneEpoch||npc[2]!=0)
+                    if(humans.length!=36||npc.length!=11||npc[8]!=ticket.sceneEpoch||npc[10]!=0)
                         return false;
-                    ok(npc[1]>0);
+                    ok(npc[9]>0&&Arrays.equals(Arrays.copyOf(humans,8),Arrays.copyOf(npc,8)));
                 }
                 return true;
             });
+            System.out.println("GUEST_NATIVE_CANONICAL_FRAME_SCOPE_PASS: matching native envelope on humans and NPCs, positive empty pool, changed episode tombstones; SYNTHETIC SOURCE ONLY");
             System.out.println("GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS: fresh committed transport cannot authorize changed local episode; independent peers and empty NPC pool preserved; SYNTHETIC SOURCE ONLY");
             int priorWireId=fourth.snapshot().roster.self;
             fourth.stop(); // network leave must ABORT all committed worlds

@@ -2,6 +2,7 @@
 // Guest-source verified HOST-only value snapshot, consumed on ORIGINAL game
 // thread. NEVER an actor pointer, NPC brain, render command, READY or COMMIT.
 #pragma once
+#include "room_original_guest_launch_match_contract.hpp"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -19,6 +20,7 @@ class OriginalGuestHostWorldInbox final {
     bool bound_=false;
     uint32_t scene_=0,tick_=0,self_=0;
     uint64_t lastAt_=0;
+    OriginalGuestLaunchMatchKey sourceScope_{};
     bool onOwner()const noexcept{
         return !bound_||std::this_thread::get_id()==owner_;
     }
@@ -63,7 +65,21 @@ public:
         tick_=static_cast<uint32_t>(tick);
         lastAt_=nowMs;
         actors_=incoming;
+        sourceScope_={}; // raw test/transport input cannot prove a local scope
         return true;
+    }
+    bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
+                      const int32_t* data,size_t n,uint64_t now)noexcept{
+        if(!onOwner()||!ValidOriginalGuestCanonicalScope(scope)||!data||n<4||
+           data[0]<=0||static_cast<uint32_t>(data[0])!=scope.sceneEpoch||
+           data[2]!=scope.selfSlot)return false;
+        if(!SameOriginalGuestCanonicalScope(scope,sourceScope_))Clear();
+        if(!Ingest(data,n,now))return false;
+        sourceScope_=scope;return true;
+    }
+    bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{
+        return onOwner()&&ValidOriginalGuestCanonicalScope(scope)&&
+               SameOriginalGuestCanonicalScope(sourceScope_,scope);
     }
     bool ReadRemote(uint8_t id,uint64_t nowMs,OriginalHostAvatar& out)const noexcept{
         if(!bound_||!onOwner()||!scene_||!tick_||!lastAt_||
@@ -74,7 +90,7 @@ public:
     }
     bool Clear()noexcept{
         if(!onOwner())return false;
-        actors_={};scene_=tick_=self_=0;lastAt_=0;return true;
+        actors_={};scene_=tick_=self_=0;lastAt_=0;sourceScope_={};return true;
     }
     uint32_t Scene()const noexcept{return onOwner()?scene_:0;}
     uint32_t Self()const noexcept{return onOwner()?self_:0;}

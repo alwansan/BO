@@ -1,3 +1,15 @@
+## Chat Work68 — نطاق اللقطتين المخزنتين في native قبل قبول العالم، 2026-12-06
+
+على `9e813b391ffba006880a86822283bd7c28d61b43` CI 7/7: realTLS47593210653/job145904152450 أثبت ORIGINAL_EYE_PUBLICATION_EPISODE_SCOPE_PASS وTWO_ROLE_INDEPENDENT_BODY_MOTION_PASS وTHREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS. Android platform47593210914، Android source47593210713، preflight47593210714، parallel47593210934، harness47593210698 وUDP47593210718 ناجحة. لا إعادة للإرسال.
+
+فجوة مستقلة في المستهلك: room_original_guest_canonical_source_barrier.hpp:27–95 يقارن epoch/self/mask/tick لكنه لا يربط المخزنين بمفتاح التحميل المحلي والتذكرة؛ Java يتحقق عند القراءة فقط. تغير token مع epoch ثابت قد يستعير NPC قديمًا مقابل human ticks جديدة؛ اختبار revision-only السابق كان يسمح صراحة بإعادة NPC. لا عطل Android حي مثبت.
+
+أضيف prefix JNI-only ناجح 8 ints: episode/revision/tokenHi/tokenLo/level/stage/self/participants، يتبعه payload السابق. tombstones 4/3 أصفار كما هي؛ NPC فارغ مؤكد الآن 11 ints. Java يحتفظ بفحص التذكرة الكاملة مع session128؛ native يطابق كل حقول OriginalGuestLaunchMatchKey الموجودة، لا session128 مستقل في المفتاح الأصلي. IngestScoped يزيل cache/tick السابق عند تغير scope ولا يثبت scope إلا بعد قبول payload؛ raw Ingest لا يثبت scope. Observe وMatchesForApplication يطلبان مطابقة كل من البشر وNPC للمفتاح. لا تعديل wire أو READY/COMMIT أو مُطبق أصلي؛ لا ضمان atomic بين قراءتي JNI أو قبل الملاحظة التالية.
+
+اختبار TLS أربعة بشر يقارن prefix القناتين لكل ضيف والفراغ المؤكد مقابل الإبطال. اختبار C++ يرفض raw غير الموسوم، token جديد بنفس epoch مع NPC قديم حديث وhuman ticks متقدمة؛ يقبل NPC فارغًا موسومًا بالهوية الجديدة بعد 3 ملاحظات، ويرفض بعد Clear. تعديل fixture revision-only ليطلب NPC جديدًا مع بقاء teardown والترتيب، وفحص unsigned bits. العلامتان GUEST_NATIVE_CANONICAL_FRAME_SCOPE_PASS وORIGINAL_CANONICAL_INBOX_SCOPE_PASS متوقعتان، لم يُشغّلا محليًا. تدقيق المشغلات بلا تغيير منذ 6e8f985؛ لا تشغيل خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة وظيفية مستقلة دون إعادة اختبار النطاق.
+
+---
+
 ## Chat Work68 — نطاق الحلقة عند نشر عينة العين والأقدام الأصلية، 2026-12-06
 
 على `c5016a5226b6da166daf7faa75f8d372b2dd7eac` CI 4/4: preflight47592144509/job145900739783 أثبت ORIGINAL_VISUAL_MUTABLE_RANGES_DISTINCT_PASS؛ parallel47592144491 وAndroid source47592144506 وUDP47592144490 ناجحة. لا إعادة لفحوص سعة المظهر.

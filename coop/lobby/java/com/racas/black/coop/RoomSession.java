@@ -649,6 +649,20 @@ public final class RoomSession implements AutoCloseable {
         int self=RoomWire.storySlot(roster,roster.self);
         return self>=2&&self<=4&&t.includes(self)?t:null;
     }
+    // Native-only envelope: match every field carried by the independent
+    // original guest launch witness. The underlying TLS ticket is still
+    // checked in full (including room session) before and after packing.
+    private int[] originalGuestCanonicalEnvelopeLocked(RoomStoryWire.Ticket t,
+                RoomWire.State roster,int[] values){
+        int self=RoomWire.storySlot(roster,roster==null?0:roster.self);
+        if(self<2||self>4||!t.includes(self))return null;
+        int[] frame=new int[8+values.length];
+        frame[0]=originalRunningReadyEpisode;frame[1]=(int)t.rosterRevision;
+        frame[2]=(int)(t.token>>>32);frame[3]=(int)t.token;
+        frame[4]=t.mission;frame[5]=t.stage;frame[6]=self;frame[7]=t.participants;
+        System.arraycopy(values,0,frame,8,values.length);
+        return frame;
+    }
     /** Canonical human values to native; four zeroes revoke the native inbox. */
     public int[] pollOriginalGuestHumanWorldFrameFromGameThread(){
         synchronized(lock){
@@ -658,8 +672,9 @@ public final class RoomSession implements AutoCloseable {
             RoomWorldSnapshotWire.Snapshot source=client.worldSnapshot();
             RoomWire.State roster=client.snapshot();
             try{
-                int[] frame=RoomGuestHostWorldSource.pack(before,source,roster);
-                return before.same(originalGuestSourceTicketLocked())?frame:empty;
+                int[] frame=originalGuestCanonicalEnvelopeLocked(before,roster,
+                    RoomGuestHostWorldSource.pack(before,source,roster));
+                return frame!=null&&before.same(originalGuestSourceTicketLocked())?frame:empty;
             }catch(IOException invalid){return empty;}
         }
     }
@@ -679,7 +694,8 @@ public final class RoomSession implements AutoCloseable {
                 frame[at]=n.slot;frame[at+1]=n.xCm;frame[at+2]=n.yCm;
                 frame[at+3]=n.zCm;frame[at+4]=n.healthCenti;frame[at+5]=n.flags;
             }
-            return before.same(originalGuestSourceTicketLocked())?frame:empty;
+            int[] scoped=originalGuestCanonicalEnvelopeLocked(before,client.snapshot(),frame);
+            return scoped!=null&&before.same(originalGuestSourceTicketLocked())?scoped:empty;
         }
     }
     // Only called under the RoomSession lock, on the existing game thread.

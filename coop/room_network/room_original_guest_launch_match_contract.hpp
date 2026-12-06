@@ -5,6 +5,7 @@
 #pragma once
 #include "room_original_guest_prepared_story_contract.hpp"
 #include <cstdint>
+#include <cstddef>
 #include <mutex>
 
 namespace blackcoop {
@@ -13,6 +14,41 @@ struct OriginalGuestLaunchMatchKey {
     uint32_t tokenHi=0,tokenLo=0;
     uint8_t level=0,stage=0,selfSlot=0,participants=0;
 };
+// Native-only canonical frame envelope. Java independently verifies the
+// full TLS ticket (including room session); this matches every field that
+// the existing original launch witness actually carries.
+inline bool SameOriginalGuestCanonicalScope(const OriginalGuestLaunchMatchKey& a,
+                                            const OriginalGuestLaunchMatchKey& b)noexcept{
+    return a.originalEpisode==b.originalEpisode&&a.sceneEpoch==b.sceneEpoch&&
+      a.rosterRevision==b.rosterRevision&&a.tokenHi==b.tokenHi&&a.tokenLo==b.tokenLo&&
+      a.level==b.level&&a.stage==b.stage&&a.selfSlot==b.selfSlot&&
+      a.participants==b.participants;
+}
+inline bool ValidOriginalGuestCanonicalScope(const OriginalGuestLaunchMatchKey& k)noexcept{
+    return k.originalEpisode&&k.sceneEpoch&&k.rosterRevision&&
+      (k.tokenHi||k.tokenLo)&&!(k.tokenHi&0x80000000u)&&
+      k.level<=7&&k.stage<=15&&k.selfSlot>=2&&k.selfSlot<=4&&
+      (k.participants==3||k.participants==7||k.participants==15)&&
+      (k.participants&(1u<<(k.selfSlot-1)));
+}
+inline constexpr unsigned kOriginalCanonicalScopeWords=8u;
+// [localEpisode,revision,tokenHi,tokenLo,level,stage,self,participants]
+// followed by the existing raw human or NPC frame, beginning with epoch.
+inline bool DecodeOriginalGuestCanonicalScope(const int32_t* data,size_t n,
+                                              OriginalGuestLaunchMatchKey& key)noexcept{
+    if(!data||n<=kOriginalCanonicalScopeWords||data[0]<=0||data[8]<=0||
+       data[4]<0||data[4]>7||data[5]<0||data[5]>15||
+       data[6]<2||data[6]>4||data[7]<3||data[7]>15)return false;
+    OriginalGuestLaunchMatchKey next{};
+    next.originalEpisode=static_cast<uint32_t>(data[0]);
+    next.sceneEpoch=static_cast<uint32_t>(data[8]);
+    next.rosterRevision=static_cast<uint32_t>(data[1]);
+    next.tokenHi=static_cast<uint32_t>(data[2]);next.tokenLo=static_cast<uint32_t>(data[3]);
+    next.level=static_cast<uint8_t>(data[4]);next.stage=static_cast<uint8_t>(data[5]);
+    next.selfSlot=static_cast<uint8_t>(data[6]);next.participants=static_cast<uint8_t>(data[7]);
+    if(!ValidOriginalGuestCanonicalScope(next))return false;
+    key=next;return true;
+}
 class OriginalGuestLaunchMatchGate final {
     mutable std::mutex mutex_;
     OriginalGuestLaunchMatchKey evidence_{};

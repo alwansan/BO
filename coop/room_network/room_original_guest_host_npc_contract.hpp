@@ -2,6 +2,7 @@
 // Read-only guest values from authenticated HOST's REAL original NPC pool.
 // Does NOT replace guest engine AI/health/objectives or prove a shared world.
 #pragma once
+#include "room_original_guest_launch_match_contract.hpp"
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -15,6 +16,7 @@ class OriginalGuestHostNpcInbox final {
  std::array<OriginalNpcValue,32> npcs_{};
  uint32_t epoch_=0,tick_=0;
  uint64_t receivedAt_=0;
+ OriginalGuestLaunchMatchKey sourceScope_{};
  std::thread::id sourceThread_{};
  bool bound_=false;
  bool owner()const noexcept{
@@ -23,7 +25,7 @@ class OriginalGuestHostNpcInbox final {
 public:
  void Clear()noexcept{
   if(!owner())return;
-  npcs_={};epoch_=tick_=0;receivedAt_=0;
+  npcs_={};epoch_=tick_=0;receivedAt_=0;sourceScope_={};
  }
  // [epoch,tick,count,(original host slot,xCm,yCm,zCm,hpCenti,dead)].
  // [0,0,0] immediately revokes an old trusted NPC world.
@@ -58,7 +60,20 @@ public:
   if(!bound_){sourceThread_=std::this_thread::get_id();bound_=true;}
   npcs_=next;epoch_=static_cast<uint32_t>(f[0]);
   tick_=static_cast<uint32_t>(f[1]);receivedAt_=now;
+  sourceScope_={}; // raw transport values are not local launch authority
   return true;
+ }
+ bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
+                   const int32_t* f,size_t n,uint64_t now)noexcept{
+  if(!owner()||!ValidOriginalGuestCanonicalScope(scope)||!f||n<3||
+     f[0]<=0||static_cast<uint32_t>(f[0])!=scope.sceneEpoch)return false;
+  if(!SameOriginalGuestCanonicalScope(scope,sourceScope_))Clear();
+  if(!Ingest(f,n,now))return false;
+  sourceScope_=scope;return true;
+ }
+ bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{
+  return owner()&&ValidOriginalGuestCanonicalScope(scope)&&
+         SameOriginalGuestCanonicalScope(sourceScope_,scope);
  }
  bool Read(uint8_t slot,uint64_t now,OriginalNpcValue& out)const noexcept{
   if(!owner()||!bound_||!epoch_||!tick_||!receivedAt_||

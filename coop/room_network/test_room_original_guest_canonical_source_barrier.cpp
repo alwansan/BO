@@ -133,11 +133,11 @@ struct Guest {
    avatars[at]=slot;avatars[at+1]=100*slot;
    avatars[at+2]=200;avatars[at+3]=300;
   }
-  assert(world.Ingest(avatars.data(),4u+static_cast<size_t>(humans)*6u,now));
+  assert(world.IngestScoped(key,avatars.data(),4u+static_cast<size_t>(humans)*6u,now));
   if(publishNpcs){
    const int32_t enemies[]={static_cast<int32_t>(key.sceneEpoch),++npcTick,
                           1,0,111,222,333,1000,0};
-   assert(npc.Ingest(enemies,9,now));
+   assert(npc.IngestScoped(key,enemies,9,now));
   }
   return barrier.Observe(key,io.scene,world,npc,now);
  }
@@ -233,10 +233,14 @@ void RequiresTeardownForNewScope(bool newMission){
   ++guest.key.originalEpisode;++guest.key.sceneEpoch;
   ++guest.key.level;++guest.key.stage;guest.io.scene+=0x100000u;
  }
- guest.barrier.Reset();guest.EstablishSource(newMission);
- // Revision-only: same scene, token and NPC frame, with three fresh avatar
- // observations. Successful teardown must clear the prior NPC apply marker.
- if(!newMission)assert(guest.npc.Tick()==previousNpcTick);
+ guest.barrier.Reset();
+ // Even a revision-only change cannot reuse the old NPC source envelope.
+ assert(!guest.ObserveNext(false));
+ assert(guest.npc.Tick()==previousNpcTick);
+ assert(!guest.barrier.MatchesForApplication(guest.key,guest.io.scene,
+                                             guest.world,guest.npc,guest.now));
+ guest.EstablishSource(true);
+ assert(guest.npc.Tick()>previousNpcTick);
  // Fully coherent NEW source must still be refused by the OLD apply frame.
  assert(guest.barrier.MatchesForApplication(guest.key,guest.io.scene,
                                          guest.world,guest.npc,guest.now));
@@ -291,14 +295,17 @@ int main(){
  int32_t avatars[]={23,9,3,3,
  1,100,200,300,0,0,2,120,200,300,0,0,3,130,200,300,0,0};
  int32_t enemies[]={23,7,1,0,100,200,300,1000,0};
+ // A full fresh pair of unscoped raw frames is insufficient.
  assert(world.Ingest(avatars,22,1000)&&npc.Ingest(enemies,9,1000));
+ assert(!gate.Observe(key,0x100000,world,npc,1000));
+ assert(world.IngestScoped(key,avatars,22,1000)&&npc.IngestScoped(key,enemies,9,1000));
  assert(!gate.Observe(key,0,world,npc,1001));
  assert(!gate.Observe(key,0x100000,world,npc,1001));
  assert(!gate.Observe(key,0x100000,world,npc,1002));
  assert(!gate.Observe(key,0x100000,world,npc,1003)); // same packets cannot earn quorum
- avatars[1]=10;assert(world.Ingest(avatars,22,1004));
+ avatars[1]=10;assert(world.IngestScoped(key,avatars,22,1004));
  assert(!gate.Observe(key,0x100000,world,npc,1005));
- avatars[1]=11;assert(world.Ingest(avatars,22,1006));
+ avatars[1]=11;assert(world.IngestScoped(key,avatars,22,1006));
  assert(gate.Observe(key,0x100000,world,npc,1007));
  assert(gate.SourceCoherent(1007)&&!gate.OriginalGuestEngineApplied());
  assert(gate.MatchesForApplication(key,0x100000,world,npc,1007));
@@ -330,18 +337,18 @@ int main(){
  int32_t unexpected[]={23,17,3,4,
   1,100,200,300,0,0,2,120,200,300,0,0,
   3,130,200,300,0,0,4,150,200,300,0,0};
- assert(world.Ingest(unexpected,28,1010));
+ assert(world.IngestScoped(key,unexpected,28,1010));
  assert(world.PlayerMask(1010)==15u);
  assert(!gate.MatchesForApplication(key,0x100000,world,npc,1010));
  assert(!gate.Observe(key,0x100000,world,npc,1011)); // guest room mask 7
  avatars[1]=18;
- assert(world.Ingest(avatars,22,1020));
+ assert(world.IngestScoped(key,avatars,22,1020));
  assert(!gate.Observe(key,0x100000,world,npc,1021));
  assert(!gate.Observe(key,0x100000,world,npc,1022));
  assert(!gate.Observe(key,0x100000,world,npc,1023));
- avatars[1]=19;assert(world.Ingest(avatars,22,1024));
+ avatars[1]=19;assert(world.IngestScoped(key,avatars,22,1024));
  assert(!gate.Observe(key,0x100000,world,npc,1025));
- avatars[1]=20;assert(world.Ingest(avatars,22,1026));
+ avatars[1]=20;assert(world.IngestScoped(key,avatars,22,1026));
  assert(gate.Observe(key,0x100000,world,npc,1027));
  assert(gate.SourceCoherent(1027)&&!gate.SourceCoherent(1128));
  bool foreign=true;std::thread t([&]{
@@ -351,16 +358,16 @@ int main(){
  assert(!gate.Observe(key,0x100000,world,npc,1351));
  assert(!gate.SourceCoherent(1351));
  avatars[0]=24;avatars[1]=1;enemies[0]=24;enemies[1]=1;
- assert(world.Ingest(avatars,22,1400)&&npc.Ingest(enemies,9,1400));
  auto newer=key;newer.sceneEpoch=24;newer.tokenLo=100;
+ assert(world.IngestScoped(newer,avatars,22,1400)&&npc.IngestScoped(newer,enemies,9,1400));
  assert(!gate.Observe(newer,0x200000,world,npc,1401));
  gate.Reset();
  assert(!gate.Observe(newer,0x200000,world,npc,1401));
  assert(!gate.Observe(newer,0x200000,world,npc,1402));
  assert(!gate.Observe(newer,0x200000,world,npc,1403));
- avatars[1]=2;assert(world.Ingest(avatars,22,1405));
+ avatars[1]=2;assert(world.IngestScoped(newer,avatars,22,1405));
  assert(!gate.Observe(newer,0x200000,world,npc,1406));
- avatars[1]=3;assert(world.Ingest(avatars,22,1407));
+ avatars[1]=3;assert(world.IngestScoped(newer,avatars,22,1407));
  assert(gate.Observe(newer,0x200000,world,npc,1408));
  const int32_t zero[]={0,0,0};assert(npc.Ingest(zero,3,1409));
  assert(!gate.Observe(newer,0x200000,world,npc,1409));
@@ -369,18 +376,18 @@ int main(){
  OriginalGuestCanonicalSourceBarrier lateGate;
  int32_t lateAvatars[]={23,30,3,3,1,100,200,300,0,0,2,120,200,300,0,0,3,130,200,300,0,0};
  int32_t lateEnemies[]={23,30,1,0,100,200,300,1000,0};
- assert(lateWorld.Ingest(lateAvatars,22,2000)&&lateNpc.Ingest(lateEnemies,9,2000));
+ assert(lateWorld.IngestScoped(key,lateAvatars,22,2000)&&lateNpc.IngestScoped(key,lateEnemies,9,2000));
  assert(!lateGate.Observe(key,0x100000,lateWorld,lateNpc,2001));
- lateAvatars[1]=31;assert(lateWorld.Ingest(lateAvatars,22,2002));
+ lateAvatars[1]=31;assert(lateWorld.IngestScoped(key,lateAvatars,22,2002));
  assert(!lateGate.Observe(key,0x100000,lateWorld,lateNpc,2003));
- lateAvatars[1]=32;assert(lateWorld.Ingest(lateAvatars,22,2004));
+ lateAvatars[1]=32;assert(lateWorld.IngestScoped(key,lateAvatars,22,2004));
  assert(lateGate.Observe(key,0x100000,lateWorld,lateNpc,2005));
  assert(!lateGate.SourceCoherent(2106));
- lateAvatars[1]=33;assert(lateWorld.Ingest(lateAvatars,22,2107));
+ lateAvatars[1]=33;assert(lateWorld.IngestScoped(key,lateAvatars,22,2107));
  assert(!lateGate.Observe(key,0x100000,lateWorld,lateNpc,2108));
- lateAvatars[1]=34;assert(lateWorld.Ingest(lateAvatars,22,2109));
+ lateAvatars[1]=34;assert(lateWorld.IngestScoped(key,lateAvatars,22,2109));
  assert(!lateGate.Observe(key,0x100000,lateWorld,lateNpc,2110));
- lateAvatars[1]=35;assert(lateWorld.Ingest(lateAvatars,22,2111));
+ lateAvatars[1]=35;assert(lateWorld.IngestScoped(key,lateAvatars,22,2111));
  assert(lateGate.Observe(key,0x100000,lateWorld,lateNpc,2112));
  assert(lateGate.SourceCoherent(2112));
  // Changing the original episode/level/stage while retaining the signed
@@ -389,9 +396,9 @@ int main(){
   OriginalGuestCanonicalSourceBarrier exact;
   const uint64_t t=2120u+static_cast<uint64_t>(variant)*10u;
   assert(!exact.Observe(key,0x100000,lateWorld,lateNpc,t));
-  ++lateAvatars[1];assert(lateWorld.Ingest(lateAvatars,22,t+1u));
+  ++lateAvatars[1];assert(lateWorld.IngestScoped(key,lateAvatars,22,t+1u));
   assert(!exact.Observe(key,0x100000,lateWorld,lateNpc,t+2u));
-  ++lateAvatars[1];assert(lateWorld.Ingest(lateAvatars,22,t+3u));
+  ++lateAvatars[1];assert(lateWorld.IngestScoped(key,lateAvatars,22,t+3u));
   assert(exact.Observe(key,0x100000,lateWorld,lateNpc,t+4u));
   auto altered=key;
   if(variant==0)++altered.originalEpisode;
@@ -400,6 +407,36 @@ int main(){
   assert(!exact.Observe(altered,0x100000,lateWorld,lateNpc,t+5u));
   assert(!exact.SourceCoherent(t+5u));
  }
+ // New token on the SAME epoch, roster, self and original episode.
+ // Repeated new human ticks cannot lend scope to the old cached NPC pair.
+ auto sameEpoch=key;++sameEpoch.tokenLo;
+ OriginalGuestCanonicalSourceBarrier isolated;
+ for(int i=0;i<4;++i){
+  ++lateAvatars[1];
+  assert(lateWorld.IngestScoped(sameEpoch,lateAvatars,22,2200u+i));
+  assert(!isolated.Observe(sameEpoch,0x100000,lateWorld,lateNpc,2200u+i));
+ }
+ assert(!isolated.MatchesForApplication(sameEpoch,0x100000,lateWorld,lateNpc,2203));
+ // New ticket may legitimately restart its independent NPC tick counter.
+ const int32_t empty[]={23,1,0};
+ assert(lateNpc.IngestScoped(sameEpoch,empty,3,2204));
+ assert(!isolated.Observe(sameEpoch,0x100000,lateWorld,lateNpc,2204));
+ for(int i=0;i<2;++i){
+  ++lateAvatars[1];
+  assert(lateWorld.IngestScoped(sameEpoch,lateAvatars,22,2205u+i));
+  assert(isolated.Observe(sameEpoch,0x100000,lateWorld,lateNpc,2205u+i)==(i==1));
+ }
+ assert(isolated.MatchesForApplication(sameEpoch,0x100000,lateWorld,lateNpc,2206));
+ // Decoder preserves unsigned revision/token-low bits and rejects bad shape.
+ const int32_t envelope[]={2,-1,2,-1,0,0,3,7,23,1,0};
+ OriginalGuestLaunchMatchKey decoded{};
+ assert(DecodeOriginalGuestCanonicalScope(envelope,11,decoded)&&
+        decoded.rosterRevision==UINT32_MAX&&decoded.tokenLo==UINT32_MAX&&
+        decoded.sceneEpoch==23&&decoded.selfSlot==3);
+ assert(!DecodeOriginalGuestCanonicalScope(envelope,8,decoded));
+ lateNpc.Clear();
+ assert(!isolated.MatchesForApplication(sameEpoch,0x100000,lateWorld,lateNpc,2206));
+ std::cout<<"ORIGINAL_CANONICAL_INBOX_SCOPE_PASS: same epoch new token cannot borrow old NPC frame; both scopes required; SYNTHETIC SOURCE ONLY\n";
  synthetic_mission::Run();
  std::cout<<"ORIGINAL_GUEST_HOST_NPC_AVATAR_BARRIER_PASS_NO_ENGINE_APPLY\n";
 }

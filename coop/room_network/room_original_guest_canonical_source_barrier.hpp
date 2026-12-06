@@ -36,6 +36,7 @@ public:
      !(key.participants&(1u<<(key.selfSlot-1)))||
      players.Scene()!=key.sceneEpoch||players.Self()!=key.selfSlot||
      npcs.Epoch()!=key.sceneEpoch||
+     !players.MatchesSourceScope(key)||!npcs.MatchesSourceScope(key)||
      !players.Fresh(now)||!npcs.Fresh(now)){
     stable_=0;lastObservedAt_=0;return false;
   }
@@ -92,6 +93,7 @@ public:
     ((uint64_t(key.tokenHi)<<32)|key.tokenLo)==token_&&
     players.Scene()==epoch_&&players.Self()==self_&&players.PlayerMask(now)==participants_&&
     npcs.Epoch()==epoch_&&players.Tick()==worldTick_&&npcs.Tick()==npcTick_&&
+    players.MatchesSourceScope(key)&&npcs.MatchesSourceScope(key)&&
     players.Fresh(now)&&npcs.Fresh(now);
  }
  // Source state is NOT equivalent to applying native NPCs, doors or quests.

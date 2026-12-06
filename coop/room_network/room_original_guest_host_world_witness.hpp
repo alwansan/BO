@@ -28,22 +28,28 @@ inline void PollOriginalGuestHostWorld(JNIEnv* env,jobject activity,jclass cls)n
     if(!response){OriginalGuestHostWorld().Clear();return;}
     jintArray frame=static_cast<jintArray>(response);
     const jsize n=env->GetArrayLength(frame);
-    if(env->ExceptionCheck()||n<4||n>28){
+    if(env->ExceptionCheck()||n<4||n>36){
         if(env->ExceptionCheck())env->ExceptionClear();
         OriginalGuestHostWorld().Clear();env->DeleteLocalRef(frame);return;
     }
-    std::array<jint,28> received{};
+    std::array<jint,36> received{};
     env->GetIntArrayRegion(frame,0,n,received.data());
     if(env->ExceptionCheck()){
         env->ExceptionClear();OriginalGuestHostWorld().Clear();
         env->DeleteLocalRef(frame);return;
     }
     env->DeleteLocalRef(frame);
-    std::array<int32_t,28> safe{};
+    std::array<int32_t,36> safe{};
     for(jsize i=0;i<n;i++)safe[static_cast<size_t>(i)]=
         static_cast<int32_t>(received[static_cast<size_t>(i)]);
     const uint64_t nowMs=static_cast<uint64_t>(SDL_GetTicks());
-    if(OriginalGuestHostWorld().Ingest(safe.data(),static_cast<size_t>(n),nowMs)){
+    auto& inbox=OriginalGuestHostWorld();
+    OriginalGuestLaunchMatchKey scope{};
+    if(!DecodeOriginalGuestCanonicalScope(safe.data(),static_cast<size_t>(n),scope)){
+        inbox.Clear();return;
+    }
+    if(inbox.IngestScoped(scope,safe.data()+kOriginalCanonicalScopeWords,
+                       static_cast<size_t>(n)-kOriginalCanonicalScopeWords,nowMs)){
         static std::atomic<bool> logged{false};
         bool prior=false;
         if(logged.compare_exchange_strong(prior,true,std::memory_order_acq_rel))
