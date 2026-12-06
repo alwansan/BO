@@ -1,4 +1,26 @@
 {
+  "work68ChatCanonicalTlsReadScope": {
+    "date": "2026-12-06",
+    "base": "430e0608ec2ad6afaeb9808ac2bb4efa5f6f9b76",
+    "previousValidation": {
+      "all": "success",
+      "realTls": 47596615602,
+      "job": 145914973161,
+      "markers": [
+        "HOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS",
+        "ORIGINAL_EYE_RECEIVE_CLOCK_PASS"
+      ],
+      "preflight": 47596615593,
+      "androidPlatform": 47596615666,
+      "udp": 47596615594
+    },
+    "finding": "RoomTls.Client.worldSnapshot/npcWorld read volatile receipt timestamp and frame separately without lifecycle, while receive/reset mutate the pair under lifecycle. An accessor could combine generations or evaluate age against a different publication, and a caller holding an old ticket had no exact-ticket read. No observed phone bug. Existing higher-level native scope is unchanged.",
+    "change": "Read each frame, its completion timestamp and exact current ticket/roster/session under the existing lifecycle lock; expected ticket must match. Keep 350ms nominal receive age, reject negative age, preserve positive empty NPC. Explicit expected-ticket calls in RoomSession native canonical human/NPC readers and both presentation getters plus raw NPC facade; public raw no-arg getters use a captured current ticket and fail closed if it changes. No combined human/NPC atomic pair, no new native application or source freshness assertion, wire V13 unchanged.",
+    "test": "Extend existing real TLS four-human world test: new committed ticket publishes human tick1 and confirmed-empty NPC tick1; each guest accepts current expected ticket but refuses retained old/null expected ticket with fresh values. Source preflight checks actual locked getter and scoped native/presentation call sites. Expected CANONICAL_TLS_EXPECTED_TICKET_READ_PASS. Not run locally; test is normal lifecycle, not forced race reproduction.",
+    "workflowAudit": "No workflow changes since 6e8f985, ordinary push source/TLS CI only; no private dispatch, original assets, keys or lab branch.",
+    "sharedGameplayVerified": false,
+    "next": "Verify CI and exact marker; correct concrete failures only. No repeat of receive-clock or native envelope/launch-scope checks. Continue original gameplay gap; per-channel locked read is not atomic cross-channel or application authority."
+  },
   "work68ChatOriginalFeetReceiveClock": {
     "date": "2026-12-06",
     "base": "f8f6417b8bc5acc3bb5b35cdb30ec919916e0449",

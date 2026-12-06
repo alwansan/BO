@@ -796,10 +796,27 @@ public final class RoomTls {
             objectiveIdsTicket=null;objectiveIds=null;objectiveAssembler=null;
             objectiveSnapshot=null;objectiveReceivingSequence=0;objectiveSnapshotAtNs=0;
         }
+        // Caller holds lifecycle, the same lock that publishes, timestamps
+        // and revokes each canonical frame. The caller's expected ticket may
+        // have been captured before a roster/scene transition.
+        private boolean currentCanonicalTicketLocked(RoomStoryWire.Ticket expected){
+            RoomWire.State current=view;
+            return !closed.get()&&storyCommitted&&story!=null&&expected!=null&&
+                story.same(expected)&&current!=null&&
+                current.revision==story.rosterRevision&&
+                MessageDigest.isEqual(current.session,story.session());
+        }
         /** Host-origin, validated roster/epoch only. No game actor pointer. */
         public RoomWorldSnapshotWire.Snapshot worldSnapshot(){
-            return lastWorldSnapshotAt>0&&now()-lastWorldSnapshotAt<=350?
-                   worldSnapshot:null;
+            return worldSnapshot(story);
+        }
+        RoomWorldSnapshotWire.Snapshot worldSnapshot(RoomStoryWire.Ticket expected){
+            synchronized(lifecycle){
+                long age=now()-lastWorldSnapshotAt;
+                return currentCanonicalTicketLocked(expected)&&worldSnapshot!=null&&
+                    worldSnapshot.matches(expected)&&lastWorldSnapshotAt>0&&
+                    age>=0&&age<=350?worldSnapshot:null;
+            }
         }
         /** Read one signed event, only from the guest's original game thread.
          * The native engine is deliberately NOT changed by this method. */
@@ -820,7 +837,15 @@ public final class RoomTls {
         }
         /** Current signed host NPCs. No guest game-engine mutation. */
         public RoomNpcWorldWire.World npcWorld(){
-            return lastNpcAt>0&&now()-lastNpcAt<=350?npcWorld:null;
+            return npcWorld(story);
+        }
+        RoomNpcWorldWire.World npcWorld(RoomStoryWire.Ticket expected){
+            synchronized(lifecycle){
+                long age=now()-lastNpcAt;
+                return currentCanonicalTicketLocked(expected)&&npcWorld!=null&&
+                    npcWorld.matches(expected)&&lastNpcAt>0&&
+                    age>=0&&age<=350?npcWorld:null;
+            }
         }
         public boolean storyCommitted(){return story!=null&&storyCommitted;}
         /**

@@ -88,7 +88,23 @@ public final class RoomWorldSnapshotTlsTest {
                     three.storyCommitted()&&four.storyCommitted());
             ok(!ticket.same(second));
             ok(host.offerWorldSnapshot(1,avatars)); // resets each new genuine epoch
-            until(()->has(two,1,second)&&has(three,1,second)&&has(four,1,second));
+            ok(host.offerNpcWorld(1,Collections.emptyList()));
+            RoomTls.Client[] guests={two,three,four};
+            until(()->{
+                for(RoomTls.Client guest:guests){
+                    RoomWorldSnapshotWire.Snapshot humans=guest.worldSnapshot(second);
+                    RoomNpcWorldWire.World npcs=guest.npcWorld(second);
+                    if(humans==null||npcs==null)return false;
+                    ok(humans.matches(second)&&humans.tick==1&&humans.avatars.size()==4);
+                    ok(npcs.matches(second)&&npcs.tick==1&&npcs.npcs.isEmpty());
+                    // A caller retained the previous exact ticket while the
+                    // new ticket already owns fresh frames in both channels.
+                    ok(guest.worldSnapshot(ticket)==null&&guest.npcWorld(ticket)==null);
+                    ok(guest.worldSnapshot(null)==null&&guest.npcWorld(null)==null);
+                }
+                return true;
+            });
+            System.out.println("CANONICAL_TLS_EXPECTED_TICKET_READ_PASS: fresh human and confirmed-empty NPC frames scoped to caller's exact current ticket, three guests; synthetic source only");
         }
         System.out.println("WORLD_TLS_FANOUT_PASS: one host -> three encrypted guests, 4-person authoritative state, replay+roster+epoch/abort+freshness guard");
         System.out.println("NO BLACK real mission, NPC body, sampled engine positions, gameplay or quest replication yet");

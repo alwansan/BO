@@ -1,3 +1,15 @@
+## Chat Work68 — قراءة اللقطة المعتمدة تحت قفل دورة TLS، 2026-12-06
+
+على `430e0608ec2ad6afaeb9808ac2bb4efa5f6f9b76` CI 4/4: realTLS47596615602/job145914973161 أثبت HOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS وORIGINAL_EYE_RECEIVE_CLOCK_PASS حرفياً؛ preflight47596615593 وAndroid platform47596615666 وUDP47596615594 ناجحة. لا إعادة لفحص التوقيت.
+
+فجوة مستقلة: RoomTls.Client.worldSnapshot/npcWorld يقرآن زمن الاستلام واللقطة كحقلي volatile منفصلين خارج lifecycle بينما النشر والإبطال تحت القفل؛ قد يختلط التوقيت واللقطة في تداخل قراءة/نشر، ولا يطلب getter تذكرة المستدعي. لا عطل هاتف مرصود. ليس إعادة لفحص envelope native.
+
+التصحيح: قراءة كل قناة على حدة تحت lifecycle مع exact expected ticket وCOMMIT/roster/session وتطابق snapshot وزمن استقبال 0..350ms. لا تغيير wire V13 أو TTL الاسمي أو اكتمال NPC أو READY/COMMIT. القراء الأصليون للـhuman/NPC والواجهتان للعرض وقراءة NPC الخام يستخدمون التذكرة المتوقعة؛ getters العامة بلا وسيط تقرأ تذكرتها الحالية وتفشل محافظاً إذا تغيرت. لا ضمان ذرية بين القناتين أو استمرار الصلاحية بعد رجوع getter أو إثبات حداثة حركة أصلية.
+
+اختبار TLS أربعة أطراف: تذكرة جديدة، human tick1 وNPC فارغ مؤكد tick1؛ كل ضيف يقرأ بالتذكرة الحالية ويرفض القديمة/null رغم توفر اللقطتين. فحص التجهيز يثبت القفل ومستدعي النطاق. CANONICAL_TLS_EXPECTED_TICKET_READ_PASS متوقع، لم يُشغّل محلياً؛ الاختبار لا يعيد إنتاج race قسراً. لا تغيير مشغلات منذ 6e8f985، لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — توقيت تسوية موضع الضيف من وصول المصدر، 2026-12-06
 
 على `f8f6417b8bc5acc3bb5b35cdb30ec919916e0449` CI 5/5: realTLS47594901164/job145909486460 أثبت HOST_ORIGINAL_POSE_HEADING_PASS وTHREE_GUEST_SOURCE_HEADINGS_PASS حرفياً؛ Android source47594901122 وAndroid platform47594901126 وpreflight47594901129 وUDP47594901189 ناجحة. لا إعادة لفحص الاتجاه دون سبب.

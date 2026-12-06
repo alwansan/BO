@@ -668,7 +668,7 @@ public final class RoomSession implements AutoCloseable {
             final int[] empty=new int[4];
             RoomStoryWire.Ticket before=originalGuestSourceTicketLocked();
             if(before==null)return empty;
-            RoomWorldSnapshotWire.Snapshot source=client.worldSnapshot();
+            RoomWorldSnapshotWire.Snapshot source=client.worldSnapshot(before);
             RoomWire.State roster=client.snapshot();
             try{
                 int[] frame=originalGuestCanonicalEnvelopeLocked(before,roster,
@@ -684,7 +684,7 @@ public final class RoomSession implements AutoCloseable {
             final int[] empty=new int[3];
             RoomStoryWire.Ticket before=originalGuestSourceTicketLocked();
             if(before==null)return empty;
-            RoomNpcWorldWire.World source=client.npcWorld();
+            RoomNpcWorldWire.World source=client.npcWorld(before);
             if(source==null||!source.matches(before))return empty;
             int[] frame=new int[3+source.npcs.size()*6];
             frame[0]=source.epoch;frame[1]=source.tick;frame[2]=source.npcs.size();
@@ -743,7 +743,7 @@ public final class RoomSession implements AutoCloseable {
                     state=client.snapshot();
                     self=RoomWire.storySlot(state,state.self);peer=1;
                     if(self!=2)return empty;
-                    RoomWorldSnapshotWire.Snapshot w=client.worldSnapshot();
+                    RoomWorldSnapshotWire.Snapshot w=client.worldSnapshot(t);
                     if(w==null||!w.matches(t)||w.avatars.size()!=2)
                         return empty;
                     for(RoomWorldSnapshotWire.Avatar v:w.avatars)
@@ -850,7 +850,7 @@ public final class RoomSession implements AutoCloseable {
                     for(RoomWorldSnapshotWire.Avatar v:w.avatars)
                         if(v.playerId!=self)peers.add(v);
                 }else{
-                    RoomWorldSnapshotWire.Snapshot w=client.worldSnapshot();
+                    RoomWorldSnapshotWire.Snapshot w=client.worldSnapshot(t);
                     if(w==null||!w.matches(t)||w.tick<=0||
                        w.avatars.size()!=roster.players.size())return empty;
                     tick=w.tick;
@@ -911,7 +911,7 @@ public final class RoomSession implements AutoCloseable {
                client==null||!client.isRunning()||!client.storyCommitted())
                 return null;
             RoomStoryWire.Ticket t=client.storyTicket();
-            RoomNpcWorldWire.World world=client.npcWorld();
+            RoomNpcWorldWire.World world=client.npcWorld(t);
             return t!=null&&world!=null&&world.matches(t)?world:null;
         }
     }
