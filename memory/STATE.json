@@ -1,4 +1,25 @@
 {
+  "work68ChatGuestMotionSelection": {
+    "date": "2026-12-06",
+    "base": "4f2845e27952079248624de50a83f91ef6542f2e",
+    "validation": {
+      "success": 4,
+      "tls": 47628816010,
+      "tlsJob": 146016342851,
+      "android": 47628816024,
+      "androidJob": 146016343138,
+      "preflight": 47628816173,
+      "udp": 47628816036,
+      "markers": [
+        "GUEST_LOCAL_SOURCE_STATUS_TLS_PASS",
+        "GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS"
+      ]
+    },
+    "change": "One-writer fair selection between existing camera and input latest-only queues, opposite channel preferred after selection, no rate, wire, I/O, sequence, freshness, source admission or retirement changes.",
+    "test": "GUEST_MOTION_SELECTION_FAIRNESS_PASS deterministic; GUEST_MIXED_MOTION_TLS_PASS real TLS synthetic values; not locally executed.",
+    "next": "Verify CI and markers; continue independent original gameplay/story gap, no private path.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestLocalSourceStatus": {
     "date": "2026-12-06",
     "base": "3e606ae7c36fa2df725292c3dd502ba0754baf2c",

@@ -21,7 +21,38 @@ public final class RoomHumanInputTlsTest {
             Thread.sleep(15);
         }
     }
+    // Deterministic test of the same selector used by the TLS worker.
+    // Refill the chosen queue before the next selection: both continuously
+    // pending, then camera-only / input-only, then both again.
+    private static void checkMotionSelector()throws Exception{
+        var camera=new java.util.concurrent.ArrayBlockingQueue<byte[]>(1);
+        var input=new java.util.concurrent.ArrayBlockingQueue<byte[]>(1);
+        var selector=new RoomTls.GuestMotionSelector();
+        byte[] c={(byte)1},i={(byte)2};
+        ok(camera.offer(c)&&input.offer(i));
+        for(int n=0;n<64;n++){
+            ok(selector.next(camera,input)==c);
+            ok(camera.offer(c)&&!camera.offer(c)); // bounded capacity
+            ok(selector.next(camera,input)==i);
+            ok(input.offer(i)&&!input.offer(i));
+        }
+        input.clear();
+        ok(selector.next(camera,input)==c);
+        ok(camera.offer(c));
+        ok(selector.next(camera,input)==c);
+        ok(input.offer(i)&&camera.offer(c));
+        ok(selector.next(camera,input)==i);
+        camera.clear();
+        ok(input.offer(i));
+        ok(selector.next(camera,input)==i);
+        ok(input.offer(i)&&camera.offer(c));
+        ok(selector.next(camera,input)==c);
+        input.clear();camera.clear();
+        ok(selector.next(camera,input)==null);
+        System.out.println("GUEST_MOTION_SELECTION_FAIRNESS_PASS continuously pending channels alternate, single channel progresses, bounded latest slots");
+    }
     public static void main(String[]args)throws Exception{
+        checkMotionSelector();
         SSLContext hostContext=TlsRoomTest.host(Paths.get(args[0]));
         SSLContext guestContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(Paths.get(args[0])));
         InetAddress addr=InetAddress.getByName("127.0.0.1");
@@ -108,9 +139,41 @@ public final class RoomHumanInputTlsTest {
                 }
             }
             System.out.println("HUMAN_INPUT_INDEPENDENT_RELEASE_PASS: three ordinary per-peer held/released rounds on one TLS ticket; SYNTHETIC SOURCE ONLY");
+            // Mixed real TLS traffic: each of the three guests sends an
+            // independent source sample and neutral control update together.
+            // Selection order is covered deterministically above, not by
+            // assuming timing of the OS or TLS socket in this integration.
+            received.clear();
+            Map<Integer,RoomCameraEyeWire.Eye> mixedEyes=new HashMap<>();
+            for(int p=0;p<guests.length;p++){
+                ok(guests[p].offerOriginalCameraEye(1,100+p,200+p,300+p,10+p,20+p,30+p,yaw[p]));
+                ok(guests[p].offerHumanInput(story,5,0,0,yaw[p],0,0,false,false));
+            }
+            until(()->{
+                for(RoomTls.Server.TrustedInput sample:host.drainLatestTrustedInputs())
+                    if(sample.value.sequence==5){
+                        ok(compactSlots.get(sample.peerId)==sample.playerSlot);
+                        received.put(sample.peerId,sample.value);
+                    }
+                for(RoomTls.Server.TrustedEye eye:host.latestVerifiedCameraEyes())
+                    if(eye.camera.sequence==1){
+                        ok(compactSlots.get(eye.peerId)==eye.playerSlot);
+                        mixedEyes.put(eye.peerId,eye.camera);
+                    }
+                return received.size()==3&&mixedEyes.size()==3;
+            });
+            for(int p=0;p<guests.length;p++){
+                RoomHumanInputWire.Input neutral=received.get(ids[p]);
+                RoomCameraEyeWire.Eye eye=mixedEyes.get(ids[p]);
+                ok(neutral!=null&&neutral.matches(story)&&neutral.moveX==0&&neutral.moveY==0&&
+                    neutral.lookX==0&&neutral.lookY==0&&!neutral.fire&&!neutral.jump);
+                ok(eye!=null&&eye.matches(story)&&eye.bodyXcm==10+p&&eye.bodyYcm==20+p&&
+                    eye.bodyZcm==30+p&&eye.yawCentiDeg==yaw[p]);
+            }
+            System.out.println("GUEST_MIXED_MOTION_TLS_PASS three peers independent neutral input and original-pose values on one exact committed ticket; synthetic only");
             // Send a high-rate burst through one-slot queue. Only newest
             // samples need survive; no socket writes from the caller thread.
-            for(int i=5;i<=15;i++)
+            for(int i=6;i<=15;i++)
                 ok(guest2.offerHumanInput(i,i*10,0,0,false,false));
             final java.util.concurrent.atomic.AtomicInteger latest=
                 new java.util.concurrent.atomic.AtomicInteger();

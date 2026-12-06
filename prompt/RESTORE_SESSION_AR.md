@@ -1,3 +1,13 @@
+## Chat Work68 — اختيار متناوب لنقل حركة الضيف وموضعه، 2026-12-06
+
+على `4f2845e27952079248624de50a83f91ef6542f2e` CI 4/4: TLS47628816010/job146016342851 أثبت GUEST_LOCAL_SOURCE_STATUS_TLS_PASS؛ Android47628816024/job146016343138 أثبت GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS وINSTRUMENTATION_CODE -1؛ preflight47628816173 وUDP47628816036 ناجحة. لا إعادة يدوية.
+
+فجوة تفاعل مستقلة: RoomTls.java:778–779 لكل ضيف خانة مستقلة أحدث input وأحدث camera؛ 1096–1128 يختار camera أولاً دائماً، حتى لو بقي input منتظراً بعد بطء العامل. لا عطل حي مقاس. أضيف GuestMotionSelector تحت ملكية عامل الإرسال وحده: يفضل النوع الآخر بعد كل اختيار، وإن كانت خانته فارغة يخدم الموجود. يحفظ طابورين بسعة1 وconflation وidle poll10ms كما كانت، دون حجز lifecycle أو game thread أثناء I/O. لا تعديل تسلسل أو freshness أو wire أو rate/COMMIT/READY؛ فحص التذكرة قبل الإرسال ومسارات retirement كما كانت. قد ينتظر النوع الآخر أثناء socket write محجوب؛ الضمان لترتيب الاختيار عند توفر الخانتين، لا مهلة وصول أو حفظ كل ضغطة قصيرة.
+
+اختبار RoomHumanInputTlsTest يستعمل نفس selector مع تعبئة الخانتين بعد كل اختيار (64 دورة)، single-channel وعودة المزج وحد السعة؛ GUEST_MOTION_SELECTION_FAIRNESS_PASS متوقع. TLS أربعة أطراف على نفس التذكرة: كل ضيف يرسل neutral input وsource eye/feet معاً، تحقق الهوية/slot/القيم/التذكرة، ثم burst وabort/restart الموجودان؛ GUEST_MIXED_MOTION_TLS_PASS متوقع. لم نشغّل محلياً. لا أصول أو مفاتيح أو خاص أو فرع المختبر. التالي تحقق CI والعلامتين ثم فجوة أصلية مستقلة؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — فصل تأكيد المشهد المحلي للضيف عن تأكيد الغرفة في الواجهة، 2026-12-06
 
 على `3e606ae7c36fa2df725292c3dd502ba0754baf2c` CI 7/7: preflight47627135928/job146011052507 أثبت ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS وORIGINAL_GUEST_UNLOAD_OBJECTIVE_SCOPE_TLS_PASS؛ TLS47627135961/job146011052451 أثبت ORIGINAL_GUEST_UNLOAD_LOCAL_SCOPE_TLS_PASS وORIGINAL_GUEST_UNLOAD_OBJECTIVE_SCOPE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. Android platform47627135950، Android source47627135978، parallel47627135933، harness47627135931، UDP47627135963 ناجحة. لا إعادة يدوية.

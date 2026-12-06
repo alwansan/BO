@@ -766,6 +766,26 @@ public final class RoomTls {
             ticker.shutdownNow();workers.shutdownNow();acceptor.interrupt();
         }
     }
+    /** One writer owns this selection preference. Queues remain independent
+     * newest-only slots. Prefer the other channel after every selection, so
+     * a persistently pending camera cannot indefinitely precede input (or
+     * vice versa). This bounds selection order, not blocked TLS write time. */
+    static final class GuestMotionSelector {
+        private boolean preferCamera=true;
+        byte[] next(ArrayBlockingQueue<byte[]> camera,ArrayBlockingQueue<byte[]> input)
+                throws InterruptedException {
+            final boolean cameraFirst=preferCamera;
+            byte[] frame=(cameraFirst?camera:input).poll();
+            if(frame!=null){preferCamera=!cameraFirst;return frame;}
+            frame=(cameraFirst?input:camera).poll();
+            if(frame!=null){preferCamera=cameraFirst;return frame;}
+            // Preserve the existing idle wait. A camera arriving during it
+            // can wait up to this poll timeout, not an extra blocking write.
+            frame=input.poll(10,TimeUnit.MILLISECONDS);
+            if(frame!=null)preferCamera=true;
+            return frame;
+        }
+    }
     public static final class Client implements AutoCloseable {
         private final SSLSocket socket;
         private final DataInputStream in;
@@ -1093,12 +1113,10 @@ public final class RoomTls {
             }
         }
         private void writeInputs(){
+            GuestMotionSelector selector=new GuestMotionSelector();
             try{
                 while(!closed.get()){
-                    // Camera gets priority at 10Hz; movement retains its own
-                    // independent one-slot coalesced queue.
-                    byte[] frame=cameraFrames.poll();
-                    if(frame==null)frame=inputFrames.poll(10,TimeUnit.MILLISECONDS);
+                    byte[] frame=selector.next(cameraFrames,inputFrames);
                     if(frame==null)continue;
                     RoomWire.Packet packet=RoomWire.decode(frame);
                     boolean camera=packet.type==RoomWire.HUMAN_CAMERA_EYE;
