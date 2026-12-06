@@ -307,12 +307,26 @@ def self_test():
         reads=[line for line in text.splitlines() if "++s.v[F_DIRECT_READ_BEFORE_SHADER_CHECKS];" in line]
         if len(cycles)!=3 or len(reads)!=3:return False
         for i,(cycle,read) in enumerate(zip(cycles,reads)):
-            if f"s.v[F_LAYER_ATTACHMENTS]==2" not in cycle or f"s.v[F_LAYER_ATTACHMENTS]==2" not in read or f"s.v[F_LAYER_TARGET_CHECKS]=={i+2}" not in cycle or f"s.v[F_LAYER_TARGET_CHECKS]=={i+3}" not in read:return False
+            for line,targets in ((cycle,i+2),(read,i+3)):
+                for field,count in (("F_LAYER_ATTACHMENTS",2),("F_LAYER_TARGET_CHECKS",targets)):
+                    if re.findall(r"s\.v\["+field+r"\]==(\d+)\b",line)!=[str(count)]:return False
         return "glGenFramebuffers(5,fb)" in text and "glDeleteFramebuffers(5,fb)" in text and "!glIsFramebuffer(fb[4])&&!glIsTexture(source)" in text
     assert fixed_fbo_sequence_ok(source)
-    assert not fixed_fbo_sequence_ok(source.replace("read_layer(&s,fb[4],source,1,images[8]","read_layer(&s,fb[0],source,1,images[8]",1))
-    assert not fixed_fbo_sequence_ok(source.replace("glBindFramebuffer(GL_FRAMEBUFFER,fb[0]);gl_ok();\n    s.v[F_READ_16_HASH]","attach_layer(&s,fb[0],source,0);\n    s.v[F_READ_16_HASH]",1))
-    assert not fixed_fbo_sequence_ok(source.replace("s.v[F_LAYER_ATTACHMENTS]==2&&s.v[F_LAYER_TARGET_CHECKS]==5&&s.v[F_SAMPLER_DRAWS]==2","s.v[F_LAYER_ATTACHMENTS]==3&&s.v[F_LAYER_TARGET_CHECKS]==5&&s.v[F_SAMPLER_DRAWS]==2",1))
+    def reject_fixed_fbo_mutation(old,new):
+        assert source.count(old)==1 and old!=new
+        mutated=source.replace(old,new,1)
+        assert mutated!=source and not fixed_fbo_sequence_ok(mutated)
+    reject_fixed_fbo_mutation("read_layer(&s,fb[4],source,1,images[8]","read_layer(&s,fb[0],source,1,images[8]")
+    reject_fixed_fbo_mutation("glBindFramebuffer(GL_FRAMEBUFFER,fb[0]);gl_ok();\n    s.v[F_READ_16_HASH]","attach_layer(&s,fb[0],source,0);\n    s.v[F_READ_16_HASH]")
+    for marker,first_targets in (("F_SAME_CONTEXT_CYCLE_CHECKS",2),("F_DIRECT_READ_BEFORE_SHADER_CHECKS",3)):
+        guard_lines=[line for line in source.splitlines() if "++s.v["+marker+"];" in line]
+        assert len(guard_lines)==3
+        for i,line in enumerate(guard_lines):
+            for field,count in (("F_LAYER_ATTACHMENTS",2),("F_LAYER_TARGET_CHECKS",first_targets+i)):
+                old=f"s.v[{field}]=={count}"
+                new=f"s.v[{field}]=={count+1}"
+                assert line.count(old)==1
+                reject_fixed_fbo_mutation(line,line.replace(old,new,1))
     source_map=json.loads((HERE/"diagnostic_sites.json").read_text())
     assert [x["id"] for x in source_map["checks"]]==list(range(1,MAX_CHECK_SITE+1))
     assert source_map["readbackEpochs"]==["directArray0","arrayInitialDestination","arrayPartial0","sample0","shaderInitialDestination","shaderPartial0","source0Retained","shaderPartial0BeforeNextDraw","directArray1","arrayBeforePartial1","arrayPartial1","sample1","shaderBeforePartial1","shaderPartial1","source1Retained","shaderPartial1BeforeNextDraw","directArray0Again","arrayBeforePartial2","arrayPartial2","sample0Again","shaderBeforePartial2","shaderPartial2","source0AgainRetained"] and source_map["expectedPaletteEpochs"]==EPOCHS and source_map["pairIndices"]==PAIR_INDICES and source_map["directReadIndices"]==[0,8,16] and source_map["shaderReadIndices"]==[3,11,19] and source_map["arrayPreclearIndices"]==[1,9,17] and source_map["arrayCopyIndices"]==[2,10,18] and source_map["rectangles"]==RECTS and source_map["aliasPaletteEpochs"]==[6,7] and source_map["fixedArrayFboSequence"]==[0,4,0] and source_map["preattachedLayerFbos"]==[[0,0],[4,1]] and source_map["arrayLayerAttachmentCount"]==2 and source_map["arrayLayerTargetChecks"]==5
