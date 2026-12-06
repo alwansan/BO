@@ -452,6 +452,30 @@ class OriginalUnitLifecycle final {
  }
 };
 
+// A separate running-scene observation for the actual guest application
+// caller. Stable original pointers alone cannot establish a stable stage.
+// This counts observed post callbacks, not original frame IDs or lifetimes.
+class OriginalPostFrameSceneGate final {
+ const std::thread::id thread_=std::this_thread::get_id();
+ OriginalFrameSceneScope scope_{};
+ unsigned consecutive_=0;
+ bool onThread()const noexcept{return thread_==std::this_thread::get_id();}
+public:
+ void Reset()noexcept{
+  if(!onThread())return;
+  scope_={};consecutive_=0;
+ }
+ void Observe(const OriginalFrameSceneScope& scope)noexcept{
+  if(!onThread())return;
+  if(!scope.Exact()){Reset();return;}
+  if(scope_!=scope){scope_=scope;consecutive_=0;}
+  if(consecutive_<30u)++consecutive_;
+ }
+ bool Matches(const OriginalFrameSceneScope& expected)const noexcept{
+  return onThread()&&expected.Exact()&&consecutive_>=30u&&scope_==expected;
+ }
+};
+
 struct OriginalPostFrameSample {
  uint32_t world=0,owner=0,physics=0,npcPool=0;
  uint32_t corePhase=0,unloadPhase=0,localKind=0,localVtable=0;

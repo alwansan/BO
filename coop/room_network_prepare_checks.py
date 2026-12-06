@@ -210,6 +210,9 @@ class RoomNetPrepareTests(unittest.TestCase):
                              (pathlib.Path(__file__).parent/'room_network'/lifetime_header).read_bytes())
             self.assertEqual(post_frame.count('OriginalLocalFrameGapTrace().Post({});'),2)
             self.assertIn('OriginalLocalFrameGapTrace().Post(postScope);',post_frame)
+            self.assertIn('applicationScene.Observe(postScope);',post_frame)
+            self.assertIn('applicationScene.Matches({signedMatch.originalEpisode,s.world,',post_frame)
+            self.assertEqual(post_frame.count('gate.Reset();applicationScene.Reset();guestBarrier.Reset();return;'),2)
             frame_source=(root/'src/game/cheats.cpp').read_text(encoding='utf-8').split(
                 'X86_FUNC(sub_001F1080) {',1)[1].split('\n}',1)[0]
             self.assertEqual(frame_source.count('__imp__sub_001F1080(ctx,base)'),1)

@@ -375,7 +375,40 @@ static void TestUnitLifecycle(){
  std::cout<<"ORIGINAL_EARLY_UNIT_UNLINK_AND_RELINK_FIXTURE_PASS\n";
 }
 
+static void TestPostFrameApplicationScene(){
+ constexpr OriginalFrameSceneScope first{17,0x100000,0,1};
+ constexpr OriginalFrameSceneScope nextStage{17,0x100000,0,2};
+ constexpr OriginalFrameSceneScope nextLaunch{18,0x100000,0,1};
+ OriginalPostFrameSceneGate scene;
+ for(unsigned i=0;i<29;++i){
+  scene.Observe(first);assert(!scene.Matches(first));
+ }
+ scene.Observe(first);assert(scene.Matches(first));
+ assert(!scene.Matches(nextStage)&&!scene.Matches(nextLaunch));
+ // Same world address cannot retain the preceding stage's 30 samples.
+ scene.Observe(nextStage);
+ assert(!scene.Matches(first)&&!scene.Matches(nextStage));
+ for(unsigned i=0;i<28;++i)scene.Observe(nextStage);
+ assert(!scene.Matches(nextStage));
+ scene.Observe(nextStage);assert(scene.Matches(nextStage));
+ // A new launch with the same world address and later an absent source.
+ for(unsigned i=0;i<30;++i)scene.Observe(nextLaunch);
+ assert(scene.Matches(nextLaunch));
+ scene.Observe({});
+ assert(!scene.Matches(nextLaunch));
+ for(unsigned i=0;i<29;++i)scene.Observe(nextLaunch);
+ assert(!scene.Matches(nextLaunch));
+ scene.Observe(nextLaunch);assert(scene.Matches(nextLaunch));
+ std::thread foreign([&]{
+  scene.Reset();scene.Observe(first);assert(!scene.Matches(nextLaunch));
+ });
+ foreign.join();assert(scene.Matches(nextLaunch));
+ scene.Reset();assert(!scene.Matches(nextLaunch));
+ std::cout<<"ORIGINAL_POST_FRAME_APPLICATION_SCENE_PASS: exact stage/episode at same address, 30 observations, absent source resets; synthetic only\n";
+}
+
 int main(){
+ TestPostFrameApplicationScene();
  TestUnitMembership();
  TestAuthoredPropResolution();
  TestUnitLifecycle();

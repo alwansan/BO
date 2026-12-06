@@ -1,4 +1,24 @@
 {
+  "work68ChatPostFrameApplicationScene": {
+    "date": "2026-12-06",
+    "base": "1e870a87d93c73902d37fe70e06618c7c5104a91",
+    "previousValidation": {
+      "all": "success",
+      "realTls": 47597321672,
+      "job": 145917250384,
+      "marker": "CANONICAL_TLS_EXPECTED_TICKET_READ_PASS",
+      "preflight": 47597321695,
+      "androidSource": 47597321685,
+      "androidPlatform": 47597321730,
+      "udp": 47597321699
+    },
+    "finding": "OriginalPostFrameGate counts stable world/owner/physics/NPC addresses and running phase; postScope independently samples stream/core level/stage/episode but was only used for diagnostics. ReadMatchedKey checked world address; the guest application branch could retain the previous scene's 30 observations when scope changed at same address or was unqualified. The objective table and optional part adapter retain independent safeguards, so this is not an observed wrong write or phone failure. First streaming observation is only the first entry per frontend launch episode; reviewed pinned open Android difficulty.cpp and PC recomp_manual.c but no independent next-stage loader lifecycle proof found in those files.",
+    "change": "Separate OriginalPostFrameSceneGate for the existing guest application/part observation branch: require 30 observed post callbacks with exact current episode/world/level/stage and match against signed launch. Reset scope and canonical quorum on both invalid-root early returns; normal unavailable/mismatched post scope also blocks branch. Existing OriginalPostFrameGate diagnostics, objective writer/selector/readback/quarantine, native inbox TTL, original AI, assets/saves, wire V13, READY/COMMIT and opt-in part apply default 0 unchanged. These are observed callbacks, not proof of full original frame ordinal or allocation lifetime. No later-stage loader or gameplay claim.",
+    "test": "Synthetic post-frame scope fixture: 29/30 observations, stage change at identical world/episode, new launch at same world, missing scope and reacquisition, foreign-thread rejection; source-preflight asserts real caller and both early resets. Expected ORIGINAL_POST_FRAME_APPLICATION_SCENE_PASS; not compiled locally.",
+    "workflowAudit": "No workflow changes since 6e8f985; source CI only, no private run/assets/keys/lab branch.",
+    "sharedGameplayVerified": false,
+    "next": "Verify exact CI marker, then move to independent original product gap. Need independent original loader/teardown evidence before changing first-entry-per-launch rule or claiming later-stage progression. Do not repeat stage witness or source-guard checks without concrete new evidence."
+  },
   "work68ChatCanonicalTlsReadScope": {
     "date": "2026-12-06",
     "base": "430e0608ec2ad6afaeb9808ac2bb4efa5f6f9b76",

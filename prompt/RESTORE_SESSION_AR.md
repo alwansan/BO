@@ -1,3 +1,17 @@
+## Chat Work68 — نطاق المشهد في مستدعي تطبيق الأهداف بعد الإطار، 2026-12-06
+
+على `1e870a87d93c73902d37fe70e06618c7c5104a91` CI 5/5: realTLS47597321672/job145917250384 أثبت CANONICAL_TLS_EXPECTED_TICKET_READ_PASS؛ preflight47597321695 وAndroid source47597321685 وAndroid platform47597321730 وUDP47597321699 ناجحة. لا إعادة لفحص القراءة.
+
+فجوة مستقلة في مستدعي المحرك: OriginalPostFrameGate يثبت ثبات مؤشرات world/owner/physics/NPC والطور، وpostScope يحسب الحلقة والمرحلة من core/stream لكنه كان للتشخيص فقط. عند تغير المشهد مع نفس العنوان أو فقدان تأهله قد تبقى 30 ملاحظة قديمة قبل فرع الأهداف/الأجزاء. فحوص الجدول والكاتب/الأجزاء المستقلة باقية؛ لا عطل حي أو كتابة خاطئة مثبتة.
+
+التصحيح: OriginalPostFrameSceneGate منفصل لفرع الضيف الفعلي، يطلب 30 ملاحظة post متتالية لنفس episode/world/level/stage الحالية ومطابقتها مع signedMatch. فقدان التأهل يصفره؛ مسارا تعذر الجذور يصفران gate/applicationScene/guestBarrier. لا تغيير gate التشخيصي أو كاتب الأهداف أو القراءة اللاحقة أو العزل أو part apply=0 أو المحرك/AI/الحفظ أو V13 وREADY/COMMIT. الملاحظات ليست ordinal أصلية أو lifetime.
+
+اختبار حتمي عند العنوان نفسه: 29/30، تغير المرحلة، حلقة جديدة، غياب المصدر ثم إعادة التأهل، وخيط آخر؛ فحص التجهيز يثبت المستدعي الفعلي والإبطال في المسارين. ORIGINAL_POST_FRAME_APPLICATION_SCENE_PASS متوقع؛ لم يُجمع محليًا. لا تغيير مشغلات منذ 6e8f985؛ لا مسار خاص أو أصول/مفاتيح أو مختبر.
+
+قيد تقدم القصة: room_original_streaming_stage_contract.hpp يحفظ أول دخول فقط لكل حلقة launch؛ room_original_streaming_stage_witness.hpp يطابق الخطة عند ذلك الدخول. مراجعة Android المثبت f3754d6 src/game/difficulty.cpp:108–112 وPC b2512fafd src/recomp_manual.c لم تقدم في المقاطع المقروءة إثبات دورة تحميل المرحلة التالية داخل الحلقة نفسها. لا استبدال first-entry أو اختلاق launch. يلزم دليل أصلي مستقل لحد الانتقال والعمر. الهاتفان NOT_READY. التالي تحقق CI ثم فجوة مستقلة، لا تكرار الحراسة بلا نقص جديد.
+
+---
+
 ## Chat Work68 — قراءة اللقطة المعتمدة تحت قفل دورة TLS، 2026-12-06
 
 على `430e0608ec2ad6afaeb9808ac2bb4efa5f6f9b76` CI 4/4: realTLS47596615602/job145914973161 أثبت HOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS وORIGINAL_EYE_RECEIVE_CLOCK_PASS حرفياً؛ preflight47596615593 وAndroid platform47596615666 وUDP47596615594 ناجحة. لا إعادة لفحص التوقيت.

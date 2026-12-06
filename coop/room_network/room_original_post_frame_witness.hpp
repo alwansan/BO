@@ -420,6 +420,7 @@ inline void ApplyOriginalGuestPartOnFrame(X86Context& ctx,uint32_t world,
 
 inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
  static OriginalPostFrameGate gate;
+ static OriginalPostFrameSceneGate applicationScene;
  // Three native host-player lanes and guest canonical source are kept
   // separately on the genuine original game thread.
  static OriginalHostHumanLanes humanLanes;
@@ -432,7 +433,7 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(physicsAt,4u)||
     !OriginalGuestSpanCommitted(npcAt,4u)){
    OriginalLocalFrameGapTrace().Post({});
-   gate.Reset();return;
+   gate.Reset();applicationScene.Reset();guestBarrier.Reset();return;
  }
  OriginalPostFrameSample s{};
  s.world=kernel::R32(worldAt);s.owner=kernel::R32(ownerAt);
@@ -442,7 +443,7 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(s.physics,0x2974u)||
     !OriginalGuestSpanCommitted(s.npcPool,0x8540u)){
    OriginalLocalFrameGapTrace().Post({});
-   gate.Reset();return;
+   gate.Reset();applicationScene.Reset();guestBarrier.Reset();return;
  }
  s.corePhase=kernel::R32(s.world+0x5AE0u);
  s.unloadPhase=kernel::R32(s.world+0x5AE4u);
@@ -461,6 +462,7 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
      postScope={episode,s.world,level,stage};
  }
  OriginalLocalFrameGapTrace().Post(postScope);
+ applicationScene.Observe(postScope);
  const bool stableFrame=gate.Observe(s,true);
  if(stableFrame){
    const bool hasUnitMembership=HasOriginalWorldUnitMembership(OriginalUnitMembershipMemory{},s.world);
@@ -477,7 +479,9 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
  (void)humanSetup.At(2);(void)humanSetup.At(3);(void)humanSetup.At(4);
  OriginalGuestLaunchMatchKey signedMatch{};
  if(gate.StableOriginalFrames()>=30u&&
-     GuestOriginalLaunchMatch().ReadMatchedKey(signedMatch,s.world)){
+     GuestOriginalLaunchMatch().ReadMatchedKey(signedMatch,s.world)&&
+     applicationScene.Matches({signedMatch.originalEpisode,s.world,
+                               signedMatch.level,signedMatch.stage})){
    const uint64_t nativeScene=(uint64_t(signedMatch.originalEpisode)<<32)|s.world;
     const auto now=static_cast<uint64_t>(SDL_GetTicks());
      ObserveOriginalGuestPendingPart(s.world,signedMatch,now);
