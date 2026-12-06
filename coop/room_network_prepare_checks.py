@@ -525,6 +525,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('shouldDismissGuestOnNewFirstStage(state.phase,story,state.roster,storyAtOpen)',overlay)
             self.assertIn('!story.committed&&story.ticket!=null',overlay)
             self.assertIn('!story.ticket.same(atOpen)',overlay)
+            initial_dismiss=overlay.split('static boolean shouldDismissGuestOnNewFirstStage(',1)[1].split('// Only the authenticated',1)[0]
+            self.assertIn('!story.guestReadyQueued&&!story.guestReadyRetired',initial_dismiss)
+            self.assertIn('if(!story.committed&&t.mission==0&&t.stage==1)',overlay)
+            self.assertIn('تقاعد المصدر المحلي للمرحلة الأولى',overlay)
             self.assertIn('dialog.dismiss();\n                return;',overlay)
             self.assertNotIn('session.stop();\n                dialog.dismiss();',overlay)
             self.assertNotIn('HOST_VERIFIED',overlay)

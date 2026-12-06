@@ -132,7 +132,7 @@ if command -v rg >/dev/null 2>&1; then
 else
     passed=$(grep -c 'TLS_PLATFORM_PASS' "$out/result.txt" || true)
 fi
-if [[ "$passed" != 1 ]] || ! grep -q "ROOM_NAME_RASTER_ANDROID_PASS" "$out/result.txt" || ! grep -q "ROOM_NAME_MASK_SCOPE_ASYNC_PASS" "$out/result.txt" || ! grep -q "ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS" "$out/result.txt" || ! grep -q "LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS" "$out/result.txt" || ! grep -q "HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS" "$out/result.txt" || ! grep -q "GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS" "$out/result.txt" || ! grep -q "GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS" "$out/result.txt" || ! grep -q "GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS" "$out/result.txt" || ! grep -q "HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS" "$out/result.txt"; then
+if [[ "$passed" != 1 ]] || ! grep -q "ROOM_NAME_RASTER_ANDROID_PASS" "$out/result.txt" || ! grep -q "ROOM_NAME_MASK_SCOPE_ASYNC_PASS" "$out/result.txt" || ! grep -q "ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS" "$out/result.txt" || ! grep -q "LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS" "$out/result.txt" || ! grep -q "HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS" "$out/result.txt" || ! grep -q "GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS" "$out/result.txt" || ! grep -q "GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS" "$out/result.txt" || ! grep -q "GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS" "$out/result.txt" || ! grep -q "HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS" "$out/result.txt" || ! grep -q "GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS" "$out/result.txt"; then
     timeout -k 3s 10s "$adb" -s emulator-5554 logcat -d -s BlackTlsPlatform:E AndroidRuntime:E || true
     exit 1
 fi

@@ -1,3 +1,13 @@
+## Chat Work68 — إبقاء لوحة المرحلة الأولى عند READY مسجلة أو متقاعدة، 2026-12-06
+
+على `265891d899da9c9b10f9faee9df550830c200a9a` CI 5/5: TLS47673140117/job146156709182 أثبت HOST_EXPLICIT_OBSERVED_STAGE_RETRY_TLS_PASS وHOST_PENDING_STORY_WITHDRAWAL_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47673140109 وAndroid47673140134 وAndroid source47673140205 وUDP47673140191 ناجحة. لا إعادة يدوية.
+
+فجوة واجهة مستقلة عن زر إعادة الطلب: RoomOverlay.java:110–115 يغلق لوحة الضيف تلقائيًا عند أول مشاهدة تذكرة 0/1 جديدة وغير COMMITTED، حتى إذا سبق READY المحلي أو تقاعد مصدره بين polls؛ لوحة المهمة اللاحقة تستبعد 0/1 فلا تعرض إرشاد queued/retired. لا سباق هاتف مقاس. الإغلاق التلقائي الآن يتطلب عدم queued/retired مع جميع شروط الهوية السابقة؛ guestLocalSourceLabel يميز الحالتين للمرحلة الأولى pending بعد مطابقة roster/session/slot. لا تغيير فتح أول مشهد مؤهل، أو loader أو READY/COMMIT أو wire أو الغرفة أو الحفظ/AI. لا يضمن حراسة بعد قراءة حالة العرض مباشرة.
+
+Android platform instrumentation الحالي: تذكرة 0/1 جديدة على TLS بعد إلغاء مهمة لاحقة، predicate يسمح قبل READY ويرفض بعد queued/retired (atOpen=null لاختبار الحالة المتأخرة دون فرض جدولة UI). فتح dialog الفعلي وقراءة النص للحالتين ثم ABORT يمسح النص مع بقاء العضوية. GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS متوقعة وإلزامية في runner. لا تشغيل محلي أو BLACK الأصلي أو هاتفين. لا تعديل workflow أو مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إعادة طلب صريحة للمرحلة المرصودة بعد سحبها، 2026-12-06
 
 على `037fd7136b5706640375d360cf7e2e96bc8e8690` CI 4/4: preflight47672034619/job146153144583 أثبت ORIGINAL_HOST_OBJECTIVE_FIRST_COMMIT_SAMPLE_PASS وORIGINAL_OBJECTIVE_ROW_READBACK_PASS وORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS؛ parallel47672034583 وAndroid source47672035245 وUDP47672034623 ناجحة. لا إعادة يدوية.

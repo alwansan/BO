@@ -1,4 +1,26 @@
 {
+  "work68ChatFirstStageReadyDisplay": {
+    "date": "2026-12-06",
+    "base": "265891d899da9c9b10f9faee9df550830c200a9a",
+    "validation": {
+      "success": 5,
+      "tls": 47673140117,
+      "tlsJob": 146156709182,
+      "preflight": 47673140109,
+      "android": 47673140134,
+      "androidSource": 47673140205,
+      "udp": 47673140191,
+      "markers": [
+        "HOST_EXPLICIT_OBSERVED_STAGE_RETRY_TLS_PASS",
+        "HOST_PENDING_STORY_WITHDRAWAL_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "First-stage guest overlay previously considered a new PREPARE enough for automatic dismissal even if READY already queued or local source retired. Only dismiss pending first-stage before those flags; scoped guest status explains queued/retired first stage, which has no later-mission panel. Initial automatic entry and reopen/room semantics unchanged.",
+    "test": "GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS expected; existing Android platform instrumentation checks production predicate on real TLS states and actual reopened dialog queued/retired status and abort clearing. No forced UI timing race or game engine, not run locally. Existing runner requires marker.",
+    "next": "Verify ordinary CI and marker, then independent gap; no private path/assets/keys or Android emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatExplicitObservedStageRetry": {
     "date": "2026-12-06",
     "base": "037fd7136b5706640375d360cf7e2e96bc8e8690",

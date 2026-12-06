@@ -110,6 +110,7 @@ public final class RoomOverlay {
     static boolean shouldDismissGuestOnNewFirstStage(RoomSession.Phase phase,
             RoomSession.StoryStatus story,RoomWire.State roster,RoomStoryWire.Ticket atOpen){
         return !story.committed&&story.ticket!=null&&
+            !story.guestReadyQueued&&!story.guestReadyRetired&&
             (atOpen==null||!story.ticket.same(atOpen))&&
             shouldDismissGuestOnAuthenticatedFirstStage(phase,story.ticket,roster);
     }
@@ -538,6 +539,15 @@ public final class RoomOverlay {
            !java.security.MessageDigest.isEqual(r.session,t.session()))return "";
         int slot=RoomWire.storySlot(r,r.self);
         if(slot<2||slot>4||!t.includes(slot))return "";
+        // The initial 0/1 ticket has no later-mission panel. A guest
+        // whose local READY was queued or retired must not be invited to
+        // launch again, even if the first overlay poll missed PREPARE.
+        if(!story.committed&&t.mission==0&&t.stage==1){
+            if(story.guestReadyRetired)
+                return "تقاعد المصدر المحلي للمرحلة الأولى. يلزم طلب مرحلة جديد من المضيف؛ إعادة التحميل وحدها لا تعيد READY. الاتصال بالغرفة مستقل.";
+            if(story.guestReadyQueued)
+                return "أُدرج READY المحلي للمرحلة الأولى؛ انتظر تأكيد الغرفة دون إعادة اختيار المهمة. الإدراج لا يثبت وصوله أو استمرار المشهد.";
+        }
         if(!story.guestLocalSourceConfirmed){
             String status="لا يوجد تأكيد محلي حديث لهذه المرحلة؛ الاتصال بالغرفة مستقل.";
             if(story.guestObservedLevel>=0&&story.guestObservedLevel<=8&&
