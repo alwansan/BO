@@ -2,6 +2,7 @@
 // Appended to pinned Android d3d8.cpp. Original g_backend has process lifetime:
 // EnsureBackend constructs once, no reset/recreation in this pinned source.
 #include "coop/room_mod_human_presentation_witness.hpp"
+#include "coop/room_mod_name_mask_witness.hpp"
 #include "coop/room_mod_placeholder_upload_kernel.hpp"
 #include "coop/room_original_world_camera_witness.hpp"
 #include "coop/room_world_tick.hpp"

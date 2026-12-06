@@ -1,3 +1,13 @@
+## Chat Work68 — جسر قناع الاسم JNI محدود، 2026-12-06
+
+على `c35cc711d041a7a3442a194425ea73c5db6be744` CI 6/6: Android47609043304/job145954234860 أثبت ROOM_NAME_MASK_SCOPE_ASYNC_PASS؛ preflight47609043333 وTLS47609043414 وAndroid source47609043329 وharness47609043305 وUDP47609043335 ناجحة. لا إعادة يدوية.
+
+أضيف room_mod_name_mask_witness.hpp ونسخ room_mod_name_texture.hpp للتجهيز الفعلي. إعادة بناء schema3 الدقيقة بما فيها bits التذكرة، استدعاء Activity ([II)[B للـpeer المحدد، local refs مملوكة، حد49156 byte قبل النسخ، تدقيق alpha/pitch. قبل وبعد قراءة Java يعاد تحقق original scene والتذكرة والاسم وrecent source وtick غير أقدم؛ لا output جديد عند الرفض. fixture اصطناعي للنسخ ورفض mask فارغ/ضخم/تالف/exception/method missing وrename/ticket/retained أثناء الرد؛ لا تغير عداد رسم الجسم. متوقع MOD_NAME_MASK_JNI_SCOPE_PASS؛ لا تشغيل محلي. helper مضمّن في تجهيز bridge لكنه غير مستدعى إنتاجيًا؛ لا تخصيص GPU.
+
+التالي تحقق CI وتأهيل ملكية texture محدودة وعمرها دون إعادة عنوان خلال present، ثم رسم الأسماء للأجسام المكتملة فقط مع إعادة تحقق الكاميرا/النطاق. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — cache أسماء مرتبطة بالتذكرة خارج خيط اللعبة، 2026-12-06
 
 على `602f733294ebe063797daca768773817bf08fa2c` CI 5/5: WARP47607383194/job145948988674 أثبت MOD_NAME_MASK_WARP_READBACK_PASS (opaque/partial/transparent/placement/depth جميعها مطابقة)، preflight47607383177 وAndroid source47607383229 وparallel47607383175 وUDP47607383256 ناجحة. لا إعادة يدوية.

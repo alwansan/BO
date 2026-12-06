@@ -383,4 +383,96 @@ int main() {
   }
   std::cout << "MOD_HUMAN_NATIVE_BRIDGE_PASS JNI ownership, full source scene, "
                "camera/grid, deferred fence; synthetic only\n";
+  // Independently exercise the staged JNI mask consumer. No label draw,
+  // texture lease or real JVM/Android is claimed by this fixture.
+  values={3,3,2,0,3,-1,0,-123,3,2,7,1,-1,1,2,-3,
+          1,9000,14000,11000,0,4,2,0xd8,0xb9};
+  length=55;
+  std::array<int32_t,133> encoded{};
+  ModHumanOriginalScene nameScene;
+  ModHumanPresentation named;
+  // The existing int-array fixture only accepted older lengths; replace
+  // its copy callback for the schema3 two-human frame.
+  table.GetIntArrayRegion=[](JNIEnv*,jintArray,jsize first,jsize n,jint* out){
+    assert(first==0&&n==length&&n==55);
+    std::copy_n(values.begin(),n,out);
+  };
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+  assert(EncodeModNameRequest(named,1,encoded)==55);
+  assert(std::equal(encoded.begin(),encoded.begin()+55,values.begin()));
+  assert(EncodeModNameRequest(named,2,encoded)==0);
+  static jsize maskLength=4+8*4;
+  static unsigned requests=0,byteCopies=0,localDeletes=0;
+  static bool badMask=false,copyError=false,missingName=false;
+  static void (*afterReply)()=nullptr;
+  static std::array<jint,133> requestInts{};
+  table.GetMethodID=[](JNIEnv*,jclass,const char* name,const char* signature)->jmethodID{
+    if(std::strcmp(name,"coopPollOriginalNameMaskFromGameThread")==0){
+      assert(std::strcmp(signature,"([II)[B")==0);
+      return missingName?nullptr:reinterpret_cast<jmethodID>(6);
+    }
+    assert(std::strcmp(name,"coopPollOtherHumanPresentationFromGameThread")==0&&
+           std::strcmp(signature,"()[I")==0);
+    return reinterpret_cast<jmethodID>(2);
+  };
+  table.NewIntArray=[](JNIEnv*,jsize n)->jintArray{
+    assert(n==55);return reinterpret_cast<jintArray>(7);
+  };
+  table.SetIntArrayRegion=[](JNIEnv*,jintArray array,jsize first,jsize n,const jint* in){
+    assert(array==reinterpret_cast<jintArray>(7)&&first==0&&n==55);
+    std::copy_n(in,n,requestInts.begin());
+  };
+  table.CallObjectMethodV=[](JNIEnv*,jobject,jmethodID method,va_list args)->jobject{
+    if(method==reinterpret_cast<jmethodID>(2))return reinterpret_cast<jobject>(3);
+    assert(method==reinterpret_cast<jmethodID>(6));
+    assert(va_arg(args,jobject)==reinterpret_cast<jobject>(7));
+    assert(va_arg(args,jint)==1);
+    assert(std::equal(requestInts.begin(),requestInts.begin()+55,values.begin()));
+    ++requests;
+    if(afterReply)afterReply();
+    return reinterpret_cast<jobject>(8);
+  };
+  table.GetArrayLength=[](JNIEnv*,jarray array)->jsize{
+    if(array==reinterpret_cast<jarray>(8))return maskLength;
+    assert(array==reinterpret_cast<jarray>(3));return length;
+  };
+  table.GetByteArrayRegion=[](JNIEnv*,jbyteArray array,jsize first,jsize n,jbyte* out){
+    assert(array==reinterpret_cast<jbyteArray>(8)&&first==0&&n==36);
+    ++byteCopies;std::fill_n(out,n,jbyte(0));out[1]=8;out[3]=4;
+    out[4+8+2]=jbyte(-1);if(badMask)out[4]=1;if(copyError)exception=true;
+  };
+  table.DeleteLocalRef=[](JNIEnv*,jobject ref){
+    assert(ref==reinterpret_cast<jobject>(1)||ref==reinterpret_cast<jobject>(3)||
+           ref==reinterpret_cast<jobject>(7)||ref==reinterpret_cast<jobject>(8));
+    ++localDeletes;
+  };
+  ModNameTexture label;
+  auto pollName=[&]{
+    return ReadOriginalModNameTexture(&env,activity,world+0x4960,TestClock,nameScene,named,1,label);
+  };
+  assert(pollName()&&requests==1&&byteCopies==1&&localDeletes==7&&
+         label.width==8&&label.height==4&&label.pitch==64&&label.bgra[64+2*4+3]==255);
+  const auto maskBefore=label.bgra;
+  maskLength=0;
+  assert(!pollName()&&byteCopies==1);
+  maskLength=4+768*64+1;
+  assert(!pollName()&&byteCopies==1);
+  maskLength=36;badMask=true;
+  assert(!pollName()&&byteCopies==2);badMask=false;
+  copyError=true;
+  assert(!pollName()&&!exception&&byteCopies==3);copyError=false;
+  missingName=true;
+  const auto beforeMissing=requests;
+  assert(!pollName()&&requests==beforeMissing);missingName=false;
+  afterReply=[] {values[23]='B';values[22]=1;values[24]=0;};
+  assert(!pollName());afterReply=nullptr;
+  values[22]=2;values[23]=0xd8;values[24]=0xb9;
+  afterReply=[] {++values[4];};
+  assert(!pollName());afterReply=nullptr;--values[4];
+  afterReply=[] {++values[10];values[21]=0;};
+  assert(!pollName());afterReply=nullptr;--values[10];values[21]=4;
+  assert(label.bgra==maskBefore&&draws==11&&allocations==15&&frees==15);
+  assert(pollName());
+  std::cout<<"MOD_NAME_MASK_JNI_SCOPE_PASS exact bounded schema3 copy, local refs, malformed/oversize and stale source rejected; synthetic only\n";
+
 }

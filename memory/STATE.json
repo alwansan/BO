@@ -1,4 +1,23 @@
 {
+  "work68ChatNameMaskJniScope": {
+    "date": "2026-12-06",
+    "base": "c35cc711d041a7a3442a194425ea73c5db6be744",
+    "validation": {
+      "success": 6,
+      "android": 47609043304,
+      "job": 145954234860,
+      "marker": "ROOM_NAME_MASK_SCOPE_ASYNC_PASS",
+      "preflight": 47609043333,
+      "realTls": 47609043414,
+      "androidSource": 47609043329,
+      "engine": 47609043305,
+      "udp": 47609043335
+    },
+    "change": "Stage room_mod_name_mask_witness.hpp plus previously WARP-tested texture prep. Reconstruct exact schema3 frame incl signed transport bits, reject schema2/no recent source. JNI Activity method ([II)[B with scoped local refs, bounded reply <=49156 bytes and texture validation; re-read original scene and full ticket, peer/recent label and nondecreasing tick both before and after. Output changes only on success. Compile helper into staged bridge without invoking it. No GPU allocation or production draw.",
+    "test": "Extend real header synthetic JNI table fixture: exact frame incl high bits, selected peer, local refs, valid alpha/pitch, empty/oversize/malformed/exception/missing method, rename/ticket/retained revocation after reply; unchanged old output and body counts. Expected MOD_NAME_MASK_JNI_SCOPE_PASS; new CI not locally run.",
+    "next": "Verify CI; independently qualify bounded immutable GPU storage and per-present reuse, integrate name draw only for completed body and live camera/scope. No private workflow/assets/keys/lab or phone trial. NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatScopedAsyncNameMasks": {
     "date": "2026-12-06",
     "base": "602f733294ebe063797daca768773817bf08fa2c",

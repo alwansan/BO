@@ -321,7 +321,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('SameModHumanTicket(packet, livePacket)',sdkdraw)
             for name in ('room_mod_human_presentation.hpp','room_mod_human_presentation_witness.hpp',
                          'room_mod_placeholder_draw.hpp','room_mod_placeholder_submit.hpp',
-                         'room_mod_placeholder_upload_kernel.hpp'):
+                         'room_mod_placeholder_upload_kernel.hpp','room_mod_name_texture.hpp',
+                         'room_mod_name_mask_witness.hpp'):
                 self.assertTrue((root/'src/coop'/name).is_file())
             facade=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8')
             self.assertIn('s.namedOtherHumanPresentationFromGameThread()',facade)

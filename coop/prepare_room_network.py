@@ -448,7 +448,7 @@ def prepare(root: pathlib.Path):
         content = (HERE / source).read_text(encoding='utf-8')
         pending[destination] = content
 
-    for mod_header in ('room_mod_human_presentation.hpp','room_mod_human_presentation_witness.hpp','room_mod_placeholder_draw.hpp','room_mod_placeholder_submit.hpp','room_mod_placeholder_upload_kernel.hpp'):
+    for mod_header in ('room_mod_human_presentation.hpp','room_mod_human_presentation_witness.hpp','room_mod_placeholder_draw.hpp','room_mod_placeholder_submit.hpp','room_mod_placeholder_upload_kernel.hpp','room_mod_name_texture.hpp','room_mod_name_mask_witness.hpp'):
         pending['src/coop/'+mod_header]=(HERE/'room_network'/mod_header).read_text(encoding='utf-8')
     pending['src/coop/room_net_ui.hpp'] = (HERE / 'room_network/room_net_ui.hpp').read_text(encoding='utf-8')
     for camera_header in ('room_original_world_camera_frame.hpp', 'room_original_world_camera_witness.hpp'):
