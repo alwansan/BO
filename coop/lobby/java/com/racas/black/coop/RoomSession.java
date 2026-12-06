@@ -222,6 +222,32 @@ public final class RoomSession implements AutoCloseable {
             return true;
         }
     }
+    // Display-only snapshot of the same local prerequisites used by START.
+    // No ticket reservation, guaranteed send or original engine launch.
+    enum FirstStageStartStatus { AVAILABLE, HOST_ONLY, NEED_PLAYERS, ACTIVE_STORY,
+                                OTHER_SOURCE_STAGE, UNAVAILABLE }
+    private FirstStageStartStatus firstStageStartStatusLocked(RoomWire.State current){
+        if(closed||phase!=Phase.HOSTING)return FirstStageStartStatus.HOST_ONLY;
+        if(host==null||!host.isRunning())return FirstStageStartStatus.UNAVAILABLE;
+        if(host.storyTicket()!=null)return FirstStageStartStatus.ACTIVE_STORY;
+        if(current==null)return FirstStageStartStatus.UNAVAILABLE;
+        if(current.players.size()<2||current.players.size()>4)
+            return FirstStageStartStatus.NEED_PLAYERS;
+        if(current.players.get(0).id!=1)return FirstStageStartStatus.UNAVAILABLE;
+        if(lastSourceStage!=null&&(lastSourceStage.level!=0||lastSourceStage.stage!=1))
+            return FirstStageStartStatus.OTHER_SOURCE_STAGE;
+        return sourceStagePrepare.nextTwoPhoneFirstStageEpoch(
+            current.revision,current.players.size()-1,false)!=0?
+            FirstStageStartStatus.AVAILABLE:FirstStageStartStatus.UNAVAILABLE;
+    }
+    FirstStageStartStatus firstStageStartStatusFromLobby(){
+        synchronized(lock){
+            if(closed||phase!=Phase.HOSTING||host==null||!host.isRunning())
+                return firstStageStartStatusLocked(null);
+            try{return firstStageStartStatusLocked(host.snapshot());}
+            catch(IOException unavailable){return FirstStageStartStatus.UNAVAILABLE;}
+        }
+    }
     /**
      * Host-owned 2-4 HUMAN FIRST STAGE START from the Android lobby.
      * Sends a genuine TLS STORY_PREPARE for level 0/stage 1 to all authenticated
@@ -235,10 +261,7 @@ public final class RoomSession implements AutoCloseable {
                !host.isRunning()||host.storyTicket()!=null)return false;
             try{
                 RoomWire.State current=host.snapshot();
-                if(current==null||(current.players.size()<2||current.players.size()>4)||
-                   current.players.get(0).id!=1||
-                   (lastSourceStage!=null&&
-                    (lastSourceStage.level!=0||lastSourceStage.stage!=1)))
+                if(firstStageStartStatusLocked(current)!=FirstStageStartStatus.AVAILABLE)
                     return false;
                 int epoch=sourceStagePrepare.nextTwoPhoneFirstStageEpoch(
                     current.revision,current.players.size()-1,false);

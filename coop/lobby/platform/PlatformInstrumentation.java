@@ -790,6 +790,30 @@ public final class PlatformInstrumentation extends Instrumentation {
                     check(System.nanoTime()<withdrawUntil);Thread.sleep(20);
                 }
                 check(withdrawHost.bindStoryGameThread()&&withdrawGuest.bindStoryGameThread());
+                check(withdrawGuest.firstStageStartStatusFromLobby()==RoomSession.FirstStageStartStatus.HOST_ONLY);
+                check(withdrawHost.firstStageStartStatusFromLobby()==RoomSession.FirstStageStartStatus.AVAILABLE);
+                java.util.concurrent.atomic.AtomicBoolean startDisplay=new java.util.concurrent.atomic.AtomicBoolean();
+                withdrawUntil=System.nanoTime()+7_000_000_000L;
+                while(!startDisplay.get()){
+                    check(System.nanoTime()<withdrawUntil);
+                    runOnMainSync(()->startDisplay.set(RoomOverlay.firstStageStartEnabledForTest()&&
+                        RoomOverlay.statusTextForTest().contains("يمكن للمضيف طلب المرحلة الأولى")));
+                    if(!startDisplay.get())Thread.sleep(50);
+                }
+                // The original source now observes a different stage, without a ticket.
+                check(withdrawHost.observeOriginalStageIdentityFromGameThread(41,1,2));
+                check(withdrawHost.firstStageStartStatusFromLobby()==RoomSession.FirstStageStartStatus.OTHER_SOURCE_STAGE);
+                check(!withdrawHost.requestTwoPhoneFirstStageFromLobby());
+                check(withdrawHost.storyStatus().ticket==null);
+                startDisplay.set(false);
+                withdrawUntil=System.nanoTime()+7_000_000_000L;
+                while(!startDisplay.get()){
+                    check(System.nanoTime()<withdrawUntil);
+                    runOnMainSync(()->startDisplay.set(!RoomOverlay.firstStageStartEnabledForTest()&&
+                        RoomOverlay.statusTextForTest().contains("آخر مرحلة أصلية مرصودة ليست المرحلة الأولى")));
+                    if(!startDisplay.get())Thread.sleep(50);
+                }
+                withdrawUntil=System.nanoTime()+7_000_000_000L;
                 RoomStoryWire.Ticket pendingWithdrawal=withdrawHost.prepareStoryFromGameThread(1,2,71);
                 withdrawUntil=System.nanoTime()+7_000_000_000L;
                 while(!pendingWithdrawal.same(withdrawGuest.storyStatus().ticket)){
@@ -814,6 +838,27 @@ public final class PlatformInstrumentation extends Instrumentation {
                     check(RoomOverlay.isShowingForTest());
                     check(!RoomOverlay.cancelPendingStageForTest());
                 });
+                check(withdrawHost.firstStageStartStatusFromLobby()==RoomSession.FirstStageStartStatus.OTHER_SOURCE_STAGE);
+                startDisplay.set(false);
+                withdrawUntil=System.nanoTime()+7_000_000_000L;
+                while(!startDisplay.get()){
+                    check(System.nanoTime()<withdrawUntil);
+                    runOnMainSync(()->startDisplay.set(!RoomOverlay.firstStageStartEnabledForTest()&&
+                        RoomOverlay.statusTextForTest().contains("آخر مرحلة أصلية مرصودة ليست المرحلة الأولى")));
+                    if(!startDisplay.get())Thread.sleep(50);
+                }
+                // New first-stage observation restores eligibility, not PREPARE or READY.
+                check(withdrawHost.observeOriginalStageIdentityFromGameThread(42,0,1));
+                check(withdrawHost.firstStageStartStatusFromLobby()==RoomSession.FirstStageStartStatus.AVAILABLE);
+                startDisplay.set(false);
+                withdrawUntil=System.nanoTime()+7_000_000_000L;
+                while(!startDisplay.get()){
+                    check(System.nanoTime()<withdrawUntil);
+                    runOnMainSync(()->startDisplay.set(RoomOverlay.firstStageStartEnabledForTest()&&
+                        RoomOverlay.statusTextForTest().contains("يمكن للمضيف طلب المرحلة الأولى")));
+                    if(!startDisplay.get())Thread.sleep(50);
+                }
+                check(withdrawHost.storyStatus().ticket==null&&withdrawGuest.storyStatus().ticket==null);
                 RoomStoryWire.Ticket protectedWithdrawal=withdrawHost.prepareStoryFromGameThread(1,3,72);
                 withdrawUntil=System.nanoTime()+7_000_000_000L;
                 while(!protectedWithdrawal.same(withdrawGuest.storyStatus().ticket)){
@@ -845,7 +890,7 @@ public final class PlatformInstrumentation extends Instrumentation {
             while(Thread.getAllStackTraces().keySet().stream().anyMatch(t->t.isAlive()&&t.getName().startsWith("bo-room-"))){
                 if(System.nanoTime()>deadline)throw new AssertionError("Room threads survived close");Thread.sleep(10);
             }
-             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; ROOM_NAME_MASK_BOUNDED_RECOVERY_ANDROID_PASS one delayed retry on eligible poll, persistent failure stays empty, synthetic failure only; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS synthetic 0/2 ticket, no auto-dismiss, explicit return, room and pending state retained, abort clears; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears; GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS distinct local source label during room COMMIT and new PREPARE; GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS observed stage differs from target, matching observation clears hint without READY; GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS pending queued/retired hints and disabled reload action, same room; synthetic only; GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS no dismissal after queued or retired READY, actual reopened dialog and abort clear; synthetic only; HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS actual host dialog, room retained, committed ticket protected; synthetic only;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
+             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; ROOM_NAME_MASK_BOUNDED_RECOVERY_ANDROID_PASS one delayed retry on eligible poll, persistent failure stays empty, synthetic failure only; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS synthetic 0/2 ticket, no auto-dismiss, explicit return, room and pending state retained, abort clears; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears; GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS distinct local source label during room COMMIT and new PREPARE; GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS observed stage differs from target, matching observation clears hint without READY; GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS pending queued/retired hints and disabled reload action, same room; synthetic only; GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS no dismissal after queued or retired READY, actual reopened dialog and abort clear; synthetic only; HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS actual host dialog, room retained, committed ticket protected; synthetic only; HOST_FIRST_STAGE_START_ELIGIBILITY_ANDROID_PASS actual host START follows owner source eligibility, no implicit ticket; synthetic only;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             android.util.Log.e("BlackTlsPlatform","Platform test failed",failure);

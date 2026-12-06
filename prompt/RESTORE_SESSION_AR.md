@@ -1,3 +1,13 @@
+## Chat Work68 — أهلية زر START الأول من المالك نفسه، 2026-12-06
+
+على `94ac38beec7f88ea5f5e6352a0ff0d824aab044d` CI 4/4: Android47678163147/job146172702307 أثبت ROOM_NAME_MASK_BOUNDED_RECOVERY_ANDROID_PASS مع INSTRUMENTATION_CODE:-1 وخروج المحاكي المملوك قبل التنظيف؛ TLS47678163207 وpreflight47678163151 وUDP47678163183 ناجحة. لا إعادة يدوية.
+
+فجوة منتج مستقلة عن تفريغ START أو retry للمرحلة اللاحقة: RoomOverlay.java:78–82,590 يفعّل ويعلن START بحسب العضوية وغياب ticket فقط، لكن RoomSession.java:232–246 يرفضه إذا كانت آخر مرحلة مرصودة ليست 0/1. أضيف FirstStageStartStatus للقراءة فقط من المالك بنفس الشروط المستخدمة عند الطلب (role/live host/roster/no ticket/source/epoch). الزر والنص العربي يميزان أهلية الطلب، انتظار المضيف، نقص العضوية، آخر مصدر مختلف، وتغيّر شروط الإرسال؛ لا ادعاء حالة المحرك من رصد قديم. click يبقي فحص prepareStoryForRoster والمراجعة الدقيقة والحجز؛ eligibility ليست ضمان إرسال أو تحميل. لا تغيير سياسة المصدر أو START/READY/COMMIT أو wire/AI/save أو إعادة طلب المرحلة المرصودة.
+
+Android instrumentation ضمن الغرفة الفعلية واختبار إلغاء المضيف: 2 humans/no source يسمحان بالزر، رصد اصطناعي 1/2 يمنع الطلب والزر قبل PREPARE وبعد إلغائها، رصد جديد 0/1 يعيد أهلية العرض بدون تذكرة؛ guest status host-only، وحماية COMMIT السابقة باقية. HOST_FIRST_STAGE_START_ELIGIBILITY_ANDROID_PASS متوقعة وإلزامية في runner. staging يتحقق من استخدام المالك المشترك. لم يُشغّل محليًا؛ لا محرك أصلي أو هاتفين. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تعافٍ محدود لقناع اسم اللاعب بعد نتيجة فارغة، 2026-12-06
 
 على `841b565546e7d6c85d966971a31ef99d26bd6c53` CI 5/5: TLS47677089626/job146169296487 أثبت HOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS وTWO_PHONE_FIRST_STAGE_START_REAL_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47677089603 وpreflight47677089560 وAndroid source47677089598 وUDP47677089591 ناجحة. لا إعادة يدوية.

@@ -1,4 +1,25 @@
 {
+  "work68ChatFirstStageStartEligibility": {
+    "date": "2026-12-06",
+    "base": "94ac38beec7f88ea5f5e6352a0ff0d824aab044d",
+    "validation": {
+      "success": 4,
+      "android": 47678163147,
+      "androidJob": 146172702307,
+      "tls": 47678163207,
+      "preflight": 47678163151,
+      "udp": 47678163183,
+      "markers": [
+        "ROOM_NAME_MASK_BOUNDED_RECOVERY_ANDROID_PASS",
+        "INSTRUMENTATION_CODE: -1",
+        "BO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP"
+      ]
+    },
+    "change": "START UI ignored owner rejection for non-first observed stage. Read-only owner status shares local prerequisites with START request, including source stage and available epoch, and informs button/status/rejection. Exact roster and TLS prepare acceptance remain authoritative. No loader, READY or COMMIT policy change.",
+    "test": "HOST_FIRST_STAGE_START_ELIGIBILITY_ANDROID_PASS expected: actual host Android overlay and local TLS, synthetic 1/2 source blocks before/after withdrawal; new 0/1 permits button without PREPARE; guest status host-only. Existing committed withdrawal guard retained. Not run locally.",
+    "next": "Verify ordinary CI and marker then independent gap; no private path/assets/keys or emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNameMaskBoundedRecovery": {
     "date": "2026-12-06",
     "base": "841b565546e7d6c85d966971a31ef99d26bd6c53",

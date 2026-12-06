@@ -60,7 +60,8 @@ public final class RoomOverlay {
             if(closed)return;
             RoomSession.Status state=session.snapshot();
             RoomSession.StoryStatus story=session.storyStatus();
-            String text=describe(state,story);
+            RoomSession.FirstStageStartStatus startStatus=session.firstStageStartStatusFromLobby();
+            String text=describe(state,story,startStatus);
             if(!text.equals(status.getText().toString()))status.setText(text);
             String phase=state.phase.name();
             if(!phase.equals(lastPhase)){lastPhase=phase;RoomDiagnostics.event("ROOM_"+phase);}
@@ -76,8 +77,7 @@ public final class RoomOverlay {
                 return;
             }
             boolean startPossible=state.phase==RoomSession.Phase.HOSTING&&
-                state.roster!=null&&state.roster.players.size()>=2&&state.roster.players.size()<=4&&
-                story.ticket==null;
+                story.ticket==null&&startStatus==RoomSession.FirstStageStartStatus.AVAILABLE;
             if(twoPhoneStart!=null&&twoPhoneStart.isEnabled()!=startPossible)
                 twoPhoneStart.setEnabled(startPossible);
             if(!RoomScanGate.canSearch(state.phase) && !cancelScan.get()){
@@ -249,6 +249,9 @@ public final class RoomOverlay {
     }
     static String statusTextForTest(){
         return active==null?"":active.status.getText().toString();
+    }
+    static boolean firstStageStartEnabledForTest(){
+        return active!=null&&active.twoPhoneStart.isEnabled();
     }
     static String laterMissionHintForTest(){
         if(active==null||active.missionTarget.getVisibility()!=View.VISIBLE)return "";
@@ -433,7 +436,10 @@ public final class RoomOverlay {
     private void startTwoPhoneFirstStage(){
         if(!session.requestTwoPhoneFirstStageFromLobby()){
             RoomDiagnostics.event("ROOM_FIRST_STAGE_START_BLOCKED");
-            notice.setText("START يحتاج هوست و2–4 لاعبين متصلين، ولا توجد مرحلة جارية.");
+            RoomSession.FirstStageStartStatus current=session.firstStageStartStatusFromLobby();
+            twoPhoneStart.setEnabled(current==RoomSession.FirstStageStartStatus.AVAILABLE);
+            notice.setText(current==RoomSession.FirstStageStartStatus.AVAILABLE?
+                "تعذر إرسال START الآن؛ لم يُؤكّد الطلب. يمكنك المحاولة مجدداً.":firstStageStartLabel(current));
             return;
         }
         RoomDiagnostics.event("ROOM_FIRST_STAGE_START_REQUESTED");
@@ -564,7 +570,18 @@ public final class RoomOverlay {
             "آخر تأكيد محلي حديث لهذه المرحلة؛ استمرار المشهد واللعب المشترك غير مثبتين.":
             "آخر تأكيد محلي حديث؛ أُدرج READY للإرسال، وليس تأكيداً لوصوله للمضيف.";
     }
-    private String describe(RoomSession.Status state,RoomSession.StoryStatus story){
+    static String firstStageStartLabel(RoomSession.FirstStageStartStatus status){
+        switch(status){
+            case AVAILABLE:return "START: يمكن للمضيف طلب المرحلة الأولى؛ لا يعني ذلك اكتمال التحميل.";
+            case HOST_ONLY:return "START: انتظر طلب المرحلة من المضيف.";
+            case NEED_PLAYERS:return "START: يلزم اتصال 2 إلى 4 لاعبين بالغرفة.";
+            case ACTIVE_STORY:return "START: يوجد طلب مرحلة قائم.";
+            case OTHER_SOURCE_STAGE:return "START: آخر مرحلة أصلية مرصودة ليست المرحلة الأولى (0 / 1). تابع المهمة في اللعبة الأصلية.";
+            default:return "START: الطلب غير متاح الآن.";
+        }
+    }
+    private String describe(RoomSession.Status state,RoomSession.StoryStatus story,
+                            RoomSession.FirstStageStartStatus startStatus){
         StringBuilder out=new StringBuilder("STATE: ").append(state.phase);
         if(!state.description.isEmpty())out.append("\n").append(state.description);
         if(state.phase==RoomSession.Phase.HOSTING)out.append("\nعنوان المضيف للاتصال اليدوي: ").append(addresses());
@@ -587,7 +604,7 @@ public final class RoomOverlay {
                     "\nSTORY PREPARE: طلب المرحلة وصل؛ ينتظر تأكيد تحميل BLACK الأصلي على جميع الأجهزة.");
                 String local=guestLocalSourceLabel(state,story);
                 if(!local.isEmpty())out.append("\n").append(local);
-            }else out.append("\nSTART: متاح للهوست عند اتصال 2–4 لاعبين، المرحلة الأولى افتراضياً.");
+            }else out.append("\n").append(firstStageStartLabel(startStatus));
         }
         return out.toString();
     }
