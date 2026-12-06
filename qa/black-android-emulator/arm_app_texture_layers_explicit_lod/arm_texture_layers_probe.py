@@ -184,7 +184,7 @@ def self_test():
     status=classify_instrumentation(checkpoints(range(30))+output(good))
     assert status["checkpointSequenceValid"] and status["checkpointCount"]==30 and status["lastNativePhase"]==26 and diagnostic_consistent(good,status)
     assert not diagnostic_consistent(good,stopped);rejected+=1
-    for seq in ([1],[0,2],[0,0],list(range(25))):
+    for seq in ([1],[0,2],[0,0],list(range(len(TRACE)+5))):
         assert not classify_instrumentation(checkpoints(seq))["checkpointSequenceValid"];rejected+=1
     for bad in ("INSTRUMENTATION_STATUS_CODE: 100\n","INSTRUMENTATION_STATUS: blacklabCheckpoint=0\n"):
         assert not classify_instrumentation(bad)["checkpointSequenceValid"];rejected+=1
