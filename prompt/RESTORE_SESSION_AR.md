@@ -1,3 +1,13 @@
+## Chat Work68 — استقلال رسم اللاعبين عند فقدان عينة لاعب واحد، 2026-12-06
+
+على `bfbcd7877a64877c8be7b49b1ffa09ab4a61fed3` CI 4/4: TLS47630403077/job146021385205 أثبت RETIRED_GUEST_OBJECT_STREAM_TLS_PASS وRETIRED_GUEST_OBJECT_STREAM_NEW_TICKET_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. Android47630403073، preflight47630403066، UDP47630403072 ناجحة. لا إعادة يدوية.
+
+فجوة عرض أصلية مستقلة: room_mod_human_presentation.hpp:283–298 وroom_mod_human_render_bridge.inc:44–63 يحجبان peer عند فقدان recent pose أو تغير النية أثناء upload، لكن Rejected يكسر كامل batch. بالتالي يمكن أن يمنع أحد اللاعبين رسم الآخرين رغم تأهلهم. لا عطل حي مقاس. أضيف scope ثلاثي Current/SkipPeer/StopBatch. الجسر يتحقق أولاً من كامل ticket/episode/tick/camera/grid/stage المشترك؛ فشل أي شرط مشترك يبقى StopBatch. فقط غياب recent pose أو تغير active intent بعد تحقق المشترك => SkipPeer. SubmitModPlaceholder كما كان؛ يستمر batch فقط مع Rejected الصريح الناتج من SkipPeer، لا مع Quarantined أو رفض تخصيص/رفع أو scope عام، ولا retry. المستهلكون bool-only يبقون محافظين. كل لاعب لاحق يعيد فحص نطاقه. أسماء partial batch تبقى مؤجلة بحسب completedPeers!=wanted القائم؛ لا تغيير هندسة أو ألوان أو تخصيص/سياج أو original actor. لا ضمان بعد آخر scope وقبل enqueue أو رسم الأصل.
+
+اختبار actual staged JNI/render bridge: ثلاثة peers مؤهلين، أولهم يفقد pose بعد allocation، ثم حالة release بعد allocation، في كل حالة تحرير3 leases وإتمام رسم اللاعبين الآخرين فقط، اختبارات invalidation العامة والاسم/fence القائمة محفوظة. MOD_HUMAN_PEER_LOCAL_DRAW_SKIP_PASS متوقع، لم نشغل محليًا. لا خاص أو أصول/مفاتيح أو فرع المختبر، الهاتفان NOT_READY. التالي تحقق CI والmarker ثم فجوة مستقلة نحو التفاعل/القصة.
+
+---
+
 ## Chat Work68 — استمرار الغرفة عند وصول أحداث الأجسام بعد إبطال مشهد الضيف، 2026-12-06
 
 على `54d430137212c9526db373058522fd37cd9df75e` CI 4/4: TLS47629602900/job146018837523 أثبت GUEST_MOTION_SELECTION_FAIRNESS_PASS وGUEST_MIXED_MOTION_TLS_PASS؛ Android47629602878، preflight47629602934، UDP47629602894 ناجحة. لا إعادة يدوية.

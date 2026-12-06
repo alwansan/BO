@@ -260,6 +260,15 @@ inline std::array<uint32_t,3> ModHumanDrawOrder(
   return order;
 }
 
+// Distinguish a positively ineligible peer from loss of shared render scope.
+enum class ModHumanDrawScope { Current, SkipPeer, StopBatch };
+inline ModHumanDrawScope ClassifyModHumanDrawScope(ModHumanDrawScope scope) noexcept {
+  return scope;
+}
+// Existing bool-only consumers cannot prove peer-local rejection.
+inline ModHumanDrawScope ClassifyModHumanDrawScope(bool scope) noexcept {
+  return scope ? ModHumanDrawScope::Current : ModHumanDrawScope::StopBatch;
+}
 // Merely a mod-owned visual marker. It has no original actor, collision,
 // weapons, model resources, AI registration or gameplay readiness semantics.
 template <class IO, class Scope>
@@ -285,13 +294,23 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
       continue;
     // A newer publication may retire this peer while an upload is pending.
     // Scope is checked again for this specific peer before allocation/draw.
-    const auto peerScope = [&] { return scope(b.peer); };
+    ModHumanDrawScope decision=ModHumanDrawScope::StopBatch;
+    const auto peerScope = [&] {
+      decision=ClassifyModHumanDrawScope(scope(b.peer));
+      return decision==ModHumanDrawScope::Current;
+    };
     ModPlaceholderDraw draw;
     const uint32_t color=ModHumanPadIntentColor(colors[b.peer - 1],b.flags&3);
     if (!PrepareModHumanMarkerDraw(target, camera, b, color, draw))
       break;
-    if (SubmitModPlaceholder(backend, io, draw, peerScope) !=
-        ModPlaceholderSubmitResult::Completed)
+    const auto result=SubmitModPlaceholder(backend, io, draw, peerScope);
+    // Rejected has no queued work from this lease. Only an explicit
+    // peer-local scope rejection allows other peers to be attempted.
+    // Never continue after an allocation/upload error or uncertain fence.
+    if (result==ModPlaceholderSubmitResult::Rejected &&
+        decision==ModHumanDrawScope::SkipPeer)
+      continue;
+    if (result!=ModPlaceholderSubmitResult::Completed)
       break;
     ++completed;
     if(completedPeers)*completedPeers|=1u<<(b.peer-1);

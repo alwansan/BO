@@ -1,4 +1,25 @@
 {
+  "work68ChatPeerLocalDrawSkip": {
+    "date": "2026-12-06",
+    "base": "bfbcd7877a64877c8be7b49b1ffa09ab4a61fed3",
+    "validation": {
+      "success": 4,
+      "tls": 47630403077,
+      "tlsJob": 146021385205,
+      "android": 47630403073,
+      "preflight": 47630403066,
+      "udp": 47630403072,
+      "markers": [
+        "RETIRED_GUEST_OBJECT_STREAM_TLS_PASS",
+        "RETIRED_GUEST_OBJECT_STREAM_NEW_TICKET_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Tri-state render scope; skip just retired peer or obsolete active tint after shared exact scope validation and prequeue Rejected; stop batch on shared scope loss, allocation/upload rejection or quarantine. No geometry, original engine or name-batch changes.",
+    "test": "MOD_HUMAN_PEER_LOCAL_DRAW_SKIP_PASS expected in actual staged synthetic JNI/deferred renderer fixture; not locally executed.",
+    "next": "Verify CI/marker, independent original interaction or story gap; no private path.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatRetiredGuestObjectStream": {
     "date": "2026-12-06",
     "base": "54d430137212c9526db373058522fd37cd9df75e",

@@ -432,6 +432,32 @@ int main() {
   assert(draws==15&&allocations==20&&frees==20&&!pending);
   checkBox(completedVertices,92.25f,140.f,110.f,0xffd080ffu);
   std::cout<<"MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS: independent visible peers, held roster, revoke during upload, source returns; synthetic only\n";
+  // All three initially qualify. Lose the first peer during allocation:
+  // the lease is freed before Draw, while the two later peers are still
+  // independently eligible. This uses the real staged bridge, not a
+  // standalone drawing policy. Outside-frustum depth retains peer order.
+  ++values[10];values[21]=4;values[27]=4;values[33]=4;
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,mixedScene,mixedPacket));
+  const auto beforeLocalDraws=draws,beforeLocalAlloc=allocations,beforeLocalFree=frees;
+  ObserveOriginalWorldCameraAfterBegin(rw,1);
+  afterAllocation=[] { if(values[21]){++values[10];values[21]=0;} };
+  DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
+  afterAllocation=nullptr;
+  assert(draws==beforeLocalDraws+2&&allocations==beforeLocalAlloc+3&&
+         frees==beforeLocalFree+3&&!pending);
+  checkBox(completedVertices,92.25f,140.f,110.f,0xffd080ffu);
+  // A momentary release invalidates just the captured active tint, not
+  // the other two bodies. Global revocation tests above still stop all.
+  ++values[10];values[21]=5;
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,mixedScene,mixedPacket));
+  ObserveOriginalWorldCameraAfterBegin(rw,1);
+  afterAllocation=[] { if(values[21]==5){++values[10];values[21]=4;} };
+  DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
+  afterAllocation=nullptr;
+  assert(draws==beforeLocalDraws+4&&allocations==beforeLocalAlloc+6&&
+         frees==beforeLocalFree+6&&!pending);
+  checkBox(completedVertices,92.25f,140.f,110.f,0xffd080ffu);
+  std::cout<<"MOD_HUMAN_PEER_LOCAL_DRAW_SKIP_PASS retired pose and changed intent skip only one peer, others complete, common scope still fail closed; synthetic only\n";
   std::cout << "TWO_ROLE_RENDER_HEADING_PASS: opposite peer yaw rotates "
                "tapered footprint, feet and colors unchanged; SYNTHETIC SOURCE ONLY\n";
   std::cout << "TWO_ROLE_RENDER_VERTEX_MOTION_PASS: opposite peer only, "
@@ -534,7 +560,7 @@ int main() {
   assert(!pollName());afterReply=nullptr;--values[4];
   afterReply=[] {++values[10];values[21]=0;};
   assert(!pollName());afterReply=nullptr;--values[10];values[21]=4;
-  assert(label.bgra==maskBefore&&draws==15&&allocations==20&&frees==20);
+  assert(label.bgra==maskBefore&&draws==19&&allocations==26&&frees==26);
   assert(pollName());
   std::cout<<"MOD_NAME_MASK_JNI_SCOPE_PASS exact bounded schema3 copy, local refs, malformed/oversize and stale source rejected; synthetic only\n";
   // Actual staged original bridge with in-frustum synthetic named body.
@@ -546,30 +572,30 @@ int main() {
     DrawOriginalModHumans(nameScene,named,world+0x4960,TestClock,&env,activity);
   };
   drawNamed();
-  assert(draws==16&&nameDraws==1&&nameAllocations==1&&nameFrees==1&&dirtyMarks==1&&!pending);
+  assert(draws==20&&nameDraws==1&&nameAllocations==1&&nameFrees==1&&dirtyMarks==1&&!pending);
   assert(completedNameVertices[0].y>0&&completedNameVertices[2].y==0&&
          completedNameVertices[0].z==.5f&&s.transforms==before.transforms&&
          s.streams[0].vb==before.streams[0].vb&&!s.textures[0]);
   // Empty mask never suppresses the already completed body.
   maskLength=0;drawNamed();maskLength=36;
-  assert(draws==17&&nameDraws==1&&nameAllocations==1);
+  assert(draws==21&&nameDraws==1&&nameAllocations==1);
   // A rename or a changed camera after vertex allocation rejects only label.
   afterNameAllocation=[] {values[23]='B';values[22]=1;values[24]=0;};
   drawNamed();afterNameAllocation=nullptr;
-  assert(draws==18&&nameDraws==1&&nameAllocations==2&&nameFrees==2);
+  assert(draws==22&&nameDraws==1&&nameAllocations==2&&nameFrees==2);
   values[22]=2;values[23]=0xd8;values[24]=0xb9;
   afterNameAllocation=[] {d3d::State().viewport.w=320;};
   drawNamed();afterNameAllocation=nullptr;s.viewport.w=640;
-  assert(draws==19&&nameDraws==1&&nameAllocations==3&&nameFrees==3);
+  assert(draws==23&&nameDraws==1&&nameAllocations==3&&nameFrees==3);
   // Failed body submission cannot authorize even polling a name.
   auto priorRequests=requests;
   afterAllocation=[] {++values[4];};
   drawNamed();afterAllocation=nullptr;--values[4];
-  assert(draws==19&&nameDraws==1&&requests==priorRequests);
+  assert(draws==23&&nameDraws==1&&requests==priorRequests);
   // Failed name fence permanently isolates optional queue; uncertain
   // vertices are not freed. The fake backend is not recovered/reused.
   nameFenceFailure=true;drawNamed();
-  assert(draws==20&&nameDraws==2&&nameAllocations==4&&nameFrees==3&&pending);
+  assert(draws==24&&nameDraws==2&&nameAllocations==4&&nameFrees==3&&pending);
   std::cout<<"MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS completed body first, detached label, stale/camera/empty rejection, quarantined name fence; synthetic only\n";
 
 

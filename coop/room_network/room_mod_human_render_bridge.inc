@@ -48,16 +48,21 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
       // Room membership and COMMIT can be revoked by a network worker after
       // the initial JNI copy, including while Allocate or WaitFence runs.
       // Re-read the authoritative Java facade before every queued draw.
-      return ReadOriginalModHumanPresentation(env, activity, grid, clock(),
-                                              liveScene, livePacket) &&
-             SameModHumanTicket(packet, livePacket) &&
-             livePacket.tick >= packet.tick &&
-             ModHumanHasRecentOriginalPose(livePacket, peer) &&
-             ModHumanPadTintStillCurrent(packet, livePacket, peer) &&
-             OriginalModHumanSceneCurrent(scene, clock()) &&
-             ReadCurrentOriginalWorldCameraFrame(current) &&
-             current.serial == camera.serial &&
-             current.source.world == scene.world && stageMatches();
+      if (!ReadOriginalModHumanPresentation(env, activity, grid, clock(),
+                                              liveScene, livePacket) ||
+          !SameModHumanTicket(packet, livePacket) ||
+          livePacket.tick < packet.tick ||
+          !OriginalModHumanSceneCurrent(scene, clock()) ||
+          !ReadCurrentOriginalWorldCameraFrame(current) ||
+          current.serial != camera.serial ||
+          current.source.world != scene.world || !stageMatches())
+        return ModHumanDrawScope::StopBatch;
+      // Only after the common scene/room/camera checks have succeeded
+      // may a retired pose or obsolete tint skip just its own marker.
+      if (!ModHumanHasRecentOriginalPose(livePacket, peer) ||
+          !ModHumanPadTintStillCurrent(packet, livePacket, peer))
+        return ModHumanDrawScope::SkipPeer;
+      return ModHumanDrawScope::Current;
     };
     uint32_t completedPeers=0;
     const auto submitted=SubmitModHumanPresentation(*d3d::g_backend, upload, d3d::State(),
