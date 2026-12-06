@@ -2538,4 +2538,96 @@ function checkEglDepthCompleteArchiveNegatives(r){
 const eglDepthCompleteRecord=JSON.parse(readFileSync(new URL("./evidence/47602464758.json",import.meta.url),"utf8"));
 const eglDepthCompleteArchive=verifyEglDepthCompleteArchive(eglDepthCompleteRecord);
 const eglDepthCompleteNegatives=checkEglDepthCompleteArchiveNegatives(eglDepthCompleteRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives},eglDepthCompleteArchive:{...eglDepthCompleteArchive,negativeControlsRejected:eglDepthCompleteNegatives}},null,2));
+// Batch 36: preserve synchronous bounded direct buffer mutation and rejection evidence.
+function verifyJniBufferArchive(r){
+  const req=(ok,why)=>{if(!ok)throw Error("JNI BUFFER: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&eq(Object.keys(v).sort(),[...ks].sort());
+  const all=(v,ks,value)=>ks.every(k=>v?.[k]===value);
+  req(r?.run===47604237742&&r.job===145939100458&&r.sourceRevision==="ae8da22e422467bf2314a3fbdda2adbdf2c09f98"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_jni_direct_buffer","archive identity");
+  req(all(a,["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","concurrentBufferAccessVerified","zeroCopyPerformanceVerified","postReturnPointerLifetimeVerified","gameNativeBuffersTested","rawAddressesRetained","rawPayloadRetained"],false),"scope");
+  req(all(a,["syntheticApkBuilt","syntheticApkInstalled","jniDirectSliceWriteVerified","jniBufferRejectionVerified","jniOwnerPreservationVerified","appResultObserved","probeCompleted"],true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="jni_direct_slice_bounds_mutation_and_rejection_verified","result summary");
+  req(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&all(a.libpulseRepair,["attempted","installAttempted","verified"],true)&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  req(t?.negativeControlsRejected===177&&all(t,["oracleSelfTestPassed","nonDirectCapacityReadOnlyRejectionsRequired","twoBoundedSliceWritesRequired","wholeOwnerAndHeapPreservationRequired","fourNativeChecksumsRequired","javaStateRetentionRequired","partialNotPromoted"],true),"buffer self-test");
+  req(all(s,["inventoryOraclePassed","noBundledRetry","incompletePackageRejected","missingPackageFailureStops","initialDataLayoutOraclePassed","missingOrAmbiguousDataRejected"],true)&&s.rawSdkOutputRetained===false,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=v=>Array.isArray(v)&&v.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&eq(v.revision,rev)&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  req(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===83&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  req(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,[2,0,0],true,null)&&present(fin[platform],[2,0,0],true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,[35,0,0],null,null)&&present(fin[tools],[35,0,0],null,null),"existing SDK packages");
+  const x=p[image];
+  req(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,[9,0,0],null,"official_empty_data_marker")&&present(fin[image],[9,0,0],null,"official_empty_data_marker"),"system image admission");
+  const ndk=a.ndkInventory;
+  req(ndk?.before?.state==="absent"&&ndk.before.revisionMatches===false&&ndk.before.compilerExecutable===false&&ndk.install?.attempted===true&&ndk.install.exitCode===0&&empty(ndk.install.categories)&&ndk.after?.state==="present"&&ndk.after.revisionMatches===true&&ndk.after.compilerExecutable===true,"NDK admission");
+  const pkg=a.packageIdentity;
+  req(keys(pkg,["elfMachine","elfClassBits","elfType","nativeLibraryEntries","librarySha256","apkSha256"])&&pkg.elfMachine===62&&pkg.elfClassBits===64&&pkg.elfType===3&&pkg.nativeLibraryEntries===1&&pkg.librarySha256==="18b5f6c5f85539ba48466e36f2ffbf1486c0438c59cb2db878217fafc3fecc0e"&&pkg.apkSha256==="bce46fb3db563718283a36cd127c913a859adb08a01ceeccd231336bbce902b5","signed package identity");
+  req(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application;
+  req(keys(app,["outcome","identityVerified","libraryLoaded","phases","trace"])&&app.outcome==="pass"&&app.identityVerified===true&&app.libraryLoaded===true,"application shape");
+  req(eq(app.trace,["identity","library_loaded","owner_initialized","heap_checked","short_checked","readonly_checked","first_checked","second_checked","complete"]),"observed JNI order");
+  req(Array.isArray(app.phases)&&app.phases.length===5,"phase inventory");
+  const expected=[["heap",-1,0,0,1,0,0,0,0,257],["short",256,1,0,2,0,0,0,0,0],["readonly",257,1,1,3,0,0,0,0,0],["first",257,1,0,4,257,257,2056518829,2160877356,0],["second",257,1,0,4,257,257,3049276476,2537466166,0]];
+  const checksum=(g,changed)=>{let h=2166136261;for(let i=0;i<257;i++){let b=(g*71+i*13+Math.floor(i/17)*29)&255;if(changed)b^=(g*43+i*7)&255;h=Math.imul(h^b,16777619)>>>0;}return h;};
+  let javaComparisons=0,nativeMatches=0,nativeWrites=0,rejections=0;
+  for(let i=0;i<5;i++){
+    const p=app.phases[i],[phase,capacity,addressPresent,readOnly,status,readMatches,written,hashBefore,hashAfter,heapMatches]=expected[i];
+    req(keys(p,["phase","native","ownerMatches","heapMatches","javaStateVerified"])&&p.phase===phase,"phase identity");
+    const v=p.native;
+    req(keys(v,["machine","pointerBytes","uidMatches","pidMatches","capacity","addressPresent","readOnly","status","readMatches","written","hashBefore","hashAfter"])&&v.machine===62&&v.pointerBytes===8&&v.uidMatches===1&&v.pidMatches===1,"native identity and shape");
+    req(v.capacity===capacity&&v.addressPresent===addressPresent&&v.readOnly===readOnly&&v.status===status,"observed admission decision");
+    req(v.readMatches===readMatches&&v.written===written&&v.hashBefore===hashBefore&&v.hashAfter===hashAfter,"bounded native mutation and checksums");
+    if(i>=3)req(v.hashBefore===checksum(i-2,false)&&v.hashAfter===checksum(i-2,true),"independent native checksums");
+    else rejections++;
+    req(p.ownerMatches===1024&&p.heapMatches===heapMatches&&p.javaStateVerified===true,"owner and Java state preservation");
+    javaComparisons+=p.ownerMatches+p.heapMatches;nativeMatches+=v.readMatches;nativeWrites+=v.written;
+  }
+  req(javaComparisons===5377&&nativeMatches===514&&nativeWrites===514&&rejections===3,"byte accounting");
+  return {archivedRecordsChecked:1,run:r.run,elfMachine:62,ownerCapacity:1024,sliceCapacity:257,phases:5,rejectionsBeforeAccess:3,positiveSliceMutations:2,javaByteComparisons:javaComparisons,nativeInputMatches:nativeMatches,nativeWrites:nativeWrites,independentNativeChecksums:4,javaStateVerified:true,observedEvents:9,concurrentBufferAccessVerified:false,zeroCopyPerformanceVerified:false,postReturnPointerLifetimeVerified:false,gameNativeBuffersTested:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkJniBufferArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],["archive identity",x=>x.aggregate.sourceRevision="wrong"],["archive identity",x=>x.aggregate.run="0"],
+    ...["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","concurrentBufferAccessVerified","zeroCopyPerformanceVerified","postReturnPointerLifetimeVerified","gameNativeBuffersTested","rawAddressesRetained","rawPayloadRetained"].map(k=>["scope",x=>x.aggregate[k]=true]),
+    ...["syntheticApkBuilt","syntheticApkInstalled","jniDirectSliceWriteVerified","jniBufferRejectionVerified","jniOwnerPreservationVerified","appResultObserved","probeCompleted"].map(k=>["result summary",x=>x.aggregate[k]=false]),
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],["result summary",x=>x.aggregate.failureStage="jni_buffer"],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],["runtime identity",x=>x.aggregate.accelerationUsable=false],
+    ["buffer self-test",x=>x.oracleSelfTest.negativeControlsRejected=176],
+    ...["oracleSelfTestPassed","nonDirectCapacityReadOnlyRejectionsRequired","twoBoundedSliceWritesRequired","wholeOwnerAndHeapPreservationRequired","fourNativeChecksumsRequired","javaStateRetentionRequired","partialNotPromoted"].map(k=>["buffer self-test",x=>x.oracleSelfTest[k]=false]),
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["NDK admission",x=>x.aggregate.ndkInventory.install.exitCode=1],["NDK admission",x=>x.aggregate.ndkInventory.after.compilerExecutable=false],
+    ...["elfMachine","elfClassBits","elfType","nativeLibraryEntries"].map(k=>["signed package identity",x=>x.aggregate.packageIdentity[k]++]),
+    ["signed package identity",x=>x.aggregate.packageIdentity.librarySha256="0".repeat(64)],["signed package identity",x=>x.aggregate.packageIdentity.apkSha256="0".repeat(64)],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ...Object.keys(r.aggregate.application).map(k=>["application shape",x=>delete x.aggregate.application[k]]),
+    ["application shape",x=>x.aggregate.application.outcome="incomplete"],["application shape",x=>x.aggregate.application.raw=[]],
+    ["application shape",x=>x.aggregate.application.identityVerified=false],["application shape",x=>x.aggregate.application.libraryLoaded=false],
+    ...Array.from({length:9},(_,i)=>["observed JNI order",x=>x.aggregate.application.trace.splice(i,1)]),
+    ...Array.from({length:8},(_,i)=>["observed JNI order",x=>{const t=x.aggregate.application.trace;[t[i],t[i+1]]=[t[i+1],t[i]]}]),
+    ["phase inventory",x=>x.aggregate.application.phases.push(x.aggregate.application.phases[0])],
+  ];
+  for(let i=0;i<5;i++){
+    cases.push(["phase inventory",x=>x.aggregate.application.phases.splice(i,1)]);
+    cases.push(["phase identity",x=>x.aggregate.application.phases[i].phase="wrong"],["phase identity",x=>x.aggregate.application.phases[i].raw=[]]);
+    for(const k of Object.keys(r.aggregate.application.phases[i].native))cases.push(["native identity and shape",x=>delete x.aggregate.application.phases[i].native[k]]);
+    cases.push(["native identity and shape",x=>x.aggregate.application.phases[i].native.rawAddress=123]);
+    for(const k of ["machine","pointerBytes","uidMatches","pidMatches"])cases.push(["native identity and shape",x=>x.aggregate.application.phases[i].native[k]++]);
+    for(const k of ["capacity","addressPresent","readOnly","status"])cases.push(["observed admission decision",x=>x.aggregate.application.phases[i].native[k]++]);
+    for(const k of ["readMatches","written","hashBefore","hashAfter"])cases.push(["bounded native mutation and checksums",x=>x.aggregate.application.phases[i].native[k]++]);
+    for(const k of ["ownerMatches","heapMatches"])cases.push(["owner and Java state preservation",x=>x.aggregate.application.phases[i][k]--]);
+    cases.push(["owner and Java state preservation",x=>x.aggregate.application.phases[i].javaStateVerified=false]);
+    if(i<4)cases.push(["phase identity",x=>{const p=x.aggregate.application.phases;[p[i],p[i+1]]=[p[i+1],p[i]]}]);
+  }
+  let rejected=0;
+  for(const [why,mutate] of cases){const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;try{verifyJniBufferArchive(copy)}catch(e){err=e}if(err?.message!=="JNI BUFFER: "+why)throw Error("mutation did not reject: "+why+" / "+err?.message);rejected++;}
+  return rejected;
+}
+
+const jniBufferRecord=JSON.parse(readFileSync(new URL("./evidence/47604237742.json",import.meta.url),"utf8"));
+const jniBufferArchive=verifyJniBufferArchive(jniBufferRecord);
+const jniBufferNegatives=checkJniBufferArchiveNegatives(jniBufferRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives},nativeSyncArchive:{...nativeSyncArchive,negativeControlsRejected:nativeSyncNegatives},eglSharedArchive:{...eglSharedArchive,negativeControlsRejected:eglSharedNegatives},eglDepthPartialArchive:{...eglDepthPartialArchive,negativeControlsRejected:eglDepthPartialNegatives},eglDepthCompleteArchive:{...eglDepthCompleteArchive,negativeControlsRejected:eglDepthCompleteNegatives},jniBufferArchive:{...jniBufferArchive,negativeControlsRejected:jniBufferNegatives}},null,2));
