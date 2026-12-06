@@ -385,6 +385,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('observedStageRetryRequested=true;',retry_intent)
             self.assertNotIn('prepareStory',retry_intent)
             self.assertIn('originalHostSourcePreparedEpisode=lastSourceStage.originalEpisode;',source_prepare)
+            lobby_start=staging.split('boolean requestTwoPhoneFirstStageFromLobby(){',1)[1].split('/**',1)[0]
+            self.assertLess(lobby_start.index('sourceStagePrepare.markTwoPhoneFirstStageOffered('),
+                            lobby_start.index('lobbyFirstStageAwaitingSource=ticket;'))
+            self.assertNotIn('originalHostSourcePreparedEpisode=',lobby_start)
+            match=staging.split('void matchLobbyFirstStageSourceLocked(',1)[1].split('boolean observeOriginalStageIdentityFromGameThread(',1)[0]
+            self.assertLess(match.index('progress.ticket.same(expected)'),match.index('originalHostSourcePreparedTicket=expected;'))
+            self.assertIn('originalHostSourcePreparedEpisode=episode;',match)
+            self.assertEqual(staging.count('matchLobbyFirstStageSourceLocked(episode,level,stage);'),2)
             host_unload=staging.split('boolean retireOriginalHostUnloadFromGameThread(',1)[1].split('/**',1)[0]
             self.assertIn('originalHostSourcePreparedEpisode==episode?',host_unload)
             self.assertLess(host_unload.index('current.same(prepared)'),host_unload.index('host.cancelStoryIfCurrent(current)'))

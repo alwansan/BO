@@ -204,6 +204,58 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
             ok(host.otherHumanBodySourceFromGameThread()[0]==0);
             ok(guest.otherHumanBodySourceFromGameThread()[0]==0);
         }
+        // Exercise lobby START separately from source-issued PREPARE.
+        // Both an initial source observation and a same-episode refresh
+        // must associate the exact ticket without making the host READY.
+        for(boolean observedBeforeStart:new boolean[]{false,true}){
+            try(RoomSession host=RoomSession.create();RoomSession guest=RoomSession.create()){
+                host.startHost(identity,InetAddress.getByName("127.0.0.1"),0,
+                    "Unload host","FIRST STAGE");
+                until(()->host.snapshot().phase==RoomSession.Phase.HOSTING);
+                RoomSession.Status hs=host.snapshot();
+                guest.join("127.0.0.1:"+hs.port,hs.fingerprint,"Unload guest");
+                until(()->guest.snapshot().phase==RoomSession.Phase.JOINED&&
+                    host.snapshot().roster.players.size()==2);
+                ok(host.bindStoryGameThread());
+                if(observedBeforeStart)
+                    ok(host.observeOriginalStageIdentityFromGameThread(51,0,1));
+                ok(host.requestTwoPhoneFirstStageFromLobby());
+                RoomStoryWire.Ticket first=host.storyStatus().ticket;
+                ok(first!=null);
+                until(()->first.same(guest.storyStatus().ticket));
+                int guestId=guest.snapshot().roster.self;
+                // START alone, or an observation predating START, is not
+                // enough to assign the ticket to a new source episode.
+                ok(!host.retireOriginalSceneUnloadFromGameThread(51,0,1));
+                ok(host.observeOriginalStageIdentityFromGameThread(51,0,1)!=observedBeforeStart);
+                ok(first.same(host.storyStatus().ticket)&&host.storyStatus().readyMask==0);
+                ok(!host.retireOriginalSceneUnloadFromGameThread(51,0,2));
+                if(observedBeforeStart){
+                    // The exact captured START cannot authorize withdrawal
+                    // of a different raw ticket with the same numeric stage.
+                    ok(host.cancelStoryFromGameThread());
+                    until(()->guest.storyStatus().ticket==null);
+                    RoomStoryWire.Ticket replacement=host.prepareStoryFromGameThread(
+                        0,1,first.sceneEpoch);
+                    ok(!replacement.same(first));
+                    until(()->replacement.same(guest.storyStatus().ticket));
+                    ok(!host.observeOriginalStageIdentityFromGameThread(51,0,1));
+                    ok(!host.retireOriginalSceneUnloadFromGameThread(51,0,1));
+                    ok(replacement.same(host.storyStatus().ticket));
+                    ok(host.cancelStoryFromGameThread());
+                    until(()->guest.storyStatus().ticket==null);
+                }
+                ok(host.retireOriginalSceneUnloadFromGameThread(51,0,1));
+                until(()->guest.storyStatus().ticket==null);
+                ok(!host.observeOriginalStageIdentityFromGameThread(51,0,1));
+                ok(!host.prepareObservedHostStageFromGameThread());
+                ok(host.snapshot().phase==RoomSession.Phase.HOSTING&&
+                    guest.snapshot().phase==RoomSession.Phase.JOINED&&
+                    guest.snapshot().roster.self==guestId&&
+                    host.snapshot().roster.players.size()==2);
+            }
+        }
+        System.out.println("HOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS exact lobby START bound by subsequent original source before READY, unload retires only that ticket, same room; synthetic only");
         System.out.println("TWO_PHONE_FIRST_STAGE_START_REAL_TLS_PASS: UI-start PREPARE, two device original-source synthetic READY/COMMIT, host two poses, guest input, ABORT; NO AUTO LAUNCH, NO VISIBLE BOTS");
     }
 }

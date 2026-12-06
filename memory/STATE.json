@@ -1,4 +1,24 @@
 {
+  "work68ChatLobbyFirstStageSourceUnload": {
+    "date": "2026-12-06",
+    "base": "120c0f6378cc43fd480d9ae02bec3b7e3e9b9155",
+    "validation": {
+      "success": 4,
+      "preflight": 47676241348,
+      "preflightJob": 146166627206,
+      "androidSource": 47676241356,
+      "parallel": 47676241281,
+      "udp": 47676241270,
+      "markers": [
+        "ORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS",
+        "ORIGINAL_PLAYER_EYE_AND_BODY_FEET_CONTRACT_PASS"
+      ]
+    },
+    "change": "A successful explicit lobby first-stage START was not tracked by the pre-READY host unload path even after an accepted original source stage observation. Retain the exact lobby ticket without assigning an episode on UI START; only a subsequent accepted original 0/1 identity/refresh can bind that exact still-pending ticket to the existing host source-prepared scope. Existing unload validates the exact ticket and retires it without leaving the room. Clear waiting association on cancellation, room reset, source PREPARE, unload or mismatch. No READY/COMMIT/loader, retry eligibility for non-first-stage, wire, AI, save or private changes.",
+    "test": "HOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS expected in existing TLS test, two ordinary initial/refresh source cases; reject no subsequent source and wrong stage; raw replacement preserved, same room. No local run or measured phone issue; unload before a matching source callback remains outside this scope.",
+    "next": "Verify ordinary CI and marker, then independent gap; no private path/assets/keys or emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostNpcCommittedReadCadence": {
     "date": "2026-12-06",
     "base": "748046489c81c841ac02b3c94ca71f975ef44bcb",

@@ -1,3 +1,13 @@
+## Chat Work68 — تقاعد START اليدوي بعد ربط مصدر المرحلة الأولى، 2026-12-06
+
+على `120c0f6378cc43fd480d9ae02bec3b7e3e9b9155` CI 4/4: preflight47676241348/job146166627206 أثبت ORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS وORIGINAL_PLAYER_EYE_AND_BODY_FEET_CONTRACT_PASS؛ Android source47676241356 وparallel47676241281 وUDP47676241270 ناجحة. لا إعادة يدوية.
+
+فجوة مختلفة عن إبطال PREPARE الصادرة من المصدر في الدفعة d1fbde8f: طلب START اليدوي في RoomSession.java:210–235 لا يربط التذكرة بحلقة أصلية، ولو قبل observeOriginalStageIdentity لاحقًا نفس 0/1؛ retireOriginalHostUnloadFromGameThread يشترط READY مصدقة أو originalHostSourcePreparedTicket. لذلك قد يبقى الطلب قبل READY بعد التفريغ الإيجابي. لا عطل هاتف مقاس. الآن حفظ تذكرة START فقط عند قبولها؛ لا إسناد حلقة من UI. رصد أصلي لاحق مقبول (حلقة جديدة أو refresh لنفس الحلقة) يربط exact still-pending ticket في scope الموجود؛ لا تبنّي raw replacement ولو تطابقت أرقام المرحلة. تُمحى المرشحة عند mismatch/cancel/begin/stop/source PREPARE/unload. الحارس الحالي للتفريغ والإلغاء يحافظ على الغرفة؛ لا READY أو COMMIT أو loader أو تغيير شروط إعادة طلب مرحلة لاحقة، wire/AI/save. التفريغ قبل رصد مصدر مطابق لاحق ما زال خارج النطاق.
+
+RoomTwoPhoneFirstStageStartTlsTest: TLS فعلي ومصدر اصطناعي، START قبل رصد 0/1 أو بعد رصد سابق ثم refresh؛ رفض unload قبل رصد لاحق أو مرحلة خاطئة، إلغاء قبل READY، الحفاظ على raw replacement وعدم تبنّيه، retirement دون إعادة طلب أو فقدان العضوية. HOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS متوقعة، staging يثبت الإسناد بعد قبول المصدر وعدم إسناد الحلقة من UI. لم يُشغّل محليًا؛ لا اختبار محرك أو هاتفين. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — بدء قراءة NPC بعد تأكيد المضيف، 2026-12-06
 
 على `748046489c81c841ac02b3c94ca71f975ef44bcb` CI 5/5: Android47674086866/job146159703915 أثبت GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS حرفيًا مع INSTRUMENTATION_CODE:-1 وخروج المحاكي المملوك قبل التنظيف؛ TLS47674086880 وpreflight47674086876 وAndroid source47674086804 وUDP47674086820 ناجحة. لا إعادة يدوية.
