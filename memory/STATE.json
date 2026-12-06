@@ -1,4 +1,26 @@
 {
+  "work68ChatHostHeartbeatReservation": {
+    "date": "2026-12-06",
+    "base": "24fc31e23b19008c2efa01782fde665773856244",
+    "validation": {
+      "success": 5,
+      "tls": 47644736725,
+      "tlsJob": 146066940805,
+      "android": 47644736754,
+      "androidSource": 47644736775,
+      "preflight": 47644736729,
+      "udp": 47644736726,
+      "markers": [
+        "HOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS",
+        "HOST_ORIGINAL_POSE_PUBLICATION_AGE_PASS",
+        "HOST_TRANSIENT_CONTROLS_RECEIVE_AGE_PASS"
+      ]
+    },
+    "change": "Serialize the real PONG control FIFO producer under the existing host reservation monitor. Preserve queue-full peer stop outside monitor and wire/READY/COMMIT semantics.",
+    "test": "HOST_CONTROL_HEARTBEAT_RESERVATION_PASS expected; actual helper with two reserved slots, blocked producer, full refusal, FIFO order after capacity frees; not locally run.",
+    "next": "Verify CI and marker; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatSourcePoseBoundaryControls": {
     "date": "2026-12-06",
     "base": "4ea804fdab008d42c090efd7a3a01b6783cf1e00",

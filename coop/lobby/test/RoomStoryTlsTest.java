@@ -15,6 +15,40 @@ public final class RoomStoryTlsTest {
             Thread.sleep(15);
         }
     }
+    // The only independent producer used to be PONG. Exercise its actual
+    // queue-admission helper while the server monitor reserves two slots.
+    // The worker must wait, not consume a reserved slot or reorder PREPARE.
+    private static void heartbeatRespectsControlReservation()throws Exception{
+        Object monitor=new Object();
+        java.util.concurrent.ArrayBlockingQueue<byte[]> queue=
+            new java.util.concurrent.ArrayBlockingQueue<>(8);
+        byte[] previous={1},roster={2},prepare={3},pong=RoomWire.pulse(RoomWire.PONG,1);
+        for(int i=0;i<6;i++)ok(queue.offer(previous));
+        java.util.concurrent.CountDownLatch attempting=new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.atomic.AtomicReference<Boolean> admitted=
+            new java.util.concurrent.atomic.AtomicReference<>();
+        Thread worker=new Thread(()->{
+            attempting.countDown();
+            admitted.set(RoomTls.offerHostHeartbeat(monitor,queue,pong));
+        },"heartbeat-reservation-fixture");
+        worker.setDaemon(true);
+        synchronized(monitor){
+            ok(queue.remainingCapacity()==2);
+            worker.start();
+            ok(attempting.await(2,TimeUnit.SECONDS));
+            until(()->worker.getState()==Thread.State.BLOCKED||admitted.get()!=null);
+            ok(worker.getState()==Thread.State.BLOCKED&&admitted.get()==null);
+            ok(queue.remainingCapacity()==2);
+            ok(queue.offer(roster)&&queue.offer(prepare));
+        }
+        worker.join(2000);
+        ok(!worker.isAlive()&&Boolean.FALSE.equals(admitted.get()));
+        for(int i=0;i<6;i++)ok(queue.poll()==previous);
+        // Independent writer removal frees space, not a second producer.
+        ok(RoomTls.offerHostHeartbeat(monitor,queue,pong));
+        ok(queue.poll()==roster&&queue.poll()==prepare&&queue.poll()==pong&&queue.isEmpty());
+        System.out.println("HOST_CONTROL_HEARTBEAT_RESERVATION_PASS PONG cannot steal reserved PREPARE capacity; FIFO and full-queue rejection retained; synthetic only");
+    }
     // Explicit deterministic time and scope cases; no sleeps or game state.
     private static void retiredIngressContract()throws Exception{
         RoomTls.RetiredPeerIngress peer=new RoomTls.RetiredPeerIngress();
@@ -203,6 +237,7 @@ public final class RoomStoryTlsTest {
         SSLContext hostContext=TlsRoomTest.host(identity);
         SSLContext guestContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(identity));
         InetAddress loop=InetAddress.getByName("127.0.0.1");
+        heartbeatRespectsControlReservation();
         retiredIngressContract();
         firstStageRosterAdmission(hostContext,guestContext,loop);
         delayedStoryIngress(hostContext,guestContext,loop);

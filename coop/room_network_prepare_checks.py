@@ -390,6 +390,9 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(ready_worker.index('if(retired)'),ready_worker.index('synchronized(out)'))
             self.assertIn('story=incoming;storyReadySent=false;storyCommitted=false;\n                                readySourceRetired=false;',tls)
             self.assertIn('host.prepareStoryForRoster(0,1,epoch,current.revision)',staging)
+            self.assertIn('if(!dead.get()&&!offerHostHeartbeat(lock,outbound,data))stop();',tls)
+            self.assertIn('synchronized(monitor){return outbound.offer(frame);}',tls)
+            self.assertIn('owned.send(RoomWire.pulse(RoomWire.PONG,sequence));',tls)
             roster_admission=tls.split('RoomStoryWire.Ticket prepareStoryForRoster(',1)[1].split('/** Stage unload',1)[0]
             self.assertIn('synchronized(lock){',roster_admission)
             self.assertLess(roster_admission.index('expectedRevision<=0||revision!=expectedRevision'),roster_admission.index('return prepareStory(mission,stage,epoch);'))

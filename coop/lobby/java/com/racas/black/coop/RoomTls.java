@@ -25,6 +25,13 @@ public final class RoomTls {
         long age=atMs-receivedAtMs;
         return age<0||age>INPUT_FRESH_MS?-1:(int)(INPUT_FRESH_MS-age);
     }
+    // Heartbeat replies are control FIFO producers too. Use the same
+    // host monitor as roster/PREPARE/COMMIT/event capacity checks and offers.
+    // Only the writer removes entries independently; no socket I/O here.
+    static boolean offerHostHeartbeat(Object monitor,ArrayBlockingQueue<byte[]> outbound,
+                                      byte[] frame){
+        synchronized(monitor){return outbound.offer(frame);}
+    }
     private static long now(){return System.nanoTime()/1_000_000L;}
     private static byte[] nonce(){byte[] b=new byte[16];RANDOM.nextBytes(b);return b;}
     // Fixed, non-sensitive event codes ONLY; no peer/user/network/secret data.
@@ -414,7 +421,11 @@ public final class RoomTls {
             long latestInputAt;
             final AtomicBoolean dead=new AtomicBoolean();
             Peer(int id,RoomWire.Join join,SSLSocket socket){this.id=id;this.name=join.name;this.echo=join.nonce.clone();this.socket=socket;}
-            void send(byte[] data){if(!dead.get()&&!outbound.offer(data))stop();}
+            void send(byte[] data){
+                // Called by the reader for PONG, outside Server.lock.
+                // Closing a saturated peer must also happen outside that lock.
+                if(!dead.get()&&!offerHostHeartbeat(lock,outbound,data))stop();
+            }
             void stop(){if(dead.compareAndSet(false,true)){closeSocket(socket);Thread t=writer;if(t!=null)t.interrupt();}}
         }
         public static Server start(SSLContext ctx,InetAddress bind,int port,String host,String room)throws IOException{

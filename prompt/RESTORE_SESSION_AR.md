@@ -1,3 +1,13 @@
+## Chat Work68 — عزل PONG عن حجز طابور PREPARE، 2026-12-06
+
+على `24fc31e23b19008c2efa01782fde665773856244` CI 5/5: TLS47644736725/job146066940805 أثبت HOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS وHOST_ORIGINAL_POSE_PUBLICATION_AGE_PASS وHOST_TRANSIENT_CONTROLS_RECEIVE_AGE_PASS؛ Android TLS47644736754 وAndroid source47644736775 وpreflight47644736729 وUDP47644736726 ناجحة. لا إعادة يدوية.
+
+فجوة تجهيز مستقلة: RoomTls.java:476–510 يفحص سعة خانتين لكل peer تحت Server.lock قبل إدراج ROSTER/PREPARE، لكن Peer.send:417 يستعمل outbound.offer خارج القفل لـPONG من reader:778. يمكن لإدراج heartbeat متزامن استهلاك خانة بعد فحص السعة وقبل اكتمال التوزيع، بما فيها PREPARE لبعض الضيوف قبل فشل العملية؛ لا فشل حي مقاس. أضيف offerHostHeartbeat تحت monitor نفسه ويستعمله المسار الفعلي؛ باقي منتجي FIFO تحت القفل كما كانوا، والكاتب يسحب فقط خارج القفل. لا I/O أو إغلاق socket داخل helper؛ عند امتلاء FIFO يبقى stop خارج القفل كما كان. لا تغيير حجم/ترتيب FIFO أو شروط READY/COMMIT أو wire أو loader. هذا يحمي حجز السعة من منافسة PONG، لا يضمن التسليم أو يمنع انقطاع socket.
+
+اختبار deterministic في RoomStoryTlsTest: FIFO بسعة8 وفيه6، actor heartbeat يبدأ ويحجب تحت monitor بينما المالك يضيف خانتي ROSTER/PREPARE؛ بعد التحرير يرفض PONG بسبب الامتلاء كما كان، ومع تفريغ الخانات يقبل PONG بعد الإطارين بالترتيب. HOST_CONTROL_HEARTBEAT_RESERVATION_PASS متوقع؛ فحص staging للمستدعي والقفل. اختبارات TLS الموجودة تبقى لحجز التذكرة وانتقال المهمة. لم يشغل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — استقلال أزرار العرض عن حدود حركة preview غير المطبقة، 2026-12-06
 
 على `4ea804fdab008d42c090efd7a3a01b6783cf1e00` CI 5/5: TLS47643774631/job146063893440 أثبت GUEST_RETIRED_PENDING_READY_TLS_PASS positiveUnload=true/false وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47643774686 وAndroid source47643774646 وpreflight47643774601 وUDP47643774563 ناجحة. لا إعادة يدوية.
