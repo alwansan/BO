@@ -1,0 +1,349 @@
+{
+  "schema": 1,
+  "description": "Batch101 partial array subimage update and restoration while two fixed texture units remain bound; nearest and linear footprint",
+  "checks": [
+    {
+      "id": 1,
+      "expression": "s->events<TRACE_SIZE&&e==s->events+1"
+    },
+    {
+      "id": 2,
+      "expression": "eglGetError()==EGL_SUCCESS"
+    },
+    {
+      "id": 3,
+      "expression": "glGetError()==GL_NO_ERROR"
+    },
+    {
+      "id": 4,
+      "expression": "eglGetConfigAttrib(d,c,attr,&v)==EGL_TRUE"
+    },
+    {
+      "id": 5,
+      "expression": "(GLuint)get_int(GL_DRAW_FRAMEBUFFER_BINDING)==fbo&&(GLuint)get_int(GL_READ_FRAMEBUFFER_BINDING)==fbo"
+    },
+    {
+      "id": 6,
+      "expression": "glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE&&glIsFramebuffer(fbo)"
+    },
+    {
+      "id": 7,
+      "expression": "get_int(GL_DRAW_BUFFER0)==GL_COLOR_ATTACHMENT0&&get_int(GL_READ_BUFFER)==GL_COLOR_ATTACHMENT0&&get_int(GL_SAMPLE_BUFFERS)==0"
+    },
+    {
+      "id": 8,
+      "expression": "attach_value(GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE)==GL_TEXTURE&&(GLuint)attach_value(GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME)==texture&&attach_value(GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL)==0"
+    },
+    {
+      "id": 9,
+      "expression": "source!=dest"
+    },
+    {
+      "id": 10,
+      "expression": "get_int(GL_PIXEL_PACK_BUFFER_BINDING)==0&&get_int(GL_PACK_ALIGNMENT)==1&&get_int(GL_PACK_ROW_LENGTH)==0&&get_int(GL_PACK_SKIP_PIXELS)==0&&get_int(GL_PACK_SKIP_ROWS)==0"
+    },
+    {
+      "id": 11,
+      "expression": "out[i]==expected[i]"
+    },
+    {
+      "id": 12,
+      "expression": "sh!=0"
+    },
+    {
+      "id": 13,
+      "expression": "status==GL_TRUE&&glIsShader(sh)"
+    },
+    {
+      "id": 14,
+      "expression": "glIsSampler(sampler)&&sampler_value(sampler,GL_TEXTURE_MIN_FILTER)==filter&&sampler_value(sampler,GL_TEXTURE_MAG_FILTER)==filter&&sampler_value(sampler,GL_TEXTURE_WRAP_S)==GL_CLAMP_TO_EDGE&&sampler_value(sampler,GL_TEXTURE_WRAP_T)==GL_CLAMP_TO_EDGE"
+    },
+    {
+      "id": 15,
+      "expression": "get_int(GL_ACTIVE_TEXTURE)==(GLint)(GL_TEXTURE0+u)&&(GLuint)get_int(GL_TEXTURE_BINDING_2D_ARRAY)==source&&get_int(GL_TEXTURE_BINDING_2D)==0&&(GLuint)get_int(GL_SAMPLER_BINDING)==samplers[u]&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER)==GL_NEAREST&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER)==GL_NEAREST&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_S)==GL_CLAMP_TO_EDGE&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_T)==GL_CLAMP_TO_EDGE&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_BASE_LEVEL)==0&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAX_LEVEL)==0"
+    },
+    {
+      "id": 16,
+      "expression": "(restore==0&&s->v[F_PATCH_UPLOADS]==0)||(restore==1&&s->v[F_PATCH_UPLOADS]==1)"
+    },
+    {
+      "id": 17,
+      "expression": "get_int(GL_ACTIVE_TEXTURE)==(GLint)(GL_TEXTURE0+unit)&&(GLuint)get_int(GL_TEXTURE_BINDING_2D_ARRAY)==source&&(GLuint)get_int(GL_SAMPLER_BINDING)==samplers[unit]"
+    },
+    {
+      "id": 18,
+      "expression": "get_int(GL_PIXEL_UNPACK_BUFFER_BINDING)==0&&get_int(GL_UNPACK_ALIGNMENT)==1&&get_int(GL_UNPACK_ROW_LENGTH)==0&&get_int(GL_UNPACK_IMAGE_HEIGHT)==0&&get_int(GL_UNPACK_SKIP_ROWS)==0&&get_int(GL_UNPACK_SKIP_PIXELS)==0&&get_int(GL_UNPACK_SKIP_IMAGES)==0"
+    },
+    {
+      "id": 19,
+      "expression": "phase>=0&&phase<=1&&layer>=0&&layer<LAYERS&&epoch==2*phase+layer&&phase==(s->v[F_PATCH_UPLOADS]==1)"
+    },
+    {
+      "id": 20,
+      "expression": "selected==layer&&unit0==0&&unit1==1&&(GLuint)get_int(GL_CURRENT_PROGRAM)==program&&(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao"
+    },
+    {
+      "id": 21,
+      "expression": "s.v[F_UID_MATCHES]&&s.v[F_PID_MATCHES]&&s.v[F_TID_MATCHES]"
+    },
+    {
+      "id": 22,
+      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY"
+    },
+    {
+      "id": 23,
+      "expression": "d!=EGL_NO_DISPLAY"
+    },
+    {
+      "id": 24,
+      "expression": "eglInitialize(d,&major,&minor)==EGL_TRUE"
+    },
+    {
+      "id": 25,
+      "expression": "major>1||(major==1&&minor>=4)"
+    },
+    {
+      "id": 26,
+      "expression": "eglBindAPI(EGL_OPENGL_ES_API)==EGL_TRUE&&eglQueryAPI()==EGL_OPENGL_ES_API"
+    },
+    {
+      "id": 27,
+      "expression": "eglChooseConfig(d,attrs,&cfg,1,&count)==EGL_TRUE&&count==1"
+    },
+    {
+      "id": 28,
+      "expression": "(config_value(d,cfg,EGL_SURFACE_TYPE)&EGL_PBUFFER_BIT)!=0&&(config_value(d,cfg,EGL_RENDERABLE_TYPE)&EGL_OPENGL_ES3_BIT_KHR)!=0&&config_value(d,cfg,EGL_RED_SIZE)>=8&&config_value(d,cfg,EGL_GREEN_SIZE)>=8&&config_value(d,cfg,EGL_BLUE_SIZE)>=8&&config_value(d,cfg,EGL_ALPHA_SIZE)>=8"
+    },
+    {
+      "id": 29,
+      "expression": "surface!=EGL_NO_SURFACE"
+    },
+    {
+      "id": 30,
+      "expression": "eglQuerySurface(d,surface,EGL_WIDTH,&w)==EGL_TRUE&&eglQuerySurface(d,surface,EGL_HEIGHT,&h)==EGL_TRUE&&w==SIDE&&h==SIDE"
+    },
+    {
+      "id": 31,
+      "expression": "ctx!=EGL_NO_CONTEXT"
+    },
+    {
+      "id": 32,
+      "expression": "eglQueryContext(d,ctx,EGL_CONTEXT_CLIENT_VERSION,&version)==EGL_TRUE&&version==3"
+    },
+    {
+      "id": 33,
+      "expression": "eglMakeCurrent(d,surface,surface,ctx)==EGL_TRUE"
+    },
+    {
+      "id": 34,
+      "expression": "eglGetCurrentContext()==ctx&&eglGetCurrentDisplay()==d&&eglGetCurrentSurface(EGL_DRAW)==surface&&eglGetCurrentSurface(EGL_READ)==surface"
+    },
+    {
+      "id": 35,
+      "expression": "glMajor==3&&versionString!=NULL&&strncmp((constchar*)versionString,\"OpenGLES3.\",12)==0"
+    },
+    {
+      "id": 36,
+      "expression": "get_int(GL_MAX_TEXTURE_SIZE)>=SIDE&&get_int(GL_MAX_ARRAY_TEXTURE_LAYERS)>=LAYERS&&get_int(GL_MAX_TEXTURE_IMAGE_UNITS)>=2&&get_int(GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS)>=2"
+    },
+    {
+      "id": 37,
+      "expression": "textures[0]!=0&&textures[1]!=0&&textures[0]!=textures[1]&&fb[0]!=0"
+    },
+    {
+      "id": 38,
+      "expression": "glIsTexture(source)&&(GLuint)get_int(GL_TEXTURE_BINDING_2D_ARRAY)==source&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_IMMUTABLE_FORMAT)==GL_TRUE&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_IMMUTABLE_LEVELS)==1"
+    },
+    {
+      "id": 39,
+      "expression": "tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MIN_FILTER)==GL_NEAREST&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAG_FILTER)==GL_NEAREST&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_S)==GL_CLAMP_TO_EDGE&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_WRAP_T)==GL_CLAMP_TO_EDGE&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_BASE_LEVEL)==0&&tex_value(GL_TEXTURE_2D_ARRAY,GL_TEXTURE_MAX_LEVEL)==0"
+    },
+    {
+      "id": 40,
+      "expression": "get_int(GL_PIXEL_UNPACK_BUFFER_BINDING)==0&&get_int(GL_UNPACK_ALIGNMENT)==1&&get_int(GL_UNPACK_ROW_LENGTH)==0&&get_int(GL_UNPACK_IMAGE_HEIGHT)==0&&get_int(GL_UNPACK_SKIP_ROWS)==0&&get_int(GL_UNPACK_SKIP_PIXELS)==0&&get_int(GL_UNPACK_SKIP_IMAGES)==0"
+    },
+    {
+      "id": 41,
+      "expression": "glIsTexture(dest)"
+    },
+    {
+      "id": 42,
+      "expression": "program!=0"
+    },
+    {
+      "id": 43,
+      "expression": "linked==GL_TRUE&&glIsProgram(program)"
+    },
+    {
+      "id": 44,
+      "expression": "unit0Location>=0&&unit1Location>=0&&layerLocation>=0&&unit0Location!=unit1Location&&unit0Location!=layerLocation&&unit1Location!=layerLocation"
+    },
+    {
+      "id": 45,
+      "expression": "samplers[0]!=0&&samplers[1]!=0&&samplers[0]!=samplers[1]&&glIsSampler(samplers[0])&&glIsSampler(samplers[1])"
+    },
+    {
+      "id": 46,
+      "expression": "vao!=0"
+    },
+    {
+      "id": 47,
+      "expression": "get_int(GL_SAMPLER_BINDING)==0"
+    },
+    {
+      "id": 48,
+      "expression": "glIsVertexArray(vao)"
+    },
+    {
+      "id": 49,
+      "expression": "images[0][i]==images[5][i]&&images[1][i]==images[6][i]"
+    },
+    {
+      "id": 50,
+      "expression": "images[2][i]==images[4][i]"
+    },
+    {
+      "id": 51,
+      "expression": "a==nearest&&b==linear"
+    },
+    {
+      "id": 52,
+      "expression": "!a"
+    },
+    {
+      "id": 53,
+      "expression": "!a"
+    },
+    {
+      "id": 54,
+      "expression": "!b"
+    },
+    {
+      "id": 55,
+      "expression": "!b"
+    },
+    {
+      "id": 56,
+      "expression": "s.v[F_TOTAL_BYTE_COMPARISONS]==1792&&s.v[F_LAYER_UPLOADS]==2&&s.v[F_UPLOADED_BYTES]==584&&s.v[F_PATCH_UPLOADS]==2&&s.v[F_PATCH_UPLOADED_BYTES]==72&&s.v[F_PATCH_UPDATE_CALLS]==1&&s.v[F_PATCH_RESTORE_CALLS]==1&&s.v[F_PATCH_BOUND_UNIT_CHECKS]==8&&s.v[F_SAMPLER_OBJECTS_CREATED]==2&&s.v[F_SAMPLER_PARAMETER_CHECKS]==16&&s.v[F_SAMPLER_BINDING_CHANGES]==2&&s.v[F_UNIT0_BINDING_CHANGES]==1&&s.v[F_UNIT1_BINDING_CHANGES]==1&&s.v[F_DUAL_UNIT_DRAWS]==7&&s.v[F_UNIT_BINDING_CHECKS]==22&&s.v[F_NEAREST_PATCH_CHANGED_BYTES]==18&&s.v[F_LINEAR_PATCH_CHANGED_BYTES]==32&&s.v[F_PATCH_OUTSIDE_BYTES_IDENTICAL]==206&&s.v[F_OTHER_LAYER_BYTES_IDENTICAL]==256&&s.v[F_RETURN_BYTES_IDENTICAL]==512&&s.v[F_UPDATED_REPEAT_BYTES_IDENTICAL]==256&&s.v[F_SAMPLER_DRAWS]==7&&s.v[F_SAMPLER_READBACKS]==7&&eglGetCurrentContext()==ctx"
+    },
+    {
+      "id": 57,
+      "expression": "(GLuint)get_int(GL_SAMPLER_BINDING)==samplers[u]"
+    },
+    {
+      "id": 58,
+      "expression": "get_int(GL_SAMPLER_BINDING)==0&&get_int(GL_TEXTURE_BINDING_2D_ARRAY)==0&&get_int(GL_TEXTURE_BINDING_2D)==0"
+    },
+    {
+      "id": 59,
+      "expression": "get_int(GL_ACTIVE_TEXTURE)==GL_TEXTURE0&&get_int(GL_DRAW_FRAMEBUFFER_BINDING)==0&&get_int(GL_READ_FRAMEBUFFER_BINDING)==0&&get_int(GL_VERTEX_ARRAY_BINDING)==0&&get_int(GL_CURRENT_PROGRAM)==0"
+    },
+    {
+      "id": 60,
+      "expression": "!glIsFramebuffer(fb[0])&&!glIsTexture(source)&&!glIsTexture(dest)&&!glIsVertexArray(vao)&&!glIsProgram(program)&&!glIsShader(vert)&&!glIsShader(frag)&&!glIsSampler(samplers[0])&&!glIsSampler(samplers[1])"
+    },
+    {
+      "id": 61,
+      "expression": "eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE"
+    },
+    {
+      "id": 62,
+      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE"
+    },
+    {
+      "id": 63,
+      "expression": "eglDestroyContext(d,ctx)==EGL_TRUE"
+    },
+    {
+      "id": 64,
+      "expression": "eglDestroySurface(d,surface)==EGL_TRUE"
+    },
+    {
+      "id": 65,
+      "expression": "eglTerminate(d)==EGL_TRUE"
+    },
+    {
+      "id": 66,
+      "expression": "s.v[F_CALLER_RETAINED]"
+    },
+    {
+      "id": 67,
+      "expression": "s.events==TRACE_SIZE"
+    }
+  ],
+  "nativeCheckpointOffset": 3,
+  "expectedTraceLength": 28,
+  "side": 8,
+  "layers": 2,
+  "levels": 1,
+  "layerPhaseSequence": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      0
+    ]
+  ],
+  "fixedSamplerBindings": [
+    1,
+    2
+  ],
+  "patchBox": [
+    2,
+    2,
+    0,
+    3,
+    3,
+    1
+  ],
+  "patchDelta": [
+    32,
+    48,
+    16,
+    0
+  ],
+  "patchActiveUnits": [
+    1,
+    0
+  ],
+  "coordinateOffsetPixels": 0.25,
+  "uploadedBytes": 584,
+  "patchUploadedBytes": 72,
+  "nearestPatchChangedBytes": 18,
+  "linearPatchChangedBytes": 32,
+  "patchOutsideBytesIdentical": 206,
+  "otherLayerBytesIdentical": 256,
+  "returnBytesIdentical": 512,
+  "updatedRepeatBytesIdentical": 256,
+  "hashes": [
+    399059433,
+    2683551369,
+    3148002553,
+    826195185,
+    3148002553,
+    399059433,
+    2683551369
+  ]
+}
