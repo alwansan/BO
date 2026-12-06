@@ -522,7 +522,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('npcWorld(RoomStoryWire.Ticket expected){\n            NpcReceived value=npcReceived(expected);',tls)
             self.assertIn('return expected!=null&&offerNpcWorld(expected,tick,npcs);',tls)
             self.assertIn('NpcPublication publication=new NpcPublication(story,first,second,System.nanoTime());',tls)
-            npc_selector=tls.split('private NpcPart selectNpcPartLocked(',1)[1].split('private static final class ObjectivePublication',1)[0]
+            npc_selector=tls.split('private NpcPart selectNpcPartLocked(',1)[1].split('static final class ObjectivePublication',1)[0]
+            self.assertIn('p.objective.freshAt(publication.publishedAtNs)&&',tls)
+            objective_writer=tls.split('byte[] objectiveFrame=null;',1)[1].split('}catch(IOException e){owned.stop();}',1)[0]
+            self.assertLess(objective_writer.index('selectedObjective=publication;'),
+                            objective_writer.index('!selectedObjective.freshAt(objectiveClock.getAsLong())'))
+            self.assertLess(objective_writer.index('!selectedObjective.freshAt(objectiveClock.getAsLong())'),
+                            objective_writer.index('RoomWire.write(out,objectiveFrame);'))
+            self.assertIn('if(owned.objective==selectedObjective)',objective_writer)
+            self.assertIn('new Server(ctx,bind,port,host,room,System::nanoTime)',tls)
             self.assertIn('new NpcPart(pending,true)',npc_selector)
             self.assertIn('new NpcPart(latest,false)',npc_selector)
             npc_writer=tls.split('for(int part=0;part<2;part++){',1)[1].split('byte[] objectiveFrame=null;',1)[0]

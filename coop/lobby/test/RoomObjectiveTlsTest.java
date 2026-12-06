@@ -526,6 +526,67 @@ public final class RoomObjectiveTlsTest {
         }
     }
 
+    // No sleep for the 15s deadline: only the host objective lane uses
+    // this test clock. The pinned TLS sockets and receiver clocks are real.
+    private static void queuedObjectiveExpiry(SSLContext hostContext,SSLContext guestContext,
+                                              InetAddress loop)throws Exception{
+        AtomicLong clock=new AtomicLong(100);
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host",
+                "Objective queue",clock::get);
+            RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Guest")){
+            List<RoomTls.Client> guests=java.util.Collections.singletonList(guest);
+            until("objective expiry roster",()->host.snapshot().players.size()==2&&
+                guest.snapshot()!=null&&guest.snapshot().players.size()==2);
+            RoomStoryWire.Ticket ticket=host.prepareStory(0,0,1);
+            prepared(guests,ticket);bind(guests,ticket,27);commit(host,guests,ticket);
+            byte[] value=records(27,9);
+            long ttl=RoomTls.Server.ObjectivePublication.QUEUE_TTL_NS;
+            RoomTls.Server.ObjectivePublication boundary=new RoomTls.Server.ObjectivePublication(
+                ticket,RoomObjectiveChunks.encode(ticket,1,value),100);
+            require(boundary.freshAt(100)&&boundary.freshAt(100+ttl)&&
+                    !boundary.freshAt(101+ttl)&&!boundary.freshAt(99),"queue age boundary");
+            AtomicBoolean advanced=new AtomicBoolean(),expired=new AtomicBoolean();
+            AtomicReference<Throwable> failure=new AtomicReference<>();
+            host.setSafeEventSink(code->{
+                if(FIRST_SENT.equals(code)&&advanced.compareAndSet(false,true))
+                    clock.addAndGet(ttl+1);
+                if("HOST_QUEUED_OBJECTIVE_EXPIRED".equals(code))expired.set(true);
+            });
+            require(host.offerObjectiveSnapshot(ticket,1,value),"queued first objective pair");
+            until("expired objective remainder",()->expired.get());
+            require(advanced.get()&&guest.latestObjectiveSnapshot(ticket)==null&&
+                    host.storyCommitted()&&guest.storyCommitted(),"no expired completion or abort");
+            host.setSafeEventSink(null);
+            require(host.offerObjectiveSnapshot(ticket,2,value),"identical fresh recovery accepted");
+            until("fresh objective recovery",()->allAt(guests,ticket,2));
+            verify(guest.latestObjectiveSnapshot(ticket),ticket,2,27,9);
+
+            // Inside the writer's first-part notification, the old cursor
+            // still belongs to sequence 3. An identical offer must replace it
+            // once its queue budget has expired, not coalesce into that tail.
+            AtomicBoolean replaced=new AtomicBoolean();
+            host.setSafeEventSink(code->{
+                if(FIRST_SENT.equals(code)&&replaced.compareAndSet(false,true)){
+                    try{
+                        clock.addAndGet(ttl+1);
+                        require(host.offerObjectiveSnapshot(ticket,4,value),
+                                "identical expired in-flight publication replaced");
+                    }catch(Throwable problem){failure.compareAndSet(null,problem);}
+                }
+            });
+            require(host.offerObjectiveSnapshot(ticket,3,value),"second queued objective pair");
+            until("replacement of expired identical objective",()->{
+                callbackSucceeded(failure);return replaced.get()&&allAt(guests,ticket,4);
+            });
+            callbackSucceeded(failure);host.setSafeEventSink(null);
+            verify(guest.latestObjectiveSnapshot(ticket),ticket,4,27,9);
+            require(!host.offerObjectiveSnapshot(ticket,3,value)&&host.storyCommitted()&&
+                    guest.storyCommitted()&&guest.isRunning(),"watermark and room retained");
+            System.out.println("HOST_QUEUED_OBJECTIVE_EXPIRY_TLS_PASS expired remainder discarded, identical fresh offer replaces expired cursor, exact boundary, same COMMIT; SYNTHETIC ONLY");
+            passed("objective_queue_expiry_and_identical_recovery");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         require(args.length == 1, "PKCS12 fixture path required");
         Path identity = Paths.get(args[0]);
@@ -536,7 +597,8 @@ public final class RoomObjectiveTlsTest {
         independentIds(hostContext, guestContext, loop);
         missingBinding(hostContext, guestContext, loop);
         controlAndDirection(hostContext, guestContext, loop);
-        require(scenarios == 11, "all planned lifecycle cases executed");
+        queuedObjectiveExpiry(hostContext,guestContext,loop);
+        require(scenarios == 12, "all planned lifecycle cases executed");
         until("room threads closed", () -> Thread.getAllStackTraces().keySet().stream()
                 .noneMatch(t -> t.isAlive() && t.getName().startsWith("bo-room-")));
         System.out.println("OBJECTIVE_REAL_TLS_PASS scenarios=" + scenarios +

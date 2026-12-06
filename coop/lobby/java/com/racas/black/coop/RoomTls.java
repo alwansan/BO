@@ -215,6 +215,9 @@ public final class RoomTls {
         private boolean storyCommitted;
         private int lastWorldSnapshotTick,lastNpcSnapshotTick,lastObjectEventSequence,lastObjectEventTick;
         private long lastObjectiveSequence;
+        // Production uses only the host's monotonic clock. The package-private
+        // start overload permits a deterministic queue-age fixture.
+        private final java.util.function.LongSupplier objectiveClock;
 
         // An unstarted NPC publication is latest-only. Once its first
         // part is selected, its remaining part belongs to that peer until
@@ -262,12 +265,20 @@ public final class RoomTls {
         }
         // One immutable publication may be shared by three peers. Each peer
         // has its own cursor; parts never occupy the eight-entry control FIFO.
-        private static final class ObjectivePublication {
+        static final class ObjectivePublication {
+            // Independent host queue budget, not the receiver assembly or
+            // completion-consumption deadline. No renewal by cursor movement.
+            static final long QUEUE_TTL_NS=TimeUnit.SECONDS.toNanos(15);
             final RoomStoryWire.Ticket ticket;
             final RoomObjectiveChunks.EncodedSnapshot chunks;
+            final long publishedAtNs;
             ObjectivePublication(RoomStoryWire.Ticket ticket,
-                                 RoomObjectiveChunks.EncodedSnapshot chunks){
-                this.ticket=ticket;this.chunks=chunks;
+                                 RoomObjectiveChunks.EncodedSnapshot chunks,long publishedAtNs){
+                this.ticket=ticket;this.chunks=chunks;this.publishedAtNs=publishedAtNs;
+            }
+            boolean freshAt(long atNs){
+                long age=atNs-publishedAtNs;
+                return age>=0&&age<=QUEUE_TTL_NS;
             }
         }
         // Pre-JOIN handshake diagnostics only; never store PINs or peer identities.
@@ -395,8 +406,10 @@ public final class RoomTls {
                    sequence<=lastObjectiveSequence)return false;
                 for(Peer p:peers.values())
                     if(p.dead.get()||p.stopRequested)return false;
-                ObjectivePublication publication=new ObjectivePublication(story,
-                    RoomObjectiveChunks.encode(story,sequence,records));
+                RoomObjectiveChunks.EncodedSnapshot chunks=
+                    RoomObjectiveChunks.encode(story,sequence,records);
+                ObjectivePublication publication=new ObjectivePublication(story,chunks,
+                    objectiveClock.getAsLong());
                 lastObjectiveSequence=sequence;
                 for(Peer p:peers.values()){
                     // An identical periodic source refresh must not restart
@@ -404,6 +417,7 @@ public final class RoomTls {
                     // and cursor for THIS peer; serials may skip. Once its
                     // last part is selected, a later offer refreshes normally.
                     if(p.objective!=null&&p.objective.ticket.same(story)&&
+                       p.objective.freshAt(publication.publishedAtNs)&&
                        p.objective.chunks.sameRecords(publication.chunks))continue;
                     p.objective=publication;p.objectivePart=0;
                 }
@@ -475,7 +489,8 @@ public final class RoomTls {
             volatile Thread writer;
             final AtomicReference<HostWorldPublication> latestWorldFrame=new AtomicReference<>();
             // Writer-owned, at most one coarse expiry notification per socket.
-            boolean reportedExpiredWorld,reportedExpiredNpc,reportedExpiredNpcContinuation;
+            boolean reportedExpiredWorld,reportedExpiredNpc,reportedExpiredNpcContinuation,
+                    reportedExpiredObjective;
             // Both references are guarded by Server.lock: at most one
             // latest unstarted publication and one selected pair remainder.
             NpcPublication latestNpc,npcContinuation;
@@ -504,9 +519,15 @@ public final class RoomTls {
             void stop(){if(dead.compareAndSet(false,true)){closeSocket(socket);Thread t=writer;if(t!=null)t.interrupt();}}
         }
         public static Server start(SSLContext ctx,InetAddress bind,int port,String host,String room)throws IOException{
-            return new Server(ctx,bind,port,host,room);
+            return new Server(ctx,bind,port,host,room,System::nanoTime);
         }
-        private Server(SSLContext ctx,InetAddress bind,int port,String host,String room)throws IOException{
+        static Server start(SSLContext ctx,InetAddress bind,int port,String host,String room,
+                            java.util.function.LongSupplier objectiveClock)throws IOException{
+            return new Server(ctx,bind,port,host,room,objectiveClock);
+        }
+        private Server(SSLContext ctx,InetAddress bind,int port,String host,String room,
+                       java.util.function.LongSupplier objectiveClock)throws IOException{
+            this.objectiveClock=Objects.requireNonNull(objectiveClock);
             this.host=RoomWire.name(host);this.room=RoomWire.name(room);
             if(bind==null||port<0||port>65535)throw new IOException("Invalid listener address");
             listener=(SSLServerSocket)ctx.getServerSocketFactory().createServerSocket();
@@ -830,6 +851,7 @@ public final class RoomTls {
                                 if(selected.firstOfPair)record("NPC_HOST_FIRST_PART_SENT");
                             }
                             byte[] objectiveFrame=null;
+                            ObjectivePublication selectedObjective=null;
                             int selectedPart=-1;
                             synchronized(lock){
                                 ObjectivePublication publication=owned.objective;
@@ -841,6 +863,7 @@ public final class RoomTls {
                                 }else if(owned.outbound.isEmpty()){
                                     // In particular COMMIT must have left the
                                     // FIFO before the first objective is selected.
+                                    selectedObjective=publication;
                                     selectedPart=owned.objectivePart++;
                                     objectiveFrame=RoomWire.frame(RoomWire.OBJECTIVE_CHUNK,
                                         publication.chunks.body(selectedPart));
@@ -851,11 +874,26 @@ public final class RoomTls {
                             }
                             if(owned.stopRequested)break;
                             if(objectiveFrame!=null){
-                                RoomWire.write(out,objectiveFrame);
-                                // Fixed diagnostic only, outside all state locks.
-                                // Observers must return promptly; they run on this
-                                // network worker, never on a game thread.
-                                if(selectedPart==0)record("OBJECTIVE_HOST_FIRST_PART_SENT");
+                                // Selection and framing do not renew the queue
+                                // budget. Never erase a newer offer while dropping
+                                // the remainder of an expired selected publication.
+                                if(!selectedObjective.freshAt(objectiveClock.getAsLong())){
+                                    synchronized(lock){
+                                        if(owned.objective==selectedObjective){
+                                            owned.objective=null;owned.objectivePart=0;
+                                        }
+                                    }
+                                    if(!owned.reportedExpiredObjective){
+                                        owned.reportedExpiredObjective=true;
+                                        record("HOST_QUEUED_OBJECTIVE_EXPIRED");
+                                    }
+                                }else{
+                                    RoomWire.write(out,objectiveFrame);
+                                    // Fixed diagnostic only, outside all state locks.
+                                    // Observers must return promptly; they run on this
+                                    // network worker, never on a game thread.
+                                    if(selectedPart==0)record("OBJECTIVE_HOST_FIRST_PART_SENT");
+                                }
                             }
                         }
                     }catch(IOException e){owned.stop();}
