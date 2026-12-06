@@ -1,3 +1,15 @@
+## Chat Work68 — فصل رصد التحكم السينمائي عن سعة الأجسام على Android، 2026-12-06
+
+على `f6b75504ef0b8f67b0ccd6449fa7c093710159ac` CI 5/5: realTLS47587728082/job145886615571 أثبت GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS؛ preflight47587728028 وAndroid source47587728053 وAndroid platform47587728269 وUDP47587728045. لا إعادة لفحص نطاق الحلقة أو الحركة.
+
+دليل سابق PC Session118: 244/244 scripted_control_ticks وصفر P2-ready على 45227027742، مع وجود مراجع فيزيائية؛ لا دليل سبب Android. [مصدر PC MIT المثبت recomp_manual.c:2252–2291](https://github.com/portingpete/Black-2006-Recomp/blob/b2512fafd3e181e4febfb298f297245b845ef628/src/recomp_manual.c#L2252-L2291) يفصل مصدر controller manager وowner hold وactor scripted/pad controller. Android room_original_host_extra_actor_witness.hpp:29–55 يراقب السعة والإدخال فقط، ولا يرصد هذه الحالة المحلية. لا إعادة تدقيق المخصص.
+
+أضيف رصد P1 قراءة فقط داخل witness الحالي مع حارس المصدر ومهلة 1s الحالية: تحقق عالم running وP1 الأصلي والصفحات المقروءة، عينة مزدوجة مطابقة للowner/manager/source/controller/hold، أحداث 2152–2156 منفصلة (تعذر، owner hold، scripted shape، null source، pad-shaped بلا إثبات إدخال). لا سجلات عناوين/بايتات/قيم حية أو تاريخ كامل للانتقالات؛ كل فئة مرة لكل episode/world/roster مرصود. التطابق لا يثبت atomicity أو عمر الذاكرة أو سبب المقدمة. 2120–2127 وREADY/COMMIT وAI/التحكم والمحرك بلا تغيير.
+
+اختبار C++ الحالي: hold/script/null مستقل ومشترك، pad-shape، تعذر قراءة المصدر، unload، P1 غير مطابق، تغير owner بين القراءتين، ثبات الذاكرة الاصطناعية. marker ORIGINAL_LOCAL_CONTROL_SHAPE_HINTS_PASS متوقع، لم يُشغّل محلياً؛ فحص التجهيز يثبت ربط أسماء السجل. المشغلات بلا تغيير منذ 6e8f985؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. لا تفعيل أجسام؛ الهاتفان NOT_READY. التالي تحقق CI ثم فجوة أصلية مستقلة؛ لا ادعاء أن Android رصد hold/release فعلياً أو إعادة fixture بلا دليل جديد.
+
+---
+
 ## Chat Work68 — نطاق الحلقة الأصلية لقراءتي العالم native، 2026-12-06
 
 على `6fb6089acd1313352dd303a2fa5371d156ff986d` اكتملت CI 4/4: realTLS47586848782/job145883762625 أثبت THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS وFOUR_ORIGINAL_STAGE_REAL_TLS_PASS؛ preflight47586848823 وAndroid platform47586848824 وUDP47586848845 ناجحة. لا إعادة لاختبار الحركة.

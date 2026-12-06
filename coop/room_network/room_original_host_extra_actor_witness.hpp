@@ -14,18 +14,33 @@ inline void ObserveOriginalHostExtraActorGate(uint32_t episode,uint32_t world,
  uint32_t localOriginalPlayer,uint8_t authenticatedMask,
  uint32_t signedHostSceneEpoch,bool verifiedOriginalSource)noexcept{
  static uint32_t lastEpisode=0,lastWorld=0;
- static uint8_t lastMask=0,reported=0;
+ static uint8_t lastMask=0,reported=0,reportedControl=0;
  static uint64_t lastAt=0;
  if(!episode||!world||!verifiedOriginalSource||!authenticatedMask){
-  lastEpisode=lastWorld=0;lastMask=reported=0;lastAt=0;return;
+  lastEpisode=lastWorld=0;lastMask=reported=reportedControl=0;lastAt=0;return;
  }
  if(episode!=lastEpisode||world!=lastWorld||authenticatedMask!=lastMask){
   lastEpisode=episode;lastWorld=world;lastMask=authenticatedMask;
-  reported=0;lastAt=0;
+  reported=reportedControl=0;lastAt=0;
  }
  const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
  if(lastAt&&now>=lastAt&&now-lastAt<1000u)return;
  lastAt=now;
+ // Independent coarse events under the existing source gate and throttle.
+ // Never override scripted input or change extra-actor gate eligibility.
+ struct ControlMemory {
+  bool Contains(uint32_t p,uint32_t n)const noexcept{return OriginalGuestSpanCommitted(p,n);}
+  uint32_t Read32(uint32_t p)const noexcept{return kernel::R32(p);}
+  uint8_t Read8(uint32_t p)const noexcept{return kernel::G<uint8_t>(p);}
+ };
+ const uint8_t control=ReadOriginalLocalControlHints(ControlMemory{},world,localOriginalPlayer);
+ for(unsigned i=0;i<5u;++i){
+  const uint8_t bit=static_cast<uint8_t>(1u<<i);
+  if((control&bit)&&!(reportedControl&bit)){
+   reportedControl=static_cast<uint8_t>(reportedControl|bit);
+   SendSafeWorldCodeToAndroid(static_cast<int>(2152u+i));
+  }
+ }
  OriginalHostExtraActorPreconditions inputs{};
  inputs.originalEpisode=episode;inputs.originalWorld=world;
  inputs.sourceMatched=verifiedOriginalSource;

@@ -2,7 +2,62 @@
 #include "room_original_host_extra_actor_contract.hpp"
 #include <cassert>
 #include <iostream>
+#include <map>
+namespace {
+struct ControlMemory {
+ static constexpr uint32_t world=0x100000u,player=world+0x30u,
+     owner=0x200000u,manager=0x210000u,source=0x220000u;
+ std::map<uint32_t,uint32_t> values{
+  {0x2D45D4u,world},{0x2D12B8u,owner},
+  {world+0x5AE0u,0x1Cu},{world+0x5AE4u,0x1Du},
+  {player,0x28CFE0u},{player+0xC4u,2u},
+  {world+0x354u,manager},{owner+0x821u,0u},
+  {player+0x324u,player+0x4F0u},{manager+0xA8u,source}};
+ uint32_t unreadable=0;
+ bool drift=false;
+ mutable unsigned ownerReads=0;
+ bool Contains(uint32_t p,uint32_t n)const noexcept{
+  return p>=0x10000u&&uint64_t(p)+n<=0x300000u&&p!=unreadable;
+ }
+ uint32_t Read32(uint32_t p)const noexcept{
+  if(p==0x2D12B8u&&drift&&++ownerReads==2u)return owner+0x4000u;
+  const auto it=values.find(p);return it==values.end()?0u:it->second;
+ }
+ uint8_t Read8(uint32_t p)const noexcept{return static_cast<uint8_t>(Read32(p));}
+};
+void localControlHints(){
+ using namespace blackcoop;
+ ControlMemory m;
+ auto read=[&]{return ReadOriginalLocalControlHints(m,m.world,m.player);};
+ assert(read()==ControlPadShaped);
+ m.values[m.owner+0x821u]=1;
+ assert(read()==ControlOwnerHeld);
+ m.values[m.player+0x324u]=m.player+0x800u;
+ assert(read()==(ControlOwnerHeld|ControlScripted));
+ m.values[m.manager+0xA8u]=0;
+ assert(read()==(ControlOwnerHeld|ControlScripted|ControlNoSource));
+ m.values[m.owner+0x821u]=0;
+ assert(read()==(ControlScripted|ControlNoSource));
+ m.values[m.player+0x324u]=m.player+0x4F0u;
+ assert(read()==ControlNoSource);
+ m.values[m.manager+0xA8u]=m.source;
+ m.values[m.player+0x324u]=0;
+ assert(read()==ControlUnavailable);
+ m.values[m.player+0x324u]=m.player+0x4F0u;
+ m.unreadable=m.source;assert(read()==ControlUnavailable);
+ m.unreadable=0;
+ m.values[m.world+0x5AE4u]=0x1Eu;assert(read()==ControlUnavailable);
+ m.values[m.world+0x5AE4u]=0x1Du;
+ assert(ReadOriginalLocalControlHints(m,m.world,m.player+4u)==ControlUnavailable);
+ m.drift=true;assert(read()==ControlUnavailable);
+ m.drift=false;
+ const auto before=m.values;
+ assert(read()==ControlPadShaped&&m.values==before);
+ std::cout<<"ORIGINAL_LOCAL_CONTROL_SHAPE_HINTS_PASS: independent hold/script/no-source/pad shape; read-only synthetic source"<<std::endl;
+}
+}
 int main(){
+ localControlHints();
  using namespace blackcoop;
  OriginalHostExtraActorPreconditions s{};
  assert(s.coarseStatus()==2120);

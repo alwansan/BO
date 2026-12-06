@@ -1,4 +1,25 @@
 {
+  "work68ChatLocalControlShapeHints": {
+    "date": "2026-12-06",
+    "base": "f6b75504ef0b8f67b0ccd6449fa7c093710159ac",
+    "previousValidation": {
+      "all": "success",
+      "realTls": 47587728082,
+      "realTlsJob": 145886615571,
+      "preflight": 47587728028,
+      "androidSource": 47587728053,
+      "androidPlatform": 47587728269,
+      "udp": 47587728045,
+      "marker": "GUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS"
+    },
+    "finding": "Earlier PC evidence had 244/244 scripted-control ticks with zero P2-ready. PC pinned MIT recomp_manual.c:2252-2291 distinguishes controller manager source, owner hold, actor scripted/pad controller; existing Android extra-actor capacity diagnostic lacks these observations. Not proven causal for Android or a new native ABI.",
+    "change": "Read-only local P1 control-shape observer in existing original host extra-actor witness, under its existing source gate and 1s throttle. Validate current running world and local P1 shape, readable owner/manager/input and identical double sample. Independent coarse events for unavailable, owner hold, scripted controller shape, null source, and pad shape without input proof; no pointers, raw state, or player values logged. Once per observed episode/world/roster per category; no timestamps of all transitions. Unchanged 2120-2127 gate, no input/engine writes/AI/actor creation. No allocator re-audit.",
+    "test": "Existing synthetic C++ host gate test adds hold/script/null independently and combined, pad-shaped, unreadable source, unload, wrong local actor, root drift, unchanged bytes. Expected ORIGINAL_LOCAL_CONTROL_SHAPE_HINTS_PASS. Staging verifies fixed Java marker mapping; not run locally.",
+    "workflowAudit": "No workflow changes since 6e8f985; normal push CI only, no private dispatch.",
+    "sharedGameplayVerified": false,
+    "privateRuntimeDispatched": false,
+    "next": "Verify CI and marker; no claim Android observed hold or release until an authorized original runtime reports these categories. Continue independent original body/world evidence, not another hold fixture."
+  },
   "work68ChatNativeCanonicalEpisodeScope": {
     "date": "2026-12-06",
     "base": "6fb6089acd1313352dd303a2fa5371d156ff986d",

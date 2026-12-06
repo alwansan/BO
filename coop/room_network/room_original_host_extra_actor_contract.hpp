@@ -6,8 +6,54 @@
 #include "room_original_bot_pool_contract.hpp"
 #include "room_original_ai_target_contract.hpp"
 #include "room_original_host_physics_proxy_contract.hpp"
+#include "room_original_running_scene_source_gate.hpp"
 #include <cstdint>
 namespace blackcoop {
+// Read-only local P1 control-shape diagnostics. Pinned MIT PC reference
+// b2512fafd3e181e4febfb298f297245b845ef628, recomp_manual.c:2252-2291.
+// Shapes only: no proof of input execution or permission to create P2.
+enum OriginalLocalControlHint : uint8_t {
+ ControlUnavailable=1u, ControlOwnerHeld=2u, ControlScripted=4u,
+ ControlNoSource=8u, ControlPadShaped=16u
+};
+template<class Memory>
+uint8_t ReadOriginalLocalControlHints(const Memory& m,uint32_t world,
+                                      uint32_t player)noexcept{
+ struct Sample {
+  uint32_t owner=0,manager=0,controller=0,source=0;
+  uint8_t hold=0;
+  bool operator==(const Sample&)const noexcept=default;
+ };
+ auto span=[&](uint32_t at,uint32_t n){
+  return at>=0x10000u&&uint64_t(at)+n<=0x100000000ull&&m.Contains(at,n);
+ };
+ auto read=[&](Sample& a){
+  if(!span(0x2D45D4u,4u)||!span(0x2D12B8u,4u)||
+     (world&3u)||!span(world,0x5CC0u)||player!=world+0x30u||
+     m.Read32(0x2D45D4u)!=world||
+     !IsOriginalWorldRunning(m.Read32(world+0x5AE0u),m.Read32(world+0x5AE4u))||
+     m.Read32(player)!=0x28CFE0u||m.Read32(player+0xC4u)!=2u)return false;
+  a.owner=m.Read32(0x2D12B8u);
+  a.manager=m.Read32(world+0x354u);
+  if((a.owner&3u)||(a.manager&3u)||
+     !span(a.owner,0x16C0u)||!span(a.manager,0xB0u))return false;
+  a.hold=m.Read8(a.owner+0x821u);
+  a.controller=m.Read32(player+0x324u);
+  a.source=m.Read32(a.manager+0xA8u);
+  return !a.source||(!(a.source&3u)&&span(a.source,0x40u));
+ };
+ Sample first{},again{};
+ if(!read(first)||!read(again)||first!=again)return ControlUnavailable;
+ uint8_t hints=0;
+ if(first.hold)hints|=ControlOwnerHeld;
+ if(first.controller==player+0x800u)hints|=ControlScripted;
+ else if(first.controller!=player+0x4F0u)hints|=ControlUnavailable;
+ if(!first.source)hints|=ControlNoSource;
+ if(!first.hold&&first.source&&first.controller==player+0x4F0u)
+  hints|=ControlPadShaped;
+ return hints;
+}
+
 struct OriginalHostExtraActorPreconditions {
  uint32_t originalEpisode=0,originalWorld=0;
  uint32_t signedStoryEpoch=0,inputEpoch=0;
