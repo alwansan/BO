@@ -857,8 +857,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             stream=(root/'src/coop/room_original_streaming_stage_witness.hpp').read_text(encoding='utf-8')
             stream_guard=(root/'src/coop/room_original_streaming_stage_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('g_originalStageFileOpen.ActiveEpisode()',stream)
-            self.assertIn('kernel::G<uint8_t>(game+0x2020C)',stream)
-            self.assertIn('kernel::G<uint8_t>(game+0x2020E)',stream)
+            self.assertLess(stream.index('OriginalGuestSpanCommitted(game+0x2020Cu,3u)'),
+                            stream.index('const uint32_t level=readable?kernel::G<uint8_t>(game+0x2020Cu):UINT32_MAX;'))
+            self.assertLess(stream.index('OriginalGuestSpanCommitted(game+0x2020Cu,3u)'),
+                            stream.index('const uint32_t stage=readable?kernel::G<uint8_t>(game+0x2020Eu):UINT32_MAX;'))
             self.assertIn('EncodeOriginalStreamingStageHint(',eye)
             self.assertIn('corePhase.Observe(coreEpisode,world',eye)
             self.assertIn('g_originalStageFileOpen.ResourcePairForEpisode(coreEpisode)',eye)
