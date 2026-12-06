@@ -338,6 +338,41 @@ public final class RoomStoryTlsTest {
         }
         System.out.println("ORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS stale token and null refused before queue, current token commits; synthetic only");
     }
+    // Deliberately reuse the numeric scene tuple through the transport
+    // fixture, not the production original-stage epoch allocator.
+    private static void originalHostReadyAdmission(SSLContext hostContext,SSLContext guestContext,
+                                                   InetAddress loop)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Host READY scope");
+            RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Guest")){
+            RoomStoryWire.Ticket old=host.prepareStory(0,1,41);
+            until(()->old.same(guest.storyTicket()));
+            ok(host.cancelStory());
+            until(()->guest.storyTicket()==null);
+            RoomStoryWire.Ticket current=host.prepareStory(0,1,41);
+            until(()->current.same(guest.storyTicket()));
+            ok(!old.same(current)&&old.rosterRevision==current.rosterRevision);
+            java.util.concurrent.atomic.AtomicInteger ready=new java.util.concurrent.atomic.AtomicInteger();
+            host.setSafeEventSink(code->{if("STORY_HOST_SCENE_READY".equals(code))ready.incrementAndGet();});
+            // Let the guest become READY first. A stale host confirmation
+            // would now cause the wrong story to COMMIT immediately.
+            ok(guest.acknowledgeOriginalSceneLoaded(current,0,1,41));
+            until(()->{
+                RoomTls.StoryProgress progress=host.storyProgress();
+                return current.same(progress.ticket)&&(progress.readyMask&2)!=0;
+            });
+            ok(!host.hostOriginalSceneLoaded(old,0,1,41));
+            ok(!host.hostOriginalSceneLoaded(null,0,1,41));
+            ok(!host.hostOriginalSceneLoaded(current,0,0,41));
+            ok(ready.get()==0&&!host.hostLocalStageReady(current)&&!host.storyCommitted()&&
+               !guest.storyCommitted()&&current.same(host.storyTicket()));
+            ok(host.hostOriginalSceneLoaded(current,0,1,41));
+            until(()->host.storyCommitted()&&guest.storyCommitted());
+            ok(!host.hostOriginalSceneLoaded(current,0,1,41));
+            ok(ready.get()==1&&host.hostLocalStageReady(current)&&
+               current.same(host.storyTicket())&&current.same(guest.storyTicket()));
+        }
+        System.out.println("ORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS stale token/null/wrong stage cannot commit guest-ready replacement; exact host attestation commits once; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
         var identity=Paths.get(args[0]);
         SSLContext hostContext=TlsRoomTest.host(identity);
@@ -349,6 +384,7 @@ public final class RoomStoryTlsTest {
         firstStageRosterAdmission(hostContext,guestContext,loop);
         committedMissionAdmission(hostContext,guestContext,loop);
         originalReadyAdmission(hostContext,guestContext,loop);
+        originalHostReadyAdmission(hostContext,guestContext,loop);
         delayedStoryIngress(hostContext,guestContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Campaign");
             RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Remote human")){

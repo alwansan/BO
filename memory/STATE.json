@@ -1,4 +1,25 @@
 {
+  "work68ChatOriginalHostReadyExactAdmission": {
+    "date": "2026-12-06",
+    "base": "d0ac0d678d13231cfc737437ca4d38597f2b4b6d",
+    "validation": {
+      "success": 4,
+      "tls": 47692417643,
+      "tlsJob": 146217684189,
+      "preflight": 47692417762,
+      "androidPlatform": 47692417623,
+      "udp": 47692417727,
+      "markers": [
+        "HOST_PEER_LOCAL_WORLD_QUEUE_EXPIRY_TLS_PASS",
+        "WORLD_TLS_FANOUT_PASS",
+        "HOST_WORLD_CONTROL_SELECTION_PASS"
+      ]
+    },
+    "change": "Original host running-scene attestor captured a full signed ticket but hostSceneLoaded only accepted numeric mission/stage/epoch. Preserve expected ticket to server lock and reject old/null before host ready bit or maybeCommit; existing raw method remains for transport fixtures and legacy adapter. Existing post-call hostLocalStageReady exact check stays. No changed epoch policy, wire, local original scene attestations or game engine writes; no live replacement race measured.",
+    "test": "ORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS expected. Real loopback TLS with same numeric tuple and replacement token intentionally via raw transport fixture; guest READY first, old/null/wrong stage rejected without local READY or COMMIT, exact current admits and commits once. Source staging checks original adapter and exact before mutation. Not a reproduced live engine race. Not executed locally.",
+    "next": "Verify ordinary CI and marker before next independent product step. No private path/assets/keys or emulator branch. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostPeerWorldQueueExpiryFixture": {
     "date": "2026-12-06",
     "base": "228da08cac8dcc3aca6c467499094de78f5dbd09",

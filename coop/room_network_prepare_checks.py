@@ -830,7 +830,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             ready_admission=tls.split('private boolean queueSceneLoaded(',1)[1].split('private void sendReadyFromNetworkWorker(',1)[0]
             self.assertIn('synchronized(lifecycle){',ready_admission)
             self.assertLess(ready_admission.index('(expected!=null&&!ticket.same(expected))'),ready_admission.index('readyWriter.execute('))
-            self.assertIn('host.hostSceneLoaded(level,stage,ticket.sceneEpoch)',staging)
+            self.assertIn('host.hostOriginalSceneLoaded(ticket,level,stage,ticket.sceneEpoch)',staging)
+            self.assertNotIn('host.hostSceneLoaded(level,stage,ticket.sceneEpoch)',staging)
+            self.assertIn('return expected!=null&&markHostSceneLoaded(expected,mission,stage,epoch);',tls)
+            host_ready_admission=tls.split('private boolean markHostSceneLoaded(',1)[1].split('private boolean maybeCommitStoryLocked(',1)[0]
+            self.assertIn('synchronized(lock){',host_ready_admission)
+            self.assertLess(host_ready_admission.index('(expected!=null&&!story.same(expected))'),host_ready_admission.index('storyReadyMask|=1;'))
             gate=(root/'src/coop/room_original_guest_launch_match_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('class OriginalGuestLaunchMatchGate final',gate)
             self.assertIn('samples_>=30&&!signaled_',gate)

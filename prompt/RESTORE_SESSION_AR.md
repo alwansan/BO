@@ -1,3 +1,13 @@
+## Chat Work68 — تثبيت READY المضيف على هوية تذكرته الأصلية، 2026-12-06
+
+على `d0ac0d678d13231cfc737437ca4d38597f2b4b6d` CI 4/4: TLS47692417643/job146217684189 أثبت HOST_PEER_LOCAL_WORLD_QUEUE_EXPIRY_TLS_PASS وWORLD_TLS_FANOUT_PASS وHOST_WORLD_CONTROL_SELECTION_PASS؛ preflight47692417762 وAndroid platform47692417623 وUDP47692417727 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة عن READY الضيف: RoomSession.attestOriginalRunningSceneFromGameThread يلتقط exact ticket ثم RoomTls.Server.hostSceneLoaded يقبل فقط mission/stage/epoch قبل storyReadyMask|=1. الفحص اللاحق hostLocalStageReady لا يستطيع سحب READY خاطئ قد ثبت على replacement بنفس الأرقام. لا سباق هاتف مقاس؛ epoch المنتج المعتاد متزايد، الاختبار يعيد الرقم عمدًا عبر واجهة النقل الخام. أضيف hostOriginalSceneLoaded(expected,...) مع null refusal ومقارنة full ticket تحت Server.lock قبل READY/COMMIT؛ المستدعي الأصلي فقط يمرر captured ticket، raw adapter وhostLocalStageReady والفحوص المصدرية والguest READY/wire/epoch كما كانت. لا تفعيل loader أو actor/AI/save أو زيادة صلاحية.
+
+RoomStoryTlsTest: TLS فعلي، ABORT ثم replacement token بنفس 0/1/41، guest READY أولًا؛ رفض old/null/wrong stage دون READY أو COMMIT، exact current يقبل مرة واحدة ويؤكد للضيف. ORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS متوقعة، staging يثبت exact check قبل bit. لم يُشغّل محليًا؛ لا إثبات سباق محرك أو لعب هاتفين. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تصحيح بيانات اختبار انتهاء نشر العالم لدى ضيف متأخر، 2026-12-06
 
 على `228da08cac8dcc3aca6c467499094de78f5dbd09` CI 3/5: Android source47691459298 وAndroid platform47691459055 وUDP47691459012 ناجحة. TLS47691459037/job146214668843 فشل RoomWorldSnapshotTlsTest.java:68 عند held.await. preflight47691459069/job146214668250 فشل OBJECTIVE_TLS_CHECK_FAIL بعد نجاح objective real/session وSTORY_TLS_PASS؛ الاختبار التالي في check_objective_tls.py هو RoomWorldSnapshotTlsTest، لكن stderr الداخلي غير متاح والأثر غير مرفوع، فلا نجزم بتطابق الاستثناء. لا إعادة للرأس الفاشل.

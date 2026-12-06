@@ -397,7 +397,7 @@ public final class RoomSession implements AutoCloseable {
                         return 0;
                     // The return boolean is COMMIT, not whether the host
                     // source-scene-ready bit was installed successfully.
-                    host.hostSceneLoaded(level,stage,ticket.sceneEpoch);
+                    host.hostOriginalSceneLoaded(ticket,level,stage,ticket.sceneEpoch);
                     if(!host.hostLocalStageReady(ticket))return 0;
                     originalRunningReadyTicket=ticket;
                     originalRunningReadyEpisode=episode;

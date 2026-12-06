@@ -626,8 +626,20 @@ public final class RoomTls {
         }
         /** Engine callback only, AFTER local host stage is actually loaded. */
         public boolean hostSceneLoaded(int mission,int stage,int epoch)throws IOException{
+            return markHostSceneLoaded(null,mission,stage,epoch);
+        }
+        // The original attestor has already captured a signed ticket.
+        // Do not let its READY bit migrate to a replacement token, even
+        // if mission/stage/epoch and roster numbers happen to match.
+        boolean hostOriginalSceneLoaded(RoomStoryWire.Ticket expected,
+                                        int mission,int stage,int epoch)throws IOException{
+            return expected!=null&&markHostSceneLoaded(expected,mission,stage,epoch);
+        }
+        private boolean markHostSceneLoaded(RoomStoryWire.Ticket expected,
+                                            int mission,int stage,int epoch)throws IOException{
             synchronized(lock){
                 if(closed||story==null||storyCommitted||
+                   (expected!=null&&!story.same(expected))||
                    mission!=story.mission||stage!=story.stage||epoch!=story.sceneEpoch||
                    (storyReadyMask&1)!=0||revision!=story.rosterRevision)return false;
                 storyReadyMask|=1;
