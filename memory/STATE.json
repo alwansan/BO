@@ -1,4 +1,24 @@
 {
+  "work68ChatNameTextureOriginalLifetime": {
+    "date": "2026-12-06",
+    "base": "66750ff24db55844357c4038f1f8a650b635f96b",
+    "validation": {
+      "success": 6,
+      "warp": 47611388311,
+      "job": 145961634270,
+      "marker": "MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS",
+      "preflight": 47611388319,
+      "androidSource": 47611388320,
+      "parallel": 47611388281,
+      "engine": 47611388304,
+      "udp": 47611388294
+    },
+    "source": "Android reference f3754d6 src/d3d/d3d8.cpp:302–307 EnsureBackend constructs once; :324–355 CreateDevice under g_lock creates buffers then backend before target-state setup; :562–592 Swap under g_lock calls actual Present before pacing; :594–604 Clear/Copy and :1017–1027 Draw after creation. native/vulkan.cpp:1202–1215 Init does not call EnsureTarget; address-keyed target binding only later. Source order, not proof of actual Android runtime.",
+    "change": "Stage lifetime adapter and exact anchored EnsureBackend/Swap hooks. Reserve 3 bounded slots once after successful init and threaded wrapper, no retry/late reserve, same backend/owner. Actual Present notification only marks pending; defer queue confirmation until next name Acquire before any use, coalesce multiple presents, no per-Swap extra wait. Failed confirmation rejects label. No live name draws yet. Existing original initialization/log/pacing paths retained.",
+    "test": "Synthetic lifecycle fixture checks init-only reserve, no repeated waits, failed confirm rejection, same/foreign backend and thread, disabled failure path; source fixture checks hook ordering and count. Expected MOD_NAME_TEXTURE_LIFETIME_PASS. No local execution; new CI unverified.",
+    "next": "Verify source/Android CI then qualify bounded name vertex submit and integrate only completed-body names, with full live scope and camera recheck. Not an Android rendering or gameplay proof; no private path/assets/keys/lab. NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNameTexturePresentSlots": {
     "date": "2026-12-06",
     "base": "c31242514e066e8c2463df8b17bc99313b44c8d2",

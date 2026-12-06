@@ -1,3 +1,13 @@
+## Chat Work68 — موضع حجز texture وإشعار Present الأصلي، 2026-12-06
+
+على `66750ff24db55844357c4038f1f8a650b635f96b` CI 6/6: WARP47611388311/job145961634270 أثبت MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS (same-address new mask وindependent peer وpartial جميعها مطابقة)، preflight47611388319 وAndroid source47611388320 وparallel47611388281 وharness47611388304 وUDP47611388294 ناجحة. لا إعادة يدوية.
+
+Android f3754d6 src/d3d/d3d8.cpp:302–307/324–355 ينشئ backend مرة بعد buffers تحت g_lock قبل Clear/Draw/Copy/Present؛ Swap:562–592 يقدم Present الحقيقي تحت القفل قبل pacing. native/vulkan.cpp:1202–1215 Init لا يستدعي EnsureTarget. أضيف room_mod_name_texture_lifetime.hpp وربط التحضير exact anchors: حجز ثلاث خانات مرة بعد Init الناجح وthreaded wrapper؛ لا late retry؛ إشعار بعد Present فقط دون انتظار في Swap، تأجيل تأكيد الطابور حتى أول Acquire قبل أي استعمال؛ دمج presents، رفض failed fence أو owner/backend مختلف. لا رسم أسماء إنتاجيًا بعد. اختبار اصطناعي MOD_NAME_TEXTURE_LIFETIME_PASS وترتيب anchors؛ غير مشغّل محليًا. حجز الذاكرة في Android مصدر فقط لا قبول حي.
+
+التالي تحقق CI وتأهيل vertex submit محدود ثم رسم الاسم للأجسام المكتملة فقط مع recheck camera/ticket/peer/name. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — ثلاث خانات texture واختبار إعادة الاستخدام بعد Present، 2026-12-06
 
 على `c31242514e066e8c2463df8b17bc99313b44c8d2` CI 5/5: preflight47610583587/job145959092196 أثبت MOD_NAME_MASK_JNI_SCOPE_PASS وMOD_HUMAN_NATIVE_BRIDGE_PASS؛ Android source47610583579 وharness47610583571 وparallel47610583608 وUDP47610583798 ناجحة. لا إعادة يدوية.

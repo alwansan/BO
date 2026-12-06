@@ -366,7 +366,7 @@ jobs:
           void* SDL_GetAndroidJNIEnv();
           void* SDL_GetAndroidActivity();
           EOF
-          for source in test_room_mod_human_presentation test_room_mod_human_render_bridge; do
+          for source in test_room_mod_human_presentation test_room_mod_human_render_bridge test_room_mod_name_texture_lifetime; do
             g++ -std=c++20 -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer \
               -I android-sdk/runtime -I bo/coop/room_network -I "$RUNNER_TEMP/mod-human-headers" \
               -I "$JAVA_HOME/include" -I "$JAVA_HOME/include/linux" \

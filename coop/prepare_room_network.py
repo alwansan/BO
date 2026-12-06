@@ -448,7 +448,7 @@ def prepare(root: pathlib.Path):
         content = (HERE / source).read_text(encoding='utf-8')
         pending[destination] = content
 
-    for mod_header in ('room_mod_human_presentation.hpp','room_mod_human_presentation_witness.hpp','room_mod_placeholder_draw.hpp','room_mod_placeholder_submit.hpp','room_mod_placeholder_upload_kernel.hpp','room_mod_name_texture.hpp','room_mod_name_mask_witness.hpp','room_mod_name_texture_slots.hpp'):
+    for mod_header in ('room_mod_human_presentation.hpp','room_mod_human_presentation_witness.hpp','room_mod_placeholder_draw.hpp','room_mod_placeholder_submit.hpp','room_mod_placeholder_upload_kernel.hpp','room_mod_name_texture.hpp','room_mod_name_mask_witness.hpp','room_mod_name_texture_slots.hpp','room_mod_name_texture_lifetime.hpp'):
         pending['src/coop/'+mod_header]=(HERE/'room_network'/mod_header).read_text(encoding='utf-8')
     pending['src/coop/room_net_ui.hpp'] = (HERE / 'room_network/room_net_ui.hpp').read_text(encoding='utf-8')
     for camera_header in ('room_original_world_camera_frame.hpp', 'room_original_world_camera_witness.hpp'):
@@ -847,8 +847,23 @@ X86_FUNC(sub_001EBD60) {
     backend_once='void EnsureBackend(uint32_t w, uint32_t h) {\n    if (g_backend) return;\n    g_backend = gpu::CreateBackend();\n    if (!g_backend->Init(w, h)) LOGE("d3d: renderer init failed");\n    if (kRenderThread) g_backend = gpu::CreateThreadedBackend(std::move(g_backend));\n}'
     if shader.count(backend_once)!=1 or 'g_backend.reset(' in shader:
         raise ValueError('Pinned process-lifetime backend changed; mod upload lifetime unproven')
+    # Reserve mod-owned texture addresses before original rendering has
+    # populated address-keyed targets. Failed Init stays on the original
+    # logging/wrapping path; never lazily reserve after rendering starts.
+    shader=once(shader,backend_once,'''void EnsureBackend(uint32_t w, uint32_t h) {
+    if (g_backend) return;
+    g_backend = gpu::CreateBackend();
+    const bool initialized = g_backend->Init(w, h);
+    if (!initialized) LOGE("d3d: renderer init failed");
+    if (kRenderThread) g_backend = gpu::CreateThreadedBackend(std::move(g_backend));
+    if (initialized && g_backend)
+        blackcoop::OriginalModNameTextures().ReserveAtBackendInit(*g_backend);
+}''',d3d)
+    shader=once(shader,'        g_backend->Present(SurfaceOf(g_buffers[1]));',
+        '''        g_backend->Present(SurfaceOf(g_buffers[1]));
+        blackcoop::OriginalModNameTextures().ObserveSubmittedPresent(*g_backend);''',d3d)
     shader=once(shader,'#include "gpu/vertex.h"',
-                '#include "gpu/vertex.h"\n#include "coop/gpu_decl_witness.hpp"',d3d)
+                '#include "gpu/vertex.h"\n#include "coop/gpu_decl_witness.hpp"\n#include "coop/room_mod_name_texture_lifetime.hpp"',d3d)
     shader=once(shader,'    gpu::ParseDeclaration(*vs);',
                  '    gpu::ParseDeclaration(*vs);\n    blackcoop::ObserveOriginalGpuDecl(*vs); // fixed event categories only',d3d)
     # Original D3D8 draw is a stronger witness than shader *creation*:
