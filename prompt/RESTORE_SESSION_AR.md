@@ -1,3 +1,13 @@
+## Chat Work68 — مصدر صورة نص اسم اللاعب من Android، 2026-12-06
+
+على `8e67b0423fb2b53562ec70cdda47c8252b9e5fe5` CI 4/4: TLS47605708451/job145943695422 أثبت FOUR_VIEW_ROSTER_LABEL_UTF8_PASS؛ preflight47605708443/job145943695186 أثبت MOD_HUMAN_ROSTER_LABEL_DECODE_PASS وMOD_HUMAN_ROSTER_LABEL_JNI_PASS؛ Android TLS47605708465 وUDP47605708446 ناجحة. لا إعادة يدوية.
+
+المسار الحالي room_mod_human_render_bridge.inc:58 يرسل المجسم فقط، upload ثابت576 byte؛ لا مصدر خط/texture مؤهل. أضيف RoomNameRaster إلى التجهيز الفعلي: Android StaticLayout وCanvas مع تشكيل/اتجاه فقرة كامل FIRSTSTRONG_LTR، UTF-8 canonical عبر RoomWire.name، سطر واحد؛ u16be width/height ثم alpha row-major بحد768x64؛ يرفض الحبر على الحد الخارجي أو الفارغ والمدخل غير الصالح. اختيار حجم22px وهوامش8px أولي؛ لا أصل خط إضافي أو اسم في السجل أو ملف أو cache أو استدعاء في الإطار. اختبار Android29 للأسماء العربية ومزيج أرقام و32 ASCII وقناع مستقل ورفض UTF-8/NFC/control؛ stage fixture يثبت النسخ. ROOM_NAME_RASTER_ANDROID_PASS مطلوب؛ لم يُشغّل محليًا، لا إثبات شكل كل glyph أو رسم في عالم BLACK.
+
+التالي تحقق CI ثم تأهيل texture/quad وcache محدودة مربوطة بتذكرة الجسم والعمق والكاميرا؛ لا تجعل فشل النص يخفي الجسم أو يغير الهوية. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — إصلاح تجميع مصدر أسماء اللاعبين، 2026-12-06
 
 الرأس `0030c7ce9a7f93d9a707cfc9af12a07be9ee45a9` تحقق حيًا: 4/7 ناجحة (WARP 47604357344، UDP 47604357299، parallel 47604357292، Android source 47604357332). Real TLS 47604357431/job145939479018 وAndroid Keystore 47604357362/job145939479006 فشلا عند RoomSession.java:833 بسبب IOException غير معالج من host.snapshot(). Source preflight 47604357379/job145939478939 توقف عند OBJECTIVE_TLS_CHECK_FAIL قبل فحوص JNI/decode الجديدة؛ لا ندّعي تحقق العلامات. لا إعادة يدوية لأي تشغيل.

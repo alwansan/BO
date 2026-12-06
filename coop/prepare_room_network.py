@@ -435,6 +435,7 @@ def prepare(root: pathlib.Path):
         'RoomPresence.java': 'lobby/java/com/racas/black/coop/RoomPresence.java',
         'RoomIdentity.java': 'lobby/android/com/racas/black/coop/RoomIdentity.java',
         'RoomAppRooms.java': 'lobby/android/com/racas/black/coop/RoomAppRooms.java',
+        'RoomNameRaster.java': 'lobby/android/com/racas/black/coop/RoomNameRaster.java',
         'RoomOverlay.java': 'lobby/android/com/racas/black/coop/RoomOverlay.java',
         'RoomDiagnostics.java': 'lobby/android/com/racas/black/coop/RoomDiagnostics.java',
     }

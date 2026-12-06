@@ -1,4 +1,27 @@
 {
+  "work68ChatNameRasterAndroid": {
+    "date": "2026-12-06",
+    "base": "8e67b0423fb2b53562ec70cdda47c8252b9e5fe5",
+    "validation": {
+      "success": 4,
+      "realTls": 47605708451,
+      "realTlsJob": 145943695422,
+      "preflight": 47605708443,
+      "preflightJob": 145943695186,
+      "androidTls": 47605708465,
+      "udp": 47605708446,
+      "markers": [
+        "FOUR_VIEW_ROSTER_LABEL_UTF8_PASS",
+        "MOD_HUMAN_ROSTER_LABEL_DECODE_PASS",
+        "MOD_HUMAN_ROSTER_LABEL_JNI_PASS"
+      ]
+    },
+    "finding": "Current draw bridge submits only fixed 36-vertex marker geometry; it has no qualified text texture or glyph ownership path. Android framework supplies software text layout without new fonts/assets.",
+    "change": "Stage RoomNameRaster, an independent bounded canonical UTF-8 to alpha mask provider using Android StaticLayout FIRSTSTRONG_LTR whole-paragraph shaping and Canvas. Reject invalid input, multiple lines, empty ink or ink at outer border. u16be width/height then tightly packed alpha, max 768x64; caller-owned no cache, no files, no name logging. No actual renderer invocation. Android API29 instrumentation checks Arabic, mixed text, distinct/independent masks, limits, malformed/noncanonical input and rejects missing marker. Staging checks exact helper content.",
+    "test": "Expected ROOM_NAME_RASTER_ANDROID_PASS. New CI pending; no local Android execution. Actual glyph support across fonts, visual correctness, GPU, camera/depth and game runtime unverified. No per-frame allocation or JNI activation.",
+    "next": "Verify CI then qualify mod-owned glyph texture/quad submission and bounded scoped cache (same body/ticket/camera/depth, preserve body when label unavailable). No private workflow/assets/keys or lab. Phone pair NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNamedRosterSnapshotCompileRepair": {
     "date": "2026-12-06",
     "base": "0030c7ce9a7f93d9a707cfc9af12a07be9ee45a9",

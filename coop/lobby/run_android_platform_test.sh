@@ -19,6 +19,7 @@ javac --release 8 -Xlint:all,-options -Werror -cp "$jar" -d "$out/classes" \
     coop/lobby/java/com/racas/black/coop/*.java \
     coop/lobby/android/com/racas/black/coop/RoomIdentity.java \
     coop/lobby/android/com/racas/black/coop/RoomAppRooms.java \
+    coop/lobby/android/com/racas/black/coop/RoomNameRaster.java \
     coop/lobby/android/com/racas/black/coop/RoomDiagnostics.java \
     coop/lobby/android/com/racas/black/coop/RoomOverlay.java \
     coop/lobby/platform/PlatformInstrumentation.java \
@@ -122,7 +123,7 @@ if command -v rg >/dev/null 2>&1; then
 else
     passed=$(grep -c 'TLS_PLATFORM_PASS' "$out/result.txt" || true)
 fi
-if [[ "$passed" != 1 ]]; then
+if [[ "$passed" != 1 ]] || ! grep -q "ROOM_NAME_RASTER_ANDROID_PASS" "$out/result.txt"; then
     timeout -k 3s 10s "$adb" -s emulator-5554 logcat -d -s BlackTlsPlatform:E AndroidRuntime:E || true
     exit 1
 fi

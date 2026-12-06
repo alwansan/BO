@@ -153,10 +153,45 @@ public final class PlatformInstrumentation extends Instrumentation {
         RoomDiagnostics.event("ROOM_SAFE_LOG_EXPORT_VERIFIED");
         android.util.Log.i("BlackTlsPlatform","ORIGINAL_POST_FRAME_JAVA_EXPORT_PASS");
     }
+    private static byte[] nameMask(String text){
+        byte[] mask=RoomNameRaster.rasterize(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        check(mask.length>=5);
+        int width=((mask[0]&255)<<8)|(mask[1]&255), height=((mask[2]&255)<<8)|(mask[3]&255);
+        check(width>0&&width<=768&&height>0&&height<=64&&mask.length==4+width*height);
+        int ink=0;
+        for(int y=0;y<height;y++)for(int x=0;x<width;x++){
+            int alpha=mask[4+y*width+x]&255;
+            if(alpha!=0){
+                check(x>0&&x<width-1&&y>0&&y<height-1);
+                ink++;
+            }
+        }
+        check(ink>0);
+        return mask;
+    }
+    private static void verifyNameRaster(){
+        String arabic="\u0639\u0644\u064a";
+        byte[] first=nameMask(arabic);
+        check(java.util.Arrays.equals(first,nameMask(arabic)));
+        check(!java.util.Arrays.equals(first,nameMask("\u0639\u0645\u0631")));
+        nameMask("\u0639\u0644\u064a 42");
+        nameMask("WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW");
+        byte[] again=nameMask(arabic);first[0]^=1;
+        check(java.util.Arrays.equals(again,nameMask(arabic)));
+        check(!java.util.Arrays.equals(first,again));
+        check(RoomNameRaster.rasterize(null).length==0);
+        check(RoomNameRaster.rasterize(new byte[0]).length==0);
+        check(RoomNameRaster.rasterize(new byte[33]).length==0);
+        check(RoomNameRaster.rasterize(new byte[]{(byte)0xc0,(byte)0xaf}).length==0);
+        check(RoomNameRaster.rasterize("e\u0301".getBytes(java.nio.charset.StandardCharsets.UTF_8)).length==0);
+        check(RoomNameRaster.rasterize("a\u202eb".getBytes(java.nio.charset.StandardCharsets.UTF_8)).length==0);
+        check(RoomNameRaster.rasterize(" a".getBytes(java.nio.charset.StandardCharsets.UTF_8)).length==0);
+    }
     @Override public void onCreate(Bundle arguments){super.onCreate(arguments);start();}
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
+            verifyNameRaster();
             verifyAutomaticRoomLog();
             verifySafeRotatedRoomLogs();
             RoomIdentity first=RoomIdentity.load(),second=RoomIdentity.load();
@@ -327,7 +362,7 @@ public final class PlatformInstrumentation extends Instrumentation {
             while(Thread.getAllStackTraces().keySet().stream().anyMatch(t->t.isAlive()&&t.getName().startsWith("bo-room-"))){
                 if(System.nanoTime()>deadline)throw new AssertionError("Room threads survived close");Thread.sleep(10);
             }
-             result.putString("stream","TLS_PLATFORM_PASS: AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
+             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             android.util.Log.e("BlackTlsPlatform","Platform test failed",failure);
