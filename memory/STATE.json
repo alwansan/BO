@@ -1,4 +1,33 @@
 {
+  "work68ChatNamedRosterSnapshotCompileRepair": {
+    "date": "2026-12-06",
+    "base": "0030c7ce9a7f93d9a707cfc9af12a07be9ee45a9",
+    "validation": {
+      "success": 4,
+      "failure": 3,
+      "successfulRuns": [
+        47604357344,
+        47604357299,
+        47604357292,
+        47604357332
+      ],
+      "failedRuns": [
+        47604357431,
+        47604357362,
+        47604357379
+      ],
+      "failedJobs": [
+        145939479018,
+        145939479006,
+        145939478939
+      ]
+    },
+    "finding": "Real TLS and Android Keystore compilation both failed at RoomSession.java:833: checked IOException from host.snapshot(). Preflight stopped at OBJECTIVE_TLS_CHECK_FAIL before native/JNI label fixtures. The prior successful NPC source test is not repeated manually.",
+    "change": "Catch only IOException from the named roster snapshot and return the existing 16-zero empty frame. No stale or partial name frame, schema/wire/pose/identity/render change. Existing schema2 and all guards retained.",
+    "verification": "Source review only before publication; new push CI not yet verified. No manual rerun or dispatch.",
+    "next": "Verify exact new head CI and FOUR_VIEW_ROSTER_LABEL_UTF8_PASS, MOD_HUMAN_ROSTER_LABEL_DECODE_PASS, MOD_HUMAN_ROSTER_LABEL_JNI_PASS before qualifying a mod-owned Unicode text draw path. No private workflow, game assets, keys or emulator lab modifications. Phone pair NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatRosterNamePresentation": {
     "date": "2026-12-06",
     "base": "c7d5242e5bbf5a1c5f4ab7892405aa9b6d6fa959",

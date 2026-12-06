@@ -830,7 +830,9 @@ public final class RoomSession implements AutoCloseable {
             }
             System.arraycopy(poses,5,frame,16,poses.length-5);
             if(named){
-                RoomWire.State roster=hosting?host.snapshot():client.snapshot();
+                final RoomWire.State roster;
+                try{roster=hosting?host.snapshot():client.snapshot();}
+                catch(IOException unavailable){return empty;}
                 if(roster==null||roster.revision!=t.rosterRevision||
                    !java.security.MessageDigest.isEqual(roster.session,t.session())||
                    roster.players.size()!=Integer.bitCount(t.participants)||

@@ -1,3 +1,11 @@
+## Chat Work68 — إصلاح تجميع مصدر أسماء اللاعبين، 2026-12-06
+
+الرأس `0030c7ce9a7f93d9a707cfc9af12a07be9ee45a9` تحقق حيًا: 4/7 ناجحة (WARP 47604357344، UDP 47604357299، parallel 47604357292، Android source 47604357332). Real TLS 47604357431/job145939479018 وAndroid Keystore 47604357362/job145939479006 فشلا عند RoomSession.java:833 بسبب IOException غير معالج من host.snapshot(). Source preflight 47604357379/job145939478939 توقف عند OBJECTIVE_TLS_CHECK_FAIL قبل فحوص JNI/decode الجديدة؛ لا ندّعي تحقق العلامات. لا إعادة يدوية لأي تشغيل.
+
+الإصلاح المحدود: التقاط IOException حول قراءة roster الخاصة بـschema3 فقط وإعادة الحزمة الفارغة ذات 16 صفرًا عند التعذر. لا اسم قديم أو حزمة جزئية، لا تغيير Wire V14 أو schema2 أو مواضع البشر أو هوية الجلسة أو GPU أو شروط COMMIT. جميع الحراس باقية. لم يُختبر محليًا؛ تحقق من CI للرأس الجديد قبل أي توسيع. العلامات المطلوبة FOUR_VIEW_ROSTER_LABEL_UTF8_PASS وMOD_HUMAN_ROSTER_LABEL_DECODE_PASS وMOD_HUMAN_ROSTER_LABEL_JNI_PASS. ثم تأهيل رسم نص Unicode mod-owned فوق المجسم بكاميرا وعمق صحيحين؛ الاسم لم يُرسم بعد. لا تشغيل خاص أو أصول أو مفاتيح أو فرع مختبر أو تجربة هاتف جزئية. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — أسماء اللاعبين في بيانات العرض الأصلية، 2026-12-06
 
 على `c7d5242e5bbf5a1c5f4ab7892405aa9b6d6fa959` CI 5/5: preflight47603382899/job145936462929 أثبت ORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS و11 اختبار تجهيز؛ Android source47603382885 وengine harness47603382950 وparallel47603382928 وUDP47603382881 ناجحة. لا إعادة لفحص الإصابة.
