@@ -1,4 +1,25 @@
 {
+  "work68ChatGuestNpcReceiveBudget": {
+    "date": "2026-12-06",
+    "base": "250a95ed38cd649372a7f36c79306da5a61cb688",
+    "validation": {
+      "success": 5,
+      "preflight": 47639418400,
+      "preflightJob": 146050110223,
+      "androidSource": 47639418374,
+      "parallel": 47639418403,
+      "warp": 47639418383,
+      "udp": 47639418407,
+      "markers": [
+        "MOD_NAME_PEER_LOCAL_SKIP_CONTINUITY_PASS",
+        "MOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS"
+      ]
+    },
+    "change": "Preserve remaining NPC receive duration across JNI using trailing duration captured with immutable world under lifecycle lock and native query start; no wire, human world or engine mutation.",
+    "test": "GUEST_NPC_RECEIVE_BUDGET_NATIVE_PASS and GUEST_NPC_RECEIVE_BUDGET_JAVA_PASS expected; four-human TLS frame shape checks; not locally run.",
+    "next": "Verify CI and markers; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNamePeerLocalSkipContinuity": {
     "date": "2026-12-06",
     "base": "0dbd5a9b589056b2f26fd6e620dfdbb1a995cff8",
@@ -2067,8 +2088,26 @@
     "activeBackgroundJobs": false,
     "activeSubagents": false,
     "supersedesHistoricalRunningStatuses": true,
-    "trialG": {"exitCode":124,"minimumFrames":2520,"bootstrapMasks":[4],"movieChanges":32,"pressedPreClassificationRows":11,"pressedBackgroundRows":10},
-    "trialH": {"exitCode":124,"minimumFrames":10320,"bootstrapMasks":[4],"movieObserved":false,"missionEntryVerified":false,"destroyedMutexWarnings":4},
+    "trialG": {
+      "exitCode": 124,
+      "minimumFrames": 2520,
+      "bootstrapMasks": [
+        4
+      ],
+      "movieChanges": 32,
+      "pressedPreClassificationRows": 11,
+      "pressedBackgroundRows": 10
+    },
+    "trialH": {
+      "exitCode": 124,
+      "minimumFrames": 10320,
+      "bootstrapMasks": [
+        4
+      ],
+      "movieObserved": false,
+      "missionEntryVerified": false,
+      "destroyedMutexWarnings": 4
+    },
     "actualWrapperSanitizersPassed": true,
     "privateNativeUnitCompileExit": 0,
     "engineLinkedOrRuntimeVerified": false,
@@ -2086,8 +2125,17 @@
     "preservedInputsUnchanged": true,
     "exitCode": 124,
     "minimumFrames": 5460,
-    "bootstrapMasks": [4,12,15],
-    "sceneMasks": [5,37,39,47],
+    "bootstrapMasks": [
+      4,
+      12,
+      15
+    ],
+    "sceneMasks": [
+      5,
+      37,
+      39,
+      47
+    ],
     "lastChainBucket": 1,
     "partEventDelivered": false,
     "activeWatcher": false,
@@ -2103,8 +2151,14 @@
     "activeWatcher": false,
     "exitCode": 124,
     "minimumFrames": 5520,
-    "eyeAdmissionReasons": [0],
-    "sceneMasks": [5,37,39],
+    "eyeAdmissionReasons": [
+      0
+    ],
+    "sceneMasks": [
+      5,
+      37,
+      39
+    ],
     "testsPassed": 14,
     "buildLinkedAndOriginalInputsPreserved": true,
     "gateChanges": false,
@@ -2140,7 +2194,9 @@
     "productionGuestApplyChanged": false,
     "exitCode": 124,
     "minimumFrames": 10380,
-    "bootstrapMasks": [4],
+    "bootstrapMasks": [
+      4
+    ],
     "exactAdapterExercised": false,
     "next": "Verify exact integrated ABORT marker, not alternate writer-path marker",
     "sharedGameplayVerified": false
@@ -2158,7 +2214,9 @@
     "nativeAsanUbsanPassed": true,
     "exitCode": 124,
     "minimumFrames": 2580,
-    "bootstrapMasks": [4],
+    "bootstrapMasks": [
+      4
+    ],
     "activeWatcher": false,
     "next": "Read bounded run result, bootstrap and exact integrated adapter markers",
     "sharedGameplayVerified": false
@@ -2210,7 +2268,14 @@
     "allElevenFixtureMilestonesObserved": true,
     "partEventTlsDelivered": false,
     "abortVerified": false,
-    "nativeLastSceneBits": [1,1,1,1,1,0],
+    "nativeLastSceneBits": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
     "engineResultEvidence": "memory/evidence/WORK67_FRESH_IDENTITY_ENGINE_COMMIT_2026-12-03.json",
     "next": "Measure exact native scene read/current early-return and final localSceneRun quorum after fixture warm-up; no acceptance relaxation",
     "sharedGameplayVerified": false
@@ -2256,7 +2321,15 @@
     "newRunner": "ubuntu-24.04",
     "testedSourceHead": "8e131a19b3baa0ed8389218999f26b1d87ef1f7b",
     "newCIStatus": "completed success; scoped libpulse repair, emulator version/KVM, two boots, actual synthetic TCP, independent progress, actual V2 and story collector, restart rejection; six guard tests passed",
-    "newCIRuns": [{"id":46682030833,"job":142765719615,"status":"completed","conclusion":"success","artifact":15507805494}],
+    "newCIRuns": [
+      {
+        "id": 46682030833,
+        "job": 142765719615,
+        "status": "completed",
+        "conclusion": "success",
+        "artifact": 15507805494
+      }
+    ],
     "safeEvidence": "memory/evidence/CHAT_SYNTHETIC_PAIRED_COLLECTOR_46682030833_2026-12-01.json",
     "guardTestsPassed": 6,
     "integratedSyntheticPairPassed": true,
@@ -2285,7 +2358,15 @@
     "collectorBlob": "eebfdc2ec574fe8d8d391940010a47488a91386b",
     "testedSourceHead": "49bfe27dbbb6a7bc19524de0545a63704fb94da6",
     "newCIStatus": "completed failure before boot: emulator 37.3.10 version exit127, exact libpulse.so.0 missing, repair not authorized on this branch",
-    "newCIRuns": [{"id":46677815825,"job":142750468847,"conclusion":"failure","stage":"emulator_version","artifact":15505400330}],
+    "newCIRuns": [
+      {
+        "id": 46677815825,
+        "job": 142750468847,
+        "conclusion": "failure",
+        "stage": "emulator_version",
+        "artifact": 15505400330
+      }
+    ],
     "safeEvidence": "memory/evidence/CHAT_SYNTHETIC_PAIRED_COLLECTOR_46677815825_2026-12-01.json",
     "integratedSyntheticPairPassed": false,
     "sameRunSyntheticTcpVerified": false,
@@ -2347,7 +2428,18 @@
     "change": "standalone read-only exact-counter candidate classifier and bounded pinned-XBE scan; synthetic x86 tests only; safe CI wiring",
     "testedSourceHead": "6b1a9aec39f5a4537e1da12d1b6626d1263c4fde",
     "newCIStatus": "2/2 expected safe push workflows completed success; all six focused frame counter tests passed",
-    "newCIRuns": [{"id":46586615678,"job":142433962031,"conclusion":"success"},{"id":46586615561,"job":142433961728,"conclusion":"success"}],
+    "newCIRuns": [
+      {
+        "id": 46586615678,
+        "job": 142433962031,
+        "conclusion": "success"
+      },
+      {
+        "id": 46586615561,
+        "job": 142433961728,
+        "conclusion": "success"
+      }
+    ],
     "focusedTestsPassed": 6,
     "originalBinaryInspected": false,
     "ownerAssetWorkflowDispatched": false,
@@ -2384,7 +2476,26 @@
     "newCIStatus": "3/3 success; 12/12 scene gap and story parser, 8/8 dual runner, Android synthetic logcat/restart marker verified; journal device read not independently run",
     "preflightJob": 142426434088,
     "androidSyntheticJob": 142426434271,
-    "newCIRuns": [{"id":46584343558,"name":"BO-COOP room network game bridge source preflight","status":"completed","conclusion":"success"},{"id":46584343597,"name":"BO actual ARM64 JNI and scene-gap collector on synthetic Android emulator","status":"completed","conclusion":"success"},{"id":46584343515,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"}],
+    "newCIRuns": [
+      {
+        "id": 46584343558,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46584343597,
+        "name": "BO actual ARM64 JNI and scene-gap collector on synthetic Android emulator",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46584343515,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "actualPairExecuted": false,
     "ownerAssetWorkflowDispatched": false,
     "originalGuestWriterEnabled": false,
@@ -2401,7 +2512,13 @@
     "gapClassification": "both observed gaps >1s; observer vs engine unknown",
     "change": "bounded one-time integrated fixture positive milestones, role-specific lastPositive/firstUnobserved independent of progress cap; acceptance unchanged",
     "newCIStatus": "5/5 completed success; 117 harness tests and strict Java fixture compilation verified",
-    "newCIRuns": [46583366092,46583366024,46583366086,46583366184,46583366099],
+    "newCIRuns": [
+      46583366092,
+      46583366024,
+      46583366086,
+      46583366184,
+      46583366099
+    ],
     "harnessJob": 142423183982,
     "javaJob": 142423184331,
     "preflightJob": 142423183998,
@@ -2422,7 +2539,20 @@
     "newCIStatus": "2/2 completed success; 115 tests and both new progress summary tests verified",
     "harnessJob": 142060317193,
     "ciTestedHead": "33e25ab3a6fa0699c81169e1d8a221561e5bc90b",
-    "ciRuns": [{"id":46478849253,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46478849254,"name":"BLACK engine harness accounting without owner assets","status":"completed","conclusion":"success"}],
+    "ciRuns": [
+      {
+        "id": 46478849253,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46478849254,
+        "name": "BLACK engine harness accounting without owner assets",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "localGitDnsBlocked": true,
     "localCheckoutUnavailable": true,
     "localTestsExecuted": false,
@@ -2443,7 +2573,32 @@
     "preflightJob": 142050871940,
     "androidSourceJob": 142050871953,
     "ciTestedHead": "64120c62a8bd0e7f8b2ca0f0da0717fe4291fae2",
-    "ciRuns": [{"id":46476185893,"name":"BO-COOP room network game bridge source preflight","status":"completed","conclusion":"success"},{"id":46476185962,"name":"BO Android complete source units without game assets","status":"completed","conclusion":"success"},{"id":46476185981,"name":"BO-COOP parallel original engine tracks (source only)","status":"completed","conclusion":"success"},{"id":46476185849,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"}],
+    "ciRuns": [
+      {
+        "id": 46476185893,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46476185962,
+        "name": "BO Android complete source units without game assets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46476185981,
+        "name": "BO-COOP parallel original engine tracks (source only)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46476185849,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "originalHostActionProven": false,
     "originalObjectLifetimeProven": false,
     "originalGuestWriterEnabled": false,
@@ -2463,7 +2618,44 @@
     "preflightJob": 142040953633,
     "androidSourceJob": 142040953940,
     "ciTestedHead": "7baee541a376f625d85e291f66351a6c892c575f",
-    "ciRuns": [{"id":46473389501,"name":"BO-COOP parallel original engine tracks (source only)","status":"completed","conclusion":"success"},{"id":46473389554,"name":"BO-COOP Android Keystore and real TLS platform test","status":"completed","conclusion":"success"},{"id":46473389405,"name":"BO-COOP room network game bridge source preflight","status":"completed","conclusion":"success"},{"id":46473389347,"name":"BO Android complete source units without game assets","status":"completed","conclusion":"success"},{"id":46473389362,"name":"BO-COOP real TLS room core","status":"completed","conclusion":"success"},{"id":46473389557,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"}],
+    "ciRuns": [
+      {
+        "id": 46473389501,
+        "name": "BO-COOP parallel original engine tracks (source only)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46473389554,
+        "name": "BO-COOP Android Keystore and real TLS platform test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46473389405,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46473389347,
+        "name": "BO Android complete source units without game assets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46473389362,
+        "name": "BO-COOP real TLS room core",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46473389557,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "localGitDnsBlocked": true,
     "originalHostActionProven": false,
     "originalGuestWriterEnabled": false,
@@ -2482,7 +2674,20 @@
     "newCIStatus": "2/2 completed success; 113 Python tests and sanitized C++ V4 markers verified",
     "harnessJob": 142031734906,
     "ciTestedHead": "85b6f210e173851bce090109a33b06129d14d858",
-    "ciRuns": [{"id":46470783413,"name":"BLACK engine harness accounting without owner assets","status":"completed","conclusion":"success"},{"id":46470783156,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"}],
+    "ciRuns": [
+      {
+        "id": 46470783413,
+        "name": "BLACK engine harness accounting without owner assets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46470783156,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "localTestsExecuted": false,
     "localCheckoutUnavailable": true,
     "originalCensusRun": false,
@@ -2506,7 +2711,32 @@
     "tlsJob": 142019539188,
     "preflightJob": 142019538734,
     "ciTestedHead": "36490f5cc9c280ce3023a43b5e11e98cc9874a4d",
-    "ciRuns": [{"id":46467347040,"name":"BO-COOP room network game bridge source preflight","status":"completed","conclusion":"success"},{"id":46467347209,"name":"BO-COOP Android Keystore and real TLS platform test","status":"completed","conclusion":"success"},{"id":46467347010,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46467347014,"name":"BO-COOP real TLS room core","status":"completed","conclusion":"success"}],
+    "ciRuns": [
+      {
+        "id": 46467347040,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46467347209,
+        "name": "BO-COOP Android Keystore and real TLS platform test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46467347010,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46467347014,
+        "name": "BO-COOP real TLS room core",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "localTestsExecuted": false,
     "localGitDnsBlocked": true,
     "originalIndependentHostActionProven": false,
@@ -2532,7 +2762,44 @@
     "failureTlsJob": 142010380062,
     "failurePreflightJob": 142010382493,
     "ciTestedHead": "a25cee3da2b325d2f412969582f1981a58a70a8e",
-    "ciRuns": [{"id":46464783713,"name":"BO-COOP real TLS room core","status":"completed","conclusion":"failure"},{"id":46464783836,"name":"BO-COOP room network game bridge source preflight","status":"completed","conclusion":"failure"},{"id":46464783474,"name":"BO Android complete source units without game assets","status":"completed","conclusion":"success"},{"id":46464783643,"name":"BO-COOP Android Keystore and real TLS platform test","status":"completed","conclusion":"success"},{"id":46464783699,"name":"BO-COOP parallel original engine tracks (source only)","status":"completed","conclusion":"success"},{"id":46464783778,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"}],
+    "ciRuns": [
+      {
+        "id": 46464783713,
+        "name": "BO-COOP real TLS room core",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 46464783836,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "completed",
+        "conclusion": "failure"
+      },
+      {
+        "id": 46464783474,
+        "name": "BO Android complete source units without game assets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46464783643,
+        "name": "BO-COOP Android Keystore and real TLS platform test",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46464783699,
+        "name": "BO-COOP parallel original engine tracks (source only)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46464783778,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "localGitDnsBlocked": true,
     "localTestsExecuted": false,
     "localCheckoutUnavailable": true,
@@ -2563,7 +2830,32 @@
     "preflightJob": 141999629147,
     "androidUnitsJob": 141999633810,
     "ciTestedHead": "83cbcd0240f78ab842df6bc843090069abc9bff9",
-    "ciRuns": [{"id":46461769298,"name":"BO-COOP room network game bridge source preflight","status":"completed","conclusion":"success"},{"id":46461769196,"name":"BO Android complete source units without game assets","status":"completed","conclusion":"success"},{"id":46461769252,"name":"BO-COOP parallel original engine tracks (source only)","status":"completed","conclusion":"success"},{"id":46461769576,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"}],
+    "ciRuns": [
+      {
+        "id": 46461769298,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46461769196,
+        "name": "BO Android complete source units without game assets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46461769252,
+        "name": "BO-COOP parallel original engine tracks (source only)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46461769576,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "localGitDnsBlocked": true,
     "localTestsExecuted": false,
     "originalIndependentHostActionProven": false,
@@ -2591,7 +2883,49 @@
     "jniModesPassed": 9,
     "jniJob": 141990255342,
     "ciTestedHead": "2fd2f7b3b76fbde2e42db5e82cf6df2bb544c5fe",
-    "ciRuns": [{"id":46459145715,"job":141990255342,"name":"source preflight (nine JNI/TLS modes)","status":"completed","conclusion":"success"},{"id":46459145809,"job":141990260907,"name":"TLS room core","status":"completed","conclusion":"success"},{"id":46459145452,"name":"parallel source tracks","status":"completed","conclusion":"success"},{"id":46459145461,"job":141990258028,"name":"Android source units","status":"completed","conclusion":"success"},{"id":46459145608,"job":141990254940,"name":"Android synthetic TLS","status":"completed","conclusion":"success"},{"id":46459145721,"job":141990255150,"name":"UDP","status":"completed","conclusion":"success"}],
+    "ciRuns": [
+      {
+        "id": 46459145715,
+        "job": 141990255342,
+        "name": "source preflight (nine JNI/TLS modes)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46459145809,
+        "job": 141990260907,
+        "name": "TLS room core",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46459145452,
+        "name": "parallel source tracks",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46459145461,
+        "job": 141990258028,
+        "name": "Android source units",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46459145608,
+        "job": 141990254940,
+        "name": "Android synthetic TLS",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46459145721,
+        "job": 141990255150,
+        "name": "UDP",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "localGitDnsBlocked": true,
     "localTestsExecuted": false,
     "originalHostProducerProven": false,
@@ -2725,7 +3059,32 @@
     "actualPairedV2Observed": false,
     "sharedGameplayVerified": false,
     "ciTestedHead": "86cbbc1da8731b87869eeadc0284a7aed03ba4bc",
-    "ci": [{"id":46352224235,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46352224124,"name":"BO-COOP Android Keystore and real TLS platform test","status":"in_progress","conclusion":null},{"id":46352224187,"name":"BO-COOP room network game bridge source preflight","status":"in_progress","conclusion":null},{"id":46352224206,"name":"BO-COOP real TLS room core","status":"completed","conclusion":"success"}],
+    "ci": [
+      {
+        "id": 46352224235,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46352224124,
+        "name": "BO-COOP Android Keystore and real TLS platform test",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46352224187,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46352224206,
+        "name": "BO-COOP real TLS room core",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "next": "Verify clean CI regression; authorized original paired run, independent ordinal and lifetime, then P2 and real host-origin event per Work66."
   },
   "latestChatAndroidGapPlatform": {
@@ -2757,7 +3116,20 @@
     "productionContinuityActivated": false,
     "sharedGameplayVerified": false,
     "ciTestedHead": "266261ecfcf544781e598bcc081919f6ca878e3f",
-    "ci": [{"id":46350275767,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46350275678,"name":"BO actual ARM64 JNI and scene-gap collector on synthetic Android emulator","status":"in_progress","conclusion":null}],
+    "ci": [
+      {
+        "id": 46350275767,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46350275678,
+        "name": "BO actual ARM64 JNI and scene-gap collector on synthetic Android emulator",
+        "status": "in_progress",
+        "conclusion": null
+      }
+    ],
     "next": "Complete actual Android synthetic fixture CI; then obtain authorized original paired evidence; no new telemetry-only loop."
   },
   "latestChatPairedSceneGapV2": {
@@ -2794,8 +3166,37 @@
     "wallClock350msUnchanged": true,
     "sharedGameplayVerified": false,
     "ciTestedHead": "b33e846519b6bfc30710e83f4ce71bcb1f542d68",
-    "ci": [{"id":46347475195,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46347475044,"name":"BO Android complete source units without game assets","status":"in_progress","conclusion":null},{"id":46347475002,"name":"BO-COOP room network game bridge source preflight","status":"in_progress","conclusion":null},{"id":46347474963,"name":"BO-COOP parallel original engine tracks (source only)","status":"completed","conclusion":"success"}],
-    "preflightJob": {"id":141613070083,"sourceStagingPassed":true,"pairedGapPrivacyIntegrationFixturesPassed":true},
+    "ci": [
+      {
+        "id": 46347475195,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46347475044,
+        "name": "BO Android complete source units without game assets",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46347475002,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46347474963,
+        "name": "BO-COOP parallel original engine tracks (source only)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "preflightJob": {
+      "id": 141613070083,
+      "sourceStagingPassed": true,
+      "pairedGapPrivacyIntegrationFixturesPassed": true
+    },
     "next": "Complete CI; authorized paired V2 runtime and independent ordinal/lifetime proof; no private logs or partial phone tests."
   },
   "latestChatSceneLifetime": {
@@ -2834,8 +3235,51 @@
       "retest": "pending"
     },
     "ciTestedHead": "280c612bee08b41e149df2afd2bcd3535c75e9a0",
-    "ci": [{"id":46345822994,"name":"BO-COOP room network game bridge source preflight","status":"in_progress","conclusion":null},{"id":46345823008,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46345823019,"name":"BO-COOP parallel original engine tracks (source only)","status":"completed","conclusion":"success"},{"id":46345823119,"name":"BLACK engine harness accounting without owner assets","status":"completed","conclusion":"success"},{"id":46345822992,"name":"BLACK read-only sound slot audit contracts","status":"completed","conclusion":"success"},{"id":46345823000,"name":"BO Android complete source units without game assets","status":"completed","conclusion":"success"}],
-    "harnessCleanRunner": {"run":46345823119,"job":141607751414,"pythonTests":106,"allPassed":true,"engineExecuted":false},
+    "ci": [
+      {
+        "id": 46345822994,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46345823008,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46345823019,
+        "name": "BO-COOP parallel original engine tracks (source only)",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46345823119,
+        "name": "BLACK engine harness accounting without owner assets",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46345822992,
+        "name": "BLACK read-only sound slot audit contracts",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46345823000,
+        "name": "BO Android complete source units without game assets",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
+    "harnessCleanRunner": {
+      "run": 46345823119,
+      "job": 141607751414,
+      "pythonTests": 106,
+      "allPassed": true,
+      "engineExecuted": false
+    },
     "next": "Complete safe CI, then authorized diagnostic runtime and independent teardown/ordinal proof; no READY from observations alone."
   },
   "latestChatFrameContinuity": {
@@ -2865,7 +3309,32 @@
       "engineSkipped": true
     },
     "ciTestedHead": "a6c35ea7e64e2338fa348db2cf7c7c4483cbd198",
-    "ci": [{"id":46344679375,"name":"BLACK Co-op isolated UDP probe","status":"completed","conclusion":"success"},{"id":46344679357,"name":"BO Android complete source units without game assets","status":"in_progress","conclusion":null},{"id":46344679302,"name":"BO-COOP room network game bridge source preflight","status":"in_progress","conclusion":null},{"id":46344679380,"name":"BO-COOP parallel original engine tracks (source only)","status":"completed","conclusion":"success"}],
+    "ci": [
+      {
+        "id": 46344679375,
+        "name": "BLACK Co-op isolated UDP probe",
+        "status": "completed",
+        "conclusion": "success"
+      },
+      {
+        "id": 46344679357,
+        "name": "BO Android complete source units without game assets",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46344679302,
+        "name": "BO-COOP room network game bridge source preflight",
+        "status": "in_progress",
+        "conclusion": null
+      },
+      {
+        "id": 46344679380,
+        "name": "BO-COOP parallel original engine tracks (source only)",
+        "status": "completed",
+        "conclusion": "success"
+      }
+    ],
     "next": "Verify asset-free CI; measure both-side gap categories only through authorized path, then prove independent original frame/lifetime coverage including teardown/reuse. Do not use shadow counts to enable READY."
   },
   "latestRestoreVerification": {
@@ -2894,9 +3363,28 @@
     "typedVectorRetirements": 4,
     "typedReleaseThenNewOwner": 2,
     "p2OwnershipProven": false,
-    "correctedGuestAbort": {"exitCode": -9, "timedOut": true, "minimumFrames": 3060, "jniCheckpoints": [1,2,3,4], "tlsDelivered": false, "abortVerified": false},
+    "correctedGuestAbort": {
+      "exitCode": -9,
+      "timedOut": true,
+      "minimumFrames": 3060,
+      "jniCheckpoints": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "tlsDelivered": false,
+      "abortVerified": false
+    },
     "newFixturePhaseDiagnostics": "Java compilation passed; not yet run in original engine",
-    "handoffTests": {"visual": 50, "guestPart": 7, "typedSound": 7, "fixtureJavaCompile": true, "typedNativeAsanUbsan": 2, "jsonAndDiffCheck": true},
+    "handoffTests": {
+      "visual": 50,
+      "guestPart": 7,
+      "typedSound": 7,
+      "fixtureJavaCompile": true,
+      "typedNativeAsanUbsan": 2,
+      "jsonAndDiffCheck": true
+    },
     "activeKnownBuildsRunsAgents": [],
     "workerStatus": "usage limits reached; results and tools preserved, do not assume active subagents",
     "next": "Follow final handoff ordered plan. Do not widen network TTLs, fake readiness, enable P2/guest apply, or repeat old runs without measured changes."
@@ -7502,7 +7990,10 @@
     "base": "d401348",
     "session": "memory/sessions/2026-11-27_bo-coop-work45-android-unit-lifecycle.md",
     "windowsLifecycleRun": 45904704260,
-    "androidSourceLifecycleDiagnostics": [2132, 2133],
+    "androidSourceLifecycleDiagnostics": [
+      2132,
+      2133
+    ],
     "privatePinnedAndroidGenerationVerified": true,
     "localAndroidArm64Api": 24,
     "localAndroidFrontendUnitsPassed": 7,
@@ -7524,7 +8015,10 @@
     "evidence": "memory/evidence/WORK_BATCH46_ANDROID_UNIT_LIFECYCLE_SLICE.json",
     "androidSourceCiVerified": true,
     "androidPrivateNativeSliceVerified": true,
-    "androidPrivateNativeSliceEventSequence": [2132, 2133],
+    "androidPrivateNativeSliceEventSequence": [
+      2132,
+      2133
+    ],
     "fullAndroidCampaignRuntimeVerified": false,
     "androidApkDiagnosticsExportVerified": false,
     "mappingUsedForSynchronization": false,
@@ -7547,7 +8041,10 @@
     "privateHeadlessAndroidHostUnitsCompiled": 48,
     "privateAndroidPropWriterSliceVerified": true,
     "privateHeadlessAndroidCampaignMembershipVerified": true,
-    "privateHeadlessAndroidCampaignMembershipEvents": [2130, 2131],
+    "privateHeadlessAndroidCampaignMembershipEvents": [
+      2130,
+      2131
+    ],
     "privateHeadlessAndroidDrawDiscardFrameLowerBound": 13440,
     "privateHeadlessAndroidStockControlsAvailable": true,
     "privateHeadlessAndroidOriginalPausePageSeen": true,
@@ -7555,7 +8052,12 @@
     "privateHeadlessAndroidPauseFocusObjectObserved": true,
     "privateHeadlessAndroidPauseFocusObjectIsDirectClip": false,
     "androidCampaignLifecycleVerified": true,
-    "privateHeadlessAndroidConfirmedRestartEvents": [2130, 2131, 2132, 2133],
+    "privateHeadlessAndroidConfirmedRestartEvents": [
+      2130,
+      2131,
+      2132,
+      2133
+    ],
     "privateHeadlessAndroidVerifiedRestartRuns": 2,
     "androidApkDiagnosticsExportVerified": false,
     "mappingUsedForSynchronization": false,
@@ -7571,89 +8073,991 @@
     "runtimeRunId": 46199689807,
     "runtimeSourceRevision": "17e8700",
     "runtimeStatusLastObserved": "host_menu_pass_guest_picker_null_authority_before_child_query",
-    "emulatorPickerReset": {"implemented": true, "scope": "installed DocumentsUI packages only before fixture import; emulator guard; game/provider data untouched", "visualTestsPassed": 33, "runtimeVerified": false},
-    "latestDualPending": {"runId": 46199689807, "revision": "17e8700", "lastChecked": "2026-11-29", "status": "completed_failure", "noDuplicateDispatched": true},
-    "dualPickerResetTrial": {"runId": 46200781526, "revision": "dc6ada7", "statusLastChecked": "completed_failure", "hostMenuPassed": true, "guestBlockedByLateFullscreenConfirmation": true, "firstGuestHierarchyEmpty": true, "fix": "bounded import UI wait instead of early break on unrecognized hierarchy; no speculative taps", "roomOrStartVerified": false},
-    "naturalOwnerReleaseTrial": {"observerReviewed": true, "observerTestsPassed": 4, "privateBuildExit": 0, "status": "failed_verification_timeout124_no_release_or_restart_observed", "rendererFrames": 10740, "signals": [11, 6, 6], "destroyedMutexWarnings": 2, "slotMarkers": 0, "releaseMarkers": 0, "restartQueued": false, "privateOutput": "/tmp/opencode/work65-natural-owner-release-runtime", "markerIntegerCount": 22, "readyAndLifetimeAlwaysFalse": true, "next": "Inspect first private native signal; do not infer mission or release from renderer frames"},
-    "dualWorldContractSummary": {"implemented": true, "usesExistingChecker": true, "onlyCurrentAppJournal": true, "commitAloneRejected": true, "visualTestsPassed": 35, "sharedGameplayVerified": false},
-    "releaseTrialFollowup": {"reviewedRevision": "88d7cb8", "firstFaultSymbol": "kernel::Disc::Entry destruction / Disc destructor near shutdown", "missingObserverThreadEnableFound": true, "privateObjectiveBindReleaseFlagAdded": true, "privateBuild": "in_progress_private-sound-release-bound.so", "runtimeVerified": false, "causeOfAllMissingMarkersNotProven": true},
-    "lateFullscreenDualPending": {"runId": 46201668763, "revision": "88d7cb8", "statusLastChecked": "completed_failure_before_menus", "bothNativeImagesOpened": true, "guestFinalScreen": "BLACK title copyright footer", "hostFinalScreen": "cinematic with pause glyph", "roomJoined": false, "hostStartPressed": false, "fix": "Strict bottom copyright title recognition and bounded four pre-title skips", "visualTestsPassed": 36, "realGuestTsvClassifiedTitle": true, "realHostPngClassifiedCinematic": true},
-    "restartAudioPoolTrace": {"baseRevision": "17ccae9", "status": "completed_source_findings_runtime_lifetime_unresolved", "agentSession": "ses_ddb787773ffedjgIk5KlG5mnyp", "question": "Does original RestartLevel preserve the pool, release via another path, or bypass the hooked symbol?", "noRuntimeReadinessClaim": true},
-    "restartPoolTraceFindings": {"releaseHookLinkedCorrectly": true, "ownerReleaseCallers": ["001554D0", "0015570D"], "binding00141560AlsoDetachesOldRows": true, "reservationRetainedByRowDetach": true, "restartHandlerIndirectUnresolved": true, "poolPersistenceOrReleaseStillUnproven": true},
-    "poolContinuityObserverWork": {"status": "implemented_reviewed_private_build_in_progress", "agentSession": "ses_ddb72e111ffesalGNVAkAsovzM", "boundaries": [2131, 2132, 2133], "agentTestsPassed": 3, "markerIntegerCount": 12, "baselineImmutable": true, "capReports": 16, "noLifetimeFromEqualEndpoints": true, "runtimeVerified": false, "next": "Run original --restart after build completion and inspect endpoint generations/identities before independent P2 resource construction"},
-    "titleFooterDualPending": {"runId": 46203087391, "revision": "d1b966b", "statusLastChecked": "completed_failure_guest_title_host_menu", "bothNativeImagesOpened": true, "hostMenuPassed": true, "roomJoined": false, "hostStartPressed": false, "nextFix": "Second verified title attempt uses source-mapped Android BUTTON_A; local Join field default cleared and readback required"},
-    "controllerTitleDualResult": {"runId": 46206249970, "revision": "08d9d28", "status": "completed_failure_both_still_title", "bothImagesOpened": true, "roomJoined": false, "startPressed": false, "nextFix": "Exact cropped translator credit enables one final bounded confirm", "realHostAndGuestCreditOcrPassed": true, "visualTestsPassed": 39},
-    "creditTitleDualResult": {"runId": 46207645993, "revision": "9c3ea92", "status": "completed_failure_both_still_title", "bothImagesOpened": true, "roomJoined": false, "startPressed": false, "sourceFinding": "BlackActivity dispatchKeyEvent requires SOURCE_GAMEPAD/JOYSTICK for nativeLooseKey; default shell keyboard source bypasses mapping", "fix": "input gamepad keyevent --longpress KEYCODE_BUTTON_A for verified title attempts only", "runtimeFixVerified": false},
-    "gamepadSourceDualResult": {"runId": 46209191735, "revision": "5cf0b61", "status": "completed_failure_guest_post_title_cinematic_host_menu_pass", "bothImagesOpened": true, "hostMenuPassed": true, "guestTitlePassed": true, "roomJoined": false, "startPressed": false, "nextFix": "Source-gamepad A for pause-glyph-classified cinematic; observe after input budget exhaustion without extra presses"},
-    "cinematicGamepadDualResult": {"runId": 46210504653, "revision": "a9537ef", "status": "completed_failure_before_both_menus", "bothImagesOpened": true, "roomJoined": false, "startPressed": false, "nextFix": "Original PRESS START uses BUTTON_START on third translator-credit-gated title attempt; same budget", "ifStillFails": "Measure native input ingress, do not keep increasing OCR or input retries"},
-    "pressStartDualResult": {"runId": 46212008932, "revision": "95bdfc1", "status": "completed_failure_before_both_menus", "bothImagesOpened": true, "roomJoined": false, "startPressed": false, "noFurtherSpeculativeInputRetries": true},
-    "inputIngressDiagnosticsWork": {"status": "implemented_reviewed_sourceprep_passed_APK_build_next", "agentSession": "ses_ddafd25a0ffeMcVSBtBLfrl9Mw", "scope": "bounded Java dispatch16, native JNI16 and actual merged port0 A/Start transitions32; no input/world mutation or readiness", "parentPrepareTestsPassed": 8, "workerSourcePrepTestsPassed": 24, "androidCompileRuntimeVerified": false, "next": "Build one encrypted diagnostic APK then observe actual ingress before more boot retries", "previewWorkflowConfirmed": ".github/workflows/black-coop-room-network-apk.yml", "oldPreviewRevision": "690a5917931a"},
-    "inputIngressApkBuild": {"runId": 46213596078, "revision": "14a63b4", "dispatchStatus": 204, "status": "success_native_compile_and_package_verification", "encryptedArtifactId": 15290424993, "encryptedDelivery": true, "apkSha256": "5758cc75a19894a4a3eb47423613541274a0cbc6f5f2cd589d8f8e98bde8dc96", "apkBytes": 22131671, "metadataHashMatchedLocally": true, "next": "New diagnostic APK dual run dispatched204; inspect bounded dispatch/JNI/mergedPad logs before more changes"},
-    "inputDiagnosticDualRun": {"runId": 46214517534, "runnerRevision": "9f95285", "apkBuildRun": 46213596078, "status": "completed_failure_before_both_menus", "bothNativeImagesOpened": true, "javaEventsPerDevice": 15, "javaGamepadAndLooseGateObserved": true, "nativeMarkersInApkVerified": true, "nativeLogsObserved": 0, "nativeLogAbsenceCause": "LOGI suppressed by SDK NDEBUG release policy", "fix": "Only two bounded native diagnostics changed to LOGR", "parentPrepareTestsPassed": 8, "actualSdkReleaseLoggingCheckPassed": true, "scope": "input observation only; no room or gameplay verified"},
-    "releaseVisibleInputApk": {"runId": 46217147680, "revision": "9f63d4c", "status": "success_native_compile_and_package_verification", "apkSha256": "ae79bf91e3a3bc902d44bd2336465fe30b25066fca4bd8f4d10f1c265afd14ee", "apkBytes": 22131671, "metadataHashMatchedLocally": true},
-    "releaseVisibleInputDual": {"runId": 46217817111, "runnerRevision": "9f63d4c", "apkBuildRun": 46217147680, "dispatchStatus": 204, "status": "completed_failure_host_cinematic_guest_menu_pass", "bothNativeImagesOpened": true, "javaNativeMergedPoll0PressAndReleaseObservedBothDevices": true, "roomJoined": false, "hostStartPressed": false, "next": "Use original skip_intros setting on fresh fixture VM; no more input-path guessing"},
-    "fixtureOriginalIntroSkip": {"implemented": true, "sourceOptionAndConsumerConfirmed": true, "onlyFreshEmulatorSetting": true, "refusesExistingBlackToml": true, "readbackRequired": true, "gameAssetsAndSavesUntouched": true, "visualTestsPassed": 41, "runtimeVerified": false},
-    "introSettingFirstTrial": {"runId": 46219139390, "revision": "6abf150", "status": "failed_before_launch_external_directory_not_initialized", "error": "run-as mkdir /sdcard/Android permission denied", "fix": "Initialize Activity first, force-stop before ISO selection, create absent settings under app UID, relaunch", "noPermissionRelaxation": true, "runtimeFixVerified": false},
-    "introSettingInitializedTrial": {"runId": 46219644305, "revision": "64733ff", "status": "failed_run_as_external_storage_mount_access", "appInitializationDidNotFixRunAs": true, "nextFix": "Ordinary ADB shell creates only absent fixture black.toml with readback; emulator-only, no root or permission changes", "runtimeVerified": false},
-    "adbIntroSettingTrial": {"runId": 46220075204, "revision": "90645d8", "status": "completed_failure_host_still_original_Criterion_video_guest_menu_pass", "settingReadbackBoth": true, "bothImagesOpened": true, "roomJoined": false, "startPressed": false, "nextChange": "48 observation frames instead of24; unchanged finite input budgets and strict menu gate", "settingEffectOnEveryMovieNotProven": true},
-    "longObservationDualResult": {"runId": 46221297947, "revision": "d176432", "status": "host_bootstrap_timeout900_guest_menu_pass", "hostLastStartupFrame": 47, "hostLastScreen": "title", "nextChange": "Serial bootstrap with host HOME pause then guest bootstrap and host Activity restore; paired networking remains simultaneous", "hypothesisCpuContentionNotProven": true, "observationFramesRestored": 24, "noAdditionalPressesOrTimeouts": true},
-    "serialBootstrapDualResult": {"runId": 46222800695, "revision": "b63f644", "status": "both_menus_pass_forwarding_installed_live_density_returned_host_to_launcher", "bothNativeImagesOpened": true, "bothOriginalMenusObserved": true, "forwardingInstalled": true, "hostCrashBufferBytes": 0, "roomJoined": false, "startPressed": false, "nextFix": "Configure density120 before Activity startup; never change density after observed menus"},
-    "prelaunchDensityDualResult": {"runId": 46223767421, "revision": "43d3fc8", "status": "host_menu_pass_guest_post_title_film", "bothImagesOpened": true, "roomJoined": false, "startPressed": false, "noOldApkRetryOrInputBudgetIncrease": true},
-    "originalFilmGateDiagnostics": {"status": "implemented_reviewed_source_tests_passed_build_next", "agentSession": "ses_dda6af5c8ffeiriWKSXMHLwL7W", "scope": "release-visible bounded SkipVideo input/options/eligibility categories only; preserve original reads/writes/return and SkipPressed once", "transitionCap": 32, "parentPrepareTestsPassed": 10, "next": "Build encrypted diagnostic APK, measure actual film gate before changing behavior"},
-    "filmGateApkBuild": {"runId": 46225560566, "revision": "6901bdc", "status": "success_native_compile_package_and_encryption", "apkSha256": "281e5998a4f1ebd7d8788db99e75d9c2f5372da5c05c5d9cfb9b461815ce04ae", "apkBytes": 22132335, "metadataHashMatchedLocally": true},
-    "filmGateDualRun": {"runId": 46226491079, "runnerRevision": "6901bdc", "apkBuildRun": 46225560566, "status": "both_menus_pass_host_idle_movie_before_room_open", "bothNativeImagesOpened": true, "bothMenusObserved": true, "forwardingInstalled": true, "skipOptionLoadedBoth": true, "pressedAtOriginalFilmGateObserved": true, "nonIntroNonBackgroundFilmAfterIdleObserved": true, "roomJoined": false, "startPressed": false, "next": "Create host room immediately after host boot, before guest boot; verify HOSTING survives resume"},
-    "realPairStartWork66": {"runId": 46227531801, "runnerRevision": "3c2fe33", "apkBuildRun": 46225560566, "workflowExit": 0, "hostHostingAndGuestJoinedUi": true, "bothRoster2of4Ui": true, "hostStartPressed": true, "bothStoryPrepareAndDifficultyConfirmObserved": true, "bothStoryCommitObserved": false, "finalScreens": "opening story movie", "sharedGameplayVerified": false, "evidence": "memory/evidence/WORK66_REAL_ANDROID_PAIR_START_2026-11-29.json", "next": "Two bounded screen-classified post-Start movie skips, then verify actual original stages and independent world interaction", "visualTestsPassed": 44},
-    "postStartMovieTrial": {"runId": 46228817152, "revision": "7a7bc10", "status": "failed_before_ISO_by_Pixel_Launcher_ANR", "postStartChangeExercised": false, "nextFix": "Single emulator-only exact Pixel Launcher ANR Wait action and foreground app; never hide game ANR"},
-    "pairAfterStartOriginalScene": {"runId": 46229753304, "runnerRevision": "0d6a672", "apkBuildRun": 46225560566, "workflowExit": 0, "roomJoined": true, "hostStartPressed": true, "movieSkipsPerDevice": 2, "hostFirstPersonVisualVerified": true, "guestFinalScreen": "original four-days-earlier black transition", "bothLocalPosePostFrameAndUnitMembershipEvents": true, "guestSelectedStageMatch": true, "bothStoryCommit": false, "sharedGameplayVerified": false, "evidence": "memory/evidence/WORK66_PAIR_AFTER_START_ORIGINAL_SCENE_2026-11-29.json"},
-    "sceneGateDiagnosticsWork": {"status": "runtime_mask_identified_missing_resource_pair", "agentSession": "ses_dda2366a3ffeZ4lVRHS6kgYN4I", "scope": "bounded LOGR 13-bit prerequisite mask; cap16changes; source gates and original writes unchanged", "parentPrepareTestsPassed": 10, "nativeCompileRuntimeVerified": true, "next": "Build resource rejection diagnostic APK; gates unchanged"},
-    "resourceOpenDiagnostics": {"status": "implemented_reviewed_build_next", "schema": "BO_STAGE_OPEN_DIAG_R#_C#_W#_B#_E#", "processCap": 32, "parentPreparationTestsPassed": 11, "workerNativeAsanUbsanPassed": true, "gateOrTimeoutChanges": false, "next": "Compile encrypted diagnostic APK, then observe original resource rejection cause on actual paired emulator run"},
-    "resourceOpenDiagnosticApk": {"runId": 46234368517, "revision": "61caccd", "status": "success_compile_package_encryption", "apkSha256": "768acf9856b9c80f721762326308e23886f5182c7076a4994b57e7227725e0c9", "apkBytes": 22136895, "localMetadataMatched": true},
-    "resourceCollectionTimeoutEvidence": {"runId": 46237047049, "runnerRevision": "306e6ac", "apkBuildRun": 46234368517, "roomJoined": true, "hostStartPressed": true, "guestExactOpenRejectedGapAndEpisodeTimeout": true, "guestMasks": [483,499], "hostStreamingObserved": false, "sharedGameplayVerified": false, "evidence": "memory/evidence/WORK66_RESOURCE_COLLECTION_TIMEOUT_2026-11-29.json", "next": "Review once-per-launch original stream collection arming fix and stale/repeated-entry tests", "implementationAgent": "ses_dd9c92983ffePN9tNNxNy3rz22"},
-    "streamBoundResourceCollectionFix": {"status": "implemented_parent_preparation_tests_passed_build_next", "parentTestsPassed": 11, "collectionBoundary": "once per current launch at original streaming entry before unchanged loader", "timeoutValuesChanged": false, "readinessPredicatesChanged": false, "runtimeVerified": false, "next": "Compile encrypted APK then verify accepted exact resource pair and scene masks in original Android pair"},
-    "streamBoundResourceApk": {"runId": 46238886306, "revision": "3a4393d", "status": "success_native_package_jni_signature_encryption", "apkSha256": "45ef3e3ddf927fa5febe6f12ef43014c235c4871675cf78e91c999c433da407d", "apkBytes": 22137007, "localMetadataMatched": true},
-    "streamBoundResourceDual": {"runId": 46239883534, "runnerRevision": "7dc90ab", "apkBuildRun": 46238886306, "status": "both_resource_pairs_accepted_freshness_expires_before_stability", "bothResourcePairsAccepted": true, "collectionBoundaryFixRuntimeVerified": true, "hostMasks": [1007,487,503], "guestMasks": [1007,487,503], "bothStoryCommit": false, "sharedGameplayVerified": false, "evidence": "memory/evidence/WORK66_STREAM_BOUND_PAIR_ACCEPTED_2026-11-29.json", "next": "Review uninterrupted resource scene continuity across stability without TTL widening", "agentSession": "ses_dd9a48f69ffelPrpCCgPAie10n"},
-    "preStableSceneContinuityFix": {"status": "implemented_reviewed_tests_passed_build_next", "parentPreparationTestsPassed": 10, "workerNativeAsanUbsanPassed": true, "freshPairRequiredForSeed": true, "exactRunningNonfrontendCoreStreamRequired": true, "gapLimitMs": 350, "qualificationGatesUnchanged": true, "runtimeVerified": false, "next": "Build encrypted APK and verify uninterrupted original scene chain and both READY/COMMIT without assuming world sharing"},
-    "preStableContinuityApkBuild": {"runId": 46241661857, "revision": "9ed0045", "lastDirectStatus": "completed", "conclusion": "success", "apkSha256": "61e326462be25610550442f6b7dba5ba5a56bad7f8889328d690f2992b07ed4f", "apkBytes": 22136535, "localMetadataMatched": true, "next": "Read actual paired original scene continuity evidence"},
-    "preStableContinuityDual": {"runId": 46242847394, "runnerRevision": "37808f4", "apkBuildRun": 46241661857, "status": "failed_before_guest_activity_launch_and_ISO", "hostMenuAndHostingObserved": true, "guestLaunchRequested": false, "guestScreenshots": 0, "sceneContinuityFixExercised": false, "next": "Record exact am-start exit/process/window/ANR diagnostics and accept only independently confirmed foreground Activity; no crash hiding", "investigationAgent": "ses_dd9885289ffek6jB8xKvir15qY"},
-    "activityLaunchDiagnosticFix": {"status": "implemented_reviewed_parent_tests_passed", "visualTestsPassed": 50, "retriesAdded": false, "nonzeroAcceptance": "running PID plus matching foreground/resumed app Activity and app-only UI without Android modal", "failureDiagnostics": "bounded encrypted returncode PID window activity ANR XML", "next": "Same continuity APK dual trial; no APK rebuild"},
-    "continuityDualMeasured": {"runId": 46244094608, "runnerRevision": "0530aad", "apkBuildRun": 46241661857, "roomJoined": true, "hostStartPressed": true, "hostMasks": [1007,495,487,503], "guestMasks": [], "hostFinalScreen": "four-days-earlier transition", "guestFinalScreen": "opening story movie", "chainRevokedBeforePairExpiry": true, "exactRevokeCauseKnown": false, "bothStoryCommit": false, "sharedGameplayVerified": false, "evidence": "memory/evidence/WORK66_CONTINUITY_REVOKED_BEFORE_EXPIRY_2026-11-29.json", "next": "Bounded exact continuity revoke-reason diagnostics; no gap/TTL widening", "agentSession": "ses_dd9a48f69ffelPrpCCgPAie10n"},
-    "continuityRevokeDiagnostics": {"status": "implemented_reviewed_tests_passed_build_next", "schema": "OriginalSceneContinuity reason=N deltaBucket=N", "changeReportCap": 16, "parentPreparationTestsPassed": 10, "workerNativeSanitizerTestsPassed": 3, "gatesOrBudgetsChanged": false, "next": "Build measured APK then identify actual continuity revoke cause on emulator pair"},
-    "continuityRevokeApk": {"runId": 46245843405, "revision": "216abd1", "status": "success_compile_package_encryption", "apkSha256": "ec48696fa8479d486cc9e529a0ca3e834dcbda7a8e2a19bea4f436361ac4258c", "apkBytes": 22137287, "localMetadataMatched": true},
-    "continuityRevokeDual": {"runId": 46247006864, "runnerRevision": "21e384d", "apkBuildRun": 46245843405, "status": "in_progress", "next": "Decode actual scene continuity revoke reasons before predicate changes; shared gameplay unverified"},
-    "guestOriginalPartApplyNext": {"agentSession": "ses_dd996db73ffe0egRA5NJeGlvus", "status": "replay_tool_added_exact_abort_trial_preparing", "scope": "same-authored-prop original guest apply using established ordinal publication identity; no production enable or speculative ABI", "parentTestsPassed": 4, "priorWork62ExactIntegratedCollisionSuccessLocated": true, "missing": ["actual guest launch chronology", "exact adapter abort before and after readback", "exact adapter reload rejection"], "instructions": "coop/engine_lab/GUEST_PART_EXPERIMENT.md", "next": "Use proven JVM namespace or disposable host-PIC build for bounded exact abort-before trial; no fabricated source transition"},
-    "guestPartAbortBeforeActual": {"exitCode": -11, "minimumFrames": 1500, "jniCheckpoints": [1,2,3], "failureBoundary": "NewObject PrivatePartAuthorityFixture", "tlsApplyAbortMarkersObserved": false, "jniJvmFatalMutexWarnings": 0, "externalTransitionConsumedByLiveFixture": false, "independentHostOriginProven": false, "evidence": "memory/evidence/WORK66_GUEST_PART_ABORT_FIXTURE_CRASH_2026-11-29.json", "next": "Diagnose exact native/JVM fixture boundary and signal policy before retry; establish separate host-origin event later"},
-    "guestJniBoundaryControls": {"openJdkHeaderExitCode": 0, "androidHeaderExitCode": 0, "jniWarningsFatalMarkers": 0, "signalDispositionsUnchanged": true, "oldLibraryAlreadySkipsAbortTraceInLiveJni": true, "crashingThreadIdentified": false, "rootCauseKnown": false, "evidence": "memory/evidence/WORK66_GUEST_JNI_BOUNDARY_CONTROLS_2026-11-29.json", "next": "Exact engine-process fault-thread and signal observations; checkpoint alone cannot attribute crash to NewObject"},
-    "guestExactFaultTrace": {"exitCode": 159, "minimumFrames": 2160, "newObjectCompleted": true, "signalDeliveries": 0, "jniFatalWarnings": 0, "sceneReadback": [1,1,1,1,1,1], "tlsDelivered": false, "earlierSegvCauseKnown": false, "runnerMissingSurveyAndTargetHitFlagsFixed": true, "parentTestsPassed": 7, "evidence": "memory/evidence/WORK66_GUEST_EXACT_TRACE_PRE_TLS_GUARD_2026-11-29.json", "next": "Corrected exact abort-before replay with same tracer/library; keep host-origin limitations explicit"},
-    "soundTransitionExperiment": {"status": "implemented_tests_passed_actual_trial_running", "parentPythonTestsPassed": 6, "workerNativeAsanUbsanPassed": true, "workerBuildWarningsErrors": 0, "runtimeSecondsBound": 120, "newGuestCalls": false, "rootLifetimeProven": false, "p2OwnershipProven": false, "factoryCapacityProven": false, "instructions": "coop/engine_lab/SOUND_TRANSITION_EXPERIMENT.md", "agentSession": "ses_dd9b9d536ffewzySaCMuJchCMx", "next": "Inspect actual paired original reservation/publication/detach/release transitions; do not promote unattributed helpers or endpoint snapshots"},
-    "soundTransitionFirstTrial": {"exitCode": 124, "pairedUnattributedHelperReservations": 28, "ownerBoundBuilderPublicationDetachRelease": 0, "readFailures": 0, "ambiguities": 0, "resourceChanges": 0, "p1PoolOrRestartObserved": false, "destroyedMutexWarnings": 4, "jniJvmFatalWarnings": 0, "p2OwnershipProven": false, "next": "Stock-only 120-second trial running using same library, no rebuild"},
-    "soundTransitionStockTrial": {"sourceRevision": "ed02402", "minimumFrames": 4680, "exitCode": 124, "ownedReserved": 2, "published": 2, "unattributedHelpers": 35, "rejected": 33, "readFailureAmbiguityResourceChange": 0, "detachReleaseRecordClear": 0, "originalRestartQueued": false, "destroyedMutexWarnings": 2, "factoryCapacityProven": false, "p2OwnershipProven": false, "evidence": "memory/evidence/WORK65E_ORIGINAL_OWNER_SOUND_TRANSITIONS_2026-11-29.json", "next": "Classify rejects by site/reason and cover source-confirmed full-word clears; do not infer missing transitions from endpoints"},
-    "soundTransitionV3": {"exitCode": 0, "minimumFrames": 960, "restartQueuedAndRelinked": true, "normalTeardownVerified": false, "ownedReservedPublishedDetached": [2,2,2], "releasedRecordCleared": [0,0], "rejected": 37, "legacy33Reproduced": true, "warningsReadfailResourcechange": 0, "parentTestsPassed": 9, "evidence": "memory/evidence/WORK65F_SOUND_RESERVATION_REJECTION_CAUSES_2026-11-29.json", "next": "Observe typed four-byte owner-vector acquisition and clears; no synthetic endpoint repair or P2 activation"},
-    "soundSlotInitResearchWork65C": {"status": "metadata_source_contracts_reviewed", "parentTestsPassed": 6, "workerPinnedMethodsMatched": 7, "workerStateTargetsMatched": 4, "research": "docs/ORIGINAL_SOUND_VTABLE_INIT_RESEARCH_WORK65C_AR.md", "finding": "Natural BDD60/B7F70 initializes independent voice resources; availability and stop are not reservation/release", "runtimeOwnershipProven": false, "next": "Implement bounded natural initializer resource uniqueness experiment without new guest calls", "agentSession": "ses_dd9b9d536ffewzySaCMuJchCMx"},
-    "naturalSoundInitExperiment": {"status": "actual_original_unique_resource_initialization_observed", "sourceRevision": "8b70130", "parentPythonTestsPassed": 9, "workerNativeSanitizerFixturesPassed": 2, "completedInitializers": 1, "helperCompletions": 37, "uniqueResourcesPerRole": [37,37,37], "nullDuplicateInvalid": 0, "minimumFrames": 4020, "exitCode": 124, "timedOut": true, "destroyedMutexWarnings": 2, "cleanShutdownVerified": false, "jniSignalFatalWarnings": 0, "rootLifetimeProven": false, "p2OwnershipProven": false, "runtimeSecondsBound": 120, "evidence": "memory/evidence/WORK65D_NATURAL_SOUND_RESOURCE_UNIQUENESS_2026-11-29.json", "agentSession": "ses_dd9b9d536ffewzySaCMuJchCMx", "next": "Owner-bound before/after reservation/publication/detach/release transitions; no new guest calls or production activation"},
-    "ownerGoalReaffirmed20261129": {"objective": "All room humans enter one shared original story world after host Start and complete campaign together", "autonomousLabDecisionsAuthorized": true, "completed": false},
-    "parallelIndependentActorSoundWork": {"agentSession": "ses_dd9b9d536ffewzySaCMuJchCMx", "status": "source_contract_checks_added_resolving_slot_methods_next", "scope": "independent P2 external sound entry ownership, no production activation or AI change", "parentTestsPassed": 4, "workerPrivateSourceShapesMatched": 7, "research": "docs/ORIGINAL_SOUND_ENTRY_CONSTRUCTOR_RESEARCH_WORK65B_AR.md", "next": "Resolve vtable28D050 availability/init/release and original allocator lifecycle before owner-bound reservation experiment", "runtimeOwnershipProven": false},
-    "creditGatedStartupCorrection": {"status": "implemented_reviewed_runtime_pending", "evidenceRun": 46235342563, "finding": "Early title artwork consumed attempts before verified translator credit; returned title had no budget", "fix": "Wait for verified credit; retain witness across movie; reserve third press for post-movie title", "attemptOrTimeoutBudgetIncreased": false, "visualTestsPassed": 47, "next": "Retry same resource diagnostic APK with corrected startup policy"},
-    "resourceOpenDiagnosticDual": {"runId": 46235342563, "revision": "61caccd", "apkBuildRun": 46234368517, "status": "host_hosting_guest_title_bootstrap_failed_before_join_start", "successfulOpenRoutesObserved": [1,2,3], "observedOnlyGenericNoEpisodeDiagnostics": true, "missionResourceRejectionNotExercised": true, "next": "Review bounded title startup policy against actual guest images before retrying same measured APK", "startupInvestigationAgent": "ses_dd9db7792ffevpdnY5OWWDoMfn"},
-    "sceneGateApkBuild": {"runId": 46231231007, "revision": "c715c2f", "status": "success_native_compile_package_encryption", "apkSha256": "a54d902e454f826e30a4b9a2abf518136847f3e0d8b2d4ab08eee6db21c907a8", "apkBytes": 22133303, "metadataHashMatchedLocally": true},
-    "sceneGateDualRun": {"runId": 46232513806, "runnerRevision": "84795e6", "apkBuildRun": 46231231007, "status": "room_start_pass_both_scene_resource_pairs_missing", "hostMasks": [483,499], "guestMasks": [483,499], "sharedGameplayVerified": false, "evidence": "memory/evidence/WORK66_SCENE_GATE_RESOURCE_PAIR_BLOCKER_2026-11-29.json", "next": "Review bounded resource-open route/classification/rejection diagnostics under implementation; timeout versus relative path versus absent hook remains unresolved", "investigationAgent": "ses_dd9fe23bdffeLzbMmDo92Mah2Z", "existingResourceContractSanitizersPassed": true, "pinnedBuildSingleLibmainWitness": true, "timeoutChanged": false},
-    "poolContinuityRuntime": {"sourceRevision": "73c5681", "soundTestsPassed": 22, "buildExit": 0, "status": "completed_exit0_restart_relink", "minimumRendererFrames": 960, "jniWarnings": 0, "destroyedMutexWarnings": 0, "jvmSignalHandlerWarnings": 0, "observedPhases": [2131, 2132, 2133], "allEndpointsRootPoolGenerationSlotsEqual": true, "ownerReleaseObservations": 0, "privateOutput": "/tmp/opencode/work65-pool-continuity-runtime", "P2OrSharedGameplayVerified": false, "continuousLifetimeProven": false},
-    "javaHostedSignalPolicyFix": {"implemented": true, "guardFlag": "BO_HEADLESS_JAVA_HOSTED_RUNTIME", "preservesJvmSignalHandlers": true, "nativeDiagnosticsWithoutFlagUnchanged": true, "restorationCli": "sound_release_observer.py --java-host-signal-policy", "soundTestsPassed": 18, "privateBuild": "in_progress_private-sound-jvm-policy.so", "runtimeVerified": false},
-    "javaHostedPolicyRuntime": {"sourceRevision": "68d1a73", "buildExit": 0, "status": "completed_exit0_original_restart_and_relink", "minimumRendererFrames": 1800, "jniWarnings": 0, "jvmSignalHandlerWarnings": 0, "destroyedMutexWarnings": 0, "jvmFatalReportFiles": 0, "rootGenerationObserved": true, "naturalEmptyToFourAndBindingObserved": true, "ownerReleaseObservations": 0, "privateOutput": "/tmp/opencode/work65-jvm-policy-runtime", "acceptance": "not_P2_or_shared_gameplay_or_full_process_teardown", "evidence": "memory/evidence/WORK65_ORIGINAL_RESTART_JVM_POLICY_2026-11-29.json", "next": "Identify original restart cleanup path because owner release observer was not reached"},
-    "boundReleaseRetry": {"previousFixtureFailure": "2 tests missing newly required bind anchor", "fixtureCorrected": true, "buildExit": 0, "runtime": "completed_timeout124_no_path_observed", "rendererFrames": 10740, "signals": [11, 6], "destroyedMutexWarnings": 1, "releaseMarkers": 0, "rootMarkers": 0, "restartQueued": false, "jvmSignalHandlerConflictObserved": true, "privateOutput": "/tmp/opencode/work65-release-bound-runtime", "lifecycleOrP2Verified": false, "next": "Isolate host signal handler conflict and missing mission path, no identical rerun"},
-    "naturalSoundReleaseWork": {"status": "read_only_observer_in_progress_by_general_agent", "agentSession": "ses_ddb9147faffe8NeyWXkpMAYH8Z", "runtimeRestartModeImplemented": true, "soundTestsPassed": 11, "nativeReleaseRuntimeVerified": false, "next": "Review observer, build original lab, run --restart and verify row detachment then owner collection release and generation revocation; no P2 readiness from flags alone"},
-    "audioShutdownReview": {"reviewedRevision": "7da5696", "mixerMutexGlobalBeforeStartOutput": true, "secondCallbackPumpInfiniteLoop": true, "source": "private SDK runtime/xdk/dsound.cpp StartHostThread(dsound)", "joinedSinkDoesNotProveWholeRuntimeTeardown": true, "next": "Await pending build then execute bounded runtime; inspect all aborts including callback pump; dual run still pending"},
-    "joinedAudioRuntime": {"sourceRevision": "7da5696", "buildExit": 0, "status": "completed_timeout124_shutdown_still_unclean", "minimumFrames": 3960, "signalsRecorded": [], "jniWarnings": 0, "destroyedMutexWarnings": 2, "managerRootGenerationObserved": true, "scopeObservations": 24, "naturalEmptyToFourAndBindingObserved": true, "privateOutput": "/tmp/opencode/work65-joined-audio-runtime", "p2OrSharedGameplayClaimed": false, "next": "Resolve remaining SDK worker teardown; absence of signal markers does not negate FORTIFY warnings"},
-    "privateAudioShutdownFix": {"source": "coop/engine_lab/joined_null_audio.cpp", "abortSymbolization": "sound::Render on detached audio::StartOutput thread", "referenceSink": "infinite detached thread", "change": "lab-only jthread stop/join before global mixer destruction; original mixer still invoked", "syntheticCompilePassed": true, "processExitChecksPassed": 5, "privateEngineBuild": "in_progress", "originalP2LifecycleVerified": false},
-    "freshUiCaptureFix": {"boundedAttempts": 4, "requiresCurrentHierarchy": true, "preventsStaleDumpReuse": true, "visualTestsPassed": 31, "runtimeVerified": false},
+    "emulatorPickerReset": {
+      "implemented": true,
+      "scope": "installed DocumentsUI packages only before fixture import; emulator guard; game/provider data untouched",
+      "visualTestsPassed": 33,
+      "runtimeVerified": false
+    },
+    "latestDualPending": {
+      "runId": 46199689807,
+      "revision": "17e8700",
+      "lastChecked": "2026-11-29",
+      "status": "completed_failure",
+      "noDuplicateDispatched": true
+    },
+    "dualPickerResetTrial": {
+      "runId": 46200781526,
+      "revision": "dc6ada7",
+      "statusLastChecked": "completed_failure",
+      "hostMenuPassed": true,
+      "guestBlockedByLateFullscreenConfirmation": true,
+      "firstGuestHierarchyEmpty": true,
+      "fix": "bounded import UI wait instead of early break on unrecognized hierarchy; no speculative taps",
+      "roomOrStartVerified": false
+    },
+    "naturalOwnerReleaseTrial": {
+      "observerReviewed": true,
+      "observerTestsPassed": 4,
+      "privateBuildExit": 0,
+      "status": "failed_verification_timeout124_no_release_or_restart_observed",
+      "rendererFrames": 10740,
+      "signals": [
+        11,
+        6,
+        6
+      ],
+      "destroyedMutexWarnings": 2,
+      "slotMarkers": 0,
+      "releaseMarkers": 0,
+      "restartQueued": false,
+      "privateOutput": "/tmp/opencode/work65-natural-owner-release-runtime",
+      "markerIntegerCount": 22,
+      "readyAndLifetimeAlwaysFalse": true,
+      "next": "Inspect first private native signal; do not infer mission or release from renderer frames"
+    },
+    "dualWorldContractSummary": {
+      "implemented": true,
+      "usesExistingChecker": true,
+      "onlyCurrentAppJournal": true,
+      "commitAloneRejected": true,
+      "visualTestsPassed": 35,
+      "sharedGameplayVerified": false
+    },
+    "releaseTrialFollowup": {
+      "reviewedRevision": "88d7cb8",
+      "firstFaultSymbol": "kernel::Disc::Entry destruction / Disc destructor near shutdown",
+      "missingObserverThreadEnableFound": true,
+      "privateObjectiveBindReleaseFlagAdded": true,
+      "privateBuild": "in_progress_private-sound-release-bound.so",
+      "runtimeVerified": false,
+      "causeOfAllMissingMarkersNotProven": true
+    },
+    "lateFullscreenDualPending": {
+      "runId": 46201668763,
+      "revision": "88d7cb8",
+      "statusLastChecked": "completed_failure_before_menus",
+      "bothNativeImagesOpened": true,
+      "guestFinalScreen": "BLACK title copyright footer",
+      "hostFinalScreen": "cinematic with pause glyph",
+      "roomJoined": false,
+      "hostStartPressed": false,
+      "fix": "Strict bottom copyright title recognition and bounded four pre-title skips",
+      "visualTestsPassed": 36,
+      "realGuestTsvClassifiedTitle": true,
+      "realHostPngClassifiedCinematic": true
+    },
+    "restartAudioPoolTrace": {
+      "baseRevision": "17ccae9",
+      "status": "completed_source_findings_runtime_lifetime_unresolved",
+      "agentSession": "ses_ddb787773ffedjgIk5KlG5mnyp",
+      "question": "Does original RestartLevel preserve the pool, release via another path, or bypass the hooked symbol?",
+      "noRuntimeReadinessClaim": true
+    },
+    "restartPoolTraceFindings": {
+      "releaseHookLinkedCorrectly": true,
+      "ownerReleaseCallers": [
+        "001554D0",
+        "0015570D"
+      ],
+      "binding00141560AlsoDetachesOldRows": true,
+      "reservationRetainedByRowDetach": true,
+      "restartHandlerIndirectUnresolved": true,
+      "poolPersistenceOrReleaseStillUnproven": true
+    },
+    "poolContinuityObserverWork": {
+      "status": "implemented_reviewed_private_build_in_progress",
+      "agentSession": "ses_ddb72e111ffesalGNVAkAsovzM",
+      "boundaries": [
+        2131,
+        2132,
+        2133
+      ],
+      "agentTestsPassed": 3,
+      "markerIntegerCount": 12,
+      "baselineImmutable": true,
+      "capReports": 16,
+      "noLifetimeFromEqualEndpoints": true,
+      "runtimeVerified": false,
+      "next": "Run original --restart after build completion and inspect endpoint generations/identities before independent P2 resource construction"
+    },
+    "titleFooterDualPending": {
+      "runId": 46203087391,
+      "revision": "d1b966b",
+      "statusLastChecked": "completed_failure_guest_title_host_menu",
+      "bothNativeImagesOpened": true,
+      "hostMenuPassed": true,
+      "roomJoined": false,
+      "hostStartPressed": false,
+      "nextFix": "Second verified title attempt uses source-mapped Android BUTTON_A; local Join field default cleared and readback required"
+    },
+    "controllerTitleDualResult": {
+      "runId": 46206249970,
+      "revision": "08d9d28",
+      "status": "completed_failure_both_still_title",
+      "bothImagesOpened": true,
+      "roomJoined": false,
+      "startPressed": false,
+      "nextFix": "Exact cropped translator credit enables one final bounded confirm",
+      "realHostAndGuestCreditOcrPassed": true,
+      "visualTestsPassed": 39
+    },
+    "creditTitleDualResult": {
+      "runId": 46207645993,
+      "revision": "9c3ea92",
+      "status": "completed_failure_both_still_title",
+      "bothImagesOpened": true,
+      "roomJoined": false,
+      "startPressed": false,
+      "sourceFinding": "BlackActivity dispatchKeyEvent requires SOURCE_GAMEPAD/JOYSTICK for nativeLooseKey; default shell keyboard source bypasses mapping",
+      "fix": "input gamepad keyevent --longpress KEYCODE_BUTTON_A for verified title attempts only",
+      "runtimeFixVerified": false
+    },
+    "gamepadSourceDualResult": {
+      "runId": 46209191735,
+      "revision": "5cf0b61",
+      "status": "completed_failure_guest_post_title_cinematic_host_menu_pass",
+      "bothImagesOpened": true,
+      "hostMenuPassed": true,
+      "guestTitlePassed": true,
+      "roomJoined": false,
+      "startPressed": false,
+      "nextFix": "Source-gamepad A for pause-glyph-classified cinematic; observe after input budget exhaustion without extra presses"
+    },
+    "cinematicGamepadDualResult": {
+      "runId": 46210504653,
+      "revision": "a9537ef",
+      "status": "completed_failure_before_both_menus",
+      "bothImagesOpened": true,
+      "roomJoined": false,
+      "startPressed": false,
+      "nextFix": "Original PRESS START uses BUTTON_START on third translator-credit-gated title attempt; same budget",
+      "ifStillFails": "Measure native input ingress, do not keep increasing OCR or input retries"
+    },
+    "pressStartDualResult": {
+      "runId": 46212008932,
+      "revision": "95bdfc1",
+      "status": "completed_failure_before_both_menus",
+      "bothImagesOpened": true,
+      "roomJoined": false,
+      "startPressed": false,
+      "noFurtherSpeculativeInputRetries": true
+    },
+    "inputIngressDiagnosticsWork": {
+      "status": "implemented_reviewed_sourceprep_passed_APK_build_next",
+      "agentSession": "ses_ddafd25a0ffeMcVSBtBLfrl9Mw",
+      "scope": "bounded Java dispatch16, native JNI16 and actual merged port0 A/Start transitions32; no input/world mutation or readiness",
+      "parentPrepareTestsPassed": 8,
+      "workerSourcePrepTestsPassed": 24,
+      "androidCompileRuntimeVerified": false,
+      "next": "Build one encrypted diagnostic APK then observe actual ingress before more boot retries",
+      "previewWorkflowConfirmed": ".github/workflows/black-coop-room-network-apk.yml",
+      "oldPreviewRevision": "690a5917931a"
+    },
+    "inputIngressApkBuild": {
+      "runId": 46213596078,
+      "revision": "14a63b4",
+      "dispatchStatus": 204,
+      "status": "success_native_compile_and_package_verification",
+      "encryptedArtifactId": 15290424993,
+      "encryptedDelivery": true,
+      "apkSha256": "5758cc75a19894a4a3eb47423613541274a0cbc6f5f2cd589d8f8e98bde8dc96",
+      "apkBytes": 22131671,
+      "metadataHashMatchedLocally": true,
+      "next": "New diagnostic APK dual run dispatched204; inspect bounded dispatch/JNI/mergedPad logs before more changes"
+    },
+    "inputDiagnosticDualRun": {
+      "runId": 46214517534,
+      "runnerRevision": "9f95285",
+      "apkBuildRun": 46213596078,
+      "status": "completed_failure_before_both_menus",
+      "bothNativeImagesOpened": true,
+      "javaEventsPerDevice": 15,
+      "javaGamepadAndLooseGateObserved": true,
+      "nativeMarkersInApkVerified": true,
+      "nativeLogsObserved": 0,
+      "nativeLogAbsenceCause": "LOGI suppressed by SDK NDEBUG release policy",
+      "fix": "Only two bounded native diagnostics changed to LOGR",
+      "parentPrepareTestsPassed": 8,
+      "actualSdkReleaseLoggingCheckPassed": true,
+      "scope": "input observation only; no room or gameplay verified"
+    },
+    "releaseVisibleInputApk": {
+      "runId": 46217147680,
+      "revision": "9f63d4c",
+      "status": "success_native_compile_and_package_verification",
+      "apkSha256": "ae79bf91e3a3bc902d44bd2336465fe30b25066fca4bd8f4d10f1c265afd14ee",
+      "apkBytes": 22131671,
+      "metadataHashMatchedLocally": true
+    },
+    "releaseVisibleInputDual": {
+      "runId": 46217817111,
+      "runnerRevision": "9f63d4c",
+      "apkBuildRun": 46217147680,
+      "dispatchStatus": 204,
+      "status": "completed_failure_host_cinematic_guest_menu_pass",
+      "bothNativeImagesOpened": true,
+      "javaNativeMergedPoll0PressAndReleaseObservedBothDevices": true,
+      "roomJoined": false,
+      "hostStartPressed": false,
+      "next": "Use original skip_intros setting on fresh fixture VM; no more input-path guessing"
+    },
+    "fixtureOriginalIntroSkip": {
+      "implemented": true,
+      "sourceOptionAndConsumerConfirmed": true,
+      "onlyFreshEmulatorSetting": true,
+      "refusesExistingBlackToml": true,
+      "readbackRequired": true,
+      "gameAssetsAndSavesUntouched": true,
+      "visualTestsPassed": 41,
+      "runtimeVerified": false
+    },
+    "introSettingFirstTrial": {
+      "runId": 46219139390,
+      "revision": "6abf150",
+      "status": "failed_before_launch_external_directory_not_initialized",
+      "error": "run-as mkdir /sdcard/Android permission denied",
+      "fix": "Initialize Activity first, force-stop before ISO selection, create absent settings under app UID, relaunch",
+      "noPermissionRelaxation": true,
+      "runtimeFixVerified": false
+    },
+    "introSettingInitializedTrial": {
+      "runId": 46219644305,
+      "revision": "64733ff",
+      "status": "failed_run_as_external_storage_mount_access",
+      "appInitializationDidNotFixRunAs": true,
+      "nextFix": "Ordinary ADB shell creates only absent fixture black.toml with readback; emulator-only, no root or permission changes",
+      "runtimeVerified": false
+    },
+    "adbIntroSettingTrial": {
+      "runId": 46220075204,
+      "revision": "90645d8",
+      "status": "completed_failure_host_still_original_Criterion_video_guest_menu_pass",
+      "settingReadbackBoth": true,
+      "bothImagesOpened": true,
+      "roomJoined": false,
+      "startPressed": false,
+      "nextChange": "48 observation frames instead of24; unchanged finite input budgets and strict menu gate",
+      "settingEffectOnEveryMovieNotProven": true
+    },
+    "longObservationDualResult": {
+      "runId": 46221297947,
+      "revision": "d176432",
+      "status": "host_bootstrap_timeout900_guest_menu_pass",
+      "hostLastStartupFrame": 47,
+      "hostLastScreen": "title",
+      "nextChange": "Serial bootstrap with host HOME pause then guest bootstrap and host Activity restore; paired networking remains simultaneous",
+      "hypothesisCpuContentionNotProven": true,
+      "observationFramesRestored": 24,
+      "noAdditionalPressesOrTimeouts": true
+    },
+    "serialBootstrapDualResult": {
+      "runId": 46222800695,
+      "revision": "b63f644",
+      "status": "both_menus_pass_forwarding_installed_live_density_returned_host_to_launcher",
+      "bothNativeImagesOpened": true,
+      "bothOriginalMenusObserved": true,
+      "forwardingInstalled": true,
+      "hostCrashBufferBytes": 0,
+      "roomJoined": false,
+      "startPressed": false,
+      "nextFix": "Configure density120 before Activity startup; never change density after observed menus"
+    },
+    "prelaunchDensityDualResult": {
+      "runId": 46223767421,
+      "revision": "43d3fc8",
+      "status": "host_menu_pass_guest_post_title_film",
+      "bothImagesOpened": true,
+      "roomJoined": false,
+      "startPressed": false,
+      "noOldApkRetryOrInputBudgetIncrease": true
+    },
+    "originalFilmGateDiagnostics": {
+      "status": "implemented_reviewed_source_tests_passed_build_next",
+      "agentSession": "ses_dda6af5c8ffeiriWKSXMHLwL7W",
+      "scope": "release-visible bounded SkipVideo input/options/eligibility categories only; preserve original reads/writes/return and SkipPressed once",
+      "transitionCap": 32,
+      "parentPrepareTestsPassed": 10,
+      "next": "Build encrypted diagnostic APK, measure actual film gate before changing behavior"
+    },
+    "filmGateApkBuild": {
+      "runId": 46225560566,
+      "revision": "6901bdc",
+      "status": "success_native_compile_package_and_encryption",
+      "apkSha256": "281e5998a4f1ebd7d8788db99e75d9c2f5372da5c05c5d9cfb9b461815ce04ae",
+      "apkBytes": 22132335,
+      "metadataHashMatchedLocally": true
+    },
+    "filmGateDualRun": {
+      "runId": 46226491079,
+      "runnerRevision": "6901bdc",
+      "apkBuildRun": 46225560566,
+      "status": "both_menus_pass_host_idle_movie_before_room_open",
+      "bothNativeImagesOpened": true,
+      "bothMenusObserved": true,
+      "forwardingInstalled": true,
+      "skipOptionLoadedBoth": true,
+      "pressedAtOriginalFilmGateObserved": true,
+      "nonIntroNonBackgroundFilmAfterIdleObserved": true,
+      "roomJoined": false,
+      "startPressed": false,
+      "next": "Create host room immediately after host boot, before guest boot; verify HOSTING survives resume"
+    },
+    "realPairStartWork66": {
+      "runId": 46227531801,
+      "runnerRevision": "3c2fe33",
+      "apkBuildRun": 46225560566,
+      "workflowExit": 0,
+      "hostHostingAndGuestJoinedUi": true,
+      "bothRoster2of4Ui": true,
+      "hostStartPressed": true,
+      "bothStoryPrepareAndDifficultyConfirmObserved": true,
+      "bothStoryCommitObserved": false,
+      "finalScreens": "opening story movie",
+      "sharedGameplayVerified": false,
+      "evidence": "memory/evidence/WORK66_REAL_ANDROID_PAIR_START_2026-11-29.json",
+      "next": "Two bounded screen-classified post-Start movie skips, then verify actual original stages and independent world interaction",
+      "visualTestsPassed": 44
+    },
+    "postStartMovieTrial": {
+      "runId": 46228817152,
+      "revision": "7a7bc10",
+      "status": "failed_before_ISO_by_Pixel_Launcher_ANR",
+      "postStartChangeExercised": false,
+      "nextFix": "Single emulator-only exact Pixel Launcher ANR Wait action and foreground app; never hide game ANR"
+    },
+    "pairAfterStartOriginalScene": {
+      "runId": 46229753304,
+      "runnerRevision": "0d6a672",
+      "apkBuildRun": 46225560566,
+      "workflowExit": 0,
+      "roomJoined": true,
+      "hostStartPressed": true,
+      "movieSkipsPerDevice": 2,
+      "hostFirstPersonVisualVerified": true,
+      "guestFinalScreen": "original four-days-earlier black transition",
+      "bothLocalPosePostFrameAndUnitMembershipEvents": true,
+      "guestSelectedStageMatch": true,
+      "bothStoryCommit": false,
+      "sharedGameplayVerified": false,
+      "evidence": "memory/evidence/WORK66_PAIR_AFTER_START_ORIGINAL_SCENE_2026-11-29.json"
+    },
+    "sceneGateDiagnosticsWork": {
+      "status": "runtime_mask_identified_missing_resource_pair",
+      "agentSession": "ses_dda2366a3ffeZ4lVRHS6kgYN4I",
+      "scope": "bounded LOGR 13-bit prerequisite mask; cap16changes; source gates and original writes unchanged",
+      "parentPrepareTestsPassed": 10,
+      "nativeCompileRuntimeVerified": true,
+      "next": "Build resource rejection diagnostic APK; gates unchanged"
+    },
+    "resourceOpenDiagnostics": {
+      "status": "implemented_reviewed_build_next",
+      "schema": "BO_STAGE_OPEN_DIAG_R#_C#_W#_B#_E#",
+      "processCap": 32,
+      "parentPreparationTestsPassed": 11,
+      "workerNativeAsanUbsanPassed": true,
+      "gateOrTimeoutChanges": false,
+      "next": "Compile encrypted diagnostic APK, then observe original resource rejection cause on actual paired emulator run"
+    },
+    "resourceOpenDiagnosticApk": {
+      "runId": 46234368517,
+      "revision": "61caccd",
+      "status": "success_compile_package_encryption",
+      "apkSha256": "768acf9856b9c80f721762326308e23886f5182c7076a4994b57e7227725e0c9",
+      "apkBytes": 22136895,
+      "localMetadataMatched": true
+    },
+    "resourceCollectionTimeoutEvidence": {
+      "runId": 46237047049,
+      "runnerRevision": "306e6ac",
+      "apkBuildRun": 46234368517,
+      "roomJoined": true,
+      "hostStartPressed": true,
+      "guestExactOpenRejectedGapAndEpisodeTimeout": true,
+      "guestMasks": [
+        483,
+        499
+      ],
+      "hostStreamingObserved": false,
+      "sharedGameplayVerified": false,
+      "evidence": "memory/evidence/WORK66_RESOURCE_COLLECTION_TIMEOUT_2026-11-29.json",
+      "next": "Review once-per-launch original stream collection arming fix and stale/repeated-entry tests",
+      "implementationAgent": "ses_dd9c92983ffePN9tNNxNy3rz22"
+    },
+    "streamBoundResourceCollectionFix": {
+      "status": "implemented_parent_preparation_tests_passed_build_next",
+      "parentTestsPassed": 11,
+      "collectionBoundary": "once per current launch at original streaming entry before unchanged loader",
+      "timeoutValuesChanged": false,
+      "readinessPredicatesChanged": false,
+      "runtimeVerified": false,
+      "next": "Compile encrypted APK then verify accepted exact resource pair and scene masks in original Android pair"
+    },
+    "streamBoundResourceApk": {
+      "runId": 46238886306,
+      "revision": "3a4393d",
+      "status": "success_native_package_jni_signature_encryption",
+      "apkSha256": "45ef3e3ddf927fa5febe6f12ef43014c235c4871675cf78e91c999c433da407d",
+      "apkBytes": 22137007,
+      "localMetadataMatched": true
+    },
+    "streamBoundResourceDual": {
+      "runId": 46239883534,
+      "runnerRevision": "7dc90ab",
+      "apkBuildRun": 46238886306,
+      "status": "both_resource_pairs_accepted_freshness_expires_before_stability",
+      "bothResourcePairsAccepted": true,
+      "collectionBoundaryFixRuntimeVerified": true,
+      "hostMasks": [
+        1007,
+        487,
+        503
+      ],
+      "guestMasks": [
+        1007,
+        487,
+        503
+      ],
+      "bothStoryCommit": false,
+      "sharedGameplayVerified": false,
+      "evidence": "memory/evidence/WORK66_STREAM_BOUND_PAIR_ACCEPTED_2026-11-29.json",
+      "next": "Review uninterrupted resource scene continuity across stability without TTL widening",
+      "agentSession": "ses_dd9a48f69ffelPrpCCgPAie10n"
+    },
+    "preStableSceneContinuityFix": {
+      "status": "implemented_reviewed_tests_passed_build_next",
+      "parentPreparationTestsPassed": 10,
+      "workerNativeAsanUbsanPassed": true,
+      "freshPairRequiredForSeed": true,
+      "exactRunningNonfrontendCoreStreamRequired": true,
+      "gapLimitMs": 350,
+      "qualificationGatesUnchanged": true,
+      "runtimeVerified": false,
+      "next": "Build encrypted APK and verify uninterrupted original scene chain and both READY/COMMIT without assuming world sharing"
+    },
+    "preStableContinuityApkBuild": {
+      "runId": 46241661857,
+      "revision": "9ed0045",
+      "lastDirectStatus": "completed",
+      "conclusion": "success",
+      "apkSha256": "61e326462be25610550442f6b7dba5ba5a56bad7f8889328d690f2992b07ed4f",
+      "apkBytes": 22136535,
+      "localMetadataMatched": true,
+      "next": "Read actual paired original scene continuity evidence"
+    },
+    "preStableContinuityDual": {
+      "runId": 46242847394,
+      "runnerRevision": "37808f4",
+      "apkBuildRun": 46241661857,
+      "status": "failed_before_guest_activity_launch_and_ISO",
+      "hostMenuAndHostingObserved": true,
+      "guestLaunchRequested": false,
+      "guestScreenshots": 0,
+      "sceneContinuityFixExercised": false,
+      "next": "Record exact am-start exit/process/window/ANR diagnostics and accept only independently confirmed foreground Activity; no crash hiding",
+      "investigationAgent": "ses_dd9885289ffek6jB8xKvir15qY"
+    },
+    "activityLaunchDiagnosticFix": {
+      "status": "implemented_reviewed_parent_tests_passed",
+      "visualTestsPassed": 50,
+      "retriesAdded": false,
+      "nonzeroAcceptance": "running PID plus matching foreground/resumed app Activity and app-only UI without Android modal",
+      "failureDiagnostics": "bounded encrypted returncode PID window activity ANR XML",
+      "next": "Same continuity APK dual trial; no APK rebuild"
+    },
+    "continuityDualMeasured": {
+      "runId": 46244094608,
+      "runnerRevision": "0530aad",
+      "apkBuildRun": 46241661857,
+      "roomJoined": true,
+      "hostStartPressed": true,
+      "hostMasks": [
+        1007,
+        495,
+        487,
+        503
+      ],
+      "guestMasks": [],
+      "hostFinalScreen": "four-days-earlier transition",
+      "guestFinalScreen": "opening story movie",
+      "chainRevokedBeforePairExpiry": true,
+      "exactRevokeCauseKnown": false,
+      "bothStoryCommit": false,
+      "sharedGameplayVerified": false,
+      "evidence": "memory/evidence/WORK66_CONTINUITY_REVOKED_BEFORE_EXPIRY_2026-11-29.json",
+      "next": "Bounded exact continuity revoke-reason diagnostics; no gap/TTL widening",
+      "agentSession": "ses_dd9a48f69ffelPrpCCgPAie10n"
+    },
+    "continuityRevokeDiagnostics": {
+      "status": "implemented_reviewed_tests_passed_build_next",
+      "schema": "OriginalSceneContinuity reason=N deltaBucket=N",
+      "changeReportCap": 16,
+      "parentPreparationTestsPassed": 10,
+      "workerNativeSanitizerTestsPassed": 3,
+      "gatesOrBudgetsChanged": false,
+      "next": "Build measured APK then identify actual continuity revoke cause on emulator pair"
+    },
+    "continuityRevokeApk": {
+      "runId": 46245843405,
+      "revision": "216abd1",
+      "status": "success_compile_package_encryption",
+      "apkSha256": "ec48696fa8479d486cc9e529a0ca3e834dcbda7a8e2a19bea4f436361ac4258c",
+      "apkBytes": 22137287,
+      "localMetadataMatched": true
+    },
+    "continuityRevokeDual": {
+      "runId": 46247006864,
+      "runnerRevision": "21e384d",
+      "apkBuildRun": 46245843405,
+      "status": "in_progress",
+      "next": "Decode actual scene continuity revoke reasons before predicate changes; shared gameplay unverified"
+    },
+    "guestOriginalPartApplyNext": {
+      "agentSession": "ses_dd996db73ffe0egRA5NJeGlvus",
+      "status": "replay_tool_added_exact_abort_trial_preparing",
+      "scope": "same-authored-prop original guest apply using established ordinal publication identity; no production enable or speculative ABI",
+      "parentTestsPassed": 4,
+      "priorWork62ExactIntegratedCollisionSuccessLocated": true,
+      "missing": [
+        "actual guest launch chronology",
+        "exact adapter abort before and after readback",
+        "exact adapter reload rejection"
+      ],
+      "instructions": "coop/engine_lab/GUEST_PART_EXPERIMENT.md",
+      "next": "Use proven JVM namespace or disposable host-PIC build for bounded exact abort-before trial; no fabricated source transition"
+    },
+    "guestPartAbortBeforeActual": {
+      "exitCode": -11,
+      "minimumFrames": 1500,
+      "jniCheckpoints": [
+        1,
+        2,
+        3
+      ],
+      "failureBoundary": "NewObject PrivatePartAuthorityFixture",
+      "tlsApplyAbortMarkersObserved": false,
+      "jniJvmFatalMutexWarnings": 0,
+      "externalTransitionConsumedByLiveFixture": false,
+      "independentHostOriginProven": false,
+      "evidence": "memory/evidence/WORK66_GUEST_PART_ABORT_FIXTURE_CRASH_2026-11-29.json",
+      "next": "Diagnose exact native/JVM fixture boundary and signal policy before retry; establish separate host-origin event later"
+    },
+    "guestJniBoundaryControls": {
+      "openJdkHeaderExitCode": 0,
+      "androidHeaderExitCode": 0,
+      "jniWarningsFatalMarkers": 0,
+      "signalDispositionsUnchanged": true,
+      "oldLibraryAlreadySkipsAbortTraceInLiveJni": true,
+      "crashingThreadIdentified": false,
+      "rootCauseKnown": false,
+      "evidence": "memory/evidence/WORK66_GUEST_JNI_BOUNDARY_CONTROLS_2026-11-29.json",
+      "next": "Exact engine-process fault-thread and signal observations; checkpoint alone cannot attribute crash to NewObject"
+    },
+    "guestExactFaultTrace": {
+      "exitCode": 159,
+      "minimumFrames": 2160,
+      "newObjectCompleted": true,
+      "signalDeliveries": 0,
+      "jniFatalWarnings": 0,
+      "sceneReadback": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "tlsDelivered": false,
+      "earlierSegvCauseKnown": false,
+      "runnerMissingSurveyAndTargetHitFlagsFixed": true,
+      "parentTestsPassed": 7,
+      "evidence": "memory/evidence/WORK66_GUEST_EXACT_TRACE_PRE_TLS_GUARD_2026-11-29.json",
+      "next": "Corrected exact abort-before replay with same tracer/library; keep host-origin limitations explicit"
+    },
+    "soundTransitionExperiment": {
+      "status": "implemented_tests_passed_actual_trial_running",
+      "parentPythonTestsPassed": 6,
+      "workerNativeAsanUbsanPassed": true,
+      "workerBuildWarningsErrors": 0,
+      "runtimeSecondsBound": 120,
+      "newGuestCalls": false,
+      "rootLifetimeProven": false,
+      "p2OwnershipProven": false,
+      "factoryCapacityProven": false,
+      "instructions": "coop/engine_lab/SOUND_TRANSITION_EXPERIMENT.md",
+      "agentSession": "ses_dd9b9d536ffewzySaCMuJchCMx",
+      "next": "Inspect actual paired original reservation/publication/detach/release transitions; do not promote unattributed helpers or endpoint snapshots"
+    },
+    "soundTransitionFirstTrial": {
+      "exitCode": 124,
+      "pairedUnattributedHelperReservations": 28,
+      "ownerBoundBuilderPublicationDetachRelease": 0,
+      "readFailures": 0,
+      "ambiguities": 0,
+      "resourceChanges": 0,
+      "p1PoolOrRestartObserved": false,
+      "destroyedMutexWarnings": 4,
+      "jniJvmFatalWarnings": 0,
+      "p2OwnershipProven": false,
+      "next": "Stock-only 120-second trial running using same library, no rebuild"
+    },
+    "soundTransitionStockTrial": {
+      "sourceRevision": "ed02402",
+      "minimumFrames": 4680,
+      "exitCode": 124,
+      "ownedReserved": 2,
+      "published": 2,
+      "unattributedHelpers": 35,
+      "rejected": 33,
+      "readFailureAmbiguityResourceChange": 0,
+      "detachReleaseRecordClear": 0,
+      "originalRestartQueued": false,
+      "destroyedMutexWarnings": 2,
+      "factoryCapacityProven": false,
+      "p2OwnershipProven": false,
+      "evidence": "memory/evidence/WORK65E_ORIGINAL_OWNER_SOUND_TRANSITIONS_2026-11-29.json",
+      "next": "Classify rejects by site/reason and cover source-confirmed full-word clears; do not infer missing transitions from endpoints"
+    },
+    "soundTransitionV3": {
+      "exitCode": 0,
+      "minimumFrames": 960,
+      "restartQueuedAndRelinked": true,
+      "normalTeardownVerified": false,
+      "ownedReservedPublishedDetached": [
+        2,
+        2,
+        2
+      ],
+      "releasedRecordCleared": [
+        0,
+        0
+      ],
+      "rejected": 37,
+      "legacy33Reproduced": true,
+      "warningsReadfailResourcechange": 0,
+      "parentTestsPassed": 9,
+      "evidence": "memory/evidence/WORK65F_SOUND_RESERVATION_REJECTION_CAUSES_2026-11-29.json",
+      "next": "Observe typed four-byte owner-vector acquisition and clears; no synthetic endpoint repair or P2 activation"
+    },
+    "soundSlotInitResearchWork65C": {
+      "status": "metadata_source_contracts_reviewed",
+      "parentTestsPassed": 6,
+      "workerPinnedMethodsMatched": 7,
+      "workerStateTargetsMatched": 4,
+      "research": "docs/ORIGINAL_SOUND_VTABLE_INIT_RESEARCH_WORK65C_AR.md",
+      "finding": "Natural BDD60/B7F70 initializes independent voice resources; availability and stop are not reservation/release",
+      "runtimeOwnershipProven": false,
+      "next": "Implement bounded natural initializer resource uniqueness experiment without new guest calls",
+      "agentSession": "ses_dd9b9d536ffewzySaCMuJchCMx"
+    },
+    "naturalSoundInitExperiment": {
+      "status": "actual_original_unique_resource_initialization_observed",
+      "sourceRevision": "8b70130",
+      "parentPythonTestsPassed": 9,
+      "workerNativeSanitizerFixturesPassed": 2,
+      "completedInitializers": 1,
+      "helperCompletions": 37,
+      "uniqueResourcesPerRole": [
+        37,
+        37,
+        37
+      ],
+      "nullDuplicateInvalid": 0,
+      "minimumFrames": 4020,
+      "exitCode": 124,
+      "timedOut": true,
+      "destroyedMutexWarnings": 2,
+      "cleanShutdownVerified": false,
+      "jniSignalFatalWarnings": 0,
+      "rootLifetimeProven": false,
+      "p2OwnershipProven": false,
+      "runtimeSecondsBound": 120,
+      "evidence": "memory/evidence/WORK65D_NATURAL_SOUND_RESOURCE_UNIQUENESS_2026-11-29.json",
+      "agentSession": "ses_dd9b9d536ffewzySaCMuJchCMx",
+      "next": "Owner-bound before/after reservation/publication/detach/release transitions; no new guest calls or production activation"
+    },
+    "ownerGoalReaffirmed20261129": {
+      "objective": "All room humans enter one shared original story world after host Start and complete campaign together",
+      "autonomousLabDecisionsAuthorized": true,
+      "completed": false
+    },
+    "parallelIndependentActorSoundWork": {
+      "agentSession": "ses_dd9b9d536ffewzySaCMuJchCMx",
+      "status": "source_contract_checks_added_resolving_slot_methods_next",
+      "scope": "independent P2 external sound entry ownership, no production activation or AI change",
+      "parentTestsPassed": 4,
+      "workerPrivateSourceShapesMatched": 7,
+      "research": "docs/ORIGINAL_SOUND_ENTRY_CONSTRUCTOR_RESEARCH_WORK65B_AR.md",
+      "next": "Resolve vtable28D050 availability/init/release and original allocator lifecycle before owner-bound reservation experiment",
+      "runtimeOwnershipProven": false
+    },
+    "creditGatedStartupCorrection": {
+      "status": "implemented_reviewed_runtime_pending",
+      "evidenceRun": 46235342563,
+      "finding": "Early title artwork consumed attempts before verified translator credit; returned title had no budget",
+      "fix": "Wait for verified credit; retain witness across movie; reserve third press for post-movie title",
+      "attemptOrTimeoutBudgetIncreased": false,
+      "visualTestsPassed": 47,
+      "next": "Retry same resource diagnostic APK with corrected startup policy"
+    },
+    "resourceOpenDiagnosticDual": {
+      "runId": 46235342563,
+      "revision": "61caccd",
+      "apkBuildRun": 46234368517,
+      "status": "host_hosting_guest_title_bootstrap_failed_before_join_start",
+      "successfulOpenRoutesObserved": [
+        1,
+        2,
+        3
+      ],
+      "observedOnlyGenericNoEpisodeDiagnostics": true,
+      "missionResourceRejectionNotExercised": true,
+      "next": "Review bounded title startup policy against actual guest images before retrying same measured APK",
+      "startupInvestigationAgent": "ses_dd9db7792ffevpdnY5OWWDoMfn"
+    },
+    "sceneGateApkBuild": {
+      "runId": 46231231007,
+      "revision": "c715c2f",
+      "status": "success_native_compile_package_encryption",
+      "apkSha256": "a54d902e454f826e30a4b9a2abf518136847f3e0d8b2d4ab08eee6db21c907a8",
+      "apkBytes": 22133303,
+      "metadataHashMatchedLocally": true
+    },
+    "sceneGateDualRun": {
+      "runId": 46232513806,
+      "runnerRevision": "84795e6",
+      "apkBuildRun": 46231231007,
+      "status": "room_start_pass_both_scene_resource_pairs_missing",
+      "hostMasks": [
+        483,
+        499
+      ],
+      "guestMasks": [
+        483,
+        499
+      ],
+      "sharedGameplayVerified": false,
+      "evidence": "memory/evidence/WORK66_SCENE_GATE_RESOURCE_PAIR_BLOCKER_2026-11-29.json",
+      "next": "Review bounded resource-open route/classification/rejection diagnostics under implementation; timeout versus relative path versus absent hook remains unresolved",
+      "investigationAgent": "ses_dd9fe23bdffeLzbMmDo92Mah2Z",
+      "existingResourceContractSanitizersPassed": true,
+      "pinnedBuildSingleLibmainWitness": true,
+      "timeoutChanged": false
+    },
+    "poolContinuityRuntime": {
+      "sourceRevision": "73c5681",
+      "soundTestsPassed": 22,
+      "buildExit": 0,
+      "status": "completed_exit0_restart_relink",
+      "minimumRendererFrames": 960,
+      "jniWarnings": 0,
+      "destroyedMutexWarnings": 0,
+      "jvmSignalHandlerWarnings": 0,
+      "observedPhases": [
+        2131,
+        2132,
+        2133
+      ],
+      "allEndpointsRootPoolGenerationSlotsEqual": true,
+      "ownerReleaseObservations": 0,
+      "privateOutput": "/tmp/opencode/work65-pool-continuity-runtime",
+      "P2OrSharedGameplayVerified": false,
+      "continuousLifetimeProven": false
+    },
+    "javaHostedSignalPolicyFix": {
+      "implemented": true,
+      "guardFlag": "BO_HEADLESS_JAVA_HOSTED_RUNTIME",
+      "preservesJvmSignalHandlers": true,
+      "nativeDiagnosticsWithoutFlagUnchanged": true,
+      "restorationCli": "sound_release_observer.py --java-host-signal-policy",
+      "soundTestsPassed": 18,
+      "privateBuild": "in_progress_private-sound-jvm-policy.so",
+      "runtimeVerified": false
+    },
+    "javaHostedPolicyRuntime": {
+      "sourceRevision": "68d1a73",
+      "buildExit": 0,
+      "status": "completed_exit0_original_restart_and_relink",
+      "minimumRendererFrames": 1800,
+      "jniWarnings": 0,
+      "jvmSignalHandlerWarnings": 0,
+      "destroyedMutexWarnings": 0,
+      "jvmFatalReportFiles": 0,
+      "rootGenerationObserved": true,
+      "naturalEmptyToFourAndBindingObserved": true,
+      "ownerReleaseObservations": 0,
+      "privateOutput": "/tmp/opencode/work65-jvm-policy-runtime",
+      "acceptance": "not_P2_or_shared_gameplay_or_full_process_teardown",
+      "evidence": "memory/evidence/WORK65_ORIGINAL_RESTART_JVM_POLICY_2026-11-29.json",
+      "next": "Identify original restart cleanup path because owner release observer was not reached"
+    },
+    "boundReleaseRetry": {
+      "previousFixtureFailure": "2 tests missing newly required bind anchor",
+      "fixtureCorrected": true,
+      "buildExit": 0,
+      "runtime": "completed_timeout124_no_path_observed",
+      "rendererFrames": 10740,
+      "signals": [
+        11,
+        6
+      ],
+      "destroyedMutexWarnings": 1,
+      "releaseMarkers": 0,
+      "rootMarkers": 0,
+      "restartQueued": false,
+      "jvmSignalHandlerConflictObserved": true,
+      "privateOutput": "/tmp/opencode/work65-release-bound-runtime",
+      "lifecycleOrP2Verified": false,
+      "next": "Isolate host signal handler conflict and missing mission path, no identical rerun"
+    },
+    "naturalSoundReleaseWork": {
+      "status": "read_only_observer_in_progress_by_general_agent",
+      "agentSession": "ses_ddb9147faffe8NeyWXkpMAYH8Z",
+      "runtimeRestartModeImplemented": true,
+      "soundTestsPassed": 11,
+      "nativeReleaseRuntimeVerified": false,
+      "next": "Review observer, build original lab, run --restart and verify row detachment then owner collection release and generation revocation; no P2 readiness from flags alone"
+    },
+    "audioShutdownReview": {
+      "reviewedRevision": "7da5696",
+      "mixerMutexGlobalBeforeStartOutput": true,
+      "secondCallbackPumpInfiniteLoop": true,
+      "source": "private SDK runtime/xdk/dsound.cpp StartHostThread(dsound)",
+      "joinedSinkDoesNotProveWholeRuntimeTeardown": true,
+      "next": "Await pending build then execute bounded runtime; inspect all aborts including callback pump; dual run still pending"
+    },
+    "joinedAudioRuntime": {
+      "sourceRevision": "7da5696",
+      "buildExit": 0,
+      "status": "completed_timeout124_shutdown_still_unclean",
+      "minimumFrames": 3960,
+      "signalsRecorded": [],
+      "jniWarnings": 0,
+      "destroyedMutexWarnings": 2,
+      "managerRootGenerationObserved": true,
+      "scopeObservations": 24,
+      "naturalEmptyToFourAndBindingObserved": true,
+      "privateOutput": "/tmp/opencode/work65-joined-audio-runtime",
+      "p2OrSharedGameplayClaimed": false,
+      "next": "Resolve remaining SDK worker teardown; absence of signal markers does not negate FORTIFY warnings"
+    },
+    "privateAudioShutdownFix": {
+      "source": "coop/engine_lab/joined_null_audio.cpp",
+      "abortSymbolization": "sound::Render on detached audio::StartOutput thread",
+      "referenceSink": "infinite detached thread",
+      "change": "lab-only jthread stop/join before global mixer destruction; original mixer still invoked",
+      "syntheticCompilePassed": true,
+      "processExitChecksPassed": 5,
+      "privateEngineBuild": "in_progress",
+      "originalP2LifecycleVerified": false
+    },
+    "freshUiCaptureFix": {
+      "boundedAttempts": 4,
+      "requiresCurrentHierarchy": true,
+      "preventsStaleDumpReuse": true,
+      "visualTestsPassed": 31,
+      "runtimeVerified": false
+    },
     "dualLaunchRetryChange": "Remove ActivityManager -W waiting from main launch; actual native-image/menu evidence gates unchanged; return failure cause not proven",
-    "dual46196707806Result": {"testedRevision": "1fc4ed9", "bothNativeImagesOpened": true, "forwardingInstalled": true, "roomJoined": false, "hostStartPressed": false, "failure": "Host create button clipped below reduced display at density210", "fix": "density120 for room UI only, same framebuffer", "fixRuntimeVerified": false},
-    "expandedSoundRootTrial": {"buildExit": 0, "runtime": "completed_timeout124_with_abort_evidence", "testedRunner": "5047806", "minimumFrames": 4680, "signals": [6, 6], "jniWarnings": 0, "scopeObservations": 24, "managerRootGenerationObserved": true, "destroyedMutexWarningsObserved": true, "cause": "unresolved_near_timeout_not_clean_teardown", "privateOutput": "/tmp/opencode/work65-root-traced-runtime", "acceptance": "observation_only_not_P2_or_shared_gameplay", "next": "privately symbolize abort and distinguish shutdown lifetime failure before P2 activation"},
-    "work65Continuation20261129": {"testedBase": "09ebd00", "visualTests": 29, "soundPythonTests": 8, "naturalSoundTrialExit": 124, "minimumFrames": 3720, "nativeSignals": 0, "jniWarnings": 0, "naturalSlotsBefore": 0, "naturalSlotsAfter": 4, "bindingSlots": 4, "p2FiringVerified": false, "managerRootLedgerAddedPrivately": true, "expandedRootObserverBuild": "pending", "next": "Run expanded natural observer after build completion; observe original owner teardown/restart before independently reserving P2 entries"},
-    "dualSecondRuntimeResult": {"runId": 46194147355, "testedRevision": "200cc0f", "hostBootstrapPassed": true, "guestBootstrapFailed": true, "guestProviderRootAndDocumentSeeIso": true, "guestProviderIsoBytes": 1793179648, "guestChildQueryObserved": false, "roomJoined": false, "nextChange": "Observe document return, Bundle child-query entry and retain early warnings; no permission relaxation"},
-    "dualFirstRuntimeResult": {"runId": 46193095748, "testedRevision": "82f1e62", "bothAppsBootstrappedToMenuOcr": true, "guestNativeImageOpened": true, "hostNativeImageMarkerMissingFromFinalRing": true, "reviewedHostStartup15": "original menu chrome during animation", "roomJoined": false, "startPressed": false, "nextChange": "Stream BLACK native log alongside provider to retain image-open evidence; no acceptance gate bypass"},
-    "realAppPairWork64": {"date": "2026-11-29", "implemented": true, "localTestsPassed": 27, "runtimePending": true, "transport": "guest adb reverse24872 -> runner forward24873 -> host24872", "scope": "real APK UI room and Start chronology; no shared gameplay claim", "nativeP2BlockerReviewed": "Original audio entry publication and independent ownership unresolved; production actor and pad gates remain disabled"},
-    "soundEntryWork65": {"date": "2026-11-29", "sourceCorrection": "001480F0 -> 001417B0 is reset/teardown, not loading; table binding00141560 from00147FD0", "recordStrideBytes": 12, "privateAuthoredAuditsCorrected": true, "restorationTestsPassed": 3, "restorationMatchesPrivateFiles": true, "picBuildStatus": "passed_50_of_50_shared_library_linked", "independentEntryConstructorStillUnproven": true, "normalP2FiringVerified": false, "productionActivated": false, "sourceReservationFinding": "00152180 reserves external initialized engine-manager slots, not separate per-entry heap allocation; 37 slots stride0x54; collection records12 bytes; manager and per-owner release lifetimes unresolved"},
-    "soundSlotNaturalObserver": {"implemented": true, "cppAsanUbsanPassed": true, "reservationMaskReviewedAndCorrectedTo": 1, "restorationTestsPassed": 4, "privateIntegration": "natural00152180 before/after and existing00141560 observer; original executes once, no new guest call", "picCompileUnitsPassed": 50, "firstRuntime": "JVM namespace dlopen refusal before engine frames", "retryRuntime": "in_progress_copy_to_allowed_host_namespace", "ownershipOrReadinessClaimed": false},
+    "dual46196707806Result": {
+      "testedRevision": "1fc4ed9",
+      "bothNativeImagesOpened": true,
+      "forwardingInstalled": true,
+      "roomJoined": false,
+      "hostStartPressed": false,
+      "failure": "Host create button clipped below reduced display at density210",
+      "fix": "density120 for room UI only, same framebuffer",
+      "fixRuntimeVerified": false
+    },
+    "expandedSoundRootTrial": {
+      "buildExit": 0,
+      "runtime": "completed_timeout124_with_abort_evidence",
+      "testedRunner": "5047806",
+      "minimumFrames": 4680,
+      "signals": [
+        6,
+        6
+      ],
+      "jniWarnings": 0,
+      "scopeObservations": 24,
+      "managerRootGenerationObserved": true,
+      "destroyedMutexWarningsObserved": true,
+      "cause": "unresolved_near_timeout_not_clean_teardown",
+      "privateOutput": "/tmp/opencode/work65-root-traced-runtime",
+      "acceptance": "observation_only_not_P2_or_shared_gameplay",
+      "next": "privately symbolize abort and distinguish shutdown lifetime failure before P2 activation"
+    },
+    "work65Continuation20261129": {
+      "testedBase": "09ebd00",
+      "visualTests": 29,
+      "soundPythonTests": 8,
+      "naturalSoundTrialExit": 124,
+      "minimumFrames": 3720,
+      "nativeSignals": 0,
+      "jniWarnings": 0,
+      "naturalSlotsBefore": 0,
+      "naturalSlotsAfter": 4,
+      "bindingSlots": 4,
+      "p2FiringVerified": false,
+      "managerRootLedgerAddedPrivately": true,
+      "expandedRootObserverBuild": "pending",
+      "next": "Run expanded natural observer after build completion; observe original owner teardown/restart before independently reserving P2 entries"
+    },
+    "dualSecondRuntimeResult": {
+      "runId": 46194147355,
+      "testedRevision": "200cc0f",
+      "hostBootstrapPassed": true,
+      "guestBootstrapFailed": true,
+      "guestProviderRootAndDocumentSeeIso": true,
+      "guestProviderIsoBytes": 1793179648,
+      "guestChildQueryObserved": false,
+      "roomJoined": false,
+      "nextChange": "Observe document return, Bundle child-query entry and retain early warnings; no permission relaxation"
+    },
+    "dualFirstRuntimeResult": {
+      "runId": 46193095748,
+      "testedRevision": "82f1e62",
+      "bothAppsBootstrappedToMenuOcr": true,
+      "guestNativeImageOpened": true,
+      "hostNativeImageMarkerMissingFromFinalRing": true,
+      "reviewedHostStartup15": "original menu chrome during animation",
+      "roomJoined": false,
+      "startPressed": false,
+      "nextChange": "Stream BLACK native log alongside provider to retain image-open evidence; no acceptance gate bypass"
+    },
+    "realAppPairWork64": {
+      "date": "2026-11-29",
+      "implemented": true,
+      "localTestsPassed": 27,
+      "runtimePending": true,
+      "transport": "guest adb reverse24872 -> runner forward24873 -> host24872",
+      "scope": "real APK UI room and Start chronology; no shared gameplay claim",
+      "nativeP2BlockerReviewed": "Original audio entry publication and independent ownership unresolved; production actor and pad gates remain disabled"
+    },
+    "soundEntryWork65": {
+      "date": "2026-11-29",
+      "sourceCorrection": "001480F0 -> 001417B0 is reset/teardown, not loading; table binding00141560 from00147FD0",
+      "recordStrideBytes": 12,
+      "privateAuthoredAuditsCorrected": true,
+      "restorationTestsPassed": 3,
+      "restorationMatchesPrivateFiles": true,
+      "picBuildStatus": "passed_50_of_50_shared_library_linked",
+      "independentEntryConstructorStillUnproven": true,
+      "normalP2FiringVerified": false,
+      "productionActivated": false,
+      "sourceReservationFinding": "00152180 reserves external initialized engine-manager slots, not separate per-entry heap allocation; 37 slots stride0x54; collection records12 bytes; manager and per-owner release lifetimes unresolved"
+    },
+    "soundSlotNaturalObserver": {
+      "implemented": true,
+      "cppAsanUbsanPassed": true,
+      "reservationMaskReviewedAndCorrectedTo": 1,
+      "restorationTestsPassed": 4,
+      "privateIntegration": "natural00152180 before/after and existing00141560 observer; original executes once, no new guest call",
+      "picCompileUnitsPassed": 50,
+      "firstRuntime": "JVM namespace dlopen refusal before engine frames",
+      "retryRuntime": "in_progress_copy_to_allowed_host_namespace",
+      "ownershipOrReadinessClaimed": false
+    },
     "firstLevelVisualResult": {
       "verifiedOn": "2026-11-29",
       "runId": 46190153744,
@@ -7670,35 +9074,277 @@
       "evidence": "memory/evidence/WORK63_ANDROID_FIRST_LEVEL_VISUAL_2026-11-29.json",
       "next": "Source-checked movement/input smoke on disposable emulator, then explicit two-emulator network forwarding and room/Start chronology; current integrated adapter and shared-world implementation still require independent testing"
     },
-    "titleRetryRuntimeResult": {"runId": 46189074974, "testedRevision": "167de97", "workflowConclusion": "success", "firstMissionPressed": true, "normalDifficultyPressed": true, "reviewedFinalPixels": "Story cinematic with Arabic subtitle and native pause overlay", "fatalSignalsObserved": 0, "inLevelGameplayVerified": false, "nextChange": "Separate bounded post-difficulty cinematic skip using observed pause glyph only"},
-    "menuLabelWaitResult": {"runId": 46187981560, "testedRevision": "3cd6287", "startupActions": ["intro_skip_attempt", "title_tap"], "reviewedStartup23": "title credit persists", "missionSelectionExercised": false, "nextChange": "Retry persistent recognized title once after 3s; record action frame/time/classification"},
-    "normalDifficultyFirstTrial": {"runId": 46186936229, "testedRevision": "d4e81ea", "reviewedStartup14": "main menu chrome and TAP/DRAG before animated item labels", "firstMissionPressed": false, "difficultySelectionExercised": false, "fix": "Wait bounded additional menu observations for exact mission phrase, without more skip inputs"},
-    "phasedSkipResult": {"runId": 46185917507, "testedRevision": "59aa1ee", "workflowConclusion": "success", "originalMenuObserved": true, "firstMissionItemPressed": true, "reviewedFinalPixels": "Original Arabic difficulty selection, Normal highlighted", "missionLoaded": false, "nextChange": "Bounded OCR heading-and-label selection of Normal difficulty"},
-    "liveProviderRunResult": {"runId": 46184967282, "testedRevision": "741c95b", "workflowConclusion": "success", "startupActions": ["intro_skip_attempt", "intro_skip_attempt"], "reviewedFinalPixels": "title translator credit", "missionVerified": false, "fix": "Two skips per pre/post-title phase; one title press; four total skips maximum; continue observing title after pre-title budget"},
-    "separateStateFirstResult": {"runId": 46184003861, "testedRevision": "6e9e651", "nativeImageOpened": false, "startupExercised": false, "providerDrawerSelectionVerifiedInXml": true, "rootReopenDidNotRecover": true, "nextChange": "Live filtered provider log plus root/document file-presence counters to preserve early queries"},
-    "introOverlayRuntimeResult": {"runId": 46183073784, "testedRevision": "e6bd235", "startupActions": ["intro_skip_attempt"], "reviewedStartup03": "Original title with arrows after skipping intro", "menuVerified": false, "fix": "Distinct title state after pre-title intro, 120s observed-state ceiling instead of 15s; retain one title and two intro inputs max"},
-    "introDetectionFirstResult": {"runId": 46182520456, "testedRevision": "272eeaa", "error": "FileNotFoundError", "cause": "ffmpeg not installed in Actions dependency step", "nativeImageOpened": true, "introDetectionExercised": false, "fix": "Explicit ffmpeg install/version check and OSError fail-closed classification"},
-    "missionSelectionFirstResult": {"runId": 46181361897, "testedRevision": "2b02462", "startupActions": 0, "reviewedStartup15AndFinalPixels": "intro video with pause control", "missionSelectionExercised": false, "nextChange": "Recognize source-native pause glyph to start bounded intro skipping without requiring title first", "privateImageCalibration": "actual intro true, actual title false"},
-    "sustainedTouchResult": {"runId": 46180349311, "testedRevision": "2218dde", "reviewedPixels": "startup08 original Arabic main menu with first mission/settings/CO-OP/exit", "ocrMenuObservedOffline": true, "skipVerifiedToMainMenu": true, "finalPixels": "intro imagery after later idle observation; not in-level gameplay", "nextChange": "Press only exact Arabic first-mission phrase using same-line OCR bounding boxes; privately calibrated target520,178"},
-    "ownerCreditRuntimeResult": {"runId": 46179265906, "testedRevision": "f756748", "startupActions": ["title_tap", "intro_skip_attempt", "intro_skip_attempt"], "reviewedFinalPixels": "Original title with translator credit; no menu", "skipVerified": false, "nextTrial": "Stationary 400ms touchscreen press to test slow-frame input capture"},
-    "boundedOcrResult": {"runId": 46178222627, "testedRevision": "60c682a", "workflowConclusion": "success", "ocrFramesCompleted": 16, "startupActions": 0, "cause": "Stylized BLACK logo not recognized; Arabic owner-identified credit read at high confidence", "fix": "Require Muhammad/Adnan/ELECTRONIC/ARTS each confidence>=85 as alternate title marker", "missionVerified": false},
-    "preciseDrawerResult": {"runId": 46177535588, "testedRevision": "4ca1a6b", "nativeImageOpened": true, "startupActionsObserved": 0, "failure": "OCR TimeoutExpired at startup03; XML present but TSV absent", "fix": "Limit OCR OpenMP threads to one; bounded failure records incomplete classification and continues engine observation without taps"},
-    "smartStartupFirstResult": {"runId": 46176451820, "testedRevision": "10472bb", "nativeImageOpened": false, "smartStartupExercised": false, "finalProviderIsoPresent": true, "reviewedPixels": "empty DocumentsUI provider root", "selectorIssueFound": "Generic BLACK Lab ISO text matched breadcrumb/toolbar instead of drawer provider row", "fix": "Require drawer title resource ID and bound one root reopen"},
-    "reducedDisplayPreSmartResult": {"runId": 46175867057, "testedRevision": "a7e0b21", "workflowConclusion": "success", "actualScreenshotDimensions": "960x540", "lateVideoSeconds": 60.438189, "fatalSignalsObserved": 0, "reviewedFinalPixels": "BLACK original title with translator credit, awaiting owner-described screen tap", "missionVerified": false, "doesNotTestSmartStartup": true},
-    "ownerSmartStartupDirective": {"date": "2026-11-28", "videoDurationSeconds": 26.656463, "videoReviewedAsContactSheet": true, "observedSequence": "capture consent, original title, intro, original menu, CO-OP ROOM", "requestedBehavior": "title tap, wait 3-5 seconds, skip tap, retry after 3 seconds; reload may skip in-level instructions", "implemented": "Bounded OCR-based startup policy; stops on recognized menu/modal, max two intro skip attempts; old timed ENTER disabled in smart mode", "runtimePending": true, "reloadAutomationEnabled": false},
-    "extendedObservationResult": {"runId": 46174863258, "testedRevision": "7c95200", "workflowConclusion": "success", "reviewedImages": ["03-runtime-03: animated title artwork", "03-runtime-07: dark imagery with pause touch overlay"], "fatalSignalsObserved": 0, "missionVerified": false, "nextChange": "Emulator-only 540x960 display and late 60s recording"},
-    "postImportVisualResult": {"runId": 46174152852, "testedRevision": "76223b8", "workflowConclusion": "success", "reviewedPixels": "BLACK original Arabic title with native touch arrows and no modal", "fatalSignalsObserved": 0, "missionVerified": false, "nextChange": "240 second observation and one opt-in ordinary keyboard ENTER after 90 seconds with no modal"},
+    "titleRetryRuntimeResult": {
+      "runId": 46189074974,
+      "testedRevision": "167de97",
+      "workflowConclusion": "success",
+      "firstMissionPressed": true,
+      "normalDifficultyPressed": true,
+      "reviewedFinalPixels": "Story cinematic with Arabic subtitle and native pause overlay",
+      "fatalSignalsObserved": 0,
+      "inLevelGameplayVerified": false,
+      "nextChange": "Separate bounded post-difficulty cinematic skip using observed pause glyph only"
+    },
+    "menuLabelWaitResult": {
+      "runId": 46187981560,
+      "testedRevision": "3cd6287",
+      "startupActions": [
+        "intro_skip_attempt",
+        "title_tap"
+      ],
+      "reviewedStartup23": "title credit persists",
+      "missionSelectionExercised": false,
+      "nextChange": "Retry persistent recognized title once after 3s; record action frame/time/classification"
+    },
+    "normalDifficultyFirstTrial": {
+      "runId": 46186936229,
+      "testedRevision": "d4e81ea",
+      "reviewedStartup14": "main menu chrome and TAP/DRAG before animated item labels",
+      "firstMissionPressed": false,
+      "difficultySelectionExercised": false,
+      "fix": "Wait bounded additional menu observations for exact mission phrase, without more skip inputs"
+    },
+    "phasedSkipResult": {
+      "runId": 46185917507,
+      "testedRevision": "59aa1ee",
+      "workflowConclusion": "success",
+      "originalMenuObserved": true,
+      "firstMissionItemPressed": true,
+      "reviewedFinalPixels": "Original Arabic difficulty selection, Normal highlighted",
+      "missionLoaded": false,
+      "nextChange": "Bounded OCR heading-and-label selection of Normal difficulty"
+    },
+    "liveProviderRunResult": {
+      "runId": 46184967282,
+      "testedRevision": "741c95b",
+      "workflowConclusion": "success",
+      "startupActions": [
+        "intro_skip_attempt",
+        "intro_skip_attempt"
+      ],
+      "reviewedFinalPixels": "title translator credit",
+      "missionVerified": false,
+      "fix": "Two skips per pre/post-title phase; one title press; four total skips maximum; continue observing title after pre-title budget"
+    },
+    "separateStateFirstResult": {
+      "runId": 46184003861,
+      "testedRevision": "6e9e651",
+      "nativeImageOpened": false,
+      "startupExercised": false,
+      "providerDrawerSelectionVerifiedInXml": true,
+      "rootReopenDidNotRecover": true,
+      "nextChange": "Live filtered provider log plus root/document file-presence counters to preserve early queries"
+    },
+    "introOverlayRuntimeResult": {
+      "runId": 46183073784,
+      "testedRevision": "e6bd235",
+      "startupActions": [
+        "intro_skip_attempt"
+      ],
+      "reviewedStartup03": "Original title with arrows after skipping intro",
+      "menuVerified": false,
+      "fix": "Distinct title state after pre-title intro, 120s observed-state ceiling instead of 15s; retain one title and two intro inputs max"
+    },
+    "introDetectionFirstResult": {
+      "runId": 46182520456,
+      "testedRevision": "272eeaa",
+      "error": "FileNotFoundError",
+      "cause": "ffmpeg not installed in Actions dependency step",
+      "nativeImageOpened": true,
+      "introDetectionExercised": false,
+      "fix": "Explicit ffmpeg install/version check and OSError fail-closed classification"
+    },
+    "missionSelectionFirstResult": {
+      "runId": 46181361897,
+      "testedRevision": "2b02462",
+      "startupActions": 0,
+      "reviewedStartup15AndFinalPixels": "intro video with pause control",
+      "missionSelectionExercised": false,
+      "nextChange": "Recognize source-native pause glyph to start bounded intro skipping without requiring title first",
+      "privateImageCalibration": "actual intro true, actual title false"
+    },
+    "sustainedTouchResult": {
+      "runId": 46180349311,
+      "testedRevision": "2218dde",
+      "reviewedPixels": "startup08 original Arabic main menu with first mission/settings/CO-OP/exit",
+      "ocrMenuObservedOffline": true,
+      "skipVerifiedToMainMenu": true,
+      "finalPixels": "intro imagery after later idle observation; not in-level gameplay",
+      "nextChange": "Press only exact Arabic first-mission phrase using same-line OCR bounding boxes; privately calibrated target520,178"
+    },
+    "ownerCreditRuntimeResult": {
+      "runId": 46179265906,
+      "testedRevision": "f756748",
+      "startupActions": [
+        "title_tap",
+        "intro_skip_attempt",
+        "intro_skip_attempt"
+      ],
+      "reviewedFinalPixels": "Original title with translator credit; no menu",
+      "skipVerified": false,
+      "nextTrial": "Stationary 400ms touchscreen press to test slow-frame input capture"
+    },
+    "boundedOcrResult": {
+      "runId": 46178222627,
+      "testedRevision": "60c682a",
+      "workflowConclusion": "success",
+      "ocrFramesCompleted": 16,
+      "startupActions": 0,
+      "cause": "Stylized BLACK logo not recognized; Arabic owner-identified credit read at high confidence",
+      "fix": "Require Muhammad/Adnan/ELECTRONIC/ARTS each confidence>=85 as alternate title marker",
+      "missionVerified": false
+    },
+    "preciseDrawerResult": {
+      "runId": 46177535588,
+      "testedRevision": "4ca1a6b",
+      "nativeImageOpened": true,
+      "startupActionsObserved": 0,
+      "failure": "OCR TimeoutExpired at startup03; XML present but TSV absent",
+      "fix": "Limit OCR OpenMP threads to one; bounded failure records incomplete classification and continues engine observation without taps"
+    },
+    "smartStartupFirstResult": {
+      "runId": 46176451820,
+      "testedRevision": "10472bb",
+      "nativeImageOpened": false,
+      "smartStartupExercised": false,
+      "finalProviderIsoPresent": true,
+      "reviewedPixels": "empty DocumentsUI provider root",
+      "selectorIssueFound": "Generic BLACK Lab ISO text matched breadcrumb/toolbar instead of drawer provider row",
+      "fix": "Require drawer title resource ID and bound one root reopen"
+    },
+    "reducedDisplayPreSmartResult": {
+      "runId": 46175867057,
+      "testedRevision": "a7e0b21",
+      "workflowConclusion": "success",
+      "actualScreenshotDimensions": "960x540",
+      "lateVideoSeconds": 60.438189,
+      "fatalSignalsObserved": 0,
+      "reviewedFinalPixels": "BLACK original title with translator credit, awaiting owner-described screen tap",
+      "missionVerified": false,
+      "doesNotTestSmartStartup": true
+    },
+    "ownerSmartStartupDirective": {
+      "date": "2026-11-28",
+      "videoDurationSeconds": 26.656463,
+      "videoReviewedAsContactSheet": true,
+      "observedSequence": "capture consent, original title, intro, original menu, CO-OP ROOM",
+      "requestedBehavior": "title tap, wait 3-5 seconds, skip tap, retry after 3 seconds; reload may skip in-level instructions",
+      "implemented": "Bounded OCR-based startup policy; stops on recognized menu/modal, max two intro skip attempts; old timed ENTER disabled in smart mode",
+      "runtimePending": true,
+      "reloadAutomationEnabled": false
+    },
+    "extendedObservationResult": {
+      "runId": 46174863258,
+      "testedRevision": "7c95200",
+      "workflowConclusion": "success",
+      "reviewedImages": [
+        "03-runtime-03: animated title artwork",
+        "03-runtime-07: dark imagery with pause touch overlay"
+      ],
+      "fatalSignalsObserved": 0,
+      "missionVerified": false,
+      "nextChange": "Emulator-only 540x960 display and late 60s recording"
+    },
+    "postImportVisualResult": {
+      "runId": 46174152852,
+      "testedRevision": "76223b8",
+      "workflowConclusion": "success",
+      "reviewedPixels": "BLACK original Arabic title with native touch arrows and no modal",
+      "fatalSignalsObserved": 0,
+      "missionVerified": false,
+      "nextChange": "240 second observation and one opt-in ordinary keyboard ENTER after 90 seconds with no modal"
+    },
     "latestVisualLabTestsPassed": 24,
-    "api35VisualBaselineResult": {"runId": 46173379103, "testedRevision": "15919e0", "workflowConclusion": "success", "safImportVerified": true, "nativeImageOpened": true, "appProcessPresent": true, "providerFilePresentAtQueries": true, "fatalSignalsObserved": 0, "reviewedPixels": "Original BLACK Arabic title artwork behind Game imported confirmation", "inLevelGameplayVerified": false, "sharedGameplayVerified": false, "nextChange": "Dismiss exact Game imported confirmation in target package"},
-    "api35PickerResult": {"runId": 46172818803, "testedRevision": "c508dab", "reviewedPixels": "BLACK Lab ISO root without file tile", "deviceFixtureHashVerifiedBeforeLaunch": true, "nativeImageOpened": false, "nextChange": "Provider child-query file presence/size and final run-as file diagnostic"},
-    "api35FirstResult": {"runId": 46172274297, "testedRevision": "7ab1e24", "appProcessPresent": true, "nativeImageOpened": false, "reviewedPixels": "Android Viewing full screen / Got it over Choose ISO dialog", "translationCompatibilityTested": false},
-    "separateProviderResult": {"runId": 46171647730, "testedRevision": "13ba475", "nativeImageOpened": true, "imageFilesObserved": 574, "originalXbeIdentityMatched": true, "appProcessPresentAtEnd": false, "crash": "SIGILL in libndk_translation DecodeSimdScalarTwoRegMisc", "graphicsVerified": false, "nextChange": "API35 google_apis x86_64 emulator compatibility trial"},
-    "explicitKeyboardResult": {"runId": 46171078564, "testedRevision": "9ce4c6f", "keyDown": true, "keyUp": true, "providerOpenObserved": true, "nativeImageOpened": false, "cause": "ActivityManager killed game because dependent document provider process died at instrumentation finish", "fix": "Separate UI instrumentation APK/package from document provider"},
-    "verifiedFocusResult": {"runId": 46170337921, "testedRevision": "36b0ad2", "focusVerified": true, "keyInjected": false, "providerOpenCalls": 0, "nextChange": "Explicit SOURCE_KEYBOARD and virtual keyboard device; separate key down/up results"},
-    "collectorBoundedTransportRecovery": {"implemented": true, "localTestsPassed": 11, "runRetriedWithoutRedispatch": 46170337921, "reason": "gh watch network disconnect; REST confirmed in_progress"},
-    "accessibilityClickResult": {"runId": 46169637218, "testedRevision": "0e9fa0b", "target": "DocumentsUI item_root", "actionClick": false, "providerOpenCalls": 0, "nextChange": "Verify ACTION_FOCUS and isFocused before injecting ENTER"},
-    "nullSafeUiResult": {"runId": 46168983764, "testedRevision": "41556a7", "instrumentationException": false, "gestureInjected": true, "providerOpenCalls": 0, "nativeImageOpened": false, "nextChange": "Accessibility ACTION_CLICK on document tile with action result and target ID in encrypted evidence"},
-    "uiFixtureResult": {"runId": 46168284489, "testedRevision": "f39d476", "providerOpenCalls": 0, "error": "NullPointerException", "nativeImageOpened": false, "nullSafeTextAndFailureStageAdded": true},
+    "api35VisualBaselineResult": {
+      "runId": 46173379103,
+      "testedRevision": "15919e0",
+      "workflowConclusion": "success",
+      "safImportVerified": true,
+      "nativeImageOpened": true,
+      "appProcessPresent": true,
+      "providerFilePresentAtQueries": true,
+      "fatalSignalsObserved": 0,
+      "reviewedPixels": "Original BLACK Arabic title artwork behind Game imported confirmation",
+      "inLevelGameplayVerified": false,
+      "sharedGameplayVerified": false,
+      "nextChange": "Dismiss exact Game imported confirmation in target package"
+    },
+    "api35PickerResult": {
+      "runId": 46172818803,
+      "testedRevision": "c508dab",
+      "reviewedPixels": "BLACK Lab ISO root without file tile",
+      "deviceFixtureHashVerifiedBeforeLaunch": true,
+      "nativeImageOpened": false,
+      "nextChange": "Provider child-query file presence/size and final run-as file diagnostic"
+    },
+    "api35FirstResult": {
+      "runId": 46172274297,
+      "testedRevision": "7ab1e24",
+      "appProcessPresent": true,
+      "nativeImageOpened": false,
+      "reviewedPixels": "Android Viewing full screen / Got it over Choose ISO dialog",
+      "translationCompatibilityTested": false
+    },
+    "separateProviderResult": {
+      "runId": 46171647730,
+      "testedRevision": "13ba475",
+      "nativeImageOpened": true,
+      "imageFilesObserved": 574,
+      "originalXbeIdentityMatched": true,
+      "appProcessPresentAtEnd": false,
+      "crash": "SIGILL in libndk_translation DecodeSimdScalarTwoRegMisc",
+      "graphicsVerified": false,
+      "nextChange": "API35 google_apis x86_64 emulator compatibility trial"
+    },
+    "explicitKeyboardResult": {
+      "runId": 46171078564,
+      "testedRevision": "9ce4c6f",
+      "keyDown": true,
+      "keyUp": true,
+      "providerOpenObserved": true,
+      "nativeImageOpened": false,
+      "cause": "ActivityManager killed game because dependent document provider process died at instrumentation finish",
+      "fix": "Separate UI instrumentation APK/package from document provider"
+    },
+    "verifiedFocusResult": {
+      "runId": 46170337921,
+      "testedRevision": "36b0ad2",
+      "focusVerified": true,
+      "keyInjected": false,
+      "providerOpenCalls": 0,
+      "nextChange": "Explicit SOURCE_KEYBOARD and virtual keyboard device; separate key down/up results"
+    },
+    "collectorBoundedTransportRecovery": {
+      "implemented": true,
+      "localTestsPassed": 11,
+      "runRetriedWithoutRedispatch": 46170337921,
+      "reason": "gh watch network disconnect; REST confirmed in_progress"
+    },
+    "accessibilityClickResult": {
+      "runId": 46169637218,
+      "testedRevision": "0e9fa0b",
+      "target": "DocumentsUI item_root",
+      "actionClick": false,
+      "providerOpenCalls": 0,
+      "nextChange": "Verify ACTION_FOCUS and isFocused before injecting ENTER"
+    },
+    "nullSafeUiResult": {
+      "runId": 46168983764,
+      "testedRevision": "41556a7",
+      "instrumentationException": false,
+      "gestureInjected": true,
+      "providerOpenCalls": 0,
+      "nativeImageOpened": false,
+      "nextChange": "Accessibility ACTION_CLICK on document tile with action result and target ID in encrypted evidence"
+    },
+    "uiFixtureResult": {
+      "runId": 46168284489,
+      "testedRevision": "f39d476",
+      "providerOpenCalls": 0,
+      "error": "NullPointerException",
+      "nativeImageOpened": false,
+      "nullSafeTextAndFailureStageAdded": true
+    },
     "collectorTransientFailure": "GitHub HTTP502 interrupted first watch; API confirmed run still in_progress; collector restarted for same run without redispatch",
     "pickerActivationResult": {
       "runId": 46167485194,
@@ -7741,8 +9387,10 @@
     "captureConsentAutomationImplemented": true,
     "runnerUnitTestsCurrentWithRootGuard": 5,
     "appExternalSecondResult": {
-      "runId": 46164854667, "launchRequested": true,
-      "screenshots": 1, "failure": "scoped assets test-d returned failure without stderr; no ISO copy",
+      "runId": 46164854667,
+      "launchRequested": true,
+      "screenshots": 1,
+      "failure": "scoped assets test-d returned failure without stderr; no ISO copy",
       "nativeImageOpened": false
     },
     "debugEmulatorRootFixtureImplemented": true,
@@ -7801,7 +9449,9 @@
     "integratedSceneTraceResult": "Timeout124 >=3420 frames; scene-readback1: [1,1,1,0,0,0], later [1,0,1,1,0,0]. Original player/core-stream stable, resource pair no longer valid and final source-match absent.",
     "integratedAsyncFixtureRetryPending": false,
     "exactIntegratedAdapterNativeResult": {
-      "exit": 0, "minimumFrames": 1800, "signals": [],
+      "exit": 0,
+      "minimumFrames": 1800,
+      "signals": [],
       "realNativeSceneSourceQualified": true,
       "tlsEventConsumedWithoutPoison": true,
       "originalPartCollisionHitToMissVerified": true,
@@ -7818,9 +9468,18 @@
     "baselineCode": "a8f7e9a",
     "originalPublicationCallbackWaitAuditPending": false,
     "originalPublicationCallbackWaitAuditResult": {
-      "exit": 0, "minimumFrames": 960,
-      "ownerThreadCallbacks": [3,186,2],
-      "guestWaitImportCallsWithinCallbacks": [0,0,0],
+      "exit": 0,
+      "minimumFrames": 960,
+      "ownerThreadCallbacks": [
+        3,
+        186,
+        2
+      ],
+      "guestWaitImportCallsWithinCallbacks": [
+        0,
+        0,
+        0
+      ],
       "guestWaitImportKindsObserved": 6,
       "changedNativeUnitsRecompiled": true,
       "stalePublicationLeaseRejected": true,
@@ -7830,20 +9489,46 @@
     "gameplayWriterEnabled": false,
     "hostWaitAndLockAuditPending": false,
     "hostWaitAndLockFirstResult": {
-      "exit": 0, "minimumFrames": 960,
-      "ownerCallbacks": [3,181,2],
-      "hostWaitCallsWithinCallbacks": [0,0,0],
-      "plainMutexAcquisitionAttemptsWithinCallbacks": [0,0,0],
+      "exit": 0,
+      "minimumFrames": 960,
+      "ownerCallbacks": [
+        3,
+        181,
+        2
+      ],
+      "hostWaitCallsWithinCallbacks": [
+        0,
+        0,
+        0
+      ],
+      "plainMutexAcquisitionAttemptsWithinCallbacks": [
+        0,
+        0,
+        0
+      ],
       "markerSha256": "a1a138b3c46b1705aa831d438e3dacf6583fc245126b161a9cbf61528e20d1fe"
     },
     "hostAuditRuntimeActivityCalibrationPending": false,
     "hostAuditCalibratedResult": {
-      "exit": 0, "minimumFrames": 1800,
+      "exit": 0,
+      "minimumFrames": 1800,
       "totalObservedHostWaitCalls": 88486,
       "totalObservedPlainLockAcquisitionAttempts": 17445676,
-      "ownerCallbacks": [3,1048,2],
-      "hostWaitCallsWithinCallbacks": [0,0,0],
-      "plainLockAttemptsWithinCallbacks": [0,0,0],
+      "ownerCallbacks": [
+        3,
+        1048,
+        2
+      ],
+      "hostWaitCallsWithinCallbacks": [
+        0,
+        0,
+        0
+      ],
+      "plainLockAttemptsWithinCallbacks": [
+        0,
+        0,
+        0
+      ],
       "markerSha256": "ea04e6090bbc4510b486f5cef10876197082f436ee1e7850a2fc379105ce0f4d",
       "limit": "Covered SDK sites on one restart, not universal lock-order or blocking-I/O proof."
     },
@@ -7885,22 +9570,31 @@
     "javaHostedLivePairPending": false,
     "javaHostedPreWriteAndPostReadbackAbortPending": false,
     "livePreWriteAbortResult": {
-      "exit": 0, "minimumFrames": 1620, "signals": [],
+      "exit": 0,
+      "minimumFrames": 1620,
+      "signals": [],
       "rejectedWithoutWriter": true,
       "markerSha256": "8a81005b0de37bc759f482ba1f2cadd06d16c94601f4d041b891ec0915ae90f6"
     },
     "livePostReadbackAbortResult": {
-      "exit": 0, "minimumFrames": 1680, "signals": [],
+      "exit": 0,
+      "minimumFrames": 1680,
+      "signals": [],
       "quarantinedWithoutReplay": true,
       "markerSha256": "c70be910935ce8af0402005a29da41eba095a9573fad6baf226e3decb430829e"
     },
     "originalReloadLeaseTrialPending": false,
     "originalReloadLeaseResult": {
-      "exit": 0, "minimumFrames": 960,
+      "exit": 0,
+      "minimumFrames": 960,
       "objectAndRecordAddressesReused": true,
       "staleGenerationCallbackRejected": true,
       "currentGenerationCallbackAccepted": true,
-      "publicationCallbacksOwnerThread": [3,181,2],
+      "publicationCallbacksOwnerThread": [
+        3,
+        181,
+        2
+      ],
       "observedOffThreadCallbacks": 0,
       "markerSha256": "b5306297abf59f83a24691490c839d095183e63c84a23dd6b67d5cdb1e5a0388"
     },
@@ -7912,14 +9606,18 @@
     "retainedTlsReloadCheckpointRetryPending": false,
     "retainedTlsReloadTwoRepeatsPending": false,
     "publicationConcurrencySyntheticStress": {
-      "iterations": 512, "asanUbsanPassedLocally": true,
-      "overlap": 0, "staleWrites": 0,
+      "iterations": 512,
+      "asanUbsanPassedLocally": true,
+      "overlap": 0,
+      "staleWrites": 0,
       "originalEngineCallbacksExercised": false,
       "ciResult": "not yet verified"
     },
     "originalWriterPublicationContentionTrialPending": false,
     "originalWriterPublicationContentionResult": {
-      "exit": 0, "minimumFrames": 2340, "signals": [],
+      "exit": 0,
+      "minimumFrames": 2340,
+      "signals": [],
       "publicationEnteredOnlyAfterOriginalWriterLease": true,
       "originalWriterLeaseReadbackPassed": true,
       "revokedGenerationQuarantinedWithoutReplay": true,
@@ -7929,30 +9627,57 @@
     },
     "originalWriterContentionFirstResult": "Build50/50, exit159 >=780 frames. No-overlap, lease/readback1/1 and generation quarantine/no-replay markers passed, but final same-generation depletion assertion rejected intentionally revoked generation. Added separate post-revocation identity/state/collision verifier for contention only; rerun pending.",
     "retainedTlsReloadRepeats": [
-      {"exit": 0, "minimumFrames": 1800, "ownerThreadCallbacks": [3,1049,2], "markerSha256": "66c152f228e349c708929382496af08d4bc2df17ac6b0ff41cefcab7877fa98d"},
-      {"exit": 0, "minimumFrames": 960, "ownerThreadCallbacks": [3,180,2], "markerSha256": "a8ca762f84abb58d445298b943706b55803d3c9fc2631b7d0160a5842ce62941"}
+      {
+        "exit": 0,
+        "minimumFrames": 1800,
+        "ownerThreadCallbacks": [
+          3,
+          1049,
+          2
+        ],
+        "markerSha256": "66c152f228e349c708929382496af08d4bc2df17ac6b0ff41cefcab7877fa98d"
+      },
+      {
+        "exit": 0,
+        "minimumFrames": 960,
+        "ownerThreadCallbacks": [
+          3,
+          180,
+          2
+        ],
+        "markerSha256": "a8ca762f84abb58d445298b943706b55803d3c9fc2631b7d0160a5842ce62941"
+      }
     ],
     "retainedTlsReloadResult": {
-      "exit": 0, "minimumFrames": 1800,
+      "exit": 0,
+      "minimumFrames": 1800,
       "tlsEventRetainedBeforeUnload": true,
       "oldJavaScopeRejectedWithoutWriterCallback": true,
       "nativeNewLaunchQuarantinedOldInbox": true,
       "oldPublicationLeaseRejected": true,
       "sameObjectAndRecordAddressesReused": true,
-      "ownerThreadCallbacks": [3,1044,2],
+      "ownerThreadCallbacks": [
+        3,
+        1044,
+        2
+      ],
       "observedOffThreadCallbacks": 0,
       "markerSha256": "796b2b85dd6d85f7255d14cbebdb3b89b5d957caf7c1ea85d57723ad64961c3a",
       "limit": "One successful run; previous exit-6 unresolved. No stable-runtime or concurrency claim."
     },
     "preWriteAbortFirstAttempt": "exit0 at >=1440 frames, no writer marker; expected rejection marker embedded in nontext stdout, event-delivered marker absent. Strict parser FAILED; do not count accepted. Switched two boundary markers to checked single write syscalls; rerunning pair.",
     "javaHostedLiveMatchingResult": {
-      "exit": 0, "minimumFrames": 1440, "signals": [],
+      "exit": 0,
+      "minimumFrames": 1440,
+      "signals": [],
       "liveTlsEventDeliveredThroughJni": true,
       "originalWriterReadbackAndCollisionHitToMiss": true,
       "markerSha256": "bba402c19890173637102b6808d3d64aaa5d8d8ae274d52cf1d1fd0df538ad97"
     },
     "javaHostedLiveAbortResult": {
-      "exit": 0, "minimumFrames": 2280, "signals": [],
+      "exit": 0,
+      "minimumFrames": 2280,
+      "signals": [],
       "realTlsAbortAfterOriginalWrite": true,
       "quarantinedWithoutReplay": true,
       "markerSha256": "21e13becf384fcfe8b25ecab8010732e8541b2798fb6c197c651ade9698cfbdc"
@@ -8003,7 +9728,12 @@
     "productionGuestPartWriterActivated": false,
     "publicationScopeSanitizersPassed": true,
     "publicationSameGenerationContenderRejected": true,
-    "successfulSourceChecks": [46113830147, 46113830175, 46113830156, 46113830194],
+    "successfulSourceChecks": [
+      46113830147,
+      46113830175,
+      46113830156,
+      46113830194
+    ],
     "nativeScopedPartTrialStatus": "matching_and_stale_health_passed_on_b61cd80",
     "nativeScopedPartMatchingExit": 0,
     "nativeScopedPartMatchingFramesAtLeast": 1440,
@@ -8016,7 +9746,12 @@
     "postWriteRevocationFixturePassed": true,
     "postWriteAuthorityAndroidSourceUnitsPassedLocally": true,
     "postWriteAuthoritySourcePreparationTestsPassedLocally": 6,
-    "successfulRecursiveGuardSourceChecks": [46114767569, 46114767605, 46114767588, 46114767579],
+    "successfulRecursiveGuardSourceChecks": [
+      46114767569,
+      46114767605,
+      46114767588,
+      46114767579
+    ],
     "guestRoomReopenAndroid29Verified": true,
     "androidRoomReopenRunId": 46102965675,
     "next": "Integrate independently authenticated current-scene checks with the native scoped part adapter, preserving post-write quarantine and proving callback concurrency before production activation. Complete owned P2 sound resources and visible actors separately."
@@ -8036,12 +9771,29 @@
     "automaticDownloadsLogDeviceVerified": false,
     "automaticDownloadsLogVerifiedInAndroid29Emulator": true,
     "verifiedSourceRevision": "eae47be7d26a72197c5524f2747b6ea4c43c8698",
-    "successfulSourceAndTransportChecks": [46102439360, 46102439355, 46102439344, 46102439339, 46102439346, 46102439348],
-    "unitUnlinkPollLinkOwnerThreadCountsInOneNativeRestart": [3, 181, 2],
+    "successfulSourceAndTransportChecks": [
+      46102439360,
+      46102439355,
+      46102439344,
+      46102439339,
+      46102439346,
+      46102439348
+    ],
+    "unitUnlinkPollLinkOwnerThreadCountsInOneNativeRestart": [
+      3,
+      181,
+      2
+    ],
     "unitPublicationOffThreadCallsObserved": 0,
     "unitPublicationRevokedAtSameObjectAndRecordAddresses": true,
     "stockSoundRowTableBinder": "00141560",
-    "stockAudioTableBindingReadback": [1, 4, 4, 1, 1],
+    "stockAudioTableBindingReadback": [
+      1,
+      4,
+      4,
+      1,
+      1
+    ],
     "ownedP2SoundTableReady": false,
     "guestOverlayAndNativeStartReplayFixImplemented": true,
     "guestDialogReopenAndroid29Verified": true,
@@ -8056,7 +9808,13 @@
     "apkWorkflow": ".github/workflows/black-coop-room-network-apk.yml",
     "verifiedSourceRevision": "690a5917931a2d7ddf98cf6745914bcd182e884b",
     "apkRunId": 46093543219,
-    "successfulSourceAndTransportChecks": [46093529541, 46093529533, 46093529506, 46093529578, 46093529569],
+    "successfulSourceAndTransportChecks": [
+      46093529541,
+      46093529533,
+      46093529506,
+      46093529578,
+      46093529569
+    ],
     "sourcePreflightFailedRunId": 46093529488,
     "sourcePreflightFixVerifiedLocally": true,
     "apkObserverJobSucceeded": true,
@@ -8080,9 +9838,18 @@
     "freshPairStillRequiredToQualifyANewOriginalScene": true,
     "originalFilePairRetentionFixtureAndAndroidSourceChecksPassedLocally": true,
     "verifiedSourceRevision": "cdbb043661c92286156cbccdbbd24ceabc37cbf0",
-    "successfulSourceCheckRunIds": [46086347849, 46086347863, 46086347888, 46086347895, 46086347924],
+    "successfulSourceCheckRunIds": [
+      46086347849,
+      46086347863,
+      46086347888,
+      46086347895,
+      46086347924
+    ],
     "fixedRuntimeRetentionVerified": true,
-    "p1RoundsAndMatchingReadbacksAfterFileOpenExpiry": [6, 6],
+    "p1RoundsAndMatchingReadbacksAfterFileOpenExpiry": [
+      6,
+      6
+    ],
     "preFinalGateExpiryReproducedInRuntime": true,
     "continuousIdentityAcrossFinalGateFixturePassed": true,
     "stockImpactOnDifferentPartPassedStagedPublisherSceneGate": true,
@@ -8102,7 +9869,10 @@
     "aimedP1StockRoundsConsumed": 5,
     "aimedP1ExactTargetDamageReadbacks": 3,
     "differentAuthoredPartDepletionReachedPublisherWithoutVerifiedShooter": true,
-    "samePartReacquisitionsAndOriginalP1Rounds": [4, 13],
+    "samePartReacquisitionsAndOriginalP1Rounds": [
+      4,
+      13
+    ],
     "stockHitReachedPublisher": true,
     "stockHitOnAimedTargetReachedPublisher": false,
     "stockHitPassedPublisherSceneCheck": false,
@@ -8118,7 +9888,14 @@
     "retirementEvidence": "memory/evidence/WORK_BATCH49_ANDROID_P2_VOICE_RETIREMENT.json",
     "wireVersion": 12,
     "verifiedCodeRevision": "f10accf33f5bd33e8c7c96f1aed01374faf2776b",
-    "successfulSourceAndTransportChecks": [46082394056, 46082394096, 46082394187, 46082394067, 46082394136, 46082394079],
+    "successfulSourceAndTransportChecks": [
+      46082394056,
+      46082394096,
+      46082394187,
+      46082394067,
+      46082394136,
+      46082394079
+    ],
     "realTlsRelayBetweenNativeTrials": true,
     "relayedPartAndCollisionReadbacksPassedInTwoIndependentEngines": true,
     "guardedNativeFifoAppliedMatchedFrameAndRejectedStaleHealthBeforeWriter": true,
@@ -8141,8 +9918,14 @@
     "date": "2026-11-28",
     "session": "memory/sessions/2026-11-28_bo-coop-work52-unit-publication-and-extra-pads.md",
     "evidence": "memory/evidence/WORK_BATCH51_NATIVE_INPUT_AND_PROP_SCOPE.json",
-    "originalNativeExtraPadPortsAndDecoderCalls": {"2": 239, "3": 239},
-    "originalExtraPadIndependentOwnedBindingFrames": [240, 240],
+    "originalNativeExtraPadPortsAndDecoderCalls": {
+      "2": 239,
+      "3": 239
+    },
+    "originalExtraPadIndependentOwnedBindingFrames": [
+      240,
+      240
+    ],
     "nativeSameAddressPropRelinkRevokedOldHandle": true,
     "nativeExactTargetRayHitBeforeAndMissAfterPartDepletion": true,
     "nativeExactPartTransitionAndRayReadbackAcrossIndependentProcesses": 2,
@@ -8151,7 +9934,12 @@
     "privateSoftwareAvatarFramesWithReadback": 6,
     "unitPublicationFenceLocalSourceAndSanitizerPassed": true,
     "verifiedCodeRevision": "448acb82c729d993c766f5174971a15b3ccb5e79",
-    "successfulSourceChecks": [46078514788, 46078514769, 46078514827, 46078514802],
+    "successfulSourceChecks": [
+      46078514788,
+      46078514769,
+      46078514827,
+      46078514802
+    ],
     "originalP3P4CampaignActorsVerified": false,
     "originalFullSceneAndPhysicalAndroidDisplayVerified": false,
     "acceptanceApk": false,
@@ -8165,9 +9953,17 @@
     "nativeBridgeFailureNeutralizesWithoutResettingWatermarks": true,
     "authoredPropResolverSyntheticSanitizerPass": true,
     "verifiedCodeRevision": "708d8f2eea37b6d959f630e93514f0805b4efa58",
-    "successfulSourceChecks": [46065451258, 46065451120, 46065451107, 46065451194],
+    "successfulSourceChecks": [
+      46065451258,
+      46065451120,
+      46065451107,
+      46065451194
+    ],
     "nativeP2ControlsFromRealTlsThroughPrivateLocalBridge": 104,
-    "nativeP2HorizontalAndVerticalTurningSamples": [95, 95],
+    "nativeP2HorizontalAndVerticalTurningSamples": [
+      95,
+      95
+    ],
     "nativeP2ControlRevokedWhenGuestDisconnected": true,
     "nativeP2SameOriginalGridAndPrimaryCameraFrames": 104,
     "nativeP2SoftwareAvatarPixelsVerifiedInSampledFrames": 6,
@@ -8186,9 +9982,19 @@
     "evidence": "memory/evidence/WORK_BATCH50_RIGHT_STICK_SOURCE.json",
     "wireVersion": 11,
     "verifiedCodeRevision": "32105aedac1129843606859a5624235d8894eb7d",
-    "successfulSourceChecks": [46064020824, 46064020813, 46064020886, 46064020864, 46064020831, 46064020816],
+    "successfulSourceChecks": [
+      46064020824,
+      46064020813,
+      46064020886,
+      46064020864,
+      46064020831,
+      46064020816
+    ],
     "privateAndroidP2RightStickHeadingUpdates": 95,
-    "privateAndroidP2RightStickHeadingMilliradiansByDirection": [-272, 266],
+    "privateAndroidP2RightStickHeadingMilliradiansByDirection": [
+      -272,
+      266
+    ],
     "rawRightStickAxesVerifiedAcrossRealTlsForThreeGuestInputs": true,
     "originalHostRemotePadActivation": false,
     "acceptanceApk": false,
@@ -8206,7 +10012,12 @@
     "stationaryAudioUnpublicationPostRelinkRunningFrames": 1180,
     "stationaryAudioBackingFreed": false,
     "sourceChecksVerifiedRevision": "e9762344190dbdf422200379b2436ac1b8217154",
-    "sourceChecks": [46051621595, 46051621633, 46051621589, 46051621619],
+    "sourceChecks": [
+      46051621595,
+      46051621633,
+      46051621589,
+      46051621619
+    ],
     "p2ActorCleanupRecordsSharedWithP1": 3,
     "p2FirstPersonWorkspaceAddressSharedWithP1": true,
     "p2ActiveFirstPersonWorkspaceIsSwappedAndTracked": true,
@@ -8222,7 +10033,12 @@
     "p2SingleViewmodelRegistrationNativePilotVerified": true,
     "p2SingleViewmodelRegistrationIntegratedSourceVerified": true,
     "p2ViewmodelSourceChecksVerifiedRevision": "a7f202c59a623f54e264a8ec73b7f7c1844af728",
-    "p2ViewmodelSourceChecks": [46054488213, 46054488216, 46054488288, 46054488231],
+    "p2ViewmodelSourceChecks": [
+      46054488213,
+      46054488216,
+      46054488288,
+      46054488231
+    ],
     "p2ViewmodelAndAudioRetirementPostRelinkRunningFrames": 1204,
     "p1ViewmodelAndControllerByteExactAfterNativePilot": true,
     "p2ActiveAttachmentSlotMappedToFrameVerifiedArena": true,
@@ -8241,29 +10057,84 @@
     "p2CameraOwnerChangedWordsSinceShadowMaterialization": 0,
     "p2CameraOwnerGuardRechecksWithinNativeSetupAndUpdate": true,
     "p2CameraOwnerGuardPinnedSdkHeaderSmokeAndSanitizersPassed": true,
-    "p2RetiredOwnedStorageExternalAlignedReferencesIn16Regions": [0, 0, 0, 0, 0],
-    "p2RetiredOwnedStorageInternalAlignedReferences": [0, 0, 0, 1, 3],
-    "p2RetiredStorageAlignedMatchesOutsideOwnedAllocationsInCommittedGuestPages": [1, 3, 0, 0, 0],
+    "p2RetiredOwnedStorageExternalAlignedReferencesIn16Regions": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "p2RetiredOwnedStorageInternalAlignedReferences": [
+      0,
+      0,
+      0,
+      1,
+      3
+    ],
+    "p2RetiredStorageAlignedMatchesOutsideOwnedAllocationsInCommittedGuestPages": [
+      1,
+      3,
+      0,
+      0,
+      0
+    ],
     "p2RetiredStorageMatchesProvenLiveReferences": false,
     "p2CameraGuardFinalSourceRevisionNativeVerified": "530a8384ac9d59d839ab133ec2056b3edacbdd6f",
-    "p2CameraGuardSuccessfulSourceChecks": [46058246853, 46058246963, 46058246898, 46058246988],
-    "p2RetiredStoragePostRetirementMatchesAlreadyPresentBeforePublication": [0, 3, 0, 0, 0],
-    "p2RetiredStorageNewAlignedMatchesRelativeToPrepublication": [0, 0, 0, 0, 0],
-    "p2ExactOwnedCameraBoundarySamples": [528, 108],
-    "nativeCameraUpdateEntryDispatchToStockBeforeAndAfterP2Retirement": [108, 1100],
+    "p2CameraGuardSuccessfulSourceChecks": [
+      46058246853,
+      46058246963,
+      46058246898,
+      46058246988
+    ],
+    "p2RetiredStoragePostRetirementMatchesAlreadyPresentBeforePublication": [
+      0,
+      3,
+      0,
+      0,
+      0
+    ],
+    "p2RetiredStorageNewAlignedMatchesRelativeToPrepublication": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "p2ExactOwnedCameraBoundarySamples": [
+      528,
+      108
+    ],
+    "nativeCameraUpdateEntryDispatchToStockBeforeAndAfterP2Retirement": [
+      108,
+      1100
+    ],
     "nativeCameraUpdateEntryDispatchToP2Observed": false,
     "p2KernelStorageFreeRestrictedToStorageStateMachine": true,
     "p2KernelStorageFreeRestrictionLocalSdkAndSanitizersPassed": true,
     "p2StorageReleaseGuardSourceChecksVerifiedRevision": "769ba742a1e37349a9d70c60f8900a0c8c331389",
-    "p2StorageReleaseGuardSuccessfulSourceChecks": [46062606700, 46062606735, 46062606727, 46062606628],
+    "p2StorageReleaseGuardSuccessfulSourceChecks": [
+      46062606700,
+      46062606735,
+      46062606727,
+      46062606628
+    ],
     "p2RetiredActorInputWeaponTableAndPartsFreedAndReclaimedInPrivateLab": 4,
     "p2ReplacementAllocationsByteExactThroughStockFrames": 240,
     "p1MovementFramesAfterP2FourBlockReclaim": 80,
     "p2AllBlockTrialRejectedBeforeFreeOnNewPhysicalActorMatch": true,
-    "p2AllBlockLargerGapTrialAlignedMatchesBeforeAndAfter": [3, 0],
+    "p2AllBlockLargerGapTrialAlignedMatchesBeforeAndAfter": [
+      3,
+      0
+    ],
     "p2ZeroBaselineMatchConstructorLayoutsRejected": 24,
     "p2PostWorldRegisterFramesAfterRelink": 1085,
-    "p2PostWorldRegisterMatchesByOwnedTarget": [0, 0, 0, 0, 0],
+    "p2PostWorldRegisterMatchesByOwnedTarget": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
     "p2AttachmentRowReferencesInP1And32NpcWeaponTables": 0,
     "actorStorageFreed": false,
     "acceptanceApk": false,
@@ -8332,7 +10203,11 @@
     "androidPrivateP2ActorCameraRoundTripVerified": true,
     "androidPrivateOriginalP1NativeProxyReleaseVerified": true,
     "androidCampaignEmbeddedSecondSlotAliasesObjectiveTable": true,
-    "androidPrivateDetachedSecondInputSourcePositiveNegativeReleaseSamples": [96, 96, 8],
+    "androidPrivateDetachedSecondInputSourcePositiveNegativeReleaseSamples": [
+      96,
+      96,
+      8
+    ],
     "androidPrivateStationaryWeaponBankSelectorVerified": true,
     "stationaryWeaponSoundContextCommit": "7c0b2cca4c570399de839b57da2e7e73adcc648c",
     "androidPrivateOriginalCacheThreeDisjointRangesVerified": true,
@@ -8395,7 +10270,10 @@
     "androidPrivatePostMotionRestartPreservesInactiveTargetActorRef": true,
     "androidPrivatePostMotionColliderStorageReleaseAfterRestartVerified": false,
     "androidPrivatePostRestartRetiredBodyColliderReferenceVerified": true,
-    "androidPrivatePostRestartRetiredBodyColliderReferenceOffsets": [0, 84],
+    "androidPrivatePostRestartRetiredBodyColliderReferenceOffsets": [
+      0,
+      84
+    ],
     "androidPrivatePostMotionOldColliderBodyAndMotionReferencesReplacedByNativeReuse": true,
     "androidPrivatePostMotionNativeProxyReuseCycles": 59,
     "androidPrivatePostMotionOldColliderFreedAfterNativeBodyAndMotionReuse": true,

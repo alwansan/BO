@@ -101,6 +101,13 @@ public final class RoomNpcWorldTlsTest {
   }
  }
  public static void main(String[]args)throws Exception {
+  ok(RoomTls.Client.npcRemainingMs(1000,1000)==350);
+  ok(RoomTls.Client.npcRemainingMs(1000,1345)==5);
+  ok(RoomTls.Client.npcRemainingMs(1000,1350)==0);
+  ok(RoomTls.Client.npcRemainingMs(1000,1351)==-1);
+  ok(RoomTls.Client.npcRemainingMs(1000,999)==-1);
+  ok(RoomTls.Client.npcRemainingMs(0,1000)==-1);
+  System.out.println("GUEST_NPC_RECEIVE_BUDGET_JAVA_PASS deterministic receive duration; synthetic only");
   SSLContext context=TlsRoomTest.host(Paths.get(args[0]));
   byte[] fp=TlsRoomTest.fingerprint(Paths.get(args[0]));
   interleavedPair(context,RoomTls.pinnedContext(fp));

@@ -1,3 +1,13 @@
+## Chat Work68 — حفظ عمر لقطة NPC المستلمة عند عبور JNI، 2026-12-06
+
+على `250a95ed38cd649372a7f36c79306da5a61cb688` CI 5/5: preflight47639418400/job146050110223 أثبت MOD_NAME_PEER_LOCAL_SKIP_CONTINUITY_PASS وMOD_NAME_ORIGINAL_BRIDGE_SUBMIT_PASS؛ Android source47639418374، parallel47639418403، WARP47639418383، UDP47639418407 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة: RoomTls.java:1049–1055 يحد عمر لقطة NPC بـ350ms من اكتمال استقبالها؛ RoomSession.java:789–804 يسلمها دون العمر إلى JNI ثم room_original_guest_host_npc_witness.hpp/contract يبدأ 350ms جديدة. قد يبقى دليل قيم NPC صالحاً بعد نهاية عمر الاستقبال إذا تأخرت القراءة الأولى أو عبور JNI. لا عطل حي مقاس. يلتقط Client اللقطة immutable مع remainingMs تحت lifecycle ذاته، ويلحقها بكلمة JNI أخيرة (0..350؛ 3 أصفار للإبطال كما كانت). native يلتقط SDL ticks قبل JNI ويحفظ المدة الباقية مع اللقطة؛ لا مقارنة ساعات مطلقة؛ duplicate لا يجدد العمر، واللقطة الفارغة لها budget أيضاً. لا تغيير wire أو world-human frame أو identity/resolver/apply أو READY/COMMIT/AI. شكل JNI NPC الداخلي يتطلب Java/native من البناء نفسه.
+
+اختبار C++ deterministic للمدة5ms والتكرار و0ms ورفض351 وعينة جديدة؛ GUEST_NPC_RECEIVE_BUDGET_NATIVE_PASS متوقع. Java helper للحدود/rollback وGUEST_NPC_RECEIVE_BUDGET_JAVA_PASS متوقع، وTLS أربعة أطراف يتحقق من الكلمة في اللقطة الحقيقية واللقطة الفارغة والتذكرة التالية. لا تشغيل محلي، لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامتين، ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — استمرار أسماء اللاعبين الآخرين عند تخطي علامة لاعب واحد، 2026-12-06
 
 على `0dbd5a9b589056b2f26fd6e620dfdbb1a995cff8` CI 4/4: TLS47638502444/job146047192954 أثبت GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47638502387 وpreflight47638502414 وUDP47638502410 ناجحة. لا إعادة يدوية.

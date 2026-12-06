@@ -49,6 +49,26 @@ int main(){
   assert(batch.Apply(io,s,99,7,1410)==OriginalNpcApplyStatus::Quarantined&&io.calls==4);
   assert(!batch.AfterVerifiedEngineTeardown(false)&&batch.AfterVerifiedEngineTeardown(true));
  }
+ {
+  using namespace blackcoop;
+  OriginalGuestHostNpcInbox scoped;
+  OriginalGuestLaunchMatchKey key{1,7,1,0,9,0,1,2,3};
+  const int32_t first[]={7,1,1,15,0,0,0,800,1};
+  assert(scoped.IngestScoped(key,first,9,2000,5));
+  assert(scoped.Fresh(2002)&&scoped.Read(15,2005,v));
+  assert(!scoped.Fresh(2006)&&!scoped.Read(15,2006,v));
+  assert(!scoped.IngestScoped(key,first,9,2004,350));
+  assert(!scoped.Fresh(2006));
+  const int32_t second[]={7,2,0};
+  assert(!scoped.IngestScoped(key,second,3,2010,351));
+  assert(scoped.IngestScoped(key,second,3,2010,0));
+  assert(scoped.Fresh(2010)&&!scoped.Read(15,2010,v));
+  assert(!scoped.Fresh(2011));
+  const int32_t third[]={7,3,1,15,0,0,0,700,1};
+  assert(scoped.IngestScoped(key,third,9,2020,350));
+  assert(scoped.Read(15,2370,v)&&!scoped.Fresh(2371));
+  std::cout<<"GUEST_NPC_RECEIVE_BUDGET_NATIVE_PASS: remaining receive duration, duplicate, empty, new tick; synthetic only"<<std::endl;
+ }
  int32_t tombstone[]={0,0,0};
  assert(s.Ingest(tombstone,3,1450));assert(!s.Read(15,1450,v));
  std::cout<<"ORIGINAL_HOST_NPC_GUEST_INBOX_PASS: 32 host slots, strict ordered/health/death, fresh/no replay/cross-thread/abort, NO local NPC writes"<<std::endl;

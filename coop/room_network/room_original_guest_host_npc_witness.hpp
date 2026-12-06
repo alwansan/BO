@@ -21,6 +21,8 @@ inline void PollHostNpcValuesOnOriginalGuestThread(
   "coopPollHostOriginalNpcWorldFromGameThread","()[I");
  if(env->ExceptionCheck())env->ExceptionClear();
  if(!method){GuestOriginalHostNpcs().Clear();return;}
+ // The Java remainder is a duration, not an absolute native timestamp.
+ const uint64_t queryStarted=static_cast<uint64_t>(SDL_GetTicks());
  jobject reply=env->CallObjectMethod(activity,method);
  if(env->ExceptionCheck()){
   env->ExceptionClear();GuestOriginalHostNpcs().Clear();return;
@@ -28,28 +30,33 @@ inline void PollHostNpcValuesOnOriginalGuestThread(
  if(!reply){GuestOriginalHostNpcs().Clear();return;}
  jintArray arr=static_cast<jintArray>(reply);
  const jsize n=env->GetArrayLength(arr);
- if(env->ExceptionCheck()||n<3||n>203){
+ if(env->ExceptionCheck()||n<3||n>204){
   if(env->ExceptionCheck())env->ExceptionClear();
   GuestOriginalHostNpcs().Clear();env->DeleteLocalRef(arr);return;
  }
- std::array<jint,203> raw{};
+ std::array<jint,204> raw{};
  env->GetIntArrayRegion(arr,0,n,raw.data());
  if(env->ExceptionCheck()){
   env->ExceptionClear();GuestOriginalHostNpcs().Clear();
   env->DeleteLocalRef(arr);return;
  }
  env->DeleteLocalRef(arr);
- std::array<int32_t,203> safe{};
+ std::array<int32_t,204> safe{};
  for(jsize i=0;i<n;i++)safe[static_cast<size_t>(i)]=
    static_cast<int32_t>(raw[static_cast<size_t>(i)]);
- const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
  auto& inbox=GuestOriginalHostNpcs();
  OriginalGuestLaunchMatchKey scope{};
- if(!DecodeOriginalGuestCanonicalScope(safe.data(),static_cast<size_t>(n),scope)){
+ if(!DecodeOriginalGuestCanonicalScope(safe.data(),static_cast<size_t>(n),scope)||
+    n<12||safe[10]<0||safe[10]>32||n!=12+6*safe[10]||
+    safe[static_cast<size_t>(n)-1]<0||safe[static_cast<size_t>(n)-1]>350||
+    !queryStarted){
   inbox.Clear();return;
  }
+ const auto budget=static_cast<uint32_t>(safe[static_cast<size_t>(n)-1]);
  if(inbox.IngestScoped(scope,safe.data()+kOriginalCanonicalScopeWords,
-                       static_cast<size_t>(n)-kOriginalCanonicalScopeWords,now)){
+                       static_cast<size_t>(n)-kOriginalCanonicalScopeWords-1u,
+                       queryStarted,budget)&&
+    inbox.Fresh(static_cast<uint64_t>(SDL_GetTicks()))){
   static bool logged=false;
   if(!logged&&safe[0]>0){logged=true;SendSafeWorldCodeToAndroid(102);}
  }

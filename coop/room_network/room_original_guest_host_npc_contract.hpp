@@ -16,6 +16,7 @@ class OriginalGuestHostNpcInbox final {
  std::array<OriginalNpcValue,32> npcs_{};
  uint32_t epoch_=0,tick_=0;
  uint64_t receivedAt_=0;
+ uint32_t freshBudget_=350u;
  OriginalGuestLaunchMatchKey sourceScope_{};
  std::thread::id sourceThread_{};
  bool bound_=false;
@@ -25,7 +26,7 @@ class OriginalGuestHostNpcInbox final {
 public:
  void Clear()noexcept{
   if(!owner())return;
-  npcs_={};epoch_=tick_=0;receivedAt_=0;sourceScope_={};
+  npcs_={};epoch_=tick_=0;receivedAt_=0;freshBudget_=350u;sourceScope_={};
  }
  // [epoch,tick,count,(original host slot,xCm,yCm,zCm,hpCenti,dead)].
  // [0,0,0] immediately revokes an old trusted NPC world.
@@ -59,17 +60,18 @@ public:
      static_cast<uint32_t>(f[1])<=tick_)return false;
   if(!bound_){sourceThread_=std::this_thread::get_id();bound_=true;}
   npcs_=next;epoch_=static_cast<uint32_t>(f[0]);
-  tick_=static_cast<uint32_t>(f[1]);receivedAt_=now;
+  tick_=static_cast<uint32_t>(f[1]);receivedAt_=now;freshBudget_=350u;
   sourceScope_={}; // raw transport values are not local launch authority
   return true;
  }
  bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
-                   const int32_t* f,size_t n,uint64_t now)noexcept{
-  if(!owner()||!ValidOriginalGuestCanonicalScope(scope)||!f||n<3||
+                   const int32_t* f,size_t n,uint64_t now,
+                   uint32_t remainingMs=350u)noexcept{
+  if(remainingMs>350u||!owner()||!ValidOriginalGuestCanonicalScope(scope)||!f||n<3||
      f[0]<=0||static_cast<uint32_t>(f[0])!=scope.sceneEpoch)return false;
   if(!SameOriginalGuestCanonicalScope(scope,sourceScope_))Clear();
   if(!Ingest(f,n,now))return false;
-  sourceScope_=scope;return true;
+  sourceScope_=scope;freshBudget_=remainingMs;return true;
  }
  bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{
   return owner()&&ValidOriginalGuestCanonicalScope(scope)&&
@@ -78,14 +80,14 @@ public:
  bool Read(uint8_t slot,uint64_t now,OriginalNpcValue& out)const noexcept{
   if(!owner()||!bound_||!epoch_||!tick_||!receivedAt_||
      slot>=32||npcs_[slot].slot!=slot||
-     now<receivedAt_||now-receivedAt_>350)return false;
+     now<receivedAt_||now-receivedAt_>freshBudget_)return false;
   out=npcs_[slot];return true;
  }
  uint32_t Tick()const noexcept{return owner()?tick_:0;}
  uint32_t Epoch()const noexcept{return owner()?epoch_:0;}
  bool Fresh(uint64_t now)const noexcept{
   return owner()&&bound_&&epoch_&&tick_&&receivedAt_&&
-         now>=receivedAt_&&now-receivedAt_<=350u;
+         now>=receivedAt_&&now-receivedAt_<=freshBudget_;
  }
 };
 // A host slot is not an original object identity. IO must independently

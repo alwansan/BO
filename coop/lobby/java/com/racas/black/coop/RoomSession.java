@@ -791,9 +791,12 @@ public final class RoomSession implements AutoCloseable {
             final int[] empty=new int[3];
             RoomStoryWire.Ticket before=originalGuestSourceTicketLocked();
             if(before==null)return empty;
-            RoomNpcWorldWire.World source=client.npcWorld(before);
-            if(source==null||!source.matches(before))return empty;
-            int[] frame=new int[3+source.npcs.size()*6];
+            RoomTls.Client.NpcReceived received=client.npcReceived(before);
+            if(received==null||!received.world.matches(before))return empty;
+            RoomNpcWorldWire.World source=received.world;
+            // JNI-only trailing receive budget. Even an empty pool has it.
+            int[] frame=new int[4+source.npcs.size()*6];
+            frame[frame.length-1]=received.remainingMs;
             frame[0]=source.epoch;frame[1]=source.tick;frame[2]=source.npcs.size();
             for(int i=0;i<source.npcs.size();i++){
                 RoomNpcWorldWire.Npc n=source.npcs.get(i);int at=3+i*6;

@@ -1047,11 +1047,28 @@ public final class RoomTls {
             return npcWorld(story);
         }
         RoomNpcWorldWire.World npcWorld(RoomStoryWire.Ticket expected){
+            NpcReceived value=npcReceived(expected);
+            return value==null?null:value.world;
+        }
+        // Capture the immutable completion and remaining receive lifetime
+        // under the same lock. A JNI poll must not renew an old world.
+        static final class NpcReceived {
+            final RoomNpcWorldWire.World world;
+            final int remainingMs;
+            NpcReceived(RoomNpcWorldWire.World world,int remainingMs){
+                this.world=world;this.remainingMs=remainingMs;
+            }
+        }
+        static int npcRemainingMs(long received,long at){
+            if(received<=0||at<received||at-received>350)return -1;
+            return 350-(int)(at-received);
+        }
+        NpcReceived npcReceived(RoomStoryWire.Ticket expected){
             synchronized(lifecycle){
-                long age=now()-lastNpcAt;
+                int remaining=npcRemainingMs(lastNpcAt,now());
                 return currentCanonicalTicketLocked(expected)&&npcWorld!=null&&
-                    npcWorld.matches(expected)&&lastNpcAt>0&&
-                    age>=0&&age<=350?npcWorld:null;
+                    npcWorld.matches(expected)&&remaining>=0?
+                    new NpcReceived(npcWorld,remaining):null;
             }
         }
         public boolean storyCommitted(){return story!=null&&storyCommitted;}
