@@ -1,4 +1,42 @@
 {
+  "work68ChatTransientControlsSourceCheck": {
+    "date": "2026-12-06",
+    "base": "bd290c6c372523b86778cd66fc267b4c012ee7b4",
+    "previousValidation": {
+      "preflight": {
+        "run": 47585184421,
+        "job": 145878446084,
+        "result": "failure",
+        "cause": "stale exact TrustedInput constructor assertion in room_network_prepare_checks.py:319"
+      },
+      "realTls": {
+        "run": 47585184444,
+        "job": 145878446197,
+        "result": "success",
+        "markers": [
+          "HOST_TRANSIENT_CONTROLS_RECEIVE_AGE_PASS",
+          "HOST_TRUSTED_HUMAN_KINEMATIC_PREVIEW_PASS",
+          "HOST_PRESENTATION_PUBLISHED_TICK_PASS"
+        ]
+      },
+      "androidPlatform": {
+        "run": 47585184426,
+        "job": 145878446180,
+        "result": "success",
+        "marker": "TLS_PLATFORM_PASS"
+      },
+      "udp": {
+        "run": 47585184428,
+        "result": "success"
+      }
+    },
+    "change": "Source-stage test only: update exact constructor check to include the existing host monotonic receive timestamp, verify unchanged receive-age check and staging propagation through per-slot expiry. Preserve all previous source assertions other than obsolete constructor spelling. No product change or manual rerun.",
+    "validation": "New commit CI pending; not run locally.",
+    "workflowAudit": "No workflow changes since 6e8f985; only existing push workflows for changed test path, no private dispatch.",
+    "sharedGameplayVerified": false,
+    "privateRuntimeDispatched": false,
+    "next": "Verify replacement source preflight (no repeat of settled TLS test), then independent native body/shared-world gap."
+  },
   "work68ChatTransientControlsReceiveAge": {
     "date": "2026-12-06",
     "base": "a84e45aa3ef66830f25639e175e86921ddd6fe57",

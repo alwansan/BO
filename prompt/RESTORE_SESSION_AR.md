@@ -1,3 +1,11 @@
+## Chat Work68 — تصحيح فحص تجهيز مصدر توقيت الأزرار، 2026-12-06
+
+على `bd290c6c372523b86778cd66fc267b4c012ee7b4` تحقق الرأس وCI 3/4: real TLS47585184444/job145878446197 ناجح وظهر حرفياً HOST_TRANSIENT_CONTROLS_RECEIVE_AGE_PASS وHOST_TRUSTED_HUMAN_KINEMATIC_PREVIEW_PASS وHOST_PRESENTATION_PUBLISHED_TICK_PASS؛ Android platform47585184426/job145878446180 ناجح وTLS_PLATFORM_PASS (Android29 synthetic، لا محرك BLACK)، UDP47585184428 ناجح. preflight47585184421/job145878446084 فشل في 1/11 من فحوص تجهيز المصدر لأن room_network_prepare_checks.py:319 ما زال يطلب منشئ TrustedInput بثلاثة معاملات؛ لم يصل للمراحل اللاحقة.
+
+التصحيح في فحص تجهيز المصدر فقط: مطابقة المنشئ الجديد مع peer.latestInputAt، إبقاء شرط عمر الاستقبال الحالي، التحقق من تمرير sample.receivedAtMs إلى الخانة ووقت النشر الأحادي، وحارس العمر وflags المحايدة في المصدر المجهز. لا تغيير إنتاج أو wire أو READY/COMMIT؛ لا إعادة TLS يدوية أو تجاوز assertion أو إضعاف الحارس. لم يُشغل محلياً. المشغلات لم تتغير منذ 6e8f985؛ لا تشغيل خاص أو ملفات اللعبة/المفاتيح أو المختبر. قبول الهاتفين NOT_READY. التالي تحقق من preflight الجديد قبل فتح فجوة مستقلة في الجسم/العالم الأصلي، ولا تكرر اختبار الأزرار المحسوم.
+
+---
+
 ## Chat Work68 — انتهاء صلاحية قيم الأزرار المؤقتة عند نشر العالم، 2026-12-06
 
 على `a84e45aa3ef66830f25639e175e86921ddd6fe57` تحقق الرأس وCI 4/4: preflight47583332893/job145872572893 أثبت حرفياً ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS (actual staged launch witness; SYNTHETIC SOURCE ONLY)، Android source47583332875 وparallel47583332894 وUDP47583332963 ناجحة. لا إعادة للعمل السابق.
