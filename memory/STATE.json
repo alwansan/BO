@@ -1,4 +1,26 @@
 {
+  "work68ChatLaterMissionManualContinueUi": {
+    "date": "2026-12-06",
+    "base": "da66358247c462618ff6938498e00cbc8169b18d",
+    "validation": {
+      "success": 5,
+      "preflight": 47618888454,
+      "job": 145985222321,
+      "marker": "ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS",
+      "androidSource": 47618888457,
+      "parallel": 47618888439,
+      "engine": 47618888461,
+      "udp": 47618888427
+    },
+    "source": [
+      "Pinned Black-Android f3754d6 difficulty.cpp:92–105 describes mission-select and difficulty-count binding, not selected mission identity; prior WORD source doc says selection fields unproven. No new safe automatic mission/difficulty selection source.",
+      "RoomOverlay.java:55–109 guest first-stage automatic dismissal; :197–209 generic return; :369–382 generic story status"
+    ],
+    "change": "Display explicit original level/stage and manual continuation target for authenticated pending later mission 1..7, matching guest roster/session/revision/slot. A new button explicitly dismisses only current overlay after rechecking displayed ticket; no auto dismissal later, no start/READY/COMMIT, no save or engine action. Hide on cancellation/commit; old first-stage behavior retained. Clarify status for 2–4 devices.",
+    "test": "Extend actual Android29 dialog + genuine TLS platform instrumentation: synth first-stage READY/COMMIT, then same room later stage1/2, exact target/guest role, visible overlay, explicit button click retains same ticket/id and no COMMIT; reopen same target, host cancels, target/action hidden and dialog remains. Marker ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS mandatory. No actual engine or local run.",
+    "next": "Verify Android platform result; automatic mission/difficulty selection requires independent original selection binding, no guesses or saves. If source unavailable, proceed independent combat/interaction path. No private path/assets/keys/lab/physical microtest.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatLaterMissionStockContinue": {
     "date": "2026-12-06",
     "base": "2ed70a0032c5f7bc31347a72dfde0fad669ca4a3",

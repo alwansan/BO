@@ -47,7 +47,9 @@ public final class RoomOverlay {
     private LinearLayout hostPanel,joinPanel,results,manualPanel;
     private EditText hostName,roomName,guestName,ip;
     private TextView status,scanStatus,notice;
-    private Button twoPhoneStart;
+    private Button twoPhoneStart,continueMission;
+    private TextView missionTarget;
+    private RoomStoryWire.Ticket displayedLaterMission;
     private boolean closed;
     private int tab;
     private String lastPhase="";
@@ -56,11 +58,12 @@ public final class RoomOverlay {
         public void run(){
             if(closed)return;
             RoomSession.Status state=session.snapshot();
-            String text=describe(state);
+            RoomSession.StoryStatus story=session.storyStatus();
+            String text=describe(state,story);
             if(!text.equals(status.getText().toString()))status.setText(text);
             String phase=state.phase.name();
             if(!phase.equals(lastPhase)){lastPhase=phase;RoomDiagnostics.event("ROOM_"+phase);}
-            RoomSession.StoryStatus story=session.storyStatus();
+            updateLaterMission(state,story);
             // A signed HOST first-stage PREPARE already reached this guest.
             // Dismiss only the overlay, NEVER stop the shared TLS room.
             // The ORIGINAL BLACK frontend remains responsible for stage load.
@@ -107,6 +110,51 @@ public final class RoomOverlay {
             (atOpen==null||!story.ticket.same(atOpen))&&
             shouldDismissGuestOnAuthenticatedFirstStage(phase,story.ticket,roster);
     }
+    // Only the authenticated current guest roster may expose an explicit
+    // manual continuation target. This is presentation, not local admission.
+    static RoomStoryWire.Ticket laterMissionTarget(RoomSession.Phase phase,
+             RoomSession.StoryStatus story,RoomWire.State roster){
+        if(phase!=RoomSession.Phase.JOINED||story.committed||story.ticket==null||
+           roster==null)return null;
+        RoomStoryWire.Ticket t=story.ticket;
+        if(t.mission<1||t.mission>7||t.stage<0||t.stage>15||t.sceneEpoch<=0||
+           (t.participants!=3&&t.participants!=7&&t.participants!=15)||
+           roster.players==null||roster.players.size()!=Integer.bitCount(t.participants)||
+           roster.revision!=t.rosterRevision||
+           !java.security.MessageDigest.isEqual(roster.session,t.session()))return null;
+        int slot=RoomWire.storySlot(roster,roster.self);
+        return slot>=2&&slot<=4&&t.includes(slot)?t:null;
+    }
+    private static String laterMissionHint(RoomStoryWire.Ticket t){
+        return "المهمة المطلوبة من المضيف — رقم المستوى في اللعبة: "+t.mission+
+            " / المرحلة: "+t.stage+
+            "\nارجع إلى اللعبة واختر المهمة المفتوحة من القائمة الأصلية. الاتصال يبقى قائمًا؛ التحميل والجاهزية لم يُؤكَّدا بعد.";
+    }
+    private void updateLaterMission(RoomSession.Status state,RoomSession.StoryStatus story){
+        displayedLaterMission=laterMissionTarget(state.phase,story,state.roster);
+        boolean visible=displayedLaterMission!=null;
+        missionTarget.setVisibility(visible?View.VISIBLE:View.GONE);
+        continueMission.setVisibility(visible?View.VISIBLE:View.GONE);
+        continueMission.setEnabled(visible);
+        if(visible){
+            String hint=laterMissionHint(displayedLaterMission);
+            if(!hint.equals(missionTarget.getText().toString()))missionTarget.setText(hint);
+        }else missionTarget.setText("");
+    }
+    private void continueLaterMission(){
+        RoomStoryWire.Ticket expected=displayedLaterMission;
+        RoomSession.Status state=session.snapshot();
+        RoomSession.StoryStatus story=session.storyStatus();
+        RoomStoryWire.Ticket current=laterMissionTarget(state.phase,story,state.roster);
+        if(expected==null||current==null||!current.same(expected)){
+            updateLaterMission(state,story);
+            notice.setText("تغيّر طلب المرحلة. راجع المهمة المطلوبة حاليًا.");
+            return;
+        }
+        // Explicit user action. Dismiss only the room overlay, never stop the
+        // TLS session, select a locked mission, call a loader or send READY.
+        dialog.dismiss();
+    }
     public static void show(Activity activity,int action){
         if(action!=-102&&action!=-103)return;
         if(active!=null&&!active.closed&&active.activity==activity){
@@ -136,6 +184,14 @@ public final class RoomOverlay {
     }
     static boolean isShowingForTest(){
         return active!=null&&!active.closed&&active.dialog.isShowing();
+    }
+    static String laterMissionHintForTest(){
+        if(active==null||active.missionTarget.getVisibility()!=View.VISIBLE)return "";
+        return active.missionTarget.getText().toString();
+    }
+    static boolean continueLaterMissionForTest(){
+        return active!=null&&active.continueMission.isEnabled()&&
+            active.continueMission.getVisibility()==View.VISIBLE&&active.continueMission.performClick();
     }
     private RoomOverlay(Activity context){
         activity=context;RoomAppRooms.attach(context);session=RoomAppRooms.obtain();
@@ -198,6 +254,12 @@ public final class RoomOverlay {
             this::startTwoPhoneFirstStage);
         twoPhoneStart.setTag("room_story_start_first_room");
         twoPhoneStart.setEnabled(false);
+        missionTarget=label(statusPanel,"",13,FG);
+        missionTarget.setVisibility(View.GONE);
+        continueMission=button(statusPanel,"متابعة المهمة المطلوبة في اللعبة",this::continueLaterMission);
+        continueMission.setTag("room_story_continue_later_mission");
+        continueMission.setVisibility(View.GONE);
+        continueMission.setEnabled(false);
         label(statusPanel,
             "يرسل START طلب المرحلة الأولى لجميع الموجودين بالغرفة. يبدأ المحرك بمحاولة تشغيل القصة الأصلية تلقائياً؛ اشتراك الأعداء والضرر والأهداف ما زال قيد التطوير.",
             11,MUTED);
@@ -366,7 +428,7 @@ public final class RoomOverlay {
         }catch(Exception ignored){}
         return result.toString();
     }
-    private String describe(RoomSession.Status state){
+    private String describe(RoomSession.Status state,RoomSession.StoryStatus story){
         StringBuilder out=new StringBuilder("STATE: ").append(state.phase);
         if(!state.description.isEmpty())out.append("\n").append(state.description);
         if(state.phase==RoomSession.Phase.HOSTING)out.append("\nعنوان المضيف للاتصال اليدوي: ").append(addresses());
@@ -374,11 +436,12 @@ public final class RoomOverlay {
             out.append("\nاللاعبون المتصلون: ").append(state.roster.players.size()).append("/4");
             for(RoomWire.Player player:state.roster.players)
                 out.append("\n").append(player.id).append(" · ").append(player.name);
-            RoomSession.StoryStatus story=session.storyStatus();
             if(story.ticket!=null){
+                out.append("\nالمستوى ").append(story.ticket.mission)
+                   .append(" / المرحلة ").append(story.ticket.stage);
                 out.append(story.committed?
-                    "\nSTORY TLS COMMIT: المرحلة متطابقة، لكن لا يوجد عالم قتال مشترك بعد.":
-                    "\nSTORY PREPARE: طلب بدء المرحلة وصل؛ ينتظر تحميل BLACK الأصلي على الهاتفين.");
+                    "\nSTORY TLS COMMIT: اكتملت جاهزية الغرفة للمرحلة؛ القتال المشترك غير مثبت.":
+                    "\nSTORY PREPARE: طلب المرحلة وصل؛ ينتظر تأكيد تحميل BLACK الأصلي على جميع الأجهزة.");
             }else out.append("\nSTART: متاح للهوست عند اتصال 2–4 لاعبين، المرحلة الأولى افتراضياً.");
         }
         return out.toString();

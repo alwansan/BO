@@ -1,3 +1,13 @@
+## Chat Work68 — عرض المهمة اللاحقة ومسار متابعة يدوي مع بقاء الغرفة، 2026-12-06
+
+على `da66358247c462618ff6938498e00cbc8169b18d` CI 5/5: preflight47618888454/job145985222321 أثبت ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS ومساري first-stage؛ Android source47618888457 وparallel47618888439 وharness47618888461 وUDP47618888427 ناجحة. لا إعادة.
+
+Android f3754d6 difficulty.cpp:92–105 يصف اختيار المستوى وعدّ الصعوبات لكنه لا يثبت حقل المهمة المحددة؛ لا auto selection تخميني. RoomOverlay: عرض level/stage للغرفة وهدف pending mission1..7 للضيف مطابق session/revision/slot/roster، زر متابعة صريح يعيد للعبة بإغلاق overlay فقط بعد فحص نفس التذكرة؛ لا auto-dismiss لاحق أو READY أو تغيير حفظ/محرك. الهدف يختفي عند cancel/commit؛ first-stage unchanged. اختبار Android29 UI فعلي وTLS فعلي مع synthetic source first-stage COMMIT ثم 1/2 دون خروج، زر explicit return يحفظ الغرفة وتذكرة pending، إعادة الفتح ثم cancel يخفي الهدف والزر. متوقع ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS إلزامي؛ CI جديد غير متحقق ولم يشغل محليًا. لا إثبات تحميل المهمة الأصلية.
+
+التالي تحقق Android ثم إثبات مدخل اختيار المهمة/الصعوبة أو فجوة تفاعل مستقلة إذا المصدر غير كافٍ؛ لا تكرار tests محسومة. لا تشغيل خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — خطوة Continue الأصلية للمهمة اللاحقة عند الضيف، 2026-12-06
 
 على `2ed70a0032c5f7bc31347a72dfde0fad669ca4a3` CI 4/4: Android platform47617895030/job145982114326 أكد BO_TLS_OWNED_EMULATOR_SHUTDOWN_PASS وBO_TLS_OWNED_EMULATOR_EXITED_BEFORE_CLEANUP وTLS_PLATFORM_PASS، cleanup ناجح دون KILL؛ TLS47617895043 وpreflight47617895035 وUDP47617895126 ناجحة. لا إعادة.
