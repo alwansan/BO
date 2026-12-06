@@ -2086,4 +2086,124 @@ function checkJniThreadsArchiveNegatives(r){
 const jniThreadsRecord=JSON.parse(readFileSync(new URL("./evidence/47594048141.json",import.meta.url),"utf8"));
 const jniThreadsArchive=verifyJniThreadsArchive(jniThreadsRecord);
 const jniThreadsNegatives=checkJniThreadsArchiveNegatives(jniThreadsRecord);
-console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives}},null,2));
+// Batch 31: preserve observed native seek, EOF rewind, buffer contents and package identity.
+function verifyNativeAssetArchive(r){
+  const req=(ok,why)=>{if(!ok)throw Error("NATIVE ASSETS: "+why)};
+  const a=r?.aggregate,t=r?.oracleSelfTest,s=r?.inventorySelfTest;
+  const eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+  const keys=(v,ks)=>v&&typeof v==="object"&&!Array.isArray(v)&&eq(Object.keys(v).sort(),[...ks].sort());
+  const all=(v,ks,value)=>ks.every(k=>v?.[k]===value);
+  const hashes=[
+    ["57147aa378b2a3c651ea743dfa60e955e262ff7468f0cae233f7cd98e2e29978","66a02d64512758c2bdef912a792a8fb3bf39528390bbc9325753933427a5ff10","59d44f35f22bf0483bbbeb8f5bfd4d245c67f21604f9e32cfaf8c1322d27fab9","b5a1165f731762fe51b29cae987d288ce046eb045f307a1715f9cecaaf1b7822","63b26cf756e34ebe8a129158a06e864cba6dc6fbd4cae9ae8b87a72a79e4e188","da49c6e3743a2fc4090d3bb968fd59cae3ec739768e6bfa4100af87b7d628cbf"],
+    ["a65744482ea911eb4d8634e202c0eb66d5ce6e08df7dfe9e52557c80bfe0ad50","c1fd51265200cc4f130166e8dd8142ebddcf41b72d6d0aa6dec3717ed65ad963","2cf52a3047b7e7dbef0cbafab331536d47c2c4c26192a8521de74388ea029a9b","57d99406ea2b8fd30e37cd9b525b712f14adf5b4e1e8b20b16fecb087011272e","ead321eec549cb44c2381cd600e3a62f779da0343491b194a4e53c9e8c438612","614da5a8efc534bef23872378fbfd7b4cd3affd8a16aa69bcabaebc38fca6b1e"]
+  ];
+  req(r?.run===47595718412&&r.job===145912108884&&r.sourceRevision==="03ddfa76f20249059e724a84492c1f0b9969a3d8"&&a?.run===String(r.run)&&a.sourceRevision===r.sourceRevision&&a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_native_asset_seek","archive identity");
+  req(all(a,["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","assetPerformanceVerified","zeroCopyVerified","concurrentAssetAccessVerified","gameAssetsTested","rawAssetBytesRetained"],false),"scope");
+  req(all(a,["syntheticApkBuilt","syntheticApkInstalled","signedAssetInventoryVerified","nativeAssetRandomAccessVerified","nativeAssetEofRewindVerified","nativeAssetWholeBufferVerified","appResultObserved","probeCompleted"],true)&&a.instrumentationResultCode===-1&&a.failureStage===undefined&&a.outcome==="native_asset_seek_eof_rewind_and_whole_buffer_verified","result summary");
+  req(a.emulatorVersion==="37.3.10"&&a.accelerationUsable===true&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic?.sdkLauncherSelected===true&&a.runtimeDiagnostic?.launcherElfMachine===62&&a.runtimeDiagnostic?.sdkPackageVersion===a.emulatorVersion&&a.runtimeDiagnostic?.runtimeBannerVersion===a.emulatorVersion&&a.runtimeDiagnostic?.versionExitCode===0&&all(a.libpulseRepair,["attempted","installAttempted","verified"],true)&&a.runtimeDiagnostic?.libpulseCheck?.before?.status==="missing"&&a.runtimeDiagnostic?.libpulseCheck?.after?.status==="resolved","runtime identity");
+  req(t?.negativeControlsRejected===156&&all(t,["oracleSelfTestPassed","signedAssetInventoryRequired","allSeekModesRequired","nativeEofAndRewindRequired","wholeBufferAndCloseRequired","independentByteDigestsRequired","partialNotPromoted"],true),"native asset self-test");
+  req(all(s,["inventoryOraclePassed","noBundledRetry","incompletePackageRejected","missingPackageFailureStops","initialDataLayoutOraclePassed","missingOrAmbiguousDataRejected"],true)&&s.rawSdkOutputRetained===false,"inventory self-test");
+  const platform="platforms;android-35",tools="build-tools;35.0.0",image="system-images;android-35;google_apis;x86_64",inv=a.publicSdkInventory,p=inv?.packages,fin=inv?.finalInventory;
+  const empty=v=>Array.isArray(v)&&v.length===0;
+  const present=(v,rev,jar,layout)=>v?.state==="present"&&v.metadataMatches===true&&eq(v.revision,rev)&&empty(v.missingRequiredFiles)&&empty(v.nonExecutableTools)&&v.platformJarReadable===jar&&v.initialDataLayout===layout;
+  req(inv?.policy==="inventory_first_verified_initial_data_layout_no_retry"&&inv.previousBundledInstallRepeated===false&&inv.availableGiBAtStart===83&&inv.outcome==="existing_and_individually_verified_packages"&&a.publicSdkInstallExitCode===undefined&&keys(p,[platform,tools,image])&&keys(fin,[platform,tools,image]),"SDK admission policy");
+  req(p[platform].install===null&&p[platform].after===null&&present(p[platform].before,[2,0,0],true,null)&&present(fin[platform],[2,0,0],true,null)&&p[tools].install===null&&p[tools].after===null&&present(p[tools].before,[35,0,0],null,null)&&present(fin[tools],[35,0,0],null,null),"existing SDK packages");
+  const x=p[image];
+  req(x.before?.state==="absent"&&x.before.metadataMatches===false&&x.before.revision===null&&x.before.initialDataLayout===null&&x.install?.attempted===true&&x.install.exitCode===0&&empty(x.install.categories)&&present(x.after,[9,0,0],null,"official_empty_data_marker")&&present(fin[image],[9,0,0],null,"official_empty_data_marker"),"system image admission");
+  const ndk=a.ndkInventory;
+  req(keys(ndk,["before","install","after"])&&ndk.before?.state==="absent"&&ndk.before.revisionMatches===false&&ndk.before.compilerExecutable===false&&ndk.install?.attempted===true&&ndk.install.exitCode===0&&empty(ndk.install.categories)&&ndk.after?.state==="present"&&ndk.after.revisionMatches===true&&ndk.after.compilerExecutable===true,"observed NDK admission");
+  const id=a.packageIdentity;
+  req(keys(id,["elfMachine","elfClassBits","elfType","nativeLibraryEntries","librarySha256","apkSha256"])&&id.elfMachine===62&&id.elfClassBits===64&&id.elfType===3&&id.nativeLibraryEntries===1&&id.librarySha256==="0f405f277cc5ee62ca00d323d6c132ceffe4985ce6a489bae620e9e560c894af"&&id.apkSha256==="97a1670c535486289dce3827790390a2dd6e759e87743377df76162acc90e9ec","observed signed package identity");
+  const inventory=a.signedAssetInventory;
+  req(Array.isArray(inventory)&&inventory.length===2,"signed asset inventory count");
+  for(let i=0;i<2;i++){
+    const v=inventory[i];
+    req(keys(v,["generation","method","size","sha256"])&&v.generation===i+1&&v.method===[0,8][i]&&v.size===4096&&v.sha256===hashes[i][5],"signed asset inventory entry");
+  }
+  req(a.guestIdentity?.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest identity");
+  const app=a.application;
+  req(keys(app,["outcome","identityVerified","libraryLoaded","phases","trace"])&&app.outcome==="pass"&&all(app,["identityVerified","libraryLoaded"],true),"native app summary");
+  const trace=["identity","library_loaded","begin_1","native_complete_1","bytes_verified_1","begin_2","native_complete_2","bytes_verified_2","complete"];
+  req(eq(app.trace,trace),"observed native generation order");
+  req(Array.isArray(app.phases)&&app.phases.length===2,"phase inventory");
+  const nf=["machine","pointerBytes","uidMatches","pidMatches","flags","closes","seekSet","seekCur","seekEnd","rewind","eof","tailBytes","randomLength","bufferLength"];
+  const reads=[["first",0,257],["set_window",1024,257],["cur_back_window",1152,129],["tail",4023,73],["rewind_window",0,137],["whole_buffer",0,4096]];
+  let bytes=0;
+  for(let i=0;i<2;i++){
+    const phase=app.phases[i],v=phase.native;
+    req(keys(phase,["generation","native","reads"])&&phase.generation===i+1,"phase identity");
+    req(keys(v,nf)&&v.machine===62&&v.pointerBytes===8&&v.uidMatches===1&&v.pidMatches===1,"native machine and process identity");
+    req(v.flags===32767&&v.closes===2&&v.randomLength===4096&&v.bufferLength===4096,"native completion and closure");
+    req(v.seekSet===1024&&v.seekCur===1152&&v.seekEnd===4023&&v.rewind===0&&v.eof===0&&v.tailBytes===73,"observed seek EOF and rewind");
+    req(Array.isArray(phase.reads)&&phase.reads.length===6,"read inventory");
+    for(let j=0;j<6;j++){
+      const row=phase.reads[j],[label,o,len]=reads[j];
+      req(keys(row,["label","offset","length","matches","otherBytes","sha256"])&&row.label===label&&row.offset===o&&row.length===len&&row.offset+row.length<=4096,"observed native read window");
+      req(row.matches===len&&row.otherBytes===0&&row.sha256===hashes[i][j],"exact native asset bytes and digest");
+      bytes+=row.matches;
+    }
+  }
+  req(bytes===9898,"byte accounting");
+  return {archivedRecordsChecked:1,run:r.run,elfMachine:62,signedAssetEntries:2,storedZipMethod:0,deflatedZipMethod:8,assetBytes:8192,nativeGenerations:2,operationBitsPerGeneration:15,flags:[32767,32767],nativeCloseCalls:4,readObservations:12,exactByteObservations:bytes,otherBytes:0,distinctDigests:12,seekSet:1024,seekCur:1152,seekEnd:4023,eof:0,rewind:0,tailBytesPerAsset:73,wholeBufferBytesPerAsset:4096,observedEvents:9,zeroCopyVerified:false,assetPerformanceVerified:false,concurrentAssetAccessVerified:false,gameAssetsTested:false,nativeArm64RuntimeVerified:false,sharedGameplayVerified:false,freshExecution:false};
+}
+
+function checkNativeAssetArchiveNegatives(r){
+  const cases=[
+    ["archive identity",x=>x.job=0],["archive identity",x=>x.aggregate.sourceRevision="wrong"],["archive identity",x=>x.aggregate.run="0"],
+    ...["gameApkBuilt","gameApkInstalled","privateAssetsUsed","externalProbeTargets","sharedGameplayVerified","physicalPhonePairVerified","nativeArm64Verified","vulkanPresentationVerified","physicalDisplayVerified","screenshotsRetained","assetPerformanceVerified","zeroCopyVerified","concurrentAssetAccessVerified","gameAssetsTested","rawAssetBytesRetained"].map(k=>["scope",x=>x.aggregate[k]=true]),
+    ...["syntheticApkBuilt","syntheticApkInstalled","signedAssetInventoryVerified","nativeAssetRandomAccessVerified","nativeAssetEofRewindVerified","nativeAssetWholeBufferVerified","appResultObserved","probeCompleted"].map(k=>["result summary",x=>x.aggregate[k]=false]),
+    ["result summary",x=>x.aggregate.instrumentationResultCode=0],["result summary",x=>x.aggregate.failureStage="native_assets"],
+    ["runtime identity",x=>x.aggregate.runtimeDiagnostic.launcherElfMachine=183],["runtime identity",x=>x.aggregate.accelerationUsable=false],
+    ["native asset self-test",x=>x.oracleSelfTest.negativeControlsRejected=155],
+    ...["oracleSelfTestPassed","signedAssetInventoryRequired","allSeekModesRequired","nativeEofAndRewindRequired","wholeBufferAndCloseRequired","independentByteDigestsRequired","partialNotPromoted"].map(k=>["native asset self-test",x=>x.oracleSelfTest[k]=false]),
+    ["inventory self-test",x=>x.inventorySelfTest.missingOrAmbiguousDataRejected=false],
+    ["SDK admission policy",x=>x.aggregate.publicSdkInventory.previousBundledInstallRepeated=true],
+    ["existing SDK packages",x=>x.aggregate.publicSdkInventory.packages["platforms;android-35"].install={attempted:true}],
+    ["system image admission",x=>x.aggregate.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout="raw"],
+    ["observed NDK admission",x=>x.aggregate.ndkInventory.before.state="present"],["observed NDK admission",x=>x.aggregate.ndkInventory.install.exitCode=1],["observed NDK admission",x=>x.aggregate.ndkInventory.after.compilerExecutable=false],["observed NDK admission",x=>x.aggregate.ndkInventory.after.revisionMatches=false],
+    ...["elfMachine","elfClassBits","elfType","nativeLibraryEntries"].map(k=>["observed signed package identity",x=>x.aggregate.packageIdentity[k]++]),
+    ...["librarySha256","apkSha256"].map(k=>["observed signed package identity",x=>x.aggregate.packageIdentity[k]="0".repeat(64)]),
+    ["signed asset inventory count",x=>x.aggregate.signedAssetInventory.pop()],
+    ["signed asset inventory entry",x=>x.aggregate.signedAssetInventory.reverse()],
+    ["guest identity",x=>x.aggregate.guestIdentity.kernel="aarch64"],
+    ["native app summary",x=>x.aggregate.application.identityVerified=false],["native app summary",x=>x.aggregate.application.libraryLoaded=false],
+    ["native app summary",x=>x.aggregate.application.outcome="incomplete"],["native app summary",x=>x.aggregate.application.rawData=[]],
+    ...Array.from({length:9},(_,i)=>["observed native generation order",x=>x.aggregate.application.trace.splice(i,1)]),
+    ...[2,3,4,5,6,7].map(i=>["observed native generation order",x=>{const t=x.aggregate.application.trace;[t[i],t[i+1]]=[t[i+1],t[i]]}]),
+    ["phase inventory",x=>x.aggregate.application.phases.pop()],["phase inventory",x=>x.aggregate.application.phases.push(x.aggregate.application.phases[0])],
+    ["phase identity",x=>x.aggregate.application.phases.reverse()]
+  ];
+  for(let i=0;i<2;i++){
+    for(const k of ["generation","method","size"])cases.push(["signed asset inventory entry",x=>x.aggregate.signedAssetInventory[i][k]++]);
+    cases.push(["signed asset inventory entry",x=>x.aggregate.signedAssetInventory[i].sha256="0".repeat(64)]);
+    cases.push(["signed asset inventory entry",x=>x.aggregate.signedAssetInventory[i].rawData=[]]);
+    cases.push(["phase identity",x=>x.aggregate.application.phases[i].generation++]);
+    for(const k of ["machine","pointerBytes","uidMatches","pidMatches"])cases.push(["native machine and process identity",x=>x.aggregate.application.phases[i].native[k]++]);
+    cases.push(["native machine and process identity",x=>x.aggregate.application.phases[i].native.pointer=123]);
+    for(const k of ["closes","randomLength","bufferLength"])cases.push(["native completion and closure",x=>x.aggregate.application.phases[i].native[k]++]);
+    for(let bit=0;bit<15;bit++)cases.push(["native completion and closure",x=>x.aggregate.application.phases[i].native.flags^=1<<bit]);
+    for(const k of ["seekSet","seekCur","seekEnd","rewind","eof","tailBytes"])cases.push(["observed seek EOF and rewind",x=>x.aggregate.application.phases[i].native[k]++]);
+    cases.push(["read inventory",x=>x.aggregate.application.phases[i].reads.pop()]);
+    cases.push(["observed native read window",x=>x.aggregate.application.phases[i].reads.reverse()]);
+    for(let j=0;j<6;j++){
+      for(const k of ["offset","length"])cases.push(["observed native read window",x=>x.aggregate.application.phases[i].reads[j][k]++]);
+      cases.push(["observed native read window",x=>x.aggregate.application.phases[i].reads[j].label="wrong"]);
+      cases.push(["observed native read window",x=>x.aggregate.application.phases[i].reads[j].rawBytes=[]]);
+      for(const k of ["matches","otherBytes"])cases.push(["exact native asset bytes and digest",x=>x.aggregate.application.phases[i].reads[j][k]++]);
+      cases.push(["exact native asset bytes and digest",x=>x.aggregate.application.phases[i].reads[j].sha256="0".repeat(64)]);
+    }
+  }
+  let rejected=0;
+  for(const [why,mutate] of cases){
+    const copy=JSON.parse(JSON.stringify(r));mutate(copy);let err;
+    try{verifyNativeAssetArchive(copy)}catch(e){err=e}
+    if(err?.message!=="NATIVE ASSETS: "+why)throw Error("NATIVE ASSETS mutation did not reject: "+why+" / "+err?.message);
+    rejected++;
+  }
+  return rejected;
+}
+
+const nativeAssetRecord=JSON.parse(readFileSync(new URL("./evidence/47595718412.json",import.meta.url),"utf8"));
+const nativeAssetArchive=verifyNativeAssetArchive(nativeAssetRecord);
+const nativeAssetNegatives=checkNativeAssetArchiveNegatives(nativeAssetRecord);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives,directWlanArchive:{...wlan,negativeControlsRejected:wlanNegatives},appArchives:{...appArchive,negativeControlsRejected:appNegatives},surfaceArchives:{...surfaceArchive,negativeControlsRejected:surfaceNegatives},presentArchive:{...presentArchive,negativeControlsRejected:presentNegatives},retireArchive:{...retireArchive,negativeControlsRejected:retireNegatives},touchArchives:{...touchArchives,negativeControlsRejected:touchNegatives},audioAdmissionArchive:{...audioAdmissionArchive,negativeControlsRejected:audioAdmissionNegatives},audioHelpArchive:{...audioHelpArchive,negativeControlsRejected:audioHelpNegatives},checkpointArchive:{...checkpointArchive,negativeControlsRejected:checkpointNegatives},coverArchive:{...coverArchive,negativeControlsRejected:coverNegatives},interceptArchive:{...interceptArchive,negativeControlsRejected:interceptNegatives},ipcArchive:{...ipcArchive,negativeControlsRejected:ipcNegatives},eglArchive:{...eglArchive,negativeControlsRejected:eglNegatives},frameArchive:{...frameArchive,negativeControlsRejected:frameNegatives},imageArchive:{...imageArchive,negativeControlsRejected:imageNegatives},streamArchive:{...streamArchive,negativeControlsRejected:streamNegatives},memoryArchive:{...memoryArchive,negativeControlsRejected:memoryNegatives},serviceRetireArchive:{...serviceRetireArchive,negativeControlsRejected:serviceRetireNegatives},eglWindowArchive:{...eglWindowArchive,negativeControlsRejected:eglWindowNegatives},assetStreamArchive:{...assetStreamArchive,negativeControlsRejected:assetStreamNegatives},jniThreadsArchive:{...jniThreadsArchive,negativeControlsRejected:jniThreadsNegatives},nativeAssetArchive:{...nativeAssetArchive,negativeControlsRejected:nativeAssetNegatives}},null,2));
