@@ -374,6 +374,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('return client.pendingFrontendPlan(false);',staging)
             self.assertIn('coopPollGuestPreparedStoryFromOriginalFrontend()',java)
             self.assertIn('sourceStagePrepare.nextOffer(',staging)
+            source_prepare=staging.split('boolean prepareObservedHostStageFromGameThread(){',1)[1].split('/**',1)[0]
+            self.assertLess(source_prepare.index('sourceStagePrepare.markOffered('),source_prepare.index('originalHostSourcePreparedTicket=ticket;'))
+            self.assertIn('originalHostSourcePreparedEpisode=lastSourceStage.originalEpisode;',source_prepare)
+            host_unload=staging.split('boolean retireOriginalHostUnloadFromGameThread(',1)[1].split('/**',1)[0]
+            self.assertIn('originalHostSourcePreparedEpisode==episode?',host_unload)
+            self.assertLess(host_unload.index('current.same(prepared)'),host_unload.index('host.cancelStoryIfCurrent(current)'))
+            self.assertIn('retiredOriginalSceneEpisode=episode;',host_unload)
             self.assertIn('ORIGINAL_HOST_STAGE_TLS_PREPARE_QUEUED_NOT_SCENE_READY',
                 (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('hostHumanPoses.acceptAuthenticated(',staging)

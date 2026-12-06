@@ -1,4 +1,26 @@
 {
+  "work68ChatHostSourcePreReadyUnload": {
+    "date": "2026-12-06",
+    "base": "d1fbde8f77d24d5d582e25b6fac3b2f20af7fea4",
+    "validation": {
+      "success": 5,
+      "tls": 47660840848,
+      "tlsJob": 146117716714,
+      "android": 47660840812,
+      "androidSource": 47660840774,
+      "preflight": 47660840892,
+      "udp": 47660840773,
+      "markers": [
+        "FRONTEND_LOCAL_READY_LAUNCH_RETIREMENT_TLS_PASS",
+        "FRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Record exact source-generated host PREPARE plus local episode after successful markOffered. Existing positive unload may retire it before local READY, or retire the original attested ticket, never an unrelated current replacement. Clear scope on new source episode and room reset. No new eligibility for manual START or raw PREPARE; no native gate or protocol change.",
+    "test": "HOST_SOURCE_PRE_READY_UNLOAD_TLS_PASS expected: actual SessionTest TLS host/guest, synthetic source episode 12 PREPARE with zero READY, wrong stage refused, correct unload/ABORT/room preserved, new episode and unrelated raw ticket refused, no-current retirement. Staging links exact guards. No local execution.",
+    "next": "Verify CI and literal marker before independent ordinary gameplay step.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatFrontendLocalReadyLaunchRetirement": {
     "date": "2026-12-06",
     "base": "0ba1983c73ea2e8f5b15203217a07f91d6f7448d",

@@ -83,6 +83,10 @@ public final class RoomSession implements AutoCloseable {
     private OriginalStageCandidate lastSourceStage;
     private long lastSourceStageAtNs;
     private final RoomOriginalHostStagePrepareGate sourceStagePrepare=new RoomOriginalHostStagePrepareGate();
+    // Exact PREPARE issued by the original host source callback, even
+    // before the separate local scene READY attestation is accepted.
+    private RoomStoryWire.Ticket originalHostSourcePreparedTicket;
+    private int originalHostSourcePreparedEpisode;
     private Thread originalGuestFrontendThread;
     // Exact ticket identity for at-most-once local original-running-scene
     // confirmation; native source cannot authorize an unrelated TLS story.
@@ -181,6 +185,7 @@ public final class RoomSession implements AutoCloseable {
                 originalObjectiveBindingEpisode=0;
                 event("ORIGINAL_OBJECTIVE_SCENE_REVOKED");
             }
+            originalHostSourcePreparedTicket=null;originalHostSourcePreparedEpisode=0;
             lastSourceStage=new OriginalStageCandidate(episode,level,stage);
             lastSourceStageAtNs=now;
             if(phase==Phase.HOSTING)sourceStagePrepare.observe(episode,level,stage,now);
@@ -242,8 +247,11 @@ public final class RoomSession implements AutoCloseable {
                     sourceStagePrepare.level(),sourceStagePrepare.stage(),epoch);
                 // The server may have accepted a new peer between roster
                 // snapshot and prepare. Mark the ACTUAL ticket revision.
-                return ticket!=null&&sourceStagePrepare.markOffered(
-                    ticket.rosterRevision,epoch);
+                if(ticket==null||!sourceStagePrepare.markOffered(ticket.rosterRevision,epoch))
+                    return false;
+                originalHostSourcePreparedTicket=ticket;
+                originalHostSourcePreparedEpisode=lastSourceStage.originalEpisode;
+                return true;
             }catch(IOException ignored){return false;}
         }
     }
@@ -1294,18 +1302,26 @@ public final class RoomSession implements AutoCloseable {
             if(closed||!validStoryThread()||phase!=Phase.HOSTING||host==null||
                !host.isRunning()||episode<=retiredOriginalSceneEpisode||
                lastSourceStage==null||lastSourceStage.originalEpisode!=episode||
-               lastSourceStage.level!=level||lastSourceStage.stage!=stage||
-               originalRunningReadyEpisode!=episode||originalRunningReadyTicket==null||
-               originalRunningReadyTicket.mission!=level||originalRunningReadyTicket.stage!=stage)
+               lastSourceStage.level!=level||lastSourceStage.stage!=stage)
                 return false;
-            final RoomStoryWire.Ticket expected=originalRunningReadyTicket;
-            // If a roster change already canceled the story, retire its
-            // local source too, but never touch an unrelated live PREPARE.
+            final RoomStoryWire.Ticket ready=originalRunningReadyEpisode==episode?
+                originalRunningReadyTicket:null;
+            final RoomStoryWire.Ticket prepared=originalHostSourcePreparedEpisode==episode?
+                originalHostSourcePreparedTicket:null;
+            final boolean readyMatches=ready!=null&&ready.mission==level&&ready.stage==stage;
+            final boolean preparedMatches=prepared!=null&&prepared.mission==level&&prepared.stage==stage;
+            if(!readyMatches&&!preparedMatches)return false;
+            // The positive unload can precede local READY. Only the exact
+            // source-issued or attested ticket belongs to this episode.
+            // If the room already aborted it, retire the source anyway;
+            // an unrelated live ticket must not be canceled or adopted.
             RoomStoryWire.Ticket current=host.storyTicket();
-            if(current!=null&&!current.same(expected))return false;
-            if(current!=null&&!host.cancelStoryIfCurrent(expected)&&host.storyTicket()!=null)
+            if(current!=null&&!(readyMatches&&current.same(ready))&&
+                !(preparedMatches&&current.same(prepared)))return false;
+            if(current!=null&&!host.cancelStoryIfCurrent(current)&&host.storyTicket()!=null)
                 return false;
             retiredOriginalSceneEpisode=episode;
+            originalHostSourcePreparedTicket=null;originalHostSourcePreparedEpisode=0;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
             lastSourceStageAtNs=0;lastEye=null;
             publishedEyeWorld=null;publishedEyeWorldAtNs=0;
@@ -1380,6 +1396,7 @@ public final class RoomSession implements AutoCloseable {
             lastStageResourceFolder=-1;lastStageResourceObservedAt=0;
             lastSourceStage=null;lastSourceStageAtNs=0;
             sourceStagePrepare.reset();
+            originalHostSourcePreparedTicket=null;originalHostSourcePreparedEpisode=0;
             originalGuestFrontendThread=null;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
             retiredOriginalSceneEpisode=0;
@@ -1526,6 +1543,7 @@ public final class RoomSession implements AutoCloseable {
             lastStageResourceFolder=-1;lastStageResourceObservedAt=0;
             lastSourceStage=null;lastSourceStageAtNs=0;
             sourceStagePrepare.reset();
+            originalHostSourcePreparedTicket=null;originalHostSourcePreparedEpisode=0;
             originalGuestFrontendThread=null;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
             retiredOriginalSceneEpisode=0;

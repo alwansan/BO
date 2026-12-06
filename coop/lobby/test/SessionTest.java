@@ -217,6 +217,41 @@ public final class SessionTest {
             int[] nextGuestPlan=remote.guestPreparedStoryFromOriginalFrontend();
             check(nextGuestPlan[0]==3&&nextGuestPlan[1]==1&&
                   nextGuestPlan[2]==0&&nextGuestPlan[6]==2&&nextGuestPlan[7]==3);
+            // Positive original unload before the separate READY callback.
+            int sourceGuestId=remote.snapshot().roster.self;
+            long sourceRevision=owner.snapshot().roster.revision;
+            check(owner.storyStatus().readyMask==0);
+            check(!owner.retireOriginalHostUnloadFromGameThread(12,1,1));
+            check(advanced.same(owner.storyStatus().ticket));
+            check(owner.retireOriginalHostUnloadFromGameThread(12,1,0));
+            until(()->remote.storyStatus().ticket==null);
+            check(owner.storyStatus().ticket==null&&
+                  owner.originalStageCandidateFromGameThread()==null&&
+                  !owner.observeOriginalStageIdentityFromGameThread(12,1,0)&&
+                  !owner.prepareObservedHostStageFromGameThread());
+            check(owner.snapshot().roster.revision==sourceRevision&&
+                  remote.snapshot().roster.self==sourceGuestId&&
+                  remote.snapshot().phase==RoomSession.Phase.JOINED);
+            // A fresh original episode may offer the same stage with a new
+            // token. An unrelated raw replacement is NOT its source offer.
+            check(owner.observeOriginalStageIdentityFromGameThread(13,1,0));
+            check(owner.prepareObservedHostStageFromGameThread());
+            RoomStoryWire.Ticket sourceAgain=owner.storyStatus().ticket;
+            check(sourceAgain!=null&&!sourceAgain.same(advanced)&&sourceAgain.sceneEpoch==4);
+            until(()->sourceAgain.same(remote.storyStatus().ticket));
+            check(!owner.retireOriginalHostUnloadFromGameThread(12,1,0));
+            check(owner.cancelStoryFromGameThread());
+            until(()->remote.storyStatus().ticket==null);
+            RoomStoryWire.Ticket unrelatedTicket=owner.prepareStoryFromGameThread(1,0,99);
+            until(()->unrelatedTicket.same(remote.storyStatus().ticket));
+            check(!owner.retireOriginalHostUnloadFromGameThread(13,1,0));
+            check(unrelatedTicket.same(owner.storyStatus().ticket));
+            check(owner.cancelStoryFromGameThread());
+            until(()->remote.storyStatus().ticket==null);
+            check(owner.retireOriginalHostUnloadFromGameThread(13,1,0));
+            check(!owner.prepareObservedHostStageFromGameThread());
+            check(remote.snapshot().roster.self==sourceGuestId);
+            System.out.println("HOST_SOURCE_PRE_READY_UNLOAD_TLS_PASS exact source PREPARE withdrawn before READY, unrelated replacement preserved, same room; synthetic only");
             remote.stop();
             check(java.util.Arrays.stream(remote.guestPreparedStoryFromOriginalFrontend())
                 .allMatch(x->x==0)); // network disconnect resets frontend signal

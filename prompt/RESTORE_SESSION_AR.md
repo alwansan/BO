@@ -1,3 +1,13 @@
+## Chat Work68 — إبطال طلب المضيف المصدري عند التفريغ قبل READY، 2026-12-06
+
+على `d1fbde8f77d24d5d582e25b6fac3b2f20af7fea4` CI 5/5: TLS47660840848/job146117716714 أثبت FRONTEND_LOCAL_READY_LAUNCH_RETIREMENT_TLS_PASS وFRONTEND_PENDING_PLAN_LIFECYCLE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47660840812 وAndroid source47660840774 وpreflight47660840892 وUDP47660840773 ناجحة. لا إعادة يدوية.
+
+فجوة انتقال مستقلة: room_original_eye_witness.hpp:282–343 يفصل source stage offer عن READY عبر 30 samples الثانية وcadence مستقل، ويؤهل native unload من نفس المشهد؛ RoomSession.java:1291–1318 كان يشترط originalRunningReadyTicket، فلا يتقاعد PREPARE المصدرية إذا حدث positive unload قبل قبول READY. لا عطل هاتف مقاس. بعد نجاح prepareObservedHostStageFromGameThread وmarkOffered تحفظ الجلسة exact ticket + local episode؛ تفريغ المضيف الإيجابي يقبل نفس episode/level/stage للتذكرة المصدرية أو المصدّقة كما سبق، يرفض live replacement غير مطابق، ثم cancelStoryIfCurrent على التذكرة الحالية المطابقة أو retirement بلا تذكرة. مسح scope عند حلقة جديدة أو stop/begin/unload. لا إبطال لمجرد غياب قراءة، لا تخفيف native unload gate، لا إعادة طلب/تحميل تلقائية. لا توسعة لمسار START اليدوي غير المرتبط بالمصدر أو raw PREPARE، ولا تغيير wire/READY/COMMIT أو محرك/حفظ.
+
+SessionTest: TLS فعلي ومصدر اصطناعي؛ PREPARE حلقة12 وREADY mask=0، رفض stage خطأ، unload صحيح وABORT مع نفس العضوية، رفض reoffer القديم، حلقة13 بنفس stage وتذكرة جديدة، رفض callback القديم وraw replacement بنفس أرقام المرحلة، بعد إلغائه retirement بلا تذكرة. HOST_SOURCE_PRE_READY_UNLOAD_TLS_PASS متوقعة؛ staging يثبت تسجيل scope وترتيب guard/cancel. لم يشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إيقاف خطة الإطلاق الأصلية بعد READY المحلي، 2026-12-06
 
 على `0ba1983c73ea2e8f5b15203217a07f91d6f7448d` CI 4/4: TLS47659976036/job146115042346 أثبت HOST_PENDING_STORY_WITHDRAWAL_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47659975991/job146115042139 أثبت HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS وINSTRUMENTATION_CODE -1؛ preflight47659976061 وUDP47659976050 ناجحة. لا إعادة يدوية.
