@@ -1,3 +1,13 @@
+## Chat Work68 — إبطال قراءتي البشر عند فشل تجهيز JNI المشترك، 2026-12-06
+
+على `e5ee352f7d06569e8716a80e45ad59f3fe43cda4` CI 5/5: TLS47701754863/job146247148054 أكد ORIGINAL_GUEST_SOURCE_STAMP_RETIREMENT_TLS_PASS؛ preflight47701754963 وAndroid source47701754869 وAndroid platform47701754868 وUDP47701754977 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في مصدر native: ObserveOriginalHostInputTick في room_original_trusted_input_witness.hpp كان يمسح host commands فقط عند env/activity/class غير متاحة قبل PollOriginalGuestHostWorld، مع بقاء لقطة الضيف حتى TTL رغم سياسة المسح داخل poll عند فشل JNI. الآن clearReads يوحد المسح في فشل الحصول على env/activity/class، لا يطلب Activity بلا env، يرفض exception pending حتى مع ref غير صفرية ويحرر المراجع المتاحة. يحفظ host epoch/sequence watermark بـClearCommands نفسه. لا تغيير 25ms أو 75/350ms أو JNI/wire/READY/COMMIT/AI/save؛ لا إعادة إرسال أو مسح NPC مستقلة أو تعديل محرك. لا crash أو توقف مشهد حي مقاس.
+
+امتداد fixture المستدعي المجهز الفعلي test_original_first_stage_auto_menu_witness.cpp بدور input-bridge-failure: ست حالات JNI اصطناعية (env غائبة، activity null+exception، class null بدون/مع exception، class nonnull+exception، activity nonnull+exception). لقطة بشرية scoped وأمر host جديد قبل كل حالة؛ يثبت المسح الفوري للقراءتين، رفض replay، بقاء epoch، لا استدعاء method ولا تسرب ref ولا تغيير ذاكرة fixture. ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS متوقعة وإلزامية في preflight. لم يُشغّل محليًا؛ لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — ختم المصدر المحلي وتقاعد حلقة الضيف، 2026-12-06
 
 على `6fec77e88212845c5dce07afc06b002fd8defa3a` CI 5/5: TLS47700676883/job146243772016 أكد ORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS؛ Android source47700676806 وpreflight47700676772 وAndroid platform47700676836 وUDP47700676816 ناجحة. لا إعادة يدوية.

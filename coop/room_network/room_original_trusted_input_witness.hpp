@@ -79,19 +79,31 @@ inline void ObserveOriginalHostInputTick(uint32_t originalPlayer)noexcept{
     if(last&&now>=last&&now-last<25)return;
     if(!lastPollMs.compare_exchange_strong(last,now,std::memory_order_acq_rel))
         return;
-    JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
-    jobject activity=static_cast<jobject>(SDL_GetAndroidActivity());
-    if(!env||!activity){OriginalHostHumanInputs().ClearCommands();return;}
-    jclass cls=env->GetObjectClass(activity);
-    if(cls){
-        PollOriginalHostHumanInputs(env,activity,cls);
-        PollOriginalGuestHostWorld(env,activity,cls);
-        OfferOriginalGuestController(env,activity,cls,originalPlayer);
-        env->DeleteLocalRef(cls);
-    }else{
-        if(env->ExceptionCheck())env->ExceptionClear();
+    // Both reads share this JNI acquisition boundary. A failed outer
+    // acquisition must not bypass the guest world's normal revocation.
+    const auto clearReads=[]()noexcept{
         OriginalHostHumanInputs().ClearCommands();
+        OriginalGuestHostWorld().Clear();
+    };
+    JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    if(!env){clearReads();return;}
+    jobject activity=static_cast<jobject>(SDL_GetAndroidActivity());
+    if(!activity||env->ExceptionCheck()){
+        if(env->ExceptionCheck())env->ExceptionClear();
+        if(activity)env->DeleteLocalRef(activity);
+        clearReads();return;
     }
+    jclass cls=env->GetObjectClass(activity);
+    if(!cls||env->ExceptionCheck()){
+        if(env->ExceptionCheck())env->ExceptionClear();
+        if(cls)env->DeleteLocalRef(cls);
+        env->DeleteLocalRef(activity);
+        clearReads();return;
+    }
+    PollOriginalHostHumanInputs(env,activity,cls);
+    PollOriginalGuestHostWorld(env,activity,cls);
+    OfferOriginalGuestController(env,activity,cls,originalPlayer);
+    env->DeleteLocalRef(cls);
     env->DeleteLocalRef(activity);
 }
 } // namespace blackcoop

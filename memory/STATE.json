@@ -1,4 +1,24 @@
 {
+  "work68ChatHumanBridgeAcquireRevocation": {
+    "date": "2026-12-06",
+    "base": "e5ee352f7d06569e8716a80e45ad59f3fe43cda4",
+    "validation": {
+      "success": 5,
+      "tls": 47701754863,
+      "tlsJob": 146247148054,
+      "preflight": 47701754963,
+      "androidSource": 47701754869,
+      "androidPlatform": 47701754868,
+      "udp": 47701754977,
+      "markers": [
+        "ORIGINAL_GUEST_SOURCE_STAMP_RETIREMENT_TLS_PASS"
+      ]
+    },
+    "change": "Shared native human JNI acquisition failure revokes host commands and guest canonical human world; no activity acquisition without env; reject pending exception and balance nonnull local refs. Preserve host epoch/sequence watermark, no NPC/transport/gameplay changes.",
+    "test": "ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS expected: actual staged callback with six synthetic acquisition failures, no method invocation, both read channels revoked immediately, replay refused and refs balanced. Required by preflight. Not run locally.",
+    "next": "Verify CI and marker. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestSourceStampRetirement": {
     "date": "2026-12-06",
     "base": "6fec77e88212845c5dce07afc06b002fd8defa3a",

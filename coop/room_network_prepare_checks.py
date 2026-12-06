@@ -51,7 +51,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                     ('guest', 'ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=guest'),
                     ('later-menu', 'ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS'),
                     ('launch-stream', 'ORIGINAL_LAUNCH_STREAM_WITNESS_PASS'),
-                    ('unload', 'ORIGINAL_UNLOAD_JNI_WITNESS_PASS')):
+                    ('unload', 'ORIGINAL_UNLOAD_JNI_WITNESS_PASS'),
+                    ('input-bridge-failure', 'ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS')):
                 result=subprocess.run([str(binary), role], env=env,
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)

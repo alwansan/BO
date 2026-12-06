@@ -3,6 +3,7 @@
 // and JNI/SDL shims only. No original engine, assets, or live room.
 #include <array>
 #include <cassert>
+#include <chrono>
 #include <cstdint>
 #include <cstring>
 #include <iostream>
@@ -20,6 +21,9 @@ unsigned changeAtPlanPoll = 0;
 void (*changePlanOrMenu)() = nullptr;
 int activity, cls, planMethod, preparedMethod, eventMethod, array;
 int refs = 0, localFrameBase = -1;
+// Only the input-bridge-failure role changes these synthetic JNI results.
+unsigned inputBridgeFault=0,activityGets=0,classGets=0;
+bool exceptionPending=false;
 int unloadMethod;
 std::vector<std::array<int32_t,3>> unloads;
 
@@ -31,6 +35,7 @@ void put(std::vector<uint8_t>& bytes, uint32_t at, T value) {
 }
 
 using jint = int32_t;
+using jboolean = uint8_t;
 using jsize = int32_t;
 using jobject = void*;
 using jclass = void*;
@@ -38,12 +43,18 @@ using jmethodID = void*;
 using jintArray = void*;
 struct JNIEnv {
     jclass GetObjectClass(jobject obj) {
-        assert(obj == &fixture::activity);
+        assert(obj == &fixture::activity&&!fixture::exceptionPending);
+        ++fixture::classGets;
+        if(fixture::inputBridgeFault==3)return nullptr;
+        if(fixture::inputBridgeFault==4){
+            fixture::exceptionPending=true;return nullptr;
+        }
         ++fixture::refs;
+        if(fixture::inputBridgeFault==5)fixture::exceptionPending=true;
         return &fixture::cls;
     }
     jmethodID GetMethodID(jclass c, const char* name, const char* signature) {
-        assert(c == &fixture::cls);
+        assert(c == &fixture::cls&&!fixture::inputBridgeFault&&!fixture::exceptionPending);
         if (std::string_view(name) == "coopPollFirstStageAutoMenuPlanFromOriginalFrontend") {
             assert(std::string_view(signature) == "()[I");
             return &fixture::planMethod;
@@ -98,8 +109,12 @@ struct JNIEnv {
         assert(arr == &fixture::array && start == 0 && count == 8);
         std::memcpy(out, fixture::plan.data(), sizeof(fixture::plan));
     }
-    bool ExceptionCheck() const { return false; }
-    void ExceptionClear() {}
+    template<class... Args> jboolean CallBooleanMethod(jobject,jmethodID,Args...){
+        assert(false&&"unexpected guest control call in fixture");
+        return 0;
+    }
+    bool ExceptionCheck() const { return fixture::exceptionPending; }
+    void ExceptionClear() { fixture::exceptionPending=false; }
     void DeleteLocalRef(jobject obj) {
         assert(obj == &fixture::activity || obj == &fixture::cls || obj == &fixture::array);
         assert(fixture::refs > 0);
@@ -108,10 +123,16 @@ struct JNIEnv {
 };
 void* SDL_GetAndroidJNIEnv() {
     static JNIEnv env;
-    return &env;
+    return fixture::inputBridgeFault==1?nullptr:&env;
 }
 void* SDL_GetAndroidActivity() {
+    ++fixture::activityGets;
+    assert(fixture::inputBridgeFault!=1);
+    if(fixture::inputBridgeFault==2){
+        fixture::exceptionPending=true;return nullptr;
+    }
     ++fixture::refs;
+    if(fixture::inputBridgeFault==6)fixture::exceptionPending=true;
     return &fixture::activity;
 }
 uint64_t SDL_GetTicks() { return fixture::now; }
@@ -150,6 +171,43 @@ bool IsCommitted(uint32_t page) {
 template<class... Args> void LOGR(const char*, Args...) {}
 #include "coop/room_original_launch_difficulty_witness.hpp"
 #include "coop/room_original_streaming_stage_witness.hpp"
+#include "coop/room_original_trusted_input_witness.hpp"
+
+static void CheckInputBridgeFailure(){
+    using namespace blackcoop;
+    auto& inputs=OriginalHostHumanInputs();
+    auto& world=OriginalGuestHostWorld();
+    OriginalGuestLaunchMatchKey scope{};
+    scope.originalEpisode=9;scope.sceneEpoch=17;scope.rosterRevision=2;
+    scope.tokenLo=3;scope.selfSlot=2;scope.participants=3;
+    const auto unchanged=fixture::memory;
+    for(unsigned fault=1;fault<=6;++fault){
+        const auto clock=std::chrono::steady_clock::now();
+        const auto sequence=static_cast<int32_t>(fault);
+        const int32_t command[]={17,1,2,sequence,1000,-500,0,3,0,0,250};
+        const int32_t people[]={17,sequence,2,2,1,100,200,300,0,0,2,120,200,300,0,0};
+        assert(inputs.Ingest(command,11,clock)==1);
+        assert(world.IngestScoped(scope,people,16,fixture::now));
+        TrustedHumanCommand input{};OriginalHostAvatar avatar{};
+        assert(inputs.Fresh(2,input,clock)&&input.flags==3);
+        assert(world.ReadRemote(1,fixture::now,avatar)&&world.MatchesSourceScope(scope));
+        const auto activityGets=fixture::activityGets,classGets=fixture::classGets;
+        fixture::inputBridgeFault=fault;
+        // Real staged game-thread dispatch; only JNI acquisition is mocked.
+        ObserveOriginalHostInputTick(0x10000u);
+        fixture::inputBridgeFault=0;
+        assert(!inputs.Fresh(2,input,clock)&&inputs.Epoch()==17);
+        assert(inputs.Ingest(command,11,clock)==0); // no replay after bridge loss
+        assert(!inputs.Fresh(2,input,clock));
+        assert(!world.Fresh(fixture::now)&&!world.ReadRemote(1,fixture::now,avatar)&&
+               !world.MatchesSourceScope(scope)&&world.Scene()==0);
+        assert(fixture::activityGets==activityGets+(fault==1?0u:1u));
+        assert(fixture::classGets==classGets+(fault>=3&&fault<=5?1u:0u));
+        assert(!fixture::exceptionPending&&fixture::refs==0&&fixture::memory==unchanged);
+        fixture::now+=25u;
+    }
+    std::cout<<"ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS six JNI acquisition failures revoke both read channels, preserve host replay watermark and balance local refs; SYNTHETIC ONLY\n";
+}
 
 static void CheckLaunchStream() {
     using namespace blackcoop;
@@ -511,6 +569,7 @@ int main(int argc, char** argv) {
     const std::string_view role = argv[1];
     if(role=="later-menu"){CheckLaterMissionMenu();return 0;}
     if(role=="unload"){CheckUnloadWitness();return 0;}
+    if(role=="input-bridge-failure"){CheckInputBridgeFailure();return 0;}
     if (role == "launch-stream") {
         CheckLaunchStream();
         return 0;
