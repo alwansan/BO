@@ -23,7 +23,9 @@ from present_probe import prepare_ndk
 PACKAGE="org.blacklab.arminstanceprobe"
 COMPONENT=PACKAGE+"/.ArmInstanceProbe"
 FLAGS=("identityVerified","libraryLoaded","javaCallerRetained")
-FIELDS=set(FLAGS)|{"outcome","native","trace"}
+FIELDS=set(FLAGS)|{"outcome","native","trace","lastCompletedPhase","nativeDiagnostic"}
+MAX_CHECK_SITE=53
+DIAGNOSTIC_FIELDS={"lastCompletedPhase","failedCheck","attributeIndex","attributeProperty"}
 NATIVE=("machine","pointerBytes","uidMatches","pidMatches","tidMatches","displayInitialized","apiBound","rgbaPbufferConfigVerified","pbufferCreated","pbufferDimensionsVerified","contextCreated","clientVersionAdmitted","currentBindingVerified","glMajorAdmitted","compiledShaders","linkedProgram","targetTextureCreated","framebufferComplete","vertexArrayCreated","initialAttributeStateVerified","vertexBuffersCreated","positionBytesUploaded","instanceOffsetBytesUploaded","instanceColorBytesUploaded","attributeSetups","initialDivisorSetups","divisorChanges","attributeCaptureChecks","globalArrayBufferZeroChecks","divisor2Draws","divisor1Draws","zeroInstanceDraws","instancedDrawCommands","instancesRequested","readbacks","firstMatches","firstHash","secondMatches","secondHash","zeroMatches","zeroHash","returnMatches","returnHash","totalByteComparisons","divisorChangeChangedBytes","divisorChangeUnchangedBytes","returnBytesIdentical","glObjectsDeleted","glErrorsAbsent","bindingReleased","contextDestroyed","surfaceDestroyed","displayTerminated","callerRetained","eventCount")
 EXPECTED=[183,8,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,1,1,1,3,32,32,64,3,3,2,12,4,2,1,1,4,12,4,256,1360160389,256,1336155205,256,2464626629,256,1360160389,1024,96,160,256,9,1,1,1,1,1,1,41]
 TRACE=list(range(1,42))
@@ -33,11 +35,67 @@ def validate(r):
     tr=r["trace"];need(type(tr) is list and len(tr)<=41 and all(n.integer(v,1,41) for v in tr),"trace_shape")
     native=r["native"];need(type(native) is dict and set(native)<=set(NATIVE)
         and all(n.integer(v,0,0xffffffff) for v in native.values()),"native_shape")
+    phase=r["lastCompletedPhase"];diag=r["nativeDiagnostic"]
+    need(n.integer(phase,-1,41),"last_native_phase_shape")
+    if diag is not None:
+        need(type(diag) is dict and set(diag)==DIAGNOSTIC_FIELDS
+             and n.integer(diag["lastCompletedPhase"],0,41) and diag["lastCompletedPhase"]==phase
+             and n.integer(diag["failedCheck"],1,MAX_CHECK_SITE)
+             and n.integer(diag["attributeIndex"],0,3) and n.integer(diag["attributeProperty"],0,8)
+             and ((diag["attributeIndex"]==3)==(diag["attributeProperty"]==0))
+             and r["outcome"]=="incomplete" and not native and not tr
+             and all(r[k] is True for k in FLAGS),"native_diagnostic_shape")
     return r
+
 def full_pass(r,code):
     v=r["native"]
     return (code==-1 and r["outcome"]=="pass" and all(r[k] is True for k in FLAGS) and r["trace"]==TRACE
-        and set(v)==set(NATIVE) and [v[k] for k in NATIVE]==EXPECTED)
+        and set(v)==set(NATIVE) and [v[k] for k in NATIVE]==EXPECTED
+        and r["lastCompletedPhase"]==41 and r["nativeDiagnostic"] is None)
+def cardinality(values):
+    return "none" if not values else "one" if len(values)==1 else "multiple"
+
+def classify_instrumentation(output):
+    # Store only bounded status categories and a contiguous own-app checkpoint prefix.
+    # No stdout, stack, process IDs, raw GL names or pixel data are retained.
+    lines=output.splitlines()
+    report_lines=[s for s in lines if s.startswith("INSTRUMENTATION_RESULT: reportJson=")]
+    code_lines=[s for s in lines if s.startswith("INSTRUMENTATION_CODE:")]
+    markers=[i for i,s in enumerate(lines) if s.startswith("INSTRUMENTATION_STATUS: blacklabCheckpoint=")]
+    own_codes=sum(s=="INSTRUMENTATION_STATUS_CODE: 100" for s in lines)
+    checkpoints=[]
+    valid=len(markers)<=45 and own_codes==len(markers)
+    for i in markers[:45]:
+        match=re.fullmatch(r"INSTRUMENTATION_STATUS: blacklabCheckpoint=(0|[1-9][0-9]?)",lines[i])
+        if (not match or i+1>=len(lines) or lines[i+1]!="INSTRUMENTATION_STATUS_CODE: 100"
+                or int(match.group(1))!=len(checkpoints) or int(match.group(1))>44):
+            valid=False;break
+        checkpoints.append(int(match.group(1)))
+    if not valid:checkpoints=[]
+    code_class=cardinality(code_lines)
+    if code_class=="one":
+        line=code_lines[0]
+        code_class=("success" if line=="INSTRUMENTATION_CODE: -1" else "canceled" if line=="INSTRUMENTATION_CODE: 0"
+                    else "other" if re.fullmatch(r"INSTRUMENTATION_CODE: -?[0-9]+",line) else "malformed")
+    report_class=cardinality(report_lines)
+    if report_class=="one":
+        line=report_lines[0]
+        if len(line)>12000+len("INSTRUMENTATION_RESULT: reportJson=") or not re.fullmatch(r"INSTRUMENTATION_RESULT: reportJson=\{.*\}",line):
+            report_class="malformed_or_oversize"
+        else:report_class="single_candidate"
+    return {"reportMarkerCategory":report_class,"completionCodeCategory":code_class,
+        "checkpointSequenceValid":valid,"checkpointCount":len(checkpoints),
+        "lastCheckpoint":checkpoints[-1] if checkpoints else None,
+        "lastNativePhase":checkpoints[-1]-3 if checkpoints and checkpoints[-1]>=3 else None,
+        "processCrashMarkerObserved":any(s in ("INSTRUMENTATION_RESULT: shortMsg=Process crashed.","INSTRUMENTATION_RESULT: shortMsg=Process crashed") for s in lines),
+        "instrumentationFailedMarkerObserved":any(s.startswith("INSTRUMENTATION_FAILED:") for s in lines),
+        "rawOutputRetained":False}
+
+def diagnostic_consistent(app,status):
+    phase=app["lastCompletedPhase"]
+    return (status["checkpointSequenceValid"] and
+        (status["lastNativePhase"]==phase if phase>=0 else status["lastNativePhase"] is None))
+
 def parse_result(output):
     items=re.findall(r"(?m)^INSTRUMENTATION_RESULT: reportJson=(\{[^\r\n]*\})\r?$",output)
     codes=re.findall(r"(?m)^INSTRUMENTATION_CODE: (-?\d+)\r?$",output)
@@ -66,7 +124,7 @@ def enum_identifiers_distinct(source):
 
 def self_test():
     from copy import deepcopy
-    good={**{k:True for k in FLAGS},"outcome":"pass","trace":TRACE.copy(),"native":dict(zip(NATIVE,EXPECTED))}
+    good={**{k:True for k in FLAGS},"outcome":"pass","trace":TRACE.copy(),"native":dict(zip(NATIVE,EXPECTED)),"lastCompletedPhase":41,"nativeDiagnostic":None}
     def output(r,code=-1):return "INSTRUMENTATION_RESULT: reportJson="+json.dumps(r)+"\nINSTRUMENTATION_CODE: "+str(code)+"\n"
     assert full_pass(*parse_result(output(good)))
     cases=[]
@@ -99,7 +157,7 @@ def self_test():
         try:parse_result(bad)
         except w.Blocked:rejected+=1
         else:raise AssertionError("malformed report accepted")
-    partial=deepcopy(good);partial.update(outcome="incomplete",trace=[],native={})
+    partial=deepcopy(good);partial.update(outcome="incomplete",trace=[],native={},lastCompletedPhase=-1)
     assert not full_pass(*parse_result(output(partial,0)))
     admitted=("x86_64","x86_64","35","x86_64,arm64-v8a","libndk_translation.so")
     assert translation_admission(*admitted)
@@ -109,10 +167,52 @@ def self_test():
     assert selected_arm64("    primaryCpuAbi=arm64-v8a\n    secondaryCpuAbi=null\n")
     for bad in ("","primaryCpuAbi=x86_64\n","primaryCpuAbi=arm64-v8a\nprimaryCpuAbi=arm64-v8a\n"):
         assert not selected_arm64(bad);rejected+=1
+    # The final report and streamed checkpoints are separate evidence channels.
+    def checkpoint_output(values):
+        return "".join("INSTRUMENTATION_STATUS: blacklabCheckpoint="+str(v)+"\nINSTRUMENTATION_STATUS_CODE: 100\n" for v in values)
+    complete_status=classify_instrumentation(checkpoint_output(range(45))+output(good))
+    assert complete_status["checkpointSequenceValid"] and complete_status["checkpointCount"]==45 and complete_status["lastNativePhase"]==41
+    assert complete_status["reportMarkerCategory"]=="single_candidate" and complete_status["completionCodeCategory"]=="success"
+    assert diagnostic_consistent(good,complete_status)
+    stopped=classify_instrumentation(checkpoint_output(range(23))+"INSTRUMENTATION_RESULT: shortMsg=Process crashed.\nINSTRUMENTATION_CODE: 0\n")
+    assert stopped["lastNativePhase"]==19 and stopped["checkpointCount"]==23 and stopped["processCrashMarkerObserved"] and stopped["reportMarkerCategory"]=="none"
+    failed=deepcopy(partial);failed.update(lastCompletedPhase=19,nativeDiagnostic={"lastCompletedPhase":19,"failedCheck":7,"attributeIndex":2,"attributeProperty":6})
+    app,code=parse_result(output(failed,0))
+    assert not full_pass(app,code) and diagnostic_consistent(app,stopped)
+    for seq in ([1],[0,2],[0,0],[0,1,45],list(range(46))):
+        status=classify_instrumentation(checkpoint_output(seq))
+        assert not status["checkpointSequenceValid"] and status["lastCheckpoint"] is None
+        rejected+=1
+    for broken in ("INSTRUMENTATION_STATUS: blacklabCheckpoint=0\n","INSTRUMENTATION_STATUS_CODE: 100\n",
+                   "INSTRUMENTATION_STATUS: blacklabCheckpoint=00\nINSTRUMENTATION_STATUS_CODE: 100\n"):
+        assert not classify_instrumentation(broken)["checkpointSequenceValid"];rejected+=1
+    assert classify_instrumentation("INSTRUMENTATION_CODE: -2\n")["completionCodeCategory"]=="other"
+    assert classify_instrumentation("INSTRUMENTATION_CODE: nope\n")["completionCodeCategory"]=="malformed"
+    assert classify_instrumentation(output(good)*2)["reportMarkerCategory"]=="multiple"
+    assert classify_instrumentation("INSTRUMENTATION_RESULT: reportJson=bad\n")["reportMarkerCategory"]=="malformed_or_oversize"
+    for key,value in (("lastCompletedPhase",18),("failedCheck",0),("failedCheck",MAX_CHECK_SITE+1),("attributeIndex",3),("attributeProperty",9)):
+        x=deepcopy(failed);x["nativeDiagnostic"][key]=value
+        try:parse_result(output(x,0))
+        except w.Blocked:rejected+=1
+        else:raise AssertionError("invalid diagnostic accepted")
+    x=deepcopy(failed);x["native"]={"machine":183}
+    try:parse_result(output(x,0))
+    except w.Blocked:rejected+=1
+    else:raise AssertionError("partial native counters promoted")
+    assert not diagnostic_consistent(good,stopped);rejected+=1
+    assert not diagnostic_consistent(failed,complete_status);rejected+=1
+    for key,value in (("lastCompletedPhase",40),("nativeDiagnostic",failed["nativeDiagnostic"])):
+        x=deepcopy(good);x[key]=value
+        try:app,code=parse_result(output(x))
+        except w.Blocked:rejected+=1
+        else:assert not full_pass(app,code);rejected+=1
+    # Every original assertion has exactly one stable ID in this revision.
+    check_ids=[int(x) for x in re.findall(r"\brequire_check\((\d+),",source)]
+    assert check_ids==list(range(1,MAX_CHECK_SITE+1))
     print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,
         "arm64MachineAndCallerTidRequired":True,"x86GuestAndBridgeAdvertisementRequired":True,"arm64PackageSelectionRequired":True,
         "pbufferAndCurrentContextRequired":True,"es3FramebufferAndProgramRequired":True,"divisorTransitionsAndExactFourReadbacksRequired":True,
-        "instanceBufferAndContextRetirementRequired":True,"enumNamespaceCollisionRejected":True,"partialNotPromoted":True}))
+        "instanceBufferAndContextRetirementRequired":True,"enumNamespaceCollisionRejected":True,"boundedCheckpointClassifierVerified":True,"failedAssertionDiagnosticVerified":True,"partialNotPromoted":True}))
 
 def build_apk(sdk,root):
     root.mkdir()
@@ -170,6 +270,7 @@ def probe(path):
             "nativeWindowPresentationVerified":False,"physicalGpuVerified":False,"crossContextSharingVerified":False,"arbitraryVertexFormatsVerified":False,"indexedInstancingVerified":False,"indirectInstancingVerified":False,"instancePerformanceVerified":False,"generalEs3CompatibilityVerified":False,
             "gameInstancePathTested":False,"rawGlNamesRetained":False,"rawPixelBytesRetained":False,
             "appResultObserved":False,"probeCompleted":False,"translationAdvertisementVerified":False,
+            "instrumentationDiagnosticEnabled":True,"rawInstrumentationOutputRetained":False,
             "arm64InstallAttempted":False,"installedArm64AbiSelected":False,"translatedArm64NativeInstanceVerified":False,
             "nativeArmGuestBootVerified":False,"translationPerformanceVerified":False,"rawProcessIdsRetained":False,
             "libpulseRepair":{"attempted":False,"installAttempted":False,"verified":False}}
@@ -259,12 +360,17 @@ def probe(path):
                 need(report["installedArm64AbiSelected"],"arm64_package_selection_unverified")
                 stage="native_instance_instrumentation"
                 result=w.adb(serial,"shell","am","instrument","-w","-r",COMPONENT,timeout=150,check=False)
+                report["instrumentationTransportExitZero"]=result.returncode==0
+                report["instrumentationStatus"]=classify_instrumentation(result.stdout)
                 need(result.returncode==0,"instrumentation_transport_failed")
                 app,code=parse_result(result.stdout)
                 report["application"]=app
                 report["instrumentationResultCode"]=code
                 report["appResultObserved"]=True
+                report["checkpointReportConsistent"]=diagnostic_consistent(app,report["instrumentationStatus"])
+                need(report["checkpointReportConsistent"],"checkpoint_report_mismatch")
                 need(full_pass(app,code),"native_instance_oracle_failed")
+                need(report["instrumentationStatus"]["checkpointCount"]==45,"complete_checkpoint_sequence_required")
                 report["nativeEs3PbufferContextVerified"]=True
                 report["nativeInstanceDivisorVerified"]=True
                 report["nativeInstancedAndZeroDrawVerified"]=True

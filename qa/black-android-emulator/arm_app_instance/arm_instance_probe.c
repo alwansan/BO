@@ -5,6 +5,7 @@
 #include <GLES3/gl3.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <setjmp.h>
 #include <string.h>
 #include <unistd.h>
 #include <sys/types.h>
@@ -15,47 +16,92 @@ enum { F_MACHINE, F_POINTER_BYTES, F_UID_MATCHES, F_PID_MATCHES, F_TID_MATCHES, 
 enum { SIDE=8, PIXEL_BYTES=256, TRACE_SIZE=41 };
 _Static_assert(PIXEL_BYTES==SIDE*SIDE*4&&sizeof(GLfloat)==4,"bounded RGBA/float layout");
 typedef struct {jlong v[F_FIELD_COUNT+TRACE_SIZE];int events;} State;
-static void need(int ok){if(!ok)abort();}
-static void mark(State *s,int e){need(s->events<TRACE_SIZE);s->v[F_FIELD_COUNT+s->events++]=e;}
-static void egl_ok(void){need(eglGetError()==EGL_SUCCESS);}
-static void gl_ok(void){need(glGetError()==GL_NO_ERROR);}
+/* Only owned, synchronous JNI execution uses this thread-local diagnostic.
+ * A failed assertion returns a bounded tuple, not a partial success report.
+ * No signal handlers or raw values are captured. Failed test resources are left
+ * to termination of this synthetic instrumentation process, not claimed retired. */
+typedef struct {
+    jmp_buf escape;
+    JNIEnv *env;
+    jobject self;
+    jmethodID callback;
+    int lastPhase,failedCheck,attributeIndex,attributeProperty;
+} Diagnostic;
+static _Thread_local Diagnostic diagnostic;
+static void fail_check(int site){
+    diagnostic.failedCheck=site;
+    longjmp(diagnostic.escape,1);
+}
+#define require_check(site,ok) do {if(!(ok))fail_check(site);} while(0)
+static void checkpoint(int phase){
+    JNIEnv *env=diagnostic.env;
+    (*env)->CallVoidMethod(env,diagnostic.self,diagnostic.callback,(jint)phase);
+    if((*env)->ExceptionCheck(env))longjmp(diagnostic.escape,1);
+    diagnostic.lastPhase=phase;
+}
+static int property_code(GLenum name){
+    switch(name){
+        case GL_VERTEX_ATTRIB_ARRAY_ENABLED:return 1;
+        case GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING:return 2;
+        case GL_VERTEX_ATTRIB_ARRAY_SIZE:return 3;
+        case GL_VERTEX_ATTRIB_ARRAY_TYPE:return 4;
+        case GL_VERTEX_ATTRIB_ARRAY_NORMALIZED:return 5;
+        case GL_VERTEX_ATTRIB_ARRAY_STRIDE:return 6;
+        case GL_VERTEX_ATTRIB_ARRAY_DIVISOR:return 7;
+        default:return 0;
+    }
+}
+static jlongArray diagnostic_result(JNIEnv *env){
+    if((*env)->ExceptionCheck(env))return NULL;
+    const jlong values[4]={diagnostic.lastPhase,diagnostic.failedCheck,diagnostic.attributeIndex,diagnostic.attributeProperty};
+    jlongArray result=(*env)->NewLongArray(env,4);
+    if(result!=NULL)(*env)->SetLongArrayRegion(env,result,0,4,values);
+    return result;
+}
+static void mark(State *s,int e){require_check(1,s->events<TRACE_SIZE);s->v[F_FIELD_COUNT+s->events++]=e;checkpoint(e);}
+static void egl_ok(void){require_check(2,eglGetError()==EGL_SUCCESS);}
+static void gl_ok(void){require_check(3,glGetError()==GL_NO_ERROR);}
 static int config_value(EGLDisplay d,EGLConfig c,EGLint attr){
-    EGLint v=0;need(eglGetConfigAttrib(d,c,attr,&v)==EGL_TRUE);return v;
+    EGLint v=0;require_check(4,eglGetConfigAttrib(d,c,attr,&v)==EGL_TRUE);return v;
 }
 static GLuint shader(State *s,GLenum type,const GLchar *source){
-    GLuint sh=glCreateShader(type);need(sh!=0);glShaderSource(sh,1,&source,NULL);glCompileShader(sh);
-    GLint status=0;glGetShaderiv(sh,GL_COMPILE_STATUS,&status);need(status==GL_TRUE&&glIsShader(sh));
+    GLuint sh=glCreateShader(type);require_check(5,sh!=0);glShaderSource(sh,1,&source,NULL);glCompileShader(sh);
+    GLint status=0;glGetShaderiv(sh,GL_COMPILE_STATUS,&status);require_check(6,status==GL_TRUE&&glIsShader(sh));
     gl_ok();++s->v[F_COMPILED_SHADERS];return sh;
 }
 static GLint get_int(GLenum name){GLint v=-1;glGetIntegerv(name,&v);gl_ok();return v;}
 static void attrib(GLuint index,GLenum name,GLint expected){
-    GLint v=-1;glGetVertexAttribiv(index,name,&v);need(v==expected);gl_ok();
+    diagnostic.attributeIndex=(int)index;diagnostic.attributeProperty=property_code(name);
+    GLint v=-1;glGetVertexAttribiv(index,name,&v);require_check(7,v==expected);gl_ok();
+    diagnostic.attributeIndex=3;diagnostic.attributeProperty=0;
 }
 static void setup(State *s,GLuint buffer,GLuint index,GLint size,const GLfloat *data,GLsizeiptr bytes,int field){
     glBindBuffer(GL_ARRAY_BUFFER,buffer);glBufferData(GL_ARRAY_BUFFER,bytes,data,GL_STATIC_DRAW);
     GLint actual=0;glGetBufferParameteriv(GL_ARRAY_BUFFER,GL_BUFFER_SIZE,&actual);
-    need(glIsBuffer(buffer)&&actual==bytes);
+    require_check(8,glIsBuffer(buffer)&&actual==bytes);
     glVertexAttribPointer(index,size,GL_FLOAT,GL_FALSE,0,(const void *)0);glEnableVertexAttribArray(index);
     gl_ok();++s->v[F_VERTEX_BUFFERS_CREATED];++s->v[F_ATTRIBUTE_SETUPS];s->v[field]=bytes;
 }
 static void capture(State *s,GLuint vao,const GLuint *buffers,GLuint divisor){
-    need((GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&get_int(GL_ARRAY_BUFFER_BINDING)==0&&get_int(GL_ELEMENT_ARRAY_BUFFER_BINDING)==0);
+    require_check(9,(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&get_int(GL_ARRAY_BUFFER_BINDING)==0&&get_int(GL_ELEMENT_ARRAY_BUFFER_BINDING)==0);
     ++s->v[F_GLOBAL_ARRAY_BUFFER_ZERO_CHECKS];
     for(GLuint i=0;i<3;i++){
         attrib(i,GL_VERTEX_ATTRIB_ARRAY_ENABLED,GL_TRUE);attrib(i,GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING,(GLint)buffers[i]);
         attrib(i,GL_VERTEX_ATTRIB_ARRAY_SIZE,i==2?4:2);attrib(i,GL_VERTEX_ATTRIB_ARRAY_TYPE,GL_FLOAT);
         attrib(i,GL_VERTEX_ATTRIB_ARRAY_NORMALIZED,GL_FALSE);attrib(i,GL_VERTEX_ATTRIB_ARRAY_STRIDE,0);
         attrib(i,GL_VERTEX_ATTRIB_ARRAY_DIVISOR,(GLint)(i==0?0:i==1?1:divisor));
-        void *p=NULL;glGetVertexAttribPointerv(i,GL_VERTEX_ATTRIB_ARRAY_POINTER,&p);need(p==NULL);gl_ok();
+        diagnostic.attributeIndex=(int)i;diagnostic.attributeProperty=8;
+        void *p=NULL;glGetVertexAttribPointerv(i,GL_VERTEX_ATTRIB_ARRAY_POINTER,&p);require_check(10,p==NULL);gl_ok();
+        diagnostic.attributeIndex=3;diagnostic.attributeProperty=0;
         ++s->v[F_ATTRIBUTE_CAPTURE_CHECKS];
     }
 }
 static void complete(GLuint fbo){
-    need((GLuint)get_int(GL_DRAW_FRAMEBUFFER_BINDING)==fbo&&(GLuint)get_int(GL_READ_FRAMEBUFFER_BINDING)==fbo);
-    need(glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE);gl_ok();
+    require_check(11,(GLuint)get_int(GL_DRAW_FRAMEBUFFER_BINDING)==fbo&&(GLuint)get_int(GL_READ_FRAMEBUFFER_BINDING)==fbo);
+    require_check(12,glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE);gl_ok();
 }
 static uint32_t readback(State *s,GLuint fbo,GLubyte *out,int epoch){
-    complete(fbo);need(get_int(GL_PIXEL_PACK_BUFFER_BINDING)==0&&get_int(GL_PACK_ALIGNMENT)==1
+    complete(fbo);require_check(13,get_int(GL_PIXEL_PACK_BUFFER_BINDING)==0&&get_int(GL_PACK_ALIGNMENT)==1
         &&get_int(GL_PACK_ROW_LENGTH)==0&&get_int(GL_PACK_SKIP_PIXELS)==0&&get_int(GL_PACK_SKIP_ROWS)==0
         &&get_int(GL_READ_BUFFER)==GL_COLOR_ATTACHMENT0);
     glReadPixels(0,0,SIDE,SIDE,GL_RGBA,GL_UNSIGNED_BYTE,out);gl_ok();
@@ -64,63 +110,63 @@ static uint32_t readback(State *s,GLuint fbo,GLubyte *out,int epoch){
     for(int y=0;y<SIDE;y++)for(int x=0;x<SIDE;x++)for(int k=0;k<4;k++){
         int quadrant=(x>=4)+(y>=4)*2;
         GLubyte expected=epoch==2?(GLubyte)(k==3?255:0):colors[epoch==1?quadrant:quadrant/2][k];
-        GLubyte b=out[(y*SIDE+x)*4+k];need(b==expected);h=(h^b)*UINT32_C(16777619);++s->v[F_TOTAL_BYTE_COMPARISONS];
+        GLubyte b=out[(y*SIDE+x)*4+k];require_check(14,b==expected);h=(h^b)*UINT32_C(16777619);++s->v[F_TOTAL_BYTE_COMPARISONS];
     }
     ++s->v[F_READBACKS];return h;
 }
-JNIEXPORT jlongArray JNICALL Java_org_blacklab_arminstanceprobe_ArmInstanceProbe_observe(JNIEnv *env,jclass cls,jint uid,jint pid,jint tid){
-    (void)cls;State s={0};
+static jlongArray execute(JNIEnv *env,jint uid,jint pid,jint tid){
+    State s={0};
     s.v[F_MACHINE]=183;s.v[F_POINTER_BYTES]=sizeof(void *);
     s.v[F_UID_MATCHES]=getuid()==(uid_t)uid;s.v[F_PID_MATCHES]=getpid()==(pid_t)pid;s.v[F_TID_MATCHES]=gettid()==(pid_t)tid;
-    need(s.v[F_UID_MATCHES]&&s.v[F_PID_MATCHES]&&s.v[F_TID_MATCHES]);mark(&s,1);
-    need(eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY);egl_ok();
-    EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY);need(d!=EGL_NO_DISPLAY);
-    EGLint major=0,minor=0;need(eglInitialize(d,&major,&minor)==EGL_TRUE);
-    need(major>1||(major==1&&minor>=4));egl_ok();s.v[F_DISPLAY_INITIALIZED]=1;mark(&s,2);
-    need(eglBindAPI(EGL_OPENGL_ES_API)==EGL_TRUE&&eglQueryAPI()==EGL_OPENGL_ES_API);egl_ok();s.v[F_API_BOUND]=1;mark(&s,3);
+    require_check(15,s.v[F_UID_MATCHES]&&s.v[F_PID_MATCHES]&&s.v[F_TID_MATCHES]);mark(&s,1);
+    require_check(16,eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY);egl_ok();
+    EGLDisplay d=eglGetDisplay(EGL_DEFAULT_DISPLAY);require_check(17,d!=EGL_NO_DISPLAY);
+    EGLint major=0,minor=0;require_check(18,eglInitialize(d,&major,&minor)==EGL_TRUE);
+    require_check(19,major>1||(major==1&&minor>=4));egl_ok();s.v[F_DISPLAY_INITIALIZED]=1;mark(&s,2);
+    require_check(20,eglBindAPI(EGL_OPENGL_ES_API)==EGL_TRUE&&eglQueryAPI()==EGL_OPENGL_ES_API);egl_ok();s.v[F_API_BOUND]=1;mark(&s,3);
     const EGLint attrs[]={EGL_SURFACE_TYPE,EGL_PBUFFER_BIT,EGL_RENDERABLE_TYPE,EGL_OPENGL_ES3_BIT_KHR,
        EGL_RED_SIZE,8,EGL_GREEN_SIZE,8,EGL_BLUE_SIZE,8,EGL_ALPHA_SIZE,8,EGL_NONE};
-    EGLConfig cfg=NULL;EGLint count=0;need(eglChooseConfig(d,attrs,&cfg,1,&count)==EGL_TRUE&&count==1);
-    need((config_value(d,cfg,EGL_SURFACE_TYPE)&EGL_PBUFFER_BIT)!=0&&
+    EGLConfig cfg=NULL;EGLint count=0;require_check(21,eglChooseConfig(d,attrs,&cfg,1,&count)==EGL_TRUE&&count==1);
+    require_check(22,(config_value(d,cfg,EGL_SURFACE_TYPE)&EGL_PBUFFER_BIT)!=0&&
          (config_value(d,cfg,EGL_RENDERABLE_TYPE)&EGL_OPENGL_ES3_BIT_KHR)!=0&&
          config_value(d,cfg,EGL_RED_SIZE)>=8&&config_value(d,cfg,EGL_GREEN_SIZE)>=8&&
          config_value(d,cfg,EGL_BLUE_SIZE)>=8&&config_value(d,cfg,EGL_ALPHA_SIZE)>=8);
     egl_ok();s.v[F_RGBA_PBUFFER_CONFIG_VERIFIED]=1;mark(&s,4);
     const EGLint pbattrs[]={EGL_WIDTH,SIDE,EGL_HEIGHT,SIDE,EGL_NONE};
-    EGLSurface surface=eglCreatePbufferSurface(d,cfg,pbattrs);need(surface!=EGL_NO_SURFACE);
+    EGLSurface surface=eglCreatePbufferSurface(d,cfg,pbattrs);require_check(23,surface!=EGL_NO_SURFACE);
     s.v[F_PBUFFER_CREATED]=1;EGLint w=0,h=0;
-    need(eglQuerySurface(d,surface,EGL_WIDTH,&w)==EGL_TRUE&&eglQuerySurface(d,surface,EGL_HEIGHT,&h)==EGL_TRUE&&w==SIDE&&h==SIDE);
+    require_check(24,eglQuerySurface(d,surface,EGL_WIDTH,&w)==EGL_TRUE&&eglQuerySurface(d,surface,EGL_HEIGHT,&h)==EGL_TRUE&&w==SIDE&&h==SIDE);
     egl_ok();s.v[F_PBUFFER_DIMENSIONS_VERIFIED]=1;mark(&s,5);
     const EGLint ctxattrs[]={EGL_CONTEXT_CLIENT_VERSION,3,EGL_NONE};
-    EGLContext ctx=eglCreateContext(d,cfg,EGL_NO_CONTEXT,ctxattrs);need(ctx!=EGL_NO_CONTEXT);
+    EGLContext ctx=eglCreateContext(d,cfg,EGL_NO_CONTEXT,ctxattrs);require_check(25,ctx!=EGL_NO_CONTEXT);
     s.v[F_CONTEXT_CREATED]=1;EGLint version=0;
-    need(eglQueryContext(d,ctx,EGL_CONTEXT_CLIENT_VERSION,&version)==EGL_TRUE&&version==3);
+    require_check(26,eglQueryContext(d,ctx,EGL_CONTEXT_CLIENT_VERSION,&version)==EGL_TRUE&&version==3);
     egl_ok();s.v[F_CLIENT_VERSION_ADMITTED]=1;mark(&s,6);
-    need(eglMakeCurrent(d,surface,surface,ctx)==EGL_TRUE);
-    need(eglGetCurrentContext()==ctx&&eglGetCurrentDisplay()==d&&eglGetCurrentSurface(EGL_DRAW)==surface&&eglGetCurrentSurface(EGL_READ)==surface);
+    require_check(27,eglMakeCurrent(d,surface,surface,ctx)==EGL_TRUE);
+    require_check(28,eglGetCurrentContext()==ctx&&eglGetCurrentDisplay()==d&&eglGetCurrentSurface(EGL_DRAW)==surface&&eglGetCurrentSurface(EGL_READ)==surface);
     egl_ok();gl_ok();s.v[F_CURRENT_BINDING_VERIFIED]=1;mark(&s,7);
     GLint glMajor=0;glGetIntegerv(GL_MAJOR_VERSION,&glMajor);
     const GLubyte *versionString=glGetString(GL_VERSION);
-    need(glMajor==3&&versionString!=NULL&&strncmp((const char *)versionString,"OpenGL ES 3.",12)==0);
+    require_check(29,glMajor==3&&versionString!=NULL&&strncmp((const char *)versionString,"OpenGL ES 3.",12)==0);
     gl_ok();s.v[F_GL_MAJOR_ADMITTED]=1;mark(&s,8);
     const GLchar *vs="#version 300 es\nlayout(location=0) in vec2 aPos;layout(location=1) in vec2 aOffset;layout(location=2) in vec4 aColor;out vec4 vColor;void main(){gl_Position=vec4(aPos+aOffset,0.0,1.0);vColor=aColor;}";
     const GLchar *fs="#version 300 es\nprecision highp float;in vec4 vColor;out vec4 color;void main(){color=vColor;}";
     GLuint vert=shader(&s,GL_VERTEX_SHADER,vs),frag=shader(&s,GL_FRAGMENT_SHADER,fs);mark(&s,9);
-    GLuint program=glCreateProgram();need(program!=0);glAttachShader(program,vert);glAttachShader(program,frag);glLinkProgram(program);
+    GLuint program=glCreateProgram();require_check(30,program!=0);glAttachShader(program,vert);glAttachShader(program,frag);glLinkProgram(program);
     GLint linked=0;glGetProgramiv(program,GL_LINK_STATUS,&linked);
-    need(linked==GL_TRUE&&glIsProgram(program)&&glGetAttribLocation(program,"aPos")==0&&glGetAttribLocation(program,"aOffset")==1&&glGetAttribLocation(program,"aColor")==2);
+    require_check(31,linked==GL_TRUE&&glIsProgram(program)&&glGetAttribLocation(program,"aPos")==0&&glGetAttribLocation(program,"aOffset")==1&&glGetAttribLocation(program,"aColor")==2);
     glUseProgram(program);gl_ok();s.v[F_LINKED_PROGRAM]=1;mark(&s,10);
-    GLuint texture=0,fbo=0;glGenTextures(1,&texture);need(texture!=0);glBindTexture(GL_TEXTURE_2D,texture);
-    glTexStorage2D(GL_TEXTURE_2D,1,GL_RGBA8,SIDE,SIDE);need(glIsTexture(texture));gl_ok();s.v[F_TARGET_TEXTURE_CREATED]=1;mark(&s,11);
-    glGenFramebuffers(1,&fbo);need(fbo!=0);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
+    GLuint texture=0,fbo=0;glGenTextures(1,&texture);require_check(32,texture!=0);glBindTexture(GL_TEXTURE_2D,texture);
+    glTexStorage2D(GL_TEXTURE_2D,1,GL_RGBA8,SIDE,SIDE);require_check(33,glIsTexture(texture));gl_ok();s.v[F_TARGET_TEXTURE_CREATED]=1;mark(&s,11);
+    glGenFramebuffers(1,&fbo);require_check(34,fbo!=0);glBindFramebuffer(GL_FRAMEBUFFER,fbo);
     glFramebufferTexture2D(GL_FRAMEBUFFER,GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,texture,0);
     const GLenum color=GL_COLOR_ATTACHMENT0;glDrawBuffers(1,&color);glReadBuffer(color);
-    need(glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE&&glIsFramebuffer(fbo));gl_ok();s.v[F_FRAMEBUFFER_COMPLETE]=1;mark(&s,12);
-    need(get_int(GL_MAX_VERTEX_ATTRIBS)>=3);
-    GLuint vao=0,buffers[3]={0};glGenVertexArrays(1,&vao);need(vao!=0);glBindVertexArray(vao);need(glIsVertexArray(vao));
+    require_check(35,glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE&&glIsFramebuffer(fbo));gl_ok();s.v[F_FRAMEBUFFER_COMPLETE]=1;mark(&s,12);
+    require_check(36,get_int(GL_MAX_VERTEX_ATTRIBS)>=3);
+    GLuint vao=0,buffers[3]={0};glGenVertexArrays(1,&vao);require_check(37,vao!=0);glBindVertexArray(vao);require_check(38,glIsVertexArray(vao));
     for(GLuint i=0;i<3;i++){attrib(i,GL_VERTEX_ATTRIB_ARRAY_ENABLED,GL_FALSE);attrib(i,GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING,0);attrib(i,GL_VERTEX_ATTRIB_ARRAY_DIVISOR,0);}
-    need(get_int(GL_ELEMENT_ARRAY_BUFFER_BINDING)==0);gl_ok();s.v[F_VERTEX_ARRAY_CREATED]=1;s.v[F_INITIAL_ATTRIBUTE_STATE_VERIFIED]=1;mark(&s,13);
-    glGenBuffers(3,buffers);for(int i=0;i<3;i++){need(buffers[i]!=0);for(int j=0;j<i;j++)need(buffers[i]!=buffers[j]);}
+    require_check(39,get_int(GL_ELEMENT_ARRAY_BUFFER_BINDING)==0);gl_ok();s.v[F_VERTEX_ARRAY_CREATED]=1;s.v[F_INITIAL_ATTRIBUTE_STATE_VERIFIED]=1;mark(&s,13);
+    glGenBuffers(3,buffers);for(int i=0;i<3;i++){require_check(40,buffers[i]!=0);for(int j=0;j<i;j++)require_check(41,buffers[i]!=buffers[j]);}
     const GLfloat positions[8]={-0.5f,-0.5f,0.5f,-0.5f,-0.5f,0.5f,0.5f,0.5f};
     const GLfloat offsets[8]={-0.5f,-0.5f,0.5f,-0.5f,-0.5f,0.5f,0.5f,0.5f};
     const GLfloat colors[16]={1,0,0,1,0,1,0,1,0,0,1,1,1,1,1,1};
@@ -139,7 +185,7 @@ JNIEXPORT jlongArray JNICALL Java_org_blacklab_arminstanceprobe_ArmInstanceProbe
     for(int i=0;i<4;i++){
         int e=19+i*4;GLuint divisor=i==0||i==3?2:1;GLsizei count=i==2?0:4;
         if(currentDivisor!=divisor){glVertexAttribDivisor(2,divisor);gl_ok();currentDivisor=divisor;++s.v[F_DIVISOR_CHANGES];}
-        mark(&s,e);capture(&s,vao,buffers,divisor);need((GLuint)get_int(GL_CURRENT_PROGRAM)==program);mark(&s,e+1);
+        mark(&s,e);capture(&s,vao,buffers,divisor);require_check(42,(GLuint)get_int(GL_CURRENT_PROGRAM)==program);mark(&s,e+1);
         complete(fbo);glClearColor(0,0,0,1);glClear(GL_COLOR_BUFFER_BIT);
         glDrawArraysInstanced(GL_TRIANGLE_STRIP,0,4,count);gl_ok();++s.v[F_INSTANCED_DRAW_COMMANDS];s.v[F_INSTANCES_REQUESTED]+=count;
         if(count==0)++s.v[F_ZERO_INSTANCE_DRAWS];else ++s.v[divisor==2?F_DIVISOR2_DRAWS:F_DIVISOR1_DRAWS];
@@ -147,27 +193,39 @@ JNIEXPORT jlongArray JNICALL Java_org_blacklab_arminstanceprobe_ArmInstanceProbe
         uint32_t h=readback(&s,fbo,images[i],i);s.v[matchFields[i]]=PIXEL_BYTES;s.v[hashFields[i]]=h;mark(&s,e+3);
     }
     for(int i=0;i<PIXEL_BYTES;i++){
-        need(images[0][i]==images[3][i]);++s.v[F_RETURN_BYTES_IDENTICAL];
+        require_check(43,images[0][i]==images[3][i]);++s.v[F_RETURN_BYTES_IDENTICAL];
         ++s.v[images[0][i]==images[1][i]?F_DIVISOR_CHANGE_UNCHANGED_BYTES:F_DIVISOR_CHANGE_CHANGED_BYTES];
     }
-    need(s.v[F_TOTAL_BYTE_COMPARISONS]==1024&&s.v[F_RETURN_BYTES_IDENTICAL]==256
+    require_check(44,s.v[F_TOTAL_BYTE_COMPARISONS]==1024&&s.v[F_RETURN_BYTES_IDENTICAL]==256
         &&s.v[F_DIVISOR_CHANGE_CHANGED_BYTES]==96&&s.v[F_DIVISOR_CHANGE_UNCHANGED_BYTES]==160
         &&s.v[F_INSTANCES_REQUESTED]==12&&s.v[F_DIVISOR_CHANGES]==2);mark(&s,35);
     glBindVertexArray(0);glBindBuffer(GL_ARRAY_BUFFER,0);glBindTexture(GL_TEXTURE_2D,0);glBindFramebuffer(GL_FRAMEBUFFER,0);glUseProgram(0);
     glDeleteVertexArrays(1,&vao);glDeleteBuffers(3,buffers);glDeleteFramebuffers(1,&fbo);glDeleteTextures(1,&texture);
     glDeleteProgram(program);glDeleteShader(vert);glDeleteShader(frag);
-    for(int i=0;i<3;i++)need(!glIsBuffer(buffers[i]));
-    need(!glIsVertexArray(vao)&&!glIsFramebuffer(fbo)&&!glIsTexture(texture)&&!glIsProgram(program)&&!glIsShader(vert)&&!glIsShader(frag));
+    for(int i=0;i<3;i++)require_check(45,!glIsBuffer(buffers[i]));
+    require_check(46,!glIsVertexArray(vao)&&!glIsFramebuffer(fbo)&&!glIsTexture(texture)&&!glIsProgram(program)&&!glIsShader(vert)&&!glIsShader(frag));
     gl_ok();s.v[F_GL_OBJECTS_DELETED]=9;s.v[F_GL_ERRORS_ABSENT]=1;mark(&s,36);
-    need(eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE);
-    need(eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE);
+    require_check(47,eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE);
+    require_check(48,eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE);
     egl_ok();s.v[F_BINDING_RELEASED]=1;mark(&s,37);
-    need(eglDestroyContext(d,ctx)==EGL_TRUE);egl_ok();s.v[F_CONTEXT_DESTROYED]=1;mark(&s,38);
-    need(eglDestroySurface(d,surface)==EGL_TRUE);egl_ok();s.v[F_SURFACE_DESTROYED]=1;mark(&s,39);
-    need(eglTerminate(d)==EGL_TRUE);egl_ok();s.v[F_DISPLAY_TERMINATED]=1;mark(&s,40);
-    s.v[F_CALLER_RETAINED]=getuid()==(uid_t)uid&&getpid()==(pid_t)pid&&gettid()==(pid_t)tid;need(s.v[F_CALLER_RETAINED]);mark(&s,41);
-    s.v[F_EVENT_COUNT]=s.events;need(s.events==TRACE_SIZE);
+    require_check(49,eglDestroyContext(d,ctx)==EGL_TRUE);egl_ok();s.v[F_CONTEXT_DESTROYED]=1;mark(&s,38);
+    require_check(50,eglDestroySurface(d,surface)==EGL_TRUE);egl_ok();s.v[F_SURFACE_DESTROYED]=1;mark(&s,39);
+    require_check(51,eglTerminate(d)==EGL_TRUE);egl_ok();s.v[F_DISPLAY_TERMINATED]=1;mark(&s,40);
+    s.v[F_CALLER_RETAINED]=getuid()==(uid_t)uid&&getpid()==(pid_t)pid&&gettid()==(pid_t)tid;require_check(52,s.v[F_CALLER_RETAINED]);mark(&s,41);
+    s.v[F_EVENT_COUNT]=s.events;require_check(53,s.events==TRACE_SIZE);
     jlongArray out=(*env)->NewLongArray(env,F_FIELD_COUNT+TRACE_SIZE);
     if(out!=NULL)(*env)->SetLongArrayRegion(env,out,0,F_FIELD_COUNT+TRACE_SIZE,s.v);
     return out;
+}
+JNIEXPORT jlongArray JNICALL Java_org_blacklab_arminstanceprobe_ArmInstanceProbe_observe(JNIEnv *env,jobject self,jint uid,jint pid,jint tid){
+    diagnostic.env=env;diagnostic.self=self;diagnostic.lastPhase=-1;diagnostic.failedCheck=0;
+    diagnostic.attributeIndex=3;diagnostic.attributeProperty=0;
+    jclass cls=(*env)->GetObjectClass(env,self);
+    if(cls==NULL)return NULL;
+    diagnostic.callback=(*env)->GetMethodID(env,cls,"nativeCheckpoint","(I)V");
+    (*env)->DeleteLocalRef(env,cls);
+    if(diagnostic.callback==NULL)return NULL;
+    if(setjmp(diagnostic.escape)!=0)return diagnostic_result(env);
+    checkpoint(0);
+    return execute(env,uid,pid,tid);
 }
