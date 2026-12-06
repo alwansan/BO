@@ -218,10 +218,21 @@ static jlongArray execute(JNIEnv *env,jint uid,jint pid,jint tid){
     GLuint vert=shader(&s,GL_VERTEX_SHADER,vs),frag=shader(&s,GL_FRAGMENT_SHADER,fs);mark(&s,13);
     GLuint program=glCreateProgram();require_check(42,program!=0);glAttachShader(program,vert);glAttachShader(program,frag);glLinkProgram(program);
     GLint linked=0;glGetProgramiv(program,GL_LINK_STATUS,&linked);gl_ok();require_check(43,linked==GL_TRUE&&glIsProgram(program));
-    GLint unit0Location=glGetUniformLocation(program,"uUnit0"),unit1Location=glGetUniformLocation(program,"uUnit1"),layerLocation=glGetUniformLocation(program,"uLayer");gl_ok();
-    require_check(44,unit0Location>=0&&unit1Location>=0&&layerLocation>=0&&unit0Location!=unit1Location&&unit0Location!=layerLocation&&unit1Location!=layerLocation&&glGetFragDataLocation(program,"nearestColor")==0&&glGetFragDataLocation(program,"linearColor")==1);gl_ok();
+    GLint unit0Location=glGetUniformLocation(program,"uUnit0");
+    require_check(44,glGetError()==GL_NO_ERROR);require_check(45,unit0Location>=0);
+    GLint unit1Location=glGetUniformLocation(program,"uUnit1");
+    require_check(46,glGetError()==GL_NO_ERROR);require_check(47,unit1Location>=0);
+    GLint layerLocation=glGetUniformLocation(program,"uLayer");
+    require_check(48,glGetError()==GL_NO_ERROR);require_check(49,layerLocation>=0);
+    require_check(50,unit0Location!=unit1Location);
+    require_check(51,unit0Location!=layerLocation);
+    require_check(52,unit1Location!=layerLocation);
+    GLint nearestLocation=glGetFragDataLocation(program,"nearestColor");
+    require_check(53,glGetError()==GL_NO_ERROR);require_check(54,nearestLocation==0);
+    GLint linearLocation=glGetFragDataLocation(program,"linearColor");
+    require_check(55,glGetError()==GL_NO_ERROR);require_check(56,linearLocation==1);
     GLuint samplers[2]={0};glGenSamplers(2,samplers);gl_ok();
-    require_check(45,samplers[0]!=0&&samplers[1]!=0&&samplers[0]!=samplers[1]&&glIsSampler(samplers[0])&&glIsSampler(samplers[1]));
+    require_check(57,samplers[0]!=0&&samplers[1]!=0&&samplers[0]!=samplers[1]&&glIsSampler(samplers[0])&&glIsSampler(samplers[1]));
     for(GLuint u=0;u<2;u++){
         const GLint filter=u==0?GL_NEAREST:GL_LINEAR;
         glSamplerParameteri(samplers[u],GL_TEXTURE_MIN_FILTER,filter);glSamplerParameteri(samplers[u],GL_TEXTURE_MAG_FILTER,filter);
@@ -229,13 +240,13 @@ static jlongArray execute(JNIEnv *env,jint uid,jint pid,jint tid){
         verify_sampler(&s,samplers[u],filter);
     }
     s.v[F_SAMPLER_OBJECTS_CREATED]=2;
-    GLuint vao=0;glGenVertexArrays(1,&vao);require_check(46,vao!=0);glBindVertexArray(vao);glUseProgram(program);
+    GLuint vao=0;glGenVertexArrays(1,&vao);require_check(58,vao!=0);glBindVertexArray(vao);glUseProgram(program);
     for(GLuint u=0;u<2;u++){
-        glActiveTexture(GL_TEXTURE0+u);gl_ok();require_check(47,get_int(GL_SAMPLER_BINDING)==0);
+        glActiveTexture(GL_TEXTURE0+u);gl_ok();require_check(59,get_int(GL_SAMPLER_BINDING)==0);
         glBindTexture(GL_TEXTURE_2D_ARRAY,source);glBindSampler(u,samplers[u]);gl_ok();
         ++s.v[F_SAMPLER_BINDING_CHANGES];++s.v[u==0?F_UNIT0_BINDING_CHANGES:F_UNIT1_BINDING_CHANGES];
     }
-    glActiveTexture(GL_TEXTURE0);glUniform1i(unit0Location,0);glUniform1i(unit1Location,1);gl_ok();require_check(48,glIsVertexArray(vao));
+    glActiveTexture(GL_TEXTURE0);glUniform1i(unit0Location,0);glUniform1i(unit1Location,1);gl_ok();require_check(60,glIsVertexArray(vao));
     s.v[F_LINKED_PROGRAM]=1;s.v[F_SAMPLER_UNIFORMS_LOCATED]=3;s.v[F_VERTEX_ARRAY_CREATED]=1;mark(&s,14);
     s.v[F_READ_0_HASH]=draw_sample(&s,fb[0],dest,source,vao,program,samplers,unit0Location,unit1Location,layerLocation,0,0,images[0],0,F_READ_0_MATCHES);mark(&s,15);
     s.v[F_READ_1_HASH]=draw_sample(&s,fb[0],dest,source,vao,program,samplers,unit0Location,unit1Location,layerLocation,1,0,images[1],1,F_READ_1_MATCHES);mark(&s,16);
@@ -247,37 +258,37 @@ static jlongArray execute(JNIEnv *env,jint uid,jint pid,jint tid){
     s.v[F_READ_5_HASH]=draw_sample(&s,fb[0],dest,source,vao,program,samplers,unit0Location,unit1Location,layerLocation,0,0,images[5],0,F_READ_5_MATCHES);mark(&s,20);
     s.v[F_READ_6_HASH]=draw_sample(&s,fb[0],dest,source,vao,program,samplers,unit0Location,unit1Location,layerLocation,1,0,images[6],1,F_READ_6_MATCHES);mark(&s,21);
     for(int i=0;i<PAIR_BYTES;i++){
-        require_check(49,images[0][i]==images[5][i]&&images[1][i]==images[6][i]);s.v[F_RETURN_BYTES_IDENTICAL]+=2;
-        require_check(50,images[2][i]==images[4][i]);++s.v[F_UPDATED_REPEAT_BYTES_IDENTICAL];
+        require_check(61,images[0][i]==images[5][i]&&images[1][i]==images[6][i]);s.v[F_RETURN_BYTES_IDENTICAL]+=2;
+        require_check(62,images[2][i]==images[4][i]);++s.v[F_UPDATED_REPEAT_BYTES_IDENTICAL];
         const int x=((i%PIXEL_BYTES)/4)%SIDE,y=((i%PIXEL_BYTES)/4)/SIDE,attachment=i/PIXEL_BYTES;
         const int a=images[0][i]!=images[2][i],b=images[1][i]!=images[3][i];
         const int nearest=attachment==0&&in_patch(x,y),linear=attachment==1&&coverage(x)>0&&coverage(y)>0;
-        require_check(51,a==nearest&&b==linear);
+        require_check(63,a==nearest&&b==linear);
         s.v[F_NEAREST_PATCH_CHANGED_BYTES]+=a;s.v[F_LINEAR_PATCH_CHANGED_BYTES]+=b;
-        if(attachment==1){require_check(52,!a);++s.v[F_OTHER_LAYER_BYTES_IDENTICAL];}
-        else if(!nearest){require_check(53,!a);++s.v[F_PATCH_OUTSIDE_BYTES_IDENTICAL];}
-        if(attachment==0){require_check(54,!b);++s.v[F_OTHER_LAYER_BYTES_IDENTICAL];}
-        else if(!linear){require_check(55,!b);++s.v[F_PATCH_OUTSIDE_BYTES_IDENTICAL];}
+        if(attachment==1){require_check(64,!a);++s.v[F_OTHER_LAYER_BYTES_IDENTICAL];}
+        else if(!nearest){require_check(65,!a);++s.v[F_PATCH_OUTSIDE_BYTES_IDENTICAL];}
+        if(attachment==0){require_check(66,!b);++s.v[F_OTHER_LAYER_BYTES_IDENTICAL];}
+        else if(!linear){require_check(67,!b);++s.v[F_PATCH_OUTSIDE_BYTES_IDENTICAL];}
     }
-    require_check(56,s.v[F_TOTAL_BYTE_COMPARISONS]==3584&&s.v[F_LAYER_UPLOADS]==2&&s.v[F_UPLOADED_BYTES]==584&&s.v[F_PATCH_UPLOADS]==2&&s.v[F_PATCH_UPLOADED_BYTES]==72&&s.v[F_PATCH_UPDATE_CALLS]==1&&s.v[F_PATCH_RESTORE_CALLS]==1&&s.v[F_PATCH_BOUND_UNIT_CHECKS]==8&&s.v[F_SAMPLER_OBJECTS_CREATED]==2&&s.v[F_SAMPLER_PARAMETER_CHECKS]==16&&s.v[F_SAMPLER_BINDING_CHANGES]==2&&s.v[F_UNIT0_BINDING_CHANGES]==1&&s.v[F_UNIT1_BINDING_CHANGES]==1&&s.v[F_DUAL_UNIT_DRAWS]==7&&s.v[F_UNIT_BINDING_CHECKS]==22&&s.v[F_NEAREST_PATCH_CHANGED_BYTES]==36&&s.v[F_LINEAR_PATCH_CHANGED_BYTES]==64&&s.v[F_PATCH_OUTSIDE_BYTES_IDENTICAL]==412&&s.v[F_OTHER_LAYER_BYTES_IDENTICAL]==512&&s.v[F_RETURN_BYTES_IDENTICAL]==1024&&s.v[F_UPDATED_REPEAT_BYTES_IDENTICAL]==512&&s.v[F_SAMPLER_DRAWS]==7&&s.v[F_SAMPLER_READBACKS]==14&&s.v[F_SAMPLER_TARGET_CLEARS]==14&&s.v[F_TARGET_TEXTURES_CREATED]==2&&eglGetCurrentContext()==ctx);mark(&s,22);
+    require_check(68,s.v[F_TOTAL_BYTE_COMPARISONS]==3584&&s.v[F_LAYER_UPLOADS]==2&&s.v[F_UPLOADED_BYTES]==584&&s.v[F_PATCH_UPLOADS]==2&&s.v[F_PATCH_UPLOADED_BYTES]==72&&s.v[F_PATCH_UPDATE_CALLS]==1&&s.v[F_PATCH_RESTORE_CALLS]==1&&s.v[F_PATCH_BOUND_UNIT_CHECKS]==8&&s.v[F_SAMPLER_OBJECTS_CREATED]==2&&s.v[F_SAMPLER_PARAMETER_CHECKS]==16&&s.v[F_SAMPLER_BINDING_CHANGES]==2&&s.v[F_UNIT0_BINDING_CHANGES]==1&&s.v[F_UNIT1_BINDING_CHANGES]==1&&s.v[F_DUAL_UNIT_DRAWS]==7&&s.v[F_UNIT_BINDING_CHECKS]==22&&s.v[F_NEAREST_PATCH_CHANGED_BYTES]==36&&s.v[F_LINEAR_PATCH_CHANGED_BYTES]==64&&s.v[F_PATCH_OUTSIDE_BYTES_IDENTICAL]==412&&s.v[F_OTHER_LAYER_BYTES_IDENTICAL]==512&&s.v[F_RETURN_BYTES_IDENTICAL]==1024&&s.v[F_UPDATED_REPEAT_BYTES_IDENTICAL]==512&&s.v[F_SAMPLER_DRAWS]==7&&s.v[F_SAMPLER_READBACKS]==14&&s.v[F_SAMPLER_TARGET_CLEARS]==14&&s.v[F_TARGET_TEXTURES_CREATED]==2&&eglGetCurrentContext()==ctx);mark(&s,22);
     for(GLuint u=0;u<2;u++){
-        glActiveTexture(GL_TEXTURE0+u);gl_ok();require_check(57,(GLuint)get_int(GL_SAMPLER_BINDING)==samplers[u]);
+        glActiveTexture(GL_TEXTURE0+u);gl_ok();require_check(69,(GLuint)get_int(GL_SAMPLER_BINDING)==samplers[u]);
         glBindSampler(u,0);glBindTexture(GL_TEXTURE_2D_ARRAY,0);glBindTexture(GL_TEXTURE_2D,0);gl_ok();
-        require_check(58,get_int(GL_SAMPLER_BINDING)==0&&get_int(GL_TEXTURE_BINDING_2D_ARRAY)==0&&get_int(GL_TEXTURE_BINDING_2D)==0);
+        require_check(70,get_int(GL_SAMPLER_BINDING)==0&&get_int(GL_TEXTURE_BINDING_2D_ARRAY)==0&&get_int(GL_TEXTURE_BINDING_2D)==0);
     }
     glActiveTexture(GL_TEXTURE0);glBindFramebuffer(GL_FRAMEBUFFER,0);glBindVertexArray(0);glUseProgram(0);gl_ok();
-    require_check(59,get_int(GL_ACTIVE_TEXTURE)==GL_TEXTURE0&&get_int(GL_DRAW_FRAMEBUFFER_BINDING)==0&&get_int(GL_READ_FRAMEBUFFER_BINDING)==0&&get_int(GL_VERTEX_ARRAY_BINDING)==0&&get_int(GL_CURRENT_PROGRAM)==0);s.v[F_BINDINGS_CLEARED]=1;
+    require_check(71,get_int(GL_ACTIVE_TEXTURE)==GL_TEXTURE0&&get_int(GL_DRAW_FRAMEBUFFER_BINDING)==0&&get_int(GL_READ_FRAMEBUFFER_BINDING)==0&&get_int(GL_VERTEX_ARRAY_BINDING)==0&&get_int(GL_CURRENT_PROGRAM)==0);s.v[F_BINDINGS_CLEARED]=1;
     glDeleteSamplers(2,samplers);glDeleteFramebuffers(1,fb);glDeleteTextures(3,textures);glDeleteVertexArrays(1,&vao);glDeleteProgram(program);glDeleteShader(vert);glDeleteShader(frag);gl_ok();
-    require_check(60,!glIsFramebuffer(fb[0])&&!glIsTexture(source)&&!glIsTexture(dest[0])&&!glIsTexture(dest[1])&&!glIsVertexArray(vao)&&!glIsProgram(program)&&!glIsShader(vert)&&!glIsShader(frag)&&!glIsSampler(samplers[0])&&!glIsSampler(samplers[1]));gl_ok();
+    require_check(72,!glIsFramebuffer(fb[0])&&!glIsTexture(source)&&!glIsTexture(dest[0])&&!glIsTexture(dest[1])&&!glIsVertexArray(vao)&&!glIsProgram(program)&&!glIsShader(vert)&&!glIsShader(frag)&&!glIsSampler(samplers[0])&&!glIsSampler(samplers[1]));gl_ok();
     s.v[F_SAMPLER_OBJECTS_DELETED]=2;s.v[F_GL_OBJECTS_DELETED]=10;s.v[F_GL_ERRORS_ABSENT]=1;mark(&s,23);
-    require_check(61,eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE);
-    require_check(62,eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE);
+    require_check(73,eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE);
+    require_check(74,eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE);
     egl_ok();s.v[F_BINDING_RELEASED]=1;mark(&s,24);
-    require_check(63,eglDestroyContext(d,ctx)==EGL_TRUE);egl_ok();s.v[F_CONTEXT_DESTROYED]=1;mark(&s,25);
-    require_check(64,eglDestroySurface(d,surface)==EGL_TRUE);egl_ok();s.v[F_SURFACE_DESTROYED]=1;mark(&s,26);
-    require_check(65,eglTerminate(d)==EGL_TRUE);egl_ok();s.v[F_DISPLAY_TERMINATED]=1;mark(&s,27);
-    s.v[F_CALLER_RETAINED]=getuid()==(uid_t)uid&&getpid()==(pid_t)pid&&gettid()==(pid_t)tid;require_check(66,s.v[F_CALLER_RETAINED]);mark(&s,28);
-    s.v[F_EVENT_COUNT]=s.events;require_check(67,s.events==TRACE_SIZE);
+    require_check(75,eglDestroyContext(d,ctx)==EGL_TRUE);egl_ok();s.v[F_CONTEXT_DESTROYED]=1;mark(&s,25);
+    require_check(76,eglDestroySurface(d,surface)==EGL_TRUE);egl_ok();s.v[F_SURFACE_DESTROYED]=1;mark(&s,26);
+    require_check(77,eglTerminate(d)==EGL_TRUE);egl_ok();s.v[F_DISPLAY_TERMINATED]=1;mark(&s,27);
+    s.v[F_CALLER_RETAINED]=getuid()==(uid_t)uid&&getpid()==(pid_t)pid&&gettid()==(pid_t)tid;require_check(78,s.v[F_CALLER_RETAINED]);mark(&s,28);
+    s.v[F_EVENT_COUNT]=s.events;require_check(79,s.events==TRACE_SIZE);
     jlongArray out=(*env)->NewLongArray(env,F_FIELD_COUNT+TRACE_SIZE);
     if(out!=NULL)(*env)->SetLongArrayRegion(env,out,0,F_FIELD_COUNT+TRACE_SIZE,s.v);
     return out;

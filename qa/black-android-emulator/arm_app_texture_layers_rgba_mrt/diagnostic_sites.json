@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "description": "Batch103 simultaneous RGBA update and restoration via two independent RGBA8 draw attachments and fixed NEAREST/LINEAR sampling units",
+  "description": "Batch103 diagnostic refinement: split compound shader interface admission at former check44, preserving all conditions and MRT behavior",
   "checks": [
     {
       "id": 1,
@@ -176,98 +176,146 @@
     },
     {
       "id": 44,
-      "expression": "unit0Location>=0&&unit1Location>=0&&layerLocation>=0&&unit0Location!=unit1Location&&unit0Location!=layerLocation&&unit1Location!=layerLocation&&glGetFragDataLocation(program,\"nearestColor\")==0&&glGetFragDataLocation(program,\"linearColor\")==1"
+      "expression": "glGetError()==GL_NO_ERROR"
     },
     {
       "id": 45,
-      "expression": "samplers[0]!=0&&samplers[1]!=0&&samplers[0]!=samplers[1]&&glIsSampler(samplers[0])&&glIsSampler(samplers[1])"
+      "expression": "unit0Location>=0"
     },
     {
       "id": 46,
-      "expression": "vao!=0"
+      "expression": "glGetError()==GL_NO_ERROR"
     },
     {
       "id": 47,
-      "expression": "get_int(GL_SAMPLER_BINDING)==0"
+      "expression": "unit1Location>=0"
     },
     {
       "id": 48,
-      "expression": "glIsVertexArray(vao)"
+      "expression": "glGetError()==GL_NO_ERROR"
     },
     {
       "id": 49,
-      "expression": "images[0][i]==images[5][i]&&images[1][i]==images[6][i]"
+      "expression": "layerLocation>=0"
     },
     {
       "id": 50,
-      "expression": "images[2][i]==images[4][i]"
+      "expression": "unit0Location!=unit1Location"
     },
     {
       "id": 51,
-      "expression": "a==nearest&&b==linear"
+      "expression": "unit0Location!=layerLocation"
     },
     {
       "id": 52,
-      "expression": "!a"
+      "expression": "unit1Location!=layerLocation"
     },
     {
       "id": 53,
-      "expression": "!a"
+      "expression": "glGetError()==GL_NO_ERROR"
     },
     {
       "id": 54,
-      "expression": "!b"
+      "expression": "nearestLocation==0"
     },
     {
       "id": 55,
-      "expression": "!b"
+      "expression": "glGetError()==GL_NO_ERROR"
     },
     {
       "id": 56,
-      "expression": "s.v[F_TOTAL_BYTE_COMPARISONS]==3584&&s.v[F_LAYER_UPLOADS]==2&&s.v[F_UPLOADED_BYTES]==584&&s.v[F_PATCH_UPLOADS]==2&&s.v[F_PATCH_UPLOADED_BYTES]==72&&s.v[F_PATCH_UPDATE_CALLS]==1&&s.v[F_PATCH_RESTORE_CALLS]==1&&s.v[F_PATCH_BOUND_UNIT_CHECKS]==8&&s.v[F_SAMPLER_OBJECTS_CREATED]==2&&s.v[F_SAMPLER_PARAMETER_CHECKS]==16&&s.v[F_SAMPLER_BINDING_CHANGES]==2&&s.v[F_UNIT0_BINDING_CHANGES]==1&&s.v[F_UNIT1_BINDING_CHANGES]==1&&s.v[F_DUAL_UNIT_DRAWS]==7&&s.v[F_UNIT_BINDING_CHECKS]==22&&s.v[F_NEAREST_PATCH_CHANGED_BYTES]==36&&s.v[F_LINEAR_PATCH_CHANGED_BYTES]==64&&s.v[F_PATCH_OUTSIDE_BYTES_IDENTICAL]==412&&s.v[F_OTHER_LAYER_BYTES_IDENTICAL]==512&&s.v[F_RETURN_BYTES_IDENTICAL]==1024&&s.v[F_UPDATED_REPEAT_BYTES_IDENTICAL]==512&&s.v[F_SAMPLER_DRAWS]==7&&s.v[F_SAMPLER_READBACKS]==14&&s.v[F_SAMPLER_TARGET_CLEARS]==14&&s.v[F_TARGET_TEXTURES_CREATED]==2&&eglGetCurrentContext()==ctx"
+      "expression": "linearLocation==1"
     },
     {
       "id": 57,
-      "expression": "(GLuint)get_int(GL_SAMPLER_BINDING)==samplers[u]"
+      "expression": "samplers[0]!=0&&samplers[1]!=0&&samplers[0]!=samplers[1]&&glIsSampler(samplers[0])&&glIsSampler(samplers[1])"
     },
     {
       "id": 58,
-      "expression": "get_int(GL_SAMPLER_BINDING)==0&&get_int(GL_TEXTURE_BINDING_2D_ARRAY)==0&&get_int(GL_TEXTURE_BINDING_2D)==0"
+      "expression": "vao!=0"
     },
     {
       "id": 59,
-      "expression": "get_int(GL_ACTIVE_TEXTURE)==GL_TEXTURE0&&get_int(GL_DRAW_FRAMEBUFFER_BINDING)==0&&get_int(GL_READ_FRAMEBUFFER_BINDING)==0&&get_int(GL_VERTEX_ARRAY_BINDING)==0&&get_int(GL_CURRENT_PROGRAM)==0"
+      "expression": "get_int(GL_SAMPLER_BINDING)==0"
     },
     {
       "id": 60,
-      "expression": "!glIsFramebuffer(fb[0])&&!glIsTexture(source)&&!glIsTexture(dest[0])&&!glIsTexture(dest[1])&&!glIsVertexArray(vao)&&!glIsProgram(program)&&!glIsShader(vert)&&!glIsShader(frag)&&!glIsSampler(samplers[0])&&!glIsSampler(samplers[1])"
+      "expression": "glIsVertexArray(vao)"
     },
     {
       "id": 61,
-      "expression": "eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE"
+      "expression": "images[0][i]==images[5][i]&&images[1][i]==images[6][i]"
     },
     {
       "id": 62,
-      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE"
+      "expression": "images[2][i]==images[4][i]"
     },
     {
       "id": 63,
-      "expression": "eglDestroyContext(d,ctx)==EGL_TRUE"
+      "expression": "a==nearest&&b==linear"
     },
     {
       "id": 64,
-      "expression": "eglDestroySurface(d,surface)==EGL_TRUE"
+      "expression": "!a"
     },
     {
       "id": 65,
-      "expression": "eglTerminate(d)==EGL_TRUE"
+      "expression": "!a"
     },
     {
       "id": 66,
-      "expression": "s.v[F_CALLER_RETAINED]"
+      "expression": "!b"
     },
     {
       "id": 67,
+      "expression": "!b"
+    },
+    {
+      "id": 68,
+      "expression": "s.v[F_TOTAL_BYTE_COMPARISONS]==3584&&s.v[F_LAYER_UPLOADS]==2&&s.v[F_UPLOADED_BYTES]==584&&s.v[F_PATCH_UPLOADS]==2&&s.v[F_PATCH_UPLOADED_BYTES]==72&&s.v[F_PATCH_UPDATE_CALLS]==1&&s.v[F_PATCH_RESTORE_CALLS]==1&&s.v[F_PATCH_BOUND_UNIT_CHECKS]==8&&s.v[F_SAMPLER_OBJECTS_CREATED]==2&&s.v[F_SAMPLER_PARAMETER_CHECKS]==16&&s.v[F_SAMPLER_BINDING_CHANGES]==2&&s.v[F_UNIT0_BINDING_CHANGES]==1&&s.v[F_UNIT1_BINDING_CHANGES]==1&&s.v[F_DUAL_UNIT_DRAWS]==7&&s.v[F_UNIT_BINDING_CHECKS]==22&&s.v[F_NEAREST_PATCH_CHANGED_BYTES]==36&&s.v[F_LINEAR_PATCH_CHANGED_BYTES]==64&&s.v[F_PATCH_OUTSIDE_BYTES_IDENTICAL]==412&&s.v[F_OTHER_LAYER_BYTES_IDENTICAL]==512&&s.v[F_RETURN_BYTES_IDENTICAL]==1024&&s.v[F_UPDATED_REPEAT_BYTES_IDENTICAL]==512&&s.v[F_SAMPLER_DRAWS]==7&&s.v[F_SAMPLER_READBACKS]==14&&s.v[F_SAMPLER_TARGET_CLEARS]==14&&s.v[F_TARGET_TEXTURES_CREATED]==2&&eglGetCurrentContext()==ctx"
+    },
+    {
+      "id": 69,
+      "expression": "(GLuint)get_int(GL_SAMPLER_BINDING)==samplers[u]"
+    },
+    {
+      "id": 70,
+      "expression": "get_int(GL_SAMPLER_BINDING)==0&&get_int(GL_TEXTURE_BINDING_2D_ARRAY)==0&&get_int(GL_TEXTURE_BINDING_2D)==0"
+    },
+    {
+      "id": 71,
+      "expression": "get_int(GL_ACTIVE_TEXTURE)==GL_TEXTURE0&&get_int(GL_DRAW_FRAMEBUFFER_BINDING)==0&&get_int(GL_READ_FRAMEBUFFER_BINDING)==0&&get_int(GL_VERTEX_ARRAY_BINDING)==0&&get_int(GL_CURRENT_PROGRAM)==0"
+    },
+    {
+      "id": 72,
+      "expression": "!glIsFramebuffer(fb[0])&&!glIsTexture(source)&&!glIsTexture(dest[0])&&!glIsTexture(dest[1])&&!glIsVertexArray(vao)&&!glIsProgram(program)&&!glIsShader(vert)&&!glIsShader(frag)&&!glIsSampler(samplers[0])&&!glIsSampler(samplers[1])"
+    },
+    {
+      "id": 73,
+      "expression": "eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE"
+    },
+    {
+      "id": 74,
+      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE"
+    },
+    {
+      "id": 75,
+      "expression": "eglDestroyContext(d,ctx)==EGL_TRUE"
+    },
+    {
+      "id": 76,
+      "expression": "eglDestroySurface(d,surface)==EGL_TRUE"
+    },
+    {
+      "id": 77,
+      "expression": "eglTerminate(d)==EGL_TRUE"
+    },
+    {
+      "id": 78,
+      "expression": "s.v[F_CALLER_RETAINED]"
+    },
+    {
+      "id": 79,
       "expression": "s.events==TRACE_SIZE"
     }
   ],
@@ -405,5 +453,21 @@
       2985439237,
       2229461979
     ]
+  ],
+  "priorCompoundCheck": 44,
+  "shaderInterfaceChecks": [
+    44,
+    45,
+    46,
+    47,
+    48,
+    49,
+    50,
+    51,
+    52,
+    53,
+    54,
+    55,
+    56
   ]
 }
