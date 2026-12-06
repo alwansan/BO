@@ -1,0 +1,11 @@
+# Batch 76 — independent translated ARM64 ES3 texture array diagnostic
+
+Batch 75 failed its initial layer1 exact readback (47653172910), archived on 9834ea63dd5a6163ded948bf04f89feb25847523. This separate synthetic package and workflow retain the same owned 8x8x2 RGBA8 array, upload, attachment, right-half clear, separate 2D sampler target and seven-read order. The original files and failure remain unchanged.
+
+Only byte equality assertions become bounded observations. GL/EGL errors, state, bindings, caller identity, signed ARM64-only package, actual x86_64 translation admission, framebuffer, shader, and cleanup checks remain strict. On a guard failure stop; no partial native counters or completion. On all seven completed reads record each 0..256 match count against all three independently defined palettes (layer0, original layer1, patched layer1), seven FNV-1a hashes, sentinel-165 byte counts, observed retention/patch differentials and three individual sampler/direct match counts. No raw bytes or GL names. The sentinel does not occur in the known palettes; it is only a bounded observation, not proof of an unwritten region.
+
+Order: direct initial layer0, initial layer1, patched layer1, retained layer0; sampler layer0, patched layer1, layer0 return. Initial layer1 is not sampled before patch, so this diagnostic alone cannot separate every initial upload/attachment/sampler hypothesis. No root cause inferred merely from counts or hashes. No feedback loop; same state guards and explicit eight-object/EGL retirement.
+
+Instrumentation code -1 / CI success means the diagnostic completed under all guards, NOT necessarily exact pixels. Separate batch76ExactPixelOraclePassed and batch76ExactTextureLayersVerified are true only for the independently computed complete exact matrix and original expected equality/differential/hash values. batch75AcceptanceRemainsFalse is always true. Strictly incomplete observations fail CI. Fixtures cover exact, layer0-like layer1, zeros, sentinel, malformed counts/trace/site and admission. No game/private inputs, native ARM64 Android, physical GPU, physical phone pair or gameplay claim. Artifact: only bounded aggregate. Temporary synthetic signing key discarded; no existing key used.
+
+Run only source-triggered workflow on qa/black-android-emulator. No unchanged Batch75 retry.
