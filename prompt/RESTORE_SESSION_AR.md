@@ -1,3 +1,13 @@
+## Chat Work68 — بقاء أسماء اللاعبين قرب الحافة العلوية، 2026-12-07
+
+على `45a0bbc22fe80e8f3f95a1722265931d82281cb0` CI 5/5: preflight47713092653/job146283094387 أكد HOST_QUEUED_OBJECTIVE_EXPIRY_TLS_PASS وOBJECTIVE_REAL_TLS_PASS scenarios=12؛ TLS47713092605 وAndroid platform47713092639 وAndroid source47713092589 وUDP47713092664 ناجحة. لا إعادة يدوية.
+
+فجوة ظهور مستقلة عن الإزاحة الأفقية السابقة: PrepareModNameQuad يرفض الاسم عند y+dy>1 حتى إذا كان anchor مرئياً. أبقينا رفض x/y خارج [-1,1] والعمق/الكاميرا/recent pose؛ نحسب bottom=min(y,1-dy) وtop=min(bottom+dy,1) بحيث يحافظ الاسم على الحجم والـUV والعمق والموضع الطبيعي فوق anchor حيث يتسع، ويتحرك للداخل عند الأعلى فقط. قد يغطي جزءاً من العلامة عند الحافة، قرار عرض mod وليس جسم/اسم أصلي أو مؤشر خارج الشاشة. لا تغيير body/ticket/texture lifetime/lease/AI/save/wire/READY/COMMIT.
+
+fixture staged bridge: anchor أعلى وداخل الحافة، زوايا يسار/وسط/يمين، مقارنة حجم وUV وعمق، رفض أعلى/أسفل الشاشة وبقاء أسفل الشاشة صالحاً عند الحد. MOD_NAME_VERTICAL_EDGE_FIT_PASS متوقعة. WARP fixture يضع اسم peer الأيمن عند x=.95,y=.95 والآخر عند الحافة الأفقية المعتادة، يفحص alpha عند الصف4 بدل28 وبقاء الصف القديم خالياً والرفض قبل/بعد upload عند الصف الجديد. MOD_NAME_VERTICAL_EDGE_FIT_WARP_PASS متوقعة، نفس 8 allocations/frees، إحداثيات pixel محسوبة لا مقاسة بعد. لا تغيير workflows؛ لم تُشغّل الاختبارات محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — صلاحية انتظار أجزاء الأهداف عند المضيف، 2026-12-07
 
 على `71fd1667797faba88d0913a38efde893c24abc8c` CI 5/5: preflight47712041311/job146279739334 أكد ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS؛ parallel47712041356 وAndroid source47712041337 وharness47712041367 وUDP47712041391 ناجحة. لا إعادة يدوية.

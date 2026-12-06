@@ -603,7 +603,38 @@ int main() {
     }
     body.x=0;body.y=-80;
     assert(!blackcoop::PrepareModNameQuad(s,camera,body,label,rejected));
-    std::cout<<"MOD_NAME_HORIZONTAL_EDGE_FIT_PASS on-screen full label, same size/UV/depth, offscreen and vertical overflow rejected; synthetic only\n";
+    std::cout<<"MOD_NAME_HORIZONTAL_EDGE_FIT_PASS on-screen full label, same size/UV/depth, offscreen anchors rejected; synthetic only\n";
+    // Same actual geometry helper: isolate vertical fitting with an
+    // otherwise unchanged on-screen projection, then combine both edges.
+    body.y=-185;body.x=0;
+    const float dy=middle.vertices[0].y-middle.vertices[2].y;
+    assert(dy>0.f&&dy<=.300001f);
+    for(float anchor:{1.f-dy*.5f,1.f}){
+      camera.projection[13]=anchor;
+      for(int x:{-100,0,100}){
+        body.x=x;
+        assert(blackcoop::PrepareModNameQuad(s,camera,body,label,edge));
+        assert(edge.vertices[0].y==1.f&&edge.vertices[2].y<=anchor);
+        assert(std::fabs((edge.vertices[0].y-edge.vertices[2].y)-dy)<1e-6f);
+        assert(std::fabs((edge.vertices[1].x-edge.vertices[0].x)-
+                         (middle.vertices[1].x-middle.vertices[0].x))<1e-6f);
+        for(size_t i=0;i<edge.vertices.size();++i){
+          assert(edge.vertices[i].x>=-1.f&&edge.vertices[i].x<=1.f&&
+                 edge.vertices[i].y>=-1.f&&edge.vertices[i].y<=1.f);
+          assert(edge.vertices[i].z==middle.vertices[i].z&&
+                 edge.vertices[i].u==middle.vertices[i].u&&edge.vertices[i].v==middle.vertices[i].v);
+        }
+      }
+    }
+    body.x=0;
+    for(float anchor:{-1.01f,1.01f}){
+      camera.projection[13]=anchor;
+      assert(!blackcoop::PrepareModNameQuad(s,camera,body,label,rejected));
+    }
+    camera.projection[13]=-1.f;
+    assert(blackcoop::PrepareModNameQuad(s,camera,body,label,edge));
+    assert(edge.vertices[2].y==-1.f);
+    std::cout<<"MOD_NAME_VERTICAL_EDGE_FIT_PASS top and corner fit at unchanged size/depth/UV, offscreen anchors rejected; synthetic only\n";
   }
   // Actual staged original bridge with in-frustum synthetic named body.
   // Existing body counts remain independent of the optional label queue.

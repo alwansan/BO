@@ -44,8 +44,8 @@ struct ModNameQuad {
 };
 // A detached NDC quad above the existing 1.7m mod marker. Fixed screen
 // readability, full rectangle inside viewport, same projected anchor depth.
-// Keep an on-screen anchor horizontally within its full label; never
-// turn an off-screen body into an edge indicator.
+// Keep an on-screen anchor within its full label, including near the top;
+// never turn an off-screen anchor into an edge indicator.
 // The caller must verify real camera/target, body/ticket and lease lifetime;
 // this helper is not a production renderer or a body visibility proof.
 inline bool PrepareModNameQuad(const gpu::State& target,
@@ -75,18 +75,21 @@ inline bool PrepareModNameQuad(const gpu::State& target,
                                     0.15*target.viewport.h/texture.height});
   const double dx=texture.width*scale/target.viewport.w;
   const double dy=2.0*texture.height*scale/target.viewport.h;
-  if(scale<=0||x< -1||x>1||y< -1||y+dy>1)return false;
+  if(scale<=0||x< -1||x>1||y< -1||y>1)return false;
   // Shift only as far as necessary for the complete name. The existing
-  // width cap guarantees dx<=0.4; the projected anchor stays in the quad.
-  // Keep vertical placement, depth, size and UVs unchanged.
+  // width/height caps guarantee dx<=0.4 and dy<=0.3. Prefer the ordinary
+  // above-anchor placement; near the top the anchor lies inside the quad.
+  // Depth, size and UVs stay unchanged, even at a fitted corner.
   const double center=std::clamp(x,-1.0+dx,1.0-dx);
+  const double bottom=std::min(y,1.0-dy);
+  const double top=std::min(bottom+dy,1.0);
   const auto v=[&](double px,double py,float u,float t){
     return ModNameVertex{float(px),float(py),float(z),0xffffffffu,u,t};
   };
   // Linear console textures use texel coordinates, not normalized UV.
   const float w=float(texture.width),h=float(texture.height);
-  const auto a=v(center-dx,y+dy,0,0),b=v(center+dx,y+dy,w,0),
-             c=v(center+dx,y,w,h),d=v(center-dx,y,0,h);
+  const auto a=v(center-dx,top,0,0),b=v(center+dx,top,w,0),
+             c=v(center+dx,bottom,w,h),d=v(center-dx,bottom,0,h);
   ModNameQuad q;
   q.vertices={a,b,c,a,c,d};q.state=base.state;
   auto& s=q.state;
