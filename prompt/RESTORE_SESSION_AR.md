@@ -1,3 +1,13 @@
+## Chat Work68 — منع إرسال READY غير المختارة بعد تقاعد مشهد الضيف، 2026-12-06
+
+على `e28de09ccf46b3b1c76aaf877c657e4a7dd8bfe8` CI 5/5: TLS47642873165/job146061022116 أثبت FIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS وFOUR_HUMAN_FIRST_STAGE_START_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47642873109 وAndroid source47642873096 وpreflight47642873162 وUDP47642873103 ناجحة. لا إعادة يدوية.
+
+فجوة دخول مستقلة: RoomTls.java:1097–1156 يدرج READY في عامل منفصل، ويفحص exact story قبل اختيارها؛ RoomSession.java:165–179,1350–1374 قد يلغي local source بينما تبقى PREPARE والغرفة صالحتين. discardPendingOriginalSource سابقاً يزيل pad/camera فقط؛ READY غير المختارة قد تصل بعد تقاعد المشهد فتؤهل barrier دون المشهد المحلي. لا عطل حي مقاس. تحت lifecycle نفسه تضبط الدالة exact flag readySourceRetired، وworker يفحصها بعد مطابقة التذكرة وقبل اختيار الإرسال، diagnostic ثابت خارج lock عند الإسقاط. لا مسح one-shot أو إعادة READY على نفس ticket، ولا سحب READY اختيرت أو وصلت سابقاً، لا رسالة إلغاء للمضيف أو تغيير قواعد READY/COMMIT في wire/server. PREPARE جديدة تصفر flag؛ يبقى host ينتظر في التذكرة القائمة التي لم تستلم READY، أو يلغيها طبيعيًا. لا socket IO على خيط اللعبة أو حيازة lock أثناء I/O.
+
+اختبار RoomFourHumanOriginalStageTlsTest بواقع TLS: hold محدود لعامل READY داخل diagnostic بعد أول إرسال فعلي، COMMIT ثم PREPARE ثانية وREADY في طابور العامل، تقاعد إيجابي أو حلقة محلية جديدة قبل اختيارها. diagnostic STORY_GUEST_RETIRED_READY_NOT_SELECTED يثبت الإسقاط، host mask=1 ونفس room/ticket بلا COMMIT؛ PREPARE ثالثة بنفس الغرفة تكمل READY الجديدة. GUEST_RETIRED_PENDING_READY_TLS_PASS لكل positiveUnload=true/false متوقعة. فحص staging للحارس وترتيب الإرسال. لم يشغل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — قبول START على مراجعة العضوية نفسها قبل الإرسال، 2026-12-06
 
 على `0ee0b0354c6f67b7c833670ef63e2a160987c18e` CI 3/3: preflight47641936538/job146058045725 نجح في 11 فحص تجهيز وGUEST_NPC_RECEIVE_BUDGET_JAVA_PASS؛ Android source47641936548 وUDP47641936613 ناجحة. Native marker مثبت على5427a604/job146055881227 بلا تغيير كود التشغيل في تصحيح preflight. لا إعادة يدوية.

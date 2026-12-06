@@ -881,6 +881,10 @@ public final class RoomTls {
         private volatile long lastWorldSnapshotAt;
         private int lastWorldSnapshotTick;
         private volatile boolean storyReadySent,storyCommitted;
+        // Guarded by lifecycle. A retired original local source cannot send
+        // a READY task that has not yet passed the worker's selection check.
+        // Do not reset the one-shot queue reservation or revoke a sent READY.
+        private boolean readySourceRetired;
         private volatile String failure="";
         private volatile java.util.function.Consumer<String> safeEventSink;
         public void setSafeEventSink(java.util.function.Consumer<String> sink){safeEventSink=sink;}
@@ -957,6 +961,7 @@ public final class RoomTls {
                     return false;
                 // Each queue has capacity one. poll distinguishes an actual
                 // removed publication from one already selected by the writer.
+                readySourceRetired=true;
                 inputDiscarded=inputFrames.poll()!=null;
                 cameraDiscarded=cameraFrames.poll()!=null;
             }
@@ -1137,12 +1142,20 @@ public final class RoomTls {
         private void sendReadyFromNetworkWorker(RoomStoryWire.Ticket expected,byte[] ready){
             // If the scene/roster was cancelled while waiting for the worker,
             // drop the stale ready before touching the socket.
+            final boolean retired;
             synchronized(lifecycle){
                 RoomWire.State state=view;
                 if(closed.get()||story==null||!story.same(expected)||
                    !storyReadySent||storyCommitted||state==null||
                    state.revision!=expected.rosterRevision)return;
+                retired=readySourceRetired;
             }
+            if(retired){
+                record("STORY_GUEST_RETIRED_READY_NOT_SELECTED");
+                return;
+            }
+            // Selection already happened under lifecycle. Do not hold it
+            // during socket I/O or claim that a concurrent unload retracts it.
             try{
                 synchronized(out){
                     if(closed.get())return;
@@ -1268,6 +1281,7 @@ public final class RoomTls {
                         synchronized(lifecycle){
                             if(!closed.get()){
                                 story=incoming;storyReadySent=false;storyCommitted=false;
+                                readySourceRetired=false;
                                 lastQueuedInputSequence=0;inputFrames.clear();firstHumanInputSent.set(false);
                                 lastQueuedEyeSequence=0;cameraFrames.clear();firstCameraEyeSent.set(false);
                                 worldSnapshot=null;lastWorldSnapshotTick=0;lastWorldSnapshotAt=0;

@@ -1,4 +1,26 @@
 {
+  "work68ChatRetiredPendingGuestReady": {
+    "date": "2026-12-06",
+    "base": "e28de09ccf46b3b1c76aaf877c657e4a7dd8bfe8",
+    "validation": {
+      "success": 5,
+      "tls": 47642873165,
+      "tlsJob": 146061022116,
+      "android": 47642873109,
+      "androidSource": 47642873096,
+      "preflight": 47642873162,
+      "udp": 47642873103,
+      "markers": [
+        "FIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS",
+        "FOUR_HUMAN_FIRST_STAGE_START_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Retire unselected READY tasks on exact locally retired guest source, independently of host PREPARE; preserve one-shot and previously selected/sent READY; fresh PREPARE resets flag; no wire or server changes.",
+    "test": "GUEST_RETIRED_PENDING_READY_TLS_PASS positiveUnload=true/false expected; real TLS with synthetic local scene and bounded existing first-send diagnostic hold; not locally run.",
+    "next": "Verify CI and both markers; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatFirstStageExactRosterAdmission": {
     "date": "2026-12-06",
     "base": "0ee0b0354c6f67b7c833670ef63e2a160987c18e",

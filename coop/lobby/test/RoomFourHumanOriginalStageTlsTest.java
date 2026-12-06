@@ -285,6 +285,84 @@ public final class RoomFourHumanOriginalStageTlsTest {
         }
         System.out.println("GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS two queued channels removed without unload, same room COMMIT retained, later ticket resumes; synthetic only");
     }
+    // Occupy the existing single READY worker only AFTER its first real
+    // send. The next READY remains queued until local source retirement.
+    // No mock socket, game-thread I/O or arbitrary sleep is needed.
+    private static void checkRetiredPendingReady(RoomSession.IdentitySource source,
+            InetAddress loop,boolean positiveUnload)throws Exception{
+        try(RoomSession host=RoomSession.create();RoomSession guest=RoomSession.create()){
+            host.startHost(source,loop,0,"Host","Pending READY");
+            until(()->host.snapshot().phase==RoomSession.Phase.HOSTING);
+            RoomSession.Status endpoint=host.snapshot();
+            guest.join("127.0.0.1:"+endpoint.port,endpoint.fingerprint,"Guest");
+            until(()->guest.snapshot().phase==RoomSession.Phase.JOINED&&
+                host.snapshot().roster.players.size()==2&&guest.snapshot().roster.players.size()==2);
+            ok(host.bindStoryGameThread()&&guest.bindStoryGameThread());
+            CountDownLatch held=new CountDownLatch(1),release=new CountDownLatch(1),
+                discarded=new CountDownLatch(1);
+            AtomicBoolean firstSent=new AtomicBoolean(),holdFailed=new AtomicBoolean();
+            java.util.concurrent.atomic.AtomicInteger sent=new java.util.concurrent.atomic.AtomicInteger();
+            guest.setReporter(code->{
+                if("STORY_GUEST_READY_SENT".equals(code)){
+                    sent.incrementAndGet();
+                    if(firstSent.compareAndSet(false,true)){
+                        held.countDown();
+                        try{if(!release.await(5,TimeUnit.SECONDS))holdFailed.set(true);}
+                        catch(InterruptedException e){Thread.currentThread().interrupt();holdFailed.set(true);}
+                    }
+                }else if("STORY_GUEST_RETIRED_READY_NOT_SELECTED".equals(code))discarded.countDown();
+            });
+            try{
+                ok(host.requestTwoPhoneFirstStageFromLobby());
+                RoomStoryWire.Ticket first=host.storyStatus().ticket;
+                until(()->first.same(guest.storyStatus().ticket));
+                ok(host.observeOriginalStageIdentityFromGameThread(10,0,1));
+                ok(guest.observeOriginalStageIdentityFromGameThread(20,0,1));
+                ok(host.attestOriginalRunningSceneFromGameThread(10,0,1,0,0,0,0,0)==1);
+                ok(attest(guest,20,2,first)==2);
+                ok(held.await(2,TimeUnit.SECONDS));
+                until(()->allCommitted(host,new RoomSession[]{guest}));
+                ok(host.cancelStoryFromGameThread());
+                until(()->guest.storyStatus().ticket==null);
+                ok(host.observeOriginalStageIdentityFromGameThread(11,1,2));
+                ok(host.prepareObservedHostStageFromGameThread());
+                RoomStoryWire.Ticket second=host.storyStatus().ticket;
+                until(()->second.same(guest.storyStatus().ticket));
+                ok(host.attestOriginalRunningSceneFromGameThread(11,1,2,0,0,0,0,0)==1);
+                ok(guest.observeOriginalStageIdentityFromGameThread(21,1,2));
+                ok(attest(guest,21,2,second)==2);
+                ok(host.storyStatus().readyMask==1&&sent.get()==1&&
+                   guest.storyStatus().guestLocalSourceConfirmed);
+                if(positiveUnload)ok(guest.retireOriginalSceneUnloadFromGameThread(21,1,2));
+                else ok(guest.observeOriginalStageIdentityFromGameThread(22,1,2));
+                ok(!guest.storyStatus().guestLocalSourceConfirmed&&
+                   second.same(guest.storyStatus().ticket));
+                release.countDown();
+                ok(discarded.await(2,TimeUnit.SECONDS)&&!holdFailed.get());
+                ok(sent.get()==1&&host.storyStatus().readyMask==1&&
+                   !host.storyStatus().committed&&second.same(host.storyStatus().ticket)&&
+                   host.snapshot().roster.players.size()==2&&
+                   guest.snapshot().phase==RoomSession.Phase.JOINED);
+                ok(host.cancelStoryFromGameThread());
+                until(()->guest.storyStatus().ticket==null);
+                ok(host.observeOriginalStageIdentityFromGameThread(12,2,3));
+                ok(host.prepareObservedHostStageFromGameThread());
+                RoomStoryWire.Ticket third=host.storyStatus().ticket;
+                ok(third.rosterRevision==first.rosterRevision&&
+                   Arrays.equals(third.session(),first.session()));
+                until(()->third.same(guest.storyStatus().ticket));
+                ok(host.attestOriginalRunningSceneFromGameThread(12,2,3,0,0,0,0,0)==1);
+                ok(guest.observeOriginalStageIdentityFromGameThread(23,2,3));
+                ok(attest(guest,23,2,third)==2);
+                until(()->allCommitted(host,new RoomSession[]{guest})&&sent.get()==2);
+            }finally{
+                release.countDown();
+                guest.setReporter(null);
+            }
+        }
+        System.out.println("GUEST_RETIRED_PENDING_READY_TLS_PASS positiveUnload="+positiveUnload+
+            " unselected READY discarded; same room waits; fresh ticket commits; synthetic only");
+    }
     public static void main(String[] args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
         byte[] fingerprint=TlsRoomTest.fingerprint(Paths.get(args[0]));
@@ -292,6 +370,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
         InetAddress loop=InetAddress.getByName("127.0.0.1");
         checkTransportOnlyInput(source,loop);
         checkNewEpisodeDiscardsPendingMotion(source,loop);
+        checkRetiredPendingReady(source,loop,true);
+        checkRetiredPendingReady(source,loop,false);
         try(RoomSession host=RoomSession.create();
             RoomSession second=RoomSession.create();
             RoomSession third=RoomSession.create();

@@ -382,6 +382,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('allOtherHumanBodiesFromGameThread(true)',staging)
             self.assertIn('presentation?v.presentationFlags():v.flags',staging)
             self.assertIn('RoomWire.storySlot(current,current.self)',tls)
+            retirement=tls.split('boolean discardPendingOriginalSource(',1)[1].split('boolean revokeOriginalObjectSource(',1)[0]
+            self.assertIn('synchronized(lifecycle){',retirement)
+            self.assertLess(retirement.index('!story.same(exact)'),retirement.index('readySourceRetired=true;'))
+            ready_worker=tls.split('private void sendReadyFromNetworkWorker(',1)[1].split('public boolean offerOriginalCameraEye(',1)[0]
+            self.assertIn('retired=readySourceRetired;',ready_worker)
+            self.assertLess(ready_worker.index('if(retired)'),ready_worker.index('synchronized(out)'))
+            self.assertIn('story=incoming;storyReadySent=false;storyCommitted=false;\n                                readySourceRetired=false;',tls)
             self.assertIn('host.prepareStoryForRoster(0,1,epoch,current.revision)',staging)
             roster_admission=tls.split('RoomStoryWire.Ticket prepareStoryForRoster(',1)[1].split('/** Stage unload',1)[0]
             self.assertIn('synchronized(lock){',roster_admission)
