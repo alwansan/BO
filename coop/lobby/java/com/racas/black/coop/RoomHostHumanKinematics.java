@@ -125,10 +125,11 @@ final class RoomHostHumanKinematics {
      * speed-limit in 3D; no teleport, engine actor or physics write.
      */
     boolean reconcileOriginalGuestFeet(RoomStoryWire.Ticket current,int slot,
-          RoomCameraEyeWire.Eye sample,long receivedAtNs){
+          RoomCameraEyeWire.Eye sample,long receivedAtNs,long nowNs){
         if(!sameOwner()||!seeded||!scope(current)||
            slot<2||slot>4||!ticket.includes(slot)||sample==null||
-           !sample.matches(ticket)||receivedAtNs<=0)return false;
+           !sample.matches(ticket)||
+           !RoomTls.cameraReceiptFresh(receivedAtNs,nowNs))return false;
         Slot p=slots[slot];
         if(p==null||sample.sequence<=p.lastSourceSeq||
            (p.lastSourceReceivedAtNs!=0&&receivedAtNs<=p.lastSourceReceivedAtNs))return false;

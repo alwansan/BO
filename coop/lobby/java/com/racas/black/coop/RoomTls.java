@@ -17,6 +17,12 @@ public final class RoomTls {
     private static final AtomicInteger THREAD_ID=new AtomicInteger();
     private static final SecureRandom RANDOM=new SecureRandom();
     static final long INPUT_FRESH_MS=250L;
+    // Host receipt domain; the selection and the eventual reconciliation
+    // must both honor the original camera sample's unchanged lifetime.
+    static boolean cameraReceiptFresh(long receivedAtNs,long atNs){
+        return receivedAtNs>0&&atNs>=receivedAtNs&&
+            atNs-receivedAtNs<=300000000L;
+    }
     // Same host monotonic millisecond domain as TrustedInput.receivedAtMs.
     // Only a bounded remaining duration crosses JNI, never an absolute
     // timestamp from a different language or a guest-supplied clock.
@@ -301,7 +307,7 @@ public final class RoomTls {
                     RoomCameraEyeWire.Eye eye=p.latestEye;
                     if(eye!=null&&!p.dead.get()&&eye.matches(story)&&
                        storySlots.containsKey(p.id)&&
-                       at>=p.latestEyeAtNs&&at-p.latestEyeAtNs<=300000000L)
+                       cameraReceiptFresh(p.latestEyeAtNs,at))
                         result.add(new TrustedEye(p.id,storySlots.get(p.id),eye,
                                                   p.latestEyeAtNs));
                 }

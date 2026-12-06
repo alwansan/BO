@@ -1,4 +1,24 @@
 {
+  "work68ChatGuestFeetUseAge": {
+    "date": "2026-12-07",
+    "base": "8dfdaeb1bfcc06f7f24c3e597e7d2a0b1376e48d",
+    "validation": {
+      "success": 5,
+      "tls": 47705949568,
+      "tlsJob": 146260409561,
+      "preflight": 47705949393,
+      "androidSource": 47705949410,
+      "androidPlatform": 47705949497,
+      "udp": 47705949605,
+      "markers": [
+        "HOST_NPC_QUEUE_EXPIRY_TLS_PASS"
+      ]
+    },
+    "change": "Recheck trusted camera receipt age at each host guest-feet reconciliation, share existing 300ms freshness predicate with TLS selection, do not mutate pose/heading/sequence on refusal; keep receipt-based step budget.",
+    "test": "HOST_GUEST_FEET_RECONCILE_USE_AGE_PASS expected: synthetic deterministic missing/future/expired receipt, inclusive boundary, unchanged preview/pose and replay watermark, per-slot independence and recovery. Staging checks. Not run locally.",
+    "next": "Verify CI and marker; no private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatNpcQueueExpiry": {
     "date": "2026-12-07",
     "base": "312a801c3ebe3095d45e179d300dfbdab5649d9e",

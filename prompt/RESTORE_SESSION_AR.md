@@ -1,3 +1,13 @@
+## Chat Work68 — صلاحية عينة أقدام الضيف عند استعمال المضيف، 2026-12-07
+
+على `8dfdaeb1bfcc06f7f24c3e597e7d2a0b1376e48d` CI 5/5: TLS47705949568/job146260409561 أكد HOST_NPC_QUEUE_EXPIRY_TLS_PASS؛ preflight47705949393 وAndroid source47705949410 وAndroid platform47705949497 وUDP47705949605 ناجحة. لا إعادة يدوية.
+
+فجوة حركة مستقلة عن زمن الاستلام بين العينات وعمر الإرسال: latestVerifiedCameraEyes في RoomTls يتحقق من عمر300ms مرة عند اختيار قائمة العينات؛ RoomSession يعالجها تباعًا خارج قفل TLS، وRoomHostHumanKinematics.reconcileOriginalGuestFeet لم يتحقق من العمر عند الاستعمال قبل تعديل الموضع/الاتجاه وsequence. أضف cameraReceiptFresh مشتركًا بين الاختيار والتسوية (receipt موجب، ليس مستقبليًا، <=300ms)، ومرر System.nanoTime مستقل لكل استعمال، احتفظ بزمن الاستلام الفعلي لحساب خطوة التسوية كما كانت. لا تغيير wire أو 300ms/سرعة التسوية/preview/READY/COMMIT/AI/save؛ لا ضمان عمر المصدر قبل استلام TLS ولا ذرية بعد الحارس. لا عطل حي مقاس.
+
+RoomHostHumanKinematicsTest: رفض future/zero/expired قبل أول مصدر، حفظ preview، قبول نفس sequence عند حد300ms، رفض عينة أحدث منتهية دون تغيير pose/heading/sequence، خانة أخرى مستقلة، recovery بخطوة24cm لفاصل20ms. HOST_GUEST_FEET_RECONCILE_USE_AGE_PASS متوقعة؛ staging يثبت تمرير زمن الاستعمال والحارس قبل mutation. الاختبار الاصطناعي يتعمد زمنًا متغيرًا للرفض/القبول وليس rollback في هاتف. لم يشغّل محليًا؛ لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة.
+
+---
+
 ## Chat Work68 — صلاحية طابور NPC قبل إرسال كل جزء، 2026-12-07
 
 على `312a801c3ebe3095d45e179d300dfbdab5649d9e` CI 4/4: preflight47704981497/job146257337399 أكد ORIGINAL_OBJECTIVE_FINAL_AUTHORITY_ORDER_PASS؛ parallel47704981535 وAndroid source47704981486 وUDP47704981498 ناجحة. لا إعادة يدوية.

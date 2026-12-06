@@ -528,7 +528,7 @@ public final class RoomSession implements AutoCloseable {
                         for(RoomTls.Server.TrustedEye eye:
                                 host.latestVerifiedCameraEyes()){
                             if(hostHumanPoses.reconcileOriginalGuestFeet(exact,
-                                    eye.playerSlot,eye.camera,eye.receivedAtNs)&&
+                                    eye.playerSlot,eye.camera,eye.receivedAtNs,System.nanoTime())&&
                                !remoteOriginalFeetLogged){
                                 remoteOriginalFeetLogged=true;
                                 event("ORIGINAL_HOST_GUEST_FEET_RECONCILED_VISUAL_VALUES_ONLY");
