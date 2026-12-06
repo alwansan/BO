@@ -1,4 +1,26 @@
 {
+  "work68ChatGuestLaterMissionReadyDisplayCompileFix": {
+    "date": "2026-12-06",
+    "base": "6a738ce9a07be8b06cb9a43111ad64e8559c3a14",
+    "validation": {
+      "success": 3,
+      "failed": 1,
+      "tls": 47658024017,
+      "tlsJob": 146108891713,
+      "preflight": 47658024115,
+      "udp": 47658024018,
+      "android": 47658024028,
+      "androidJob": 146108891812,
+      "markers": [
+        "GUEST_READY_DISPLAY_LIFECYCLE_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ],
+      "androidFailure": "javac PlatformInstrumentation.java:550 variable waiting is already defined in method onStart(); no instrumentation execution"
+    },
+    "change": "Rename only the new pending story ticket local and its references in Android test; existing roster variable waiting retained. Production and assertions unchanged.",
+    "next": "Verify corrected Android CI and GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS before further changes; no manual rerun of prior successful jobs.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestLaterMissionReadyDisplay": {
     "date": "2026-12-06",
     "base": "057b977d715ecbcd182ad7df336dda98af2ed0c3",

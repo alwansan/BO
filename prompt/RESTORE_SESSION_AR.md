@@ -1,3 +1,11 @@
+## Chat Work68 — تصحيح اسم متغير اختبار واجهة READY، 2026-12-06
+
+على `6a738ce9a07be8b06cb9a43111ad64e8559c3a14` CI 3/4: TLS47658024017/job146108891713 أثبت GUEST_READY_DISPLAY_LIFECYCLE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47658024115 وUDP47658024018 ناجحة. Android47658024028/job146108891812 فشل في javac: PlatformInstrumentation.java:550 variable waiting is already defined in method onStart()، تعريف roster سابق L354؛ لم يصل للاختبار التنفيذي. لا إعادة يدوية للفحوص المحسومة.
+
+التصحيح الوحيد: تغيير اسم متغير تذكرة المهمة الجديدة داخل الاختبار إلى pendingGuestReadyTicket مع مراجعه، وإبقاء waiting القديمة للشبكة وجميع شروط الاختبار والإنتاج كما هي. لا تغيير READY/COMMIT أو UI أو wire أو runner. لم يُجمع محليًا. تحقق من CI الجديد وGUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS قبل دفعة أخرى. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — فصل طلب متابعة المهمة عن انتظار READY المحلي، 2026-12-06
 
 على `057b977d715ecbcd182ad7df336dda98af2ed0c3` CI 4/4: preflight47656899386/job146105306795 أثبت ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS وORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS وORIGINAL_LAUNCH_STREAM_WITNESS_PASS؛ parallel47656899383 وAndroid source47656899387 وUDP47656899400 ناجحة. لا إعادة يدوية.

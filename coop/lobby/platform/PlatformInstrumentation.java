@@ -547,17 +547,17 @@ public final class PlatformInstrumentation extends Instrumentation {
                  // Guest READY admission must not invite a second local launch.
                  check(hosting.observeOriginalStageIdentityFromGameThread(12,2,1));
                  check(hosting.prepareObservedHostStageFromGameThread());
-                 RoomStoryWire.Ticket waiting=hosting.storyStatus().ticket;
-                 check(waiting!=null&&waiting.mission==2&&waiting.stage==1);
+                 RoomStoryWire.Ticket pendingGuestReadyTicket=hosting.storyStatus().ticket;
+                 check(pendingGuestReadyTicket!=null&&pendingGuestReadyTicket.mission==2&&pendingGuestReadyTicket.stage==1);
                  until=System.nanoTime()+7_000_000_000L;
-                 while(!waiting.same(joining.storyStatus().ticket)){
+                 while(!pendingGuestReadyTicket.same(joining.storyStatus().ticket)){
                      check(System.nanoTime()<until);Thread.sleep(20);
                  }
                  check(!joining.storyStatus().guestReadyQueued&&!joining.storyStatus().guestReadyRetired);
                  check(joining.observeOriginalStageIdentityFromGameThread(23,2,1));
                  check(joining.attestOriginalRunningSceneFromGameThread(23,2,1,
-                     waiting.sceneEpoch,(int)waiting.rosterRevision,
-                     (int)(waiting.token>>>32),(int)waiting.token,2)==2);
+                     pendingGuestReadyTicket.sceneEpoch,(int)pendingGuestReadyTicket.rosterRevision,
+                     (int)(pendingGuestReadyTicket.token>>>32),(int)pendingGuestReadyTicket.token,2)==2);
                  check(joining.storyStatus().guestReadyQueued&&!joining.storyStatus().guestReadyRetired);
                  check(!hosting.storyStatus().committed&&!joining.storyStatus().committed);
                  hintReady.set(false);
@@ -586,7 +586,7 @@ public final class PlatformInstrumentation extends Instrumentation {
                      check(RoomOverlay.isShowingForTest());
                      check(!RoomOverlay.continueLaterMissionForTest());
                  });
-                 check(waiting.same(joining.storyStatus().ticket)&&!joining.storyStatus().committed);
+                 check(pendingGuestReadyTicket.same(joining.storyStatus().ticket)&&!joining.storyStatus().committed);
                  check(hosting.cancelStoryFromGameThread());
                  until=System.nanoTime()+7_000_000_000L;
                  while(joining.storyStatus().ticket!=null){
