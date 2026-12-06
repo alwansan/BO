@@ -4,6 +4,7 @@
 // This NEVER reserves a slot, copies an NPC, moves actors, renders or READY.
 #pragma once
 #include "coop/room_original_bot_pool_contract.hpp"
+#include "coop/room_original_soldier_copy.hpp"
 #include "coop/room_world_tick.hpp"
 #include "kernel/memory.h"
 #include "kernel/kernel.h"
@@ -40,6 +41,8 @@ inline bool ReadOriginalBotPoolAvailability(
     const uint64_t stop=static_cast<uint64_t>(root)+kFirst+kStride*kCount;
     if(stop>0x100000000ull||
        !OriginalGuestSpanCommitted(root+kFirst,kStride*kCount))return false;
+    uint32_t freeBefore=0,freeAfter=0;
+    if(!ReadOriginalFreeSoldierMask(OriginalBotSlotRead,root,freeBefore))return false;
     std::array<OriginalBotPoolSlotEvidence,kCount> slots{};
     for(uint32_t i=0;i<kCount;i++){
         const uint32_t ch=root+kFirst+i*kStride;
@@ -63,7 +66,11 @@ inline bool ReadOriginalBotPoolAvailability(
     }
     // Do not report pointers or model names to network or Android logs.
     uint32_t stillRoot=0;
-    if(!OriginalBotSlotRead(kPoolGlobal,stillRoot)||stillRoot!=root)return false;
+    if(!OriginalBotSlotRead(kPoolGlobal,stillRoot)||stillRoot!=root||
+       !ReadOriginalFreeSoldierMask(OriginalBotSlotRead,root,freeAfter)||
+       freeAfter!=freeBefore||
+       !OriginalBotSlotRead(kPoolGlobal,stillRoot)||stillRoot!=root)return false;
+    MarkOriginalBotFreeSlots(slots,freeAfter);
     availability=CountOriginalBotLookSlots(slots);
     if(inspectedSlots)*inspectedSlots=slots;
     return true;
@@ -114,7 +121,12 @@ inline void ObserveOriginalHumanLookPlanHint(
     // If the original pool is temporarily unreadable, never pretend its
     // previous contents are safe or select an unvalidated slot.
     if(!ReadOriginalBotPoolAvailability(summary,&slots)){
-        planner.Reset();return;
+        planner.InvalidateUnavailable();
+        if(planner.Invalidated()&&!(emitted&(1u<<5u))){
+            emitted|=1u<<5u;
+            SendSafeWorldCodeToAndroid(75);
+        }
+        return;
     }
     const auto status=planner.Observe(episode,world,rosterMask,slots);
     int code=0;

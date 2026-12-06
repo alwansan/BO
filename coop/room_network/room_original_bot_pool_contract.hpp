@@ -12,7 +12,13 @@ namespace blackcoop {
 struct OriginalBotPoolSlotEvidence{
     bool model=false,controller=false;
     bool instanceValid=false,partABufferValid=false,partBBufferValid=false;
+    bool freeContainerMember=false; // independently observed native list membership
 };
+inline void MarkOriginalBotFreeSlots(
+ std::array<OriginalBotPoolSlotEvidence,32>& slots,uint32_t mask)noexcept{
+    for(size_t i=0;i<slots.size();++i)
+        slots[i].freeContainerMember=(mask&(uint32_t{1}<<i))!=0u;
+}
 struct OriginalBotPoolAvailability{
     uint8_t sourceLooks=0, emptyVisualSlots=0;
     // Appearance-only: model material/effects, engine scene ownership and
@@ -37,7 +43,7 @@ inline OriginalBotPoolAvailability CountOriginalBotLookSlots(
         // If the original game has given a character an NPC controller it
         // must never be borrowed even if its model field is zero.
         if(!s.model&&!s.controller&&s.instanceValid&&
-           s.partABufferValid&&s.partBBufferValid)
+           s.partABufferValid&&s.partBBufferValid&&s.freeContainerMember)
             ++counted.emptyVisualSlots;
     }
     return counted;
@@ -59,7 +65,7 @@ inline bool OriginalLookSource(const OriginalBotPoolSlotEvidence& s)noexcept{
 }
 inline bool OriginalLookEmpty(const OriginalBotPoolSlotEvidence& s)noexcept{
     return !s.model&&!s.controller&&s.instanceValid&&
-           s.partABufferValid&&s.partBBufferValid;
+           s.partABufferValid&&s.partBBufferValid&&s.freeContainerMember;
 }
 class OriginalHumanLookPlanner final{
     uint32_t originalEpisode_=0,world_=0;
@@ -118,6 +124,9 @@ public:
         proposal_=next;proposed_=true;
         return OriginalHumanLookPlanState::Proposed;
     }
+    // Unreadable membership cannot silently erase an earlier proposal
+    // and substitute different slots on the same observed scope.
+    void InvalidateUnavailable()noexcept{if(proposed_)invalidated_=true;}
     // Candidate slots are immutable for one original launch+roster; no
     // silent reassignment if original NPCs reclaim one of those slots.
     const OriginalHumanLookProposal& Candidate()const noexcept{return proposal_;}

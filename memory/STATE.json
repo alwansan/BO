@@ -1,4 +1,24 @@
 {
+  "work68ChatVisualFreeMembership": {
+    "date": "2026-12-06",
+    "base": "d6e4d9552b19480ae320745c8a865d4ed11a5c92",
+    "previousValidation": {
+      "all": "success",
+      "parallel": 47589519275,
+      "parallelJob": 145892328183,
+      "preflight": 47589519384,
+      "preflightJob": 145892328272,
+      "androidSource": 47589519367,
+      "udp": 47589519314,
+      "marker": "ORIGINAL_LOCAL_CONTROL_SHAPE_HINTS_PASS"
+    },
+    "finding": "Live read-only appearance capacity/proposal in room_original_bot_pool_witness.hpp:33-69,112-130 and contract:31-43,60-63 counted a visually blank record without independent sparse original free-container membership. The disconnected clone already uses OriginalFreeSoldierSlot; no new original allocator or renderer ABI evidence.",
+    "change": "Read-only mask using existing layout, unique pool entries and each member backlink, header recheck, equal free masks before/after visual survey and matching root. Qualify counts and proposals only with blank visual shape plus membership. Unavailable survey invalidates earlier proposal in same observed scope. No engine writes/clone activation; no allocation generation, atomicity or exclusive reservation proof.",
+    "test": "Existing bot-pool C++ test adds valid empty list, sparse three candidates with fourth visually blank nonmember, member removal, duplicate, wrong backlink, count mismatch, unreadable entry, header change, proposal invalidation on unavailable and new observed episode. Expected ORIGINAL_VISUAL_FREE_MEMBERSHIP_PASS. Not executed locally.",
+    "workflowAudit": "No workflows changed since 6e8f985; normal source/parallel/Android source/UDP expected. No private runtime or lab.",
+    "sharedGameplayVerified": false,
+    "next": "Verify CI and marker; no repetition of membership fixture. Original full-body lifetime, safe native setup and rendering remain missing; do not activate disconnected clone."
+  },
   "work68ChatControlShapeAliasCorrection": {
     "date": "2026-12-06",
     "base": "febbd80c4a20c502f7d5041c952ccb0eda267db1",

@@ -40,6 +40,34 @@ public:
  void Poison()noexcept{failed_=true;}
  bool Failed()const noexcept{return failed_;}
 };
+// Survey original free membership as one value mask. A valid empty
+// container differs from an unreadable one. No allocation ownership proof.
+template<class Read>bool ReadOriginalFreeSoldierMask(Read read,uint32_t root,uint32_t& out){
+ if(root<0x10000u||uint64_t(root)+0x8540u>0x100000000ull)return false;
+ const uint32_t container=root+0x79A0u;
+ uint32_t flags=0,capacity=0,count=0,table=0;
+ if(!read(container,flags)||flags!=0||!read(container+4,capacity)||capacity!=32||
+    !read(container+8,count)||count>32||!read(container+12,table)||
+    table<0x10000u||(table&3u)||uint64_t(table)+128u>0x100000000ull)return false;
+ uint32_t mask=0,seen=0;
+ OriginalSoldierSlotIdentity identity{root,0,0,0};
+ for(uint32_t i=0;i<32u;++i){
+  uint32_t item=0,member=0;
+  if(!read(table+i*4u,item))return false;
+  if(!item)continue;
+  identity.actor=item;
+  if(!identity.InPool(root)||!read(item+0x250u,member)||member!=container)return false;
+  const uint32_t bit=1u<<((item-root-0xA0u)/0x3C0u);
+  if(mask&bit)return false;
+  mask|=bit;++seen;
+ }
+ uint32_t value=0;
+ if(seen!=count||!read(container,value)||value!=flags||
+    !read(container+4,value)||value!=capacity||
+    !read(container+8,value)||value!=count||
+    !read(container+12,value)||value!=table)return false;
+ out=mask;return true;
+}
 // Validate actual sparse free-container membership immediately before clone.
 // Merely seeing model=brain=0 does not prove the slot is available.
 template<class Read>bool OriginalFreeSoldierSlot(Read read,uint32_t root,uint32_t actor){

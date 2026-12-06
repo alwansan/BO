@@ -1,3 +1,15 @@
+## Chat Work68 — عضوية خانات المظهر الحرة في الرصد الفعلي، 2026-12-06
+
+على `d6e4d9552b19480ae320745c8a865d4ed11a5c92` اكتملت CI 4/4: parallel47589519275/job145892328183 وpreflight47589519384/job145892328272 أثبتا حرفيًا ORIGINAL_LOCAL_CONTROL_SHAPE_HINTS_PASS؛ Android source47589519367 وUDP47589519314 ناجحة. لا إعادة لاختبار التحكم.
+
+فجوة مستقلة نحو هيئة الجسم: room_original_bot_pool_witness.hpp:33–69,112–130 وroom_original_bot_pool_contract.hpp:31–43,60–63 تحسب وتقترح خانة من شكل model/controller/buffers دون عضوية قائمة الخانات الحرة. المسار المفصول room_original_live_remote_bot.hpp يستخدم OriginalFreeSoldierSlot مسبقًا؛ لا إعادة تدقيق المخصص ولا تفعيل clone.
+
+أضيف مسح mask قراءة فقط من تخطيط القائمة الموجود في room_original_soldier_copy.hpp: تحقق header وcount/table، أعضاء متمايزون داخل pool وbacklink لكل عضو، إعادة فحص header، ثم قارن mask قبل/بعد قراءة صفوف المظهر وroot. عدّ/اقتراح الخانة يتطلب شكلًا فارغًا وعضوية مقبولة معًا؛ عند تعذر المسح لا تُصدر قدرة مؤكدة ولا يُمحى اقتراح سابق داخل النطاق المرصود لإعادة اختياره بصمت. لا إثبات atomicity أو allocation generation أو حجز فعلي؛ قد تقل أهلية العرض المصدرية، لا تغيير قوائم أو نماذج أو AI أو مسار العرض المفصول.
+
+اختبار C++ الحالي: قائمة فارغة صحيحة، ثلاث خانات sparse ورابعة تشبه الفارغة دون عضوية، فقد عضوية مع ثبات الشكل، duplicate/backlink/count/read/header drift، إبطال اقتراح بعد تعذر قراءة ثم حلقة جديدة. marker ORIGINAL_VISUAL_FREE_MEMBERSHIP_PASS متوقع؛ لم يُشغّل محليًا. تحديث فحص تجهيز الوصلة. لا تغيير مشغلات منذ 6e8f985؛ لا تشغيل خاص أو أصول/مفاتيح أو مختبر. قبول الهاتفين NOT_READY. التالي تحقق CI والعلامة، لا تكرر fixture ولا تفتح إنشاء الجسم دون دليل مستقل لعمره وعرضه.
+
+---
+
 ## Chat Work68 — تصحيح alias في اختبار رصد التحكم الأصلي، 2026-12-06
 
 على `febbd80c4a20c502f7d5041c952ccb0eda267db1` CI 3/5: Android source47588697947 وengine harness47588697920 وUDP47588698054 ناجحة. preflight47588697927/job145889727914 وparallel47588697957/job145889728416 فشلا في assertion السطر 32 من test_room_original_host_extra_actor_contract.cpp (read()==ControlPadShaped، exit134)؛ مسارا parallel الآخران ناجحان. لا عطل Android حي مثبت.
