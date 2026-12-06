@@ -414,6 +414,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('p.lastInputReceivedAtMs=receivedAtMs;',kinematics)
             self.assertIn('nowMs-p.lastInputReceivedAtMs<=RoomTls.INPUT_FRESH_MS',kinematics)
             self.assertIn('p.yaw,fresh?p.flags:0',kinematics)
+            self.assertIn('if(!p.sourceActive&&(nx< -MAX_CM||nx>MAX_CM||nz< -MAX_CM||nz>MAX_CM))',kinematics)
             self.assertIn('if(!p.sourceActive){p.x=(int)nx;p.z=(int)nz;p.yaw=input.yaw;}',kinematics)
             self.assertIn('p.yaw=sample.yawCentiDeg;',kinematics)
             self.assertNotIn('CallGuest(',kinematics)

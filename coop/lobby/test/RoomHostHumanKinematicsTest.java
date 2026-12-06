@@ -152,7 +152,52 @@ public final class RoomHostHumanKinematicsTest {
             ok(!a.recentOriginalPose);
         System.out.println("HOST_ORIGINAL_POSE_PUBLICATION_AGE_PASS: independent source availability, seed/held retained, no pad renewal, synthetic only");
     }
+    static void sourcePoseBoundaryControlsIndependent()throws Exception{
+        RoomStoryWire.Ticket t=ticket(1,1,15);
+        RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+        final int bound=RoomHostHumanKinematics.MAX_CM;
+        // All seed positions are valid. Slot 4 lies on +X and -Z bounds.
+        ok(host.observeHostSourceFeet(t,bound-225,0,-bound));
+        RoomWorldSnapshotWire.Avatar seed=find(host.remotePoses(t,100L),4);
+        ok(seed.xCm==bound&&seed.zCm== -bound&&!seed.recentOriginalPose);
+        // Without source ownership the predicted displacement WOULD apply.
+        // It must still fail closed at either bound.
+        ok(!host.acceptAuthenticated(t,4,input(t,1,1000,0,0,true,false),
+            100000000L,100L));
+        ok(!host.acceptAuthenticated(t,4,input(t,1,0,-1000,0,false,true),
+            110000000L,110L));
+        ok(find(host.remotePoses(t,110L),4).flags==0);
+        // Independent accepted original body position and heading.
+        ok(host.reconcileOriginalGuestFeet(t,4,new RoomCameraEyeWire.Eye(
+            t,1,0,0,0,bound,0,-bound,9000),120000000L));
+        ok(host.acceptAuthenticated(t,4,input(t,1,1000,0,0,true,false),
+            125000000L,125L));
+        RoomWorldSnapshotWire.Avatar active=find(host.remotePoses(t,125L),4);
+        ok(active.xCm==bound&&active.yCm==0&&active.zCm== -bound&&
+           active.yawCentiDeg==9000&&active.flags==1&&active.recentOriginalPose);
+        ok(!host.acceptAuthenticated(t,4,input(t,1,0,-1000,0,false,true),
+            130000000L,130L)); // duplicate still rejected
+        ok(find(host.remotePoses(t,130L),4).flags==1);
+        ok(host.acceptAuthenticated(t,4,input(t,2,0,-1000,0,false,true),
+            150000000L,150L));
+        ok(find(host.remotePoses(t,150L),4).flags==2);
+        ok(host.acceptAuthenticated(t,4,input(t,3,1000,-1000,-9000,false,false),
+            175000000L,175L));
+        active=find(host.remotePoses(t,175L),4);
+        ok(active.xCm==bound&&active.zCm== -bound&&active.yawCentiDeg==9000&&
+           active.flags==0);
+        // Other slot is still a preview, not permitted to cross its bound.
+        ok(!host.acceptAuthenticated(t,3,input(t,1,0,-1000,0,true,true),
+            175000000L,175L));
+        ok(find(host.remotePoses(t,175L),3).flags==0);
+        RoomStoryWire.Ticket next=ticket(2,2,15);
+        ok(host.observeHostSourceFeet(next,bound-225,0,-bound));
+        ok(!host.acceptAuthenticated(next,4,input(next,1,1000,0,0,true,false),
+            200000000L,200L));
+        System.out.println("HOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS: source-owned pose permits independent button intent/release, preview bounds and replay remain guarded; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
+        sourcePoseBoundaryControlsIndependent();
         originalPosePublicationAge();
         transientControlsExpire();
         sourceReceiptControlsReconciliation();

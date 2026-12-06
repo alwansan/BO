@@ -95,7 +95,11 @@ final class RoomHostHumanKinematics {
         if(vx>MAX_STEP_CM||vx< -MAX_STEP_CM||vz>MAX_STEP_CM||vz< -MAX_STEP_CM)
             return false;
         long nx=(long)p.x+vx,nz=(long)p.z+vz;
-        if(nx< -MAX_CM||nx>MAX_CM||nz< -MAX_CM||nz>MAX_CM)return false;
+        // These bounds apply only to the speculative preview displacement.
+        // After a source pose owns the position, an unused outward pad step
+        // must not suppress independent button intent or its release.
+        if(!p.sourceActive&&(nx< -MAX_CM||nx>MAX_CM||nz< -MAX_CM||nz>MAX_CM))
+            return false;
         // Once an original pose has arrived, the sampled position AND
         // forward heading remain authoritative for visual values. Pad
         // intent (even a newer sequence or missing-yaw neutral fallback)

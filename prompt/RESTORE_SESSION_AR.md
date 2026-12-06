@@ -1,3 +1,13 @@
+## Chat Work68 — استقلال أزرار العرض عن حدود حركة preview غير المطبقة، 2026-12-06
+
+على `4ea804fdab008d42c090efd7a3a01b6783cf1e00` CI 5/5: TLS47643774631/job146063893440 أثبت GUEST_RETIRED_PENDING_READY_TLS_PASS positiveUnload=true/false وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47643774686 وAndroid source47643774646 وpreflight47643774601 وUDP47643774563 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة محدودة: RoomHostHumanKinematics.java:63–80 يحسب خطوة pad افتراضية ويرفض كامل العينة إن تجاوز nx/nz حد الإحداثيات، حتى بعد sourceActive حيث لا يطبق تلك الخطوة أصلاً. بذلك يمكن أن تضيع نية زر أو تحريره في قيمة العرض عند حدود صالحة. لا عطل حي مقاس، وهذه الحدود عددية وليست إثبات حدود خريطة BLACK. أُبقي فحص nx/nz نفسه قبل أول مصدر فقط (حين يطبق preview)، بينما بعد ملكية مصدر الأقدام/الاتجاه لا تمنع خطوة غير مطبقة تحديث flags/sequence/receive age. لا تغيير معدل الحركة أو reconciliation أو TTL أو roster/ticket/wire/READY/COMMIT؛ لا تحكم سلاح أو قفز فعلي أو engine writes.
+
+اختبار deterministic في RoomHostHumanKinematicsTest: slot4 عند +X/-Z مع seed صالح، رفض اتجاهي preview الخارجين، ثم مصدر feet/yaw مطابق، قبول fire ثم jump ثم release مع نفس الموضع والاتجاه، duplicate مرفوض، slot3 غير مؤهل للمصدر يحافظ على رفض الحد، وتذكرة جديدة تعيد preview. HOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS متوقعة. فحص staging يتطلب الحارس الجديد مع الحفاظ على شرط تحديث الموضع. لم يشغل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — منع إرسال READY غير المختارة بعد تقاعد مشهد الضيف، 2026-12-06
 
 على `e28de09ccf46b3b1c76aaf877c657e4a7dd8bfe8` CI 5/5: TLS47642873165/job146061022116 أثبت FIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS وFOUR_HUMAN_FIRST_STAGE_START_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47642873109 وAndroid source47642873096 وpreflight47642873162 وUDP47642873103 ناجحة. لا إعادة يدوية.

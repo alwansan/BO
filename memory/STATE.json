@@ -1,4 +1,26 @@
 {
+  "work68ChatSourcePoseBoundaryControls": {
+    "date": "2026-12-06",
+    "base": "4ea804fdab008d42c090efd7a3a01b6783cf1e00",
+    "validation": {
+      "success": 5,
+      "tls": 47643774631,
+      "tlsJob": 146063893440,
+      "android": 47643774686,
+      "androidSource": 47643774646,
+      "preflight": 47643774601,
+      "udp": 47643774563,
+      "markers": [
+        "GUEST_RETIRED_PENDING_READY_TLS_PASS positiveUnload=true",
+        "GUEST_RETIRED_PENDING_READY_TLS_PASS positiveUnload=false",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Apply speculative preview displacement bounds only before source pose ownership; after accepted source pose unused displacement cannot suppress visual button intent/release. Retain bounds, scope, motion, sequence and freshness.",
+    "test": "HOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS expected; deterministic +X/-Z preview rejection and source-owned intent/release, duplicate and new ticket checks; not locally run.",
+    "next": "Verify CI and marker; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatRetiredPendingGuestReady": {
     "date": "2026-12-06",
     "base": "e28de09ccf46b3b1c76aaf877c657e4a7dd8bfe8",
