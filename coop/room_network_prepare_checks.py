@@ -461,6 +461,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             motion_worker=tls.split('private void writeInputs()',1)[1].split('public String failure()',1)[0]
             self.assertLess(motion_worker.index('selector.next('),motion_worker.index('motionFrameCurrentForWrite(packet)'))
             self.assertLess(motion_worker.index('motionFrameCurrentForWrite(packet)'),motion_worker.index('synchronized(out)'))
+            self.assertLess(motion_worker.index('synchronized(out)'),motion_worker.index('expired=!queued.freshAt(System.nanoTime());'))
+            self.assertLess(motion_worker.index('expired=!queued.freshAt(System.nanoTime());'),motion_worker.index('if(!expired)RoomWire.write(out,frame);'))
+            self.assertIn('cameraFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),true))',tls)
+            self.assertIn('inputFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),false))',tls)
             camera_offer=tls.split('boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,',1)[1].split('/** Only the RoomSession',1)[0]
             input_offer=tls.split('boolean offerHumanInput(RoomStoryWire.Ticket expected,',1)[1].split('boolean motionFrameCurrentForWrite(',1)[0]
             for motion_offer in (camera_offer,input_offer):

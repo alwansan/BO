@@ -1,3 +1,13 @@
+## Chat Work68 — منع تجديد عمر حركة الضيف المنتظرة عند الإرسال، 2026-12-06
+
+على `1f14bbe6bda9dc4eba1284dd656db8cc09473dbd` CI 5/5: TLS47688333651/job146204882850 أثبت ORIGINAL_OBJECTIVE_LOCAL_SOURCE_SCOPE_TLS_PASS وOBJECTIVE_SESSION_REAL_TLS_PASS (9 cases)؛ preflight47688333614 وAndroid source47688333638 وAndroid platform47688333637 وUDP47688333645 ناجحة. لا إعادة يدوية.
+
+فجوة حركة مستقلة عن تقاعد التذكرة وأولوية القنوات: RoomTls.java:1313–1380 يخزن bytes دون توقيت محلي، وقد ينتظر writer أو قفل out فيرسل حركة أو أقدام قديمة يبدأ المضيف عمر استقبالها من جديد. لا عطل حي مقاس. اربط timestamp لكل entry عند العرض؛ افحص بعد امتلاك out وقبل write، حد انتظار محلي 250ms للتحكم و300ms للكاميرا/الأقدام، عمر سالب مرفوض. same latest-only/fairness/sequence؛ لا إعادة إرسال أو تجديد sequence أو neutral مصطنعة أو تغيير wire/host receive TTL/READY/COMMIT/AI/save. لا ضمان لعمر المصدر قبل enqueue أو بعد بدء socket write. سجل ثابت مرة واحدة لكل قناة لكل اتصال.
+
+اختبار RoomHumanInputTlsTest الحالي يثبت الحدود والrollback، TLS حقيقي مع تعليق writer الاصطناعي بعد أول إرسال، عرض input2 وeye1، انتظار أكثر من300ms ثم رفضهما دون قطع الغرفة ورفض إعادة sequence، input3 وeye2 تصلان على نفس COMMIT. GUEST_QUEUED_MOTION_EXPIRY_TLS_PASS متوقعة؛ staging يثبت الفحص داخل out قبل write. لم يُشغّل محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — نطاق مصدر تقدم الأهداف عند النشر والاستهلاك، 2026-12-06
 
 على `dc722f5bcdea0e3ef4f3cd559ba240fd2b399ded` CI 5/5: TLS47687387236/job146201892879 أثبت حرفيًا ORIGINAL_GUEST_OBJECT_SOURCE_AGE_FIFO_TLS_PASS وOBJECT_EVENT_FRESH_TICKET_PASS وOBJECT_EVENT_REAL_TLS_PASS؛ preflight47687387234 وAndroid source47687387179 وAndroid platform47687387151 وUDP47687387198 ناجحة. لا إعادة يدوية.

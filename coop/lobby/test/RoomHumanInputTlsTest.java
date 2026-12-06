@@ -51,8 +51,79 @@ public final class RoomHumanInputTlsTest {
         ok(selector.next(camera,input)==null);
         System.out.println("GUEST_MOTION_SELECTION_FAIRNESS_PASS continuously pending channels alternate, single channel progresses, bounded latest slots");
     }
+    private static void checkQueueAge(){
+        byte[] frame={1};
+        long t=TimeUnit.SECONDS.toNanos(1);
+        RoomTls.QueuedGuestMotion pad=new RoomTls.QueuedGuestMotion(frame,t,false);
+        RoomTls.QueuedGuestMotion eye=new RoomTls.QueuedGuestMotion(frame,t,true);
+        ok(!pad.freshAt(t-1)&&!eye.freshAt(t-1));
+        ok(pad.freshAt(t+TimeUnit.MILLISECONDS.toNanos(250)));
+        ok(!pad.freshAt(t+TimeUnit.MILLISECONDS.toNanos(250)+1));
+        ok(eye.freshAt(t+TimeUnit.MILLISECONDS.toNanos(300)));
+        ok(!eye.freshAt(t+TimeUnit.MILLISECONDS.toNanos(300)+1));
+    }
+    // Hold the actual writer after a genuine first send. Both ordinary
+    // latest-only slots must expire before reaching the host; no replacement
+    // offer until the two expiry notifications prove selection took place.
+    private static void checkExpiredQueuedMotion(SSLContext hostContext,
+            SSLContext guestContext,InetAddress addr)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,addr,0,"Host","Queued motion");
+            RoomTls.Client guest=RoomTls.Client.connect(guestContext,addr,host.port(),"Guest")){
+            until(()->host.snapshot().players.size()==2&&guest.snapshot().players.size()==2);
+            RoomStoryWire.Ticket ticket=host.prepareStory(0,0,1);
+            until(()->ticket.same(guest.storyTicket()));
+            ok(!host.hostSceneLoaded(0,0,1));
+            ok(guest.acknowledgeSceneLoaded(0,0,1));
+            until(()->host.storyCommitted()&&guest.storyCommitted());
+            java.util.concurrent.CountDownLatch held=new java.util.concurrent.CountDownLatch(1),
+                release=new java.util.concurrent.CountDownLatch(1),
+                expired=new java.util.concurrent.CountDownLatch(2);
+            java.util.concurrent.atomic.AtomicBoolean holdFailed=new java.util.concurrent.atomic.AtomicBoolean();
+            guest.setSafeEventSink(code->{
+                if("HUMAN_INPUT_TLS_FIRST_SENT".equals(code)){
+                    held.countDown();
+                    try{if(!release.await(5,TimeUnit.SECONDS))holdFailed.set(true);}
+                    catch(InterruptedException e){Thread.currentThread().interrupt();holdFailed.set(true);}
+                }else if("GUEST_QUEUED_INPUT_EXPIRED".equals(code)||
+                         "GUEST_QUEUED_CAMERA_EXPIRED".equals(code))expired.countDown();
+            });
+            try{
+                ok(guest.offerHumanInput(1,0,0,0,false,false));
+                ok(held.await(2,TimeUnit.SECONDS));
+                ok(guest.offerHumanInput(2,1000,0,0,true,false));
+                ok(guest.offerOriginalCameraEye(1,100,200,300,10,20,30,0));
+                // Intentionally age both accepted queue entries beyond the
+                // larger sender limit, while the writer cannot select them.
+                Thread.sleep(350);
+                release.countDown();
+                ok(expired.await(2,TimeUnit.SECONDS)&&!holdFailed.get());
+                ok(host.storyCommitted()&&guest.storyCommitted()&&ticket.same(guest.storyTicket()));
+                for(RoomTls.Server.TrustedInput input:host.drainLatestTrustedInputs())
+                    ok(input.value.sequence!=2);
+                ok(host.latestVerifiedCameraEyes().isEmpty());
+                ok(!guest.offerHumanInput(2,0,0,0,false,false));
+                ok(!guest.offerOriginalCameraEye(1,100,200,300,10,20,30,0));
+                ok(guest.offerHumanInput(3,0,0,0,false,false));
+                ok(guest.offerOriginalCameraEye(2,110,210,310,11,21,31,0));
+                final boolean[] seen={false,false};
+                until(()->{
+                    for(RoomTls.Server.TrustedInput input:host.drainLatestTrustedInputs()){
+                        ok(input.value.sequence!=2);
+                        if(input.value.sequence==3)seen[0]=true;
+                    }
+                    for(RoomTls.Server.TrustedEye eye:host.latestVerifiedCameraEyes()){
+                        ok(eye.camera.sequence!=1);
+                        if(eye.camera.sequence==2)seen[1]=true;
+                    }
+                    return seen[0]&&seen[1];
+                });
+            }finally{release.countDown();guest.setSafeEventSink(null);}
+        }
+        System.out.println("GUEST_QUEUED_MOTION_EXPIRY_TLS_PASS expired input and feet not sent; newer sequences progress on same COMMIT; synthetic source only");
+    }
     public static void main(String[]args)throws Exception{
         checkMotionSelector();
+        checkQueueAge();
         ok(RoomTls.remainingInputFreshMs(1000,1000)==250);
         ok(RoomTls.remainingInputFreshMs(1000,1245)==5);
         ok(RoomTls.remainingInputFreshMs(1000,1250)==0);
@@ -62,6 +133,7 @@ public final class RoomHumanInputTlsTest {
         SSLContext hostContext=TlsRoomTest.host(Paths.get(args[0]));
         SSLContext guestContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(Paths.get(args[0])));
         InetAddress addr=InetAddress.getByName("127.0.0.1");
+        checkExpiredQueuedMotion(hostContext,guestContext,addr);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,addr,0,"Host","Same story");
             RoomTls.Client guest2=RoomTls.Client.connect(guestContext,addr,host.port(),"Two");
             RoomTls.Client guest3=RoomTls.Client.connect(guestContext,addr,host.port(),"Three");

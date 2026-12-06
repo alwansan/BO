@@ -889,16 +889,32 @@ public final class RoomTls {
             ticker.shutdownNow();workers.shutdownNow();acceptor.interrupt();
         }
     }
+    // A local publication carries its own enqueue timestamp with its bytes.
+    // Never let selection, replacement, or waiting for the socket output
+    // monitor renew its age. These are sender-queue limits, not a remote
+    // source clock or a new wire field.
+    static final class QueuedGuestMotion {
+        final byte[] frame;
+        private final long queuedAtNs,ttlNs;
+        QueuedGuestMotion(byte[] frame,long queuedAtNs,boolean camera){
+            this.frame=frame;this.queuedAtNs=queuedAtNs;
+            ttlNs=TimeUnit.MILLISECONDS.toNanos(camera?300L:INPUT_FRESH_MS);
+        }
+        boolean freshAt(long nowNs){
+            long age=nowNs-queuedAtNs;
+            return age>=0&&age<=ttlNs;
+        }
+    }
     /** One writer owns this selection preference. Queues remain independent
      * newest-only slots. Prefer the other channel after every selection, so
      * a persistently pending camera cannot indefinitely precede input (or
      * vice versa). This bounds selection order, not blocked TLS write time. */
     static final class GuestMotionSelector {
         private boolean preferCamera=true;
-        byte[] next(ArrayBlockingQueue<byte[]> camera,ArrayBlockingQueue<byte[]> input)
+        <T> T next(ArrayBlockingQueue<T> camera,ArrayBlockingQueue<T> input)
                 throws InterruptedException {
             final boolean cameraFirst=preferCamera;
-            byte[] frame=(cameraFirst?camera:input).poll();
+            T frame=(cameraFirst?camera:input).poll();
             if(frame!=null){preferCamera=!cameraFirst;return frame;}
             frame=(cameraFirst?input:camera).poll();
             if(frame!=null){preferCamera=cameraFirst;return frame;}
@@ -918,8 +934,10 @@ public final class RoomTls {
         // READY is a single, bounded, fail-closed task: no per-frame queueing.
         // Heartbeat uses its existing dedicated background scheduler.
         // Conflated newest-input queue, one dedicated TLS output worker.
-        private final ArrayBlockingQueue<byte[]> inputFrames=new ArrayBlockingQueue<>(1);
-        private final ArrayBlockingQueue<byte[]> cameraFrames=new ArrayBlockingQueue<>(1);
+        private final ArrayBlockingQueue<QueuedGuestMotion> inputFrames=new ArrayBlockingQueue<>(1);
+        private final ArrayBlockingQueue<QueuedGuestMotion> cameraFrames=new ArrayBlockingQueue<>(1);
+        // Coarse expiry diagnostics, once per channel for this connection.
+        private boolean reportedExpiredInput,reportedExpiredCamera;
         private final Thread inputWriter;
         private int lastQueuedInputSequence;
         private int lastQueuedEyeSequence;
@@ -1323,7 +1341,7 @@ public final class RoomTls {
                 byte[] frame=RoomCameraEyeWire.encode(ticket,sequence,x,y,z,bx,by,bz,yaw);
                 lastQueuedEyeSequence=sequence;
                 cameraFrames.clear();
-                return cameraFrames.offer(frame);
+                return cameraFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),true));
             }
         }
         /** Only the RoomSession verified game-thread adapter should call. */
@@ -1344,7 +1362,7 @@ public final class RoomTls {
                  byte[] frame=RoomHumanInputWire.encode(ticket,seq,x,y,yaw,lookX,lookY,fire,jump);
                 lastQueuedInputSequence=seq;
                 inputFrames.clear();
-                return inputFrames.offer(frame);
+                return inputFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),false));
             }
         }
         // Queue removal is not authorization. The original source can
@@ -1365,16 +1383,31 @@ public final class RoomTls {
             GuestMotionSelector selector=new GuestMotionSelector();
             try{
                 while(!closed.get()){
-                    byte[] frame=selector.next(cameraFrames,inputFrames);
-                    if(frame==null)continue;
+                    QueuedGuestMotion queued=selector.next(cameraFrames,inputFrames);
+                    if(queued==null)continue;
+                    byte[] frame=queued.frame;
                     RoomWire.Packet packet=RoomWire.decode(frame);
                     boolean camera=packet.type==RoomWire.HUMAN_CAMERA_EYE;
                     if(!motionFrameCurrentForWrite(packet))continue;
                     // Authorization has happened under lifecycle. Do not hold
                     // that monitor during I/O or claim a later unload retracts it.
+                    final boolean expired;
                     synchronized(out){
                         if(closed.get())return;
-                        RoomWire.write(out,frame);
+                        // This check includes time waiting for heartbeat/READY
+                        // output ownership. No lifecycle lock across socket IO.
+                        expired=!queued.freshAt(System.nanoTime());
+                        if(!expired)RoomWire.write(out,frame);
+                    }
+                    if(expired){
+                        if(camera&&!reportedExpiredCamera){
+                            reportedExpiredCamera=true;
+                            record("GUEST_QUEUED_CAMERA_EXPIRED");
+                        }else if(!camera&&!reportedExpiredInput){
+                            reportedExpiredInput=true;
+                            record("GUEST_QUEUED_INPUT_EXPIRED");
+                        }
+                        continue;
                     }
                     if(camera){
                         if(firstCameraEyeSent.compareAndSet(false,true))

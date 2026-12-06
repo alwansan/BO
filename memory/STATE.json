@@ -1,4 +1,25 @@
 {
+  "work68ChatGuestQueuedMotionExpiry": {
+    "date": "2026-12-06",
+    "base": "1f14bbe6bda9dc4eba1284dd656db8cc09473dbd",
+    "validation": {
+      "success": 5,
+      "tls": 47688333651,
+      "tlsJob": 146204882850,
+      "preflight": 47688333614,
+      "androidSource": 47688333638,
+      "androidPlatform": 47688333637,
+      "udp": 47688333645,
+      "markers": [
+        "ORIGINAL_OBJECTIVE_LOCAL_SOURCE_SCOPE_TLS_PASS",
+        "OBJECTIVE_SESSION_REAL_TLS_PASS"
+      ]
+    },
+    "change": "Guest TLS motion queue holds immutable local enqueue time with each frame. Keep one latest-only slot per channel and generic selector fairness; reject negative age or more than 250ms input / 300ms camera enqueue age at the existing output monitor immediately before write. Expired sequence remains consumed at sender; no wire or host clock changes, no retransmission, neutral synthesis, READY/COMMIT or engine changes. At most one coarse expiry code per channel per connection. Cannot bound socket write time after last check or end-to-end source age.",
+    "test": "GUEST_QUEUED_MOTION_EXPIRY_TLS_PASS expected in existing RoomHumanInputTlsTest. Deterministic inclusive deadlines and rollback; real TLS writer held after first genuine send, both queued frames age past 300ms, wait for expiry diagnostics, reject duplicate sequence and verify newer motion on same COMMIT. Staging verifies final check after output lock before write. Not run locally; synthetic source only.",
+    "next": "Verify ordinary CI and marker, then independent product gap. No private path/assets/keys or emulator branch. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatObjectiveLocalSourceScope": {
     "date": "2026-12-06",
     "base": "dc722f5bcdea0e3ef4f3cd559ba240fd2b399ded",
