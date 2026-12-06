@@ -3,16 +3,25 @@ package com.racas.black.coop;
 
 import java.util.Arrays;
 import java.util.function.Function;
+import java.util.function.LongSupplier;
 
 /** CPU-only cache. The current frame must come from the active RoomSession,
  * never the caller or wire. One finite worker, no queued tasks or disk I/O. */
 final class RoomNameMaskCache {
     private static final int MAX_MASK=4+768*64;
+    // One additional demand-driven attempt per exact cache entry. Invalid
+    // or persistently unavailable glyphs must not start a worker each frame.
+    private static final long RETRY_NS=1_000_000_000L;
+    private static final int MAX_ATTEMPTS=2;
     private final Function<byte[],byte[]> raster;
+    private final LongSupplier clock;
     private final Entry[] entries=new Entry[4];
     private int[] scope;
     private boolean busy;
-    RoomNameMaskCache(Function<byte[],byte[]> raster){this.raster=raster;}
+    RoomNameMaskCache(Function<byte[],byte[]> raster){this(raster,System::nanoTime);}
+    RoomNameMaskCache(Function<byte[],byte[]> raster,LongSupplier clock){
+        this.raster=raster;this.clock=clock;
+    }
     private static final class Key {
         final int[] scope;
         final byte[] name;
@@ -24,6 +33,8 @@ final class RoomNameMaskCache {
     private static final class Entry {
         final Key key;
         byte[] mask;
+        int attempts;
+        long failedAtNs;
         Entry(Key key){this.key=key;}
     }
     private static Key key(int[] f,int peer){
@@ -74,12 +85,24 @@ final class RoomNameMaskCache {
         }
         int at=peer-1;
         Entry prior=entries[at];
-        if(prior!=null&&prior.key.same(live))
-            return prior.mask==null?new byte[0]:prior.mask.clone();
-        entries[at]=null;
-        if(busy)return new byte[0];
-        Entry entry=new Entry(live);
-        entries[at]=entry;
+        final Entry entry;
+        if(prior!=null&&prior.key.same(live)){
+            if(prior.mask==null)return new byte[0]; // in flight
+            if(prior.mask.length!=0)return prior.mask.clone();
+            long elapsed=clock.getAsLong()-prior.failedAtNs;
+            if(busy||prior.attempts>=MAX_ATTEMPTS||elapsed<RETRY_NS)
+                return new byte[0];
+            // Same current authorized peer/name: retry without resetting
+            // the per-entry attempt count. No timer or extra queued work.
+            entry=prior;
+        }else{
+            entries[at]=null;
+            if(busy)return new byte[0];
+            entry=new Entry(live);
+            entries[at]=entry;
+        }
+        entry.mask=null;
+        entry.attempts++;
         busy=true;
         try{
             Thread worker=new Thread(()->{
@@ -91,7 +114,10 @@ final class RoomNameMaskCache {
                     // Optional label failure cannot modify the body feed.
                 }finally{
                     synchronized(RoomNameMaskCache.this){
-                        if(entries[at]==entry)entry.mask=result==null?new byte[0]:result;
+                        if(entries[at]==entry){
+                            entry.mask=result==null?new byte[0]:result;
+                            if(entry.mask.length==0)entry.failedAtNs=clock.getAsLong();
+                        }
                         busy=false;
                     }
                 }
@@ -99,7 +125,9 @@ final class RoomNameMaskCache {
             worker.setDaemon(true);
             worker.start();
         }catch(RuntimeException unavailable){
-            entry.mask=new byte[0];busy=false;
+            entry.mask=new byte[0];
+            entry.failedAtNs=clock.getAsLong();
+            busy=false;
         }
         return new byte[0];
     }

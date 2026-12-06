@@ -254,12 +254,62 @@ public final class PlatformInstrumentation extends Instrumentation {
         check(calls.get()==3);
         cache.clear();
     }
+    private static void verifyNameMaskRecovery()throws Exception{
+        Thread caller=Thread.currentThread();
+        int[] frame=nameFrame(3,13,1,"\u0639\u0644\u064a");
+        int[] retired=frame.clone();retired[21]=0;
+        byte[] expected=nameMask("\u0639\u0644\u064a");
+        for(boolean recovers:new boolean[]{true,false}){
+            java.util.concurrent.atomic.AtomicLong now=new java.util.concurrent.atomic.AtomicLong(100);
+            java.util.concurrent.atomic.AtomicInteger calls=new java.util.concurrent.atomic.AtomicInteger();
+            java.util.concurrent.atomic.AtomicInteger failures=new java.util.concurrent.atomic.AtomicInteger();
+            java.util.concurrent.CountDownLatch firstFailure=new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.CountDownLatch secondFailure=new java.util.concurrent.CountDownLatch(1);
+            RoomNameMaskCache cache=new RoomNameMaskCache(bytes->{
+                int attempt=calls.incrementAndGet();
+                if(recovers&&attempt==2)return RoomNameRaster.rasterize(bytes);
+                if(!recovers)throw new IllegalStateException("synthetic raster unavailable");
+                return new byte[0];
+            },()->{
+                // The production worker records the failed result under the
+                // cache monitor. This latch avoids sleep-based completion tests.
+                long sampled=now.get();
+                if(Thread.currentThread()!=caller){
+                    if(failures.incrementAndGet()==1)firstFailure.countDown();
+                    else secondFailure.countDown();
+                }
+                return sampled;
+            });
+            check(cache.poll(frame,frame,2).length==0);
+            check(firstFailure.await(2,java.util.concurrent.TimeUnit.SECONDS));
+            now.set(1_000_000_099L); // one ns before retry becomes eligible
+            for(int i=0;i<100;i++)check(cache.poll(frame,frame,2).length==0);
+            check(calls.get()==1);
+            now.set(99); // a rollback cannot renew the failed entry
+            check(cache.poll(frame,frame,2).length==0&&calls.get()==1);
+            now.set(1_000_000_100L);
+            check(cache.poll(frame,retired,2).length==0&&calls.get()==1);
+            check(cache.poll(frame,frame,2).length==0);
+            if(recovers){
+                check(java.util.Arrays.equals(awaitMask(cache,frame,frame),expected));
+                for(int i=0;i<100;i++)
+                    check(java.util.Arrays.equals(cache.poll(frame,frame,2),expected));
+            }else{
+                check(secondFailure.await(2,java.util.concurrent.TimeUnit.SECONDS));
+                now.set(5_000_000_100L);
+                for(int i=0;i<100;i++)check(cache.poll(frame,frame,2).length==0);
+            }
+            check(calls.get()==2);
+            cache.clear();
+        }
+    }
     @Override public void onCreate(Bundle arguments){super.onCreate(arguments);start();}
     @Override public void onStart(){
         Bundle result=new Bundle();
         try{
             verifyNameRaster();
             verifyNameCache();
+            verifyNameMaskRecovery();
             verifyAutomaticRoomLog();
             verifySafeRotatedRoomLogs();
             RoomIdentity first=RoomIdentity.load(),second=RoomIdentity.load();
@@ -795,7 +845,7 @@ public final class PlatformInstrumentation extends Instrumentation {
             while(Thread.getAllStackTraces().keySet().stream().anyMatch(t->t.isAlive()&&t.getName().startsWith("bo-room-"))){
                 if(System.nanoTime()>deadline)throw new AssertionError("Room threads survived close");Thread.sleep(10);
             }
-             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS synthetic 0/2 ticket, no auto-dismiss, explicit return, room and pending state retained, abort clears; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears; GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS distinct local source label during room COMMIT and new PREPARE; GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS observed stage differs from target, matching observation clears hint without READY; GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS pending queued/retired hints and disabled reload action, same room; synthetic only; GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS no dismissal after queued or retired READY, actual reopened dialog and abort clear; synthetic only; HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS actual host dialog, room retained, committed ticket protected; synthetic only;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
+             result.putString("stream","TLS_PLATFORM_PASS: ROOM_NAME_RASTER_ANDROID_PASS bounded Android software alpha masks; ROOM_NAME_MASK_SCOPE_ASYNC_PASS scoped off-thread CPU cache, no game draw; ROOM_NAME_MASK_BOUNDED_RECOVERY_ANDROID_PASS one delayed retry on eligible poll, persistent failure stays empty, synthetic failure only; AndroidKeyStore TLS room, host-story PREPARE / guest explicit READY / host COMMIT and same-port rapid rehost succeeded over Android29 sockets; AUTOMATIC_ROOM_DOWNLOADS_LOG_PASS initial log and continued appends without manual export; GUEST_ROOM_REOPEN_PASS same authenticated room stays open; ROOM_LATER_MISSION_MANUAL_CONTINUE_PASS exact target, explicit return to game, room retained, canceled target hidden; LEVEL_ZERO_OTHER_STAGE_MANUAL_RETURN_ANDROID_PASS synthetic 0/2 ticket, no auto-dismiss, explicit return, room and pending state retained, abort clears; HOST_NEXT_STAGE_READY_LABEL_ANDROID_PASS host 0/2 to 1/2, guest unknown, abort clears; GUEST_LOCAL_SOURCE_STATUS_ANDROID_PASS distinct local source label during room COMMIT and new PREPARE; GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS observed stage differs from target, matching observation clears hint without READY; GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS pending queued/retired hints and disabled reload action, same room; synthetic only; GUEST_FIRST_STAGE_READY_DISPLAY_ANDROID_PASS no dismissal after queued or retired READY, actual reopened dialog and abort clear; synthetic only; HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS actual host dialog, room retained, committed ticket protected; synthetic only;  ROOM_LOG_ROTATION_PASS verified safe rotated MediaStore export and tamper refusal; ROOM_LOG_ASYNC_PASS bounded off-thread disk writer with export barrier; STORY_READY_ASYNC_ANDROID_PASS write on network worker; ROOM_ACTIVE_SCAN_GATE_PASS no scan storm or duplicate host while connected (NO BLACK game loader/actor)\n");
             finish(Activity.RESULT_OK,result);
         }catch(Throwable failure){
             android.util.Log.e("BlackTlsPlatform","Platform test failed",failure);

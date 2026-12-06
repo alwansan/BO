@@ -1,4 +1,26 @@
 {
+  "work68ChatNameMaskBoundedRecovery": {
+    "date": "2026-12-06",
+    "base": "841b565546e7d6c85d966971a31ef99d26bd6c53",
+    "validation": {
+      "success": 5,
+      "tls": 47677089626,
+      "tlsJob": 146169296487,
+      "preflight": 47677089560,
+      "android": 47677089603,
+      "androidSource": 47677089598,
+      "udp": 47677089591,
+      "markers": [
+        "HOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS",
+        "TWO_PHONE_FIRST_STAGE_START_REAL_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "A failed/empty asynchronous CPU name raster was cached permanently for the unchanged exact ticket and name. Permit one additional attempt per retained cache entry only on a later currently authorized poll at least 1 second after failure, no timer, no queue, no duplicate worker, rollback blocked. Successful masks remain cached, persistent empty result remains empty until existing entry replacement/clear. Existing roster/ticket/peer/recent-pose gates, body rendering and GPU texture lifetime unchanged.",
+    "test": "ROOM_NAME_MASK_BOUNDED_RECOVERY_ANDROID_PASS expected in existing Android instrumentation with injected monotonic clock and controlled initial empty or repeat exception; second real Arabic raster succeeds, repeat failure capped, retired source cannot retry, no frame storm. Existing runner requires marker. Not run locally; no actual in-game label failure or recovery measured.",
+    "next": "Verify ordinary CI and marker then independent gap; no private path/assets/keys or emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatLobbyFirstStageSourceUnload": {
     "date": "2026-12-06",
     "base": "120c0f6378cc43fd480d9ae02bec3b7e3e9b9155",

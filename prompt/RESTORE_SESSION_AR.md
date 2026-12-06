@@ -1,3 +1,13 @@
+## Chat Work68 — تعافٍ محدود لقناع اسم اللاعب بعد نتيجة فارغة، 2026-12-06
+
+على `841b565546e7d6c85d966971a31ef99d26bd6c53` CI 5/5: TLS47677089626/job146169296487 أثبت HOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS وTWO_PHONE_FIRST_STAGE_START_REAL_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47677089603 وpreflight47677089560 وAndroid source47677089598 وUDP47677089591 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة: RoomNameMaskCache.java:76–104 يحفظ mask فارغة بعد تعذر raster أو بدء عامل، ويعيدها دائمًا لنفس المفتاح. لا عطل اسم حي مقاس؛ الفشل قد يكون مؤقتًا أو دائمًا. السماح بمحاولة إضافية واحدة لكل cache entry قائم بعد ثانية من اكتمال الفشل، فقط عند poll لاحق يحقق exact scope/name/peer/recent pose/tick نفسها. الساعة monotonic، rollback لا يسمح؛ worker واحد بلا طابور أو مؤقت، النتيجة الصالحة تبقى cache، والفشل الدائم يبقى فارغًا حتى replacement/clear المعتاد. لا تغيير shaping أو layout/UTF-8 أو إدخال اسم أو GPU/texture/body أو TLS/READY/COMMIT/AI/save. لا ادعاء رسم الاسم داخل اللعبة.
+
+Android instrumentation يحقن ساعة وقيمة فارغة ثم raster عربية حقيقية، وفي حالة أخرى exception اصطناعي مستمر؛ يثبت منع المحاولة قبل حد1s وبعد rollback أو تقاعد pose، نجاح الثانية أو توقف الفشل عند محاولتين، تكرار poll لا يزيد العمل. ROOM_NAME_MASK_BOUNDED_RECOVERY_ANDROID_PASS متوقعة وإلزامية في runner. لم يُشغّل محليًا؛ لا محرك أصلي أو هاتفين. لا تشغيل خاص أو نقل أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تقاعد START اليدوي بعد ربط مصدر المرحلة الأولى، 2026-12-06
 
 على `120c0f6378cc43fd480d9ae02bec3b7e3e9b9155` CI 4/4: preflight47676241348/job146166627206 أثبت ORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS وORIGINAL_PLAYER_EYE_AND_BODY_FEET_CONTRACT_PASS؛ Android source47676241356 وparallel47676241281 وUDP47676241270 ناجحة. لا إعادة يدوية.
