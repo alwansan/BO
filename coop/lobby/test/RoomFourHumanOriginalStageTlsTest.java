@@ -711,11 +711,26 @@ public final class RoomFourHumanOriginalStageTlsTest {
             }
             ok(host.attestOriginalRunningSceneFromGameThread(91,3,1,0,0,0,0,0)==1);
             ok(host.storyStatus().readyMask==1);
+            // A guest can observe another independently matched local stage
+            // while the exact host ticket stays pending. This is display
+            // evidence, not permission to send READY.
+            RoomSession wrongStageGuest=guests[0];
+            ok(wrongStageGuest.observeOriginalStageIdentityFromGameThread(300,2,1));
+            RoomSession.StoryStatus wrongStage=wrongStageGuest.storyStatus();
+            ok(campaign.same(wrongStage.ticket)&&!wrongStage.committed&&
+               !wrongStage.guestLocalSourceConfirmed&&wrongStage.guestObservedLevel==2&&
+               wrongStage.guestObservedStage==1);
+            ok(host.storyStatus().guestObservedLevel==-1&&host.storyStatus().guestObservedStage==-1);
+            ok(attest(wrongStageGuest,300,nextSlots[0],campaign)==0);
+            ok(host.storyStatus().readyMask==1);
             int receivedReady=1;
             for(int i=0;i<3;i++){
                 RoomSession g=guests[i];
                 final int episode=320+i;
                 ok(g.observeOriginalStageIdentityFromGameThread(episode,3,1));
+                RoomSession.StoryStatus observed=g.storyStatus();
+                ok(observed.guestObservedLevel==3&&observed.guestObservedStage==1&&
+                   !observed.guestLocalSourceConfirmed&&campaign.same(observed.ticket));
                 // Even correct new local stage cannot reuse prior TLS ticket.
                 ok(attest(g,episode,nextSlots[i],next)==0);
                 ok(attest(g,episode,nextSlots[i],campaign)==2);
@@ -732,6 +747,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             }
             until(()->allCommitted(host,guests));
             ok(host.storyStatus().readyMask==15);
+            System.out.println("GUEST_OBSERVED_STAGE_MISMATCH_TLS_PASS mismatched local observation, no READY, matching newer source, same room; synthetic only");
             ok(host.hostCommittedOriginalSceneEpochFromGameThread()==campaign.sceneEpoch);
             // A new attested ticket restores ordered object consumption,
             // including on the previously retired guest's same connection.

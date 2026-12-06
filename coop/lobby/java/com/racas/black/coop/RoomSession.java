@@ -541,13 +541,20 @@ public final class RoomSession implements AutoCloseable {
         /** Display-only recent local source attestation for this guest's exact ticket.
          * Not a native scene read, a new READY, or permission to play. */
         public final boolean guestLocalSourceConfirmed;
+        /** Display-only recent local stage identity, not a loaded-scene claim.
+         * Both values are -1 without a recent, non-retired observation. */
+        public final int guestObservedLevel,guestObservedStage;
         private StoryStatus(RoomStoryWire.Ticket ticket,boolean committed,int readyMask,
-                            boolean guestLocalSourceConfirmed){
+                            boolean guestLocalSourceConfirmed,int guestObservedLevel,
+                            int guestObservedStage){
             this.ticket=ticket;this.committed=committed;this.readyMask=readyMask;
             this.guestLocalSourceConfirmed=guestLocalSourceConfirmed;
+            this.guestObservedLevel=guestObservedLevel;this.guestObservedStage=guestObservedStage;
         }
-        private StoryStatus(RoomTls.StoryProgress progress,boolean guestLocalSourceConfirmed){
-            this(progress.ticket,progress.committed,progress.readyMask,guestLocalSourceConfirmed);
+        private StoryStatus(RoomTls.StoryProgress progress,boolean guestLocalSourceConfirmed,
+                            int guestObservedLevel,int guestObservedStage){
+            this(progress.ticket,progress.committed,progress.readyMask,guestLocalSourceConfirmed,
+                guestObservedLevel,guestObservedStage);
         }
     }
 
@@ -579,16 +586,27 @@ public final class RoomSession implements AutoCloseable {
         long age=System.nanoTime()-lastSourceStageAtNs;
         return lastSourceStageAtNs!=0&&age>=0&&age<=3000000000L;
     }
+    // The same recent stage observation may disagree with the room's target.
+    // Report only that observation (not whether the game is currently loaded).
+    private OriginalStageCandidate guestObservedStageForDisplayLocked(RoomStoryWire.Ticket ticket){
+        if(ticket==null||storyGameThread==null||lastSourceStage==null||
+           lastSourceStage.originalEpisode<=retiredOriginalSceneEpisode||lastSourceStageAtNs==0)
+            return null;
+        long age=System.nanoTime()-lastSourceStageAtNs;
+        return age>=0&&age<=3000000000L?lastSourceStage:null;
+    }
     /** Never auto-starts a level or publishes READY when a guest joins. */
     public StoryStatus storyStatus(){
         synchronized(lock){
             if(host!=null&&phase==Phase.HOSTING)
-                return new StoryStatus(host.storyProgress(),false);
+                return new StoryStatus(host.storyProgress(),false,-1,-1);
             if(client!=null&&phase==Phase.JOINED&&client.isRunning()){
                 RoomTls.StoryProgress progress=client.storyProgress();
-                return new StoryStatus(progress,guestLocalSourceConfirmedLocked(progress.ticket));
+                OriginalStageCandidate observed=guestObservedStageForDisplayLocked(progress.ticket);
+                return new StoryStatus(progress,guestLocalSourceConfirmedLocked(progress.ticket),
+                    observed==null?-1:observed.level,observed==null?-1:observed.stage);
             }
-            return new StoryStatus(null,false,-1,false);
+            return new StoryStatus(null,false,-1,false,-1,-1);
         }
     }
     /**

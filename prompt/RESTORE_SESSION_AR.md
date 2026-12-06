@@ -1,3 +1,13 @@
+## Chat Work68 — إظهار اختلاف المرحلة المرصودة محليًا للضيف، 2026-12-06
+
+على `d9bd071f3e71af844a1a74650b34f78fbe19d969` CI 6/6: preflight47636815318/job146041806359 أثبت ORIGINAL_HOST_INPUT_RECEIVE_BUDGET_NATIVE_PASS وORIGINAL_VERIFIED_TLS_INPUT_NATIVE_INBOX_PASS وHOST_INPUT_RECEIVE_BUDGET_JAVA_PASS؛ TLS47636815555/job146041807212 أثبت Java marker؛ Android platform47636815317 وsource47636815328 وparallel47636815332 وUDP47636815404 ناجحة. لا إعادة يدوية.
+
+فجوة دخول لاحقة مستقلة: room_original_eye_witness.hpp:233–249,327–342 يرسل هوية المرحلة المحلية source-matched دون اشتراط مطابقة GuestLaunchMatch، وRoomSession.java:135–189 يحتفظ بها، لكن StoryStatus/RoomOverlay يكتفيان بغياب تأكيد READY. أضيفت قيمتان للعرض فقط guestObservedLevel/Stage من نفس لقطة story داخل قفل session، حديثة وفق 3s الموجود وغير متقاعدة، وإلا -1/-1. الضيف وحده عند تطابق room/session/revision/slot/roster الموجود يرى آخر رصد مختلف عن طلب المضيف مع أرقام الاثنين، ويطلب التحقق من المهمة داخل اللعبة؛ ليس رصدًا مباشرًا مستمرًا أو إثبات تحميل. matching observation يخفي الاختلاف ولا يعلن READY؛ positive unload/expiry/no ticket يخفي الرصد، لا اختيار مهمة/تعديل زر العودة/loader/save/wire/COMMIT أو حارس المحرك. لا عطل حي مقاس.
+
+اختبار TLS بأربعة أطراف: guest wrong local stage بعد PREPARE، wrong attestation مرفوض، قناع المضيف لا يتغير، correct newer source قبل READY ثم COMMIT الطبيعي؛ GUEST_OBSERVED_STAGE_MISMATCH_TLS_PASS متوقع. Android29 dialog على نفس TLS: الرصد المتقاعد لا يظهر، stage2/0 مقابل1/2 يظهر في TextView، ثم matching episode يزيل الاختلاف ويبقي عدم التأكيد والعضوية وقناع1؛ GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS إلزامية في instrumentation result. لم يشغلا محلياً. لا مسار خاص أو أصول/مفاتيح أو مختبر، الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — عدم تجديد عمر إدخال TLS عند دخوله native، 2026-12-06
 
 على `d6d6a6d73608ac553f54adb0e4b8c01fa6c699b9` CI 4/4: TLS47635853163/job146038740658 أثبت NPC_PAIR_CONTROL_INTERLEAVE_TLS_PASS وNPC_PAIR_ABORT_RETIRES_CONTINUATION_TLS_PASS وNPC_PUBLICATION_BOUNDARY_SEQUENCE_PASS وORIGINAL_NPC_WORLD_REAL_TLS_PASS؛ Android47635853099، preflight47635853098، UDP47635853241 ناجحة. لا إعادة يدوية.

@@ -465,8 +465,18 @@ public final class RoomOverlay {
            !java.security.MessageDigest.isEqual(r.session,t.session()))return "";
         int slot=RoomWire.storySlot(r,r.self);
         if(slot<2||slot>4||!t.includes(slot))return "";
-        if(!story.guestLocalSourceConfirmed)
-            return "لا يوجد تأكيد محلي حديث لهذه المرحلة؛ الاتصال بالغرفة مستقل.";
+        if(!story.guestLocalSourceConfirmed){
+            String status="لا يوجد تأكيد محلي حديث لهذه المرحلة؛ الاتصال بالغرفة مستقل.";
+            if(story.guestObservedLevel>=0&&story.guestObservedLevel<=8&&
+               story.guestObservedStage>=0&&story.guestObservedStage<=15&&
+               (story.guestObservedLevel!=t.mission||story.guestObservedStage!=t.stage)){
+                status+="\nآخر رصد محلي مختلف عن طلب الغرفة: المستوى "+story.guestObservedLevel+
+                    " / المرحلة "+story.guestObservedStage+
+                    ". المطلوب: المستوى "+t.mission+" / المرحلة "+t.stage+
+                    ". تحقق من المهمة داخل اللعبة؛ الرصد لا يثبت استمرار تحميل المشهد.";
+            }
+            return status;
+        }
         return story.committed?
             "آخر تأكيد محلي حديث لهذه المرحلة؛ استمرار المشهد واللعب المشترك غير مثبتين.":
             "آخر تأكيد محلي حديث؛ أُدرج READY للإرسال، وليس تأكيداً لوصوله للمضيف.";

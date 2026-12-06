@@ -1,4 +1,27 @@
 {
+  "work68ChatGuestObservedStageMismatch": {
+    "date": "2026-12-06",
+    "base": "d9bd071f3e71af844a1a74650b34f78fbe19d969",
+    "validation": {
+      "success": 6,
+      "preflight": 47636815318,
+      "preflightJob": 146041806359,
+      "tls": 47636815555,
+      "tlsJob": 146041807212,
+      "android": 47636815317,
+      "androidSource": 47636815328,
+      "parallel": 47636815332,
+      "udp": 47636815404,
+      "markers": [
+        "ORIGINAL_HOST_INPUT_RECEIVE_BUDGET_NATIVE_PASS",
+        "HOST_INPUT_RECEIVE_BUDGET_JAVA_PASS"
+      ]
+    },
+    "change": "Show recent independent guest observed stage versus exact room target, only for matching guest room/roster. No READY, load or current-scene claim. Retired/expired/no-ticket observation hidden.",
+    "test": "GUEST_OBSERVED_STAGE_MISMATCH_TLS_PASS / GUEST_OBSERVED_STAGE_MISMATCH_ANDROID_PASS expected, not locally run.",
+    "next": "Verify existing CI and both markers; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostInputReceiveBudget": {
     "date": "2026-12-06",
     "base": "d6d6a6d73608ac553f54adb0e4b8c01fa6c699b9",
