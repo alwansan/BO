@@ -20,11 +20,21 @@ final class RoomOriginalHostStagePrepareGate {
         observedAtNs=nowNs;return true;
     }
     int nextOffer(long revision,int humans,boolean hasTicket,long nowNs){
+        return nextOfferInternal(revision,humans,hasTicket,nowNs,false);
+    }
+    // Only a separately captured explicit withdrawal/retry intent may use
+    // the same source episode and roster again. No READY is inferred.
+    int nextExplicitRetry(long revision,int humans,boolean hasTicket,long nowNs){
+        return nextOfferInternal(revision,humans,hasTicket,nowNs,true);
+    }
+    private int nextOfferInternal(long revision,int humans,boolean hasTicket,
+                                  long nowNs,boolean retry){
+        boolean alreadyOffered=preparedEpisode==sourceEpisode&&preparedRevision==revision;
         if(sourceEpisode<=0||level<0||level>7||stage<0||stage>15||
            revision<=0||humans<1||humans>3||hasTicket||
            observedAtNs<=0||nowNs<observedAtNs||
            nowNs-observedAtNs>FRESH_NS||nextEpoch==Integer.MAX_VALUE||
-           (preparedEpisode==sourceEpisode&&preparedRevision==revision))return 0;
+           alreadyOffered!=retry)return 0;
         return nextEpoch+1; // NOT original local episode; HOST story epoch.
     }
     boolean markOffered(long revision,int epoch){

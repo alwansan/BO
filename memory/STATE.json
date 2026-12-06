@@ -1,4 +1,25 @@
 {
+  "work68ChatExplicitObservedStageRetry": {
+    "date": "2026-12-06",
+    "base": "037fd7136b5706640375d360cf7e2e96bc8e8690",
+    "validation": {
+      "success": 4,
+      "preflight": 47672034619,
+      "preflightJob": 146153144583,
+      "parallel": 47672034583,
+      "androidSource": 47672035245,
+      "udp": 47672034623,
+      "markers": [
+        "ORIGINAL_HOST_OBJECTIVE_FIRST_COMMIT_SAMPLE_PASS",
+        "ORIGINAL_OBJECTIVE_ROW_READBACK_PASS",
+        "ORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS"
+      ]
+    },
+    "change": "Explicit lobby retry for a canceled pending source-issued non-first-stage ticket, same locally observed episode and current exact roster; records intent only, next original stage callback consumes via existing source gate with explicit retry branch and prepareStoryForRoster. Does not load, auto retry, READY or COMMIT. New source/unload/reset clears intent. Normal roster-change automatic source behavior unchanged.",
+    "test": "HOST_EXPLICIT_OBSERVED_STAGE_RETRY_TLS_PASS expected; real local TLS verifies same stage fresh ticket, no lobby send, no READY, stale/guest/duplicate denial and new stage retirement. Source checks bind callback; no local execution or new Android dialog instrumentation.",
+    "next": "Verify ordinary CI and marker. No private path/assets/keys or Android emulator branch; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatObjectiveFirstCommitSample": {
     "date": "2026-12-06",
     "base": "d8847ff77c2aabe02d0fe3e22e07548ec7acff89",

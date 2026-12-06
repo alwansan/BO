@@ -1,3 +1,13 @@
+## Chat Work68 — إعادة طلب صريحة للمرحلة المرصودة بعد سحبها، 2026-12-06
+
+على `037fd7136b5706640375d360cf7e2e96bc8e8690` CI 4/4: preflight47672034619/job146153144583 أثبت ORIGINAL_HOST_OBJECTIVE_FIRST_COMMIT_SAMPLE_PASS وORIGINAL_OBJECTIVE_ROW_READBACK_PASS وORIGINAL_OBJECTIVE_CAPTURE_SEQUENCE_PASS؛ parallel47672034583 وAndroid source47672035245 وUDP47672034623 ناجحة. لا إعادة يدوية.
+
+فجوة منتج: RoomOriginalHostStagePrepareGate.nextOffer يرفض نفس episode/revision بعد إلغاء طلبها، وRoomOverlay.java:405 يسمح START الأول فقط. بعد سحب PREPARE مصدرية معلقة غير 0/1 أضيف زر إعادة طلب المرحلة المرصودة. الواجهة تلتقط التذكرة المسحوبة، وتتحقق الجلسة من نفس الحلقة/المرحلة، freshness3s، roster/session/revision وغياب تذكرة حية. زر الواجهة يسجل intent واحدًا فقط؛ لا PREPARE أو loader منه. originalStageIdentityFromGameThread يستدعي prepareObservedHostStageFromGameThread كما سابقًا؛ الفرع الصريح يستهلك الطلب ويفحص المصدر والتذكرة المسحوبة ومراجعة العضوية في prepareStoryForRoster، ويحصل على epoch جديد. غياب/تبدل مصدر أو unload/begin/stop يلغي الطلب؛ فشل المحاولة يسمح بطلب صريح آخر عند استمرار الأهلية. لا reoffer تلقائي لنفس الحلقة والمراجعة؛ سياسة تغير العضوية العادية باقية. START الأول/READY/COMMIT/wire/save/AI كما كانت. لا إثبات قدرة إعادة تحميل أصلية أو جاهزية ضيف على نفس المشهد.
+
+SessionTest: TLS فعلي مع مصدر اصطناعي، إلغاء 2/1، منع إعادة تلقائية ونقر guest/null/duplicate/stale، لا تذكرة عند تسجيل intent، إعادة طلب من callback الأصلي بتذكرة جديدة ونفس الغرفة وreadyMask0، ثم intent قديم يزول عند حلقة 2/2. HOST_EXPLICIT_OBSERVED_STAGE_RETRY_TLS_PASS متوقعة. staging يفحص الربط وغياب prepare من تسجيل الطلب؛ لم يشغّل محليًا ولا اختبار واجهة Android جديد. لا خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — أول نشر للأهداف بعد COMMIT مستقل عن مؤقت READY، 2026-12-06
 
 على `d8847ff77c2aabe02d0fe3e22e07548ec7acff89` CI 5/5: TLS47670972024/job146149747048 أثبت ORIGINAL_LEGACY_BODY_SOURCE_EPISODE_PASS وGUEST_NATIVE_CANONICAL_SOURCE_EPISODE_SCOPE_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47670971981 وAndroid47670971975 وAndroid source47670972044 وUDP47670972032 ناجحة. لا إعادة يدوية.

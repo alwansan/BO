@@ -376,6 +376,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('sourceStagePrepare.nextOffer(',staging)
             source_prepare=staging.split('boolean prepareObservedHostStageFromGameThread(){',1)[1].split('/**',1)[0]
             self.assertLess(source_prepare.index('sourceStagePrepare.markOffered('),source_prepare.index('originalHostSourcePreparedTicket=ticket;'))
+            self.assertIn('sourceStagePrepare.nextExplicitRetry(',source_prepare)
+            self.assertIn('epoch,retryTarget.rosterRevision)',source_prepare)
+            retry_intent=staging.split('boolean requestObservedStageRetryFromLobby(',1)[1].split('/**',1)[0]
+            self.assertIn('observedStageRetryRequested=true;',retry_intent)
+            self.assertNotIn('prepareStory',retry_intent)
             self.assertIn('originalHostSourcePreparedEpisode=lastSourceStage.originalEpisode;',source_prepare)
             host_unload=staging.split('boolean retireOriginalHostUnloadFromGameThread(',1)[1].split('/**',1)[0]
             self.assertIn('originalHostSourcePreparedEpisode==episode?',host_unload)

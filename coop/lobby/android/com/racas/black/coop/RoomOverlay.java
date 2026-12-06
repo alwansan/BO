@@ -47,7 +47,8 @@ public final class RoomOverlay {
     private LinearLayout hostPanel,joinPanel,results,manualPanel;
     private EditText hostName,roomName,guestName,ip;
     private TextView status,scanStatus,notice;
-    private Button twoPhoneStart,continueMission,cancelPendingStage;
+    private Button twoPhoneStart,continueMission,cancelPendingStage,retryObservedStage;
+    private RoomStoryWire.Ticket displayedObservedStageRetry;
     private TextView missionTarget;
     private RoomStoryWire.Ticket displayedLaterMission,displayedPendingCancellation;
     private boolean closed;
@@ -65,6 +66,7 @@ public final class RoomOverlay {
             if(!phase.equals(lastPhase)){lastPhase=phase;RoomDiagnostics.event("ROOM_"+phase);}
             updateLaterMission(state,story);
             updatePendingCancellation(state,story);
+            updateObservedStageRetry();
             // A signed HOST first-stage PREPARE already reached this guest.
             // Dismiss only the overlay, NEVER stop the shared TLS room.
             // The ORIGINAL BLACK frontend remains responsible for stage load.
@@ -189,8 +191,30 @@ public final class RoomOverlay {
             return;
         }
         updatePendingCancellation(session.snapshot(),session.storyStatus());
+        updateObservedStageRetry();
         RoomDiagnostics.event("ROOM_PENDING_STORY_CANCELLED_FROM_LOBBY");
         notice.setText("أُلغي طلب المرحلة فقط. الغرفة باقية؛ لا يوقف هذا التحميل المحلي أو يعيد تشغيل المهمة. تابع عبر اللعبة الأصلية.");
+    }
+    private void updateObservedStageRetry(){
+        displayedObservedStageRetry=session.observedStageRetryTargetFromLobby();
+        boolean visible=displayedObservedStageRetry!=null;
+        retryObservedStage.setVisibility(visible?View.VISIBLE:View.GONE);
+        retryObservedStage.setEnabled(visible);
+        if(visible)retryObservedStage.setText("إعادة طلب المرحلة المرصودة — "+
+            displayedObservedStageRetry.mission+" / "+displayedObservedStageRetry.stage);
+    }
+    private void requestObservedStageRetry(){
+        RoomStoryWire.Ticket expected=displayedObservedStageRetry;
+        if(expected==null||!session.requestObservedStageRetryFromLobby(expected)){
+            updateObservedStageRetry();
+            notice.setText("لم يعد طلب المرحلة الملغى مؤهلاً لإعادة الطلب.");
+            return;
+        }
+        // Let the original source callback consume the intent after return.
+        // This is not proof of a sent PREPARE or a loaded stage.
+        android.widget.Toast.makeText(activity,
+            "سُجل طلب المتابعة؛ عُد للعبة ليتحقق المصدر مجدداً.",android.widget.Toast.LENGTH_LONG).show();
+        dialog.dismiss();
     }
     public static void show(Activity activity,int action){
         if(action!=-102&&action!=-103)return;
@@ -302,6 +326,10 @@ public final class RoomOverlay {
         cancelPendingStage.setTag("room_story_cancel_pending");
         cancelPendingStage.setVisibility(View.GONE);
         cancelPendingStage.setEnabled(false);
+        retryObservedStage=button(statusPanel,"إعادة طلب المرحلة المرصودة",this::requestObservedStageRetry);
+        retryObservedStage.setTag("room_story_retry_observed_stage");
+        retryObservedStage.setVisibility(View.GONE);
+        retryObservedStage.setEnabled(false);
         missionTarget=label(statusPanel,"",13,FG);
         missionTarget.setVisibility(View.GONE);
         continueMission=button(statusPanel,"متابعة المهمة المطلوبة في اللعبة",this::continueLaterMission);

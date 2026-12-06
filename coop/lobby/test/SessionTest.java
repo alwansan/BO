@@ -256,6 +256,58 @@ public final class SessionTest {
             check(java.util.Arrays.stream(remote.guestPreparedStoryFromOriginalFrontend())
                 .allMatch(x->x==0)); // network disconnect resets frontend signal
         }
+        // Explicit retry is only a local intent until the next original
+        // source callback, with the same withdrawn stage and roster.
+        try(RoomSession owner=RoomSession.create();RoomSession remote=RoomSession.create()){
+            owner.startHost(source,loop,0,"Retry host","Retry stage");
+            until(()->owner.snapshot().phase==RoomSession.Phase.HOSTING);
+            RoomSession.Status access=owner.snapshot();
+            remote.join("127.0.0.1:"+access.port,access.fingerprint,"Retry guest");
+            until(()->remote.snapshot().phase==RoomSession.Phase.JOINED&&
+                owner.snapshot().roster.players.size()==2);
+            check(owner.bindStoryGameThread()&&remote.bindStoryGameThread());
+            check(owner.observeOriginalStageIdentityFromGameThread(31,2,1));
+            check(owner.prepareObservedHostStageFromGameThread());
+            RoomStoryWire.Ticket first=owner.storyStatus().ticket;
+            until(()->first.same(remote.storyStatus().ticket));
+            check(owner.observedStageRetryTargetFromLobby()==null);
+            check(owner.cancelPendingStoryFromLobby(first));
+            until(()->remote.storyStatus().ticket==null);
+            check(!owner.prepareObservedHostStageFromGameThread());
+            check(first.same(owner.observedStageRetryTargetFromLobby()));
+            check(!remote.requestObservedStageRetryFromLobby(first));
+            check(!owner.requestObservedStageRetryFromLobby(null));
+            java.util.concurrent.atomic.AtomicBoolean accepted=new java.util.concurrent.atomic.AtomicBoolean();
+            Thread lobby=new Thread(()->accepted.set(owner.requestObservedStageRetryFromLobby(first)));
+            lobby.start();lobby.join();check(accepted.get());
+            check(owner.storyStatus().ticket==null&&remote.storyStatus().ticket==null);
+            check(!owner.requestObservedStageRetryFromLobby(first));
+            check(!owner.observeOriginalStageIdentityFromGameThread(31,2,1));
+            check(owner.prepareObservedHostStageFromGameThread());
+            RoomStoryWire.Ticket next=owner.storyStatus().ticket;
+            check(next!=null&&!next.same(first)&&next.mission==2&&next.stage==1&&
+                next.sceneEpoch==first.sceneEpoch+1&&next.rosterRevision==first.rosterRevision&&
+                java.util.Arrays.equals(next.session(),first.session()));
+            until(()->next.same(remote.storyStatus().ticket));
+            check(!owner.storyStatus().committed&&owner.storyStatus().readyMask==0);
+            check(owner.observedStageRetryTargetFromLobby()==null&&
+                  !owner.requestObservedStageRetryFromLobby(first));
+            check(owner.cancelPendingStoryFromLobby(next));
+            until(()->remote.storyStatus().ticket==null);
+            check(!owner.requestObservedStageRetryFromLobby(first));
+            check(owner.requestObservedStageRetryFromLobby(next));
+            // A newer scene invalidates the old intent; ordinary source
+            // progression may issue a ticket for the NEW stage only.
+            check(owner.observeOriginalStageIdentityFromGameThread(32,2,2));
+            check(owner.prepareObservedHostStageFromGameThread());
+            RoomStoryWire.Ticket advanced=owner.storyStatus().ticket;
+            check(advanced!=null&&advanced.mission==2&&advanced.stage==2&&
+                  advanced.sceneEpoch==next.sceneEpoch+1);
+            until(()->advanced.same(remote.storyStatus().ticket));
+            check(owner.observedStageRetryTargetFromLobby()==null&&
+                  !owner.requestObservedStageRetryFromLobby(next));
+            System.out.println("HOST_EXPLICIT_OBSERVED_STAGE_RETRY_TLS_PASS exact withdrawn stage and roster, no send from lobby, fresh PREPARE without READY, newer scene retires intent; synthetic only");
+        }
         // SESSION73: real loopback TLS plus SYNTHETIC simulation of verified
         // ORIGINAL running world callback. No game runtime in JVM; source
         // proof is independently covered in the C++ 30-sample gate test.

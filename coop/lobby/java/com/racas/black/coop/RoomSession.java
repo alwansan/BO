@@ -87,6 +87,13 @@ public final class RoomSession implements AutoCloseable {
     // before the separate local scene READY attestation is accepted.
     private RoomStoryWire.Ticket originalHostSourcePreparedTicket;
     private int originalHostSourcePreparedEpisode;
+    // Only a successful explicit lobby withdrawal of a source-issued
+    // pending stage can create this same-episode retry target.
+    private RoomStoryWire.Ticket withdrawnHostSourceTicket;
+    private boolean observedStageRetryRequested;
+    private void clearObservedStageRetryLocked(){
+        withdrawnHostSourceTicket=null;observedStageRetryRequested=false;
+    }
     private Thread originalGuestFrontendThread;
     // Exact ticket identity for at-most-once local original-running-scene
     // confirmation; native source cannot authorize an unrelated TLS story.
@@ -186,6 +193,7 @@ public final class RoomSession implements AutoCloseable {
                 event("ORIGINAL_OBJECTIVE_SCENE_REVOKED");
             }
             originalHostSourcePreparedTicket=null;originalHostSourcePreparedEpisode=0;
+            clearObservedStageRetryLocked();
             lastSourceStage=new OriginalStageCandidate(episode,level,stage);
             lastSourceStageAtNs=now;
             if(phase==Phase.HOSTING)sourceStagePrepare.observe(episode,level,stage,now);
@@ -240,17 +248,27 @@ public final class RoomSession implements AutoCloseable {
                 RoomWire.State state=host.snapshot();
                 if(state.players.size()<2||state.players.size()>4||
                    state.players.get(0).id!=1)return false;
-                int epoch=sourceStagePrepare.nextOffer(
-                    state.revision,state.players.size()-1,false,System.nanoTime());
+                final boolean retry=observedStageRetryRequested;
+                observedStageRetryRequested=false; // one explicit attempt
+                final long now=System.nanoTime();
+                RoomStoryWire.Ticket retryTarget=retry?observedStageRetryTargetLocked():null;
+                if(retry&&retryTarget==null)return false;
+                int epoch=retry?sourceStagePrepare.nextExplicitRetry(
+                    state.revision,state.players.size()-1,false,now):
+                    sourceStagePrepare.nextOffer(
+                    state.revision,state.players.size()-1,false,now);
                 if(epoch==0)return false;
-                RoomStoryWire.Ticket ticket=host.prepareStory(
-                    sourceStagePrepare.level(),sourceStagePrepare.stage(),epoch);
+                RoomStoryWire.Ticket ticket=retry?
+                    host.prepareStoryForRoster(sourceStagePrepare.level(),
+                        sourceStagePrepare.stage(),epoch,retryTarget.rosterRevision):
+                    host.prepareStory(sourceStagePrepare.level(),sourceStagePrepare.stage(),epoch);
                 // The server may have accepted a new peer between roster
                 // snapshot and prepare. Mark the ACTUAL ticket revision.
                 if(ticket==null||!sourceStagePrepare.markOffered(ticket.rosterRevision,epoch))
                     return false;
                 originalHostSourcePreparedTicket=ticket;
                 originalHostSourcePreparedEpisode=lastSourceStage.originalEpisode;
+                clearObservedStageRetryLocked();
                 return true;
             }catch(IOException ignored){return false;}
         }
@@ -1340,6 +1358,7 @@ public final class RoomSession implements AutoCloseable {
                 return false;
             retiredOriginalSceneEpisode=episode;
             originalHostSourcePreparedTicket=null;originalHostSourcePreparedEpisode=0;
+            clearObservedStageRetryLocked();
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
             lastSourceStageAtNs=0;lastEye=null;
             publishedEyeWorld=null;publishedEyeWorldAtNs=0;
@@ -1378,8 +1397,47 @@ public final class RoomSession implements AutoCloseable {
      * The TLS owner rechecks the exact ticket and COMMIT under its lock. */
     public boolean cancelPendingStoryFromLobby(RoomStoryWire.Ticket expected){
         synchronized(lock){
-            return !closed&&phase==Phase.HOSTING&&host!=null&&host.isRunning()&&
-                   expected!=null&&host.cancelPendingStoryIfCurrent(expected);
+            if(closed||phase!=Phase.HOSTING||host==null||!host.isRunning()||
+               expected==null||!host.cancelPendingStoryIfCurrent(expected))return false;
+            clearObservedStageRetryLocked();
+            if(originalHostSourcePreparedTicket!=null&&
+               originalHostSourcePreparedTicket.same(expected)&&
+               !(expected.mission==0&&expected.stage==1))
+                withdrawnHostSourceTicket=expected;
+            return true;
+        }
+    }
+    // UI can only request the exact withdrawn source and roster. It
+    // cannot call the native loader or publish PREPARE from its own thread.
+    private RoomStoryWire.Ticket observedStageRetryTargetLocked(){
+        RoomStoryWire.Ticket expected=withdrawnHostSourceTicket;
+        long age=System.nanoTime()-lastSourceStageAtNs;
+        if(closed||phase!=Phase.HOSTING||host==null||!host.isRunning()||
+           host.storyTicket()!=null||expected==null||lastSourceStage==null||
+           originalHostSourcePreparedTicket==null||
+           !expected.same(originalHostSourcePreparedTicket)||
+           originalHostSourcePreparedEpisode!=lastSourceStage.originalEpisode||
+           originalHostSourcePreparedEpisode<=retiredOriginalSceneEpisode||
+           expected.mission!=lastSourceStage.level||expected.stage!=lastSourceStage.stage||
+           age<0||age>3000000000L)return null;
+        try{
+            RoomWire.State roster=host.snapshot();
+            return roster.revision==expected.rosterRevision&&
+                roster.players.size()==Integer.bitCount(expected.participants)&&
+                java.security.MessageDigest.isEqual(roster.session,expected.session())?expected:null;
+        }catch(IOException unavailable){return null;}
+    }
+    public RoomStoryWire.Ticket observedStageRetryTargetFromLobby(){
+        synchronized(lock){
+            return observedStageRetryRequested?null:observedStageRetryTargetLocked();
+        }
+    }
+    public boolean requestObservedStageRetryFromLobby(RoomStoryWire.Ticket expected){
+        synchronized(lock){
+            RoomStoryWire.Ticket current=observedStageRetryTargetLocked();
+            if(observedStageRetryRequested||expected==null||!expected.same(current))return false;
+            observedStageRetryRequested=true;
+            return true;
         }
     }
     /** Host scene unload/cancel invalidates its prepared ticket. */
@@ -1415,6 +1473,7 @@ public final class RoomSession implements AutoCloseable {
             lastSourceStage=null;lastSourceStageAtNs=0;
             sourceStagePrepare.reset();
             originalHostSourcePreparedTicket=null;originalHostSourcePreparedEpisode=0;
+            clearObservedStageRetryLocked();
             originalGuestFrontendThread=null;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
             retiredOriginalSceneEpisode=0;
@@ -1562,6 +1621,7 @@ public final class RoomSession implements AutoCloseable {
             lastSourceStage=null;lastSourceStageAtNs=0;
             sourceStagePrepare.reset();
             originalHostSourcePreparedTicket=null;originalHostSourcePreparedEpisode=0;
+            clearObservedStageRetryLocked();
             originalGuestFrontendThread=null;
             originalRunningReadyTicket=null;originalRunningReadyEpisode=0;
             retiredOriginalSceneEpisode=0;
