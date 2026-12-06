@@ -9,6 +9,8 @@ struct ObjectiveMemory {
     std::vector<uint8_t> bytes = std::vector<uint8_t>(0x300000);
     mutable unsigned worldReads = 0;
     bool replaceWorldOnReadback = false;
+    unsigned replaceWorldAt = 2;
+    uint32_t changedReadbackAt = 0, changedReadbackValue = 0;
 
     bool Contains(uint32_t at, uint32_t size) const {
         return at >= 0x10000 && size && uint64_t(at) + size <= bytes.size();
@@ -18,7 +20,9 @@ struct ObjectiveMemory {
         return bytes[at];
     }
     uint32_t Read32(uint32_t at) const {
-        if (at == 0x2D45D4 && ++worldReads == 2 && replaceWorldOnReadback) return 0;
+        if (at == 0x2D45D4 && ++worldReads == replaceWorldAt && replaceWorldOnReadback) return 0;
+        if (worldReads >= 2 && changedReadbackAt && at == changedReadbackAt)
+            return changedReadbackValue;
         uint32_t value = 0;
         for (unsigned i = 0; i < 4; ++i) value |= uint32_t(Read8(at + i)) << (i * 8);
         return value;
@@ -150,6 +154,36 @@ int main() {
     assert(!CaptureOriginalObjectiveRecords(memory, world, 1, 1, records));
     memory.Write32(descriptors + 24, 0x14);
     memory.Write32(descriptors + 28, 0);
+    // Roots/addresses unchanged, but an independently re-observed row
+    // binding, authored ID, counter or state differs from the first pass.
+    // No hybrid record may replace the caller's last accepted snapshot.
+    for (const auto at : {rows, descriptors + 28u, rows + 4u, rows + 20u}) {
+        ObjectiveMemory changed = memory;
+        changed.worldReads = 0;
+        changed.changedReadbackAt = at;
+        changed.changedReadbackValue = at == rows ? descriptors + 24u :
+            at == descriptors + 28u ? 1u : at == rows + 4u ? 65534u : 1u;
+        assert(!CaptureOriginalObjectiveRecords(changed, world, 1, 1, records));
+        assert(records == expected);
+    }
+    // A table that really progressed and is consistent on both passes
+    // remains eligible. A final root change is still refused.
+    ObjectiveMemory progressed = memory;
+    progressed.worldReads = 0;
+    progressed.Write32(rows + 8, 3);
+    auto updated = expected;
+    updated[12] = 3;
+    assert(CaptureOriginalObjectiveRecords(progressed, world, 1, 1, records));
+    assert(records == updated);
+    progressed.worldReads = 0;
+    progressed.replaceWorldAt = 3;
+    progressed.replaceWorldOnReadback = true;
+    assert(!CaptureOriginalObjectiveRecords(progressed, world, 1, 1, records));
+    assert(records == updated);
+    assert(CaptureOriginalObjectiveRecords(memory, world, 1, 1, records));
+    assert(records == expected);
+    std::cout << "ORIGINAL_OBJECTIVE_ROW_READBACK_PASS: stable addresses with changed binding/ID/counter/state refused, stable progress accepted, final roots checked; synthetic only\n";
+
     memory.worldReads = 0;
     memory.replaceWorldOnReadback = true;
     assert(!CaptureOriginalObjectiveRecords(memory, world, 1, 1, records));

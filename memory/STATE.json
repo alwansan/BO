@@ -1,4 +1,26 @@
 {
+  "work68ChatObjectiveRowReadback": {
+    "date": "2026-12-06",
+    "base": "83672523f58a939337c063f4038797853eafb124",
+    "validation": {
+      "success": 5,
+      "tls": 47664984592,
+      "tlsJob": 146130795706,
+      "android": 47664984614,
+      "androidSource": 47664984630,
+      "preflight": 47664984662,
+      "udp": 47664984563,
+      "markers": [
+        "HOST_PAD_PREVIEW_RECEIPT_CLOCK_PASS",
+        "HOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Independent objective source capture: after the first read and table recheck, verify every live row binding, authored ID and counter/state against the bounded detached records without allocating a second buffer; recheck roots before swap. No retry, no broadened transition/engine writer/TTL or wire. Observed equality is not atomicity or lifetime proof.",
+    "test": "ORIGINAL_OBJECTIVE_ROW_READBACK_PASS expected in existing ordinary objective-source C++ runner: synthetic in-place binding/ID/counter/state differences with stable roots, output unchanged; stable progress accepted; final root change refused. No local execution.",
+    "next": "Verify ordinary CI and literal marker then independent gameplay gap; no private path/assets/keys/lab; physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatPadPreviewReceiptClock": {
     "date": "2026-12-06",
     "base": "78c948a4cb38b892f1d11f023b783242795e2c49",

@@ -1,3 +1,13 @@
+## Chat Work68 — اتساق صفوف مصدر الأهداف قبل نشر اللقطة، 2026-12-06
+
+على `83672523f58a939337c063f4038797853eafb124` CI 5/5: TLS47664984592/job146130795706 أثبت HOST_PAD_PREVIEW_RECEIPT_CLOCK_PASS وHOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47664984614 وAndroid source47664984630 وpreflight47664984662 وUDP47664984563 ناجحة. لا إعادة يدوية.
+
+فجوة مصدر مستقلة في تقدم المهمة: room_original_objective_source.hpp:75–100 يلتقط binding/ID/counter/state لكل صف ثم يتحقق من عناوين الجدول فقط؛ بقاء العناوين لا يثبت ثبات محتواها. لا عطل حي أو تزامن كتاب مثبت. بعد إعادة فحص الجدول القائم، نعيد قراءة binding وحقول كل سجل ونقارنها مباشرة باللقطة المحدودة دون تخصيص buffer آخر، ثم نعيد فحص الجذور قبل swap. اختلاف مرصود يرفض اللقطة ويحافظ على output السابق؛ لا retry أو تغيير حد4096 أو صلاحية التطبيق أو منتقي انتقال واحد أو wire أو cadence أو محرك/حفظ. ليس ضمان ذرية أو عمر أو كشف ABA. المستدعي الأصلي لنشر الأهداف وقراءة القيم المحلية يستعمل CaptureOriginalObjectiveRecords نفسها؛ كلفة قراءة ثانية محدودة ولم تُقس على Android.
+
+test_room_original_objective_source.cpp: fixture جذور ثابتة مع تبدل binding أو ID أو counter أو state عند القراءة الثانية، رفض كل حالة دون تغيير اللقطة السابقة؛ قبول تقدم متسق، رفض تبدل الجذر النهائي. ORIGINAL_OBJECTIVE_ROW_READBACK_PASS متوقعة ضمن خطوة Verify original objective source record encoding and lifetime guards القائمة، لم يُجمع محليًا. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — توقيت الحركة المؤقتة قبل امتلاك موضع القدم الأصلي، 2026-12-06
 
 على `78c948a4cb38b892f1d11f023b783242795e2c49` CI 6/6 ناجحة: preflight47663116467/job146124936537 أثبت حرفيًا REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS؛ parallel47663116325، TLS47663116363، Android source47663116348، Android47663116402 وUDP47663116505 ناجحة. لا إعادة يدوية.

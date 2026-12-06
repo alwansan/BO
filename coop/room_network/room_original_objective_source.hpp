@@ -94,6 +94,24 @@ bool CaptureOriginalObjectiveRecords(const Memory& memory, uint32_t world,
 
     Table current{};
     if (!ReadTable(memory, world, level, stage, current) || current != table) return false;
+    // Stable table addresses alone do not establish stable row values.
+    // Re-observe all bindings and detached fields before publishing. This
+    // rejects an observed in-place change, not an atomic lifetime proof.
+    for (uint32_t i = 0; i < table.count; ++i) {
+        const uint32_t row = table.rows + i * kLiveRowSize;
+        const uint32_t descriptor = table.descriptors + i * kDescriptorSize;
+        if (memory.Read32(row) != descriptor) return false;
+        const uint32_t observed[] = {
+            memory.Read32(descriptor), memory.Read32(descriptor + 4u),
+            memory.Read32(row + 4u), memory.Read32(row + 8u)
+        };
+        const auto* first = snapshot.data() + i * kWireRecordSize;
+        for (unsigned field = 0; field < 4u; ++field)
+            for (unsigned byte = 0; byte < 4u; ++byte)
+                if (first[field * 4u + byte] !=
+                    static_cast<uint8_t>(observed[field] >> (byte * 8u))) return false;
+    }
+    if (!ReadTable(memory, world, level, stage, current) || current != table) return false;
     records.swap(snapshot);
     return true;
 }
