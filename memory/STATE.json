@@ -1,4 +1,29 @@
 {
+  "work68ChatHumanCanonicalReceiveBudgetPreflight": {
+    "date": "2026-12-06",
+    "base": "4b7751b7f823a76093cde75554e1713baaca9735",
+    "validation": {
+      "success": 5,
+      "total": 6,
+      "tls": 47647544930,
+      "tlsJob": 146075843185,
+      "parallel": 47647544921,
+      "parallelJob": 146075843369,
+      "android": 47647544887,
+      "androidSource": 47647545021,
+      "udp": 47647544898,
+      "failedPreflight": 47647545022,
+      "failedJob": 146075843324,
+      "markers": [
+        "GUEST_HUMAN_RECEIVE_BUDGET_JAVA_PASS",
+        "GUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS",
+        "GUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS"
+      ]
+    },
+    "change": "Correct obsolete duplicate staging assertion at line 924; retain actual pack assertion and require timed canonical envelope. All direct staging assertIn literals checked against unchanged RoomSession. No runtime code change.",
+    "next": "Verify source preflight; do not repeat successful tests manually; independent original interaction or story gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHumanCanonicalReceiveBudget": {
     "date": "2026-12-06",
     "base": "db0673dc9c4036943fce8c4667f1314ba2bf07ec",

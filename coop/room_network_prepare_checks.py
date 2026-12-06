@@ -921,7 +921,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('hostAppearancePeerMaskFromGameThread()', (root/'app/src/main/java/com/racas/black/coop/RoomSession.java').read_text(encoding='utf-8'))
             self.assertIn('session.pollOriginalGuestHumanWorldFrameFromGameThread()',app)
             self.assertIn('s.pollOriginalGuestNpcWorldFrameFromGameThread()',app)
-            self.assertIn('RoomGuestHostWorldSource.pack(before,source,roster)',staging)
+            self.assertIn('int[] frame=originalGuestCanonicalEnvelopeLocked(before,roster,timed);',staging)
             self.assertIn('originalRunningReadyEpisode!=lastSourceStage.originalEpisode',staging)
             self.assertIn('before.same(originalGuestSourceTicketLocked())?frame:empty',staging)
             self.assertIn('session.offerScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,',app)

@@ -1,3 +1,11 @@
+## Chat Work68 — تصحيح فحص تجهيز غلاف عمر لقطة البشر، 2026-12-06
+
+على `4b7751b7f823a76093cde75554e1713baaca9735` CI 5/6: TLS47647544930/job146075843185 أثبت GUEST_HUMAN_RECEIVE_BUDGET_JAVA_PASS؛ parallel47647544921/job146075843369 أثبت GUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS وGUEST_HUMAN_RECEIVE_BUDGET_BARRIER_PASS. Android source47647545021 وAndroid TLS47647544887 وUDP47647544898 ناجحة. Source preflight47647545022/job146075843324 فشل في 1/11 فحص تجهيز، عند room_network_prepare_checks.py:924 بسبب توقع نصي قديم RoomGuestHostWorldSource.pack(before,source,roster)، قبل تنفيذ الفحوص اللاحقة في ذلك المشغل.
+
+التصحيح اختبار فقط: أبقينا التوقع الفعلي الجديد pack(before,received.world,roster) عند407، واستبدلنا التوقع المكرر القديم عند924 بفحص أن timed مع الميزانية يدخل الغلاف exact scope فعلياً (originalGuestCanonicalEnvelopeLocked(before,roster,timed)). راجعنا جميع assertIn النصية المباشرة على staging ومطابقتها مع RoomSession الفعلي، لا حذف حارس أو تعديل كود تشغيل. لم يُشغّل شيء محلياً أو يدوياً؛ ينتظر preflight الجديد. لا تعِد الاختبارات الناجحة دون تغيير أو سبب. لا مسار خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق نجاح التجهيز ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work68 — الحفاظ على عمر استقبال لقطة البشر في native، 2026-12-06
 
 على `db0673dc9c4036943fce8c4667f1314ba2bf07ec` CI 5/5: TLS47645554296/job146069545701 أثبت HOST_CONTROL_HEARTBEAT_RESERVATION_PASS وFIRST_STAGE_EXACT_ROSTER_ADMISSION_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android TLS47645554289 وAndroid source47645554315 وpreflight47645554292 وUDP47645554297 ناجحة. لا إعادة يدوية.
