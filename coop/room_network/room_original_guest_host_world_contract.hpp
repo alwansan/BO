@@ -11,6 +11,7 @@ namespace blackcoop {
 struct OriginalHostAvatar{
     uint8_t id=0;
     int32_t x=0,y=0,z=0,yaw=0,flags=0;
+    bool operator==(const OriginalHostAvatar&)const noexcept=default;
 };
 class OriginalGuestHostWorldInbox final {
     static constexpr uint64_t kFreshMs=350;
@@ -72,15 +73,29 @@ public:
     bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
                       const int32_t* data,size_t n,uint64_t now,
                       uint32_t remainingMs=static_cast<uint32_t>(kFreshMs))noexcept{
-        if(remainingMs>kFreshMs||!onOwner()||!ValidOriginalGuestCanonicalScope(scope)||!data||n<4||
+        if(!onOwner())return false;
+        // Parse the complete scoped JNI sample in detached storage. Only
+        // an exact duplicate may retain live values. Preserve the previous
+        // signed scope/tick as a watermark on invalid evidence; a subsequent
+        // duplicate cannot make the revoked values available again.
+        const auto reject=[&]()noexcept{lastAt_=0;return false;};
+        if(remainingMs>kFreshMs||!ValidOriginalGuestCanonicalScope(scope)||!data||n<4||
            data[0]<=0||static_cast<uint32_t>(data[0])!=scope.sceneEpoch||
-           data[2]!=scope.selfSlot)return false;
-        if(!SameOriginalGuestCanonicalScope(scope,sourceScope_))Clear();
-        if(!Ingest(data,n,now))return false;
-        sourceScope_=scope;freshBudget_=remainingMs;return true;
+           data[2]!=scope.selfSlot)return reject();
+        OriginalGuestHostWorldInbox candidate;
+        if(!candidate.Ingest(data,n,now))return reject();
+        if(SameOriginalGuestCanonicalScope(scope,sourceScope_)){
+            if(candidate.tick_<tick_||now<lastAt_)return reject();
+            if(candidate.tick_==tick_){
+                if(candidate.actors_!=actors_)return reject();
+                return false; // exact duplicate never renews or revives values
+            }
+        }
+        candidate.sourceScope_=scope;candidate.freshBudget_=remainingMs;
+        *this=candidate;return true;
     }
     bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{
-        return onOwner()&&ValidOriginalGuestCanonicalScope(scope)&&
+        return onOwner()&&lastAt_&&ValidOriginalGuestCanonicalScope(scope)&&
                SameOriginalGuestCanonicalScope(sourceScope_,scope);
     }
     bool ReadRemote(uint8_t id,uint64_t nowMs,OriginalHostAvatar& out)const noexcept{

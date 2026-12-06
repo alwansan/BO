@@ -1,3 +1,13 @@
+## Chat Work68 — إبطال قيم البشر وNPC عند تعارض قراءة scoped، 2026-12-07
+
+على `4788c6d620484729c24f0dbbbcf0d8e76503fc69` CI 6/6: preflight47716138038/job146292705119 أكد ORIGINAL_GUEST_OBJECT_PAUSE_CLASSIFICATION_TLS_PASS وREAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS؛ TLS47716137985 وAndroid platform47716138001 وAndroid source47716138039 وparallel47716137998 وUDP47716137999 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في حاجز العالم/الأهداف: IngestScoped للبشر وNPC يعيد false لكل من duplicate صحيح وpayload داخلي تالف؛ المستدعي JNI لا يميز النتيجتين وقد تبقى قيم سابقة fresh عند رفض frame تالف بنفس النطاق. parse في candidate محدود على خيط المالك؛ exact duplicate كامل المحتوى فقط لا يغير العمر. invalid scope/payload/budget أو conflicting same-tick أو rollback يبطل ختم الإتاحة ويبقي scope/tick والبيانات غير قابلة للقراءة؛ same/older tick لا يعيد الإتاحة، أحدث tick صالح يستعيدها بالميزانية الواردة. MatchesSourceScope يرفض الختم المبطل. raw Ingest وClear الصريح عند فقد المشهد/bridge/tombstone كما كانا؛ scope مختلف صالح يبدأ مستقلاً كما كان. لا تغيير wire أو350ms أو quorum أو READY/COMMIT/actor/AI/save ولا ضمان كشف تلف خارج هذا المسار. لا عطل هاتف مقاس.
+
+اختبارا contract الفعليان يحقنان سبع حالات invalid لكل قناة: conflict/field/older/clock/invalid key/length/budget، exact duplicate بلا تجديد، لا read/Fresh/scope بعد الرفض، رفض إعادة نفس أو أقدم tick، newer recovery، foreign-thread no mutation. العلامتان GUEST_SCOPED_HUMAN_INVALIDATION_PASS وGUEST_SCOPED_NPC_INVALIDATION_PASS متوقعتان؛ staging يربط contract المستخدم. لم يشغلا محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — استمرار FIFO عند توقف شاهد المشهد مؤقتاً، 2026-12-07
 
 على `40e7c159a8c47054280a7cdc2601b255ffdd8b6c` CI 5/5: preflight47715222396/job146289795719 أكد OBJECTIVE_BOUNDED_BURST_WORLD_TLS_PASS وOBJECTIVE_BURST_CONTROL_PRIORITY_TLS_PASS وOBJECTIVE_REAL_TLS_PASS scenarios=12؛ TLS47715222338 وAndroid platform47715222378 وAndroid source47715222336 وUDP47715222395 ناجحة. لا إعادة يدوية.

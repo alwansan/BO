@@ -79,5 +79,37 @@ int main(){
     assert(guest.IngestScoped(scope,refreshed,22,2020,350));
     assert(guest.Fresh(2370)&&!guest.Fresh(2371));
     std::cout<<"GUEST_HUMAN_RECEIVE_BUDGET_NATIVE_PASS: remaining receive duration, duplicate, zero budget and new tick; synthetic only\n";
+    for(unsigned fault=0;fault<7;++fault){
+        OriginalGuestHostWorldInbox scoped;
+        int32_t current[22];for(int i=0;i<22;++i)current[i]=valid[i];
+        current[1]=5;
+        assert(scoped.IngestScoped(scope,current,22,3000,50));
+        assert(!scoped.IngestScoped(scope,current,22,3010,350));
+        assert(scoped.Fresh(3050)&&!scoped.Fresh(3051));
+        assert(scoped.ReadRemote(1,3010,remote));
+        int32_t bad[22];for(int i=0;i<22;++i)bad[i]=current[i];
+        auto key=scope;size_t words=22;uint64_t at=3011;uint32_t budget=350;
+        switch(fault){
+            case 0: ++bad[5];break;
+            case 1: ++bad[1];bad[7]=21000000;break;
+            case 2: --bad[1];break;
+            case 3: at=2999;break;
+            case 4: key.tokenLo=0;break;
+            case 5: words=21;break;
+            case 6: budget=351;break;
+        }
+        assert(!scoped.IngestScoped(key,bad,words,at,budget));
+        assert(!scoped.Fresh(3011)&&!scoped.MatchesSourceScope(scope)&&
+               !scoped.ReadRemote(1,3011,remote)&&scoped.Tick()==5);
+        assert(!scoped.IngestScoped(scope,current,22,3012,350));
+        assert(!scoped.IngestScoped(scope,valid,22,3013,350));
+        assert(!scoped.Fresh(3013)&&scoped.Tick()==5);
+        ++current[1];
+        assert(scoped.IngestScoped(scope,current,22,3020,5));
+        assert(scoped.ReadRemote(1,3025,remote)&&!scoped.Fresh(3026));
+        std::thread other([&]{assert(!scoped.IngestScoped(scope,nullptr,0,3021));});
+        other.join();assert(scoped.Fresh(3025));
+    }
+    std::cout<<"GUEST_SCOPED_HUMAN_INVALIDATION_PASS exact duplicate retains original budget, invalid read revokes without losing tick, newer recovery; synthetic only\n";
     std::cout<<"GUEST_ORIGINAL_HOST_WORLD_INBOX_PASS: trusted host snapshot, 3 remote humans, TTL, epoch/identity, no original actor writes\n";
 }

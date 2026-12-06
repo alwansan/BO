@@ -68,6 +68,36 @@ int main(){
   assert(scoped.IngestScoped(key,third,9,2020,350));
   assert(scoped.Read(15,2370,v)&&!scoped.Fresh(2371));
   std::cout<<"GUEST_NPC_RECEIVE_BUDGET_NATIVE_PASS: remaining receive duration, duplicate, empty, new tick; synthetic only"<<std::endl;
+  for(unsigned fault=0;fault<7;++fault){
+   OriginalGuestHostNpcInbox current;
+   int32_t frame[]={7,5,1,15,0,0,0,800,1};
+   assert(current.IngestScoped(key,frame,9,3000,50));
+   assert(!current.IngestScoped(key,frame,9,3010,350));
+   assert(current.Fresh(3050)&&!current.Fresh(3051));
+   int32_t bad[9];for(int i=0;i<9;++i)bad[i]=frame[i];
+   auto scope=key;size_t words=9;uint64_t at=3011;uint32_t budget=350;
+   switch(fault){
+    case 0: ++bad[7];break;
+    case 1: ++bad[1];bad[8]=2;break;
+    case 2: --bad[1];break;
+    case 3: at=2999;break;
+    case 4: scope.tokenLo=0;break;
+    case 5: words=8;break;
+    case 6: budget=351;break;
+   }
+   assert(!current.IngestScoped(scope,bad,words,at,budget));
+   assert(!current.Fresh(3011)&&!current.MatchesSourceScope(key)&&
+          !current.Read(15,3011,v)&&current.Tick()==5);
+   assert(!current.IngestScoped(key,frame,9,3012,350));
+   assert(!current.IngestScoped(key,first,9,3013,350));
+   assert(!current.Fresh(3013)&&current.Tick()==5);
+   ++frame[1];
+   assert(current.IngestScoped(key,frame,9,3020,5));
+   assert(current.Read(15,3025,v)&&!current.Fresh(3026));
+   std::thread other([&]{assert(!current.IngestScoped(key,nullptr,0,3021));});
+   other.join();assert(current.Fresh(3025));
+  }
+  std::cout<<"GUEST_SCOPED_NPC_INVALIDATION_PASS exact duplicate retains budget, invalid read revokes without losing tick, newer recovery; synthetic only"<<std::endl;
  }
  int32_t tombstone[]={0,0,0};
  assert(s.Ingest(tombstone,3,1450));assert(!s.Read(15,1450,v));

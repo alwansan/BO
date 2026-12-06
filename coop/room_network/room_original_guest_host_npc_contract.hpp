@@ -11,6 +11,7 @@ namespace blackcoop {
 struct OriginalNpcValue{
  uint8_t slot=255u,flags=0;
  int32_t x=0,y=0,z=0,healthCenti=0;
+ bool operator==(const OriginalNpcValue&)const noexcept=default;
 };
 class OriginalGuestHostNpcInbox final {
  std::array<OriginalNpcValue,32> npcs_{};
@@ -67,14 +68,26 @@ public:
  bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
                    const int32_t* f,size_t n,uint64_t now,
                    uint32_t remainingMs=350u)noexcept{
-  if(remainingMs>350u||!owner()||!ValidOriginalGuestCanonicalScope(scope)||!f||n<3||
-     f[0]<=0||static_cast<uint32_t>(f[0])!=scope.sceneEpoch)return false;
-  if(!SameOriginalGuestCanonicalScope(scope,sourceScope_))Clear();
-  if(!Ingest(f,n,now))return false;
-  sourceScope_=scope;freshBudget_=remainingMs;return true;
+  if(!owner())return false;
+  // A conflicting or invalid scoped poll revokes availability, not the
+  // previous signed scope/tick watermark. Raw Ingest remains unchanged.
+  const auto reject=[&]()noexcept{receivedAt_=0;return false;};
+  if(remainingMs>350u||!ValidOriginalGuestCanonicalScope(scope)||!f||n<3||
+     f[0]<=0||static_cast<uint32_t>(f[0])!=scope.sceneEpoch)return reject();
+  OriginalGuestHostNpcInbox candidate;
+  if(!candidate.Ingest(f,n,now))return reject();
+  if(SameOriginalGuestCanonicalScope(scope,sourceScope_)){
+   if(candidate.tick_<tick_||now<receivedAt_)return reject();
+   if(candidate.tick_==tick_){
+    if(candidate.npcs_!=npcs_)return reject();
+    return false; // exact duplicate never renews or revives values
+   }
+  }
+  candidate.sourceScope_=scope;candidate.freshBudget_=remainingMs;
+  *this=candidate;return true;
  }
  bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{
-  return owner()&&ValidOriginalGuestCanonicalScope(scope)&&
+  return owner()&&receivedAt_&&ValidOriginalGuestCanonicalScope(scope)&&
          SameOriginalGuestCanonicalScope(sourceScope_,scope);
  }
  bool Read(uint8_t slot,uint64_t now,OriginalNpcValue& out)const noexcept{
