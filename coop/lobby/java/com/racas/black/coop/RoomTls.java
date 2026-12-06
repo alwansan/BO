@@ -513,7 +513,8 @@ public final class RoomTls {
         }
         int[] firstStageFrontendPlan(){
             synchronized(lock){
-                if(closed||story==null||storyCommitted)return new int[8];
+                // A pending room is not a pending launch for a locally READY host.
+                if(closed||story==null||storyCommitted||(storyReadyMask&1)!=0)return new int[8];
                 try{return packPendingFrontendPlan(story,storyCommitted,snapshot(),true,true);}
                 catch(IOException unavailable){return new int[8];}
             }
@@ -1010,7 +1011,9 @@ public final class RoomTls {
         }
         int[] pendingFrontendPlan(boolean firstStageOnly){
             synchronized(lifecycle){
-                if(closed.get())return new int[8];
+                // A locally queued READY is not delivery or COMMIT, but the
+                // same ticket must not authorize another original launch.
+                if(closed.get()||storyReadySent||readySourceRetired)return new int[8];
                 return packPendingFrontendPlan(story,storyCommitted,view,false,firstStageOnly);
             }
         }

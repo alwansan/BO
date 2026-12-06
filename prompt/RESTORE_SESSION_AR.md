@@ -1,3 +1,13 @@
+## Chat Work68 — إيقاف خطة الإطلاق الأصلية بعد READY المحلي، 2026-12-06
+
+على `0ba1983c73ea2e8f5b15203217a07f91d6f7448d` CI 4/4: TLS47659976036/job146115042346 أثبت HOST_PENDING_STORY_WITHDRAWAL_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ Android47659975991/job146115042139 أثبت HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS وINSTRUMENTATION_CODE -1؛ preflight47659976061 وUDP47659976050 ناجحة. لا إعادة يدوية.
+
+فجوة مختلفة عن نص واجهة READY: RoomTls.java:514–520 و1013–1018 يعيدان خطة القائمة الأصلية طالما PREPARE غير ملتزمة، حتى بعد READY المحلي أو تقاعده. room_original_first_stage_auto_menu_witness.hpp يعيد فحص facade قبل إدخال القائمة؛ عند إطلاق يدوي لم يستهلك auto-gate، لا ينبغي أن تبقى التذكرة القديمة مخولة لإطلاق آخر. لا عطل هاتف مقاس. تحت القفل الموجود: المضيف يخفي firstStageFrontendPlan بعد bit1، الضيف يخفي pendingFrontendPlan بعد storyReadySent أو readySourceRetired. الإدراج ليس وصول READY، ولا تمنع هذه القراءة اللاعب من إجراءات اللعبة اليدوية. باقي الأعضاء غير الجاهزين يقرؤون خططهم ذاتها؛ PREPARE جديدة تعيد الصلاحية بحسب الدورة الحالية. لا تغيير wire/READY/COMMIT أو native menu/loader أو حفظ؛ matched launch key في eye witness مستقل عن cache، ولا ضمان ذرية بعد آخر قراءة JNI. لا إعادة إقرار مشهد متقاعد أو تشغيل خاص.
+
+RoomFirstStageFourHumanStartTlsTest: host READY قبل بقية الأعضاء، guest READY بالتتابع مع بقاء خطة المضيف غير الجاهز، مرحلة لاحقة مع attestation اصطناعي لضيف ثم unload قبل COMMIT، الآخران يستمران بقراءة الخطة، ABORT ثم PREPARE جديدة تمسح الحجز/التقاعد وتعيد الخطط. FRONTEND_LOCAL_READY_LAUNCH_RETIREMENT_TLS_PASS متوقعة؛ staging يفحص الحارس قبل packing. لم يشغّل محليًا. لا أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إلغاء المضيف طلب المرحلة المعلّق دون مغادرة الغرفة، 2026-12-06
 
 على `f2dec81dcde41f2ad976107dd221d4e9605d19de` CI 4/4: Android47658794635/job146111309421 أثبت GUEST_LATER_MISSION_READY_DISPLAY_ANDROID_PASS وINSTRUMENTATION_CODE -1؛ TLS47658794586/job146111308999 أثبت GUEST_READY_DISPLAY_LIFECYCLE_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS؛ preflight47658794669 وUDP47658794572 ناجحة. خطأ التجميع السابق أُغلق؛ لا إعادة يدوية.

@@ -383,8 +383,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             guest_frontend=tls.split('int[] pendingFrontendPlan(boolean firstStageOnly){',1)[1].split('/**',1)[0]
             self.assertIn('synchronized(lock){',host_frontend)
             self.assertIn('packPendingFrontendPlan(story,storyCommitted,snapshot(),true,true)',host_frontend)
+            self.assertLess(host_frontend.index('(storyReadyMask&1)!=0'),host_frontend.index('packPendingFrontendPlan('))
             self.assertIn('synchronized(lifecycle){',guest_frontend)
             self.assertIn('packPendingFrontendPlan(story,storyCommitted,view,false,firstStageOnly)',guest_frontend)
+            self.assertLess(guest_frontend.index('storyReadySent||readySourceRetired'),guest_frontend.index('packPendingFrontendPlan('))
             self.assertIn('if(story!=null&&storyCommitted){\n                            rejection=RoomWire.REJECT_ACTIVE_STORY;',tls)
             self.assertIn('if(peer==null){reject(out,rejection);return;}',tls)
             self.assertIn('reason==RoomWire.REJECT_ACTIVE_STORY?"Mission in progress; join between missions":',staging)

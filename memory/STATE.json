@@ -1,4 +1,26 @@
 {
+  "work68ChatFrontendLocalReadyLaunchRetirement": {
+    "date": "2026-12-06",
+    "base": "0ba1983c73ea2e8f5b15203217a07f91d6f7448d",
+    "validation": {
+      "success": 4,
+      "tls": 47659976036,
+      "tlsJob": 146115042346,
+      "android": 47659975991,
+      "androidJob": 146115042139,
+      "preflight": 47659976061,
+      "udp": 47659976050,
+      "markers": [
+        "HOST_PENDING_STORY_WITHDRAWAL_TLS_PASS",
+        "HOST_PENDING_STORY_WITHDRAWAL_ANDROID_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Under existing transport lifecycle locks, stop supplying original frontend launch authorization for host after its own READY bit, guest after own READY queue admission or retirement, even before COMMIT. Other pending participants unchanged; a fresh ticket restores plans. No change to READY/COMMIT, native loader, wire, or scene-state proof.",
+    "test": "FRONTEND_LOCAL_READY_LAUNCH_RETIREMENT_TLS_PASS expected: four actual TLS endpoints, host and independent guest readiness before COMMIT, original-source synthetic retirement on pending later mission, unchanged other plans, ABORT and new ticket. Staging guards before packing. No local execution.",
+    "next": "Verify existing new CI and literal marker, then independent ordinary gameplay gap.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatHostPendingStoryWithdrawal": {
     "date": "2026-12-06",
     "base": "f2dec81dcde41f2ad976107dd221d4e9605d19de",
