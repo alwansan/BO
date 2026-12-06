@@ -1,3 +1,11 @@
+## Chat Work68 — تصحيح ترتيب تعريف متغير فحص حداثة حركة الضيف، 2026-12-07
+
+على `a4afd496718e5b3117ed5f64f1c356113cd5d68b` CI 4/5: TLS47706947854/job146263545904 أكد HOST_GUEST_FEET_RECONCILE_USE_AGE_PASS؛ Android source47706947927 وAndroid platform47706948009 وUDP47706948027 ناجحة. preflight47706948110/job146263546498 فشل في test_network_test_package_has_real_but_isolated_android_bridge:405 بـUnboundLocalError للمتغير tls قبل تعريفه.
+
+التصحيح في الاختبار فقط: نقل assertIn للحارس المشترك cameraReceiptFresh وشرط receipt timestamp إلى ما بعد تحميل RoomTls.java في نفس الاختبار، دون حذف أو تخفيف أي assert. لا تغيير Java المنتج أو بروتوكول أو مهلة أو اختبار الحركة، ولا إعادة يدوية للفحوص الناجحة. لم يشغّل preflight محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI الجديد؛ لا تبدأ فجوة أخرى قبل حسم preflight.
+
+---
+
 ## Chat Work68 — صلاحية عينة أقدام الضيف عند استعمال المضيف، 2026-12-07
 
 على `8dfdaeb1bfcc06f7f24c3e597e7d2a0b1376e48d` CI 5/5: TLS47705949568/job146260409561 أكد HOST_NPC_QUEUE_EXPIRY_TLS_PASS؛ preflight47705949393 وAndroid source47705949410 وAndroid platform47705949497 وUDP47705949605 ناجحة. لا إعادة يدوية.

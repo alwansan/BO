@@ -1,4 +1,26 @@
 {
+  "work68ChatGuestFeetUseAgePreflightFix": {
+    "date": "2026-12-07",
+    "base": "a4afd496718e5b3117ed5f64f1c356113cd5d68b",
+    "validation": {
+      "success": 4,
+      "total": 5,
+      "tls": 47706947854,
+      "tlsJob": 146263545904,
+      "androidSource": 47706947927,
+      "androidPlatform": 47706948009,
+      "udp": 47706948027,
+      "failedPreflight": 47706948110,
+      "failedJob": 146263546498,
+      "markers": [
+        "HOST_GUEST_FEET_RECONCILE_USE_AGE_PASS"
+      ]
+    },
+    "failure": "UnboundLocalError: tls accessed before local assignment at room_network_prepare_checks.py:405.",
+    "change": "Test-only move the same two source assertions immediately after existing RoomTls.java read. No production or fixture change. No manual reruns.",
+    "next": "Verify new source preflight, no private path/assets/keys or lab. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestFeetUseAge": {
     "date": "2026-12-07",
     "base": "8dfdaeb1bfcc06f7f24c3e597e7d2a0b1376e48d",

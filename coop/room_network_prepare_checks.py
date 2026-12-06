@@ -402,8 +402,6 @@ class RoomNetPrepareTests(unittest.TestCase):
             staging=(root/'app/src/main/java/com/racas/black/coop/RoomSession.java').read_text(encoding='utf-8')
             self.assertIn('hostHumanPoses.observeHostSourceFeet(',staging)
             self.assertIn('eye.playerSlot,eye.camera,eye.receivedAtNs,System.nanoTime())',staging)
-            self.assertIn('cameraReceiptFresh(p.latestEyeAtNs,at)',tls)
-            self.assertIn('receivedAtNs>0&&atNs>=receivedAtNs&&',tls)
             self.assertIn('prepareObservedHostStageFromGameThread()',staging)
             self.assertIn('guestPreparedStoryFromOriginalFrontend()',staging)
             self.assertIn('originalGuestFrontendThread',staging)
@@ -437,6 +435,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('hostHumanPoses.acceptAuthenticated(',staging)
             self.assertIn('hostHumanPoses.acceptAuthenticated(exact,sample.playerSlot,',staging)
             tls=(root/'app/src/main/java/com/racas/black/coop/RoomTls.java').read_text(encoding='utf-8')
+            self.assertIn('cameraReceiptFresh(p.latestEyeAtNs,at)',tls)
+            self.assertIn('receivedAtNs>0&&atNs>=receivedAtNs&&',tls)
             host_frontend=tls.split('int[] firstStageFrontendPlan(){',1)[1].split('/** A false hostSceneLoaded()',1)[0]
             guest_frontend=tls.split('int[] pendingFrontendPlan(boolean firstStageOnly){',1)[1].split('/**',1)[0]
             self.assertIn('synchronized(lock){',host_frontend)
