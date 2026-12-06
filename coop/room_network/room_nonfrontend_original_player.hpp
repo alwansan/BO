@@ -7,6 +7,25 @@
 #include <cstdint>
 
 namespace blackcoop {
+// Capture only the three original source words needed by the eye-side
+// scene predicate. Missing input must flow through the existing negative
+// observations, not preserve a previously qualified scene by early return.
+struct OriginalEyeSceneRoots {
+    uint32_t game=0,world=0,state=0;
+};
+template<class Contains,class Read32>
+inline OriginalEyeSceneRoots CaptureOriginalEyeSceneRoots(
+    uint32_t gameAt,uint32_t worldAt,uint32_t stateOffset,uint32_t frontEndOffset,
+    Contains&& contains,Read32&& read32) noexcept {
+    if(!contains(gameAt,4u)||!contains(worldAt,4u))return {};
+    const uint32_t game=read32(gameAt),world=read32(worldAt);
+    if(game<0x10000u||world<0x10000u)return {};
+    const uint64_t stateAt=uint64_t(game)+stateOffset;
+    if(stateAt+4u>0x100000000ull||
+       uint64_t(game)+frontEndOffset>UINT32_MAX||
+       !contains(static_cast<uint32_t>(stateAt),4u))return {};
+    return {game,world,read32(static_cast<uint32_t>(stateAt))};
+}
 class NonFrontendOriginalPlayerWitness final {
     uint32_t world_=0,state_=0;
     uint8_t consecutive_=0;

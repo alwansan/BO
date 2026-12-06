@@ -1,4 +1,23 @@
 {
+  "work68ChatOriginalEyeSceneRootSpan": {
+    "date": "2026-12-06",
+    "base": "dab0835e700fccc0fbc0b996e00e9b0f5434d60d",
+    "validation": {
+      "success": 3,
+      "preflight": 47697589609,
+      "preflightJob": 146234014704,
+      "androidSource": 47697589546,
+      "udp": 47697589586,
+      "markers": [
+        "ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS",
+        "ROOM_NET_STAGE_PASS"
+      ]
+    },
+    "change": "Eye-side game/world root slots and gameState word guarded before read; 64-bit state and frontend extent; missing source flows as zero roots through existing negative scene observations rather than early return. No readiness thresholds, wire, actor or original write changes; no allocation lifetime proof.",
+    "test": "ORIGINAL_EYE_SCENE_ROOT_SPAN_PASS expected: synthetic root/state reads, failed spans and overflow reject, existing stability reset and 30 fresh samples recover. Staging checks contract integration. Not yet CI verified.",
+    "next": "Verify normal CI and marker. No private path/assets/keys or lab. Phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalFirstStreamSourceSpan": {
     "date": "2026-12-06",
     "base": "26d2a44a32f63e22b515b5ae9a14a2df4a2ec79b",

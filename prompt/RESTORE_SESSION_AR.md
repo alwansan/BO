@@ -1,3 +1,13 @@
+## Chat Work68 — حراسة جذور المشهد في رصد حركة اللاعب، 2026-12-06
+
+على `dab0835e700fccc0fbc0b996e00e9b0f5434d60d` CI 3/3: preflight47697589609/job146234014704 أكد ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS وROOM_NET_STAGE_PASS، Android source47697589546 وUDP47697589586 ناجحة. التصحيح السابق اختبار فقط؛ لا إعادة يدوية.
+
+فجوة مستقلة عن أول دخول streaming ومتجهات اللاعب: room_original_eye_witness.hpp:118–120 قرأ game/world وgameState بلا فحص. استخدم CaptureOriginalEyeSceneRoots في العقد الموجود: تحقق root slots قبل القراءة، رفض الجذر المنخفض، امتداد state word وحساب frontend في 64-bit قبل probe/المقارنة. عند تعذر أي قراءة أعطِ جذوراً صفرية إلى مسار الرصد السلبي الموجود بدلاً من return يترك أهلية سابقة. لا تغير cadence أو thresholds أو READY/COMMIT أو JNI/wire أو actor/AI/save. لا إثبات lifetime أو crash هاتف مقاس.
+
+test_room_nonfrontend_original_player.cpp: رصد اصطناعي لقراءات الجذور والـstate، منع القراءة قبل probe عند فقد الصفحة أو overflow، تصفير الأهلية ثم 30 عينة جديدة للتعافي. ORIGINAL_EYE_SCENE_ROOT_SPAN_PASS متوقعة؛ staging يتحقق من توصيل العقد قبل stable. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — حماية هوية أول دخول تحميل أصلي عند تعذر المصدر، 2026-12-06
 
 على `26d2a44a32f63e22b515b5ae9a14a2df4a2ec79b` CI 5/5: TLS47694399023/job146223955496 أثبت ORIGINAL_HOST_SIGNED_EPOCH_OBJECT_SCOPE_TLS_PASS وRETIRED_GUEST_OBJECT_STREAM_TLS_PASS؛ preflight47694399060 وAndroid source47694398983 وAndroid platform47694398977 وUDP47694398999 ناجحة. لا إعادة يدوية.

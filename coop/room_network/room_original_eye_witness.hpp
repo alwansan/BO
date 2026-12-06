@@ -11,6 +11,7 @@
 #include "coop/room_original_scene_lifetime_trace.hpp"
 #include "kernel/memory.h"
 #include "coop/room_nonfrontend_original_player.hpp"
+#include "coop/room_original_guest_span.hpp"
 #include "coop/room_world_tick.hpp"
 #include "kernel/coop_stage_resource_contract.hpp"
 #include "coop/room_original_mission_field_hint.hpp"
@@ -115,9 +116,15 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     // Same frontend state predicate as pinned original exit_menu.cpp.
     // A stable non-frontend original player is a diagnostic candidate only.
     // DO NOT send STORY_READY, PREPARE, COMMIT or modify original game state.
-    uint32_t game=kernel::R32(layout::kGame);
-    uint32_t world=kernel::R32(layout::kWorld);
-    uint32_t state=game?kernel::R32(game+layout::kGameState):0;
+    const auto roots=CaptureOriginalEyeSceneRoots(
+        layout::kGame,layout::kWorld,layout::kGameState,layout::kFrontEnd,
+        [](uint32_t addr,uint32_t size) noexcept {
+            return OriginalGuestSpanCommitted(addr,size);
+        },
+        [](uint32_t addr) noexcept {return kernel::R32(addr);});
+    // Continue the negative observation path when roots are unavailable;
+    // the existing scene, resource and publication gates must see the loss.
+    const uint32_t game=roots.game,world=roots.world,state=roots.state;
     static NonFrontendOriginalPlayerWitness stable;
     if(stable.Observe(game,state,layout::kFrontEnd,world,true))
         SendSafeWorldCodeToAndroid(13); // coarse fixed event, NOT scene proof
