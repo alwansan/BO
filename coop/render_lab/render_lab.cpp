@@ -419,17 +419,27 @@ int main() {
         // Distinct peers in one owned view, no clear between submissions.
         // The second draw must consume its own vertices and mask rather
         // than the first draw's recycled VB or texture.
-        auto left=named,right=named;left.x=-50;right.x=50;right.peer=3;right.name[0]='B';
+        auto left=named,right=named;left.x=-95;right.x=95;right.peer=3;right.name[0]='B';
         blackcoop::ModNameQuad leftQuad,rightQuad;
         Require(blackcoop::PrepareModNameQuad(original,nameCamera,left,tex,leftQuad)&&
                 blackcoop::PrepareModNameQuad(original,nameCamera,right,changed,rightQuad),
                 "two name quads preparation failed");
+        Require(leftQuad.vertices[0].x==-1.f&&rightQuad.vertices[1].x==1.f&&
+                leftQuad.vertices[1].x>-.95f&&rightQuad.vertices[0].x<.95f,
+                "edge fit lost projected anchor");
+        auto offscreen=left;offscreen.x=-101;
+        blackcoop::ModNameQuad rejectedQuad;
+        Require(!blackcoop::PrepareModNameQuad(original,nameCamera,offscreen,tex,rejectedQuad),
+                "offscreen label accepted");
+        offscreen=right;offscreen.x=101;
+        Require(!blackcoop::PrepareModNameQuad(original,nameCamera,offscreen,tex,rejectedQuad),
+                "offscreen label accepted");
         clear(1.0f);
         drawName(leftQuad,nameHeader);drawName(rightQuad,other);
-        ExpectColor(Pixel(color,12,28),0xffffffffu,"two_names_left_opaque");
-        ExpectColor(Pixel(color,19,28),0xff889098u,"two_names_left_partial");
-        ExpectColor(Pixel(color,44,28),kClear,"two_names_right_transparent");
-        ExpectColor(Pixel(color,51,28),0xff889098u,"two_names_right_partial");
+        ExpectColor(Pixel(color,4,28),0xffffffffu,"two_names_left_opaque");
+        ExpectColor(Pixel(color,11,28),0xff889098u,"two_names_left_partial");
+        ExpectColor(Pixel(color,52,28),kClear,"two_names_right_transparent");
+        ExpectColor(Pixel(color,59,28),0xff889098u,"two_names_right_partial");
         ExpectColor(Pixel(color,32,28),kClear,"two_names_between_clear");
         // Reject before allocation and after the upload without issuing a
         // draw. A full opaque mask would overwrite the right transparent
@@ -444,8 +454,8 @@ int main() {
                 nameUpload.allocated==beforeReject+1&&nameUpload.freed==nameUpload.allocated,
                 "post-upload name scope rejection did not free");
         sync();
-        ExpectColor(Pixel(color,44,28),kClear,"revoked_name_no_draw");
-        ExpectColor(Pixel(color,12,28),0xffffffffu,"revoked_name_other_peer_unchanged");
+        ExpectColor(Pixel(color,52,28),kClear,"revoked_name_no_draw");
+        ExpectColor(Pixel(color,4,28),0xffffffffu,"revoked_name_other_peer_unchanged");
         const auto dirtyBefore=gpu::DirtyEpoch(nameData);
         // Real SDK Present (not a synthetic epoch increment), then wait for
         // the actual deferred backend to process it before rewriting bytes.
@@ -485,7 +495,7 @@ int main() {
         color.Free(); depth.Free();
         ImGui_ImplWin32_Shutdown(); ImGui::DestroyContext(); DestroyWindow(app::window);
         std::ofstream result("rasterization-result.json");
-        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":23,"fenced_upload_frees":23,"pad_intent_color_readback":true,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_slots_fixed_until_backend_teardown":true,"name_same_address_replacement_after_confirmed_present":true,"name_same_present_rewrite_rejected":true,"production_name_submit":true,"name_vertex_allocations":8,"name_vertex_frees":8,"two_simultaneous_name_quads":true,"post_upload_revocation_no_draw":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
+        result << R"({"passed":true,"backend":"actual pinned SDK D3D12 through actual threaded backend","adapter":"required WARP software","owned_color_readback":true,"depth_occlusion_verified":true,"depth_readback_available":false,"placeholder_depth_write_absent":true,"kernel_upload_allocations":23,"fenced_upload_frees":23,"pad_intent_color_readback":true,"canonical_heading_color_readback":true,"separated_peer_depth_order_readback":true,"full_ticket_three_human_markers":true,"reciprocal_role_color_readback":true,"distinct_synthetic_projections":true,"sequential_owned_surface_views":true,"source_state_unchanged":true,"synthetic_name_mask_alpha_depth_readback":true,"name_slots_fixed_until_backend_teardown":true,"name_same_address_replacement_after_confirmed_present":true,"name_same_present_rewrite_rejected":true,"production_name_submit":true,"name_vertex_allocations":8,"name_vertex_frees":8,"two_simultaneous_name_quads":true,"on_screen_name_horizontal_edge_fit":true,"post_upload_revocation_no_draw":true,"assets_used":false,"game_camera_verified":false,"gameplay_verified":false})";
         Require(bool(result),"result metadata write failed");
         std::puts("RECIPROCAL_ROLE_WARP_READBACK_PASS opposite peer colors, self absent, distinct synthetic projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("CANONICAL_HEADING_WARP_READBACK_PASS stationary peer, tapered footprint reversed; NO_ANDROID_OR_ORIGINAL_ENGINE");
@@ -494,6 +504,7 @@ int main() {
         std::puts("MOD_HUMAN_PAD_INTENT_WARP_PASS reciprocal intent1/2/3/0 color readback, self absent, 23 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_MASK_WARP_READBACK_PASS synthetic alpha/transparent/occlusion, bounded owned texture slots; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS three fixed slots, same-present rejection, real queued present then same-address new mask; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("MOD_NAME_HORIZONTAL_EDGE_FIT_WARP_PASS two on-screen anchors, complete horizontally fitted names, offscreen anchors rejected; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_PRODUCTION_SUBMIT_WARP_PASS two distinct masks/positions in one view, seven completed draws, eight fenced/rejected vertex releases, no revoked draw; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("ACTUAL_SDK_WARP_RASTERIZATION_PASS color_depth_occlusion_no_depth_write_real_queue_fence_no_assets_no_gameplay");
         return 0;

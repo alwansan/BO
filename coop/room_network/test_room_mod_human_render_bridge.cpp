@@ -571,6 +571,35 @@ int main() {
   assert(label.bgra==maskBefore&&draws==19&&allocations==26&&frees==26);
   assert(pollName());
   std::cout<<"MOD_NAME_MASK_JNI_SCOPE_PASS exact bounded schema3 copy, local refs, malformed/oversize and stale source rejected; synthetic only\n";
+  // Production quad geometry: near either horizontal edge, the complete
+  // label remains above the on-screen anchor without changing UV/width/depth.
+  {
+    blackcoop::OriginalWorldCameraFrame camera;
+    camera.serial=1;camera.view=s.transforms[2];camera.projection=s.transforms[3];
+    // Exact identity projection isolates edge placement from engine camera.
+    camera.view={1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1};
+    camera.projection=camera.view;
+    auto body=named.bodies[0];body.x=0;body.y=-185;body.z=50;
+    blackcoop::ModNameQuad middle,edge,rejected;
+    assert(blackcoop::PrepareModNameQuad(s,camera,body,label,middle));
+    for(int direction:{-1,1}){
+      body.x=100*direction;
+      assert(blackcoop::PrepareModNameQuad(s,camera,body,label,edge));
+      assert(direction<0?edge.vertices[0].x==-1.f:edge.vertices[1].x==1.f);
+      for(size_t i=0;i<edge.vertices.size();++i){
+        assert(edge.vertices[i].x>=-1.f&&edge.vertices[i].x<=1.f);
+        assert(edge.vertices[i].y==middle.vertices[i].y&&edge.vertices[i].z==middle.vertices[i].z&&
+               edge.vertices[i].u==middle.vertices[i].u&&edge.vertices[i].v==middle.vertices[i].v);
+      }
+      assert(std::fabs((edge.vertices[1].x-edge.vertices[0].x)-
+                      (middle.vertices[1].x-middle.vertices[0].x))<1e-6f);
+      body.x=101*direction;
+      assert(!blackcoop::PrepareModNameQuad(s,camera,body,label,rejected));
+    }
+    body.x=0;body.y=-80;
+    assert(!blackcoop::PrepareModNameQuad(s,camera,body,label,rejected));
+    std::cout<<"MOD_NAME_HORIZONTAL_EDGE_FIT_PASS on-screen full label, same size/UV/depth, offscreen and vertical overflow rejected; synthetic only\n";
+  }
   // Actual staged original bridge with in-frustum synthetic named body.
   // Existing body counts remain independent of the optional label queue.
   values[17]=0;values[18]=-185;values[19]=50;

@@ -1,3 +1,13 @@
+## Chat Work68 — إبقاء اسم اللاعب المرئي قرب الحافة الأفقية، 2026-12-06
+
+على `d33bf4b90f820e38f8bb693d1bacbe28e46ba864` CI 4/4: preflight47683129662/job146188528689 أثبت ORIGINAL_PLAYER_VECTOR_SPAN_BEFORE_READ_PASS وORIGINAL_PLAYER_EYE_AND_BODY_FEET_CONTRACT_PASS؛ parallel47683129690 وAndroid source47683129639 وUDP47683129628 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة: room_mod_name_texture.hpp:71–84 يرفض quad بالكامل عند امتداده خارج الحافة الأفقية حتى عندما يكون anchor داخل الشاشة. الآن أقل إزاحة أفقية عبر clamp(center)، نفس الحجم وUV وارتفاع y وعمق anchor ووجود anchor داخل المستطيل؛ لا اسم لموضع خارج الشاشة، لا توسعة لقص عمودي أو تغيير depth/State/ticket/peer أو texture lifetime/lease. قرار عرض للمود فقط؛ قد تتداخل أسماء لاعبين متقاربين كما سابقاً، وليس skeleton أو اسم مرئي مثبت على Android.
+
+اختبار geometry في staged bridge: الحافتان ±1، الحجم والارتفاع وUV والعمق ثابتة، رفض ±1.01 والامتداد العمودي. MOD_NAME_HORIZONTAL_EDGE_FIT_PASS متوقعة. اختبار WARP الموجود لاسمين مختلفين في view واحد ينقل الـanchors إلى ±0.95، يتوقع pixels 4/11 و52/59 بدل12/19 و44/51، يحفظ العدد8 لvertex allocations/frees ورفض revocation والموارد. MOD_NAME_HORIZONTAL_EDGE_FIT_WARP_PASS متوقعة؛ إحداثيات القراءة محسوبة لا مقاسة بعد، لم يشغّل محليًا. لا تغيير workflows أو مسار خاص أو أصول/مفاتيح أو فرع المختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — حراسة قراءة متجهات اللاعب الأصلي قبل أخذ العينة، 2026-12-06
 
 على `098cb5aa6370e74c53939927d743cf5a03396ff7` CI 5/5: preflight47682120028/job146185344769 أثبت ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS وORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS وROOM_NET_STAGE_PASS؛ parallel47682120062 وAndroid source47682119958 وharness47682120123 وUDP47682119974 ناجحة. لا إعادة يدوية.

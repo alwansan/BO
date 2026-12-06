@@ -1,4 +1,24 @@
 {
+  "work68ChatNameHorizontalEdgeFit": {
+    "date": "2026-12-06",
+    "base": "d33bf4b90f820e38f8bb693d1bacbe28e46ba864",
+    "validation": {
+      "success": 4,
+      "preflight": 47683129662,
+      "preflightJob": 146188528689,
+      "parallel": 47683129690,
+      "androidSource": 47683129639,
+      "udp": 47683129628,
+      "markers": [
+        "ORIGINAL_PLAYER_VECTOR_SPAN_BEFORE_READ_PASS",
+        "ORIGINAL_PLAYER_EYE_AND_BODY_FEET_CONTRACT_PASS"
+      ]
+    },
+    "change": "Mod-owned overhead name quad rejected a complete label when its on-screen anchor approached a horizontal viewport edge. Fit the complete name by the minimum horizontal shift, with anchor still inside quad; offscreen anchors and vertical overflow remain rejected. Same label bytes, size, depth, vertical position, UV, camera/ticket/peer gates, lease and draw counts. No original actor or name rendering measured on Android.",
+    "test": "MOD_NAME_HORIZONTAL_EDGE_FIT_PASS synthetic native geometry expected; existing real SDK WARP two distinct peer name draw readback now uses opposite horizontal edges, same pixel/lease count, MOD_NAME_HORIZONTAL_EDGE_FIT_WARP_PASS expected. Pixel positions are derived, not run locally. Existing workflow unchanged.",
+    "next": "Verify CI including WARP and both markers; then independent product gap. No private path/assets/keys or emulator branch. Physical phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatOriginalPlayerVectorSpan": {
     "date": "2026-12-06",
     "base": "098cb5aa6370e74c53939927d743cf5a03396ff7",

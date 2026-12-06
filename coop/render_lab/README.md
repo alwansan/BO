@@ -86,8 +86,10 @@ Android backend is not run here.
 
 The name pixel checks now call the actual production SubmitModNameQuad and
 ModNameVertexUploadKernel, not a manually retained vertex buffer. Two distinct
-synthetic peer labels draw at separate positions in the same owned view.
-The second peer's transparent and partial pixels must not borrow the first
+synthetic peer labels draw at separate horizontal edges in the same owned
+view. The projected anchors remain on-screen and inside their full fitted
+labels, with unchanged depth, width and UV; anchors outside the viewport
+are rejected. The second peer's transparent and partial pixels must not borrow the first
 peer's opaque mask. Rejected scope before allocation and after upload must
 not draw. Seven completed draws plus one post-upload rejection must release
 all eight vertex header/data pairs, with no busy free, quarantine, leaked
