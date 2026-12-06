@@ -4,7 +4,7 @@
 int main() {
   using namespace blackcoop;
   std::array<int32_t, 34> f{
-      1,   90,  2,      0,          1, -1,  0x12345678, -2,  15,    1, 7, 3,
+      2,   90,  2,      0,          1, -1,  0x12345678, -2,  15,    1, 7, 3,
       0,   1,   -1,     0x12345678, 2, 100, 200,        300, 4500,  0, 3, 400,
       500, 600, -18000, 1,          4, 700, 800,        900, 18000, 3};
   ModHumanPresentation p{};
@@ -34,7 +34,14 @@ int main() {
   bad(22, 2);
   bad(17, 20000001);
   bad(20, 18001);
-  bad(21, 4);
+  bad(0, 1);
+  bad(21, 8);
+  auto recent=f;
+  recent[21]=4; recent[27]=5; recent[33]=3;
+  ModHumanPresentation status;
+  assert(DecodeModHumanPresentation(recent.data(),recent.size(),90,2,0,status));
+  assert(ModHumanHasRecentOriginalPose(status,2)&&ModHumanHasRecentOriginalPose(status,3));
+  assert(!ModHumanHasRecentOriginalPose(status,4)&&!ModHumanHasRecentOriginalPose(status,1));
   auto zeroToken = f;
   zeroToken[6] = zeroToken[7] = 0;
   assert(!DecodeModHumanPresentation(zeroToken.data(), 34, 90, 2, 0, p));

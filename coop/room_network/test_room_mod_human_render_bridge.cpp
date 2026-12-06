@@ -94,8 +94,8 @@ std::recursive_mutex &Lock() { return mutex; }
 } // namespace d3d
 #include "room_mod_human_render_bridge.inc"
 static std::array<jint, 34> values{
-    1,   1,   2,   0,    1, 1, 0,   123, 15,  1, 7, 3, 0,   1,   2,   3, 2,
-    100, 200, 300, 4500, 0, 3, 400, 500, 600, 0, 0, 4, 700, 800, 900, 0, 0};
+    2,   1,   2,   0,    1, 1, 0,   123, 15,  1, 7, 3, 0,   1,   2,   3, 2,
+    100, 200, 300, 4500, 4, 3, 400, 500, 600, 0, 4, 4, 700, 800, 900, 0, 4};
 static jsize length = 34;
 static bool exception = false, missingMethod = false;
 static unsigned deleted = 0, regions = 0;
@@ -239,8 +239,8 @@ int main() {
   assert(g_originalStageFileOpen.ArmOriginalResourceCollection(2));
   source.Observe(2, world, 2, 0, true, 100);
   length = 22;
-  values = {1, 2, 2, 0, 2, 1, 0, 124, 3, 1, 1, 1,
-            0, 1, 2, 3, 2, 9075, 14000, 11000, 0, 0};
+  values = {2, 2, 2, 0, 2, 1, 0, 124, 3, 1, 1, 1,
+            0, 1, 2, 3, 2, 9075, 14000, 11000, 0, 4};
   auto drawPose = [&](uint32_t self, uint32_t peer) {
     ModHumanOriginalScene liveScene;
     ModHumanPresentation livePacket;
@@ -333,6 +333,35 @@ int main() {
   turned(hostAfter, hostTurn, 91.2f, 110.f, -1.f);
   assert(draws == 9 && allocations == 12 && frees == 12 && !pending &&
          renderDiagnostics == 3);
+  // Same signed scene, four-person presentation: only peer 3 has a
+  // recent original source. Retained 1/4 remain in the complete roster.
+  length=34;
+  values={2,3,2,0,3,2,0,125,15,2,1,3,0,1,2,3,
+          1,9000,14000,11000,0,0,3,9150,14000,11000,0,4,4,9225,14000,11000,0,0};
+  ModHumanOriginalScene mixedScene;
+  ModHumanPresentation mixedPacket;
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,mixedScene,mixedPacket));
+  assert(mixedPacket.count==3&&!ModHumanHasRecentOriginalPose(mixedPacket,1)&&
+         ModHumanHasRecentOriginalPose(mixedPacket,3)&&!ModHumanHasRecentOriginalPose(mixedPacket,4));
+  ObserveOriginalWorldCameraAfterBegin(rw,1);
+  DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
+  assert(draws==10&&allocations==13&&frees==13&&!pending);
+  checkBox(completedVertices,91.5f,140.f,110.f,0xff70e080u);
+  // The peer loses its recent sample during allocation; a newer world
+  // tick and retained pose must not allow a stale marker to be submitted.
+  ObserveOriginalWorldCameraAfterBegin(rw,1);
+  afterAllocation=[] { ++values[10]; values[27]=0; };
+  DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
+  afterAllocation=nullptr;
+  assert(draws==10&&allocations==14&&frees==14&&!pending);
+  // A later original-source publication for peer 4 draws only that peer.
+  ++values[10]; values[33]=4;
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,mixedScene,mixedPacket));
+  ObserveOriginalWorldCameraAfterBegin(rw,1);
+  DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
+  assert(draws==11&&allocations==15&&frees==15&&!pending);
+  checkBox(completedVertices,92.25f,140.f,110.f,0xffd080ffu);
+  std::cout<<"MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS: independent visible peers, held roster, revoke during upload, source returns; synthetic only\n";
   std::cout << "TWO_ROLE_RENDER_HEADING_PASS: opposite peer yaw rotates "
                "tapered footprint, feet and colors unchanged; SYNTHETIC SOURCE ONLY\n";
   std::cout << "TWO_ROLE_RENDER_VERTEX_MOTION_PASS: opposite peer only, "

@@ -1,4 +1,23 @@
 {
+  "work68ChatRecentOriginalPoseDraw": {
+    "date": "2026-12-06",
+    "base": "94c3822a4924130a864646feb3ed7c3f37a67937",
+    "previousValidation": {
+      "all": "success",
+      "preflight": 47598202232,
+      "job": 145920097859,
+      "marker": "ORIGINAL_POST_FRAME_APPLICATION_SCENE_PASS",
+      "parallel": 47598202234,
+      "androidSource": 47598202262,
+      "udp": 47598202230
+    },
+    "finding": "World ticks are fresh even when remote pose is only seed/intent or held after source expiry. The renderer could draw a peer indefinitely without current original samples. No live phone failure observed.",
+    "change": "V14 snapshot avatar status bit 2 independently marks recent original pose at host publication; controls and complete roster/last pose remain, raw native canonical controls unchanged. Presentation schema2 includes status; active mod-owned marker draw skips held/seed peers, rechecks peer status on live ticket before GPU submission. Does not create original actor or prove current remote simulation, exact coordinates or source-to-display latency. Same build required, V13 incompatible.",
+    "test": "Deterministic per-slot original receipt-age and no pad renewal, wire status/old version, four-role TLS facade agreement, actual JNI/bridge synthetic mixed availability + revocation during upload + restored peer. Existing WARP fixtures updated to explicitly qualify synthetic inputs. Markers HOST_ORIGINAL_POSE_PUBLICATION_AGE_PASS, WORLD_ORIGINAL_POSE_STATUS_WIRE_PASS, THREE_GUEST_RECENT_POSE_FOUR_VIEWS_PASS, MOD_HUMAN_RECENT_ORIGINAL_POSE_DRAW_PASS expected; not run locally.",
+    "workflowAudit": "No workflow changes since 6e8f985; ordinary CI only, no private run/assets/keys/lab.",
+    "sharedGameplayVerified": false,
+    "next": "Verify exact CI markers and fix concrete failures; do not repeat placeholder polish or source status guards. Need original body provider and shared-world gameplay evidence."
+  },
   "work68ChatPostFrameApplicationScene": {
     "date": "2026-12-06",
     "base": "1e870a87d93c73902d37fe70e06618c7c5104a91",

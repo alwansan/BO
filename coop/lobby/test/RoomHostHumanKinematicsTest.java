@@ -124,7 +124,36 @@ public final class RoomHostHumanKinematicsTest {
         ok(find(host.remotePoses(t,2000L),2).xCm==1231);
         System.out.println("HOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS: independent receipt intervals, replay/rollback rejection, unchanged clamp; synthetic values only");
     }
+    static void originalPosePublicationAge()throws Exception{
+        RoomStoryWire.Ticket t=ticket(1,1,15);
+        RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+        ok(host.observeHostSourceFeet(t,1000,2000,3000));
+        for(RoomWorldSnapshotWire.Avatar a:host.remotePoses(t,1000))
+            ok(!a.recentOriginalPose);
+        ok(host.reconcileOriginalGuestFeet(t,2,
+            new RoomCameraEyeWire.Eye(t,1,0,0,0,1075,2000,3000,0),1000000000L));
+        ok(host.reconcileOriginalGuestFeet(t,3,
+            new RoomCameraEyeWire.Eye(t,1,0,0,0,1150,2000,3000,0),1200000000L));
+        ok(find(host.remotePoses(t,1300),2).recentOriginalPose);
+        List<RoomWorldSnapshotWire.Avatar> later=host.remotePoses(t,1301);
+        ok(later.size()==3&&!find(later,2).recentOriginalPose&&
+           find(later,3).recentOriginalPose&&!find(later,4).recentOriginalPose);
+        ok(find(later,2).xCm==1075);
+        ok(host.acceptAuthenticated(t,2,input(t,1,0,0,0,true,false),
+            1310000000L,1310L));
+        ok(!find(host.remotePoses(t,1310),2).recentOriginalPose);
+        ok(host.reconcileOriginalGuestFeet(t,2,
+            new RoomCameraEyeWire.Eye(t,2,0,0,0,1075,2000,3000,0),1320000000L));
+        ok(find(host.remotePoses(t,1320),2).recentOriginalPose);
+        ok(!find(host.remotePoses(t,1319),2).recentOriginalPose);
+        RoomStoryWire.Ticket next=ticket(2,2,15);
+        ok(host.observeHostSourceFeet(next,1000,2000,3000));
+        for(RoomWorldSnapshotWire.Avatar a:host.remotePoses(next,1320))
+            ok(!a.recentOriginalPose);
+        System.out.println("HOST_ORIGINAL_POSE_PUBLICATION_AGE_PASS: independent source availability, seed/held retained, no pad renewal, synthetic only");
+    }
     public static void main(String[]args)throws Exception{
+        originalPosePublicationAge();
         transientControlsExpire();
         sourceReceiptControlsReconciliation();
         sourceHeadingOwnsPose();

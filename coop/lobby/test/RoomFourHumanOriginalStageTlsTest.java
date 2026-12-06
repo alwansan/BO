@@ -48,7 +48,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
     private static void presentation(RoomSession session,RoomStoryWire.Ticket ticket,
                                      int episode,int slot){
         int[] frame=session.otherHumanPresentationFromGameThread();
-        ok(frame.length==34&&frame[0]==1&&frame[1]==episode&&
+        ok(frame.length==34&&frame[0]==2&&frame[1]==episode&&
            frame[2]==ticket.mission&&frame[3]==ticket.stage&&
            frame[4]==ticket.sceneEpoch&&frame[5]==(int)ticket.rosterRevision&&
            frame[6]==(int)(ticket.token>>>32)&&frame[7]==(int)ticket.token&&
@@ -63,9 +63,10 @@ public final class RoomFourHumanOriginalStageTlsTest {
         }
         int[] poses=session.allOtherHumanBodiesFromGameThread();
         ok(poses.length==23);
-        for(int i=0;i<18;i++)ok(frame[16+i]==poses[5+i]);
+        for(int i=0;i<18;i++)
+            ok((i%6==5?(frame[16+i]&3):frame[16+i])==poses[5+i]);
         frame[0]=0;frame[16]=99; // caller cannot mutate retained source values
-        ok(session.otherHumanPresentationFromGameThread()[0]==1);
+        ok(session.otherHumanPresentationFromGameThread()[0]==2);
     }
     // Check the values delivered to the actual native presentation facade
     // for one viewpoint, not a snapshot manufactured by the test.
@@ -73,7 +74,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                                     int episode,int self,RoomStoryWire.Ticket ticket){
         if(frame.length!=34||world==null||world.tick!=frame[10])return false;
         ok(world.matches(ticket)&&world.avatars.size()==4);
-        ok(frame[0]==1&&frame[1]==episode&&frame[2]==ticket.mission&&
+        ok(frame[0]==2&&frame[1]==episode&&frame[2]==ticket.mission&&
            frame[3]==ticket.stage&&frame[4]==ticket.sceneEpoch&&
            frame[5]==(int)ticket.rosterRevision&&
            frame[6]==(int)(ticket.token>>>32)&&frame[7]==(int)ticket.token&&
@@ -89,7 +90,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             if(a.playerId==self)continue;
             ok(frame[at]==a.playerId&&frame[at+1]==a.xCm&&
                frame[at+2]==a.yCm&&frame[at+3]==a.zCm&&
-               frame[at+4]==a.yawCentiDeg&&frame[at+5]==a.flags);
+               frame[at+4]==a.yawCentiDeg&&frame[at+5]==a.presentationFlags());
             at+=6;
         }
         ok(at==frame.length);
@@ -305,7 +306,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                     int at=16+6*(p-2);
                     ok(published[at]==a.playerId&&published[at+1]==a.xCm&&
                        published[at+2]==a.yCm&&published[at+3]==a.zCm&&
-                       published[at+4]==a.yawCentiDeg&&published[at+5]==a.flags);
+                       published[at+4]==a.yawCentiDeg&&published[at+5]==a.presentationFlags());
                 }
             }
             System.out.println("HOST_PRESENTATION_PUBLISHED_TICK_PASS: independent input waits for next accepted source publication; same tick and values; SYNTHETIC SOURCE ONLY");
@@ -330,6 +331,39 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(reconciledSecondX>oldSecondX&&
                reconciledSecondX-oldSecondX<=73);
             threeIndependentFeet(host,guests,actualSlots,ticket);
+            // Ordinary lapse of original source samples (no disconnect).
+            // Refresh only one guest. The full canonical roster must stay
+            // present and all four views must agree on who is eligible.
+            Thread.sleep(330);
+            host.observeOriginalStageIdentityFromGameThread(90,2,0);
+            for(int i=0;i<3;i++)
+                guests[i].observeOriginalStageIdentityFromGameThread(120+i,2,0);
+            final int liveSlot=actualSlots[0];
+            until(()->{
+                ok(second.observeOriginalEyeFromGameThread(0,2000,0,
+                    10075,12000,14000,0,120,2,0));
+                ok(host.observeOriginalEyeFromGameThread(1200,1400,1700,
+                    10000,12000,14000,4500,90,2,0));
+                int[] local=host.otherHumanPresentationFromGameThread();
+                if(local.length!=34||(local[16+6*(liveSlot-2)+5]&4)==0)return false;
+                // Freeze this exact publication until all guest views arrive.
+                return true;
+            });
+            int[] live=host.otherHumanPresentationFromGameThread();
+            until(()->{
+                for(int i=0;i<3;i++){
+                    RoomWorldSnapshotWire.Snapshot w=guests[i].readHostWorldFromGameThread();
+                    if(w==null||w.tick!=live[10])return false;
+                    ok(w.avatars.size()==4);
+                    for(RoomWorldSnapshotWire.Avatar a:w.avatars)
+                        ok(a.recentOriginalPose==(a.playerId==1||a.playerId==liveSlot));
+                    if(!sameView(live,w,90,1,ticket)||
+                       !sameView(guests[i].otherHumanPresentationFromGameThread(),
+                                 w,120+i,actualSlots[i],ticket))return false;
+                }
+                return true;
+            });
+            System.out.println("THREE_GUEST_RECENT_POSE_FOUR_VIEWS_PASS: one refreshed guest, retained other slots, all four views agree; synthetic only");
             // Both native source channels see the attested local scene.
             host.observeOriginalStageIdentityFromGameThread(90,2,0);
             ok(host.publishOriginalHostNpcWorldFromGameThread(90,

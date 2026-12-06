@@ -20,13 +20,13 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
     private static void checkOtherPose(RoomSession role,RoomStoryWire.Ticket t,
             int episode,int self,RoomWorldSnapshotWire.Avatar other){
         int[] f=role.otherHumanPresentationFromGameThread();
-        ok(f.length==22&&f[0]==1&&f[1]==episode&&
+        ok(f.length==22&&f[0]==2&&f[1]==episode&&
            f[2]==t.mission&&f[3]==t.stage&&f[4]==t.sceneEpoch&&
            f[5]==(int)t.rosterRevision&&f[8]==3&&f[9]==self&&
            f[10]>0&&f[11]==1);
         ok(f[16]==other.playerId&&other.playerId!=self&&
            f[17]==other.xCm&&f[18]==other.yCm&&f[19]==other.zCm&&
-           f[20]==other.yawCentiDeg&&f[21]==other.flags);
+           f[20]==other.yawCentiDeg&&f[21]==other.presentationFlags());
     }
     public static void main(String[]args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));

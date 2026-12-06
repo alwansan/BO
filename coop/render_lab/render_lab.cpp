@@ -182,15 +182,15 @@ int main() {
         // Synthetic ticket/scene/camera deliberately; no BLACK runtime claim.
         clear(1.0f);
         const std::array<int32_t,34> humans{
-            1,1,2,0,1,1,0,123,15,1,1,3,0,1,2,3,
-            2,-60,-85,60,0,0,3,0,-85,60,0,0,4,60,-85,60,0,0};
+            2,1,2,0,1,1,0,123,15,1,1,3,0,1,2,3,
+            2,-60,-85,60,0,4,3,0,-85,60,0,4,4,60,-85,60,0,4};
         blackcoop::ModHumanPresentation people;
         Require(blackcoop::DecodeModHumanPresentation(humans.data(),humans.size(),1,2,0,people),
                 "full-ticket human presentation decode failed");
         blackcoop::OriginalWorldCameraFrame syntheticCamera;
         syntheticCamera.view=kIdentity;syntheticCamera.projection=kIdentity;
         Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,syntheticCamera,
-                    people,[]{return true;})==3,"three human markers did not complete");
+                    people,[](uint32_t){return true;})==3,"three human markers did not complete");
         sync();
         ExpectColor(Pixel(color,13,32),0xff40c0ffu,"peer_two_marker");
         ExpectColor(Pixel(color,32,32),0xff70e080u,"peer_three_marker");
@@ -198,7 +198,7 @@ int main() {
         ExpectColor(Pixel(color,2,2),kClear,"human_markers_exterior_unchanged");
         const auto beforeRejected=upload.allocated;
         Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,syntheticCamera,
-                    people,[]{return false;})==0&&upload.allocated==beforeRejected,
+                    people,[](uint32_t){return false;})==0&&upload.allocated==beforeRejected,
                 "rejected presentation scope allocated or drew");
         // Independent synthetic view configurations for the two local roles.
         // Clear between them: these are sequential views of owned test surfaces,
@@ -207,11 +207,11 @@ int main() {
         // an identity-only location must remain clear, while the projected
         // opposite peer must produce its actual readback color.
         const std::array<int32_t,22> hostView{
-            1,11,0,1,7,3,0,123,3,1,2,1,0,1,2,3,
-            2,50,-85,60,0,0};
+            2,11,0,1,7,3,0,123,3,1,2,1,0,1,2,3,
+            2,50,-85,60,0,4};
         const std::array<int32_t,22> guestView{
-            1,29,0,1,7,3,0,123,3,2,2,1,0,1,2,3,
-            1,-50,-85,60,0,0};
+            2,29,0,1,7,3,0,123,3,2,2,1,0,1,2,3,
+            1,-50,-85,60,0,4};
         auto checkRole = [&](const std::array<int32_t,22>& frame, uint32_t episode,
                              uint32_t self, float horizontalScale, uint32_t peerX,
                              uint32_t selfX, uint32_t identityOnlyX, uint32_t peerColor,
@@ -229,7 +229,7 @@ int main() {
             camera.projection[0]=horizontalScale;
             clear(1.0f);
             Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,camera,
-                        remote,[]{return true;})==1, "reciprocal role draw incomplete");
+                        remote,[](uint32_t){return true;})==1, "reciprocal role draw incomplete");
             sync();
             ExpectColor(Pixel(color,peerX,32),peerColor,peerLabel);
             ExpectColor(Pixel(color,selfX,32),kClear,selfLabel);
@@ -262,7 +262,7 @@ int main() {
                         11,0,1,heading),"heading presentation decode failed");
             clear(1.0f);
             Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,headingCamera,
-                        heading,[]{return true;})==1,"heading draw incomplete");
+                        heading,[](uint32_t){return true;})==1,"heading draw incomplete");
             sync();
             // Off-center Y selects a cross-section of the footprint.
             // The symmetric section is independent of screen Y inversion;
@@ -277,8 +277,8 @@ int main() {
         // Keep world depth read-only: order must use the current camera,
         // not the peer number or the world-space Z coordinate.
         const std::array<int32_t,28> overlapping{
-            1,11,0,1,7,3,0,123,7,1,3,2,0,1,2,3,
-            2,0,-85,25,0,0,3,0,-85,75,0,0};
+            2,11,0,1,7,3,0,123,7,1,3,2,0,1,2,3,
+            2,0,-85,25,0,4,3,0,-85,75,0,4};
         blackcoop::ModHumanPresentation stacked;
         Require(blackcoop::DecodeModHumanPresentation(overlapping.data(),overlapping.size(),
                     11,0,1,stacked),"overlap presentation decode failed");
@@ -288,7 +288,7 @@ int main() {
             if(reverse){stackCamera.projection[10]=-1;stackCamera.projection[14]=1;}
             clear(1.0f);
             Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,stackCamera,
-                        stacked,[]{return true;})==2,"overlap marker draw incomplete");
+                        stacked,[](uint32_t){return true;})==2,"overlap marker draw incomplete");
             sync();
             ExpectColor(Pixel(color,32,32),reverse?0xff70e080u:0xff40c0ffu,
                         reverse?"reversed_projected_depth_near_peer3":"projected_depth_near_peer2");

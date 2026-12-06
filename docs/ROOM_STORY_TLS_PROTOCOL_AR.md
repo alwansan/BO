@@ -1,3 +1,11 @@
+## Work68 — recent original pose at host publication (VERSION/PROFILE 14), 2026-12-06
+
+WORLD_SNAPSHOT keeps its existing 37-byte prefix and 19-byte avatar. The last byte now carries two unchanged control bits (0 fire, 1 jump) and bit 2 (value 4) for an accepted original pose received recently at the host when the host publishes the snapshot. The host's sampled original pose sets bit 2; each guest sets it independently from its last accepted original-source receipt and the existing nominal 300ms bound. A seed or retained pose without a recent source has bit 2 clear. Unknown bits are rejected. The Java Avatar exposes control flags separately from recentOriginalPose; raw canonical JNI body/world frames keep the two control bits. Native presentation schema 2 carries the combined bits. All peers must use the same V14 build; V13 is incompatible. No changes to eye payload or other message sizes.
+
+The active mod-owned marker draw skips a peer without the recent-source bit and rechecks that peer's status on the live scoped presentation before GPU submission. Full canonical roster and last reconciled pose are retained. Bit 2 is **host-publication provenance**, not a claim about exact guest position, current remote simulation, source-to-display latency, collision, AI, original model or shared gameplay.
+
+---
+
 ## Work68 — source pose heading (room VERSION/PROFILE 13), 2026-12-06
 
 The source-qualified original guest eye/feet callback already captures the actor's forward yaw. Version 12 dropped that yaw in HUMAN_CAMERA_EYE (type 14); the host used heading from the separate pad-intent stream instead. Version 13 appends one signed int32 centidegree yaw to the previous 60-byte body (64-byte body, 72-byte frame). Range [-18000,18000]. Strict exact length, existing sequence/rate/ticket checks and authenticated socket identity remain. VERSION and PROFILE both 13; old v12 peers are intentionally incompatible. The APK/game image and saved data are unchanged by this protocol decision. Other message bodies, JNI shape, COMMIT, TTLs and engine callbacks are unchanged.

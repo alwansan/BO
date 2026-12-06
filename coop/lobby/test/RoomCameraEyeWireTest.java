@@ -19,7 +19,7 @@ public final class RoomCameraEyeWireTest {
         session[0]=5;ok(eye.matches(story));
         bad(()->RoomCameraEyeWire.encode(story,2,0,0,0,0,0,0,18001));
         bad(()->RoomCameraEyeWire.encode(story,2,0,0,0,0,0,0,-18001));
-        // A v12-sized body disguised by a v13 envelope is still invalid.
+        // A v12-sized body disguised by the current envelope is still invalid.
         bad(()->RoomCameraEyeWire.parse(RoomWire.decode(RoomWire.frame(
             RoomWire.HUMAN_CAMERA_EYE,Arrays.copyOfRange(frame,8,68)))));
         byte[] invalidYaw=frame.clone();
@@ -44,7 +44,7 @@ public final class RoomCameraEyeWireTest {
         ok(!eye.matches(new RoomStoryWire.Ticket(story.session(),100,12,0,0,7,15)));
         ok(!eye.matches(new RoomStoryWire.Ticket(story.session(),99,13,0,0,7,15)));
         ok(!eye.matches(new RoomStoryWire.Ticket(story.session(),99,12,0,0,8,15)));
-        System.out.println("CAMERA_EYE_WIRE_PASS: strict original eye+body-feet+yaw v13 schema, independent TLS identity and exact ticket");
+        System.out.println("CAMERA_EYE_WIRE_PASS: strict original eye+body-feet+yaw v14 envelope / unchanged eye schema, independent TLS identity and exact ticket");
         System.out.println("Original body-feet source is separate from camera, no loaded scene or rendered remote actor");
     }
 }

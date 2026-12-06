@@ -145,6 +145,11 @@ final class RoomHostHumanKinematics {
     }
     List<RoomWorldSnapshotWire.Avatar> remotePoses(RoomStoryWire.Ticket current,long nowMs)
         throws IOException {
+        return remotePosesAtNs(current,nowMs*1_000_000L);
+    }
+    List<RoomWorldSnapshotWire.Avatar> remotePosesAtNs(RoomStoryWire.Ticket current,long nowNs)
+        throws IOException {
+        final long nowMs=nowNs/1_000_000L;
         if(!sameOwner()||!seeded||!scope(current))
             return java.util.Collections.emptyList();
         List<RoomWorldSnapshotWire.Avatar> avatars=new ArrayList<>(3);
@@ -157,7 +162,9 @@ final class RoomHostHumanKinematics {
                 final boolean fresh=p.sequence>0&&nowMs>=p.lastInputReceivedAtMs&&
                     nowMs-p.lastInputReceivedAtMs<=RoomTls.INPUT_FRESH_MS;
                 avatars.add(new RoomWorldSnapshotWire.Avatar(
-                    id,p.x,p.y,p.z,p.yaw,fresh?p.flags:0));
+                    id,p.x,p.y,p.z,p.yaw,fresh?p.flags:0,
+                    p.sourceActive&&nowNs>=p.lastSourceReceivedAtNs&&
+                    nowNs-p.lastSourceReceivedAtNs<=300000000L));
             }
         }
         return avatars;

@@ -3,6 +3,9 @@
 #include "room_mod_placeholder_submit.hpp"
 #include "room_original_world_camera_frame.hpp"
 namespace blackcoop {
+// Schema 2: bit 2 is recent original source AT HOST PUBLICATION,
+// not exact current original position or guest simulation time.
+inline constexpr int32_t kModHumanRecentOriginalPose = 4;
 struct ModHumanPresentation {
   uint32_t originalEpisode = 0, level = 0, stage = 0, epoch = 0, revision = 0;
   uint32_t tokenHi = 0, tokenLo = 0, participants = 0, self = 0, tick = 0,
@@ -21,7 +24,7 @@ inline bool DecodeModHumanPresentation(const int32_t *f, size_t n,
                                        uint32_t episode, uint32_t level,
                                        uint32_t stage,
                                        ModHumanPresentation &out) noexcept {
-  if (!f || !episode || n < 22 || n > 34 || f[0] != 1 || f[1] <= 0 ||
+  if (!f || !episode || n < 22 || n > 34 || f[0] != 2 || f[1] <= 0 ||
       uint32_t(f[1]) != episode || f[2] < 0 || f[2] > 7 ||
       uint32_t(f[2]) != level || f[3] < 0 || f[3] > 15 ||
       uint32_t(f[3]) != stage || f[4] <= 0 || !uint32_t(f[5]) || f[6] < 0 ||
@@ -53,7 +56,7 @@ inline bool DecodeModHumanPresentation(const int32_t *f, size_t n,
         uint32_t(id) == p.self || f[j + 1] < -20000000 || f[j + 1] > 20000000 ||
         f[j + 2] < -20000000 || f[j + 2] > 20000000 || f[j + 3] < -20000000 ||
         f[j + 3] > 20000000 || f[j + 4] < -18000 || f[j + 4] > 18000 ||
-        f[j + 5] < 0 || f[j + 5] > 3)
+        f[j + 5] < 0 || f[j + 5] > 7)
       return false;
     p.bodies[i] = {uint32_t(id), f[j + 1], f[j + 2],
                    f[j + 3],     f[j + 4], f[j + 5]};
@@ -64,6 +67,13 @@ inline bool DecodeModHumanPresentation(const int32_t *f, size_t n,
     return false;
   out = p;
   return true;
+}
+inline bool ModHumanHasRecentOriginalPose(const ModHumanPresentation &p,
+                                             uint32_t peer) noexcept {
+  for (uint32_t i = 0; i < p.count && i < p.bodies.size(); ++i)
+    if (p.bodies[i].peer == peer)
+      return (p.bodies[i].flags & kModHumanRecentOriginalPose) != 0;
+  return false;
 }
 inline bool SameModHumanTicket(const ModHumanPresentation &a,
                                const ModHumanPresentation &b) noexcept {
@@ -192,11 +202,18 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
     const auto &b = p.bodies[order[i]];
     if (b.peer < 1 || b.peer > 4 || b.peer == p.self)
       break;
+    // Do not turn a seed or a retained pose into a visible live player.
+    // The full participant roster remains in p, independent of visibility.
+    if (!(b.flags & kModHumanRecentOriginalPose))
+      continue;
+    // A newer publication may retire this peer while an upload is pending.
+    // Scope is checked again for this specific peer before allocation/draw.
+    const auto peerScope = [&] { return scope(b.peer); };
     ModPlaceholderDraw draw;
     if (!PrepareModHumanMarkerDraw(target, camera, b, colors[b.peer - 1],
                                    draw))
       break;
-    if (SubmitModPlaceholder(backend, io, draw, scope) !=
+    if (SubmitModPlaceholder(backend, io, draw, peerScope) !=
         ModPlaceholderSubmitResult::Completed)
       break;
     ++completed;

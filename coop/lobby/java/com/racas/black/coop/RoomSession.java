@@ -464,7 +464,7 @@ public final class RoomSession implements AutoCloseable {
                     java.util.List<RoomWorldSnapshotWire.Avatar> avatars=
                         new java.util.ArrayList<>(4);
                     // The real original actor's +0xA0 BODY FEET, not eye +0x100.
-                    avatars.add(new RoomWorldSnapshotWire.Avatar(1,bx,by,bz,sourceYaw,0));
+                    avatars.add(new RoomWorldSnapshotWire.Avatar(1,bx,by,bz,sourceYaw,0,true));
                     // The host owns the canonical positions: the guest's
                     // original-game body feet arrive over an authenticated
                     // TLS socket, and move the host VISUAL pose only through
@@ -481,7 +481,7 @@ public final class RoomSession implements AutoCloseable {
                                 event("ORIGINAL_HOST_GUEST_FEET_RECONCILED_VISUAL_VALUES_ONLY");
                             }
                         }
-                        avatars.addAll(hostHumanPoses.remotePoses(exact,System.nanoTime()/1_000_000L));
+                        avatars.addAll(hostHumanPoses.remotePosesAtNs(exact,System.nanoTime()));
                     }
                     avatars.sort((a,b)->Integer.compare(a.playerId,b.playerId));
                     int tick=++hostEyeWorldTick;
@@ -772,9 +772,11 @@ public final class RoomSession implements AutoCloseable {
      */
     /**
      * Atomic value-only presentation source for the native draw consumer.
-     * Header: version, originalEpisode, level, stage, epoch, revision,
+     * Header: version 2, originalEpisode, level, stage, epoch, revision,
      * tokenHi, tokenLo, participants, self, tick, count, session[4 big-endian
      * words]; followed by count * (peer,xCm,yCm,zCm,yaw,flags).
+     * Presentation flags include bit 2: recent original pose at host publication.
+     * The raw canonical and legacy body readers retain only pad-control flags.
      * The full ticket and the independently attested original local episode
      * travel with the poses. This does NOT authorize physical actors or prove
      * a current native camera/frame; the consumer must verify those separately.
@@ -797,14 +799,14 @@ public final class RoomSession implements AutoCloseable {
                 return empty;
             // Reentrant lock keeps the independently attested source and the
             // existing canonical-pose facade in the same RoomSession scope.
-            int[] poses=allOtherHumanBodiesFromGameThread();
+            int[] poses=allOtherHumanBodiesFromGameThread(true);
             RoomStoryWire.Ticket after=hosting?host.storyTicket():client.storyTicket();
             if(!t.same(after)||!(hosting?host.storyCommitted():client.storyCommitted())||
                poses.length<11||poses[0]!=t.sceneEpoch||
                poses[1]!=(int)t.rosterRevision||poses[2]<=0||
                poses[4]!=Integer.bitCount(t.participants)-1)return empty;
             int[] frame=new int[16+6*poses[4]];
-            frame[0]=1;frame[1]=originalRunningReadyEpisode;
+            frame[0]=2;frame[1]=originalRunningReadyEpisode;
             frame[2]=t.mission;frame[3]=t.stage;frame[4]=t.sceneEpoch;
             frame[5]=(int)t.rosterRevision;frame[6]=(int)(t.token>>>32);
             frame[7]=(int)t.token;frame[8]=t.participants;frame[9]=poses[3];
@@ -820,6 +822,9 @@ public final class RoomSession implements AutoCloseable {
         }
     }
     public int[] allOtherHumanBodiesFromGameThread(){
+        return allOtherHumanBodiesFromGameThread(false);
+    }
+    private int[] allOtherHumanBodiesFromGameThread(boolean presentation){
         synchronized(lock){
             final int[] empty=new int[5];
             if(closed||!validStoryThread())return empty;
@@ -873,7 +878,7 @@ public final class RoomSession implements AutoCloseable {
                     int j=5+i*6;
                     result[j]=id;result[j+1]=v.xCm;result[j+2]=v.yCm;
                     result[j+3]=v.zCm;result[j+4]=v.yawCentiDeg;
-                    result[j+5]=v.flags;
+                    result[j+5]=presentation?v.presentationFlags():v.flags;
                 }
                 return encountered==t.participants?result:empty;
             }catch(IOException invalid){return empty;}

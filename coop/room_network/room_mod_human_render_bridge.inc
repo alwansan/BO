@@ -38,7 +38,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     static ModPlaceholderUploadKernel upload(*d3d::g_backend);
     if (!upload.BackendIs(*d3d::g_backend))
       return;
-    const auto scope = [&] {
+    const auto scope = [&](uint32_t peer) {
       OriginalWorldCameraFrame current;
       ModHumanOriginalScene liveScene;
       ModHumanPresentation livePacket;
@@ -49,6 +49,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
                                               liveScene, livePacket) &&
              SameModHumanTicket(packet, livePacket) &&
              livePacket.tick >= packet.tick &&
+             ModHumanHasRecentOriginalPose(livePacket, peer) &&
              OriginalModHumanSceneCurrent(scene, clock()) &&
              ReadCurrentOriginalWorldCameraFrame(current) &&
              current.serial == camera.serial &&

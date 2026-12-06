@@ -23,6 +23,20 @@ public final class RoomWorldSnapshotWireTest {
             RoomWorldSnapshotWire.parse(RoomWire.decode(data));
         ok(decoded.matches(ticket)&&decoded.tick==1&&decoded.avatars.size()==4);
         ok(decoded.avatars.get(3).playerId==4&&decoded.avatars.get(3).xCm==9);
+        List<RoomWorldSnapshotWire.Avatar> status=Arrays.asList(
+            new RoomWorldSnapshotWire.Avatar(1,0,0,0,0,0,true),
+            new RoomWorldSnapshotWire.Avatar(2,5,0,0,0,3,true),
+            new RoomWorldSnapshotWire.Avatar(3,6,0,0,0,1,false));
+        byte[] marked=RoomWorldSnapshotWire.encode(RoomWorldSnapshotWire.create(ticket,2,status));
+        RoomWorldSnapshotWire.Snapshot roundtrip=RoomWorldSnapshotWire.parse(RoomWire.decode(marked));
+        ok(roundtrip.avatars.get(0).recentOriginalPose&&roundtrip.avatars.get(0).flags==0);
+        ok(roundtrip.avatars.get(1).recentOriginalPose&&roundtrip.avatars.get(1).flags==3);
+        ok(!roundtrip.avatars.get(2).recentOriginalPose&&roundtrip.avatars.get(2).flags==1);
+        byte[] oldVersion=marked.clone();oldVersion[4]=13;
+        invalid(()->RoomWire.decode(oldVersion));
+        byte[] badStatus=marked.clone();badStatus[8+37+18]=8;
+        invalid(()->RoomWorldSnapshotWire.parse(RoomWire.decode(badStatus)));
+        System.out.println("WORLD_ORIGINAL_POSE_STATUS_WIRE_PASS: v14, independent control bits and recent-source bit, old version rejected");
         positions.clear(); // immutable-by-copy snapshot must survive source list reuse
         invalid(()->RoomWorldSnapshotWire.create(ticket,0,Arrays.asList(A(1,1))));
         invalid(()->RoomWorldSnapshotWire.create(ticket,2,Arrays.asList(A(2,1))));
