@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.blacklab.filemapprobe">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <application android:label="BLACK Lab Native File Mapping Probe" android:allowBackup="false" android:extractNativeLibs="true"/>
+    <instrumentation android:name=".FileMapProbe" android:targetPackage="org.blacklab.filemapprobe" android:functionalTest="true"/>
+</manifest>
