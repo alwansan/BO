@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.blacklab.reconnectprobe">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <application android:label="BLACK Lab Binder Reconnect Probe" android:allowBackup="false">
+        <service android:name=".WorkerService" android:process=":worker" android:exported="false"/>
+    </application>
+    <instrumentation android:name=".ReconnectProbe" android:targetPackage="org.blacklab.reconnectprobe" android:functionalTest="true"/>
+</manifest>
