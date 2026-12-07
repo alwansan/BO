@@ -113,4 +113,50 @@ public:
         return view_; // detached copy, never an alias to live source storage
     }
 };
+// Detached objective row consumer for a single scene presentation on its
+// owner thread. A hide is distinct from a visible, valid empty objective
+// table. The caller applies the returned row patch to its display exactly
+// once, in order; this consumer does not install or drive a native HUD.
+enum class GuestObjectiveDisplayMode:uint8_t { Hidden, Replace, Patch };
+struct GuestObjectiveDisplayChange {
+    GuestObjectiveDisplayMode mode=GuestObjectiveDisplayMode::Hidden;
+    GuestTeamProgressUpdate update{};
+};
+class GuestTeamObjectiveDisplayConsumer final {
+    const std::thread::id owner_=std::this_thread::get_id();
+    std::optional<GuestTeamProgressView> previous_;
+    const GuestTeamScenePresentation* presentation_=nullptr;
+public:
+    bool Poll(GuestTeamScenePresentation& presentation,
+        const blackcoop::OriginalObjectiveStoryScope& scope,
+        const blackcoop::OriginalGuestLaunchMatchKey& launch,uint64_t nativeScene,
+        const blackcoop::OriginalGuestCanonicalSourceBarrier& barrier,
+        const blackcoop::OriginalGuestHostWorldInbox& players,
+        const blackcoop::OriginalGuestHostNpcInbox& npcs,uint64_t now,
+        GuestObjectiveDisplayChange& out){
+        if(owner_!=std::this_thread::get_id())return false;
+        auto visible=presentation.ReadVisible(scope,launch,nativeScene,
+            barrier,players,npcs,now);
+        GuestObjectiveDisplayChange next{};
+        if(!visible){
+            previous_.reset();presentation_=nullptr;
+            std::swap(out,next);return true;
+        }
+        // The cached baseline is only a display reconciliation aid. Never
+        // use it as freshness evidence for the next visible objective view.
+        const auto* baseline=previous_&&presentation_==&presentation?
+            &*previous_:nullptr;
+        next.update=BuildGuestTeamProgressUpdate(baseline,visible->progress);
+        next.mode=next.update.replaceAll?GuestObjectiveDisplayMode::Replace:
+            GuestObjectiveDisplayMode::Patch;
+        previous_=std::move(visible->progress);presentation_=&presentation;
+        std::swap(out,next);return true;
+    }
+    // A consumer can explicitly lose its local display (e.g. UI recreation).
+    // The next successful Poll must then publish a complete replacement.
+    bool ForgetDisplay()noexcept{
+        if(owner_!=std::this_thread::get_id())return false;
+        previous_.reset();presentation_=nullptr;return true;
+    }
+};
 } // namespace bo_story

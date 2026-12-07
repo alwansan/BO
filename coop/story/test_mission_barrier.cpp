@@ -618,7 +618,118 @@ static void OrdinaryGuestScenePresentationLifecycle(){
     }
     std::cout<<"ORIGINAL_GUEST_SCENE_PRESENTATION_LIFECYCLE_PASS coherent display, new pair refresh, normal source lull hides both lanes, three-frame recovery and stage handoff; staged values only\n";
 }
+// Consumer fixture applies owned row updates to a local detached table.
+// Ordinary gameplay progress does not require the world pair to advance.
+static void OrdinaryGuestObjectiveDisplayConsumer(){
+    using namespace blackcoop;
+    using Mode=GuestObjectiveDisplayMode;
+    constexpr OriginalObjectiveDescriptorId a{2,3,4,5,6,7,8,9};
+    constexpr OriginalObjectiveDescriptorId b{9,8,7,6,5,4,3,2};
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=2;self<=count;++self){
+            OriginalGuestHostWorldInbox humans;
+            OriginalGuestHostNpcInbox npcs;
+            OriginalGuestCanonicalSourceBarrier barrier;
+            GuestTeamScenePresentation presentation;
+            GuestTeamObjectiveDisplayConsumer consumer;
+            OriginalObjectiveStoryScope scope{};
+            scope.session[0]=71;scope.token=83;scope.rosterRevision=12;
+            scope.sceneEpoch=701;scope.stage=1;scope.participants=(1u<<count)-1;
+            OriginalGuestLaunchMatchKey key{};
+            key.originalEpisode=110+self;key.sceneEpoch=701;key.rosterRevision=12;
+            key.tokenLo=83;key.stage=1;key.selfSlot=self;
+            key.participants=uint8_t(scope.participants);
+            uint64_t now=1000,scene=0x400000u+uint64_t(self)*0x10000u;
+            auto publish=[&](uint32_t tick){
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=self;rows[3]=count;
+                size_t at=4;
+                for(uint8_t id=1;id<=count;++id){
+                    const int32_t row[]={id,int32_t(100*id+tick),
+                        int32_t(20*id),-int32_t(30*id),int32_t(1000*id),0};
+                    for(auto value:row)rows[at++]=value;
+                }
+                assert(humans.IngestScoped(key,rows.data(),at,now));
+                const int32_t npc[]={int32_t(key.sceneEpoch),int32_t(tick),0};
+                assert(npcs.IngestScoped(key,npc,3,now));
+                return barrier.Observe(key,scene,humans,npcs,now);
+            };
+            std::vector<OriginalObjectiveValue> values{{a,1,1},{b,7,2}};
+            std::vector<OriginalObjectiveDescriptorId> ids{a,b};
+            OriginalObjectiveStorySnapshot snapshot{};
+            auto refresh=[&]{
+                assert(CaptureOriginalObjectiveStorySnapshot(scope,values,snapshot));
+                return presentation.Refresh(snapshot,scope,ids,key,scene,barrier,
+                    humans,npcs,[&]{return now;});
+            };
+            GuestObjectiveDisplayChange change{};
+            bool shown=false;
+            std::vector<OriginalObjectiveValue> rows;
+            auto poll=[&](Mode mode,size_t changed){
+                assert(consumer.Poll(presentation,scope,key,scene,barrier,humans,
+                    npcs,now,change));
+                assert(change.mode==mode&&change.update.rows.size()==changed);
+                if(mode==Mode::Hidden){
+                    rows.clear();shown=false;assert(!change.update.humanTick);return;
+                }
+                assert(change.update.scope==scope&&
+                    SameOriginalGuestCanonicalScope(change.update.launch,key)&&
+                    change.update.humanTick==humans.Tick()&&
+                    change.update.npcTick==npcs.Tick());
+                if(mode==Mode::Replace){
+                    assert(change.update.replaceAll);
+                    rows.clear();rows.resize(changed);
+                }else assert(shown&&!change.update.replaceAll);
+                for(const auto& patch:change.update.rows){
+                    assert(patch.row<rows.size());
+                    rows[patch.row]=patch.value;
+                }
+                shown=true;assert(rows==values);
+            };
+            poll(Mode::Hidden,0);
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=40;assert(publish(tick)==(tick==3));
+                assert(refresh()==(tick==3));
+                poll(tick==3?Mode::Replace:Mode::Hidden,tick==3?2:0);
+            }
+            poll(Mode::Patch,0);
+            const auto oldRows=rows;
+            // Only one objective changes; keep its display index and the
+            // other row, without inferring mission completion from state.
+            values[1].counter=8;values[1].state=3;
+            ++now;assert(refresh());poll(Mode::Patch,1);
+            assert(change.update.rows[0].row==1&&oldRows[1].counter==7);
+            const auto retained=change;
+            // Independently selected new descriptor order requires full
+            // replacement even with the same native world pair.
+            std::swap(values[0],values[1]);std::swap(ids[0],ids[1]);
+            ++now;assert(refresh());poll(Mode::Replace,2);
+            assert(retained.update.rows[0].value.descriptorId==b&&
+                retained.update.rows[0].value.counter==8);
+            assert(consumer.ForgetDisplay());poll(Mode::Replace,2);
+            // A valid newer pair invalidates the previously prepared view.
+            now+=30;assert(publish(4));poll(Mode::Hidden,0);
+            assert(!shown&&rows.empty());
+            assert(refresh());poll(Mode::Replace,2);
+            // A fresh stage can have a valid empty descriptor table; it is
+            // a visible replacement, not an unavailable source.
+            barrier.Reset();++scope.token;++scope.sceneEpoch;++scope.stage;
+            ++key.tokenLo;++key.sceneEpoch;++key.stage;++key.originalEpisode;
+            scene+=0x1000;values.clear();ids.clear();
+            poll(Mode::Hidden,0);
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=40;assert(publish(tick)==(tick==3));
+                assert(refresh()==(tick==3));
+                poll(tick==3?Mode::Replace:Mode::Hidden,0);
+            }
+            assert(shown&&rows.empty());poll(Mode::Patch,0);
+        }
+    }
+    std::cout<<"ORIGINAL_GUEST_OBJECTIVE_DISPLAY_CONSUMER_PASS ordered row patches, objective-only progress, layout replacement, hide and full recovery, visible empty next stage; staged only\n";
+}
 int main(){
+    OrdinaryGuestObjectiveDisplayConsumer();
     OrdinaryGuestScenePresentationLifecycle();
     OrdinaryGuestTeamSceneView();
     OrdinaryGuestBattleView();

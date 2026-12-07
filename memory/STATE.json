@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryGuestObjectiveDisplayConsumer": {
+    "date": "2026-12-08",
+    "base": "8ba8eefc8a0b3c04a90deccca1c855d5d8fee2e8",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "bridge": 47922946037,
+      "story": 47922946053,
+      "storyJob": 146990575609,
+      "udp": 47922946026,
+      "marker": "ORIGINAL_PUPPET_DISPLAY_SAMPLE_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Add staged owner-thread GuestTeamObjectiveDisplayConsumer over existing GuestTeamScenePresentation::ReadVisible and BuildGuestTeamProgressUpdate. Explicit Hidden/Replace/Patch transitions, cached baseline only for presentation reconciliation, full replacement after hide/UI recreation/layout or scope change, distinguish valid empty visible table from absence. No objective ordering or freshness inference, engine mutation or HUD installation. Existing guards unchanged.",
+    "test": "ORIGINAL_GUEST_OBJECTIVE_DISPLAY_CONSUMER_PASS expected: ordinary 2–4 players all guest perspectives, consume ordered row changes into detached table, no-op polls, objective-only update, layout reorder, explicit display recreation, new world pair hides and full refresh recovers, visible empty next stage. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input development."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryPuppetDisplaySampling": {
     "date": "2026-12-08",
     "base": "e6e6046bd1effc9f532cfaf6a8b109e0283b960c",
