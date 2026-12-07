@@ -389,5 +389,35 @@ int main() {
         assert(cadence.Take(20,world,1,1,8,3801));
         std::cout<<"ORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS one-shot early capture, 250ms minimum, scope/clock/COMMIT loss isolation and ordinary periodic recovery; synthetic only\n";
     }
+    // Combat and checkpoint hints share exactly one budget; ordinary
+    // 1Hz refresh and source scope remain unchanged.
+    {
+        blackcoop::OriginalHostObjectivePublishCadence cadence;
+        auto take=[&](uint64_t at){return cadence.Take(20,world,1,1,7,at);};
+        auto defeat=[&](uint64_t at){cadence.NoteNpcDefeat(20,world,1,1,at);};
+        defeat(950);assert(take(1000));
+        assert(!take(1250)); // pre-commit hint was not retained
+        defeat(1260);assert(take(1260));
+        assert(!take(1510)); // consumed once
+        defeat(1520);cadence.NoteCheckpointAdvance(20,world,1,1,1521);
+        assert(take(1521));
+        cadence.NoteCheckpointAdvance(20,world,1,1,1522);defeat(1523);
+        assert(!take(1770));assert(take(1771));
+        assert(!take(2021)); // no second queued hint
+        cadence.NoteNpcDefeat(21,world,1,1,2030);
+        cadence.NoteNpcDefeat(20,world+4,1,1,2031);
+        cadence.NoteNpcDefeat(20,world,2,1,2032);
+        cadence.NoteNpcDefeat(20,world,1,2,2033);
+        defeat(1770);assert(!take(2034));
+        defeat(2040);assert(!cadence.Take(20,world,1,1,0,2041));
+        assert(!take(2042));
+        defeat(2100);assert(!take(2099));assert(!take(2101));
+        defeat(2200);assert(!take(1770));assert(!take(2201));
+        assert(take(2771)); // ordinary periodic recovery
+        defeat(2800);assert(cadence.Take(20,world,1,1,8,2801));
+        assert(!cadence.Take(20,world,1,1,8,3051));
+        assert(cadence.Take(20,world,1,1,8,3801));
+        std::cout<<"ORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS shared checkpoint/combat one-shot 250ms minimum, scope isolation and ordinary cadence; synthetic only\n";
+    }
     std::cout << "ORIGINAL_OBJECTIVE_SOURCE_PASS\n";
 }

@@ -472,6 +472,8 @@ static void TestOriginalLocalNpcHitSource(){
  memory.Write32(victim+0x2F0u,0x42480000u); // 50
  assert(ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
  assert(IsOriginalLocalNpcHealthDecrease(before,after));
+ assert(!IsOriginalLocalNpcDefeat(before,after));
+ const auto nonterminal=after;
  memory.Write32(victim+0x324u,controller+4u);
  assert(ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
  assert(!IsOriginalLocalNpcHealthDecrease(before,after));
@@ -483,8 +485,47 @@ static void TestOriginalLocalNpcHitSource(){
  memory.Write32(victim+0x2F0u,0xBF800000u); // negative finite after native hit
  assert(ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
  assert(IsOriginalLocalNpcHealthDecrease(before,after));
+ assert(IsOriginalLocalNpcDefeat(before,after));
+ const auto terminal=after;
+ // Match the existing NPC source's terminal-health definition, but
+ // require a real health decrease and unchanged source membership.
+ for(uint32_t hp:{0u,0x80000000u,0xbf800000u}){
+  auto candidate=nonterminal;candidate.healthBits=hp;
+  assert(IsOriginalLocalNpcDefeat(before,candidate));
+ }
+ for(bool dying:{false,true}){
+  auto candidate=nonterminal;
+  candidate.dying=dying;candidate.dead=!dying;
+  assert(IsOriginalLocalNpcDefeat(before,candidate));
+  candidate.healthBits=before.healthBits;
+  assert(!IsOriginalLocalNpcDefeat(before,candidate));
+ }
+ auto wrongMember=terminal;++wrongMember.controller;
+ assert(!IsOriginalLocalNpcDefeat(before,wrongMember));
+ auto wrongValue=terminal;wrongValue.healthBits=0x7f800001u;
+ assert(!IsOriginalLocalNpcDefeat(before,wrongValue));
+ OriginalNpcHitPending pending{};
+ OriginalBoundarySnapshot idle{},changed{0x20000u,0,0},busy{1u,0,0};
+ assert(pending.Record(scope,idle,100,before,terminal));
+ assert(pending.observedAt==100&&pending.defeatAt==100);
+ assert(pending.Record(scope,idle,101,before,nonterminal));
+ assert(pending.observedAt==101&&pending.defeatAt==100);
+ assert(!pending.Record(scope,idle,102,before,before));
+ assert(pending.defeatAt==100);
+ assert(pending.Record(scope,changed,103,before,nonterminal));
+ assert(pending.observedAt==103&&!pending.defeatAt);
+ assert(!pending.Record(scope,busy,104,before,terminal));
+ assert(pending.Record(scope,changed,105,before,terminal));
+ auto other=scope;++other.episode;
+ assert(pending.Record(other,changed,106,before,nonterminal));
+ assert(!pending.defeatAt);
+ assert(pending.Record(other,changed,107,before,terminal));
+ assert(!pending.Record(other,changed,106,before,nonterminal));
+ assert(!pending.observedAt&&!pending.defeatAt);
+ std::cout<<"ORIGINAL_LOCAL_NPC_DEFEAT_REFRESH_SOURCE_PASS terminal source and one-frame coalescing, independent membership, boundary and rollback; synthetic only\n";
  auto alreadyDying=before;alreadyDying.dying=true;
  assert(!IsOriginalLocalNpcHealthDecrease(alreadyDying,after));
+ assert(!IsOriginalLocalNpcDefeat(alreadyDying,after));
  memory.Write32(world+0x5AE4u,0x1Eu);
  assert(!ReadOriginalLocalNpcHitSample(memory,scope,victim,attacker,after));
  std::cout<<"ORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS: local attacker, same AI pool member, health decrease, no writes; synthetic only\n";

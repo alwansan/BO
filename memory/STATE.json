@@ -1,4 +1,26 @@
 {
+  "work69ChatObjectiveNpcDefeatRefresh": {
+    "date": "2026-12-07",
+    "base": "ed9da802a09a67086d6b72fd38ef133144f190d3",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47763995118,
+      "preflightJob": 146444832461,
+      "parallel": 47763995099,
+      "androidSource": 47763995167,
+      "udp": 47763995096,
+      "markers": [
+        "ORIGINAL_HOST_NPC_HIT_REFRESH_PASS",
+        "ORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS",
+        "ORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS"
+      ]
+    },
+    "change": "After verified same-source local NPC health decrease with terminal dying/dead/nonpositive HP (existing NPC source policy), retain original defeat timestamp alongside latest hit within same observed frame/scene/boundary interval; request existing committed objective capture only after the verified post-frame flush. Share checkpoint/defeat hint and existing 250ms minimum, ordinary 1Hz; not a kill or objective event and no wire/TTL/READY/COMMIT or engine-writer expansion.",
+    "test": "ORIGINAL_LOCAL_NPC_DEFEAT_REFRESH_SOURCE_PASS and ORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS expected: terminal/nonterminal, membership and coalescing, rollback/boundary/scope, shared 249/250ms budget and ordinary recovery. Not run locally.",
+    "next": "Verify ordinary CI and both markers, then next independent gameplay gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostNpcHitRefresh": {
     "date": "2026-12-07",
     "base": "3df1bec8bce17d08c440ef9a203494cf66624a9b",

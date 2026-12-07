@@ -144,11 +144,6 @@ inline OriginalNpcHitObservation ObserveOriginalNpcHitBefore(
     OriginalObservedBoundaryFaults(result.boundaries,ObserveOriginalBoundarySnapshot()))return {};
  return result;
 }
-struct OriginalNpcHitPending {
- OriginalFrameSceneScope scope{};
- OriginalBoundarySnapshot boundaries{};
- uint64_t observedAt=0;
-};
 inline OriginalNpcHitPending& PendingOriginalNpcHit() noexcept {
  static thread_local OriginalNpcHitPending pending;
  return pending;
@@ -169,7 +164,8 @@ inline void ObserveOriginalNpcHitAfter(const OriginalNpcHitObservation& observed
  // Retain only the observed scene, boundary stamp and local time. No
  // victim identity or damage amount crosses JNI; a local pool slot is
  // not a network key.
- PendingOriginalNpcHit()={scope,observed.boundaries,static_cast<uint64_t>(SDL_GetTicks())};
+ PendingOriginalNpcHit().Record(scope,observed.boundaries,static_cast<uint64_t>(SDL_GetTicks()),
+                               observed.before,after);
 }
 inline void FlushOriginalNpcHit(const OriginalFrameSceneScope& postScope) noexcept {
  auto& pending=PendingOriginalNpcHit();
@@ -182,6 +178,12 @@ inline void FlushOriginalNpcHit(const OriginalFrameSceneScope& postScope) noexce
  // capture the current exact HOST ticket and complete NPC pool itself.
  OriginalHostNpcCadence().NoteNpcHit(postScope.episode,postScope.world,
      postScope.level,postScope.stage,observed.observedAt);
+ // A terminal health transition may affect an original objective. It
+ // does not prove that it did. Ask for a bounded early table capture
+ // through the existing independent committed objective producer.
+ if(observed.defeatAt)
+  OriginalHostObjectiveCadence().NoteNpcDefeat(postScope.episode,postScope.world,
+      postScope.level,postScope.stage,observed.defeatAt);
  static thread_local uint32_t reportedEpisode=0;
  if(reportedEpisode!=postScope.episode){
   reportedEpisode=postScope.episode;

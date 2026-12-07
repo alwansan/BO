@@ -175,6 +175,34 @@ inline bool IsOriginalLocalNpcHealthDecrease(const OriginalLocalNpcHitSample& a,
     (b.healthBits&0x7fffffffu)>0x461c4000u)return false;
  return (b.healthBits&0x80000000u)!=0u||b.healthBits<a.healthBits;
 }
+// The host's existing NPC publication treats dying/dead/nonpositive HP
+// as terminal. Require the same independently witnessed local hit and
+// membership first. This is a refresh hint, not a mission/kill event.
+inline bool IsOriginalLocalNpcDefeat(const OriginalLocalNpcHitSample& before,
+                                    const OriginalLocalNpcHitSample& after) noexcept {
+ return IsOriginalLocalNpcHealthDecrease(before,after)&&
+     (after.dying||after.dead||!after.healthBits||(after.healthBits&0x80000000u));
+}
+// One pending frame's value-only hints. Retain a verified defeat even
+// when a later nonterminal hit occurs in that SAME observed scene and
+// boundary interval. Never carry a hint across a boundary or rollback.
+struct OriginalNpcHitPending {
+ OriginalFrameSceneScope scope{};
+ OriginalBoundarySnapshot boundaries{};
+ uint64_t observedAt=0,defeatAt=0;
+ bool Record(const OriginalFrameSceneScope& current,
+             const OriginalBoundarySnapshot& stamp,uint64_t now,
+             const OriginalLocalNpcHitSample& before,
+             const OriginalLocalNpcHitSample& after) noexcept {
+  if(!current.Exact()||!now||OriginalObservedBoundaryFaults(stamp,stamp)||
+     !IsOriginalLocalNpcHealthDecrease(before,after))return false;
+  if(observedAt&&now<observedAt){*this={};return false;}
+  const auto retained=scope==current&&!OriginalObservedBoundaryFaults(boundaries,stamp)?
+      defeatAt:0u;
+  *this={current,stamp,now,IsOriginalLocalNpcDefeat(before,after)?now:retained};
+  return true;
+ }
+};
 
 // No addresses, ordinals, or lifetime handles leave this membership check.
 template<class Memory>

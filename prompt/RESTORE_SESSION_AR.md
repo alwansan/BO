@@ -1,3 +1,13 @@
+## Chat Work69 — تحديث الأهداف بعد هزيمة NPC أصلية، 2026-12-07
+
+على `ed9da802a09a67086d6b72fd38ef133144f190d3` CI 4/4: preflight47763995118/job146444832461 أكد ORIGINAL_HOST_NPC_HIT_REFRESH_PASS وORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS وORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS؛ parallel47763995099 وAndroid source47763995167 وUDP47763995096 ناجحة. لا إعادة يدوية.
+
+فجوة تقدم مهمة مستقلة عن نشر NPC: عقب انخفاض HP الأصلي الموثق، إذا تحققت حالة dying/dead/HP<=0 بنفس تعريف NPC المصدر، يمكن طلب capture مبكر لجدول الأهداف الموجود (قد يؤثر قتل NPC على الهدف؛ ليس دليلاً أنه تغير). Pending الأصلي يحتفظ بوقت الهزيمة إن تبعتها إصابة غير نهائية داخل نفس المشهد والحدود؛ لا تجاوز للـrollback/scene/boundary، ولا نقل هوية/ضرر. بعد نفس FlushOriginalNpcHit المؤهل يستدعي NoteNpcDefeat. checkpoint وdefeat يشتركان في hint واحد وحد250ms الموجود و1Hz العادي، دون عينة إضافية مباشرة أو wire/TTL/READY/COMMIT أو صلاحيات writer/AI/health/actor/save. لا إثبات أن هدفاً تغير أو ضيفاً طبق الهدف، لا قياس هاتف.
+
+fixture terminal/nonterminal والعضوية/counter/حدود المشهد وتراكم الإصابة داخل frame؛ fixture cadence يشمل تقاطع checkpoint/defeat، 249/250ms، عدم تكرار، تبديل/COMMIT/clock. ORIGINAL_LOCAL_NPC_DEFEAT_REFRESH_SOURCE_PASS وORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS متوقعتان؛ لم تُشغّلا محلياً. لا خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تحديث NPC مبكر بعد رصد إصابة أصلية، 2026-12-07
 
 على `3df1bec8bce17d08c440ef9a203494cf66624a9b` CI 5/5: preflight47762480255/job146439945435 أكد MOD_HUMAN_POSITION_DISPLACEMENT_CAP_PASS وMOD_HUMAN_LIVE_POSITION_SCOPE_PASS؛ parallel47762480328 وAndroid source47762480233 وWARP47762480192 وUDP47762480186 ناجحة. لا إعادة يدوية.

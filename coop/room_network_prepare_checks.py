@@ -401,13 +401,24 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('now-hitAt_>200u',npc_membership)
             hit_after=post_frame.split('inline void ObserveOriginalNpcHitAfter(',1)[1].split('inline void FlushOriginalNpcHit(',1)[0]
             self.assertLess(hit_after.index('!IsOriginalLocalNpcHealthDecrease(observed.before,after))return;'),
-                            hit_after.index('PendingOriginalNpcHit()={scope,observed.boundaries,'))
+                            hit_after.index('PendingOriginalNpcHit().Record(scope,observed.boundaries,'))
             flush_hit=post_frame.split('inline void FlushOriginalNpcHit(',1)[1].split('struct OriginalPropDamageObservation',1)[0]
             self.assertLess(flush_hit.index('observed.scope!=postScope'),
                             flush_hit.index('OriginalHostNpcCadence().NoteNpcHit('))
             self.assertLess(flush_hit.index('OriginalObservedBoundaryFaults(observed.boundaries,ObserveOriginalBoundarySnapshot())'),
                             flush_hit.index('OriginalHostNpcCadence().NoteNpcHit('))
             self.assertIn('postScope.level,postScope.stage,observed.observedAt);',flush_hit)
+            self.assertLess(flush_hit.index('OriginalObservedBoundaryFaults(observed.boundaries,ObserveOriginalBoundarySnapshot())'),
+                            flush_hit.index('OriginalHostObjectiveCadence().NoteNpcDefeat('))
+            self.assertIn('if(observed.defeatAt)',flush_hit)
+            self.assertIn('postScope.level,postScope.stage,observed.defeatAt);',flush_hit)
+            self.assertLess(flush_hit.index('OriginalHostObjectiveCadence().NoteNpcDefeat('),
+                            flush_hit.index('if(reportedEpisode!=postScope.episode)'))
+            hit_contract=(root/'src/coop/room_original_post_frame_contract.hpp').read_text(encoding='utf-8')
+            self.assertIn('IsOriginalLocalNpcHealthDecrease(before,after)&&',hit_contract)
+            self.assertIn('after.dying||after.dead||!after.healthBits',hit_contract)
+            self.assertIn('scope==current&&!OriginalObservedBoundaryFaults(boundaries,stamp)',hit_contract)
+            self.assertIn('IsOriginalLocalNpcDefeat(before,after)?now:retained',hit_contract)
             self.assertLess(flush_hit.index('OriginalHostNpcCadence().NoteNpcHit('),
                             flush_hit.index('if(reportedEpisode!=postScope.episode)'))
             self.assertIn('if(!read(poolAddr,currentRoot)||currentRoot!=root)return false;',npc_membership)
@@ -1094,7 +1105,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('auto& objectiveCadence=OriginalHostObjectiveCadence();',eye)
             objective_cadence=(root/'src/coop/room_original_objective_source.hpp').read_text(encoding='utf-8')
             self.assertIn('static thread_local OriginalHostObjectivePublishCadence cadence;',objective_cadence)
-            self.assertIn('elapsed<1000u&&(!checkpointAt_||elapsed<250u)',objective_cadence)
+            self.assertIn('elapsed<1000u&&(!refreshAt_||elapsed<250u)',objective_cadence)
+            self.assertEqual(objective_cadence.count('NoteRefresh(episode,world,level,stage,now);'),2)
             checkpoint_witness=(root/'src/coop/room_original_post_frame_witness.hpp').read_text(encoding='utf-8')
             checkpoint_after=checkpoint_witness.split('inline void ObserveOriginalCheckpointAfter(',1)[1].split('// The existing natural soldier receiver',1)[0]
             self.assertLess(checkpoint_after.index('!IsOriginalCheckpointAdvance(prior.before,after))return;'),

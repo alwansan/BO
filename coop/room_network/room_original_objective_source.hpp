@@ -14,43 +14,54 @@ namespace blackcoop {
 // attestation after a host COMMIT first becomes visible.
 // This is a scheduler, not scene authority: Java still verifies the full
 // current attested ticket. Normally keep the one-second periodic interval.
-// A verified natural local checkpoint advance can request one earlier
-// capture, with a hard 250ms minimum between attempts in the same scope.
+// A verified natural local checkpoint advance or NPC defeat can request
+// one earlier capture, sharing the hard 250ms minimum between attempts
+// in the same scope. Neither observation asserts a quest changed.
 class OriginalHostObjectivePublishCadence final {
     uint32_t episode_=0,world_=0,epoch_=0;
     int level_=-1,stage_=-1;
-    uint64_t lastAttempt_=0,checkpointAt_=0;
+    uint64_t lastAttempt_=0,refreshAt_=0;
     bool MatchesLocal(uint32_t episode,uint32_t world,int level,int stage)const noexcept{
         return episode==episode_&&world==world_&&level==level_&&stage==stage_;
     }
-public:
-    // Called only AFTER the existing independent original checkpoint
-    // observation succeeds. This hint contains no objective or save data.
+    // Both verified original observations share one pending request.
     // No previously attempted committed scope means no early refresh.
-    void NoteCheckpointAdvance(uint32_t episode,uint32_t world,int level,int stage,
-                               uint64_t now) noexcept {
+    void NoteRefresh(uint32_t episode,uint32_t world,int level,int stage,
+                     uint64_t now) noexcept {
         if(!lastAttempt_||!MatchesLocal(episode,world,level,stage)||
            !now||now>INT64_MAX||now<lastAttempt_||
-           (checkpointAt_&&now<checkpointAt_))return;
-        checkpointAt_=now;
+           (refreshAt_&&now<refreshAt_))return;
+        refreshAt_=now;
+    }
+public:
+    // Call only after the independent original checkpoint observation.
+    void NoteCheckpointAdvance(uint32_t episode,uint32_t world,int level,int stage,
+                               uint64_t now) noexcept {
+        NoteRefresh(episode,world,level,stage,now);
+    }
+    // Call only after the verified local NPC defeat survives post-frame
+    // scope/boundary checks. No damage amount or objective ID is supplied.
+    void NoteNpcDefeat(uint32_t episode,uint32_t world,int level,int stage,
+                       uint64_t now) noexcept {
+        NoteRefresh(episode,world,level,stage,now);
     }
     bool Take(uint32_t episode,uint32_t world,int level,int stage,
               int signedEpoch,uint64_t now) noexcept {
         if(!episode||!world||level<0||level>7||stage<0||stage>15||
            signedEpoch<=0||!now||now>INT64_MAX){
-            checkpointAt_=0;return false;
+            refreshAt_=0;return false;
         }
         const uint32_t epoch=static_cast<uint32_t>(signedEpoch);
         if(MatchesLocal(episode,world,level,stage)&&epoch==epoch_&&lastAttempt_){
-            if(now<lastAttempt_){checkpointAt_=0;return false;}
-            if(checkpointAt_&&(now<checkpointAt_||now-checkpointAt_>1000u))
-                checkpointAt_=0;
+            if(now<lastAttempt_){refreshAt_=0;return false;}
+            if(refreshAt_&&(now<refreshAt_||now-refreshAt_>1000u))
+                refreshAt_=0;
             const uint64_t elapsed=now-lastAttempt_;
-            if(elapsed<1000u&&(!checkpointAt_||elapsed<250u))return false;
+            if(elapsed<1000u&&(!refreshAt_||elapsed<250u))return false;
         }
         // Consume on ATTEMPT, even if capture/JNI/TLS rejects it. An
         // early hint is never retried at every original eye callback.
-        checkpointAt_=0;
+        refreshAt_=0;
         episode_=episode;world_=world;epoch_=epoch;level_=level;stage_=stage;
         lastAttempt_=now;
         return true;
@@ -58,7 +69,7 @@ public:
 };
 
 // Both existing witnesses run on the original game thread. A thread-local
-// scheduler cannot transfer a checkpoint hint to another engine thread.
+// scheduler cannot transfer a refresh hint to another engine thread.
 inline OriginalHostObjectivePublishCadence& OriginalHostObjectiveCadence() noexcept {
     static thread_local OriginalHostObjectivePublishCadence cadence;
     return cadence;
