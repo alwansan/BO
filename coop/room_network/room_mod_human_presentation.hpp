@@ -200,8 +200,8 @@ struct ModHumanDepthInterval {
 inline bool ModHumanProjectedDepth(const ModPlaceholderDraw &draw,
                                    const OriginalWorldCameraFrame &camera,
                                    ModHumanDepthInterval &out,
-                                   bool *whollyDepthClipped=nullptr) noexcept {
-  if(whollyDepthClipped)*whollyDepthClipped=false;
+                                   bool *whollyClipExcluded=nullptr) noexcept {
+  if(whollyClipExcluded)*whollyClipExcluded=false;
   auto transform = [](const std::array<double,4> &v,
                       const std::array<float,16> &m) {
     std::array<double,4> result{};
@@ -212,16 +212,23 @@ inline bool ModHumanProjectedDepth(const ModPlaceholderDraw &draw,
   };
   ModHumanDepthInterval range;
   bool allBeforeNear=true,allBeyondFar=true,ambiguous=false;
+  bool allLeft=true,allRight=true,allBelow=true,allAbove=true;
   for (const auto &v : draw.vertices) {
     const auto clip = transform(transform({v.x,v.y,v.z,1.0}, camera.view),
                                 camera.projection);
-    // A triangle cannot intersect the depth volume if ALL its vertices
-    // are strictly outside the SAME homogeneous clip plane (z<0 or z>w).
-    // Keep partial/mixed clipping and non-finite results ambiguous.
-    if (!std::isfinite(clip[2]) || !std::isfinite(clip[3]))
+    // No triangle can intersect the clip volume when every vertex is
+    // strictly outside the SAME homogeneous plane. A side-excluded body
+    // with ambiguous depth cannot obscure the other bodies either.
+    // Never infer exclusion from mixed planes or non-finite coordinates.
+    if (!std::isfinite(clip[0]) || !std::isfinite(clip[1]) ||
+        !std::isfinite(clip[2]) || !std::isfinite(clip[3]))
       return false;
     allBeforeNear &= clip[2] < 0.0;
     allBeyondFar &= clip[2] > clip[3];
+    allLeft &= clip[0] < -clip[3];
+    allRight &= clip[0] > clip[3];
+    allBelow &= clip[1] < -clip[3];
+    allAbove &= clip[1] > clip[3];
     if (clip[3] <= 0.0 || clip[2] < 0.0 || clip[2] > clip[3]) {
       ambiguous=true;continue;
     }
@@ -230,7 +237,8 @@ inline bool ModHumanProjectedDepth(const ModPlaceholderDraw &draw,
     if (depth > range.farDepth) range.farDepth = depth;
   }
   if(ambiguous){
-    if(whollyDepthClipped)*whollyDepthClipped=allBeforeNear||allBeyondFar;
+    if(whollyClipExcluded)*whollyClipExcluded=allBeforeNear||allBeyondFar||
+        allLeft||allRight||allBelow||allAbove;
     return false;
   }
   out = range;
@@ -254,12 +262,12 @@ inline std::array<uint32_t,3> ModHumanDrawOrder(
     ModPlaceholderDraw draw;
     if (!PrepareModHumanMarkerDraw(target,camera,body,0xffffffffu,draw))
       return original;
-    bool whollyDepthClipped=false;
-    if(!ModHumanProjectedDepth(draw,camera,ranges[i],&whollyDepthClipped)){
+    bool whollyClipExcluded=false;
+    if(!ModHumanProjectedDepth(draw,camera,ranges[i],&whollyClipExcluded)){
       // A wholly clipped body keeps its roster position but cannot obscure
       // the two on-screen bodies. This changes ONLY the sort permutation;
       // the ordinary draw path still submits and validates every eligible peer.
-      if(whollyDepthClipped)continue;
+      if(whollyClipExcluded)continue;
       return original;
     }
     visible[i] = true;

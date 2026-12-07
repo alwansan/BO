@@ -186,6 +186,40 @@ int main() {
   }
   std::cout<<"MOD_HUMAN_VISIBLE_DEPTH_ORDER_PASS hidden clipped roster slots do not block recent peers, partial clipped fallback retained; SYNTHETIC SOURCE ONLY\n";
   std::cout<<"MOD_HUMAN_WHOLE_DEPTH_CLIP_ORDER_PASS fully outside either depth plane cannot disable pair ordering, partial clipping conservative; SYNTHETIC SOURCE ONLY\n";
+  // A body that straddles near/far is normally ambiguous. When ALL its
+  // vertices lie beyond one lateral clip plane it cannot cover the two
+  // visible bodies. Preserve its original index; this is not draw culling.
+  const std::array<std::array<int32_t,2>,4> outside{{
+      {{-50000,-85}},{{50000,-85}},{{0,-50000}},{{0,50000}}}};
+  const std::array<std::array<int32_t,2>,4> partial{{
+      {{-105,-85}},{{105,-85}},{{0,-255}},{{0,95}}}};
+  camera.projection=camera.view;
+  for(uint32_t excluded=0;excluded<3;++excluded){
+    uint32_t near=3,far=3;
+    for(uint32_t i=0;i<3;++i){
+      overlap.bodies[i]={i+2,0,-85,25,0,4};
+      if(i==excluded)continue;
+      if(near==3)near=i;
+      else{far=i;overlap.bodies[i].z=75;}
+    }
+    auto expected=originalOrder;
+    expected[near]=far;expected[far]=near;
+    for(int32_t depth:{-5,105}){
+      for(size_t side=0;side<outside.size();++side){
+        auto& b=overlap.bodies[excluded];
+        b.x=outside[side][0];b.y=outside[side][1];b.z=depth;
+        assert(ModHumanDrawOrder(target,camera,overlap)==expected);
+        camera.projection[10]=-1;camera.projection[14]=1;
+        assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+        camera.projection=camera.view;
+        // Some vertices are inside both the relevant side and depth
+        // planes. We must not claim the body wholly excluded.
+        b.x=partial[side][0];b.y=partial[side][1];
+        assert(ModHumanDrawOrder(target,camera,overlap)==originalOrder);
+      }
+    }
+  }
+  std::cout<<"MOD_HUMAN_WHOLE_SIDE_CLIP_ORDER_PASS side-excluded depth-ambiguous peers preserve other pair order, partial clips retain fallback; SYNTHETIC SOURCE ONLY\n";
   std::cout << "MOD_HUMAN_PRESENTATION_DECODE_PASS full identity and original "
                "scene; no gameplay\n";
 }

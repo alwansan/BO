@@ -1,3 +1,13 @@
+## Chat Work68 — استقلال ترتيب الأجسام عند خروج لاعب من جانب الرؤية، 2026-12-07
+
+على `0ce07e915f0fe45e1e81f9ed404e6d33e4312bef` CI 4/4: preflight47729002052/job146333767829 أكد ORIGINAL_HOST_INPUT_MALFORMED_BRIDGE_NEUTRAL_PASS وORIGINAL_HOST_INPUT_RECEIVE_BUDGET_NATIVE_PASS وORIGINAL_VERIFIED_TLS_INPUT_NATIVE_INBOX_PASS؛ parallel47729002126 وAndroid source47729002035 وUDP47729002011 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة في المسار الفعلي mod marker: لاعب يتقاطع مع near/far لكنه يقع بكل رؤوسه خارج نفس مستوى القص الجانبي (left/right/top/bottom) لا يمكنه حجب الآخرين، ومع ذلك أوقف ترتيب عمق الزوج. أضيف إثبات homogeneous strict لكل رؤوس الجسم خارج نفس plane عند depth ambiguity؛ لا استبعاد من draw أو اسم أو lease، لا تغيير ترتيب الأجسام ذات عمق صالح، لا تخمين عند partial/mixed/nonfinite. نفس permutation فقط، دون تغيير geometry/state/camera/source/ticket/READY/COMMIT/actor/AI/save. لا عطل هاتف مقاس.
+
+test_room_mod_human_presentation: كل خانة من3، near/far partial، 4 جوانب fully/partially excluded، reversed projection، الحفاظ على fallback للقص الجزئي. MOD_HUMAN_WHOLE_SIDE_CLIP_ORDER_PASS متوقعة؛ staging يثبت حراس المستويات. لم يشغّل محلياً؛ WARP الحالي regression دون حالة pixel جانبية جديدة. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إبطال أوامر المضيف عند إطار JNI تالف، 2026-12-07
 
 على `8287816e99e6f6ccdc4cf6b8676685e317bf15f5` CI 5/5: TLS47727892651/job146330270887 أكد GUEST_READY_OUTPUT_RETIREMENT_TLS_PASS وORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS وSTORY_READY_ASYNC_PASS؛ Android platform47727892732 وAndroid source47727892663 وpreflight47727892650 وUDP47727892693 ناجحة. لا إعادة يدوية.
