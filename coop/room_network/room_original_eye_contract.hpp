@@ -8,6 +8,7 @@
 // Neither indicates engine-loaded scene, quest or rendered remote actor.
 #pragma once
 #include <array>
+#include <bit>
 #include <cmath>
 #include <cstdint>
 
@@ -79,10 +80,10 @@ inline OriginalHostNpcPublishCadence& OriginalHostNpcCadence() noexcept {
 struct OriginalHostNpcSlotMembership {
     uint32_t model=0,controller=0;
 };
-template<class Read>
+template<class Read,class ValueCurrent>
 inline bool OriginalHostNpcPoolStillCurrent(uint32_t root,
     const std::array<OriginalHostNpcSlotMembership,32>& captured,
-    Read&& read) noexcept {
+    Read&& read,ValueCurrent&& valueCurrent) noexcept {
     constexpr uint32_t poolAddr=0x002D1980u,off=0xA0u,stride=0x3C0u;
     if(!root||uint64_t(root)+off+stride*32u>0x100000000ull)return false;
     uint32_t currentRoot=0;
@@ -93,8 +94,18 @@ inline bool OriginalHostNpcPoolStillCurrent(uint32_t root,
         if(!read(slot+0x320u,model)||!read(slot+0x324u,controller)||
            model!=captured[i].model||controller!=captured[i].controller)
             return false;
+        // Only AI-owned, published rows carry values. A changed omitted
+        // member is still rejected by the membership check above.
+        if(model&&controller&&!valueCurrent(i,slot,model))return false;
     }
     return read(poolAddr,currentRoot)&&currentRoot==root;
+}
+template<class Read>
+inline bool OriginalHostNpcPoolStillCurrent(uint32_t root,
+    const std::array<OriginalHostNpcSlotMembership,32>& captured,
+    Read&& read) noexcept {
+    return OriginalHostNpcPoolStillCurrent(root,captured,read,
+        [](uint32_t,uint32_t,uint32_t)noexcept{return true;});
 }
 // JNI preparation can retire the original scene while the pool membership
 // stays numerically unchanged. Check the local scene on both sides of
@@ -189,5 +200,47 @@ inline bool QuantizeOriginalBodyFeet(float x,float y,float z,OriginalBodyFeetCm&
     OriginalEyeCm valid{};
     if(!QuantizeOriginalEye(x,y,z,valid))return false;
     result={valid.x,valid.y,valid.z};return true;
+}
+// Detached wire-domain values only. Reuse the SAME checked decoder for
+// the original capture and final comparison after JNI preparation.
+struct OriginalHostNpcWireValue {
+    int32_t x=0,y=0,z=0,health=0,dead=0;
+    bool operator==(const OriginalHostNpcWireValue&)const noexcept=default;
+};
+template<class Read32,class Read8,class Contains>
+inline bool ReadOriginalHostNpcWireValue(uint32_t slot,uint32_t model,
+    Read32&& read32,Read8&& read8,Contains&& contains,
+    OriginalHostNpcWireValue& out) noexcept {
+    if(!slot||!model||uint64_t(slot)+0x3C0u>0x100000000ull||
+       uint64_t(model)+0x60u>0x100000000ull||!contains(model,0x60u))return false;
+    uint32_t x=0,y=0,z=0,hpBits=0,dying=0;
+    uint8_t dead=0;
+    if(!read32(slot+0xA0u,x)||!read32(slot+0xA4u,y)||
+       !read32(slot+0xA8u,z)||!read32(slot+0x2F0u,hpBits)||
+       !read32(slot+0x384u,dying)||!read8(slot+0x3ADu,dead))return false;
+    OriginalBodyFeetCm feet{};
+    const float hp=std::bit_cast<float>(hpBits);
+    if(!QuantizeOriginalBodyFeet(std::bit_cast<float>(x),std::bit_cast<float>(y),
+                                std::bit_cast<float>(z),feet)||
+       !std::isfinite(hp)||hp< -10000.0f||hp>10000.0f)return false;
+    const float clampedHealth=hp<0.0f?0.0f:hp;
+    const int32_t health=static_cast<int32_t>(
+        std::round(static_cast<double>(clampedHealth)*100.0));
+    out={feet.x,feet.y,feet.z,health,(dying||dead||hp<=0.0f)?1:0};
+    return true;
+}
+// Full bounded second observation in the published quantized domain.
+// Membership, omitted slots, model spans and every sent field must agree.
+// No atomic allocation/engine-frame lifetime proof is inferred.
+template<class Read,class ReadValue>
+inline bool OriginalHostNpcSnapshotStillCurrent(uint32_t root,
+    const std::array<OriginalHostNpcSlotMembership,32>& membership,
+    const std::array<OriginalHostNpcWireValue,32>& values,
+    Read&& read,ReadValue&& readValue) noexcept {
+    return OriginalHostNpcPoolStillCurrent(root,membership,read,
+        [&](uint32_t i,uint32_t slot,uint32_t model)noexcept{
+            OriginalHostNpcWireValue current{};
+            return readValue(slot,model,current)&&current==values[i];
+        });
 }
 } // namespace blackcoop

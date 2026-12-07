@@ -47,6 +47,83 @@ static void TestNpcMembershipFinalRead(){
     assert(current()&&rootReads==2&&reads==66);
     std::cout<<"ORIGINAL_HOST_NPC_FINAL_MEMBERSHIP_PASS complete slot membership, missing read and root replacement denied after preparation; synthetic only\n";
 }
+static void TestNpcFinalValues(){
+    using namespace blackcoop;
+    constexpr uint32_t root=0x100000u,poolAddr=0x002D1980u,off=0xA0u,stride=0x3C0u;
+    std::array<OriginalHostNpcSlotMembership,32> membership{};
+    membership[0]={0x200000u,0x300000u};
+    membership[12]={0x220000u,0}; // LOOK must not consume a value read
+    membership[31]={0x240000u,0x340000u};
+    auto liveMembership=membership;
+    std::array<std::array<uint32_t,5>,32> raw{};
+    std::array<uint8_t,32> deaths{};
+    auto bits=[](float f){return std::bit_cast<uint32_t>(f);};
+    raw[0]={bits(1.f),bits(2.f),bits(3.f),bits(100.f),0};
+    raw[31]={bits(-4.f),bits(5.f),bits(-6.f),bits(-2.f),1};
+    const auto original=raw;
+    uint32_t failed=0;
+    unsigned valueReads=0,rootReads=0;
+    const auto read32=[&](uint32_t at,uint32_t& out)noexcept{
+        if(at==failed)return false;
+        if(at==poolAddr){++rootReads;out=root;return true;}
+        for(uint32_t i=0;i<32;++i){
+            const auto slot=root+off+i*stride;
+            if(at==slot+0x320u){out=liveMembership[i].model;return true;}
+            if(at==slot+0x324u){out=liveMembership[i].controller;return true;}
+            constexpr uint32_t offsets[]={0xA0u,0xA4u,0xA8u,0x2F0u,0x384u};
+            for(unsigned j=0;j<5;++j)if(at==slot+offsets[j]){
+                ++valueReads;out=raw[i][j];return true;
+            }
+        }
+        return false;
+    };
+    const auto read8=[&](uint32_t at,uint8_t& out)noexcept{
+        if(at==failed)return false;
+        for(uint32_t i=0;i<32;++i)if(at==root+off+i*stride+0x3ADu){
+            ++valueReads;out=deaths[i];return true;
+        }
+        return false;
+    };
+    const auto contains=[&](uint32_t at,uint32_t n)noexcept{
+        return at!=failed&&n==0x60u&&(at==membership[0].model||at==membership[31].model);
+    };
+    const auto readValue=[&](uint32_t slot,uint32_t model,OriginalHostNpcWireValue& out)noexcept{
+        return ReadOriginalHostNpcWireValue(slot,model,read32,read8,contains,out);
+    };
+    std::array<OriginalHostNpcWireValue,32> values{};
+    assert(readValue(root+off,membership[0].model,values[0]));
+    assert(readValue(root+off+31u*stride,membership[31].model,values[31]));
+    assert((values[0]==OriginalHostNpcWireValue{100,200,300,10000,0}));
+    assert((values[31]==OriginalHostNpcWireValue{-400,500,-600,0,1}));
+    const auto current=[&]{
+        valueReads=rootReads=0;
+        return OriginalHostNpcSnapshotStillCurrent(root,membership,values,read32,readValue);
+    };
+    assert(current()&&valueReads==12&&rootReads==2);
+    // Each published component is checked. Raw differences that produce
+    // the same transmitted centimetres/health/death are not false changes.
+    for(unsigned j=0;j<5;++j){
+        raw[0][j]=j==4?1u:bits(10.f);
+        assert(!current());raw=original;
+    }
+    deaths[0]=1;assert(!current());deaths[0]=0;
+    raw[0][0]=bits(1.001f);raw[0][3]=bits(100.001f);
+    assert(current());raw=original;
+    raw[0][3]=bits(0.f);assert(!current());raw=original;
+    raw[0][3]=0x7fc00000u;assert(!current());raw=original;
+    raw[31][2]=bits(200001.f);assert(!current());raw=original;
+    for(uint32_t i:{0u,31u}){
+        const auto slot=root+off+i*stride;
+        for(uint32_t field:{0xA0u,0xA4u,0xA8u,0x2F0u,0x384u,0x3ADu}){
+            failed=slot+field;assert(!current());
+        }
+        failed=membership[i].model;assert(!current());failed=0;
+    }
+    liveMembership[12].controller=0x320000u;assert(!current());liveMembership=membership;
+    raw[31][0]=bits(-3.f);assert(!current());raw=original;
+    assert(current()&&valueReads==12&&rootReads==2);
+    std::cout<<"ORIGINAL_HOST_NPC_FINAL_VALUES_PASS full membership and quantized position/health/death reread, omitted LOOK, unreadable/invalid source and recovery; synthetic only\n";
+}
 static void TestNpcPublicationSceneOrder(){
     using namespace blackcoop;
     for(unsigned mode=0;mode<4;++mode){
@@ -90,6 +167,7 @@ static void TestEyePublicationSampleAge(){
 }
 int main(){
     TestNpcMembershipFinalRead();
+    TestNpcFinalValues();
     TestNpcPublicationSceneOrder();
     TestEyePublicationSampleAge();
     // Exact original vector ranges, with a synthetic guest-page probe.

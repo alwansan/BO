@@ -383,16 +383,17 @@ class RoomNetPrepareTests(unittest.TestCase):
             scan=npc_source.split('for(uint32_t i=0;i<32u;i++){',1)[1].split('uint32_t stillRoot=0;',1)[0]
             self.assertEqual(scan.count('continue;'),1)
             self.assertIn('if(!templatePtr||!controller)continue;',scan)
-            self.assertIn('if(!OriginalGuestSpanCommitted(templatePtr,0x60u))return;',scan)
-            self.assertIn('!std::isfinite(hp)||hp< -10000.0f||hp>10000.0f)return;',scan)
+            self.assertIn('if(!readValue(npc,templatePtr,values[i]))return;',scan)
+            self.assertIn('data[at+4]=value.health;data[at+5]=value.dead;',scan)
+            self.assertIn('return ReadOriginalHostNpcWireValue(npc,model,OriginalBotSlotRead,read8,',npc_source)
             self.assertLess(npc_source.index('stillRoot!=root)return;'),
                             npc_source.index('env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),'))
             self.assertIn('membership[i]={templatePtr,controller};',scan)
             self.assertLess(scan.index('membership[i]={templatePtr,controller};'),
                             scan.index('if(!templatePtr||!controller)continue;'))
             self.assertLess(npc_source.index('env->SetIntArrayRegion(raw,0,size,data.data());'),
-                            npc_source.index('OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead)'))
-            self.assertLess(npc_source.index('OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead)'),
+                            npc_source.index('OriginalHostNpcSnapshotStillCurrent(root,membership,values,OriginalBotSlotRead,readValue)'))
+            self.assertLess(npc_source.index('OriginalHostNpcSnapshotStillCurrent(root,membership,values,OriginalBotSlotRead,readValue)'),
                             npc_source.index('env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),'))
             npc_membership=(root/'src/coop/room_original_eye_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('static thread_local OriginalHostNpcPublishCadence cadence;',npc_membership)
@@ -431,6 +432,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(npc_source.index('ConfirmOriginalHostNpcPublication(sceneCurrent,'),
                             npc_source.index('env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),'))
             self.assertIn('model!=captured[i].model||controller!=captured[i].controller',npc_membership)
+            self.assertIn('if(model&&controller&&!valueCurrent(i,slot,model))return false;',npc_membership)
+            self.assertIn('return readValue(slot,model,current)&&current==values[i];',npc_membership)
+            self.assertIn('!std::isfinite(hp)||hp< -10000.0f||hp>10000.0f',npc_membership)
+            self.assertIn('!contains(model,0x60u)',npc_membership)
             self.assertIn('return read(poolAddr,currentRoot)&&currentRoot==root;',npc_membership)
             self.assertIn('coopPollOtherHumanPresentationFromGameThread()',java)
             hooks=(root/'src/game/hooks.cpp').read_text(encoding='utf-8')

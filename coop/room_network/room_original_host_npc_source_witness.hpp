@@ -72,6 +72,17 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
     !OriginalGuestSpanCommitted(root+off,stride*32u))return;
  std::array<jint,194> data{};
  std::array<OriginalHostNpcSlotMembership,32> membership{};
+ std::array<OriginalHostNpcWireValue,32> values{};
+ const auto readValue=[](uint32_t npc,uint32_t model,OriginalHostNpcWireValue& out)noexcept{
+  const auto read8=[](uint32_t address,uint8_t& value)noexcept{
+   if(!OriginalGuestSpanCommitted(address,1u))return false;
+   value=kernel::G<uint8_t>(address);return true;
+  };
+  return ReadOriginalHostNpcWireValue(npc,model,OriginalBotSlotRead,read8,
+       [](uint32_t address,uint32_t size)noexcept{
+        return OriginalGuestSpanCommitted(address,size);
+       },out);
+ };
  data[0]=static_cast<jint>(episode);int count=0;
  for(uint32_t i=0;i<32u;i++){
   const uint32_t npc=root+off+i*stride;
@@ -82,29 +93,13 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
   // Controllers are genuinely original AI-owned actors. A detached
   // human soldier LOOK deliberately has controller=0 and is excluded.
   if(!templatePtr||!controller)continue;
-  // A candidate NPC whose model cannot be read is not an empty slot.
-  // Withhold this entire observation rather than publish a partial pool.
-  if(!OriginalGuestSpanCommitted(templatePtr,0x60u))return;
-  const float x=kernel::G<float>(npc+0xA0u),
-              y=kernel::G<float>(npc+0xA4u),
-              z=kernel::G<float>(npc+0xA8u),
-              hp=kernel::G<float>(npc+0x2F0u);
-  OriginalBodyFeetCm feet{};
-  if(!QuantizeOriginalBodyFeet(x,y,z,feet)||
-     !std::isfinite(hp)||hp< -10000.0f||hp>10000.0f)return;
-  // The original BLACK bullet receiver checks +0x384 (dying) while the
-  // character state also contains +0x3AD. A killed soldier can retain an
-  // AI-owned model/controller even after its health falls below zero.
-  // Do not silently drop it from the HOST canonical NPC snapshot.
-  const bool dying=kernel::R32(npc+0x384u)!=0u;
-  const uint32_t dead=(dying||kernel::G<uint8_t>(npc+0x3ADu)!=0u||
-                       hp<=0.0f)?1u:0u;
-  const float clampedHealth=hp<0.0f?0.0f:hp;
-  const int health=static_cast<int>(
-      std::round(static_cast<double>(clampedHealth)*100.0));
+  // A candidate with any unreadable model/value is not an empty slot.
+  // Retain its detached quantized values for the final full-pool check.
+  if(!readValue(npc,templatePtr,values[i]))return;
+  const auto& value=values[i];
   const size_t at=2u+static_cast<size_t>(count)*6u;
-  data[at]=static_cast<jint>(i);data[at+1]=feet.x;data[at+2]=feet.y;
-  data[at+3]=feet.z;data[at+4]=health;data[at+5]=static_cast<jint>(dead);
+  data[at]=static_cast<jint>(i);data[at+1]=value.x;data[at+2]=value.y;
+  data[at+3]=value.z;data[at+4]=value.health;data[at+5]=value.dead;
   ++count;
  }
  uint32_t stillRoot=0;
@@ -123,7 +118,7 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  env->SetIntArrayRegion(raw,0,size,data.data());
  if(env->ExceptionCheck())env->ExceptionClear();
  else if(ConfirmOriginalHostNpcPublication(sceneCurrent,[&]() noexcept {
-     return OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead);
+     return OriginalHostNpcSnapshotStillCurrent(root,membership,values,OriginalBotSlotRead,readValue);
  }))
   env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),
       static_cast<jint>(stage),raw);

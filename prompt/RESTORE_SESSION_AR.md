@@ -1,3 +1,13 @@
+## Chat Work69 — إعادة فحص قيم NPC الفعلية قبل نشرها، 2026-12-07
+
+على `d7e7eedbabdf89bd447668b6a31d3bea9856f4d1` CI 4/4: preflight47767792650/job146456893979 أكد GUEST_HUMAN_REVOKED_CLOCK_WATERMARK_PASS؛ parallel47767792758/job146456894221 أكد GUEST_NPC_REVOKED_CLOCK_WATERMARK_PASS وORIGINAL_NPC_APPLY_PINNED_FRAME_PASS؛ Android source47767792632 وUDP47767792804 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في مصدر القتال: قبل JNI، القراءة النهائية تراجع root/32 memberships فقط، وليس القيم المنقولة. فصل decoder مشترك read-only للـfeet/HP/dying/dead، checks span وfinite/range وquantization السابق دون تغيير wire. لقطة أولى تحت التذكرة الموجودة ثم بعد تعبئة مصفوفة JNI نفس final scene/membership gate يعيد قراءة كل صف منشور ومقارنة cm/health/dead نفسها؛ كل slot مستبعد يفحص membership ولا يقرأ قيمة. أي اختلاف في القيمة المنقولة أو قراءة غير متاحة يرفض اللقطة كاملة، وتبقى cadence السابقة دون retry؛ تغير raw ضمن نفس quantized value مقبول. لا إثبات atomic أو lifetime أو أداء فعلي، ولا guest AI/health writes/actors/READY/COMMIT/save/TTL.
+
+fixture synthetic يثبت original 2 rows متباعدتين وLOOK مستبعدة، اختلاف كل component/health/flags، invalid/NaN، تعذر كل field/model، membership change وsame quantization/recovery. ORIGINAL_HOST_NPC_FINAL_VALUES_PASS متوقعة؛ staging يثبت اتصال القراءة النهائية الفعلية بعد JNI setup. لم يشغّل محلياً؛ no private path/assets/keys/lab، الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حفظ الحد الزمني للقطات البشر وNPC بعد الإبطال، 2026-12-07
 
 على `515fcc4e1c3e3186052cc534b9ff70fbf1eae564` CI 4/4: preflight47766441370/job146452581308 أكد ORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS وORIGINAL_GUEST_PAD_FINAL_REPORT_PASS وORIGINAL_SCENE_PAD_INTENT_PASS؛ parallel47766441305 وAndroid source47766441457 وUDP47766441291 ناجحة. لا إعادة يدوية.

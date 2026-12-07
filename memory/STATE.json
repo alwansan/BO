@@ -1,4 +1,27 @@
 {
+  "work69ChatHostNpcFinalValues": {
+    "date": "2026-12-07",
+    "base": "d7e7eedbabdf89bd447668b6a31d3bea9856f4d1",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47767792650,
+      "preflightJob": 146456893979,
+      "parallel": 47767792758,
+      "parallelNpcJob": 146456894221,
+      "androidSource": 47767792632,
+      "udp": 47767792804,
+      "markers": [
+        "GUEST_HUMAN_REVOKED_CLOCK_WATERMARK_PASS",
+        "GUEST_NPC_REVOKED_CLOCK_WATERMARK_PASS",
+        "ORIGINAL_NPC_APPLY_PINNED_FRAME_PASS"
+      ]
+    },
+    "change": "Use one checked original NPC wire-value decoder for capture and final full-pool comparison after JNI array preparation. Existing scene and membership checks remain; reread transmitted feet/health/death for AI-owned rows, verify model span and all fields, exclude LOOK values, reject changed quantized data or unavailable source. No wire, cadence, TTL, READY/COMMIT or engine writer changes; no atomic lifetime/phone performance proof.",
+    "test": "ORIGINAL_HOST_NPC_FINAL_VALUES_PASS expected; two distant published rows and omitted LOOK, every value and read failure, invalid floats, same quantization and recovery. Not run locally.",
+    "next": "Verify ordinary CI and marker, then independent gameplay gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestCanonicalRevokedClockWatermark": {
     "date": "2026-12-07",
     "base": "515fcc4e1c3e3186052cc534b9ff70fbf1eae564",
