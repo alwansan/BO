@@ -602,7 +602,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('nowMs-p.lastInputReceivedAtMs<=RoomTls.INPUT_FRESH_MS',kinematics)
             self.assertIn('p.yaw,fresh?p.flags:0',kinematics)
             self.assertIn('if(!p.sourceActive&&(nx< -MAX_CM||nx>MAX_CM||nz< -MAX_CM||nz>MAX_CM))',kinematics)
-            self.assertIn('if(!p.sourceActive){p.x=(int)nx;p.z=(int)nz;p.yaw=input.yaw;}',kinematics)
+            self.assertIn('final double previewX=dx/norm*step+(p.sourceActive?0.0:p.previewRemainderX);',kinematics)
+            self.assertIn('final double previewZ=dz/norm*step+(p.sourceActive?0.0:p.previewRemainderZ);',kinematics)
+            self.assertIn('if(!p.sourceActive){\n            p.x=(int)nx;p.z=(int)nz;p.yaw=input.yaw;\n            p.previewRemainderX=previewX-vx;p.previewRemainderZ=previewZ-vz;\n        }',kinematics)
+            preview=kinematics.split('boolean acceptAuthenticated(',1)[1].split('boolean reconcileOriginalGuestFeet(',1)[0]
+            self.assertLess(preview.index('if(!p.sourceActive&&(nx< -MAX_CM||nx>MAX_CM||nz< -MAX_CM||nz>MAX_CM))'),preview.index('p.previewRemainderX=previewX-vx;'))
+            self.assertLess(preview.index('input.sequence<=p.sequence'),preview.index('p.previewRemainderX=previewX-vx;'))
             self.assertIn('p.yaw=sample.yawCentiDeg;',kinematics)
             self.assertNotIn('CallGuest(',kinematics)
             self.assertIn('WORLD_LOCAL_PLAYER_UPDATE_SEEN',java)

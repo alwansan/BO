@@ -25,6 +25,7 @@ final class RoomHostHumanKinematics {
     private static final class Slot {
         int x,y,z,yaw,flags,sequence;
         long lastSourceReceivedAtNs,lastInputReceivedAtMs;
+        double previewRemainderX,previewRemainderZ;
         int lastSourceSeq;
         boolean sourceActive;
     }
@@ -105,7 +106,12 @@ final class RoomHostHumanKinematics {
         double step=((double)WALK_CM_S*dtMs)/1000.0;
         final double dx=input.moveX/1000.0, dz=input.moveY/1000.0;
         final double norm=Math.max(1.0,Math.sqrt(dx*dx+dz*dz));
-        int vx=(int)Math.round(dx/norm*step), vz=(int)Math.round(dz/norm*step);
+        // Carry only sub-centimeter rounding error per slot. At 40Hz,
+        // 7.5cm steps must not accumulate as +8cm or -7cm indefinitely.
+        // The authoritative source pose never consumes preview remainder.
+        final double previewX=dx/norm*step+(p.sourceActive?0.0:p.previewRemainderX);
+        final double previewZ=dz/norm*step+(p.sourceActive?0.0:p.previewRemainderZ);
+        int vx=(int)Math.round(previewX), vz=(int)Math.round(previewZ);
         if(vx>MAX_STEP_CM||vx< -MAX_STEP_CM||vz>MAX_STEP_CM||vz< -MAX_STEP_CM)
             return false;
         long nx=(long)p.x+vx,nz=(long)p.z+vz;
@@ -118,7 +124,10 @@ final class RoomHostHumanKinematics {
         // forward heading remain authoritative for visual values. Pad
         // intent (even a newer sequence or missing-yaw neutral fallback)
         // must not replace that pose with another trajectory or heading.
-        if(!p.sourceActive){p.x=(int)nx;p.z=(int)nz;p.yaw=input.yaw;}
+        if(!p.sourceActive){
+            p.x=(int)nx;p.z=(int)nz;p.yaw=input.yaw;
+            p.previewRemainderX=previewX-vx;p.previewRemainderZ=previewZ-vz;
+        }
         // These buttons are value-only; fire/jump must never directly invoke
         // original weapon physics, NPC AI or quest state.
         p.flags=(input.fire?1:0)|(input.jump?2:0);

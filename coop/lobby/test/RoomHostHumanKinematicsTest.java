@@ -325,9 +325,54 @@ public final class RoomHostHumanKinematicsTest {
         }
         System.out.println("HOST_GUEST_SEED_COORDINATE_RANGE_PASS 42 layouts, every host-inclusive guest subset, inward fallback, independent source and ticket reset; synthetic only");
     }
+    // Per-slot residuals conserve signed sub-centimeter pad-only motion.
+    // No source pose, engine actor, or additional elapsed-time allowance.
+    static void previewFractionalMotion()throws Exception{
+        RoomStoryWire.Ticket t=ticket(1,1,15);
+        RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+        ok(host.observeHostSourceFeet(t,1000,2000,3000));
+        for(int seq=1;seq<=40;seq++){
+            long ms=1000L+(seq-1)*25L;
+            ok(host.acceptAuthenticated(t,2,input(t,seq,1000,0,0,true,false),ms*1000000L,ms));
+            ok(host.acceptAuthenticated(t,3,input(t,seq,-1000,0,0,false,true),ms*1000000L,ms));
+            ok(host.acceptAuthenticated(t,4,input(t,seq,1000,1000,0,false,false),ms*1000000L,ms));
+        }
+        List<RoomWorldSnapshotWire.Avatar> poses=host.remotePoses(t,1975L);
+        ok(find(poses,2).xCm==1375&&find(poses,2).flags==1);
+        ok(find(poses,3).xCm==850&&find(poses,3).flags==2);
+        ok(find(poses,4).xCm==1437&&find(poses,4).zCm==3212);
+        for(RoomWorldSnapshotWire.Avatar p:poses)ok(!p.recentOriginalPose);
+        RoomStoryWire.Ticket tiny=ticket(2,2,15);
+        ok(host.observeHostSourceFeet(tiny,1000,2000,3000));
+        for(int seq=1;seq<=200;seq++){
+            long ms=2000L+(seq-1)*25L;
+            ok(host.acceptAuthenticated(tiny,2,input(tiny,seq,2,0,0,false,false),ms*1000000L,ms));
+            ok(host.acceptAuthenticated(tiny,3,input(tiny,seq,-2,0,0,false,false),ms*1000000L,ms));
+        }
+        poses=host.remotePoses(tiny,6975L);
+        ok(find(poses,2).xCm==1078&&find(poses,3).xCm==1147&&find(poses,4).xCm==1225);
+        RoomStoryWire.Ticket next=ticket(3,3,15);
+        ok(host.observeHostSourceFeet(next,1000,2000,3000));
+        ok(host.acceptAuthenticated(next,2,input(next,1,1000,0,0,true,false),7000000000L,7000L));
+        ok(find(host.remotePoses(next,7000L),2).xCm==1083);
+        ok(!host.acceptAuthenticated(next,2,input(next,2,1000,0,0,false,false),7000000000L,7001L));
+        ok(host.acceptAuthenticated(next,2,input(next,2,1000,0,0,false,false),7000000000L,7000L));
+        ok(find(host.remotePoses(next,7000L),2).xCm==1083&&find(host.remotePoses(next,7000L),2).flags==0);
+        ok(!host.acceptAuthenticated(next,2,input(next,2,1000,0,0,true,false),7025000000L,7025L));
+        ok(host.acceptAuthenticated(next,2,input(next,3,1000,0,0,false,false),7025000000L,7025L));
+        ok(find(host.remotePoses(next,7025L),2).xCm==1090);
+        ok(host.acceptAuthenticated(next,2,input(next,4,1000,0,0,false,false),7050000000L,7050L));
+        ok(find(host.remotePoses(next,7050L),2).xCm==1098);
+        RoomStoryWire.Ticket reset=ticket(4,4,15);
+        ok(host.observeHostSourceFeet(reset,1000,2000,3000));
+        ok(host.acceptAuthenticated(reset,2,input(reset,1,1000,0,0,false,false),7075000000L,7075L));
+        ok(find(host.remotePoses(reset,7075L),2).xCm==1083);
+        System.out.println("HOST_PAD_PREVIEW_FRACTIONAL_MOTION_PASS signed 40Hz symmetry, diagonal and small analog movement, no zero-time step, replay/future refusal and ticket reset; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
         seedAllGuestSlotsWithinCoordinateRange();
         previewReceiptClock();
+        previewFractionalMotion();
         sourcePoseBoundaryControlsIndependent();
         originalPosePublicationAge();
         transientControlsExpire();
