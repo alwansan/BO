@@ -1,0 +1,49 @@
+name: BLACK isolated Android native x86_64 app ES3.0 current program relink without rebind before first draw
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/x86_app_uniform_current_relink/*.py'
+      - 'qa/black-android-emulator/x86_app_uniform_current_relink/*.java'
+      - 'qa/black-android-emulator/x86_app_uniform_current_relink/*.c'
+      - 'qa/black-android-emulator/x86_app_uniform_current_relink/AndroidManifest.xml'
+      - 'qa/black-android-emulator/x86_app_uniform_current_relink/diagnostic_sites.json'
+      - '.github/workflows/black-qa-emulator-x86-app-uniform-current-relink.yml'
+permissions:
+  contents: read
+jobs:
+  x86-app-uniform-current-relink:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator
+      - name: Validate current relink and retained program oracle
+        run: python3 qa/black-android-emulator/x86_app_uniform_current_relink/arm_texture_layers_probe.py --self-test
+      - name: Verify current A reset without rebind and retained B arrays and pixels
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
+          export PATH="$sdk/emulator:$sdk/platform-tools:$sdk/cmdline-tools/latest/bin:$PATH"
+          if test -c /dev/kvm; then
+            sudo chgrp "$(id -gn)" /dev/kvm
+            sudo chmod g+rw /dev/kvm
+          fi
+          python3 qa/black-android-emulator/x86_app_uniform_current_relink/arm_texture_layers_probe.py "$RUNNER_TEMP/black-x86-app-uniform-current-relink/aggregate.json"
+      - name: Retain only bounded aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-x86-app-uniform-current-relink-aggregate
+          path: ${{ runner.temp }}/black-x86-app-uniform-current-relink/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
