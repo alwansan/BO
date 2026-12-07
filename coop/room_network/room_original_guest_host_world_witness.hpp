@@ -5,6 +5,7 @@
 #pragma once
 #include "coop/room_original_guest_host_world_contract.hpp"
 #include "coop/room_world_tick.hpp"
+#include "coop/room_original_guest_launch_match_witness.hpp"
 #include <jni.h>
 #include <SDL3/SDL.h>
 #include <array>
@@ -17,6 +18,11 @@ inline OriginalGuestHostWorldInbox& OriginalGuestHostWorld()noexcept{
 }
 inline void PollOriginalGuestHostWorld(JNIEnv* env,jobject activity,jclass cls)noexcept{
     if(!env||!activity||!cls){OriginalGuestHostWorld().InvalidateValues();return;}
+    OriginalGuestLaunchMatchKey captured{};
+    if(!GuestOriginalLaunchMatch().ReadMatchedKey(captured)||
+       !ValidOriginalGuestCanonicalScope(captured)){
+     OriginalGuestHostWorld().InvalidateValues();return;
+    }
     jmethodID method=env->GetMethodID(cls,
         "coopPollHostWorldSnapshotFromGameThread","()[I");
     if(env->ExceptionCheck()){env->ExceptionClear();OriginalGuestHostWorld().InvalidateValues();return;}
@@ -25,7 +31,9 @@ inline void PollOriginalGuestHostWorld(JNIEnv* env,jobject activity,jclass cls)n
     const uint64_t queryStarted=static_cast<uint64_t>(SDL_GetTicks());
     jobject response=env->CallObjectMethod(activity,method);
     if(env->ExceptionCheck()){
-        env->ExceptionClear();OriginalGuestHostWorld().InvalidateValues();return;
+        env->ExceptionClear();OriginalGuestHostWorld().InvalidateValues();
+        if(response)env->DeleteLocalRef(response);
+        return;
     }
     if(!response){OriginalGuestHostWorld().InvalidateValues();return;}
     jintArray frame=static_cast<jintArray>(response);
@@ -51,6 +59,14 @@ inline void PollOriginalGuestHostWorld(JNIEnv* env,jobject activity,jclass cls)n
        safe[static_cast<size_t>(n)-1]<0||safe[static_cast<size_t>(n)-1]>350||
        !queryStarted){
         inbox.InvalidateValues();return;
+    }
+    // An authenticated Java reply still needs the same independently
+    // matched native launch before any scoped tick is accepted.
+    OriginalGuestLaunchMatchKey live{};
+    if(!SameOriginalGuestCanonicalScope(captured,scope)||
+       !GuestOriginalLaunchMatch().ReadMatchedKey(live)||
+       !SameOriginalGuestCanonicalScope(captured,live)){
+     inbox.InvalidateValues();return;
     }
     const auto budget=static_cast<uint32_t>(safe[static_cast<size_t>(n)-1]);
     if(inbox.IngestScoped(scope,safe.data()+kOriginalCanonicalScopeWords,

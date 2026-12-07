@@ -54,7 +54,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                     ('unload', 'ORIGINAL_UNLOAD_JNI_WITNESS_PASS'),
                     ('input-bridge-failure', 'ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS'),
                     ('eye-value-bridge-failure', 'ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS'),
-                    ('other-human-read-clock', 'ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS')):
+                    ('other-human-read-clock', 'ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS'),
+                    ('canonical-ingress-native-scope', 'ORIGINAL_GUEST_CANONICAL_INGRESS_NATIVE_SCOPE_PASS')):
                 result=subprocess.run([str(binary), role], env=env,
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
@@ -1696,6 +1697,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('static_cast<size_t>(n)-kOriginalCanonicalScopeWords-1u,',npc_guest)
             self.assertIn('queryStarted,budget,[]()noexcept{return static_cast<uint64_t>(SDL_GetTicks());})',npc_guest)
             for witness in (guest,npc_guest):
+                self.assertLess(witness.index('ReadMatchedKey(captured)'),witness.index('env->CallObjectMethod(activity,method)'))
+                self.assertLess(witness.index('env->GetIntArrayRegion('),witness.index('ReadMatchedKey(live)'))
+                self.assertIn('!SameOriginalGuestCanonicalScope(captured,scope)',witness)
+                self.assertIn('!SameOriginalGuestCanonicalScope(captured,live)',witness)
+                self.assertLess(witness.index('!SameOriginalGuestCanonicalScope(captured,live)'),witness.index('inbox.IngestScoped(scope,'))
                 self.assertIn('inbox.InvalidateValues();',witness)
                 self.assertNotIn('.Clear();',witness)
             npc_contract=(root/'src/coop/room_original_guest_host_npc_contract.hpp').read_text(encoding='utf-8')

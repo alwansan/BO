@@ -1,4 +1,28 @@
 {
+  "work69ChatCanonicalIngressNativeScope": {
+    "date": "2026-12-07",
+    "base": "b49609e98c1e0638a91a96d33fbf20d4b15c3549",
+    "validation": {
+      "success": 6,
+      "total": 6,
+      "preflight": 47854180323,
+      "preflightJob": 146750549997,
+      "androidSource": 47854180261,
+      "parallel": 47854180363,
+      "udp": 47854180446,
+      "tls": 47854180507,
+      "androidTls": 47854180547,
+      "markers": [
+        "REAL_JNI_TLS_OBJECT_FINAL_NATIVE_SCOPE_PASS",
+        "REAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS",
+        "REAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS"
+      ]
+    },
+    "change": "Require independently matched local native launch before querying canonical guest world/NPC and exact returned scope plus still-matched key before scoped tick admission. Failure invalidates only availability preserving accepted tick watermark; Java exact ticket, native receive budget and application barrier remain independent. No new engine write or protocol change.",
+    "test": "ORIGINAL_GUEST_CANONICAL_INGRESS_NATIVE_SCOPE_PASS expected staged JNI for both actual witnesses, no initial match skips poll, wrong token revokes without consuming tick, native retirement during each read, fresh independent new launch, refs and memory unchanged. Not run locally.",
+    "next": "Verify automatic CI and marker then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatObjectFinalNativeScope": {
     "date": "2026-12-07",
     "base": "57130eadb18674bf05fdde4bfa76987f3ab28957",

@@ -1,3 +1,13 @@
+## Chat Work69 — مطابقة الإطلاق المحلي قبل قبول لقطات البشر وNPC، 2026-12-07
+
+على `b49609e98c1e0638a91a96d33fbf20d4b15c3549` CI 6/6: preflight47854180323/job146750549997 وAndroid source47854180261 وparallel47854180363 وUDP47854180446 وTLS47854180507 وAndroid TLS47854180547 ناجحة. السجل أكد REAL_JNI_TLS_OBJECT_FINAL_NATIVE_SCOPE_PASS وREAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS وREAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في canonical ingress للبشر وNPC: كان IngestScoped يثق بالنطاق JNI قبل مطابقة native gate اللاحقة في barrier. نثبت ReadMatchedKey صالح قبل الاستعلام، ثم نطابق الحقول التسعة مع scope الرد ومع ReadMatchedKey الحي قبل قبول tick. عدم التأهل أو اختلاف أو تقاعد المصدر يبطل availability فقط ولا يستهلك tick؛ رفض exception وتحرير response غير صفري. لا تغيير Java exact ticket أو ميزانية350ms أو cadence أو application barrier أو wire/READY/COMMIT أو writer/actor/AI/save. لا ضمان ذرية بعد آخر فحص.
+
+fixture ORIGINAL_GUEST_CANONICAL_INGRESS_NATIVE_SCOPE_PASS متوقعة: المستدعيان staged الفعليان، لا poll بلا match، token خاطئ مع frame صالح بنيويا، tick غير مستهلك واستعادة، تقاعد أثناء كل JNI، إطلاقات مستقلة جديدة، refs والذاكرة سليمة. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — إعادة التحقق من مطابقة الأصل بعد سحب حدث جسم، 2026-12-07
 
 على `57130eadb18674bf05fdde4bfa76987f3ab28957` CI 4/4: preflight47852261494/job146743744370 وAndroid source47852261525 وparallel47852261676 وUDP47852261880 ناجحة. السجل أكد ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS؛ لا إعادة يدوية.

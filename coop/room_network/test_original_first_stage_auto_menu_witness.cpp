@@ -22,6 +22,13 @@ void (*changePlanOrMenu)() = nullptr;
 void (*changeOnPreparedRead)() = nullptr;
 int activity, cls, planMethod, preparedMethod, eventMethod, array;
 int bodyMethod,bodyArray;
+int canonicalWorldMethod,canonicalNpcMethod,canonicalWorldArray,canonicalNpcArray;
+std::array<int32_t,25> canonicalWorld{9,2,0,3,0,0,2,3,
+    17,1,2,2,1,100,200,300,0,0,2,120,200,300,0,0,350};
+std::array<int32_t,18> canonicalNpc{9,2,0,3,0,0,2,3,
+    17,1,1,0,10,20,30,100,0,350};
+void (*changeOnCanonicalRead)()=nullptr;
+unsigned canonicalPolls=0;
 std::array<int32_t,11> bodies{17,2,1,2,1,1,100,200,300,0,0};
 void (*changeOnBodyRead)()=nullptr;
 bool bodyTombstone=false;
@@ -68,6 +75,12 @@ struct JNIEnv {
             assert(std::string_view(signature) == "()[I");
             return &fixture::preparedMethod;
         }
+        if(std::string_view(name)=="coopPollHostWorldSnapshotFromGameThread"){
+            assert(std::string_view(signature)=="()[I");return &fixture::canonicalWorldMethod;
+        }
+        if(std::string_view(name)=="coopPollHostOriginalNpcWorldFromGameThread"){
+            assert(std::string_view(signature)=="()[I");return &fixture::canonicalNpcMethod;
+        }
         if (std::string_view(name) == "coopPollAllOtherHumanBodiesFromGameThread") {
             assert(std::string_view(signature)=="()[I");
             return &fixture::bodyMethod;
@@ -82,6 +95,14 @@ struct JNIEnv {
     }
     jobject CallObjectMethod(jobject obj, jmethodID method) {
         assert(obj == &fixture::activity);
+        if(method==&fixture::canonicalWorldMethod||method==&fixture::canonicalNpcMethod){
+            ++fixture::canonicalPolls;
+            if(auto change=fixture::changeOnCanonicalRead){
+                fixture::changeOnCanonicalRead=nullptr;change();
+            }
+            ++fixture::refs;
+            return method==&fixture::canonicalWorldMethod?&fixture::canonicalWorldArray:&fixture::canonicalNpcArray;
+        }
         if(method==&fixture::bodyMethod){
             if(auto change=fixture::changeOnBodyRead){
                 fixture::changeOnBodyRead=nullptr;change();
@@ -123,11 +144,19 @@ struct JNIEnv {
         return nullptr;
     }
     jsize GetArrayLength(jintArray arr) {
+        if(arr==&fixture::canonicalWorldArray)return 25;
+        if(arr==&fixture::canonicalNpcArray)return 18;
         if(arr==&fixture::bodyArray)return fixture::bodyTombstone?5:11;
         assert(arr == &fixture::array);
         return 8;
     }
     void GetIntArrayRegion(jintArray arr, jsize start, jsize count, jint* out) {
+        if(arr==&fixture::canonicalWorldArray||arr==&fixture::canonicalNpcArray){
+            assert(start==0&&count==(arr==&fixture::canonicalWorldArray?25:18));
+            for(jsize i=0;i<count;++i)out[i]=arr==&fixture::canonicalWorldArray?
+                fixture::canonicalWorld[size_t(i)]:fixture::canonicalNpc[size_t(i)];
+            return;
+        }
         if(arr==&fixture::bodyArray){
             assert(start==0&&count==(fixture::bodyTombstone?5:11));
             for(jsize i=0;i<count;++i)out[i]=fixture::bodyTombstone?0:fixture::bodies[size_t(i)];
@@ -144,7 +173,8 @@ struct JNIEnv {
     void ExceptionClear() { fixture::exceptionPending=false; }
     void DeleteLocalRef(jobject obj) {
         assert(obj == &fixture::activity || obj == &fixture::cls || obj == &fixture::array ||
-               obj==&fixture::bodyArray);
+               obj==&fixture::bodyArray||obj==&fixture::canonicalWorldArray||
+               obj==&fixture::canonicalNpcArray);
         assert(fixture::refs > 0);
         --fixture::refs;
     }
@@ -328,6 +358,67 @@ static void CheckOtherHumanReadClock(){
     fixture::bodyTombstone=false;fixture::bodies[2]=1;
     poll();assert(bodies.Read(1,fixture::now,out)&&out.tick==1);
     std::cout<<"ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS staged JNI 350/351ms, original start age, rollback and replay floor, tombstone and fresh recovery; SYNTHETIC ONLY\n";
+}
+
+static void CheckCanonicalIngressNativeScope(){
+    using namespace blackcoop;
+    auto& launch=GuestOriginalLaunchMatch();
+    auto& humans=OriginalGuestHostWorld();
+    auto& npcs=GuestOriginalHostNpcs();
+    const auto unchanged=fixture::memory;
+    const auto poll=[&](bool human){
+        JNIEnv* env=nullptr;jobject activity=nullptr;jclass cls=nullptr;
+        assert(AcquireOriginalEyeValueBridge(env,activity,cls));
+        if(human)PollOriginalGuestHostWorld(env,activity,cls);
+        else PollHostNpcValuesOnOriginalGuestThread(env,activity,cls,true);
+        env->DeleteLocalRef(cls);env->DeleteLocalRef(activity);
+        assert(fixture::refs==0&&fixture::memory==unchanged);
+    };
+    const auto match=[&](uint32_t ep,uint32_t epoch){
+        OriginalGuestPreparedStory plan{epoch,2,0,3,0,0,2,3};
+        assert(launch.ObserveOriginalStreamingEntry(ep,0,0,&plan)==78);
+        for(unsigned i=0;i<30;++i)
+            launch.ObserveOriginalRunningWorld(ep,0x100000u,0,0,true);
+    };
+    poll(true);poll(false);
+    assert(fixture::canonicalPolls==0&&!humans.Fresh(fixture::now)&&!npcs.Fresh(fixture::now));
+    match(9,17);
+    poll(true);poll(false);
+    assert(humans.Fresh(fixture::now)&&humans.Tick()==1&&npcs.Fresh(fixture::now)&&npcs.Tick()==1);
+    // A wrong JNI scope cannot consume a tick, even if internally valid.
+    ++fixture::now;
+    fixture::canonicalWorld[3]=4;fixture::canonicalWorld[9]=2;
+    fixture::canonicalNpc[3]=4;fixture::canonicalNpc[9]=2;
+    poll(true);poll(false);
+    assert(!humans.Fresh(fixture::now)&&humans.Tick()==1&&!npcs.Fresh(fixture::now)&&npcs.Tick()==1);
+    fixture::canonicalWorld[3]=fixture::canonicalNpc[3]=3;
+    poll(true);poll(false);
+    assert(humans.Fresh(fixture::now)&&humans.Tick()==2&&npcs.Fresh(fixture::now)&&npcs.Tick()==2);
+    // Java returns the old exact ticket after an independently retired launch.
+    ++fixture::now;fixture::canonicalWorld[9]=3;
+    fixture::changeOnCanonicalRead=+[]{GuestOriginalLaunchMatch().RetireOriginalUnload(9);};
+    poll(true);
+    assert(!fixture::changeOnCanonicalRead&&!humans.Fresh(fixture::now)&&humans.Tick()==2);
+    const auto before=fixture::canonicalPolls;
+    poll(false);assert(fixture::canonicalPolls==before&&!npcs.Fresh(fixture::now)&&npcs.Tick()==2);
+    match(10,18);
+    fixture::canonicalWorld[0]=fixture::canonicalNpc[0]=10;
+    fixture::canonicalWorld[8]=fixture::canonicalNpc[8]=18;
+    fixture::canonicalWorld[9]=fixture::canonicalNpc[9]=1;
+    ++fixture::now;poll(true);poll(false);
+    assert(humans.Fresh(fixture::now)&&humans.Tick()==1&&npcs.Fresh(fixture::now)&&npcs.Tick()==1);
+    ++fixture::now;fixture::canonicalNpc[9]=2;
+    fixture::changeOnCanonicalRead=+[]{GuestOriginalLaunchMatch().RetireOriginalUnload(10);};
+    poll(false);
+    assert(!fixture::changeOnCanonicalRead&&!npcs.Fresh(fixture::now)&&npcs.Tick()==1);
+    poll(true);assert(!humans.Fresh(fixture::now)&&humans.Tick()==1);
+    match(11,19);
+    fixture::canonicalWorld[0]=fixture::canonicalNpc[0]=11;
+    fixture::canonicalWorld[8]=fixture::canonicalNpc[8]=19;
+    fixture::canonicalWorld[9]=fixture::canonicalNpc[9]=1;
+    ++fixture::now;poll(true);poll(false);
+    assert(humans.Fresh(fixture::now)&&npcs.Fresh(fixture::now));
+    std::cout<<"ORIGINAL_GUEST_CANONICAL_INGRESS_NATIVE_SCOPE_PASS both staged JNI readers reject wrong or retired launch before tick admission, retain watermarks and recover under independent new launch; SYNTHETIC ONLY\n";
 }
 
 static void CheckLaunchStream() {
@@ -814,6 +905,7 @@ int main(int argc, char** argv) {
     if(role=="input-bridge-failure"){CheckInputBridgeFailure();return 0;}
     if(role=="eye-value-bridge-failure"){CheckEyeValueBridgeFailure();return 0;}
     if(role=="other-human-read-clock"){CheckOtherHumanReadClock();return 0;}
+    if(role=="canonical-ingress-native-scope"){CheckCanonicalIngressNativeScope();return 0;}
     if (role == "launch-stream") {
         CheckLaunchStream();
         return 0;

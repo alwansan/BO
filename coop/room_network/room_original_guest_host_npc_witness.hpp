@@ -4,6 +4,7 @@
 #pragma once
 #include "coop/room_original_guest_host_npc_contract.hpp"
 #include "coop/room_world_tick.hpp"
+#include "coop/room_original_guest_launch_match_witness.hpp"
 #include <jni.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_system.h>
@@ -17,6 +18,11 @@ inline void PollHostNpcValuesOnOriginalGuestThread(
  JNIEnv* env,jobject activity,jclass cls,bool originalSceneVerified)noexcept{
  if(!originalSceneVerified){GuestOriginalHostNpcs().InvalidateValues();return;}
  if(!env||!activity||!cls){GuestOriginalHostNpcs().InvalidateValues();return;}
+ OriginalGuestLaunchMatchKey captured{};
+ if(!GuestOriginalLaunchMatch().ReadMatchedKey(captured)||
+    !ValidOriginalGuestCanonicalScope(captured)){
+  GuestOriginalHostNpcs().InvalidateValues();return;
+ }
  jmethodID method=env->GetMethodID(cls,
   "coopPollHostOriginalNpcWorldFromGameThread","()[I");
  if(env->ExceptionCheck()){env->ExceptionClear();GuestOriginalHostNpcs().InvalidateValues();return;}
@@ -25,7 +31,9 @@ inline void PollHostNpcValuesOnOriginalGuestThread(
  const uint64_t queryStarted=static_cast<uint64_t>(SDL_GetTicks());
  jobject reply=env->CallObjectMethod(activity,method);
  if(env->ExceptionCheck()){
-  env->ExceptionClear();GuestOriginalHostNpcs().InvalidateValues();return;
+  env->ExceptionClear();GuestOriginalHostNpcs().InvalidateValues();
+  if(reply)env->DeleteLocalRef(reply);
+  return;
  }
  if(!reply){GuestOriginalHostNpcs().InvalidateValues();return;}
  jintArray arr=static_cast<jintArray>(reply);
@@ -50,6 +58,14 @@ inline void PollHostNpcValuesOnOriginalGuestThread(
     n<12||safe[10]<0||safe[10]>32||n!=12+6*safe[10]||
     safe[static_cast<size_t>(n)-1]<0||safe[static_cast<size_t>(n)-1]>350||
     !queryStarted){
+  inbox.InvalidateValues();return;
+ }
+ // An authenticated Java reply still needs the same independently
+ // matched native launch before any scoped tick is accepted.
+ OriginalGuestLaunchMatchKey live{};
+ if(!SameOriginalGuestCanonicalScope(captured,scope)||
+    !GuestOriginalLaunchMatch().ReadMatchedKey(live)||
+    !SameOriginalGuestCanonicalScope(captured,live)){
   inbox.InvalidateValues();return;
  }
  const auto budget=static_cast<uint32_t>(safe[static_cast<size_t>(n)-1]);
