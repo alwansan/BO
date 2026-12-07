@@ -65,9 +65,33 @@ static void TestNpcPublicationSceneOrder(){
     }
     std::cout<<"ORIGINAL_HOST_NPC_FINAL_SCENE_PASS expired scene, failed membership, retirement during membership, current source accepted; synthetic only\n";
 }
+static void TestEyePublicationSampleAge(){
+    using namespace blackcoop;
+    constexpr uint32_t world=0x100000u,player=world+0x30u;
+    constexpr uint64_t sampled=1000;
+    for(unsigned mode=0;mode<9;++mode){
+        uint64_t now=mode==1?1351:mode==2?999:1350;
+        unsigned reads=0;
+        const auto clock=[&]()noexcept{return now;};
+        const auto scene=[&]()noexcept{
+            ++reads;
+            if(mode==6)++now; // lifetime checks spent the remaining budget
+            return mode!=5;
+        };
+        const bool current=ConfirmOriginalEyePublication(mode!=0,
+            mode==3?8u:7u,7u,world,mode==4?player+4u:player,
+            mode==7?0u:sampled,clock,scene);
+        assert(current==(mode==8));
+        assert(reads==((mode==5||mode==6||mode==8)?1u:0u));
+    }
+    assert(OriginalEyeSampleFresh(sampled,1350)&&!OriginalEyeSampleFresh(sampled,1351));
+    assert(!OriginalEyeSampleFresh(sampled,999)&&!OriginalEyeSampleFresh(0,0));
+    std::cout<<"ORIGINAL_EYE_FINAL_SAMPLE_SCOPE_PASS original episode and P1, expiry before/after live scene probe, rollback and current boundary; synthetic only\n";
+}
 int main(){
     TestNpcMembershipFinalRead();
     TestNpcPublicationSceneOrder();
+    TestEyePublicationSampleAge();
     // Exact original vector ranges, with a synthetic guest-page probe.
     // A vector crossing a page boundary requires both pages, and wrapped
     // addresses must never be passed to the commitment checker.

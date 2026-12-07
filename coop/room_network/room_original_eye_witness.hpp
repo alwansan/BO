@@ -84,6 +84,8 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     if(!lastMs.compare_exchange_strong(was,at,std::memory_order_acq_rel)){
         OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::Contended);return;
     }
+    // The sampled vectors may not borrow a later original launch identity.
+    const uint32_t sampledEpisode=g_originalStageFileOpen.ActiveEpisode();
     // Pinned RanggaCasper/Black-Android hooks.cpp: kPlayerEye=0x100,
     // read via G<float> only after current player object was validated.
     const auto readable=[&](uint32_t offset) noexcept {
@@ -321,15 +323,38 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         const int32_t padIntentFlags=padIntent.Observe(LocalPadTap(),sceneQualified,
             coreEpisode,world,coreLevel,coreStage,static_cast<uint64_t>(SDL_GetTicks()));
         jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIIIIIII)V");
-        if(method)env->CallVoidMethod(activity,method,
+        const ModHumanOriginalScene eyeScene{coreEpisode,world,
+            static_cast<uint32_t>(coreLevel),static_cast<uint32_t>(coreStage),at};
+        const bool eyeSourceQualified=ConfirmOriginalEyePublication(sceneQualified,
+            sampledEpisode,coreEpisode,world,original_player,at,
+            []() noexcept {return static_cast<uint64_t>(SDL_GetTicks());},
+            [&]() noexcept {
+                return OriginalModHumanSceneCurrent(eyeScene,SDL_GetTicks())&&
+                    OriginalGuestSpanCommitted(layout::kWorld,4u)&&
+                    OriginalGuestSpanCommitted(world,0x5CC0u)&&
+                    kernel::R32(layout::kWorld)==world&&
+                    IsOriginalWorldRunning(kernel::R32(world+0x5AE0u),
+                                           kernel::R32(world+0x5AE4u))&&
+                    kernel::R32(original_player)==0x28CFE0u&&
+                    kernel::R32(original_player+0xC4u)==2u&&
+                    kernel::G<uint8_t>(world+0x5AECu)==eyeScene.level&&
+                    kernel::G<uint8_t>(world+0x5AEDu)==eyeScene.stage&&
+                    OriginalModHumanSceneCurrent(eyeScene,SDL_GetTicks());
+            });
+        // An unavailable qualified source also retires its pad-report floor.
+        // Local diagnostic values are independent, but no expired vector
+        // sample is sent at all, even for that diagnostic path.
+        if(!eyeSourceQualified)padIntent=OriginalScenePadIntent{};
+        if(method&&!env->ExceptionCheck()&&
+           OriginalEyeSampleFresh(at,SDL_GetTicks()))env->CallVoidMethod(activity,method,
             static_cast<jint>(result.x),static_cast<jint>(result.y),
             static_cast<jint>(result.z),static_cast<jint>(body.x),
             static_cast<jint>(body.y),static_cast<jint>(body.z),
             static_cast<jint>(sourceYaw),
-            static_cast<jint>(sceneQualified?coreEpisode:0u),
-            static_cast<jint>(sceneQualified?coreLevel:-1),
-            static_cast<jint>(sceneQualified?coreStage:-1),
-            static_cast<jint>(padIntentFlags));
+            static_cast<jint>(eyeSourceQualified?coreEpisode:0u),
+            static_cast<jint>(eyeSourceQualified?coreLevel:-1),
+            static_cast<jint>(eyeSourceQualified?coreStage:-1),
+            static_cast<jint>(eyeSourceQualified?padIntentFlags:0));
         if(env->ExceptionCheck())env->ExceptionClear();
         // Only a source-matched ORIGINAL stage may become a value-only hint
         // for the room, never a scene-loaded report or STORY_READY.

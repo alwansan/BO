@@ -1,3 +1,13 @@
+## Chat Work69 — صلاحية عينة القدم والعين عند استدعاء Java، 2026-12-07
+
+على `9d6a8ab2557827a140052ce234761d175f596de0` CI 4/4: preflight47753943064/job146412919089 أكد ORIGINAL_HOST_NPC_FINAL_SCENE_PASS؛ parallel47753943145 وAndroid source47753943192 وUDP47753943221 ناجحة. لا إعادة يدوية.
+
+فجوة حركة مستقلة: متجهات عين/قدم/yaw تسبق تجهيز JNI، ولا يجوز إسنادها إلى حلقة أصلية لاحقة أو تجديد عمرها عند التسليم. نثبت sampledEpisode قبل القراءة، نعيد تأهيل source بعد pad tap وmethod lookup بنفس episode/world/P1 وrunning/level/stage والشاهد، وعمر العينة <=350ms قبل وبعد الفحص. عند فقد المصدر نرسل local diagnostic فقط إن بقيت العينة حديثة (episode=0/level=stage=-1/flags=0)، نعيد ضبط pad-report floor؛ عند انتهاء العمر لا نرسل العين حتى للتشخيص. لا تغيير cadence أو JNI signature أو wire/READY/COMMIT أو native actors؛ لا lease ذرية خلال JNI ولا إثبات lifetime.
+
+fixture تسعة أوضاع: غير مؤهل، عمر منتهٍ، rollback، حلقة أخرى، P1 مختلف، مشهد غير صالح، انتهاء العمر أثناء التحقق، timestamp صفر، قبول حد350ms. ORIGINAL_EYE_FINAL_SAMPLE_SCOPE_PASS متوقعة. لم يشغّل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — صلاحية المشهد عند نشر مجموعة NPC، 2026-12-07
 
 على `8b281fdfdf6f7879f6443b399892ae78b39e94d2` CI 4/4: parallel47752693895/job146408942136 أكد ORIGINAL_NPC_APPLY_PINNED_FRAME_PASS؛ preflight47752693787 وAndroid source47752693877 وUDP47752693798 ناجحة. لا إعادة يدوية.

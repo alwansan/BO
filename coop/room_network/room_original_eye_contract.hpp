@@ -62,6 +62,20 @@ inline bool ConfirmOriginalHostNpcPublication(SceneCurrent&& sceneCurrent,
     MembershipCurrent&& membershipCurrent) noexcept {
     return sceneCurrent()&&membershipCurrent()&&sceneCurrent();
 }
+// Age is measured from the original vector sampling attempt, not JNI
+// arrival. Requalifying the scene must not renew an earlier sample.
+inline bool OriginalEyeSampleFresh(uint64_t sampledAt,uint64_t now)noexcept{
+    return sampledAt&&now>=sampledAt&&now-sampledAt<=350u;
+}
+template<class Clock,class SceneCurrent>
+inline bool ConfirmOriginalEyePublication(bool qualified,uint32_t sampledEpisode,
+    uint32_t episode,uint32_t world,uint32_t player,uint64_t sampledAt,
+    Clock&& clock,SceneCurrent&& sceneCurrent)noexcept{
+    return qualified&&sampledEpisode&&sampledEpisode==episode&&
+        world>=0x10000u&&!(world&3u)&&uint64_t(world)+0x5CC0u<=0x100000000ull&&
+        uint64_t(world)+0x30u==player&&OriginalEyeSampleFresh(sampledAt,clock())&&
+        sceneCurrent()&&OriginalEyeSampleFresh(sampledAt,clock());
+}
 // A valid original player identity alone does not establish that all
 // three floats of each source vector are in committed guest pages.
 // Keep address addition in 64 bits before the existing commitment probe.
