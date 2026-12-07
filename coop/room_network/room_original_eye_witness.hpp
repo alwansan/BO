@@ -51,10 +51,11 @@ inline jbyteArray ReadOriginalObjectivePayload(JNIEnv* env, uint32_t world,
         uint8_t Read8(uint32_t at) const { return kernel::G<uint8_t>(at); }
     };
     std::vector<uint8_t> records;
+    objective_source::Table capturedTable{};
     try {
         const bool captured=kind==OriginalObjectivePayload::BindingIds?
             CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records):
-            CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records);
+            CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records,&capturedTable);
         if(!captured)return nullptr;
     } catch (const std::bad_alloc&) {
         return nullptr;
@@ -66,6 +67,13 @@ inline jbyteArray ReadOriginalObjectivePayload(JNIEnv* env, uint32_t world,
     if (env->ExceptionCheck()) {
         env->ExceptionClear();
         if (bytes) env->DeleteLocalRef(bytes);
+        return nullptr;
+    }
+    // A state change or table replacement during NewByteArray/SetByteArrayRegion
+    // must not publish the older host values. Guest ID-only binding is unchanged.
+    if(bytes&&kind==OriginalObjectivePayload::StateRecords&&
+       !objective_source::RecordsStillCurrent(Memory{},world,level,stage,capturedTable,records)){
+        env->DeleteLocalRef(bytes);
         return nullptr;
     }
     return bytes;

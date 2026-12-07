@@ -166,6 +166,55 @@ int main() {
     };
     assert(records == expected);
     {
+        using blackcoop::objective_source::RecordsStillCurrent;
+        using blackcoop::objective_source::Table;
+        Table captured{};
+        std::vector<uint8_t> detached;
+        assert(CaptureOriginalObjectiveRecords(memory,world,1,1,detached,&captured));
+        assert(detached==expected&&captured.rows==rows&&captured.count==2);
+        assert(RecordsStillCurrent(memory,world,1,1,captured,detached));
+        // Mutations after the first complete capture model array preparation.
+        for(unsigned mode=0;mode<8;++mode){
+            ObjectiveMemory live=memory;
+            live.worldReads=0;
+            if(mode==0)live.Write32(rows+4u,65534u);
+            if(mode==1)live.Write32(rows+8u,3u);
+            if(mode==2)live.Write32(descriptors+28u,1u);
+            if(mode==3)live.Write32(rows,descriptors+24u);
+            if(mode==4){
+                constexpr uint32_t moved=0x32000u;
+                for(unsigned i=0;i<6;++i)live.Write32(moved+4u*i,live.Read32(rows+4u*i));
+                live.Write32(world+0x930u,moved);
+                std::vector<uint8_t> same;
+                assert(CaptureOriginalObjectiveRecords(live,world,1,1,same)&&same==detached);
+            }
+            if(mode==5)live.Write32(world+0x5AECu,0x100u);
+            if(mode==6){live.replaceWorldAt=2;live.replaceWorldOnReadback=true;}
+            if(mode==7){
+                live.Write32(world+0x934u,0);
+                live.Write32(data+4u,0);
+            }
+            assert(!RecordsStillCurrent(live,world,1,1,captured,detached));
+            assert(detached==expected);
+            // A rejected observation cannot overwrite the captured table.
+            if(mode==3){
+                Table retained=captured;
+                assert(!CaptureOriginalObjectiveRecords(live,world,1,1,detached,&retained));
+                assert(retained==captured&&detached==expected);
+            }
+        }
+        assert(!RecordsStillCurrent(memory,world,1,1,captured,
+            std::span<const uint8_t>(detached).first(detached.size()-1u)));
+        assert(RecordsStillCurrent(memory,world,1,1,captured,detached));
+        ObjectiveMemory empty=memory;
+        empty.Write32(world+0x934u,0);empty.Write32(data+4u,0);
+        assert(CaptureOriginalObjectiveRecords(empty,world,1,1,detached,&captured)&&detached.empty());
+        assert(RecordsStillCurrent(empty,world,1,1,captured,detached));
+        empty.Write32(world+0x930u,rows+0x100u);
+        assert(!RecordsStillCurrent(empty,world,1,1,captured,detached));
+        std::cout<<"ORIGINAL_HOST_OBJECTIVE_FINAL_RECORDS_PASS post-capture changes to bindings/IDs/counters/states/table/scene rejected, stable and empty accepted; synthetic only\n";
+    }
+    {
         using blackcoop::CaptureOriginalObjectiveBindingIds;
         std::vector<uint8_t> binding;
         const std::vector<uint8_t> expectedIds{

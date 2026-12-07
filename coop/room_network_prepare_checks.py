@@ -1333,7 +1333,23 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('originalRunningSceneFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('attestOriginalRunningSceneFromGameThread(',staging)
             self.assertIn('CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records)',eye)
-            self.assertIn('CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records)',eye)
+            self.assertIn('CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records,&capturedTable)',eye)
+            payload=eye.split('inline jbyteArray ReadOriginalObjectivePayload(',1)[1].split('inline void ObserveOriginalPlayerEye(',1)[0]
+            self.assertLess(payload.index('CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records,&capturedTable)'),
+                            payload.index('env->SetByteArrayRegion('))
+            self.assertLess(payload.index('env->SetByteArrayRegion('),
+                            payload.index('!objective_source::RecordsStillCurrent(Memory{},world,level,stage,capturedTable,records)'))
+            self.assertIn('if(bytes&&kind==OriginalObjectivePayload::StateRecords&&',payload)
+            self.assertLess(payload.index('!objective_source::RecordsStillCurrent('),payload.index('return bytes;'))
+            capture=objective_contract.split('bool CaptureOriginalObjectiveRecords(',1)[1].split('// A naturally matching guest table',1)[0]
+            self.assertLess(capture.index('if (!RecordsStillCurrent(memory,world,level,stage,table,snapshot)) return false;'),
+                            capture.index('if(capturedTable)*capturedTable=table;'))
+            readback=objective_contract.split('bool RecordsStillCurrent(',1)[1].split('}  // namespace objective_source',1)[0]
+            self.assertIn('snapshot.size()!=uint64_t(table.count)*kWireRecordSize',readback)
+            self.assertEqual(readback.count('current != table'),2)
+            self.assertIn('if (memory.Read32(row) != descriptor) return false;',readback)
+            self.assertIn('memory.Read32(row + 4u), memory.Read32(row + 8u)',readback)
+            self.assertIn('first[field * 4u + byte] !=',readback)
             self.assertIn('OriginalObjectivePayload::BindingIds):nullptr;',eye)
             self.assertIn('OriginalObjectivePayload::StateRecords);',eye)
             self.assertIn('attestOriginalRunningSceneIdsFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))

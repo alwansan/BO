@@ -1,3 +1,13 @@
+## Chat Work69 — إعادة قراءة قيم أهداف المضيف بعد تجهيز JNI، 2026-12-07
+
+على `0495caf722ba307e9f8fa5b9fa9480fe2314f9b1` CI 4/4: Android source47822058887 وUDP47822058704 وparallel47822058753/job146638790762 وpreflight47822058650/job146638790157 ناجحة. parallel أكد GUEST_HUMAN_FINAL_INGRESS_CLOCK_PASS وGUEST_NPC_FINAL_INGRESS_CLOCK_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في تقدم المهمة: بعد CaptureOriginalObjectiveRecords وتجهيز مصفوفة JNI كان الفحص الأخير للمشهد فقط. نحفظ Table المقبول عند نجاح الالتقاط، نشارك readback الحالي في RecordsStillCurrent (بلا allocation إضافي)، ونعيده بعد SetByteArrayRegion وقبل إرجاع StateRecords. حارس كامل للـtable قبل/بعد وbinding/ID/counter/state لكل صف، ورفض التغيير حتى لو انتقل الجدول مع قيم مطابقة. عند الفشل حذف المرجع وإرجاع nullptr؛ فحص المشهد النهائي والتذكرة exact في المسار الحالي باقيان. Guest BindingIds/READY/COMMIT/cadence/wire/AI/actor/save/writer بلا تغيير. مسح read-only إضافي محدود بـ4096 صف، قد يؤجل لقطة متغيرة حتى المحاولة اللاحقة؛ لا ضمان ذرية بعد القراءة أو قياس أداء هاتف.
+
+fixture ORIGINAL_HOST_OBJECTIVE_FINAL_RECORDS_PASS متوقعة: 8 تغييرات بعد الالتقاط، حجم خاطئ، رفض نقل جدول مطابق، قبول stable/empty، حفظ المخرجات عند فشل الالتقاط. staging يثبت ترتيب فحص الحالة بعد JNI copy وحفظ Table فقط عند النجاح. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — التحقق من وقت اعتماد لقطتي البشر وNPC عند الضيف، 2026-12-07
 
 على `5bd94dda41fb7ce7563bb871508aff220af3ee03` CI 7/7: UDP47816902278 وEngine harness47816902329 وparallel47816902113 وAndroid platform47816902150 وpreflight47816902335/job146621270134 وAndroid source47816902275 وReal TLS47816902221/job146621272286 ناجحة. السجل أكد ORIGINAL_HOST_NPC_NATIVE_SOURCE_AGE_PASS وORIGINAL_HOST_NPC_NATIVE_JAVA_BUDGET_PASS؛ لا إعادة يدوية.

@@ -187,6 +187,38 @@ inline void Write32(std::vector<uint8_t>& bytes, uint32_t value) {
     }
 }
 
+// Allocation-free exact readback of a previously validated detached state.
+// Used both during capture and after JNI array preparation. The original
+// table identity and every authored binding/value must still agree.
+// This is a last observation, not an atomic lease through publication.
+template<class Memory>
+bool RecordsStillCurrent(const Memory& memory,uint32_t world,uint8_t level,
+                         uint8_t stage,const Table& table,
+                         std::span<const uint8_t> snapshot) {
+    if(table.count>kMaxRecords||snapshot.size()!=uint64_t(table.count)*kWireRecordSize)return false;
+    Table current{};
+    if (!ReadTable(memory, world, level, stage, current) || current != table) return false;
+    // Stable table addresses alone do not establish stable row values.
+    // Re-observe all bindings and detached fields before publishing. This
+    // rejects an observed in-place change, not an atomic lifetime proof.
+    for (uint32_t i = 0; i < table.count; ++i) {
+        const uint32_t row = table.rows + i * kLiveRowSize;
+        const uint32_t descriptor = table.descriptors + i * kDescriptorSize;
+        if (memory.Read32(row) != descriptor) return false;
+        const uint32_t observed[] = {
+            memory.Read32(descriptor), memory.Read32(descriptor + 4u),
+            memory.Read32(row + 4u), memory.Read32(row + 8u)
+        };
+        const auto* first = snapshot.data() + i * kWireRecordSize;
+        for (unsigned field = 0; field < 4u; ++field)
+            for (unsigned byte = 0; byte < 4u; ++byte)
+                if (first[field * 4u + byte] !=
+                    static_cast<uint8_t>(observed[field] >> (byte * 8u))) return false;
+    }
+    if (!ReadTable(memory, world, level, stage, current) || current != table) return false;
+    return true;
+}
+
 }  // namespace objective_source
 
 // Independently bind the authored IDs before guest READY. This compact
@@ -238,7 +270,8 @@ bool CaptureOriginalObjectiveBindingIds(const Memory& memory,uint32_t world,
 template<class Memory>
 bool CaptureOriginalObjectiveRecords(const Memory& memory, uint32_t world,
                                      uint8_t level, uint8_t stage,
-                                     std::vector<uint8_t>& records) {
+                                     std::vector<uint8_t>& records,
+                                     objective_source::Table* capturedTable=nullptr) {
     using namespace objective_source;
     Table table{};
     if (!ReadTable(memory, world, level, stage, table)) return false;
@@ -263,27 +296,9 @@ bool CaptureOriginalObjectiveRecords(const Memory& memory, uint32_t world,
     std::sort(ids.begin(), ids.end());
     if (std::adjacent_find(ids.begin(), ids.end()) != ids.end()) return false;
 
-    Table current{};
-    if (!ReadTable(memory, world, level, stage, current) || current != table) return false;
-    // Stable table addresses alone do not establish stable row values.
-    // Re-observe all bindings and detached fields before publishing. This
-    // rejects an observed in-place change, not an atomic lifetime proof.
-    for (uint32_t i = 0; i < table.count; ++i) {
-        const uint32_t row = table.rows + i * kLiveRowSize;
-        const uint32_t descriptor = table.descriptors + i * kDescriptorSize;
-        if (memory.Read32(row) != descriptor) return false;
-        const uint32_t observed[] = {
-            memory.Read32(descriptor), memory.Read32(descriptor + 4u),
-            memory.Read32(row + 4u), memory.Read32(row + 8u)
-        };
-        const auto* first = snapshot.data() + i * kWireRecordSize;
-        for (unsigned field = 0; field < 4u; ++field)
-            for (unsigned byte = 0; byte < 4u; ++byte)
-                if (first[field * 4u + byte] !=
-                    static_cast<uint8_t>(observed[field] >> (byte * 8u))) return false;
-    }
-    if (!ReadTable(memory, world, level, stage, current) || current != table) return false;
+    if (!RecordsStillCurrent(memory,world,level,stage,table,snapshot)) return false;
     records.swap(snapshot);
+    if(capturedTable)*capturedTable=table;
     return true;
 }
 

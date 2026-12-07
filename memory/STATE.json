@@ -1,4 +1,26 @@
 {
+  "work69ChatHostObjectiveFinalRecords": {
+    "date": "2026-12-07",
+    "base": "0495caf722ba307e9f8fa5b9fa9480fe2314f9b1",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "androidSource": 47822058887,
+      "udp": 47822058704,
+      "parallel": 47822058753,
+      "parallelJob": 146638790762,
+      "preflight": 47822058650,
+      "preflightJob": 146638790157,
+      "markers": [
+        "GUEST_HUMAN_FINAL_INGRESS_CLOCK_PASS",
+        "GUEST_NPC_FINAL_INGRESS_CLOCK_PASS"
+      ]
+    },
+    "change": "Host LevelDat state records: preserve validated table identity, reuse allocation-free exact row/binding/byte readback after JNI array preparation, reject changed table/values before the existing final scene and signed ticket checks. No additional allocation for verification; guest binding-only capture, cadence, wire, writers, READY/COMMIT and lab unchanged. Not an atomic lifetime or live gameplay proof.",
+    "test": "ORIGINAL_HOST_OBJECTIVE_FINAL_RECORDS_PASS expected; changed counter/state/ID/binding, relocated identical table, stage/root/count, malformed size, stable/empty, unchanged capture output on rejection. Source checks final read after array copy and before return. Not run locally.",
+    "next": "Verify automatic CI/marker and proceed with independent ordinary gameplay. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestFinalIngressClock": {
     "date": "2026-12-07",
     "base": "5bd94dda41fb7ce7563bb871508aff220af3ee03",
