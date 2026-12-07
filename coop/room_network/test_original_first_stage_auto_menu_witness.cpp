@@ -706,6 +706,39 @@ static void CheckLaterMissionMenu() {
     fixture::plan[1]=0;++fixture::plan[0];++fixture::plan[5];
     ObserveOriginalGuestPreparedStoryFrontend();
     poll(false);assert(focusCalls==8);
+    // Keep the same authenticated ticket, but change the original game
+    // identity during stock focus inspection. Even another readable
+    // frontend with valid state cannot authorize the old action.
+    fixture::plan[1]=1;++fixture::plan[0];++fixture::plan[5];
+    ObserveOriginalGuestPreparedStoryFrontend();
+    constexpr uint32_t otherGame=0x90000u;
+    constexpr uint32_t unlock=0x2D0D9Eu+0x100u+0x20u;
+    kernel::W32(otherGame+layout::kGameState,otherGame+layout::kFrontEnd);
+    const auto stable=fixture::memory;
+    auto rejectDuringFocus=[&](unsigned at,bool revokeUnlock){
+        unsigned calls=0;
+        ObserveOriginalLaterMissionContinue(ctx,[&]{
+            if(++calls==at){
+                if(revokeUnlock)fixture::put(fixture::memory,unlock,uint8_t{0});
+                else kernel::W32(layout::kGame,otherGame);
+            }
+            return true;
+        });
+        auto expected=stable;
+        if(revokeUnlock)fixture::put(expected,unlock,uint8_t{0});
+        else fixture::put(expected,layout::kGame,otherGame);
+        assert(calls==at&&fixture::memory==expected&&fixture::refs==0&&ctx.ebp==ui);
+        fixture::memory=stable;
+        fixture::now+=150;
+    };
+    rejectDuringFocus(1,false); // changed during initial focus
+    rejectDuringFocus(2,false); // changed during final focus
+    rejectDuringFocus(2,true);  // permission withdrawn during final focus
+    poll(true); // rejected attempts did not consume this exact ticket
+    kernel::W32(ui+layout::kMenuInput,layout::kNoInput);
+    poll(false); // successful action is still one-shot
+    assert(fixture::memory==stable);
+    std::cout<<"ORIGINAL_LATER_MISSION_FINAL_STOCK_PERMISSION_PASS same frontend roots and final local unlock, rejected attempts leave ticket unconsumed, independent recovery; SYNTHETIC ONLY\n";
     std::cout<<"ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS focus lost across forced plan read, no confirm or consumption; same ticket later permitted; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS local unlock, exact focus/ticket, ordinary input preserved, once per ticket; SYNTHETIC SOURCE ONLY\n";
 }

@@ -1,3 +1,13 @@
+## Chat Work69 — ثبات المصدر المحلي عند Continue للمهمة اللاحقة، 2026-12-07
+
+على `2f9c47c47f78fd3ad2dc77cec37da1e22f72ecb7` CI 4/4: preflight47847974828/job146728757031 وAndroid source47847974692 وparallel47847974776 وUDP47847974685 ناجحة. السجل أكد ORIGINAL_GUEST_PREPARE_FINAL_READ_CLOCK_PASS وORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في Continue للمهمة اللاحقة: ready كان يختبر صلاحية game/UI كل مرة دون مقارنة الجذور، وآخر focused يأتي بعد فحص unlock. نحفظ expectedGame/expectedUi عند أول ready مؤهل، نرفض اختلافهما في إعادة الفحص، ونعيد فحص OriginalLaterMissionOpen بعد آخر focused/ready وقبل Consume. لا إجراء جديد أو كتابة إضافية أو فتح مهمة مقفلة أو تغيير حراس التذكرة/stock focus/input/loader/READY/COMMIT/wire/AI/save. لا ضمان ذري بعد آخر قراءة أو قياس هاتف.
+
+fixture ORIGINAL_LATER_MISSION_FINAL_STOCK_PERMISSION_PASS متوقعة: جذر frontend بديل صالح أثناء أول/آخر focus، فقد unlock أثناء آخر focus، عدم استهلاك التذكرة، استعادة بنفس التذكرة مرة واحدة، refs والذاكرة سليمة. staging يثبت الترتيب. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — صلاحية قراءة PREPARE بعد انتهاء JNI، 2026-12-07
 
 على `30def6781c8fc243540a477c737c42fe90a4fd67` CI 4/4: preflight47846564719/job146723789365 وAndroid source47846564632 وparallel47846564616 وUDP47846564705 ناجحة. السجل أكد ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS وORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS وORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS؛ لا إعادة يدوية.

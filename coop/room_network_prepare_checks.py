@@ -72,6 +72,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                     self.assertIn('ORIGINAL_GUEST_PREPARE_FINAL_READ_CLOCK_PASS',result.stdout)
                 if role == 'later-menu':
                     self.assertIn('ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS',result.stdout)
+                    self.assertIn('ORIGINAL_LATER_MISSION_FINAL_STOCK_PERMISSION_PASS',result.stdout)
                 if role == 'unload':
                     self.assertIn('ORIGINAL_GUEST_UNLOAD_NATIVE_SCOPE_PASS',result.stdout)
                 print(result.stdout, end='', flush=True)
@@ -1258,11 +1259,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('SameLaterMissionMenuTicket(proposed,current)',witness)
             self.assertIn('OriginalLaterMissionOpen(current.mission)',witness)
             later_menu=witness.split('inline void ObserveOriginalLaterMissionContinue(',1)[1]
-            self.assertLess(later_menu.index('if(!ready()||!focused())return;'),
+            self.assertIn('if(!capture&&(game!=expectedGame||ui!=expectedUi))return false;',later_menu)
+            self.assertIn('if(eligible&&capture){expectedGame=game;expectedUi=ui;}',later_menu)
+            self.assertLess(later_menu.index('if(!ready(true)||!focused())return;'),
                             later_menu.index('ObserveOriginalGuestPreparedStoryFrontend(0,true)'))
+            final_stock='if(!focused()||!ready()||!OriginalLaterMissionOpen(current.mission)||'
             self.assertLess(later_menu.index('ObserveOriginalGuestPreparedStoryFrontend(0,true)'),
-                            later_menu.index('if(!focused()||!ready()||!gate.Consume(current))return;'))
-            self.assertLess(later_menu.index('if(!focused()||!ready()||!gate.Consume(current))return;'),
+                            later_menu.index(final_stock))
+            self.assertLess(later_menu.index(final_stock),later_menu.index('!gate.Consume(current))return;'))
+            self.assertLess(later_menu.index('!gate.Consume(current))return;'),
                             later_menu.index('kernel::W32(ctx.ebp+layout::kMenuInput,layout::kInputConfirm)'))
             self.assertIn('#include "coop/room_original_guest_prepared_story_witness.hpp"',difficulty)
             prepared=(root/'src/coop/room_original_guest_prepared_story_witness.hpp').read_text(encoding='utf-8')

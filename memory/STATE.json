@@ -1,4 +1,25 @@
 {
+  "work69ChatLaterMissionFinalStockPermission": {
+    "date": "2026-12-07",
+    "base": "2f9c47c47f78fd3ad2dc77cec37da1e22f72ecb7",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47847974828,
+      "preflightJob": 146728757031,
+      "androidSource": 47847974692,
+      "parallel": 47847974776,
+      "udp": 47847974685,
+      "markers": [
+        "ORIGINAL_GUEST_PREPARE_FINAL_READ_CLOCK_PASS",
+        "ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS"
+      ]
+    },
+    "change": "Independent later-mission stock Continue permission: capture eligible original game/UI roots at first readiness, require exact same roots at later stock validations and recheck existing local mission unlock after final focus lookup before consuming ticket. Existing stock focus, input and signed ticket checks retained, no new original write, menu action, unlock, loader, READY/COMMIT, save or wire change.",
+    "test": "ORIGINAL_LATER_MISSION_FINAL_STOCK_PERMISSION_PASS expected in actual staged later-menu fixture: readable replacement frontend during first/final focus and unlock loss during final focus reject without consuming ticket; restored source accepts once, refs/fixture memory preserved. Staging assertions. Not run locally.",
+    "next": "Verify automatic CI and marker then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestPrepareFinalReadClock": {
     "date": "2026-12-07",
     "base": "30def6781c8fc243540a477c737c42fe90a4fd67",

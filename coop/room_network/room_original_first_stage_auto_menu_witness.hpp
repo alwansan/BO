@@ -181,7 +181,10 @@ inline void ObserveOriginalLaterMissionContinue(X86Context& ctx,
  OriginalGuestPreparedStory proposed{};
  if(!GuestOriginalFrontendPrepare().Fresh(now,proposed)||
     !gate.CanContinue(proposed)||!OriginalLaterMissionOpen(proposed.mission))return;
- auto ready=[&]()noexcept{
+ uint32_t expectedGame=0,expectedUi=0;
+ // A different, individually valid frontend cannot inherit the stock
+ // Continue decision made for the first game/UI identity.
+ auto ready=[&](bool capture=false)noexcept{
   if(!OriginalUiSpan(layout::kGame,4)||!OriginalUiSpan(layout::kUi,4))return false;
   const uint32_t game=kernel::R32(layout::kGame),ui=kernel::R32(layout::kUi);
   if(!game||!ui||ctx.ebp!=ui||
@@ -195,14 +198,17 @@ inline void ObserveOriginalLaterMissionContinue(X86Context& ctx,
      !OriginalUiSpan(ui+layout::kUiReady,1)||
      !OriginalUiSpan(ui+layout::kInputOn,2)||
      !OriginalUiSpan(ui+layout::kMenuInput,4))return false;
-  return OriginalUiPage(static_cast<const char*>(kernel::HostPtr(ui+layout::kPageName)))==
+  if(!capture&&(game!=expectedGame||ui!=expectedUi))return false;
+  const bool eligible=OriginalUiPage(static_cast<const char*>(kernel::HostPtr(ui+layout::kPageName)))==
             OriginalFirstStageMenuPage::TitleProgress&&
      kernel::R32(ui+layout::kPageReady)==layout::kPageRunning&&
      kernel::R32(ui+layout::kPageLeaving)==0&&
      kernel::R32(ui+layout::kPageAsked)!=1&&layout::InputTaken(ui)&&
      kernel::R32(ui+layout::kMenuInput)==layout::kNoInput;
+  if(eligible&&capture){expectedGame=game;expectedUi=ui;}
+  return eligible;
  };
- if(!ready()||!focused())return;
+ if(!ready(true)||!focused())return;
  // Re-read the exact authenticated facade after stock focus validation.
  // A late replacement cannot authorize this action.
  if(!ObserveOriginalGuestPreparedStoryFrontend(0,true))return;
@@ -213,7 +219,10 @@ inline void ObserveOriginalLaterMissionContinue(X86Context& ctx,
  // The original stock focus can change during the authenticated read.
  // Check the same live Flash root and stock Continue again, then preserve
  // any ordinary input/page transition observed during that final lookup.
- if(!focused()||!ready()||!gate.Consume(current))return;
+ // Focus lookup may also span a local unlock change. Recheck the stock
+ // permission after it, before consuming the one-shot signed ticket.
+ if(!focused()||!ready()||!OriginalLaterMissionOpen(current.mission)||
+    !gate.Consume(current))return;
  kernel::W32(ctx.ebp+layout::kMenuInput,layout::kInputConfirm);
 }
 }
