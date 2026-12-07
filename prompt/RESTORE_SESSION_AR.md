@@ -1,3 +1,13 @@
+## Chat Work69 — تثبيت لقطة NPC خلال تجهيز دفعة التطبيق، 2026-12-07
+
+على `266472c9b8188e7c1f4e079426630eb8919dddaf` CI 5/5: TLS47751641787/job146405588698 أكد HOST_ORIGINAL_FEET_INTEGER_STEP_BUDGET_PASS؛ UDP47751641892 وAndroid source47751641884 وpreflight47751641858 وAndroid platform47751641771 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في عقد التطبيق المستقبلي OriginalGuestNpcApplyBatch: callback resolver قد يستبدل أو يبطل inbox على نفس thread أثناء بناء القائمة؛ لا يجوز جمع قيم tickين أو اعتبار دفعة جزئية ناجحة. ننسخ اللقطة قبل resolver ونقارن exact scope/tick/stamp/budget/values قبل الكتابة وبعدها وبعد verify وقبل commit. رفض قبل أي محاولة كتابة لا يستهلك tick؛ بعد محاولة كتابة quarantine دون retry. لا تغيير في wire أو quorum أو TTL، now الممرر يبقى نفس القيمة، ولا resolver/writer أصلي مفعّل أو تشغيل خاص.
+
+fixture خمسة أوضاع: تبديل عند resolve أو final ownership (صفر كتابة ثم قبول اللقطة الجديدة)، بعد أول apply، آخر verify، إبطال عند أول verify (quarantine). ORIGINAL_NPC_APPLY_PINNED_FRAME_PASS متوقعة. لم يشغّل محلياً؛ لا أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — حفظ حد خطوة أقدام الضيف بعد التقريب ثلاثي الأبعاد، 2026-12-07
 
 على `3fadce517b3e9d9a09140c405a604fba0b10d31f` CI 5/5: TLS47750339097/job146401475803 أكد GUEST_CAMERA_SUPERSEDED_OUTPUT_TLS_PASS وGUEST_INPUT_SUPERSEDED_OUTPUT_TLS_PASS؛ UDP47750339107 وAndroid source47750339089 وAndroid platform47750339155 وpreflight47750339232 ناجحة. لا إعادة يدوية.

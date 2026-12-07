@@ -94,6 +94,15 @@ public:
   return owner()&&receivedAt_&&ValidOriginalGuestCanonicalScope(scope)&&
          SameOriginalGuestCanonicalScope(sourceScope_,scope);
  }
+ // A detached frame is only usable while the exact accepted inbox still
+ // owns it. Compare the stamp, local scope and values, not only its tick.
+ bool SameAcceptedFrame(const OriginalGuestHostNpcInbox& captured,uint64_t now)const noexcept{
+  return Fresh(now)&&captured.Fresh(now)&&epoch_==captured.epoch_&&
+      tick_==captured.tick_&&receivedAt_==captured.receivedAt_&&
+      freshBudget_==captured.freshBudget_&&
+      SameOriginalGuestCanonicalScope(sourceScope_,captured.sourceScope_)&&
+      npcs_==captured.npcs_;
+ }
  bool Read(uint8_t slot,uint64_t now,OriginalNpcValue& out)const noexcept{
   if(!owner()||!bound_||!epoch_||!tick_||!receivedAt_||
      slot>=32||npcs_[slot].slot!=slot||
@@ -130,18 +139,27 @@ public:
   }
   const auto tick=inbox.Tick();
   if(tick<=lastTick_)return OriginalNpcApplyStatus::AlreadyApplied;
+  // Snapshot every value before calling an external resolver. An owner
+  // thread callback may replace or revoke the source during preparation.
+  const OriginalGuestHostNpcInbox captured=inbox;
+  const auto current=[&]()noexcept{return inbox.SameAcceptedFrame(captured,now);};
   std::array<Target,32> targets{};unsigned count=0;
   bool attempted=false;
+  const auto changed=[&]()noexcept{
+   if(attempted){poisoned_=true;return OriginalNpcApplyStatus::Quarantined;}
+   return OriginalNpcApplyStatus::Rejected;
+  };
   try{
    if(io.OriginalScene()!=nativeScene)return OriginalNpcApplyStatus::Rejected;
    for(uint8_t slot=0;slot<32;++slot){
     OriginalNpcValue value{};
-    if(!inbox.Read(slot,now,value))continue;
+    if(!captured.Read(slot,now,value))continue;
     Target target{};target.value=value;
     if(!io.ResolveOriginalNpc(slot,target.actor,target.generation)||
        target.actor<0x10000u||!target.generation||
        !io.StillOwnsOriginalNpc(slot,target.actor,target.generation))
      return OriginalNpcApplyStatus::WaitingForIdentity;
+    if(!current())return changed();
     for(unsigned j=0;j<count;++j)
      if(targets[j].actor==target.actor)return OriginalNpcApplyStatus::WaitingForIdentity;
     targets[count++]=target;
@@ -159,11 +177,12 @@ public:
      if(!attempted)return OriginalNpcApplyStatus::WaitingForIdentity;
      poisoned_=true;return OriginalNpcApplyStatus::Quarantined;
     }
+    if(!current())return changed();
     attempted=true;
     if(!io.ApplyOriginalNpc(t.actor,t.value)||
-       io.OriginalScene()!=nativeScene||
+       !current()||io.OriginalScene()!=nativeScene||
        !io.StillOwnsOriginalNpc(t.value.slot,t.actor,t.generation)||
-       !io.VerifyOriginalNpc(t.actor,t.value)){
+       !current()||!io.VerifyOriginalNpc(t.actor,t.value)||!current()){
      poisoned_=true;return OriginalNpcApplyStatus::Quarantined;
     }
    }
@@ -171,6 +190,7 @@ public:
    if(attempted){poisoned_=true;return OriginalNpcApplyStatus::Quarantined;}
    return OriginalNpcApplyStatus::Rejected;
   }
+  if(!current())return changed();
   scene_=nativeScene;epoch_=signedEpoch;lastTick_=tick;
   return OriginalNpcApplyStatus::Applied;
  }

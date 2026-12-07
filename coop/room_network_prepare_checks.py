@@ -263,6 +263,11 @@ class RoomNetPrepareTests(unittest.TestCase):
                 self.assertIn('OriginalLocalFrameGapTrace().LifecycleBoundary();',
                               (root/'src/coop'/filename).read_text(encoding='utf-8'))
             self.assertIn('guestBarrier.MatchesForApplication(',post_frame)
+            npc_apply=(root/'src/coop/room_original_guest_host_npc_contract.hpp').read_text(encoding='utf-8')
+            self.assertIn('const OriginalGuestHostNpcInbox captured=inbox;',npc_apply)
+            self.assertIn('if(!captured.Read(slot,now,value))continue;',npc_apply)
+            self.assertIn('inbox.SameAcceptedFrame(captured,now)',npc_apply)
+            self.assertIn('!current()||!io.VerifyOriginalNpc(t.actor,t.value)||!current()',npc_apply)
             self.assertIn('ApplyOriginalGuestObjectiveTransition(ctx,s.world,signedMatch,guestBarrier);',post_frame)
             self.assertIn('guestBarrier.MatchesForObjectiveDispatch(key,live,nativeScene,',post_frame)
             objective_apply=post_frame.split('inline void ApplyOriginalGuestObjectiveTransition(',1)[1].split('inline void ObserveOriginalGuestPendingPart(',1)[0]

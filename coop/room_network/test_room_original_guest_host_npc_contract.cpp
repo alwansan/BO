@@ -13,7 +13,68 @@ struct NpcIO{
  bool ApplyOriginalNpc(uint32_t,const blackcoop::OriginalNpcValue&){++calls;return true;}
  bool VerifyOriginalNpc(uint32_t,const blackcoop::OriginalNpcValue&){return verify;}
 };
+// A callback may synchronously replace a source on the same owner thread.
+// No mixed-frame target list or successful partial batch is permitted.
+static void TestNpcApplyFramePin(){
+ using namespace blackcoop;
+ for(unsigned mode=0;mode<5;++mode){
+  OriginalGuestHostNpcInbox inbox;
+  OriginalGuestLaunchMatchKey key{1,7,1,0,9,0,1,2,3};
+  const int32_t first[]={7,1,2,0,100,200,300,1000,0,15,400,500,600,2000,0};
+  const int32_t next[]={7,2,2,0,101,201,301,900,0,15,401,501,601,1900,0};
+  assert(inbox.IngestScoped(key,first,15,1000));
+  struct ChangingIO:NpcIO{
+   OriginalGuestHostNpcInbox& inbox;
+   const OriginalGuestLaunchMatchKey& key;
+   const int32_t* next;
+   unsigned mode,verified=0,owns=0;
+   bool fired=false;
+   ChangingIO(OriginalGuestHostNpcInbox& b,const OriginalGuestLaunchMatchKey& k,
+              const int32_t* n,unsigned m):inbox(b),key(k),next(n),mode(m){}
+   void change(){
+    assert(!fired);fired=true;
+    if(mode==4)inbox.InvalidateValues();
+    else assert(inbox.IngestScoped(key,next,15,1001));
+   }
+   bool ResolveOriginalNpc(uint8_t slot,uint32_t& actor,uint64_t& generation){
+    if(mode==0&&!fired)change();
+    return NpcIO::ResolveOriginalNpc(slot,actor,generation);
+   }
+   bool StillOwnsOriginalNpc(uint8_t slot,uint32_t actor,uint64_t generation){
+    ++owns;
+    // Two initial resolves, two batch preflight reads, then first write check.
+    if(mode==1&&owns==5&&!fired)change();
+    return NpcIO::StillOwnsOriginalNpc(slot,actor,generation);
+   }
+   bool ApplyOriginalNpc(uint32_t actor,const OriginalNpcValue& value){
+    if(mode==2&&!fired)change();
+    return NpcIO::ApplyOriginalNpc(actor,value);
+   }
+   bool VerifyOriginalNpc(uint32_t actor,const OriginalNpcValue& value){
+    ++verified;
+    if((mode==3&&verified==2)||(mode==4&&verified==1))change();
+    return NpcIO::VerifyOriginalNpc(actor,value);
+   }
+  } io(inbox,key,next,mode);
+  OriginalGuestNpcApplyBatch batch;
+  const auto status=batch.Apply(io,inbox,99,7,1001);
+  assert(io.fired);
+  if(mode<2){
+   assert(status==OriginalNpcApplyStatus::Rejected&&io.calls==0);
+   NpcIO clean;
+   assert(batch.Apply(clean,inbox,99,7,1001)==OriginalNpcApplyStatus::Applied&&clean.calls==2);
+   assert(batch.Apply(clean,inbox,99,7,1001)==OriginalNpcApplyStatus::AlreadyApplied&&clean.calls==2);
+  }else{
+   assert(status==OriginalNpcApplyStatus::Quarantined&&io.calls==(mode==3?2u:1u));
+   NpcIO clean;
+   assert(batch.Apply(clean,inbox,99,7,1001)==OriginalNpcApplyStatus::Quarantined&&clean.calls==0);
+   assert(!batch.AfterVerifiedEngineTeardown(false));
+  }
+ }
+ std::cout<<"ORIGINAL_NPC_APPLY_PINNED_FRAME_PASS five callback-boundary source replacements/revocations, no mixed batch or repeat after uncertain mutation; synthetic only\n";
+}
 int main(){
+ TestNpcApplyFramePin();
  blackcoop::OriginalGuestHostNpcInbox s;
  blackcoop::OriginalNpcValue v{};
  int32_t f[]={7,3,3,0,100,200,300,30000,0,
