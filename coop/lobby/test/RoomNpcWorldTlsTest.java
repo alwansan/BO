@@ -125,11 +125,18 @@ public final class RoomNpcWorldTlsTest {
     RoomTls.Client.NpcCompletion completed=assembly.accept(fresh,1500);
     ok(completed!=null&&completed.world.tick==3&&completed.world.npcs.size()==1&&
        completed.world.npcs.get(0).xCm==555);
-    ok(host.offerNpcWorld(4,pair));
+    // Rejected source stamps do not reserve tick 4 or send either part.
+    ok(!host.offerOriginalNpcWorld(t,4,pair,
+        System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(351)));
+    ok(!host.offerOriginalNpcWorld(t,4,pair,
+        System.nanoTime()+TimeUnit.SECONDS.toNanos(5)));
+    ok(!host.offerOriginalNpcWorld(null,4,pair,System.nanoTime()));
+    ok(host.offerOriginalNpcWorld(t,4,pair,System.nanoTime()));
     RoomNpcWorldWire.Chunk a=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
     RoomNpcWorldWire.Chunk b=RoomNpcWorldWire.parse(next(in,RoomWire.NPC_WORLD));
     ok(a.tick==4&&a.part==0&&b.tick==4&&b.part==1&&
        RoomNpcWorldWire.complete(a,b).npcs.size()==32);
+    System.out.println("HOST_ORIGINAL_NPC_SOURCE_QUEUE_CLOCK_PASS old/future/null scope rejected; fresh same tick completes both chunks; synthetic only");
    }finally{release.countDown();host.setSafeEventSink(null);}
   }
   System.out.println("HOST_NPC_QUEUE_EXPIRY_TLS_PASS expired selected tail and unstarted pair absent on wire; same ticket recovers single and paired snapshots; synthetic only");
@@ -240,7 +247,11 @@ public final class RoomNpcWorldTlsTest {
     final int tick=epoch;
     List<RoomNpcWorldWire.Npc> values=Collections.singletonList(
         new RoomNpcWorldWire.Npc(0,epoch*100,0,0,5000,0));
-    ok(host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,values));
+    ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,invalid,
+        System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(351)));
+    ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,invalid,
+        System.nanoTime()+TimeUnit.SECONDS.toNanos(5)));
+    ok(host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,values,System.nanoTime()));
     until(()->{
      RoomNpcWorldWire.World v=guest.readOriginalHostNpcWorldFromGameThread();
      return v!=null&&v.matches(ticket)&&v.tick==tick&&v.npcs.size()==1&&
@@ -253,6 +264,7 @@ public final class RoomNpcWorldTlsTest {
     }
    }
    System.out.println("ORIGINAL_HOST_NPC_CAPTURED_TICKET_TLS_PASS exact nine words, retired same-episode ticket and wrong source rejected without consuming tick; synthetic only");
+   System.out.println("ORIGINAL_HOST_NPC_JAVA_SOURCE_QUEUE_CLOCK_PASS scoped session refuses old/future source without consuming host tick; synthetic only");
   }
  }
  public static void main(String[]args)throws Exception {

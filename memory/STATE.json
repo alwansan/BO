@@ -1,4 +1,23 @@
 {
+  "work69ChatHostNpcJavaSourceQueueClock": {
+    "date": "2026-12-07",
+    "base": "80e589558cdd921f89175318f5799f5d362ba126",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "androidSource": 47803611163,
+      "udp": 47803611274,
+      "androidPlatform": 47803611187,
+      "tls": 47803611254,
+      "tlsJob": 146575703636,
+      "preflight": 47803611242,
+      "marker": "GUEST_ORIGINAL_EYE_SOURCE_QUEUE_CLOCK_PASS"
+    },
+    "change": "Independent host NPC value stream: stamp entry to RoomAppRooms Java before array validation, copy and lock; carry stamp through scoped session and exact transport ticket; reject expiry/future after encoding both parts before tick/fanout, retain shared 350ms for both parts. Generic TLS fixtures unchanged. No wire, native scan or engine mutation.",
+    "test": "HOST_ORIGINAL_NPC_SOURCE_QUEUE_CLOCK_PASS and ORIGINAL_HOST_NPC_JAVA_SOURCE_QUEUE_CLOCK_PASS expected: real TLS raw pair and scoped session reject old/future sources and recover same next tick; staging pins capture and rejection order. Not run locally.",
+    "next": "Verify automatic CI and markers, then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestEyeSourceQueueClock": {
     "date": "2026-12-07",
     "base": "7aaf6aeaab1806ad2138a2ce8a85fee38ac3fe19",

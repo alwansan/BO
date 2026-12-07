@@ -228,7 +228,8 @@ public final class RoomTls {
         // An unstarted NPC publication is latest-only. Once its first
         // part is selected, its remaining part belongs to that peer until
         // sent, expired, or the exact story is retired. Both parts share
-        // the immutable local publication timestamp, never a selection time.
+        // the immutable local timestamp (original Java source entry, otherwise
+        // fixture publication), never a selection time.
         static final class NpcPublication {
             final RoomStoryWire.Ticket ticket;
             final byte[] first, second;
@@ -386,15 +387,20 @@ public final class RoomTls {
         // two latest-only TLS chunks. Socket writes stay off game thread.
         public boolean offerNpcWorld(int tick,List<RoomNpcWorldWire.Npc> npcs)
                 throws IOException {
-            return offerNpcWorld(null,tick,npcs);
+            return offerNpcWorld(null,tick,npcs,null);
         }
-        // Original producer must publish only on its captured COMMIT.
+        // Scoped fixture retains publication-clock semantics.
         boolean offerOriginalNpcWorld(RoomStoryWire.Ticket expected,int tick,
                  List<RoomNpcWorldWire.Npc> npcs)throws IOException{
-            return expected!=null&&offerNpcWorld(expected,tick,npcs);
+            return expected!=null&&offerNpcWorld(expected,tick,npcs,null);
+        }
+        // Original producer supplies one captured local clock for both chunks.
+        boolean offerOriginalNpcWorld(RoomStoryWire.Ticket expected,int tick,
+                 List<RoomNpcWorldWire.Npc> npcs,long sourceAtNs)throws IOException{
+            return expected!=null&&offerNpcWorld(expected,tick,npcs,sourceAtNs);
         }
         private boolean offerNpcWorld(RoomStoryWire.Ticket expected,int tick,
-                 List<RoomNpcWorldWire.Npc> npcs)throws IOException{
+                 List<RoomNpcWorldWire.Npc> npcs,Long sourceAtNs)throws IOException{
             synchronized(lock){
                 if(closed||story==null||!storyCommitted||
                    (expected!=null&&!story.same(expected))||
@@ -405,7 +411,12 @@ public final class RoomTls {
                 byte[] first=RoomNpcWorldWire.encode(chunks.get(0));
                 byte[] second=chunks.size()==2?
                     RoomNpcWorldWire.encode(chunks.get(1)):null;
-                NpcPublication publication=new NpcPublication(story,first,second,System.nanoTime());
+                final long checkedAt=System.nanoTime();
+                NpcPublication publication=new NpcPublication(story,first,second,
+                    sourceAtNs==null?checkedAt:sourceAtNs);
+                // Reject before changing the tick or either peer slot.
+                // Both chunks keep the same stamp at the writer boundary.
+                if(!publication.freshAt(checkedAt))return false;
                 lastNpcSnapshotTick=tick;
                 for(Peer p:peers.values())if(!p.dead.get()){
                     p.latestNpc=publication;

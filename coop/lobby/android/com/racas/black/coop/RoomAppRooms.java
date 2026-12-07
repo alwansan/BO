@@ -339,6 +339,7 @@ public final class RoomAppRooms {
   * NEVER accepts NPC positions from the remote player or menu UI.
   */
  public static void originalHostNpcSampleFromGameThread(int[] expected,int level,int stage,int[] sample){
+  final long sourceAtNs=System.nanoTime();
   if(expected==null||expected.length!=9||sample==null||sample.length<2||sample.length>194||
      sample[0]<=0||sample[1]<0||sample[1]>32||
      sample.length!=2+6*sample[1])return;
@@ -357,7 +358,7 @@ public final class RoomAppRooms {
     last=slot;
    }
   }catch(java.io.IOException invalid){return;}
-  if(s.publishScopedOriginalHostNpcWorldFromGameThread(expected,sample[0],level,stage,actors)&&
+  if(s.publishScopedOriginalHostNpcWorldFromGameThread(expected,sample[0],level,stage,actors,sourceAtNs)&&
      npcFirstSent.compareAndSet(false,true))
    RoomDiagnostics.event("ORIGINAL_HOST_NPC_VALUES_FIRST_TLS_QUEUED_NO_SHARED_AI");
  }

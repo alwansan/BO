@@ -1148,31 +1148,39 @@ public final class RoomSession implements AutoCloseable {
      * clients, not fake NPCs and never guest NPC game-memory writes.
      */
     public boolean publishScopedOriginalHostNpcWorldFromGameThread(int[] expected,
-            int originalEpisode,int level,int stage,java.util.List<RoomNpcWorldWire.Npc> npcs){
+            int originalEpisode,int level,int stage,java.util.List<RoomNpcWorldWire.Npc> npcs,
+            long sourceAtNs){
         synchronized(lock){
             RoomStoryWire.Ticket t=originalHostObjectTicketLocked(originalEpisode);
             if(t==null||t.mission!=level||t.stage!=stage||expected==null||
                !java.util.Arrays.equals(expected,originalHostPropTicketValues(t)))return false;
-            return offerOriginalNpcWorldLocked(t,npcs);
+            return offerOriginalNpcWorldLocked(t,npcs,sourceAtNs);
         }
+    }
+    /** Scoped source fixture adapter; production supplies its earlier Java stamp. */
+    public boolean publishScopedOriginalHostNpcWorldFromGameThread(int[] expected,
+            int originalEpisode,int level,int stage,java.util.List<RoomNpcWorldWire.Npc> npcs){
+        return publishScopedOriginalHostNpcWorldFromGameThread(expected,originalEpisode,level,stage,
+            npcs,System.nanoTime());
     }
     /** Source fixture adapter; production JNI always supplies the pre-scan ticket. */
     public boolean publishOriginalHostNpcWorldFromGameThread(int originalEpisode,
               java.util.List<RoomNpcWorldWire.Npc> npcs){
+        final long sourceAtNs=System.nanoTime();
         synchronized(lock){
             if(originalEpisode<=retiredOriginalSceneEpisode||
                System.nanoTime()-lastSourceStageAtNs<0||
                hostNpcTick==Integer.MAX_VALUE)return false;
             RoomStoryWire.Ticket t=originalHostObjectTicketLocked(originalEpisode);
-            return t!=null&&offerOriginalNpcWorldLocked(t,npcs);
+            return t!=null&&offerOriginalNpcWorldLocked(t,npcs,sourceAtNs);
         }
     }
     // Both paths hold RoomSession.lock; TLS checks the same immutable ticket.
     private boolean offerOriginalNpcWorldLocked(RoomStoryWire.Ticket t,
-            java.util.List<RoomNpcWorldWire.Npc> npcs){
+            java.util.List<RoomNpcWorldWire.Npc> npcs,long sourceAtNs){
         if(hostNpcTick==Integer.MAX_VALUE)return false;
         try {
-            if(!host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs))return false;
+            if(!host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs,sourceAtNs))return false;
             hostNpcTick++;return true;
         }catch(IOException unavailable){return false;}
     }

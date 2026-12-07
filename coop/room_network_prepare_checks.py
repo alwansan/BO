@@ -481,8 +481,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('"coopRecordOriginalHostNpcSampleFromGameThread","([III[I)V"',npc_source)
             self.assertIn('coopRecordOriginalHostNpcSampleFromGameThread(int[] expected,int level,int stage,int[] sample)',java)
             self.assertIn('RoomAppRooms.originalHostNpcSampleFromGameThread(expected,level,stage,sample)',java)
-            self.assertIn('s.publishScopedOriginalHostNpcWorldFromGameThread(expected,sample[0],level,stage,actors)',
-                          (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
+            npc_java=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8').split('public static void originalHostNpcSampleFromGameThread(',1)[1].split('private static final java.util.concurrent.atomic.AtomicBoolean npcFirstSent',1)[0]
+            self.assertIn('s.publishScopedOriginalHostNpcWorldFromGameThread(expected,sample[0],level,stage,actors,sourceAtNs)',npc_java)
+            self.assertLess(npc_java.index('final long sourceAtNs=System.nanoTime();'),npc_java.index('synchronized(RoomAppRooms.class)'))
+            self.assertLess(npc_java.index('final long sourceAtNs=System.nanoTime();'),npc_java.index('new java.util.ArrayList<>(sample[1])'))
             scan=npc_source.split('for(uint32_t i=0;i<32u;i++){',1)[1].split('uint32_t stillRoot=0;',1)[0]
             self.assertEqual(scan.count('continue;'),1)
             self.assertIn('if(!templatePtr||!controller)continue;',scan)
@@ -811,8 +813,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn("worldReceived(RoomStoryWire.Ticket expected){\n            synchronized(lifecycle){\n                int remaining=worldRemainingMs(lastWorldSnapshotAt,now());",tls)
             self.assertIn("currentCanonicalTicketLocked(expected)&&worldSnapshot!=null&&\n                    worldSnapshot.matches(expected)&&remaining>=0?\n                    new WorldReceived(worldSnapshot,remaining,lastWorldSnapshotAt):null;",tls)
             self.assertIn('npcWorld(RoomStoryWire.Ticket expected){\n            NpcReceived value=npcReceived(expected);',tls)
-            self.assertIn('return expected!=null&&offerNpcWorld(expected,tick,npcs);',tls)
-            self.assertIn('NpcPublication publication=new NpcPublication(story,first,second,System.nanoTime());',tls)
+            self.assertIn('return expected!=null&&offerNpcWorld(expected,tick,npcs,null);',tls)
+            self.assertIn('return expected!=null&&offerNpcWorld(expected,tick,npcs,sourceAtNs);',tls)
             npc_selector=tls.split('private NpcPart selectNpcPartLocked(',1)[1].split('static final class ObjectivePublication',1)[0]
             self.assertIn('p.objective.freshAt(publication.publishedAtNs)&&',tls)
             self.assertIn('static final int OBJECTIVE_PARTS_PER_CYCLE=8;',tls)
@@ -840,13 +842,17 @@ class RoomNetPrepareTests(unittest.TestCase):
             npc_offer=tls.split('private boolean offerNpcWorld(RoomStoryWire.Ticket expected,',1)[1].split('/**',1)[0]
             self.assertIn('synchronized(lock){',npc_offer)
             self.assertLess(npc_offer.index('(expected!=null&&!story.same(expected))'),npc_offer.index('RoomNpcWorldWire.split(story,tick,npcs)'))
+            self.assertLess(npc_offer.index('RoomNpcWorldWire.encode(chunks.get(1))'),npc_offer.index('final long checkedAt=System.nanoTime();'))
+            self.assertIn('sourceAtNs==null?checkedAt:sourceAtNs',npc_offer)
+            self.assertLess(npc_offer.index('if(!publication.freshAt(checkedAt))return false;'),npc_offer.index('lastNpcSnapshotTick=tick;'))
+            self.assertLess(npc_offer.index('lastNpcSnapshotTick=tick;'),npc_offer.index('p.latestNpc=publication;'))
             npc_producer=staging.split('public boolean publishScopedOriginalHostNpcWorldFromGameThread(',1)[1].split('/**',1)[0]
             self.assertIn('originalHostObjectTicketLocked(originalEpisode)',npc_producer)
             self.assertIn('t.mission!=level||t.stage!=stage',npc_producer)
             self.assertLess(npc_producer.index('!java.util.Arrays.equals(expected,originalHostPropTicketValues(t))'),
-                            npc_producer.index('offerOriginalNpcWorldLocked(t,npcs)'))
+                            npc_producer.index('offerOriginalNpcWorldLocked(t,npcs,sourceAtNs)'))
             npc_offer_locked=staging.split('private boolean offerOriginalNpcWorldLocked(',1)[1].split('/**',1)[0]
-            self.assertLess(npc_offer_locked.index('host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs)'),
+            self.assertLess(npc_offer_locked.index('host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs,sourceAtNs)'),
                             npc_offer_locked.index('hostNpcTick++'))
             self.assertIn('npcReceived(RoomStoryWire.Ticket expected){\n            synchronized(lifecycle){\n                int remaining=npcRemainingMs(lastNpcAt,now());',tls)
             self.assertIn('currentCanonicalTicketLocked(expected)&&npcWorld!=null&&\n                    npcWorld.matches(expected)&&remaining>=0?\n                    new NpcReceived(npcWorld,remaining,lastNpcAt):null;',tls)

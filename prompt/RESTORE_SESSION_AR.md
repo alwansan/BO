@@ -1,3 +1,13 @@
+## Chat Work69 — حفظ عمر عينة أعداء المضيف في طابور TLS، 2026-12-07
+
+على `80e589558cdd921f89175318f5799f5d362ba126` CI 5/5: Android source47803611163 وUDP47803611274 وAndroid platform47803611187 وpreflight47803611242 وReal TLS47803611254/job146575703636 ناجحة. السجل أكد GUEST_ORIGINAL_EYE_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_EYE_RECEIVE_CLOCK_PASS. لا إعادة يدوية.
+
+فجوة مستقلة في مزامنة NPC: RoomAppRooms.originalHostNpcSampleFromGameThread يفك الحقول ثم RoomSession وServer يأخذان الأقفال ويرمزان الجزأين قبل بدء350ms. نلتقط sourceAtNs عند دخول RoomAppRooms قبل التحقق/النسخ، ونمرره عبر exact scoped ticket إلى TLS. فحص بعد الترميز وقبل server tick وlatestNpc؛ نفس الختم لكل جزء ولكل peer، وRoomSession hostNpcTick لا يتقدم عند الرفض. generic TLS fixtures تبقى على ساعة النشر. لا تغيير wire أو TTL أو مسح native أو AI/actor/save/READY/COMMIT؛ هذا عمر Java adapter وليس عمر native scan أو زمن الشبكة.
+
+fixture real TLS يرفض expired/future/null scope ثم يقبل نفس tick ويقرأ الجزأين فعليًا (32 NPC)؛ scoped RoomSession يرفض expired/future ثم يقبل next tick ويثبت القيم. HOST_ORIGINAL_NPC_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_HOST_NPC_JAVA_SOURCE_QUEUE_CLOCK_PASS متوقعتان؛ preflight يثبت ترتيب capture/admission. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — صلاحية حركة الضيف من دخول عينة العين والقدمين إلى Java، 2026-12-07
 
 على `7aaf6aeaab1806ad2138a2ce8a85fee38ac3fe19` CI 5/5: Android source47800200841 وUDP47800200595 وAndroid platform47800200593 وpreflight47800200645 وReal TLS47800200604/job146563965602 ناجحة. السجل أكد HOST_ORIGINAL_WORLD_SOURCE_QUEUE_CLOCK_PASS: رفض expired/future دون استهلاك server tick ووصول fresh إلى ثلاثة ضيوف اصطناعياً. لا إعادة يدوية.
