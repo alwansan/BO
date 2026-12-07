@@ -255,6 +255,28 @@ bool CaptureOriginalObjectiveRecords(const Memory& memory, uint32_t world,
     return true;
 }
 
+// A naturally matching guest table needs no engine callback. Consume a
+// host completion only after its exact Java sequence remains current and
+// the complete independently captured local table still matches. No new
+// transition is authorized and a failed check must not advance sequence.
+template<class Memory,class JavaCurrent,class NativeCurrent>
+bool ConfirmOriginalObjectiveConvergence(const Memory& memory,uint32_t world,
+        uint8_t level,uint8_t stage,const objective_source::Table& expected,
+        std::span<const uint8_t> remote,JavaCurrent&& javaCurrent,
+        NativeCurrent&& nativeCurrent) noexcept {
+    try {
+        if(remote.size()!=uint64_t(expected.count)*objective_source::kWireRecordSize||
+           !javaCurrent()||!nativeCurrent())return false;
+        objective_source::Table before{},after{};
+        std::vector<uint8_t> local;
+        return objective_source::ReadTable(memory,world,level,stage,before)&&before==expected&&
+               CaptureOriginalObjectiveRecords(memory,world,level,stage,local)&&
+               std::equal(local.begin(),local.end(),remote.begin(),remote.end())&&
+               objective_source::ReadTable(memory,world,level,stage,after)&&after==expected&&
+               nativeCurrent();
+    }catch(...){return false;}
+}
+
 struct OriginalObjectiveActivation {
     uint32_t ordinal = 0;
     uint32_t selectorLow = 0;

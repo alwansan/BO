@@ -464,15 +464,27 @@ inline void ApplyOriginalGuestObjectiveTransition(
       std::vector<uint8_t> local;
       if(!objective_source::ReadTable(memory,world,key.level,key.stage,table)||
          !CaptureOriginalObjectiveRecords(memory,world,key.level,key.stage,local))return 0;
-       OriginalObjectiveActivation target{};
-       const auto remote=std::span<const uint8_t>(bytes).subspan(8);
-       const bool activation=SelectOriginalObjectiveActivation(local,remote,target);
-       if(!activation&&!SelectOriginalSimpleObjectiveCompletion(memory,table,local,remote,target))return 0;
-       const auto selected=target;
+      const auto remote=std::span<const uint8_t>(bytes).subspan(8);
       const auto javaCurrent=[&]() noexcept {
         const auto accepted=env->CallBooleanMethod(activity,current,scope,static_cast<jlong>(sequence));
         return !env->ExceptionCheck()&&accepted==JNI_TRUE;
       };
+      const auto markCompleted=[&]() noexcept {
+        appliedEpisode=key.originalEpisode;appliedEpoch=key.sceneEpoch;
+        appliedTokenHi=key.tokenHi;appliedTokenLo=key.tokenLo;appliedSequence=sequence;
+      };
+      // Natural original progression can already have reached this
+      // complete snapshot. Confirm the exact match after JNI before
+      // advancing the same watermark. No writer or apply diagnostic.
+      if(std::equal(local.begin(),local.end(),remote.begin(),remote.end())){
+        if(ConfirmOriginalObjectiveConvergence(memory,world,key.level,key.stage,
+              table,remote,javaCurrent,sourceCurrent))markCompleted();
+        return 0;
+      }
+       OriginalObjectiveActivation target{};
+       const bool activation=SelectOriginalObjectiveActivation(local,remote,target);
+       if(!activation&&!SelectOriginalSimpleObjectiveCompletion(memory,table,local,remote,target))return 0;
+       const auto selected=target;
       if(!javaCurrent())return 0;
       objective_source::Table reread{};
        if(!objective_source::ReadTable(memory,world,key.level,key.stage,reread)||reread!=table||
@@ -522,8 +534,7 @@ inline void ApplyOriginalGuestObjectiveTransition(
               CaptureOriginalObjectiveRecords(memory,world,key.level,key.stage,local)&&
               std::equal(local.begin(),local.end(),remote.begin(),remote.end());
        }))return failedReadback;
-      appliedEpisode=key.originalEpisode;appliedEpoch=key.sceneEpoch;
-      appliedTokenHi=key.tokenHi;appliedTokenLo=key.tokenLo;appliedSequence=sequence;
+      markCompleted();
       quarantined=false;
        return activation?2134:2136;
     }();

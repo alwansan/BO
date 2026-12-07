@@ -326,9 +326,27 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(objective_apply.index('kernel::CallGuest(invocation,writer,'),
                             objective_apply.index('if(!ConfirmOriginalObjectiveReadback(localCurrent,'))
             self.assertLess(objective_apply.index('}))return failedReadback;'),
-                            objective_apply.index('appliedEpisode=key.originalEpisode;'))
-            self.assertLess(objective_apply.index('appliedEpisode=key.originalEpisode;'),
+                            objective_apply.rindex('markCompleted();'))
+            self.assertLess(objective_apply.rindex('markCompleted();'),
                             objective_apply.rindex('quarantined=false;'))
+            mark_completed=objective_apply.split('const auto markCompleted=',1)[1].split('};',1)[0]
+            self.assertIn('appliedEpisode=key.originalEpisode;appliedEpoch=key.sceneEpoch;',mark_completed)
+            self.assertIn('appliedTokenHi=key.tokenHi;appliedTokenLo=key.tokenLo;appliedSequence=sequence;',mark_completed)
+            self.assertEqual(objective_apply.count('appliedSequence=sequence;'),1)
+            self.assertEqual(objective_apply.count('markCompleted();'),2)
+            convergence=objective_apply.split('if(std::equal(local.begin(),local.end(),remote.begin(),remote.end())){',1)[1].split('OriginalObjectiveActivation target{};',1)[0]
+            self.assertIn('if(ConfirmOriginalObjectiveConvergence(memory,world,key.level,key.stage,',convergence)
+            self.assertIn('table,remote,javaCurrent,sourceCurrent))markCompleted();',convergence)
+            self.assertIn('return 0;',convergence)
+            self.assertNotIn('CallGuest',convergence)
+            self.assertNotIn('quarantined=',convergence)
+            convergence_contract=objective_contract.split('bool ConfirmOriginalObjectiveConvergence(',1)[1].split('struct OriginalObjectiveActivation',1)[0]
+            self.assertIn('!javaCurrent()||!nativeCurrent())return false;',convergence_contract)
+            self.assertLess(convergence_contract.index('!javaCurrent()||!nativeCurrent()'),
+                            convergence_contract.index('CaptureOriginalObjectiveRecords('))
+            self.assertIn('before==expected&&',convergence_contract)
+            self.assertIn('std::equal(local.begin(),local.end(),remote.begin(),remote.end())&&',convergence_contract)
+            self.assertIn('after==expected&&\n               nativeCurrent();',convergence_contract)
             self.assertIn('finalTable==expected;',objective_contract)
             self.assertIn('memory.Read32(descriptor+0x10u)!=parameter',objective_contract)
             self.assertLess(objective_apply.index('quarantined=true;'),

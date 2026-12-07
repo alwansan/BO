@@ -184,6 +184,45 @@ int main() {
     using blackcoop::SelectOriginalSimpleObjectiveCompletion;
     blackcoop::objective_source::Table table{};
     assert(blackcoop::objective_source::ReadTable(memory, world, 1, 1, table));
+    // The no-write branch must match every authored ID, counter and state
+    // again after checking Java authority. Do not advance the watermark
+    // on scope expiry, table replacement or a difference.
+    {
+        using blackcoop::ConfirmOriginalObjectiveConvergence;
+        for(unsigned mode=0;mode<9;++mode){
+            ObjectiveMemory live=memory;
+            auto host=records;
+            auto expectedTable=table;
+            unsigned javaCalls=0,nativeCalls=0,sequence=0;
+            if(mode==4)++expectedTable.rows;
+            if(mode==5)host.pop_back();
+            if(mode==7)host[8]^=1;
+            if(mode==8)host[16]^=1;
+            const auto javaCurrent=[&](){
+                ++javaCalls;
+                if(mode==3)live.Write32(rows+8,0);
+                return mode!=1;
+            };
+            const auto nativeCurrent=[&](){
+                ++nativeCalls;
+                return mode!=2&&(mode!=6||nativeCalls==1);
+            };
+            if(ConfirmOriginalObjectiveConvergence(live,world,1,1,expectedTable,
+                      host,javaCurrent,nativeCurrent))sequence=17;
+            assert(sequence==(mode==0?17u:0u));
+            assert(javaCalls==(mode==5?0u:1u));
+            assert(nativeCalls==(mode==5||mode==1?0u:mode==0||mode==6?2u:1u));
+        }
+        // An independently captured empty objective table can also agree.
+        ObjectiveMemory empty=memory;
+        empty.Write32(world+0x934u,0);empty.Write32(data+4u,0);
+        blackcoop::objective_source::Table emptyTable{};
+        assert(blackcoop::objective_source::ReadTable(empty,world,1,1,emptyTable));
+        const auto yes=[](){return true;};
+        assert(ConfirmOriginalObjectiveConvergence(empty,world,1,1,emptyTable,
+                    std::span<const uint8_t>{},yes,yes));
+        std::cout<<"ORIGINAL_GUEST_OBJECTIVE_NATURAL_CONVERGENCE_PASS exact complete snapshot after Java and native authority; no writer; synthetic only\n";
+    }
     auto completed = records;
     completed[12] = 3;
     assert(!SelectOriginalSimpleObjectiveCompletion(memory, table, records, completed, plan));

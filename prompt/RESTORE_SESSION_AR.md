@@ -1,3 +1,13 @@
+## Chat Work69 — تأكيد تطابق أهداف الضيف الطبيعي دون كتابة، 2026-12-07
+
+على `08c3f30c8f8b79875fd8c81f1fe2bf5ad7478173` CI 3/3: preflight47784868190/job146512459550 أكد ORIGINAL_GUEST_PART_LOCAL_CALLBACK_SCOPE_PASS وORIGINAL_GUEST_PART_NATURAL_CONVERGENCE_PASS وREAL_JNI_TLS_PART_LOCAL_AUTHORITY_RECHECK_PASS؛ Android source47784868195 وUDP47784868186 ناجحة. الرأس السابق 9e87058417f89bacbf7acdc4d93225bb42244065 كان 3/4 بسبب توقع عدد حراس boundaries القديم؛ تصحيح اختبار المصدر فقط، لا إعادة يدوية.
+
+فجوة مستقلة في تقدم المهمة الفعلي: عند تطابق جدول الأهداف المحلي مع snapshot المضيف كاملاً، المنتقيان يرفضان عدم وجود انتقال، ولا يُسجل sequence كمنجز. نضيف فرع no-write داخل ApplyOriginalGuestObjectiveTransition، بعد التقاط الجدول وقبل اختيار الكاتب. ConfirmOriginalObjectiveConvergence يفحص طول اللقطة وJava exact completion ثم native source، يعيد التقاط الجدول كاملاً وتطابق authored IDs/counters/states بنفس Table قبل/بعد، ثم native source مرة أخرى. عند النجاح فقط يستخدم نفس watermark الموجود للكاتب (لا تغيير نطاقه)، بلا CallGuest أو تشخيص تطبيق أو quarantine. فشل التطابق النهائي لا يبدل إلى كاتب في نفس المحاولة. لا تغيير ABI/READY/COMMIT/TTL/wire/AI/save أو صلاحية الكتابة؛ لا إثبات تقارب حي أو ذرية بعد آخر فحص.
+
+fixture تسع حالات: نجاح، Java rejection، native expiry قبل/بعد readback، تغير صف أثناء JNI، table mismatch، length/counter/ID mismatch؛ empty valid table أيضاً. ORIGINAL_GUEST_OBJECTIVE_NATURAL_CONVERGENCE_PASS متوقعة، staging يثبت الفرع المنفصل وحارس sequence المشترك. لم يشغل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حصر محاولة تدمير الجزء وقراءة نتيجتها بالمصدر المحلي، 2026-12-07
 
 على `b6db080afeef6c553eeb3d71b534e4966ad4e0db` CI 4/4: preflight47782192942/job146503595734 أكد ORIGINAL_GUEST_POST_INTERACTION_OBJECTIVE_SOURCE_PASS وORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS وORIGINAL_CANONICAL_ORDERED_CONVERGENCE_PASS؛ parallel47782192854 وAndroid source47782192989 وUDP47782192880 ناجحة. لا إعادة يدوية.
