@@ -1,3 +1,13 @@
+## Chat Work69 — استمرارية FIFO للتفاعل عند فشل رد status-only، 2026-12-07
+
+على `48ddda1a64b7ef92e651b907aacb45f5322392be` CI 5/5: Android source47808467771 وUDP47808467756 وAndroid platform47808467787 وpreflight47808467381/job146592412623 وReal TLS47808467807/job146592413773 ناجحة. السجلات أكدت HOST_ORIGINAL_OBJECTIVE_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_HOST_OBJECTIVE_JAVA_SOURCE_QUEUE_CLOCK_PASS وHOST_QUEUED_OBJECTIVE_EXPIRY_TLS_PASS. لا إعادة يدوية.
+
+فجوة مستقلة في التفاعل المرتب: PollHostObjectEventsOnOriginalGuestThread عند native FIFO كامل يطلب status-only (allowDequeue=false)، لكن تعذر رد JNI بعد الاستدعاء يمسح prefix64 وwatermark رغم عدم إمكان pop من Java. الآن unavailable (exception/null/read failure) يحافظ عليهما فقط حين كان canDequeue=false؛ عند canDequeue=true يبقى Reset كما سابقاً، وكذلك رد malformed أو -1/unknown أو فقد scene. لا تمديد سلطة ولا تطبيق دون OriginalHostObjectAuthorityCurrent؛ لا تغيير في سعة FIFO أو wire أو TTL أو READY/COMMIT أو تفعيل part writer/AI/save. لا ضمان لاسترجاع حدث ضائع أو عطل هاتف مقاس.
+
+fixture real JNI/TLS يملأ64 ويترك seq65 في Java، يستدعي status-only فعلياً مع source stale ويحقن exception/null في الرد فقط، يثبت عدم ضياع prefix وعدم سلطة seq64/65 حين stale، ثم fresh status واستئناف مرتب 1..65 أو ABORT فعلي. REAL_JNI_TLS_OBJECT_STATUS_REPLY_CONTINUITY_PASS متوقعة؛ اختبارات post-dequeue failure/backpressure السابقة ثابتة مع عدّ الاستدعاءات الجديد؛ staging يثبت الشرط. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حفظ عمر جدول أهداف المضيف في طابور TLS، 2026-12-07
 
 على `186b9c5ca5034780bb2659e345a45adcb8cd15db` CI 5/5: Android source47806901278 وUDP47806901183 وAndroid platform47806901258 وpreflight47806901161 وReal TLS47806901151/job146587055264 ناجحة. السجل أكد GUEST_ORIGINAL_PAD_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_GUEST_PAD_JAVA_SOURCE_QUEUE_CLOCK_PASS وHUMAN_INPUT_INDEPENDENT_RELEASE_PASS. لا إعادة يدوية.

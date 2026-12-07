@@ -137,24 +137,33 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
  // revocation or age pause, but do not irreversibly remove a Java event.
  // No lock spans JNI; the FIFO is owned by this original game thread.
  const bool canDequeue=GuestOriginalHostObjects().CanAcceptPolledEvent();
- // Retain the existing conservative reset on a malformed/failed reply.
+ // A status-only call cannot pop a Java event. An unavailable reply
+ // must not discard the complete ordered prefix or its watermark.
+ // With dequeue enabled, a failed reply may have lost an event: retain
+ // the existing conservative reset. Authority is rechecked at use.
+ const auto unavailable=[&]() noexcept {
+  if(canDequeue)GuestOriginalHostObjects().Reset();
+ };
  jobject response=env->CallObjectMethod(activity,method,static_cast<jboolean>(canDequeue));
  if(env->ExceptionCheck()){
-  env->ExceptionClear();GuestOriginalHostObjects().Reset();return;
+  env->ExceptionClear();unavailable();return;
  }
- if(!response){GuestOriginalHostObjects().Reset();return;}
+ if(!response){unavailable();return;}
  jintArray arr=static_cast<jintArray>(response);
  const jsize n=env->GetArrayLength(arr);
   constexpr auto kObjectWords=static_cast<jsize>(OriginalGuestHostObjectInbox::kFrameWords);
   constexpr auto kPartWords=static_cast<jsize>(OriginalGuestHostObjectInbox::kPartFrameWords);
-  if(env->ExceptionCheck()||(!canDequeue&&n!=1)||(n!=1&&n!=kObjectWords&&n!=kPartWords)){
-  if(env->ExceptionCheck())env->ExceptionClear();
+ if(env->ExceptionCheck()){
+  env->ExceptionClear();unavailable();env->DeleteLocalRef(arr);return;
+ }
+ if((!canDequeue&&n!=1)||(n!=1&&n!=kObjectWords&&n!=kPartWords)){
+  // A structurally invalid response is not merely unavailable.
   GuestOriginalHostObjects().Reset();env->DeleteLocalRef(arr);return;
  }
   std::array<jint,kPartWords> raw{};
  env->GetIntArrayRegion(arr,0,n,raw.data());
  if(env->ExceptionCheck()){
-  env->ExceptionClear();GuestOriginalHostObjects().Reset();
+  env->ExceptionClear();unavailable();
   env->DeleteLocalRef(arr);return;
  }
  env->DeleteLocalRef(arr);

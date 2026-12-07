@@ -392,7 +392,8 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyCapacity(
  const auto wait=env->GetFieldID(cls,"waitForObjectPoll","Z");
  const auto stale=env->GetFieldID(cls,"staleObjectSource","Z");
  const auto statusCalls=env->GetFieldID(cls,"objectStatusOnlyCalls","I");
- assert(offer&&cancel&&wait&&stale&&statusCalls&&!env->ExceptionCheck());
+ const auto statusFault=env->GetFieldID(cls,"objectStatusReplyFault","I");
+ assert(offer&&cancel&&wait&&stale&&statusCalls&&statusFault&&!env->ExceptionCheck());
  auto queue=[&](jint ordinal){
   env->CallVoidMethod(activity,offer,ordinal);
   assert(!env->ExceptionCheck());
@@ -416,7 +417,17 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyCapacity(
  assert(inbox.Pending()==64&&!inbox.Poisoned());
  assert(OriginalHostObjectAuthorityCurrent(env,activity,key,64));
  assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,65));
+ // Neither failed status reply can remove sequence 65, nor lend
+ // authority to the existing prefix when the actual source is stale.
  env->SetBooleanField(activity,stale,JNI_TRUE);
+ for(jint fault=1;fault<=2;++fault){
+  env->SetIntField(activity,statusFault,fault);
+  poll();
+  assert(inbox.Pending()==64&&!inbox.Poisoned()&&!inbox.CanAcceptPolledEvent());
+  assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,64));
+  assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,65));
+ }
+ env->SetIntField(activity,statusFault,0);
  poll();
  assert(inbox.Pending()==64&&!inbox.Poisoned());
  assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,64));
@@ -429,7 +440,7 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyCapacity(
   env->CallVoidMethod(activity,cancel);
   assert(!env->ExceptionCheck());
   poll(); // full FIFO must not hide an actual Java ABORT
-  assert(env->GetIntField(activity,statusCalls)==before+5);
+  assert(env->GetIntField(activity,statusCalls)==before+7);
   assert(inbox.Pending()==0&&!inbox.Poisoned());
   assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,1));
  }else{

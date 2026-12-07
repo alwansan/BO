@@ -1,4 +1,28 @@
 {
+  "work69ChatObjectStatusOnlyReplyContinuity": {
+    "date": "2026-12-07",
+    "base": "48ddda1a64b7ef92e651b907aacb45f5322392be",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "androidSource": 47808467771,
+      "udp": 47808467756,
+      "androidPlatform": 47808467787,
+      "tls": 47808467807,
+      "tlsJob": 146592413773,
+      "preflight": 47808467381,
+      "preflightJob": 146592412623,
+      "markers": [
+        "HOST_ORIGINAL_OBJECTIVE_SOURCE_QUEUE_CLOCK_PASS",
+        "ORIGINAL_HOST_OBJECTIVE_JAVA_SOURCE_QUEUE_CLOCK_PASS",
+        "HOST_QUEUED_OBJECTIVE_EXPIRY_TLS_PASS"
+      ]
+    },
+    "change": "Independent ordered object FIFO status-only path: when Java was explicitly called with allowDequeue=false, an unavailable JNI reply (exception/null/read failure) cannot lose an event and preserves full native prefix and watermark. Actual dequeue-enabled uncertainty, malformed response and explicit revocation retain existing reset. Independent source authority still required at use; no writer changes.",
+    "test": "REAL_JNI_TLS_OBJECT_STATUS_REPLY_CONTINUITY_PASS expected: real RoomSession/TLS status-only calls while 64 entries retained and seq65 in Java, stale source and synthetic exception/null, independent authority denied, recover exact order or actual ABORT; existing post-dequeue failure regression unchanged. Not run locally.",
+    "next": "Verify CI and marker then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostObjectiveJavaSourceQueueClock": {
     "date": "2026-12-07",
     "base": "186b9c5ca5034780bb2659e345a45adcb8cd15db",

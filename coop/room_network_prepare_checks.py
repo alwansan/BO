@@ -1590,10 +1590,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('(!canDequeue&&n!=1)',after_call)
             self.assertIn('return owner()&&!poisoned_&&count_<kCapacity;',objContract)
             self.assertIn('GuestOriginalHostObjects().CheckLocalLaunch(key)',before_call)
-            lookup=before_call.split('jmethodID method=env->GetMethodID(cls,',1)[1]
+            lookup=before_call.split('jmethodID method=env->GetMethodID(cls,',1)[1].split('const bool canDequeue=',1)[0]
             self.assertNotIn('GuestOriginalHostObjects().Reset()',lookup)
             self.assertIn('if(!method)return;',lookup)
-            self.assertIn('env->ExceptionClear();GuestOriginalHostObjects().Reset();return;',after_call)
+            self.assertIn('const auto unavailable=[&]() noexcept {\n  if(canDequeue)GuestOriginalHostObjects().Reset();',before_call)
+            self.assertIn('env->ExceptionClear();unavailable();return;',after_call)
+            self.assertIn('if(!response){unavailable();return;}',after_call)
+            self.assertIn('env->ExceptionClear();unavailable();env->DeleteLocalRef(arr);return;',after_call)
+            self.assertIn('GuestOriginalHostObjects().Reset();env->DeleteLocalRef(arr);return;',after_call)
             self.assertIn('PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,',eye)
             self.assertIn('OriginalGuestHostObjectInbox',objContract)
             self.assertIn('kCapacity=64u',objContract)

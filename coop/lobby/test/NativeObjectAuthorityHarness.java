@@ -38,6 +38,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
             }
         }
         System.out.println("REAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS 64 native events, next event retained in Java, exact ordered resume, source-age pause and ABORT while full; synthetic only");
+        System.out.println("REAL_JNI_TLS_OBJECT_STATUS_REPLY_CONTINUITY_PASS full FIFO retains prefix and watermark across status-only exception/null; fresh authority and ordered resume or ABORT; synthetic only");
     }
     private final RoomSession host=RoomSession.create(),guest=RoomSession.create();
     private final int[] scope;
@@ -55,7 +56,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
                 Float.floatToRawIntBits(35f)))
             throw new AssertionError("Synthetic poll event offer");
     }
-    public int objectStatusOnlyCalls;
+    public int objectStatusOnlyCalls,objectStatusReplyFault;
     public int[] coopPollHostObjectEventFromGameThread(boolean allowDequeue)throws Exception{
         if(!allowDequeue)++objectStatusOnlyCalls;
         final int[][] received={null};
@@ -69,6 +70,13 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
             if(allowDequeue&&waitForObjectPoll&&next.length==1&&next[0]==0)return false;
             received[0]=next;return true;
         });
+        // A real status-only RoomSession query already returned, without a
+        // dequeue. Fail the JNI reply only in this synthetic harness.
+        if(!allowDequeue){
+            if(received[0].length!=1)throw new AssertionError("status-only reply popped event");
+            if(objectStatusReplyFault==1)throw new IllegalStateException("Synthetic status reply fault");
+            if(objectStatusReplyFault==2)return null;
+        }
         if(throwAfterObjectDequeue&&received[0].length==14)
             throw new IllegalStateException("Synthetic failure after dequeue");
         if(received[0].length==14){
