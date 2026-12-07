@@ -1,6 +1,7 @@
 #include "mission_barrier.hpp"
 #include "guest_team_progress_view.hpp"
 #include "guest_team_battle_view.hpp"
+#include "guest_team_scene_view.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -404,7 +405,130 @@ static void OrdinaryGuestBattleView(){
     }
     std::cout<<"ORIGINAL_GUEST_TEAM_BATTLE_VIEW_PASS two to four participants, all guest perspectives, separate native human/NPC ticks, complete NPC retirement, exact pair recheck and new stage; staged values only\n";
 }
+// A detached consumer receives battle and objective values together,
+// including objective-only progress at unchanged human/NPC ticks.
+// A valid newer pair at the final clock cannot mix into the old frame.
+static void OrdinaryGuestTeamSceneView(){
+    using namespace blackcoop;
+    constexpr OriginalObjectiveDescriptorId descriptor{2,4,6,8,1,3,5,7};
+    constexpr std::array<OriginalObjectiveDescriptorId,1> ids{descriptor};
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=2;self<=count;++self){
+            OriginalGuestHostWorldInbox humans;
+            OriginalGuestHostNpcInbox npcs;
+            OriginalGuestCanonicalSourceBarrier barrier;
+            OriginalObjectiveStoryScope scope{};
+            scope.session[0]=17;scope.session[15]=91;scope.token=73;
+            scope.rosterRevision=12;scope.mission=0;scope.stage=1;
+            scope.sceneEpoch=501;scope.participants=(1u<<count)-1;
+            OriginalGuestLaunchMatchKey key{};
+            key.originalEpisode=50+self;key.sceneEpoch=501;key.rosterRevision=12;
+            key.tokenLo=73;key.level=0;key.stage=1;key.selfSlot=self;
+            key.participants=uint8_t(scope.participants);
+            uint64_t now=1000,nativeScene=0x200000u+uint64_t(self)*0x10000u;
+            GuestTeamSceneView visible{};
+            auto world=[&](uint32_t tick){
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=self;rows[3]=count;
+                size_t at=4;
+                for(uint8_t id=1;id<=count;++id){
+                    const int32_t row[]={id,int32_t(100*id+tick*id),
+                        int32_t(20*id),-int32_t(30*id),int32_t(1000*id),0};
+                    for(auto value:row)rows[at++]=value;
+                }
+                assert(humans.IngestScoped(key,rows.data(),at,now));
+            };
+            auto enemies=[&](uint32_t tick,bool empty){
+                const int32_t rows[]={int32_t(key.sceneEpoch),int32_t(tick),
+                    empty?0:1,9,300,400,500,800,0};
+                assert(npcs.IngestScoped(key,rows,empty?3u:9u,now));
+            };
+            OriginalObjectiveStorySnapshot selected{};
+            auto objective=[&](uint32_t counter,bool empty){
+                const std::array<OriginalObjectiveValue,1> values{{{descriptor,counter,1}}};
+                assert(CaptureOriginalObjectiveStorySnapshot(scope,
+                    empty?std::span<const OriginalObjectiveValue>{}:
+                        std::span<const OriginalObjectiveValue>{values},selected));
+            };
+            const auto clock=[&]{return now;};
+            auto prepare=[&](bool empty){
+                return PrepareGuestTeamSceneView(selected,scope,
+                    empty?std::span<const OriginalObjectiveDescriptorId>{}:
+                        std::span<const OriginalObjectiveDescriptorId>{ids},
+                    key,nativeScene,barrier,humans,npcs,clock,visible);
+            };
+            auto check=[&](uint32_t humanTick,uint32_t npcTick,uint32_t counter,bool empty){
+                const auto& b=visible.battle;const auto& p=visible.progress;
+                assert(SameOriginalGuestCanonicalScope(b.launch,key)&&
+                    SameOriginalGuestCanonicalScope(p.launch,key));
+                assert(b.humanTick==humanTick&&p.humanTick==humanTick&&
+                    b.npcTick==npcTick&&p.npcTick==npcTick);
+                assert(b.allyCount==count-1&&b.npcCount==(empty?0:1));
+                uint8_t at=0;
+                for(uint8_t id=1;id<=count;++id){
+                    if(id==self)continue;
+                    assert(b.allies[at].id==id&&
+                        b.allies[at++].x==int32_t(100*id+humanTick*id));
+                }
+                if(!empty)assert(b.npcs[0].slot==9&&b.npcs[0].healthCenti==800);
+                assert(p.objectives.scope==scope);
+                if(empty)assert(p.objectives.values.empty());
+                else assert(p.objectives.values.size()==1&&
+                    p.objectives.values[0].descriptorId==descriptor&&
+                    p.objectives.values[0].counter==counter);
+            };
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=40;world(tick);
+                if(tick==1||tick==3)enemies(10+tick,false);
+                objective(tick,false);
+                assert(barrier.Observe(key,nativeScene,humans,npcs,now)==(tick==3));
+                assert(prepare(false)==(tick==3));
+                if(tick<3)assert(!visible.battle.humanTick&&!visible.progress.humanTick);
+            }
+            check(3,13,3,false);
+            const auto baseline=visible;
+            // An independently selected objective-only update must not
+            // require either world lane to advance.
+            now+=1;objective(4,false);
+            assert(prepare(false));check(3,13,4,false);
+            assert(baseline.progress.objectives.values[0].counter==3);
+            const auto before=visible;
+            objective(5,false);
+            unsigned reads=0;
+            const auto advanceAtEnd=[&]{
+                if(++reads==2){now+=40;world(4);enemies(14,false);
+                    assert(barrier.Observe(key,nativeScene,humans,npcs,now));}
+                return now;
+            };
+            assert(!PrepareGuestTeamSceneView(selected,scope,ids,key,nativeScene,
+                barrier,humans,npcs,advanceAtEnd,visible));
+            assert(reads==2&&visible.battle.humanTick==before.battle.humanTick&&
+                visible.battle.npcTick==before.battle.npcTick&&
+                visible.battle.allies==before.battle.allies&&
+                visible.battle.npcs==before.battle.npcs&&
+                visible.progress.objectives==before.progress.objectives);
+            assert(prepare(false));check(4,14,5,false);
+            // New stage: independently verified new scope, no descriptors
+            // and a complete empty NPC world. Both display lanes reset.
+            barrier.Reset();++scope.token;++scope.sceneEpoch;++scope.stage;
+            ++key.tokenLo;++key.sceneEpoch;++key.stage;++key.originalEpisode;
+            nativeScene+=0x1000;
+            objective(0,true);
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=40;world(tick);enemies(tick,true);
+                assert(barrier.Observe(key,nativeScene,humans,npcs,now)==(tick==3));
+                assert(prepare(true)==(tick==3));
+                if(tick<3)assert(visible.battle.humanTick==4&&
+                    visible.progress.objectives.values[0].counter==5);
+            }
+            check(3,3,0,true);
+        }
+    }
+    std::cout<<"ORIGINAL_GUEST_TEAM_SCENE_VIEW_PASS joint battle and objective display, independent objective progress, pinned world pair at final clock and empty next stage; staged values only\n";
+}
 int main(){
+    OrdinaryGuestTeamSceneView();
     OrdinaryGuestBattleView();
     OrdinaryTeamContinuation();
     OrdinaryTeamProgress();

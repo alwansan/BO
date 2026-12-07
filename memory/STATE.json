@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryGuestTeamSceneView": {
+    "date": "2026-12-07",
+    "base": "1e2ec0717daeae030ea4712430a005e7be98fbba",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "bridge": 47911279692,
+      "story": 47911279765,
+      "storyJob": 146949088402,
+      "udp": 47911279825,
+      "marker": "ORIGINAL_HOST_INPUT_DISPATCH_AGE_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Compose staged GuestTeamSceneView from existing battle/progress builders over the same accepted human/NPC pair. Pin exact pair and scope, preserve existing checks, sample caller clock at start and final combined publication, retain both previous outputs on failure. Independent stable selected objective input has no receive age/sequence; no inferred network atomicity, actor or HUD write authority.",
+    "test": "ORIGINAL_GUEST_TEAM_SCENE_VIEW_PASS expected: valid 2–4 participants all guest perspectives, objective-only change at unchanged world ticks, new valid pair at final clock rejects combined publication, retry coherent, next-stage quorum then complete empty NPC/objective display. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input development."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryHostInputDispatchAge": {
     "date": "2026-12-07",
     "base": "8ea82ed8efd8d5440d00975c9003ac3529b2a573",
