@@ -494,8 +494,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             motion_worker=tls.split('private void writeInputs()',1)[1].split('public String failure()',1)[0]
             self.assertLess(motion_worker.index('selector.next('),motion_worker.index('motionFrameCurrentForWrite(packet)'))
             self.assertLess(motion_worker.index('motionFrameCurrentForWrite(packet)'),motion_worker.index('synchronized(out)'))
-            self.assertLess(motion_worker.index('synchronized(out)'),motion_worker.index('expired=!queued.freshAt(System.nanoTime());'))
-            self.assertLess(motion_worker.index('expired=!queued.freshAt(System.nanoTime());'),motion_worker.index('if(!expired)RoomWire.write(out,frame);'))
+            self.assertLess(motion_worker.index('synchronized(out)'),motion_worker.index('eligible=motionFrameCurrentForWrite(packet);'))
+            self.assertLess(motion_worker.index('eligible=motionFrameCurrentForWrite(packet);'),motion_worker.index('expired=eligible&&!queued.freshAt(System.nanoTime());'))
+            self.assertLess(motion_worker.index('expired=eligible&&!queued.freshAt(System.nanoTime());'),motion_worker.index('if(eligible&&!expired)RoomWire.write(out,frame);'))
+            self.assertIn('if(!eligible){',motion_worker)
+            self.assertIn('record("GUEST_MOTION_REVOKED_AT_OUTPUT");',motion_worker)
             self.assertIn('cameraFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),true))',tls)
             self.assertIn('inputFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),false))',tls)
             camera_offer=tls.split('boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,',1)[1].split('/** Only the RoomSession',1)[0]

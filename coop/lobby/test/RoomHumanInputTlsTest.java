@@ -121,6 +121,82 @@ public final class RoomHumanInputTlsTest {
         }
         System.out.println("GUEST_QUEUED_MOTION_EXPIRY_TLS_PASS expired input and feet not sent; newer sequences progress on same COMMIT; synthetic source only");
     }
+    // Test the actual TLS writer after dequeue, not just its predicate.
+    // The fixture thread owns the output monitor; ThreadMXBean identifies
+    // that exact monitor as the worker's wait target before local retirement.
+    private static void retireMotionWaitingForOutput(RoomTls.Client guest,
+            RoomStoryWire.Ticket ticket,boolean camera)throws Exception{
+        java.lang.reflect.Field outField=RoomTls.Client.class.getDeclaredField("out");
+        java.lang.reflect.Field writerField=RoomTls.Client.class.getDeclaredField("inputWriter");
+        java.lang.reflect.Field queueField=RoomTls.Client.class.getDeclaredField(
+            camera?"cameraFrames":"inputFrames");
+        outField.setAccessible(true);writerField.setAccessible(true);queueField.setAccessible(true);
+        Object output=outField.get(guest);
+        Thread writer=(Thread)writerField.get(guest);
+        java.util.concurrent.BlockingQueue<?> queue=
+            (java.util.concurrent.BlockingQueue<?>)queueField.get(guest);
+        java.util.concurrent.CountDownLatch refused=new java.util.concurrent.CountDownLatch(1);
+        guest.setSafeEventSink(code->{
+            if("GUEST_MOTION_REVOKED_AT_OUTPUT".equals(code))refused.countDown();
+        });
+        try{
+            synchronized(output){
+                if(camera)ok(guest.offerOriginalCameraEye(ticket,1,100,200,300,10,20,30,0));
+                else ok(guest.offerHumanInput(ticket,1,1000,0,0,0,0,true,false));
+                long owner=Thread.currentThread().getId();
+                until(()->{
+                    java.lang.management.ThreadInfo info=
+                        java.lang.management.ManagementFactory.getThreadMXBean().getThreadInfo(writer.getId());
+                    return queue.isEmpty()&&info!=null&&info.getThreadState()==Thread.State.BLOCKED&&
+                        info.getLockOwnerId()==owner&&info.getLockInfo()!=null&&
+                        info.getLockInfo().getIdentityHashCode()==System.identityHashCode(output);
+                });
+                ok(guest.discardPendingOriginalSource(ticket));
+            }
+            ok(refused.await(2,TimeUnit.SECONDS));
+            ok(guest.isRunning()&&guest.storyCommitted()&&ticket.same(guest.storyTicket()));
+        }finally{guest.setSafeEventSink(null);}
+    }
+    private static void checkRetiredOutputMotion(SSLContext hostContext,
+            SSLContext guestContext,InetAddress addr)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,addr,0,"Host","Output motion");
+            RoomTls.Client pad=RoomTls.Client.connect(guestContext,addr,host.port(),"Pad");
+            RoomTls.Client eye=RoomTls.Client.connect(guestContext,addr,host.port(),"Eye");
+            RoomTls.Client live=RoomTls.Client.connect(guestContext,addr,host.port(),"Live")){
+            until(()->host.snapshot().players.size()==4&&pad.snapshot().players.size()==4&&
+                eye.snapshot().players.size()==4&&live.snapshot().players.size()==4);
+            RoomStoryWire.Ticket ticket=host.prepareStory(0,0,1);
+            until(()->ticket.same(pad.storyTicket())&&ticket.same(eye.storyTicket())&&
+                ticket.same(live.storyTicket()));
+            ok(!host.hostSceneLoaded(0,0,1));
+            for(RoomTls.Client g:new RoomTls.Client[]{pad,eye,live})
+                ok(g.acknowledgeSceneLoaded(0,0,1));
+            until(()->host.storyCommitted()&&pad.storyCommitted()&&eye.storyCommitted()&&live.storyCommitted());
+            retireMotionWaitingForOutput(pad,ticket,false);
+            retireMotionWaitingForOutput(eye,ticket,true);
+            ok(host.drainLatestTrustedInputs().isEmpty()&&host.latestVerifiedCameraEyes().isEmpty());
+            // An unaffected peer still sends both ordinary channels.
+            int liveId=live.snapshot().self;
+            ok(live.offerHumanInput(ticket,1,0,0,0,0,0,false,false));
+            ok(live.offerOriginalCameraEye(ticket,1,100,200,300,10,20,30,0));
+            final boolean[] seen={false,false};
+            until(()->{
+                for(RoomTls.Server.TrustedInput input:host.drainLatestTrustedInputs()){
+                    ok(input.peerId==liveId&&input.value.matches(ticket));
+                    seen[0]=true;
+                }
+                for(RoomTls.Server.TrustedEye sample:host.latestVerifiedCameraEyes()){
+                    ok(sample.peerId==liveId&&sample.camera.matches(ticket));
+                    seen[1]=true;
+                }
+                return seen[0]&&seen[1];
+            });
+            ok(host.storyCommitted()&&pad.storyCommitted()&&eye.storyCommitted()&&live.storyCommitted());
+            ok(!pad.offerHumanInput(ticket,2,0,0,0,0,0,false,false));
+            ok(!eye.offerOriginalCameraEye(ticket,2,100,200,300,10,20,30,0));
+        }
+        System.out.println("GUEST_MOTION_OUTPUT_RETIREMENT_TLS_PASS selected pad and camera waiting on actual output monitor, retired before final authority, unaffected peer progresses; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
         checkMotionSelector();
         checkQueueAge();
@@ -134,6 +210,7 @@ public final class RoomHumanInputTlsTest {
         SSLContext guestContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(Paths.get(args[0])));
         InetAddress addr=InetAddress.getByName("127.0.0.1");
         checkExpiredQueuedMotion(hostContext,guestContext,addr);
+        checkRetiredOutputMotion(hostContext,guestContext,addr);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,addr,0,"Host","Same story");
             RoomTls.Client guest2=RoomTls.Client.connect(guestContext,addr,host.port(),"Two");
             RoomTls.Client guest3=RoomTls.Client.connect(guestContext,addr,host.port(),"Three");

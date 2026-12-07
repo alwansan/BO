@@ -1062,7 +1062,7 @@ public final class RoomTls {
         private final ArrayBlockingQueue<QueuedGuestMotion> inputFrames=new ArrayBlockingQueue<>(1);
         private final ArrayBlockingQueue<QueuedGuestMotion> cameraFrames=new ArrayBlockingQueue<>(1);
         // Coarse expiry diagnostics, once per channel for this connection.
-        private boolean reportedExpiredInput,reportedExpiredCamera;
+        private boolean reportedExpiredInput,reportedExpiredCamera,reportedRevokedMotionAtOutput;
         private final Thread inputWriter;
         private int lastQueuedInputSequence;
         private int lastQueuedEyeSequence;
@@ -1532,15 +1532,23 @@ public final class RoomTls {
                     RoomWire.Packet packet=RoomWire.decode(frame);
                     boolean camera=packet.type==RoomWire.HUMAN_CAMERA_EYE;
                     if(!motionFrameCurrentForWrite(packet))continue;
-                    // Authorization has happened under lifecycle. Do not hold
-                    // that monitor during I/O or claim a later unload retracts it.
-                    final boolean expired;
+                    // A control writer may hold output ownership while this
+                    // selected motion waits. Recheck its authority once output
+                    // is acquired, without holding lifecycle across socket I/O.
+                    // Lifecycle producers never acquire out while holding lifecycle.
+                    final boolean eligible,expired;
                     synchronized(out){
                         if(closed.get())return;
-                        // This check includes time waiting for heartbeat/READY
-                        // output ownership. No lifecycle lock across socket IO.
-                        expired=!queued.freshAt(System.nanoTime());
-                        if(!expired)RoomWire.write(out,frame);
+                        eligible=motionFrameCurrentForWrite(packet);
+                        expired=eligible&&!queued.freshAt(System.nanoTime());
+                        if(eligible&&!expired)RoomWire.write(out,frame);
+                    }
+                    if(!eligible){
+                        if(!reportedRevokedMotionAtOutput){
+                            reportedRevokedMotionAtOutput=true;
+                            record("GUEST_MOTION_REVOKED_AT_OUTPUT");
+                        }
+                        continue;
                     }
                     if(expired){
                         if(camera&&!reportedExpiredCamera){

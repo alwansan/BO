@@ -1,3 +1,13 @@
+## Chat Work68 — إعادة تحقق حركة الضيف بعد حجز قناة الإرسال، 2026-12-07
+
+على `2042b3420a17b71b340fed62fd56d5a195cae70c` CI 5/5: TLS47725579097/job146322968281 أكد ORIGINAL_OBJECTIVE_FINAL_COMPLETION_TLS_PASS وOBJECTIVE_SESSION_REAL_TLS_PASS scenarios=9 guests=3 records=4096. Android platform47725579190 وAndroid source47725579192 وpreflight47725579133 وUDP47725579186 ناجحة. لا إعادة يدوية.
+
+فجوة نقل حركة مستقلة: writeInputs يفحص صلاحية التذكرة قبل انتظار synchronized(out) ثم يفحص العمر فقط داخله؛ يمكن أن يتقاعد المشهد المحلي أو تتغير التذكرة أثناء انتظار heartbeat/READY. أبقينا فحص الاختيار الأول وأضفنا motionFrameCurrentForWrite ثانية بعد امتلاك out وقبل فحص عمر نفس العينة ثم write. lifecycle يُحرّر قبل socket IO؛ المنتجون لا يطلبون out وهم يحتفظون به. لا إعادة إرسال أو استبدال أو تجديد عمر/sequence أو تعديل wire أو READY/COMMIT/AI/save/actor؛ لا ضمان إلغاء write بعد الحارس النهائي. diagnostic ثابت مرة لكل اتصال عند رفض الاختيار داخل out، خارج القفل.
+
+RoomHumanInputTlsTest: host+3 guests على TLS الحقيقي، fixture JVM يحجز out ويثبت عبر ThreadMXBean أن worker ينتظر monitor نفسه بعد سحب القيمة، يتقاعد المصدر قبل تحريره لكل من pad وcamera في ضيفين، ينتظر diagnostic الرفض ويؤكد بقاء COMMIT وعدم وصولهما واستمرار pad/camera للضيف الثالث. لا حقن حزم أو نوم لتخمين السباق، لا اختبار هاتف. GUEST_MOTION_OUTPUT_RETIREMENT_TLS_PASS متوقعة؛ staging يثبت ترتيب الحارسين والعمر قبل write. لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تحقق نهائي من لقطة أهداف المهمة لدى الضيف، 2026-12-07
 
 على `8532a4fd589068cbb4ddb9db7d9806b953cc45b3` CI 5/5: TLS47724683024/job146320073942 أكد HOST_PAD_PREVIEW_FRACTIONAL_MOTION_PASS وHOST_PAD_PREVIEW_RECEIPT_CLOCK_PASS وHOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS؛ Android platform47724682967 وAndroid source47724682968 وpreflight47724682935 وUDP47724682941 ناجحة. رأس تصحيح الاختبار `6d45b5310c67459eb6751a046e95619df073ba31` CI 3/3 بما فيه preflight47724432141؛ لا إعادة يدوية.
