@@ -312,6 +312,100 @@ public final class RoomStoryTlsTest {
         }
         System.out.println("COMMITTED_MISSION_JOIN_PRESERVES_ROSTER_TLS_PASS late admission refused without ABORT, current world/input continue, join after cancel and new PREPARE; synthetic only");
     }
+    // Real TLS peers; hold the actual selected writer outside Server.lock
+    // and inject only its stop-request flag (the same flag used after
+    // unsuccessful ABORT enqueue). This models the interval before its
+    // reader removes the peer from the roster. No fake network packets.
+    private static void stoppingPeerCannotAuthorizeStory(SSLContext hostContext,SSLContext guestContext,
+                                                         InetAddress loop)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Stopping peer");
+            RoomTls.Client healthy=RoomTls.Client.connect(guestContext,loop,host.port(),"Healthy");
+            RoomTls.Client stopping=RoomTls.Client.connect(guestContext,loop,host.port(),"Stopping")){
+            until(()->host.snapshot().players.size()==3&&healthy.snapshot().players.size()==3&&
+                       stopping.snapshot().players.size()==3);
+            final int stoppingId=stopping.snapshot().self;
+            RoomStoryWire.Ticket old=host.prepareStory(0,1,1);
+            until(()->old.same(healthy.storyTicket())&&old.same(stopping.storyTicket()));
+            ok(healthy.bindObjectiveIds(old,new byte[0][])&&stopping.bindObjectiveIds(old,new byte[0][]));
+            ok(!host.hostSceneLoaded(0,1,1));
+            ok(healthy.acknowledgeSceneLoaded(0,1,1)&&stopping.acknowledgeSceneLoaded(0,1,1));
+            until(()->host.storyCommitted()&&healthy.storyCommitted()&&stopping.storyCommitted());
+            java.lang.reflect.Field lockField=RoomTls.Server.class.getDeclaredField("lock");
+            java.lang.reflect.Field peersField=RoomTls.Server.class.getDeclaredField("peers");
+            lockField.setAccessible(true);peersField.setAccessible(true);
+            Object lock=lockField.get(host),peer;
+            synchronized(lock){
+                peer=((java.util.Map<?,?>)peersField.get(host)).get(stoppingId);
+                ok(peer!=null);
+            }
+            java.lang.reflect.Field writer=peer.getClass().getDeclaredField("writer");
+            java.lang.reflect.Field stop=peer.getClass().getDeclaredField("stopRequested");
+            java.lang.reflect.Field dead=peer.getClass().getDeclaredField("dead");
+            java.lang.reflect.Field outbound=peer.getClass().getDeclaredField("outbound");
+            writer.setAccessible(true);stop.setAccessible(true);
+            dead.setAccessible(true);outbound.setAccessible(true);
+            Thread selected=(Thread)writer.get(peer);
+            java.util.concurrent.CountDownLatch held=new java.util.concurrent.CountDownLatch(1),
+                release=new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.atomic.AtomicBoolean holdFailed=new java.util.concurrent.atomic.AtomicBoolean();
+            host.setSafeEventSink(code->{
+                if("OBJECTIVE_HOST_FIRST_PART_SENT".equals(code)&&Thread.currentThread()==selected){
+                    held.countDown();
+                    try{if(!release.await(5,TimeUnit.SECONDS))holdFailed.set(true);}
+                    catch(InterruptedException e){Thread.currentThread().interrupt();holdFailed.set(true);}
+                }
+            });
+            try{
+                ok(host.offerObjectiveSnapshot(old,1,new byte[0]));
+                ok(held.await(3,TimeUnit.SECONDS));
+                synchronized(lock){
+                    java.util.concurrent.ArrayBlockingQueue<?> queue=
+                        (java.util.concurrent.ArrayBlockingQueue<?>)outbound.get(peer);
+                    ok(!((java.util.concurrent.atomic.AtomicBoolean)dead.get(peer)).get()&&
+                        queue.remainingCapacity()>=3&&host.storyCommitted());
+                    stop.setBoolean(peer,true);
+                    // The event must fail for STOP_REQUESTED, not a dead
+                    // socket, a full queue or an already retired ticket.
+                    try{
+                        host.offerObjectEvent(new RoomObjectEventWire.Event(old,1,1,77,
+                            RoomObjectEventWire.DESTROYED,1));
+                        throw new AssertionError("Stopping peer accepted object event");
+                    }catch(java.io.IOException expected){
+                        ok("Original object event fanout blocked".equals(expected.getMessage()));
+                    }
+                    ok(host.storyTicket()==null&&!host.storyCommitted()&&
+                        queue.remainingCapacity()>=2&&
+                        !((java.util.concurrent.atomic.AtomicBoolean)dead.get(peer)).get());
+                    try{
+                        host.prepareStory(1,0,2);
+                        throw new AssertionError("Stopping peer admitted into new PREPARE");
+                    }catch(java.io.IOException expected){
+                        ok("Peer cannot accept story prepare".equals(expected.getMessage()));
+                    }
+                    ok(host.storyTicket()==null&&host.snapshot().players.size()==3);
+                }
+            }finally{
+                release.countDown();
+                host.setSafeEventSink(null);
+            }
+            ok(!holdFailed.get());
+            until(()->host.snapshot().players.size()==2&&healthy.snapshot().players.size()==2&&
+                       healthy.storyTicket()==null);
+            ok(healthy.isRunning()&&healthy.pollHostObjectEvent(old)==null);
+            RoomStoryWire.Ticket next=host.prepareStory(1,0,2);
+            until(()->next.same(healthy.storyTicket()));
+            ok(next.participants==3&&next.rosterRevision>old.rosterRevision);
+            ok(!host.hostSceneLoaded(1,0,2)&&healthy.acknowledgeSceneLoaded(1,0,2));
+            until(()->host.storyCommitted()&&healthy.storyCommitted());
+            ok(host.offerObjectEvent(new RoomObjectEventWire.Event(next,1,1,78,
+                RoomObjectEventWire.DESTROYED,1)));
+            until(()->{
+                RoomObjectEventWire.Event received=healthy.pollHostObjectEvent(next);
+                return received!=null&&received.sequence==1&&received.objectKey==78&&received.matches(next);
+            });
+        }
+        System.out.println("STORY_STOPPING_PEER_ADMISSION_TLS_PASS live stop-requested writer with spare capacity rejects event and PREPARE; remaining peer commits and receives next sequence one; synthetic only");
+    }
     // A replacement with deliberately reused scene numbers exercises the
     // exact-ticket boundary independently of production epoch allocation.
     private static void originalReadyAdmission(SSLContext hostContext,SSLContext guestContext,
@@ -466,6 +560,7 @@ public final class RoomStoryTlsTest {
         retiredIngressContract();
         firstStageRosterAdmission(hostContext,guestContext,loop);
         committedMissionAdmission(hostContext,guestContext,loop);
+        stoppingPeerCannotAuthorizeStory(hostContext,guestContext,loop);
         originalReadyAdmission(hostContext,guestContext,loop);
         readyRetiredWaitingForOutput(hostContext,guestContext,loop);
         originalHostReadyAdmission(hostContext,guestContext,loop);

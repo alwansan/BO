@@ -486,7 +486,7 @@ public final class RoomTls {
                    evt.tick<lastObjectEventTick))return false;
                 byte[] frame=RoomObjectEventWire.encode(evt);
                 for(Peer p:peers.values()){
-                    if(p.dead.get()||p.outbound.remainingCapacity()<1){
+                    if(p.dead.get()||p.stopRequested||p.outbound.remainingCapacity()<1){
                         abortStoryLocked();
                         throw new IOException("Original object event fanout blocked");
                     }
@@ -653,7 +653,7 @@ public final class RoomTls {
                 // Reserve two frames (fresh roster then prepare) atomically
                 // under the same lock as the periodic roster sender.
                 for(Peer peer:peers.values())
-                    if(peer.dead.get()||peer.outbound.remainingCapacity()<2)
+                    if(peer.dead.get()||peer.stopRequested||peer.outbound.remainingCapacity()<2)
                         throw new IOException("Peer cannot accept story prepare");
                 Map<Integer,Integer> slots=new HashMap<>();
                 for(int index=1;index<roster.size();index++)
@@ -741,7 +741,7 @@ public final class RoomTls {
             if(storyReadyMask!=story.participants)return false;
             byte[] commit=RoomStoryWire.encode(RoomWire.STORY_COMMIT,story);
             for(Peer peer:peers.values())
-                if(peer.dead.get()||peer.outbound.remainingCapacity()<1){
+                if(peer.dead.get()||peer.stopRequested||peer.outbound.remainingCapacity()<1){
                     abortStoryLocked();return false;
                 }
             for(Peer peer:peers.values())if(!peer.outbound.offer(commit)){

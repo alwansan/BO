@@ -1,3 +1,13 @@
+## Chat Work69 — منع اتصال قيد الإغلاق من اعتماد انتقال أو حدث، 2026-12-07
+
+على `6601f84d98af36e7346c7dcb88ab84a8d851fe71` CI 5/5: UDP47877092094 وparallel47877092010 وAndroid source47877092226 وpreflight47877092008/job146831578514 وWARP47877092357/job146831582052. السجل أكد MOD_NAME_BOUNDED_CONTRAST_EDGE_PASS وMOD_NAME_CONTRAST_EDGE_WARP_READBACK_PASS، تطابق ff889098 وff000000 وff081018 وff102030. لا إعادة يدوية.
+
+فجوة انتقال/تفاعل مستقلة: RoomTls.Server.prepareStory/maybeCommitStoryLocked/offerObjectEvent تتحقق من dead وسعة FIFO لكن لا تتحقق من stopRequested (تم طلب الإغلاق ولم تُحدّث العضوية بعد). أضيف الحارس تحت Server.lock قبل أي إدراج؛ PREPARE يرفض، COMMIT وحدث الكائن يستعملان ABORT الحالي. لا تغيير قواعد التذكرة أو wire أو TTL أو READY أو loader/actor/AI/save، ولا ضمان ضد إغلاق بعد آخر تحقق. أبقينا سياسة objective الحالية التي تستبدل اللقطة غير المكتملة عند تغيّر المحتوى؛ لا نسمح بنشر لقطة قديمة متعارضة.
+
+STORY_STOPPING_PEER_ADMISSION_TLS_PASS متوقعة: TLS حقيقي ثلاثة أطراف، إيقاف writer مؤقتاً بعد أول جزء أهداف خارج lock، fixture يحقن flag فقط بينما peer حي وسعته كافية. رفض الحدث وإلغاء التذكرة، رفض PREPARE قبل تحديث العضوية، ثم بقاء الضيف السليم وCOMMIT جديد وseq1؛ preflight يثبت حارس COMMIT قبل enqueue. اصطناعي فقط، لم يُشغّل محلياً. لا خاص/أصول/مفاتيح/مختبر Android؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تحسين تباين اسم اللاعب، 2026-12-07
 
 على `d87a07b08fd73ab02dfe0b826ba881df53930542` CI 6/6: UDP47875582461 وTLS47875582438/job146826235576 وpreflight47875583712/job146826236718 وAndroid TLS47875582526 وAndroid source47875582397 وparallel47875582419. السجل أكد ORIGINAL_HOST_INPUT_ROOM_GENERATION_PASS وORIGINAL_HOST_INPUT_JNI_GENERATION_TLS_PASS. لا إعادة يدوية.

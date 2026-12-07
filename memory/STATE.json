@@ -1,4 +1,33 @@
 {
+  "work69ChatStoppingPeerStoryAdmission": {
+    "date": "2026-12-07",
+    "base": "6601f84d98af36e7346c7dcb88ab84a8d851fe71",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "warp": 47877092357,
+      "warpJob": 146831582052,
+      "preflight": 47877092008,
+      "preflightJob": 146831578514,
+      "androidSource": 47877092226,
+      "parallel": 47877092010,
+      "udp": 47877092094,
+      "markers": [
+        "MOD_NAME_BOUNDED_CONTRAST_EDGE_PASS",
+        "MOD_NAME_CONTRAST_EDGE_WARP_READBACK_PASS"
+      ],
+      "pixels": [
+        "ff889098",
+        "ff000000",
+        "ff081018",
+        "ff102030"
+      ]
+    },
+    "change": "Story control admission: PREPARE, COMMIT and ordered object-event fanout now reject any peer whose stopRequested flag is already set under Server.lock even if still rostered, not dead and has spare queue capacity. Existing capacity/identity checks, ABORT and ordinary peer removal/rejoin semantics retained. Deliberately preserve existing objective supersession policy: never complete a changed obsolete in-flight objective snapshot. No wire, TTL, game writer, actor, AI, save or loader changes; no guarantee after last check.",
+    "test": "STORY_STOPPING_PEER_ADMISSION_TLS_PASS expected: real three-peer TLS, hold actual selected writer at objective first part outside lock; fixture injects only stopRequested while peer live and queue has capacity. Ordered event rejected, old story aborted, next PREPARE rejected until peer leaves, healthy peer commits new ticket and receives event seq1. COMMIT guard checked in source preflight; no measured phone bug, not run locally.",
+    "next": "Verify new CI and marker; no manual rerun of successful old checks, no private path/assets/keys/emulator lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatPlayerNameContrastEdge": {
     "date": "2026-12-07",
     "base": "d87a07b08fd73ab02dfe0b826ba881df53930542",

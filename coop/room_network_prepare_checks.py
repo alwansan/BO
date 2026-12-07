@@ -741,6 +741,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(guest_frontend.index('storyReadySent||readySourceRetired'),guest_frontend.index('packPendingFrontendPlan('))
             self.assertIn('if(story!=null&&storyCommitted){\n                            rejection=RoomWire.REJECT_ACTIVE_STORY;',tls)
             self.assertIn('if(peer==null){reject(out,rejection);return;}',tls)
+            prepare_control=tls.split('public RoomStoryWire.Ticket prepareStory(',1)[1].split('RoomStoryWire.Ticket prepareStoryForRoster(',1)[0]
+            commit_control=tls.split('private boolean maybeCommitStoryLocked()',1)[1].split('private void abortStoryLocked()',1)[0]
+            object_control=tls.split('public boolean offerObjectEvent(',1)[1].split('boolean offerOriginalPartDepletion(',1)[0]
+            self.assertLess(prepare_control.index('peer.dead.get()||peer.stopRequested||peer.outbound.remainingCapacity()<2'),
+                            prepare_control.index('peer.outbound.offer(state('))
+            self.assertLess(commit_control.index('peer.dead.get()||peer.stopRequested||peer.outbound.remainingCapacity()<1'),
+                            commit_control.index('peer.outbound.offer(commit)'))
+            self.assertLess(object_control.index('p.dead.get()||p.stopRequested||p.outbound.remainingCapacity()<1'),
+                            object_control.index('p.outbound.offer(frame)'))
             self.assertIn('reason==RoomWire.REJECT_ACTIVE_STORY?"Mission in progress; join between missions":',staging)
             self.assertIn('new TrustedInput(peer.id,storySlots.get(peer.id),input,peer.latestInputAt)',tls)
             self.assertIn('at-peer.latestInputAt<=INPUT_FRESH_MS',tls)
