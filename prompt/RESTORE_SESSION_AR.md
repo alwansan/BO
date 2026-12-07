@@ -1,3 +1,13 @@
+## Chat Work68 — تحقق نهائي من لقطة البشر وNPC للضيف بعد التعبئة، 2026-12-07
+
+على `9f8b51c411b2ac2f23e28469726de992c7575d95` CI 5/5: TLS47721118331/job146308775294 أكد HOST_GUEST_SEED_COORDINATE_RANGE_PASS (42 layouts) وHOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS؛ preflight47721118284 وAndroid platform47721118289 وAndroid source47721118332 وUDP47721118425 ناجحة. لا إعادة يدوية.
+
+فجوة مصدر مستقلة: pollOriginalGuestHumanWorldFrame/NpcWorldFrame يلتقطان immutable completion+remainingMs ثم يفحصان التذكرة فقط بعد التعبئة؛ يمكن أن يتغير completion لنفس COMMIT أو ينتهي عمره أثناء التعبئة. أضف receivedAtMs لنوعَي القراءة الداخليين، والحارسين worldReceivedCurrent/npcReceivedCurrent تحت lifecycle لنفس full ticket والـobject والـstamp وعمر الاستقبال القائم. استدعاء بعد إعادة فحص التذكرة المحلية وقبل إرجاع JNI؛ يبقى remainingMs الأول دون تجديد أو استبدال tick. tombstones 4/3 كما كانت، لا wire/350ms/first-part age/READY/COMMIT/AI/save أو actor. رفض supersession قد يؤخر التأهل إلى poll التالية ويصفر inbox الموجود كما مع tombstone السابق؛ لا ضمان ذرية بعد الحارس أو عدم تأخير مع حركة كثيفة. native queryStarted محافظ أصلاً؛ هذا فحص نهائي لا ادعاء عطل هاتف.
+
+RoomFourHumanOriginalStageTlsTest على 3 ضيوف حقيقيي TLS بعد استلام البشر/NPC: ختم مضبوط اصطناعياً تحت lifecycle، superseding immutable values، تبدل stamp، expired/future حتى مع stamp مطابق، missing completion، استعادة، نفس COMMIT. كل الحقول تستعاد في finally؛ لا sleep-based race أو production test hook. GUEST_CANONICAL_FINAL_COMPLETION_TLS_PASS متوقعة؛ staging يربط الحارسين. لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تهيئة مواقع الضيوف داخل الحد العددي، 2026-12-07
 
 على `b765c4e4c2ee4d26fd639a162969f4b3fb48851b` CI 2/2: WARP47720014510/job146305255124 أكد WHOLE_DEPTH_CLIP_PEER_WARP_PASS وMOD_HUMAN_PAD_INTENT_WARP_PASS (29 total marker fenced leases) وACTUAL_SDK_WARP_RASTERIZATION_PASS وCTest1/1؛ UDP47720014409 ناجح. أُغلق فشل التحقق السابق بلا إعادة يدوية.

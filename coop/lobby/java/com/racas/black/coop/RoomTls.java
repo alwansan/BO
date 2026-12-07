@@ -1273,8 +1273,9 @@ public final class RoomTls {
         static final class WorldReceived {
             final RoomWorldSnapshotWire.Snapshot world;
             final int remainingMs;
-            WorldReceived(RoomWorldSnapshotWire.Snapshot world,int remainingMs){
-                this.world=world;this.remainingMs=remainingMs;
+            final long receivedAtMs;
+            WorldReceived(RoomWorldSnapshotWire.Snapshot world,int remainingMs,long receivedAtMs){
+                this.world=world;this.remainingMs=remainingMs;this.receivedAtMs=receivedAtMs;
             }
         }
         static int worldRemainingMs(long received,long at){
@@ -1286,7 +1287,16 @@ public final class RoomTls {
                 int remaining=worldRemainingMs(lastWorldSnapshotAt,now());
                 return currentCanonicalTicketLocked(expected)&&worldSnapshot!=null&&
                     worldSnapshot.matches(expected)&&remaining>=0?
-                    new WorldReceived(worldSnapshot,remaining):null;
+                    new WorldReceived(worldSnapshot,remaining,lastWorldSnapshotAt):null;
+            }
+        }
+        // Revalidate the exact completion selected before JNI envelope
+        // packing; never substitute a newer tick or renew the chosen budget.
+        boolean worldReceivedCurrent(RoomStoryWire.Ticket expected,WorldReceived selected){
+            synchronized(lifecycle){
+                return selected!=null&&currentCanonicalTicketLocked(expected)&&
+                    worldSnapshot!=null&&worldSnapshot==selected.world&&worldSnapshot.matches(expected)&&
+                    lastWorldSnapshotAt==selected.receivedAtMs&&worldRemainingMs(lastWorldSnapshotAt,now())>=0;
             }
         }
         /** Read one signed event, only from the guest's original game thread.
@@ -1319,8 +1329,9 @@ public final class RoomTls {
         static final class NpcReceived {
             final RoomNpcWorldWire.World world;
             final int remainingMs;
-            NpcReceived(RoomNpcWorldWire.World world,int remainingMs){
-                this.world=world;this.remainingMs=remainingMs;
+            final long receivedAtMs;
+            NpcReceived(RoomNpcWorldWire.World world,int remainingMs,long receivedAtMs){
+                this.world=world;this.remainingMs=remainingMs;this.receivedAtMs=receivedAtMs;
             }
         }
         static int npcRemainingMs(long received,long at){
@@ -1362,7 +1373,16 @@ public final class RoomTls {
                 int remaining=npcRemainingMs(lastNpcAt,now());
                 return currentCanonicalTicketLocked(expected)&&npcWorld!=null&&
                     npcWorld.matches(expected)&&remaining>=0?
-                    new NpcReceived(npcWorld,remaining):null;
+                    new NpcReceived(npcWorld,remaining,lastNpcAt):null;
+            }
+        }
+        // Revalidate the exact completion selected before JNI envelope
+        // packing; never substitute a newer tick or renew the chosen budget.
+        boolean npcReceivedCurrent(RoomStoryWire.Ticket expected,NpcReceived selected){
+            synchronized(lifecycle){
+                return selected!=null&&currentCanonicalTicketLocked(expected)&&
+                    npcWorld!=null&&npcWorld==selected.world&&npcWorld.matches(expected)&&
+                    lastNpcAt==selected.receivedAtMs&&npcRemainingMs(lastNpcAt,now())>=0;
             }
         }
         public boolean storyCommitted(){return story!=null&&storyCommitted;}

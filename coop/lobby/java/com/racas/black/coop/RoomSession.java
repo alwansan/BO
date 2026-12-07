@@ -835,7 +835,8 @@ public final class RoomSession implements AutoCloseable {
                 int[] timed=java.util.Arrays.copyOf(values,values.length+1);
                 timed[timed.length-1]=received.remainingMs;
                 int[] frame=originalGuestCanonicalEnvelopeLocked(before,roster,timed);
-                return frame!=null&&before.same(originalGuestSourceTicketLocked())?frame:empty;
+                return frame!=null&&before.same(originalGuestSourceTicketLocked())&&
+                    client.worldReceivedCurrent(before,received)?frame:empty;
             }catch(IOException invalid){return empty;}
         }
     }
@@ -859,7 +860,8 @@ public final class RoomSession implements AutoCloseable {
                 frame[at+3]=n.zCm;frame[at+4]=n.healthCenti;frame[at+5]=n.flags;
             }
             int[] scoped=originalGuestCanonicalEnvelopeLocked(before,client.snapshot(),frame);
-            return scoped!=null&&before.same(originalGuestSourceTicketLocked())?scoped:empty;
+            return scoped!=null&&before.same(originalGuestSourceTicketLocked())&&
+                client.npcReceivedCurrent(before,received)?scoped:empty;
         }
     }
     // Only called under the RoomSession lock, on the existing game thread.

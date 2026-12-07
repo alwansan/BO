@@ -178,6 +178,67 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok((Boolean)guard.invoke(session,ticket,tick));
         }
     }
+    // Exercise the production final guards on the actual immutable TLS
+    // completions, with synthetic stamp/selection changes under lifecycle.
+    // No network race timing, new production test hook or original engine.
+    private static void checkCanonicalFinalSelection(RoomSession guest,
+            RoomStoryWire.Ticket ticket)throws Exception{
+        java.lang.reflect.Field lock=RoomSession.class.getDeclaredField("lock");
+        java.lang.reflect.Field clientField=RoomSession.class.getDeclaredField("client");
+        lock.setAccessible(true);clientField.setAccessible(true);
+        synchronized(lock.get(guest)){
+            RoomTls.Client client=(RoomTls.Client)clientField.get(guest);
+            java.lang.reflect.Field lifecycle=RoomTls.Client.class.getDeclaredField("lifecycle");
+            java.lang.reflect.Field world=RoomTls.Client.class.getDeclaredField("worldSnapshot");
+            java.lang.reflect.Field npc=RoomTls.Client.class.getDeclaredField("npcWorld");
+            java.lang.reflect.Field worldAt=RoomTls.Client.class.getDeclaredField("lastWorldSnapshotAt");
+            java.lang.reflect.Field npcAt=RoomTls.Client.class.getDeclaredField("lastNpcAt");
+            for(java.lang.reflect.Field f:new java.lang.reflect.Field[]{lifecycle,world,npc,worldAt,npcAt})
+                f.setAccessible(true);
+            synchronized(lifecycle.get(client)){
+                RoomWorldSnapshotWire.Snapshot saved=(RoomWorldSnapshotWire.Snapshot)world.get(client);
+                RoomNpcWorldWire.World savedNpc=(RoomNpcWorldWire.World)npc.get(client);
+                long savedWorldAt=worldAt.getLong(client),savedNpcAt=npcAt.getLong(client);
+                ok(saved!=null&&savedNpc!=null&&savedNpc.npcs.size()==1);
+                // Use a controlled test stamp to avoid consuming the real
+                // receive deadline while executing reflection assertions.
+                long at=System.nanoTime()/1000000L;
+                try{
+                    worldAt.setLong(client,at);npcAt.setLong(client,at);
+                    RoomTls.Client.WorldReceived humans=client.worldReceived(ticket);
+                    RoomTls.Client.NpcReceived enemies=client.npcReceived(ticket);
+                    ok(humans!=null&&enemies!=null);
+                    ok(client.worldReceivedCurrent(ticket,humans)&&client.npcReceivedCurrent(ticket,enemies));
+                    RoomWorldSnapshotWire.Snapshot newer=RoomWorldSnapshotWire.create(
+                        ticket,saved.tick+1,saved.avatars);
+                    RoomNpcWorldWire.World newerNpc=RoomNpcWorldWire.complete(
+                        RoomNpcWorldWire.split(ticket,savedNpc.tick+1,savedNpc.npcs).get(0),null);
+                    world.set(client,newer);npc.set(client,newerNpc);
+                    ok(!client.worldReceivedCurrent(ticket,humans)&&!client.npcReceivedCurrent(ticket,enemies));
+                    world.set(client,saved);npc.set(client,savedNpc);
+                    for(long offset:new long[]{-1L,-60000L,60000L}){
+                        worldAt.setLong(client,at+offset);npcAt.setLong(client,at+offset);
+                        ok(!client.worldReceivedCurrent(ticket,humans)&&!client.npcReceivedCurrent(ticket,enemies));
+                        if(offset!=-1L){
+                            ok(!client.worldReceivedCurrent(ticket,new RoomTls.Client.WorldReceived(
+                                saved,humans.remainingMs,at+offset)));
+                            ok(!client.npcReceivedCurrent(ticket,new RoomTls.Client.NpcReceived(
+                                savedNpc,enemies.remainingMs,at+offset)));
+                        }
+                    }
+                    worldAt.setLong(client,at);npcAt.setLong(client,at);
+                    world.set(client,null);npc.set(client,null);
+                    ok(!client.worldReceivedCurrent(ticket,humans)&&!client.npcReceivedCurrent(ticket,enemies));
+                    world.set(client,saved);npc.set(client,savedNpc);
+                    ok(client.worldReceivedCurrent(ticket,humans)&&client.npcReceivedCurrent(ticket,enemies));
+                }finally{
+                    world.set(client,saved);npc.set(client,savedNpc);
+                    worldAt.setLong(client,savedWorldAt);npcAt.setLong(client,savedNpcAt);
+                }
+                ok(guest.storyStatus().committed&&ticket.same(guest.storyStatus().ticket));
+            }
+        }
+    }
     // Test only: keep the same committed TLS ticket, ready identity and
     // transport snapshot but remove the local stamp or retire its episode.
     // The production guest scope must reject all of these native channels.
@@ -848,6 +909,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 }
                 return true;
             });
+            for(RoomSession g:guests)checkCanonicalFinalSelection(g,ticket);
+            System.out.println("GUEST_CANONICAL_FINAL_COMPLETION_TLS_PASS exact human/NPC completion and receipt stamp, supersession and expiry denied, three guests same COMMIT; synthetic only");
             // The independent display snapshot can be read on a non-game thread.
             second.observeOriginalStageIdentityFromGameThread(120,2,0);
             java.util.concurrent.atomic.AtomicBoolean displayLocalReady=
