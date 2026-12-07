@@ -386,6 +386,14 @@ class RoomNetPrepareTests(unittest.TestCase):
                             npc_source.index('env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),'))
             npc_membership=(root/'src/coop/room_original_eye_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('if(!read(poolAddr,currentRoot)||currentRoot!=root)return false;',npc_membership)
+            self.assertIn('return sceneCurrent()&&membershipCurrent()&&sceneCurrent();',npc_membership)
+            self.assertIn('scene.world!=world||scene.level!=static_cast<uint32_t>(level)',npc_source)
+            self.assertIn('IsOriginalWorldRunning(kernel::R32(world+0x5AE0u),kernel::R32(world+0x5AE4u))',npc_source)
+            self.assertIn('if(capturedEpoch!=signedHostEpoch)return;\n if(!sceneCurrent())return;',npc_source)
+            self.assertLess(npc_source.index('env->SetIntArrayRegion(raw,0,size,data.data());'),
+                            npc_source.index('ConfirmOriginalHostNpcPublication(sceneCurrent,'))
+            self.assertLess(npc_source.index('ConfirmOriginalHostNpcPublication(sceneCurrent,'),
+                            npc_source.index('env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),'))
             self.assertIn('model!=captured[i].model||controller!=captured[i].controller',npc_membership)
             self.assertIn('return read(poolAddr,currentRoot)&&currentRoot==root;',npc_membership)
             self.assertIn('coopPollOtherHumanPresentationFromGameThread()',java)
@@ -1010,7 +1018,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('const bool sampleScene=originalLocalSceneRunning&&',eye)
             self.assertIn('if(sampleScene){',eye)
             self.assertNotIn('if(sampleScene&&signedHostEpoch',eye)
-            self.assertIn('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,coreLevel,coreStage,\n'
+            self.assertIn('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,world,coreLevel,coreStage,\n'
                           '            originalLocalSceneRunning&&lookSourceMatched&&peerMask!=0,signedHostEpoch);',eye)
             self.assertLess(eye.index('signedHostEpoch=env->CallIntMethod(activity,epochMethod)'),
                             eye.index('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,'))

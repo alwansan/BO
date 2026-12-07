@@ -5,6 +5,8 @@
 #pragma once
 #include "coop/room_original_bot_pool_witness.hpp"
 #include "coop/room_original_eye_contract.hpp"
+#include "coop/room_original_scene_scope_witness.hpp"
+#include "coop/room_original_running_scene_source_gate.hpp"
 #include <jni.h>
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_system.h>
@@ -14,7 +16,7 @@
 #include <cmath>
 namespace blackcoop {
 inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls,
-    uint32_t episode,int32_t level,int32_t stage,
+    uint32_t episode,uint32_t world,int32_t level,int32_t stage,
     bool originalSceneVerified,int32_t signedHostEpoch)noexcept{
  // A joined roster alone does not authorize even a source scan. Wait
  // for a positive committed host epoch, without spending the read budget.
@@ -23,6 +25,24 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  if(!env||!activity||!cls)return;
  const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
  if(!cadence.Take(originalSceneVerified,episode,signedHostEpoch,now))return;
+ ModHumanOriginalScene scene{};
+ if(!OriginalModHumanScenes().Read(now,scene)||scene.episode!=episode||
+    scene.world!=world||scene.level!=static_cast<uint32_t>(level)||
+    scene.stage!=static_cast<uint32_t>(stage))return;
+ const auto sceneCurrent=[&]() noexcept {
+  // An unchanged character-pool root is not a running scene witness.
+  // Check the exact original launch and actual live world identity again.
+  return OriginalModHumanSceneCurrent(scene,SDL_GetTicks())&&
+      OriginalGuestSpanCommitted(0x002D45D4u,4u)&&
+      OriginalGuestSpanCommitted(world,0x5CC0u)&&
+      kernel::R32(0x002D45D4u)==world&&
+      IsOriginalWorldRunning(kernel::R32(world+0x5AE0u),kernel::R32(world+0x5AE4u))&&
+      kernel::R32(world+0x30u)==0x28CFE0u&&kernel::R32(world+0xF4u)==2u&&
+      kernel::G<uint8_t>(world+0x5AECu)==scene.level&&
+      kernel::G<uint8_t>(world+0x5AEDu)==scene.stage&&
+      OriginalModHumanSceneCurrent(scene,SDL_GetTicks());
+ };
+ if(!sceneCurrent())return;
  // Capture the complete local HOST ticket before reading the NPC pool.
  // One scoped JNI frame releases the ticket and payload on every early exit.
  if(env->PushLocalFrame(4)<0){
@@ -44,6 +64,7 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  env->GetIntArrayRegion(expected,0,1,&capturedEpoch);
  if(env->ExceptionCheck()){env->ExceptionClear();return;}
  if(capturedEpoch!=signedHostEpoch)return;
+ if(!sceneCurrent())return;
  constexpr uint32_t poolAddr=0x002D1980u,off=0xA0u,stride=0x3C0u;
  uint32_t root=0;
  if(!OriginalBotSlotRead(poolAddr,root)||!root||
@@ -101,7 +122,9 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  }
  env->SetIntArrayRegion(raw,0,size,data.data());
  if(env->ExceptionCheck())env->ExceptionClear();
- else if(OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead))
+ else if(ConfirmOriginalHostNpcPublication(sceneCurrent,[&]() noexcept {
+     return OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead);
+ }))
   env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),
       static_cast<jint>(stage),raw);
  if(env->ExceptionCheck())env->ExceptionClear();

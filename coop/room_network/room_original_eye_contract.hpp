@@ -53,6 +53,15 @@ inline bool OriginalHostNpcPoolStillCurrent(uint32_t root,
     }
     return read(poolAddr,currentRoot)&&currentRoot==root;
 }
+// JNI preparation can retire the original scene while the pool membership
+// stays numerically unchanged. Check the local scene on both sides of
+// the complete membership read, immediately before the publication call.
+// This is read-only admission, not a lifetime lease across JNI.
+template<class SceneCurrent,class MembershipCurrent>
+inline bool ConfirmOriginalHostNpcPublication(SceneCurrent&& sceneCurrent,
+    MembershipCurrent&& membershipCurrent) noexcept {
+    return sceneCurrent()&&membershipCurrent()&&sceneCurrent();
+}
 // A valid original player identity alone does not establish that all
 // three floats of each source vector are in committed guest pages.
 // Keep address addition in 64 bits before the existing commitment probe.

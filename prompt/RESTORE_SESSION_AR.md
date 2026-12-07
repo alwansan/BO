@@ -1,3 +1,13 @@
+## Chat Work69 — صلاحية المشهد عند نشر مجموعة NPC، 2026-12-07
+
+على `8b281fdfdf6f7879f6443b399892ae78b39e94d2` CI 4/4: parallel47752693895/job146408942136 أكد ORIGINAL_NPC_APPLY_PINNED_FRAME_PASS؛ preflight47752693787 وAndroid source47752693877 وUDP47752693798 ناجحة. لا إعادة يدوية.
+
+فجوة في نشر NPC الحقيقي للمضيف: تطابق تذكرة TLS وجذر المجموعة/عضويتها لا يثبت استمرار المشهد المحلي أثناء JNI. نمرر world الأصلي، نثبت scene episode/world/level/stage ونفحص الشاهد الحالي والجذر الأصلي وrunning/P1/level/stage قبل التقاط التذكرة وبعده؛ عند النشر نعيد فحص المشهد قبل وبعد قراءة العضوية الكاملة. لا تغيير في cadence/TTL/wire/READY/COMMIT أو AI أو writer؛ لا lease ذرية خلال JNI.
+
+fixture deterministic ترتيب الفحوص الأربعة: مشهد غير مؤهل، عضوية فاشلة، تقاعد المشهد أثناء عضوية صحيحة، نجاح current. ORIGINAL_HOST_NPC_FINAL_SCENE_PASS متوقعة. لم يشغّل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تثبيت لقطة NPC خلال تجهيز دفعة التطبيق، 2026-12-07
 
 على `266472c9b8188e7c1f4e079426630eb8919dddaf` CI 5/5: TLS47751641787/job146405588698 أكد HOST_ORIGINAL_FEET_INTEGER_STEP_BUDGET_PASS؛ UDP47751641892 وAndroid source47751641884 وpreflight47751641858 وAndroid platform47751641771 ناجحة. لا إعادة يدوية.

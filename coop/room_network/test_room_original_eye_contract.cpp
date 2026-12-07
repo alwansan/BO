@@ -47,8 +47,27 @@ static void TestNpcMembershipFinalRead(){
     assert(current()&&rootReads==2&&reads==66);
     std::cout<<"ORIGINAL_HOST_NPC_FINAL_MEMBERSHIP_PASS complete slot membership, missing read and root replacement denied after preparation; synthetic only\n";
 }
+static void TestNpcPublicationSceneOrder(){
+    using namespace blackcoop;
+    for(unsigned mode=0;mode<4;++mode){
+        bool live=mode!=0;
+        unsigned sceneReads=0,poolReads=0,offers=0;
+        const auto scene=[&]()noexcept{++sceneReads;return live;};
+        const auto membership=[&]()noexcept{
+            ++poolReads;
+            if(mode==2)live=false; // scene retired during membership read
+            return mode!=1;
+        };
+        if(ConfirmOriginalHostNpcPublication(scene,membership))++offers;
+        assert(sceneReads==(mode<2?1u:2u));
+        assert(poolReads==(mode==0?0u:1u));
+        assert(offers==(mode==3?1u:0u));
+    }
+    std::cout<<"ORIGINAL_HOST_NPC_FINAL_SCENE_PASS expired scene, failed membership, retirement during membership, current source accepted; synthetic only\n";
+}
 int main(){
     TestNpcMembershipFinalRead();
+    TestNpcPublicationSceneOrder();
     // Exact original vector ranges, with a synthetic guest-page probe.
     // A vector crossing a page boundary requires both pages, and wrapped
     // addresses must never be passed to the commitment checker.

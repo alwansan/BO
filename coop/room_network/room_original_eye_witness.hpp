@@ -427,7 +427,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         // Host is SOLE producer of original AI-owned character source
         // values. Guests see them via signed TLS. Neither action mutates a
         // guest NPC, objective, weapon, damage or scripted scene.
-        PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,coreLevel,coreStage,
+        PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,world,coreLevel,coreStage,
             originalLocalSceneRunning&&lookSourceMatched&&peerMask!=0,signedHostEpoch);
         // A READY sample is not COMMIT. First committed eye sample, then
         // periodic 1Hz or one bounded early capture after a verified
