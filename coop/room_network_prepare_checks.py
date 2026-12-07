@@ -1245,7 +1245,12 @@ class RoomNetPrepareTests(unittest.TestCase):
                             guest_source.index('RoomStoryWire.Ticket t=client.storyTicket();'))
             self.assertLess(guest_source.index('lastSourceStageAtNs==0'),
                             guest_source.index('long age=System.nanoTime()-lastSourceStageAtNs;'))
-            self.assertIn('before.same(originalGuestSourceTicketLocked())?frame:empty',staging)
+            human_poll=staging.split('public int[] pollOriginalGuestHumanWorldFrameFromGameThread(){',1)[1].split('public int[] pollOriginalGuestNpcWorldFrameFromGameThread(){',1)[0]
+            npc_poll=staging.split('public int[] pollOriginalGuestNpcWorldFrameFromGameThread(){',1)[1].split('private RoomWorldSnapshotWire.Snapshot currentPublishedEyeWorld(',1)[0]
+            self.assertIn('return frame!=null&&before.same(originalGuestSourceTicketLocked())&&\n                    client.worldReceivedCurrent(before,received)?frame:empty;',human_poll)
+            self.assertIn('return scoped!=null&&before.same(originalGuestSourceTicketLocked())&&\n                client.npcReceivedCurrent(before,received)?scoped:empty;',npc_poll)
+            self.assertLess(human_poll.index('int[] frame=originalGuestCanonicalEnvelopeLocked(before,roster,timed);'),human_poll.index('return frame!=null&&before.same(originalGuestSourceTicketLocked())&&'))
+            self.assertLess(npc_poll.index('int[] scoped=originalGuestCanonicalEnvelopeLocked(before,client.snapshot(),frame);'),npc_poll.index('return scoped!=null&&before.same(originalGuestSourceTicketLocked())&&'))
             self.assertIn('session.offerScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,',app)
             self.assertIn('RoomStoryWire.Ticket current=originalGuestSourceTicketLocked();',staging)
             self.assertIn('!current.same(expected)||episode!=originalRunningReadyEpisode',staging)
