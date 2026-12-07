@@ -28,6 +28,25 @@ struct AllyDisplayFrame {
     std::array<AvatarView,3> remotes{};
     uint8_t count=0;
 };
+// Detached presentation reconciliation, not actor ownership. The consumer
+// retires old identities before creating replacements, then consumes every
+// current pose (including stationary bodies at a newer authoritative tick).
+struct AllyDisplayIdentity {
+    uint8_t player=0;
+    uint32_t scene=0;
+    uint64_t generation=0;
+    bool operator==(const AllyDisplayIdentity&) const = default;
+};
+inline AllyDisplayIdentity DisplayIdentity(const AvatarView& body) noexcept {
+    return {body.player,body.scene,body.generation};
+}
+struct AllyDisplayTransition {
+    AllyDisplayFrame current{};
+    std::array<AllyDisplayIdentity,3> retired{};
+    uint8_t retiredCount=0;
+    // Indexed by current.remotes; false means update a retained identity.
+    std::array<bool,3> create{};
+};
 class RemoteAllyRoster {
     struct Slot { bool present=false; uint64_t generation=0; int32_t x=0,y=0; };
     std::array<Slot,5> slots_{};
@@ -124,6 +143,39 @@ public:
         }
         out=frame;
         return true;
+    }
+    // Previous must be the caller's last consumed frame from THIS roster
+    // instance, or null for an empty display. A successful current read is
+    // mandatory; failure leaves out untouched and grants no render permission.
+    // No identity is inferred across a scene/local-perspective change.
+    bool ReadTransition(uint64_t now,const AllyDisplayFrame* previous,
+                        AllyDisplayTransition& out)const noexcept {
+        AllyDisplayTransition next{};
+        if(!ReadFrame(now,next.current)||
+           (previous&&previous->count>previous->remotes.size()))return false;
+        const bool same=previous&&previous->local.player==next.current.local.player&&
+            previous->local.scene==next.current.local.scene;
+        if(previous){
+            for(uint8_t i=0;i<previous->count;++i){
+                const auto id=DisplayIdentity(previous->remotes[i]);
+                bool retained=false;
+                if(same){
+                    for(uint8_t j=0;j<next.current.count;++j)
+                        if(id==DisplayIdentity(next.current.remotes[j]))retained=true;
+                }
+                if(!retained)next.retired[next.retiredCount++]=id;
+            }
+        }
+        for(uint8_t i=0;i<next.current.count;++i){
+            const auto id=DisplayIdentity(next.current.remotes[i]);
+            bool retained=false;
+            if(same){
+                for(uint8_t j=0;j<previous->count;++j)
+                    if(id==DisplayIdentity(previous->remotes[j]))retained=true;
+            }
+            next.create[i]=!retained;
+        }
+        out=next;return true;
     }
     uint8_t Self()const noexcept{return self_;}
     uint32_t Scene()const noexcept{return scene_;}

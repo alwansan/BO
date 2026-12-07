@@ -68,7 +68,84 @@ static void CheckOrdinaryDisplayFrames(){
     }
     std::cout<<"ORIGINAL_ALLY_ATOMIC_DISPLAY_FRAME_PASS two to four participants, local FPS separate, ordered independent remote poses and stable generations over ordinary movement; staged values only\n";
 }
+// Valid successive snapshots only: keep other bodies while one guest
+// leaves and later returns, and retire all old identities at stage/room
+// handoff. A detached renderer fixture consumes retire before create.
+static void CheckOrdinaryDisplayTransitions(){
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=1;self<=count;++self){
+            // The local phone must remain in every snapshot it consumes.
+            if(count>2&&self==count)continue;
+            RemoteAllyRoster roster;
+            const uint32_t scene=70+count;
+            assert(roster.BindScene(scene,self));
+            std::array<AllyDisplayIdentity,5> visible{};
+            AllyDisplayFrame last{};
+            bool started=false;
+            uint64_t now=1000;
+            auto consume=[&](uint32_t tick,uint32_t currentScene,uint8_t members,
+                             uint8_t expectedRetired,uint8_t expectedCreated){
+                std::array<bo::Actor,bo::kMaxPlayers> positions{};
+                for(uint8_t i=0;i<members;++i){
+                    const uint8_t id=members-i;
+                    positions[i]={id,int32_t(100*id+tick),-int32_t(50*id+tick)};
+                }
+                bo::Packet packet{};
+                assert(bo::Decode(bo::Snapshot(tick,positions,members),packet));
+                now+=50;
+                assert(roster.ApplyTrustedSnapshot(packet,currentScene,now));
+                AllyDisplayTransition change{};
+                assert(roster.ReadTransition(now,started?&last:nullptr,change));
+                assert(change.retiredCount==expectedRetired);
+                for(uint8_t i=0;i<change.retiredCount;++i){
+                    const auto id=change.retired[i];
+                    assert(id.player!=self&&id.player>=1&&id.player<=4);
+                    assert(visible[id.player]==id);
+                    visible[id.player]={};
+                }
+                uint8_t created=0;
+                assert(change.current.local.player==self&&
+                    change.current.local.scene==currentScene&&
+                    change.current.local.tick==tick&&change.current.count==members-1);
+                for(uint8_t i=0;i<change.current.count;++i){
+                    const auto& body=change.current.remotes[i];
+                    const auto id=DisplayIdentity(body);
+                    assert(id.player!=self&&body.tick==tick&&body.scene==currentScene);
+                    assert(body.x==int32_t(100*id.player+tick)&&
+                        body.y==-int32_t(50*id.player+tick)&&id.generation);
+                    if(change.create[i]){
+                        assert(!visible[id.player].generation);
+                        visible[id.player]=id;++created;
+                    }else assert(visible[id.player]==id);
+                }
+                assert(created==expectedCreated);
+                for(uint8_t id=1;id<=4;++id)
+                    assert(bool(visible[id].generation)==(id<=members&&id!=self));
+                last=change.current;started=true;
+            };
+            consume(1,scene,count,0,count-1);
+            consume(2,scene,count,0,0);
+            consume(3,scene,count,0,0);
+            if(count>2){
+                const auto old=visible[count];
+                consume(4,scene,count-1,1,0);
+                consume(5,scene,count-1,0,0);
+                consume(6,scene,count,0,1);
+                assert(visible[count].generation!=old.generation);
+            }
+            assert(roster.BindScene(scene+1,self));
+            consume(1,scene+1,count,count-1,count-1);
+            consume(2,scene+1,count,0,0);
+            assert(roster.ResetSession());
+            assert(roster.BindScene(scene+1,self));
+            consume(1,scene+1,count,count-1,count-1);
+            consume(2,scene+1,count,0,0);
+        }
+    }
+    std::cout<<"ORIGINAL_ALLY_DISPLAY_TRANSITION_PASS retained poses, departed body retirement, same-slot rejoin, stage and room replacement; staged values only\n";
+}
 int main(){
+    CheckOrdinaryDisplayTransitions();
     CheckOrdinaryDisplayFrames();
     auto two=Snap(1,{{1,2,3},{2,5,6}});
     RemoteAllyRoster host,guest;

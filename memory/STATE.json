@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryAllyDisplayTransition": {
+    "date": "2026-12-07",
+    "base": "0a3a2ca5767e0d9e6f6afdea132b8f0a764b582e",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "bridge": 47903590709,
+      "story": 47903590914,
+      "storyJob": 146922558071,
+      "udp": 47903590646,
+      "marker": "ORIGINAL_HOST_INPUT_SERIAL_DISPATCH_PASS",
+      "disposition": "Verified existing cloud logs; no manual rerun."
+    },
+    "change": "Add detached RemoteAllyRoster::ReadTransition using existing ReadFrame guards. Given the caller's last consumed frame from the same instance, retire missing or replaced identity (player, scene, generation), mark new remote identities and retain current poses for all remote bodies at the authoritative tick. Retire before create; local first-person stays separate. No authentication, snapshot, freshness, actor, renderer or network changes.",
+    "test": "ORIGINAL_ALLY_DISPLAY_TRANSITION_PASS expected: ordinary valid 2–4 participant movement, departure while other bodies continue, same-slot rejoin, scene transition, same-scene room reset, exact retirement and creation consumed by a detached display fixture. No local run; cloud pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent valid-input development."
+    },
+    "next": "Verify cloud runs and literal marker without manually rerunning settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryHostInputSerialDispatch": {
     "date": "2026-12-07",
     "base": "c6805252bccc9b62fe1f94a73701f6186e8ae086",
