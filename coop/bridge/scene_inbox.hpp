@@ -46,6 +46,9 @@ class SceneInbox {
     std::thread::id owner_{};
     bool bound_=false;
     uint32_t scene_=0;
+    // Only the bound owner thread changes/reads this binding identity.
+    // Producers still use scene_ under mutex_, and never touch binding_.
+    uint64_t binding_=0;
     std::size_t head_=0,count_=0;
 public:
     // Only the owning game thread may switch scenes. A switch invalidates all
@@ -57,6 +60,7 @@ public:
         if(bound_ && owner_!=tid) return false;
         if(!bound_) {owner_=tid; bound_=true;}
         if(scene_!=epoch) {
+            ++binding_;
             scene_=epoch; head_=0; count_=0; last_sequence_={};
         }
         return true;
@@ -76,10 +80,12 @@ public:
         // Only the pinned game thread may retrieve commands; try-lock avoids
         // waiting on a transport worker while executing a game frame.
         std::array<Command,kMaxDrain> batch{};
-        std::size_t delivered=0;
+        std::size_t accepted=0;
+        uint64_t capturedBinding=0;
         {
             std::unique_lock<std::mutex> guard(mutex_,std::try_to_lock);
             if(!guard.owns_lock() || !bound_ || owner_!=std::this_thread::get_id()) return 0;
+            capturedBinding=binding_;
             std::size_t examined=0;
             while(count_ && examined<kMaxDrain) {
                 const Command c=ring_[head_];
@@ -87,10 +93,19 @@ public:
                 --count_; ++examined;
                 if(c.scene!=scene_ || c.sequence<=last_sequence_[c.player]) continue;
                 last_sequence_[c.player]=c.sequence;
-                batch[delivered++]=c;
+                batch[accepted++]=c;
             }
         } // Never call a future game handler while holding the network mutex.
-        for(std::size_t i=0;i<delivered;++i) fn(batch[i]);
+        // A normal stage transition can occur inside a callback. Retire the
+        // extracted old-scene suffix as well as the ring cleared by BindScene.
+        // Binding identity also distinguishes leaving and revisiting a scene
+        // number. Since only this owner can change it, no transport lock is
+        // necessary between callbacks. A same-scene Bind does not retire it.
+        std::size_t delivered=0;
+        for(std::size_t i=0;i<accepted&&capturedBinding==binding_;++i){
+            fn(batch[i]);
+            ++delivered;
+        }
         return delivered;
     }
     std::size_t Pending() const noexcept {

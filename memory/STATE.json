@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinarySceneInboxStageHandoff": {
+    "date": "2026-12-07",
+    "base": "f9b29d73e7ef3c083a473539bd7c0560803fd4ea",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "udp": 47898647980,
+      "story": 47898647918,
+      "storyJob": 146907929498,
+      "markers": [
+        "ORIGINAL_TEAM_OBJECTIVE_DISPLAY_UPDATES_PASS"
+      ]
+    },
+    "change": "Fix staged SceneInbox::Drain: a normal owner-thread scene transition inside a callback retires remaining detached old-scene commands as well as the queued ring. Use owner-only binding incarnation captured during extraction and checked between callbacks, including revisit of a numerical epoch; same-scene Bind keeps batch continuity. Report number actually delivered. Existing validation, capacity, per-peer sequences, locks, and authentication boundary unchanged. Not hooked into original BLACK engine.",
+    "test": "ORIGINAL_SCENE_INBOX_ORDINARY_HANDOFF_PASS expected. 2–4 players, valid old-stage movement batch and valid new-stage commands/release, reentrant owner scene change, same-stage bind continuity, numeric scene revisit; exact order and actual delivered count. New CI pending; no local run.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Ali directs no rerun of contradictory roster network case and no weakening of verification. Continue independent ordinary valid-input development."
+    },
+    "next": "Verify bridge/story/UDP CI and literal marker, continue independent ordinary gameplay work. No private path/assets/keys/lab; no two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryTeamObjectiveDisplayUpdates": {
     "date": "2026-12-07",
     "base": "1cf5203441525de5b5289bac66975e9b9343d214",
