@@ -1,3 +1,13 @@
+## Chat Work68 — تحقق نهائي من عضوية مجموعة NPC قبل النشر، 2026-12-07
+
+على `a5ebdbda12047fb02b2b197f9a33f2c1228eebdb` CI 5/5: preflight47730120490/job146337315700 أكد MOD_HUMAN_WHOLE_SIDE_CLIP_ORDER_PASS وMOD_HUMAN_WHOLE_DEPTH_CLIP_ORDER_PASS؛ WARP47730120607 وparallel47730120515 وAndroid source47730120605 وUDP47730120599 ناجحة. لا إعادة يدوية.
+
+فجوة مزامنة NPC مستقلة في PublishOriginalHostNpcValues: كانت تعيد قراءة root بعد scan فقط؛ لا تحقق من تبدل عضوية أي slot أثناء تجهيز JNI. نحفظ model/controller لكل 32 slot بما فيها غير المنشورة؛ بعد SetIntArrayRegion وقبل CallVoidMethod، OriginalHostNpcPoolStillCurrent يعيد root قبل/بعد، ويفحص كل زوج ومجال الحساب وفشل القراءة. رفض اللقطة كاملة، لا إرسال مؤشرات أو تغيير wire/cadence 200ms أو TTL أو HP/AI أو READY/COMMIT أو save/actor. هذه عضوية محلية وليست هوية ممثل ثابتة؛ لا ضمان اكتشاف إعادة استعمال العناوين نفسها أو تغير بعد آخر قراءة أو تغير موضع/HP؛ لا عطل هاتف مقاس.
+
+test_room_original_eye_contract: 32 خانة × 4 حالات تبدل/فشل قراءة، تبدل root قبل/بعد وإخفاق القراءة وoverflow، استعادة و66 قراءة في الحالة الصالحة؛ ORIGINAL_HOST_NPC_FINAL_MEMBERSHIP_PASS متوقعة، staging يربط الحارس بعد إعداد JNI. لم يُشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — استقلال ترتيب الأجسام عند خروج لاعب من جانب الرؤية، 2026-12-07
 
 على `0ce07e915f0fe45e1e81f9ed404e6d33e4312bef` CI 4/4: preflight47729002052/job146333767829 أكد ORIGINAL_HOST_INPUT_MALFORMED_BRIDGE_NEUTRAL_PASS وORIGINAL_HOST_INPUT_RECEIVE_BUDGET_NATIVE_PASS وORIGINAL_VERIFIED_TLS_INPUT_NATIVE_INBOX_PASS؛ parallel47729002126 وAndroid source47729002035 وUDP47729002011 ناجحة. لا إعادة يدوية.

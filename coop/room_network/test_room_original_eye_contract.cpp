@@ -3,7 +3,52 @@
 #include <cmath>
 #include <iostream>
 #include <limits>
+static void TestNpcMembershipFinalRead(){
+    using namespace blackcoop;
+    constexpr uint32_t root=0x100000u,poolAddr=0x002D1980u,off=0xA0u,stride=0x3C0u;
+    std::array<OriginalHostNpcSlotMembership,32> captured{};
+    captured[0]={0x200000u,0x300000u};
+    captured[12]={0x220000u,0}; // non-AI LOOK
+    captured[31]={0x240000u,0x340000u};
+    auto live=captured;
+    uint32_t liveRoot=root,failAddress=0;
+    unsigned rootReads=0,reads=0;
+    bool changeAtEnd=false;
+    const auto read=[&](uint32_t address,uint32_t& out)noexcept{
+        ++reads;
+        if(address==failAddress)return false;
+        if(address==poolAddr){
+            ++rootReads;
+            out=changeAtEnd&&rootReads==2?root+0x10000u:liveRoot;
+            return true;
+        }
+        for(uint32_t i=0;i<32u;++i){
+            const uint32_t slot=root+off+i*stride;
+            if(address==slot+0x320u){out=live[i].model;return true;}
+            if(address==slot+0x324u){out=live[i].controller;return true;}
+        }
+        return false;
+    };
+    const auto current=[&]{rootReads=reads=0;return OriginalHostNpcPoolStillCurrent(root,captured,read);};
+    assert(current()&&rootReads==2&&reads==66);
+    // Every omitted and included slot matters, not merely the rows sent.
+    for(uint32_t i=0;i<32u;++i){
+        live[i].model^=0x10000u;assert(!current());live=captured;
+        live[i].controller^=0x10000u;assert(!current());live=captured;
+        failAddress=root+off+i*stride+0x320u;assert(!current());
+        failAddress=root+off+i*stride+0x324u;assert(!current());failAddress=0;
+    }
+    liveRoot=root+0x10000u;assert(!current()&&reads==1);liveRoot=root;
+    failAddress=poolAddr;assert(!current()&&reads==1);failAddress=0;
+    changeAtEnd=true;assert(!current()&&rootReads==2);changeAtEnd=false;
+    reads=0;
+    assert(!OriginalHostNpcPoolStillCurrent(0,captured,read)&&reads==0);
+    assert(!OriginalHostNpcPoolStillCurrent(0xffffff00u,captured,read)&&reads==0);
+    assert(current()&&rootReads==2&&reads==66);
+    std::cout<<"ORIGINAL_HOST_NPC_FINAL_MEMBERSHIP_PASS complete slot membership, missing read and root replacement denied after preparation; synthetic only\n";
+}
 int main(){
+    TestNpcMembershipFinalRead();
     // Exact original vector ranges, with a synthetic guest-page probe.
     // A vector crossing a page boundary requires both pages, and wrapped
     // addresses must never be passed to the commitment checker.

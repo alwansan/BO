@@ -28,12 +28,14 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
     static_cast<uint64_t>(root)+off+stride*32u>0x100000000ull||
     !OriginalGuestSpanCommitted(root+off,stride*32u))return;
  std::array<jint,194> data{};
+ std::array<OriginalHostNpcSlotMembership,32> membership{};
  data[0]=static_cast<jint>(episode);int count=0;
  for(uint32_t i=0;i<32u;i++){
   const uint32_t npc=root+off+i*stride;
   uint32_t templatePtr=0,controller=0;
   if(!OriginalBotSlotRead(npc+0x320u,templatePtr)||
      !OriginalBotSlotRead(npc+0x324u,controller))return;
+  membership[i]={templatePtr,controller};
   // Controllers are genuinely original AI-owned actors. A detached
   // human soldier LOOK deliberately has controller=0 and is excluded.
   if(!templatePtr||!controller)continue;
@@ -77,7 +79,8 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  }
  env->SetIntArrayRegion(raw,0,size,data.data());
  if(env->ExceptionCheck())env->ExceptionClear();
- else env->CallVoidMethod(activity,method,raw);
+ else if(OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead))
+  env->CallVoidMethod(activity,method,raw);
  if(env->ExceptionCheck())env->ExceptionClear();
  env->DeleteLocalRef(raw);
 }

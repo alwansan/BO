@@ -7,6 +7,7 @@
 // Heading is an ORIGINAL scene value, not a gamepad right-stick angle.
 // Neither indicates engine-loaded scene, quest or rendered remote actor.
 #pragma once
+#include <array>
 #include <cmath>
 #include <cstdint>
 
@@ -29,6 +30,29 @@ public:
         return true;
     }
 };
+// Membership evidence only, not a stable NPC actor identity. Recheck every
+// slot (including omitted slots) and both ends of the root read after JNI
+// preparation. Nothing in this local witness crosses the network.
+struct OriginalHostNpcSlotMembership {
+    uint32_t model=0,controller=0;
+};
+template<class Read>
+inline bool OriginalHostNpcPoolStillCurrent(uint32_t root,
+    const std::array<OriginalHostNpcSlotMembership,32>& captured,
+    Read&& read) noexcept {
+    constexpr uint32_t poolAddr=0x002D1980u,off=0xA0u,stride=0x3C0u;
+    if(!root||uint64_t(root)+off+stride*32u>0x100000000ull)return false;
+    uint32_t currentRoot=0;
+    if(!read(poolAddr,currentRoot)||currentRoot!=root)return false;
+    for(uint32_t i=0;i<32u;++i){
+        const uint32_t slot=root+off+i*stride;
+        uint32_t model=0,controller=0;
+        if(!read(slot+0x320u,model)||!read(slot+0x324u,controller)||
+           model!=captured[i].model||controller!=captured[i].controller)
+            return false;
+    }
+    return read(poolAddr,currentRoot)&&currentRoot==root;
+}
 // A valid original player identity alone does not establish that all
 // three floats of each source vector are in committed guest pages.
 // Keep address addition in 64 bits before the existing commitment probe.

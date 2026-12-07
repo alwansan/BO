@@ -347,6 +347,17 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('!std::isfinite(hp)||hp< -10000.0f||hp>10000.0f)return;',scan)
             self.assertLess(npc_source.index('stillRoot!=root)return;'),
                             npc_source.index('env->CallVoidMethod(activity,method,raw)'))
+            self.assertIn('membership[i]={templatePtr,controller};',scan)
+            self.assertLess(scan.index('membership[i]={templatePtr,controller};'),
+                            scan.index('if(!templatePtr||!controller)continue;'))
+            self.assertLess(npc_source.index('env->SetIntArrayRegion(raw,0,size,data.data());'),
+                            npc_source.index('OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead)'))
+            self.assertLess(npc_source.index('OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead)'),
+                            npc_source.index('env->CallVoidMethod(activity,method,raw)'))
+            npc_membership=(root/'src/coop/room_original_eye_contract.hpp').read_text(encoding='utf-8')
+            self.assertIn('if(!read(poolAddr,currentRoot)||currentRoot!=root)return false;',npc_membership)
+            self.assertIn('model!=captured[i].model||controller!=captured[i].controller',npc_membership)
+            self.assertIn('return read(poolAddr,currentRoot)&&currentRoot==root;',npc_membership)
             self.assertIn('coopPollOtherHumanPresentationFromGameThread()',java)
             hooks=(root/'src/game/hooks.cpp').read_text(encoding='utf-8')
             self.assertIn('ReadOriginalModHumanPresentation(env,activity,originalGrid,now,scene,packet)',hooks)
