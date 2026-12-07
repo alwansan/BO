@@ -154,9 +154,9 @@ def prepare(root: pathlib.Path):
     // NOT proof of loaded scene; safe, bounded camera eye coordinates only.
     public void coopRecordOriginalPlayerEye(int xCm,int yCm,int zCm,
                                             int bx,int by,int bz,int yawCentiDeg,
-                                            int episode,int level,int stage,int padIntentFlags) {
+                                            int episode,int level,int stage,int padIntentFlags,int sourceAgeMs) {
         com.racas.black.coop.RoomAppRooms.originalPlayerEyeFromGameThread(
-            xCm,yCm,zCm,bx,by,bz,yawCentiDeg,episode,level,stage,padIntentFlags);
+            xCm,yCm,zCm,bx,by,bz,yawCentiDeg,episode,level,stage,padIntentFlags,sourceAgeMs);
     }
     // Bounded <=20-int read-only ingress: actual TLS authenticated room peer
     // commands are consumed on the genuine BLACK game thread, NEVER UI.

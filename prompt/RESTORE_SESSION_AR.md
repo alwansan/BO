@@ -1,3 +1,13 @@
+## Chat Work69 — حمل عمر عينة العين والقدمين من native إلى Java، 2026-12-07
+
+على `2b5a773e0e325f37eef1d3de31a07ebaea87991b` CI 4/4: Android source47813512478 وUDP47813512465 وparallel47813512417 وpreflight47813512444/job146609684984 ناجحة. السجل أكد MOD_HUMAN_CAPTURED_RENDER_SCENE_AGE_PASS. لا إعادة يدوية.
+
+فجوة مستقلة في إرسال الحركة/الموضع: العينة الأصلية eye/feet/yaw تبدأ عند at، وبعد تجهيز JNI كانت تمنح timestamp جديداً تحت lock Java. نشتق duration من نفس final native freshness check، نضيف int إلى JNI المحلي، نلتقط callbackAtNs قبل lock الواجهة ونطرح nativeAgeNs؛ نرفض combined expiry/future قبل localEye/host source، ويحفظ lastEye وTLS وpublishedEyeWorldAtNs الختم المخصوم. guest transport يحافظ على300ms ويمنع sequence إذا تجاوزها، local diagnostic/host world350ms كما كانت. لا wire أو cadence/pose/AI/save/READY/COMMIT أو engine writes. لا قياس لعبور JNI أو الشبكة، دقة duration بالمللي ثانية.
+
+fixture native ORIGINAL_EYE_NATIVE_SOURCE_AGE_PASS يثبت الحدود 299/300/350 والرفض عند expiry/rollback؛ real TLS ORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS يثبت رفض host old/future/invalid قبل أول tick، ختم world المطابق، وعدم استهلاك guest sequence بعد300ms ثم وصول القدمين للضيوف الثلاثة. staging يثبت ABI/الترتيب. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تثبيت عمر المشهد الملتقط حتى رسم اللاعب واسمه، 2026-12-07
 
 على `385237bbba46f544ce812cae7c98fc2b742f202f` CI 7/7: Android source47812166664 وUDP47812166677 وAndroid platform47812166801 وparallel47812166737 وEngine harness47812166831 وReal TLS47812166684/job146605093939 وpreflight47812166666/job146605093551 ناجحة. السجلات أكدت ORIGINAL_GUEST_PAD_NATIVE_SOURCE_AGE_PASS وORIGINAL_GUEST_PAD_NATIVE_JAVA_BUDGET_PASS. لا إعادة يدوية.

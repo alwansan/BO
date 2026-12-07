@@ -164,6 +164,15 @@ static void TestEyePublicationSampleAge(){
     assert(OriginalEyeSampleFresh(sampled,1350)&&!OriginalEyeSampleFresh(sampled,1351));
     assert(!OriginalEyeSampleFresh(sampled,999)&&!OriginalEyeSampleFresh(0,0));
     std::cout<<"ORIGINAL_EYE_FINAL_SAMPLE_SCOPE_PASS original episode and P1, expiry before/after live scene probe, rollback and current boundary; synthetic only\n";
+    uint32_t age=999;
+    assert(OriginalEyeSampleAgeMs(sampled,sampled,age)&&age==0);
+    assert(OriginalEyeSampleAgeMs(sampled,1299,age)&&age==299);
+    assert(OriginalEyeSampleAgeMs(sampled,1300,age)&&age==300);
+    assert(OriginalEyeSampleAgeMs(sampled,1350,age)&&age==350);
+    assert(!OriginalEyeSampleAgeMs(sampled,1351,age)&&age==350);
+    assert(!OriginalEyeSampleAgeMs(sampled,999,age)&&age==350);
+    assert(!OriginalEyeSampleAgeMs(0,0,age)&&age==350);
+    std::cout<<"ORIGINAL_EYE_NATIVE_SOURCE_AGE_PASS bounded duration from exact sample, 299/300/350ms, expiry and rollback rejected; synthetic only\n";
 }
 int main(){
     TestNpcMembershipFinalRead();

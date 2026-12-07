@@ -1,4 +1,22 @@
 {
+  "work69ChatEyeNativeJavaBudget": {
+    "date": "2026-12-07",
+    "base": "2b5a773e0e325f37eef1d3de31a07ebaea87991b",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "androidSource": 47813512478,
+      "udp": 47813512465,
+      "parallel": 47813512417,
+      "preflight": 47813512444,
+      "preflightJob": 146609684984,
+      "marker": "MOD_HUMAN_CAPTURED_RENDER_SCENE_AGE_PASS"
+    },
+    "change": "Independent original eye/body-feet sender: export elapsed native sample age from the existing final freshness check, add one local JNI int, capture Java adapter entry before lock, deduct native duration before publishing local camera or world. Preserve guest sender 300ms and host world/local camera 350ms; guest over-budget diagnostic cannot consume a transport sequence. No network field or native writes; not measurement of JNI crossing or network latency.",
+    "test": "ORIGINAL_EYE_NATIVE_SOURCE_AGE_PASS and ORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS expected: native 299/300/350/expiry/rollback; real TLS host expired/future denial and exact published stamp; guest aged report does not consume sequence, fresh reports converge three independent feet. Not run locally.",
+    "next": "Verify CI and markers then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatCapturedRenderSceneAge": {
     "date": "2026-12-07",
     "base": "385237bbba46f544ce812cae7c98fc2b742f202f",

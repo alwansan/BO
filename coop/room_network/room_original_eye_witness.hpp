@@ -322,7 +322,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         static OriginalScenePadIntent padIntent;
         const int32_t padIntentFlags=padIntent.Observe(LocalPadTap(),sceneQualified,
             coreEpisode,world,coreLevel,coreStage,static_cast<uint64_t>(SDL_GetTicks()));
-        jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIIIIIII)V");
+        jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIIIIIIII)V");
         const ModHumanOriginalScene eyeScene{coreEpisode,world,
             static_cast<uint32_t>(coreLevel),static_cast<uint32_t>(coreStage),at};
         const bool eyeSourceQualified=ConfirmOriginalEyePublication(sceneQualified,
@@ -345,8 +345,9 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         // Local diagnostic values are independent, but no expired vector
         // sample is sent at all, even for that diagnostic path.
         if(!eyeSourceQualified)padIntent=OriginalScenePadIntent{};
+        uint32_t sourceAgeMs=0;
         if(method&&!env->ExceptionCheck()&&
-           OriginalEyeSampleFresh(at,SDL_GetTicks()))env->CallVoidMethod(activity,method,
+           OriginalEyeSampleAgeMs(at,SDL_GetTicks(),sourceAgeMs))env->CallVoidMethod(activity,method,
             static_cast<jint>(result.x),static_cast<jint>(result.y),
             static_cast<jint>(result.z),static_cast<jint>(body.x),
             static_cast<jint>(body.y),static_cast<jint>(body.z),
@@ -354,7 +355,8 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
             static_cast<jint>(eyeSourceQualified?coreEpisode:0u),
             static_cast<jint>(eyeSourceQualified?coreLevel:-1),
             static_cast<jint>(eyeSourceQualified?coreStage:-1),
-            static_cast<jint>(eyeSourceQualified?padIntentFlags:0));
+            static_cast<jint>(eyeSourceQualified?padIntentFlags:0),
+            static_cast<jint>(sourceAgeMs));
         if(env->ExceptionCheck())env->ExceptionClear();
         // Only a source-matched ORIGINAL stage may become a value-only hint
         // for the room, never a scene-loaded report or STORY_READY.

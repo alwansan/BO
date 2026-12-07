@@ -498,7 +498,20 @@ public final class RoomSession implements AutoCloseable {
     boolean observeOriginalEyeFromGameThread(int x,int y,int z,int bx,int by,int bz,
                                               int sourceYaw,int episode,int level,int stage,
                                               int padIntentFlags){
+        return observeOriginalEyeFromGameThread(x,y,z,bx,by,bz,sourceYaw,episode,
+            level,stage,padIntentFlags,System.nanoTime(),0);
+    }
+    // Production preserves already spent native and Java-entry age.
+    // Do not compare absolute SDL and Java clock values.
+    boolean observeOriginalEyeFromGameThread(int x,int y,int z,int bx,int by,int bz,
+                                              int sourceYaw,int episode,int level,int stage,
+                                              int padIntentFlags,long callbackAtNs,int sourceAgeMs){
+        if(sourceAgeMs<0||sourceAgeMs>350)return false;
+        final long nativeAgeNs=sourceAgeMs*1000000L;
+        final long capturedAtNs=callbackAtNs-nativeAgeNs;
         synchronized(lock){
+            final long callbackAge=System.nanoTime()-callbackAtNs;
+            if(callbackAge<0||callbackAge>350000000L-nativeAgeNs)return false;
             if(closed||(phase!=Phase.HOSTING&&phase!=Phase.JOINED)||
                (padIntentFlags&~3)!=0||
                x< -20000000||x>20000000||y< -20000000||y>20000000||
@@ -510,7 +523,7 @@ public final class RoomSession implements AutoCloseable {
             // entry point, but does NOT prove a mission scene has loaded.
             if(storyGameThread==null)storyGameThread=Thread.currentThread();
             if(!validStoryThread())return false;
-            lastEye=new LocalEye(x,y,z,sourceYaw,System.nanoTime());
+            lastEye=new LocalEye(x,y,z,sourceYaw,capturedAtNs);
             // This is a genuine source-validated original PLAYER CAMERA sample,
             // not a confirmed body transform, remote game actor or stage proof.
             // Story still requires a separately verified engine scene-loaded
@@ -528,7 +541,10 @@ public final class RoomSession implements AutoCloseable {
                 if(phase==Phase.JOINED&&client!=null&&localEyeTransportSeq<Integer.MAX_VALUE){
                     final long sourceAtNs=lastEye.atNs;
                     RoomStoryWire.Ticket exact=originalGuestSourceTicketLocked();
-                    if(exact!=null)client.offerScopedOriginalCameraEye(exact,
+                    final long eyeAge=System.nanoTime()-sourceAtNs;
+                    // Local diagnostics keep the 350ms window, but guest
+                    // eye/feet transport has always had a 300ms budget.
+                    if(exact!=null&&eyeAge>=0&&eyeAge<=300000000L)client.offerScopedOriginalCameraEye(exact,
                         ++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw,sourceAtNs);
                 }else if(phase==Phase.HOSTING&&host!=null&&host.isRunning()&&
                          host.storyCommitted()&&hostEyeWorldTick<Integer.MAX_VALUE){
@@ -589,8 +605,9 @@ public final class RoomSession implements AutoCloseable {
     /** Only the bound original game thread may see recent camera samples. */
     public LocalEye localCameraEyeFromGameThread(){
         synchronized(lock){
-            return validStoryThread()&&lastEye!=null&&
-                System.nanoTime()-lastEye.atNs<=350000000L?lastEye:null;
+            if(!validStoryThread()||lastEye==null)return null;
+            final long age=System.nanoTime()-lastEye.atNs;
+            return age>=0&&age<=350000000L?lastEye:null;
         }
     }
     private int hostNpcTick;

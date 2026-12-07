@@ -82,11 +82,13 @@ public final class RoomAppRooms {
   */
  public static void originalPlayerEyeFromGameThread(int x,int y,int z,
                                                      int bx,int by,int bz,int sourceYaw,
-                                                     int episode,int level,int stage,int padIntentFlags){
+                                                     int episode,int level,int stage,int padIntentFlags,int sourceAgeMs){
+  final long callbackAtNs=System.nanoTime();
+  if(sourceAgeMs<0||sourceAgeMs>350)return;
   RoomSession session;
   synchronized(RoomAppRooms.class){session=active;}
    if(session!=null&&session.observeOriginalEyeFromGameThread(
-       x,y,z,bx,by,bz,sourceYaw,episode,level,stage,padIntentFlags)){
+       x,y,z,bx,by,bz,sourceYaw,episode,level,stage,padIntentFlags,callbackAtNs,sourceAgeMs)){
     if(localEyeLogged.compareAndSet(false,true))
      RoomDiagnostics.event("ORIGINAL_LOCAL_CAMERA_EYE_AND_BODY_FEET_VALIDATED");
     sampleLocalMotion(bx,by,bz,sourceYaw);

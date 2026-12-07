@@ -401,9 +401,19 @@ public final class RoomFourHumanOriginalStageTlsTest {
             expected[slot][i]+=shifts[i];
             headings[slot]=-1000-i;
             // Eye coordinates are deliberately different from the feet.
+            // At >300ms guest sender eligibility is gone even though a
+            // local camera diagnostic could still fit the 350ms budget.
+            java.lang.reflect.Field eyeSeq=RoomSession.class.getDeclaredField("localEyeTransportSeq");
+            eyeSeq.setAccessible(true);
+            int beforeSeq=eyeSeq.getInt(guests[i]);
+            guests[i].observeOriginalEyeFromGameThread(
+                -3000-i,4000+i,5000+i,expected[slot][0],expected[slot][1],
+                expected[slot][2],-1000-i,120+i,2,0,0,System.nanoTime(),310);
+            ok(eyeSeq.getInt(guests[i])==beforeSeq);
             ok(guests[i].observeOriginalEyeFromGameThread(
                 -3000-i,4000+i,5000+i,expected[slot][0],expected[slot][1],
-                expected[slot][2],-1000-i,120+i,2,0));
+                expected[slot][2],-1000-i,120+i,2,0,0,System.nanoTime(),1));
+            ok(eyeSeq.getInt(guests[i])==beforeSeq+1);
         }
         until(()->{
             int[] published=host.otherHumanPresentationFromGameThread();
@@ -440,6 +450,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
         });
         System.out.println("THREE_GUEST_SOURCE_HEADINGS_PASS: exact original pose heading for each guest on four viewpoints; SYNTHETIC SOURCE ONLY");
         System.out.println("THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS: independent XYZ feet through RoomSession and TLS; exact common tick, all four viewpoints exclude self; SYNTHETIC SOURCE ONLY");
+            System.out.println("ORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS host preserves deducted capture stamp through publication; expired guest source does not consume sequence and fresh three-guest feet converge; synthetic only");
     }
 
     // Transport COMMIT alone is deliberately possible in a fixture. It
@@ -714,10 +725,23 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(host.attestOriginalRunningSceneFromGameThread(
                 90,2,0,0,0,0,0,0)==0); // duplicate source cannot rearm READY
             rejectHostHumanWorldSource(host,ticket,90);
+            // Refuse impossible durations and combined native + Java expiry
+            // before the local sample or first host world tick can change.
+            RoomSession.LocalEye savedEye=host.localCameraEyeFromGameThread();
+            for(int invalid:new int[]{-1,351,349})
+                ok(!host.observeOriginalEyeFromGameThread(10,20,30,400,500,600,0,
+                    90,2,0,0,System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(5),invalid));
+            ok(!host.observeOriginalEyeFromGameThread(10,20,30,400,500,600,0,
+                90,2,0,0,System.nanoTime()+TimeUnit.SECONDS.toNanos(1),0));
+            ok(host.localCameraEyeFromGameThread()==savedEye);
             // NOW source-based host first-person body feet seeds three
             // independent value-only proxies, not original game actors.
+            long hostEyeEntry=System.nanoTime();
             ok(host.observeOriginalEyeFromGameThread(
-                1200,1400,1700,10000,12000,14000,4500,90,2,0));
+                1200,1400,1700,10000,12000,14000,4500,90,2,0,0,hostEyeEntry,1));
+            java.lang.reflect.Field capturedWorldStamp=RoomSession.class.getDeclaredField("publishedEyeWorldAtNs");
+            capturedWorldStamp.setAccessible(true);
+            ok(capturedWorldStamp.getLong(host)==hostEyeEntry-TimeUnit.MILLISECONDS.toNanos(1));
             until(()->{
                 for(RoomSession g:guests){
                     RoomWorldSnapshotWire.Snapshot w=g.readHostWorldFromGameThread();

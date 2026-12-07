@@ -121,6 +121,13 @@ inline bool ConfirmOriginalHostNpcPublication(SceneCurrent&& sceneCurrent,
 inline bool OriginalEyeSampleFresh(uint64_t sampledAt,uint64_t now)noexcept{
     return sampledAt&&now>=sampledAt&&now-sampledAt<=350u;
 }
+// Export a duration in milliseconds, never the absolute native clock.
+// The final freshness check and duration derive from one clock reading.
+inline bool OriginalEyeSampleAgeMs(uint64_t sampledAt,uint64_t now,
+                                  uint32_t& ageMs)noexcept{
+    if(!OriginalEyeSampleFresh(sampledAt,now))return false;
+    ageMs=static_cast<uint32_t>(now-sampledAt);return true;
+}
 template<class Clock,class SceneCurrent>
 inline bool ConfirmOriginalEyePublication(bool qualified,uint32_t sampledEpisode,
     uint32_t episode,uint32_t world,uint32_t player,uint64_t sampledAt,
