@@ -53,6 +53,8 @@ class HostHumanInputGate final {
     std::thread::id owner_{};
     std::size_t head_=0,count_=0;
     bool bound_=false;
+    // Owner-only dispatch state; nested consumers must defer.
+    bool draining_=false;
 
     void purgePeer(uint8_t player) noexcept {
         std::array<HumanInput,kCapacity> remaining{};
@@ -110,7 +112,8 @@ public:
         std::size_t n=0;
         {
             std::unique_lock<std::mutex> lock(mutex_,std::try_to_lock);
-            if(!lock.owns_lock()||!gameThread())return 0;
+            if(!lock.owns_lock()||!gameThread()||draining_)return 0;
+            draining_=true;
             std::size_t inspected=0;
             while(count_ && inspected<kMaxDrain) {
                 HumanInput f=queue_[head_];
@@ -123,6 +126,12 @@ public:
                 batch[n++]=f;
             }
         }
+        // Only the owner reaches this flag. Release it on return or unwind;
+        // callbacks may still OfferTrusted, Bind and SetPeer.
+        struct DispatchScope {
+            bool& active;
+            ~DispatchScope(){active=false;}
+        } dispatch{draining_};
         // No guest memory, JNI, or game callback under the transport lock.
         // Re-check before EACH callback because a consumer can synchronously
         // change the scene or remove a peer. Never dispatch later stale batch

@@ -1,4 +1,41 @@
 {
+  "work69ChatOrdinaryHostInputSerialDispatch": {
+    "date": "2026-12-07",
+    "base": "c6805252bccc9b62fe1f94a73701f6186e8ae086",
+    "previousCloudRuns": {
+      "c6805252bccc9b62fe1f94a73701f6186e8ae086": [
+        {
+          "id": 47900724610,
+          "name": "BLACK Co-op isolated UDP probe",
+          "status": "queued",
+          "conclusion": null
+        }
+      ],
+      "ba567f0a124968ecf1c5f9efcb50e3a804a5be14": []
+    },
+    "change": "Fix staged HostHumanInputGate nested Drain overtaking older extracted inputs. Owner-only dispatch flag and RAII release defer nested drains, preserve existing authentication, freshness, identity, lock, sequencing, capacity and scene-revocation checks. No production engine integration.",
+    "test": {
+      "marker": "ORIGINAL_HOST_INPUT_SERIAL_DISPATCH_PASS",
+      "baselineHeaderVerified": "632ee9a4278b8c22e5f50c8c30be0c882500b8aa",
+      "baselineExit": 134,
+      "baselineAssertion": "unexpected nested consumer callback",
+      "result": "PASS locally g++ 14.2 C++20 strict warnings ASAN/UBSAN using exact new fixture and header, 2–4 players, 13 motion rounds, release, stage handoff, exception recovery",
+      "locallyTestedAndPublishedBlobs": [
+        "68c46d397d678675cf394b69b6bacbb4e39b65dd",
+        "fd8e375f1a3895b14f595f11be6f39e8276bb325"
+      ],
+      "ciIntegration": "test_host_human_input_gate.cpp invokes exact locally tested fixture; full suite pending"
+    },
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input work only."
+    },
+    "next": "Verify cloud runs and literal marker for new head; observe prior two heads without manually rerunning resolved tests. Continue independent ordinary gameplay work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinarySceneInboxSerialDispatch": {
     "date": "2026-12-07",
     "base": "ba567f0a124968ecf1c5f9efcb50e3a804a5be14",

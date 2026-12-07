@@ -1,6 +1,7 @@
 // Synthetic-only host ingress checks. Not BLACK engine or TLS integration.
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 #include "host_human_input_gate.hpp"
+#include "test_host_human_serial_dispatch.hpp"
 #include "../room_network/room_original_local_pad_tap.hpp"
 #include "../room_network/room_original_host_pad_port_bridge.hpp"
 #include <array>
@@ -127,6 +128,7 @@ static void OrdinaryScopedPadRounds(){
 }
 
 int main(){
+    bo_bridge::OrdinaryHostSerialDispatch();
     OrdinaryScopedPadRounds();
     HostHumanInputGate gate;
     const HumanWorldScope first{19,8,21},next{19,8,22},otherScene{19,9,23};
