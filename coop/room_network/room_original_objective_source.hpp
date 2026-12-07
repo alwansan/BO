@@ -2,6 +2,7 @@
 #pragma once
 
 #include "room_original_running_scene_source_gate.hpp"
+#include "room_original_guest_launch_match_contract.hpp"
 #include <algorithm>
 #include <cstdint>
 #include <span>
@@ -84,6 +85,37 @@ inline OriginalHostObjectivePublishCadence& OriginalHostObjectiveCadence() noexc
     static thread_local OriginalHostObjectivePublishCadence cadence;
     return cadence;
 }
+
+// Completion replay protection remains separate from scene/Java authority.
+// Preserve the previous episode/epoch/token namespace: a change only to
+// the other signed fields or native world is an ambiguous reuse, not a
+// fresh sequence namespace. Never erase this watermark on rejection.
+// Independently attested different episode/epoch/token may restart the
+// sequence as before; the caller still needs all current authority checks.
+class OriginalGuestObjectiveCompletionWatermark final {
+    OriginalGuestLaunchMatchKey completed_{};
+    uint32_t world_=0;
+    uint64_t sequence_=0;
+public:
+    bool Allows(const OriginalGuestLaunchMatchKey& key,uint32_t world,
+                uint64_t sequence)const noexcept {
+        if(!ValidOriginalGuestCanonicalScope(key)||!world||(world&3u)||
+           !sequence||sequence>INT64_MAX)return false;
+        if(!sequence_)return true;
+        const bool sameNamespace=key.originalEpisode==completed_.originalEpisode&&
+            key.sceneEpoch==completed_.sceneEpoch&&key.tokenHi==completed_.tokenHi&&
+            key.tokenLo==completed_.tokenLo;
+        if(!sameNamespace)return true;
+        return world==world_&&SameOriginalGuestCanonicalScope(key,completed_)&&
+               sequence>sequence_;
+    }
+    bool Complete(const OriginalGuestLaunchMatchKey& key,uint32_t world,
+                  uint64_t sequence)noexcept {
+        if(!Allows(key,world,sequence))return false;
+        completed_=key;world_=world;sequence_=sequence;
+        return true;
+    }
+};
 
 // Final independent read-only authority checks, AFTER local preparation.
 // Java rechecks the exact completion; native must be sampled afterwards

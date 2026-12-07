@@ -325,15 +325,27 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('if(!localCurrent()||!GuestOriginalLaunchMatch().ReadMatchedKey(live,world))return false;',objective_apply)
             self.assertLess(objective_apply.index('kernel::CallGuest(invocation,writer,'),
                             objective_apply.index('if(!ConfirmOriginalObjectiveReadback(localCurrent,'))
+            final_mark='if(!markCompleted())return failedReadback;'
             self.assertLess(objective_apply.index('}))return failedReadback;'),
-                            objective_apply.rindex('markCompleted();'))
-            self.assertLess(objective_apply.rindex('markCompleted();'),
+                            objective_apply.index(final_mark))
+            self.assertLess(objective_apply.index(final_mark),
                             objective_apply.rindex('quarantined=false;'))
             mark_completed=objective_apply.split('const auto markCompleted=',1)[1].split('};',1)[0]
-            self.assertIn('appliedEpisode=key.originalEpisode;appliedEpoch=key.sceneEpoch;',mark_completed)
-            self.assertIn('appliedTokenHi=key.tokenHi;appliedTokenLo=key.tokenLo;appliedSequence=sequence;',mark_completed)
-            self.assertEqual(objective_apply.count('appliedSequence=sequence;'),1)
-            self.assertEqual(objective_apply.count('markCompleted();'),2)
+            self.assertIn('return completed.Complete(key,world,sequence);',mark_completed)
+            self.assertEqual(objective_apply.count('completed.Complete('),1)
+            self.assertEqual(objective_apply.count('markCompleted()'),2)
+            self.assertIn('static OriginalGuestObjectiveCompletionWatermark completed;',objective_apply)
+            self.assertLess(objective_apply.index('if(!completed.Allows(key,world,sequence))return 0;'),
+                            objective_apply.index('CaptureOriginalObjectiveRecords(memory,world,key.level,key.stage,local)'))
+            watermark=objective_contract.split('class OriginalGuestObjectiveCompletionWatermark final',1)[1].split('// Final independent read-only authority checks',1)[0]
+            self.assertIn('!ValidOriginalGuestCanonicalScope(key)||!world||(world&3u)',watermark)
+            self.assertIn('key.originalEpisode==completed_.originalEpisode&&',watermark)
+            self.assertIn('key.sceneEpoch==completed_.sceneEpoch&&key.tokenHi==completed_.tokenHi&&',watermark)
+            self.assertIn('key.tokenLo==completed_.tokenLo;',watermark)
+            self.assertIn('return world==world_&&SameOriginalGuestCanonicalScope(key,completed_)&&',watermark)
+            self.assertIn('sequence>sequence_;',watermark)
+            self.assertLess(watermark.index('if(!Allows(key,world,sequence))return false;'),
+                            watermark.index('completed_=key;world_=world;sequence_=sequence;'))
             convergence=objective_apply.split('if(std::equal(local.begin(),local.end(),remote.begin(),remote.end())){',1)[1].split('OriginalObjectiveActivation target{};',1)[0]
             self.assertIn('if(ConfirmOriginalObjectiveConvergence(memory,world,key.level,key.stage,',convergence)
             self.assertIn('table,remote,javaCurrent,sourceCurrent))markCompleted();',convergence)

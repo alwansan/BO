@@ -35,6 +35,56 @@ struct ObjectiveMemory {
 
 int main() {
     {
+        using namespace blackcoop;
+        const OriginalGuestLaunchMatchKey key{9,7,5,3,9,1,2,2,3};
+        constexpr uint32_t world=0x20000;
+        OriginalGuestObjectiveCompletionWatermark completed;
+        assert(!completed.Allows(key,world,0));
+        assert(!completed.Allows(key,world,UINT64_MAX));
+        assert(!completed.Allows(key,0,1));
+        assert(!completed.Allows(key,world+1,1));
+        assert(completed.Allows(key,world,17));
+        assert(completed.Complete(key,world,17));
+        assert(!completed.Allows(key,world,16));
+        assert(!completed.Complete(key,world,17));
+        assert(completed.Allows(key,world,18));
+        // Same previous namespace, different revision/stage/membership or
+        // native address: do not borrow the old completion or reset it.
+        for(unsigned mode=0;mode<6;++mode){
+            auto changed=key;
+            uint32_t otherWorld=world;
+            if(mode==0)++changed.rosterRevision;
+            if(mode==1)++changed.level;
+            if(mode==2)++changed.stage;
+            if(mode==3)changed.participants=7;
+            if(mode==4){changed.selfSlot=3;changed.participants=7;}
+            if(mode==5)otherWorld+=0x10000;
+            assert(!completed.Allows(changed,otherWorld,18));
+            assert(!completed.Complete(changed,otherWorld,18));
+            assert(!completed.Allows(key,world,17));
+            assert(completed.Allows(key,world,18));
+        }
+        assert(completed.Complete(key,world,18));
+        // These independent namespaces still need genuine live native/Java
+        // authority in production; the watermark alone cannot grant it.
+        for(unsigned mode=0;mode<4;++mode){
+            OriginalGuestObjectiveCompletionWatermark next;
+            assert(next.Complete(key,world,18));
+            auto changed=key;
+            if(mode==0)++changed.originalEpisode;
+            if(mode==1)++changed.sceneEpoch;
+            if(mode==2)++changed.tokenHi;
+            if(mode==3)++changed.tokenLo;
+            assert(next.Allows(changed,world,1));
+            assert(next.Complete(changed,world,1));
+            assert(!next.Allows(changed,world,1));
+        }
+        auto invalid=key;invalid.rosterRevision=0;
+        assert(!completed.Complete(invalid,world,19));
+        assert(completed.Complete(key,world,19));
+        std::cout<<"ORIGINAL_GUEST_OBJECTIVE_COMPLETION_SCOPE_PASS full local identity, ambiguous namespace rejection, preserved replay floor; synthetic only\n";
+    }
+    {
         using blackcoop::ConfirmOriginalObjectiveReadback;
         // A simulated writer has already returned. A matching table is
         // insufficient if the local source changed before/during readback.

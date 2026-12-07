@@ -1,3 +1,13 @@
+## Chat Work69 — حصر watermark الأهداف بهوية المشهد الكاملة، 2026-12-07
+
+على `e136246f5491cdc4b12b67d7616f26cbe255b462` CI 4/4: preflight47786559654/job146518102003 أكد ORIGINAL_GUEST_OBJECTIVE_NATURAL_CONVERGENCE_PASS وORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS وORIGINAL_OBJECTIVE_LOCAL_READBACK_SCOPE_PASS؛ parallel47786559604 وAndroid source47786559767 وUDP47786559605 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في استهلاك لقطة تقدم المهمة: حارس sequence السابق يخزن episode/epoch/token فقط، رغم أن source الحالي يحمل revision/level/stage/self/participants والعالم المحلي. نثبت key كاملاً وworld عند completion المؤكد، في OriginalGuestObjectiveCompletionWatermark مشترك بين no-write والكاتب. نفس namespace السابق لا يقبل تغيير بقية الهوية حتى مع sequence أعلى، ولا يمحو floor عند الرفض؛ namespace مختلف في episode/epoch/token يمكن أن يبدأ sequence كما كان تحت الحراس المستقلة. لا تفويض من watermark ولا سجل عالمي للـreplay، لا reset جديد للـquarantine أو تغيير writer/READY/COMMIT/TTL/wire/AI/save. سياسة محافظة قد تؤجل الحالة الملتبسة حتى تذكرة/حلقة أصلية مختلفة؛ لا إثبات حدوثها على الهاتف.
+
+fixture يثبت sequence صفر/overflow/duplicate/older، تطابق جديد، تغير كل بقية الحقول أو world دون استهلاك، بدء مستقل لكل عنصر من namespace السابق، ورفض invalid scope. ORIGINAL_GUEST_OBJECTIVE_COMPLETION_SCOPE_PASS متوقعة؛ staging يثبت الحارس قبل التقاط الجدول وcompletion بعد النجاح فقط. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تأكيد تطابق أهداف الضيف الطبيعي دون كتابة، 2026-12-07
 
 على `08c3f30c8f8b79875fd8c81f1fe2bf5ad7478173` CI 3/3: preflight47784868190/job146512459550 أكد ORIGINAL_GUEST_PART_LOCAL_CALLBACK_SCOPE_PASS وORIGINAL_GUEST_PART_NATURAL_CONVERGENCE_PASS وREAL_JNI_TLS_PART_LOCAL_AUTHORITY_RECHECK_PASS؛ Android source47784868195 وUDP47784868186 ناجحة. الرأس السابق 9e87058417f89bacbf7acdc4d93225bb42244065 كان 3/4 بسبب توقع عدد حراس boundaries القديم؛ تصحيح اختبار المصدر فقط، لا إعادة يدوية.

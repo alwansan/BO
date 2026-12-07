@@ -1,4 +1,26 @@
 {
+  "work69ChatGuestObjectiveCompletionScope": {
+    "date": "2026-12-07",
+    "base": "e136246f5491cdc4b12b67d7616f26cbe255b462",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47786559654,
+      "preflightJob": 146518102003,
+      "parallel": 47786559604,
+      "androidSource": 47786559767,
+      "udp": 47786559605,
+      "markers": [
+        "ORIGINAL_GUEST_OBJECTIVE_NATURAL_CONVERGENCE_PASS",
+        "ORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS",
+        "ORIGINAL_OBJECTIVE_LOCAL_READBACK_SCOPE_PASS"
+      ]
+    },
+    "change": "Guest objective completion watermark stores all signed launch fields and native world. Reuse of the previous episode/epoch/token namespace with conflicting remaining identity is rejected without changing completion floor. Different legacy namespace remains independently allowed only under existing authority; both natural convergence and writer share completion check. No new writer or quarantine reset.",
+    "test": "ORIGINAL_GUEST_OBJECTIVE_COMPLETION_SCOPE_PASS expected; full-scope/replay/namespace/invalid identity fixtures. Not run locally.",
+    "next": "Verify ordinary CI and marker then independent gameplay gap; no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestObjectiveNaturalConvergence": {
     "date": "2026-12-07",
     "base": "08c3f30c8f8b79875fd8c81f1fe2bf5ad7478173",

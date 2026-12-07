@@ -390,8 +390,8 @@ inline void ApplyOriginalGuestObjectiveTransition(
     X86Context& ctx, uint32_t world, const OriginalGuestLaunchMatchKey& key,
     const OriginalGuestCanonicalSourceBarrier& guestBarrier) noexcept {
   static bool quarantined=false;
-  static uint64_t lastPollAt=0, appliedSequence=0;
-  static uint32_t appliedEpisode=0, appliedEpoch=0, appliedTokenHi=0, appliedTokenLo=0;
+  static uint64_t lastPollAt=0;
+  static OriginalGuestObjectiveCompletionWatermark completed;
   const uint64_t now=SDL_GetTicks();
   if(quarantined||(lastPollAt&&now>=lastPollAt&&now-lastPollAt<250))return;
   const uint64_t nativeScene=(uint64_t(key.originalEpisode)<<32)|world;
@@ -454,10 +454,7 @@ inline void ApplyOriginalGuestObjectiveTransition(
       if(env->ExceptionCheck())return 0;
       uint64_t sequence=0;
       for(unsigned i=0;i<8;++i)sequence|=uint64_t(bytes[i])<<(8*i);
-      if(!sequence||sequence>INT64_MAX||
-         (appliedEpisode==key.originalEpisode&&appliedEpoch==key.sceneEpoch&&
-          appliedTokenHi==key.tokenHi&&appliedTokenLo==key.tokenLo&&sequence<=appliedSequence))
-        return 0;
+      if(!completed.Allows(key,world,sequence))return 0;
 
       OriginalUnitMembershipMemory memory;
       objective_source::Table table{};
@@ -470,8 +467,7 @@ inline void ApplyOriginalGuestObjectiveTransition(
         return !env->ExceptionCheck()&&accepted==JNI_TRUE;
       };
       const auto markCompleted=[&]() noexcept {
-        appliedEpisode=key.originalEpisode;appliedEpoch=key.sceneEpoch;
-        appliedTokenHi=key.tokenHi;appliedTokenLo=key.tokenLo;appliedSequence=sequence;
+        return completed.Complete(key,world,sequence);
       };
       // Natural original progression can already have reached this
       // complete snapshot. Confirm the exact match after JNI before
@@ -534,7 +530,7 @@ inline void ApplyOriginalGuestObjectiveTransition(
               CaptureOriginalObjectiveRecords(memory,world,key.level,key.stage,local)&&
               std::equal(local.begin(),local.end(),remote.begin(),remote.end());
        }))return failedReadback;
-      markCompleted();
+      if(!markCompleted())return failedReadback;
       quarantined=false;
        return activation?2134:2136;
     }();
