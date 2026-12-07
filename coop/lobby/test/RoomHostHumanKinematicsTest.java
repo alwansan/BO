@@ -464,7 +464,84 @@ public final class RoomHostHumanKinematicsTest {
         ok(find(host.remotePoses(reset,7075L),2).xCm==1083);
         System.out.println("HOST_PAD_PREVIEW_FRACTIONAL_MOTION_PASS signed 40Hz symmetry, diagonal and small analog movement, no zero-time step, replay/future refusal and ticket reset; synthetic only");
     }
+    // A native host drain can happen before the first original feet sample.
+    // Preserve only the latest authenticated control per slot, not a
+    // backlog, and never refresh its original receipt on first publication.
+    static void firstHostFeetConsumesFreshStagedControls()throws Exception{
+        RoomStoryWire.Ticket t=ticket(1,1,15);
+        RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+        ok(host.acceptOrStageAuthenticated(t,4,input(t,1,1000,0,8000,true,true),
+            899000000L,899L));
+        ok(host.acceptOrStageAuthenticated(t,3,input(t,1,1000,0,9000,false,true),
+            900000000L,900L));
+        ok(host.acceptOrStageAuthenticated(t,2,input(t,1,1000,0,9000,true,true),
+            1000000000L,1000L));
+        ok(!host.acceptOrStageAuthenticated(t,2,input(t,1,1000,0,0,true,true),
+            1001000000L,1001L));
+        ok(!host.acceptOrStageAuthenticated(t,2,input(t,2,0,0,0,false,false),
+            1002000000L,999L));
+        ok(host.acceptOrStageAuthenticated(t,2,input(t,2,0,0,1234,false,false),
+            1010000000L,1010L));
+        ok(!host.acceptOrStageAuthenticated(t,2,input(t,3,1000,0,0,true,true),
+            1011000000L,1012L));
+        ok(!host.acceptOrStageAuthenticated(t,2,input(t,3,1000,0,0,true,true),
+            1011000000L,700L));
+        AtomicBoolean foreign=new AtomicBoolean(true);
+        Thread wrong=new Thread(()->{
+            try{
+                foreign.set(host.acceptOrStageAuthenticated(t,2,
+                    input(t,3,1000,0,0,true,true),1012000000L,1012L));
+            }catch(IOException e){throw new AssertionError(e);}
+        });
+        wrong.start();wrong.join();ok(!foreign.get());
+        host.applyStagedAuthenticated(t,1013000000L);
+        ok(host.remotePosesAtNs(t,1013000000L).isEmpty());
+        ok(host.observeHostSourceFeet(t,1000,2000,3000));
+        // Actual source pose (not the pad preview) owns geometry and yaw.
+        ok(host.reconcileOriginalGuestFeet(t,3,
+            new RoomCameraEyeWire.Eye(t,1,0,0,0,1175,2000,3000,-4500),
+            1150000000L,1150000000L));
+        host.applyStagedAuthenticated(t,1150000000L);
+        List<RoomWorldSnapshotWire.Avatar> poses=host.remotePosesAtNs(t,1150000000L);
+        RoomWorldSnapshotWire.Avatar two=find(poses,2),three=find(poses,3),four=find(poses,4);
+        ok(poses.size()==3&&two.xCm==1075&&two.yawCentiDeg==1234&&two.flags==0);
+        ok(three.xCm==1175&&three.yawCentiDeg==-4500&&three.flags==2&&three.recentOriginalPose);
+        ok(four.xCm==1225&&four.yawCentiDeg==0&&four.flags==0&&!four.recentOriginalPose);
+        // Slot 3 is exactly 250ms old, slot 4 was 251ms old at use.
+        ok(find(host.remotePosesAtNs(t,1151000000L),3).flags==0);
+        ok(!host.acceptOrStageAuthenticated(t,2,input(t,2,1000,0,0,true,true),
+            1151000000L,1151L));
+        ok(host.acceptOrStageAuthenticated(t,2,input(t,3,1000,0,3333,true,false),
+            1151000000L,1151L));
+        host.applyStagedAuthenticated(t,1152000000L);
+        two=find(host.remotePosesAtNs(t,1152000000L),2);
+        ok(two.xCm==1090&&two.yawCentiDeg==3333&&two.flags==1);
+        // A new exact ticket retires the staged values of the old ticket.
+        RoomStoryWire.Ticket next=ticket(2,2,15),replacement=ticket(3,3,15);
+        ok(host.acceptOrStageAuthenticated(next,4,input(next,1,1000,0,9000,true,true),
+            1200000000L,1200L));
+        ok(host.acceptOrStageAuthenticated(replacement,3,
+            input(replacement,1,1000,0,7777,true,false),1201000000L,1201L));
+        ok(host.observeHostSourceFeet(replacement,1000,2000,3000));
+        host.applyStagedAuthenticated(next,1202000000L);
+        host.applyStagedAuthenticated(replacement,1202000000L);
+        poses=host.remotePosesAtNs(replacement,1202000000L);
+        ok(find(poses,3).xCm==1158&&find(poses,3).flags==1&&find(poses,3).yawCentiDeg==7777);
+        ok(find(poses,4).xCm==1225&&find(poses,4).flags==0);
+        host.applyStagedAuthenticated(replacement,1203000000L);
+        ok(find(host.remotePosesAtNs(replacement,1203000000L),3).xCm==1158);
+        host.resetForNewRoom();
+        ok(host.acceptOrStageAuthenticated(t,2,input(t,1,1000,0,9000,true,true),
+            1300000000L,1300L));
+        host.resetForNewRoom();
+        ok(host.observeHostSourceFeet(t,1000,2000,3000));
+        host.applyStagedAuthenticated(t,1301000000L);
+        ok(find(host.remotePosesAtNs(t,1301000000L),2).xCm==1075&&
+           find(host.remotePosesAtNs(t,1301000000L),2).flags==0);
+        System.out.println("HOST_FIRST_FEET_STAGED_CONTROLS_PASS latest per slot, release and original receipt age, source pose ownership, exact ticket and reset; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
+        firstHostFeetConsumesFreshStagedControls();
         seedAllGuestSlotsWithinCoordinateRange();
         previewReceiptClock();
         previewFractionalMotion();

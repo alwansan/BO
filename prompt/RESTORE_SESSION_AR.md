@@ -1,3 +1,13 @@
+## Chat Work69 — حفظ إدخال الضيف الحديث قبل أول قدم للمضيف، 2026-12-07
+
+على `57d9d8a0f37378a99bb0a964207923d905f6deb6` CI 4/4: preflight47757543381/job146424227560 أكد ORIGINAL_OBJECTIVE_LOCAL_READBACK_SCOPE_PASS؛ parallel47757543385 وAndroid source47757543377 وUDP47757543376 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في القيم المرئية للحركة: drain الأصلي المصرح به قد يسبق أول eye/feet مؤهل للمضيف، وacceptAuthenticated يرفض العينات قبل seed. نحفظ أحدث إدخال لكل خانة (ثلاث خانات كحد أقصى) فقط للمصدر الأصلي الحالي، بنفس التذكرة ووقت الاستقبال الأصلي وsequence؛ تحرير أحدث يحل محل الضغط. أول frame بعد seed وتسوية القدم الأصلية يعيد استعمال acceptAuthenticated مع الوقت الحالي، فيرفض المنتهي بلا تجديد أو إعادة تشغيل أو تراكم خطوات؛ لا يبدل pose/yaw المملوك للمصدر. التذكرة الجديدة أو Reset تمسح المؤجل؛ API النقل العام لا يتغير. لا تغيير wire/TTL/READY/COMMIT أو كتابة محرك/AI أو أصول/مفاتيح. ليس جسماً أصلياً أو ضمان التقاط نبضات قصيرة.
+
+fixture deterministic: ثلاثة ضيوف، release/duplicate/receipt rollback/future/expiry/foreign thread، حد 250/251ms، حفظ pose/yaw، تطبيق واحد واستبدال تذكرة/reset. HOST_FIRST_FEET_STAGED_CONTROLS_PASS متوقعة؛ staging يثبت المسار والترتيب. لم يُشغّل محلياً. لا مسار خاص أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تثبيت المشهد المحلي خلال قراءة نتيجة كاتب الأهداف، 2026-12-07
 
 على `910902ae8b5a8114205f44f1e0a921066485edfc` CI 3/3: preflight47756215159/job146420068875 أكد ORIGINAL_EYE_FINAL_SAMPLE_SCOPE_PASS؛ Android source47756215157 وUDP47756215168 ناجحة. لا إعادة يدوية.

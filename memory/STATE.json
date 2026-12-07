@@ -1,4 +1,24 @@
 {
+  "work69ChatFirstHostFeetStagedControls": {
+    "date": "2026-12-07",
+    "base": "57d9d8a0f37378a99bb0a964207923d905f6deb6",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47757543381,
+      "preflightJob": 146424227560,
+      "parallel": 47757543385,
+      "androidSource": 47757543377,
+      "udp": 47757543376,
+      "markers": [
+        "ORIGINAL_OBJECTIVE_LOCAL_READBACK_SCOPE_PASS"
+      ]
+    },
+    "change": "Exact original host input drain retains latest fresh authenticated value per guest before first verified host feet. After seeding and original source pose reconciliation, ordinary acceptance uses original receipt age and sequence; release replaces press, expired values discarded, new ticket/reset clears staging. Generic transport adapter unchanged; no wire/TTL/READY/COMMIT or engine writes.",
+    "test": "HOST_FIRST_FEET_STAGED_CONTROLS_PASS expected; deterministic synthetic three slots, release, sequence/receipt rollback, future/expired receipts, foreign thread, inclusive 250/251ms age, original pose/heading, once-only apply, ticket replacement/reset. Source staging order checks. Not run locally.",
+    "next": "Verify ordinary CI and marker, then independent gameplay gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work68ChatGuestFeetUseAgePreflightFix": {
     "date": "2026-12-07",
     "base": "a4afd496718e5b3117ed5f64f1c356113cd5d68b",

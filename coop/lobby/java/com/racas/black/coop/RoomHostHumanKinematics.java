@@ -29,7 +29,18 @@ final class RoomHostHumanKinematics {
         int lastSourceSeq;
         boolean sourceActive;
     }
+    // Before the first verified host feet, retain only the latest fresh
+    // authenticated input per guest. This is not an additional TLS queue
+    // or a native actor command; it is a bounded visual preview handoff.
+    private static final class StagedInput {
+        final RoomHumanInputWire.Input value;
+        final long receivedAtMs;
+        StagedInput(RoomHumanInputWire.Input value,long receivedAtMs){
+            this.value=value;this.receivedAtMs=receivedAtMs;
+        }
+    }
     private final Slot[] slots=new Slot[5];
+    private final StagedInput[] stagedInputs=new StagedInput[5];
     private RoomStoryWire.Ticket ticket;
     private Thread owner;
     private boolean seeded;
@@ -37,7 +48,9 @@ final class RoomHostHumanKinematics {
     // RoomSession is the sole owner. Called under its own lock on room reset.
     void resetForNewRoom(){
         ticket=null;owner=null;seeded=false;
-        for(int i=0;i<slots.length;i++)slots[i]=null;
+        for(int i=0;i<slots.length;i++){
+            slots[i]=null;stagedInputs[i]=null;
+        }
     }
     private boolean sameOwner(){return owner!=null&&Thread.currentThread()==owner;}
     private boolean scope(RoomStoryWire.Ticket proposed){
@@ -89,6 +102,41 @@ final class RoomHostHumanKinematics {
             seeded=true;
         }
         return true;
+    }
+    // Production caller has independently verified the exact current HOST
+    // original source and the authenticated peer/committed ticket. Native
+    // drain may precede the first eye/feet observation for that ticket.
+    boolean acceptOrStageAuthenticated(RoomStoryWire.Ticket source,int peer,
+            RoomHumanInputWire.Input input,long nowNs,long receivedAtMs){
+        if((owner!=null&&!sameOwner())||source==null||!source.includes(1)||
+           peer<2||peer>4||!source.includes(peer)||input==null||
+           !input.matches(source)||nowNs<=0||
+           RoomTls.remainingInputFreshMs(receivedAtMs,nowNs/1_000_000L)<0)return false;
+        if(seeded&&scope(source))
+            return acceptAuthenticated(source,peer,input,nowNs,receivedAtMs);
+        if(!scope(source)){
+            resetForNewRoom();
+            owner=Thread.currentThread();ticket=source;
+        }
+        final StagedInput old=stagedInputs[peer];
+        if(old!=null&&(input.sequence<=old.value.sequence||
+                       receivedAtMs<old.receivedAtMs))return false;
+        stagedInputs[peer]=new StagedInput(input,receivedAtMs);
+        return true;
+    }
+    // First eligible host feet must have seeded positions. Reuse the
+    // ordinary acceptance path and original receipt timestamp; never
+    // renew expired input or replay a staged press after a newer release.
+    // Apply after any current original guest feet so pad-only preview
+    // cannot replace a source-owned pose or heading.
+    void applyStagedAuthenticated(RoomStoryWire.Ticket current,long nowNs){
+        if(!sameOwner()||!seeded||!scope(current)||nowNs<=0)return;
+        for(int id=2;id<=4;id++){
+            final StagedInput sample=stagedInputs[id];
+            stagedInputs[id]=null;
+            if(sample!=null)
+                acceptAuthenticated(current,id,sample.value,nowNs,sample.receivedAtMs);
+        }
     }
     /**
      * Must only receive RoomTls.Server.TrustedInput.peerId, not an ID in any
