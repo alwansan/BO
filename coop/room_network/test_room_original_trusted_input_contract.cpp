@@ -59,7 +59,67 @@ static void TestReceiveBudget(){
     std::cout<<"ORIGINAL_HOST_INPUT_RECEIVE_BUDGET_NATIVE_PASS per-peer deadline, JNI delay, expired sequence retirement, native cap; synthetic only\n";
 }
 
+// Deterministic malformed bridge replies versus ordinary idle/replay.
+// All three independent accepted commands must be neutralized on invalid
+// framing; no earlier accepted watermark or epoch can be reset by it.
+static void TestMalformedBridgeNeutralizes(){
+    using namespace std::chrono;
+    OriginalHostHumanInbox inbox;
+    TrustedHumanCommand out{};
+    const auto t=steady_clock::time_point{}+seconds(2);
+    const int32_t idle[]={42,0};
+    const int32_t wrongEpoch[]={41,0};
+    const int32_t badHeader[]={42,4};
+    for(int kind=0;kind<10;++kind){
+        const int32_t seq=10+kind;
+        const int32_t held[]={42,3,2,seq,100,0,0,1,0,0,250,
+                                   3,seq,0,200,0,2,0,0,250,
+                                   4,seq,-300,0,0,3,0,0,250};
+        assert(inbox.Ingest(held,std::size(held),t)==3);
+        for(uint8_t slot=2;slot<=4;++slot)
+            assert(inbox.Fresh(slot,out,t)&&out.sequence==static_cast<uint32_t>(seq));
+        int32_t broken[std::size(held)];
+        for(size_t i=0;i<std::size(held);++i)broken[i]=held[i];
+        // Include an apparently newer valid first row, followed by a
+        // malformed last row: parsing must remain all-or-nothing.
+        broken[3]=seq+100;
+        switch(kind){
+        case 0: assert(inbox.Ingest(nullptr,8,t)==0);break;
+        case 1: assert(inbox.Ingest(held,1,t)==0);break;
+        case 2: assert(inbox.Ingest(held,OriginalHostHumanInbox::kMaxFrame+1,t)==0);break;
+        case 3: assert(inbox.Ingest(badHeader,std::size(badHeader),t)==0);break;
+        case 4: assert(inbox.Ingest(held,std::size(held)-1,t)==0);break;
+        case 5: broken[20]=3;assert(inbox.Ingest(broken,std::size(broken),t)==0);break;
+        case 6: broken[23]=1001;assert(inbox.Ingest(broken,std::size(broken),t)==0);break;
+        case 7: broken[25]=4;assert(inbox.Ingest(broken,std::size(broken),t)==0);break;
+        case 8: broken[28]=251;assert(inbox.Ingest(broken,std::size(broken),t)==0);break;
+        case 9: assert(inbox.Ingest(held,std::size(held),t,t+milliseconds(1))==0);break;
+        }
+        assert(inbox.Epoch()==42);
+        for(uint8_t slot=2;slot<=4;++slot)assert(!inbox.Fresh(slot,out,t));
+        // Replaying accepted rows cannot restore the cleared commands.
+        // The next loop supplies exactly seq+1, not the malformed row's
+        // apparent seq+100, proving invalid rows never advance a watermark.
+        assert(inbox.Ingest(held,std::size(held),t)==0);
+        for(uint8_t slot=2;slot<=4;++slot)assert(!inbox.Fresh(slot,out,t));
+    }
+    const int32_t recovered[]={42,3,2,20,0,0,0,0,0,0,250,
+                                    3,20,0,0,0,0,0,0,250,
+                                    4,20,0,0,0,0,0,0,250};
+    assert(inbox.Ingest(recovered,std::size(recovered),t)==3);
+    assert(inbox.Ingest(idle,std::size(idle),t+milliseconds(10))==0);
+    assert(inbox.Ingest(wrongEpoch,std::size(wrongEpoch),t+milliseconds(20))==0);
+    assert(inbox.Ingest(recovered,std::size(recovered),t+milliseconds(30))==0);
+    std::thread other([&]{assert(inbox.Ingest(nullptr,8,t)==0);});other.join();
+    for(uint8_t slot=2;slot<=4;++slot){
+        assert(inbox.Fresh(slot,out,t+milliseconds(75))&&out.sequence==20&&out.flags==0);
+        assert(!inbox.Fresh(slot,out,t+milliseconds(76)));
+    }
+    std::cout<<"ORIGINAL_HOST_INPUT_MALFORMED_BRIDGE_NEUTRAL_PASS all three slots neutral, atomic validation, no replay/age renewal, valid idle/old epoch/foreign thread preserve eligible state; synthetic only\n";
+}
+
 int main(){
+    TestMalformedBridgeNeutralizes();
     TestElapsedTimeAndBridgeFailure();
     TestReceiveBudget();
     OriginalHostHumanInbox inbox;
@@ -87,7 +147,7 @@ int main(){
     assert(inbox.Ingest(invalidFlag,std::size(invalidFlag))==0);
     assert(inbox.Ingest(invalidLook,std::size(invalidLook))==0);
     assert(inbox.Ingest(stale,std::size(stale))==0);
-    assert(inbox.Fresh(2,out)&&out.sequence==10);
+    assert(!inbox.Fresh(2,out)&&inbox.Epoch()==42);
     assert(inbox.Ingest(second,std::size(second))==2);
     assert(inbox.Fresh(2,out)&&out.sequence==11);
     assert(inbox.Fresh(3,out)&&out.sequence==7&&out.yaw==-9000&&out.flags==2);

@@ -1,3 +1,13 @@
+## Chat Work68 — إبطال أوامر المضيف عند إطار JNI تالف، 2026-12-07
+
+على `8287816e99e6f6ccdc4cf6b8676685e317bf15f5` CI 5/5: TLS47727892651/job146330270887 أكد GUEST_READY_OUTPUT_RETIREMENT_TLS_PASS وORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS وSTORY_READY_ASYNC_PASS؛ Android platform47727892732 وAndroid source47727892663 وpreflight47727892650 وUDP47727892693 ناجحة. لا إعادة يدوية.
+
+فجوة حركة مستقلة في OriginalHostHumanInbox: رد JNI مشوه ضمن حدود الطول أو حقول غير صالحة كان يعيد 0 ويترك أوامر held القديمة حتى مهلة75ms/3polls، خلاف فشل JNI الخارجي. بعد حارس خيط المالك يمر رفض الشكل/المؤشر/الوقت/الصف عبر ClearCommands فقط، يبقى epoch وlastSequence. تحليل كل الصفوف يسبق mutation؛ الاستطلاع الصحيح [epoch,0] وduplicate وolder epoch الصحيح يحافظ على السياسة السابقة دون تجديد العمر. [0,0] يبقى reset صريحاً. لا تغيير في wire أو250ms/75ms/3polls أو source/ticket/READY/COMMIT/actor/AI/save، ولا تطبيق pad فعلي أو عطل هاتف مقاس.
+
+test_room_original_trusted_input_contract.cpp يختبر عشرة حالات رفض على ثلاثة slots، لا إعادة تشغيل sequence المقبول أو رفع watermark من صف أول في إطار تالف، تعافٍ بقيمة أحدث، بقاء سلوك idle/old epoch/duplicate/foreign thread وعدم تجديد الوقت. ORIGINAL_HOST_INPUT_MALFORMED_BRIDGE_NEUTRAL_PASS متوقعة؛ staging يثبت الحارس. لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — منع READY متقاعد عند انتظار الإرسال، 2026-12-07
 
 على `583f1ec78ab4a3bae4b6f10b480e77cc9465572c` CI 5/5: TLS47726818690/job146326903096 أكد GUEST_MOTION_OUTPUT_RETIREMENT_TLS_PASS وGUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS وGUEST_QUEUED_MOTION_EXPIRY_TLS_PASS؛ Android platform47726818667 وAndroid source47726818662 وpreflight47726818777 وUDP47726818629 ناجحة. لا إعادة يدوية.

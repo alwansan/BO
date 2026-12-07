@@ -51,15 +51,19 @@ public:
     // than after JNI returns conservatively includes the bridge delay.
     unsigned Ingest(const int32_t* data,size_t length,Clock::time_point now,
                     Clock::time_point queryStarted)noexcept{
-        if(!onOwner()||!data||length<2||length>kMaxFrame)return 0;
-        if(now<queryStarted){ClearCommands();return 0;}
+        if(!onOwner())return 0;
+        // A malformed bridge reply is not a valid idle poll. Neutralize
+        // previously held commands but keep the accepted epoch/watermarks.
+        const auto invalid=[this]()noexcept->unsigned{ClearCommands();return 0;};
+        if(!data||length<2||length>kMaxFrame)return invalid();
+        if(now<queryStarted)return invalid();
         const int32_t rawEpoch=data[0],count=data[1];
         if(rawEpoch==0&&count==0&&length==2){
             Reset();
             return 0;
         }
         if(rawEpoch<=0||count<0||count>static_cast<int32_t>(kMaxPeers)||
-           length!=2u+static_cast<size_t>(count)*kFieldsPerPeer)return 0;
+           length!=2u+static_cast<size_t>(count)*kFieldsPerPeer)return invalid();
         std::array<TrustedHumanCommand,kMaxPeers> pending{};
         std::array<int32_t,kMaxPeers> budgets{};
         uint8_t prev=1;
@@ -70,7 +74,7 @@ public:
                x< -1000||x>1000||y< -1000||y>1000||
                yaw< -18000||yaw>18000||flags<0||flags>3||
                row[6]<-32768||row[6]>32767||row[7]<-32768||row[7]>32767||
-               row[8]<-1||row[8]>kMaxReceiveBudgetMs)return 0;
+               row[8]<-1||row[8]>kMaxReceiveBudgetMs)return invalid();
             budgets[static_cast<size_t>(i)]=row[8];
             prev=static_cast<uint8_t>(id);
             pending[static_cast<size_t>(i)]={
