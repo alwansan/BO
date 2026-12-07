@@ -51,6 +51,13 @@ public:
     // than after JNI returns conservatively includes the bridge delay.
     unsigned Ingest(const int32_t* data,size_t length,Clock::time_point now,
                     Clock::time_point queryStarted)noexcept{
+        return Ingest(data,length,now,queryStarted,[now]()noexcept{return now;});
+    }
+    // Use the final clock after decoding, without renewing either the
+    // Java receive deadline or the independent 75ms local hold duration.
+    template<class FinalClock>
+    unsigned Ingest(const int32_t* data,size_t length,Clock::time_point now,
+                    Clock::time_point queryStarted,FinalClock&& finalClock)noexcept{
         if(!onOwner())return 0;
         // A malformed bridge reply is not a valid idle poll. Neutralize
         // previously held commands but keep the accepted epoch/watermarks.
@@ -84,6 +91,8 @@ public:
                 static_cast<uint8_t>(flags),static_cast<int16_t>(row[6]),
                 static_cast<int16_t>(row[7])};
         }
+        const auto checkedAt=finalClock();
+        if(checkedAt<now)return invalid();
         if(!owned_){owner_=std::this_thread::get_id();owned_=true;}
         const uint32_t epoch=static_cast<uint32_t>(rawEpoch);
         // Delayed authenticated packets from an older room story must never
@@ -107,7 +116,8 @@ public:
             const int32_t remaining=budgets[static_cast<size_t>(i)];
             // A newer expired observation replaces the prior command with
             // absence, never resurrects it or resets the sequence watermark.
-            if(remaining<0||now-queryStarted>std::chrono::milliseconds(remaining)){
+            if(remaining<0||checkedAt-queryStarted>std::chrono::milliseconds(remaining)||
+               checkedAt-now>kExpiryTime){
                 commands_[cmd.peer]={};lastPoll_[cmd.peer]=0;
                 acceptedAt_[cmd.peer]={};receiveDeadline_[cmd.peer]={};
                 continue;

@@ -1,3 +1,13 @@
+## Chat Work69 — فحص زمن أوامر المضيف بعد فك الإطار، 2026-12-07
+
+على `bdf4161c8f6c82774c19ff7c054b3013ab976727` CI 4/4: preflight47828885490/job146662212957 وUDP47828885628 وparallel47828885603 وAndroid source47828885506 ناجحة. السجل أكد ORIGINAL_RUNNING_READY_FINAL_SOURCE_PASS؛ لا إعادة يدوية.
+
+فجوة حركة مستقلة: OriginalHostHumanInbox يستخدم now قبل detached decode فقط. نضيف FinalClock قبل تعديل epoch/sequence، مع رفض rollback وإبطال الأوامر دون مسح watermark. لكل صف جديد نتحقق من deadline الأصلي (queryStarted + remaining) ومن 75ms المحلية منذ now، ونستهلك sequence المنتهي كما سابقاً دون قبول أمر. acceptedAt=now وreceiveDeadline الأصلي بلا تجديد. production يقرأ steady_clock في الحارس الأخير، fixed-time fixture overload باقٍ. لا تغيير wire/owner/READY/COMMIT/port routing/actor admission أو أي writer جديد؛ لا قياس latency أو قبول هاتف.
+
+fixture ORIGINAL_HOST_INPUT_FINAL_INGRESS_CLOCK_PASS متوقعة: mixed deadlines 5/6 و75/76 بعد receipt، zero budget، rollback مع epoch جديد، expired replay وfresh neutral recovery. staging يثبت ترتيب الفحص والميزانيات. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تثبيت المصدر المحلي عند إرسال READY، 2026-12-07
 
 على `de10471552fc88893fc1e47653fd157fa6956a02` CI 7/7: UDP47827222210 وparallel47827222163 وharness47827222109 وTLS47827222152/job146656550455 وAndroid source47827222059 وAndroid platform47827222829 وpreflight47827222110/job146656550194 ناجحة. السجلات أكدت ORIGINAL_HOST_OBJECTIVE_NATIVE_SOURCE_AGE_PASS وORIGINAL_HOST_OBJECTIVE_NATIVE_JAVA_BUDGET_PASS؛ لا إعادة يدوية.

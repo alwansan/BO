@@ -59,6 +59,67 @@ static void TestReceiveBudget(){
     std::cout<<"ORIGINAL_HOST_INPUT_RECEIVE_BUDGET_NATIVE_PASS per-peer deadline, JNI delay, expired sequence retirement, native cap; synthetic only\n";
 }
 
+// Final time after full detached decode, independently for each human.
+// Same sequence retirement on expired observations, no local age renewal.
+static void TestFinalIngressClock(){
+    using namespace std::chrono;
+    const auto t=steady_clock::time_point{}+seconds(4);
+    for(int elapsed:{5,6,77,78}){
+        OriginalHostHumanInbox inbox;
+        TrustedHumanCommand out{};
+        const int32_t frame[]={42,3,2,10,500,0,0,1,0,0,5,
+                                    3,10,0,500,0,2,0,0,250,
+                                    4,10,0,0,0,0,0,0,-1};
+        const auto before=t+milliseconds(2);
+        const auto after=t+milliseconds(elapsed);
+        unsigned clocks=0;
+        const auto accepted=inbox.Ingest(frame,std::size(frame),before,t,
+            [&](){++clocks;return after;});
+        assert(clocks==1);
+        assert(accepted==((elapsed<=5?1u:0u)+(elapsed<=77?1u:0u)));
+        assert(inbox.Fresh(2,out,after)==(elapsed<=5));
+        assert(inbox.Fresh(3,out,after)==(elapsed<=77));
+        assert(!inbox.Fresh(4,out,after));
+        if(elapsed<=77)assert(!inbox.Fresh(3,out,t+milliseconds(78)));
+        // Expired rows retire their own sequence, not another player's.
+        const int32_t duplicate[]={42,3,2,10,500,0,0,1,0,0,250,
+                                        3,10,0,500,0,2,0,0,250,
+                                        4,10,0,0,0,3,0,0,250};
+        assert(inbox.Ingest(duplicate,std::size(duplicate),after)==0);
+        assert(inbox.Fresh(2,out,after)==(elapsed<=5));
+        assert(inbox.Fresh(3,out,after)==(elapsed<=77));
+        assert(!inbox.Fresh(4,out,after));
+        const int32_t release[]={42,3,2,11,0,0,0,0,0,0,250,
+                                      3,11,0,0,0,0,0,0,250,
+                                      4,11,0,0,0,0,0,0,250};
+        assert(inbox.Ingest(release,std::size(release),after)==3);
+        for(uint8_t slot=2;slot<=4;++slot)
+            assert(inbox.Fresh(slot,out,after)&&out.sequence==11&&out.flags==0);
+    }
+    OriginalHostHumanInbox inbox;
+    TrustedHumanCommand out{};
+    const int32_t held[]={42,1,2,1,500,0,0,1,0,0,250};
+    const int32_t next[]={42,1,2,2,0,0,0,0,0,0,250};
+    const int32_t wrongEpoch[]={43,1,2,100,0,0,0,3,0,0,250};
+    assert(inbox.Ingest(held,std::size(held),t)==1);
+    // A rollback during decode invalidates values but not their replay floor.
+    assert(inbox.Ingest(wrongEpoch,std::size(wrongEpoch),t+milliseconds(2),t,
+        [&](){return t+milliseconds(1);})==0);
+    assert(inbox.Epoch()==42&&!inbox.Fresh(2,out,t+milliseconds(3)));
+    assert(inbox.Ingest(held,std::size(held),t+milliseconds(3))==0);
+    assert(inbox.Ingest(next,std::size(next),t+milliseconds(3))==1);
+    assert(inbox.Fresh(2,out,t+milliseconds(3))&&out.sequence==2&&out.flags==0);
+    for(int delay:{0,1}){
+        OriginalHostHumanInbox zero;
+        const int32_t immediate[]={42,1,2,1,0,0,0,0,0,0,0};
+        assert(zero.Ingest(immediate,std::size(immediate),t,t,
+            [&](){return t+milliseconds(delay);})==(delay==0?1u:0u));
+        assert(zero.Fresh(2,out,t+milliseconds(delay))==(delay==0));
+        assert(!zero.Fresh(2,out,t+milliseconds(1)));
+    }
+    std::cout<<"ORIGINAL_HOST_INPUT_FINAL_INGRESS_CLOCK_PASS per-peer final deadline, 75ms hold unchanged, rollback and zero budget, expired sequence retirement and recovery; synthetic only\n";
+}
+
 // Deterministic malformed bridge replies versus ordinary idle/replay.
 // All three independent accepted commands must be neutralized on invalid
 // framing; no earlier accepted watermark or epoch can be reset by it.
@@ -119,6 +180,7 @@ static void TestMalformedBridgeNeutralizes(){
 }
 
 int main(){
+    TestFinalIngressClock();
     TestMalformedBridgeNeutralizes();
     TestElapsedTimeAndBridgeFailure();
     TestReceiveBudget();

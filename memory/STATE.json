@@ -1,4 +1,24 @@
 {
+  "work69ChatHostInputFinalIngressClock": {
+    "date": "2026-12-07",
+    "base": "bdf4161c8f6c82774c19ff7c054b3013ab976727",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47828885490,
+      "preflightJob": 146662212957,
+      "udp": 47828885628,
+      "parallel": 47828885603,
+      "androidSource": 47828885506,
+      "markers": [
+        "ORIGINAL_RUNNING_READY_FINAL_SOURCE_PASS"
+      ]
+    },
+    "change": "Host human input bridge reads final monotonic time after detached decode, before epoch or sequence mutation. Rollback invalidates current commands preserving replay floor. Evaluate each new command's original Java receive deadline and existing native 75ms hold at final time; expired rows retain intentional sequence retirement. Do not renew acceptedAt or deadline, wire/owner/port route/actor admission unchanged.",
+    "test": "ORIGINAL_HOST_INPUT_FINAL_INGRESS_CLOCK_PASS expected; mixed deadlines 5/6 and 75/76 after initial receipt, zero budget, rollback with attempted epoch change, expired replay and fresh neutral recovery, no hold renewal. Source checks order. Not run locally.",
+    "next": "Verify CI marker, then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatReadyFinalNativeSource": {
     "date": "2026-12-07",
     "base": "de10471552fc88893fc1e47653fd157fa6956a02",
