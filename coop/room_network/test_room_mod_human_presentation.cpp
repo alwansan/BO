@@ -114,7 +114,56 @@ static void TestPeerLocalVisualMotionBreak(){
   }
   std::cout<<"MOD_HUMAN_PEER_LOCAL_MOTION_CONTINUITY_PASS each peer break snaps only its geometry; other transitions and full reset remain independent; synthetic only\n";
 }
+static void TestVisualHeading(){
+  using namespace blackcoop;
+  ModHumanPresentation p{};
+  p.originalEpisode=1;p.level=2;p.epoch=3;p.revision=4;p.tokenLo=5;
+  p.participants=7;p.self=1;p.tick=7;p.count=2;
+  p.bodies[0]={2,100,200,300,0,4};
+  p.bodies[1]={3,400,500,600,0,4};
+  for(int sign:{-1,1}){
+    auto live=p;++live.tick;
+    live.bodies[0].yaw=9000*sign;
+    assert(ModHumanHeadingStillCurrent(p,live,2));
+    live.bodies[0].yaw+=sign;
+    assert(!ModHumanHeadingStillCurrent(p,live,2)&&
+           ModHumanHeadingStillCurrent(p,live,3));
+    ModHumanVisualMotion motion;
+    motion.Render(p,0x10000,1,1000);
+    live.bodies[0].x+=100;live.bodies[1].yaw=1000*sign;
+    auto draw=motion.Render(live,0x10000,2,1100);
+    assert(draw.bodies[0].yaw==live.bodies[0].yaw&&draw.bodies[0].x==100&&
+           draw.bodies[1].yaw==0);
+    draw=motion.Render(live,0x10000,3,1150);
+    assert(draw.bodies[0].yaw==live.bodies[0].yaw&&draw.bodies[0].x==150&&
+           draw.bodies[1].yaw==500*sign);
+  }
+  int32_t turn=123;
+  assert(ModHumanShortHeadingDelta(18000,-18000,turn)&&turn==0);
+  assert(ModHumanShortHeadingDelta(17900,-17900,turn)&&turn==200);
+  assert(ModHumanShortHeadingDelta(-17900,17900,turn)&&turn==-200);
+  assert(!ModHumanShortHeadingDelta(INT32_MIN,INT32_MAX,turn));
+  auto live=p;++live.tick;live.bodies[0].yaw=18000;
+  assert(!ModHumanHeadingStillCurrent(p,live,2));
+  live.bodies[0].yaw=0;live.bodies[0].flags=0;
+  assert(!ModHumanHeadingStillCurrent(p,live,2));
+  live=p;--live.tick;
+  assert(!ModHumanHeadingStillCurrent(p,live,2));
+  live=p;++live.epoch;
+  assert(!ModHumanHeadingStillCurrent(p,live,2));
+  assert(!ModHumanHeadingStillCurrent(p,p,4));
+  // A bounded turn is still smoothed, including the inclusive threshold.
+  ModHumanVisualMotion motion;
+  motion.Render(p,0x10000,1,1000);
+  live=p;++live.tick;live.bodies[0].yaw=9000;
+  auto draw=motion.Render(live,0x10000,2,1100);
+  assert(draw.bodies[0].yaw==0&&ModHumanHeadingStillCurrent(draw,live,2));
+  draw=motion.Render(live,0x10000,3,1150);
+  assert(draw.bodies[0].yaw==4500);
+  std::cout<<"MOD_HUMAN_HEADING_DISCONTINUITY_PASS shortest arc, inclusive 90 degree cap, independent position and peer continuity; synthetic only\n";
+}
 int main() {
+  TestVisualHeading();
   TestVisualMotion();
   TestPeerLocalVisualMotionBreak();
   using namespace blackcoop;

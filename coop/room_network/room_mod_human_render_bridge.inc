@@ -72,7 +72,8 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
       // against the latest qualified position, not only the raw endpoint.
       if (!ModHumanHasRecentOriginalPose(livePacket, peer) ||
           !ModHumanPadTintStillCurrent(packet, livePacket, peer) ||
-          !ModHumanPositionStillCurrent(rendered,livePacket,peer)){
+          !ModHumanPositionStillCurrent(rendered,livePacket,peer) ||
+          !ModHumanHeadingStillCurrent(rendered,livePacket,peer)){
         motion.BreakPeer(peer); // do not interrupt independently valid peers
         return ModHumanDrawScope::SkipPeer;
       }

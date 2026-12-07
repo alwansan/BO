@@ -184,6 +184,33 @@ inline bool ModHumanPositionStillCurrent(const ModHumanPresentation& rendered,
         }
   return false;
 }
+// A quarter turn is the largest visual heading lag we allow. This
+// conservative presentation budget is not a physical turn-rate limit.
+// +/-180 degrees represent the same direction.
+inline constexpr int32_t kModHumanMaxBlendHeading=9000;
+inline bool ModHumanShortHeadingDelta(int32_t from,int32_t to,int32_t& delta) noexcept {
+  if(from< -18000||from>18000||to< -18000||to>18000)return false;
+  int32_t turn=to-from;
+  if(turn>18000)turn-=36000;
+  if(turn< -18000)turn+=36000;
+  delta=turn;return true;
+}
+inline bool ModHumanHeadingStillCurrent(const ModHumanPresentation& rendered,
+                                       const ModHumanPresentation& live,
+                                       uint32_t peer) noexcept {
+  if(!SameModHumanTicket(rendered,live)||live.tick<rendered.tick||
+     !ModHumanHasRecentOriginalPose(rendered,peer)||
+     !ModHumanHasRecentOriginalPose(live,peer))return false;
+  for(size_t i=0;i<rendered.count&&i<rendered.bodies.size();++i)
+    if(rendered.bodies[i].peer==peer)
+      for(size_t j=0;j<live.count&&j<live.bodies.size();++j)
+        if(live.bodies[j].peer==peer){
+          int32_t turn=0;
+          return ModHumanShortHeadingDelta(rendered.bodies[i].yaw,live.bodies[j].yaw,turn)&&
+                 turn>=-kModHumanMaxBlendHeading&&turn<=kModHumanMaxBlendHeading;
+        }
+  return false;
+}
 // A render-only transition between already qualified canonical samples.
 // Never extrapolate or use an old packet to renew source authority. The
 // caller must keep the UNMODIFIED packet for all final scope checks.
@@ -222,12 +249,16 @@ class ModHumanVisualMotion final {
       d.x=Blend(a.x,b.x,step,duration_);
       d.y=Blend(a.y,b.y,step,duration_);
       d.z=Blend(a.z,b.z,step,duration_);
-      int32_t turn=b.yaw-a.yaw;
-      if(turn>18000)turn-=36000;
-      if(turn< -18000)turn+=36000;
-      d.yaw=Blend(a.yaw,a.yaw+turn,step,duration_);
-      if(d.yaw>18000)d.yaw-=36000;
-      if(d.yaw< -18000)d.yaw+=36000;
+      // Position and heading have separate discontinuity budgets. Keep
+      // ordinary position interpolation, but snap a sharp turn rather
+      // than interpolate through a substantially obsolete direction.
+      int32_t turn=0;
+      if(ModHumanShortHeadingDelta(a.yaw,b.yaw,turn)&&
+         turn>=-kModHumanMaxBlendHeading&&turn<=kModHumanMaxBlendHeading){
+        d.yaw=Blend(a.yaw,a.yaw+turn,step,duration_);
+        if(d.yaw>18000)d.yaw-=36000;
+        if(d.yaw< -18000)d.yaw+=36000;
+      }
     }
     return out; // only geometry differs; exact current identity, flags, names
   }

@@ -855,6 +855,38 @@ int main() {
     assert(draws==bodyBefore+2&&nameDraws==labelBefore+1&&!pending);
     std::cout<<"MOD_HUMAN_LIVE_POSITION_SCOPE_PASS 200/201cm during body upload, independent peers and labels, obsolete label rejected during its own upload, recovery; synthetic only\n";
   }
+  // Heading can change during the body allocation with no translation.
+  // Check the actual staged bridge and both unaffected named peers.
+  {
+    static int turnDuringAllocation=0;
+    for(int turn:{9000,9001,-9001}){
+      values={3,3,2,0,4,-1,0,-125,15,2,9,3,-1,1,2,-3,
+              1,-30,-185,50,0,4,3,0,-185,50,0,4,4,30,-185,50,0,4};
+      length=133;values[4]=turn+10000;
+      values[34]=1;values[35]='A';
+      values[67]=2;values[68]=0xd8;values[69]=0xb9;
+      values[100]=1;values[101]='C';
+      assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
+      const auto bodyBefore=draws,allocBefore=allocations,freeBefore=frees;
+      const auto labelBefore=nameDraws,requestBefore=requests;
+      requestedPeers=0;turnDuringAllocation=turn;
+      afterAllocation=[]{
+        if(values[20]==0){++values[10];values[20]=turnDuringAllocation;}
+      };
+      drawNamed();afterAllocation=nullptr;
+      const unsigned count=turn==9000?3u:2u;
+      const unsigned mask=turn==9000?13u:12u;
+      assert(draws==bodyBefore+count&&allocations==allocBefore+3&&
+             frees==freeBefore+3&&nameDraws==labelBefore+count&&
+             requests==requestBefore+count&&requestedPeers==mask&&!pending);
+      // New camera/frame with the current heading recovers all three.
+      assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
+      requestedPeers=0;drawNamed();
+      assert(draws==bodyBefore+count+3&&nameDraws==labelBefore+count+3&&
+             requests==requestBefore+count+3&&requestedPeers==13u&&!pending);
+    }
+    std::cout<<"MOD_HUMAN_LIVE_HEADING_SCOPE_PASS late sharp turn skips only one body and its label, next frame recovers; synthetic only\n";
+  }
   // Restore the single-peer fixture for the uncertain name-fence test.
   values=singleValues;length=55;
   assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));

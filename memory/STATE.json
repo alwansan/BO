@@ -1,4 +1,28 @@
 {
+  "work69ChatModHumanHeadingScope": {
+    "date": "2026-12-07",
+    "base": "c603423ed69f8d4b3132834d7ff135d34f726873",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "preflight": 47790258331,
+      "preflightJob": 146530458711,
+      "parallel": 47790258351,
+      "androidSource": 47790258390,
+      "engineHarness": 47790258464,
+      "udp": 47790258304,
+      "markers": [
+        "MOD_HUMAN_JNI_SCENE_CLOCK_PASS",
+        "MOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS",
+        "MOD_HUMAN_RENDER_LOCK_CLOCK_PASS",
+        "MOD_HUMAN_LIVE_POSITION_SCOPE_PASS"
+      ]
+    },
+    "change": "Visual-only heading continuity uses shortest wrapped angle and an inclusive 90 degree cap. Large turns snap heading independently of position interpolation; final per-peer body submission rejects heading drift beyond cap and breaks only that track. Billboard name remains guarded by body completion/position/label identity, not heading. No engine actor or authority changes.",
+    "test": "MOD_HUMAN_HEADING_DISCONTINUITY_PASS and MOD_HUMAN_LIVE_HEADING_SCOPE_PASS expected; pure and actual staged render bridge fixtures, not run locally.",
+    "next": "Verify ordinary CI and both markers then independent gameplay gap; no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatModHumanJniSceneClock": {
     "date": "2026-12-07",
     "base": "17a54f45dc9784afe02b8de1cdeea3ac9f85dcfa",

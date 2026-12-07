@@ -1,3 +1,13 @@
+## Chat Work69 — منع اتجاه اللاعب المرئي المتقادم عند الانعطاف الحاد، 2026-12-07
+
+على `c603423ed69f8d4b3132834d7ff135d34f726873` CI 5/5: preflight47790258331/job146530458711 أكد MOD_HUMAN_JNI_SCENE_CLOCK_PASS وMOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS وMOD_HUMAN_RENDER_LOCK_CLOCK_PASS وMOD_HUMAN_LIVE_POSITION_SCOPE_PASS؛ parallel47790258351 وAndroid source47790258390 وEngine Harness47790258464 وUDP47790258304 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة: per-peer final scope يحد انزياح الموضع ولا يحد انحراف heading بعد وصول pose أحدث أثناء upload؛ interpolation قد تعرض اتجاهًا بعيدًا عن الحالي. نضيف shortest wrapped delta وحد90 درجة (قرار عرض محافظ غير مقاس على الهاتف). عند فرق أكبر، snap للـheading فقط وتبقى interpolation الموضع إن كانت صالحة؛ عند تغير حاد بعد تجهيز geometry، SkipPeer وBreakPeer الخاصان به دون باقي الأجسام. الاسم billboard لا يعتمد على heading؛ تبقى حراس الموضع/الاسم والتذكرة كما كانت، ولا اسم لجسم لم يكتمل. لا تغيير wire/Java/TTL/READY/COMMIT/AI/save/actor/fence أو ادعاء حركة أصلية. لا ضمان إلغاء draw بعد حارسها الأخير.
+
+fixture pure: +/−90 inclusive، ±90.01، ±180 seam، invalid/scope/peer، snap اتجاه مستقل مع استمرار موضع/اتجاه الآخرين؛ actual staged bridge: late turn عند upload، 3 peers بأسماء، 90/90.01/-90.01، تحرير lease والعودة بالإطار التالي. MOD_HUMAN_HEADING_DISCONTINUITY_PASS وMOD_HUMAN_LIVE_HEADING_SCOPE_PASS متوقعتان؛ لم يشغلا محلياً. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — توقيت قراءة المشهد أثناء JNI لعرض اللاعبين، 2026-12-07
 
 على `17a54f45dc9784afe02b8de1cdeea3ac9f85dcfa` CI 4/4: preflight47788248909/job146523743956 أكد ORIGINAL_GUEST_OBJECTIVE_COMPLETION_SCOPE_PASS وORIGINAL_GUEST_OBJECTIVE_NATURAL_CONVERGENCE_PASS وORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS؛ parallel47788249134 وAndroid source47788249081 وUDP47788248918 ناجحة. لا إعادة يدوية.
