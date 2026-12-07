@@ -288,17 +288,24 @@ def self_test():
         assert full_pass(*parse_result(output(x))) and fragment_categories_agree(q)==(a==b)
     transition_combinations=0
     transition_accepted=0
+    transition_rejected=0
     for before,after,new_before,old_after in product(range(1,5),repeat=4):
         x=deepcopy(good);q=x["outputQueries"]
         q["uniformActiveLocationCategory"]=before;q["relinkedUniformActiveLocationCategory"]=after
         q["tintNextBeforeRelinkLocationCategory"]=new_before;q["tintAfterRelinkLocationCategory"]=old_after
         should_pass=before in (2,3,4) and after in (2,3,4) and new_before==1 and old_after==1
-        assert full_pass(*parse_result(output(x)))==should_pass
+        assert full_pass(x,-1)==should_pass
+        try:parsed,code=parse_result(output(x))
+        except w.Blocked as e:
+            assert not should_pass and str(e)=="interface_query_shape_or_phase"
+            transition_rejected+=1
+        else:
+            assert should_pass and full_pass(parsed,code)
         assert extra_absent(q,0)==(new_before==1) and extra_absent(q,1)==(old_after==1)
         assert uniform_name_transition(q)==should_pass
         assert fragment_categories_agree(q) is True
         transition_combinations+=1;transition_accepted+=int(should_pass)
-    assert (transition_combinations,transition_accepted)==(256,9)
+    assert (transition_combinations,transition_accepted,transition_rejected)==(256,9,247)
     early={k:0 for k in QUERY_FIELDS};explicit_only={**good["outputQueries"],**{k:0 for k in QUERY_FIELDS[12:24]+QUERY_FIELDS[26:28]}}
     assert query_diagnostic_consistent(early,13,{"failedCheck":1},{})
     assert not query_diagnostic_consistent(early,15,{"failedCheck":1},{})
@@ -368,7 +375,7 @@ def self_test():
     assert selected_x86_64("    primaryCpuAbi=x86_64\n    secondaryCpuAbi=null\n")
     for bad in ("","primaryCpuAbi=arm64-v8a\n","primaryCpuAbi=x86_64\nprimaryCpuAbi=x86_64\n","primaryCpuAbi=x86_64\nprimaryCpuAbi=arm64-v8a\n"):
         assert not selected_x86_64(bad);rejected+=1
-    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"queryCategoryCombinationsChecked":observed,"validControlCombinations":accepted,"fragmentExactWithOtherCaseFixed":fragment_exact,"batch114SourcePinned":True,"onlyUniformIdentifierDiffers":True,"sameProgramRelinkAndIndependentPixelsRequired":True,"nameTransitionCombinationsChecked":transition_combinations,"validUniformTransitionCombinations":transition_accepted,"fragmentCategoryAgreementSeparateFromExactLocation":True,"partialNotPromoted":True}))
+    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"queryCategoryCombinationsChecked":observed,"validControlCombinations":accepted,"fragmentExactWithOtherCaseFixed":fragment_exact,"batch114SourcePinned":True,"onlyUniformIdentifierDiffers":True,"sameProgramRelinkAndIndependentPixelsRequired":True,"nameTransitionCombinationsChecked":transition_combinations,"validUniformTransitionCombinations":transition_accepted,"invalidUniformTransitionReportsRejected":transition_rejected,"fragmentCategoryAgreementSeparateFromExactLocation":True,"partialNotPromoted":True}))
 
 def build_apk(sdk,root):
     root.mkdir()
