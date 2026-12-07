@@ -69,8 +69,54 @@ static void TestVisualMotion(){
   assert(draw.bodies[0].x==400);
   std::cout<<"MOD_HUMAN_BOUNDED_VISUAL_MOTION_PASS three independent peers, bounded positions and shortest heading, no extrapolation or authority renewal; synthetic only\n";
 }
+static void TestPeerLocalVisualMotionBreak(){
+  using namespace blackcoop;
+  ModHumanPresentation p{};
+  p.originalEpisode=1;p.level=2;p.epoch=3;p.revision=4;p.tokenLo=5;
+  p.participants=15;p.self=1;p.tick=7;p.count=3;
+  for(size_t i=0;i<p.count;++i)
+    p.bodies[i]={static_cast<uint32_t>(i+2),static_cast<int32_t>(100+300*i),0,0,0,4};
+  // Exercise each possible rejected peer, preserving both other tracks.
+  for(size_t lost=0;lost<p.count;++lost){
+    ModHumanVisualMotion motion;
+    const auto base=motion.Render(p,0x10000,1,1000);
+    auto next=p;++next.tick;
+    for(auto& b:next.bodies)b.x+=100;
+    auto draw=motion.Render(next,0x10000,2,1100);
+    for(size_t i=0;i<p.count;++i)assert(draw.bodies[i].x==base.bodies[i].x);
+    motion.BreakPeer(0);motion.BreakPeer(5); // invalid IDs are inert
+    motion.BreakPeer(p.bodies[lost].peer);
+    motion.BreakPeer(p.bodies[lost].peer); // repeated rejection is idempotent
+    draw=motion.Render(next,0x10000,3,1150);
+    for(size_t i=0;i<p.count;++i)
+      assert(draw.bodies[i].x==p.bodies[i].x+(i==lost?100:50));
+    auto newer=next;++newer.tick;
+    for(auto& b:newer.bodies)b.x+=100;
+    draw=motion.Render(newer,0x10000,4,1200);
+    for(size_t i=0;i<p.count;++i)
+      assert(draw.bodies[i].x==p.bodies[i].x+(i==lost?200:100));
+    draw=motion.Render(newer,0x10000,5,1250);
+    for(size_t i=0;i<p.count;++i){
+      assert(draw.bodies[i].x==p.bodies[i].x+(i==lost?200:150));
+      assert(draw.bodies[i].flags==newer.bodies[i].flags);
+    }
+    auto recovered=newer;++recovered.tick;
+    for(auto& b:recovered.bodies)b.x+=50;
+    draw=motion.Render(recovered,0x10000,6,1300);
+    for(size_t i=0;i<p.count;++i)assert(draw.bodies[i].x==newer.bodies[i].x);
+    draw=motion.Render(recovered,0x10000,7,1350);
+    for(size_t i=0;i<p.count;++i)assert(draw.bodies[i].x==newer.bodies[i].x+25);
+    motion.Reset(); // common failure still breaks EVERY track
+    ++recovered.tick;
+    for(auto& b:recovered.bodies)b.x+=25;
+    draw=motion.Render(recovered,0x10000,8,1360);
+    for(size_t i=0;i<p.count;++i)assert(draw.bodies[i].x==recovered.bodies[i].x);
+  }
+  std::cout<<"MOD_HUMAN_PEER_LOCAL_MOTION_CONTINUITY_PASS each peer break snaps only its geometry; other transitions and full reset remain independent; synthetic only\n";
+}
 int main() {
   TestVisualMotion();
+  TestPeerLocalVisualMotionBreak();
   using namespace blackcoop;
   std::array<int32_t, 34> f{
       2,   90,  2,      0,          1, -1,  0x12345678, -2,  15,    1, 7, 3,

@@ -166,7 +166,7 @@ class ModHumanVisualMotion final {
   static constexpr uint64_t kMaxGapMs=150,kMaxBlendMs=100;
   static constexpr int64_t kMaxBlendDistanceCm=200;
   ModHumanPresentation from_{},target_{};
-  uint32_t world_=0;
+  uint32_t world_=0,brokenPeers_=0;
   uint64_t serial_=0,frameAt_=0,observedAt_=0,duration_=0;
   static bool SameGeometry(const ModHumanPresentation& a,
                            const ModHumanPresentation& b) noexcept {
@@ -188,7 +188,9 @@ class ModHumanVisualMotion final {
     const uint64_t step=now-observedAt_;
     for(size_t i=0;i<p.count&&i<p.bodies.size();++i){
       const auto& a=from_.bodies[i];const auto& b=p.bodies[i];
-      if(a.peer!=b.peer||!(a.flags&kModHumanRecentOriginalPose)||
+      if(a.peer!=b.peer||b.peer<1||b.peer>4||
+         (brokenPeers_&(1u<<(b.peer-1)))||
+         !(a.flags&kModHumanRecentOriginalPose)||
          !(b.flags&kModHumanRecentOriginalPose))continue;
       const int64_t dx=int64_t(b.x)-a.x,dy=int64_t(b.y)-a.y,dz=int64_t(b.z)-a.z;
       if(dx*dx+dy*dy+dz*dz>kMaxBlendDistanceCm*kMaxBlendDistanceCm)continue;
@@ -207,6 +209,11 @@ class ModHumanVisualMotion final {
   }
 public:
   void Reset() noexcept { *this=ModHumanVisualMotion{}; }
+  // A rejected draw breaks only that peer's visual continuity. Never
+  // interpolate that peer from geometry which was not actually shown.
+  void BreakPeer(uint32_t peer) noexcept {
+    if(peer>=1&&peer<=4)brokenPeers_|=1u<<(peer-1);
+  }
   ModHumanPresentation Render(const ModHumanPresentation& p,uint32_t world,
                               uint64_t serial,uint64_t now) noexcept {
     const bool continuous=world&&world==world_&&serial_&&serial>serial_&&
@@ -218,12 +225,21 @@ public:
     if(next){
       // Retarget from the current displayed pose, not an unshown endpoint.
       from_=Sample(target_,now);
+      // First new qualified packet after a peer-local break snaps for
+      // that peer; other peers retain their in-flight displayed poses.
+      for(size_t i=0;i<from_.count&&i<from_.bodies.size();++i){
+        auto& body=from_.bodies[i];
+        if(body.peer>=1&&body.peer<=4&&(brokenPeers_&(1u<<(body.peer-1))))
+          body.flags&=~kModHumanRecentOriginalPose;
+      }
+      brokenPeers_=0;
       const auto gap=now-observedAt_;
       duration_=gap<kMaxBlendMs?gap:kMaxBlendMs;
       observedAt_=now;
       target_=p;
     }else if(!same){
       from_=target_=p;
+      brokenPeers_=0;
       observedAt_=now;
       duration_=0;
     }

@@ -68,7 +68,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
       // may a retired pose or obsolete tint skip just its own marker.
       if (!ModHumanHasRecentOriginalPose(livePacket, peer) ||
           !ModHumanPadTintStillCurrent(packet, livePacket, peer)){
-        motion.Reset(); // no continuation across an observed source loss
+        motion.BreakPeer(peer); // do not interrupt independently valid peers
         return ModHumanDrawScope::SkipPeer;
       }
       return ModHumanDrawScope::Current;

@@ -1,3 +1,13 @@
+## Chat Work69 — استمرار الانتقال البصري لكل لاعب باستقلال، 2026-12-07
+
+على `ef7076918447f84eeaebab07a141384bd09e6e95` CI 7/7: TLS47740103762/job146369103827 أكد ORIGINAL_HOST_NPC_CAPTURED_TICKET_TLS_PASS وORIGINAL_NPC_WORLD_REAL_TLS_PASS؛ UDP47740103704 وparallel47740103960 وharness47740103676 وAndroid source47740103667 وpreflight47740103740 وAndroid platform47740103755 ناجحة. لا إعادة يدوية.
+
+فجوة عرض وظيفية مستقلة: SkipPeer بسبب فقد pose حديث أو تغير tint في DrawOriginalModHumans يمسح ModHumanVisualMotion لكل الأجسام؛ اللاعبان المستمران يقفزان إلى endpoint دون حاجة. BreakPeer يضع bit للـpeer المتأثر فقط؛ Sample يتجاوز interpolation له، وأول tick جديد مؤهل يبقى snap لهذا اللاعب دون الآخرين، ثم يستعيد انتقالاته. عند رفض نطاق عام/كاميرا/تذكرة أو فشل batch يبقى Reset كاملاً. لا تغيير 150/100ms أو200cm أو wire أو اسم/flags/TTL/READY/COMMIT أو actor/AI/save. السياسة تحفظ صلاحية المصدر ولا تثبت سلاسة الهاتف؛ أول ظهور بعد الانقطاع snap محافظ.
+
+fixture pure لكل خانة من3: رفض مكرر/IDs خارج المجال، tick مكرر ومنتقل وتعافٍ وتصفير عام، تطابق flags. MOD_HUMAN_PEER_LOCAL_MOTION_CONTINUITY_PASS متوقعة؛ staging يثبت BreakPeer عند رفض peer وReset العام. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — تثبيت تذكرة NPC قبل مسح المجموعة الأصلية، 2026-12-07
 
 على `b34af85175a924af60bef0b4f9f6dbd01959ef59` CI 7/7: TLS47737896041/job146362131539 أكد ORIGINAL_HOST_OBJECTIVE_CAPTURED_TICKET_TLS_PASS وOBJECTIVE_SESSION_REAL_TLS_PASS؛ UDP47737896015 وharness47737896082 وAndroid source47737895969 وparallel47737896000 وAndroid platform47737896002 وpreflight47737895975 ناجحة. لا إعادة يدوية.
