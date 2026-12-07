@@ -368,8 +368,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             # A source-unavailable NPC candidate must not become a complete
             # snapshot with that slot silently omitted. This is source-only.
             npc_source=(root/'src/coop/room_original_host_npc_source_witness.hpp').read_text(encoding='utf-8')
-            self.assertIn('static thread_local OriginalHostNpcPublishCadence cadence;',npc_source)
-            self.assertLess(npc_source.index('cadence.Take(originalSceneVerified,episode,signedHostEpoch,now)'),
+            self.assertIn('auto& cadence=OriginalHostNpcCadence();',npc_source)
+            self.assertLess(npc_source.index('cadence.Take(originalSceneVerified,episode,world,level,stage,signedHostEpoch,now)'),
                             npc_source.index('OriginalBotSlotRead(poolAddr,root)'))
             self.assertLess(npc_source.index('env->CallObjectMethod(activity,capture,'), 
                             npc_source.index('OriginalBotSlotRead(poolAddr,root)'))
@@ -395,6 +395,21 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(npc_source.index('OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead)'),
                             npc_source.index('env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),'))
             npc_membership=(root/'src/coop/room_original_eye_contract.hpp').read_text(encoding='utf-8')
+            self.assertIn('static thread_local OriginalHostNpcPublishCadence cadence;',npc_membership)
+            self.assertIn('elapsed<200u&&(!hitAt_||elapsed<100u)',npc_membership)
+            self.assertIn('hitAt_=observedAt;',npc_membership)
+            self.assertIn('now-hitAt_>200u',npc_membership)
+            hit_after=post_frame.split('inline void ObserveOriginalNpcHitAfter(',1)[1].split('inline void FlushOriginalNpcHit(',1)[0]
+            self.assertLess(hit_after.index('!IsOriginalLocalNpcHealthDecrease(observed.before,after))return;'),
+                            hit_after.index('PendingOriginalNpcHit()={scope,observed.boundaries,'))
+            flush_hit=post_frame.split('inline void FlushOriginalNpcHit(',1)[1].split('struct OriginalPropDamageObservation',1)[0]
+            self.assertLess(flush_hit.index('observed.scope!=postScope'),
+                            flush_hit.index('OriginalHostNpcCadence().NoteNpcHit('))
+            self.assertLess(flush_hit.index('OriginalObservedBoundaryFaults(observed.boundaries,ObserveOriginalBoundarySnapshot())'),
+                            flush_hit.index('OriginalHostNpcCadence().NoteNpcHit('))
+            self.assertIn('postScope.level,postScope.stage,observed.observedAt);',flush_hit)
+            self.assertLess(flush_hit.index('OriginalHostNpcCadence().NoteNpcHit('),
+                            flush_hit.index('if(reportedEpisode!=postScope.episode)'))
             self.assertIn('if(!read(poolAddr,currentRoot)||currentRoot!=root)return false;',npc_membership)
             self.assertIn('return sceneCurrent()&&membershipCurrent()&&sceneCurrent();',npc_membership)
             self.assertIn('scene.world!=world||scene.level!=static_cast<uint32_t>(level)',npc_source)

@@ -16,6 +16,7 @@
 #include "coop/room_original_guest_launch_match_witness.hpp"
 #include "coop/room_original_bot_pool_witness.hpp"
 #include "coop/room_original_objective_source.hpp"
+#include "coop/room_original_eye_contract.hpp"
 #include "coop/room_mod_human_presentation_witness.hpp"
 #include "coop/room_world_tick.hpp"
 #include "kernel/kernel.h"
@@ -146,6 +147,7 @@ inline OriginalNpcHitObservation ObserveOriginalNpcHitBefore(
 struct OriginalNpcHitPending {
  OriginalFrameSceneScope scope{};
  OriginalBoundarySnapshot boundaries{};
+ uint64_t observedAt=0;
 };
 inline OriginalNpcHitPending& PendingOriginalNpcHit() noexcept {
  static thread_local OriginalNpcHitPending pending;
@@ -164,9 +166,10 @@ inline void ObserveOriginalNpcHitAfter(const OriginalNpcHitObservation& observed
     !OriginalModHumanSceneCurrent(observed.scene,SDL_GetTicks())||
     OriginalObservedBoundaryFaults(observed.boundaries,ObserveOriginalBoundarySnapshot())||
     !IsOriginalLocalNpcHealthDecrease(observed.before,after))return;
- // Retain only the observed scene and boundary stamp. No victim identity
- // or damage amount crosses JNI; a local pool slot is not a network key.
- PendingOriginalNpcHit()={scope,observed.boundaries};
+ // Retain only the observed scene, boundary stamp and local time. No
+ // victim identity or damage amount crosses JNI; a local pool slot is
+ // not a network key.
+ PendingOriginalNpcHit()={scope,observed.boundaries,static_cast<uint64_t>(SDL_GetTicks())};
 }
 inline void FlushOriginalNpcHit(const OriginalFrameSceneScope& postScope) noexcept {
  auto& pending=PendingOriginalNpcHit();
@@ -174,6 +177,11 @@ inline void FlushOriginalNpcHit(const OriginalFrameSceneScope& postScope) noexce
  pending={};
  if(!postScope.Exact()||observed.scope!=postScope||
     OriginalObservedBoundaryFaults(observed.boundaries,ObserveOriginalBoundarySnapshot()))return;
+ // A one-shot scheduling hint, only after the same original post-frame
+ // scene and observed boundary check. The periodic publisher must still
+ // capture the current exact HOST ticket and complete NPC pool itself.
+ OriginalHostNpcCadence().NoteNpcHit(postScope.episode,postScope.world,
+     postScope.level,postScope.stage,observed.observedAt);
  static thread_local uint32_t reportedEpisode=0;
  if(reportedEpisode!=postScope.episode){
   reportedEpisode=postScope.episode;

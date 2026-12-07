@@ -159,22 +159,67 @@ int main(){
     assert(!blackcoop::RotateOriginalSoldierHorizontalBasis(1,0,18001,0,x,z));
     blackcoop::OriginalHostNpcPublishCadence npcCadence;
     // PREPARE / connected players alone must not consume a scan attempt.
-    assert(!npcCadence.Take(true,90,0,1000));
-    assert(!npcCadence.Take(false,90,7,1000));
-    assert(!npcCadence.Take(true,0,7,1000));
-    assert(!npcCadence.Take(true,90,7,0));
-    assert(npcCadence.Take(true,90,7,1001));
-    assert(!npcCadence.Take(true,90,7,1200)); // 199 ms
-    assert(npcCadence.Take(true,90,7,1201)); // 200 ms
-    assert(!npcCadence.Take(false,90,7,1202));
-    assert(!npcCadence.Take(true,90,0,1203));
-    assert(!npcCadence.Take(true,90,7,1204)); // no reset after transient loss
-    assert(!npcCadence.Take(true,90,7,1200)); // clock rollback
-    assert(npcCadence.Take(true,91,7,1205)); // new original episode
-    assert(!npcCadence.Take(true,91,7,1206));
-    assert(npcCadence.Take(true,91,8,1207)); // new signed stage epoch
-    assert(!npcCadence.Take(true,91,8,1406));
-    assert(npcCadence.Take(true,91,8,1407));
+    assert(!npcCadence.Take(true,90,0x10000u,2,0,0,1000));
+    assert(!npcCadence.Take(false,90,0x10000u,2,0,7,1000));
+    assert(!npcCadence.Take(true,0,0x10000u,2,0,7,1000));
+    assert(!npcCadence.Take(true,90,0x10000u,2,0,7,0));
+    assert(npcCadence.Take(true,90,0x10000u,2,0,7,1001));
+    assert(!npcCadence.Take(true,90,0x10000u,2,0,7,1200)); // 199 ms
+    assert(npcCadence.Take(true,90,0x10000u,2,0,7,1201)); // 200 ms
+    assert(!npcCadence.Take(false,90,0x10000u,2,0,7,1202));
+    assert(!npcCadence.Take(true,90,0x10000u,2,0,0,1203));
+    assert(!npcCadence.Take(true,90,0x10000u,2,0,7,1204)); // no reset after transient loss
+    assert(!npcCadence.Take(true,90,0x10000u,2,0,7,1200)); // clock rollback
+    assert(npcCadence.Take(true,91,0x10000u,2,0,7,1205)); // new original episode
+    assert(!npcCadence.Take(true,91,0x10000u,2,0,7,1206));
+    assert(npcCadence.Take(true,91,0x10000u,2,0,8,1207)); // new signed stage epoch
+    assert(!npcCadence.Take(true,91,0x10000u,2,0,8,1406));
+    assert(npcCadence.Take(true,91,0x10000u,2,0,8,1407));
     std::cout<<"ORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS first eligible read, per-scope 200ms budget, no pre-COMMIT or transient reset; synthetic clock only\n";
+    // A natural local NPC hit can advance the next full scan, not send
+    // a damage event. Use deterministic original monotonic times.
+    {
+        blackcoop::OriginalHostNpcPublishCadence combat;
+        constexpr uint32_t world=0x10000u,other=0x20000u;
+        auto take=[&](uint64_t t){return combat.Take(true,10,world,2,0,7,t);};
+        auto hit=[&](uint64_t t){combat.NoteNpcHit(10,world,2,0,t);};
+        hit(999);
+        assert(take(1000));
+        assert(!take(1099));
+        hit(1050);hit(1060);hit(1055);
+        assert(!take(1099));
+        assert(take(1100)); // exact early boundary
+        assert(!take(1200)); // consume once, even after a failed capture
+        assert(take(1300)); // ordinary 5 Hz
+        hit(1299);
+        combat.NoteNpcHit(11,world,2,0,1350);
+        combat.NoteNpcHit(10,other,2,0,1350);
+        combat.NoteNpcHit(10,world,3,0,1350);
+        combat.NoteNpcHit(10,world,2,1,1350);
+        assert(!take(1400));assert(take(1500));
+        hit(1550);
+        assert(!combat.Take(true,10,world,2,0,0,1560));
+        hit(1570);
+        assert(!take(1600));assert(take(1700));
+        hit(1750);
+        assert(!combat.Take(true,10,other,2,0,7,1800));
+        hit(1801);
+        assert(!take(1802));assert(take(1900));
+        hit(1950);
+        assert(!take(1899)); // rollback preserves periodic budget
+        hit(1951);
+        assert(!take(2000));assert(take(2100));
+        hit(2150);
+        assert(!take(2149)); // future hint is discarded
+        assert(!take(2200));assert(take(2300));
+        hit(2350);
+        assert(combat.Take(true,10,world,2,0,8,2400));
+        assert(!combat.Take(true,10,world,2,0,8,2500));
+        assert(combat.Take(true,10,world,2,0,8,2600));
+        combat.NoteNpcHit(10,world,2,0,2610);
+        assert(combat.Take(true,10,world,2,0,8,2811));
+        assert(!combat.Take(true,10,world,2,0,8,2911));
+    }
+    std::cout<<"ORIGINAL_HOST_NPC_HIT_REFRESH_PASS one bounded early capture, burst coalescing, invalid source/clock and replacement scope isolation; synthetic only\n";
     std::cout<<"ORIGINAL_PLAYER_EYE_AND_BODY_FEET_CONTRACT_PASS: original +0xF0 forward heading, actor +0xA0 feet, safe planar soldier orientation; not a remote physics actor or scene READY\n";
 }

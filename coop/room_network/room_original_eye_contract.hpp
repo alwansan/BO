@@ -15,21 +15,64 @@ namespace blackcoop {
 // Source scan scheduling only: the authenticated host epoch must already
 // have been observed. Java remains the authority for the exact ticket.
 // A temporary loss of qualification cannot restart the 5 Hz budget.
+// A positively witnessed natural local NPC health decrease can request
+// one earlier scan, no faster than the existing 10 Hz eye sample limit.
 class OriginalHostNpcPublishCadence final {
-    uint32_t episode_=0,epoch_=0;
-    uint64_t lastAttempt_=0;
+    uint32_t episode_=0,epoch_=0,world_=0;
+    int level_=-1,stage_=-1;
+    uint64_t lastAttempt_=0,hitAt_=0;
+    bool MatchesLocal(uint32_t episode,uint32_t world,int level,int stage)const noexcept{
+        return episode==episode_&&world==world_&&world&&
+               level==level_&&stage==stage_;
+    }
 public:
-    bool Take(bool qualified,uint32_t episode,int32_t signedEpoch,
-              uint64_t now) noexcept {
-        if(!qualified||!episode||episode>0x7fffffffu||
-           signedEpoch<=0||!now)return false;
+    // The existing post-frame hit witness supplies only its scene and
+    // observation time. Never use a pool slot or damage as a network key.
+    // A hint requires an already attempted, matching committed scope.
+    void NoteNpcHit(uint32_t episode,uint32_t world,int level,int stage,
+                    uint64_t observedAt) noexcept {
+        if(!lastAttempt_||!MatchesLocal(episode,world,level,stage)||
+           !observedAt||observedAt<lastAttempt_||
+           (hitAt_&&observedAt<hitAt_))return;
+        hitAt_=observedAt;
+    }
+    bool Take(bool qualified,uint32_t episode,uint32_t world,int level,int stage,
+              int32_t signedEpoch,uint64_t now) noexcept {
+        if(!qualified||!episode||episode>0x7fffffffu||!world||
+           level<0||level>7||stage<0||stage>15||signedEpoch<=0||!now){
+            hitAt_=0;
+            // Require a new scheduling attempt before a hint can be
+            // armed after an observed loss of local qualification.
+            world_=0;level_=stage_=-1;
+            return false;
+        }
         const auto epoch=static_cast<uint32_t>(signedEpoch);
-        if(episode==episode_&&epoch==epoch_&&lastAttempt_&&
-           (now<lastAttempt_||now-lastAttempt_<200u))return false;
-        episode_=episode;epoch_=epoch;lastAttempt_=now;
+        const bool sameBudget=episode==episode_&&epoch==epoch_&&lastAttempt_;
+        if(!sameBudget||!MatchesLocal(episode,world,level,stage)){
+            hitAt_=0;world_=0;level_=stage_=-1;
+        }
+        if(sameBudget){
+            if(now<lastAttempt_){
+                hitAt_=0;world_=0;level_=stage_=-1;return false;
+            }
+            if(hitAt_&&(now<hitAt_||now-hitAt_>200u))hitAt_=0;
+            const auto elapsed=now-lastAttempt_;
+            if(elapsed<200u&&(!hitAt_||elapsed<100u))return false;
+        }
+        // Consume on ATTEMPT even if the later read or JNI call fails.
+        // Ordinary 200ms cadence and original per-episode/epoch budget
+        // remain unchanged; a burst of hits cannot force extra retries.
+        hitAt_=0;episode_=episode;epoch_=epoch;
+        world_=world;level_=level;stage_=stage;lastAttempt_=now;
         return true;
     }
 };
+// Both observers are confined to the original game thread. A guest or a
+// different thread cannot lend its hint to a host scan on this thread.
+inline OriginalHostNpcPublishCadence& OriginalHostNpcCadence() noexcept {
+    static thread_local OriginalHostNpcPublishCadence cadence;
+    return cadence;
+}
 // Membership evidence only, not a stable NPC actor identity. Recheck every
 // slot (including omitted slots) and both ends of the root read after JNI
 // preparation. Nothing in this local witness crosses the network.

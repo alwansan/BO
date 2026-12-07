@@ -1,4 +1,26 @@
 {
+  "work69ChatHostNpcHitRefresh": {
+    "date": "2026-12-07",
+    "base": "3df1bec8bce17d08c440ef9a203494cf66624a9b",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "preflight": 47762480255,
+      "preflightJob": 146439945435,
+      "parallel": 47762480328,
+      "androidSource": 47762480233,
+      "warp": 47762480192,
+      "udp": 47762480186,
+      "markers": [
+        "MOD_HUMAN_POSITION_DISPLACEMENT_CAP_PASS",
+        "MOD_HUMAN_LIVE_POSITION_SCOPE_PASS"
+      ]
+    },
+    "change": "Use positively witnessed natural local NPC health decrease after exact post-frame scope/boundary verification as one-shot scheduler hint. Only matching prior committed scan attempt, original observation time, 100ms minimum and unchanged normal 200ms cadence; burst coalesces and loss/rollback/local replacement removes hint without resetting same episode/epoch budget. Full existing NPC capture and exact TLS ticket unchanged; no damage event, engine write, AI or wire/TTL/READY/COMMIT changes.",
+    "test": "ORIGINAL_HOST_NPC_HIT_REFRESH_PASS expected; deterministic cadence and hit-boundary cases, original 200ms tests retained, source staging verifies verified post-frame witness and pre-scan gate. Not run locally.",
+    "next": "Verify ordinary CI and marker, then independent gameplay gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatLiveVisualPositionScope": {
     "date": "2026-12-07",
     "base": "fbf86e7de1a0b7c46c11bcede7acee8f2ad0afa5",

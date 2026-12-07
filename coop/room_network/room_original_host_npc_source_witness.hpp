@@ -21,10 +21,10 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  // A joined roster alone does not authorize even a source scan. Wait
  // for a positive committed host epoch, without spending the read budget.
  // Attempts (including unsuccessful reads) remain capped per scope.
- static thread_local OriginalHostNpcPublishCadence cadence;
+ auto& cadence=OriginalHostNpcCadence();
  if(!env||!activity||!cls)return;
  const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
- if(!cadence.Take(originalSceneVerified,episode,signedHostEpoch,now))return;
+ if(!cadence.Take(originalSceneVerified,episode,world,level,stage,signedHostEpoch,now))return;
  ModHumanOriginalScene scene{};
  if(!OriginalModHumanScenes().Read(now,scene)||scene.episode!=episode||
     scene.world!=world||scene.level!=static_cast<uint32_t>(level)||

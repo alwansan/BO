@@ -1,3 +1,13 @@
+## Chat Work69 — تحديث NPC مبكر بعد رصد إصابة أصلية، 2026-12-07
+
+على `3df1bec8bce17d08c440ef9a203494cf66624a9b` CI 5/5: preflight47762480255/job146439945435 أكد MOD_HUMAN_POSITION_DISPLACEMENT_CAP_PASS وMOD_HUMAN_LIVE_POSITION_SCOPE_PASS؛ parallel47762480328 وAndroid source47762480233 وWARP47762480192 وUDP47762480186 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في نشر حالة القتال: رصد انخفاض HP الأصلي لدى NPC ينتهي برمز تشخيص مرة واحدة للحلقة، بينما ناشر NPC ينتظر 200ms. نربط FlushOriginalNpcHit بعد تحقق نفس postScope وحدود lifecycle بجدولة NPC على نفس game thread. hint محلي فقط للحلقة/world/level/stage المؤهلة ذات محاولة COMMIT سابقة، مع timestamp الإصابة الأصلي؛ محاولة واحدة مبكرة بحد100ms (نفس حد eye 10Hz)، 200ms المعتاد ثابت، burst يدمج، فقد qualification/clock/scope يزيل hint دون إعادة budget نفسه. لا نشر ضرر أو slot identity إضافية؛ الالتقاط الكامل والتذكرة الأصلية وحراس العضوية كما كانت. لا تغيير TTL/wire/READY/COMMIT أو AI/health/actor/save، لا كتابة أو محرك خاص. اختيار 100ms غير مقاس على الهاتف؛ لا ضمان نشر أو تطبيق الضرر في الضيف.
+
+fixture deterministic: اختبارات cadence السابقة 199/200ms، hint أحادي 99/100ms، burst/rollback/تبديل scope/COMMIT/epoch والعودة للدوري. ORIGINAL_HOST_NPC_HIT_REFRESH_PASS متوقعة؛ staging يثبت ترتيب رصد الإصابة/post frame ثم hint والناشر قبل المسح. لم يُشغّل محلياً؛ لا أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حصر تقادم موضع العرض عند التسليم للرسم، 2026-12-07
 
 على `fbf86e7de1a0b7c46c11bcede7acee8f2ad0afa5` CI 5/5: TLS47760354649/job146433159300 أكد HOST_FIRST_FEET_STAGED_CONTROLS_PASS وHOST_PAD_PREVIEW_FRACTIONAL_MOTION_PASS؛ preflight47760354670 وAndroid source47760354622 وAndroid platform47760354706 وUDP47760354664 ناجحة. لا إعادة يدوية.
