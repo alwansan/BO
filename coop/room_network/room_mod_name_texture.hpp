@@ -31,8 +31,18 @@ inline bool PrepareModNameTexture(const uint8_t* raw,size_t n,ModNameTexture& ou
   p.bgra.resize(size_t(p.pitch)*h);
   for(uint32_t y=0;y<h;++y)for(uint32_t x=0;x<w;++x){
     const size_t at=size_t(y)*p.pitch+4u*x;
-    p.bgra[at]=p.bgra[at+1]=p.bgra[at+2]=255;
-    p.bgra[at+3]=raw[4u+size_t(y)*w+x];
+    const size_t index=4u+size_t(y)*w+x;
+    const uint8_t glyph=raw[index];
+    // Preserve every original glyph coverage value. In transparent
+    // interior texels only, add a one-texel dark edge proportional to
+    // adjacent ink. Read from the source mask, never the expanded texture:
+    // no recursive dilation, opaque rectangle or clipped outer border.
+    uint8_t edge=0;
+    if(!glyph&&x>0&&x+1<w&&y>0&&y+1<h)
+      edge=std::max({raw[index-1],raw[index+1],raw[index-w],raw[index+w]});
+    const uint8_t gray=edge?0u:255u;
+    p.bgra[at]=p.bgra[at+1]=p.bgra[at+2]=gray;
+    p.bgra[at+3]=glyph?glyph:edge;
   }
   out=std::move(p);return true;
 }

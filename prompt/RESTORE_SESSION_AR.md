@@ -1,3 +1,13 @@
+## Chat Work69 — تحسين تباين اسم اللاعب، 2026-12-07
+
+على `d87a07b08fd73ab02dfe0b826ba881df53930542` CI 6/6: UDP47875582461 وTLS47875582438/job146826235576 وpreflight47875583712/job146826236718 وAndroid TLS47875582526 وAndroid source47875582397 وparallel47875582419. السجل أكد ORIGINAL_HOST_INPUT_ROOM_GENERATION_PASS وORIGINAL_HOST_INPUT_JNI_GENERATION_TLS_PASS. لا إعادة يدوية.
+
+تحسين عرض مستقل: room_mod_name_texture.hpp يبقي تغطية كل glyph كما هي ويضيف حافة داكنة بعرض texel واحد في البكسلات الشفافة الداخلية فقط، بقيمة alpha الأكبر بين الجيران الأربعة في القناع الأصلي (لا توسع تراكمي). لا تغيير حدود القناع أو padding أو قياسات quad أو depth أو shader أو GPU leases/cache أو wire/READY/COMMIT/AI/save. القرار لتحسين القراءة فوق خلفية فاتحة، ليس قياساً بصرياً على Android. اختبارات render bridge وWARP الموجودة داخل فرع co-op تتحقق من الحافة الكاملة والجزئية وحفظ الأبيض والشفافية والعمق؛ لا تغيير فرع مختبر Android المستقل.
+
+MOD_NAME_BOUNDED_CONTRAST_EDGE_PASS وMOD_NAME_CONTRAST_EDGE_WARP_READBACK_PASS متوقعتان، لم تُشغّلا محلياً. لا مسار خاص أو أصول/مفاتيح أو تعديل مختبر Android. الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — عزل جيل أوامر تحكم المضيف عبر JNI، 2026-12-07
 
 على `35a59b9606027a0f3874cf21d09055c404d3883c` CI 5/5: UDP47872624184 وTLS47872624018/job146815862421 وpreflight47872624287 وAndroid TLS47872623884 وAndroid source47872624217. السجل أكد HOST_STAGE_PREPARE_CALLBACK_IDENTITY_TLS_PASS وORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. لا إعادة يدوية.

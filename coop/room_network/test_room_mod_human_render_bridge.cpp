@@ -595,6 +595,28 @@ int main() {
   };
   assert(pollName()&&requests==1&&byteCopies==1&&localDeletes==7&&
          label.width==8&&label.height==4&&label.pitch==64&&label.bgra[64+2*4+3]==255);
+  // Production JNI conversion preserves the white glyph and adds only
+  // a bounded dark neighbor. The transparent border and row padding stay.
+  const auto pixel=[&](unsigned x,unsigned y,unsigned channel){
+    return label.bgra[y*label.pitch+x*4+channel];
+  };
+  for(unsigned channel=0;channel<3;++channel){
+    assert(pixel(2,1,channel)==255);
+    assert(pixel(1,1,channel)==0&&pixel(3,1,channel)==0&&pixel(2,2,channel)==0);
+  }
+  assert(pixel(1,1,3)==255&&pixel(3,1,3)==255&&pixel(2,2,3)==255);
+  assert(pixel(2,0,3)==0&&pixel(2,3,3)==0&&pixel(4,1,3)==0&&pixel(1,2,3)==0);
+  assert(std::all_of(label.bgra.begin()+32,label.bgra.begin()+64,[](uint8_t b){return b==0;}));
+  {
+    std::array<uint8_t,4+8*4> partial{};
+    partial[1]=8;partial[3]=4;partial[4+8+2]=128;
+    ModNameTexture faded;
+    assert(PrepareModNameTexture(partial.data(),partial.size(),faded));
+    assert(faded.bgra[64+2*4]==255&&faded.bgra[64+2*4+3]==128);
+    assert(faded.bgra[64+1*4]==0&&faded.bgra[64+1*4+3]==128);
+    assert(faded.bgra[64+4*4+3]==0&&faded.bgra[2*4+3]==0);
+  }
+  std::cout<<"MOD_NAME_BOUNDED_CONTRAST_EDGE_PASS original coverage, dark adjacent texels, transparent border and no dilation cascade; synthetic only\n";
   const auto maskBefore=label.bgra;
   maskLength=0;
   assert(!pollName()&&byteCopies==1);

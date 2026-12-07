@@ -1,4 +1,28 @@
 {
+  "work69ChatPlayerNameContrastEdge": {
+    "date": "2026-12-07",
+    "base": "d87a07b08fd73ab02dfe0b826ba881df53930542",
+    "validation": {
+      "success": 6,
+      "total": 6,
+      "realTls": 47875582438,
+      "realTlsJob": 146826235576,
+      "preflight": 47875583712,
+      "preflightJob": 146826236718,
+      "androidTls": 47875582526,
+      "androidSource": 47875582397,
+      "parallel": 47875582419,
+      "udp": 47875582461,
+      "markers": [
+        "ORIGINAL_HOST_INPUT_ROOM_GENERATION_PASS",
+        "ORIGINAL_HOST_INPUT_JNI_GENERATION_TLS_PASS"
+      ]
+    },
+    "change": "Independent player-label visual readability: existing bounded native name mask conversion preserves original glyph coverage and adds dark edge only to transparent interior texels, alpha from the maximum of four immediate source neighbors. No recursive growth, border or padding changes, new allocation/geometry/shader, cache identity, scene scope, GPU lease or protocol changes. Existing co-op asset-free WARP fixture checks opaque and partial dark edge plus unchanged original glyph coverage, transparent border, depth, independent peers and leases. No emulator lab branch or original assets.",
+    "test": "MOD_NAME_BOUNDED_CONTRAST_EDGE_PASS expected in original render bridge fixture; MOD_NAME_CONTRAST_EDGE_WARP_READBACK_PASS expected in existing co-op WARP owned-surface test. Not run locally; no measured Android readability or gameplay proof.",
+    "next": "Verify CI and markers; no manual repeat of prior successes, no private runtime/assets/keys/emulator lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostInputRoomGeneration": {
     "date": "2026-12-07",
     "base": "35a59b9606027a0f3874cf21d09055c404d3883c",
