@@ -1332,7 +1332,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('coopAttestOriginalRunningScene(int episode,int level,int stage,',java)
             self.assertIn('originalRunningSceneFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('attestOriginalRunningSceneFromGameThread(',staging)
-            self.assertIn('CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records)',eye)
+            self.assertIn('CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records,&capturedTable)',eye)
             self.assertIn('CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records,&capturedTable)',eye)
             payload=eye.split('inline jbyteArray ReadOriginalObjectivePayload(',1)[1].split('inline void ObserveOriginalPlayerEye(',1)[0]
             self.assertLess(payload.index('CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records,&capturedTable)'),
@@ -1340,6 +1340,19 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(payload.index('env->SetByteArrayRegion('),
                             payload.index('!objective_source::RecordsStillCurrent(Memory{},world,level,stage,capturedTable,records)'))
             self.assertIn('if(bytes&&kind==OriginalObjectivePayload::StateRecords&&',payload)
+            self.assertLess(payload.index('CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records,&capturedTable)'),
+                            payload.index('env->SetByteArrayRegion('))
+            self.assertLess(payload.index('env->SetByteArrayRegion('),
+                            payload.index('!objective_source::BindingIdsStillCurrent(Memory{},world,level,stage,capturedTable,records)'))
+            self.assertIn('if(bytes&&kind==OriginalObjectivePayload::BindingIds&&',payload)
+            self.assertLess(payload.index('!objective_source::BindingIdsStillCurrent('),payload.index('return bytes;'))
+            binding_readback=objective_contract.split('bool BindingIdsStillCurrent(',1)[1].split('// Allocation-free exact readback',1)[0]
+            self.assertIn('ids.size()!=uint64_t(table.count)*8u',binding_readback)
+            self.assertIn('if(memory.Read32(row)!=descriptor)return false;',binding_readback)
+            self.assertIn('memory.Read32(descriptor),memory.Read32(descriptor+4u)',binding_readback)
+            self.assertIn('current!=table',binding_readback)
+            self.assertIn('current==table',binding_readback)
+            self.assertEqual(binding_readback.count('memory.Read32('),3)
             self.assertLess(payload.index('!objective_source::RecordsStillCurrent('),payload.index('return bytes;'))
             capture=objective_contract.split('bool CaptureOriginalObjectiveRecords(',1)[1].split('// A naturally matching guest table',1)[0]
             self.assertLess(capture.index('if (!RecordsStillCurrent(memory,world,level,stage,table,snapshot)) return false;'),
@@ -1365,6 +1378,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertNotIn('memory.Read32(row+8u)',identity_capture)
             self.assertIn('std::adjacent_find(unique.begin(),unique.end())',identity_capture)
             self.assertIn('idsOut.swap(bytes);',identity_capture)
+            self.assertLess(identity_capture.index('if(!BindingIdsStillCurrent(memory,world,level,stage,table,bytes))return false;'),
+                            identity_capture.index('if(capturedTable)*capturedTable=table;'))
             self.assertLess(pre_ready.index('!originalSourceStageFreshLocked()'),pre_ready.index('host.hostOriginalSceneLoaded('))
             self.assertLess(pre_ready.index('!originalSourceStageFreshLocked()'),pre_ready.index('client.acknowledgeOriginalSceneLoaded('))
             bind_scope=staging.split('public boolean bindOriginalObjectiveIdsFromGameThread(',1)[1].split('private boolean bindOriginalObjectiveIds(',1)[0]

@@ -54,7 +54,7 @@ inline jbyteArray ReadOriginalObjectivePayload(JNIEnv* env, uint32_t world,
     objective_source::Table capturedTable{};
     try {
         const bool captured=kind==OriginalObjectivePayload::BindingIds?
-            CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records):
+            CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records,&capturedTable):
             CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records,&capturedTable);
         if(!captured)return nullptr;
     } catch (const std::bad_alloc&) {
@@ -69,8 +69,16 @@ inline jbyteArray ReadOriginalObjectivePayload(JNIEnv* env, uint32_t world,
         if (bytes) env->DeleteLocalRef(bytes);
         return nullptr;
     }
+    // A changed authored binding during array preparation cannot become
+    // the guest's local identity proof. Natural counter/state changes do
+    // not invalidate this compact identity-only path.
+    if(bytes&&kind==OriginalObjectivePayload::BindingIds&&
+       !objective_source::BindingIdsStillCurrent(Memory{},world,level,stage,capturedTable,records)){
+        env->DeleteLocalRef(bytes);
+        return nullptr;
+    }
     // A state change or table replacement during NewByteArray/SetByteArrayRegion
-    // must not publish the older host values. Guest ID-only binding is unchanged.
+    // must not publish the older host values.
     if(bytes&&kind==OriginalObjectivePayload::StateRecords&&
        !objective_source::RecordsStillCurrent(Memory{},world,level,stage,capturedTable,records)){
         env->DeleteLocalRef(bytes);

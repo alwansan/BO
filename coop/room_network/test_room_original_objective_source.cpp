@@ -260,6 +260,57 @@ int main() {
         assert(CaptureOriginalObjectiveBindingIds(changing,world,1,1,binding)&&binding.empty());
         std::cout<<"ORIGINAL_OBJECTIVE_BINDING_IDS_INDEPENDENT_PASS stable IDs survive changing scalar readback; changed binding/ID/root, duplicate/zero rejected; synthetic only\n";
     }
+    {
+        using blackcoop::CaptureOriginalObjectiveBindingIds;
+        using blackcoop::objective_source::BindingIdsStillCurrent;
+        using blackcoop::objective_source::Table;
+        Table captured{};
+        std::vector<uint8_t> binding;
+        assert(CaptureOriginalObjectiveBindingIds(memory,world,1,1,binding,&captured));
+        const auto expectedIds=binding;
+        assert(captured.rows==rows&&captured.count==2);
+        for(unsigned mode=0;mode<9;++mode){
+            ObjectiveMemory live=memory;
+            live.worldReads=0;
+            if(mode==0)live.Write32(rows+4u,123u);
+            if(mode==1)live.Write32(rows+8u,0u);
+            if(mode==2)live.Write32(descriptors+28u,1u);
+            if(mode==3)live.Write32(rows,descriptors+24u);
+            if(mode==4){
+                constexpr uint32_t moved=0x32000u;
+                for(unsigned i=0;i<6;++i)live.Write32(moved+4u*i,live.Read32(rows+4u*i));
+                live.Write32(world+0x930u,moved);
+                std::vector<uint8_t> same;
+                assert(CaptureOriginalObjectiveBindingIds(live,world,1,1,same)&&same==binding);
+            }
+            if(mode==5)live.Write32(world+0x5AECu,0x100u);
+            if(mode==6){live.replaceWorldAt=2;live.replaceWorldOnReadback=true;}
+            if(mode==7){live.Write32(world+0x934u,0);live.Write32(data+4u,0);}
+            if(mode==8){
+                // A state value even outside its valid wire range is
+                // irrelevant to this read-only authored identity path.
+                live.Write32(rows+20u,UINT32_MAX);
+            }
+            assert(BindingIdsStillCurrent(live,world,1,1,captured,binding)==
+                   (mode==0||mode==1||mode==8));
+            assert(binding==expectedIds);
+            if(mode==3){
+                Table retained=captured;
+                assert(!CaptureOriginalObjectiveBindingIds(live,world,1,1,binding,&retained));
+                assert(retained==captured&&binding==expectedIds);
+            }
+        }
+        assert(!BindingIdsStillCurrent(memory,world,1,1,captured,
+            std::span<const uint8_t>(binding).first(binding.size()-1u)));
+        assert(BindingIdsStillCurrent(memory,world,1,1,captured,binding));
+        ObjectiveMemory empty=memory;
+        empty.Write32(world+0x934u,0);empty.Write32(data+4u,0);
+        assert(CaptureOriginalObjectiveBindingIds(empty,world,1,1,binding,&captured)&&binding.empty());
+        assert(BindingIdsStillCurrent(empty,world,1,1,captured,binding));
+        empty.Write32(world+0x930u,rows+0x100u);
+        assert(!BindingIdsStillCurrent(empty,world,1,1,captured,binding));
+        std::cout<<"ORIGINAL_GUEST_OBJECTIVE_FINAL_BINDING_IDS_PASS post-capture identity changes refused, scalar progress ignored, stable and empty accepted; synthetic only\n";
+    }
     auto local = records;
     local[12] = 0;
     blackcoop::OriginalObjectiveActivation plan{};

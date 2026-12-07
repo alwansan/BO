@@ -187,6 +187,29 @@ inline void Write32(std::vector<uint8_t>& bytes, uint32_t value) {
     }
 }
 
+// Revalidate the independent guest binding without reading any live
+// objective counters or states. Both table identity and the ordered
+// authored IDs must survive JNI preparation; this is not a writer lease.
+template<class Memory>
+bool BindingIdsStillCurrent(const Memory& memory,uint32_t world,uint8_t level,
+                            uint8_t stage,const Table& table,
+                            std::span<const uint8_t> ids) {
+    if(table.count>kMaxRecords||ids.size()!=uint64_t(table.count)*8u)return false;
+    Table current{};
+    if(!ReadTable(memory,world,level,stage,current)||current!=table)return false;
+    for(uint32_t i=0;i<table.count;++i){
+        const uint32_t row=table.rows+i*kLiveRowSize;
+        const uint32_t descriptor=table.descriptors+i*kDescriptorSize;
+        if(memory.Read32(row)!=descriptor)return false;
+        const uint32_t observed[]={memory.Read32(descriptor),memory.Read32(descriptor+4u)};
+        const auto* first=ids.data()+i*8u;
+        for(unsigned field=0;field<2u;++field)
+            for(unsigned byte=0;byte<4u;++byte)
+                if(first[field*4u+byte]!=static_cast<uint8_t>(observed[field]>>(byte*8u)))return false;
+    }
+    return ReadTable(memory,world,level,stage,current)&&current==table;
+}
+
 // Allocation-free exact readback of a previously validated detached state.
 // Used both during capture and after JNI array preparation. The original
 // table identity and every authored binding/value must still agree.
@@ -230,7 +253,8 @@ bool RecordsStillCurrent(const Memory& memory,uint32_t world,uint8_t level,
 template<class Memory>
 bool CaptureOriginalObjectiveBindingIds(const Memory& memory,uint32_t world,
                                         uint8_t level,uint8_t stage,
-                                        std::vector<uint8_t>& idsOut) {
+                                        std::vector<uint8_t>& idsOut,
+                                        objective_source::Table* capturedTable=nullptr) {
     using namespace objective_source;
     Table table{};
     if(!ReadTable(memory,world,level,stage,table))return false;
@@ -250,17 +274,9 @@ bool CaptureOriginalObjectiveBindingIds(const Memory& memory,uint32_t world,
     unique=ordered;
     std::sort(unique.begin(),unique.end());
     if(std::adjacent_find(unique.begin(),unique.end())!=unique.end())return false;
-    Table current{};
-    if(!ReadTable(memory,world,level,stage,current)||current!=table)return false;
-    for(uint32_t i=0;i<table.count;++i){
-        const uint32_t row=table.rows+i*kLiveRowSize;
-        const uint32_t descriptor=table.descriptors+i*kDescriptorSize;
-        if(memory.Read32(row)!=descriptor)return false;
-        const uint32_t low=memory.Read32(descriptor),high=memory.Read32(descriptor+4u);
-        if((uint64_t(high)<<32u|low)!=ordered[i])return false;
-    }
-    if(!ReadTable(memory,world,level,stage,current)||current!=table)return false;
+    if(!BindingIdsStillCurrent(memory,world,level,stage,table,bytes))return false;
     idsOut.swap(bytes);
+    if(capturedTable)*capturedTable=table;
     return true;
 }
 

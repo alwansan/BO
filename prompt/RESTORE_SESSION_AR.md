@@ -1,3 +1,13 @@
+## Chat Work69 — تثبيت معرّفات أهداف الضيف بعد JNI، 2026-12-07
+
+على `368f6195092e5037a36104b914d2b4feb27f5435` CI 4/4: UDP47823583429 وparallel47823583349 وAndroid source47823583424 وpreflight47823583463/job146644021466 ناجحة. السجل أكد ORIGINAL_HOST_OBJECTIVE_FINAL_RECORDS_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في guest BindingIds: بعد تثبيت authored IDs وتجهيز المصفوفة يمكن تغير identity دون تحقق جديد. نحفظ Table عند نجاح CaptureOriginalObjectiveBindingIds، ونشارك BindingIdsStillCurrent بين الالتقاط والفحص بعد SetByteArrayRegion. حارس قبل/بعد للجدول مع كل binding/ID وبلا قراءة counters/states أو allocation إضافي. رفض التغيير يحذف المصفوفة ويعيد nullptr؛ يبقى سلوك READY والربط الاختياري الحالي كما هو، لا نضيف retry بعد READY أو ضمان ربط الهدف إذا رفضت اللقطة. لا تغيير wire/cadence/AI/actor/save/writer أو صلاحيات القبول. مسح إضافي محدود بـ4096 صف، لا إثبات ذرية بعد الفحص ولا قياس هاتف.
+
+fixture ORIGINAL_GUEST_OBJECTIVE_FINAL_BINDING_IDS_PASS متوقعة: 9 حالات تشمل تقدم scalars دون رفض، تغير ID/binding/root/count/stage، نقل جدول بقيم مطابقة، malformed size، stable/empty، حفظ مخرجات الالتقاط عند الفشل. staging يثبت الفحص بعد JNI copy قبل return وعدم قراءة scalar. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — إعادة قراءة قيم أهداف المضيف بعد تجهيز JNI، 2026-12-07
 
 على `0495caf722ba307e9f8fa5b9fa9480fe2314f9b1` CI 4/4: Android source47822058887 وUDP47822058704 وparallel47822058753/job146638790762 وpreflight47822058650/job146638790157 ناجحة. parallel أكد GUEST_HUMAN_FINAL_INGRESS_CLOCK_PASS وGUEST_NPC_FINAL_INGRESS_CLOCK_PASS؛ لا إعادة يدوية.

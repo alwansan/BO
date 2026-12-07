@@ -1,4 +1,24 @@
 {
+  "work69ChatGuestFinalBindingIds": {
+    "date": "2026-12-07",
+    "base": "368f6195092e5037a36104b914d2b4feb27f5435",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "udp": 47823583429,
+      "parallel": 47823583349,
+      "androidSource": 47823583424,
+      "preflight": 47823583463,
+      "preflightJob": 146644021466,
+      "markers": [
+        "ORIGINAL_HOST_OBJECTIVE_FINAL_RECORDS_PASS"
+      ]
+    },
+    "change": "Independent guest objective authored-ID binding retains captured table and checks ordered IDs/row bindings again after JNI array preparation without reading any live scalar state. Reuses allocation-free readback for initial capture. Reject changed identity with null payload; existing optional binding and READY policy unchanged. No native writer, wire, cadence, assets or lab changes. Additional bounded read-only scan, not atomic authority.",
+    "test": "ORIGINAL_GUEST_OBJECTIVE_FINAL_BINDING_IDS_PASS expected; counter/state progress ignored, changed ID/binding/table/scene/count rejected including relocated identical IDs, size and empty cases, untouched captured outputs on failed capture. Source checks both binding stages and excludes scalar reads. Not run locally.",
+    "next": "Verify automatic CI/marker then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostObjectiveFinalRecords": {
     "date": "2026-12-07",
     "base": "0495caf722ba307e9f8fa5b9fa9480fe2314f9b1",
