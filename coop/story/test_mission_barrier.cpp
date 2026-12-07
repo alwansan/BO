@@ -5,6 +5,7 @@
 #include "guest_team_battle_view.hpp"
 #include "guest_team_scene_view.hpp"
 #include "guest_committed_display_loop.hpp"
+#include "guest_scene_display_model.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -1600,7 +1601,150 @@ static void OrdinaryGuestCommittedDisplayLoop(){
     std::cout<<"ORIGINAL_GUEST_COMMITTED_DISPLAY_LOOP_PASS owned refresh and poll, missing objective hides distinct from valid empty, normal lull and complete committed stage recovery; staged only\n";
 }
 
+// A detached UI may skip producer polls or be recreated between them.
+// Install full absolute tables rather than replaying hints whose baseline
+// belongs to another consumer; no engine or actual renderer is used.
+static void OrdinaryGuestAbsoluteDisplayInstallation(){
+    using namespace blackcoop;
+    using Mode=GuestObjectiveDisplayMode;
+    constexpr OriginalObjectiveDescriptorId a{3,4,5,6,7,8,1,2};
+    constexpr OriginalObjectiveDescriptorId b{2,1,8,7,6,5,4,3};
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=2;self<=count;++self){
+            HostMissionBarrier host;
+            std::array<GuestMissionBarrier,3> guests{};
+            auto& guest=guests[self-2];
+            OriginalGuestHostWorldInbox humans;
+            OriginalGuestHostNpcInbox npcs;
+            OriginalGuestCanonicalSourceBarrier barrier;
+            GuestCommittedDisplayLoop loop;
+            GuestSceneDisplayModel model;
+            const uint8_t mask=uint8_t((1u<<count)-1);
+            MissionTicket ticket{101,97,0,1,911,mask},commit{};
+            OriginalObjectiveStoryScope scope{};
+            scope.session[0]=96;scope.token=97;scope.rosterRevision=16;
+            scope.sceneEpoch=911;scope.stage=1;scope.participants=mask;
+            OriginalGuestLaunchMatchKey key{};
+            key.originalEpisode=190+self;key.sceneEpoch=911;key.rosterRevision=16;
+            key.tokenLo=97;key.stage=1;key.selfSlot=self;key.participants=mask;
+            const uint8_t others=uint8_t(mask&~(1u<<(self-1)));
+            const uint32_t npcBit=uint32_t(1)<<9;
+            uint64_t now=1000,scene=0xb00000u+uint64_t(self)*0x10000u;
+            std::vector<OriginalObjectiveDescriptorId> ids{a,b};
+            std::vector<OriginalObjectiveValue> values{{a,1,1},{b,5,1}};
+            auto publish=[&](uint32_t tick,int32_t hostShift,bool emptyNpc){
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=self;rows[3]=count;
+                size_t at=4;
+                for(uint8_t peer=1;peer<=count;++peer){
+                    const int32_t row[]={peer,100*peer+(peer==1?hostShift:0),
+                        20*peer,-30*peer,1000*peer,0};
+                    for(auto value:row)rows[at++]=value;
+                }
+                assert(humans.IngestScoped(key,rows.data(),at,now));
+                const int32_t npc[]={int32_t(key.sceneEpoch),int32_t(tick),
+                    emptyNpc?0:1,9,100,200,300,700,0};
+                assert(npcs.IngestScoped(key,npc,emptyNpc?3u:9u,now));
+                return barrier.Observe(key,scene,humans,npcs,now);
+            };
+            GuestSceneDisplayFrame frame{};
+            auto poll=[&](bool available=true){
+                const auto snapshot=CaptureCommittedHostObjectives(host,ticket,scope,values);
+                assert(loop.RefreshAndPoll(guest,ticket,available&&snapshot?&*snapshot:nullptr,
+                    scope,ids,key,scene,barrier,humans,npcs,[&]{return now;},frame));
+            };
+            auto install=[&]{
+                assert(model.Install(frame));
+                const auto installed=model.ReadInstalled();
+                assert(installed&&installed->visible==frame.battle.visible);
+                if(!installed->visible){
+                    assert(installed->objectives.empty()&&!installed->allyMask&&
+                        !installed->npcMask&&!installed->humanTick&&!installed->npcTick);
+                }else{
+                    assert(installed->scope==scope&&
+                        SameOriginalGuestCanonicalScope(installed->launch,key)&&
+                        installed->humanTick==frame.battle.humanTick&&
+                        installed->npcTick==frame.battle.npcTick&&
+                        installed->allies==frame.battle.allies&&
+                        installed->npcs==frame.battle.npcs&&
+                        installed->allyMask==others&&installed->npcMask==frame.battle.npcMask&&
+                        installed->objectives==values);
+                }
+            };
+            auto commitStage=[&]{
+                assert(host.Ready(ticket,1,ticket.scene_epoch,true));
+                for(uint8_t peer=2;peer<=count;++peer){
+                    assert(guests[peer-2].MarkActuallyLoaded(ticket.mission,ticket.stage,ticket.scene_epoch));
+                    assert(host.Ready(ticket,peer,ticket.scene_epoch,true));
+                }
+                assert(host.Commit(commit)&&commit==ticket);
+                for(uint8_t peer=2;peer<=count;++peer)
+                    assert(guests[peer-2].AcceptCommit(commit,true));
+            };
+            assert(host.Prepare(ticket,true));
+            for(uint8_t peer=2;peer<=count;++peer)
+                assert(guests[peer-2].AcceptPrepare(ticket,peer,true));
+            poll();install();commitStage();
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=30;assert(publish(tick,0,false)==(tick==3));
+                poll();install();
+            }
+            const auto initial=model.ReadInstalled();
+            assert(initial&&initial->visible&&initial->npcMask==npcBit&&
+                initial->allies[1].x==100&&initial->objectives[0].counter==1);
+            // Skip a movement, NPC removal, and first objective update.
+            now+=20;++values[0].counter;
+            assert(publish(4,50,true));poll();
+            assert(frame.battle.allyChangedMask==1&&frame.battle.npcChangedMask==npcBit);
+            assert(model.ReadInstalled()->npcMask==npcBit);
+            // The next poll reports only the second objective change;
+            // full absolute rows nevertheless recover all missed changes.
+            ++now;++values[1].counter;poll();
+            assert(frame.objectives.mode==Mode::Patch&&frame.objectives.update.rows.size()==1&&
+                frame.objectives.update.rows[0].row==1&&!frame.battle.allyChangedMask&&
+                !frame.battle.npcChangedMask);
+            install();
+            auto recovered=model.ReadInstalled();
+            assert(recovered->allies[1].x==150&&!recovered->npcMask&&
+                recovered->npcs[9].slot==255&&recovered->objectives[0].counter==2&&
+                recovered->objectives[1].counter==6);
+            // A recreated local UI can install a no-change patch as a full
+            // table, not an empty table. The producer's baseline is unchanged.
+            assert(model.Clear());poll();
+            assert(frame.objectives.mode==Mode::Patch&&frame.objectives.update.rows.empty());
+            install();
+            // Missing objective selection hides; an independently valid
+            // empty layout is visible and has no objectives.
+            poll(false);install();ids.clear();values.clear();++now;
+            poll();install();assert(model.ReadInstalled()->visible&&
+                model.ReadInstalled()->objectives.empty());
+            const MissionTicket previous=ticket,next{101,98,0,2,912,mask};
+            assert(host.PrepareNext(previous,next,true,true));
+            for(uint8_t peer=2;peer<=count;++peer)
+                assert(guests[peer-2].AcceptNextPrepare(previous,next,true));
+            // Skip the entire loading interval on the local model.
+            poll();ticket=next;++scope.token;++scope.sceneEpoch;++scope.stage;
+            ++key.originalEpisode;++key.tokenLo;++key.sceneEpoch;++key.stage;
+            scene+=0x1000;barrier.Reset();ids={a};values={{a,9,1}};
+            commitStage();
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=30;assert(publish(tick,75,false)==(tick==3));poll();
+            }
+            poll();assert(frame.objectives.mode==Mode::Patch);install();
+            assert(model.ReadInstalled()->scope.sceneEpoch==912&&
+                model.ReadInstalled()->allies[1].x==175&&
+                model.ReadInstalled()->objectives[0].counter==9&&
+                model.ReadInstalled()->npcMask==npcBit);
+            assert(initial->scope.sceneEpoch==911&&initial->allies[1].x==100&&
+                initial->objectives[0].counter==1&&recovered->objectives[1].counter==6);
+        }
+    }
+    std::cout<<"ORIGINAL_GUEST_ABSOLUTE_DISPLAY_INSTALLATION_PASS skipped battle and objective hints, local recreation, hidden versus empty, stage replacement; staged only\n";
+}
+
 int main(){
+    OrdinaryGuestAbsoluteDisplayInstallation();
     OrdinaryGuestCommittedDisplayLoop();
     OrdinaryCommittedObjectivePublication();
     OrdinaryHostCommittedControls();

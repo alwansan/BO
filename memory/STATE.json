@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryGuestAbsoluteDisplayInstallation": {
+    "date": "2026-12-08",
+    "base": "85b7044c98bb8a35eda30d526f7d676161bf8442",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47944396317,
+      "storyJob": 147065932432,
+      "udp": 47944396332,
+      "marker": "ORIGINAL_GUEST_COMMITTED_DISPLAY_LOOP_PASS",
+      "disposition": "Existing cloud job log verified; no manual rerun."
+    },
+    "change": "Add owner-thread GuestSceneDisplayModel for immediately selected unified display output. Install absolute ally, NPC and objective rows atomically as one detached state rather than applying producer-relative hints, preserve hidden vs valid empty, expose owned read copy and explicit clear for local UI recreation. Does not establish source order/age, renderer, native identity, engine or TLS authority; existing guards untouched.",
+    "test": "ORIGINAL_GUEST_ABSOLUTE_DISPLAY_INSTALLATION_PASS expected: 2–4 participants all guest perspectives, skip movement/NPC removal/first objective change, install later objective-only patch as complete absolute state, recreate model from no-change patch, hidden and valid empty, skip entire stage handoff and first replacement then install next absolute patch, retained independent values. Not executed locally; cloud CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening."
+    },
+    "next": "Verify CI and literal marker from existing logs. Continue independent ordinary valid-input work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryGuestCommittedDisplayLoop": {
     "date": "2026-12-08",
     "base": "19cb7e8047b1a92e460bafda00de3213e2914131",
