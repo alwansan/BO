@@ -586,9 +586,15 @@ public final class RoomSession implements AutoCloseable {
                     // Reconciliation can consume time. Do not consume a
                     // world tick or offer a frame on a now-ineligible source.
                     if(!exact.same(originalHostObjectTicketLocked(episode)))return true;
-                    int tick=++hostEyeWorldTick;
-                    if(host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs)&&
-                       exact.same(originalHostObjectTicketLocked(episode))){
+                    final int tick=hostEyeWorldTick+1;
+                    if(!host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs))return true;
+                    // Only accepted TLS queue publications advance the local
+                    // world sequence. In particular, a rejected stale offer
+                    // must not create a gap in otherwise adjacent poses.
+                    // Even if the scope now changes, the accepted queue
+                    // publication already owns its sequence.
+                    hostEyeWorldTick=tick;
+                    if(exact.same(originalHostObjectTicketLocked(episode))){
                         publishedEyeWorld=RoomWorldSnapshotWire.create(exact,tick,avatars);
                         publishedEyeWorldAtNs=sourceAtNs;
                     }

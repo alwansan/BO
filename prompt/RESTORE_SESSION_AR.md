@@ -1,3 +1,13 @@
+## Chat Work69 — عداد لقطات البشر المقبولة لدى المضيف، 2026-12-07
+
+على `23956f3253c2b2ff7d24ad5126c6deb44331d9fd` CI 5/5: TLS47860375776/job146772543809 وAndroid TLS47860375700 وAndroid source47860375605 وpreflight47860375611 وUDP47860375597 ناجحة. السجل أكد HOST_MATCHED_FIRST_STAGE_WITHDRAWAL_NO_REOFFER_TLS_PASS وHOST_EXPLICIT_OBSERVED_STAGE_RETRY_TLS_PASS وHOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في نشر حركة البشر: كان ++hostEyeWorldTick قبل offerOriginalWorldSnapshot، فيستهلك الرفض (مثلاً expiry أثناء تجهيز اللقطة) رقماً ويخلق فجوة غير لازمة في interpolation. الآن رقم مرشح hostEyeWorldTick+1، تثبيت العداد بعد قبول Server فقط، ثم فحص exact local scope السابق قبل تحديث cache؛ القبول يملك الرقم حتى لو فشل فحص العرض الأخير. لا تراجع kinematics أو إلغاء عرض TLS مقبول أو ضمان تسليم/تجاور كل اللقطات (latest-only queue قائم)، ولا تغيير freshness/سرعة/350ms/wire/READY/COMMIT أو writer/actor/AI/save.
+
+HOST_HUMAN_WORLD_ACCEPTED_TICK_TLS_PASS متوقعة في اختبار أربعة بشر TLS فعلي: fault injection مؤقت لعداد Server وحده=1 دون تصنيع لقطة مرسلة، رفض محاولتين، ثبات counter/cache المحليين، استعادة floor في fixture ثم وصول tick1 إلى الضيوف الثلاثة. ليس إثبات expiry حي أو حركة أصلية. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — سحب START الأول بعد مطابقة المصدر دون إعادة طلب تلقائية، 2026-12-07
 
 على `2a285f7053dcca78b5b17e2eda06462a48e6326a` CI 4/4: preflight47858183342/job146764735271 وAndroid source47858183307 وparallel47858183422 وUDP47858183290 ناجحة. السجل أكد ORIGINAL_FIRST_STAGE_TITLE_INPUT_PRIORITY_PASS لكل host/guest؛ لا إعادة يدوية.

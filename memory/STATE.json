@@ -1,4 +1,27 @@
 {
+  "work69ChatHostHumanAcceptedTick": {
+    "date": "2026-12-07",
+    "base": "23956f3253c2b2ff7d24ad5126c6deb44331d9fd",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "realTls": 47860375776,
+      "realTlsJob": 146772543809,
+      "androidTls": 47860375700,
+      "androidSource": 47860375605,
+      "preflight": 47860375611,
+      "udp": 47860375597,
+      "markers": [
+        "HOST_MATCHED_FIRST_STAGE_WITHDRAWAL_NO_REOFFER_TLS_PASS",
+        "HOST_EXPLICIT_OBSERVED_STAGE_RETRY_TLS_PASS",
+        "HOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS"
+      ]
+    },
+    "change": "Host human world publication sequence advances only on accepted server offer, analogous to NPC publication. Accepted offer owns tick even if final exact local scope fails and presentation cache cannot update. Rejected offers do not create artificial interpolation tick gaps. No guarantee of delivery or rollback of local kinematics. No change to freshness, wire, rates, READY/COMMIT, AI, save or native writers.",
+    "test": "HOST_HUMAN_WORLD_ACCEPTED_TICK_TLS_PASS expected in existing four-human real TLS fixture: temporarily inject server tick floor of 1 to reject two exact-source offers without artificial queued data; local counter and cache unchanged, restore fixture floor, first accepted tick 1 reaches all three guests. Synthetic source, no actual gameplay. Not run locally.",
+    "next": "Verify CI and actual marker, then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatMatchedFirstStageWithdrawal": {
     "date": "2026-12-07",
     "base": "2a285f7053dcca78b5b17e2eda06462a48e6326a",

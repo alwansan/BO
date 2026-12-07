@@ -1121,8 +1121,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(host_eye.index('if(!exact.same(originalHostObjectTicketLocked(episode)))return true;'),
                             host_eye.index('hostHumanPoses.applyStagedAuthenticated(exact,System::nanoTime);'))
             self.assertLess(host_eye.rindex('if(!exact.same(originalHostObjectTicketLocked(episode)))return true;'),
-                            host_eye.index('int tick=++hostEyeWorldTick;'))
-            self.assertIn('if(host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs)&&\n                       exact.same(originalHostObjectTicketLocked(episode))){',host_eye)
+                            host_eye.index('final int tick=hostEyeWorldTick+1;'))
+            self.assertIn('if(!host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs))return true;',host_eye)
+            self.assertLess(host_eye.index('if(!host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs))return true;'),
+                            host_eye.index('hostEyeWorldTick=tick;'))
+            self.assertLess(host_eye.index('hostEyeWorldTick=tick;'),
+                            host_eye.index('if(exact.same(originalHostObjectTicketLocked(episode))){'))
+            self.assertNotIn('++hostEyeWorldTick',host_eye)
             self.assertLess(host_eye.index('final long sourceAtNs=lastEye.atNs;'),host_eye.index('hostHumanPoses.reconcileOriginalGuestFeet(exact,'))
             self.assertLess(host_eye.index('host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs)'),host_eye.index('publishedEyeWorldAtNs=sourceAtNs;'))
             self.assertNotIn('publishedEyeWorldAtNs=lastEye.atNs;',host_eye)

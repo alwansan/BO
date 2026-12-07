@@ -355,6 +355,44 @@ public final class RoomFourHumanOriginalStageTlsTest {
         }
         ok(host.hostCommittedOriginalSceneEpochFromGameThread()==ticket.sceneEpoch);
     }
+    // Exercise a rejection by the real server AFTER the local source
+    // checks and pose preparation. Fault-inject only the server's existing
+    // tick floor, without queuing a fabricated snapshot. Restore it before
+    // allowing the first accepted publication on this exact ticket.
+    private static void rejectHostHumanWorldQueueOffer(RoomSession host,
+            RoomStoryWire.Ticket ticket,int episode)throws Exception{
+        java.lang.reflect.Field serverField=RoomSession.class.getDeclaredField("host");
+        java.lang.reflect.Field tick=RoomSession.class.getDeclaredField("hostEyeWorldTick");
+        java.lang.reflect.Field published=RoomSession.class.getDeclaredField("publishedEyeWorld");
+        java.lang.reflect.Field publishedAt=RoomSession.class.getDeclaredField("publishedEyeWorldAtNs");
+        java.lang.reflect.Field serverLock=RoomTls.Server.class.getDeclaredField("lock");
+        java.lang.reflect.Field floor=RoomTls.Server.class.getDeclaredField("lastWorldSnapshotTick");
+        for(java.lang.reflect.Field f:new java.lang.reflect.Field[]{
+                serverField,tick,published,publishedAt,serverLock,floor})f.setAccessible(true);
+        final Object server=serverField.get(host),guard=serverLock.get(server);
+        final int savedTick=tick.getInt(host);
+        final long savedStamp=publishedAt.getLong(host);
+        final Object savedWorld=published.get(host);
+        ok(savedTick==0&&savedWorld==null);
+        synchronized(guard){
+            ok(floor.getInt(server)==0);
+            floor.setInt(server,1);
+        }
+        try{
+            // Same seed as the next legitimate first source publication.
+            // Local diagnostics/kinematics may still observe the sample;
+            // this test checks publication sequence and cache, not rollback.
+            for(int i=0;i<2;i++){
+                ok(host.observeOriginalEyeFromGameThread(
+                    1200,1400,1700,10000,12000,14000,4500,episode,ticket.mission,ticket.stage));
+                ok(tick.getInt(host)==savedTick&&published.get(host)==savedWorld&&
+                   publishedAt.getLong(host)==savedStamp);
+                ok(ticket.same(host.storyStatus().ticket)&&host.storyStatus().committed);
+            }
+        }finally{
+            synchronized(guard){floor.setInt(server,0);}
+        }
+    }
     // Check the values delivered to the actual native presentation facade
     // for one viewpoint, not a snapshot manufactured by the test.
     private static boolean sameView(int[] frame,RoomWorldSnapshotWire.Snapshot world,
@@ -734,8 +772,10 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(!host.observeOriginalEyeFromGameThread(10,20,30,400,500,600,0,
                 90,2,0,0,System.nanoTime()+TimeUnit.SECONDS.toNanos(1),0));
             ok(host.localCameraEyeFromGameThread()==savedEye);
-            // NOW source-based host first-person body feet seeds three
-            // independent value-only proxies, not original game actors.
+            rejectHostHumanWorldQueueOffer(host,ticket,90);
+            // The first accepted source-based host first-person body feet
+            // publication has three independent value-only proxies, not
+            // original game actors.
             long hostEyeEntry=System.nanoTime();
             ok(host.observeOriginalEyeFromGameThread(
                 1200,1400,1700,10000,12000,14000,4500,90,2,0,0,hostEyeEntry,1));
@@ -751,6 +791,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 }
                 return true;
             });
+            System.out.println("HOST_HUMAN_WORLD_ACCEPTED_TICK_TLS_PASS two server-floor rejections preserve local sequence and cache; recovered tick 1 on all three guest sockets; synthetic only");
             System.out.println("ORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS missing/future/expired and retired source do not consume world tick; restored source delivers tick 1 to all three guests; synthetic only");
             int[] hostBodies=host.allOtherHumanBodiesFromGameThread();
             ok(hostBodies.length==23&&hostBodies[0]==ticket.sceneEpoch&&
