@@ -1,4 +1,27 @@
 {
+  "work69ChatHostInputRoomGeneration": {
+    "date": "2026-12-07",
+    "base": "35a59b9606027a0f3874cf21d09055c404d3883c",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "realTls": 47872624018,
+      "realTlsJob": 146815862421,
+      "androidTls": 47872623884,
+      "preflight": 47872624287,
+      "udp": 47872624184,
+      "androidSource": 47872624217,
+      "markers": [
+        "HOST_STAGE_PREPARE_CALLBACK_IDENTITY_TLS_PASS",
+        "ORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS",
+        "FOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS"
+      ]
+    },
+    "change": "Independent host input native generation: original Java poll had only numeric epoch and could keep old commands or sequence floor across new rooms with reused epoch if no tombstone was polled. Add 11-word JNI-only full host scope prefix (local episode, mission/stage, revision, token, mask, 4 session words) even on idle. Final app active session and exact original source check. Native validate all rows and scope before switching generation. Distinct authenticated room resets old values and sequence even at lower/same epoch; same room rejects conflicting same-epoch scope or regressed local episode, old epoch behavior retained; malformed clears commands not watermark. No change wire, TTL 250/75ms, three polls, actor gate, READY/COMMIT, loader, AI or saves. Synchronous Java source remains authority, not a proof against arbitrary native replay or actual actor controller.",
+    "test": "ORIGINAL_HOST_INPUT_ROOM_GENERATION_PASS native deterministic fixture same/lower epoch, idle new room, malformed out-of-roster row, old ticket conflicts, no raw fallback and tombstone; ORIGINAL_HOST_INPUT_JNI_GENERATION_TLS_PASS four-human actual TLS test full scope, wrong/retired/raw commit rejected. Not run locally; synthetic only.",
+    "next": "Verify new CI and both markers; do not repeat prior successes, no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostStagePrepareCallbackIdentity": {
     "date": "2026-12-07",
     "base": "ae22a944739619ebcd2c70d293f8ae16890cb2bb",

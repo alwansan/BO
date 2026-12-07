@@ -28,6 +28,15 @@ class OriginalHostHumanInbox final {
     std::array<uint32_t,5> lastPoll_{};
     std::array<Clock::time_point,5> acceptedAt_{},receiveDeadline_{};
     uint32_t epoch_=0,polls_=0;
+    struct Scope {
+        uint32_t episode=0,level=0,stage=0,revision=0,tokenHi=0,tokenLo=0,participants=0;
+        std::array<uint32_t,4> session{};
+        bool same(const Scope& other)const noexcept{
+            return episode==other.episode&&level==other.level&&stage==other.stage&&
+                revision==other.revision&&tokenHi==other.tokenHi&&tokenLo==other.tokenLo&&
+                participants==other.participants&&session==other.session;
+        }
+    } scope_{};
     std::thread::id owner_{};
     bool owned_=false;
     bool onOwner()const noexcept{
@@ -35,7 +44,8 @@ class OriginalHostHumanInbox final {
     }
 public:
     static constexpr size_t kFieldsPerPeer=9,kMaxFrame=2+kMaxPeers*kFieldsPerPeer;
-    // Java supplies [committed sceneEpoch, count, 9 fields/peer].
+    static constexpr size_t kScopeWords=11,kMaxScopedFrame=kScopeWords+kMaxFrame;
+    // Raw value fixture: [committed sceneEpoch, count, 9 fields/peer].
     // Each row = [authenticated story player slot, sequence, moveX, moveY, yaw,
     //            fire|jump bits, right stick X, right stick Y, remaining receive ms].
     // -1 = expired latest input. No positive deadline is assigned to it.
@@ -58,6 +68,35 @@ public:
     template<class FinalClock>
     unsigned Ingest(const int32_t* data,size_t length,Clock::time_point now,
                     Clock::time_point queryStarted,FinalClock&& finalClock)noexcept{
+        return IngestValues(data,length,now,queryStarted,finalClock,nullptr);
+    }
+    // Production JNI carries the exact RoomSession host generation even
+    // for an idle poll. A new room may legitimately reuse a numeric epoch.
+    // The full prefix and every row must validate before replacing state.
+    template<class FinalClock>
+    unsigned IngestScoped(const int32_t* data,size_t length,Clock::time_point now,
+                          Clock::time_point queryStarted,FinalClock&& finalClock)noexcept{
+        if(!onOwner())return 0;
+        if(data&&length==2&&data[0]==0&&data[1]==0)
+            return IngestValues(data,length,now,queryStarted,finalClock,nullptr);
+        if(!data||length<kScopeWords+2||length>kMaxScopedFrame||
+           data[0]<=0||data[1]<0||data[1]>7||data[2]<0||data[2]>15||
+           !uint32_t(data[3])||data[4]<0||(!data[4]&&!data[5])||
+           (data[6]!=3&&data[6]!=7&&data[6]!=15)||data[kScopeWords]<=0){
+            ClearCommands();return 0;
+        }
+        Scope selected{};
+        selected.episode=uint32_t(data[0]);selected.level=uint32_t(data[1]);
+        selected.stage=uint32_t(data[2]);selected.revision=uint32_t(data[3]);
+        selected.tokenHi=uint32_t(data[4]);selected.tokenLo=uint32_t(data[5]);
+        selected.participants=uint32_t(data[6]);
+        for(size_t i=0;i<selected.session.size();++i)selected.session[i]=uint32_t(data[7+i]);
+        return IngestValues(data+kScopeWords,length-kScopeWords,now,queryStarted,finalClock,&selected);
+    }
+private:
+    template<class FinalClock>
+    unsigned IngestValues(const int32_t* data,size_t length,Clock::time_point now,
+                    Clock::time_point queryStarted,FinalClock&& finalClock,const Scope* scope)noexcept{
         if(!onOwner())return 0;
         // A malformed bridge reply is not a valid idle poll. Neutralize
         // previously held commands but keep the accepted epoch/watermarks.
@@ -69,6 +108,7 @@ public:
             Reset();
             return 0;
         }
+        if(!scope&&scope_.episode)return invalid(); // no unscoped fallback
         if(rawEpoch<=0||count<0||count>static_cast<int32_t>(kMaxPeers)||
            length!=2u+static_cast<size_t>(count)*kFieldsPerPeer)return invalid();
         std::array<TrustedHumanCommand,kMaxPeers> pending{};
@@ -78,6 +118,7 @@ public:
             const int32_t* row=data+2+i*kFieldsPerPeer;
             const int32_t id=row[0],sequence=row[1],x=row[2],y=row[3],yaw=row[4],flags=row[5];
             if(id<=prev||id>4||sequence<=0||
+               (scope&&!(scope->participants&(1u<<(id-1))))||
                x< -1000||x>1000||y< -1000||y>1000||
                yaw< -18000||yaw>18000||flags<0||flags>3||
                row[6]<-32768||row[6]>32767||row[7]<-32768||row[7]>32767||
@@ -95,15 +136,20 @@ public:
         if(checkedAt<now)return invalid();
         if(!owned_){owner_=std::this_thread::get_id();owned_=true;}
         const uint32_t epoch=static_cast<uint32_t>(rawEpoch);
-        // Delayed authenticated packets from an older room story must never
-        // resurrect an old player or FIRE input in the active game epoch.
-        // A deliberate room Reset() is required before accepting a new lower
-        // epoch in a fresh authenticated session.
-        if(epoch_&&epoch<epoch_)return 0;
-        if(epoch_!=epoch){
+        // A synchronous Java reply with a distinct authenticated room
+        // identity starts a fresh generation, even if its epoch repeats.
+        // Within one room, never adopt a conflicting same-epoch ticket or
+        // older original episode; older epochs retain their old policy.
+        const bool roomChanged=scope&&(!scope_.episode||scope->session!=scope_.session);
+        if(!roomChanged&&epoch_&&epoch<epoch_)return 0;
+        if(scope&&!roomChanged&&
+           (scope->episode<scope_.episode||
+            (epoch_==epoch&&!scope_.same(*scope))))return invalid();
+        if(roomChanged||epoch_!=epoch){
             ClearCommands();
             epoch_=epoch;lastSequence_={};polls_=0;
         }
+        if(scope)scope_=*scope;
         // Integer overflow cannot revalidate expired inputs.
         if(++polls_==0){
             polls_=1;ClearCommands();
@@ -130,6 +176,7 @@ public:
         }
         return accepted;
     }
+public:
     bool Fresh(uint8_t peer,TrustedHumanCommand& out,
                Clock::time_point now=Clock::now())const noexcept{
         if(!owned_||!onOwner()||peer<2||peer>4||!epoch_||
@@ -143,7 +190,7 @@ public:
     bool Reset()noexcept{
         if(!onOwner())return false;
         ClearCommands();
-        epoch_=polls_=0;lastSequence_={};
+        epoch_=polls_=0;lastSequence_={};scope_={};
         return true;
     }
     // Neutralize on a bridge failure without authorizing replay or epoch rollback.

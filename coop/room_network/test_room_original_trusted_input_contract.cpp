@@ -179,7 +179,55 @@ static void TestMalformedBridgeNeutralizes(){
     std::cout<<"ORIGINAL_HOST_INPUT_MALFORMED_BRIDGE_NEUTRAL_PASS all three slots neutral, atomic validation, no replay/age renewal, valid idle/old epoch/foreign thread preserve eligible state; synthetic only\n";
 }
 
+static void TestScopedRoomGeneration(){
+    using namespace std::chrono;
+    OriginalHostHumanInbox inbox;
+    TrustedHumanCommand out{};
+    const auto t=steady_clock::time_point{}+seconds(6);
+    const auto ingest=[&](const auto& frame){
+        return inbox.IngestScoped(frame,std::size(frame),t,t,[&](){return t;});
+    };
+    // [episode, level, stage, revision, tokenHi, tokenLo, participants,
+    //  four session words], followed by the ordinary nine-field rows.
+    const int32_t first[]={9,2,1,7,1,11,15,101,102,103,104,42,3,
+        2,10,500,0,0,1,0,0,250,3,10,0,500,0,2,0,0,250,
+        4,10,-500,0,0,3,0,0,250};
+    assert(ingest(first)==3&&inbox.Epoch()==42);
+    for(uint8_t peer=2;peer<=4;++peer)assert(inbox.Fresh(peer,out,t)&&out.sequence==10);
+    // A different room header with a malformed row must not reset the
+    // old accepted watermark; no peer may retain a held command.
+    const int32_t malformed[]={1,0,1,2,1,22,3,201,202,203,204,42,1,
+        4,1,500,0,0,1,0,0,250};
+    assert(ingest(malformed)==0&&inbox.Epoch()==42);
+    for(uint8_t peer=2;peer<=4;++peer)assert(!inbox.Fresh(peer,out,t));
+    assert(ingest(first)==0);
+    const int32_t changedToken[]={9,2,1,7,1,12,15,101,102,103,104,42,0};
+    assert(ingest(changedToken)==0&&ingest(first)==0);
+    const int32_t sameRoomNext[]={10,3,1,7,1,13,15,101,102,103,104,43,1,
+        2,1,0,0,0,0,0,0,250};
+    assert(ingest(sameRoomNext)==1&&inbox.Epoch()==43);
+    assert(inbox.Fresh(2,out,t)&&out.sequence==1&&!out.flags);
+    assert(ingest(first)==0&&inbox.Epoch()==43);
+    const int32_t newRoomIdle[]={1,0,1,2,1,22,3,201,202,203,204,43,0};
+    assert(ingest(newRoomIdle)==0&&inbox.Epoch()==43&&!inbox.Fresh(2,out,t));
+    const int32_t newRoomFirst[]={1,0,1,2,1,22,3,201,202,203,204,43,1,
+        2,1,0,0,0,0,0,0,250};
+    assert(ingest(newRoomFirst)==1&&inbox.Fresh(2,out,t)&&out.sequence==1);
+    assert(!inbox.Fresh(3,out,t)&&!inbox.Fresh(4,out,t));
+    const int32_t lowerNewRoom[]={2,0,1,4,1,33,3,301,302,303,304,1,1,
+        2,1,0,0,0,0,0,0,250};
+    assert(ingest(lowerNewRoom)==1&&inbox.Epoch()==1&&inbox.Fresh(2,out,t));
+    const int32_t raw[]={1,1,2,2,0,0,0,3,0,0,250};
+    assert(inbox.Ingest(raw,std::size(raw),t)==0&&!inbox.Fresh(2,out,t));
+    assert(ingest(lowerNewRoom)==0);
+    const int32_t ended[]={0,0};
+    assert(ingest(ended)==0&&inbox.Epoch()==0);
+    assert(ingest(lowerNewRoom)==1);
+    std::cout<<"ORIGINAL_HOST_INPUT_ROOM_GENERATION_PASS exact room scope, idle replacement, lower/reused epoch, malformed row and conflicting ticket fail closed; synthetic only\n";
+}
+
 int main(){
+    TestScopedRoomGeneration();
     TestFinalIngressClock();
     TestMalformedBridgeNeutralizes();
     TestElapsedTimeAndBridgeFailure();

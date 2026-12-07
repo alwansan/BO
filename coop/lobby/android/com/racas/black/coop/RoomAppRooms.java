@@ -239,7 +239,10 @@ public final class RoomAppRooms {
  /**
   * TRUE TLS peer-identity-validated HUMAN INPUT drained on the actual BLACK
   * original game thread only, after a real story COMMIT.
-  * Shape: [sceneEpoch, count, [trustedPeer,sequence,moveX,moveY,yaw,fire|jump,lookX,lookY,remainingMs]*].
+  * JNI-only prefix: [localEpisode,mission,stage,revision,tokenHi,tokenLo,
+  * participants,session0..3], followed by [sceneEpoch,count,
+  * [trustedPeer,sequence,moveX,moveY,yaw,fire|jump,lookX,lookY,remainingMs]*].
+  * Even an idle poll carries the exact authenticated room generation.
   * remainingMs is the original host TLS receive budget (0..250, -1 expired).
   * An expired latest row still consumes its sequence but cannot renew intent.
   * The TLS server enforces identity, ticket, revision, sequence and 250ms
@@ -262,9 +265,9 @@ public final class RoomAppRooms {
   java.util.ArrayList<RoomTls.Server.TrustedInput> items=
       new java.util.ArrayList<>(source);
   items.sort((a,b)->Integer.compare(a.playerSlot,b.playerSlot));
-  int[] frame=new int[2+items.size()*9];
-  frame[0]=after.ticket.sceneEpoch;
-   frame[1]=items.size();
+  int[] frame=new int[13+items.size()*9];
+  frame[11]=after.ticket.sceneEpoch;
+   frame[12]=items.size();
    int last=1;
    int activity=0;
   for(int i=0;i<items.size();i++){
@@ -272,7 +275,7 @@ public final class RoomAppRooms {
    RoomHumanInputWire.Input input=trusted.value;
    if(trusted.playerSlot<=last||trusted.playerSlot>4||input==null||
       !input.matches(after.ticket)||input.sequence<=0)return new int[]{0,0};
-   int at=2+i*9;
+   int at=13+i*9;
    frame[at]=trusted.playerSlot;frame[at+1]=input.sequence;
    frame[at+2]=input.moveX;frame[at+3]=input.moveY;
    frame[at+4]=input.yaw;
@@ -287,7 +290,15 @@ public final class RoomAppRooms {
    if(!session.originalHostInputScopeCurrentFromGameThread(after.ticket))
        return new int[]{0,0};
    hostInput.sample(activity);
-  return frame;
+   // Capture the complete generation at the final handoff. The active
+   // app session may have been replaced before the old object is closed.
+   synchronized(RoomAppRooms.class){
+    if(active!=session)return new int[]{0,0};
+    int[] identity=session.originalHostInputEnvelopeFromGameThread(after.ticket);
+    if(identity==null)return new int[]{0,0};
+    System.arraycopy(identity,0,frame,0,11);
+    return frame;
+   }
  }
  /**
   * GUEST only: authenticated HOST world -> original BLACK game thread.

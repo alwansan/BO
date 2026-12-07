@@ -1,3 +1,13 @@
+## Chat Work69 — عزل جيل أوامر تحكم المضيف عبر JNI، 2026-12-07
+
+على `35a59b9606027a0f3874cf21d09055c404d3883c` CI 5/5: UDP47872624184 وTLS47872624018/job146815862421 وpreflight47872624287 وAndroid TLS47872623884 وAndroid source47872624217. السجل أكد HOST_STAGE_PREPARE_CALLBACK_IDENTITY_TLS_PASS وORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS وFOUR_HUMAN_NEXT_STAGE_SAME_ROSTER_TLS_PASS. لا إعادة يدوية.
+
+فجوة حركة مستقلة: JNI host input كان يحمل epoch فقط؛ إذا استبدلت الغرفة دون poll tombstone فقد يتكرر/ينخفض epoch وتبقى أوامر أو watermark قديمة. أضيف prefix JNI من11 كلمة (الحلقة الأصلية/المستوى/المرحلة/revision/token/mask/session كاملة) حتى عند idle؛ RoomAppRooms يتحقق من active والجلسة المؤهلة نفسها عند التسليم. native يتحقق من كل الصفوف والـmask قبل استبدال الجيل: غرفة مختلفة موثقة تعيد تسلسل القبول ولو epoch مكرر/أقل؛ نفس الغرفة لا تقبل تذكرة متعارضة بنفس epoch أو حلقة متراجعة، وسياسة old epoch السابقة باقية. الرد التالف يمسح القيم لا watermark، raw fixture لا يصبح fallback إنتاجياً. لا تغيير wire أو TTL 250/75ms و3 polls أو READY/COMMIT أو gate actor/loader/AI/save. المصدر synchronous Java، لا ضمان ضد replay خارج هذا المسار ولا تحكم محرك أصلي.
+
+ORIGINAL_HOST_INPUT_ROOM_GENERATION_PASS متوقعة في fixture native (idle/new session، reused/lower epoch، malformed/mask، old scope، raw رفض، tombstone). ORIGINAL_HOST_INPUT_JNI_GENERATION_TLS_PASS متوقعة من TLS الأربعة (prefix كامل وepisode، wrong/retired/raw commit رفض). اصطناعي فقط، لم يشغّل محلياً. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — PREPARE مرتبط بهوية رصد المرحلة الوارد، 2026-12-07
 
 على `ae22a944739619ebcd2c70d293f8ae16890cb2bb` CI 5/5: UDP47870737652 وTLS47870737466/job146809170584 وpreflight47870737392 وAndroid TLS47870737360 وAndroid source47870737665. السجل أكد GUEST_PAD_PRODUCER_ACCEPTED_SEQUENCE_TLS_PASS وGUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS. لا إعادة يدوية.

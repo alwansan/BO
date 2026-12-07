@@ -860,6 +860,17 @@ public final class RoomSession implements AutoCloseable {
     public boolean originalHostInputScopeCurrentFromGameThread(RoomStoryWire.Ticket expected){
         synchronized(lock){return originalHostInputScopeCurrentLocked(expected);}
     }
+    /** JNI-only generation prefix for the exact original host input poll.
+     * No new authority, network fields or actor pointers. */
+    public int[] originalHostInputEnvelopeFromGameThread(RoomStoryWire.Ticket expected){
+        synchronized(lock){
+            if(!originalHostInputScopeCurrentLocked(expected))return null;
+            java.nio.ByteBuffer session=java.nio.ByteBuffer.wrap(expected.session());
+            return new int[]{originalRunningReadyEpisode,expected.mission,expected.stage,
+                (int)expected.rosterRevision,(int)(expected.token>>>32),(int)expected.token,
+                expected.participants,session.getInt(),session.getInt(),session.getInt(),session.getInt()};
+        }
+    }
     private boolean originalHostInputScopeCurrentLocked(RoomStoryWire.Ticket expected){
         if(expected==null||originalRunningReadyEpisode<=retiredOriginalSceneEpisode||
            System.nanoTime()-lastSourceStageAtNs<0)return false;

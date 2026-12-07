@@ -93,6 +93,15 @@ public final class RoomFourHumanOriginalStageTlsTest {
         for(RoomSession g:guests)if(!g.storyStatus().committed)return false;
         return true;
     }
+    private static void hostInputEnvelope(RoomSession host,RoomStoryWire.Ticket ticket,int episode){
+        int[] prefix=host.originalHostInputEnvelopeFromGameThread(ticket);
+        ok(prefix!=null&&prefix.length==11&&prefix[0]==episode&&
+            prefix[1]==ticket.mission&&prefix[2]==ticket.stage&&
+            prefix[3]==(int)ticket.rosterRevision&&prefix[4]==(int)(ticket.token>>>32)&&
+            prefix[5]==(int)ticket.token&&prefix[6]==ticket.participants);
+        java.nio.ByteBuffer session=java.nio.ByteBuffer.wrap(ticket.session());
+        for(int i=7;i<11;i++)ok(prefix[i]==session.getInt());
+    }
     private static void presentation(RoomSession session,RoomStoryWire.Ticket ticket,
                                      int episode,int slot){
         int[] frame=session.otherHumanPresentationFromGameThread();
@@ -600,6 +609,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(guest.reportSceneLoadedFromGameThread(0,1,1));
             until(()->allCommitted(host,new RoomSession[]{guest}));
             ok(!host.originalHostInputScopeCurrentFromGameThread(t));
+            ok(host.originalHostInputEnvelopeFromGameThread(t)==null);
             ok(guest.offerHumanInputFromGameThread(1,0,0,0,false,false));
             until(()->{
                 ok(host.drainOriginalHostInputsFromGameThread(t)==null);
@@ -976,6 +986,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
             System.out.println("ORIGINAL_GUEST_PAD_NATIVE_JAVA_BUDGET_PASS invalid/combined expired/future callback rejected, fresh same sequence delivered; synthetic only");
             System.out.println("ORIGINAL_GUEST_SOURCE_STAMP_RETIREMENT_TLS_PASS missing or retired source denies input, camera sequence and human world read on all three guests; restored scope delivers input sequence 1; synthetic only");
             ok(host.originalHostInputScopeCurrentFromGameThread(ticket));
+            hostInputEnvelope(host,ticket,90);
+            ok(host.originalHostInputEnvelopeFromGameThread(wrongInputTicket)==null);
+            ok(host.originalHostInputEnvelopeFromGameThread(null)==null);
             java.util.concurrent.atomic.AtomicBoolean foreignInputDenied=new java.util.concurrent.atomic.AtomicBoolean();
             Thread foreignInput=new Thread(()->foreignInputDenied.set(
                 host.drainOriginalHostInputsFromGameThread(ticket)==null));
@@ -1325,6 +1338,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(host.attestOriginalRunningSceneFromGameThread(90,2,0,0,0,0,0,0)==0);
             ok(host.hostCommittedOriginalSceneEpochFromGameThread()==0);
             ok(host.drainOriginalHostInputsFromGameThread(next)==null);
+            ok(host.originalHostInputEnvelopeFromGameThread(next)==null);
             ok(Arrays.stream(host.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
             until(()->{
                 for(int i=0;i<3;i++){
@@ -1528,6 +1542,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 return freshInputs.size()==3;
             });
             ok(freshInputs.containsAll(Arrays.asList(2,3,4)));
+            hostInputEnvelope(host,campaign,91);
+            ok(host.originalHostInputEnvelopeFromGameThread(next)==null);
+            System.out.println("ORIGINAL_HOST_INPUT_JNI_GENERATION_TLS_PASS full room/ticket prefix and local episode match current host; raw commit, retired and wrong ticket rejected; synthetic only");
             System.out.println("ORIGINAL_HOST_SCOPED_INPUT_TLS_PASS current attested host ticket, foreign thread and retired ticket denied, all three inputs resume on next stage; synthetic only");
             System.out.println("ORIGINAL_GUEST_SCOPED_PAD_TLS_PASS current original source, same-stage reload retires old input scope, later qualified ticket resumes three guests; synthetic only");
             ok(host.cancelStoryFromGameThread());

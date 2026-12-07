@@ -44,7 +44,7 @@ inline void PollOriginalHostHumanInputs(JNIEnv* env,jobject activity,jclass cls)
     if(env->ExceptionCheck()){
         env->ExceptionClear();env->DeleteLocalRef(frame);inbox.ClearCommands();return;
     }
-    constexpr auto kMaxFrame=OriginalHostHumanInbox::kMaxFrame;
+    constexpr auto kMaxFrame=OriginalHostHumanInbox::kMaxScopedFrame;
     if(n<2||n>static_cast<jsize>(kMaxFrame)){
         inbox.ClearCommands();
         env->DeleteLocalRef(frame);
@@ -61,7 +61,7 @@ inline void PollOriginalHostHumanInputs(JNIEnv* env,jobject activity,jclass cls)
     env->DeleteLocalRef(frame);
     std::array<int32_t,kMaxFrame> safe{};
     for(jsize i=0;i<n;++i)safe[static_cast<size_t>(i)]=static_cast<int32_t>(raw[static_cast<size_t>(i)]);
-    if(inbox.Ingest(safe.data(),static_cast<size_t>(n),
+    if(inbox.IngestScoped(safe.data(),static_cast<size_t>(n),
                     std::chrono::steady_clock::now(),queryStarted,
                     []()noexcept{return std::chrono::steady_clock::now();})!=0){
         static std::atomic<bool> first{false};
