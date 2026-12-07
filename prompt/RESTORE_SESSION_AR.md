@@ -1,3 +1,13 @@
+## Chat Work69 — ترتيب التقاط تقرير التحكم الأصلي ومنع عودة الضغط القديم، 2026-12-07
+
+على `3da6ed38cd9eeb1ed4a4e3230807aeb6d065f75b` CI 4/4: preflight47793609682/job146541735777 أكد ORIGINAL_PAD_AXIS_ROUNDTRIP_PASS وORIGINAL_HOST_PAD_AXIS_ROUNDTRIP_PLAN_PASS وORIGINAL_NATIVE_PORT1_2_3_TLS_PAD_BRIDGE_SAFE_NO_ACTOR_PASS؛ parallel47793609651 وAndroid source47793609678 وUDP47793609661 ناجحة. لا إعادة يدوية.
+
+فجوة تحكم مستقلة في OriginalLocalPadTap (الالتقاط الوحيد بعد touch::Apply): timestamp يُمرر قبل أخذ lock؛ كان يمكن لتقرير أقدم أن يحل محل release أحدث، وnowMs=0 كان يبقي held report. نضيف captureFloor تحت نفس lock. zero/rollback يمسح frame/timestamp دون مسح high water أو زيادة serial؛ بعد invalidation أو Reset لا يقبل timestamp أصغر أو مساوٍ للحد، والاستعادة فقط بتقرير أحدث. عند الحالة الصالحة يبقى نفس millisecond مقبولاً وفق ترتيب lock/serial، حتى لا يضيع release. هذه سياسة fail-closed لساعة SDL؛ قد تؤجل التحكم حتى تجاوز timestamp السابق عند rollback. لا تغيير 250ms أو scope floor/40Hz/JNI/wire أو native port enablement/READY/COMMIT/actor/AI/save. لا ضمان ترتيب تقارير مختلفة تحمل timestamp متساوياً خارج ترتيب lock ولا قياس حي.
+
+fixture actual shared tap/host intent/guest scoped report: held ثم release بنفس millisecond، تقرير أقدم، إعادة استعمال الحد، zero، Reset، استعادة بوقت أحدث مع axes/buttons وإفلات. ORIGINAL_PAD_CAPTURE_ORDER_PASS متوقعة؛ staging يثبت lock ثم الحارس قبل serial/publish وحفظ floor عند reset. لم يشغّل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تحويل محاور عصا الضيف والمضيف دون فقد أول حركة، 2026-12-07
 
 على `be1476ef0f266b218b3a4e95aa1d184a0e3bb358` CI 5/5: preflight47791609153/job146534958496 أكد MOD_HUMAN_HEADING_DISCONTINUITY_PASS وMOD_HUMAN_LIVE_HEADING_SCOPE_PASS؛ parallel47791609156 وAndroid source47791609145 وWARP47791609324 وUDP47791609075 ناجحة. لا إعادة يدوية.

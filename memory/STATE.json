@@ -1,4 +1,26 @@
 {
+  "work69ChatOriginalPadCaptureOrder": {
+    "date": "2026-12-07",
+    "base": "3da6ed38cd9eeb1ed4a4e3230807aeb6d065f75b",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47793609682,
+      "preflightJob": 146541735777,
+      "parallel": 47793609651,
+      "androidSource": 47793609678,
+      "udp": 47793609661,
+      "markers": [
+        "ORIGINAL_PAD_AXIS_ROUNDTRIP_PASS",
+        "ORIGINAL_HOST_PAD_AXIS_ROUNDTRIP_PLAN_PASS",
+        "ORIGINAL_NATIVE_PORT1_2_3_TLS_PAD_BRIDGE_SAFE_NO_ACTOR_PASS"
+      ]
+    },
+    "change": "Shared original post-touch pad tap preserves monotonic capture timestamp floor under its lock. Zero/older capture clears current report without resetting high water or serial; strictly newer report needed after invalidation/reset. Same-ms reports still ordered by serial while valid. Host intent and guest scoped report use same unchanged gate; no cadence, wire, actor activation or authority expansion.",
+    "test": "ORIGINAL_PAD_CAPTURE_ORDER_PASS expected; host and guest gate regression including release, delayed/zero/reset/recovery. Not run locally.",
+    "next": "Verify ordinary CI and marker then independent gameplay gap; no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOriginalPadAxisRoundtrip": {
     "date": "2026-12-07",
     "base": "be1476ef0f266b218b3a4e95aa1d184a0e3bb358",

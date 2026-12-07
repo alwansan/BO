@@ -1411,6 +1411,16 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('if(env->ExceptionCheck()){env->ExceptionClear();reports.Reset();return;}',pad)
             pad_tap=(root/'src/coop/room_original_local_pad_tap.hpp').read_text(encoding='utf-8')
             self.assertIn('class OriginalGuestScopedPadReportGate final',pad_tap)
+            capture=pad_tap.split('void Capture(OriginalLocalPadFrame sample,',1)[1].split('OriginalLocalPadFrame Read(',1)[0]
+            self.assertIn('captureFloor_=0;',pad_tap)
+            self.assertIn('if(!nowMs||nowMs<captureFloor_||',capture)
+            self.assertIn('(!timestamp_&&nowMs==captureFloor_)||serial_==UINT64_MAX',capture)
+            self.assertLess(capture.index('std::lock_guard guard(lock_);'),capture.index('nowMs<captureFloor_'))
+            self.assertLess(capture.index('frame_={};timestamp_=0;return;'),capture.index('++serial_;'))
+            self.assertIn('timestamp_=captureFloor_=nowMs;',capture)
+            tap_reset=pad_tap.split('    void Reset()noexcept{',1)[1].split('\n    }',1)[0]
+            self.assertIn('timestamp_=0;',tap_reset)
+            self.assertNotIn('captureFloor_=',tap_reset)
             self.assertIn('if(!SameOriginalGuestCanonicalScope(key_,key)){',pad_tap)
             self.assertIn('Reset();key_=key;',pad_tap)
             self.assertIn('static thread_local OriginalGuestScopedPadReportGate reports;',pad_tap)

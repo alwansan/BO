@@ -18,17 +18,24 @@ struct OriginalLocalPadFrame {
 class OriginalLocalPadTap final {
     mutable std::mutex lock_;
     OriginalLocalPadFrame frame_{};
-    uint64_t timestamp_=0,serial_=0;
+    uint64_t timestamp_=0,serial_=0,captureFloor_=0;
     static constexpr uint64_t kFreshMs=250;
 public:
     // Keep all axes, buttons and the timestamp in the same report.
     void Capture(OriginalLocalPadFrame sample,uint64_t nowMs)noexcept {
-        if(nowMs==0)return;
         std::lock_guard guard(lock_);
-        if(serial_==UINT64_MAX){frame_={};timestamp_=0;return;}
+        // A delayed capture must not replace a newer release (or renew
+        // held controls). Zero/rollback invalidates the visible report,
+        // not the high-water timestamp. After invalidation require a
+        // strictly later capture before restoring controls. Ordinary
+        // same-millisecond captures remain ordered by this lock/serial.
+        if(!nowMs||nowMs<captureFloor_||
+           (!timestamp_&&nowMs==captureFloor_)||serial_==UINT64_MAX){
+            frame_={};timestamp_=0;return;
+        }
         ++serial_;
         frame_=sample;
-        timestamp_=nowMs;
+        timestamp_=captureFloor_=nowMs;
     }
     OriginalLocalPadFrame Read(uint64_t nowMs)const noexcept {
         return ReadAfter(nowMs,0,0);
@@ -47,6 +54,7 @@ public:
     void Reset()noexcept{
         std::lock_guard guard(lock_);
         frame_={};
+        // Explicit value reset does not authorize an older capture.
         timestamp_=0;
     }
 };

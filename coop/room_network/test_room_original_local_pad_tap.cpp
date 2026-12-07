@@ -169,6 +169,62 @@ int main(){
         ++at;assert(!observe(key,104).connected);
     }
     std::cout<<"ORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS all nine native launch fields and world, strictly later complete reports, bridge loss and release; synthetic only\n";
+    // Exercise the shared original post-touch report, not a second Poll.
+    // A delayed/invalid capture must never turn an observed release back
+    // into held controls on either the host or the guest path.
+    {
+        OriginalLocalPadTap ordered;
+        OriginalScenePadIntent hostIntent;
+        OriginalGuestScopedPadReportGate guest;
+        const OriginalGuestLaunchMatchKey key{7,8,9,1,2,2,0,2,3};
+        const OriginalLocalPadFrame pressed{true,true,16000,-22000,255,255,12000,-10000};
+        const OriginalLocalPadFrame release{};
+        const auto host=[&](uint64_t now){
+            return hostIntent.Observe(ordered,true,7,100,2,0,now);
+        };
+        const auto remote=[&](uint64_t now){
+            return guest.Observe(ordered,true,key,100,now);
+        };
+        const auto neutral=[&](uint64_t now){
+            const auto value=remote(now);
+            assert(host(now)==0&&!value.connected&&!value.lx&&!value.ly&&
+                   !value.rx&&!value.ry&&!value.a&&!value.rightTrigger);
+        };
+        neutral(100);
+        ordered.Capture(pressed,101);
+        assert(host(102)==3&&remote(102).connected);
+        ordered.Capture(release,101); // same millisecond, later serial
+        neutral(103);
+        const auto releaseSerial=ordered.CaptureSerial();
+        ordered.Capture(pressed,100); // delayed pre-release capture
+        neutral(104);
+        assert(ordered.CaptureSerial()==releaseSerial);
+        ordered.Capture(pressed,101); // cannot reuse invalidated high water
+        neutral(105);
+        assert(ordered.CaptureSerial()==releaseSerial);
+        ordered.Capture(pressed,106);
+        assert(host(107)==3&&remote(107).rx==12000);
+        const auto heldSerial=ordered.CaptureSerial();
+        ordered.Capture(pressed,0); // invalid clock invalidates held values
+        neutral(108);
+        ordered.Capture(pressed,105);
+        neutral(109);
+        ordered.Capture(pressed,106);
+        neutral(110);
+        assert(ordered.CaptureSerial()==heldSerial);
+        ordered.Capture(pressed,111);
+        assert(host(112)==3&&remote(112).connected);
+        ordered.Reset();
+        ordered.Capture(pressed,110);
+        neutral(113);
+        ordered.Capture(pressed,111);
+        neutral(114);
+        ordered.Capture(pressed,115);
+        assert(host(116)==3&&remote(116).connected);
+        ordered.Capture(release,115); // ordered same-ms release still wins
+        neutral(117);
+    }
+    std::cout<<"ORIGINAL_PAD_CAPTURE_ORDER_PASS same-ms release, delayed/zero capture invalidation, preserved timestamp floor, fresh host/guest recovery; synthetic only\n";
     std::cout<<"ORIGINAL_SCENE_PAD_INTENT_PASS: post-qualification original report only, independent fire/jump intent, expiry/release/new scene/rollback neutral\n";
     std::cout<<"ORIGINAL_TOUCH_MERGED_PAD_TAP_PASS: sampled once after touch::Apply, stale/release goes neutral, no second pad Poll and no game memory writes\n";
 }
