@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "run": 47948095651,
+  "job": 147078742617,
+  "sourceRevision": "48169c8de4e84f18ec79c39cdef7a7a6506c0893",
+  "workflowConclusion": "failure",
+  "regressionRun": 47948095469,
+  "regressionJob": 147078741256,
+  "regressionConclusion": "success",
+  "steps": [
+    {
+      "number": 3,
+      "name": "Validate bounded attachment query and retained pixel oracle",
+      "conclusion": "failure"
+    },
+    {
+      "number": 4,
+      "name": "Verify maxCount one, NULL count, full exact set and retained A-B-A draws",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 5,
+      "name": "Retain only bounded aggregate",
+      "conclusion": "success"
+    }
+  ],
+  "traceback": [
+    "Traceback (most recent call last):",
+    "  File \"/home/runner/work/BO/BO/qa/black-android-emulator/x86_app_attachment_query_capacity/arm_texture_layers_probe.py\", line 640, in <module>",
+    "    self_test()",
+    "  File \"/home/runner/work/BO/BO/qa/black-android-emulator/x86_app_attachment_query_capacity/arm_texture_layers_probe.py\", line 290, in self_test",
+    "    assert expected_source.count(old)==1",
+    "           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^",
+    "AssertionError",
+    "##[error]Process completed with exit code 1."
+  ],
+  "artifactCount": 0,
+  "sourceSelfTestPassed": false,
+  "emulatorStepStarted": false,
+  "syntheticApkBuilt": false,
+  "syntheticApkInstalled": false,
+  "applicationResultObserved": false,
+  "runtimeAcceptance": false,
+  "nativeArm64Verified": false,
+  "physicalPhonePairVerified": false,
+  "sharedGameplayVerified": false,
+  "privateAssetsUsed": false,
+  "failedPythonBlob": "0e2f6f2795d0b4489d7fbb6cda586f9b9812c85a",
+  "unchangedProbeCBlob": "884f1a9f1ea367d8c8052555a8f923e80a72b176",
+  "baselineCBlob": "7753f9abb08b3c7ae5935a6065d680d16586a4af",
+  "failedReplay": {
+    "replacementIndex": 7,
+    "oldAnchorCount": 0,
+    "oldAndNewIdentical": true
+  },
+  "repair": {
+    "oldJniSymbol": "Java_org_blacklab_x86uniformprogramisolation_ArmTextureLayersProbe_observe",
+    "newJniSymbol": "Java_org_blacklab_x86attachmentcapacity_ArmTextureLayersProbe_observe",
+    "onlyPythonReplacementPairChanged": true,
+    "sourceReplayExact": true,
+    "acceptancePredicatesChanged": false
+  }
+}
