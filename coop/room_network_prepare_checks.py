@@ -671,6 +671,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             kinematics=(root/'app/src/main/java/com/racas/black/coop/RoomHostHumanKinematics.java').read_text(encoding='utf-8')
             self.assertIn('final class RoomHostHumanKinematics',kinematics)
             feet_reconcile=kinematics.split('boolean reconcileOriginalGuestFeet(',1)[1].split('List<RoomWorldSnapshotWire.Avatar> remotePoses(',1)[0]
+            self.assertIn('if((double)moveX*moveX+(double)moveY*moveY+(double)moveZ*moveZ>maxStep*maxStep){',feet_reconcile)
+            self.assertIn('moveX=(long)stepX;moveY=(long)stepY;moveZ=(long)stepZ;',feet_reconcile)
             self.assertLess(feet_reconcile.index('!RoomTls.cameraReceiptFresh(receivedAtNs,nowNs)'),feet_reconcile.index('p.x=(int)nx'))
             self.assertLess(feet_reconcile.index('!RoomTls.cameraReceiptFresh(receivedAtNs,nowNs)'),feet_reconcile.index('p.lastSourceSeq=sample.sequence'))
             self.assertIn('MAX_STEP_CM',kinematics)

@@ -169,9 +169,18 @@ final class RoomHostHumanKinematics {
         final double distance=Math.sqrt((double)dx*dx+(double)dy*dy+
                                         (double)dz*dz);
         final double ratio=distance>maxStep?maxStep/distance:1.0;
-        final long nx=(long)p.x+Math.round(dx*ratio);
-        final long ny=(long)p.y+Math.round(dy*ratio);
-        final long nz=(long)p.z+Math.round(dz*ratio);
+        final double stepX=dx*ratio,stepY=dy*ratio,stepZ=dz*ratio;
+        long moveX=Math.round(stepX),moveY=Math.round(stepY),moveZ=Math.round(stepZ);
+        // Independent rounding can put the integer displacement outside
+        // the same 3D speed sphere (for example 42 cm on each axis at a
+        // 72 cm budget). Fall back to symmetric truncation toward zero
+        // only in that case; never enlarge the receipt-based allowance.
+        if((double)moveX*moveX+(double)moveY*moveY+(double)moveZ*moveZ>maxStep*maxStep){
+            moveX=(long)stepX;moveY=(long)stepY;moveZ=(long)stepZ;
+        }
+        final long nx=(long)p.x+moveX;
+        final long ny=(long)p.y+moveY;
+        final long nz=(long)p.z+moveZ;
         if(nx< -MAX_CM||nx>MAX_CM||ny< -MAX_CM||ny>MAX_CM||
            nz< -MAX_CM||nz>MAX_CM)return false;
         p.x=(int)nx;p.y=(int)ny;p.z=(int)nz;

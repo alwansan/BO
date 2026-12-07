@@ -1,3 +1,13 @@
+## Chat Work69 — حفظ حد خطوة أقدام الضيف بعد التقريب ثلاثي الأبعاد، 2026-12-07
+
+على `3fadce517b3e9d9a09140c405a604fba0b10d31f` CI 5/5: TLS47750339097/job146401475803 أكد GUEST_CAMERA_SUPERSEDED_OUTPUT_TLS_PASS وGUEST_INPUT_SUPERSEDED_OUTPUT_TLS_PASS؛ UDP47750339107 وAndroid source47750339089 وAndroid platform47750339155 وpreflight47750339232 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في تسوية موقع القدم لدى المضيف: تقريب مركبات خطوة 3D منفردة قد يتجاوز maxStep رغم clamp، مثال 42cm على كل محور عند حد72cm. نبقي التقريب الحالي إذا داخل الكرة، وعند تجاوزه نقطع المركبات نحو الصفر، دون زيادة حد السرعة أو تغيير receipt clocks/pose yaw/control/slot/scene/transport. اختيار محافظ قد ينقص أقل من سنتيمتر لكل مركبة عن القيمة العشرية؛ لا collision أو native actor.
+
+fixture ثمانية اتجاهات الإشارات، حدود 72/24/192cm، خطوة قصيرة غير مقيدة دقيقة، اتجاه/حداثة وموضع مستقل للآخرين. HOST_ORIGINAL_FEET_INTEGER_STEP_BUDGET_PASS متوقعة. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — رفض عينة موقع مختارة استُبدلت أثناء انتظار الإرسال، 2026-12-07
 
 على `0e13136b452db50166830c86630106aa1e05120a` CI 5/5: TLS47749295302/job146398188326 أكد GUEST_INPUT_SUPERSEDED_OUTPUT_TLS_PASS وGUEST_MOTION_OUTPUT_RETIREMENT_TLS_PASS؛ UDP47749295350 وAndroid source47749295320 وAndroid platform47749295390 وpreflight47749295311 ناجحة. لا إعادة يدوية.

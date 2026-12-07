@@ -124,6 +124,44 @@ public final class RoomHostHumanKinematicsTest {
         ok(find(host.remotePoses(t,2000L),2).xCm==1231);
         System.out.println("HOST_ORIGINAL_FEET_RECEIVE_CLOCK_PASS: independent receipt intervals, replay/rollback rejection, unchanged clamp; synthetic values only");
     }
+    // Quantization of a 3D clamped original pose cannot spend more than
+    // the actual receipt interval allows. Test all signs and multiple
+    // independent intervals, not just an axis-aligned positive step.
+    static void sourceDiagonalStepBudget()throws Exception{
+        for(int sx:new int[]{-1,1})for(int sy:new int[]{-1,1})for(int sz:new int[]{-1,1}){
+            RoomStoryWire.Ticket t=ticket(1,1,15);
+            RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+            ok(host.observeHostSourceFeet(t,1000,2000,3000));
+            final long first=1000000000L;
+            RoomWorldSnapshotWire.Avatar before=find(host.remotePosesAtNs(t,first),2);
+            final int tx=before.xCm+sx*1000,ty=before.yCm+sy*1000,tz=before.zCm+sz*1000;
+            ok(host.acceptAuthenticated(t,3,input(t,1,1000,0,9000,true,false),first,1000L));
+            for(int seq=1;seq<=3;seq++){
+                final long now=seq==1?first:seq==2?first+20000000L:first+320000000L;
+                final int budget=seq==1?72:seq==2?24:192;
+                ok(host.reconcileOriginalGuestFeet(t,2,new RoomCameraEyeWire.Eye(
+                    t,seq,0,0,0,tx,ty,tz,-9000),now,now));
+                RoomWorldSnapshotWire.Avatar after=find(host.remotePosesAtNs(t,now),2);
+                long dx=(long)after.xCm-before.xCm,dy=(long)after.yCm-before.yCm,
+                     dz=(long)after.zCm-before.zCm;
+                ok(dx*sx>0&&dy*sy>0&&dz*sz>0&&dx*dx+dy*dy+dz*dz<=(long)budget*budget);
+                ok(Math.abs(dx)==(seq==1?41:seq==2?13:110)&&
+                   Math.abs(dx)==Math.abs(dy)&&Math.abs(dx)==Math.abs(dz));
+                ok(after.recentOriginalPose&&after.yawCentiDeg==-9000);
+                ok(find(host.remotePosesAtNs(t,now),3).xCm==1158&&
+                   find(host.remotePosesAtNs(t,now),4).xCm==1225);
+                before=after;
+            }
+            // Unclamped integer differences are still applied exactly.
+            long now=first+340000000L;
+            ok(host.reconcileOriginalGuestFeet(t,2,new RoomCameraEyeWire.Eye(
+                t,4,0,0,0,before.xCm-sx,before.yCm+2*sy,before.zCm-3*sz,4500),now,now));
+            RoomWorldSnapshotWire.Avatar after=find(host.remotePosesAtNs(t,now),2);
+            ok(after.xCm==before.xCm-sx&&after.yCm==before.yCm+2*sy&&
+               after.zCm==before.zCm-3*sz&&after.yawCentiDeg==4500);
+        }
+        System.out.println("HOST_ORIGINAL_FEET_INTEGER_STEP_BUDGET_PASS eight octants, 72/24/192cm receipt budgets, exact short steps and independent slots; synthetic only");
+    }
     // A detached trusted-eye selection can expire before its game-thread
     // use. Refuse it before changing pose, heading or source sequence.
     static void rejectExpiredReconciliation()throws Exception{
@@ -435,6 +473,7 @@ public final class RoomHostHumanKinematicsTest {
         originalPosePublicationAge();
         transientControlsExpire();
         sourceReceiptControlsReconciliation();
+        sourceDiagonalStepBudget();
         rejectExpiredReconciliation();
         sourceHeadingOwnsPose();
         RoomStoryWire.Ticket first=ticket(1,1,15),changed=ticket(2,2,15);
