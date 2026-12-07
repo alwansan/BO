@@ -167,6 +167,35 @@ int main() {
   assert(ModHumanPadTintStillCurrent(status,status,3));
   changed.bodies[0].flags=0;
   assert(!ModHumanPadTintStillCurrent(status,changed,2));
+  // Latest same-ticket source must stay within the same 3D displacement
+  // budget as smoothing, including for the actual interpolated geometry.
+  for(int sign:{-1,1}){
+    auto live=status;++live.tick;
+    live.bodies[0].x+=200*sign;
+    assert(ModHumanPositionStillCurrent(status,live,2));
+    live.bodies[0].x+=sign;
+    assert(!ModHumanPositionStillCurrent(status,live,2));
+    assert(ModHumanPositionStillCurrent(status,live,3));
+    live=status;++live.tick;
+    live.bodies[0].x+=120*sign;live.bodies[0].y+=160*sign;
+    assert(ModHumanPositionStillCurrent(status,live,2));
+    live.bodies[0].z+=1;
+    assert(!ModHumanPositionStillCurrent(status,live,2));
+  }
+  auto displayed=status,live=status;
+  ++live.tick;displayed.bodies[0].x-=100;live.bodies[0].x+=101;
+  assert(ModHumanPositionStillCurrent(status,live,2)&&
+         !ModHumanPositionStillCurrent(displayed,live,2));
+  live=status;live.bodies[0].flags=0;
+  assert(!ModHumanPositionStillCurrent(status,live,2));
+  assert(!ModHumanPositionStillCurrent(status,status,4));
+  live=status;--live.tick;
+  assert(!ModHumanPositionStillCurrent(status,live,2));
+  live=status;++live.epoch;
+  assert(!ModHumanPositionStillCurrent(status,live,2));
+  live=status;live.bodies[0].x=INT32_MAX;displayed.bodies[0].x=INT32_MIN;
+  assert(!ModHumanPositionStillCurrent(displayed,live,2));
+  std::cout<<"MOD_HUMAN_POSITION_DISPLACEMENT_CAP_PASS inclusive 3D cap, actual displayed geometry, independent peers and scope; synthetic only\n";
   assert(ModHumanPadIntentColor(0xff40c0ffu,0)==0xff40c0ffu);
   assert(ModHumanPadIntentColor(0xff40c0ffu,1)==0xff9f809fu);
   assert(ModHumanPadIntentColor(0xff40c0ffu,2)==0xff40df9fu);

@@ -777,6 +777,51 @@ int main() {
     visualClock=101;
     std::cout<<"MOD_HUMAN_RENDER_LOCK_CLOCK_PASS elapsed lock interval prevents delayed blend and expired scene performs no upload or JNI scope read; synthetic only\n";
   }
+  // Actual body and name scope checks with a newer, still recent pose
+  // arriving while the old geometry is being uploaded. No global batch
+  // failure for a single peer's position discontinuity.
+  {
+    static int moveDuringAllocation=0;
+    for(int distance:{200,201}){
+      values={3,3,2,0,4,-1,0,-125,15,2,9,3,-1,1,2,-3,
+              1,-30,-185,50,0,4,3,0,-185,50,0,4,4,30,-185,50,0,4};
+      length=133;
+      // Independent ticket per case, to start at the exact endpoint.
+      values[4]=distance+10;
+      values[34]=1;values[35]='A';
+      values[67]=2;values[68]=0xd8;values[69]=0xb9;
+      values[100]=1;values[101]='C';
+      assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+      const auto bodyBefore=draws,allocBefore=allocations,freeBefore=frees;
+      const auto labelBefore=nameDraws,requestBefore=requests;
+      requestedPeers=0;moveDuringAllocation=distance;
+      afterAllocation=[]{
+        if(values[17]==-30){++values[10];values[17]+=moveDuringAllocation;}
+      };
+      drawNamed();afterAllocation=nullptr;
+      const unsigned count=distance==200?3u:2u;
+      const unsigned mask=distance==200?13u:12u;
+      assert(draws==bodyBefore+count&&allocations==allocBefore+3&&
+             frees==freeBefore+3&&nameDraws==labelBefore+count&&
+             requests==requestBefore+count&&requestedPeers==mask&&!pending);
+    }
+    // A completed body cannot be undone, but an unqueued label at its old
+    // position must still be refused and its independent lease freed.
+    values=singleValues;length=55;++values[4];
+    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+    const auto bodyBefore=draws,labelBefore=nameDraws;
+    const auto allocBefore=nameAllocations,freeBefore=nameFrees;
+    afterNameAllocation=[] {++values[10];values[17]+=201;};
+    drawNamed();afterNameAllocation=nullptr;
+    assert(draws==bodyBefore+1&&nameDraws==labelBefore&&
+           nameAllocations==allocBefore+1&&nameFrees==freeBefore+1&&!pending);
+    // Fresh camera/frame and current geometry recover independently.
+    ++values[10];values[17]=0;
+    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+    drawNamed();
+    assert(draws==bodyBefore+2&&nameDraws==labelBefore+1&&!pending);
+    std::cout<<"MOD_HUMAN_LIVE_POSITION_SCOPE_PASS 200/201cm during body upload, independent peers and labels, obsolete label rejected during its own upload, recovery; synthetic only\n";
+  }
   // Restore the single-peer fixture for the uncertain name-fence test.
   values=singleValues;length=55;
   assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));

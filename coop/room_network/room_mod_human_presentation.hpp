@@ -159,12 +159,36 @@ inline bool SameModHumanTicket(const ModHumanPresentation &a,
          a.participants == b.participants && a.self == b.self &&
          a.session == b.session;
 }
+// One visual displacement budget, shared by interpolation and the final
+// per-peer position check. This is a mod presentation policy, not a
+// physical movement limit or a claim of frame-atomic network authority.
+inline constexpr int64_t kModHumanMaxBlendDistanceCm=200;
+inline bool ModHumanPositionStillCurrent(const ModHumanPresentation& rendered,
+                                        const ModHumanPresentation& live,
+                                        uint32_t peer) noexcept {
+  if(!SameModHumanTicket(rendered,live)||live.tick<rendered.tick||
+     !ModHumanHasRecentOriginalPose(rendered,peer)||
+     !ModHumanHasRecentOriginalPose(live,peer))return false;
+  for(size_t i=0;i<rendered.count&&i<rendered.bodies.size();++i)
+    if(rendered.bodies[i].peer==peer)
+      for(size_t j=0;j<live.count&&j<live.bodies.size();++j)
+        if(live.bodies[j].peer==peer){
+          const auto& a=rendered.bodies[i];const auto& b=live.bodies[j];
+          const int64_t dx=int64_t(b.x)-a.x,dy=int64_t(b.y)-a.y,dz=int64_t(b.z)-a.z;
+          constexpr auto limit=kModHumanMaxBlendDistanceCm;
+          // Reject large components before squaring even for malformed
+          // test values. Exactly 200cm is within the existing visual cap.
+          if(dx< -limit||dx>limit||dy< -limit||dy>limit||dz< -limit||dz>limit)
+            return false;
+          return dx*dx+dy*dy+dz*dz<=limit*limit;
+        }
+  return false;
+}
 // A render-only transition between already qualified canonical samples.
 // Never extrapolate or use an old packet to renew source authority. The
 // caller must keep the UNMODIFIED packet for all final scope checks.
 class ModHumanVisualMotion final {
   static constexpr uint64_t kMaxGapMs=150,kMaxBlendMs=100;
-  static constexpr int64_t kMaxBlendDistanceCm=200;
   ModHumanPresentation from_{},target_{};
   uint32_t world_=0,brokenPeers_=0;
   uint64_t serial_=0,frameAt_=0,observedAt_=0,duration_=0;
@@ -193,7 +217,7 @@ class ModHumanVisualMotion final {
          !(a.flags&kModHumanRecentOriginalPose)||
          !(b.flags&kModHumanRecentOriginalPose))continue;
       const int64_t dx=int64_t(b.x)-a.x,dy=int64_t(b.y)-a.y,dz=int64_t(b.z)-a.z;
-      if(dx*dx+dy*dy+dz*dz>kMaxBlendDistanceCm*kMaxBlendDistanceCm)continue;
+      if(dx*dx+dy*dy+dz*dz>kModHumanMaxBlendDistanceCm*kModHumanMaxBlendDistanceCm)continue;
       auto& d=out.bodies[i];
       d.x=Blend(a.x,b.x,step,duration_);
       d.y=Blend(a.y,b.y,step,duration_);

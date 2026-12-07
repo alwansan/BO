@@ -1,4 +1,26 @@
 {
+  "work69ChatLiveVisualPositionScope": {
+    "date": "2026-12-07",
+    "base": "fbf86e7de1a0b7c46c11bcede7acee8f2ad0afa5",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "tls": 47760354649,
+      "tlsJob": 146433159300,
+      "preflight": 47760354670,
+      "androidSource": 47760354622,
+      "androidPlatform": 47760354706,
+      "udp": 47760354664,
+      "markers": [
+        "HOST_FIRST_FEET_STAGED_CONTROLS_PASS",
+        "HOST_PAD_PREVIEW_FRACTIONAL_MOTION_PASS"
+      ]
+    },
+    "change": "Reuse existing 200cm visual interpolation displacement cap for actual interpolated rendered geometry against newest qualified peer position before body and name submission. Inclusive 3D bound; peer-local skip and BreakPeer; names independently rejected after completed body if moved outside cap. No wire/TTL/READY/COMMIT or native actor writes. Conservative presentation-only choice, no atomic queue or hardware claim.",
+    "test": "MOD_HUMAN_POSITION_DISPLACEMENT_CAP_PASS and MOD_HUMAN_LIVE_POSITION_SCOPE_PASS expected: deterministic signed axial/diagonal boundaries, rendered versus raw geometry, scope and peer independence, production staged bridge 200/201cm during body upload and stale label during label upload, recovery. Staging order checks. Not run locally.",
+    "next": "Verify ordinary CI and both markers, then next independent product gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatFirstHostFeetStagedControls": {
     "date": "2026-12-07",
     "base": "57d9d8a0f37378a99bb0a964207923d905f6deb6",

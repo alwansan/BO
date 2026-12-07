@@ -67,9 +67,12 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
         return ModHumanDrawScope::StopBatch;
       }
       // Only after the common scene/room/camera checks have succeeded
-      // may a retired pose or obsolete tint skip just its own marker.
+      // may a retired pose, obsolete tint or displaced visual position
+      // skip just its own marker. Bound the actual interpolated geometry
+      // against the latest qualified position, not only the raw endpoint.
       if (!ModHumanHasRecentOriginalPose(livePacket, peer) ||
-          !ModHumanPadTintStillCurrent(packet, livePacket, peer)){
+          !ModHumanPadTintStillCurrent(packet, livePacket, peer) ||
+          !ModHumanPositionStillCurrent(rendered,livePacket,peer)){
         motion.BreakPeer(peer); // do not interrupt independently valid peers
         return ModHumanDrawScope::SkipPeer;
       }
@@ -106,6 +109,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
         ModHumanPresentation livePacket;
         return ReadOriginalModHumanPresentation(env,activity,grid,clock(),liveScene,livePacket)&&
                SameModNameSource(packet,livePacket,b.peer)&&
+               ModHumanPositionStillCurrent(rendered,livePacket,b.peer)&&
                OriginalModHumanSceneCurrent(scene,clock())&&
                ReadCurrentOriginalWorldCameraFrame(current)&&
                current.serial==camera.serial&&current.source.world==scene.world&&stageMatches();

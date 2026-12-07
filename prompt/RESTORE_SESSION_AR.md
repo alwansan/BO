@@ -1,3 +1,13 @@
+## Chat Work69 — حصر تقادم موضع العرض عند التسليم للرسم، 2026-12-07
+
+على `fbf86e7de1a0b7c46c11bcede7acee8f2ad0afa5` CI 5/5: TLS47760354649/job146433159300 أكد HOST_FIRST_FEET_STAGED_CONTROLS_PASS وHOST_PAD_PREVIEW_FRACTIONAL_MOTION_PASS؛ preflight47760354670 وAndroid source47760354622 وAndroid platform47760354706 وUDP47760354664 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة: قبل enqueue يراجع DrawOriginalModHumans التذكرة/المشهد والكاميرا وrecent pose/tint، لكنه يسمح بموضع مرئي قديم حتى عند وصول لقطة أحدث بعيدة. نعيد استعمال حد smoothing الموجود 200cm كحد إزاحة بصري ثلاثي الأبعاد بين rendered (الهندسة الفعلية بعد interpolation) والـlive peer، قبل تسليم الجسم أو الاسم. رفض اللاعب وحده مع BreakPeer، واستمرار الآخرين؛ الاسم غير المسلّم يرفض أيضاً عند تغير الموقع بعد إتمام الجسم. 200 inclusive، لا تغيير 150/100ms أو TTL/wire/READY/COMMIT أو camera/lease/actor/AI/save. سياسة محافظة قد تحجب اللاعب عند فجوة كبيرة إلى إطار صالح تالٍ، لا rollback لرسم سبق تسليمه أو ضمان بعد آخر فحص، ولا قياس هاتف.
+
+fixture pure: اتجاهان على المحور وقطر، حد المحور/قطر 120/160/1، actual interpolated vs raw، scope/pose/tick والأقران. staged bridge: 200/201cm أثناء upload، استمرار أجسام وأسماء الآخرين، قفزة عند upload الاسم ترفض الاسم وحده ثم تعافٍ. MOD_HUMAN_POSITION_DISPLACEMENT_CAP_PASS وMOD_HUMAN_LIVE_POSITION_SCOPE_PASS متوقعتان؛ لم تُشغّلا محلياً. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حفظ إدخال الضيف الحديث قبل أول قدم للمضيف، 2026-12-07
 
 على `57d9d8a0f37378a99bb0a964207923d905f6deb6` CI 4/4: preflight47757543381/job146424227560 أكد ORIGINAL_OBJECTIVE_LOCAL_READBACK_SCOPE_PASS؛ parallel47757543385 وAndroid source47757543377 وUDP47757543376 ناجحة. لا إعادة يدوية.
