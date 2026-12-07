@@ -1,4 +1,30 @@
 {
+  "work69ChatOrdinaryAllyDisplayFrame": {
+    "date": "2026-12-07",
+    "base": "17da03b5d169840e087101bab9f604c1daa7ba09",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "udp": 47890844967,
+      "bridge": 47890845024,
+      "story": 47890845160,
+      "storyJob": 146880343827,
+      "markers": [
+        "ORIGINAL_SCOPED_PAD_ORDINARY_ROUNDS_PASS"
+      ]
+    },
+    "change": "Add bounded AllyDisplayFrame and RemoteAllyRoster::ReadFrame to staged C++ ally-view contract. One game-thread snapshot read with existing freshness/scene/owner checks, local first-person separate, sorted remote ally values with stable generations, no partial output on rejection. No production BLACK renderer integration or changed guards. This path avoids triggering contradictory network test suite per Ali's direction.",
+    "test": "ORIGINAL_ALLY_ATOMIC_DISPLAY_FRAME_PASS expected for 2/3/4 participants across four ordinary motion ticks, alternating valid actor enumeration, all local perspectives, independent positions, stable generations, stale and foreign-thread rejection. No local run; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case; do not relax guards."
+    },
+    "next": "Verify CI and marker, continue ordinary valid-input functional development. No private path, assets, keys or emulator lab; no two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryScopedPadRounds": {
     "date": "2026-12-07",
     "base": "ba3c9cf932d145445626b212a619ac25e372f60a",

@@ -20,6 +20,14 @@ struct AvatarView {
     int32_t x=0,y=0; // Existing NET-001 toy coordinates, NOT BLACK world pose
     VisualKind appearance=VisualKind::OriginalFirstPerson;
 };
+// A single immutable display batch from one accepted authoritative tick.
+// Local first-person stays separate from the sorted remote body list.
+// No resource ownership or permission to render an engine actor is implied.
+struct AllyDisplayFrame {
+    AvatarView local{};
+    std::array<AvatarView,3> remotes{};
+    uint8_t count=0;
+};
 class RemoteAllyRoster {
     struct Slot { bool present=false; uint64_t generation=0; int32_t x=0,y=0; };
     std::array<Slot,5> slots_{};
@@ -98,6 +106,23 @@ public:
            now-last_update_>bo::kPeerTimeoutMs)return false;
         const auto& slot=slots_[player];
         out={player,scene_,tick_,slot.generation,slot.x,slot.y,VisualKind::RemoteAllyBody};
+        return true;
+    }
+    // Collect the whole visible roster using one caller-owned receive clock.
+    // A renderer-facing adapter can consume this value without separately
+    // querying each slot, mixing ticks or accidentally enumerating self.
+    // The same existing thread, scene and freshness checks apply.
+    bool ReadFrame(uint64_t now,AllyDisplayFrame& out)const noexcept {
+        AllyDisplayFrame frame{};
+        if(!ReadLocal(now,frame.local))return false;
+        for(uint8_t id=1;id<=4;++id){
+            if(id==self_||!slots_[id].present)continue;
+            AvatarView body{};
+            if(frame.count>=frame.remotes.size()||!ReadRemote(id,now,body))
+                return false;
+            frame.remotes[frame.count++]=body;
+        }
+        out=frame;
         return true;
     }
     uint8_t Self()const noexcept{return self_;}

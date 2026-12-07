@@ -12,7 +12,64 @@ static bo::Packet Snap(uint32_t tick,std::initializer_list<bo::Actor> actors){
     assert(bo::Decode(bo::Snapshot(tick,array,n),packet));
     return packet;
 }
+// Valid ordinary movement: each participant sees exactly the other
+// participants in one immutable, consistently ordered display batch.
+static void CheckOrdinaryDisplayFrames(){
+    for(uint8_t count=2;count<=4;++count){
+        std::array<RemoteAllyRoster,4> phones{};
+        std::array<bo::Actor,bo::kMaxPlayers> positions{};
+        std::array<std::array<uint64_t,5>,4> generations{};
+        const uint32_t scene=41+count;
+        for(uint8_t i=0;i<count;++i)
+            assert(phones[i].BindScene(scene,i+1));
+        for(uint32_t tick=1;tick<=4;++tick){
+            // Reverse wire enumeration on alternating valid ticks. Slot
+            // identity and display ordering must not depend on packet order.
+            for(uint8_t i=0;i<count;++i){
+                const uint8_t id=tick%2?i+1:count-i;
+                positions[i]={id,int32_t(100*id+tick*id),
+                    -int32_t(50*id+tick*(5-id))};
+            }
+            bo::Packet packet{};
+            assert(bo::Decode(bo::Snapshot(tick,positions,count),packet));
+            const uint64_t now=1000+tick*50;
+            for(uint8_t i=0;i<count;++i){
+                auto& phone=phones[i];
+                assert(phone.ApplyTrustedSnapshot(packet,scene,now));
+                AllyDisplayFrame frame{};
+                assert(phone.ReadFrame(now,frame));
+                assert(frame.local.player==i+1&&frame.local.scene==scene&&
+                    frame.local.tick==tick&&frame.local.generation==0&&
+                    frame.local.appearance==VisualKind::OriginalFirstPerson);
+                assert(frame.count==count-1);
+                uint8_t at=0;
+                for(uint8_t id=1;id<=count;++id){
+                    if(id==i+1)continue;
+                    const auto& body=frame.remotes[at++];
+                    assert(body.player==id&&body.scene==scene&&body.tick==tick&&
+                        body.appearance==VisualKind::RemoteAllyBody&&
+                        body.x==int32_t(100*id+tick*id)&&
+                        body.y==-int32_t(50*id+tick*(5-id))&&body.generation);
+                    auto& generation=generations[i][id];
+                    if(tick==1)generation=body.generation;
+                    else assert(generation==body.generation);
+                }
+                for(;at<frame.remotes.size();++at)
+                    assert(frame.remotes[at].player==0);
+                const auto retained=frame;
+                assert(!phone.ReadFrame(now+bo::kPeerTimeoutMs+1,frame));
+                assert(frame.local.tick==retained.local.tick&&frame.count==retained.count);
+                bool foreignRead=true;
+                std::thread foreign([&]{AllyDisplayFrame other{};
+                    foreignRead=phone.ReadFrame(now,other);});
+                foreign.join();assert(!foreignRead);
+            }
+        }
+    }
+    std::cout<<"ORIGINAL_ALLY_ATOMIC_DISPLAY_FRAME_PASS two to four participants, local FPS separate, ordered independent remote poses and stable generations over ordinary movement; staged values only\n";
+}
 int main(){
+    CheckOrdinaryDisplayFrames();
     auto two=Snap(1,{{1,2,3},{2,5,6}});
     RemoteAllyRoster host,guest;
     AvatarView view{};
