@@ -34,6 +34,28 @@ struct ObjectiveMemory {
 };
 
 int main() {
+    {
+        using blackcoop::ConfirmOriginalObjectiveReadback;
+        // A simulated writer has already returned. A matching table is
+        // insufficient if the local source changed before/during readback.
+        for(unsigned mode=0;mode<4;++mode){
+            bool localLive=mode!=0,quarantined=true;
+            unsigned localReads=0,tableReads=0,appliedSequence=0;
+            const auto current=[&](){++localReads;return localLive;};
+            const auto readback=[&](){
+                ++tableReads;
+                if(mode==2)localLive=false;
+                return mode!=1;
+            };
+            if(ConfirmOriginalObjectiveReadback(current,readback)){
+                appliedSequence=17;quarantined=false;
+            }
+            assert(tableReads==(mode==0?0u:1u));
+            assert(localReads==(mode<2?1u:2u));
+            assert(quarantined==(mode!=3)&&appliedSequence==(mode==3?17u:0u));
+        }
+        std::cout<<"ORIGINAL_OBJECTIVE_LOCAL_READBACK_SCOPE_PASS local loss before/during readback, failed values, stable success; synthetic only\n";
+    }
     // Same final gate used by the staged post-frame writer. Independent
     // synthetic authority probes; never invoke an original engine writer.
     {

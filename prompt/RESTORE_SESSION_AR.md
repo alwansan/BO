@@ -1,3 +1,13 @@
+## Chat Work69 — تثبيت المشهد المحلي خلال قراءة نتيجة كاتب الأهداف، 2026-12-07
+
+على `910902ae8b5a8114205f44f1e0a921066485edfc` CI 3/3: preflight47756215159/job146420068875 أكد ORIGINAL_EYE_FINAL_SAMPLE_SCOPE_PASS؛ Android source47756215157 وUDP47756215168 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في تطبيق تقدم المهمة: بعد CallGuest كان يكفي تطابق جدول وقيم الأهداف رغم احتمال تغير الحلقة الأصلية أو حدود launch/stream/unload أثناء الاستدعاء. نثبت observed boundary stamp ونستخدم شاهد المشهد والمفتاح المحلي الكامل قبل التفويض، ثم localCurrent قبل وبعد قراءة النتيجة؛ عند الفشل بعد محاولة الكتابة تبقى quarantine ولا يُستهلك sequence. لا نطلب نفس اكتمال TLS بعد الاستدعاء لأن وصول أحدث completion وحده ليس فشل readback. لا تغيير أنواع الانتقالات أو الكاتب أو ABI أو wire/TTL/READY/COMMIT؛ لا rollback ولا ادعاء lifetime من غياب حدود مرصودة.
+
+fixture أربع حالات synthetic: فقد المشهد قبل/أثناء readback، فشل القيم، نجاح المشهد الثابت. ORIGINAL_OBJECTIVE_LOCAL_READBACK_SCOPE_PASS متوقعة. لم يشغّل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تصحيح فحص حراسة جذر العالم النهائي، 2026-12-07
 
 على `a44cbafe5fef6772082ab8714e6714a17bf956bd` نجحت ثلاثة فحوص: parallel47755013193، Android source47755013249، UDP47755013304. فشل preflight47755013255/job146416264473 في test_network_test_package_has_real_but_isolated_android_bridge عند assertion قديمة تمنع kernel::R32(layout::kWorld) في الملف كله؛ القراءة الجديدة ضمن الحارس النهائي لعينة العين. لم يصل هذا التشغيل إلى marker ORIGINAL_EYE_FINAL_SAMPLE_SCOPE_PASS.

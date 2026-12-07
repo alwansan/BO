@@ -291,6 +291,16 @@ class RoomNetPrepareTests(unittest.TestCase):
                             objective_apply.index('quarantined=true;'))
             objective_contract=(root/'src/coop/room_original_objective_source.hpp').read_text(encoding='utf-8')
             self.assertIn('return javaCurrent()&&nativeCurrent();',objective_contract)
+            self.assertIn('return localCurrent()&&readback()&&localCurrent();',objective_contract)
+            self.assertIn('SameOriginalGuestCanonicalScope(key,live)',objective_apply)
+            self.assertIn('!OriginalObservedBoundaryFaults(objectiveBoundaries,ObserveOriginalBoundarySnapshot())',objective_apply)
+            self.assertIn('if(!localCurrent()||!GuestOriginalLaunchMatch().ReadMatchedKey(live,world))return false;',objective_apply)
+            self.assertLess(objective_apply.index('kernel::CallGuest(invocation,writer,'),
+                            objective_apply.index('if(!ConfirmOriginalObjectiveReadback(localCurrent,'))
+            self.assertLess(objective_apply.index('}))return failedReadback;'),
+                            objective_apply.index('appliedEpisode=key.originalEpisode;'))
+            self.assertLess(objective_apply.index('appliedEpisode=key.originalEpisode;'),
+                            objective_apply.rindex('quarantined=false;'))
             self.assertIn('finalTable==expected;',objective_contract)
             self.assertIn('memory.Read32(descriptor+0x10u)!=parameter',objective_contract)
             self.assertLess(objective_apply.index('quarantined=true;'),

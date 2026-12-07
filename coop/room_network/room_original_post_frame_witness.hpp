@@ -322,10 +322,21 @@ inline void ApplyOriginalGuestObjectiveTransition(
   const uint64_t now=SDL_GetTicks();
   if(quarantined||(lastPollAt&&now>=lastPollAt&&now-lastPollAt<250))return;
   const uint64_t nativeScene=(uint64_t(key.originalEpisode)<<32)|world;
+  const auto objectiveBoundaries=ObserveOriginalBoundarySnapshot();
+  const auto localCurrent=[&]() noexcept {
+    OriginalGuestLaunchMatchKey live{};
+    ModHumanOriginalScene scene{};
+    const auto checkedAt=static_cast<uint64_t>(SDL_GetTicks());
+    return GuestOriginalLaunchMatch().ReadMatchedKey(live,world)&&
+        SameOriginalGuestCanonicalScope(key,live)&&
+        OriginalModHumanScenes().Read(checkedAt,scene)&&scene.world==world&&
+        scene.episode==key.originalEpisode&&scene.level==key.level&&scene.stage==key.stage&&
+        OriginalModHumanSceneCurrent(scene,checkedAt)&&
+        !OriginalObservedBoundaryFaults(objectiveBoundaries,ObserveOriginalBoundarySnapshot());
+  };
   const auto sourceCurrent=[&]() noexcept {
     OriginalGuestLaunchMatchKey live{};
-    if(g_originalStageFileOpen.ActiveEpisode()!=key.originalEpisode||
-       !GuestOriginalLaunchMatch().ReadMatchedKey(live,world))return false;
+    if(!localCurrent()||!GuestOriginalLaunchMatch().ReadMatchedKey(live,world))return false;
     return guestBarrier.MatchesForObjectiveDispatch(key,live,nativeScene,
         OriginalGuestHostWorld(),GuestOriginalHostNpcs(),SDL_GetTicks());
   };
@@ -429,9 +440,15 @@ inline void ApplyOriginalGuestObjectiveTransition(
           !ConfirmOriginalObjectiveFinalAuthority(javaCurrent,preparedCurrent))return 0;
        quarantined=true;
        kernel::CallGuest(invocation,writer,{target.selectorLow,target.selectorHigh,parameter});
-       if(!objective_source::ReadTable(memory,world,key.level,key.stage,reread)||reread!=table||
-          !CaptureOriginalObjectiveRecords(memory,world,key.level,key.stage,local)||
-          !std::equal(local.begin(),local.end(),remote.begin(),remote.end()))return failedReadback;
+       // A successful value read is not confirmation after an observed
+       // launch/stream/unload boundary (even if table addresses are reused).
+       // Check local scope before touching the table and after its reread.
+       // A newer network completion alone does not invalidate this readback.
+       if(!ConfirmOriginalObjectiveReadback(localCurrent,[&] {
+          return objective_source::ReadTable(memory,world,key.level,key.stage,reread)&&reread==table&&
+              CaptureOriginalObjectiveRecords(memory,world,key.level,key.stage,local)&&
+              std::equal(local.begin(),local.end(),remote.begin(),remote.end());
+       }))return failedReadback;
       appliedEpisode=key.originalEpisode;appliedEpoch=key.sceneEpoch;
       appliedTokenHi=key.tokenHi;appliedTokenLo=key.tokenLo;appliedSequence=sequence;
       quarantined=false;

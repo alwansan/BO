@@ -74,6 +74,15 @@ inline bool ConfirmOriginalObjectiveFinalAuthority(
     return javaCurrent()&&nativeCurrent();
 }
 
+// After an attempted original writer, confirm the same local scene around
+// the readback. No successful sequence consumption on a changed scene.
+// The caller retains quarantine on failure; this is not rollback.
+template<class LocalCurrent,class Readback>
+inline bool ConfirmOriginalObjectiveReadback(LocalCurrent&& localCurrent,
+                                             Readback&& readback) {
+    return localCurrent()&&readback()&&localCurrent();
+}
+
 namespace objective_source {
 
 constexpr uint32_t kMaxRecords = 4096;
