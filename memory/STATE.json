@@ -1,4 +1,26 @@
 {
+  "work69ChatCanonicalOrderedConvergence": {
+    "date": "2026-12-07",
+    "base": "18fb9375be4c3aff66974a8c11305a3cbdd158b3",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47770787523,
+      "preflightJob": 146466498942,
+      "parallel": 47770787557,
+      "androidSource": 47770787681,
+      "udp": 47770787631,
+      "markers": [
+        "ORIGINAL_GUEST_PART_NATURAL_CONVERGENCE_PASS",
+        "ORIGINAL_OBJECT_UNSIGNED_REVISION_PASS",
+        "SYNTHETIC_OBJECT_LIFECYCLE_PASS"
+      ]
+    },
+    "change": "Integrate AlreadyConverged into synthetic canonical apply coordinator: spend one of four ordered events without another writer, continue FIFO. Pin accepted human/NPC pair, check before and after object callbacks so revoked/re-observed source cannot report old canonical completion. Confirmed consumed events remain consumed. No production coordinator caller, writer activation, wire/READY/COMMIT/AI/save or atomic/live clock claim.",
+    "test": "ORIGINAL_CANONICAL_ORDERED_CONVERGENCE_PASS expected five cases: ordered receipt+four mock events, revoked human during NPC/first/last object, coherent new pair after callback and recovery. Not run locally.",
+    "next": "Verify ordinary CI and marker, then independent actual gameplay gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatNaturalPartConvergence": {
     "date": "2026-12-07",
     "base": "7beed41e0d9ecf7c771dc7493b5c13a54503b569",

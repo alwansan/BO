@@ -106,6 +106,15 @@ public:
         return onOwner()&&lastAt_&&ValidOriginalGuestCanonicalScope(scope)&&
                SameOriginalGuestCanonicalScope(sourceScope_,scope);
     }
+    // Exact accepted frame, including its original receive budget. A
+    // detached copy must not borrow another frame's renewed quorum.
+    bool SameAcceptedFrame(const OriginalGuestHostWorldInbox& captured,uint64_t now)const noexcept{
+        return Fresh(now)&&captured.Fresh(now)&&scene_==captured.scene_&&
+            tick_==captured.tick_&&self_==captured.self_&&lastAt_==captured.lastAt_&&
+            freshBudget_==captured.freshBudget_&&
+            SameOriginalGuestCanonicalScope(sourceScope_,captured.sourceScope_)&&
+            actors_==captured.actors_;
+    }
     bool ReadRemote(uint8_t id,uint64_t nowMs,OriginalHostAvatar& out)const noexcept{
         if(!bound_||!onOwner()||!scene_||!tick_||!lastAt_||
            id<1||id>4||id==self_||actors_[id].id!=id||

@@ -144,7 +144,16 @@ public:
    poisoned_=true;return OriginalCanonicalApplyStatus::Quarantined;
   }
   // Pin the full signed scope before the first possible native mutation,
-  // including when an NPC callback partially fails.
+  // including when an NPC callback partially fails. Pin the accepted pair
+  // for this invocation too: a callback cannot substitute newer quorum
+  // after the NPC phase, even if it explicitly observes that new pair.
+  const auto capturedPlayers=players;
+  const auto capturedNpcs=npcs;
+  const auto current=[&]()noexcept{
+   return barrier.MatchesForApplication(key,nativeScene,players,npcs,now)&&
+       players.SameAcceptedFrame(capturedPlayers,now)&&
+       npcs.SameAcceptedFrame(capturedNpcs,now);
+  };
   nativeScene_=nativeScene;boundKey_=key;
   auto npc=batch_.Apply(io,npcs,nativeScene,key.sceneEpoch,now);
   if(npc==OriginalNpcApplyStatus::Quarantined){
@@ -155,14 +164,21 @@ public:
   // Bound original game-thread work. Never advance object events ahead of
   // the accepted NPC source, and never silently discard unresolved events.
   for(unsigned i=0;i<4;++i){
-   if(!barrier.MatchesForApplication(key,nativeScene,players,npcs,now))
-    return OriginalCanonicalApplyStatus::Waiting;
+   if(!current())return OriginalCanonicalApplyStatus::Waiting;
    const auto object=objects.ApplyNext(io,key,nativeScene);
    if(object==OriginalObjectApplyResult::Quarantined){
     poisoned_=true;return OriginalCanonicalApplyStatus::Quarantined;
    }
+   // An object callback may revoke or replace the accepted pair. Never
+   // report a complete canonical frame in that case, even on the last
+   // event. A confirmed event already consumed is not rolled back.
+   if(!current())return OriginalCanonicalApplyStatus::Waiting;
    if(object==OriginalObjectApplyResult::Empty)return OriginalCanonicalApplyStatus::Applied;
-   if(object!=OriginalObjectApplyResult::Applied)return OriginalCanonicalApplyStatus::Waiting;
+   // A verified natural convergence is an ordered no-write completion.
+   // It spends one of the same four slots, not an extra callback budget.
+   if(object!=OriginalObjectApplyResult::Applied&&
+      object!=OriginalObjectApplyResult::AlreadyConverged)
+    return OriginalCanonicalApplyStatus::Waiting;
   }
   return objects.Pending()?OriginalCanonicalApplyStatus::Waiting:OriginalCanonicalApplyStatus::Applied;
  }

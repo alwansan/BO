@@ -263,6 +263,17 @@ class RoomNetPrepareTests(unittest.TestCase):
                 self.assertIn('OriginalLocalFrameGapTrace().LifecycleBoundary();',
                               (root/'src/coop'/filename).read_text(encoding='utf-8'))
             self.assertIn('guestBarrier.MatchesForApplication(',post_frame)
+            canonical_barrier=(root/'src/coop/room_original_guest_canonical_source_barrier.hpp').read_text(encoding='utf-8')
+            canonical_tick=canonical_barrier.split('template<class IO>OriginalCanonicalApplyStatus Tick(',1)[1].split('bool AfterVerifiedEngineTeardown(',1)[0]
+            self.assertIn('players.SameAcceptedFrame(capturedPlayers,now)',canonical_tick)
+            self.assertIn('npcs.SameAcceptedFrame(capturedNpcs,now)',canonical_tick)
+            self.assertIn('object!=OriginalObjectApplyResult::AlreadyConverged',canonical_tick)
+            self.assertIn('for(unsigned i=0;i<4;++i)',canonical_tick)
+            self.assertEqual(canonical_tick.count('if(!current())return OriginalCanonicalApplyStatus::Waiting;'),2)
+            self.assertLess(canonical_tick.index('const auto object=objects.ApplyNext('),
+                            canonical_tick.rindex('if(!current())return OriginalCanonicalApplyStatus::Waiting;'))
+            self.assertLess(canonical_tick.rindex('if(!current())return OriginalCanonicalApplyStatus::Waiting;'),
+                            canonical_tick.index('if(object==OriginalObjectApplyResult::Empty)'))
             npc_apply=(root/'src/coop/room_original_guest_host_npc_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('const OriginalGuestHostNpcInbox captured=inbox;',npc_apply)
             self.assertIn('if(!captured.Read(slot,now,value))continue;',npc_apply)

@@ -286,7 +286,116 @@ void Run(){
 }
 } // namespace synthetic_mission
 
+// The coordinator is still a synthetic IO contract. Exercise the actual
+// receipt-backed no-write result alongside ordinary ordered mock events,
+// and replace/revoke source values inside callbacks.
+static void TestCanonicalOrderedConvergence(){
+ const OriginalGuestLaunchMatchKey key{77,7,5,3,9,0,0,2,3};
+ const OriginalUnitPropKey authored{0,0,7,20,14};
+ const OriginalHostPropSourceScope source{77,0x100000,0,0,{}};
+ const OriginalUnitPropPartSample before{{0x200000u,0x210000u,0x220000u,9},
+    0x230000u,3,0x3F800000u,1,2};
+ auto after=before;after.healthBits=0;after.definition=UINT32_MAX;
+ for(unsigned mode=0;mode<5;++mode){
+  OriginalGuestHostWorldInbox world;OriginalGuestHostNpcInbox npc;
+  OriginalGuestCanonicalSourceBarrier gate;OriginalGuestCanonicalApplyFrame frame;
+  OriginalGuestHostObjectInbox objects;
+  int32_t humans[]={7,1,2,2,1,100,200,300,0,0,2,120,200,300,0,0};
+  int32_t enemies[]={7,1,1,0,100,200,300,1000,0};
+  assert(npc.IngestScoped(key,enemies,9,1000));
+  for(int i=0;i<3;++i){
+   humans[1]=i+1;
+   assert(world.IngestScoped(key,humans,16,1000+i));
+   assert(gate.Observe(key,source.world,world,npc,1000+i)==(i==2));
+  }
+  const int32_t part[]={7,5,3,9,1,6,7,(20<<16)|14,4,1,1,2,3,0x3F800000};
+  assert(objects.Ingest(part,14,key));
+  const unsigned normal=mode==3?3:4;
+  for(unsigned i=0;i<normal;++i){
+   const int32_t event[]={7,5,3,9,static_cast<int32_t>(i+2),7,0,
+                         static_cast<int32_t>(i+101),1,1};
+   assert(objects.Ingest(event,10,key));
+  }
+  struct IO:ApplyIO {
+   OriginalGuestLocalPartReceipts receipts;
+   OriginalGuestHostWorldInbox& world;
+   OriginalGuestHostNpcInbox& npc;
+   OriginalGuestCanonicalSourceBarrier& gate;
+   const OriginalGuestLaunchMatchKey& key;
+   OriginalHostPropSourceScope source;
+   OriginalUnitPropPartSample live;
+   int32_t* humans;int32_t* enemies;
+   unsigned mode,partWrites=0,convergences=0;
+   bool changed=false;
+   IO(OriginalGuestHostWorldInbox& w,OriginalGuestHostNpcInbox& n,
+      OriginalGuestCanonicalSourceBarrier& g,const OriginalGuestLaunchMatchKey& k,
+      OriginalHostPropSourceScope s,OriginalUnitPropPartSample l,int32_t* h,int32_t* e,unsigned m)
+      :world(w),npc(n),gate(g),key(k),source(s),live(l),humans(h),enemies(e),mode(m){ready=true;}
+   bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey&,
+                                const OriginalHostObjectEvent&){return true;}
+   bool SampleOriginalPart(const OriginalUnitPropKey&,uint8_t,OriginalUnitPropPartSample& out){
+    out=live;return true;
+   }
+   bool DepleteOriginalPart(const OriginalUnitPropKey&,const OriginalUnitPropPartSample&){
+    ++partWrites;return false;
+   }
+   bool ConfirmNaturallyDepletedPart(const OriginalGuestLaunchMatchKey& k,
+      const OriginalHostObjectEvent& e,const OriginalUnitPropKey& a,
+      const OriginalUnitPropPartSample& value){
+    if(!receipts.Consume(k,source.world,source.boundaries,9,1002,e,a,value))return false;
+    ++convergences;return true;
+   }
+   bool VerifyOriginalNpc(uint32_t actor,const OriginalNpcValue& value){
+    if(mode==1&&!changed){changed=true;world.InvalidateValues();}
+    return ApplyIO::VerifyOriginalNpc(actor,value);
+   }
+   bool VerifyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value){
+    if(!changed&&((mode==2&&objectCalls==1)||(mode==3&&objectCalls==3)||mode==4)){
+     changed=true;
+     if(mode==4){
+      // Even a deliberately re-observed coherent replacement pair
+      // cannot finish the old NPC/object phase in this invocation.
+      ++humans[1];++enemies[1];++enemies[4];
+      assert(world.IngestScoped(key,humans,16,1002));
+      assert(npc.IngestScoped(key,enemies,9,1002));
+      assert(gate.Observe(key,source.world,world,npc,1002));
+     }else world.InvalidateValues();
+    }
+    return ApplyIO::VerifyOriginalHostState(actor,kind,value);
+   }
+  } io(world,npc,gate,key,source,after,humans,enemies,mode);
+  assert(io.receipts.Record(key,source,source,authored,before,after,9,1000));
+  auto tick=[&]{return frame.Tick(io,gate,key,source.world,world,npc,objects,1002);};
+  assert(tick()==OriginalCanonicalApplyStatus::Waiting);
+  assert(!objects.Poisoned()&&io.partWrites==0&&io.npcCalls==1);
+  if(mode==0){
+   assert(io.convergences==1&&io.objectCalls==3&&objects.Pending()==1);
+   assert(tick()==OriginalCanonicalApplyStatus::Applied);
+   assert(io.convergences==1&&io.objectCalls==4&&objects.Pending()==0&&io.npcCalls==1);
+  }else if(mode==1){
+   assert(io.changed&&io.convergences==0&&io.objectCalls==0&&objects.Pending()==5);
+   assert(tick()==OriginalCanonicalApplyStatus::Rejected);
+  }else if(mode==2){
+   assert(io.changed&&io.convergences==1&&io.objectCalls==1&&objects.Pending()==3);
+   assert(tick()==OriginalCanonicalApplyStatus::Rejected);
+  }else if(mode==3){
+   // All four events were consumed, but the final callback revoked the
+   // frame. Empty FIFO does not constitute current canonical completion.
+   assert(io.changed&&io.convergences==1&&io.objectCalls==3&&objects.Pending()==0);
+   assert(tick()==OriginalCanonicalApplyStatus::Rejected);
+  }else{
+   assert(io.changed&&io.convergences==1&&io.objectCalls==1&&objects.Pending()==3);
+   assert(gate.MatchesForApplication(key,source.world,world,npc,1002));
+   assert(tick()==OriginalCanonicalApplyStatus::Applied);
+   assert(io.npcCalls==2&&io.objectCalls==4&&io.convergences==1&&objects.Pending()==0);
+  }
+  assert(io.partWrites==0);
+ }
+ std::cout<<"ORIGINAL_CANONICAL_ORDERED_CONVERGENCE_PASS no-write event counts in four-event budget, following FIFO and pinned pair after callbacks; synthetic only\n";
+}
+
 int main(){
+ TestCanonicalOrderedConvergence();
  // The NPC source and recent quorum alone cannot revive an expired
  // human frame whose receive duration was nearly exhausted before JNI.
  {
