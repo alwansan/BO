@@ -106,8 +106,10 @@ public:
         ++count_;
         return true;
     }
-    template<class Consumer>
-    std::size_t Drain(uint64_t now,Consumer&& consumer) {
+    // The live adapter supplies the same monotonic host clock as receipt
+    // stamps. A fixed extraction time is not a fresh dispatch timestamp.
+    template<class Clock,class Consumer>
+    std::size_t DrainWithClock(uint64_t now,Clock&& clock,Consumer&& consumer) {
         std::array<HumanInput,kMaxDrain> batch{};
         std::size_t n=0;
         {
@@ -137,8 +139,17 @@ public:
         // change the scene or remove a peer. Never dispatch later stale batch
         // entries after a reentrant Bind/SetPeer from the owning game thread.
         std::size_t delivered=0;
+        uint64_t checkedAt=now;
         for(std::size_t i=0;i<n;++i) {
             const HumanInput& f=batch[i];
+            // A prior callback can consume part of the original receive
+            // budget. Do not renew receipt time or replay a skipped input.
+            // Clock is sampled outside the lock; scope is checked afterward.
+            const uint64_t dispatchAt=clock();
+            if(dispatchAt<checkedAt)break;
+            checkedAt=dispatchAt;
+            if(dispatchAt<f.received_ms||dispatchAt-f.received_ms>kMaxAgeMs)
+                continue;
             {
                 std::unique_lock<std::mutex> lock(mutex_,std::try_to_lock);
                 if(!lock.owns_lock()||!gameThread()||
@@ -150,6 +161,13 @@ public:
         }
         // Future actor mutation also needs independently verified actor lifetime.
         return delivered;
+    }
+    // Fixed-time adapter retained for deterministic legacy fixtures.
+    // Time-aware callers use DrainWithClock, not this fixture shorthand.
+    template<class Consumer>
+    std::size_t Drain(uint64_t now,Consumer&& consumer) {
+        return DrainWithClock(now,[now]()noexcept{return now;},
+            std::forward<Consumer>(consumer));
     }
     std::size_t Pending() const noexcept {
         std::unique_lock<std::mutex> lock(mutex_,std::try_to_lock);

@@ -127,7 +127,75 @@ static void OrdinaryScopedPadRounds(){
     std::cout<<"ORIGINAL_SCOPED_PAD_ORDINARY_ROUNDS_PASS three independent captures, scoped JNI rows, port routes, staggered releases and resumed motion; synthetic only\n";
 }
 
+// Valid receipt stamps at extraction, but ordinary callback work
+// spends part of the remaining budget. Retain FIFO order for live inputs,
+// allow the exact 250ms boundary, and deliver each fresh release once.
+static void OrdinaryHostDispatchAge(){
+    for(uint8_t players=2;players<=4;++players){
+        HostHumanInputGate gate;
+        const HumanWorldScope scope{81,42,9};
+        assert(gate.Bind(scope));
+        for(uint8_t id=2;id<=players;++id)
+            assert(gate.SetPeer(id,100+id));
+        auto offer=[&](uint8_t id,uint32_t seq,uint64_t received,bool release){
+            auto f=Frame(scope.session,scope.scene,scope.roster_revision,
+                id,100+id,seq,received);
+            f.move_x=release?0:int16_t(100*id);
+            f.move_y=release?0:int16_t(-100*id);
+            f.fire=release?0:1;
+            assert(gate.OfferTrusted(f,true));
+        };
+        offer(2,1,1000,false);
+        offer(2,2,1000,false);
+        offer(2,3,1000,false);
+        for(uint8_t id=3;id<=players;++id)offer(id,1,1000,false);
+        for(uint8_t id=2;id<=players;++id)
+            offer(id,id==2?4u:2u,1200,true);
+        uint64_t now=1249;
+        unsigned clockReads=0;
+        std::vector<HumanInput> delivered;
+        const auto clock=[&]{++clockReads;return now;};
+        const auto consumer=[&](const HumanInput& input){
+            delivered.push_back(input);
+            if(delivered.size()==1)now=1250;
+            if(delivered.size()==2)now=1251;
+        };
+        assert(gate.DrainWithClock(now,clock,consumer)==size_t(players+1));
+        assert(clockReads==unsigned(2*players)&&gate.Pending()==0);
+        assert(delivered[0].player==2&&delivered[0].sequence==1&&delivered[0].fire);
+        assert(delivered[1].player==2&&delivered[1].sequence==2&&delivered[1].fire);
+        for(uint8_t id=2;id<=players;++id){
+            const auto& f=delivered[id];
+            assert(f.player==id&&f.sequence==(id==2?4u:2u)&&
+                f.received_ms==1200&&!f.fire&&!f.move_x&&!f.move_y);
+            offer(id,id==2?5u:3u,1251,false);
+        }
+        // Fresh controls resume independently, without replaying the
+        // expired extracted motion or changing sequence watermarks.
+        uint8_t next=2;
+        assert(gate.DrainWithClock(now,clock,[&](const HumanInput& f){
+            assert(f.player==next&&f.sequence==(next==2?5u:3u)&&
+                f.move_x==100*next&&f.fire);
+            ++next;
+        })==size_t(players-1));
+        assert(next==players+1&&gate.Pending()==0);
+        // A clock rollback inside a callback cannot renew the next input.
+        offer(2,6,1251,false);offer(2,7,1251,false);
+        now=1252;
+        assert(gate.DrainWithClock(now,clock,[&](const HumanInput& f){
+            assert(f.sequence==6);now=1251;
+        })==1);
+        assert(gate.Pending()==0);
+        offer(2,8,1253,true);now=1253;
+        assert(gate.DrainWithClock(now,clock,[](const HumanInput& f){
+            assert(f.sequence==8&&!f.fire);
+        })==1);
+    }
+    std::cout<<"ORIGINAL_HOST_INPUT_DISPATCH_AGE_PASS valid movement and releases, exact 250ms boundary, expired suffix skipped, fresh peer controls continue and clock rollback stops batch; staged only\n";
+}
+
 int main(){
+    OrdinaryHostDispatchAge();
     bo_bridge::OrdinaryHostSerialDispatch();
     OrdinaryScopedPadRounds();
     HostHumanInputGate gate;
