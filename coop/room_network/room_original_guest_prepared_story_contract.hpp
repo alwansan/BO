@@ -53,6 +53,19 @@ public:
         if(accepted)*accepted=true;
         return changed?(hadTicket?77:76):0;
     }
+    // Production JNI read: retain the poll's original timestamp. If
+    // preparation/decoding consumed the entire window (or time rolled
+    // back), revoke the cached candidate and launch pin before publication.
+    // A later ordinary poll can recover a candidate, but cannot repin.
+    int IngestAfterRead(const int32_t* v,size_t count,uint64_t started,
+                       uint64_t completed,bool* accepted=nullptr)noexcept{
+        if(accepted)*accepted=false;
+        if(!onOwner())return 0;
+        if(!started||completed<started||completed-started>kFreshMs){
+            Clear();return 0;
+        }
+        return Ingest(v,count,started,accepted);
+    }
     bool Fresh(uint64_t at,OriginalGuestPreparedStory& out)const noexcept{
         if(!owned_||!onOwner()||!previous_[0]||!lastMs_||
            at<lastMs_||at-lastMs_>kFreshMs)return false;

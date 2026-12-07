@@ -35,5 +35,36 @@ int main(){
     assert(!source.Ingest(valid,7,2800));
     assert(source.Ingest(none,8,2800)==0);
     assert(!source.Fresh(2801,cmd));
+    // Exact read-duration boundary, retained start stamp, rollback and
+    // invalidation of the launch pin even when the same ticket returns.
+    {
+        OriginalGuestPreparedStoryInbox timed;
+        bool accepted=false;
+        timed.BeginLaunch(8);
+        assert(timed.IngestAfterRead(valid,8,1000,2200,&accepted)==76&&accepted);
+        assert(timed.PinLaunch(8,1000));
+        assert(timed.FreshForLaunch(8,2200,cmd));
+        assert(!timed.FreshForLaunch(8,2201,cmd));
+        assert(timed.IngestAfterRead(valid,8,2300,3501,&accepted)==0&&!accepted);
+        assert(!timed.Fresh(3501,cmd)&&!timed.FreshForLaunch(8,3501,cmd));
+        assert(timed.IngestAfterRead(valid,8,3502,3502,&accepted)==76&&accepted);
+        assert(timed.Fresh(3502,cmd)&&!timed.FreshForLaunch(8,3502,cmd));
+        timed.BeginLaunch(9);
+        assert(timed.IngestAfterRead(valid,8,3503,3504,&accepted)==0&&accepted);
+        assert(timed.PinLaunch(9,3503));
+        bool foreignAccepted=true;
+        std::thread wrongOwner([&]{
+            assert(timed.IngestAfterRead(valid,8,3505,4706,&foreignAccepted)==0);
+        });
+        wrongOwner.join();
+        assert(!foreignAccepted&&timed.FreshForLaunch(9,3504,cmd));
+        assert(timed.IngestAfterRead(valid,8,3505,3504,&accepted)==0&&!accepted);
+        assert(!timed.Fresh(3505,cmd)&&!timed.FreshForLaunch(9,3505,cmd));
+        assert(timed.IngestAfterRead(valid,8,0,1,&accepted)==0&&!accepted);
+        assert(!timed.Fresh(1,cmd));
+        timed.BeginLaunch(10);
+        assert(timed.IngestAfterRead(valid,8,3600,3601,&accepted)==76&&accepted);
+        assert(timed.PinLaunch(10,3600)&&timed.FreshForLaunch(10,3601,cmd));
+    }
     std::cout<<"ORIGINAL_GUEST_FRONTEND_AUTH_HOST_STAGE_PASS: 8 ints, token/revision/roster/epoch, TTL, clear, JNI-only, no loader or READY\n";
 }

@@ -1,4 +1,26 @@
 {
+  "work69ChatGuestPrepareFinalReadClock": {
+    "date": "2026-12-07",
+    "base": "30def6781c8fc243540a477c737c42fe90a4fd67",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47846564719,
+      "preflightJob": 146723789365,
+      "androidSource": 47846564632,
+      "parallel": 47846564616,
+      "udp": 47846564705,
+      "markers": [
+        "ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS",
+        "ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS",
+        "ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS"
+      ]
+    },
+    "change": "Independent guest PREPARE time admission: after actual JNI copy/decode, reject read duration >1200ms, zero start or rollback, clearing existing cached candidate and launch pin on the owner only. Retain initial poll timestamp and current 150ms polling cadence, no retroactive pin from ordinary refresh. Existing payload validity, ticket authority, loader/READY/COMMIT/wire unchanged.",
+    "test": "ORIGINAL_GUEST_PREPARE_FINAL_READ_CLOCK_PASS expected: staged JNI 1200/1201ms, no timestamp renewal, timeout and rollback invalidate pin, same-ticket ordinary recovery without pin, new independent launch. C++ unit covers owner-only invalidation, zero clock and exact boundary. Not run locally.",
+    "next": "Verify automatic CI and marker then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatFirstStreamFinalSource": {
     "date": "2026-12-07",
     "base": "1e9fe19e3c5e699a009c8264ea52f56aa1bb1d6c",

@@ -58,8 +58,9 @@ inline bool ObserveOriginalGuestPreparedStoryFrontend(uint32_t launchEpisode=0,
                 }else{
                     std::array<int32_t,8> safe{};
                     for(size_t i=0;i<8;i++)safe[i]=static_cast<int32_t>(raw[i]);
-                    const int code=GuestOriginalFrontendPrepare().Ingest(
-                        safe.data(),safe.size(),at,&accepted);
+                    const auto completed=static_cast<uint64_t>(SDL_GetTicks());
+                    const int code=GuestOriginalFrontendPrepare().IngestAfterRead(
+                        safe.data(),safe.size(),at,completed,&accepted);
                     if(launchEpisode&&accepted)
                         GuestOriginalFrontendPrepare().PinLaunch(launchEpisode,at);
                     // Fixed coarse code only; no room address, player names,

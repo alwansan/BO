@@ -69,6 +69,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                     self.assertIn('ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS',result.stdout)
                     self.assertIn('ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS',result.stdout)
                     self.assertIn('ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS',result.stdout)
+                    self.assertIn('ORIGINAL_GUEST_PREPARE_FINAL_READ_CLOCK_PASS',result.stdout)
                 if role == 'later-menu':
                     self.assertIn('ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS',result.stdout)
                 if role == 'unload':
@@ -1266,7 +1267,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('#include "coop/room_original_guest_prepared_story_witness.hpp"',difficulty)
             prepared=(root/'src/coop/room_original_guest_prepared_story_witness.hpp').read_text(encoding='utf-8')
             self.assertIn('coopPollGuestPreparedStoryFromOriginalFrontend',prepared)
-            self.assertIn('GuestOriginalFrontendPrepare().Ingest(',prepared)
+            self.assertIn('GuestOriginalFrontendPrepare().IngestAfterRead(',prepared)
+            self.assertIn('safe.data(),safe.size(),at,completed,&accepted);',prepared)
+            self.assertLess(prepared.index('env->GetIntArrayRegion('),prepared.index('const auto completed=static_cast<uint64_t>(SDL_GetTicks());'))
+            self.assertLess(prepared.index('const auto completed=static_cast<uint64_t>(SDL_GetTicks());'),prepared.index('GuestOriginalFrontendPrepare().IngestAfterRead('))
+            self.assertLess(prepared.index('GuestOriginalFrontendPrepare().IngestAfterRead('),prepared.index('PinLaunch(launchEpisode,at)'))
+            prepared_contract=(root/'src/coop/room_original_guest_prepared_story_contract.hpp').read_text(encoding='utf-8')
+            self.assertIn('if(!started||completed<started||completed-started>kFreshMs)',prepared_contract)
+            self.assertIn('return Ingest(v,count,started,accepted);',prepared_contract)
             stream=(root/'src/coop/room_original_streaming_stage_witness.hpp').read_text(encoding='utf-8')
             self.assertEqual(stream.count('g_originalStageFileOpen.ArmOriginalResourceCollection(episode)'),1)
             self.assertIn('OriginalGuestSpanCommitted(layout::kGame,4u)',stream)

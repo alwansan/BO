@@ -1,3 +1,13 @@
+## Chat Work69 — صلاحية قراءة PREPARE بعد انتهاء JNI، 2026-12-07
+
+على `30def6781c8fc243540a477c737c42fe90a4fd67` CI 4/4: preflight47846564719/job146723789365 وAndroid source47846564632 وparallel47846564616 وUDP47846564705 ناجحة. السجل أكد ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS وORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS وORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS؛ لا إعادة يدوية.
+
+فجوة توقيت مستقلة في قراءة PREPARE من frontend/launch: Ingest كان يعتمد at قبل JNI دون فحص الوقت بعد نسخ القيم. نضيف IngestAfterRead: رفض zero start أو rollback أو مدة >1200ms، مسح candidate وlaunch pin عند فشل الساعة على المالك فقط؛ حفظ stamp الأول لا ختم جديد. قراءة عادية لاحقة تستعيد candidate لا pin؛ إطلاق أصلي جديد فقط يثبته. حد1200ms وcadence150ms والتحقق من الحقول والتذكرة والـloader/READY/COMMIT/wire/AI/save ثابتة. لا قياس تأخير هاتف أو شبكة.
+
+fixture ORIGINAL_GUEST_PREPARE_FINAL_READ_CLOCK_PASS متوقعة: المستدعي الفعلي staged JNI 1200/1201ms، rollback، عمر أول stamp، منع pin بأثر رجعي واستعادة بإطلاق جديد، refs/ذاكرة؛ اختبار C++ يضيف zero ورفض خيط غير المالك. لم يُشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تثبيت هوية أول دخول للمرحلة بعد قراءة PREPARE، 2026-12-07
 
 على `1e9fe19e3c5e699a009c8264ea52f56aa1bb1d6c` CI 3/3: preflight47845684072/job146720714389 وAndroid source47845684103 وUDP47845684164 ناجحة. السجل أكد ORIGINAL_HOST_OBJECTIVE_UNSTABLE_READ_RESAMPLE_PASS. إصلاح 47842076868/job146708063169 غيّر توقع StateRecords إلى الوسيط &unstableState في السطر1410 فقط؛ لا إعادة يدوية.

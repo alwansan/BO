@@ -518,6 +518,38 @@ static void CheckLaunchStream() {
             stableAgain,syntheticWorld,1,2,true)==(i==30?81:0));
     assert(GuestOriginalLaunchMatch().ReadMatchedKey(key)&&key.originalEpisode==stableAgain);
     assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    // Exercise the real staged PREPARE facade read with a clock change
+    // inside JNI, not merely a delayed caller between frontend callbacks.
+    ++fixture::plan[0];++fixture::plan[5];++fixture::now;
+    fixture::changeOnPreparedRead=+[]{fixture::now+=1200u;};
+    const uint32_t boundaryLaunch=ObserveOriginalLaunchDifficulty();
+    assert(!fixture::changeOnPreparedRead&&fixture::refs==0);
+    assert(GuestOriginalFrontendPrepare().FreshForLaunch(boundaryLaunch,fixture::now,expired));
+    assert(!GuestOriginalFrontendPrepare().FreshForLaunch(boundaryLaunch,fixture::now+1,expired));
+    ++fixture::now;
+    fixture::changeOnPreparedRead=+[]{fixture::now+=1201u;};
+    const uint32_t timedOutLaunch=ObserveOriginalLaunchDifficulty();
+    assert(!fixture::changeOnPreparedRead&&fixture::refs==0);
+    assert(!GuestOriginalFrontendPrepare().Fresh(fixture::now,expired));
+    assert(!GuestOriginalFrontendPrepare().FreshForLaunch(timedOutLaunch,fixture::now,expired));
+    ++fixture::now;
+    assert(ObserveOriginalGuestPreparedStoryFrontend(0,true));
+    assert(GuestOriginalFrontendPrepare().Fresh(fixture::now,expired));
+    assert(!GuestOriginalFrontendPrepare().FreshForLaunch(timedOutLaunch,fixture::now,expired));
+    ++fixture::now;
+    const uint32_t rollbackLaunch=ObserveOriginalLaunchDifficulty();
+    assert(GuestOriginalFrontendPrepare().FreshForLaunch(rollbackLaunch,fixture::now,expired));
+    fixture::now+=150u;
+    fixture::changeOnPreparedRead=+[]{--fixture::now;};
+    assert(!ObserveOriginalGuestPreparedStoryFrontend(0,true));
+    assert(!fixture::changeOnPreparedRead&&fixture::refs==0);
+    assert(!GuestOriginalFrontendPrepare().Fresh(fixture::now,expired));
+    assert(!GuestOriginalFrontendPrepare().FreshForLaunch(rollbackLaunch,fixture::now,expired));
+    ++fixture::now;
+    const uint32_t clockRecovery=ObserveOriginalLaunchDifficulty();
+    assert(GuestOriginalFrontendPrepare().FreshForLaunch(clockRecovery,fixture::now,expired));
+    assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    std::cout<<"ORIGINAL_GUEST_PREPARE_FINAL_READ_CLOCK_PASS real staged JNI read, 1200/1201ms, rollback, original stamp and no retroactive launch pin; SYNTHETIC ONLY\n";
     std::cout<<"ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS exact episode/root/stage after JNI, no retroactive attachment, independent launch recovery; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS missing root/overflow/uncommitted source freezes unknown first entry, readable next launch recovers; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS expired cache with same pinned plan, unseen replacement and abort rejected; SYNTHETIC SOURCE ONLY\n";
