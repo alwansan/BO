@@ -176,6 +176,50 @@ int main(){
   assert(scoped.MatchesSourceScope(key)&&scoped.Fresh(5008)&&!scoped.Fresh(5009));
   scoped.InvalidateValues();scoped.Clear();assert(scoped.Tick()==0);
  }
+ // A detached NPC frame must still have its original receive budget
+ // at the actual acceptance boundary, including empty or changed scope.
+ for(unsigned mode=0;mode<6;++mode){
+  using namespace blackcoop;
+  OriginalGuestHostNpcInbox scoped;
+  OriginalGuestLaunchMatchKey key{1,7,1,0,9,0,1,2,3};
+  const int32_t first[]={7,1,1,15,0,0,0,800,1};
+  const int32_t next[]={7,2,1,15,1,2,3,700,1};
+  const int32_t empty[]={7,2,0};
+  assert(scoped.IngestScoped(key,first,9,7000,50));
+  auto incoming=key;if(mode==5)++incoming.tokenLo;
+  const uint64_t started=7010;
+  const uint32_t budget=(mode==3||mode==4)?0u:5u;
+  const uint64_t checked=mode==0?7009:mode==1||mode==5?7016:
+                         mode==2?7015:mode==3?7010:7011;
+  unsigned reads=0;
+  const bool accepted=scoped.IngestScoped(incoming,mode==3?empty:next,mode==3?3u:9u,
+      started,budget,[&]()noexcept{++reads;return checked;});
+  assert(reads==1&&accepted==(mode==2||mode==3));
+  if(accepted){
+   assert(scoped.Tick()==2&&scoped.Fresh(started+budget));
+   if(mode==2)assert(scoped.Read(15,started+budget,v)&&v.x==1&&v.healthCenti==700);
+   else assert(!scoped.Read(15,started+budget,v));
+   assert(!scoped.Fresh(started+budget+1));
+  }else{
+   assert(scoped.Tick()==1&&!scoped.Fresh(7000)&&!scoped.Fresh(started)&&
+          !scoped.MatchesSourceScope(key));
+   assert(!scoped.IngestScoped(key,first,9,7020,350)&&!scoped.Fresh(7020));
+   assert(scoped.IngestScoped(key,next,9,7021,5,[]()noexcept{return 7022u;}));
+   assert(scoped.Tick()==2&&scoped.Read(15,7026,v)&&v.x==1&&v.healthCenti==700);
+   assert(!scoped.Fresh(7027));
+  }
+ }
+ {
+  using namespace blackcoop;
+  OriginalGuestHostNpcInbox scoped;
+  OriginalGuestLaunchMatchKey key{1,7,1,0,9,0,1,2,3};
+  const int32_t first[]={7,1,1,15,0,0,0,800,1};
+  assert(scoped.IngestScoped(key,first,9,8000,50));
+  assert(!scoped.IngestScoped(key,first,9,8001,1,[]()noexcept{return 8003u;}));
+  assert(scoped.Tick()==1&&!scoped.Fresh(8003));
+  assert(!scoped.IngestScoped(key,first,9,8004,350)&&!scoped.Fresh(8004));
+ }
+ std::cout<<"GUEST_NPC_FINAL_INGRESS_CLOCK_PASS expiry and rollback before commit, inclusive/empty zero budget, same tick recovery, expired duplicate revokes; synthetic only\n";
  // Same-ticket native clock order must survive all unavailable reads.
  for(unsigned cause=0;cause<4;++cause){
   using namespace blackcoop;

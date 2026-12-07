@@ -111,6 +111,45 @@ int main(){
         other.join();assert(scoped.Fresh(3025));
     }
     std::cout<<"GUEST_SCOPED_HUMAN_INVALIDATION_PASS exact duplicate retains original budget, invalid read revokes without losing tick, newer recovery; synthetic only\n";
+    // Live JNI must not commit an already expired or future-stamped
+    // detached frame. Its original query stamp remains the read budget.
+    for(unsigned mode=0;mode<6;++mode){
+        OriginalGuestHostWorldInbox scoped;
+        assert(scoped.IngestScoped(scope,valid,22,7000,50));
+        int32_t frame[22];for(int i=0;i<22;++i)frame[i]=valid[i];
+        frame[1]=3;frame[5]=345;
+        auto key=scope;
+        if(mode==5)++key.tokenLo;
+        const uint64_t started=7010;
+        const uint32_t budget=(mode==3||mode==4)?0u:5u;
+        const uint64_t checked=mode==0?7009:mode==1||mode==5?7016:
+                               mode==2?7015:mode==3?7010:7011;
+        unsigned reads=0;
+        const bool accepted=scoped.IngestScoped(key,frame,22,started,budget,
+            [&]()noexcept{++reads;return checked;});
+        assert(reads==1&&accepted==(mode==2||mode==3));
+        if(accepted){
+            assert(scoped.Tick()==3&&scoped.ReadRemote(1,started+budget,remote)&&remote.x==345);
+            assert(!scoped.Fresh(started+budget+1));
+        }else{
+            assert(scoped.Tick()==2&&!scoped.Fresh(7000)&&!scoped.Fresh(started)&&
+                   !scoped.MatchesSourceScope(scope));
+            assert(!scoped.IngestScoped(scope,valid,22,7020,350));
+            assert(!scoped.Fresh(7020));
+            assert(scoped.IngestScoped(scope,frame,22,7021,5,[]()noexcept{return 7022u;}));
+            assert(scoped.Tick()==3&&scoped.ReadRemote(1,7026,remote)&&remote.x==345);
+            assert(!scoped.Fresh(7027));
+        }
+    }
+    {
+        OriginalGuestHostWorldInbox scoped;
+        assert(scoped.IngestScoped(scope,valid,22,8000,50));
+        assert(!scoped.IngestScoped(scope,valid,22,8001,1,[]()noexcept{return 8003u;}));
+        assert(scoped.Tick()==2&&!scoped.Fresh(8003));
+        assert(!scoped.IngestScoped(scope,valid,22,8004,350));
+        assert(!scoped.Fresh(8004));
+    }
+    std::cout<<"GUEST_HUMAN_FINAL_INGRESS_CLOCK_PASS expiry and rollback before commit, inclusive/zero budget, same tick recovery, expired duplicate revokes; synthetic only\n";
     // Enumerate every sorted mask containing HOST and this guest.
     // Same-cardinality substitution must fail as well as missing/extra rows.
     unsigned rejected=0,exact=0;

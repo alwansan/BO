@@ -1559,14 +1559,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(guest.index('const uint64_t queryStarted='),guest.index('env->CallObjectMethod(activity,method)'))
             self.assertIn("n!=13+6*safe[11]",guest)
             self.assertIn("static_cast<size_t>(n)-kOriginalCanonicalScopeWords-1u,",guest)
-            self.assertIn("queryStarted,budget)",guest)
+            self.assertIn("queryStarted,budget,[]()noexcept{return static_cast<uint64_t>(SDL_GetTicks());})",guest)
             npc_guest=(root/'src/coop/room_original_guest_host_npc_witness.hpp').read_text(encoding='utf-8')
             self.assertIn('DecodeOriginalGuestCanonicalScope(',npc_guest)
             self.assertIn('inbox.IngestScoped(scope,',npc_guest)
             self.assertLess(npc_guest.index('const uint64_t queryStarted='),npc_guest.index('env->CallObjectMethod(activity,method)'))
             self.assertIn('n!=12+6*safe[10]',npc_guest)
             self.assertIn('static_cast<size_t>(n)-kOriginalCanonicalScopeWords-1u,',npc_guest)
-            self.assertIn('queryStarted,budget)',npc_guest)
+            self.assertIn('queryStarted,budget,[]()noexcept{return static_cast<uint64_t>(SDL_GetTicks());})',npc_guest)
             for witness in (guest,npc_guest):
                 self.assertIn('inbox.InvalidateValues();',witness)
                 self.assertNotIn('.Clear();',witness)
@@ -1602,6 +1602,17 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('const auto reject=[&]()noexcept{lastAt_=0;return false;};',guestContract)
             self.assertIn("now-lastAt_<=freshBudget_",guestContract)
             self.assertIn("nowMs-lastAt_>freshBudget_",guestContract)
+            for scoped_contract,parsed in ((guestContract,'if(candidate.PlayerMask(now)!=scope.participants)return reject();'),
+                                           (npc_contract,'if(!candidate.Ingest(f,n,now))return reject();')):
+                ingress=scoped_contract.split('bool IngestScoped(',1)[1].split('bool MatchesSourceScope(',1)[0]
+                self.assertLess(ingress.index(parsed),ingress.index('const uint64_t checkedAt=clock();'))
+                self.assertLess(ingress.index('const uint64_t checkedAt=clock();'),
+                                ingress.index('if(checkedAt<now||checkedAt-now>remainingMs)return reject();'))
+                self.assertLess(ingress.index('if(checkedAt<now||checkedAt-now>remainingMs)return reject();'),
+                                ingress.index('if(SameOriginalGuestCanonicalScope(scope,sourceScope_))'))
+                self.assertLess(ingress.index('if(checkedAt<now||checkedAt-now>remainingMs)return reject();'),
+                                ingress.index('*this=candidate;return true;'))
+                self.assertIn('candidate.scopedAcceptedAt_=now;',ingress)
             obj=(root/'src/coop/room_original_guest_host_object_witness.hpp').read_text(encoding='utf-8')
             objContract=(root/'src/coop/room_original_guest_host_object_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('coopPollHostObjectEventFromGameThread',obj)

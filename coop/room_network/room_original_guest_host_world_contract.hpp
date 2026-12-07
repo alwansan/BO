@@ -74,9 +74,10 @@ public:
         sourceScope_={}; // raw test/transport input cannot prove a local scope
         return true;
     }
+    template<class Clock>
     bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
                       const int32_t* data,size_t n,uint64_t now,
-                      uint32_t remainingMs=static_cast<uint32_t>(kFreshMs))noexcept{
+                      uint32_t remainingMs,Clock&& clock)noexcept{
         if(!onOwner())return false;
         // Parse the complete scoped JNI sample in detached storage. Only
         // an exact duplicate may retain live values. Preserve the previous
@@ -91,6 +92,10 @@ public:
         // No incomplete or extra roster may enter the scoped inbox or
         // consume a tick. The later application barrier remains independent.
         if(candidate.PlayerMask(now)!=scope.participants)return reject();
+        // JNI and detached decoding spend the original receive budget.
+        // Reject expiry/rollback before committing a tick or live values.
+        const uint64_t checkedAt=clock();
+        if(checkedAt<now||checkedAt-now>remainingMs)return reject();
         if(SameOriginalGuestCanonicalScope(scope,sourceScope_)){
             if(candidate.tick_<tick_||now<scopedAcceptedAt_)return reject();
             if(candidate.tick_==tick_){
@@ -101,6 +106,12 @@ public:
         candidate.sourceScope_=scope;candidate.freshBudget_=remainingMs;
         candidate.scopedAcceptedAt_=now;
         *this=candidate;return true;
+    }
+    // Fixed-time adapter for source fixtures; live JNI supplies a fresh clock.
+    bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
+                      const int32_t* data,size_t n,uint64_t now,
+                      uint32_t remainingMs=static_cast<uint32_t>(kFreshMs))noexcept{
+        return IngestScoped(scope,data,n,now,remainingMs,[now]()noexcept{return now;});
     }
     bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{
         return onOwner()&&lastAt_&&ValidOriginalGuestCanonicalScope(scope)&&

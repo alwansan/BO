@@ -1,4 +1,29 @@
 {
+  "work69ChatGuestFinalIngressClock": {
+    "date": "2026-12-07",
+    "base": "5bd94dda41fb7ce7563bb871508aff220af3ee03",
+    "validation": {
+      "success": 7,
+      "total": 7,
+      "udp": 47816902278,
+      "engineHarness": 47816902329,
+      "parallel": 47816902113,
+      "androidPlatform": 47816902150,
+      "preflight": 47816902335,
+      "preflightJob": 146621270134,
+      "androidSource": 47816902275,
+      "tls": 47816902221,
+      "tlsJob": 146621272286,
+      "markers": [
+        "ORIGINAL_HOST_NPC_NATIVE_SOURCE_AGE_PASS",
+        "ORIGINAL_HOST_NPC_NATIVE_JAVA_BUDGET_PASS"
+      ]
+    },
+    "change": "Guest canonical human/NPC ingress checks the live native clock after detached decode and before scope/tick publication. Expiry or rollback revokes availability without advancing accepted scope/tick/time; a subsequent valid new tick can recover, an accepted duplicate cannot revive values. Original query timestamp, remaining budget, exact roster/ticket and raw fixture APIs unchanged. No native actor/AI/health writes, wire, readiness or private/lab changes.",
+    "test": "GUEST_HUMAN_FINAL_INGRESS_CLOCK_PASS and GUEST_NPC_FINAL_INGRESS_CLOCK_PASS expected; 5/6ms, rollback, zero budget, empty NPC, expired distinct scope, same tick recovery, expired duplicate. Source preflight ties both production clocks to pre-commit checks. Not run locally.",
+    "next": "Check automatic CI and two markers; then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatNpcNativeJavaBudget": {
     "date": "2026-12-07",
     "base": "c9697aebb7c3da33ee56a0f5a07162a7abb180db",

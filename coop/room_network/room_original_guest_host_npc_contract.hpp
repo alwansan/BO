@@ -74,9 +74,10 @@ public:
   sourceScope_={}; // raw transport values are not local launch authority
   return true;
  }
+ template<class Clock>
  bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
                    const int32_t* f,size_t n,uint64_t now,
-                   uint32_t remainingMs=350u)noexcept{
+                   uint32_t remainingMs,Clock&& clock)noexcept{
   if(!owner())return false;
   // A conflicting or invalid scoped poll revokes availability, not the
   // previous signed scope/tick/time watermarks. Raw Ingest remains unchanged.
@@ -85,6 +86,10 @@ public:
      f[0]<=0||static_cast<uint32_t>(f[0])!=scope.sceneEpoch)return reject();
   OriginalGuestHostNpcInbox candidate;
   if(!candidate.Ingest(f,n,now))return reject();
+  // JNI and detached decoding spend the original receive budget.
+  // Reject expiry/rollback before committing a tick or live values.
+  const uint64_t checkedAt=clock();
+  if(checkedAt<now||checkedAt-now>remainingMs)return reject();
   if(SameOriginalGuestCanonicalScope(scope,sourceScope_)){
    if(candidate.tick_<tick_||now<scopedAcceptedAt_)return reject();
    if(candidate.tick_==tick_){
@@ -95,6 +100,12 @@ public:
   candidate.sourceScope_=scope;candidate.freshBudget_=remainingMs;
   candidate.scopedAcceptedAt_=now;
   *this=candidate;return true;
+ }
+ // Fixed-time adapter for source fixtures; live JNI supplies a fresh clock.
+ bool IngestScoped(const OriginalGuestLaunchMatchKey& scope,
+                   const int32_t* f,size_t n,uint64_t now,
+                   uint32_t remainingMs=350u)noexcept{
+  return IngestScoped(scope,f,n,now,remainingMs,[now]()noexcept{return now;});
  }
  bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{
   return owner()&&receivedAt_&&ValidOriginalGuestCanonicalScope(scope)&&

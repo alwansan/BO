@@ -55,7 +55,7 @@ inline void PollHostNpcValuesOnOriginalGuestThread(
  const auto budget=static_cast<uint32_t>(safe[static_cast<size_t>(n)-1]);
  if(inbox.IngestScoped(scope,safe.data()+kOriginalCanonicalScopeWords,
                        static_cast<size_t>(n)-kOriginalCanonicalScopeWords-1u,
-                       queryStarted,budget)&&
+                       queryStarted,budget,[]()noexcept{return static_cast<uint64_t>(SDL_GetTicks());})&&
     inbox.Fresh(static_cast<uint64_t>(SDL_GetTicks()))){
   static bool logged=false;
   if(!logged&&safe[0]>0){logged=true;SendSafeWorldCodeToAndroid(102);}

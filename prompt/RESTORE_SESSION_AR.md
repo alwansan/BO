@@ -1,3 +1,13 @@
+## Chat Work69 — التحقق من وقت اعتماد لقطتي البشر وNPC عند الضيف، 2026-12-07
+
+على `5bd94dda41fb7ce7563bb871508aff220af3ee03` CI 7/7: UDP47816902278 وEngine harness47816902329 وparallel47816902113 وAndroid platform47816902150 وpreflight47816902335/job146621270134 وAndroid source47816902275 وReal TLS47816902221/job146621272286 ناجحة. السجل أكد ORIGINAL_HOST_NPC_NATIVE_SOURCE_AGE_PASS وORIGINAL_HOST_NPC_NATIVE_JAVA_BUDGET_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في guest canonical ingress: كان فحص Fresh بعد IngestScoped للتشخيص فقط؛ JNI/فك الحقول قد ينهيان المهلة أو تعود ساعة native إلى ما قبل queryStarted، مع استهلاك tick أو إمكانية إحياء القيمة عند عودة الساعة. نمرر clock حي من شاهدي اللاعبين وNPC إلى overload، نفحص بعد detached decode/roster وقبل أي scope/tick publication. expiry/rollback يلغيان availability دون تغيير scope/tick/time المقبولة؛ لا تجديد timestamp الأصلي أو budget؛ duplicate المقبول لا يحيي القيم، tick جديد صالح يستعيدها. fixed-time adapter للاختبارات يبقى. لا تغيير wire/350ms أو حراس exact scope/roster أو READY/COMMIT أو native actor/AI/health/save. لا ضمان ذرية بعد آخر فحص أو قياس زمن الهاتف/الشبكة.
+
+fixture GUEST_HUMAN_FINAL_INGRESS_CLOCK_PASS وGUEST_NPC_FINAL_INGRESS_CLOCK_PASS متوقعتان: 5/6ms، rollback، zero budget، empty NPC، expired distinct scope، same tick recovery، expired duplicate لا يحيي. staging يثبت ساعة SDL الحية وترتيب الفحص قبل commit. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حمل عمر مسح NPC من native إلى Java، 2026-12-07
 
 على `c9697aebb7c3da33ee56a0f5a07162a7abb180db` CI 7/7: Android source47815092684 وUDP47815092883 وAndroid platform47815092681 وparallel47815092757 وEngine harness47815092800 وReal TLS47815092912/job146615107157 وpreflight47815092731/job146615106848 ناجحة. السجلات أكدت ORIGINAL_EYE_NATIVE_SOURCE_AGE_PASS وORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS وTHREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS. لا إعادة يدوية.
