@@ -62,6 +62,17 @@ final class RoomOriginalHostStagePrepareGate {
         preparedEpisode=sourceEpisode;
         return true;
     }
+    // START may have been offered before any original source existed.
+    // Once its exact live pending ticket is independently matched to
+    // level 0/stage 1, associate that already-issued epoch with the
+    // observed episode. Do not create or consume another story epoch.
+    // Otherwise withdrawing START could immediately auto-offer it again.
+    boolean matchTwoPhoneFirstStageSource(long revision,int epoch,int episode){
+        if(revision<=0||revision!=preparedRevision||epoch<=0||epoch!=nextEpoch||
+           episode<=0||episode!=sourceEpisode||level!=0||stage!=1)return false;
+        preparedEpisode=episode;
+        return true;
+    }
     int level(){return level;}
     int stage(){return stage;}
 }

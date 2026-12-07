@@ -696,6 +696,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             match=staging.split('void matchLobbyFirstStageSourceLocked(',1)[1].split('boolean observeOriginalStageIdentityFromGameThread(',1)[0]
             self.assertLess(match.index('progress.ticket.same(expected)'),match.index('originalHostSourcePreparedTicket=expected;'))
             self.assertIn('originalHostSourcePreparedEpisode=episode;',match)
+            self.assertLess(match.index('progress.ticket.same(expected)'),
+                            match.index('sourceStagePrepare.matchTwoPhoneFirstStageSource('))
+            self.assertLess(match.index('sourceStagePrepare.matchTwoPhoneFirstStageSource('),
+                            match.index('originalHostSourcePreparedTicket=expected;'))
             self.assertEqual(staging.count('matchLobbyFirstStageSourceLocked(episode,level,stage);'),2)
             host_unload=staging.split('boolean retireOriginalHostUnloadFromGameThread(',1)[1].split('/**',1)[0]
             self.assertIn('originalHostSourcePreparedEpisode==episode?',host_unload)

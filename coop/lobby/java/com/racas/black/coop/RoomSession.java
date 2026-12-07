@@ -149,6 +149,8 @@ public final class RoomSession implements AutoCloseable {
            level!=0||stage!=1)return;
         RoomTls.StoryProgress progress=host.storyProgress();
         if(progress.ticket==null||progress.committed||!progress.ticket.same(expected))return;
+        if(!sourceStagePrepare.matchTwoPhoneFirstStageSource(
+                expected.rosterRevision,expected.sceneEpoch,episode))return;
         originalHostSourcePreparedTicket=expected;
         originalHostSourcePreparedEpisode=episode;
     }

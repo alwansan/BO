@@ -33,6 +33,27 @@ public final class RoomOriginalHostStagePrepareGateTest {
         ok(gate.nextOffer(5,3,false,60000000480L)==0);
         ok(gate.observe(9,3,0,60000000490L));
         ok(gate.nextOffer(5,1,false,60000000500L)==1);
+        // START issued before any source: associating that same epoch
+        // blocks a duplicate automatic offer without blocking explicit START.
+        gate.reset();
+        ok(gate.markTwoPhoneFirstStageOffered(7,1));
+        ok(!gate.matchTwoPhoneFirstStageSource(7,1,51));
+        ok(gate.observe(51,0,1,100));
+        ok(!gate.matchTwoPhoneFirstStageSource(8,1,51));
+        ok(!gate.matchTwoPhoneFirstStageSource(7,2,51));
+        ok(!gate.matchTwoPhoneFirstStageSource(7,1,52));
+        ok(gate.nextOffer(7,1,false,101)==2);
+        ok(gate.matchTwoPhoneFirstStageSource(7,1,51));
+        ok(gate.nextOffer(7,1,false,102)==0);
+        ok(gate.nextTwoPhoneFirstStageEpoch(7,1,false)==2);
+        ok(gate.markTwoPhoneFirstStageOffered(7,2));
+        ok(!gate.matchTwoPhoneFirstStageSource(7,1,51));
+        ok(gate.matchTwoPhoneFirstStageSource(7,2,51));
+        ok(gate.nextOffer(7,1,false,103)==0);
+        ok(gate.nextOffer(8,2,false,104)==3); // new roster remains eligible
+        ok(gate.observe(52,1,0,105));
+        ok(!gate.matchTwoPhoneFirstStageSource(7,2,52));
+        ok(gate.nextOffer(7,1,false,106)==3); // normal new mission
         System.out.println("ORIGINAL_HOST_STAGE_PREPARE_GATE_PASS: late join, replay, roster, source TTL; no READY/COMMIT");
     }
 }

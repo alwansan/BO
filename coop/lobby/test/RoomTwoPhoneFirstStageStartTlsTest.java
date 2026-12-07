@@ -256,6 +256,56 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
             }
         }
         System.out.println("HOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS exact lobby START bound by subsequent original source before READY, unload retires only that ticket, same room; synthetic only");
+        // Explicit withdrawal of START must remain effective even when
+        // the first matched source arrived only AFTER START was sent.
+        for(boolean sourceBeforeStart:new boolean[]{false,true}){
+            try(RoomSession host=RoomSession.create();RoomSession guest=RoomSession.create()){
+                host.startHost(identity,InetAddress.getByName("127.0.0.1"),0,
+                    "Withdraw host","FIRST STAGE");
+                until(()->host.snapshot().phase==RoomSession.Phase.HOSTING);
+                RoomSession.Status hs=host.snapshot();
+                guest.join("127.0.0.1:"+hs.port,hs.fingerprint,"Withdraw guest");
+                until(()->guest.snapshot().phase==RoomSession.Phase.JOINED&&
+                    host.snapshot().roster.players.size()==2&&guest.snapshot().roster.players.size()==2);
+                ok(host.bindStoryGameThread());
+                if(sourceBeforeStart)ok(host.observeOriginalStageIdentityFromGameThread(51,0,1));
+                ok(host.requestTwoPhoneFirstStageFromLobby());
+                RoomStoryWire.Ticket first=host.storyStatus().ticket;
+                ok(first!=null);
+                until(()->first.same(guest.storyStatus().ticket));
+                ok(host.observeOriginalStageIdentityFromGameThread(51,0,1)!=sourceBeforeStart);
+                ok(first.same(host.storyStatus().ticket)&&host.storyStatus().readyMask==0);
+                ok(host.cancelPendingStoryFromLobby(first));
+                until(()->guest.storyStatus().ticket==null);
+                for(int i=0;i<3;++i){
+                    ok(!host.observeOriginalStageIdentityFromGameThread(51,0,1));
+                    ok(!host.prepareObservedHostStageFromGameThread());
+                    ok(host.storyStatus().ticket==null);
+                }
+                ok(host.firstStageStartStatusFromLobby()==RoomSession.FirstStageStartStatus.AVAILABLE);
+                ok(host.requestTwoPhoneFirstStageFromLobby());
+                RoomStoryWire.Ticket second=host.storyStatus().ticket;
+                ok(second!=null&&second.sceneEpoch==first.sceneEpoch+1&&
+                    second.rosterRevision==first.rosterRevision&&!second.same(first));
+                until(()->second.same(guest.storyStatus().ticket));
+                ok(!host.observeOriginalStageIdentityFromGameThread(51,0,1));
+                ok(host.storyStatus().readyMask==0&&!host.storyStatus().committed);
+                ok(host.cancelPendingStoryFromLobby(second));
+                until(()->guest.storyStatus().ticket==null);
+                ok(!host.prepareObservedHostStageFromGameThread());
+                // A genuinely different source is still allowed its ordinary
+                // automatic PREPARE, with the next epoch and unchanged roster.
+                ok(host.observeOriginalStageIdentityFromGameThread(52,1,0));
+                ok(host.prepareObservedHostStageFromGameThread());
+                RoomStoryWire.Ticket next=host.storyStatus().ticket;
+                ok(next!=null&&next.sceneEpoch==second.sceneEpoch+1&&
+                    next.rosterRevision==first.rosterRevision&&next.mission==1&&next.stage==0);
+                until(()->next.same(guest.storyStatus().ticket));
+                ok(host.storyStatus().readyMask==0&&!host.storyStatus().committed);
+                ok(guest.snapshot().phase==RoomSession.Phase.JOINED);
+            }
+        }
+        System.out.println("HOST_MATCHED_FIRST_STAGE_WITHDRAWAL_NO_REOFFER_TLS_PASS before/after source START, explicit withdrawal blocks same-episode auto-offer, explicit restart and next mission remain eligible; synthetic only");
         System.out.println("TWO_PHONE_FIRST_STAGE_START_REAL_TLS_PASS: UI-start PREPARE, two device original-source synthetic READY/COMMIT, host two poses, guest input, ABORT; NO AUTO LAUNCH, NO VISIBLE BOTS");
     }
 }

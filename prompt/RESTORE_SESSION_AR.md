@@ -1,3 +1,13 @@
+## Chat Work69 — سحب START الأول بعد مطابقة المصدر دون إعادة طلب تلقائية، 2026-12-07
+
+على `2a285f7053dcca78b5b17e2eda06462a48e6326a` CI 4/4: preflight47858183342/job146764735271 وAndroid source47858183307 وparallel47858183422 وUDP47858183290 ناجحة. السجل أكد ORIGINAL_FIRST_STAGE_TITLE_INPUT_PRIORITY_PASS لكل host/guest؛ لا إعادة يدوية.
+
+فجوة منتج مستقلة: عند START قبل رصد أول حلقة أصلية، markTwoPhoneFirstStageOffered يحفظ preparedEpisode=0؛ matchLobbyFirstStageSourceLocked يربط التذكرة بالحَلقة في الجلسة فقط، فيمكن بعد سحب PREPARE أن يعيد nextOffer إرسالها لنفس الحلقة والمراجعة. أضيف matchTwoPhoneFirstStageSource بعد فحص exact live pending ticket وقبل حفظ رابط المصدر؛ يشترط آخر epoch/revision وepisode المرصودة و0/1، ويحدث preparedEpisode فقط، لا epoch جديد. نفس الحلقة والمراجعة لا تعاد تلقائياً؛ START الصريح وsource/roster جديدان يبقيان مؤهلين وفق الشروط السابقة. لا تعديل READY/COMMIT/wire/loader/actor/save/AI أو سياسة المهام الأخرى.
+
+HOST_MATCHED_FIRST_STAGE_WITHDRAWAL_NO_REOFFER_TLS_PASS متوقعة في TLS الحقيقي مع source callbacks اصطناعية قبل/بعد START، سحب ثم ثلاثة refresh، START صريح بتذكرة جديدة، سحب ثم مهمة مختلفة تستعيد PREPARE العادي بلا READY. gate fixture يختبر epoch/revision/episode غير مطابق والمراجعة والحلقة الجديدتين. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — أولوية الإدخال العادي في قائمة بدء المهمة الأولى، 2026-12-07
 
 على `38429f8e675ed71b9a10ecc8ebab3cf862f8aac9` CI 4/4: preflight47856183610/job146757646427 وAndroid source47856183597 وparallel47856183457 وUDP47856183479 ناجحة. السجل أكد ORIGINAL_GUEST_CANONICAL_INGRESS_NATIVE_SCOPE_PASS وORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS؛ لا إعادة يدوية.

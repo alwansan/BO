@@ -1,4 +1,25 @@
 {
+  "work69ChatMatchedFirstStageWithdrawal": {
+    "date": "2026-12-07",
+    "base": "2a285f7053dcca78b5b17e2eda06462a48e6326a",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47858183342,
+      "preflightJob": 146764735271,
+      "androidSource": 47858183307,
+      "parallel": 47858183422,
+      "udp": 47858183290,
+      "markers": [
+        "ORIGINAL_FIRST_STAGE_TITLE_INPUT_PRIORITY_PASS role=host",
+        "ORIGINAL_FIRST_STAGE_TITLE_INPUT_PRIORITY_PASS role=guest"
+      ]
+    },
+    "change": "Associate exact live pending lobby START with its subsequently observed original first-stage episode in the existing stage prepare scheduler without allocating another epoch. Explicit withdrawal now remains effective for same episode/roster; explicit START and later source/roster eligibility remain unchanged. Exact pending ticket guard remains; no loader, READY/COMMIT, wire, actor, save or AI changes.",
+    "test": "HOST_MATCHED_FIRST_STAGE_WITHDRAWAL_NO_REOFFER_TLS_PASS expected for real TLS with synthetic source callbacks (source before and after START, withdrawal, three normal source ticks cannot auto-offer, explicit START next epoch, next genuine source ordinary PREPARE). Gate test wrong revision/epoch/episode, next roster/source eligibility. Not run locally.",
+    "next": "Verify automatic CI and marker then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatFirstStageTitleInputPriority": {
     "date": "2026-12-07",
     "base": "38429f8e675ed71b9a10ecc8ebab3cf862f8aac9",
