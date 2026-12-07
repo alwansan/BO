@@ -1,4 +1,25 @@
 {
+  "work69ChatFirstStreamFinalSource": {
+    "date": "2026-12-07",
+    "base": "1e9fe19e3c5e699a009c8264ea52f56aa1bb1d6c",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "preflight": 47845684072,
+      "preflightJob": 146720714389,
+      "androidSource": 47845684103,
+      "udp": 47845684164,
+      "previousFailedPreflight": 47842076868,
+      "previousFailedJob": 146708063169,
+      "markers": [
+        "ORIGINAL_HOST_OBJECTIVE_UNSTABLE_READ_RESAMPLE_PASS"
+      ]
+    },
+    "change": "Independent original guest stage entry: preserve the original first streaming observation and exact pinned PREPARE refresh, but require the same active launch episode and readable same game root and both original stage bytes after JNI before attaching the ticket. Check root/episode on both sides of the final byte read. No retroactive match or relabeling; no new loader, original writes, READY/COMMIT, wire or authority.",
+    "test": "ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS expected in actual staged synthetic launch-stream fixture: level/stage changes, readable replacement root with equal bytes, blocked stage/root page, changed active episode, no later attachment to same launch, independent stable launch recovery and 30-sample gate, balanced refs. Staging assertions. Not run locally.",
+    "next": "Verify automatic CI and marker; then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatObjectiveUnstableReadResample": {
     "date": "2026-12-07",
     "base": "27e573cdccd747b8eae880df2c42ae6f47f451a0",

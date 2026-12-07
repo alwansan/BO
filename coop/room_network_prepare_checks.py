@@ -68,6 +68,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                     self.assertIn('ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS',result.stdout)
                     self.assertIn('ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS',result.stdout)
                     self.assertIn('ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS',result.stdout)
+                    self.assertIn('ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS',result.stdout)
                 if role == 'later-menu':
                     self.assertIn('ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS',result.stdout)
                 if role == 'unload':
@@ -1281,6 +1282,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(stream.index('if(first){'),stream.index('ObserveOriginalGuestPreparedStoryFrontend(0,true)'))
             self.assertLess(stream.index('ObserveOriginalGuestPreparedStoryFrontend(0,true)'),stream.index('GuestOriginalFrontendPrepare().FreshForLaunch('))
             self.assertNotIn('PinLaunch(',stream)
+            self.assertIn('g_originalStageFileOpen.ActiveEpisode()==episode',stream)
+            self.assertIn('kernel::R32(layout::kGame)==game',stream)
+            self.assertIn('kernel::G<uint8_t>(game+0x2020Cu)==level',stream)
+            self.assertIn('kernel::G<uint8_t>(game+0x2020Eu)==stage&&sameRoot()',stream)
+            self.assertIn('return sameRoot()&&OriginalGuestSpanCommitted(game+0x2020Cu,3u)',stream)
+            self.assertLess(stream.index('GuestOriginalFrontendPrepare().FreshForLaunch('),stream.index('sourceStillCurrent()){'))
+            self.assertLess(stream.index('sourceStillCurrent()){'),stream.index('GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry('))
             self.assertIn('if(epoch)ObserveOriginalGuestPreparedStoryFrontend(epoch);',difficulty_witness)
             self.assertIn('if(launchEpisode&&accepted)',prepared)
             self.assertIn('PinLaunch(launchEpisode,at)',prepared)

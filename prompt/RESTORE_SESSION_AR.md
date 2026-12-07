@@ -1,3 +1,13 @@
+## Chat Work69 — تثبيت هوية أول دخول للمرحلة بعد قراءة PREPARE، 2026-12-07
+
+على `1e9fe19e3c5e699a009c8264ea52f56aa1bb1d6c` CI 3/3: preflight47845684072/job146720714389 وAndroid source47845684103 وUDP47845684164 ناجحة. السجل أكد ORIGINAL_HOST_OBJECTIVE_UNSTABLE_READ_RESAMPLE_PASS. إصلاح 47842076868/job146708063169 غيّر توقع StateRecords إلى الوسيط &unstableState في السطر1410 فقط؛ لا إعادة يدوية.
+
+فجوة مستقلة في انتقال الضيف: ObserveOriginalStreamingStageEntry يحفظ الحلقة وجذر game وبايتَي level/stage قبل JNI لتحديث PREPARE المثبتة. نضيف sourceStillCurrent بعد FreshForLaunch وقبل ربط التذكرة: نفس active episode والجذر المقروء ونفس البايتين، وحارس الجذر/الحلقة على جانبي القراءة الأخيرة. نحفظ أول تلميح كما هو ولا نربط بعد تغير المصدر أو نعيد تسمية أول entry أو نسمح بربط متأخر. لا تغيير 30 samples/loader/READY/COMMIT/wire/AI/save أو كتابة أصلية.
+
+fixture ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS متوقعة: تبدل level/stage، جذر بديل مقروء بنفس البايتين، فقد صفحة الجذر/المرحلة، تغير الحلقة أثناء JNI، منع الربط اللاحق واستعادة مستقلة بحلقة جديدة؛ مراجع JNI والذاكرة سليمة. staging يثبت ترتيب الحارس. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — قراءة إضافية واحدة لأهداف المضيف بعد تغيّر السجل، 2026-12-07
 
 على `27e573cdccd747b8eae880df2c42ae6f47f451a0` CI 4/4: UDP47840021618 وAndroid source47840021954 وparallel47840021657 وpreflight47840021663/job146700911619 ناجحة. السجل أكد ORIGINAL_REMOTE_HUMAN_MOTION_GAP_RESET_PASS؛ لا إعادة يدوية.

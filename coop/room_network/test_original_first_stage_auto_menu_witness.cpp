@@ -19,6 +19,7 @@ uint32_t blockedPage = 0; // fixture-only inaccessible guest page
 unsigned polls = 0, preparedPolls = 0;
 unsigned changeAtPlanPoll = 0;
 void (*changePlanOrMenu)() = nullptr;
+void (*changeOnPreparedRead)() = nullptr;
 int activity, cls, planMethod, preparedMethod, eventMethod, array;
 int refs = 0, localFrameBase = -1;
 // Only the input-bridge-failure role changes these synthetic JNI results.
@@ -78,7 +79,13 @@ struct JNIEnv {
             ++fixture::polls;
             if(fixture::changePlanOrMenu&&fixture::polls==fixture::changeAtPlanPoll)
                 fixture::changePlanOrMenu();
-        } else ++fixture::preparedPolls;
+        } else {
+            ++fixture::preparedPolls;
+            if(auto change=fixture::changeOnPreparedRead){
+                fixture::changeOnPreparedRead=nullptr;
+                change();
+            }
+        }
         ++fixture::refs;
         return &fixture::array;
     }
@@ -456,6 +463,62 @@ static void CheckLaunchStream() {
             readableLaunch,syntheticWorld,1,2,true)==(i==30?81:0));
     assert(GuestOriginalLaunchMatch().ReadMatchedKey(key)&&key.originalEpisode==readableLaunch);
     assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    // The initial stage is still a first-entry observation, but the exact
+    // PREPARE must not be attached after native source continuity is lost.
+    const auto rejectChangedEntry=[&](void (*change)(),bool newEpisode=false){
+        ++fixture::plan[0];++fixture::plan[5];++fixture::now;
+        const uint32_t changed=ObserveOriginalLaunchDifficulty();
+        ObserveOriginalLaunchReturn(changed);
+        const auto before=fixture::preparedPolls;
+        const auto eventsBefore=fixture::events.size();
+        fixture::changeOnPreparedRead=change;
+        ObserveOriginalStreamingStageEntry();
+        assert(!fixture::changeOnPreparedRead&&fixture::preparedPolls==before+1);
+        assert(fixture::events.size()==eventsBefore); // neither match nor mismatch published
+        fixture::blockedPage=0;
+        fixture::memory=transitionMemory;
+        const auto firstEntry=g_originalStreamingStageHints.ForCorrelatedEpisode(changed);
+        assert(firstEntry.episode==changed&&firstEntry.level==1&&firstEntry.stage==2);
+        if(!newEpisode){
+            ObserveOriginalStreamingStageEntry();
+            assert(fixture::preparedPolls==before+1); // no retroactive attachment
+        }
+        for(int i=0;i<30;++i){
+            assert(!GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(
+                changed,syntheticWorld,1,2,true));
+            assert(!GuestOriginalLaunchMatch().ReadMatchedKey(key));
+        }
+        assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    };
+    rejectChangedEntry(+[]{
+        const auto root=kernel::R32(layout::kGame);
+        fixture::put(fixture::memory,root+0x2020Cu,uint8_t{2});
+    });
+    rejectChangedEntry(+[]{
+        const auto root=kernel::R32(layout::kGame);
+        fixture::put(fixture::memory,root+0x2020Eu,uint8_t{3});
+    });
+    rejectChangedEntry(+[]{
+        constexpr uint32_t replacement=0x40000u;
+        fixture::put(fixture::memory,replacement+0x2020Cu,uint8_t{1});
+        fixture::put(fixture::memory,replacement+0x2020Eu,uint8_t{2});
+        kernel::W32(layout::kGame,replacement); // same stage bytes, new root
+    });
+    rejectChangedEntry(+[]{
+        fixture::blockedPage=(kernel::R32(layout::kGame)+0x2020Cu)&~0xfffu;
+    });
+    rejectChangedEntry(+[]{fixture::blockedPage=layout::kGame&~0xfffu;});
+    rejectChangedEntry(+[]{(void)g_originalStageFileOpen.BeginOriginalLaunchAttempt();},true);
+    ++fixture::plan[0];++fixture::plan[5];++fixture::now;
+    const uint32_t stableAgain=ObserveOriginalLaunchDifficulty();
+    ObserveOriginalLaunchReturn(stableAgain);
+    ObserveOriginalStreamingStageEntry();
+    for(int i=1;i<=30;++i)
+        assert(GuestOriginalLaunchMatch().ObserveOriginalRunningWorld(
+            stableAgain,syntheticWorld,1,2,true)==(i==30?81:0));
+    assert(GuestOriginalLaunchMatch().ReadMatchedKey(key)&&key.originalEpisode==stableAgain);
+    assert(fixture::refs==0&&fixture::memory==transitionMemory);
+    std::cout<<"ORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS exact episode/root/stage after JNI, no retroactive attachment, independent launch recovery; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_FIRST_STREAM_SOURCE_SPAN_PASS missing root/overflow/uncommitted source freezes unknown first entry, readable next launch recovers; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_STREAMING_ENTRY_EXACT_PREPARE_REFRESH_PASS expired cache with same pinned plan, unseen replacement and abort rejected; SYNTHETIC SOURCE ONLY\n";
     std::cout<<"ORIGINAL_NEXT_STAGE_PRELAUNCH_PREPARE_PASS exact launch poll between ticks, later independent mission/stage, late and replaced ticket rejected; SYNTHETIC SOURCE ONLY\n";

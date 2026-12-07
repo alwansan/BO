@@ -42,6 +42,19 @@ inline void ObserveOriginalStreamingStageEntry() noexcept {
         episode,level,stage);
     if(first){
         if(!readable)return;
+        // The exact PREPARE read below can span a source change. Keep
+        // the original first-entry hint, but do not attach an authenticated
+        // ticket to a different launch/root or different stage bytes.
+        const auto sourceStillCurrent=[&]()noexcept{
+            const auto sameRoot=[&]()noexcept{
+                return g_originalStageFileOpen.ActiveEpisode()==episode&&
+                    OriginalGuestSpanCommitted(layout::kGame,4u)&&
+                    kernel::R32(layout::kGame)==game;
+            };
+            return sameRoot()&&OriginalGuestSpanCommitted(game+0x2020Cu,3u)&&
+                kernel::G<uint8_t>(game+0x2020Cu)==level&&
+                kernel::G<uint8_t>(game+0x2020Eu)==stage&&sameRoot();
+        };
         // Only the original game chooses to enter this loader. A host PREPARE
         // cannot invoke this function or change the selected source bytes.
         OriginalGuestPreparedStory prepared{};
@@ -52,7 +65,8 @@ inline void ObserveOriginalStreamingStageEntry() noexcept {
         // pinned plan, but can never pin a late or replacement plan.
         if(ObserveOriginalGuestPreparedStoryFrontend(0,true)&&
            GuestOriginalFrontendPrepare().FreshForLaunch(
-                episode,static_cast<uint64_t>(SDL_GetTicks()),prepared)){
+                episode,static_cast<uint64_t>(SDL_GetTicks()),prepared)&&
+           sourceStillCurrent()){
             const int event=GuestOriginalLaunchMatch().ObserveOriginalStreamingEntry(
                 episode,static_cast<int>(level),static_cast<int>(stage),&prepared);
             if(event)SendSafeWorldCodeToAndroid(event); // 78/79 fixed coarse
