@@ -31,7 +31,8 @@ inline bool OriginalHostObjectiveSourceAgeMs(uint64_t started,uint64_t now,
 class OriginalHostObjectivePublishCadence final {
     uint32_t episode_=0,world_=0,epoch_=0;
     int level_=-1,stage_=-1;
-    uint64_t lastAttempt_=0,refreshAt_=0;
+    uint64_t lastAttempt_=0,refreshAt_=0,retryableHint_=0;
+    bool refreshIsRetry_=false;
     bool MatchesLocal(uint32_t episode,uint32_t world,int level,int stage)const noexcept{
         return episode==episode_&&world==world_&&level==level_&&stage==stage_;
     }
@@ -42,7 +43,7 @@ class OriginalHostObjectivePublishCadence final {
         if(!lastAttempt_||!MatchesLocal(episode,world,level,stage)||
            !now||now>INT64_MAX||now<lastAttempt_||
            (refreshAt_&&now<refreshAt_))return;
-        refreshAt_=now;
+        refreshAt_=now;refreshIsRetry_=false;
     }
 public:
     // Call only after the independent original checkpoint observation.
@@ -67,6 +68,7 @@ public:
     }
     bool Take(uint32_t episode,uint32_t world,int level,int stage,
               int signedEpoch,uint64_t now) noexcept {
+        retryableHint_=0;
         if(!episode||!world||level<0||level>7||stage<0||stage>15||
            signedEpoch<=0||!now||now>INT64_MAX){
             refreshAt_=0;return false;
@@ -78,13 +80,27 @@ public:
                 refreshAt_=0;
             const uint64_t elapsed=now-lastAttempt_;
             if(elapsed<1000u&&(!refreshAt_||elapsed<250u))return false;
+            if(elapsed<1000u&&!refreshIsRetry_)retryableHint_=refreshAt_;
         }
-        // Consume on ATTEMPT, even if capture/JNI/TLS rejects it. An
-        // early hint is never retried at every original eye callback.
-        refreshAt_=0;
+        // Consume on attempt. The ONLY exception is one fresh read after
+        // a detected final native state mismatch before any publish call.
+        // This cannot retry a Java/TLS offer or an ordinary periodic read.
+        refreshAt_=0;refreshIsRetry_=false;
         episode_=episode;world_=world;epoch_=epoch;level_=level;stage_=stage;
         lastAttempt_=now;
         return true;
+    }
+    bool ResampleAfterUnstableRead(uint32_t episode,uint32_t world,int level,int stage,
+                      int signedEpoch,uint64_t attemptAt,uint64_t now)noexcept{
+        if(!retryableHint_||!MatchesLocal(episode,world,level,stage)||
+           signedEpoch<=0||static_cast<uint32_t>(signedEpoch)!=epoch_||
+           attemptAt!=lastAttempt_)return false;
+        const auto hint=retryableHint_;retryableHint_=0;
+        // Retain the original observation age. A distinct newer verified
+        // hint already owns the next early opportunity; never replace it.
+        if(refreshAt_||!now||now>INT64_MAX||now<lastAttempt_||
+           now<hint||now-hint>1000u)return false;
+        refreshAt_=hint;refreshIsRetry_=true;return true;
     }
 };
 

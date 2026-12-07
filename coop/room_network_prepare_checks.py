@@ -1316,6 +1316,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             objective_cadence=(root/'src/coop/room_original_objective_source.hpp').read_text(encoding='utf-8')
             self.assertIn('static thread_local OriginalHostObjectivePublishCadence cadence;',objective_cadence)
             self.assertIn('elapsed<1000u&&(!refreshAt_||elapsed<250u)',objective_cadence)
+            self.assertIn('if(elapsed<1000u&&!refreshIsRetry_)retryableHint_=refreshAt_;',objective_cadence)
+            resample=objective_cadence.split('bool ResampleAfterUnstableRead(',1)[1].split('\n    }',1)[0]
+            self.assertIn('attemptAt!=lastAttempt_',resample)
+            self.assertIn('static_cast<uint32_t>(signedEpoch)!=epoch_',resample)
+            self.assertIn('const auto hint=retryableHint_;retryableHint_=0;',resample)
+            self.assertIn('now<hint||now-hint>1000u',resample)
+            self.assertIn('refreshAt_=hint;refreshIsRetry_=true;',resample)
             refresh_call='NoteRefresh(episode,world,level,stage,now);'
             self.assertEqual(objective_cadence.count(refresh_call),3)
             for entry in ('NoteCheckpointAdvance','NoteNpcDefeat','NotePropDepletion'):
@@ -1348,6 +1355,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(objective_capture.index('ReadOriginalObjectivePayload('),objective_capture.rindex(source_age))
             self.assertLess(objective_capture.rindex(source_age),objective_capture.index('env->CallVoidMethod(activity,publish,expected,'))
             self.assertIn('static_cast<jint>(objectiveAgeMs));',objective_capture)
+            self.assertIn('OriginalObjectivePayload::StateRecords,&unstableState);',objective_capture)
+            retry_read=objective_capture.split('}else if(unstableState&&!env->ExceptionCheck()&&',1)[1]
+            self.assertIn('OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks())',retry_read)
+            self.assertIn('objectiveCadence.ResampleAfterUnstableRead(coreEpisode,world,',retry_read)
+            self.assertNotIn('CallVoidMethod',retry_read)
             self.assertIn('kOriginalHostObjectiveQueueMs=15000u',objective_cadence)
             self.assertIn('if(!started||now<started||now-started>kOriginalHostObjectiveQueueMs)return false;',objective_cadence)
             self.assertIn('coopPublishOriginalHostObjectives(int[] expected,int episode,int level,int stage,',java)
@@ -1368,6 +1380,9 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(payload.index('env->SetByteArrayRegion('),
                             payload.index('!objective_source::RecordsStillCurrent(Memory{},world,level,stage,capturedTable,records)'))
             self.assertIn('if(bytes&&kind==OriginalObjectivePayload::StateRecords&&',payload)
+            self.assertIn('if(unstableState)*unstableState=false;',payload)
+            self.assertEqual(payload.count('if(unstableState)*unstableState=true;'),1)
+            self.assertLess(payload.index('!objective_source::RecordsStillCurrent('),payload.index('if(unstableState)*unstableState=true;'))
             self.assertLess(payload.index('CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records,&capturedTable)'),
                             payload.index('env->SetByteArrayRegion('))
             self.assertLess(payload.index('env->SetByteArrayRegion('),

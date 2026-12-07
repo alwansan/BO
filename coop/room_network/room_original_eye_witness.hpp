@@ -42,7 +42,9 @@
 namespace blackcoop {
 enum class OriginalObjectivePayload { BindingIds, StateRecords };
 inline jbyteArray ReadOriginalObjectivePayload(JNIEnv* env, uint32_t world,
-    uint8_t level,uint8_t stage,OriginalObjectivePayload kind) noexcept {
+    uint8_t level,uint8_t stage,OriginalObjectivePayload kind,
+    bool* unstableState=nullptr) noexcept {
+    if(unstableState)*unstableState=false;
     struct Memory {
         bool Contains(uint32_t at, uint32_t bytes) const {
             return OriginalGuestSpanCommitted(at, bytes);
@@ -82,6 +84,7 @@ inline jbyteArray ReadOriginalObjectivePayload(JNIEnv* env, uint32_t world,
     if(bytes&&kind==OriginalObjectivePayload::StateRecords&&
        !objective_source::RecordsStillCurrent(Memory{},world,level,stage,capturedTable,records)){
         env->DeleteLocalRef(bytes);
+        if(unstableState)*unstableState=true;
         return nullptr;
     }
     return bytes;
@@ -540,8 +543,9 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                            objectiveScene.episode==coreEpisode&&objectiveScene.world==world&&
                            objectiveScene.level==coreLevel&&objectiveScene.stage==coreStage&&
                            OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks())){
+                            bool unstableState=false;
                             jbyteArray objectives=ReadOriginalObjectivePayload(env,world,coreLevel,coreStage,
-                                OriginalObjectivePayload::StateRecords);
+                                OriginalObjectivePayload::StateRecords,&unstableState);
                             if(objectives){
                                 if(OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks())&&
                                    OriginalHostObjectiveSourceAgeMs(objectiveStarted,SDL_GetTicks(),objectiveAgeMs))
@@ -550,6 +554,13 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                                         static_cast<jint>(coreStage),static_cast<jlong>(at),objectives,
                                         static_cast<jint>(objectiveAgeMs));
                                 env->DeleteLocalRef(objectives);
+                            }else if(unstableState&&!env->ExceptionCheck()&&
+                                OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks())){
+                                // No payload reached Java. One bounded fresh
+                                // capture, with a NEW exact ticket query on
+                                // the next eligible original eye sample.
+                                objectiveCadence.ResampleAfterUnstableRead(coreEpisode,world,
+                                    coreLevel,coreStage,signedHostEpoch,at,SDL_GetTicks());
                             }
                         }
                     }

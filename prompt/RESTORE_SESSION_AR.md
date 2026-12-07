@@ -1,3 +1,13 @@
+## Chat Work69 — قراءة إضافية واحدة لأهداف المضيف بعد تغيّر السجل، 2026-12-07
+
+على `27e573cdccd747b8eae880df2c42ae6f47f451a0` CI 4/4: UDP47840021618 وAndroid source47840021954 وparallel47840021657 وpreflight47840021663/job146700911619 ناجحة. السجل أكد ORIGINAL_REMOTE_HUMAN_MOTION_GAP_RESET_PASS؛ لا إعادة يدوية.
+
+فجوة تقدم المهمة: طلب refresh مبكر يُستهلك على المحاولة ولو كشف RecordsStillCurrent تغيّر state بعد إعداد JNI array. قرار محدود: فقط final native mismatch قبل أي CallVoidMethod للنشر، مع بقاء scene current، يسمح بقراءة جديدة واحدة. لا إعادة إرسال أو إعادة استعمال payload/ticket. ResampleAfterUnstableRead يحفظ عمر hint الأصلي <=1000ms، 250ms minimum، scope+epoch+attemptAt، normal 1Hz؛ hint مستقل أحدث له الأولوية. لا retry لفشل capture أولي أو allocation/JNI أو offer Java/TLS. لا تغيير حراس/COMMIT/writer/wire. 
+
+fixture ORIGINAL_HOST_OBJECTIVE_UNSTABLE_READ_RESAMPLE_PASS متوقعة، مع exact boundaries وCOMMIT loss/rollback/scope/new hint/periodic recovery. staging checks. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — سكون النموذج المرئي بعد انقطاع الحركة، 2026-12-07
 
 على `4456725330e5f4436ad9a158d596d0bc9bd4d043` CI 6/6: preflight47835922389/job146686687009 وTLS47835922384 وUDP47835922376 وparallel47835922485 وAndroid source47835922391 وAndroid TLS47835922568 ناجحة. السجل أكد ORIGINAL_GUEST_OBJECT_EXACT_POLL_SCOPE_TLS_PASS وكل خمس علامات REAL_JNI_TLS_OBJECT المطلوبة (PRECALL_CONTINUITY/SOURCE_PAUSE_CONTINUITY/REJECTED_DEQUEUE/FIFO_BACKPRESSURE/STATUS_REPLY_CONTINUITY). لا إعادة يدوية.

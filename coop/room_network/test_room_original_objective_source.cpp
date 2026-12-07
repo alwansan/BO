@@ -666,5 +666,53 @@ int main() {
         assert(!cadence.Take(20,world,1,1,8,4552));
         std::cout<<"ORIGINAL_HOST_OBJECTIVE_PROP_DEPLETION_REFRESH_PASS accepted event epoch, shared bounded hint and retired scope isolation; synthetic only\n";
     }
+    // Final native record readback can detect a change during JNI array
+    // setup. No Java offer occurred: permit exactly one fresh early read,
+    // without changing the original hint's age or 250ms attempt floor.
+    {
+        using blackcoop::OriginalHostObjectivePublishCadence;
+        OriginalHostObjectivePublishCadence cadence;
+        auto take=[&](uint64_t now){return cadence.Take(20,world,1,1,7,now);};
+        auto retry=[&](uint64_t at,uint64_t now){
+            return cadence.ResampleAfterUnstableRead(20,world,1,1,7,at,now);
+        };
+        assert(take(1000));assert(!retry(1000,1001)); // periodic
+        cadence.NoteCheckpointAdvance(20,world,1,1,1260);
+        assert(take(1260));
+        assert(!cadence.ResampleAfterUnstableRead(21,world,1,1,7,1260,1261));
+        assert(!cadence.ResampleAfterUnstableRead(20,world,1,1,8,1260,1261));
+        assert(!retry(1259,1261));
+        assert(retry(1260,1261));assert(!retry(1260,1262));
+        assert(!take(1509));assert(take(1510));assert(!retry(1510,1511));
+        assert(!take(1760));assert(take(2510)); // normal periodic recovery
+        // A later real gameplay hint can independently accelerate a read.
+        cadence.NoteNpcDefeat(20,world,1,1,2760);assert(take(2760));
+        cadence.NotePropDepletion(20,world,1,1,7,2761);
+        assert(!retry(2760,2762));assert(take(3010));
+        assert(retry(3010,3011));assert(take(3260));assert(!retry(3260,3261));
+        // Replacement epoch or loss of COMMIT cannot inherit the retry.
+        cadence.NoteNpcDefeat(20,world,1,1,3510);assert(take(3510));
+        assert(retry(3510,3511));
+        assert(!cadence.Take(20,world,1,1,0,3512));
+        assert(!take(3760));
+        assert(cadence.Take(20,world,1,1,8,3761));
+        assert(!cadence.Take(20,world,1,1,8,4011));
+        // Test exact original hint age, not a refreshed retry timestamp.
+        for(uint64_t age:{1000u,1001u}){
+            OriginalHostObjectivePublishCadence deadline;
+            assert(deadline.Take(20,world,1,1,7,1000));
+            deadline.NoteCheckpointAdvance(20,world,1,1,1001);
+            assert(deadline.Take(20,world,1,1,7,1751));
+            assert(deadline.ResampleAfterUnstableRead(20,world,1,1,7,1751,1001+age)==(age==1000));
+            assert(deadline.Take(20,world,1,1,7,1001+age)==(age==1000));
+        }
+        OriginalHostObjectivePublishCadence rollback;
+        assert(rollback.Take(20,world,1,1,7,1000));
+        rollback.NoteNpcDefeat(20,world,1,1,1250);
+        assert(rollback.Take(20,world,1,1,7,1250));
+        assert(!rollback.ResampleAfterUnstableRead(20,world,1,1,7,1250,1249));
+        assert(!rollback.Take(20,world,1,1,7,1500));
+        std::cout<<"ORIGINAL_HOST_OBJECTIVE_UNSTABLE_READ_RESAMPLE_PASS one fresh early read only after native final mismatch, original 1000ms hint age and 250ms minimum, scope/clock/COMMIT loss and periodic recovery; synthetic only\n";
+    }
     std::cout << "ORIGINAL_OBJECTIVE_SOURCE_PASS\n";
 }

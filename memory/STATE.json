@@ -1,4 +1,24 @@
 {
+  "work69ChatObjectiveUnstableReadResample": {
+    "date": "2026-12-07",
+    "base": "27e573cdccd747b8eae880df2c42ae6f47f451a0",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "udp": 47840021618,
+      "androidSource": 47840021954,
+      "parallel": 47840021657,
+      "preflight": 47840021663,
+      "preflightJob": 146700911619,
+      "markers": [
+        "ORIGINAL_REMOTE_HUMAN_MOTION_GAP_RESET_PASS"
+      ]
+    },
+    "change": "Host objective early refresh: allow one fresh read after ONLY a final native state-record readback mismatch, when no payload reached Java and original scene remains current. Keep original hint age <=1000ms, same signed epoch/local scope, >=250ms between attempts, normal 1Hz, no carry of payload or previous ticket. New hint supersedes retry. Missing JNI, allocation failures, initial capture failure, Java/TLS offers never qualify. No changes to source acceptance, writer, wire, COMMIT or authority.",
+    "test": "ORIGINAL_HOST_OBJECTIVE_UNSTABLE_READ_RESAMPLE_PASS expected, covers exact original hint age, minimum attempt interval, single resample, new hint, periodic, scope/COMMIT/rollback. Source preflight verifies only final mismatch sets flag and no publish in resample branch. Not run locally.",
+    "next": "Verify automatic CI and marker, then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatRemoteHumanMotionGapReset": {
     "date": "2026-12-07",
     "base": "4456725330e5f4436ad9a158d596d0bc9bd4d043",
