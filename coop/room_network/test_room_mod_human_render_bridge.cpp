@@ -129,9 +129,13 @@ struct DeferredBackend : gpu::Backend {
 namespace d3d {
 static gpu::State state;
 static std::recursive_mutex mutex;
+static void (*beforeLock)()=nullptr;
 std::unique_ptr<gpu::Backend> g_backend = std::make_unique<DeferredBackend>();
 gpu::State &State() { return state; }
-std::recursive_mutex &Lock() { return mutex; }
+std::recursive_mutex &Lock() {
+  if(beforeLock)beforeLock(); // synthetic elapsed time at lock boundary
+  return mutex;
+}
 } // namespace d3d
 #include "room_mod_human_render_bridge.inc"
 static std::array<jint, 133> values{
@@ -747,8 +751,31 @@ int main() {
     renderAt(310,91.f);
     renderAt(320,91.f);
     assert(draws==beforeMotion+5&&!pending);
-    visualClock=101;
     std::cout<<"MOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS actual fenced marker vertices advance within endpoints; synthetic only\n";
+    // A new sample enters at 330, but the lock boundary advances the
+    // simulated clock to 380: 170ms since the last observed tick.
+    // The normal 150ms gap limit must snap, not start a delayed blend.
+    ++values[10];values[17]=9200;
+    d3d::beforeLock=[] {visualClock=380;};
+    renderAt(330,92.f);
+    d3d::beforeLock=nullptr;
+    assert(draws==beforeMotion+6&&!pending);
+    // An initially valid copied scene can expire before acquiring the
+    // render lock. Refuse it before reading the JNI scope or allocating.
+    ModHumanOriginalScene expiring;
+    ModHumanPresentation expired;
+    visualClock=400;
+    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,400,expiring,expired));
+    ObserveOriginalWorldCameraAfterBegin(rw,1);
+    const auto beforeExpiredAlloc=allocations,beforeExpiredRegions=regions;
+    const auto beforeExpiredDeletes=localDeletes;
+    d3d::beforeLock=[] {visualClock=451;};
+    DrawOriginalModHumans(expiring,expired,world+0x4960,TestClock,&env,activity);
+    d3d::beforeLock=nullptr;
+    assert(draws==beforeMotion+6&&allocations==beforeExpiredAlloc&&
+           regions==beforeExpiredRegions&&localDeletes==beforeExpiredDeletes&&!pending);
+    visualClock=101;
+    std::cout<<"MOD_HUMAN_RENDER_LOCK_CLOCK_PASS elapsed lock interval prevents delayed blend and expired scene performs no upload or JNI scope read; synthetic only\n";
   }
   // Restore the single-peer fixture for the uncertain name-fence test.
   values=singleValues;length=55;

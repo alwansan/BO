@@ -385,6 +385,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('ReadOriginalModHumanPresentation(env, activity, grid, clock(),',sdkdraw)
             self.assertIn('SameModHumanTicket(packet, livePacket)',sdkdraw)
             self.assertIn('motion.Render(packet,scene.world,camera.serial,renderAt)',sdkdraw)
+            self.assertLess(sdkdraw.index('std::lock_guard<std::recursive_mutex> lock(d3d::Lock());'),
+                            sdkdraw.index('const uint64_t renderAt=clock();'))
+            self.assertLess(sdkdraw.index('const uint64_t renderAt=clock();'),
+                            sdkdraw.index('!OriginalModHumanSceneCurrent(scene, renderAt)'))
+            self.assertLess(sdkdraw.index('!OriginalModHumanSceneCurrent(scene, renderAt)'),
+                            sdkdraw.index('attemptedSerial = camera.serial;'))
             self.assertIn('camera, rendered, scope,&completedPeers,',sdkdraw)
             self.assertIn('ModHumanDrawOrder(d3d::State(),camera,rendered)',sdkdraw)
             self.assertIn('const auto& b=rendered.bodies[slot];',sdkdraw)

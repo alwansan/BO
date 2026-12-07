@@ -14,14 +14,16 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
                                       ModHumanClock clock, JNIEnv *env,
                                       jobject activity) noexcept {
   try {
-    const uint64_t renderAt=clock?clock():0;
-    if (!clock || !OriginalModHumanSceneCurrent(scene, renderAt) ||
-        packet.originalEpisode != scene.episode ||
+    if (!clock || packet.originalEpisode != scene.episode ||
         packet.level != scene.level || packet.stage != scene.stage ||
         uint64_t(scene.world) + 0x4960u != grid)
       return;
     std::lock_guard<std::recursive_mutex> lock(d3d::Lock());
-    if (!d3d::g_backend)
+    // Lock acquisition may consume the current scene's remaining age
+    // and the visual transition interval. Sample only after acquisition,
+    // before inspecting the camera or consuming its attempted serial.
+    const uint64_t renderAt=clock();
+    if (!OriginalModHumanSceneCurrent(scene, renderAt) || !d3d::g_backend)
       return;
     OriginalWorldCameraFrame camera;
     if (!ReadCurrentOriginalWorldCameraFrame(camera) ||

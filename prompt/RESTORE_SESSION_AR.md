@@ -1,3 +1,13 @@
+## Chat Work69 — ساعة عرض الحركة بعد قفل الرسوم، 2026-12-07
+
+على `1dd64e509050a8fbc84f2026037a1e5e60542c4a` CI 6/6: preflight47745683268/job146386809780 أكد REAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS وREAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS وREAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS؛ TLS47745683231 وparallel47745683292 وAndroid source47745683232 وAndroid platform47745683226 وUDP47745683300 ناجحة. لا إعادة يدوية.
+
+فجوة عرض مستقلة: DrawOriginalModHumans أخذ renderAt وفحص المشهد قبل d3d::Lock، فانتظار القفل قد يتجاوز 150ms بين العينات ويبدأ blend متأخراً أو يستهلك serial قبل اكتشاف انتهاء المشهد. نتحقق من metadata الثابت أولاً ثم نقرأ الساعة ونؤهل المشهد بعد حجز القفل وقبل الكاميرا/attemptedSerial. نفس فحوص scope النهائية والـ150/100ms و200cm و350ms، لا تغيير wire أو backend أو actor/AI/save أو READY/COMMIT. سياسة المحافظة snap عند gap المنتهي، لا قياس أداء أو قفل حقيقي على هاتف.
+
+fixture actual staged bridge: ساعة اصطناعية تتقدم عند حد القفل من330 إلى380 بعد tick مرصود210، يجب رسم endpoint لا blend؛ ومن400 إلى451 يرفض المشهد قبل أي JNI/تخصيص. MOD_HUMAN_RENDER_LOCK_CLOCK_PASS متوقعة، staging يثبت ترتيب القفل/الساعة/المشهد/serial. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — عزل طابور التفاعل بعد رفض حدث مسحوب، 2026-12-07
 
 على `710cf4951d3b82a3c86fd02551f54982c51ed795` CI 5/5: TLS47744641962/job146383527579 أكد HOST_PAD_PREVIEW_BOUNDARY_AXIS_PASS وHOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS؛ Android source47744641920 وUDP47744641973 وAndroid platform47744641978 وpreflight47744642011 ناجحة. لا إعادة يدوية.
