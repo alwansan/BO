@@ -15,6 +15,17 @@ struct MissionTicket {
 };
 static_assert(std::is_trivially_copyable_v<MissionTicket>);
 
+// Ordinary progression keeps the same room and participant set but must
+// acquire a new preparation nonce and a strictly newer scene epoch.
+// The engine (not arithmetic on mission/stage) selects the destination.
+inline bool SameRoomMissionSuccessor(const MissionTicket& previous,
+                                     const MissionTicket& next)noexcept{
+    return previous.session!=0&&next.session==previous.session&&
+           next.participants==previous.participants&&next.nonce!=0&&
+           next.nonce!=previous.nonce&&next.mission<8&&
+           next.scene_epoch>previous.scene_epoch;
+}
+
 // Each expected device must prove it has loaded the host's exact mission,
 // stage AND scene epoch before we can issue one authoritative COMMIT.
 // This protocol's caller must authenticate the sender and validate room IDs.
@@ -39,6 +50,19 @@ public:
         if(!owned_){owner_=std::this_thread::get_id();owned_=true;}
         ticket_=value;ready_=0;committed_=false;active_=true;
         return true;
+    }
+    // Explicit, owner-thread continuation of an already committed story.
+    // Only an independently observed original stage transition may request
+    // this. No loading, READY or COMMIT is synthesized; preserve all existing
+    // preparation and authentication gates. A rejected request retains state.
+    bool PrepareNext(const MissionTicket& previous,const MissionTicket& next,
+                     bool isHost,bool originalTransitionObserved)noexcept{
+        if(!ownerThread()||!active_||!committed_||!isHost||
+           !originalTransitionObserved||!(previous==ticket_)||
+           !SameRoomMissionSuccessor(previous,next)||!valid(next))return false;
+        // All Prepare preconditions are checked before retirement. The
+        // single owner cannot interleave another callback between these calls.
+        return Reset()&&Prepare(next,isHost);
     }
     bool Ready(const MissionTicket& key,uint8_t player,
                uint32_t confirmed_loaded_scene,bool trustedPeer)noexcept{
@@ -89,6 +113,18 @@ public:
         if(!owned_){owned_=true;owner_=std::this_thread::get_id();}
         ticket_=key;self_=local_id;ready_=false;committed_=false;active_=true;
         return true;
+    }
+    // The same authenticated host may send the next preparation on this
+    // room. Keep local ID; retire prior READY/COMMIT, but do not claim the
+    // new original scene loaded. MarkActuallyLoaded remains mandatory.
+    bool AcceptNextPrepare(const MissionTicket& previous,const MissionTicket& next,
+                           bool fromAuthenticatedHost)noexcept{
+        if(!ownerThread()||!active_||!ready_||!committed_||
+           !fromAuthenticatedHost||!(previous==ticket_)||
+           !SameRoomMissionSuccessor(previous,next))return false;
+        // Same participant set and self were validated by AcceptPrepare.
+        const uint8_t self=self_;
+        return Reset()&&AcceptPrepare(next,self,fromAuthenticatedHost);
     }
     bool MarkActuallyLoaded(uint32_t mission,uint32_t stage,
                             uint32_t scene_epoch)noexcept{

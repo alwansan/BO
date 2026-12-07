@@ -1,4 +1,30 @@
 {
+  "work69ChatOrdinaryTeamStageContinuation": {
+    "date": "2026-12-07",
+    "base": "a420da4fb46a404097273be675935fa16ef56dc3",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "udp": 47892778315,
+      "bridge": 47892778300,
+      "story": 47892778414,
+      "storyJob": 146887180904,
+      "markers": [
+        "ORIGINAL_ALLY_ATOMIC_DISPLAY_FRAME_PASS"
+      ]
+    },
+    "change": "Staged mission barrier explicit same-room successor preparation on the owner thread. Host requires independent observed original transition, previous exact committed ticket, same session/participants, distinct nonce, higher epoch and existing Prepare validation; guest requires prior exact committed ticket and authenticated host, retains local slot and uses existing AcceptPrepare. Both retire old READY/COMMIT and require new scene confirmation. Existing checks unchanged; no engine/TLS integration or live stage change.",
+    "test": "ORIGINAL_TEAM_STAGE_CONTINUATION_PASS expected for two through four players across two stages of mission zero and mission one; each participant independently READY before COMMIT; existing native host-world inbox and scoped control inbox resume tick/sequence one in new scene, uncommitted reply retires old controls. Synthetic attestations only. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Ali directs no rerun of contradictory roster network case, no guard weakening; continue valid-input ordinary work."
+    },
+    "next": "Verify story/bridge/UDP CI and literal marker. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryAllyDisplayFrame": {
     "date": "2026-12-07",
     "base": "17da03b5d169840e087101bab9f604c1daa7ba09",
