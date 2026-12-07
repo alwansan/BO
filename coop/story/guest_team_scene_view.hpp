@@ -4,6 +4,8 @@
 #include "guest_team_battle_view.hpp"
 #include "guest_team_progress_view.hpp"
 #include <utility>
+#include <optional>
+#include <thread>
 
 namespace bo_story {
 struct GuestTeamSceneView {
@@ -56,4 +58,59 @@ bool PrepareGuestTeamSceneView(
        candidate.progress.npcTick!=capturedNpcs.Tick())return false;
     std::swap(out,candidate);return true;
 }
+// Owner-thread detached display lifecycle. ReadVisible returning nullopt
+// means hide BOTH display lanes; do not keep an earlier visible copy.
+// This is not a renderer or an independent objective freshness authority.
+class GuestTeamScenePresentation final {
+    const std::thread::id owner_=std::this_thread::get_id();
+    GuestTeamSceneView view_{};
+    blackcoop::OriginalGuestHostWorldInbox capturedPlayers_{};
+    blackcoop::OriginalGuestHostNpcInbox capturedNpcs_{};
+    uint64_t nativeScene_=0,preparedAt_=0;
+    bool visible_=false,refreshing_=false;
+    bool owner()const noexcept{return owner_==std::this_thread::get_id();}
+public:
+    template<class Clock>
+    bool Refresh(const blackcoop::OriginalObjectiveStorySnapshot& selected,
+        const blackcoop::OriginalObjectiveStoryScope& scope,
+        std::span<const blackcoop::OriginalObjectiveDescriptorId> ids,
+        const blackcoop::OriginalGuestLaunchMatchKey& launch,uint64_t nativeScene,
+        const blackcoop::OriginalGuestCanonicalSourceBarrier& barrier,
+        const blackcoop::OriginalGuestHostWorldInbox& players,
+        const blackcoop::OriginalGuestHostNpcInbox& npcs,Clock&& clock){
+        if(!owner()||refreshing_)return false;
+        visible_=false;refreshing_=true;
+        struct RefreshScope {bool& flag;~RefreshScope(){flag=false;}} guard{refreshing_};
+        GuestTeamSceneView candidate{};
+        uint64_t checkedAt=0;
+        auto measured=[&]{checkedAt=clock();return checkedAt;};
+        if(!PrepareGuestTeamSceneView(selected,scope,ids,launch,nativeScene,
+                barrier,players,npcs,measured,candidate))return false;
+        // No intervening callback after the combined builder's exact
+        // final source check. Copies retain original receipt timestamps.
+        capturedPlayers_=players;capturedNpcs_=npcs;
+        nativeScene_=nativeScene;preparedAt_=checkedAt;
+        std::swap(view_,candidate);visible_=true;return true;
+    }
+    std::optional<GuestTeamSceneView> ReadVisible(
+        const blackcoop::OriginalObjectiveStoryScope& scope,
+        const blackcoop::OriginalGuestLaunchMatchKey& launch,uint64_t nativeScene,
+        const blackcoop::OriginalGuestCanonicalSourceBarrier& barrier,
+        const blackcoop::OriginalGuestHostWorldInbox& players,
+        const blackcoop::OriginalGuestHostNpcInbox& npcs,uint64_t now){
+        using namespace blackcoop;
+        if(!owner()||!visible_||refreshing_)return std::nullopt;
+        if(now<preparedAt_||nativeScene!=nativeScene_||
+           scope!=view_.progress.objectives.scope||
+           !SameOriginalGuestCanonicalScope(launch,view_.battle.launch)||
+           !barrier.MatchesForApplication(launch,nativeScene,players,npcs,now)||
+           !players.SameAcceptedFrame(capturedPlayers_,now)||
+           !npcs.SameAcceptedFrame(capturedNpcs_,now)){
+            // An observed interruption latches hidden until a successful
+            // new preparation. No previous frame can be revived by Read.
+            visible_=false;return std::nullopt;
+        }
+        return view_; // detached copy, never an alias to live source storage
+    }
+};
 } // namespace bo_story

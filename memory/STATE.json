@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryGuestScenePresentationLifecycle": {
+    "date": "2026-12-07",
+    "base": "8488ad7d0755f64ee8eaf12f3488850e32c0e280",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47913295845,
+      "storyJob": 146956265267,
+      "udp": 47913295788,
+      "marker": "ORIGINAL_GUEST_TEAM_SCENE_VIEW_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Add owner-thread staged GuestTeamScenePresentation refresh/read lifecycle over existing unified scene builder. Copies exact accepted native frames only after successful combined preparation; ReadVisible returns optional detached copy only while exact pair, scope, scene and original freshness remain current. Observed interruption hides both lanes until successful refresh; no objective freshness inference or renderer integration. Existing source validation unchanged.",
+    "test": "ORIGINAL_GUEST_SCENE_PRESENTATION_LIFECYCLE_PASS expected: 2–4 players all guest perspectives, new pair requires refresh, 100ms quorum boundary, normal source lull while 350ms inbox budgets remain, three distinct frame recovery, detached prior copy and next-stage handoff. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input development."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryGuestTeamSceneView": {
     "date": "2026-12-07",
     "base": "1e2ec0717daeae030ea4712430a005e7be98fbba",

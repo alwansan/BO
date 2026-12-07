@@ -527,7 +527,99 @@ static void OrdinaryGuestTeamSceneView(){
     }
     std::cout<<"ORIGINAL_GUEST_TEAM_SCENE_VIEW_PASS joint battle and objective display, independent objective progress, pinned world pair at final clock and empty next stage; staged values only\n";
 }
+// Ordinary display lifecycle: packet lull, resumed traffic and a new
+// stage. ReadVisible does not grant freshness to old detached copies.
+static void OrdinaryGuestScenePresentationLifecycle(){
+    using namespace blackcoop;
+    constexpr OriginalObjectiveDescriptorId descriptor{1,3,5,7,2,4,6,8};
+    constexpr std::array<OriginalObjectiveDescriptorId,1> ids{descriptor};
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=2;self<=count;++self){
+            OriginalGuestHostWorldInbox humans;
+            OriginalGuestHostNpcInbox npcs;
+            OriginalGuestCanonicalSourceBarrier barrier;
+            GuestTeamScenePresentation display;
+            OriginalObjectiveStoryScope scope{};
+            scope.session[0]=32;scope.token=81;scope.rosterRevision=7;
+            scope.sceneEpoch=601;scope.stage=1;scope.participants=(1u<<count)-1;
+            OriginalGuestLaunchMatchKey key{};
+            key.originalEpisode=100+self;key.sceneEpoch=601;key.rosterRevision=7;
+            key.tokenLo=81;key.stage=1;key.selfSlot=self;
+            key.participants=uint8_t(scope.participants);
+            uint64_t now=1000,scene=0x300000u+uint64_t(self)*0x10000u;
+            OriginalObjectiveStorySnapshot snapshot{};
+            auto publish=[&](uint32_t tick){
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=self;rows[3]=count;
+                size_t at=4;
+                for(uint8_t id=1;id<=count;++id){
+                    const int32_t row[]={id,int32_t(100*id+tick),
+                        int32_t(20*id),-int32_t(30*id),int32_t(1000*id),0};
+                    for(auto value:row)rows[at++]=value;
+                }
+                assert(humans.IngestScoped(key,rows.data(),at,now));
+                const int32_t npc[]={int32_t(key.sceneEpoch),int32_t(tick),1,
+                    7,100,200,300,500,0};
+                assert(npcs.IngestScoped(key,npc,9,now));
+                const std::array<OriginalObjectiveValue,1> values{{{descriptor,tick,1}}};
+                assert(CaptureOriginalObjectiveStorySnapshot(scope,values,snapshot));
+                return barrier.Observe(key,scene,humans,npcs,now);
+            };
+            auto refresh=[&]{return display.Refresh(snapshot,scope,ids,key,scene,
+                barrier,humans,npcs,[&]{return now;});};
+            auto read=[&]{return display.ReadVisible(scope,key,scene,barrier,humans,npcs,now);};
+            auto check=[&](uint32_t tick){
+                const auto value=read();
+                assert(value&&value->battle.humanTick==tick&&
+                    value->battle.npcTick==tick&&value->battle.allyCount==count-1&&
+                    value->battle.npcCount==1&&value->progress.humanTick==tick&&
+                    value->progress.objectives.values[0].counter==tick);
+            };
+            assert(!read());
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=40;assert(publish(tick)==(tick==3));
+                assert(refresh()==(tick==3));
+                if(tick<3)assert(!read());
+            }
+            check(3);
+            const auto prior=read();
+            // The next valid pair needs its own combined preparation.
+            now+=40;assert(publish(4));assert(!read());
+            assert(refresh());check(4);
+            // Source quorum is live through 100ms, but a normal lull beyond
+            // it hides both views even while inbox receipt budgets remain.
+            now+=100;check(4);
+            ++now;assert(humans.Fresh(now)&&npcs.Fresh(now)&&!read());
+            assert(!refresh()&&!read());
+            // Three distinct valid frames rebuild the existing quorum;
+            // an old display cannot resurrect merely because it is coherent.
+            for(uint32_t tick=5;tick<=7;++tick){
+                now+=40;assert(publish(tick)==(tick==7));
+                assert(!read());
+            }
+            assert(refresh());check(7);
+            assert(prior&&prior->battle.humanTick==3&&
+                prior->progress.objectives.values[0].counter==3);
+            // A new stage with a new signed scope retires the display
+            // immediately, even before the first new native frame.
+            barrier.Reset();++scope.token;++scope.sceneEpoch;++scope.stage;
+            ++key.tokenLo;++key.sceneEpoch;++key.stage;++key.originalEpisode;
+            scene+=0x1000;
+            assert(!read());
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=40;assert(publish(tick)==(tick==3));
+                assert(refresh()==(tick==3));
+                if(tick<3)assert(!read());
+            }
+            check(3);
+            assert(read()->progress.objectives.scope==scope);
+        }
+    }
+    std::cout<<"ORIGINAL_GUEST_SCENE_PRESENTATION_LIFECYCLE_PASS coherent display, new pair refresh, normal source lull hides both lanes, three-frame recovery and stage handoff; staged values only\n";
+}
 int main(){
+    OrdinaryGuestScenePresentationLifecycle();
     OrdinaryGuestTeamSceneView();
     OrdinaryGuestBattleView();
     OrdinaryTeamContinuation();
