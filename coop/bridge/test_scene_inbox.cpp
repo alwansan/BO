@@ -63,7 +63,71 @@ static void OrdinaryStageHandoff(){
     })==1);
     std::cout<<"ORIGINAL_SCENE_INBOX_ORDINARY_HANDOFF_PASS old extracted suffix retired, new stage independent input, same-stage rebind continuity and revisit identity; staged only\n";
 }
+// A consumer may enqueue more ordinary control values and indirectly
+// request another drain. The outer dispatch must finish in FIFO order;
+// nested drains defer without removing commands or spending another budget.
+static void OrdinarySerializedDispatch(){
+    for(uint8_t players=2;players<=4;++players){
+        SceneInbox inbox;
+        constexpr uint32_t scene=61;
+        assert(inbox.BindScene(scene));
+        std::vector<Command> expected;
+        for(uint32_t seq=1;seq<=18;++seq){
+            for(uint8_t id=2;id<=players;++id){
+                const auto cmd=Make(id,scene,seq,100*id,-100*id);
+                assert(inbox.Offer(cmd));expected.push_back(cmd);
+            }
+        }
+        size_t at=0;
+        auto check=[&](const Command& c){
+            assert(at<expected.size());const auto& want=expected[at++];
+            assert(c.player==want.player&&c.sequence==want.sequence&&
+                c.scene==want.scene&&c.move_x==want.move_x&&c.move_y==want.move_y);
+        };
+        assert(inbox.Drain([&](const Command& c){
+            check(c);
+            if(at==1){
+                for(uint8_t id=2;id<=players;++id){
+                    const auto release=Make(id,scene,19,0,0);
+                    assert(inbox.Offer(release));expected.push_back(release);
+                }
+                const auto pending=inbox.Pending();
+                assert(inbox.Drain([](const Command&){assert(false);})==0);
+                assert(inbox.Pending()==pending);
+            }
+        })==16);
+        assert(at==16);
+        while(inbox.Pending()){
+            const auto before=at;
+            const size_t delivered=inbox.Drain(check);
+            assert(delivered&&delivered<=16&&at-before==delivered);
+        }
+        assert(at==expected.size());
+    }
+    // New-scene controls remain queued if a stage change and a nested drain
+    // both occur in the original owner callback.
+    SceneInbox next;
+    assert(next.BindScene(70));
+    assert(next.Offer(Make(2,70,1,100,0)));
+    assert(next.Offer(Make(3,70,1,200,0)));
+    assert(next.Drain([&](const Command& c){
+        assert(c.player==2&&c.scene==70);
+        assert(next.BindScene(71));
+        assert(next.Offer(Make(2,71,1,-200,0)));
+        assert(next.Offer(Make(3,71,1,-300,0)));
+        assert(next.Drain([](const Command&){assert(false);})==0);
+        assert(next.Pending()==2);
+    })==1);
+    uint8_t id=2;
+    assert(next.Drain([&](const Command& c){
+        assert(c.scene==71&&c.sequence==1&&c.player==id&&c.move_x==-100*id);
+        ++id;
+    })==2);
+    assert(id==4&&next.Pending()==0);
+    std::cout<<"ORIGINAL_SCENE_INBOX_SERIAL_DISPATCH_PASS FIFO independent movement and release, bounded nonoverlapping drains, new-stage commands deferred; staged only\n";
+}
 int main() {
+    OrdinarySerializedDispatch();
     OrdinaryStageHandoff();
     SceneInbox inbox;
     auto first=Make(2,11,1,100,0);

@@ -49,6 +49,9 @@ class SceneInbox {
     // Only the bound owner thread changes/reads this binding identity.
     // Producers still use scene_ under mutex_, and never touch binding_.
     uint64_t binding_=0;
+    // Owner-only dispatch state. A callback may enqueue or bind a new
+    // stage, but may not dispatch a second batch before this one returns.
+    bool draining_=false;
     std::size_t head_=0,count_=0;
 public:
     // Only the owning game thread may switch scenes. A switch invalidates all
@@ -84,7 +87,8 @@ public:
         uint64_t capturedBinding=0;
         {
             std::unique_lock<std::mutex> guard(mutex_,std::try_to_lock);
-            if(!guard.owns_lock() || !bound_ || owner_!=std::this_thread::get_id()) return 0;
+            if(!guard.owns_lock() || !bound_ || owner_!=std::this_thread::get_id() || draining_) return 0;
+            draining_=true;
             capturedBinding=binding_;
             std::size_t examined=0;
             while(count_ && examined<kMaxDrain) {
@@ -96,6 +100,12 @@ public:
                 batch[accepted++]=c;
             }
         } // Never call a future game handler while holding the network mutex.
+        // Clear on every exit, even if the caller's callback throws. Only
+        // the owner thread reaches draining_ (foreign Drain short-circuits).
+        struct DispatchScope {
+            bool& active;
+            ~DispatchScope(){active=false;}
+        } dispatch{draining_};
         // A normal stage transition can occur inside a callback. Retire the
         // extracted old-scene suffix as well as the ring cleared by BindScene.
         // Binding identity also distinguishes leaving and revisiting a scene

@@ -1,4 +1,40 @@
 {
+  "work69ChatOrdinarySceneInboxSerialDispatch": {
+    "date": "2026-12-07",
+    "base": "ba567f0a124968ecf1c5f9efcb50e3a804a5be14",
+    "validation": {
+      "local": "PASS",
+      "compiler": "g++ 14.2.0 C++20 strict warnings ASAN UBSAN",
+      "verifiedPreviousBlobs": [
+        "49dc7389b28ddd0406809be4d9c07be17f09a853",
+        "dd566c0d599fc8465211a1714cf7833a73e13d4c"
+      ],
+      "previousMarker": "ORIGINAL_SCENE_INBOX_ORDINARY_HANDOFF_PASS",
+      "previousCloudRuns": []
+    },
+    "change": "Serialize staged SceneInbox::Drain callbacks: owner-only dispatch flag defers nested Drain without consuming queue; RAII releases flag at return/unwind. Preserve BindScene, Offer, scope, validation, per-peer sequence, queue capacity and per-call bound. Prevent nested dispatch overtaking extracted old commands or applying new scene controls before old callback returns. No engine integration.",
+    "test": {
+      "marker": "ORIGINAL_SCENE_INBOX_SERIAL_DISPATCH_PASS",
+      "baselineExit": 134,
+      "baselineAssertion": "nested consumer executed unexpectedly",
+      "firstFixedFixtureFault": "two new-stage input x values inconsistent with expected -100*id; corrected test data only before publication",
+      "result": "PASS strict C++20 ASAN UBSAN with original stage handoff and inbox regression",
+      "locallyTestedAndPublishedBlobs": [
+        "0eb0fd1475aab5712113be6b0c67673838c57f21",
+        "6a49dabc9e87004318c857a70194f5d2099c2d68"
+      ],
+      "cloud": "pending"
+    },
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network test; do not weaken verification. Continue independent ordinary valid-input work."
+    },
+    "next": "Check cloud runs for current and prior heads without rerunning locally resolved checks; verify literal marker if available. Continue independent ordinary gameplay work. No private path/assets/keys/lab; no two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinarySceneInboxStageHandoff": {
     "date": "2026-12-07",
     "base": "f9b29d73e7ef3c083a473539bd7c0560803fd4ea",
