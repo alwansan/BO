@@ -951,6 +951,20 @@ int main(int argc, char** argv) {
     poll(canceledPage, {},2);
     fixture::changePlanOrMenu=nullptr;
     fixture::plan=originalPlan;
+    // Title requests are permitted without InputTaken, but must not
+    // preempt an ordinary input already awaiting the stock Tick.
+    kernel::W32(ui+layout::kMenuInput,layout::kInputDown);
+    poll(fixture::memory, {});
+    kernel::W32(ui+layout::kMenuInput,layout::kNoInput);
+    // Nor can a title request borrow the first idle observation when
+    // a normal input appears during the final exact ticket read.
+    auto titleInput=fixture::memory;
+    fixture::put(titleInput,ui+layout::kMenuInput,uint32_t(layout::kInputDown));
+    fixture::changeAtPlanPoll=fixture::polls+2;
+    fixture::changePlanOrMenu=[] {kernel::W32(0x50000u+layout::kMenuInput,layout::kInputDown);};
+    poll(titleInput,{},2);
+    fixture::changePlanOrMenu=nullptr;
+    kernel::W32(ui+layout::kMenuInput,layout::kNoInput);
     auto requested = fixture::memory;
     std::memset(requested.data() + ui + layout::kTargetPage, 0, 0x20u);
     std::memcpy(requested.data() + ui + layout::kTargetPage, "Difficulty", 10u);
@@ -999,7 +1013,9 @@ int main(int argc, char** argv) {
     unchanged = fixture::memory;
     poll(unchanged, {92, 93});
     poll(unchanged, {92, 93});
-    assert(fixture::polls == 16);
+    assert(fixture::polls == 19);
+    std::cout<<"ORIGINAL_FIRST_STAGE_TITLE_INPUT_PRIORITY_PASS role="<<role
+             <<" pending title input before or during final JNI blocks request without consuming ticket; normal idle recovery; synthetic only\n";
     std::cout<<"ORIGINAL_FIRST_STAGE_ACTION_RECHECK_PASS role="<<role
              <<" canceled/replaced ticket and stock input reject before consume; synthetic only\n";
     std::cout << "ORIGINAL_FIRST_STAGE_MENU_WITNESS_PASS role=" << role

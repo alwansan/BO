@@ -123,8 +123,11 @@ inline void ObserveOriginalFirstStageAutoMenu(X86Context& ctx)noexcept{
      !OriginalUiSpan(ui+layout::kMenuInput,4u))return false;
   out={game,ui,OriginalUiPage(static_cast<const char*>(kernel::HostPtr(ui+layout::kPageName))),
        kernel::R32(ui+layout::kPageReady)==layout::kPageRunning&&
-       kernel::R32(ui+layout::kPageLeaving)==0u&&kernel::R32(ui+layout::kPageAsked)!=1u,
-       layout::InputTaken(ui)&&kernel::R32(ui+layout::kMenuInput)==layout::kNoInput};
+       kernel::R32(ui+layout::kPageLeaving)==0u&&kernel::R32(ui+layout::kPageAsked)!=1u&&
+       kernel::R32(ui+layout::kMenuInput)==layout::kNoInput,
+       layout::InputTaken(ui)};
+  // Even a page request (which does not require InputTaken) must yield
+  // to a pending ordinary input. The stock Tick immediately follows us.
   return true;
  };
  MenuSample initial{};

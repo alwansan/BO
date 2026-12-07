@@ -1,3 +1,13 @@
+## Chat Work69 — أولوية الإدخال العادي في قائمة بدء المهمة الأولى، 2026-12-07
+
+على `38429f8e675ed71b9a10ecc8ebab3cf862f8aac9` CI 4/4: preflight47856183610/job146757646427 وAndroid source47856183597 وparallel47856183457 وUDP47856183479 ناجحة. السجل أكد ORIGINAL_GUEST_CANONICAL_INGRESS_NATIVE_SCOPE_PASS وORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS؛ لا إعادة يدوية.
+
+فجوة وظيفية مستقلة: RequestDifficulty في القائمة الأصلية لا يتطلب inputReady، وكان kNoInput جزءاً من inputReady فقط، فيمكن طلب الصفحة مع إدخال عادي معلّق قبل stock Tick. ننقل شرط kNoInput الموجود إلى idle المشترك عند القراءتين؛ يبقى InputTaken مطلوباً لـCONFIRM فقط. الطلب يؤجل حتى زوال الإدخال العادي دون استهلاك التذكرة، ويحافظ على بدء صفحة الصعوبة حتى قبل InputTaken إذا كانت القائمة خالية. لا تغيير loader/save/unlock/READY/COMMIT أو wire أو writer أو AI. لا ضمان ذري بعد آخر قراءة ولا عطل هاتف مقاس.
+
+fixture ORIGINAL_FIRST_STAGE_TITLE_INPUT_PRIORITY_PASS متوقعة لكل host/guest: pending input قبل أول فحص أو أثناء قراءة التذكرة النهائية، عدم كتابة target/page أو استهلاك الطلب، استعادة idle وطلب/confirm مرة واحدة، مقارنة كل الذاكرة وrefs وعدد قراءات JNI. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — مطابقة الإطلاق المحلي قبل قبول لقطات البشر وNPC، 2026-12-07
 
 على `b49609e98c1e0638a91a96d33fbf20d4b15c3549` CI 6/6: preflight47854180323/job146750549997 وAndroid source47854180261 وparallel47854180363 وUDP47854180446 وTLS47854180507 وAndroid TLS47854180547 ناجحة. السجل أكد REAL_JNI_TLS_OBJECT_FINAL_NATIVE_SCOPE_PASS وREAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS وREAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS؛ لا إعادة يدوية.

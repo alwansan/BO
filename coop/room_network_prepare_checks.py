@@ -60,6 +60,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 self.assertIn(marker, result.stdout)
+                if role in ('host','guest'):
+                    self.assertIn('ORIGINAL_FIRST_STAGE_TITLE_INPUT_PRIORITY_PASS role='+role,result.stdout)
                 if role == 'input-bridge-failure':
                     self.assertIn('ORIGINAL_GUEST_HUMAN_BRIDGE_WATERMARK_PASS',result.stdout)
                 if role == 'eye-value-bridge-failure':
@@ -1261,6 +1263,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('flash::Level(flash::kMenuLevel) == root;',exit_menu)
             witness=(root/'src/coop/room_original_first_stage_auto_menu_witness.hpp').read_text(encoding='utf-8')
             self.assertIn('ctx.ebp!=ui',witness)
+            first_menu=witness.split('inline void ObserveOriginalFirstStageAutoMenu(',1)[1].split('inline bool OriginalLaterMissionOpen(',1)[0]
+            self.assertIn('kernel::R32(ui+layout::kPageAsked)!=1u&&\n       kernel::R32(ui+layout::kMenuInput)==layout::kNoInput,\n       layout::InputTaken(ui)};',first_menu)
+            self.assertIn('plan,initial.page,true,initial.idle,initial.inputReady',first_menu)
+            self.assertIn('plan,current.page,true,current.idle,current.inputReady',first_menu)
             self.assertIn('layout::kUi',witness)
             self.assertIn('layout::kMenuInput,layout::kInputConfirm',witness)
             self.assertIn('ObserveOriginalGuestPreparedStoryFrontend(0,true)',witness)

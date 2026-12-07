@@ -1,4 +1,25 @@
 {
+  "work69ChatFirstStageTitleInputPriority": {
+    "date": "2026-12-07",
+    "base": "38429f8e675ed71b9a10ecc8ebab3cf862f8aac9",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47856183610,
+      "preflightJob": 146757646427,
+      "androidSource": 47856183597,
+      "parallel": 47856183457,
+      "udp": 47856183479,
+      "markers": [
+        "ORIGINAL_GUEST_CANONICAL_INGRESS_NATIVE_SCOPE_PASS",
+        "ORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS"
+      ]
+    },
+    "change": "Prioritize ordinary original title-menu input over automatic Difficulty page request. Move existing kNoInput predicate into common idle guard, keeping InputTaken separately required only for confirm. Both initial and final sampled menu states must be idle. No new writer, action, loader, READY/COMMIT, save or wire change. A request may defer until stock Tick consumes the pending input.",
+    "test": "ORIGINAL_FIRST_STAGE_TITLE_INPUT_PRIORITY_PASS expected for host and guest actual staged witness. Pending title input before first or during final authenticated plan read prevents page request without consuming ticket. Idle recovery allows existing single Difficulty request and one confirm. Full synthetic memory and references checks, exact JNI counts. Not run locally.",
+    "next": "Verify automatic CI and both role markers then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatCanonicalIngressNativeScope": {
     "date": "2026-12-07",
     "base": "b49609e98c1e0638a91a96d33fbf20d4b15c3549",
