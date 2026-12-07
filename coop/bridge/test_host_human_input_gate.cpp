@@ -273,7 +273,85 @@ static void OrdinaryHostControlFrame(){
     std::cout<<"ORIGINAL_HOST_CONTROL_FRAME_PASS same-clock independent movement, staggered release, partial expiry, fresh resume and new stage; staged values only\n";
 }
 
+// Ordinary valid per-peer groups at a frame boundary. A full queue
+// must not accept just the first release and strand the other guests.
+static void OrdinaryHostControlBatchOffer(){
+    for(uint8_t players=2;players<=4;++players){
+        HostHumanInputGate gate;
+        const HumanWorldScope scope{91,51,12};
+        assert(gate.Bind(scope));
+        for(uint8_t id=2;id<=players;++id)assert(gate.SetPeer(id,100+id));
+        const size_t groupSize=players-1;
+        std::array<HumanInput,3> group{};
+        // Arrival order is deliberately reversed; it is not rewritten
+        // into slot order or coalesced across frames.
+        auto prepare=[&](uint32_t seq,bool release,uint64_t stamp){
+            for(uint8_t i=0;i<groupSize;++i){
+                const uint8_t id=players-i;
+                auto f=Frame(scope.session,scope.scene,scope.roster_revision,
+                    id,100+id,seq,stamp);
+                f.move_x=release?0:int16_t(100*id);
+                f.move_y=release?0:int16_t(-100*id);
+                f.fire=release?0:1;
+                f.jump=release?0:uint8_t(id%2);
+                group[i]=f;
+            }
+        };
+        const auto offer=[&]{
+            return gate.OfferTrustedBatch(
+                std::span<const HumanInput>{group.data(),groupSize},true);
+        };
+        prepare(1,false,1000);assert(offer());
+        uint8_t next=players;
+        assert(gate.Drain(1001,[&](const HumanInput& f){
+            assert(f.player==next&&f.sequence==1&&f.move_x==100*next);
+            --next;
+        })==groupSize);
+        assert(next==1&&gate.Pending()==0);
+        // Fill until strictly fewer than groupSize slots remain.
+        const size_t fill=gate.Capacity()-groupSize+1;
+        for(size_t i=0;i<fill;++i)
+            assert(gate.OfferTrusted(Frame(scope.session,scope.scene,
+                scope.roster_revision,2,102,uint32_t(i+2),1010),true));
+        prepare(uint32_t(fill+2),true,1011);
+        const auto pending=gate.Pending();
+        assert(!offer()&&gate.Pending()==pending);
+        uint32_t expected=2;
+        auto consumeBacklog=[&](const HumanInput& f){
+            assert(f.player==2&&f.sequence==expected&&f.fire);
+            ++expected;
+        };
+        assert(gate.Drain(1012,consumeBacklog)==gate.MaxDrain());
+        // Same entire valid group fits now. Original stamps and order
+        // are preserved; there was no earlier partial acceptance.
+        assert(offer()&&gate.Pending()==pending-gate.MaxDrain()+groupSize);
+        size_t released=0;
+        next=players;
+        while(gate.Pending()){
+            const auto drained=gate.Drain(1012,[&](const HumanInput& f){
+                if(expected<=fill+1){consumeBacklog(f);return;}
+                assert(f.player==next&&f.sequence==fill+2&&
+                    f.received_ms==1011&&!f.move_x&&!f.move_y&&!f.fire&&!f.jump);
+                --next;++released;
+            });
+            assert(drained&&drained<=gate.MaxDrain());
+        }
+        assert(released==groupSize&&next==1&&expected==fill+2);
+        prepare(uint32_t(fill+3),false,1020);assert(offer());
+        next=players;
+        assert(gate.DrainWithClock(1021,[]{return uint64_t(1021);},
+            [&](const HumanInput& f){
+                assert(f.player==next&&f.sequence==fill+3&&f.fire&&
+                    f.move_x==100*next&&f.move_y==-100*next);
+                --next;
+            })==groupSize);
+        assert(next==1&&gate.Pending()==0);
+    }
+    std::cout<<"ORIGINAL_HOST_CONTROL_BATCH_OFFER_PASS valid two to four player groups, whole-group backpressure, unchanged queue on failure, ordered releases and resumed movement; staged only\n";
+}
+
 int main(){
+    OrdinaryHostControlBatchOffer();
     OrdinaryHostControlFrame();
     OrdinaryHostDispatchAge();
     bo_bridge::OrdinaryHostSerialDispatch();

@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryHostControlBatchOffer": {
+    "date": "2026-12-08",
+    "base": "f339674b380f01fa182d7dfe325d0babd491212f",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "bridge": 47918916447,
+      "story": 47918916458,
+      "storyJob": 146976281086,
+      "udp": 47918916509,
+      "marker": "ORIGINAL_HOST_CONTROL_FRAME_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Add bounded OfferTrustedBatch to staged HostHumanInputGate. Up to three independently authenticated distinct peer inputs are validated and admitted together under one try-lock if full group fits; otherwise no queue mutation. Existing single OfferTrusted, drain FIFO, scope/generation/age/sequence guards and capacity unchanged. No production transport or engine integration.",
+    "test": "ORIGINAL_HOST_CONTROL_BATCH_OFFER_PASS expected: ordinary valid 2–4 participants, reversed arrival order, insufficient queue capacity rejects whole group, retry after bounded drain preserves all original release stamps/order and fresh subsequent motion. Not run locally; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input development."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryHostControlFrame": {
     "date": "2026-12-08",
     "base": "6c65bdcf9bcd109d876d1f8cc1240236e660deac",

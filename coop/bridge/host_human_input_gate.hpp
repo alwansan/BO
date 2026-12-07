@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
+#include <span>
 #include <thread>
 #include <type_traits>
 #include <utility>
@@ -104,6 +105,33 @@ public:
            count_==kCapacity)return false;
         queue_[(head_+count_)%kCapacity]=f;
         ++count_;
+        return true;
+    }
+    // A producer may collect one independently authenticated input per
+    // remote peer in a single poll. Enqueue that bounded group together,
+    // or leave the queue untouched on contention/insufficient capacity.
+    // Authentication and ticket validation must already hold for EVERY
+    // row; this is not a new transport admission or replay policy.
+    // A successful offer preserves caller order, just like single offers.
+    bool OfferTrustedBatch(std::span<const HumanInput> inputs,
+                           bool all_sources_authenticated) noexcept {
+        if(!all_sources_authenticated||inputs.empty()||inputs.size()>3)
+            return false;
+        std::array<bool,5> seen{};
+        for(const auto& f:inputs){
+            if(!ValidHumanInput(f)||seen[f.player])return false;
+            seen[f.player]=true;
+        }
+        std::unique_lock<std::mutex> lock(mutex_,std::try_to_lock);
+        if(!lock.owns_lock()||!bound_||inputs.size()>kCapacity-count_)
+            return false;
+        for(const auto& f:inputs)
+            if(!(f.scope==scope_)||peer_[f.player].generation!=f.peer_generation)
+                return false;
+        for(const auto& f:inputs){
+            queue_[(head_+count_)%kCapacity]=f;
+            ++count_;
+        }
         return true;
     }
     // The live adapter supplies the same monotonic host clock as receipt
