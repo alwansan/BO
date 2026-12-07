@@ -1701,13 +1701,31 @@ public final class RoomTls {
             }
             catch(IOException e){failure="Connection lost";close();}
         }
-        // The reader validates the incoming roster before publication. Retire
-        // the old story and all its inboxes in the SAME lifecycle transaction.
+        // Validate the incoming roster and retire the old story and all
+        // its inboxes in the SAME lifecycle transaction.
         // Publish view last, so even a lock-free snapshot cannot observe the
         // new revision before this retirement. The seam also tests late close.
-        void publish(RoomWire.State next){
+        void publish(RoomWire.State next)throws IOException{
             synchronized(lifecycle){
                 if(closed.get())return;
+                RoomWire.State old=view;
+                if(old==null||next==null||next.self!=old.self||
+                   !MessageDigest.isEqual(next.session,old.session)||
+                   !MessageDigest.isEqual(next.nonce,old.nonce)||
+                   next.revision<old.revision||!next.room.equals(old.room))
+                    throw new IOException("Room identity changed");
+                // An unchanged revision is only a repeat of the same
+                // ordered, named identities. Never let a compact slot
+                // refer to a different human under the same story ticket.
+                if(next.revision==old.revision){
+                    if(next.players.size()!=old.players.size())
+                        throw new IOException("Roster changed without revision");
+                    for(int i=0;i<old.players.size();i++){
+                        RoomWire.Player before=old.players.get(i),after=next.players.get(i);
+                        if(before.id!=after.id||!before.name.equals(after.name))
+                            throw new IOException("Roster changed without revision");
+                    }
+                }
                 boolean invalidated=story!=null&&story.rosterRevision!=next.revision;
                 if(invalidated){
                     story=null;storyReadySent=false;storyCommitted=false;
@@ -1899,9 +1917,7 @@ public final class RoomTls {
                         continue;
                     }
                     if(packet.type!=RoomWire.ROSTER)throw new IOException("Unexpected host message");
-                    RoomWire.State next=RoomWire.parseState(packet),old=view;
-                    if(old==null||next.self!=old.self||!MessageDigest.isEqual(next.session,old.session)||
-                       !MessageDigest.isEqual(next.nonce,old.nonce)||next.revision<old.revision||!next.room.equals(old.room))throw new IOException("Room identity changed");
+                    RoomWire.State next=RoomWire.parseState(packet);
                     publish(next);
                 }
             }catch(IOException|RuntimeException e){if(!closed.get())failure="Disconnected";}

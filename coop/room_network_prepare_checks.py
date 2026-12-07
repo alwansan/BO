@@ -1994,9 +1994,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('expected.same(originalGuestSourceTicketLocked())&&\n            client.latestObjectiveSnapshot(expected)==selected;',objective_final)
             objective_latest=tls.split('public RoomObjectiveChunks.Snapshot latestObjectiveSnapshot(',1)[1].split('private void clearObjectivesLocked()',1)[0]
             self.assertIn('currentCanonicalTicketLocked(exact)&&!objectiveSourceRevoked&&',objective_latest)
-            roster_publish=tls.split('void publish(RoomWire.State next){',1)[1].split('private void receive(){',1)[0]
+            roster_publish=tls.split('void publish(RoomWire.State next)throws IOException{',1)[1].split('private void receive(){',1)[0]
             self.assertIn('synchronized(lifecycle){',roster_publish)
             self.assertLess(roster_publish.index('if(closed.get())return;'),roster_publish.index('view=next;'))
+            self.assertLess(roster_publish.index('next.revision<old.revision'),roster_publish.index('boolean invalidated='))
+            self.assertIn('!MessageDigest.isEqual(next.session,old.session)',roster_publish)
+            self.assertIn('!MessageDigest.isEqual(next.nonce,old.nonce)',roster_publish)
+            self.assertLess(roster_publish.index('if(next.revision==old.revision){'),roster_publish.index('next.players.size()!=old.players.size()'))
+            self.assertLess(roster_publish.index('next.players.size()!=old.players.size()'),roster_publish.index('before.id!=after.id||!before.name.equals(after.name)'))
+            self.assertLess(roster_publish.index('before.id!=after.id||!before.name.equals(after.name)'),roster_publish.index('boolean invalidated='))
             self.assertLess(roster_publish.index('story.rosterRevision!=next.revision'),roster_publish.index('story=null;'))
             self.assertLess(roster_publish.index('story=null;'),roster_publish.index('view=next;'))
             self.assertLess(roster_publish.index('objectEvents.clear();'),roster_publish.index('view=next;'))

@@ -292,6 +292,40 @@ public final class RoomObjectEventTlsTest {
         RoomWire.ROSTER,old.session,old.nonce,old.self,old.revision,old.room,old.players)));
     guest.publish(same);
     yes(guest.storyCommitted()&&exact.same(guest.storyTicket())&&pending.size()==1);
+    // Same revision cannot change cardinality, wire ID, compact slot
+    // order or display name. Exercise the actual publication transaction.
+    java.util.List<java.util.List<RoomWire.Player>> invalid=new java.util.ArrayList<>();
+    java.util.List<RoomWire.Player> removed=new java.util.ArrayList<>(old.players);
+    removed.removeIf(p->p.id==leaving.snapshot().self);
+    invalid.add(removed);
+    int otherIndex=old.players.get(1).id==old.self?2:1;
+    java.util.List<RoomWire.Player> replaced=new java.util.ArrayList<>(old.players);
+    RoomWire.Player other=replaced.get(otherIndex);
+    replaced.set(otherIndex,new RoomWire.Player(999,other.name));
+    invalid.add(replaced);
+    java.util.List<RoomWire.Player> reordered=new java.util.ArrayList<>(old.players);
+    java.util.Collections.swap(reordered,1,2);
+    invalid.add(reordered);
+    java.util.List<RoomWire.Player> renamed=new java.util.ArrayList<>(old.players);
+    renamed.set(otherIndex,new RoomWire.Player(other.id,"Different"));
+    invalid.add(renamed);
+    for(java.util.List<RoomWire.Player> players:invalid){
+     RoomWire.State contradictory=RoomWire.parseState(RoomWire.decode(RoomWire.state(
+         RoomWire.ROSTER,old.session,old.nonce,old.self,old.revision,old.room,players)));
+     try{
+      guest.publish(contradictory);
+      throw new AssertionError("Same revision accepted different roster");
+     }catch(java.io.IOException expected){
+      yes("Roster changed without revision".equals(expected.getMessage()));
+     }
+     RoomWire.State retained=guest.snapshot();
+     yes(retained.revision==old.revision&&retained.players.size()==old.players.size());
+     for(int i=0;i<old.players.size();i++)
+      yes(retained.players.get(i).id==old.players.get(i).id&&
+          retained.players.get(i).name.equals(old.players.get(i).name));
+     yes(guest.storyCommitted()&&exact.same(guest.storyTicket())&&pending.size()==1);
+    }
+    System.out.println("GUEST_SAME_REVISION_ROSTER_IDENTITY_PASS count, wire ID, order and name rejected before publication; queued event unchanged; synthetic fixture only");
     java.util.List<RoomWire.Player> remaining=new java.util.ArrayList<>(old.players);
     remaining.removeIf(p->p.id==leaving.snapshot().self);
     yes(remaining.size()==2);

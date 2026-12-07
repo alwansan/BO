@@ -1,4 +1,25 @@
 {
+  "work69ChatSameRevisionRosterIdentity": {
+    "date": "2026-12-07",
+    "base": "4f7410756c6445706b8f0a74469e0887f789aa97",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "udp": 47886666625,
+      "tls": 47886666469,
+      "tlsJob": 146865468302,
+      "androidSource": 47886666603,
+      "androidTls": 47886666707,
+      "preflight": 47886666661,
+      "markers": [
+        "GUEST_CANONICAL_RECEIPT_BEFORE_LIFECYCLE_TLS_PASS"
+      ]
+    },
+    "change": "Validate existing room identity and monotonic revision inside guest lifecycle publication. A repeated revision must preserve player count, ordered wire IDs and exact names; reject contradictory roster before replacing view or changing story/inboxes. Actual receiver follows existing invalid-frame disconnect path. Higher revision still retires old story atomically; no wire/engine/TTL/AI/save/host departure policy changes.",
+    "test": "GUEST_SAME_REVISION_ROSTER_IDENTITY_PASS expected: real three-peer TLS COMMIT and queued object event; four parsed same-revision alternatives (count, ID, order, name) rejected by publication seam without mutation. GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS expected: actual pinned client receives a same-revision changed host name over raw synthetic host TLS; reader exits within two seconds, story and view cleared. Source preflight guards order and identity; new CI pending, not run locally.",
+    "next": "Verify new CI and both literal markers; continue independent ordinary gameplay development. No private path/assets/keys/lab, no two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestCanonicalReceiptClock": {
     "date": "2026-12-07",
     "base": "950c430fbb31238dfb98b14da28f6542fd8352ef",

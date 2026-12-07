@@ -1,3 +1,13 @@
+## Chat Work69 — ثبات هوية وترتيب اللاعبين ضمن رقم العضوية، 2026-12-07
+
+على `4f7410756c6445706b8f0a74469e0887f789aa97` CI 5/5: UDP47886666625 وTLS47886666469/job146865468302 وAndroid source47886666603 وAndroid TLS47886666707 وpreflight47886666661. السجل أكد GUEST_CANONICAL_RECEIPT_BEFORE_LIFECYCLE_TLS_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة: الضيف كان يقبل ROSTER برقم revision نفسه لكن عدد/معرفات/ترتيب/أسماء مختلفة، مما قد يربط compact slot بإنسان آخر تحت التذكرة نفسها. publish الآن يتحقق من هوية الغرفة والـrevision والهوية المرتبة لكل لاعب تحت lifecycle قبل أي نشر أو إبطال. تكرار مطابق يبقي المهمة؛ revision أعلى يبطلها كما سابقاً؛ تناقض revision نفسها يرفض قبل mutation ويتبع مسار قطع الاتصال الحالي عند وصوله فعلياً من TLS. لا تغيير wire/TTL/actor/AI/save أو سياسة خروج المضيف.
+
+علامتان متوقعتان: GUEST_SAME_REVISION_ROSTER_IDENTITY_PASS — TLS حقيقي ثلاثة أطراف وحدث في FIFO؛ أربع قوائم اصطناعية متناقضة عند وصلة publish الحالية تُرفض دون مساس بالتذكرة أو الحدث. GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS — Client فعلي وTLS مثبت مع مضيف اصطناعي يرسل اسم مضيف مختلفاً بنفس revision؛ reader يخرج خلال ثانيتين قبل مهلة heartbeat ويزيل view وCOMMIT. preflight يثبت ترتيب الحراس. لم يُشغّل محلياً؛ CI ينتظر. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حفظ زمن استقبال عالم المضيف قبل قفل الضيف، 2026-12-07
 
 على `950c430fbb31238dfb98b14da28f6542fd8352ef` CI 5/5: UDP47884847882 وTLS47884848008/job146859031013 وAndroid source47884847888 وAndroid TLS47884847884 وpreflight47884847914. السجل أكد GUEST_ROSTER_ATOMIC_STORY_RETIREMENT_TLS_PASS؛ لا إعادة يدوية.

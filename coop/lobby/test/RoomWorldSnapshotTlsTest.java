@@ -191,6 +191,17 @@ public final class RoomWorldSnapshotTlsTest {
                             npcs.world.tick==2&&npcs.world.npcs.isEmpty();
                     });
                     ok(guest.isRunning()&&guest.storyCommitted()&&ticket.same(guest.storyTicket()));
+                    // A real TLS ROSTER with the same revision but changed
+                    // name must follow the normal invalid-frame close path.
+                    // Require prompt reader exit, not a 5s heartbeat expiry.
+                    List<RoomWire.Player> renamed=Arrays.asList(
+                        new RoomWire.Player(1,"Different host"),players.get(1));
+                    RoomWire.write(out,RoomWire.state(RoomWire.ROSTER,session,join.nonce,
+                        2,1,"Receipt fixture",renamed));
+                    reader.join(2000);
+                    ok(!reader.isAlive()&&!guest.isRunning()&&guest.snapshot()==null&&
+                        guest.storyTicket()==null&&!guest.storyCommitted());
+                    System.out.println("GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS changed name on actual TLS frame closes guest and retires COMMIT; synthetic host only");
                 }
             }
         }
