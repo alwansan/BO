@@ -50,3 +50,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch136_archive.mjs
       - name: Verify Batch 137 shader reattach archive only
         run: node qa/black-android-emulator/verify_batch137_archive.mjs
+      - name: Verify Batch 138 sequential isolated relink archive only
+        run: node qa/black-android-emulator/verify_batch138_archive.mjs
