@@ -1,4 +1,24 @@
 {
+  "work69ChatEarlyStageHintFinalSource": {
+    "date": "2026-12-07",
+    "base": "496a16beb0913855518eb16e80de404696222c30",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47830593665,
+      "preflightJob": 146668122784,
+      "udp": 47830593518,
+      "parallel": 47830593520,
+      "androidSource": 47830593455,
+      "markers": [
+        "ORIGINAL_HOST_INPUT_FINAL_INGRESS_CLOCK_PASS"
+      ]
+    },
+    "change": "Early original stage identity hint, which can trigger host stage prepare, now rechecks exact matched level/stage, live nonfrontend game/world/state, running phases, correlated stream and nonretired episode after method lookup and within existing 350ms source age. Keeps separate early gate and 2s attempt cadence; no READY/COMMIT/loader/writer changes. Not atomic authority.",
+    "test": "ORIGINAL_CORE_STAGE_HINT_FINAL_SOURCE_PASS expected: 29/30 early samples, exact roots/episode/level/stage, unavailable live source, inclusive 350ms/expiry/rollback, same world/episode changed match, recovery. Source checks raw live rereads and order. Not run locally.",
+    "next": "Verify CI marker then independent ordinary gameplay gap; no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostInputFinalIngressClock": {
     "date": "2026-12-07",
     "base": "bdf4161c8f6c82774c19ff7c054b3013ab976727",

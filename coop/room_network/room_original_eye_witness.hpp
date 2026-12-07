@@ -387,9 +387,34 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
             jmethodID stageMethod=env->GetMethodID(
                 cls,"coopRecordOriginalStageIdentity","(III)V");
             if(env->ExceptionCheck())env->ExceptionClear();
-            else if(stageMethod)env->CallVoidMethod(activity,stageMethod,
-                static_cast<jint>(coreEpisode),
-                static_cast<jint>(coreLevel),static_cast<jint>(coreStage));
+            else if(stageMethod){
+                const OriginalStageHintSource expected{coreEpisode,game,world,state,coreLevel,coreStage};
+                const auto readCurrent=[&]() noexcept -> OriginalStageHintSource {
+                    if(g_originalStageFileOpen.ActiveEpisode()!=coreEpisode||
+                       OriginalModHumanScenes().Retired(coreEpisode))return {};
+                    const auto live=CaptureOriginalEyeSceneRoots(
+                        layout::kGame,layout::kWorld,layout::kGameState,layout::kFrontEnd,
+                        [](uint32_t addr,uint32_t size)noexcept{return OriginalGuestSpanCommitted(addr,size);},
+                        [](uint32_t addr)noexcept{return kernel::R32(addr);});
+                    if(live.game!=game||live.world!=world||live.state!=state||
+                       !live.state||live.state==live.game+layout::kFrontEnd||
+                       !OriginalGuestSpanCommitted(world+0x5AE0u,14u)||
+                       !IsOriginalWorldRunning(kernel::R32(world+0x5AE0u),
+                                               kernel::R32(world+0x5AE4u)))return {};
+                    const int level=kernel::G<uint8_t>(world+0x5AECu);
+                    const int stage=kernel::G<uint8_t>(world+0x5AEDu);
+                    const auto stream=g_originalStreamingStageHints.ForCorrelatedEpisode(coreEpisode);
+                    if(stream.episode!=coreEpisode||stream.level!=level||stream.stage!=stage||
+                       g_originalStageFileOpen.ActiveEpisode()!=coreEpisode||
+                       OriginalModHumanScenes().Retired(coreEpisode))return {};
+                    return {coreEpisode,live.game,live.world,live.state,level,stage};
+                };
+                if(ConfirmOriginalStageHintPublication(coreStageIdentity,expected,at,
+                     []()noexcept{return static_cast<uint64_t>(SDL_GetTicks());},readCurrent))
+                    env->CallVoidMethod(activity,stageMethod,
+                        static_cast<jint>(coreEpisode),
+                        static_cast<jint>(coreLevel),static_cast<jint>(coreStage));
+            }
             if(env->ExceptionCheck())env->ExceptionClear();
         }
         // 2nd independent 30-sample original level-running gate. Host may

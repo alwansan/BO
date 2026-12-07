@@ -1,3 +1,13 @@
+## Chat Work69 — فحص هوية المرحلة المبكرة قبل نشرها، 2026-12-07
+
+على `496a16beb0913855518eb16e80de404696222c30` CI 4/4: preflight47830593665/job146668122784 وUDP47830593518 وparallel47830593520 وAndroid source47830593455 ناجحة. السجل أكد ORIGINAL_HOST_INPUT_FINAL_INGRESS_CLOCK_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في انتقال المراحل: coopRecordOriginalStageIdentity ينشر lookSourceMatched بعد استدعاءات JNI دون reread لهوية المرحلة. نضيف ConfirmOriginalStageHintPublication: exact matched level/stage، roots game/world/state nonfrontend، running pair، core/stream bytes، active nonretired episode قبل/بعد، وحد 350ms من نفس العينة. لا يتطلب gate READY اللاحق؛ cadence 2s على المحاولة كما سابقاً. لا تغيير wire/COMMIT/loader/actor/AI/save/writer. هذه آخر ملاحظة لا lease ذرية ولا إثبات عالم مشترك.
+
+fixture ORIGINAL_CORE_STAGE_HINT_FINAL_SOURCE_PASS متوقعة: 29/30 samples، changed roots/episode/level/stage، unavailable، 350ms inclusive/expiry/rollback، same world different matched stage وrecovery. staging يثبت الفحص قبل JNI call. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — فحص زمن أوامر المضيف بعد فك الإطار، 2026-12-07
 
 على `bdf4161c8f6c82774c19ff7c054b3013ab976727` CI 4/4: preflight47828885490/job146662212957 وUDP47828885628 وparallel47828885603 وAndroid source47828885506 ناجحة. السجل أكد ORIGINAL_RUNNING_READY_FINAL_SOURCE_PASS؛ لا إعادة يدوية.

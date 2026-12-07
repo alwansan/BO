@@ -42,9 +42,33 @@ public:
         return episode&&world&&episode_==episode&&world_==world&&
                signal_==67&&samples_>=30;
     }
+    bool MatchedExact(uint32_t episode,uint32_t world,int level,int stage)const noexcept{
+        return Matched(episode,world)&&level_==level&&stage_==stage;
+    }
     void Reset()noexcept{
         episode_=0;world_=0;level_=-2;stage_=-2;signal_=0;
         samples_=0;emittedMask_=0;
     }
 };
+// Independent early stage hint (before the separate local READY gate).
+// Both sampled and live roots must identify the same non-frontend stage.
+// This is only a final observation, never authority to load a scene.
+struct OriginalStageHintSource {
+    uint32_t episode=0,game=0,world=0,state=0;
+    int level=-1,stage=-1;
+    bool operator==(const OriginalStageHintSource&)const noexcept=default;
+};
+template<class Clock,class ReadCurrent>
+inline bool ConfirmOriginalStageHintPublication(
+    const OriginalCoreStageIdentityWitness& witness,const OriginalStageHintSource& expected,
+    uint64_t sampledAt,Clock&& clock,ReadCurrent&& readCurrent)noexcept{
+    if(!expected.episode||!expected.game||!expected.world||!expected.state||
+       !witness.MatchedExact(expected.episode,expected.world,expected.level,expected.stage)||
+       !sampledAt)return false;
+    const auto before=clock();
+    if(before<sampledAt||before-sampledAt>350u)return false;
+    if(!(readCurrent()==expected))return false;
+    const auto after=clock();
+    return after>=before&&after-sampledAt<=350u;
+}
 } // namespace blackcoop
