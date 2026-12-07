@@ -1,4 +1,27 @@
 {
+  "work69ChatNaturalPartConvergence": {
+    "date": "2026-12-07",
+    "base": "7beed41e0d9ecf7c771dc7493b5c13a54503b569",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47769344399,
+      "preflightJob": 146461815718,
+      "parallel": 47769344556,
+      "androidSource": 47769344314,
+      "udp": 47769344505,
+      "markers": [
+        "ORIGINAL_HOST_NPC_FINAL_VALUES_PASS",
+        "ORIGINAL_HOST_NPC_FINAL_MEMBERSHIP_PASS",
+        "ORIGINAL_HOST_NPC_FINAL_SCENE_PASS",
+        "ORIGINAL_HOST_NPC_HIT_REFRESH_PASS"
+      ]
+    },
+    "change": "Under existing disabled-by-default guest part apply opt-in, capture exact guest scope before original damage callback and record independently verified natural local part depletion receipt. Bounded 64 entries, 3s local age, exact prestate/live endpoint/authoring key/scope/generation/idle boundaries, fresh Java and native authority. A single receipt may pop an ordered already-converged event without another writer or applied marker. No endpoint-only acceptance, no writer expansion or enablement, no wire/READY/COMMIT/save/AI change, no proof of same hit/physics/live phone.",
+    "test": "ORIGINAL_GUEST_PART_NATURAL_CONVERGENCE_PASS expected; authorized adapter, positive and age boundary, missing/mismatch/expiry/rollback/recheck, revoked authority and reset, one spend, zero writer calls. Not run locally.",
+    "next": "Verify ordinary CI and marker, then independent gameplay gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostNpcFinalValues": {
     "date": "2026-12-07",
     "base": "d7e7eedbabdf89bd447668b6a31d3bea9856f4d1",

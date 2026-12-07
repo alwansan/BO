@@ -1,5 +1,6 @@
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 #include "room_original_guest_host_object_contract.hpp"
+#include "room_original_authorized_part_adapter.hpp"
 #include <cassert>
 #include <iostream>
 #include <thread>
@@ -160,8 +161,83 @@ static void TestUnsignedObjectRevision(){
  std::cout<<"ORIGINAL_OBJECT_UNSIGNED_REVISION_PASS full revision bits, exact scope, both event layouts and unsigned progression; synthetic only\n";
 }
 
+static void TestNaturallyDepletedPart(){
+ using namespace blackcoop;
+ const OriginalGuestLaunchMatchKey match{77,7,5,3,9,0,0,2,3};
+ const OriginalUnitPropKey key{0,0,7,20,14};
+ const OriginalHostPropSourceScope source{77,0x100000,0,0,{}};
+ const int32_t frame[]={7,5,3,9,1,6,7,(20<<16)|14,4,1,1,2,3,0x3F800000};
+ const OriginalUnitPropPartSample before{{0x200000u,0x210000u,0x220000u,9},
+     0x230000u,3,0x3F800000u,1,2};
+ auto after=before;after.healthBits=0;after.definition=UINT32_MAX;
+ struct ProofIO:PartIO{
+  OriginalGuestLocalPartReceipts receipts;
+  OriginalHostPropSourceScope source{};
+  uint64_t at=1001,generation=9;
+  bool ConfirmNaturallyDepletedPart(const OriginalGuestLaunchMatchKey& k,
+      const OriginalHostObjectEvent& e,const Key& key,const Sample& live){
+   return receipts.Consume(k,source.world,source.boundaries,generation,at,e,key,live);
+  }
+ };
+ for(unsigned mode=0;mode<11;++mode){
+  OriginalGuestHostObjectInbox inbox;ProofIO io;
+  io.source=source;io.sample=after;
+  auto captured=source;auto recorded=match;auto pre=before;auto endpoint=after;
+  if(mode==2)++recorded.tokenLo;
+  if(mode==3)pre.healthBits=0x40000000u;
+  if(mode==4){++pre.prop.generation;++endpoint.prop.generation;}
+  if(mode==5)io.source.boundaries[0]=0x20000u;
+  if(mode==6)io.at=4001; // one ms beyond the 3000ms receipt bound
+  if(mode==7)io.at=999; // rollback
+  if(mode==8)io.recycleOnRecheck=true;
+  if(mode!=1){
+   assert(io.receipts.Record(recorded,captured,captured,key,pre,endpoint,
+                            pre.prop.generation,1000));
+  }
+  unsigned queries=0;
+  auto authority=[&](const OriginalGuestLaunchMatchKey&,uint32_t){
+   ++queries;return mode!=9||queries<2;
+  };
+  OriginalAuthorizedPartAdapter composed(io,authority);
+  assert(inbox.Ingest(frame,std::size(frame),match));
+  if(mode==10){io.at=4000;} // inclusive boundary, never renewed
+  auto result=inbox.ApplyNext(composed,match,99);
+  assert(io.calls==0);
+  if(mode==0||mode==10){
+   assert(result==OriginalObjectApplyResult::AlreadyConverged&&
+          !inbox.Poisoned()&&inbox.Pending()==0);
+   assert(inbox.ApplyNext(composed,match,99)==OriginalObjectApplyResult::Empty);
+   // A different sequence cannot spend the same natural observation.
+   auto replay=std::to_array(frame);replay[4]=2;
+   assert(inbox.Ingest(replay.data(),replay.size(),match));
+   assert(inbox.ApplyNext(composed,match,99)==OriginalObjectApplyResult::Quarantined);
+  }else if(mode==9){
+   assert(result==OriginalObjectApplyResult::Rejected&&inbox.Pending()==1&&!inbox.Poisoned());
+   // Authority was not granted: receipt remains available to a later
+   // authorized read, without a second original callback.
+   auto allowed=[](const OriginalGuestLaunchMatchKey&,uint32_t){return true;};
+   OriginalAuthorizedPartAdapter again(io,allowed);
+   assert(inbox.ApplyNext(again,match,99)==OriginalObjectApplyResult::AlreadyConverged);
+  }else assert(result==OriginalObjectApplyResult::Quarantined&&inbox.Poisoned());
+  assert(io.calls==0);
+ }
+ // Endpoint alone, missing prestate, or in-flight boundary cannot create
+ // a receipt. Reset (observed scene loss) also removes otherwise valid ones.
+ OriginalGuestLocalPartReceipts receipts;
+ auto busy=source;busy.boundaries[0]=1;
+ assert(!receipts.Record(match,busy,busy,key,before,after,9,1000));
+ assert(!receipts.Record(match,source,source,key,after,after,9,1001));
+ assert(receipts.Record(match,source,source,key,before,after,9,1002));
+ OriginalHostObjectEvent event{7,5,1,6,(uint64_t(3)<<32)|9u,
+     (uint64_t(7)<<32)|(20u<<16)|14u,4,1,1,2,3,0x3F800000u};
+ receipts.Reset();
+ assert(!receipts.Consume(match,source.world,source.boundaries,9,1003,event,key,after));
+ std::cout<<"ORIGINAL_GUEST_PART_NATURAL_CONVERGENCE_PASS exact local before/after receipt, authority and lifetime checks, single spend, no writer; synthetic only\n";
+}
+
 int main(){
  TestUnsignedObjectRevision();
+ TestNaturallyDepletedPart();
  using namespace blackcoop;
  OriginalGuestHostObjectInbox inbox;
  OriginalGuestLaunchMatchKey key{};

@@ -41,7 +41,73 @@ inline bool OriginalPartDepletionPreStateMatches(const OriginalHostObjectEvent& 
      sample.healthBits==event.previousHealthBits;
 }
 
-enum class OriginalObjectApplyResult:uint8_t { Empty, WaitingForIdentity, Applied, Quarantined, Rejected };
+// Local-only observation of a natural part depletion. The remote endpoint
+// alone (zero health/invalid definition) is NOT enough to acknowledge it.
+// Store a short, bounded receipt of the independently resolved before/after
+// transition; require the same signed launch, native world, publication
+// generation and idle boundary stamps at use. No causal claim about a shot.
+class OriginalGuestLocalPartReceipts final {
+ struct Receipt {
+  OriginalUnitPropKey key{};
+  OriginalUnitPropPartSample before{},after{};
+  OriginalBoundarySnapshot boundaries{};
+  uint64_t at=0;
+ };
+ static constexpr uint64_t kReceiptMs=3000u;
+ std::array<Receipt,64> receipts_{};
+ OriginalGuestLaunchMatchKey scope_{};
+ uint32_t world_=0;
+ uint64_t last_=0;
+ size_t next_=0;
+ bool Observe(const OriginalGuestLaunchMatchKey& scope,uint32_t world,uint64_t now)noexcept{
+  if(!ValidOriginalGuestCanonicalScope(scope)||!world||!now){Reset();return false;}
+  if(last_&&now<last_){Reset();return false;}
+  if(!SameOriginalGuestCanonicalScope(scope_,scope)||world_!=world){
+   Reset();scope_=scope;world_=world;
+  }
+  last_=now;return true;
+ }
+public:
+ void Reset()noexcept{receipts_={};scope_={};world_=0;last_=0;next_=0;}
+ bool Record(const OriginalGuestLaunchMatchKey& scope,
+     const OriginalHostPropSourceScope& captured,const OriginalHostPropSourceScope& current,
+     const OriginalUnitPropKey& key,const OriginalUnitPropPartSample& before,
+     const OriginalUnitPropPartSample& after,uint64_t generation,uint64_t now)noexcept{
+  if(!Observe(scope,current.world,now))return false;
+  OriginalHostPartDepletionPayload proof{};
+  if(scope.originalEpisode!=captured.episode||scope.level!=captured.level||
+     scope.stage!=captured.stage||
+     !BuildOriginalHostPartDepletionPayload(captured,current,key,before,after,generation,proof))
+   return false;
+  Receipt receipt{key,before,after,captured.boundaries,now};
+  // A later observation for this part replaces the prior one, never
+  // creating two spendable receipts for the same local transition.
+  for(auto& entry:receipts_)if(entry.at&&entry.key==key&&entry.before.partIndex==before.partIndex){
+   entry=receipt;return true;
+  }
+  receipts_[next_]=receipt;next_=(next_+1u)%receipts_.size();return true;
+ }
+ bool Consume(const OriginalGuestLaunchMatchKey& scope,uint32_t world,
+     const OriginalBoundarySnapshot& boundaries,uint64_t generation,uint64_t now,
+     const OriginalHostObjectEvent& event,const OriginalUnitPropKey& key,
+     const OriginalUnitPropPartSample& live)noexcept{
+  if(!Observe(scope,world,now))return false;
+  OriginalUnitPropKey expected{};
+  if(!generation||live.prop.generation!=generation||
+     !MatchOriginalHostPartDepletion(event,scope,expected)||expected!=key)return false;
+  for(auto& entry:receipts_){
+   if(!entry.at||entry.key!=key||entry.before.partIndex!=event.partIndex)continue;
+   if(now<entry.at||now-entry.at>kReceiptMs||
+      OriginalObservedBoundaryFaults(entry.boundaries,boundaries)||
+      !OriginalPartDepletionPreStateMatches(event,entry.before)||
+      entry.after!=live||!IsOriginalPartDepletion(entry.before,live))return false;
+   entry={};return true; // one ordered event, no second original writer
+  }
+  return false;
+ }
+};
+
+enum class OriginalObjectApplyResult:uint8_t { Empty, WaitingForIdentity, Applied, Quarantined, Rejected, AlreadyConverged };
 class OriginalGuestHostObjectInbox final {
  static constexpr size_t kCapacity=64u;
  std::array<OriginalHostObjectEvent,kCapacity> queue_{};
@@ -82,6 +148,18 @@ class OriginalGuestHostObjectInbox final {
     if(!io.SampleOriginalPart(key,event.partIndex,before))
      return OriginalObjectApplyResult::WaitingForIdentity;
     if(!OriginalPartDepletionPreStateMatches(event,before)){
+     // Optional native evidence path: acknowledge only an already observed
+     // exact natural transition, not an arbitrary zero/dead local endpoint.
+     // Recheck authority and current endpoint before spending the receipt.
+     if constexpr(requires {io.ConfirmNaturallyDepletedPart(matched,event,key,before);}){
+      if(!before.healthBits&&before.definition==UINT32_MAX){
+       if(io.OriginalScene()!=nativeScene||!io.CurrentOriginalPartEvent(matched,event))
+        return OriginalObjectApplyResult::Rejected;
+       if(io.SampleOriginalPart(key,event.partIndex,rechecked)&&rechecked==before&&
+          io.ConfirmNaturallyDepletedPart(matched,event,key,rechecked))
+        return OriginalObjectApplyResult::AlreadyConverged;
+      }
+     }
      poisoned_=true;return OriginalObjectApplyResult::Quarantined;
     }
     if(io.OriginalScene()!=nativeScene||!io.CurrentOriginalPartEvent(matched,event))
@@ -243,7 +321,8 @@ class OriginalGuestHostObjectInbox final {
    try{
     if(event.kind==OriginalHostObjectEvent::PartDepleted){
      const auto result=ApplyPart(io,event,matched,nativeScene);
-     if(result==OriginalObjectApplyResult::Applied)PopHead();
+     if(result==OriginalObjectApplyResult::Applied||
+        result==OriginalObjectApplyResult::AlreadyConverged)PopHead();
      return result;
     }
    if(io.OriginalScene()!=nativeScene)return OriginalObjectApplyResult::Rejected;

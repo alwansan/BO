@@ -1,3 +1,13 @@
+## Chat Work69 — تطابق تدمير الجزء الطبيعي دون تكرار الكاتب، 2026-12-07
+
+على `7beed41e0d9ecf7c771dc7493b5c13a54503b569` CI 4/4: preflight47769344399/job146461815718 أكد ORIGINAL_HOST_NPC_FINAL_VALUES_PASS وحارسي MEMBERSHIP/SCENE وHIT_REFRESH؛ parallel47769344556 وAndroid source47769344314 وUDP47769344505 ناجحة. لا إعادة يدوية.
+
+فجوة وظيفية في تفاعل الأجزاء: عندما يسبق تدمير محلي طبيعي حدث المضيف، prestate mismatch يعزل FIFO حتى لو النتيجة الفعلية مطابقة. لا نقبل zero/invalid endpoint وحده. داخل BO_COOP_ENABLE_GUEST_PART_APPLY القائم (يبقى 0 افتراضياً)، يثبت ObserveOriginalPropDamageBefore نفس guest signed match قبل original callback ويعيد فحصه وعينة prestate بعد تجهيز JNI؛ After يسجل transition مثبتاً بنفس authored key وhandle/part/generation وidle boundary/source. مخزن محلي thread-local سعة64 وعمر3s (قرار محافظ، ليس TTL شبكياً)، استبدال receipt لنفس part، مسح عند rollback/scope/loss post-frame. عند حدث مطابق بعد التحقق Java/native authority ثم إعادة sample، Consume يطابق كامل prestate الموثق والendpoint الحي والـscope/generation/boundary؛ receipt أحادية الاستعمال وAlreadyConverged يستهلك رأس FIFO فقط دون CallGuest أو marker تطبيق2150. غياب الدليل أو mismatch يبقى quarantine؛ فقد authority قبل الاستخدام يبقى Rejected بلا استهلاك. لا ادعاء أن الضربة نفسها أو تصادم الباب ثبت أو أن النظام كامل. لا تفعيل opt-in أو توسيع الكاتب/نوع wire/READY/COMMIT أو save/AI.
+
+fixture عبر OriginalAuthorizedPartAdapter: تطابق وحد3s، غياب receipt، token/health/generation/boundary/rollback/expiry/recheck/authority، one-shot وreset؛ ORIGINAL_GUEST_PART_NATURAL_CONVERGENCE_PASS متوقعة. لم يشغّل محلياً ولا قياس محرك حي، لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — إعادة فحص قيم NPC الفعلية قبل نشرها، 2026-12-07
 
 على `d7e7eedbabdf89bd447668b6a31d3bea9856f4d1` CI 4/4: preflight47767792650/job146456893979 أكد GUEST_HUMAN_REVOKED_CLOCK_WATERMARK_PASS؛ parallel47767792758/job146456894221 أكد GUEST_NPC_REVOKED_CLOCK_WATERMARK_PASS وORIGINAL_NPC_APPLY_PINNED_FRAME_PASS؛ Android source47767792632 وUDP47767792804 ناجحة. لا إعادة يدوية.

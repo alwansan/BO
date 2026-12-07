@@ -27,6 +27,13 @@ public:
                          OriginalUnitPropPartSample& sample){
   return native_.SampleOriginalPart(key,index,sample);
  }
+ bool ConfirmNaturallyDepletedPart(const OriginalGuestLaunchMatchKey& match,
+     const OriginalHostObjectEvent& event,const OriginalUnitPropKey& key,
+     const OriginalUnitPropPartSample& live){
+  if constexpr(requires {native_.ConfirmNaturallyDepletedPart(match,event,key,live);})
+   return native_.ConfirmNaturallyDepletedPart(match,event,key,live);
+  return false;
+ }
  bool DepleteOriginalPart(const OriginalUnitPropKey& key,
                           const OriginalUnitPropPartSample& before){
   return native_.DepleteOriginalPart(key,before);

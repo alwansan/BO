@@ -191,12 +191,34 @@ inline void FlushOriginalNpcHit(const OriginalFrameSceneScope& postScope) noexce
  }
 }
 
+// The numeric world/episode alone is not the complete local launch.
+// This predicate is read-only and used on both sides of JNI authority.
+inline bool OriginalGuestPartLocalScopeCurrent(uint32_t world,
+    const OriginalGuestLaunchMatchKey& match,uint64_t now)noexcept{
+ OriginalGuestLaunchMatchKey live{};
+ ModHumanOriginalScene scene{};
+ return ValidOriginalGuestCanonicalScope(match)&&
+    GuestOriginalLaunchMatch().ReadMatchedKey(live,world)&&
+    SameOriginalGuestCanonicalScope(match,live)&&
+    OriginalModHumanScenes().Read(now,scene)&&scene.world==world&&
+    scene.episode==match.originalEpisode&&scene.level==match.level&&
+    scene.stage==match.stage&&OriginalModHumanSceneCurrent(scene,now);
+}
+
+#if BO_COOP_ENABLE_GUEST_PART_APPLY
+inline OriginalGuestLocalPartReceipts& LocalGuestPartReceipts()noexcept{
+ static thread_local OriginalGuestLocalPartReceipts receipts;
+ return receipts;
+}
+#endif
+
 struct OriginalPropDamageObservation {
  uint32_t world=0;
  OriginalUnitPropKey key{};
  OriginalUnitPropPartSample before{};
  OriginalHostPropSourceScope source{};
  std::array<jint,9> ticket{};
+ OriginalGuestLaunchMatchKey guestMatch{};
 };
 
 // SDL obtains a temporary activity reference; the common JNI adapter copies
@@ -297,6 +319,16 @@ inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(
     OriginalUnitPublications().Generation()==generation&&
     !OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot()))
   source={scene.episode,scene.world,scene.level,scene.stage,boundaries};
+ OriginalGuestLaunchMatchKey guestMatch{};
+#if BO_COOP_ENABLE_GUEST_PART_APPLY
+ if(source.episode&&GuestOriginalLaunchMatch().ReadMatchedKey(guestMatch,world)&&
+    guestMatch.originalEpisode==source.episode&&guestMatch.level==source.level&&
+    guestMatch.stage==source.stage&&
+    OriginalGuestPartLocalScopeCurrent(world,guestMatch,SDL_GetTicks())){
+  // Captured before the original call; do not reconstruct a guest ticket
+  // from its endpoint or from a later host event.
+ }else guestMatch={};
+#endif
  std::array<jint,9> ticket{};
  if(source.episode&&CaptureOriginalHostPropTicket(source,ticket)){
    OriginalUnitPropPartSample rechecked{};
@@ -307,7 +339,19 @@ inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(
       OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot()))
      ticket={};
  }else ticket={};
- return {world,key,before,source,ticket};
+#if BO_COOP_ENABLE_GUEST_PART_APPLY
+ if(ValidOriginalGuestCanonicalScope(guestMatch)){
+  OriginalUnitPropPartSample rechecked{};
+  if(!OriginalGuestPartLocalScopeCurrent(world,guestMatch,SDL_GetTicks())||
+     OriginalUnitPublications().Generation()!=generation||
+     !SampleOriginalPropPartOnFrameThread(world,key,static_cast<uint8_t>(part),rechecked)||
+     rechecked!=before||OriginalUnitPublications().Generation()!=generation||
+     !OriginalGuestPartLocalScopeCurrent(world,guestMatch,SDL_GetTicks())||
+     OriginalObservedBoundaryFaults(source.boundaries,ObserveOriginalBoundarySnapshot()))
+   guestMatch={};
+ }
+#endif
+ return {world,key,before,source,ticket,guestMatch};
 }
 
 inline void ObserveOriginalPropDamageAfter(const OriginalPropDamageObservation& observed) noexcept {
@@ -315,6 +359,16 @@ inline void ObserveOriginalPropDamageAfter(const OriginalPropDamageObservation& 
  OriginalUnitPropPartSample after;
  if(!SampleOriginalPropPartOnFrameThread(observed.world,observed.key,
       observed.before.partIndex,after)||!IsOriginalPartDepletion(observed.before,after))return;
+#if BO_COOP_ENABLE_GUEST_PART_APPLY
+ const auto& match=observed.guestMatch;
+ if(ValidOriginalGuestCanonicalScope(match)&&
+    OriginalGuestPartLocalScopeCurrent(observed.world,match,SDL_GetTicks())){
+  const OriginalHostPropSourceScope current{match.originalEpisode,observed.world,
+       match.level,match.stage,ObserveOriginalBoundarySnapshot()};
+  LocalGuestPartReceipts().Record(match,observed.source,current,observed.key,
+      observed.before,after,OriginalUnitPublications().Generation(),SDL_GetTicks());
+ }
+#endif
  OfferOriginalPropDepletionToHostRoom(observed,after);
  static bool firstDepletion=false;
  if(!firstDepletion){
@@ -472,20 +526,6 @@ inline void ApplyOriginalGuestObjectiveTransition(
   if(diagnostic)SendSafeWorldCodeToAndroid(diagnostic);
 }
 
-// The numeric world/episode alone is not the complete local launch.
-// This predicate is read-only and used on both sides of JNI authority.
-inline bool OriginalGuestPartLocalScopeCurrent(uint32_t world,
-    const OriginalGuestLaunchMatchKey& match,uint64_t now)noexcept{
- OriginalGuestLaunchMatchKey live{};
- ModHumanOriginalScene scene{};
- return ValidOriginalGuestCanonicalScope(match)&&
-    GuestOriginalLaunchMatch().ReadMatchedKey(live,world)&&
-    SameOriginalGuestCanonicalScope(match,live)&&
-    OriginalModHumanScenes().Read(now,scene)&&scene.world==world&&
-    scene.episode==match.originalEpisode&&scene.level==match.level&&
-    scene.stage==match.stage&&OriginalModHumanSceneCurrent(scene,now);
-}
-
 inline void ObserveOriginalGuestPendingPart(uint32_t world,const OriginalGuestLaunchMatchKey& match,
                                              uint64_t now)noexcept{
  OriginalHostObjectEvent event;
@@ -547,6 +587,16 @@ inline void ApplyOriginalGuestPartOnFrame(X86Context& ctx,uint32_t world,
                           OriginalUnitPropPartSample& sample)const{
    return SampleOriginalPropPartOnFrameThread(world,key,index,sample);
   }
+  bool ConfirmNaturallyDepletedPart(const OriginalGuestLaunchMatchKey& match,
+      const OriginalHostObjectEvent& event,const OriginalUnitPropKey& key,
+      const OriginalUnitPropPartSample& live)const{
+   // No writer and no JNI inside receipt validation. The adapter already
+   // rechecked Java authority before the independently sampled endpoint.
+   const auto now=static_cast<uint64_t>(SDL_GetTicks());
+   if(!OriginalGuestPartLocalScopeCurrent(world,match,now))return false;
+   return LocalGuestPartReceipts().Consume(match,world,ObserveOriginalBoundarySnapshot(),
+       OriginalUnitPublications().Generation(),now,event,key,live);
+  }
   bool DepleteOriginalPart(const OriginalUnitPropKey& key,const OriginalUnitPropPartSample& before){
    return OriginalUnitPublications().TryWithGeneration(before.prop.generation,[&]{
     OriginalUnitPropPartSample current,after;
@@ -603,6 +653,9 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(npcAt,4u)){
    OriginalLocalFrameGapTrace().Post({});
    FlushOriginalNpcHit({});
+#if BO_COOP_ENABLE_GUEST_PART_APPLY
+   LocalGuestPartReceipts().Reset();
+#endif
    gate.Reset();applicationScene.Reset();guestBarrier.Reset();return;
  }
  OriginalPostFrameSample s{};
@@ -614,6 +667,9 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
     !OriginalGuestSpanCommitted(s.npcPool,0x8540u)){
    OriginalLocalFrameGapTrace().Post({});
    FlushOriginalNpcHit({});
+#if BO_COOP_ENABLE_GUEST_PART_APPLY
+   LocalGuestPartReceipts().Reset();
+#endif
    gate.Reset();applicationScene.Reset();guestBarrier.Reset();return;
  }
  s.corePhase=kernel::R32(s.world+0x5AE0u);
@@ -663,6 +719,11 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
    guestBarrier.Observe(signedMatch,nativeScene,players,npcs,now);
    if(guestBarrier.MatchesForApplication(signedMatch,nativeScene,players,npcs,now))
       ApplyOriginalGuestObjectiveTransition(ctx,s.world,signedMatch,guestBarrier);
- }else guestBarrier.Reset();
+ }else{
+#if BO_COOP_ENABLE_GUEST_PART_APPLY
+   LocalGuestPartReceipts().Reset();
+#endif
+   guestBarrier.Reset();
+ }
 }
 } // namespace blackcoop
