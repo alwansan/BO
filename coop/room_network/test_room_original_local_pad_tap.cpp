@@ -112,6 +112,63 @@ int main(){
     assert(!publishReports.Observe(tap,true,7,100,2,0,1256).connected);
     assert(!publishReports.Observe(tap,true,7,100,2,0,1259).connected);
     std::cout<<"ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS expiry, release and newer complete sample during preparation, rollback neutral; synthetic only\n";
+    // Same world, local episode, level and stage can still have a
+    // different authenticated scope. Every signed field participates in
+    // the report floor; same ticket keeps the normal sample semantics.
+    {
+        OriginalGuestScopedPadReportGate scopedReports;
+        OriginalGuestLaunchMatchKey key{7,8,9,1,2,2,0,2,15};
+        uint64_t at=2000;
+        auto observe=[&](const OriginalGuestLaunchMatchKey& k,uint32_t world=100){
+            return scopedReports.Observe(tap,true,k,world,at);
+        };
+        auto hold=[&]{
+            tap.Capture({true,true,16000,-22000,255,255,12000,-10000},++at);
+        };
+        hold();++at;assert(!observe(key).connected);
+        hold();++at;assert(observe(key).connected);
+        for(unsigned change=0;change<9;++change){
+            auto next=key;
+            switch(change){
+                case 0:++next.sceneEpoch;break;
+                case 1:++next.rosterRevision;break;
+                case 2:++next.tokenHi;break;
+                case 3:++next.tokenLo;break;
+                case 4:next.selfSlot=3;break;
+                case 5:next.participants=7;break;
+                case 6:++next.originalEpisode;break;
+                case 7:++next.level;break;
+                case 8:++next.stage;break;
+            }
+            ++at;auto rejected=observe(next);
+            assert(!rejected.connected&&!rejected.lx&&!rejected.ly&&!rejected.rx&&
+                   !rejected.ry&&!rejected.a&&!rejected.rightTrigger);
+            // A later serial captured at the same timestamp still
+            // predates the strictly post-qualification time floor.
+            tap.Capture({true,true,16000,-22000,255,255,12000,-10000},at);
+            ++at;assert(!observe(next).connected);
+            hold();++at;auto accepted=observe(next);
+            assert(accepted.connected&&accepted.lx==16000&&accepted.ly==-22000&&
+                   accepted.rx==12000&&accepted.ry==-10000&&accepted.a==255&&
+                   accepted.rightTrigger==255);
+            key=next;
+        }
+        ++at;assert(!observe(key,104).connected);
+        hold();++at;assert(observe(key,104).connected);
+        scopedReports.Reset(); // unavailable bridge
+        ++at;assert(!observe(key,104).connected);
+        hold();++at;assert(observe(key,104).connected);
+        auto invalid=key;invalid.tokenHi=invalid.tokenLo=0;
+        ++at;assert(!observe(invalid,104).connected);
+        ++at;assert(!observe(key,104).connected);
+        hold();++at;assert(observe(key,104).connected);
+        ++at;assert(!scopedReports.Observe(tap,false,key,104,at).connected);
+        ++at;assert(!observe(key,104).connected);
+        hold();++at;assert(observe(key,104).connected);
+        tap.Capture({false,false,0,0,0,0},++at);
+        ++at;assert(!observe(key,104).connected);
+    }
+    std::cout<<"ORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS all nine native launch fields and world, strictly later complete reports, bridge loss and release; synthetic only\n";
     std::cout<<"ORIGINAL_SCENE_PAD_INTENT_PASS: post-qualification original report only, independent fire/jump intent, expiry/release/new scene/rollback neutral\n";
     std::cout<<"ORIGINAL_TOUCH_MERGED_PAD_TAP_PASS: sampled once after touch::Apply, stale/release goes neutral, no second pad Poll and no game memory writes\n";
 }

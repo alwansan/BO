@@ -84,6 +84,7 @@ inline void ObserveOriginalHostInputTick(uint32_t originalPlayer)noexcept{
     const auto clearReads=[]()noexcept{
         OriginalHostHumanInputs().ClearCommands();
         OriginalGuestHostWorld().InvalidateValues();
+        OriginalGuestPadReports().Reset();
     };
     JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
     if(!env){clearReads();return;}

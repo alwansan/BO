@@ -1,3 +1,13 @@
+## Chat Work69 — عزل تقرير تحكم الضيف بالتذكرة الموقعة، 2026-12-07
+
+على `d7a09d1067e9159fdfe6e7d6ef301fe86baf848e` CI 4/4: preflight47765242550/job146448788132 أكد ORIGINAL_LOCAL_NPC_DEFEAT_REFRESH_SOURCE_PASS وORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS وORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS؛ parallel47765242656 وAndroid source47765242762 وUDP47765242669 ناجحة. لا إعادة يدوية.
+
+فجوة تحكم الضيف: floor السابق مربوط بـepisode/world/level/stage فقط، رغم أن مستدعي OfferOriginalGuestController يملك signed key كاملاً. نضيف gate ضيف مستقل يستعمل كل حقول OriginalGuestLaunchMatchKey مع scene floor نفسه؛ عند تبديل أي حقل أو فقد bridge (env/activity/class/method/exception) يمسح التأهل، ولا يقبل تقريرًا سبق أو ساوى وقت التأهل حتى لو أحدث serial. reset خاص بالضيف على game thread؛ host local intent وraw pad tap و250ms و40Hz وJNI signature وwire/READY/COMMIT أو actor/AI/save ثابتة. لا ادعاء حدوث تذكرة بديلة فعليًا بنفس المشهد أو ذرية بعد آخر قراءة؛ هذه حماية من الاقتراض لا تطبيق مدخلات في المحرك.
+
+fixture يغيّر حقول المفتاح التسعة والعالم، يتحقق من كامل المحاور/الأزرار، same-millisecond floor وserial، reset عند فقد JNI والتأهل والتذكرة غير صالحة والإفلات. ORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS متوقعة؛ staging يثبت اتصال gate بالمستدعي الفعلي وفشل bridge. لم يُشغّل محلياً. لا خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تحديث الأهداف بعد هزيمة NPC أصلية، 2026-12-07
 
 على `ed9da802a09a67086d6b72fd38ef133144f190d3` CI 4/4: preflight47763995118/job146444832461 أكد ORIGINAL_HOST_NPC_HIT_REFRESH_PASS وORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS وORIGINAL_LOCAL_NPC_HIT_SOURCE_PASS؛ parallel47763995099 وAndroid source47763995167 وUDP47763995096 ناجحة. لا إعادة يدوية.

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <mutex>
 #include "room_original_guest_pad_contract.hpp"
+#include "room_original_guest_launch_match_contract.hpp"
 namespace blackcoop {
 struct OriginalLocalPadFrame {
     bool connected=false;
@@ -75,6 +76,31 @@ public:
         return tap.ReadAfter(nowMs,floor_,serialFloor_);
     }
 };
+// Guest publication needs the exact signed launch in addition to the
+// local scene. A cached report from a previously qualified ticket must
+// not acquire a new transport sequence in a replacement ticket.
+// Host's local-only visual intent keeps its separate existing gate.
+class OriginalGuestScopedPadReportGate final {
+    OriginalGuestLaunchMatchKey key_{};
+    OriginalScenePadReportGate reports_;
+public:
+    void Reset()noexcept{key_={};reports_={};}
+    OriginalLocalPadFrame Observe(const OriginalLocalPadTap& tap,bool qualified,
+            const OriginalGuestLaunchMatchKey& key,uint32_t world,uint64_t nowMs)noexcept{
+        if(!qualified||!ValidOriginalGuestCanonicalScope(key)||!world||!nowMs){
+            Reset();return {};
+        }
+        if(!SameOriginalGuestCanonicalScope(key_,key)){
+            Reset();key_=key;
+        }
+        return reports_.Observe(tap,true,key.originalEpisode,world,
+                                key.level,key.stage,nowMs);
+    }
+};
+inline OriginalGuestScopedPadReportGate& OriginalGuestPadReports()noexcept{
+    static thread_local OriginalGuestScopedPadReportGate reports;
+    return reports;
+}
 class OriginalScenePadIntent final {
     OriginalScenePadReportGate reports_;
 public:

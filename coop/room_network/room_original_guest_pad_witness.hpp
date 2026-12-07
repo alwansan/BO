@@ -37,24 +37,23 @@ inline bool ReadOriginalGuestPadScope(uint32_t player,uint64_t now,
 }
 inline void OfferOriginalGuestController(JNIEnv* env,jobject activity,
                                          jclass cls,uint32_t originalPlayer)noexcept{
-    if(!env||!activity||!cls)return;
+    auto& reports=OriginalGuestPadReports();
+    if(!env||!activity||!cls){reports.Reset();return;}
     // SOURCE capture is made in native/input.cpp only once, AFTER touch::Apply
     // but BEFORE the ORIGINAL upstream app::kGame.pad callback. No second
     // Poll is allowed here: the original game controls must remain intact.
-    static thread_local OriginalScenePadReportGate reports;
     const auto now=static_cast<uint64_t>(SDL_GetTicks());
     ModHumanOriginalScene scene{};
     OriginalGuestLaunchMatchKey scope{};
     const bool qualified=ReadOriginalGuestPadScope(originalPlayer,now,scene,scope);
     // Establish the qualification floor before any JNI preparation. Do
     // not retain this first report as the one to publish.
-    (void)reports.Observe(LocalPadTap(),qualified,
-        scene.episode,scene.world,static_cast<int>(scene.level),static_cast<int>(scene.stage),now);
+    (void)reports.Observe(LocalPadTap(),qualified,scope,scene.world,now);
     if(!qualified)return;
     jmethodID method=env->GetMethodID(cls,
         "coopOfferOriginalGuestController","(IIIIIIIIIIIIIIZZ)Z");
-    if(env->ExceptionCheck()){env->ExceptionClear();return;}
-    if(!method)return;
+    if(env->ExceptionCheck()){env->ExceptionClear();reports.Reset();return;}
+    if(!method){reports.Reset();return;}
     // Source-verified ORIGINAL actor forward (the gun uses player+0xF0).
     // A missing/invalid forward retains legacy 0 but logs separately.
     int32_t yaw=0;
@@ -74,7 +73,7 @@ inline void OfferOriginalGuestController(JNIEnv* env,jobject activity,
     OriginalGuestLaunchMatchKey currentScope{};
     if(!ReadOriginalGuestPadScope(originalPlayer,SDL_GetTicks(),currentScene,currentScope)||
        currentScene.world!=scene.world||!SameOriginalGuestCanonicalScope(scope,currentScope)){
-        (void)reports.Observe(LocalPadTap(),false,0,0,-1,-1,0);return;
+        reports.Reset();return;
     }
     // Method lookup and heading/scene checks may have taken time. Use
     // the latest already captured report, at the final native time, so a
@@ -82,11 +81,10 @@ inline void OfferOriginalGuestController(JNIEnv* env,jobject activity,
     // No second input::Poll, new wire field, or engine input callback.
     const auto sendAt=static_cast<uint64_t>(SDL_GetTicks());
     if(!OriginalModHumanSceneCurrent(currentScene,sendAt)){
-        (void)reports.Observe(LocalPadTap(),false,0,0,-1,-1,0);return;
+        reports.Reset();return;
     }
     const OriginalLocalPadFrame report=reports.Observe(LocalPadTap(),true,
-        currentScene.episode,currentScene.world,static_cast<int>(currentScene.level),
-        static_cast<int>(currentScene.stage),sendAt);
+        currentScope,currentScene.world,sendAt);
     const auto command=QuantizeOriginalGuestPad(report.connected,report.lx,
         report.ly,report.a,report.rightTrigger);
     const jboolean accepted=env->CallBooleanMethod(activity,method,
@@ -99,7 +97,7 @@ inline void OfferOriginalGuestController(JNIEnv* env,jobject activity,
         static_cast<jint>(yaw),static_cast<jint>(report.connected?report.rx:0),
         static_cast<jint>(report.connected?report.ry:0),static_cast<jboolean>(command.fire),
         static_cast<jboolean>(command.jump));
-    if(env->ExceptionCheck()){env->ExceptionClear();return;}
+    if(env->ExceptionCheck()){env->ExceptionClear();reports.Reset();return;}
     if(accepted){
         static std::atomic<bool> firstAccepted{false},firstTouch{false};
         bool expected=false;

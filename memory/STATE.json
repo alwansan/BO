@@ -1,4 +1,26 @@
 {
+  "work69ChatGuestPadSignedScope": {
+    "date": "2026-12-07",
+    "base": "d7a09d1067e9159fdfe6e7d6ef301fe86baf848e",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47765242550,
+      "preflightJob": 146448788132,
+      "parallel": 47765242656,
+      "androidSource": 47765242762,
+      "udp": 47765242669,
+      "markers": [
+        "ORIGINAL_LOCAL_NPC_DEFEAT_REFRESH_SOURCE_PASS",
+        "ORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS",
+        "ORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS"
+      ]
+    },
+    "change": "Guest-only pad report qualification keyed by all native signed launch fields and world; reset on observed scope or JNI bridge loss; strictly post-qualification report time and serial with existing 250ms age, final read, no extra Poll. Host local visual intent unchanged. No native actor routing, wire/TTL/READY/COMMIT or save changes; conservative isolation, no measured same-world ticket race.",
+    "test": "ORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS expected: nine fields, world, invalid/unavailable gate, complete axes, strictly later report and release. Existing tests retained. Not run locally.",
+    "next": "Verify ordinary CI and marker, then next independent gameplay gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatObjectiveNpcDefeatRefresh": {
     "date": "2026-12-07",
     "base": "ed9da802a09a67086d6b72fd38ef133144f190d3",
