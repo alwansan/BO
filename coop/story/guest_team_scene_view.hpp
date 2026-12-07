@@ -159,4 +159,84 @@ public:
         previous_.reset();presentation_=nullptr;return true;
     }
 };
+// Full detached table for a presentation consumer. Change masks are
+// optional reconciliation hints against its preceding successful Poll;
+// the complete table is always available, even if a display skips a poll.
+// A slot is only a key for a value row, not a native NPC lifetime or actor.
+struct GuestBattleDisplayTable {
+    bool visible=false,replaceAll=false;
+    blackcoop::OriginalObjectiveStoryScope scope{};
+    blackcoop::OriginalGuestLaunchMatchKey launch{};
+    uint32_t humanTick=0,npcTick=0;
+    uint8_t allyMask=0,allyChangedMask=0;
+    uint32_t npcMask=0,npcChangedMask=0;
+    std::array<blackcoop::OriginalHostAvatar,5> allies{};
+    std::array<blackcoop::OriginalNpcValue,32> npcs{};
+};
+class GuestTeamBattleDisplayConsumer final {
+    const std::thread::id owner_=std::this_thread::get_id();
+    GuestBattleDisplayTable previous_{};
+    const GuestTeamScenePresentation* presentation_=nullptr;
+    uint64_t nativeScene_=0;
+public:
+    bool Poll(GuestTeamScenePresentation& presentation,
+        const blackcoop::OriginalObjectiveStoryScope& scope,
+        const blackcoop::OriginalGuestLaunchMatchKey& launch,uint64_t nativeScene,
+        const blackcoop::OriginalGuestCanonicalSourceBarrier& barrier,
+        const blackcoop::OriginalGuestHostWorldInbox& players,
+        const blackcoop::OriginalGuestHostNpcInbox& npcs,uint64_t now,
+        GuestBattleDisplayTable& out){
+        if(owner_!=std::this_thread::get_id())return false;
+        const auto visible=presentation.ReadVisible(scope,launch,nativeScene,
+            barrier,players,npcs,now);
+        GuestBattleDisplayTable next{};
+        if(!visible){
+            previous_={};presentation_=nullptr;nativeScene_=0;
+            out=next;return true; // clear both tables, not an empty live NPC lane
+        }
+        const auto& battle=visible->battle;
+        next.visible=true;next.scope=visible->progress.objectives.scope;
+        next.launch=battle.launch;next.humanTick=battle.humanTick;
+        next.npcTick=battle.npcTick;
+        if(battle.allyCount>battle.allies.size()||battle.npcCount>battle.npcs.size())
+            return false;
+        for(uint8_t i=0;i<battle.allyCount;++i){
+            const auto& value=battle.allies[i];
+            if(value.id<1||value.id>4||value.id==launch.selfSlot)return false;
+            const uint8_t bit=uint8_t(1u<<(value.id-1));
+            if(next.allyMask&bit)return false;
+            next.allyMask|=bit;next.allies[value.id]=value;
+        }
+        if(next.allyMask!=uint8_t(launch.participants&~(1u<<(launch.selfSlot-1))))
+            return false;
+        for(uint8_t i=0;i<battle.npcCount;++i){
+            const auto& value=battle.npcs[i];
+            if(value.slot>=32)return false;
+            const uint32_t bit=uint32_t(1)<<value.slot;
+            if(next.npcMask&bit)return false;
+            next.npcMask|=bit;next.npcs[value.slot]=value;
+        }
+        next.replaceAll=!previous_.visible||presentation_!=&presentation||
+            nativeScene_!=nativeScene||previous_.scope!=next.scope||
+            !blackcoop::SameOriginalGuestCanonicalScope(previous_.launch,next.launch);
+        if(next.replaceAll){
+            next.allyChangedMask=next.allyMask;next.npcChangedMask=next.npcMask;
+        }else{
+            // Compare absolute row values, including disappearance into a
+            // zero/default row. A new tick alone is not a row change.
+            for(uint8_t id=1;id<=4;++id)
+                if(next.allies[id]!=previous_.allies[id])
+                    next.allyChangedMask|=uint8_t(1u<<(id-1));
+            for(uint8_t slot=0;slot<32;++slot)
+                if(next.npcs[slot]!=previous_.npcs[slot])
+                    next.npcChangedMask|=uint32_t(1)<<slot;
+        }
+        previous_=next;presentation_=&presentation;nativeScene_=nativeScene;
+        out=next;return true;
+    }
+    bool ForgetDisplay()noexcept{
+        if(owner_!=std::this_thread::get_id())return false;
+        previous_={};presentation_=nullptr;nativeScene_=0;return true;
+    }
+};
 } // namespace bo_story

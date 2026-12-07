@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryGuestBattleDisplayConsumer": {
+    "date": "2026-12-08",
+    "base": "97d3c4ce7bc6779f8a7c8b5b06c9593f70dffb6b",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "bridge": 47928484860,
+      "story": 47928484749,
+      "storyJob": 147010150426,
+      "udp": 47928484751,
+      "marker": "ORIGINAL_PUPPET_DISPLAY_WINDOW_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Add owner-thread staged GuestTeamBattleDisplayConsumer over unified scene presentation. Full owned human-by-ID and NPC-by-slot tables with independent source ticks, presence/change masks and explicit hidden/replace state. Change masks are optional hints only; full absolute table always available. Distinguish empty live NPC lane from hidden source; no inference of actor lifetime from NPC slot. Existing guards unchanged, no real HUD/render/gameplay integration.",
+    "test": "ORIGINAL_GUEST_BATTLE_DISPLAY_CONSUMER_PASS expected: 2–4 players all guest perspectives, objective-only no battle change, human-only movement, NPC-only health and removal, slot 31 mask, valid empty NPC lane, slot value return, display recreation, hide and full recovery, new stage. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input development."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryPuppetDisplayWindow": {
     "date": "2026-12-08",
     "base": "59b5942e4db599fcfcde588d58929c3df202bb09",

@@ -728,7 +728,135 @@ static void OrdinaryGuestObjectiveDisplayConsumer(){
     }
     std::cout<<"ORIGINAL_GUEST_OBJECTIVE_DISPLAY_CONSUMER_PASS ordered row patches, objective-only progress, layout replacement, hide and full recovery, visible empty next stage; staged only\n";
 }
+// Independent human and NPC publication cadence, a full slot table and
+// detached row-change hints. No actor identity or draw callback is inferred.
+static void OrdinaryGuestBattleDisplayConsumer(){
+    using namespace blackcoop;
+    constexpr OriginalObjectiveDescriptorId descriptor{5,4,3,2,1,9,8,7};
+    constexpr std::array<OriginalObjectiveDescriptorId,1> ids{descriptor};
+    constexpr uint32_t low=uint32_t(1)<<3,high=uint32_t(1)<<31;
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=2;self<=count;++self){
+            OriginalGuestHostWorldInbox humans;
+            OriginalGuestHostNpcInbox npcs;
+            OriginalGuestCanonicalSourceBarrier barrier;
+            GuestTeamScenePresentation presentation;
+            GuestTeamBattleDisplayConsumer consumer;
+            OriginalObjectiveStoryScope scope{};
+            scope.session[0]=81;scope.token=85;scope.rosterRevision=13;
+            scope.sceneEpoch=801;scope.stage=1;scope.participants=(1u<<count)-1;
+            OriginalGuestLaunchMatchKey key{};
+            key.originalEpisode=120+self;key.sceneEpoch=801;key.rosterRevision=13;
+            key.tokenLo=85;key.stage=1;key.selfSlot=self;
+            key.participants=uint8_t(scope.participants);
+            const uint8_t others=uint8_t(key.participants&~(1u<<(self-1)));
+            uint64_t now=1000,scene=0x500000u+uint64_t(self)*0x10000u;
+            auto publishHumans=[&](uint32_t tick,int32_t hostShift){
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=self;rows[3]=count;
+                size_t at=4;
+                for(uint8_t id=1;id<=count;++id){
+                    const int32_t row[]={id,100*id+(id==1?hostShift:0),
+                        20*id,-30*id,1000*id,0};
+                    for(auto value:row)rows[at++]=value;
+                }
+                assert(humans.IngestScoped(key,rows.data(),at,now));
+            };
+            auto publishNpcs=[&](uint32_t tick,uint32_t mask,int32_t health){
+                std::array<int32_t,15> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                size_t at=3;int32_t n=0;
+                if(mask&low){
+                    const int32_t row[]={3,100,200,300,health,health?0:1};
+                    for(auto value:row)rows[at++]=value;
+                    ++n;
+                }
+                if(mask&high){
+                    const int32_t row[]={31,400,500,600,900,0};
+                    for(auto value:row)rows[at++]=value;
+                    ++n;
+                }
+                rows[2]=n;
+                assert(npcs.IngestScoped(key,rows.data(),at,now));
+            };
+            uint32_t counter=1;
+            OriginalObjectiveStorySnapshot snapshot{};
+            auto refresh=[&]{
+                const std::array<OriginalObjectiveValue,1> values{{{descriptor,counter,1}}};
+                assert(CaptureOriginalObjectiveStorySnapshot(scope,values,snapshot));
+                return presentation.Refresh(snapshot,scope,ids,key,scene,barrier,
+                    humans,npcs,[&]{return now;});
+            };
+            GuestBattleDisplayTable table{};
+            auto poll=[&](bool shown,bool replaceAll,uint8_t changedHumans,
+                           uint32_t changedNpcs,uint32_t npcMask){
+                assert(consumer.Poll(presentation,scope,key,scene,barrier,humans,
+                    npcs,now,table));
+                assert(table.visible==shown&&table.replaceAll==replaceAll&&
+                    table.allyChangedMask==changedHumans&&table.npcChangedMask==changedNpcs&&
+                    table.npcMask==npcMask);
+                if(!shown){assert(!table.allyMask&&!table.humanTick&&!table.npcTick);return;}
+                assert(table.scope==scope&&SameOriginalGuestCanonicalScope(table.launch,key)&&
+                    table.humanTick==humans.Tick()&&table.npcTick==npcs.Tick()&&
+                    table.allyMask==others&&!table.allies[self].id&&!table.allies[0].id);
+                for(uint8_t id=1;id<=4;++id)
+                    assert(table.allies[id].id==((others&(1u<<(id-1)))?id:0));
+                for(uint8_t slot=0;slot<32;++slot)
+                    assert(table.npcs[slot].slot==((npcMask&(uint32_t(1)<<slot))?slot:255u));
+            };
+            poll(false,false,0,0,0);
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=30;publishHumans(tick,0);
+                if(tick==1)publishNpcs(11,low|high,700);
+                assert(barrier.Observe(key,scene,humans,npcs,now)==(tick==3));
+                assert(refresh()==(tick==3));
+            }
+            poll(true,true,others,low|high,low|high);
+            const auto retained=table;
+            poll(true,false,0,0,low|high);
+            ++counter;++now;assert(refresh());poll(true,false,0,0,low|high);
+            now+=20;publishHumans(4,50);
+            assert(barrier.Observe(key,scene,humans,npcs,now));
+            assert(refresh());poll(true,false,1,0,low|high);
+            assert(table.allies[1].x==150&&table.npcTick==11);
+            now+=20;publishNpcs(12,low|high,0);
+            assert(barrier.Observe(key,scene,humans,npcs,now));
+            assert(refresh());poll(true,false,0,low,low|high);
+            assert(table.npcs[3].flags==1&&!table.npcs[3].healthCenti&&table.humanTick==4);
+            now+=20;publishNpcs(13,high,0);
+            assert(barrier.Observe(key,scene,humans,npcs,now));
+            assert(refresh());poll(true,false,0,low,high);
+            now+=20;publishNpcs(14,0,0);
+            assert(barrier.Observe(key,scene,humans,npcs,now));
+            assert(refresh());poll(true,false,0,high,0);
+            // A slot may later contain another value; no prior identity is
+            // carried through its absence. Full table survives skipped polls.
+            now+=20;publishNpcs(15,low,900);
+            assert(barrier.Observe(key,scene,humans,npcs,now));
+            assert(refresh());poll(true,false,0,low,low);
+            assert(table.npcs[3].healthCenti==900&&retained.npcs[3].healthCenti==700);
+            assert(consumer.ForgetDisplay());poll(true,true,others,low,low);
+            now+=30;publishHumans(5,75);
+            assert(barrier.Observe(key,scene,humans,npcs,now));
+            poll(false,false,0,0,0);
+            assert(refresh());poll(true,true,others,low,low);
+            barrier.Reset();++scope.token;++scope.sceneEpoch;++scope.stage;
+            ++key.tokenLo;++key.sceneEpoch;++key.stage;++key.originalEpisode;
+            scene+=0x1000;poll(false,false,0,0,0);
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=30;publishHumans(tick,0);publishNpcs(tick,0,0);
+                assert(barrier.Observe(key,scene,humans,npcs,now)==(tick==3));
+                assert(refresh()==(tick==3));
+            }
+            poll(true,true,others,0,0);
+            assert(table.allies[1].x==100&&table.npcTick==3);
+        }
+    }
+    std::cout<<"ORIGINAL_GUEST_BATTLE_DISPLAY_CONSUMER_PASS separate human and NPC row changes, complete slot removal and return, owned full table, hide and stage replacement; staged only\n";
+}
 int main(){
+    OrdinaryGuestBattleDisplayConsumer();
     OrdinaryGuestObjectiveDisplayConsumer();
     OrdinaryGuestScenePresentationLifecycle();
     OrdinaryGuestTeamSceneView();
