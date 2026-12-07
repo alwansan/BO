@@ -21,6 +21,10 @@ unsigned changeAtPlanPoll = 0;
 void (*changePlanOrMenu)() = nullptr;
 void (*changeOnPreparedRead)() = nullptr;
 int activity, cls, planMethod, preparedMethod, eventMethod, array;
+int bodyMethod,bodyArray;
+std::array<int32_t,11> bodies{17,2,1,2,1,1,100,200,300,0,0};
+void (*changeOnBodyRead)()=nullptr;
+bool bodyTombstone=false;
 int refs = 0, localFrameBase = -1;
 // Only the input-bridge-failure role changes these synthetic JNI results.
 unsigned inputBridgeFault=0,activityGets=0,classGets=0;
@@ -64,6 +68,10 @@ struct JNIEnv {
             assert(std::string_view(signature) == "()[I");
             return &fixture::preparedMethod;
         }
+        if (std::string_view(name) == "coopPollAllOtherHumanBodiesFromGameThread") {
+            assert(std::string_view(signature)=="()[I");
+            return &fixture::bodyMethod;
+        }
         if (std::string_view(name) == "coopRetireOriginalSceneUnload") {
             assert(std::string_view(signature) == "(III)V");
             return &fixture::unloadMethod;
@@ -74,6 +82,12 @@ struct JNIEnv {
     }
     jobject CallObjectMethod(jobject obj, jmethodID method) {
         assert(obj == &fixture::activity);
+        if(method==&fixture::bodyMethod){
+            if(auto change=fixture::changeOnBodyRead){
+                fixture::changeOnBodyRead=nullptr;change();
+            }
+            ++fixture::refs;return &fixture::bodyArray;
+        }
         assert(method == &fixture::planMethod || method == &fixture::preparedMethod);
         if (method == &fixture::planMethod) {
             ++fixture::polls;
@@ -109,10 +123,16 @@ struct JNIEnv {
         return nullptr;
     }
     jsize GetArrayLength(jintArray arr) {
+        if(arr==&fixture::bodyArray)return fixture::bodyTombstone?5:11;
         assert(arr == &fixture::array);
         return 8;
     }
     void GetIntArrayRegion(jintArray arr, jsize start, jsize count, jint* out) {
+        if(arr==&fixture::bodyArray){
+            assert(start==0&&count==(fixture::bodyTombstone?5:11));
+            for(jsize i=0;i<count;++i)out[i]=fixture::bodyTombstone?0:fixture::bodies[size_t(i)];
+            return;
+        }
         assert(arr == &fixture::array && start == 0 && count == 8);
         std::memcpy(out, fixture::plan.data(), sizeof(fixture::plan));
     }
@@ -123,7 +143,8 @@ struct JNIEnv {
     bool ExceptionCheck() const { return fixture::exceptionPending; }
     void ExceptionClear() { fixture::exceptionPending=false; }
     void DeleteLocalRef(jobject obj) {
-        assert(obj == &fixture::activity || obj == &fixture::cls || obj == &fixture::array);
+        assert(obj == &fixture::activity || obj == &fixture::cls || obj == &fixture::array ||
+               obj==&fixture::bodyArray);
         assert(fixture::refs > 0);
         --fixture::refs;
     }
@@ -264,6 +285,49 @@ static void CheckEyeValueBridgeFailure(){
     }
     std::cout<<"ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS seven acquisition failures revoke NPC and other-human values, success retains values, balanced refs; SYNTHETIC ONLY\n";
     std::cout<<"ORIGINAL_GUEST_NPC_BRIDGE_WATERMARK_PASS no same-tick revival across acquisition faults; synthetic only\n";
+}
+
+static void CheckOtherHumanReadClock(){
+    using namespace blackcoop;
+    const auto unchanged=fixture::memory;
+    auto& bodies=AllOtherHumanBodies();
+    OriginalOtherHumanBody out{};
+    const auto poll=[&]{
+        JNIEnv* env=nullptr;jobject activity=nullptr;jclass cls=nullptr;
+        assert(AcquireOriginalEyeValueBridge(env,activity,cls));
+        PollOriginalOtherHumanBodySource(env,activity,cls,true);
+        env->DeleteLocalRef(cls);env->DeleteLocalRef(activity);
+        assert(!fixture::changeOnBodyRead&&fixture::refs==0&&fixture::memory==unchanged);
+    };
+    fixture::changeOnBodyRead=+[]{fixture::now+=350u;};
+    poll();
+    assert(bodies.Read(1,fixture::now,out)&&out.tick==1&&out.x==100);
+    ++fixture::now;
+    assert(!bodies.Read(1,fixture::now,out));
+    poll(); // duplicate cannot renew the original start timestamp
+    assert(!bodies.Read(1,fixture::now,out));
+    fixture::bodies[2]=2;fixture::bodies[6]=200;
+    fixture::changeOnBodyRead=+[]{fixture::now+=351u;};
+    poll();
+    assert(!bodies.Self()&&!bodies.Read(1,fixture::now,out));
+    fixture::bodies[2]=1; // accepted old tick cannot revive availability
+    poll();assert(!bodies.Read(1,fixture::now,out));
+    fixture::bodies[2]=2;
+    poll();assert(bodies.Read(1,fixture::now,out)&&out.tick==2&&out.x==200);
+    ++fixture::now;fixture::bodies[2]=3;
+    fixture::changeOnBodyRead=+[]{fixture::now-=2u;};
+    poll();
+    assert(!bodies.Self()&&!bodies.Read(1,fixture::now+2,out));
+    fixture::now+=2u;fixture::bodies[2]=2;
+    poll();assert(!bodies.Read(1,fixture::now,out));
+    fixture::bodies[2]=3;
+    poll();assert(bodies.Read(1,fixture::now,out)&&out.tick==3);
+    fixture::bodyTombstone=true;
+    fixture::changeOnBodyRead=+[]{fixture::now+=351u;};
+    poll();assert(!bodies.Self()&&!bodies.Read(1,fixture::now,out));
+    fixture::bodyTombstone=false;fixture::bodies[2]=1;
+    poll();assert(bodies.Read(1,fixture::now,out)&&out.tick==1);
+    std::cout<<"ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS staged JNI 350/351ms, original start age, rollback and replay floor, tombstone and fresh recovery; SYNTHETIC ONLY\n";
 }
 
 static void CheckLaunchStream() {
@@ -749,6 +813,7 @@ int main(int argc, char** argv) {
     if(role=="unload"){CheckUnloadWitness();return 0;}
     if(role=="input-bridge-failure"){CheckInputBridgeFailure();return 0;}
     if(role=="eye-value-bridge-failure"){CheckEyeValueBridgeFailure();return 0;}
+    if(role=="other-human-read-clock"){CheckOtherHumanReadClock();return 0;}
     if (role == "launch-stream") {
         CheckLaunchStream();
         return 0;

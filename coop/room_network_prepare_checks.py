@@ -53,7 +53,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                     ('launch-stream', 'ORIGINAL_LAUNCH_STREAM_WITNESS_PASS'),
                     ('unload', 'ORIGINAL_UNLOAD_JNI_WITNESS_PASS'),
                     ('input-bridge-failure', 'ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS'),
-                    ('eye-value-bridge-failure', 'ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS')):
+                    ('eye-value-bridge-failure', 'ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS'),
+                    ('other-human-read-clock', 'ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS')):
                 result=subprocess.run([str(binary), role], env=env,
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
@@ -1125,6 +1126,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(eye.index('if(!AcquireOriginalEyeValueBridge(env,activity,cls))return;'),
                             eye.index('PollHostNpcValuesOnOriginalGuestThread(env,activity,cls,'))
             self.assertIn('AllOtherHumanBodies().Reset();',eye_bridge)
+            other_humans=(root/'src/coop/room_other_human_body_source_witness.hpp').read_text(encoding='utf-8')
+            self.assertLess(other_humans.index('const auto started=static_cast<uint64_t>(SDL_GetTicks());'),
+                            other_humans.index('env->CallObjectMethod(activity,method)'))
+            self.assertLess(other_humans.index('env->GetIntArrayRegion('),
+                            other_humans.index('AllOtherHumanBodies().IngestAfterRead('))
+            self.assertIn('static_cast<size_t>(n),started,static_cast<uint64_t>(SDL_GetTicks()));',other_humans)
             self.assertIn('GuestOriginalHostNpcs().InvalidateValues();',eye_bridge)
             self.assertNotIn('GuestOriginalHostObjects()',eye_bridge)
             self.assertIn('NonFrontendOriginalPlayerWitness stable;',eye)

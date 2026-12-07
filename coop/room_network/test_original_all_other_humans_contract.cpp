@@ -37,5 +37,30 @@ int main(){
  int32_t clear[5]={};
  assert(b.Ingest(clear,5,1600));
  assert(!b.Read(1,1601,out));
+ // Owner-only duration invalidation preserves the accepted scope and
+ // tick. An expired new tick does not consume that tick.
+ {
+  blackcoop::OriginalAllOtherHumansSource timed;
+  host[2]=40;
+  assert(timed.IngestAfterRead(host,23,2000,2350));
+  assert(timed.Read(2,2350,out)&&!timed.Read(2,2351,out));
+  host[2]=41;
+  bool foreign=true;
+  std::thread wrong([&]{foreign=timed.IngestAfterRead(host,23,2001,2352);});
+  wrong.join();assert(!foreign&&timed.Read(2,2350,out));
+  assert(!timed.IngestAfterRead(host,23,2001,2352));
+  assert(!timed.Self()&&!timed.Read(2,2350,out));
+  host[2]=40;
+  assert(!timed.IngestAfterRead(host,23,2353,2353));
+  assert(!timed.Read(2,2353,out));
+  host[2]=41;
+  assert(timed.IngestAfterRead(host,23,2353,2353)&&timed.Read(2,2353,out));
+  host[2]=42;
+  assert(!timed.IngestAfterRead(host,23,2352,2352));
+  assert(!timed.Read(2,2354,out));
+  assert(timed.IngestAfterRead(host,23,2354,2354));
+  assert(timed.Read(2,2354,out)&&out.tick==42);
+  assert(timed.IngestAfterRead(clear,5,0,0)&&!timed.Self());
+ }
  std::cout<<"ALL_OTHER_HUMANS_SOURCE_PASS: 4 signed roster slots, 3 peers per host/guest, replay, out of order, range, stale, cross thread, abort; no game actor"<<std::endl;
 }

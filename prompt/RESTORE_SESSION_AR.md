@@ -1,3 +1,13 @@
+## Chat Work69 — عمر قراءة مواضع اللاعبين الآخرين من JNI، 2026-12-07
+
+على `7af3a706eaecb1905b41f3b9b2a64350890334e4` CI 4/4: preflight47849774148/job146735065311 وAndroid source47849774029 وparallel47849773649 وUDP47849773558 ناجحة. السجل أكد ORIGINAL_LATER_MISSION_FINAL_STOCK_PERMISSION_PASS وORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS وORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في مسار legacy all-other-human values (ليس renderer canonical): كان PollOriginalOtherHumanBodySource يمنح 350ms عند اكتمال JNI. نحفظ started قبل CallObjectMethod، ونستخدم IngestAfterRead بعد النسخ: zero/rollback/مدة >350ms تبطل availability دون محو أو استهلاك tick المقبول؛ timestamp هو started. duplicate لا يحيي، tick أحدث مؤهل يستعيد؛ tombstone الخماسي/reset كما كانا. رفض exception في lookup وتحرير reply غير صفري عند exception. لا تغيير wire/READY/COMMIT أو canonical renderer/actor/AI/save أو تفعيل writer. لا قياس زمن النقل أو دليل رسم حقيقي.
+
+fixture ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS متوقعة: JNI staged 350/351ms، عدم تجديد duplicate، rollback، استعادة tick جديد، tombstone متأخر، refs/ذاكرة. contract test owner-only وrollback بالنسبة للختم المقبول. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — ثبات المصدر المحلي عند Continue للمهمة اللاحقة، 2026-12-07
 
 على `2f9c47c47f78fd3ad2dc77cec37da1e22f72ecb7` CI 4/4: preflight47847974828/job146728757031 وAndroid source47847974692 وparallel47847974776 وUDP47847974685 ناجحة. السجل أكد ORIGINAL_GUEST_PREPARE_FINAL_READ_CLOCK_PASS وORIGINAL_FIRST_STREAM_FINAL_SOURCE_PASS؛ لا إعادة يدوية.

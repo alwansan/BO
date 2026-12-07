@@ -12,7 +12,7 @@ namespace blackcoop {
 class OriginalAllOtherHumansSource final {
  std::array<OriginalOtherHumanBody,5> peer_{};
  std::thread::id gameThread_{};
- bool bound_=false;
+ bool bound_=false,available_=false;
  uint32_t epoch_=0,revision_=0,tick_=0;
  uint8_t self_=0;
  uint64_t receivedAtMs_=0;
@@ -22,7 +22,21 @@ class OriginalAllOtherHumansSource final {
 public:
  void Reset()noexcept {
   if(!owner())return;
-  peer_={};epoch_=revision_=tick_=0;self_=0;receivedAtMs_=0;
+  peer_={};epoch_=revision_=tick_=0;self_=0;receivedAtMs_=0;available_=false;
+ }
+ // A delayed native read is not a new source timestamp. Revoke only
+ // availability on clock failure; retain the accepted tick so the same
+ // authenticated frame cannot restore values after that failure.
+ bool IngestAfterRead(const int32_t* f,size_t n,uint64_t started,
+                      uint64_t completed)noexcept {
+  if(!owner())return false;
+  // Keep explicit tombstones unconditional, including on clock loss.
+  if(f&&n==5)return Ingest(f,n,started);
+  if(!started||completed<started||completed-started>350u||
+     (receivedAtMs_&&started<receivedAtMs_)){
+   available_=false;return false;
+  }
+  return Ingest(f,n,started);
  }
  // [epoch, revision, tick, selfSlot, otherCount,
  //  peerSlot, xCm, yCm, zCm, yawCentideg, flags] * 1..3.
@@ -75,15 +89,15 @@ public:
   epoch_=static_cast<uint32_t>(f[0]);
   revision_=static_cast<uint32_t>(f[1]);
   tick_=static_cast<uint32_t>(f[2]);
-  self_=static_cast<uint8_t>(f[3]);receivedAtMs_=now;
+  self_=static_cast<uint8_t>(f[3]);receivedAtMs_=now;available_=true;
   return true;
  }
  bool Read(uint8_t peer,uint64_t now,OriginalOtherHumanBody& out)const noexcept {
-  if(!owner()||!bound_||!epoch_||!tick_||!receivedAtMs_||
+  if(!owner()||!bound_||!available_||!epoch_||!tick_||!receivedAtMs_||
      peer<1||peer>4||peer==self_||peer_[peer].peer!=peer||
      now<receivedAtMs_||now-receivedAtMs_>350)return false;
   out=peer_[peer];return true;
  }
- uint8_t Self()const noexcept{return owner()?self_:0;}
+ uint8_t Self()const noexcept{return owner()&&available_?self_:0;}
 };
 }

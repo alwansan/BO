@@ -1,4 +1,26 @@
 {
+  "work69ChatOtherHumansFinalReadClock": {
+    "date": "2026-12-07",
+    "base": "7af3a706eaecb1905b41f3b9b2a64350890334e4",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47849774148,
+      "preflightJob": 146735065311,
+      "androidSource": 47849774029,
+      "parallel": 47849773649,
+      "udp": 47849773558,
+      "markers": [
+        "ORIGINAL_LATER_MISSION_FINAL_STOCK_PERMISSION_PASS",
+        "ORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS",
+        "ORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS"
+      ]
+    },
+    "change": "Legacy all-other-human value source (not canonical renderer): preserve native JNI query start as receive time, reject final read over 350ms/zero/rollback, invalidate availability without consuming or erasing last accepted tick; explicit five-int tombstone and existing reset policy retained. Fail closed on method-lookup exception, release exceptional nonnull reply. No wire, canonical application, actor or loader changes.",
+    "test": "ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS expected in actual staged JNI fixture; 350/351ms, duplicate original tick cannot renew, timeout and rollback preserve floor, fresh tick recovery, delayed tombstone resets, refs/memory. Contract test owner-only and rollback relative to accepted stamp. Not run locally.",
+    "next": "Verify automatic CI and marker then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatLaterMissionFinalStockPermission": {
     "date": "2026-12-07",
     "base": "2f9c47c47f78fd3ad2dc77cec37da1e22f72ecb7",

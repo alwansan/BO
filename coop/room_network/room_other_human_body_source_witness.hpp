@@ -17,11 +17,14 @@ inline void PollOriginalOtherHumanBodySource(JNIEnv* env,jobject activity,jclass
  if(!env||!activity||!cls){AllOtherHumanBodies().Reset();return;}
  jmethodID method=env->GetMethodID(cls,
   "coopPollAllOtherHumanBodiesFromGameThread","()[I");
- if(env->ExceptionCheck())env->ExceptionClear();
+ if(env->ExceptionCheck()){env->ExceptionClear();AllOtherHumanBodies().Reset();return;}
  if(!method){AllOtherHumanBodies().Reset();return;}
+ const auto started=static_cast<uint64_t>(SDL_GetTicks());
  jobject reply=env->CallObjectMethod(activity,method);
  if(env->ExceptionCheck()){
-  env->ExceptionClear();AllOtherHumanBodies().Reset();return;
+  env->ExceptionClear();AllOtherHumanBodies().Reset();
+  if(reply)env->DeleteLocalRef(reply);
+  return;
  }
  if(!reply){AllOtherHumanBodies().Reset();return;}
  jintArray arr=static_cast<jintArray>(reply);
@@ -46,7 +49,7 @@ inline void PollOriginalOtherHumanBodySource(JNIEnv* env,jobject activity,jclass
  // evidence of disconnect: keep the last snapshot until its strict 350ms
  // freshness expires. The 5-int tombstone, JNI errors or scene unload
  // still revoke poses immediately.
- AllOtherHumanBodies().Ingest(safe.data(),
-       static_cast<size_t>(n),static_cast<uint64_t>(SDL_GetTicks()));
+ AllOtherHumanBodies().IngestAfterRead(safe.data(),
+       static_cast<size_t>(n),started,static_cast<uint64_t>(SDL_GetTicks()));
 }
 } // namespace blackcoop
