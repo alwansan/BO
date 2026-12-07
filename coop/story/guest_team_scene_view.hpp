@@ -6,11 +6,15 @@
 #include <utility>
 #include <optional>
 #include <thread>
+#include <limits>
 
 namespace bo_story {
 struct GuestTeamSceneView {
     GuestTeamBattleView battle{};
     GuestTeamProgressView progress{};
+    // Assigned only by a successful owner-thread presentation refresh.
+    // Pure prepared views keep zero; this is not a source or actor token.
+    uint64_t displayContinuity=0;
 };
 
 // Compose both value views from the SAME accepted human/NPC pair.
@@ -66,7 +70,7 @@ class GuestTeamScenePresentation final {
     GuestTeamSceneView view_{};
     blackcoop::OriginalGuestHostWorldInbox capturedPlayers_{};
     blackcoop::OriginalGuestHostNpcInbox capturedNpcs_{};
-    uint64_t nativeScene_=0,preparedAt_=0;
+    uint64_t nativeScene_=0,preparedAt_=0,continuity_=0;
     bool visible_=false,refreshing_=false;
     bool owner()const noexcept{return owner_==std::this_thread::get_id();}
 public:
@@ -79,6 +83,9 @@ public:
         const blackcoop::OriginalGuestHostWorldInbox& players,
         const blackcoop::OriginalGuestHostNpcInbox& npcs,Clock&& clock){
         if(!owner()||refreshing_)return false;
+        const bool continuing=visible_&&nativeScene_==nativeScene&&
+            scope==view_.progress.objectives.scope&&
+            blackcoop::SameOriginalGuestCanonicalScope(launch,view_.battle.launch);
         visible_=false;refreshing_=true;
         struct RefreshScope {bool& flag;~RefreshScope(){flag=false;}} guard{refreshing_};
         GuestTeamSceneView candidate{};
@@ -90,6 +97,12 @@ public:
         // final source check. Copies retain original receipt timestamps.
         capturedPlayers_=players;capturedNpcs_=npcs;
         nativeScene_=nativeScene;preparedAt_=checkedAt;
+        // Advance only after a successful preparation of a new visible
+        // lifetime. A failed refresh or observed hide leaves visible_ false.
+        // Saturation conservatively forces a full replacement, never wrap.
+        if(!continuing&&continuity_!=std::numeric_limits<uint64_t>::max())
+            ++continuity_;
+        candidate.displayContinuity=continuity_;
         std::swap(view_,candidate);visible_=true;return true;
     }
     std::optional<GuestTeamSceneView> ReadVisible(
@@ -117,6 +130,9 @@ public:
 // owner thread. A hide is distinct from a visible, valid empty objective
 // table. The caller applies the returned row patch to its display exactly
 // once, in order; this consumer does not install or drive a native HUD.
+inline bool SameGuestDisplayContinuity(uint64_t previous,uint64_t current)noexcept{
+    return previous==current&&current!=0&&current!=std::numeric_limits<uint64_t>::max();
+}
 enum class GuestObjectiveDisplayMode:uint8_t { Hidden, Replace, Patch };
 struct GuestObjectiveDisplayChange {
     GuestObjectiveDisplayMode mode=GuestObjectiveDisplayMode::Hidden;
@@ -126,6 +142,7 @@ class GuestTeamObjectiveDisplayConsumer final {
     const std::thread::id owner_=std::this_thread::get_id();
     std::optional<GuestTeamProgressView> previous_;
     const GuestTeamScenePresentation* presentation_=nullptr;
+    uint64_t continuity_=0;
 public:
     bool Poll(GuestTeamScenePresentation& presentation,
         const blackcoop::OriginalObjectiveStoryScope& scope,
@@ -139,24 +156,26 @@ public:
             barrier,players,npcs,now);
         GuestObjectiveDisplayChange next{};
         if(!visible){
-            previous_.reset();presentation_=nullptr;
+            previous_.reset();presentation_=nullptr;continuity_=0;
             std::swap(out,next);return true;
         }
         // The cached baseline is only a display reconciliation aid. Never
         // use it as freshness evidence for the next visible objective view.
-        const auto* baseline=previous_&&presentation_==&presentation?
+        const auto* baseline=previous_&&presentation_==&presentation&&
+            SameGuestDisplayContinuity(continuity_,visible->displayContinuity)?
             &*previous_:nullptr;
         next.update=BuildGuestTeamProgressUpdate(baseline,visible->progress);
         next.mode=next.update.replaceAll?GuestObjectiveDisplayMode::Replace:
             GuestObjectiveDisplayMode::Patch;
         previous_=std::move(visible->progress);presentation_=&presentation;
+        continuity_=visible->displayContinuity;
         std::swap(out,next);return true;
     }
     // A consumer can explicitly lose its local display (e.g. UI recreation).
     // The next successful Poll must then publish a complete replacement.
     bool ForgetDisplay()noexcept{
         if(owner_!=std::this_thread::get_id())return false;
-        previous_.reset();presentation_=nullptr;return true;
+        previous_.reset();presentation_=nullptr;continuity_=0;return true;
     }
 };
 // Full detached table for a presentation consumer. Change masks are
@@ -222,7 +241,7 @@ class GuestTeamBattleDisplayConsumer final {
     const std::thread::id owner_=std::this_thread::get_id();
     GuestBattleDisplayTable previous_{};
     const GuestTeamScenePresentation* presentation_=nullptr;
-    uint64_t nativeScene_=0;
+    uint64_t nativeScene_=0,continuity_=0;
 public:
     bool Poll(GuestTeamScenePresentation& presentation,
         const blackcoop::OriginalObjectiveStoryScope& scope,
@@ -236,18 +255,20 @@ public:
             barrier,players,npcs,now);
         GuestBattleDisplayTable next{};
         if(!visible){
-            previous_={};presentation_=nullptr;nativeScene_=0;
+            previous_={};presentation_=nullptr;nativeScene_=0;continuity_=0;
             out=next;return true; // clear both tables, not an empty live NPC lane
         }
-        const auto* baseline=presentation_==&presentation&&nativeScene_==nativeScene?
+        const auto* baseline=presentation_==&presentation&&nativeScene_==nativeScene&&
+            SameGuestDisplayContinuity(continuity_,visible->displayContinuity)?
             &previous_:nullptr;
         if(!BuildGuestBattleDisplayTable(baseline,*visible,next))return false;
         previous_=next;presentation_=&presentation;nativeScene_=nativeScene;
+        continuity_=visible->displayContinuity;
         out=next;return true;
     }
     bool ForgetDisplay()noexcept{
         if(owner_!=std::this_thread::get_id())return false;
-        previous_={};presentation_=nullptr;nativeScene_=0;return true;
+        previous_={};presentation_=nullptr;nativeScene_=0;continuity_=0;return true;
     }
 };
 // One read of the live presentation produces both absolute display
@@ -265,7 +286,7 @@ class GuestTeamSceneDisplayConsumer final {
     GuestBattleDisplayTable previousBattle_{};
     std::optional<GuestTeamProgressView> previousProgress_;
     const GuestTeamScenePresentation* presentation_=nullptr;
-    uint64_t nativeScene_=0;
+    uint64_t nativeScene_=0,continuity_=0;
 public:
     bool Poll(GuestTeamScenePresentation& presentation,
         const blackcoop::OriginalObjectiveStoryScope& scope,
@@ -282,7 +303,8 @@ public:
             ForgetDisplay();
             std::swap(out,next);return true;
         }
-        const bool same=presentation_==&presentation&&nativeScene_==nativeScene;
+        const bool same=presentation_==&presentation&&nativeScene_==nativeScene&&
+            SameGuestDisplayContinuity(continuity_,visible->displayContinuity);
         if(!BuildGuestBattleDisplayTable(same?&previousBattle_:nullptr,
                 *visible,next.battle))return false;
         // A changed battle scope invalidates the objective baseline too.
@@ -301,12 +323,13 @@ public:
         previousProgress_=std::move(visible->progress);
         previousBattle_=next.battle;
         presentation_=&presentation;nativeScene_=nativeScene;
+        continuity_=visible->displayContinuity;
         std::swap(out,next);return true;
     }
     bool ForgetDisplay()noexcept{
         if(owner_!=std::this_thread::get_id())return false;
         previousBattle_={};previousProgress_.reset();
-        presentation_=nullptr;nativeScene_=0;return true;
+        presentation_=nullptr;nativeScene_=0;continuity_=0;return true;
     }
 };
 } // namespace bo_story

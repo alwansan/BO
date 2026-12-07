@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryGuestDisplayContinuity": {
+    "date": "2026-12-08",
+    "base": "527fd82341f93ed83c0cc24787ddd9d00cc2d327",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "story": 47936033269,
+      "storyJob": 147036774513,
+      "udp": 47936033206,
+      "bridge": 47936033266,
+      "marker": "ORIGINAL_HOST_CONTROL_TRANSITIONS_PASS",
+      "disposition": "Existing cloud job log verified; no manual rerun."
+    },
+    "change": "Track detached display continuity only after successful preparation. Observed hide or failed refresh retires the old presentation lifetime, including when no consumer polls during the gap. Objective, battle and unified consumers use the continuity as a patch baseline key, full replacement after recovery, ordinary uninterrupted refresh still patches. Saturation forces replacement. Existing source admission, time, scope and freshness guards unchanged; not renderer or actor authority.",
+    "test": "ORIGINAL_GUEST_DISPLAY_CONTINUITY_PASS expected: 2–4 participants all guest perspectives, uninterrupted objective-only and human/NPC tick refresh, skipped hidden interval after normal source lull, failed refresh without a hidden consumer poll, three-frame recovery and full replacement for all consumers, independent retained values. Not executed locally; cloud validation pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening."
+    },
+    "next": "Verify CI and literal marker from existing logs. Continue independent ordinary valid-input work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryHostControlTransitions": {
     "date": "2026-12-08",
     "base": "9853de033ce05f605879f7261b8005a9e1a71747",

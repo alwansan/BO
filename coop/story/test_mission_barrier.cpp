@@ -975,7 +975,120 @@ static void OrdinaryUnifiedGuestDisplay(){
     }
     std::cout<<"ORIGINAL_UNIFIED_GUEST_DISPLAY_PASS one prepared pair, independent battle and objective changes, full owned tables after skipped patches, joint hide and replacement; staged only\n";
 }
+// A display may skip the entire hidden interval. Once an independently
+// observed interruption has retired the presentation, no consumer may
+// reuse an earlier patch baseline merely because the same scope returns.
+static void OrdinaryGuestDisplayContinuity(){
+    using namespace blackcoop;
+    using Mode=GuestObjectiveDisplayMode;
+    constexpr OriginalObjectiveDescriptorId id{1,3,5,7,2,4,6,8};
+    constexpr std::array<OriginalObjectiveDescriptorId,1> ids{id};
+    constexpr uint32_t npcBit=uint32_t(1)<<9;
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=2;self<=count;++self){
+            OriginalGuestHostWorldInbox humans;
+            OriginalGuestHostNpcInbox npcs;
+            OriginalGuestCanonicalSourceBarrier barrier;
+            GuestTeamScenePresentation presentation;
+            GuestTeamSceneDisplayConsumer unified;
+            GuestTeamBattleDisplayConsumer battle;
+            GuestTeamObjectiveDisplayConsumer objectives;
+            OriginalObjectiveStoryScope scope{};
+            scope.session[0]=92;scope.token=88;scope.rosterRevision=13;
+            scope.sceneEpoch=902;scope.stage=1;scope.participants=(1u<<count)-1;
+            OriginalGuestLaunchMatchKey key{};
+            key.originalEpisode=140+self;key.sceneEpoch=902;key.rosterRevision=13;
+            key.tokenLo=88;key.stage=1;key.selfSlot=self;
+            key.participants=uint8_t(scope.participants);
+            const uint8_t others=uint8_t(key.participants&~(1u<<(self-1)));
+            uint64_t now=1000,scene=0x700000u+uint64_t(self)*0x10000u;
+            uint32_t counter=1;
+            auto publish=[&](uint32_t tick){
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=self;rows[3]=count;
+                size_t at=4;
+                for(uint8_t peer=1;peer<=count;++peer){
+                    const int32_t row[]={peer,100*peer,20*peer,-30*peer,1000*peer,0};
+                    for(auto value:row)rows[at++]=value;
+                }
+                assert(humans.IngestScoped(key,rows.data(),at,now));
+                const int32_t npc[]={int32_t(key.sceneEpoch),int32_t(tick),
+                    1,9,100,200,300,700,0};
+                assert(npcs.IngestScoped(key,npc,9,now));
+                return barrier.Observe(key,scene,humans,npcs,now);
+            };
+            auto refresh=[&]{
+                OriginalObjectiveStorySnapshot snapshot{};
+                const std::array<OriginalObjectiveValue,1> values{{{id,counter,1}}};
+                assert(CaptureOriginalObjectiveStorySnapshot(scope,values,snapshot));
+                return presentation.Refresh(snapshot,scope,ids,key,scene,barrier,
+                    humans,npcs,[&]{return now;});
+            };
+            auto read=[&]{return presentation.ReadVisible(scope,key,scene,barrier,
+                humans,npcs,now);};
+            GuestSceneDisplayFrame frame{};
+            GuestBattleDisplayTable table{};
+            GuestObjectiveDisplayChange change{};
+            auto poll=[&](bool replace,size_t rows){
+                assert(unified.Poll(presentation,scope,key,scene,barrier,humans,npcs,now,frame));
+                assert(battle.Poll(presentation,scope,key,scene,barrier,humans,npcs,now,table));
+                assert(objectives.Poll(presentation,scope,key,scene,barrier,humans,npcs,now,change));
+                const auto mode=replace?Mode::Replace:Mode::Patch;
+                assert(frame.battle.visible&&table.visible&&frame.objectives.mode==mode&&
+                    change.mode==mode&&frame.battle.replaceAll==replace&&table.replaceAll==replace);
+                assert(frame.battle.allyMask==others&&table.allyMask==others&&
+                    frame.battle.npcMask==npcBit&&table.npcMask==npcBit&&
+                    frame.battle.allyChangedMask==(replace?others:0)&&
+                    table.allyChangedMask==(replace?others:0)&&
+                    frame.battle.npcChangedMask==(replace?npcBit:0)&&
+                    table.npcChangedMask==(replace?npcBit:0));
+                assert(frame.objectiveRows.size()==1&&frame.objectiveRows[0].counter==counter&&
+                    frame.objectives.update.rows.size()==rows&&change.update.rows.size()==rows);
+                if(rows)assert(change.update.rows[0].value.counter==counter);
+            };
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=30;assert(publish(tick)==(tick==3));
+                assert(refresh()==(tick==3));
+            }
+            const auto first=read();
+            assert(first&&first->displayContinuity!=0);
+            poll(true,1);poll(false,0);
+            // A continuous refresh still produces patches, including when
+            // the objective changes independently of the world pair.
+            ++counter;++now;assert(refresh());
+            assert(read()->displayContinuity==first->displayContinuity);
+            poll(false,1);
+            now+=30;assert(publish(4));assert(refresh());
+            assert(read()->displayContinuity==first->displayContinuity);
+            poll(false,0);
+            // An observed source gap is hidden before any consumer polls.
+            now+=101;assert(!read());
+            for(uint32_t tick=5;tick<=7;++tick){
+                now+=30;assert(publish(tick)==(tick==7));
+            }
+            assert(refresh());
+            const auto recovered=read();
+            assert(recovered&&recovered->displayContinuity!=first->displayContinuity);
+            poll(true,1);poll(false,0);
+            // Failed refresh alone also retires the lifetime, even when no
+            // consumer observes Hidden and the absolute row values match.
+            now+=101;assert(!refresh());
+            for(uint32_t tick=8;tick<=10;++tick){
+                now+=30;assert(publish(tick)==(tick==10));
+            }
+            assert(refresh());
+            const auto second=read();
+            assert(second&&second->displayContinuity!=recovered->displayContinuity);
+            poll(true,1);poll(false,0);
+            assert(first->progress.objectives.values[0].counter==1);
+        }
+    }
+    std::cout<<"ORIGINAL_GUEST_DISPLAY_CONTINUITY_PASS continuous patches, skipped hidden interval and failed refresh force joint full recovery; staged only\n";
+}
+
 int main(){
+    OrdinaryGuestDisplayContinuity();
     OrdinaryUnifiedGuestDisplay();
     OrdinaryGuestBattleDisplayConsumer();
     OrdinaryGuestObjectiveDisplayConsumer();
