@@ -1221,7 +1221,16 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(objective_publish.index('System.nanoTime()-lastSourceStageAtNs<0'),objective_publish.index('originalHostObjectTicketLocked(localEpisode)'))
             self.assertLess(objective_publish.index('originalHostObjectTicketLocked(localEpisode)'),objective_publish.index('host.offerObjectiveSnapshot(t,sequence,records)'))
             self.assertLess(objective_read.index('RoomStoryWire.Ticket t=originalGuestSourceTicketLocked();'),objective_read.index('client.latestObjectiveSnapshot(t)'))
-            self.assertIn('value!=null&&t.same(originalGuestSourceTicketLocked())?value:null',objective_read)
+            self.assertIn('return originalObjectiveCompletionCurrentLocked(t,value)?value:null;',objective_read)
+            objective_final=staging.split('private boolean originalObjectiveCompletionCurrentLocked(',1)[1].split('public boolean isHostObjectiveSnapshotCurrentFromGameThread(',1)[0]
+            self.assertIn('selected.ticket.same(expected)',objective_final)
+            self.assertIn('expected.same(originalObjectiveBindingTicket)',objective_final)
+            self.assertIn('originalRunningReadyEpisode==originalObjectiveBindingEpisode',objective_final)
+            self.assertIn('expected.same(originalGuestSourceTicketLocked())&&\n            client.latestObjectiveSnapshot(expected)==selected;',objective_final)
+            objective_latest=tls.split('public RoomObjectiveChunks.Snapshot latestObjectiveSnapshot(',1)[1].split('private void clearObjectivesLocked()',1)[0]
+            self.assertIn('currentCanonicalTicketLocked(exact)&&!objectiveSourceRevoked&&',objective_latest)
+            self.assertIn('objectiveSnapshotAtNs!=0&&age>=0&&age<=OBJECTIVE_TTL_NS?',objective_latest)
+            self.assertIn('originalObjectiveCompletionCurrentLocked(retained.ticket,retained);',staging)
             self.assertIn('ORIGINAL_GUEST_HOST_OBJECT_EVENT_INBOX_NOT_NATIVE_DOOR_APPLIED',java)
             self.assertNotIn('CallGuest(',guest+guestContract)
             self.assertIn('auto& inbox=OriginalHostHumanInputs()',verified)

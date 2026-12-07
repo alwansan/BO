@@ -1233,13 +1233,11 @@ public final class RoomTls {
         public RoomObjectiveChunks.Snapshot latestObjectiveSnapshot(
                   RoomStoryWire.Ticket exact){
             synchronized(lifecycle){
-                RoomWire.State current=view;
                 long age=System.nanoTime()-objectiveSnapshotAtNs;
-                return !closed.get()&&storyCommitted&&story!=null&&exact!=null&&
-                    story.same(exact)&&!objectiveSourceRevoked&&current!=null&&
-                    current.revision==story.rosterRevision&&objectiveSnapshot!=null&&
-                    objectiveSnapshot.ticket.same(story)&&
-                    age>=0&&age<=OBJECTIVE_TTL_NS?objectiveSnapshot:null;
+                return currentCanonicalTicketLocked(exact)&&!objectiveSourceRevoked&&
+                    objectiveSnapshot!=null&&objectiveSnapshot.ticket.same(story)&&
+                    objectiveSnapshotAtNs!=0&&age>=0&&age<=OBJECTIVE_TTL_NS?
+                    objectiveSnapshot:null;
             }
         }
         // Caller holds lifecycle. abort() revokes immediately on the reader;

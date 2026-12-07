@@ -1339,8 +1339,20 @@ public final class RoomSession implements AutoCloseable {
                originalRunningReadyEpisode!=originalObjectiveBindingEpisode)
                 return null;
             RoomObjectiveChunks.Snapshot value=client.latestObjectiveSnapshot(t);
-            return value!=null&&t.same(originalGuestSourceTicketLocked())?value:null;
+            return originalObjectiveCompletionCurrentLocked(t,value)?value:null;
         }
+    }
+
+    // Caller holds RoomSession.lock. Revalidate local authority first, then
+    // the exact immutable TLS completion under its lifecycle lock. A newer
+    // completion or expiration during selection must not return stale values.
+    private boolean originalObjectiveCompletionCurrentLocked(
+            RoomStoryWire.Ticket expected,RoomObjectiveChunks.Snapshot selected){
+        return selected!=null&&expected!=null&&selected.ticket.same(expected)&&
+            originalObjectiveBindingTicket!=null&&expected.same(originalObjectiveBindingTicket)&&
+            originalRunningReadyEpisode==originalObjectiveBindingEpisode&&
+            expected.same(originalGuestSourceTicketLocked())&&
+            client.latestObjectiveSnapshot(expected)==selected;
     }
 
     /** Recheck a retained immutable completion immediately before consuming its
@@ -1352,7 +1364,7 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             return retained!=null&&localEpisode>0&&
                 localEpisode==originalObjectiveBindingEpisode&&
-                readHostObjectivesFromGameThread()==retained;
+                originalObjectiveCompletionCurrentLocked(retained.ticket,retained);
         }
     }
 

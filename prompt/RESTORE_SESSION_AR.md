@@ -1,3 +1,13 @@
+## Chat Work68 — تحقق نهائي من لقطة أهداف المهمة لدى الضيف، 2026-12-07
+
+على `8532a4fd589068cbb4ddb9db7d9806b953cc45b3` CI 5/5: TLS47724683024/job146320073942 أكد HOST_PAD_PREVIEW_FRACTIONAL_MOTION_PASS وHOST_PAD_PREVIEW_RECEIPT_CLOCK_PASS وHOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS؛ Android platform47724682967 وAndroid source47724682968 وpreflight47724682935 وUDP47724682941 ناجحة. رأس تصحيح الاختبار `6d45b5310c67459eb6751a046e95619df073ba31` CI 3/3 بما فيه preflight47724432141؛ لا إعادة يدوية.
+
+فجوة تقدم مهمة مستقلة عن حركة pad: readHostObjectivesFromGameThread يقرأ completion ثم يعيد فحص التذكرة فقط؛ قد تنتهي صلاحية completion أو يستبدلها قارئ TLS قبل الإرجاع. أضيف originalObjectiveCompletionCurrentLocked: نفس selected.ticket والتذكرة المرتبطة والـepisode، ثم إعادة فحص source المحلي، ثم exact object identity من latestObjectiveSnapshot تحت lifecycle. يستخدمه أيضاً isHostObjectiveSnapshotCurrentFromGameThread دون إعادة اختيار بديل. latestObjectiveSnapshot يستعمل currentCanonicalTicketLocked (يضيف تطابق session للـroster) ويرفض stamp صفر؛ لا تغيير مدة3s أو عمر التجميع أو sequence أو wire أو READY/COMMIT/AI/save/actor. لا ضمان ذرية بعد الحارس ولا عطل هاتف مقاس.
+
+RoomObjectiveSessionTlsTest يختبر actual completion على ثلاثة ضيوف مع حقن stamp صفر/future/expired، missing completion/roster، restore وCOMMIT؛ retains الاختبارات الموجودة للتجديد وsupersession/unload. ORIGINAL_OBJECTIVE_FINAL_COMPLETION_TLS_PASS متوقعة؛ staging يثبت ترتيب الحارس. لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تراكم الحركة الكسرية المؤقتة للضيوف، 2026-12-07
 
 على `8793fb7697a0a2346605efc2f7a39f148823bf74` نجحت أربعة فحوص؛ TLS47722723998/job146313869379 أكد GUEST_CANONICAL_FINAL_COMPLETION_TLS_PASS على ثلاثة ضيوف؛ preflight47722724035/job146313868805 فشل في السطر1248 بسبب التوقع النصي القديم. رأس التصحيح `6d45b5310c67459eb6751a046e95619df073ba31` يعدل الاختبار فقط، يربط التذكرة والحارس النهائي بالمسارين بعد التعبئة؛ خطوة Fail-closed room network source stages نجحت في preflight47724432141/job146319300348، وكان التشغيل الكامل ما زال جارياً عند كتابة هذه الملاحظة. Android source47724432157 وUDP47724432205 ناجحة؛ لا إعادة يدوية.

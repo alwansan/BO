@@ -93,6 +93,58 @@ public final class RoomObjectiveSessionTlsTest {
         }finally{stamp.setLong(guest,saved);}
         ok(guest.readHostObjectivesFromGameThread()==retained,"restore same current completion");
     }
+    // Exercise the production final completion guard with the real received
+    // immutable snapshot. Synthetic field changes are synchronized and restored;
+    // no race scheduling or extra production test hook is required.
+    private static void checkFinalObjectiveCompletion(RoomSession guest,
+            RoomStoryWire.Ticket ticket,int episode,int slot)throws Exception{
+        java.lang.reflect.Field lock=RoomSession.class.getDeclaredField("lock");
+        java.lang.reflect.Field clientField=RoomSession.class.getDeclaredField("client");
+        java.lang.reflect.Method guard=RoomSession.class.getDeclaredMethod(
+            "originalObjectiveCompletionCurrentLocked",RoomStoryWire.Ticket.class,
+            RoomObjectiveChunks.Snapshot.class);
+        lock.setAccessible(true);clientField.setAccessible(true);guard.setAccessible(true);
+        synchronized(lock.get(guest)){
+            RoomTls.Client client=(RoomTls.Client)clientField.get(guest);
+            java.lang.reflect.Field lifecycle=RoomTls.Client.class.getDeclaredField("lifecycle");
+            java.lang.reflect.Field completion=RoomTls.Client.class.getDeclaredField("objectiveSnapshot");
+            java.lang.reflect.Field stamp=RoomTls.Client.class.getDeclaredField("objectiveSnapshotAtNs");
+            java.lang.reflect.Field view=RoomTls.Client.class.getDeclaredField("view");
+            for(java.lang.reflect.Field field:new java.lang.reflect.Field[]{lifecycle,completion,stamp,view})
+                field.setAccessible(true);
+            synchronized(lifecycle.get(client)){
+                RoomObjectiveChunks.Snapshot selected=(RoomObjectiveChunks.Snapshot)completion.get(client);
+                long saved=stamp.getLong(client);
+                Object savedView=view.get(client);
+                ok(selected!=null,"actual TLS completion");
+                try{
+                    stamp.setLong(client,System.nanoTime());
+                    ok((Boolean)guard.invoke(guest,ticket,selected),"final selection current");
+                    for(long invalid:new long[]{0L,System.nanoTime()+TimeUnit.SECONDS.toNanos(60),
+                                                System.nanoTime()-TimeUnit.SECONDS.toNanos(60)}){
+                        stamp.setLong(client,invalid);
+                        ok(!(Boolean)guard.invoke(guest,ticket,selected),"final completion age invalid");
+                        ok(guest.readHostObjectivesFromGameThread()==null,"read rejects invalid completion age");
+                        ok(!guest.isHostObjectiveSnapshotCurrentFromGameThread(episode,selected),"consume rejects invalid completion age");
+                        ok(guest.scopedHostObjectivesFromGameThread(episode,ticket.mission,ticket.stage,
+                            ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,slot,ticket.participants)==null,
+                            "scoped read rejects invalid completion age");
+                    }
+                    stamp.setLong(client,System.nanoTime());
+                    completion.set(client,null);
+                    ok(!(Boolean)guard.invoke(guest,ticket,selected),"missing completion revokes selection");
+                    completion.set(client,selected);
+                    view.set(client,null);
+                    ok(!(Boolean)guard.invoke(guest,ticket,selected),"missing roster revokes selection");
+                    view.set(client,savedView);
+                    ok((Boolean)guard.invoke(guest,ticket,selected),"restored selection current");
+                }finally{
+                    completion.set(client,selected);stamp.setLong(client,saved);view.set(client,savedView);
+                }
+                ok(guest.storyStatus().committed&&ticket.same(guest.storyStatus().ticket),"COMMIT preserved");
+            }
+        }
+    }
     // Ordinary positive room lifecycle: one guest cannot read its optional
     // local objective table yet, while another has independently bound IDs.
     // All callbacks and records are synthetic. No invalid wire input,
@@ -291,6 +343,12 @@ public final class RoomObjectiveSessionTlsTest {
                 return allReceived(guests,1,4096,0);
             });
             passed("four_session_tls_4096_exact_complete_values");
+            for(int i=0;i<3;i++){
+                RoomWire.State roster=guests[i].snapshot().roster;
+                checkFinalObjectiveCompletion(guests[i],ticket,61+i,
+                    RoomWire.storySlot(roster,roster.self));
+            }
+            System.out.println("ORIGINAL_OBJECTIVE_FINAL_COMPLETION_TLS_PASS exact current completion, missing/future/expired stamp and missing roster rejected on three guests; synthetic only");
 
             RoomObjectiveChunks.Snapshot retained=g2.readHostObjectivesFromGameThread();
             RoomWire.State guestState=g2.snapshot().roster;
