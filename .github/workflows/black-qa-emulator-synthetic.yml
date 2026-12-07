@@ -36,3 +36,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch130_archive.mjs
       - name: Verify Batch 131 current relink archive only
         run: node qa/black-android-emulator/verify_batch131_archive.mjs
+      - name: Verify Batch 132 shared shader recompile archive only
+        run: node qa/black-android-emulator/verify_batch132_archive.mjs
