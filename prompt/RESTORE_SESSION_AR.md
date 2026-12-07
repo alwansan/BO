@@ -1,3 +1,13 @@
+## Chat Work69 — رفض أمر تحكم مختار استُبدل أثناء انتظار الإرسال، 2026-12-07
+
+على `84d40584582a228be683afb14dddf67087eeb4ec` CI 6/6: preflight47748035806/job146394232637 أكد REAL_JNI_TLS_PART_LOCAL_AUTHORITY_RECHECK_PASS؛ parallel47748035698 وUDP47748035636 وTLS47748035699 وAndroid platform47748035638 وAndroid source47748035598 ناجحة. لا إعادة يدوية.
+
+فجوة وظيفية في writeInputs: input مختار قد ينتظر output monitor ثم يصل release أحدث؛ فحص التذكرة والعمر وحده يسمح بإرسال الضغط القديم. داخل out ثم lifecycle، تحقق exact ticket أولاً ثم رفض input sequence أقدم من lastQueuedInputSequence؛ بعد تحرير lifecycle تبقى حراسة العمر والإرسال خارج lifecycle. لا تعديل في camera/selector/TTL/queue capacity/wire/READY/COMMIT/actor. سياسة latest-state وليست reliable edges، لا ضمان لما يتغير بعد الفحص الأخير ولا قياس هاتف.
+
+fixture actual TLS writer: ThreadMXBean يثبت dequeue وانتظار output monitor، يقدّم release2 وcamera1 قبل تحريره، ينتظر diagnostic منفصل GUEST_INPUT_SUPERSEDED_AT_OUTPUT ثم يثبت وصول release والكاميرا وبقاء COMMIT وقبول input3. GUEST_INPUT_SUPERSEDED_OUTPUT_TLS_PASS متوقعة، staging يثبت ترتيب الحراس. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — إعادة تأهيل مصدر تفاعل الجزء بعد JNI، 2026-12-07
 
 على `96bcbd7214f8a55ef9f8e682e50540e5951b31b8` CI 4/4: preflight47746848893/job146390494732 أكد MOD_HUMAN_RENDER_LOCK_CLOCK_PASS؛ parallel47746848883 وAndroid source47746848847 وUDP47746848891 ناجحة. لا إعادة يدوية.

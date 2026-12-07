@@ -197,6 +197,74 @@ public final class RoomHumanInputTlsTest {
         }
         System.out.println("GUEST_MOTION_OUTPUT_RETIREMENT_TLS_PASS selected pad and camera waiting on actual output monitor, retired before final authority, unaffected peer progresses; synthetic only");
     }
+    // A real selected input waits on the actual output monitor, then
+    // a release replaces it. Camera stays independent and COMMIT survives.
+    private static void checkSupersededOutputInput(SSLContext hostContext,
+            SSLContext guestContext,InetAddress addr)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,addr,0,"Host","Latest input");
+            RoomTls.Client guest=RoomTls.Client.connect(guestContext,addr,host.port(),"Guest")){
+            until(()->host.snapshot().players.size()==2&&guest.snapshot().players.size()==2);
+            RoomStoryWire.Ticket ticket=host.prepareStory(0,0,1);
+            until(()->ticket.same(guest.storyTicket()));
+            ok(!host.hostSceneLoaded(0,0,1));
+            ok(guest.acknowledgeSceneLoaded(0,0,1));
+            until(()->host.storyCommitted()&&guest.storyCommitted());
+            java.lang.reflect.Field outField=RoomTls.Client.class.getDeclaredField("out");
+            java.lang.reflect.Field writerField=RoomTls.Client.class.getDeclaredField("inputWriter");
+            java.lang.reflect.Field queueField=RoomTls.Client.class.getDeclaredField("inputFrames");
+            outField.setAccessible(true);writerField.setAccessible(true);queueField.setAccessible(true);
+            Object output=outField.get(guest);
+            Thread writer=(Thread)writerField.get(guest);
+            java.util.concurrent.BlockingQueue<?> queue=
+                (java.util.concurrent.BlockingQueue<?>)queueField.get(guest);
+            java.util.concurrent.CountDownLatch skipped=new java.util.concurrent.CountDownLatch(1);
+            guest.setSafeEventSink(code->{
+                if("GUEST_INPUT_SUPERSEDED_AT_OUTPUT".equals(code))skipped.countDown();
+            });
+            try{
+                synchronized(output){
+                    ok(guest.offerHumanInput(ticket,1,1000,-1000,0,123,-456,true,true));
+                    long owner=Thread.currentThread().getId();
+                    until(()->{
+                        java.lang.management.ThreadInfo info=
+                            java.lang.management.ManagementFactory.getThreadMXBean().getThreadInfo(writer.getId());
+                        return queue.isEmpty()&&info!=null&&info.getThreadState()==Thread.State.BLOCKED&&
+                            info.getLockOwnerId()==owner&&info.getLockInfo()!=null&&
+                            info.getLockInfo().getIdentityHashCode()==System.identityHashCode(output);
+                    });
+                    ok(guest.offerHumanInput(ticket,2,0,0,0,0,0,false,false));
+                    ok(guest.offerOriginalCameraEye(ticket,1,100,200,300,10,20,30,0));
+                }
+                ok(skipped.await(2,TimeUnit.SECONDS));
+                final boolean[] seen={false,false};
+                until(()->{
+                    for(RoomTls.Server.TrustedInput input:host.drainLatestTrustedInputs()){
+                        ok(input.value.sequence==2&&input.value.matches(ticket)&&
+                           input.value.moveX==0&&input.value.moveY==0&&
+                           input.value.lookX==0&&input.value.lookY==0&&
+                           !input.value.fire&&!input.value.jump);
+                        seen[0]=true;
+                    }
+                    for(RoomTls.Server.TrustedEye eye:host.latestVerifiedCameraEyes()){
+                        ok(eye.camera.sequence==1&&eye.camera.matches(ticket));
+                        seen[1]=true;
+                    }
+                    return seen[0]&&seen[1];
+                });
+                ok(host.storyCommitted()&&guest.storyCommitted()&&ticket.same(guest.storyTicket()));
+                ok(!guest.offerHumanInput(ticket,1,0,0,0,0,0,false,false));
+                ok(guest.offerHumanInput(ticket,3,100,0,0,0,0,true,false));
+                until(()->{
+                    for(RoomTls.Server.TrustedInput input:host.drainLatestTrustedInputs()){
+                        ok(input.value.sequence==3&&input.value.fire);
+                        return true;
+                    }
+                    return false;
+                });
+            }finally{guest.setSafeEventSink(null);}
+        }
+        System.out.println("GUEST_INPUT_SUPERSEDED_OUTPUT_TLS_PASS selected press replaced by release before real output admission, camera and next input progress; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
         checkMotionSelector();
         checkQueueAge();
@@ -211,6 +279,7 @@ public final class RoomHumanInputTlsTest {
         InetAddress addr=InetAddress.getByName("127.0.0.1");
         checkExpiredQueuedMotion(hostContext,guestContext,addr);
         checkRetiredOutputMotion(hostContext,guestContext,addr);
+        checkSupersededOutputInput(hostContext,guestContext,addr);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,addr,0,"Host","Same story");
             RoomTls.Client guest2=RoomTls.Client.connect(guestContext,addr,host.port(),"Two");
             RoomTls.Client guest3=RoomTls.Client.connect(guestContext,addr,host.port(),"Three");

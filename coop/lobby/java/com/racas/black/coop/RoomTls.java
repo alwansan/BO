@@ -1063,6 +1063,7 @@ public final class RoomTls {
         private final ArrayBlockingQueue<QueuedGuestMotion> cameraFrames=new ArrayBlockingQueue<>(1);
         // Coarse expiry diagnostics, once per channel for this connection.
         private boolean reportedExpiredInput,reportedExpiredCamera,reportedRevokedMotionAtOutput;
+        private boolean reportedSupersededInputAtOutput;
         private final Thread inputWriter;
         private int lastQueuedInputSequence;
         private int lastQueuedEyeSequence;
@@ -1547,17 +1548,32 @@ public final class RoomTls {
                     // selected motion waits. Recheck its authority once output
                     // is acquired, without holding lifecycle across socket I/O.
                     // Lifecycle producers never acquire out while holding lifecycle.
-                    final boolean eligible,expired;
+                    final boolean eligible,superseded,expired;
                     synchronized(out){
                         if(closed.get())return;
-                        eligible=motionFrameCurrentForWrite(packet);
-                        expired=eligible&&!queued.freshAt(System.nanoTime());
-                        if(eligible&&!expired)RoomWire.write(out,frame);
+                        synchronized(lifecycle){
+                            eligible=motionFrameCurrentForWrite(packet);
+                            // Input is a latest-state channel, not a reliable
+                            // edge queue. A release accepted while this packet
+                            // waited must not be preceded by an obsolete press.
+                            // Camera has its independent bounded-age channel.
+                            superseded=eligible&&!camera&&
+                                RoomHumanInputWire.parse(packet).sequence<lastQueuedInputSequence;
+                        }
+                        expired=eligible&&!superseded&&!queued.freshAt(System.nanoTime());
+                        if(eligible&&!superseded&&!expired)RoomWire.write(out,frame);
                     }
                     if(!eligible){
                         if(!reportedRevokedMotionAtOutput){
                             reportedRevokedMotionAtOutput=true;
                             record("GUEST_MOTION_REVOKED_AT_OUTPUT");
+                        }
+                        continue;
+                    }
+                    if(superseded){
+                        if(!reportedSupersededInputAtOutput){
+                            reportedSupersededInputAtOutput=true;
+                            record("GUEST_INPUT_SUPERSEDED_AT_OUTPUT");
                         }
                         continue;
                     }
