@@ -182,6 +182,13 @@ static void OrdinaryTeamProgress(){
                 OriginalNpcValue enemy{};
                 assert(npcs[i].Read(0,now,enemy)==(round!=6));
                 if(round>3)assert(prior.objectives.values[0].counter==round-1);
+                const auto update=BuildGuestTeamProgressUpdate(round==3?nullptr:&prior,view);
+                assert(update.replaceAll==(round==3)&&update.rows.size()==2&&
+                    update.scope==scope&&update.humanTick==round&&
+                    update.npcTick==npcs[i].Tick()&&
+                    SameOriginalGuestCanonicalScope(update.launch,key));
+                for(size_t row=0;row<2;++row)
+                    assert(update.rows[row].row==row&&update.rows[row].value==values[row]);
             }
             if(round>=3){
                 for(uint8_t i=1;i<count-1;++i)
@@ -194,9 +201,102 @@ static void OrdinaryTeamProgress(){
     }
     std::cout<<"ORIGINAL_TEAM_OBJECTIVE_PROGRESS_VIEW_PASS coherent human and independent NPC lanes, empty final NPC frame, identical detached progress for all guests; staged values only\n";
 }
+// A display consumer of valid prepared records sees value changes, not
+// the human/NPC publication cadence. Test ordinary counters, opaque states
+// and a fresh stage with an empty then repopulated local descriptor layout.
+static void OrdinaryObjectiveDisplayUpdates(){
+    using namespace blackcoop;
+    constexpr OriginalObjectiveDescriptorId first{1,2,3,4,5,6,7,8};
+    constexpr OriginalObjectiveDescriptorId second{8,7,6,5,4,3,2,1};
+    constexpr OriginalObjectiveDescriptorId third{3,1,4,1,5,9,2,6};
+    OriginalObjectiveStoryScope scope{};
+    scope.session[0]=91;scope.token=11;scope.rosterRevision=4;
+    scope.mission=0;scope.stage=1;scope.sceneEpoch=21;scope.participants=7;
+    OriginalGuestLaunchMatchKey key{};
+    key.originalEpisode=10;key.sceneEpoch=21;key.rosterRevision=4;
+    key.tokenLo=11;key.stage=1;key.selfSlot=2;key.participants=7;
+    const std::array<OriginalObjectiveDescriptorId,3> ids{first,second,third};
+    std::array<OriginalObjectiveValue,3> values{{
+        {first,1,1},{second,7,1},{third,3,0}
+    }};
+    auto prepare=[&](std::span<const OriginalObjectiveDescriptorId> expected,
+                     std::span<const OriginalObjectiveValue> records,
+                     uint32_t tick){
+        OriginalObjectiveStorySnapshot snapshot{};
+        GuestTeamProgressView view{};
+        assert(CaptureOriginalObjectiveStorySnapshot(scope,records,snapshot));
+        assert(PrepareOriginalObjectiveStorySnapshot(snapshot,scope,expected,view.objectives));
+        view.launch=key;view.humanTick=tick;view.npcTick=20+tick/2;
+        return view;
+    };
+    // Model only an owned detached display table, never an engine/HUD write.
+    std::vector<OriginalObjectiveValue> display;
+    auto consume=[&](const GuestTeamProgressUpdate& update){
+        if(update.replaceAll)display.resize(update.rows.size());
+        for(const auto& row:update.rows){
+            assert(row.row<display.size());display[row.row]=row.value;
+        }
+    };
+    auto previous=prepare(ids,values,1);
+    auto delta=BuildGuestTeamProgressUpdate(nullptr,previous);
+    assert(delta.replaceAll&&delta.rows.size()==3);
+    consume(delta);assert(display==previous.objectives.values);
+    auto current=prepare(ids,values,2);
+    delta=BuildGuestTeamProgressUpdate(&previous,current);
+    assert(!delta.replaceAll&&delta.rows.empty()&&delta.humanTick==2);
+    consume(delta);assert(display==current.objectives.values);
+    previous=current;
+    // Counter-only, state-only, then two independently changed rows.
+    ++values[0].counter;
+    current=prepare(ids,values,3);
+    delta=BuildGuestTeamProgressUpdate(&previous,current);
+    assert(!delta.replaceAll&&delta.rows.size()==1&&delta.rows[0].row==0);
+    consume(delta);assert(display==current.objectives.values);
+    previous=current;
+    values[1].state=2;
+    current=prepare(ids,values,4);
+    delta=BuildGuestTeamProgressUpdate(&previous,current);
+    assert(!delta.replaceAll&&delta.rows.size()==1&&delta.rows[0].row==1);
+    consume(delta);assert(display==current.objectives.values);
+    previous=current;
+    values[0].counter+=2;values[2].state=1;
+    current=prepare(ids,values,5);
+    delta=BuildGuestTeamProgressUpdate(&previous,current);
+    assert(!delta.replaceAll&&delta.rows.size()==2&&
+        delta.rows[0].row==0&&delta.rows[1].row==2);
+    consume(delta);assert(display==current.objectives.values);
+    const auto retained=delta.rows[0].value;
+    previous=current;
+    // The next stage has no descriptors initially. Full replace clears
+    // the previous mission display even though this update has no rows.
+    ++scope.token;++scope.stage;++scope.sceneEpoch;
+    ++key.tokenLo;++key.stage;++key.sceneEpoch;++key.originalEpisode;
+    current=prepare({}, {},1);
+    delta=BuildGuestTeamProgressUpdate(&previous,current);
+    assert(delta.replaceAll&&delta.rows.empty()&&delta.scope==scope);
+    consume(delta);assert(display.empty());
+    previous=current;
+    current=prepare(ids,values,2);
+    delta=BuildGuestTeamProgressUpdate(&previous,current);
+    assert(delta.replaceAll&&delta.rows.size()==3);
+    consume(delta);assert(display==current.objectives.values);
+    // Stable layout and scope still require a whole new baseline on a new
+    // signed scene, not a patch against a previous mission's row indices.
+    previous=current;
+    ++scope.token;++scope.sceneEpoch;++key.tokenLo;++key.sceneEpoch;
+    ++key.originalEpisode;
+    current=prepare(ids,values,1);
+    delta=BuildGuestTeamProgressUpdate(&previous,current);
+    assert(delta.replaceAll&&delta.rows.size()==3);
+    consume(delta);assert(display==current.objectives.values);
+    current.objectives.values.clear();
+    assert(delta.rows.size()==3&&delta.rows[0].value==retained);
+    std::cout<<"ORIGINAL_TEAM_OBJECTIVE_DISPLAY_UPDATES_PASS stable rows, independent counter/state changes, no-op frames, empty stage clear and new scope full refresh; staged values only\n";
+}
 int main(){
     OrdinaryTeamContinuation();
     OrdinaryTeamProgress();
+    OrdinaryObjectiveDisplayUpdates();
     HostMissionBarrier host;GuestMissionBarrier guest,third;
     const MissionTicket a{31,751,7,1,900,0b0111};
     MissionTicket commit{};

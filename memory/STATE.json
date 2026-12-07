@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryTeamObjectiveDisplayUpdates": {
+    "date": "2026-12-07",
+    "base": "1cf5203441525de5b5289bac66975e9b9343d214",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "udp": 47896442588,
+      "story": 47896442647,
+      "storyJob": 146900173299,
+      "markers": [
+        "ORIGINAL_TEAM_OBJECTIVE_PROGRESS_VIEW_PASS"
+      ]
+    },
+    "change": "Add detached display update builder for previously prepared GuestTeamProgressView values. Exact same objective/launch scope and descriptor layout retain row identity; publish changed rows in order, no changes for a world-only update, whole-table replacement for first frame, changed layout or new scope including empty table. Own values and retain stamps. No engine/HUD integration, objective ordering/freshness proof, network delta, or changed validation guard.",
+    "test": "ORIGINAL_TEAM_OBJECTIVE_DISPLAY_UPDATES_PASS expected. Existing coherent multi-guest progress fixture now consumes the update builder; separate positive display fixture checks unchanged values, independent counter/state, two changed rows, empty stage and full replacement, owned data. No local run; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Ali directs no rerun of contradictory roster network case; no guard weakening. Continue independent ordinary valid inputs."
+    },
+    "next": "Verify story and UDP CI; check literal marker. Continue independent ordinary gameplay development within allowed paths. No private path/assets/keys/lab; no two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryTeamObjectiveProgressView": {
     "date": "2026-12-07",
     "base": "e5c9d375971394de5e789d943155758e0761d58d",

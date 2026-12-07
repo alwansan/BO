@@ -62,4 +62,50 @@ bool PrepareGuestTeamProgressView(
        !npcs.SameAcceptedFrame(capturedNpcs,finished))return false;
     std::swap(out,candidate);return true;
 }
+// A detached consumer update, not a transport delta or a new validation
+// policy. The caller supplies two independently prepared display views
+// (previous visible view, current independently selected view). No
+// objective sequence, freshness, completion or native write is inferred.
+struct GuestTeamObjectiveRowUpdate {
+    size_t row=0;
+    blackcoop::OriginalObjectiveValue value{};
+};
+struct GuestTeamProgressUpdate {
+    blackcoop::OriginalObjectiveStoryScope scope{};
+    blackcoop::OriginalGuestLaunchMatchKey launch{};
+    uint32_t humanTick=0,npcTick=0;
+    bool replaceAll=false;
+    std::vector<GuestTeamObjectiveRowUpdate> rows;
+};
+
+// Same scope and descriptor layout: update only changed counter/state
+// values, in original row order. New scope, first frame or changed local
+// layout: replace the complete display, including a valid empty layout.
+// Every update owns its values; no alias to a mutable host/guest snapshot.
+inline GuestTeamProgressUpdate BuildGuestTeamProgressUpdate(
+    const GuestTeamProgressView* previous,const GuestTeamProgressView& current){
+    using blackcoop::SameOriginalGuestCanonicalScope;
+    GuestTeamProgressUpdate update{};
+    update.scope=current.objectives.scope;
+    update.launch=current.launch;
+    update.humanTick=current.humanTick;
+    update.npcTick=current.npcTick;
+    const auto& values=current.objectives.values;
+    bool same=previous&&previous->objectives.scope==current.objectives.scope&&
+        SameOriginalGuestCanonicalScope(previous->launch,current.launch)&&
+        previous->objectives.values.size()==values.size();
+    if(same){
+        for(size_t i=0;i<values.size();++i){
+            if(previous->objectives.values[i].descriptorId!=values[i].descriptorId){
+                same=false;break;
+            }
+        }
+    }
+    update.replaceAll=!same;
+    for(size_t i=0;i<values.size();++i){
+        if(!same||previous->objectives.values[i]!=values[i])
+            update.rows.push_back({i,values[i]});
+    }
+    return update;
+}
 } // namespace bo_story
