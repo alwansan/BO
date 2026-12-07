@@ -309,6 +309,18 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('coopOriginalHostObjectScopeCurrent(int[] scope, int sequence)',java)
             self.assertIn('RoomAppRooms.isHostObjectScopeCurrentFromGameThread(scope,sequence)',java)
             self.assertIn('OriginalHostObjectAuthorityCurrent(env,activity,match,event.sequence)',post_frame)
+            part_scope=post_frame.split('inline bool OriginalGuestPartLocalScopeCurrent(',1)[1].split('inline void ObserveOriginalGuestPendingPart(',1)[0]
+            self.assertIn('GuestOriginalLaunchMatch().ReadMatchedKey(live,world)',part_scope)
+            self.assertIn('SameOriginalGuestCanonicalScope(match,live)',part_scope)
+            self.assertIn('OriginalModHumanSceneCurrent(scene,now)',part_scope)
+            part_probe=post_frame.split('inline void ObserveOriginalGuestPendingPart(',1)[1].split('inline void ApplyOriginalGuestPartOnFrame(',1)[0]
+            self.assertLess(part_probe.index('OriginalHostObjectAuthorityCurrent(env,activity,match,event.sequence)'),
+                            part_probe.index('if(!OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks()))return;'))
+            self.assertLess(part_probe.index('if(!OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks()))return;'),
+                            part_probe.index('SampleOriginalPropPartOnFrameThread('))
+            self.assertIn('return OriginalGuestPartLocalScopeCurrent(world,key,SDL_GetTicks());',post_frame)
+            adapter=(root/'src/coop/room_original_authorized_part_adapter.hpp').read_text(encoding='utf-8')
+            self.assertIn('return native_.CurrentOriginalPartEvent(key,event)&&\n         authority_(key,event.sequence)&&\n         native_.CurrentOriginalPartEvent(key,event);',adapter)
             cheats=(root/'src/game/cheats.cpp').read_text(encoding='utf-8')
             config=(root/'config/game.toml').read_text(encoding='utf-8')
             self.assertIn('at = 0x001DEDC9\ncall = "CoopRouteOriginalSetupModel"',config)

@@ -18,10 +18,12 @@ struct TestPartIO {
  bool cancelAfterReadback=false;
  bool identityAvailable=true;
  unsigned reads=0;
+ bool localCurrent=true;
  uint64_t OriginalScene()const{return 99;}
- bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey&,
+ bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
                                const OriginalHostObjectEvent& event){
-   return event.sequence==1&&scope.originalEpisode==61;
+   return localCurrent&&event.sequence==1&&scope.originalEpisode==61&&
+       SameOriginalGuestCanonicalScope(scope,key);
  }
  bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
                           OriginalUnitPropPartSample& out){
@@ -53,7 +55,7 @@ struct TestPartIO {
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
     JNIEnv* env,jclass,jobject activity,jint mode){
-  assert(mode>=0&&mode<9);
+  assert(mode>=0&&mode<12);
   const auto cls=env->GetObjectClass(activity);
   assert(cls&&!env->ExceptionCheck());
   // Host storage is an independent fixture with different local addresses
@@ -157,8 +159,16 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
   }
   if(mode==2)env->SetBooleanField(activity,env->GetFieldID(cls,"cancelDuringApply","Z"),JNI_TRUE);
   io.cancelAfterReadback=mode==3;
+  unsigned authorityCalls=0;
   auto authority=[&](const OriginalGuestLaunchMatchKey& current,uint32_t sequence){
-   return OriginalHostObjectAuthorityCurrent(env,activity,current,sequence);
+   const bool accepted=OriginalHostObjectAuthorityCurrent(env,activity,current,sequence);
+   ++authorityCalls;
+   // Real Java authority remains valid; only synthetic native admission
+   // changes during the JNI boundary. The numeric scene ID stays 99.
+   if(mode>=9&&authorityCalls==static_cast<unsigned>(mode-8)){
+    assert(accepted);io.localCurrent=false;
+   }
+   return accepted;
   };
   OriginalAuthorizedPartAdapter adapter(io,authority);
   const auto result=inbox.ApplyNext(adapter,key,99);
@@ -188,6 +198,20 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verify(
    assert(result==OriginalObjectApplyResult::Rejected&&io.writes==0&&
        io.reads==0&&io.sample==guestBefore);
    assert(inbox.ApplyNext(adapter,key,99)==OriginalObjectApplyResult::Rejected&&io.writes==0);
+  }
+  if(mode==9||mode==10){
+   assert(result==OriginalObjectApplyResult::Rejected&&!inbox.Poisoned()&&
+       inbox.Pending()==1&&io.writes==0&&io.reads==static_cast<unsigned>(mode-9)&&
+       io.sample==guestBefore);
+   assert(OriginalHostObjectAuthorityCurrent(env,activity,key,1));
+   io.localCurrent=true;
+   assert(inbox.ApplyNext(adapter,key,99)==OriginalObjectApplyResult::Applied&&
+       io.writes==1&&inbox.Pending()==0);
+  }
+  if(mode==11){
+   assert(result==OriginalObjectApplyResult::Quarantined&&inbox.Poisoned()&&io.writes==1);
+   io.localCurrent=true;
+   assert(inbox.ApplyNext(adapter,key,99)==OriginalObjectApplyResult::Quarantined&&io.writes==1);
   }
   env->DeleteLocalRef(eventArray);env->DeleteLocalRef(scopeArray);env->DeleteLocalRef(cls);
   return JNI_TRUE;

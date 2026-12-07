@@ -14,12 +14,13 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     private static native boolean verifyRejectedPoll(NativeObjectAuthorityHarness activity,int fault);
     public static void main(String[] args)throws Exception{
         System.load(args[1]);
-        for(int mode=0;mode<9;++mode){
+        for(int mode=0;mode<12;++mode){
             try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
                 if(!verify(activity,mode))throw new AssertionError("Native authority result");
                 System.out.println("REAL_JNI_TLS_PART_AUTHORITY_PASS mode="+mode);
             }
         }
+        System.out.println("REAL_JNI_TLS_PART_LOCAL_AUTHORITY_RECHECK_PASS local admission lost across three real JNI authority queries; no pre-write mutation and post-write quarantine; synthetic only");
         try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
             if(!verifyPoll(activity))throw new AssertionError("Native poll continuity");
             System.out.println("REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS");

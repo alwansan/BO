@@ -16,7 +16,12 @@ public:
  uint64_t OriginalScene()const{return native_.OriginalScene();}
  bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
                                const OriginalHostObjectEvent& event){
-  return native_.CurrentOriginalPartEvent(key,event)&&authority_(key,event.sequence);
+  // The synchronous Java check may consume native scene freshness or
+  // observe a replacement local launch. Never carry the pre-JNI native
+  // admission across it. No native publication lease is held here.
+  return native_.CurrentOriginalPartEvent(key,event)&&
+         authority_(key,event.sequence)&&
+         native_.CurrentOriginalPartEvent(key,event);
  }
  bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
                          OriginalUnitPropPartSample& sample){

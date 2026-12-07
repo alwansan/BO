@@ -1,3 +1,13 @@
+## Chat Work69 — إعادة تأهيل مصدر تفاعل الجزء بعد JNI، 2026-12-07
+
+على `96bcbd7214f8a55ef9f8e682e50540e5951b31b8` CI 4/4: preflight47746848893/job146390494732 أكد MOD_HUMAN_RENDER_LOCK_CLOCK_PASS؛ parallel47746848883 وAndroid source47746848847 وUDP47746848891 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في تشخيص/adapter تفاعل الجزء: native local admission قبل Java فقط؛ الاستدعاء قد ينهي صلاحية المشهد أو يغير تذكرة إطلاقه. نستخدم نفس predicate exact 9 fields + world + scene freshness قبل/بعد JNI، وread-only pending probe يعيد التحقق قبل sample؛ adapter يعيد native CurrentOriginalPartEvent بعد Java true. لا تغيير في writer أو lease أو wire أو quarantine أو READY/COMMIT؛ BO_COOP_ENABLE_GUEST_PART_APPLY يبقى 0 افتراضياً. ليست lease ذرية أو تنفيذ أصلي مقاس.
+
+fixture real JNI/TLS modes 9–11: Java authority true مع انتهاء native admission بعد query1 أو2 قبل أي write (إبقاء FIFO وتعافٍ صحيح)، query3 بعد write اصطناعي يسبب quarantine دون تكرار. REAL_JNI_TLS_PART_LOCAL_AUTHORITY_RECHECK_PASS متوقعة؛ staging يثبت ترتيب الفحوص. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — ساعة عرض الحركة بعد قفل الرسوم، 2026-12-07
 
 على `1dd64e509050a8fbc84f2026037a1e5e60542c4a` CI 6/6: preflight47745683268/job146386809780 أكد REAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS وREAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS وREAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS؛ TLS47745683231 وparallel47745683292 وAndroid source47745683232 وAndroid platform47745683226 وUDP47745683300 ناجحة. لا إعادة يدوية.

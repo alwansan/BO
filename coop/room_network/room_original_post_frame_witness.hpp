@@ -445,16 +445,26 @@ inline void ApplyOriginalGuestObjectiveTransition(
   if(diagnostic)SendSafeWorldCodeToAndroid(diagnostic);
 }
 
+// The numeric world/episode alone is not the complete local launch.
+// This predicate is read-only and used on both sides of JNI authority.
+inline bool OriginalGuestPartLocalScopeCurrent(uint32_t world,
+    const OriginalGuestLaunchMatchKey& match,uint64_t now)noexcept{
+ OriginalGuestLaunchMatchKey live{};
+ ModHumanOriginalScene scene{};
+ return ValidOriginalGuestCanonicalScope(match)&&
+    GuestOriginalLaunchMatch().ReadMatchedKey(live,world)&&
+    SameOriginalGuestCanonicalScope(match,live)&&
+    OriginalModHumanScenes().Read(now,scene)&&scene.world==world&&
+    scene.episode==match.originalEpisode&&scene.level==match.level&&
+    scene.stage==match.stage&&OriginalModHumanSceneCurrent(scene,now);
+}
+
 inline void ObserveOriginalGuestPendingPart(uint32_t world,const OriginalGuestLaunchMatchKey& match,
                                              uint64_t now)noexcept{
  OriginalHostObjectEvent event;
  OriginalUnitPropKey key;
  if(!GuestOriginalHostObjects().PeekPart(match,event,key))return;
- ModHumanOriginalScene scene{};
- if(!OriginalModHumanScenes().Read(now,scene)||
-    scene.episode!=match.originalEpisode||scene.world!=world||
-    scene.level!=match.level||scene.stage!=match.stage||
-    !OriginalModHumanSceneCurrent(scene,now))return;
+ if(!OriginalGuestPartLocalScopeCurrent(world,match,now))return;
  static uint64_t lastProbe=0;
  if(lastProbe&&now>=lastProbe&&now-lastProbe<250u)return;
  lastProbe=now;
@@ -467,18 +477,20 @@ inline void ObserveOriginalGuestPendingPart(uint32_t world,const OriginalGuestLa
  if(env->ExceptionCheck()){env->ExceptionClear();return;}
  if(!authorized){
   static uint32_t rejectedEpisode=0;
-  if(rejectedEpisode!=scene.episode){
-   rejectedEpisode=scene.episode;SendSafeWorldCodeToAndroid(2149);
+  if(rejectedEpisode!=match.originalEpisode){
+   rejectedEpisode=match.originalEpisode;SendSafeWorldCodeToAndroid(2149);
   }
   return; // never inspect a retained event after its room scope is revoked
  }
+ // Do not sample or report the retained event on an expired local launch.
+ if(!OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks()))return;
  OriginalUnitPropPartSample sample;
  const int code=!SampleOriginalPropPartOnFrameThread(world,key,event.partIndex,sample)?2146:
        OriginalPartDepletionPreStateMatches(event,sample)?2148:2147;
  static uint32_t reportedEpisode=0;
  static int reported=0;
- if(reportedEpisode!=scene.episode||reported!=code){
-    reportedEpisode=scene.episode;reported=code;
+ if(reportedEpisode!=match.originalEpisode||reported!=code){
+    reportedEpisode=match.originalEpisode;reported=code;
     SendSafeWorldCodeToAndroid(code);
  }
 }
@@ -502,7 +514,7 @@ inline void ApplyOriginalGuestPartOnFrame(X86Context& ctx,uint32_t world,
   }
   bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
                                 const OriginalHostObjectEvent&)const{
-   return OriginalScene()==((uint64_t(key.originalEpisode)<<32)|world);
+   return OriginalGuestPartLocalScopeCurrent(world,key,SDL_GetTicks());
   }
   bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
                           OriginalUnitPropPartSample& sample)const{
