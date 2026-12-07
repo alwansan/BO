@@ -3,6 +3,18 @@
 #include "room_original_guest_host_object_contract.hpp"
 
 namespace blackcoop {
+// The caller holds the existing publication generation lease. The local
+// predicate must be read-only (no JNI) and pin the signed scene and observed
+// lifecycle boundaries. A false result is uncertain, never a retry permit.
+template<class LocalCurrent,class Sample,class Write>
+bool RunOriginalPartDepletionWithLocalScope(const OriginalUnitPropPartSample& before,
+     LocalCurrent&& current,Sample&& sample,Write&& write){
+ OriginalUnitPropPartSample live{},after{};
+ if(!current()||!sample(live)||live!=before||!current())return false;
+ write(live);
+ return current()&&sample(after)&&IsOriginalPartDepletion(live,after)&&current();
+}
+
 // NativeIO owns publication lifetime ONLY within its sample/write methods.
 // Authority may invoke JNI; it must never be invoked under that native lease.
 // This adapter does not enable a writer or establish engine lifetime safety.

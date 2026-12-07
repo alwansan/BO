@@ -1,4 +1,26 @@
 {
+  "work69ChatGuestPartLocalCallbackScope": {
+    "date": "2026-12-07",
+    "base": "b6db080afeef6c553eeb3d71b534e4966ad4e0db",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47782192942,
+      "preflightJob": 146503595734,
+      "parallel": 47782192854,
+      "androidSource": 47782192989,
+      "udp": 47782192880,
+      "markers": [
+        "ORIGINAL_GUEST_POST_INTERACTION_OBJECTIVE_SOURCE_PASS",
+        "ORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS",
+        "ORIGINAL_CANONICAL_ORDERED_CONVERGENCE_PASS"
+      ]
+    },
+    "change": "Opted-in native part adapter pins signed local launch and observed lifecycle stamp across authority checks and within existing publication-generation lease. Shared helper checks local scope before/after sample, after original callback and after endpoint readback. No JNI under lease, no new writer or activation; uncertain result retains quarantine.",
+    "test": "ORIGINAL_GUEST_PART_LOCAL_CALLBACK_SCOPE_PASS expected; eight synthetic modes. Not run locally.",
+    "next": "Verify ordinary CI and marker then independent gameplay gap; no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestPostInteractionObjectiveSource": {
     "date": "2026-12-07",
     "base": "9004536fea3969f89f66234f8de40f8746478ff0",

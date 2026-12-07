@@ -387,6 +387,20 @@ class RoomNetPrepareTests(unittest.TestCase):
             adapter=(root/'src/coop/room_original_authorized_part_adapter.hpp').read_text(encoding='utf-8')
             self.assertIn('return native_.CurrentOriginalPartEvent(key,event)&&\n         authority_(key,event.sequence)&&\n         native_.CurrentOriginalPartEvent(key,event);',adapter)
             self.assertIn('return native_.ConfirmNaturallyDepletedPart(match,event,key,live);',adapter)
+            scoped_part=adapter.split('bool RunOriginalPartDepletionWithLocalScope(',1)[1].split('// NativeIO owns',1)[0]
+            self.assertIn('if(!current()||!sample(live)||live!=before||!current())return false;',scoped_part)
+            self.assertLess(scoped_part.index('if(!current()'),scoped_part.index('write(live);'))
+            self.assertIn('return current()&&sample(after)&&IsOriginalPartDepletion(live,after)&&current();',scoped_part)
+            native_part=post_frame.split('struct NativePartIO {',1)[1].split('OriginalAuthorizedPartAdapter adapter(native,authority);',1)[0]
+            self.assertIn('OriginalGuestLaunchMatchKey expected;',native_part)
+            self.assertIn('!OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot());',native_part)
+            self.assertIn('SameOriginalGuestCanonicalScope(expected,key)&&LocalCurrent();',native_part)
+            self.assertIn('NativePartIO native{ctx,world,match,ObserveOriginalBoundarySnapshot()};',native_part)
+            self.assertLess(native_part.index('TryWithGeneration(before.prop.generation,'),
+                            native_part.index('RunOriginalPartDepletionWithLocalScope(before,'))
+            self.assertLess(native_part.index('RunOriginalPartDepletionWithLocalScope(before,'),
+                            native_part.index('kernel::CallGuest(invocation,0x001E5070u,'))
+            self.assertIn('[&]{return LocalCurrent();}',native_part)
             cheats=(root/'src/game/cheats.cpp').read_text(encoding='utf-8')
             config=(root/'config/game.toml').read_text(encoding='utf-8')
             self.assertIn('at = 0x001DEDC9\ncall = "CoopRouteOriginalSetupModel"',config)

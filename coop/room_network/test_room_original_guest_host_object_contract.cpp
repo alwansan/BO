@@ -235,7 +235,45 @@ static void TestNaturallyDepletedPart(){
  std::cout<<"ORIGINAL_GUEST_PART_NATURAL_CONVERGENCE_PASS exact local before/after receipt, authority and lifetime checks, single spend, no writer; synthetic only\n";
 }
 
+static void TestPartDepletionLocalScope(){
+ using namespace blackcoop;
+ // Reuse the production local-scope helper with synthetic reads/callback.
+ // No engine, JNI or lifetime claim. Failures after a callback are uncertain.
+ const OriginalUnitPropPartSample before{{0x200000u,0x210000u,0x220000u,9},
+     0x230000u,3,0x3F800000u,1,2};
+ for(unsigned mode=0;mode<8;++mode){
+  auto state=before;
+  bool current=true;
+  unsigned reads=0,writes=0,checks=0;
+  auto scope=[&]{
+   ++checks;
+   if(mode==1&&checks==1)current=false;
+   return current;
+  };
+  auto sample=[&](OriginalUnitPropPartSample& out){
+   ++reads;out=state;
+   if(mode==2&&reads==1)current=false;
+   if(mode==3&&reads==1)++out.prop.generation;
+   if(mode==5&&reads==2)current=false;
+   if(mode==6&&reads==2)return false;
+   return true;
+  };
+  auto write=[&](const OriginalUnitPropPartSample& live){
+   assert(live==before);++writes;state.healthBits=0;
+   if(mode!=7)state.definition=UINT32_MAX;
+   if(mode==4)current=false;
+  };
+  const bool ok=RunOriginalPartDepletionWithLocalScope(before,scope,sample,write);
+  assert(ok==(mode==0));
+  assert(writes==(mode==0||mode>=4?1u:0u));
+  assert(reads==(mode==1?0u:mode==0||mode>=5?2u:1u));
+  if(mode==0)assert(checks==4);
+ }
+ std::cout<<"ORIGINAL_GUEST_PART_LOCAL_CALLBACK_SCOPE_PASS local scope around sample, callback and readback; synthetic only\n";
+}
+
 int main(){
+ TestPartDepletionLocalScope();
  TestUnsignedObjectRevision();
  TestNaturallyDepletedPart();
  using namespace blackcoop;

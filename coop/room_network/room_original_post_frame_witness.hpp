@@ -578,6 +578,12 @@ inline void ApplyOriginalGuestPartOnFrame(X86Context& ctx,uint32_t world,
  struct NativePartIO {
   X86Context& context;
   uint32_t world;
+  OriginalGuestLaunchMatchKey expected;
+  OriginalBoundarySnapshot boundaries;
+  bool LocalCurrent()const noexcept{
+   return OriginalGuestPartLocalScopeCurrent(world,expected,SDL_GetTicks())&&
+       !OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot());
+  }
   uint64_t OriginalScene()const{
    OriginalGuestLaunchMatchKey current{};
    ModHumanOriginalScene scene{};
@@ -590,7 +596,7 @@ inline void ApplyOriginalGuestPartOnFrame(X86Context& ctx,uint32_t world,
   }
   bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
                                 const OriginalHostObjectEvent&)const{
-   return OriginalGuestPartLocalScopeCurrent(world,key,SDL_GetTicks());
+   return SameOriginalGuestCanonicalScope(expected,key)&&LocalCurrent();
   }
   bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
                           OriginalUnitPropPartSample& sample)const{
@@ -602,18 +608,22 @@ inline void ApplyOriginalGuestPartOnFrame(X86Context& ctx,uint32_t world,
    // No writer and no JNI inside receipt validation. The adapter already
    // rechecked Java authority before the independently sampled endpoint.
    const auto now=static_cast<uint64_t>(SDL_GetTicks());
-   if(!OriginalGuestPartLocalScopeCurrent(world,match,now))return false;
+   if(!SameOriginalGuestCanonicalScope(expected,match)||!LocalCurrent())return false;
    return LocalGuestPartReceipts().Consume(match,world,ObserveOriginalBoundarySnapshot(),
        OriginalUnitPublications().Generation(),now,event,key,live);
   }
   bool DepleteOriginalPart(const OriginalUnitPropKey& key,const OriginalUnitPropPartSample& before){
    return OriginalUnitPublications().TryWithGeneration(before.prop.generation,[&]{
-    OriginalUnitPropPartSample current,after;
-    if(!SampleOriginalPart(key,before.partIndex,current)||current!=before)return false;
-    X86Context invocation=context;
-    invocation.eax=current.prop.object;
-    kernel::CallGuest(invocation,0x001E5070u,{current.partIndex,current.healthBits,1u});
-    return SampleOriginalPart(key,current.partIndex,after)&&IsOriginalPartDepletion(current,after);
+    return RunOriginalPartDepletionWithLocalScope(before,
+        [&]{return LocalCurrent();},
+        [&](OriginalUnitPropPartSample& sample){
+         return SampleOriginalPart(key,before.partIndex,sample);
+        },
+        [&](const OriginalUnitPropPartSample& current){
+         X86Context invocation=context;
+         invocation.eax=current.prop.object;
+         kernel::CallGuest(invocation,0x001E5070u,{current.partIndex,current.healthBits,1u});
+        });
    });
   }
  };
@@ -625,7 +635,7 @@ inline void ApplyOriginalGuestPartOnFrame(X86Context& ctx,uint32_t world,
   if(activity)env->DeleteLocalRef(activity);
   return;
  }
- NativePartIO native{ctx,world};
+ NativePartIO native{ctx,world,match,ObserveOriginalBoundarySnapshot()};
  auto authority=[&](const OriginalGuestLaunchMatchKey& key,uint32_t sequence){
   return OriginalHostObjectAuthorityCurrent(env,activity,key,sequence);
  };

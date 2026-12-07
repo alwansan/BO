@@ -1,3 +1,13 @@
+## Chat Work69 — حصر محاولة تدمير الجزء وقراءة نتيجتها بالمصدر المحلي، 2026-12-07
+
+على `b6db080afeef6c553eeb3d71b534e4966ad4e0db` CI 4/4: preflight47782192942/job146503595734 أكد ORIGINAL_GUEST_POST_INTERACTION_OBJECTIVE_SOURCE_PASS وORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS وORIGINAL_CANONICAL_ORDERED_CONVERGENCE_PASS؛ parallel47782192854 وAndroid source47782192989 وUDP47782192880 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في native part adapter الاختياري: تحت generation lease كان يعيد sample قبل CallGuest ويقرأ endpoint بعدها دون تثبيت signed local launch وobserved boundary عبر العملية نفسها. نثبت key وboundary stamp عند إنشاء NativePartIO، ونستخدم LocalCurrent في حارس authority المحلي وreceipt. helper RunOriginalPartDepletionWithLocalScope داخل نفس lease يفحص local scope قبل sample وبعدها، ثم بعد الاستدعاء وقبل/بعد قراءة endpoint. لا JNI داخل lease؛ لا تعديل callback أو parameters أو types أو صلاحيات الكاتب، وopt-in يبقى 0. الفشل بعد callback نتيجة غير مؤكدة مع quarantine القائم؛ حتى رفض داخل محاولة الكاتب لا يفتح retry. لا ادعاء ذرية أو lifetime كامل أو نتيجة محرك حي.
+
+fixture ثماني حالات: نجاح، فقد scope قبل sample أو خلالها، generation mismatch، فقد بعد callback أو خلال readback، readback unavailable أو endpoint غير مطابق. ORIGINAL_GUEST_PART_LOCAL_CALLBACK_SCOPE_PASS متوقعة؛ staging يثبت اتصال helper داخل lease. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — إعادة تأهيل مصدر أهداف الضيف بعد التفاعل، 2026-12-07
 
 على `9004536fea3969f89f66234f8de40f8746478ff0` CI 3/3: preflight47775847910/job146482808681 أكد ORIGINAL_HOST_OBJECTIVE_PROP_DEPLETION_REFRESH_PASS وORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS وORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS؛ Android source47775847918 وUDP47775848070 ناجحة. الرأس السابق 95596921bd5ae5d2ebce386cfd9371250487d6dd كان 3/4 بسبب عدد NoteRefresh القديم فقط؛ صحح preflight إلى ثلاثة مع فحص كل مسار وحارس epoch، لا إعادة يدوية.
