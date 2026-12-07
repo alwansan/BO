@@ -1172,7 +1172,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             # Initial root acquisition must still use the guarded helper.
             # The new final eye-source gate may reread the world root only
             # after checking its exact span and the full expected world.
-            final_eye=eye.split('const bool eyeSourceQualified=ConfirmOriginalEyePublication(',1)[1].split('if(!eyeSourceQualified)padIntent=',1)[0]
+            final_eye=eye.split('const auto eyeSceneCurrent=',1)[1].split('const bool eyeSourceQualified=ConfirmOriginalEyePublication(',1)[0]
+            self.assertIn('eyeSceneCurrent);',eye.split('const bool eyeSourceQualified=ConfirmOriginalEyePublication(',1)[1].split('if(!eyeSourceQualified)padIntent=',1)[0])
             self.assertEqual(eye.count('kernel::R32(layout::kWorld)'),1)
             self.assertIn('OriginalGuestSpanCommitted(layout::kWorld,4u)&&\n'
                           '                    OriginalGuestSpanCommitted(world,0x5CC0u)&&\n'
@@ -1292,6 +1293,20 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('"coopPublishOriginalHostObjectives","([IIIIJ[BI)V"',eye)
             self.assertIn('const bool sampleScene=originalLocalSceneRunning&&',eye)
             self.assertIn('if(sampleScene){',eye)
+            ready_source=eye.split('if(sampleScene){',1)[1].split('int peerMask=0;',1)[0]
+            self.assertIn('return eyeSourceQualified&&ConfirmOriginalEyePublication(sceneQualified,',ready_source)
+            self.assertIn('sampledEpisode,coreEpisode,world,original_player,at,',ready_source)
+            self.assertIn('eyeSceneCurrent);',ready_source)
+            self.assertIn('guestLaunch,guestKey,coreEpisode,world,coreLevel,coreStage,nativeReadyCurrent);',ready_source)
+            self.assertLess(ready_source.index('if(readySourceCurrent()){'),ready_source.index('env->GetMethodID('))
+            self.assertLess(ready_source.index('ReadOriginalObjectivePayload('),ready_source.index('if(!env->ExceptionCheck()&&readySourceCurrent())'))
+            self.assertLess(ready_source.index('if(!env->ExceptionCheck()&&readySourceCurrent())'),ready_source.index('env->CallVoidMethod(activity,readyMethod,'))
+            ready_contract=(root/'src/coop/room_original_guest_launch_match_contract.hpp').read_text(encoding='utf-8').split('inline bool ConfirmOriginalRunningReadySource(',1)[1]
+            self.assertIn('!ValidOriginalGuestCanonicalScope(expected)',ready_contract)
+            self.assertIn('expected.originalEpisode!=episode||expected.level!=level||expected.stage!=stage',ready_contract)
+            self.assertIn('!launch.ReadMatchedKey(live,world)',ready_contract)
+            self.assertIn('!SameOriginalGuestCanonicalScope(expected,live)',ready_contract)
+            self.assertLess(ready_contract.index('else if(launch.ReadMatchedKey(live))return false;'),ready_contract.index('return nativeCurrent();'))
             self.assertNotIn('if(sampleScene&&signedHostEpoch',eye)
             self.assertIn('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,world,coreLevel,coreStage,\n'
                           '            originalLocalSceneRunning&&lookSourceMatched&&peerMask!=0,signedHostEpoch);',eye)

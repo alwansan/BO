@@ -341,10 +341,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIIIIIIII)V");
         const ModHumanOriginalScene eyeScene{coreEpisode,world,
             static_cast<uint32_t>(coreLevel),static_cast<uint32_t>(coreStage),at};
-        const bool eyeSourceQualified=ConfirmOriginalEyePublication(sceneQualified,
-            sampledEpisode,coreEpisode,world,original_player,at,
-            []() noexcept {return static_cast<uint64_t>(SDL_GetTicks());},
-            [&]() noexcept {
+        const auto eyeSceneCurrent=[&]() noexcept {
                 return OriginalModHumanSceneCurrent(eyeScene,SDL_GetTicks())&&
                     OriginalGuestSpanCommitted(layout::kWorld,4u)&&
                     OriginalGuestSpanCommitted(world,0x5CC0u)&&
@@ -356,7 +353,11 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                     kernel::G<uint8_t>(world+0x5AECu)==eyeScene.level&&
                     kernel::G<uint8_t>(world+0x5AEDu)==eyeScene.stage&&
                     OriginalModHumanSceneCurrent(eyeScene,SDL_GetTicks());
-            });
+            };
+        const bool eyeSourceQualified=ConfirmOriginalEyePublication(sceneQualified,
+            sampledEpisode,coreEpisode,world,original_player,at,
+            []() noexcept {return static_cast<uint64_t>(SDL_GetTicks());},
+            eyeSceneCurrent);
         // An unavailable qualified source also retires its pad-report floor.
         // Local diagnostic values are independent, but no expired vector
         // sample is sent at all, even for that diagnostic path.
@@ -401,7 +402,17 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
             lastReadyAt=at;
             OriginalGuestLaunchMatchKey guestKey{};
             const bool guestLaunch=GuestOriginalLaunchMatch().ReadMatchedKey(guestKey);
-            if(!guestLaunch||guestKey.originalEpisode==coreEpisode){
+            const auto nativeReadyCurrent=[&]() noexcept {
+                return eyeSourceQualified&&ConfirmOriginalEyePublication(sceneQualified,
+                    sampledEpisode,coreEpisode,world,original_player,at,
+                    []() noexcept {return static_cast<uint64_t>(SDL_GetTicks());},
+                    eyeSceneCurrent);
+            };
+            const auto readySourceCurrent=[&]() noexcept {
+                return ConfirmOriginalRunningReadySource(GuestOriginalLaunchMatch(),
+                    guestLaunch,guestKey,coreEpisode,world,coreLevel,coreStage,nativeReadyCurrent);
+            };
+            if(readySourceCurrent()){
                 jmethodID readyMethod=env->GetMethodID(
                     cls,"coopAttestOriginalRunningScene","(IIIIIIII[B)V");
                 if(env->ExceptionCheck())env->ExceptionClear();
@@ -411,7 +422,8 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                     jbyteArray objectives=guestLaunch?
                         ReadOriginalObjectivePayload(env,world,coreLevel,coreStage,
                             OriginalObjectivePayload::BindingIds):nullptr;
-                    env->CallVoidMethod(activity,readyMethod,
+                    if(!env->ExceptionCheck()&&readySourceCurrent())
+                        env->CallVoidMethod(activity,readyMethod,
                         static_cast<jint>(coreEpisode),
                         static_cast<jint>(coreLevel),static_cast<jint>(coreStage),
                         static_cast<jint>(guestLaunch?guestKey.sceneEpoch:0),

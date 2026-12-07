@@ -1,4 +1,29 @@
 {
+  "work69ChatReadyFinalNativeSource": {
+    "date": "2026-12-07",
+    "base": "de10471552fc88893fc1e47653fd157fa6956a02",
+    "validation": {
+      "success": 7,
+      "total": 7,
+      "udp": 47827222210,
+      "parallel": 47827222163,
+      "harness": 47827222109,
+      "tls": 47827222152,
+      "androidSource": 47827222059,
+      "androidPlatform": 47827222829,
+      "preflight": 47827222110,
+      "preflightJob": 146656550194,
+      "tlsJob": 146656550455,
+      "markers": [
+        "ORIGINAL_HOST_OBJECTIVE_NATIVE_SOURCE_AGE_PASS",
+        "ORIGINAL_HOST_OBJECTIVE_NATIVE_JAVA_BUDGET_PASS"
+      ]
+    },
+    "change": "Original local READY attestation now checks exact native guest key (including world) and the existing bounded live eye scene/actor source before method lookup and after optional ID-array preparation. Host-shaped attestation cannot substitute for a changing guest key. Java role/exact TLS/optional binding, READY cadence and COMMIT unchanged; no writer or shared-world proof.",
+    "test": "ORIGINAL_RUNNING_READY_FINAL_SOURCE_PASS expected: stable host/guest, source invalidation, guest appearing/retiring/world mismatch, exact key fields and new launch attempt, same source accepted. Staging checks final guard order and original live eye checks. Not run locally.",
+    "next": "Verify automatic CI marker then independent ordinary gameplay. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostObjectiveNativeBudget": {
     "date": "2026-12-07",
     "base": "15e28493e0d4ff1784d6add3ef6652d0dc78a68c",

@@ -61,8 +61,57 @@ static void testIndependentSceneProgress(){
     assert(key.originalEpisode==12&&key.sceneEpoch==201&&key.level==3&&key.stage==3);
     std::cout<<"INDEPENDENT_LOCAL_SCENE_TIMELINES_PASS: host ahead, guest independent, same-stage reload without ticket, next stage; SOURCE FIXTURE ONLY\n";
 }
+static void testFinalReadySource(){
+    constexpr uint32_t episode=10,world=0x20000;
+    auto prepared=p(200,3,2);
+    for(unsigned mode=0;mode<14;++mode){
+        OriginalGuestLaunchMatchGate launch;
+        auto qualify=[&](const OriginalGuestPreparedStory& plan,uint32_t address){
+            assert(launch.ObserveOriginalStreamingEntry(episode,3,2,&plan)==78);
+            for(unsigned i=0;i<30;++i)
+                launch.ObserveOriginalRunningWorld(episode,address,3,2,true);
+        };
+        const bool guest=mode!=0&&mode!=1&&mode!=2;
+        if(guest)qualify(prepared,world);
+        OriginalGuestLaunchMatchKey expected{};
+        assert(launch.ReadMatchedKey(expected)==guest);
+        if(mode==2)qualify(prepared,world); // no guest key at preparation, now present
+        if(mode==4)launch.RetireOriginalUnload(episode);
+        if(mode==5){
+            launch.ObserveOriginalRunningWorld(episode,world+4,3,2,true);
+            for(unsigned i=1;i<30;++i)
+                launch.ObserveOriginalRunningWorld(episode,world+4,3,2,true);
+        }
+        if(mode==6)++expected.sceneEpoch;
+        if(mode==7)++expected.rosterRevision;
+        if(mode==8)++expected.tokenLo;
+        if(mode==9){expected.selfSlot=3;expected.participants=7;}
+        if(mode==10)++expected.originalEpisode;
+        if(mode==11)++expected.stage;
+        if(mode==12)++expected.level;
+        unsigned nativeReads=0;
+        const auto current=[&](){++nativeReads;return mode!=1&&mode!=13;};
+        const bool accepted=ConfirmOriginalRunningReadySource(launch,guest,expected,
+            episode,world,3,2,current);
+        assert(accepted==(mode==0||mode==3));
+        assert(nativeReads==((mode==0||mode==1||mode==3||mode==13)?1u:0u));
+    }
+    // A valid native guest candidate before preparation cannot survive a
+    // new launch attempt during preparation, even for the same stage.
+    OriginalGuestLaunchMatchGate launch;
+    assert(launch.ObserveOriginalStreamingEntry(episode,3,2,&prepared)==78);
+    for(unsigned i=0;i<30;++i)launch.ObserveOriginalRunningWorld(episode,world,3,2,true);
+    OriginalGuestLaunchMatchKey expected{};
+    assert(launch.ReadMatchedKey(expected));
+    const auto current=[](){return true;};
+    assert(ConfirmOriginalRunningReadySource(launch,true,expected,episode,world,3,2,current));
+    launch.ObserveOriginalLaunchAttempt(episode+1);
+    assert(!ConfirmOriginalRunningReadySource(launch,true,expected,episode,world,3,2,current));
+    std::cout<<"ORIGINAL_RUNNING_READY_FINAL_SOURCE_PASS stable host/guest, changed native scope or guest key rejected before READY; synthetic only\n";
+}
 int main(){
     testIndependentSceneProgress();
+    testFinalReadySource();
     OriginalGuestLaunchMatchGate g;
     OriginalGuestLaunchMatchKey result{};
     auto a=p(100,3,0);

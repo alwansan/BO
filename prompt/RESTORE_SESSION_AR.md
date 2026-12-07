@@ -1,3 +1,13 @@
+## Chat Work69 — تثبيت المصدر المحلي عند إرسال READY، 2026-12-07
+
+على `de10471552fc88893fc1e47653fd157fa6956a02` CI 7/7: UDP47827222210 وparallel47827222163 وharness47827222109 وTLS47827222152/job146656550455 وAndroid source47827222059 وAndroid platform47827222829 وpreflight47827222110/job146656550194 ناجحة. السجلات أكدت ORIGINAL_HOST_OBJECTIVE_NATIVE_SOURCE_AGE_PASS وORIGINAL_HOST_OBJECTIVE_NATIVE_JAVA_BUDGET_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة قبل READY: الاعتماد على originalLocalSceneRunning وguestKey قبل JNI/BindingIds فقط. نعيد استخدام eyeSceneCurrent وحارس ConfirmOriginalEyePublication (نفس العينة وحد 350ms وplayer/world/running/identity) مع ConfirmOriginalRunningReadySource قبل method lookup وبعد اختياري ID array. يحفظ guestLaunch/guestKey ويشترط exact local world/all fields، ولا يسمح بتحويل guest متغير إلى host-shaped. مسار host-shaped يظل بلا guest match وJava يحدد الدور والتذكرة الكاملة. لا تغيير optional binding أو READY cadence أو COMMIT/wire/actor/AI/save/writer. هذه آخر ملاحظة لا lease ذرية ولا إثبات عالم مشترك.
+
+fixture ORIGINAL_RUNNING_READY_FINAL_SOURCE_PASS متوقعة: host/guest stable، native loss، guest appears/retire/new attempt، world/key/episode/level/stage mismatch. staging يثبت ترتيب الحارس قبل lookup وبعد array وقبل READY، مع بقاء الحراس الأصلية. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حمل عمر إعداد أهداف المضيف إلى طابور TLS، 2026-12-07
 
 على `15e28493e0d4ff1784d6add3ef6652d0dc78a68c` CI 4/4: UDP47825145292 وparallel47825145478 وAndroid source47825145219 وpreflight47825145474/job146649396119 ناجحة. السجل أكد ORIGINAL_GUEST_OBJECTIVE_FINAL_BINDING_IDS_PASS؛ لا إعادة يدوية.

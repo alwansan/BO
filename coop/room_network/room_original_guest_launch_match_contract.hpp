@@ -149,4 +149,23 @@ public:
         out=evidence_;return true;
     }
 };
+
+/** Local final READY source only. Java still owns role and exact TLS ticket.
+ * A guest witness that changed during JNI preparation cannot fall back
+ * to a host-shaped attestation. No new readiness or actor authority. */
+template<class NativeCurrent>
+inline bool ConfirmOriginalRunningReadySource(const OriginalGuestLaunchMatchGate& launch,
+    bool guestLaunch,const OriginalGuestLaunchMatchKey& expected,
+    uint32_t episode,uint32_t world,int level,int stage,
+    NativeCurrent&& nativeCurrent)noexcept {
+    if(!episode||!world||level<0||level>7||stage<0||stage>15)return false;
+    OriginalGuestLaunchMatchKey live{};
+    if(guestLaunch){
+        if(!ValidOriginalGuestCanonicalScope(expected)||
+           expected.originalEpisode!=episode||expected.level!=level||expected.stage!=stage||
+           !launch.ReadMatchedKey(live,world)||
+           !SameOriginalGuestCanonicalScope(expected,live))return false;
+    }else if(launch.ReadMatchedKey(live))return false;
+    return nativeCurrent();
+}
 } // namespace blackcoop
