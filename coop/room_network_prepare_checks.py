@@ -913,7 +913,16 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('[](uint32_t addr) noexcept {return kernel::R32(addr);}',eye)
             self.assertNotIn('kernel::R32(game+layout::kGameState)',eye)
             self.assertNotIn('kernel::R32(layout::kGame)',eye)
-            self.assertNotIn('kernel::R32(layout::kWorld)',eye)
+            # Initial root acquisition must still use the guarded helper.
+            # The new final eye-source gate may reread the world root only
+            # after checking its exact span and the full expected world.
+            final_eye=eye.split('const bool eyeSourceQualified=ConfirmOriginalEyePublication(',1)[1].split('if(!eyeSourceQualified)padIntent=',1)[0]
+            self.assertEqual(eye.count('kernel::R32(layout::kWorld)'),1)
+            self.assertIn('OriginalGuestSpanCommitted(layout::kWorld,4u)&&\n'
+                          '                    OriginalGuestSpanCommitted(world,0x5CC0u)&&\n'
+                          '                    kernel::R32(layout::kWorld)==world&&',final_eye)
+            self.assertIn('OriginalModHumanSceneCurrent(eyeScene,SDL_GetTicks())&&',final_eye)
+            self.assertIn('kernel::R32(original_player)==0x28CFE0u&&kernel::R32(original_player+0xC4u)==2u'.replace('&&kernel','&&\n                    kernel'),final_eye)
             self.assertLess(eye.index('const auto roots=CaptureOriginalEyeSceneRoots('),
                             eye.index('stable.Observe(game,state,layout::kFrontEnd,world,true)'))
             self.assertIn('const uint32_t game=roots.game,world=roots.world,state=roots.state;',eye)

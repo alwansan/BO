@@ -1,3 +1,11 @@
+## Chat Work69 — تصحيح فحص حراسة جذر العالم النهائي، 2026-12-07
+
+على `a44cbafe5fef6772082ab8714e6714a17bf956bd` نجحت ثلاثة فحوص: parallel47755013193، Android source47755013249، UDP47755013304. فشل preflight47755013255/job146416264473 في test_network_test_package_has_real_but_isolated_android_bridge عند assertion قديمة تمنع kernel::R32(layout::kWorld) في الملف كله؛ القراءة الجديدة ضمن الحارس النهائي لعينة العين. لم يصل هذا التشغيل إلى marker ORIGINAL_EYE_FINAL_SAMPLE_SCOPE_PASS.
+
+تصحيح اختبار فقط: الاستحواذ الأول يبقى CaptureOriginalEyeSceneRoots؛ القراءة المباشرة الوحيدة يجب أن تكون ضمن الحارس النهائي بعد span الجذر وspan العالم مع شاهد المشهد وفحص P1. لا إزالة للحارس أو تغيير كود الحركة/TTL/READY/COMMIT. لا إعادة يدوية للفحوص الناجحة؛ تحقق من CI للرأس الجديد والعلامة الفعلية قبل متابعة فجوة مستقلة. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work69 — صلاحية عينة القدم والعين عند استدعاء Java، 2026-12-07
 
 على `9d6a8ab2557827a140052ce234761d175f596de0` CI 4/4: preflight47753943064/job146412919089 أكد ORIGINAL_HOST_NPC_FINAL_SCENE_PASS؛ parallel47753943145 وAndroid source47753943192 وUDP47753943221 ناجحة. لا إعادة يدوية.
