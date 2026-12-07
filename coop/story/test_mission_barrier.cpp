@@ -855,7 +855,128 @@ static void OrdinaryGuestBattleDisplayConsumer(){
     }
     std::cout<<"ORIGINAL_GUEST_BATTLE_DISPLAY_CONSUMER_PASS separate human and NPC row changes, complete slot removal and return, owned full table, hide and stage replacement; staged only\n";
 }
+// Single detached publication for battle and objective tables. The
+// full row values survive skipped polls; independent lanes can change
+// without causing a false replacement of the other lane.
+static void OrdinaryUnifiedGuestDisplay(){
+    using namespace blackcoop;
+    using Mode=GuestObjectiveDisplayMode;
+    constexpr OriginalObjectiveDescriptorId a{1,3,5,7,2,4,6,8};
+    constexpr OriginalObjectiveDescriptorId b{8,6,4,2,7,5,3,1};
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=2;self<=count;++self){
+            OriginalGuestHostWorldInbox humans;
+            OriginalGuestHostNpcInbox npcs;
+            OriginalGuestCanonicalSourceBarrier barrier;
+            GuestTeamScenePresentation presentation;
+            GuestTeamSceneDisplayConsumer consumer;
+            OriginalObjectiveStoryScope scope{};
+            scope.session[0]=91;scope.token=87;scope.rosterRevision=13;
+            scope.sceneEpoch=901;scope.stage=1;scope.participants=(1u<<count)-1;
+            OriginalGuestLaunchMatchKey key{};
+            key.originalEpisode=130+self;key.sceneEpoch=901;key.rosterRevision=13;
+            key.tokenLo=87;key.stage=1;key.selfSlot=self;
+            key.participants=uint8_t(scope.participants);
+            const uint8_t others=uint8_t(key.participants&~(1u<<(self-1)));
+            constexpr uint32_t npcBit=uint32_t(1)<<9;
+            uint64_t now=1000,scene=0x600000u+uint64_t(self)*0x10000u;
+            auto publishHumans=[&](uint32_t tick,int32_t hostShift){
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=self;rows[3]=count;
+                size_t at=4;
+                for(uint8_t id=1;id<=count;++id){
+                    const int32_t row[]={id,100*id+(id==1?hostShift:0),
+                        20*id,-30*id,1000*id,0};
+                    for(auto value:row)rows[at++]=value;
+                }
+                assert(humans.IngestScoped(key,rows.data(),at,now));
+            };
+            auto publishNpc=[&](uint32_t tick,bool empty,int32_t health){
+                const int32_t row[]={int32_t(key.sceneEpoch),int32_t(tick),
+                    empty?0:1,9,100,200,300,health,health?0:1};
+                assert(npcs.IngestScoped(key,row,empty?3u:9u,now));
+            };
+            std::vector<OriginalObjectiveValue> values{{a,1,1},{b,5,2}};
+            std::vector<OriginalObjectiveDescriptorId> ids{a,b};
+            OriginalObjectiveStorySnapshot snapshot{};
+            auto refresh=[&]{
+                assert(CaptureOriginalObjectiveStorySnapshot(scope,values,snapshot));
+                return presentation.Refresh(snapshot,scope,ids,key,scene,barrier,
+                    humans,npcs,[&]{return now;});
+            };
+            GuestSceneDisplayFrame shown{};
+            auto poll=[&](Mode mode,bool fullBattle,uint8_t changedHumans,
+                          uint32_t changedNpcs,size_t objectiveChanges){
+                assert(consumer.Poll(presentation,scope,key,scene,barrier,
+                    humans,npcs,now,shown));
+                assert(shown.objectives.mode==mode&&shown.battle.visible==(mode!=Mode::Hidden)&&
+                    shown.battle.replaceAll==fullBattle&&
+                    shown.battle.allyChangedMask==changedHumans&&
+                    shown.battle.npcChangedMask==changedNpcs&&
+                    shown.objectives.update.rows.size()==objectiveChanges);
+                if(mode==Mode::Hidden){
+                    assert(shown.objectiveRows.empty()&&!shown.battle.humanTick&&
+                        !shown.battle.npcMask&&!shown.battle.allyMask);return;
+                }
+                const auto& u=shown.objectives.update;
+                assert(shown.objectiveRows==values&&u.scope==scope&&shown.battle.scope==scope&&
+                    u.humanTick==humans.Tick()&&u.npcTick==npcs.Tick()&&
+                    shown.battle.humanTick==u.humanTick&&shown.battle.npcTick==u.npcTick&&
+                    SameOriginalGuestCanonicalScope(u.launch,key)&&
+                    SameOriginalGuestCanonicalScope(shown.battle.launch,key)&&
+                    shown.battle.allyMask==others&&u.replaceAll==(mode==Mode::Replace));
+            };
+            poll(Mode::Hidden,false,0,0,0);
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=30;publishHumans(tick,0);
+                if(tick==1)publishNpc(11,false,700);
+                assert(barrier.Observe(key,scene,humans,npcs,now)==(tick==3));
+                assert(refresh()==(tick==3));
+            }
+            poll(Mode::Replace,true,others,npcBit,2);
+            const auto retained=shown;
+            // Skip application of the first objective patch; the next
+            // complete table still represents both changes.
+            ++now;++values[0].counter;assert(refresh());
+            poll(Mode::Patch,false,0,0,1);
+            ++now;++values[1].counter;assert(refresh());
+            poll(Mode::Patch,false,0,0,1);
+            assert(shown.objectiveRows[0].counter==2&&shown.objectiveRows[1].counter==6);
+            assert(retained.objectiveRows[0].counter==1&&retained.objectiveRows[1].counter==5);
+            now+=20;publishHumans(4,50);assert(barrier.Observe(key,scene,humans,npcs,now));
+            assert(refresh());poll(Mode::Patch,false,1,0,0);
+            assert(shown.battle.allies[1].x==150);
+            now+=20;publishNpc(12,true,0);assert(barrier.Observe(key,scene,humans,npcs,now));
+            ++values[0].counter;assert(refresh());
+            poll(Mode::Patch,false,0,npcBit,1);
+            assert(!shown.battle.npcMask&&shown.objectiveRows[0].counter==3);
+            // Objective layout changes without a battle replacement.
+            std::swap(values[0],values[1]);std::swap(ids[0],ids[1]);
+            ++now;assert(refresh());poll(Mode::Replace,false,0,0,2);
+            assert(consumer.ForgetDisplay());poll(Mode::Replace,true,others,0,2);
+            now+=20;publishHumans(5,75);assert(barrier.Observe(key,scene,humans,npcs,now));
+            poll(Mode::Hidden,false,0,0,0);
+            assert(refresh());poll(Mode::Replace,true,others,0,2);
+            // New stage: both tables are replaced together, even when
+            // objective and NPC tables are legitimately empty.
+            barrier.Reset();++scope.token;++scope.sceneEpoch;++scope.stage;
+            ++key.tokenLo;++key.sceneEpoch;++key.stage;++key.originalEpisode;
+            scene+=0x1000;values.clear();ids.clear();
+            poll(Mode::Hidden,false,0,0,0);
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=30;publishHumans(tick,0);publishNpc(tick,true,0);
+                assert(barrier.Observe(key,scene,humans,npcs,now)==(tick==3));
+                assert(refresh()==(tick==3));
+            }
+            poll(Mode::Replace,true,others,0,0);
+            assert(shown.battle.visible&&shown.objectiveRows.empty()&&!shown.battle.npcMask);
+        }
+    }
+    std::cout<<"ORIGINAL_UNIFIED_GUEST_DISPLAY_PASS one prepared pair, independent battle and objective changes, full owned tables after skipped patches, joint hide and replacement; staged only\n";
+}
 int main(){
+    OrdinaryUnifiedGuestDisplay();
     OrdinaryGuestBattleDisplayConsumer();
     OrdinaryGuestObjectiveDisplayConsumer();
     OrdinaryGuestScenePresentationLifecycle();

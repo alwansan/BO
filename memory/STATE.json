@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryUnifiedGuestDisplay": {
+    "date": "2026-12-08",
+    "base": "14c108bde9128885bcad073017e09b058d725fb8",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47930393338,
+      "storyJob": 147016946712,
+      "udp": 47930393393,
+      "marker": "ORIGINAL_GUEST_BATTLE_DISPLAY_CONSUMER_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Extract existing deterministic battle table reconciliation (same validation) and add owner-thread GuestTeamSceneDisplayConsumer reading GuestTeamScenePresentation once. Publish full owned battle and objective tables with independent change hints, exact paired metadata, joint hide/full replacement on scope or display loss. No objective freshness/sequence inference, native renderer or actor authority; existing guards unchanged.",
+    "test": "ORIGINAL_UNIFIED_GUEST_DISPLAY_PASS expected: 2–4 players all guest perspectives, objective-only updates and skipped patches recover from full table, human-only updates, NPC retirement and objective progress, descriptor reorder, display recreation, hide and full recovery, valid empty next stage. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input development."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryGuestBattleDisplayConsumer": {
     "date": "2026-12-08",
     "base": "97d3c4ce7bc6779f8a7c8b5b06c9593f70dffb6b",

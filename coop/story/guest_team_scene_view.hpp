@@ -173,6 +173,51 @@ struct GuestBattleDisplayTable {
     std::array<blackcoop::OriginalHostAvatar,5> allies{};
     std::array<blackcoop::OriginalNpcValue,32> npcs{};
 };
+// Internal reconciliation of already prepared value views. Callers must
+// obtain visible through the existing live presentation gate, not treat
+// this pure table builder as authentication or native identity evidence.
+inline bool BuildGuestBattleDisplayTable(const GuestBattleDisplayTable* previous,
+    const GuestTeamSceneView& visible,GuestBattleDisplayTable& out)noexcept{
+    GuestBattleDisplayTable next{};
+    const auto& battle=visible.battle;
+    const auto& launch=battle.launch;
+    next.visible=true;next.scope=visible.progress.objectives.scope;
+    next.launch=battle.launch;next.humanTick=battle.humanTick;
+    next.npcTick=battle.npcTick;
+    if(battle.allyCount>battle.allies.size()||battle.npcCount>battle.npcs.size())
+        return false;
+    for(uint8_t i=0;i<battle.allyCount;++i){
+        const auto& value=battle.allies[i];
+        if(value.id<1||value.id>4||value.id==launch.selfSlot)return false;
+        const uint8_t bit=uint8_t(1u<<(value.id-1));
+        if(next.allyMask&bit)return false;
+        next.allyMask|=bit;next.allies[value.id]=value;
+    }
+    if(next.allyMask!=uint8_t(launch.participants&~(1u<<(launch.selfSlot-1))))
+        return false;
+    for(uint8_t i=0;i<battle.npcCount;++i){
+        const auto& value=battle.npcs[i];
+        if(value.slot>=32)return false;
+        const uint32_t bit=uint32_t(1)<<value.slot;
+        if(next.npcMask&bit)return false;
+        next.npcMask|=bit;next.npcs[value.slot]=value;
+    }
+    next.replaceAll=!previous||!previous->visible||previous->scope!=next.scope||
+        !blackcoop::SameOriginalGuestCanonicalScope(previous->launch,next.launch);
+    if(next.replaceAll){
+        next.allyChangedMask=next.allyMask;next.npcChangedMask=next.npcMask;
+    }else{
+        // Compare absolute row values, including disappearance into a
+        // zero/default row. A new tick alone is not a row change.
+        for(uint8_t id=1;id<=4;++id)
+            if(next.allies[id]!=previous->allies[id])
+                next.allyChangedMask|=uint8_t(1u<<(id-1));
+        for(uint8_t slot=0;slot<32;++slot)
+            if(next.npcs[slot]!=previous->npcs[slot])
+                next.npcChangedMask|=uint32_t(1)<<slot;
+    }
+    out=next;return true;
+}
 class GuestTeamBattleDisplayConsumer final {
     const std::thread::id owner_=std::this_thread::get_id();
     GuestBattleDisplayTable previous_{};
@@ -194,49 +239,74 @@ public:
             previous_={};presentation_=nullptr;nativeScene_=0;
             out=next;return true; // clear both tables, not an empty live NPC lane
         }
-        const auto& battle=visible->battle;
-        next.visible=true;next.scope=visible->progress.objectives.scope;
-        next.launch=battle.launch;next.humanTick=battle.humanTick;
-        next.npcTick=battle.npcTick;
-        if(battle.allyCount>battle.allies.size()||battle.npcCount>battle.npcs.size())
-            return false;
-        for(uint8_t i=0;i<battle.allyCount;++i){
-            const auto& value=battle.allies[i];
-            if(value.id<1||value.id>4||value.id==launch.selfSlot)return false;
-            const uint8_t bit=uint8_t(1u<<(value.id-1));
-            if(next.allyMask&bit)return false;
-            next.allyMask|=bit;next.allies[value.id]=value;
-        }
-        if(next.allyMask!=uint8_t(launch.participants&~(1u<<(launch.selfSlot-1))))
-            return false;
-        for(uint8_t i=0;i<battle.npcCount;++i){
-            const auto& value=battle.npcs[i];
-            if(value.slot>=32)return false;
-            const uint32_t bit=uint32_t(1)<<value.slot;
-            if(next.npcMask&bit)return false;
-            next.npcMask|=bit;next.npcs[value.slot]=value;
-        }
-        next.replaceAll=!previous_.visible||presentation_!=&presentation||
-            nativeScene_!=nativeScene||previous_.scope!=next.scope||
-            !blackcoop::SameOriginalGuestCanonicalScope(previous_.launch,next.launch);
-        if(next.replaceAll){
-            next.allyChangedMask=next.allyMask;next.npcChangedMask=next.npcMask;
-        }else{
-            // Compare absolute row values, including disappearance into a
-            // zero/default row. A new tick alone is not a row change.
-            for(uint8_t id=1;id<=4;++id)
-                if(next.allies[id]!=previous_.allies[id])
-                    next.allyChangedMask|=uint8_t(1u<<(id-1));
-            for(uint8_t slot=0;slot<32;++slot)
-                if(next.npcs[slot]!=previous_.npcs[slot])
-                    next.npcChangedMask|=uint32_t(1)<<slot;
-        }
+        const auto* baseline=presentation_==&presentation&&nativeScene_==nativeScene?
+            &previous_:nullptr;
+        if(!BuildGuestBattleDisplayTable(baseline,*visible,next))return false;
         previous_=next;presentation_=&presentation;nativeScene_=nativeScene;
         out=next;return true;
     }
     bool ForgetDisplay()noexcept{
         if(owner_!=std::this_thread::get_id())return false;
         previous_={};presentation_=nullptr;nativeScene_=0;return true;
+    }
+};
+// One read of the live presentation produces both absolute display
+// tables and their independent change hints. Neither lane is published
+// if construction fails. A skipped patch is recoverable from the full
+// owned objective values, just as from the full battle table.
+// Not a native HUD, actor binding, objective receive-age or write permit.
+struct GuestSceneDisplayFrame {
+    GuestBattleDisplayTable battle{};
+    GuestObjectiveDisplayChange objectives{};
+    std::vector<blackcoop::OriginalObjectiveValue> objectiveRows;
+};
+class GuestTeamSceneDisplayConsumer final {
+    const std::thread::id owner_=std::this_thread::get_id();
+    GuestBattleDisplayTable previousBattle_{};
+    std::optional<GuestTeamProgressView> previousProgress_;
+    const GuestTeamScenePresentation* presentation_=nullptr;
+    uint64_t nativeScene_=0;
+public:
+    bool Poll(GuestTeamScenePresentation& presentation,
+        const blackcoop::OriginalObjectiveStoryScope& scope,
+        const blackcoop::OriginalGuestLaunchMatchKey& launch,uint64_t nativeScene,
+        const blackcoop::OriginalGuestCanonicalSourceBarrier& barrier,
+        const blackcoop::OriginalGuestHostWorldInbox& players,
+        const blackcoop::OriginalGuestHostNpcInbox& npcs,uint64_t now,
+        GuestSceneDisplayFrame& out){
+        if(owner_!=std::this_thread::get_id())return false;
+        auto visible=presentation.ReadVisible(scope,launch,nativeScene,
+            barrier,players,npcs,now);
+        GuestSceneDisplayFrame next{};
+        if(!visible){
+            ForgetDisplay();
+            std::swap(out,next);return true;
+        }
+        const bool same=presentation_==&presentation&&nativeScene_==nativeScene;
+        if(!BuildGuestBattleDisplayTable(same?&previousBattle_:nullptr,
+                *visible,next.battle))return false;
+        // A changed battle scope invalidates the objective baseline too.
+        const auto* baseline=same&&!next.battle.replaceAll&&previousProgress_?
+            &*previousProgress_:nullptr;
+        next.objectives.update=BuildGuestTeamProgressUpdate(baseline,visible->progress);
+        next.objectives.mode=next.objectives.update.replaceAll?
+            GuestObjectiveDisplayMode::Replace:GuestObjectiveDisplayMode::Patch;
+        next.objectiveRows=visible->progress.objectives.values;
+        if(next.battle.scope!=next.objectives.update.scope||
+           !blackcoop::SameOriginalGuestCanonicalScope(next.battle.launch,
+                next.objectives.update.launch)||
+           next.battle.humanTick!=next.objectives.update.humanTick||
+           next.battle.npcTick!=next.objectives.update.npcTick)return false;
+        // Allocate/copy the complete result before advancing either baseline.
+        previousProgress_=std::move(visible->progress);
+        previousBattle_=next.battle;
+        presentation_=&presentation;nativeScene_=nativeScene;
+        std::swap(out,next);return true;
+    }
+    bool ForgetDisplay()noexcept{
+        if(owner_!=std::this_thread::get_id())return false;
+        previousBattle_={};previousProgress_.reset();
+        presentation_=nullptr;nativeScene_=0;return true;
     }
 };
 } // namespace bo_story
