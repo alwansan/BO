@@ -15,29 +15,29 @@ inline OriginalGuestHostNpcInbox& GuestOriginalHostNpcs()noexcept {
 }
 inline void PollHostNpcValuesOnOriginalGuestThread(
  JNIEnv* env,jobject activity,jclass cls,bool originalSceneVerified)noexcept{
- if(!originalSceneVerified){GuestOriginalHostNpcs().Clear();return;}
- if(!env||!activity||!cls){GuestOriginalHostNpcs().Clear();return;}
+ if(!originalSceneVerified){GuestOriginalHostNpcs().InvalidateValues();return;}
+ if(!env||!activity||!cls){GuestOriginalHostNpcs().InvalidateValues();return;}
  jmethodID method=env->GetMethodID(cls,
   "coopPollHostOriginalNpcWorldFromGameThread","()[I");
- if(env->ExceptionCheck())env->ExceptionClear();
- if(!method){GuestOriginalHostNpcs().Clear();return;}
+ if(env->ExceptionCheck()){env->ExceptionClear();GuestOriginalHostNpcs().InvalidateValues();return;}
+ if(!method){GuestOriginalHostNpcs().InvalidateValues();return;}
  // The Java remainder is a duration, not an absolute native timestamp.
  const uint64_t queryStarted=static_cast<uint64_t>(SDL_GetTicks());
  jobject reply=env->CallObjectMethod(activity,method);
  if(env->ExceptionCheck()){
-  env->ExceptionClear();GuestOriginalHostNpcs().Clear();return;
+  env->ExceptionClear();GuestOriginalHostNpcs().InvalidateValues();return;
  }
- if(!reply){GuestOriginalHostNpcs().Clear();return;}
+ if(!reply){GuestOriginalHostNpcs().InvalidateValues();return;}
  jintArray arr=static_cast<jintArray>(reply);
  const jsize n=env->GetArrayLength(arr);
  if(env->ExceptionCheck()||n<3||n>204){
   if(env->ExceptionCheck())env->ExceptionClear();
-  GuestOriginalHostNpcs().Clear();env->DeleteLocalRef(arr);return;
+  GuestOriginalHostNpcs().InvalidateValues();env->DeleteLocalRef(arr);return;
  }
  std::array<jint,204> raw{};
  env->GetIntArrayRegion(arr,0,n,raw.data());
  if(env->ExceptionCheck()){
-  env->ExceptionClear();GuestOriginalHostNpcs().Clear();
+  env->ExceptionClear();GuestOriginalHostNpcs().InvalidateValues();
   env->DeleteLocalRef(arr);return;
  }
  env->DeleteLocalRef(arr);
@@ -50,7 +50,7 @@ inline void PollHostNpcValuesOnOriginalGuestThread(
     n<12||safe[10]<0||safe[10]>32||n!=12+6*safe[10]||
     safe[static_cast<size_t>(n)-1]<0||safe[static_cast<size_t>(n)-1]>350||
     !queryStarted){
-  inbox.Clear();return;
+  inbox.InvalidateValues();return;
  }
  const auto budget=static_cast<uint32_t>(safe[static_cast<size_t>(n)-1]);
  if(inbox.IngestScoped(scope,safe.data()+kOriginalCanonicalScopeWords,

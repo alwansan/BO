@@ -201,13 +201,17 @@ static void CheckInputBridgeFailure(){
         assert(inputs.Ingest(command,11,clock)==0); // no replay after bridge loss
         assert(!inputs.Fresh(2,input,clock));
         assert(!world.Fresh(fixture::now)&&!world.ReadRemote(1,fixture::now,avatar)&&
-               !world.MatchesSourceScope(scope)&&world.Scene()==0);
+               !world.MatchesSourceScope(scope)&&world.Scene()==17&&
+               world.Tick()==static_cast<uint32_t>(sequence));
+        assert(!world.IngestScoped(scope,people,16,fixture::now,350));
+        assert(!world.Fresh(fixture::now));
         assert(fixture::activityGets==activityGets+(fault==1?0u:1u));
         assert(fixture::classGets==classGets+(fault>=3&&fault<=5?1u:0u));
         assert(!fixture::exceptionPending&&fixture::refs==0&&fixture::memory==unchanged);
         fixture::now+=25u;
     }
-    std::cout<<"ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS six JNI acquisition failures revoke both read channels, preserve host replay watermark and balance local refs; SYNTHETIC ONLY\n";
+    std::cout<<"ORIGINAL_HUMAN_BRIDGE_ACQUIRE_REVOCATION_PASS six JNI acquisition failures revoke both read channels, preserve host and guest replay watermarks and balance local refs; SYNTHETIC ONLY\n";
+    std::cout<<"ORIGINAL_GUEST_HUMAN_BRIDGE_WATERMARK_PASS no same-tick revival across acquisition faults; synthetic only\n";
 }
 
 static void CheckEyeValueBridgeFailure(){
@@ -241,14 +245,18 @@ static void CheckEyeValueBridgeFailure(){
             assert(!acquired&&!activity&&!cls);
             assert(!bodies.Read(1,fixture::now,body)&&!bodies.Self());
             assert(!npcs.Fresh(fixture::now)&&!npcs.Read(0,fixture::now,npc)&&
-                   !npcs.MatchesSourceScope(scope)&&!npcs.Epoch());
+                   !npcs.MatchesSourceScope(scope)&&npcs.Epoch()==17&&
+                   npcs.Tick()==static_cast<uint32_t>(tick));
+            assert(!npcs.IngestScoped(scope,enemies,9,fixture::now,350));
+            assert(!npcs.Fresh(fixture::now));
         }
         assert(fixture::activityGets==activityGets+((fault==1||fault==7)?0u:1u));
         assert(fixture::classGets==classGets+((fault==0||(fault>=3&&fault<=5))?1u:0u));
         assert(!fixture::exceptionPending&&fixture::refs==0&&fixture::memory==unchanged);
         fixture::now+=100u;
     }
-    std::cout<<"ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS seven acquisition failures clear NPC and other-human values, success retains values, balanced refs; SYNTHETIC ONLY\n";
+    std::cout<<"ORIGINAL_EYE_VALUE_BRIDGE_REVOCATION_PASS seven acquisition failures revoke NPC and other-human values, success retains values, balanced refs; SYNTHETIC ONLY\n";
+    std::cout<<"ORIGINAL_GUEST_NPC_BRIDGE_WATERMARK_PASS no same-tick revival across acquisition faults; synthetic only\n";
 }
 
 static void CheckLaunchStream() {

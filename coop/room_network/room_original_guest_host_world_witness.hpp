@@ -16,28 +16,28 @@ inline OriginalGuestHostWorldInbox& OriginalGuestHostWorld()noexcept{
     return world;
 }
 inline void PollOriginalGuestHostWorld(JNIEnv* env,jobject activity,jclass cls)noexcept{
-    if(!env||!activity||!cls){OriginalGuestHostWorld().Clear();return;}
+    if(!env||!activity||!cls){OriginalGuestHostWorld().InvalidateValues();return;}
     jmethodID method=env->GetMethodID(cls,
         "coopPollHostWorldSnapshotFromGameThread","()[I");
-    if(env->ExceptionCheck()){env->ExceptionClear();OriginalGuestHostWorld().Clear();return;}
-    if(!method){OriginalGuestHostWorld().Clear();return;}
+    if(env->ExceptionCheck()){env->ExceptionClear();OriginalGuestHostWorld().InvalidateValues();return;}
+    if(!method){OriginalGuestHostWorld().InvalidateValues();return;}
     // Start the native duration no later than the Java receive-age read.
     const uint64_t queryStarted=static_cast<uint64_t>(SDL_GetTicks());
     jobject response=env->CallObjectMethod(activity,method);
     if(env->ExceptionCheck()){
-        env->ExceptionClear();OriginalGuestHostWorld().Clear();return;
+        env->ExceptionClear();OriginalGuestHostWorld().InvalidateValues();return;
     }
-    if(!response){OriginalGuestHostWorld().Clear();return;}
+    if(!response){OriginalGuestHostWorld().InvalidateValues();return;}
     jintArray frame=static_cast<jintArray>(response);
     const jsize n=env->GetArrayLength(frame);
     if(env->ExceptionCheck()||n<4||n>37){
         if(env->ExceptionCheck())env->ExceptionClear();
-        OriginalGuestHostWorld().Clear();env->DeleteLocalRef(frame);return;
+        OriginalGuestHostWorld().InvalidateValues();env->DeleteLocalRef(frame);return;
     }
     std::array<jint,37> received{};
     env->GetIntArrayRegion(frame,0,n,received.data());
     if(env->ExceptionCheck()){
-        env->ExceptionClear();OriginalGuestHostWorld().Clear();
+        env->ExceptionClear();OriginalGuestHostWorld().InvalidateValues();
         env->DeleteLocalRef(frame);return;
     }
     env->DeleteLocalRef(frame);
@@ -50,7 +50,7 @@ inline void PollOriginalGuestHostWorld(JNIEnv* env,jobject activity,jclass cls)n
        n<13||safe[11]<2||safe[11]>4||n!=13+6*safe[11]||
        safe[static_cast<size_t>(n)-1]<0||safe[static_cast<size_t>(n)-1]>350||
        !queryStarted){
-        inbox.Clear();return;
+        inbox.InvalidateValues();return;
     }
     const auto budget=static_cast<uint32_t>(safe[static_cast<size_t>(n)-1]);
     if(inbox.IngestScoped(scope,safe.data()+kOriginalCanonicalScopeWords,

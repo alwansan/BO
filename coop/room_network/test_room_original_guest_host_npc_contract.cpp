@@ -99,6 +99,22 @@ int main(){
   }
   std::cout<<"GUEST_SCOPED_NPC_INVALIDATION_PASS exact duplicate retains budget, invalid read revokes without losing tick, newer recovery; synthetic only"<<std::endl;
  }
+ {
+  using namespace blackcoop;
+  OriginalGuestHostNpcInbox scoped;
+  OriginalGuestLaunchMatchKey key{1,7,1,0,9,0,1,2,3};
+  const int32_t first[]={7,1,1,15,0,0,0,800,1};
+  assert(scoped.IngestScoped(key,first,9,5000,50));
+  std::thread foreign([&]{scoped.InvalidateValues();});
+  foreign.join();assert(scoped.Fresh(5001));
+  scoped.InvalidateValues();scoped.InvalidateValues();
+  assert(!scoped.Fresh(5001)&&scoped.Tick()==1&&scoped.Epoch()==7);
+  assert(!scoped.IngestScoped(key,first,9,5002,350)&&!scoped.Fresh(5002));
+  ++key.tokenLo;
+  assert(scoped.IngestScoped(key,first,9,5003,5));
+  assert(scoped.MatchesSourceScope(key)&&scoped.Fresh(5008)&&!scoped.Fresh(5009));
+  scoped.InvalidateValues();scoped.Clear();assert(scoped.Tick()==0);
+ }
  int32_t tombstone[]={0,0,0};
  assert(s.Ingest(tombstone,3,1450));assert(!s.Read(15,1450,v));
  std::cout<<"ORIGINAL_HOST_NPC_GUEST_INBOX_PASS: 32 host slots, strict ordered/health/death, fresh/no replay/cross-thread/abort, NO local NPC writes"<<std::endl;

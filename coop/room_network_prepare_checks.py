@@ -58,6 +58,10 @@ class RoomNetPrepareTests(unittest.TestCase):
                                       capture_output=True, text=True, timeout=15)
                 self.assertEqual(result.returncode, 0, result.stdout+result.stderr)
                 self.assertIn(marker, result.stdout)
+                if role == 'input-bridge-failure':
+                    self.assertIn('ORIGINAL_GUEST_HUMAN_BRIDGE_WATERMARK_PASS',result.stdout)
+                if role == 'eye-value-bridge-failure':
+                    self.assertIn('ORIGINAL_GUEST_NPC_BRIDGE_WATERMARK_PASS',result.stdout)
                 if role == 'launch-stream':
                     self.assertIn('ORIGINAL_LAUNCH_ATTEMPT_RETIRES_GUEST_MATCH_PASS',
                                   result.stdout)
@@ -810,7 +814,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(eye.index('if(!AcquireOriginalEyeValueBridge(env,activity,cls))return;'),
                             eye.index('PollHostNpcValuesOnOriginalGuestThread(env,activity,cls,'))
             self.assertIn('AllOtherHumanBodies().Reset();',eye_bridge)
-            self.assertIn('GuestOriginalHostNpcs().Clear();',eye_bridge)
+            self.assertIn('GuestOriginalHostNpcs().InvalidateValues();',eye_bridge)
             self.assertNotIn('GuestOriginalHostObjects()',eye_bridge)
             self.assertIn('NonFrontendOriginalPlayerWitness stable;',eye)
             self.assertIn('#include "kernel/coop_stage_resource_contract.hpp"',eye)
@@ -1135,6 +1139,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('now-last<25',verified)
             self.assertIn('PollOriginalHostHumanInputs(env,activity,cls)',verified)
             self.assertIn('PollOriginalGuestHostWorld(env,activity,cls)',verified)
+            self.assertIn('OriginalGuestHostWorld().InvalidateValues();',verified)
             self.assertIn('OfferOriginalGuestController(env,activity,cls,originalPlayer)',verified)
             pad=(root/'src/coop/room_original_guest_pad_witness.hpp').read_text(encoding='utf-8')
             padContract=(root/'src/coop/room_original_guest_pad_contract.hpp').read_text(encoding='utf-8')
@@ -1197,9 +1202,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('n!=12+6*safe[10]',npc_guest)
             self.assertIn('static_cast<size_t>(n)-kOriginalCanonicalScopeWords-1u,',npc_guest)
             self.assertIn('queryStarted,budget)',npc_guest)
+            for witness in (guest,npc_guest):
+                self.assertIn('inbox.InvalidateValues();',witness)
+                self.assertNotIn('.Clear();',witness)
             npc_contract=(root/'src/coop/room_original_guest_host_npc_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('candidate.sourceScope_=scope;candidate.freshBudget_=remainingMs;',npc_contract)
             self.assertIn('candidate.npcs_!=npcs_',npc_contract)
+            self.assertIn('if(owner())receivedAt_=0;',npc_contract)
             self.assertIn('receivedAt_=0;return false;',npc_contract)
             self.assertIn('candidate.tick_<tick_',npc_contract)
             self.assertIn('now-receivedAt_<=freshBudget_',npc_contract)
@@ -1217,6 +1226,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                             scoped_humans.index('if(SameOriginalGuestCanonicalScope(scope,sourceScope_))'))
             self.assertIn("candidate.sourceScope_=scope;candidate.freshBudget_=remainingMs;",guestContract)
             self.assertIn('candidate.actors_!=actors_',guestContract)
+            self.assertIn('if(onOwner())lastAt_=0;',guestContract)
             self.assertIn('lastAt_=0;return false;',guestContract)
             self.assertIn('candidate.tick_<tick_',guestContract)
             self.assertIn("now-lastAt_<=freshBudget_",guestContract)

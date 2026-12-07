@@ -83,7 +83,7 @@ inline void ObserveOriginalHostInputTick(uint32_t originalPlayer)noexcept{
     // acquisition must not bypass the guest world's normal revocation.
     const auto clearReads=[]()noexcept{
         OriginalHostHumanInputs().ClearCommands();
-        OriginalGuestHostWorld().Clear();
+        OriginalGuestHostWorld().InvalidateValues();
     };
     JNIEnv* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
     if(!env){clearReads();return;}

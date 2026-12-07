@@ -108,6 +108,11 @@ public:
             return false;
         out=actors_[id];return true;
     }
+    // An unavailable JNI read is not evidence of a new signed ticket.
+    // Hide the values but retain exact scope and last accepted tick.
+    void InvalidateValues()noexcept{
+        if(onOwner())lastAt_=0;
+    }
     bool Clear()noexcept{
         if(!onOwner())return false;
         actors_={};scene_=tick_=self_=0;lastAt_=0;

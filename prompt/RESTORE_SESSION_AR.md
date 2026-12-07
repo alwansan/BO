@@ -1,3 +1,13 @@
+## Chat Work69 — حفظ watermark البشر وNPC عند تعذر قراءة JNI، 2026-12-07
+
+على `2f8b47340f83424198190877437c63d89117655c` CI 4/4: preflight47742337178/job146376174425 أكد GUEST_HUMAN_EXACT_ROSTER_INGRESS_PASS وORIGINAL_GUEST_HOST_NPC_AVATAR_BARRIER_PASS_NO_ENGINE_APPLY؛ parallel47742337162 وAndroid source47742337192 وUDP47742337176 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في inbox البشر وNPC: Clear عند فقد JNI/إطار فارغ أو غير صالح يمحو tick السابق رغم أن Java قد تعيد نفس completion؛ إعادة قبول نفس tick بعد انقطاع غير مثبت كتذكرة جديدة غير لازمة. InvalidateValues يبطل ختم توفر القراءة فقط تحت owner ويبقي exact scope/tick؛ كلا المستدعيين والـbridge الخارجي يستعملانه، وNPC يتوقف أيضاً عند exception في method lookup. جميع tombstones تعني عدم توفر فوراً، ولا تمحو watermark؛ scope بديل صحيح يقبل tick جديد مستقل، Clear الخام للاختبار يبقى. لا تغيير 350ms أو wire أو Java/READY/COMMIT أو AI/save/actor؛ استعادة المصدر نفسه تنتظر تحديثاً أحدث، لا ضمان عدم تبدل بعد الحارس أو قياس هاتف.
+
+fixture actual staged JNI acquisition: الستة للبشر والسبعة لـNPC ترفض إعادة tick نفسه مع حفظ watermark، نجاح acquisition يبقى دون تغيير؛ tests pure تراجع foreign thread وrepeat invalidation وتبدل token وbudget وClear الصريح. ORIGINAL_GUEST_HUMAN_BRIDGE_WATERMARK_PASS وORIGINAL_GUEST_NPC_BRIDGE_WATERMARK_PASS متوقعتان؛ staging يثبت حراس القراءة. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — مطابقة عضوية البشر قبل قبول لقطة الضيف، 2026-12-07
 
 على `99a9676ff825fa3674a0d82643b292b913cd3369` CI 5/5: preflight47741212142/job146372578081 أكد MOD_HUMAN_PEER_LOCAL_MOTION_CONTINUITY_PASS وMOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS؛ WARP47741212173 وparallel47741212195 وAndroid source47741212293 وUDP47741212508 ناجحة. لا إعادة يدوية.

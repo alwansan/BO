@@ -157,5 +157,19 @@ int main(){
     }
     assert(exact==6&&rejected==18);
     std::cout<<"GUEST_HUMAN_EXACT_ROSTER_INGRESS_PASS all 24 host/self masks, rejects 18 without consuming tick, corrected same tick accepted; synthetic only\n";
+    {
+        OriginalGuestHostWorldInbox scoped;
+        assert(scoped.IngestScoped(scope,valid,22,5000,50));
+        std::thread foreignThread([&]{scoped.InvalidateValues();});
+        foreignThread.join();assert(scoped.Fresh(5001));
+        scoped.InvalidateValues();scoped.InvalidateValues();
+        assert(!scoped.Fresh(5001)&&scoped.Tick()==2&&scoped.Scene()==17);
+        assert(!scoped.IngestScoped(scope,valid,22,5002,350)&&!scoped.Fresh(5002));
+        auto revised=scope;++revised.tokenLo;
+        assert(scoped.IngestScoped(revised,valid,22,5003,5));
+        assert(scoped.MatchesSourceScope(revised)&&scoped.Fresh(5008)&&!scoped.Fresh(5009));
+        scoped.InvalidateValues();
+        assert(scoped.Clear()&&scoped.Tick()==0);
+    }
     std::cout<<"GUEST_ORIGINAL_HOST_WORLD_INBOX_PASS: trusted host snapshot, 3 remote humans, TTL, epoch/identity, no original actor writes\n";
 }

@@ -25,6 +25,10 @@ class OriginalGuestHostNpcInbox final {
   return !bound_||sourceThread_==std::this_thread::get_id();
  }
 public:
+ // A temporarily unavailable read revokes values, not the signed tick.
+ void InvalidateValues()noexcept{
+  if(owner())receivedAt_=0;
+ }
  void Clear()noexcept{
   if(!owner())return;
   npcs_={};epoch_=tick_=0;receivedAt_=0;freshBudget_=350u;sourceScope_={};

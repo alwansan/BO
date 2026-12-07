@@ -21,7 +21,7 @@ inline bool AcquireOriginalEyeValueBridge(JNIEnv*& env,jobject& activity,
         }
         activity=nullptr;cls=nullptr;
         AllOtherHumanBodies().Reset();
-        GuestOriginalHostNpcs().Clear();
+        GuestOriginalHostNpcs().InvalidateValues();
         return false;
     };
     if(!env||env->ExceptionCheck())return unavailable();
