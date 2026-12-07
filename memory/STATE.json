@@ -1,4 +1,25 @@
 {
+  "work69ChatGuestReceiptBeforeMonitor": {
+    "date": "2026-12-07",
+    "base": "38df901565336065d8548580b59aeeb005d61593",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "udp": 47879580758,
+      "tls": 47879580683,
+      "tlsJob": 146840366865,
+      "androidSource": 47879580814,
+      "androidTls": 47879580774,
+      "preflight": 47879580785,
+      "markers": [
+        "STORY_STOPPING_PEER_ADMISSION_TLS_PASS"
+      ]
+    },
+    "change": "Capture host monotonic receipt of the complete TLS frame immediately after RoomWire.read, before decoding or Server.lock. Preserve the same stamp in human input and camera inboxes; existing 250ms and 300ms filters, sequences, exact ticket and roster gates remain unchanged. No guest clock, no measurement of transit or TLS buffering before complete read, no new actor/AI/scene or private-path change.",
+    "test": "HOST_GUEST_RECEIPT_BEFORE_MONITOR_TLS_PASS expected: real pinned TLS raw guest; JVM ThreadMXBean proves actual reader blocked on exact host monitor, holds it 400ms separately for input and eye. Both stale values absent, fresh sequence 2 accepted on same authenticated socket and COMMIT. Source preflight checks stamp ordering and assignments. New CI pending; not locally run.",
+    "next": "Verify new CI and literal marker without manual repeat of resolved tests, then continue independent functional gap. No private path/assets/keys/lab; no two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatStoppingPeerStoryAdmission": {
     "date": "2026-12-07",
     "base": "6601f84d98af36e7346c7dcb88ab84a8d851fe71",

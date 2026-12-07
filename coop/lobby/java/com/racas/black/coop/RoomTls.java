@@ -966,7 +966,12 @@ public final class RoomTls {
                 });owned.writer.start();broadcast();socket.setSoTimeout(5000);
                 long lastSequence=0,window=now()/1000;int packets=0,inputPackets=0,eyePackets=0;
                 while(!closed&&!owned.dead.get()){
-                    RoomWire.Packet p=RoomWire.decode(RoomWire.read(in));
+                    byte[] frame=RoomWire.read(in);
+                    // Stamp the complete TLS frame before decoding or waiting
+                    // for Server.lock. Lock contention must spend, not renew,
+                    // the host-side input/eye receipt budget.
+                    final long receivedAtNs=System.nanoTime();
+                    RoomWire.Packet p=RoomWire.decode(frame);
                     long current=now()/1000;
                     if(current!=window){window=current;packets=0;inputPackets=0;eyePackets=0;}
                     if(p.type==RoomWire.HUMAN_INPUT){
@@ -982,7 +987,7 @@ public final class RoomTls {
                                input.sequence<=owned.lastInputSequence)
                                 throw new IOException("Input before story commit or invalid sequence");
                             owned.lastInputSequence=input.sequence;
-                            owned.latestInput=input;owned.latestInputAt=now();
+                            owned.latestInput=input;owned.latestInputAt=receivedAtNs/1_000_000L;
                         }
                         continue;
                     }
@@ -999,7 +1004,7 @@ public final class RoomTls {
                                eye.sequence<=owned.lastEyeSequence)
                                 throw new IOException("Stale or uncommitted original eye");
                             owned.lastEyeSequence=eye.sequence;
-                            owned.latestEye=eye;owned.latestEyeAtNs=System.nanoTime();
+                            owned.latestEye=eye;owned.latestEyeAtNs=receivedAtNs;
                         }
                         continue;
                     }

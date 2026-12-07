@@ -146,6 +146,61 @@ public final class RoomStoryTlsTest {
         void pong(long seq)throws Exception{ok(RoomWire.parsePulse(expect(RoomWire.PONG))==seq);}
         @Override public void close()throws java.io.IOException{socket.close();}
     }
+    // JVM-only monitor contention fixture: locate the actual TLS reader
+    // blocked on the exact server monitor, not a writer/timer or a guessed delay.
+    private static boolean readerWaitingOn(Object monitor){
+        java.lang.management.ThreadMXBean threads=java.lang.management.ManagementFactory.getThreadMXBean();
+        for(java.lang.management.ThreadInfo info:threads.getThreadInfo(threads.getAllThreadIds(),16)){
+            if(info==null||info.getThreadState()!=Thread.State.BLOCKED||
+               info.getLockOwnerId()!=Thread.currentThread().getId()||info.getLockInfo()==null||
+               info.getLockInfo().getIdentityHashCode()!=System.identityHashCode(monitor))continue;
+            for(StackTraceElement frame:info.getStackTrace())
+                if(frame.getClassName().equals(RoomTls.Server.class.getName())&&
+                   frame.getMethodName().equals("serve"))return true;
+        }
+        return false;
+    }
+    private static void hostReceiptBeforeMonitor(SSLContext hostContext,SSLContext guestContext,
+                                                 InetAddress loop)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Receipt clock");
+            DelayedGuest guest=new DelayedGuest(guestContext,loop,host.port())){
+            RoomStoryWire.Ticket exact=host.prepareStory(0,1,71);
+            guest.expectStory(RoomWire.STORY_PREPARE,exact);
+            ok(!host.hostSceneLoaded(0,1,71));
+            guest.send(RoomStoryWire.encode(RoomWire.STORY_READY,exact));
+            guest.expectStory(RoomWire.STORY_COMMIT,exact);
+            ok(host.storyCommitted());
+            guest.ping(1);guest.pong(1);
+            java.lang.reflect.Field field=RoomTls.Server.class.getDeclaredField("lock");
+            field.setAccessible(true);
+            Object monitor=field.get(host);
+            synchronized(monitor){
+                guest.send(RoomHumanInputWire.encode(exact,1,900,0,0,true,true));
+                until(()->readerWaitingOn(monitor));
+                Thread.sleep(400);
+            }
+            guest.ping(2);guest.pong(2);
+            ok(host.drainLatestTrustedInputs(exact).isEmpty());
+            synchronized(monitor){
+                guest.send(RoomCameraEyeWire.encode(exact,1,100,200,300,400,500,600,0));
+                until(()->readerWaitingOn(monitor));
+                Thread.sleep(400);
+            }
+            guest.ping(3);guest.pong(3);
+            ok(host.latestVerifiedCameraEyes().isEmpty());
+            // Same authenticated socket and same COMMIT recover with the next
+            // sequence. Expiry is not a disconnect or a new story.
+            guest.send(RoomHumanInputWire.encode(exact,2,300,0,0,false,true));
+            guest.send(RoomCameraEyeWire.encode(exact,2,11,22,33,44,55,66,0));
+            guest.ping(4);guest.pong(4);
+            java.util.List<RoomTls.Server.TrustedInput> input=host.drainLatestTrustedInputs(exact);
+            java.util.List<RoomTls.Server.TrustedEye> eyes=host.latestVerifiedCameraEyes();
+            ok(input.size()==1&&input.get(0).value.sequence==2&&input.get(0).peerId==guest.joined.self);
+            ok(eyes.size()==1&&eyes.get(0).camera.sequence==2&&eyes.get(0).peerId==guest.joined.self);
+            ok(host.storyCommitted()&&exact.same(host.storyTicket())&&host.snapshot().players.size()==2);
+        }
+        System.out.println("HOST_GUEST_RECEIPT_BEFORE_MONITOR_TLS_PASS expired input/eye blocked on server monitor not renewed; fresh next sequences on same socket and ticket; synthetic only");
+    }
     private static void delayedStoryIngress(SSLContext hostContext,SSLContext guestContext,
                                             InetAddress loop)throws Exception{
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Transitions");
@@ -569,6 +624,7 @@ public final class RoomStoryTlsTest {
         ok(!RoomTls.originalReadySourceFresh(2L,1L));
         ok(!RoomTls.originalReadySourceFresh(0L,1L));
         System.out.println("ORIGINAL_READY_ADMISSION_SOURCE_CLOCK_TLS_PASS host and guest reject zero/future/expired source under admission monitor; same fresh ticket commits; synthetic only");
+        hostReceiptBeforeMonitor(hostContext,guestContext,loop);
         delayedStoryIngress(hostContext,guestContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Campaign");
             RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Remote human")){

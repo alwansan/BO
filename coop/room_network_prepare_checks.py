@@ -753,6 +753,17 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('reason==RoomWire.REJECT_ACTIVE_STORY?"Mission in progress; join between missions":',staging)
             self.assertIn('new TrustedInput(peer.id,storySlots.get(peer.id),input,peer.latestInputAt)',tls)
             self.assertIn('at-peer.latestInputAt<=INPUT_FRESH_MS',tls)
+            reader=tls.split('while(!closed&&!owned.dead.get()){',1)[1].split('if(++packets>10)',1)[0]
+            self.assertLess(reader.index('byte[] frame=RoomWire.read(in);'),
+                            reader.index('final long receivedAtNs=System.nanoTime();'))
+            self.assertLess(reader.index('final long receivedAtNs=System.nanoTime();'),
+                            reader.index('RoomWire.Packet p=RoomWire.decode(frame);'))
+            self.assertLess(reader.index('final long receivedAtNs=System.nanoTime();'),
+                            reader.index('synchronized(lock){'))
+            self.assertIn('owned.latestInputAt=receivedAtNs/1_000_000L;',reader)
+            self.assertIn('owned.latestEyeAtNs=receivedAtNs;',reader)
+            self.assertNotIn('owned.latestInputAt=now()',reader)
+            self.assertNotIn('owned.latestEyeAtNs=System.nanoTime()',reader)
             self.assertIn('sample.value,System.nanoTime(),sample.receivedAtMs)',drain)
             self.assertNotIn('sample.value,now,sample.receivedAtMs)',drain)
             self.assertIn('hostHumanPoses.remotePosesAtNs(exact,System.nanoTime())',staging)
