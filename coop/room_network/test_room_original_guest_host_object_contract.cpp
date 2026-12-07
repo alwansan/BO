@@ -113,7 +113,55 @@ void TestObjectPreApplyLifecycle(){
  std::cout<<"SYNTHETIC_OBJECT_LIFECYCLE_PASS scenarios=3 NO_ANDROID_ENGINE\n";
 }
 
+// The wire and JNI facade preserve an unsigned 32-bit roster revision.
+// Its high bit is not a negative scope. All other positive signed bounds
+// and exact launch checks remain unchanged.
+static void TestUnsignedObjectRevision(){
+ using namespace blackcoop;
+ OriginalGuestHostObjectInbox inbox;
+ OriginalGuestLaunchMatchKey key{};
+ key.originalEpisode=77;key.sceneEpoch=7;key.tokenHi=3;key.tokenLo=9;
+ key.selfSlot=2;key.participants=3;
+ const int32_t words[]={INT32_MAX,INT32_MIN,-1};
+ OriginalGuestLaunchMatchKey prior{};
+ for(unsigned i=0;i<3;++i){
+  key.rosterRevision=static_cast<uint32_t>(words[i]);
+  key.tokenLo=9+i;
+  assert(inbox.CheckLocalLaunch(key));
+  assert(inbox.Pending()==0);
+  int32_t event[]={7,words[i],3,static_cast<int32_t>(key.tokenLo),1,6,0,555,1,1};
+  int32_t part[]={7,words[i],3,static_cast<int32_t>(key.tokenLo),2,7,7,(20<<16)|14,4,1,1,2,3,0x3F800000};
+  auto invalid=key;invalid.rosterRevision=0;
+  event[1]=0;
+  assert(!inbox.Ingest(event,10,invalid));
+  assert(!inbox.Ingest(event,10,key));
+  event[1]=words[i];
+  if(i){
+   assert(!inbox.Ingest(event,10,prior));
+   int32_t obsolete[]={7,words[i-1],3,static_cast<int32_t>(prior.tokenLo),1,6,0,555,1,1};
+   assert(!inbox.Ingest(obsolete,10,prior));
+  }
+  assert(inbox.Ingest(event,10,key)&&inbox.Pending()==1);
+  part[1]=0;
+  assert(!inbox.Ingest(part,14,key)&&inbox.Pending()==1);
+  part[1]=i==0?INT32_MIN:INT32_MAX;
+  assert(!inbox.Ingest(part,14,key)&&inbox.Pending()==1);
+  part[1]=words[i];
+  assert(inbox.Ingest(part,14,key)&&inbox.Pending()==2&&!inbox.Poisoned());
+  OriginalHostObjectEvent got{};
+  assert(inbox.Take(got)&&got.revision==key.rosterRevision&&got.sequence==1&&got.kind==1);
+  OriginalUnitPropKey authored{};
+  assert(inbox.PeekPart(key,got,authored)&&got.revision==key.rosterRevision&&got.sequence==2);
+  assert(authored.unitIndex==7&&authored.recordCount==20&&authored.ordinal==14);
+  assert(inbox.Take(got)&&got.revision==key.rosterRevision&&got.sequence==2&&inbox.Pending()==0);
+  prior=key;
+ }
+ assert(key.rosterRevision==UINT32_MAX);
+ std::cout<<"ORIGINAL_OBJECT_UNSIGNED_REVISION_PASS full revision bits, exact scope, both event layouts and unsigned progression; synthetic only\n";
+}
+
 int main(){
+ TestUnsignedObjectRevision();
  using namespace blackcoop;
  OriginalGuestHostObjectInbox inbox;
  OriginalGuestLaunchMatchKey key{};

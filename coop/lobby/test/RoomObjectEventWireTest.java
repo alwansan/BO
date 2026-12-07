@@ -43,6 +43,20 @@ public final class RoomObjectEventWireTest {
    bad(()->RoomObjectEventWire.depletedPart(t,2,11,key,2,4,17,0x7f800000));
    byte[] missing=f.clone();missing[8+48]=RoomObjectEventWire.PART_DEPLETED;
    bad(()->RoomObjectEventWire.parse(RoomWire.decode(missing)));
+   // Exact unsigned revision bits must survive both event formats and
+   // the signed jint used by the existing local native event facade.
+   for(long revision:new long[]{0x7fffffffL,0x80000000L,0xffffffffL}){
+    RoomStoryWire.Ticket high=new RoomStoryWire.Ticket(sid,77,revision,0,1,4,15);
+    RoomObjectEventWire.Event whole=RoomObjectEventWire.parse(RoomWire.decode(
+        RoomObjectEventWire.encode(new RoomObjectEventWire.Event(high,1,10,12345L,1,1))));
+    RoomObjectEventWire.Event depletedHigh=RoomObjectEventWire.parse(RoomWire.decode(
+        RoomObjectEventWire.encode(RoomObjectEventWire.depletedPart(high,2,11,key,2,4,17,health))));
+    yes(whole.matches(high)&&depletedHigh.matches(high)&&
+        whole.rosterRevision==revision&&depletedHigh.rosterRevision==revision&&
+        (((long)(int)whole.rosterRevision)&0xffffffffL)==revision);
+    yes(!whole.matches(new RoomStoryWire.Ticket(sid,77,revision==1?2:1,0,1,4,15)));
+   }
+   System.out.println("OBJECT_EVENT_UNSIGNED_REVISION_WIRE_PASS full unsigned range in both layouts; synthetic only");
    System.out.println("OBJECT_EVENT_WIRE_PASS: ordered original object and scoped part-depletion frames");
  }
 }

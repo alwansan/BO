@@ -1,3 +1,13 @@
+## Chat Work68 — مطابقة المراجعة غير الموقعة في أحداث التفاعل، 2026-12-07
+
+على `e78047f1a68a2cb383ea6b92dbfa20f64370d848` CI 7/7: preflight47733367962/job146347639577 أكد REAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS وREAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS وREAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS؛ harness47733367895 وAndroid source47733367852 وAndroid platform47733367890 وparallel47733367901 وTLS47733368001 وUDP47733367861 ناجحة. لا إعادة يدوية.
+
+فجوة توافق حتمية: RoomObjectEventWire يحمل revision من1 إلى0xffffffff، RoomSession يحوله إلى jint، OriginalGuestHostObjectInbox كان يرفض data[1]<=0 رغم المطابقة uint32. الآن zero فقط غير صالح، ويبقى exact revision/token/episode/roster/sequence/tick وجميع حراس FIFO. لا تغيير wire أو نطاقات epoch/seq/tick أو READY/COMMIT أو writer/AI/save. لا عطل هاتف مقاس؛ حد عددي بعيد وليس إنجاز لعب حي.
+
+fixture C++ لكل من INT32_MAX/INT32_MIN/-1 يمثّل المراجعة unsigned، تدرج نفس epoch مع token جديد، كلا شكلَي الحدث والجزء، رفض zero/mismatch/old scope دون فقد FIFO. Java fixture roundtrip لكل من0x7fffffff/0x80000000/0xffffffff في الشكلين وتحويل jint. ORIGINAL_OBJECT_UNSIGNED_REVISION_PASS وOBJECT_EVENT_UNSIGNED_REVISION_WIRE_PASS متوقعتان؛ staging يثبت الحارس. لم تشغّل الاختبارات محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة في اللعب الاعتيادي.
+
+---
+
 ## Chat Work68 — منع سحب حدث تفاعل إضافي عند امتلاء FIFO الأصلية، 2026-12-07
 
 على `6e638786eadad8dbff905c7e31dc3fb8002f87bd` CI 7/7: preflight47732223010/job146343983294 أكد ORIGINAL_OBJECTIVE_BINDING_IDS_INDEPENDENT_PASS؛ TLS47732223032/job146343983684 أكد ORIGINAL_OBJECTIVE_COMPACT_BINDING_TLS_PASS وOBJECTIVE_OPTIONAL_SOURCE_ROOM_CONTINUES_PASS وOBJECTIVE_SESSION_REAL_TLS_PASS (9 cases/3 guests/4096 records)؛ harness47732223083 وparallel47732222993 وAndroid source47732222987 وAndroid platform47732222991 وUDP47732222978 ناجحة. لا إعادة يدوية.

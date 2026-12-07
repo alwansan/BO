@@ -159,7 +159,9 @@ class OriginalGuestHostObjectInbox final {
   const uint64_t key=
        (static_cast<uint64_t>(static_cast<uint32_t>(data[6]))<<32)|
        static_cast<uint32_t>(data[7]);
-  if(data[0]<=0||data[1]<=0||data[4]<=0||data[5]<=0||
+  // JNI jint carries the unsigned roster revision's exact 32 bits.
+  // Only zero is invalid; epoch, sequence and tick remain positive signed.
+  if(data[0]<=0||data[1]==0||data[4]<=0||data[5]<=0||
      data[0]!=static_cast<int32_t>(matched.sceneEpoch)||
      static_cast<uint32_t>(data[1])!=matched.rosterRevision||
      fromWire!=token||!key||key>0x7fffffffffffffffull||
