@@ -240,9 +240,9 @@ def prepare(root: pathlib.Path):
     // stable for 30 more ticks; the room validates the ticket/roster before
     // stage-only READY. NOT a scene loader or a shared AI/world proof.
     public void coopAttestOriginalRunningScene(int episode,int level,int stage,
-         int sceneEpoch,int rosterRevision,int tokenHi,int tokenLo,int slot,byte[] objectives) {
+         int sceneEpoch,int rosterRevision,int tokenHi,int tokenLo,int slot,byte[] objectiveIds) {
         com.racas.black.coop.RoomAppRooms.originalRunningSceneFromGameThread(
-            episode,level,stage,sceneEpoch,rosterRevision,tokenHi,tokenLo,slot,objectives);
+            episode,level,stage,sceneEpoch,rosterRevision,tokenHi,tokenLo,slot,objectiveIds);
     }
     // Positive original unload-phase transition. Host retires its old ticket;
     // guest retires only local authority. No game loader or room disconnect.

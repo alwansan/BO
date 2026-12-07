@@ -40,6 +40,12 @@ public final class RoomObjectiveSessionTlsTest {
         }
         return value;
     }
+    private static byte[] compactIds(int count) {
+        byte[][] independent=ids(count);
+        byte[] compact=new byte[8*count];
+        for(int i=0;i<count;i++)System.arraycopy(independent[i],0,compact,8*i,8);
+        return compact;
+    }
     private static byte[] records(int count,int seed) {
         ByteBuffer b=ByteBuffer.allocate(16*count).order(ByteOrder.LITTLE_ENDIAN);
         for(int i=0;i<count;i++) {
@@ -197,8 +203,8 @@ public final class RoomObjectiveSessionTlsTest {
                     "optional guest stage");
                 RoomWire.State roster=g.snapshot().roster;
                 int slot=RoomWire.storySlot(roster,roster.self);
-                byte[] local=i==0?null:records(1,0);
-                ok(g.attestOriginalRunningSceneFromGameThread(episode,0,1,
+                byte[] local=i==0?null:compactIds(1);
+                ok(g.attestOriginalRunningSceneIdsFromGameThread(episode,0,1,
                     ticket.sceneEpoch,(int)ticket.rosterRevision,
                     (int)(ticket.token>>>32),(int)ticket.token,slot,local)==2,
                     "optional guest source READY");
@@ -311,15 +317,15 @@ public final class RoomObjectiveSessionTlsTest {
                 if(i==0) {
                     // The wrong signed key must not bind the local table
                     // ahead of the real native running-scene callback.
-                    byte[] wrong=records(4096,9);
+                    byte[] wrong=compactIds(4096);
                     wrong[7]=1;
-                    ok(g2.attestOriginalRunningSceneFromGameThread(61,0,1,
+                    ok(g2.attestOriginalRunningSceneIdsFromGameThread(61,0,1,
                         ticket.sceneEpoch,(int)ticket.rosterRevision,
                         (int)(ticket.token>>>32),(int)ticket.token^1,slot,wrong)==0,
                         "wrong token cannot bind or send READY");
-                    local=records(4096,9);
+                    local=compactIds(4096);
                 }
-                ok(guests[i].attestOriginalRunningSceneFromGameThread(61+i,0,1,
+                ok(guests[i].attestOriginalRunningSceneIdsFromGameThread(61+i,0,1,
                     ticket.sceneEpoch,(int)ticket.rosterRevision,
                     (int)(ticket.token>>>32),(int)ticket.token,slot,local)==2,
                     "source guest READY");
@@ -343,6 +349,7 @@ public final class RoomObjectiveSessionTlsTest {
                 return allReceived(guests,1,4096,0);
             });
             passed("four_session_tls_4096_exact_complete_values");
+            System.out.println("ORIGINAL_OBJECTIVE_COMPACT_BINDING_TLS_PASS independent eight-byte IDs, wrong token refused, 4096 records on all three guests; synthetic only");
             for(int i=0;i<3;i++){
                 RoomWire.State roster=guests[i].snapshot().roster;
                 checkFinalObjectiveCompletion(guests[i],ticket,61+i,

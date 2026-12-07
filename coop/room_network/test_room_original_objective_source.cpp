@@ -93,6 +93,52 @@ int main() {
         0x14,0,0,0,0,0,0,0,0,0,0,0,3,0,0,0,
     };
     assert(records == expected);
+    {
+        using blackcoop::CaptureOriginalObjectiveBindingIds;
+        std::vector<uint8_t> binding;
+        const std::vector<uint8_t> expectedIds{
+            1,2,3,4,5,6,7,0x88,0x14,0,0,0,0,0,0,0};
+        assert(CaptureOriginalObjectiveBindingIds(memory,world,1,1,binding));
+        assert(binding==expectedIds);
+        // Same independently authored IDs, state changes during reread.
+        // The strict state capture MUST still fail, the IDs need not.
+        for(uint32_t changedAt:{rows+4u,rows+8u,rows+20u}){
+            ObjectiveMemory changing=memory;
+            changing.worldReads=0;
+            changing.changedReadbackAt=changedAt;
+            changing.changedReadbackValue=changedAt==rows+4u?65534u:2u;
+            std::vector<uint8_t> state=expected;
+            assert(!CaptureOriginalObjectiveRecords(changing,world,1,1,state));
+            assert(state==expected);
+            changing.worldReads=0;
+            assert(CaptureOriginalObjectiveBindingIds(changing,world,1,1,binding));
+            assert(binding==expectedIds);
+        }
+        for(uint32_t changedAt:{rows,descriptors+28u}){
+            ObjectiveMemory changing=memory;
+            changing.worldReads=0;
+            changing.changedReadbackAt=changedAt;
+            changing.changedReadbackValue=changedAt==rows?descriptors+24u:1u;
+            assert(!CaptureOriginalObjectiveBindingIds(changing,world,1,1,binding));
+            assert(binding==expectedIds);
+        }
+        ObjectiveMemory changing=memory;
+        changing.Write32(descriptors+24u,0);
+        assert(!CaptureOriginalObjectiveBindingIds(changing,world,1,1,binding));
+        changing.Write32(descriptors+24u,0x04030201u);
+        changing.Write32(descriptors+28u,0x88070605u);
+        assert(!CaptureOriginalObjectiveBindingIds(changing,world,1,1,binding));
+        changing=memory;changing.worldReads=0;
+        changing.replaceWorldAt=3;changing.replaceWorldOnReadback=true;
+        assert(!CaptureOriginalObjectiveBindingIds(changing,world,1,1,binding));
+        assert(binding==expectedIds);
+        assert(!CaptureOriginalObjectiveBindingIds(memory,world,1,0,binding));
+        assert(binding==expectedIds);
+        changing=memory;
+        changing.Write32(world+0x934u,0);changing.Write32(data+4u,0);
+        assert(CaptureOriginalObjectiveBindingIds(changing,world,1,1,binding)&&binding.empty());
+        std::cout<<"ORIGINAL_OBJECTIVE_BINDING_IDS_INDEPENDENT_PASS stable IDs survive changing scalar readback; changed binding/ID/root, duplicate/zero rejected; synthetic only\n";
+    }
     auto local = records;
     local[12] = 0;
     blackcoop::OriginalObjectiveActivation plan{};

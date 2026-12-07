@@ -40,8 +40,9 @@
 #include <new>
 
 namespace blackcoop {
-inline jbyteArray ReadOriginalObjectiveRecords(JNIEnv* env, uint32_t world,
-                                               uint8_t level, uint8_t stage) noexcept {
+enum class OriginalObjectivePayload { BindingIds, StateRecords };
+inline jbyteArray ReadOriginalObjectivePayload(JNIEnv* env, uint32_t world,
+    uint8_t level,uint8_t stage,OriginalObjectivePayload kind) noexcept {
     struct Memory {
         bool Contains(uint32_t at, uint32_t bytes) const {
             return OriginalGuestSpanCommitted(at, bytes);
@@ -51,7 +52,10 @@ inline jbyteArray ReadOriginalObjectiveRecords(JNIEnv* env, uint32_t world,
     };
     std::vector<uint8_t> records;
     try {
-        if (!CaptureOriginalObjectiveRecords(Memory{}, world, level, stage, records)) return nullptr;
+        const bool captured=kind==OriginalObjectivePayload::BindingIds?
+            CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records):
+            CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records);
+        if(!captured)return nullptr;
     } catch (const std::bad_alloc&) {
         return nullptr;
     }
@@ -362,7 +366,8 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                     // Bind the independently read guest identities under the
                     // same ticket check that queues the guest's stage READY.
                     jbyteArray objectives=guestLaunch?
-                        ReadOriginalObjectiveRecords(env,world,coreLevel,coreStage):nullptr;
+                        ReadOriginalObjectivePayload(env,world,coreLevel,coreStage,
+                            OriginalObjectivePayload::BindingIds):nullptr;
                     env->CallVoidMethod(activity,readyMethod,
                         static_cast<jint>(coreEpisode),
                         static_cast<jint>(coreLevel),static_cast<jint>(coreStage),
@@ -432,7 +437,8 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
             jmethodID publish=env->GetMethodID(cls,"coopPublishOriginalHostObjectives","(IJ[B)V");
             if(env->ExceptionCheck())env->ExceptionClear();
             else if(publish){
-                jbyteArray objectives=ReadOriginalObjectiveRecords(env,world,coreLevel,coreStage);
+                jbyteArray objectives=ReadOriginalObjectivePayload(env,world,coreLevel,coreStage,
+                    OriginalObjectivePayload::StateRecords);
                 if(objectives){
                     env->CallVoidMethod(activity,publish,static_cast<jint>(coreEpisode),
                                         static_cast<jlong>(at),objectives);

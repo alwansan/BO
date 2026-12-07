@@ -97,6 +97,49 @@ inline void Write32(std::vector<uint8_t>& bytes, uint32_t value) {
 
 }  // namespace objective_source
 
+// Independently bind the authored IDs before guest READY. This compact
+// eight-byte-per-ID local payload deliberately contains NO counters or
+// states. They may legitimately change while identity is stable; such a
+// change must not permanently disable the optional objective channel.
+// Preserve the same table, row bindings, unique nonzero IDs and reread
+// checks as the full state capture. Never use network IDs for binding.
+template<class Memory>
+bool CaptureOriginalObjectiveBindingIds(const Memory& memory,uint32_t world,
+                                        uint8_t level,uint8_t stage,
+                                        std::vector<uint8_t>& idsOut) {
+    using namespace objective_source;
+    Table table{};
+    if(!ReadTable(memory,world,level,stage,table))return false;
+    std::vector<uint64_t> ordered,unique;
+    std::vector<uint8_t> bytes;
+    ordered.reserve(table.count);
+    bytes.reserve(table.count*8u);
+    for(uint32_t i=0;i<table.count;++i){
+        const uint32_t row=table.rows+i*kLiveRowSize;
+        const uint32_t descriptor=table.descriptors+i*kDescriptorSize;
+        if(memory.Read32(row)!=descriptor)return false;
+        const uint32_t low=memory.Read32(descriptor),high=memory.Read32(descriptor+4u);
+        if(!(low||high))return false;
+        ordered.push_back(uint64_t(high)<<32u|low);
+        Write32(bytes,low);Write32(bytes,high);
+    }
+    unique=ordered;
+    std::sort(unique.begin(),unique.end());
+    if(std::adjacent_find(unique.begin(),unique.end())!=unique.end())return false;
+    Table current{};
+    if(!ReadTable(memory,world,level,stage,current)||current!=table)return false;
+    for(uint32_t i=0;i<table.count;++i){
+        const uint32_t row=table.rows+i*kLiveRowSize;
+        const uint32_t descriptor=table.descriptors+i*kDescriptorSize;
+        if(memory.Read32(row)!=descriptor)return false;
+        const uint32_t low=memory.Read32(descriptor),high=memory.Read32(descriptor+4u);
+        if((uint64_t(high)<<32u|low)!=ordered[i])return false;
+    }
+    if(!ReadTable(memory,world,level,stage,current)||current!=table)return false;
+    idsOut.swap(bytes);
+    return true;
+}
+
 // The caller supplies an independently matched original level and stage.
 // Return only RoomObjectiveChunks values: authored ID bytes, counter, state.
 // No native pointer or allocation index crosses the room boundary.

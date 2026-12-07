@@ -366,10 +366,25 @@ public final class RoomSession implements AutoCloseable {
             sceneEpoch,rosterRevision,tokenHi,tokenLo,guestSlot,null);
     }
 
-    /** The optional records come from this guest's original LevelDat, never TLS. */
+    /** Legacy value-fixture adapter: extract only the authored IDs from records. */
     public int attestOriginalRunningSceneFromGameThread(int episode,
          int level,int stage,int sceneEpoch,int rosterRevision,
          int tokenHi,int tokenLo,int guestSlot,byte[] localObjectives){
+        return attestOriginalRunningSceneWithBinding(episode,level,stage,sceneEpoch,
+            rosterRevision,tokenHi,tokenLo,guestSlot,localObjectives,RoomObjectiveChunks.RECORD_BYTES);
+    }
+
+    /** Original JNI source: compact eight-byte IDs, never state or TLS data. */
+    public int attestOriginalRunningSceneIdsFromGameThread(int episode,
+         int level,int stage,int sceneEpoch,int rosterRevision,
+         int tokenHi,int tokenLo,int guestSlot,byte[] localIds){
+        return attestOriginalRunningSceneWithBinding(episode,level,stage,sceneEpoch,
+            rosterRevision,tokenHi,tokenLo,guestSlot,localIds,8);
+    }
+
+    private int attestOriginalRunningSceneWithBinding(int episode,
+         int level,int stage,int sceneEpoch,int rosterRevision,
+         int tokenHi,int tokenLo,int guestSlot,byte[] localObjectives,int bindingStride){
         synchronized(lock){
             if(closed||!validStoryThread()||
                lastSourceStage==null||episode<=retiredOriginalSceneEpisode||
@@ -414,14 +429,20 @@ public final class RoomSession implements AutoCloseable {
                        (originalRunningReadyTicket!=null&&
                          originalRunningReadyTicket.same(ticket)))return 0;
                     if(localObjectives!=null&&
-                       localObjectives.length%RoomObjectiveChunks.RECORD_BYTES==0&&
-                       localObjectives.length/RoomObjectiveChunks.RECORD_BYTES<=
-                           RoomObjectiveChunks.MAX_RECORDS){
-                        byte[][] ids=new byte[localObjectives.length/RoomObjectiveChunks.RECORD_BYTES][8];
-                        for(int i=0;i<ids.length;i++)
-                            System.arraycopy(localObjectives,i*RoomObjectiveChunks.RECORD_BYTES,
+                       localObjectives.length%bindingStride==0&&
+                       localObjectives.length/bindingStride<=RoomObjectiveChunks.MAX_RECORDS){
+                        byte[][] ids=new byte[localObjectives.length/bindingStride][8];
+                        boolean valid=true;
+                        for(int i=0;i<ids.length;i++){
+                            System.arraycopy(localObjectives,i*bindingStride,
                                              ids[i],0,ids[i].length);
-                        bindOriginalObjectiveIds(ticket,episode,ids);
+                            if(bindingStride==8){
+                                boolean nonzero=false;
+                                for(byte b:ids[i])nonzero|=b!=0;
+                                valid&=nonzero;
+                            }
+                        }
+                        if(valid)bindOriginalObjectiveIds(ticket,episode,ids);
                     }
                     if(!client.acknowledgeOriginalSceneLoaded(ticket,level,stage,sceneEpoch))
                         return 0;

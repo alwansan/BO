@@ -1,3 +1,13 @@
+## Chat Work68 — ربط هوية أهداف الضيف باستقلال عن تغير الحالة، 2026-12-07
+
+على `f14b90cca2a3651d2ae4a6c569e822cae583d2f7` CI 4/4: preflight47731178162/job146340662600 أكد ORIGINAL_HOST_NPC_FINAL_MEMBERSHIP_PASS وORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS؛ parallel47731178149 وAndroid source47731178139 وUDP47731178206 ناجحة. لا إعادة يدوية.
+
+فجوة تقدم مهمة: pre-READY كان يلتقط full records مع counter/state وإعادة قراءة مطابقة، رغم أن RoomSession يستخرج ID فقط؛ تغير scalar أثناء القراءة قد يجعل الجدول الاختياري غائباً طوال COMMIT. فصل CaptureOriginalObjectiveBindingIds (8 bytes لكل ID محلي، لا قيم حالة) مع ReadTable 3 مرات، نفس row binding وترتيب وunique/nonzero وإعادة قراءة الهوية. Java JNI/facade يمرر compact IDs صراحة، adapter الاختبار القديم 16-byte يبقى، الحارس exact ticket/episode/thread والربط قبل READY وعدم إعادة الربط دون تغيير. null/invalid table يبقى optional؛ لا تغيير capture الكامل للمضيف أو شروط تطبيق الانتقال أو wire/TTL/READY/COMMIT/AI/save أو actor. لا عطل هاتف مقاس ولا ضمان استقرار بعد القراءة النهائية؛ تعذر اكتشاف تغيرات متسلسلة بين لقطات الحالة ما زال قيداً.
+
+native fixture: تغير counter/state أثناء readback يرفض full snapshot ويقبل نفس IDs؛ تغير row/ID/root وduplicate/zero/mismatch مرفوض، empty صحيح. TLS fixture: compact 4096 IDs مع رفض token خاطئ وثلاثة ضيوف؛ optional source يبقى مستقلاً. ORIGINAL_OBJECTIVE_BINDING_IDS_INDEPENDENT_PASS وORIGINAL_OBJECTIVE_COMPACT_BINDING_TLS_PASS متوقعتان؛ لم تُشغّل الاختبارات محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تحقق نهائي من عضوية مجموعة NPC قبل النشر، 2026-12-07
 
 على `a5ebdbda12047fb02b2b197f9a33f2c1228eebdb` CI 5/5: preflight47730120490/job146337315700 أكد MOD_HUMAN_WHOLE_SIDE_CLIP_ORDER_PASS وMOD_HUMAN_WHOLE_DEPTH_CLIP_ORDER_PASS؛ WARP47730120607 وparallel47730120515 وAndroid source47730120605 وUDP47730120599 ناجحة. لا إعادة يدوية.

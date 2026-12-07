@@ -191,12 +191,12 @@ public final class RoomAppRooms {
   * synchronized SHARED AI world; READY applies to stage loading alone.
   */
  public static void originalRunningSceneFromGameThread(int episode,int level,
-   int stage,int epoch,int revision,int tokenHi,int tokenLo,int slot,byte[] objectives){
+   int stage,int epoch,int revision,int tokenHi,int tokenLo,int slot,byte[] objectiveIds){
   RoomSession session;
   synchronized(RoomAppRooms.class){session=active;}
   if(session==null)return;
-  final int ready=session.attestOriginalRunningSceneFromGameThread(
-       episode,level,stage,epoch,revision,tokenHi,tokenLo,slot,objectives);
+  final int ready=session.attestOriginalRunningSceneIdsFromGameThread(
+       episode,level,stage,epoch,revision,tokenHi,tokenLo,slot,objectiveIds);
   if(ready==1)
    RoomDiagnostics.event("ORIGINAL_HOST_RUNNING_LOCAL_SCENE_TLS_READY_NO_SHARED_AI");
   else if(ready==2)

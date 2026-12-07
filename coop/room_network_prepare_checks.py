@@ -953,7 +953,23 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('coopAttestOriginalRunningScene(int episode,int level,int stage,',java)
             self.assertIn('originalRunningSceneFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('attestOriginalRunningSceneFromGameThread(',staging)
-            pre_ready=staging.split('int tokenHi,int tokenLo,int guestSlot,byte[] localObjectives){',1)[1].split('/** Source-only evidence',1)[0]
+            self.assertIn('CaptureOriginalObjectiveBindingIds(Memory{},world,level,stage,records)',eye)
+            self.assertIn('CaptureOriginalObjectiveRecords(Memory{},world,level,stage,records)',eye)
+            self.assertIn('OriginalObjectivePayload::BindingIds):nullptr;',eye)
+            self.assertIn('OriginalObjectivePayload::StateRecords);',eye)
+            self.assertIn('attestOriginalRunningSceneIdsFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
+            self.assertIn('guestSlot,localIds,8);',staging)
+            pre_ready=staging.split('int tokenHi,int tokenLo,int guestSlot,byte[] localObjectives,int bindingStride){',1)[1].split('/** Source-only evidence',1)[0]
+            self.assertIn('if(valid)bindOriginalObjectiveIds(ticket,episode,ids);',pre_ready)
+            self.assertIn('localObjectives.length%bindingStride==0',pre_ready)
+            self.assertLess(pre_ready.index('if(valid)bindOriginalObjectiveIds(ticket,episode,ids);'),pre_ready.index('client.acknowledgeOriginalSceneLoaded('))
+            identity_capture=objective_contract.split('bool CaptureOriginalObjectiveBindingIds(',1)[1].split('bool CaptureOriginalObjectiveRecords(',1)[0]
+            self.assertNotIn('memory.Read32(row + 4u)',identity_capture)
+            self.assertNotIn('memory.Read32(row+4u)',identity_capture)
+            self.assertNotIn('memory.Read32(row + 8u)',identity_capture)
+            self.assertNotIn('memory.Read32(row+8u)',identity_capture)
+            self.assertIn('std::adjacent_find(unique.begin(),unique.end())',identity_capture)
+            self.assertIn('idsOut.swap(bytes);',identity_capture)
             self.assertLess(pre_ready.index('!originalSourceStageFreshLocked()'),pre_ready.index('host.hostOriginalSceneLoaded('))
             self.assertLess(pre_ready.index('!originalSourceStageFreshLocked()'),pre_ready.index('client.acknowledgeOriginalSceneLoaded('))
             bind_scope=staging.split('public boolean bindOriginalObjectiveIdsFromGameThread(',1)[1].split('private boolean bindOriginalObjectiveIds(',1)[0]
