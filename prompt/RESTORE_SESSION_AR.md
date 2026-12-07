@@ -1,3 +1,13 @@
+## Chat Work68 — منع READY متقاعد عند انتظار الإرسال، 2026-12-07
+
+على `583f1ec78ab4a3bae4b6f10b480e77cc9465572c` CI 5/5: TLS47726818690/job146326903096 أكد GUEST_MOTION_OUTPUT_RETIREMENT_TLS_PASS وGUEST_MOTION_RETIREMENT_WRITE_BOUNDARY_PASS وGUEST_QUEUED_MOTION_EXPIRY_TLS_PASS؛ Android platform47726818667 وAndroid source47726818662 وpreflight47726818777 وUDP47726818629 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في حاجز بدء المهمة: sendReadyFromNetworkWorker يتحقق من reservation قبل انتظار out، ولا يعيد التحقق عند امتلاك قناة الإرسال؛ retirement قد يقع أثناء الانتظار ويؤدي إلى READY/COMMIT لمرحلة متقاعدة. استخرج readySelectionState (1 exact outstanding reservation، 0 تغير/فقد scope، -1 تقاعد نفس المصدر)، واستعمله قبل انتظار out وبعد امتلاكه وقبل write. تطابق session وcompact slot أيضاً، لا lock lifecycle أثناء socket IO؛ لا إعادة READY أو فك reservation أو تغيير wire/quorum/sequence/AI/save/actor، ولا ضمان إلغاء إرسال اجتاز الحارس النهائي. diagnostic مستقل للرفض عند out؛ القديم قبل الاختيار باقٍ.
+
+RoomStoryTlsTest: host+2 guests، حجز out لضيف، ThreadMXBean يثبت انتظار عامل READY على monitor نفسه، retire قبل تحريره، انتظار diagnostic وغياب READY bit مع تقدم الضيف الآخر وبقاء COMMIT غير حاصل، رفض duplicate، ABORT ثم PREPARE بنفس الأرقام وتذكرة مختلفة، كلاهما READY جديد وCOMMIT. GUEST_READY_OUTPUT_RETIREMENT_TLS_PASS متوقعة؛ staging يثبت ترتيب الحارسين. لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — إعادة تحقق حركة الضيف بعد حجز قناة الإرسال، 2026-12-07
 
 على `2042b3420a17b71b340fed62fd56d5a195cae70c` CI 5/5: TLS47725579097/job146322968281 أكد ORIGINAL_OBJECTIVE_FINAL_COMPLETION_TLS_PASS وOBJECTIVE_SESSION_REAL_TLS_PASS scenarios=9 guests=3 records=4096. Android platform47725579190 وAndroid source47725579192 وpreflight47725579133 وUDP47725579186 ناجحة. لا إعادة يدوية.

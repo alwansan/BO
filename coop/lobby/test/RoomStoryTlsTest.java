@@ -373,6 +373,79 @@ public final class RoomStoryTlsTest {
         }
         System.out.println("ORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS stale token/null/wrong stage cannot commit guest-ready replacement; exact host attestation commits once; synthetic only");
     }
+    // Hold actual client output ownership until the READY worker has
+    // selected its reservation. Identify the wait using the JVM monitor
+    // owner and the READY worker's stack, not an assumed delay.
+    private static void readyRetiredWaitingForOutput(SSLContext hostContext,
+            SSLContext guestContext,InetAddress loop)throws Exception{
+        try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","READY output");
+            RoomTls.Client retired=RoomTls.Client.connect(guestContext,loop,host.port(),"Retired");
+            RoomTls.Client live=RoomTls.Client.connect(guestContext,loop,host.port(),"Live")){
+            until(()->host.snapshot().players.size()==3&&retired.snapshot().players.size()==3&&
+                live.snapshot().players.size()==3);
+            RoomStoryWire.Ticket first=host.prepareStory(0,1,41);
+            until(()->first.same(retired.storyTicket())&&first.same(live.storyTicket()));
+            int retiredSlot=RoomWire.storySlot(retired.snapshot(),retired.snapshot().self);
+            int liveSlot=RoomWire.storySlot(live.snapshot(),live.snapshot().self);
+            int retiredBit=1<<(retiredSlot-1),liveBit=1<<(liveSlot-1);
+            ok(!host.hostSceneLoaded(0,1,41));
+            java.lang.reflect.Field outField=RoomTls.Client.class.getDeclaredField("out");
+            outField.setAccessible(true);
+            Object output=outField.get(retired);
+            java.util.concurrent.CountDownLatch refused=new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.atomic.AtomicInteger sent=new java.util.concurrent.atomic.AtomicInteger();
+            retired.setSafeEventSink(code->{
+                if("STORY_GUEST_RETIRED_READY_AT_OUTPUT".equals(code))refused.countDown();
+                if("STORY_GUEST_READY_SENT".equals(code))sent.incrementAndGet();
+            });
+            try{
+                synchronized(output){
+                    ok(retired.acknowledgeOriginalSceneLoaded(first,0,1,41));
+                    long owner=Thread.currentThread().getId();
+                    java.lang.management.ThreadMXBean threads=
+                        java.lang.management.ManagementFactory.getThreadMXBean();
+                    until(()->{
+                        for(java.lang.management.ThreadInfo info:
+                                threads.getThreadInfo(threads.getAllThreadIds(),16)){
+                            if(info==null||info.getThreadState()!=Thread.State.BLOCKED||
+                               info.getLockOwnerId()!=owner||info.getLockInfo()==null||
+                               info.getLockInfo().getIdentityHashCode()!=System.identityHashCode(output))
+                                continue;
+                            for(StackTraceElement frame:info.getStackTrace())
+                                if(frame.getClassName().equals(RoomTls.Client.class.getName())&&
+                                   frame.getMethodName().equals("sendReadyFromNetworkWorker"))
+                                    return true;
+                        }
+                        return false;
+                    });
+                    ok(retired.discardPendingOriginalSource(first));
+                }
+                ok(refused.await(2,TimeUnit.SECONDS)&&sent.get()==0);
+                RoomTls.StoryProgress local=retired.storyProgress();
+                ok(first.same(local.ticket)&&local.guestReadyQueued&&local.guestReadyRetired);
+                ok(!retired.acknowledgeOriginalSceneLoaded(first,0,1,41));
+                ok(live.acknowledgeOriginalSceneLoaded(first,0,1,41));
+                until(()->(host.storyProgress().readyMask&liveBit)!=0);
+                RoomTls.StoryProgress waiting=host.storyProgress();
+                ok(first.same(waiting.ticket)&&!waiting.committed&&
+                   (waiting.readyMask&1)!=0&&(waiting.readyMask&retiredBit)==0);
+                ok(!retired.storyCommitted()&&!live.storyCommitted()&&retired.isRunning());
+                // A fresh PREPARE, not a duplicate READY on the retired
+                // ticket, restores participation for both original sources.
+                ok(host.cancelStory());
+                until(()->retired.storyTicket()==null&&live.storyTicket()==null);
+                RoomStoryWire.Ticket next=host.prepareStory(0,1,41);
+                ok(!next.same(first));
+                until(()->next.same(retired.storyTicket())&&next.same(live.storyTicket()));
+                ok(!host.hostSceneLoaded(0,1,41));
+                ok(!retired.acknowledgeOriginalSceneLoaded(first,0,1,41));
+                ok(retired.acknowledgeOriginalSceneLoaded(next,0,1,41));
+                ok(live.acknowledgeOriginalSceneLoaded(next,0,1,41));
+                until(()->host.storyCommitted()&&retired.storyCommitted()&&live.storyCommitted()&&sent.get()==1);
+            }finally{retired.setSafeEventSink(null);}
+        }
+        System.out.println("GUEST_READY_OUTPUT_RETIREMENT_TLS_PASS selected READY retired while waiting for actual output monitor, no false COMMIT, fresh ticket recovers; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
         var identity=Paths.get(args[0]);
         SSLContext hostContext=TlsRoomTest.host(identity);
@@ -384,6 +457,7 @@ public final class RoomStoryTlsTest {
         firstStageRosterAdmission(hostContext,guestContext,loop);
         committedMissionAdmission(hostContext,guestContext,loop);
         originalReadyAdmission(hostContext,guestContext,loop);
+        readyRetiredWaitingForOutput(hostContext,guestContext,loop);
         originalHostReadyAdmission(hostContext,guestContext,loop);
         delayedStoryIngress(hostContext,guestContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Campaign");

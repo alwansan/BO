@@ -486,8 +486,19 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('synchronized(lifecycle){',retirement)
             self.assertLess(retirement.index('!story.same(exact)'),retirement.index('readySourceRetired=true;'))
             ready_worker=tls.split('private void sendReadyFromNetworkWorker(',1)[1].split('public boolean offerOriginalCameraEye(',1)[0]
-            self.assertIn('retired=readySourceRetired;',ready_worker)
-            self.assertLess(ready_worker.index('if(retired)'),ready_worker.index('synchronized(out)'))
+            self.assertLess(ready_worker.index('final int selected=readySelectionState(expected);'),ready_worker.index('synchronized(out)'))
+            self.assertLess(ready_worker.index('synchronized(out)'),ready_worker.index('atOutput=readySelectionState(expected);'))
+            self.assertLess(ready_worker.index('atOutput=readySelectionState(expected);'),ready_worker.index('if(atOutput>0)RoomWire.write(out,ready);'))
+            self.assertIn('if(atOutput<=0)return;',ready_worker)
+            self.assertIn('record("STORY_GUEST_RETIRED_READY_NOT_SELECTED");',ready_worker)
+            self.assertIn('record("STORY_GUEST_RETIRED_READY_AT_OUTPUT");',ready_worker)
+            ready_selection=ready_worker.split('private int readySelectionState(',1)[1]
+            self.assertIn('synchronized(lifecycle){',ready_selection)
+            self.assertIn('!story.same(expected)',ready_selection)
+            self.assertIn('!storyReadySent||storyCommitted||state==null',ready_selection)
+            self.assertIn('!MessageDigest.isEqual(state.session,expected.session())',ready_selection)
+            self.assertIn('if(slot<2||slot>4||!expected.includes(slot))return 0;',ready_selection)
+            self.assertIn('return readySourceRetired?-1:1;',ready_selection)
             motion_authority=tls.split('boolean motionFrameCurrentForWrite(',1)[1].split('private void writeInputs()',1)[0]
             self.assertIn('synchronized(lifecycle){',motion_authority)
             self.assertIn('if(readySourceRetired||!currentCanonicalTicketLocked(ticket))return false;',motion_authority)

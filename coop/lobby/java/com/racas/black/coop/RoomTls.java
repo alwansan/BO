@@ -1102,7 +1102,7 @@ public final class RoomTls {
         private volatile boolean storyReadySent,storyCommitted;
         // Guarded by lifecycle. A retired original local source cannot send
         // a READY task or motion frame that has not yet passed the worker's
-        // lifecycle selection check. Do not retract an authorized write or
+        // final lifecycle check at output ownership. Do not retract a write or
         // reset the one-shot READY reservation.
         private boolean readySourceRetired;
         private volatile String failure="";
@@ -1182,7 +1182,7 @@ public final class RoomTls {
         }
         // Local unload or newer source episode: drop not-yet-selected
         // publications from the exact attested ticket. No sequence or story
-        // reset. A writer that already passed lifecycle authorization may
+        // reset. A writer that already passed final output authorization may
         // still send its frame; merely removing it from a queue is not enough.
         boolean discardPendingOriginalSource(RoomStoryWire.Ticket exact){
             final boolean inputDiscarded,cameraDiscarded;
@@ -1438,32 +1438,43 @@ public final class RoomTls {
             }
         }
         private void sendReadyFromNetworkWorker(RoomStoryWire.Ticket expected,byte[] ready){
-            // If the scene/roster was cancelled while waiting for the worker,
-            // drop the stale ready before touching the socket.
-            final boolean retired;
-            synchronized(lifecycle){
-                RoomWire.State state=view;
-                if(closed.get()||story==null||!story.same(expected)||
-                   !storyReadySent||storyCommitted||state==null||
-                   state.revision!=expected.rosterRevision)return;
-                retired=readySourceRetired;
-            }
-            if(retired){
-                record("STORY_GUEST_RETIRED_READY_NOT_SELECTED");
+            // Recheck the exact reservation before waiting for output.
+            final int selected=readySelectionState(expected);
+            if(selected<=0){
+                if(selected<0)record("STORY_GUEST_RETIRED_READY_NOT_SELECTED");
                 return;
             }
-            // Selection already happened under lifecycle. Do not hold it
-            // during socket I/O or claim that a concurrent unload retracts it.
             try{
+                final int atOutput;
                 synchronized(out){
-                    if(closed.get())return;
-                    RoomWire.write(out,ready);
+                    // READY is not authorized merely by worker selection:
+                    // a local unload or new ticket may occur while waiting
+                    // behind heartbeat or motion. Release lifecycle before IO.
+                    atOutput=readySelectionState(expected);
+                    if(atOutput>0)RoomWire.write(out,ready);
                 }
+                if(atOutput<0)record("STORY_GUEST_RETIRED_READY_AT_OUTPUT");
+                if(atOutput<=0)return;
                 record("STORY_GUEST_READY_SENT");
             }catch(IOException failure){
                 this.failure="Connection lost";
                 record("STORY_GUEST_READY_SEND_FAILED");
                 close();
+            }
+        }
+        // 1 = exact outstanding READY reservation; 0 = no longer current;
+        // -1 = same ticket, but positively retired local scene. No requeue.
+        // The lifecycle monitor never spans output acquisition or socket IO.
+        private int readySelectionState(RoomStoryWire.Ticket expected){
+            synchronized(lifecycle){
+                RoomWire.State state=view;
+                if(closed.get()||expected==null||story==null||!story.same(expected)||
+                   !storyReadySent||storyCommitted||state==null||
+                   state.revision!=expected.rosterRevision||
+                   !MessageDigest.isEqual(state.session,expected.session()))return 0;
+                int slot=RoomWire.storySlot(state,state.self);
+                if(slot<2||slot>4||!expected.includes(slot))return 0;
+                return readySourceRetired?-1:1;
             }
         }
         /** Original native camera update, no socket I/O on caller thread. */
