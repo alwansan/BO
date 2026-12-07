@@ -27,11 +27,18 @@ public:
         }
         if(tick<=tick_||atMs<=atMs_)return;
         const uint64_t dt=atMs-atMs_;
+        // A discontinuity is not an ordinary stationary sample. Retire
+        // the old walking clip immediately and seed a new baseline; two
+        // fresh movement observations are needed to resume it. Duplicate
+        // and out-of-order ticks above never renew this baseline.
+        if(dt>350u){
+            tick_=tick;x_=xCm;z_=zCm;atMs_=atMs;
+            streak_=0;walking_=pendingWalk_=false;return;
+        }
         const double dx=static_cast<double>(xCm)-x_;
         const double dz=static_cast<double>(zCm)-z_;
-        // >350ms stale data MUST NOT claim current remote movement.
         const double minimumCm=3.0+0.025*static_cast<double>(dt);
-        const bool wantsWalk=dt<=350u&&dx*dx+dz*dz>minimumCm*minimumCm;
+        const bool wantsWalk=dx*dx+dz*dz>minimumCm*minimumCm;
         tick_=tick;x_=xCm;z_=zCm;atMs_=atMs;
         if(wantsWalk==walking_){streak_=0;pendingWalk_=walking_;return;}
         if(streak_==0||pendingWalk_!=wantsWalk){

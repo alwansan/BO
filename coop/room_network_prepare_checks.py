@@ -1771,6 +1771,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('allLeft||allRight||allBelow||allAbove;',mod_order)
             self.assertIn('if(whollyClipExcluded)continue;',mod_order)
             self.assertIn('streak_>=2',puppetAnim)
+            self.assertLess(puppetAnim.index('if(tick<=tick_||atMs<=atMs_)return;'),puppetAnim.index('if(dt>350u){'))
+            gap=puppetAnim.split('if(dt>350u){',1)[1].split('}',1)[0]
+            self.assertIn('tick_=tick;x_=xCm;z_=zCm;atMs_=atMs;',gap)
+            self.assertIn('streak_=0;walking_=pendingWalk_=false;return;',gap)
+            self.assertLess(puppetAnim.index('if(dt>350u){'),puppetAnim.index('const bool wantsWalk='))
             self.assertNotIn('kernel::W32(',puppetAnim)
             self.assertNotIn('CallGuest(',puppetAnim)
             physics=(root/'src/coop/room_original_host_physics_proxy_witness.hpp').read_text(encoding='utf-8')

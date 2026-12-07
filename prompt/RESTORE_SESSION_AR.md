@@ -1,3 +1,13 @@
+## Chat Work69 — سكون النموذج المرئي بعد انقطاع الحركة، 2026-12-07
+
+على `4456725330e5f4436ad9a158d596d0bc9bd4d043` CI 6/6: preflight47835922389/job146686687009 وTLS47835922384 وUDP47835922376 وparallel47835922485 وAndroid source47835922391 وAndroid TLS47835922568 ناجحة. السجل أكد ORIGINAL_GUEST_OBJECT_EXACT_POLL_SCOPE_TLS_PASS وكل خمس علامات REAL_JNI_TLS_OBJECT المطلوبة (PRECALL_CONTINUITY/SOURCE_PAUSE_CONTINUITY/REJECTED_DEQUEUE/FIFO_BACKPRESSURE/STATUS_REPLY_CONTINUITY). لا إعادة يدوية.
+
+فجوة عرض مستقلة: OriginalRemoteHumanMotionPlan كان يعامل gap>350ms كعينة stationary عادية؛ يبقى walking بعد أول عينة عائدة بسبب hysteresis. الآن أول tick أحدث مقبول بعد gap>350 يمسح walking/streak ويثبت baseline الجديدة، ويحتاج عينتين حديثتين لاستئناف المشي. 350ms inclusive والسلوك العادي محفوظان؛ replay/clock rollback لا يجددان baseline. تعديل LOOK animation intent فقط؛ لا تمكين مسار معطل، لا actor/AI/collision/writer/wire/COMMIT. لا دليل لعب مشترك.
+
+fixture ORIGINAL_REMOTE_HUMAN_MOTION_GAP_RESET_PASS متوقعة: 350/351/1000ms، walking/pending، replay/rollback، استئناف بعد عينتين. staging checks. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — تصحيح اختبار JNI المستقل بعد حصر سحب أحداث العناصر، 2026-12-07
 
 على `8ff4832a2ec268a323d26bee3ba724622785c34b` CI 6/7: UDP47834473368 وparallel47834473106 وAndroid source47834473274 وharness47834473160 وreal TLS47834473347/job146681593235 وAndroid TLS47834473371 ناجحة. السجل أكد ORIGINAL_GUEST_OBJECT_EXACT_POLL_SCOPE_TLS_PASS. Source preflight47834473161/job146681592520 أكد العلامة نفسها ثم فشل تجميع test_original_object_authority_jni.cpp بسبب too few arguments بعد تغيير توقيع PollHostObjectEventsOnOriginalGuestThread.

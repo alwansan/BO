@@ -1,4 +1,31 @@
 {
+  "work69ChatRemoteHumanMotionGapReset": {
+    "date": "2026-12-07",
+    "base": "4456725330e5f4436ad9a158d596d0bc9bd4d043",
+    "validation": {
+      "success": 6,
+      "total": 6,
+      "preflight": 47835922389,
+      "preflightJob": 146686687009,
+      "tls": 47835922384,
+      "udp": 47835922376,
+      "parallel": 47835922485,
+      "androidSource": 47835922391,
+      "androidTls": 47835922568,
+      "markers": [
+        "ORIGINAL_GUEST_OBJECT_EXACT_POLL_SCOPE_TLS_PASS",
+        "REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS",
+        "REAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS",
+        "REAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS",
+        "REAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS",
+        "REAL_JNI_TLS_OBJECT_STATUS_REPLY_CONTINUITY_PASS"
+      ]
+    },
+    "change": "Independent original soldier LOOK visual motion: first newer accepted observation following a gap >350ms immediately clears previous walking clip and pending streak, seeds its own baseline. Inclusive 350ms and normal two-observation hysteresis unchanged; replay/clock rollback do not advance baseline. No runtime enablement, physical actor, AI, collision, wire, engine writer or scene authority change.",
+    "test": "ORIGINAL_REMOTE_HUMAN_MOTION_GAP_RESET_PASS expected: 350/351/1000ms, prior walking and pending streak, replay/rollback, two-sample fresh recovery. Not run locally.",
+    "next": "Verify automatic CI and marker, then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatExactGuestObjectPollJniFixtureCorrection": {
     "date": "2026-12-07",
     "base": "8ff4832a2ec268a323d26bee3ba724622785c34b",
