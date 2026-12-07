@@ -1063,7 +1063,7 @@ public final class RoomTls {
         private final ArrayBlockingQueue<QueuedGuestMotion> cameraFrames=new ArrayBlockingQueue<>(1);
         // Coarse expiry diagnostics, once per channel for this connection.
         private boolean reportedExpiredInput,reportedExpiredCamera,reportedRevokedMotionAtOutput;
-        private boolean reportedSupersededInputAtOutput;
+        private boolean reportedSupersededInputAtOutput,reportedSupersededCameraAtOutput;
         private final Thread inputWriter;
         private int lastQueuedInputSequence;
         private int lastQueuedEyeSequence;
@@ -1556,9 +1556,12 @@ public final class RoomTls {
                             // Input is a latest-state channel, not a reliable
                             // edge queue. A release accepted while this packet
                             // waited must not be preceded by an obsolete press.
-                            // Camera has its independent bounded-age channel.
-                            superseded=eligible&&!camera&&
-                                RoomHumanInputWire.parse(packet).sequence<lastQueuedInputSequence;
+                            // Independently conflate camera/body-feet samples:
+                            // a newer eye must not be preceded by an obsolete
+                            // selected position still waiting for the output.
+                            superseded=eligible&&(camera?
+                                RoomCameraEyeWire.parse(packet).sequence<lastQueuedEyeSequence:
+                                RoomHumanInputWire.parse(packet).sequence<lastQueuedInputSequence);
                         }
                         expired=eligible&&!superseded&&!queued.freshAt(System.nanoTime());
                         if(eligible&&!superseded&&!expired)RoomWire.write(out,frame);
@@ -1571,7 +1574,12 @@ public final class RoomTls {
                         continue;
                     }
                     if(superseded){
-                        if(!reportedSupersededInputAtOutput){
+                        if(camera){
+                            if(!reportedSupersededCameraAtOutput){
+                                reportedSupersededCameraAtOutput=true;
+                                record("GUEST_CAMERA_SUPERSEDED_AT_OUTPUT");
+                            }
+                        }else if(!reportedSupersededInputAtOutput){
                             reportedSupersededInputAtOutput=true;
                             record("GUEST_INPUT_SUPERSEDED_AT_OUTPUT");
                         }

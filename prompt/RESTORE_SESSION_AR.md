@@ -1,3 +1,13 @@
+## Chat Work69 — رفض عينة موقع مختارة استُبدلت أثناء انتظار الإرسال، 2026-12-07
+
+على `0e13136b452db50166830c86630106aa1e05120a` CI 5/5: TLS47749295302/job146398188326 أكد GUEST_INPUT_SUPERSEDED_OUTPUT_TLS_PASS وGUEST_MOTION_OUTPUT_RETIREMENT_TLS_PASS؛ UDP47749295350 وAndroid source47749295320 وAndroid platform47749295390 وpreflight47749295311 ناجحة. لا إعادة يدوية.
+
+مسار camera/body-feet مستقل كان يسمح بعينة مختارة قديمة بعد تقديم عينة أحدث أثناء انتظار out. نفس الحارس النهائي بعد حجز out وداخل lifecycle يختار watermark العين أو التحكم حسب نوع packet؛ تشخيص مستقل مرة واحدة لكل اتصال. لا تغيير في selector أو queue capacity أو TTL أو wire أو READY/COMMIT أو المصدر الأصلي. سياسة latest-state لا نقل لكل عينة، وقد تتخطى عينات عند ازدحام متواصل، ولا ضمان بعد آخر فحص.
+
+fixture real TLS: ThreadMXBean يثبت انتظار camera1 المختارة، ثم camera2 بموضع/اتجاه مختلف وinput7 قبل تحرير out. diagnostic يثبت رفض camera1، المضيف يستقبل camera2 بكل قيمها وinput7، ثم camera3 رغم watermark التحكم الأعلى. GUEST_CAMERA_SUPERSEDED_OUTPUT_TLS_PASS متوقعة. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — رفض أمر تحكم مختار استُبدل أثناء انتظار الإرسال، 2026-12-07
 
 على `84d40584582a228be683afb14dddf67087eeb4ec` CI 6/6: preflight47748035806/job146394232637 أكد REAL_JNI_TLS_PART_LOCAL_AUTHORITY_RECHECK_PASS؛ parallel47748035698 وUDP47748035636 وTLS47748035699 وAndroid platform47748035638 وAndroid source47748035598 ناجحة. لا إعادة يدوية.
