@@ -1,3 +1,13 @@
+## Chat Work69 — تصحيح اختبار JNI المستقل بعد حصر سحب أحداث العناصر، 2026-12-07
+
+على `8ff4832a2ec268a323d26bee3ba724622785c34b` CI 6/7: UDP47834473368 وparallel47834473106 وAndroid source47834473274 وharness47834473160 وreal TLS47834473347/job146681593235 وAndroid TLS47834473371 ناجحة. السجل أكد ORIGINAL_GUEST_OBJECT_EXACT_POLL_SCOPE_TLS_PASS. Source preflight47834473161/job146681592520 أكد العلامة نفسها ثم فشل تجميع test_original_object_authority_jni.cpp بسبب too few arguments بعد تغيير توقيع PollHostObjectEventsOnOriginalGuestThread.
+
+تصحيح fixture فقط: كل الاستدعاءات العشرة تحمل العالم الاصطناعي المؤهل أصلاً 0x100000u؛ NativeObjectAuthorityHarness يطابق ([IZ)[I ويتحقق من تسع كلمات expected القادمة فعلياً من native مقابل scope المستقل ثم يمرر expected إلى scoped RoomSession. لا تغيير production أو حراس أو اختبارات pause/capacity/rejected dequeue/revocation، ولا إعادة يدوية للفحوص الناجحة. لم يشغّل محلياً.
+
+التالي تحقق Source preflight التلقائي وعلامات REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS وREAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS وREAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS وREAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS وREAL_JNI_TLS_OBJECT_STATUS_REPLY_CONTINUITY_PASS، ثم فجوة وظيفية مستقلة. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work69 — حصر طلب سحب أحداث العناصر بتذكرة الضيف الأصلية، 2026-12-07
 
 على `b9de7694830e77d56019a9279adb68a1bfd3bfd3` CI 4/4: UDP47832757705 وparallel47832757646 وAndroid source47832757631 وpreflight47832757585/job146675639553 ناجحة. السجل أكد ORIGINAL_CORE_STAGE_HINT_FINAL_SOURCE_PASS؛ لا إعادة يدوية.

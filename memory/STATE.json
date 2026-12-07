@@ -1,4 +1,28 @@
 {
+  "work69ChatExactGuestObjectPollJniFixtureCorrection": {
+    "date": "2026-12-07",
+    "base": "8ff4832a2ec268a323d26bee3ba724622785c34b",
+    "validation": {
+      "success": 6,
+      "total": 7,
+      "udp": 47834473368,
+      "parallel": 47834473106,
+      "androidSource": 47834473274,
+      "harness": 47834473160,
+      "tls": 47834473347,
+      "tlsJob": 146681593235,
+      "androidTls": 47834473371,
+      "preflight": 47834473161,
+      "preflightJob": 146681592520,
+      "markers": [
+        "ORIGINAL_GUEST_OBJECT_EXACT_POLL_SCOPE_TLS_PASS"
+      ],
+      "failure": "Source preflight compiled the separate real JNI authority fixture with old four-argument native polling calls. Java harness also retained old (Z)[I method."
+    },
+    "change": "Fixture-only correction: ten native poll calls carry their already-qualified synthetic world 0x100000u; NativeObjectAuthorityHarness uses new int[] expected,boolean signature, asserts all nine words match its independently created fixture key and forwards actual expected to the production scoped RoomSession API. No production changes; retain all existing pause/revocation/invalid-dequeue/capacity tests.",
+    "next": "Verify automatic source preflight and real JNI/TLS continuity/capacity/rejected dequeue markers, without manually repeating successful base checks. Then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatExactGuestObjectPollScope": {
     "date": "2026-12-07",
     "base": "b9de7694830e77d56019a9279adb68a1bfd3bfd3",

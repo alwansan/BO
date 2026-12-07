@@ -57,7 +57,11 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
             throw new AssertionError("Synthetic poll event offer");
     }
     public int objectStatusOnlyCalls,objectStatusReplyFault;
-    public int[] coopPollHostObjectEventFromGameThread(boolean allowDequeue)throws Exception{
+    public int[] coopPollHostObjectEventFromGameThread(int[] expected,boolean allowDequeue)throws Exception{
+        // Assert that the actual native marshaling carries the independent
+        // fixture launch key, then exercise the production scoped poll.
+        if(!java.util.Arrays.equals(expected,scope))
+            throw new AssertionError("Native object poll scope changed");
         if(!allowDequeue)++objectStatusOnlyCalls;
         final int[][] received={null};
         until(()->{
@@ -66,7 +70,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
                 stamp.setAccessible(true);
                 stamp.setLong(guest,System.nanoTime()-TimeUnit.SECONDS.toNanos(60));
             }else guest.observeOriginalStageIdentityFromGameThread(61,0,1);
-            int[] next=guest.pollOriginalHostObjectEventFrameFromGameThread(allowDequeue);
+            int[] next=guest.pollOriginalHostObjectEventFrameFromGameThread(expected,allowDequeue);
             if(allowDequeue&&waitForObjectPoll&&next.length==1&&next[0]==0)return false;
             received[0]=next;return true;
         });

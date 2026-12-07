@@ -258,20 +258,20 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyPoll(
   env->CallVoidMethod(activity,offer,ordinal);
   assert(!env->ExceptionCheck());
  };
- auto poll=[&](){PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,true);};
+ auto poll=[&](){PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,0x100000u,true);};
  env->SetBooleanField(activity,wait,JNI_TRUE);
  queue(14);poll();
  assert(inbox.Pending()==1&&!inbox.Poisoned());
  // The lookup cannot invoke Java. Missing resources and a pending JNI
  // exception also cannot remove the next frame from the Java queue.
  queue(15);
- PollHostObjectEventsOnOriginalGuestThread(nullptr,activity,cls,true);
- PollHostObjectEventsOnOriginalGuestThread(env,nullptr,cls,true);
- PollHostObjectEventsOnOriginalGuestThread(env,activity,nullptr,true);
- PollHostObjectEventsOnOriginalGuestThread(env,activity,noPollClass,true);
+ PollHostObjectEventsOnOriginalGuestThread(nullptr,activity,cls,0x100000u,true);
+ PollHostObjectEventsOnOriginalGuestThread(env,nullptr,cls,0x100000u,true);
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,nullptr,0x100000u,true);
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,noPollClass,0x100000u,true);
  assert(!env->ExceptionCheck()&&inbox.Pending()==1);
  assert(env->ThrowNew(exceptionClass,"Synthetic pre-call fault")==0);
- PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,true);
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,0x100000u,true);
  assert(!env->ExceptionCheck()&&inbox.Pending()==1);
  // Real Java source-age denial (not a fabricated JNI return): already
  // accepted seq1 stays pending, seq2 is not removed, authority is false.
@@ -299,7 +299,7 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyPoll(
  env->SetBooleanField(activity,fault,JNI_FALSE);
  queue(18);poll();
  assert(inbox.Pending()==0&&!inbox.Take(first)); // cannot restart at seq 5
- PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,false);
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,0x100000u,false);
  assert(inbox.Pending()==0);
  env->DeleteLocalRef(exceptionClass);
  env->DeleteLocalRef(noPollClass);
@@ -340,7 +340,7 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyRejectedPoll(
   assert(!env->ExceptionCheck());
  };
  auto poll=[&](){
-  PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,true);
+  PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,0x100000u,true);
   assert(!env->ExceptionCheck());
  };
  env->SetBooleanField(activity,wait,JNI_TRUE);
@@ -356,7 +356,7 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyRejectedPoll(
  env->SetIntField(activity,corrupt,0);
  queue(16);poll(); // no further dequeue while the same stream is quarantined
  assert(inbox.Poisoned()&&!OriginalHostObjectAuthorityCurrent(env,activity,key,3));
- PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,false);
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,0x100000u,false);
  assert(!inbox.Poisoned()&&inbox.Pending()==0);
  env->DeleteLocalRef(cls);
  return JNI_TRUE;
@@ -399,7 +399,7 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyCapacity(
   assert(!env->ExceptionCheck());
  };
  auto poll=[&](){
-  PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,true);
+  PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,0x100000u,true);
   assert(!env->ExceptionCheck());
  };
  env->SetBooleanField(activity,wait,JNI_TRUE);
