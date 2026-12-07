@@ -46,3 +46,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch135_failure_archive.mjs
       - name: Verify Batch 135-D localized failure archive only
         run: node qa/black-android-emulator/verify_batch135_d_failure_archive.mjs
+      - name: Verify Batch 136 exact capacity detach archive only
+        run: node qa/black-android-emulator/verify_batch136_archive.mjs
