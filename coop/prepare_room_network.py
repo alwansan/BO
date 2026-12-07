@@ -190,8 +190,8 @@ def prepare(root: pathlib.Path):
     }
     // Genuine original NPC pool read-only sample from HOST game-thread;
     // guest gets bounded signed canonical NPC values after TLS COMMIT.
-    public void coopRecordOriginalHostNpcSampleFromGameThread(int[] sample) {
-        com.racas.black.coop.RoomAppRooms.originalHostNpcSampleFromGameThread(sample);
+    public void coopRecordOriginalHostNpcSampleFromGameThread(int[] expected,int level,int stage,int[] sample) {
+        com.racas.black.coop.RoomAppRooms.originalHostNpcSampleFromGameThread(expected,level,stage,sample);
     }
     public int[] coopPollHostOriginalNpcWorldFromGameThread() {
         return com.racas.black.coop.RoomAppRooms.pollHostOriginalNpcWorldFromGameThread();

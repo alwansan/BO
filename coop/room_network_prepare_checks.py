@@ -340,20 +340,29 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('static thread_local OriginalHostNpcPublishCadence cadence;',npc_source)
             self.assertLess(npc_source.index('cadence.Take(originalSceneVerified,episode,signedHostEpoch,now)'),
                             npc_source.index('OriginalBotSlotRead(poolAddr,root)'))
+            self.assertLess(npc_source.index('env->CallObjectMethod(activity,capture,'), 
+                            npc_source.index('OriginalBotSlotRead(poolAddr,root)'))
+            self.assertLess(npc_source.index('if(capturedEpoch!=signedHostEpoch)return;'),
+                            npc_source.index('OriginalBotSlotRead(poolAddr,root)'))
+            self.assertIn('"coopRecordOriginalHostNpcSampleFromGameThread","([III[I)V"',npc_source)
+            self.assertIn('coopRecordOriginalHostNpcSampleFromGameThread(int[] expected,int level,int stage,int[] sample)',java)
+            self.assertIn('RoomAppRooms.originalHostNpcSampleFromGameThread(expected,level,stage,sample)',java)
+            self.assertIn('s.publishScopedOriginalHostNpcWorldFromGameThread(expected,sample[0],level,stage,actors)',
+                          (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             scan=npc_source.split('for(uint32_t i=0;i<32u;i++){',1)[1].split('uint32_t stillRoot=0;',1)[0]
             self.assertEqual(scan.count('continue;'),1)
             self.assertIn('if(!templatePtr||!controller)continue;',scan)
             self.assertIn('if(!OriginalGuestSpanCommitted(templatePtr,0x60u))return;',scan)
             self.assertIn('!std::isfinite(hp)||hp< -10000.0f||hp>10000.0f)return;',scan)
             self.assertLess(npc_source.index('stillRoot!=root)return;'),
-                            npc_source.index('env->CallVoidMethod(activity,method,raw)'))
+                            npc_source.index('env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),'))
             self.assertIn('membership[i]={templatePtr,controller};',scan)
             self.assertLess(scan.index('membership[i]={templatePtr,controller};'),
                             scan.index('if(!templatePtr||!controller)continue;'))
             self.assertLess(npc_source.index('env->SetIntArrayRegion(raw,0,size,data.data());'),
                             npc_source.index('OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead)'))
             self.assertLess(npc_source.index('OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead)'),
-                            npc_source.index('env->CallVoidMethod(activity,method,raw)'))
+                            npc_source.index('env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),'))
             npc_membership=(root/'src/coop/room_original_eye_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('if(!read(poolAddr,currentRoot)||currentRoot!=root)return false;',npc_membership)
             self.assertIn('model!=captured[i].model||controller!=captured[i].controller',npc_membership)
@@ -590,9 +599,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             npc_offer=tls.split('private boolean offerNpcWorld(RoomStoryWire.Ticket expected,',1)[1].split('/**',1)[0]
             self.assertIn('synchronized(lock){',npc_offer)
             self.assertLess(npc_offer.index('(expected!=null&&!story.same(expected))'),npc_offer.index('RoomNpcWorldWire.split(story,tick,npcs)'))
-            npc_producer=staging.split('public boolean publishOriginalHostNpcWorldFromGameThread(',1)[1].split('/**',1)[0]
+            npc_producer=staging.split('public boolean publishScopedOriginalHostNpcWorldFromGameThread(',1)[1].split('/**',1)[0]
             self.assertIn('originalHostObjectTicketLocked(originalEpisode)',npc_producer)
-            self.assertIn('host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs)',npc_producer)
+            self.assertIn('t.mission!=level||t.stage!=stage',npc_producer)
+            self.assertLess(npc_producer.index('!java.util.Arrays.equals(expected,originalHostPropTicketValues(t))'),
+                            npc_producer.index('offerOriginalNpcWorldLocked(t,npcs)'))
+            npc_offer_locked=staging.split('private boolean offerOriginalNpcWorldLocked(',1)[1].split('/**',1)[0]
+            self.assertLess(npc_offer_locked.index('host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs)'),
+                            npc_offer_locked.index('hostNpcTick++'))
             self.assertIn('npcReceived(RoomStoryWire.Ticket expected){\n            synchronized(lifecycle){\n                int remaining=npcRemainingMs(lastNpcAt,now());',tls)
             self.assertIn('currentCanonicalTicketLocked(expected)&&npcWorld!=null&&\n                    npcWorld.matches(expected)&&remaining>=0?\n                    new NpcReceived(npcWorld,remaining,lastNpcAt):null;',tls)
             npc_reader=tls.split('if(packet.type==RoomWire.NPC_WORLD){',1)[1].split('if(packet.type!=RoomWire.ROSTER)',1)[0]
@@ -952,7 +966,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('const bool sampleScene=originalLocalSceneRunning&&',eye)
             self.assertIn('if(sampleScene){',eye)
             self.assertNotIn('if(sampleScene&&signedHostEpoch',eye)
-            self.assertIn('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,\n'
+            self.assertIn('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,coreLevel,coreStage,\n'
                           '            originalLocalSceneRunning&&lookSourceMatched&&peerMask!=0,signedHostEpoch);',eye)
             self.assertLess(eye.index('signedHostEpoch=env->CallIntMethod(activity,epochMethod)'),
                             eye.index('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,'))

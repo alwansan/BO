@@ -200,6 +200,61 @@ public final class RoomNpcWorldTlsTest {
    System.out.println("HOST_NPC_EXACT_PUBLICATION_SCOPE_TLS_PASS old/null ticket rejected before new tick, current values accepted; synthetic only");
   }
  }
+ // Real TLS, synthetic native source, same local HOST episode on two tickets.
+ private static void checkCapturedNpcTicket(RoomSession.IdentitySource identity)throws Exception{
+  try(RoomSession host=RoomSession.create();RoomSession guest=RoomSession.create()){
+   host.startHost(identity,InetAddress.getByName("127.0.0.1"),0,"Host","Scoped NPC");
+   until(()->host.snapshot().phase==RoomSession.Phase.HOSTING);
+   guest.join("127.0.0.1:"+host.snapshot().port,host.snapshot().fingerprint,"Guest");
+   until(()->guest.snapshot().phase==RoomSession.Phase.JOINED&&
+       guest.snapshot().roster.players.size()==2&&host.snapshot().roster.players.size()==2);
+   ok(host.bindStoryGameThread()&&guest.bindStoryGameThread());
+   int[] previous=null;
+   for(int epoch=1;epoch<=2;epoch++){
+    RoomStoryWire.Ticket ticket=host.prepareStoryFromGameThread(0,1,epoch);
+    until(()->ticket.same(guest.storyStatus().ticket));
+    host.observeOriginalStageIdentityFromGameThread(50,0,1);
+    int episode=60+epoch;
+    guest.observeOriginalStageIdentityFromGameThread(episode,0,1);
+    ok(host.captureOriginalHostPropTicketFromGameThread(50,0,1).length==0);
+    ok(host.attestOriginalRunningSceneFromGameThread(50,0,1,0,0,0,0,0)==1);
+    ok(guest.attestOriginalRunningSceneFromGameThread(episode,0,1,ticket.sceneEpoch,
+        (int)ticket.rosterRevision,(int)(ticket.token>>>32),(int)ticket.token,2)==2);
+    until(()->host.storyStatus().committed&&guest.storyStatus().committed);
+    host.observeOriginalStageIdentityFromGameThread(50,0,1);
+    int[] expected=host.captureOriginalHostPropTicketFromGameThread(50,0,1);
+    ok(expected.length==9&&expected[0]==ticket.sceneEpoch);
+    List<RoomNpcWorldWire.Npc> invalid=Collections.singletonList(
+        new RoomNpcWorldWire.Npc(0,999,0,0,5000,0));
+    ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(null,50,0,1,invalid));
+    ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(Arrays.copyOf(expected,8),50,0,1,invalid));
+    for(int i=0;i<9;i++){
+     int[] wrong=expected.clone();wrong[i]^=1;
+     ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(wrong,50,0,1,invalid));
+    }
+    ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(expected,51,0,1,invalid));
+    ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,1,1,invalid));
+    ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,2,invalid));
+    if(previous!=null)
+     ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(previous,50,0,1,invalid));
+    final int tick=epoch;
+    List<RoomNpcWorldWire.Npc> values=Collections.singletonList(
+        new RoomNpcWorldWire.Npc(0,epoch*100,0,0,5000,0));
+    ok(host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,values));
+    until(()->{
+     RoomNpcWorldWire.World v=guest.readOriginalHostNpcWorldFromGameThread();
+     return v!=null&&v.matches(ticket)&&v.tick==tick&&v.npcs.size()==1&&
+         v.npcs.get(0).xCm==tick*100;
+    });
+    previous=expected;
+    if(epoch==1){
+     ok(host.cancelStoryFromGameThread());
+     until(()->guest.storyStatus().ticket==null);
+    }
+   }
+   System.out.println("ORIGINAL_HOST_NPC_CAPTURED_TICKET_TLS_PASS exact nine words, retired same-episode ticket and wrong source rejected without consuming tick; synthetic only");
+  }
+ }
  public static void main(String[]args)throws Exception {
   ok(RoomTls.Client.npcRemainingMs(1000,1000)==350);
   ok(RoomTls.Client.npcRemainingMs(1000,1345)==5);
@@ -287,6 +342,7 @@ public final class RoomNpcWorldTlsTest {
    ok(guest.readOriginalHostNpcWorldFromGameThread()==null);
    ok(!host.publishOriginalHostNpcWorldFromGameThread(55,npcs));
   }
+  checkCapturedNpcTicket(identity);
   System.out.println("ORIGINAL_NPC_WORLD_REAL_TLS_PASS: 32 host NPC values, 2 complete chunks, source ticket, empty/reset, no guest engine writes");
  }
 }

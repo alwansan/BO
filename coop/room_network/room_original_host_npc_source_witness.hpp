@@ -14,7 +14,8 @@
 #include <cmath>
 namespace blackcoop {
 inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls,
-    uint32_t episode,bool originalSceneVerified,int32_t signedHostEpoch)noexcept{
+    uint32_t episode,int32_t level,int32_t stage,
+    bool originalSceneVerified,int32_t signedHostEpoch)noexcept{
  // A joined roster alone does not authorize even a source scan. Wait
  // for a positive committed host epoch, without spending the read budget.
  // Attempts (including unsuccessful reads) remain capped per scope.
@@ -22,6 +23,27 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  if(!env||!activity||!cls)return;
  const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
  if(!cadence.Take(originalSceneVerified,episode,signedHostEpoch,now))return;
+ // Capture the complete local HOST ticket before reading the NPC pool.
+ // One scoped JNI frame releases the ticket and payload on every early exit.
+ if(env->PushLocalFrame(4)<0){
+  if(env->ExceptionCheck())env->ExceptionClear();
+  return;
+ }
+ struct LocalFrame { JNIEnv* env; ~LocalFrame(){env->PopLocalFrame(nullptr);} } frame{env};
+ jmethodID capture=env->GetMethodID(cls,"coopCaptureOriginalHostPropTicket","(III)[I");
+ if(env->ExceptionCheck()){env->ExceptionClear();return;}
+ if(!capture)return;
+ auto expected=static_cast<jintArray>(env->CallObjectMethod(activity,capture,
+     static_cast<jint>(episode),static_cast<jint>(level),static_cast<jint>(stage)));
+ if(env->ExceptionCheck()){env->ExceptionClear();return;}
+ if(!expected)return;
+ const jsize words=env->GetArrayLength(expected);
+ if(env->ExceptionCheck()){env->ExceptionClear();return;}
+ if(words!=9)return;
+ jint capturedEpoch=0;
+ env->GetIntArrayRegion(expected,0,1,&capturedEpoch);
+ if(env->ExceptionCheck()){env->ExceptionClear();return;}
+ if(capturedEpoch!=signedHostEpoch)return;
  constexpr uint32_t poolAddr=0x002D1980u,off=0xA0u,stride=0x3C0u;
  uint32_t root=0;
  if(!OriginalBotSlotRead(poolAddr,root)||!root||
@@ -68,7 +90,7 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  if(!OriginalBotSlotRead(poolAddr,stillRoot)||stillRoot!=root)return;
  data[1]=static_cast<jint>(count);
  jmethodID method=env->GetMethodID(cls,
-   "coopRecordOriginalHostNpcSampleFromGameThread","([I)V");
+   "coopRecordOriginalHostNpcSampleFromGameThread","([III[I)V");
  if(env->ExceptionCheck()){env->ExceptionClear();return;}
  if(!method)return;
  const jsize size=static_cast<jsize>(2u+static_cast<size_t>(count)*6u);
@@ -80,7 +102,8 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  env->SetIntArrayRegion(raw,0,size,data.data());
  if(env->ExceptionCheck())env->ExceptionClear();
  else if(OriginalHostNpcPoolStillCurrent(root,membership,OriginalBotSlotRead))
-  env->CallVoidMethod(activity,method,raw);
+  env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),
+      static_cast<jint>(stage),raw);
  if(env->ExceptionCheck())env->ExceptionClear();
  env->DeleteLocalRef(raw);
 }

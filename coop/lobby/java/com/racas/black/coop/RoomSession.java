@@ -1133,6 +1133,16 @@ public final class RoomSession implements AutoCloseable {
      * running ticket gate. This publishes actual original NPC VALUES to TLS
      * clients, not fake NPCs and never guest NPC game-memory writes.
      */
+    public boolean publishScopedOriginalHostNpcWorldFromGameThread(int[] expected,
+            int originalEpisode,int level,int stage,java.util.List<RoomNpcWorldWire.Npc> npcs){
+        synchronized(lock){
+            RoomStoryWire.Ticket t=originalHostObjectTicketLocked(originalEpisode);
+            if(t==null||t.mission!=level||t.stage!=stage||expected==null||
+               !java.util.Arrays.equals(expected,originalHostPropTicketValues(t)))return false;
+            return offerOriginalNpcWorldLocked(t,npcs);
+        }
+    }
+    /** Source fixture adapter; production JNI always supplies the pre-scan ticket. */
     public boolean publishOriginalHostNpcWorldFromGameThread(int originalEpisode,
               java.util.List<RoomNpcWorldWire.Npc> npcs){
         synchronized(lock){
@@ -1140,12 +1150,17 @@ public final class RoomSession implements AutoCloseable {
                System.nanoTime()-lastSourceStageAtNs<0||
                hostNpcTick==Integer.MAX_VALUE)return false;
             RoomStoryWire.Ticket t=originalHostObjectTicketLocked(originalEpisode);
-            if(t==null)return false;
-            try {
-                if(!host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs))return false;
-                hostNpcTick++;return true;
-            }catch(IOException unavailable){return false;}
+            return t!=null&&offerOriginalNpcWorldLocked(t,npcs);
         }
+    }
+    // Both paths hold RoomSession.lock; TLS checks the same immutable ticket.
+    private boolean offerOriginalNpcWorldLocked(RoomStoryWire.Ticket t,
+            java.util.List<RoomNpcWorldWire.Npc> npcs){
+        if(hostNpcTick==Integer.MAX_VALUE)return false;
+        try {
+            if(!host.offerOriginalNpcWorld(t,hostNpcTick+1,npcs))return false;
+            hostNpcTick++;return true;
+        }catch(IOException unavailable){return false;}
     }
     /** Exact authenticated host NPC world (values only) on GUEST game thread. */
     public RoomNpcWorldWire.World readOriginalHostNpcWorldFromGameThread(){

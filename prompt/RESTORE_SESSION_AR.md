@@ -1,3 +1,13 @@
+## Chat Work69 — تثبيت تذكرة NPC قبل مسح المجموعة الأصلية، 2026-12-07
+
+على `b34af85175a924af60bef0b4f9f6dbd01959ef59` CI 7/7: TLS47737896041/job146362131539 أكد ORIGINAL_HOST_OBJECTIVE_CAPTURED_TICKET_TLS_PASS وOBJECTIVE_SESSION_REAL_TLS_PASS؛ UDP47737896015 وharness47737896082 وAndroid source47737895969 وparallel47737896000 وAndroid platform47737896002 وpreflight47737895975 ناجحة. لا إعادة يدوية.
+
+فجوة NPC مستقلة عن أهداف LevelDat وعضوية pool: cadence يستعمل signedHostEpoch لكن JNI ينشر episode والقيم فقط بعد قراءة المجموعة؛ عند COMMIT بديل لنفس المصدر يمكن اختيار ticket جديد. نلتقط الكلمات التسع عبر facade الموجود قبل قراءة root، نطابق epoch، ونحمل التذكرة نفسها مع level/stage والقيم حتى RoomSession وTLS؛ حارس العضوية النهائي و5Hz ثابتان، لا تغيير wire أو TTL أو READY/COMMIT أو AI/actor/save. لا ضمان ذرية بعد الحارس النهائي ولا قياس هاتف. adapter المصدر القديم للاختبارات فقط.
+
+fixture TLS جديد: نفس episode على تذكرتين، رفض null/short وتعديل أي من9 كلمات ومشهد خاطئ وتذكرة متقاعدة، ثم وصول NPC الحالي مع tick متوقع دون استهلاك من الرفض. ORIGINAL_HOST_NPC_CAPTURED_TICKET_TLS_PASS متوقعة؛ staging يثبت ترتيب الالتقاط والنشر. لم تشغّل الاختبارات محلياً. لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تثبيت تذكرة نشر الأهداف قبل التقاط القيم، 2026-12-07
 
 على `7584389ebd9ec307537a7dfc796c79537442a074` CI 4/4: preflight47736813219/job146358661468 أكد ORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS وORIGINAL_HOST_OBJECTIVE_FIRST_COMMIT_SAMPLE_PASS؛ parallel47736813190 وAndroid source47736813227 وUDP47736813201 ناجحة. لا إعادة يدوية.
