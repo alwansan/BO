@@ -23,7 +23,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     // and the visual transition interval. Sample only after acquisition,
     // before inspecting the camera or consuming its attempted serial.
     const uint64_t renderAt=clock();
-    if (!OriginalModHumanSceneCurrent(scene, renderAt) || !d3d::g_backend)
+    if (!ModHumanCapturedSceneCurrent(scene, renderAt) || !d3d::g_backend)
       return;
     OriginalWorldCameraFrame camera;
     if (!ReadCurrentOriginalWorldCameraFrame(camera) ||
@@ -59,7 +59,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
                                               liveScene, livePacket) ||
           !SameModHumanTicket(packet, livePacket) ||
           livePacket.tick < packet.tick ||
-          !OriginalModHumanSceneCurrent(scene, clock()) ||
+          !ModHumanCapturedSceneCurrent(scene, clock()) ||
           !ReadCurrentOriginalWorldCameraFrame(current) ||
           current.serial != camera.serial ||
           current.source.world != scene.world || !stageMatches()){
@@ -111,7 +111,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
         return ReadOriginalModHumanPresentation(env,activity,grid,clock,liveScene,livePacket)&&
                SameModNameSource(packet,livePacket,b.peer)&&
                ModHumanPositionStillCurrent(rendered,livePacket,b.peer)&&
-               OriginalModHumanSceneCurrent(scene,clock())&&
+               ModHumanCapturedSceneCurrent(scene,clock())&&
                ReadCurrentOriginalWorldCameraFrame(current)&&
                current.serial==camera.serial&&current.source.world==scene.world&&stageMatches();
       };

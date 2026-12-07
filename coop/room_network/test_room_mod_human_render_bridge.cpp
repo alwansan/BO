@@ -887,6 +887,60 @@ int main() {
     }
     std::cout<<"MOD_HUMAN_LIVE_HEADING_SCOPE_PASS late sharp turn skips only one body and its label, next frame recovers; synthetic only\n";
   }
+  // A matching local scene refresh cannot renew the already captured
+  // render batch. Exercise the actual lock, body lease, name-mask JNI
+  // reply and name vertex lease. No physical engine or GPU is running.
+  {
+    values=singleValues;length=55;++values[4];
+    const auto refresh=[]{
+      visualClock=451;
+      OriginalModHumanScenes().Observe(3,0x10000,2,0,true,451);
+    };
+    const auto capture=[&]{
+      visualClock=101;
+      source.Observe(3,world,2,0,true,100);
+      assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,
+                                             TestClock,nameScene,named));
+      assert(nameScene.atMs==100);
+    };
+    capture();
+    const auto bodyBefore=draws,labelBefore=nameDraws;
+    const auto allocBefore=allocations,freeBefore=frees;
+    const auto labelAllocBefore=nameAllocations,labelFreeBefore=nameFrees;
+    const auto requestBefore=requests;
+    d3d::beforeLock=refresh;
+    drawNamed();d3d::beforeLock=nullptr;
+    assert(draws==bodyBefore&&nameDraws==labelBefore&&allocations==allocBefore&&
+           requests==requestBefore&&!pending);
+    assert(OriginalModHumanSceneCurrent(nameScene,451)&&
+           !ModHumanCapturedSceneCurrent(nameScene,451));
+    capture();
+    afterAllocation=refresh;
+    drawNamed();afterAllocation=nullptr;
+    assert(draws==bodyBefore&&nameDraws==labelBefore&&allocations==allocBefore+1&&
+           frees==freeBefore+1&&requests==requestBefore&&!pending);
+    capture();
+    afterReply=refresh;
+    drawNamed();afterReply=nullptr;
+    assert(draws==bodyBefore+1&&nameDraws==labelBefore&&requests==requestBefore+1&&
+           nameAllocations==labelAllocBefore&&!pending);
+    capture();
+    afterNameAllocation=refresh;
+    drawNamed();afterNameAllocation=nullptr;
+    assert(draws==bodyBefore+2&&nameDraws==labelBefore&&requests==requestBefore+2&&
+           nameAllocations==labelAllocBefore+1&&nameFrees==labelFreeBefore+1&&!pending);
+    // A new capture at the actual refreshed time has its own budget.
+    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,
+                                           TestClock,nameScene,named));
+    assert(nameScene.atMs==451);
+    drawNamed();
+    assert(draws==bodyBefore+3&&nameDraws==labelBefore+1&&!pending);
+    capture();visualClock=450;
+    drawNamed(); // inclusive 350ms captured age
+    assert(draws==bodyBefore+4&&nameDraws==labelBefore+2&&!pending);
+    capture(); // restore fixture for the remaining independent test
+    std::cout<<"MOD_HUMAN_CAPTURED_RENDER_SCENE_AGE_PASS refreshed local witness cannot renew old body/name batch at lock, allocation or JNI; fresh capture and inclusive boundary recover; synthetic only\n";
+  }
   // Restore the single-peer fixture for the uncertain name-fence test.
   values=singleValues;length=55;
   assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));

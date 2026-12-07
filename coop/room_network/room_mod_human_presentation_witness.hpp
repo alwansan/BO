@@ -5,6 +5,14 @@
 #include <jni.h>
 namespace blackcoop {
 using ModHumanClock = uint64_t (*)() noexcept;
+// A newer matching local witness does not renew a previously captured
+// render packet. Both the captured age and live identity must qualify.
+// Keep the general scene witness semantics for unrelated engine readers.
+inline bool ModHumanCapturedSceneCurrent(const ModHumanOriginalScene& scene,
+                                         uint64_t now) noexcept {
+  return scene.atMs&&now>=scene.atMs&&now-scene.atMs<=350u&&
+         OriginalModHumanSceneCurrent(scene,now);
+}
 // Every call owns and releases its JNI local refs. No JNI data survives the
 // synchronous value copy. Java independently checks the full committed ticket
 // and original local episode; no menu/room membership substitutes for either.

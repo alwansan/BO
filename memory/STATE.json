@@ -1,4 +1,29 @@
 {
+  "work69ChatCapturedRenderSceneAge": {
+    "date": "2026-12-07",
+    "base": "385237bbba46f544ce812cae7c98fc2b742f202f",
+    "validation": {
+      "success": 7,
+      "total": 7,
+      "androidSource": 47812166664,
+      "udp": 47812166677,
+      "engineHarness": 47812166831,
+      "androidPlatform": 47812166801,
+      "tls": 47812166684,
+      "tlsJob": 146605093939,
+      "parallel": 47812166737,
+      "preflight": 47812166666,
+      "preflightJob": 146605093551,
+      "markers": [
+        "ORIGINAL_GUEST_PAD_NATIVE_SOURCE_AGE_PASS",
+        "ORIGINAL_GUEST_PAD_NATIVE_JAVA_BUDGET_PASS"
+      ]
+    },
+    "change": "Independent player visibility render lifetime: require captured local scene timestamp still within existing 350ms limit, alongside current exact scene, at lock admission, body scope, name texture scope and name draw scope. A refreshed same-identity witness cannot renew an older prepared render packet. No change to wire, current scene authority, engine actor or GPU lease policy.",
+    "test": "MOD_HUMAN_CAPTURED_RENDER_SCENE_AGE_PASS expected: actual staged bridge with synthetic clock refresh after lock, body allocation, name JNI reply and name allocation; deny old draw, safely release unqueued leases, new capture and inclusive boundary recover. No original engine or phone test; not run locally.",
+    "next": "Verify CI and marker then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestPadNativeJavaBudget": {
     "date": "2026-12-07",
     "base": "24ef2bb4c9b3432a74daa08a30dee31828577ad2",

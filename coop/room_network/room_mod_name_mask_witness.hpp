@@ -65,7 +65,7 @@ inline bool ReadOriginalModNameTexture(JNIEnv* env,jobject activity,uint32_t gri
       ModHumanOriginalScene liveScene;
       ModHumanPresentation live;
       return ReadOriginalModHumanPresentation(env,activity,grid,clock,liveScene,live)&&
-             liveScene.world==scene.world&&OriginalModHumanSceneCurrent(scene,clock())&&
+             liveScene.world==scene.world&&ModHumanCapturedSceneCurrent(scene,clock())&&
              SameModNameSource(expected,live,peer);
     };
     if(!current())return false;

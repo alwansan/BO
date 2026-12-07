@@ -1,3 +1,13 @@
+## Chat Work69 — تثبيت عمر المشهد الملتقط حتى رسم اللاعب واسمه، 2026-12-07
+
+على `385237bbba46f544ce812cae7c98fc2b742f202f` CI 7/7: Android source47812166664 وUDP47812166677 وAndroid platform47812166801 وparallel47812166737 وEngine harness47812166831 وReal TLS47812166684/job146605093939 وpreflight47812166666/job146605093551 ناجحة. السجلات أكدت ORIGINAL_GUEST_PAD_NATIVE_SOURCE_AGE_PASS وORIGINAL_GUEST_PAD_NATIVE_JAVA_BUDGET_PASS. لا إعادة يدوية.
+
+فجوة مستقلة في ظهور اللاعبين: ReadOriginalModHumanPresentation يحفظ stamp المشهد أثناء JNI، لكن DrawOriginalModHumans وReadOriginalModNameTexture يفحصان live identity فقط بعد ذلك؛ شاهد محلي مطابق أحدث قد يجدد عمر المشهد الملتقط عند lock/upload/name preparation. ModHumanCapturedSceneCurrent يشترط stamp الملتقط نفسه (غير صفري، 0..350ms) إضافة للحارس الحالي. استعماله عند admission بعد lock، scope الجسم قبل/بعد allocation، name mask قبل/بعد JNI، وname draw scope؛ لا تغيير semantics للـscene witness العام أو TTL/wire/READY/COMMIT أو actor/AI/save/lease. رفض الرسم غير المرسل لا يعيد الرسوم التي اكتملت، ليس lease ذرية أو إثبات GPU/هاتف.
+
+fixture actual staged bridge بساعة اصطناعية يحدث نفس المشهد عند451 بعد capture100 في أربع نقاط (lock/body allocation/name reply/name allocation)، يرفض القديم ويحافظ على تحرير leases غير المرسلة، ثم fresh capture451 و350ms inclusive ينجحان. MOD_HUMAN_CAPTURED_RENDER_SCENE_AGE_PASS متوقعة؛ staging يثبت الحراس. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — ميزانية عمر تقرير التحكم من native إلى Java، 2026-12-07
 
 على `24ef2bb4c9b3432a74daa08a30dee31828577ad2` CI 6/6: Android source47810228487 وUDP47810228481 وAndroid platform47810228533 وparallel47810228397 وReal TLS47810228451 وpreflight47810228499/job146598406116 ناجحة. السجل أكد REAL_JNI_TLS_OBJECT_STATUS_REPLY_CONTINUITY_PASS وREAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS وREAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS. لا إعادة يدوية.

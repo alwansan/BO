@@ -572,9 +572,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(sdkdraw.index('std::lock_guard<std::recursive_mutex> lock(d3d::Lock());'),
                             sdkdraw.index('const uint64_t renderAt=clock();'))
             self.assertLess(sdkdraw.index('const uint64_t renderAt=clock();'),
-                            sdkdraw.index('!OriginalModHumanSceneCurrent(scene, renderAt)'))
-            self.assertLess(sdkdraw.index('!OriginalModHumanSceneCurrent(scene, renderAt)'),
+                            sdkdraw.index('!ModHumanCapturedSceneCurrent(scene, renderAt)'))
+            self.assertLess(sdkdraw.index('!ModHumanCapturedSceneCurrent(scene, renderAt)'),
                             sdkdraw.index('attemptedSerial = camera.serial;'))
+            self.assertIn('return scene.atMs&&now>=scene.atMs&&now-scene.atMs<=350u&&',presentation_witness)
+            self.assertIn('OriginalModHumanSceneCurrent(scene,now);',presentation_witness)
+            self.assertIn('!ModHumanCapturedSceneCurrent(scene, clock())',sdkdraw)
+            self.assertIn('ModHumanCapturedSceneCurrent(scene,clock())&&',sdkdraw)
+            self.assertIn('liveScene.world==scene.world&&ModHumanCapturedSceneCurrent(scene,clock())&&',name_witness)
+            self.assertNotIn('OriginalModHumanSceneCurrent(scene,',sdkdraw)
             self.assertIn('camera, rendered, scope,&completedPeers,',sdkdraw)
             self.assertIn('ModHumanDrawOrder(d3d::State(),camera,rendered)',sdkdraw)
             self.assertIn('const auto& b=rendered.bodies[slot];',sdkdraw)
