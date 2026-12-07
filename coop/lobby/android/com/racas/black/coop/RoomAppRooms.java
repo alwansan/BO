@@ -141,12 +141,13 @@ public final class RoomAppRooms {
   return session==null?0:session.hostAppearancePeerMaskFromGameThread();
  }
  /** Native-authored LevelDat values; no objective state is written by Java. */
- public static void publishOriginalHostObjectivesFromGameThread(int episode,long sequence,
-                                                                 byte[] records){
+ public static void publishOriginalHostObjectivesFromGameThread(int[] expected,int episode,
+                                           int level,int stage,long sequence,byte[] records){
    RoomSession session;
    synchronized(RoomAppRooms.class){session=active;}
    if(session!=null)
-     session.publishOriginalHostObjectiveSnapshotFromGameThread(episode,sequence,records);
+     session.publishScopedOriginalHostObjectiveSnapshotFromGameThread(
+         expected,episode,level,stage,sequence,records);
  }
  /** Sequence followed by the existing immutable LevelDat record encoding. */
  public static byte[] originalHostObjectiveFrame(int[] scope){

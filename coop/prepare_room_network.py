@@ -211,9 +211,10 @@ def prepare(root: pathlib.Path):
         return com.racas.black.coop.RoomAppRooms.offerOriginalHostPropDepletionFromGameThread(
             expected, episode, level, stage, key, part, count, definition, healthBits);
     }
-    public void coopPublishOriginalHostObjectives(int episode, long sequence, byte[] records) {
+    public void coopPublishOriginalHostObjectives(int[] expected,int episode,int level,int stage,
+            long sequence,byte[] records) {
         com.racas.black.coop.RoomAppRooms.publishOriginalHostObjectivesFromGameThread(
-            episode,sequence,records);
+            expected,episode,level,stage,sequence,records);
     }
     public byte[] coopOriginalHostObjectiveFrame(int[] scope) {
         return com.racas.black.coop.RoomAppRooms.originalHostObjectiveFrame(scope);

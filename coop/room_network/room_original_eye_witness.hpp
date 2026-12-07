@@ -434,17 +434,42 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         // original checkpoint advance. No new hook or objective writer.
         auto& objectiveCadence=OriginalHostObjectiveCadence();
         if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at)){
-            jmethodID publish=env->GetMethodID(cls,"coopPublishOriginalHostObjectives","(IJ[B)V");
+            // Pin the complete HOST ticket BEFORE capturing LevelDat.
+            // The shared prop-ticket facade already includes session128,
+            // token64, roster revision, epoch and participant mask.
+            jmethodID capture=env->GetMethodID(cls,"coopCaptureOriginalHostPropTicket","(III)[I");
             if(env->ExceptionCheck())env->ExceptionClear();
-            else if(publish){
-                jbyteArray objectives=ReadOriginalObjectivePayload(env,world,coreLevel,coreStage,
-                    OriginalObjectivePayload::StateRecords);
-                if(objectives){
-                    env->CallVoidMethod(activity,publish,static_cast<jint>(coreEpisode),
-                                        static_cast<jlong>(at),objectives);
-                    env->DeleteLocalRef(objectives);
-                    if(env->ExceptionCheck())env->ExceptionClear();
+            else if(capture){
+                auto expected=static_cast<jintArray>(env->CallObjectMethod(activity,capture,
+                    static_cast<jint>(coreEpisode),static_cast<jint>(coreLevel),
+                    static_cast<jint>(coreStage)));
+                jint capturedEpoch=0;
+                if(!env->ExceptionCheck()&&expected&&env->GetArrayLength(expected)==9&&
+                   !env->ExceptionCheck()){
+                    env->GetIntArrayRegion(expected,0,1,&capturedEpoch);
+                    if(!env->ExceptionCheck()&&capturedEpoch==signedHostEpoch){
+                        jmethodID publish=env->GetMethodID(cls,
+                            "coopPublishOriginalHostObjectives","([IIIIJ[B)V");
+                        ModHumanOriginalScene objectiveScene{};
+                        if(!env->ExceptionCheck()&&publish&&
+                           OriginalModHumanScenes().Read(SDL_GetTicks(),objectiveScene)&&
+                           objectiveScene.episode==coreEpisode&&objectiveScene.world==world&&
+                           objectiveScene.level==coreLevel&&objectiveScene.stage==coreStage&&
+                           OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks())){
+                            jbyteArray objectives=ReadOriginalObjectivePayload(env,world,coreLevel,coreStage,
+                                OriginalObjectivePayload::StateRecords);
+                            if(objectives){
+                                if(OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks()))
+                                    env->CallVoidMethod(activity,publish,expected,
+                                        static_cast<jint>(coreEpisode),static_cast<jint>(coreLevel),
+                                        static_cast<jint>(coreStage),static_cast<jlong>(at),objectives);
+                                env->DeleteLocalRef(objectives);
+                            }
+                        }
+                    }
                 }
+                if(env->ExceptionCheck())env->ExceptionClear();
+                if(expected)env->DeleteLocalRef(expected);
             }
         }
         PollHostNpcValuesOnOriginalGuestThread(env,activity,cls,

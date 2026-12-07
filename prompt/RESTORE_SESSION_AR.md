@@ -1,3 +1,13 @@
+## Chat Work68 — تثبيت تذكرة نشر الأهداف قبل التقاط القيم، 2026-12-07
+
+على `7584389ebd9ec307537a7dfc796c79537442a074` CI 4/4: preflight47736813219/job146358661468 أكد ORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS وORIGINAL_HOST_OBJECTIVE_FIRST_COMMIT_SAMPLE_PASS؛ parallel47736813190 وAndroid source47736813227 وUDP47736813201 ناجحة. لا إعادة يدوية.
+
+فجوة أصل المصدر: eye witness يقرأ signedHostEpoch للجدولة، لكن (IJ[B)V ينشر بعد تجهيز LevelDat عبر التذكرة الحالية دون ربط مسبق بكامل ticket. إعادة استعمال نفس الحلقة الأصلية في طلب بديل ممكن في Java. نستعمل JNI capture الموجود للجزء (9 ints: epoch/revision/token/participants/session128) قبل القراءة، ونطابق epoch المقروء سابقا؛ نتحقق من المشهد قبل وبعد تجهيز اللقطة، ونمرر ([IIIIJ[B)V (array + episode/level/stage + seq + records). Java exact ticket values والمصدر المحلي، TLS same immutable ticket تحت lock. لا إعادة تصنيف للبيانات القديمة على ticket بديل. لا تغيير wire/cadence/READY/COMMIT أو writer/AI/save/actor. adapter Java القديم للاختبارات، لا production JNI. لا ادعاء منع تبدل بعد الحارس النهائي أو عطل هاتف مقاس.
+
+TLS fixture مستقل: نفس host episode 50، تذكرتان COMMIT منفصلتان، رفض تغيير كل كلمة من9 وnull/short وepisode/level/stage خاطئة، القديم بعد replacement مرفوض، seq1 صالح لكل تذكرة يصل للضيف. ORIGINAL_HOST_OBJECTIVE_CAPTURED_TICKET_TLS_PASS متوقعة؛ staging يثبت ترتيب الالتقاط والنشر. لم تشغّل الاختبارات محلياً. لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة وظيفية مستقلة.
+
+---
+
 ## Chat Work68 — تسريع قراءة الأهداف بعد تقدم checkpoint الطبيعي، 2026-12-07
 
 على `29928e50b5450665390b24743556379063ab8cfb` CI 4/4: preflight47735800737/job146355454492 أكد MOD_HUMAN_BOUNDED_VISUAL_MOTION_PASS وMOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS؛ parallel47735800788 وAndroid source47735800720 وUDP47735800763 ناجحة. لا إعادة يدوية.

@@ -249,6 +249,73 @@ public final class RoomObjectiveSessionTlsTest {
         }
     }
 
+    // Real TLS, same observed HOST episode, two separately committed tickets.
+    // The JNI capture uses existing local ticket words, never network IDs.
+    private static void checkScopedHostPublication(RoomSession.IdentitySource identity,
+                                                   InetAddress loop)throws Exception{
+        try(RoomSession host=RoomSession.create();RoomSession guest=RoomSession.create()){
+            host.startHost(identity,loop,0,"Host","Scoped objectives");
+            until("scoped host",()->host.snapshot().phase==RoomSession.Phase.HOSTING);
+            guest.join("127.0.0.1:"+host.snapshot().port,host.snapshot().fingerprint,"Guest");
+            until("scoped roster",()->guest.snapshot().phase==RoomSession.Phase.JOINED&&
+                guest.snapshot().roster.players.size()==2&&host.snapshot().roster.players.size()==2);
+            ok(host.bindStoryGameThread()&&guest.bindStoryGameThread(),"scope threads");
+            int[] previous=null;
+            for(int epoch=1;epoch<=2;epoch++){
+                RoomStoryWire.Ticket ticket=host.prepareStoryFromGameThread(0,1,epoch);
+                until("scoped PREPARE",()->ticket.same(guest.storyStatus().ticket));
+                host.observeOriginalStageIdentityFromGameThread(50,0,1);
+                int episode=60+epoch;
+                guest.observeOriginalStageIdentityFromGameThread(episode,0,1);
+                ok(host.captureOriginalHostPropTicketFromGameThread(50,0,1).length==0,
+                    "uncommitted capture denied");
+                ok(host.attestOriginalRunningSceneFromGameThread(50,0,1,0,0,0,0,0)==1,
+                    "scoped host source READY");
+                ok(guest.attestOriginalRunningSceneIdsFromGameThread(episode,0,1,
+                    ticket.sceneEpoch,(int)ticket.rosterRevision,(int)(ticket.token>>>32),
+                    (int)ticket.token,2,compactIds(1))==2,"scoped guest source READY");
+                until("scoped COMMIT",()->host.storyStatus().committed&&guest.storyStatus().committed);
+                host.observeOriginalStageIdentityFromGameThread(50,0,1);
+                int[] captured=host.captureOriginalHostPropTicketFromGameThread(50,0,1);
+                ok(captured.length==9&&captured[0]==ticket.sceneEpoch,"exact captured host scope");
+                byte[] invalid=records(1,9);
+                ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(null,50,0,1,1,invalid),
+                    "missing expected");
+                ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(
+                    Arrays.copyOf(captured,8),50,0,1,1,invalid),"short expected");
+                for(int i=0;i<9;i++){
+                    int[] wrong=captured.clone();wrong[i]^=1;
+                    ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(wrong,50,0,1,1,invalid),
+                        "changed exact host ticket word "+i);
+                }
+                ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,51,0,1,1,invalid),
+                    "wrong episode");
+                ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,1,1,1,invalid),
+                    "wrong level");
+                ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,2,1,invalid),
+                    "wrong stage");
+                if(previous!=null)
+                    ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(previous,50,0,1,1,invalid),
+                        "old exact scope cannot publish after same-episode replacement COMMIT");
+                final int seed=epoch;
+                ok(host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,1,1,records(1,seed)),
+                    "current scope still accepts first sequence");
+                until("scoped objectives received",()->{
+                    guest.observeOriginalStageIdentityFromGameThread(episode,0,1);
+                    RoomObjectiveChunks.Snapshot value=guest.readHostObjectivesFromGameThread();
+                    return value!=null&&ticket.same(value.ticket)&&value.sequence==1&&
+                        Arrays.equals(value.records(),records(1,seed));
+                });
+                previous=captured;
+                if(epoch==1){
+                    ok(host.cancelStoryFromGameThread(),"cancel first scoped ticket");
+                    until("scoped ABORT",()->guest.storyStatus().ticket==null);
+                }
+            }
+            System.out.println("ORIGINAL_HOST_OBJECTIVE_CAPTURED_TICKET_TLS_PASS exact nine words, wrong source and retired same-episode ticket refused; fresh sequence received under replacement COMMIT; synthetic only");
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
         byte[] pin=TlsRoomTest.fingerprint(Paths.get(args[0]));
@@ -501,6 +568,7 @@ public final class RoomObjectiveSessionTlsTest {
             passed("new_ticket_rebind_requires_fresh_native_attestation");
         }
         checkOptionalObjectiveSource(identity,loop);
+        checkScopedHostPublication(identity,loop);
         ok(cases==9,"expected scenario cardinality");
         System.out.println("OBJECTIVE_SESSION_REAL_TLS_PASS scenarios=9 guests=3 records=4096 SYNTHETIC_STAGE_AND_IDS_NO_ANDROID_ENGINE");
     }

@@ -1343,8 +1343,21 @@ public final class RoomSession implements AutoCloseable {
             return true;
         }catch(IOException rejected){return false;}
     }
-    /** Only independently source-verified ORIGINAL HOST game-thread data,
-     * not objectives recovered from a guest or network message. */
+    /** Production JNI: the host ticket captured before local records were
+     * read cannot be replaced by a later COMMIT during JNI preparation. */
+    public boolean publishScopedOriginalHostObjectiveSnapshotFromGameThread(
+            int[] expected,int localEpisode,int level,int stage,long sequence,byte[] records){
+        synchronized(lock){
+            RoomStoryWire.Ticket t=originalHostObjectTicketLocked(localEpisode);
+            if(t==null||t.mission!=level||t.stage!=stage||expected==null||
+               !java.util.Arrays.equals(expected,originalHostPropTicketValues(t)))return false;
+            // TLS rechecks this same immutable ticket under Server.lock.
+            try{return host.offerObjectiveSnapshot(t,sequence,records);}
+            catch(IOException rejected){return false;}
+        }
+    }
+    /** Generic source fixture adapter; production JNI uses the exact ticket
+     * captured before reading the original objective table. */
     public boolean publishOriginalHostObjectiveSnapshotFromGameThread(
             int localEpisode,long sequence,byte[] records){
         synchronized(lock){

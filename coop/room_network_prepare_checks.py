@@ -948,7 +948,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('OriginalRunningSceneSourceGate localSceneRun',eye)
             self.assertIn('localSceneRun.Observe(',eye)
             self.assertIn('"coopAttestOriginalRunningScene","(IIIIIIII[B)V"',eye)
-            self.assertIn('"coopPublishOriginalHostObjectives","(IJ[B)V"',eye)
+            self.assertIn('"coopPublishOriginalHostObjectives","([IIIIJ[B)V"',eye)
             self.assertIn('const bool sampleScene=originalLocalSceneRunning&&',eye)
             self.assertIn('if(sampleScene){',eye)
             self.assertNotIn('if(sampleScene&&signedHostEpoch',eye)
@@ -967,7 +967,16 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(eye.index('signedHostEpoch=env->CallIntMethod(activity,epochMethod)'),
                             eye.index('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))'))
             self.assertLess(eye.index('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))'),
-                            eye.index('"coopPublishOriginalHostObjectives","(IJ[B)V"'))
+                            eye.index('"coopPublishOriginalHostObjectives","([IIIIJ[B)V"'))
+            objective_capture=eye.split('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))',1)[1].split('PollHostNpcValuesOnOriginalGuestThread(',1)[0]
+            self.assertLess(objective_capture.index('env->CallObjectMethod(activity,capture,'),
+                            objective_capture.index('ReadOriginalObjectivePayload('))
+            self.assertLess(objective_capture.index('capturedEpoch==signedHostEpoch'),
+                            objective_capture.index('ReadOriginalObjectivePayload('))
+            self.assertLess(objective_capture.index('if(OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks()))'),
+                            objective_capture.index('env->CallVoidMethod(activity,publish,expected,'))
+            self.assertIn('coopPublishOriginalHostObjectives(int[] expected,int episode,int level,int stage,',java)
+            self.assertIn('session.publishScopedOriginalHostObjectiveSnapshotFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('coopAttestOriginalRunningScene(int episode,int level,int stage,',java)
             self.assertIn('originalRunningSceneFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('attestOriginalRunningSceneFromGameThread(',staging)
@@ -1307,6 +1316,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('if(requireFresh&&(age<0||age>3000000000L))return null;',staging)
             self.assertIn('if(raw[0]!=0&&raw[0]!=-2)GuestOriginalHostObjects().Reset();',obj)
             self.assertIn('RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();',object_scope)
+            objective_scoped_publish=staging.split('public boolean publishScopedOriginalHostObjectiveSnapshotFromGameThread(',1)[1].split('public boolean publishOriginalHostObjectiveSnapshotFromGameThread(',1)[0]
+            self.assertIn('originalHostObjectTicketLocked(localEpisode)',objective_scoped_publish)
+            self.assertLess(objective_scoped_publish.index('!java.util.Arrays.equals(expected,originalHostPropTicketValues(t))'),
+                            objective_scoped_publish.index('host.offerObjectiveSnapshot(t,sequence,records)'))
             objective_publish=staging.split('public boolean publishOriginalHostObjectiveSnapshotFromGameThread(',1)[1].split('public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread()',1)[0]
             objective_read=staging.split('public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread()',1)[1].split('public boolean isHostObjectiveSnapshotCurrentFromGameThread(',1)[0]
             self.assertLess(objective_publish.index('System.nanoTime()-lastSourceStageAtNs<0'),objective_publish.index('originalHostObjectTicketLocked(localEpisode)'))
