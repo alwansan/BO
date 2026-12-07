@@ -1,5 +1,6 @@
 #include "mission_barrier.hpp"
 #include "host_committed_control.hpp"
+#include "host_committed_objective.hpp"
 #include "guest_team_progress_view.hpp"
 #include "guest_team_battle_view.hpp"
 #include "guest_team_scene_view.hpp"
@@ -1325,7 +1326,155 @@ static void OrdinaryHostCommittedControls(){
     std::cout<<"ORIGINAL_HOST_COMMITTED_CONTROLS_PASS staged READY and COMMIT, fresh old input retired during stage handoff, new epoch controls and departure clear; staged only\n";
 }
 
+// One staged authoritative objective snapshot feeds each independently
+// committed guest display. No transport, source age or actual engine
+// objective change is inferred from these detached values.
+static void OrdinaryCommittedObjectivePublication(){
+    using namespace blackcoop;
+    using Mode=GuestObjectiveDisplayMode;
+    constexpr OriginalObjectiveDescriptorId a{2,4,6,8,1,3,5,7};
+    constexpr OriginalObjectiveDescriptorId b{7,5,3,1,8,6,4,2};
+    for(uint8_t count=2;count<=4;++count){
+        HostMissionBarrier host;
+        std::array<GuestMissionBarrier,3> guests{};
+        std::array<OriginalGuestHostWorldInbox,3> humans{};
+        std::array<OriginalGuestHostNpcInbox,3> npcs{};
+        std::array<OriginalGuestCanonicalSourceBarrier,3> barriers{};
+        std::array<GuestTeamScenePresentation,3> presentations{};
+        std::array<GuestCommittedSceneDisplayConsumer,3> displays{};
+        std::array<GuestSceneDisplayFrame,3> frames{};
+        std::array<OriginalGuestLaunchMatchKey,3> keys{};
+        std::array<uint64_t,3> scenes{};
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        MissionTicket ticket{99,93,0,1,907,mask},committed{};
+        OriginalObjectiveStoryScope scope{};
+        scope.session[0]=94;scope.token=93;scope.rosterRevision=14;
+        scope.sceneEpoch=907;scope.stage=1;scope.participants=mask;
+        uint64_t now=1000;
+        std::vector<OriginalObjectiveDescriptorId> ids{a,b};
+        std::vector<OriginalObjectiveValue> values{{a,1,1},{b,5,2}};
+        for(uint8_t i=0;i<count-1;++i){
+            auto& key=keys[i];
+            key.originalEpisode=170+i;key.sceneEpoch=907;key.rosterRevision=14;
+            key.tokenLo=93;key.stage=1;key.selfSlot=i+2;key.participants=mask;
+            scenes[i]=0x900000u+uint64_t(i)*0x10000u;
+        }
+        auto capture=[&]{return CaptureCommittedHostObjectives(host,ticket,scope,values);};
+        auto poll=[&](Mode mode){
+            for(uint8_t i=0;i<count-1;++i){
+                auto& frame=frames[i];const auto& key=keys[i];
+                assert(displays[i].Poll(guests[i],ticket,presentations[i],scope,key,
+                    scenes[i],barriers[i],humans[i],npcs[i],now,frame));
+                assert(frame.objectives.mode==mode&&frame.battle.visible==(mode!=Mode::Hidden));
+                if(mode==Mode::Hidden){
+                    assert(frame.objectiveRows.empty()&&!frame.battle.allyMask&&!frame.battle.npcMask);
+                }else{
+                    assert(frame.objectiveRows==values&&frame.battle.scope==scope&&
+                        frame.battle.allyMask==uint8_t(mask&~(1u<<(key.selfSlot-1)))&&
+                        frame.battle.replaceAll==(mode==Mode::Replace)&&
+                        frame.battle.humanTick==humans[i].Tick()&&
+                        frame.battle.npcTick==npcs[i].Tick());
+                }
+            }
+        };
+        auto readyAndCommit=[&]{
+            assert(host.Ready(ticket,1,ticket.scene_epoch,true));
+            assert(!capture());
+            for(uint8_t i=0;i<count-1;++i){
+                assert(guests[i].MarkActuallyLoaded(ticket.mission,ticket.stage,ticket.scene_epoch));
+                assert(host.Ready(ticket,i+2,ticket.scene_epoch,true));
+                assert(!capture());
+            }
+            assert(host.Commit(committed)&&committed==ticket);
+            for(uint8_t i=0;i<count-1;++i)
+                assert(guests[i].AcceptCommit(committed,true));
+        };
+        auto publishPair=[&](uint32_t tick,bool emptyNpc){
+            now+=30;
+            for(uint8_t i=0;i<count-1;++i){
+                const auto& key=keys[i];
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=key.selfSlot;rows[3]=count;
+                size_t at=4;
+                for(uint8_t peer=1;peer<=count;++peer){
+                    const int32_t row[]={peer,100*peer+int32_t(tick),
+                        20*peer,-30*peer,1000*peer,0};
+                    for(auto value:row)rows[at++]=value;
+                }
+                assert(humans[i].IngestScoped(key,rows.data(),at,now));
+                const int32_t npc[]={int32_t(key.sceneEpoch),int32_t(tick),
+                    emptyNpc?0:1,9,100,200,300,700,0};
+                assert(npcs[i].IngestScoped(key,npc,emptyNpc?3u:9u,now));
+                assert(barriers[i].Observe(key,scenes[i],humans[i],npcs[i],now)==(tick>=3));
+            }
+        };
+        auto refresh=[&](const OriginalObjectiveStorySnapshot& snapshot,bool expected){
+            for(uint8_t i=0;i<count-1;++i)
+                assert(presentations[i].Refresh(snapshot,scope,ids,keys[i],scenes[i],
+                    barriers[i],humans[i],npcs[i],[&]{return now;})==expected);
+        };
+        assert(host.Prepare(ticket,true));
+        for(uint8_t i=0;i<count-1;++i)
+            assert(guests[i].AcceptPrepare(ticket,i+2,true));
+        assert(!capture());poll(Mode::Hidden);
+        readyAndCommit();
+        const auto first=capture();assert(first);
+        for(uint32_t tick=1;tick<=3;++tick){
+            publishPair(tick,false);refresh(*first,tick==3);
+            poll(tick==3?Mode::Replace:Mode::Hidden);
+        }
+        // Independent objective-only progress at the same world pair.
+        ++values[0].counter;++now;
+        const auto progress=capture();assert(progress);
+        refresh(*progress,true);poll(Mode::Patch);
+        for(uint8_t i=0;i<count-1;++i)
+            assert(frames[i].objectives.update.rows.size()==1&&
+                frames[i].objectives.update.rows[0].row==0);
+        const auto retained=frames[0];
+        PreparedOriginalObjectiveStory old{};
+        assert(PrepareOriginalObjectiveStorySnapshot(*first,scope,ids,old));
+        assert(old.values[0].counter==1&&retained.objectiveRows[0].counter==2);
+        const MissionTicket previous=ticket,next{99,94,0,2,908,mask};
+        assert(host.PrepareNext(previous,next,true,true));
+        for(uint8_t i=0;i<count-1;++i)
+            assert(guests[i].AcceptNextPrepare(previous,next,true));
+        assert(!capture());poll(Mode::Hidden);
+        ticket=next;++scope.token;++scope.sceneEpoch;++scope.stage;
+        ids.clear();values.clear();
+        for(uint8_t i=0;i<count-1;++i){
+            auto& key=keys[i];++key.originalEpisode;++key.tokenLo;
+            ++key.sceneEpoch;++key.stage;scenes[i]+=0x1000;barriers[i].Reset();
+        }
+        readyAndCommit();
+        const auto empty=capture();assert(empty);
+        // A new stage may have a legitimate empty objective/NPC layout.
+        for(uint32_t tick=1;tick<=3;++tick){
+            publishPair(tick,true);refresh(*empty,tick==3);
+            poll(tick==3?Mode::Replace:Mode::Hidden);
+        }
+        for(uint8_t i=0;i<count-1;++i)
+            assert(frames[i].objectiveRows.empty()&&!frames[i].battle.npcMask);
+        // An ordinary local descriptor becoming available is a layout
+        // replacement, not a new engine stage or a network commit.
+        ids.push_back(a);values.push_back({a,1,1});++now;
+        const auto populated=capture();assert(populated);
+        refresh(*populated,true);
+        for(uint8_t i=0;i<count-1;++i){
+            auto& frame=frames[i];
+            assert(displays[i].Poll(guests[i],ticket,presentations[i],scope,keys[i],
+                scenes[i],barriers[i],humans[i],npcs[i],now,frame));
+            assert(frame.battle.visible&&!frame.battle.replaceAll&&
+                frame.objectives.mode==Mode::Replace&&frame.objectiveRows==values);
+        }
+        assert(host.RemovePeer(count));assert(!capture());
+        assert(retained.battle.scope.sceneEpoch==907&&retained.objectiveRows[0].counter==2);
+    }
+    std::cout<<"ORIGINAL_COMMITTED_OBJECTIVE_PUBLICATION_PASS one staged committed host snapshot, all guest displays, independent progress and next-stage empty layout; staged only\n";
+}
+
 int main(){
+    OrdinaryCommittedObjectivePublication();
     OrdinaryHostCommittedControls();
     OrdinaryGuestCommittedDisplay();
     OrdinaryGuestDisplayContinuity();

@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedObjectivePublication": {
+    "date": "2026-12-08",
+    "base": "29b089efba24dc460aab24308a636d713a3c8a0d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47940930310,
+      "storyJob": 147053937338,
+      "udp": 47940930254,
+      "marker": "ORIGINAL_HOST_COMMITTED_CONTROLS_PASS",
+      "disposition": "Existing cloud job log verified; no manual rerun."
+    },
+    "change": "Add CaptureCommittedHostObjectives for staged host mission barrier, exact common objective scope fields and existing detached objective encoding. Returns optional owned snapshot only after COMMIT, no old cache on failure. All guests independently use current scope, source barrier and committed unified display. Independent full TLS scope selection required; synthetic session64 not session128, no receive age/sequence or engine/network authority. No guard changes.",
+    "test": "ORIGINAL_COMMITTED_OBJECTIVE_PUBLICATION_PASS expected: 2–4 players, capture absent until COMMIT, one host snapshot across all guest perspectives, objective-only progress at same world pair, independent retained rows, next PREPARE retires capture and hides guest displays, new committed empty objective/NPC layout, repopulation, participant departure prevents further capture. Not executed locally; cloud validation pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening."
+    },
+    "next": "Verify CI and literal marker from existing logs. Continue independent ordinary valid-input work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryHostCommittedControls": {
     "date": "2026-12-08",
     "base": "11b729d0d7242ba8ca0ab751f1c291b0e61f3411",
