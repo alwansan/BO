@@ -822,7 +822,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('return expected!=null&&offerNpcWorld(expected,tick,npcs,null);',tls)
             self.assertIn('return expected!=null&&offerNpcWorld(expected,tick,npcs,sourceAtNs);',tls)
             npc_selector=tls.split('private NpcPart selectNpcPartLocked(',1)[1].split('static final class ObjectivePublication',1)[0]
-            self.assertIn('p.objective.freshAt(publication.publishedAtNs)&&',tls)
+            objective_offer=tls.split('private boolean offerObjectiveSnapshot(RoomStoryWire.Ticket exact,',1)[1].split('/** Host-only',1)[0]
+            self.assertIn('return offerObjectiveSnapshot(exact,sequence,records,null);',tls)
+            self.assertIn('return offerObjectiveSnapshot(exact,sequence,records,sourceAtNs);',tls)
+            self.assertLess(objective_offer.index('RoomObjectiveChunks.encode(story,sequence,records)'),objective_offer.index('final long checkedAt=objectiveClock.getAsLong();'))
+            self.assertIn('sourceAtNs==null?checkedAt:sourceAtNs',objective_offer)
+            self.assertLess(objective_offer.index('if(!publication.freshAt(checkedAt))return false;'),objective_offer.index('lastObjectiveSequence=sequence;'))
+            self.assertLess(objective_offer.index('lastObjectiveSequence=sequence;'),objective_offer.index('p.objective=publication;p.objectivePart=0;'))
+            self.assertIn('p.objective.freshAt(checkedAt)&&',objective_offer)
+            self.assertNotIn('p.objective.freshAt(publication.publishedAtNs)',objective_offer)
             self.assertIn('static final int OBJECTIVE_PARTS_PER_CYCLE=8;',tls)
             objective_writer=tls.split('for(int objectivePartInCycle=0;',1)[1].split('}catch(IOException e){owned.stop();}',1)[0]
             self.assertIn('objectivePartInCycle<OBJECTIVE_PARTS_PER_CYCLE;',objective_writer)
@@ -1295,7 +1303,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(objective_capture.index('if(OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks()))'),
                             objective_capture.index('env->CallVoidMethod(activity,publish,expected,'))
             self.assertIn('coopPublishOriginalHostObjectives(int[] expected,int episode,int level,int stage,',java)
-            self.assertIn('session.publishScopedOriginalHostObjectiveSnapshotFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
+            objective_java=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8').split('public static void publishOriginalHostObjectivesFromGameThread(',1)[1].split('public static byte[] originalHostObjectiveFrame(',1)[0]
+            self.assertIn('session.publishScopedOriginalHostObjectiveSnapshotFromGameThread(',objective_java)
+            self.assertLess(objective_java.index('final long sourceAtNs=System.nanoTime();'),objective_java.index('synchronized(RoomAppRooms.class)'))
+            self.assertIn('expected,episode,level,stage,sequence,records,sourceAtNs);',objective_java)
             self.assertIn('coopAttestOriginalRunningScene(int episode,int level,int stage,',java)
             self.assertIn('originalRunningSceneFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('attestOriginalRunningSceneFromGameThread(',staging)
@@ -1690,7 +1701,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             objective_scoped_publish=staging.split('public boolean publishScopedOriginalHostObjectiveSnapshotFromGameThread(',1)[1].split('public boolean publishOriginalHostObjectiveSnapshotFromGameThread(',1)[0]
             self.assertIn('originalHostObjectTicketLocked(localEpisode)',objective_scoped_publish)
             self.assertLess(objective_scoped_publish.index('!java.util.Arrays.equals(expected,originalHostPropTicketValues(t))'),
-                            objective_scoped_publish.index('host.offerObjectiveSnapshot(t,sequence,records)'))
+                            objective_scoped_publish.index('host.offerOriginalObjectiveSnapshot(t,sequence,records,sourceAtNs)'))
             objective_publish=staging.split('public boolean publishOriginalHostObjectiveSnapshotFromGameThread(',1)[1].split('public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread()',1)[0]
             objective_read=staging.split('public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread()',1)[1].split('public boolean isHostObjectiveSnapshotCurrentFromGameThread(',1)[0]
             self.assertLess(objective_publish.index('System.nanoTime()-lastSourceStageAtNs<0'),objective_publish.index('originalHostObjectTicketLocked(localEpisode)'))

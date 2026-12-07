@@ -1,3 +1,13 @@
+## Chat Work69 — حفظ عمر جدول أهداف المضيف في طابور TLS، 2026-12-07
+
+على `186b9c5ca5034780bb2659e345a45adcb8cd15db` CI 5/5: Android source47806901278 وUDP47806901183 وAndroid platform47806901258 وpreflight47806901161 وReal TLS47806901151/job146587055264 ناجحة. السجل أكد GUEST_ORIGINAL_PAD_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_GUEST_PAD_JAVA_SOURCE_QUEUE_CLOCK_PASS وHUMAN_INPUT_INDEPENDENT_RELEASE_PASS. لا إعادة يدوية.
+
+فجوة مستقلة في إرسال أهداف المهمة: RoomAppRooms.publishOriginalHostObjectivesFromGameThread يمر بالأقفال والترميز قبل بدء ميزانية15s. نلتقط sourceAtNs عند دخول Java، نمرره مع exact ticket، ونرفض expired/future بعد encode قبل sequence/cursors. نفس الختم لكل الأجزاء؛ عند عرض مطابق تُفحص صلاحية مؤشر الجزء السابق عند checkedAt الفعلي لا عند ختم المصدر الجديد الأقدم؛ لا تمديد للعمر ولا تغيير generic fixture/receiver TTL/assembly/ABI/wire أو READY/COMMIT/actor/AI/save. هذا عمر Java adapter لا زمن native scan أو الشبكة.
+
+fixture real TLS بساعة objective محقونة: رفض old/future/null ثم قبول نفس sequence قبل انتهاء العمر بـ1ns، تقديم الساعة2ns بعد الجزء الأول يرفض tail؛ identical fresh recovery، ثم استبدال cursor قديم منتهٍ بعرض مطابق ذي ختم مصدر أقدم من وقت انتهاء cursor ولكن صالح عند admission. fixture scoped RoomSession يرفض old/future ثم يقبل نفس sequence وrecords. HOST_ORIGINAL_OBJECTIVE_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_HOST_OBJECTIVE_JAVA_SOURCE_QUEUE_CLOCK_PASS متوقعتان؛ staging يثبت ترتيب capture/admission/coalescing. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حفظ عمر تقرير تحكم الضيف عند دخول Java، 2026-12-07
 
 على `bdcc758836d11b4db5707990d56150056386e1cc` CI 5/5: Android source47805237958 وUDP47805237954 وAndroid platform47805238041 وpreflight47805238125 وReal TLS47805237928/job146581343468 ناجحة. السجل أكد HOST_ORIGINAL_NPC_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_HOST_NPC_JAVA_SOURCE_QUEUE_CLOCK_PASS وHOST_NPC_QUEUE_EXPIRY_TLS_PASS. لا إعادة يدوية.

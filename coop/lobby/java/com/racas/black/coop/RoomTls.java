@@ -273,7 +273,8 @@ public final class RoomTls {
         // One immutable publication may be shared by three peers. Each peer
         // has its own cursor; parts never occupy the eight-entry control FIFO.
         static final class ObjectivePublication {
-            // Independent host queue budget, not the receiver assembly or
+            // Independent host queue budget, from original Java source entry
+            // or generic fixture publication. Not the receiver assembly or
             // completion-consumption deadline. No renewal by cursor movement.
             static final long QUEUE_TTL_NS=TimeUnit.SECONDS.toNanos(15);
             final RoomStoryWire.Ticket ticket;
@@ -432,6 +433,15 @@ public final class RoomTls {
          */
         public boolean offerObjectiveSnapshot(RoomStoryWire.Ticket exact,
                   long sequence,byte[] records)throws IOException{
+            return offerObjectiveSnapshot(exact,sequence,records,null);
+        }
+        // The production original adapter supplies a local monotonic stamp.
+        boolean offerOriginalObjectiveSnapshot(RoomStoryWire.Ticket exact,
+                  long sequence,byte[] records,long sourceAtNs)throws IOException{
+            return offerObjectiveSnapshot(exact,sequence,records,sourceAtNs);
+        }
+        private boolean offerObjectiveSnapshot(RoomStoryWire.Ticket exact,
+                  long sequence,byte[] records,Long sourceAtNs)throws IOException{
             synchronized(lock){
                 if(closed||story==null||!storyCommitted||exact==null||
                    !story.same(exact)||revision!=story.rosterRevision||
@@ -440,8 +450,10 @@ public final class RoomTls {
                     if(p.dead.get()||p.stopRequested)return false;
                 RoomObjectiveChunks.EncodedSnapshot chunks=
                     RoomObjectiveChunks.encode(story,sequence,records);
+                final long checkedAt=objectiveClock.getAsLong();
                 ObjectivePublication publication=new ObjectivePublication(story,chunks,
-                    objectiveClock.getAsLong());
+                    sourceAtNs==null?checkedAt:sourceAtNs);
+                if(!publication.freshAt(checkedAt))return false;
                 lastObjectiveSequence=sequence;
                 for(Peer p:peers.values()){
                     // An identical periodic source refresh must not restart
@@ -449,7 +461,7 @@ public final class RoomTls {
                     // and cursor for THIS peer; serials may skip. Once its
                     // last part is selected, a later offer refreshes normally.
                     if(p.objective!=null&&p.objective.ticket.same(story)&&
-                       p.objective.freshAt(publication.publishedAtNs)&&
+                       p.objective.freshAt(checkedAt)&&
                        p.objective.chunks.sameRecords(publication.chunks))continue;
                     p.objective=publication;p.objectivePart=0;
                 }

@@ -1,4 +1,27 @@
 {
+  "work69ChatHostObjectiveJavaSourceQueueClock": {
+    "date": "2026-12-07",
+    "base": "186b9c5ca5034780bb2659e345a45adcb8cd15db",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "androidSource": 47806901278,
+      "udp": 47806901183,
+      "androidPlatform": 47806901258,
+      "tls": 47806901151,
+      "tlsJob": 146587055264,
+      "preflight": 47806901161,
+      "markers": [
+        "GUEST_ORIGINAL_PAD_SOURCE_QUEUE_CLOCK_PASS",
+        "ORIGINAL_GUEST_PAD_JAVA_SOURCE_QUEUE_CLOCK_PASS",
+        "HUMAN_INPUT_INDEPENDENT_RELEASE_PASS"
+      ]
+    },
+    "change": "Independent original host objective sender: capture Java adapter entry before lock, pass exact ticket and monotonic source stamp; reject expired/future after encoding before sequence or cursor change. Shared 15s queue TTL uses original stamp through all parts; identical cursor coalescing checks old publication at actual admission, not new source capture. Generic fixtures unchanged; no native or wire changes.",
+    "test": "HOST_ORIGINAL_OBJECTIVE_SOURCE_QUEUE_CLOCK_PASS and ORIGINAL_HOST_OBJECTIVE_JAVA_SOURCE_QUEUE_CLOCK_PASS expected; injected host objective clock proves near-expiry source and expired identical cursor replacement, scoped session old/future denial and same sequence recovery. Not run locally.",
+    "next": "Verify automatic CI and markers, then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestPadJavaSourceQueueClock": {
     "date": "2026-12-07",
     "base": "bdcc758836d11b4db5707990d56150056386e1cc",

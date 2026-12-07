@@ -559,10 +559,19 @@ public final class RoomObjectiveTlsTest {
             AtomicReference<Throwable> failure=new AtomicReference<>();
             host.setSafeEventSink(code->{
                 if(FIRST_SENT.equals(code)&&advanced.compareAndSet(false,true))
-                    clock.addAndGet(ttl+1);
+                    clock.addAndGet(2);
                 if("HOST_QUEUED_OBJECTIVE_EXPIRED".equals(code))expired.set(true);
             });
-            require(host.offerObjectiveSnapshot(ticket,1,value),"queued first objective pair");
+            // Same injected host clock domain as the writer. The captured
+            // source is already almost expired at admission, not at selection.
+            require(!host.offerOriginalObjectiveSnapshot(ticket,1,value,clock.get()-ttl-1),
+                    "expired original source refused");
+            require(!host.offerOriginalObjectiveSnapshot(ticket,1,value,clock.get()+1),
+                    "future original source refused");
+            require(!host.offerOriginalObjectiveSnapshot(null,1,value,clock.get()),
+                    "missing exact source ticket refused");
+            require(host.offerOriginalObjectiveSnapshot(ticket,1,value,clock.get()-ttl+1),
+                    "same sequence, original source still fresh at offer");
             until("expired objective remainder",()->expired.get());
             require(advanced.get()&&guest.latestObjectiveSnapshot(ticket)==null&&
                     host.storyCommitted()&&guest.storyCommitted(),"no expired completion or abort");
@@ -579,7 +588,11 @@ public final class RoomObjectiveTlsTest {
                 if(FIRST_SENT.equals(code)&&replaced.compareAndSet(false,true)){
                     try{
                         clock.addAndGet(ttl+1);
-                        require(host.offerObjectiveSnapshot(ticket,4,value),
+                        // This new source was captured before the old
+                        // cursor expired, but actual admission is after it.
+                        // Checking old freshness at the new source stamp
+                        // would incorrectly retain the expired old cursor.
+                        require(host.offerOriginalObjectiveSnapshot(ticket,4,value,clock.get()-ttl/2),
                                 "identical expired in-flight publication replaced");
                     }catch(Throwable problem){failure.compareAndSet(null,problem);}
                 }
@@ -593,6 +606,7 @@ public final class RoomObjectiveTlsTest {
             require(!host.offerObjectiveSnapshot(ticket,3,value)&&host.storyCommitted()&&
                     guest.storyCommitted()&&guest.isRunning(),"watermark and room retained");
             System.out.println("HOST_QUEUED_OBJECTIVE_EXPIRY_TLS_PASS expired remainder discarded, identical fresh offer replaces expired cursor, exact boundary, same COMMIT; SYNTHETIC ONLY");
+            System.out.println("HOST_ORIGINAL_OBJECTIVE_SOURCE_QUEUE_CLOCK_PASS old/future/null scope rejected, captured stamp survives admission and first part; coalescing tests old cursor at admission clock; synthetic only");
             passed("objective_queue_expiry_and_identical_recovery");
         }
     }

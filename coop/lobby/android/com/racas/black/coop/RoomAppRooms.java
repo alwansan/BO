@@ -143,11 +143,12 @@ public final class RoomAppRooms {
  /** Native-authored LevelDat values; no objective state is written by Java. */
  public static void publishOriginalHostObjectivesFromGameThread(int[] expected,int episode,
                                            int level,int stage,long sequence,byte[] records){
+   final long sourceAtNs=System.nanoTime();
    RoomSession session;
    synchronized(RoomAppRooms.class){session=active;}
    if(session!=null)
      session.publishScopedOriginalHostObjectiveSnapshotFromGameThread(
-         expected,episode,level,stage,sequence,records);
+         expected,episode,level,stage,sequence,records,sourceAtNs);
  }
  /** Sequence followed by the existing immutable LevelDat record encoding. */
  public static byte[] originalHostObjectiveFrame(int[] scope){

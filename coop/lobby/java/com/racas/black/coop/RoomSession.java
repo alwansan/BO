@@ -1391,15 +1391,22 @@ public final class RoomSession implements AutoCloseable {
     /** Production JNI: the host ticket captured before local records were
      * read cannot be replaced by a later COMMIT during JNI preparation. */
     public boolean publishScopedOriginalHostObjectiveSnapshotFromGameThread(
-            int[] expected,int localEpisode,int level,int stage,long sequence,byte[] records){
+            int[] expected,int localEpisode,int level,int stage,long sequence,byte[] records,
+            long sourceAtNs){
         synchronized(lock){
             RoomStoryWire.Ticket t=originalHostObjectTicketLocked(localEpisode);
             if(t==null||t.mission!=level||t.stage!=stage||expected==null||
                !java.util.Arrays.equals(expected,originalHostPropTicketValues(t)))return false;
             // TLS rechecks this same immutable ticket under Server.lock.
-            try{return host.offerObjectiveSnapshot(t,sequence,records);}
+            try{return host.offerOriginalObjectiveSnapshot(t,sequence,records,sourceAtNs);}
             catch(IOException rejected){return false;}
         }
+    }
+    /** Scoped fixture entry: production supplies its earlier Java stamp. */
+    public boolean publishScopedOriginalHostObjectiveSnapshotFromGameThread(
+            int[] expected,int localEpisode,int level,int stage,long sequence,byte[] records){
+        return publishScopedOriginalHostObjectiveSnapshotFromGameThread(expected,localEpisode,
+            level,stage,sequence,records,System.nanoTime());
     }
     /** Generic source fixture adapter; production JNI uses the exact ticket
      * captured before reading the original objective table. */

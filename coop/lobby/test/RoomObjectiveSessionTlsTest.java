@@ -298,8 +298,12 @@ public final class RoomObjectiveSessionTlsTest {
                     ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(previous,50,0,1,1,invalid),
                         "old exact scope cannot publish after same-episode replacement COMMIT");
                 final int seed=epoch;
-                ok(host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,1,1,records(1,seed)),
-                    "current scope still accepts first sequence");
+                ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,1,1,invalid,
+                    System.nanoTime()-TimeUnit.SECONDS.toNanos(16)),"expired Java objective source");
+                ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,1,1,invalid,
+                    System.nanoTime()+TimeUnit.SECONDS.toNanos(5)),"future Java objective source");
+                ok(host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,1,1,records(1,seed),
+                    System.nanoTime()),"current scope still accepts first sequence");
                 until("scoped objectives received",()->{
                     guest.observeOriginalStageIdentityFromGameThread(episode,0,1);
                     RoomObjectiveChunks.Snapshot value=guest.readHostObjectivesFromGameThread();
@@ -313,6 +317,7 @@ public final class RoomObjectiveSessionTlsTest {
                 }
             }
             System.out.println("ORIGINAL_HOST_OBJECTIVE_CAPTURED_TICKET_TLS_PASS exact nine words, wrong source and retired same-episode ticket refused; fresh sequence received under replacement COMMIT; synthetic only");
+            System.out.println("ORIGINAL_HOST_OBJECTIVE_JAVA_SOURCE_QUEUE_CLOCK_PASS scoped session old/future stamp refused before sequence, current source reaches guest; synthetic only");
         }
     }
 
