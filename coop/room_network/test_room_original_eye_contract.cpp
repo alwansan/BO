@@ -142,6 +142,37 @@ static void TestNpcPublicationSceneOrder(){
     }
     std::cout<<"ORIGINAL_HOST_NPC_FINAL_SCENE_PASS expired scene, failed membership, retirement during membership, current source accepted; synthetic only\n";
 }
+static void TestNpcNativeSourceAge(){
+    using namespace blackcoop;
+    constexpr uint64_t sampled=1000;
+    for(unsigned mode=0;mode<8;++mode){
+        uint64_t now=mode==0?1351:mode==1?999:1349;
+        unsigned sceneReads=0,poolReads=0;
+        uint32_t age=999;
+        const auto clock=[&]()noexcept{return now;};
+        const auto scene=[&]()noexcept{
+            ++sceneReads;
+            if(mode==5&&sceneReads==2)now=1351;
+            return mode!=2;
+        };
+        const auto pool=[&]()noexcept{
+            ++poolReads;
+            if(mode==4)now=1351;
+            if(mode==6)now=1350;
+            if(mode==7)now=999;
+            return mode!=3;
+        };
+        const bool ok=ConfirmOriginalHostNpcTimedPublication(sampled,clock,scene,pool,age);
+        assert(ok==(mode==6));
+        assert(age==(mode==6?350u:999u));
+        assert(sceneReads==(mode<2?0u:mode<4?1u:2u));
+        assert(poolReads==(mode<3?0u:1u));
+    }
+    uint32_t age=0;
+    assert(ConfirmOriginalHostNpcTimedPublication(sampled,[]()noexcept{return 1349u;},
+        []()noexcept{return true;},[]()noexcept{return true;},age)&&age==349);
+    std::cout<<"ORIGINAL_HOST_NPC_NATIVE_SOURCE_AGE_PASS pre-scan duration retained across scene/pool rereads, 349/350 boundary, expiry and rollback; synthetic only\n";
+}
 static void TestEyePublicationSampleAge(){
     using namespace blackcoop;
     constexpr uint32_t world=0x100000u,player=world+0x30u;
@@ -178,6 +209,7 @@ int main(){
     TestNpcMembershipFinalRead();
     TestNpcFinalValues();
     TestNpcPublicationSceneOrder();
+    TestNpcNativeSourceAge();
     TestEyePublicationSampleAge();
     // Exact original vector ranges, with a synthetic guest-page probe.
     // A vector crossing a page boundary requires both pages, and wrapped

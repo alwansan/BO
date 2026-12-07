@@ -1194,6 +1194,18 @@ public final class RoomSession implements AutoCloseable {
             return offerOriginalNpcWorldLocked(t,npcs,sourceAtNs);
         }
     }
+    /** Production carries the bounded duration spent before Java entry.
+     * Both encoded chunks keep one deducted stamp in the existing TLS queue. */
+    public boolean publishScopedOriginalHostNpcWorldFromGameThread(int[] expected,
+            int originalEpisode,int level,int stage,java.util.List<RoomNpcWorldWire.Npc> npcs,
+            long callbackAtNs,int sourceAgeMs){
+        if(sourceAgeMs<0||sourceAgeMs>350)return false;
+        final long nativeAgeNs=sourceAgeMs*1000000L;
+        final long callbackAge=System.nanoTime()-callbackAtNs;
+        if(callbackAge<0||callbackAge>350000000L-nativeAgeNs)return false;
+        return publishScopedOriginalHostNpcWorldFromGameThread(expected,originalEpisode,level,stage,
+            npcs,callbackAtNs-nativeAgeNs);
+    }
     /** Scoped source fixture adapter; production supplies its earlier Java stamp. */
     public boolean publishScopedOriginalHostNpcWorldFromGameThread(int[] expected,
             int originalEpisode,int level,int stage,java.util.List<RoomNpcWorldWire.Npc> npcs){

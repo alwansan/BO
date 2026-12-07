@@ -245,17 +245,32 @@ public final class RoomNpcWorldTlsTest {
     if(previous!=null)
      ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(previous,50,0,1,invalid));
     final int tick=epoch;
-    List<RoomNpcWorldWire.Npc> values=Collections.singletonList(
-        new RoomNpcWorldWire.Npc(0,epoch*100,0,0,5000,0));
+    final int count=epoch==1?1:32;
+    List<RoomNpcWorldWire.Npc> values=new ArrayList<>();
+    for(int slot=0;slot<count;slot++)
+     values.add(new RoomNpcWorldWire.Npc(slot,epoch*100+slot,slot,-slot,5000-slot,0));
     ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,invalid,
         System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(351)));
     ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,invalid,
         System.nanoTime()+TimeUnit.SECONDS.toNanos(5)));
-    ok(host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,values,System.nanoTime()));
+    // Real production overload: native scan age plus Java preparation.
+    for(int age:new int[]{-1,351,349})
+     ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,invalid,
+         System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(5),age));
+    ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,invalid,
+        System.nanoTime()+TimeUnit.SECONDS.toNanos(1),350));
+    ok(!host.publishScopedOriginalHostNpcWorldFromGameThread(null,50,0,1,invalid,
+        System.nanoTime(),1));
+    ok(host.publishScopedOriginalHostNpcWorldFromGameThread(expected,50,0,1,values,System.nanoTime(),1));
     until(()->{
      RoomNpcWorldWire.World v=guest.readOriginalHostNpcWorldFromGameThread();
-     return v!=null&&v.matches(ticket)&&v.tick==tick&&v.npcs.size()==1&&
-         v.npcs.get(0).xCm==tick*100;
+     if(v==null||!v.matches(ticket)||v.tick!=tick||v.npcs.size()!=count)return false;
+     for(int slot=0;slot<count;slot++){
+      RoomNpcWorldWire.Npc npc=v.npcs.get(slot);
+      ok(npc.slot==slot&&npc.xCm==tick*100+slot&&npc.yCm==slot&&
+         npc.zCm==-slot&&npc.healthCenti==5000-slot&&npc.flags==0);
+     }
+     return true;
     });
     previous=expected;
     if(epoch==1){
@@ -265,6 +280,7 @@ public final class RoomNpcWorldTlsTest {
    }
    System.out.println("ORIGINAL_HOST_NPC_CAPTURED_TICKET_TLS_PASS exact nine words, retired same-episode ticket and wrong source rejected without consuming tick; synthetic only");
    System.out.println("ORIGINAL_HOST_NPC_JAVA_SOURCE_QUEUE_CLOCK_PASS scoped session refuses old/future source without consuming host tick; synthetic only");
+   System.out.println("ORIGINAL_HOST_NPC_NATIVE_JAVA_BUDGET_PASS invalid/combined expired/future source rejected, same tick delivers one and both chunks on exact tickets; synthetic only");
   }
  }
  public static void main(String[]args)throws Exception {

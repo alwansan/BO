@@ -128,6 +128,18 @@ inline bool OriginalEyeSampleAgeMs(uint64_t sampledAt,uint64_t now,
     if(!OriginalEyeSampleFresh(sampledAt,now))return false;
     ageMs=static_cast<uint32_t>(now-sampledAt);return true;
 }
+// Host NPC snapshots and host eye snapshots share the 350ms sender
+// age budget. Retain the pre-scan time across the full final pool and
+// scene recheck; a successful reread is not a new independent capture.
+template<class Clock,class SceneCurrent,class MembershipCurrent>
+inline bool ConfirmOriginalHostNpcTimedPublication(uint64_t sampledAt,
+    Clock&& clock,SceneCurrent&& sceneCurrent,MembershipCurrent&& membershipCurrent,
+    uint32_t& ageMs)noexcept{
+    uint32_t before=0;
+    return OriginalEyeSampleAgeMs(sampledAt,clock(),before)&&
+        ConfirmOriginalHostNpcPublication(sceneCurrent,membershipCurrent)&&
+        OriginalEyeSampleAgeMs(sampledAt,clock(),ageMs);
+}
 template<class Clock,class SceneCurrent>
 inline bool ConfirmOriginalEyePublication(bool qualified,uint32_t sampledEpisode,
     uint32_t episode,uint32_t world,uint32_t player,uint64_t sampledAt,

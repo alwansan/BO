@@ -1,4 +1,30 @@
 {
+  "work69ChatNpcNativeJavaBudget": {
+    "date": "2026-12-07",
+    "base": "c9697aebb7c3da33ee56a0f5a07162a7abb180db",
+    "validation": {
+      "success": 7,
+      "total": 7,
+      "androidSource": 47815092684,
+      "udp": 47815092883,
+      "engineHarness": 47815092800,
+      "androidPlatform": 47815092681,
+      "tls": 47815092912,
+      "tlsJob": 146615107157,
+      "parallel": 47815092757,
+      "preflight": 47815092731,
+      "preflightJob": 146615106848,
+      "markers": [
+        "ORIGINAL_EYE_NATIVE_SOURCE_AGE_PASS",
+        "ORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS",
+        "THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS"
+      ]
+    },
+    "change": "Independent NPC sender budget: preserve the pre-ticket/scan attempt time through final full pool and scene rechecks, carry bounded elapsed ms into local JNI only, deduct at Java callback entry and keep original exact scope and 350ms TLS sender budget for both chunks. Invalid/expired/future durations do not advance host tick. No wire/AI/actor/health writer changes. Not a measure of JNI crossing or network delay.",
+    "test": "ORIGINAL_HOST_NPC_NATIVE_SOURCE_AGE_PASS and ORIGINAL_HOST_NPC_NATIVE_JAVA_BUDGET_PASS expected. Native 349/350, failed scene/membership, expiration during reread, rollback; real RoomSession TLS rejection and fresh same tick delivering one and 32 NPCs across exact tickets, full field checks. Not run locally.",
+    "next": "Verify CI and markers then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatEyeNativeJavaBudget": {
     "date": "2026-12-07",
     "base": "2b5a773e0e325f37eef1d3de31a07ebaea87991b",

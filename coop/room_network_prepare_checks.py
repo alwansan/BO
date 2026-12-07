@@ -478,13 +478,17 @@ class RoomNetPrepareTests(unittest.TestCase):
                             npc_source.index('OriginalBotSlotRead(poolAddr,root)'))
             self.assertLess(npc_source.index('if(capturedEpoch!=signedHostEpoch)return;'),
                             npc_source.index('OriginalBotSlotRead(poolAddr,root)'))
-            self.assertIn('"coopRecordOriginalHostNpcSampleFromGameThread","([III[I)V"',npc_source)
-            self.assertIn('coopRecordOriginalHostNpcSampleFromGameThread(int[] expected,int level,int stage,int[] sample)',java)
-            self.assertIn('RoomAppRooms.originalHostNpcSampleFromGameThread(expected,level,stage,sample)',java)
+            self.assertIn('"coopRecordOriginalHostNpcSampleFromGameThread","([III[II)V"',npc_source)
+            self.assertIn('coopRecordOriginalHostNpcSampleFromGameThread(int[] expected,int level,int stage,int[] sample,int sourceAgeMs)',java)
+            self.assertIn('RoomAppRooms.originalHostNpcSampleFromGameThread(expected,level,stage,sample,sourceAgeMs)',java)
             npc_java=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8').split('public static void originalHostNpcSampleFromGameThread(',1)[1].split('private static final java.util.concurrent.atomic.AtomicBoolean npcFirstSent',1)[0]
-            self.assertIn('s.publishScopedOriginalHostNpcWorldFromGameThread(expected,sample[0],level,stage,actors,sourceAtNs)',npc_java)
-            self.assertLess(npc_java.index('final long sourceAtNs=System.nanoTime();'),npc_java.index('synchronized(RoomAppRooms.class)'))
-            self.assertLess(npc_java.index('final long sourceAtNs=System.nanoTime();'),npc_java.index('new java.util.ArrayList<>(sample[1])'))
+            self.assertIn('s.publishScopedOriginalHostNpcWorldFromGameThread(expected,sample[0],level,stage,actors,callbackAtNs,sourceAgeMs)',npc_java)
+            self.assertLess(npc_java.index('final long callbackAtNs=System.nanoTime();'),npc_java.index('synchronized(RoomAppRooms.class)'))
+            self.assertLess(npc_java.index('final long callbackAtNs=System.nanoTime();'),npc_java.index('new java.util.ArrayList<>(sample[1])'))
+            self.assertIn('sourceAgeMs<0||sourceAgeMs>350||expected==null',npc_java)
+            npc_session=(root/'app/src/main/java/com/racas/black/coop/RoomSession.java').read_text(encoding='utf-8').split('/** Production carries the bounded duration spent before Java entry.',1)[1].split('/** Scoped source fixture adapter;',1)[0]
+            self.assertIn('if(callbackAge<0||callbackAge>350000000L-nativeAgeNs)return false;',npc_session)
+            self.assertIn('npcs,callbackAtNs-nativeAgeNs);',npc_session)
             scan=npc_source.split('for(uint32_t i=0;i<32u;i++){',1)[1].split('uint32_t stillRoot=0;',1)[0]
             self.assertEqual(scan.count('continue;'),1)
             self.assertIn('if(!templatePtr||!controller)continue;',scan)
@@ -529,12 +533,15 @@ class RoomNetPrepareTests(unittest.TestCase):
                             flush_hit.index('if(reportedEpisode!=postScope.episode)'))
             self.assertIn('if(!read(poolAddr,currentRoot)||currentRoot!=root)return false;',npc_membership)
             self.assertIn('return sceneCurrent()&&membershipCurrent()&&sceneCurrent();',npc_membership)
+            self.assertIn('return OriginalEyeSampleAgeMs(sampledAt,clock(),before)&&\n        ConfirmOriginalHostNpcPublication(sceneCurrent,membershipCurrent)&&\n        OriginalEyeSampleAgeMs(sampledAt,clock(),ageMs);',npc_membership)
+            self.assertLess(npc_source.index('const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());'),npc_source.index('env->CallObjectMethod(activity,capture,'))
+            self.assertIn('static_cast<jint>(stage),raw,static_cast<jint>(sourceAgeMs));',npc_source)
             self.assertIn('scene.world!=world||scene.level!=static_cast<uint32_t>(level)',npc_source)
             self.assertIn('IsOriginalWorldRunning(kernel::R32(world+0x5AE0u),kernel::R32(world+0x5AE4u))',npc_source)
             self.assertIn('if(capturedEpoch!=signedHostEpoch)return;\n if(!sceneCurrent())return;',npc_source)
             self.assertLess(npc_source.index('env->SetIntArrayRegion(raw,0,size,data.data());'),
-                            npc_source.index('ConfirmOriginalHostNpcPublication(sceneCurrent,'))
-            self.assertLess(npc_source.index('ConfirmOriginalHostNpcPublication(sceneCurrent,'),
+                            npc_source.index('ConfirmOriginalHostNpcTimedPublication(now,'))
+            self.assertLess(npc_source.index('ConfirmOriginalHostNpcTimedPublication(now,'),
                             npc_source.index('env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),'))
             self.assertIn('model!=captured[i].model||controller!=captured[i].controller',npc_membership)
             self.assertIn('if(model&&controller&&!valueCurrent(i,slot,model))return false;',npc_membership)

@@ -1,3 +1,13 @@
+## Chat Work69 — حمل عمر مسح NPC من native إلى Java، 2026-12-07
+
+على `c9697aebb7c3da33ee56a0f5a07162a7abb180db` CI 7/7: Android source47815092684 وUDP47815092883 وAndroid platform47815092681 وparallel47815092757 وEngine harness47815092800 وReal TLS47815092912/job146615107157 وpreflight47815092731/job146615106848 ناجحة. السجلات أكدت ORIGINAL_EYE_NATIVE_SOURCE_AGE_PASS وORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS وTHREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS. لا إعادة يدوية.
+
+فجوة مستقلة في مزامنة NPC: تبدأ ميزانية350ms عند دخول Java رغم مسح native السابق وإعادة قراءة كامل pool/scene. نحفظ now قبل طلب التذكرة والمسح، ConfirmOriginalHostNpcTimedPublication يتحقق من العمر قبل وبعد حراس scene/pool/scene الموجودين ويستخرج duration، int إضافي لـJNI المحلي، Java callbackAtNs قبل lock/فك الحقول، RoomSession يطرح العمر قبل exact scope/TLS؛ رفض invalid/combined expired/future لا يستهلك tick. كلا جزأي NPC يبقيان على stamp واحد. لا تعديل cadence أو wire/health/AI/actor/save/READY/COMMIT أو قراءات pool؛ لا قياس عبور JNI أو الشبكة، لا ضمان تسليم كامل تحت ضغط.
+
+fixture native ORIGINAL_HOST_NPC_NATIVE_SOURCE_AGE_PASS يثبت 349/350 ورفض عمر/rollback قبل أو أثناء final reread؛ real TLS ORIGINAL_HOST_NPC_NATIVE_JAVA_BUDGET_PASS يرفض العمر/combined expiry/future/null ticket ثم نفس tick يسلّم 1 و32 NPC عبر تذكرتين (كل الحقول والجزأين). staging يثبت ABI/الترتيب. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حمل عمر عينة العين والقدمين من native إلى Java، 2026-12-07
 
 على `2b5a773e0e325f37eef1d3de31a07ebaea87991b` CI 4/4: Android source47813512478 وUDP47813512465 وparallel47813512417 وpreflight47813512444/job146609684984 ناجحة. السجل أكد MOD_HUMAN_CAPTURED_RENDER_SCENE_AGE_PASS. لا إعادة يدوية.

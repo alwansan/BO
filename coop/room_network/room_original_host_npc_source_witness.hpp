@@ -106,7 +106,7 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
  if(!OriginalBotSlotRead(poolAddr,stillRoot)||stillRoot!=root)return;
  data[1]=static_cast<jint>(count);
  jmethodID method=env->GetMethodID(cls,
-   "coopRecordOriginalHostNpcSampleFromGameThread","([III[I)V");
+   "coopRecordOriginalHostNpcSampleFromGameThread","([III[II)V");
  if(env->ExceptionCheck()){env->ExceptionClear();return;}
  if(!method)return;
  const jsize size=static_cast<jsize>(2u+static_cast<size_t>(count)*6u);
@@ -116,12 +116,14 @@ inline void PublishOriginalHostNpcValues(JNIEnv* env,jobject activity,jclass cls
   return;
  }
  env->SetIntArrayRegion(raw,0,size,data.data());
+ uint32_t sourceAgeMs=0;
  if(env->ExceptionCheck())env->ExceptionClear();
- else if(ConfirmOriginalHostNpcPublication(sceneCurrent,[&]() noexcept {
+ else if(ConfirmOriginalHostNpcTimedPublication(now,
+     []() noexcept {return static_cast<uint64_t>(SDL_GetTicks());},sceneCurrent,[&]() noexcept {
      return OriginalHostNpcSnapshotStillCurrent(root,membership,values,OriginalBotSlotRead,readValue);
- }))
+ },sourceAgeMs))
   env->CallVoidMethod(activity,method,expected,static_cast<jint>(level),
-      static_cast<jint>(stage),raw);
+      static_cast<jint>(stage),raw,static_cast<jint>(sourceAgeMs));
  if(env->ExceptionCheck())env->ExceptionClear();
  env->DeleteLocalRef(raw);
 }
