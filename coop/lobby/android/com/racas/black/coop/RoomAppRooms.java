@@ -409,11 +409,11 @@ public final class RoomAppRooms {
       expected,episode,level,stage,key,part,count,definition,healthBits);
  }
  // Source-only native gamepad -> authenticated GUEST TLS inputs.
- // Exact COMMITTED ticket scope resets the per-story sequence.
+ // RoomSession owns the accepted per-ticket sequence under its game-thread
+ // guard; these app-level references only scope the coarse error diagnostic.
  // Not a loaded scene, NPC input, remote actor controller or physics.
  private static RoomSession padSession;
  private static RoomStoryWire.Ticket padTicket;
- private static int padSequence;
  private static final java.util.concurrent.atomic.AtomicBoolean padErrorLogged=
      new java.util.concurrent.atomic.AtomicBoolean();
  public static boolean offerOriginalGuestControllerFromGameThread(
@@ -425,7 +425,6 @@ public final class RoomAppRooms {
      !RoomHumanInputWire.validStick(lookX)||!RoomHumanInputWire.validStick(lookY))return false;
   final RoomSession session;
   final RoomStoryWire.Ticket ticket;
-  final int sequence;
   synchronized(RoomAppRooms.class){
    session=active;
    if(session==null)return false;
@@ -435,16 +434,14 @@ public final class RoomAppRooms {
    if(!story.committed||story.ticket==null)return false;
    ticket=story.ticket;
    if(padSession!=session||padTicket==null||!padTicket.same(story.ticket)){
-    padSession=session;padTicket=story.ticket;padSequence=0;
+    padSession=session;padTicket=story.ticket;
     padErrorLogged.set(false);
    }
-   if(padSequence==Integer.MAX_VALUE)return false;
-   sequence=++padSequence;
   }
   try {
-    final boolean queued=session.offerScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,
+    final boolean queued=session.offerNextScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,
         sceneEpoch,revision,(((long)tokenHi)<<32)|(tokenLo&0xffffffffL),slot,participants,
-        sequence,x,y,yaw,lookX,lookY,fire,jump,callbackAtNs,sourceAgeMs);
+        x,y,yaw,lookX,lookY,fire,jump,callbackAtNs,sourceAgeMs);
     guestInput.sample(queued?inputFlags(x,y,lookX,lookY,fire,jump):0);
     return queued;
   }catch(java.io.IOException rejected){
@@ -455,7 +452,7 @@ public final class RoomAppRooms {
  }
  public static void shutdown(){
   RoomSession old;RoomPresence.Service beacon;
-   synchronized(RoomAppRooms.class){epoch++;starting=false;old=active;beacon=presence;active=null;presence=null;padSession=null;padTicket=null;padSequence=0;poseSeen=false;nameMasks.clear();}
+   synchronized(RoomAppRooms.class){epoch++;starting=false;old=active;beacon=presence;active=null;presence=null;padSession=null;padTicket=null;poseSeen=false;nameMasks.clear();}
   if(beacon!=null)beacon.close();if(old!=null)old.close();
  }
  public static String statusLine(int row){

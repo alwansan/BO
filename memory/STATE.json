@@ -1,4 +1,27 @@
 {
+  "work69ChatGuestPadProducerAcceptedSequence": {
+    "date": "2026-12-07",
+    "base": "7a304630969fb24c1e31b5b5c20075377d1279b3",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "realTls": 47868905540,
+      "realTlsJob": 146802647598,
+      "androidTls": 47868905784,
+      "preflight": 47868905641,
+      "udp": 47868905558,
+      "androidSource": 47868905620,
+      "markers": [
+        "ORIGINAL_READY_ADMISSION_SOURCE_CLOCK_TLS_PASS",
+        "ORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS",
+        "ORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS"
+      ]
+    },
+    "change": "Independent guest controller producer (axes/buttons, not eye/feet): move per-ticket sequence from app pre-validation increment to RoomSession's original game-thread lock. Calculate candidate from last accepted exact ticket, commit ticket/sequence only after scoped TLS queue acceptance; reset on new room, fresh ticket starts at 1. App retains only diagnostic ticket references. Keep 250ms source budget, exact scope, transport fixtures, latest-only writer, wire, READY/COMMIT, actor/AI/save unchanged.",
+    "test": "GUEST_PAD_PRODUCER_ACCEPTED_SEQUENCE_TLS_PASS expected in existing new-episode TLS fixture: reject bad episode/slot/native age, foreign caller and two injected client-floor refusals, no accepted producer sequence; accept 1 then 2, retire pending motion, old ticket refused, next ticket delivers neutral sequence 1. Synthetic only; not run locally.",
+    "next": "Verify new CI and marker; no manual repeat of prior successes, no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOriginalReadyAdmissionSourceClock": {
     "date": "2026-12-07",
     "base": "64c88b3fd844e1a18d79ea4e26a0cd223a849d1b",

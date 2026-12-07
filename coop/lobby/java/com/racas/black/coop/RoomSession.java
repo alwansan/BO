@@ -64,6 +64,8 @@ public final class RoomSession implements AutoCloseable {
     }
     private LocalEye lastEye;
     private int localEyeTransportSeq,hostEyeWorldTick;
+    private RoomStoryWire.Ticket localPadTransportTicket;
+    private int localPadTransportSequence;
     // Host presentation uses the same immutable values/tick as its accepted
     // original-eye publication, not a mutable kinematic preview between ticks.
     private RoomWorldSnapshotWire.Snapshot publishedEyeWorld;
@@ -791,6 +793,26 @@ public final class RoomSession implements AutoCloseable {
         final long sourceAtNs=callbackAtNs-sourceAgeMs*1000000L;
         return offerScopedOriginalGuestInputFromGameThread(expected,episode,level,stage,epoch,
             revision,token,slot,participants,seq,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);
+    }
+    /** Original controller producer. Keep the per-ticket sequence under
+     * the same RoomSession lock and owner guard as scoped admission. An
+     * unsuccessful callback cannot advance it or adopt a replacement ticket. */
+    public boolean offerNextScopedOriginalGuestInputFromGameThread(
+            RoomStoryWire.Ticket expected,int episode,int level,int stage,int epoch,
+            int revision,long token,int slot,int participants,int x,int y,int yaw,
+            int lookX,int lookY,boolean fire,boolean jump,long callbackAtNs,int sourceAgeMs)throws IOException{
+        synchronized(lock){
+            if(!validStoryThread()||expected==null)return false;
+            final int previous=expected.same(localPadTransportTicket)?localPadTransportSequence:0;
+            if(previous==Integer.MAX_VALUE)return false;
+            final int sequence=previous+1;
+            if(!offerScopedOriginalGuestInputFromGameThread(expected,episode,level,stage,epoch,
+                revision,token,slot,participants,sequence,x,y,yaw,lookX,lookY,fire,jump,
+                callbackAtNs,sourceAgeMs))return false;
+            localPadTransportTicket=expected;
+            localPadTransportSequence=sequence;
+            return true;
+        }
     }
     /** Scoped fixture entry: production captures its earlier Java callback stamp. */
     public boolean offerScopedOriginalGuestInputFromGameThread(
@@ -1713,6 +1735,7 @@ public final class RoomSession implements AutoCloseable {
             storyGameThread=null;lastEye=null;
             hostHumanPoses.resetForNewRoom();
             localEyeTransportSeq=0;hostEyeWorldTick=0;hostNpcTick=0;eyeBridgeErrorLogged=false;remoteOriginalFeetLogged=false;
+            localPadTransportTicket=null;localPadTransportSequence=0;
             publishedEyeWorld=null;publishedEyeWorldAtNs=0;
             lastStageResourceFolder=-1;lastStageResourceObservedAt=0;
             lastSourceStage=null;lastSourceStageAtNs=0;
@@ -1862,6 +1885,7 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             ++generation;storyGameThread=null;lastEye=null;
             localEyeTransportSeq=0;hostEyeWorldTick=0;hostNpcTick=0;eyeBridgeErrorLogged=false;remoteOriginalFeetLogged=false;
+            localPadTransportTicket=null;localPadTransportSequence=0;
             publishedEyeWorld=null;publishedEyeWorldAtNs=0;
             lastStageResourceFolder=-1;lastStageResourceObservedAt=0;
             lastSourceStage=null;lastSourceStageAtNs=0;

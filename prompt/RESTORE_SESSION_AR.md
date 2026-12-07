@@ -1,3 +1,13 @@
+## Chat Work69 — حجز تسلسل تحكم الضيف داخل الجلسة، 2026-12-07
+
+على `7a304630969fb24c1e31b5b5c20075377d1279b3` CI 5/5: UDP47868905558 وTLS47868905540/job146802647598 وpreflight47868905641 وAndroid TLS47868905784 وAndroid source47868905620. السجل أكد ORIGINAL_READY_ADMISSION_SOURCE_CLOCK_TLS_PASS وORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS وORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في تحكم الضيف (محاور وأزرار، لا لقطات العين/الأقدام): RoomAppRooms يحجز ++padSequence قبل فحص thread/native exact scope/عمر/قبول Client. ننقل ملكية التسلسل إلى RoomSession تحت lock وخيط اللعبة؛ مرشح من آخر تذكرة مقبولة، تثبيت التذكرة والعداد فقط بعد scoped queue acceptance. مهمة جديدة تبدأ 1، reset في دورة الغرفة، وApp يحتفظ بمراجع diagnostic فقط. لا تغيير 250ms أو wire أو scoped/transport fixture APIs أو latest-only writer أو READY/COMMIT أو actor/AI/save. لا ضمان توصيل كل أمر أو محاكاة أصلية.
+
+GUEST_PAD_PRODUCER_ACCEPTED_SEQUENCE_TLS_PASS متوقعة في fixture الحلقة الجديدة TLS: رفض episode/slot/age/foreign thread ومحاولتين مع client floor اصطناعي، لا حجز رقم؛ قبول 1 ثم 2، إسقاط pending motion عند التقاعد، رفض التذكرة القديمة واستقبال neutral sequence 1 في المهمة التالية. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — صلاحية المصدر عند قبول READY داخل TLS، 2026-12-07
 
 على `64c88b3fd844e1a18d79ea4e26a0cd223a849d1b` CI 5/5: UDP47866705565 وTLS47866705928/job146794848842 وpreflight47866705940 وAndroid TLS47866705626 وAndroid source47866705690. السجل أكد GUEST_EYE_ACCEPTED_SEQUENCE_TLS_PASS وTHREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS وORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS. لا إعادة يدوية.

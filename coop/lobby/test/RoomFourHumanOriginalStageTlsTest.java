@@ -41,6 +41,46 @@ public final class RoomFourHumanOriginalStageTlsTest {
             t.sceneEpoch,(int)t.rosterRevision,t.token,slot,t.participants,
             seq,x,y,yaw,0,0,fire,jump);
     }
+    private static boolean nextScopedInput(RoomSession guest,RoomStoryWire.Ticket t,
+            int episode,int slot,int x,boolean fire)throws Exception{
+        return guest.offerNextScopedOriginalGuestInputFromGameThread(t,episode,t.mission,t.stage,
+            t.sceneEpoch,(int)t.rosterRevision,t.token,slot,t.participants,
+            x,0,0,0,0,fire,false,System.nanoTime(),0);
+    }
+    // Fault injection only: reject the candidate in the real TLS client's
+    // queue without fabricating an input or changing the source attestation.
+    private static void rejectGuestPadProducer(RoomSession guest,RoomStoryWire.Ticket t,
+            int episode)throws Exception{
+        java.lang.reflect.Field clientField=RoomSession.class.getDeclaredField("client");
+        java.lang.reflect.Field seq=RoomSession.class.getDeclaredField("localPadTransportSequence");
+        java.lang.reflect.Field ticket=RoomSession.class.getDeclaredField("localPadTransportTicket");
+        java.lang.reflect.Field lifecycle=RoomTls.Client.class.getDeclaredField("lifecycle");
+        java.lang.reflect.Field floor=RoomTls.Client.class.getDeclaredField("lastQueuedInputSequence");
+        for(java.lang.reflect.Field f:new java.lang.reflect.Field[]{clientField,seq,ticket,lifecycle,floor})
+            f.setAccessible(true);
+        final Object client=clientField.get(guest),guard=lifecycle.get(client);
+        ok(seq.getInt(guest)==0&&ticket.get(guest)==null);
+        ok(!nextScopedInput(guest,t,episode+1,2,1000,true));
+        ok(!nextScopedInput(guest,t,episode,3,1000,true));
+        ok(!guest.offerNextScopedOriginalGuestInputFromGameThread(t,episode,t.mission,t.stage,
+            t.sceneEpoch,(int)t.rosterRevision,t.token,2,t.participants,
+            1000,0,0,0,0,true,false,System.nanoTime(),251));
+        AtomicBoolean denied=new AtomicBoolean();
+        Thread foreign=new Thread(()->{
+            try{denied.set(!nextScopedInput(guest,t,episode,2,1000,true));}
+            catch(Exception error){denied.set(false);}
+        });
+        foreign.start();foreign.join();ok(denied.get());
+        synchronized(guard){ok(floor.getInt(client)==0);floor.setInt(client,1);}
+        try{
+            for(int i=0;i<2;i++){
+                ok(!nextScopedInput(guest,t,episode,2,1000,true));
+                ok(seq.getInt(guest)==0&&ticket.get(guest)==null);
+                synchronized(guard){ok(floor.getInt(client)==1);}
+            }
+        }finally{synchronized(guard){floor.setInt(client,0);}}
+        ok(guest.storyStatus().committed&&t.same(guest.storyStatus().ticket));
+    }
     private static boolean allStory(RoomSession[] guests,RoomStoryWire.Ticket t){
         for(RoomSession g:guests){
             RoomStoryWire.Ticket current=g.storyStatus().ticket;
@@ -593,6 +633,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(host.attestOriginalRunningSceneFromGameThread(10,0,1,0,0,0,0,0)==1);
             ok(attest(guest,20,2,t)==2);
             until(()->allCommitted(host,new RoomSession[]{guest}));
+            rejectGuestPadProducer(guest,t,20);
             CountDownLatch writerHeld=new CountDownLatch(1),releaseWriter=new CountDownLatch(1);
             AtomicBoolean inputDropped=new AtomicBoolean(),cameraDropped=new AtomicBoolean();
             AtomicBoolean holdFailed=new AtomicBoolean();
@@ -607,10 +648,13 @@ public final class RoomFourHumanOriginalStageTlsTest {
                     cameraDropped.set(true);
             });
             try{
-                ok(scopedInput(guest,t,20,2,1,0,0,0,false,false));
+                ok(nextScopedInput(guest,t,20,2,0,false));
                 ok(writerHeld.await(2,TimeUnit.SECONDS));
+                java.lang.reflect.Field accepted=RoomSession.class.getDeclaredField("localPadTransportSequence");
+                accepted.setAccessible(true);ok(accepted.getInt(guest)==1);
                 guest.observeOriginalStageIdentityFromGameThread(20,0,1);
-                ok(scopedInput(guest,t,20,2,2,1000,0,0,true,false));
+                ok(nextScopedInput(guest,t,20,2,1000,true));
+                ok(accepted.getInt(guest)==2);
                 ok(guest.observeOriginalEyeFromGameThread(10,20,30,40,50,60,0,20,0,1));
                 ok(!inputDropped.get()&&!cameraDropped.get());
                 ok(guest.observeOriginalStageIdentityFromGameThread(21,0,1));
@@ -619,8 +663,9 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 ok(inputDropped.get()&&cameraDropped.get()&&!holdFailed.get());
                 ok(guest.storyStatus().committed&&t.same(guest.storyStatus().ticket)&&
                     !guest.storyStatus().guestLocalSourceConfirmed);
-                ok(!scopedInput(guest,t,20,2,3,0,0,0,false,false));
-                ok(!scopedInput(guest,t,21,2,3,0,0,0,false,false));
+                ok(!nextScopedInput(guest,t,20,2,0,false));
+                ok(!nextScopedInput(guest,t,21,2,0,false));
+                ok(accepted.getInt(guest)==2);
                 ok(host.storyStatus().committed&&t.same(host.storyStatus().ticket)&&
                     host.snapshot().roster.players.size()==2);
             }finally{
@@ -639,7 +684,8 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(host.attestOriginalRunningSceneFromGameThread(11,1,2,0,0,0,0,0)==1);
             ok(attest(guest,22,2,next)==2);
             until(()->allCommitted(host,new RoomSession[]{guest}));
-            ok(scopedInput(guest,next,22,2,1,0,0,0,false,false));
+            ok(!nextScopedInput(guest,t,20,2,1000,true));
+            ok(nextScopedInput(guest,next,22,2,0,false));
             until(()->{
                 java.util.List<RoomTls.Server.TrustedInput> drained=
                     host.drainOriginalHostInputsFromGameThread(next);
@@ -649,6 +695,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 return false;
             });
         }
+        System.out.println("GUEST_PAD_PRODUCER_ACCEPTED_SEQUENCE_TLS_PASS invalid scope, foreign thread and client-floor rejections preserve first sequence; accepted queued controls and new ticket sequence 1; synthetic only");
         System.out.println("GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS two queued channels removed without unload, same room COMMIT retained, later ticket resumes; synthetic only");
     }
     // Occupy the existing single READY worker only AFTER its first real
