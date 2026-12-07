@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryGuestCommittedDisplayLoop": {
+    "date": "2026-12-08",
+    "base": "19cb7e8047b1a92e460bafda00de3213e2914131",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47942648617,
+      "storyJob": 147059852285,
+      "udp": 47942648519,
+      "marker": "ORIGINAL_COMMITTED_OBJECTIVE_PUBLICATION_PASS",
+      "disposition": "Existing cloud job log verified; no manual rerun."
+    },
+    "change": "Add GuestCommittedDisplayLoop owning staged presentation and unified committed consumer. Single owner-thread RefreshAndPoll uses existing prepare and poll guards and final measured clock. Missing independently selected objective snapshot, failed refresh or loss of COMMIT clears both caches; next successful call replaces all even if hidden application skipped. Valid empty objectives distinct from unavailable. Exact committed ticket, original source age and scope guards unchanged; no objective freshness/sequence inference, engine/HUD or transport wiring.",
+    "test": "ORIGINAL_GUEST_COMMITTED_DISPLAY_LOOP_PASS expected: 2–4 participants each perspective, quorum and commit, ordinary objective-only patch, missing selection while world remains fresh, full restoration, normal source lull and three-frame recovery, next-stage commit with valid empty objective/NPC layout, retained detached rows. Not executed locally; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening."
+    },
+    "next": "Verify CI and literal marker from existing logs. Continue independent ordinary valid-input work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedObjectivePublication": {
     "date": "2026-12-08",
     "base": "29b089efba24dc460aab24308a636d713a3c8a0d",
