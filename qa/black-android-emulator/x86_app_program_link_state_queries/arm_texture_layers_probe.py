@@ -279,7 +279,7 @@ def self_test():
     assert source_map["nativeFields"]==list(NATIVE) and source_map["expectedNativeValues"]==EXPECTED
     assert source_map["expectedColors"]==colors and source_map["hashes"]==[fnv(img) for img in images]
     assert source_map["queryFields"]==QUERY_FIELDS and source_map["readAttachmentSequence"]==[0,1,0,1]
-    assert source_map["queryNames"]==["tint","missingUniform","position","missingAttribute","firstColor","missingColor"]
+    assert source_map["queryNames"]==["tint","missingUniform","position","missingAttribute","firstColor","missingColor"]*2
     assert source_map["querySites"]==[QUERY_CONTEXT_SITE,QUERY_ERROR_SITE,UNIFORM_CONTROL_SITE,ATTRIBUTE_CONTROL_SITE,FRAGMENT_RANGE_SITE]
     observed=accepted=fragment_exact=0
     for locations in product(range(1,5),repeat=6):
