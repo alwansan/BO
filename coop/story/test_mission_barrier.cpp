@@ -1,5 +1,6 @@
 #include "mission_barrier.hpp"
 #include "host_committed_control.hpp"
+#include "guest_committed_pad.hpp"
 #include "host_committed_objective.hpp"
 #include "guest_team_progress_view.hpp"
 #include "guest_team_battle_view.hpp"
@@ -1743,7 +1744,146 @@ static void OrdinaryGuestAbsoluteDisplayInstallation(){
     std::cout<<"ORIGINAL_GUEST_ABSOLUTE_DISPLAY_INSTALLATION_PASS skipped battle and objective hints, local recreation, hidden versus empty, stage replacement; staged only\n";
 }
 
+// Staggered ordinary guest COMMIT delivery and freshly captured controls
+// flow into the existing scoped host inbox. JNI rows are fixture values;
+// neither actual transport nor an original engine actor is exercised.
+static void OrdinaryCommittedGuestPadRounds(){
+    using namespace blackcoop;
+    using namespace bo_bridge;
+    using Clock=std::chrono::steady_clock;
+    using namespace std::chrono;
+    for(uint8_t count=2;count<=4;++count){
+        HostMissionBarrier host;
+        std::array<GuestMissionBarrier,3> guests{};
+        std::array<GuestCommittedPadReader,3> readers{};
+        std::array<OriginalLocalPadTap,3> taps{};
+        std::array<OriginalGuestLaunchMatchKey,3> keys{};
+        std::array<OriginalLocalPadFrame,3> samples{};
+        std::array<uint32_t,3> sequence{};
+        OriginalHostHumanInbox inbox;
+        HostCommittedControlConsumer hostControls;
+        HostControlTransitionFrame frame{};
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        MissionTicket ticket{102,99,0,1,913,mask},committed{};
+        uint64_t now=3000,generation=1;
+        uint32_t episode=210;
+        for(uint8_t i=0;i<count-1;++i){
+            auto& key=keys[i];
+            key.originalEpisode=200+i;key.sceneEpoch=913;key.rosterRevision=17;
+            key.tokenLo=99;key.stage=1;key.selfSlot=i+2;key.participants=mask;
+            auto& pad=samples[i];pad.connected=true;
+            pad.lx=int16_t(9000+1000*i);pad.ly=int16_t(-10000-1000*i);
+            pad.rx=int16_t(1200+100*i);pad.ry=int16_t(-1300-100*i);
+            pad.a=i%2?255:0;pad.rightTrigger=i%2?0:255;
+        }
+        auto clock=[&]{return Clock::time_point{milliseconds(now)};};
+        auto read=[&](uint8_t i){
+            return readers[i].Read(guests[i],ticket,taps[i],true,keys[i],
+                uint32_t(500+i),now);
+        };
+        auto captureAll=[&]{
+            for(uint8_t i=0;i<count-1;++i)taps[i].Capture(samples[i],now);
+        };
+        auto publish=[&](uint8_t expected){
+            std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> rows{};
+            const int32_t prefix[]={int32_t(episode),int32_t(ticket.mission),
+                int32_t(ticket.stage),17,0,int32_t(ticket.nonce),mask,
+                102,22,33,44,int32_t(ticket.scene_epoch),0};
+            size_t at=0;for(auto value:prefix)rows[at++]=value;
+            int32_t n=0;uint8_t actual=0;
+            for(uint8_t i=0;i<count-1;++i){
+                const auto report=read(i);
+                if(!report)continue;
+                actual|=uint8_t(1u<<(i+1));
+                assert(report->connected&&report->ageMs<=250);
+                const auto cmd=QuantizeOriginalGuestPad(true,report->lx,report->ly,
+                    report->a,report->rightTrigger);
+                const int32_t row[]={i+2,int32_t(++sequence[i]),cmd.moveX,cmd.moveY,
+                    int32_t(1000*(i+2)),(cmd.fire?1:0)|(cmd.jump?2:0),
+                    report->rx,report->ry,250-int32_t(report->ageMs)};
+                for(auto value:row)rows[at++]=value;
+                ++n;
+            }
+            assert(actual==expected);rows[12]=n;
+            const auto atHost=clock();
+            assert(inbox.IngestScoped(rows.data(),at,atHost,atHost,[&]{return atHost;})
+                ==unsigned(n));
+            assert(hostControls.Poll(host,ticket,inbox,generation,clock(),frame));
+            assert(frame.available&&frame.current.freshMask==expected);
+            for(uint8_t i=0;i<count-1;++i){
+                const auto& row=frame.current.remote[i];
+                if(!(expected&(1u<<(i+1)))){assert(!row.sequence);continue;}
+                const auto& pad=samples[i];
+                const auto cmd=QuantizeOriginalGuestPad(true,pad.lx,pad.ly,pad.a,pad.rightTrigger);
+                assert(row.peer==i+2&&row.sequence==sequence[i]&&
+                    row.x==cmd.moveX&&row.y==cmd.moveY&&row.lookX==pad.rx&&
+                    row.lookY==pad.ry&&row.flags==((cmd.fire?1:0)|(cmd.jump?2:0)));
+            }
+        };
+        auto ready=[&]{
+            assert(host.Ready(ticket,1,ticket.scene_epoch,true));
+            for(uint8_t i=0;i<count-1;++i){
+                assert(guests[i].MarkActuallyLoaded(ticket.mission,ticket.stage,ticket.scene_epoch));
+                assert(host.Ready(ticket,i+2,ticket.scene_epoch,true));
+            }
+            assert(host.Commit(committed)&&committed==ticket);
+        };
+        assert(host.Prepare(ticket,true));
+        for(uint8_t i=0;i<count-1;++i)
+            assert(guests[i].AcceptPrepare(ticket,i+2,true));
+        captureAll();
+        for(uint8_t i=0;i<count-1;++i)assert(!read(i));
+        ready();
+        // Host has committed, but the guests receive COMMIT independently.
+        publish(0);
+        uint8_t active=0;
+        for(uint8_t i=0;i<count-1;++i){
+            assert(guests[i].AcceptCommit(committed,true));
+            assert(!read(i)); // held pre-COMMIT capture is not reused
+            now+=10;captureAll();active|=uint8_t(1u<<(i+1));
+            publish(active);
+        }
+        assert(active==uint8_t(mask&~1u));
+        const auto retained=frame;
+        // All committed guests can independently release/resume. A fresh
+        // connected neutral report is distinct from an absent report.
+        now+=10;samples[0]={};samples[0].connected=true;captureAll();
+        publish(active);assert(!frame.current.remote[0].flags&&!frame.current.remote[0].x);
+        for(uint8_t i=1;i<count-1;++i)assert(frame.current.remote[i].x!=0);
+        const auto previous=ticket;
+        const MissionTicket next{102,100,0,2,914,mask};
+        assert(host.PrepareNext(previous,next,true,true));
+        for(uint8_t i=0;i<count-1;++i)
+            assert(guests[i].AcceptNextPrepare(previous,next,true));
+        assert(hostControls.Poll(host,ticket,inbox,generation,clock(),frame)&&!frame.available);
+        ticket=next;++episode;++generation;sequence={};
+        for(uint8_t i=0;i<count-1;++i){
+            ++keys[i].originalEpisode;++keys[i].sceneEpoch;
+            ++keys[i].tokenLo;++keys[i].stage;
+        }
+        // Deliberately skip loading reads; a new stage with fresh COMMIT
+        // still needs a new original capture after qualification.
+        now+=10;captureAll();ready();
+        for(uint8_t i=0;i<count-1;++i){
+            assert(guests[i].AcceptCommit(committed,true));assert(!read(i));
+        }
+        now+=10;samples[0].lx=-16000;samples[0].a=255;
+        captureAll();publish(active);
+        assert(frame.replaceAll&&frame.current.epoch==914&&
+            frame.current.remote[0].sequence==1&&frame.current.remote[0].flags==2);
+        // Preserve the original local 250ms capture budget exactly.
+        now+=250;
+        for(uint8_t i=0;i<count-1;++i){
+            const auto report=read(i);assert(report&&report->ageMs==250);
+        }
+        ++now;for(uint8_t i=0;i<count-1;++i)assert(!read(i));
+        assert(retained.current.epoch==913&&retained.current.remote[0].flags==1);
+    }
+    std::cout<<"ORIGINAL_COMMITTED_GUEST_PAD_ROUNDS_PASS staggered COMMIT, fresh post-qualification captures, independent releases, next-stage input and original capture age; staged only\n";
+}
+
 int main(){
+    OrdinaryCommittedGuestPadRounds();
     OrdinaryGuestAbsoluteDisplayInstallation();
     OrdinaryGuestCommittedDisplayLoop();
     OrdinaryCommittedObjectivePublication();
