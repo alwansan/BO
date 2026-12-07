@@ -356,7 +356,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('OriginalUnitPublications().Generation()==observed.before.prop.generation',post_frame)
             self.assertIn('OriginalObservedBoundaryFaults(observed.source.boundaries,ObserveOriginalBoundarySnapshot())',post_frame)
             self.assertIn('const auto boundaries=ObserveOriginalBoundarySnapshot();',post_frame)
-            self.assertEqual(post_frame.count('OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot())'),2)
+            boundary_guard='OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot())'
+            prop_before=post_frame.split('inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(',1)[1].split('inline void ObserveOriginalPropDamageAfter(',1)[0]
+            self.assertEqual(prop_before.count(boundary_guard),2)
+            self.assertEqual(post_frame.count(boundary_guard),3)
             contract=(root/'src/coop/room_original_post_frame_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('OriginalObservedBoundaryFaults(captured.boundaries,current.boundaries)',contract)
             self.assertIn('coopOriginalHostObjectScopeCurrent(int[] scope, int sequence)',java)
@@ -371,7 +374,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                             part_probe.index('if(!OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks()))return;'))
             self.assertLess(part_probe.index('if(!OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks()))return;'),
                             part_probe.index('SampleOriginalPropPartOnFrameThread('))
-            self.assertIn('return OriginalGuestPartLocalScopeCurrent(world,key,SDL_GetTicks());',post_frame)
+            self.assertIn('return OriginalGuestPartLocalScopeCurrent(world,expected,SDL_GetTicks())&&',post_frame)
             self.assertIn('OriginalGuestLaunchMatchKey guestMatch{};',post_frame)
             self.assertIn('return {world,key,before,source,ticket,guestMatch};',post_frame)
             self.assertIn('LocalGuestPartReceipts().Record(match,observed.source,current,observed.key,',post_frame)
@@ -394,6 +397,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             native_part=post_frame.split('struct NativePartIO {',1)[1].split('OriginalAuthorizedPartAdapter adapter(native,authority);',1)[0]
             self.assertIn('OriginalGuestLaunchMatchKey expected;',native_part)
             self.assertIn('!OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot());',native_part)
+            self.assertEqual(native_part.count(boundary_guard),1)
+            local_current=native_part.split('bool LocalCurrent()const noexcept{',1)[1].split('\n  }',1)[0]
+            self.assertIn('return OriginalGuestPartLocalScopeCurrent(world,expected,SDL_GetTicks())&&',local_current)
+            self.assertIn('!'+boundary_guard+';',local_current)
+            self.assertIn('if(!SameOriginalGuestCanonicalScope(expected,match)||!LocalCurrent())return false;',native_part)
             self.assertIn('SameOriginalGuestCanonicalScope(expected,key)&&LocalCurrent();',native_part)
             self.assertIn('NativePartIO native{ctx,world,match,ObserveOriginalBoundarySnapshot()};',native_part)
             self.assertLess(native_part.index('TryWithGeneration(before.prop.generation,'),
