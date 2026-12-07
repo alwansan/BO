@@ -1,3 +1,13 @@
+## Chat Work69 — جولات تحكم اعتيادية مستقلة على ثلاثة منافذ، 2026-12-07
+
+توجيه علي: اتخاذ قرارات التطوير والاختبار الاعتياديين ذاتياً ضمن co-op، دون انتظار موافقة روتينية. تجاوز إعادة تشغيل اختبار القائمة المتعارضة عبر الشبكة، دون تعديل ضوابط التحقق، واختر خطوات وظيفية مستقلة بمدخلات صالحة.
+
+على `ba3c9cf932d145445626b212a619ac25e372f60a` CI 3/5: UDP47888896995 وAndroid source47888896998 وAndroid TLS47888896857 ناجحة. TLS47888897020/job146873400304 أكد GUEST_SAME_REVISION_ROSTER_IDENTITY_PASS ثم AssertionError في RoomWorldSnapshotTlsTest.guestReceiveBeforeLifecycle:202. preflight47888896852/job146873399012 انتهى OBJECTIVE_TLS_CHECK_FAIL. لا ادعاء GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS، لا إعادة تشغيل الاختبار المتعارض ولا تخفيف الحراس.
+
+خطوة مستقلة: أضيف اختبار positive-control في coop/bridge/test_host_human_input_gate.cpp يستعمل ملفات الإنتاج native نفسها: OriginalLocalPadTap، OriginalGuestScopedPadReportGate، QuantizeOriginalGuestPad، IngestScoped وOriginalHostPadPortBridge. ثلاثة ضيوف بقيم صحيحة، تحكم حركة ونظر منفصل، تحرير trigger/A بالتتابع مع استمرار الآخرين، ثم استئناف الحركة، ومنفذ المضيف 0 دون تغيير. هذه إضافة اختبار لا تغيير مصدر الإنتاج أو الضوابط. اختيار المسار يشغل story/bridge المعزولين وفق filters الحالية، لا تشغيل يدوي أو إعادة اختبار TLS المتعارض. العلامة المتوقعة ORIGINAL_SCOPED_PAD_ORDINARY_ROUNDS_PASS؛ لم يُشغّل محلياً، CI ينتظر. اصطناعي دون actor أو engine أو شبكة. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم تابع خطوة وظيفية اعتيادية.
+
+---
+
 ## Chat Work69 — ثبات هوية وترتيب اللاعبين ضمن رقم العضوية، 2026-12-07
 
 على `4f7410756c6445706b8f0a74469e0887f789aa97` CI 5/5: UDP47886666625 وTLS47886666469/job146865468302 وAndroid source47886666603 وAndroid TLS47886666707 وpreflight47886666661. السجل أكد GUEST_CANONICAL_RECEIPT_BEFORE_LIFECYCLE_TLS_PASS؛ لا إعادة يدوية.

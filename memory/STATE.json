@@ -1,4 +1,30 @@
 {
+  "work69ChatOrdinaryScopedPadRounds": {
+    "date": "2026-12-07",
+    "base": "ba3c9cf932d145445626b212a619ac25e372f60a",
+    "validation": {
+      "success": 3,
+      "total": 5,
+      "udp": 47888896995,
+      "androidSource": 47888896998,
+      "androidTls": 47888896857,
+      "tlsFailure": 47888897020,
+      "tlsJob": 146873400304,
+      "preflightFailure": 47888896852,
+      "preflightJob": 146873399012,
+      "markers": [
+        "GUEST_SAME_REVISION_ROSTER_IDENTITY_PASS"
+      ],
+      "unverified": [
+        "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS"
+      ]
+    },
+    "ownerDirection": "Ali delegated ordinary co-op development/test decisions; skip rerunning contradictory roster network test without changing guards; choose independent ordinary valid-input gameplay step.",
+    "change": "Add ordinary valid-input integration fixture to existing bridge/story C++ suite using actual native OriginalLocalPadTap, OriginalGuestScopedPadReportGate, QuantizeOriginalGuestPad, OriginalHostHumanInbox::IngestScoped, OriginalHostPadPortBridge. Independent three peers, full motion/aim, staggered fire/jump releases, resumed motion and untouched host port 0. No production source or guard change, no network, no private path or Android emulator lab. Existing path filters select bridge/story CI without rerunning lobby/preflight network suite.",
+    "test": "ORIGINAL_SCOPED_PAD_ORDINARY_ROUNDS_PASS expected, synthetic native values only. New CI pending; no local execution.",
+    "next": "Verify new story/bridge CI and marker. Keep previous network/preflight failure recorded; no rerun of contradictory roster network case. Continue ordinary valid-input functional step.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatSameRevisionRosterIdentity": {
     "date": "2026-12-07",
     "base": "4f7410756c6445706b8f0a74469e0887f789aa97",

@@ -1,6 +1,10 @@
 // Synthetic-only host ingress checks. Not BLACK engine or TLS integration.
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 #include "host_human_input_gate.hpp"
+#include "../room_network/room_original_local_pad_tap.hpp"
+#include "../room_network/room_original_host_pad_port_bridge.hpp"
+#include <array>
+#include <chrono>
 #include <cassert>
 #include <cstdint>
 #include <iostream>
@@ -20,7 +24,110 @@ static HumanInput Frame(uint64_t session,uint32_t scene,uint32_t revision,
     return f;
 }
 
+// Ordinary positive-control integration across the production native
+// contracts. No sockets, engine actors, physical gamepad or private assets.
+// Local captures are independently qualified, then encoded as the same
+// scoped value rows that the original host JNI inbox consumes.
+static void OrdinaryScopedPadRounds(){
+    using namespace blackcoop;
+    using Clock=std::chrono::steady_clock;
+    struct Pad {
+        bool connected=false;uint16_t buttons=0;
+        int16_t lx=0,ly=0,rx=0,ry=0;
+        uint8_t analog[8]{};
+    };
+    std::array<OriginalLocalPadTap,3> taps{};
+    std::array<OriginalGuestScopedPadReportGate,3> gates{};
+    std::array<OriginalGuestLaunchMatchKey,3> keys{};
+    for(std::size_t i=0;i<3;++i){
+        auto& k=keys[i];
+        k.originalEpisode=uint32_t(80+i);k.sceneEpoch=21;k.rosterRevision=9;
+        k.tokenHi=1;k.tokenLo=42;k.level=0;k.stage=1;
+        k.selfSlot=uint8_t(2+i);k.participants=15;
+        assert(!gates[i].Observe(taps[i],true,k,uint32_t(500+i),1000).connected);
+    }
+    OriginalHostHumanInbox inbox;
+    std::array<int32_t,3> seq{};
+    std::array<OriginalLocalPadFrame,3> samples{};
+    for(auto& sample:samples)sample.connected=true;
+    samples[0].lx=32767;samples[0].ly=-32768;samples[0].rx=1234;
+    samples[0].ry=-2345;samples[0].rightTrigger=255;
+    samples[1].lx=-32768;samples[1].ly=32767;samples[1].rx=-3456;
+    samples[1].ry=4567;samples[1].a=255;
+    samples[2].lx=4097;samples[2].ly=-4097;samples[2].rx=5678;
+    samples[2].ry=-6789;samples[2].a=255;samples[2].rightTrigger=255;
+    auto publish=[&](uint8_t mask,uint64_t atMs){
+        std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> frame{};
+        // Host episode is independent from each guest's local episode.
+        const int32_t scope[]={71,0,1,9,1,42,15,11,22,33,44,21,0};
+        for(std::size_t i=0;i<13;++i)frame[i]=scope[i];
+        std::size_t at=13;
+        int32_t count=0;
+        for(std::size_t i=0;i<3;++i){
+            if(!(mask&(1u<<i)))continue;
+            taps[i].Capture(samples[i],atMs);
+            const auto report=gates[i].Observe(taps[i],true,keys[i],
+                uint32_t(500+i),atMs+1);
+            assert(report.connected&&report.ageMs==1&&report.rx==samples[i].rx&&
+                report.ry==samples[i].ry);
+            const auto cmd=QuantizeOriginalGuestPad(report.connected,report.lx,
+                report.ly,report.a,report.rightTrigger);
+            const int32_t row[]={int32_t(i+2),++seq[i],cmd.moveX,cmd.moveY,
+                int32_t(1000*(i+1)),(cmd.fire?1:0)|(cmd.jump?2:0),
+                report.rx,report.ry,250-int32_t(report.ageMs)};
+            for(auto value:row)frame[at++]=value;
+            ++count;
+        }
+        frame[12]=count;
+        const auto now=Clock::now();
+        assert(inbox.IngestScoped(frame.data(),at,now,now,[now]{return now;})
+            ==static_cast<unsigned>(count));
+    };
+    auto check=[&]{
+        Pad local{};local.connected=true;local.buttons=0x1234;
+        local.lx=-321;local.analog[7]=199;
+        assert(OriginalHostPadPortBridge::Route(local,inbox,21,0,true,true)
+            ==OriginalHostPadRoute::Unowned);
+        assert(local.connected&&local.buttons==0x1234&&local.lx==-321&&local.analog[7]==199);
+        for(std::size_t i=0;i<3;++i){
+            Pad pad{};pad.buttons=0xFFFF;pad.analog[7]=255;
+            assert(OriginalHostPadPortBridge::Route(pad,inbox,21,int(i+1),true,true)
+                ==OriginalHostPadRoute::Applied);
+            const auto expected=QuantizeOriginalGuestPad(true,samples[i].lx,
+                samples[i].ly,samples[i].a,samples[i].rightTrigger);
+            assert(pad.connected&&pad.buttons==0&&
+                pad.lx==ExpandOriginalPadAxis(expected.moveX)&&
+                pad.ly==ExpandOriginalPadAxis(expected.moveY)&&
+                pad.rx==samples[i].rx&&pad.ry==samples[i].ry&&
+                pad.analog[0]==(expected.jump?255:0)&&
+                pad.analog[7]==(expected.fire?255:0));
+            TrustedHumanCommand cmd{};
+            assert(inbox.Fresh(uint8_t(i+2),cmd)&&cmd.sequence==uint32_t(seq[i])&&
+                cmd.yaw==int32_t(1000*(i+1)));
+        }
+    };
+    publish(7,1010);check();
+    // Ordinary asynchronous P2 release, with P3/P4 still pressing their
+    // own buttons. Subsequent rounds release P3 and P4 independently.
+    samples[0]={};samples[0].connected=true;
+    publish(1,1020);check();
+    samples[1]={};samples[1].connected=true;
+    publish(2,1030);check();
+    samples[2]={};samples[2].connected=true;
+    publish(4,1040);check();
+    // All three can immediately resume distinct movement/aim on the same
+    // valid scope without carrying any previous trigger state.
+    for(std::size_t i=0;i<3;++i){
+        samples[i].lx=int16_t(-7000-1000*int(i));
+        samples[i].ly=int16_t(8000+1000*int(i));
+        samples[i].rx=int16_t(500+int(i));samples[i].ry=int16_t(-600-int(i));
+    }
+    publish(7,1050);check();
+    std::cout<<"ORIGINAL_SCOPED_PAD_ORDINARY_ROUNDS_PASS three independent captures, scoped JNI rows, port routes, staggered releases and resumed motion; synthetic only\n";
+}
+
 int main(){
+    OrdinaryScopedPadRounds();
     HostHumanInputGate gate;
     const HumanWorldScope first{19,8,21},next{19,8,22},otherScene{19,9,23};
     assert(!gate.Bind({0,8,1})&&!gate.Bind({19,0,1})&&!gate.Bind({19,8,0}));
