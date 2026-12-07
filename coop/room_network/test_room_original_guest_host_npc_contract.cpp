@@ -176,6 +176,40 @@ int main(){
   assert(scoped.MatchesSourceScope(key)&&scoped.Fresh(5008)&&!scoped.Fresh(5009));
   scoped.InvalidateValues();scoped.Clear();assert(scoped.Tick()==0);
  }
+ // Same-ticket native clock order must survive all unavailable reads.
+ for(unsigned cause=0;cause<4;++cause){
+  using namespace blackcoop;
+  OriginalGuestHostNpcInbox scoped;
+  OriginalGuestLaunchMatchKey key{1,7,1,0,9,0,1,2,3};
+  int32_t frame[]={7,1,1,15,0,0,0,800,1};
+  assert(scoped.IngestScoped(key,frame,9,6000,50));
+  if(cause==0)scoped.InvalidateValues();
+  else if(cause==1)assert(!scoped.IngestScoped(key,nullptr,0,6010));
+  else if(cause==2)assert(!scoped.IngestScoped(key,frame,9,5999));
+  else{
+   ++frame[7];assert(!scoped.IngestScoped(key,frame,9,6010));--frame[7];
+  }
+  assert(!scoped.Fresh(6000)&&!scoped.MatchesSourceScope(key)&&scoped.Tick()==1);
+  ++frame[1];
+  assert(!scoped.IngestScoped(key,frame,9,5998,350));
+  assert(!scoped.IngestScoped(key,frame,9,5999,350));
+  assert(!scoped.Read(15,6000,v)&&scoped.Tick()==1);
+  --frame[1];assert(!scoped.IngestScoped(key,frame,9,6000,350));
+  ++frame[1];
+  assert(scoped.IngestScoped(key,frame,9,6000,5));
+  assert(scoped.Tick()==2&&scoped.Read(15,6005,v)&&!scoped.Fresh(6006));
+  scoped.InvalidateValues();
+  ++frame[1];assert(scoped.IngestScoped(key,frame,9,6010,5));
+  scoped.InvalidateValues();++frame[1];
+  assert(!scoped.IngestScoped(key,frame,9,6009));
+  auto replaced=key;++replaced.tokenLo;
+  const int32_t empty[]={7,1,0};
+  assert(scoped.IngestScoped(replaced,empty,3,5900,5));
+  assert(scoped.MatchesSourceScope(replaced)&&scoped.Fresh(5905)&&!scoped.Read(15,5905,v));
+  scoped.InvalidateValues();scoped.Clear();
+  frame[1]=1;assert(scoped.IngestScoped(key,frame,9,5800,5));
+ }
+ std::cout<<"GUEST_NPC_REVOKED_CLOCK_WATERMARK_PASS invalidation and rejected frames retain same-scope time/tick, boundary recovery and distinct scope reset; synthetic only\n";
  int32_t tombstone[]={0,0,0};
  assert(s.Ingest(tombstone,3,1450));assert(!s.Read(15,1450,v));
  std::cout<<"ORIGINAL_HOST_NPC_GUEST_INBOX_PASS: 32 host slots, strict ordered/health/death, fresh/no replay/cross-thread/abort, NO local NPC writes"<<std::endl;

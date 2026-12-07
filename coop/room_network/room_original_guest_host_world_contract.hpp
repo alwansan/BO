@@ -21,6 +21,9 @@ class OriginalGuestHostWorldInbox final {
     bool bound_=false;
     uint32_t scene_=0,tick_=0,self_=0;
     uint64_t lastAt_=0;
+    // Scoped acceptance time is a watermark, separate from availability.
+    // An unavailable read can hide values without forgetting clock order.
+    uint64_t scopedAcceptedAt_=0;
     uint32_t freshBudget_=static_cast<uint32_t>(kFreshMs);
     OriginalGuestLaunchMatchKey sourceScope_{};
     bool onOwner()const noexcept{
@@ -67,6 +70,7 @@ public:
         tick_=static_cast<uint32_t>(tick);
         lastAt_=nowMs;freshBudget_=static_cast<uint32_t>(kFreshMs);
         actors_=incoming;
+        scopedAcceptedAt_=0;
         sourceScope_={}; // raw test/transport input cannot prove a local scope
         return true;
     }
@@ -76,7 +80,7 @@ public:
         if(!onOwner())return false;
         // Parse the complete scoped JNI sample in detached storage. Only
         // an exact duplicate may retain live values. Preserve the previous
-        // signed scope/tick as a watermark on invalid evidence; a subsequent
+        // signed scope/tick/time as watermarks on invalid evidence; a subsequent
         // duplicate cannot make the revoked values available again.
         const auto reject=[&]()noexcept{lastAt_=0;return false;};
         if(remainingMs>kFreshMs||!ValidOriginalGuestCanonicalScope(scope)||!data||n<4||
@@ -88,13 +92,14 @@ public:
         // consume a tick. The later application barrier remains independent.
         if(candidate.PlayerMask(now)!=scope.participants)return reject();
         if(SameOriginalGuestCanonicalScope(scope,sourceScope_)){
-            if(candidate.tick_<tick_||now<lastAt_)return reject();
+            if(candidate.tick_<tick_||now<scopedAcceptedAt_)return reject();
             if(candidate.tick_==tick_){
                 if(candidate.actors_!=actors_)return reject();
                 return false; // exact duplicate never renews or revives values
             }
         }
         candidate.sourceScope_=scope;candidate.freshBudget_=remainingMs;
+        candidate.scopedAcceptedAt_=now;
         *this=candidate;return true;
     }
     bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{
@@ -109,13 +114,13 @@ public:
         out=actors_[id];return true;
     }
     // An unavailable JNI read is not evidence of a new signed ticket.
-    // Hide the values but retain exact scope and last accepted tick.
+    // Hide values but retain exact scope, last accepted tick and time.
     void InvalidateValues()noexcept{
         if(onOwner())lastAt_=0;
     }
     bool Clear()noexcept{
         if(!onOwner())return false;
-        actors_={};scene_=tick_=self_=0;lastAt_=0;
+        actors_={};scene_=tick_=self_=0;lastAt_=scopedAcceptedAt_=0;
         freshBudget_=static_cast<uint32_t>(kFreshMs);sourceScope_={};return true;
     }
     uint32_t Scene()const noexcept{return onOwner()?scene_:0;}

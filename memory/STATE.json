@@ -1,4 +1,26 @@
 {
+  "work69ChatGuestCanonicalRevokedClockWatermark": {
+    "date": "2026-12-07",
+    "base": "515fcc4e1c3e3186052cc534b9ff70fbf1eae564",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47766441370,
+      "preflightJob": 146452581308,
+      "parallel": 47766441305,
+      "androidSource": 47766441457,
+      "udp": 47766441291,
+      "markers": [
+        "ORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS",
+        "ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS",
+        "ORIGINAL_SCENE_PAD_INTENT_PASS"
+      ]
+    },
+    "change": "Preserve per-scope last accepted monotonic timestamp independently of availability in native scoped human and NPC inboxes. Invalid/unavailable reads hide values without resetting same-scope timestamp or tick, reject newer tick before accepted time, corrected tick may recover at/after boundary. Different valid scope, explicit Clear and raw fixture semantics unchanged; no 350ms/wire/READY/COMMIT or engine-writer changes. No measured phone clock fault.",
+    "test": "GUEST_HUMAN_REVOKED_CLOCK_WATERMARK_PASS and GUEST_NPC_REVOKED_CLOCK_WATERMARK_PASS expected; four causes, rollback, duplicate, corrected recovery and remaining age, different valid scope and explicit Clear. Not run locally.",
+    "next": "Verify ordinary CI and both markers, then independent gameplay gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestPadSignedScope": {
     "date": "2026-12-07",
     "base": "d7a09d1067e9159fdfe6e7d6ef301fe86baf848e",

@@ -17,6 +17,8 @@ class OriginalGuestHostNpcInbox final {
  std::array<OriginalNpcValue,32> npcs_{};
  uint32_t epoch_=0,tick_=0;
  uint64_t receivedAt_=0;
+ // Keep the last scoped acceptance time even when values are revoked.
+ uint64_t scopedAcceptedAt_=0;
  uint32_t freshBudget_=350u;
  OriginalGuestLaunchMatchKey sourceScope_{};
  std::thread::id sourceThread_{};
@@ -25,13 +27,15 @@ class OriginalGuestHostNpcInbox final {
   return !bound_||sourceThread_==std::this_thread::get_id();
  }
 public:
- // A temporarily unavailable read revokes values, not the signed tick.
+ // A temporarily unavailable read revokes values, not the signed tick
+ // or scoped clock watermark.
  void InvalidateValues()noexcept{
   if(owner())receivedAt_=0;
  }
  void Clear()noexcept{
   if(!owner())return;
-  npcs_={};epoch_=tick_=0;receivedAt_=0;freshBudget_=350u;sourceScope_={};
+  npcs_={};epoch_=tick_=0;receivedAt_=scopedAcceptedAt_=0;
+  freshBudget_=350u;sourceScope_={};
  }
  // [epoch,tick,count,(original host slot,xCm,yCm,zCm,hpCenti,dead)].
  // [0,0,0] immediately revokes an old trusted NPC world.
@@ -66,6 +70,7 @@ public:
   if(!bound_){sourceThread_=std::this_thread::get_id();bound_=true;}
   npcs_=next;epoch_=static_cast<uint32_t>(f[0]);
   tick_=static_cast<uint32_t>(f[1]);receivedAt_=now;freshBudget_=350u;
+  scopedAcceptedAt_=0;
   sourceScope_={}; // raw transport values are not local launch authority
   return true;
  }
@@ -74,20 +79,21 @@ public:
                    uint32_t remainingMs=350u)noexcept{
   if(!owner())return false;
   // A conflicting or invalid scoped poll revokes availability, not the
-  // previous signed scope/tick watermark. Raw Ingest remains unchanged.
+  // previous signed scope/tick/time watermarks. Raw Ingest remains unchanged.
   const auto reject=[&]()noexcept{receivedAt_=0;return false;};
   if(remainingMs>350u||!ValidOriginalGuestCanonicalScope(scope)||!f||n<3||
      f[0]<=0||static_cast<uint32_t>(f[0])!=scope.sceneEpoch)return reject();
   OriginalGuestHostNpcInbox candidate;
   if(!candidate.Ingest(f,n,now))return reject();
   if(SameOriginalGuestCanonicalScope(scope,sourceScope_)){
-   if(candidate.tick_<tick_||now<receivedAt_)return reject();
+   if(candidate.tick_<tick_||now<scopedAcceptedAt_)return reject();
    if(candidate.tick_==tick_){
     if(candidate.npcs_!=npcs_)return reject();
     return false; // exact duplicate never renews or revives values
    }
   }
   candidate.sourceScope_=scope;candidate.freshBudget_=remainingMs;
+  candidate.scopedAcceptedAt_=now;
   *this=candidate;return true;
  }
  bool MatchesSourceScope(const OriginalGuestLaunchMatchKey& scope)const noexcept{

@@ -171,5 +171,45 @@ int main(){
         scoped.InvalidateValues();
         assert(scoped.Clear()&&scoped.Tick()==0);
     }
+    // An unavailable JNI poll or a rejected frame must not erase the
+    // same-ticket native time watermark along with availability.
+    for(unsigned cause=0;cause<4;++cause){
+        OriginalGuestHostWorldInbox scoped;
+        int32_t frame[22];for(int i=0;i<22;++i)frame[i]=valid[i];
+        assert(scoped.IngestScoped(scope,frame,22,6000,50));
+        if(cause==0)scoped.InvalidateValues();
+        else if(cause==1)assert(!scoped.IngestScoped(scope,nullptr,0,6010));
+        else if(cause==2)assert(!scoped.IngestScoped(scope,frame,22,5999));
+        else {
+            ++frame[5];
+            assert(!scoped.IngestScoped(scope,frame,22,6010));
+            --frame[5];
+        }
+        assert(!scoped.Fresh(6000)&&!scoped.MatchesSourceScope(scope)&&scoped.Tick()==2);
+        ++frame[1];
+        assert(!scoped.IngestScoped(scope,frame,22,5998,350));
+        assert(!scoped.IngestScoped(scope,frame,22,5999,350));
+        assert(!scoped.ReadRemote(1,6000,remote)&&scoped.Tick()==2);
+        --frame[1];assert(!scoped.IngestScoped(scope,frame,22,6000,350));
+        ++frame[1];
+        // Rejected evidence did not consume the new tick or advance the
+        // accepted timestamp. Recover at the original time boundary.
+        assert(scoped.IngestScoped(scope,frame,22,6000,5));
+        assert(scoped.Tick()==3&&scoped.ReadRemote(1,6005,remote)&&!scoped.Fresh(6006));
+        scoped.InvalidateValues();
+        ++frame[1];
+        assert(scoped.IngestScoped(scope,frame,22,6010,5));
+        scoped.InvalidateValues();
+        ++frame[1];
+        assert(!scoped.IngestScoped(scope,frame,22,6009));
+        auto replaced=scope;++replaced.tokenLo;
+        frame[1]=1;
+        assert(scoped.IngestScoped(replaced,frame,22,5900,5));
+        assert(scoped.MatchesSourceScope(replaced)&&scoped.Fresh(5905));
+        scoped.InvalidateValues();
+        assert(scoped.Clear());
+        assert(scoped.IngestScoped(scope,valid,22,5800,5));
+    }
+    std::cout<<"GUEST_HUMAN_REVOKED_CLOCK_WATERMARK_PASS invalidation and rejected frames retain same-scope time/tick, boundary recovery and distinct scope reset; synthetic only\n";
     std::cout<<"GUEST_ORIGINAL_HOST_WORLD_INBOX_PASS: trusted host snapshot, 3 remote humans, TTL, epoch/identity, no original actor writes\n";
 }

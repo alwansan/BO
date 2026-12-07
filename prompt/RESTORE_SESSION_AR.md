@@ -1,3 +1,13 @@
+## Chat Work69 — حفظ الحد الزمني للقطات البشر وNPC بعد الإبطال، 2026-12-07
+
+على `515fcc4e1c3e3186052cc534b9ff70fbf1eae564` CI 4/4: preflight47766441370/job146452581308 أكد ORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS وORIGINAL_GUEST_PAD_FINAL_REPORT_PASS وORIGINAL_SCENE_PAD_INTENT_PASS؛ parallel47766441305 وAndroid source47766441457 وUDP47766441291 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في استقبال حالة اللعب: InvalidateValues أو reject يمحو lastAt_/receivedAt_، بينما IngestScoped يرفض رجوع الساعة بمقارنتهما؛ tick محفوظ لكن بعد الإبطال قد تقبل لقطة أحدث رقماً بوقت أقدم. نضيف scopedAcceptedAt_ منفصلاً لكل من البشر وNPC، يبقى مع scope/tick خلال الإبطال، ويحدث فقط عند قبول لقطة كاملة، فلا يستهلك رفض clock tick جديداً ولا يجدد عمر القيم. exact duplicate لا يعيد الإتاحة؛ recovery عند/بعد وقت القبول الأخير بنفس النطاق. نطاق مختلف صالح وClear الصريح وraw adapter تبقى مستقلة كما كانت، ليس حد وقت عالمي أو ضمان lifetime. لا تغيير 350ms أو wire/READY/COMMIT أو AI/health/actor/save، لا عطل هاتف مقاس.
+
+اختباران deterministic لأربع حالات إبطال: unavailable/malformed/rollback/conflicting duplicate، رفض newer tick قبل الوقت، نفس tick المرفوض يقبل بعد تصحيح الوقت، حدود5ms/duplicate/نطاق مختلف/clear بما فيه empty NPC pool. GUEST_HUMAN_REVOKED_CLOCK_WATERMARK_PASS وGUEST_NPC_REVOKED_CLOCK_WATERMARK_PASS متوقعتان؛ staging يثبت الحارس. لم يشغّل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — عزل تقرير تحكم الضيف بالتذكرة الموقعة، 2026-12-07
 
 على `d7a09d1067e9159fdfe6e7d6ef301fe86baf848e` CI 4/4: preflight47765242550/job146448788132 أكد ORIGINAL_LOCAL_NPC_DEFEAT_REFRESH_SOURCE_PASS وORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS وORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS؛ parallel47765242656 وAndroid source47765242762 وUDP47765242669 ناجحة. لا إعادة يدوية.
