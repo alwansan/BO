@@ -1407,7 +1407,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('memory.Read32(row + 4u), memory.Read32(row + 8u)',readback)
             self.assertIn('first[field * 4u + byte] !=',readback)
             self.assertIn('OriginalObjectivePayload::BindingIds):nullptr;',eye)
-            self.assertIn('OriginalObjectivePayload::StateRecords);',eye)
+            self.assertIn('OriginalObjectivePayload::StateRecords,&unstableState);',eye)
             self.assertIn('attestOriginalRunningSceneIdsFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('guestSlot,localIds,8);',staging)
             pre_ready=staging.split('int tokenHi,int tokenLo,int guestSlot,byte[] localObjectives,int bindingStride){',1)[1].split('/** Source-only evidence',1)[0]
