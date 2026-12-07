@@ -218,7 +218,7 @@ public final class RoomAppRooms {
   if(session!=null){
    if(session.observeOriginalStageIdentityFromGameThread(episode,level,stage))
     RoomDiagnostics.event("ORIGINAL_CORE_STREAM_STAGE_IDENTITY_CACHED_NOT_SCENE_READY");
-   if(session.prepareObservedHostStageFromGameThread())
+   if(session.prepareObservedHostStageFromGameThread(episode,level,stage))
     RoomDiagnostics.event("ORIGINAL_HOST_STAGE_TLS_PREPARE_QUEUED_NOT_SCENE_READY");
   }
  }

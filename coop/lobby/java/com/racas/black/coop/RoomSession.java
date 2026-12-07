@@ -277,8 +277,23 @@ public final class RoomSession implements AutoCloseable {
             }catch(IOException unavailable){return false;}
         }
     }
-    /** Native original core/stream match queues real TLS STORY_PREPARE only.
-     * Does NOT start guests, trigger scene READY, or touch original game RAM.
+    /** Production original callback must still describe the accepted
+     * source episode and stage. A rejected stale/conflicting observation
+     * must not issue PREPARE from a different cached stage, even when a
+     * new roster or explicit retry makes that cached stage eligible.
+     * A same-identity refresh is valid although observe returns false.
+     */
+    public boolean prepareObservedHostStageFromGameThread(int episode,int level,int stage){
+        synchronized(lock){
+            if(!validStoryThread()||lastSourceStage==null||
+               episode<=retiredOriginalSceneEpisode||
+               episode!=lastSourceStage.originalEpisode||
+               level!=lastSourceStage.level||stage!=lastSourceStage.stage)return false;
+            return prepareObservedHostStageFromGameThread();
+        }
+    }
+    /** Cached-source fixture adapter; production must pass the callback identity.
+     * Queues real TLS STORY_PREPARE only, not READY or an original loader call.
      */
     public boolean prepareObservedHostStageFromGameThread(){
         synchronized(lock){

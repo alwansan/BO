@@ -822,7 +822,16 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(Arrays.stream(host.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
             // Synthetic source-linked native callback only, not actual BLACK.
             ok(host.observeOriginalStageIdentityFromGameThread(90,2,0));
-            ok(host.prepareObservedHostStageFromGameThread());
+            ok(!host.observeOriginalStageIdentityFromGameThread(89,2,0));
+            ok(!host.prepareObservedHostStageFromGameThread(89,2,0));
+            ok(!host.observeOriginalStageIdentityFromGameThread(90,2,1));
+            ok(!host.prepareObservedHostStageFromGameThread(90,2,1));
+            ok(!host.observeOriginalStageIdentityFromGameThread(90,3,0));
+            ok(!host.prepareObservedHostStageFromGameThread(90,3,0));
+            ok(host.storyStatus().ticket==null&&host.storyStatus().readyMask==-1);
+            for(RoomSession g:guests)ok(g.storyStatus().ticket==null);
+            ok(!host.observeOriginalStageIdentityFromGameThread(90,2,0));
+            ok(host.prepareObservedHostStageFromGameThread(90,2,0));
             RoomStoryWire.Ticket ticket=host.storyStatus().ticket;
             ok(ticket!=null&&ticket.participants==15&&ticket.sceneEpoch==1);
             until(()->allStory(guests,ticket));
@@ -1238,10 +1247,15 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(fourth.bindStoryGameThread()); // its new native room generation
             // Same actual original host episode, but new authenticated
             // roster revision => a DIFFERENT TLS story scene epoch.
+            ok(!host.observeOriginalStageIdentityFromGameThread(89,2,0));
+            ok(!host.prepareObservedHostStageFromGameThread(89,2,0));
+            ok(!host.observeOriginalStageIdentityFromGameThread(90,2,1));
+            ok(!host.prepareObservedHostStageFromGameThread(90,2,1));
+            ok(host.storyStatus().ticket==null);
             ok(!host.observeOriginalStageIdentityFromGameThread(90,2,0));
-            ok(host.prepareObservedHostStageFromGameThread());
+            ok(host.prepareObservedHostStageFromGameThread(90,2,0));
             RoomStoryWire.Ticket next=host.storyStatus().ticket;
-            ok(next!=null&&next.sceneEpoch>ticket.sceneEpoch&&
+            ok(next!=null&&next.sceneEpoch==ticket.sceneEpoch+1&&
                !next.same(ticket)&&next.participants==15);
             until(()->allStory(guests,next));
             ok(Arrays.stream(host.otherHumanPresentationFromGameThread()).allMatch(n->n==0));
@@ -1329,13 +1343,19 @@ public final class RoomFourHumanOriginalStageTlsTest {
             ok(Arrays.stream(host.namedOtherHumanPresentationFromGameThread()).allMatch(n->n==0));
             ok(!host.publishOriginalHostNpcWorldFromGameThread(90,
                 java.util.Collections.emptyList()));
-            ok(host.prepareObservedHostStageFromGameThread());
+            ok(!host.observeOriginalStageIdentityFromGameThread(90,2,0));
+            ok(!host.prepareObservedHostStageFromGameThread(90,2,0));
+            ok(!host.observeOriginalStageIdentityFromGameThread(91,3,2));
+            ok(!host.prepareObservedHostStageFromGameThread(91,3,2));
+            ok(host.storyStatus().ticket==null);
+            ok(host.prepareObservedHostStageFromGameThread(91,3,1));
             RoomStoryWire.Ticket campaign=host.storyStatus().ticket;
-            ok(campaign!=null&&campaign.sceneEpoch>next.sceneEpoch&&
+            ok(campaign!=null&&campaign.sceneEpoch==next.sceneEpoch+1&&
                campaign.mission==3&&campaign.stage==1&&campaign.token!=next.token&&
                campaign.rosterRevision==next.rosterRevision&&campaign.participants==15&&
                Arrays.equals(campaign.session(),next.session()));
             until(()->allStory(guests,campaign));
+            System.out.println("HOST_STAGE_PREPARE_CALLBACK_IDENTITY_TLS_PASS stale/conflicting callbacks cannot offer cached stage; exact refresh, rejoin and next mission receive consecutive tickets on three guests; synthetic only");
             ok(!host.retireOriginalHostUnloadFromGameThread(90,2,0));
             ok(campaign.same(host.storyStatus().ticket));
             System.out.println("ORIGINAL_HOST_UNLOAD_RETIRES_STORY_TLS_PASS: old ticket aborted before next source, same four sockets, old episode cannot reoffer or cancel new PREPARE; synthetic source only");

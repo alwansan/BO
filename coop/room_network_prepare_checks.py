@@ -674,6 +674,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('hostHumanPoses.observeHostSourceFeet(',staging)
             self.assertIn('eye.playerSlot,eye.camera,eye.receivedAtNs,System.nanoTime())',staging)
             self.assertIn('prepareObservedHostStageFromGameThread()',staging)
+            self.assertIn('session.prepareObservedHostStageFromGameThread(episode,level,stage)',facade)
+            self.assertNotIn('session.prepareObservedHostStageFromGameThread()',facade)
+            callback_prepare=staging.split('boolean prepareObservedHostStageFromGameThread(int episode,int level,int stage){',1)[1].split('/**',1)[0]
+            self.assertIn('synchronized(lock){',callback_prepare)
+            self.assertIn('episode<=retiredOriginalSceneEpisode',callback_prepare)
+            self.assertIn('episode!=lastSourceStage.originalEpisode',callback_prepare)
+            self.assertIn('level!=lastSourceStage.level||stage!=lastSourceStage.stage)return false;',callback_prepare)
+            self.assertLess(callback_prepare.index('level!=lastSourceStage.level||stage!=lastSourceStage.stage)return false;'),
+                            callback_prepare.index('return prepareObservedHostStageFromGameThread();'))
             self.assertIn('guestPreparedStoryFromOriginalFrontend()',staging)
             self.assertIn('originalGuestFrontendThread',staging)
             self.assertIn('host.firstStageFrontendPlan():',staging)

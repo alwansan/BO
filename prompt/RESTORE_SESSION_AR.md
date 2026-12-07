@@ -1,3 +1,13 @@
+## Chat Work69 — PREPARE مرتبط بهوية رصد المرحلة الوارد، 2026-12-07
+
+على `ae22a944739619ebcd2c70d293f8ae16890cb2bb` CI 5/5: UDP47870737652 وTLS47870737466/job146809170584 وpreflight47870737392 وAndroid TLS47870737360 وAndroid source47870737665. السجل أكد GUEST_PAD_PRODUCER_ACCEPTED_SEQUENCE_TLS_PASS وGUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS. لا إعادة يدوية.
+
+فجوة انتقال مستقلة: RoomAppRooms.originalStageIdentityFromGameThread يستدعي prepareObservedHostStageFromGameThread بلا هوية حتى إذا رفض observe الحلقة القديمة أو level/stage المختلفين. قد يرسل PREPARE للمرحلة المخزنة عند roster جديد أو retry مؤهل. مسار production يمرر episode/level/stage إلى overload تحت RoomSession.lock، يشترط خيط المالك وهوية المصدر الحالية غير المتقاعدة قبل الدخول لمسار PREPARE الموجود. refresh مطابق يعيد false من observe لكنه يبقى مؤهلاً؛ لا تغيير cached fixture أو TTL 60s أو سياسة roster/retry أو wire/READY/COMMIT/loader/actor/AI/save. لا عطل هاتف مقاس.
+
+HOST_STAGE_PREPARE_CALLBACK_IDENTITY_TLS_PASS متوقعة في fixture أربعة بشر TLS: رفض callback قديم أو متعارض عند أول PREPARE وعند rejoin وعند مرحلة لاحقة، ثم exact refresh/هوية مقبولة ترسل تذاكر ذات epoch متتالٍ إلى ثلاثة ضيوف. اصطناعي فقط. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حجز تسلسل تحكم الضيف داخل الجلسة، 2026-12-07
 
 على `7a304630969fb24c1e31b5b5c20075377d1279b3` CI 5/5: UDP47868905558 وTLS47868905540/job146802647598 وpreflight47868905641 وAndroid TLS47868905784 وAndroid source47868905620. السجل أكد ORIGINAL_READY_ADMISSION_SOURCE_CLOCK_TLS_PASS وORIGINAL_GUEST_READY_EXACT_ADMISSION_TLS_PASS وORIGINAL_HOST_READY_EXACT_ADMISSION_TLS_PASS؛ لا إعادة يدوية.

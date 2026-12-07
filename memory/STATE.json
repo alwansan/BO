@@ -1,4 +1,26 @@
 {
+  "work69ChatHostStagePrepareCallbackIdentity": {
+    "date": "2026-12-07",
+    "base": "ae22a944739619ebcd2c70d293f8ae16890cb2bb",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "realTls": 47870737466,
+      "realTlsJob": 146809170584,
+      "androidTls": 47870737360,
+      "preflight": 47870737392,
+      "udp": 47870737652,
+      "androidSource": 47870737665,
+      "markers": [
+        "GUEST_PAD_PRODUCER_ACCEPTED_SEQUENCE_TLS_PASS",
+        "GUEST_NEW_EPISODE_PENDING_MOTION_DISCARDED_TLS_PASS"
+      ]
+    },
+    "change": "Independent host transition: production originalStageIdentity callback forwards its exact episode, level, stage to scoped prepareObservedHostStageFromGameThread. Under RoomSession lock require owner, non-retired matching current cached identity before existing PREPARE path; a rejected old/conflicting observation cannot spend cached-stage offer/retry. Same-identity refresh remains eligible. Cached fixture overload, original 60s prepare TTL, explicit retry and roster rules, wire/READY/COMMIT/loader/actor/AI/save unchanged.",
+    "test": "HOST_STAGE_PREPARE_CALLBACK_IDENTITY_TLS_PASS expected in existing four-human TLS fixture: stale episode or conflicting same-episode stage/level cannot issue cached PREPARE, initial exact refresh, rejoin new roster, subsequent stage each yield consecutive actual tickets across three guests. No measured phone bug; synthetic only; not run locally.",
+    "next": "Verify new CI and marker, no manual repeats of prior successes, no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestPadProducerAcceptedSequence": {
     "date": "2026-12-07",
     "base": "7a304630969fb24c1e31b5b5c20075377d1279b3",
