@@ -4,15 +4,18 @@
 #include "room_mod_human_presentation.hpp"
 #include <jni.h>
 namespace blackcoop {
+using ModHumanClock = uint64_t (*)() noexcept;
 // Every call owns and releases its JNI local refs. No JNI data survives the
 // synchronous value copy. Java independently checks the full committed ticket
 // and original local episode; no menu/room membership substitutes for either.
 inline bool
 ReadOriginalModHumanPresentation(JNIEnv *env, jobject activity, uint32_t grid,
-                                 uint64_t now, ModHumanOriginalScene &scene,
+                                 ModHumanClock clock, ModHumanOriginalScene &scene,
                                  ModHumanPresentation &packet) noexcept {
+  if (!env || !activity || !clock) return false;
+  const uint64_t now=clock();
   ModHumanOriginalScene s;
-  if (!env || !activity || !OriginalModHumanScenes().Read(now, s) ||
+  if (!OriginalModHumanScenes().Read(now, s) ||
       !OriginalModHumanSceneCurrent(s, now) ||
       uint64_t(s.world) + 0x4960u != grid)
     return false;
@@ -64,8 +67,13 @@ ReadOriginalModHumanPresentation(JNIEnv *env, jobject activity, uint32_t grid,
     f[size_t(i)] = int32_t(raw[size_t(i)]);
   ModHumanPresentation p;
   if (!DecodeModHumanPresentation(f.data(), size_t(n), s.episode, s.level,
-                                  s.stage, p) ||
-      !OriginalModHumanSceneCurrent(s, now))
+                                  s.stage, p))
+    return false;
+  // JNI and value decoding can consume the captured scene's remaining
+  // age. Even a newer matching witness must not renew this older read.
+  const uint64_t checkedAt=clock();
+  if (checkedAt<now || checkedAt-s.atMs>350u ||
+      !OriginalModHumanSceneCurrent(s, checkedAt))
     return false;
   scene = s;
   packet = p;
@@ -73,7 +81,6 @@ ReadOriginalModHumanPresentation(JNIEnv *env, jobject activity, uint32_t grid,
 }
 // Implemented in the ORIGINAL d3d8.cpp translation unit, where the pinned
 // Android backend actually lives. This is a mod visual only, never P2 setup.
-using ModHumanClock = uint64_t (*)() noexcept;
 void DrawOriginalModHumans(const ModHumanOriginalScene &,
                            const ModHumanPresentation &, uint32_t grid,
                            ModHumanClock clock, JNIEnv *env, jobject activity) noexcept;

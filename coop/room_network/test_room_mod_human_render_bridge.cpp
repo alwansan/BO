@@ -23,6 +23,9 @@ static std::array<blackcoop::ModNameVertex,6> completedNameVertices{};
 static void (*afterAllocation)() = nullptr;
 static unsigned clockCalls = 0, expireAfter = 0;
 static uint64_t visualClock=101;
+static void (*afterPresentationRegion)()=nullptr;
+static uint64_t FixedClock101() noexcept {return 101;}
+static uint64_t FixedClock451() noexcept {return 451;}
 static JNIEnv *diagnosticEnv = nullptr;
 static jobject diagnosticActivity = nullptr;
 static unsigned renderDiagnostics = 0;
@@ -186,6 +189,7 @@ int main() {
     assert(first == 0 && n == length && (n == 22 || n == 34 || n == 133));
     ++regions;
     std::copy_n(values.begin(), n, out);
+    if(afterPresentationRegion)afterPresentationRegion();
   };
   JNIEnv env{};
   env.functions = &table;
@@ -198,7 +202,7 @@ int main() {
   values[34]=1;values[35]='A';
   values[67]=2;values[68]=0xd8;values[69]=0xb9;
   values[100]=1;values[101]='C';
-  assert(ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, 101,
+  assert(ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, FixedClock101,
                                           scene, packet));
   assert(deleted == 2 && regions == 1 && packet.count == 3);
   assert(packet.bodies[1].peer==3&&packet.bodies[1].nameLength==2&&
@@ -206,23 +210,52 @@ int main() {
   std::cout<<"MOD_HUMAN_ROSTER_LABEL_JNI_PASS bounded schema 3 copy; synthetic only\n";
   values[0]=2;
   length = 16;
-  assert(!ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, 101,
+  assert(!ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, FixedClock101,
                                            scene, packet));
   assert(deleted == 4 && regions == 1);
   length = 34;
   missingMethod = true;
-  assert(!ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, 101,
+  assert(!ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, FixedClock101,
                                            scene, packet));
   assert(deleted == 5);
   missingMethod = false;
   exception = true;
-  assert(!ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, 101,
+  assert(!ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, FixedClock101,
                                            scene, packet));
   assert(!exception && deleted == 5);
-  assert(!ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, 451,
+  assert(!ReadOriginalModHumanPresentation(&env, activity, world + 0x4960, FixedClock451,
                                            scene, packet));
-  assert(!ReadOriginalModHumanPresentation(&env, activity, world, 101, scene,
+  assert(!ReadOriginalModHumanPresentation(&env, activity, world, FixedClock101, scene,
                                            packet));
+  // Real witness/JNI copy with controlled elapsed time. At the inclusive
+  // age boundary return the original scene; at expiry or rollback preserve
+  // outputs and release both local references. A matching refreshed source
+  // during JNI must not lend its newer age to the earlier capture.
+  for(unsigned mode=0;mode<5;++mode){
+    visualClock=101;
+    ModHumanOriginalScene captured{99,0x20000,3,1,42};
+    ModHumanPresentation decoded{};decoded.tick=99;
+    const auto refs=deleted,copies=regions;
+    switch(mode){
+    case 0: afterPresentationRegion=[] {visualClock=450;};break;
+    case 1: afterPresentationRegion=[] {visualClock=451;};break;
+    case 2: afterPresentationRegion=[] {visualClock=100;};break;
+    case 3: afterPresentationRegion=[] {visualClock=0;};break;
+    default: afterPresentationRegion=[] {
+      visualClock=451;
+      OriginalModHumanScenes().Observe(1,0x10000,2,0,true,451);
+    };break;
+    }
+    const bool ok=ReadOriginalModHumanPresentation(&env,activity,world+0x4960,
+                                                   TestClock,captured,decoded);
+    assert(ok==(mode==0)&&deleted==refs+2&&regions==copies+1);
+    if(ok)assert(captured.episode==1&&captured.atMs==100&&decoded.tick==7);
+    else assert(captured.episode==99&&captured.atMs==42&&decoded.tick==99);
+    afterPresentationRegion=nullptr;
+    visualClock=101;
+    source.Observe(episode,world,2,0,true,100); // restore fixture only
+  }
+  std::cout<<"MOD_HUMAN_JNI_SCENE_CLOCK_PASS elapsed copy, inclusive age, rollback and no renewal from newer local witness; synthetic only\n";
   kernel::W32(0x2D45D4, world);
   kernel::W32(0x2D67F4, renderer);
   kernel::W32(world + 0x5AE0, 0x1C);
@@ -299,7 +332,7 @@ int main() {
     ModHumanOriginalScene liveScene;
     ModHumanPresentation livePacket;
     assert(ReadOriginalModHumanPresentation(&env, activity, world + 0x4960,
-                                            101, liveScene, livePacket));
+                                            FixedClock101, liveScene, livePacket));
     assert(livePacket.self == self && livePacket.count == 1 &&
            livePacket.bodies[0].peer == peer && peer != self);
     const unsigned d = draws, a = allocations, f = frees;
@@ -400,7 +433,7 @@ int main() {
   }
   ModHumanOriginalScene intentScene;
   ModHumanPresentation activeIntent;
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,intentScene,activeIntent));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,intentScene,activeIntent));
   ObserveOriginalWorldCameraAfterBegin(rw,1);
   afterAllocation=[] { ++values[10];values[21]=4; };
   DrawOriginalModHumans(intentScene,activeIntent,world+0x4960,TestClock,&env,activity);
@@ -421,7 +454,7 @@ int main() {
           1,9000,14000,11000,0,0,3,9150,14000,11000,0,4,4,9225,14000,11000,0,0};
   ModHumanOriginalScene mixedScene;
   ModHumanPresentation mixedPacket;
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,mixedScene,mixedPacket));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,mixedScene,mixedPacket));
   assert(mixedPacket.count==3&&!ModHumanHasRecentOriginalPose(mixedPacket,1)&&
          ModHumanHasRecentOriginalPose(mixedPacket,3)&&!ModHumanHasRecentOriginalPose(mixedPacket,4));
   ObserveOriginalWorldCameraAfterBegin(rw,1);
@@ -437,7 +470,7 @@ int main() {
   assert(draws==14&&allocations==19&&frees==19&&!pending);
   // A later original-source publication for peer 4 draws only that peer.
   ++values[10]; values[33]=4;
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,mixedScene,mixedPacket));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,mixedScene,mixedPacket));
   ObserveOriginalWorldCameraAfterBegin(rw,1);
   DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
   assert(draws==15&&allocations==20&&frees==20&&!pending);
@@ -448,7 +481,7 @@ int main() {
   // independently eligible. This uses the real staged bridge, not a
   // standalone drawing policy. Outside-frustum depth retains peer order.
   ++values[10];values[21]=4;values[27]=4;values[33]=4;
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,mixedScene,mixedPacket));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,mixedScene,mixedPacket));
   const auto beforeLocalDraws=draws,beforeLocalAlloc=allocations,beforeLocalFree=frees;
   ObserveOriginalWorldCameraAfterBegin(rw,1);
   afterAllocation=[] { if(values[21]){++values[10];values[21]=0;} };
@@ -460,7 +493,7 @@ int main() {
   // A momentary release invalidates just the captured active tint, not
   // the other two bodies. Global revocation tests above still stop all.
   ++values[10];values[21]=5;
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,mixedScene,mixedPacket));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,mixedScene,mixedPacket));
   ObserveOriginalWorldCameraAfterBegin(rw,1);
   afterAllocation=[] { if(values[21]==5){++values[10];values[21]=4;} };
   DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
@@ -499,7 +532,7 @@ int main() {
            ((values[0]==3&&(n==55||n==133))||(values[0]==2&&n==22)));
     std::copy_n(values.begin(),n,out);
   };
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
   assert(EncodeModNameRequest(named,1,encoded)==55);
   assert(std::equal(encoded.begin(),encoded.begin()+55,values.begin()));
   assert(EncodeModNameRequest(named,2,encoded)==0);
@@ -647,7 +680,7 @@ int main() {
   // Actual staged original bridge with in-frustum synthetic named body.
   // Existing body counts remain independent of the optional label queue.
   values[17]=0;values[18]=-185;values[19]=50;
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
   const auto drawNamed=[&]{
     ObserveOriginalWorldCameraAfterBegin(rw,1);
     DrawOriginalModHumans(nameScene,named,world+0x4960,TestClock,&env,activity);
@@ -683,7 +716,7 @@ int main() {
   values[34]=1;values[35]='A';
   values[67]=2;values[68]=0xd8;values[69]=0xb9;
   values[100]=1;values[101]='C';
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
   const auto beforePartialBodies=draws,beforePartialNames=nameDraws;
   const auto beforePartialRequests=requests;
   requestedPeers=0;
@@ -694,7 +727,7 @@ int main() {
   // A terminal batch failure AFTER one completed body still blocks every
   // optional label. Revocation during the second allocation changes ticket.
   ++values[10];values[21]=4;
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
   const auto beforeFailedBodies=draws,beforeFailedNames=nameDraws;
   const auto beforeFailedRequests=requests;
   static unsigned partialAttempt=0;
@@ -739,7 +772,7 @@ int main() {
       visualClock=now;
       ModHumanOriginalScene liveScene;
       ModHumanPresentation live;
-      assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,now,liveScene,live));
+      assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,TestClock,liveScene,live));
       ObserveOriginalWorldCameraAfterBegin(rw,1);
       DrawOriginalModHumans(liveScene,live,world+0x4960,TestClock,&env,activity);
       checkBox(completedVertices,expectedX,140.f,110.f,0xffffc040u);
@@ -765,7 +798,7 @@ int main() {
     ModHumanOriginalScene expiring;
     ModHumanPresentation expired;
     visualClock=400;
-    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,400,expiring,expired));
+    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,TestClock,expiring,expired));
     ObserveOriginalWorldCameraAfterBegin(rw,1);
     const auto beforeExpiredAlloc=allocations,beforeExpiredRegions=regions;
     const auto beforeExpiredDeletes=localDeletes;
@@ -791,7 +824,7 @@ int main() {
       values[34]=1;values[35]='A';
       values[67]=2;values[68]=0xd8;values[69]=0xb9;
       values[100]=1;values[101]='C';
-      assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+      assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
       const auto bodyBefore=draws,allocBefore=allocations,freeBefore=frees;
       const auto labelBefore=nameDraws,requestBefore=requests;
       requestedPeers=0;moveDuringAllocation=distance;
@@ -808,7 +841,7 @@ int main() {
     // A completed body cannot be undone, but an unqueued label at its old
     // position must still be refused and its independent lease freed.
     values=singleValues;length=55;++values[4];
-    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
     const auto bodyBefore=draws,labelBefore=nameDraws;
     const auto allocBefore=nameAllocations,freeBefore=nameFrees;
     afterNameAllocation=[] {++values[10];values[17]+=201;};
@@ -817,14 +850,14 @@ int main() {
            nameAllocations==allocBefore+1&&nameFrees==freeBefore+1&&!pending);
     // Fresh camera/frame and current geometry recover independently.
     ++values[10];values[17]=0;
-    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+    assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
     drawNamed();
     assert(draws==bodyBefore+2&&nameDraws==labelBefore+1&&!pending);
     std::cout<<"MOD_HUMAN_LIVE_POSITION_SCOPE_PASS 200/201cm during body upload, independent peers and labels, obsolete label rejected during its own upload, recovery; synthetic only\n";
   }
   // Restore the single-peer fixture for the uncertain name-fence test.
   values=singleValues;length=55;
-  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
+  assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
   // Failed name fence permanently isolates optional queue; uncertain
   // vertices are not freed. The fake backend is not recovered/reused.
   const auto beforeFenceBodies=draws,beforeFenceNames=nameDraws;

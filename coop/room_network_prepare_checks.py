@@ -542,16 +542,29 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('return read(poolAddr,currentRoot)&&currentRoot==root;',npc_membership)
             self.assertIn('coopPollOtherHumanPresentationFromGameThread()',java)
             hooks=(root/'src/game/hooks.cpp').read_text(encoding='utf-8')
-            self.assertIn('ReadOriginalModHumanPresentation(env,activity,originalGrid,now,scene,packet)',hooks)
-            self.assertIn('blackcoop::DrawOriginalModHumans(scene,packet,originalGrid,',hooks)
-            self.assertIn('}, env, activity);',hooks)
+            self.assertIn('ReadOriginalModHumanPresentation(env,activity,originalGrid,clock,scene,packet)',hooks)
+            self.assertIn('blackcoop::DrawOriginalModHumans(scene,packet,originalGrid,clock, env, activity);',hooks)
+            self.assertIn('const auto clock=[]() noexcept -> uint64_t { return static_cast<uint64_t>(SDL_GetTicks()); };',hooks)
+            presentation_witness=(root/'src/coop/room_mod_human_presentation_witness.hpp').read_text(encoding='utf-8')
+            self.assertLess(presentation_witness.index('const uint64_t now=clock();'),
+                            presentation_witness.index('env->CallObjectMethod(activity, method)'))
+            self.assertLess(presentation_witness.index('env->GetIntArrayRegion(reply, 0, n, raw.data());'),
+                            presentation_witness.index('const uint64_t checkedAt=clock();'))
+            self.assertLess(presentation_witness.index('DecodeModHumanPresentation('),
+                            presentation_witness.index('const uint64_t checkedAt=clock();'))
+            self.assertIn('checkedAt<now || checkedAt-s.atMs>350u ||',presentation_witness)
+            self.assertLess(presentation_witness.index('!OriginalModHumanSceneCurrent(s, checkedAt)'),
+                            presentation_witness.index('scene = s;'))
             self.assertNotIn('OriginalRemoteHumanBotVisual(peer).Draw',hooks)
             self.assertIn('#include <SDL3/SDL_timer.h>',hooks)
             self.assertEqual(hooks.count('__imp__sub_000D1500(ctx,base);'),1)
             sdkdraw=(root/'src/d3d/d3d8.cpp').read_text(encoding='utf-8')
             self.assertIn('void blackcoop::DrawOriginalModHumans(',sdkdraw)
             self.assertIn('SubmitModHumanPresentation(*d3d::g_backend',sdkdraw)
-            self.assertIn('ReadOriginalModHumanPresentation(env, activity, grid, clock(),',sdkdraw)
+            self.assertIn('ReadOriginalModHumanPresentation(env, activity, grid, clock,',sdkdraw)
+            self.assertIn('ReadOriginalModHumanPresentation(env,activity,grid,clock,liveScene,livePacket)',sdkdraw)
+            name_witness=(root/'src/coop/room_mod_name_mask_witness.hpp').read_text(encoding='utf-8')
+            self.assertIn('ReadOriginalModHumanPresentation(env,activity,grid,clock,liveScene,live)',name_witness)
             self.assertIn('SameModHumanTicket(packet, livePacket)',sdkdraw)
             self.assertIn('motion.Render(packet,scene.world,camera.serial,renderAt)',sdkdraw)
             self.assertLess(sdkdraw.index('std::lock_guard<std::recursive_mutex> lock(d3d::Lock());'),

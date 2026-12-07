@@ -636,10 +636,9 @@ X86_FUNC(sub_000D1500) {
     auto activity=static_cast<jobject>(SDL_GetAndroidActivity());
     blackcoop::ModHumanOriginalScene scene;
     blackcoop::ModHumanPresentation packet;
-    const auto now=static_cast<uint64_t>(SDL_GetTicks());
-    if(blackcoop::ReadOriginalModHumanPresentation(env,activity,originalGrid,now,scene,packet))
-        blackcoop::DrawOriginalModHumans(scene,packet,originalGrid,
-            []() noexcept -> uint64_t { return static_cast<uint64_t>(SDL_GetTicks()); }, env, activity);
+    const auto clock=[]() noexcept -> uint64_t { return static_cast<uint64_t>(SDL_GetTicks()); };
+    if(blackcoop::ReadOriginalModHumanPresentation(env,activity,originalGrid,clock,scene,packet))
+        blackcoop::DrawOriginalModHumans(scene,packet,originalGrid,clock, env, activity);
     if(env&&activity)env->DeleteLocalRef(activity);
 }
 '''

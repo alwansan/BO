@@ -1,4 +1,26 @@
 {
+  "work69ChatModHumanJniSceneClock": {
+    "date": "2026-12-07",
+    "base": "17a54f45dc9784afe02b8de1cdeea3ac9f85dcfa",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47788248909,
+      "preflightJob": 146523743956,
+      "parallel": 47788249134,
+      "androidSource": 47788249081,
+      "udp": 47788248918,
+      "markers": [
+        "ORIGINAL_GUEST_OBJECTIVE_COMPLETION_SCOPE_PASS",
+        "ORIGINAL_GUEST_OBJECTIVE_NATURAL_CONVERGENCE_PASS",
+        "ORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS"
+      ]
+    },
+    "change": "Actual mod human presentation JNI reader uses the existing monotonic clock callback before and after the copy/decode. Reject rollback or expiry of captured local scene (350ms), even if matching local witness refreshed during read. Outputs unchanged on rejection. Hook/body/name paths all use callback. Existing camera, authority and resource checks unchanged.",
+    "test": "MOD_HUMAN_JNI_SCENE_CLOCK_PASS expected; actual staged JNI fixture, inclusive expiry, rollback, refreshed witness, reference cleanup. Not run locally.",
+    "next": "Verify ordinary CI and marker then independent gameplay gap; no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestObjectiveCompletionScope": {
     "date": "2026-12-07",
     "base": "e136246f5491cdc4b12b67d7616f26cbe255b462",

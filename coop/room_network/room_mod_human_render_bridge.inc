@@ -55,7 +55,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
       // Room membership and COMMIT can be revoked by a network worker after
       // the initial JNI copy, including while Allocate or WaitFence runs.
       // Re-read the authoritative Java facade before every queued draw.
-      if (!ReadOriginalModHumanPresentation(env, activity, grid, clock(),
+      if (!ReadOriginalModHumanPresentation(env, activity, grid, clock,
                                               liveScene, livePacket) ||
           !SameModHumanTicket(packet, livePacket) ||
           livePacket.tick < packet.tick ||
@@ -107,7 +107,7 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
         OriginalWorldCameraFrame current;
         ModHumanOriginalScene liveScene;
         ModHumanPresentation livePacket;
-        return ReadOriginalModHumanPresentation(env,activity,grid,clock(),liveScene,livePacket)&&
+        return ReadOriginalModHumanPresentation(env,activity,grid,clock,liveScene,livePacket)&&
                SameModNameSource(packet,livePacket,b.peer)&&
                ModHumanPositionStillCurrent(rendered,livePacket,b.peer)&&
                OriginalModHumanSceneCurrent(scene,clock())&&

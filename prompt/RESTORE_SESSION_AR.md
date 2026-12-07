@@ -1,3 +1,13 @@
+## Chat Work69 — توقيت قراءة المشهد أثناء JNI لعرض اللاعبين، 2026-12-07
+
+على `17a54f45dc9784afe02b8de1cdeea3ac9f85dcfa` CI 4/4: preflight47788248909/job146523743956 أكد ORIGINAL_GUEST_OBJECTIVE_COMPLETION_SCOPE_PASS وORIGINAL_GUEST_OBJECTIVE_NATURAL_CONVERGENCE_PASS وORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS؛ parallel47788249134 وAndroid source47788249081 وUDP47788248918 ناجحة. لا إعادة يدوية.
+
+فجوة مستقلة في عرض اللاعبين الفعلي: ReadOriginalModHumanPresentation يراجع نفس now السابق لـJNI بعد نسخ وفك الحقول. نمرر نفس clock callback الموجود من hook/render/name paths، نقرأه قبل التحقق الأول وبعد النسخ وفك الحقول. رفض rollback أو تجاوز 350ms من timestamp المشهد الأصلي الملتقط حتى إن تجدد witness مطابق أثناء القراءة؛ Current بالمؤقت الجديد وإبقاء out دون تعديل عند الرفض. بقية فحوص الكاميرا/ticket/pose/geometry/name والـfence كما كانت، لا تغيير wire/Java أو actors/AI/READY/COMMIT/save. هذا عمر الشاهد المحلي لا عمر حزمة الشبكة، لا ضمان ذرية بعد آخر فحص أو قياس GPU/هاتف.
+
+fixture staged JNI actual witness: 450/451ms على مشهد عند100، rollback/zero، تجدد witness أثناء القراءة، تحرير refs ومخرجات محفوظة عند الرفض؛ MOD_HUMAN_JNI_SCENE_CLOCK_PASS متوقعة. فحص التهيئة يثبت ترتيب clock بعد copy/decode واستعمال callback في العرض والأسماء. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حصر watermark الأهداف بهوية المشهد الكاملة، 2026-12-07
 
 على `e136246f5491cdc4b12b67d7616f26cbe255b462` CI 4/4: preflight47786559654/job146518102003 أكد ORIGINAL_GUEST_OBJECTIVE_NATURAL_CONVERGENCE_PASS وORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS وORIGINAL_OBJECTIVE_LOCAL_READBACK_SCOPE_PASS؛ parallel47786559604 وAndroid source47786559767 وUDP47786559605 ناجحة. لا إعادة يدوية.
