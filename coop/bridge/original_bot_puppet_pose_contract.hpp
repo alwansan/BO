@@ -134,6 +134,32 @@ public:
         }
         lastTick_=world.tick;out=next;return true;
     }
+    // Continue the already accepted, fixed appearance assignment while
+    // ordinary NPC activity changes other pool records. Do not rerun the
+    // first-fit planner or silently remap a remote body. The caller still
+    // samples the current pool, authenticated generations and world on
+    // the verified owner thread. Accept performs ALL the same checks,
+    // including poison on a reclaimed pinned slot or changed donor.
+    // A fresh story must Reset, Arm and Accept a new initial plan first.
+    bool AcceptContinuing(
+        const std::array<OriginalBotSlotSource,kOriginalBotPoolSlots>& slots,
+        const std::array<uint64_t,5>& generations,
+        const CanonicalHumanFrame& world,uint64_t nowMs,
+        PuppetPoseBatch& out)noexcept{
+        if(!own()||poisoned_||!fixed_)return false;
+        OriginalBotLookPlan pinned{};
+        for(uint8_t id=1;id<=4;++id){
+            if(id==self_||!(mask_&(1u<<(id-1))))continue;
+            auto& item=pinned.remotes[pinned.count++];
+            item.human=id;
+            item.emptyOriginalCharacterSlot=fixedSlots_[id];
+            item.sourceBotSlot=donor_;
+            item.sceneEpoch=scene_;
+            item.humanGeneration=fixedGenerations_[id];
+            item.localOpaqueModel=model_;
+        }
+        return Accept(pinned,slots,generations,world,nowMs,out);
+    }
     bool Reset()noexcept{
         if(active_&&!own())return false;
         *this=OriginalPuppetCanonicalPoseGate{};

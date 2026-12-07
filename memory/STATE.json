@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryPinnedPuppetPoseContinuation": {
+    "date": "2026-12-07",
+    "base": "1ab2096564e6ef755205e56105de6f150ebad8cc",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "bridge": 47905534510,
+      "story": 47905534391,
+      "storyJob": 146928922225,
+      "udp": 47905534861,
+      "marker": "ORIGINAL_ALLY_DISPLAY_TRANSITION_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Add staged OriginalPuppetCanonicalPoseGate::AcceptContinuing to reconstruct only its internally fixed donor/slot/generation assignment, then delegate all validation and acceptance to existing Accept. Ordinary unrelated NPC pool changes do not require rerunning first-fit or relabeling bodies. Requires initial accepted plan, owner and unpoisoned gate. No changed validation/poison policy, actor, draw, memory or wire integration.",
+    "test": "ORIGINAL_PINNED_PUPPET_POSE_CONTINUATION_PASS expected: valid 2–4 players all perspectives, eight independently moving frames, new earlier donor and higher free slot and their removal, actual pinned slot reclaim still poisons, explicit new stage initialization. No local run; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent valid-input work."
+    },
+    "next": "Check cloud and literal marker without manually rerunning settled checks. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryAllyDisplayTransition": {
     "date": "2026-12-07",
     "base": "0a3a2ca5767e0d9e6f6afdea132b8f0a764b582e",
