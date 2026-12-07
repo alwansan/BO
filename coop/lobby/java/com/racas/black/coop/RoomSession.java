@@ -1338,13 +1338,37 @@ public final class RoomSession implements AutoCloseable {
     public int[] pollOriginalHostObjectEventFrameFromGameThread(){
         return pollOriginalHostObjectEventFrameFromGameThread(true);
     }
+    // Legacy fixture adapter. Production always supplies the original key.
     public int[] pollOriginalHostObjectEventFrameFromGameThread(boolean allowDequeue){
+        return pollOriginalHostObjectEventFrameLocked(null,allowDequeue,false);
+    }
+    public int[] pollOriginalHostObjectEventFrameFromGameThread(int[] scope,boolean allowDequeue){
+        if(scope==null||scope.length!=9)return new int[]{-1};
+        return pollOriginalHostObjectEventFrameLocked(scope,allowDequeue,true);
+    }
+    private boolean originalObjectPollScopeMatchesLocked(RoomStoryWire.Ticket ticket,int[] scope){
+        if(ticket==null||scope==null||scope.length!=9)return false;
+        RoomWire.State roster=client.snapshot();
+        return scope[0]==originalRunningReadyEpisode&&scope[1]==ticket.mission&&
+            scope[2]==ticket.stage&&scope[3]==ticket.sceneEpoch&&
+            (scope[4]&0xffffffffL)==ticket.rosterRevision&&
+            (((long)scope[5]<<32)|(scope[6]&0xffffffffL))==ticket.token&&
+            scope[7]>=2&&scope[7]<=4&&ticket.includes(scope[7])&&scope[8]==ticket.participants&&
+            roster!=null&&roster.revision==ticket.rosterRevision&&
+            java.security.MessageDigest.isEqual(roster.session,ticket.session())&&
+            RoomWire.storySlot(roster,roster.self)==scope[7];
+    }
+    private int[] pollOriginalHostObjectEventFrameLocked(int[] scope,boolean allowDequeue,boolean scoped){
         synchronized(lock){
             // Check the complete local source authority BEFORE the irreversible
             // FIFO pop, including negative age and exact compact roster.
             RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();
-            if(ticket==null)return new int[]{
-                originalGuestSourceTicketLocked(false)==null?-1:-2};
+            if(ticket==null){
+                RoomStoryWire.Ticket identity=originalGuestSourceTicketLocked(false);
+                return new int[]{identity==null||
+                    (scoped&&!originalObjectPollScopeMatchesLocked(identity,scope))?-1:-2};
+            }
+            if(scoped&&!originalObjectPollScopeMatchesLocked(ticket,scope))return new int[]{-1};
             // A full native FIFO still needs source status, not another
             // irreversible Java pop. Do not advance the delivery watermark.
             if(!allowDequeue)return new int[]{0};

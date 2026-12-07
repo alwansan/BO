@@ -29,6 +29,10 @@ public final class RoomObjectEventTlsTest {
    return event==null?0:event.sequence;
   }
  }
+ private static int[] objectPollScope(RoomStoryWire.Ticket t,int episode){
+  return new int[]{episode,t.mission,t.stage,t.sceneEpoch,(int)t.rosterRevision,
+      (int)(t.token>>>32),(int)t.token,2,t.participants};
+ }
  private static void rejectObjectSourceAge(RoomSession guest,RoomStoryWire.Ticket ticket)
      throws Exception{
   until(()->queuedObjectSequence(guest)==2);
@@ -40,6 +44,10 @@ public final class RoomObjectEventTlsTest {
                               System.nanoTime()-TimeUnit.SECONDS.toNanos(60)}){
     stamp.setLong(guest,invalid);
     yes(java.util.Arrays.equals(guest.pollOriginalHostObjectEventFrameFromGameThread(),new int[]{-2}));
+    int[] scope=objectPollScope(ticket,61);
+    yes(java.util.Arrays.equals(guest.pollOriginalHostObjectEventFrameFromGameThread(scope,true),new int[]{-2}));
+    scope[0]++;
+    yes(java.util.Arrays.equals(guest.pollOriginalHostObjectEventFrameFromGameThread(scope,true),new int[]{-1}));
     yes(queuedObjectSequence(guest)==2);
     yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(61,0,1,
         ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,1));
@@ -222,14 +230,31 @@ public final class RoomObjectEventTlsTest {
      yes(!host.offerScopedOriginalHostPropDepletionFromGameThread(captured,55,0,1,key,1,2,3,health));
      yes(guest.pollOriginalHostObjectEventFrameFromGameThread()[0]==0);
      yes(host.offerScopedOriginalHostPropDepletionFromGameThread(fresh,55,0,1,key,1,2,3,health));
+     until(()->queuedObjectSequence(guest)==1);
+     final int[] scope=objectPollScope(next,63);
+     for(boolean dequeue:new boolean[]{false,true}){
+      yes(guest.pollOriginalHostObjectEventFrameFromGameThread(null,dequeue)[0]==-1);
+      yes(guest.pollOriginalHostObjectEventFrameFromGameThread(java.util.Arrays.copyOf(scope,8),dequeue)[0]==-1);
+      yes(guest.pollOriginalHostObjectEventFrameFromGameThread(objectPollScope(ticket,61),dequeue)[0]==-1);
+      for(int word=0;word<scope.length;word++){
+       int[] wrong=scope.clone();wrong[word]^=1;
+       yes(guest.pollOriginalHostObjectEventFrameFromGameThread(wrong,dequeue)[0]==-1);
+       yes(queuedObjectSequence(guest)==1);
+      }
+     }
+     yes(guest.pollOriginalHostObjectEventFrameFromGameThread(scope,false)[0]==0);
+     yes(queuedObjectSequence(guest)==1);
+     yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(63,0,1,
+         next.sceneEpoch,(int)next.rosterRevision,next.token,2,3,1));
      received[0]=null;
      until(()->{
-      int[] reply=guest.pollOriginalHostObjectEventFrameFromGameThread();
+      int[] reply=guest.pollOriginalHostObjectEventFrameFromGameThread(scope,true);
       if(reply.length==14)received[0]=reply;
       return received[0]!=null;
      });
      yes(received[0][0]==next.sceneEpoch&&received[0][2]==(int)(next.token>>>32)&&
          received[0][3]==(int)next.token&&received[0][4]==1&&received[0][10]==1);
+     System.out.println("ORIGINAL_GUEST_OBJECT_EXACT_POLL_SCOPE_TLS_PASS stale ticket and all nine wrong native words leave sequence one queued; exact status-only preserves, exact dequeue delivers; synthetic only");
      yes(!guest.isOriginalHostObjectScopeCurrentFromGameThread(63,0,1,
          ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,2,3,1));
      yes(guest.isOriginalHostObjectScopeCurrentFromGameThread(63,0,1,

@@ -563,7 +563,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         // Immutable host-world change events enter a bounded ORIGINAL
         // guest game-thread inbox. Applying them requires a future proven
         // native stable-object identity lookup; NEVER write objects here.
-        PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,
+        PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,world,
             originalLocalSceneRunning&&lookSourceMatched);
         env->DeleteLocalRef(cls);
     }

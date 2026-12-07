@@ -1,4 +1,24 @@
 {
+  "work69ChatExactGuestObjectPollScope": {
+    "date": "2026-12-07",
+    "base": "b9de7694830e77d56019a9279adb68a1bfd3bfd3",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "udp": 47832757705,
+      "parallel": 47832757646,
+      "androidSource": 47832757631,
+      "preflight": 47832757585,
+      "preflightJob": 146675639553,
+      "markers": [
+        "ORIGINAL_CORE_STAGE_HINT_FINAL_SOURCE_PASS"
+      ]
+    },
+    "change": "Production guest object-event dequeue/status JNI carries nine-word independently matched native launch key and rechecks native match/world after array preparation. Java compares exact local episode, stage, signed scope and roster before irreversible FIFO pop; stale matching source still -2, wrong scope -1. Existing legacy fixture overload, capacity/status, replay/quarantine, writer authority and wire unchanged.",
+    "test": "ORIGINAL_GUEST_OBJECT_EXACT_POLL_SCOPE_TLS_PASS expected: stale replaced ticket, each nine fields, null/short, both status and dequeue, exact status-only preserves queue, exact dequeue receives seq1. Existing paused-age fixture verifies matching vs mismatched scope. Not run locally.",
+    "next": "Verify automatic CI and marker, then independent ordinary gameplay gap; no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatEarlyStageHintFinalSource": {
     "date": "2026-12-07",
     "base": "496a16beb0913855518eb16e80de404696222c30",

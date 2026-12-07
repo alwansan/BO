@@ -114,12 +114,12 @@ inline OriginalGuestHostObjectInbox& GuestOriginalHostObjects()noexcept{
  return inbox;
 }
 inline void PollHostObjectEventsOnOriginalGuestThread(
- JNIEnv* env,jobject activity,jclass cls,bool verifiedOriginalScene)noexcept{
+ JNIEnv* env,jobject activity,jclass cls,uint32_t world,bool verifiedOriginalScene)noexcept{
  if(!verifiedOriginalScene){
   GuestOriginalHostObjects().Reset();return;
  }
  OriginalGuestLaunchMatchKey key{};
- if(!GuestOriginalLaunchMatch().ReadMatchedKey(key)){
+ if(!world||!GuestOriginalLaunchMatch().ReadMatchedKey(key,world)){
   GuestOriginalHostObjects().Reset();return;
  }
  if(!GuestOriginalHostObjects().CheckLocalLaunch(key))return;
@@ -130,9 +130,27 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
  if(env->ExceptionCheck()){env->ExceptionClear();return;}
  if(!activity||!cls)return;
  jmethodID method=env->GetMethodID(cls,
-    "coopPollHostObjectEventFromGameThread","(Z)[I");
+    "coopPollHostObjectEventFromGameThread","([IZ)[I");
  if(env->ExceptionCheck()){env->ExceptionClear();return;}
  if(!method)return;
+ // Pin the independently matched native launch before the irreversible
+ // Java FIFO pop. A replacement Java ticket must not supply its events
+ // to this older native request, even if the mission/stage is identical.
+ const jint fields[]{static_cast<jint>(key.originalEpisode),key.level,key.stage,
+     static_cast<jint>(key.sceneEpoch),static_cast<jint>(key.rosterRevision),
+     static_cast<jint>(key.tokenHi),static_cast<jint>(key.tokenLo),key.selfSlot,key.participants};
+ const auto scope=env->NewIntArray(9);
+ if(scope&&!env->ExceptionCheck())env->SetIntArrayRegion(scope,0,9,fields);
+ if(env->ExceptionCheck()||!scope){
+  if(env->ExceptionCheck())env->ExceptionClear();
+  if(scope)env->DeleteLocalRef(scope);
+  return; // no dequeue attempted
+ }
+ OriginalGuestLaunchMatchKey live{};
+ if(!GuestOriginalLaunchMatch().ReadMatchedKey(live,world)||
+    !SameOriginalGuestCanonicalScope(key,live)){
+  env->DeleteLocalRef(scope);return;
+ }
  // At capacity, request source status ONLY. Still observe a signed
  // revocation or age pause, but do not irreversibly remove a Java event.
  // No lock spans JNI; the FIFO is owned by this original game thread.
@@ -144,7 +162,8 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
  const auto unavailable=[&]() noexcept {
   if(canDequeue)GuestOriginalHostObjects().Reset();
  };
- jobject response=env->CallObjectMethod(activity,method,static_cast<jboolean>(canDequeue));
+ jobject response=env->CallObjectMethod(activity,method,scope,static_cast<jboolean>(canDequeue));
+ env->DeleteLocalRef(scope);
  if(env->ExceptionCheck()){
   env->ExceptionClear();unavailable();return;
  }

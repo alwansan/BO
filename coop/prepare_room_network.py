@@ -196,8 +196,8 @@ def prepare(root: pathlib.Path):
     public int[] coopPollHostOriginalNpcWorldFromGameThread() {
         return com.racas.black.coop.RoomAppRooms.pollHostOriginalNpcWorldFromGameThread();
     }
-    public int[] coopPollHostObjectEventFromGameThread(boolean allowDequeue) {
-        return com.racas.black.coop.RoomAppRooms.pollHostObjectEventFromGameThread(allowDequeue);
+    public int[] coopPollHostObjectEventFromGameThread(int[] scope,boolean allowDequeue) {
+        return com.racas.black.coop.RoomAppRooms.pollHostObjectEventFromGameThread(scope,allowDequeue);
     }
     public boolean coopOriginalHostObjectScopeCurrent(int[] scope, int sequence) {
         return com.racas.black.coop.RoomAppRooms.isHostObjectScopeCurrentFromGameThread(scope,sequence);

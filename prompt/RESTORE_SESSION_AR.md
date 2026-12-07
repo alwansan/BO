@@ -1,3 +1,13 @@
+## Chat Work69 — حصر طلب سحب أحداث العناصر بتذكرة الضيف الأصلية، 2026-12-07
+
+على `b9de7694830e77d56019a9279adb68a1bfd3bfd3` CI 4/4: UDP47832757705 وparallel47832757646 وAndroid source47832757631 وpreflight47832757585/job146675639553 ناجحة. السجل أكد ORIGINAL_CORE_STAGE_HINT_FINAL_SOURCE_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في أحداث التدمير: native كان يرسل allowDequeue فقط إلى Java؛ تذكرة بديلة قد تفقد event قبل اكتشاف اختلافها في native. JNI المحلي الآن ([IZ)[I مع 9 كلمات مستقلة ومطابقة world/key بعد تجهيز array؛ Java يفحص episode/level/stage/epoch/revision/token/self/participants وsession roster قبل status/pop. -2 فقط للهوية المطابقة وعمر غير صالح، -1 للمخالفة. مسار fixture القديم محفوظ؛ capacity/status/replay/quarantine وwire/READY/COMMIT/writer لا تغيير. ليس إثبات ذرية أو لعبة على هاتفين.
+
+fixture ORIGINAL_GUEST_OBJECT_EXACT_POLL_SCOPE_TLS_PASS متوقعة: تذكرة قديمة بعد replacement، تغيير كل كلمة، null/short، status/dequeue، بقاء seq1 ثم تسليمها بالهوية الدقيقة. pause test يميز wrong scope من matching stale. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — فحص هوية المرحلة المبكرة قبل نشرها، 2026-12-07
 
 على `496a16beb0913855518eb16e80de404696222c30` CI 4/4: preflight47830593665/job146668122784 وUDP47830593518 وparallel47830593520 وAndroid source47830593455 ناجحة. السجل أكد ORIGINAL_HOST_INPUT_FINAL_INGRESS_CLOCK_PASS؛ لا إعادة يدوية.

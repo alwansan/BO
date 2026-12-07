@@ -1708,8 +1708,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('void QuarantineRejectedPoll()noexcept{',objContract)
             self.assertIn('if(owner())poisoned_=true;',objContract)
             object_poll=obj.split('inline void PollHostObjectEventsOnOriginalGuestThread(',1)[1]
-            before_call,after_call=object_poll.split('jobject response=env->CallObjectMethod(activity,method,static_cast<jboolean>(canDequeue));',1)
-            self.assertIn('"coopPollHostObjectEventFromGameThread","(Z)[I"',before_call)
+            before_call,after_call=object_poll.split('jobject response=env->CallObjectMethod(activity,method,scope,static_cast<jboolean>(canDequeue));',1)
+            self.assertIn('"coopPollHostObjectEventFromGameThread","([IZ)[I"',before_call)
+            self.assertIn('ReadMatchedKey(key,world)',before_call)
+            self.assertIn('ReadMatchedKey(live,world)',before_call)
+            self.assertIn('!SameOriginalGuestCanonicalScope(key,live)',before_call)
+            self.assertLess(before_call.index('env->SetIntArrayRegion(scope,0,9,fields)'),before_call.index('ReadMatchedKey(live,world)'))
+            self.assertIn('env->DeleteLocalRef(scope);return;',before_call)
+            self.assertIn('env->DeleteLocalRef(scope);',after_call)
             self.assertLess(before_call.index('GuestOriginalHostObjects().CheckLocalLaunch(key)'),
                             before_call.index('const bool canDequeue=GuestOriginalHostObjects().CanAcceptPolledEvent();'))
             self.assertIn('(!canDequeue&&n!=1)',after_call)
@@ -1813,16 +1819,24 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertNotIn('kernel::W32(',obj+objContract)
             self.assertNotIn('CallGuest(',obj+objContract)
             app=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8')
-            self.assertIn('pollOriginalHostObjectEventFrameFromGameThread(allowDequeue)',app)
-            self.assertIn('coopPollHostObjectEventFromGameThread(boolean allowDequeue)',java)
-            object_poll=staging.split('public int[] pollOriginalHostObjectEventFrameFromGameThread(boolean allowDequeue){',1)[1].split('public boolean isOriginalHostObjectScopeCurrentFromGameThread(',1)[0]
-            self.assertLess(object_poll.index('originalGuestSourceTicketLocked(false)==null?-1:-2'),
+            self.assertIn('pollOriginalHostObjectEventFrameFromGameThread(scope,allowDequeue)',app)
+            self.assertIn('coopPollHostObjectEventFromGameThread(int[] scope,boolean allowDequeue)',java)
+            object_poll=staging.split('private int[] pollOriginalHostObjectEventFrameLocked(int[] scope,boolean allowDequeue,boolean scoped){',1)[1].split('public boolean isOriginalHostObjectScopeCurrentFromGameThread(',1)[0]
+            self.assertLess(object_poll.index('RoomStoryWire.Ticket identity=originalGuestSourceTicketLocked(false);'),
                             object_poll.index('if(!allowDequeue)return new int[]{0};'))
             self.assertLess(object_poll.index('if(!allowDequeue)return new int[]{0};'),
                             object_poll.index('client.pollHostObjectEvent(ticket)'))
+            self.assertLess(object_poll.index('if(scoped&&!originalObjectPollScopeMatchesLocked(ticket,scope))return new int[]{-1};'),
+                            object_poll.index('if(!allowDequeue)return new int[]{0};'))
+            self.assertIn('(scoped&&!originalObjectPollScopeMatchesLocked(identity,scope))?-1:-2',object_poll)
+            exact_poll=staging.split('private boolean originalObjectPollScopeMatchesLocked(',1)[1].split('private int[] pollOriginalHostObjectEventFrameLocked(',1)[0]
+            for field in range(9):
+                self.assertIn('scope['+str(field)+']',exact_poll)
+            self.assertIn('java.security.MessageDigest.isEqual(roster.session,ticket.session())',exact_poll)
+            self.assertIn('RoomWire.storySlot(roster,roster.self)==scope[7]',exact_poll)
             object_scope=staging.split('public boolean isOriginalHostObjectScopeCurrentFromGameThread(',1)[1].split('public boolean bindOriginalObjectiveIdsFromGameThread(',1)[0]
             self.assertLess(object_poll.index('RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();'),object_poll.index('client.pollHostObjectEvent(ticket)'))
-            self.assertLess(object_poll.index('originalGuestSourceTicketLocked(false)==null?-1:-2'),object_poll.index('client.pollHostObjectEvent(ticket)'))
+            self.assertLess(object_poll.index('RoomStoryWire.Ticket identity=originalGuestSourceTicketLocked(false);'),object_poll.index('client.pollHostObjectEvent(ticket)'))
             self.assertEqual(staging.count('originalGuestSourceTicketLocked(false)'),1)
             self.assertIn('if(requireFresh&&(age<0||age>3000000000L))return null;',staging)
             self.assertIn('if(raw[0]!=0&&raw[0]!=-2)GuestOriginalHostObjects().Reset();',obj)
