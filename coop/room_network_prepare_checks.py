@@ -956,7 +956,14 @@ class RoomNetPrepareTests(unittest.TestCase):
                           '            originalLocalSceneRunning&&lookSourceMatched&&peerMask!=0,signedHostEpoch);',eye)
             self.assertLess(eye.index('signedHostEpoch=env->CallIntMethod(activity,epochMethod)'),
                             eye.index('PublishOriginalHostNpcValues(env,activity,cls,coreEpisode,'))
-            self.assertIn('static thread_local OriginalHostObjectivePublishCadence objectiveCadence;',eye)
+            self.assertIn('auto& objectiveCadence=OriginalHostObjectiveCadence();',eye)
+            objective_cadence=(root/'src/coop/room_original_objective_source.hpp').read_text(encoding='utf-8')
+            self.assertIn('static thread_local OriginalHostObjectivePublishCadence cadence;',objective_cadence)
+            self.assertIn('elapsed<1000u&&(!checkpointAt_||elapsed<250u)',objective_cadence)
+            checkpoint_witness=(root/'src/coop/room_original_post_frame_witness.hpp').read_text(encoding='utf-8')
+            checkpoint_after=checkpoint_witness.split('inline void ObserveOriginalCheckpointAfter(',1)[1].split('// The existing natural soldier receiver',1)[0]
+            self.assertLess(checkpoint_after.index('!IsOriginalCheckpointAdvance(prior.before,after))return;'),
+                            checkpoint_after.index('OriginalHostObjectiveCadence().NoteCheckpointAdvance('))
             self.assertLess(eye.index('signedHostEpoch=env->CallIntMethod(activity,epochMethod)'),
                             eye.index('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))'))
             self.assertLess(eye.index('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))'),

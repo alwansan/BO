@@ -326,5 +326,46 @@ int main() {
         assert(!cadence.Take(21,world,8,2,10,3400));
         std::cout << "ORIGINAL_HOST_OBJECTIVE_FIRST_COMMIT_SAMPLE_PASS: first committed sample independent of READY timer; 1Hz per scope, transient loss and rollback do not restart; synthetic only\n";
     }
+    // A genuine local checkpoint observation is a scheduling hint only.
+    // Keep the same bounded original-thread cadence and exact scope.
+    {
+        blackcoop::OriginalHostObjectivePublishCadence cadence;
+        cadence.NoteCheckpointAdvance(20,world,1,1,900); // no committed attempt
+        assert(!cadence.Take(20,world,1,1,0,950));
+        assert(cadence.Take(20,world,1,1,7,1000));
+        assert(!cadence.Take(20,world,1,1,7,1250));
+        cadence.NoteCheckpointAdvance(20,world,1,1,1260);
+        assert(cadence.Take(20,world,1,1,7,1260)); // early, not next 1Hz
+        assert(!cadence.Take(20,world,1,1,7,1510)); // one-shot, even failed capture
+        cadence.NoteCheckpointAdvance(20,world,1,1,1520);
+        cadence.NoteCheckpointAdvance(20,world,1,1,1521);
+        assert(cadence.Take(20,world,1,1,7,1521));
+        cadence.NoteCheckpointAdvance(20,world,1,1,1522);
+        assert(!cadence.Take(20,world,1,1,7,1770));
+        assert(cadence.Take(20,world,1,1,7,1771)); // exact minimum
+        assert(!cadence.Take(20,world,1,1,7,2021));
+        // Scope mismatches and rollbacks cannot accelerate the read.
+        cadence.NoteCheckpointAdvance(21,world,1,1,2030);
+        cadence.NoteCheckpointAdvance(20,world+4,1,1,2031);
+        cadence.NoteCheckpointAdvance(20,world,2,1,2032);
+        cadence.NoteCheckpointAdvance(20,world,1,2,2033);
+        cadence.NoteCheckpointAdvance(20,world,1,1,1770);
+        assert(!cadence.Take(20,world,1,1,7,2034));
+        cadence.NoteCheckpointAdvance(20,world,1,1,2040);
+        assert(!cadence.Take(20,world,1,1,0,2041)); // observed COMMIT loss
+        assert(!cadence.Take(20,world,1,1,7,2042));
+        cadence.NoteCheckpointAdvance(20,world,1,1,2100);
+        assert(!cadence.Take(20,world,1,1,7,2099)); // future hint discarded
+        assert(!cadence.Take(20,world,1,1,7,2101));
+        cadence.NoteCheckpointAdvance(20,world,1,1,2200);
+        assert(!cadence.Take(20,world,1,1,7,1770)); // clock rollback
+        assert(!cadence.Take(20,world,1,1,7,2201));
+        assert(cadence.Take(20,world,1,1,7,2771)); // ordinary periodic recovery
+        cadence.NoteCheckpointAdvance(20,world,1,1,2800);
+        assert(cadence.Take(20,world,1,1,8,2801)); // replacement epoch first sample
+        assert(!cadence.Take(20,world,1,1,8,3051)); // hint not carried
+        assert(cadence.Take(20,world,1,1,8,3801));
+        std::cout<<"ORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS one-shot early capture, 250ms minimum, scope/clock/COMMIT loss isolation and ordinary periodic recovery; synthetic only\n";
+    }
     std::cout << "ORIGINAL_OBJECTIVE_SOURCE_PASS\n";
 }

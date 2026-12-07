@@ -105,6 +105,11 @@ inline void ObserveOriginalCheckpointAfter(const OriginalCheckpointObservation& 
     !OriginalModHumanSceneCurrent(prior.scene,SDL_GetTicks())||
     OriginalObservedBoundaryFaults(prior.boundaries,ObserveOriginalBoundarySnapshot())||
     !IsOriginalCheckpointAdvance(prior.before,after))return;
+ // Read-only scheduling hint; do not send checkpoint data, alter a save,
+ // or grant authority to publish/apply objectives. The next existing eye
+ // sample still needs a current exact committed HOST source.
+ OriginalHostObjectiveCadence().NoteCheckpointAdvance(prior.scene.episode,
+     prior.scene.world,prior.scene.level,prior.scene.stage,SDL_GetTicks());
  // Bounded per launch. A unit number is not an engine object identity.
  static thread_local uint32_t episode=0;
  static thread_local std::array<bool,128> emitted{};

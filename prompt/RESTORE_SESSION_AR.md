@@ -1,3 +1,13 @@
+## Chat Work68 — تسريع قراءة الأهداف بعد تقدم checkpoint الطبيعي، 2026-12-07
+
+على `29928e50b5450665390b24743556379063ab8cfb` CI 4/4: preflight47735800737/job146355454492 أكد MOD_HUMAN_BOUNDED_VISUAL_MOTION_PASS وMOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS؛ parallel47735800788 وAndroid source47735800720 وUDP47735800763 ناجحة. لا إعادة يدوية.
+
+فجوة تقدم وظيفية: مسار نشر أهداف المضيف يقرأ دورياً كل ثانية فقط حتى بعد رصد تقدم checkpoint الأصلي المؤهل. نستعمل الرصد الموجود بعد IsOriginalCheckpointAdvance، دون hook أو كاتب جديد: NoteCheckpointAdvance في scheduler thread_local مشترك مع eye witness، scoped episode/world/level/stage بعد محاولة COMMIT سابقة؛ hint واحد يستهلك عند محاولة القراءة، min250ms بين محاولات النطاق نفسه بدلاً من الانتظار1s؛ 1Hz العادي ثابت. فقد COMMIT المرصود أو نطاق/clock مختلف لا ينقل hint. Java exact source وfull record capture وwire/TTL/READY/COMMIT وقواعد تطبيق الهدف الواحد تبقى كما هي. checkpoint لا يعني تغير objective بالضرورة، ولا نشر checkpoint/save أو engine mutation أو AI/actor. حد250ms اختيار محافظ غير مقاس على الهاتف؛ لا ضمان لتزامن هدف أو checkpoint فعلي.
+
+fixture مستقل: first COMMIT/early capture/one shot/minimum/repeated hint/wrong scope/rollback/loss/replacement/periodic recovery، ORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS متوقعة؛ staging يثبت witness بعد تحقق التقدم لا قبله. لم تشغّل الاختبارات محلياً. المسار الخاص والأصول/المفاتيح وفرع المختبر دون تغيير؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تصحيح إعداد fixture الحركة قبل CI، 2026-12-07
 
 نُشر الانتقال البصري في `2bf201562302576c7b6530206b6cf86f0db286cc`. بعد مراجعة fixture الفعلية ظهر أن GetIntArrayRegion استُبدلت في مرحلة اختبار الأسماء وتفرض 55/133 فقط؛ اختبار الحركة المضاف يستخدم schema2 مع peer واحد (22). تصحيح fixture فقط: نصرح schema3 55/133 أو schema2 22 مع exact length/first؛ مسارات JNI الإنتاجية والحركة والقبول unchanged. لم يظهر CI على الرأس الأول عند الاستعلام، ولا ادعاء فشل مقاس؛ لا إعادة تشغيل يدوي. التالي تحقق الرأس الحالي وCI والعلامتين MOD_HUMAN_BOUNDED_VISUAL_MOTION_PASS وMOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS. الهاتفان NOT_READY.
