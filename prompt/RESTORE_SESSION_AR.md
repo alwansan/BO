@@ -1,3 +1,13 @@
+## Chat Work69 — حفظ عمر تقرير تحكم الضيف عند دخول Java، 2026-12-07
+
+على `bdcc758836d11b4db5707990d56150056386e1cc` CI 5/5: Android source47805237958 وUDP47805237954 وAndroid platform47805238041 وpreflight47805238125 وReal TLS47805237928/job146581343468 ناجحة. السجل أكد HOST_ORIGINAL_NPC_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_HOST_NPC_JAVA_SOURCE_QUEUE_CLOCK_PASS وHOST_NPC_QUEUE_EXPIRY_TLS_PASS. لا إعادة يدوية.
+
+فجوة مستقلة في guest controller: RoomAppRooms.offerOriginalGuestControllerFromGameThread يتحقق من الحقول ويمر بالأقفال قبل Client.offerHumanInput الذي يمنح 250ms جديدة. نلتقط sourceAtNs عند دخول Java قبل التحقق، نمرره عبر exact signed scope الموجود إلى offerScopedOriginalHumanInput، ونرفض expired/future بعد encode قبل watermark/clear/offer. writer يحترم الختم نفسه. لا تغيير wire أو 250ms أو native tap/40Hz أو host receipt/READY/COMMIT/actor/AI/save. padSequence المحلي قد يتقدم عند رفض offer كما سابقاً؛ لا ضمان لنقل edge/إفلات ضائع أو عمر native قبل دخول Java أو زمن الشبكة.
+
+fixture raw TLS يرفض expired/future/null scope ثم يقبل نفس client sequence ويثبت axes/yaw/buttons مع ثلاث ضيوف؛ fixture RoomSession يرفض expired/future ضمن scope صالح ثم تستمر sequence1 للثلاثة. GUEST_ORIGINAL_PAD_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_GUEST_PAD_JAVA_SOURCE_QUEUE_CLOCK_PASS متوقعتان؛ staging يثبت capture قبل lock ورفض قبل watermark مع الحراس القائمة. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حفظ عمر عينة أعداء المضيف في طابور TLS، 2026-12-07
 
 على `80e589558cdd921f89175318f5799f5d362ba126` CI 5/5: Android source47803611163 وUDP47803611274 وAndroid platform47803611187 وpreflight47803611242 وReal TLS47803611254/job146575703636 ناجحة. السجل أكد GUEST_ORIGINAL_EYE_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_EYE_RECEIVE_CLOCK_PASS. لا إعادة يدوية.

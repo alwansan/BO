@@ -772,7 +772,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('record("GUEST_INPUT_SUPERSEDED_AT_OUTPUT");',motion_worker)
             self.assertIn('record("GUEST_CAMERA_SUPERSEDED_AT_OUTPUT");',motion_worker)
             self.assertIn('record("GUEST_MOTION_REVOKED_AT_OUTPUT");',motion_worker)
-            self.assertIn('inputFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),false))',tls)
+            self.assertIn('return offerHumanInput(expected,seq,x,y,yaw,lookX,lookY,fire,jump,null);',tls)
+            self.assertIn('return expected!=null&&offerHumanInput(expected,seq,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);',tls)
             self.assertIn('return offerOriginalCameraEye(expected,sequence,x,y,z,bx,by,bz,yaw,null);',tls)
             self.assertIn('return expected!=null&&offerOriginalCameraEye(expected,sequence,x,y,z,bx,by,bz,yaw,sourceAtNs);',tls)
             camera_offer=tls.split('private boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,',1)[1].split('/** Only the RoomSession',1)[0]
@@ -781,7 +782,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(camera_offer.index('if(!publication.freshAt(checkedAt))return false;'),camera_offer.index('lastQueuedEyeSequence=sequence;'))
             self.assertLess(camera_offer.index('lastQueuedEyeSequence=sequence;'),camera_offer.index('cameraFrames.clear();'))
             self.assertLess(camera_offer.index('cameraFrames.clear();'),camera_offer.index('cameraFrames.offer(publication)'))
-            input_offer=tls.split('boolean offerHumanInput(RoomStoryWire.Ticket expected,',1)[1].split('boolean motionFrameCurrentForWrite(',1)[0]
+            input_offer=tls.split('private boolean offerHumanInput(RoomStoryWire.Ticket expected,',1)[1].split('boolean motionFrameCurrentForWrite(',1)[0]
+            self.assertIn('sourceAtNs==null?checkedAt:sourceAtNs,false',input_offer)
+            self.assertLess(input_offer.index('RoomHumanInputWire.encode(ticket,'),input_offer.index('final long checkedAt=System.nanoTime();'))
+            self.assertLess(input_offer.index('if(!publication.freshAt(checkedAt))return false;'),input_offer.index('lastQueuedInputSequence=seq;'))
+            self.assertLess(input_offer.index('lastQueuedInputSequence=seq;'),input_offer.index('inputFrames.clear();'))
+            self.assertLess(input_offer.index('inputFrames.clear();'),input_offer.index('inputFrames.offer(publication)'))
             for motion_offer in (camera_offer,input_offer):
                 self.assertIn('synchronized(lifecycle){',motion_offer)
                 self.assertIn('closed.get()||readySourceRetired||!storyCommitted',motion_offer)
@@ -1734,7 +1740,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('return scoped!=null&&before.same(originalGuestSourceTicketLocked())&&\n                client.npcReceivedCurrent(before,received)?scoped:empty;',npc_poll)
             self.assertLess(human_poll.index('int[] frame=originalGuestCanonicalEnvelopeLocked(before,roster,timed);'),human_poll.index('return frame!=null&&before.same(originalGuestSourceTicketLocked())&&'))
             self.assertLess(npc_poll.index('int[] scoped=originalGuestCanonicalEnvelopeLocked(before,client.snapshot(),frame);'),npc_poll.index('return scoped!=null&&before.same(originalGuestSourceTicketLocked())&&'))
-            self.assertIn('session.offerScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,',app)
+            guest_pad_java=app.split('public static boolean offerOriginalGuestControllerFromGameThread(',1)[1].split('public static void shutdown()',1)[0]
+            self.assertIn('session.offerScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,',guest_pad_java)
+            self.assertLess(guest_pad_java.index('final long sourceAtNs=System.nanoTime();'),guest_pad_java.index('synchronized(RoomAppRooms.class)'))
+            self.assertIn('sequence,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);',guest_pad_java)
+            scoped_pad=staging.split('public boolean offerScopedOriginalGuestInputFromGameThread(',1)[1].split('/** Scoped fixture entry:',1)[0]
+            self.assertLess(scoped_pad.index('!current.same(expected)||episode!=originalRunningReadyEpisode'),scoped_pad.index('client.offerScopedOriginalHumanInput(current,seq,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs)'))
             self.assertIn('RoomStoryWire.Ticket current=originalGuestSourceTicketLocked();',staging)
             self.assertIn('!current.same(expected)||episode!=originalRunningReadyEpisode',staging)
             self.assertIn('padTicket.same(story.ticket)',app)

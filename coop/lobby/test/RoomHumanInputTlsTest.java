@@ -374,7 +374,15 @@ public final class RoomHumanInputTlsTest {
             ok(guest4.acknowledgeSceneLoaded(0,0,13));
             until(()->host.storyCommitted()&&guest2.storyCommitted()&&guest3.storyCommitted()&&guest4.storyCommitted());
             ok(story.includes(1)&&story.includes(2)&&story.includes(3)&&story.includes(4));
-             ok(guest2.offerHumanInput(story,1,-500,150,-12000,18000,-14000,true,false));
+             // Refuse stale/future source reports without reserving sequence 1.
+             ok(!guest2.offerScopedOriginalHumanInput(story,1,1000,0,0,0,0,true,true,
+                 System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(251)));
+             ok(!guest2.offerScopedOriginalHumanInput(story,1,1000,0,0,0,0,true,true,
+                 System.nanoTime()+TimeUnit.SECONDS.toNanos(5)));
+             ok(!guest2.offerScopedOriginalHumanInput(null,1,1000,0,0,0,0,true,true,System.nanoTime()));
+             ok(host.drainLatestTrustedInputs().isEmpty());
+             ok(guest2.offerScopedOriginalHumanInput(story,1,-500,150,-12000,18000,-14000,true,false,
+                 System.nanoTime()));
              ok(guest3.offerHumanInput(story,1,1000,-1000,18000,0,-32768,false,true));
              ok(guest4.offerHumanInput(story,1,-200,-200,9000,32767,0,true,true));
             ok(!guest2.offerHumanInput(1,0,0,0,false,false));
@@ -398,6 +406,8 @@ public final class RoomHumanInputTlsTest {
              ok(received.get(id2).lookX==18000&&received.get(id2).lookY==-14000);
              ok(received.get(id3).lookX==0&&received.get(id3).lookY==-32768);
              ok(received.get(id4).lookX==32767&&received.get(id4).lookY==0);
+             ok(!received.get(id2).jump&&received.get(id2).moveY==150&&received.get(id2).yaw==-12000);
+             System.out.println("GUEST_ORIGINAL_PAD_SOURCE_QUEUE_CLOCK_PASS expired/future/null scope rejected before sequence; fresh same sequence and independent controls reach host; synthetic only");
             ok(host.drainLatestTrustedInputs().isEmpty());
             // Ordinary independent release: each guest in turn releases
             // its controls while the other two continue sending held values.

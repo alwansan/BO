@@ -763,6 +763,11 @@ public final class RoomFourHumanOriginalStageTlsTest {
             for(int i=0;i<4;i++)ok(initial.avatars.get(i).playerId==i+1);
             for(int i=0;i<3;i++)
                 rejectGuestMissingOrRetiredSource(guests[i],ticket,120+i,actualSlots[i]);
+            for(long invalid:new long[]{System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(251),
+                                       System.nanoTime()+TimeUnit.SECONDS.toNanos(5)})
+                ok(!second.offerScopedOriginalGuestInputFromGameThread(ticket,120,ticket.mission,ticket.stage,
+                    ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,actualSlots[0],ticket.participants,
+                    1,0,0,0,0,0,false,false,invalid));
             ok(scopedInput(second,ticket,120,actualSlots[0],1,1000,0,1500,true,false));
             ok(scopedInput(third,ticket,121,actualSlots[1],1,0,1000,-500,false,true));
             ok(scopedInput(fourth,ticket,122,actualSlots[2],1,-1000,0,0,true,true));
@@ -782,6 +787,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 return inputSlots.size()==3;
             });
             ok(inputSlots.containsAll(Arrays.asList(2,3,4)));
+            System.out.println("ORIGINAL_GUEST_PAD_JAVA_SOURCE_QUEUE_CLOCK_PASS scoped guest input rejects old/future source before sequence 1; all three guests progress; synthetic only");
             System.out.println("ORIGINAL_GUEST_SOURCE_STAMP_RETIREMENT_TLS_PASS missing or retired source denies input, camera sequence and human world read on all three guests; restored scope delivers input sequence 1; synthetic only");
             ok(host.originalHostInputScopeCurrentFromGameThread(ticket));
             java.util.concurrent.atomic.AtomicBoolean foreignInputDenied=new java.util.concurrent.atomic.AtomicBoolean();

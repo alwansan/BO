@@ -1043,8 +1043,8 @@ public final class RoomTls {
         }
     }
     // A local publication carries its own immutable timestamp with its bytes.
-    // For scoped original eye/feet it starts at the Java source callback;
-    // generic fixtures and input retain the enqueue clock. Selection or
+    // For scoped original eye/feet and pad it starts at the Java source
+    // callback; generic fixtures retain the enqueue clock. Selection or
     // waiting for output cannot renew it. Not a remote clock or wire field.
     static final class QueuedGuestMotion {
         final byte[] frame;
@@ -1550,6 +1550,14 @@ public final class RoomTls {
          }
          public boolean offerHumanInput(RoomStoryWire.Ticket expected,int seq,int x,int y,int yaw,
                                         int lookX,int lookY,boolean fire,boolean jump)throws IOException {
+            return offerHumanInput(expected,seq,x,y,yaw,lookX,lookY,fire,jump,null);
+         }
+         boolean offerScopedOriginalHumanInput(RoomStoryWire.Ticket expected,int seq,int x,int y,int yaw,
+                                        int lookX,int lookY,boolean fire,boolean jump,long sourceAtNs)throws IOException {
+            return expected!=null&&offerHumanInput(expected,seq,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);
+         }
+         private boolean offerHumanInput(RoomStoryWire.Ticket expected,int seq,int x,int y,int yaw,
+                                        int lookX,int lookY,boolean fire,boolean jump,Long sourceAtNs)throws IOException {
             synchronized(lifecycle){
                 RoomStoryWire.Ticket ticket=story;
                 RoomWire.State state=view;
@@ -1559,9 +1567,13 @@ public final class RoomTls {
                    !MessageDigest.isEqual(state.session,ticket.session())||
                    seq<=lastQueuedInputSequence)return false;
                  byte[] frame=RoomHumanInputWire.encode(ticket,seq,x,y,yaw,lookX,lookY,fire,jump);
+                final long checkedAt=System.nanoTime();
+                QueuedGuestMotion publication=new QueuedGuestMotion(frame,
+                    sourceAtNs==null?checkedAt:sourceAtNs,false);
+                if(!publication.freshAt(checkedAt))return false;
                 lastQueuedInputSequence=seq;
                 inputFrames.clear();
-                return inputFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),false));
+                return inputFrames.offer(publication);
             }
         }
         // Queue removal is not authorization. The original source can

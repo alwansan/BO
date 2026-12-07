@@ -734,7 +734,7 @@ public final class RoomSession implements AutoCloseable {
     public boolean offerScopedOriginalGuestInputFromGameThread(
             RoomStoryWire.Ticket expected,int episode,int level,int stage,int epoch,
             int revision,long token,int slot,int participants,int seq,int x,int y,int yaw,
-            int lookX,int lookY,boolean fire,boolean jump)throws IOException{
+            int lookX,int lookY,boolean fire,boolean jump,long sourceAtNs)throws IOException{
         synchronized(lock){
             RoomStoryWire.Ticket current=originalGuestSourceTicketLocked();
             if(current==null||expected==null||!current.same(expected)||episode!=originalRunningReadyEpisode||
@@ -744,8 +744,16 @@ public final class RoomSession implements AutoCloseable {
                 return false;
             RoomWire.State roster=client.snapshot();
             if(roster==null||RoomWire.storySlot(roster,roster.self)!=slot)return false;
-            return client.offerHumanInput(current,seq,x,y,yaw,lookX,lookY,fire,jump);
+            return client.offerScopedOriginalHumanInput(current,seq,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);
         }
+    }
+    /** Scoped fixture entry: production captures its earlier Java callback stamp. */
+    public boolean offerScopedOriginalGuestInputFromGameThread(
+            RoomStoryWire.Ticket expected,int episode,int level,int stage,int epoch,
+            int revision,long token,int slot,int participants,int seq,int x,int y,int yaw,
+            int lookX,int lookY,boolean fire,boolean jump)throws IOException{
+        return offerScopedOriginalGuestInputFromGameThread(expected,episode,level,stage,epoch,
+            revision,token,slot,participants,seq,x,y,yaw,lookX,lookY,fire,jump,System.nanoTime());
     }
     /** Trust comes from TLS peer identity; generic transport fixture API. */
     public java.util.List<RoomTls.Server.TrustedInput> drainHumanInputsFromGameThread(){

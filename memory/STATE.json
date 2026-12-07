@@ -1,4 +1,26 @@
 {
+  "work69ChatGuestPadJavaSourceQueueClock": {
+    "date": "2026-12-07",
+    "base": "bdcc758836d11b4db5707990d56150056386e1cc",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "androidSource": 47805237958,
+      "udp": 47805237954,
+      "androidPlatform": 47805238041,
+      "tls": 47805237928,
+      "tlsJob": 146581343468,
+      "preflight": 47805238125,
+      "markers": [
+        "HOST_ORIGINAL_NPC_SOURCE_QUEUE_CLOCK_PASS",
+        "ORIGINAL_HOST_NPC_JAVA_SOURCE_QUEUE_CLOCK_PASS"
+      ]
+    },
+    "change": "Independent guest pad sender: capture Java callback entry before validation/locks, carry exact scope and monotonic stamp through RoomSession and TLS; reject stale/future report after encoding before input sequence/queue mutation. Existing 250ms output deadline uses same stamp. Generic fixtures unchanged, no wire or native pad changes.",
+    "test": "GUEST_ORIGINAL_PAD_SOURCE_QUEUE_CLOCK_PASS and ORIGINAL_GUEST_PAD_JAVA_SOURCE_QUEUE_CLOCK_PASS expected; raw TLS and scoped session old/future rejection, fresh same sequence, independent inputs; staging pins ordering. Not run locally.",
+    "next": "Verify automatic CI and markers then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostNpcJavaSourceQueueClock": {
     "date": "2026-12-07",
     "base": "80e589558cdd921f89175318f5799f5d362ba126",
