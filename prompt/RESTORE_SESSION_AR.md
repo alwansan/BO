@@ -1,3 +1,13 @@
+## Chat Work69 — عزل طابور التفاعل بعد رفض حدث مسحوب، 2026-12-07
+
+على `710cf4951d3b82a3c86fd02551f54982c51ed795` CI 5/5: TLS47744641962/job146383527579 أكد HOST_PAD_PREVIEW_BOUNDARY_AXIS_PASS وHOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS؛ Android source47744641920 وUDP47744641973 وAndroid platform47744641978 وpreflight47744642011 ناجحة. لا إعادة يدوية.
+
+فجوة في poll التفاعل الأصلي: بعد dequeue فعلي من Java، Ingest قد يرفض الحقول قبل الوصول لحارس sequence؛ سابقاً تبقى الأحداث السابقة قابلة للتطبيق حتى ظهور gap لاحقاً. QuarantineRejectedPoll يعزل stream فور الرفض تحت owner، لا يُتاح prefix ولا dequeue جديد، يحتفظ watermark وحارس Reset الموجود. لا تعديل في raw wire أو TLS producer أو status-only أو source-age pause أو capacity64 أو native writer/AI/save/READY/COMMIT. سياسة محافظة: لا استعادة حدث ضائع أو retry؛ العزل ينتهي وفق Reset الموجود عند فقد المصدر، وليس ضماناً للتقارب أو تنفيذ اللعبة.
+
+fixture real JNI/TLS: seq1 pending، seq2 dequeue حقيقي ثم تحريف نسخة JNI في token/kind/part/prestate (4 غرف منفصلة)، تأكيد Java authority للـseq2، عزل prefix ومنع سحب seq3، Reset المصدر؛ REAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS متوقعة. staging يثبت العزل قبل diagnostic. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — استقلال محوري حركة preview والأزرار عند الحد، 2026-12-07
 
 على `7b3739fb8c31918475eb60c5d8e90eef5c42baf2` CI 4/4: preflight47743466294/job146379792649 أكد ORIGINAL_GUEST_HUMAN_BRIDGE_WATERMARK_PASS وORIGINAL_GUEST_NPC_BRIDGE_WATERMARK_PASS؛ parallel47743466289 وAndroid source47743466286 وUDP47743466276 ناجحة. لا إعادة يدوية.

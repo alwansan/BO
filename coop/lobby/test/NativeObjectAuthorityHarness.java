@@ -11,6 +11,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     private static native boolean verify(NativeObjectAuthorityHarness activity,int mode);
     private static native boolean verifyPoll(NativeObjectAuthorityHarness activity);
     private static native boolean verifyCapacity(NativeObjectAuthorityHarness activity,boolean revoke);
+    private static native boolean verifyRejectedPoll(NativeObjectAuthorityHarness activity,int fault);
     public static void main(String[] args)throws Exception{
         System.load(args[1]);
         for(int mode=0;mode<9;++mode){
@@ -24,6 +25,12 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
             System.out.println("REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS");
             System.out.println("REAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS same ticket pauses without dequeue or authority, exact FIFO resumes; synthetic only");
         }
+        for(int fault=1;fault<=4;++fault){
+            try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
+                if(!verifyRejectedPoll(activity,fault))throw new AssertionError("Native rejected dequeue");
+            }
+        }
+        System.out.println("REAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS four malformed consumed events quarantine pending prefix and stop further pops; synthetic only");
         for(boolean revoke:new boolean[]{false,true}){
             try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
                 if(!verifyCapacity(activity,revoke))throw new AssertionError("Native FIFO capacity");
@@ -39,6 +46,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     public boolean cancelDuringApply;
     public boolean throwDuringCheck;
     public boolean throwAfterObjectDequeue,waitForObjectPoll,staleObjectSource;
+    public int corruptDequeuedObject;
     public void queuePollFixtureEvent(int ordinal)throws Exception{
         host.observeOriginalStageIdentityFromGameThread(55,0,1);
         if(!host.offerOriginalHostPropDepletionFromGameThread(55,0,1,
@@ -62,6 +70,17 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
         });
         if(throwAfterObjectDequeue&&received[0].length==14)
             throw new IllegalStateException("Synthetic failure after dequeue");
+        if(received[0].length==14){
+            // Only the returned JNI copy is damaged. TLS and the real Java
+            // dequeue have already accepted the unmodified event.
+            switch(corruptDequeuedObject){
+                case 1: received[0][3]^=1;break; // wrong token
+                case 2: received[0][8]=0;break; // invalid kind
+                case 3: received[0][10]=received[0][11];break; // invalid part
+                case 4: received[0][13]=0;break; // invalid prestate
+                default: break;
+            }
+        }
         return received[0];
     }
     private interface Condition { boolean ready() throws Exception; }

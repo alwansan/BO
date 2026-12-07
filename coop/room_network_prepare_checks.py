@@ -1238,6 +1238,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             objContract=(root/'src/coop/room_original_guest_host_object_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('coopPollHostObjectEventFromGameThread',obj)
             self.assertIn('GuestOriginalHostObjects().Ingest(',obj)
+            rejected_poll=obj.split('if(!GuestOriginalHostObjects().Ingest(',1)[1]
+            self.assertLess(rejected_poll.index('GuestOriginalHostObjects().QuarantineRejectedPoll();'),
+                            rejected_poll.index('SendSafeWorldCodeToAndroid(103)'))
+            self.assertIn('void QuarantineRejectedPoll()noexcept{',objContract)
+            self.assertIn('if(owner())poisoned_=true;',objContract)
             object_poll=obj.split('inline void PollHostObjectEventsOnOriginalGuestThread(',1)[1]
             before_call,after_call=object_poll.split('jobject response=env->CallObjectMethod(activity,method,static_cast<jboolean>(canDequeue));',1)
             self.assertIn('"coopPollHostObjectEventFromGameThread","(Z)[I"',before_call)

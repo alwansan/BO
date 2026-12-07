@@ -271,6 +271,13 @@ class OriginalGuestHostObjectInbox final {
    PopHead();
   return OriginalObjectApplyResult::Applied;
  }
+ // A returned event has already left Java's ordered FIFO. A failed
+ // native decode/ingest is not a harmless unavailable read: the missing
+ // sequence cannot be recovered by applying the retained prefix.
+ // Preserve the existing quarantine/reset boundary and sequence watermark.
+ void QuarantineRejectedPoll()noexcept{
+  if(owner())poisoned_=true;
+ }
  // Only the original owner may ask for another irreversible Java pop.
  // The caller checks local launch first; a new signed scope may empty FIFO.
  bool CanAcceptPolledEvent()const noexcept{

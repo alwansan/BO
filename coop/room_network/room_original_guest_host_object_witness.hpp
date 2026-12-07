@@ -168,9 +168,11 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
   std::array<int32_t,kPartWords> safe{};
   for(jsize i=0;i<n;i++)safe[static_cast<size_t>(i)]=
   static_cast<int32_t>(raw[static_cast<size_t>(i)]);
-  if(GuestOriginalHostObjects().Ingest(safe.data(),static_cast<size_t>(n),key)){
+  if(!GuestOriginalHostObjects().Ingest(safe.data(),static_cast<size_t>(n),key)){
+   GuestOriginalHostObjects().QuarantineRejectedPoll();
+   return; // a dequeued event was not retained: stop the partial stream
+  }
   static bool first=false;
   if(!first){first=true;SendSafeWorldCodeToAndroid(103);}
- }
 }
 } // namespace blackcoop

@@ -284,6 +284,60 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyPoll(
 }
 
 
+// A real TLS event is popped by Java, then the fixture corrupts exactly
+// one field before the existing native poll. No original object is written.
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyRejectedPoll(
+    JNIEnv* env,jclass,jobject activity,jint fault){
+ assert(fault>=1&&fault<=4);
+ const auto cls=env->GetObjectClass(activity);
+ assert(cls&&!env->ExceptionCheck());
+ const auto readScope=env->GetMethodID(cls,"scope","()[I");
+ const auto arr=static_cast<jintArray>(env->CallObjectMethod(activity,readScope));
+ assert(arr&&!env->ExceptionCheck());
+ jint raw[9]{};
+ env->GetIntArrayRegion(arr,0,9,raw);
+ assert(!env->ExceptionCheck());env->DeleteLocalRef(arr);
+ const OriginalGuestPreparedStory plan{uint32_t(raw[3]),uint32_t(raw[4]),
+     uint32_t(raw[5]),uint32_t(raw[6]),uint8_t(raw[1]),uint8_t(raw[2]),
+     uint8_t(raw[7]),uint8_t(raw[8])};
+ auto& gate=GuestOriginalLaunchMatch();gate.Reset();
+ assert(gate.ObserveOriginalStreamingEntry(uint32_t(raw[0]),raw[1],raw[2],&plan)==78);
+ for(unsigned i=0;i<30;++i)gate.ObserveOriginalRunningWorld(
+     uint32_t(raw[0]),0x100000u,raw[1],raw[2],true);
+ OriginalGuestLaunchMatchKey key{};assert(gate.ReadMatchedKey(key));
+ auto& inbox=GuestOriginalHostObjects();inbox.Reset();
+ const auto offer=env->GetMethodID(cls,"queuePollFixtureEvent","(I)V");
+ const auto corrupt=env->GetFieldID(cls,"corruptDequeuedObject","I");
+ const auto wait=env->GetFieldID(cls,"waitForObjectPoll","Z");
+ assert(offer&&corrupt&&wait&&!env->ExceptionCheck());
+ auto queue=[&](jint ordinal){
+  env->CallVoidMethod(activity,offer,ordinal);
+  assert(!env->ExceptionCheck());
+ };
+ auto poll=[&](){
+  PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,true);
+  assert(!env->ExceptionCheck());
+ };
+ env->SetBooleanField(activity,wait,JNI_TRUE);
+ queue(14);poll();
+ assert(inbox.Pending()==1&&!inbox.Poisoned());
+ assert(OriginalHostObjectAuthorityCurrent(env,activity,key,1));
+ env->SetIntField(activity,corrupt,fault);
+ queue(15);poll(); // Java really dequeued seq2, native rejected its contents
+ assert(OriginalHostObjectAuthorityCurrent(env,activity,key,2));
+ assert(inbox.Poisoned()&&inbox.Pending()==0&&!inbox.CanAcceptPolledEvent());
+ OriginalHostObjectEvent event{};OriginalUnitPropKey authored{};
+ assert(!inbox.Take(event)&&!inbox.PeekPart(key,event,authored));
+ env->SetIntField(activity,corrupt,0);
+ queue(16);poll(); // no further dequeue while the same stream is quarantined
+ assert(inbox.Poisoned()&&!OriginalHostObjectAuthorityCurrent(env,activity,key,3));
+ PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,false);
+ assert(!inbox.Poisoned()&&inbox.Pending()==0);
+ env->DeleteLocalRef(cls);
+ return JNI_TRUE;
+}
+
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyCapacity(
     JNIEnv* env,jclass,jobject activity,jboolean revoke){
