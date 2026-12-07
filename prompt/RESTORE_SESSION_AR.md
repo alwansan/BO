@@ -1,3 +1,11 @@
+## Chat Work69 — صلاحية لقطة البشر من وقت دخول عينة المضيف، 2026-12-07
+
+رأس التصحيح `0040996ced8e448a0131ff643437c043a8103cfa`: CI 3/3، preflight47798365345/job146557751598 أكد Ran 11 tests وORIGINAL_PAD_CAPTURE_ORDER_PASS وORIGINAL_PAD_AXIS_ROUNDTRIP_PASS وORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS؛ Android source47798365357 وUDP47798365160 ناجحة. فحص HOST_STAGED_CONTROL_PER_PEER_USE_CLOCK_PASS مثبت سابقاً في TLS47796903055/job146552823453. لا إعادة يدوية.
+
+فجوة مستقلة في نشر مواضع البشر: RoomSession يحتفظ بوقت lastEye.atNs عند دخول العينة إلى Java للعرض المحلي، لكن Server.offerWorldSnapshot كان يبدأ350ms جديدة بعد reconciliation/encoding. نثبت sourceAtNs قبل تجهيز avatars؛ offerOriginalWorldSnapshot مع نفس التذكرة والحقل الزمني المحلي، فحص freshness بعد الترميز وتحت lock قبل تحريك server tick أو نشر fanout. نفس الختم للعرض المحلي ولكل writer، لا تجديد عند select؛ generic fixture API يبقى على stamp وقت العرض. اختبار TLS الحقيقي على ثلاثة ضيوف يرفض expired/future/null ticket ثم يقبل fresh بنفس tick؛ fixture writer المتأخر يستعمل أيضاً مسار المصدر. HOST_ORIGINAL_WORLD_SOURCE_QUEUE_CLOCK_PASS متوقعة. هذا عمر Java callback وليس إثبات عمر العينة الأصلية على الهاتف أو مدة الشبكة؛ لا تغيير wire أو350ms أو READY/COMMIT أو AI/actor/save؛ host attempt tick قد يبقى مستهلكاً عند رفض offer كما سابقاً. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تصحيح توقع فحص المصدر للتحقق الزمني لكل لاعب، 2026-12-07
 
 على `df6ff5d5761c72398f9e53e331999608581c4a7d` CI 4/5. Real TLS47796903055/job146552823453 أكد HOST_STAGED_CONTROL_PER_PEER_USE_CLOCK_PASS (250/251/250ms) وHOST_FIRST_FEET_STAGED_CONTROLS_PASS؛ Android platform47796902859 وAndroid source47796903045 وUDP47796902992 ناجحة. preflight47796903131/job146552823626 تعثر بعد 11 tests بسبب السطر712: assertion سابق ما زال يتوقع sample.value,now,sample.receivedAtMs. صحح التوقع في drain المحدد إلى System.nanoTime() مع رفض الصيغة المشتركة القديمة؛ تبقى حراس المصدر وترتيب الاستعمال والعدد2 وفحص staged clock كما هي. لا تعديل production ولا إعادة يدوية للفحوص المحسومة.

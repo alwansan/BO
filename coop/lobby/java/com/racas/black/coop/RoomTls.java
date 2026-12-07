@@ -47,7 +47,9 @@ public final class RoomTls {
     }
     // A host publication's age is shared across independent peer slots.
     // Replacing/selecting the reference does not start a new local lifetime.
-    // This limit covers queue residence, not travel over a TLS socket.
+    // For original host world values this includes Java-side preparation
+    // since the captured eye/feet callback. For generic transport fixtures
+    // it starts at publication. Neither is a bound on TLS socket travel.
     static final class HostWorldPublication {
         final byte[] frame;
         private final long publishedAtNs;
@@ -339,6 +341,16 @@ public final class RoomTls {
         }
         boolean offerWorldSnapshot(RoomStoryWire.Ticket expected,int tick,
                  List<RoomWorldSnapshotWire.Avatar> avatars)throws IOException{
+            return offerWorldSnapshot(expected,tick,avatars,null);
+        }
+        // Original source caller supplies the SAME local monotonic stamp
+        // used by its own host presentation. No guest time or wire field.
+        boolean offerOriginalWorldSnapshot(RoomStoryWire.Ticket expected,int tick,
+                 List<RoomWorldSnapshotWire.Avatar> avatars,long sourceAtNs)throws IOException{
+            return expected!=null&&offerWorldSnapshot(expected,tick,avatars,sourceAtNs);
+        }
+        private boolean offerWorldSnapshot(RoomStoryWire.Ticket expected,int tick,
+                 List<RoomWorldSnapshotWire.Avatar> avatars,Long sourceAtNs)throws IOException{
             synchronized(lock){
                 if(closed||story==null||!storyCommitted||
                    (expected!=null&&!expected.same(story))||
@@ -358,7 +370,12 @@ public final class RoomTls {
                 if(seen!=story.participants)
                     throw new IOException("Incomplete compact story snapshot");
                 byte[] wire=RoomWorldSnapshotWire.encode(snap);
-                HostWorldPublication publication=new HostWorldPublication(wire,System.nanoTime());
+                final long checkedAt=System.nanoTime();
+                HostWorldPublication publication=new HostWorldPublication(wire,
+                    sourceAtNs==null?checkedAt:sourceAtNs);
+                // Preparation/encoding or waiting for the monitor must not
+                // give old original host values a new 350ms queue lifetime.
+                if(!publication.freshAt(checkedAt))return false;
                 lastWorldSnapshotTick=tick;
                 for(Peer peer:peers.values())
                     if(!peer.dead.get())peer.latestWorldFrame.set(publication);

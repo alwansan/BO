@@ -535,6 +535,7 @@ public final class RoomSession implements AutoCloseable {
                     // host world producers, including retirement and stamp.
                     RoomStoryWire.Ticket exact=originalHostObjectTicketLocked(episode);
                     if(exact==null||exact.mission!=level||exact.stage!=stage)return true;
+                    final long sourceAtNs=lastEye.atNs;
                     java.util.List<RoomWorldSnapshotWire.Avatar> avatars=
                         new java.util.ArrayList<>(4);
                     // The real original actor's +0xA0 BODY FEET, not eye +0x100.
@@ -567,10 +568,10 @@ public final class RoomSession implements AutoCloseable {
                     // world tick or offer a frame on a now-ineligible source.
                     if(!exact.same(originalHostObjectTicketLocked(episode)))return true;
                     int tick=++hostEyeWorldTick;
-                    if(host.offerWorldSnapshot(exact,tick,avatars)&&
+                    if(host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs)&&
                        exact.same(originalHostObjectTicketLocked(episode))){
                         publishedEyeWorld=RoomWorldSnapshotWire.create(exact,tick,avatars);
-                        publishedEyeWorldAtNs=lastEye.atNs;
+                        publishedEyeWorldAtNs=sourceAtNs;
                     }
                 }
             }catch(IOException sourceOrTransportError){

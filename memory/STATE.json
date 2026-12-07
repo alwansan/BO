@@ -1,4 +1,22 @@
 {
+  "work69ChatHostWorldSourceQueueClock": {
+    "date": "2026-12-07",
+    "base": "0040996ced8e448a0131ff643437c043a8103cfa",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "preflight": 47798365345,
+      "preflightJob": 146557751598,
+      "androidSource": 47798365357,
+      "udp": 47798365160,
+      "priorTls": 47796903055,
+      "priorTlsJob": 146552823453
+    },
+    "change": "Original host world source uses the same captured Java eye callback timestamp for host display and TLS fanout. Reject expired/future after encode before server tick/queue mutation. Generic transport offers retain publication-clock semantics. Writer continues using existing immutable stamp. No wire or limit change.",
+    "test": "HOST_ORIGINAL_WORLD_SOURCE_QUEUE_CLOCK_PASS expected; real TLS expired/future/null refusal, same server tick accepted with fresh source and three guests; existing peer-local expiry uses source-stamped offer. Not run locally.",
+    "next": "Verify automatic CI and marker, then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostControlClockPreflightCorrection": {
     "date": "2026-12-07",
     "base": "df6ff5d5761c72398f9e53e331999608581c4a7d",

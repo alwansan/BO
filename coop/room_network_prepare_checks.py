@@ -787,7 +787,13 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(world_writer.index('revision!=story.rosterRevision'),world_writer.index('takeHostWorldFrame(lock,owned.outbound,owned.latestWorldFrame)'))
             self.assertLess(world_writer.index('takeHostWorldFrame(lock,owned.outbound,owned.latestWorldFrame)'),world_writer.index('world.freshAt(System.nanoTime())'))
             self.assertLess(world_writer.index('world.freshAt(System.nanoTime())'),world_writer.index('RoomWire.write(out,world.frame)'))
-            self.assertIn('HostWorldPublication publication=new HostWorldPublication(wire,System.nanoTime());',tls)
+            world_offer=tls.split('private boolean offerWorldSnapshot(RoomStoryWire.Ticket expected,int tick,',1)[1].split('// A real ORIGINAL host-source sample:',1)[0]
+            self.assertIn('return expected!=null&&offerWorldSnapshot(expected,tick,avatars,sourceAtNs);',tls)
+            self.assertIn('return offerWorldSnapshot(expected,tick,avatars,null);',tls)
+            self.assertIn('sourceAtNs==null?checkedAt:sourceAtNs',world_offer)
+            self.assertLess(world_offer.index('RoomWorldSnapshotWire.encode(snap)'),world_offer.index('final long checkedAt=System.nanoTime();'))
+            self.assertLess(world_offer.index('if(!publication.freshAt(checkedAt))return false;'),world_offer.index('lastWorldSnapshotTick=tick;'))
+            self.assertLess(world_offer.index('lastWorldSnapshotTick=tick;'),world_offer.index('peer.latestWorldFrame.set(publication);'))
             self.assertIn('peer.latestWorldFrame.set(publication);',tls)
             self.assertNotIn('owned.latestWorldFrame.getAndSet(null)',world_writer)
             self.assertIn('owned.send(RoomWire.pulse(RoomWire.PONG,sequence));',tls)
@@ -1045,7 +1051,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('episode!=originalRunningReadyEpisode',session)
             self.assertIn('client.offerOriginalCameraEye(exact,',session)
             self.assertIn('++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw)',session)
-            self.assertIn('host.offerWorldSnapshot(exact,tick,avatars)',session)
+            self.assertIn('host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs)',session)
             host_eye=session.split('else if(phase==Phase.HOSTING&&host!=null&&host.isRunning()&&',1)[1].split('}catch(IOException sourceOrTransportError)',1)[0]
             self.assertLess(host_eye.index('RoomStoryWire.Ticket exact=originalHostObjectTicketLocked(episode);'),
                             host_eye.index('hostHumanPoses.observeHostSourceFeet('))
@@ -1053,7 +1059,10 @@ class RoomNetPrepareTests(unittest.TestCase):
                             host_eye.index('hostHumanPoses.applyStagedAuthenticated(exact,System::nanoTime);'))
             self.assertLess(host_eye.rindex('if(!exact.same(originalHostObjectTicketLocked(episode)))return true;'),
                             host_eye.index('int tick=++hostEyeWorldTick;'))
-            self.assertIn('if(host.offerWorldSnapshot(exact,tick,avatars)&&\n                       exact.same(originalHostObjectTicketLocked(episode))){',host_eye)
+            self.assertIn('if(host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs)&&\n                       exact.same(originalHostObjectTicketLocked(episode))){',host_eye)
+            self.assertLess(host_eye.index('final long sourceAtNs=lastEye.atNs;'),host_eye.index('hostHumanPoses.reconcileOriginalGuestFeet(exact,'))
+            self.assertLess(host_eye.index('host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs)'),host_eye.index('publishedEyeWorldAtNs=sourceAtNs;'))
+            self.assertNotIn('publishedEyeWorldAtNs=lastEye.atNs;',host_eye)
             eye_bridge=(root/'src/coop/room_original_eye_value_bridge.hpp').read_text(encoding='utf-8')
             self.assertIn('SDL_GetAndroidJNIEnv()',eye_bridge)
             self.assertLess(eye.index('if(!AcquireOriginalEyeValueBridge(env,activity,cls))return;'),

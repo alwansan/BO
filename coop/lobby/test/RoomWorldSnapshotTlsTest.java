@@ -74,7 +74,7 @@ public final class RoomWorldSnapshotTlsTest {
                 ok(host.offerNpcWorld(1,pair));
                 ok(held.await(2,TimeUnit.SECONDS));
                 List<RoomWorldSnapshotWire.Avatar> avatars=Arrays.asList(A(1,100),A(2,200),A(3,300));
-                ok(host.offerWorldSnapshot(ticket,1,avatars));
+                ok(host.offerOriginalWorldSnapshot(ticket,1,avatars,System.nanoTime()));
                 // Capture which guest was observed fresh in the predicate;
                 // a second read could cross its receive-expiry boundary.
                 final RoomTls.Client[] fast={null};
@@ -136,8 +136,18 @@ public final class RoomWorldSnapshotTlsTest {
             ok(four.acknowledgeSceneLoaded(0,0,24));
             until(()->host.storyCommitted()&&two.storyCommitted()&&
                     three.storyCommitted()&&four.storyCommitted());
-            ok(host.offerWorldSnapshot(1,avatars));
+            // Actual source-stamped offer, not a generic queue timestamp.
+            // Rejected old/future samples must not consume a server tick
+            // or publish to any of the three authenticated guests.
+            ok(!host.offerOriginalWorldSnapshot(ticket,1,avatars,
+                System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(351)));
+            ok(!host.offerOriginalWorldSnapshot(ticket,1,avatars,
+                System.nanoTime()+TimeUnit.SECONDS.toNanos(5)));
+            ok(!host.offerOriginalWorldSnapshot(null,1,avatars,System.nanoTime()));
+            ok(two.worldSnapshot()==null&&three.worldSnapshot()==null&&four.worldSnapshot()==null);
+            ok(host.offerOriginalWorldSnapshot(ticket,1,avatars,System.nanoTime()));
             until(()->has(two,1,ticket)&&has(three,1,ticket)&&has(four,1,ticket));
+            System.out.println("HOST_ORIGINAL_WORLD_SOURCE_QUEUE_CLOCK_PASS expired/future original sample rejected without consuming server tick, fresh source reaches three guests; synthetic only");
             ok(!host.offerWorldSnapshot(1,avatars)); // replay
             ok(two.worldSnapshot().avatars.get(0).playerId==1);
             ok(two.worldSnapshot().avatars.get(3).playerId==ids[2]);
