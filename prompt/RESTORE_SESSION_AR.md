@@ -1,3 +1,13 @@
+## Chat Work68 — تهيئة مواقع الضيوف داخل الحد العددي، 2026-12-07
+
+على `b765c4e4c2ee4d26fd639a162969f4b3fb48851b` CI 2/2: WARP47720014510/job146305255124 أكد WHOLE_DEPTH_CLIP_PEER_WARP_PASS وMOD_HUMAN_PAD_INTENT_WARP_PASS (29 total marker fenced leases) وACTUAL_SDK_WARP_RASTERIZATION_PASS وCTest1/1؛ UDP47720014409 ناجح. أُغلق فشل التحقق السابق بلا إعادة يدوية.
+
+فجوة حركة مستقلة: RoomHostHumanKinematics.observeHostSourceFeet يرفض seed لكل الغرفة إذا تجاوز x+(id-1)*75 الحد +20,000,000cm رغم أن قدم المضيف صالحة. حدد أعلى guest slot موجود؛ احتفظ +X حيث يتسع، واعكس كل الإزاحات إلى -X فقط إذا تجاوز ذلك slot الحد. لا تغيير التباعد75cm أو Y/Z أو هوية/عدد الأعضاء أو فحص owner والتذكرة أو سرعة preview/reconcile/receive age أو actual pose flags أو wire/READY/COMMIT/actor/physics/AI/save. الحد عددي لا جدار أو تضاريس أصلية؛ لا عطل هاتف مقاس ولا إدعاء إنشاء لاعب.
+
+اختبار RoomHostHumanKinematicsTest: 7 masks فيها مضيف وضيف على الأقل، 6 مواقع (حد سالب، قريب، وسط، آخر seed موجب صالح، بعده1cm، أقصى موجب) =42 layouts؛ كل slot مطابق ومميز بلا pose مصدق، pad ثم feet/yaw مستقلان، لا إعادة seed عند تغير قدم المضيف، reset لتذكرة جديدة؛ استبدال توقع رفض MAX_CM القديم برفض MAX_CM+1. HOST_GUEST_SEED_COORDINATE_RANGE_PASS متوقعة؛ فحص staging يربط المنطق. لم يشغّل محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — تصحيح تحقق تقرير WARP بعد نجاح الرسم، 2026-12-07
 
 على `ee906761163c800692c27cf0f2d4d1d3e1174502` CI 4/5: preflight47719141408/job146302408519 أكد MOD_HUMAN_WHOLE_DEPTH_CLIP_ORDER_PASS؛ parallel47719141765 وAndroid source47719141337 وUDP47719141258 ناجحة. WARP47719141272/job146302407934: CTest 1/1 ناجح، pixel clipped_third_near_peer2 وclipped_third_reverse_near_peer3 مطابقة، WHOLE_DEPTH_CLIP_PEER_WARP_PASS وACTUAL_SDK_WARP_RASTERIZATION_PASS ظاهرتان. فشل خطوة تحقق JSON بعد CTest لأنها لا تزال تشترط 23 عملية تخصيص وتحرير، بينما الحارسان داخل fixture والـJSON يشترطان29 (إضافة3+3). لا فشل رسم.

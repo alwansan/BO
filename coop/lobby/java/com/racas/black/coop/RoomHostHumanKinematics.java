@@ -58,9 +58,16 @@ final class RoomHostHumanKinematics {
             ticket=source;
         }
         if(!seeded){
+            // Preserve the ordinary +X layout unless the highest occupied
+            // guest slot would exceed the representable coordinate range.
+            // Then seed the whole roster inward, retaining slot spacing.
+            // This is a numerical bound, not original map/collision geometry.
+            int lastGuest=4;
+            while(lastGuest>1&&!ticket.includes(lastGuest))--lastGuest;
+            final int direction=(long)x+(long)(lastGuest-1)*OFFSET_CM>MAX_CM?-1:1;
             for(int id=2;id<=4;id++){
                 if(!ticket.includes(id))continue;
-                long proposedX=(long)x+(long)(id-1)*OFFSET_CM;
+                long proposedX=(long)x+(long)direction*(id-1)*OFFSET_CM;
                 if(proposedX>MAX_CM||proposedX< -MAX_CM){
                     resetForNewRoom();return false;
                 }

@@ -281,7 +281,52 @@ public final class RoomHostHumanKinematicsTest {
         ok(find(host.remotePoses(next,1320L),2).xCm==1083);
         System.out.println("HOST_PAD_PREVIEW_RECEIPT_CLOCK_PASS: independent bounded pad-only preview steps from trusted receipt times, equal-time release, rollback/expiry rejection, new ticket reset; synthetic only");
     }
+    static void seedAllGuestSlotsWithinCoordinateRange()throws Exception{
+        final int bound=RoomHostHumanKinematics.MAX_CM;
+        // Cover every host-inclusive, nonempty guest subset, including
+        // sparse fixture tickets. Do not reverse a layout unnecessarily.
+        for(int mask=3;mask<=15;mask+=2){
+            int last=4;
+            while(last>1&&(mask&(1<<(last-1)))==0)--last;
+            int span=(last-1)*75;
+            int[] hostXs={-bound,-bound+1,0,bound-span,bound-span+1,bound};
+            for(int index=0;index<hostXs.length;index++){
+                int x=hostXs[index],direction=index>=4?-1:1;
+                RoomStoryWire.Ticket t=ticket(1,1,mask);
+                RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+                ok(host.observeHostSourceFeet(t,x,bound,-bound));
+                List<RoomWorldSnapshotWire.Avatar> poses=host.remotePoses(t,100L);
+                ok(poses.size()==Integer.bitCount(mask)-1);
+                for(int id=2;id<=4;id++){
+                    if(!t.includes(id))continue;
+                    RoomWorldSnapshotWire.Avatar p=find(poses,id);
+                    ok(p.xCm==x+direction*(id-1)*75&&p.xCm>= -bound&&p.xCm<=bound);
+                    ok(p.yCm==bound&&p.zCm== -bound&&!p.recentOriginalPose&&p.flags==0);
+                }
+                // Input and source receipts remain independently accepted.
+                ok(host.acceptAuthenticated(t,last,input(t,1,-direction*1000,0,100,true,false),
+                    100000000L,100L));
+                RoomWorldSnapshotWire.Avatar moved=find(host.remotePoses(t,100L),last);
+                ok(moved.xCm==x+direction*(last-1)*75+(int)Math.round(-direction*7.5));
+                ok(host.reconcileOriginalGuestFeet(t,last,new RoomCameraEyeWire.Eye(
+                    t,1,0,0,0,moved.xCm,0,-bound,9000),110000000L,110000000L));
+                RoomWorldSnapshotWire.Avatar source=find(host.remotePoses(t,110L),last);
+                ok(source.recentOriginalPose&&source.yawCentiDeg==9000&&source.flags==1);
+                // Later host observations do not reseed or teleport guests.
+                ok(host.observeHostSourceFeet(t,0,0,0));
+                ok(find(host.remotePoses(t,110L),last).xCm==source.xCm);
+                // A different committed ticket selects its own valid layout.
+                RoomStoryWire.Ticket next=ticket(2,2,mask);
+                ok(host.observeHostSourceFeet(next,-bound,0,0));
+                ok(host.remotePoses(t,120L).isEmpty());
+                RoomWorldSnapshotWire.Avatar reset=find(host.remotePoses(next,120L),last);
+                ok(reset.xCm== -bound+span&&!reset.recentOriginalPose&&reset.flags==0);
+            }
+        }
+        System.out.println("HOST_GUEST_SEED_COORDINATE_RANGE_PASS 42 layouts, every host-inclusive guest subset, inward fallback, independent source and ticket reset; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
+        seedAllGuestSlotsWithinCoordinateRange();
         previewReceiptClock();
         sourcePoseBoundaryControlsIndependent();
         originalPosePublicationAge();
@@ -292,7 +337,7 @@ public final class RoomHostHumanKinematicsTest {
         RoomStoryWire.Ticket first=ticket(1,1,15),changed=ticket(2,2,15);
         RoomHostHumanKinematics host=new RoomHostHumanKinematics();
         ok(!host.observeHostSourceFeet(null,100,200,300));
-        ok(!host.observeHostSourceFeet(first,20000000,0,0));
+        ok(!host.observeHostSourceFeet(first,RoomHostHumanKinematics.MAX_CM+1,0,0));
         ok(host.observeHostSourceFeet(first,1000,2000,3000));
         List<RoomWorldSnapshotWire.Avatar> all=host.remotePoses(first,100L);
         ok(all.size()==3);
