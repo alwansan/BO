@@ -1,3 +1,9 @@
+## Chat Work68 — تصحيح إعداد fixture الحركة قبل CI، 2026-12-07
+
+نُشر الانتقال البصري في `2bf201562302576c7b6530206b6cf86f0db286cc`. بعد مراجعة fixture الفعلية ظهر أن GetIntArrayRegion استُبدلت في مرحلة اختبار الأسماء وتفرض 55/133 فقط؛ اختبار الحركة المضاف يستخدم schema2 مع peer واحد (22). تصحيح fixture فقط: نصرح schema3 55/133 أو schema2 22 مع exact length/first؛ مسارات JNI الإنتاجية والحركة والقبول unchanged. لم يظهر CI على الرأس الأول عند الاستعلام، ولا ادعاء فشل مقاس؛ لا إعادة تشغيل يدوي. التالي تحقق الرأس الحالي وCI والعلامتين MOD_HUMAN_BOUNDED_VISUAL_MOTION_PASS وMOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — انتقال بصري محدود لحركة اللاعبين، 2026-12-07
 
 على `f6e6f675e69f636e35f858e00c586cd31d5e348c` CI 6/6: preflight47734509869/job146351293403 أكد ORIGINAL_OBJECT_UNSIGNED_REVISION_PASS؛ TLS47734509860 وAndroid source47734509844 وAndroid platform47734509892 وparallel47734509924 وUDP47734509980 ناجحة. لا إعادة يدوية.

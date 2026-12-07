@@ -489,7 +489,10 @@ int main() {
   // The existing int-array fixture only accepted older lengths; replace
   // its copy callback for the schema3 two-human frame.
   table.GetIntArrayRegion=[](JNIEnv*,jintArray,jsize first,jsize n,jint* out){
-    assert(first==0&&n==length&&(n==55||n==133));
+    // The later motion fixture returns one unnamed schema-2 peer.
+    // Keep the exact length/schema checks for both named frame sizes.
+    assert(first==0&&n==length&&
+           ((values[0]==3&&(n==55||n==133))||(values[0]==2&&n==22)));
     std::copy_n(values.begin(),n,out);
   };
   assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,101,nameScene,named));
