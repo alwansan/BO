@@ -396,6 +396,51 @@ static void TestCanonicalOrderedConvergence(){
 
 int main(){
  TestCanonicalOrderedConvergence();
+ // Model time spent in the production post-frame interaction before
+ // objective source qualification. No JNI or engine writer runs here.
+ {
+  OriginalGuestHostWorldInbox humans;OriginalGuestHostNpcInbox npcs;
+  OriginalGuestCanonicalSourceBarrier barrier;
+  OriginalGuestLaunchMatchKey key{};
+  key.originalEpisode=9;key.sceneEpoch=23;key.rosterRevision=6;
+  key.selfSlot=2;key.participants=3;key.tokenLo=99;
+  constexpr uint64_t scene=(uint64_t(9)<<32)|0x100000u;
+  int32_t poses[]={23,0,2,2,1,100,200,300,0,0,2,120,200,300,0,0};
+  const int32_t enemies[]={23,1,0};
+  assert(npcs.IngestScoped(key,enemies,3,3000));
+  auto advance=[&](uint64_t at){
+   ++poses[1];assert(humans.IngestScoped(key,poses,16,at));
+  };
+  auto qualify=[&](uint64_t before,uint64_t after,bool current=true){
+   return barrier.ObserveAfterInteraction(key,scene,humans,npcs,before,after,current);
+  };
+  for(unsigned i=0;i<3;++i){
+   const auto at=3000u+10u*i;advance(at);
+   assert(qualify(at,at)==(i==2));
+  }
+  advance(3030);
+  assert(!qualify(3030,3121)); // previous quorum has actually expired
+  assert(!qualify(3122,3122)); // replay is not a new confirmation
+  advance(3123);assert(!qualify(3123,3123));
+  advance(3124);assert(qualify(3124,3124));
+  assert(!qualify(3125,3125,false)); // revoked launch/boundary
+  assert(!barrier.SourceCoherent(3125));
+  assert(!qualify(3126,3126)); // no borrowing the previous pair
+  for(unsigned i=0;i<3;++i){
+   const auto at=3127u+i;advance(at);
+   assert(qualify(at,at)==(i==2));
+  }
+  assert(!qualify(3131,3130)); // clock rollback during interaction
+  assert(!barrier.SourceCoherent(3130));
+  for(unsigned i=0;i<3;++i){
+   const auto at=3132u+i;advance(at);
+   assert(qualify(at,at)==(i==2));
+  }
+  advance(3140);
+  assert(!qualify(3140,3351)); // NPC receive budget expired during interaction
+  assert(!barrier.SourceCoherent(3351));
+  std::cout<<"ORIGINAL_GUEST_POST_INTERACTION_OBJECTIVE_SOURCE_PASS post-interaction clock, launch/boundary revocation, replay and quorum recovery; synthetic only\n";
+ }
  // The NPC source and recent quorum alone cannot revive an expired
  // human frame whose receive duration was nearly exhausted before JNI.
  {

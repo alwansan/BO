@@ -1,3 +1,13 @@
+## Chat Work69 — إعادة تأهيل مصدر أهداف الضيف بعد التفاعل، 2026-12-07
+
+على `9004536fea3969f89f66234f8de40f8746478ff0` CI 3/3: preflight47775847910/job146482808681 أكد ORIGINAL_HOST_OBJECTIVE_PROP_DEPLETION_REFRESH_PASS وORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS وORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS؛ Android source47775847918 وUDP47775848070 ناجحة. الرأس السابق 95596921bd5ae5d2ebce386cfd9371250487d6dd كان 3/4 بسبب عدد NoteRefresh القديم فقط؛ صحح preflight إلى ثلاثة مع فحص كل مسار وحارس epoch، لا إعادة يدوية.
+
+فجوة مستقلة في مسار الضيف الفعلي: post-frame يأخذ now قبل probe/part apply ثم يؤهل زوج البشر وNPC في زمن سابق للتفاعل. نثبت observed boundaries قبل التفاعل ونأخذ now بعده، ونعيد التحقق من signed local scope والمشهد وحدود lifecycle. ObserveAfterInteraction يرفض rollback/failure ويزيل quorum دون تصفير tick watermarks، ويعيد استعمال Observe وMatchesForApplication بالوقت الفعلي. لا تجديد لعمر الشبكة أو توسيع writer/opt-in/READY/COMMIT/AI/save؛ حارس dispatch النهائي مستقل كما كان.
+
+fixture يثبت انتهاء quorum خلال التفاعل رغم حداثة الحزم، رفض replay، عزل فقد local scope/حدود المشهد، rollback، expiry للـNPC، واستعادة بثلاث تحديثات جديدة. ORIGINAL_GUEST_POST_INTERACTION_OBJECTIVE_SOURCE_PASS متوقعة؛ staging يثبت الترتيب. لم يشغل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تحديث مبكر للأهداف بعد حدث تدمير مقبول، 2026-12-07
 
 على `b13b37977cda9643109cbfd72c84935177fc50cf` CI 4/4: preflight47771899128/job146470069298 أكد ORIGINAL_CANONICAL_ORDERED_CONVERGENCE_PASS وORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS وSYNTHETIC_MISSION_SYNC_PASS (7 scenarios synthetic)؛ parallel47771899053 وAndroid source47771899072 وUDP47771899209 ناجحة. لا إعادة يدوية.

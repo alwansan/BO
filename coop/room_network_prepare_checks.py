@@ -262,8 +262,25 @@ class RoomNetPrepareTests(unittest.TestCase):
                              'room_original_streaming_stage_witness.hpp'):
                 self.assertIn('OriginalLocalFrameGapTrace().LifecycleBoundary();',
                               (root/'src/coop'/filename).read_text(encoding='utf-8'))
-            self.assertIn('guestBarrier.MatchesForApplication(',post_frame)
+            self.assertIn('guestBarrier.ObserveAfterInteraction(',post_frame)
+            guest_post=post_frame.split('OriginalGuestLaunchMatchKey signedMatch{};',1)[1]
+            self.assertLess(guest_post.index('const auto interactionBoundaries=ObserveOriginalBoundarySnapshot();'),
+                            guest_post.index('ObserveOriginalGuestPendingPart(s.world,signedMatch,interactionAt);'))
+            self.assertLess(guest_post.index('ApplyOriginalGuestPartOnFrame(ctx,s.world,signedMatch);'),
+                            guest_post.index('const auto now=static_cast<uint64_t>(SDL_GetTicks());'))
+            self.assertIn('OriginalGuestPartLocalScopeCurrent(s.world,signedMatch,now)&&',guest_post)
+            self.assertIn('!OriginalObservedBoundaryFaults(interactionBoundaries,ObserveOriginalBoundarySnapshot());',guest_post)
+            self.assertLess(guest_post.index('const bool localCurrent='),
+                            guest_post.index('if(guestBarrier.ObserveAfterInteraction('))
+            self.assertIn('interactionAt,now,localCurrent))',guest_post)
+            self.assertLess(guest_post.index('if(guestBarrier.ObserveAfterInteraction('),
+                            guest_post.index('ApplyOriginalGuestObjectiveTransition(ctx,s.world,signedMatch,guestBarrier);'))
             canonical_barrier=(root/'src/coop/room_original_guest_canonical_source_barrier.hpp').read_text(encoding='utf-8')
+            post_interaction=canonical_barrier.split('bool ObserveAfterInteraction(',1)[1].split('// Final read-only objective dispatch check.',1)[0]
+            self.assertIn('if(!interactionAt||now<interactionAt||!localCurrent)',post_interaction)
+            self.assertIn('stable_=0;lastObservedAt_=0;return false;',post_interaction)
+            self.assertIn('return Observe(key,scene,players,npcs,now)&&',post_interaction)
+            self.assertIn('MatchesForApplication(key,scene,players,npcs,now);',post_interaction)
             canonical_tick=canonical_barrier.split('template<class IO>OriginalCanonicalApplyStatus Tick(',1)[1].split('bool AfterVerifiedEngineTeardown(',1)[0]
             self.assertIn('players.SameAcceptedFrame(capturedPlayers,now)',canonical_tick)
             self.assertIn('npcs.SameAcceptedFrame(capturedNpcs,now)',canonical_tick)

@@ -96,6 +96,20 @@ public:
     players.MatchesSourceScope(key)&&npcs.MatchesSourceScope(key)&&
     players.Fresh(now)&&npcs.Fresh(now);
  }
+ // The production post-frame caller may run JNI or an opted-in part
+ // interaction before qualifying objectives. Never count the previous
+ // timestamp or keep quorum when that interaction invalidated the source.
+ // Retain accepted tick watermarks so a replay cannot rebuild quorum.
+ bool ObserveAfterInteraction(const OriginalGuestLaunchMatchKey& key,uint64_t scene,
+      const OriginalGuestHostWorldInbox& players,const OriginalGuestHostNpcInbox& npcs,
+      uint64_t interactionAt,uint64_t now,bool localCurrent)noexcept{
+  if(!owner())return false;
+  if(!interactionAt||now<interactionAt||!localCurrent){
+   stable_=0;lastObservedAt_=0;return false;
+  }
+  return Observe(key,scene,players,npcs,now)&&
+         MatchesForApplication(key,scene,players,npcs,now);
+ }
  // Final read-only objective dispatch check. A new live launch cannot
  // borrow the earlier frame's quorum, and preparation must not renew
  // either canonical receive budget or the barrier's distinct-frame age.

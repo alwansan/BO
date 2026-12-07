@@ -1,4 +1,25 @@
 {
+  "work69ChatGuestPostInteractionObjectiveSource": {
+    "date": "2026-12-07",
+    "base": "9004536fea3969f89f66234f8de40f8746478ff0",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "preflight": 47775847910,
+      "preflightJob": 146482808681,
+      "androidSource": 47775847918,
+      "udp": 47775848070,
+      "markers": [
+        "ORIGINAL_HOST_OBJECTIVE_PROP_DEPLETION_REFRESH_PASS",
+        "ORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS",
+        "ORIGINAL_HOST_OBJECTIVE_CHECKPOINT_REFRESH_PASS"
+      ]
+    },
+    "change": "Actual guest post-world frame captures boundary stamp before part probe/apply, then checks exact local launch and scene after interaction and qualifies canonical player/NPC pair using post-interaction time. Invalid local scope or interaction clock rollback revokes quorum without resetting tick watermarks. Existing final dispatch and native writers unchanged.",
+    "test": "ORIGINAL_GUEST_POST_INTERACTION_OBJECTIVE_SOURCE_PASS expected; elapsed quorum/receive expiry, scope revocation, rollback, replay and recovery. Not run locally.",
+    "next": "Verify CI and marker, then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostPropObjectiveRefresh": {
     "date": "2026-12-07",
     "base": "b13b37977cda9643109cbfd72c84935177fc50cf",

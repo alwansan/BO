@@ -720,13 +720,20 @@ inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
      applicationScene.Matches({signedMatch.originalEpisode,s.world,
                                signedMatch.level,signedMatch.stage})){
    const uint64_t nativeScene=(uint64_t(signedMatch.originalEpisode)<<32)|s.world;
-    const auto now=static_cast<uint64_t>(SDL_GetTicks());
-     ObserveOriginalGuestPendingPart(s.world,signedMatch,now);
-     ApplyOriginalGuestPartOnFrame(ctx,s.world,signedMatch);
+   const auto interactionBoundaries=ObserveOriginalBoundarySnapshot();
+   const auto interactionAt=static_cast<uint64_t>(SDL_GetTicks());
+   ObserveOriginalGuestPendingPart(s.world,signedMatch,interactionAt);
+   ApplyOriginalGuestPartOnFrame(ctx,s.world,signedMatch);
+   // The interaction may consume source freshness or cross a native
+   // lifecycle boundary. Qualify the objective pair at its actual
+   // post-interaction time, not the timestamp from before JNI.
+   const auto now=static_cast<uint64_t>(SDL_GetTicks());
+   const bool localCurrent=OriginalGuestPartLocalScopeCurrent(s.world,signedMatch,now)&&
+       !OriginalObservedBoundaryFaults(interactionBoundaries,ObserveOriginalBoundarySnapshot());
    const auto& players=OriginalGuestHostWorld();
    const auto& npcs=GuestOriginalHostNpcs();
-   guestBarrier.Observe(signedMatch,nativeScene,players,npcs,now);
-   if(guestBarrier.MatchesForApplication(signedMatch,nativeScene,players,npcs,now))
+   if(guestBarrier.ObserveAfterInteraction(signedMatch,nativeScene,players,npcs,
+                                          interactionAt,now,localCurrent))
       ApplyOriginalGuestObjectiveTransition(ctx,s.world,signedMatch,guestBarrier);
  }else{
 #if BO_COOP_ENABLE_GUEST_PART_APPLY
