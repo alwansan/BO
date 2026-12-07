@@ -32,6 +32,10 @@ struct PuppetPoseBatch {
     uint64_t receiptMs=0,story=0;
     uint8_t self=0,rosterMask=0;
 };
+struct PuppetPoseWindow {
+    PuppetPoseBatch previous{},current{};
+    bool hasPrevious=false;
+};
 class OriginalPuppetCanonicalPoseGate final {
     bool active_=false,poisoned_=false,fixed_=false;
     std::thread::id owner_{};
@@ -40,7 +44,7 @@ class OriginalPuppetCanonicalPoseGate final {
     uint8_t self_=0,mask_=0,donor_=0;
     std::array<uint8_t,5> fixedSlots_{};
     std::array<uint64_t,5> fixedGenerations_{};
-    PuppetPoseBatch accepted_{};
+    PuppetPoseBatch accepted_{},previous_{};
     uint64_t lastDisplayCheck_=0;
     bool own()const noexcept{
         return active_&&owner_==std::this_thread::get_id();
@@ -141,6 +145,14 @@ public:
         next.sourceTick=world.tick;next.receiptMs=world.receiptMs;
         next.sceneEpoch=scene_;next.story=story_;
         next.self=self_;next.rosterMask=mask_;
+        // Retain at most two consecutive accepted endpoints. Never
+        // interpolate across an expired interval, equal receipt time or
+        // backwards display clock. Existing tick admission is unchanged.
+        if(accepted_.sourceTick&&world.receiptMs>accepted_.receiptMs&&
+           nowMs>=lastDisplayCheck_&&nowMs>=accepted_.receiptMs&&
+           nowMs-accepted_.receiptMs<=350)
+            previous_=accepted_;
+        else previous_={};
         lastTick_=world.tick;accepted_=next;
         if(nowMs>lastDisplayCheck_)lastDisplayCheck_=nowMs;
         out=next;return true;
@@ -201,6 +213,23 @@ public:
         }
         if(nowMs-accepted_.receiptMs>350)return false;
         out=accepted_;return true;
+    }
+    // Read from the gate's own accepted history, not caller-supplied
+    // cached samples. The current assignment must pass ReadPinnedPose.
+    // The previous endpoint never receives a renewed freshness budget.
+    bool ReadPinnedPoseWindow(uint32_t scene,uint64_t story,uint8_t self,uint8_t mask,
+        bool loaded,bool committed,
+        const std::array<OriginalBotSlotSource,kOriginalBotPoolSlots>& slots,
+        const std::array<uint64_t,5>& generations,uint64_t nowMs,
+        PuppetPoseWindow& out)noexcept{
+        PuppetPoseWindow next{};
+        if(!ReadPinnedPose(scene,story,self,mask,loaded,committed,
+            slots,generations,nowMs,next.current))return false;
+        if(previous_.sourceTick&&previous_.receiptMs&&
+           nowMs>=previous_.receiptMs&&nowMs-previous_.receiptMs<=350){
+            next.previous=previous_;next.hasPrevious=true;
+        }
+        out=next;return true;
     }
     bool Reset()noexcept{
         if(active_&&!own())return false;

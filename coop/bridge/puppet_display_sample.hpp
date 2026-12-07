@@ -84,4 +84,33 @@ inline bool SamplePuppetDisplayPoses(const PuppetPoseBatch& previous,
     if(expected!=current.count)return false;
     out=next;return true;
 }
+// Owner-thread consumer: the gate revalidates its current pinned pool and
+// supplies its own accepted history. A requested presentation time is
+// clamped to the available receive interval; never predict a future pose.
+// A single live endpoint is held exactly, including flags. On failure
+// the consumer must hide the old values; no engine render permission.
+inline bool ReadPuppetDisplaySample(OriginalPuppetCanonicalPoseGate& gate,
+    uint32_t scene,uint64_t story,uint8_t self,uint8_t mask,
+    bool loaded,bool committed,
+    const std::array<OriginalBotSlotSource,kOriginalBotPoolSlots>& slots,
+    const std::array<uint64_t,5>& generations,uint64_t targetMs,uint64_t now,
+    PuppetDisplaySample& out)noexcept{
+    if(targetMs>now)return false;
+    PuppetPoseWindow window{};
+    if(!gate.ReadPinnedPoseWindow(scene,story,self,mask,loaded,committed,
+        slots,generations,now,window))return false;
+    const auto& current=window.current;
+    if(window.hasPrevious){
+        uint64_t sample=targetMs;
+        if(sample<window.previous.receiptMs)sample=window.previous.receiptMs;
+        if(sample>current.receiptMs)sample=current.receiptMs;
+        return SamplePuppetDisplayPoses(window.previous,current,sample,now,out);
+    }
+    PuppetDisplaySample next{};
+    next.humans=current.humans;next.count=current.count;
+    next.sceneEpoch=current.sceneEpoch;next.story=current.story;
+    next.fromTick=next.toTick=current.sourceTick;
+    next.fromReceiptMs=next.toReceiptMs=next.sampleMs=current.receiptMs;
+    out=next;return true;
+}
 } // namespace bo_bridge

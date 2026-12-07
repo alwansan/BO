@@ -255,7 +255,95 @@ static void OrdinaryPinnedPoseDisplayReads(){
     }
     std::cout<<"ORIGINAL_PINNED_POSE_DISPLAY_READ_PASS independent display cadence, unchanged accepted receipt and tick, expiry without revival, current pool reclaim and new stage; staged only\n";
 }
+// Compose ordinary accepted pose history, fresh local pool validation
+// and display sampling. No caller-owned old samples enter the reader.
+static void OrdinaryPuppetDisplayWindow(){
+    for(uint8_t count=2;count<=4;++count){
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        for(uint8_t self=1;self<=count;++self){
+            std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> pool{};
+            pool[6]={0xA155,0x9999,0x1000,0x2000,0x3000};
+            for(uint8_t i=0;i<3;++i)
+                pool[31-i]={0,0,uint32_t(101+i),uint32_t(201+i),uint32_t(301+i)};
+            const std::array<uint64_t,5> generations{{0,11,22,33,44}};
+            OriginalBotPuppetPlanner planner;
+            OriginalBotLookPlan plan{};
+            OriginalPuppetCanonicalPoseGate gate;
+            uint32_t scene=91+count;
+            uint64_t story=901;
+            assert(planner.Bind(scene,self,mask,true,true)&&planner.Plan(pool,generations,plan));
+            assert(gate.Arm(scene,story,self,mask,true,true));
+            CanonicalHumanFrame frame{};
+            frame.sceneEpoch=scene;frame.self=self;frame.rosterMask=mask;
+            auto advance=[&](uint32_t tick,uint64_t receipt){
+                frame.tick=tick;frame.receiptMs=receipt;
+                for(uint8_t id=1;id<=count;++id)
+                    frame.humans[id]={id,int32_t(100*id*tick),
+                        -int32_t(200*id*tick),int32_t(300*id),
+                        int32_t(1000*id),int32_t(tick%4)};
+            };
+            PuppetPoseBatch accepted{};
+            PuppetDisplaySample shown{};
+            auto read=[&](uint64_t target,uint64_t now){
+                return ReadPuppetDisplaySample(gate,scene,story,self,mask,true,true,
+                    pool,generations,target,now,shown);
+            };
+            auto check=[&](uint32_t from,uint32_t to,uint64_t stamp,int32_t xFactor,
+                           int32_t flags){
+                assert(shown.sceneEpoch==scene&&shown.story==story&&shown.count==count-1&&
+                    shown.fromTick==from&&shown.toTick==to&&shown.sampleMs==stamp);
+                uint8_t at=0;
+                for(uint8_t id=1;id<=count;++id){
+                    if(id==self)continue;
+                    const auto& v=shown.humans[at];
+                    const auto& pin=plan.remotes[at++];
+                    assert(v.id==id&&v.humanGeneration==generations[id]&&
+                        v.blankSlot==pin.emptyOriginalCharacterSlot&&
+                        v.xCm==xFactor*id&&v.yCm==-2*xFactor*id&&v.flags==flags);
+                }
+            };
+            assert(!read(1000,1000));
+            advance(1,1000);
+            assert(gate.Accept(plan,pool,generations,frame,1005,accepted));
+            assert(read(980,1005));check(1,1,1000,100,1);
+            advance(2,1100);
+            assert(gate.AcceptContinuing(pool,generations,frame,1105,accepted));
+            assert(read(990,1105));check(1,2,1000,100,1);
+            assert(read(1050,1110));check(1,2,1050,150,1);
+            assert(read(1115,1115));check(1,2,1100,200,2);
+            // Same pair through the exact boundary; after older receipt
+            // expires hold the still-fresh current endpoint without renewal.
+            assert(read(1050,1350));check(1,2,1050,150,1);
+            assert(read(1050,1351));check(2,2,1100,200,2);
+            assert(shown.fromReceiptMs==1100&&shown.toReceiptMs==1100);
+            assert(!read(1451,1451));
+            // A normal traffic lull cannot bridge an expired prior pose.
+            advance(3,1460);
+            assert(gate.AcceptContinuing(pool,generations,frame,1465,accepted));
+            assert(read(1440,1465));check(3,3,1460,300,3);
+            advance(4,1500);
+            assert(gate.AcceptContinuing(pool,generations,frame,1505,accepted));
+            assert(read(1480,1505));check(3,4,1480,350,3);
+            // Local pool reclaim during a display-only read prevents
+            // cached endpoints from being reused, even after it is freed.
+            const auto pinned=plan.remotes[0].emptyOriginalCharacterSlot;
+            pool[pinned].controller=777;
+            assert(!read(1480,1510)&&gate.Invalidated());
+            pool[pinned].controller=0;
+            assert(!read(1480,1515));
+            ++scene;++story;frame.sceneEpoch=scene;
+            assert(gate.Reset()&&gate.Arm(scene,story,self,mask,true,true));
+            assert(planner.Bind(scene,self,mask,true,true)&&planner.Plan(pool,generations,plan));
+            assert(!read(1520,1520));
+            advance(1,1530);
+            assert(gate.Accept(plan,pool,generations,frame,1535,accepted));
+            assert(read(1520,1535));check(1,1,1530,100,1);
+        }
+    }
+    std::cout<<"ORIGINAL_PUPPET_DISPLAY_WINDOW_PASS accepted bounded history, clamped cosmetic samples, fresh endpoint fallback, no expired interval, pool revalidation and new stage; staged only\n";
+}
 int main(){
+    OrdinaryPuppetDisplayWindow();
     OrdinaryPinnedPoseDisplayReads();
     OrdinaryPuppetDisplaySampling();
     OrdinaryPinnedPoseContinuation();
