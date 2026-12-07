@@ -27,6 +27,10 @@ struct PuppetPoseBatch {
     std::array<PuppetPoseValue,3> humans{};
     uint8_t count=0;
     bool originalEngineMemoryWritten=false,originalDrawCalled=false;
+    // Provenance of an accepted detached sample, not a render permit.
+    uint32_t sourceTick=0,sceneEpoch=0;
+    uint64_t receiptMs=0,story=0;
+    uint8_t self=0,rosterMask=0;
 };
 class OriginalPuppetCanonicalPoseGate final {
     bool active_=false,poisoned_=false,fixed_=false;
@@ -132,6 +136,9 @@ public:
             fixed_=true;donor_=sourceSlot;model_=sourceModel;
             fixedSlots_=chosen;fixedGenerations_=identities;
         }
+        next.sourceTick=world.tick;next.receiptMs=world.receiptMs;
+        next.sceneEpoch=scene_;next.story=story_;
+        next.self=self_;next.rosterMask=mask_;
         lastTick_=world.tick;out=next;return true;
     }
     // Continue the already accepted, fixed appearance assignment while

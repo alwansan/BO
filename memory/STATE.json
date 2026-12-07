@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryPuppetDisplaySampling": {
+    "date": "2026-12-08",
+    "base": "e6e6046bd1effc9f532cfaf6a8b109e0283b960c",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "bridge": 47920953697,
+      "story": 47920953583,
+      "storyJob": 146983473213,
+      "udp": 47920953486,
+      "marker": "ORIGINAL_HOST_CONTROL_BATCH_OFFER_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Stamp accepted detached PuppetPoseBatch with exact source tick, receipt clock, scene/story/self/roster. Add pure cosmetic SamplePuppetDisplayPoses over two accepted samples from same live gate/current independently verified appearance; interpolate coordinates and shortest yaw, match stable identities, preserve original discrete flags until endpoint, exact endpoints, no extrapolation or receipt renewal. Existing Accept/poison validation unchanged; no actual rendering, collision or engine integration.",
+    "test": "ORIGINAL_PUPPET_DISPLAY_SAMPLE_PASS expected: 2–4 participants all perspectives, gate-accepted valid endpoints, separate movement, yaw crossing +/-180 degrees both ways, preserved generation/slot/model and flags, exact 350ms original boundary, no extrapolation or cross-stage samples. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input development."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryHostControlBatchOffer": {
     "date": "2026-12-08",
     "base": "f339674b380f01fa182d7dfe325d0babd491212f",

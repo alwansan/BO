@@ -1,4 +1,5 @@
 #include "original_bot_puppet_pose_contract.hpp"
+#include "puppet_display_sample.hpp"
 #include <array>
 #include <cassert>
 #include <iostream>
@@ -92,7 +93,84 @@ static void OrdinaryPinnedPoseContinuation(){
     }
     std::cout<<"ORIGINAL_PINNED_PUPPET_POSE_CONTINUATION_PASS two to four participants, each perspective, stable pinned poses through unrelated NPC pool changes, original reclaim guard and new stage; staged values only\n";
 }
+// Valid ordinary accepted endpoints at distinct receive times; visual
+// smoothing never changes pinned assignments, tick or receipt provenance.
+static void OrdinaryPuppetDisplaySampling(){
+    for(uint8_t count=2;count<=4;++count){
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        for(uint8_t self=1;self<=count;++self){
+            std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> pool{};
+            pool[6]={0xA155,0x9999,0x1000,0x2000,0x3000};
+            for(uint8_t i=0;i<3;++i)
+                pool[31-i]={0,0,uint32_t(101+i),uint32_t(201+i),uint32_t(301+i)};
+            const std::array<uint64_t,5> generations{{0,11,22,33,44}};
+            OriginalBotPuppetPlanner planner;
+            OriginalBotLookPlan plan{};
+            OriginalPuppetCanonicalPoseGate gate;
+            const uint32_t scene=61+count;
+            assert(planner.Bind(scene,self,mask,true,true)&&planner.Plan(pool,generations,plan));
+            assert(gate.Arm(scene,901,self,mask,true,true));
+            CanonicalHumanFrame frame{};
+            frame.sceneEpoch=scene;frame.self=self;frame.rosterMask=mask;
+            frame.tick=1;frame.receiptMs=1000;
+            for(uint8_t id=1;id<=count;++id)
+                frame.humans[id]={id,100*id,-200*id,300*id,
+                    id%2?17000:-17000,1};
+            PuppetPoseBatch previous{},current{};
+            assert(gate.Accept(plan,pool,generations,frame,1005,previous));
+            frame.tick=2;frame.receiptMs=1100;
+            for(uint8_t id=1;id<=count;++id)
+                frame.humans[id]={id,200*id,-300*id,400*id,
+                    id%2?-17000:17000,2};
+            assert(gate.AcceptContinuing(pool,generations,frame,1105,current));
+            assert(previous.sourceTick==1&&current.sourceTick==2&&
+                previous.receiptMs==1000&&current.receiptMs==1100&&
+                current.story==901&&current.self==self&&current.rosterMask==mask);
+            PuppetDisplaySample shown{};
+            auto check=[&](uint64_t time){
+                assert(SamplePuppetDisplayPoses(previous,current,time,1105,shown));
+                assert(shown.count==count-1&&shown.sceneEpoch==scene&&
+                    shown.story==901&&shown.fromTick==1&&shown.toTick==2&&
+                    shown.fromReceiptMs==1000&&shown.toReceiptMs==1100&&shown.sampleMs==time);
+                const auto step=int32_t((time-1000)/25);
+                uint8_t at=0;
+                for(uint8_t id=1;id<=count;++id){
+                    if(id==self)continue;
+                    const auto& v=shown.humans[at];
+                    const auto& a=previous.humans[at++];
+                    assert(v.id==id&&v.humanGeneration==a.humanGeneration&&
+                        v.blankSlot==a.blankSlot&&v.lookSlot==a.lookSlot&&
+                        v.opaqueModel==a.opaqueModel&&v.xCm==(100+25*step)*id&&
+                        v.yCm==-(200+25*step)*id&&v.zCm==(300+25*step)*id);
+                    int32_t yaw=17000+500*step;
+                    if(yaw>18000)yaw-=36000;
+                    assert(v.yawCentiDeg==(id%2?yaw:-yaw)&&v.flags==(step==4?2:1));
+                }
+            };
+            for(uint64_t t=1000;t<=1100;t+=25)check(t);
+            // Expiry is inherited from the original receipt time, not
+            // the interpolation timestamp. No extrapolation beyond samples.
+            assert(SamplePuppetDisplayPoses(previous,current,1050,1350,shown));
+            const auto retained=shown;
+            assert(!SamplePuppetDisplayPoses(previous,current,1050,1351,shown));
+            assert(!SamplePuppetDisplayPoses(previous,current,1101,1105,shown));
+            assert(shown.sampleMs==retained.sampleMs&&shown.fromTick==retained.fromTick);
+            // Fresh next-stage accepted samples are valid on their own;
+            // neither is a continuation of an old-stage interpolation.
+            assert(gate.Reset()&&gate.Arm(scene+1,902,self,mask,true,true));
+            assert(planner.Bind(scene+1,self,mask,true,true)&&planner.Plan(pool,generations,plan));
+            frame.sceneEpoch=scene+1;frame.tick=1;frame.receiptMs=1200;
+            PuppetPoseBatch nextStage{};
+            assert(gate.Accept(plan,pool,generations,frame,1205,nextStage));
+            assert(!SamplePuppetDisplayPoses(current,nextStage,1150,1205,shown));
+            assert(previous.sourceTick==1&&current.sourceTick==2&&
+                current.humans[0].flags==2);
+        }
+    }
+    std::cout<<"ORIGINAL_PUPPET_DISPLAY_SAMPLE_PASS accepted endpoints, independent cosmetic movement, shortest yaw wrap, unchanged identities and flags, bounded age and no cross-stage interpolation; staged only\n";
+}
 int main(){
+    OrdinaryPuppetDisplaySampling();
     OrdinaryPinnedPoseContinuation();
     std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> slots{};
     slots[6]={0xA155,0x9999,0x1000,0x2000,0x3000};
