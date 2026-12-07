@@ -375,10 +375,10 @@ public final class RoomAppRooms {
   * One HOST-only event to verified ORIGINAL guest game thread.
   * Source values only; no game memory, bot AI, or object mutation.
   */
-  public static int[] pollHostObjectEventFromGameThread(){
+  public static int[] pollHostObjectEventFromGameThread(boolean allowDequeue){
    RoomSession s;
    synchronized(RoomAppRooms.class){s=active;}
-   int[] frame=s==null?new int[]{-1}:s.pollOriginalHostObjectEventFrameFromGameThread();
+   int[] frame=s==null?new int[]{-1}:s.pollOriginalHostObjectEventFrameFromGameThread(allowDequeue);
    if(frame.length==14)
     RoomDiagnostics.event("ORIGINAL_GUEST_HOST_PART_EVENT_DELIVERED_TO_NATIVE");
    return frame;

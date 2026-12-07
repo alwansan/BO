@@ -282,3 +282,89 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyPoll(
  env->DeleteLocalRef(cls);
  return JNI_TRUE;
 }
+
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyCapacity(
+    JNIEnv* env,jclass,jobject activity,jboolean revoke){
+ const auto cls=env->GetObjectClass(activity);
+ assert(cls&&!env->ExceptionCheck());
+ const auto readScope=env->GetMethodID(cls,"scope","()[I");
+ assert(readScope&&!env->ExceptionCheck());
+ const auto scopeArray=static_cast<jintArray>(env->CallObjectMethod(activity,readScope));
+ assert(scopeArray&&!env->ExceptionCheck());
+ jint raw[9]{};
+ env->GetIntArrayRegion(scopeArray,0,9,raw);
+ assert(!env->ExceptionCheck());
+ env->DeleteLocalRef(scopeArray);
+ const OriginalGuestPreparedStory plan{uint32_t(raw[3]),uint32_t(raw[4]),
+     uint32_t(raw[5]),uint32_t(raw[6]),uint8_t(raw[1]),uint8_t(raw[2]),
+     uint8_t(raw[7]),uint8_t(raw[8])};
+ auto& gate=GuestOriginalLaunchMatch();
+ gate.Reset();
+ assert(gate.ObserveOriginalStreamingEntry(uint32_t(raw[0]),raw[1],raw[2],&plan)==78);
+ for(unsigned i=0;i<30;++i)gate.ObserveOriginalRunningWorld(
+     uint32_t(raw[0]),0x100000u,raw[1],raw[2],true);
+ OriginalGuestLaunchMatchKey key{};
+ assert(gate.ReadMatchedKey(key));
+ auto& inbox=GuestOriginalHostObjects();
+ inbox.Reset();
+ const auto offer=env->GetMethodID(cls,"queuePollFixtureEvent","(I)V");
+ const auto cancel=env->GetMethodID(cls,"cancel","()V");
+ const auto wait=env->GetFieldID(cls,"waitForObjectPoll","Z");
+ const auto stale=env->GetFieldID(cls,"staleObjectSource","Z");
+ const auto statusCalls=env->GetFieldID(cls,"objectStatusOnlyCalls","I");
+ assert(offer&&cancel&&wait&&stale&&statusCalls&&!env->ExceptionCheck());
+ auto queue=[&](jint ordinal){
+  env->CallVoidMethod(activity,offer,ordinal);
+  assert(!env->ExceptionCheck());
+ };
+ auto poll=[&](){
+  PollHostObjectEventsOnOriginalGuestThread(env,activity,cls,true);
+  assert(!env->ExceptionCheck());
+ };
+ env->SetBooleanField(activity,wait,JNI_TRUE);
+ for(unsigned seq=1;seq<=64;++seq){
+  assert(inbox.CanAcceptPolledEvent());
+  queue(static_cast<jint>((seq-1)%20));
+  poll();
+  assert(inbox.Pending()==seq&&!inbox.Poisoned());
+ }
+ assert(!inbox.CanAcceptPolledEvent());
+ queue(4); // seq65, retained on the Java side while the native FIFO is full
+ const jint before=env->GetIntField(activity,statusCalls);
+ poll();poll();
+ assert(env->GetIntField(activity,statusCalls)==before+2);
+ assert(inbox.Pending()==64&&!inbox.Poisoned());
+ assert(OriginalHostObjectAuthorityCurrent(env,activity,key,64));
+ assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,65));
+ env->SetBooleanField(activity,stale,JNI_TRUE);
+ poll();
+ assert(inbox.Pending()==64&&!inbox.Poisoned());
+ assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,64));
+ env->SetBooleanField(activity,stale,JNI_FALSE);
+ poll();
+ assert(inbox.Pending()==64&&!inbox.Poisoned());
+ assert(OriginalHostObjectAuthorityCurrent(env,activity,key,64));
+ assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,65));
+ if(revoke){
+  env->CallVoidMethod(activity,cancel);
+  assert(!env->ExceptionCheck());
+  poll(); // full FIFO must not hide an actual Java ABORT
+  assert(env->GetIntField(activity,statusCalls)==before+5);
+  assert(inbox.Pending()==0&&!inbox.Poisoned());
+  assert(!OriginalHostObjectAuthorityCurrent(env,activity,key,1));
+ }else{
+  OriginalHostObjectEvent event{};
+  assert(inbox.Take(event)&&event.sequence==1&&inbox.CanAcceptPolledEvent());
+  poll(); // only now may Java deliver seq65
+  assert(inbox.Pending()==64&&!inbox.Poisoned());
+  assert(OriginalHostObjectAuthorityCurrent(env,activity,key,65));
+  for(unsigned seq=2;seq<=65;++seq)
+   assert(inbox.Take(event)&&event.sequence==seq&&
+          (event.objectKey&0xffffu)==((seq-1)%20));
+  assert(inbox.Pending()==0&&inbox.CanAcceptPolledEvent());
+ }
+ env->DeleteLocalRef(cls);
+ return JNI_TRUE;
+}

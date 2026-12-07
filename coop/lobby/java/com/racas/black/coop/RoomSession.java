@@ -1244,18 +1244,24 @@ public final class RoomSession implements AutoCloseable {
      * BLACK game thread. [-1] means revoked/uncommitted/wrong source identity;
      * [-2] means exact local identity and committed ticket, but source age
      * is currently invalid. Neither dequeues nor authorizes application.
-     * [0] means eligible but no event currently queued.
+     * [0] means eligible but no event queued or no native capacity requested.
      * A part event appends [index,count,definition,healthBits] to the ten-int base.
      */
     private RoomStoryWire.Ticket deliveredObjectTicket;
     private int deliveredObjectEpisode,deliveredObjectSequence;
     public int[] pollOriginalHostObjectEventFrameFromGameThread(){
+        return pollOriginalHostObjectEventFrameFromGameThread(true);
+    }
+    public int[] pollOriginalHostObjectEventFrameFromGameThread(boolean allowDequeue){
         synchronized(lock){
             // Check the complete local source authority BEFORE the irreversible
             // FIFO pop, including negative age and exact compact roster.
             RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();
             if(ticket==null)return new int[]{
                 originalGuestSourceTicketLocked(false)==null?-1:-2};
+            // A full native FIFO still needs source status, not another
+            // irreversible Java pop. Do not advance the delivery watermark.
+            if(!allowDequeue)return new int[]{0};
             // Match the attested ticket under the TLS lifecycle lock
             // before removing an event, not only after a FIFO pop.
             RoomObjectEventWire.Event evt=client.pollHostObjectEvent(ticket);

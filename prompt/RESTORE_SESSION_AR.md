@@ -1,3 +1,13 @@
+## Chat Work68 — منع سحب حدث تفاعل إضافي عند امتلاء FIFO الأصلية، 2026-12-07
+
+على `6e638786eadad8dbff905c7e31dc3fb8002f87bd` CI 7/7: preflight47732223010/job146343983294 أكد ORIGINAL_OBJECTIVE_BINDING_IDS_INDEPENDENT_PASS؛ TLS47732223032/job146343983684 أكد ORIGINAL_OBJECTIVE_COMPACT_BINDING_TLS_PASS وOBJECTIVE_OPTIONAL_SOURCE_ROOM_CONTINUES_PASS وOBJECTIVE_SESSION_REAL_TLS_PASS (9 cases/3 guests/4096 records)؛ harness47732223083 وparallel47732222993 وAndroid source47732222987 وAndroid platform47732222991 وUDP47732222978 ناجحة. لا إعادة يدوية.
+
+فجوة تفاعل: native FIFO سعة64 قد يمتلئ ثم PollHostObjectEvents يسحب حدثاً من Java قبل رفض Ingest (poison). أضيف CanAcceptPolledEvent بعد CheckLocalLaunch، وتمرير boolean محلي JNI (Z)[I. Java يجري نفس فحص exact source ثم يعيد 0 بلا pop أو تحديث delivered watermark إن كانت السعة ممتلئة؛ -2 pause و-1 revoke يظلان فعالين حتى full. الرد غير المتوقع/فشل بعد invocation يبقى reset محافظاً كما سبق؛ overflow Ingest المباشر يبقى poison. لا زيادة سعة Java/native أو تغيير ترتيب/مهلة/wire/READY/COMMIT أو تفعيل BO_COOP_ENABLE_GUEST_PART_APPLY أو actor/AI/save. Java FIFO نفسها قد تمتلئ إذا لم يتحرر native؛ لا ضمان استيعاب غير محدود أو إثبات تطبيق أصلي.
+
+اختبار JNI/TLS حقيقي بحالتين مستقلتين: 64 حدثاً، seq65 ينتظر Java، status-only checks وsource-age pause بلا dequeue أو poison، resume بعد تحرير خانة مع استلام 2..65 بالترتيب؛ وفي الحالة الأخرى ABORT عند الامتلاء يمسح native ويمنع السلطة. REAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS متوقعة؛ staging يثبت gate قبل dequeue. لم تُشغّل الاختبارات محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work68 — ربط هوية أهداف الضيف باستقلال عن تغير الحالة، 2026-12-07
 
 على `f14b90cca2a3651d2ae4a6c569e822cae583d2f7` CI 4/4: preflight47731178162/job146340662600 أكد ORIGINAL_HOST_NPC_FINAL_MEMBERSHIP_PASS وORIGINAL_HOST_NPC_COMMITTED_READ_CADENCE_PASS؛ parallel47731178149 وAndroid source47731178139 وUDP47731178206 ناجحة. لا إعادة يدوية.

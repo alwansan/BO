@@ -130,12 +130,15 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
  if(env->ExceptionCheck()){env->ExceptionClear();return;}
  if(!activity||!cls)return;
  jmethodID method=env->GetMethodID(cls,
-    "coopPollHostObjectEventFromGameThread","()[I");
+    "coopPollHostObjectEventFromGameThread","(Z)[I");
  if(env->ExceptionCheck()){env->ExceptionClear();return;}
  if(!method)return;
- // After invocation the dequeue outcome may be unknown. Retain the
- // existing fail-closed reset policy for every such failure.
- jobject response=env->CallObjectMethod(activity,method);
+ // At capacity, request source status ONLY. Still observe a signed
+ // revocation or age pause, but do not irreversibly remove a Java event.
+ // No lock spans JNI; the FIFO is owned by this original game thread.
+ const bool canDequeue=GuestOriginalHostObjects().CanAcceptPolledEvent();
+ // Retain the existing conservative reset on a malformed/failed reply.
+ jobject response=env->CallObjectMethod(activity,method,static_cast<jboolean>(canDequeue));
  if(env->ExceptionCheck()){
   env->ExceptionClear();GuestOriginalHostObjects().Reset();return;
  }
@@ -144,7 +147,7 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
  const jsize n=env->GetArrayLength(arr);
   constexpr auto kObjectWords=static_cast<jsize>(OriginalGuestHostObjectInbox::kFrameWords);
   constexpr auto kPartWords=static_cast<jsize>(OriginalGuestHostObjectInbox::kPartFrameWords);
-  if(env->ExceptionCheck()||(n!=1&&n!=kObjectWords&&n!=kPartWords)){
+  if(env->ExceptionCheck()||(!canDequeue&&n!=1)||(n!=1&&n!=kObjectWords&&n!=kPartWords)){
   if(env->ExceptionCheck())env->ExceptionClear();
   GuestOriginalHostObjects().Reset();env->DeleteLocalRef(arr);return;
  }
@@ -160,7 +163,7 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
   // No dequeue occurred; preserve the ordered inbox and replay watermark.
   // Apply still needs the independent fresh Java authority at every use.
   if(raw[0]!=0&&raw[0]!=-2)GuestOriginalHostObjects().Reset();
-  return; // zero means no new event; -2 means temporarily unavailable
+  return; // zero = eligible/no pop; -2 = temporarily unavailable
  }
   std::array<int32_t,kPartWords> safe{};
   for(jsize i=0;i<n;i++)safe[static_cast<size_t>(i)]=

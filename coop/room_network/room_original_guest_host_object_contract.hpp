@@ -269,6 +269,11 @@ class OriginalGuestHostObjectInbox final {
    PopHead();
   return OriginalObjectApplyResult::Applied;
  }
+ // Only the original owner may ask for another irreversible Java pop.
+ // The caller checks local launch first; a new signed scope may empty FIFO.
+ bool CanAcceptPolledEvent()const noexcept{
+  return owner()&&!poisoned_&&count_<kCapacity;
+ }
  size_t Pending()const noexcept{return owner()&&!poisoned_?count_:0u;}
  bool Poisoned()const noexcept{return owner()&&poisoned_;}
 };

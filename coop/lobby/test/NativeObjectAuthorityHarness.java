@@ -10,6 +10,7 @@ import javax.net.ssl.SSLContext;
 public final class NativeObjectAuthorityHarness implements AutoCloseable {
     private static native boolean verify(NativeObjectAuthorityHarness activity,int mode);
     private static native boolean verifyPoll(NativeObjectAuthorityHarness activity);
+    private static native boolean verifyCapacity(NativeObjectAuthorityHarness activity,boolean revoke);
     public static void main(String[] args)throws Exception{
         System.load(args[1]);
         for(int mode=0;mode<9;++mode){
@@ -23,6 +24,12 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
             System.out.println("REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS");
             System.out.println("REAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS same ticket pauses without dequeue or authority, exact FIFO resumes; synthetic only");
         }
+        for(boolean revoke:new boolean[]{false,true}){
+            try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
+                if(!verifyCapacity(activity,revoke))throw new AssertionError("Native FIFO capacity");
+            }
+        }
+        System.out.println("REAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS 64 native events, next event retained in Java, exact ordered resume, source-age pause and ABORT while full; synthetic only");
     }
     private final RoomSession host=RoomSession.create(),guest=RoomSession.create();
     private final int[] scope;
@@ -39,7 +46,9 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
                 Float.floatToRawIntBits(35f)))
             throw new AssertionError("Synthetic poll event offer");
     }
-    public int[] coopPollHostObjectEventFromGameThread()throws Exception{
+    public int objectStatusOnlyCalls;
+    public int[] coopPollHostObjectEventFromGameThread(boolean allowDequeue)throws Exception{
+        if(!allowDequeue)++objectStatusOnlyCalls;
         final int[][] received={null};
         until(()->{
             if(staleObjectSource){
@@ -47,8 +56,8 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
                 stamp.setAccessible(true);
                 stamp.setLong(guest,System.nanoTime()-TimeUnit.SECONDS.toNanos(60));
             }else guest.observeOriginalStageIdentityFromGameThread(61,0,1);
-            int[] next=guest.pollOriginalHostObjectEventFrameFromGameThread();
-            if(waitForObjectPoll&&next.length==1&&next[0]==0)return false;
+            int[] next=guest.pollOriginalHostObjectEventFrameFromGameThread(allowDequeue);
+            if(allowDequeue&&waitForObjectPoll&&next.length==1&&next[0]==0)return false;
             received[0]=next;return true;
         });
         if(throwAfterObjectDequeue&&received[0].length==14)
