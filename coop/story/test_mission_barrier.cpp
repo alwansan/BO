@@ -7,6 +7,7 @@
 #include "guest_team_scene_view.hpp"
 #include "guest_committed_display_loop.hpp"
 #include "guest_scene_display_model.hpp"
+#include "test_committed_team_roundtrip.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -1883,6 +1884,7 @@ static void OrdinaryCommittedGuestPadRounds(){
 }
 
 int main(){
+    OrdinaryCommittedTeamRoundTrip();
     OrdinaryCommittedGuestPadRounds();
     OrdinaryGuestAbsoluteDisplayInstallation();
     OrdinaryGuestCommittedDisplayLoop();

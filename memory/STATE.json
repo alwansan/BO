@@ -1,4 +1,21 @@
 {
+  "work69ChatOrdinaryCommittedTeamRoundTrip": {
+    "date": "2026-12-08",
+    "base": "6753c7539cc48a60c5894e7b04c061fb65387e92",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47947524259,
+      "storyJob": 147076760228,
+      "udp": 47947524238,
+      "marker": "ORIGINAL_COMMITTED_GUEST_PAD_ROUNDS_PASS",
+      "disposition": "Existing cloud job log verified; no manual rerun."
+    },
+    "change": "Test-only integration of existing staged committed guest pad reader, scoped host input inbox/control consumer, detached host objective capture, independent guest world/NPC inboxes and canonical barrier, committed display loop and absolute model. Deterministic test-only per-peer axis addition creates detached rows (not BLACK physics); scripted host NPC/objective values have independent cadence. No production code/guard changes, no transport or engine.",
+    "test": "ORIGINAL_COMMITTED_TEAM_ROUND_TRIP_PASS expected: 2–4 participants, two committed stages, each guest controls only its own detached host row, all other peers see exact values and exclude self, connected neutral, independent NPC and objective changes, expired input has no movement, old displays hide and new stage resumes. Not executed locally; CI pending.",
+    "next": "Verify CI and exact marker; choose independent ordinary valid-input work. Do not rerun contradictory-roster network case, change guards, access private path/assets/keys or lab. No two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedGuestPadRounds": {
     "date": "2026-12-08",
     "base": "5a1a46c9deeff0e71c3c6e21c29167b228499ff9",
