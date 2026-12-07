@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryHostControlFrame": {
+    "date": "2026-12-08",
+    "base": "6c65bdcf9bcd109d876d1f8cc1240236e660deac",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47915233311,
+      "storyJob": 146963165134,
+      "udp": 47915233371,
+      "marker": "ORIGINAL_GUEST_SCENE_PRESENTATION_LIFECYCLE_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Add detached HostControlFrame in bridge, using existing native OriginalHostHumanInbox::Fresh for all independently reserved remote slots at one observation clock. Complete owned value frame with per-slot availability mask and zero unavailable rows; host excluded. No change to freshness, sequence, scoped acceptance, port routing or authentication. Caller independently supplies current epoch and participant mask; helper cannot prove private scoped ticket, actor or port authority.",
+    "test": "ORIGINAL_HOST_CONTROL_FRAME_PASS expected: valid 2–4 participants, independent movement, staggered release, exact 75ms existing native expiry, partial and full expiry, fresh resume, new stage at sequence one and prior owned copy. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input development."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryGuestScenePresentationLifecycle": {
     "date": "2026-12-07",
     "base": "8488ad7d0755f64ee8eaf12f3488850e32c0e280",

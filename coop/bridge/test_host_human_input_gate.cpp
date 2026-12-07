@@ -1,6 +1,7 @@
 // Synthetic-only host ingress checks. Not BLACK engine or TLS integration.
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 #include "host_human_input_gate.hpp"
+#include "host_control_frame.hpp"
 #include "test_host_human_serial_dispatch.hpp"
 #include "../room_network/room_original_local_pad_tap.hpp"
 #include "../room_network/room_original_host_pad_port_bridge.hpp"
@@ -194,7 +195,86 @@ static void OrdinaryHostDispatchAge(){
     std::cout<<"ORIGINAL_HOST_INPUT_DISPATCH_AGE_PASS valid movement and releases, exact 250ms boundary, expired suffix skipped, fresh peer controls continue and clock rollback stops batch; staged only\n";
 }
 
+// Ordinary scoped native input samples with independent release times.
+// Every row uses the same observation clock, including partial freshness.
+static void OrdinaryHostControlFrame(){
+    using namespace blackcoop;
+    using Clock=std::chrono::steady_clock;
+    using namespace std::chrono;
+    for(uint8_t players=2;players<=4;++players){
+        OriginalHostHumanInbox inbox;
+        const uint8_t mask=uint8_t((1u<<players)-1);
+        auto now=Clock::time_point{milliseconds(1000)};
+        uint32_t epoch=71;
+        uint32_t episode=91,stage=1;
+        std::array<uint32_t,5> sequences{};
+        auto publish=[&](uint8_t selected,bool release){
+            std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> rows{};
+            const int32_t prefix[]={int32_t(episode),0,int32_t(stage),12,0,
+                int32_t(episode+10),mask,11,22,33,44,int32_t(epoch),0};
+            size_t at=0;
+            for(auto value:prefix)rows[at++]=value;
+            int32_t count=0;
+            for(uint8_t id=2;id<=players;++id){
+                if(!(selected&(1u<<(id-1))))continue;
+                const int32_t row[]={id,int32_t(++sequences[id]),
+                    release?0:100*id,release?0:-100*id,1000*id,
+                    release?0:int32_t(id%3+1),release?0:500*id,
+                    release?0:-500*id,250};
+                for(auto value:row)rows[at++]=value;
+                ++count;
+            }
+            rows[12]=count;
+            assert(inbox.IngestScoped(rows.data(),at,now,now,[&]{return now;})
+                ==unsigned(count));
+        };
+        HostControlFrame frame{};
+        auto read=[&]{assert(ReadHostControlFrame(inbox,epoch,mask,now,frame));};
+        publish(uint8_t(mask&~1u),false);
+        read();
+        assert(frame.epoch==epoch&&frame.participants==mask&&
+            frame.freshMask==(mask&~1u));
+        for(uint8_t id=2;id<=players;++id){
+            const auto& cmd=frame.remote[id-2];
+            assert(cmd.peer==id&&cmd.sequence==1&&cmd.x==100*id&&
+                cmd.y==-100*id&&cmd.lookX==500*id&&cmd.lookY==-500*id);
+        }
+        const auto retained=frame;
+        now+=milliseconds(40);
+        publish(2,true);read();
+        assert(frame.remote[0].sequence==2&&!frame.remote[0].flags&&
+            !frame.remote[0].x&&!frame.remote[0].lookX);
+        for(uint8_t id=3;id<=players;++id)
+            assert(frame.remote[id-2].sequence==1&&frame.remote[id-2].x==100*id);
+        now+=milliseconds(35);read();
+        assert(frame.freshMask==(mask&~1u)); // original 75ms boundary
+        now+=milliseconds(1);read();
+        assert(frame.freshMask==2&&frame.remote[0].sequence==2);
+        for(uint8_t id=3;id<=4;++id)
+            assert(!frame.remote[id-2].sequence&&!frame.remote[id-2].flags);
+        now+=milliseconds(40);read();
+        assert(!frame.freshMask&&!frame.remote[0].sequence);
+        assert(retained.remote[0].sequence==1&&retained.remote[0].x==200);
+        publish(uint8_t(mask&~1u),false);read();
+        assert(frame.freshMask==(mask&~1u));
+        // Normal next story stage admits new input sequences at one;
+        // the previous numeric epoch cannot expose the new frame.
+        ++epoch;++episode;++stage;sequences={};now+=milliseconds(25);
+        publish(uint8_t(mask&~1u),true);
+        assert(!ReadHostControlFrame(inbox,epoch-1,mask,now,frame));
+        assert(!frame.epoch&&!frame.freshMask);
+        read();assert(frame.epoch==epoch&&frame.freshMask==(mask&~1u));
+        for(uint8_t id=2;id<=players;++id)
+            assert(frame.remote[id-2].sequence==1&&!frame.remote[id-2].flags&&
+                !frame.remote[id-2].x&&!frame.remote[id-2].lookX);
+        for(uint8_t id=players+1;id<=4;++id)
+            assert(!frame.remote[id-2].sequence);
+    }
+    std::cout<<"ORIGINAL_HOST_CONTROL_FRAME_PASS same-clock independent movement, staggered release, partial expiry, fresh resume and new stage; staged values only\n";
+}
+
 int main(){
+    OrdinaryHostControlFrame();
     OrdinaryHostDispatchAge();
     bo_bridge::OrdinaryHostSerialDispatch();
     OrdinaryScopedPadRounds();
