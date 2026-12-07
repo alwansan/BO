@@ -32,3 +32,5 @@ jobs:
           cat "$work/report.json"
       - name: Verify archived lab evidence and scope boundaries
         run: node qa/black-android-emulator/verify_evidence.mjs
+      - name: Verify Batch 130 isolated relink archive only
+        run: node qa/black-android-emulator/verify_batch130_archive.mjs
