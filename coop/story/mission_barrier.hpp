@@ -141,6 +141,11 @@ public:
         if(!ownerThread())return false;
         ticket_={};self_=0;ready_=committed_=active_=false;return true;
     }
+    // Detached consumer may compare the independently selected ticket
+    // without reading partially prepared or merely locally ready state.
+    bool MatchesCommitted(const MissionTicket& ticket,uint8_t local)const noexcept{
+        return ownerThread()&&active_&&ready_&&committed_&&self_==local&&ticket_==ticket;
+    }
     bool Committed()const noexcept{return committed_;}
     bool Ready()const noexcept{return ready_;}
 };

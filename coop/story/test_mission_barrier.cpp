@@ -1087,7 +1087,125 @@ static void OrdinaryGuestDisplayContinuity(){
     std::cout<<"ORIGINAL_GUEST_DISPLAY_CONTINUITY_PASS continuous patches, skipped hidden interval and failed refresh force joint full recovery; staged only\n";
 }
 
+// Compose the staged READY/COMMIT barrier with live detached display.
+// Old native values may still be fresh during an ordinary stage transition;
+// no visible rows may cross the uncommitted interval in this consumer.
+static void OrdinaryGuestCommittedDisplay(){
+    using namespace blackcoop;
+    using Mode=GuestObjectiveDisplayMode;
+    constexpr OriginalObjectiveDescriptorId id{2,3,5,7,1,4,6,8};
+    constexpr std::array<OriginalObjectiveDescriptorId,1> ids{id};
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=2;self<=count;++self){
+            HostMissionBarrier host;
+            std::array<GuestMissionBarrier,3> guests{};
+            auto& guest=guests[self-2];
+            OriginalGuestHostWorldInbox humans;
+            OriginalGuestHostNpcInbox npcs;
+            OriginalGuestCanonicalSourceBarrier barrier;
+            GuestTeamScenePresentation presentation;
+            GuestCommittedSceneDisplayConsumer consumer;
+            const uint8_t mask=uint8_t((1u<<count)-1);
+            MissionTicket ticket{97,89,0,1,903,mask},commit{};
+            OriginalObjectiveStoryScope scope{};
+            scope.session[0]=93;scope.token=89;scope.rosterRevision=13;
+            scope.sceneEpoch=903;scope.stage=1;scope.participants=mask;
+            OriginalGuestLaunchMatchKey key{};
+            key.originalEpisode=150+self;key.sceneEpoch=903;key.rosterRevision=13;
+            key.tokenLo=89;key.stage=1;key.selfSlot=self;key.participants=mask;
+            uint64_t now=1000,scene=0x800000u+uint64_t(self)*0x10000u;
+            uint32_t counter=1;
+            auto publish=[&](uint32_t tick){
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=self;rows[3]=count;
+                size_t at=4;
+                for(uint8_t peer=1;peer<=count;++peer){
+                    const int32_t row[]={peer,100*peer+int32_t(tick),
+                        20*peer,-30*peer,1000*peer,0};
+                    for(auto value:row)rows[at++]=value;
+                }
+                assert(humans.IngestScoped(key,rows.data(),at,now));
+                const int32_t npc[]={int32_t(key.sceneEpoch),int32_t(tick),
+                    1,9,100,200,300,700,0};
+                assert(npcs.IngestScoped(key,npc,9,now));
+                return barrier.Observe(key,scene,humans,npcs,now);
+            };
+            auto refresh=[&]{
+                OriginalObjectiveStorySnapshot snapshot{};
+                const std::array<OriginalObjectiveValue,1> values{{{id,counter,1}}};
+                assert(CaptureOriginalObjectiveStorySnapshot(scope,values,snapshot));
+                return presentation.Refresh(snapshot,scope,ids,key,scene,barrier,
+                    humans,npcs,[&]{return now;});
+            };
+            GuestSceneDisplayFrame frame{};
+            auto poll=[&](Mode mode){
+                assert(consumer.Poll(guest,ticket,presentation,scope,key,scene,
+                    barrier,humans,npcs,now,frame));
+                assert(frame.objectives.mode==mode&&frame.battle.visible==(mode!=Mode::Hidden));
+                if(mode==Mode::Hidden){
+                    assert(frame.objectiveRows.empty()&&!frame.battle.allyMask&&
+                        !frame.battle.npcMask&&!frame.battle.humanTick);
+                }else{
+                    assert(frame.battle.scope==scope&&frame.objectiveRows.size()==1&&
+                        frame.objectiveRows[0].counter==counter&&
+                        frame.battle.allyMask==uint8_t(mask&~(1u<<(self-1)))&&
+                        frame.battle.npcMask==(uint32_t(1)<<9)&&
+                        frame.battle.replaceAll==(mode==Mode::Replace));
+                }
+            };
+            auto loadSources=[&]{
+                for(uint32_t tick=1;tick<=3;++tick){
+                    now+=30;assert(publish(tick)==(tick==3));
+                    assert(refresh()==(tick==3));
+                }
+                assert(presentation.ReadVisible(scope,key,scene,barrier,humans,npcs,now));
+            };
+            auto ready=[&](uint8_t peer){
+                assert(guests[peer-2].MarkActuallyLoaded(ticket.mission,ticket.stage,ticket.scene_epoch));
+                assert(host.Ready(ticket,peer,ticket.scene_epoch,true));
+            };
+            auto finish=[&]{
+                assert(host.Commit(commit)&&commit==ticket);
+                for(uint8_t peer=2;peer<=count;++peer)
+                    assert(guests[peer-2].AcceptCommit(commit,true));
+            };
+            assert(host.Prepare(ticket,true));
+            for(uint8_t peer=2;peer<=count;++peer)
+                assert(guests[peer-2].AcceptPrepare(ticket,peer,true));
+            assert(host.Ready(ticket,1,ticket.scene_epoch,true));
+            loadSources();poll(Mode::Hidden);
+            ready(self);poll(Mode::Hidden);
+            for(uint8_t peer=2;peer<=count;++peer)if(peer!=self)ready(peer);
+            poll(Mode::Hidden);finish();poll(Mode::Replace);poll(Mode::Patch);
+            const auto retained=frame;
+            const auto previous=ticket;
+            const MissionTicket next{97,90,0,2,904,mask};
+            assert(host.PrepareNext(previous,next,true,true));
+            for(uint8_t peer=2;peer<=count;++peer)
+                assert(guests[peer-2].AcceptNextPrepare(previous,next,true));
+            // Old values are still fresh; new prepare alone retires their
+            // display. No source budget or validator is changed.
+            assert(presentation.ReadVisible(scope,key,scene,barrier,humans,npcs,now));
+            poll(Mode::Hidden);
+            ticket=next;barrier.Reset();++scope.token;++scope.sceneEpoch;++scope.stage;
+            ++key.tokenLo;++key.sceneEpoch;++key.stage;++key.originalEpisode;
+            scene+=0x1000;counter=2;
+            assert(host.Ready(ticket,1,ticket.scene_epoch,true));
+            poll(Mode::Hidden);loadSources();poll(Mode::Hidden);
+            ready(self);poll(Mode::Hidden);
+            for(uint8_t peer=2;peer<=count;++peer)if(peer!=self)ready(peer);
+            finish();poll(Mode::Replace);
+            ++counter;++now;assert(refresh());poll(Mode::Patch);
+            assert(retained.battle.scope.sceneEpoch==903&&retained.objectiveRows[0].counter==1);
+            assert(guest.Reset());poll(Mode::Hidden);
+        }
+    }
+    std::cout<<"ORIGINAL_GUEST_COMMITTED_DISPLAY_PASS staged prepare and READY hide, COMMIT reveals exact scoped display, next-stage retirement and resume; staged only\n";
+}
+
 int main(){
+    OrdinaryGuestCommittedDisplay();
     OrdinaryGuestDisplayContinuity();
     OrdinaryUnifiedGuestDisplay();
     OrdinaryGuestBattleDisplayConsumer();

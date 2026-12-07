@@ -2,6 +2,7 @@
 // Detached scene display composition; NOT a HUD, actor or engine adapter.
 #pragma once
 #include "guest_team_battle_view.hpp"
+#include "mission_barrier.hpp"
 #include "guest_team_progress_view.hpp"
 #include <utility>
 #include <optional>
@@ -330,6 +331,48 @@ public:
         if(owner_!=std::this_thread::get_id())return false;
         previousBattle_={};previousProgress_.reset();
         presentation_=nullptr;nativeScene_=0;continuity_=0;return true;
+    }
+};
+// Composition of the staged mission and detached display contracts only.
+// The caller independently selects the current MissionTicket, full TLS
+// objective scope and original launch/native scene. In particular the
+// synthetic 64-bit MissionTicket::session is NOT the TLS session128;
+// no session mapping or authentication is inferred from matching fields.
+// Never authorize a native scene start, actor, input or objective write.
+class GuestCommittedSceneDisplayConsumer final {
+    const std::thread::id owner_=std::this_thread::get_id();
+    GuestTeamSceneDisplayConsumer display_;
+public:
+    bool Poll(const GuestMissionBarrier& mission,const MissionTicket& selected,
+        GuestTeamScenePresentation& presentation,
+        const blackcoop::OriginalObjectiveStoryScope& scope,
+        const blackcoop::OriginalGuestLaunchMatchKey& launch,uint64_t nativeScene,
+        const blackcoop::OriginalGuestCanonicalSourceBarrier& barrier,
+        const blackcoop::OriginalGuestHostWorldInbox& players,
+        const blackcoop::OriginalGuestHostNpcInbox& npcs,uint64_t now,
+        GuestSceneDisplayFrame& out){
+        if(owner_!=std::this_thread::get_id())return false;
+        using namespace blackcoop;
+        if(!mission.MatchesCommitted(selected,launch.selfSlot)||
+           !ValidOriginalObjectiveStoryScope(scope)||
+           !ValidOriginalGuestCanonicalScope(launch)||
+           selected.nonce!=uint64_t(scope.token)||
+           selected.mission!=uint32_t(scope.mission)||
+           selected.stage!=uint32_t(scope.stage)||
+           selected.scene_epoch!=uint32_t(scope.sceneEpoch)||
+           selected.participants!=uint8_t(scope.participants)||
+           selected.nonce!=((uint64_t(launch.tokenHi)<<32)|launch.tokenLo)||
+           selected.mission!=launch.level||selected.stage!=launch.stage||
+           selected.scene_epoch!=launch.sceneEpoch||
+           selected.participants!=launch.participants||
+           uint64_t(scope.rosterRevision)!=launch.rosterRevision){
+            // An uncommitted mission hides both tables even if the old
+            // canonical inbox pair and prepared view remain locally fresh.
+            display_.ForgetDisplay();
+            GuestSceneDisplayFrame empty{};std::swap(out,empty);return true;
+        }
+        return display_.Poll(presentation,scope,launch,nativeScene,barrier,
+            players,npcs,now,out);
     }
 };
 } // namespace bo_story

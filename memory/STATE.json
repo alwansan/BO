@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryGuestCommittedDisplay": {
+    "date": "2026-12-08",
+    "base": "a27f5551a6295a35e20dd19993631acd03572679",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47937548178,
+      "storyJob": 147042107161,
+      "udp": 47937548207,
+      "marker": "ORIGINAL_GUEST_DISPLAY_CONTINUITY_PASS",
+      "disposition": "Existing cloud job log verified; no manual rerun."
+    },
+    "change": "Add read-only owner-thread GuestMissionBarrier::MatchesCommitted and GuestCommittedSceneDisplayConsumer composing the staged mission barrier with existing unified detached display. During PREPARE, local READY or ordinary next-stage transition, hide both tables even when native values remain fresh. Exact shared ticket fields checked against independently selected full objective scope and launch before existing presentation checks. Synthetic 64-bit session is NOT TLS session128; independent caller mapping required. No existing guard changes or native engine/TLS integration.",
+    "test": "ORIGINAL_GUEST_COMMITTED_DISPLAY_PASS expected: 2–4 participants each guest perspective, fresh source pair before READY/COMMIT hidden, all peers ready but uncommitted hidden, exact COMMIT reveals, next PREPARE hides still-fresh old rows, fresh next stage hidden until COMMIT, full replace then ordinary progress patch, reset hides. Not executed locally; cloud validation pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening."
+    },
+    "next": "Verify CI and literal marker from existing logs. Continue independent ordinary valid-input work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryGuestDisplayContinuity": {
     "date": "2026-12-08",
     "base": "527fd82341f93ed83c0cc24787ddd9d00cc2d327",
