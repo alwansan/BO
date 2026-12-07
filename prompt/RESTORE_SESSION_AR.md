@@ -1,3 +1,13 @@
+## Chat Work69 — نشر العضوية وإبطال المهمة عند الضيف ذرياً، 2026-12-07
+
+على `3339e90ad0220566f2613e7897e78a83b6914e49` CI 5/5: UDP47882927670 وTLS47882927721/job146852206923 وAndroid source47882927510 وAndroid TLS47882927500 وpreflight47882927451. السجل أكد HOST_GUEST_RECEIPT_BEFORE_MONITOR_TLS_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة: Client.receive كان ينشر ROSTER عبر publish ثم يقفل lifecycle مرة ثانية لإبطال story، ما يتيح نافذة فيها view جديدة وتذكرة/FIFO قديمة. publish الآن يبطل التذكرة وكل inbox قبل view=next ضمن القفل نفسه؛ revision نفسها لا تمس المهمة. pollHostObjectEventLocked يتحقق أيضاً من currentCanonicalTicketLocked (الجلسة والعضوية). لا wire/TTL/actor/AI/save أو تعديل سياسة مغادرة المضيف، ولا سحب حدث جرى اختياره قبل الانتقال.
+
+GUEST_ROSTER_ATOMIC_STORY_RETIREMENT_TLS_PASS متوقعة: TLS فعلي ثلاثة أطراف وCOMMIT وحدث فعلي في FIFO، يستدعي fixture وصلة publish الحالية داخل lifecycle بعضوية محللة بنفس revision ثم بديل اصطناعي revision+1. الأول يحافظ على الحدث، الثاني يبطل التذكرة والـFIFO فوراً. البديل لا يغير عضوية المضيف الحقيقية؛ لا ادعاء ترتيب ROSTER قبل ABORT في المغادرة العادية. preflight يثبت ترتيب الإبطال قبل view وعدم وجود قفل ثان. لم يُشغّل محلياً؛ CI الجديد ينتظر. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حفظ وقت وصول حركة الضيف والكاميرا قبل القفل، 2026-12-07
 
 على `38df901565336065d8548580b59aeeb005d61593` CI 5/5: UDP47879580758 وTLS47879580683/job146840366865 وAndroid source47879580814 وAndroid TLS47879580774 وpreflight47879580785. السجل أكد STORY_STOPPING_PEER_ADMISSION_TLS_PASS؛ لا إعادة يدوية للفحوص المحسومة.

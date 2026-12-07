@@ -1983,6 +1983,18 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('expected.same(originalGuestSourceTicketLocked())&&\n            client.latestObjectiveSnapshot(expected)==selected;',objective_final)
             objective_latest=tls.split('public RoomObjectiveChunks.Snapshot latestObjectiveSnapshot(',1)[1].split('private void clearObjectivesLocked()',1)[0]
             self.assertIn('currentCanonicalTicketLocked(exact)&&!objectiveSourceRevoked&&',objective_latest)
+            roster_publish=tls.split('void publish(RoomWire.State next){',1)[1].split('private void receive(){',1)[0]
+            self.assertIn('synchronized(lifecycle){',roster_publish)
+            self.assertLess(roster_publish.index('if(closed.get())return;'),roster_publish.index('view=next;'))
+            self.assertLess(roster_publish.index('story.rosterRevision!=next.revision'),roster_publish.index('story=null;'))
+            self.assertLess(roster_publish.index('story=null;'),roster_publish.index('view=next;'))
+            self.assertLess(roster_publish.index('objectEvents.clear();'),roster_publish.index('view=next;'))
+            self.assertLess(roster_publish.index('clearObjectivesLocked();'),roster_publish.index('view=next;'))
+            roster_receive=tls.split('if(packet.type!=RoomWire.ROSTER)',1)[1].split('}catch(IOException|RuntimeException e)',1)[0]
+            self.assertIn('publish(next);',roster_receive)
+            self.assertNotIn('synchronized(lifecycle)',roster_receive)
+            object_poll=tls.split('private RoomObjectEventWire.Event pollHostObjectEventLocked(',1)[1].split('/**',1)[0]
+            self.assertLess(object_poll.index('!currentCanonicalTicketLocked(expected)'),object_poll.index('objectEvents.removeFirst()'))
             self.assertIn('objectiveSnapshotAtNs!=0&&age>=0&&age<=OBJECTIVE_TTL_NS?',objective_latest)
             self.assertIn('originalObjectiveCompletionCurrentLocked(retained.ticket,retained);',staging)
             self.assertIn('ORIGINAL_GUEST_HOST_OBJECT_EVENT_INBOX_NOT_NATIVE_DOOR_APPLIED',java)

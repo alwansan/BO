@@ -1,4 +1,25 @@
 {
+  "work69ChatAtomicGuestRosterRetirement": {
+    "date": "2026-12-07",
+    "base": "3339e90ad0220566f2613e7897e78a83b6914e49",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "udp": 47882927670,
+      "tls": 47882927721,
+      "tlsJob": 146852206923,
+      "androidSource": 47882927510,
+      "androidTls": 47882927500,
+      "preflight": 47882927451,
+      "markers": [
+        "HOST_GUEST_RECEIPT_BEFORE_MONITOR_TLS_PASS"
+      ]
+    },
+    "change": "Guest validated roster publication now retires the mismatched story and all its inboxes in the same lifecycle monitor transaction, before exposing the new view. Same revision preserves current ticket and FIFO. pollHostObjectEventLocked additionally requires currentCanonicalTicketLocked (room session and roster). No change to wire, engine writes, AI, save, TTL or host departure policy; cannot retract an event selected before transition.",
+    "test": "GUEST_ROSTER_ATOMIC_STORY_RETIREMENT_TLS_PASS expected: real three-peer TLS COMMIT and genuinely queued object event, test calls existing publish seam under lifecycle with same parsed revision then synthetic valid replacement revision. Same revision preserves event, new revision immediately retires ticket and clears queue. Host roster is not actually changed by seam; no future wire behavior claimed. Source preflight checks order and no separate invalidation lock. New CI pending; not locally run.",
+    "next": "Verify new CI and literal marker, then independent functional gap. No private path/assets/keys/lab; no two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestReceiptBeforeMonitor": {
     "date": "2026-12-07",
     "base": "38df901565336065d8548580b59aeeb005d61593",

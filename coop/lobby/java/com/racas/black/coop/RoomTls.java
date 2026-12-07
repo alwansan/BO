@@ -1363,8 +1363,7 @@ public final class RoomTls {
             synchronized(lifecycle){return pollHostObjectEventLocked(expected);}
         }
         private RoomObjectEventWire.Event pollHostObjectEventLocked(RoomStoryWire.Ticket expected){
-            if(closed.get()||objectSourceRevoked||!storyCommitted||story==null||expected==null||
-               !story.same(expected))return null;
+            if(objectSourceRevoked||!currentCanonicalTicketLocked(expected))return null;
             RoomObjectEventWire.Event event=objectEvents.peekFirst();
             return event!=null&&event.matches(story)?objectEvents.removeFirst():null;
         }
@@ -1702,8 +1701,26 @@ public final class RoomTls {
             }
             catch(IOException e){failure="Connection lost";close();}
         }
-        // Package-private seam also exercises a publication delayed until after close.
-        void publish(RoomWire.State next){synchronized(lifecycle){if(!closed.get())view=next;}}
+        // The reader validates the incoming roster before publication. Retire
+        // the old story and all its inboxes in the SAME lifecycle transaction.
+        // Publish view last, so even a lock-free snapshot cannot observe the
+        // new revision before this retirement. The seam also tests late close.
+        void publish(RoomWire.State next){
+            synchronized(lifecycle){
+                if(closed.get())return;
+                boolean invalidated=story!=null&&story.rosterRevision!=next.revision;
+                if(invalidated){
+                    story=null;storyReadySent=false;storyCommitted=false;
+                    lastQueuedInputSequence=0;inputFrames.clear();firstHumanInputSent.set(false);
+                    lastQueuedEyeSequence=0;cameraFrames.clear();firstCameraEyeSent.set(false);
+                    worldSnapshot=null;lastWorldSnapshotTick=0;lastWorldSnapshotAt=0;
+                    npcWorld=null;npcAssembly.clear();lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
+                    clearObjectivesLocked();
+                }
+                view=next;
+                if(invalidated)record("STORY_GUEST_ROSTER_INVALIDATED");
+            }
+        }
         private void receive(){
             try{
                 long pong=0;
@@ -1882,17 +1899,6 @@ public final class RoomTls {
                     if(old==null||next.self!=old.self||!MessageDigest.isEqual(next.session,old.session)||
                        !MessageDigest.isEqual(next.nonce,old.nonce)||next.revision<old.revision||!next.room.equals(old.room))throw new IOException("Room identity changed");
                     publish(next);
-                    synchronized(lifecycle){
-                        if(story!=null&&story.rosterRevision!=next.revision){
-                            story=null;storyReadySent=false;storyCommitted=false;
-                            lastQueuedInputSequence=0;inputFrames.clear();firstHumanInputSent.set(false);
-                                lastQueuedEyeSequence=0;cameraFrames.clear();firstCameraEyeSent.set(false);
-                                worldSnapshot=null;lastWorldSnapshotTick=0;lastWorldSnapshotAt=0;
-                                npcWorld=null;npcAssembly.clear();lastNpcTick=0;lastNpcAt=0;objectEvents.clear();lastObjectEventSequence=lastObjectEventTick=0;
-                            clearObjectivesLocked();
-                            record("STORY_GUEST_ROSTER_INVALIDATED");
-                        }
-                    }
                 }
             }catch(IOException|RuntimeException e){if(!closed.get())failure="Disconnected";}
             finally{close();}

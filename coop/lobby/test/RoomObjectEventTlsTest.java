@@ -263,10 +263,56 @@ public final class RoomObjectEventTlsTest {
      System.out.println("OBJECT_EVENT_FRESH_TICKET_PASS: old scope denied, new independent synthetic attestation and sequence 1");
    }
   }
+ // Real TLS COMMIT and a genuinely queued object event. Exercise the
+ // exact roster publication seam with a valid parsed replacement revision
+ // while holding the client monitor so no reader can interfere. This is
+ // not a claim that a normal departure sends ROSTER before ABORT.
+ private static void rosterPublicationRetiresObjectInbox(SSLContext hostTls,
+       SSLContext guestTls,InetAddress ip)throws Exception{
+  try(RoomTls.Server host=RoomTls.Server.start(hostTls,ip,0,"Host","Roster retirement");
+      RoomTls.Client guest=RoomTls.Client.connect(guestTls,ip,host.port(),"Guest");
+      RoomTls.Client leaving=RoomTls.Client.connect(guestTls,ip,host.port(),"Leaving")){
+   until(()->host.snapshot().players.size()==3&&guest.snapshot().players.size()==3&&
+             leaving.snapshot().players.size()==3);
+   RoomStoryWire.Ticket exact=host.prepareStory(0,1,79);
+   until(()->exact.same(guest.storyTicket())&&exact.same(leaving.storyTicket()));
+   yes(!host.hostSceneLoaded(0,1,79));
+   yes(guest.acknowledgeSceneLoaded(0,1,79)&&leaving.acknowledgeSceneLoaded(0,1,79));
+   until(()->host.storyCommitted()&&guest.storyCommitted()&&leaving.storyCommitted());
+   java.lang.reflect.Field lock=RoomTls.Client.class.getDeclaredField("lifecycle");
+   java.lang.reflect.Field queue=RoomTls.Client.class.getDeclaredField("objectEvents");
+   lock.setAccessible(true);queue.setAccessible(true);
+   Object monitor=lock.get(guest);
+   java.util.ArrayDeque<?> pending=(java.util.ArrayDeque<?>)queue.get(guest);
+   yes(host.offerObjectEvent(new RoomObjectEventWire.Event(exact,1,1,99L,1,1)));
+   until(()->{synchronized(monitor){return pending.size()==1;}});
+   synchronized(monitor){
+    RoomWire.State old=guest.snapshot();
+    RoomWire.State same=RoomWire.parseState(RoomWire.decode(RoomWire.state(
+        RoomWire.ROSTER,old.session,old.nonce,old.self,old.revision,old.room,old.players)));
+    guest.publish(same);
+    yes(guest.storyCommitted()&&exact.same(guest.storyTicket())&&pending.size()==1);
+    java.util.List<RoomWire.Player> remaining=new java.util.ArrayList<>(old.players);
+    remaining.removeIf(p->p.id==leaving.snapshot().self);
+    yes(remaining.size()==2);
+    RoomWire.State changed=RoomWire.parseState(RoomWire.decode(RoomWire.state(
+        RoomWire.ROSTER,old.session,old.nonce,old.self,old.revision+1,old.room,remaining)));
+    guest.publish(changed);
+    yes(guest.snapshot().revision==old.revision+1&&guest.snapshot().players.size()==2);
+    yes(guest.storyTicket()==null&&!guest.storyCommitted()&&pending.isEmpty());
+    yes(guest.pollHostObjectEvent(exact)==null&&guest.pollHostObjectEvent()==null);
+    yes(guest.isRunning());
+    // The fixture does not change the host's real roster. Close after the
+    // transaction rather than assert future network behavior of that seam.
+   }
+  }
+  System.out.println("GUEST_ROSTER_ATOMIC_STORY_RETIREMENT_TLS_PASS same revision preserves queued event; new revision atomically clears story and inbox; synthetic roster fixture only");
+ }
  public static void main(String[]args)throws Exception{
   SSLContext hostTls=TlsRoomTest.host(Paths.get(args[0]));
   SSLContext guestTls=RoomTls.pinnedContext(TlsRoomTest.fingerprint(Paths.get(args[0])));
   InetAddress ip=InetAddress.getByName("127.0.0.1");
+  rosterPublicationRetiresObjectInbox(hostTls,guestTls,ip);
   try(RoomTls.Server host=RoomTls.Server.start(hostTls,ip,0,"Host","Objects");
       RoomTls.Client g2=RoomTls.Client.connect(guestTls,ip,host.port(),"G2");
       RoomTls.Client g3=RoomTls.Client.connect(guestTls,ip,host.port(),"G3");
