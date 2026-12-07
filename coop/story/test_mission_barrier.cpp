@@ -1,5 +1,6 @@
 #include "mission_barrier.hpp"
 #include "guest_team_progress_view.hpp"
+#include "guest_team_battle_view.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -293,7 +294,118 @@ static void OrdinaryObjectiveDisplayUpdates(){
     assert(delta.rows.size()==3&&delta.rows[0].value==retained);
     std::cout<<"ORIGINAL_TEAM_OBJECTIVE_DISPLAY_UPDATES_PASS stable rows, independent counter/state changes, no-op frames, empty stage clear and new scope full refresh; staged values only\n";
 }
+// Ordinary valid native source frames, separate human/NPC publication
+// cadences, all guest perspectives and a subsequent original stage.
+// Synthetic inputs to the existing scoped inboxes; no engine calls.
+static void OrdinaryGuestBattleView(){
+    using namespace blackcoop;
+    for(uint8_t count=2;count<=4;++count){
+        for(uint8_t self=2;self<=count;++self){
+            OriginalGuestHostWorldInbox humans;
+            OriginalGuestHostNpcInbox enemies;
+            OriginalGuestCanonicalSourceBarrier barrier;
+            GuestTeamBattleView view{};
+            uint64_t now=1000;
+            OriginalGuestLaunchMatchKey key{};
+            key.originalEpisode=90+self;key.sceneEpoch=401;
+            key.rosterRevision=12;key.tokenLo=71;key.level=0;
+            key.stage=1;key.selfSlot=self;key.participants=uint8_t((1u<<count)-1);
+            uint64_t nativeScene=0x100000u+uint64_t(self)*0x10000u;
+            auto publishHumans=[&](uint32_t tick){
+                std::array<int32_t,28> rows{};
+                rows[0]=int32_t(key.sceneEpoch);rows[1]=int32_t(tick);
+                rows[2]=self;rows[3]=count;
+                size_t at=4;
+                for(uint8_t id=1;id<=count;++id){
+                    const int32_t row[]={id,int32_t(100*id+tick*id),
+                        -int32_t(50*id+tick),int32_t(20*id),
+                        int32_t(1000*id),int32_t((id+tick)%4)};
+                    for(int32_t value:row)rows[at++]=value;
+                }
+                assert(humans.IngestScoped(key,rows.data(),at,now));
+            };
+            auto publishNpcs=[&](uint32_t tick,bool empty,bool one){
+                // Valid non-contiguous original NPC slots; zero health with
+                // dead flag remains a value until a complete frame omits it.
+                const int32_t rows[]={int32_t(key.sceneEpoch),int32_t(tick),
+                    empty?0:one?1:2,3,100+int32_t(tick),-200,30,400,0,
+                    27,800,900,-10,0,1};
+                assert(enemies.IngestScoped(key,rows,empty?3u:one?9u:15u,now));
+            };
+            auto check=[&](uint32_t tick,uint32_t npcTick,uint8_t npcCount){
+                assert(SameOriginalGuestCanonicalScope(key,view.launch));
+                assert(view.humanTick==tick&&view.npcTick==npcTick&&
+                    view.allyCount==count-1&&view.npcCount==npcCount);
+                uint8_t at=0;
+                for(uint8_t id=1;id<=count;++id){
+                    if(id==self)continue;
+                    const auto& v=view.allies[at++];
+                    assert(v.id==id&&v.x==int32_t(100*id+tick*id)&&
+                        v.y==-int32_t(50*id+tick)&&v.z==20*id&&
+                        v.yaw==1000*id&&v.flags==int32_t((id+tick)%4));
+                }
+                for(;at<view.allies.size();++at)assert(view.allies[at].id==0);
+                if(npcCount){
+                    assert(view.npcs[0].slot==3&&view.npcs[0].x==100+int32_t(npcTick)&&
+                        view.npcs[0].healthCenti==400&&view.npcs[0].flags==0);
+                }
+                if(npcCount==2)assert(view.npcs[1].slot==27&&
+                    view.npcs[1].healthCenti==0&&view.npcs[1].flags==1);
+                for(uint8_t i=npcCount;i<view.npcs.size();++i)
+                    assert(view.npcs[i].slot==255);
+            };
+            uint32_t npcTick=0;
+            GuestTeamBattleView retained{};
+            for(uint32_t tick=1;tick<=6;++tick){
+                now+=40;publishHumans(tick);
+                if(tick==1||tick==3||tick==5){
+                    npcTick=10+tick;
+                    publishNpcs(npcTick,tick==5,tick==3);
+                }
+                assert(barrier.Observe(key,nativeScene,humans,enemies,now)==(tick>=3));
+                unsigned reads=0;
+                const auto clock=[&]{++reads;return now;};
+                assert(PrepareGuestTeamBattleView(key,nativeScene,barrier,
+                    humans,enemies,clock,view)==(tick>=3));
+                if(tick<3){assert(view.humanTick==0&&reads==1);continue;}
+                assert(reads==2);
+                check(tick,npcTick,tick<5?1:0);
+                if(tick==3)retained=view;
+            }
+            assert(retained.humanTick==3&&retained.npcCount==1&&
+                retained.npcs[0].slot==3&&view.npcCount==0);
+            // During preparation a valid next human frame and its new
+            // observation cannot be substituted for the captured pair.
+            const auto prior=view;
+            unsigned reads=0;
+            const auto advancingClock=[&]{
+                if(++reads==2){now+=40;publishHumans(7);
+                    assert(barrier.Observe(key,nativeScene,humans,enemies,now));}
+                return now;
+            };
+            assert(!PrepareGuestTeamBattleView(key,nativeScene,barrier,
+                humans,enemies,advancingClock,view));
+            assert(reads==2&&view.humanTick==prior.humanTick&&view.allies==prior.allies);
+            assert(PrepareGuestTeamBattleView(key,nativeScene,barrier,humans,enemies,
+                [&]{return now;},view));
+            check(7,npcTick,0);
+            // A new independently verified stage requires its own quorum;
+            // all previous poses and NPC values are detached, not renewed.
+            barrier.Reset();++key.sceneEpoch;++key.originalEpisode;++key.tokenLo;
+            ++key.stage;nativeScene+=0x1000;
+            for(uint32_t tick=1;tick<=3;++tick){
+                now+=40;publishHumans(tick);publishNpcs(tick,false,false);
+                assert(barrier.Observe(key,nativeScene,humans,enemies,now)==(tick==3));
+                assert(PrepareGuestTeamBattleView(key,nativeScene,barrier,humans,enemies,
+                    [&]{return now;},view)==(tick==3));
+            }
+            check(3,3,2);
+        }
+    }
+    std::cout<<"ORIGINAL_GUEST_TEAM_BATTLE_VIEW_PASS two to four participants, all guest perspectives, separate native human/NPC ticks, complete NPC retirement, exact pair recheck and new stage; staged values only\n";
+}
 int main(){
+    OrdinaryGuestBattleView();
     OrdinaryTeamContinuation();
     OrdinaryTeamProgress();
     OrdinaryObjectiveDisplayUpdates();

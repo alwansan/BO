@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryGuestTeamBattleView": {
+    "date": "2026-12-07",
+    "base": "fabd691f75018229af1d84f015e48d7bf7247ce5",
+    "validation": {
+      "success": 3,
+      "total": 3,
+      "bridge": 47907500302,
+      "story": 47907500484,
+      "storyJob": 146935822568,
+      "udp": 47907500287,
+      "marker": "ORIGINAL_PINNED_PUPPET_POSE_CONTINUATION_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Add staged GuestTeamBattleView from the existing native signed human and NPC inboxes, guarded by exact canonical source barrier before/after preparation and exact captured-frame checks. Ordered owned remote human positions (excluding local first person) and original NPC slot values, independent ticks and full empty NPC frame; no actor identity inference or draw/apply permission. Existing validation unchanged.",
+    "test": "ORIGINAL_GUEST_TEAM_BATTLE_VIEW_PASS expected: valid 2–4 participants all guest perspectives, independent native human/NPC ticks, full NPC retirement, owned prior frame, valid next-frame arrival at final check, three new-stage confirmations. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case; no guard weakening. Independent ordinary valid-input work."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests; continue independent ordinary gameplay work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryPinnedPuppetPoseContinuation": {
     "date": "2026-12-07",
     "base": "1ab2096564e6ef755205e56105de6f150ebad8cc",
