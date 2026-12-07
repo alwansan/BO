@@ -106,7 +106,7 @@ jobs:
           Copy-Item build/rasterization-result.json evidence/rasterization-result.json
           $result = Get-Content evidence/rasterization-result.json -Raw | ConvertFrom-Json
           if (-not $result.passed -or -not $result.production_name_submit -or $result.name_vertex_allocations -ne 8 -or $result.name_vertex_frees -ne 8 -or -not $result.two_simultaneous_name_quads -or -not $result.post_upload_revocation_no_draw) { throw 'Missing passing production name submission evidence' }
-          if (-not $result.pad_intent_color_readback -or $result.kernel_upload_allocations -ne 23 -or $result.fenced_upload_frees -ne 23) { throw 'Missing passing pad intent readback evidence' }
+          if (-not $result.pad_intent_color_readback -or -not $result.whole_depth_clipped_peer_order_readback -or $result.kernel_upload_allocations -ne 29 -or $result.fenced_upload_frees -ne 29) { throw 'Missing passing marker readback or exact fenced lease evidence' }
       - name: Collect asset-free diagnostics only
         if: always()
         shell: pwsh

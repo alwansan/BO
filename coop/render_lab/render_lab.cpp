@@ -524,7 +524,7 @@ int main() {
         std::puts("PEER_PROJECTED_DEPTH_WARP_READBACK_PASS separated overlapping silhouettes, reversed projection; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("VISIBLE_PEER_DEPTH_WARP_READBACK_PASS two recent overlapping peers, third retained clipped pose not drawn; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("WHOLE_DEPTH_CLIP_PEER_WARP_PASS eligible third submitted but fully depth-clipped, two overlapping peers ordered in both projections; NO_ANDROID_OR_ORIGINAL_ENGINE");
-        std::puts("MOD_HUMAN_PAD_INTENT_WARP_PASS reciprocal intent1/2/3/0 color readback, self absent, 23 fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
+        std::puts("MOD_HUMAN_PAD_INTENT_WARP_PASS reciprocal intent1/2/3/0 color readback, self absent, 29 total marker fenced leases; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_MASK_WARP_READBACK_PASS synthetic alpha/transparent/occlusion, bounded owned texture slots; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_TEXTURE_PRESENT_REUSE_WARP_PASS three fixed slots, same-present rejection, real queued present then same-address new mask; NO_ANDROID_OR_ORIGINAL_ENGINE");
         std::puts("MOD_NAME_HORIZONTAL_EDGE_FIT_WARP_PASS two on-screen anchors, complete horizontally fitted names, offscreen anchors rejected; NO_ANDROID_OR_ORIGINAL_ENGINE");

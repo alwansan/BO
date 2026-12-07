@@ -1,3 +1,11 @@
+## Chat Work68 — تصحيح تحقق تقرير WARP بعد نجاح الرسم، 2026-12-07
+
+على `ee906761163c800692c27cf0f2d4d1d3e1174502` CI 4/5: preflight47719141408/job146302408519 أكد MOD_HUMAN_WHOLE_DEPTH_CLIP_ORDER_PASS؛ parallel47719141765 وAndroid source47719141337 وUDP47719141258 ناجحة. WARP47719141272/job146302407934: CTest 1/1 ناجح، pixel clipped_third_near_peer2 وclipped_third_reverse_near_peer3 مطابقة، WHOLE_DEPTH_CLIP_PEER_WARP_PASS وACTUAL_SDK_WARP_RASTERIZATION_PASS ظاهرتان. فشل خطوة تحقق JSON بعد CTest لأنها لا تزال تشترط 23 عملية تخصيص وتحرير، بينما الحارسان داخل fixture والـJSON يشترطان29 (إضافة3+3). لا فشل رسم.
+
+تصحيح محصور في workflow الموجود asset-free: يتطلب29/29 بالضبط وعلامة whole_depth_clipped_peer_order_readback بالإضافة إلى pad intent السابقة؛ يظل تحقق الاسم8/8 وكافة assertions/الألوان/State/lease/memory دون تغيير. تصحيح رقم التشخيص وREADME إلى29. لا تغيير مسارات trigger أو runners أو pins أو permissions أو أصول أو كود إنتاج. لم يُشغّل محلياً. تحقق الرأس الجديد ونتيجة WARP فقط وما انطلق معه تلقائياً، لا إعادة يدوية للرأس القديم. لا مسار خاص أو مفاتيح/أصول أو فرع المختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work68 — استقلال ترتيب اللاعبين عن مجسم خارج عمق الرؤية كلياً، 2026-12-07
 
 على `4b2775de955609bc96c8c486637dcb3c4bcb0f8f` CI 4/4: preflight47718194902/job146299366413 أكد ORIGINAL_OBJECTIVE_PREPARED_STATE_RECHECK_PASS وORIGINAL_OBJECTIVE_FINAL_AUTHORITY_ORDER_PASS؛ parallel47718194896 وAndroid source47718194904 وUDP47718194880 ناجحة. لا إعادة يدوية.

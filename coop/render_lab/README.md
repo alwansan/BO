@@ -20,7 +20,7 @@ the pinned texture-header decoder, then exercises `PrepareModPlaceholderDraw`
 and `SubmitModPlaceholder` with the actual `ModPlaceholderUploadKernel` and
 `CreateThreadedBackend(CreateBackend())`. The real queue fence must complete
 before upload storage is freed. Instrumentation checks resource busy state,
-23 released header/data pairs in the current marker suite and unchanged allocation totals/input State.
+29 released header/data pairs in the current marker suite and unchanged allocation totals/input State. The six additional leases cover both projections with an eligible third marker wholly outside the depth volume.
 
 The full-ticket presentation decoder and batch submitter also receive a
 synthetic four-human facade frame and render three separated peer markers.
