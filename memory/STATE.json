@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryHostControlTransitions": {
+    "date": "2026-12-08",
+    "base": "9853de033ce05f605879f7261b8005a9e1a71747",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47932237533,
+      "storyJob": 147023415076,
+      "udp": 47932237528,
+      "marker": "ORIGINAL_UNIFIED_GUEST_DISPLAY_PASS",
+      "disposition": "Existing cloud job log verified; no manual rerun."
+    },
+    "change": "Add owner-thread HostControlFrameConsumer using the existing same-clock ReadHostControlFrame and independently selected lifecycle generation. Full current values, changed/cleared cache row hints, real accepted release distinct from expiry, valid idle distinct from unavailable, full replacement on room/stage/mask/inbox rebind. No changes to input admission, expiry, scope, sequence or native port guards; cache values only, not synthetic input or actor authority.",
+    "test": "ORIGINAL_HOST_CONTROL_TRANSITIONS_PASS expected: 2–4 participants, real release while other lanes remain active, original 75ms boundary, staggered expiry and valid idle, fresh resume, retained full values, new room with same numeric epoch and new stage, ordinary end-of-session clear. Not executed locally; cloud validation pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening."
+    },
+    "next": "Verify CI and literal marker from existing logs. Continue independent ordinary valid-input gameplay development, no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryUnifiedGuestDisplay": {
     "date": "2026-12-08",
     "base": "14c108bde9128885bcad073017e09b058d725fb8",

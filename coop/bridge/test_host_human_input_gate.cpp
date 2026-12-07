@@ -350,7 +350,105 @@ static void OrdinaryHostControlBatchOffer(){
     std::cout<<"ORIGINAL_HOST_CONTROL_BATCH_OFFER_PASS valid two to four player groups, whole-group backpressure, unchanged queue on failure, ordered releases and resumed movement; staged only\n";
 }
 
+// Reconcile independently fresh controls in ordinary movement/release,
+// partial expiry, valid idle frames and normal lifecycle changes.
+// No expired row is converted into a command or a native port write.
+static void OrdinaryHostControlTransitions(){
+    using namespace blackcoop;
+    using Clock=std::chrono::steady_clock;
+    using namespace std::chrono;
+    for(uint8_t players=2;players<=4;++players){
+        OriginalHostHumanInbox inbox;
+        HostControlFrameConsumer consumer;
+        const uint8_t mask=uint8_t((1u<<players)-1);
+        const uint8_t remotes=uint8_t(mask&~1u);
+        auto now=Clock::time_point{milliseconds(2000)};
+        uint32_t epoch=71,episode=91,stage=1,session=11;
+        uint64_t generation=1;
+        std::array<uint32_t,5> sequences{};
+        auto publish=[&](uint8_t selected,bool release){
+            std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> rows{};
+            const int32_t prefix[]={int32_t(episode),0,int32_t(stage),12,0,
+                int32_t(episode+10),mask,int32_t(session),22,33,44,int32_t(epoch),0};
+            size_t at=0;
+            for(auto value:prefix)rows[at++]=value;
+            int32_t count=0;
+            for(uint8_t id=2;id<=players;++id){
+                if(!(selected&(1u<<(id-1))))continue;
+                const int32_t row[]={id,int32_t(++sequences[id]),
+                    release?0:100*id,release?0:-100*id,1000*id,
+                    release?0:int32_t(id%3+1),release?0:500*id,
+                    release?0:-500*id,250};
+                for(auto value:row)rows[at++]=value;
+                ++count;
+            }
+            rows[12]=count;
+            assert(inbox.IngestScoped(rows.data(),at,now,now,[&]{return now;})
+                ==unsigned(count));
+        };
+        HostControlTransitionFrame shown{};
+        auto poll=[&](bool available,bool replace,uint8_t fresh,
+                      uint8_t changed,uint8_t cleared){
+            assert(consumer.Poll(inbox,generation,epoch,mask,now,shown));
+            assert(shown.available==available&&shown.replaceAll==replace&&
+                shown.current.freshMask==fresh&&shown.changedMask==changed&&
+                shown.clearedMask==cleared);
+            assert(shown.lifecycleGeneration==(available?generation:0));
+            assert(shown.current.epoch==(available?epoch:0)&&
+                shown.current.participants==(available?mask:0));
+            for(uint8_t id=2;id<=4;++id){
+                const auto& value=shown.current.remote[id-2];
+                if(fresh&(1u<<(id-1))){
+                    assert(value.peer==id&&value.sceneEpoch==epoch&&value.sequence);
+                }else{
+                    assert(!value.peer&&!value.sequence&&!value.sceneEpoch&&
+                        !value.x&&!value.y&&!value.yaw&&!value.flags&&
+                        !value.lookX&&!value.lookY);
+                }
+            }
+        };
+        // Valid idle committed state is distinct from an unavailable frame.
+        publish(0,false);poll(true,true,0,0,0);
+        publish(remotes,false);poll(true,false,remotes,remotes,0);
+        const auto retained=shown;
+        poll(true,false,remotes,0,0);
+        now+=milliseconds(40);
+        publish(2,true);poll(true,false,remotes,2,0);
+        const auto released=shown.current.remote[0];
+        assert(released.sequence==2&&!released.flags&&!released.x&&
+            !released.y&&!released.lookX&&!released.lookY);
+        for(uint8_t id=3;id<=players;++id)
+            assert(shown.current.remote[id-2].x==100*id);
+        now+=milliseconds(35);poll(true,false,remotes,0,0);
+        now+=milliseconds(1);
+        poll(true,false,2,0,uint8_t(remotes&~2u));
+        assert(shown.current.remote[0].sequence==2);
+        now+=milliseconds(40);
+        poll(true,false,0,0,2);
+        poll(true,false,0,0,0);
+        assert(retained.current.remote[0].sequence==1&&
+            retained.current.remote[0].x==200);
+        // Skip application of earlier hints: the full new table is usable.
+        publish(remotes,false);poll(true,false,remotes,remotes,0);
+        assert(shown.current.remote[0].sequence==3&&shown.current.remote[0].x==200);
+        // A different valid room can reuse the numeric epoch. The caller's
+        // lifecycle generation must change, so no prior lane is retained.
+        ++generation;++session;sequences={};now+=milliseconds(10);
+        publish(2,true);poll(true,true,2,2,0);
+        assert(shown.current.remote[0].sequence==1&&!shown.current.remote[0].x);
+        ++generation;++epoch;++episode;++stage;sequences={};
+        now+=milliseconds(10);
+        publish(remotes,false);poll(true,true,remotes,remotes,0);
+        // Ordinary end-of-session notification clears the entire cache.
+        const int32_t ended[]={0,0};
+        assert(inbox.IngestScoped(ended,2,now,now,[&]{return now;})==0);
+        poll(false,true,0,0,0);
+    }
+    std::cout<<"ORIGINAL_HOST_CONTROL_TRANSITIONS_PASS real release distinct from expired cache row, independent live controls, valid idle and room/stage replacement; staged only\n";
+}
+
 int main(){
+    OrdinaryHostControlTransitions();
     OrdinaryHostControlBatchOffer();
     OrdinaryHostControlFrame();
     OrdinaryHostDispatchAge();
