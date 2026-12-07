@@ -1,0 +1,306 @@
+{
+  "run": 47917162959,
+  "job": 146970082562,
+  "sourceRevision": "e87964c467f8ec6e44ce1407f651705e86bd4aff",
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "owned_single_x86_64_app_native_x86_64_shader_deferred_delete",
+    "run": "47917162959",
+    "sourceRevision": "e87964c467f8ec6e44ce1407f651705e86bd4aff",
+    "gameApkBuilt": false,
+    "gameApkInstalled": false,
+    "privateAssetsUsed": false,
+    "externalProbeTargets": false,
+    "sharedGameplayVerified": false,
+    "physicalPhonePairVerified": false,
+    "nativeArm64Verified": false,
+    "vulkanPresentationVerified": false,
+    "physicalDisplayVerified": false,
+    "screenshotsRetained": false,
+    "syntheticApkBuilt": false,
+    "syntheticApkInstalled": false,
+    "nativeEs3PbufferContextVerified": false,
+    "nativeArrayLayerStorageVerified": false,
+    "nativeLayerAttachmentSwitchingVerified": false,
+    "nativeSelectiveLayerUpdateVerified": false,
+    "nativeArraySamplerPixelsVerified": false,
+    "nativeTextureLayerRetirementVerified": false,
+    "shaderDeferredDeleteResourceRetirementVerified": false,
+    "nativeWindowPresentationVerified": false,
+    "physicalGpuVerified": false,
+    "crossContextSharingVerified": false,
+    "arbitraryVertexFormatsVerified": false,
+    "arrayMipmappingVerified": false,
+    "arrayFilteringVerified": false,
+    "textureLayerPerformanceVerified": false,
+    "generalEs3CompatibilityVerified": false,
+    "gameTextureLayerPathTested": false,
+    "rawGlNamesRetained": false,
+    "rawPixelBytesRetained": false,
+    "appResultObserved": false,
+    "probeCompleted": false,
+    "translationAdvertisementVerified": false,
+    "instrumentationDiagnosticEnabled": true,
+    "rawInstrumentationOutputRetained": false,
+    "arm64InstallAttempted": false,
+    "installedArm64AbiSelected": false,
+    "translatedArm64ShaderDeferredDeleteVerified": false,
+    "nativeX86GuestAdmissionVerified": false,
+    "x86InstallAttempted": false,
+    "installedX86AbiSelected": false,
+    "nativeX86UniformDrivenOutputBehaviorVerified": false,
+    "nativeX86ShaderDeferredDeleteVerified": false,
+    "uniformUpdateAndDisabledTargetPixelsVerified": false,
+    "batch75AcceptanceRemainsFalse": true,
+    "batch93ExactAcceptanceRemainsFalse": true,
+    "batch94ExplicitLodAcceptanceUnchanged": true,
+    "batch95GeneratedLodAcceptanceUnchanged": true,
+    "batch96LinearAcceptanceUnchanged": true,
+    "batch97TrilinearAcceptanceUnchanged": true,
+    "batch98ImplicitLodAcceptanceUnchanged": true,
+    "batch99SamplerOverrideAcceptanceUnchanged": true,
+    "batch100MultiUnitSamplerAcceptanceUnchanged": true,
+    "batch101BoundSubimageAcceptanceUnchanged": true,
+    "batch102BaSubimageAcceptanceUnchanged": true,
+    "batch103ExactAcceptanceRemainsFalse": true,
+    "batch104MrtBehaviorAcceptanceUnchanged": true,
+    "batch105ConstantOutputBehaviorAcceptanceUnchanged": true,
+    "batch105QueryMismatchAcceptanceUnchanged": true,
+    "batch106NativeX86ComparisonAcceptanceUnchanged": true,
+    "batch107CallRouteComparisonAcceptanceUnchanged": true,
+    "uniformQueriesMatch": null,
+    "attributeQueriesMatch": null,
+    "fragmentQueriesMatchDeclaredAndAbsent": null,
+    "allSixQueriesObserved": false,
+    "allSixQueriesNoError": null,
+    "batch108ShaderInterfaceComparisonAcceptanceUnchanged": true,
+    "batch109Gles31CapabilityAcceptanceRemainsFalse": true,
+    "batch110FragmentLayoutComparisonAcceptanceUnchanged": true,
+    "batch111FragmentQueryTimingAcceptanceUnchanged": true,
+    "batch112ProgramBinaryCapabilityAcceptanceRemainsFalse": true,
+    "batch113ProgramLinkStateAcceptanceUnchanged": true,
+    "batch114ProgramRelinkNamesAcceptanceUnchanged": true,
+    "batch115UniformRelinkNamesAcceptanceUnchanged": true,
+    "activeUniformEnumerationMatches": null,
+    "activeAttributeEnumerationMatches": null,
+    "uniformArrayLocationsMatch": null,
+    "batch116ActiveInterfaceEnumerationAcceptanceUnchanged": true,
+    "batch117UniformArrayLocationsAcceptanceUnchanged": true,
+    "batch118UniformArrayBulkAcceptanceUnchanged": true,
+    "batch119UniformIgnoredLocationAcceptanceUnchanged": true,
+    "batch120UniformInvalidTypeAcceptanceUnchanged": true,
+    "batch121NegativeCountAcceptanceRemainsFalse": true,
+    "batch122UniformProgramRebindAcceptanceUnchanged": true,
+    "batch123UniformScalarComponentsAcceptanceUnchanged": true,
+    "batch124UniformDefaultZeroAcceptanceUnchanged": true,
+    "batch125UniformRelinkResetAcceptanceUnchanged": true,
+    "batch126UniformProgramIsolationAcceptanceUnchanged": true,
+    "batch127UniformInactiveProgramDeleteAcceptanceUnchanged": true,
+    "batch128UniformCurrentProgramDeleteAcceptanceUnchanged": true,
+    "nativeArmGuestBootVerified": false,
+    "translationPerformanceVerified": false,
+    "rawProcessIdsRetained": false,
+    "libpulseRepair": {
+      "attempted": true,
+      "installAttempted": true,
+      "verified": true
+    },
+    "emulatorProvisionExitCode": 0,
+    "runtimeDiagnostic": {
+      "sdkLauncherSelected": true,
+      "launcherElfMachine": 62,
+      "sdkPackageVersion": "37.3.10",
+      "libpulseCheck": {
+        "before": {
+          "status": "missing",
+          "lddExitCode": 0
+        },
+        "after": {
+          "status": "resolved",
+          "lddExitCode": 0
+        },
+        "outcome": "libpulse_repair_verified",
+        "aptUpdateExitCode": 0,
+        "aptInstallExitCode": 0
+      },
+      "versionExitCode": 0,
+      "versionErrorCategory": "unclassified",
+      "versionErrorMentionsLibpulse": false,
+      "runtimeBannerVersion": "37.3.10",
+      "requiresBootBannerConfirmation": false
+    },
+    "emulatorVersion": "37.3.10",
+    "accelerationUsable": true,
+    "publicSdkInventory": {
+      "policy": "inventory_first_verified_initial_data_layout_no_retry",
+      "previousBundledInstallRepeated": false,
+      "availableGiBAtStart": 87,
+      "packages": {
+        "platforms;android-35": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              2,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": true,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "build-tools;35.0.0": {
+          "before": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              35,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": null,
+          "after": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "before": {
+            "state": "absent",
+            "metadataMatches": false,
+            "revision": null,
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": null
+          },
+          "install": {
+            "attempted": true,
+            "exitCode": 0,
+            "categories": []
+          },
+          "after": {
+            "state": "present",
+            "metadataMatches": true,
+            "revision": [
+              9,
+              0,
+              0
+            ],
+            "missingRequiredFiles": [],
+            "nonExecutableTools": [],
+            "platformJarReadable": null,
+            "initialDataLayout": "official_empty_data_marker"
+          }
+        }
+      },
+      "finalInventory": {
+        "platforms;android-35": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            2,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": true,
+          "initialDataLayout": null
+        },
+        "build-tools;35.0.0": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            35,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": null
+        },
+        "system-images;android-35;google_apis;x86_64": {
+          "state": "present",
+          "metadataMatches": true,
+          "revision": [
+            9,
+            0,
+            0
+          ],
+          "missingRequiredFiles": [],
+          "nonExecutableTools": [],
+          "platformJarReadable": null,
+          "initialDataLayout": "official_empty_data_marker"
+        }
+      },
+      "outcome": "existing_and_individually_verified_packages"
+    },
+    "ndkInventory": {
+      "before": {
+        "state": "absent",
+        "revisionMatches": false,
+        "compilerExecutable": false
+      },
+      "install": {
+        "attempted": true,
+        "exitCode": 0,
+        "categories": []
+      },
+      "after": {
+        "state": "present",
+        "revisionMatches": true,
+        "compilerExecutable": true
+      }
+    },
+    "failureStage": "synthetic_shader_interface_build",
+    "outcome": "command_nonzero"
+  },
+  "oracleSelfTest": {
+    "oracleSelfTestPassed": true,
+    "negativeControlsRejected": 746,
+    "queryCategoryCombinationsChecked": 4096,
+    "validControlCombinations": 48,
+    "fragmentExactWithValidControls": 3,
+    "twoDistinctProgramObjectsAndVertexBufferRequired": true,
+    "batch126SourcePinned": true,
+    "activeInterfaceEnumerationRequired": true,
+    "enumerationNegativePrefixesChecked": 42,
+    "enumeratedNameRequeryRequired": true,
+    "arrayLocationCombinationsChecked": 256,
+    "validArrayLocationCombinations": 2,
+    "arrayElementIsolationRequired": true,
+    "bulkUniformCountTwoRequired": true,
+    "bulkReadbacksBothElementsRequired": true,
+    "sameShaderAttachmentIdentityRequired": true,
+    "independentSecondProgramLocationsRequired": true,
+    "currentAndInactiveProgramBothElementReadbacksRequired": true,
+    "noUploadOnReturnRequired": true,
+    "abaPixelOracleRequired": true,
+    "preDeleteShaderStatusAndTypesRequired": true,
+    "sharedShaderDeleteFlagAndAttachmentIdentityRequired": true,
+    "firstDetachRetainsOtherProgramAttachmentsRequired": true,
+    "lastDetachRetiresBothShaderObjectsRequired": true,
+    "bothLinkedExecutablesAndUniformsRetainedRequired": true,
+    "noRelinkOrUploadAfterDeleteRequestRequired": true,
+    "lifecyclePixelOracleRequired": true,
+    "pixelOracleIndependentOfFragmentQueryMatch": true,
+    "partialNotPromoted": true
+  },
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  }
+}
