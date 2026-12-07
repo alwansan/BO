@@ -390,11 +390,13 @@ int main(){
  int32_t unexpected[]={23,17,3,4,
   1,100,200,300,0,0,2,120,200,300,0,0,
   3,130,200,300,0,0,4,150,200,300,0,0};
- assert(world.IngestScoped(key,unexpected,28,1010));
- assert(world.PlayerMask(1010)==15u);
+ // The scoped inbox now refuses an extra member before consuming tick 17.
+ // The independent application barrier still rejects the revoked source.
+ assert(!world.IngestScoped(key,unexpected,28,1010));
+ assert(world.Tick()==11&&world.PlayerMask(1010)==0u);
  assert(!gate.MatchesForApplication(key,0x100000,world,npc,1010));
  assert(!gate.Observe(key,0x100000,world,npc,1011)); // guest room mask 7
- avatars[1]=18;
+ avatars[1]=17; // corrected frame at the same previously rejected tick
  assert(world.IngestScoped(key,avatars,22,1020));
  assert(!gate.Observe(key,0x100000,world,npc,1021));
  assert(!gate.Observe(key,0x100000,world,npc,1022));

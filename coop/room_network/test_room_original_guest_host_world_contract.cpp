@@ -111,5 +111,51 @@ int main(){
         other.join();assert(scoped.Fresh(3025));
     }
     std::cout<<"GUEST_SCOPED_HUMAN_INVALIDATION_PASS exact duplicate retains original budget, invalid read revokes without losing tick, newer recovery; synthetic only\n";
+    // Enumerate every sorted mask containing HOST and this guest.
+    // Same-cardinality substitution must fail as well as missing/extra rows.
+    unsigned rejected=0,exact=0;
+    for(uint8_t members=2;members<=4;++members){
+        const uint8_t expected=static_cast<uint8_t>((1u<<members)-1u);
+        for(uint8_t self=2;self<=members;++self){
+            auto key=scope;key.participants=expected;key.selfSlot=self;
+            const auto make=[&](uint8_t mask,int32_t tick){
+                std::array<int32_t,28> frame{};
+                frame[0]=17;frame[1]=tick;frame[2]=self;
+                for(int id=1;id<=4;++id){
+                    if(!(mask&(1u<<(id-1))))continue;
+                    const size_t at=4u+6u*static_cast<size_t>(frame[3]++);
+                    frame[at]=id;frame[at+1]=100*id;frame[at+2]=200;frame[at+3]=300;
+                }
+                return frame;
+            };
+            for(uint8_t mask=3;mask<=15;++mask){
+                if(!(mask&1u)||!(mask&(1u<<(self-1))))continue;
+                OriginalGuestHostWorldInbox scoped;
+                const auto first=make(expected,1);
+                const auto full=make(expected,2);
+                const auto selected=make(mask,2);
+                const auto words=[](const auto& x){return 4u+6u*static_cast<size_t>(x[3]);};
+                assert(scoped.IngestScoped(key,first.data(),words(first),4000,50));
+                if(mask==expected){
+                    assert(scoped.IngestScoped(key,selected.data(),words(selected),4001,5));
+                    ++exact;
+                }else{
+                    assert(!scoped.IngestScoped(key,selected.data(),words(selected),4001,50));
+                    assert(scoped.Tick()==1&&!scoped.Fresh(4001)&&scoped.PlayerMask(4001)==0);
+                    assert(!scoped.ReadRemote(1,4001,remote));
+                    assert(!scoped.IngestScoped(key,first.data(),words(first),4002,350));
+                    assert(!scoped.Fresh(4002));
+                    assert(scoped.IngestScoped(key,full.data(),words(full),4003,5));
+                    ++rejected;
+                }
+                assert(scoped.Tick()==2&&scoped.PlayerMask(4006)==expected&&
+                       scoped.ReadRemote(1,4006,remote));
+                assert(!scoped.ReadRemote(self,4006,remote));
+                assert(!scoped.Fresh(4009));
+            }
+        }
+    }
+    assert(exact==6&&rejected==18);
+    std::cout<<"GUEST_HUMAN_EXACT_ROSTER_INGRESS_PASS all 24 host/self masks, rejects 18 without consuming tick, corrected same tick accepted; synthetic only\n";
     std::cout<<"GUEST_ORIGINAL_HOST_WORLD_INBOX_PASS: trusted host snapshot, 3 remote humans, TTL, epoch/identity, no original actor writes\n";
 }

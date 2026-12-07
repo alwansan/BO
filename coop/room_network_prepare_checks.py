@@ -1210,6 +1210,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             guestContract=(root/'src/coop/room_original_guest_host_world_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('OriginalGuestHostWorldInbox',guestContract)
             self.assertIn('kFreshMs=350',guestContract)
+            scoped_humans=guestContract.split('bool IngestScoped(',1)[1].split('bool MatchesSourceScope(',1)[0]
+            self.assertLess(scoped_humans.index('if(candidate.PlayerMask(now)!=scope.participants)return reject();'),
+                            scoped_humans.index('candidate.sourceScope_=scope;'))
+            self.assertLess(scoped_humans.index('if(candidate.PlayerMask(now)!=scope.participants)return reject();'),
+                            scoped_humans.index('if(SameOriginalGuestCanonicalScope(scope,sourceScope_))'))
             self.assertIn("candidate.sourceScope_=scope;candidate.freshBudget_=remainingMs;",guestContract)
             self.assertIn('candidate.actors_!=actors_',guestContract)
             self.assertIn('lastAt_=0;return false;',guestContract)

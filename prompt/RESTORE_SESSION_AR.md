@@ -1,3 +1,13 @@
+## Chat Work69 — مطابقة عضوية البشر قبل قبول لقطة الضيف، 2026-12-07
+
+على `99a9676ff825fa3674a0d82643b292b913cd3369` CI 5/5: preflight47741212142/job146372578081 أكد MOD_HUMAN_PEER_LOCAL_MOTION_CONTINUITY_PASS وMOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS؛ WARP47741212173 وparallel47741212195 وAndroid source47741212293 وUDP47741212508 ناجحة. لا إعادة يدوية.
+
+فجوة قبول لقطة البشر: OriginalGuestHostWorldInbox.IngestScoped يقبل raw frame مرتباً فيه host/self لكن قد ينقص لاعب أو يستبدله أو يضيف لاعباً خارج participants. حاجز التطبيق يرفض لاحقاً، إلا أن inbox سبق أن قبل tick وقيم غير مطابقة. نطابق mask كامل المرشح قبل مقارنة tick/استبدال المصدر، ونبطل توفر السابق مع إبقاء watermark القديم عند الرفض؛ تصحيح نفس tick المرفوض يقبل. raw adapter وحاجز التطبيق المستقل و350ms وwire وREADY/COMMIT وAI/save/actor unchanged. لا عطل هاتف مقاس أو إثبات حركة أصلية.
+
+fixture مستقل: كل 24 mask تحوي host وself عبر غرف2–4، 6 تطابق و18 رفض (نقص/زيادة/استبدال بنفس العدد)، لا استهلاك tick أو revival للقديم، تعافٍ بالـtick المصحح والعمر الباقي. تحديث fixture الحاجز القديم ليشترط الرفض المبكر مع استمرار رفض التطبيق. GUEST_HUMAN_EXACT_ROSTER_INGRESS_PASS متوقعة؛ staging يثبت ترتيب الحارس. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — استمرار الانتقال البصري لكل لاعب باستقلال، 2026-12-07
 
 على `ef7076918447f84eeaebab07a141384bd09e6e95` CI 7/7: TLS47740103762/job146369103827 أكد ORIGINAL_HOST_NPC_CAPTURED_TICKET_TLS_PASS وORIGINAL_NPC_WORLD_REAL_TLS_PASS؛ UDP47740103704 وparallel47740103960 وharness47740103676 وAndroid source47740103667 وpreflight47740103740 وAndroid platform47740103755 ناجحة. لا إعادة يدوية.

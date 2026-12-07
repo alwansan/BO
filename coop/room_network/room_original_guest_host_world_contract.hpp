@@ -84,6 +84,9 @@ public:
            data[2]!=scope.selfSlot)return reject();
         OriginalGuestHostWorldInbox candidate;
         if(!candidate.Ingest(data,n,now))return reject();
+        // No incomplete or extra roster may enter the scoped inbox or
+        // consume a tick. The later application barrier remains independent.
+        if(candidate.PlayerMask(now)!=scope.participants)return reject();
         if(SameOriginalGuestCanonicalScope(scope,sourceScope_)){
             if(candidate.tick_<tick_||now<lastAt_)return reject();
             if(candidate.tick_==tick_){
