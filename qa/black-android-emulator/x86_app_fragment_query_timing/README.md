@@ -1,0 +1,3 @@
+# Batch 111 — same-program ES3.0 fragment query timing
+
+Independent lab only. One native x86_64 context and one linked program; minor zero required. Keep Batch108 shaders, FBO, VBO and exact two-draw pixel oracle. Six active/absent uniform, attribute and fragment queries before first use (current program zero), after binding before any writes/draw/readback, and after two draws and four exact readbacks with same program bound. Require controls and no errors in each stage, but record fragment location match and pairwise category agreement separately from drawing. 18 queries, 36 bounded categories, 1024 exact bytes, 512 sentinel bytes. No unsupported GLES31, private inputs, co-op, physical GPU, native ARM64 or physical gameplay acceptance.
