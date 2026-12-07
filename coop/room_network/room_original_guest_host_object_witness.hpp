@@ -186,6 +186,18 @@ inline void PollHostObjectEventsOnOriginalGuestThread(
   env->DeleteLocalRef(arr);return;
  }
  env->DeleteLocalRef(arr);
+ // The reply belongs to the captured native launch, not merely the
+ // signed Java scope. A launch retired during JNI cannot retain either
+ // the old pending prefix or a newly popped event. Use the same local
+ // launch reset/rebind policy as the entry guard, before any reply status
+ // or frame can mutate the inbox.
+ OriginalGuestLaunchMatchKey completed{};
+ if(!GuestOriginalLaunchMatch().ReadMatchedKey(completed,world)){
+  GuestOriginalHostObjects().Reset();return;
+ }
+ if(!SameOriginalGuestCanonicalScope(key,completed)){
+  (void)GuestOriginalHostObjects().CheckLocalLaunch(completed);return;
+ }
  if(n==1){
   // -2: the Java source identity is unchanged but its age is invalid.
   // No dequeue occurred; preserve the ordered inbox and replay watermark.

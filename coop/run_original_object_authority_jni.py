@@ -71,6 +71,9 @@ def run(output, cxx, native_library_dir=None):
             raise RuntimeError("Missing JNI/TLS scenario")
     if result.stdout.splitlines().count("REAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS") != 1:
         raise RuntimeError("Missing JNI/TLS object pre-call continuity scenario")
+    final_scope="REAL_JNI_TLS_OBJECT_FINAL_NATIVE_SCOPE_PASS real dequeue succeeds, original launch retired before JNI returns, old prefix discarded and next event not popped; synthetic only"
+    if result.stdout.splitlines().count(final_scope) != 1:
+        raise RuntimeError("Missing JNI/TLS final native object scope scenario")
     print("REAL_JNI_TLS_HOST_SOURCE_TO_GUEST_PASS: shared host JNI bridge, independent synthetic source/readback, no original game")
     print("REAL_JNI_TLS_INDEPENDENT_FIXTURE_PRESTATE_PASS: no original game or native gameplay writer")
     print("REAL_JNI_TLS_AUTHORITY_ALL_PASS: no original game or native gameplay writer")

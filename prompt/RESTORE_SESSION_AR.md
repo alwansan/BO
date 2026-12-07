@@ -1,3 +1,13 @@
+## Chat Work69 — إعادة التحقق من مطابقة الأصل بعد سحب حدث جسم، 2026-12-07
+
+على `57130eadb18674bf05fdde4bfa76987f3ab28957` CI 4/4: preflight47852261494/job146743744370 وAndroid source47852261525 وparallel47852261676 وUDP47852261880 ناجحة. السجل أكد ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في FIFO أحداث الأجسام: التذكرة الأصلية مطابقة قبل JNI pop فقط. بعد نسخ الرد وقبل status/Ingest نعيد ReadMatchedKey للعالم نفسه وكل حقول التذكرة؛ غياب المطابقة يستعمل Reset الحالي عند مدخل الدالة، واستبدالها يستعمل CheckLocalLaunch الحالي ثم يرفض الرد القديم. لا replay لحدث خرج من Java، لا تغيير wire/sequence/capacity/READY/COMMIT أو writer/AI/save ولا استرجاع حدث انتهت حلقته. لا ضمان ذرية بعد آخر قراءة.
+
+fixture REAL_JNI_TLS_OBJECT_FINAL_NATIVE_SCOPE_PASS متوقعة: Java الحقيقي يسحب seq2 عبر TLS/RoomSession، ثم fixture-only nested JNI يتقاعد native launch gate قبل رجوع الرد، Java authority تبقى صحيحة لكن native FIFO القديم يختفي ولا يقبل الحدث الجديد، الحلقة المتقاعدة لا تعيد المطابقة، seq3 لا يُسحب؛ runner يتطلب marker. أربع حالات malformed واختبارات capacity باقية. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — عمر قراءة مواضع اللاعبين الآخرين من JNI، 2026-12-07
 
 على `7af3a706eaecb1905b41f3b9b2a64350890334e4` CI 4/4: preflight47849774148/job146735065311 وAndroid source47849774029 وparallel47849773649 وUDP47849773558 ناجحة. السجل أكد ORIGINAL_LATER_MISSION_FINAL_STOCK_PERMISSION_PASS وORIGINAL_LATER_MISSION_FINAL_FOCUS_PASS وORIGINAL_LATER_MISSION_CONTINUE_MENU_PASS؛ لا إعادة يدوية.

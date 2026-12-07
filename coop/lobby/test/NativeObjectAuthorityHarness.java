@@ -12,6 +12,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
     private static native boolean verifyPoll(NativeObjectAuthorityHarness activity);
     private static native boolean verifyCapacity(NativeObjectAuthorityHarness activity,boolean revoke);
     private static native boolean verifyRejectedPoll(NativeObjectAuthorityHarness activity,int fault);
+    private static native void retireNativeObjectLaunch(int episode);
     public static void main(String[] args)throws Exception{
         System.load(args[1]);
         for(int mode=0;mode<12;++mode){
@@ -32,6 +33,10 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
             }
         }
         System.out.println("REAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS four malformed consumed events quarantine pending prefix and stop further pops; synthetic only");
+        try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
+            if(!verifyRejectedPoll(activity,5))throw new AssertionError("Native scope lost during dequeue");
+        }
+        System.out.println("REAL_JNI_TLS_OBJECT_FINAL_NATIVE_SCOPE_PASS real dequeue succeeds, original launch retired before JNI returns, old prefix discarded and next event not popped; synthetic only");
         for(boolean revoke:new boolean[]{false,true}){
             try(NativeObjectAuthorityHarness activity=new NativeObjectAuthorityHarness(args[0])){
                 if(!verifyCapacity(activity,revoke))throw new AssertionError("Native FIFO capacity");
@@ -91,6 +96,7 @@ public final class NativeObjectAuthorityHarness implements AutoCloseable {
                 case 2: received[0][8]=0;break; // invalid kind
                 case 3: received[0][10]=received[0][11];break; // invalid part
                 case 4: received[0][13]=0;break; // invalid prestate
+                case 5: retireNativeObjectLaunch(scope[0]);break; // independent native unload
                 default: break;
             }
         }

@@ -308,12 +308,22 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyPoll(
 }
 
 
+// Synthetic positive unload in the independent native launch gate, called
+// from Java AFTER the real TLS-backed pop and before the JNI reply returns.
+// Java's authenticated ticket is intentionally still committed.
+extern "C" JNIEXPORT void JNICALL
+Java_com_racas_black_coop_NativeObjectAuthorityHarness_retireNativeObjectLaunch(
+    JNIEnv*,jclass,jint episode){
+ GuestOriginalLaunchMatch().RetireOriginalUnload(static_cast<uint32_t>(episode));
+}
+
 // A real TLS event is popped by Java, then the fixture corrupts exactly
-// one field before the existing native poll. No original object is written.
+// one field or retires the native launch before the existing native poll.
+// No original object is written.
 extern "C" JNIEXPORT jboolean JNICALL
 Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyRejectedPoll(
     JNIEnv* env,jclass,jobject activity,jint fault){
- assert(fault>=1&&fault<=4);
+ assert(fault>=1&&fault<=5);
  const auto cls=env->GetObjectClass(activity);
  assert(cls&&!env->ExceptionCheck());
  const auto readScope=env->GetMethodID(cls,"scope","()[I");
@@ -350,6 +360,23 @@ Java_com_racas_black_coop_NativeObjectAuthorityHarness_verifyRejectedPoll(
  env->SetIntField(activity,corrupt,fault);
  queue(15);poll(); // Java really dequeued seq2, native rejected its contents
  assert(OriginalHostObjectAuthorityCurrent(env,activity,key,2));
+ if(fault==5){
+  // The Java pop succeeded, but an independent original unload occurred
+  // before the native copy was admitted. Neither event may remain visible.
+  OriginalGuestLaunchMatchKey retired{};
+  OriginalHostObjectEvent event{};
+  assert(!gate.ReadMatchedKey(retired,0x100000u));
+  assert(!inbox.Poisoned()&&inbox.Pending()==0&&!inbox.Take(event));
+  assert(gate.ObserveOriginalStreamingEntry(key.originalEpisode,key.level,key.stage,&plan)==0);
+  for(unsigned i=0;i<30;++i)gate.ObserveOriginalRunningWorld(
+      key.originalEpisode,0x100000u,key.level,key.stage,true);
+  assert(!gate.ReadMatchedKey(retired));
+  env->SetIntField(activity,corrupt,0);
+  queue(16);poll();
+  assert(!inbox.Pending()&&!OriginalHostObjectAuthorityCurrent(env,activity,key,3));
+  env->DeleteLocalRef(cls);
+  return JNI_TRUE;
+ }
  assert(inbox.Poisoned()&&inbox.Pending()==0&&!inbox.CanAcceptPolledEvent());
  OriginalHostObjectEvent event{};OriginalUnitPropKey authored{};
  assert(!inbox.Take(event)&&!inbox.PeekPart(key,event,authored));

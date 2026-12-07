@@ -1,4 +1,24 @@
 {
+  "work69ChatObjectFinalNativeScope": {
+    "date": "2026-12-07",
+    "base": "57130eadb18674bf05fdde4bfa76987f3ab28957",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47852261494,
+      "preflightJob": 146743744370,
+      "androidSource": 47852261525,
+      "parallel": 47852261676,
+      "udp": 47852261880,
+      "markers": [
+        "ORIGINAL_OTHER_HUMANS_FINAL_READ_CLOCK_PASS"
+      ]
+    },
+    "change": "Guest ordered object receive: after successful JNI copy, before handling status or ingesting event, require exact current matched native world and full launch key. On no match reset by existing entry policy; on replacement use existing CheckLocalLaunch policy, never admit captured old event. Java exact-scope dequeue and writer guards unchanged. No new original mutation, no recovery of already-dequeued obsolete event.",
+    "test": "REAL_JNI_TLS_OBJECT_FINAL_NATIVE_SCOPE_PASS expected, actual Java TLS pop seq2 then fixture-only nested JNI positive retirement of original native gate, Java authority remains valid but native prefix and event unavailable, same episode cannot rebind, next event not popped. Existing four corruptions and capacity tests unchanged. Runner requires exact marker. Not run locally.",
+    "next": "Verify automatic CI and marker then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOtherHumansFinalReadClock": {
     "date": "2026-12-07",
     "base": "7af3a706eaecb1905b41f3b9b2a64350890334e4",

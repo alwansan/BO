@@ -1762,6 +1762,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(before_call.index('GuestOriginalHostObjects().CheckLocalLaunch(key)'),
                             before_call.index('const bool canDequeue=GuestOriginalHostObjects().CanAcceptPolledEvent();'))
             self.assertIn('(!canDequeue&&n!=1)',after_call)
+            self.assertIn('!GuestOriginalLaunchMatch().ReadMatchedKey(completed,world)',after_call)
+            self.assertIn('!SameOriginalGuestCanonicalScope(key,completed)',after_call)
+            self.assertIn('(void)GuestOriginalHostObjects().CheckLocalLaunch(completed);return;',after_call)
+            self.assertLess(after_call.index('env->GetIntArrayRegion(arr,0,n,raw.data())'),
+                            after_call.index('ReadMatchedKey(completed,world)'))
+            self.assertLess(after_call.index('ReadMatchedKey(completed,world)'),
+                            after_call.index('if(n==1)'))
+            self.assertLess(after_call.index('!SameOriginalGuestCanonicalScope(key,completed)'),
+                            after_call.index('GuestOriginalHostObjects().Ingest('))
             self.assertIn('return owner()&&!poisoned_&&count_<kCapacity;',objContract)
             self.assertIn('GuestOriginalHostObjects().CheckLocalLaunch(key)',before_call)
             lookup=before_call.split('jmethodID method=env->GetMethodID(cls,',1)[1].split('const bool canDequeue=',1)[0]
