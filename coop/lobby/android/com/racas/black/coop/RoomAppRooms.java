@@ -416,9 +416,9 @@ public final class RoomAppRooms {
      new java.util.concurrent.atomic.AtomicBoolean();
  public static boolean offerOriginalGuestControllerFromGameThread(
     int episode,int level,int stage,int sceneEpoch,int revision,int tokenHi,int tokenLo,
-    int slot,int participants,int x,int y,int yaw,int lookX,int lookY,boolean fire,boolean jump){
-  final long sourceAtNs=System.nanoTime();
-  if(x< -1000||x>1000||y< -1000||y>1000||
+    int slot,int participants,int x,int y,int yaw,int lookX,int lookY,boolean fire,boolean jump,int sourceAgeMs){
+  final long callbackAtNs=System.nanoTime();
+  if(sourceAgeMs<0||sourceAgeMs>250||x< -1000||x>1000||y< -1000||y>1000||
      yaw< -18000||yaw>18000||
      !RoomHumanInputWire.validStick(lookX)||!RoomHumanInputWire.validStick(lookY))return false;
   final RoomSession session;
@@ -442,7 +442,7 @@ public final class RoomAppRooms {
   try {
     final boolean queued=session.offerScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,
         sceneEpoch,revision,(((long)tokenHi)<<32)|(tokenLo&0xffffffffL),slot,participants,
-        sequence,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);
+        sequence,x,y,yaw,lookX,lookY,fire,jump,callbackAtNs,sourceAgeMs);
     guestInput.sample(queued?inputFlags(x,y,lookX,lookY,fire,jump):0);
     return queued;
   }catch(java.io.IOException rejected){

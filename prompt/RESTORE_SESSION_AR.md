@@ -1,3 +1,13 @@
+## Chat Work69 — ميزانية عمر تقرير التحكم من native إلى Java، 2026-12-07
+
+على `24ef2bb4c9b3432a74daa08a30dee31828577ad2` CI 6/6: Android source47810228487 وUDP47810228481 وAndroid platform47810228533 وparallel47810228397 وReal TLS47810228451 وpreflight47810228499/job146598406116 ناجحة. السجل أكد REAL_JNI_TLS_OBJECT_STATUS_REPLY_CONTINUITY_PASS وREAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS وREAL_JNI_TLS_OBJECT_REJECTED_DEQUEUE_PASS. لا إعادة يدوية.
+
+فجوة مستقلة في التحكم: final native report قد يكون عمره249ms قبل Java، ثم يمنحه adapter250ms جديدة. نشتق ageMs من timestamp تحت نفس lock مع axes/buttons، نمرر int إضافياً عبر JNI المحلي فقط، نطرح العمر 0..250 من callbackAtNs داخل RoomSession قبل exact scope/TLS queue. neutral عند disconnect/expiry/floor يحمل0 باعتباره أمر إبطال جديد؛ لا إعادة Poll أو تغيير touch/axes/yaw/READY/COMMIT/wire أو AI/save. لا دمج ساعات SDL/Java مباشرة؛ لا قياس لزمن عبور JNI أو الشبكة، دقة العمر بالمللي ثانية، ولا ضمان وصول كل edge.
+
+اختبار native يثبت 249/250/expiry وrelease ورفض age من caller؛ fixture RoomSession TLS يرفض -1/251 و249+5ms وfuture entry، ثم نفس sequence1 عبر overload الإنتاجي يصل مع بقية الضيوف. ORIGINAL_GUEST_PAD_NATIVE_SOURCE_AGE_PASS وORIGINAL_GUEST_PAD_NATIVE_JAVA_BUDGET_PASS متوقعتان؛ staging يثبت ABI/حمل age/الطرح. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — استمرارية FIFO للتفاعل عند فشل رد status-only، 2026-12-07
 
 على `48ddda1a64b7ef92e651b907aacb45f5322392be` CI 5/5: Android source47808467771 وUDP47808467756 وAndroid platform47808467787 وpreflight47808467381/job146592412623 وReal TLS47808467807/job146592413773 ناجحة. السجلات أكدت HOST_ORIGINAL_OBJECTIVE_SOURCE_QUEUE_CLOCK_PASS وORIGINAL_HOST_OBJECTIVE_JAVA_SOURCE_QUEUE_CLOCK_PASS وHOST_QUEUED_OBJECTIVE_EXPIRY_TLS_PASS. لا إعادة يدوية.

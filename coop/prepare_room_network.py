@@ -261,10 +261,10 @@ def prepare(root: pathlib.Path):
     // player callback is eligible; Java sends only after story COMMIT.
     public boolean coopOfferOriginalGuestController(int episode,int level,int stage,
           int sceneEpoch,int revision,int tokenHi,int tokenLo,int slot,int participants,
-          int x,int y,int yaw,int lookX,int lookY,boolean fire,boolean jump) {
+          int x,int y,int yaw,int lookX,int lookY,boolean fire,boolean jump,int sourceAgeMs) {
         return com.racas.black.coop.RoomAppRooms.offerOriginalGuestControllerFromGameThread(
                 episode,level,stage,sceneEpoch,revision,tokenHi,tokenLo,slot,participants,
-                x,y,yaw,lookX,lookY,fire,jump);
+                x,y,yaw,lookX,lookY,fire,jump,sourceAgeMs);
     }
 ''', java)
     text = once(text, '    @Override\n    protected void onPause() {',

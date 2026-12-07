@@ -1,4 +1,24 @@
 {
+  "work69ChatGuestPadNativeJavaBudget": {
+    "date": "2026-12-07",
+    "base": "24ef2bb4c9b3432a74daa08a30dee31828577ad2",
+    "validation": {
+      "success": 6,
+      "total": 6,
+      "androidSource": 47810228487,
+      "udp": 47810228481,
+      "androidPlatform": 47810228533,
+      "tls": 47810228451,
+      "parallel": 47810228397,
+      "preflight": 47810228499,
+      "preflightJob": 146598406116,
+      "marker": "REAL_JNI_TLS_OBJECT_STATUS_REPLY_CONTINUITY_PASS"
+    },
+    "change": "Carry the exact post-touch native pad report age, derived under the same capture lock, into Java at the existing original controller callback. Subtract bounded elapsed milliseconds from Java entry timestamp before scoped TLS queue admission; synthesized disconnected/expired neutral retains age zero. Local JNI descriptor adds one int, wire and existing sender/receiver 250ms limits unchanged. Does not measure time crossing JNI or network/host clocks.",
+    "test": "ORIGINAL_GUEST_PAD_NATIVE_SOURCE_AGE_PASS and ORIGINAL_GUEST_PAD_NATIVE_JAVA_BUDGET_PASS expected. Native exact capture, age 249/250, release, expiry; real TLS session invalid age/combined expiration/future entry rejected before same first sequence progresses. Source staging checks actual descriptor and production path. Not run locally.",
+    "next": "Verify CI and markers then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatObjectStatusOnlyReplyContinuity": {
     "date": "2026-12-07",
     "base": "48ddda1a64b7ef92e651b907aacb45f5322392be",

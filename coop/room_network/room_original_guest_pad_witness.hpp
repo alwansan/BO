@@ -51,7 +51,7 @@ inline void OfferOriginalGuestController(JNIEnv* env,jobject activity,
     (void)reports.Observe(LocalPadTap(),qualified,scope,scene.world,now);
     if(!qualified)return;
     jmethodID method=env->GetMethodID(cls,
-        "coopOfferOriginalGuestController","(IIIIIIIIIIIIIIZZ)Z");
+        "coopOfferOriginalGuestController","(IIIIIIIIIIIIIIZZI)Z");
     if(env->ExceptionCheck()){env->ExceptionClear();reports.Reset();return;}
     if(!method){reports.Reset();return;}
     // Source-verified ORIGINAL actor forward (the gun uses player+0xF0).
@@ -96,7 +96,11 @@ inline void OfferOriginalGuestController(JNIEnv* env,jobject activity,
         static_cast<jint>(command.moveX),static_cast<jint>(command.moveY),
         static_cast<jint>(yaw),static_cast<jint>(report.connected?report.rx:0),
         static_cast<jint>(report.connected?report.ry:0),static_cast<jboolean>(command.fire),
-        static_cast<jboolean>(command.jump));
+        static_cast<jboolean>(command.jump),
+        // A disconnected/expired report produces a new neutral command.
+        // Otherwise carry the age of the exact captured axes and buttons,
+        // never a raw SDL timestamp in Java's different monotonic domain.
+        static_cast<jint>(report.connected?report.ageMs:0u));
     if(env->ExceptionCheck()){env->ExceptionClear();reports.Reset();return;}
     if(accepted){
         static std::atomic<bool> firstAccepted{false},firstTouch{false};

@@ -70,10 +70,12 @@ int main(){
     auto scoped=guestReports.Observe(tap,true,5,100,2,0,703);
     assert(scoped.connected&&scoped.fromTouch&&scoped.lx==16000&&scoped.ly==-22000&&
            scoped.rx==12000&&scoped.ry==-10000&&scoped.a==255&&scoped.rightTrigger==255);
-    assert(guestReports.Observe(tap,true,5,100,2,0,952).connected);
+    assert(scoped.ageMs==1);
+    const auto boundary=guestReports.Observe(tap,true,5,100,2,0,952);
+    assert(boundary.connected&&boundary.ageMs==250);
     scoped=guestReports.Observe(tap,true,5,100,2,0,953);
     assert(!scoped.connected&&scoped.lx==0&&scoped.ly==0&&scoped.rx==0&&scoped.ry==0&&
-           scoped.a==0&&scoped.rightTrigger==0);
+           scoped.a==0&&scoped.rightTrigger==0&&scoped.ageMs==0);
     tap.Capture({true,true,16000,-22000,255,255,12000,-10000},954);
     assert(!guestReports.Observe(tap,true,6,100,2,0,955).connected);
     tap.Capture({true,true,16000,-22000,255,255,12000,-10000},956);
@@ -87,7 +89,7 @@ int main(){
     assert(!publishReports.Observe(tap,true,7,100,2,0,1000).connected);
     tap.Capture({true,true,16000,-22000,255,255,12000,-10000},1001);
     auto before=publishReports.Observe(tap,true,7,100,2,0,1250);
-    assert(before.connected&&before.a==255&&before.rightTrigger==255);
+    assert(before.connected&&before.a==255&&before.rightTrigger==255&&before.ageMs==249);
     auto finalReport=publishReports.Observe(tap,true,7,100,2,0,1252);
     command=QuantizeOriginalGuestPad(finalReport.connected,finalReport.lx,
         finalReport.ly,finalReport.a,finalReport.rightTrigger);
@@ -112,6 +114,22 @@ int main(){
     assert(!publishReports.Observe(tap,true,7,100,2,0,1256).connected);
     assert(!publishReports.Observe(tap,true,7,100,2,0,1259).connected);
     std::cout<<"ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS expiry, release and newer complete sample during preparation, rollback neutral; synthetic only\n";
+    // Caller-provided age is not accepted; derive it under the same lock
+    // as the values. Repeated reads age the sample, never the next report.
+    {
+        OriginalLocalPadTap timed;
+        OriginalScenePadReportGate gate;
+        assert(!gate.Observe(timed,true,1,100,0,1,1000).connected);
+        timed.Capture({true,true,16000,0,255,255,1000,0,99},1001);
+        auto first=gate.Observe(timed,true,1,100,0,1,1001);
+        auto late=gate.Observe(timed,true,1,100,0,1,1250);
+        assert(first.connected&&first.ageMs==0&&late.connected&&late.ageMs==249&&late.a==255);
+        timed.Capture({true,true,0,0,0,0,0,0},1250);
+        auto release=gate.Observe(timed,true,1,100,0,1,1251);
+        assert(release.connected&&release.ageMs==1&&!release.a&&!release.rightTrigger&&!release.lx);
+        assert(!gate.Observe(timed,true,1,100,0,1,1501).connected);
+    }
+    std::cout<<"ORIGINAL_GUEST_PAD_NATIVE_SOURCE_AGE_PASS same locked report age, 249/250/expiry, fresh release and caller-age isolation; synthetic only\n";
     // Same world, local episode, level and stage can still have a
     // different authenticated scope. Every signed field participates in
     // the report floor; same ticket keeps the normal sample semantics.

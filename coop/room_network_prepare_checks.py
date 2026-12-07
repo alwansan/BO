@@ -1465,6 +1465,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(capture.index('std::lock_guard guard(lock_);'),capture.index('nowMs<captureFloor_'))
             self.assertLess(capture.index('frame_={};timestamp_=0;return;'),capture.index('++serial_;'))
             self.assertIn('timestamp_=captureFloor_=nowMs;',capture)
+            self.assertLess(capture.index('sample.ageMs=0;'),capture.index('frame_=sample;'))
+            pad_read=pad_tap.split('OriginalLocalPadFrame ReadAfter(',1)[1].split('void Reset()',1)[0]
+            self.assertLess(pad_read.index('std::lock_guard guard(lock_);'),pad_read.index('sample.ageMs=static_cast<uint32_t>(nowMs-timestamp_);'))
+            self.assertLess(pad_read.index('nowMs-timestamp_>kFreshMs'),pad_read.index('sample.ageMs=static_cast<uint32_t>(nowMs-timestamp_);'))
             tap_reset=pad_tap.split('    void Reset()noexcept{',1)[1].split('\n    }',1)[0]
             self.assertIn('timestamp_=0;',tap_reset)
             self.assertNotIn('captureFloor_=',tap_reset)
@@ -1510,7 +1514,10 @@ class RoomNetPrepareTests(unittest.TestCase):
                (root/'app/src/main/java/com/racas/black/coop/RoomSession.java').read_text(encoding='utf-8'))
             self.assertIn('QuantizeOriginalGuestPad(',pad)
             self.assertIn('coopOfferOriginalGuestController',pad)
-            self.assertIn('"(IIIIIIIIIIIIIIZZ)Z"',pad)
+            self.assertIn('"(IIIIIIIIIIIIIIZZI)Z"',pad)
+            self.assertIn('static_cast<jint>(report.connected?report.ageMs:0u)',pad)
+            self.assertIn('boolean fire,boolean jump,int sourceAgeMs)',java)
+            self.assertIn('x,y,yaw,lookX,lookY,fire,jump,sourceAgeMs);',java)
             self.assertIn('QuantizeOriginalPadAxis',padContract)
             self.assertIn('if(raw>=-4096&&raw<=4096)return 0;',padContract)
             self.assertIn('if(raw==32767)return 1000;',padContract)
@@ -1757,8 +1764,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(npc_poll.index('int[] scoped=originalGuestCanonicalEnvelopeLocked(before,client.snapshot(),frame);'),npc_poll.index('return scoped!=null&&before.same(originalGuestSourceTicketLocked())&&'))
             guest_pad_java=app.split('public static boolean offerOriginalGuestControllerFromGameThread(',1)[1].split('public static void shutdown()',1)[0]
             self.assertIn('session.offerScopedOriginalGuestInputFromGameThread(ticket,episode,level,stage,',guest_pad_java)
-            self.assertLess(guest_pad_java.index('final long sourceAtNs=System.nanoTime();'),guest_pad_java.index('synchronized(RoomAppRooms.class)'))
-            self.assertIn('sequence,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);',guest_pad_java)
+            self.assertLess(guest_pad_java.index('final long callbackAtNs=System.nanoTime();'),guest_pad_java.index('synchronized(RoomAppRooms.class)'))
+            self.assertLess(guest_pad_java.index('sourceAgeMs<0||sourceAgeMs>250'),guest_pad_java.index('sequence=++padSequence;'))
+            self.assertIn('sequence,x,y,yaw,lookX,lookY,fire,jump,callbackAtNs,sourceAgeMs);',guest_pad_java)
+            self.assertIn('if(sourceAgeMs<0||sourceAgeMs>250||System.nanoTime()-callbackAtNs<0)return false;',staging)
+            self.assertIn('final long sourceAtNs=callbackAtNs-sourceAgeMs*1000000L;',staging)
+            self.assertIn('revision,token,slot,participants,seq,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);',staging)
             scoped_pad=staging.split('public boolean offerScopedOriginalGuestInputFromGameThread(',1)[1].split('/** Scoped fixture entry:',1)[0]
             self.assertLess(scoped_pad.index('!current.same(expected)||episode!=originalRunningReadyEpisode'),scoped_pad.index('client.offerScopedOriginalHumanInput(current,seq,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs)'))
             self.assertIn('RoomStoryWire.Ticket current=originalGuestSourceTicketLocked();',staging)

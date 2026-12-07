@@ -14,6 +14,8 @@ struct OriginalLocalPadFrame {
     int16_t lx=0,ly=0;
     uint8_t a=0,rightTrigger=0;
     int16_t rx=0,ry=0;
+    // Derived only by a qualified read of the same locked capture.
+    uint32_t ageMs=0;
 };
 class OriginalLocalPadTap final {
     mutable std::mutex lock_;
@@ -34,6 +36,7 @@ public:
             frame_={};timestamp_=0;return;
         }
         ++serial_;
+        sample.ageMs=0;
         frame_=sample;
         timestamp_=captureFloor_=nowMs;
     }
@@ -49,7 +52,9 @@ public:
         std::lock_guard guard(lock_);
         if(!timestamp_||serial_<=afterSerial||timestamp_<=afterMs||nowMs<timestamp_||
            nowMs-timestamp_>kFreshMs)return {};
-        return frame_;
+        auto sample=frame_;
+        sample.ageMs=static_cast<uint32_t>(nowMs-timestamp_);
+        return sample;
     }
     void Reset()noexcept{
         std::lock_guard guard(lock_);

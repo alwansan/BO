@@ -747,6 +747,18 @@ public final class RoomSession implements AutoCloseable {
             return client.offerScopedOriginalHumanInput(current,seq,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);
         }
     }
+    /** Production adapter carries native elapsed time, not an SDL clock value.
+     * Deduct it from the Java-entry budget before the existing TLS admission.
+     * A synthesized neutral command from an unavailable report carries age 0. */
+    public boolean offerScopedOriginalGuestInputFromGameThread(
+            RoomStoryWire.Ticket expected,int episode,int level,int stage,int epoch,
+            int revision,long token,int slot,int participants,int seq,int x,int y,int yaw,
+            int lookX,int lookY,boolean fire,boolean jump,long callbackAtNs,int sourceAgeMs)throws IOException{
+        if(sourceAgeMs<0||sourceAgeMs>250||System.nanoTime()-callbackAtNs<0)return false;
+        final long sourceAtNs=callbackAtNs-sourceAgeMs*1000000L;
+        return offerScopedOriginalGuestInputFromGameThread(expected,episode,level,stage,epoch,
+            revision,token,slot,participants,seq,x,y,yaw,lookX,lookY,fire,jump,sourceAtNs);
+    }
     /** Scoped fixture entry: production captures its earlier Java callback stamp. */
     public boolean offerScopedOriginalGuestInputFromGameThread(
             RoomStoryWire.Ticket expected,int episode,int level,int stage,int epoch,

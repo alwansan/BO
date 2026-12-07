@@ -768,7 +768,20 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 ok(!second.offerScopedOriginalGuestInputFromGameThread(ticket,120,ticket.mission,ticket.stage,
                     ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,actualSlots[0],ticket.participants,
                     1,0,0,0,0,0,false,false,invalid));
-            ok(scopedInput(second,ticket,120,actualSlots[0],1,1000,0,1500,true,false));
+            // The actual native-to-Java overload must deduct already spent
+            // native age from the Java callback's remaining sender budget.
+            for(int invalidAge:new int[]{-1,251,249}){
+                long entry=System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(5);
+                ok(!second.offerScopedOriginalGuestInputFromGameThread(ticket,120,ticket.mission,ticket.stage,
+                    ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,actualSlots[0],ticket.participants,
+                    1,1000,0,1500,0,0,true,false,entry,invalidAge));
+            }
+            ok(!second.offerScopedOriginalGuestInputFromGameThread(ticket,120,ticket.mission,ticket.stage,
+                ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,actualSlots[0],ticket.participants,
+                1,1000,0,1500,0,0,true,false,System.nanoTime()+TimeUnit.SECONDS.toNanos(1),250));
+            ok(second.offerScopedOriginalGuestInputFromGameThread(ticket,120,ticket.mission,ticket.stage,
+                ticket.sceneEpoch,(int)ticket.rosterRevision,ticket.token,actualSlots[0],ticket.participants,
+                1,1000,0,1500,0,0,true,false,System.nanoTime(),1));
             ok(scopedInput(third,ticket,121,actualSlots[1],1,0,1000,-500,false,true));
             ok(scopedInput(fourth,ticket,122,actualSlots[2],1,-1000,0,0,true,true));
             Set<Integer> inputSlots=new HashSet<>();
@@ -788,6 +801,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             });
             ok(inputSlots.containsAll(Arrays.asList(2,3,4)));
             System.out.println("ORIGINAL_GUEST_PAD_JAVA_SOURCE_QUEUE_CLOCK_PASS scoped guest input rejects old/future source before sequence 1; all three guests progress; synthetic only");
+            System.out.println("ORIGINAL_GUEST_PAD_NATIVE_JAVA_BUDGET_PASS invalid/combined expired/future callback rejected, fresh same sequence delivered; synthetic only");
             System.out.println("ORIGINAL_GUEST_SOURCE_STAMP_RETIREMENT_TLS_PASS missing or retired source denies input, camera sequence and human world read on all three guests; restored scope delivers input sequence 1; synthetic only");
             ok(host.originalHostInputScopeCurrentFromGameThread(ticket));
             java.util.concurrent.atomic.AtomicBoolean foreignInputDenied=new java.util.concurrent.atomic.AtomicBoolean();
