@@ -1,4 +1,5 @@
 #include "mission_barrier.hpp"
+#include "host_committed_control.hpp"
 #include "guest_team_progress_view.hpp"
 #include "guest_team_battle_view.hpp"
 #include "guest_team_scene_view.hpp"
@@ -1204,7 +1205,128 @@ static void OrdinaryGuestCommittedDisplay(){
     std::cout<<"ORIGINAL_GUEST_COMMITTED_DISPLAY_PASS staged prepare and READY hide, COMMIT reveals exact scoped display, next-stage retirement and resume; staged only\n";
 }
 
+// The ordinary staged host mission lifecycle fences the detached
+// control cache, independently of the original inbox's own freshness.
+static void OrdinaryHostCommittedControls(){
+    using namespace blackcoop;
+    using namespace bo_bridge;
+    using Clock=std::chrono::steady_clock;
+    using namespace std::chrono;
+    for(uint8_t count=2;count<=4;++count){
+        HostMissionBarrier host;
+        std::array<GuestMissionBarrier,3> guests{};
+        OriginalHostHumanInbox inbox;
+        HostCommittedControlConsumer consumer;
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        const uint8_t remotes=uint8_t(mask&~1u);
+        MissionTicket ticket{98,91,0,1,905,mask},commit{};
+        uint64_t generation=1;
+        uint32_t episode=160;
+        std::array<uint32_t,5> sequences{};
+        auto now=Clock::time_point{milliseconds(3000)};
+        auto publish=[&](uint8_t selected,bool release){
+            std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> rows{};
+            const int32_t prefix[]={int32_t(episode),int32_t(ticket.mission),
+                int32_t(ticket.stage),13,0,int32_t(ticket.nonce),mask,
+                98,22,33,44,int32_t(ticket.scene_epoch),0};
+            size_t at=0;
+            for(auto value:prefix)rows[at++]=value;
+            int32_t n=0;
+            for(uint8_t peer=2;peer<=count;++peer){
+                if(!(selected&(1u<<(peer-1))))continue;
+                const int32_t row[]={peer,int32_t(++sequences[peer]),
+                    release?0:100*peer,release?0:-100*peer,1000*peer,
+                    release?0:int32_t(peer%3+1),release?0:500*peer,
+                    release?0:-500*peer,250};
+                for(auto value:row)rows[at++]=value;
+                ++n;
+            }
+            rows[12]=n;
+            assert(inbox.IngestScoped(rows.data(),at,now,now,[&]{return now;})
+                ==unsigned(n));
+        };
+        HostControlTransitionFrame frame{};
+        auto poll=[&](const MissionTicket& selected,bool available,bool replace,
+                      uint8_t fresh,uint8_t changed,uint8_t cleared){
+            assert(consumer.Poll(host,selected,inbox,generation,now,frame));
+            assert(frame.available==available&&frame.replaceAll==replace&&
+                frame.current.freshMask==fresh&&frame.changedMask==changed&&
+                frame.clearedMask==cleared);
+            assert(frame.lifecycleGeneration==(available?generation:0)&&
+                frame.current.epoch==(available?selected.scene_epoch:0)&&
+                frame.current.participants==(available?mask:0));
+            for(uint8_t peer=2;peer<=4;++peer){
+                const auto& row=frame.current.remote[peer-2];
+                if(fresh&(1u<<(peer-1)))
+                    assert(row.peer==peer&&row.sceneEpoch==selected.scene_epoch&&row.sequence);
+                else assert(!row.peer&&!row.sequence&&!row.sceneEpoch&&
+                    !row.x&&!row.y&&!row.flags&&!row.lookX&&!row.lookY);
+            }
+        };
+        auto hidden=[&](const MissionTicket& selected){
+            poll(selected,false,true,0,0,0);
+        };
+        auto ready=[&]{
+            assert(host.Ready(ticket,1,ticket.scene_epoch,true));
+            hidden(ticket);
+            for(uint8_t peer=2;peer<=count;++peer){
+                assert(guests[peer-2].MarkActuallyLoaded(ticket.mission,ticket.stage,ticket.scene_epoch));
+                assert(host.Ready(ticket,peer,ticket.scene_epoch,true));
+                hidden(ticket);
+            }
+        };
+        auto finish=[&]{
+            assert(host.Commit(commit)&&commit==ticket);
+            for(uint8_t peer=2;peer<=count;++peer)
+                assert(guests[peer-2].AcceptCommit(commit,true));
+        };
+        assert(host.Prepare(ticket,true));
+        for(uint8_t peer=2;peer<=count;++peer)
+            assert(guests[peer-2].AcceptPrepare(ticket,peer,true));
+        ready();finish();
+        // COMMIT without current input is unavailable until a valid
+        // current-epoch source arrives. A scoped idle reply is then valid.
+        hidden(ticket);
+        publish(0,false);poll(ticket,true,true,0,0,0);
+        publish(remotes,false);poll(ticket,true,false,remotes,remotes,0);
+        const auto retained=frame;
+        now+=milliseconds(25);
+        publish(2,true);poll(ticket,true,false,remotes,2,0);
+        assert(!frame.current.remote[0].flags&&!frame.current.remote[0].x&&
+            frame.current.remote[0].sequence==2);
+        for(uint8_t peer=3;peer<=count;++peer)
+            assert(frame.current.remote[peer-2].x==100*peer);
+        const auto previous=ticket;
+        const MissionTicket next{98,92,0,2,906,mask};
+        assert(host.PrepareNext(previous,next,true,true));
+        for(uint8_t peer=2;peer<=count;++peer)
+            assert(guests[peer-2].AcceptNextPrepare(previous,next,true));
+        TrustedHumanCommand stillFresh{};
+        assert(inbox.Fresh(2,stillFresh,now)&&stillFresh.sceneEpoch==previous.scene_epoch);
+        hidden(previous);ticket=next;hidden(ticket);
+        ready();finish();
+        // Even after the new COMMIT, the old inbox has the old epoch.
+        hidden(ticket);
+        ++generation;++episode;sequences={};now+=milliseconds(10);
+        publish(remotes,false);poll(ticket,true,true,remotes,remotes,0);
+        assert(frame.current.remote[0].sequence==1&&frame.current.remote[0].x==200);
+        now+=milliseconds(40);publish(2,true);
+        poll(ticket,true,false,remotes,2,0);
+        now+=milliseconds(36);
+        poll(ticket,true,false,2,0,uint8_t(remotes&~2u));
+        // A normal departure invalidates the staged committed barrier.
+        // The remaining source values are not authority to keep controls.
+        assert(inbox.Fresh(2,stillFresh,now));
+        assert(host.RemovePeer(count));
+        hidden(ticket);
+        assert(retained.current.epoch==previous.scene_epoch&&
+            retained.current.remote[0].x==200&&retained.current.remote[0].sequence==1);
+    }
+    std::cout<<"ORIGINAL_HOST_COMMITTED_CONTROLS_PASS staged READY and COMMIT, fresh old input retired during stage handoff, new epoch controls and departure clear; staged only\n";
+}
+
 int main(){
+    OrdinaryHostCommittedControls();
     OrdinaryGuestCommittedDisplay();
     OrdinaryGuestDisplayContinuity();
     OrdinaryUnifiedGuestDisplay();

@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryHostCommittedControls": {
+    "date": "2026-12-08",
+    "base": "11b729d0d7242ba8ca0ab751f1c291b0e61f3411",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47939164942,
+      "storyJob": 147047751381,
+      "udp": 47939164958,
+      "marker": "ORIGINAL_GUEST_COMMITTED_DISPLAY_PASS",
+      "disposition": "Existing cloud job log verified; no manual rerun."
+    },
+    "change": "Add read-only HostMissionBarrier::MatchesCommitted and staged HostCommittedControlConsumer. Retire the detached control cache while preparing/loading, when the committed ticket changes, or when a peer departure invalidates the barrier. Consume only current epoch and participant mask through existing HostControlFrameConsumer after COMMIT; original independent 75ms freshness and receive budget unchanged. Caller must independently verify full native input scope and supply lifecycle generation; synthetic session is not TLS session128. No actor/port writes, engine/TLS wiring or guard changes.",
+    "test": "ORIGINAL_HOST_COMMITTED_CONTROLS_PASS expected: 2–4 participants, READY/COMMIT and unavailable until valid source, valid scoped idle then independent movements/releases, old source still fresh during next prepare but hidden, new COMMIT cannot expose old epoch, new stage sequences restart, staggered expiry and ordinary participant departure clears cache, retained old values independent. Not executed locally; cloud validation pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening."
+    },
+    "next": "Verify CI and literal marker from existing logs. Continue independent ordinary valid-input work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryGuestCommittedDisplay": {
     "date": "2026-12-08",
     "base": "a27f5551a6295a35e20dd19993631acd03572679",

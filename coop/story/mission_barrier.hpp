@@ -90,6 +90,12 @@ public:
         if(!ownerThread())return false;
         active_=false;committed_=false;ready_=0;ticket_={};return true;
     }
+    // Read-only staged barrier attestation; does not prove native actor
+    // readiness, TLS authentication or a live input source.
+    bool MatchesCommitted(const MissionTicket& selected)const noexcept{
+        return ownerThread()&&active_&&committed_&&
+            ready_==ticket_.participants&&ticket_==selected;
+    }
     bool Prepared()const noexcept{return active_;}
     bool Committed()const noexcept{return committed_;}
     uint8_t ReadyMask()const noexcept{return ready_;}
