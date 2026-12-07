@@ -546,8 +546,14 @@ public final class RoomSession implements AutoCloseable {
                     final long eyeAge=System.nanoTime()-sourceAtNs;
                     // Local diagnostics keep the 350ms window, but guest
                     // eye/feet transport has always had a 300ms budget.
-                    if(exact!=null&&eyeAge>=0&&eyeAge<=300000000L)client.offerScopedOriginalCameraEye(exact,
-                        ++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw,sourceAtNs);
+                    if(exact!=null&&eyeAge>=0&&eyeAge<=300000000L){
+                        final int sequence=localEyeTransportSeq+1;
+                        // A rejected client queue offer does not own a
+                        // transport sequence; local eye diagnostics remain valid.
+                        if(client.offerScopedOriginalCameraEye(exact,
+                            sequence,x,y,z,bx,by,bz,sourceYaw,sourceAtNs))
+                            localEyeTransportSeq=sequence;
+                    }
                 }else if(phase==Phase.HOSTING&&host!=null&&host.isRunning()&&
                          host.storyCommitted()&&hostEyeWorldTick<Integer.MAX_VALUE){
                     // Use the same live original source gate as the other

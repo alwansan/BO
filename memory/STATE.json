@@ -1,4 +1,28 @@
 {
+  "work69ChatGuestEyeAcceptedSequence": {
+    "date": "2026-12-07",
+    "base": "6b49fe5f08d01c5cbb19c3d2eca1f28845655144",
+    "validation": {
+      "success": 4,
+      "total": 5,
+      "realTls": 47862595933,
+      "realTlsJob": 146780356888,
+      "androidTls": 47862595951,
+      "preflight": 47862595973,
+      "udp": 47862595981,
+      "androidSource": 47862596018,
+      "androidSourceJob": 146780358278,
+      "androidSourceStatus": "Environmental failure before compilation: SDK manager Error reading Zip content from a SeekableByteChannel for NDK 28.2.13676358.",
+      "markers": [
+        "HOST_HUMAN_WORLD_ACCEPTED_TICK_TLS_PASS",
+        "ORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS"
+      ]
+    },
+    "change": "Independent guest-to-host original eye/body-feet producer: calculate candidate localEyeTransportSeq+1 and advance only on accepted scoped client queue offer. The 300ms guest source budget, exact ticket, local 350ms diagnostics, latest-only writer, wire, READY/COMMIT, native writers, AI and save remain unchanged. No promise of wire delivery or adjacent received samples.",
+    "test": "GUEST_EYE_ACCEPTED_SEQUENCE_TLS_PASS expected in existing four-human TLS fixture: temporarily set each client's queue sequence floor to next candidate, reject two fresh offers per guest without fabricating frames, preserve producer sequence, restore floor, receive the next accepted sequence and distinct feet on all three authenticated sockets, then verify four-viewpoint convergence. Synthetic only; not run locally.",
+    "next": "Verify new CI and marker; no manual repeat of prior successes, no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostHumanAcceptedTick": {
     "date": "2026-12-07",
     "base": "23956f3253c2b2ff7d24ad5126c6deb44331d9fd",

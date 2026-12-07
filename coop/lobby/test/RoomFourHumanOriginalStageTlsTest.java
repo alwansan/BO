@@ -422,6 +422,37 @@ public final class RoomFourHumanOriginalStageTlsTest {
         return true;
     }
 
+    // Reject a fresh source at the real client queue boundary, not at
+    // the earlier RoomSession source gate. Only the fixture changes the
+    // existing client sequence floor; no fabricated frame is enqueued.
+    private static void rejectGuestEyeQueueOffer(RoomSession guest,
+            RoomStoryWire.Ticket ticket,int episode,int[] feet,int yaw)throws Exception{
+        java.lang.reflect.Field clientField=RoomSession.class.getDeclaredField("client");
+        java.lang.reflect.Field sequence=RoomSession.class.getDeclaredField("localEyeTransportSeq");
+        java.lang.reflect.Field lifecycle=RoomTls.Client.class.getDeclaredField("lifecycle");
+        java.lang.reflect.Field floor=RoomTls.Client.class.getDeclaredField("lastQueuedEyeSequence");
+        for(java.lang.reflect.Field f:new java.lang.reflect.Field[]{
+                clientField,sequence,lifecycle,floor})f.setAccessible(true);
+        final Object client=clientField.get(guest),guard=lifecycle.get(client);
+        final int saved=sequence.getInt(guest);
+        synchronized(guard){
+            ok(floor.getInt(client)==saved);
+            floor.setInt(client,saved+1);
+        }
+        try{
+            for(int i=0;i<2;i++){
+                ok(guest.observeOriginalEyeFromGameThread(
+                    -9000,4000,5000,feet[0],feet[1],feet[2],yaw,
+                    episode,ticket.mission,ticket.stage));
+                ok(sequence.getInt(guest)==saved);
+                synchronized(guard){ok(floor.getInt(client)==saved+1);}
+                ok(ticket.same(guest.storyStatus().ticket)&&guest.storyStatus().committed);
+            }
+        }finally{
+            synchronized(guard){floor.setInt(client,saved);}
+        }
+    }
+
     private static void threeIndependentFeet(RoomSession host,RoomSession[] guests,
                     int[] slots,RoomStoryWire.Ticket ticket)throws Exception{
         // Finish any previous publication and use its actual retained values.
@@ -430,6 +461,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
         ok(before.length==34);
         int[][] expected=new int[5][3];
         int[] headings=new int[5];
+        int[] sequences=new int[5];
         final int[] shifts={7,-9,11}; // separate axes; within even the 12cm base cap
         for(int i=0;i<guests.length;i++){
             int slot=slots[i],at=16+6*(slot-2);
@@ -448,11 +480,29 @@ public final class RoomFourHumanOriginalStageTlsTest {
                 -3000-i,4000+i,5000+i,expected[slot][0],expected[slot][1],
                 expected[slot][2],-1000-i,120+i,2,0,0,System.nanoTime(),310);
             ok(eyeSeq.getInt(guests[i])==beforeSeq);
+            rejectGuestEyeQueueOffer(guests[i],ticket,120+i,expected[slot],headings[slot]);
+            ok(eyeSeq.getInt(guests[i])==beforeSeq);
             ok(guests[i].observeOriginalEyeFromGameThread(
                 -3000-i,4000+i,5000+i,expected[slot][0],expected[slot][1],
                 expected[slot][2],-1000-i,120+i,2,0,0,System.nanoTime(),1));
-            ok(eyeSeq.getInt(guests[i])==beforeSeq+1);
+            sequences[slot]=beforeSeq+1;
+            ok(eyeSeq.getInt(guests[i])==sequences[slot]);
         }
+        java.lang.reflect.Field serverField=RoomSession.class.getDeclaredField("host");
+        serverField.setAccessible(true);
+        RoomTls.Server server=(RoomTls.Server)serverField.get(host);
+        Set<Integer> received=new HashSet<>();
+        until(()->{
+            for(RoomTls.Server.TrustedEye e:server.latestVerifiedCameraEyes()){
+                int slot=e.playerSlot;
+                if(slot<2||slot>4||e.camera.sequence!=sequences[slot])continue;
+                ok(e.camera.matches(ticket)&&e.camera.bodyXcm==expected[slot][0]&&
+                   e.camera.bodyYcm==expected[slot][1]&&e.camera.bodyZcm==expected[slot][2]&&
+                   e.camera.yawCentiDeg==headings[slot]&&e.camera.xCm!=-9000);
+                received.add(slot);
+            }
+            return received.size()==3;
+        });
         until(()->{
             int[] published=host.otherHumanPresentationFromGameThread();
             boolean reached=published.length==34&&published[10]>before[10];
@@ -486,6 +536,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
             }
             return true;
         });
+        System.out.println("GUEST_EYE_ACCEPTED_SEQUENCE_TLS_PASS two client-floor rejections per guest preserve sequence; next accepted sequence received from all three authenticated guests and feet converge on four viewpoints; synthetic only");
         System.out.println("THREE_GUEST_SOURCE_HEADINGS_PASS: exact original pose heading for each guest on four viewpoints; SYNTHETIC SOURCE ONLY");
         System.out.println("THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS: independent XYZ feet through RoomSession and TLS; exact common tick, all four viewpoints exclude self; SYNTHETIC SOURCE ONLY");
             System.out.println("ORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS host preserves deducted capture stamp through publication; expired guest source does not consume sequence and fresh three-guest feet converge; synthetic only");

@@ -1,3 +1,13 @@
+## Chat Work69 — عداد إرسال مواضع الضيوف المقبولة، 2026-12-07
+
+على `6b49fe5f08d01c5cbb19c3d2eca1f28845655144` نجحت 4/5: UDP47862595981 وTLS47862595933/job146780356888 وpreflight47862595973 وAndroid TLS47862595951. السجل أكد HOST_HUMAN_WORLD_ACCEPTED_TICK_TLS_PASS وORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS. Android source47862596018/job146780358278 توقف قبل التجميع عند NDK 28.2.13676358: Error reading Zip content from a SeekableByteChannel؛ تعثر بيئي لا نتيجة للكود. لا إعادة يدوية للفحوص الناجحة.
+
+فجوة مستقلة في اتجاه الضيف إلى المضيف: كان ++localEyeTransportSeq قبل نتيجة offerScopedOriginalCameraEye، فيستهلك رفض queue رقماً من المنتج. الآن sequence مرشح localEyeTransportSeq+1، تثبيت العداد فقط بعد قبول Client. لا تغيير 300ms للضيف أو350ms للتشخيص أو exact ticket أو latest-only queue أو wire/READY/COMMIT أو writer/actor/AI/save. لا ضمان وصول أو تجاور العينات المقبولة.
+
+GUEST_EYE_ACCEPTED_SEQUENCE_TLS_PASS متوقعة في TLS أربعة بشر: حقن floor مؤقتاً في Client لكل ضيف، رفض محاولتين حديثتين بلا frame مصطنع، ثبات العداد ثم استعادة floor وتلقي الرقم التالي ومواضع الأقدام المستقلة عبر المقابس الثلاثة، وتقارب أربع وجهات نظر في الاختبار الموجود. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — عداد لقطات البشر المقبولة لدى المضيف، 2026-12-07
 
 على `23956f3253c2b2ff7d24ad5126c6deb44331d9fd` CI 5/5: TLS47860375776/job146772543809 وAndroid TLS47860375700 وAndroid source47860375605 وpreflight47860375611 وUDP47860375597 ناجحة. السجل أكد HOST_MATCHED_FIRST_STAGE_WITHDRAWAL_NO_REOFFER_TLS_PASS وHOST_EXPLICIT_OBSERVED_STAGE_RETRY_TLS_PASS وHOST_LOBBY_FIRST_STAGE_SOURCE_UNLOAD_TLS_PASS؛ لا إعادة يدوية.

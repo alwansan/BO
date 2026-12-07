@@ -1110,7 +1110,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             guest_eye=session.split('if(phase==Phase.JOINED&&client!=null&&localEyeTransportSeq<Integer.MAX_VALUE){',1)[1].split('}else if(phase==Phase.HOSTING',1)[0]
             self.assertIn('client.offerScopedOriginalCameraEye(exact,',guest_eye)
             self.assertIn('if(exact!=null&&eyeAge>=0&&eyeAge<=300000000L)',guest_eye)
-            self.assertIn('++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw,sourceAtNs)',guest_eye)
+            self.assertIn('final int sequence=localEyeTransportSeq+1;',guest_eye)
+            self.assertIn('if(client.offerScopedOriginalCameraEye(exact,\n                            sequence,x,y,z,bx,by,bz,sourceYaw,sourceAtNs))\n                            localEyeTransportSeq=sequence;',guest_eye)
+            self.assertLess(guest_eye.index('if(exact!=null&&eyeAge>=0&&eyeAge<=300000000L)'),guest_eye.index('final int sequence=localEyeTransportSeq+1;'))
+            self.assertNotIn('++localEyeTransportSeq',guest_eye)
             self.assertLess(guest_eye.index('final long sourceAtNs=lastEye.atNs;'),guest_eye.index('RoomStoryWire.Ticket exact=originalGuestSourceTicketLocked();'))
             self.assertLess(guest_eye.index('RoomStoryWire.Ticket exact=originalGuestSourceTicketLocked();'),guest_eye.index('client.offerScopedOriginalCameraEye(exact,'))
             self.assertNotIn('client.offerOriginalCameraEye(exact,',guest_eye)
