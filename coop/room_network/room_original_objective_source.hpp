@@ -14,9 +14,10 @@ namespace blackcoop {
 // attestation after a host COMMIT first becomes visible.
 // This is a scheduler, not scene authority: Java still verifies the full
 // current attested ticket. Normally keep the one-second periodic interval.
-// A verified natural local checkpoint advance or NPC defeat can request
-// one earlier capture, sharing the hard 250ms minimum between attempts
-// in the same scope. Neither observation asserts a quest changed.
+// A verified natural local checkpoint advance, NPC defeat or accepted
+// host part-depletion event can request one earlier capture, sharing the
+// hard 250ms minimum between attempts in the same scope. These observations
+// do not assert that a quest changed.
 class OriginalHostObjectivePublishCadence final {
     uint32_t episode_=0,world_=0,epoch_=0;
     int level_=-1,stage_=-1;
@@ -24,7 +25,7 @@ class OriginalHostObjectivePublishCadence final {
     bool MatchesLocal(uint32_t episode,uint32_t world,int level,int stage)const noexcept{
         return episode==episode_&&world==world_&&level==level_&&stage==stage_;
     }
-    // Both verified original observations share one pending request.
+    // All verified original observations share one pending request.
     // No previously attempted committed scope means no early refresh.
     void NoteRefresh(uint32_t episode,uint32_t world,int level,int stage,
                      uint64_t now) noexcept {
@@ -43,6 +44,15 @@ public:
     // scope/boundary checks. No damage amount or objective ID is supplied.
     void NoteNpcDefeat(uint32_t episode,uint32_t world,int level,int stage,
                        uint64_t now) noexcept {
+        NoteRefresh(episode,world,level,stage,now);
+    }
+    // Only a successfully accepted host part-depletion event with a
+    // still-current local source can request this refresh. Unlike the
+    // independent local hints, this event already carries a signed epoch.
+    // Never lend its scheduling hint to another epoch's read budget.
+    void NotePropDepletion(uint32_t episode,uint32_t world,int level,int stage,
+                           int signedEpoch,uint64_t now) noexcept {
+        if(signedEpoch<=0||static_cast<uint32_t>(signedEpoch)!=epoch_)return;
         NoteRefresh(episode,world,level,stage,now);
     }
     bool Take(uint32_t episode,uint32_t world,int level,int stage,
@@ -68,7 +78,7 @@ public:
     }
 };
 
-// Both existing witnesses run on the original game thread. A thread-local
+// The existing witnesses run on the original game thread. A thread-local
 // scheduler cannot transfer a refresh hint to another engine thread.
 inline OriginalHostObjectivePublishCadence& OriginalHostObjectiveCadence() noexcept {
     static thread_local OriginalHostObjectivePublishCadence cadence;

@@ -1,4 +1,26 @@
 {
+  "work69ChatHostPropObjectiveRefresh": {
+    "date": "2026-12-07",
+    "base": "b13b37977cda9643109cbfd72c84935177fc50cf",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47771899128,
+      "preflightJob": 146470069298,
+      "parallel": 47771899053,
+      "androidSource": 47771899072,
+      "udp": 47771899209,
+      "markers": [
+        "ORIGINAL_CANONICAL_ORDERED_CONVERGENCE_PASS",
+        "ORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS",
+        "SYNTHETIC_MISSION_SYNC_PASS"
+      ]
+    },
+    "change": "Actual host prop producer requests earlier objective capture only after exact-ticket accepted depletion and a repeated current original scene/publication generation/idle boundary check after JNI. Pass original observation time and captured signed epoch into existing objective cadence; reject another epoch, coalesce checkpoint/defeat/prop within 250ms minimum and normal 1Hz. No new writer, wire, TTL, READY/COMMIT, AI/health/save or opt-in activation. Event acceptance is not proof an objective changed or guest applied it.",
+    "test": "ORIGINAL_HOST_OBJECTIVE_PROP_DEPLETION_REFRESH_PASS expected; epoch/local scope isolation, shared one-shot, 249/250ms, rollback/COMMIT loss/recovery. Staging confirms call ordering and guard. Not run locally.",
+    "next": "Verify ordinary CI and marker then independent gameplay gap. No private path/assets/keys or lab; phones NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatCanonicalOrderedConvergence": {
     "date": "2026-12-07",
     "base": "18fb9375be4c3aff66974a8c11305a3cbdd158b3",

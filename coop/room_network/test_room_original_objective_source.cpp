@@ -419,5 +419,49 @@ int main() {
         assert(cadence.Take(20,world,1,1,8,3801));
         std::cout<<"ORIGINAL_HOST_OBJECTIVE_NPC_DEFEAT_REFRESH_PASS shared checkpoint/combat one-shot 250ms minimum, scope isolation and ordinary cadence; synthetic only\n";
     }
+    // Accepted host part-depletion observations share the existing hint
+    // and are additionally constrained to the event's captured signed epoch.
+    {
+        blackcoop::OriginalHostObjectivePublishCadence cadence;
+        auto take=[&](uint64_t at){return cadence.Take(20,world,1,1,7,at);};
+        auto prop=[&](uint64_t at){cadence.NotePropDepletion(20,world,1,1,7,at);};
+        prop(950);assert(take(1000));
+        assert(!take(1250)); // no committed attempt when the hint arrived
+        cadence.NotePropDepletion(20,world,1,1,0,1251);
+        cadence.NotePropDepletion(20,world,1,1,-1,1252);
+        cadence.NotePropDepletion(20,world,1,1,6,1253);
+        cadence.NotePropDepletion(20,world,1,1,8,1254);
+        cadence.NotePropDepletion(21,world,1,1,7,1255);
+        cadence.NotePropDepletion(20,world+4,1,1,7,1256);
+        cadence.NotePropDepletion(20,world,2,1,7,1257);
+        cadence.NotePropDepletion(20,world,1,2,7,1258);
+        prop(999);assert(!take(1259));
+        prop(1260);assert(take(1260));
+        assert(!take(1510)); // single use, even after a failed read
+        prop(1511);cadence.NoteNpcDefeat(20,world,1,1,1512);
+        cadence.NoteCheckpointAdvance(20,world,1,1,1513);
+        assert(take(1513));assert(!take(1763));
+        prop(1764);prop(1765);
+        assert(take(1765));assert(!take(2015));
+        prop(2020);assert(!cadence.Take(20,world,1,1,0,2021));
+        assert(!take(2022)); // observed COMMIT loss discards hint
+        prop(2100);assert(!take(2099));assert(!take(2101)); // future hint
+        prop(2200);assert(!take(1764));assert(!take(2201)); // rollback
+        assert(take(2765));
+        prop(2800);
+        assert(cadence.Take(20,world,1,1,8,2801));
+        cadence.NotePropDepletion(20,world,1,1,7,3051);
+        assert(!cadence.Take(20,world,1,1,8,3051)); // retired event
+        cadence.NotePropDepletion(20,world,1,1,8,3052);
+        assert(cadence.Take(20,world,1,1,8,3052));
+        assert(!cadence.Take(20,world,1,1,8,3302));
+        assert(cadence.Take(20,world,1,1,8,4052));
+        // Exact 249/250 boundary across all three hint kinds.
+        cadence.NotePropDepletion(20,world,1,1,8,4053);
+        assert(!cadence.Take(20,world,1,1,8,4301));
+        assert(cadence.Take(20,world,1,1,8,4302));
+        assert(!cadence.Take(20,world,1,1,8,4552));
+        std::cout<<"ORIGINAL_HOST_OBJECTIVE_PROP_DEPLETION_REFRESH_PASS accepted event epoch, shared bounded hint and retired scope isolation; synthetic only\n";
+    }
     std::cout << "ORIGINAL_OBJECTIVE_SOURCE_PASS\n";
 }

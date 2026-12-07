@@ -326,6 +326,16 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('CaptureOriginalHostPropTicket(source,ticket)',post_frame)
             self.assertIn('CaptureOriginalHostPropTicket(env,activity,source,out)',post_frame)
             self.assertIn('OfferOriginalHostPropPayload(env,activity,observed.ticket,payload',post_frame)
+            prop_offer=post_frame.split('inline void OfferOriginalPropDepletionToHostRoom(',1)[1].split('inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(',1)[0]
+            self.assertIn('const auto outcome=OfferOriginalHostPropPayload(env,activity,observed.ticket,payload,sourceCurrent);',prop_offer)
+            self.assertIn('if(bridgeClean&&outcome==OriginalHostPropOfferResult::Accepted&&sourceCurrent())',prop_offer)
+            self.assertLess(prop_offer.index('env->PopLocalFrame(nullptr);'),
+                            prop_offer.index('OriginalHostObjectiveCadence().NotePropDepletion('))
+            self.assertLess(prop_offer.index('OriginalHostObjectiveCadence().NotePropDepletion('),
+                            prop_offer.index('report(static_cast<jint>(outcome));'))
+            self.assertIn('scene.level,scene.stage,observed.ticket[0],now);',prop_offer)
+            objective_cadence=(root/'src/coop/room_original_objective_source.hpp').read_text(encoding='utf-8')
+            self.assertIn('if(signedEpoch<=0||static_cast<uint32_t>(signedEpoch)!=epoch_)return;',objective_cadence)
             self.assertIn('OriginalUnitPublications().Generation()==observed.before.prop.generation',post_frame)
             self.assertIn('OriginalObservedBoundaryFaults(observed.source.boundaries,ObserveOriginalBoundarySnapshot())',post_frame)
             self.assertIn('const auto boundaries=ObserveOriginalBoundarySnapshot();',post_frame)

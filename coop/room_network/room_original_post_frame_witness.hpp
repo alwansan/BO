@@ -275,13 +275,22 @@ inline void OfferOriginalPropDepletionToHostRoom(const OriginalPropDamageObserva
     return;
  }
  const auto activity=static_cast<jobject>(SDL_GetAndroidActivity());
- const auto outcome=OfferOriginalHostPropPayload(env,activity,observed.ticket,payload,[&]() noexcept {
+ const auto sourceCurrent=[&]() noexcept {
    return OriginalModHumanSceneCurrent(scene,SDL_GetTicks())&&
        OriginalUnitPublications().Generation()==observed.before.prop.generation&&
        !OriginalObservedBoundaryFaults(observed.source.boundaries,ObserveOriginalBoundarySnapshot());
- });
- if(env->ExceptionCheck())env->ExceptionClear();
+ };
+ const auto outcome=OfferOriginalHostPropPayload(env,activity,observed.ticket,payload,sourceCurrent);
+ const bool bridgeClean=!env->ExceptionCheck();
+ if(!bridgeClean)env->ExceptionClear();
  env->PopLocalFrame(nullptr);
+ // The accepted, exact-ticket host event may affect an objective, but
+ // neither its acceptance nor local depletion proves any objective changed.
+ // Recheck the local source after JNI. Preserve the original observation
+ // time, share the existing 250ms budget, and never publish from here.
+ if(bridgeClean&&outcome==OriginalHostPropOfferResult::Accepted&&sourceCurrent())
+   OriginalHostObjectiveCadence().NotePropDepletion(scene.episode,scene.world,
+       scene.level,scene.stage,observed.ticket[0],now);
  report(static_cast<jint>(outcome));
 }
 

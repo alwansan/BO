@@ -1,3 +1,13 @@
+## Chat Work69 — تحديث مبكر للأهداف بعد حدث تدمير مقبول، 2026-12-07
+
+على `b13b37977cda9643109cbfd72c84935177fc50cf` CI 4/4: preflight47771899128/job146470069298 أكد ORIGINAL_CANONICAL_ORDERED_CONVERGENCE_PASS وORIGINAL_GUEST_OBJECTIVE_FINAL_SOURCE_SCOPE_PASS وSYNTHETIC_MISSION_SYNC_PASS (7 scenarios synthetic)؛ parallel47771899053 وAndroid source47771899072 وUDP47771899209 ناجحة. لا إعادة يدوية.
+
+فجوة فعلية في producer تقدم المهمة: OfferOriginalPropDepletionToHostRoom يرسل حدث part depletion المقبول لكن جدول الأهداف ينتظر الدوري 1Hz ما لم يحدث checkpoint أو NPC defeat. بعد نتيجة Accepted من JNI exact host ticket ونجاح local sourceCurrent مرة أخرى بعد تجهيز/إرسال (نفس original scene/generation/idle boundaries)، يستدعي NotePropDepletion بتوقيت الملاحظة السابق لـJNI وبـobserved.ticket[0] (signed epoch)، يرفض epoch غير مطابق لمؤقت الأهداف. يتشارك hints الثلاثة في طلب واحد وحد250ms، دون تعديل TTL/wire/READY/COMMIT أو writer/AI/health/save أو enable opt-in. الناشر الفعلي يعيد capture exact ticket مستقلاً. قبول حدث prop لا يثبت أن هدفاً تغير أو أن الضيف طبق الحدث. لا قياس latency أو أثر محرك حي.
+
+fixture deterministic للـepoch/scene/rollback/COMMIT loss/250ms وone-shot coalescing مع checkpoint وNPC defeat؛ ORIGINAL_HOST_OBJECTIVE_PROP_DEPLETION_REFRESH_PASS متوقعة؛ staging يثبت قبول JNI وإعادة فحص المصدر قبل hint. لم يشغّل محلياً؛ لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة في اللعب.
+
+---
+
 ## Chat Work69 — استمرار ترتيب التطبيق بعد التطابق الطبيعي، 2026-12-07
 
 على `18fb9375be4c3aff66974a8c11305a3cbdd158b3` CI 4/4: preflight47770787523/job146466498942 أكد ORIGINAL_GUEST_PART_NATURAL_CONVERGENCE_PASS وORIGINAL_OBJECT_UNSIGNED_REVISION_PASS وSYNTHETIC_OBJECT_LIFECYCLE_PASS؛ parallel47770787557 وAndroid source47770787681 وUDP47770787631 ناجحة. لا إعادة يدوية.
