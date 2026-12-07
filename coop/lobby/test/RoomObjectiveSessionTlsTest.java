@@ -302,8 +302,15 @@ public final class RoomObjectiveSessionTlsTest {
                     System.nanoTime()-TimeUnit.SECONDS.toNanos(16)),"expired Java objective source");
                 ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,1,1,invalid,
                     System.nanoTime()+TimeUnit.SECONDS.toNanos(5)),"future Java objective source");
+                for(int age:new int[]{-1,15001,14999})
+                    ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,1,1,invalid,
+                        System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(5),age),"invalid/combined expired native age "+age);
+                ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,1,1,invalid,
+                    System.nanoTime()+TimeUnit.SECONDS.toNanos(1),15000),"future callback");
+                ok(!host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(null,50,0,1,1,invalid,
+                    System.nanoTime(),1),"no native scope");
                 ok(host.publishScopedOriginalHostObjectiveSnapshotFromGameThread(captured,50,0,1,1,records(1,seed),
-                    System.nanoTime()),"current scope still accepts first sequence");
+                    System.nanoTime(),1),"current source still accepts first sequence");
                 until("scoped objectives received",()->{
                     guest.observeOriginalStageIdentityFromGameThread(episode,0,1);
                     RoomObjectiveChunks.Snapshot value=guest.readHostObjectivesFromGameThread();
@@ -318,6 +325,7 @@ public final class RoomObjectiveSessionTlsTest {
             }
             System.out.println("ORIGINAL_HOST_OBJECTIVE_CAPTURED_TICKET_TLS_PASS exact nine words, wrong source and retired same-episode ticket refused; fresh sequence received under replacement COMMIT; synthetic only");
             System.out.println("ORIGINAL_HOST_OBJECTIVE_JAVA_SOURCE_QUEUE_CLOCK_PASS scoped session old/future stamp refused before sequence, current source reaches guest; synthetic only");
+            System.out.println("ORIGINAL_HOST_OBJECTIVE_NATIVE_JAVA_BUDGET_PASS invalid/combined expired/future source rejected without consuming sequence, fresh same sequence reaches exact ticket; synthetic only");
         }
     }
 

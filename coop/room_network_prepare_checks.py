@@ -1289,7 +1289,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('OriginalRunningSceneSourceGate localSceneRun',eye)
             self.assertIn('localSceneRun.Observe(',eye)
             self.assertIn('"coopAttestOriginalRunningScene","(IIIIIIII[B)V"',eye)
-            self.assertIn('"coopPublishOriginalHostObjectives","([IIIIJ[B)V"',eye)
+            self.assertIn('"coopPublishOriginalHostObjectives","([IIIIJ[BI)V"',eye)
             self.assertIn('const bool sampleScene=originalLocalSceneRunning&&',eye)
             self.assertIn('if(sampleScene){',eye)
             self.assertNotIn('if(sampleScene&&signedHostEpoch',eye)
@@ -1316,19 +1316,32 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(eye.index('signedHostEpoch=env->CallIntMethod(activity,epochMethod)'),
                             eye.index('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))'))
             self.assertLess(eye.index('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))'),
-                            eye.index('"coopPublishOriginalHostObjectives","([IIIIJ[B)V"'))
+                            eye.index('"coopPublishOriginalHostObjectives","([IIIIJ[BI)V"'))
             objective_capture=eye.split('if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at))',1)[1].split('PollHostNpcValuesOnOriginalGuestThread(',1)[0]
             self.assertLess(objective_capture.index('env->CallObjectMethod(activity,capture,'),
                             objective_capture.index('ReadOriginalObjectivePayload('))
             self.assertLess(objective_capture.index('capturedEpoch==signedHostEpoch'),
                             objective_capture.index('ReadOriginalObjectivePayload('))
-            self.assertLess(objective_capture.index('if(OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks()))'),
+            self.assertLess(objective_capture.index('if(OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks())&&'),
                             objective_capture.index('env->CallVoidMethod(activity,publish,expected,'))
+            self.assertLess(objective_capture.index('const uint64_t objectiveStarted='),
+                            objective_capture.index('env->CallObjectMethod(activity,capture,'))
+            self.assertIn('objectiveStarted>=at&&',objective_capture)
+            source_age='OriginalHostObjectiveSourceAgeMs(objectiveStarted,SDL_GetTicks(),objectiveAgeMs)'
+            self.assertEqual(objective_capture.count(source_age),2)
+            self.assertLess(objective_capture.index(source_age),objective_capture.index('ReadOriginalObjectivePayload('))
+            self.assertLess(objective_capture.index('ReadOriginalObjectivePayload('),objective_capture.rindex(source_age))
+            self.assertLess(objective_capture.rindex(source_age),objective_capture.index('env->CallVoidMethod(activity,publish,expected,'))
+            self.assertIn('static_cast<jint>(objectiveAgeMs));',objective_capture)
+            self.assertIn('kOriginalHostObjectiveQueueMs=15000u',objective_cadence)
+            self.assertIn('if(!started||now<started||now-started>kOriginalHostObjectiveQueueMs)return false;',objective_cadence)
             self.assertIn('coopPublishOriginalHostObjectives(int[] expected,int episode,int level,int stage,',java)
             objective_java=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8').split('public static void publishOriginalHostObjectivesFromGameThread(',1)[1].split('public static byte[] originalHostObjectiveFrame(',1)[0]
             self.assertIn('session.publishScopedOriginalHostObjectiveSnapshotFromGameThread(',objective_java)
-            self.assertLess(objective_java.index('final long sourceAtNs=System.nanoTime();'),objective_java.index('synchronized(RoomAppRooms.class)'))
-            self.assertIn('expected,episode,level,stage,sequence,records,sourceAtNs);',objective_java)
+            self.assertLess(objective_java.index('final long callbackAtNs=System.nanoTime();'),objective_java.index('synchronized(RoomAppRooms.class)'))
+            self.assertIn('expected,episode,level,stage,sequence,records,callbackAtNs,sourceAgeMs);',objective_java)
+            self.assertIn('long sequence,byte[] records,int sourceAgeMs)',java)
+            self.assertIn('expected,episode,level,stage,sequence,records,sourceAgeMs);',java)
             self.assertIn('coopAttestOriginalRunningScene(int episode,int level,int stage,',java)
             self.assertIn('originalRunningSceneFromGameThread(', (root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8'))
             self.assertIn('attestOriginalRunningSceneFromGameThread(',staging)
@@ -1775,6 +1788,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('RoomStoryWire.Ticket ticket=originalGuestSourceTicketLocked();',object_scope)
             objective_scoped_publish=staging.split('public boolean publishScopedOriginalHostObjectiveSnapshotFromGameThread(',1)[1].split('public boolean publishOriginalHostObjectiveSnapshotFromGameThread(',1)[0]
             self.assertIn('originalHostObjectTicketLocked(localEpisode)',objective_scoped_publish)
+            self.assertIn('if(sourceAgeMs<0)return false;',objective_scoped_publish)
+            self.assertIn('final long budgetNs=RoomTls.Server.ObjectivePublication.QUEUE_TTL_NS;',objective_scoped_publish)
+            self.assertIn('if(nativeAgeNs>budgetNs||callbackAge<0||callbackAge>budgetNs-nativeAgeNs)return false;',objective_scoped_publish)
+            self.assertIn('level,stage,sequence,records,callbackAtNs-nativeAgeNs);',objective_scoped_publish)
             self.assertLess(objective_scoped_publish.index('!java.util.Arrays.equals(expected,originalHostPropTicketValues(t))'),
                             objective_scoped_publish.index('host.offerOriginalObjectiveSnapshot(t,sequence,records,sourceAtNs)'))
             objective_publish=staging.split('public boolean publishOriginalHostObjectiveSnapshotFromGameThread(',1)[1].split('public RoomObjectiveChunks.Snapshot readHostObjectivesFromGameThread()',1)[0]

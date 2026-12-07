@@ -1,3 +1,13 @@
+## Chat Work69 — حمل عمر إعداد أهداف المضيف إلى طابور TLS، 2026-12-07
+
+على `15e28493e0d4ff1784d6add3ef6652d0dc78a68c` CI 4/4: UDP47825145292 وparallel47825145478 وAndroid source47825145219 وpreflight47825145474/job146649396119 ناجحة. السجل أكد ORIGINAL_GUEST_OBJECTIVE_FINAL_BINDING_IDS_PASS؛ لا إعادة يدوية.
+
+فجوة مستقلة في نشر تقدم المهمة: ميزانية sender queue الحالية 15s تبدأ عند Java؛ لا تحسب ticket query/LevelDat scan/array preparation. نحفظ objectiveStarted قبل query، نتحقق قبل وبعد payload من elapsed SDL وعدم rollback، نحمل duration محليًا عبر JNI إلى callbackAtNs في Java قبل lock، نخصمه من نفس RoomTls.Server.ObjectivePublication.QUEUE_TTL_NS مع رفض invalid/combined expiry/future قبل offer. يبقى فحص encode/writer وexact ticket وscene وcadence/sequence كما هو. لا تغيير wire/READY/COMMIT أو AI/actor/save/writer؛ لا قياس عبور JNI أو الشبكة ولا ضمان زمن الهاتف.
+
+fixture ORIGINAL_HOST_OBJECTIVE_NATIVE_SOURCE_AGE_PASS وORIGINAL_HOST_OBJECTIVE_NATIVE_JAVA_BUDGET_PASS متوقعتان: native 14999/15000/15001 وzero/rollback، TLS invalid/combined expired/future/null ثم نفس sequence يصل للتذكرتين. staging يثبت signature والوقت قبل query وبعد payload. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — تثبيت معرّفات أهداف الضيف بعد JNI، 2026-12-07
 
 على `368f6195092e5037a36104b914d2b4feb27f5435` CI 4/4: UDP47823583429 وparallel47823583349 وAndroid source47823583424 وpreflight47823583463/job146644021466 ناجحة. السجل أكد ORIGINAL_HOST_OBJECTIVE_FINAL_RECORDS_PASS؛ لا إعادة يدوية.

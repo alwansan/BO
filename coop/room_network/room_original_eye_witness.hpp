@@ -477,6 +477,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         // original checkpoint advance. No new hook or objective writer.
         auto& objectiveCadence=OriginalHostObjectiveCadence();
         if(objectiveCadence.Take(coreEpisode,world,coreLevel,coreStage,signedHostEpoch,at)){
+            const uint64_t objectiveStarted=static_cast<uint64_t>(SDL_GetTicks());
             // Pin the complete HOST ticket BEFORE capturing LevelDat.
             // The shared prop-ticket facade already includes session128,
             // token64, roster revision, epoch and participant mask.
@@ -492,9 +493,12 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                     env->GetIntArrayRegion(expected,0,1,&capturedEpoch);
                     if(!env->ExceptionCheck()&&capturedEpoch==signedHostEpoch){
                         jmethodID publish=env->GetMethodID(cls,
-                            "coopPublishOriginalHostObjectives","([IIIIJ[B)V");
+                            "coopPublishOriginalHostObjectives","([IIIIJ[BI)V");
                         ModHumanOriginalScene objectiveScene{};
+                        uint32_t objectiveAgeMs=0;
                         if(!env->ExceptionCheck()&&publish&&
+                           objectiveStarted>=at&&
+                           OriginalHostObjectiveSourceAgeMs(objectiveStarted,SDL_GetTicks(),objectiveAgeMs)&&
                            OriginalModHumanScenes().Read(SDL_GetTicks(),objectiveScene)&&
                            objectiveScene.episode==coreEpisode&&objectiveScene.world==world&&
                            objectiveScene.level==coreLevel&&objectiveScene.stage==coreStage&&
@@ -502,10 +506,12 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                             jbyteArray objectives=ReadOriginalObjectivePayload(env,world,coreLevel,coreStage,
                                 OriginalObjectivePayload::StateRecords);
                             if(objectives){
-                                if(OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks()))
+                                if(OriginalModHumanSceneCurrent(objectiveScene,SDL_GetTicks())&&
+                                   OriginalHostObjectiveSourceAgeMs(objectiveStarted,SDL_GetTicks(),objectiveAgeMs))
                                     env->CallVoidMethod(activity,publish,expected,
                                         static_cast<jint>(coreEpisode),static_cast<jint>(coreLevel),
-                                        static_cast<jint>(coreStage),static_cast<jlong>(at),objectives);
+                                        static_cast<jint>(coreStage),static_cast<jlong>(at),objectives,
+                                        static_cast<jint>(objectiveAgeMs));
                                 env->DeleteLocalRef(objectives);
                             }
                         }

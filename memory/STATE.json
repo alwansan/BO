@@ -1,4 +1,24 @@
 {
+  "work69ChatHostObjectiveNativeBudget": {
+    "date": "2026-12-07",
+    "base": "15e28493e0d4ff1784d6add3ef6652d0dc78a68c",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "udp": 47825145292,
+      "parallel": 47825145478,
+      "androidSource": 47825145219,
+      "preflight": 47825145474,
+      "preflightJob": 146649396119,
+      "markers": [
+        "ORIGINAL_GUEST_OBJECTIVE_FINAL_BINDING_IDS_PASS"
+      ]
+    },
+    "change": "Host objective publication deducts elapsed native time before exact ticket query from existing 15s sender queue budget. Pre/post payload checks, JNI duration, Java callback stamp minus native age; existing exact ticket, encode and writer freshness unchanged. No wire, cadence, readiness or original writer changes. Not a measurement of JNI crossing or network delay.",
+    "test": "ORIGINAL_HOST_OBJECTIVE_NATIVE_SOURCE_AGE_PASS and ORIGINAL_HOST_OBJECTIVE_NATIVE_JAVA_BUDGET_PASS expected; 14999/15000/15001, rollback, invalid and combined expired/future duration, same sequence reaches exact ticket. Not run locally.",
+    "next": "Verify automatic CI and both markers then independent ordinary gameplay. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestFinalBindingIds": {
     "date": "2026-12-07",
     "base": "368f6195092e5037a36104b914d2b4feb27f5435",

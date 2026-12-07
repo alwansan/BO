@@ -1443,7 +1443,20 @@ public final class RoomSession implements AutoCloseable {
             catch(IOException rejected){return false;}
         }
     }
-    /** Scoped fixture entry: production supplies its earlier Java stamp. */
+    /** Native ticket capture and final record rereads spend the same
+     * sender budget as Java encoding and writer selection. */
+    public boolean publishScopedOriginalHostObjectiveSnapshotFromGameThread(
+            int[] expected,int localEpisode,int level,int stage,long sequence,byte[] records,
+            long callbackAtNs,int sourceAgeMs){
+        if(sourceAgeMs<0)return false;
+        final long nativeAgeNs=sourceAgeMs*1000000L;
+        final long budgetNs=RoomTls.Server.ObjectivePublication.QUEUE_TTL_NS;
+        final long callbackAge=System.nanoTime()-callbackAtNs;
+        if(nativeAgeNs>budgetNs||callbackAge<0||callbackAge>budgetNs-nativeAgeNs)return false;
+        return publishScopedOriginalHostObjectiveSnapshotFromGameThread(expected,localEpisode,
+            level,stage,sequence,records,callbackAtNs-nativeAgeNs);
+    }
+    /** Scoped fixture entry: production supplies its earlier source stamp. */
     public boolean publishScopedOriginalHostObjectiveSnapshotFromGameThread(
             int[] expected,int localEpisode,int level,int stage,long sequence,byte[] records){
         return publishScopedOriginalHostObjectiveSnapshotFromGameThread(expected,localEpisode,

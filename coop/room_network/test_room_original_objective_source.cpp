@@ -35,6 +35,20 @@ struct ObjectiveMemory {
 
 int main() {
     {
+        using blackcoop::OriginalHostObjectiveSourceAgeMs;
+        uint32_t age=99;
+        assert(!OriginalHostObjectiveSourceAgeMs(0,0,age)&&age==99);
+        assert(!OriginalHostObjectiveSourceAgeMs(1000,999,age)&&age==99);
+        assert(OriginalHostObjectiveSourceAgeMs(1000,1000,age)&&age==0);
+        assert(OriginalHostObjectiveSourceAgeMs(1000,15999,age)&&age==14999);
+        assert(OriginalHostObjectiveSourceAgeMs(1000,16000,age)&&age==15000);
+        assert(!OriginalHostObjectiveSourceAgeMs(1000,16001,age)&&age==15000);
+        assert(!OriginalHostObjectiveSourceAgeMs(1000,998,age)&&age==15000);
+        assert(OriginalHostObjectiveSourceAgeMs(1000,1001,age)&&age==1);
+        assert(!OriginalHostObjectiveSourceAgeMs(1000,16001,age)&&age==1);
+        std::cout<<"ORIGINAL_HOST_OBJECTIVE_NATIVE_SOURCE_AGE_PASS inclusive 15s, rollback, retained start; synthetic only\n";
+    }
+    {
         using namespace blackcoop;
         const OriginalGuestLaunchMatchKey key{9,7,5,3,9,1,2,2,3};
         constexpr uint32_t world=0x20000;

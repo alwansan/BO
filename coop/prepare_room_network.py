@@ -212,9 +212,9 @@ def prepare(root: pathlib.Path):
             expected, episode, level, stage, key, part, count, definition, healthBits);
     }
     public void coopPublishOriginalHostObjectives(int[] expected,int episode,int level,int stage,
-            long sequence,byte[] records) {
+            long sequence,byte[] records,int sourceAgeMs) {
         com.racas.black.coop.RoomAppRooms.publishOriginalHostObjectivesFromGameThread(
-            expected,episode,level,stage,sequence,records);
+            expected,episode,level,stage,sequence,records,sourceAgeMs);
     }
     public byte[] coopOriginalHostObjectiveFrame(int[] scope) {
         return com.racas.black.coop.RoomAppRooms.originalHostObjectiveFrame(scope);

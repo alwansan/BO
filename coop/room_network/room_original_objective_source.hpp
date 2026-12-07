@@ -10,6 +10,15 @@
 
 namespace blackcoop {
 
+// Match RoomTls.Server.ObjectivePublication's existing sender budget.
+constexpr uint64_t kOriginalHostObjectiveQueueMs=15000u;
+inline bool OriginalHostObjectiveSourceAgeMs(uint64_t started,uint64_t now,
+                                             uint32_t& ageMs)noexcept {
+    if(!started||now<started||now-started>kOriginalHostObjectiveQueueMs)return false;
+    ageMs=static_cast<uint32_t>(now-started);
+    return true;
+}
+
 // Original eye samples already run at a bounded cadence. Objective
 // publication attempts must not wait for the separate periodic READY
 // attestation after a host COMMIT first becomes visible.
