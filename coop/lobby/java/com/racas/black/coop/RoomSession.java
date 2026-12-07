@@ -394,6 +394,7 @@ public final class RoomSession implements AutoCloseable {
                lastSourceStage.level!=level||lastSourceStage.stage!=stage||
                level<0||level>7||stage<0||stage>15||
                !originalSourceStageFreshLocked())return 0;
+            final long readySourceAtNs=lastSourceStageAtNs;
             try{
                 if(phase==Phase.HOSTING&&host!=null&&host.isRunning()){
                     RoomStoryWire.Ticket ticket=host.storyTicket();
@@ -406,7 +407,7 @@ public final class RoomSession implements AutoCloseable {
                         return 0;
                     // The return boolean is COMMIT, not whether the host
                     // source-scene-ready bit was installed successfully.
-                    host.hostOriginalSceneLoaded(ticket,level,stage,ticket.sceneEpoch);
+                    host.hostOriginalSceneLoaded(ticket,level,stage,ticket.sceneEpoch,readySourceAtNs);
                     if(!host.hostLocalStageReady(ticket))return 0;
                     originalRunningReadyTicket=ticket;
                     originalRunningReadyEpisode=episode;
@@ -444,9 +445,10 @@ public final class RoomSession implements AutoCloseable {
                                 valid&=nonzero;
                             }
                         }
+                        if(!originalSourceStageFreshLocked())return 0;
                         if(valid)bindOriginalObjectiveIds(ticket,episode,ids);
                     }
-                    if(!client.acknowledgeOriginalSceneLoaded(ticket,level,stage,sceneEpoch))
+                    if(!client.acknowledgeOriginalSceneLoaded(ticket,level,stage,sceneEpoch,readySourceAtNs))
                         return 0;
                     originalRunningReadyTicket=ticket;
                     originalRunningReadyEpisode=episode;

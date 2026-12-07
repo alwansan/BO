@@ -1,4 +1,27 @@
 {
+  "work69ChatOriginalReadyAdmissionSourceClock": {
+    "date": "2026-12-07",
+    "base": "64c88b3fd844e1a18d79ea4e26a0cd223a849d1b",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "realTls": 47866705928,
+      "realTlsJob": 146794848842,
+      "androidTls": 47866705626,
+      "preflight": 47866705940,
+      "udp": 47866705565,
+      "androidSource": 47866705690,
+      "markers": [
+        "GUEST_EYE_ACCEPTED_SEQUENCE_TLS_PASS",
+        "THREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS",
+        "ORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS"
+      ]
+    },
+    "change": "Independent READY admission timing: preserve original lastSourceStageAtNs from RoomSession through exact original host and guest TLS APIs. Under the existing Server.lock before host bit and Client.lifecycle after encoding before guest queue, reject zero/rollback/over 3 seconds without renewing. Recheck RoomSession stage age before optional objective binding. No wire, generic fixture READY, source lifetime, writer selection, COMMIT, actor/AI/save changes. This is admission timing, not a runtime scene lease; a previously accepted binding remains and no READY is withdrawn.",
+    "test": "ORIGINAL_READY_ADMISSION_SOURCE_CLOCK_TLS_PASS expected in existing real TLS exact-ticket admission fixtures: zero/expired/future source refused with no host READY bit, guest queue reservation or COMMIT; same current ticket recovers, helper tests inclusive 3-second boundary. Synthetic supplied timestamps, not measured contention. Not run locally.",
+    "next": "Verify new CI and marker; no manual repeat of prior successes, no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatGuestEyeAcceptedSequence": {
     "date": "2026-12-07",
     "base": "6b49fe5f08d01c5cbb19c3d2eca1f28845655144",

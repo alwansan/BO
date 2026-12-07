@@ -1,3 +1,13 @@
+## Chat Work69 — صلاحية المصدر عند قبول READY داخل TLS، 2026-12-07
+
+على `64c88b3fd844e1a18d79ea4e26a0cd223a849d1b` CI 5/5: UDP47866705565 وTLS47866705928/job146794848842 وpreflight47866705940 وAndroid TLS47866705626 وAndroid source47866705690. السجل أكد GUEST_EYE_ACCEPTED_SEQUENCE_TLS_PASS وTHREE_GUEST_FEET_FOUR_VIEWPOINTS_PASS وORIGINAL_EYE_NATIVE_JAVA_BUDGET_PASS. لا إعادة يدوية.
+
+فجوة مستقلة في توقيت قبول READY: فحص RoomSession لعمر lastSourceStageAtNs قبل قراءة التذكرة/roster وتجهيز IDs لا يحمي الانتظار قبل قبول TLS. نحفظ نفس readySourceAtNs ونمرره لمساري ORIGINAL فقط. داخل Server.lock قبل bit المضيف، وداخل Client.lifecycle بعد encode وقبل queue، رفض zero/rollback/>3s. نعيد فحص العمر قبل optional binding أيضاً. لا تجديد للختم أو إلغاء READY مقبولة أو ربط سابق صحيح؛ لا تغيير wire أو المسارات الخام للاختبار أو 3s أو writer selection أو COMMIT أو actor/AI/save. لا ضمان ذرية مع المحرك أو lease بعد القبول.
+
+ORIGINAL_READY_ADMISSION_SOURCE_CLOCK_TLS_PASS متوقعة في TLS الفعلي مع التذكرة الحالية: source stamps صفرية/مستقبلية/منتهية، لا bit/queue/COMMIT، ثم استعادة READY المعتادة؛ فحص حد 3s inclusive. حقن timestamps اصطناعية وليس قياس انتظار حي. لم يشغّل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — عداد إرسال مواضع الضيوف المقبولة، 2026-12-07
 
 على `6b49fe5f08d01c5cbb19c3d2eca1f28845655144` نجحت 4/5: UDP47862595981 وTLS47862595933/job146780356888 وpreflight47862595973 وAndroid TLS47862595951. السجل أكد HOST_HUMAN_WORLD_ACCEPTED_TICK_TLS_PASS وORIGINAL_HOST_HUMAN_WORLD_SOURCE_SCOPE_TLS_PASS. Android source47862596018/job146780358278 توقف قبل التجميع عند NDK 28.2.13676358: Error reading Zip content from a SeekableByteChannel؛ تعثر بيئي لا نتيجة للكود. لا إعادة يدوية للفحوص الناجحة.

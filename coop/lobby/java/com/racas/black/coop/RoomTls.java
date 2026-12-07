@@ -17,6 +17,13 @@ public final class RoomTls {
     private static final AtomicInteger THREAD_ID=new AtomicInteger();
     private static final SecureRandom RANDOM=new SecureRandom();
     static final long INPUT_FRESH_MS=250L;
+    // The ORIGINAL RoomSession stage observation has a three-second
+    // lifetime. Preserve its local monotonic stamp into READY admission;
+    // taking a fresh stamp under the TLS lock would renew stale evidence.
+    static boolean originalReadySourceFresh(long sourceAtNs,long atNs){
+        long age=atNs-sourceAtNs;
+        return sourceAtNs!=0&&age>=0&&age<=3000000000L;
+    }
     // Host receipt domain; the selection and the eventual reconciliation
     // must both honor the original camera sample's unchanged lifetime.
     static boolean cameraReceiptFresh(long receivedAtNs,long atNs){
@@ -707,22 +714,23 @@ public final class RoomTls {
         }
         /** Engine callback only, AFTER local host stage is actually loaded. */
         public boolean hostSceneLoaded(int mission,int stage,int epoch)throws IOException{
-            return markHostSceneLoaded(null,mission,stage,epoch);
+            return markHostSceneLoaded(null,mission,stage,epoch,null);
         }
         // The original attestor has already captured a signed ticket.
         // Do not let its READY bit migrate to a replacement token, even
         // if mission/stage/epoch and roster numbers happen to match.
         boolean hostOriginalSceneLoaded(RoomStoryWire.Ticket expected,
-                                        int mission,int stage,int epoch)throws IOException{
-            return expected!=null&&markHostSceneLoaded(expected,mission,stage,epoch);
+                                        int mission,int stage,int epoch,long sourceAtNs)throws IOException{
+            return expected!=null&&markHostSceneLoaded(expected,mission,stage,epoch,sourceAtNs);
         }
         private boolean markHostSceneLoaded(RoomStoryWire.Ticket expected,
-                                            int mission,int stage,int epoch)throws IOException{
+                                            int mission,int stage,int epoch,Long sourceAtNs)throws IOException{
             synchronized(lock){
                 if(closed||story==null||storyCommitted||
                    (expected!=null&&!story.same(expected))||
                    mission!=story.mission||stage!=story.stage||epoch!=story.sceneEpoch||
                    (storyReadyMask&1)!=0||revision!=story.rosterRevision)return false;
+                if(sourceAtNs!=null&&!originalReadySourceFresh(sourceAtNs,System.nanoTime()))return false;
                 storyReadyMask|=1;
                 record("STORY_HOST_SCENE_READY");
                 return maybeCommitStoryLocked();
@@ -1431,17 +1439,17 @@ public final class RoomTls {
          * joining a lobby never calls this and cannot start a solo mission.
          */
         public boolean acknowledgeSceneLoaded(int mission,int stage,int epoch)throws IOException{
-            return queueSceneLoaded(null,mission,stage,epoch,false);
+            return queueSceneLoaded(null,mission,stage,epoch,false,null);
         }
         // Only the source-attested RoomSession path declares its local
         // objective table optional. Its captured ticket must still be
         // current when the TLS reader's lifecycle admits READY.
         boolean acknowledgeOriginalSceneLoaded(RoomStoryWire.Ticket expected,
-                    int mission,int stage,int epoch)throws IOException{
-            return expected!=null&&queueSceneLoaded(expected,mission,stage,epoch,true);
+                    int mission,int stage,int epoch,long sourceAtNs)throws IOException{
+            return expected!=null&&queueSceneLoaded(expected,mission,stage,epoch,true,sourceAtNs);
         }
         private boolean queueSceneLoaded(RoomStoryWire.Ticket expected,int mission,int stage,int epoch,
-                                         boolean optionalObjectiveSource)throws IOException{
+                                         boolean optionalObjectiveSource,Long sourceAtNs)throws IOException{
             synchronized(lifecycle){
                 RoomWire.State state=view;
                 RoomStoryWire.Ticket ticket=story;
@@ -1457,6 +1465,7 @@ public final class RoomTls {
                 // The packet is at most 36 bytes and encoded in memory. Never
                 // hold the story or output locks while doing socket I/O here.
                 final byte[] ready=RoomStoryWire.encode(RoomWire.STORY_READY,ticket);
+                if(sourceAtNs!=null&&!originalReadySourceFresh(sourceAtNs,System.nanoTime()))return false;
                 try{
                     readyWriter.execute(()->sendReadyFromNetworkWorker(ticket,ready));
                 }catch(RejectedExecutionException unavailable){

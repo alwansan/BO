@@ -328,11 +328,16 @@ public final class RoomStoryTlsTest {
             java.util.concurrent.atomic.AtomicInteger queued=new java.util.concurrent.atomic.AtomicInteger();
             guest.setSafeEventSink(code->{if("STORY_GUEST_READY_QUEUED".equals(code))queued.incrementAndGet();});
             ok(!host.hostSceneLoaded(0,1,41));
-            ok(!guest.acknowledgeOriginalSceneLoaded(old,0,1,41));
-            ok(!guest.acknowledgeOriginalSceneLoaded(null,0,1,41));
+            ok(!guest.acknowledgeOriginalSceneLoaded(old,0,1,41,System.nanoTime()));
+            ok(!guest.acknowledgeOriginalSceneLoaded(null,0,1,41,System.nanoTime()));
+            for(long invalid:new long[]{0,System.nanoTime()-TimeUnit.SECONDS.toNanos(4),
+                    System.nanoTime()+TimeUnit.SECONDS.toNanos(4)}){
+                ok(!guest.acknowledgeOriginalSceneLoaded(current,0,1,41,invalid));
+                ok(!guest.storyProgress().guestReadyQueued&&queued.get()==0);
+            }
             ok(queued.get()==0&&!host.storyCommitted()&&current.same(guest.storyTicket()));
-            ok(guest.acknowledgeOriginalSceneLoaded(current,0,1,41));
-            ok(!guest.acknowledgeOriginalSceneLoaded(current,0,1,41));
+            ok(guest.acknowledgeOriginalSceneLoaded(current,0,1,41,System.nanoTime()));
+            ok(!guest.acknowledgeOriginalSceneLoaded(current,0,1,41,System.nanoTime()));
             until(()->host.storyCommitted()&&guest.storyCommitted());
             ok(queued.get()==1&&current.same(host.storyTicket())&&current.same(guest.storyTicket()));
         }
@@ -355,19 +360,24 @@ public final class RoomStoryTlsTest {
             host.setSafeEventSink(code->{if("STORY_HOST_SCENE_READY".equals(code))ready.incrementAndGet();});
             // Let the guest become READY first. A stale host confirmation
             // would now cause the wrong story to COMMIT immediately.
-            ok(guest.acknowledgeOriginalSceneLoaded(current,0,1,41));
+            ok(guest.acknowledgeOriginalSceneLoaded(current,0,1,41,System.nanoTime()));
             until(()->{
                 RoomTls.StoryProgress progress=host.storyProgress();
                 return current.same(progress.ticket)&&(progress.readyMask&2)!=0;
             });
-            ok(!host.hostOriginalSceneLoaded(old,0,1,41));
-            ok(!host.hostOriginalSceneLoaded(null,0,1,41));
-            ok(!host.hostOriginalSceneLoaded(current,0,0,41));
+            ok(!host.hostOriginalSceneLoaded(old,0,1,41,System.nanoTime()));
+            ok(!host.hostOriginalSceneLoaded(null,0,1,41,System.nanoTime()));
+            ok(!host.hostOriginalSceneLoaded(current,0,0,41,System.nanoTime()));
+            for(long invalid:new long[]{0,System.nanoTime()-TimeUnit.SECONDS.toNanos(4),
+                    System.nanoTime()+TimeUnit.SECONDS.toNanos(4)}){
+                ok(!host.hostOriginalSceneLoaded(current,0,1,41,invalid));
+                ok(!host.hostLocalStageReady(current)&&!host.storyCommitted()&&ready.get()==0);
+            }
             ok(ready.get()==0&&!host.hostLocalStageReady(current)&&!host.storyCommitted()&&
                !guest.storyCommitted()&&current.same(host.storyTicket()));
-            ok(host.hostOriginalSceneLoaded(current,0,1,41));
+            ok(host.hostOriginalSceneLoaded(current,0,1,41,System.nanoTime()));
             until(()->host.storyCommitted()&&guest.storyCommitted());
-            ok(!host.hostOriginalSceneLoaded(current,0,1,41));
+            ok(!host.hostOriginalSceneLoaded(current,0,1,41,System.nanoTime()));
             ok(ready.get()==1&&host.hostLocalStageReady(current)&&
                current.same(host.storyTicket())&&current.same(guest.storyTicket()));
         }
@@ -400,7 +410,7 @@ public final class RoomStoryTlsTest {
             });
             try{
                 synchronized(output){
-                    ok(retired.acknowledgeOriginalSceneLoaded(first,0,1,41));
+                    ok(retired.acknowledgeOriginalSceneLoaded(first,0,1,41,System.nanoTime()));
                     long owner=Thread.currentThread().getId();
                     java.lang.management.ThreadMXBean threads=
                         java.lang.management.ManagementFactory.getThreadMXBean();
@@ -423,8 +433,8 @@ public final class RoomStoryTlsTest {
                 ok(refused.await(2,TimeUnit.SECONDS)&&sent.get()==0);
                 RoomTls.StoryProgress local=retired.storyProgress();
                 ok(first.same(local.ticket)&&local.guestReadyQueued&&local.guestReadyRetired);
-                ok(!retired.acknowledgeOriginalSceneLoaded(first,0,1,41));
-                ok(live.acknowledgeOriginalSceneLoaded(first,0,1,41));
+                ok(!retired.acknowledgeOriginalSceneLoaded(first,0,1,41,System.nanoTime()));
+                ok(live.acknowledgeOriginalSceneLoaded(first,0,1,41,System.nanoTime()));
                 until(()->(host.storyProgress().readyMask&liveBit)!=0);
                 RoomTls.StoryProgress waiting=host.storyProgress();
                 ok(first.same(waiting.ticket)&&!waiting.committed&&
@@ -438,9 +448,9 @@ public final class RoomStoryTlsTest {
                 ok(!next.same(first));
                 until(()->next.same(retired.storyTicket())&&next.same(live.storyTicket()));
                 ok(!host.hostSceneLoaded(0,1,41));
-                ok(!retired.acknowledgeOriginalSceneLoaded(first,0,1,41));
-                ok(retired.acknowledgeOriginalSceneLoaded(next,0,1,41));
-                ok(live.acknowledgeOriginalSceneLoaded(next,0,1,41));
+                ok(!retired.acknowledgeOriginalSceneLoaded(first,0,1,41,System.nanoTime()));
+                ok(retired.acknowledgeOriginalSceneLoaded(next,0,1,41,System.nanoTime()));
+                ok(live.acknowledgeOriginalSceneLoaded(next,0,1,41,System.nanoTime()));
                 until(()->host.storyCommitted()&&retired.storyCommitted()&&live.storyCommitted()&&sent.get()==1);
             }finally{retired.setSafeEventSink(null);}
         }
@@ -459,6 +469,11 @@ public final class RoomStoryTlsTest {
         originalReadyAdmission(hostContext,guestContext,loop);
         readyRetiredWaitingForOutput(hostContext,guestContext,loop);
         originalHostReadyAdmission(hostContext,guestContext,loop);
+        ok(RoomTls.originalReadySourceFresh(1L,3000000001L));
+        ok(!RoomTls.originalReadySourceFresh(1L,3000000002L));
+        ok(!RoomTls.originalReadySourceFresh(2L,1L));
+        ok(!RoomTls.originalReadySourceFresh(0L,1L));
+        System.out.println("ORIGINAL_READY_ADMISSION_SOURCE_CLOCK_TLS_PASS host and guest reject zero/future/expired source under admission monitor; same fresh ticket commits; synthetic only");
         delayedStoryIngress(hostContext,guestContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Campaign");
             RoomTls.Client guest=RoomTls.Client.connect(guestContext,loop,host.port(),"Remote human")){
