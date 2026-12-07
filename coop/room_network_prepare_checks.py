@@ -709,7 +709,8 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('reason==RoomWire.REJECT_ACTIVE_STORY?"Mission in progress; join between missions":',staging)
             self.assertIn('new TrustedInput(peer.id,storySlots.get(peer.id),input,peer.latestInputAt)',tls)
             self.assertIn('at-peer.latestInputAt<=INPUT_FRESH_MS',tls)
-            self.assertIn('sample.value,now,sample.receivedAtMs)',staging)
+            self.assertIn('sample.value,System.nanoTime(),sample.receivedAtMs)',drain)
+            self.assertNotIn('sample.value,now,sample.receivedAtMs)',drain)
             self.assertIn('hostHumanPoses.remotePosesAtNs(exact,System.nanoTime())',staging)
             self.assertIn('allOtherHumanBodiesFromGameThread(true)',staging)
             render_source=staging.split('private int[] otherHumanPresentationFromGameThread(boolean named)',1)[1].split('private RoomStoryWire.Ticket originalOtherHumanBodyTicketLocked()',1)[0]

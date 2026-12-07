@@ -1,4 +1,27 @@
 {
+  "work69ChatHostControlClockPreflightCorrection": {
+    "date": "2026-12-07",
+    "base": "df6ff5d5761c72398f9e53e331999608581c4a7d",
+    "validation": {
+      "success": 4,
+      "total": 5,
+      "tls": 47796903055,
+      "tlsJob": 146552823453,
+      "androidPlatform": 47796902859,
+      "androidSource": 47796903045,
+      "udp": 47796902992,
+      "preflight": 47796903131,
+      "preflightJob": 146552823626,
+      "preflightFailure": "obsolete shared-now string assertion at line 712",
+      "markers": [
+        "HOST_STAGED_CONTROL_PER_PEER_USE_CLOCK_PASS",
+        "HOST_FIRST_FEET_STAGED_CONTROLS_PASS"
+      ]
+    },
+    "change": "Test-only correction: assert fresh per-peer use clock in scoped drain and reject old shared now. Existing exact count and source/staged ordering assertions retained. Production unchanged.",
+    "next": "Verify new automatic CI; then next independent ordinary gameplay gap. No manual rerun, private path, assets, keys, lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostStagedControlPerPeerClock": {
     "date": "2026-12-07",
     "base": "abd23e7ea05d913e388c3ddd1c56d5132b0e7c3a",

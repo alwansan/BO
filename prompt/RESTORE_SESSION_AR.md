@@ -1,3 +1,11 @@
+## Chat Work69 — تصحيح توقع فحص المصدر للتحقق الزمني لكل لاعب، 2026-12-07
+
+على `df6ff5d5761c72398f9e53e331999608581c4a7d` CI 4/5. Real TLS47796903055/job146552823453 أكد HOST_STAGED_CONTROL_PER_PEER_USE_CLOCK_PASS (250/251/250ms) وHOST_FIRST_FEET_STAGED_CONTROLS_PASS؛ Android platform47796902859 وAndroid source47796903045 وUDP47796902992 ناجحة. preflight47796903131/job146552823626 تعثر بعد 11 tests بسبب السطر712: assertion سابق ما زال يتوقع sample.value,now,sample.receivedAtMs. صحح التوقع في drain المحدد إلى System.nanoTime() مع رفض الصيغة المشتركة القديمة؛ تبقى حراس المصدر وترتيب الاستعمال والعدد2 وفحص staged clock كما هي. لا تعديل production ولا إعادة يدوية للفحوص المحسومة.
+
+التالي تحقق CI التلقائي لهذا التصحيح، ثم فجوة وظيفية مستقلة ضمن تطوير co-op. لا مسار خاص أو أصول/مفاتيح أو مختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work69 — حد صلاحية التحكم عند استعمال كل تقرير مؤجل، 2026-12-07
 
 على `abd23e7ea05d913e388c3ddd1c56d5132b0e7c3a` CI 4/4: preflight47795034287/job146546530033 أكد ORIGINAL_PAD_CAPTURE_ORDER_PASS وORIGINAL_GUEST_PAD_FINAL_REPORT_PASS وORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS وORIGINAL_PAD_AXIS_ROUNDTRIP_PASS؛ parallel47795034108 وAndroid source47795034007 وUDP47795034034 ناجحة. لا إعادة يدوية.
