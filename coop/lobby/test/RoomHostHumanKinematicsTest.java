@@ -199,41 +199,98 @@ public final class RoomHostHumanKinematicsTest {
         ok(host.observeHostSourceFeet(t,bound-225,0,-bound));
         RoomWorldSnapshotWire.Avatar seed=find(host.remotePoses(t,100L),4);
         ok(seed.xCm==bound&&seed.zCm== -bound&&!seed.recentOriginalPose);
-        // Without source ownership the predicted displacement WOULD apply.
-        // It must still fail closed at either bound.
-        ok(!host.acceptAuthenticated(t,4,input(t,1,1000,0,0,true,false),
+        // Before source ownership the numerical boundary blocks geometry,
+        // not independently authenticated intent. Both axes stay in range.
+        ok(host.acceptAuthenticated(t,4,input(t,1,1000,0,0,true,false),
             100000000L,100L));
-        ok(!host.acceptAuthenticated(t,4,input(t,1,0,-1000,0,false,true),
+        ok(host.acceptAuthenticated(t,4,input(t,2,0,-1000,0,false,true),
             110000000L,110L));
-        ok(find(host.remotePoses(t,110L),4).flags==0);
+        RoomWorldSnapshotWire.Avatar preview=find(host.remotePoses(t,110L),4);
+        ok(preview.xCm==bound&&preview.zCm== -bound&&preview.flags==2&&
+           !preview.recentOriginalPose);
         // Independent accepted original body position and heading.
         ok(host.reconcileOriginalGuestFeet(t,4,new RoomCameraEyeWire.Eye(
             t,1,0,0,0,bound,0,-bound,9000),120000000L,120000000L));
-        ok(host.acceptAuthenticated(t,4,input(t,1,1000,0,0,true,false),
+        ok(host.acceptAuthenticated(t,4,input(t,3,1000,0,0,true,false),
             125000000L,125L));
         RoomWorldSnapshotWire.Avatar active=find(host.remotePoses(t,125L),4);
         ok(active.xCm==bound&&active.yCm==0&&active.zCm== -bound&&
            active.yawCentiDeg==9000&&active.flags==1&&active.recentOriginalPose);
-        ok(!host.acceptAuthenticated(t,4,input(t,1,0,-1000,0,false,true),
+        ok(!host.acceptAuthenticated(t,4,input(t,3,0,-1000,0,false,true),
             130000000L,130L)); // duplicate still rejected
         ok(find(host.remotePoses(t,130L),4).flags==1);
-        ok(host.acceptAuthenticated(t,4,input(t,2,0,-1000,0,false,true),
+        ok(host.acceptAuthenticated(t,4,input(t,4,0,-1000,0,false,true),
             150000000L,150L));
         ok(find(host.remotePoses(t,150L),4).flags==2);
-        ok(host.acceptAuthenticated(t,4,input(t,3,1000,-1000,-9000,false,false),
+        ok(host.acceptAuthenticated(t,4,input(t,5,1000,-1000,-9000,false,false),
             175000000L,175L));
         active=find(host.remotePoses(t,175L),4);
         ok(active.xCm==bound&&active.zCm== -bound&&active.yawCentiDeg==9000&&
            active.flags==0);
         // Other slot is still a preview, not permitted to cross its bound.
-        ok(!host.acceptAuthenticated(t,3,input(t,1,0,-1000,0,true,true),
+        ok(host.acceptAuthenticated(t,3,input(t,1,0,-1000,0,true,true),
             175000000L,175L));
-        ok(find(host.remotePoses(t,175L),3).flags==0);
+        RoomWorldSnapshotWire.Avatar other=find(host.remotePoses(t,175L),3);
+        ok(other.zCm== -bound&&other.flags==3&&!other.recentOriginalPose);
         RoomStoryWire.Ticket next=ticket(2,2,15);
         ok(host.observeHostSourceFeet(next,bound-225,0,-bound));
-        ok(!host.acceptAuthenticated(next,4,input(next,1,1000,0,0,true,false),
+        ok(host.acceptAuthenticated(next,4,input(next,1,1000,0,0,true,false),
             200000000L,200L));
+        ok(find(host.remotePoses(next,200L),4).xCm==bound&&
+           find(host.remotePoses(next,200L),4).flags==1);
         System.out.println("HOST_SOURCE_POSE_BOUNDARY_CONTROLS_PASS: source-owned pose permits independent button intent/release, preview bounds and replay remain guarded; synthetic only");
+    }
+    static void previewBoundaryAxesAndRelease()throws Exception{
+        final int bound=RoomHostHumanKinematics.MAX_CM;
+        // Positive X boundary, both signs of Z. The other axis keeps
+        // moving, even if one axis has reached its representable limit.
+        for(int sign:new int[]{-1,1}){
+            RoomStoryWire.Ticket t=ticket(1,1,15);
+            RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+            ok(host.observeHostSourceFeet(t,bound-225,0,sign*bound));
+            ok(host.acceptAuthenticated(t,4,input(t,1,1000,-sign*1000,100,true,true),
+                1000000000L,1000L));
+            RoomWorldSnapshotWire.Avatar first=find(host.remotePoses(t,1000),4);
+            ok(first.xCm==bound&&first.zCm==sign*(bound-5)&&first.flags==3);
+            // Tiny outward steps must not accumulate blocked debt.
+            for(int seq=2;seq<=41;seq++){
+                long ms=1000L+(seq-1)*25L;
+                ok(host.acceptAuthenticated(t,4,input(t,seq,20,0,200,false,false),
+                    ms*1000000L,ms));
+            }
+            RoomWorldSnapshotWire.Avatar held=find(host.remotePoses(t,2000),4);
+            ok(held.xCm==bound&&held.zCm==first.zCm&&held.flags==0&&
+               held.yawCentiDeg==200&&!held.recentOriginalPose);
+            ok(host.acceptAuthenticated(t,4,input(t,42,-1000,0,300,false,true),
+                2025000000L,2025L));
+            ok(find(host.remotePoses(t,2025),4).xCm==bound-7);
+            ok(!host.acceptAuthenticated(t,4,input(t,42,1000,0,0,true,false),
+                2050000000L,2050L));
+            ok(find(host.remotePoses(t,2050),4).flags==2);
+            ok(host.acceptAuthenticated(t,4,input(t,43,0,sign*1000,300,false,false),
+                2050000000L,2050L));
+            RoomWorldSnapshotWire.Avatar edge=find(host.remotePoses(t,2050),4);
+            ok(edge.zCm==sign*bound&&edge.flags==0);
+            ok(find(host.remotePoses(t,2050),3).xCm==bound-75);
+        }
+        // Negative X: walk from the valid seed to the lower bound, then
+        // reverse after repeated outward inputs and a release.
+        RoomStoryWire.Ticket t=ticket(1,1,15);
+        RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+        ok(host.observeHostSourceFeet(t,-bound,0,0));
+        for(int seq=1;seq<=20;seq++){
+            long ms=3000L+(seq-1)*50L;
+            ok(host.acceptAuthenticated(t,2,input(t,seq,-1000,0,0,true,false),
+                ms*1000000L,ms));
+        }
+        ok(find(host.remotePoses(t,3950),2).xCm== -bound);
+        ok(host.acceptAuthenticated(t,2,input(t,21,-1000,0,0,false,false),
+            4000000000L,4000L));
+        ok(find(host.remotePoses(t,4000),2).flags==0);
+        ok(host.acceptAuthenticated(t,2,input(t,22,1000,0,0,false,false),
+            4025000000L,4025L));
+        ok(find(host.remotePoses(t,4025),2).xCm== -bound+8);
+        System.out.println("HOST_PAD_PREVIEW_BOUNDARY_AXIS_PASS per-axis saturation, no blocked fractional debt, independent release/reverse and slots; synthetic only");
     }
     // Distinct from original feet reconciliation: this covers the temporary
     // pad-only preview before the first independent source pose arrives.
@@ -374,6 +431,7 @@ public final class RoomHostHumanKinematicsTest {
         previewReceiptClock();
         previewFractionalMotion();
         sourcePoseBoundaryControlsIndependent();
+        previewBoundaryAxesAndRelease();
         originalPosePublicationAge();
         transientControlsExpire();
         sourceReceiptControlsReconciliation();

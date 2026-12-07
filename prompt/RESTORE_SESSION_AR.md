@@ -1,3 +1,13 @@
+## Chat Work69 — استقلال محوري حركة preview والأزرار عند الحد، 2026-12-07
+
+على `7b3739fb8c31918475eb60c5d8e90eef5c42baf2` CI 4/4: preflight47743466294/job146379792649 أكد ORIGINAL_GUEST_HUMAN_BRIDGE_WATERMARK_PASS وORIGINAL_GUEST_NPC_BRIDGE_WATERMARK_PASS؛ parallel47743466289 وAndroid source47743466286 وUDP47743466276 ناجحة. لا إعادة يدوية.
+
+فجوة وظيفية في RoomHostHumanKinematics قبل source pose: تجاوز preview لمحور عددي واحد كان يرفض الحركة كلها وأزرارها أو release رغم صلاحية input. نقيّد كل محور مستقلاً عند ±MAX_CM ونزيل الجزء الكسري المتجه خارج الحد فقط؛ نحفظ تقدم المحور الآخر والـintent/sequence/receipt. السياسة الجديدة تختار saturation بدلاً من رفض الأمر كله؛ ليست wall/collision ولا حركة أصلية. لا تغيير speed/TTL أو raw wire أو source-owned pose أو READY/COMMIT/AI/actor/save.
+
+fixture HOST_PAD_PREVIEW_BOUNDARY_AXIS_PASS متوقعة: X+/X- وZ±، حركة قطرية مستقلة، منع تراكم بواقي خارج الحد، عكس الاتجاه وrelease/duplicate وتعدد slots، تحديث fixture السابق ليبقي فحص source-owned pose مستقلاً. staging يثبت عدم تخفيف حراس التسلسل أو حدود المحاور. لم يشغّل محلياً؛ لا مسار خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — حفظ watermark البشر وNPC عند تعذر قراءة JNI، 2026-12-07
 
 على `2f8b47340f83424198190877437c63d89117655c` CI 4/4: preflight47742337178/job146376174425 أكد GUEST_HUMAN_EXACT_ROSTER_INGRESS_PASS وORIGINAL_GUEST_HOST_NPC_AVATAR_BARRIER_PASS_NO_ENGINE_APPLY؛ parallel47742337162 وAndroid source47742337192 وUDP47742337176 ناجحة. لا إعادة يدوية.

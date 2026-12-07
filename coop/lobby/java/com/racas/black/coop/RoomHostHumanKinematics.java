@@ -44,6 +44,16 @@ final class RoomHostHumanKinematics {
         return ticket!=null&&proposed!=null&&ticket.same(proposed);
     }
     private static boolean safe(int c){return c>=-MAX_CM&&c<=MAX_CM;}
+    private static int boundPreviewAxis(long proposed){
+        return (int)Math.max(-MAX_CM,Math.min(MAX_CM,proposed));
+    }
+    private static double boundPreviewRemainder(long proposed,int bounded,double remainder){
+        // Drop blocked displacement, including outward fractional debt.
+        // It must never delay or accelerate the next inward movement.
+        if(proposed!=bounded||(bounded==MAX_CM&&remainder>0)||
+           (bounded== -MAX_CM&&remainder<0))return 0.0;
+        return remainder;
+    }
 
     /**
      * Only called for the original validated first-person local player
@@ -115,18 +125,17 @@ final class RoomHostHumanKinematics {
         if(vx>MAX_STEP_CM||vx< -MAX_STEP_CM||vz>MAX_STEP_CM||vz< -MAX_STEP_CM)
             return false;
         long nx=(long)p.x+vx,nz=(long)p.z+vz;
-        // These bounds apply only to the speculative preview displacement.
-        // After a source pose owns the position, an unused outward pad step
-        // must not suppress independent button intent or its release.
-        if(!p.sourceActive&&(nx< -MAX_CM||nx>MAX_CM||nz< -MAX_CM||nz>MAX_CM))
-            return false;
+        // Numerical bounds limit preview geometry per axis, never a
+        // valid authenticated input's independent button intent or release.
+        // They do not represent original map walls or actor physics.
         // Once an original pose has arrived, the sampled position AND
         // forward heading remain authoritative for visual values. Pad
         // intent (even a newer sequence or missing-yaw neutral fallback)
         // must not replace that pose with another trajectory or heading.
         if(!p.sourceActive){
-            p.x=(int)nx;p.z=(int)nz;p.yaw=input.yaw;
-            p.previewRemainderX=previewX-vx;p.previewRemainderZ=previewZ-vz;
+            p.x=boundPreviewAxis(nx);p.z=boundPreviewAxis(nz);p.yaw=input.yaw;
+            p.previewRemainderX=boundPreviewRemainder(nx,p.x,previewX-vx);
+            p.previewRemainderZ=boundPreviewRemainder(nz,p.z,previewZ-vz);
         }
         // These buttons are value-only; fire/jump must never directly invoke
         // original weapon physics, NPC AI or quest state.
