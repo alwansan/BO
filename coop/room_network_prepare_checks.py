@@ -687,9 +687,11 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('if(expected==null){',drain)
             self.assertLess(drain.index('}else if(originalHostInputScopeCurrentLocked(exact)){'),
                             drain.index('hostHumanPoses.acceptOrStageAuthenticated(exact,sample.playerSlot,'))
+            self.assertEqual(drain.count('sample.value,System.nanoTime(),sample.receivedAtMs);'),2)
+            self.assertNotIn('final long now=System.nanoTime();',drain)
             self.assertLess(staging.index('hostHumanPoses.reconcileOriginalGuestFeet(exact,'),
-                            staging.index('hostHumanPoses.applyStagedAuthenticated(exact,System.nanoTime());'))
-            self.assertLess(staging.index('hostHumanPoses.applyStagedAuthenticated(exact,System.nanoTime());'),
+                            staging.index('hostHumanPoses.applyStagedAuthenticated(exact,System::nanoTime);'))
+            self.assertLess(staging.index('hostHumanPoses.applyStagedAuthenticated(exact,System::nanoTime);'),
                             staging.index('hostHumanPoses.remotePosesAtNs(exact,System.nanoTime())'))
             tls=(root/'app/src/main/java/com/racas/black/coop/RoomTls.java').read_text(encoding='utf-8')
             self.assertIn('cameraReceiptFresh(p.latestEyeAtNs,at)',tls)
@@ -867,10 +869,12 @@ class RoomNetPrepareTests(unittest.TestCase):
                             pending.index('stagedInputs[peer]=new StagedInput(input,receivedAtMs);'))
             self.assertIn('input.sequence<=old.value.sequence',pending)
             self.assertIn('receivedAtMs<old.receivedAtMs',pending)
-            staged_apply=kinematics.split('void applyStagedAuthenticated(',1)[1].split('/**',1)[0]
-            self.assertIn('!sameOwner()||!seeded||!scope(current)||nowNs<=0',staged_apply)
+            staged_apply=kinematics.split('void applyStagedAuthenticated(RoomStoryWire.Ticket current,LongSupplier clock)',1)[1].split('/**',1)[0]
+            self.assertIn('!sameOwner()||!seeded||!scope(current)||clock==null',staged_apply)
             self.assertLess(staged_apply.index('stagedInputs[id]=null;'),
-                            staged_apply.index('acceptAuthenticated(current,id,sample.value,nowNs,sample.receivedAtMs);'))
+                            staged_apply.index('acceptAuthenticated(current,id,sample.value,clock.getAsLong(),sample.receivedAtMs);'))
+            self.assertLess(staged_apply.index('for(int id=2;id<=4;id++)'),staged_apply.index('clock.getAsLong()'))
+            self.assertIn('if(sample!=null)',staged_apply)
             feet_reconcile=kinematics.split('boolean reconcileOriginalGuestFeet(',1)[1].split('List<RoomWorldSnapshotWire.Avatar> remotePoses(',1)[0]
             self.assertIn('if((double)moveX*moveX+(double)moveY*moveY+(double)moveZ*moveZ>maxStep*maxStep){',feet_reconcile)
             self.assertIn('moveX=(long)stepX;moveY=(long)stepY;moveZ=(long)stepZ;',feet_reconcile)
@@ -1045,7 +1049,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(host_eye.index('RoomStoryWire.Ticket exact=originalHostObjectTicketLocked(episode);'),
                             host_eye.index('hostHumanPoses.observeHostSourceFeet('))
             self.assertLess(host_eye.index('if(!exact.same(originalHostObjectTicketLocked(episode)))return true;'),
-                            host_eye.index('hostHumanPoses.applyStagedAuthenticated(exact,System.nanoTime());'))
+                            host_eye.index('hostHumanPoses.applyStagedAuthenticated(exact,System::nanoTime);'))
             self.assertLess(host_eye.rindex('if(!exact.same(originalHostObjectTicketLocked(episode)))return true;'),
                             host_eye.index('int tick=++hostEyeWorldTick;'))
             self.assertIn('if(host.offerWorldSnapshot(exact,tick,avatars)&&\n                       exact.same(originalHostObjectTicketLocked(episode))){',host_eye)

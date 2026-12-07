@@ -4,6 +4,7 @@ package com.racas.black.coop;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.LongSupplier;
 
 /**
  * HOST-ONLY authoritative VALUES for up to three remote human placeholders.
@@ -129,13 +130,21 @@ final class RoomHostHumanKinematics {
     // renew expired input or replay a staged press after a newer release.
     // Apply after any current original guest feet so pad-only preview
     // cannot replace a source-owned pose or heading.
+    // Fixed clock for deterministic value fixtures.
     void applyStagedAuthenticated(RoomStoryWire.Ticket current,long nowNs){
-        if(!sameOwner()||!seeded||!scope(current)||nowNs<=0)return;
+        if(nowNs<=0)return;
+        applyStagedAuthenticated(current,()->nowNs);
+    }
+    void applyStagedAuthenticated(RoomStoryWire.Ticket current,LongSupplier clock){
+        if(!sameOwner()||!seeded||!scope(current)||clock==null)return;
         for(int id=2;id<=4;id++){
             final StagedInput sample=stagedInputs[id];
             stagedInputs[id]=null;
+            // Time spent handling an earlier peer cannot renew the
+            // receipt budget of a later peer. Retain original receipt
+            // for the preview step; consume the staged value only once.
             if(sample!=null)
-                acceptAuthenticated(current,id,sample.value,nowNs,sample.receivedAtMs);
+                acceptAuthenticated(current,id,sample.value,clock.getAsLong(),sample.receivedAtMs);
         }
     }
     /**

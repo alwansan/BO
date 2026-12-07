@@ -1,4 +1,27 @@
 {
+  "work69ChatHostStagedControlPerPeerClock": {
+    "date": "2026-12-07",
+    "base": "abd23e7ea05d913e388c3ddd1c56d5132b0e7c3a",
+    "validation": {
+      "success": 4,
+      "total": 4,
+      "preflight": 47795034287,
+      "preflightJob": 146546530033,
+      "parallel": 47795034108,
+      "androidSource": 47795034007,
+      "udp": 47795034034,
+      "markers": [
+        "ORIGINAL_PAD_CAPTURE_ORDER_PASS",
+        "ORIGINAL_GUEST_PAD_FINAL_REPORT_PASS",
+        "ORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS",
+        "ORIGINAL_PAD_AXIS_ROUNDTRIP_PASS"
+      ]
+    },
+    "change": "Host pad preview acceptance checks current monotonic time per drained peer after its source gate, and first-feet staged consumption invokes a clock per actual nonempty slot. Receipt timestamps, 250ms limit, preview step and one-shot semantics unchanged. Fixed clock overload for deterministic tests. No engine actor or writer changes.",
+    "test": "HOST_STAGED_CONTROL_PER_PEER_USE_CLOCK_PASS expected; independent use age 250/251/250ms, expired geometry unchanged, one-shot recovery. Not run locally.",
+    "next": "Verify ordinary CI and marker then independent gameplay gap; no private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOriginalPadCaptureOrder": {
     "date": "2026-12-07",
     "base": "3da6ed38cd9eeb1ed4a4e3230807aeb6d065f75b",

@@ -1,3 +1,13 @@
+## Chat Work69 — حد صلاحية التحكم عند استعمال كل تقرير مؤجل، 2026-12-07
+
+على `abd23e7ea05d913e388c3ddd1c56d5132b0e7c3a` CI 4/4: preflight47795034287/job146546530033 أكد ORIGINAL_PAD_CAPTURE_ORDER_PASS وORIGINAL_GUEST_PAD_FINAL_REPORT_PASS وORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS وORIGINAL_PAD_AXIS_ROUNDTRIP_PASS؛ parallel47795034108 وAndroid source47795034007 وUDP47795034034 ناجحة. لا إعادة يدوية.
+
+فجوة في host visual movement: drainHumanInputsLocked كان يستخدم now مشتركاً قبل حلقة الأقران؛ applyStagedAuthenticated كان يستهلك الثلاثة بنفس timestamp. نقرأ System.nanoTime لكل استعمال بعد حارس المصدر الموجود، وفي deferred first-feet نمرر System::nanoTime إلى overload LongSupplier ونستدعيه لكل تقرير غير فارغ بعد إزالة التقرير من الخانة. fixed-time overload يبقى للاختبارات. استبقاء original receipt لحساب preview و250ms، لا إعادة تشغيل staged ولا تجديد عمر، لا تغيير wire/ABI/READY/COMMIT أو actor/AI/save. لا قياس مدة معالجة الأقران أو ضمان ذرية بعد الفحص.
+
+fixture deterministic: ثلاث خانات في أول feet، عند الاستعمال 250/251/250ms، تحقق من geometry/yaw/flags لكل واحدة، عدم حركة المنتهية، عدم إعادة تشغيل staged، recovery بتقرير جديد. HOST_STAGED_CONTROL_PER_PEER_USE_CLOCK_PASS متوقعة؛ staging يثبت clocks per use في drain وstaged. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — ترتيب التقاط تقرير التحكم الأصلي ومنع عودة الضغط القديم، 2026-12-07
 
 على `3da6ed38cd9eeb1ed4a4e3230807aeb6d065f75b` CI 4/4: preflight47793609682/job146541735777 أكد ORIGINAL_PAD_AXIS_ROUNDTRIP_PASS وORIGINAL_HOST_PAD_AXIS_ROUNDTRIP_PLAN_PASS وORIGINAL_NATIVE_PORT1_2_3_TLS_PAD_BRIDGE_SAFE_NO_ACTOR_PASS؛ parallel47793609651 وAndroid source47793609678 وUDP47793609661 ناجحة. لا إعادة يدوية.

@@ -540,7 +540,38 @@ public final class RoomHostHumanKinematicsTest {
            find(host.remotePosesAtNs(t,1301000000L),2).flags==0);
         System.out.println("HOST_FIRST_FEET_STAGED_CONTROLS_PASS latest per slot, release and original receipt age, source pose ownership, exact ticket and reset; synthetic only");
     }
+    // A slow first peer must not extend another staged receipt budget.
+    // Use independent advancing monotonic reads, no timing sleeps.
+    static void stagedControlsPerPeerUseClock()throws Exception{
+        RoomStoryWire.Ticket t=ticket(1,1,15);
+        RoomHostHumanKinematics host=new RoomHostHumanKinematics();
+        for(int id=2;id<=4;id++){
+            long receipt=id==4?1002L:1000L;
+            ok(host.acceptOrStageAuthenticated(t,id,input(t,1,1000,0,id*1000,true,false),
+                receipt*1000000L,receipt));
+        }
+        ok(host.observeHostSourceFeet(t,1000,2000,3000));
+        final long[] times={1250000000L,1251000000L,1252000000L};
+        final int[] reads={0};
+        host.applyStagedAuthenticated(t,()->times[reads[0]++]);
+        ok(reads[0]==3);
+        List<RoomWorldSnapshotWire.Avatar> poses=host.remotePosesAtNs(t,1252000000L);
+        RoomWorldSnapshotWire.Avatar two=find(poses,2),three=find(poses,3),four=find(poses,4);
+        // Slot 2 was 250ms at use, 3 was 251ms, 4 was 250ms.
+        // At publication slot 2's intent is already expired, but its
+        // earlier accepted preview step is not undone.
+        ok(two.xCm==1083&&two.yawCentiDeg==2000&&two.flags==0);
+        ok(three.xCm==1150&&three.yawCentiDeg==0&&three.flags==0);
+        ok(four.xCm==1233&&four.yawCentiDeg==4000&&four.flags==1);
+        host.applyStagedAuthenticated(t,()->{throw new AssertionError("staged replay");});
+        ok(host.acceptOrStageAuthenticated(t,3,input(t,2,1000,0,3333,false,true),
+            1253000000L,1253L));
+        three=find(host.remotePosesAtNs(t,1253000000L),3);
+        ok(three.xCm==1158&&three.yawCentiDeg==3333&&three.flags==2);
+        System.out.println("HOST_STAGED_CONTROL_PER_PEER_USE_CLOCK_PASS independent 250/251ms receipt checks, no expired preview step, one-shot recovery; synthetic only");
+    }
     public static void main(String[]args)throws Exception{
+        stagedControlsPerPeerUseClock();
         firstHostFeetConsumesFreshStagedControls();
         seedAllGuestSlotsWithinCoordinateRange();
         previewReceiptClock();

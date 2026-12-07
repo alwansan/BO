@@ -559,7 +559,7 @@ public final class RoomSession implements AutoCloseable {
                         // verified host-feet sample. After reconciliation,
                         // apply only the latest still-fresh staged controls.
                         if(!exact.same(originalHostObjectTicketLocked(episode)))return true;
-                        hostHumanPoses.applyStagedAuthenticated(exact,System.nanoTime());
+                        hostHumanPoses.applyStagedAuthenticated(exact,System::nanoTime);
                         avatars.addAll(hostHumanPoses.remotePosesAtNs(exact,System.nanoTime()));
                     }
                     avatars.sort((a,b)->Integer.compare(a.playerId,b.playerId));
@@ -779,14 +779,15 @@ public final class RoomSession implements AutoCloseable {
         if(host.storyCommitted()){
             RoomStoryWire.Ticket exact=host.storyTicket();
             if(exact!=null&&(expected==null||exact.same(expected))){
-                final long now=System.nanoTime();
                 for(RoomTls.Server.TrustedInput sample:accepted){
+                    // Recheck at each use, after the independent
+                    // original source check, not once per drained list.
                     if(expected==null){
                         hostHumanPoses.acceptAuthenticated(exact,sample.playerSlot,
-                                                           sample.value,now,sample.receivedAtMs);
+                                                           sample.value,System.nanoTime(),sample.receivedAtMs);
                     }else if(originalHostInputScopeCurrentLocked(exact)){
                         hostHumanPoses.acceptOrStageAuthenticated(exact,sample.playerSlot,
-                                                                  sample.value,now,sample.receivedAtMs);
+                                                                  sample.value,System.nanoTime(),sample.receivedAtMs);
                     }
                 }
             }
