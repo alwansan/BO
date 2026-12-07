@@ -4,6 +4,7 @@
 // Does not override port0, write guest memory or validate game-world loading.
 #pragma once
 #include "room_original_trusted_input_contract.hpp"
+#include "room_original_guest_pad_contract.hpp"
 #include <array>
 #include <cstdint>
 namespace blackcoop {
@@ -15,11 +16,6 @@ struct OriginalHostRemotePadValue {
  uint32_t epoch=0,sequence=0;
 };
 class OriginalHostRemotePadPlan final {
- static int16_t axis(int16_t normalized)noexcept{
-  if(normalized==1000)return 32767;
-  if(normalized==-1000)return -32768;
-  return static_cast<int16_t>(int32_t(normalized)*32767/1000);
- }
 public:
  // ORIGINAL host world confirmation and independent original actor setup
  // must be independently proven by a future game-thread native lifecycle;
@@ -37,7 +33,7 @@ public:
      source.x< -1000||source.x>1000||source.y< -1000||source.y>1000||
      source.yaw< -18000||source.yaw>18000||source.flags>3)return false;
   result.connected=true;result.port=port;
-   result.lx=axis(source.x);result.ly=axis(source.y);
+   result.lx=ExpandOriginalPadAxis(source.x);result.ly=ExpandOriginalPadAxis(source.y);
    result.rx=source.lookX;result.ry=source.lookY;
   result.analog[0]=source.flags&2u?255u:0u; // Xbox A: jump
   result.analog[7]=source.flags&1u?255u:0u; // Xbox RT: fire

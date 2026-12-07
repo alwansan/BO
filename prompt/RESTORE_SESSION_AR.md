@@ -1,3 +1,13 @@
+## Chat Work69 — تحويل محاور عصا الضيف والمضيف دون فقد أول حركة، 2026-12-07
+
+على `be1476ef0f266b218b3a4e95aa1d184a0e3bb358` CI 5/5: preflight47791609153/job146534958496 أكد MOD_HUMAN_HEADING_DISCONTINUITY_PASS وMOD_HUMAN_LIVE_HEADING_SCOPE_PASS؛ parallel47791609156 وAndroid source47791609145 وWARP47791609324 وUDP47791609075 ناجحة. لا إعادة يدوية.
+
+فجوة تحكم مستقلة: QuantizeOriginalPadAxis(32767) كان 999، وأول raw خارج deadzone (4097) ينتج125 ثم inverse host القديم يعيد4095 داخل المنطقة الميتة. نحتفظ بdeadzone ±4096 وnormalized ±1000 وباقي encoder، نجعل الطرف الموجب الكامل1000، ونشارك ExpandOriginalPadAxis في خطة المضيف الموجودة: ممثل bin الصحيح (ceil)، الحد الأول ±4097، الطرفان exact، والقيم 1..124 التي لا ينتجها encoder تحتفظ بتحويلها السابق. لا تغيير right-stick أو buttons/TTL/wire/READY/COMMIT أو تفعيل port route/actor/AI/save. فرق التقريب من الأصل لا يتجاوز32 raw counts خارج deadzone؛ لا قياس حركة محرك أو تغيير إعدادات Android.
+
+fixture exhaustive 65536 signed raw axis values: monotonic encode/decode، exact wire roundtrip، full endpoints، threshold، error bound، legacy small normalized values. fixture خطة المضيف الحالية على ثلاثة ports لقيم near/full/released من encoder مع axes اليمنى وA/RT مستقلين. ORIGINAL_PAD_AXIS_ROUNDTRIP_PASS وORIGINAL_HOST_PAD_AXIS_ROUNDTRIP_PLAN_PASS متوقعتان؛ لم يشغلا محلياً. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — منع اتجاه اللاعب المرئي المتقادم عند الانعطاف الحاد، 2026-12-07
 
 على `c603423ed69f8d4b3132834d7ff135d34f726873` CI 5/5: preflight47790258331/job146530458711 أكد MOD_HUMAN_JNI_SCENE_CLOCK_PASS وMOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS وMOD_HUMAN_RENDER_LOCK_CLOCK_PASS وMOD_HUMAN_LIVE_POSITION_SCOPE_PASS؛ parallel47790258351 وAndroid source47790258390 وEngine Harness47790258464 وUDP47790258304 ناجحة. لا إعادة يدوية.

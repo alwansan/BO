@@ -45,5 +45,23 @@ int main(){
  const int32_t leave[]={0,0};assert(inbox.Ingest(leave,2)==0);
  assert(!OriginalHostRemotePadPlan::Preview(inbox,43,1,true,true,out));
  assert(!out.connected);
+ // Exercise the actual existing authenticated input plan with values
+ // emitted by the original guest encoder, not hand-selected axes.
+ const auto near=QuantizeOriginalGuestPad(true,4097,-4097,255,0);
+ const auto full=QuantizeOriginalGuestPad(true,32767,-32768,0,255);
+ const auto released=QuantizeOriginalGuestPad(true,4096,-4096,0,0);
+ const int32_t roundtrip[]={44,3,2,1,near.moveX,near.moveY,0,2,17,-19,250,
+                          3,1,full.moveX,full.moveY,0,1,-21,23,250,
+                          4,1,released.moveX,released.moveY,0,0,0,0,250};
+ assert(inbox.Ingest(roundtrip,std::size(roundtrip))==3);
+ assert(OriginalHostRemotePadPlan::Preview(inbox,44,1,true,true,out));
+ assert(out.lx==4097&&out.ly==-4097&&out.rx==17&&out.ry==-19&&
+        out.analog[0]==255&&out.analog[7]==0);
+ assert(OriginalHostRemotePadPlan::Preview(inbox,44,2,true,true,out));
+ assert(out.lx==32767&&out.ly==-32768&&out.rx==-21&&out.ry==23&&
+        out.analog[0]==0&&out.analog[7]==255);
+ assert(OriginalHostRemotePadPlan::Preview(inbox,44,3,true,true,out));
+ assert(!out.lx&&!out.ly&&!out.rx&&!out.ry&&!out.analog[0]&&!out.analog[7]);
+ std::cout<<"ORIGINAL_HOST_PAD_AXIS_ROUNDTRIP_PLAN_PASS three independent ports, threshold, full axis and neutral; synthetic only\n";
  std::cout<<"ORIGINAL_HOST_TLS_PAD_PORTS_1_2_3_READONLY_PASS\n";
 }
