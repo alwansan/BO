@@ -1,3 +1,11 @@
+## Chat Work68 — انتقال بصري محدود لحركة اللاعبين، 2026-12-07
+
+على `f6e6f675e69f636e35f858e00c586cd31d5e348c` CI 6/6: preflight47734509869/job146351293403 أكد ORIGINAL_OBJECT_UNSIGNED_REVISION_PASS؛ TLS47734509860 وAndroid source47734509844 وAndroid platform47734509892 وparallel47734509924 وUDP47734509980 ناجحة. لا إعادة يدوية.
+
+قرار عرض وظيفي: marker الحالي يقفز بين اللقطات. أضيف ModHumanVisualMotion في مسار draw الفعلي؛ render-only geometry transition من الموضع المعروض إلى أحدث pose صالح، عند consecutive canonical tick + consecutive camera frame + exact ticket/world وgap<=150ms. مدة min(interval,100ms)، shortest yaw، no extrapolation، snap عند فرق>200cm أو gap/rollback/scope change أو pose غير recent. هذه حدود عرض محافظة اخترناها وليست قياس محرك. لا تغيير frame/ticket/flags/names/wire/TTL/READY/COMMIT أو actor/AI/save؛ raw packet يبقى لسلطة scope وطلب الاسم، والموضع البصري نفسه للجسم والاسم وترتيب العمق. Reset عند observed common/peer rejection أو terminal batch failure. لا إثبات سلاسة أصلية أو latency على هاتف، ولا ادعاء وجود actor. Fixture pure + production render bridge synthetic fenced vertices. MOD_HUMAN_BOUNDED_VISUAL_MOTION_PASS وMOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS متوقعتان؛ لم تُشغّلا محليًا. لا مسار خاص أو أصول/مفاتيح أو فرع المختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامتين ثم تابع الفجوة المستقلة.
+
+---
+
 ## Chat Work68 — مطابقة المراجعة غير الموقعة في أحداث التفاعل، 2026-12-07
 
 على `e78047f1a68a2cb383ea6b92dbfa20f64370d848` CI 7/7: preflight47733367962/job146347639577 أكد REAL_JNI_TLS_OBJECT_FIFO_BACKPRESSURE_PASS وREAL_JNI_TLS_OBJECT_PRECALL_CONTINUITY_PASS وREAL_JNI_TLS_OBJECT_SOURCE_PAUSE_CONTINUITY_PASS؛ harness47733367895 وAndroid source47733367852 وAndroid platform47733367890 وparallel47733367901 وTLS47733368001 وUDP47733367861 ناجحة. لا إعادة يدوية.

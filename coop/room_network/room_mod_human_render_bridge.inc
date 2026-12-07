@@ -14,7 +14,8 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
                                       ModHumanClock clock, JNIEnv *env,
                                       jobject activity) noexcept {
   try {
-    if (!clock || !OriginalModHumanSceneCurrent(scene, clock()) ||
+    const uint64_t renderAt=clock?clock():0;
+    if (!clock || !OriginalModHumanSceneCurrent(scene, renderAt) ||
         packet.originalEpisode != scene.episode ||
         packet.level != scene.level || packet.stage != scene.stage ||
         uint64_t(scene.world) + 0x4960u != grid)
@@ -41,6 +42,10 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     static ModPlaceholderUploadKernel upload(*d3d::g_backend);
     if (!upload.BackendIs(*d3d::g_backend))
       return;
+    // Geometry for this frame only. Authority and name requests continue
+    // using the exact original packet, never interpolated coordinates.
+    static ModHumanVisualMotion motion;
+    const auto rendered=motion.Render(packet,scene.world,camera.serial,renderAt);
     const auto scope = [&](uint32_t peer) {
       OriginalWorldCameraFrame current;
       ModHumanOriginalScene liveScene;
@@ -55,19 +60,23 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
           !OriginalModHumanSceneCurrent(scene, clock()) ||
           !ReadCurrentOriginalWorldCameraFrame(current) ||
           current.serial != camera.serial ||
-          current.source.world != scene.world || !stageMatches())
+          current.source.world != scene.world || !stageMatches()){
+        motion.Reset();
         return ModHumanDrawScope::StopBatch;
+      }
       // Only after the common scene/room/camera checks have succeeded
       // may a retired pose or obsolete tint skip just its own marker.
       if (!ModHumanHasRecentOriginalPose(livePacket, peer) ||
-          !ModHumanPadTintStillCurrent(packet, livePacket, peer))
+          !ModHumanPadTintStillCurrent(packet, livePacket, peer)){
+        motion.Reset(); // no continuation across an observed source loss
         return ModHumanDrawScope::SkipPeer;
+      }
       return ModHumanDrawScope::Current;
     };
     uint32_t completedPeers=0;
     bool bodyBatchFinished=false;
     const auto submitted=SubmitModHumanPresentation(*d3d::g_backend, upload, d3d::State(),
-                                                     camera, packet, scope,&completedPeers,
+                                                     camera, rendered, scope,&completedPeers,
                                                      &bodyBatchFinished);
     static uint32_t reportedEpisode=0;
     if(submitted&&reportedEpisode!=scene.episode){
@@ -78,14 +87,15 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     // completed bodies. Never proceed after a terminal body-batch failure,
     // even if some earlier draws completed. Each label still revalidates
     // its own exact source, camera and texture/vertex lease.
+    if(!bodyBatchFinished)motion.Reset();
     if(!bodyBatchFinished||!completedPeers)return;
     static ModNameVertexUploadKernel nameUpload(*d3d::g_backend);
     static bool nameQueueUncertain=false;
     if(nameQueueUncertain||!nameUpload.BackendIs(*d3d::g_backend))return;
-    const auto order=ModHumanDrawOrder(d3d::State(),camera,packet);
+    const auto order=ModHumanDrawOrder(d3d::State(),camera,rendered);
     for(size_t at=0;at<packet.count&&at<packet.bodies.size();++at){
       const size_t slot=order[at];
-      const auto& b=packet.bodies[slot];
+      const auto& b=rendered.bodies[slot];
       if(b.peer<1||b.peer>4||!(completedPeers&(1u<<(b.peer-1)))||
          !ModHumanValidLabel(b.name,b.nameLength))continue;
       const auto nameScope=[&]{

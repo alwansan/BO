@@ -1,7 +1,76 @@
 #include "room_mod_human_presentation.hpp"
 #include <cassert>
 #include <iostream>
+static void TestVisualMotion(){
+  using namespace blackcoop;
+  ModHumanPresentation p{};
+  p.originalEpisode=1;p.level=2;p.epoch=3;p.revision=4;p.tokenLo=5;
+  p.participants=15;p.self=1;p.tick=7;p.count=3;
+  p.bodies[0]={2,100,200,300,17900,4};
+  p.bodies[1]={3,400,500,600,0,4};
+  p.bodies[2]={4,700,800,900,0,0};
+  ModHumanVisualMotion motion;
+  auto draw=motion.Render(p,0x10000,1,1000);
+  assert(draw.bodies[0].x==100&&draw.bodies[2].flags==0);
+  auto next=p;++next.tick;
+  next.bodies[0]={2,200,240,260,-17900,5};
+  next.bodies[1].x=900; // large discontinuity: snap independently
+  next.bodies[2].x=750;next.bodies[2].flags=4; // first fresh pose: snap
+  next.bodies[0].nameLength=1;next.bodies[0].name[0]='A';
+  draw=motion.Render(next,0x10000,2,1100);
+  assert(draw.tick==next.tick&&draw.bodies[0].x==100&&draw.bodies[0].flags==5);
+  assert(draw.bodies[0].nameLength==1&&draw.bodies[0].name[0]=='A');
+  assert(draw.bodies[1].x==900&&draw.bodies[2].x==750);
+  draw=motion.Render(next,0x10000,3,1150);
+  assert(draw.bodies[0].x==150&&draw.bodies[0].y==220&&draw.bodies[0].z==280&&
+         draw.bodies[0].yaw==18000&&draw.bodies[0].flags==5);
+  assert(draw.bodies[1].x==900&&draw.bodies[2].x==750);
+  draw=motion.Render(next,0x10000,4,1200);
+  assert(draw.bodies[0].x==200&&draw.bodies[0].yaw==-17900);
+  draw=motion.Render(next,0x10000,5,1220);
+  assert(draw.bodies[0].x==200); // no extrapolation or restart on duplicate
+  auto newer=next;++newer.tick;newer.bodies[0].x=280;newer.bodies[0].flags=4;
+  draw=motion.Render(newer,0x10000,6,1230);
+  assert(draw.bodies[0].x==200&&draw.bodies[0].flags==4);
+  draw=motion.Render(newer,0x10000,7,1255);
+  assert(draw.bodies[0].x==220); // 25ms of a 100ms transition
+  auto rapid=newer;++rapid.tick;rapid.bodies[0].x=300;
+  draw=motion.Render(rapid,0x10000,8,1280);
+  assert(draw.bodies[0].x==240); // retarget from in-flight sample
+  draw=motion.Render(rapid,0x10000,9,1305);
+  assert(draw.bodies[0].x==270); // half of the new 50ms transition
+  draw=motion.Render(rapid,0x10000,10,1330);
+  assert(draw.bodies[0].x==300);
+  auto retired=rapid;++retired.tick;retired.bodies[0].flags=0;
+  draw=motion.Render(retired,0x10000,11,1340);
+  assert(draw.bodies[0].flags==0);
+  auto revived=retired;++revived.tick;revived.bodies[0].flags=4;revived.bodies[0].x=320;
+  draw=motion.Render(revived,0x10000,12,1350);
+  assert(draw.bodies[0].x==320); // no blend across source omission
+  auto missed=revived;++missed.tick;missed.bodies[0].x=340;
+  draw=motion.Render(missed,0x10000,14,1360);
+  assert(draw.bodies[0].x==340); // skipped camera frame
+  auto replacement=missed;++replacement.tick;++replacement.tokenLo;
+  replacement.bodies[0].x=350;
+  draw=motion.Render(replacement,0x10000,15,1370);
+  assert(draw.bodies[0].x==350); // new exact ticket, snap
+  auto gap=replacement;++gap.tick;gap.bodies[0].x=370;
+  draw=motion.Render(gap,0x10000,16,1600);
+  assert(draw.bodies[0].x==370);
+  auto rollback=gap;++rollback.tick;rollback.bodies[0].x=380;
+  draw=motion.Render(rollback,0x10000,17,1599);
+  assert(draw.bodies[0].x==380);
+  auto skipped=rollback;skipped.tick+=2;skipped.bodies[0].x=390;
+  draw=motion.Render(skipped,0x10000,18,1601);
+  assert(draw.bodies[0].x==390);
+  motion.Reset();
+  ++skipped.tick;skipped.bodies[0].x=400;
+  draw=motion.Render(skipped,0x10000,19,1610);
+  assert(draw.bodies[0].x==400);
+  std::cout<<"MOD_HUMAN_BOUNDED_VISUAL_MOTION_PASS three independent peers, bounded positions and shortest heading, no extrapolation or authority renewal; synthetic only\n";
+}
 int main() {
+  TestVisualMotion();
   using namespace blackcoop;
   std::array<int32_t, 34> f{
       2,   90,  2,      0,          1, -1,  0x12345678, -2,  15,    1, 7, 3,

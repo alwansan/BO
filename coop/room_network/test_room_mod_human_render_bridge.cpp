@@ -22,6 +22,7 @@ static void (*afterNameAllocation)()=nullptr;
 static std::array<blackcoop::ModNameVertex,6> completedNameVertices{};
 static void (*afterAllocation)() = nullptr;
 static unsigned clockCalls = 0, expireAfter = 0;
+static uint64_t visualClock=101;
 static JNIEnv *diagnosticEnv = nullptr;
 static jobject diagnosticActivity = nullptr;
 static unsigned renderDiagnostics = 0;
@@ -30,7 +31,7 @@ void *SDL_GetAndroidJNIEnv() { return diagnosticEnv; }
 void *SDL_GetAndroidActivity() { return diagnosticActivity; }
 static uint64_t TestClock() noexcept {
   ++clockCalls;
-  return expireAfter && clockCalls >= expireAfter ? 451 : 101;
+  return expireAfter && clockCalls >= expireAfter ? 451 : visualClock;
 }
 namespace kernel {
 uint8_t *g_base = memory.data();
@@ -718,6 +719,33 @@ int main() {
     assert(isolated.Drain(*d3d::g_backend)&&frees==beforeBusyFree+1);
     allowEmptyFence=false;
     std::cout<<"MOD_BODY_RESOURCE_BUSY_FENCE_PASS completed numeric fence with busy vertex quarantines and stops batch; explicit idle drain releases once; synthetic only\n";
+  }
+  // Exercise the real bridge at advancing render times. Keep the original
+  // source clock and roster fixture, use a separate signed ticket, and
+  // inspect the actual fenced geometry without changing native RAM.
+  {
+    values=singleValues;length=22;values[0]=2;
+    ++values[4];values[10]=10;values[17]=9000;values[18]=14000;
+    values[19]=11000;values[20]=0;values[21]=4;
+    const auto beforeMotion=draws;
+    auto renderAt=[&](uint64_t now,float expectedX){
+      visualClock=now;
+      ModHumanOriginalScene liveScene;
+      ModHumanPresentation live;
+      assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,now,liveScene,live));
+      ObserveOriginalWorldCameraAfterBegin(rw,1);
+      DrawOriginalModHumans(liveScene,live,world+0x4960,TestClock,&env,activity);
+      checkBox(completedVertices,expectedX,140.f,110.f,0xffffc040u);
+    };
+    renderAt(110,90.f);
+    ++values[10];values[17]=9100;
+    renderAt(210,90.f);
+    renderAt(260,90.5f);
+    renderAt(310,91.f);
+    renderAt(320,91.f);
+    assert(draws==beforeMotion+5&&!pending);
+    visualClock=101;
+    std::cout<<"MOD_HUMAN_VISUAL_MOTION_RENDER_BRIDGE_PASS actual fenced marker vertices advance within endpoints; synthetic only\n";
   }
   // Restore the single-peer fixture for the uncertain name-fence test.
   values=singleValues;length=55;

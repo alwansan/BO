@@ -159,6 +159,78 @@ inline bool SameModHumanTicket(const ModHumanPresentation &a,
          a.participants == b.participants && a.self == b.self &&
          a.session == b.session;
 }
+// A render-only transition between already qualified canonical samples.
+// Never extrapolate or use an old packet to renew source authority. The
+// caller must keep the UNMODIFIED packet for all final scope checks.
+class ModHumanVisualMotion final {
+  static constexpr uint64_t kMaxGapMs=150,kMaxBlendMs=100;
+  static constexpr int64_t kMaxBlendDistanceCm=200;
+  ModHumanPresentation from_{},target_{};
+  uint32_t world_=0;
+  uint64_t serial_=0,frameAt_=0,observedAt_=0,duration_=0;
+  static bool SameGeometry(const ModHumanPresentation& a,
+                           const ModHumanPresentation& b) noexcept {
+    if(a.count!=b.count||a.count>a.bodies.size())return false;
+    for(size_t i=0;i<a.count;++i){
+      const auto& x=a.bodies[i];const auto& y=b.bodies[i];
+      if(x.peer!=y.peer||x.x!=y.x||x.y!=y.y||x.z!=y.z||x.yaw!=y.yaw||
+         ((x.flags^y.flags)&kModHumanRecentOriginalPose))return false;
+    }
+    return true;
+  }
+  static int32_t Blend(int32_t a,int32_t b,uint64_t step,uint64_t span) noexcept {
+    return static_cast<int32_t>(int64_t(a)+(int64_t(b)-a)*
+             static_cast<int64_t>(step)/static_cast<int64_t>(span));
+  }
+  ModHumanPresentation Sample(const ModHumanPresentation& p,uint64_t now)const noexcept{
+    ModHumanPresentation out=p;
+    if(!duration_||now<observedAt_||now-observedAt_>=duration_)return out;
+    const uint64_t step=now-observedAt_;
+    for(size_t i=0;i<p.count&&i<p.bodies.size();++i){
+      const auto& a=from_.bodies[i];const auto& b=p.bodies[i];
+      if(a.peer!=b.peer||!(a.flags&kModHumanRecentOriginalPose)||
+         !(b.flags&kModHumanRecentOriginalPose))continue;
+      const int64_t dx=int64_t(b.x)-a.x,dy=int64_t(b.y)-a.y,dz=int64_t(b.z)-a.z;
+      if(dx*dx+dy*dy+dz*dz>kMaxBlendDistanceCm*kMaxBlendDistanceCm)continue;
+      auto& d=out.bodies[i];
+      d.x=Blend(a.x,b.x,step,duration_);
+      d.y=Blend(a.y,b.y,step,duration_);
+      d.z=Blend(a.z,b.z,step,duration_);
+      int32_t turn=b.yaw-a.yaw;
+      if(turn>18000)turn-=36000;
+      if(turn< -18000)turn+=36000;
+      d.yaw=Blend(a.yaw,a.yaw+turn,step,duration_);
+      if(d.yaw>18000)d.yaw-=36000;
+      if(d.yaw< -18000)d.yaw+=36000;
+    }
+    return out; // only geometry differs; exact current identity, flags, names
+  }
+public:
+  void Reset() noexcept { *this=ModHumanVisualMotion{}; }
+  ModHumanPresentation Render(const ModHumanPresentation& p,uint32_t world,
+                              uint64_t serial,uint64_t now) noexcept {
+    const bool continuous=world&&world==world_&&serial_&&serial>serial_&&
+        serial-serial_==1&&now&&now>=frameAt_&&now-frameAt_<=kMaxGapMs&&
+        p.count==target_.count&&SameModHumanTicket(p,target_);
+    const bool same=continuous&&p.tick==target_.tick&&SameGeometry(p,target_);
+    const bool next=continuous&&p.tick>target_.tick&&p.tick-target_.tick==1&&
+        now>observedAt_&&now-observedAt_<=kMaxGapMs;
+    if(next){
+      // Retarget from the current displayed pose, not an unshown endpoint.
+      from_=Sample(target_,now);
+      const auto gap=now-observedAt_;
+      duration_=gap<kMaxBlendMs?gap:kMaxBlendMs;
+      observedAt_=now;
+      target_=p;
+    }else if(!same){
+      from_=target_=p;
+      observedAt_=now;
+      duration_=0;
+    }
+    world_=world;serial_=serial;frameAt_=now;
+    return Sample(p,now);
+  }
+};
 // Directional mod-owned silhouette, not a physical actor. Keep feet,
 // height, peer color and the existing 36-vertex upload. Narrow +Z face
 // then rotate: 0 faces +Z and +90 faces +X (original yaw convention).
