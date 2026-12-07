@@ -40,6 +40,8 @@ class OriginalPuppetCanonicalPoseGate final {
     uint8_t self_=0,mask_=0,donor_=0;
     std::array<uint8_t,5> fixedSlots_{};
     std::array<uint64_t,5> fixedGenerations_{};
+    PuppetPoseBatch accepted_{};
+    uint64_t lastDisplayCheck_=0;
     bool own()const noexcept{
         return active_&&owner_==std::this_thread::get_id();
     }
@@ -139,7 +141,9 @@ public:
         next.sourceTick=world.tick;next.receiptMs=world.receiptMs;
         next.sceneEpoch=scene_;next.story=story_;
         next.self=self_;next.rosterMask=mask_;
-        lastTick_=world.tick;out=next;return true;
+        lastTick_=world.tick;accepted_=next;
+        if(nowMs>lastDisplayCheck_)lastDisplayCheck_=nowMs;
+        out=next;return true;
     }
     // Continue the already accepted, fixed appearance assignment while
     // ordinary NPC activity changes other pool records. Do not rerun the
@@ -166,6 +170,37 @@ public:
             item.localOpaqueModel=model_;
         }
         return Accept(pinned,slots,generations,world,nowMs,out);
+    }
+    // Display frames may run faster than authenticated host samples.
+    // Re-read the most recent accepted value only after independently
+    // confirming the live original scene, story and current generations.
+    // This never accepts a tick, renews receipt time or authorizes drawing.
+    // Reclaimed pinned resources latch the same poison as Accept; the
+    // caller must hide on failure, not keep an earlier detached output.
+    bool ReadPinnedPose(uint32_t scene,uint64_t story,uint8_t self,uint8_t mask,
+        bool loaded,bool committed,
+        const std::array<OriginalBotSlotSource,kOriginalBotPoolSlots>& slots,
+        const std::array<uint64_t,5>& generations,uint64_t nowMs,
+        PuppetPoseBatch& out)noexcept{
+        if(!own()||poisoned_||!fixed_||!loaded||!committed||
+           scene!=scene_||story!=story_||self!=self_||mask!=mask_||
+           !accepted_.sourceTick||!accepted_.receiptMs||!nowMs||
+           nowMs<lastDisplayCheck_||nowMs<accepted_.receiptMs)return false;
+        lastDisplayCheck_=nowMs;
+        // Revalidate the actual pinned appearance even when no new human
+        // frame arrives. An observed reclaim must not silently revive.
+        const auto& donor=slots[donor_];
+        if(donor.model!=model_||!donor.rig||!donor.partA||!donor.partB)
+            return poison();
+        for(uint8_t id=1;id<=4;++id){
+            if(id==self_||!(mask_&(1u<<(id-1))))continue;
+            const auto& blank=slots[fixedSlots_[id]];
+            if(generations[id]!=fixedGenerations_[id]||
+               blank.model||blank.controller||!blank.rig||!blank.partA||!blank.partB)
+                return poison();
+        }
+        if(nowMs-accepted_.receiptMs>350)return false;
+        out=accepted_;return true;
     }
     bool Reset()noexcept{
         if(active_&&!own())return false;

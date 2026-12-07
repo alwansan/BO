@@ -169,7 +169,94 @@ static void OrdinaryPuppetDisplaySampling(){
     }
     std::cout<<"ORIGINAL_PUPPET_DISPLAY_SAMPLE_PASS accepted endpoints, independent cosmetic movement, shortest yaw wrap, unchanged identities and flags, bounded age and no cross-stage interpolation; staged only\n";
 }
+// Rendering cadence is independent from the arrival cadence. Read
+// accepted poses repeatedly while each original assignment is still valid.
+static void OrdinaryPinnedPoseDisplayReads(){
+    for(uint8_t count=2;count<=4;++count){
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        for(uint8_t self=1;self<=count;++self){
+            std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> pool{};
+            pool[6]={0xA155,0x9999,0x1000,0x2000,0x3000};
+            for(uint8_t i=0;i<3;++i)
+                pool[31-i]={0,0,uint32_t(101+i),uint32_t(201+i),uint32_t(301+i)};
+            const std::array<uint64_t,5> generations{{0,11,22,33,44}};
+            OriginalBotPuppetPlanner planner;
+            OriginalBotLookPlan plan{};
+            OriginalPuppetCanonicalPoseGate gate;
+            uint32_t scene=81+count;
+            uint64_t story=901,now=1000;
+            assert(planner.Bind(scene,self,mask,true,true)&&planner.Plan(pool,generations,plan));
+            assert(gate.Arm(scene,story,self,mask,true,true));
+            CanonicalHumanFrame frame{};
+            frame.sceneEpoch=scene;frame.self=self;frame.rosterMask=mask;
+            auto advance=[&](uint32_t tick,uint64_t receipt){
+                frame.tick=tick;frame.receiptMs=receipt;
+                for(uint8_t id=1;id<=count;++id)
+                    frame.humans[id]={id,int32_t(100*id+tick),
+                        -int32_t(200*id+tick),int32_t(300*id),
+                        int32_t(1000*id),int32_t((tick+id)%4)};
+            };
+            PuppetPoseBatch accepted{},shown{};
+            auto read=[&]{
+                return gate.ReadPinnedPose(scene,story,self,mask,true,true,
+                    pool,generations,now,shown);
+            };
+            assert(!read());
+            advance(1,1000);now=1005;
+            assert(gate.Accept(plan,pool,generations,frame,now,accepted));
+            auto check=[&](uint32_t tick,uint64_t receipt){
+                assert(shown.sourceTick==tick&&shown.receiptMs==receipt&&
+                    shown.sceneEpoch==scene&&shown.story==story&&
+                    shown.self==self&&shown.rosterMask==mask&&shown.count==count-1&&
+                    !shown.originalDrawCalled&&!shown.originalEngineMemoryWritten);
+                uint8_t at=0;
+                for(uint8_t id=1;id<=count;++id){
+                    if(id==self)continue;
+                    const auto& v=shown.humans[at];
+                    const auto& pin=plan.remotes[at++];
+                    assert(v.id==id&&v.humanGeneration==generations[id]&&
+                        v.blankSlot==pin.emptyOriginalCharacterSlot&&v.lookSlot==pin.sourceBotSlot&&
+                        v.xCm==int32_t(100*id+tick)&&v.yCm==-int32_t(200*id+tick));
+                }
+            };
+            for(now=1010;now<=1060;now+=10){
+                if(now==1030)pool[2]={0xB166,0x8888,0x1100,0x2100,0x3100};
+                assert(read());check(1,1000);
+            }
+            // A new accepted endpoint replaces the prior one; reads
+            // neither increment its tick nor extend its receive clock.
+            now=1075;advance(2,1070);
+            assert(gate.AcceptContinuing(pool,generations,frame,now,accepted));
+            for(now=1080;now<=1130;now+=10){assert(read());check(2,1070);}
+            now=1420;assert(read());check(2,1070);
+            const auto retained=shown;
+            ++now;assert(!read()&&!gate.Invalidated());
+            now=1420;assert(!read()); // rollback cannot revive a read
+            assert(shown.sourceTick==retained.sourceTick&&shown.receiptMs==retained.receiptMs);
+            now=1430;advance(3,1425);
+            assert(gate.AcceptContinuing(pool,generations,frame,now,accepted));
+            assert(read());check(3,1425);
+            // An ordinary original NPC takes a pinned slot between host
+            // packets. Detect it before another detached display read.
+            const auto pinned=plan.remotes[0].emptyOriginalCharacterSlot;
+            pool[pinned].controller=777;now+=10;
+            assert(!read()&&gate.Invalidated());
+            pool[pinned].controller=0;now+=10;
+            assert(!read());
+            // Explicit new story scope can initialize a new appearance.
+            ++scene;++story;frame.sceneEpoch=scene;
+            assert(gate.Reset()&&gate.Arm(scene,story,self,mask,true,true));
+            assert(planner.Bind(scene,self,mask,true,true)&&planner.Plan(pool,generations,plan));
+            assert(!read());
+            now+=20;advance(1,now);
+            assert(gate.Accept(plan,pool,generations,frame,now,accepted));
+            assert(read());check(1,now);
+        }
+    }
+    std::cout<<"ORIGINAL_PINNED_POSE_DISPLAY_READ_PASS independent display cadence, unchanged accepted receipt and tick, expiry without revival, current pool reclaim and new stage; staged only\n";
+}
 int main(){
+    OrdinaryPinnedPoseDisplayReads();
     OrdinaryPuppetDisplaySampling();
     OrdinaryPinnedPoseContinuation();
     std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> slots{};

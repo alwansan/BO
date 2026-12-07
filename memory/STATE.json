@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryPinnedPoseDisplayReads": {
+    "date": "2026-12-08",
+    "base": "34af71cfdda13053b13a8909cd0eac1ab69557ae",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47924782616,
+      "storyJob": 146997059391,
+      "udp": 47924782448,
+      "marker": "ORIGINAL_GUEST_OBJECTIVE_DISPLAY_CONSUMER_PASS",
+      "disposition": "Existing cloud logs verified; no manual rerun."
+    },
+    "change": "Add owner-thread ReadPinnedPose to existing isolated puppet gate. Cache only successful accepted values; recheck independently supplied current story/scene/participants, original pool donor and every pinned slot/generation before each detached read. Preserve exact source receipt and tick, 350ms bound; observed reclaim poisons gate as existing acceptance does, display-clock rollback rejected. No new acceptance, real draw or actor authority.",
+    "test": "ORIGINAL_PINNED_POSE_DISPLAY_READ_PASS expected: 2–4 participants each perspective, repeated display reads between distinct accepted world frames, unrelated pool changes, 350ms boundary, expiry and clock rollback, fresh new tick recovery, pinned slot reclaimed between samples then explicit new stage. No local execution; CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "No rerun of contradictory roster network case; no guard weakening. Independent ordinary valid-input development."
+    },
+    "next": "Verify CI and literal marker without manually repeating settled tests. Continue independent ordinary gameplay work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryGuestObjectiveDisplayConsumer": {
     "date": "2026-12-08",
     "base": "8ba8eefc8a0b3c04a90deccca1c855d5d8fee2e8",
