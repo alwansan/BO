@@ -99,6 +99,103 @@ public final class RoomWorldSnapshotTlsTest {
         }
         System.out.println("HOST_PEER_LOCAL_WORLD_QUEUE_EXPIRY_TLS_PASS fast guest receives, delayed guest drops expired publication, fresh tick reaches both; synthetic only");
     }
+    private static boolean guestReaderBlocked(Thread reader,Object monitor){
+        java.lang.management.ThreadInfo info=java.lang.management.ManagementFactory
+            .getThreadMXBean().getThreadInfo(reader.getId());
+        return info!=null&&info.getThreadState()==Thread.State.BLOCKED&&
+            info.getLockOwnerId()==Thread.currentThread().getId()&&info.getLockInfo()!=null&&
+            info.getLockInfo().getIdentityHashCode()==System.identityHashCode(monitor);
+    }
+    // A pinned TLS host fixture sends only the selected frames, so a guest
+    // reader blocked on lifecycle cannot instead be processing a periodic
+    // roster broadcast. The guest is the actual production Client.
+    private static void guestReceiveBeforeLifecycle(SSLContext server,SSLContext client,
+                                                    InetAddress loop)throws Exception{
+        try(javax.net.ssl.SSLServerSocket listener=(javax.net.ssl.SSLServerSocket)
+                server.getServerSocketFactory().createServerSocket(0,1,loop)){
+            listener.setSoTimeout(5000);
+            java.util.concurrent.FutureTask<RoomTls.Client> connecting=
+                new java.util.concurrent.FutureTask<>(()->RoomTls.Client.connect(
+                    client,loop,listener.getLocalPort(),"Guest"));
+            Thread connector=new Thread(connecting,"guest-receipt-fixture");
+            connector.setDaemon(true);connector.start();
+            try(javax.net.ssl.SSLSocket socket=(javax.net.ssl.SSLSocket)listener.accept()){
+                socket.setSoTimeout(5000);socket.setTcpNoDelay(true);socket.startHandshake();
+                java.io.DataInputStream in=new java.io.DataInputStream(socket.getInputStream());
+                java.io.DataOutputStream out=new java.io.DataOutputStream(socket.getOutputStream());
+                RoomWire.Join join=RoomWire.parseJoin(RoomWire.decode(RoomWire.read(in)));
+                byte[] session=new byte[16];session[0]=7;
+                List<RoomWire.Player> players=Arrays.asList(
+                    new RoomWire.Player(1,"Host"),new RoomWire.Player(2,join.name));
+                RoomWire.write(out,RoomWire.state(RoomWire.ACCEPT,session,join.nonce,
+                    2,1,"Receipt fixture",players));
+                try(RoomTls.Client guest=connecting.get(5,TimeUnit.SECONDS)){
+                    RoomStoryWire.Ticket ticket=new RoomStoryWire.Ticket(session,1,1,0,1,81,3);
+                    RoomWire.write(out,RoomStoryWire.encode(RoomWire.STORY_PREPARE,ticket));
+                    until(()->ticket.same(guest.storyTicket()));
+                    ok(guest.acknowledgeSceneLoaded(0,1,81));
+                    for(;;){
+                        RoomWire.Packet packet=RoomWire.decode(RoomWire.read(in));
+                        if(packet.type==RoomWire.STORY_READY){
+                            ok(ticket.same(RoomStoryWire.parse(packet)));break;
+                        }
+                        ok(packet.type==RoomWire.PING);
+                        RoomWire.write(out,RoomWire.pulse(RoomWire.PONG,RoomWire.parsePulse(packet)));
+                    }
+                    RoomWire.write(out,RoomStoryWire.encode(RoomWire.STORY_COMMIT,ticket));
+                    until(guest::storyCommitted);
+                    java.lang.reflect.Field lifecycle=RoomTls.Client.class.getDeclaredField("lifecycle");
+                    java.lang.reflect.Field readerField=RoomTls.Client.class.getDeclaredField("reader");
+                    java.lang.reflect.Field worldTick=RoomTls.Client.class.getDeclaredField("lastWorldSnapshotTick");
+                    java.lang.reflect.Field npcTick=RoomTls.Client.class.getDeclaredField("lastNpcTick");
+                    lifecycle.setAccessible(true);readerField.setAccessible(true);
+                    worldTick.setAccessible(true);npcTick.setAccessible(true);
+                    Object monitor=lifecycle.get(guest);
+                    Thread reader=(Thread)readerField.get(guest);
+                    List<RoomWorldSnapshotWire.Avatar> avatars=Arrays.asList(A(1,100),A(2,200));
+                    synchronized(monitor){
+                        RoomWire.write(out,RoomWorldSnapshotWire.encode(
+                            RoomWorldSnapshotWire.create(ticket,1,avatars)));
+                        until(()->guestReaderBlocked(reader,monitor));
+                        Thread.sleep(400);
+                    }
+                    until(()->{synchronized(monitor){
+                        if(worldTick.getInt(guest)!=1)return false;
+                        ok(guest.worldReceived(ticket)==null);return true;
+                    }});
+                    List<RoomNpcWorldWire.Npc> pair=new ArrayList<>();
+                    for(int i=0;i<=RoomNpcWorldWire.PER_CHUNK;i++)
+                        pair.add(new RoomNpcWorldWire.Npc(i,i,0,-i,7000-i,0));
+                    List<RoomNpcWorldWire.Chunk> chunks=RoomNpcWorldWire.split(ticket,1,pair);
+                    ok(chunks.size()==2);
+                    synchronized(monitor){
+                        RoomWire.write(out,RoomNpcWorldWire.encode(chunks.get(0)));
+                        until(()->guestReaderBlocked(reader,monitor));
+                        Thread.sleep(400);
+                    }
+                    RoomWire.write(out,RoomNpcWorldWire.encode(chunks.get(1)));
+                    until(()->{synchronized(monitor){
+                        if(npcTick.getInt(guest)!=1)return false;
+                        ok(guest.npcReceived(ticket)==null);return true;
+                    }});
+                    // A fresh tick on each lane still reaches the same
+                    // committed client. No expiry-triggered reconnection.
+                    RoomWire.write(out,RoomWorldSnapshotWire.encode(
+                        RoomWorldSnapshotWire.create(ticket,2,avatars)));
+                    RoomWire.write(out,RoomNpcWorldWire.encode(
+                        RoomNpcWorldWire.split(ticket,2,Collections.emptyList()).get(0)));
+                    until(()->{
+                        RoomTls.Client.WorldReceived humans=guest.worldReceived(ticket);
+                        RoomTls.Client.NpcReceived npcs=guest.npcReceived(ticket);
+                        return humans!=null&&humans.world.tick==2&&npcs!=null&&
+                            npcs.world.tick==2&&npcs.world.npcs.isEmpty();
+                    });
+                    ok(guest.isRunning()&&guest.storyCommitted()&&ticket.same(guest.storyTicket()));
+                }
+            }
+        }
+        System.out.println("GUEST_CANONICAL_RECEIPT_BEFORE_LIFECYCLE_TLS_PASS expired human frame and first NPC part not renewed by lifecycle wait; fresh tick on same COMMIT; synthetic host fixture only");
+    }
     public static void main(String[]args)throws Exception{
         ok(RoomTls.Client.worldRemainingMs(1000,1000)==350);
         ok(RoomTls.Client.worldRemainingMs(1000,1345)==5);
@@ -111,6 +208,7 @@ public final class RoomWorldSnapshotTlsTest {
         SSLContext serverContext=TlsRoomTest.host(identity);
         SSLContext clientContext=RoomTls.pinnedContext(TlsRoomTest.fingerprint(identity));
         InetAddress loop=InetAddress.getByName("127.0.0.1");
+        guestReceiveBeforeLifecycle(serverContext,clientContext,loop);
         checkPeerLocalWorldExpiry(serverContext,clientContext,loop);
         try(RoomTls.Server host=RoomTls.Server.start(serverContext,loop,0,"Host","Campaign");
             RoomTls.Client two=RoomTls.Client.connect(clientContext,loop,host.port(),"Two");

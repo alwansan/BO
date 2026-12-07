@@ -925,7 +925,18 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('currentCanonicalTicketLocked(expected)&&npcWorld!=null&&\n                    npcWorld.matches(expected)&&remaining>=0?\n                    new NpcReceived(npcWorld,remaining,lastNpcAt):null;',tls)
             npc_reader=tls.split('if(packet.type==RoomWire.NPC_WORLD){',1)[1].split('if(packet.type!=RoomWire.ROSTER)',1)[0]
             self.assertIn('synchronized(lifecycle){',npc_reader)
-            self.assertLess(npc_reader.index('if(part.tick<=lastNpcTick)continue;'),npc_reader.index('npcAssembly.accept(part,now())'))
+            self.assertLess(npc_reader.index('if(part.tick<=lastNpcTick)continue;'),npc_reader.index('npcAssembly.accept(part,receivedAtMs)'))
+            self.assertNotIn('npcAssembly.accept(part,now())',npc_reader)
+            guest_reader=tls.split('private void receive(){',1)[1].split('public void close(){',1)[0]
+            self.assertLess(guest_reader.index('byte[] frame=RoomWire.read(in);'),
+                            guest_reader.index('final long receivedAtMs=now();'))
+            self.assertLess(guest_reader.index('final long receivedAtMs=now();'),
+                            guest_reader.index('RoomWire.Packet packet=RoomWire.decode(frame);'))
+            self.assertLess(guest_reader.index('final long receivedAtMs=now();'),
+                            guest_reader.index('synchronized(lifecycle){'))
+            human_reader=guest_reader.split('if(packet.type==RoomWire.WORLD_SNAPSHOT){',1)[1].split('if(packet.type==RoomWire.OBJECT_EVENT){',1)[0]
+            self.assertIn('lastWorldSnapshotAt=receivedAtMs;',human_reader)
+            self.assertNotIn('lastWorldSnapshotAt=now()',human_reader)
             self.assertIn('lastNpcAt=completed.firstReceivedAtMs;',npc_reader)
             self.assertIn('if(pending!=null&&part.tick<=pending.tick)return null;',tls)
             self.assertEqual(tls.count('npcWorld=null;npcAssembly.clear();lastNpcTick=0;lastNpcAt=0;'),4)

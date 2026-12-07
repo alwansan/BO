@@ -1,4 +1,25 @@
 {
+  "work69ChatGuestCanonicalReceiptClock": {
+    "date": "2026-12-07",
+    "base": "950c430fbb31238dfb98b14da28f6542fd8352ef",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "udp": 47884847882,
+      "tls": 47884848008,
+      "tlsJob": 146859031013,
+      "androidSource": 47884847888,
+      "androidTls": 47884847884,
+      "preflight": 47884847914,
+      "markers": [
+        "GUEST_ROSTER_ATOMIC_STORY_RETIREMENT_TLS_PASS"
+      ]
+    },
+    "change": "Guest TLS reader captures monotonic ms immediately after complete frame read, before decode and lifecycle acquisition. Human world timestamp and NPC first-chunk assembly use captured receipt, not post-lock time; 350ms budgets unchanged. Objective complete-assembly policy, wire, host source budget, exact ticket and sequence guards unchanged. Does not measure network latency or change native writes.",
+    "test": "GUEST_CANONICAL_RECEIPT_BEFORE_LIFECYCLE_TLS_PASS expected: actual pinned Client with isolated raw TLS host fixture, ThreadMXBean verifies actual reader blocked on exact lifecycle monitor for 400ms per human frame and NPC first part; completion watermark proves received, stale values unavailable and fresh tick 2 accepted on same COMMIT. No production host behavior or gameplay claim. CI pending; not locally run.",
+    "next": "Verify new CI and literal marker then independent functional gap. No private path/assets/keys/lab; no two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatAtomicGuestRosterRetirement": {
     "date": "2026-12-07",
     "base": "3339e90ad0220566f2613e7897e78a83b6914e49",

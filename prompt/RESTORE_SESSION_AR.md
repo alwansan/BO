@@ -1,3 +1,13 @@
+## Chat Work69 — حفظ زمن استقبال عالم المضيف قبل قفل الضيف، 2026-12-07
+
+على `950c430fbb31238dfb98b14da28f6542fd8352ef` CI 5/5: UDP47884847882 وTLS47884848008/job146859031013 وAndroid source47884847888 وAndroid TLS47884847884 وpreflight47884847914. السجل أكد GUEST_ROSTER_ATOMIC_STORY_RETIREMENT_TLS_PASS؛ لا إعادة يدوية.
+
+فجوة اتجاه المضيف إلى الضيف: Client.receive كان يمنح HUMAN world وNPC وقتاً جديداً بعد انتظار lifecycle. الآن يحفظ now() فور اكتمال قراءة إطار TLS قبل decode والقفل؛ يستخدمه lastWorldSnapshotAt وNpcAssembly.accept، فيبقى وقت الجزء الأول في NPC متعدد الأجزاء دون تمديد. حد 350ms كما هو. سياسة الأهداف (اكتمال التجميع)، wire والتذكرة والتسلسل وحدود مصدر المضيف لم تتغير. لا قياس زمن الشبكة أو تغيير كتابة محرك اللعبة.
+
+GUEST_CANONICAL_RECEIPT_BEFORE_LIFECYCLE_TLS_PASS متوقعة: Client فعلي وTLS مثبت مع مضيف اصطناعي معزول بلا ROSTER دوري، ThreadMXBean يثبت انتظار reader نفسه على lifecycle مدة 400ms لكل لقطة بشرية ولأول جزء NPC. watermark يثبت وصول العينات القديمة، تُرفض عند القراءة ويُقبل tick 2 جديد للقناتين في COMMIT نفسه. لا ادعاء سلوك المضيف الفعلي أو gameplay؛ لم يُشغّل محلياً وCI ينتظر. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — نشر العضوية وإبطال المهمة عند الضيف ذرياً، 2026-12-07
 
 على `3339e90ad0220566f2613e7897e78a83b6914e49` CI 5/5: UDP47882927670 وTLS47882927721/job146852206923 وAndroid source47882927510 وAndroid TLS47882927500 وpreflight47882927451. السجل أكد HOST_GUEST_RECEIPT_BEFORE_MONITOR_TLS_PASS؛ لا إعادة يدوية.

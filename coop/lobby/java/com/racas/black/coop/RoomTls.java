@@ -1725,7 +1725,11 @@ public final class RoomTls {
             try{
                 long pong=0;
                 while(!closed.get()){
-                    RoomWire.Packet packet=RoomWire.decode(RoomWire.read(in));
+                    byte[] frame=RoomWire.read(in);
+                    // The host world/NPC receive budget begins at completed
+                    // frame read, not after waiting for the game lifecycle.
+                    final long receivedAtMs=now();
+                    RoomWire.Packet packet=RoomWire.decode(frame);
                     if(packet.type==RoomWire.PONG){long value=RoomWire.parsePulse(packet);if(value<=pong||value>sequence)throw new IOException("Invalid heartbeat");pong=value;lastPong=now();continue;}
                     if(packet.type==RoomWire.STORY_PREPARE){
                         RoomStoryWire.Ticket incoming=RoomStoryWire.parse(packet);
@@ -1846,7 +1850,7 @@ public final class RoomTls {
                             if(seen!=story.participants)
                                 throw new IOException("Incomplete snapshot roster");
                             lastWorldSnapshotTick=sample.tick;
-                            worldSnapshot=sample;lastWorldSnapshotAt=now();
+                            worldSnapshot=sample;lastWorldSnapshotAt=receivedAtMs;
                         }
                         continue;
                     }
@@ -1886,7 +1890,7 @@ public final class RoomTls {
                                !part.matches(story))
                                 throw new IOException("Untrusted original host NPC source");
                             if(part.tick<=lastNpcTick)continue;
-                            NpcCompletion completed=npcAssembly.accept(part,now());
+                            NpcCompletion completed=npcAssembly.accept(part,receivedAtMs);
                             if(completed!=null){
                                 npcWorld=completed.world;lastNpcTick=completed.world.tick;
                                 lastNpcAt=completed.firstReceivedAtMs;
