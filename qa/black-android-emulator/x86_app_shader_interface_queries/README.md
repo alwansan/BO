@@ -1,0 +1,7 @@
+# Batch 108 — one linked ES3 program, three interface query controls
+
+Only the independent lab branch. Synthetic native x86_64 app; no game, private assets, co-op, physical GPU, native ARM64 or two-phone acceptance. Same hosted SDK/API35 x86_64/KVM/SwiftShader admission as Batch107.
+
+The actual vertex shader consumes layout(location=1) position from a VBO; the fragment shader consumes uniform tint and explicitly writes firstColor at 0. Query each active and absent name once, before either draw, using the same context and program. Preserve bounded results for all six queries even when the controls fail. Require all GL query errors absent, uniform active nonnegative and absent -1, attribute active 1 and absent -1; fragment match (0,-1) is reported separately, not a behavior gate. Unexpected negative values below -1 are rejected. Draw twice after setting and verifying distinct RGBA uniform values, read both attachments after each draw, verify disabled attachment sentinel twice. Strict 1024 byte comparisons, 512 sentinel bytes, 8 retired GL names, 51 fixed fields, 28 phases/32 checkpoints and 59 check sites. No raw GL names, locations beyond categories, pixel data or process identifiers in archive.
+
+Run the distinct branch-scoped workflow or its --self-test. Prior Batch107 remains closed. A control failure is not a fragment query mismatch; no generalized driver or translator causation follows.
