@@ -1,4 +1,29 @@
 {
+  "work69ChatOrdinaryTeamObjectiveProgressView": {
+    "date": "2026-12-07",
+    "base": "e5c9d375971394de5e789d943155758e0761d58d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "udp": 47894533581,
+      "story": 47894533408,
+      "storyJob": 146893415136,
+      "markers": [
+        "ORIGINAL_TEAM_STAGE_CONTINUATION_PASS"
+      ]
+    },
+    "change": "Add staged read-only GuestTeamProgressView composition in coop/story/guest_team_progress_view.hpp. Independently selected full objective scope and local descriptor IDs must match current signed native launch fields, with full session comparison in existing objective prepare. Existing human/NPC barrier and exact accepted pair checked before and after detached preparation with live caller clock. No objective receive-age or sequence claim from detached records; caller independently selects current objective snapshot. No native write, actual HUD, engine integration, transport or guard change.",
+    "test": "ORIGINAL_TEAM_OBJECTIVE_PROGRESS_VIEW_PASS expected for 2–4 humans, six ordinary host progress rounds, independent human/NPC ticks and cadence, final empty complete NPC snapshot, equal objective counters/state at each guest, separate owned values, no preview before existing three-frame coherence. No local run; new CI pending.",
+    "previousOpenFailure": {
+      "head": "ba3c9cf932d145445626b212a619ac25e372f60a",
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Ali directs no rerun of contradictory roster network case, no guard weakening; choose independent valid-input ordinary work."
+    },
+    "next": "Verify story/UDP CI and literal marker. Continue independent ordinary gameplay work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryTeamStageContinuation": {
     "date": "2026-12-07",
     "base": "a420da4fb46a404097273be675935fa16ef56dc3",

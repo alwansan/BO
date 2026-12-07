@@ -1,4 +1,5 @@
 #include "mission_barrier.hpp"
+#include "guest_team_progress_view.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -107,8 +108,95 @@ static void OrdinaryTeamContinuation(){
     }
     std::cout<<"ORIGINAL_TEAM_STAGE_CONTINUATION_PASS two to four players, successive stages and mission, fresh READY/COMMIT, native world/input resume at tick one; synthetic only\n";
 }
+// Normal host progress, independent avatar/NPC ticks, exact detached
+// objective values for each guest. This is not original engine execution.
+static void OrdinaryTeamProgress(){
+    using namespace blackcoop;
+    constexpr OriginalObjectiveDescriptorId first{1,2,3,4,5,6,7,8};
+    constexpr OriginalObjectiveDescriptorId second{8,7,6,5,4,3,2,1};
+    constexpr std::array<OriginalObjectiveDescriptorId,2> descriptors{first,second};
+    for(uint8_t count=2;count<=4;++count){
+        OriginalObjectiveStoryScope scope{};
+        scope.session[0]=15;scope.session[15]=81;scope.token=71;
+        scope.rosterRevision=12;scope.mission=0;scope.stage=1;
+        scope.sceneEpoch=301;scope.participants=(1u<<count)-1;
+        std::array<OriginalGuestHostWorldInbox,3> worlds{};
+        std::array<OriginalGuestHostNpcInbox,3> npcs{};
+        std::array<OriginalGuestCanonicalSourceBarrier,3> barriers{};
+        std::array<GuestTeamProgressView,3> views{};
+        std::array<OriginalGuestLaunchMatchKey,3> keys{};
+        for(uint8_t i=0;i<count-1;++i){
+            auto& key=keys[i];
+            key.originalEpisode=90+i;key.sceneEpoch=301;key.rosterRevision=12;
+            key.tokenLo=71;key.level=0;key.stage=1;
+            key.selfSlot=i+2;key.participants=uint8_t(scope.participants);
+        }
+        for(uint32_t round=1;round<=6;++round){
+            const uint64_t now=1000+round*40;
+            const std::array<OriginalObjectiveValue,2> values{{
+                {first,round,1u},{second,round+10u,round==6?2u:1u}
+            }};
+            OriginalObjectiveStorySnapshot snapshot{};
+            assert(CaptureOriginalObjectiveStorySnapshot(scope,values,snapshot));
+            for(uint8_t i=0;i<count-1;++i){
+                auto& key=keys[i];
+                const uint64_t scene=0x100000u+uint64_t(i)*0x10000u;
+                std::array<int32_t,28> humans{};
+                humans[0]=301;humans[1]=int32_t(round);
+                humans[2]=key.selfSlot;humans[3]=count;
+                size_t at=4;
+                for(uint8_t id=1;id<=count;++id){
+                    const int32_t row[]={id,int32_t(100*id+round*id),
+                        int32_t(20*id),-int32_t(30*id),int32_t(1000*id),0};
+                    for(int32_t value:row)humans[at++]=value;
+                }
+                assert(worlds[i].IngestScoped(key,humans.data(),at,now));
+                // NPC lane publishes at its own cadence; the final complete
+                // empty snapshot removes every earlier NPC value.
+                if(round%2==1||round==6){
+                    const int32_t enemies[]={301,int32_t(20+round),
+                        round==6?0:1,0,int32_t(120+round),200,300,
+                        int32_t(1000-100*round),0};
+                    assert(npcs[i].IngestScoped(key,enemies,round==6?3u:9u,now));
+                }
+                const bool coherent=barriers[i].Observe(key,scene,worlds[i],npcs[i],now);
+                assert(coherent==(round>=3));
+                const auto prior=views[i];
+                unsigned clockReads=0;
+                const auto clock=[&]{++clockReads;return now;};
+                const bool prepared=PrepareGuestTeamProgressView(snapshot,scope,descriptors,
+                    key,scene,barriers[i],worlds[i],npcs[i],clock,views[i]);
+                assert(prepared==coherent);
+                if(!prepared){
+                    assert(views[i].objectives==prior.objectives&&
+                           views[i].humanTick==prior.humanTick);
+                    continue;
+                }
+                const auto& view=views[i];
+                assert(clockReads==2&&view.objectives.scope==scope&&
+                    view.objectives.values.size()==2&&
+                    view.objectives.values[0]==values[0]&&
+                    view.objectives.values[1]==values[1]&&
+                    SameOriginalGuestCanonicalScope(view.launch,key)&&
+                    view.humanTick==round&&view.npcTick==npcs[i].Tick());
+                OriginalNpcValue enemy{};
+                assert(npcs[i].Read(0,now,enemy)==(round!=6));
+                if(round>3)assert(prior.objectives.values[0].counter==round-1);
+            }
+            if(round>=3){
+                for(uint8_t i=1;i<count-1;++i)
+                    assert(views[i].objectives==views[0].objectives);
+                // Independently owned detached records, not aliases of host bytes.
+                snapshot.records.clear();
+                assert(views[0].objectives.values[0]==values[0]);
+            }
+        }
+    }
+    std::cout<<"ORIGINAL_TEAM_OBJECTIVE_PROGRESS_VIEW_PASS coherent human and independent NPC lanes, empty final NPC frame, identical detached progress for all guests; staged values only\n";
+}
 int main(){
     OrdinaryTeamContinuation();
+    OrdinaryTeamProgress();
     HostMissionBarrier host;GuestMissionBarrier guest,third;
     const MissionTicket a{31,751,7,1,900,0b0111};
     MissionTicket commit{};
