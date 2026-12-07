@@ -1145,7 +1145,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             objective_cadence=(root/'src/coop/room_original_objective_source.hpp').read_text(encoding='utf-8')
             self.assertIn('static thread_local OriginalHostObjectivePublishCadence cadence;',objective_cadence)
             self.assertIn('elapsed<1000u&&(!refreshAt_||elapsed<250u)',objective_cadence)
-            self.assertEqual(objective_cadence.count('NoteRefresh(episode,world,level,stage,now);'),2)
+            refresh_call='NoteRefresh(episode,world,level,stage,now);'
+            self.assertEqual(objective_cadence.count(refresh_call),3)
+            for entry in ('NoteCheckpointAdvance','NoteNpcDefeat','NotePropDepletion'):
+                hint=objective_cadence.split('void '+entry+'(',1)[1].split('\n    }',1)[0]
+                self.assertEqual(hint.count(refresh_call),1,entry)
+                if entry=='NotePropDepletion':
+                    self.assertLess(hint.index('if(signedEpoch<=0||static_cast<uint32_t>(signedEpoch)!=epoch_)return;'),
+                                    hint.index(refresh_call))
             checkpoint_witness=(root/'src/coop/room_original_post_frame_witness.hpp').read_text(encoding='utf-8')
             checkpoint_after=checkpoint_witness.split('inline void ObserveOriginalCheckpointAfter(',1)[1].split('// The existing natural soldier receiver',1)[0]
             self.assertLess(checkpoint_after.index('!IsOriginalCheckpointAdvance(prior.before,after))return;'),
