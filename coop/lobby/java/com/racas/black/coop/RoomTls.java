@@ -1031,10 +1031,10 @@ public final class RoomTls {
             ticker.shutdownNow();workers.shutdownNow();acceptor.interrupt();
         }
     }
-    // A local publication carries its own enqueue timestamp with its bytes.
-    // Never let selection, replacement, or waiting for the socket output
-    // monitor renew its age. These are sender-queue limits, not a remote
-    // source clock or a new wire field.
+    // A local publication carries its own immutable timestamp with its bytes.
+    // For scoped original eye/feet it starts at the Java source callback;
+    // generic fixtures and input retain the enqueue clock. Selection or
+    // waiting for output cannot renew it. Not a remote clock or wire field.
     static final class QueuedGuestMotion {
         final byte[] frame;
         private final long queuedAtNs,ttlNs;
@@ -1502,6 +1502,16 @@ public final class RoomTls {
         }
         boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,
                 int sequence,int x,int y,int z,int bx,int by,int bz,int yaw)throws IOException{
+            return offerOriginalCameraEye(expected,sequence,x,y,z,bx,by,bz,yaw,null);
+        }
+        // The original RoomSession callback supplies its captured local stamp.
+        // The generic fixture overload retains enqueue-clock semantics.
+        boolean offerScopedOriginalCameraEye(RoomStoryWire.Ticket expected,
+                int sequence,int x,int y,int z,int bx,int by,int bz,int yaw,long sourceAtNs)throws IOException{
+            return expected!=null&&offerOriginalCameraEye(expected,sequence,x,y,z,bx,by,bz,yaw,sourceAtNs);
+        }
+        private boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,
+                int sequence,int x,int y,int z,int bx,int by,int bz,int yaw,Long sourceAtNs)throws IOException{
             synchronized(lifecycle){
                 RoomStoryWire.Ticket ticket=story;
                 RoomWire.State state=view;
@@ -1511,9 +1521,15 @@ public final class RoomTls {
                    !MessageDigest.isEqual(state.session,ticket.session())||
                    sequence<=lastQueuedEyeSequence)return false;
                 byte[] frame=RoomCameraEyeWire.encode(ticket,sequence,x,y,z,bx,by,bz,yaw);
+                final long checkedAt=System.nanoTime();
+                QueuedGuestMotion publication=new QueuedGuestMotion(frame,
+                    sourceAtNs==null?checkedAt:sourceAtNs,true);
+                // Rejection must not consume the client watermark or evict
+                // a valid pending camera. The writer uses this same stamp.
+                if(!publication.freshAt(checkedAt))return false;
                 lastQueuedEyeSequence=sequence;
                 cameraFrames.clear();
-                return cameraFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),true));
+                return cameraFrames.offer(publication);
             }
         }
         /** Only the RoomSession verified game-thread adapter should call. */

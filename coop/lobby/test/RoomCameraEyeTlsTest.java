@@ -58,8 +58,17 @@ public final class RoomCameraEyeTlsTest {
             ok(c.acknowledgeSceneLoaded(0,0,7));
             until(()->host.storyCommitted()&&a.storyCommitted()&&
                     b.storyCommitted()&&c.storyCommitted());
+            // Real sender admission: old/future source and missing scope
+            // cannot consume the same sequence needed by the valid sample.
+            ok(!a.offerScopedOriginalCameraEye(story,1,901,0,0,91,0,0,0,
+                System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(301)));
+            ok(!a.offerScopedOriginalCameraEye(story,1,902,0,0,92,0,0,0,
+                System.nanoTime()+TimeUnit.SECONDS.toNanos(5)));
+            ok(!a.offerScopedOriginalCameraEye(null,1,903,0,0,93,0,0,0,System.nanoTime()));
+            ok(host.latestVerifiedCameraEyes().isEmpty());
             final long beforeFirstOfferNs=System.nanoTime();
-            ok(a.offerOriginalCameraEye(1,111,112,113,11,12,13,4500));
+            ok(a.offerScopedOriginalCameraEye(story,1,111,112,113,11,12,13,4500,
+                beforeFirstOfferNs));
             ok(b.offerOriginalCameraEye(1,211,212,213,21,22,23,-9000));
             ok(c.offerOriginalCameraEye(1,311,312,313,31,32,33,18000));
             ok(!a.offerOriginalCameraEye(1,900,900,900,90,90,90,0));
@@ -80,6 +89,7 @@ public final class RoomCameraEyeTlsTest {
             ok(seen.get(ia).yawCentiDeg==4500&&seen.get(ib).yawCentiDeg==-9000&&
                seen.get(ic).yawCentiDeg==18000);
             for(RoomCameraEyeWire.Eye eye:seen.values())ok(eye.matches(story));
+            System.out.println("GUEST_ORIGINAL_EYE_SOURCE_QUEUE_CLOCK_PASS old/future/null scope rejected without consuming client sequence; fresh eye and feet reach host; synthetic only");
             List<RoomWorldSnapshotWire.Avatar> avatars=new ArrayList<>();
             avatars.add(avatar(1,0));
             int[] ids={ia,ib,ic};Arrays.sort(ids);

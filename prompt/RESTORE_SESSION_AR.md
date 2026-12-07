@@ -1,3 +1,13 @@
+## Chat Work69 — صلاحية حركة الضيف من دخول عينة العين والقدمين إلى Java، 2026-12-07
+
+على `7aaf6aeaab1806ad2138a2ce8a85fee38ac3fe19` CI 5/5: Android source47800200841 وUDP47800200595 وAndroid platform47800200593 وpreflight47800200645 وReal TLS47800200604/job146563965602 ناجحة. السجل أكد HOST_ORIGINAL_WORLD_SOURCE_QUEUE_CLOCK_PASS: رفض expired/future دون استهلاك server tick ووصول fresh إلى ثلاثة ضيوف اصطناعياً. لا إعادة يدوية.
+
+فجوة مستقلة في الاتجاه guest→host: RoomSession يلتقط lastEye.atNs عند دخول عينة اللاعب الأصلي إلى Java، بينما Client.offerOriginalCameraEye يبدأ300ms جديدة بعد انتظار lifecycle وترميز frame. نضيف offerScopedOriginalCameraEye بتذكرة exact غير فارغة وبنفس sourceAtNs الملتقط قبل فحص المصدر؛ فحص freshness بعد encode وقبل camera watermark/clear/offer. نفس publication يصل writer القائم دون تجديد؛ generic fixtures وhuman input لا يتغيران. لا تغيير wire أو300ms أو host receipt/READY/COMMIT أو actor/AI/save؛ local attempt sequence قد يتقدم عند رفض offer كما سابقاً. هذا عمر محلي منذ Java لا حد زمن الشبكة ولا إثبات صلاحية native قبل callback.
+
+fixture Real TLS يرفض old/future/null scope ثم يقبل نفس client sequence من المصدر الصالح ويثبت eye/body feet والهوية مع الضيوف الثلاثة؛ GUEST_ORIGINAL_EYE_SOURCE_QUEUE_CLOCK_PASS متوقعة. staging يثبت المصدر وترتيب الفحص قبل watermark/queue مع حراس output الموجودة. لم يشغل محلياً؛ لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة.
+
+---
+
 ## Chat Work69 — صلاحية لقطة البشر من وقت دخول عينة المضيف، 2026-12-07
 
 رأس التصحيح `0040996ced8e448a0131ff643437c043a8103cfa`: CI 3/3، preflight47798365345/job146557751598 أكد Ran 11 tests وORIGINAL_PAD_CAPTURE_ORDER_PASS وORIGINAL_PAD_AXIS_ROUNDTRIP_PASS وORIGINAL_GUEST_PAD_SIGNED_SCOPE_PASS؛ Android source47798365357 وUDP47798365160 ناجحة. فحص HOST_STAGED_CONTROL_PER_PEER_USE_CLOCK_PASS مثبت سابقاً في TLS47796903055/job146552823453. لا إعادة يدوية.

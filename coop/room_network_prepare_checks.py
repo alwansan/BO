@@ -770,9 +770,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('record("GUEST_INPUT_SUPERSEDED_AT_OUTPUT");',motion_worker)
             self.assertIn('record("GUEST_CAMERA_SUPERSEDED_AT_OUTPUT");',motion_worker)
             self.assertIn('record("GUEST_MOTION_REVOKED_AT_OUTPUT");',motion_worker)
-            self.assertIn('cameraFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),true))',tls)
             self.assertIn('inputFrames.offer(new QueuedGuestMotion(frame,System.nanoTime(),false))',tls)
-            camera_offer=tls.split('boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,',1)[1].split('/** Only the RoomSession',1)[0]
+            self.assertIn('return offerOriginalCameraEye(expected,sequence,x,y,z,bx,by,bz,yaw,null);',tls)
+            self.assertIn('return expected!=null&&offerOriginalCameraEye(expected,sequence,x,y,z,bx,by,bz,yaw,sourceAtNs);',tls)
+            camera_offer=tls.split('private boolean offerOriginalCameraEye(RoomStoryWire.Ticket expected,',1)[1].split('/** Only the RoomSession',1)[0]
+            self.assertIn('sourceAtNs==null?checkedAt:sourceAtNs,true',camera_offer)
+            self.assertLess(camera_offer.index('RoomCameraEyeWire.encode(ticket,'),camera_offer.index('final long checkedAt=System.nanoTime();'))
+            self.assertLess(camera_offer.index('if(!publication.freshAt(checkedAt))return false;'),camera_offer.index('lastQueuedEyeSequence=sequence;'))
+            self.assertLess(camera_offer.index('lastQueuedEyeSequence=sequence;'),camera_offer.index('cameraFrames.clear();'))
+            self.assertLess(camera_offer.index('cameraFrames.clear();'),camera_offer.index('cameraFrames.offer(publication)'))
             input_offer=tls.split('boolean offerHumanInput(RoomStoryWire.Ticket expected,',1)[1].split('boolean motionFrameCurrentForWrite(',1)[0]
             for motion_offer in (camera_offer,input_offer):
                 self.assertIn('synchronized(lifecycle){',motion_offer)
@@ -1049,8 +1055,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('coreEpisode,world,coreLevel,coreStage,static_cast<uint64_t>(SDL_GetTicks())',eye)
             session=(root/'app/src/main/java/com/racas/black/coop/RoomSession.java').read_text(encoding='utf-8')
             self.assertIn('episode!=originalRunningReadyEpisode',session)
-            self.assertIn('client.offerOriginalCameraEye(exact,',session)
-            self.assertIn('++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw)',session)
+            guest_eye=session.split('if(phase==Phase.JOINED&&client!=null&&localEyeTransportSeq<Integer.MAX_VALUE){',1)[1].split('}else if(phase==Phase.HOSTING',1)[0]
+            self.assertIn('client.offerScopedOriginalCameraEye(exact,',guest_eye)
+            self.assertIn('++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw,sourceAtNs)',guest_eye)
+            self.assertLess(guest_eye.index('final long sourceAtNs=lastEye.atNs;'),guest_eye.index('RoomStoryWire.Ticket exact=originalGuestSourceTicketLocked();'))
+            self.assertLess(guest_eye.index('RoomStoryWire.Ticket exact=originalGuestSourceTicketLocked();'),guest_eye.index('client.offerScopedOriginalCameraEye(exact,'))
+            self.assertNotIn('client.offerOriginalCameraEye(exact,',guest_eye)
             self.assertIn('host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs)',session)
             host_eye=session.split('else if(phase==Phase.HOSTING&&host!=null&&host.isRunning()&&',1)[1].split('}catch(IOException sourceOrTransportError)',1)[0]
             self.assertLess(host_eye.index('RoomStoryWire.Ticket exact=originalHostObjectTicketLocked(episode);'),

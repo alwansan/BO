@@ -526,9 +526,10 @@ public final class RoomSession implements AutoCloseable {
                 return true; // valid local diagnostic only
             try{
                 if(phase==Phase.JOINED&&client!=null&&localEyeTransportSeq<Integer.MAX_VALUE){
+                    final long sourceAtNs=lastEye.atNs;
                     RoomStoryWire.Ticket exact=originalGuestSourceTicketLocked();
-                    if(exact!=null)client.offerOriginalCameraEye(exact,
-                        ++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw);
+                    if(exact!=null)client.offerScopedOriginalCameraEye(exact,
+                        ++localEyeTransportSeq,x,y,z,bx,by,bz,sourceYaw,sourceAtNs);
                 }else if(phase==Phase.HOSTING&&host!=null&&host.isRunning()&&
                          host.storyCommitted()&&hostEyeWorldTick<Integer.MAX_VALUE){
                     // Use the same live original source gate as the other

@@ -1,4 +1,23 @@
 {
+  "work69ChatGuestEyeSourceQueueClock": {
+    "date": "2026-12-07",
+    "base": "7aaf6aeaab1806ad2138a2ce8a85fee38ac3fe19",
+    "validation": {
+      "success": 5,
+      "total": 5,
+      "androidSource": 47800200841,
+      "udp": 47800200595,
+      "androidPlatform": 47800200593,
+      "tls": 47800200604,
+      "tlsJob": 146563965602,
+      "preflight": 47800200645,
+      "marker": "HOST_ORIGINAL_WORLD_SOURCE_QUEUE_CLOCK_PASS"
+    },
+    "change": "Independent guest-to-host eye/body-feet sender: carry original Java callback lastEye.atNs through the scoped exact-ticket offer, reject expired/future source after encode before camera watermark or queue changes; preserve the same 300ms clock at output. Generic camera fixtures and human input keep enqueue semantics. No wire or limit change.",
+    "test": "GUEST_ORIGINAL_EYE_SOURCE_QUEUE_CLOCK_PASS expected; real TLS expired/future/null scope reject, fresh same client sequence and correct eye/body feet reach host; source preflight pins ordering. Not run locally.",
+    "next": "Verify automatic CI and marker, then independent ordinary gameplay gap. No private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatHostWorldSourceQueueClock": {
     "date": "2026-12-07",
     "base": "0040996ced8e448a0131ff643437c043a8103cfa",
