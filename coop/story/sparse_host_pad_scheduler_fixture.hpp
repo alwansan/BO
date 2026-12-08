@@ -4,6 +4,8 @@
 #pragma once
 #include "committed_host_pad_batch.hpp"
 #include "host_readback_perspectives.hpp"
+#include "committed_host_actor_frame.hpp"
+#include <bit>
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
 
@@ -16,7 +18,8 @@ class SparseHostPadSchedulerFixture final {
         uint8_t active=1;
         unsigned visits=0,frames=0;
         std::array<uint8_t,3> order{};
-        std::array<int32_t,5> x{},y{},z{},yaw{},updates{},connected{};
+        std::array<int32_t,5> x{},y{},z{},updates{},connected{};
+        std::array<float,5> forwardX{},forwardZ{};
         const PadBatch* batch=nullptr;
     } world_;
     struct IO {
@@ -89,6 +92,7 @@ public:
         PadBatch batch{};
         std::array<int32_t,5> x{},y{},updates{},connected{};
         HostReadbackPerspectives views{};
+        std::array<unsigned,4> actorEvidence{}; // rows, reads, actor checks, frame checks
     };
     void Initialize(const MissionTicket& ticket,uint8_t count){
         using namespace blackcoop;
@@ -100,9 +104,12 @@ public:
             0x300000,0x300030,0x400000,0x480000,0x490000,ticket.participants};
         assert(lanes_.Bind(scene));
         world_.x[1]=77;world_.y[1]=-88;
-        // Independent fixture pose coordinates and heading, not pad intent.
+        // Independent fixture pose coordinates and forward vectors,
+        // not pad intent. Java expects the corresponding 9/18/27/36 deg.
+        constexpr std::array<float,5> fx{0.f,.156434465f,.309016994f,.453990500f,.587785252f};
+        constexpr std::array<float,5> fz{0.f,.987688341f,.951056516f,.891006524f,.809016994f};
         for(uint8_t id=1;id<=count;++id){
-            world_.z[id]=100*id;world_.yaw[id]=900*id;
+            world_.z[id]=100*id;world_.forwardX[id]=fx[id];world_.forwardZ[id]=fz[id];
         }
         for(uint8_t id=2;id<=count;++id){
             const uint32_t start=0x100000u+uint32_t(id)*0x40000u;
@@ -152,23 +159,82 @@ public:
             !scheduler_.Quarantined());
         for(uint8_t id=2;id<=count_;++id)
             assert(world_.order[id-2]==id&&world_.updates[id]==int32_t(world_.frames));
-        // Read stored synthetic world rows AFTER all serial visits.
-        // Missing fresh control does not remove a participant. These are
-        // not original actor, combat or source-attestation values.
+        // Exercise the existing complete actor-frame reader AFTER all
+        // serial visits. Numeric actor keys refer only to these bounded
+        // synthetic fields; never dereference or map engine memory.
+        struct PoseMemory {
+            uint32_t actor=0;
+            std::array<float,5> fields{};
+            bool Contains(uint32_t address,uint32_t n)const noexcept{
+                return address>=actor&&uint64_t(address)+n<=uint64_t(actor)+0x900u;
+            }
+            bool Read32(uint32_t address,uint32_t& value)const noexcept{
+                if(!Contains(address,4u))return false;
+                switch(address-actor){
+                case 0:value=0x28CFE0u;return true;
+                case 0xC4:value=2u;return true;
+                case 0xA0:value=std::bit_cast<uint32_t>(fields[0]);return true;
+                case 0xA4:value=std::bit_cast<uint32_t>(fields[1]);return true;
+                case 0xA8:value=std::bit_cast<uint32_t>(fields[2]);return true;
+                case 0xF0:value=std::bit_cast<uint32_t>(fields[3]);return true;
+                case 0xF8:value=std::bit_cast<uint32_t>(fields[4]);return true;
+                default:return false;
+                }
+            }
+        };
         const uint64_t scene=901+uint64_t(count_);
         const std::array<uint64_t,5> generations{0,11,22,33,44};
-        std::array<HostWorldReadbackRow,4> rows{};
+        auto actorFor=[&](uint8_t id)noexcept{
+            return id==1?0x300030u:proofs_[id].resources.actor;
+        };
+        std::array<HostActorPoseBinding,4> bindings{};
+        std::array<PoseMemory,5> memories{};
         for(uint8_t id=1;id<=count_;++id){
-            rows[count_-id]={scene,generations[id],frame,
-                {id,world_.x[id],world_.y[id],world_.z[id],world_.yaw[id],0}};
+            const uint32_t actor=actorFor(id);
+            bindings[count_-id]={scene,generations[id],frame,actor,id,0};
+            memories[id]={actor,{float(world_.x[id])/100.f,float(world_.y[id])/100.f,
+                float(world_.z[id])/100.f,world_.forwardX[id],world_.forwardZ[id]}};
         }
-        const auto readback=CaptureCommittedHostWorldReadback(mission,ticket,lanes_,
-            scene,frame,43,updated,world_.active==1&&!world_.batch,
-            generations,std::span<const HostWorldReadbackRow>(rows.data(),count_));
-        assert(readback);
+        unsigned frameChecks=0,reads=0,actorChecks=0;
+        std::array<unsigned,5> witnessed{};
+        std::array<uint8_t,8> order{};
+        const auto currentFrame=[&]()noexcept{
+            return world_.active==1&&!world_.batch&&frame==5u+world_.frames&&
+                updated==OriginalHumanUpdateStatus::Updated;
+        };
+        const auto readback=ReadCommittedHostActorFrame(mission,ticket,lanes_,
+            scene,frame,43,updated,generations,
+            std::span<const HostActorPoseBinding>(bindings.data(),count_),
+            [&](const HostActorPoseBinding& b)noexcept -> const PoseMemory&{
+                assert(reads<order.size());
+                order[reads++]=b.peer;
+                return memories[b.peer];
+            },
+            [&](const MissionTicket& selected,uint64_t native,uint32_t observedFrame,
+                uint32_t revision)noexcept{
+                ++frameChecks;
+                return selected==ticket_&&native==scene&&observedFrame==frame&&
+                    revision==43&&currentFrame();
+            },
+            [&](const HostActorPoseBinding& b)noexcept{
+                const uint8_t id=b.peer;
+                if(id<1||id>count_)return false;
+                ++witnessed[id];++actorChecks;
+                return currentFrame()&&b.nativeScene==scene&&b.originalFrame==frame&&
+                    b.actorGeneration==generations[id]&&b.actor==actorFor(id)&&
+                    (id==1||lanes_.PadReady(id,ticket.scene_epoch))&&!b.flags;
+            });
+        assert(readback&&frameChecks==4&&reads==2u*count_&&actorChecks==10u*count_);
+        for(uint8_t id=1;id<=count_;++id){
+            assert(witnessed[id]==10&&order[count_-id]==id&&order[count_+id-1]==id);
+            const auto& pose=readback->humans[id];
+            assert(pose.id==id&&pose.x==world_.x[id]&&pose.y==world_.y[id]&&
+                pose.z==world_.z[id]&&pose.yaw==900*id&&!pose.flags);
+        }
         const auto views=BuildHostReadbackPerspectives(*readback,world_.frames);
         assert(views&&views->originalFrame==frame&&views->wireTick==world_.frames);
-        return {*batch,world_.x,world_.y,world_.updates,world_.connected,*views};
+        return {*batch,world_.x,world_.y,world_.updates,world_.connected,*views,
+            {count_,reads,actorChecks,frameChecks}};
     }
 };
 } // namespace bo_story

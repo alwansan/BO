@@ -141,6 +141,7 @@ public final class CommittedHostInputWireFixture {
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
+        int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -199,7 +200,7 @@ public final class CommittedHostInputWireFixture {
                 check(at==envelope.length,"Complete sparse envelope");
                 final int[] view=pollSparseInputs(count,p,envelope,
                     400000L+1000L*count+offsets[p]);
-                check(view!=null&&view.length==9+24*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
+                check(view!=null&&view.length==13+24*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
                     view[1]==(p==0?1:0)&&view[2]==selected&&view[3]==cleared[p]&&
                     view[4]==fresh[p]&&view[5]==ticket.sceneEpoch&&view[6]==mask,
                     "Sparse native control changes at room "+count+" poll "+p);
@@ -401,6 +402,14 @@ public final class CommittedHostInputWireFixture {
                     }
                     ++guestViews;
                 }
+                // Metrics come from the exact native readback that
+                // produced the compared Java and guest values.
+                final int actorRows=view[readAt++],actorReads=view[readAt++],
+                    actorChecks=view[readAt++],frameChecks=view[readAt++];
+                check(actorRows==count&&actorReads==2*count&&actorChecks==10*count&&
+                    frameChecks==4,"Complete native actor-frame readback evidence");
+                hostPoseRows+=actorRows;hostPoseReads+=actorReads;
+                hostPoseChecks+=actorChecks;hostFrameChecks+=frameChecks;
                 check(readAt==view.length,"Complete scheduler and world readback");
                 ++worldFrames;
                 ++polls;if(n==0)++idle;
@@ -409,6 +418,12 @@ public final class CommittedHostInputWireFixture {
         check(polls==33&&idle==17&&rows==18,"Complete sparse poll coverage");
         check(visits==66&&connected==42,"Complete sparse scheduler coverage");
         check(worldFrames==33&&guestViews==66&&remoteRows==154,"Complete sparse guest world coverage");
+        check(hostPoseRows==99&&hostPoseReads==198&&hostPoseChecks==990&&hostFrameChecks==132,
+            "Complete host actor source chain");
+        System.out.println("ORIGINAL_COMMITTED_HOST_ACTOR_JVM_JNI_CHAIN_PASS frames="+worldFrames+
+            " actorRows="+hostPoseRows+" reads="+hostPoseReads+" actorChecks="+hostPoseChecks+
+            " frameChecks="+hostFrameChecks+" guestViews="+guestViews+" remoteRows="+remoteRows+
+            " bounded synthetic actor fields, existing native actor-frame reader and Java/JNI guest values; fixture only");
         check(displayViews==54&&bodyRows==126,"Complete sparse body display coverage");
         check(intermittentSamples==18&&intermittentPolls==6&&recoveries==3&&
             continuingOtherViews==15,"Complete independent guest delivery gap coverage");

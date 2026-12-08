@@ -1,3 +1,15 @@
+## Chat Work — قراءة إطار الشخصيات من الحقول الاصطناعية إلى Java/JNI والضيوف، 2026-12-08
+
+على `b272d52568c0ac2c4d98d0f4395e82ff16388069` CI 2/2: UDP48000896177 وstory48000896124/job147255454343. ثبت ORIGINAL_COMMITTED_HOST_NPC_JVM_JNI_CHAIN_PASS captures=9 records=81 guestTransfers=18 guestRows=348. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: مصدر مواقع البشر في sparse كان يبدأ بصفوف جاهزة. الآن قارئ ReadCommittedHostActorFrame الموجود دون تعديل يقرأ الحقول العائمة من نموذج محصور لكل عضو بعد المجدول نفسه، مروران بترتيب معاكس، إثبات نطاق وعمر اصطناعي، وكل صف يمر في نفس إسقاط Java ومُرمّز العالم وصندوق JNI للضيف والعرض المقيد. القيم ليست من المحرك؛ لا قراءة ذاكرة أو استدعاء محرك أو ملكية فعلية أو نقل حي. العدادات الناتجة من القراءة نفسها تعبر JNI وتفحص في Java؛ جميع المقارنات السابقة تبقى. لا تعديل الإنتاج أو الحراس أو workflow أو المختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_ACTOR_JVM_JNI_CHAIN_PASS frames=33 actorRows=99 reads=198 actorChecks=990 frameChecks=132 guestViews=66 remoteRows=154. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — قراءة قيم NPC لدى المضيف إلى Java/JNI والضيوف، 2026-12-08
 
 على `a7a15f2689375344d8c53d9c590bbf969fd1f81e` CI 2/2: UDP47999495036 وstory47999494987/job147250870999. ثبت ORIGINAL_COMMITTED_HOST_OBJECTIVE_JVM_JNI_CHAIN_PASS captures=9 records=243 guestTransfers=18 guestRows=1458. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

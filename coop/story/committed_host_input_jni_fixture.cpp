@@ -119,7 +119,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         uint32_t(6+poll),checkedAt);
     assert(scheduled.batch.freshPeerMask==view.current.freshMask);
     ++stream.nextPoll;
-    std::array<jint,165> result{};
+    std::array<jint,169> result{};
     result[0]=view.available?1:0;result[1]=view.replaceAll?1:0;
     result[2]=view.changedMask;result[3]=view.clearedMask;
     result[4]=view.current.freshMask;result[5]=jint(view.current.epoch);
@@ -149,6 +149,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
             projection.words[2]==self&&used+projection.count<=result.size());
         for(std::size_t i=0;i<projection.count;++i)result[used++]=projection.words[i];
     }
+    assert(used+scheduled.actorEvidence.size()<=result.size());
+    for(unsigned value:scheduled.actorEvidence)result[used++]=jint(value);
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
