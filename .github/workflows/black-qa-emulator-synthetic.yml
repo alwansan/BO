@@ -66,3 +66,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch143_archive.mjs
       - name: Verify Batch 144 uniform property query archive only
         run: node qa/black-android-emulator/verify_batch144_archive.mjs
+      - name: Verify Batch 145 uniform zero-count query archive only
+        run: node qa/black-android-emulator/verify_batch145_archive.mjs
