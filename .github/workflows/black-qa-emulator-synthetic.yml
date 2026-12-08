@@ -58,3 +58,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch139_archive.mjs
       - name: Verify Batch 140 zero-capacity attachment archive only
         run: node qa/black-android-emulator/verify_batch140_archive.mjs
+      - name: Verify Batch 141 shader source capacity archive only
+        run: node qa/black-android-emulator/verify_batch141_archive.mjs
