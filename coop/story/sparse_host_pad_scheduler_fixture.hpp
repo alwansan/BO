@@ -21,7 +21,7 @@ class SparseHostPadSchedulerFixture final {
         uint8_t active=1;
         unsigned visits=0,frames=0;
         std::array<uint8_t,3> order{};
-        std::array<int32_t,5> x{},y{},z{},updates{},connected{};
+        std::array<int32_t,5> x{},y{},z{},flags{},updates{},connected{};
         std::array<float,5> forwardX{},forwardZ{};
         const PadBatch* batch=nullptr;
     } world_;
@@ -169,6 +169,24 @@ public:
             !scheduler_.Quarantined());
         for(uint8_t id=2;id<=count_;++id)
             assert(world_.order[id-2]==id&&world_.updates[id]==int32_t(world_.frames));
+        // Independent synthetic source changes, not inferred from a
+        // pad sequence, stick, fire/jump intent or controller freshness.
+        // Two ordinary post-update observations occur on idle input
+        // polls, including one with no fresh remote control at all.
+        if(world_.frames==4||world_.frames==10){
+            const bool later=world_.frames==10;
+            constexpr std::array<float,5> fxA{0.f,-1.f,0.f,1.f,0.f};
+            constexpr std::array<float,5> fzA{0.f,0.f,1.f,0.f,-1.f};
+            constexpr std::array<float,5> fxB{0.f,0.f,-1.f,0.f,1.f};
+            constexpr std::array<float,5> fzB{0.f,1.f,0.f,-1.f,0.f};
+            for(uint8_t id=1;id<=count_;++id){
+                world_.z[id]=100*id+(later?-125:17);
+                world_.flags[id]=(id+(later?1:0))%4;
+                world_.forwardX[id]=(later?fxB:fxA)[id];
+                world_.forwardZ[id]=(later?fzB:fzA)[id];
+            }
+            if(later)assert(!batch->freshPeerMask);
+        }
         // Exercise the existing complete actor-frame reader AFTER all
         // serial visits. Numeric actor keys refer only to these bounded
         // synthetic fields; never dereference or map engine memory.
@@ -201,7 +219,7 @@ public:
         std::array<PoseMemory,5> memories{};
         for(uint8_t id=1;id<=count_;++id){
             const uint32_t actor=actorFor(id);
-            bindings[count_-id]={scene,generations[id],frame,actor,id,0};
+            bindings[count_-id]={scene,generations[id],frame,actor,id,world_.flags[id]};
             memories[id]={actor,{float(world_.x[id])/100.f,float(world_.y[id])/100.f,
                 float(world_.z[id])/100.f,world_.forwardX[id],world_.forwardZ[id]}};
         }
@@ -236,14 +254,18 @@ public:
                 ++witnessed[id];++actorChecks;
                 return currentFrame()&&b.nativeScene==scene&&b.originalFrame==frame&&
                     b.actorGeneration==generations[id]&&b.actor==actorFor(id)&&
-                    (id==1||lanes_.PadReady(id,ticket.scene_epoch))&&!b.flags;
+                    (id==1||lanes_.PadReady(id,ticket.scene_epoch))&&b.flags==world_.flags[id];
             });
         assert(readback&&frameChecks==4&&reads==2u*count_&&actorChecks==10u*count_);
         for(uint8_t id=1;id<=count_;++id){
             assert(witnessed[id]==10&&order[count_-id]==id&&order[count_+id-1]==id);
             const auto& pose=readback->humans[id];
+            constexpr std::array<int32_t,5> yawA{0,-9000,0,9000,18000};
+            constexpr std::array<int32_t,5> yawB{0,0,-9000,18000,9000};
+            const auto expectedYaw=world_.frames<4?900*id:
+                world_.frames<10?yawA[id]:yawB[id];
             assert(pose.id==id&&pose.x==world_.x[id]&&pose.y==world_.y[id]&&
-                pose.z==world_.z[id]&&pose.yaw==900*id&&!pose.flags);
+                pose.z==world_.z[id]&&pose.yaw==expectedYaw&&pose.flags==world_.flags[id]);
         }
         const auto views=BuildHostReadbackPerspectives(*readback,world_.frames);
         assert(views&&views->originalFrame==frame&&views->wireTick==world_.frames);

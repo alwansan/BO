@@ -149,6 +149,19 @@ public final class CommittedHostInputWireFixture {
             return RoomTls.takeHostWorldFrame(monitor,control,latest);
         }
     }
+    // Independent integer-domain expected source values. These are
+    // deliberately different from the controller's yaw and intent bits.
+    private static int sourceHeight(int id,int tick){
+        return 100*id+(tick<4?0:tick<10?17:-125);
+    }
+    private static int sourceYaw(int id,int tick){
+        final int[] first={0,-9000,0,9000,18000};
+        final int[] second={0,0,-9000,18000,9000};
+        return tick<4?900*id:tick<10?first[id]:second[id];
+    }
+    private static int sourceFlags(int id,int tick){
+        return tick<4?0:(id+(tick<10?0:1))%4;
+    }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
         int worldFrames=0,guestViews=0,remoteRows=0,displayViews=0,bodyRows=0;
@@ -159,6 +172,7 @@ public final class CommittedHostInputWireFixture {
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
         int hostViews=0,hostBodyRows=0;
+        int independentPoseFrames=0,fullyIdlePoseFrames=0,independentHostRows=0,independentGuestRows=0;
         int queuedPublications=0,regularTakes=0,gapTakes=0,blockedTakes=0,replacedFrames=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
@@ -260,6 +274,18 @@ public final class CommittedHostInputWireFixture {
                         view[start+2],view[start+3],view[start+4],view[start+5]));
                 }
                 final int tick=p+1;
+                final boolean independentPoseChange=tick==4||tick==10;
+                if(independentPoseChange){
+                    check(selected==0,"Independent source change without incoming controls");
+                    ++independentPoseFrames;
+                    if(tick==10){
+                        check(fresh[p]==0&&view[4]==0,"Independent pose change without fresh controls");
+                        ++fullyIdlePoseFrames;
+                    }
+                    // Every participant's source height changes; yaw and
+                    // status may change independently as well. Includes P1.
+                    moved|=mask;
+                }
                 final boolean npcRefresh=tick==1||tick==5||tick==9;
                 if(npcRefresh){
                     currentNpcs=npcFixture(count,ticket,tick==1?1:tick==5?2:3);
@@ -362,7 +388,7 @@ public final class CommittedHostInputWireFixture {
                     for(int id=1;id<=count;id++){
                         final int start=4+6*(id-1);
                         final int[] pose={id,id==1?77:totalX[id],id==1?-88:totalY[id],
-                            100*id,900*id,0};
+                            sourceHeight(id,tick),sourceYaw(id,tick),sourceFlags(id,tick)};
                         for(int k=0;k<pose.length;k++)
                             check(packed[start+k]==pose[k],"Independent current fixture world row");
                     }
@@ -425,6 +451,7 @@ public final class CommittedHostInputWireFixture {
                             for(int k=0;k<6;k++)
                                 check(received[atRow++]==packed[start+k],"Current detached body row");
                             ++bodyRows;
+                            if(independentPoseChange)++independentGuestRows;
                         }
                         ++displayViews;
                     }
@@ -499,13 +526,14 @@ public final class CommittedHostInputWireFixture {
                 // pinned local appearance. Compare every host body with
                 // the canonical guest projection and independent oracle.
                 final int[] hostHeader={remote,tick==1?remote:0,0,
-                    tick==1?0:moved,tick==1?1:0,tick,
+                    tick==1?0:(moved&remote),tick==1?1:0,tick,
                     7000000+1000*count+10*tick,4000+count};
                 for(int value:hostHeader)
                     check(view[readAt++]==value,"Current reciprocal host display");
                 for(int id=2;id<=count;id++){
                     final int start=projectionStart+4+6*(id-1);
-                    final int[] pose={id,totalX[id],totalY[id],100*id,900*id,0};
+                    final int[] pose={id,totalX[id],totalY[id],
+                        sourceHeight(id,tick),sourceYaw(id,tick),sourceFlags(id,tick)};
                     for(int k=0;k<pose.length;k++){
                         final int value=view[readAt++];
                         check(value==pose[k]&&value==view[start+k],
@@ -515,6 +543,7 @@ public final class CommittedHostInputWireFixture {
                     for(int value:appearance)
                         check(view[readAt++]==value,"Independent pinned host appearance");
                     ++hostBodyRows;
+                    if(independentPoseChange)++independentHostRows;
                 }
                 ++hostViews;
                 check(readAt==view.length,"Complete scheduler and world readback");
@@ -543,6 +572,13 @@ public final class CommittedHostInputWireFixture {
             " bounded synthetic actor fields, existing native actor-frame reader and Java/JNI guest values; fixture only");
         check(displayViews==54&&bodyRows==126,"Complete sparse body display coverage");
         check(hostViews==33&&hostBodyRows==66,"Complete reciprocal host display coverage");
+        check(independentPoseFrames==6&&fullyIdlePoseFrames==3&&
+            independentHostRows==12&&independentGuestRows==28,
+            "Independent post-update pose changes through the same display chain");
+        System.out.println("ORIGINAL_COMMITTED_INDEPENDENT_SOURCE_POSE_JVM_JNI_PASS frames="+
+            independentPoseFrames+" fullyIdle="+fullyIdlePoseFrames+
+            " hostRows="+independentHostRows+" guestRows="+independentGuestRows+
+            " independent synthetic height, heading and status changes through actual source readback, codec, queue and detached display; fixture only");
         System.out.println("ORIGINAL_COMMITTED_HOST_GUEST_RECIPROCAL_JVM_JNI_PASS hostViews="+hostViews+
             " hostRows="+hostBodyRows+" guestViews="+guestViews+" guestBodyRows="+bodyRows+
             " same captured frame, independent host and guest local display values; fixture only");

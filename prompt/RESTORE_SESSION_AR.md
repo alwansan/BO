@@ -1,3 +1,15 @@
+## Chat Work — تغير الوضعية مستقلاً عن المدخلات ضمن JVM/JNI، 2026-12-08
+
+على `f566318c00fff51ad22fa21fc4e6ce0b5a14d809` CI 2/2: UDP48007911436 وstory48007911481/job147278481645. ثبت ORIGINAL_COMMITTED_HOST_WORLD_QUEUE_JVM_JNI_PASS publications=33 normalTakes=66 gapTakes=18 controlBlocked=15 replaced=15. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: كان اختبار sparse يثبت فقط تغير x/y بينما الارتفاع والاتجاه والعلامات ثابتة. الآن مصدر fixture المستقل يغير z والمتجه الأمامي والعلامات لكل عضو (بما فيهم P1) في tick4 وtick10، بلا دفعة مدخلات جديدة، والثاني بلا مدخلات طازجة لأي ضيف. القراءة من حقول النموذج المحصور عبر ReadCommittedHostActorFrame الحالي، ثم نفس ترميز Java وطابور النشر وJNI والعرض لدى المضيف والضيوف. تحقق Java من قيم المصدر الدقيقة (اتجاهات موجبة وسالبة و180 درجة، ارتفاع سالب وflags 0..3) وقناع moved الذي يشمل تغير الوضعية مع استمرار التعيين واستبعاد الذات. ليست حركة محرك أو إطلاق نار مثبت؛ لا IO أو تغيير الإنتاج أو الحراس أو workflow أو المختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_INDEPENDENT_SOURCE_POSE_JVM_JNI_PASS frames=6 fullyIdle=3 hostRows=12 guestRows=28. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — طابور آخر لقطة من المضيف إلى الضيوف ضمن JVM/JNI، 2026-12-08
 
 على `c8ac12011ae1d9ec421fa72fcc351e5b5a9da9b6` CI 2/2: UDP48006353998 وstory48006354043/job147273407792. ثبت ORIGINAL_COMMITTED_HOST_GUEST_RECIPROCAL_JVM_JNI_PASS hostViews=33 hostRows=66 guestViews=66 guestBodyRows=126. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

@@ -1,4 +1,28 @@
 {
+  "workChatIndependentSourcePoseJvmJni": {
+    "date": "2026-12-08",
+    "base": "f566318c00fff51ad22fa21fc4e6ce0b5a14d809",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48007911481,
+      "storyJob": 147278481645,
+      "udp": 48007911436,
+      "marker": "ORIGINAL_COMMITTED_HOST_WORLD_QUEUE_JVM_JNI_PASS publications=33 normalTakes=66 gapTakes=18 controlBlocked=15 replaced=15",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Sparse host synthetic actor source now changes height, forward vector and observed status independently of pad intent at ticks 4 and 10, both without new control and latter without any fresh remote control. Actual checked actor-frame reader, Java codec, latest-only queue, guest JNI, reciprocal host and guest detached body display stay unchanged. Independent Java integer oracle verifies all fields and moved masks including independent P1 pose, retained appearance and self exclusion. No actual game physics, combat, engine IO, renderer or live transport; no production/guard/workflow changes.",
+    "test": "ORIGINAL_COMMITTED_INDEPENDENT_SOURCE_POSE_JVM_JNI_PASS frames=6 fullyIdle=3 hostRows=12 guestRows=28 expected. No local run; automatic CI pending.",
+    "blocker": "Actual original actor ownership, engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatHostWorldQueueJvmJni": {
     "date": "2026-12-08",
     "base": "c8ac12011ae1d9ec421fa72fcc351e5b5a9da9b6",
