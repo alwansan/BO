@@ -53,6 +53,7 @@ struct SparseStream {
     uint32_t successorInputPoll=0,restartInputPoll=0;
     std::array<unsigned,6> hostRetirement{};
     uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,restartNpcCaptures=0,propCaptures=0;
+    bool restartObjectiveCaptured=false;
 };
 std::array<SparseStream,5> sparse{};
 // Test-only local prop storage. The authored key, local generation,
@@ -253,7 +254,7 @@ struct SparseGuestView {
     std::array<unsigned,4> primaryRetirement{};
     std::optional<OriginalObjectiveStorySnapshot> successorObjective;
     bool successorAborted=false;
-    unsigned restartPadPoll=0,restartWorldPoll=0;
+    unsigned restartPadPoll=0,restartWorldPoll=0,restartProgressPoll=0;
     std::optional<bo_story::MissionTicket> successorPrepared;
     OriginalGuestHostObjectInbox objects;
     SparsePartIO partIO;
@@ -2141,6 +2142,158 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartWorld(
     }
     assert(used<=result.size());
     ++stream.restartWorldPoll;
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
+
+
+namespace {
+OriginalObjectiveStoryScope restartObjectiveScope(jint count){
+    auto scope=successorScope(count);
+    const auto ticket=restartTicket(count);
+    scope.token=int64_t(ticket.nonce);scope.mission=int32_t(ticket.mission);
+    scope.stage=int32_t(ticket.stage);scope.sceneEpoch=int32_t(ticket.scene_epoch);
+    return scope;
+}
+std::array<OriginalObjectiveDescriptorId,27> restartObjectiveIds()noexcept{
+    std::array<OriginalObjectiveDescriptorId,27> ids{};
+    for(std::size_t i=0;i<ids.size();++i)ids[i]={uint8_t(192+i),4,3,2,1,9,8,7};
+    return ids;
+}
+}
+
+// Independent new mission objective descriptor observation; not actual
+// native mission memory or a combat outcome derived from input.
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartObjectives(
+    JNIEnv* env,jclass,jint count){
+    if(!env||count<2||count>4)return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    if(host.restartInputPoll!=4||host.restartObjectiveCaptured)return nullptr;
+    for(uint8_t self=2;self<=uint8_t(count);++self)
+        if(sparseGuestWorlds[std::size_t(count)*5u+self].restartWorldPoll!=3)return nullptr;
+    const auto ticket=restartTicket(count);
+    const auto scope=restartObjectiveScope(count);
+    const auto ids=restartObjectiveIds();
+    std::array<OriginalObjectiveValue,27> rows{};
+    for(std::size_t i=0;i<rows.size();++i)
+        rows[i]={ids[i],uint32_t(2000+2*i),uint32_t((i+1)%4)};
+    const auto captured=bo_story::CaptureCommittedHostObjectives(host.mission,ticket,scope,rows);
+    if(!captured||captured->scope!=scope||captured->records.size()!=27u*16u)return nullptr;
+    std::array<jbyte,36+27*16> bytes{};
+    std::size_t pos=0;
+    const auto put=[&](uint64_t value,unsigned width){
+        for(unsigned i=width;i>0;--i)bytes[pos++]=jbyte(uint8_t(value>>(8u*(i-1))));
+    };
+    for(auto value:captured->scope.session)put(value,1);
+    put(uint64_t(captured->scope.token),8);put(uint64_t(captured->scope.rosterRevision),4);
+    put(uint64_t(captured->scope.mission),1);put(uint64_t(captured->scope.stage),2);
+    put(uint64_t(captured->scope.sceneEpoch),4);put(uint64_t(captured->scope.participants),1);
+    for(auto value:captured->records)put(value,1);
+    assert(pos==bytes.size());
+    auto out=env->NewByteArray(jsize(bytes.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetByteArrayRegion(out,0,jsize(bytes.size()),bytes.data());
+    if(env->ExceptionCheck())return nullptr;
+    host.restartObjectiveCaptured=true;
+    return out;
+}
+
+// Both polls use the SAME accepted tick-5 canonical pair. The only
+// change is Java's independently completed objective selection, without
+// renewing human/NPC freshness or inventing a new source confirmation.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartProgress(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jbyteArray objectiveFrame,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||phase<1||phase>2||
+       localAt<=0||bool(objectiveFrame)!=(phase==2))return nullptr;
+    const auto ticket=restartTicket(count);
+    const auto scope=restartObjectiveScope(count);
+    const auto ids=restartObjectiveIds();
+    const auto key=restartKey(count,self);
+    const uint64_t scene=uint64_t(6800+10*count+self),now=uint64_t(localAt);
+    auto& host=sparse[std::size_t(count)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    if(host.restartInputPoll!=5||!host.restartObjectiveCaptured||stream.restartWorldPoll!=5||
+       stream.restartProgressPoll+1u!=uint32_t(phase)||!host.mission.MatchesCommitted(ticket)||
+       !stream.mission.MatchesCommitted(ticket,uint8_t(self)))return nullptr;
+    assert(stream.successorObjective&&stream.successorObjective->scope==successorScope(count)&&
+        stream.objective.scope.stage==1&&stream.objectiveSerial==3&&
+        stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now)&&
+        stream.players.Tick()==5&&stream.npcs.Tick()==1);
+    // Retained prior records are independently present but never selected
+    // into the new mission. Only a complete new Java assembly enters here.
+    std::optional<OriginalObjectiveStorySnapshot> selected;
+    if(objectiveFrame){
+        constexpr std::size_t header=36;
+        std::array<jbyte,header+27*16> bytes{};
+        if(env->GetArrayLength(objectiveFrame)!=jsize(bytes.size())||env->ExceptionCheck())return nullptr;
+        env->GetByteArrayRegion(objectiveFrame,0,jsize(bytes.size()),bytes.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::size_t pos=0;
+        const auto match=[&](uint64_t value,unsigned width){
+            for(unsigned i=width;i>0;--i)
+                if(uint8_t(bytes[pos++])!=uint8_t(value>>(8u*(i-1))))return false;
+            return true;
+        };
+        for(auto value:scope.session)if(!match(value,1))return nullptr;
+        if(!match(uint64_t(scope.token),8)||!match(uint64_t(scope.rosterRevision),4)||
+           !match(uint64_t(scope.mission),1)||!match(uint64_t(scope.stage),2)||
+           !match(uint64_t(scope.sceneEpoch),4)||!match(uint64_t(scope.participants),1))return nullptr;
+        assert(pos==header);
+        selected.emplace();selected->scope=scope;
+        for(std::size_t i=header;i<bytes.size();++i)selected->records.push_back(uint8_t(bytes[i]));
+    }
+    const auto capturedPlayers=stream.players;
+    const auto capturedNpcs=stream.npcs;
+    const auto clock=[now]{return now;};
+    bo_story::GuestCommittedIndependentPresentationState split{};
+    assert(bo_story::PrepareGuestCommittedIndependentPresentation(stream.mission,ticket,
+        selected?&*selected:nullptr,scope,ids,key,scene,stream.barrier,stream.players,
+        stream.npcs,stream.gate,stream.pool,stream.generations,true,true,clock,split));
+    assert(split.battle&&split.bodies&&split.battle->humanTick==5&&split.battle->npcTick==1&&
+        split.battle->allyCount==count-1&&split.battle->npcCount==2&&
+        bool(split.progress)==(phase==2));
+    bo_story::GuestCommittedPresentationState unified{};
+    assert(stream.presentation.Poll(stream.mission,ticket,selected?&*selected:nullptr,scope,
+        ids,key,scene,stream.barrier,stream.players,stream.npcs,stream.gate,
+        stream.pool,stream.generations,true,true,clock,unified));
+    const auto remote=uint8_t(ticket.participants&~(1u<<(self-1)));
+    assert(unified.scene.visible==(phase==2)&&bool(unified.bodies)==(phase==2));
+    if(phase==1)assert(unified.scene.objectives.empty()&&!unified.scene.allyMask&&!unified.scene.npcMask);
+    else{
+        assert(split.progress->objectives.scope==scope&&split.progress->humanTick==5&&
+            split.progress->npcTick==1&&split.progress->objectives.values.size()==ids.size()&&
+            unified.scene.objectives==split.progress->objectives.values&&
+            unified.scene.humanTick==5&&unified.scene.npcTick==1&&
+            unified.scene.allyMask==remote&&unified.scene.npcMask==((1u<<5)|(1u<<22)));
+        for(uint8_t i=0;i<split.battle->npcCount;++i){
+            const auto& npc=split.battle->npcs[i];
+            assert(unified.scene.npcs[npc.slot]==npc);
+        }
+        assert(unified.bodies->sourceTick==split.bodies->sourceTick&&
+            unified.bodies->receiptMs==split.bodies->receiptMs&&
+            unified.bodies->count==split.bodies->count);
+        for(uint8_t i=0;i<split.bodies->count;++i)
+            assert(SameBodyDisplayAssignment(unified.bodies->humans[i],split.bodies->humans[i]));
+    }
+    assert(stream.players.SameAcceptedFrame(capturedPlayers,now)&&
+        stream.npcs.SameAcceptedFrame(capturedNpcs,now));
+    std::array<jint,10+27*10> result{};
+    const jint header[]={split.battle?1:0,split.bodies?1:0,split.progress?1:0,
+        unified.scene.visible?1:0,unified.bodies?1:0,split.progress?jint(ids.size()):0,
+        jint(split.battle->humanTick),jint(split.battle->npcTick),
+        jint(split.bodies->receiptMs),split.battle->allyCount};
+    std::size_t used=0;
+    for(jint word:header)result[used++]=word;
+    if(split.progress)for(const auto& row:split.progress->objectives.values){
+        for(auto value:row.descriptorId)result[used++]=jint(value);
+        result[used++]=jint(row.counter);result[used++]=jint(row.state);
+    }
+    assert(used<=result.size());
+    ++stream.restartProgressPoll;
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,jsize(used),result.data());

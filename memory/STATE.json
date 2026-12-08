@@ -1,4 +1,22 @@
 {
+  "workChatRestartObjectivesJvmJni": {
+    "date": "2026-12-08",
+    "base": "a2bd76b98378b2d7984a30bf85ef7122b3b01190",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48068542274,
+      "storyJob": 147484915436,
+      "udp": 48068542293,
+      "marker": "ORIGINAL_COMMITTED_RESTART_BATTLE_JVM_JNI_PASS frames=9 captures=3 records=6 pairs=18 pending=12 visible=6 allies=14 npcs=12",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Capture independent new mission objective descriptors and values on restart frame4. Java multipart assembly partial then complete after frame5; same eligible human/NPC pair remains unchanged during independent battle-only presentation and then unified presentation. Exact descriptor, counter, state rows checked via JNI with unchanged canonical freshness. Old records retained but not selected. No actual engine, TLS, production, guards, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_RESTART_OBJECTIVES_JVM_JNI_PASS captures=3 records=81 partial=6 battleOnly=6 unified=6 rows=162 samePair=6 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open; actual engine and two-phone play unproven.",
+    "next": "Verify automatic CI and marker; independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartBattleJvmJni": {
     "date": "2026-12-08",
     "base": "b8fdf378aa099ebf1a25886f54a619925ce06568",

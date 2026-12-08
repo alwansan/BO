@@ -1,3 +1,13 @@
+## Chat Work — إعادة تأهيل الأهداف بعد إعادة البدء، 2026-12-08
+
+على `a2bd76b98378b2d7984a30bf85ef7122b3b01190` CI 2/2: Story48068542274/job147484915436 وUDP48068542293. ثبت ORIGINAL_COMMITTED_RESTART_BATTLE_JVM_JNI_PASS frames=9 captures=3 records=6 pairs=18 pending=12 visible=6 allies=14 npcs=12. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+مصدر أهداف اصطناعي مستقل لمهمة 1/مرحلة 0، 27 descriptor جديدة؛ التقاط المضيف على الإطار 4 وترميز RoomObjectiveChunks من جديد، الجزء الأول PENDING. بعد الإطار 5 نفس الزوج المؤهل من البشر/NPC يبقى ثابتاً؛ poll أول للعرض المستقل دون تقدم وunified مخفي، ثم الجزء الثاني COMPLETE وJNI إلى نفس مستهلك الضيف؛ مقارنة كل سجل وقراءة unified دون تجديد ميزانية المصدر. احتفاظ بسجلات المهمة القديمة دون اختيارها. لا محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+متوقع ORIGINAL_COMMITTED_RESTART_OBJECTIVES_JVM_JNI_PASS captures=3 records=81 partial=6 battleOnly=6 unified=6 rows=162 samePair=6. لا تشغيل محلي؛ CI الجديد مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الفحوص الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تأهيل عرض المعركة بعد إعادة البدء، 2026-12-08
 
 على `b8fdf378aa099ebf1a25886f54a619925ce06568` CI 2/2: Story48066718928/job147478540567 وUDP48066719210. ثبت ORIGINAL_COMMITTED_RESTART_WORLD_JVM_JNI_PASS frames=6 absent=6 connected=6 hostRows=12 selections=12 guestRows=28 hidden=12. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
