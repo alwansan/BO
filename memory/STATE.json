@@ -1,4 +1,24 @@
 {
+  "workChatRestartPartJvmJni": {
+    "date": "2026-12-08",
+    "base": "4800a357bb83fd5834e67716ce2876135b859536",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48077768380,
+      "storyJob": 147517222374,
+      "udp": 48077768305,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OBJECT_EVENTS_JVM_JNI_PASS oldPending=6 retired=6 transfers=18 held=24 rows=18 empty=6",
+      "disposition": "Verified existing CI and exact marker. Earlier TLS48034423381 and preflight48034423377 remain open; no manual rerun."
+    },
+    "change": "Test-only new mission part depletion: independent host fixture-owned source storage with actual authored key and before/after readers, Java event codec/nativeFrame, continuation at sequence 4/tick 5 in same guest inbox and same guest part storage/publication instance with new scope/generations. Wait for identity, then publish; direct leased fixture write or independently recorded natural receipt, exact target/neighbor readback and no repeated consumption. Preserve same canonical source pair. No engine object or live callback, TLS, production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_PART_JVM_JNI_PASS captures=3 transfers=6 waiting=6 publications=6 applied=4 converged=2 neighbor=6 rows=6 empty=6 expected; no local run; automatic CI required.",
+    "blocker": "Only synthetic source, memory, local authority and readback; actual engine objects, TLS restart, and two-phone gameplay unproven.",
+    "next": "Verify automatic CI and exact marker before next independent ordinary gap. No retry of contradictory roster network case, private path/assets/keys/lab or guard changes.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectEventsJvmJni": {
     "date": "2026-12-08",
     "base": "d11c31f797a968d0ce7d098eab1f8d5c972956d4",

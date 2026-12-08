@@ -1,3 +1,13 @@
+## Chat Work — تدمير الجزء بعد إعادة بدء المهمة عبر JVM/JNI، 2026-12-08
+
+على `4800a357bb83fd5834e67716ce2876135b859536`: Story48077768380/job147517222374 وUDP48077768305 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_EVENTS_JVM_JNI_PASS oldPending=6 retired=6 transfers=18 held=24 rows=18 empty=6. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: التقاط قبل/بعد من ذاكرة مضيف اصطناعية منفصلة للمهمة 1/مرحلة0 بمفتاح جزء مؤلف جديد، عبر قارئ الهوية وBuildOriginalHostPartDepletionPayload. ترميز Java وnativeFrame، ثم متابعة نفس FIFO بالتسلسل4/tick5. نفس مستهلك ذاكرة الجزء لدى الضيف بجيل6 جديد ينتظر الهوية ثم ينشر بجيل7؛ تطبيق واحد بقفل الجيل أو إيصال تقارب طبيعي مستقل. مقارنة الصف وقراءة الهدف والجار واستمرار الزوج المتماسك نفسه دون تحديثه، ثم poll فارغ. لا محرك أو callback أصلي أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_PART_JVM_JNI_PASS captures=3 transfers=6 waiting=6 publications=6 applied=4 converged=2 neighbor=6 rows=6 empty=6. لا تشغيل محلي؛ CI التلقائي الجديد مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — أحداث العالم بعد ABORT وإعادة بدء المهمة عبر JVM/JNI، 2026-12-08
 
 على `d11c31f797a968d0ce7d098eab1f8d5c972956d4`: Story48071800048/job147496277061 وUDP48071800029 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECTIVES_JVM_JNI_PASS captures=3 records=81 partial=6 battleOnly=6 unified=6 rows=162 samePair=6. آخر خمسة تشغيلات 4/5؛ خطأ التجميع السابق مصحح، وTLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

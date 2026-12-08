@@ -53,7 +53,7 @@ struct SparseStream {
     uint32_t successorInputPoll=0,restartInputPoll=0;
     std::array<unsigned,6> hostRetirement{};
     uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,restartNpcCaptures=0,propCaptures=0;
-    bool restartObjectiveCaptured=false;
+    bool restartObjectiveCaptured=false,restartPartCaptured=false;
 };
 std::array<SparseStream,5> sparse{};
 // Test-only local prop storage. The authored key, local generation,
@@ -95,9 +95,10 @@ struct SparsePartIO {
                bool next,uint32_t self){
         scope=key;scene=nativeScene;
         writes=observations=confirmations=publications=leasedWrites=0;available=false;
-        const uint32_t world=(next?0x180000u:0x100000u)+self*0x10000u;
+        const bool restart=key.level==1&&key.stage==0;
+        const uint32_t world=(restart?0x200000u:next?0x180000u:0x100000u)+self*0x10000u;
         source={key.originalEpisode,world,key.level,key.stage,{}};
-        authored={0,uint8_t(next?2:1),next?9u:7u,20,14};
+        authored={key.level,key.stage,restart?12u:next?9u:7u,20,restart?16u:14u};
         // Same authored identity may be in different local packed slots.
         const bool first=((self+key.stage)&1u)!=0;
         neighbor={authored.level,authored.stage,authored.unitIndex,20,first?17u:3u};
@@ -111,7 +112,7 @@ struct SparsePartIO {
         auto set=[&](uint32_t addr,uint32_t value){memory.Write32(addr,value);};
         set(unit_observation::kWorldRoot,world);
         set(world+0x5AE0u,0x1Cu);set(world+0x5AE4u,0x1Du);
-        set(world+0x5AECu,uint32_t(key.stage)<<8);
+        set(world+0x5AECu,uint32_t(key.level)|(uint32_t(key.stage)<<8));
         set(unit,0x1Cu);set(unit+4,authored.unitIndex);set(unit+8,authored.unitIndex);
         set(unit+0xCu,header);set(unit+0x1Cu,objects);set(unit+0x34u,2);
         // Unit remains unlinked until the later ordinary publication.
@@ -122,10 +123,10 @@ struct SparsePartIO {
             const uint32_t object=objects+i*0x200u;
             const uint32_t row=table+(target?authored.ordinal:neighbor.ordinal)*0x50u;
             const uint32_t parts=world+0xB000u+i*0x40u;
-            const uint32_t count=target?(next?3u:2u):1u;
-            const uint8_t index=uint8_t(target&&!next?1:0);
-            const uint32_t hp=target?(next?0x40000000u:0x3f800000u):0x40400000u;
-            const uint32_t definition=target?(next?8u:3u):77u;
+            const uint32_t count=target?(restart?4u:next?3u:2u):1u;
+            const uint8_t index=uint8_t(target?(restart?2:next?0:1):0);
+            const uint32_t hp=target?(restart?0x40400000u:next?0x40000000u:0x3f800000u):0x40400000u;
+            const uint32_t definition=target?(restart?12u:next?8u:3u):77u;
             set(object,0x28ED98u);set(object+0xC4u,4);
             set(object+0x114u,row);set(object+0xB0u,i?0:objects+0x200u);
             // Deliberately equal selector pairs, not identity.
@@ -145,8 +146,10 @@ struct SparsePartIO {
     bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
                                   const OriginalHostObjectEvent& event)const noexcept{
         OriginalUnitPropKey identity{};
+        const bool restart=scope.level==1&&scope.stage==0;
         return scene&&SameOriginalGuestCanonicalScope(scope,key)&&
-            event.sequence==(scope.stage==1?2u:1u)&&event.tick==event.sequence&&
+            event.sequence==(restart?4u:scope.stage==1?2u:1u)&&
+            event.tick==(restart?5u:event.sequence)&&
             MatchOriginalHostPartDepletion(event,key,identity)&&identity==authored;
     }
     bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
@@ -255,7 +258,7 @@ struct SparseGuestView {
     std::optional<OriginalObjectiveStorySnapshot> successorObjective;
     bool successorAborted=false;
     unsigned restartPadPoll=0,restartWorldPoll=0,restartProgressPoll=0;
-    unsigned restartObjectPoll=0;
+    unsigned restartObjectPoll=0,restartPartPoll=0;
     bool restartObjectRetained=false;
     std::optional<bo_story::MissionTicket> successorPrepared;
     OriginalGuestHostObjectInbox objects;
@@ -2230,6 +2233,166 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartObjects(
     if(env->ExceptionCheck())return nullptr;
     if(poll==0)stream.restartObjectRetained=true;
     else ++stream.restartObjectPoll;
+    return out;
+}
+
+
+// Detached HOST storage only, independent of every guest's part instance.
+// Obtain the authored key and before/after values from the source reader.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartPart(
+    JNIEnv* env,jclass,jint count){
+    if(!env||count<2||count>4)return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    const auto ticket=restartTicket(count);
+    if(host.restartInputPoll!=5||host.restartPartCaptured||
+       !host.mission.MatchesCommitted(ticket))return nullptr;
+    // Use a distinct fixture-owned world and source episode, not a guest
+    // capture or a live native hook. The shared builder only sets test bytes.
+    SparsePartIO source;
+    auto local=restartKey(count,2);
+    local.originalEpisode=uint32_t(370+count);
+    source.Begin(local,7700u+uint32_t(count),true,1);
+    assert(source.Publish());
+    const auto generation=[&](uint32_t world,uint32_t unit)noexcept{
+        return world==source.source.world&&unit==source.unit?source.publication.Generation():0u;
+    };
+    OriginalUnitPropKey authored{};
+    OriginalUnitPropPartSample before{},after{},neighborBefore{},neighborAfter{};
+    if(!IdentifyOriginalUnitProp(source.memory,generation,source.source.world,
+            source.sample.prop.object,authored)||authored!=source.authored||
+       !source.SampleOriginalPart(authored,2,before)||before!=source.sample||
+       !source.SampleOriginalPart(source.neighbor,0,neighborBefore))return nullptr;
+    source.WriteEndpoint(before);
+    const auto current=OriginalHostPropSourceScope{source.source.episode,
+        unit_observation::World(source.memory),unit_observation::Scene(source.memory,source.source.world)>>8,
+        unit_observation::Scene(source.memory,source.source.world)&255u,{}};
+    OriginalHostPartDepletionPayload payload{};
+    if(!source.SampleOriginalPart(authored,2,after)||
+       !source.SampleOriginalPart(source.neighbor,0,neighborAfter)||neighborBefore!=neighborAfter||
+       !BuildOriginalHostPartDepletionPayload(source.source,current,authored,before,after,
+            generation(source.source.world,source.unit),payload)||
+       !host.mission.MatchesCommitted(ticket))return nullptr;
+    const std::array<jint,19> result{
+        jint(payload.episode),jint(payload.level),jint(payload.stage),jint(ticket.scene_epoch),
+        43,jint(ticket.nonce>>32),jint(ticket.nonce&0xffffffffu),jint(ticket.participants),
+        jint(payload.stableKey>>32),jint(payload.stableKey&0xffffffffu),
+        payload.partIndex,payload.partCount,jint(payload.definition),jint(payload.previousHealthBits),
+        4,5,jint(1u+(before.prop.object-source.objects)/0x200u),
+        jint(neighborAfter.healthBits),jint(neighborAfter.definition)};
+    auto out=env->NewIntArray(jsize(result.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(result.size()),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    host.restartPartCaptured=true;
+    return out;
+}
+
+// Continue the same drained native object FIFO at sequence four. The
+// already qualified canonical source is not refreshed for these three polls.
+// Application is only to independently published fixture-owned byte storage.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartPart(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray frame,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||phase<1||phase>3||localAt<=0||
+       bool(frame)!=(phase==1))return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    const auto ticket=restartTicket(count);
+    const auto key=restartKey(count,self);
+    const auto scene=uint64_t(6800+10*count+self),now=uint64_t(localAt);
+    auto& io=stream.partIO;
+    if(!host.restartPartCaptured||host.restartInputPoll!=5||
+       stream.restartWorldPoll!=5||stream.restartObjectPoll!=6||
+       stream.restartProgressPoll!=2||stream.restartPartPoll+1u!=unsigned(phase)||
+       !host.mission.MatchesCommitted(ticket)||
+       !stream.mission.MatchesCommitted(ticket,uint8_t(self)))return nullptr;
+    assert(stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now)&&
+        stream.players.Tick()==5&&stream.npcs.Tick()==1&&
+        stream.objects.CheckLocalLaunch(key)&&!stream.objects.Poisoned());
+    const auto players=stream.players;
+    const auto npcs=stream.npcs;
+    if(phase==1){
+        assert(!stream.objects.Pending()&&io.publication.Generation()==5&&
+            io.sample.healthBits==0&&io.sample.definition==UINT32_MAX);
+        io.Begin(key,scene,true,uint32_t(self));
+        assert(io.publication.Generation()==6&&!io.available);
+        constexpr jsize size=14;
+        if(env->GetArrayLength(frame)!=size||env->ExceptionCheck())return nullptr;
+        std::array<jint,size> raw{};
+        env->GetIntArrayRegion(frame,0,size,raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<int32_t,size> words{};
+        for(jsize i=0;i<size;++i)words[std::size_t(i)]=int32_t(raw[std::size_t(i)]);
+        assert(stream.objects.CanAcceptPolledEvent());
+        if(!stream.objects.Ingest(words.data(),words.size(),key))return nullptr;
+    }
+    io.now=now;
+    const bool natural=((count+self)&1)!=0;
+    if(phase==2){
+        assert(io.Publish()&&io.publication.Generation()==7);
+        if(natural)assert(io.ObserveNatural());
+    }
+    auto authority=[&](const OriginalGuestLaunchMatchKey& current,uint32_t seq)noexcept{
+        return SameOriginalGuestCanonicalScope(key,current)&&seq==4&&
+            host.mission.MatchesCommitted(ticket)&&stream.mission.MatchesCommitted(ticket,uint8_t(self))&&
+            stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now);
+    };
+    OriginalAuthorizedPartAdapter adapter(io,authority);
+    OriginalHostObjectEvent row{};
+    OriginalUnitPropKey authored{};
+    if(phase<=2)assert(stream.objects.Pending()==1&&stream.objects.PeekPart(key,row,authored)&&
+        authored==io.authored&&row.sequence==4&&row.tick==5);
+    else assert(!stream.objects.Pending()&&!stream.objects.PeekPart(key,row,authored));
+    const auto outcome=stream.objects.ApplyNext(adapter,key,scene);
+    unsigned status=0;
+    if(phase==1){
+        assert(outcome==OriginalObjectApplyResult::WaitingForIdentity&&stream.objects.Pending()==1&&
+            !io.writes&&!io.observations&&!io.confirmations&&!io.publications);
+        status=1;
+    }else if(phase==2){
+        assert(!stream.objects.Pending());
+        if(natural){
+            assert(outcome==OriginalObjectApplyResult::AlreadyConverged&&!io.writes&&
+                io.observations==1&&io.confirmations==1&&!io.leasedWrites);
+            status=3;
+        }else{
+            assert(outcome==OriginalObjectApplyResult::Applied&&io.writes==1&&
+                !io.observations&&!io.confirmations&&io.leasedWrites==1);
+            status=2;
+        }
+    }else assert(outcome==OriginalObjectApplyResult::Empty);
+    assert(!stream.objects.Poisoned()&&stream.players.SameAcceptedFrame(players,now)&&
+        stream.npcs.SameAcceptedFrame(npcs,now));
+    std::array<jint,16+14> result{};
+    result[0]=jint(stream.objects.Pending());result[1]=jint(status);
+    result[2]=jint(io.writes);result[3]=jint(io.observations);result[4]=jint(io.confirmations);
+    result[5]=jint(io.publication.Generation());result[6]=jint(io.publications);
+    result[7]=jint(io.leasedWrites);result[8]=jint(io.sample.healthBits);
+    result[9]=jint(io.sample.definition);result[13]=phase==2?1:0;
+    result[14]=jint(stream.players.Tick());result[15]=jint(stream.npcs.Tick());
+    if(phase>=2){
+        OriginalUnitPropPartSample target{},neighbor{};
+        assert(io.SampleOriginalPart(io.authored,2,target)&&target==io.sample&&
+            !target.healthBits&&target.definition==UINT32_MAX&&
+            io.SampleOriginalPart(io.neighbor,0,neighbor)&&neighbor.prop.object!=target.prop.object&&
+            neighbor.part!=target.part&&neighbor.prop.generation==target.prop.generation);
+        result[10]=jint(1u+(target.prop.object-io.objects)/0x200u);
+        result[11]=jint(neighbor.healthBits);result[12]=jint(neighbor.definition);
+    }
+    std::size_t used=16;
+    if(phase==2){
+        const jint fields[]={jint(row.sceneEpoch),jint(row.revision),jint(row.token>>32),
+            jint(row.token&0xffffffffu),jint(row.sequence),jint(row.tick),jint(row.objectKey>>32),
+            jint(row.objectKey&0xffffffffu),row.kind,row.state,row.partIndex,row.partCount,
+            jint(row.partDefinition),jint(row.previousHealthBits)};
+        for(jint word:fields)result[used++]=word;
+    }
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++stream.restartPartPoll;
     return out;
 }
 
