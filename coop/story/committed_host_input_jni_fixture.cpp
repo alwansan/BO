@@ -584,6 +584,52 @@ struct SparseObjectRingIO : SparseFullNpcIO {
     }
 };
 
+// Independent fixture adapter for the later pending-objective phase.
+// Keep the earlier full-ring and empty-NPC adapters' bounds unchanged.
+struct SparsePendingProgressObjectIO : SparseFullNpcIO {
+    SparseObjectRingState& objects;
+    const unsigned expectedNpcWrites,first,limit;
+    SparsePendingProgressObjectIO(SparseNpcApplicationIO& n,SparseObjectRingState& o,
+        unsigned expected,unsigned from,unsigned until)
+        :SparseFullNpcIO{n},objects(o),expectedNpcWrites(expected),first(from),limit(until){
+        assert(first>=73&&first<=limit&&limit<=78&&objects.writes==first&&
+            objects.verifications==first&&objects.resolves==first&&
+            npc.writes==expectedNpcWrites&&npc.verifications==expectedNpcWrites);
+    }
+    bool ResolveOriginalObject(uint64_t key,uint8_t kind,uint32_t& actor,uint64_t& generation)noexcept{
+        assert(objects.resolves==objects.writes&&objects.writes==objects.verifications&&
+            objects.writes>=first&&objects.writes<limit&&npc.writes==expectedNpcWrites&&
+            npc.verifications==expectedNpcWrites);
+        ++objects.resolves;
+        const auto& row=objects.locals[objects.writes%8];
+        if(row.key!=key||row.kind!=kind||!row.actor)return false;
+        actor=row.actor;generation=row.generation;return true;
+    }
+    bool StillOwnsOriginalObject(uint64_t key,uint8_t kind,uint32_t actor,uint64_t generation)const noexcept{
+        for(const auto& row:objects.locals)
+            if(actor&&generation&&row.key==key&&row.kind==kind&&row.actor==actor&&row.generation==generation)
+                return true;
+        return false;
+    }
+    bool ApplyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t state)noexcept{
+        assert(objects.writes>=first&&objects.writes<limit&&objects.verifications==objects.writes&&
+            objects.resolves==objects.writes+1&&npc.writes==expectedNpcWrites&&npc.verifications==expectedNpcWrites);
+        auto& row=objects.locals[objects.writes%8];
+        const unsigned round=objects.writes/8;
+        if(!actor||row.actor!=actor||row.kind!=kind||state!=1+round%2||
+            row.writes!=round||row.state!=(round?1+(round-1)%2:0))return false;
+        row.state=state;++row.writes;++objects.writes;return true;
+    }
+    bool VerifyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t state)noexcept{
+        assert(objects.verifications>=first&&objects.verifications<limit&&objects.writes==objects.verifications+1&&
+            objects.resolves==objects.writes&&npc.writes==expectedNpcWrites&&npc.verifications==expectedNpcWrites);
+        const auto& row=objects.locals[objects.verifications%8];
+        if(!actor||row.actor!=actor||row.kind!=kind||row.state!=state||
+            row.writes!=1+objects.verifications/8)return false;
+        ++objects.verifications;return true;
+    }
+};
+
 // The same local object records continue across an empty/sparse NPC
 // transition. Unlike the full-pool adapter, resolve only actual members.
 struct SparseEmptyNpcObjectIO {
@@ -6649,7 +6695,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartPendingProgre
         }
     }
     const auto humans=stream.players;const auto npcs=stream.npcs;
-    SparseObjectRingIO io(npc,objects);
+    SparsePendingProgressObjectIO io(npc,objects,expectedWrites,previous,applied);
     const auto status=stream.restartNpcApplication.Tick(io,stream.barrier,key,scene,
         stream.players,stream.npcs,stream.objects,now);
     assert(status==(phase==1?OriginalCanonicalApplyStatus::Waiting:OriginalCanonicalApplyStatus::Applied)&&

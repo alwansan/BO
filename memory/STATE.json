@@ -1,4 +1,23 @@
 {
+  "workChatPendingProgressAdapterCorrection": {
+    "date": "2026-12-08",
+    "base": "a2ffac34473a8751551a21bfa67383871a98e190",
+    "validation": {
+      "success": 1,
+      "total": 2,
+      "story": 48149772843,
+      "storyJob": 147773436942,
+      "udp": 48149772787,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "disposition": "Story assertion at cpp:557: SparseObjectRingIO restricted to writes<68 and NPC writes==84. New fixture begins at 73 object writes with NPC writes 150 or 182. No new marker. UDP success. No manual rerun; earlier TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Fixture-only separate SparsePendingProgressObjectIO. Preserve previous full ring/empty NPC adapters exactly. New adapter asserts per-poll object interval [73,77), [77,78), or empty [78,78), exact NPC counts 150/182, ordered resolution/write/readback, stable key/actor/generation and prior/new state. Use only in pending progress test. Java expected rows and all production validation unchanged.",
+    "test": "ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_EVENTS_JVM_JNI_PASS pending=6 transfers=30 readbacks=30 completed=6 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24 expected; automatic CI required; not run locally.",
+    "blocker": "Previous Story assertion was an incorrect fixture adapter, not engine evidence. No live socket, engine objective application, gameplay or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known network failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartPendingProgressEventsJvmJni": {
     "date": "2026-12-08",
     "base": "9e84c388d31c8b5ea534cf3dfef7845f30c540d4",

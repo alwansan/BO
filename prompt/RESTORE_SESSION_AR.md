@@ -1,3 +1,13 @@
+## Chat Work — تصحيح محوّل اختبار الأحداث مع تقدم معلق، 2026-12-08
+
+على `a2ffac34473a8751551a21bfa67383871a98e190`: UDP48149772787 ناجح؛ Story48149772843/job147773436942 فشل عند assertion في cpp:557: محول SparseObjectRingIO القديم يتوقع writes<68 وNPC writes=84، بينما الدفعة الحالية تبدأ عند 73 و150/182. لا علامة جديدة. آخر خمسة 4/5؛ لا إعادة يدوية، وTLS48034423381 وpreflight48034423377 السابقان باقيان.
+
+تصحيح fixture فقط: محول SparsePendingProgressObjectIO مستقل يحصر كل poll في [73,77) ثم [77,78) ثم نطاق فارغ [78,78)، ويفحص العدد الدقيق لكتابات NPC حسب المنظور والترتيب والهوية والحالة السابقة واللاحقة. لا تغيير المحولين السابقين أو توقعات Java أو حراس الإنتاج أو workflow أو المختبر. لا تشغيل محلي؛ CI التلقائي مطلوب.
+
+العلامة المتوقعة ما زالت ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_EVENTS_JVM_JNI_PASS pending=6 transfers=30 readbacks=30 completed=6 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار أحداث العالم أثناء انتظار اكتمال تقدم المهمة، 2026-12-08
 
 على `9e84c388d31c8b5ea534cf3dfef7845f30c540d4`: Story48148016582/job147767186800 وUDP48148016637 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_CROSS_SOURCE_ORDER_JVM_JNI_PASS humanFirst=3 npcFirst=3 converged=6 quiet=6 bodyRows=42 objectiveRows=486 npcRows=123 writes=18 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
