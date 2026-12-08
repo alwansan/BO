@@ -1,3 +1,13 @@
+## Chat Work — استبدال هوية NPC المحلية داخل نطاق المهمة نفسه، 2026-12-08
+
+على `33a18592efb682d610eb71b243128470de853a63`: Story48106163918/job147618370418 وUDP48106163871 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_MIXED_OBJECTS_JVM_JNI_PASS transfers=30 firstOrdinary=18 parts=6 leased=4 natural=2 suffix=6 quiet=6 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس منسق التطبيق بعد تفريغ FIFO؛ استبدال slot17 بمقبض وجيل محليين جديدين بعد tick7، ثم slot30 بالرقم نفسه وجيل جديد بعد tick8. لا إعادة تطبيق tick المستهلك على الهوية الجديدة. لقطتا Java NPC صالحـتان tick8/9 عبر JNI والصندوق السابق تسمحان بتطبيق الصفين على الهويات الحالية مرة واحدة. مقارنة الصفوف القديمة المحفوظة والجديدة، وثبات الأجزاء الأربعة والجار والأحداث السابقة والأهداف ومصدر البشر. لا تغيير إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_NPC_REBIND_JVM_JNI_PASS newActor=6 newGeneration=6 quiet=18 batches=12 readbacks=24 retired=48 stable=30. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — دمج الأحداث الاعتيادية وتدمير جزء مثبت في المنسق نفسه، 2026-12-08
 
 على `ad3e748e069a91e75f52447a6a6416fad37f1351`: Story48103885652/job147610228185 وUDP48103885598 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_CANONICAL_OBJECTS_JVM_JNI_PASS transfers=36 npcWaiting=6 headWaiting=6 npcReadbacks=12 firstSlice=24 secondSlice=12 quiet=6 partsStable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

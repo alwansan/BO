@@ -484,6 +484,8 @@ struct SparseGuestView {
     SparseCanonicalObjectState restartCanonicalObjects;
     unsigned restartCanonicalObjectPoll=0,restartMixedObjectPoll=0;
     SparseMixedObjectState restartMixedObjects;
+    unsigned restartNpcRebindPoll=0;
+    std::array<SparseNpcApplicationIO::Local,2> restartRetiredNpc{};
     bo_story::BodyDisplayState restartBeforeGap{},restartAfterGap{};
     bool restartObjectRetained=false;
     std::optional<bo_story::MissionTicket> successorPrepared;
@@ -3877,6 +3879,123 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartMixedObjects(
     env->SetIntArrayRegion(out,0,jsize(used),result.data());
     if(env->ExceptionCheck())return nullptr;
     ++stream.restartMixedObjectPoll;
+    return out;
+}
+
+// Local identity replacement in the same scene and scope is separate
+// from a new host value. Keep retired fixture records, never reapply
+// a consumed tick to a replacement, and resolve each new tick afresh.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartNpcRebind(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray frame,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||phase<1||phase>5||
+        bool(frame)!=(phase==2||phase==4)||localAt<=0)return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+self];
+    const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
+    const uint64_t base=900000u+10000u*count+1000u*self+410u;
+    const uint64_t now=uint64_t(localAt),scene=uint64_t(6800+10*count+self);
+    if(stream.restartMixedObjectPoll!=3||stream.restartNpcRebindPoll+1u!=unsigned(phase)||
+        !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self))||
+        now!=base+134u+5u*uint64_t(phase))return nullptr;
+    auto& io=stream.restartNpcIO;
+    auto& retired=stream.restartRetiredNpc;
+    auto& part=stream.partIO;
+    const auto humans=stream.players;
+    const auto oldNpcs=stream.npcs;
+    const auto oldObjects=stream.restartCanonicalObjects.locals;
+    const auto mixedObjects=stream.restartMixedObjects.locals;
+    const auto generation=part.publication.Generation();
+    const auto partWrites=part.writes,partLeased=part.leasedWrites;
+    const auto observations=part.observations,confirmations=part.confirmations;
+    std::array<OriginalUnitPropPartSample,5> beforeParts{},afterParts{};
+    const auto readParts=[&](auto& rows){
+        for(uint8_t i=0;i<4;++i)assert(part.SampleOriginalPart(part.authored,i,rows[i])&&
+            !rows[i].healthBits&&rows[i].definition==UINT32_MAX);
+        assert(part.SampleOriginalPart(part.neighbor,0,rows[4]));
+    };
+    readParts(beforeParts);
+    const unsigned writes=io.writes;
+    assert(io.scene==scene&&writes==(phase<=2?10u:phase<=4?12u:14u)&&
+        io.verifications==writes&&!io.objectCalls&&generation==7&&
+        !stream.objects.Pending()&&!stream.objects.Poisoned()&&
+        stream.players.Tick()==12&&stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now));
+    if(phase==1||phase==3){
+        const uint8_t slot=phase==1?17:30;
+        auto& local=io.locals[slot];
+        auto& previous=retired[phase==1?0:1];
+        assert(!previous.actor&&local.actor&&local.generation&&local.writes==(phase==1?4u:2u));
+        previous=local;
+        // Same host slot, but an independently published new local lifetime.
+        // In the second case the numeric actor is reused with a new generation.
+        local={previous.actor+(phase==1?0x100000u:0u),
+            previous.generation+(phase==1?1000u:2000u),
+            {slot,0,100+slot,-200-slot,300+slot,4000+slot},0};
+    }
+    const auto before=io.locals;
+    const auto retiredBefore=retired;
+    const bool updated=phase==2||phase==4;
+    if(updated){
+        if(env->GetArrayLength(frame)!=15||env->ExceptionCheck())return nullptr;
+        std::array<jint,15> raw{};
+        env->GetIntArrayRegion(frame,0,15,raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<int32_t,15> words{};
+        for(std::size_t i=0;i<words.size();++i)words[i]=int32_t(raw[i]);
+        if(words[1]!=(phase==2?8:9)||words[2]!=2||
+            !stream.npcs.IngestScoped(key,words.data(),words.size(),now-2,100,[now]{return now;}))return nullptr;
+        assert(stream.barrier.Observe(key,scene,stream.players,stream.npcs,now));
+    }else assert(stream.npcs.SameAcceptedFrame(oldNpcs,now));
+    const auto npcs=stream.npcs;
+    const auto tick=uint32_t(phase==1?7:phase<=3?8:9);
+    assert(stream.npcs.Tick()==tick&&stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now));
+    const auto apply=[&](){return stream.restartNpcApplication.Tick(io,stream.barrier,key,scene,
+        stream.players,stream.npcs,stream.objects,now);};
+    const unsigned expectedWrites=writes+(updated?2u:0u);
+    assert(apply()==OriginalCanonicalApplyStatus::Applied&&io.writes==expectedWrites&&
+        io.verifications==expectedWrites&&!io.objectCalls);
+    const auto after=io.locals;
+    assert(apply()==OriginalCanonicalApplyStatus::Applied&&io.locals==after&&
+        io.writes==expectedWrites&&io.verifications==expectedWrites&&retired==retiredBefore);
+    for(uint8_t slot=0;slot<32;++slot){
+        const auto& current=io.locals[slot];
+        if(!updated||(slot!=17&&slot!=30)){assert(current==before[slot]);continue;}
+        OriginalNpcValue expected{};
+        assert(stream.npcs.Read(slot,now,expected)&&current.value==expected&&
+            current.actor==before[slot].actor&&current.generation==before[slot].generation&&
+            current.writes==before[slot].writes+1);
+    }
+    assert(io.locals[17].actor!=retired[0].actor&&io.locals[17].generation!=retired[0].generation);
+    if(phase>=3)assert(io.locals[30].actor==retired[1].actor&&
+        io.locals[30].generation!=retired[1].generation);
+    readParts(afterParts);
+    assert(beforeParts==afterParts&&part.publication.Generation()==generation&&
+        part.writes==partWrites&&part.leasedWrites==partLeased&&part.observations==observations&&
+        part.confirmations==confirmations&&stream.restartCanonicalObjects.locals==oldObjects&&
+        stream.restartMixedObjects.locals==mixedObjects&&
+        stream.restartCanonicalObjects.writes==6&&stream.restartCanonicalObjects.verifications==6&&
+        stream.restartMixedObjects.writes==4&&stream.restartMixedObjects.verifications==4&&
+        !stream.objects.Pending()&&!stream.objects.Poisoned()&&
+        stream.players.SameAcceptedFrame(humans,now)&&stream.npcs.SameAcceptedFrame(npcs,now));
+    std::array<jint,9+4*9> result{};
+    std::size_t used=0;
+    const unsigned retiredCount=phase<=2?1u:2u;
+    const jint header[]={12,jint(tick),jint(io.writes),jint(io.verifications),jint(stream.objects.Pending()),
+        jint(generation),updated?0:1,jint(retiredCount),2};
+    for(jint word:header)result[used++]=word;
+    const auto append=[&](const SparseNpcApplicationIO::Local& row){
+        const jint fields[]={row.value.slot,row.value.x,row.value.y,row.value.z,row.value.healthCenti,
+            row.value.flags,jint(row.actor),jint(row.generation),jint(row.writes)};
+        for(jint word:fields)result[used++]=word;
+    };
+    append(io.locals[17]);append(io.locals[30]);
+    for(unsigned i=0;i<retiredCount;++i)append(retired[i]);
+    assert(used<=result.size());
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++stream.restartNpcRebindPoll;
     return out;
 }
 

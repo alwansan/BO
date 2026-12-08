@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcRebindJvmJni": {
+    "date": "2026-12-08",
+    "base": "33a18592efb682d610eb71b243128470de853a63",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48106163918,
+      "storyJob": 147618370418,
+      "udp": 48106163871,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_MIXED_OBJECTS_JVM_JNI_PASS transfers=30 firstOrdinary=18 parts=6 leased=4 natural=2 suffix=6 quiet=6 stable=18",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only same canonical coordinator after mixed queue drained. Independently replace local NPC slot17 with new actor and generation after tick7, then slot30 with same numeric actor and new generation after tick8. Poll consumed tick on each replacement without writing. Valid new Java NPC ticks8/9 through JNI and same native source inbox apply exactly twice each to current identities. Compare current and retired fixture records, no write to unrelated slots, stable four part endpoints, neighbor, prior object state, objective selection and human source. No production, guards, workflows or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_REBIND_JVM_JNI_PASS newActor=6 newGeneration=6 quiet=18 batches=12 readbacks=24 retired=48 stable=30 expected; automatic CI required; not run locally.",
+    "blocker": "Local actor handles, identity publication, retired records and host values are synthetic. No original engine actor lifetime, real memory write, live TLS, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartMixedObjectsJvmJni": {
     "date": "2026-12-08",
     "base": "ad3e748e069a91e75f52447a6a6416fad37f1351",
