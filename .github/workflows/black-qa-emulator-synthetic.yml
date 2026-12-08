@@ -192,3 +192,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch204_archive.mjs
       - name: Verify Batch 205 geometric dot cross archive only
         run: node qa/black-android-emulator/verify_batch205_archive.mjs
+      - name: Verify Batch 206 rectangular matrix transpose archive only
+        run: node qa/black-android-emulator/verify_batch206_archive.mjs
