@@ -152,3 +152,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch186_archive.mjs
       - name: Verify Batch 187 incomplete front-facing archive only
         run: node qa/black-android-emulator/verify_batch187_archive.mjs
+      - name: Verify Batch 188 reciprocal clip W archive only
+        run: node qa/black-android-emulator/verify_batch188_archive.mjs
