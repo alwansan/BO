@@ -124,3 +124,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch172_archive.mjs
       - name: Verify Batch 173 packed attachment failure archive only
         run: node qa/black-android-emulator/verify_batch173_archive.mjs
+      - name: Verify Batch 174 packed depth-pass archive only
+        run: node qa/black-android-emulator/verify_batch174_archive.mjs
