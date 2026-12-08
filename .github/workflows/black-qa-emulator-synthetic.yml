@@ -172,3 +172,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch194a_archive.mjs
       - name: Verify Batch 195 failed local array index archive only
         run: node qa/black-android-emulator/verify_batch195_archive.mjs
+      - name: Verify Batch 196 vector relational archive only
+        run: node qa/black-android-emulator/verify_batch196_archive.mjs
