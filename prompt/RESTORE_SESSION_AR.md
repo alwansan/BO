@@ -1,3 +1,15 @@
+## Chat Work — انتظار هوية الجزء ثم التطبيق المعزول عبر JVM/JNI، 2026-12-08
+
+على `e853967d4f7981fa427628833b3077901e93ca6f` CI 2/2: Story48026022928/job147338765794 وUDP48026023627. ثبت ORIGINAL_COMMITTED_HOST_PART_SOURCE_JVM_JNI_PASS captures=6 deliveredPartRows=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس FIFO الضيوف يمرر أحداث الأجزاء عبر ApplyNext وOriginalAuthorizedPartAdapter الحاليين، إلى مخزن مستقل اصطناعي لكل ضيف ومرحلة. tick3 بعد التماسك: هوية الجزء لم تتوفر، يحتفظ بالرأس بلا كتابة ولا تجاوز اللاحق. tick4: تتوفر العينة، يختبر RunOriginalPartDepletionWithLocalScope وقراءة النتيجة ويستهلك الحدث مرة واحدة ثم القيم التالية بالترتيب. Java تقارن صفوف الأحداث وعدادات الانتظار والكتابة وصحة/تعريف الجزء في كل poll. تغير الجيل المحلي والعينة في المرحلة الثانية. أحداث غير الجزء قراءة detached فقط، لا تطبيق لها. سلطة التحقق فرضية fixture، لا Java TLS أو محرك أو هوية أصلية أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_GUEST_PART_APPLICATION_JVM_JNI_PASS waiting=12 applied=12 orderedReads=36. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — مصدر نفاد جزء المضيف عبر JVM/JNI ضمن المرحلتين، 2026-12-08
 
 على `72e50e1b1fe3988855c521b249188d59f1f4d9ea` CI 2/2: Story48021316439/job147322823581 وUDP48021316454. ثبت ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers=42 preCoherencePolls=24 orderedReads=36 retiredPending=6 partRows=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

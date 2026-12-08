@@ -14,6 +14,7 @@
 #include "guest_committed_presentation.hpp"
 #include "host_committed_objective.hpp"
 #include "../room_network/room_original_eye_contract.hpp"
+#include "../room_network/room_original_authorized_part_adapter.hpp"
 #include <bit>
 #include <jni.h>
 #include <array>
@@ -51,6 +52,51 @@ struct SparseStream {
     uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,propCaptures=0;
 };
 std::array<SparseStream,5> sparse{};
+// Test-only local prop storage. The authored key, local generation,
+// handles and before state are independent of the incoming wire frame.
+// This is not an original engine provider or an authority from Java TLS.
+struct SparsePartIO {
+    OriginalGuestLaunchMatchKey scope{};
+    OriginalUnitPropKey authored{};
+    OriginalUnitPropPartSample sample{};
+    uint64_t scene=0;
+    unsigned writes=0;
+    bool available=false;
+    void Begin(const OriginalGuestLaunchMatchKey& key,uint64_t nativeScene,
+               bool next,uint32_t self)noexcept{
+        scope=key;scene=nativeScene;writes=0;available=false;
+        authored={0,uint8_t(next?2:1),next?9u:7u,20,14};
+        const uint32_t base=(next?0x700000u:0x500000u)+self*0x10000u;
+        sample={{base,base+0x1000u,base+0x2000u,uint64_t((next?200:100)+self)},
+            base+0x3000u,next?8u:3u,next?0x40000000u:0x3f800000u,
+            uint8_t(next?0:1),uint8_t(next?3:2)};
+    }
+    uint64_t OriginalScene()const noexcept{return scene;}
+    bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
+                                  const OriginalHostObjectEvent& event)const noexcept{
+        OriginalUnitPropKey identity{};
+        return scene&&SameOriginalGuestCanonicalScope(scope,key)&&
+            event.sequence==(scope.stage==1?2u:1u)&&event.tick==event.sequence&&
+            MatchOriginalHostPartDepletion(event,key,identity)&&identity==authored;
+    }
+    bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
+                            OriginalUnitPropPartSample& out)const noexcept{
+        if(!available||key!=authored||index!=sample.partIndex)return false;
+        out=sample;return true;
+    }
+    bool DepleteOriginalPart(const OriginalUnitPropKey& key,
+                            const OriginalUnitPropPartSample& before){
+        const auto current=[&]()noexcept{return available&&scene&&key==authored&&
+            sample.prop.generation==before.prop.generation;};
+        const auto read=[&](OriginalUnitPropPartSample& out)noexcept{
+            return SampleOriginalPart(key,before.partIndex,out);};
+        return RunOriginalPartDepletionWithLocalScope(before,current,read,
+            [&](const OriginalUnitPropPartSample& live){
+                assert(live==sample&&writes==0);++writes;
+                sample.healthBits=0;sample.definition=UINT32_MAX;
+            });
+    }
+};
 // Each guest has an independent fixture receive lifetime and clock.
 struct SparseGuestView {
     bo_story::GuestMissionBarrier mission;
@@ -59,6 +105,7 @@ struct SparseGuestView {
     uint64_t objectiveSerial=0;
     uint32_t successorTick=0;
     OriginalGuestHostObjectInbox objects;
+    SparsePartIO partIO;
     uint32_t objectPollStage=0,objectPollTick=0,retiredObjects=0;
     OriginalGuestHostWorldInbox players;
     OriginalGuestHostNpcInbox npcs;
@@ -756,6 +803,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
     // Keep the inbox itself, revoke its old signed scope before accepting
     // the new scene's events. No event is applied to native objects.
     assert(stream.objectPollStage==1&&stream.objectPollTick==11&&stream.objects.Pending()==1);
+    assert(stream.partIO.writes==1&&!stream.partIO.sample.healthBits&&
+        stream.partIO.sample.definition==UINT32_MAX);
     const OriginalGuestLaunchMatchKey nextObjectKey{uint32_t(5500+10*count+self),
         next.scene_epoch,43,0,uint32_t(next.nonce),0,2,uint8_t(self),next.participants};
     bo_story::GuestCommittedPresentationState old{};
@@ -1059,20 +1108,42 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
     const bool coherent=stream.barrier.MatchesForApplication(key,scene,
         stream.players,stream.npcs,now);
     assert(coherent==(tick>=3));
-    // Detached inspection only. This is NOT a production Take/apply loop:
-    // no resolver, original actor, object callback or state mutation.
-    // Simulate a consumer not polling the last old-stage event so PREPARE
-    // has a real outstanding value to retire in the same native inbox.
+    // Synthetic local part storage becomes resolvable on the next
+    // ordinary frame after coherence. Do not apply non-part events:
+    // their identities/engine callbacks remain unproven.
+    if(tick==1)stream.partIO.Begin(key,scene,successor,uint32_t(self));
+    auto& partIO=stream.partIO;
+    partIO.available=tick>=4;
+    // Independent fixture authority; this is not a real Java TLS check.
+    auto authority=[&](const OriginalGuestLaunchMatchKey& current,uint32_t seq)noexcept{
+        return SameOriginalGuestCanonicalScope(key,current)&&
+            seq==(successor?1u:2u)&&stream.mission.MatchesCommitted(ticket,uint8_t(self))&&
+            stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now);
+    };
+    OriginalAuthorizedPartAdapter adapter(partIO,authority);
+    // Do not poll the last old-stage event: PREPARE must retire it.
     const bool inspect=coherent&&!(stage==1&&tick==11);
-    std::array<jint,3+2*14> result{};
-    std::size_t used=3;
-    unsigned read=0;
+    std::array<jint,8+3*14> result{};
+    std::size_t used=8;
+    unsigned read=0,waiting=0,applied=0;
     if(inspect)while(stream.objects.Pending()){
-        assert(read<2);
+        assert(read<3);
         OriginalHostObjectEvent part{},value{};
         OriginalUnitPropKey authored{};
         const bool isPart=stream.objects.PeekPart(key,part,authored);
-        assert(stream.objects.Take(value));
+        if(isPart){
+            const auto pending=stream.objects.Pending();
+            const auto outcome=stream.objects.ApplyNext(adapter,key,scene);
+            if(tick==3){
+                assert(outcome==OriginalObjectApplyResult::WaitingForIdentity&&
+                    stream.objects.Pending()==pending&&!stream.objects.Poisoned()&&
+                    partIO.writes==0);
+                ++waiting;break;
+            }
+            assert(tick==4&&outcome==OriginalObjectApplyResult::Applied&&
+                stream.objects.Pending()+1==pending&&partIO.writes==1);
+            value=part;++applied;
+        }else assert(stream.objects.Take(value));
         assert(isPart==(value.kind==OriginalHostObjectEvent::PartDepleted));
         if(isPart)assert(part.sequence==value.sequence&&
             authored.level==key.level&&authored.stage==key.stage&&
@@ -1090,6 +1161,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
     assert(!stream.objects.Poisoned());
     result[0]=jint(stream.objects.Pending());result[1]=jint(read);
     result[2]=successor&&tick==1?jint(stream.retiredObjects):0;
+    result[3]=jint(waiting);result[4]=jint(applied);result[5]=jint(partIO.writes);
+    result[6]=jint(partIO.sample.healthBits);result[7]=jint(partIO.sample.definition);
     stream.objectPollStage=uint32_t(stage);stream.objectPollTick=uint32_t(tick);
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;

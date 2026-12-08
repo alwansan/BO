@@ -1,4 +1,28 @@
 {
+  "workChatGuestPartApplicationJvmJni": {
+    "date": "2026-12-08",
+    "base": "e853967d4f7981fa427628833b3077901e93ca6f",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48026022928,
+      "storyJob": 147338765794,
+      "udp": 48026023627,
+      "marker": "ORIGINAL_COMMITTED_HOST_PART_SOURCE_JVM_JNI_PASS captures=6 deliveredPartRows=12",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Same sparse guest JNI FIFO now uses actual OriginalGuestHostObjectInbox::ApplyNext and OriginalAuthorizedPartAdapter for parts, with independent synthetic per-guest stage-local storage and fixture authority. At coherent tick3 identity unavailable, exact head retained and no write; at tick4 sample available, existing local-scope helper and transactional readback complete one fixture-only transition, unblock subsequent ordered values. New stage changes local generation and before values; old outstanding nonpart revoked as before. Java independently checks per-poll queue/order, waiting/applied/write counts and endpoint fields. Nonpart events remain detached Take values. No engine callback, live Java authority, real object resolution, production, workflow, guard or lab change.",
+    "test": "ORIGINAL_COMMITTED_GUEST_PART_APPLICATION_JVM_JNI_PASS waiting=12 applied=12 orderedReads=36 expected. No local run; automatic CI required.",
+    "blocker": "Actual original actor ownership, original engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatHostPartSourceJvmJni": {
     "date": "2026-12-08",
     "base": "72e50e1b1fe3988855c521b249188d59f1f4d9ea",
