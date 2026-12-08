@@ -250,3 +250,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_pipe_writer_lifetime_archive.mjs
       - name: Verify host pidfd waitid lifecycle archive only
         run: node qa/black-android-emulator/verify_host_pidfd_waitid_archive.mjs
+      - name: Verify host sendfile offsets archive only
+        run: node qa/black-android-emulator/verify_host_sendfile_offsets_archive.mjs
