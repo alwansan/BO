@@ -1,4 +1,24 @@
 {
+  "workChatRestartObjectiveStateOnlyJvmJni": {
+    "date": "2026-12-08",
+    "base": "4955521578d46207e703ff2b87548bfe053785a2",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48151724231,
+      "storyJob": 147780303160,
+      "udp": 48151724355,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_EVENTS_JVM_JNI_PASS pending=6 transfers=30 readbacks=30 completed=6 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24",
+      "disposition": "Correction verified; historical Story48149772843 fixture adapter failure remains recorded. Earlier TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only two valid complete state-only objective publications seq8/9, same 27 authored identities and counters from seq7, state scalar increases only up to 3. Actual per-view assembler holds previous complete on each first fragment; full tail selects each new source. Both detached native presentations compare every state and counter, body and NPC, no object/NPC/part mutations, quiet poll. No objective engine transition/interpretation of numeric states, live socket, production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_OBJECTIVE_STATE_ONLY_JVM_JNI_PASS pending=12 completed=12 transitions=114 quiet=6 bodyRows=70 objectiveRows=810 npcRows=90 stable=30 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached Java assembly/JNI presentation only, not applied inside the engine, no actual gameplay or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known network failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatPendingProgressAdapterCorrection": {
     "date": "2026-12-08",
     "base": "a2ffac34473a8751551a21bfa67383871a98e190",

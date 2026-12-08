@@ -92,6 +92,7 @@ public final class CommittedHostInputWireFixture {
     private static native int[] pollRestartObjectiveConvergence(int count,int self,int phase,byte[] objectives,long at);
     private static native int[] pollRestartCrossSourceOrder(int count,int self,int phase,int[] human,int[] npc,byte[] objectives,long at);
     private static native int[] pollRestartPendingProgressEvents(int count,int self,int phase,int[] events,byte[] objectives,long at);
+    private static native int[] pollRestartObjectiveStateOnly(int count,int self,int phase,byte[] objectives,long at);
     private static int[] storyWords(RoomStoryWire.Ticket ticket){
         final ByteBuffer session=ByteBuffer.wrap(ticket.session());
         return new int[]{session.getInt(),session.getInt(),session.getInt(),session.getInt(),
@@ -2375,6 +2376,74 @@ public final class CommittedHostInputWireFixture {
         }
     }
 
+    // Exercise state changes at fixed counters through the actual
+    // assembler and both native absolute presentation consumers.
+    private static void restartObjectiveStateOnly(int count,RoomStoryWire.Ticket ticket,
+        RoomObjectiveChunks.Assembler[] readers,byte[][] ids,long[] clock,int[] metrics)throws Exception{
+        final RoomObjectiveChunks.EncodedSnapshot[] updates=new RoomObjectiveChunks.EncodedSnapshot[2];
+        for(int seq=8;seq<=9;seq++){
+            final ByteBuffer records=ByteBuffer.allocate(27*16).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+            for(int i=0;i<ids.length;i++)
+                records.put(ids[i]).putInt(2000+2*i+(i%3==0?7:i%3==1?11:13)+(i%3==0?17:i%3==1?19:23))
+                    .putInt(Math.min(3,(i+1)%4+1+(seq-7)));
+            updates[seq-8]=RoomObjectiveChunks.encode(ticket,seq,records.array());
+            check(updates[seq-8].partCount()==2,"Valid state-only objective publication");
+        }
+        final RoomObjectiveChunks.Snapshot[] previous=new RoomObjectiveChunks.Snapshot[count+1];
+        for(int self=2;self<=count;self++){
+            previous[self]=readers[self].latest(ticket);
+            check(previous[self]!=null&&previous[self].sequence==7,"Existing complete objective source");
+        }
+        final int[] times={536,540,544,548,550};
+        for(int phase=1;phase<=5;phase++)for(int self=2;self<=count;self++){
+            final RoomObjectiveChunks.Assembler reader=readers[self];
+            if(phase<=4){
+                clock[0]+=1000000L;
+                final boolean pending=(phase%2)==1;
+                final RoomObjectiveChunks.Result outcome=reader.accept(ticket,updates[(phase-1)/2].body((phase-1)%2));
+                check(outcome==(pending?RoomObjectiveChunks.Result.PENDING:RoomObjectiveChunks.Result.COMPLETE),
+                    "Only full state-only publication becomes eligible");
+                ++metrics[pending?0:1];
+            }
+            final int sequence=7+Math.min(2,phase/2);
+            final RoomObjectiveChunks.Snapshot selected=reader.latest(ticket);
+            final boolean changed=phase==2||phase==4;
+            check(selected!=null&&selected.sequence==sequence&&
+                (selected!=previous[self])==changed,"Pending retains previous complete selection");
+            final long base=900000L+10000L*count+1000L*self+410;
+            final int others=ticket.participants&~(1<<(self-1)),writes=150+(self==2?0:32);
+            final int[] view=pollRestartObjectiveStateOnly(count,self,phase,objectiveEnvelope(selected),base+times[phase-1]);
+            final int[] header={26+count,24,others,27,writes,78,7,0,0,0,0,count-1,
+                (int)(base+(self==2?510:514)),3,sequence};
+            check(view!=null&&view.length==15+6*(count-1)+27*10+18,"Complete state-only view");
+            int q=0;
+            for(int word:header)check(view[q++]==word,"Stable unrelated presentation and exact sequence");
+            for(int id=1;id<=count;id++)if(id!=self){
+                final int[] row={id,2130+70*id+(id==1?45:0)+40*id,-2220-80*id-12*id,
+                    710+13*id+3*id,540*id+100+20*id,(id+2)%4};
+                for(int word:row)check(view[q++]==word,"Stable body pose");
+                ++metrics[4];
+            }
+            for(int i=0;i<ids.length;i++){
+                for(byte value:ids[i])check(view[q++]==(value&255),"Unchanged descriptor identity");
+                final int before=Math.min(3,(i+1)%4+1+sequence-7-(changed?1:0));
+                final int after=Math.min(3,(i+1)%4+1+sequence-7);
+                check(view[q++]==2000+2*i+(i%3==0?7:i%3==1?11:13)+(i%3==0?17:i%3==1?19:23)&&
+                    view[q++]==after,"Counter unchanged and exact selected state");
+                if(after!=before)++metrics[2];
+                ++metrics[5];
+            }
+            for(int slot:new int[]{2,17,31}){
+                final int[] row={slot,7000+slot,-7100-slot,7200+slot,slot==31?0:6600-slot,slot==31?1:0};
+                for(int word:row)check(view[q++]==word,"Stable exact NPC state");
+                ++metrics[6];
+            }
+            if(phase==5)++metrics[3];
+            ++metrics[7];previous[self]=selected;
+            check(q==view.length&&reader.latest(ticket)==selected,"No unexpected replacement");
+        }
+    }
+
     private static void inspectObjectValues(int count,int self,RoomStoryWire.Ticket ticket,
         int tick,int[] offered,long at,int[] metrics){
         final int[] result=pollSparseObjectValues(count,self,ticket.stage,tick,offered,at);
@@ -2461,7 +2530,7 @@ public final class CommittedHostInputWireFixture {
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
         int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics,
-        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics,int[] restartObjectMetrics,int[] restartPartMetrics,int[] restartSecondPartMetrics,int[] restartUpdateMetrics,int[] restartRecoveryMetrics,int[] restartResumedMetrics,int[] restartGapAppearanceMetrics,int[] restartGapProgressMetrics,int[] restartNpcOnlyMetrics,int[] restartNpcApplyMetrics,int[] restartNpcRecoveryMetrics,int[] restartCanonicalObjectMetrics,int[] restartMixedObjectMetrics,int[] restartNpcRebindMetrics,int[] restartObjectGapMetrics,int[] restartObjectSourceAdvanceMetrics,int[] restartFullNpcPoolMetrics,int[] restartObjectRingMetrics,int[] restartEmptyNpcObjectsMetrics,int[] restartLateProgressMetrics,int[] restartLateMotionMetrics,int[] restartNpcGapMetrics,int[] restartPreviousPoseExpiryMetrics,int[] restartTurnInPlaceMetrics,int[] restartSameReceiptMetrics,int[] restartIndividualMotionMetrics,int[] restartNpcAssemblyMetrics,int[] restartNpcConvergenceMetrics,int[] restartObjectiveConvergenceMetrics,int[] restartCrossSourceOrderMetrics,int[] restartPendingProgressEventsMetrics)throws Exception{
+        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics,int[] restartObjectMetrics,int[] restartPartMetrics,int[] restartSecondPartMetrics,int[] restartUpdateMetrics,int[] restartRecoveryMetrics,int[] restartResumedMetrics,int[] restartGapAppearanceMetrics,int[] restartGapProgressMetrics,int[] restartNpcOnlyMetrics,int[] restartNpcApplyMetrics,int[] restartNpcRecoveryMetrics,int[] restartCanonicalObjectMetrics,int[] restartMixedObjectMetrics,int[] restartNpcRebindMetrics,int[] restartObjectGapMetrics,int[] restartObjectSourceAdvanceMetrics,int[] restartFullNpcPoolMetrics,int[] restartObjectRingMetrics,int[] restartEmptyNpcObjectsMetrics,int[] restartLateProgressMetrics,int[] restartLateMotionMetrics,int[] restartNpcGapMetrics,int[] restartPreviousPoseExpiryMetrics,int[] restartTurnInPlaceMetrics,int[] restartSameReceiptMetrics,int[] restartIndividualMotionMetrics,int[] restartNpcAssemblyMetrics,int[] restartNpcConvergenceMetrics,int[] restartObjectiveConvergenceMetrics,int[] restartCrossSourceOrderMetrics,int[] restartPendingProgressEventsMetrics,int[] restartObjectiveStateOnlyMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -3101,6 +3170,7 @@ public final class CommittedHostInputWireFixture {
         restartObjectiveConvergence(count,restart,restartReaders,restartIds,restartClock,restartObjectiveConvergenceMetrics);
         restartCrossSourceOrder(count,restart,players,restartReaders,restartIds,restartCrossSourceOrderMetrics);
         restartPendingProgressEvents(count,restart,restartReaders,restartIds,restartClock,restartPendingProgressEventsMetrics);
+        restartObjectiveStateOnly(count,restart,restartReaders,restartIds,restartClock,restartObjectiveStateOnlyMetrics);
     }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
@@ -3110,7 +3180,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7],restartObjectMetrics=new int[6],restartPartMetrics=new int[9],restartSecondPartMetrics=new int[8],restartUpdateMetrics=new int[10],restartRecoveryMetrics=new int[8],restartResumedMetrics=new int[11],restartGapAppearanceMetrics=new int[9],restartGapProgressMetrics=new int[9],restartNpcOnlyMetrics=new int[11],restartNpcApplyMetrics=new int[8],restartNpcRecoveryMetrics=new int[7],restartCanonicalObjectMetrics=new int[8],restartMixedObjectMetrics=new int[8],restartNpcRebindMetrics=new int[7],restartObjectGapMetrics=new int[7],restartObjectSourceAdvanceMetrics=new int[7],restartFullNpcPoolMetrics=new int[8],restartObjectRingMetrics=new int[7],restartEmptyNpcObjectsMetrics=new int[8],restartLateProgressMetrics=new int[9],restartLateMotionMetrics=new int[7],restartNpcGapMetrics=new int[8],restartPreviousPoseExpiryMetrics=new int[8],restartTurnInPlaceMetrics=new int[10],restartSameReceiptMetrics=new int[10],restartIndividualMotionMetrics=new int[8],restartNpcAssemblyMetrics=new int[8],restartNpcConvergenceMetrics=new int[11],restartObjectiveConvergenceMetrics=new int[9],restartCrossSourceOrderMetrics=new int[9],restartPendingProgressEventsMetrics=new int[9];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7],restartObjectMetrics=new int[6],restartPartMetrics=new int[9],restartSecondPartMetrics=new int[8],restartUpdateMetrics=new int[10],restartRecoveryMetrics=new int[8],restartResumedMetrics=new int[11],restartGapAppearanceMetrics=new int[9],restartGapProgressMetrics=new int[9],restartNpcOnlyMetrics=new int[11],restartNpcApplyMetrics=new int[8],restartNpcRecoveryMetrics=new int[7],restartCanonicalObjectMetrics=new int[8],restartMixedObjectMetrics=new int[8],restartNpcRebindMetrics=new int[7],restartObjectGapMetrics=new int[7],restartObjectSourceAdvanceMetrics=new int[7],restartFullNpcPoolMetrics=new int[8],restartObjectRingMetrics=new int[7],restartEmptyNpcObjectsMetrics=new int[8],restartLateProgressMetrics=new int[9],restartLateMotionMetrics=new int[7],restartNpcGapMetrics=new int[8],restartPreviousPoseExpiryMetrics=new int[8],restartTurnInPlaceMetrics=new int[10],restartSameReceiptMetrics=new int[10],restartIndividualMotionMetrics=new int[8],restartNpcAssemblyMetrics=new int[8],restartNpcConvergenceMetrics=new int[11],restartObjectiveConvergenceMetrics=new int[9],restartCrossSourceOrderMetrics=new int[9],restartPendingProgressEventsMetrics=new int[9],restartObjectiveStateOnlyMetrics=new int[8];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -3612,8 +3682,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics,restartObjectMetrics,restartPartMetrics,restartSecondPartMetrics,restartUpdateMetrics,restartRecoveryMetrics,restartResumedMetrics,restartGapAppearanceMetrics,restartGapProgressMetrics,restartNpcOnlyMetrics,restartNpcApplyMetrics,restartNpcRecoveryMetrics,restartCanonicalObjectMetrics,restartMixedObjectMetrics,restartNpcRebindMetrics,restartObjectGapMetrics,restartObjectSourceAdvanceMetrics,restartFullNpcPoolMetrics,restartObjectRingMetrics,restartEmptyNpcObjectsMetrics,restartLateProgressMetrics,restartLateMotionMetrics,restartNpcGapMetrics,restartPreviousPoseExpiryMetrics,restartTurnInPlaceMetrics,restartSameReceiptMetrics,restartIndividualMotionMetrics,restartNpcAssemblyMetrics,restartNpcConvergenceMetrics,restartObjectiveConvergenceMetrics,restartCrossSourceOrderMetrics,restartPendingProgressEventsMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics,restartObjectMetrics,restartPartMetrics,restartSecondPartMetrics,restartUpdateMetrics,restartRecoveryMetrics,restartResumedMetrics,restartGapAppearanceMetrics,restartGapProgressMetrics,restartNpcOnlyMetrics,restartNpcApplyMetrics,restartNpcRecoveryMetrics,restartCanonicalObjectMetrics,restartMixedObjectMetrics,restartNpcRebindMetrics,restartObjectGapMetrics,restartObjectSourceAdvanceMetrics,restartFullNpcPoolMetrics,restartObjectRingMetrics,restartEmptyNpcObjectsMetrics,restartLateProgressMetrics,restartLateMotionMetrics,restartNpcGapMetrics,restartPreviousPoseExpiryMetrics,restartTurnInPlaceMetrics,restartSameReceiptMetrics,restartIndividualMotionMetrics,restartNpcAssemblyMetrics,restartNpcConvergenceMetrics,restartObjectiveConvergenceMetrics,restartCrossSourceOrderMetrics,restartPendingProgressEventsMetrics,restartObjectiveStateOnlyMetrics);
         }
+        check(java.util.Arrays.equals(restartObjectiveStateOnlyMetrics,new int[]{12,12,114,6,70,810,90,30}),
+            "Complete independently published objective state-only transitions");
+        System.out.println("ORIGINAL_COMMITTED_RESTART_OBJECTIVE_STATE_ONLY_JVM_JNI_PASS pending="+
+            restartObjectiveStateOnlyMetrics[0]+" completed="+restartObjectiveStateOnlyMetrics[1]+
+            " transitions="+restartObjectiveStateOnlyMetrics[2]+" quiet="+restartObjectiveStateOnlyMetrics[3]+
+            " bodyRows="+restartObjectiveStateOnlyMetrics[4]+" objectiveRows="+restartObjectiveStateOnlyMetrics[5]+
+            " npcRows="+restartObjectiveStateOnlyMetrics[6]+" stable="+restartObjectiveStateOnlyMetrics[7]+" fixture only");
         check(java.util.Arrays.equals(restartPendingProgressEventsMetrics,new int[]{6,30,30,6,6,56,648,72,24}),
             "Complete independent ordinary events during pending progress");
         System.out.println("ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_EVENTS_JVM_JNI_PASS pending="+
