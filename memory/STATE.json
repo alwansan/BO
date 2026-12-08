@@ -1,4 +1,24 @@
 {
+  "workChatRestartCanonicalObjectsJvmJni": {
+    "date": "2026-12-08",
+    "base": "9607a91229e08756b40623cc8bac286224313645",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48102137202,
+      "storyJob": 147604009124,
+      "udp": 48102137134,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_NPC_RECOVERY_JVM_JNI_PASS rejected=12 retained=6 empty=6 returned=6 quiet=30 readbacks=12 partsStable=30",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only same canonical coordinator, native FIFO after seq6, Java codecs deliver valid NPC tick7 and six ordinary object events seq7–12. Missing NPC identity blocks all object probes; local NPC publication permits two exact updates but unresolved FIFO head blocks later ready objects. Local head publication then applies four events, leaves two, next poll applies two, final poll is quiet. Independent synthetic actor identity, state and ordered verification. Stable parts, objective selection and human receipt. No production, guards, workflows or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_CANONICAL_OBJECTS_JVM_JNI_PASS transfers=36 npcWaiting=6 headWaiting=6 npcReadbacks=12 firstSlice=24 secondSlice=12 quiet=6 partsStable=30 expected; automatic CI required; not run locally.",
+    "blocker": "Local handles and state are synthetic; generic object writer is fixture-only. No real engine resolver, world mutation, live TLS, original gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartNpcRecoveryJvmJni": {
     "date": "2026-12-08",
     "base": "2890e513c6ec44784cfd3f6d0be1e46fbfa1959a",

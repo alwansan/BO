@@ -1,3 +1,13 @@
+## Chat Work — تكامل NPC مع FIFO أحداث العالم وتطبيق محدود، 2026-12-08
+
+على `9607a91229e08756b40623cc8bac286224313645`: Story48102137202/job147604009124 وUDP48102137134 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_RECOVERY_JVM_JNI_PASS rejected=12 retained=6 empty=6 returned=6 quiet=30 readbacks=12 partsStable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس منسق OriginalGuestCanonicalApplyFrame وصندوق الأحداث بعد seq6، ترميز Java صحيح لـNPC tick7 و6 أحداث اعتيادية seq7–12. غياب هوية NPC يمنع حتى فحص الأحداث؛ نشرها محلياً يسمح بتطبيق صفين لكن رأس FIFO غير المؤهل يمنع تخطيه. نشر الرأس يتيح أربعة تطبيقات مؤكدة ثم اثنين في poll التالي، ثم poll هادئ. هويات وأجسام وقراءات محلية اصطناعية منفصلة؛ ثبات الأجزاء والأهداف ومصدر البشر. لا تغيير إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_CANONICAL_OBJECTS_JVM_JNI_PASS transfers=36 npcWaiting=6 headWaiting=6 npcReadbacks=12 firstSlice=24 secondSlice=12 quiet=6 partsStable=30. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استعادة تطبيق NPC بعد انتهاء صلاحية البشر وقائمة فارغة، 2026-12-08
 
 على `2890e513c6ec44784cfd3f6d0be1e46fbfa1959a`: Story48095890562/job147581752620 وUDP48095890582 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_APPLICATION_JVM_JNI_PASS baseline=6 waiting=12 published=12 batches=18 quiet=18 readbacks=36 rejected=6 partsStable=24. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
