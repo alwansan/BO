@@ -11,6 +11,7 @@
 #include "guest_committed_pose_ingress.hpp"
 #include "host_committed_pose_ingress.hpp"
 #include "host_actor_pose_readback.hpp"
+#include "committed_host_actor_frame.hpp"
 #include "../room_network/original_all_other_humans_contract.hpp"
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
@@ -247,31 +248,51 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 constexpr std::array<float,5> fx{0.f,0.f,1.f,0.f,-1.f};
                 constexpr std::array<float,5> fz{0.f,1.f,0.f,-1.f,0.f};
                 constexpr std::array<int32_t,5> yaw{0,0,9000,18000,-9000};
-                std::array<HostWorldReadbackRow,4> rows{};
+                std::array<HostActorPoseBinding,4> bindings{};
+                std::array<PoseMemory,5> memories{};
                 for(uint8_t id=1;id<=count;++id){
                     const uint32_t actor=id==1?scene.p1Actor:proofs[id].resources.actor;
-                    const HostActorPoseBinding binding{scene.originalScene,generations[id],
-                        frame,actor,id,0};
-                    const PoseMemory memory{actor,{float(world.x[id])/100.f,
+                    bindings[count-id]={scene.originalScene,generations[id],frame,actor,id,0};
+                    memories[id]={actor,{float(world.x[id])/100.f,
                         float(world.y[id])/100.f,float(id),fx[id],fz[id]}};
-                    unsigned witnessed=0;
-                    const auto row=ReadHostActorPoseRow(binding,memory,[&](const auto& live)noexcept{
-                        ++witnessed;
+                }
+                unsigned frameChecks=0,visits=0;
+                std::array<unsigned,5> witnessed{};
+                std::array<uint8_t,8> readOrder{};
+                const auto captured=ReadCommittedHostActorFrame(host,ticket,lanes,
+                    scene.originalScene,frame,42,updated,generations,
+                    std::span<const HostActorPoseBinding>(bindings.data(),count),
+                    [&](const HostActorPoseBinding& b)noexcept -> const PoseMemory& {
+                        assert(visits<readOrder.size());
+                        readOrder[visits++]=b.peer;
+                        return memories[b.peer];
+                    },
+                    [&](const MissionTicket& current,uint64_t native,uint32_t observedFrame,
+                        uint32_t revision)noexcept{
+                        ++frameChecks;
+                        return current==ticket&&native==scene.originalScene&&
+                            observedFrame==frame&&revision==42&&world.active==1&&!world.batch&&
+                            updated==OriginalHumanUpdateStatus::Updated;
+                    },
+                    [&](const HostActorPoseBinding& live)noexcept{
+                        const uint8_t id=live.peer;
+                        if(id<1||id>count)return false;
+                        ++witnessed[id];
                         return world.active==1&&!world.batch&&
                             updated==OriginalHumanUpdateStatus::Updated&&
                             live.nativeScene==scene.originalScene&&live.originalFrame==frame&&
-                            live.peer==id&&live.actorGeneration==generations[id]&&
+                            live.actorGeneration==generations[id]&&
                             live.actor==(id==1?scene.p1Actor:proofs[id].resources.actor)&&
                             (id==1||lanes.PadReady(id,ticket.scene_epoch))&&!live.flags;
                     });
-                    assert(row&&witnessed==5&&row->pose.id==id&&
-                        row->pose.x==world.x[id]&&row->pose.y==world.y[id]&&
-                        row->pose.z==100*id&&row->pose.yaw==yaw[id]&&!row->pose.flags);
-                    rows[count-id]=*row;
+                assert(frameChecks==4&&visits==2u*count);
+                for(uint8_t id=1;id<=count;++id){
+                    assert(witnessed[id]==10&&readOrder[count-id]==id&&readOrder[count+id-1]==id);
+                    assert(captured&&captured->humans[id].id==id&&
+                        captured->humans[id].x==world.x[id]&&captured->humans[id].y==world.y[id]&&
+                        captured->humans[id].z==100*id&&captured->humans[id].yaw==yaw[id]&&
+                        !captured->humans[id].flags);
                 }
-                const auto captured=CaptureCommittedHostWorldReadback(host,ticket,lanes,
-                    scene.originalScene,frame,42,updated,true,generations,
-                    std::span<const HostWorldReadbackRow>(rows.data(),count));
                 assert(captured&&captured->ticket==ticket&&captured->originalFrame==frame&&
                     captured->rosterRevision==42&&captured->humans[1].x==77);
                 for(uint8_t id=1;id<=count;++id){
@@ -446,5 +467,6 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     std::cout<<"ORIGINAL_COMMITTED_GUEST_POSE_INGRESS_PASS new scoped guest inbox acceptance supplies complete pose gate input, self stays hidden, receive clock and shortened budget unchanged; fixture only\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_POSE_INGRESS_PASS host remote pose input from newly accepted other-human source, P1 from same current post-update readback only, preserved read clock and 350ms budget, all perspectives across two stages; fixture only\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_ACTOR_POSE_READBACK_PASS original-layout feet and forward quantization, independent fixture actor bindings and five lifetime observations per row, exact canonical body display across all perspectives and two stages; no native IO provider\n";
+    std::cout<<"ORIGINAL_COMMITTED_HOST_ACTOR_FRAME_READBACK_PASS complete distinct roster spans, two bounded whole-roster passes in opposite order, four independent frame checks, same exact detached pose values and full display chain across two stages; fixture only\n";
 }
 } // namespace bo_story

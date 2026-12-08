@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedHostActorFrameReadback": {
+    "date": "2026-12-08",
+    "base": "e54a6d217d1aa9207b22603cad1d299607107987",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47976107092,
+      "storyJob": 147173740201,
+      "udp": 47976107062,
+      "marker": "ORIGINAL_COMMITTED_HOST_ACTOR_POSE_READBACK_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "ReadCommittedHostActorFrame composes existing actor-layout row observation and CaptureCommittedHostWorldReadback. Independently qualified full committed frame, exact roster and current generations, distinct full actor spans, complete bounded first pass and reversed confirmation pass with exact quantized values and frame/generation; four current-frame checks. No implicit native atomicity, retry, publication, writes, actor IO installation or guard change.",
+    "test": "ORIGINAL_COMMITTED_HOST_ACTOR_FRAME_READBACK_PASS expected: fixture feeds full roster actor bindings in reversed order, verifies two complete opposite-order passes, 10 current-binding observations per actor and four frame checks, exact 2–4 player two-stage body display chain. Not run locally; CI pending.",
+    "blocker": "Original extra-human native setup and allocation lifetime IO remain unimplemented; independent fixture lifetime is not real-engine proof.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and literal marker; continue independent ordinary valid-input integration without private path/assets/keys/lab. Two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostActorPoseReadback": {
     "date": "2026-12-08",
     "base": "28feb770e5230255ea813afdbe557eadc46477e8",
