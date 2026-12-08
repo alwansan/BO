@@ -9,6 +9,8 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.atomic.AtomicReference;
 
 public final class CommittedHostInputWireFixture {
     private CommittedHostInputWireFixture(){}
@@ -133,6 +135,20 @@ public final class CommittedHostInputWireFixture {
         check(Math.abs(value)>=200&&Math.abs(value)<=400,"Sparse fixture axis domain");
         return Integer.signum(value)*((Math.abs(value)*32768+999)/1000);
     }
+    // Offline peer queue slots: same monitor and actual existing queue
+    // selection/heartbeat helpers, no Server/Peer/socket or writer thread.
+    private static final class FixtureWorldQueue {
+        final Object monitor;
+        final ArrayBlockingQueue<byte[]> control=new ArrayBlockingQueue<>(4);
+        final AtomicReference<RoomTls.HostWorldPublication> latest=new AtomicReference<>();
+        FixtureWorldQueue(Object monitor){this.monitor=monitor;}
+        RoomTls.HostWorldPublication offer(RoomTls.HostWorldPublication frame){
+            synchronized(monitor){return latest.getAndSet(frame);}
+        }
+        RoomTls.HostWorldPublication take(){
+            return RoomTls.takeHostWorldFrame(monitor,control,latest);
+        }
+    }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
         int worldFrames=0,guestViews=0,remoteRows=0,displayViews=0,bodyRows=0;
@@ -143,6 +159,7 @@ public final class CommittedHostInputWireFixture {
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
         int hostViews=0,hostBodyRows=0;
+        int queuedPublications=0,regularTakes=0,gapTakes=0,blockedTakes=0,replacedFrames=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -159,6 +176,11 @@ public final class CommittedHostInputWireFixture {
             final int[] sequence=new int[5];
             final int[][] expected=new int[5][9];
             final int[] totalX=new int[5],totalY=new int[5],connectedFrames=new int[5];
+            final Object queueMonitor=new Object();
+            final List<FixtureWorldQueue> regularQueues=new ArrayList<>();
+            for(int self=2;self<=count;self++)
+                regularQueues.add(new FixtureWorldQueue(queueMonitor));
+            final FixtureWorldQueue gapQueue=new FixtureWorldQueue(queueMonitor);
             int[] lastBeforeGap=null;
             long lastBeforeGapAt=0;
             int[] currentNpcs=null;
@@ -269,12 +291,65 @@ public final class CommittedHostInputWireFixture {
                     check(pendingObjective.partCount()==2,"Two-part objective fixture");
                     ++hostObjectiveCaptures;hostObjectiveRecords+=records.length/16;
                 }
-                final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(
-                    RoomWire.decode(RoomWorldSnapshotWire.encode(
-                        RoomWorldSnapshotWire.create(ticket,tick,avatars))));
-                check(snapshot.matches(ticket)&&snapshot.tick==tick&&snapshot.avatars.size()==count,
-                    "Sparse post-update Java wire round trip");
+                // Source stamp comes from the actual JNI host display's
+                // accepted readback, NOT this Java encode/selection time.
+                // This is an explicitly shared synthetic host clock domain.
+                final int hostReceiptIndex=projectionStart+(count-1)*projectionLength+4+6;
+                final long sourceNs=1000000L*view[hostReceiptIndex];
+                check(sourceNs==1000000L*(7000000+1000*count+10*tick),
+                    "Native capture source stamp");
+                final byte[] wire=RoomWorldSnapshotWire.encode(
+                    RoomWorldSnapshotWire.create(ticket,tick,avatars));
+                final RoomTls.HostWorldPublication publication=
+                    new RoomTls.HostWorldPublication(wire,sourceNs);
+                check(publication.freshAt(sourceNs+2000000L),
+                    "Original source age includes fixture encoding cost");
+                for(FixtureWorldQueue queue:regularQueues)
+                    check(queue.offer(publication)==null,"Independent normal queue slot");
+                final RoomTls.HostWorldPublication previous=gapQueue.offer(publication);
+                check((previous!=null)==(tick>=5&&tick<=9),
+                    "Only undelivered gap frames are superseded");
+                if(previous!=null){
+                    final RoomWorldSnapshotWire.Snapshot superseded=
+                        RoomWorldSnapshotWire.parse(RoomWire.decode(previous.frame));
+                    check(superseded.matches(ticket)&&superseded.tick==tick-1,
+                        "Superseded exact prior complete frame");
+                    ++replacedFrames;
+                }
+                ++queuedPublications;
+                // One writer selection opportunity per fixture tick.
+                // Real control priority, not a manually skipped JNI call.
+                final boolean blocked=tick>=4&&tick<=8;
+                RoomTls.HostWorldPublication gapSelected=null;
+                if(blocked){
+                    final byte[] heartbeat=RoomWire.pulse(RoomWire.PONG,tick);
+                    check(RoomTls.offerHostHeartbeat(queueMonitor,gapQueue.control,heartbeat),
+                        "Valid pending host control");
+                    check(gapQueue.take()==null&&gapQueue.latest.get()==publication,
+                        "Pending control does not consume latest world");
+                    final byte[] selectedControl=gapQueue.control.poll();
+                    check(selectedControl==heartbeat&&
+                        RoomWire.parsePulse(RoomWire.decode(selectedControl))==tick,
+                        "Consume valid control without consuming world");
+                    ++blockedTakes;
+                }else{
+                    gapSelected=gapQueue.take();
+                    check(gapSelected==publication&&gapQueue.latest.get()==null&&
+                        gapSelected.freshAt(sourceNs+40000000L),
+                        "Gap writer selects only latest publication with original age");
+                    ++gapTakes;
+                }
                 for(int self=2;self<=count;self++){
+                    final FixtureWorldQueue queue=regularQueues.get(self-2);
+                    final RoomTls.HostWorldPublication selectedWorld=queue.take();
+                    check(selectedWorld==publication&&queue.latest.get()==null&&
+                        selectedWorld.freshAt(sourceNs+1000000L*(10+self)),
+                        "Independent normal world selection retains source stamp");
+                    ++regularTakes;
+                    final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(
+                        RoomWire.decode(selectedWorld.frame));
+                    check(snapshot.matches(ticket)&&snapshot.tick==tick&&snapshot.avatars.size()==count,
+                        "Queued post-update Java wire round trip");
                     final RoomWire.State state=RoomWire.parseState(RoomWire.decode(
                         RoomWire.state(RoomWire.ROSTER,session,new byte[16],players.get(self-1).id,
                             ticket.rosterRevision,"Sparse",players)));
@@ -377,9 +452,9 @@ public final class CommittedHostInputWireFixture {
                         ++objectiveViews;
                     }
                     check(atRow==received.length,"Complete detached guest display");
-                    // A separate P2 receive history skips valid host
-                    // publications 4..8. All normal streams above remain
-                    // current; other guests do not share this gap.
+                    // Separate P2 receive history consumes the actual
+                    // selected queue frame; a control-priority turn leaves
+                    // its latest value pending. Normal streams continue.
                     if(self==2){
                         if(tick==3){lastBeforeGap=packed.clone();lastBeforeGapAt=guestAt;}
                         if(tick==9){
@@ -390,13 +465,22 @@ public final class CommittedHostInputWireFixture {
                                 intermittentGuestWorld(count,0,null,lastBeforeGapAt+81));
                             intermittentPolls+=2;
                         }
-                        if(tick<=3||tick>=9){
+                        if(gapSelected!=null){
+                            final RoomWorldSnapshotWire.Snapshot gapSnapshot=
+                                RoomWorldSnapshotWire.parse(RoomWire.decode(gapSelected.frame));
+                            check(gapSnapshot.matches(ticket)&&gapSnapshot.tick==tick,
+                                "Selected gap frame carries exact committed scope and tick");
+                            final int[] gapPacked=RoomGuestHostWorldSource.pack(ticket,gapSnapshot,state);
+                            check(java.util.Arrays.equals(gapPacked,packed),
+                                "Latest selected gap frame equals independent normal perspective");
+                            final int[] gapEnvelope=guestEnvelope.clone();
+                            System.arraycopy(gapPacked,0,gapEnvelope,8,gapPacked.length);
                             final int step=tick<=3?tick-1:tick-4;
-                            checkIntermittent(count,step,packed,
-                                intermittentGuestWorld(count,tick,guestEnvelope,guestAt));
+                            checkIntermittent(count,step,gapPacked,
+                                intermittentGuestWorld(count,gapSnapshot.tick,gapEnvelope,guestAt));
                             ++intermittentSamples;
                             if(tick==11)++recoveries;
-                        }
+                        }else check(blocked,"Only control priority interrupts gap delivery");
                     }else if(tick>=4&&tick<=8){
                         check(shown,"Other guest remains current through P2 gap");
                         ++continuingOtherViews;
@@ -437,8 +521,18 @@ public final class CommittedHostInputWireFixture {
                 ++worldFrames;
                 ++polls;if(n==0)++idle;
             }
+            check(gapQueue.latest.get()==null&&gapQueue.control.isEmpty(),
+                "Gap slot drained on recovery");
+            for(FixtureWorldQueue queue:regularQueues)
+                check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
         }
         check(polls==33&&idle==17&&rows==18,"Complete sparse poll coverage");
+        check(queuedPublications==33&&regularTakes==66&&gapTakes==18&&
+            blockedTakes==15&&replacedFrames==15,"Complete queue-to-guest chain");
+        System.out.println("ORIGINAL_COMMITTED_HOST_WORLD_QUEUE_JVM_JNI_PASS publications="+
+            queuedPublications+" normalTakes="+regularTakes+" gapTakes="+gapTakes+
+            " controlBlocked="+blockedTakes+" replaced="+replacedFrames+
+            " actual latest-only selection and original synthetic source age, no sockets; fixture only");
         check(visits==66&&connected==42,"Complete sparse scheduler coverage");
         check(worldFrames==33&&guestViews==66&&remoteRows==154,"Complete sparse guest world coverage");
         check(hostPoseRows==99&&hostPoseReads==198&&hostPoseChecks==990&&hostFrameChecks==132,

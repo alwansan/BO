@@ -1,4 +1,28 @@
 {
+  "workChatHostWorldQueueJvmJni": {
+    "date": "2026-12-08",
+    "base": "c8ac12011ae1d9ec421fa72fcc351e5b5a9da9b6",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48006354043,
+      "storyJob": 147273407792,
+      "udp": 48006353998,
+      "marker": "ORIGINAL_COMMITTED_HOST_GUEST_RECIPROCAL_JVM_JNI_PASS hostViews=33 hostRows=66 guestViews=66 guestBodyRows=126",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Route actual sparse captured actor world wire through existing RoomTls.HostWorldPublication, takeHostWorldFrame and offerHostHeartbeat with one fixture monitor and independent latest-only peer slots. Native synthetic capture stamp retained in explicitly shared fixture clock domain. Valid control priority interrupts only separate P2 receive history, replaces prior pending frames, latest selection drives existing Java pack and JNI gap recovery. Normal streams decode selected publication. No Server/Peer/writer/socket or real transport; no production/guard/workflow changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_WORLD_QUEUE_JVM_JNI_PASS publications=33 normalTakes=66 gapTakes=18 controlBlocked=15 replaced=15 expected. No local run; automatic CI pending.",
+    "blocker": "Actual original actor ownership, engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatHostGuestReciprocalJvmJni": {
     "date": "2026-12-08",
     "base": "98642cf6738c11ba9c492c9a44852a9acba8f38d",
