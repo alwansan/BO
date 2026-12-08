@@ -1,3 +1,13 @@
+## Chat Work — عرض التقدم بعد عودة NPC مع تحديث مستقل للأهداف، 2026-12-08
+
+على `cdc231e715b47aaf18a3534c6afee9ff61ad7437`: Story48118426182/job147662075459 وUDP48118426058 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_EMPTY_NPC_OBJECTS_JVM_JNI_PASS empty=6 emptyEvents=24 transfers=30 npcReadbacks=18 suffix=6 quiet=6 untouched=558 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: التقاط رابع مستقل للأهداف عبر committed capture و27 وصفاً؛ Java تجمع جزأين وتبقي seq3 حتى اكتمال seq4. مصدر بشري صالح tick15 عبر بوابة الوضعيات السابقة مع NPC tick16 الحالية. قراءة العرض المستقل والموحد الموجودين؛ ثبات تعيينات الأجسام وقيم NPC الدقيقة، انتقال الأهداف دفعة واحدة دون إعادة كتابة NPC أو العناصر أو الأجزاء. اختبار اصطناعي فقط، لا تغيير إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_LATE_PROGRESS_JVM_JNI_PASS captures=3 pending=6 completed=6 objectiveRows=486 changed=54 npcRows=54 human=6 quiet=6 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار أحداث العالم مع NPC فارغة ثم عودة أعضاء محددين، 2026-12-08
 
 على `b63b4316cb15539c3f1a8ef1cf64e16a1d995c1a`: Story48116406035/job147654893486 وUDP48116405862 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_RING_JVM_JNI_PASS transfers=408 slices=102 readbacks=408 repeated=360 full=12 quiet=6 stable=108. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
