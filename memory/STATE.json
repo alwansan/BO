@@ -1,4 +1,28 @@
 {
+  "workChatHostPartIdentityJvmJni": {
+    "date": "2026-12-08",
+    "base": "b93dd5aead9d567bff9e2dd6e12bb9b61facb487",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48031252512,
+      "storyJob": 147356537379,
+      "udp": 48031252369,
+      "marker": "ORIGINAL_COMMITTED_PART_RESOLUTION_JVM_JNI_PASS firstSlot=6 secondSlot=6 intactNeighbors=12 waiting=12",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Replace ready-made host part samples with independently authored bounded synthetic host byte storage. Fixture callback premise supplies local object address and part index only; actual IdentifyOriginalUnitProp reverse resolver and SampleOriginalUnitPropPart recover authored key and before/after endpoints, verify exact identity and unchanged adjacent object, then BuildOriginalHostPartDepletionPayload supplies existing Java codec and guest FIFO. Alternating host packed slots; different host/guest layout and local generations; Java independent oracle checks slot and neighbor values. No engine memory/callback, live transport, production, guard, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_HOST_PART_IDENTITY_JVM_JNI_PASS firstSlot=3 secondSlot=3 intactNeighbors=6 deliveredPartRows=12 expected. No local run; automatic CI required.",
+    "blocker": "Actual original actor ownership, original engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatPartResolutionJvmJni": {
     "date": "2026-12-08",
     "base": "7a77b8a4dcbf6cebf443f71be4cfab471e657863",

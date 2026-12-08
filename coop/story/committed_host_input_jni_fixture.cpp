@@ -1128,26 +1128,83 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostPart(
         uint8_t((1u<<count)-1u)};
     if(host.propCaptures+1u!=uint32_t(stage)||host.nextPoll!=(next?11:tick)||
        !host.mission.MatchesCommitted(ticket))return nullptr;
+    // Independent host-side fixture publication. The callback premise
+    // supplies only its local object address and part index. The authored
+    // key and both sampled endpoints are obtained by the existing readers.
+    SparsePropMemory memory;
+    memory.bytes.assign(0x300000u,0);
+    const uint32_t world=(next?0x210000u:0x100000u)+uint32_t(count)*0x10000u;
+    const uint32_t unit=world+(next?0x5250u:0x49D0u);
+    const uint32_t objects=world+0x7000u,header=world+0x9000u,table=header+0x100u;
+    const uint32_t unitIndex=next?9u:7u;
+    const bool first=((count+stage)&1)!=0;
+    const uint32_t targetSlot=first?0u:1u;
+    const uint32_t callbackObject=objects+targetSlot*0x200u;
+    const uint8_t callbackPart=uint8_t(next?0:1);
+    const uint64_t generation=uint64_t((next?30:10)+count);
+    const auto liveGeneration=[&](uint32_t w,uint32_t u)noexcept{
+        return w==world&&u==unit?generation:0u;
+    };
+    auto set=[&](uint32_t address,uint32_t value){memory.Write32(address,value);};
+    set(unit_observation::kWorldRoot,world);
+    set(world+0x5AE0u,0x1Cu);set(world+0x5AE4u,0x1Du);
+    set(world+0x5AECu,uint32_t(stage)<<8);
+    set(unit,0x1Cu);set(unit+4,unitIndex);set(unit+8,unitIndex);
+    set(unit+0x38u,1);set(unit+0xCu,header);set(unit+0x1Cu,objects);
+    set(unit+0x34u,2);set(header,24);set(header+0x90u,20u<<16);
+    set(header+0x2Cu,table);set(world+0x5CB4u,objects);
+    for(uint32_t i=0;i<2;++i){
+        const bool target=i==targetSlot;
+        const uint32_t object=objects+i*0x200u;
+        const uint32_t row=table+(target?14u:first?18u:2u)*0x50u;
+        const uint32_t parts=world+0xA000u+i*0x40u;
+        const uint32_t part=parts+uint32_t(target?callbackPart:0)*0xCu;
+        set(object,0x28ED98u);set(object+0xC4u,4);
+        set(object+0x114u,row);set(object+0xB0u,i?0:objects+0x200u);
+        set(row+0x48u,11);set(object+8u,11);
+        set(row+0x4Cu,6);set(object+0xCu,6);
+        set(object+0x1A0u,parts);
+        set(object+0x1F4u,(target?(next?3u:2u):1u)<<8);
+        set(part,target?(next?0x40000000u:0x3f800000u):0x40800000u);
+        set(part+4u,target?(next?8u:3u):91u);
+    }
     const OriginalHostPropSourceScope beforeScope{
-        uint32_t((next?270:170)+count),next?0x300000u:0x100000u,0,uint32_t(stage),{}};
-    const OriginalHostPropSourceScope afterScope=beforeScope;
-    const OriginalUnitPropKey authored{0,uint8_t(stage),next?9u:7u,20,14};
-    const OriginalUnitPropPartSample before{
-        {next?0x400000u:0x200000u,next?0x410000u:0x210000u,
-         next?0x420000u:0x220000u,next?19u:9u},
-        next?0x430000u:0x230000u,next?8u:3u,next?0x40000000u:0x3f800000u,
-        uint8_t(next?0:1),uint8_t(next?3:2)};
-    auto after=before;after.healthBits=0;after.definition=UINT32_MAX;
+        uint32_t((next?270:170)+count),world,0,uint32_t(stage),{}};
+    OriginalUnitPropKey authored{},neighbor{},afterKey{};
+    OriginalUnitPropPartSample before{},after{},neighborBefore{},neighborAfter{};
+    const uint32_t otherObject=objects+(1u-targetSlot)*0x200u;
+    if(!IdentifyOriginalUnitProp(memory,liveGeneration,world,callbackObject,authored)||
+       !IdentifyOriginalUnitProp(memory,liveGeneration,world,otherObject,neighbor)||
+       authored==neighbor||
+       !SampleOriginalUnitPropPart(memory,liveGeneration,world,authored,callbackPart,before)||
+       !SampleOriginalUnitPropPart(memory,liveGeneration,world,neighbor,0,neighborBefore)||
+       before.prop.object!=callbackObject||neighborBefore.prop.object!=otherObject)return nullptr;
+    // Simulate one local transition in fixture-owned bytes only. This
+    // does not call an original engine callback or establish its ABI.
+    const uint32_t endpoint=memory.Read32(callbackObject+0x1A0u)+uint32_t(callbackPart)*0xCu;
+    if(endpoint!=before.part)return nullptr;
+    set(endpoint,0);set(endpoint+4u,UINT32_MAX);
+    const OriginalHostPropSourceScope afterScope{
+        beforeScope.episode,unit_observation::World(memory),
+        unit_observation::Scene(memory,world)>>8u,
+        unit_observation::Scene(memory,world)&255u,{}};
+    if(!IdentifyOriginalUnitProp(memory,liveGeneration,world,callbackObject,afterKey)||
+       afterKey!=authored||
+       !SampleOriginalUnitPropPart(memory,liveGeneration,world,afterKey,callbackPart,after)||
+       !SampleOriginalUnitPropPart(memory,liveGeneration,world,neighbor,0,neighborAfter)||
+       neighborBefore!=neighborAfter)return nullptr;
     OriginalHostPartDepletionPayload payload{};
     if(!BuildOriginalHostPartDepletionPayload(beforeScope,afterScope,authored,
-        before,after,before.prop.generation,payload)||
+        before,after,liveGeneration(world,unit),payload)||
        !host.mission.MatchesCommitted(ticket))return nullptr;
-    const std::array<jint,16> result{
+    const std::array<jint,19> result{
         jint(payload.episode),jint(payload.level),jint(payload.stage),
         jint(ticket.scene_epoch),43,jint(ticket.nonce>>32),jint(ticket.nonce&0xffffffffu),
         jint(ticket.participants),jint(payload.stableKey>>32),jint(payload.stableKey&0xffffffffu),
         jint(payload.partIndex),jint(payload.partCount),jint(payload.definition),
-        jint(payload.previousHealthBits),next?1:2,tick};
+        jint(payload.previousHealthBits),next?1:2,tick,
+        jint(1u+(before.prop.object-objects)/0x200u),
+        jint(neighborAfter.healthBits),jint(neighborAfter.definition)};
     auto out=env->NewIntArray(jsize(result.size()));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,jsize(result.size()),result.data());

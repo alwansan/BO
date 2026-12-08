@@ -1,3 +1,15 @@
+## Chat Work — الهوية العكسية لمصدر الجزء لدى المضيف عبر JVM/JNI، 2026-12-08
+
+على `b93dd5aead9d567bff9e2dd6e12bb9b61facb487` CI 2/2: Story48031252512/job147356537379 وUDP48031252369. ثبت ORIGINAL_COMMITTED_PART_RESOLUTION_JVM_JNI_PASS firstSlot=6 secondSlot=6 intactNeighbors=12 waiting=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: استبدال عينات المضيف الجاهزة بذاكرة fixture مستقلة محدودة؛ فرضية callback تعطي عنوان الكائن المحلي ورقم الجزء فقط، وIdentifyOriginalUnitProp وSampleOriginalUnitPropPart يستخرجان المفتاح المؤلف والعينة قبل/بعد التغير الاصطناعي. يطابق الهوية مرة ثانية ويحفظ الجزء المجاور ثم يستخدم BuildOriginalHostPartDepletionPayload وJava codec وFIFO الضيوف الحاليين. موضع المضيف المحلي يتناوب بين موقعين، والبيانات والأجيال مستقلة عن الضيف؛ Java تقارن الموقع والجزء المجاور وكل الحقول السابقة. لا ذاكرة أو callback محرك فعلي أو قبول نشر حي أو تغيير إنتاج/حراس/workflow/مختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_PART_IDENTITY_JVM_JNI_PASS firstSlot=3 secondSlot=3 intactNeighbors=6 deliveredPartRows=12. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — حل هوية الجزء من بايتات محلية اصطناعية عبر JVM/JNI، 2026-12-08
 
 على `7a77b8a4dcbf6cebf443f71be4cfab471e657863` CI 2/2: Story48029402240/job147350220162 وUDP48029402346. ثبت ORIGINAL_COMMITTED_NATURAL_PART_RECEIPT_JVM_JNI_PASS recorded=6 converged=6 directWrites=6 orderedReads=36. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

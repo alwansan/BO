@@ -266,7 +266,8 @@ public final class CommittedHostInputWireFixture {
             final int[] expected={ (next?270:170)+count,0,ticket.stage,
                 ticket.sceneEpoch,43,0,(int)ticket.token,ticket.participants,
                 next?9:7,(20<<16)|14,next?0:1,next?3:2,next?8:3,
-                next?0x40000000:0x3f800000,seq,tick };
+                next?0x40000000:0x3f800000,seq,tick,
+                ((count+ticket.stage)&1)!=0?1:2,0x40800000,91 };
             check(java.util.Arrays.equals(nativePart,expected),
                 "Independent committed host part capture oracle");
             final long capturedKey=((long)nativePart[8]<<32)|(nativePart[9]&0xffffffffL);
@@ -274,6 +275,8 @@ public final class CommittedHostInputWireFixture {
             source=RoomObjectEventWire.depletedPart(ticket,nativePart[14],nativePart[15],
                 capturedKey,nativePart[10],nativePart[11],nativePart[12],nativePart[13]);
             ++metrics[5];
+            ++metrics[nativePart[16]==1?13:14];
+            ++metrics[15];
         }else source=new RoomObjectEventWire.Event(ticket,seq,tick,key,kind,state);
         final RoomObjectEventWire.Event event=RoomObjectEventWire.parse(
             RoomWire.decode(RoomObjectEventWire.encode(source)));
@@ -472,7 +475,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[13];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[16];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -950,7 +953,7 @@ public final class CommittedHostInputWireFixture {
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
             sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics);
         }
-        check(java.util.Arrays.equals(objectMetrics,new int[]{42,24,36,6,12,6,12,6,6,6,6,6,12}),
+        check(java.util.Arrays.equals(objectMetrics,new int[]{42,24,36,6,12,6,12,6,6,6,6,6,12,3,3,6}),
             "Complete detached ordered object stage lifetime");
         System.out.println("ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers="+
             objectMetrics[0]+" preCoherencePolls="+objectMetrics[1]+" orderedReads="+
@@ -968,6 +971,9 @@ public final class CommittedHostInputWireFixture {
         System.out.println("ORIGINAL_COMMITTED_PART_RESOLUTION_JVM_JNI_PASS firstSlot="+
             objectMetrics[10]+" secondSlot="+objectMetrics[11]+" intactNeighbors="+objectMetrics[12]+
             " waiting="+objectMetrics[6]+" actual native resolver and sampler over synthetic bytes; no engine");
+        System.out.println("ORIGINAL_COMMITTED_HOST_PART_IDENTITY_JVM_JNI_PASS firstSlot="+
+            objectMetrics[13]+" secondSlot="+objectMetrics[14]+" intactNeighbors="+objectMetrics[15]+
+            " deliveredPartRows="+objectMetrics[4]+" reverse identity and sampled endpoints; synthetic only");
         check(java.util.Arrays.equals(successorNpcMetrics,new int[]{6,9,12,18,6,6}),
             "Complete new stage NPC source lifetime");
         System.out.println("ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures="+
