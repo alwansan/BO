@@ -72,3 +72,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch146_archive.mjs
       - name: Verify Batch 147 uniform name capacity failure archive only
         run: node qa/black-android-emulator/verify_batch147_archive.mjs
+      - name: Verify Batch 148 attribute name capacity failure archive only
+        run: node qa/black-android-emulator/verify_batch148_archive.mjs
