@@ -1,0 +1,7 @@
+# Host Linux anonymous pipe writer lifetime
+
+Independent host-only functional oracle on one stock non-root x86_64 hosted runner. Create one owned anonymous nonblocking CLOEXEC pipe and duplicate its writer. Confirm all three descriptors identify the same FIFO, have the expected flags, and the small writes fit within PIPE_BUF. No chmod or descriptor-flag modification; the duplicate is non-inheritable by Python's normal dup API.
+
+Observe empty read EAGAIN and no readiness while a writer exists. Write deterministic 43 and 77 byte sequences via the original and duplicate, compare the first 29 bytes, close the original writer, then compare remaining 91 bytes. Require no readiness and EAGAIN again while the duplicate is still live. Write 31 bytes through the surviving duplicate, observe readability before closing the last writer, then require POLLIN|POLLHUP together. Drain exactly 31 bytes, observe HUP alone and two zero-byte EOF returns, and verify HUP remains. Unregister and retire all owned descriptors.
+
+Expected 151 byte comparisons, writes [43,77,31], reads [29,91,31,0,0], poll masks [0,1,1,0,1,17,16,16], two EAGAIN checks and exact reference SHA-256. Ordered single-process operations only: no concurrent writers, atomic ordering or timing claim. No raw FDs, inode IDs or payload retained, no external network, SDK/emulator/install/KVM/permission changes, Batch121/212 replay, co-op, private paths/assets/keys, Android, native ARM64, game or phone acceptance. Failure stops without retry.
