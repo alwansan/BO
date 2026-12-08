@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcGapJvmJni": {
+    "date": "2026-12-08",
+    "base": "f39be23027f7f74434841f9751bacee726c762c7",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48126247672,
+      "storyJob": 147689895384,
+      "udp": 48126247548,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_LATE_MOTION_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 humanRows=42 objectiveRows=486 npcRows=54 stable=18",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only same guest coordinator and independent Java human tick17/18 and NPC tick17/18 sources; verify NPC-only expiry at original receipt+101 while human remains fresh. First two distinct recovery pairs cannot authorize display or apply; third applies latest three sparse NPCs once, no replay of objects or parts. Verify exact objective selection, endpoint, no hidden interval interpolation, untouched 29 NPC slots and local identities. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_GAP_JVM_JNI_PASS expired=6 waiting=12 recovered=6 npcReadbacks=18 humanRows=42 objectiveRows=486 quiet=6 stable=36 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached values and local callbacks only; no actual engine, live TLS, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartLateMotionJvmJni": {
     "date": "2026-12-08",
     "base": "808e1753d5cfc53d92eed5714c9702365e360eac",

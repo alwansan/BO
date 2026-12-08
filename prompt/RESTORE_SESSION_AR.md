@@ -1,3 +1,13 @@
+## Chat Work — انتهاء صلاحية NPC مستقلاً وعودة التأهيل، 2026-12-08
+
+على `f39be23027f7f74434841f9751bacee726c762c7`: Story48126247672/job147689895384 وUDP48126247548 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_LATE_MOTION_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 humanRows=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: انتهاء NPC tick16 عند receipt+101 مع بشر tick17 صالحين، وإخفاء العرض ومنع التطبيق. NPC tick17 ثم بشر tick18 يؤهلان تأكيدين دون كتابة، وNPC tick18 يؤهل الثالث ويطبق ثلاثة صفوف فقط مرة واحدة. ثبات 29 غير عضو، الأهداف seq4، العناصر والأجزاء، والهويات؛ لا استيفاء عبر فترة الإخفاء. اختبار اصطناعي فقط، لا تغيير إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_NPC_GAP_JVM_JNI_PASS expired=6 waiting=12 recovered=6 npcReadbacks=18 humanRows=42 objectiveRows=486 quiet=6 stable=36. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — حركة بشر مستقلة بعد اكتمال تحديث الأهداف، 2026-12-08
 
 على `808e1753d5cfc53d92eed5714c9702365e360eac`: Story48120496017/job147669430001 وUDP48120495903 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_LATE_PROGRESS_JVM_JNI_PASS captures=3 pending=6 completed=6 objectiveRows=486 changed=54 npcRows=54 human=6 quiet=6 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
