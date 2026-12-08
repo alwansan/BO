@@ -1,3 +1,15 @@
+## Chat Work69 — تركيب المنافذ الحالية مع مجدول تحديث البشر التسلسلي في fixture، 2026-12-08
+
+على `60d57ca04f33b6a021b04def632011bbda18526a` CI 2/2: story47962522342/job147128236916 وUDP47962522390. السجل أكد ORIGINAL_COMMITTED_HOST_PAD_BATCH_PASS؛ لا إعادة يدوية.
+
+خطوة اختبارية مستقلة: test_committed_host_scheduled_pad_rounds.hpp يركب PreviewCommittedHostPadBatch وOriginalHostHumanLanes وOriginalSetupFrameScheduler الموجود. IO اصطناعي يستهلك منفذ peer وحده في الإطار نفسه ويعيد P1 بين الزيارات، مع صف حركة معزول لكل ضيف وعدد إطار عالم واحد في fixture. لا تغيير إنتاج أو مجدول أو حراس أو pad/actor/محرك/TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS: 2–4 مشاركين ومرحلتان، setup/update scheduler الموجود، scope صالح، حركة كل ضيف، انتهاء P2 مع بقاء P3/4 متصلين، neutral، عدد زيارات مستقل واستعادة P1 في fixture. أدلة IO والمسارات اصطناعية، لم يُشغّل محلياً، CI ينتظر.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم خطوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — معاينة موحدة لمنافذ تحكم المضيف بقيم مستقلة، 2026-12-08
 
 على `d1f7583c3205db3c68a8b335ba76053b0df66163` CI 2/2: story47960990813/job147123020950 وUDP47960990810. السجل أكد ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS؛ لا إعادة يدوية.

@@ -14,6 +14,7 @@
 #include "test_committed_body_display_transitions.hpp"
 #include "test_committed_host_gameplay_input_observation.hpp"
 #include "test_committed_host_pad_batch.hpp"
+#include "test_committed_host_scheduled_pad_rounds.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -1890,6 +1891,7 @@ static void OrdinaryCommittedGuestPadRounds(){
 }
 
 int main(){
+    OrdinaryCommittedHostScheduledPadRounds();
     OrdinaryCommittedHostPadBatch();
     OrdinaryCommittedHostGameplayInputObservation();
     OrdinaryCommittedBodyDisplayTransitions();

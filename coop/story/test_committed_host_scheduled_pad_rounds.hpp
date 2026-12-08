@@ -1,0 +1,189 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+// Positive integration fixture for existing staged contracts. All IO and
+// positions below are synthetic; no original engine calls or input writes.
+#pragma once
+#include "committed_host_pad_batch.hpp"
+#include "../room_network/room_original_host_setup_tick.hpp"
+#include <cassert>
+#include <iostream>
+
+namespace bo_story {
+inline void OrdinaryCommittedHostScheduledPadRounds(){
+    using namespace blackcoop;
+    using Clock=std::chrono::steady_clock;
+    using namespace std::chrono;
+    struct FixtureWorld {
+        uint8_t active=1;
+        uint32_t worldFrames=0;
+        std::array<int32_t,5> x{},y{};
+        std::array<unsigned,5> updates{},connected{};
+        std::array<uint8_t,3> order{};
+        unsigned visits=0;
+        const CommittedHostPadBatch* batch=nullptr;
+    };
+    struct FixtureIO {
+        FixtureWorld* world=nullptr;
+        OriginalSetupScene scope{};
+        uint64_t OriginalScene()const{return scope.nativeScene;}
+        uint32_t CorePhase(uint32_t root)const{return root==scope.world?0x1Cu:0u;}
+        bool OwnsMaterializedActor(uint32_t actor,uint32_t size)const{
+            return actor==scope.ownedActor&&size==0x900u;
+        }
+        bool OwnsOriginalCamera(uint32_t owner,uint32_t size)const{
+            return owner==scope.ownedOwner&&size==0x16C0u;
+        }
+        bool Read32(uint32_t address,uint32_t& value)const{
+            if(address==0x2D45D4u)value=scope.world;
+            else if(address==0x2D12B8u)value=scope.p1Owner;
+            else if(address==scope.p1Actor)value=0x28CFE0u;
+            else if(address==scope.p1Actor+0xC4u)value=2u;
+            else return false;
+            return true;
+        }
+        bool EnterOwnedOriginalContext(const OriginalSetupScene& s){
+            assert(world->active==1&&s.peer==scope.peer);
+            world->active=s.peer;return true;
+        }
+        bool GuestSetup1E0E40(uint32_t root,uint32_t arg,uint32_t& result){
+            assert(world->active==scope.peer&&root==scope.world&&!arg);
+            result=1;return true; // synthetic setup completion only
+        }
+        bool RestoreOriginalP1(const OriginalSetupScene& s){
+            assert(world->active==s.peer&&s.peer==scope.peer);
+            world->active=1;return true;
+        }
+        bool FullP1Restored(const OriginalSetupScene&)const{return world->active==1;}
+        bool ReadyForOriginalHumanUpdate(const OriginalSetupScene& s,uint32_t frame)const{
+            const auto* batch=world->batch;
+            return world->active==1&&s.peer==scope.peer&&batch&&
+                batch->originalFrame==frame&&batch->ticket.scene_epoch==s.signedEpoch&&
+                (batch->reservedPeerMask&(1u<<(s.peer-1)));
+        }
+        bool EnterOwnedOriginalHumanContext(const OriginalSetupScene& s){
+            return EnterOwnedOriginalContext(s);
+        }
+        bool CallOriginalHumanUpdate(const OriginalSetupScene& s,uint32_t frame){
+            assert(world->active==s.peer&&world->batch&&world->batch->originalFrame==frame&&
+                world->visits<world->order.size());
+            world->order[world->visits++]=s.peer;
+            ++world->updates[s.peer];
+            const auto& pad=world->batch->ports[s.peer-2];
+            if(pad.connected){
+                assert(pad.port==s.peer-1&&pad.epoch==s.signedEpoch&&pad.sequence);
+                ++world->connected[s.peer];
+                // Fixture-only movement on independent rows, not BLACK
+                // physics, controller polling, firing or actor mutation.
+                world->x[s.peer]+=pad.lx;world->y[s.peer]+=pad.ly;
+            }else{
+                assert(!pad.sequence&&!pad.lx&&!pad.ly&&!pad.analog[0]&&!pad.analog[7]);
+            }
+            return true;
+        }
+    };
+    for(uint8_t count=2;count<=4;++count){
+        const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
+        HostMissionBarrier host;
+        MissionTicket ticket{201,1300,0,1,1310,mask},committed{};
+        OriginalHostHumanInbox inbox;
+        uint64_t now=24000;
+        for(unsigned stage=0;stage<2;++stage){
+            if(!stage)assert(host.Prepare(ticket,true));
+            else{
+                const MissionTicket next{201,1301,0,2,1311,mask};
+                assert(host.PrepareNext(ticket,next,true,true));ticket=next;
+            }
+            for(uint8_t id=1;id<=count;++id)assert(host.Ready(ticket,id,ticket.scene_epoch,true));
+            assert(host.Commit(committed)&&committed==ticket);
+            FixtureWorld world{};
+            world.x[1]=77;world.y[1]=-88;
+            OriginalHostHumanLanes lanes;
+            const OriginalHumanHostScene scene{101+stage,ticket.scene_epoch,
+                0x300000,0x300030,0x400000,0x480000,0x490000,mask};
+            assert(lanes.Bind(scene));
+            OriginalSetupFrameScheduler scheduler;
+            std::array<FixtureIO,3> engines{};
+            std::array<FixtureIO*,3> io{};
+            std::array<OriginalHumanProof,5> proofs{};
+            for(uint8_t id=2;id<=count;++id){
+                const uint32_t start=0x100000u+uint32_t(id)*0x40000u;
+                auto& engine=engines[id-2];engine.world=&world;
+                engine.scope={scene.originalScene,scene.signedEpoch,scene.world,
+                    scene.p1Actor,scene.p1Owner,start,start+0x1000u*2u,id};
+                // Camera range is disjoint from the actor and other peers.
+                io[id-2]=&engine;assert(scheduler.Bind(engine,engine.scope,mask));
+                auto& proof=proofs[id];proof.peer=id;
+                proof.resources={start,start+0x2000,start+0x4000,start+0x6000,
+                    start+0x8000,start+0xa000,start+0xc000,start+0xe000,
+                    start+0x10000,start+0x12000};
+                proof.nativeOwned=proof.setupDone=proof.proxyOwned=proof.aiBound=true;
+                proof.animationOwned=proof.audioOwned=proof.weaponOwned=proof.bodyVisible=true;
+                proof.engineTeardownProven=proof.hostWorldAuthoritative=true;
+            }
+            assert(scheduler.Tick(io,1)==OriginalSetupState::SetupFinished);
+            assert(world.active==1&&!world.visits);
+            for(unsigned phase=1;phase<=5;++phase){
+                for(uint8_t id=2;id<=count;++id){
+                    auto& proof=proofs[id];proof.phase=static_cast<OriginalHumanPhase>(phase);
+                    proof.frame=phase;assert(lanes.Advance(proof));
+                }
+            }
+            uint32_t frame=5,sequence=0;
+            auto observe=[&]{
+                return PreviewCommittedHostPadBatch(host,ticket,lanes,inbox,
+                    stage+1,frame,true,true,Clock::time_point{milliseconds(now)});
+            };
+            auto publish=[&](uint8_t moving,bool shortBudget){
+                std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+                const int32_t prefix[]={int32_t(91+stage),0,int32_t(ticket.stage),42,0,
+                    int32_t(ticket.nonce),mask,201,22,33,44,int32_t(ticket.scene_epoch),int32_t(count-1)};
+                size_t at=0;for(auto x:prefix)words[at++]=x;
+                ++sequence;
+                for(uint8_t id=2;id<=count;++id){
+                    const int32_t row[]={id,int32_t(sequence),id==moving?100*id:0,
+                        id==moving?-100*id:0,0,0,0,0,shortBudget&&id==2?20:250};
+                    for(auto x:row)words[at++]=x;
+                }
+                const auto time=Clock::time_point{milliseconds(now)};
+                assert(inbox.IngestScoped(words.data(),at,time,time,[&]{return time;})==unsigned(count-1));
+            };
+            auto round=[&](uint8_t freshMask,uint8_t moving){
+                ++frame;
+                assert(!observe());
+                for(uint8_t id=2;id<=count;++id){
+                    proofs[id].frame=frame;assert(lanes.Advance(proofs[id]));
+                }
+                const auto batch=observe();
+                assert(batch&&batch->reservedPeerMask==remote&&batch->freshPeerMask==freshMask);
+                const auto x=world.x,y=world.y;
+                const auto connected=world.connected,updates=world.updates;
+                ++world.worldFrames; // fixture's one post-world frame
+                world.visits=0;world.batch=&*batch;
+                assert(scheduler.TickHumans(io,frame)==OriginalHumanUpdateStatus::Updated);
+                world.batch=nullptr;
+                assert(world.active==1&&world.visits==count-1&&world.x[1]==77&&world.y[1]==-88);
+                assert(world.updates[1]==0&&world.connected[1]==0);
+                for(uint8_t id=2;id<=count;++id){
+                    const auto& pad=batch->ports[id-2];
+                    assert(world.order[id-2]==id&&world.updates[id]==updates[id]+1);
+                    assert(world.connected[id]==connected[id]+(pad.connected?1u:0u));
+                    const bool moved=id==moving&&(freshMask&(1u<<(id-1)));
+                    assert(world.x[id]-x[id]==(moved?pad.lx:0));
+                    assert(world.y[id]-y[id]==(moved?pad.ly:0));
+                }
+            };
+            for(uint8_t moving=2;moving<=count;++moving){
+                now+=10;publish(moving,false);round(remote,moving);
+            }
+            now+=10;publish(2,true);round(remote,2);
+            now+=21;round(uint8_t(remote&~2u),2);
+            now+=10;publish(0,false);round(remote,0);
+            assert(world.worldFrames==unsigned(count+2)&&!scheduler.Quarantined());
+            for(uint8_t id=2;id<=count;++id)assert(world.updates[id]==world.worldFrames);
+            // Independent observed teardown is a fixture premise; no
+            // destructor or room transition implies native destruction.
+            assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
+        }
+    }
+    std::cout<<"ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS existing scheduler consumes each current compact pad once per fixture frame, restores P1 between peers, independent expiry and neutral, two stages; synthetic IO only\n";
+}
+} // namespace bo_story

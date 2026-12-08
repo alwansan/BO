@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedHostScheduledPadRounds": {
+    "date": "2026-12-08",
+    "base": "60d57ca04f33b6a021b04def632011bbda18526a",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47962522342,
+      "storyJob": 147128236916,
+      "udp": 47962522390,
+      "marker": "ORIGINAL_COMMITTED_HOST_PAD_BATCH_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Test-only integration of existing PreviewCommittedHostPadBatch, OriginalHostHumanLanes and OriginalSetupFrameScheduler. Mock IO consumes only its assigned current port, serially visits every participating remote, restores shared fixture P1 context between visits, updates detached independent position rows and counts one fixture world frame. No production code changes, no actual controller poll, actor update, allocation, engine, TLS or existing guard changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS expected: 2–4 participants, two stages, existing staged setup/update scheduler, current scoped input rows, each remote moves independently, P2 expiry does not advance its position while other ports remain connected, connected neutral, exact per-peer visit/update count and P1 unchanged. Synthetic IO and proofs only, not run locally; CI pending.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify CI and literal marker; continue independent ordinary valid-input work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostPadBatch": {
     "date": "2026-12-08",
     "base": "d1f7583c3205db3c68a8b335ba76053b0df66163",
