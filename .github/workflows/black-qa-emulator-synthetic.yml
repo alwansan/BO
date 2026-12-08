@@ -154,3 +154,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch187_archive.mjs
       - name: Verify Batch 188 reciprocal clip W archive only
         run: node qa/black-android-emulator/verify_batch188_archive.mjs
+      - name: Verify Batch 189 explicit derivative archive only
+        run: node qa/black-android-emulator/verify_batch189_archive.mjs
