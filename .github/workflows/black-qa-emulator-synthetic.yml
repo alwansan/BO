@@ -126,3 +126,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch173_archive.mjs
       - name: Verify Batch 174 packed depth-pass archive only
         run: node qa/black-android-emulator/verify_batch174_archive.mjs
+      - name: Verify Batch 175 depth write-mask archive only
+        run: node qa/black-android-emulator/verify_batch175_archive.mjs
