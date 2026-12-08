@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedHostReadbackOffer": {
+    "date": "2026-12-08",
+    "base": "e96bf1e0159844725463e9f9a55e810dd525351d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47978805939,
+      "storyJob": 147182801788,
+      "udp": 47978805978,
+      "marker": "ORIGINAL_COMMITTED_READBACK_TEAM_PROGRESS_DISPLAY_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "CommittedHostReadbackOffer stages one detached publication stream in an independently verified lifetime; requires current full ticket/frame, retains original capture stamp and existing 350ms world-source age, uses a synchronous sink whose independent final acceptance owns the next sequence. Declined sink offer consumes no tick and has no same-frame retry; accepted sequence is retained even if local scope retires. Scheduler display consumes only accepted projections. No change to production Java/TLS sequencer, source validation, engine hooks, guards or lab.",
+    "test": "ORIGINAL_COMMITTED_HOST_READBACK_OFFER_PASS expected: main 2–4 player/two-stage scheduler uses accepted projections with independent sink clock; additional ordinary valid frames with middle offer declined show contiguous accepted ticks 1,2. No local execution; CI pending.",
+    "blocker": "RoomSession currently produces actual P1 feet plus visual guest kinematics, not original extra-human actors. No native extra-human setup/lifetime provider or production sink installed. Staged publisher cannot replace or run beside the live Java sequencer.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and literal marker. Continue independent ordinary valid-input work without private path/assets/keys/lab. Two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedReadbackTeamProgressDisplay": {
     "date": "2026-12-08",
     "base": "fb27faee63644b6418b3241db93e3a903c35458c",

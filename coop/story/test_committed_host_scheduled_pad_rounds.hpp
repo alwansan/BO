@@ -12,6 +12,7 @@
 #include "host_committed_pose_ingress.hpp"
 #include "host_actor_pose_readback.hpp"
 #include "committed_host_actor_frame.hpp"
+#include "committed_host_readback_offer.hpp"
 #include "guest_committed_presentation.hpp"
 #include "host_committed_objective.hpp"
 #include "../room_network/original_all_other_humans_contract.hpp"
@@ -190,6 +191,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 const std::array<OriginalObjectiveValue,1> values{{{objectiveId,counter,1}}};
                 return CaptureCommittedHostObjectives(host,ticket,objectiveScope,values);
             };
+            CommittedHostReadbackOffer publisher;
             uint32_t wireTick=0;
             std::optional<CommittedHostWorldReadback> previousReadback;
             uint32_t frame=5,sequence=0;
@@ -317,9 +319,28 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                     if(previousReadback&&id!=moving)
                         assert(previousReadback->humans[id]==captured->humans[id]);
                 }
-                // Synthetic publisher supplies its OWN transport sequence.
-                // Readback has neither a wire tick nor receiver freshness.
-                ++wireTick;
+                // Staged sink owns accepted sequence, not the readback.
+                // The real Java/TLS sequencer is not used by this fixture.
+                unsigned offers=0;
+                const auto accepted=publisher.Offer(host,ticket,*captured,now,
+                    [&](const MissionTicket& live,uint64_t native,uint32_t originalFrame,
+                        uint32_t revision)noexcept{
+                        return live==ticket&&native==scene.originalScene&&
+                            originalFrame==frame&&revision==42&&world.active==1&&!world.batch;
+                    },[&]()noexcept{return now+1;},
+                    [&](const HostReadbackPublication& proposed)noexcept{
+                        ++offers;
+                        assert(proposed.views.wireTick==wireTick+1&&
+                            proposed.capturedAtMs==now&&proposed.nativeScene==scene.originalScene&&
+                            proposed.rosterRevision==42);
+                        // Independent fixture sink acceptance with its own
+                        // clock. No live queue or transport is asserted.
+                        const uint64_t sinkAt=now+2;
+                        return sinkAt>=proposed.capturedAtMs&&
+                            sinkAt-proposed.capturedAtMs<=350u;
+                    });
+                assert(accepted&&offers==1&&publisher.AcceptedTick()==wireTick+1);
+                wireTick=accepted->views.wireTick;
                 const bool finalRound=wireTick==unsigned(count+2);
                 const uint32_t npcTick=finalRound?2u:1u;
                 const int32_t health=finalRound?400:900;
@@ -327,7 +348,8 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 const auto progress=captureProgress(counter);
                 const auto completedProgress=finalRound?captureProgress(3):std::nullopt;
                 assert(progress&&bool(completedProgress)==finalRound);
-                const auto views=BuildHostReadbackPerspectives(*captured,wireTick);
+                // Consume only the accepted publication's projections.
+                const auto* views=&accepted->views;
                 assert(views&&views->ticket==ticket&&views->originalFrame==frame&&
                     views->wireTick==wireTick&&views->hostOthers.count==5u+6u*unsigned(count-1));
                 // Host pose input is obtained from its newly accepted
@@ -548,5 +570,42 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     std::cout<<"ORIGINAL_COMMITTED_HOST_ACTOR_POSE_READBACK_PASS original-layout feet and forward quantization, independent fixture actor bindings and five lifetime observations per row, exact canonical body display across all perspectives and two stages; no native IO provider\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_ACTOR_FRAME_READBACK_PASS complete distinct roster spans, two bounded whole-roster passes in opposite order, four independent frame checks, same exact detached pose values and full display chain across two stages; fixture only\n";
     std::cout<<"ORIGINAL_COMMITTED_READBACK_TEAM_PROGRESS_DISPLAY_PASS scheduler actor readback and accepted guest bodies join current ally/NPC/objective display, independent NPC-only progress preserves human tick and receive budget, two stages; fixture only\n";
+    // Independent ordinary sink backpressure fixture: a new valid frame
+    // after a declined offer owns the next contiguous accepted tick.
+    // These are detached synthetic rows, not another engine scheduler.
+    for(uint8_t count=2;count<=4;++count){
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        HostMissionBarrier host;
+        const MissionTicket ticket{301,1700,0,1,1710,mask};
+        MissionTicket committed{};
+        assert(host.Prepare(ticket,true));
+        for(uint8_t id=1;id<=count;++id)assert(host.Ready(ticket,id,ticket.scene_epoch,true));
+        assert(host.Commit(committed)&&committed==ticket);
+        CommittedHostReadbackOffer publisher;
+        CommittedHostWorldReadback sample{};
+        sample.ticket=ticket;sample.nativeScene=901;sample.rosterRevision=43;
+        unsigned attempts=0;
+        for(uint32_t frame=1;frame<=3;++frame){
+            sample.originalFrame=frame;
+            for(uint8_t id=1;id<=count;++id)
+                sample.humans[id]={id,int32_t(100*id+frame),0,100*id,0,0};
+            const uint64_t at=30000+10u*frame;
+            const auto offered=publisher.Offer(host,ticket,sample,at,
+                [&](const MissionTicket& live,uint64_t scene,uint32_t currentFrame,
+                    uint32_t revision)noexcept{
+                    return live==ticket&&scene==901&&currentFrame==frame&&revision==43;
+                },[&]()noexcept{return at+1;},
+                [&](const HostReadbackPublication& p)noexcept{
+                    ++attempts;
+                    assert(p.capturedAtMs==at&&p.views.originalFrame==frame&&
+                        p.views.wireTick==(frame==1?1u:2u));
+                    return frame!=2; // ordinary bounded sink backpressure
+                });
+            assert(bool(offered)==(frame!=2)&&attempts==frame&&
+                publisher.AcceptedTick()==(frame==3?2u:1u));
+            if(offered)assert(offered->views.wireTick==publisher.AcceptedTick());
+        }
+    }
+    std::cout<<"ORIGINAL_COMMITTED_HOST_READBACK_OFFER_PASS staged sink accepts exact detached frame with original capture stamp, declined valid offer leaves contiguous accepted ticks, full scheduler display consumes accepted projections; no live TLS\n";
 }
 } // namespace bo_story
