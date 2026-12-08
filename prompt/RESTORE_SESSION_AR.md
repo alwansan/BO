@@ -1,3 +1,13 @@
+## Chat Work — انتهاء نقطة الاستيفاء السابقة مع استمرار العرض الحالي، 2026-12-08
+
+على `cf94cfdbb6c7d2754dad19ef2922a8a6ddc0c1d1`: Story48128192383/job147696847916 وUDP48128191977 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_GAP_JVM_JNI_PASS expired=6 waiting=12 recovered=6 npcReadbacks=18 humanRows=42 objectiveRows=486 quiet=6 stable=36. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: بشر tick19 صالح عبر Java codec وJNI والبوابة الحالية. مصدر tick18 السابق صالح عند receipt+80 وينتهي عند +81 بينما tick19 وNPC tick18 صالحان. نفس sampler ونفس زمن العرض المطلوب؛ استيفاء دقيق مع flags السابقة قبل الانتهاء ثم endpoint الحالي وflags الحالية فقط دون إخفاء أو تجديد وقت سابق، حتى مع وجوده في تاريخ gate الخام. مقارنة القيم المطلقة للبشر وثبات الأهداف المكتملة وNPC والعناصر والأجزاء والهويات. اختبار اصطناعي فقط، لا تعديل إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_PREVIOUS_POSE_EXPIRY_JVM_JNI_PASS before=6 boundary=6 expired=6 sampled=42 absolute=42 objectiveRows=486 npcRows=54 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — انتهاء صلاحية NPC مستقلاً وعودة التأهيل، 2026-12-08
 
 على `f39be23027f7f74434841f9751bacee726c762c7`: Story48126247672/job147689895384 وUDP48126247548 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_LATE_MOTION_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 humanRows=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

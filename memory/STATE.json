@@ -1,4 +1,24 @@
 {
+  "workChatRestartPreviousPoseExpiryJvmJni": {
+    "date": "2026-12-08",
+    "base": "cf94cfdbb6c7d2754dad19ef2922a8a6ddc0c1d1",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48128192383,
+      "storyJob": 147696847916,
+      "udp": 48128191977,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_NPC_GAP_JVM_JNI_PASS expired=6 waiting=12 recovered=6 npcReadbacks=18 humanRows=42 objectiveRows=486 quiet=6 stable=36",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only valid independent human tick19 via Java codec and same native pose gate; prior human tick18 remains eligible at receipt+80 but expires at +81 while current human and NPC tick18 remain fresh. Reuse same sampler and request same old target: exact interpolation with previous flags before expiry, then snap to exact current values and flags without hiding or refreshing old source. Compare absolute body, ally view, unchanged completed objectives, NPCs, FIFO, part endpoints and identities. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_PREVIOUS_POSE_EXPIRY_JVM_JNI_PASS before=6 boundary=6 expired=6 sampled=42 absolute=42 objectiveRows=486 npcRows=54 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached pose and local callbacks only; no actual engine, live TLS, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartNpcGapJvmJni": {
     "date": "2026-12-08",
     "base": "f39be23027f7f74434841f9751bacee726c762c7",
