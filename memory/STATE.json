@@ -1,4 +1,24 @@
 {
+  "workChatRestartTurnInPlaceJvmJni": {
+    "date": "2026-12-08",
+    "base": "9181298f7480e71c70d7ad18b2bc454bf1d764e5",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48130266922,
+      "storyJob": 147704243486,
+      "udp": 48130267022,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_PREVIOUS_POSE_EXPIRY_JVM_JNI_PASS before=6 boundary=6 expired=6 sampled=42 absolute=42 objectiveRows=486 npcRows=54 stable=18",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only independent stationary human ticks20/21 through actual Java codec and same native gate/sampler; opposite signed yaw crossings +/-17900 through +/-18000, with exact discrete flag transition only at endpoint. Compare sampled and current absolute remote rows, stable assignments, objective selection, sparse NPCs and unchanged local records and FIFO. Extends earlier pure yaw tests into current committed JVM/JNI chain; no production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_TURN_IN_PLACE_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 sampled=42 absolute=42 positive=9 negative=5 objectiveRows=486 npcRows=54 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached pose and local callbacks only; no actual engine, live TLS, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartPreviousPoseExpiryJvmJni": {
     "date": "2026-12-08",
     "base": "cf94cfdbb6c7d2754dad19ef2922a8a6ddc0c1d1",

@@ -1,3 +1,13 @@
+## Chat Work — دوران في المكان عبر حد الاتجاه مع أعلام حالة مستقلة، 2026-12-08
+
+على `9181298f7480e71c70d7ad18b2bc454bf1d764e5`: Story48130266922/job147704243486 وUDP48130267022 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_PREVIOUS_POSE_EXPIRY_JVM_JNI_PASS before=6 boundary=6 expired=6 sampled=42 absolute=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة تكامل مستقلة: human tick20/21 صالحان عبر Java codec وJNI والبوابة/sampler نفسيهما؛ الإحداثيات ثابتة، اتجاه +/-17900 إلى العكس عبر +/-18000، وأعلام الحالة القديمة في المنتصف والجديدة عند النهاية فقط. مقارنة القيم المطلقة والمستوفاة مع ثبات التعيينات والأهداف seq4 وNPC tick18 وFIFO والأجزاء. ليس تكرار الفحص الحسابي المنعزل السابق؛ لا تعديل إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_TURN_IN_PLACE_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 sampled=42 absolute=42 positive=9 negative=5 objectiveRows=486 npcRows=54 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — انتهاء نقطة الاستيفاء السابقة مع استمرار العرض الحالي، 2026-12-08
 
 على `cf94cfdbb6c7d2754dad19ef2922a8a6ddc0c1d1`: Story48128192383/job147696847916 وUDP48128191977 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_GAP_JVM_JNI_PASS expired=6 waiting=12 recovered=6 npcReadbacks=18 humanRows=42 objectiveRows=486 quiet=6 stable=36. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
