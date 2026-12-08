@@ -1,4 +1,24 @@
 {
+  "workChatRestartGapProgressJvmJni": {
+    "date": "2026-12-08",
+    "base": "02d88ace3fd8061b69aaee39d11852fb107aed64",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48089641356,
+      "storyJob": 147559447854,
+      "udp": 48089641433,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_GAP_APPEARANCE_JVM_JNI_PASS hidden=18 retired=6 restored=6 held=6 oldHistoryExcluded=12 recoveredRows=28 newWindows=6 interpolated=14 moving=3",
+      "disposition": "Verified exact marker, prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only independent third objective capture after host tick6 while guest recovery incomplete, same authored 27 IDs, nine additional changed counters. Actual Java assembler completes sequence3 during gap and retains it through fresh source qualification, quiet poll and resumed tick9. Same guest independent and unified presentation consumers remain hidden before qualification even with complete objectives; after qualification read exact newest 27 rows, current NPC/human pair and pinned bodies, without changing FIFO, part endpoints or counters. No production, guards, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_GAP_PROGRESS_JVM_JNI_PASS captures=3 records=81 hidden=18 completedDuringGap=6 restored=6 held=6 resumed=6 rows=486 partsStable=36 expected; automatic CI required; not run locally.",
+    "blocker": "Isolated synthetic source clocks, memory, controls, objective values and appearance only; real engine HUD, native objective application, TLS and two-phone play unproven.",
+    "next": "Verify CI and exact marker; no rerun of known conflicting roster case or private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartGapAppearanceJvmJni": {
     "date": "2026-12-08",
     "base": "149ae6d7aa9a34c6d52dfec1a03940c76b073acd",
