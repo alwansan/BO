@@ -274,3 +274,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_append_positioned_io_archive.mjs
       - name: Verify host pipe tee archive only
         run: node qa/black-android-emulator/verify_host_pipe_tee_archive.mjs
+      - name: Verify host UNIX stream peek offset archive only
+        run: node qa/black-android-emulator/verify_host_peek_offset_archive.mjs
