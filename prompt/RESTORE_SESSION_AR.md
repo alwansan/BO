@@ -1,3 +1,15 @@
+## Chat Work — التقاط أهداف المضيف الملتزم ثم Java/JNI إلى الضيوف، 2026-12-08
+
+على `a8b1a14f092180adb19e427110fa47540bd5f65a` CI 2/2: UDP47998180932 وstory47998181023/job147246570988. ثبت ORIGINAL_COMMITTED_SPARSE_OBJECTIVE_SCENE_JVM_JNI_PASS transfers=18 perspectives=54 objectiveRows=1458 pendingViews=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: مصدر الأهداف في سلسلة sparse كان يبدأ في Java. الآن CaptureCommittedHostObjectives الحقيقي (دون تعديل) يستخدم نفس HostMissionBarrier الملتزم بعد تحديث fixture المجدول، 9 عمليات capture، 27 سجلاً في كل منها. JNI ينقل scope الكامل من الناتج وrecords، Java يفك ticket ويقارنه بالمستقل ثم يقارن السجلات بالـoracle، ويستعمل الناتج نفسه في RoomObjectiveChunks.encode/Assembler لكل ضيف ثم JNI والمشهد الموحّد. القيم والنطاق وserial اصطناعية، لا ادعاء قراءة محرك أصلية أو نشر حي أو تطبيق هدف. لا تعديل الحراس أو workflow أو المنتج أو المختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_OBJECTIVE_JVM_JNI_CHAIN_PASS captures=9 records=243 guestTransfers=18 guestRows=1458. لم يُشغّل محلياً؛ CI ينتظر.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — أهداف مستقلة مع قيم المشهد الموحّد عبر JVM/JNI، 2026-12-08
 
 على `b5adba5d6f7ee1b29a305d2a13103bf66a6974d5` CI 2/2: UDP47996826667 وstory47996826681/job147242128702. ثبت ORIGINAL_COMMITTED_SPARSE_NPC_BATTLE_JVM_JNI_PASS transfers=18 perspectives=54 npcRows=348 مع العلامات السابقة. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

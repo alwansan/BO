@@ -9,6 +9,7 @@
 #include "committed_body_display_consumer.hpp"
 #include "guest_team_battle_view.hpp"
 #include "guest_committed_presentation.hpp"
+#include "host_committed_objective.hpp"
 #include <jni.h>
 #include <array>
 #include <cassert>
@@ -42,6 +43,7 @@ struct SparseStream {
     OriginalHostHumanInbox inbox;
     bo_story::SparseHostPadSchedulerFixture scheduler;
     int nextPoll=0;
+    uint32_t objectiveCaptures=0;
 };
 std::array<SparseStream,5> sparse{};
 // Each guest has an independent fixture receive lifetime and clock.
@@ -149,6 +151,67 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
     return env->ExceptionCheck()?nullptr:out;
+}
+
+// Capture a detached objective snapshot from the SAME committed host
+// lifetime that just produced the sparse scheduled readback. The values
+// and full session binding are synthetic fixture premises, not live
+// engine observations. No real publisher or native objective writer.
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostObjectives(
+    JNIEnv* env,jclass,jint count,jint frame,jint sequence){
+    if(!env||count<2||count>4||sequence<1||sequence>3||
+       frame!=1+4*(sequence-1))return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    if(host.nextPoll!=frame||host.objectiveCaptures+1u!=uint32_t(sequence))
+        return nullptr;
+    const auto mask=uint8_t((1u<<count)-1u);
+    const auto epoch=uint32_t(2310+count);
+    const bo_story::MissionTicket ticket{uint64_t(301+count),uint64_t(2300+count),
+        0,1,epoch,mask};
+    OriginalObjectiveStoryScope scope{};
+    const std::array<uint32_t,4> sessionWords{uint32_t(301+count),72,83,94};
+    for(std::size_t i=0;i<sessionWords.size();++i)
+        for(unsigned b=0;b<4;++b)
+            scope.session[4*i+b]=uint8_t(sessionWords[i]>>(24u-8u*b));
+    scope.token=int64_t(ticket.nonce);scope.rosterRevision=43;
+    scope.mission=0;scope.stage=1;scope.sceneEpoch=int32_t(epoch);
+    scope.participants=mask;
+    // Independent synthetic source rows, unrelated to controller activity,
+    // NPC health, or any real game memory. Java's oracle is independent.
+    std::array<OriginalObjectiveValue,27> values{};
+    for(std::size_t i=0;i<values.size();++i){
+        values[i]={{uint8_t(128+i),7,2,5,3,9,1,4},
+            uint32_t(100*i)+uint32_t(sequence),(uint32_t(i)+uint32_t(sequence))%4u};
+    }
+    const auto captured=bo_story::CaptureCommittedHostObjectives(
+        host.mission,ticket,scope,values);
+    if(!captured||captured->scope!=scope||
+       captured->records.size()!=27u*16u)return nullptr;
+    // Serialize the captured scope, not the request ticket. This is an
+    // offline fixture envelope, not a new RoomWire packet or protocol.
+    std::array<jbyte,36+27*16> result{};
+    std::size_t at=0;
+    const auto put=[&](uint64_t value,unsigned width){
+        for(unsigned i=width;i>0;--i)
+            result[at++]=static_cast<jbyte>(uint8_t(value>>(8u*(i-1))));
+    };
+    for(uint8_t byte:captured->scope.session)put(byte,1);
+    put(uint64_t(captured->scope.token),8);
+    put(uint64_t(captured->scope.rosterRevision),4);
+    put(uint64_t(captured->scope.mission),1);
+    put(uint64_t(captured->scope.stage),2);
+    put(uint64_t(captured->scope.sceneEpoch),4);
+    put(uint64_t(captured->scope.participants),1);
+    assert(at==36);
+    for(uint8_t byte:captured->records)put(byte,1);
+    assert(at==result.size());
+    auto out=env->NewByteArray(jsize(result.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetByteArrayRegion(out,0,jsize(result.size()),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++host.objectiveCaptures;
+    return out;
 }
 
 extern "C" JNIEXPORT jintArray JNICALL

@@ -31,6 +31,7 @@ public final class CommittedHostInputWireFixture {
     private static native int[] pollSparseInputs(int count,int poll,int[] envelope,long queryStarted);
     private static native int[] consumeSparseGuestWorld(int count,int self,int tick,
         int[] envelope,int[] npcFrame,byte[] objectiveFrame,long objectiveSerial,long queryStarted);
+    private static native byte[] captureSparseHostObjectives(int count,int frame,int sequence);
     private static byte[][] objectiveIds(){
         final byte[][] ids=new byte[27][8];
         for(int i=0;i<ids.length;i++)
@@ -124,6 +125,7 @@ public final class CommittedHostInputWireFixture {
         int intermittentSamples=0,intermittentPolls=0,recoveries=0,continuingOtherViews=0;
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
+        int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -226,9 +228,26 @@ public final class CommittedHostInputWireFixture {
                 // serial and delivery cadence; no pad/NPC-derived progress.
                 objectiveClock[0]=1000000L+1000000L*offsets[p];
                 if(tick==1||tick==5||tick==9){
-                    pendingObjective=RoomObjectiveChunks.encode(ticket,
-                        tick==1?1:tick==5?2:3,objectiveRecords(tick==1?1:tick==5?2:3));
+                    final int serial=tick==1?1:tick==5?2:3;
+                    // Only records captured through the native committed
+                    // host gate may enter the actual Java assembler path.
+                    final byte[] captured=captureSparseHostObjectives(count,tick,serial);
+                    check(captured!=null&&captured.length==36+27*16,
+                        "Native committed host objective capture");
+                    final ByteBuffer source=ByteBuffer.wrap(captured);
+                    final byte[] capturedSession=new byte[16];
+                    source.get(capturedSession);
+                    final RoomStoryWire.Ticket capturedTicket=new RoomStoryWire.Ticket(
+                        capturedSession,source.getLong(),source.getInt()&0xffffffffL,
+                        source.get()&255,source.getShort()&65535,source.getInt(),source.get()&255);
+                    check(capturedTicket.same(ticket),"Independent host capture ticket");
+                    final byte[] records=new byte[source.remaining()];
+                    source.get(records);
+                    check(java.util.Arrays.equals(records,objectiveRecords(serial)),
+                        "Independent native host capture oracle");
+                    pendingObjective=RoomObjectiveChunks.encode(capturedTicket,serial,records);
                     check(pendingObjective.partCount()==2,"Two-part objective fixture");
+                    ++hostObjectiveCaptures;hostObjectiveRecords+=records.length/16;
                 }
                 final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(
                     RoomWire.decode(RoomWorldSnapshotWire.encode(
@@ -376,6 +395,12 @@ public final class CommittedHostInputWireFixture {
         check(intermittentSamples==18&&intermittentPolls==6&&recoveries==3&&
             continuingOtherViews==15,"Complete independent guest delivery gap coverage");
         check(npcTransfers==18&&npcViews==54&&npcRows==348,"Complete NPC battle coverage");
+        check(hostObjectiveCaptures==9&&hostObjectiveRecords==243,
+            "Complete committed host objective source capture");
+        System.out.println("ORIGINAL_COMMITTED_HOST_OBJECTIVE_JVM_JNI_CHAIN_PASS captures="+
+            hostObjectiveCaptures+" records="+hostObjectiveRecords+
+            " guestTransfers="+objectiveTransfers+" guestRows="+objectiveRows+
+            " native committed capture, actual Java chunk assembly and native guest scene; fixture only");
         check(objectiveTransfers==18&&objectiveViews==54&&objectiveRows==1458&&pendingViews==12,
             "Complete sparse objective assembly and unified display coverage");
         System.out.println("ORIGINAL_COMMITTED_SPARSE_OBJECTIVE_SCENE_JVM_JNI_PASS transfers="+

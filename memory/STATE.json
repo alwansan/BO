@@ -1,4 +1,28 @@
 {
+  "workChatHostObjectiveJvmJniChain": {
+    "date": "2026-12-08",
+    "base": "a8b1a14f092180adb19e427110fa47540bd5f65a",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47998181023,
+      "storyJob": 147246570988,
+      "udp": 47998180932,
+      "marker": "ORIGINAL_COMMITTED_SPARSE_OBJECTIVE_SCENE_JVM_JNI_PASS transfers=18 perspectives=54 objectiveRows=1458 pendingViews=12",
+      "disposition": "Existing log verified; no manual rerun."
+    },
+    "change": "Use same committed native sparse host mission immediately after scheduler readback for actual detached CaptureCommittedHostObjectives, with independently selected synthetic source values. JNI returns capture scope and records, Java independently checks ticket and exact records before actual encode and assembly, then existing guest JNI and unified scene. No production engine read, draw, transport or objective apply; fixture-only, no guard/workflow changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_OBJECTIVE_JVM_JNI_CHAIN_PASS captures=9 records=243 guestTransfers=18 guestRows=1458 expected. No local run; automatic CI pending.",
+    "blocker": "Original native actor lifetimes, objective/AI source reads, actual engine application, renderer and live shared game remain unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatSparseObjectiveSceneJvmJni": {
     "date": "2026-12-08",
     "base": "b5adba5d6f7ee1b29a305d2a13103bf66a6974d5",
