@@ -1,3 +1,13 @@
+## Chat Work — تأهيل عرض المعركة بعد إعادة البدء، 2026-12-08
+
+على `b8fdf378aa099ebf1a25886f54a619925ce06568` CI 2/2: Story48066718928/job147478540567 وUDP48066719210. ثبت ORIGINAL_COMMITTED_RESTART_WORLD_JVM_JNI_PASS frames=6 absent=6 connected=6 hostRows=12 selections=12 guestRows=28 hidden=12. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+يمتد نفس سيناريو إعادة البدء إلى خمسة إطارات؛ الأول والثاني يحافظان على القياسات المثبتة. الثالث يلتقط مصدر NPC اصطناعياً مستقلاً (slots 5 و22) عبر قارئ المضيف وإعادة التحقق/الترميز/الصندوق نفسه لدى الضيف. القديم slot19 لا يبقى مؤهلاً. تأكيدات جديدة متميزة على الإطارات 3/4/5 قبل ظهور المعركة. Gate جديد بأجيال 211..244 مع مستهلك العرض/العينات نفسه، لا تاريخ قبل ABORT. Java تقارن صفوف اللاعبين وNPC وأزمنة ونطاق العرض، دون محرك أو أهداف جديدة أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+متوقع ORIGINAL_COMMITTED_RESTART_BATTLE_JVM_JNI_PASS frames=9 captures=3 records=6 pairs=18 pending=12 visible=6 allies=14 npcs=12. لا تشغيل محلي؛ CI الجديد مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الفحوص الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — قراءة العالم في المهمة الجديدة بعد ABORT، 2026-12-08
 
 على `0e348dc41fb7820b3f900de1fd798af3ab857b61` CI 2/2: Story48064832634/job147472015255 وUDP48064832603. ثبت ORIGINAL_COMMITTED_RESTART_INPUT_JVM_JNI_PASS restarts=3 tombstones=3 baselines=6 newCaptures=6 emptyHost=3 newSequenceOne=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

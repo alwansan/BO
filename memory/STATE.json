@@ -1,4 +1,22 @@
 {
+  "workChatRestartBattleJvmJni": {
+    "date": "2026-12-08",
+    "base": "b8fdf378aa099ebf1a25886f54a619925ce06568",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48066718928,
+      "storyJob": 147478540567,
+      "udp": 48066719210,
+      "marker": "ORIGINAL_COMMITTED_RESTART_WORLD_JVM_JNI_PASS frames=6 absent=6 connected=6 hostRows=12 selections=12 guestRows=28 hidden=12",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Continue restart source through five scheduler frames, preserve existing two-frame metrics. New independent synthetic NPC capture on tick3 uses same checked native host capture, actual Java codec and existing guest NPC inbox. Old slot19 retired. Three distinct current source confirmations ticks3/4/5 precede new gate and same motion/display sampler, new generations and no old endpoint. Exact Java oracle for battle ally and NPC rows. No engine, objectives restart, actual TLS, production, guards, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_RESTART_BATTLE_JVM_JNI_PASS frames=9 captures=3 records=6 pairs=18 pending=12 visible=6 allies=14 npcs=12 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open; actual engine and two-phone play unproven.",
+    "next": "Verify automatic CI and marker; independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartWorldJvmJni": {
     "date": "2026-12-08",
     "base": "0e348dc41fb7820b3f900de1fd798af3ab857b61",

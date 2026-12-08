@@ -52,7 +52,7 @@ struct SparseStream {
     int nextPoll=0;
     uint32_t successorInputPoll=0,restartInputPoll=0;
     std::array<unsigned,6> hostRetirement{};
-    uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,propCaptures=0;
+    uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,restartNpcCaptures=0,propCaptures=0;
 };
 std::array<SparseStream,5> sparse{};
 // Test-only local prop storage. The authored key, local generation,
@@ -527,13 +527,21 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
     JNIEnv* env,jclass,jint count,jint frame,jint serial,jint stage){
-    if(!env||count<2||count>4||stage<1||stage>2||
-       serial<1||serial>(stage==1?3:2)||
-       frame!=1+(stage==1?4:3)*(serial-1))return nullptr;
+    const bool restart=stage==0;
+    if(!env||count<2||count>4||stage<0||stage>2||serial<1||
+       (restart?(serial!=1||frame!=3):(serial>(stage==1?3:2)||
+           frame!=1+(stage==1?4:3)*(serial-1))))return nullptr;
     auto& host=sparse[std::size_t(count)];
     const bool successor=stage==2;
-    auto& captures=successor?host.successorNpcCaptures:host.npcCaptures;
+    auto& captures=restart?host.restartNpcCaptures:successor?host.successorNpcCaptures:host.npcCaptures;
     const auto boundaryCurrent=[&]()noexcept{
+        if(restart){
+            if(host.restartInputPoll!=uint32_t(frame))return false;
+            for(uint8_t self=2;self<=uint8_t(count);++self)
+                if(sparseGuestWorlds[std::size_t(count)*5u+self].restartWorldPoll!=uint32_t(frame-1))
+                    return false;
+            return true;
+        }
         if(!successor)return host.nextPoll==frame;
         if(host.nextPoll!=11)return false;
         for(uint8_t self=2;self<=uint8_t(count);++self)
@@ -543,9 +551,9 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
     };
     if(!boundaryCurrent()||captures+1u!=uint32_t(serial))return nullptr;
     const auto mask=uint8_t((1u<<count)-1u);
-    const auto epoch=uint32_t((successor?2410:2310)+count);
+    const auto epoch=uint32_t((restart?2610:successor?2410:2310)+count);
     const bo_story::MissionTicket ticket{uint64_t(301+count),
-        uint64_t((successor?2400:2300)+count),0,uint32_t(stage),epoch,mask};
+        uint64_t((restart?2600:successor?2400:2300)+count),restart?1u:0u,uint32_t(stage),epoch,mask};
     if(!host.mission.MatchesCommitted(ticket))return nullptr;
     constexpr uint32_t root=0x100000u,base=root+0xA0u,stride=0x3C0u;
     struct Row{
@@ -556,17 +564,17 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
     };
     std::array<Row,32> rows{};
     for(uint32_t i=0;i<rows.size();++i){
-        const bool active=successor?
+        const bool active=restart?(i==5||i==22):successor?
             (i==19||(serial==1&&i==3)):
             ((serial==1&&i<25)||(serial==2&&(i==0||i==24)));
         if(active){
             auto& row=rows[i];
             row.model=0x200000u+i*0x100u;
             row.controller=0x300000u+i*0x100u;
-            row.x=(successor?4.f:1.f)+float(i)/100.f;
-            row.y=(successor?-5.f:-2.f)-float(i)/100.f;
-            row.z=(successor?6.f:3.f)+float(i)/100.f;
-            row.hp=successor?(serial==1?80.f-float(i)/100.f:0.f):
+            row.x=(restart?7.f:successor?4.f:1.f)+float(i)/100.f;
+            row.y=(restart?-8.f:successor?-5.f:-2.f)-float(i)/100.f;
+            row.z=(restart?9.f:successor?6.f:3.f)+float(i)/100.f;
+            row.hp=restart?60.f-float(i)/100.f:successor?(serial==1?80.f-float(i)/100.f:0.f):
                 (serial==1?100.f-float(i)/100.f:i==0?95.f:0.f);
             row.dead=uint8_t(serial==2&&i==(successor?19u:24u));
         }
@@ -608,7 +616,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
     std::array<jint,206> result{};
     result[0]=301+count;result[1]=72;result[2]=83;result[3]=94;
     result[4]=0;result[5]=jint(ticket.nonce);result[6]=43;
-    result[7]=0;result[8]=stage;result[9]=jint(epoch);result[10]=mask;
+    result[7]=jint(ticket.mission);result[8]=stage;result[9]=jint(epoch);result[10]=mask;
     result[11]=serial;
     std::size_t used=14;
     for(uint32_t i=0;i<rows.size();++i){
@@ -623,12 +631,12 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
         for(auto field:fields)result[used++]=field;
     }
     result[12]=jint((used-14)/6);
-    assert(result[12]==(successor?(serial==1?2:1):(serial==1?25:serial==2?2:0)));
+    assert(result[12]==(restart?2:successor?(serial==1?2:1):(serial==1?25:serial==2?2:0)));
     // Recheck all 32 memberships and each captured value after JNI
     // allocation. Synthetic monotonic clock, no claim of runtime latency.
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;
-    const uint64_t sampled=(successor?900000u:800000u)+200u*uint64_t(serial);
+    const uint64_t sampled=(restart?1000000u:successor?900000u:800000u)+200u*uint64_t(serial);
     unsigned clockReads=0;
     uint32_t age=0;
     const auto current=[&]()noexcept{
@@ -1873,7 +1881,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseRestart(
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartPad(
     JNIEnv* env,jclass,jint count,jint self,jint poll,jintArray raw,jlong localAt){
-    if(!env||count<2||count>4||self<2||self>count||poll<1||poll>2||
+    if(!env||count<2||count>4||self<2||self>count||poll<1||poll>5||
        localAt<=0||bool(raw)!=(poll==2))return nullptr;
     auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
     const auto ticket=restartTicket(count);
@@ -1901,8 +1909,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartPad(
     }
     const auto report=stream.padReader.Read(stream.mission,ticket,stream.padTap,true,key,world,at);
     const auto after=stream.padTap.CaptureSerial();
-    assert(after==serial+(raw?1u:0u)&&bool(report)==(poll==2));
-    if(report)assert(report->ageMs==1);
+    assert(after==serial+(raw?1u:0u)&&bool(report)==(poll>=2));
+    if(report)assert(report->ageMs==uint64_t(1+10*(poll-2)));
     const auto command=report?QuantizeOriginalGuestPad(report->connected,report->lx,
         report->ly,report->a,report->rightTrigger):OriginalGuestPadCommand{};
     const std::array<jint,10> result{raw?1:0,jint(after),report?jint(report->ageMs):-1,
@@ -1918,10 +1926,10 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartPad(
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartInputs(
     JNIEnv* env,jclass,jint count,jint poll,jintArray envelope,jlong localAt){
-    if(!env||!envelope||count<2||count>4||poll<1||poll>2||localAt<=0)return nullptr;
+    if(!env||!envelope||count<2||count>4||poll<1||poll>5||localAt<=0)return nullptr;
     auto& host=sparse[std::size_t(count)];
     const auto ticket=restartTicket(count),old=successorTicket(count);
-    const int rows=poll==1?0:count-1;
+    const int rows=poll==2?count-1:0;
     const jsize n=env->GetArrayLength(envelope);
     if(env->ExceptionCheck()||n!=13+9*rows||host.restartInputPoll+1u!=uint32_t(poll)||
        !host.mission.MatchesCommitted(ticket))return nullptr;
@@ -2005,11 +2013,12 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartInputs(
 
 // Transfer the accepted new host readback through the same guest human
 // inbox. An old NPC sample remains fresh but belongs to a retired scope;
-// a human-only restart must not establish canonical display readiness.
+// the new NPC publication needs three distinct current pairs before display.
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartWorld(
-    JNIEnv* env,jclass,jint count,jint self,jint poll,jintArray packed,jlong localAt){
-    if(!env||!packed||count<2||count>4||self<2||self>count||poll<1||poll>2||localAt<=0)
+    JNIEnv* env,jclass,jint count,jint self,jint poll,jintArray packed,jintArray npcFrame,jlong localAt){
+    if(!env||!packed||count<2||count>4||self<2||self>count||poll<1||poll>5||localAt<=0||
+       bool(npcFrame)!=(poll==3))
         return nullptr;
     const auto ticket=restartTicket(count),old=successorTicket(count);
     const auto key=restartKey(count,self);
@@ -2036,21 +2045,62 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartWorld(
         stream.players.InvalidateValues();
         assert(!stream.players.Fresh(now)&&stream.players.Tick()==4);
         stream.barrier.Reset();
+        // New independently modeled local appearance lifetime; never
+        // reuse a pose endpoint or generation from the aborted mission.
+        assert(stream.gate.Reset());
+        stream.generations={0,211,222,233,244};
+        OriginalBotPuppetPlanner planner;
+        assert(planner.Bind(ticket.scene_epoch,uint8_t(self),ticket.participants,true,true)&&
+            planner.Plan(stream.pool,stream.generations,stream.plan));
+        assert(stream.gate.Arm(ticket.scene_epoch,ticket.nonce,uint8_t(self),ticket.participants,true,true));
     }
-    assert(stream.npcs.Fresh(now)&&stream.npcs.Epoch()==old.scene_epoch&&
+    if(poll<=3)assert(stream.npcs.Fresh(now)&&stream.npcs.Epoch()==old.scene_epoch&&
         stream.npcs.Tick()==2&&!stream.npcs.MatchesSourceScope(key));
+    if(npcFrame){
+        constexpr jsize size=15;
+        if(env->GetArrayLength(npcFrame)!=size||env->ExceptionCheck())return nullptr;
+        std::array<jint,size> rawNpc{};
+        env->GetIntArrayRegion(npcFrame,0,size,rawNpc.data());
+        if(env->ExceptionCheck()||rawNpc[0]!=jint(ticket.scene_epoch)||rawNpc[1]!=1||rawNpc[2]!=2)
+            return nullptr;
+        std::array<int32_t,size> npcWords{};
+        for(jsize i=0;i<size;++i)npcWords[std::size_t(i)]=int32_t(rawNpc[std::size_t(i)]);
+        assert(stream.npcs.IngestScoped(key,npcWords.data(),npcWords.size(),at+1,100,[now]{return now;}));
+    }
+    if(poll>=3){
+        OriginalNpcValue obsolete{};
+        assert(stream.npcs.MatchesSourceScope(key)&&stream.npcs.Tick()==1&&stream.npcs.Fresh(now)&&
+            !stream.npcs.Read(19,now,obsolete));
+    }
     const auto pose=bo_story::IngestCommittedGuestPoseFrame(stream.mission,ticket,key,true,
         stream.players,std::span<const int32_t>(words.data(),std::size_t(n)),at,80,[now]{return now;});
     assert(pose&&pose->tick==uint32_t(poll)&&pose->receiptMs==at&&
         stream.players.MatchesSourceScope(key)&&stream.players.PlayerMask(now)==ticket.participants);
-    assert(!stream.barrier.Observe(key,scene,stream.players,stream.npcs,now));
+    const bool visible=stream.barrier.Observe(key,scene,stream.players,stream.npcs,now);
+    assert(visible==(poll==5));
+    if(visible){
+        PuppetPoseBatch accepted{};
+        assert(stream.gate.Accept(stream.plan,stream.pool,stream.generations,*pose,now,accepted));
+    }
     const auto bodies=bo_story::ReadCommittedGuestPuppetValues(stream.mission,ticket,key,scene,
         stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,now);
-    assert(!bodies);
-    bo_story::CommittedBodyMotionDisplayState hidden{};
-    assert(stream.motion.Poll(ticket,uint8_t(self),3,43,bodies,hidden)&&
-        !hidden.display.current.visibleMask&&!hidden.display.addedMask&&!hidden.display.retiredMask);
-    std::array<jint,5+6*3> result{};
+    assert(bool(bodies)==visible);
+    bo_story::CommittedBodyMotionDisplayState display{};
+    const auto others=uint8_t(ticket.participants&~(1u<<(self-1)));
+    assert(stream.motion.Poll(ticket,uint8_t(self),3,43,bodies,display)&&
+        display.display.current.visibleMask==(visible?others:0)&&
+        display.display.addedMask==(visible?others:0)&&!display.display.retiredMask);
+    bo_story::GuestTeamBattleView battle{};
+    assert(bo_story::PrepareGuestTeamBattleView(key,scene,stream.barrier,stream.players,
+        stream.npcs,[now]{return now;},battle)==visible);
+    PuppetDisplaySample sample{};
+    assert(stream.sampler.Poll(stream.mission,ticket,key,scene,3,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,
+        stream.previousPoseReceipt,now,sample));
+    assert(sample.count==(visible?count-1:0));
+    if(visible)assert(sample.fromTick==5&&sample.toTick==5&&sample.sampleMs==at&&
+        sample.fromReceiptMs==at&&sample.toReceiptMs==at&&sample.sceneEpoch==ticket.scene_epoch);
+    std::array<jint,5+6*3+7+8*3+6*2> result{};
     std::size_t used=0;
     result[used++]=jint(stream.players.Tick());result[used++]=jint(pose->receiptMs);
     result[used++]=count-1;result[used++]=stream.npcs.Fresh(now)?1:0;
@@ -2063,6 +2113,31 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartWorld(
         assert(stream.players.ReadRemote(id,now,row));
         const jint fields[]={id,row.x,row.y,row.z,row.yaw,row.flags};
         for(jint field:fields)result[used++]=field;
+    }
+    if(poll>=3){
+        const jint header[]={jint(stream.npcs.Tick()),stream.npcs.MatchesSourceScope(key)?1:0,
+            visible?1:0,visible?battle.allyCount:0,visible?battle.npcCount:0,
+            jint(sample.fromTick),jint(sample.toTick)};
+        for(jint field:header)result[used++]=field;
+        if(visible){
+            assert(battle.humanTick==5&&battle.npcTick==1&&battle.allyCount==count-1&&battle.npcCount==2);
+            for(uint8_t i=0;i<battle.allyCount;++i){
+                const auto& row=battle.allies[i];
+                const auto& shown=display.display.current.bodies[row.id];
+                assert(shown.id==row.id&&shown.humanGeneration==200u+11u*row.id&&
+                    shown.xCm==row.x&&shown.yCm==row.y&&shown.zCm==row.z&&
+                    shown.yawCentiDeg==row.yaw&&shown.flags==row.flags&&
+                    display.desiredClip[row.id]==1);
+                const jint fields[]={row.id,row.x,row.y,row.z,row.yaw,row.flags,
+                    jint(shown.humanGeneration),jint(display.desiredClip[row.id])};
+                for(jint field:fields)result[used++]=field;
+            }
+            for(uint8_t i=0;i<battle.npcCount;++i){
+                const auto& row=battle.npcs[i];
+                const jint fields[]={row.slot,row.x,row.y,row.z,row.healthCenti,row.flags};
+                for(jint field:fields)result[used++]=field;
+            }
+        }
     }
     assert(used<=result.size());
     ++stream.restartWorldPoll;
