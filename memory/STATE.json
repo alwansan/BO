@@ -1,4 +1,28 @@
 {
+  "workChatIntermittentGuestWorldJvmJni": {
+    "date": "2026-12-08",
+    "base": "024667d6e10f5b6ccab2b8e5f46bd34f05f1a1e1",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47994151709,
+      "storyJob": 147233283739,
+      "udp": 47994151713,
+      "marker": "ORIGINAL_COMMITTED_SPARSE_BODY_DISPLAY_JVM_JNI_PASS perspectives=54 bodyRows=126",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Independent P2 valid-world-delivery gap through actual JVM JNI; separate per-room guest receive history, actual Java packed snapshots 1/2/3 then 9/10/11, no input for intermediate host publications. Read at exact receipt budget 80ms and expiry 81ms while NPC source is independently still fresh. No tick/age renewal, hide then three new confirmations and same pinned appearance, other guests continue. Existing production code, validation policy and workflow untouched.",
+    "test": "ORIGINAL_COMMITTED_INTERMITTENT_GUEST_WORLD_JVM_JNI_PASS samples=18 idlePolls=6 recoveries=3 otherGuestViews=15 expected. Previous sparse chain unchanged. No local run; automatic CI pending.",
+    "blocker": "Original engine actor, renderer and live transport/combat/story remain unproven; fixture only.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatSparseBodyDisplayJvmJni": {
     "date": "2026-12-08",
     "base": "f36b04588d220ebc3e3fe13b331e6b6049991277",

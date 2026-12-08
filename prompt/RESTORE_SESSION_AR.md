@@ -1,3 +1,15 @@
+## Chat Work — انقطاع استقبال اللقطات لدى ضيف واحد واستعادة العرض، 2026-12-08
+
+على `024667d6e10f5b6ccab2b8e5f46bd34f05f1a1e1` CI 2/2: UDP47994151713 وstory47994151709/job147233283739. ثبت ORIGINAL_COMMITTED_SPARSE_BODY_DISPLAY_JVM_JNI_PASS perspectives=54 bodyRows=126، وعلامات العالم والمجدول والمدخلات. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: مسار P2 اصطناعي منفصل يستقبل فعلياً عبر JNI لقطات Java 1/2/3 ثم 9/10/11، ويتجاوز 4..8 بلا بيانات مصطنعة أو تعديل للقائمة. فحص idle عند حد 80ms ثم 81ms من الاستقبال الثالث، NPC ما زال صالحاً، إخفاء مستقل مع بقاء tick3، ثم ثلاث تأكيدات جديدة وإعادة عرض التعيين نفسه. بقية الضيوف تستمر بالاستقبال الطبيعي. استخدام حراس COMMIT وinbox/quorum/pose/display الحاليين دون تغيير. لا شبكة حية أو renderer أو محرك أو actor.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_INTERMITTENT_GUEST_WORLD_JVM_JNI_PASS samples=18 idlePolls=6 recoveries=3 otherGuestViews=15. لم يُشغّل محلياً؛ CI ينتظر.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة اعتيادية.
+
+---
+
 ## Chat Work — استمرارية قيم عرض الفريق بعد تفرق المدخلات، 2026-12-08
 
 على `f36b04588d220ebc3e3fe13b331e6b6049991277` CI 2/2: UDP47993046972 وstory47993046918/job147229642518. ثبت ORIGINAL_COMMITTED_SPARSE_WORLD_JVM_JNI_PASS frames=33 perspectives=66 remoteRows=154، وعلامتا المجدول والاستقبال المتفرق. آخر خمسة تشغيلات ناجحة، لا إعادة يدوية.

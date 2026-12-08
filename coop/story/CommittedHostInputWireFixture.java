@@ -31,6 +31,30 @@ public final class CommittedHostInputWireFixture {
     private static native int[] pollSparseInputs(int count,int poll,int[] envelope,long queryStarted);
     private static native int[] consumeSparseGuestWorld(int count,int self,int tick,
         int[] envelope,long queryStarted);
+    private static native int[] intermittentGuestWorld(int count,int tick,
+        int[] envelope,long localAt);
+    private static void checkIntermittent(int count,int step,int[] expectedFrame,int[] result){
+        final int[] ticks={1,2,3,3,3,9,10,11};
+        final int mask=((1<<count)-1)&~2;
+        final boolean shown=step==2||step==3||step==7;
+        final int[] header={ticks[step],step==4?0:1,shown?mask:0,
+            step==2||step==7?mask:0,step==4?mask:0,0,step==3?0:1,
+            shown?ticks[step]:0,step<5?1:2,shown?count-1:0};
+        check(result!=null&&result.length==10+(shown?6*(count-1):0),
+            "Independent intermittent guest output");
+        int at=0;
+        for(int value:header)check(result[at++]==value,"Intermittent guest state "+step);
+        if(shown){
+            check(expectedFrame!=null,"Expected current guest projection");
+            for(int id=1;id<=count;id++){
+                if(id==2)continue;
+                final int start=4+6*(id-1);
+                for(int k=0;k<6;k++)
+                    check(result[at++]==expectedFrame[start+k],"Intermittent guest current body row");
+            }
+        }
+        check(at==result.length,"Complete intermittent guest output");
+    }
     private static int expectedPadAxis(int value){
         // Sparse fixture uses zero or magnitude 200, 300, 400 only.
         // Independent expected signed quantization-bin representative.
@@ -41,6 +65,7 @@ public final class CommittedHostInputWireFixture {
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
         int worldFrames=0,guestViews=0,remoteRows=0,displayViews=0,bodyRows=0;
+        int intermittentSamples=0,intermittentPolls=0,recoveries=0,continuingOtherViews=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -57,6 +82,8 @@ public final class CommittedHostInputWireFixture {
             final int[] sequence=new int[5];
             final int[][] expected=new int[5][9];
             final int[] totalX=new int[5],totalY=new int[5],connectedFrames=new int[5];
+            int[] lastBeforeGap=null;
+            long lastBeforeGapAt=0;
             for(int p=0;p<offsets.length;p++){
                 final int selected=incoming[p],n=Integer.bitCount(selected);
                 final int[] envelope=new int[13+9*n];
@@ -186,6 +213,30 @@ public final class CommittedHostInputWireFixture {
                         ++displayViews;
                     }
                     check(atRow==received.length,"Complete detached guest display");
+                    // A separate P2 receive history skips valid host
+                    // publications 4..8. All normal streams above remain
+                    // current; other guests do not share this gap.
+                    if(self==2){
+                        if(tick==3){lastBeforeGap=packed.clone();lastBeforeGapAt=guestAt;}
+                        if(tick==9){
+                            check(lastBeforeGapAt>0,"Retained original guest receipt");
+                            checkIntermittent(count,3,lastBeforeGap,
+                                intermittentGuestWorld(count,0,null,lastBeforeGapAt+80));
+                            checkIntermittent(count,4,null,
+                                intermittentGuestWorld(count,0,null,lastBeforeGapAt+81));
+                            intermittentPolls+=2;
+                        }
+                        if(tick<=3||tick>=9){
+                            final int step=tick<=3?tick-1:tick-4;
+                            checkIntermittent(count,step,packed,
+                                intermittentGuestWorld(count,tick,guestEnvelope,guestAt));
+                            ++intermittentSamples;
+                            if(tick==11)++recoveries;
+                        }
+                    }else if(tick>=4&&tick<=8){
+                        check(shown,"Other guest remains current through P2 gap");
+                        ++continuingOtherViews;
+                    }
                     ++guestViews;
                 }
                 check(readAt==view.length,"Complete scheduler and world readback");
@@ -197,6 +248,12 @@ public final class CommittedHostInputWireFixture {
         check(visits==66&&connected==42,"Complete sparse scheduler coverage");
         check(worldFrames==33&&guestViews==66&&remoteRows==154,"Complete sparse guest world coverage");
         check(displayViews==54&&bodyRows==126,"Complete sparse body display coverage");
+        check(intermittentSamples==18&&intermittentPolls==6&&recoveries==3&&
+            continuingOtherViews==15,"Complete independent guest delivery gap coverage");
+        System.out.println("ORIGINAL_COMMITTED_INTERMITTENT_GUEST_WORLD_JVM_JNI_PASS samples="+
+            intermittentSamples+" idlePolls="+intermittentPolls+" recoveries="+recoveries+
+            " otherGuestViews="+continuingOtherViews+
+            " independent valid snapshot gaps, exact expiry and three new confirmations; fixture only");
         System.out.println("ORIGINAL_COMMITTED_SPARSE_BODY_DISPLAY_JVM_JNI_PASS perspectives="+
             displayViews+" bodyRows="+bodyRows+
             " same guest inbox, distinct human/NPC source qualification and pinned display values; fixture only");

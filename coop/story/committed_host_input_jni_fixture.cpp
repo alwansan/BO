@@ -55,6 +55,13 @@ struct SparseGuestView {
     std::array<uint64_t,5> generations{0,11,22,33,44};
 };
 std::array<SparseGuestView,25> sparseGuestWorlds{};
+struct IntermittentGuest {
+    SparseGuestView stream;
+    bo_story::BodyDisplayState beforeGap{};
+    uint64_t lastReceipt=0;
+    unsigned step=0;
+};
+std::array<IntermittentGuest,5> intermittentGuests{};
 }
 
 extern "C" JNIEXPORT jintArray JNICALL
@@ -237,6 +244,126 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
             for(jint value:fields)result[used++]=value;
         }
     }
+    auto out=env->NewIntArray(static_cast<jsize>(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
+
+// Separate P2 receive stream. No packet is supplied on two ordinary
+// display polls between the third and ninth host world publications.
+// No sockets, packet corruption, or runtime actor operations.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_intermittentGuestWorld(
+    JNIEnv* env,jclass,jint count,jint tick,jintArray envelope,jlong localAt){
+    if(!env||count<2||count>4||localAt<=0)return nullptr;
+    auto& test=intermittentGuests[std::size_t(count)];
+    auto& stream=test.stream;
+    constexpr std::array<int,8> steps{1,2,3,0,0,9,10,11};
+    if(test.step>=steps.size()||tick!=steps[test.step]||
+       bool(envelope)!=(tick!=0))return nullptr;
+    const auto mask=uint8_t((1u<<count)-1u);
+    const auto epoch=uint32_t(2310+count);
+    const bo_story::MissionTicket ticket{uint64_t(301+count),uint64_t(2300+count),
+        0,1,epoch,mask};
+    const OriginalGuestLaunchMatchKey expected{uint32_t(5000+10*count+2),
+        epoch,43,0,uint32_t(2300+count),0,1,2,mask};
+    const uint64_t scene=7000u+uint64_t(count);
+    const uint64_t at=uint64_t(localAt),now=at+(tick?3u:0u);
+    std::optional<CanonicalHumanFrame> pose;
+    if(tick){
+        const jsize n=env->GetArrayLength(envelope);
+        if(env->ExceptionCheck()||n!=13+6*count)return nullptr;
+        std::array<jint,37> received{};
+        env->GetIntArrayRegion(envelope,0,n,received.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<int32_t,37> words{};
+        for(jsize i=0;i<n;++i)words[std::size_t(i)]=int32_t(received[std::size_t(i)]);
+        OriginalGuestLaunchMatchKey decoded{};
+        if(!DecodeOriginalGuestCanonicalScope(words.data(),std::size_t(n),decoded)||
+           !SameOriginalGuestCanonicalScope(expected,decoded)||words[9]!=tick||
+           words[11]!=count||words[std::size_t(n)-1]!=80)return nullptr;
+        if(tick==1){
+            assert(stream.mission.AcceptPrepare(ticket,2,true));
+            assert(stream.mission.MarkActuallyLoaded(0,1,epoch));
+            assert(stream.mission.AcceptCommit(ticket,true));
+            stream.pool[7]={211,222,333,444,555};
+            for(uint8_t i=0;i<3;++i)
+                stream.pool[31-i]={0,0,uint32_t(10+i),uint32_t(20+i),uint32_t(30+i)};
+            OriginalBotPuppetPlanner planner;
+            assert(planner.Bind(epoch,2,mask,true,true));
+            assert(planner.Plan(stream.pool,stream.generations,stream.plan));
+            assert(stream.gate.Arm(epoch,ticket.nonce,2,mask,true,true));
+        }
+        if(tick==1||tick==9){
+            const int32_t emptyNpc[]={int32_t(epoch),tick==1?1:2,0};
+            assert(stream.npcs.IngestScoped(expected,emptyNpc,3,at+1,100));
+        }
+        // Every offered sample is valid, with gaps in delivery only.
+        // No second ingest or synthesized missing frame.
+        pose=bo_story::IngestCommittedGuestPoseFrame(stream.mission,ticket,
+            expected,true,stream.players,
+            std::span<const int32_t>(words.data()+kOriginalCanonicalScopeWords,
+                std::size_t(n)-kOriginalCanonicalScopeWords-1u),at,80,
+            [now]()noexcept{return now;});
+        if(!pose||pose->tick!=uint32_t(tick)||pose->receiptMs!=at)return nullptr;
+        test.lastReceipt=at;
+    }else{
+        assert(stream.players.Tick()==3&&test.lastReceipt&&
+            at==test.lastReceipt+(test.step==3?80u:81u));
+        assert(stream.npcs.Fresh(now)); // human expiry is independent
+    }
+    const bool coherent=stream.barrier.Observe(expected,scene,
+        stream.players,stream.npcs,now);
+    const bool shown=test.step==2||test.step==3||test.step==7;
+    assert(coherent==shown);
+    if(shown&&pose){
+        PuppetPoseBatch accepted{};
+        assert(tick==3?stream.gate.Accept(stream.plan,stream.pool,stream.generations,
+            *pose,now,accepted):stream.gate.AcceptContinuing(stream.pool,
+            stream.generations,*pose,now,accepted));
+    }
+    const auto bodies=bo_story::ReadCommittedGuestPuppetValues(stream.mission,ticket,
+        expected,scene,stream.barrier,stream.players,stream.npcs,stream.gate,
+        stream.pool,stream.generations,true,true,now);
+    assert(bool(bodies)==shown);
+    bo_story::BodyDisplayChange change{};
+    assert(stream.display.Poll(ticket,2,1,bodies,change));
+    const auto others=uint8_t(mask&~2u);
+    assert(change.current.visibleMask==(shown?others:0)&&
+        change.addedMask==((test.step==2||test.step==7)?others:0)&&
+        change.retiredMask==(test.step==4?others:0)&&!change.movedMask);
+    if(shown){
+        assert(bodies->receiptMs==test.lastReceipt&&
+            change.current.receiptMs==test.lastReceipt&&
+            change.current.sourceTick==stream.players.Tick());
+        if(test.step==2)test.beforeGap=change.current;
+        else for(uint8_t id=1;id<=uint8_t(count);++id){
+            if(id==2)continue;
+            assert(bo_story::SameBodyDisplayAssignment(
+                test.beforeGap.bodies[id],change.current.bodies[id]));
+            if(test.step==3)assert(bo_story::SameBodyDisplayPose(
+                test.beforeGap.bodies[id],change.current.bodies[id]));
+        }
+    }
+    // The missing packet polls did not consume ticks, extend age or
+    // reassign appearance. Three new distinct frames restore visibility.
+    const bool fresh=stream.players.Fresh(now);
+    assert(fresh==(test.step!=4)&&stream.players.Tick()==uint32_t(tick?tick:3));
+    std::array<jint,28> result{};
+    result[0]=jint(stream.players.Tick());result[1]=fresh?1:0;
+    result[2]=change.current.visibleMask;result[3]=change.addedMask;
+    result[4]=change.retiredMask;result[5]=change.movedMask;
+    result[6]=change.replaceAll?1:0;result[7]=jint(change.current.sourceTick);
+    result[8]=jint(stream.npcs.Tick());result[9]=shown?count-1:0;
+    std::size_t used=10;
+    if(shown)for(uint8_t id=1;id<=uint8_t(count);++id){
+        if(id==2)continue;
+        const auto& row=change.current.bodies[id];
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
+        for(jint value:fields)result[used++]=value;
+    }
+    ++test.step;
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
