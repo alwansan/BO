@@ -1,0 +1,393 @@
+{
+  "run": 48106297187,
+  "job": 147618846821,
+  "sourceRevision": "7d69a68fc027602dccd8aa428d0fa40e384d0f27",
+  "workflowConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48104239476,
+    "archiveOnly": true,
+    "negativeControlsRejected": 143,
+    "fixtureCount": 15,
+    "retainedFailureDiagnostics": 6,
+    "candidateAppliedToRuntime": false,
+    "androidAcceptance": false
+  },
+  "aggregate": {
+    "actualHelperImported": false,
+    "androidAcceptance": false,
+    "emulatorExecuted": false,
+    "fixtureCount": 12,
+    "fixtures": {
+      "launcher_ldd_nonzero": {
+        "completedLoaderChecksRetained": true,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "loaderChecks": {
+            "launcher": {
+              "available": true,
+              "exitCode": 3,
+              "missingLibraryCount": 1
+            },
+            "qemu": {
+              "available": true,
+              "exitCode": 0,
+              "missingLibraryCount": 0
+            }
+          },
+          "runtimeBannerVersion": null,
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10",
+          "versionErrorCategory": "runtime_glibc_version_mismatch",
+          "versionErrorMentionsLibpulse": false,
+          "versionExitCode": 1
+        },
+        "error": "emulator_version_command_failed_with_diagnostic",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version",
+          "fake_ldd_launcher",
+          "fake_ldd_qemu"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "launcher_ldd_oserror": {
+        "completedLoaderChecksRetained": false,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "runtimeBannerVersion": null,
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10",
+          "versionErrorCategory": "missing_runtime_library",
+          "versionErrorMentionsLibpulse": true,
+          "versionExitCode": 127
+        },
+        "error": "OSError",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version",
+          "fake_ldd_launcher"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "launcher_not_discoverable": {
+        "completedLoaderChecksRetained": false,
+        "diagnostic": {},
+        "error": "emulator_not_discoverable",
+        "fakeCalls": [],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "matching_success": {
+        "completedLoaderChecksRetained": false,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "resolved"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "requiresBootBannerConfirmation": false,
+          "runtimeBannerVersion": "37.3.10",
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10",
+          "versionErrorCategory": "unclassified",
+          "versionErrorMentionsLibpulse": false,
+          "versionExitCode": 0
+        },
+        "error": null,
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": [
+          37,
+          3,
+          10
+        ]
+      },
+      "missing_exact_libpulse": {
+        "completedLoaderChecksRetained": true,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "loaderChecks": {
+            "launcher": {
+              "available": true,
+              "exitCode": 0,
+              "missingLibraryCount": 1
+            },
+            "qemu": {
+              "available": true,
+              "exitCode": 0,
+              "missingLibraryCount": 2
+            }
+          },
+          "runtimeBannerVersion": "37.3.10",
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10",
+          "versionErrorCategory": "missing_runtime_library",
+          "versionErrorMentionsLibpulse": true,
+          "versionExitCode": 127
+        },
+        "error": "emulator_version_command_failed_with_diagnostic",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version",
+          "fake_ldd_launcher",
+          "fake_ldd_qemu"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "no_ldd_available": {
+        "completedLoaderChecksRetained": true,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "loaderChecks": {
+            "launcher": {
+              "available": false
+            },
+            "qemu": {
+              "available": false
+            }
+          },
+          "runtimeBannerVersion": null,
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10",
+          "versionErrorCategory": "binary_architecture_or_format",
+          "versionErrorMentionsLibpulse": false,
+          "versionExitCode": 1
+        },
+        "error": "emulator_version_command_failed_with_diagnostic",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "no_qemu_file": {
+        "completedLoaderChecksRetained": true,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "loaderChecks": {
+            "launcher": {
+              "available": true,
+              "exitCode": 0,
+              "missingLibraryCount": 0
+            },
+            "qemu": {
+              "available": false
+            }
+          },
+          "runtimeBannerVersion": null,
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10",
+          "versionErrorCategory": "runtime_permission_denied",
+          "versionErrorMentionsLibpulse": false,
+          "versionExitCode": 1
+        },
+        "error": "emulator_version_command_failed_with_diagnostic",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version",
+          "fake_ldd_launcher"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "nonzero_banner_still_blocked": {
+        "completedLoaderChecksRetained": true,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "loaderChecks": {
+            "launcher": {
+              "available": true,
+              "exitCode": 0,
+              "missingLibraryCount": 0
+            },
+            "qemu": {
+              "available": true,
+              "exitCode": 0,
+              "missingLibraryCount": 0
+            }
+          },
+          "runtimeBannerVersion": "37.3.10",
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10",
+          "versionErrorCategory": "unclassified",
+          "versionErrorMentionsLibpulse": false,
+          "versionExitCode": 1
+        },
+        "error": "emulator_version_command_failed_with_diagnostic",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version",
+          "fake_ldd_launcher",
+          "fake_ldd_qemu"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "package_banner_mismatch": {
+        "completedLoaderChecksRetained": false,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "requiresBootBannerConfirmation": false,
+          "runtimeBannerVersion": "37.3.10",
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.9",
+          "versionErrorCategory": "unclassified",
+          "versionErrorMentionsLibpulse": false,
+          "versionExitCode": 0
+        },
+        "error": "emulator_banner_package_version_mismatch",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "qemu_ldd_timeout": {
+        "completedLoaderChecksRetained": false,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "runtimeBannerVersion": null,
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10",
+          "versionErrorCategory": "missing_runtime_library",
+          "versionErrorMentionsLibpulse": true,
+          "versionExitCode": 127
+        },
+        "error": "TimeoutExpired",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version",
+          "fake_ldd_launcher",
+          "fake_ldd_qemu"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "version_command_timeout": {
+        "completedLoaderChecksRetained": false,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10"
+        },
+        "error": "TimeoutExpired",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      },
+      "zero_without_banner": {
+        "completedLoaderChecksRetained": false,
+        "diagnostic": {
+          "launcherElfMachine": 62,
+          "libpulseCheck": {
+            "after": null,
+            "before": {
+              "status": "missing"
+            },
+            "outcome": "synthetic_preflight"
+          },
+          "runtimeBannerVersion": null,
+          "sdkLauncherSelected": true,
+          "sdkPackageVersion": "37.3.10",
+          "versionErrorCategory": "unclassified",
+          "versionErrorMentionsLibpulse": false,
+          "versionExitCode": 0
+        },
+        "error": "emulator_version_unrecognized",
+        "fakeCalls": [
+          "fake_preflight",
+          "fake_version"
+        ],
+        "rawSyntheticMarkerRetained": false,
+        "returnedVersion": null
+      }
+    },
+    "historicalRootCauseVerified": false,
+    "nestedLoaderFailureLostChecks": 2,
+    "outcome": "BATCH212_PINNED_VERSION_HELPER_FAKE_IO_PASS",
+    "permissionsChanged": false,
+    "realCommandsExecuted": false,
+    "realSdkAccessed": false
+  },
+  "sourceBlobs": {
+    "fakeIo": "853d17d781095b38ae687bfc2826ccf151528c4e",
+    "helper": "3b221730bf615dcdf74d642af1fa74456739804c"
+  }
+}
