@@ -59,7 +59,7 @@ public final class CommittedHostInputWireFixture {
     private static native int[] captureRestartSecondPart(int count);
     private static native int[] pollRestartSecondPart(int count,int self,int phase,int[] frame,long localAt);
     private static native int[] pollRestartPart(int count,int self,int phase,int[] frame,long localAt);
-    private static native byte[] captureRestartObjectives(int count);
+    private static native byte[] captureRestartObjectives(int count,int sequence);
     private static native int[] pollRestartProgress(int count,int self,int phase,byte[] objectiveFrame,long localAt);
     private static int[] storyWords(RoomStoryWire.Ticket ticket){
         final ByteBuffer session=ByteBuffer.wrap(ticket.session());
@@ -429,7 +429,7 @@ public final class CommittedHostInputWireFixture {
     private static void inspectRestartSecondPart(int count,int self,int[] frame,long at,int[] metrics){
         final int natural=((count+self)&1)!=0?1:0;
         for(int phase=1;phase<=2;phase++){
-            final int[] view=pollRestartSecondPart(count,self,phase,phase==1?frame:null,at+9+phase);
+            final int[] view=pollRestartSecondPart(count,self,phase,phase==1?frame:null,at+10+phase);
             final int[] header={0,phase==1?1:0,2-natural,2-natural,natural,natural,7,1,
                 0,-1,0,-1,0x40800000,33,0x40400000,77,5,1};
             check(view!=null&&view.length==18+(phase==1?14:0),"Second part native view length");
@@ -441,6 +441,58 @@ public final class CommittedHostInputWireFixture {
             }else ++metrics[7];
             check(cursor==view.length,"Complete second part result");
         }
+    }
+
+
+    // The second source observation is independent of the part transitions.
+    // Select and display only complete snapshots during the interleaving.
+    private static RoomObjectiveChunks.EncodedSnapshot restartObjectiveUpdate(int count,
+        RoomStoryWire.Ticket ticket,byte[][] ids,int[] metrics)throws Exception{
+        final byte[] captured=captureRestartObjectives(count,2);
+        check(captured!=null&&captured.length==36+27*16,"Independent second objective capture");
+        final ByteBuffer in=ByteBuffer.wrap(captured);
+        final byte[] session=new byte[16];in.get(session);
+        final RoomStoryWire.Ticket scope=new RoomStoryWire.Ticket(session,in.getLong(),
+            in.getInt()&0xffffffffL,in.get()&255,in.getShort()&65535,in.getInt(),in.get()&255);
+        final byte[] records=new byte[in.remaining()];in.get(records);
+        final ByteBuffer expected=ByteBuffer.allocate(27*16).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        for(int i=0;i<ids.length;i++){
+            final boolean changed=i%3==0;
+            final int oldState=(i+1)%4;
+            expected.put(ids[i]).putInt(2000+2*i+(changed?7:0))
+                .putInt(changed?Math.min(3,oldState+1):oldState);
+        }
+        check(scope.same(ticket)&&java.util.Arrays.equals(records,expected.array()),
+            "Independent second objective counters and descriptors");
+        final RoomObjectiveChunks.EncodedSnapshot update=RoomObjectiveChunks.encode(scope,2,records);
+        check(update.partCount()==2,"Valid second multipart objective source");
+        ++metrics[0];metrics[1]+=27;
+        return update;
+    }
+
+    private static void inspectRestartObjectiveUpdate(int count,int self,int phase,
+        RoomStoryWire.Ticket ticket,RoomObjectiveChunks.Snapshot snapshot,byte[][] ids,long at,
+        int[] metrics){
+        final boolean newer=phase==4;
+        check(snapshot!=null&&snapshot.ticket.same(ticket)&&snapshot.sequence==(newer?2:1),
+            "Complete selected objective sequence while object stream continues");
+        final int[] view=pollRestartProgress(count,self,phase,objectiveEnvelope(snapshot),at+(newer?13:10));
+        final int[] header={1,1,1,1,1,27,5,1,(int)at,count-1};
+        check(view!=null&&view.length==10+27*10,"Complete independent presentation on same canonical pair");
+        int cursor=0;
+        for(int word:header)check(view[cursor++]==word,"Unchanged eligible battle and body source");
+        for(int i=0;i<ids.length;i++){
+            final boolean changed=newer&&i%3==0;
+            final int oldState=(i+1)%4;
+            for(byte value:ids[i])check(view[cursor++]==(value&255),"Same authored objective identity");
+            check(view[cursor++]==2000+2*i+(changed?7:0)&&
+                view[cursor++]==(changed?Math.min(3,oldState+1):oldState),
+                "Atomic complete objective values, never mixed fragment data");
+            ++metrics[newer?5:4];
+            if(newer)++metrics[changed?6:7];
+        }
+        check(cursor==view.length,"Complete objective update result");
+        ++metrics[newer?3:2];++metrics[8];++metrics[9];
     }
 
     private static void inspectObjectValues(int count,int self,RoomStoryWire.Ticket ticket,
@@ -529,7 +581,7 @@ public final class CommittedHostInputWireFixture {
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
         int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics,
-        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics,int[] restartObjectMetrics,int[] restartPartMetrics,int[] restartSecondPartMetrics)throws Exception{
+        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics,int[] restartObjectMetrics,int[] restartPartMetrics,int[] restartSecondPartMetrics,int[] restartUpdateMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -1014,7 +1066,7 @@ public final class CommittedHostInputWireFixture {
             if(poll==3){restartNpcs=npcFixture(count,restart,1);++restartBattleMetrics[1];
                 restartBattleMetrics[2]+=restartNpcs[2];}
             if(poll==4){
-                final byte[] nativeObjectives=captureRestartObjectives(count);
+                final byte[] nativeObjectives=captureRestartObjectives(count,1);
                 check(nativeObjectives!=null&&nativeObjectives.length==36+27*16,"New host objective capture");
                 final ByteBuffer bytesRestart=ByteBuffer.wrap(nativeObjectives);
                 final byte[] sessionRestart=new byte[16];bytesRestart.get(sessionRestart);
@@ -1030,6 +1082,8 @@ public final class CommittedHostInputWireFixture {
             }
             final int[] restartPart=poll==5?restartPartFrame(count,restart,restartPartMetrics):null;
             final int[] restartSecondPart=poll==5?restartSecondPartFrame(count,restart,restartSecondPartMetrics):null;
+            final RoomObjectiveChunks.EncodedSnapshot update=poll==5?
+                restartObjectiveUpdate(count,restart,restartIds,restartUpdateMetrics):null;
             for(int self=2;self<=count;self++){
                 final FixtureWorldQueue queue=restartQueues[self];
                 check(queue.offer(publication)==null,"Independent restart queue slot");
@@ -1126,7 +1180,16 @@ public final class CommittedHostInputWireFixture {
                         new int[]{0,0,0,1}),"Same coherent pair cannot repeat drained events");
                     ++restartObjectMetrics[5];
                     inspectRestartPart(count,self,restartPart,at,restartPartMetrics);
+                    restartClock[0]+=1000000L;
+                    check(update!=null&&restartReader.accept(restart,update.body(0))==RoomObjectiveChunks.Result.PENDING&&
+                        restartReader.latest(restart)==complete,"Partial replacement retains previous complete snapshot");
+                    inspectRestartObjectiveUpdate(count,self,3,restart,restartReader.latest(restart),restartIds,at,restartUpdateMetrics);
                     inspectRestartSecondPart(count,self,restartSecondPart,at,restartSecondPartMetrics);
+                    check(restartReader.latest(restart)==complete,"Object consumption cannot replace objective selection");
+                    restartClock[0]+=1000000L;
+                    check(restartReader.accept(restart,update.body(1))==RoomObjectiveChunks.Result.COMPLETE,
+                        "Second fragment completes independently observed objective update");
+                    inspectRestartObjectiveUpdate(count,self,4,restart,restartReader.latest(restart),restartIds,at,restartUpdateMetrics);
                 }
             }
         }
@@ -1139,7 +1202,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7],restartObjectMetrics=new int[6],restartPartMetrics=new int[9],restartSecondPartMetrics=new int[8];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7],restartObjectMetrics=new int[6],restartPartMetrics=new int[9],restartSecondPartMetrics=new int[8],restartUpdateMetrics=new int[10];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1641,8 +1704,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics,restartObjectMetrics,restartPartMetrics,restartSecondPartMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics,restartObjectMetrics,restartPartMetrics,restartSecondPartMetrics,restartUpdateMetrics);
         }
+        check(java.util.Arrays.equals(restartUpdateMetrics,new int[]{3,81,6,6,162,162,54,108,12,12}),
+            "Complete atomic objective replacement across independently consumed object events");
+        System.out.println("ORIGINAL_COMMITTED_RESTART_OBJECT_PROGRESS_JVM_JNI_PASS captures="+
+            restartUpdateMetrics[0]+" records="+restartUpdateMetrics[1]+" retained="+restartUpdateMetrics[2]+
+            " updated="+restartUpdateMetrics[3]+" oldRows="+restartUpdateMetrics[4]+" newRows="+restartUpdateMetrics[5]+
+            " changed="+restartUpdateMetrics[6]+" unchanged="+restartUpdateMetrics[7]+
+            " samePair="+restartUpdateMetrics[8]+" partStable="+restartUpdateMetrics[9]+" fixture only");
         check(java.util.Arrays.equals(restartSecondPartMetrics,new int[]{3,6,6,6,6,6,6,6}),
             "Complete independent second part, preserved first, untouched third and neighbor");
         System.out.println("ORIGINAL_COMMITTED_RESTART_MULTI_PART_JVM_JNI_PASS captures="+

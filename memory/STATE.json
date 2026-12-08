@@ -1,4 +1,24 @@
 {
+  "workChatRestartObjectProgressJvmJni": {
+    "date": "2026-12-08",
+    "base": "9f2db326500efc937cbf0496a2aecfc82dcfb8e3",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48081809244,
+      "storyJob": 147531594611,
+      "udp": 48081809267,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_MULTI_PART_JVM_JNI_PASS captures=3 transfers=6 applied=6 first=6 untouched=6 neighbor=6 samePublication=6 empty=6",
+      "disposition": "Verified existing CI and exact marker; prior TLS48034423381 and preflight48034423377 remain open, no manual rerun."
+    },
+    "change": "Test-only ordinary independent second objective source publication at tick 5, same 27 descriptor IDs with nine changed counters and monotonic state values, actual RoomObjectiveChunks sequence 2. Keep previous completed snapshot selected while first fragment is pending, consume second valid part event in the same FIFO while pending, then complete the snapshot and present all rows through the same native presentation consumer. Check both presentation polls preserve independently sampled part endpoints, neighbor, counters and publication generation plus the same canonical human/NPC pair. No causal link between damage and objective observation; no production, guards, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_OBJECT_PROGRESS_JVM_JNI_PASS captures=3 records=81 retained=6 updated=6 oldRows=162 newRows=162 changed=54 unchanged=108 samePair=12 partStable=12 expected; no local run; automatic CI required.",
+    "blocker": "Synthetic sources and memory only; actual original objective/damage hooks, TLS restart and two-phone play unproven.",
+    "next": "Verify CI and exact marker; no retry of contradictory roster network case, private path/assets/keys/lab or guard changes.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartMultiPartJvmJni": {
     "date": "2026-12-08",
     "base": "c4d024fdd2dbed29cbd403354086eb5e3ddbbfad",

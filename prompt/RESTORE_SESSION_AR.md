@@ -1,3 +1,13 @@
+## Chat Work — استمرارية تحديث الأهداف مع أحداث الأجزاء بعد إعادة البدء، 2026-12-08
+
+على `9f2db326500efc937cbf0496a2aecfc82dcfb8e3`: Story48081809244/job147531594611 وUDP48081809267 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_MULTI_PART_JVM_JNI_PASS captures=3 transfers=6 applied=6 first=6 untouched=6 neighbor=6 samePublication=6 empty=6. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: رصد أهداف مضيف اصطناعي ثانٍ في tick5 لـ27 descriptor نفسها، تسعة عدادات متغيرة. ترميز RoomObjectiveChunks بالتسلسل2؛ أول جزء PENDING يبقي snapshot المكتمل بالتسلسل1 متاحاً. نفس FIFO يستهلك حدث الجزء الثاني بينما التجميع معلق، ثم COMPLETE واستبدال الأهداف دفعة واحدة. نفس مستهلك العرض الأصلي الاصطناعي يقارن كل الصفوف ويثبت الزوج البشري/NPC ذاته، وقراءة الأجزاء والجار والجيل وعدادات الكتابات ثابتة أثناء العرض. لا استنتاج أن التدمير سبب تحديث الهدف، ولا محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_OBJECT_PROGRESS_JVM_JNI_PASS captures=3 records=81 retained=6 updated=6 oldRows=162 newRows=162 changed=54 unchanged=108 samePair=12 partStable=12. لا تشغيل محلي؛ CI التلقائي الجديد مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تدمير جزأين مستقلين من العنصر نفسه بعد إعادة البدء عبر JVM/JNI، 2026-12-08
 
 على `c4d024fdd2dbed29cbd403354086eb5e3ddbbfad`: Story48079589067/job147523666495 وUDP48079589002 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_PART_JVM_JNI_PASS captures=3 transfers=6 waiting=6 publications=6 applied=4 converged=2 neighbor=6 rows=6 empty=6. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
