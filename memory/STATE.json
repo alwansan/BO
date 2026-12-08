@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedReadbackJvmJniGuest": {
+    "date": "2026-12-08",
+    "base": "bc894024003e3d23235653069343891067676c22",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47981444264,
+      "storyJob": 147191446121,
+      "udp": 47981444090,
+      "marker": "ORIGINAL_COMMITTED_READBACK_JAVA_WIRE_ROUNDTRIP_PASS frames=30 perspectives=64",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Add actual desktop JVM JNI array round trip from the real Java codec/packer output into the existing native scoped inbox and detached body gate. Test-only JNI envelope mirrors the existing layout; independently selected synthetic guest scope, query clock, shortened budget and empty NPC source. Native returns actual detached remote body rows via jintArray; Java compares all words, including zero visible rows before three distinct confirmations. No production code/guard change, Android activity, network, credentials or real engine IO. Existing native test ASAN/UBSAN unchanged; JVM-loaded fixture uses UBSAN only to avoid ASAN runtime preload.",
+    "test": "ORIGINAL_COMMITTED_READBACK_JVM_JNI_GUEST_PASS perspectives=64 visibleBatches=40 expected. Separate synthetic streams per count/stage/guest, not a live scene lifecycle. No local execution; CI pending.",
+    "blocker": "Native actor creation/lifetime, real Android JNI poll and live transport of actor readback remain unproved. Test-only envelope construction is not the RoomSession live source.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and literal JVM JNI marker. Continue independent ordinary valid-input integration. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedReadbackJavaWireRoundtrip": {
     "date": "2026-12-08",
     "base": "4ef4ff60b2fdfc4a39ad9b3f3e6d3cf6a122f96a",

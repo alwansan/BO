@@ -69,5 +69,12 @@ jobs:
             coop/lobby/java/com/racas/black/coop/RoomWorldSnapshotWire.java \
             coop/lobby/java/com/racas/black/coop/RoomGuestHostWorldSource.java \
             coop/story/CommittedHostReadbackWireFixture.java
-          java -ea -cp "$out" com.racas.black.coop.CommittedHostReadbackWireFixture \
-            "$RUNNER_TEMP/committed-host-readback-fixture.txt"
+          # JVM-loaded fixture uses UBSAN; native executable tests above
+          # retain both ASAN and UBSAN without JVM runtime preloading.
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread \
+            -fPIC -shared -fno-omit-frame-pointer -fsanitize=undefined \
+            -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+            coop/story/committed_readback_jni_fixture.cpp -o "$out/libcommitted-readback-jni.so"
+          UBSAN_OPTIONS=halt_on_error=1 java -ea -cp "$out" \
+            com.racas.black.coop.CommittedHostReadbackWireFixture \
+            "$RUNNER_TEMP/committed-host-readback-fixture.txt" "$out/libcommitted-readback-jni.so"

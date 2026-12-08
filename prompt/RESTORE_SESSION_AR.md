@@ -1,3 +1,15 @@
+## Chat Work69 — مرور مصفوفة Java عبر JNI إلى صندوق الضيف، 2026-12-08
+
+على `bc894024003e3d23235653069343891067676c22` CI 2/2: story47981444264/job147191446121 وUDP47981444090. السجل أكد ORIGINAL_COMMITTED_READBACK_JAVA_WIRE_ROUNDTRIP_PASS frames=30 perspectives=64؛ لا إعادة يدوية.
+
+خطوة مستقلة: CommittedHostReadbackWireFixture يرسل المصفوفة الفعلية من مُرمّز/packer Java عبر JNI في JVM مكتبي إلى committed_readback_jni_fixture.cpp، يفك envelope اصطناعياً بالتخطيط الحالي ويستخدم صندوق القيم scoped وبوابة الأجسام الأصلية الموجودة دون تعديلها. يعيد jintArray من أجسام القيم الفعلية للمقارنة، صفر أجسام قبل 3 تأكيدات، ساعة ضيف ومهلة مستقلة. لا RoomSession حي أو Android activity أو TLS أو محرك أو مفاتيح.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_READBACK_JVM_JNI_GUEST_PASS perspectives=64 visibleBatches=40. الفحوص الأصلية تبقى ASAN/UBSAN، مكتبة fixture JVM الجديدة UBSAN فقط (لا preload ASAN). لم يُشغّل محلياً؛ CI ينتظر. أعمار الشخصيات والربط الحقيقي غير مثبتين.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI وعلامة JNI.
+
+---
+
 ## Chat Work69 — توافق قراءة C++ مع مُرمّز Java الحقيقي، 2026-12-08
 
 على `4ef4ff60b2fdfc4a39ad9b3f3e6d3cf6a122f96a` CI 2/2: story47980046708/job147186864049 وUDP47980046289. السجل أكد ORIGINAL_COMMITTED_HOST_READBACK_OFFER_PASS؛ لا إعادة يدوية.
