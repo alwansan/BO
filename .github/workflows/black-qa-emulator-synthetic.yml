@@ -208,3 +208,7 @@ jobs:
         run: node qa/black-android-emulator/verify_batch211_first_archive.mjs
       - name: Verify Batch 211a step and smoothstep archive only
         run: node qa/black-android-emulator/verify_batch211a_archive.mjs
+      - name: Verify Batch 212 runtime failure archive only
+        run: node qa/black-android-emulator/verify_batch212_failure_archive.mjs
+      - name: Diagnose Batch 212 diagnostic retention with synthetic calls only
+        run: python3 qa/black-android-emulator/diagnose_batch212_retention.py
