@@ -76,3 +76,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch148_archive.mjs
       - name: Verify Batch 149 mapped vertex update archive only
         run: node qa/black-android-emulator/verify_batch149_archive.mjs
+      - name: Verify Batch 150 explicit relative vertex flush archive only
+        run: node qa/black-android-emulator/verify_batch150_archive.mjs
