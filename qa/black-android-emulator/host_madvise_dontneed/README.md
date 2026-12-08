@@ -1,0 +1,6 @@
+# Independent host Linux private anonymous MADV_DONTNEED
+Stock non-root x86_64 Linux, 4096-byte page admission. One owned private anonymous read/write mapping of five pages (20480 bytes), fixed length throughout. Two aligned MADV_DONTNEED calls: [4096,8192] and [8192,4096]. Deterministic writes at [12269,61] and [4169,53]. No address choice, no resize, no permission change, no access outside owned extent.
+
+Five complete snapshots / 102400 repeated byte comparisons. Exact reference images and per-page zero counts; total zero counts [0,8192,8173,8192,8139]. First advice zeros two interior pages, preserves neighbors. Boundary rewrite crosses into an untouched page. Second advice zeros one selected page, preserves the patch in the next page. Final fresh rewrite proves selected space remains writable. One final mapping close. Fourteen independent fixture assertions including negative image, page and range controls.
+
+One bounded CI attempt using standard Python mmap, no fallback or retry. Unsupported advice/page size or wrong bytes are failed observations. Distinct from mremap: length remains unchanged. No physical reclamation, file-backed/shared mapping, concurrent access, other advice, or performance claim. No external network, installations, SDK, emulator/KVM, private paths/assets/keys, co-op, Batch121/212, Android/native ARM64/game/phone acceptance.

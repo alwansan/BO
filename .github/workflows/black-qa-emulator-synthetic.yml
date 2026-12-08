@@ -280,3 +280,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_punch_hole_archive.mjs
       - name: Verify host rename exchange archive only
         run: node qa/black-android-emulator/verify_host_rename_exchange_archive.mjs
+      - name: Verify host anonymous mremap archive only
+        run: node qa/black-android-emulator/verify_host_mremap_archive.mjs
