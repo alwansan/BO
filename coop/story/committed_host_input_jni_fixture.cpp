@@ -4,6 +4,9 @@
 #include "guest_committed_pad.hpp"
 #include "host_committed_control.hpp"
 #include "sparse_host_pad_scheduler_fixture.hpp"
+#include "guest_committed_pose_ingress.hpp"
+#include "guest_committed_puppet_values.hpp"
+#include "committed_body_display_consumer.hpp"
 #include <jni.h>
 #include <array>
 #include <cassert>
@@ -40,7 +43,18 @@ struct SparseStream {
 };
 std::array<SparseStream,5> sparse{};
 // Each guest has an independent fixture receive lifetime and clock.
-std::array<OriginalGuestHostWorldInbox,25> sparseGuestWorlds{};
+struct SparseGuestView {
+    bo_story::GuestMissionBarrier mission;
+    OriginalGuestHostWorldInbox players;
+    OriginalGuestHostNpcInbox npcs;
+    OriginalGuestCanonicalSourceBarrier barrier;
+    OriginalPuppetCanonicalPoseGate gate;
+    bo_story::CommittedBodyDisplayConsumer display;
+    OriginalBotLookPlan plan{};
+    std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> pool{};
+    std::array<uint64_t,5> generations{0,11,22,33,44};
+};
+std::array<SparseGuestView,25> sparseGuestWorlds{};
 }
 
 extern "C" JNIEXPORT jintArray JNICALL
@@ -145,16 +159,59 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     if(!DecodeOriginalGuestCanonicalScope(words.data(),std::size_t(n),decoded)||
        !SameOriginalGuestCanonicalScope(expected,decoded)||words[9]!=tick||
        words[11]!=count||words[std::size_t(n)-1]!=60+10*self)return nullptr;
-    auto& inbox=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    auto& inbox=stream.players;
     if(inbox.Tick()+1u!=uint32_t(tick))return nullptr;
     const uint64_t at=uint64_t(queryStarted),checkedAt=at+3;
     const auto budget=uint32_t(words[std::size_t(n)-1]);
-    if(!inbox.IngestScoped(expected,words.data()+kOriginalCanonicalScopeWords,
-        std::size_t(n)-kOriginalCanonicalScopeWords-1u,at,budget,
-        [checkedAt]()noexcept{return checkedAt;}))return nullptr;
+    const bo_story::MissionTicket ticket{uint64_t(301+count),uint64_t(2300+count),
+        0,1,epoch,mask};
+    const uint64_t scene=6000u+10u*uint64_t(count)+uint64_t(self);
+    if(tick==1){
+        // Independently modeled mission and local appearance lifetime,
+        // not inferred from a packet or from remote controller activity.
+        assert(stream.mission.AcceptPrepare(ticket,uint8_t(self),true));
+        assert(stream.mission.MarkActuallyLoaded(0,1,epoch));
+        assert(stream.mission.AcceptCommit(ticket,true));
+        stream.pool[7]={111u+uint32_t(self),222,333,444,555};
+        for(uint8_t i=0;i<3;++i)
+            stream.pool[31-i]={0,0,uint32_t(10+i),uint32_t(20+i),uint32_t(30+i)};
+        OriginalBotPuppetPlanner planner;
+        assert(planner.Bind(epoch,uint8_t(self),mask,true,true));
+        assert(planner.Plan(stream.pool,stream.generations,stream.plan));
+        assert(stream.gate.Arm(epoch,ticket.nonce,uint8_t(self),mask,true,true));
+    }
+    // A separate legitimate empty NPC observation and later refresh.
+    // Neither input expiry nor human snapshot freshness renews NPC age.
+    if(tick==1||tick==9){
+        const int32_t emptyNpc[]={int32_t(epoch),tick==1?1:2,0};
+        assert(stream.npcs.IngestScoped(expected,emptyNpc,3,at+1,100));
+    }
+    const auto pose=bo_story::IngestCommittedGuestPoseFrame(stream.mission,ticket,
+        expected,true,inbox,std::span<const int32_t>(words.data()+kOriginalCanonicalScopeWords,
+            std::size_t(n)-kOriginalCanonicalScopeWords-1u),at,budget,
+        [checkedAt]()noexcept{return checkedAt;});
+    if(!pose||pose->tick!=uint32_t(tick)||pose->receiptMs!=at)return nullptr;
     assert(inbox.MatchesSourceScope(expected)&&inbox.PlayerMask(checkedAt)==mask&&
         inbox.Tick()==uint32_t(tick)&&inbox.Fresh(at+budget)&&!inbox.Fresh(at+budget+1));
-    std::array<jint,22> result{};
+    const bool coherent=stream.barrier.Observe(expected,scene,inbox,stream.npcs,checkedAt);
+    assert(coherent==(tick>=3));
+    if(coherent){
+        PuppetPoseBatch accepted{};
+        assert(tick==3?stream.gate.Accept(stream.plan,stream.pool,stream.generations,
+            *pose,checkedAt,accepted):stream.gate.AcceptContinuing(stream.pool,
+            stream.generations,*pose,checkedAt,accepted));
+    }
+    const auto bodies=bo_story::ReadCommittedGuestPuppetValues(stream.mission,ticket,
+        expected,scene,stream.barrier,inbox,stream.npcs,stream.gate,stream.pool,
+        stream.generations,true,true,checkedAt);
+    assert(bool(bodies)==coherent);
+    bo_story::BodyDisplayChange display{};
+    assert(stream.display.Poll(ticket,uint8_t(self),1,bodies,display));
+    const auto others=uint8_t(mask&~(1u<<(self-1)));
+    assert(display.current.visibleMask==(coherent?others:0)&&!display.retiredMask&&
+        display.addedMask==(tick==3?others:0));
+    std::array<jint,48> result{};
     result[0]=jint(epoch);result[1]=tick;result[2]=self;result[3]=count-1;
     std::size_t used=4;
     for(uint8_t id=1;id<=4;++id){
@@ -163,6 +220,20 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
         assert(visible==(id<=uint8_t(count)&&id!=uint8_t(self)));
         if(visible){
             const jint fields[]={row.id,row.x,row.y,row.z,row.yaw,row.flags};
+            for(jint value:fields)result[used++]=value;
+        }
+    }
+    result[used++]=display.current.visibleMask;
+    result[used++]=display.addedMask;result[used++]=display.retiredMask;
+    result[used++]=display.movedMask;result[used++]=display.replaceAll?1:0;
+    result[used++]=jint(display.current.sourceTick);
+    if(coherent){
+        assert(bodies->receiptMs==at&&display.current.receiptMs==at&&
+            display.current.sourceTick==uint32_t(tick)&&display.current.localLifetime==1);
+        for(uint8_t id=1;id<=uint8_t(count);++id){
+            if(id==self)continue;
+            const auto& row=display.current.bodies[id];
+            const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
             for(jint value:fields)result[used++]=value;
         }
     }

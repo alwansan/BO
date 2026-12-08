@@ -1,4 +1,28 @@
 {
+  "workChatSparseBodyDisplayJvmJni": {
+    "date": "2026-12-08",
+    "base": "f36b04588d220ebc3e3fe13b331e6b6049991277",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47993046918,
+      "storyJob": 147229642518,
+      "udp": 47993046972,
+      "marker": "ORIGINAL_COMMITTED_SPARSE_WORLD_JVM_JNI_PASS frames=33 perspectives=66 remoteRows=154",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Sparse accepted JVM JNI guest human source now flows through unchanged committed pose ingress, independent synthetic committed scope and NPC observations, canonical source quorum, fixed appearance pose gate, guest puppet values and body display reconciliation. Java verifies exact visible detached rows, movement-only hints and no retirement or reassignment from input expiry. No renderer, native actor or actual source evidence. Only fixture and restore records changed.",
+    "test": "ORIGINAL_COMMITTED_SPARSE_BODY_DISPLAY_JVM_JNI_PASS perspectives=54 bodyRows=126 expected; previous world/scheduler/input comparisons retained. No local run, automatic CI pending.",
+    "blocker": "Actual original actor ownership/lifetime, engine and draw integration, live transport/combat/story not demonstrated.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatSparseWorldJvmJni": {
     "date": "2026-12-08",
     "base": "1ba27313464e9453cf8e75a66ffd917e3e4142f6",

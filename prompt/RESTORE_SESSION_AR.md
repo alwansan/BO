@@ -1,3 +1,15 @@
+## Chat Work — استمرارية قيم عرض الفريق بعد تفرق المدخلات، 2026-12-08
+
+على `f36b04588d220ebc3e3fe13b331e6b6049991277` CI 2/2: UDP47993046972 وstory47993046918/job147229642518. ثبت ORIGINAL_COMMITTED_SPARSE_WORLD_JVM_JNI_PASS frames=33 perspectives=66 remoteRows=154، وعلامتا المجدول والاستقبال المتفرق. آخر خمسة تشغيلات ناجحة، لا إعادة يدوية.
+
+فجوة مستقلة: نفس مصفوفات Java الفعلية تُقبل الآن عبر IngestCommittedGuestPoseFrame إلى نفس صندوق الضيف، مع نطاق COMMIT وعينة NPC فارغة مستقلة وتجديدها في tick9، quorum من 3 تأكيدات، وOriginalPuppetCanonicalPoseGate/ReadCommittedGuestPuppetValues/CommittedBodyDisplayConsumer غير المعدلة. كل ضيف يحتفظ بتعيين المظهر المحلي الاصطناعي عبر 11 لقطة. Java يقارن الصفوف والأقنعة added/retired/moved/replaceAll؛ توقف التحكم لا يحذف عضو الفريق ولا يعيد تعيينه؛ الحركة وحدها تغير صف الموقع. لا محرك أو رسم أو actor حقيقي. لا تغيير المنتج أو workflow أو الحراس أو TLS أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SPARSE_BODY_DISPLAY_JVM_JNI_PASS perspectives=54 bodyRows=126. لم يُشغّل محلياً؛ CI ينتظر.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — استمرار مواقع الفريق عند تفرق المدخلات، 2026-12-08
 
 على `1ba27313464e9453cf8e75a66ffd917e3e4142f6` CI 2/2: UDP47991649737 وstory47991649579/job147225065240. ثبت ORIGINAL_COMMITTED_SPARSE_PAD_SCHEDULER_JNI_PASS frames=33 visits=66 connected=42 مع العلامات السابقة. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

@@ -40,7 +40,7 @@ public final class CommittedHostInputWireFixture {
     }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
-        int worldFrames=0,guestViews=0,remoteRows=0;
+        int worldFrames=0,guestViews=0,remoteRows=0,displayViews=0,bodyRows=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -101,11 +101,13 @@ public final class CommittedHostInputWireFixture {
                 }
                 check(view[readAt++]==6+p&&view[readAt++]==remote,
                     "Exact scheduled original frame and reserved ports");
+                int moved=0;
                 for(int peer=2;peer<=count;peer++){
                     final boolean present=(fresh[p]&(1<<(peer-1)))!=0;
                     final int[] row=expected[peer];
                     final int lx=expectedPadAxis(row[3]),ly=expectedPadAxis(row[4]);
                     totalX[peer]+=lx;totalY[peer]+=ly;
+                    if(lx!=0||ly!=0)moved|=1<<(peer-1);
                     if(present){++connectedFrames[peer];++connected;}
                     ++visits;
                     final int[] pad={present?1:0,present?peer-1:0,row[1],lx,ly,row[7],row[8],
@@ -154,7 +156,9 @@ public final class CommittedHostInputWireFixture {
                     guestEnvelope[guestEnvelope.length-1]=60+10*self;
                     final long guestAt=900000L+10000L*count+1000L*self+offsets[p];
                     final int[] received=consumeSparseGuestWorld(count,self,tick,guestEnvelope,guestAt);
-                    check(received!=null&&received.length==4+6*(count-1)&&
+                    final boolean shown=tick>=3;
+                    final int others=mask&~(1<<(self-1));
+                    check(received!=null&&received.length==10+6*(count-1)*(shown?2:1)&&
                         received[0]==ticket.sceneEpoch&&received[1]==tick&&received[2]==self&&
                         received[3]==count-1,"Guest scoped value inbox");
                     int atRow=4;
@@ -165,6 +169,23 @@ public final class CommittedHostInputWireFixture {
                             check(received[atRow++]==packed[start+k],"Guest excludes only self");
                         ++remoteRows;
                     }
+                    // Existing display consumer must not retire or reassign
+                    // a body when its source player's controller is absent.
+                    final int[] changes={shown?others:0,tick==3?others:0,0,
+                        tick>3?moved&others:0,tick<=3?1:0,shown?tick:0};
+                    for(int value:changes)
+                        check(received[atRow++]==value,"Sparse guest body reconciliation");
+                    if(shown){
+                        for(int id=1;id<=count;id++){
+                            if(id==self)continue;
+                            final int start=4+6*(id-1);
+                            for(int k=0;k<6;k++)
+                                check(received[atRow++]==packed[start+k],"Current detached body row");
+                            ++bodyRows;
+                        }
+                        ++displayViews;
+                    }
+                    check(atRow==received.length,"Complete detached guest display");
                     ++guestViews;
                 }
                 check(readAt==view.length,"Complete scheduler and world readback");
@@ -175,6 +196,10 @@ public final class CommittedHostInputWireFixture {
         check(polls==33&&idle==17&&rows==18,"Complete sparse poll coverage");
         check(visits==66&&connected==42,"Complete sparse scheduler coverage");
         check(worldFrames==33&&guestViews==66&&remoteRows==154,"Complete sparse guest world coverage");
+        check(displayViews==54&&bodyRows==126,"Complete sparse body display coverage");
+        System.out.println("ORIGINAL_COMMITTED_SPARSE_BODY_DISPLAY_JVM_JNI_PASS perspectives="+
+            displayViews+" bodyRows="+bodyRows+
+            " same guest inbox, distinct human/NPC source qualification and pinned display values; fixture only");
         System.out.println("ORIGINAL_COMMITTED_SPARSE_WORLD_JVM_JNI_PASS frames="+worldFrames+
             " perspectives="+guestViews+" remoteRows="+remoteRows+
             " post-update synthetic pose rows, actual Java world codec and guest JNI inbox; fixture only");
