@@ -1,0 +1,87 @@
+// Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+// Offline positive integration fixture, NOT an authenticated sender or TLS test.
+package com.racas.black.coop;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Scanner;
+
+public final class CommittedHostReadbackWireFixture {
+    private CommittedHostReadbackWireFixture(){}
+    private static void check(boolean value,String what){
+        if(!value)throw new AssertionError(what);
+    }
+    public static void main(String[] args)throws Exception{
+        check(args.length==1,"Expected native fixture path");
+        final List<String> lines=Files.readAllLines(Paths.get(args[0]),StandardCharsets.UTF_8);
+        final int[][] ticks=new int[5][3];
+        final long[][] stamps=new long[5][3];
+        int perspectives=0,frames=0;
+        for(String line:lines){
+            try(Scanner in=new Scanner(line).useLocale(Locale.ROOT)){
+                final int count=in.nextInt();
+                final long room=in.nextLong(),token=in.nextLong();
+                final int mission=in.nextInt(),stage=in.nextInt(),epoch=in.nextInt();
+                final long revision=in.nextLong();
+                final int tick=in.nextInt(),frame=in.nextInt();
+                final long capturedAt=in.nextLong();
+                check(count>=2&&count<=4&&stage>=1&&stage<=2,"Fixture scope");
+                check(room==201&&mission==0&&revision==42&&token==1299+stage&&
+                      epoch==1309+stage,"Fixture ticket identity");
+                check(tick==++ticks[count][stage]&&frame==tick+5&&
+                      capturedAt>stamps[count][stage],"Fixture sequence");
+                stamps[count][stage]=capturedAt;
+                // Full 128-bit session is independently supplied by this
+                // fixture; never derive a live TLS session from a room64.
+                final byte[] session=new byte[16];
+                session[0]=(byte)201;session[1]=22;session[2]=33;session[3]=44;
+                final byte[] echo=new byte[16];
+                final int mask=(1<<count)-1;
+                final RoomStoryWire.Ticket ticket=new RoomStoryWire.Ticket(
+                    session,token,revision,mission,stage,epoch,mask);
+                final List<RoomWorldSnapshotWire.Avatar> avatars=new ArrayList<>();
+                final List<RoomWire.Player> players=new ArrayList<>();
+                for(int slot=1;slot<=count;slot++){
+                    final int id=in.nextInt(),x=in.nextInt(),y=in.nextInt(),z=in.nextInt();
+                    final int yaw=in.nextInt(),flags=in.nextInt();
+                    check(id==slot,"Fixture compact roster");
+                    // Do not assert RECENT_ORIGINAL_POSE for synthetic IO.
+                    avatars.add(new RoomWorldSnapshotWire.Avatar(id,x,y,z,yaw,flags));
+                    // Valid noncontiguous wire IDs; the actual packer must
+                    // select the correct compact story slot for each guest.
+                    players.add(new RoomWire.Player(slot==1?1:slot*3+1,"Player"+slot));
+                }
+                final byte[] bytes=RoomWorldSnapshotWire.encode(
+                    RoomWorldSnapshotWire.create(ticket,tick,avatars));
+                final RoomWorldSnapshotWire.Snapshot decoded=RoomWorldSnapshotWire.parse(
+                    RoomWire.decode(bytes));
+                check(decoded.matches(ticket)&&decoded.tick==tick&&
+                      decoded.avatars.size()==count,"Actual Java wire round trip");
+                for(int self=2;self<=count;self++){
+                    final RoomWire.State state=RoomWire.parseState(RoomWire.decode(
+                        RoomWire.state(RoomWire.ROSTER,session,echo,players.get(self-1).id,
+                                       revision,"Fixture",players)));
+                    final int[] packed=RoomGuestHostWorldSource.pack(ticket,decoded,state);
+                    final int n=in.nextInt();
+                    check(n==4+6*count&&packed.length==n,"Native projection length");
+                    check(packed[2]==self,"Independent compact recipient");
+                    for(int i=0;i<n;i++)
+                        check(packed[i]==in.nextInt(),"Exact native/Java word "+i);
+                    ++perspectives;
+                }
+                check(!in.hasNext(),"Trailing fixture words");
+                ++frames;
+            }
+        }
+        for(int count=2;count<=4;count++)
+            for(int stage=1;stage<=2;stage++)
+                check(ticks[count][stage]==count+2,"Complete stage coverage");
+        check(frames==30&&perspectives==64,"Complete publication coverage");
+        System.out.println("ORIGINAL_COMMITTED_READBACK_JAVA_WIRE_ROUNDTRIP_PASS frames="+frames+
+            " perspectives="+perspectives+" actual codec and guest packing; offline synthetic only");
+    }
+}

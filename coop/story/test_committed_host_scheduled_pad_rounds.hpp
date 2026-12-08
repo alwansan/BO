@@ -19,6 +19,8 @@
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
 #include <iostream>
+#include <cstdlib>
+#include <fstream>
 
 namespace bo_story {
 inline void OrdinaryCommittedHostScheduledPadRounds(){
@@ -26,6 +28,14 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     using namespace bo_bridge;
     using Clock=std::chrono::steady_clock;
     using namespace std::chrono;
+    // Optional build-only handoff of these SYNTHETIC fixture values to the
+    // existing Java wire/packing classes. Never enabled by a runtime hook.
+    std::ofstream wireFixture;
+    const char* wireFixturePath=std::getenv("BO_COMMITTED_READBACK_FIXTURE");
+    if(wireFixturePath){
+        wireFixture.open(wireFixturePath,std::ios::out|std::ios::trunc);
+        assert(wireFixture.is_open()&&wireFixture.good());
+    }
     struct FixtureWorld {
         uint8_t active=1;
         uint32_t worldFrames=0;
@@ -352,6 +362,28 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 const auto* views=&accepted->views;
                 assert(views&&views->ticket==ticket&&views->originalFrame==frame&&
                     views->wireTick==wireTick&&views->hostOthers.count==5u+6u*unsigned(count-1));
+                if(wireFixturePath){
+                    // Input is the independent accepted readback, expected
+                    // output is the native guest projection for each slot.
+                    // This text is a test fixture, NOT a new wire format.
+                    wireFixture<<unsigned(count)<<' '<<ticket.session<<' '<<ticket.nonce
+                        <<' '<<ticket.mission<<' '<<ticket.stage<<' '<<ticket.scene_epoch
+                        <<' '<<captured->rosterRevision<<' '<<views->wireTick
+                        <<' '<<views->originalFrame<<' '<<accepted->capturedAtMs;
+                    for(uint8_t id=1;id<=count;++id){
+                        const auto& row=captured->humans[id];
+                        wireFixture<<' '<<unsigned(row.id)<<' '<<row.x<<' '<<row.y
+                            <<' '<<row.z<<' '<<row.yaw<<' '<<row.flags;
+                    }
+                    for(uint8_t self=2;self<=count;++self){
+                        const auto& projection=views->guests[self-2];
+                        wireFixture<<' '<<projection.count;
+                        for(std::size_t i=0;i<projection.count;++i)
+                            wireFixture<<' '<<projection.words[i];
+                    }
+                    wireFixture<<'\n';
+                    assert(wireFixture.good());
+                }
                 // Host pose input is obtained from its newly accepted
                 // other-human source; only P1 needs the full readback.
                 const uint64_t hostCheckedAt=now+2;
@@ -561,6 +593,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
+    if(wireFixturePath){wireFixture.close();assert(!wireFixture.fail());}
     std::cout<<"ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS existing scheduler consumes each current compact pad once per fixture frame, restores P1 between peers, independent expiry and neutral, two stages; synthetic IO only\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_POST_UPDATE_READBACK_PASS independent post-update fixture rows, full roster, separate wire tick, every guest excludes self, two stages; detached only\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_READBACK_PERSPECTIVES_PASS same detached post-update rows feed existing host-other and every guest canonical inbox, separate tick, exact scope and perspective, two stages; no transport\n";

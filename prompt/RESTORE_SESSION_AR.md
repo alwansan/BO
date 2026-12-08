@@ -1,3 +1,15 @@
+## Chat Work69 — توافق قراءة C++ مع مُرمّز Java الحقيقي، 2026-12-08
+
+على `4ef4ff60b2fdfc4a39ad9b3f3e6d3cf6a122f96a` CI 2/2: story47980046708/job147186864049 وUDP47980046289. السجل أكد ORIGINAL_COMMITTED_HOST_READBACK_OFFER_PASS؛ لا إعادة يدوية.
+
+خطوة تكامل اعتيادية مستقلة: التصدير الاختياري لقيم fixture المجدول المقبولة إلى ملف محلي مؤقت في runner، ثم CommittedHostReadbackWireFixture.java يستخدم RoomWorldSnapshotWire وRoomWire وRoomGuestHostWorldSource الفعلية غير المعدلة، ويقارن كل كلمة مع إسقاط الضيف C++. roster صالح بأرقام wire غير متتالية؛ session128 مستقل اصطناعياً. إضافة خطوة Java فقط إلى story workflow مع إبقاء الفحوص والحراس وASAN/UBSAN الأصلية. لا TLS sockets أو مفاتيح أو تغيير بروتوكول أو ناشر إنتاج.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_READBACK_JAVA_WIRE_ROUNDTRIP_PASS frames=30 perspectives=64 (2–4 مشاركين ومرحلتان). لم يُشغّل محلياً؛ CI ينتظر. لا إثبات إرسال حي أو إنشاء شخصيات أصلية.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI وعلامة Java.
+
+---
+
 ## Chat Work69 — تسليم إطار الفريق إلى ناشر مرحلي، 2026-12-08
 
 على `e96bf1e0159844725463e9f9a55e810dd525351d` CI 2/2: story47978805939/job147182801788 وUDP47978805978. السجل أكد ORIGINAL_COMMITTED_READBACK_TEAM_PROGRESS_DISPLAY_PASS؛ لا إعادة يدوية.

@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedReadbackJavaWireRoundtrip": {
+    "date": "2026-12-08",
+    "base": "4ef4ff60b2fdfc4a39ad9b3f3e6d3cf6a122f96a",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47980046708,
+      "storyJob": 147186864049,
+      "udp": 47980046289,
+      "marker": "ORIGINAL_COMMITTED_HOST_READBACK_OFFER_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Offline cross-language integration: export accepted SYNTHETIC scheduler readback rows and expected guest projections to a runner-local fixture file during the existing native test, then use the actual unchanged RoomWorldSnapshotWire create/encode/parse, RoomWire roster codec and RoomGuestHostWorldSource.pack in Java. Compare every projected integer for each compact guest with valid noncontiguous wire IDs. Full session supplied independently in fixture only; no original-pose attestation, TLS sockets, keys, protocol or live producer changes. Append an additive Java check to existing story workflow; keep all previous checks, compiler/sanitizer flags and guard conditions.",
+    "test": "ORIGINAL_COMMITTED_READBACK_JAVA_WIRE_ROUNDTRIP_PASS expected: 30 accepted frames, 64 guest perspectives, 2–4 players/two stages, exact Java and native projection words. Not run locally; automatic CI pending. No negative/contradictory network case.",
+    "blocker": "Native actor creation/lifetime and production source replacement remain unimplemented; this proves value compatibility through the real Java codec only if CI passes, not actual delivery or gameplay.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic Story/UDP CI and literal Java marker; no private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostReadbackOffer": {
     "date": "2026-12-08",
     "base": "e96bf1e0159844725463e9f9a55e810dd525351d",

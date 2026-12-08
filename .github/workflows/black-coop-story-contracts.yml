@@ -27,6 +27,7 @@ jobs:
         env:
           ASAN_OPTIONS: detect_leaks=1:halt_on_error=1
           UBSAN_OPTIONS: halt_on_error=1
+          BO_COMMITTED_READBACK_FIXTURE: ${{ runner.temp }}/committed-host-readback-fixture.txt
         run: |
           set -euo pipefail
           for file in \
@@ -52,3 +53,21 @@ jobs:
           done
           echo 'PASS story, human input, and synthetic-only remote ally pose/skin contracts'
           echo 'NOT a story Start, remote actor, network connection or Android APK'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Compare accepted native fixture projections with actual Java codec
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/committed-readback-java"
+          mkdir -p "$out"
+          javac --release 8 -Xlint:all,-options -Werror -d "$out" \
+            coop/lobby/java/com/racas/black/coop/RoomWire.java \
+            coop/lobby/java/com/racas/black/coop/RoomStoryWire.java \
+            coop/lobby/java/com/racas/black/coop/RoomWorldSnapshotWire.java \
+            coop/lobby/java/com/racas/black/coop/RoomGuestHostWorldSource.java \
+            coop/story/CommittedHostReadbackWireFixture.java
+          java -ea -cp "$out" com.racas.black.coop.CommittedHostReadbackWireFixture \
+            "$RUNNER_TEMP/committed-host-readback-fixture.txt"
