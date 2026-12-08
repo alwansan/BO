@@ -1,4 +1,24 @@
 {
+  "workChatRestartObjectGapRecoveryJvmJni": {
+    "date": "2026-12-08",
+    "base": "78acfb89bd9e2388b958d111c83c432ba0e7e529",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48083501213,
+      "storyJob": 147537593059,
+      "udp": 48083501285,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OBJECT_PROGRESS_JVM_JNI_PASS captures=3 records=81 retained=6 updated=6 oldRows=162 newRows=162 changed=54 unchanged=108 samePair=12 partStable=12",
+      "disposition": "Verified exact marker, prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Independent valid third part event (index1, seq6/tick6) pending in same native FIFO during ordinary elapsed human/NPC receipt expiry. Continue detached host scheduler at ticks6–8 with old input expired and exact new readback, second independent native NPC capture, Java canonical codecs and JNI ingress. Require three distinct current pairs before applying the retained event once; retain first two endpoints, neighbor and publication generation. No malformed packet, launch reset, production, guards, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_OBJECT_GAP_RECOVERY_JVM_JNI_PASS captures=3 human=9 npc=3 expired=6 held=12 applied=6 stableParts=6 empty=6 expected; automatic CI required; not run locally.",
+    "blocker": "Only synthetic isolated source, clocks, memory and authority; real transport restart, original engine integration, two-phone play unproven.",
+    "next": "Verify new CI and exact marker before next independent gap; no rerun of known conflicting roster case or private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectProgressJvmJni": {
     "date": "2026-12-08",
     "base": "9f2db326500efc937cbf0496a2aecfc82dcfb8e3",

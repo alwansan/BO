@@ -1,3 +1,13 @@
+## Chat Work — استمرار حدث الجزء بعد فجوة وصول مصادر العالم، 2026-12-08
+
+على `78acfb89bd9e2388b958d111c83c432ba0e7e529`: Story48083501213/job147537593059 وUDP48083501285 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_PROGRESS_JVM_JNI_PASS captures=3 records=81 retained=6 updated=6 oldRows=162 newRows=162 changed=54 unchanged=108 samePair=12 partStable=12. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: حدث index1 صالح seq6/tick6 من نفس المصدر الاصطناعي. انتهاء عمر الاستقبال الاعتيادي للبشر وNPC يمنع التطبيق ويُبقي نفس FIFO؛ استمرار مجدول المضيف المعزول ticks6–8 بعد انتهاء التحكم القديم، ولقطة NPC ثانية مستقلة، وJava codecs ثم JNI. ثلاث ملاحظات متميزة فقط تؤهل استهلاك الحدث مرة واحدة. لا تجديد للجيل أو تغيير للأول والثاني أو الجار. لا محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_OBJECT_GAP_RECOVERY_JVM_JNI_PASS captures=3 human=9 npc=3 expired=6 held=12 applied=6 stableParts=6 empty=6. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرارية تحديث الأهداف مع أحداث الأجزاء بعد إعادة البدء، 2026-12-08
 
 على `9f2db326500efc937cbf0496a2aecfc82dcfb8e3`: Story48081809244/job147531594611 وUDP48081809267 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_MULTI_PART_JVM_JNI_PASS captures=3 transfers=6 applied=6 first=6 untouched=6 neighbor=6 samePublication=6 empty=6. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

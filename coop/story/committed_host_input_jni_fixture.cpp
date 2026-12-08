@@ -53,7 +53,8 @@ struct SparseStream {
     uint32_t successorInputPoll=0,restartInputPoll=0;
     std::array<unsigned,6> hostRetirement{};
     uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,restartNpcCaptures=0,propCaptures=0;
-    bool restartObjectiveCaptured=false,restartObjectiveUpdateCaptured=false,restartPartCaptured=false,restartSecondPartCaptured=false;
+    bool restartObjectiveCaptured=false,restartObjectiveUpdateCaptured=false,restartPartCaptured=false,restartSecondPartCaptured=false,restartGapPartCaptured=false;
+    unsigned restartRecoveryCapture=0;
 };
 std::array<SparseStream,5> sparse{};
 // Test-only local prop storage. The authored key, local generation,
@@ -154,8 +155,8 @@ struct SparsePartIO {
         OriginalUnitPropKey identity{};
         const bool restart=scope.level==1&&scope.stage==0;
         return scene&&SameOriginalGuestCanonicalScope(scope,key)&&
-            event.sequence==(restart?(sample.partIndex==0?5u:4u):scope.stage==1?2u:1u)&&
-            event.tick==(restart?5u:event.sequence)&&
+            event.sequence==(restart?(sample.partIndex==1?6u:sample.partIndex==0?5u:4u):scope.stage==1?2u:1u)&&
+            event.tick==(restart?(sample.partIndex==1?6u:5u):event.sequence)&&
             MatchOriginalHostPartDepletion(event,key,identity)&&identity==authored;
     }
     bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
@@ -216,7 +217,7 @@ struct SparsePartIO {
                 return SampleOriginalPart(key,before.partIndex,out);};
             if(!RunOriginalPartDepletionWithLocalScope(before,current,read,
                 [&](const OriginalUnitPropPartSample& live){
-                    const unsigned expectedWrites=scope.level==1&&scope.stage==0&&sample.partIndex==0?
+                    const unsigned expectedWrites=scope.level==1&&scope.stage==0&&sample.partIndex!=2?
                         secondWriteBaseline:0u;
                     assert(live==sample&&writes==expectedWrites);++writes;WriteEndpoint(live);
                 }))return false;
@@ -268,7 +269,7 @@ struct SparseGuestView {
     std::optional<OriginalObjectiveStorySnapshot> successorObjective;
     bool successorAborted=false;
     unsigned restartPadPoll=0,restartWorldPoll=0,restartProgressPoll=0;
-    unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0;
+    unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0,restartRecoveryPoll=0;
     bool restartObjectRetained=false;
     std::optional<bo_story::MissionTicket> successorPrepared;
     OriginalGuestHostObjectInbox objects;
@@ -545,13 +546,19 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
     JNIEnv* env,jclass,jint count,jint frame,jint serial,jint stage){
     const bool restart=stage==0;
     if(!env||count<2||count>4||stage<0||stage>2||serial<1||
-       (restart?(serial!=1||frame!=3):(serial>(stage==1?3:2)||
+       (restart?(!((serial==1&&frame==3)||(serial==2&&frame==6))):(serial>(stage==1?3:2)||
            frame!=1+(stage==1?4:3)*(serial-1))))return nullptr;
     auto& host=sparse[std::size_t(count)];
     const bool successor=stage==2;
     auto& captures=restart?host.restartNpcCaptures:successor?host.successorNpcCaptures:host.npcCaptures;
     const auto boundaryCurrent=[&]()noexcept{
         if(restart){
+            if(serial==2){
+                if(host.restartInputPoll!=5||host.restartRecoveryCapture!=1)return false;
+                for(uint8_t self=2;self<=uint8_t(count);++self)
+                    if(sparseGuestWorlds[std::size_t(count)*5u+self].restartRecoveryPoll!=1)return false;
+                return true;
+            }
             if(host.restartInputPoll!=uint32_t(frame))return false;
             for(uint8_t self=2;self<=uint8_t(count);++self)
                 if(sparseGuestWorlds[std::size_t(count)*5u+self].restartWorldPoll!=uint32_t(frame-1))
@@ -587,10 +594,10 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
             auto& row=rows[i];
             row.model=0x200000u+i*0x100u;
             row.controller=0x300000u+i*0x100u;
-            row.x=(restart?7.f:successor?4.f:1.f)+float(i)/100.f;
+            row.x=(restart?(serial==2?7.5f:7.f):successor?4.f:1.f)+float(i)/100.f;
             row.y=(restart?-8.f:successor?-5.f:-2.f)-float(i)/100.f;
             row.z=(restart?9.f:successor?6.f:3.f)+float(i)/100.f;
-            row.hp=restart?60.f-float(i)/100.f:successor?(serial==1?80.f-float(i)/100.f:0.f):
+            row.hp=restart?(serial==2?55.f:60.f)-float(i)/100.f:successor?(serial==1?80.f-float(i)/100.f:0.f):
                 (serial==1?100.f-float(i)/100.f:i==0?95.f:0.f);
             row.dead=uint8_t(serial==2&&i==(successor?19u:24u));
         }
@@ -2543,6 +2550,186 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartSecondPart(
     env->SetIntArrayRegion(out,0,jsize(used),result.data());
     if(env->ExceptionCheck())return nullptr;
     ++stream.restartSecondPartPoll;
+    return out;
+}
+
+
+ // Independent observation of the remaining live third part. No claim
+ // about a real host damage hook, source socket or engine memory.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartGapPart(
+    JNIEnv* env,jclass,jint count){
+    if(!env||count<2||count>4)return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    const auto ticket=restartTicket(count);
+    auto& io=restartHostPartSources[std::size_t(count)];
+    if(host.restartInputPoll!=5||!host.restartSecondPartCaptured||host.restartGapPartCaptured||
+       !host.mission.MatchesCommitted(ticket)||!io.available)return nullptr;
+    for(uint8_t self=2;self<=uint8_t(count);++self)
+        if(sparseGuestWorlds[std::size_t(count)*5u+self].restartProgressPoll!=4)return nullptr;
+    OriginalUnitPropPartSample first{},second{},before{},after{},neighbor{},check{};
+    assert(io.SampleOriginalPart(io.authored,2,first)&&!first.healthBits&&first.definition==UINT32_MAX&&
+        io.SampleOriginalPart(io.authored,0,second)&&!second.healthBits&&second.definition==UINT32_MAX&&
+        io.SampleOriginalPart(io.authored,1,before)&&before.healthBits==0x40800000u&&before.definition==33&&
+        io.SampleOriginalPart(io.neighbor,0,neighbor));
+    io.sample=before;io.WriteEndpoint(before);
+    OriginalHostPartDepletionPayload payload{};
+    assert(io.SampleOriginalPart(io.authored,1,after)&&
+        BuildOriginalHostPartDepletionPayload(io.source,io.source,io.authored,before,after,
+            io.publication.Generation(),payload)&&
+        io.SampleOriginalPart(io.authored,2,check)&&check==first&&
+        io.SampleOriginalPart(io.authored,0,check)&&check==second&&
+        io.SampleOriginalPart(io.neighbor,0,check)&&check==neighbor);
+    const std::array<jint,14> result{jint(ticket.scene_epoch),43,jint(ticket.nonce>>32),
+        jint(ticket.nonce&0xffffffffu),6,6,jint(payload.stableKey>>32),
+        jint(payload.stableKey&0xffffffffu),4,1,payload.partIndex,payload.partCount,
+        jint(payload.definition),jint(payload.previousHealthBits)};
+    auto out=env->NewIntArray(jsize(result.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(result.size()),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    host.restartGapPartCaptured=true;
+    return out;
+}
+
+// Continue the real detached host scheduler at ordinary later frames.
+// The previous input report has aged out; no new control is fabricated.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartRecovery(
+    JNIEnv* env,jclass,jint count,jint tick){
+    if(!env||count<2||count>4||tick<6||tick>8)return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    const auto ticket=restartTicket(count);
+    if(host.restartInputPoll!=5||!host.restartGapPartCaptured||
+       host.restartRecoveryCapture+6u!=unsigned(tick)||!host.mission.MatchesCommitted(ticket))return nullptr;
+    for(uint8_t self=2;self<=uint8_t(count);++self)
+        if(sparseGuestWorlds[std::size_t(count)*5u+self].restartRecoveryPoll!=unsigned(tick-5))return nullptr;
+    const auto now=Clock::time_point{milliseconds(400000L+1000L*count+600+10*tick)};
+    const auto scheduled=host.restartScheduler.Advance(host.mission,ticket,host.inbox,uint32_t(5+tick),now);
+    assert(!scheduled.batch.freshPeerMask&&scheduled.acceptedPublicationTick==unsigned(tick));
+    std::array<jint,3+3*28> result{};
+    std::size_t used=0;
+    result[used++]=jint(scheduled.batch.freshPeerMask);
+    result[used++]=jint(scheduled.acceptedPublicationTick);
+    result[used++]=jint(scheduled.publication.capturedAtMs);
+    for(uint8_t self=2;self<=uint8_t(count);++self){
+        const auto& p=scheduled.views.guests[self-2];
+        assert(p.count==std::size_t(4+6*count));
+        for(std::size_t i=0;i<p.count;++i)result[used++]=p.words[i];
+    }
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++host.restartRecoveryCapture;
+    return out;
+}
+
+// Same ticket, same FIFO, same local publication. The initial pause is
+// elapsed receipt time, not a malformed frame or an artificial reset.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartRecovery(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray eventFrame,
+    jintArray worldFrame,jintArray npcFrame,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||phase<1||phase>5||localAt<=0||
+       bool(eventFrame)!=(phase==1)||bool(worldFrame)!=(phase>=2&&phase<=4)||
+       bool(npcFrame)!=(phase==2))return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
+    const uint64_t scene=uint64_t(6800+10*count+self),at=uint64_t(localAt),now=at+3;
+    auto& io=stream.partIO;
+    if(!host.restartGapPartCaptured||host.restartRecoveryCapture!=unsigned(phase==5?3:phase-1)||
+       stream.restartProgressPoll!=4||stream.restartSecondPartPoll!=2||
+       stream.restartRecoveryPoll+1u!=unsigned(phase)||!host.mission.MatchesCommitted(ticket)||
+       !stream.mission.MatchesCommitted(ticket,uint8_t(self)))return nullptr;
+    const unsigned natural=((count+self)&1)!=0?1u:0u;
+    OriginalUnitPropPartSample first{},second{},third{},neighbor{};
+    assert(io.SampleOriginalPart(io.authored,2,first)&&!first.healthBits&&first.definition==UINT32_MAX&&
+        io.SampleOriginalPart(io.authored,0,second)&&!second.healthBits&&second.definition==UINT32_MAX&&
+        io.SampleOriginalPart(io.authored,1,third)&&third.healthBits==(phase==5?0u:0x40800000u)&&
+        third.definition==(phase==5?UINT32_MAX:33u)&&io.SampleOriginalPart(io.neighbor,0,neighbor)&&
+        neighbor.healthBits==0x40400000u&&neighbor.definition==77&&
+        io.writes==2u-natural+unsigned(phase==5)&&io.publication.Generation()==7&&io.publications==1&&
+        stream.objects.CheckLocalLaunch(key)&&!stream.objects.Poisoned());
+    const auto read=[&](jintArray arr,int expected,auto& words){
+        if(!arr||env->GetArrayLength(arr)!=expected||env->ExceptionCheck())return false;
+        std::array<jint,28> raw{};
+        env->GetIntArrayRegion(arr,0,expected,raw.data());
+        if(env->ExceptionCheck())return false;
+        for(int i=0;i<expected;++i)words[std::size_t(i)]=int32_t(raw[std::size_t(i)]);
+        return true;
+    };
+    if(phase==1){
+        assert(!stream.objects.Pending()&&!stream.players.Fresh(now)&&!stream.npcs.Fresh(now)&&
+            !stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now));
+        io.sample=third;io.secondWriteBaseline=io.writes;
+        std::array<int32_t,14> words{};
+        if(!read(eventFrame,14,words)||!stream.objects.Ingest(words.data(),words.size(),key))return nullptr;
+    }
+    if(npcFrame){
+        std::array<int32_t,15> words{};
+        if(!read(npcFrame,15,words)||words[1]!=2||
+           !stream.npcs.IngestScoped(key,words.data(),words.size(),at+1,100,[now]{return now;}))return nullptr;
+    }
+    if(worldFrame){
+        std::array<int32_t,28> words{};
+        if(!read(worldFrame,4+6*count,words)||words[1]!=phase+4)return nullptr;
+        const auto pose=bo_story::IngestCommittedGuestPoseFrame(stream.mission,ticket,key,true,
+            stream.players,std::span<const int32_t>(words.data(),std::size_t(4+6*count)),at,80,[now]{return now;});
+        if(!pose)return nullptr;
+    }
+    const bool coherent=stream.barrier.Observe(key,scene,stream.players,stream.npcs,now);
+    assert(coherent==(phase>=4)&&stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now)==coherent);
+    const auto players=stream.players;const auto npcs=stream.npcs;
+    io.now=now;
+    unsigned authorityChecks=0;
+    auto authority=[&](const OriginalGuestLaunchMatchKey& current,uint32_t seq)noexcept{
+        ++authorityChecks;
+        return SameOriginalGuestCanonicalScope(key,current)&&seq==6&&
+            host.mission.MatchesCommitted(ticket)&&stream.mission.MatchesCommitted(ticket,uint8_t(self))&&
+            stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now);
+    };
+    OriginalAuthorizedPartAdapter adapter(io,authority);
+    OriginalHostObjectEvent row{};OriginalUnitPropKey authored{};
+    if(phase<=4)assert(stream.objects.Pending()==1&&stream.objects.PeekPart(key,row,authored)&&
+        authored==io.authored&&row.sequence==6&&row.tick==6&&row.partIndex==1);
+    else assert(!stream.objects.Pending());
+    const auto outcome=stream.objects.ApplyNext(adapter,key,scene);
+    assert(outcome==(phase<=3?OriginalObjectApplyResult::Rejected:
+        phase==4?OriginalObjectApplyResult::Applied:OriginalObjectApplyResult::Empty)&&
+        stream.objects.Pending()==(phase<=3?1u:0u)&&!stream.objects.Poisoned()&&
+        io.writes==2u-natural+unsigned(phase>=4)&&io.leasedWrites==io.writes&&
+        io.observations==natural&&io.confirmations==natural&&
+        (phase<=3?authorityChecks==1:phase==4?authorityChecks>1:authorityChecks==0));
+    OriginalUnitPropPartSample after{};
+    assert(io.SampleOriginalPart(io.authored,2,after)&&after==first&&
+        io.SampleOriginalPart(io.authored,0,after)&&after==second&&
+        io.SampleOriginalPart(io.neighbor,0,after)&&after==neighbor&&
+        io.SampleOriginalPart(io.authored,1,after)&&after==io.sample&&
+        (phase==4?IsOriginalPartDepletion(third,after):after==third)&&
+        io.publication.Generation()==7&&io.publications==1);
+    if(phase>=2)assert(stream.players.SameAcceptedFrame(players,now)&&stream.npcs.SameAcceptedFrame(npcs,now));
+    std::array<jint,16+14> result{};
+    const jint header[]={jint(stream.objects.Pending()),coherent?1:0,phase<=3?1:phase==4?2:0,
+        jint(stream.players.Tick()),jint(stream.npcs.Tick()),stream.players.Fresh(now)?1:0,
+        stream.npcs.Fresh(now)?1:0,jint(io.writes),jint(io.publication.Generation()),jint(after.healthBits),
+        jint(after.definition),jint(first.healthBits),jint(second.healthBits),jint(neighbor.healthBits),
+        jint(neighbor.definition),jint(io.publications)};
+    std::size_t used=0;
+    for(jint word:header)result[used++]=word;
+    if(phase==4){
+        const jint fields[]={jint(row.sceneEpoch),jint(row.revision),jint(row.token>>32),
+            jint(row.token&0xffffffffu),jint(row.sequence),jint(row.tick),jint(row.objectKey>>32),
+            jint(row.objectKey&0xffffffffu),row.kind,row.state,row.partIndex,row.partCount,
+            jint(row.partDefinition),jint(row.previousHealthBits)};
+        for(jint word:fields)result[used++]=word;
+    }
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++stream.restartRecoveryPoll;
     return out;
 }
 
