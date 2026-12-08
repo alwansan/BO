@@ -1,0 +1,5 @@
+# Host Linux eventfd semaphore consumption
+
+Independent host-only functional differential, not a repeat of the accepted epoll one-shot rearm sequence. Compare two owned nonblocking CLOEXEC eventfds, S with EFD_SEMAPHORE and C in ordinary counter mode. Each begins with 3 units, receives writes of 2 and 4, and consumes exactly 9 units. Expected S nine reads of 1; C three reads of 3/2/4. Observe independent immediate POLLIN sets while partially consumed and after drain/reuse. Exact 29-event logical trace, 9 readiness-set observations, 4 drained EAGAIN observations and a separate final empty poll after unregister. Compare fixed trace digest and independent counter arithmetic; no raw descriptor values or timing retained.
+
+Only standard Python/Linux APIs, one non-root hosted x86_64 job, no external network, install, SDK, emulator or permission changes. No retries, concurrent waiter/fairness claim, Android ALooper, native ARM64, game or phone acceptance. Missing API or failure stops the test. Actual CI evidence required.

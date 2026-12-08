@@ -238,3 +238,5 @@ jobs:
         run: python3 qa/black-android-emulator/verify_final_report_retention_fake_sink.py
       - name: Verify prospective final report retention archive only
         run: node qa/black-android-emulator/verify_final_report_retention_archive.mjs
+      - name: Verify host epoll one-shot readiness archive only
+        run: node qa/black-android-emulator/verify_host_epoll_oneshot_archive.mjs
