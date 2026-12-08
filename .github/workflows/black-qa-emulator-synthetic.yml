@@ -86,3 +86,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch153_archive.mjs
       - name: Verify Batch 154 captured vertex offset switch archive only
         run: node qa/black-android-emulator/verify_batch154_archive.mjs
+      - name: Verify Batch 155 fixed capture first draw archive only
+        run: node qa/black-android-emulator/verify_batch155_archive.mjs
