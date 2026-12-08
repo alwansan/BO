@@ -1,3 +1,13 @@
+## Chat Work — استعادة تطبيق NPC بعد انتهاء صلاحية البشر وقائمة فارغة، 2026-12-08
+
+على `2890e513c6ec44784cfd3f6d0be1e46fbfa1959a`: Story48095890562/job147581752620 وUDP48095890582 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_APPLICATION_JVM_JNI_PASS baseline=6 waiting=12 published=12 batches=18 quiet=18 readbacks=36 rejected=6 partsStable=24. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: بعد انتهاء صلاحية مصدر البشر السابق، ثلاث لقطات بشر جديدة صحيحة (ticks10–12) من Java codec وصندوق JNI نفسه. أول تأكيدين يرفضان التطبيق، الثالث يعيد تأهيل نفس المنسق دون تكرار كتابة NPC tick4. قائمة NPC كاملة فارغة tick5 لا تكتب أو تختلق despawn؛ عودة slot17 و29 في tick6 بقيم اصطناعية مستقلة تقبل تطبيقين مرة واحدة. ثبات الأجزاء والجار والهدف وFIFO. لا تعديل إنتاج/حراس/workflow/مختبر ولا محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_NPC_RECOVERY_JVM_JNI_PASS rejected=12 retained=6 empty=6 returned=6 quiet=30 readbacks=12 partsStable=30. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تطبيق NPC معزول بعد إثبات الهوية المحلية، 2026-12-08
 
 على `b59d2b72c8b8393cd56c61490bf3c8250850842d`: Story48093851366/job147574498844 وUDP48093851236 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_ONLY_JVM_JNI_PASS captures=6 sourceRows=12 transfers=12 removed=12 added=12 dead=6 sameHuman=12 bodyRows=28 hidden=6 retired=6 partsStable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcRecoveryJvmJni": {
+    "date": "2026-12-08",
+    "base": "2890e513c6ec44784cfd3f6d0be1e46fbfa1959a",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48095890562,
+      "storyJob": 147581752620,
+      "udp": 48095890582,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_NPC_APPLICATION_JVM_JNI_PASS baseline=6 waiting=12 published=12 batches=18 quiet=18 readbacks=36 rejected=6 partsStable=24",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Independent test-only valid post-expiry Java human frames ticks 10–12 and NPC frames 5 (complete empty) / 6 (return slots 17,29), same native inboxes, source barrier and canonical coordinator; first two new confirmations reject application, third recovers without replaying the previously applied tick 4, empty frame no invented despawn, returned rows exact and applied once. Stable local parts, objective selection and FIFO. No production, guards, workflows or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_RECOVERY_JVM_JNI_PASS rejected=12 retained=6 empty=6 returned=6 quiet=30 readbacks=12 partsStable=30 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic Java-authored host values, local identities and IO only. No actual original engine resolver, actor lifecycle, live TLS, original gameplay or two-phone evidence.",
+    "next": "Verify exact marker and CI; no manual rerun, known conflicting roster case, private paths, assets, keys or lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartNpcApplicationJvmJni": {
     "date": "2026-12-08",
     "base": "b59d2b72c8b8393cd56c61490bf3c8250850842d",
