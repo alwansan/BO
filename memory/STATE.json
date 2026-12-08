@@ -1,4 +1,28 @@
 {
+  "workChatGuestDisplayGapJvmJni": {
+    "date": "2026-12-08",
+    "base": "00e277a4101e0289dd766542c904e6f28f2c5322",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48012124201,
+      "storyJob": 147292319409,
+      "udp": 48012124308,
+      "marker": "ORIGINAL_COMMITTED_RECIPROCAL_DISPLAY_SAMPLE_JVM_JNI_PASS hostRows=66 guestRows=126 midpointRows=152 endpointRows=40 hiddenSamples=12",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Detached GuestCommittedDisplaySampler composes existing current source/pose checks and accepted gate history with retained actual scoped inbox copies and their unchanged shortened budgets. Normal JNI sparse samples retain prior checks. Separate intermittent P2 fixture verifies exact hold at expiry boundary, hide and three-frame recovery, witnesses raw tick3 history still present within 350ms at tick11 but outside original 80ms budget, requests an old midpoint and verifies current-only provenance. No gate or production integration changes, no real engine or network.",
+    "test": "ORIGINAL_COMMITTED_GUEST_DISPLAY_GAP_JVM_JNI_PASS heldRows=18 hiddenPolls=15 expiredHistory=3 expected. No local run; automatic CI pending.",
+    "blocker": "Actual original actor ownership, engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatReciprocalDisplaySampleJvmJni": {
     "date": "2026-12-08",
     "base": "57b51a35cb652551b953913652125c8eb1f26a84",

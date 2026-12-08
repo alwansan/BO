@@ -6,6 +6,7 @@
 #include "sparse_host_pad_scheduler_fixture.hpp"
 #include "guest_committed_pose_ingress.hpp"
 #include "guest_committed_puppet_values.hpp"
+#include "guest_committed_display_sampler.hpp"
 #include "committed_body_display_consumer.hpp"
 #include "committed_body_motion_display.hpp"
 #include "guest_team_battle_view.hpp"
@@ -62,6 +63,7 @@ struct SparseGuestView {
     bo_story::CommittedBodyDisplayConsumer display; // separate intermittent stream
     bo_story::CommittedBodyMotionDisplay motion; // normal sparse stream
     uint64_t previousPoseReceipt=0;
+    bo_story::GuestCommittedDisplaySampler sampler;
     OriginalBotLookPlan plan{};
     std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> pool{};
     std::array<uint64_t,5> generations{0,11,22,33,44};
@@ -582,21 +584,18 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     assert(used+4u<=result.size());
     for(uint8_t id=1;id<=4;++id)result[used++]=jint(motion.desiredClip[id]);
     PuppetDisplaySample sample{};
+    const uint64_t previous=stream.previousPoseReceipt;
+    const uint64_t target=!coherent||!previous?at:tick==11?at+1:(previous+at)/2;
+    assert(stream.sampler.Poll(stream.mission,ticket,expected,scene,1,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
+        true,true,target,checkedAt,sample));
     if(coherent){
-        // In addition to the current canonical source check above,
-        // the previous endpoint remains within this stream's independently
-        // supplied shortened receive budget. Never extend a JNI budget
-        // using the gate's wider 350ms cosmetic history allowance.
-        const uint64_t previous=stream.previousPoseReceipt;
         assert((tick==3)==(previous==0));
         assert(!previous||(at>previous&&checkedAt-previous<=budget));
-        const uint64_t target=!previous?at:tick==11?at+1:(previous+at)/2;
-        assert(ReadPuppetDisplaySample(stream.gate,epoch,ticket.nonce,uint8_t(self),
-            mask,true,true,stream.pool,stream.generations,target,checkedAt,sample));
         assert(sample.toTick==display.current.sourceTick&&
             sample.toReceiptMs==display.current.receiptMs&&sample.count==count-1);
         stream.previousPoseReceipt=at;
-    }
+    }else assert(!sample.count);
     assert(used+6u+6u*sample.count<=result.size());
     const jint sampleHeader[]={jint(sample.fromTick),jint(sample.toTick),
         jint(sample.fromReceiptMs),jint(sample.toReceiptMs),jint(sample.sampleMs),sample.count};
@@ -712,7 +711,28 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_intermittentGuestWorld(
     // reassign appearance. Three new distinct frames restore visibility.
     const bool fresh=stream.players.Fresh(now);
     assert(fresh==(test.step!=4)&&stream.players.Tick()==uint32_t(tick?tick:3));
-    std::array<jint,28> result{};
+    // At recovery, the raw gate still owns a pre-gap endpoint inside
+    // its wider history window. It must not lend it to this presentation.
+    bool expiredHistory=false;
+    if(test.step==7){
+        PuppetPoseWindow window{};
+        assert(stream.gate.ReadPinnedPoseWindow(epoch,ticket.nonce,2,mask,true,true,
+            stream.pool,stream.generations,now,window));
+        expiredHistory=window.hasPrevious&&window.previous.sourceTick==3&&
+            window.previous.receiptMs==test.beforeGap.receiptMs&&
+            now-window.previous.receiptMs>80&&now-window.previous.receiptMs<=350;
+        assert(expiredHistory);
+    }
+    const uint64_t target=test.step==7?(test.beforeGap.receiptMs+at)/2:at;
+    PuppetDisplaySample sample{};
+    assert(stream.sampler.Poll(stream.mission,ticket,expected,scene,1,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
+        true,true,target,now,sample));
+    assert(bool(sample.count)==shown);
+    if(shown)assert(sample.fromTick==sample.toTick&&
+        sample.toTick==change.current.sourceTick&&
+        sample.fromReceiptMs==sample.toReceiptMs&&sample.sampleMs==test.lastReceipt);
+    std::array<jint,53> result{};
     result[0]=jint(stream.players.Tick());result[1]=fresh?1:0;
     result[2]=change.current.visibleMask;result[3]=change.addedMask;
     result[4]=change.retiredMask;result[5]=change.movedMask;
@@ -722,6 +742,16 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_intermittentGuestWorld(
     if(shown)for(uint8_t id=1;id<=uint8_t(count);++id){
         if(id==2)continue;
         const auto& row=change.current.bodies[id];
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
+        for(jint value:fields)result[used++]=value;
+    }
+    assert(used+7u+6u*sample.count<=result.size());
+    const jint sampleHeader[]={jint(sample.fromTick),jint(sample.toTick),
+        jint(sample.fromReceiptMs),jint(sample.toReceiptMs),jint(sample.sampleMs),
+        sample.count,expiredHistory?1:0};
+    for(jint value:sampleHeader)result[used++]=value;
+    for(uint8_t i=0;i<sample.count;++i){
+        const auto& row=sample.humans[i];
         const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
         for(jint value:fields)result[used++]=value;
     }

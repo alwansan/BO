@@ -106,14 +106,14 @@ public final class CommittedHostInputWireFixture {
     }
     private static native int[] intermittentGuestWorld(int count,int tick,
         int[] envelope,long localAt);
-    private static void checkIntermittent(int count,int step,int[] expectedFrame,int[] result){
+    private static int checkIntermittent(int count,int step,int[] expectedFrame,long receipt,int[] result){
         final int[] ticks={1,2,3,3,3,9,10,11};
         final int mask=((1<<count)-1)&~2;
         final boolean shown=step==2||step==3||step==7;
         final int[] header={ticks[step],step==4?0:1,shown?mask:0,
             step==2||step==7?mask:0,step==4?mask:0,0,step==3?0:1,
             shown?ticks[step]:0,step<5?1:2,shown?count-1:0};
-        check(result!=null&&result.length==10+(shown?6*(count-1):0),
+        check(result!=null&&result.length==17+(shown?12*(count-1):0),
             "Independent intermittent guest output");
         int at=0;
         for(int value:header)check(result[at++]==value,"Intermittent guest state "+step);
@@ -126,7 +126,20 @@ public final class CommittedHostInputWireFixture {
                     check(result[at++]==expectedFrame[start+k],"Intermittent guest current body row");
             }
         }
+        final int currentTick=shown?ticks[step]:0;
+        final int sampleAt=shown?(int)receipt:0;
+        final int[] sampleHeader={currentTick,currentTick,sampleAt,sampleAt,sampleAt,
+            shown?count-1:0,step==7?1:0};
+        for(int value:sampleHeader)
+            check(result[at++]==value,"No expired source in cosmetic display provenance");
+        if(shown)for(int id=1;id<=count;id++){
+            if(id==2)continue;
+            final int start=4+6*(id-1);
+            for(int k=0;k<6;k++)
+                check(result[at++]==expectedFrame[start+k],"Held exact current display endpoint");
+        }
         check(at==result.length,"Complete intermittent guest output");
+        return shown?count-1:0;
     }
     private static int expectedPadAxis(int value){
         // Sparse fixture uses zero or magnitude 200, 300, 400 only.
@@ -223,6 +236,7 @@ public final class CommittedHostInputWireFixture {
         int polls=0,idle=0,rows=0,visits=0,connected=0;
         int worldFrames=0,guestViews=0,remoteRows=0,displayViews=0,bodyRows=0;
         int intermittentSamples=0,intermittentPolls=0,recoveries=0,continuingOtherViews=0;
+        int gapDisplayRows=0,gapHidden=0,gapExpiredHistory=0;
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
@@ -564,10 +578,11 @@ public final class CommittedHostInputWireFixture {
                         if(tick==3){lastBeforeGap=packed.clone();lastBeforeGapAt=guestAt;}
                         if(tick==9){
                             check(lastBeforeGapAt>0,"Retained original guest receipt");
-                            checkIntermittent(count,3,lastBeforeGap,
+                            gapDisplayRows+=checkIntermittent(count,3,lastBeforeGap,lastBeforeGapAt,
                                 intermittentGuestWorld(count,0,null,lastBeforeGapAt+80));
-                            checkIntermittent(count,4,null,
+                            gapDisplayRows+=checkIntermittent(count,4,null,0,
                                 intermittentGuestWorld(count,0,null,lastBeforeGapAt+81));
+                            ++gapHidden;
                             intermittentPolls+=2;
                         }
                         if(gapSelected!=null){
@@ -581,10 +596,11 @@ public final class CommittedHostInputWireFixture {
                             final int[] gapEnvelope=guestEnvelope.clone();
                             System.arraycopy(gapPacked,0,gapEnvelope,8,gapPacked.length);
                             final int step=tick<=3?tick-1:tick-4;
-                            checkIntermittent(count,step,gapPacked,
+                            gapDisplayRows+=checkIntermittent(count,step,gapPacked,guestAt,
                                 intermittentGuestWorld(count,gapSnapshot.tick,gapEnvelope,guestAt));
+                            if(step!=2&&step!=7)++gapHidden;
                             ++intermittentSamples;
-                            if(tick==11)++recoveries;
+                            if(tick==11){++recoveries;++gapExpiredHistory;}
                         }else check(blocked,"Only control priority interrupts gap delivery");
                     }else if(tick>=4&&tick<=8){
                         check(shown,"Other guest remains current through P2 gap");
@@ -664,6 +680,11 @@ public final class CommittedHostInputWireFixture {
             " bounded synthetic actor fields, existing native actor-frame reader and Java/JNI guest values; fixture only");
         check(displayViews==54&&bodyRows==126,"Complete sparse body display coverage");
         check(hostViews==33&&hostBodyRows==66,"Complete reciprocal host display coverage");
+        check(gapDisplayRows==18&&gapHidden==15&&gapExpiredHistory==3,
+            "Complete shortened-budget recovery display coverage");
+        System.out.println("ORIGINAL_COMMITTED_GUEST_DISPLAY_GAP_JVM_JNI_PASS heldRows="+
+            gapDisplayRows+" hiddenPolls="+gapHidden+" expiredHistory="+gapExpiredHistory+
+            " shortened source budget preserved through recovery; cosmetic values only");
         check(hostSampleRows==66&&guestSampleRows==126&&midRows==152&&
             endpointRows==40&&hiddenSamples==12,"Complete receiver-local sample coverage");
         System.out.println("ORIGINAL_COMMITTED_RECIPROCAL_DISPLAY_SAMPLE_JVM_JNI_PASS hostRows="+
