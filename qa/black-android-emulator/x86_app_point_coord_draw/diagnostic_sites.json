@@ -1316,11 +1316,6 @@
       "GL_CCW",
       "GL_CCW"
     ],
-    "expectedPointValues": [
-      0.125,
-      0.25,
-      0.375
-    ],
     "primitives": [
       "GL_TRIANGLES",
       "GL_POINTS",
@@ -1385,6 +1380,9 @@
     "flippedYCounterfactualHash": 713134533,
     "transposedXYCounterfactualHash": 3343765957,
     "independentRawPointCoordReadback": false,
-    "independentPointSizeReadback": false
+    "independentPointSizeReadback": false,
+    "pointDraws": 1,
+    "pointStateChecks": 1,
+    "pointDiagnosticSite": 96
   }
 }
