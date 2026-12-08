@@ -1,0 +1,68 @@
+import { readFileSync } from "node:fs";
+// Batch149 archive-only independent reconstruction; no runtime or authenticity claim.
+const load=path=>readFileSync(new URL(path,import.meta.url),"utf8");
+function verify(record,map,baseline,source){
+ const req=(x,m)=>{if(!x)throw Error(m)},eq=(x,y)=>JSON.stringify(x)===JSON.stringify(y);
+ const a=record.aggregate,n=a.application.native,q=a.application.outputQueries;
+ req(record.run===47965892495&&record.job===147139510044&&record.sourceRevision==="f2cd384ffaf3f90f33a786aeafce2000464519d3"&&a.sourceRevision===record.sourceRevision&&a.run===String(record.run),"provenance");
+ req(a.schema===1&&a.evidenceKind==="owned_single_x86_64_app_native_x86_64_vertex_map_update"&&a.outcome==="x86_64_app_vertex_map_update_and_uniform_pixels_native_guest_verified","identity");
+ const falseFlags="gameApkBuilt gameApkInstalled privateAssetsUsed externalProbeTargets sharedGameplayVerified physicalPhonePairVerified nativeArm64Verified vulkanPresentationVerified physicalDisplayVerified screenshotsRetained nativeWindowPresentationVerified physicalGpuVerified crossContextSharingVerified generalEs3CompatibilityVerified gameTextureLayerPathTested rawGlNamesRetained rawPixelBytesRetained arm64InstallAttempted installedArm64AbiSelected translatedArm64VertexMapUpdateVerified nativeArmGuestBootVerified fragmentQueriesMatchDeclaredAndAbsent rawInstrumentationOutputRetained translationPerformanceVerified rawProcessIdsRetained nativeArrayLayerStorageVerified nativeLayerAttachmentSwitchingVerified nativeSelectiveLayerUpdateVerified nativeArraySamplerPixelsVerified nativeTextureLayerRetirementVerified arbitraryVertexFormatsVerified arrayMipmappingVerified arrayFilteringVerified textureLayerPerformanceVerified translationAdvertisementVerified".split(" ");
+ const trueFlags="syntheticApkBuilt syntheticApkInstalled nativeEs3PbufferContextVerified vertexMapUpdateResourceRetirementVerified appResultObserved probeCompleted instrumentationDiagnosticEnabled nativeX86GuestAdmissionVerified x86InstallAttempted installedX86AbiSelected nativeX86UniformDrivenOutputBehaviorVerified nativeX86VertexMapUpdateVerified uniformUpdateAndDisabledTargetPixelsVerified uniformQueriesMatch attributeQueriesMatch allSixQueriesObserved allSixQueriesNoError activeUniformEnumerationMatches activeAttributeEnumerationMatches uniformArrayLocationsMatch accelerationUsable installSuccessMarker instrumentationTransportExitZero checkpointReportConsistent".split(" ");
+ for(const k of falseFlags)req(a[k]===false,"scope "+k);
+ for(const k of trueFlags)req(a[k]===true,"required "+k);
+ const batches=[75,...Array.from({length:56},(_,i)=>93+i)];
+ const actual=Object.keys(a).filter(k=>/^batch\d+.*(?:AcceptanceUnchanged|AcceptanceRemainsFalse)$/.test(k));
+ req(eq([...new Set(actual.map(k=>Number(k.match(/^batch(\d+)/)[1])))].sort((x,y)=>x-y),batches)&&actual.every(k=>a[k]===true),"prior acceptance boundaries");
+ req(a.emulatorVersion==="37.3.10"&&a.emulatorProvisionExitCode===0&&a.runtimeDiagnostic.runtimeBannerVersion==="37.3.10"&&a.libpulseRepair.verified===true&&a.guestIdentity.abi==="x86_64"&&a.guestIdentity.kernel==="x86_64"&&a.guestIdentity.api===35&&a.guestIdentity.bootRuntimeMatches===true,"guest");
+ req(a.packageIdentity.elfMachine===62&&a.packageIdentity.elfClassBits===64&&a.packageIdentity.elfType===3&&a.packageIdentity.nativeLibraryEntries===1&&a.packageIdentity.eglGles3DependenciesVerified===true&&/^[0-9a-f]{64}$/.test(a.packageIdentity.librarySha256)&&/^[0-9a-f]{64}$/.test(a.packageIdentity.apkSha256),"package identity");
+ req(a.installExitCode===0&&a.packageAbiQueryExitCode===0&&a.ndkInventory.after.state==="present"&&a.ndkInventory.after.revisionMatches===true&&a.ndkInventory.after.compilerExecutable===true&&a.publicSdkInventory.finalInventory["system-images;android-35;google_apis;x86_64"].initialDataLayout==="official_empty_data_marker"&&a.publicSdkInventory.previousBundledInstallRepeated===false,"SDK");
+ req(a.application.outcome==="pass"&&a.application.identityVerified===true&&a.application.libraryLoaded===true&&a.application.javaCallerRetained===true&&a.application.nativeDiagnostic===null&&a.application.lastCompletedPhase===29&&eq(a.application.trace,Array.from({length:29},(_,i)=>i+1)),"application");
+ const st=a.instrumentationStatus;req(a.instrumentationResultCode===-1&&st.reportMarkerCategory==="single_candidate"&&st.completionCodeCategory==="success"&&st.checkpointSequenceValid===true&&st.checkpointCount===33&&st.lastCheckpoint===32&&st.lastNativePhase===29&&st.processCrashMarkerObserved===false&&st.instrumentationFailedMarkerObserved===false&&st.rawOutputRetained===false,"checkpoints");
+ const fnv=bytes=>{let v=2166136261;for(const x of bytes)v=Math.imul(v^x,16777619)>>>0;return v;};
+ const A=[32,96,160,224],B=[112,48,176,208],guard=[8,40,72,104];
+ const colors=[A,B,A].flatMap(x=>[x,guard]);
+ const widths=[8,7,7,6,6,5,5,4];
+ const images=colors.map((color,i)=>Array.from({length:64},(_,p)=>i===2&&p%8>=widths[Math.floor(p/8)]?[0,0,0,0]:color).flat());
+ const hashes=images.map(fnv);req(widths.reduce((a,b)=>a+b,0)===48&&hashes[2]===859462853,"spatial coverage oracle");
+ req(eq(map.expectedColors,colors)&&eq(map.hashes,hashes)&&eq(map.readAttachmentSequence,colors.map((_,i)=>i%2)),"pixel oracle");
+ const expected=Object.fromEntries(baseline.nativeFields.map((k,i)=>[k,baseline.expectedNativeValues[i]]));
+ Object.assign(expected,{vertexMapStages:2,vertexMapBindingChecks:4,vertexMapInitialUnmappedChecks:2,vertexMapReadCalls:3,vertexMapWriteCalls:2,vertexMapStateChecks:5,vertexMapUnmaps:5,vertexMapPostUnmappedChecks:5,vertexMapReadBytes:72,vertexMapWriteBytes:8,vertexMapPreservedBytes:60,vertexMapCoveredPixels:48,vertexMapClearedPixels:16});
+ for(let i=0;i<6;i++){expected["read"+i+"Matches"]=256;expected["read"+i+"Hash"]=hashes[i];}
+ req(Object.keys(expected).length===83&&Object.keys(n).length===83&&map.nativeFields.length===83&&new Set(map.nativeFields).size===83&&map.expectedNativeValues.length===83,"native count");
+ for(let i=0;i<map.nativeFields.length;i++){const k=map.nativeFields[i];req(Object.hasOwn(expected,k)&&n[k]===expected[k]&&map.expectedNativeValues[i]===expected[k],"native "+k);}
+ req(eq(map.queryFields,baseline.queryFields)&&Object.keys(q).length===46,"query shape");
+ const queries=[2,1,1,1,3,1,1,1,1,1,1,1,2,1,1,1,1,1,1,1,1,1,2,1,1,2,1,1,1,1,1,1,1,1,1,3,1,1,2,1,1,3,1,1,1,1];
+ map.queryFields.forEach((k,i)=>req(q[k]===queries[i],"query "+k));
+ req(map.baselineBatch126CBlob==="7753f9abb08b3c7ae5935a6065d680d16586a4af"&&map.checks.length===84&&new Set(map.checks.map(x=>x.id)).size===84,"site shape");
+ for(const c of baseline.checks){if(c.id===64||c.id===31)continue;req(eq(map.checks.find(x=>x.id===c.id),c),"retained site "+c.id);}
+ const normalized=source.replace(/\s+/g,"");
+ for(const c of map.checks)req(normalized.includes("require_check("+c.id+","+c.expression+")"),"source gate "+c.id);
+ req(eq(map.vertexMapUpdate,{"stages":["B-shrink","A-restore"],"originalVertices":[-1,-1,3,-1,-1,3],"changedVertices":[-1,-1,1,-1,-1,3],"bufferBytes":24,"writeOffset":8,"writeLength":4,"readOffset":0,"readLength":24,"writeAccess":"GL_MAP_WRITE_BIT","readAccess":"GL_MAP_READ_BIT","noInvalidateOrUnsynchronized":true,"unmapBeforeDrawing":true,"readCalls":3,"writeCalls":2,"mappingStateChecks":5,"unmaps":5,"unmappedChecks":5,"readBytes":72,"writeBytes":8,"preservedBytes":60,"initialUnmappedChecks":2,"bindingChecks":4,"coveredRowWidths":[8,7,7,6,6,5,5,4],"coveredPixels":48,"clearedPixels":16,"clearColor":[0,0,0,0],"changedReadIndex":2,"changedHash":859462853,"pixelGateExtended":31,"noDrawHelperRebind":true,"noAdditionalUploadOrRelink":true,"sites":[76,77,78,79,80,81,82,83,84],"phase":19}),"mapped vertex update map");
+ req(a.batch147UniformNameCapacityAcceptanceRemainsFalse===true&&a.batch148AttributeNameCapacityAcceptanceRemainsFalse===true,"failed capacity cases remain false");
+ req(eq(map.programIsolation,baseline.programIsolation)&&eq(map.bulkUpload,baseline.bulkUpload)&&eq(map.uniformElementColors,baseline.uniformElementColors),"retained array oracle");
+ const order=["set_bulk_uniform(&s,otherProgram,","update_vertex_mapping(&s,program,otherProgram,otherProgram,vao,vbo,(GLuint)position,0);","verify_program_isolation(&s,otherProgram,program,","draw_case(&s,fb,targets,vao,otherProgram,","glUseProgram(program);gl_ok();","update_vertex_mapping(&s,program,otherProgram,program,vao,vbo,(GLuint)position,1);","verify_program_isolation(&s,program,otherProgram,"];let last=-1;for(const op of order){const index=normalized.indexOf(op,last+1);req(index>last,"source order "+op);last=index+op.length-1;}
+ req(normalized.split("glShaderSource(").length===2&&normalized.split("glCompileShader(").length===2&&normalized.split("glLinkProgram(").length===2&&normalized.split("update_vertex_mapping(&s,").length===3,"call counts");
+ req(normalized.includes("glMapBufferRange(GL_ARRAY_BUFFER,0,6*sizeof(GLfloat),GL_MAP_READ_BIT)")&&normalized.includes("glMapBufferRange(GL_ARRAY_BUFFER,2*sizeof(GLfloat),sizeof(GLfloat),GL_MAP_WRITE_BIT)")&&normalized.includes("glUnmapBuffer(GL_ARRAY_BUFFER)==GL_TRUE")&&normalized.includes("constGLfloatvalue=restore?3.0f:1.0f;")&&normalized.includes("read_vertex_mapping(s,restore?original:changed);")&&normalized.includes("covered=(4*x+2*y+3<32)")&&normalized.includes("field==F_READ_2_MATCHES&&!covered?clear:color"),"mapped and spatial semantics");
+ req(normalized.split("glBufferData(").length===2&&!normalized.includes("glBufferSubData("),"single original buffer allocation");
+ req(!source.slice(source.indexOf("static void draw_case("),source.indexOf("\n}",source.indexOf("static void draw_case("))).includes("glUseProgram("),"draw rebind");
+ req(eq(record.artifact,{"id":16125987299,"bytes":3826,"zipSha256":"736ba5cae41752cc7c3ed50a4f6c6e47530d05e1af1dcd51218a5e4a90b39433","metadataMatchesUploadLog":true,"independentDownloadHashVerified":false}),"artifact metadata");
+ req(eq(record.oracleSelfTest,{"oracleSelfTestPassed":true,"negativeControlsRejected":717,"queryCategoryCombinationsChecked":4096,"validControlCombinations":48,"fragmentExactWithValidControls":3,"twoDistinctProgramObjectsAndVertexBufferRequired":true,"batch126SourcePinned":true,"partialMappedVertexWriteAndFullReadbackRequired":true,"mappingStateAndUnmapBeforeDrawRequired":true,"spatialChangedDrawAndFullRestorationRequired":true,"retainedArraysAndBindingWithoutDrawRebindRequired":true,"activeInterfaceEnumerationRequired":true,"enumerationNegativePrefixesChecked":42,"enumeratedNameRequeryRequired":true,"arrayLocationCombinationsChecked":256,"validArrayLocationCombinations":2,"arrayElementIsolationRequired":true,"bulkUniformCountTwoRequired":true,"bulkReadbacksBothElementsRequired":true,"sameShaderAttachmentIdentityRequired":true,"independentSecondProgramLocationsRequired":true,"currentAndInactiveProgramBothElementReadbacksRequired":true,"noUploadOnReturnRequired":true,"abaPixelOracleRequired":true,"pixelOracleIndependentOfFragmentQueryMatch":true,"partialNotPromoted":true}),"self test exact");
+ const inv=record.inventorySelfTest;req(inv.inventoryOraclePassed===true&&inv.noBundledRetry===true&&inv.incompletePackageRejected===true&&inv.missingPackageFailureStops===true&&inv.rawSdkOutputRetained===false&&inv.initialDataLayoutOraclePassed===true&&inv.missingOrAmbiguousDataRejected===true,"inventory");
+ return {run:record.run,nativeFields:83,sites:84,mapReads:3,mapWrites:2,unmaps:5,exactBufferBytes:72,preservedBytes:60,coveredPixels:48,clearedPixels:16,changedHash:859462853,pixelBytes:1536,disabledBytes:768,draws:3,arm64Acceptance:false};
+}
+function negatives(record,map,baseline,source,verify){
+ let count=0;const mutate=(target,path,value)=>{const copy=JSON.parse(JSON.stringify(target==="record"?record:map));let o=copy;for(let i=0;i<path.length-1;i++)o=o[path[i]];o[path[path.length-1]]=value;let rejected=false;try{verify(target==="record"?copy:record,target==="map"?copy:map,baseline,source);}catch{rejected=true;}if(!rejected)throw Error("accepted mutation "+path.join("."));count++;};
+ for(const [k,v] of Object.entries(record.aggregate.application.native))mutate("record",["aggregate","application","native",k],v+1);
+ for(const [k,v] of Object.entries(record.aggregate.application.outputQueries))mutate("record",["aggregate","application","outputQueries",k],v+1);
+ for(const [k,v] of Object.entries(record.aggregate))if(typeof v==="boolean")mutate("record",["aggregate",k],!v);
+ for(let i=0;i<map.expectedNativeValues.length;i++)mutate("map",["expectedNativeValues",i],map.expectedNativeValues[i]+1);
+ for(let i=0;i<map.hashes.length;i++)mutate("map",["hashes",i],map.hashes[i]^1);
+ for(let i=0;i<map.checks.length;i++)mutate("map",["checks",i,"expression"],"0");
+ for(const key of ["vertexMapUpdate","programIsolation","bulkUpload","uniformElementColors"])for(const [k,v] of Object.entries(map[key]))mutate("map",[key,k],Array.isArray(v)?[]:typeof v==="boolean"?!v:typeof v==="number"?v+1:"wrong");
+ for(const key of ["oracleSelfTest","artifact"])for(const [k,v] of Object.entries(record[key]))mutate("record",[key,k],typeof v==="boolean"?!v:typeof v==="number"?v+1:"wrong");
+ for(const k of ["run","job","sourceRevision"])mutate("record",[k],null);
+ return count;
+}
+const record=JSON.parse(load("./evidence/47965892495.json")),map=JSON.parse(load("./evidence/batch149-diagnostic-sites.json")),baseline=JSON.parse(load("./x86_app_uniform_program_isolation/diagnostic_sites.json")),source=load("./x86_app_vertex_map_update/arm_texture_layers_probe.c");
+const result=verify(record,map,baseline,source);
+console.log(JSON.stringify({...result,negativeControlsRejected:negatives(record,map,baseline,source,verify)},null,2));

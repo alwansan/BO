@@ -74,3 +74,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch147_archive.mjs
       - name: Verify Batch 148 attribute name capacity failure archive only
         run: node qa/black-android-emulator/verify_batch148_archive.mjs
+      - name: Verify Batch 149 mapped vertex update archive only
+        run: node qa/black-android-emulator/verify_batch149_archive.mjs
