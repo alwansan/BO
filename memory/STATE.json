@@ -1,4 +1,24 @@
 {
+  "workChatRestartIndividualMotionJvmJni": {
+    "date": "2026-12-08",
+    "base": "7de02f813304e7c43d735a49cb6597d69cd0243c",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48134211614,
+      "storyJob": 147718191912,
+      "udp": 48134211582,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SAME_RECEIPT_JVM_JNI_PASS primed=6 sameReceipt=6 held=6 midpoint=6 endpoint=6 sampled=70 absolute=70 objectiveRows=810 npcRows=90 stable=30",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only fresh NPC19 after prior budget boundary, before any expired-pair poll. Human ticks25 onward encode one shared valid frame per tick with one changed ID in order. Independent guest views use current body reconciliation; verify precise changed bit for remote perspective, no change when moving ID is self, no reassignment, exact current values, stable objectives, local object/part state and sparse NPCs. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_INDIVIDUAL_MOTION_JVM_JNI_PASS baseline=6 selfOnly=6 remoteOnly=14 quiet=6 bodyRows=78 objectiveRows=864 npcRows=96 stable=32 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached pose and local callbacks only; no actual engine, live TLS, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSameReceiptJvmJni": {
     "date": "2026-12-08",
     "base": "c1a13c3b4f940e4f7c10fb3e2e63a4f4f8a6796d",

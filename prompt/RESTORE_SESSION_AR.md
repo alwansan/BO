@@ -1,3 +1,13 @@
+## Chat Work — استقلال تغير كل لاعب عبر المناظير، 2026-12-08
+
+على `7de02f813304e7c43d735a49cb6597d69cd0243c`: Story48134211614/job147718191912 وUDP48134211582 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SAME_RECEIPT_JVM_JNI_PASS primed=6 sameReceipt=6 held=6 midpoint=6 endpoint=6 sampled=70 absolute=70 objectiveRows=810 npcRows=90 stable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة تكامل مستقلة: تحديث NPC19 صالح قبل poll للزوج المنتهي؛ ثم إطار بشر كامل مشترك واحد لكل tick عبر Java/JNI، يتغير عضو واحد فقط بالتتابع. نفس gate وعرض المشهد، مستهلك reconciliation جديد مع خط أساس مستقل لكل منظور. تغير ID البعيد فقط، ولا movedMask عند تغير الذات، بلا إعادة تعيين أو حذف/إضافة؛ poll هادئ. الأهداف seq4 والعناصر والأجزاء والهويات ثابتة. اختبار اصطناعي فقط، لا تعديل إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_INDIVIDUAL_MOTION_JVM_JNI_PASS baseline=6 selfOnly=6 remoteOnly=14 quiet=6 bodyRows=78 objectiveRows=864 npcRows=96 stable=32. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — وصول لقطتين في مللي ثانية واحدة، 2026-12-08
 
 على `c1a13c3b4f940e4f7c10fb3e2e63a4f4f8a6796d`: Story48132336962/job147711546100 وUDP48132336832 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_TURN_IN_PLACE_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 sampled=42 absolute=42 positive=9 negative=5 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
