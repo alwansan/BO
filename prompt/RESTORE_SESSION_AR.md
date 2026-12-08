@@ -1,3 +1,15 @@
+## Chat Work — جيل النشر وقفل التطبيق المحلي المعزول عبر JVM/JNI، 2026-12-08
+
+على `6f2d57c1755acfa2db372c080b395ca3ba2889cc` آخر خمسة CI 3/5: Story48034423400/job147367418546 وUDP48034423404 وAndroid48034423440 نجحت. ثبت ORIGINAL_COMMITTED_OBJECT_NATIVE_FRAME_JVM_JNI_PASS base=15 part=6 transfers=42 retiredPending=6. TLS48034423381/job147367420158 فشل عند RoomWorldSnapshotTlsTest.guestReceiveBeforeLifecycle:202 (القائمة المتعارضة المعروفة)، بعد نجاح علامات Object TLS. Preflight48034423377/job147367418367 فشل OBJECTIVE_TLS_CHECK_FAIL؛ لا artifact مرفوع للتفاصيل؛ السبب التفصيلي غير مثبت. لا إعادة يدوية أو تغيير الحراس.
+
+فجوة مستقلة: fixture الضيف يستعمل OriginalUnitPublicationActivity(true) الفعلي حول استبدال البايتات والنشر الطبيعي في نفس العنوان. العينة لا تتاح أثناء Mutation، وبعد النشر تُحل بجيل جديد. التطبيق المباشر فقط يمر بقفل TryWithGeneration الحالي على البايتات الاصطناعية خلال الكتابة/readback؛ سلطة التحقق خارجه. التقارب المحلي يعتمد الإيصال السابق دون كتابة ثانية. Java تقارن أجيال 2/3 ثم 4/5 وعدد النشر والكتابات المقفلة في كل poll. لا تعديل إنتاج جديد أو حراس أو workflow أو محرك أو مختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_PART_PUBLICATION_LEASE_JVM_JNI_PASS publications=12 leasedWrites=6 converged=6 waiting=12. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — توحيد تمثيل إطار الحدث بين RoomSession واختبار JVM/JNI، 2026-12-08
 
 على `fa2beecca40169449d74617c562b25f3701b2e95` CI 2/2: Story48032815405/job147361894089 وUDP48032815481. ثبت ORIGINAL_COMMITTED_HOST_PART_IDENTITY_JVM_JNI_PASS firstSlot=3 secondSlot=3 intactNeighbors=6 deliveredPartRows=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

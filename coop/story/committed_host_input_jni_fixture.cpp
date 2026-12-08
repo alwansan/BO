@@ -83,13 +83,15 @@ struct SparsePartIO {
     OriginalGuestLocalPartReceipts receipts;
     OriginalHostPropSourceScope source{};
     SparsePropMemory memory;
+    OriginalUnitPublicationActivity publication{true};
     uint32_t unit=0,objects=0;
-    uint64_t generation=0,scene=0,now=0;
-    unsigned writes=0,observations=0,confirmations=0;
+    uint64_t scene=0,now=0;
+    unsigned writes=0,observations=0,confirmations=0,publications=0,leasedWrites=0;
     bool available=false;
     void Begin(const OriginalGuestLaunchMatchKey& key,uint64_t nativeScene,
                bool next,uint32_t self){
-        scope=key;scene=nativeScene;writes=observations=confirmations=0;available=false;
+        scope=key;scene=nativeScene;
+        writes=observations=confirmations=publications=leasedWrites=0;available=false;
         const uint32_t world=(next?0x180000u:0x100000u)+self*0x10000u;
         source={key.originalEpisode,world,key.level,key.stage,{}};
         authored={0,uint8_t(next?2:1),next?9u:7u,20,14};
@@ -98,7 +100,10 @@ struct SparsePartIO {
         neighbor={authored.level,authored.stage,authored.unitIndex,20,first?17u:3u};
         unit=world+(next?0x49D0u:0x5250u);objects=world+0x8000u;
         const uint32_t header=world+0x9000u,table=header+0x100u;
-        generation=uint64_t((next?200:100)+self);
+        const auto previousGeneration=publication.Generation();
+        {
+        const OriginalUnitPublicationActivity::Mutation replacing(publication);
+        assert(!publication.Generation());
         memory.bytes.assign(0x300000u,0);
         auto set=[&](uint32_t addr,uint32_t value){memory.Write32(addr,value);};
         set(unit_observation::kWorldRoot,world);
@@ -126,9 +131,12 @@ struct SparsePartIO {
             set(object+0x1A0u,parts);set(object+0x1F4u,count<<8);
             set(parts+uint32_t(index)*0xCu,hp);
             set(parts+uint32_t(index)*0xCu+4u,definition);
-            if(target)sample={{unit,object,row,generation},parts+uint32_t(index)*0xCu,
+            if(target)sample={{unit,object,row,0},parts+uint32_t(index)*0xCu,
                 definition,hp,index,uint8_t(count)};
         }
+        }
+        sample.prop.generation=publication.Generation();
+        assert(previousGeneration&&sample.prop.generation==previousGeneration+1u);
     }
     uint64_t OriginalScene()const noexcept{return scene;}
     bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
@@ -141,15 +149,26 @@ struct SparsePartIO {
     bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
                             OriginalUnitPropPartSample& out)const noexcept{
         const auto liveGeneration=[&](uint32_t world,uint32_t candidate)noexcept{
-            return world==source.world&&candidate==unit?generation:0u;
+            return world==source.world&&candidate==unit?publication.Generation():0u;
         };
         return SampleOriginalUnitPropPart(memory,liveGeneration,source.world,key,index,out);
     }
     bool Publish()noexcept{
         if(available)return false;
-        memory.Write32(unit+0x38u,1);available=true;
+        const auto previous=sample;
+        {
+            const OriginalUnitPublicationActivity::Mutation linking(publication);
+            assert(!publication.Generation());
+            memory.Write32(unit+0x38u,1);
+            OriginalUnitPropPartSample blocked{};
+            assert(!SampleOriginalPart(authored,previous.partIndex,blocked));
+        }
         OriginalUnitPropPartSample resolved{};
-        return SampleOriginalPart(authored,sample.partIndex,resolved)&&resolved==sample;
+        if(!SampleOriginalPart(authored,previous.partIndex,resolved)||
+           resolved.prop.generation!=previous.prop.generation+1u)return false;
+        auto expected=previous;expected.prop.generation=resolved.prop.generation;
+        if(resolved!=expected)return false;
+        sample=resolved;available=true;++publications;return true;
     }
     // Only fixture bytes are modified. Re-resolve and read back the actual
     // sampled endpoint rather than manufacturing the return value.
@@ -176,15 +195,20 @@ struct SparsePartIO {
     }
     bool DepleteOriginalPart(const OriginalUnitPropKey& key,
                             const OriginalUnitPropPartSample& before){
-        const auto current=[&]()noexcept{return available&&scene&&key==authored&&
-            generation==before.prop.generation;};
-        const auto read=[&](OriginalUnitPropPartSample& out)noexcept{
-            return SampleOriginalPart(key,before.partIndex,out);};
-        if(!RunOriginalPartDepletionWithLocalScope(before,current,read,
-            [&](const OriginalUnitPropPartSample& live){
-                assert(live==sample&&writes==0);++writes;WriteEndpoint(live);
-            }))return false;
-        return read(sample)&&IsOriginalPartDepletion(before,sample);
+        // Same existing serialized publication lease covers only fixture
+        // sample/write/readback; authority remains outside the lease.
+        if(!publication.TryWithGeneration(before.prop.generation,[&]{
+            const auto current=[&]()noexcept{return available&&scene&&key==authored&&
+                publication.Generation()==before.prop.generation;};
+            const auto read=[&](OriginalUnitPropPartSample& out)noexcept{
+                return SampleOriginalPart(key,before.partIndex,out);};
+            if(!RunOriginalPartDepletionWithLocalScope(before,current,read,
+                [&](const OriginalUnitPropPartSample& live){
+                    assert(live==sample&&writes==0);++writes;WriteEndpoint(live);
+                }))return false;
+            return read(sample)&&IsOriginalPartDepletion(before,sample);
+        }))return false;
+        ++leasedWrites;return true;
     }
 };
 // Each guest has an independent fixture receive lifetime and clock.
@@ -1275,8 +1299,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
     OriginalAuthorizedPartAdapter adapter(partIO,authority);
     // Do not poll the last old-stage event: PREPARE must retire it.
     const bool inspect=coherent&&!(stage==1&&tick==11);
-    std::array<jint,14+3*14> result{};
-    std::size_t used=14;
+    std::array<jint,17+3*14> result{};
+    std::size_t used=17;
     unsigned read=0,waiting=0,applied=0,converged=0;
     if(inspect)while(stream.objects.Pending()){
         assert(read<3);
@@ -1334,6 +1358,9 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
         result[11]=jint(1u+(target.prop.object-partIO.objects)/0x200u);
         result[12]=jint(neighbor.healthBits);result[13]=jint(neighbor.definition);
     }
+    result[14]=jint(partIO.publication.Generation());
+    result[15]=jint(partIO.publications);result[16]=jint(partIO.leasedWrites);
+    assert(partIO.sample.prop.generation==partIO.publication.Generation());
     stream.objectPollStage=uint32_t(stage);stream.objectPollTick=uint32_t(tick);
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;
