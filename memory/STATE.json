@@ -1,4 +1,28 @@
 {
+  "workChatSparseObjectiveSceneJvmJni": {
+    "date": "2026-12-08",
+    "base": "b5adba5d6f7ee1b29a305d2a13103bf66a6974d5",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47996826681,
+      "storyJob": 147242128702,
+      "udp": 47996826667,
+      "marker": "ORIGINAL_COMMITTED_SPARSE_NPC_BATTLE_JVM_JNI_PASS transfers=18 perspectives=54 npcRows=348",
+      "disposition": "Existing log verified; no manual rerun."
+    },
+    "change": "Independent synthetic objective stream through actual Java RoomObjectiveChunks encode and persistent per-guest assembly. 27 records, two parts; while sequence 2/3 pending retain prior complete sequence. Only completed records and exact 36-byte ticket cross JNI. Compare with independent fixture scope and IDs. Existing GuestCommittedPresentation combines same current accepted human/NPC pair and objective snapshot with body values; Java checks every detached descriptor, counter, state. No production or guard changes, no live authentication, engine or objective application.",
+    "test": "ORIGINAL_COMMITTED_SPARSE_OBJECTIVE_SCENE_JVM_JNI_PASS transfers=18 perspectives=54 objectiveRows=1458 pendingViews=12 expected. Previous comparisons retained. No local run; CI pending.",
+    "blocker": "Original actor ownership, actual objective reads/application, renderer, shared engine combat/story and live transport not demonstrated.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatSparseNpcBattleJvmJni": {
     "date": "2026-12-08",
     "base": "639fb5d828a9c1c72c23ec4158bf452f6707a75c",

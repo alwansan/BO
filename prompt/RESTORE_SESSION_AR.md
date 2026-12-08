@@ -1,3 +1,15 @@
+## Chat Work — أهداف مستقلة مع قيم المشهد الموحّد عبر JVM/JNI، 2026-12-08
+
+على `b5adba5d6f7ee1b29a305d2a13103bf66a6974d5` CI 2/2: UDP47996826667 وstory47996826681/job147242128702. ثبت ORIGINAL_COMMITTED_SPARSE_NPC_BATTLE_JVM_JNI_PASS transfers=18 perspectives=54 npcRows=348 مع العلامات السابقة. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: 27 سجل هدف اصطناعي مستقل عن المدخلات وNPC؛ RoomObjectiveChunks.encode/Assembler الفعلي لكل ضيف، جزآن، seq1 مكتمل عند tick1، seq2 pending عند tick5 ثم complete عند tick6، seq3 pending عند tick9 ثم complete عند tick10. اختيار آخر مكتمل عبر Java، نقل records وticket الكامل عبر JNI عند الاكتمال، مقارنة النطاق والـIDs بجدول fixture مستقل. GuestCommittedPresentation غير المعدل يقرأ نفس زوج المصدر البشري/NPC مع الأهداف وقيم الجسم، وJava يقارن كل قيمة. الأرقام serial اختيار fixture فقط لا حارس إنتاج جديد. لا تغيير الحراس أو workflow أو المنتج أو المختبر أو TLS؛ لا محرك أو قتال أو تقدم مهمة حقيقي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SPARSE_OBJECTIVE_SCENE_JVM_JNI_PASS transfers=18 perspectives=54 objectiveRows=1458 pendingViews=12. لم يُشغّل محلياً؛ CI ينتظر.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — مسار NPC مستقل عبر Java/JNI مع قيم المعركة، 2026-12-08
 
 على `639fb5d828a9c1c72c23ec4158bf452f6707a75c` CI 2/2: story47995590186/job147238028381 وUDP47995590161. ثبت ORIGINAL_COMMITTED_INTERMITTENT_GUEST_WORLD_JVM_JNI_PASS samples=18 idlePolls=6 recoveries=3 otherGuestViews=15. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

@@ -8,6 +8,7 @@
 #include "guest_committed_puppet_values.hpp"
 #include "committed_body_display_consumer.hpp"
 #include "guest_team_battle_view.hpp"
+#include "guest_committed_presentation.hpp"
 #include <jni.h>
 #include <array>
 #include <cassert>
@@ -46,6 +47,9 @@ std::array<SparseStream,5> sparse{};
 // Each guest has an independent fixture receive lifetime and clock.
 struct SparseGuestView {
     bo_story::GuestMissionBarrier mission;
+    bo_story::GuestCommittedPresentation presentation;
+    OriginalObjectiveStorySnapshot objective{};
+    uint64_t objectiveSerial=0;
     OriginalGuestHostWorldInbox players;
     OriginalGuestHostNpcInbox npcs;
     OriginalGuestCanonicalSourceBarrier barrier;
@@ -150,7 +154,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     JNIEnv* env,jclass,jint count,jint self,jint tick,jintArray envelope,
-    jintArray npcFrame,jlong queryStarted){
+    jintArray npcFrame,jbyteArray objectiveFrame,jlong objectiveSerial,jlong queryStarted){
     if(!env||!envelope||count<2||count>4||self<2||self>count||
        tick<1||tick>11||queryStarted<=0)return nullptr;
     const jsize n=env->GetArrayLength(envelope);
@@ -234,13 +238,71 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     const auto others=uint8_t(mask&~(1u<<(self-1)));
     assert(display.current.visibleMask==(coherent?others:0)&&!display.retiredMask&&
         display.addedMask==(tick==3?others:0));
+    // Independently selected full session and descriptor layout. Do not
+    // derive these premises from the Java assembly or the human/NPC data.
+    OriginalObjectiveStoryScope objectiveScope{};
+    const std::array<uint32_t,4> sessionWords{uint32_t(301+count),72,83,94};
+    for(std::size_t i=0;i<sessionWords.size();++i)
+        for(unsigned b=0;b<4;++b)
+            objectiveScope.session[4*i+b]=uint8_t(sessionWords[i]>>(24u-8u*b));
+    objectiveScope.token=int64_t(ticket.nonce);objectiveScope.rosterRevision=43;
+    objectiveScope.mission=0;objectiveScope.stage=1;
+    objectiveScope.sceneEpoch=int32_t(epoch);objectiveScope.participants=mask;
+    std::array<OriginalObjectiveDescriptorId,27> objectiveIds{};
+    for(std::size_t i=0;i<objectiveIds.size();++i)
+        objectiveIds[i]={uint8_t(128+i),7,2,5,3,9,1,4};
+    const bool objectiveRefresh=tick==1||tick==6||tick==10;
+    const uint64_t selectedSerial=tick<6?1u:tick<10?2u:3u;
+    if(bool(objectiveFrame)!=objectiveRefresh||
+       objectiveSerial!=(objectiveRefresh?jlong(selectedSerial):0))return nullptr;
+    if(objectiveRefresh){
+        // Java completed snapshot supplies its full ticket and records.
+        // The known fixture ticket below is the independent comparison,
+        // not an attestation of a real authenticated network session.
+        constexpr std::size_t header=36,recordBytes=27*16;
+        std::array<jbyte,header+recordBytes> bytes{};
+        if(env->GetArrayLength(objectiveFrame)!=jsize(bytes.size())||
+           env->ExceptionCheck())return nullptr;
+        env->GetByteArrayRegion(objectiveFrame,0,jsize(bytes.size()),bytes.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<uint8_t,header> expectedHeader{};
+        std::size_t pos=0;
+        for(auto value:objectiveScope.session)expectedHeader[pos++]=value;
+        const auto bigEndian=[&](uint64_t value,unsigned width){
+            for(unsigned i=width;i>0;--i)
+                expectedHeader[pos++]=uint8_t(value>>(8u*(i-1)));
+        };
+        bigEndian(uint64_t(objectiveScope.token),8);
+        bigEndian(uint64_t(objectiveScope.rosterRevision),4);
+        bigEndian(uint64_t(objectiveScope.mission),1);
+        bigEndian(uint64_t(objectiveScope.stage),2);
+        bigEndian(uint64_t(objectiveScope.sceneEpoch),4);
+        bigEndian(uint64_t(objectiveScope.participants),1);
+        assert(pos==header);
+        for(std::size_t i=0;i<header;++i)
+            if(uint8_t(bytes[i])!=expectedHeader[i])return nullptr;
+        OriginalObjectiveStorySnapshot snapshot{};
+        snapshot.scope=objectiveScope;snapshot.records.resize(recordBytes);
+        for(std::size_t i=0;i<recordBytes;++i)snapshot.records[i]=uint8_t(bytes[header+i]);
+        PreparedOriginalObjectiveStory checked{};
+        if(!PrepareOriginalObjectiveStorySnapshot(snapshot,objectiveScope,objectiveIds,checked)||
+           selectedSerial!=stream.objectiveSerial+1u)return nullptr;
+        stream.objective=std::move(snapshot);stream.objectiveSerial=selectedSerial;
+    }
+    assert(stream.objectiveSerial==selectedSerial);
+    bo_story::GuestCommittedPresentationState unified{};
+    assert(stream.presentation.Poll(stream.mission,ticket,&stream.objective,objectiveScope,
+        objectiveIds,expected,scene,stream.barrier,inbox,stream.npcs,stream.gate,
+        stream.pool,stream.generations,true,true,[checkedAt]()noexcept{return checkedAt;},unified));
+    assert(unified.scene.visible==coherent&&bool(unified.bodies)==coherent);
+    if(!coherent)assert(unified.scene.objectives.empty()&&!unified.scene.allyMask&&!unified.scene.npcMask);
     // Same accepted human/NPC pair feeds the existing detached battle
     // builder. It has no engine application or draw authority.
     bo_story::GuestTeamBattleView battle{};
     const bool battleReady=bo_story::PrepareGuestTeamBattleView(expected,scene,
         stream.barrier,inbox,stream.npcs,[checkedAt]()noexcept{return checkedAt;},battle);
     assert(battleReady==coherent);
-    std::array<jint,244> result{};
+    std::array<jint,520> result{};
     result[0]=jint(epoch);result[1]=tick;result[2]=self;result[3]=count-1;
     std::size_t used=4;
     for(uint8_t id=1;id<=4;++id){
@@ -287,6 +349,30 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
             for(jint value:fields)result[used++]=value;
         }
     }
+    result[used++]=coherent?jint(stream.objectiveSerial):0;
+    result[used++]=jint(unified.scene.objectives.size());
+    if(coherent){
+        const auto& model=unified.scene;
+        assert(model.scope==objectiveScope&&model.humanTick==battle.humanTick&&
+            model.npcTick==battle.npcTick&&model.allyMask==others&&
+            model.objectives.size()==objectiveIds.size()&&
+            unified.bodies->sourceTick==bodies->sourceTick&&
+            unified.bodies->receiptMs==bodies->receiptMs&&unified.bodies->count==bodies->count);
+        uint32_t npcMask=0;
+        for(uint8_t i=0;i<battle.npcCount;++i){
+            const auto& npc=battle.npcs[i];
+            npcMask|=uint32_t(1)<<npc.slot;
+            assert(model.npcs[npc.slot]==npc);
+        }
+        assert(model.npcMask==npcMask);
+        for(uint8_t i=0;i<battle.allyCount;++i)
+            assert(model.allies[battle.allies[i].id]==battle.allies[i]);
+        for(const auto& row:model.objectives){
+            for(uint8_t value:row.descriptorId)result[used++]=value;
+            result[used++]=jint(row.counter);result[used++]=jint(row.state);
+        }
+    }
+    assert(used<=result.size());
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
