@@ -1,3 +1,15 @@
+## Chat Work — توحيد تمثيل إطار الحدث بين RoomSession واختبار JVM/JNI، 2026-12-08
+
+على `fa2beecca40169449d74617c562b25f3701b2e95` CI 2/2: Story48032815405/job147361894089 وUDP48032815481. ثبت ORIGINAL_COMMITTED_HOST_PART_IDENTITY_JVM_JNI_PASS firstSlot=3 secondSlot=3 intactNeighbors=6 deliveredPartRows=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: نقل تحويل إطار JNI الموجود في RoomSession حرفياً إلى RoomObjectEventWire.nativeFrame الدالة المحلية النقية؛ RoomSession يستدعيها في نفس المكان بعد نفس شروط المصدر والتذكرة والقائمة والطابور وdelivery watermark. اختبار JVM/JNI يستخدم الدالة الإنتاجية المشتركة بدل نسخة التحويل اليدوية، ويقارن كل الإطارات الـ21 بقيم مؤلفة مستقلة بما فيها الأحداث المعلقة المتقاعدة. لا تغيير لشروط القبول أو الحراس أو الحالات أو الترتيب أو النقل أو المحرك أو workflow أو المختبر. تعديل إنتاجي ضيق للتحويل فقط؛ لا تشغيل RoomSession/TLS حي ضمن هذا fixture.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_OBJECT_NATIVE_FRAME_JVM_JNI_PASS base=15 part=6 transfers=42 retiredPending=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — الهوية العكسية لمصدر الجزء لدى المضيف عبر JVM/JNI، 2026-12-08
 
 على `b93dd5aead9d567bff9e2dd6e12bb9b61facb487` CI 2/2: Story48031252512/job147356537379 وUDP48031252369. ثبت ORIGINAL_COMMITTED_PART_RESOLUTION_JVM_JNI_PASS firstSlot=6 secondSlot=6 intactNeighbors=12 waiting=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

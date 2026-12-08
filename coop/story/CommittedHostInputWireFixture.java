@@ -283,18 +283,28 @@ public final class CommittedHostInputWireFixture {
         check(event.matches(ticket)&&event.sequence==seq&&event.tick==tick&&
             event.objectKey==key&&event.kind==kind&&event.state==state&&
             (event.part!=null)==part,"Exact valid object event codec");
-        final int[] words={event.sceneEpoch,(int)event.rosterRevision,
-            (int)(event.token>>>32),(int)event.token,event.sequence,event.tick,
-            (int)(event.objectKey>>>32),(int)event.objectKey,event.kind,event.state};
-        if(!part)return words;
-        check(event.part.index==(ticket.stage==2?0:1)&&
-            event.part.count==(ticket.stage==2?3:2)&&event.part.definition==(ticket.stage==2?8:3)&&
-            event.part.healthBits==(ticket.stage==2?0x40000000:0x3f800000),
-            "Exact valid part payload");
-        final int[] extended=java.util.Arrays.copyOf(words,14);
-        extended[10]=event.part.index;extended[11]=event.part.count;
-        extended[12]=event.part.definition;extended[13]=event.part.healthBits;
-        return extended;
+        // The ordinary RoomSession guest bridge uses this same pure
+        // representation after its existing scope and dequeue checks.
+        // Compare against authored test values, not decoded event fields.
+        final int[] words=RoomObjectEventWire.nativeFrame(event);
+        final int[] base={ticket.sceneEpoch,43,0,(int)ticket.token,seq,tick,
+            part?(ticket.stage==1?7:9):10+ticket.stage,
+            part?(20<<16)|14:Integer.MIN_VALUE+seq,
+            part?4:seq==3?3:2,part?1:seq==3?3:2};
+        final int[] expected=part?java.util.Arrays.copyOf(base,14):base;
+        if(part){
+            check(event.part.index==(ticket.stage==2?0:1)&&
+                event.part.count==(ticket.stage==2?3:2)&&event.part.definition==(ticket.stage==2?8:3)&&
+                event.part.healthBits==(ticket.stage==2?0x40000000:0x3f800000),
+                "Exact valid part payload");
+            expected[10]=ticket.stage==2?0:1;
+            expected[11]=ticket.stage==2?3:2;
+            expected[12]=ticket.stage==2?8:3;
+            expected[13]=ticket.stage==2?0x40000000:0x3f800000;
+        }
+        check(java.util.Arrays.equals(words,expected),"Exact ordinary guest JNI event representation");
+        ++metrics[part?17:16];
+        return words;
     }
     private static void inspectObjectValues(int count,int self,RoomStoryWire.Ticket ticket,
         int tick,int[] offered,long at,int[] metrics){
@@ -475,7 +485,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[16];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[18];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -953,7 +963,7 @@ public final class CommittedHostInputWireFixture {
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
             sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics);
         }
-        check(java.util.Arrays.equals(objectMetrics,new int[]{42,24,36,6,12,6,12,6,6,6,6,6,12,3,3,6}),
+        check(java.util.Arrays.equals(objectMetrics,new int[]{42,24,36,6,12,6,12,6,6,6,6,6,12,3,3,6,15,6}),
             "Complete detached ordered object stage lifetime");
         System.out.println("ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers="+
             objectMetrics[0]+" preCoherencePolls="+objectMetrics[1]+" orderedReads="+
@@ -974,6 +984,9 @@ public final class CommittedHostInputWireFixture {
         System.out.println("ORIGINAL_COMMITTED_HOST_PART_IDENTITY_JVM_JNI_PASS firstSlot="+
             objectMetrics[13]+" secondSlot="+objectMetrics[14]+" intactNeighbors="+objectMetrics[15]+
             " deliveredPartRows="+objectMetrics[4]+" reverse identity and sampled endpoints; synthetic only");
+        System.out.println("ORIGINAL_COMMITTED_OBJECT_NATIVE_FRAME_JVM_JNI_PASS base="+
+            objectMetrics[16]+" part="+objectMetrics[17]+" transfers="+objectMetrics[0]+
+            " retiredPending="+objectMetrics[3]+" shared RoomSession frame representation; isolated only");
         check(java.util.Arrays.equals(successorNpcMetrics,new int[]{6,9,12,18,6,6}),
             "Complete new stage NPC source lifetime");
         System.out.println("ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures="+

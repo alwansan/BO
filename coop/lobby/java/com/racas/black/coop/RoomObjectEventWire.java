@@ -59,6 +59,21 @@ public final class RoomObjectEventWire {
   return new Event(t.session(),t.token,t.rosterRevision,t.sceneEpoch,seq,tick,
       key,PART_DEPLETED,1,new PartDepletion(index,count,definition,healthBits));
  }
+ /** Local JNI representation of an already admitted immutable event.
+  * This performs no admission, dequeue, authority or engine operation.
+  * Callers must retain their existing source/ticket checks. */
+ static int[] nativeFrame(Event event){
+  int[] frame={event.sceneEpoch,(int)event.rosterRevision,
+      (int)(event.token>>>32),(int)event.token,event.sequence,event.tick,
+      (int)(event.objectKey>>>32),(int)event.objectKey,event.kind,event.state};
+  if(event.part==null)return frame;
+  int[] withPart=java.util.Arrays.copyOf(frame,14);
+  withPart[10]=event.part.index;
+  withPart[11]=event.part.count;
+  withPart[12]=event.part.definition;
+  withPart[13]=event.part.healthBits;
+  return withPart;
+ }
  public static byte[] encode(Event event)throws IOException{
   if(event==null)throw new IOException("No object event");
   int size=event.part==null?SIZE:PART_SIZE;

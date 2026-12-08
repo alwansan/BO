@@ -1,4 +1,28 @@
 {
+  "workChatObjectNativeFrameJvmJni": {
+    "date": "2026-12-08",
+    "base": "fa2beecca40169449d74617c562b25f3701b2e95",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48032815405,
+      "storyJob": 147361894089,
+      "udp": 48032815481,
+      "marker": "ORIGINAL_COMMITTED_HOST_PART_IDENTITY_JVM_JNI_PASS firstSlot=3 secondSlot=3 intactNeighbors=6 deliveredPartRows=12",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Extract the existing RoomSession guest JNI frame representation verbatim into package-local pure RoomObjectEventWire.nativeFrame; ordinary RoomSession calls it at exactly the former packing location after unchanged ticket, source, roster, FIFO and delivery-watermark checks. Sparse JVM/JNI fixture now uses this same production representation rather than a hand-built copy, with an independent literal oracle for all 21 emitted frames including pending old-stage values. No validation, status, ordering, transport, engine, workflow or lab changes. This narrow production refactor is selected to connect verified native producer/consumer fixtures with actual shared Java marshalling, not evidence of exercising a live RoomSession or TLS in this fixture.",
+    "test": "ORIGINAL_COMMITTED_OBJECT_NATIVE_FRAME_JVM_JNI_PASS base=15 part=6 transfers=42 retiredPending=6 expected. No local run; automatic CI required.",
+    "blocker": "Actual original actor ownership, original engine source/application, renderer, live transport integration of this chain and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatHostPartIdentityJvmJni": {
     "date": "2026-12-08",
     "base": "b93dd5aead9d567bff9e2dd6e12bb9b61facb487",

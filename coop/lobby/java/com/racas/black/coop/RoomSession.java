@@ -1450,17 +1450,7 @@ public final class RoomSession implements AutoCloseable {
             deliveredObjectTicket=ticket;
             deliveredObjectEpisode=lastSourceStage.originalEpisode;
             deliveredObjectSequence=evt.sequence;
-            int[] frame={evt.sceneEpoch,(int)evt.rosterRevision,
-                (int)(evt.token>>>32),(int)evt.token,
-                evt.sequence,evt.tick,(int)(evt.objectKey>>>32),
-                (int)evt.objectKey,evt.kind,evt.state};
-            if(evt.part==null)return frame;
-            int[] withPart=java.util.Arrays.copyOf(frame,14);
-            withPart[10]=evt.part.index;
-            withPart[11]=evt.part.count;
-            withPart[12]=evt.part.definition;
-            withPart[13]=evt.part.healthBits;
-            return withPart;
+            return RoomObjectEventWire.nativeFrame(evt);
         }
     }
     /** Authority recheck for a frame already delivered to the native FIFO.
