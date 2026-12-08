@@ -252,3 +252,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_pidfd_waitid_archive.mjs
       - name: Verify host sendfile offsets archive only
         run: node qa/black-android-emulator/verify_host_sendfile_offsets_archive.mjs
+      - name: Verify host memfd resize archive only
+        run: node qa/black-android-emulator/verify_host_memfd_resize_archive.mjs

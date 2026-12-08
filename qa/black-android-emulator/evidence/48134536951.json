@@ -1,0 +1,149 @@
+{
+  "run": 48134536951,
+  "job": 147719351980,
+  "sourceRevision": "a58d909b1daf0b29bef78113534ddae8d00b7793",
+  "workflowConclusion": "success",
+  "regressionRun": 48134536763,
+  "regressionJob": 147719351340,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48132667123,
+    "archiveOnly": true,
+    "negativeControlsRejected": 96,
+    "streamComparedBytes": 103,
+    "sourceComparedBytes": 256,
+    "hostSendfileOffsetsVerified": true,
+    "androidSendfileExecuted": false
+  },
+  "selfTest": {
+    "expectedComparedBytes": 1275,
+    "expectedEofChecks": 2,
+    "expectedImageSha256": [
+      "b4c6bfd3d566c6fe9982e5bdafcc4cbe2763ef331aab50bf452e91c9455bf09c",
+      "4b1f8e6ca9417a9ff8fe5fd177ee9fc96c962917cc907a12e9567f81962782ae",
+      "d9afaacb8d25d912b00361e35f3539e5cc0b6286650405bc4172f856498b0c22",
+      "d5491ebff55c15d8c07ca20c9da2442c9f2a949119ff445d955f72b7d1c69c17",
+      "d736a7b7dbfd6d27b19dddc30717df8c4d98eb4f7abba5dec639e0c43b1c1878",
+      "015275e61fa0d0751c1d9f45541c7804c895404455470710ade3786f282f2da0"
+    ],
+    "expectedOffsets": [
+      143,
+      143,
+      143,
+      143,
+      143,
+      143,
+      166
+    ],
+    "expectedReadCounts": [
+      160,
+      320,
+      73,
+      320,
+      379,
+      23
+    ],
+    "expectedSizes": [
+      160,
+      320,
+      73,
+      320,
+      379
+    ],
+    "fixtureAssertions": 9,
+    "hostMemfdResizeExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidFileResizeExecuted": false,
+    "cleanupError": false,
+    "comparedBytes": 1275,
+    "concurrentWritersTested": false,
+    "discardedTailNotRestoredVerified": true,
+    "diskPersistenceVerified": false,
+    "duplicateIdentityVerified": true,
+    "emulatorExecuted": false,
+    "eofChecks": 2,
+    "evidenceKind": "host_linux_owned_memfd_resize_zero_fill",
+    "expectedImageSha256": [
+      "b4c6bfd3d566c6fe9982e5bdafcc4cbe2763ef331aab50bf452e91c9455bf09c",
+      "4b1f8e6ca9417a9ff8fe5fd177ee9fc96c962917cc907a12e9567f81962782ae",
+      "d9afaacb8d25d912b00361e35f3539e5cc0b6286650405bc4172f856498b0c22",
+      "d5491ebff55c15d8c07ca20c9da2442c9f2a949119ff445d955f72b7d1c69c17",
+      "d736a7b7dbfd6d27b19dddc30717df8c4d98eb4f7abba5dec639e0c43b1c1878",
+      "015275e61fa0d0751c1d9f45541c7804c895404455470710ade3786f282f2da0"
+    ],
+    "externalNetworkUsed": false,
+    "gapZeroFilledAndPatchVerified": true,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostMemfdResizeVerified": true,
+    "initialGrowthZeroFillVerified": true,
+    "mappedResizeTested": false,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedImageSha256": [
+      "b4c6bfd3d566c6fe9982e5bdafcc4cbe2763ef331aab50bf452e91c9455bf09c",
+      "4b1f8e6ca9417a9ff8fe5fd177ee9fc96c962917cc907a12e9567f81962782ae",
+      "d9afaacb8d25d912b00361e35f3539e5cc0b6286650405bc4172f856498b0c22",
+      "d5491ebff55c15d8c07ca20c9da2442c9f2a949119ff445d955f72b7d1c69c17",
+      "d736a7b7dbfd6d27b19dddc30717df8c4d98eb4f7abba5dec639e0c43b1c1878",
+      "015275e61fa0d0751c1d9f45541c7804c895404455470710ade3786f282f2da0"
+    ],
+    "observedOffsets": [
+      143,
+      143,
+      143,
+      143,
+      143,
+      143,
+      166
+    ],
+    "observedReadCounts": [
+      160,
+      320,
+      73,
+      320,
+      379,
+      23
+    ],
+    "observedSizes": [
+      160,
+      320,
+      73,
+      320,
+      379
+    ],
+    "outcome": "host_memfd_resize_oracle_pass",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalAllocationVerified": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "run": "48134536951",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sequentialReadAfterRegrowVerified": true,
+    "sharedGameplayVerified": false,
+    "shrinkPreservedOffsetVerified": true,
+    "sourceRevision": "a58d909b1daf0b29bef78113534ddae8d00b7793",
+    "stage": "complete",
+    "timingPerformanceVerified": false
+  },
+  "artifact": {
+    "id": 16202080253,
+    "name": "black-host-memfd-resize-aggregate",
+    "sizeBytes": 1097,
+    "digest": "sha256:e781d4cedb9ff30952faf506dd1a729f4cb981f72ad73988e492f8773a95e946",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "193dd19cb66ca6afd8e7d8ccb7c1a1b466cfb59e",
+    "workflow": "d9b40fc46a95d4aecbdd9e213d3d926985a48b31"
+  }
+}

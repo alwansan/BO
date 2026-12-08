@@ -1,0 +1,5 @@
+# Host Linux epoll edge-triggered versus level-triggered readiness
+
+Independent stock non-root hosted x86_64 test. One owned anonymous nonblocking CLOEXEC pipe, two separate epoll instances registering the same reader: EPOLLIN|EPOLLET versus EPOLLIN alone. No one-shot rearm, writer closure or second write while unread. Initial idle/EAGAIN; write64, both ready, repeat poll with no new input (edge silent, level ready); read17, poll again (edge silent, level ready); drain47, both idle/EAGAIN. Write35, both ready, drain35, both idle/EAGAIN. Unregister both and retire owned objects.
+
+Seven paired immediate polls (edge,level): [[0,0],[1,1],[0,1],[0,1],[0,0],[1,1],[0,0]], two edge and four level events, writes [64,35], reads [17,47,35], 99 compared bytes, three EAGAIN checks, reference digest. Ordered single-process case only; no concurrency, new write while unread, hangup, performance or Android claim. No raw descriptors/payload retained. No network, install, SDK/emulator/KVM, permission changes, Batch121/212 replay, co-op, private paths/assets/keys, native ARM64/game/phone acceptance. Stop on missing API or failure.
