@@ -180,3 +180,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch198_archive.mjs
       - name: Verify Batch 199 bounded loop archive only
         run: node qa/black-android-emulator/verify_batch199_archive.mjs
+      - name: Verify Batch 200 signed switch archive only
+        run: node qa/black-android-emulator/verify_batch200_archive.mjs
