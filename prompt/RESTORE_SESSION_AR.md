@@ -1,3 +1,15 @@
+## Chat Work — استمرار قارئ التحكم وطابور المضيف عبر المرحلة التالية، 2026-12-08
+
+على `197a6115920b9581f719658294548ef86eedc3c9` CI 2/2: Story48048233547/job147414868143 وUDP48048233809. ثبت ORIGINAL_COMMITTED_SPARSE_GUEST_PAD_SOURCE_JVM_JNI_PASS captures=18 quiet=48 cached=42 empty=6 neutral=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس guest reader/tap وhost inbox/control consumer من sparse stage1 خلال PREPARE/COMMIT. التقارير القديمة وP2 عند المضيف لا تزال حديثة؛ PREPARE يلغي الصلاحية، وأول poll فارغ مؤهل للمرحلة الثانية يزيل epoch القديم. tick1 لا يستعمل التقرير المحفوظ، tick2 التقاط جديد لكل ضيف ثم Java codec والتسلسل1، tick3 صمت مع بقاء الصفوف الحالية، tick4 P2 محايد بالتسلسل2 وبقية الصفوف ثابتة. Java تقارن serial/age/words/masks، ونفس guest mission يستمر إلى عرض المرحلة الثانية. لا جدولة actor للمرحلة الثانية أو محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SPARSE_SUCCESSOR_INPUT_JVM_JNI_PASS retiredReports=6 quiet=9 newSequenceOne=6 neutral=3 emptyHostScopes=3 retainedHostRows=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — مصدر التحكم المحلي المتقطع للضيف عبر JVM/JNI، 2026-12-08
 
 على `ef6fcb2a60549aea343c8debf8223871ef2b46bf` CI 2/2: Story48046454970/job147408764332 وUDP48046454890. ثبت ORIGINAL_COMMITTED_DISPLAY_RESOURCE_RETIREMENT_JVM_JNI_PASS sameSource=6 retiredRows=14 hiddenPolls=36 newEndpoints=6 newIdleRows=14 newHistory=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

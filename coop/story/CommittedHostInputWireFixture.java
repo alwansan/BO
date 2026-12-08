@@ -37,6 +37,8 @@ public final class CommittedHostInputWireFixture {
         byte[] independentObjectiveFrame,long independentSerial,long queryStarted);
     private static native byte[] captureSparseHostObjectives(int count,int frame,int sequence);
     private static native int prepareSparseSuccessor(int count,int self,long localAt);
+    private static native int[] captureSuccessorPad(int count,int self,int tick,int[] raw,long localAt);
+    private static native int[] pollSuccessorInputs(int count,int tick,int[] envelope,long localAt);
     private static native int[] captureSparseHostPart(int count,int stage,int tick);
     private static native int[] pollSparseObjectValues(int count,int self,int stage,int tick,
         int[] eventFrame,long localAt);
@@ -390,7 +392,8 @@ public final class CommittedHostInputWireFixture {
     // The new scene/pose/descriptor values are independent synthetic inputs.
     private static void sparseSuccessor(int count,RoomStoryWire.Ticket previous,
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
-        int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics)throws Exception{
+        int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
+        int[] inputMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -432,7 +435,63 @@ public final class CommittedHostInputWireFixture {
         check(parts.partCount()==2,"New stage multipart publication");
         ++metrics[2];
         int[] currentNpcs=null;
+        final int[] sourceSerial=new int[5];
+        final int[][] retained=new int[5][9];
+        for(int self=2;self<=count;self++)sourceSerial[self]=self==2?4:2;
         for(int tick=1;tick<=4;tick++){
+            // First tick is a fresh signed scope with no new capture.
+            // The old local report and old host P2 row have not expired.
+            final int n=tick==2?count-1:tick==4?1:0;
+            final int[] envelope=new int[13+9*n];
+            final int[] prefix={270+count,0,2,43,0,(int)prepared.token,mask,
+                301+count,72,83,94,prepared.sceneEpoch,n};
+            System.arraycopy(prefix,0,envelope,0,13);
+            int cursor=13;
+            for(int self=2;self<=count;self++){
+                final boolean offered=tick==2||(tick==4&&self==2);
+                final boolean neutral=tick==4&&self==2;
+                final int axis=new int[]{0,0,6554,9831,13108}[self];
+                final int[] raw=!offered?null:neutral?new int[6]:
+                    new int[]{-axis,axis,-800*self,700*self,255,0};
+                final int[] capturedPad=captureSuccessorPad(count,self,tick,raw,
+                    800000L+10000L*count+1000L*self+140+10*tick);
+                if(offered)++sourceSerial[self];
+                final boolean absent=tick==1;
+                final int[] want={offered?1:0,sourceSerial[self],
+                    absent?-1:offered?1:tick==3?11:21,
+                    absent||neutral?0:-100*self,absent||neutral?0:100*self,
+                    absent||neutral?0:-800*self,absent||neutral?0:700*self,
+                    0,absent||neutral?0:1,absent?0:self&1};
+                check(java.util.Arrays.equals(capturedPad,want),"New stage source capture and serial");
+                if(absent)++inputMetrics[0];
+                if(!offered&&!absent)++inputMetrics[1];
+                if(!offered)continue;
+                final int sequence=neutral?2:1,yaw=neutral?0:-700*self;
+                final RoomHumanInputWire.Input value=RoomHumanInputWire.parse(RoomWire.decode(
+                    RoomHumanInputWire.encode(prepared,sequence,capturedPad[3],capturedPad[4],
+                        yaw,capturedPad[5],capturedPad[6],capturedPad[7]!=0,capturedPad[8]!=0)));
+                check(value.matches(prepared)&&value.sequence==sequence,"Exact successor input scope");
+                final int flags=(value.fire?1:0)|(value.jump?2:0);
+                final int[] row={self,value.sequence,value.moveX,value.moveY,value.yaw,flags,
+                    value.lookX,value.lookY,250};
+                System.arraycopy(row,0,envelope,cursor,row.length);cursor+=row.length;
+                retained[self]=new int[]{self,sequence,prepared.sceneEpoch,
+                    neutral?0:-100*self,neutral?0:100*self,yaw,neutral?0:2,
+                    neutral?0:-800*self,neutral?0:700*self};
+                if(neutral)++inputMetrics[3];else ++inputMetrics[2];
+            }
+            check(cursor==envelope.length,"Complete successor input batch");
+            final int[] hostInput=pollSuccessorInputs(count,tick,envelope,
+                400000L+1000L*count+140+10*tick);
+            final int[] controlHeader={1,tick==1?1:0,tick==2?mask&~1:tick==4?2:0,
+                0,tick==1?0:mask&~1,prepared.sceneEpoch,mask};
+            check(hostInput!=null&&hostInput.length==7+9*(count-1),"Successor host input frame");
+            int inputAt=0;
+            for(int word:controlHeader)check(hostInput[inputAt++]==word,"Successor host control scope");
+            for(int self=2;self<=count;self++)
+                for(int word:retained[self])check(hostInput[inputAt++]==word,"Independent successor host controls");
+            if(tick==1)++inputMetrics[4];
+            if(tick==3)inputMetrics[5]+=count-1;
             clock[0]+=10000000L;
             final boolean npcRefresh=tick==1||tick==4;
             if(npcRefresh){
@@ -516,7 +575,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1018,8 +1077,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics);
         }
+        check(java.util.Arrays.equals(successorInputMetrics,new int[]{6,9,6,3,3,6}),
+            "Complete successor pad qualification and retained host scope");
+        System.out.println("ORIGINAL_COMMITTED_SPARSE_SUCCESSOR_INPUT_JVM_JNI_PASS retiredReports="+
+            successorInputMetrics[0]+" quiet="+successorInputMetrics[1]+" newSequenceOne="+
+            successorInputMetrics[2]+" neutral="+successorInputMetrics[3]+" emptyHostScopes="+
+            successorInputMetrics[4]+" retainedHostRows="+successorInputMetrics[5]+
+            " same guest reader and host inbox; detached only");
         check(java.util.Arrays.equals(appearanceMetrics,new int[]{6,6,30,6,14,6,6,14,36,6,14,6}),
             "Complete independent appearance retirement and new-stage qualification");
         System.out.println("ORIGINAL_COMMITTED_APPEARANCE_RETIREMENT_JVM_JNI_PASS hidden="+
