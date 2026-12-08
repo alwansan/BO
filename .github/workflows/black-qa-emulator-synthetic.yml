@@ -202,3 +202,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch208_archive.mjs
       - name: Verify Batch 209 rectangular outerProduct archive only
         run: node qa/black-android-emulator/verify_batch209_archive.mjs
+      - name: Verify Batch 210 reflect and faceforward archive only
+        run: node qa/black-android-emulator/verify_batch210_archive.mjs
