@@ -1,3 +1,13 @@
+## Chat Work — تطبيق NPC معزول بعد إثبات الهوية المحلية، 2026-12-08
+
+على `b59d2b72c8b8393cd56c61490bf3c8250850842d`: Story48093851366/job147574498844 وUDP48093851236 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_ONLY_JVM_JNI_PASS captures=6 sourceRows=12 transfers=12 removed=12 added=12 dead=6 sameHuman=12 bodyRows=28 hidden=6 retired=6 partsStable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس صندوق NPC عبر Java/JNI مع OriginalGuestCanonicalApplyFrame؛ هوية محلية اصطناعية مستقلة لـ5/22 ثم انتظار17 و29. غياب هوية لاحقة لا يسمح بتطبيق جزئي؛ نشر الهوية محلياً يتيح تطبيق الصفين وقراءة النتيجة، وتكرار القراءة لا يكرر الكتابة. لا كتابة للأجزاء أو الجار أو الـNPC الغائبين، ولا قبول عند انتهاء صلاحية البشر. جميع المقابض والذاكرة والكتابات اصطناعية، لا محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_NPC_APPLICATION_JVM_JNI_PASS baseline=6 waiting=12 published=12 batches=18 quiet=18 readbacks=36 rejected=6 partsStable=24. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تحديث NPC مستقل دون تجديد مصدر البشر، 2026-12-08
 
 على `3de79651680ef308f7255ce03822af9d74269e93`: Story48091541620/job147566199406 وUDP48091541585 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_GAP_PROGRESS_JVM_JNI_PASS captures=3 records=81 hidden=18 completedDuringGap=6 restored=6 held=6 resumed=6 rows=486 partsStable=36. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcApplicationJvmJni": {
+    "date": "2026-12-08",
+    "base": "b59d2b72c8b8393cd56c61490bf3c8250850842d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48093851366,
+      "storyJob": 147574498844,
+      "udp": 48093851236,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_NPC_ONLY_JVM_JNI_PASS captures=6 sourceRows=12 transfers=12 removed=12 added=12 dead=6 sameHuman=12 bodyRows=28 hidden=6 retired=6 partsStable=18",
+      "disposition": "Verified exact marker. Prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only existing OriginalGuestCanonicalApplyFrame on the same Java-decoded NPC inbox at ticks2,3,4, independent local synthetic actor identities for slots5/22, then17/29. Missing later identity yields Waiting with no partial batch mutation. Local identity publication permits exact two-row apply/readback; repeated invocation writes nothing, absent slots and sentinel stay unchanged. With human source expired but NPC current, coordinator rejects. Stable part state and empty FIFO; no production, guards, workflows, lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_APPLICATION_JVM_JNI_PASS baseline=6 waiting=12 published=12 batches=18 quiet=18 readbacks=36 rejected=6 partsStable=24 expected; automatic CI required; not run locally.",
+    "blocker": "All local handles, identity publication and writable readback storage are synthetic. No actual engine resolver, actor lifecycle, original mutation, live TLS or two-phone play proven.",
+    "next": "Verify CI and exact marker; no rerun of known conflicting roster case or private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartNpcOnlyJvmJni": {
     "date": "2026-12-08",
     "base": "3de79651680ef308f7255ce03822af9d74269e93",
