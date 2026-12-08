@@ -1,4 +1,24 @@
 {
+  "workChatRestartCrossSourceOrderJvmJni": {
+    "date": "2026-12-08",
+    "base": "54eea8ac924494c34a4d3a84beb145affb931d55",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48146233481,
+      "storyJob": 147760848764,
+      "udp": 48146233484,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OBJECTIVE_CONVERGENCE_JVM_JNI_PASS pending=12 early=3 missed=3 converged=6 quiet=6 bodyRows=70 objectiveRows=810 npcRows=780 stable=30",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only valid shared next human tick26+count and NPC24 with three members, independently delivered human first on self2 and NPC first on other lanes, then the other source. Both old sources remain fresh. Exact native frame, per-view body changes, NPC writes once, omitted rows unchanged, objective seq6, objects and parts remain stable; quiet poll. No socket or engine. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_CROSS_SOURCE_ORDER_JVM_JNI_PASS humanFirst=3 npcFirst=3 converged=6 quiet=6 bodyRows=42 objectiveRows=486 npcRows=123 writes=18 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached JNI local callbacks and independently delivered Java codec frames; no live socket, engine, gameplay or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectiveConvergenceJvmJni": {
     "date": "2026-12-08",
     "base": "ad1143479cf3244834da2e7db60ed1b6fdef3f13",

@@ -1,3 +1,13 @@
+## Chat Work — استقلال ترتيب تحديث البشر وNPC، 2026-12-08
+
+على `54eea8ac924494c34a4d3a84beb145affb931d55`: Story48146233481/job147760848764 وUDP48146233484 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECTIVE_CONVERGENCE_JVM_JNI_PASS pending=12 early=3 missed=3 converged=6 quiet=6 bodyRows=70 objectiveRows=810 npcRows=780 stable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: ترميز Java لإطار بشر صالح tick26+count ومصدر NPC24 بثلاثة أعضاء. يصل البشر أولاً إلى self2، وNPC أولاً إلى بقية المناظير، ثم يصل المصدر الآخر مع بقاء الزوج السابق صالحاً زمنياً. نفس بوابة JNI والمنسق والعرضان، تحقق دقيق من تغير المصدر المرسل وحده وتقارب الجميع، قناع حركة الأجسام، 18 كتابة NPC مرة واحدة، ثبات الخانات غير الأعضاء والأهداف seq6 وFIFO والأجزاء، ثم poll هادئ. لا محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_CROSS_SOURCE_ORDER_JVM_JNI_PASS humanFirst=3 npcFirst=3 converged=6 quiet=6 bodyRows=42 objectiveRows=486 npcRows=123 writes=18 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تقارب تقدم أهداف المهمة المستقل، 2026-12-08
 
 على `ad1143479cf3244834da2e7db60ed1b6fdef3f13`: Story48140216597/job147739476464 وUDP48140216672 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_CONVERGENCE_JVM_JNI_PASS pending=12 early=3 missed=3 converged=6 later=6 quiet=6 bodyRows=84 objectiveRows=972 npcRows=669 writes=270 stable=36. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
