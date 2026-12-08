@@ -1,3 +1,13 @@
+## Chat Work — تبدل أعلام حالة البشر دون تغير الموضع والاتجاه، 2026-12-08
+
+على `7b3fb3bc5299f9130586ab326c751435f6a0c678`: Story48157627932/job147801229747 وUDP48157627874 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_STATIONARY_HUMAN_REFRESH_JVM_JNI_PASS refreshes=12 quiet=18 pastPreviousDeadline=18 bodyRows=70 objectiveRows=810 npcRows=90 stable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: لقطات بشر صحيحة tick29–31+count بقيم flags0 ثم3 ثم الأصلية لكل ID، ثبات جميع الإحداثيات والاتجاهات والتعيينات. نفس Java codec/JNI والعرضان، قناع movedMask يثبت تغير القيمة لا حركة فعلية، تحقق من الصفوف المعنية واستبعاد الذات والصفوف الثابتة ثم poll هادئ. ثبات NPC26 والأهداف seq9 والأحداث78 والأجزاء والكتابات. لا استنتاج إدخال أو سلاح أو رسم أو محرك أصلي. لا تغيير إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_HUMAN_FLAGS_ONLY_JVM_JNI_PASS publications=18 changed=33 unchanged=23 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — التحديث الدوري لمواضع البشر الساكنة، 2026-12-08
 
 على `5521d5944f2fde402a0332a6a95d548efa614091`: Story48155585454/job147793904755 وUDP48155585544 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_HEALTH_ONLY_JVM_JNI_PASS publications=12 transitions=24 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

@@ -1,4 +1,24 @@
 {
+  "workChatRestartHumanFlagsOnlyJvmJni": {
+    "date": "2026-12-08",
+    "base": "7b3fb3bc5299f9130586ab326c751435f6a0c678",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48157627932,
+      "storyJob": 147801229747,
+      "udp": 48157627874,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_STATIONARY_HUMAN_REFRESH_JVM_JNI_PASS refreshes=12 quiet=18 pastPreviousDeadline=18 bodyRows=70 objectiveRows=810 npcRows=90 stable=30",
+      "disposition": "Exact marker verified; earlier TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only valid human flags-only publications at consecutive ticks29–31+count: all flags0, all flags3, then original per-ID flags, fixed position/yaw/assignment. Java codec and existing JNI acceptance/presentation compare full rows and exact changed remote mask (movedMask includes flags, not actual movement); self omitted, quiet poll, stable NPC26/objective seq9/objects78/parts, no writes. No interpretation of flag as real weapon, movement, animation or engine behavior. No production, guards, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_HUMAN_FLAGS_ONLY_JVM_JNI_PASS publications=18 changed=33 unchanged=23 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached Java/JNI values only; no live socket, engine or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known network failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartStationaryHumanRefreshJvmJni": {
     "date": "2026-12-08",
     "base": "5521d5944f2fde402a0332a6a95d548efa614091",
