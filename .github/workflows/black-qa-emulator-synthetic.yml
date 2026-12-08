@@ -206,3 +206,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch210_archive.mjs
       - name: Verify Batch 211 first self-test failure archive only
         run: node qa/black-android-emulator/verify_batch211_first_archive.mjs
+      - name: Verify Batch 211a step and smoothstep archive only
+        run: node qa/black-android-emulator/verify_batch211a_archive.mjs
