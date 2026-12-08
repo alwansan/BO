@@ -1,4 +1,22 @@
 {
+  "workChatGuestPrimaryMotionSuccessorJvmJni": {
+    "date": "2026-12-08",
+    "base": "9f638743418910dffff522975193df195583c4f4",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48057939474,
+      "storyJob": 147448208364,
+      "udp": 48057939483,
+      "marker": "ORIGINAL_COMMITTED_HOST_APPEARANCE_SUCCESSOR_JVM_JNI_PASS transitions=3 retiredRows=6 idleRows=6 newRows=24 endpoints=3 history=9",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Continue the exact primary guest CommittedBodyMotionDisplay and GuestCommittedDisplaySampler across actual staged PREPARE/COMMIT. Old fresh rows retire once; repeated hidden poll is empty. New stage ticks 1/2 remain hidden; tick3 requests the old receipt time but can only obtain the new endpoint, and tick4 midpoint uses only current stage history. Java compares exact coordinates, yaw, flags, timestamps, masks and idle motion against independent scheduler oracle. No engine, live TLS, production, guard, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_GUEST_PRIMARY_MOTION_SUCCESSOR_JVM_JNI_PASS transitions=6 retiredRows=14 hidden=12 visible=12 endpointRows=14 midpointRows=14 idleRows=28 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open; actual engine and two-phone play unproven.",
+    "next": "Verify automatic CI and marker; independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatHostAppearanceSuccessorJvmJni": {
     "date": "2026-12-08",
     "base": "909dce83d59734aa06c999b984478ceb1a838e69",

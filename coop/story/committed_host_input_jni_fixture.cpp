@@ -250,6 +250,7 @@ struct SparseGuestView {
     OriginalObjectiveStorySnapshot objective{};
     uint64_t objectiveSerial=0;
     uint32_t successorTick=0;
+    std::array<unsigned,4> primaryRetirement{};
     OriginalGuestHostObjectInbox objects;
     SparsePartIO partIO;
     SparseAppearanceLane appearance;
@@ -1144,6 +1145,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
         oldIds,oldKey,oldScene,stream.barrier,stream.players,stream.npcs,
         stream.gate,stream.pool,stream.generations,true,true,[now]{return now;},old));
     assert(old.scene.visible&&old.bodies&&old.scene.objectives.size()==oldIds.size());
+    const auto oldMask=uint8_t(old.bodies->rosterMask&~(1u<<(self-1)));
+    assert(old.bodies->sourceTick==11&&stream.previousPoseReceipt==old.bodies->receiptMs);
     if(self==2){
         auto& hostStream=sparse[std::size_t(count)];
         const auto hostAt=Clock::time_point{milliseconds(400000+1000*count+130)};
@@ -1185,6 +1188,21 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
         oldIds,oldKey,oldScene,stream.barrier,stream.players,stream.npcs,
         stream.gate,stream.pool,stream.generations,true,true,[now]{return now;},old));
     assert(!old.scene.visible&&!old.bodies&&old.scene.objectives.empty());
+    // Use the same primary motion consumer as the ordinary stage-one
+    // display. No source timeout is required for the PREPARE retirement.
+    bo_story::CommittedBodyMotionDisplayState retired{},again{};
+    assert(stream.motion.Poll(previous,uint8_t(self),1,oldKey.rosterRevision,old.bodies,retired)&&
+        retired.display.retiredMask==oldMask&&!retired.display.current.visibleMask&&
+        !retired.display.current.sourceTick&&!retired.display.current.receiptMs&&
+        !retired.display.addedMask);
+    assert(stream.motion.Poll(previous,uint8_t(self),1,oldKey.rosterRevision,old.bodies,again)&&
+        !again.display.retiredMask&&!again.display.addedMask&&!again.display.current.visibleMask);
+    unsigned clips=0;
+    for(uint8_t id=1;id<=4;++id){
+        assert(!retired.desiredClip[id]&&!again.desiredClip[id]);
+        clips+=retired.desiredClip[id];
+    }
+    stream.primaryRetirement={oldMask,retired.display.retiredMask,again.display.retiredMask,clips};
     PuppetDisplaySample hidden{};
     assert(stream.sampler.Poll(stream.mission,previous,oldKey,oldScene,1,
         stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
@@ -1504,7 +1522,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
         if(tick==4)assert(unified.scene.npcMask==(uint32_t(1)<<19)&&
             unified.scene.npcs[19]==current);
     }
-    std::array<jint,10+18+12+270+15+3+18> result{};
+    std::array<jint,10+18+12+270+15+3+18+4+16+18> result{};
     const jint header[]={jint(ticket.scene_epoch),tick,self,visible?count-1:0,
         split.battle?1:0,split.progress?1:0,unified.scene.visible?1:0,
         split.progress?jint(split.progress->objectives.values.size()):0,
@@ -1550,6 +1568,51 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
         for(jint field:fields)result[used++]=field;
     }
     assert(ally==uint8_t(count-1)&&used<=result.size());
+    // Continue the same primary motion and source-budget-aware sampler,
+    // now with a new independently selected local appearance lifetime.
+    if(tick==1)for(unsigned field:stream.primaryRetirement)result[used++]=jint(field);
+    bo_story::CommittedBodyMotionDisplayState motion{};
+    assert(stream.motion.Poll(ticket,uint8_t(self),2,key.rosterRevision,split.bodies,motion));
+    const auto& display=motion.display;
+    const auto others=uint8_t(ticket.participants&~(1u<<(self-1)));
+    assert(display.current.visibleMask==(visible?others:0)&&!display.retiredMask&&
+        display.addedMask==(tick==3?others:0));
+    // Ask for the old-stage receipt at the first coherent tick. Only a
+    // new endpoint may be returned, never interpolation across PREPARE.
+    const auto target=tick==3?stream.previousPoseReceipt:tick==4?at-5:at;
+    PuppetDisplaySample sampled{};
+    assert(stream.sampler.Poll(stream.mission,ticket,key,scene,2,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
+        true,true,target,now,sampled));
+    assert(sampled.count==(visible?count-1:0));
+    if(visible){
+        assert(display.current.sourceTick==uint32_t(tick)&&display.current.localLifetime==2&&
+            display.current.receiptMs==at&&sampled.sceneEpoch==ticket.scene_epoch&&
+            sampled.story==ticket.nonce&&sampled.toTick==uint32_t(tick)&&sampled.toReceiptMs==at&&
+            sampled.fromTick==3u);
+        if(tick==3)assert(target<at&&sampled.fromReceiptMs==at&&sampled.sampleMs==at);
+        else assert(sampled.fromReceiptMs==at-10&&sampled.sampleMs==at-5);
+        stream.previousPoseReceipt=at;
+    }
+    const jint displayHeader[]={display.current.visibleMask,display.addedMask,display.retiredMask,
+        display.replaceAll?1:0,jint(display.current.sourceTick),jint(display.current.localLifetime)};
+    for(jint field:displayHeader)result[used++]=field;
+    for(uint8_t id=1;id<=4;++id){
+        const bool show=visible&&(others&(1u<<(id-1)));
+        assert(motion.desiredClip[id]==(show?1u:0u));
+        result[used++]=jint(motion.desiredClip[id]);
+    }
+    const jint sampleHeader[]={jint(sampled.fromTick),jint(sampled.toTick),
+        jint(sampled.fromReceiptMs),jint(sampled.toReceiptMs),jint(sampled.sampleMs),sampled.count};
+    for(jint field:sampleHeader)result[used++]=field;
+    for(uint8_t i=0;i<sampled.count;++i){
+        const auto& row=sampled.humans[i];
+        assert(row.id!=self&&row.humanGeneration==100u+11u*row.id&&
+            bo_story::SameBodyDisplayAssignment(row,display.current.bodies[row.id]));
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
+        for(jint field:fields)result[used++]=field;
+    }
+    assert(used<=result.size());
     stream.successorTick=uint32_t(tick);
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;

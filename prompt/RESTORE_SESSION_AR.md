@@ -1,3 +1,15 @@
+## Chat Work — استمرارية مستهلك الحركة والاستيفاء الأساسي للضيف عبر المرحلة التالية، 2026-12-08
+
+على `9f638743418910dffff522975193df195583c4f4` CI 2/2: Story48057939474/job147448208364 وUDP48057939483. ثبت ORIGINAL_COMMITTED_HOST_APPEARANCE_SUCCESSOR_JVM_JNI_PASS transitions=3 retiredRows=6 idleRows=6 newRows=24 endpoints=3 history=9. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس CommittedBodyMotionDisplay وGuestCommittedDisplaySampler الأساسيين من المرحلة الأولى يتقاعدان عند PREPARE مع مصدر حديث. أول poll يسحب القناع ويصفر الحركة؛ التكرار لا يسحب مرتين. خلال tick1/2 للمرحلة الثانية العرض مخفي، وtick3 يطلب زمن العينة القديمة صراحةً ولكن النتيجة endpoint جديد فقط بعمر محلي 2. tick4 يستوفي بين tick3/4 من نفس قراءة المجدول المقبولة. Java تقارن الإحداثيات الثلاثية والزاوية والflags والتكات وأزمنة الاستقبال والأقنعة والحركة لكل صف مع oracle مستقل. لا ربط عبر المرحلة أو تغيير الإنتاج/الحراس/workflow/مختبر أو رسم/محرك/TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_GUEST_PRIMARY_MOTION_SUCCESSOR_JVM_JNI_PASS transitions=6 retiredRows=14 hidden=12 visible=12 endpointRows=14 midpointRows=14 idleRows=28. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — تقاعد عرض المضيف واستمرارية مستهلك العرض عبر المرحلة التالية، 2026-12-08
 
 على `909dce83d59734aa06c999b984478ceb1a838e69` CI 2/2: Story48056258580/job147442428517 وUDP48056258558. ثبت ORIGINAL_COMMITTED_SUCCESSOR_GUEST_READBACK_JVM_JNI_PASS publications=12 selections=24 hidden=12 visible=12 ingressRows=56 bodyRows=28 progress=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

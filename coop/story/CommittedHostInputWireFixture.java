@@ -394,7 +394,8 @@ public final class CommittedHostInputWireFixture {
     private static void sparseSuccessor(int count,RoomStoryWire.Ticket previous,
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
-        int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics)throws Exception{
+        int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics,
+        int[] primaryMotionMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -502,6 +503,7 @@ public final class CommittedHostInputWireFixture {
             check(hostInput[inputAt++]==5+tick&&hostInput[inputAt++]==(mask&~1)&&
                 hostInput[inputAt++]==2,"Fresh successor scheduler scope and lifecycle");
             ++schedulerMetrics[0];
+            final int[] oldStageX=stageX.clone(),oldStageY=stageY.clone();
             for(int id=2;id<=count;id++){
                 final boolean present=tick>1;
                 final int[] row=retained[id];
@@ -619,7 +621,7 @@ public final class CommittedHostInputWireFixture {
                 final int[] header={prepared.sceneEpoch,tick,self,visible,tick>=3?1:0,
                     tick==4?1:0,tick==4?1:0,tick==4?27:0,
                     tick>=3?currentNpcs[1]:0,visibleNpcs};
-                check(view!=null&&view.length==28+6*visible+6*visibleNpcs+(tick==4?270:0)+6*(count-1),
+                check(view!=null&&view.length==44+12*visible+6*visibleNpcs+(tick==4?270:0)+6*(count-1)+(tick==1?4:0),
                     "Exact successor view and ingress size");
                 if(visible==0)++deliveryMetrics[2];else ++deliveryMetrics[3];
                 int pos=0;
@@ -658,7 +660,28 @@ public final class CommittedHostInputWireFixture {
                     for(int word:row)check(view[pos++]==word,"Successor native inbox row even before coherence");
                     ++deliveryMetrics[4];
                 }
-                check(pos==view.length,"Complete successor result and native ingress");
+                final int others=mask&~(1<<(self-1));
+                if(tick==1){
+                    final int[] retirement={others,others,0,0};
+                    for(int word:retirement)check(view[pos++]==word,"Primary guest appearance retires once at PREPARE");
+                    ++primaryMotionMetrics[0];primaryMotionMetrics[1]+=count-1;
+                }
+                final int[] display={visible==0?0:others,tick==3?others:0,0,tick<=3?1:0,
+                    visible==0?0:tick,visible==0?0:2};
+                for(int word:display)check(view[pos++]==word,"Same primary guest consumer new stage scope");
+                for(int id=1;id<=4;id++){
+                    final boolean show=visible!=0&&id<=count&&id!=self;
+                    check(view[pos++]==(show?1:0),"Primary guest motion starts independently");
+                    if(show)++primaryMotionMetrics[6];
+                }
+                pos=verifySparseSample(view,pos,count,self,tick,at,at-10,
+                    oldStageX,oldStageY,stageX,stageY);
+                if(visible==0)++primaryMotionMetrics[2];
+                else{
+                    ++primaryMotionMetrics[3];
+                    primaryMotionMetrics[tick==3?4:5]+=visible;
+                }
+                check(pos==view.length,"Complete successor result, native ingress and primary motion");
                 inspectObjectValues(count,self,prepared,tick,objectFrame,at,objectMetrics);
             }
         }
@@ -671,7 +694,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1173,8 +1196,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics);
         }
+        check(java.util.Arrays.equals(successorPrimaryMotionMetrics,new int[]{6,14,12,12,14,14,28}),
+            "Complete primary guest motion and exact successor interpolation");
+        System.out.println("ORIGINAL_COMMITTED_GUEST_PRIMARY_MOTION_SUCCESSOR_JVM_JNI_PASS transitions="+
+            successorPrimaryMotionMetrics[0]+" retiredRows="+successorPrimaryMotionMetrics[1]+" hidden="+
+            successorPrimaryMotionMetrics[2]+" visible="+successorPrimaryMotionMetrics[3]+" endpointRows="+
+            successorPrimaryMotionMetrics[4]+" midpointRows="+successorPrimaryMotionMetrics[5]+" idleRows="+
+            successorPrimaryMotionMetrics[6]+" same primary guest consumer and sampler; fixture only");
         check(java.util.Arrays.equals(successorHostAppearanceMetrics,new int[]{3,6,6,24,3,9}),
             "Complete host appearance retirement and requalification");
         System.out.println("ORIGINAL_COMMITTED_HOST_APPEARANCE_SUCCESSOR_JVM_JNI_PASS transitions="+
