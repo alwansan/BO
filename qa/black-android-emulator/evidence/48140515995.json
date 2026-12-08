@@ -1,0 +1,208 @@
+{
+  "run": 48140515995,
+  "job": 147740535183,
+  "sourceRevision": "891815696469d5c04f4d64f04e592465f1bd8de5",
+  "workflowConclusion": "success",
+  "regressionRun": 48140515459,
+  "regressionJob": 147740534020,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48138548612,
+    "archiveOnly": true,
+    "negativeControlsRejected": 203,
+    "comparedBytes": 96,
+    "blockedAttempts": 6,
+    "traceEvents": 17,
+    "hostFlockDescriptionVerified": true,
+    "androidFlockExecuted": false
+  },
+  "selfTest": {
+    "expectedBatchCounts": [
+      1,
+      2,
+      1,
+      1,
+      1
+    ],
+    "expectedComparedBytes": 83,
+    "expectedEmptyChecks": 6,
+    "expectedMovePairs": 1,
+    "expectedPayloadSha256": "33e47f07f857869a5e6d38edf142a16ed8f006ad38675f552b017f3cd2176648",
+    "expectedPollMasks": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "expectedTrace": [
+      [
+        "A",
+        256,
+        "file",
+        "zero"
+      ],
+      [
+        "A",
+        64,
+        "file",
+        "move"
+      ],
+      [
+        "B",
+        128,
+        "file",
+        "move"
+      ],
+      [
+        "B",
+        512,
+        "file",
+        "zero"
+      ],
+      [
+        "A",
+        32768,
+        "none",
+        "zero"
+      ],
+      [
+        "B",
+        32768,
+        "none",
+        "zero"
+      ]
+    ],
+    "fixtureAssertions": 12,
+    "hostInotifyRenameExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidInotifyExecuted": false,
+    "cleanupError": false,
+    "comparedBytes": 83,
+    "concurrentMutationsTested": false,
+    "createEventVerified": true,
+    "crossFilesystemRenameTested": false,
+    "deleteEventVerified": true,
+    "distinctWatchesVerified": true,
+    "emptyChecks": 6,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_directory_inotify_rename",
+    "expectedPayloadSha256": "33e47f07f857869a5e6d38edf142a16ed8f006ad38675f552b017f3cd2176648",
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostInotifyRenameVerified": true,
+    "hostMachine": "x86_64",
+    "ignoredEvents": 2,
+    "inotifyFlagsVerified": true,
+    "matchedMovePairs": 1,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedBatchCounts": [
+      1,
+      2,
+      1,
+      1,
+      1
+    ],
+    "observedPayloadSha256": "33e47f07f857869a5e6d38edf142a16ed8f006ad38675f552b017f3cd2176648",
+    "observedPollMasks": [
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0
+    ],
+    "observedTrace": [
+      [
+        "A",
+        256,
+        "file",
+        "zero"
+      ],
+      [
+        "A",
+        64,
+        "file",
+        "move"
+      ],
+      [
+        "B",
+        128,
+        "file",
+        "move"
+      ],
+      [
+        "B",
+        512,
+        "file",
+        "zero"
+      ],
+      [
+        "A",
+        32768,
+        "none",
+        "zero"
+      ],
+      [
+        "B",
+        32768,
+        "none",
+        "zero"
+      ]
+    ],
+    "outcome": "host_inotify_rename_oracle_pass",
+    "ownedDistinctDirectoriesVerified": true,
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "pollRegistrationRetired": true,
+    "privateAssetsUsed": false,
+    "queueOverflowTested": false,
+    "rawDescriptorsRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "rawRenameCookiesRetained": false,
+    "rawWatchIdsRetained": false,
+    "recursiveWatchTested": false,
+    "renameIdentityVerified": true,
+    "renamePairCookieMatchedVerified": true,
+    "renamedPayloadVerified": true,
+    "run": "48140515995",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "891815696469d5c04f4d64f04e592465f1bd8de5",
+    "stage": "complete",
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false,
+    "watchRemovalVerified": true
+  },
+  "artifact": {
+    "id": 16204745801,
+    "name": "black-host-inotify-rename-aggregate",
+    "sizeBytes": 987,
+    "digest": "sha256:ca56be628afa5b090261258c2a4dbdcfa4243403a31c4faf6af373d9a7a48a39",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "02500b039066c5e1d2608f4ea69558b27750a9c5",
+    "workflow": "4474e77b46ace6e9e42fad92fc8fc8112bed6ab4"
+  }
+}
