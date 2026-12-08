@@ -1,0 +1,201 @@
+{
+  "run": 48108373853,
+  "job": 147626259185,
+  "sourceRevision": "6d7ff2ff59ee62b86b4c855ac421d4ebf6eb737d",
+  "workflowConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48106297187,
+    "archiveOnly": true,
+    "negativeControlsRejected": 239,
+    "fixtureCount": 12,
+    "nestedLoaderFailureLostChecks": 2,
+    "realCommandsExecuted": false,
+    "androidAcceptance": false
+  },
+  "aggregate": {
+    "actualHelperImported": false,
+    "androidAcceptance": false,
+    "completedPartialChecksRetained": 5,
+    "emptyIncompleteChecksRetained": 4,
+    "emulatorExecuted": false,
+    "fixtureCount": 12,
+    "fixtures": {
+      "completed_nonzero_queries": {
+        "completedCheckCount": null,
+        "error": "emulator_version_command_failed_with_diagnostic",
+        "fakeProvisionCalls": 1,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": null,
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "existing_success": {
+        "completedCheckCount": null,
+        "error": null,
+        "fakeProvisionCalls": 0,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": null,
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "initial_launcher_oserror": {
+        "completedCheckCount": 0,
+        "error": "OSError",
+        "fakeProvisionCalls": 0,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": {},
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "initial_launcher_timeout": {
+        "completedCheckCount": 0,
+        "error": "TimeoutExpired",
+        "fakeProvisionCalls": 0,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": {},
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "initial_qemu_oserror": {
+        "completedCheckCount": 1,
+        "error": "OSError",
+        "fakeProvisionCalls": 0,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": {
+          "launcher": {
+            "available": true,
+            "exitCode": 0,
+            "missingLibraryCount": 1
+          }
+        },
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "initial_qemu_timeout": {
+        "completedCheckCount": 1,
+        "error": "TimeoutExpired",
+        "fakeProvisionCalls": 0,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": {
+          "launcher": {
+            "available": true,
+            "exitCode": 0,
+            "missingLibraryCount": 1
+          }
+        },
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "old_then_qemu_timeout": {
+        "completedCheckCount": 1,
+        "error": "TimeoutExpired",
+        "fakeProvisionCalls": 1,
+        "helperCalls": 2,
+        "newlyAttachedLoaderChecks": {
+          "launcher": {
+            "available": true,
+            "exitCode": 0,
+            "missingLibraryCount": 1
+          }
+        },
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "provisioned_launcher_oserror": {
+        "completedCheckCount": 0,
+        "error": "OSError",
+        "fakeProvisionCalls": 1,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": {},
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "provisioned_launcher_timeout": {
+        "completedCheckCount": 0,
+        "error": "TimeoutExpired",
+        "fakeProvisionCalls": 1,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": {},
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "provisioned_qemu_oserror": {
+        "completedCheckCount": 1,
+        "error": "OSError",
+        "fakeProvisionCalls": 1,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": {
+          "launcher": {
+            "available": true,
+            "exitCode": 0,
+            "missingLibraryCount": 1
+          }
+        },
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "provisioned_qemu_timeout": {
+        "completedCheckCount": 1,
+        "error": "TimeoutExpired",
+        "fakeProvisionCalls": 1,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": {
+          "launcher": {
+            "available": true,
+            "exitCode": 0,
+            "missingLibraryCount": 1
+          }
+        },
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      },
+      "provisioned_success": {
+        "completedCheckCount": null,
+        "error": null,
+        "fakeProvisionCalls": 1,
+        "helperCalls": 1,
+        "newlyAttachedLoaderChecks": null,
+        "sameControlTrace": true,
+        "sameErrorAndStage": true,
+        "sameNonDiagnosticReport": true,
+        "sameRepairState": true
+      }
+    },
+    "historicalRootCauseVerified": false,
+    "nestedFailureDictionariesRetained": 9,
+    "outcome": "BATCH212_COMPOSED_RETENTION_LOADER_PARITY_SYNTHETIC_PASS",
+    "permissionsChanged": false,
+    "pinnedSourcesChanged": false,
+    "realCommandsExecuted": false,
+    "runtimeCandidateApplied": false,
+    "sdkInstallExecuted": false
+  },
+  "sourceBlobs": {
+    "composed": "d0a2f98dba4d981d133662ac483356fd01ad6226",
+    "caller": "03ede8a22b1d66ddc7490fceb91ee06469bedc01",
+    "helper": "3b221730bf615dcdf74d642af1fa74456739804c",
+    "fakeIo": "853d17d781095b38ae687bfc2826ccf151528c4e"
+  }
+}

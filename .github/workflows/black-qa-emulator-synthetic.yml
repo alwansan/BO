@@ -232,3 +232,7 @@ jobs:
         run: node qa/black-android-emulator/verify_version_helper_fake_io_archive.mjs
       - name: Verify composed prospective caller and loader diagnostic retention parity offline
         run: python3 qa/black-android-emulator/verify_composed_loader_retention.py
+      - name: Verify composed loader retention archive only
+        run: node qa/black-android-emulator/verify_composed_loader_retention_archive.mjs
+      - name: Verify prospective retention through exact final report serialization offline
+        run: python3 qa/black-android-emulator/verify_final_report_retention_fake_sink.py
