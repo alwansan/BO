@@ -1,0 +1,650 @@
+#!/usr/bin/env python3
+"""Native x86_64 partial color write mask shader draw and restoration."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import subprocess
+import struct
+import sys
+import tempfile
+import zipfile
+HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE.parent/"surface_lifecycle"))
+import surface_probe as prior
+n=prior.n
+w=prior.w
+sdk_gate=prior.sdk_gate
+need=prior.need
+sys.path.insert(0,str(HERE.parent/"vulkan_present"))
+from present_probe import prepare_ndk
+PACKAGE="org.blacklab.x86colormaskdraw"
+COMPONENT=PACKAGE+"/.ArmTextureLayersProbe"
+FLAGS=("identityVerified","libraryLoaded","javaCallerRetained")
+FIELDS=set(FLAGS)|{"outcome","native","trace","lastCompletedPhase","nativeDiagnostic","outputQueries"}
+QUERY_FIELDS=["uniformActiveLocationCategory","uniformActiveErrorCategory","uniformAbsentLocationCategory","uniformAbsentErrorCategory","attributeActiveLocationCategory","attributeActiveErrorCategory","attributeAbsentLocationCategory","attributeAbsentErrorCategory","fragmentActiveLocationCategory","fragmentActiveErrorCategory","fragmentAbsentLocationCategory","fragmentAbsentErrorCategory","activeUniformCountCategory","activeUniformCountErrorCategory","activeUniformMaxNameLengthCategory","activeUniformMaxNameLengthErrorCategory","activeUniformReturnedLengthCategory","activeUniformSizeCategory","activeUniformTypeCategory","activeUniformNameMatchCategory","activeUniformBufferGuardCategory","activeUniformEnumerationErrorCategory","activeUniformRequeryLocationCategory","activeUniformRequeryExactLocationCategory","activeUniformRequeryErrorCategory","activeAttributeCountCategory","activeAttributeCountErrorCategory","activeAttributeMaxNameLengthCategory","activeAttributeMaxNameLengthErrorCategory","activeAttributeReturnedLengthCategory","activeAttributeSizeCategory","activeAttributeTypeCategory","activeAttributeNameMatchCategory","activeAttributeBufferGuardCategory","activeAttributeEnumerationErrorCategory","activeAttributeRequeryLocationCategory","activeAttributeRequeryExactLocationCategory","activeAttributeRequeryErrorCategory","arrayZeroLocationCategory","arrayZeroAliasCategory","arrayZeroErrorCategory","arrayOneLocationCategory","arrayOneDistinctCategory","arrayOneErrorCategory","arrayOutOfRangeLocationCategory","arrayOutOfRangeErrorCategory"]
+ENUM_FIELDS=QUERY_FIELDS[12:38]
+ARRAY_FIELDS=QUERY_FIELDS[38:]
+ARRAY_MAX=[5,2,2,5,2,2,5,2]
+ARRAY_SITE=59
+ENUM_MAX=[4,2,4,2,3,2,2,2,2,2,5,2,2]
+ENUM_STAGES=((0,2),(2,4),(4,10),(10,13))
+ENUM_SITES=[9,10,11,12]
+ENUM_CONTEXT_SITE=58
+MINOR_SITE=47
+QUERY_PREFIXES=["uniformActive","uniformAbsent","attributeActive","attributeAbsent","fragmentActive","fragmentAbsent"]
+MAX_CHECK_SITE=89
+ISOLATION_SITES=[24,25,26,27,28,75,*range(76,87)]
+PAIR_SITES=[20,21,74]
+DIAGNOSTIC_FIELDS={"lastCompletedPhase","failedCheck"}
+NATIVE=tuple(["machine","pointerBytes","uidMatches","pidMatches","tidMatches","displayInitialized","apiBound","rgbaPbufferConfigVerified","pbufferCreated","pbufferDimensionsVerified","contextCreated","clientVersionAdmitted","currentBindingVerified","glMajorAdmitted","mrtLimitsAdmitted","framebufferCreated","targetTexturesCreated","targetRoutingChecks","rasterStateVerified","compiledShaders","linkedPrograms","vertexArrayCreated","queryAttempts","queryNoErrorCount","initialDraws","returnedFirstProgramDraws","targetClears","readbacks","read0Matches","read0Hash","read1Matches","read1Hash","read2Matches","read2Hash","read3Matches","read3Hash","totalByteComparisons","disabledTargetBytes","bindingsCleared","glObjectsDeleted","glErrorsAbsent","bindingReleased","contextDestroyed","surfaceDestroyed","displayTerminated","callerRetained","uniformWrites","uniformReadbackMatches","vertexBufferCreated","vertexAttributeVerified","activeInterfaceCountsVerified","activeInterfaceMaxNameLengthsVerified","activeInterfaceRecordsVerified","enumeratedLocationsVerified","arrayLocationsVerified","inactiveProgramElementReadbacks","bulkUniformCalls","bulkUniformElementsReadbacks","read4Matches","read4Hash","read5Matches","read5Hash","programIsolationChecks","currentProgramElementReadbacks","secondProgramDraws","secondProgramLocationsVerified","returnedFirstProgramVerified","distinctProgramsVerified","matchingShaderAttachments","colorMaskStages","colorMaskBindingChecks","colorMaskStoreStateChecks","colorMaskPointerChecks","colorMaskReadCalls","colorMaskMapStateChecks","colorMaskUnmaps","colorMaskPostUnmappedChecks","colorMaskReadBytes","colorMaskCompletionChecks","colorMaskFullDraws","colorMaskPartialDraws","colorMaskDrawPointerChecks","colorMaskDrawVertices","colorMaskWrittenBytes","colorMaskRetainedBytes","colorMaskPreclearChecks","colorMaskDrawStateChecks","colorMaskRestoreChecks","eventCount"])
+EXPECTED=[62,8,1,1,1,1,1,1,1,1,1,1,1,1,1,1,2,13,1,2,2,1,6,6,1,1,6,6,256,2220020165,256,1946587589,256,1306369477,256,1946587589,1536,768,1,9,1,1,1,1,1,1,2,4,1,3,2,2,2,2,1,4,2,4,256,2220020165,256,1946587589,2,4,1,1,1,1,2,2,4,2,2,2,2,2,2,64,2,2,1,3,12,128,128,3,3,3,29]
+TRACE=list(range(1,30))
+QUERY_ERROR_SITE=54
+UNIFORM_CONTROL_SITE=55
+ATTRIBUTE_CONTROL_SITE=56
+FRAGMENT_RANGE_SITE=57
+QUERY_CONTEXT_SITE=53
+def enum_expected(q,group):
+    return [2,1,1,1,1,1,1,1,1,1,q[QUERY_FIELDS[0 if group==0 else 4]],1,1]
+
+def enum_values(q,group):
+    return [q[k] for k in ENUM_FIELDS[group*13:(group+1)*13]]
+
+def enum_progress(q):
+    # A single contiguous prefix of complete, bounded stages. At most one failed stage.
+    prior=q[QUERY_FIELDS[0]]!=0
+    progress=[]
+    for group in range(2):
+        values=enum_values(q,group);expected=enum_expected(q,group)
+        for index,(a,b) in enumerate(ENUM_STAGES):
+            seen=values[a]!=0
+            if any((x!=0)!=seen for x in values[a:b]) or (seen and not prior):return None
+            passed=seen and values[a:b]==expected[a:b]
+            if seen:progress.append((group,index,passed))
+            prior=passed
+    return progress
+
+def valid_queries(q):
+    if type(q) is not dict or set(q)!=set(QUERY_FIELDS):return False
+    if not all(n.integer(q[k],0,5 if k.endswith("LocationCategory") else 2) for k in QUERY_FIELDS[:12]):return False
+    if not all(n.integer(q[k],0,ENUM_MAX[i%13]) for i,k in enumerate(ENUM_FIELDS)):return False
+    observed=q[QUERY_FIELDS[0]]!=0
+    if not all((q[k+"LocationCategory"]!=0)==observed and (q[k+"ErrorCategory"]!=0)==observed for k in QUERY_PREFIXES):return False
+    progress=enum_progress(q)
+    if progress is None:return False
+    values=[q[k] for k in ARRAY_FIELDS]
+    if not all(n.integer(v,0,m) for v,m in zip(values,ARRAY_MAX)):return False
+    seen=values[0]!=0
+    if any((v!=0)!=seen for v in values):return False
+    return not seen or (len(progress)==8 and all(stage[2] for stage in progress))
+
+def array_locations_match(q):
+    if not valid_queries(q):return None
+    values=[q[k] for k in ARRAY_FIELDS]
+    if not all(values):return None
+    zero,alias,zero_error,one,distinct,one_error,outside,outside_error=values
+    return (zero==q[QUERY_FIELDS[0]] and zero in (2,3,4) and one in (2,3,4)
+        and (one!=zero or zero==4) and alias==zero_error==distinct==one_error==outside==outside_error==1)
+
+def enumeration_match(q,group):
+    if not valid_queries(q):return None
+    values=enum_values(q,group)
+    if not all(values):return None
+    return values==enum_expected(q,group)
+
+def group_match(q,start):
+    if not valid_queries(q) or any(q[k+"ErrorCategory"]!=1 for k in QUERY_PREFIXES[start:start+2]):return None
+    a,b=[q[k+"LocationCategory"] for k in QUERY_PREFIXES[start:start+2]]
+    return (a in (2,3,4) if start==0 else a==3 if start==2 else a==2) and b==1
+
+def no_query_errors(q):
+    return valid_queries(q) and all(q[k+"ErrorCategory"]==1 for k in QUERY_PREFIXES)
+
+def fragment_range(q):
+    return valid_queries(q) and all(q[k+"LocationCategory"] in (1,2,3,4) for k in QUERY_PREFIXES[4:])
+
+def linked_queries_match(q):
+    return no_query_errors(q) and group_match(q,0) is True and group_match(q,2) is True and fragment_range(q)
+
+def complete_queries(q):
+    return linked_queries_match(q) and enumeration_match(q,0) is True and enumeration_match(q,1) is True and array_locations_match(q) is True
+
+def query_diagnostic_consistent(q,phase,diag,native):
+    if q is None:return diag is None and not native and phase<14
+    if not valid_queries(q):return False
+    observed=q[QUERY_FIELDS[0]]!=0
+    progress=enum_progress(q)
+    if observed and phase<14:return False
+    if progress and (phase<15 or not linked_queries_match(q)):return False
+    if any(q[k] for k in ARRAY_FIELDS) and (phase<15 or not linked_queries_match(q)):return False
+    if phase>=15 and not linked_queries_match(q):return False
+    if phase>=16 and not complete_queries(q):return False
+    if native and not complete_queries(q):return False
+    if diag is not None:
+        site=diag["failedCheck"]
+        if site==MINOR_SITE:return phase==8 and not observed
+        if site==QUERY_CONTEXT_SITE:return phase==14 and not observed
+        if site==QUERY_ERROR_SITE:return phase==14 and observed and not no_query_errors(q)
+        if site==UNIFORM_CONTROL_SITE:return phase==14 and no_query_errors(q) and group_match(q,0) is False
+        if site==ATTRIBUTE_CONTROL_SITE:return phase==14 and no_query_errors(q) and group_match(q,0) is True and group_match(q,2) is False
+        if site==FRAGMENT_RANGE_SITE:return phase==14 and no_query_errors(q) and group_match(q,0) is True and group_match(q,2) is True and not fragment_range(q)
+        if site==ENUM_CONTEXT_SITE:return phase==15 and not progress
+        if site in ENUM_SITES:return phase==15 and bool(progress) and progress[-1][1]==ENUM_SITES.index(site) and not progress[-1][2]
+        if site==ARRAY_SITE:return phase==15 and array_locations_match(q) is False
+        if site in ISOLATION_SITES:return phase==19 and complete_queries(q)
+        if site in PAIR_SITES:return phase==16 and complete_queries(q)
+        if phase==15 and progress:return False
+        if phase==14 and observed:return False
+    return True
+
+def validate(r):
+    need(type(r) is dict and set(r)==FIELDS and all(type(r[k]) is bool for k in FLAGS),"app_shape")
+    need(r["outcome"] in ("pass","incomplete"),"app_category")
+    tr=r["trace"];need(type(tr) is list and len(tr)<=29 and all(n.integer(v,1,29) for v in tr),"trace_shape")
+    native=r["native"];need(type(native) is dict and set(native)<=set(NATIVE)
+        and all(n.integer(v,0,0xffffffff) for v in native.values()),"native_shape")
+    phase=r["lastCompletedPhase"];diag=r["nativeDiagnostic"]
+    need(n.integer(phase,-1,29),"last_native_phase_shape")
+    if diag is not None:
+        need(type(diag) is dict and set(diag)==DIAGNOSTIC_FIELDS
+             and n.integer(diag["lastCompletedPhase"],0,29) and diag["lastCompletedPhase"]==phase
+             and n.integer(diag["failedCheck"],1,MAX_CHECK_SITE)
+             and r["outcome"]=="incomplete" and not native and not tr
+             and all(r[k] is True for k in FLAGS),"native_diagnostic_shape")
+    need(query_diagnostic_consistent(r["outputQueries"],phase,diag,native),"interface_query_shape_or_phase")
+    return r
+
+def full_pass(r,code):
+    v=r["native"]
+    return (code==-1 and r["outcome"]=="pass" and all(r[k] is True for k in FLAGS) and r["trace"]==TRACE
+        and set(v)==set(NATIVE) and [v[k] for k in NATIVE]==EXPECTED
+        and r["lastCompletedPhase"]==29 and r["nativeDiagnostic"] is None and complete_queries(r["outputQueries"]))
+def cardinality(values):
+    return "none" if not values else "one" if len(values)==1 else "multiple"
+
+def classify_instrumentation(output):
+    # Store only bounded status categories and a contiguous own-app checkpoint prefix.
+    # No stdout, stack, process IDs, raw GL names or pixel data are retained.
+    lines=output.splitlines()
+    report_lines=[s for s in lines if s.startswith("INSTRUMENTATION_RESULT: reportJson=")]
+    code_lines=[s for s in lines if s.startswith("INSTRUMENTATION_CODE:")]
+    markers=[i for i,s in enumerate(lines) if s.startswith("INSTRUMENTATION_STATUS: blacklabCheckpoint=")]
+    own_codes=sum(s=="INSTRUMENTATION_STATUS_CODE: 100" for s in lines)
+    checkpoints=[]
+    valid=len(markers)<=33 and own_codes==len(markers)
+    for i in markers[:33]:
+        match=re.fullmatch(r"INSTRUMENTATION_STATUS: blacklabCheckpoint=(0|[1-9][0-9]?)",lines[i])
+        if (not match or i+1>=len(lines) or lines[i+1]!="INSTRUMENTATION_STATUS_CODE: 100"
+                or int(match.group(1))!=len(checkpoints) or int(match.group(1))>32):
+            valid=False;break
+        checkpoints.append(int(match.group(1)))
+    if not valid:checkpoints=[]
+    code_class=cardinality(code_lines)
+    if code_class=="one":
+        line=code_lines[0]
+        code_class=("success" if line=="INSTRUMENTATION_CODE: -1" else "canceled" if line=="INSTRUMENTATION_CODE: 0"
+                    else "other" if re.fullmatch(r"INSTRUMENTATION_CODE: -?[0-9]+",line) else "malformed")
+    report_class=cardinality(report_lines)
+    if report_class=="one":
+        line=report_lines[0]
+        if len(line)>12000+len("INSTRUMENTATION_RESULT: reportJson=") or not re.fullmatch(r"INSTRUMENTATION_RESULT: reportJson=\{.*\}",line):
+            report_class="malformed_or_oversize"
+        else:report_class="single_candidate"
+    return {"reportMarkerCategory":report_class,"completionCodeCategory":code_class,
+        "checkpointSequenceValid":valid,"checkpointCount":len(checkpoints),
+        "lastCheckpoint":checkpoints[-1] if checkpoints else None,
+        "lastNativePhase":checkpoints[-1]-3 if checkpoints and checkpoints[-1]>=3 else None,
+        "processCrashMarkerObserved":any(s in ("INSTRUMENTATION_RESULT: shortMsg=Process crashed.","INSTRUMENTATION_RESULT: shortMsg=Process crashed") for s in lines),
+        "instrumentationFailedMarkerObserved":any(s.startswith("INSTRUMENTATION_FAILED:") for s in lines),
+        "rawOutputRetained":False}
+
+def diagnostic_consistent(app,status):
+    phase=app["lastCompletedPhase"]
+    return (status["checkpointSequenceValid"] and
+        (status["lastNativePhase"]==phase if phase>=0 else status["lastNativePhase"] is None))
+
+def parse_result(output):
+    items=re.findall(r"(?m)^INSTRUMENTATION_RESULT: reportJson=(\{[^\r\n]*\})\r?$",output)
+    codes=re.findall(r"(?m)^INSTRUMENTATION_CODE: (-?\d+)\r?$",output)
+    need(len(items)==1 and len(items[0])<=12000 and len(codes)==1 and codes[0] in ("-1","0"),"report_missing_or_ambiguous")
+    r=validate(json.loads(items[0],object_pairs_hook=n.strict_pairs));code=int(codes[0])
+    need((code==-1)==(r["outcome"]=="pass"),"instrumentation_code_mismatch")
+    return r,code
+def selected_x86_64(text):
+    return re.findall(r"(?m)^\s*primaryCpuAbi=(\S+)\s*$",text)==["x86_64"]
+
+def native_guest_admission(abi,kernel,api,abilist):
+    return abi=="x86_64" and kernel=="x86_64" and api=="35" and abilist.split(",")[0]=="x86_64"
+
+def enum_identifiers_distinct(source):
+    # This probe deliberately has two simple file-scope enum declarations.
+    # Check the complete shared identifier namespace, not only report fields.
+    groups=re.findall(r"\benum\s*\{([^{}]*)\}\s*;",source)
+    if len(groups)!=2:return False
+    names=[]
+    for group in groups:
+        for part in group.split(","):
+            match=re.fullmatch(r"\s*([A-Z][A-Z0-9_]*)\s*(?:=\s*\d+\s*)?",part)
+            if not match:return False
+            names.append(match.group(1))
+    return len(names)==len(set(names))
+
+def self_test():
+    from copy import deepcopy
+    from itertools import product
+    good={**{k:True for k in FLAGS},"outcome":"pass","trace":TRACE.copy(),"native":dict(zip(NATIVE,EXPECTED)),"lastCompletedPhase":29,"nativeDiagnostic":None,"outputQueries":{"uniformActiveLocationCategory":2,"uniformActiveErrorCategory":1,"uniformAbsentLocationCategory":1,"uniformAbsentErrorCategory":1,"attributeActiveLocationCategory":3,"attributeActiveErrorCategory":1,"attributeAbsentLocationCategory":1,"attributeAbsentErrorCategory":1,"fragmentActiveLocationCategory":2,"fragmentActiveErrorCategory":1,"fragmentAbsentLocationCategory":1,"fragmentAbsentErrorCategory":1,"activeUniformCountCategory":2,"activeUniformCountErrorCategory":1,"activeUniformMaxNameLengthCategory":1,"activeUniformMaxNameLengthErrorCategory":1,"activeUniformReturnedLengthCategory":1,"activeUniformSizeCategory":1,"activeUniformTypeCategory":1,"activeUniformNameMatchCategory":1,"activeUniformBufferGuardCategory":1,"activeUniformEnumerationErrorCategory":1,"activeUniformRequeryLocationCategory":2,"activeUniformRequeryExactLocationCategory":1,"activeUniformRequeryErrorCategory":1,"activeAttributeCountCategory":2,"activeAttributeCountErrorCategory":1,"activeAttributeMaxNameLengthCategory":1,"activeAttributeMaxNameLengthErrorCategory":1,"activeAttributeReturnedLengthCategory":1,"activeAttributeSizeCategory":1,"activeAttributeTypeCategory":1,"activeAttributeNameMatchCategory":1,"activeAttributeBufferGuardCategory":1,"activeAttributeEnumerationErrorCategory":1,"activeAttributeRequeryLocationCategory":3,"activeAttributeRequeryExactLocationCategory":1,"activeAttributeRequeryErrorCategory":1,"arrayZeroLocationCategory":2,"arrayZeroAliasCategory":1,"arrayZeroErrorCategory":1,"arrayOneLocationCategory":3,"arrayOneDistinctCategory":1,"arrayOneErrorCategory":1,"arrayOutOfRangeLocationCategory":1,"arrayOutOfRangeErrorCategory":1}}
+    def output(r,code=-1):return "INSTRUMENTATION_RESULT: reportJson="+json.dumps(r)+"\nINSTRUMENTATION_CODE: "+str(code)+"\n"
+    def checkpoints(values):return "".join("INSTRUMENTATION_STATUS: blacklabCheckpoint="+str(i)+"\nINSTRUMENTATION_STATUS_CODE: 100\n" for i in values)
+    assert full_pass(*parse_result(output(good)))
+    java=(HERE/"ArmTextureLayersProbe.java").read_text()
+    def java_oracle(s):
+        f=re.findall(r'static final String\[\] FIELDS=\{([^{}]+)\};',s)
+        q=re.findall(r'static final String\[\] QUERY_FIELDS=\{([^{}]+)\};',s)
+        e=re.findall(r'static final long\[\] EXPECTED=\{([^{}]+)\};',s)
+        if len(f)!=1 or len(q)!=1 or len(e)!=1:return False
+        names=re.findall(r'"([A-Za-z][A-Za-z0-9]*)"',f[0])
+        queries=re.findall(r'"([A-Za-z][A-Za-z0-9]*)"',q[0])
+        tokens=[v.strip() for v in e[0].split(",")]
+        return (tuple(names)==NATIVE and queries==QUERY_FIELDS and len(tokens)==len(EXPECTED)
+            and all(re.fullmatch(r'(0|[1-9][0-9]*)(L)?',v) for v in tokens)
+            and [int(v.rstrip("L")) for v in tokens]==EXPECTED
+            and all(v<=2147483647 or t.endswith("L") for v,t in zip(EXPECTED,tokens)))
+    assert java_oracle(java)
+    rejected=0
+    for old,new in (("2220020165L","2220020165"),("2220020165L","399059433"),('"machine","pointerBytes"','"pointerBytes","machine"'),("EXPECTED={62,8,","EXPECTED={62,8,8,"),('"uniformActiveLocationCategory"','"fakeCategory"')):
+        mutant=java.replace(old,new,1);assert mutant!=java and not java_oracle(mutant);rejected+=1
+    colors=[[32,96,160,224],[8,40,72,104],[112,48,176,208],[8,40,72,104],[32,96,160,224],[8,40,72,104]]
+    def fnv(data):
+        h=2166136261
+        for b in data:h=((h^b)*16777619)&0xffffffff
+        return h
+    images=[bytes(color)*64 for color in colors];v=good["native"]
+    destination=[16,64,128,240];write_mask=[True,False,True,False]
+    assert all(a!=b for a,b in zip(colors[2],destination))
+    mixed=[v if enabled else d for v,d,enabled in zip(colors[2],destination,write_mask)]
+    assert mixed==[112,64,176,240] and sum(write_mask)*64==128
+    images[2]=bytes(mixed)*64
+    assert images[0]==images[4] and images[1]==images[3]==images[5] and all(a!=b for a,b in zip(images[0],images[2]))
+    assert [fnv(img) for img in images]==[v[f"read{i}Hash"] for i in range(6)]
+    assert all(v[f"read{i}Matches"]==256 for i in range(6)) and v["totalByteComparisons"]==1536 and v["disabledTargetBytes"]==768
+    assert v["compiledShaders"]==2 and v["linkedPrograms"]==2 and v["initialDraws"]==v["returnedFirstProgramDraws"]==v["secondProgramDraws"]==1
+    assert v["readbacks"]==v["targetClears"]==6 and v["queryAttempts"]==v["queryNoErrorCount"]==6
+    assert v["uniformWrites"]==2 and v["uniformReadbackMatches"]==4 and v["bulkUniformCalls"]==2 and v["bulkUniformElementsReadbacks"]==4 and v["vertexAttributeVerified"]==3 and v["programIsolationChecks"]==2 and v["currentProgramElementReadbacks"]==4 and v["secondProgramLocationsVerified"]==1 and v["returnedFirstProgramVerified"]==1 and v["glErrorsAbsent"]==1 and v["arrayLocationsVerified"]==1 and v["inactiveProgramElementReadbacks"]==4 and v["vertexBufferCreated"]==1 and v["targetRoutingChecks"]==13 and v["glObjectsDeleted"]==9 and v["distinctProgramsVerified"]==1 and v["matchingShaderAttachments"]==2 and v["colorMaskStages"]==2 and v["colorMaskBindingChecks"]==4 and v["colorMaskStoreStateChecks"]==2 and v["colorMaskPointerChecks"]==2 and v["colorMaskReadCalls"]==2 and v["colorMaskMapStateChecks"]==2 and v["colorMaskUnmaps"]==2 and v["colorMaskPostUnmappedChecks"]==2 and v["colorMaskReadBytes"]==64 and v["colorMaskCompletionChecks"]==2 and v["colorMaskFullDraws"]==2 and v["colorMaskPartialDraws"]==1 and v["colorMaskDrawPointerChecks"]==3 and v["colorMaskDrawVertices"]==12 and v["colorMaskWrittenBytes"]==128 and v["colorMaskRetainedBytes"]==128 and v["colorMaskPreclearChecks"]==3 and v["colorMaskDrawStateChecks"]==3 and v["colorMaskRestoreChecks"]==3
+    assert v["activeInterfaceCountsVerified"]==v["activeInterfaceMaxNameLengthsVerified"]==v["activeInterfaceRecordsVerified"]==v["enumeratedLocationsVerified"]==2
+    source=(HERE/"arm_texture_layers_probe.c").read_text()
+    source_map=json.loads((HERE/"diagnostic_sites.json").read_text())
+    def source_checks(s):
+        items=[]
+        for m in re.finditer(r"\brequire_check\((\d+),",s):
+            start=m.end();end=start;depth=1
+            while end<len(s) and depth:
+                if s[end]=="(":depth+=1
+                elif s[end]==")":depth-=1
+                end+=1
+            if depth:raise AssertionError("unclosed check")
+            items.append({"id":int(m[1]),"expression":re.sub(r"\s+","",s[start:end-1])})
+        return items
+    baseline_bytes=(HERE.parent/"x86_app_uniform_program_isolation"/"arm_texture_layers_probe.c").read_bytes()
+    assert hashlib.sha1(b"blob "+str(len(baseline_bytes)).encode("ascii")+b"\x00"+baseline_bytes).hexdigest()=="7753f9abb08b3c7ae5935a6065d680d16586a4af"
+    expected_source=baseline_bytes.decode("utf-8")
+    replacements=[["/* Batch126 two distinct linked programs with identical shaders and isolated uniform arrays across A-B-A draws. */","/* Batch160 valid color write mask shader draw with distinct destination channels and restoration. */"],["F_MATCHING_SHADER_ATTACHMENTS, F_EVENT_COUNT, F_FIELD_COUNT","F_MATCHING_SHADER_ATTACHMENTS, F_COLOR_MASK_STAGES, F_COLOR_MASK_BINDING_CHECKS, F_COLOR_MASK_STORE_STATE_CHECKS, F_COLOR_MASK_POINTER_CHECKS, F_COLOR_MASK_READ_CALLS, F_COLOR_MASK_MAP_STATE_CHECKS, F_COLOR_MASK_UNMAPS, F_COLOR_MASK_POST_UNMAPPED_CHECKS, F_COLOR_MASK_READ_BYTES, F_COLOR_MASK_COMPLETION_CHECKS, F_COLOR_MASK_FULL_DRAWS, F_COLOR_MASK_PARTIAL_DRAWS, F_COLOR_MASK_DRAW_POINTER_CHECKS, F_COLOR_MASK_DRAW_VERTICES, F_COLOR_MASK_WRITTEN_BYTES, F_COLOR_MASK_RETAINED_BYTES, F_COLOR_MASK_PRECLEAR_CHECKS, F_COLOR_MASK_DRAW_STATE_CHECKS, F_COLOR_MASK_RESTORE_CHECKS, F_EVENT_COUNT, F_FIELD_COUNT"],["static void verify_program_isolation(State *s,","static void verify_color_mask_draw_store(State *s,GLuint a,GLuint b,GLuint current,GLuint vao,GLuint vbo,GLuint index,int restore){\n    const GLfloat expected[8]={ -1.0f,-1.0f,1.125f,-1.0f,-1.0f,1.125f,1.25f,1.125f };\n    require_check(76,sizeof(GLfloat)==4&&sizeof(expected)==32&&SIDE==8&&a!=b&&restore==(int)s->v[F_COLOR_MASK_STAGES]&&current==(restore?a:b)&&(GLuint)get_int(GL_CURRENT_PROGRAM)==current&&(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&get_int(GL_ARRAY_BUFFER_BINDING)==0&&glIsBuffer(vbo)&&s->v[F_UNIFORM_WRITES]==2&&s->v[F_LINKED_PROGRAMS]==2);gl_ok();++s->v[F_COLOR_MASK_BINDING_CHECKS];\n    void *pointer=(void *)(uintptr_t)1;glGetVertexAttribPointerv(index,GL_VERTEX_ATTRIB_ARRAY_POINTER,&pointer);gl_ok();\n    require_check(77,pointer==NULL&&(GLuint)attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING)==vbo&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_ENABLED)==GL_TRUE&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_SIZE)==2&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_TYPE)==GL_FLOAT&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_STRIDE)==8&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_NORMALIZED)==GL_FALSE);++s->v[F_COLOR_MASK_POINTER_CHECKS];\n    glBindBuffer(GL_ARRAY_BUFFER,vbo);gl_ok();\n    GLint mapped=-1,size=-1,usage=-1,flags=-1;GLint64 offset=-1,length=-1;\n    glGetBufferParameteriv(GL_ARRAY_BUFFER,GL_BUFFER_MAPPED,&mapped);gl_ok();glGetBufferParameteriv(GL_ARRAY_BUFFER,GL_BUFFER_SIZE,&size);gl_ok();glGetBufferParameteriv(GL_ARRAY_BUFFER,GL_BUFFER_USAGE,&usage);gl_ok();\n    require_check(84,(GLuint)get_int(GL_ARRAY_BUFFER_BINDING)==vbo&&mapped==GL_FALSE&&size==32&&usage==GL_STATIC_DRAW);++s->v[F_COLOR_MASK_STORE_STATE_CHECKS];\n    const void *ptr=glMapBufferRange(GL_ARRAY_BUFFER,0,sizeof(expected),GL_MAP_READ_BIT);gl_ok();\n    require_check(78,ptr!=NULL);\n    glGetBufferParameteriv(GL_ARRAY_BUFFER,GL_BUFFER_MAPPED,&mapped);gl_ok();glGetBufferParameteriv(GL_ARRAY_BUFFER,GL_BUFFER_ACCESS_FLAGS,&flags);gl_ok();glGetBufferParameteri64v(GL_ARRAY_BUFFER,GL_BUFFER_MAP_OFFSET,&offset);gl_ok();glGetBufferParameteri64v(GL_ARRAY_BUFFER,GL_BUFFER_MAP_LENGTH,&length);gl_ok();\n    require_check(79,mapped==GL_TRUE&&flags==GL_MAP_READ_BIT&&offset==0&&length==32);++s->v[F_COLOR_MASK_MAP_STATE_CHECKS];\n    if(restore){require_check(81,memcmp(ptr,expected,sizeof(expected))==0);}\n    else{require_check(80,memcmp(ptr,expected,sizeof(expected))==0);}\n    ++s->v[F_COLOR_MASK_READ_CALLS];s->v[F_COLOR_MASK_READ_BYTES]+=sizeof(expected);\n    require_check(82,glUnmapBuffer(GL_ARRAY_BUFFER)==GL_TRUE);gl_ok();++s->v[F_COLOR_MASK_UNMAPS];\n    mapped=-1;glGetBufferParameteriv(GL_ARRAY_BUFFER,GL_BUFFER_MAPPED,&mapped);gl_ok();\n    require_check(83,mapped==GL_FALSE);++s->v[F_COLOR_MASK_POST_UNMAPPED_CHECKS];\n    glBindBuffer(GL_ARRAY_BUFFER,0);gl_ok();\n    require_check(85,get_int(GL_ARRAY_BUFFER_BINDING)==0&&(GLuint)get_int(GL_CURRENT_PROGRAM)==current&&(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&glIsBuffer(vbo)&&(GLuint)attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING)==vbo&&s->v[F_UNIFORM_WRITES]==2&&s->v[F_LINKED_PROGRAMS]==2);gl_ok();++s->v[F_COLOR_MASK_BINDING_CHECKS];\n    require_check(86,s->v[F_COLOR_MASK_READ_CALLS]==restore+1&&s->v[F_COLOR_MASK_READ_BYTES]==(restore+1)*32&&s->v[F_COLOR_MASK_FULL_DRAWS]==1&&s->v[F_COLOR_MASK_PARTIAL_DRAWS]==restore);++s->v[F_COLOR_MASK_COMPLETION_CHECKS];++s->v[F_COLOR_MASK_STAGES];\n}\nstatic void verify_program_isolation(State *s,"],["    glDrawBuffers(outputs,colors);glUseProgram(program);glBindVertexArray(vao);","    glDrawBuffers(outputs,colors);glBindVertexArray(vao);"],["const GLfloat vertices[6]={-1.0f,-1.0f,3.0f,-1.0f,-1.0f,3.0f};","const GLfloat vertices[8]={ -1.0f,-1.0f,1.125f,-1.0f,-1.0f,1.125f,1.25f,1.125f };"],["    verify_program_isolation(&s,otherProgram,program,otherZero,otherOne,zero,one,otherFirst,otherSecond,first,second);","    verify_color_mask_draw_store(&s,program,otherProgram,otherProgram,vao,vbo,(GLuint)position,0);\n    verify_program_isolation(&s,otherProgram,program,otherZero,otherOne,zero,one,otherFirst,otherSecond,first,second);"],["    verify_program_isolation(&s,program,otherProgram,zero,one,otherZero,otherOne,first,second,otherFirst,otherSecond);mark(&s,20);","    verify_color_mask_draw_store(&s,program,otherProgram,program,vao,vbo,(GLuint)position,1);\n    verify_program_isolation(&s,program,otherProgram,zero,one,otherZero,otherOne,first,second,otherFirst,otherSecond);mark(&s,20);"],["    for(int i=0;i<PIXEL_BYTES;i++){require_check(31,pixels[i]==color[i%4]);h=(h^pixels[i])*UINT32_C(16777619);++s->v[field];++s->v[F_TOTAL_BYTE_COMPARISONS];}","    const GLubyte clear[4]={16,64,128,240};\n    for(int i=0;i<PIXEL_BYTES;i++){\n        const int channel=i%4,written=(channel==0||channel==2);\n        const GLubyte expected=field==F_READ_2_MATCHES&&!written?clear[channel]:color[channel];\n        require_check(31,pixels[i]==expected);\n        if(field==F_READ_2_MATCHES)++s->v[written?F_COLOR_MASK_WRITTEN_BYTES:F_COLOR_MASK_RETAINED_BYTES];\n        h=(h^pixels[i])*UINT32_C(16777619);++s->v[field];++s->v[F_TOTAL_BYTE_COMPARISONS];\n    }"],["    require_check(29,(GLuint)get_int(GL_CURRENT_PROGRAM)==program&&(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&glIsProgram(program)&&glIsVertexArray(vao));\n    verify_vertex(s,vbo,vao,index);glDrawArrays(GL_TRIANGLES,0,3);gl_ok();++s->v[updated==2?F_SECOND_PROGRAM_DRAWS:updated==1?F_RETURNED_FIRST_PROGRAM_DRAWS:F_INITIAL_DRAWS];","    const int masked=updated==2;\n    if(masked){glColorMask(GL_TRUE,GL_FALSE,GL_TRUE,GL_FALSE);gl_ok();}\n    glGetIntegerv(GL_VIEWPORT,box);gl_ok();glGetBooleanv(GL_COLOR_WRITEMASK,mask);gl_ok();\n    require_check(88,!glIsEnabled(GL_SCISSOR_TEST)&&box[0]==0&&box[1]==0&&box[2]==SIDE&&box[3]==SIDE&&!glIsEnabled(GL_BLEND)&&mask[0]==GL_TRUE&&mask[1]==(masked?GL_FALSE:GL_TRUE)&&mask[2]==GL_TRUE&&mask[3]==(masked?GL_FALSE:GL_TRUE));gl_ok();++s->v[F_COLOR_MASK_DRAW_STATE_CHECKS];\n    void *pointer=(void *)(uintptr_t)1;glGetVertexAttribPointerv(index,GL_VERTEX_ATTRIB_ARRAY_POINTER,&pointer);gl_ok();\n    require_check(29,(GLuint)get_int(GL_CURRENT_PROGRAM)==program&&(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&glIsProgram(program)&&glIsVertexArray(vao)&&get_int(GL_ARRAY_BUFFER_BINDING)==0&&pointer==NULL&&(updated==0||updated==1||updated==2)&&(masked==0||masked==1));++s->v[F_COLOR_MASK_DRAW_POINTER_CHECKS];\n    verify_vertex(s,vbo,vao,index);glDrawArrays(GL_TRIANGLE_STRIP,0,4);gl_ok();\n    if(masked){glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);gl_ok();}\n    glGetIntegerv(GL_VIEWPORT,box);gl_ok();glGetBooleanv(GL_COLOR_WRITEMASK,mask);gl_ok();\n    require_check(89,!glIsEnabled(GL_SCISSOR_TEST)&&box[0]==0&&box[1]==0&&box[2]==SIDE&&box[3]==SIDE&&!glIsEnabled(GL_BLEND)&&mask[0]==GL_TRUE&&mask[1]==GL_TRUE&&mask[2]==GL_TRUE&&mask[3]==GL_TRUE);gl_ok();++s->v[F_COLOR_MASK_RESTORE_CHECKS];++s->v[masked?F_COLOR_MASK_PARTIAL_DRAWS:F_COLOR_MASK_FULL_DRAWS];s->v[F_COLOR_MASK_DRAW_VERTICES]+=4;++s->v[updated==2?F_SECOND_PROGRAM_DRAWS:updated==1?F_RETURNED_FIRST_PROGRAM_DRAWS:F_INITIAL_DRAWS];"],["require_check(64,s.v[F_QUERY_ATTEMPTS]==6&&s.v[F_QUERY_NO_ERROR_COUNT]==6&&s.v[F_INITIAL_DRAWS]==1&&s.v[F_RETURNED_FIRST_PROGRAM_DRAWS]==1&&s.v[F_SECOND_PROGRAM_DRAWS]==1&&s.v[F_READBACKS]==6&&s.v[F_TARGET_CLEARS]==6&&s.v[F_TOTAL_BYTE_COMPARISONS]==1536&&s.v[F_DISABLED_TARGET_BYTES]==768&&s.v[F_TARGET_ROUTING_CHECKS]==13&&s.v[F_VERTEX_BUFFER_CREATED]==1&&s.v[F_VERTEX_ATTRIBUTE_VERIFIED]==3&&s.v[F_ARRAY_LOCATIONS_VERIFIED]==1&&s.v[F_UNIFORM_WRITES]==2&&s.v[F_UNIFORM_READBACK_MATCHES]==4&&s.v[F_INACTIVE_PROGRAM_ELEMENT_READBACKS]==4&&s.v[F_BULK_UNIFORM_CALLS]==2&&s.v[F_BULK_UNIFORM_ELEMENTS_READBACKS]==4&&s.v[F_PROGRAM_ISOLATION_CHECKS]==2&&s.v[F_CURRENT_PROGRAM_ELEMENT_READBACKS]==4&&s.v[F_SECOND_PROGRAM_LOCATIONS_VERIFIED]==1&&s.v[F_RETURNED_FIRST_PROGRAM_VERIFIED]==1&&s.v[F_DISTINCT_PROGRAMS_VERIFIED]==1&&s.v[F_MATCHING_SHADER_ATTACHMENTS]==2&&s.v[F_LINKED_PROGRAMS]==2&&eglGetCurrentContext()==ctx);mark(&s,23);","require_check(64,s.v[F_QUERY_ATTEMPTS]==6&&s.v[F_QUERY_NO_ERROR_COUNT]==6&&s.v[F_INITIAL_DRAWS]==1&&s.v[F_RETURNED_FIRST_PROGRAM_DRAWS]==1&&s.v[F_SECOND_PROGRAM_DRAWS]==1&&s.v[F_READBACKS]==6&&s.v[F_TARGET_CLEARS]==6&&s.v[F_TOTAL_BYTE_COMPARISONS]==1536&&s.v[F_DISABLED_TARGET_BYTES]==768&&s.v[F_TARGET_ROUTING_CHECKS]==13&&s.v[F_VERTEX_BUFFER_CREATED]==1&&s.v[F_VERTEX_ATTRIBUTE_VERIFIED]==3&&s.v[F_ARRAY_LOCATIONS_VERIFIED]==1&&s.v[F_UNIFORM_WRITES]==2&&s.v[F_UNIFORM_READBACK_MATCHES]==4&&s.v[F_INACTIVE_PROGRAM_ELEMENT_READBACKS]==4&&s.v[F_BULK_UNIFORM_CALLS]==2&&s.v[F_BULK_UNIFORM_ELEMENTS_READBACKS]==4&&s.v[F_PROGRAM_ISOLATION_CHECKS]==2&&s.v[F_CURRENT_PROGRAM_ELEMENT_READBACKS]==4&&s.v[F_SECOND_PROGRAM_LOCATIONS_VERIFIED]==1&&s.v[F_RETURNED_FIRST_PROGRAM_VERIFIED]==1&&s.v[F_DISTINCT_PROGRAMS_VERIFIED]==1&&s.v[F_MATCHING_SHADER_ATTACHMENTS]==2&&s.v[F_LINKED_PROGRAMS]==2&&s.v[F_COLOR_MASK_STAGES]==2&&s.v[F_COLOR_MASK_BINDING_CHECKS]==4&&s.v[F_COLOR_MASK_STORE_STATE_CHECKS]==2&&s.v[F_COLOR_MASK_POINTER_CHECKS]==2&&s.v[F_COLOR_MASK_READ_CALLS]==2&&s.v[F_COLOR_MASK_MAP_STATE_CHECKS]==2&&s.v[F_COLOR_MASK_UNMAPS]==2&&s.v[F_COLOR_MASK_POST_UNMAPPED_CHECKS]==2&&s.v[F_COLOR_MASK_READ_BYTES]==64&&s.v[F_COLOR_MASK_COMPLETION_CHECKS]==2&&s.v[F_COLOR_MASK_FULL_DRAWS]==2&&s.v[F_COLOR_MASK_PARTIAL_DRAWS]==1&&s.v[F_COLOR_MASK_DRAW_POINTER_CHECKS]==3&&s.v[F_COLOR_MASK_DRAW_VERTICES]==12&&s.v[F_COLOR_MASK_WRITTEN_BYTES]==128&&s.v[F_COLOR_MASK_RETAINED_BYTES]==128&&s.v[F_COLOR_MASK_PRECLEAR_CHECKS]==3&&s.v[F_COLOR_MASK_DRAW_STATE_CHECKS]==3&&s.v[F_COLOR_MASK_RESTORE_CHECKS]==3&&eglGetCurrentContext()==ctx);mark(&s,23);"],["Java_org_blacklab_x86uniformprogramisolation_ArmTextureLayersProbe_observe","Java_org_blacklab_x86colormaskdraw_ArmTextureLayersProbe_observe"],["    const GLfloat clear0[4]={0,0,0,0},guard[4]={8.0f/255.0f,40.0f/255.0f,72.0f/255.0f,104.0f/255.0f};","    GLint box[4]={-1,-1,-1,-1};GLboolean mask[4]={GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE};glGetIntegerv(GL_VIEWPORT,box);gl_ok();glGetBooleanv(GL_COLOR_WRITEMASK,mask);gl_ok();\n    require_check(87,!glIsEnabled(GL_SCISSOR_TEST)&&box[0]==0&&box[1]==0&&box[2]==SIDE&&box[3]==SIDE&&!glIsEnabled(GL_BLEND)&&mask[0]==GL_TRUE&&mask[1]==GL_TRUE&&mask[2]==GL_TRUE&&mask[3]==GL_TRUE);gl_ok();++s->v[F_COLOR_MASK_PRECLEAR_CHECKS];\n    const GLfloat clear0[4]={16.0f/255.0f,64.0f/255.0f,128.0f/255.0f,240.0f/255.0f},guard[4]={8.0f/255.0f,40.0f/255.0f,72.0f/255.0f,104.0f/255.0f};"],["glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);glViewport(0,0,SIDE,SIDE);","glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);glViewport(0,0,SIDE,SIDE);glScissor(0,0,SIDE,SIDE);gl_ok();"]]
+    for old,new in replacements:
+        assert expected_source.count(old)==1
+        expected_source=expected_source.replace(old,new)
+    def source_guard(s):
+        return (s==expected_source and enum_identifiers_distinct(s) and source_checks(s)==source_map["checks"]
+            and s.count("link_program(&s,vert,frag)")==2 and s.count("enumerate_active(&s,program,")==2 and s.count("set_bulk_uniform(&s,")==2 and s.count("glUniform4fv(")==1 and s.count("glUniform4fv(base,2,rgba)")==1
+            and s.count("verify_program_isolation(&s,")==2 and s.count("draw_case(&s,")==3 and s.count("verify_program_pair(&s,")==1
+            and s.index("set_bulk_uniform(&s,program,")<s.index("draw_case(&s,")<s.index("set_bulk_uniform(&s,otherProgram,")<s.index("verify_program_isolation(&s,otherProgram,program,")<s.index("draw_case(&s,fb,targets,vao,otherProgram,")<s.index("verify_program_isolation(&s,program,otherProgram,")<s.index("draw_case(&s,fb,targets,vao,program,vbo,(GLuint)position,1)")
+            and s.count("verify_color_mask_draw_store(&s,")==2 and s.count("glMapBufferRange(GL_ARRAY_BUFFER,0,sizeof(expected),GL_MAP_READ_BIT)")==1 and s.count("glUnmapBuffer(GL_ARRAY_BUFFER)")==1 and s.count("glBufferData(")==1 and s.count("glGenBuffers(")==1 and s.count("glVertexAttribPointer(")==1 and s.count("glGetVertexAttribPointerv(")==2 and s.count("glDrawArrays(GL_TRIANGLE_STRIP,0,4)")==1 and s.count("glEnable(GL_SCISSOR_TEST)")==0 and s.count("glDisable(GL_SCISSOR_TEST)")==1 and s.count("glColorMask(GL_TRUE,GL_FALSE,GL_TRUE,GL_FALSE)")==1 and s.count("glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE)")==2 and s.count("glGetBooleanv(GL_COLOR_WRITEMASK,mask)")==3 and s.count("glViewport(0,0,SIDE,SIDE)")==1 and s.count("glGetIntegerv(GL_VIEWPORT,box)")==3 and "glEnable(GL_BLEND)" not in s and "GL_MAP_WRITE_BIT" not in s and "glBufferSubData(" not in s and "glCopyBufferSubData(" not in s and "glFlushMappedBufferRange(" not in s
+            and s.index("const int masked=updated==2;")<s.index("glDrawArrays(GL_TRIANGLE_STRIP,0,4)")<s.index("require_check(89,")<s.index("s->v[F_COLOR_MASK_DRAW_VERTICES]+=4;")
+            and s.index("set_bulk_uniform(&s,otherProgram,")<s.index("verify_color_mask_draw_store(&s,program,otherProgram,otherProgram,vao,vbo,(GLuint)position,0);")<s.index("verify_program_isolation(&s,otherProgram,program,otherZero,otherOne,zero,one,otherFirst,otherSecond,first,second);")<s.index("draw_case(&s,fb,targets,vao,otherProgram,")<s.index("verify_color_mask_draw_store(&s,program,otherProgram,program,vao,vbo,(GLuint)position,1);")<s.index("verify_program_isolation(&s,program,otherProgram,zero,one,otherZero,otherOne,first,second,otherFirst,otherSecond);mark(&s,20);")
+            and "glUseProgram(" not in s[s.index("static void draw_case("):s.index("\n}",s.index("static void draw_case("))] and s.count("glLinkProgram(")==1 and s.count("glShaderSource(")==1 and s.count("glCompileShader(")==1
+            and "glUniform4f(" not in s and "glUniform1i(" not in s and "gl_VertexID" not in s and "eglGetProcAddress" not in s)
+    assert source_guard(source)
+    assert sorted(x["id"] for x in source_map["checks"])==list(range(1,MAX_CHECK_SITE+1))
+    assert [int(x) for x in re.findall(r"mark\(&s,(\d+)\)",source)]==TRACE
+    for x in source_map["checks"]:
+        marker="require_check("+str(x["id"])+","
+        mutant=source.replace(marker,"require_check(999,",1);assert not source_guard(mutant);rejected+=1
+    for old,new in [["GL_ACTIVE_UNIFORMS:GL_ACTIVE_ATTRIBUTES","GL_ACTIVE_ATTRIBUTES:GL_ACTIVE_UNIFORMS"],["glGetActiveUniform(program,0,maximum","glGetActiveUniform(program,1,maximum"],["maximum<=64);","maximum<=128);"],["memcmp(name,expected,expectedLength+1)==0","memcmp(name,expected,expectedLength)==0"],["for(int i=maximum;i<64;i++)","for(int i=64;i<64;i++)"],["location==original&&location>=0","location>=0"],["uniform vec4 tint[2]","uniform vec4 tint"],["size==(kind==0?2:1)","size==1"],["one!=zero&&outside==-1","one>=0&&outside==-1"],["GLuint otherProgram=link_program(&s,vert,frag);","GLuint otherProgram=program;"],["a!=b&&glIsProgram(a)","glIsProgram(a)"],["glGetAttachedShaders(programs[i],2,&count,attached)","glGetAttachedShaders(programs[0],2,&count,attached)"],["linked==GL_TRUE&&count==2","count==2"],["glGetUniformLocation(otherProgram,\"tint[1]\")","glGetUniformLocation(program,\"tint[1]\")"],["otherOne!=otherZero","otherOne>=0"],["set_bulk_uniform(&s,otherProgram,otherBase,otherZero,otherOne,otherFirst,otherSecond);",";"],["verify_program_isolation(&s,otherProgram,program,","verify_program_isolation(&s,program,program,"],["glGetUniformfv(current,locations[j],got)","glGetUniformfv(inactive,locations[j],got)"],["require_check(28,got[i]==(GLfloat)expected[j][i]/255.0f)","require_check(28,1)"],["verify_other_element(s,inactive,inactiveZero,otherFirst)","verify_other_element(s,current,zero,first)"],["verify_other_element(s,inactive,inactiveOne,otherSecond);",";"],["require_check(24,got[i]==(GLfloat)color[i]/255.0f)","require_check(24,1)"],["draw_case(&s,fb,targets,vao,otherProgram,vbo,(GLuint)otherPosition,2)","draw_case(&s,fb,targets,vao,program,vbo,(GLuint)position,2)"],["verify_program_isolation(&s,program,otherProgram,","verify_program_isolation(&s,otherProgram,otherProgram,"],["s.v[F_READ_4_HASH]=read_target(&s,0,initial,F_READ_4_MATCHES)","s.v[F_READ_4_HASH]=read_target(&s,0,otherColor,F_READ_4_MATCHES)"],["glUniform4fv(base,2,rgba)","glUniform4fv(base,1,rgba)"],["rgba[4+i]=(GLfloat)second[i]","rgba[4+i]=(GLfloat)first[i]"],["glDeleteProgram(otherProgram);",";"],["glDrawBuffers(outputs,colors);glBindVertexArray(vao);","glDrawBuffers(outputs,colors);glUseProgram(program);glBindVertexArray(vao);"],["const GLfloat vertices[8]={ -1.0f,-1.0f,1.125f,-1.0f,-1.0f,1.125f,1.25f,1.125f };","const GLfloat vertices[8]={0};"],["get_int(GL_ARRAY_BUFFER_BINDING)==0&&pointer==NULL","pointer==NULL"],["pointer==NULL&&(updated==0","(updated==0"],["glVertexAttribPointer((GLuint)position,2,GL_FLOAT,GL_FALSE,2*sizeof(GLfloat),NULL);","glVertexAttribPointer((GLuint)position,2,GL_FLOAT,GL_FALSE,2*sizeof(GLfloat),(const void *)(uintptr_t)8);"],["mapped==GL_FALSE&&size==32&&usage==GL_STATIC_DRAW","size==32"],["glMapBufferRange(GL_ARRAY_BUFFER,0,sizeof(expected),GL_MAP_READ_BIT)","glMapBufferRange(GL_ARRAY_BUFFER,0,16,GL_MAP_READ_BIT)"],["flags==GL_MAP_READ_BIT&&offset==0&&length==32","length==32"],["glUnmapBuffer(GL_ARRAY_BUFFER)==GL_TRUE","1"],["require_check(83,mapped==GL_FALSE);","require_check(83,1);"],["require_check(80,memcmp(ptr,expected,sizeof(expected))==0);","require_check(80,1);"],["require_check(81,memcmp(ptr,expected,sizeof(expected))==0);","require_check(81,1);"],["s->v[F_COLOR_MASK_FULL_DRAWS]==1&&s->v[F_COLOR_MASK_PARTIAL_DRAWS]==restore","1"],["s->v[F_COLOR_MASK_DRAW_VERTICES]+=4;","s->v[F_COLOR_MASK_DRAW_VERTICES]+=2;"],["verify_color_mask_draw_store(&s,program,otherProgram,otherProgram,vao,vbo,(GLuint)position,0);",";"],["verify_color_mask_draw_store(&s,program,otherProgram,program,vao,vbo,(GLuint)position,1);",";"],["const int masked=updated==2;","const int masked=0;"],["const int masked=updated==2;","const int masked=1;"],["glDrawArrays(GL_TRIANGLE_STRIP,0,4)","glDrawArrays(GL_TRIANGLE_STRIP,0,3)"],["glDrawArrays(GL_TRIANGLE_STRIP,0,4)","glDrawArrays(GL_TRIANGLE_FAN,0,4)"],["(masked==0||masked==1)","1"],["glViewport(0,0,SIDE,SIDE);","glViewport(0,0,1,1);"],["glColorMask(GL_TRUE,GL_FALSE,GL_TRUE,GL_FALSE)","glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE)"],["if(masked){glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);","if(0){glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);"],["glGetBooleanv(GL_COLOR_WRITEMASK,mask)","glGetBooleanv(GL_DEPTH_WRITEMASK,mask)"],["mask[1]==(masked?GL_FALSE:GL_TRUE)","1"],["mask[3]==(masked?GL_FALSE:GL_TRUE)","1"],["written=(channel==0||channel==2)","written=1"],["field==F_READ_2_MATCHES&&!written?clear[channel]:color[channel]","color[channel]"],["pixels[i]==expected","1"],["clear0[4]={16.0f/255.0f,64.0f/255.0f,128.0f/255.0f,240.0f/255.0f}","clear0[4]={0,0,0,0}"]]:
+        mutant=source.replace(old,new,1);assert mutant!=source and not source_guard(mutant);rejected+=1
+    assert source_map["enumerationFields"]==ENUM_FIELDS and source_map["enumerationSites"]==ENUM_SITES and source_map["enumerationContextSite"]==ENUM_CONTEXT_SITE and source_map["minorSite"]==MINOR_SITE
+    assert source_map["nativeFields"]==list(NATIVE) and source_map["expectedNativeValues"]==EXPECTED
+    assert source_map["expectedColors"]==colors and source_map["hashes"]==[fnv(img) for img in images]
+    assert source_map["queryFields"]==QUERY_FIELDS and source_map["readAttachmentSequence"]==[0,1,0,1,0,1]
+    assert source_map["arrayQueryFields"]==ARRAY_FIELDS and source_map["arrayQueryMaxima"]==ARRAY_MAX and source_map["arrayQuerySite"]==ARRAY_SITE
+    assert source_map["expectedEnumeration"][0]=={"name":"tint[0]","count":1,"maxNameLength":8,"length":7,"size":2,"type":"GL_FLOAT_VEC4"}
+    assert source_map["arrayQueryNames"]==["tint[0]","tint[1]","tint[2]"]
+    assert source_map["bulkUpload"]=={"count":2,"componentCount":8,"baseAliasRequired":True,"locationsQueriedSeparately":True,"bulkCalls":2,"bulkElementsReadbacks":4,"indexedCalls":0,"sites":[22,23]}
+    assert source_map["baselineBatch122CBlob"]=="4d4512cf88303ff3983994c01ebaac818ffb7987" and source_map["baselineBatch126CBlob"]=="7753f9abb08b3c7ae5935a6065d680d16586a4af"
+    assert source_map["colorMaskDraw"]==json.loads('{"stages":["A-full","B-partial-mask","A-full"],"initialVertices":[-1,-1,1.125,-1,-1,1.125,1.25,1.125],"bufferBytes":32,"usage":"GL_STATIC_DRAW","capturedOffset":0,"vertexStride":8,"firstValues":[0,0,0],"drawnVertices":12,"drawPointerChecks":3,"stagePointerChecks":2,"storeStateChecks":2,"readAccess":"GL_MAP_READ_BIT","readOrder":["before-B","after-B-before-A"],"readSizes":[32,32],"readDiagnosticSites":[80,81],"reads":2,"readBytes":64,"mapStateChecks":2,"unmaps":2,"unmappedChecks":2,"bindingChecks":4,"completionChecks":2,"retainedVboIdentity":true,"retainedVaoIdentity":true,"noBufferWritesOrPointerChangesAfterInitialization":true,"clearColor":[16,64,128,240],"changedReadIndex":2,"changedHash":1306369477,"extendedGates":[29,31,64],"noDrawHelperProgramRebind":true,"noNewBufferOrRelink":true,"sites":[76,77,78,79,80,81,82,83,84,85,86,87,88,89],"phase":19,"drawCounts":[4,4,4],"primitive":"GL_TRIANGLE_STRIP","scissorEnabled":[false,false,false],"fullDraws":2,"preclearChecks":3,"drawStateChecks":3,"restoreChecks":3,"viewportRectangle":[0,0,8,8],"blendEnabled":[false,false,false],"fullMask":[true,true,true,true],"partialMask":[true,false,true,false],"expectedMaskedColor":[112,64,176,240],"partialDraws":1,"writtenChannelBytes":128,"retainedChannelBytes":128}')
+    assert source_map["programIsolation"]=={"distinctPrograms":2,"sharedAttachedShaders":2,"attachmentIdentityChecks":2,"secondProgramLocationSite":74,"secondProgramLocationsIndependentlyQueried":True,"programSequence":["A","B","A"],"isolationChecks":2,"currentElementReadbacks":4,"inactiveElementReadbacks":4,"returnSite":75,"noUploadOnReturn":True,"sites":[24,25,26,27,28],"phase":19}
+    assert source_map["uniformElementColors"]=={"first":[32,96,12,20],"second":[56,64,160,224],"otherFirst":[112,48,28,36],"otherSecond":[80,72,176,208]}
+    elements=source_map["uniformElementColors"]
+    assert colors[0]==elements["first"][:2]+elements["second"][2:] and colors[2]==elements["otherFirst"][:2]+elements["otherSecond"][2:] and colors[4]==colors[0]
+    assert all(a>0 and b>0 and a!=b for a,b in zip(elements["first"]+elements["second"],elements["otherFirst"]+elements["otherSecond"]))
+    assert source_map["queryNames"]==["tint","missingUniform","position","missingAttribute","firstColor","missingColor"]
+    assert source_map["querySites"]==[QUERY_CONTEXT_SITE,QUERY_ERROR_SITE,UNIFORM_CONTROL_SITE,ATTRIBUTE_CONTROL_SITE,FRAGMENT_RANGE_SITE]
+    observed=accepted=fragment_exact=0
+    for locations in product(range(1,5),repeat=6):
+        x=deepcopy(good)
+        for k,loc in zip(QUERY_PREFIXES,locations):x["outputQueries"][k+"LocationCategory"]=loc
+        x["outputQueries"]["activeUniformRequeryLocationCategory"]=locations[0]
+        x["outputQueries"]["activeAttributeRequeryLocationCategory"]=locations[2]
+        x["outputQueries"]["arrayZeroLocationCategory"]=locations[0]
+        x["outputQueries"]["arrayOneLocationCategory"]=3 if locations[0]==2 else 2
+        should_pass=locations[0] in (2,3,4) and locations[1:4]==(1,3,1)
+        assert full_pass(x,-1)==should_pass
+        if should_pass:
+            assert full_pass(*parse_result(output(x)))
+            assert group_match(x["outputQueries"],4)==(locations[4:]==(2,1))
+        observed+=1;accepted+=int(should_pass);fragment_exact+=int(should_pass and locations[4:]==(2,1))
+    assert (observed,accepted,fragment_exact)==(4096,48,3)
+    early={k:0 for k in QUERY_FIELDS}
+    linked_only={**good["outputQueries"],**{k:0 for k in ENUM_FIELDS+ARRAY_FIELDS}}
+    assert query_diagnostic_consistent(early,13,{"failedCheck":1},{})
+    assert not query_diagnostic_consistent(good["outputQueries"],13,{"failedCheck":1},{})
+    assert not query_diagnostic_consistent(early,15,{"failedCheck":1},{})
+    assert query_diagnostic_consistent(early,8,{"failedCheck":MINOR_SITE},{})
+    assert query_diagnostic_consistent(linked_only,15,{"failedCheck":ENUM_CONTEXT_SITE},{})
+    assert not query_diagnostic_consistent(linked_only,16,{"failedCheck":1},{})
+    for site,key,bad in ((QUERY_ERROR_SITE,"fragmentActiveErrorCategory",2),(UNIFORM_CONTROL_SITE,"uniformActiveLocationCategory",1),(ATTRIBUTE_CONTROL_SITE,"attributeActiveLocationCategory",2),(FRAGMENT_RANGE_SITE,"fragmentActiveLocationCategory",5)):
+        x=deepcopy(good);x.update(outcome="incomplete",native={},trace=[],lastCompletedPhase=14,nativeDiagnostic={"lastCompletedPhase":14,"failedCheck":site},outputQueries=deepcopy(linked_only))
+        x["outputQueries"][key]=bad
+        assert not full_pass(*parse_result(output(x,0)))
+        assert not query_diagnostic_consistent(x["outputQueries"],15,x["nativeDiagnostic"],{})
+    enum_negative_prefixes=0
+    for group in range(2):
+        for index,(a,b) in enumerate(ENUM_STAGES):
+            for i in range(a,b):
+                for bad in range(1,ENUM_MAX[i]+1):
+                    key=ENUM_FIELDS[group*13+i]
+                    if bad==good["outputQueries"][key]:continue
+                    q=deepcopy(linked_only)
+                    for k in ENUM_FIELDS[:group*13+b]:q[k]=good["outputQueries"][k]
+                    q[key]=bad
+                    x=deepcopy(good);x.update(outcome="incomplete",native={},trace=[],lastCompletedPhase=15,nativeDiagnostic={"lastCompletedPhase":15,"failedCheck":ENUM_SITES[index]},outputQueries=q)
+                    assert not full_pass(*parse_result(output(x,0)))
+                    assert not query_diagnostic_consistent(q,16,x["nativeDiagnostic"],{})
+                    assert not query_diagnostic_consistent(q,15,{"failedCheck":ENUM_SITES[(index+1)%4]},{})
+                    enum_negative_prefixes+=1;rejected+=1
+    assert enum_negative_prefixes==42
+    array_cases=array_valid=0
+    for zero,one,alias,distinct,outside in product(range(1,5),range(1,5),(1,2),(1,2),range(1,5)):
+        q=deepcopy(good["outputQueries"])
+        q.update(arrayZeroLocationCategory=zero,arrayOneLocationCategory=one,arrayZeroAliasCategory=alias,arrayOneDistinctCategory=distinct,arrayOutOfRangeLocationCategory=outside)
+        should=zero==2 and one in (3,4) and alias==distinct==outside==1
+        assert array_locations_match(q)==should
+        x=deepcopy(good);x["outputQueries"]=q
+        assert full_pass(x,-1)==should
+        if should:assert full_pass(*parse_result(output(x)))
+        array_cases+=1;array_valid+=int(should)
+    assert (array_cases,array_valid)==(256,2)
+    enum_only={**good["outputQueries"],**{k:0 for k in ARRAY_FIELDS}}
+    assert array_locations_match(enum_only) is None and not query_diagnostic_consistent(enum_only,16,None,{})
+    for k in ARRAY_FIELDS:
+        q=deepcopy(good["outputQueries"]);q[k]=2 if q[k]==1 else 1
+        assert array_locations_match(q) is False
+        x=deepcopy(good);x.update(outcome="incomplete",native={},trace=[],lastCompletedPhase=15,nativeDiagnostic={"lastCompletedPhase":15,"failedCheck":ARRAY_SITE},outputQueries=q)
+        assert not full_pass(*parse_result(output(x,0)))
+        assert not query_diagnostic_consistent(q,16,x["nativeDiagnostic"],{})
+        assert not query_diagnostic_consistent(q,15,{"failedCheck":ENUM_SITES[-1]},{});rejected+=1
+    for site in ISOLATION_SITES:
+        x=deepcopy(good);x.update(outcome="incomplete",native={},trace=[],lastCompletedPhase=19,nativeDiagnostic={"lastCompletedPhase":19,"failedCheck":site})
+        assert not full_pass(*parse_result(output(x,0)))
+        for phase in (18,20):
+            assert not query_diagnostic_consistent(x["outputQueries"],phase,{"failedCheck":site},{})
+            rejected+=1
+    for site in PAIR_SITES:
+        x=deepcopy(good);x.update(outcome="incomplete",native={},trace=[],lastCompletedPhase=16,nativeDiagnostic={"lastCompletedPhase":16,"failedCheck":site})
+        assert not full_pass(*parse_result(output(x,0)))
+        for phase in (15,17):
+            assert not query_diagnostic_consistent(x["outputQueries"],phase,{"failedCheck":site},{})
+            rejected+=1
+    cases=[]
+    for k in FLAGS:
+        x=deepcopy(good);x[k]=False;cases.append(x)
+    for k in NATIVE:
+        x=deepcopy(good);x["native"].pop(k);cases.append(x)
+        x=deepcopy(good);x["native"][k]+=1;cases.append(x)
+    for i in range(29):
+        x=deepcopy(good);x["trace"].pop(i);cases.append(x)
+    for i in range(28):
+        x=deepcopy(good);x["trace"][i:i+2]=reversed(x["trace"][i:i+2]);cases.append(x)
+    for k in QUERY_FIELDS:
+        x=deepcopy(good);x["outputQueries"].pop(k);cases.append(x)
+        for bad in (-1,6,True,0):
+            x=deepcopy(good);x["outputQueries"][k]=bad;cases.append(x)
+    for k in QUERY_PREFIXES:
+        x=deepcopy(good);x["outputQueries"][k+"ErrorCategory"]=2;cases.append(x)
+        x=deepcopy(good);x["outputQueries"][k+"LocationCategory"]=5;cases.append(x)
+    for k,bad in (("uniformActiveLocationCategory",1),("uniformAbsentLocationCategory",2),("attributeActiveLocationCategory",2),("attributeAbsentLocationCategory",2)):
+        x=deepcopy(good);x["outputQueries"][k]=bad;cases.append(x)
+    for value in (None,early,{**good["outputQueries"],"rawLocation":7},{**good["outputQueries"],"rawGlName":7}):
+        x=deepcopy(good);x["outputQueries"]=value;cases.append(x)
+    x=deepcopy(good);x["native"]["rawPixelBytes"]=[165];cases.append(x)
+    for x in cases:
+        try:r,code=parse_result(output(x))
+        except w.Blocked:rejected+=1
+        else:assert not full_pass(r,code);rejected+=1
+    for bad in (output(good,0),output(good)*2,output(good).replace('"machine": 62','"machine": 62, "machine": 62')):
+        try:parse_result(bad)
+        except w.Blocked:rejected+=1
+        else:raise AssertionError("malformed report accepted")
+    status=classify_instrumentation(checkpoints(range(33))+output(good))
+    assert status["checkpointSequenceValid"] and status["checkpointCount"]==33 and status["lastNativePhase"]==29 and diagnostic_consistent(good,status)
+    for seq in ([1],[0,2],[0,0],list(range(34))):
+        assert not classify_instrumentation(checkpoints(seq))["checkpointSequenceValid"];rejected+=1
+    for bad in ("INSTRUMENTATION_STATUS_CODE: 100\n","INSTRUMENTATION_STATUS: blacklabCheckpoint=0\n"):
+        assert not classify_instrumentation(bad)["checkpointSequenceValid"];rejected+=1
+    admitted=("x86_64","x86_64","35","x86_64,arm64-v8a")
+    assert native_guest_admission(*admitted) and native_guest_admission("x86_64","x86_64","35","x86_64")
+    for i,bad in enumerate(("arm64-v8a","aarch64","34","arm64-v8a,x86_64")):
+        changed=list(admitted);changed[i]=bad
+        assert not native_guest_admission(*changed);rejected+=1
+    assert selected_x86_64("    primaryCpuAbi=x86_64\n    secondaryCpuAbi=null\n")
+    for bad in ("","primaryCpuAbi=arm64-v8a\n","primaryCpuAbi=x86_64\nprimaryCpuAbi=x86_64\n","primaryCpuAbi=x86_64\nprimaryCpuAbi=arm64-v8a\n"):
+        assert not selected_x86_64(bad);rejected+=1
+    print(json.dumps({"oracleSelfTestPassed":True,"negativeControlsRejected":rejected,"queryCategoryCombinationsChecked":observed,"validControlCombinations":accepted,"fragmentExactWithValidControls":fragment_exact,"twoDistinctProgramObjectsAndVertexBufferRequired":True,"batch126SourcePinned":True,"colorMaskAndFixedCapturedPointerRequired":True,"unchangedFullBufferAndReadOnlyMapsRequired":True,"fullClearAndColorMaskRestorationRequired":True,"retainedArraysAndBindingWithoutDrawRebindRequired":True,"activeInterfaceEnumerationRequired":True,"enumerationNegativePrefixesChecked":enum_negative_prefixes,"enumeratedNameRequeryRequired":True,"arrayLocationCombinationsChecked":array_cases,"validArrayLocationCombinations":array_valid,"arrayElementIsolationRequired":True,"bulkUniformCountTwoRequired":True,"bulkReadbacksBothElementsRequired":True,"sameShaderAttachmentIdentityRequired":True,"independentSecondProgramLocationsRequired":True,"currentAndInactiveProgramBothElementReadbacksRequired":True,"noUploadOnReturnRequired":True,"abaPixelOracleRequired":True,"pixelOracleIndependentOfFragmentQueryMatch":True,"partialNotPromoted":True}))
+
+def build_apk(sdk,root):
+    root.mkdir()
+    tools=sdk/"build-tools"/n.BUILD_TOOLS
+    android=sdk/"platforms/android-35/android.jar"
+    classes,dex=root/"classes",root/"dex"
+    classes.mkdir(); dex.mkdir()
+    jar,unsigned,aligned,signed=(root/name for name in ("classes.jar","unsigned.apk","aligned.apk","synthetic.apk"))
+    w.run(["javac","--release","8","-classpath",android,"-d",classes,
+           HERE/"ArmTextureLayersProbe.java"],timeout=60)
+    w.run(["jar","--create","--file",jar,"-C",classes,"."],timeout=30)
+    w.run([tools/"d8","--lib",android,"--min-api","29","--output",dex,jar],timeout=90)
+    need((dex/"classes.dex").is_file() and len(list(dex.glob("classes*.dex")))==1,"dex_output")
+    w.run([tools/"aapt2","link","--manifest",HERE/"AndroidManifest.xml","-I",android,
+           "--min-sdk-version","29","--target-sdk-version","35","-o",unsigned],timeout=60)
+    lib=root/"libblackx86colormaskdraw.so"
+    compiler=sdk/"ndk"/w.NDK/"toolchains/llvm/prebuilt/linux-x86_64/bin/x86_64-linux-android29-clang"
+    w.run([compiler,"-std=c11","-O2","-Wall","-Wextra","-Werror","-fPIC","-shared",
+           "-fvisibility=hidden","-Wl,--no-undefined","-Wl,-soname,libblackx86colormaskdraw.so",
+           HERE/"arm_texture_layers_probe.c","-lEGL","-lGLESv3","-o",lib],timeout=90)
+    native=lib.read_bytes()
+    need(native[:6]==b"\x7fELF\x02\x01" and struct.unpack_from("<HH",native,16)==(3,62),
+         "jni_shared_elf_identity")
+    dynamic=w.run([compiler.parent/"llvm-readelf","-d",lib],timeout=30).stdout
+    needed=re.findall(r"\(NEEDED\).*?\[([^\]]+)\]",dynamic)
+    need(needed.count("libEGL.so")==1 and needed.count("libGLESv3.so")==1,"egl_gles3_dependencies_missing_or_ambiguous")
+    with zipfile.ZipFile(unsigned,"a",compression=zipfile.ZIP_DEFLATED) as z:
+        z.write(dex/"classes.dex","classes.dex")
+        z.write(lib,"lib/x86_64/libblackx86colormaskdraw.so")
+    w.run([tools/"zipalign","-f","4",unsigned,aligned],timeout=30)
+    key=root/"ephemeral.p12"; password=secrets.token_hex(16)
+    w.run(["keytool","-genkeypair","-storetype","PKCS12","-keystore",key,"-storepass",password,
+           "-keypass",password,"-alias","synthetic","-keyalg","RSA","-keysize","2048",
+           "-validity","2","-dname","CN=BLACK Lab Synthetic Native x86_64 Shader Interface Queries"],timeout=60)
+    w.run([tools/"apksigner","sign","--ks",key,"--ks-key-alias","synthetic",
+           "--ks-pass","pass:"+password,"--key-pass","pass:"+password,"--out",signed,aligned],timeout=60)
+    w.run([tools/"apksigner","verify","--verbose",signed],timeout=30)
+    with zipfile.ZipFile(signed) as z:
+        name="lib/x86_64/libblackx86colormaskdraw.so"
+        need([x for x in z.namelist() if x.startswith("lib/") and not x.endswith("/")]==[name]
+             and z.read(name)==native and z.read("classes.dex")== (dex/"classes.dex").read_bytes(),
+             "signed_apk_abi_only_identity")
+    return signed,{"elfMachine":62,"elfClassBits":64,"elfType":3,"nativeLibraryEntries":1,"eglGles3DependenciesVerified":True,
+                   "librarySha256":hashlib.sha256(native).hexdigest(),
+                   "apkSha256":hashlib.sha256(signed.read_bytes()).hexdigest()}
+
+def probe(path):
+    report={"schema":1,"evidenceKind":"owned_single_x86_64_app_native_x86_64_color_mask_draw",
+            "run":os.environ.get("GITHUB_RUN_ID","local"),"sourceRevision":os.environ.get("GITHUB_SHA","local"),
+            "gameApkBuilt":False,"gameApkInstalled":False,"privateAssetsUsed":False,"externalProbeTargets":False,
+            "sharedGameplayVerified":False,"physicalPhonePairVerified":False,"nativeArm64Verified":False,
+            "vulkanPresentationVerified":False,"physicalDisplayVerified":False,
+            "screenshotsRetained":False,"syntheticApkBuilt":False,"syntheticApkInstalled":False,
+            "nativeEs3PbufferContextVerified":False,"nativeArrayLayerStorageVerified":False,"nativeLayerAttachmentSwitchingVerified":False,"nativeSelectiveLayerUpdateVerified":False,"nativeArraySamplerPixelsVerified":False,"nativeTextureLayerRetirementVerified":False,"colorMaskDrawResourceRetirementVerified":False,
+            "nativeWindowPresentationVerified":False,"physicalGpuVerified":False,"crossContextSharingVerified":False,"arbitraryVertexFormatsVerified":False,"arrayMipmappingVerified":False,"arrayFilteringVerified":False,"textureLayerPerformanceVerified":False,"generalEs3CompatibilityVerified":False,
+            "gameTextureLayerPathTested":False,"rawGlNamesRetained":False,"rawPixelBytesRetained":False,
+            "appResultObserved":False,"probeCompleted":False,"translationAdvertisementVerified":False,
+            "instrumentationDiagnosticEnabled":True,"rawInstrumentationOutputRetained":False,
+            "arm64InstallAttempted":False,"installedArm64AbiSelected":False,"translatedArm64ColorMaskDrawVerified":False,"nativeX86GuestAdmissionVerified":False,"x86InstallAttempted":False,"installedX86AbiSelected":False,"nativeX86UniformDrivenOutputBehaviorVerified":False,"nativeX86ColorMaskDrawVerified":False,"uniformUpdateAndDisabledTargetPixelsVerified":False,"batch75AcceptanceRemainsFalse":True,"batch93ExactAcceptanceRemainsFalse":True,"batch94ExplicitLodAcceptanceUnchanged":True,"batch95GeneratedLodAcceptanceUnchanged":True,"batch96LinearAcceptanceUnchanged":True,"batch97TrilinearAcceptanceUnchanged":True,"batch98ImplicitLodAcceptanceUnchanged":True,"batch99SamplerOverrideAcceptanceUnchanged":True,"batch100MultiUnitSamplerAcceptanceUnchanged":True,"batch101BoundSubimageAcceptanceUnchanged":True,"batch102BaSubimageAcceptanceUnchanged":True,"batch103ExactAcceptanceRemainsFalse":True,"batch104MrtBehaviorAcceptanceUnchanged":True,"batch105ConstantOutputBehaviorAcceptanceUnchanged":True,"batch105QueryMismatchAcceptanceUnchanged":True,"batch106NativeX86ComparisonAcceptanceUnchanged":True,"batch107CallRouteComparisonAcceptanceUnchanged":True,"uniformQueriesMatch":None,"attributeQueriesMatch":None,"fragmentQueriesMatchDeclaredAndAbsent":None,"allSixQueriesObserved":False,"allSixQueriesNoError":None,"batch108ShaderInterfaceComparisonAcceptanceUnchanged":True,"batch109Gles31CapabilityAcceptanceRemainsFalse":True,"batch110FragmentLayoutComparisonAcceptanceUnchanged":True,"batch111FragmentQueryTimingAcceptanceUnchanged":True,"batch112ProgramBinaryCapabilityAcceptanceRemainsFalse":True,"batch113ProgramLinkStateAcceptanceUnchanged":True,"batch114ProgramRelinkNamesAcceptanceUnchanged":True,"batch115UniformRelinkNamesAcceptanceUnchanged":True,"activeUniformEnumerationMatches":None,"activeAttributeEnumerationMatches":None,"uniformArrayLocationsMatch":None,"batch116ActiveInterfaceEnumerationAcceptanceUnchanged":True,"batch117UniformArrayLocationsAcceptanceUnchanged":True,"batch118UniformArrayBulkAcceptanceUnchanged":True,"batch119UniformIgnoredLocationAcceptanceUnchanged":True,"batch120UniformInvalidTypeAcceptanceUnchanged":True,"batch121NegativeCountAcceptanceRemainsFalse":True,"batch122UniformProgramRebindAcceptanceUnchanged":True,"batch123UniformScalarComponentsAcceptanceUnchanged":True,"batch124UniformDefaultZeroAcceptanceUnchanged":True,"batch125UniformRelinkResetAcceptanceUnchanged":True,"batch126UniformProgramIsolationAcceptanceUnchanged":True,"batch127UniformInactiveProgramDeleteAcceptanceUnchanged":True,"batch128UniformCurrentProgramDeleteAcceptanceUnchanged":True,"batch129ShaderDeferredDeleteAcceptanceUnchanged":True,"batch130UniformIsolatedRelinkAcceptanceUnchanged":True,"batch131UniformCurrentRelinkAcceptanceUnchanged":True,"batch132SharedShaderRecompileAcceptanceUnchanged":True,"batch133ShaderRecompileRetentionAcceptanceUnchanged":True,"batch134InactiveShaderRelinkAcceptanceUnchanged":True,"batch135FirstAttemptAcceptanceRemainsFalse":True,"batch135DiagnosticAcceptanceRemainsFalse":True,"batch136ExactCapacityAcceptanceUnchanged":True,"batch137ReattachAcceptanceUnchanged":True,"batch138SequentialRelinkAcceptanceUnchanged":True,"batch139BoundedQueryAcceptanceUnchanged":True,"batch140ZeroCapacityAcceptanceUnchanged":True,"batch141SourceCapacityAcceptanceUnchanged":True,"batch142SourceSegmentsAcceptanceUnchanged":True,"batch143SourceReplaceAcceptanceUnchanged":True,"batch144UniformPropertyQueryAcceptanceUnchanged":True,"batch145UniformZeroQueryAcceptanceUnchanged":True,"batch146UniformBatchQueryAcceptanceUnchanged":True,"batch147UniformNameCapacityAcceptanceRemainsFalse":True,"batch148AttributeNameCapacityAcceptanceRemainsFalse":True,"batch149VertexMapUpdateAcceptanceUnchanged":True,"batch150VertexFlushUpdateAcceptanceUnchanged":True,"batch151VertexCopyUpdateAcceptanceRemainsFalse":True,"batch152VertexSubdataUpdateAcceptanceUnchanged":True,"batch153VertexStoreReplaceAcceptanceUnchanged":True,"batch154VertexOffsetSwitchAcceptanceUnchanged":True,"batch155VertexFirstDrawAcceptanceUnchanged":True,"batch156VertexStripCountAcceptanceUnchanged":True,"batch157VertexPrimitiveModeAcceptanceUnchanged":True,"batch158ScissorDrawAcceptanceUnchanged":True,"batch159ViewportDrawAcceptanceUnchanged":True,
+            "nativeArmGuestBootVerified":False,"translationPerformanceVerified":False,"rawProcessIdsRetained":False,
+            "libpulseRepair":{"attempted":False,"installAttempted":False,"verified":False}}
+    rc=1; stage="host_admission"
+    try:
+        need(w.hosted_repair_allowed(),"exact_hosted_lab_branch_required")
+        need(Path("/dev/kvm").is_char_device(),"kvm_device_missing")
+        with tempfile.TemporaryDirectory(prefix="black-arm-instance-") as tmp:
+            root=Path(tmp); sdk=w.sdk_tools(); repair=report["libpulseRepair"]
+            stage="emulator_runtime"; version=None; diag={}
+            if w.installed_tools()["emulator"]:
+                version=w.version(sdk,diag,repair)
+                report["initialVersionDiagnostic"]=diag
+            if version is None or version<w.MIN:
+                stage="emulator_provision"
+                report["emulatorProvisionExitCode"]=w.stable_sdk_install(sdk,["emulator","platform-tools"],420).returncode
+                need(report["emulatorProvisionExitCode"]==0,"emulator_provision_failed")
+                stage="emulator_runtime"; diag={}
+                version=w.version(sdk,diag,repair)
+            report["runtimeDiagnostic"]=diag
+            report["emulatorVersion"]=".".join(map(str,version))
+            need(version>=w.MIN and diag.get("versionExitCode")==0,"runtime_version_gate")
+            need(diag["libpulseCheck"]["before"]["status"]=="resolved" or repair["verified"] is True,
+                 "libpulse_dependency_not_verified")
+            stage="acceleration"
+            acc=w.run(["emulator","-accel-check"],timeout=20,check=False)
+            report["accelerationUsable"]=acc.returncode==0 and bool(re.search(
+                r"KVM[^\n]*installed and usable",acc.stdout+acc.stderr,re.I))
+            need(report["accelerationUsable"],"kvm_acceleration_unavailable")
+            stage="public_sdk_inventory"
+            report["publicSdkInventory"]={}
+            need(sdk_gate.prepare(sdk,report["publicSdkInventory"]),"sdk_inventory_admission_failed")
+            stage="public_ndk_inventory"
+            report["ndkInventory"]={}
+            need(prepare_ndk(sdk,report["ndkInventory"]),"ndk_inventory_admission_failed")
+            stage="synthetic_shader_interface_build"
+            apk,report["packageIdentity"]=build_apk(sdk,root/"build"); report["syntheticApkBuilt"]=True
+            stage="adb_isolation"
+            w.run(["adb","start-server"])
+            need(not any(l.strip() for l in w.run(["adb","devices"]).stdout.splitlines()[1:]),
+                 "unexpected_existing_adb_devices")
+            env=dict(os.environ,ANDROID_AVD_HOME=str(root/"avds"))
+            Path(env["ANDROID_AVD_HOME"]).mkdir()
+            serial=w.SERIALS["a"]; proc=None
+            try:
+                stage="create_single_avd"
+                w.run(["avdmanager","create","avd","--force","--name","black_arm_instance",
+                       "--package",w.IMAGE,"--device","pixel_2"],timeout=60,env=env,input_data="no\n")
+                stage="boot_single_avd"
+                args=["emulator","-avd","black_arm_instance","-port",serial.split("-")[1],
+                      "-accel","on","-no-window","-gpu","swiftshader_indirect","-no-snapshot",
+                      "-wipe-data","-no-audio","-no-boot-anim","-cores","2","-memory","2048"]
+                with (root/"boot.log").open("wb") as log:
+                    proc=subprocess.Popen(args,env=env,stdout=log,stderr=subprocess.STDOUT)
+                n.wait_boot(serial,proc)
+                devices=[l for l in w.run(["adb","devices"]).stdout.splitlines()[1:] if l.strip()]
+                need(devices==[serial+"\tdevice"],"single_owned_device_not_confirmed")
+                stage="guest_identity"
+                abi=w.adb(serial,"shell","getprop","ro.product.cpu.abi").stdout.strip()
+                kernel=w.adb(serial,"shell","uname","-m").stdout.strip()
+                api=w.adb(serial,"shell","getprop","ro.build.version.sdk").stdout.strip()
+                with (root/"boot.log").open("rb") as f:
+                    banner=w.parse_version(f.read(262144).decode("utf-8",errors="replace"))
+                report["guestIdentity"]={"abi":abi if abi=="x86_64" else "other",
+                    "kernel":kernel if kernel=="x86_64" else "other",
+                    "api":35 if api=="35" else None,"bootRuntimeMatches":banner==version}
+                need(abi=="x86_64" and kernel=="x86_64" and api=="35" and banner==version,
+                     "guest_abi_runtime_mismatch")
+                stage="native_x86_guest_admission"
+                abilist=w.adb(serial,"shell","getprop","ro.product.cpu.abilist").stdout.strip()
+                bridge=w.adb(serial,"shell","getprop","ro.dalvik.vm.native.bridge").stdout.strip()
+                report["nativeX86GuestAdmission"]={"x86PrimaryAbiAdvertised":abilist.split(",")[0]=="x86_64",
+                    "arm64AbiAlsoAdvertised":"arm64-v8a" in abilist.split(","),
+                    "bridgeMatchesBatch105Environment":bridge=="libndk_translation.so"}
+                need(native_guest_admission(abi,kernel,api,abilist),"native_x86_guest_not_admitted")
+                report["nativeX86GuestAdmissionVerified"]=True
+                stage="install_x86_only_synthetic_app"
+                report["x86InstallAttempted"]=True
+                install=w.adb(serial,"install","--no-streaming",str(apk),timeout=60,check=False)
+                report["installExitCode"]=install.returncode
+                report["installSuccessMarker"]="Success" in install.stdout.splitlines()
+                need(install.returncode==0 and report["installSuccessMarker"],"x86_only_install_failed")
+                report["syntheticApkInstalled"]=True
+                stage="selected_package_abi"
+                pkg=w.adb(serial,"shell","dumpsys","package",PACKAGE,timeout=30,check=False)
+                report["packageAbiQueryExitCode"]=pkg.returncode
+                report["installedX86AbiSelected"]=pkg.returncode==0 and selected_x86_64(pkg.stdout)
+                need(report["installedX86AbiSelected"],"x86_package_selection_unverified")
+                stage="native_color_mask_draw_instrumentation"
+                result=w.adb(serial,"shell","am","instrument","-w","-r",COMPONENT,timeout=150,check=False)
+                report["instrumentationTransportExitZero"]=result.returncode==0
+                report["instrumentationStatus"]=classify_instrumentation(result.stdout)
+                need(result.returncode==0,"instrumentation_transport_failed")
+                app,code=parse_result(result.stdout)
+                report["application"]=app
+                q=app["outputQueries"]
+                report["allSixQueriesObserved"]=valid_queries(q) and q[QUERY_FIELDS[0]]!=0
+                if report["allSixQueriesObserved"]:
+                    report["allSixQueriesNoError"]=no_query_errors(q)
+                report["uniformQueriesMatch"]=group_match(q,0)
+                report["attributeQueriesMatch"]=group_match(q,2)
+                report["fragmentQueriesMatchDeclaredAndAbsent"]=group_match(q,4)
+                report["activeUniformEnumerationMatches"]=enumeration_match(q,0)
+                report["activeAttributeEnumerationMatches"]=enumeration_match(q,1)
+                report["uniformArrayLocationsMatch"]=array_locations_match(q)
+                report["instrumentationResultCode"]=code
+                report["appResultObserved"]=True
+                report["checkpointReportConsistent"]=diagnostic_consistent(app,report["instrumentationStatus"])
+                need(report["checkpointReportConsistent"],"checkpoint_report_mismatch")
+                need(full_pass(app,code),"native_color_mask_draw_oracle_failed")
+                need(report["instrumentationStatus"]["checkpointCount"]==33,"complete_checkpoint_sequence_required")
+                report["nativeEs3PbufferContextVerified"]=True
+                report["colorMaskDrawResourceRetirementVerified"]=True
+                report["probeCompleted"]=True
+                report["nativeX86UniformDrivenOutputBehaviorVerified"]=True
+                report["nativeX86ColorMaskDrawVerified"]=True
+                report["uniformUpdateAndDisabledTargetPixelsVerified"]=True
+                report["outcome"]="x86_64_app_color_mask_draw_and_uniform_pixels_native_guest_verified"
+                rc=0
+            finally:
+                if proc is not None:
+                    w.stop_pair({"a":proc})
+    except (w.Blocked,subprocess.TimeoutExpired,OSError,ValueError,KeyError,TypeError) as e:
+        report["failureStage"]=stage
+        report["outcome"]=str(e) if isinstance(e,w.Blocked) else type(e).__name__
+    finally:
+        path.parent.mkdir(parents=True,exist_ok=True)
+        data=json.dumps(report,indent=2)+"\n"
+        path.write_text(data)
+        print(data,end="")
+    return rc
+
+if __name__=="__main__":
+    if sys.argv[1:]==["--self-test"]:
+        print(json.dumps(sdk_gate.self_test()))
+        self_test()
+    elif len(sys.argv)==2:
+        raise SystemExit(probe(Path(sys.argv[1])))
+    else:
+        raise SystemExit("usage: arm_texture_layers_probe.py REPORT.json | --self-test")
