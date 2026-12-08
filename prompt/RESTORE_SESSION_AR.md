@@ -1,3 +1,15 @@
+## Chat Work — إيصال التقارب المحلي للجزء عبر JVM/JNI، 2026-12-08
+
+على `e36c8972f30b79739d9561c3ffc50634e7c74a4d` CI 2/2: Story48027687664/job147344382897 وUDP48027687643. ثبت ORIGINAL_COMMITTED_GUEST_PART_APPLICATION_JVM_JNI_PASS waiting=12 applied=12 orderedReads=36. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: في نفس FIFO الضيوف وتذكرتي COMMIT، تتناوب الحالات بين التطبيق المباشر والتقارب المحلي قبل استهلاك الحدث في tick4. المصدر المحلي الاصطناعي المستقل يسجل before/after مع العالم والجيل المحلي عبر OriginalGuestLocalPartReceipts؛ ApplyNext وOriginalAuthorizedPartAdapter يطابقان الإيصال بالحدث الفعلي ويستهلكانه بلا كتابة ثانية. Java تقارن الرصد/التأكيد/الكتابة ونهاية الجزء والصفوف المرتبة في كل poll. مسار الانتظار السابق باقٍ 12، والتطبيق المباشر في السيناريو المختلط 6 بدلاً من 12 (دليل الـ12 السابق محفوظ)، والتقارب 6. لا محرك أو سلطة Java TLS حية أو هوية فعلية أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_NATURAL_PART_RECEIPT_JVM_JNI_PASS recorded=6 converged=6 directWrites=6 orderedReads=36. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — انتظار هوية الجزء ثم التطبيق المعزول عبر JVM/JNI، 2026-12-08
 
 على `e853967d4f7981fa427628833b3077901e93ca6f` CI 2/2: Story48026022928/job147338765794 وUDP48026023627. ثبت ORIGINAL_COMMITTED_HOST_PART_SOURCE_JVM_JNI_PASS captures=6 deliveredPartRows=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

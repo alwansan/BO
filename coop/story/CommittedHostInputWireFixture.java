@@ -301,14 +301,22 @@ public final class CommittedHostInputWireFixture {
             !next&&tick==11?1:0;
         final int read=tick==3&&!next?1:tick==4?(next?3:2):0;
         final int retired=next&&tick==1?1:0;
-        final int writes=tick>=4?1:0;
-        check(result!=null&&result.length==8+14*read&&result[0]==pending&&
+        // A guest's independent local observation can precede remote
+        // consumption. Alternate which guest/stage naturally converges.
+        final boolean natural=((count+self+ticket.stage)&1)!=0;
+        final int writes=tick>=4&&!natural?1:0;
+        final int observed=tick>=4&&natural?1:0;
+        final boolean depleted=tick>=4;
+        check(result!=null&&result.length==11+14*read&&result[0]==pending&&
             result[1]==read&&result[2]==retired&&result[3]==(tick==3?1:0)&&
-            result[4]==(tick==4?1:0)&&result[5]==writes&&
-            result[6]==(writes==1?0:next?0x40000000:0x3f800000)&&
-            result[7]==(writes==1?-1:next?8:3),
-            "Independent ordered object queue and synthetic part endpoint");
+            result[4]==(tick==4&&!natural?1:0)&&result[5]==writes&&
+            result[6]==(depleted?0:next?0x40000000:0x3f800000)&&
+            result[7]==(depleted?-1:next?8:3)&&result[8]==observed&&
+            result[9]==(tick==4&&natural?1:0)&&result[10]==observed,
+            "Independent ordered object queue and exact receipt or write endpoint");
         metrics[6]+=result[3];metrics[7]+=result[4];
+        metrics[8]+=result[9];
+        if(tick==4)metrics[9]+=result[8];
         if(offered!=null)++metrics[0];
         if(tick<=2)++metrics[1];
         metrics[2]+=read;metrics[3]+=retired;
@@ -324,7 +332,7 @@ public final class CommittedHostInputWireFixture {
                 part?(ticket.stage==2?0:1):0,part?(ticket.stage==2?3:2):0,
                 part?(ticket.stage==2?8:3):0,part?(ticket.stage==2?0x40000000:0x3f800000):0};
             for(int k=0;k<expected.length;k++)
-                check(result[8+14*i+k]==expected[k],"Exact native ordered object value");
+                check(result[11+14*i+k]==expected[k],"Exact native ordered object value");
             if(part)++metrics[4];
         }
     }
@@ -457,7 +465,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[8];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[10];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -935,7 +943,7 @@ public final class CommittedHostInputWireFixture {
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
             sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics);
         }
-        check(java.util.Arrays.equals(objectMetrics,new int[]{42,24,36,6,12,6,12,12}),
+        check(java.util.Arrays.equals(objectMetrics,new int[]{42,24,36,6,12,6,12,6,6,6}),
             "Complete detached ordered object stage lifetime");
         System.out.println("ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers="+
             objectMetrics[0]+" preCoherencePolls="+objectMetrics[1]+" orderedReads="+
@@ -947,6 +955,9 @@ public final class CommittedHostInputWireFixture {
         System.out.println("ORIGINAL_COMMITTED_GUEST_PART_APPLICATION_JVM_JNI_PASS waiting="+
             objectMetrics[6]+" applied="+objectMetrics[7]+" orderedReads="+objectMetrics[2]+
             " independent guest fixture state, existing transactional consumer; no engine");
+        System.out.println("ORIGINAL_COMMITTED_NATURAL_PART_RECEIPT_JVM_JNI_PASS recorded="+
+            objectMetrics[9]+" converged="+objectMetrics[8]+" directWrites="+objectMetrics[7]+
+            " orderedReads="+objectMetrics[2]+" independent local observations, existing receipts; no engine");
         check(java.util.Arrays.equals(successorNpcMetrics,new int[]{6,9,12,18,6,6}),
             "Complete new stage NPC source lifetime");
         System.out.println("ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures="+

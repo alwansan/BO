@@ -59,12 +59,16 @@ struct SparsePartIO {
     OriginalGuestLaunchMatchKey scope{};
     OriginalUnitPropKey authored{};
     OriginalUnitPropPartSample sample{};
-    uint64_t scene=0;
-    unsigned writes=0;
+    OriginalGuestLocalPartReceipts receipts;
+    OriginalHostPropSourceScope source{};
+    uint64_t scene=0,now=0;
+    unsigned writes=0,observations=0,confirmations=0;
     bool available=false;
     void Begin(const OriginalGuestLaunchMatchKey& key,uint64_t nativeScene,
                bool next,uint32_t self)noexcept{
-        scope=key;scene=nativeScene;writes=0;available=false;
+        scope=key;scene=nativeScene;writes=observations=confirmations=0;available=false;
+        source={key.originalEpisode,uint32_t(0x800000u+self*0x10000u+(next?0x1000u:0u)),
+            key.level,key.stage,{}};
         authored={0,uint8_t(next?2:1),next?9u:7u,20,14};
         const uint32_t base=(next?0x700000u:0x500000u)+self*0x10000u;
         sample={{base,base+0x1000u,base+0x2000u,uint64_t((next?200:100)+self)},
@@ -83,6 +87,23 @@ struct SparsePartIO {
                             OriginalUnitPropPartSample& out)const noexcept{
         if(!available||key!=authored||index!=sample.partIndex)return false;
         out=sample;return true;
+    }
+    // Independent synthetic local transition, before remote consumption.
+    // No field is obtained from the offered event or from the host sample.
+    bool ObserveNatural()noexcept{
+        if(!available||writes||observations||now<2)return false;
+        const auto before=sample;
+        sample.healthBits=0;sample.definition=UINT32_MAX;
+        if(!receipts.Record(scope,source,source,authored,before,sample,
+            sample.prop.generation,now-1u))return false;
+        ++observations;return true;
+    }
+    bool ConfirmNaturallyDepletedPart(const OriginalGuestLaunchMatchKey& match,
+        const OriginalHostObjectEvent& event,const OriginalUnitPropKey& key,
+        const OriginalUnitPropPartSample& live)noexcept{
+        if(!available||!receipts.Consume(match,source.world,source.boundaries,
+            sample.prop.generation,now,event,key,live))return false;
+        ++confirmations;return true;
     }
     bool DepleteOriginalPart(const OriginalUnitPropKey& key,
                             const OriginalUnitPropPartSample& before){
@@ -803,8 +824,9 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
     // Keep the inbox itself, revoke its old signed scope before accepting
     // the new scene's events. No event is applied to native objects.
     assert(stream.objectPollStage==1&&stream.objectPollTick==11&&stream.objects.Pending()==1);
-    assert(stream.partIO.writes==1&&!stream.partIO.sample.healthBits&&
-        stream.partIO.sample.definition==UINT32_MAX);
+    assert(stream.partIO.writes+stream.partIO.observations==1&&
+        stream.partIO.confirmations==stream.partIO.observations&&
+        !stream.partIO.sample.healthBits&&stream.partIO.sample.definition==UINT32_MAX);
     const OriginalGuestLaunchMatchKey nextObjectKey{uint32_t(5500+10*count+self),
         next.scene_epoch,43,0,uint32_t(next.nonce),0,2,uint8_t(self),next.participants};
     bo_story::GuestCommittedPresentationState old{};
@@ -1113,7 +1135,9 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
     // their identities/engine callbacks remain unproven.
     if(tick==1)stream.partIO.Begin(key,scene,successor,uint32_t(self));
     auto& partIO=stream.partIO;
-    partIO.available=tick>=4;
+    partIO.available=tick>=4;partIO.now=now;
+    const bool natural=((count+self+stage)&1)!=0;
+    if(tick==4&&natural)assert(partIO.ObserveNatural());
     // Independent fixture authority; this is not a real Java TLS check.
     auto authority=[&](const OriginalGuestLaunchMatchKey& current,uint32_t seq)noexcept{
         return SameOriginalGuestCanonicalScope(key,current)&&
@@ -1123,9 +1147,9 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
     OriginalAuthorizedPartAdapter adapter(partIO,authority);
     // Do not poll the last old-stage event: PREPARE must retire it.
     const bool inspect=coherent&&!(stage==1&&tick==11);
-    std::array<jint,8+3*14> result{};
-    std::size_t used=8;
-    unsigned read=0,waiting=0,applied=0;
+    std::array<jint,11+3*14> result{};
+    std::size_t used=11;
+    unsigned read=0,waiting=0,applied=0,converged=0;
     if(inspect)while(stream.objects.Pending()){
         assert(read<3);
         OriginalHostObjectEvent part{},value{};
@@ -1140,9 +1164,17 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
                     partIO.writes==0);
                 ++waiting;break;
             }
-            assert(tick==4&&outcome==OriginalObjectApplyResult::Applied&&
-                stream.objects.Pending()+1==pending&&partIO.writes==1);
-            value=part;++applied;
+            assert(tick==4&&stream.objects.Pending()+1==pending);
+            if(natural){
+                assert(outcome==OriginalObjectApplyResult::AlreadyConverged&&
+                    partIO.writes==0&&partIO.observations==1&&partIO.confirmations==1);
+                ++converged;
+            }else{
+                assert(outcome==OriginalObjectApplyResult::Applied&&
+                    partIO.writes==1&&!partIO.observations&&!partIO.confirmations);
+                ++applied;
+            }
+            value=part;
         }else assert(stream.objects.Take(value));
         assert(isPart==(value.kind==OriginalHostObjectEvent::PartDepleted));
         if(isPart)assert(part.sequence==value.sequence&&
@@ -1163,6 +1195,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
     result[2]=successor&&tick==1?jint(stream.retiredObjects):0;
     result[3]=jint(waiting);result[4]=jint(applied);result[5]=jint(partIO.writes);
     result[6]=jint(partIO.sample.healthBits);result[7]=jint(partIO.sample.definition);
+    result[8]=jint(partIO.observations);result[9]=jint(converged);
+    result[10]=jint(partIO.confirmations);
     stream.objectPollStage=uint32_t(stage);stream.objectPollTick=uint32_t(tick);
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;

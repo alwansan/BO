@@ -1,4 +1,28 @@
 {
+  "workChatNaturalPartReceiptJvmJni": {
+    "date": "2026-12-08",
+    "base": "e36c8972f30b79739d9561c3ffc50634e7c74a4d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48027687664,
+      "storyJob": 147344382897,
+      "udp": 48027687643,
+      "marker": "ORIGINAL_COMMITTED_GUEST_PART_APPLICATION_JVM_JNI_PASS waiting=12 applied=12 orderedReads=36",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Same sparse guest stream now exercises natural convergence using existing OriginalGuestLocalPartReceipts with independently observed synthetic local before/after state, local world and generation, and actual ApplyNext/authorized adapter. Alternating guests and stages converge naturally before remote consumption at tick4 or follow direct write. Natural receipt is recorded before the consumer, matched to the actual incoming part and spent once; no second synthetic writer. Independent Java checks waiting, exact ordered payloads, endpoint, observation and confirmation counts at every poll. Previous all-direct coverage is archived by verified parent; current mixed scenario expects six direct and six naturally converged, twelve total. No real engine, network, JNI authority, production, guard, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_NATURAL_PART_RECEIPT_JVM_JNI_PASS recorded=6 converged=6 directWrites=6 orderedReads=36 expected. No local run; automatic CI required.",
+    "blocker": "Actual original actor ownership, original engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatGuestPartApplicationJvmJni": {
     "date": "2026-12-08",
     "base": "e853967d4f7981fa427628833b3077901e93ca6f",
