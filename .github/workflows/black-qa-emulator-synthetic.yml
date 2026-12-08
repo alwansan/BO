@@ -174,3 +174,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch195_archive.mjs
       - name: Verify Batch 196 vector relational archive only
         run: node qa/black-android-emulator/verify_batch196_archive.mjs
+      - name: Verify Batch 197 signed clamp archive only
+        run: node qa/black-android-emulator/verify_batch197_archive.mjs
