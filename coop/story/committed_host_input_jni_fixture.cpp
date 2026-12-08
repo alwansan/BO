@@ -48,7 +48,7 @@ struct SparseStream {
     bo_story::HostMissionBarrier mission;
     bo_story::HostCommittedControlConsumer controls;
     OriginalHostHumanInbox inbox;
-    bo_story::SparseHostPadSchedulerFixture scheduler,successorScheduler;
+    bo_story::SparseHostPadSchedulerFixture scheduler,successorScheduler,restartScheduler;
     int nextPoll=0;
     uint32_t successorInputPoll=0,restartInputPoll=0;
     std::array<unsigned,6> hostRetirement{};
@@ -253,7 +253,7 @@ struct SparseGuestView {
     std::array<unsigned,4> primaryRetirement{};
     std::optional<OriginalObjectiveStorySnapshot> successorObjective;
     bool successorAborted=false;
-    unsigned restartPadPoll=0;
+    unsigned restartPadPoll=0,restartWorldPoll=0;
     std::optional<bo_story::MissionTicket> successorPrepared;
     OriginalGuestHostObjectInbox objects;
     SparsePartIO partIO;
@@ -1945,7 +1945,13 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartInputs(
     const jint header[]={current.available?1:0,current.replaceAll?1:0,current.changedMask,
         current.clearedMask,frame.freshMask,jint(frame.epoch),frame.participants,
         jint(current.lifecycleGeneration)};
-    std::array<jint,8+9*3> result{};
+    if(poll==1)host.restartScheduler.Initialize(ticket,uint8_t(count),
+        2901u+uint64_t(count),3,&host.successorScheduler);
+    const auto scheduled=host.restartScheduler.Advance(host.mission,ticket,
+        host.inbox,uint32_t(5+poll),now);
+    assert(scheduled.batch.freshPeerMask==frame.freshMask&&
+        scheduled.batch.lifecycleGeneration==current.lifecycleGeneration);
+    std::array<jint,8+9*3+3+5*3+3*(4+6*4)+4+12+7+8*3> result{};
     std::size_t used=0;
     for(jint field:header)result[used++]=field;
     for(uint8_t id=2;id<=uint8_t(count);++id){
@@ -1954,7 +1960,112 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartInputs(
             row.x,row.y,row.yaw,row.flags,row.lookX,row.lookY};
         for(jint field:fields)result[used++]=field;
     }
+    result[used++]=jint(scheduled.batch.originalFrame);
+    result[used++]=scheduled.batch.reservedPeerMask;
+    result[used++]=jint(scheduled.batch.lifecycleGeneration);
+    for(uint8_t id=2;id<=uint8_t(count);++id){
+        const auto& pad=scheduled.batch.ports[id-2];
+        const jint fields[]={pad.connected?1:0,pad.port,jint(pad.sequence),
+            scheduled.x[id],scheduled.y[id]};
+        for(jint field:fields)result[used++]=field;
+    }
+    for(uint8_t self=2;self<=uint8_t(count);++self){
+        const auto& projection=scheduled.views.guests[self-2];
+        assert(projection.count==std::size_t(4+6*count));
+        for(std::size_t i=0;i<projection.count;++i)result[used++]=projection.words[i];
+    }
+    for(unsigned field:scheduled.actorEvidence)result[used++]=jint(field);
+    const auto& publication=scheduled.publication;
+    const auto& scope=publication.views.ticket;
+    const jint offer[]={jint(publication.views.wireTick),jint(publication.views.originalFrame),
+        jint(publication.nativeScene),jint(publication.rosterRevision),jint(publication.capturedAtMs),
+        jint(scope.session),jint(scope.nonce),jint(scope.mission),jint(scope.stage),
+        jint(scope.scene_epoch),scope.participants,jint(scheduled.acceptedPublicationTick)};
+    for(jint field:offer)result[used++]=field;
+    const auto& display=scheduled.hostDisplay;
+    const auto& appearance=display.current;
+    const jint hostHeader[]={appearance.visibleMask,display.addedMask,display.retiredMask,
+        display.replaceAll?1:0,jint(appearance.sourceTick),jint(appearance.receiptMs),
+        jint(appearance.localLifetime)};
+    for(jint field:hostHeader)result[used++]=field;
+    for(uint8_t id=2;id<=uint8_t(count);++id){
+        const auto& row=appearance.bodies[id];
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags,
+            jint(row.humanGeneration),jint(scheduled.hostClips[id])};
+        for(jint field:fields)result[used++]=field;
+    }
+    assert(used<=result.size());
     ++host.restartInputPoll;
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
+
+
+// Transfer the accepted new host readback through the same guest human
+// inbox. An old NPC sample remains fresh but belongs to a retired scope;
+// a human-only restart must not establish canonical display readiness.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartWorld(
+    JNIEnv* env,jclass,jint count,jint self,jint poll,jintArray packed,jlong localAt){
+    if(!env||!packed||count<2||count>4||self<2||self>count||poll<1||poll>2||localAt<=0)
+        return nullptr;
+    const auto ticket=restartTicket(count),old=successorTicket(count);
+    const auto key=restartKey(count,self);
+    const auto scene=uint64_t(6800+10*count+self);
+    const auto at=uint64_t(localAt),now=at+3;
+    auto& host=sparse[std::size_t(count)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    if(host.restartInputPoll!=uint32_t(poll)||stream.restartPadPoll!=uint32_t(poll)||
+       stream.restartWorldPoll+1u!=uint32_t(poll)||!stream.successorAborted||
+       !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self)))
+        return nullptr;
+    const jsize n=env->GetArrayLength(packed);
+    if(env->ExceptionCheck()||n!=4+6*count)return nullptr;
+    std::array<jint,28> raw{};
+    env->GetIntArrayRegion(packed,0,n,raw.data());
+    if(env->ExceptionCheck())return nullptr;
+    std::array<int32_t,28> words{};
+    for(jsize i=0;i<n;++i)words[std::size_t(i)]=int32_t(raw[std::size_t(i)]);
+    if(words[0]!=int32_t(ticket.scene_epoch)||words[1]!=poll||words[2]!=self||words[3]!=count)
+        return nullptr;
+    if(poll==1){
+        assert(stream.players.Fresh(now)&&stream.players.Scene()==old.scene_epoch&&
+            stream.players.Tick()==4&&!stream.players.MatchesSourceScope(key));
+        stream.players.InvalidateValues();
+        assert(!stream.players.Fresh(now)&&stream.players.Tick()==4);
+        stream.barrier.Reset();
+    }
+    assert(stream.npcs.Fresh(now)&&stream.npcs.Epoch()==old.scene_epoch&&
+        stream.npcs.Tick()==2&&!stream.npcs.MatchesSourceScope(key));
+    const auto pose=bo_story::IngestCommittedGuestPoseFrame(stream.mission,ticket,key,true,
+        stream.players,std::span<const int32_t>(words.data(),std::size_t(n)),at,80,[now]{return now;});
+    assert(pose&&pose->tick==uint32_t(poll)&&pose->receiptMs==at&&
+        stream.players.MatchesSourceScope(key)&&stream.players.PlayerMask(now)==ticket.participants);
+    assert(!stream.barrier.Observe(key,scene,stream.players,stream.npcs,now));
+    const auto bodies=bo_story::ReadCommittedGuestPuppetValues(stream.mission,ticket,key,scene,
+        stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,now);
+    assert(!bodies);
+    bo_story::CommittedBodyMotionDisplayState hidden{};
+    assert(stream.motion.Poll(ticket,uint8_t(self),3,43,bodies,hidden)&&
+        !hidden.display.current.visibleMask&&!hidden.display.addedMask&&!hidden.display.retiredMask);
+    std::array<jint,5+6*3> result{};
+    std::size_t used=0;
+    result[used++]=jint(stream.players.Tick());result[used++]=jint(pose->receiptMs);
+    result[used++]=count-1;result[used++]=stream.npcs.Fresh(now)?1:0;
+    result[used++]=bodies?1:0;
+    OriginalHostAvatar excluded{};
+    assert(!stream.players.ReadRemote(uint8_t(self),now,excluded));
+    for(uint8_t id=1;id<=uint8_t(count);++id){
+        if(id==self)continue;
+        OriginalHostAvatar row{};
+        assert(stream.players.ReadRemote(id,now,row));
+        const jint fields[]={id,row.x,row.y,row.z,row.yaw,row.flags};
+        for(jint field:fields)result[used++]=field;
+    }
+    assert(used<=result.size());
+    ++stream.restartWorldPoll;
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,jsize(used),result.data());

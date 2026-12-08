@@ -166,10 +166,10 @@ public:
         nativeScene_=nativeScene?nativeScene:901+uint64_t(count);
         lifecycle_=lifecycle;
         if(prior){
-            assert(lifecycle==2&&prior->appearanceRetired_&&prior->count_==count&&
+            assert(lifecycle==prior->lifecycle_+1u&&prior->appearanceRetired_&&prior->count_==count&&
                 prior->nativeScene_!=nativeScene_&&prior->ticket_!=ticket);
             displayConsumer_=prior->displayConsumer_;
-            for(uint8_t id=1;id<=count;++id)hostGenerations_[id]+=1000u;
+            for(uint8_t id=1;id<=count;++id)hostGenerations_[id]+=1000u*(lifecycle-1u);
         }
         // Independently modeled test-world resource ownership, not inferred
         // from the input envelope or numeric signed epoch.

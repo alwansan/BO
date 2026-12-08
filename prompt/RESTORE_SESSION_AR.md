@@ -1,3 +1,13 @@
+## Chat Work — قراءة العالم في المهمة الجديدة بعد ABORT، 2026-12-08
+
+على `0e348dc41fb7820b3f900de1fd798af3ab857b61` CI 2/2: Story48064832634/job147472015255 وUDP48064832603. ثبت ORIGINAL_COMMITTED_RESTART_INPUT_JVM_JNI_PASS restarts=3 tombstones=3 baselines=6 newCaptures=6 emptyHost=3 newSequenceOne=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+المجدول الاصطناعي الثالث بعمر 3 ومشهد مستقل، يقرأ نفس inbox بعد إعادة البدء، tick1 دون مدخلات وtick2 بالتسلسل 1. المصدر المقبول والـcodec والـqueue المحليان ينقلان القراءة نفسها إلى صندوق الضيف السابق، مع إثبات الإبطال ونطاق NPC القديم الحديث لا يؤهل العرض. مستهلك عرض المضيف نفسه بأجيال محلية +2000 وعمر جديد. Java تقارن الصفوف مع oracle مستقل؛ لا محرك أو TLS حي أو teardown أو تغيير إنتاج/حراس/workflow/مختبر.
+
+متوقع ORIGINAL_COMMITTED_RESTART_WORLD_JVM_JNI_PASS frames=6 absent=6 connected=6 hostRows=12 selections=12 guestRows=28 hidden=12. لا تشغيل محلي؛ CI الجديد مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الفحوص الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — إعادة بدء التحكم بعد إنهاء المهمة، 2026-12-08
 
 على `82595ef4e0694ad0c00a769170d8dc61c09a658e` CI 2/2: Story48063215812/job147466379482 وUDP48063215598. ثبت ORIGINAL_COMMITTED_SUCCESSOR_HANDSHAKE_JVM_JNI_PASS prepares=6 loads=6 ready=6 incomplete=6 commits=3 accepted=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

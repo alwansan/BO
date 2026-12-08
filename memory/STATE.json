@@ -1,4 +1,22 @@
 {
+  "workChatRestartWorldJvmJni": {
+    "date": "2026-12-08",
+    "base": "0e348dc41fb7820b3f900de1fd798af3ab857b61",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48064832634,
+      "storyJob": 147472015255,
+      "udp": 48064832603,
+      "marker": "ORIGINAL_COMMITTED_RESTART_INPUT_JVM_JNI_PASS restarts=3 tombstones=3 baselines=6 newCaptures=6 emptyHost=3 newSequenceOne=6",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Fresh third detached scheduler and host appearance source/gate at lifecycle 3 after abort, shares only retired host display consumer. Actual accepted scheduler readback crosses Java codec/queue and same guest native human inbox, with independent coordinate/pose oracle. First tick absent, second input sequence 1, old fresh NPC scope cannot authorize new display. No engine, actual TLS, production, guards, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_RESTART_WORLD_JVM_JNI_PASS frames=6 absent=6 connected=6 hostRows=12 selections=12 guestRows=28 hidden=12 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open; actual engine and two-phone play unproven.",
+    "next": "Verify automatic CI and marker; independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartInputJvmJni": {
     "date": "2026-12-08",
     "base": "82595ef4e0694ad0c00a769170d8dc61c09a658e",
