@@ -1,0 +1,299 @@
+{
+  "run": 48138548612,
+  "job": 147733545219,
+  "sourceRevision": "9ce3faf351bcec9642eaa7ad48aefb65737797ff",
+  "workflowConclusion": "success",
+  "regressionRun": 48138548408,
+  "regressionJob": 147733568048,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48136519795,
+    "archiveOnly": true,
+    "negativeControlsRejected": 111,
+    "comparedBytes": 99,
+    "edgeEvents": 2,
+    "levelEvents": 4,
+    "hostEpollEdgeLevelVerified": true,
+    "androidEpollExecuted": false
+  },
+  "selfTest": {
+    "expectedBlocked": 6,
+    "expectedComparedBytes": 96,
+    "expectedExclusiveAcquired": 3,
+    "expectedOffsets": [
+      [
+        11,
+        11,
+        0,
+        0,
+        0
+      ],
+      [
+        29,
+        29,
+        0,
+        0,
+        0
+      ]
+    ],
+    "expectedPayloadSha256": "f2fc26f4f22a60d155d628f7d7ec26edb0a8924654eb55805a2278444aca2b24",
+    "expectedSharedAcquired": 2,
+    "expectedTrace": [
+      [
+        "A",
+        "EX",
+        "acquired"
+      ],
+      [
+        "B",
+        "EX",
+        "blocked"
+      ],
+      [
+        "C",
+        "SH",
+        "blocked"
+      ],
+      [
+        "A",
+        "CLOSE",
+        "closed"
+      ],
+      [
+        "B",
+        "EX",
+        "blocked"
+      ],
+      [
+        "D",
+        "CLOSE",
+        "closed"
+      ],
+      [
+        "B",
+        "EX",
+        "acquired"
+      ],
+      [
+        "C",
+        "SH",
+        "blocked"
+      ],
+      [
+        "B",
+        "UN",
+        "released"
+      ],
+      [
+        "B",
+        "SH",
+        "acquired"
+      ],
+      [
+        "C",
+        "SH",
+        "acquired"
+      ],
+      [
+        "E",
+        "EX",
+        "blocked"
+      ],
+      [
+        "B",
+        "UN",
+        "released"
+      ],
+      [
+        "E",
+        "EX",
+        "blocked"
+      ],
+      [
+        "C",
+        "UN",
+        "released"
+      ],
+      [
+        "E",
+        "EX",
+        "acquired"
+      ],
+      [
+        "E",
+        "UN",
+        "released"
+      ]
+    ],
+    "expectedUnlocks": 4,
+    "expectedWriterCloses": 2,
+    "fixtureAssertions": 10,
+    "hostFlockDescriptionExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "allSharedReleasedAllowsExclusiveVerified": true,
+    "androidFlockExecuted": false,
+    "blockedAttempts": 6,
+    "cleanupError": false,
+    "comparedBytes": 96,
+    "contentUnchangedVerified": true,
+    "crossProcessLocksTested": false,
+    "duplicateAndIndependentOffsetsVerified": true,
+    "duplicateRetainsExclusiveVerified": true,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_file_flock_description",
+    "exclusiveAcquired": 3,
+    "expectedPayloadSha256": "f2fc26f4f22a60d155d628f7d7ec26edb0a8924654eb55805a2278444aca2b24",
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostFlockDescriptionVerified": true,
+    "hostMachine": "x86_64",
+    "independentSharedCoexistenceVerified": true,
+    "lastDuplicateCloseReleasesVerified": true,
+    "lockUpgradeTested": false,
+    "mandatoryLocksTested": false,
+    "nativeArm64Verified": false,
+    "networkFilesystemTested": false,
+    "nonRoot": true,
+    "observedOffsets": [
+      [
+        11,
+        11,
+        0,
+        0,
+        0
+      ],
+      [
+        29,
+        29,
+        0,
+        0,
+        0
+      ]
+    ],
+    "observedPayloadSha256": "f2fc26f4f22a60d155d628f7d7ec26edb0a8924654eb55805a2278444aca2b24",
+    "observedTrace": [
+      [
+        "A",
+        "EX",
+        "acquired"
+      ],
+      [
+        "B",
+        "EX",
+        "blocked"
+      ],
+      [
+        "C",
+        "SH",
+        "blocked"
+      ],
+      [
+        "A",
+        "CLOSE",
+        "closed"
+      ],
+      [
+        "B",
+        "EX",
+        "blocked"
+      ],
+      [
+        "D",
+        "CLOSE",
+        "closed"
+      ],
+      [
+        "B",
+        "EX",
+        "acquired"
+      ],
+      [
+        "C",
+        "SH",
+        "blocked"
+      ],
+      [
+        "B",
+        "UN",
+        "released"
+      ],
+      [
+        "B",
+        "SH",
+        "acquired"
+      ],
+      [
+        "C",
+        "SH",
+        "acquired"
+      ],
+      [
+        "E",
+        "EX",
+        "blocked"
+      ],
+      [
+        "B",
+        "UN",
+        "released"
+      ],
+      [
+        "E",
+        "EX",
+        "blocked"
+      ],
+      [
+        "C",
+        "UN",
+        "released"
+      ],
+      [
+        "E",
+        "EX",
+        "acquired"
+      ],
+      [
+        "E",
+        "UN",
+        "released"
+      ]
+    ],
+    "outcome": "host_flock_description_oracle_pass",
+    "ownedFileIdentityVerified": true,
+    "ownerCloseEvents": 2,
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawFilePathsRetained": false,
+    "rawPayloadRetained": false,
+    "remainingSharedBlocksExclusiveVerified": true,
+    "run": "48138548612",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedAcquired": 2,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "9ce3faf351bcec9642eaa7ad48aefb65737797ff",
+    "stage": "complete",
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false,
+    "unlocks": 4
+  },
+  "artifact": {
+    "id": 16201609262,
+    "name": "black-host-flock-description-aggregate",
+    "sizeBytes": 1025,
+    "digest": "sha256:9c34178a584d059c5e80d6684fae14c0920eff83fbc4867bfb27aa8427ae5d9b",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "316c5d4789e40f4f8f161600186a178b7e31208f",
+    "workflow": "ae54c5f693781c35b2d79553a0978da3b1d2256c"
+  }
+}
