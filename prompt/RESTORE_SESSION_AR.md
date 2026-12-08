@@ -1,3 +1,13 @@
+## Chat Work — استمرار أحداث العالم مع NPC فارغة ثم عودة أعضاء محددين، 2026-12-08
+
+على `b63b4316cb15539c3f1a8ef1cf64e16a1d995c1a`: Story48116406035/job147654893486 وUDP48116405862 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_RING_JVM_JNI_PASS transfers=408 slices=102 readbacks=408 repeated=360 full=12 quiet=6 stable=108. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس المنسق و32 سجل NPC وثماني هويات عناصر بعد seq93. مصدر NPC كامل فارغ صالح tick15 عبر Java codec يسمح بأربعة أحداث اعتيادية ويترك واحداً، دون كتابة NPC أو إزالة اصطناعية. المصدر الكامل التالي tick16 يحوي 0/17/31 فقط، يطبق الثلاثة قبل استهلاك الذيل، ثم poll هادئ. ثبات 29 غير عضو وكل الصفوف عند الفراغ/الهدوء والأجزاء والسجلات المتقاعدة والأهداف والبشر. لا تغيير إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_EMPTY_NPC_OBJECTS_JVM_JNI_PASS empty=6 emptyEvents=24 transfers=30 npcReadbacks=18 suffix=6 quiet=6 untouched=558 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — قائمة أحداث ممتلئة وإعادة ملء مسموحة مع هوية ثابتة، 2026-12-08
 
 على `2e0976c4a6f0489982c1622119a73f412175a962`: Story48114313013/job147647455747 وUDP48114312973 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_FULL_NPC_POOL_JVM_JNI_PASS chunks=24 waiting=6 batches=12 readbacks=384 dead=72 live=312 quiet=6 stable=24. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
