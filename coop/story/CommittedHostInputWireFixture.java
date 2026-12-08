@@ -389,11 +389,12 @@ public final class CommittedHostInputWireFixture {
         return pos;
     }
     // Ordinary continuation of the SAME previously exercised guest states.
-    // The new scene/pose/descriptor values are independent synthetic inputs.
+    // The new scene/descriptor values are independent synthetic inputs;
+    // human rows now come from the accepted successor scheduler readback.
     private static void sparseSuccessor(int count,RoomStoryWire.Ticket previous,
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
-        int[] inputMetrics,int[] schedulerMetrics)throws Exception{
+        int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -438,6 +439,9 @@ public final class CommittedHostInputWireFixture {
         final int[] sourceSerial=new int[5];
         final int[][] retained=new int[5][9];
         final int[] stageX=new int[5],stageY=new int[5],stageConnected=new int[5];
+        final Object successorMonitor=new Object();
+        final FixtureWorldQueue[] successorQueues=new FixtureWorldQueue[5];
+        for(int self=2;self<=count;self++)successorQueues[self]=new FixtureWorldQueue(successorMonitor);
         for(int self=2;self<=count;self++)sourceSerial[self]=self==2?4:2;
         for(int tick=1;tick<=4;tick++){
             // First tick is a fresh signed scope with no new capture.
@@ -512,16 +516,16 @@ public final class CommittedHostInputWireFixture {
                     tick,stageX[id],stageY[id],stageConnected[id]};
                 for(int word:pad)check(hostInput[inputAt++]==word,"Successor port and fresh fixture accumulators");
             }
-            // Separate scheduler readback lane. Preserve the established
-            // successor presentation scenario below without replacing its source.
+            // Read the accepted scheduler source, not a second Java pose fixture.
             final List<RoomWorldSnapshotWire.Avatar> scheduledAvatars=new ArrayList<>();
             for(int id=1;id<=count;id++){
                 final int start=inputAt+4+6*(id-1);
                 scheduledAvatars.add(new RoomWorldSnapshotWire.Avatar(hostInput[start],hostInput[start+1],
                     hostInput[start+2],hostInput[start+3],hostInput[start+4],hostInput[start+5]));
             }
-            final RoomWorldSnapshotWire.Snapshot scheduledSnapshot=RoomWorldSnapshotWire.parse(RoomWire.decode(
-                RoomWorldSnapshotWire.encode(RoomWorldSnapshotWire.create(prepared,tick,scheduledAvatars))));
+            final byte[] scheduledWire=RoomWorldSnapshotWire.encode(
+                RoomWorldSnapshotWire.create(prepared,tick,scheduledAvatars));
+            final RoomWorldSnapshotWire.Snapshot scheduledSnapshot=RoomWorldSnapshotWire.parse(RoomWire.decode(scheduledWire));
             check(scheduledSnapshot.matches(prepared)&&scheduledSnapshot.tick==tick&&
                 scheduledSnapshot.avatars.size()==count,"Successor scheduler readback codec");
             for(int self=2;self<=count;self++){
@@ -546,8 +550,15 @@ public final class CommittedHostInputWireFixture {
             schedulerMetrics[7]+=count;
             final int[] offer={tick,5+tick,1901+count,43,7100000+1000*count+10*tick,
                 301+count,2400+count,prepared.mission,prepared.stage,prepared.sceneEpoch,mask,tick};
+            final int offerAt=inputAt;
             for(int word:offer)check(hostInput[inputAt++]==word,"Independent successor offer scope and capture stamp");
             check(inputAt==hostInput.length,"Complete successor scheduler and publication");
+            final long sourceNs=1000000L*hostInput[offerAt+4];
+            final RoomTls.HostWorldPublication publication=new RoomTls.HostWorldPublication(scheduledWire,sourceNs);
+            check(publication.freshAt(sourceNs+2000000L),"Successor original capture age");
+            for(int self=2;self<=count;self++)
+                check(successorQueues[self].offer(publication)==null,"Empty independent successor queue");
+            ++deliveryMetrics[0];
             clock[0]+=10000000L;
             final boolean npcRefresh=tick==1||tick==4;
             if(npcRefresh){
@@ -555,15 +566,16 @@ public final class CommittedHostInputWireFixture {
                 ++npcMetrics[0];npcMetrics[1]+=currentNpcs[2];
             }
             check(currentNpcs!=null,"Current new-stage NPC publication");
-            final List<RoomWorldSnapshotWire.Avatar> avatars=new ArrayList<>();
-            for(int id=1;id<=count;id++)
-                avatars.add(new RoomWorldSnapshotWire.Avatar(id,4000+100*id+tick,
-                    -100*id,300*id,1000*id,id%4));
-            final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(RoomWire.decode(
-                RoomWorldSnapshotWire.encode(RoomWorldSnapshotWire.create(prepared,tick,avatars))));
-            check(snapshot.matches(prepared)&&snapshot.tick==tick,"New complete human frame");
             final int[] objectFrame=objectWords(count,prepared,tick,objectMetrics);
             for(int self=2;self<=count;self++){
+                final FixtureWorldQueue queue=successorQueues[self];
+                final RoomTls.HostWorldPublication chosen=queue.take();
+                check(chosen==publication&&queue.latest.get()==null&&queue.control.isEmpty()&&
+                    chosen.freshAt(sourceNs+1000000L*(10+self)),"Successor queue selects original publication and age");
+                ++deliveryMetrics[1];
+                final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(RoomWire.decode(chosen.frame));
+                check(snapshot.matches(prepared)&&snapshot.tick==tick&&snapshot.avatars.size()==count,
+                    "Successor queued canonical human frame");
                 final RoomWire.State roster=RoomWire.parseState(RoomWire.decode(RoomWire.state(
                     RoomWire.ROSTER,session,new byte[16],players.get(self-1).id,
                     prepared.rosterRevision,"Sparse",players)));
@@ -590,15 +602,17 @@ public final class CommittedHostInputWireFixture {
                 final int[] header={prepared.sceneEpoch,tick,self,visible,tick>=3?1:0,
                     tick==4?1:0,tick==4?1:0,tick==4?27:0,
                     tick>=3?currentNpcs[1]:0,visibleNpcs};
-                check(view!=null&&view.length==25+6*visible+6*visibleNpcs+(tick==4?270:0),
-                    "Exact successor view size");
+                check(view!=null&&view.length==28+6*visible+6*visibleNpcs+(tick==4?270:0)+6*(count-1),
+                    "Exact successor view and ingress size");
+                if(visible==0)++deliveryMetrics[2];else ++deliveryMetrics[3];
                 int pos=0;
                 for(int value:header)check(view[pos++]==value,"New independent display availability");
                 if(visible!=0)for(int id=1;id<=count;id++){
                     if(id==self)continue;
-                    final int[] row={id,4000+100*id+tick,-100*id,300*id,1000*id,id%4};
-                    for(int value:row)check(view[pos++]==value,"New scoped body row");
-                    ++metrics[3];
+                    final int[] row={id,id==1?77:stageX[id],id==1?-88:stageY[id],
+                        sourceHeight(id,tick),sourceYaw(id,tick),sourceFlags(id,tick)};
+                    for(int value:row)check(view[pos++]==value,"Scheduled successor scoped body row");
+                    ++metrics[3];++deliveryMetrics[5];
                 }
                 if(visibleNpcs!=0){
                     for(int i=3;i<currentNpcs.length;i++)
@@ -615,10 +629,19 @@ public final class CommittedHostInputWireFixture {
                         check(view[pos++]==1000+i&&view[pos++]==(i+2)%4,"New objective value");
                         ++metrics[5];
                     }
-                    ++metrics[6];
+                    ++metrics[6];++deliveryMetrics[6];
                 }
                 pos=inspectAppearance(view,pos,count,self,2,tick,tick==4,appearanceMetrics);
-                check(pos==view.length,"Complete successor result");
+                final int[] ingressHeader={tick,(int)at,count-1};
+                for(int word:ingressHeader)check(view[pos++]==word,"Successor native receipt and remote count");
+                for(int id=1;id<=count;id++){
+                    if(id==self)continue;
+                    final int[] row={id,id==1?77:stageX[id],id==1?-88:stageY[id],
+                        sourceHeight(id,tick),sourceYaw(id,tick),sourceFlags(id,tick)};
+                    for(int word:row)check(view[pos++]==word,"Successor native inbox row even before coherence");
+                    ++deliveryMetrics[4];
+                }
+                check(pos==view.length,"Complete successor result and native ingress");
                 inspectObjectValues(count,self,prepared,tick,objectFrame,at,objectMetrics);
             }
         }
@@ -631,7 +654,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1133,8 +1156,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics);
         }
+        check(java.util.Arrays.equals(successorDeliveryMetrics,new int[]{12,24,12,12,56,28,6}),
+            "Complete successor readback through current guest ingress and presentation");
+        System.out.println("ORIGINAL_COMMITTED_SUCCESSOR_GUEST_READBACK_JVM_JNI_PASS publications="+
+            successorDeliveryMetrics[0]+" selections="+successorDeliveryMetrics[1]+" hidden="+
+            successorDeliveryMetrics[2]+" visible="+successorDeliveryMetrics[3]+" ingressRows="+
+            successorDeliveryMetrics[4]+" bodyRows="+successorDeliveryMetrics[5]+" progress="+
+            successorDeliveryMetrics[6]+" same scheduler readback to same guest states; fixture only");
         check(java.util.Arrays.equals(successorSchedulerMetrics,new int[]{12,24,18,6,3,24,80,36}),
             "Complete successor scheduler and readback coverage");
         System.out.println("ORIGINAL_COMMITTED_SUCCESSOR_SCHEDULER_READBACK_JVM_JNI_PASS frames="+

@@ -1,3 +1,15 @@
+## Chat Work — قراءة المضيف المجدولة إلى نفس حالات الضيف في المرحلة التالية، 2026-12-08
+
+على `85c99176efbbda96e9fe3ad88db085d34ef27983` CI 2/2: Story48054698800/job147437079702 وUDP48054698820. ثبت ORIGINAL_COMMITTED_SUCCESSOR_SCHEDULER_READBACK_JVM_JNI_PASS frames=12 visits=24 connected=18 absent=6 neutral=3 perspectives=24 projectedRows=80 actorRows=36. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: إزالة مصدر الوضعيات Java المنفصل في المرحلة التالية، واستعمال إطار القراءة المقبول من مجدول المضيف نفسه، مع ختم الالتقاط الأصلي وRoomWorldSnapshotWire وطابور Java مستقل لكل ضيف عبر takeHostWorldFrame الموجود. نفس guest mission/inbox/barrier/gate/NPC/objective consumers من المرحلة الأولى تستقبل هذا الإطار عبر JNI. Java تقارن الصفوف بمراكم scheduler مستقلة؛ JNI يقرأ الصفوف المقبولة من inbox حتى عند إخفاء العرض في tick1/2، ويثبت تطابق القتال/الأجسام بعد التماسك في tick3/4 واكتمال الأهداف في tick4. لا ذات ضمن الصفوف البعيدة. ميزانيات التحقق الحالية كما هي. لا شبكة حية أو محرك أو actor أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SUCCESSOR_GUEST_READBACK_JVM_JNI_PASS publications=12 selections=24 hidden=12 visible=12 ingressRows=56 bodyRows=28 progress=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — جدولة التحكم وقراءة المضيف في المرحلة التالية عبر JVM/JNI، 2026-12-08
 
 على `8ddf461c5599ea12ef4b798349abe2d1abcd8b42` CI 2/2: Story48049787726/job147420220168 وUDP48049788066. ثبت ORIGINAL_COMMITTED_SPARSE_SUCCESSOR_INPUT_JVM_JNI_PASS retiredReports=6 quiet=9 newSequenceOne=6 neutral=3 emptyHostScopes=3 retainedHostRows=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

@@ -1485,7 +1485,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
         if(tick==4)assert(unified.scene.npcMask==(uint32_t(1)<<19)&&
             unified.scene.npcs[19]==current);
     }
-    std::array<jint,10+18+12+270+15> result{};
+    std::array<jint,10+18+12+270+15+3+18> result{};
     const jint header[]={jint(ticket.scene_epoch),tick,self,visible?count-1:0,
         split.battle?1:0,split.progress?1:0,unified.scene.visible?1:0,
         split.progress?jint(split.progress->objectives.values.size()):0,
@@ -1511,6 +1511,26 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
         visible,selected?&*selected:nullptr,scope,ids,split);
     assert(used+appearance.size()<=result.size());
     for(jint value:appearance)result[used++]=value;
+    // Detached accepted native rows, independently read from the current
+    // inbox even on hidden ticks. Coherence still controls presentation.
+    assert(stream.players.Tick()==uint32_t(tick)&&
+        stream.players.PlayerMask(now)==ticket.participants);
+    OriginalHostAvatar selfRow{};
+    assert(!stream.players.ReadRemote(uint8_t(self),now,selfRow));
+    result[used++]=jint(stream.players.Tick());
+    result[used++]=jint(pose->receiptMs);
+    result[used++]=count-1;
+    uint8_t ally=0;
+    for(uint8_t id=1;id<=uint8_t(count);++id){
+        if(id==uint8_t(self))continue;
+        OriginalHostAvatar row{};
+        assert(stream.players.ReadRemote(id,now,row));
+        if(split.battle)assert(ally<split.battle->allyCount&&split.battle->allies[ally]==row);
+        ++ally;
+        const jint fields[]={id,row.x,row.y,row.z,row.yaw,row.flags};
+        for(jint field:fields)result[used++]=field;
+    }
+    assert(ally==uint8_t(count-1)&&used<=result.size());
     stream.successorTick=uint32_t(tick);
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;

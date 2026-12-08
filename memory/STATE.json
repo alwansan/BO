@@ -1,4 +1,22 @@
 {
+  "workChatSuccessorGuestReadbackJvmJni": {
+    "date": "2026-12-08",
+    "base": "85c99176efbbda96e9fe3ad88db085d34ef27983",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48054698800,
+      "storyJob": 147437079702,
+      "udp": 48054698820,
+      "marker": "ORIGINAL_COMMITTED_SUCCESSOR_SCHEDULER_READBACK_JVM_JNI_PASS frames=12 visits=24 connected=18 absent=6 neutral=3 perspectives=24 projectedRows=80 actorRows=36",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Replace separate successor Java pose fixture with exact accepted scheduler readback through actual Java codec and per-guest detached queue selection. Preserve original capture stamp and independent receipt clocks, existing guest mission/inbox/coherence/appearance and NPC/objective consumers. Java checks remote inbox values on hidden and visible ticks and presentation rows against independent fixture accumulators; native compares battle allies with accepted inbox, excludes self. No live engine, sockets, production, guard, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_SUCCESSOR_GUEST_READBACK_JVM_JNI_PASS publications=12 selections=24 hidden=12 visible=12 ingressRows=56 bodyRows=28 progress=6 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open; actual engine and two-phone play unproven.",
+    "next": "Verify automatic CI and marker; independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatSuccessorSchedulerReadbackJvmJni": {
     "date": "2026-12-08",
     "base": "8ddf461c5599ea12ef4b798349abe2d1abcd8b42",
