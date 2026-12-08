@@ -1,5 +1,6 @@
 import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
+import {verifyWorkflowTreePin} from "./verify_lab_workflow_tree_pin.mjs";
 const read=p=>readFileSync(new URL(p,import.meta.url));
 const record=JSON.parse(read("./evidence/48112509136.json"));
 const expected={
@@ -109,9 +110,9 @@ function verify(r){
  req(a.observedTraceSha256===s.expectedTraceSha256&&r.priorArchiveVerification.negativeControlsRejected===118,"trace and prior archive");
 }
 verify(record);
-for(const [p,k] of [["./host_epoll_oneshot/probe.py","python"],["../../.github/workflows/black-qa-emulator-host-epoll-oneshot.yml","workflow"]]){
- const b=read(p);req(createHash("sha1").update("blob "+b.length+"\0").update(b).digest("hex")===record.sourceBlobs[k],"pinned "+k);
-}
+const source=read("./host_epoll_oneshot/probe.py");
+req(createHash("sha1").update("blob "+source.length+"\0").update(source).digest("hex")===record.sourceBlobs.python,"pinned python");
+verifyWorkflowTreePin(".github/workflows/black-qa-emulator-host-epoll-oneshot.yml",record.sourceBlobs.workflow);
 let negatives=0;
 function walk(v,path=[]){
  if(v!==null&&typeof v==="object"){for(const [k,x] of Object.entries(v))walk(x,[...path,k]);return;}

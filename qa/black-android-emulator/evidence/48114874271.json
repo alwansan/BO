@@ -1,0 +1,135 @@
+{
+  "run": 48114874271,
+  "job": 147649455072,
+  "sourceRevision": "b38927f134e16c39f48081156d781dbea32f0c0d",
+  "workflowConclusion": "success",
+  "regressionRun": 48114873792,
+  "regressionJob": 147649454614,
+  "regressionConclusion": "failure",
+  "priorArchiveVerification": {
+    "run": 48110513644,
+    "archiveOnly": true,
+    "negativeControlsRejected": 118,
+    "fixtureCount": 9,
+    "newSerializedDiagnosticReports": 6,
+    "syntheticAdmissionCount": 2,
+    "runtimeCandidateApplied": false,
+    "androidAcceptance": false
+  },
+  "selfTest": {
+    "expectedConsumedUnits": {
+      "C": 9,
+      "S": 9
+    },
+    "expectedReadCounts": {
+      "C": 3,
+      "S": 9
+    },
+    "expectedTraceLength": 29,
+    "expectedTraceSha256": "bbc3e849ca3b972c4c7ff8d09b2a9645e06122416e21d3e9cb9527058301f579",
+    "hostEventfdExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidLooperExecuted": false,
+    "cleanupError": false,
+    "concurrentWaitersTested": false,
+    "consumedUnits": {
+      "C": 9,
+      "S": 9
+    },
+    "descriptorFlagsVerified": true,
+    "drainedEagainObservations": 4,
+    "emptyReadySets": 2,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_eventfd_semaphore_counter_differential",
+    "externalNetworkUsed": false,
+    "finalUnregisteredPollEmpty": true,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostEventfdSemaphoreVerified": true,
+    "hostMachine": "x86_64",
+    "independentReadinessVerified": true,
+    "initialUnits": {
+      "C": 3,
+      "S": 3
+    },
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedTraceLength": 29,
+    "observedTraceSha256": "bbc3e849ca3b972c4c7ff8d09b2a9645e06122416e21d3e9cb9527058301f579",
+    "ordinaryAggregateReadsVerified": true,
+    "outcome": "host_eventfd_semaphore_oracle_pass",
+    "ownedEventfds": 2,
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "readValues": {
+      "C": [
+        3,
+        2,
+        4
+      ],
+      "S": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "readySetObservations": 9,
+    "reusedAfterDrainVerified": true,
+    "run": "48114874271",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "semaphoreUnitReadsVerified": true,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "b38927f134e16c39f48081156d781dbea32f0c0d",
+    "stage": "complete",
+    "timingPerformanceVerified": false,
+    "writeCounts": {
+      "C": 2,
+      "S": 2
+    },
+    "writtenUnits": {
+      "C": 6,
+      "S": 6
+    }
+  },
+  "artifact": {
+    "id": 16193036592,
+    "name": "black-host-eventfd-semaphore-aggregate",
+    "sizeBytes": 889,
+    "digest": "sha256:790b111c743c41572ea9151f705a4b50c6353f6460baef151cb79c26732dc8ec",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "5a166cdbd9e08d7d2dbdd6b177bbb67eb58c5d47",
+    "workflow": "2d2b9bcfdca049bfc35f55ec958e8e2005db0908"
+  },
+  "regressionFailure": {
+    "step": 108,
+    "stepName": "Verify host epoll one-shot readiness archive only",
+    "errorCode": "ENOENT",
+    "errno": -2,
+    "syscall": "open",
+    "missingRepoRelativePath": ".github/workflows/black-qa-emulator-host-epoll-oneshot.yml",
+    "verifierLine": 113,
+    "verifierColumn": 10,
+    "processExitCode": 1,
+    "workflowBlobAtCommit": "c21f2f74a26f67c5fdc42578ea89a742b9c2a8dd",
+    "failedVerifierBlob": "efc523c11f0f2830d649bfa80fed8de56f860210",
+    "checkoutSparsePath": "qa/black-android-emulator",
+    "functionalProbeRepeated": false,
+    "epollArchiveMutationLoopReached": false
+  }
+}
