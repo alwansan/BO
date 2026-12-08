@@ -536,6 +536,54 @@ struct SparseFullNpcIO {
     }
 };
 
+// Independent stable local records. Repeated events on the same key are
+// distinct ordered transitions, not a new identity or an idempotence key.
+struct SparseObjectRingState {
+    std::array<SparseCanonicalObjectState::Local,8> locals{};
+    unsigned ingested=0,writes=0,verifications=0,resolves=0;
+    void Begin(uint8_t self){
+        for(unsigned i=0;i<locals.size();++i){
+            assert(!locals[i].actor);
+            locals[i]={(uint64_t(18)<<32)|(0x80000500u+i),uint64_t(800+10*self+i),
+                0xd00000u+uint32_t(self)*0x10000u+i*0x100u,2,0,0};
+        }
+    }
+};
+struct SparseObjectRingIO : SparseFullNpcIO {
+    SparseObjectRingState& objects;
+    SparseObjectRingIO(SparseNpcApplicationIO& n,SparseObjectRingState& o)
+        :SparseFullNpcIO{n},objects(o){}
+    bool ResolveOriginalObject(uint64_t key,uint8_t kind,uint32_t& actor,uint64_t& generation)noexcept{
+        assert(objects.resolves==objects.writes&&objects.writes==objects.verifications&&
+            objects.writes<68&&npc.writes==84&&npc.verifications==84);
+        ++objects.resolves;
+        const auto& row=objects.locals[objects.writes%8];
+        if(row.key!=key||row.kind!=kind||!row.actor)return false;
+        actor=row.actor;generation=row.generation;return true;
+    }
+    bool StillOwnsOriginalObject(uint64_t key,uint8_t kind,uint32_t actor,uint64_t generation)const noexcept{
+        for(const auto& row:objects.locals)
+            if(actor&&generation&&row.key==key&&row.kind==kind&&row.actor==actor&&row.generation==generation)
+                return true;
+        return false;
+    }
+    bool ApplyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t state)noexcept{
+        assert(objects.writes<68&&objects.verifications==objects.writes);
+        auto& row=objects.locals[objects.writes%8];
+        const unsigned round=objects.writes/8;
+        if(!actor||row.actor!=actor||row.kind!=kind||state!=1+round%2||
+            row.writes!=round||row.state!=(round?1+(round-1)%2:0))return false;
+        row.state=state;++row.writes;++objects.writes;return true;
+    }
+    bool VerifyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t state)noexcept{
+        assert(objects.verifications<68&&objects.writes==objects.verifications+1);
+        const auto& row=objects.locals[objects.verifications%8];
+        if(!actor||row.actor!=actor||row.kind!=kind||row.state!=state||
+            row.writes!=1+objects.verifications/8)return false;
+        ++objects.verifications;return true;
+    }
+};
+
 // Each guest has an independent fixture receive lifetime and clock.
 struct SparseGuestView {
     bo_story::GuestMissionBarrier mission;
@@ -565,7 +613,8 @@ struct SparseGuestView {
     unsigned restartObjectGapPoll=0;
     SparseCanonicalObjectState restartAdvancingObjects;
     unsigned restartObjectSourceAdvancePoll=0,restartObjectSourceAdvances=0;
-    unsigned restartFullNpcPoolPoll=0;
+    unsigned restartFullNpcPoolPoll=0,restartObjectRingPoll=0;
+    SparseObjectRingState restartObjectRing;
     bo_story::BodyDisplayState restartBeforeGap{},restartAfterGap{};
     bool restartObjectRetained=false;
     std::optional<bo_story::MissionTicket> successorPrepared;
@@ -4474,6 +4523,117 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartFullNpcPool(
     env->SetIntArrayRegion(out,0,jsize(used),result.data());
     if(env->ExceptionCheck())return nullptr;
     ++stream.restartFullNpcPoolPoll;
+    return out;
+}
+
+// Same qualified canonical scope and FIFO after seq25. Fill without
+// overflow, then refill exactly the four released slots. At no point
+// can the queue admit a 65th pending event. Verify normal ordered
+// transitions of repeated stable identities, with no NPC replay.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartObjectRing(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray frames,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||phase<1||phase>18||
+        bool(frames)!=(phase<=2)||localAt<=0)return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+self];
+    const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
+    const uint64_t base=900000u+10000u*count+1000u*self+410u;
+    const uint64_t now=uint64_t(localAt),scene=uint64_t(6800+10*count+self);
+    if(stream.restartFullNpcPoolPoll!=4||stream.restartObjectRingPoll+1u!=unsigned(phase)||
+        !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self))||
+        now!=base+201u+uint64_t(phase))return nullptr;
+    auto& npc=stream.restartNpcIO;
+    auto& objects=stream.restartObjectRing;
+    auto& part=stream.partIO;
+    const auto humans=stream.players;
+    const auto npcs=stream.npcs;
+    const auto npcBefore=npc.locals;
+    const auto retired=stream.restartRetiredNpc;
+    const auto previousObjects=stream.restartCanonicalObjects.locals;
+    const auto mixedObjects=stream.restartMixedObjects.locals;
+    const auto gapObjects=stream.restartGapObjects.locals;
+    const auto advancingObjects=stream.restartAdvancingObjects.locals;
+    const auto generation=part.publication.Generation();
+    const auto partWrites=part.writes,partLeased=part.leasedWrites;
+    const auto observations=part.observations,confirmations=part.confirmations;
+    std::array<OriginalUnitPropPartSample,5> beforeParts{},afterParts{};
+    const auto readParts=[&](auto& rows){
+        for(uint8_t i=0;i<4;++i)assert(part.SampleOriginalPart(part.authored,i,rows[i])&&
+            !rows[i].healthBits&&rows[i].definition==UINT32_MAX);
+        assert(part.SampleOriginalPart(part.neighbor,0,rows[4]));
+    };
+    readParts(beforeParts);
+    const unsigned start=phase==18?68u:4u*unsigned(phase-1);
+    const unsigned priorIngested=phase==1?0u:phase==2?64u:68u;
+    assert(npc.scene==scene&&npc.writes==84&&npc.verifications==84&&!npc.objectCalls&&
+        generation==7&&!stream.objects.Poisoned()&&stream.players.Tick()==14&&stream.npcs.Tick()==14&&
+        stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now)&&
+        objects.ingested==priorIngested&&objects.writes==start&&objects.verifications==start&&
+        objects.resolves==start&&stream.objects.Pending()==priorIngested-start);
+    if(phase==1)objects.Begin(uint8_t(self));
+    if(phase<=2){
+        const unsigned offered=phase==1?64u:4u;
+        const auto n=jsize(offered*10);
+        if(env->GetArrayLength(frames)!=n||env->ExceptionCheck())return nullptr;
+        std::array<jint,640> raw{};
+        env->GetIntArrayRegion(frames,0,n,raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        for(unsigned i=0;i<offered;++i){
+            std::array<int32_t,10> words{};
+            for(unsigned j=0;j<words.size();++j)words[j]=int32_t(raw[10*i+j]);
+            assert(stream.objects.CanAcceptPolledEvent());
+            if(!stream.objects.Ingest(words.data(),words.size(),key))return nullptr;
+            ++objects.ingested;
+        }
+        assert(stream.objects.Pending()==64&&!stream.objects.CanAcceptPolledEvent()&&!stream.objects.Poisoned());
+    }
+    const auto beforeObjects=objects.locals;
+    const unsigned rows=phase<=17?4u:0u,applied=start+rows;
+    SparseObjectRingIO io(npc,objects);
+    const auto status=stream.restartNpcApplication.Tick(io,stream.barrier,key,scene,
+        stream.players,stream.npcs,stream.objects,now);
+    assert(status==(phase<17?OriginalCanonicalApplyStatus::Waiting:OriginalCanonicalApplyStatus::Applied)&&
+        stream.objects.Pending()==objects.ingested-applied&&stream.objects.CanAcceptPolledEvent()&&
+        !stream.objects.Poisoned()&&objects.writes==applied&&objects.verifications==applied&&
+        objects.resolves==applied&&!io.resolves&&!io.writes&&!io.verifications&&
+        npc.locals==npcBefore&&npc.writes==84&&npc.verifications==84&&!npc.objectCalls);
+    std::array<jint,12+4*9> result{};
+    std::size_t used=0;
+    const jint header[]={14,14,phase<17?1:2,jint(stream.objects.Pending()),jint(objects.ingested),
+        jint(objects.writes),jint(objects.verifications),jint(npc.writes),jint(npc.verifications),
+        jint(generation),phase<=2?1:0,jint(rows)};
+    for(jint word:header)result[used++]=word;
+    for(unsigned i=start;i<applied;++i){
+        const auto slot=i%8;
+        const auto& row=objects.locals[slot];
+        assert(row.key==beforeObjects[slot].key&&row.actor==beforeObjects[slot].actor&&
+            row.generation==beforeObjects[slot].generation&&row.kind==beforeObjects[slot].kind&&
+            row.writes==beforeObjects[slot].writes+1&&row.writes==1+i/8&&row.state==1+(i/8)%2);
+        const jint fields[]={jint(26+i),jint(slot),jint(row.key>>32),jint(uint32_t(row.key)),row.kind,row.state,
+            jint(row.actor),jint(row.generation),jint(row.writes)};
+        for(jint word:fields)result[used++]=word;
+    }
+    for(unsigned i=0;i<objects.locals.size();++i){
+        bool changed=false;
+        for(unsigned j=start;j<applied;++j)changed|=(j%8==i);
+        if(!changed)assert(objects.locals[i]==beforeObjects[i]);
+    }
+    readParts(afterParts);
+    assert(beforeParts==afterParts&&part.publication.Generation()==generation&&
+        part.writes==partWrites&&part.leasedWrites==partLeased&&part.observations==observations&&
+        part.confirmations==confirmations&&stream.restartRetiredNpc==retired&&
+        stream.restartCanonicalObjects.locals==previousObjects&&stream.restartMixedObjects.locals==mixedObjects&&
+        stream.restartGapObjects.locals==gapObjects&&stream.restartAdvancingObjects.locals==advancingObjects&&
+        stream.restartCanonicalObjects.writes==6&&stream.restartMixedObjects.writes==4&&
+        stream.restartGapObjects.writes==5&&stream.restartAdvancingObjects.writes==3&&
+        stream.players.SameAcceptedFrame(humans,now)&&stream.npcs.SameAcceptedFrame(npcs,now));
+    assert(used<=result.size());
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++stream.restartObjectRingPoll;
     return out;
 }
 

@@ -1,3 +1,13 @@
+## Chat Work — قائمة أحداث ممتلئة وإعادة ملء مسموحة مع هوية ثابتة، 2026-12-08
+
+على `2e0976c4a6f0489982c1622119a73f412175a962`: Story48114313013/job147647455747 وUDP48114312973 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_FULL_NPC_POOL_JVM_JNI_PASS chunks=24 waiting=6 batches=12 readbacks=384 dead=72 live=312 quiet=6 stable=24. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس المنسق وFIFO بعد seq25؛ أحداث Java صحيحة seq26–93 تتناوب قيم حالة ثماني هويات محلية مستقلة. تعبئة 64 حدثاً فقط، استهلاك أربعة ثم إعادة ملء أربعة؛ لا إدخال للحدث 65 المعلق. التحقق من 68 انتقالاً مرتّباً عبر 17 دفعة من أربعة وpoll هادئ، وثبات NPC المطبق بالكامل والأجزاء والأحداث السابقة والسجلات المتقاعدة والأهداف. لا تغيير إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_OBJECT_RING_JVM_JNI_PASS transfers=408 slices=102 readbacks=408 repeated=360 full=12 quiet=6 stable=108. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تطبيق قائمة NPC كاملة من 32 خانة بعد اكتمال الهوية، 2026-12-08
 
 على `c6efb7afbc2377e234be1e512f9bb1a79c411c75`: Story48112063125/job147639478821 وUDP48112062825 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_SOURCE_ADVANCE_JVM_JNI_PASS transfers=18 prefix=6 suffix=12 advances=12 npcReadbacks=24 quiet=6 stable=24. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
