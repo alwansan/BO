@@ -1,4 +1,28 @@
 {
+  "workChatSparsePadSchedulerJni": {
+    "date": "2026-12-08",
+    "base": "727b9ad238bbdb5fc199d85f6a5b554f9cc4b224",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47990188694,
+      "storyJob": 147220302206,
+      "udp": 47990188719,
+      "marker": "ORIGINAL_COMMITTED_SPARSE_INPUT_JVM_JNI_PASS polls=33 idle=17 rows=18",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Independent integration between the actual JNI sparse ingress state and existing staged pad preview/scheduler. Same accepted inbox and read clock, no second ingestion. Independent synthetic lane evidence per frame, serial update of each reserved peer, restored P1, connected neutral versus absent; Java verifies actual detached pad fields, cumulative fixture axes, connected-frame counts and visits. Only fixture sources and restore records changed; no production guard, protocol or workflow modifications.",
+    "test": "ORIGINAL_COMMITTED_SPARSE_PAD_SCHEDULER_JNI_PASS frames=33 visits=66 connected=42 expected. Existing sparse input assertions preserved; not run locally; CI pending.",
+    "blocker": "No actual original actor ownership/creation, controller injection, engine world step, combat or live transport. Synthetic IO only.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedSparseInputJvmJni": {
     "date": "2026-12-08",
     "base": "26a69ad1dc8be638ab19fa21802fb90e88905d00",

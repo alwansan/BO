@@ -1,3 +1,15 @@
+## Chat Work — دمج استقبال المدخلات المتفرق مع مجدول المنافذ، 2026-12-08
+
+على `727b9ad238bbdb5fc199d85f6a5b554f9cc4b224` CI 2/2: story47990188694/job147220302206 وUDP47990188719. ثبت ORIGINAL_COMMITTED_SPARSE_INPUT_JVM_JNI_PASS polls=33 idle=17 rows=18، مع استمرار علامات الإدخال السابقة؛ آخر خمسة تشغيلات ناجحة، لا إعادة يدوية.
+
+فجوة مستقلة: sparse_host_pad_scheduler_fixture.hpp يستهلك نفس OriginalHostHumanInbox المقبول فعلاً من JNI وبنفس ساعة القراءة، دون ingest ثان أو إعادة إنشاء الصفوف. يركب PreviewCommittedHostPadBatch وOriginalSetupFrameScheduler غير المعدلين على عالم fixture مستقل، إثبات lanes جديد لكل إطار، يزور كل منفذ محجوز مرة واحدة ويحافظ على P1 بين الزيارات حتى في idle/expiry. Java يقارن كل قيمة منفذ وعدد الزيارات ومجموع المحاور وعدد الإطارات المتصلة لكل لاعب. لا actor حقيقي أو محرك أو كتابة ذاكرة أو استدعاء إنتاج.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SPARSE_PAD_SCHEDULER_JNI_PASS frames=33 visits=66 connected=42. لم يُشغّل محلياً؛ CI ينتظر. لا تغيير workflow أو الحراس أو المنتج أو المختبر أو TLS.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة اعتيادية.
+
+---
+
 ## Chat Work — استقبال متعاقب لمدخلات مستقلة عبر JNI، 2026-12-08
 
 على `26a69ad1dc8be638ab19fa21802fb90e88905d00` CI 2/2: UDP47988942325 وstory47988942294/job147216177122. ثبت ORIGINAL_COMMITTED_GUEST_PAD_JVM_JNI_ROUNDTRIP_PASS reports=52 transitions=6، وعلامتا JNI المضيف وسلسلة المجدول. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

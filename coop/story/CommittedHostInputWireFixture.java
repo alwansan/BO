@@ -27,8 +27,15 @@ public final class CommittedHostInputWireFixture {
     // A separate ordinary sparse receive stream: no sockets, no malformed
     // inputs, no transport authentication inferred from the fixture.
     private static native int[] pollSparseInputs(int count,int poll,int[] envelope,long queryStarted);
+    private static int expectedPadAxis(int value){
+        // Sparse fixture uses zero or magnitude 200, 300, 400 only.
+        // Independent expected signed quantization-bin representative.
+        if(value==0)return 0;
+        check(Math.abs(value)>=200&&Math.abs(value)<=400,"Sparse fixture axis domain");
+        return Integer.signum(value)*((Math.abs(value)*32768+999)/1000);
+    }
     private static void sparsePolls()throws Exception{
-        int polls=0,idle=0,rows=0;
+        int polls=0,idle=0,rows=0,visits=0,connected=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -41,6 +48,7 @@ public final class CommittedHostInputWireFixture {
             final int[] cleared={0,0,0,2,0,0,rest,0,2,rest,0};
             final int[] sequence=new int[5];
             final int[][] expected=new int[5][9];
+            final int[] totalX=new int[5],totalY=new int[5],connectedFrames=new int[5];
             for(int p=0;p<offsets.length;p++){
                 final int selected=incoming[p],n=Integer.bitCount(selected);
                 final int[] envelope=new int[13+9*n];
@@ -73,7 +81,7 @@ public final class CommittedHostInputWireFixture {
                 check(at==envelope.length,"Complete sparse envelope");
                 final int[] view=pollSparseInputs(count,p,envelope,
                     400000L+1000L*count+offsets[p]);
-                check(view!=null&&view.length==7+9*(count-1)&&view[0]==1&&
+                check(view!=null&&view.length==9+24*(count-1)&&view[0]==1&&
                     view[1]==(p==0?1:0)&&view[2]==selected&&view[3]==cleared[p]&&
                     view[4]==fresh[p]&&view[5]==ticket.sceneEpoch&&view[6]==mask,
                     "Sparse native control changes at room "+count+" poll "+p);
@@ -83,10 +91,30 @@ public final class CommittedHostInputWireFixture {
                     for(int value:expected[peer])
                         check(view[readAt++]==value,"Sparse independent current control row");
                 }
+                check(view[readAt++]==6+p&&view[readAt++]==remote,
+                    "Exact scheduled original frame and reserved ports");
+                for(int peer=2;peer<=count;peer++){
+                    final boolean present=(fresh[p]&(1<<(peer-1)))!=0;
+                    final int[] row=expected[peer];
+                    final int lx=expectedPadAxis(row[3]),ly=expectedPadAxis(row[4]);
+                    totalX[peer]+=lx;totalY[peer]+=ly;
+                    if(present){++connectedFrames[peer];++connected;}
+                    ++visits;
+                    final int[] pad={present?1:0,present?peer-1:0,row[1],lx,ly,row[7],row[8],
+                        (row[6]&2)!=0?255:0,(row[6]&1)!=0?255:0,row[5],row[2],
+                        p+1,totalX[peer],totalY[peer],connectedFrames[peer]};
+                    for(int value:pad)
+                        check(view[readAt++]==value,"Sparse scheduler port and fixture accumulator");
+                }
+                check(readAt==view.length,"Complete scheduler readback");
                 ++polls;if(n==0)++idle;
             }
         }
         check(polls==33&&idle==17&&rows==18,"Complete sparse poll coverage");
+        check(visits==66&&connected==42,"Complete sparse scheduler coverage");
+        System.out.println("ORIGINAL_COMMITTED_SPARSE_PAD_SCHEDULER_JNI_PASS frames="+polls+
+            " visits="+visits+" connected="+connected+
+            " same accepted JNI inbox and current lane proofs, serial synthetic updates and independent port accumulators; fixture only");
         System.out.println("ORIGINAL_COMMITTED_SPARSE_INPUT_JVM_JNI_PASS polls="+polls+
             " idle="+idle+" rows="+rows+
             " independent peer arrivals, explicit neutral, receipt and poll expiry; fixture only");

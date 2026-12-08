@@ -3,6 +3,7 @@
 #include "../bridge/host_control_frame.hpp"
 #include "guest_committed_pad.hpp"
 #include "host_committed_control.hpp"
+#include "sparse_host_pad_scheduler_fixture.hpp"
 #include <jni.h>
 #include <array>
 #include <cassert>
@@ -34,6 +35,7 @@ struct SparseStream {
     bo_story::HostMissionBarrier mission;
     bo_story::HostCommittedControlConsumer controls;
     OriginalHostHumanInbox inbox;
+    bo_story::SparseHostPadSchedulerFixture scheduler;
     int nextPoll=0;
 };
 std::array<SparseStream,5> sparse{};
@@ -68,6 +70,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         for(uint8_t id=1;id<=uint8_t(count);++id)
             assert(stream.mission.Ready(ticket,id,epoch,true));
         assert(stream.mission.Commit(committed)&&committed==ticket);
+        stream.scheduler.Initialize(ticket,uint8_t(count));
     }
     const auto at=Clock::time_point{milliseconds(queryStarted)};
     const auto acceptedAt=at+milliseconds(2);
@@ -78,8 +81,13 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
     HostControlTransitionFrame view{};
     if(!stream.controls.Poll(stream.mission,ticket,stream.inbox,1,checkedAt,view)||
        !view.available||view.lifecycleGeneration!=1)return nullptr;
+    // Exactly the accepted JNI inbox, without a separate fixture input
+    // reconstruction or second ingest. Both views use the same read clock.
+    const auto scheduled=stream.scheduler.Advance(stream.mission,ticket,stream.inbox,
+        uint32_t(6+poll),checkedAt);
+    assert(scheduled.batch.freshPeerMask==view.current.freshMask);
     ++stream.nextPoll;
-    std::array<jint,34> result{};
+    std::array<jint,81> result{};
     result[0]=view.available?1:0;result[1]=view.replaceAll?1:0;
     result[2]=view.changedMask;result[3]=view.clearedMask;
     result[4]=view.current.freshMask;result[5]=jint(view.current.epoch);
@@ -89,6 +97,18 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         const auto& row=view.current.remote[peer-2];
         const jint fields[]={row.peer,jint(row.sequence),jint(row.sceneEpoch),
             row.x,row.y,row.yaw,row.flags,row.lookX,row.lookY};
+        for(jint value:fields)result[used++]=value;
+    }
+    result[used++]=jint(scheduled.batch.originalFrame);
+    result[used++]=scheduled.batch.reservedPeerMask;
+    for(uint8_t peer=2;peer<=uint8_t(count);++peer){
+        const auto& pad=scheduled.batch.ports[peer-2];
+        const jint fields[]={pad.connected?1:0,pad.port,jint(pad.sequence),
+            pad.lx,pad.ly,pad.rx,pad.ry,pad.analog[0],pad.analog[7],
+            pad.yawCentiDegrees,jint(pad.epoch),scheduled.updates[peer],
+            scheduled.x[peer],scheduled.y[peer],scheduled.connected[peer]};
+        assert(!pad.buttons);
+        for(std::size_t i=1;i<7;++i)assert(!pad.analog[i]);
         for(jint value:fields)result[used++]=value;
     }
     auto out=env->NewIntArray(static_cast<jsize>(used));
