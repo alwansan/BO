@@ -1,4 +1,24 @@
 {
+  "workChatRestartObjectGapJvmJni": {
+    "date": "2026-12-08",
+    "base": "419dcc85d8c2c9ac93da320767bc834f7e341f1c",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48108181335,
+      "storyJob": 147625573473,
+      "udp": 48108181363,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_NPC_REBIND_JVM_JNI_PASS newActor=6 newGeneration=6 quiet=18 batches=12 readbacks=24 retired=48 stable=30",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only same canonical coordinator and FIFO after seq17. Five ordinary valid Java object events seq18–22: apply four, retain one through existing human receipt expiry at +189 and first two distinct coherent-source recovery frames (human tick13, NPC tick10); third frame human tick14 permits fresh NPC application before exact pending suffix. Retain prefix once, final quiet poll, stable retired NPC records, prior objects, part endpoints, and objective selection. No production, guards, workflows or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_OBJECT_GAP_JVM_JNI_PASS transfers=30 prefix=24 waiting=18 suffix=6 npcReadbacks=12 quiet=6 stable=36 expected; automatic CI required; not run locally.",
+    "blocker": "Source values, actor handles and local object state are synthetic. No original engine application, live TLS, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartNpcRebindJvmJni": {
     "date": "2026-12-08",
     "base": "33a18592efb682d610eb71b243128470de853a63",
