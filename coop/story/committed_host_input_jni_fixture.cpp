@@ -20,6 +20,7 @@
 #include <array>
 #include <cassert>
 #include <chrono>
+#include <vector>
 
 namespace {
 using namespace blackcoop;
@@ -55,25 +56,79 @@ std::array<SparseStream,5> sparse{};
 // Test-only local prop storage. The authored key, local generation,
 // handles and before state are independent of the incoming wire frame.
 // This is not an original engine provider or an authority from Java TLS.
+// Bounded fixture-owned byte storage, not process/engine memory.
+struct SparsePropMemory {
+    std::vector<uint8_t> bytes;
+    bool Contains(uint32_t address,uint32_t size)const noexcept{
+        return address>=0x10000u&&size&&uint64_t(address)+size<=bytes.size();
+    }
+    uint8_t Read8(uint32_t address)const noexcept{
+        assert(Contains(address,1));return bytes[address];
+    }
+    uint16_t Read16(uint32_t address)const noexcept{
+        return uint16_t(Read8(address))|(uint16_t(Read8(address+1))<<8);
+    }
+    uint32_t Read32(uint32_t address)const noexcept{
+        return uint32_t(Read16(address))|(uint32_t(Read16(address+2))<<16);
+    }
+    void Write32(uint32_t address,uint32_t value)noexcept{
+        assert(Contains(address,4));
+        for(unsigned i=0;i<4;++i)bytes[address+i]=uint8_t(value>>(8*i));
+    }
+};
 struct SparsePartIO {
     OriginalGuestLaunchMatchKey scope{};
-    OriginalUnitPropKey authored{};
+    OriginalUnitPropKey authored{},neighbor{};
     OriginalUnitPropPartSample sample{};
     OriginalGuestLocalPartReceipts receipts;
     OriginalHostPropSourceScope source{};
-    uint64_t scene=0,now=0;
+    SparsePropMemory memory;
+    uint32_t unit=0,objects=0;
+    uint64_t generation=0,scene=0,now=0;
     unsigned writes=0,observations=0,confirmations=0;
     bool available=false;
     void Begin(const OriginalGuestLaunchMatchKey& key,uint64_t nativeScene,
-               bool next,uint32_t self)noexcept{
+               bool next,uint32_t self){
         scope=key;scene=nativeScene;writes=observations=confirmations=0;available=false;
-        source={key.originalEpisode,uint32_t(0x800000u+self*0x10000u+(next?0x1000u:0u)),
-            key.level,key.stage,{}};
+        const uint32_t world=(next?0x180000u:0x100000u)+self*0x10000u;
+        source={key.originalEpisode,world,key.level,key.stage,{}};
         authored={0,uint8_t(next?2:1),next?9u:7u,20,14};
-        const uint32_t base=(next?0x700000u:0x500000u)+self*0x10000u;
-        sample={{base,base+0x1000u,base+0x2000u,uint64_t((next?200:100)+self)},
-            base+0x3000u,next?8u:3u,next?0x40000000u:0x3f800000u,
-            uint8_t(next?0:1),uint8_t(next?3:2)};
+        // Same authored identity may be in different local packed slots.
+        const bool first=((self+key.stage)&1u)!=0;
+        neighbor={authored.level,authored.stage,authored.unitIndex,20,first?17u:3u};
+        unit=world+(next?0x49D0u:0x5250u);objects=world+0x8000u;
+        const uint32_t header=world+0x9000u,table=header+0x100u;
+        generation=uint64_t((next?200:100)+self);
+        memory.bytes.assign(0x300000u,0);
+        auto set=[&](uint32_t addr,uint32_t value){memory.Write32(addr,value);};
+        set(unit_observation::kWorldRoot,world);
+        set(world+0x5AE0u,0x1Cu);set(world+0x5AE4u,0x1Du);
+        set(world+0x5AECu,uint32_t(key.stage)<<8);
+        set(unit,0x1Cu);set(unit+4,authored.unitIndex);set(unit+8,authored.unitIndex);
+        set(unit+0xCu,header);set(unit+0x1Cu,objects);set(unit+0x34u,2);
+        // Unit remains unlinked until the later ordinary publication.
+        set(header,24);set(header+0x90u,20u<<16);set(header+0x2Cu,table);
+        set(world+0x5CB4u,objects);
+        for(uint32_t i=0;i<2;++i){
+            const bool target=i==(first?0u:1u);
+            const uint32_t object=objects+i*0x200u;
+            const uint32_t row=table+(target?authored.ordinal:neighbor.ordinal)*0x50u;
+            const uint32_t parts=world+0xB000u+i*0x40u;
+            const uint32_t count=target?(next?3u:2u):1u;
+            const uint8_t index=uint8_t(target&&!next?1:0);
+            const uint32_t hp=target?(next?0x40000000u:0x3f800000u):0x40400000u;
+            const uint32_t definition=target?(next?8u:3u):77u;
+            set(object,0x28ED98u);set(object+0xC4u,4);
+            set(object+0x114u,row);set(object+0xB0u,i?0:objects+0x200u);
+            // Deliberately equal selector pairs, not identity.
+            set(row+0x48u,9);set(object+8u,9);
+            set(row+0x4Cu,5);set(object+0xCu,5);
+            set(object+0x1A0u,parts);set(object+0x1F4u,count<<8);
+            set(parts+uint32_t(index)*0xCu,hp);
+            set(parts+uint32_t(index)*0xCu+4u,definition);
+            if(target)sample={{unit,object,row,generation},parts+uint32_t(index)*0xCu,
+                definition,hp,index,uint8_t(count)};
+        }
     }
     uint64_t OriginalScene()const noexcept{return scene;}
     bool CurrentOriginalPartEvent(const OriginalGuestLaunchMatchKey& key,
@@ -85,18 +140,32 @@ struct SparsePartIO {
     }
     bool SampleOriginalPart(const OriginalUnitPropKey& key,uint8_t index,
                             OriginalUnitPropPartSample& out)const noexcept{
-        if(!available||key!=authored||index!=sample.partIndex)return false;
-        out=sample;return true;
+        const auto liveGeneration=[&](uint32_t world,uint32_t candidate)noexcept{
+            return world==source.world&&candidate==unit?generation:0u;
+        };
+        return SampleOriginalUnitPropPart(memory,liveGeneration,source.world,key,index,out);
     }
-    // Independent synthetic local transition, before remote consumption.
-    // No field is obtained from the offered event or from the host sample.
+    bool Publish()noexcept{
+        if(available)return false;
+        memory.Write32(unit+0x38u,1);available=true;
+        OriginalUnitPropPartSample resolved{};
+        return SampleOriginalPart(authored,sample.partIndex,resolved)&&resolved==sample;
+    }
+    // Only fixture bytes are modified. Re-resolve and read back the actual
+    // sampled endpoint rather than manufacturing the return value.
+    void WriteEndpoint(const OriginalUnitPropPartSample& live)noexcept{
+        assert(live==sample);
+        memory.Write32(live.part,0);memory.Write32(live.part+4u,UINT32_MAX);
+    }
     bool ObserveNatural()noexcept{
         if(!available||writes||observations||now<2)return false;
-        const auto before=sample;
-        sample.healthBits=0;sample.definition=UINT32_MAX;
-        if(!receipts.Record(scope,source,source,authored,before,sample,
-            sample.prop.generation,now-1u))return false;
-        ++observations;return true;
+        OriginalUnitPropPartSample before{},after{};
+        if(!SampleOriginalPart(authored,sample.partIndex,before)||before!=sample)return false;
+        WriteEndpoint(before);
+        if(!SampleOriginalPart(authored,before.partIndex,after)||
+           !receipts.Record(scope,source,source,authored,before,after,
+                            after.prop.generation,now-1u))return false;
+        sample=after;++observations;return true;
     }
     bool ConfirmNaturallyDepletedPart(const OriginalGuestLaunchMatchKey& match,
         const OriginalHostObjectEvent& event,const OriginalUnitPropKey& key,
@@ -108,14 +177,14 @@ struct SparsePartIO {
     bool DepleteOriginalPart(const OriginalUnitPropKey& key,
                             const OriginalUnitPropPartSample& before){
         const auto current=[&]()noexcept{return available&&scene&&key==authored&&
-            sample.prop.generation==before.prop.generation;};
+            generation==before.prop.generation;};
         const auto read=[&](OriginalUnitPropPartSample& out)noexcept{
             return SampleOriginalPart(key,before.partIndex,out);};
-        return RunOriginalPartDepletionWithLocalScope(before,current,read,
+        if(!RunOriginalPartDepletionWithLocalScope(before,current,read,
             [&](const OriginalUnitPropPartSample& live){
-                assert(live==sample&&writes==0);++writes;
-                sample.healthBits=0;sample.definition=UINT32_MAX;
-            });
+                assert(live==sample&&writes==0);++writes;WriteEndpoint(live);
+            }))return false;
+        return read(sample)&&IsOriginalPartDepletion(before,sample);
     }
 };
 // Each guest has an independent fixture receive lifetime and clock.
@@ -1135,7 +1204,9 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
     // their identities/engine callbacks remain unproven.
     if(tick==1)stream.partIO.Begin(key,scene,successor,uint32_t(self));
     auto& partIO=stream.partIO;
-    partIO.available=tick>=4;partIO.now=now;
+    partIO.now=now;
+    if(tick==4)assert(partIO.Publish());
+    assert(partIO.available==(tick>=4));
     const bool natural=((count+self+stage)&1)!=0;
     if(tick==4&&natural)assert(partIO.ObserveNatural());
     // Independent fixture authority; this is not a real Java TLS check.
@@ -1147,8 +1218,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
     OriginalAuthorizedPartAdapter adapter(partIO,authority);
     // Do not poll the last old-stage event: PREPARE must retire it.
     const bool inspect=coherent&&!(stage==1&&tick==11);
-    std::array<jint,11+3*14> result{};
-    std::size_t used=11;
+    std::array<jint,14+3*14> result{};
+    std::size_t used=14;
     unsigned read=0,waiting=0,applied=0,converged=0;
     if(inspect)while(stream.objects.Pending()){
         assert(read<3);
@@ -1197,6 +1268,15 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
     result[6]=jint(partIO.sample.healthBits);result[7]=jint(partIO.sample.definition);
     result[8]=jint(partIO.observations);result[9]=jint(converged);
     result[10]=jint(partIO.confirmations);
+    if(partIO.available){
+        OriginalUnitPropPartSample target{},neighbor{};
+        assert(partIO.SampleOriginalPart(partIO.authored,partIO.sample.partIndex,target)&&
+            target==partIO.sample&&partIO.SampleOriginalPart(partIO.neighbor,0,neighbor)&&
+            neighbor.prop.object!=target.prop.object&&neighbor.part!=target.part&&
+            neighbor.prop.generation==target.prop.generation);
+        result[11]=jint(1u+(target.prop.object-partIO.objects)/0x200u);
+        result[12]=jint(neighbor.healthBits);result[13]=jint(neighbor.definition);
+    }
     stream.objectPollStage=uint32_t(stage);stream.objectPollTick=uint32_t(tick);
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;

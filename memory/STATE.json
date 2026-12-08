@@ -1,4 +1,28 @@
 {
+  "workChatPartResolutionJvmJni": {
+    "date": "2026-12-08",
+    "base": "7a77b8a4dcbf6cebf443f71be4cfab471e657863",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48029402240,
+      "storyJob": 147350220162,
+      "udp": 48029402346,
+      "marker": "ORIGINAL_COMMITTED_NATURAL_PART_RECEIPT_JVM_JNI_PASS recorded=6 converged=6 directWrites=6 orderedReads=36",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Replace direct guest fixture part sample provider with actual SampleOriginalUnitPropPart/ResolveOriginalUnitProp over bounded independent synthetic byte storage. Stage/guest local packed slot alternates, two authored rows with equal selector pairs, exact membership and generation; unlinked unit stays unresolved at coherent tick3 and normal publication enables identity at tick4. Both mixed natural and direct paths sample and read back fixture bytes through existing resolver; Java independently checks packed slot, intact neighboring part health/definition and all prior event values. No real engine memory, real callback, production, workflow, guard, live transport or lab change.",
+    "test": "ORIGINAL_COMMITTED_PART_RESOLUTION_JVM_JNI_PASS firstSlot=6 secondSlot=6 intactNeighbors=12 waiting=12 expected. No local run; automatic CI required.",
+    "blocker": "Actual original actor ownership, original engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatNaturalPartReceiptJvmJni": {
     "date": "2026-12-08",
     "base": "e36c8972f30b79739d9561c3ffc50634e7c74a4d",
