@@ -1,4 +1,24 @@
 {
+  "workChatRestartPendingProgressEventsJvmJni": {
+    "date": "2026-12-08",
+    "base": "9e84c388d31c8b5ea534cf3dfef7845f30c540d4",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48148016582,
+      "storyJob": 147767186800,
+      "udp": 48148016637,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_CROSS_SOURCE_ORDER_JVM_JNI_PASS humanFirst=3 npcFirst=3 converged=6 quiet=6 bodyRows=42 objectiveRows=486 npcRows=123 writes=18 stable=18",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only objective seq7 first fragment pending while five valid ordinary object events seq99–103 enter same native FIFO. Apply four then one without completing objectives; retain exact seq6, later complete seq7 and quiet poll. Both native detached presentations validate all rows; unchanged fresh human/NPC sources, NPC writes, identities, unmodified object rows and parts. Synthetic Java codec and JNI callbacks only. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_EVENTS_JVM_JNI_PASS pending=6 transfers=30 readbacks=30 completed=6 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached Java assembly and JNI callbacks, no live socket, objective engine application, engine gameplay or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartCrossSourceOrderJvmJni": {
     "date": "2026-12-08",
     "base": "54eea8ac924494c34a4d3a84beb145affb931d55",
