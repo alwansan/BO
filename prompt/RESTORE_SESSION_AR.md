@@ -1,3 +1,15 @@
+## Chat Work69 — قراءة مواقع العالم بعد تحديث اللاعبين، 2026-12-08
+
+على `ad64dae2eabf7631e00bd0ae6ec1f2c3d5efc3f4` CI 2/2: story47965172089/job147137133327 وUDP47965171971. السجل أكد ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS وأغلق خطأ التجميع؛ لا إعادة يدوية.
+
+خطوة مستقلة: CaptureCommittedHostWorldReadback في coop/story/committed_host_world_readback.hpp يملك قيم readback كاملة لـP1–P4 بعد Updated للمجدول، مع scene/frame/generation لكل صف وCOMMIT وأدلة المسارات الحالية. إثبات المستدعي المستقل للنطاق والقراءة بعد التحديث واجب. لا اشتقاق المواضع من pad ولا tick شبكة أو عمر استقبال أو نشر/apply أو استدعاء محرك. امتداد fixture يقرأ الصفوف بالعكس بعد تحديث scheduler الاصطناعي ويختار wire tick مستقلاً ويختبر inbox لكل ضيف.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_POST_UPDATE_READBACK_PASS: 2–4 مشاركين ومرحلتان، حركة مستقلة وexpiry وneutral، readback صفوف كاملة، مصدر كل ضيف يستثني الذات. لم يُشغّل محلياً؛ CI ينتظر. لا إثبات actor أصلي أو hook أو تكامل محرك.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم خطوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — تصحيح تجميع fixture لمجدول المنافذ، 2026-12-08
 
 على `c18a654059749be5d5a64e78586c592ee03aadb3` UDP47963898940 ناجح؛ Story47963898967/job147132884469 تعثر في التجميع: test_committed_host_scheduled_pad_rounds.hpp:163:53 [-Werror=sign-compare] بين world.visits غير الموقّع وcount-1. لا علامة ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS مثبتة.

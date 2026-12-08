@@ -3,6 +3,7 @@
 // positions below are synthetic; no original engine calls or input writes.
 #pragma once
 #include "committed_host_pad_batch.hpp"
+#include "committed_host_world_readback.hpp"
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
 #include <iostream>
@@ -127,6 +128,10 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                     proof.frame=phase;assert(lanes.Advance(proof));
                 }
             }
+            const std::array<uint64_t,5> generations{0,11,22,33,44};
+            std::array<OriginalGuestHostWorldInbox,3> guestWorlds{};
+            uint32_t wireTick=0;
+            std::optional<CommittedHostWorldReadback> previousReadback;
             uint32_t frame=5,sequence=0;
             auto observe=[&]{
                 return PreviewCommittedHostPadBatch(host,ticket,lanes,inbox,
@@ -158,7 +163,8 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 const auto connected=world.connected,updates=world.updates;
                 ++world.worldFrames; // fixture's one post-world frame
                 world.visits=0;world.batch=&*batch;
-                assert(scheduler.TickHumans(io,frame)==OriginalHumanUpdateStatus::Updated);
+                const auto updated=scheduler.TickHumans(io,frame);
+                assert(updated==OriginalHumanUpdateStatus::Updated);
                 world.batch=nullptr;
                 assert(world.active==1&&world.visits==unsigned(count-1)&&world.x[1]==77&&world.y[1]==-88);
                 assert(world.updates[1]==0&&world.connected[1]==0);
@@ -170,6 +176,51 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                     assert(world.x[id]-x[id]==(moved?pad.lx:0));
                     assert(world.y[id]-y[id]==(moved?pad.ly:0));
                 }
+                // Independently read fixture positions after the scheduler;
+                // the source is NOT the pad values or a guessed trajectory.
+                std::array<HostWorldReadbackRow,4> rows{};
+                for(uint8_t id=1;id<=count;++id){
+                    rows[count-id]={scene.originalScene,generations[id],frame,
+                        {id,world.x[id],world.y[id],int32_t(100*id),1000*id,0}};
+                }
+                const auto captured=CaptureCommittedHostWorldReadback(host,ticket,lanes,
+                    scene.originalScene,frame,42,updated,true,generations,
+                    std::span<const HostWorldReadbackRow>(rows.data(),count));
+                assert(captured&&captured->ticket==ticket&&captured->originalFrame==frame&&
+                    captured->rosterRevision==42&&captured->humans[1].x==77);
+                for(uint8_t id=1;id<=count;++id){
+                    assert(captured->humans[id].id==id&&captured->humans[id].x==world.x[id]&&
+                        captured->humans[id].y==world.y[id]);
+                    if(previousReadback&&id!=moving)
+                        assert(previousReadback->humans[id]==captured->humans[id]);
+                }
+                // Synthetic publisher supplies its OWN transport sequence.
+                // Readback has neither a wire tick nor receiver freshness.
+                ++wireTick;
+                for(uint8_t self=2;self<=count;++self){
+                    OriginalGuestLaunchMatchKey key{};
+                    key.originalEpisode=140+stage;key.sceneEpoch=ticket.scene_epoch;
+                    key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                    key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                    std::array<int32_t,28> words{};size_t at=0;
+                    words[at++]=int32_t(ticket.scene_epoch);words[at++]=int32_t(wireTick);
+                    words[at++]=self;words[at++]=count;
+                    for(uint8_t id=1;id<=count;++id){
+                        const auto& row=captured->humans[id];
+                        const int32_t data[]={row.id,row.x,row.y,row.z,row.yaw,row.flags};
+                        for(auto value:data)words[at++]=value;
+                    }
+                    auto& received=guestWorlds[self-2];
+                    assert(received.IngestScoped(key,words.data(),at,now));
+                    assert(received.Tick()==wireTick&&received.PlayerMask(now)==mask);
+                    for(uint8_t id=1;id<=count;++id){
+                        OriginalHostAvatar observed{};
+                        const bool visible=received.ReadRemote(id,now,observed);
+                        assert(visible==(id!=self));
+                        if(visible)assert(observed==captured->humans[id]);
+                    }
+                }
+                previousReadback=captured;
             };
             for(uint8_t moving=2;moving<=count;++moving){
                 now+=10;publish(moving,false);round(remote,moving);
@@ -185,5 +236,6 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         }
     }
     std::cout<<"ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS existing scheduler consumes each current compact pad once per fixture frame, restores P1 between peers, independent expiry and neutral, two stages; synthetic IO only\n";
+    std::cout<<"ORIGINAL_COMMITTED_HOST_POST_UPDATE_READBACK_PASS independent post-update fixture rows, full roster, separate wire tick, every guest excludes self, two stages; detached only\n";
 }
 } // namespace bo_story

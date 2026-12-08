@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedHostPostUpdateReadback": {
+    "date": "2026-12-08",
+    "base": "ad64dae2eabf7631e00bd0ae6ec1f2c3d5efc3f4",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47965172089,
+      "storyJob": 147137133327,
+      "udp": 47965171971,
+      "marker": "ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS",
+      "disposition": "Existing cloud log verified; compile correction closed; no manual rerun."
+    },
+    "change": "CaptureCommittedHostWorldReadback owns full roster of independently observed post-update pose rows (including P1) with exact native scene, original frame and current actor generation per row. Requires current staged COMMIT, current all-lane frame, successful scheduler update and independent scope/readback proof. Does not infer poses from input, allocate a wire tick, renew receive age, publish/apply or call native code. Existing scheduler fixture now reads its independent world rows in reverse order after actual staged scheduler returns Updated, constructs synthetic transport with separate tick, and checks each guest inbox sees other humans but not self.",
+    "test": "ORIGINAL_COMMITTED_HOST_POST_UPDATE_READBACK_PASS expected: 2–4 players, two stages, per-peer movement, expiry and neutral, full pose capture after synthetic scheduler update and every guest current source read. No actual actor or native hook; not run locally; CI pending.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify CI and literal marker; continue independent ordinary valid-input work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatScheduledPadRoundsCompileFix": {
     "date": "2026-12-08",
     "base": "c18a654059749be5d5a64e78586c592ee03aadb3",
