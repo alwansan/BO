@@ -1,0 +1,77 @@
+{
+  "run": 48100139710,
+  "job": 147596932859,
+  "sourceRevision": "155a658505fc5a7a87d444e3a29f63a824561ca5",
+  "workflowConclusion": "success",
+  "regressionRun": 48100139439,
+  "regressionConclusion": "success",
+  "selfTest": {
+    "expectedComparedBytes": 344,
+    "expectedPayloadHashes": [
+      "ad79e43be26abde7fedfa280399bbf96031d30d39b49f9426a4959a275d2a302",
+      "02a6d4766ae3896f9234f426b9ec1626c4892c1607362341be3893ce560feacf"
+    ],
+    "fixtureAssertions": 8,
+    "hostIpcExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidIpcExecuted": false,
+    "anonymousSocketPairVerified": true,
+    "cleanupError": false,
+    "comparedBytes": 344,
+    "controlMessagesReceived": 1,
+    "controlMessagesSent": 1,
+    "crossProcessTransferTested": false,
+    "distinctFileOffsetsIsolated": true,
+    "emulatorExecuted": false,
+    "eofObservations": 2,
+    "evidenceKind": "host_linux_anonymous_scm_rights_transfer",
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostDescriptorTransferVerified": true,
+    "hostMachine": "x86_64",
+    "initialOffsetsVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedPayloadHashes": [
+      "ad79e43be26abde7fedfa280399bbf96031d30d39b49f9426a4959a275d2a302",
+      "02a6d4766ae3896f9234f426b9ec1626c4892c1607362341be3893ce560feacf"
+    ],
+    "orderedFileIdentitiesVerified": true,
+    "originalDescriptorsAndSenderClosed": true,
+    "outcome": "host_scm_rights_oracle_pass",
+    "ownedAnonymousFiles": 2,
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "receivedCloexecVerified": true,
+    "receivedDescriptorCount": 2,
+    "receiverLifetimeVerified": true,
+    "run": "48100139710",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sharedOpenFileOffsetsVerified": true,
+    "sourceRevision": "155a658505fc5a7a87d444e3a29f63a824561ca5",
+    "stage": "complete",
+    "tagBytesMatched": 3
+  },
+  "artifact": {
+    "id": 16184053705,
+    "name": "black-host-fd-transfer-aggregate",
+    "sizeBytes": 864,
+    "digest": "sha256:4af46b4312c794c2a48c8909671afc0480720817d000b5785fe9c1e6ea3af79f",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "e0689772ba3fc7ffd820d5fcb01732bd330c405a",
+    "workflow": "3b095b01887d4301ccc6279991b45b431c8bc1cb"
+  }
+}

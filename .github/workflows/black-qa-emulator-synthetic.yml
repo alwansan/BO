@@ -218,3 +218,5 @@ jobs:
         run: node qa/black-android-emulator/verify_runtime_resolver_archive.mjs
       - name: Verify host Mesa library admission failure archive only
         run: node qa/black-android-emulator/verify_host_gles_mod_modf_failure_archive.mjs
+      - name: Verify host same-process descriptor transfer archive only
+        run: node qa/black-android-emulator/verify_host_fd_transfer_archive.mjs
