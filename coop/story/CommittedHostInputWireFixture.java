@@ -36,7 +36,11 @@ public final class CommittedHostInputWireFixture {
         int[] envelope,int[] npcFrame,byte[] objectiveFrame,long objectiveSerial,
         byte[] independentObjectiveFrame,long independentSerial,long queryStarted);
     private static native byte[] captureSparseHostObjectives(int count,int frame,int sequence);
-    private static native int prepareSparseSuccessor(int count,int self,long localAt);
+    private static native int prepareSparseSuccessor(int count,int self,int[] prepareScope,long localAt);
+    private static native int[] loadSparseSuccessor(int count,int self);
+    private static native int acceptSparseSuccessorReady(int count,int self,int[] readyScope);
+    private static native int[] issueSparseSuccessorCommit(int count);
+    private static native int acceptSparseSuccessorCommit(int count,int self,int[] commitScope);
     private static native int[] captureSuccessorPad(int count,int self,int tick,int[] raw,long localAt);
     private static native int[] pollSuccessorInputs(int count,int tick,int[] envelope,long localAt);
     private static native int[] captureSparseHostPart(int count,int stage,int tick);
@@ -46,6 +50,19 @@ public final class CommittedHostInputWireFixture {
     private static native int[] consumeSparseSuccessor(int count,int self,int tick,
         int[] packed,int[] npcFrame,byte[] objectiveFrame,long localAt);
     private static native int[] abortSparseSuccessor(int count,int self,int[] abortScope,long localAt);
+    private static int[] storyWords(RoomStoryWire.Ticket ticket){
+        final ByteBuffer session=ByteBuffer.wrap(ticket.session());
+        return new int[]{session.getInt(),session.getInt(),session.getInt(),session.getInt(),
+            (int)(ticket.token>>>32),(int)ticket.token,(int)ticket.rosterRevision,ticket.mission,
+            ticket.stage,ticket.sceneEpoch,ticket.participants};
+    }
+    private static RoomStoryWire.Ticket storyTicket(int[] words)throws Exception{
+        check(words!=null&&words.length==11,"Complete native story scope");
+        final byte[] session=ByteBuffer.allocate(16).putInt(words[0]).putInt(words[1])
+            .putInt(words[2]).putInt(words[3]).array();
+        return new RoomStoryWire.Ticket(session,((long)words[4]<<32)|(words[5]&0xffffffffL),
+            words[6]&0xffffffffL,words[7],words[8],words[9],words[10]);
+    }
     private static byte[][] objectiveIds(){
         final byte[][] ids=new byte[27][8];
         for(int i=0;i<ids.length;i++)
@@ -396,7 +413,7 @@ public final class CommittedHostInputWireFixture {
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
         int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics,
-        int[] primaryMotionMetrics,int[] abortMetrics)throws Exception{
+        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -415,7 +432,8 @@ public final class CommittedHostInputWireFixture {
             final RoomObjectiveChunks.Snapshot old=oldReaders[self].latest(previous);
             check(old!=null&&old.sequence==3,"Previously complete objective still selected");
             final long lastAt=900000L+10000L*count+1000L*self+125;
-            final int retired=prepareSparseSuccessor(count,self,lastAt+10);
+            final int retired=prepareSparseSuccessor(count,self,storyWords(prepared),lastAt+10);
+            ++handshakeMetrics[0];
             check(retired==27,"Native fresh old-stage objectives retired by PREPARE");
             // Ordinary local retirement, not an injected conflicting packet.
             oldReaders[self].abort();
@@ -423,6 +441,35 @@ public final class CommittedHostInputWireFixture {
             readers[self]=new RoomObjectiveChunks.Assembler(prepared,ids,()->clock[0]);
             check(readers[self].latest(prepared)==null,"Independent new descriptor binding");
             ++metrics[0];metrics[1]+=retired;
+        }
+        // Delay P2's independently modeled local load; all peers get the
+        // valid PREPARE, then READY in reverse compact-slot order.
+        int readyMask=1;
+        ++handshakeMetrics[3]; // Native host checked initial incomplete quorum.
+        for(int self=count;self>=2;self--){
+            final RoomStoryWire.Ticket loaded=storyTicket(loadSparseSuccessor(count,self));
+            check(loaded.same(prepared),"Local loaded successor scope");
+            ++handshakeMetrics[1];
+            final RoomWire.Packet readyPacket=RoomWire.decode(RoomStoryWire.encode(RoomWire.STORY_READY,loaded));
+            final RoomStoryWire.Ticket ready=RoomStoryWire.parse(readyPacket);
+            check(readyPacket.type==RoomWire.STORY_READY&&ready.same(prepared),"Valid scoped READY");
+            readyMask|=1<<(self-1);
+            check(acceptSparseSuccessorReady(count,self,storyWords(ready))==readyMask,
+                "Independent sender slot and cumulative host quorum");
+            ++handshakeMetrics[2];
+            if(readyMask!=mask)++handshakeMetrics[3];
+        }
+        check(readyMask==mask,"All locally loaded guests accounted for");
+        final RoomStoryWire.Ticket issued=storyTicket(issueSparseSuccessorCommit(count));
+        check(issued.same(prepared),"Host-issued complete successor ticket");
+        final RoomWire.Packet commitPacket=RoomWire.decode(RoomStoryWire.encode(RoomWire.STORY_COMMIT,issued));
+        final RoomStoryWire.Ticket committed=RoomStoryWire.parse(commitPacket);
+        check(commitPacket.type==RoomWire.STORY_COMMIT&&committed.same(prepared),"Valid scoped COMMIT");
+        ++handshakeMetrics[4];
+        for(int self=2;self<=count;self++){
+            check(acceptSparseSuccessorCommit(count,self,storyWords(committed))==(1<<(self-1)),
+                "Each independently ready guest consumes decoded host COMMIT");
+            ++handshakeMetrics[5];
         }
         final byte[] captured=captureSparseSuccessorObjectives(count);
         check(captured!=null&&captured.length==36+27*16,"New committed host objective capture");
@@ -719,7 +766,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1221,8 +1268,14 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics);
         }
+        check(java.util.Arrays.equals(successorHandshakeMetrics,new int[]{6,6,6,6,3,6}),
+            "Complete successor handshake codec and native quorum");
+        System.out.println("ORIGINAL_COMMITTED_SUCCESSOR_HANDSHAKE_JVM_JNI_PASS prepares="+
+            successorHandshakeMetrics[0]+" loads="+successorHandshakeMetrics[1]+" ready="+
+            successorHandshakeMetrics[2]+" incomplete="+successorHandshakeMetrics[3]+" commits="+
+            successorHandshakeMetrics[4]+" accepted="+successorHandshakeMetrics[5]+" same staged barriers; fixture only");
         check(java.util.Arrays.equals(successorAbortMetrics,new int[]{3,6,6,14,162,6}),
             "Complete ordinary committed abort across active source consumers");
         System.out.println("ORIGINAL_COMMITTED_SUCCESSOR_ABORT_JVM_JNI_PASS aborts="+

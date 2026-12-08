@@ -1,3 +1,15 @@
+## Chat Work — ربط PREPARE/READY/COMMIT للمرحلة التالية بالترميز وJNI، 2026-12-08
+
+على `c3836e3ff270bdc4c69f3ede5253fdf162e888ea` CI 2/2: Story48061348159/job147459928969 وUDP48061348020. ثبت ORIGINAL_COMMITTED_SUCCESSOR_ABORT_JVM_JNI_PASS aborts=3 hostRows=6 guests=6 guestRows=14 objectives=162 freshRevocations=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: تمرير كامل نطاق PREPARE المقبول من Java إلى JNI، فصل الاستعداد من التأكيد المحلي المستقل للتحميل، ثم إعادة تذكرة READY الصادرة عن حالة الضيف عبر RoomStoryWire وJNI إلى HostMissionBarrier نفسه. تأخير تحميل P2 وإرسال READY بترتيب عكسي صحيح؛ منع COMMIT عند كل نصاب ناقص والتحكم المحلي قبل COMMIT رغم استمرار المصدر الفيزيائي. HostMissionBarrier يصدر التذكرة بعد اكتمال النصاب، وترميز/فك COMMIT ينقل النطاق الكامل إلى كل GuestMissionBarrier نفسه قبل الاستمرار في السيناريو المثبت. لا TLS حي أو محرك أو إثبات تحميل حقيقي؛ لا تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SUCCESSOR_HANDSHAKE_JVM_JNI_PASS prepares=6 loads=6 ready=6 incomplete=6 commits=3 accepted=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — الإنهاء الاعتيادي للمهمة المشتركة بعد المرحلة التالية، 2026-12-08
 
 على `59686aeeffaf59c4cf475333694fb1abadf008ab` CI 2/2: Story48059682451/job147454209373 وUDP48059682496. ثبت ORIGINAL_COMMITTED_GUEST_PRIMARY_MOTION_SUCCESSOR_JVM_JNI_PASS transitions=6 retiredRows=14 hidden=12 visible=12 endpointRows=14 midpointRows=14 idleRows=28. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

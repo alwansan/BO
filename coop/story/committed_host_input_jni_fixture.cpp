@@ -253,6 +253,7 @@ struct SparseGuestView {
     std::array<unsigned,4> primaryRetirement{};
     std::optional<OriginalObjectiveStorySnapshot> successorObjective;
     bool successorAborted=false;
+    std::optional<bo_story::MissionTicket> successorPrepared;
     OriginalGuestHostObjectInbox objects;
     SparsePartIO partIO;
     SparseAppearanceLane appearance;
@@ -1114,13 +1115,38 @@ std::array<OriginalObjectiveDescriptorId,27> stageObjectiveIds(bool next)noexcep
         ids[i]={uint8_t((next?160:128)+i),7,2,5,3,9,1,4};
     return ids;
 }
+// Full fixture session128/revision compared independently at every JNI
+// boundary. The staged room64 token is NOT evidence of TLS authentication.
+std::array<jint,11> successorStoryWords(jint count,const bo_story::MissionTicket& ticket){
+    assert(ticket==successorTicket(count));
+    return {jint(ticket.session),72,83,94,jint(ticket.nonce>>32),jint(ticket.nonce),
+        43,jint(ticket.mission),jint(ticket.stage),jint(ticket.scene_epoch),ticket.participants};
+}
+std::optional<bo_story::MissionTicket> decodeSuccessorStoryWords(JNIEnv* env,jint count,jintArray words){
+    if(!env||!words||count<2||count>4||env->GetArrayLength(words)!=11||env->ExceptionCheck())
+        return std::nullopt;
+    std::array<jint,11> raw{};
+    env->GetIntArrayRegion(words,0,jsize(raw.size()),raw.data());
+    if(env->ExceptionCheck()||raw!=successorStoryWords(count,successorTicket(count)))return std::nullopt;
+    return bo_story::MissionTicket{uint64_t(raw[0]),(uint64_t(uint32_t(raw[4]))<<32)|uint32_t(raw[5]),
+        uint32_t(raw[7]),uint32_t(raw[8]),uint32_t(raw[9]),uint8_t(raw[10])};
+}
+jintArray successorStoryArray(JNIEnv* env,jint count,const bo_story::MissionTicket& ticket){
+    const auto words=successorStoryWords(count,ticket);
+    auto out=env->NewIntArray(jsize(words.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(words.size()),words.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
 }
 
 extern "C" JNIEXPORT jint JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
-    JNIEnv* env,jclass,jint count,jint self,jlong localAt){
+    JNIEnv* env,jclass,jint count,jint self,jintArray prepareScope,jlong localAt){
     if(!env||count<2||count>4||self<2||self>count||localAt<=0)return -1;
-    const auto next=successorTicket(count);
+    const auto decoded=decodeSuccessorStoryWords(env,count,prepareScope);
+    if(!decoded)return -1;
+    const auto next=*decoded;
     const bo_story::MissionTicket previous{uint64_t(301+count),uint64_t(2300+count),
         0,1,uint32_t(2310+count),next.participants};
     auto& host=sparse[std::size_t(count)].mission;
@@ -1164,6 +1190,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
         assert(hostStream.controls.Poll(host,previous,hostStream.inbox,1,hostAt,retired)&&
             !retired.available&&retired.replaceAll);
         assert(host.Ready(next,1,next.scene_epoch,true));
+        bo_story::MissionTicket premature{};
+        assert(host.ReadyMask()==1&&!host.Commit(premature)&&!host.Committed());
         const std::array<OriginalObjectiveValue,1> example{{{oldIds[0],1,1}}};
         assert(!bo_story::CaptureCommittedHostObjectives(host,previous,oldScope,example));
     }
@@ -1219,14 +1247,77 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
     assert(planner.Bind(next.scene_epoch,uint8_t(self),next.participants,true,true));
     assert(planner.Plan(stream.pool,stream.generations,stream.plan));
     assert(stream.gate.Arm(next.scene_epoch,next.nonce,uint8_t(self),next.participants,true,true));
-    assert(stream.mission.MarkActuallyLoaded(0,2,next.scene_epoch));
-    assert(!stream.mission.MatchesCommitted(next,uint8_t(self)));
-    assert(host.Ready(next,uint8_t(self),next.scene_epoch,true));
-    if(self==count){
-        bo_story::MissionTicket committed{};
-        assert(host.Commit(committed)&&committed==next);
-    }
+    assert(!stream.mission.Ready()&&!stream.mission.Committed()&&!stream.successorPrepared);
+    stream.successorPrepared=next;
     return jint(oldIds.size());
+}
+
+// Independent synthetic local load observation; merely decoding PREPARE
+// never sets READY. Return the prepared ticket only after local load.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_loadSparseSuccessor(
+    JNIEnv* env,jclass,jint count,jint self){
+    if(!env||count<2||count>4||self<2||self>count)return nullptr;
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    auto& host=sparse[std::size_t(count)].mission;
+    if(!stream.successorPrepared||stream.mission.Ready()||host.Committed())return nullptr;
+    const auto ticket=*stream.successorPrepared;
+    assert(host.Ticket()==ticket&&host.Prepared()&&!stream.mission.Committed());
+    const uint32_t observedEpoch=2410u+uint32_t(count);
+    assert(stream.mission.MarkActuallyLoaded(0,2,observedEpoch));
+    assert(stream.mission.Ready()&&!stream.mission.MatchesCommitted(ticket,uint8_t(self)));
+    const OriginalGuestLaunchMatchKey key{uint32_t(5500+10*count+self),
+        ticket.scene_epoch,43,0,uint32_t(ticket.nonce),0,2,uint8_t(self),ticket.participants};
+    const uint64_t now=stream.padReadAt+5;
+    assert(stream.padTap.Read(now).connected&&
+        !stream.padReader.Read(stream.mission,ticket,stream.padTap,true,key,
+            uint32_t(6500+10*count+self),now));
+    return successorStoryArray(env,count,ticket);
+}
+
+// The sender slot is independently selected by the fixture, not supplied
+// by the READY payload. No socket or transport authentication is claimed.
+extern "C" JNIEXPORT jint JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_acceptSparseSuccessorReady(
+    JNIEnv* env,jclass,jint count,jint self,jintArray readyScope){
+    if(self<2||self>count)return -1;
+    const auto ready=decodeSuccessorStoryWords(env,count,readyScope);
+    if(!ready)return -1;
+    auto& host=sparse[std::size_t(count)].mission;
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    if(!stream.successorPrepared||*stream.successorPrepared!=*ready||!stream.mission.Ready()||
+       stream.mission.Committed()||!host.Ready(*ready,uint8_t(self),ready->scene_epoch,true))return -1;
+    if(host.ReadyMask()!=ready->participants){
+        bo_story::MissionTicket premature{};
+        assert(!host.Commit(premature)&&!host.Committed());
+    }
+    assert(!host.Committed());
+    return jint(host.ReadyMask());
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_issueSparseSuccessorCommit(
+    JNIEnv* env,jclass,jint count){
+    if(!env||count<2||count>4)return nullptr;
+    auto& host=sparse[std::size_t(count)].mission;
+    bo_story::MissionTicket committed{};
+    if(!host.Commit(committed)||committed!=successorTicket(count))return nullptr;
+    assert(host.MatchesCommitted(committed));
+    return successorStoryArray(env,count,committed);
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_acceptSparseSuccessorCommit(
+    JNIEnv* env,jclass,jint count,jint self,jintArray commitScope){
+    if(self<2||self>count)return -1;
+    const auto commit=decodeSuccessorStoryWords(env,count,commitScope);
+    if(!commit)return -1;
+    auto& host=sparse[std::size_t(count)].mission;
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    if(!stream.successorPrepared||*stream.successorPrepared!=*commit||
+       !host.MatchesCommitted(*commit)||!stream.mission.AcceptCommit(*commit,true))return -1;
+    assert(stream.mission.MatchesCommitted(*commit,uint8_t(self)));
+    return jint(1u<<(self-1));
 }
 
 // Reuse the exact previous local capture/reader and host scoped inbox.
@@ -1250,7 +1341,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSuccessorPad(
     if(bool(raw)!=offered)return nullptr;
     if(tick==1){
         assert(stream.padTap.Read(at).connected);
-        assert(stream.mission.AcceptCommit(ticket,true));
+        assert(stream.mission.MatchesCommitted(ticket,uint8_t(self)));
         assert(!stream.padReader.Read(stream.mission,ticket,stream.padTap,true,key,world,at));
     }
     if(!stream.mission.MatchesCommitted(ticket,uint8_t(self)))return nullptr;
