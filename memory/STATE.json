@@ -1,4 +1,22 @@
 {
+  "workChatRestartInputJvmJni": {
+    "date": "2026-12-08",
+    "base": "82595ef4e0694ad0c00a769170d8dc61c09a658e",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48063215812,
+      "storyJob": 147466379482,
+      "udp": 48063215598,
+      "marker": "ORIGINAL_COMMITTED_SUCCESSOR_HANDSHAKE_JVM_JNI_PASS prepares=6 loads=6 ready=6 incomplete=6 commits=3 accepted=6",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "After valid ABORT, consume existing uncommitted [0,0] host inbox tombstone while previous control rows still fresh; prepare new mission 1 stage 0 with same room and new ticket/epoch. Local staged load/READY/COMMIT only. Same guest physical source/readers qualify a new baseline without old report then fresh capture goes through Java wire and JNI to same host inbox and control consumer generation 3 with sequence 1. No engine, actual TLS restart, production, guards, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_RESTART_INPUT_JVM_JNI_PASS restarts=3 tombstones=3 baselines=6 newCaptures=6 emptyHost=3 newSequenceOne=6 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open; actual engine and two-phone play unproven.",
+    "next": "Verify automatic CI and marker; independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatSuccessorHandshakeJvmJni": {
     "date": "2026-12-08",
     "base": "c3836e3ff270bdc4c69f3ede5253fdf162e888ea",

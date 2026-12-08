@@ -50,6 +50,9 @@ public final class CommittedHostInputWireFixture {
     private static native int[] consumeSparseSuccessor(int count,int self,int tick,
         int[] packed,int[] npcFrame,byte[] objectiveFrame,long localAt);
     private static native int[] abortSparseSuccessor(int count,int self,int[] abortScope,long localAt);
+    private static native int prepareSparseRestart(int count,int[] prepareScope);
+    private static native int[] captureRestartPad(int count,int self,int poll,int[] raw,long localAt);
+    private static native int[] pollRestartInputs(int count,int poll,int[] envelope,long localAt);
     private static int[] storyWords(RoomStoryWire.Ticket ticket){
         final ByteBuffer session=ByteBuffer.wrap(ticket.session());
         return new int[]{session.getInt(),session.getInt(),session.getInt(),session.getInt(),
@@ -413,7 +416,7 @@ public final class CommittedHostInputWireFixture {
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
         int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics,
-        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics)throws Exception{
+        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -757,6 +760,59 @@ public final class CommittedHostInputWireFixture {
             ++abortMetrics[2];abortMetrics[3]+=count-1;
             abortMetrics[4]+=27;++abortMetrics[5];
         }
+        // Same room, different original mission and stage zero. Model the
+        // existing local tombstone/restart and new source baseline, not a
+        // live TLS restart or an actual new engine scene.
+        final RoomStoryWire.Ticket restart=new RoomStoryWire.Ticket(prepared.session(),
+            2600+count,43,1,0,2610+count,mask);
+        final RoomStoryWire.Ticket restartPrepare=RoomStoryWire.parse(RoomWire.decode(
+            RoomStoryWire.encode(RoomWire.STORY_PREPARE,restart)));
+        check(restartPrepare.same(restart)&&prepareSparseRestart(count,storyWords(restartPrepare))==mask,
+            "New mission after scoped ABORT and uncommitted inbox tombstone");
+        ++restartMetrics[0];++restartMetrics[1];
+        for(int poll=1;poll<=2;poll++){
+            final int[] envelope=new int[13+(poll==1?0:9*(count-1))];
+            final int[] prefix={370+count,1,0,43,0,(int)restart.token,mask,
+                301+count,72,83,94,restart.sceneEpoch,poll==1?0:count-1};
+            System.arraycopy(prefix,0,envelope,0,13);
+            int cursor=13;
+            for(int self=2;self<=count;self++){
+                final int axis=new int[]{0,0,6554,9831,13108}[self];
+                final boolean fresh=poll==2;
+                final int[] raw=fresh?new int[]{axis,-axis,500*self,-600*self,0,255}:null;
+                final int[] capturedPad=captureRestartPad(count,self,poll,raw,
+                    800000L+10000L*count+1000L*self+180+10*poll);
+                if(fresh)++sourceSerial[self];
+                final int[] wanted={fresh?1:0,sourceSerial[self],fresh?1:-1,
+                    fresh?100*self:0,fresh?-100*self:0,fresh?500*self:0,
+                    fresh?-600*self:0,fresh?1:0,0,fresh?self&1:0};
+                check(java.util.Arrays.equals(capturedPad,wanted),"Restart pad baseline or new physical capture");
+                if(!fresh){++restartMetrics[2];continue;}
+                ++restartMetrics[3];
+                final RoomHumanInputWire.Input input=RoomHumanInputWire.parse(RoomWire.decode(
+                    RoomHumanInputWire.encode(restart,1,capturedPad[3],capturedPad[4],
+                        300*self,capturedPad[5],capturedPad[6],capturedPad[7]!=0,capturedPad[8]!=0)));
+                check(input.matches(restart)&&input.sequence==1,"Exact restart input scope and sequence");
+                final int[] row={self,input.sequence,input.moveX,input.moveY,input.yaw,
+                    (input.fire?1:0)|(input.jump?2:0),input.lookX,input.lookY,250};
+                System.arraycopy(row,0,envelope,cursor,row.length);cursor+=row.length;
+            }
+            check(cursor==envelope.length,"Complete restart envelope");
+            final int[] view=pollRestartInputs(count,poll,envelope,400000L+1000L*count+190+10*poll);
+            final int remote=mask&~1;
+            final int[] header={1,poll==1?1:0,poll==1?0:remote,0,poll==1?0:remote,
+                restart.sceneEpoch,mask,3};
+            check(view!=null&&view.length==8+9*(count-1),"Restart control view size");
+            int pos=0;
+            for(int word:header)check(view[pos++]==word,"Independent restart control lifecycle");
+            for(int id=2;id<=count;id++){
+                final int[] row=poll==1?new int[9]:new int[]{id,1,restart.sceneEpoch,
+                    100*id,-100*id,300*id,1,500*id,-600*id};
+                for(int word:row)check(view[pos++]==word,"Restart exact native host input row");
+                if(poll==2)++restartMetrics[5];
+            }
+            if(poll==1)++restartMetrics[4];
+        }
     }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
@@ -766,7 +822,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1268,8 +1324,13 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics);
         }
+        check(java.util.Arrays.equals(restartMetrics,new int[]{3,3,6,6,3,6}),
+            "Complete committed restart control source and tombstone");
+        System.out.println("ORIGINAL_COMMITTED_RESTART_INPUT_JVM_JNI_PASS restarts="+
+            restartMetrics[0]+" tombstones="+restartMetrics[1]+" baselines="+restartMetrics[2]+" newCaptures="+
+            restartMetrics[3]+" emptyHost="+restartMetrics[4]+" newSequenceOne="+restartMetrics[5]+" same inbox and pad readers; fixture only");
         check(java.util.Arrays.equals(successorHandshakeMetrics,new int[]{6,6,6,6,3,6}),
             "Complete successor handshake codec and native quorum");
         System.out.println("ORIGINAL_COMMITTED_SUCCESSOR_HANDSHAKE_JVM_JNI_PASS prepares="+

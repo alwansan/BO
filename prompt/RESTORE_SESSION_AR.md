@@ -1,3 +1,13 @@
+## Chat Work — إعادة بدء التحكم بعد إنهاء المهمة، 2026-12-08
+
+على `82595ef4e0694ad0c00a769170d8dc61c09a658e` CI 2/2: Story48063215812/job147466379482 وUDP48063215598. ثبت ORIGINAL_COMMITTED_SUCCESSOR_HANDSHAKE_JVM_JNI_PASS prepares=6 loads=6 ready=6 incomplete=6 commits=3 accepted=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+بعد ABORT، نفس الغرفة وحواجز المهمة ومصدر الإدخال ومستهلك التحكم؛ إشارة [0,0] النظامية عبر IngestScoped تقاعد الصفوف الحديثة وتصفّر epoch. PREPARE صالح لمهمة 1، stage 0، nonce/epoch جديدان؛ التحميل والـREADY/COMMIT محاكاة محلية لا شبكة. أول poll يؤهل baseline ولا يرسل الإدخال السابق، ثم التقاط جديد وترميز Java وJNI إلى نفس inbox، بدء sequence 1 لكل ضيف. لا محرك أو teardown أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+متوقع ORIGINAL_COMMITTED_RESTART_INPUT_JVM_JNI_PASS restarts=3 tombstones=3 baselines=6 newCaptures=6 emptyHost=3 newSequenceOne=6. لا تشغيل محلي؛ CI الجديد مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الفحوص الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — ربط PREPARE/READY/COMMIT للمرحلة التالية بالترميز وJNI، 2026-12-08
 
 على `c3836e3ff270bdc4c69f3ede5253fdf162e888ea` CI 2/2: Story48061348159/job147459928969 وUDP48061348020. ثبت ORIGINAL_COMMITTED_SUCCESSOR_ABORT_JVM_JNI_PASS aborts=3 hostRows=6 guests=6 guestRows=14 objectives=162 freshRevocations=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
