@@ -1,4 +1,24 @@
 {
+  "workChatRestartResumedInputJvmJni": {
+    "date": "2026-12-08",
+    "base": "854ec59b423c41ea30403ce9863965a6f2ea3de7",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48085576826,
+      "storyJob": 147545022727,
+      "udp": 48085576865,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OBJECT_GAP_RECOVERY_JVM_JNI_PASS captures=3 human=9 npc=3 expired=6 held=12 applied=6 stableParts=6 empty=6",
+      "disposition": "Verified exact marker, prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only ordinary control resumption after gap: same committed host control consumer clears expired reports once then quiet; same guest capture readers report absent old pad then next physical sample (explicit connected neutral or new independent movement/jump). Java wire seq2 through native scoped inbox, detached host pad scheduler tick9 and accepted readback to same guest canonical sources; unchanged current NPC and three previously depleted parts. No fabricated release, engine writes, socket, production, guards, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_RESUMED_INPUT_JVM_JNI_PASS clear=3 quiet=3 absent=6 reports=6 neutral=4 moving=2 pads=6 host=3 guests=6 rows=14 partsStable=6 expected; automatic CI required; not run locally.",
+    "blocker": "Only isolated synthetic source clocks, world memory and input/actor values; real transport restart, original engine integration and two-phone play unproven.",
+    "next": "Verify new CI and exact marker; no rerun of known conflicting roster case or private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectGapRecoveryJvmJni": {
     "date": "2026-12-08",
     "base": "78acfb89bd9e2388b958d111c83c432ba0e7e529",

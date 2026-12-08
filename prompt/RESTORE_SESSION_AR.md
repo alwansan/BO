@@ -1,3 +1,13 @@
+## Chat Work — استئناف تحكم اللاعبين بعد فجوة المصادر، 2026-12-08
+
+على `854ec59b423c41ea30403ce9863965a6f2ea3de7`: Story48085576826/job147545022727 وUDP48085576865 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_GAP_RECOVERY_JVM_JNI_PASS captures=3 human=9 npc=3 expired=6 held=12 applied=6 stableParts=6 empty=6. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس مستهلك التحكم لدى المضيف يمسح التقارير المنتهية مرة واحدة ثم قراءة خاملة، ونفس قارئ pad الضيف يثبت غياب التقرير القديم ثم تقريراً مستقلاً محايداً متصلاً أو حركة وقفز جديدين. Java wire seq2 ثم JNI وصندوق المضيف ومجدول tick9 ثم قراءة العالم لدى الضيوف، مع NPC الحالي المستقل والأجزاء الثلاثة المستهلكة دون تغيير. لا release مصطنع ولا محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_RESUMED_INPUT_JVM_JNI_PASS clear=3 quiet=3 absent=6 reports=6 neutral=4 moving=2 pads=6 host=3 guests=6 rows=14 partsStable=6. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار حدث الجزء بعد فجوة وصول مصادر العالم، 2026-12-08
 
 على `78acfb89bd9e2388b958d111c83c432ba0e7e529`: Story48083501213/job147537593059 وUDP48083501285 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_PROGRESS_JVM_JNI_PASS captures=3 records=81 retained=6 updated=6 oldRows=162 newRows=162 changed=54 unchanged=108 samePair=12 partStable=12. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

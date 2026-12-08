@@ -59,6 +59,9 @@ public final class CommittedHostInputWireFixture {
     private static native int[] captureRestartSecondPart(int count);
     private static native int[] captureRestartGapPart(int count);
     private static native int[] captureRestartRecovery(int count,int tick);
+    private static native int[] captureRestartResumedPad(int count,int self,int phase,int[] raw,long at);
+    private static native int[] pollRestartResumedInput(int count,int phase,int[] envelope,long at);
+    private static native int[] consumeRestartResumedWorld(int count,int self,int[] frame,long at);
     private static native int[] pollRestartRecovery(int count,int self,int phase,int[] event,int[] world,int[] npc,long at);
     private static native int[] pollRestartSecondPart(int count,int self,int phase,int[] frame,long localAt);
     private static native int[] pollRestartPart(int count,int self,int phase,int[] frame,long localAt);
@@ -569,6 +572,110 @@ public final class CommittedHostInputWireFixture {
         }
     }
 
+
+    private static void restartResumedInput(int count,RoomStoryWire.Ticket ticket,List<RoomWire.Player> players,
+        int[] metrics)throws Exception{
+        final int remote=ticket.participants&~1;
+        for(int phase=1;phase<=2;phase++){
+            final int[] cleared=pollRestartResumedInput(count,phase,null,400000L+1000L*count+690+phase);
+            final int[] header={1,0,0,phase==1?remote:0,0,ticket.sceneEpoch,ticket.participants,3};
+            check(cleared!=null&&cleared.length==8+9*(count-1),"One expired input clear, then ordinary idle");
+            int i=0;
+            for(int word:header)check(cleared[i++]==word,"Existing control consumer after elapsed gap");
+            while(i<cleared.length)check(cleared[i++]==0,"Missing report is not a synthetic release");
+            ++metrics[phase-1];
+        }
+        final int[] envelope=new int[13+9*(count-1)];
+        final int[] prefix={370+count,1,0,43,0,(int)ticket.token,ticket.participants,301+count,72,83,94,
+            ticket.sceneEpoch,count-1};
+        System.arraycopy(prefix,0,envelope,0,13);
+        int pos=13;
+        for(int self=2;self<=count;self++){
+            final long at=800000L+10000L*count+1000L*self+600;
+            final int[] absent=captureRestartResumedPad(count,self,1,null,at);
+            check(absent!=null&&absent.length==10&&absent[0]==0&&absent[2]==-1,
+                "Expired old local physical report");
+            for(int i=3;i<10;i++)check(absent[i]==0,"No old controls survive");
+            ++metrics[2];
+            final boolean moving=(self&1)!=0;
+            final int[] raw=moving?new int[]{-16384,8192,-700*self,800*self,255,0}:new int[6];
+            final int[] fresh=captureRestartResumedPad(count,self,2,raw,at+10);
+            final int[] expected={1,absent[1]+1,1,moving?-500:0,moving?250:0,
+                moving?-700*self:0,moving?800*self:0,0,moving?1:0,moving?1:0};
+            check(java.util.Arrays.equals(fresh,expected),"Independent new local report or explicit connected neutral");
+            final RoomHumanInputWire.Input input=RoomHumanInputWire.parse(RoomWire.decode(
+                RoomHumanInputWire.encode(ticket,2,fresh[3],fresh[4],moving?-400*self:0,
+                    fresh[5],fresh[6],fresh[7]!=0,fresh[8]!=0)));
+            check(input.matches(ticket)&&input.sequence==2&&!input.fire,"Same committed ticket, next sequence");
+            final int[] row={self,input.sequence,input.moveX,input.moveY,input.yaw,
+                (input.fire?1:0)|(input.jump?2:0),input.lookX,input.lookY,249};
+            System.arraycopy(row,0,envelope,pos,9);pos+=9;
+            ++metrics[3];++metrics[moving?5:4];
+        }
+        check(pos==envelope.length,"All next sequence rows");
+        final int[] view=pollRestartResumedInput(count,3,envelope,400000L+1000L*count+700);
+        final int n=4+6*count;
+        check(view!=null&&view.length==10+19*(count-1)+n*(count-1),"Resumed host controls and readback size");
+        pos=0;
+        final int[] header={1,0,remote,0,remote,ticket.sceneEpoch,ticket.participants,3};
+        for(int word:header)check(view[pos++]==word,"All independently fresh peers, same lifecycle");
+        for(int id=2;id<=count;id++){
+            final boolean moving=(id&1)!=0;
+            final int[] row={id,2,ticket.sceneEpoch,moving?-500:0,moving?250:0,moving?-400*id:0,
+                moving?2:0,moving?-700*id:0,moving?800*id:0};
+            for(int word:row)check(view[pos++]==word,"Exact accepted sequence 2 command");
+        }
+        for(int id=2;id<=count;id++){
+            final boolean moving=(id&1)!=0;
+            final int[] pad={1,id-1,2,moving?-16384:0,moving?8192:0,moving?-700*id:0,
+                moving?800*id:0,moving?255:0,0,moving?-400*id:0};
+            for(int word:pad)check(view[pos++]==word,"Resumed pad does not retain prior trigger or axes");
+            ++metrics[6];
+        }
+        check(view[pos++]==9&&view[pos++]==7200000+1000*count+90,"New scheduler source receipt");
+        final List<RoomWorldSnapshotWire.Avatar> rows=new ArrayList<>();
+        final int[][] expected=new int[5][];
+        for(int id=1;id<=count;id++){
+            final boolean moving=id>1&&(id&1)!=0;
+            final int base=id==1?77:4*expectedPadAxis(100*id);
+            final int x=base+(moving?-16384:0);
+            final int y=id==1?-88:-base+(moving?8192:0);
+            expected[id]=new int[]{id,x,y,sourceHeight(id,9),sourceYaw(id,9),sourceFlags(id,9)};
+            final int at=pos+4+6*(id-1);
+            for(int k=0;k<6;k++)check(view[at+k]==expected[id][k],"Independent scheduler position oracle");
+            rows.add(new RoomWorldSnapshotWire.Avatar(view[at],view[at+1],view[at+2],
+                view[at+3],view[at+4],view[at+5]));
+        }
+        final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(RoomWire.decode(
+            RoomWorldSnapshotWire.encode(RoomWorldSnapshotWire.create(ticket,9,rows))));
+        check(snapshot.matches(ticket)&&snapshot.tick==9,"Exact new canonical source");
+        ++metrics[7];
+        for(int self=2;self<=count;self++){
+            final RoomWire.State roster=RoomWire.parseState(RoomWire.decode(RoomWire.state(
+                RoomWire.ROSTER,ticket.session(),new byte[16],players.get(self-1).id,
+                ticket.rosterRevision,"Sparse",players)));
+            final int[] packed=RoomGuestHostWorldSource.pack(ticket,snapshot,roster);
+            for(int word:packed)check(view[pos++]==word,"Exact native and Java guest perspective");
+            final long at=900000L+10000L*count+1000L*self+410;
+            final int[] received=consumeRestartResumedWorld(count,self,packed,at);
+            final int[] guestHeader={9,2,(int)at,count-1,2,3-(((count+self)&1)!=0?1:0),7,0,3};
+            check(received!=null&&received.length==9+6*(count-1)+12,"New qualified team battle view");
+            int i=0;
+            for(int word:guestHeader)check(received[i++]==word,"Existing coherent source and stable part state");
+            for(int id=1;id<=count;id++)if(id!=self){
+                for(int word:expected[id])check(received[i++]==word,"Fresh actual host readback, no self row");
+                ++metrics[9];
+            }
+            for(int slot:new int[]{5,22}){
+                final int[] npc={slot,750+slot,-800-slot,900+slot,5500-slot,0};
+                for(int word:npc)check(received[i++]==word,"Retained independent current NPC source");
+            }
+            check(i==received.length,"Complete resumed perspective");
+            ++metrics[8];++metrics[10];
+        }
+        check(pos==view.length,"Complete host resumed input readback");
+    }
+
     private static void inspectObjectValues(int count,int self,RoomStoryWire.Ticket ticket,
         int tick,int[] offered,long at,int[] metrics){
         final int[] result=pollSparseObjectValues(count,self,ticket.stage,tick,offered,at);
@@ -655,7 +762,7 @@ public final class CommittedHostInputWireFixture {
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
         int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics,
-        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics,int[] restartObjectMetrics,int[] restartPartMetrics,int[] restartSecondPartMetrics,int[] restartUpdateMetrics,int[] restartRecoveryMetrics)throws Exception{
+        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics,int[] restartObjectMetrics,int[] restartPartMetrics,int[] restartSecondPartMetrics,int[] restartUpdateMetrics,int[] restartRecoveryMetrics,int[] restartResumedMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -1268,6 +1375,7 @@ public final class CommittedHostInputWireFixture {
             }
         }
         restartRecovery(count,restart,players,restartRecoveryMetrics);
+        restartResumedInput(count,restart,players,restartResumedMetrics);
     }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
@@ -1277,7 +1385,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7],restartObjectMetrics=new int[6],restartPartMetrics=new int[9],restartSecondPartMetrics=new int[8],restartUpdateMetrics=new int[10],restartRecoveryMetrics=new int[8];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7],restartObjectMetrics=new int[6],restartPartMetrics=new int[9],restartSecondPartMetrics=new int[8],restartUpdateMetrics=new int[10],restartRecoveryMetrics=new int[8],restartResumedMetrics=new int[11];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1779,8 +1887,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics,restartObjectMetrics,restartPartMetrics,restartSecondPartMetrics,restartUpdateMetrics,restartRecoveryMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics,restartObjectMetrics,restartPartMetrics,restartSecondPartMetrics,restartUpdateMetrics,restartRecoveryMetrics,restartResumedMetrics);
         }
+        check(java.util.Arrays.equals(restartResumedMetrics,new int[]{3,3,6,6,4,2,6,3,6,14,6}),
+            "Complete same-scope input expiry, explicit neutral and resumed scheduler readback");
+        System.out.println("ORIGINAL_COMMITTED_RESTART_RESUMED_INPUT_JVM_JNI_PASS clear="+
+            restartResumedMetrics[0]+" quiet="+restartResumedMetrics[1]+" absent="+restartResumedMetrics[2]+
+            " reports="+restartResumedMetrics[3]+" neutral="+restartResumedMetrics[4]+" moving="+restartResumedMetrics[5]+
+            " pads="+restartResumedMetrics[6]+" host="+restartResumedMetrics[7]+" guests="+restartResumedMetrics[8]+
+            " rows="+restartResumedMetrics[9]+" partsStable="+restartResumedMetrics[10]+" fixture only");
         check(java.util.Arrays.equals(restartRecoveryMetrics,new int[]{3,9,3,6,12,6,6,6}),
             "Complete ordinary receipt gap and distinct source recovery with pending part");
         System.out.println("ORIGINAL_COMMITTED_RESTART_OBJECT_GAP_RECOVERY_JVM_JNI_PASS captures="+
