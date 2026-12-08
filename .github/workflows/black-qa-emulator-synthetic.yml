@@ -264,3 +264,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_signalfd_queue_archive.mjs
       - name: Verify host automatic message credentials archive only
         run: node qa/black-android-emulator/verify_host_message_credentials_archive.mjs
+      - name: Verify host open file replacement archive only
+        run: node qa/black-android-emulator/verify_host_open_file_replacement_archive.mjs

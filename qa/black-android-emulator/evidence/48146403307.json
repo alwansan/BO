@@ -1,0 +1,203 @@
+{
+  "run": 48146403307,
+  "job": 147761458670,
+  "sourceRevision": "7bfc2cfd09d636f3a467f6cf6fafe6fedccfa747",
+  "workflowConclusion": "success",
+  "regressionRun": 48146402778,
+  "regressionJob": 147761457269,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48144522068,
+    "archiveOnly": true,
+    "negativeControlsRejected": 111,
+    "comparedBytes": 120,
+    "credentialRecords": 4,
+    "hostMessageCredentialsVerified": true,
+    "androidMessageCredentialsExecuted": false
+  },
+  "selfTest": {
+    "expectedComparedBytes": 723,
+    "expectedLinkCounts": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "expectedOffsets": [
+      [
+        11,
+        23
+      ],
+      [
+        11,
+        23,
+        0
+      ],
+      [
+        11,
+        23,
+        0
+      ],
+      [
+        11,
+        23,
+        0
+      ]
+    ],
+    "expectedPayloadSha256": "faf3ea165fde1f558a3f6814ee7c323f8cadd2991c1a7b03e72acd232c8f3d08",
+    "expectedReadCounts": [
+      67,
+      91,
+      67,
+      91,
+      67,
+      91,
+      91,
+      91,
+      67
+    ],
+    "expectedReadbacks": 9,
+    "expectedRoles": [
+      "old",
+      "stage",
+      "old",
+      "fresh",
+      "old",
+      "fresh",
+      "stage",
+      "fresh",
+      "old"
+    ],
+    "fixtureAssertions": 9,
+    "hostOpenFileReplacementExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allNamesAbsentVerified": true,
+    "allOwnedObjectsRetired": true,
+    "androidFileReplacementExecuted": false,
+    "atomicVisibilityUnderConcurrencyTested": false,
+    "cleanupError": false,
+    "closedDescriptors": 3,
+    "comparedBytes": 723,
+    "crashPersistenceTested": false,
+    "crossFilesystemReplacementTested": false,
+    "distinctOwnedFilesVerified": true,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_open_file_replacement_unlink",
+    "expectedPayloadSha256": "faf3ea165fde1f558a3f6814ee7c323f8cadd2991c1a7b03e72acd232c8f3d08",
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostOpenFileReplacementVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedLinkCounts": [
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "observedOffsets": [
+      [
+        11,
+        23
+      ],
+      [
+        11,
+        23,
+        0
+      ],
+      [
+        11,
+        23,
+        0
+      ],
+      [
+        11,
+        23,
+        0
+      ]
+    ],
+    "observedPayloadSha256": "faf3ea165fde1f558a3f6814ee7c323f8cadd2991c1a7b03e72acd232c8f3d08",
+    "observedReadCounts": [
+      67,
+      91,
+      67,
+      91,
+      67,
+      91,
+      91,
+      91,
+      67
+    ],
+    "observedRoles": [
+      "old",
+      "stage",
+      "old",
+      "fresh",
+      "old",
+      "fresh",
+      "stage",
+      "fresh",
+      "old"
+    ],
+    "oldInodePatchIsolatedVerified": true,
+    "oldOpenDescriptorSurvivesReplacementVerified": true,
+    "outcome": "host_open_file_replacement_oracle_pass",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "physicalReclamationVerified": false,
+    "positionalIoPreservesOffsetsVerified": true,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "readbacks": 9,
+    "replacementIdentityVerified": true,
+    "run": "48146403307",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "7bfc2cfd09d636f3a467f6cf6fafe6fedccfa747",
+    "stage": "complete",
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false,
+    "unlinkedDescriptorsReadableVerified": true
+  },
+  "artifact": {
+    "id": 16207164896,
+    "name": "black-host-open-file-replacement-aggregate",
+    "sizeBytes": 963,
+    "digest": "sha256:14933642a19b523ba82703026d10f3a1b43aeb354d688bba440a480aaaa6539d",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "acd4ef3605cd9c3e487782d12459592e48aca0c1",
+    "workflow": "6507e71237ef529f60e083a179d0d3f080041813"
+  }
+}
