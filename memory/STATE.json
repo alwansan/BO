@@ -1,4 +1,24 @@
 {
+  "workChatRestartObjectiveConvergenceJvmJni": {
+    "date": "2026-12-08",
+    "base": "ad1143479cf3244834da2e7db60ed1b6fdef3f13",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48140216597,
+      "storyJob": 147739476464,
+      "udp": 48140216672,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_NPC_CONVERGENCE_JVM_JNI_PASS pending=12 early=3 missed=3 converged=6 later=6 quiet=6 bodyRows=84 objectiveRows=972 npcRows=669 writes=270 stable=36",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only independent objective publication convergence on existing per-view RoomObjectiveChunks.Assembler: valid seq5 and seq6, 27 matching descriptors, seq5 head all, tail only self>=3; retain seq4 on self2. Seq6 head supersedes pending but retains each completed view, tail completes for all; quiet readback. Both detached native presentation paths validate exact counter/state and unchanged bodies, NPC23, local writes, objects and parts. Synthetic records, no live source/engine/socket or production changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_OBJECTIVE_CONVERGENCE_JVM_JNI_PASS pending=12 early=3 missed=3 converged=6 quiet=6 bodyRows=70 objectiveRows=810 npcRows=780 stable=30 expected; automatic CI required; not run locally.",
+    "blocker": "Offline Java assembly and synthetic detached JNI callbacks; no actual socket loss, objective application, engine gameplay or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartNpcConvergenceJvmJni": {
     "date": "2026-12-08",
     "base": "bb1fc614ded93e879a7791933c678819a6f1881e",

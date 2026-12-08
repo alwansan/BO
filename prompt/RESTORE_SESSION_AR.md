@@ -1,3 +1,13 @@
+## Chat Work — تقارب تقدم أهداف المهمة المستقل، 2026-12-08
+
+على `ad1143479cf3244834da2e7db60ed1b6fdef3f13`: Story48140216597/job147739476464 وUDP48140216672 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_CONVERGENCE_JVM_JNI_PASS pending=12 early=3 missed=3 converged=6 later=6 quiet=6 bodyRows=84 objectiveRows=972 npcRows=669 writes=270 stable=36. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس RoomObjectiveChunks.Assembler لكل منظور مع 27 معرفاً مؤلفاً وقيم اصطناعية صالحة في seq5/6؛ رأس seq5 للجميع وذيله للبقية دون self2. يحتفظ self2 بـseq4، والبقية بـseq5. رأس seq6 يستبدل المعلق دون تغيير العرض المكتمل؛ الذيل يقارب الجميع دفعة واحدة ثم poll هادئ. مقارنة العرض المستقل والموحد عبر JNI، ثبات البشر وNPC23 والأجزاء وFIFO وعدادات الكتابة. لا التقاط مضيف جديد أو تطبيق هدف في المحرك أو محاكاة TLS حي، ولا تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_OBJECTIVE_CONVERGENCE_JVM_JNI_PASS pending=12 early=3 missed=3 converged=6 quiet=6 bodyRows=70 objectiveRows=810 npcRows=780 stable=30. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تقارب مناظير NPC بعد ذيل غير مرسل، 2026-12-08
 
 على `bb1fc614ded93e879a7791933c678819a6f1881e`: Story48138253201/job147732492829 وUDP48138253199 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_ASSEMBLY_JVM_JNI_PASS pending=6 complete=6 quiet=6 bodyRows=42 objectiveRows=486 npcRows=318 writes=150 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
