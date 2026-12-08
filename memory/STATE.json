@@ -1,4 +1,28 @@
 {
+  "workChatCommittedSparseInputJvmJni": {
+    "date": "2026-12-08",
+    "base": "26a69ad1dc8be638ab19fa21802fb90e88905d00",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47988942294,
+      "storyJob": 147216177122,
+      "udp": 47988942325,
+      "marker": "ORIGINAL_COMMITTED_GUEST_PAD_JVM_JNI_ROUNDTRIP_PASS reports=52 transitions=6",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Independent positive sparse input JVM JNI fixture, using unchanged actual Java human input codec and receipt budget helper, native scoped inbox and committed control consumer. Across 2-4 participants, single-peer input, empty polls, independently delayed other peers, explicit neutral, renewed movement, receive-duration expiry, poll-count expiry and independent native hold expiry. Java verifies exact detached current values and changed/cleared/fresh masks. Separate synthetic identity and clocks; no actual TLS, native controller or engine. No production, workflow, guard or protocol edits.",
+    "test": "ORIGINAL_COMMITTED_SPARSE_INPUT_JVM_JNI_PASS polls=33 idle=17 rows=18 expected. Existing JVM and native sanitizer policy unchanged. Not run locally; CI pending.",
+    "blocker": "Actual RoomAppRooms input drain, engine-side independent character lifecycle, motion/combat and live transport not demonstrated.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedGuestPadJvmJniRoundtrip": {
     "date": "2026-12-08",
     "base": "547f3c61596680ee5cc24a6f1150f9f819ba9748",

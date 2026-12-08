@@ -1,3 +1,15 @@
+## Chat Work — استقبال متعاقب لمدخلات مستقلة عبر JNI، 2026-12-08
+
+على `26a69ad1dc8be638ab19fa21802fb90e88905d00` CI 2/2: UDP47988942325 وstory47988942294/job147216177122. ثبت ORIGINAL_COMMITTED_GUEST_PAD_JVM_JNI_ROUNDTRIP_PASS reports=52 transitions=6، وعلامتا JNI المضيف وسلسلة المجدول. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: اختبار JVM JNI منفصل لـ2–4 مشاركين بدفعات صحيحة متفرقة وباستطلاعات idle ضمن COMMIT. RoomHumanInputWire الفعلي وRoomTls.remainingInputFreshMs غير المعدلين، ثم OriginalHostHumanInbox وHostCommittedControlConsumer الحاليان. يتحقق Java من كل صف ومن أقنعة changed/cleared/fresh: وصول P2 بميزانية 20ms، وصول بقية الضيوف باستقلال، انقضاء P2 وحده، neutral صريح، استئناف حركة، انتهاء البقية بعد حد 3 استطلاعات، neutral جديد للبقية، ثم انقضاء hold 75ms لكل لاعب باستقلال. الساعات والهوية والاستقبال اصطناعية، لا sockets أو Android أو محرك. لا تعديل للمنتج أو workflow أو الحراس.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SPARSE_INPUT_JVM_JNI_PASS polls=33 idle=17 rows=18. لم يُشغّل محلياً؛ CI ينتظر. لم يثبت بعد الربط الفعلي بين RoomAppRooms ومحرك BLACK أو ملكية الشخصيات الحقيقية أو القتال.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة مستقلة اعتيادية.
+
+---
+
 ## Chat Work — تقرير الضيف الأصلي إلى Java ثم JNI المضيف، 2026-12-08
 
 على `547f3c61596680ee5cc24a6f1150f9f819ba9748` CI 2/2: UDP47988007892 وstory47988007885/job147213084826. السجل أكد ORIGINAL_COMMITTED_HOST_INPUT_JVM_JNI_PASS batches=24 rows=52 transitions=3، وعلامة سلسلة المجدول وJNI عرض الضيف؛ لا إعادة يدوية.

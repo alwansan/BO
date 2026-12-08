@@ -24,6 +24,73 @@ public final class CommittedHostInputWireFixture {
     // guest capture, committed reader and quantizer before wire encoding.
     private static native int[] captureGuestInput(int count,int stage,int sequence,
         int peer,int[] raw,long readAt);
+    // A separate ordinary sparse receive stream: no sockets, no malformed
+    // inputs, no transport authentication inferred from the fixture.
+    private static native int[] pollSparseInputs(int count,int poll,int[] envelope,long queryStarted);
+    private static void sparsePolls()throws Exception{
+        int polls=0,idle=0,rows=0;
+        final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
+        for(int count=2;count<=4;count++){
+            final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
+            final byte[] session=ByteBuffer.allocate(16).putInt(301+count)
+                .putInt(72).putInt(83).putInt(94).array();
+            final RoomStoryWire.Ticket ticket=new RoomStoryWire.Ticket(
+                session,2300+count,43,0,1,2310+count,mask);
+            final int[] incoming={2,0,rest,0,2,2,0,rest,0,0,2};
+            final int[] fresh={2,2,remote,rest,remote,remote,2,remote,rest,0,2};
+            final int[] cleared={0,0,0,2,0,0,rest,0,2,rest,0};
+            final int[] sequence=new int[5];
+            final int[][] expected=new int[5][9];
+            for(int p=0;p<offsets.length;p++){
+                final int selected=incoming[p],n=Integer.bitCount(selected);
+                final int[] envelope=new int[13+9*n];
+                final int[] prefix={170+count,ticket.mission,ticket.stage,
+                    (int)ticket.rosterRevision,0,(int)ticket.token,mask,
+                    301+count,72,83,94,ticket.sceneEpoch,n};
+                System.arraycopy(prefix,0,envelope,0,13);
+                int at=13;
+                final long hostAt=600000L+1000L*count+offsets[p];
+                for(int peer=2;peer<=count;peer++){
+                    if((selected&(1<<(peer-1)))==0)continue;
+                    final boolean moving=p!=4&&p!=7;
+                    final int x=moving?100*peer:0,y=-x,yaw=moving?700*peer:0;
+                    final int rx=moving?800*peer:0,ry=moving?-700*peer:0;
+                    final boolean fire=p==0||p==2,jump=p==5||p==10;
+                    final int seq=++sequence[peer];
+                    final RoomHumanInputWire.Input value=RoomHumanInputWire.parse(
+                        RoomWire.decode(RoomHumanInputWire.encode(ticket,seq,x,y,yaw,rx,ry,fire,jump)));
+                    check(value.matches(ticket)&&value.sequence==seq,"Sparse scoped input");
+                    final int remaining=RoomTls.remainingInputFreshMs(
+                        hostAt-(p==0?230:0),hostAt);
+                    check(remaining==(p==0?20:250),"Sparse receipt budget");
+                    final int[] row={peer,value.sequence,value.moveX,value.moveY,value.yaw,
+                        (value.fire?1:0)|(value.jump?2:0),value.lookX,value.lookY,remaining};
+                    System.arraycopy(row,0,envelope,at,9);at+=9;
+                    expected[peer]=new int[]{peer,seq,ticket.sceneEpoch,x,y,yaw,
+                        (fire?1:0)|(jump?2:0),rx,ry};
+                    ++rows;
+                }
+                check(at==envelope.length,"Complete sparse envelope");
+                final int[] view=pollSparseInputs(count,p,envelope,
+                    400000L+1000L*count+offsets[p]);
+                check(view!=null&&view.length==7+9*(count-1)&&view[0]==1&&
+                    view[1]==(p==0?1:0)&&view[2]==selected&&view[3]==cleared[p]&&
+                    view[4]==fresh[p]&&view[5]==ticket.sceneEpoch&&view[6]==mask,
+                    "Sparse native control changes at room "+count+" poll "+p);
+                int readAt=7;
+                for(int peer=2;peer<=count;peer++){
+                    if((fresh[p]&(1<<(peer-1)))==0)expected[peer]=new int[9];
+                    for(int value:expected[peer])
+                        check(view[readAt++]==value,"Sparse independent current control row");
+                }
+                ++polls;if(n==0)++idle;
+            }
+        }
+        check(polls==33&&idle==17&&rows==18,"Complete sparse poll coverage");
+        System.out.println("ORIGINAL_COMMITTED_SPARSE_INPUT_JVM_JNI_PASS polls="+polls+
+            " idle="+idle+" rows="+rows+
+            " independent peer arrivals, explicit neutral, receipt and poll expiry; fixture only");
+    }
     public static void main(String[] args)throws Exception{
         check(args.length==2,"Expected output fixture path and JNI library");
         System.load(args[1]);
@@ -129,5 +196,6 @@ public final class CommittedHostInputWireFixture {
             " actual JNI array transfer, host receipt duration and independent native control readback; fixture only");
         System.out.println("ORIGINAL_COMMITTED_HOST_INPUT_JAVA_CODEC_FIXTURE_PASS batches="+
             batches+" rows="+rows+" valid input values; no network");
+        sparsePolls();
     }
 }

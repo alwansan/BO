@@ -2,6 +2,7 @@
 // Offline JVM JNI input fixture. No Android, TLS connection, or engine IO.
 #include "../bridge/host_control_frame.hpp"
 #include "guest_committed_pad.hpp"
+#include "host_committed_control.hpp"
 #include <jni.h>
 #include <array>
 #include <cassert>
@@ -29,6 +30,71 @@ struct GuestStream {
 };
 // Separate original-local capture and lifecycle state for each guest.
 std::array<GuestStream,25> guests{};
+struct SparseStream {
+    bo_story::HostMissionBarrier mission;
+    bo_story::HostCommittedControlConsumer controls;
+    OriginalHostHumanInbox inbox;
+    int nextPoll=0;
+};
+std::array<SparseStream,5> sparse{};
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
+    JNIEnv* env,jclass,jint count,jint poll,jintArray envelope,jlong queryStarted){
+    if(!env||!envelope||count<2||count>4||poll<0||poll>10||
+       queryStarted<=0)return nullptr;
+    const jsize n=env->GetArrayLength(envelope);
+    if(env->ExceptionCheck()||n<13||n>13+9*(count-1)||(n-13)%9)return nullptr;
+    std::array<jint,OriginalHostHumanInbox::kMaxScopedFrame> received{};
+    env->GetIntArrayRegion(envelope,0,n,received.data());
+    if(env->ExceptionCheck())return nullptr;
+    std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+    for(jsize i=0;i<n;++i)words[std::size_t(i)]=int32_t(received[std::size_t(i)]);
+    const auto mask=uint8_t((1u<<count)-1u);
+    const auto epoch=uint32_t(2310+count);
+    const bo_story::MissionTicket ticket{uint64_t(301+count),uint64_t(2300+count),
+        0,1,epoch,mask};
+    const std::array<int32_t,13> expected{170+count,0,1,43,0,2300+count,
+        mask,301+count,72,83,94,int32_t(epoch),(n-13)/9};
+    for(std::size_t i=0;i<expected.size();++i)
+        if(words[i]!=expected[i])return nullptr;
+    auto& stream=sparse[std::size_t(count)];
+    if(poll!=stream.nextPoll)return nullptr;
+    if(!poll){
+        // Independently supplied positive fixture mission scope.
+        bo_story::MissionTicket committed{};
+        assert(stream.mission.Prepare(ticket,true));
+        for(uint8_t id=1;id<=uint8_t(count);++id)
+            assert(stream.mission.Ready(ticket,id,epoch,true));
+        assert(stream.mission.Commit(committed)&&committed==ticket);
+    }
+    const auto at=Clock::time_point{milliseconds(queryStarted)};
+    const auto acceptedAt=at+milliseconds(2);
+    const auto checkedAt=at+milliseconds(3);
+    const auto accepted=stream.inbox.IngestScoped(words.data(),std::size_t(n),
+        acceptedAt,at,[checkedAt]()noexcept{return checkedAt;});
+    if(accepted!=unsigned((n-13)/9))return nullptr;
+    HostControlTransitionFrame view{};
+    if(!stream.controls.Poll(stream.mission,ticket,stream.inbox,1,checkedAt,view)||
+       !view.available||view.lifecycleGeneration!=1)return nullptr;
+    ++stream.nextPoll;
+    std::array<jint,34> result{};
+    result[0]=view.available?1:0;result[1]=view.replaceAll?1:0;
+    result[2]=view.changedMask;result[3]=view.clearedMask;
+    result[4]=view.current.freshMask;result[5]=jint(view.current.epoch);
+    result[6]=view.current.participants;
+    std::size_t used=7;
+    for(uint8_t peer=2;peer<=uint8_t(count);++peer){
+        const auto& row=view.current.remote[peer-2];
+        const jint fields[]={row.peer,jint(row.sequence),jint(row.sceneEpoch),
+            row.x,row.y,row.yaw,row.flags,row.lookX,row.lookY};
+        for(jint value:fields)result[used++]=value;
+    }
+    auto out=env->NewIntArray(static_cast<jsize>(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
+    return env->ExceptionCheck()?nullptr:out;
 }
 
 extern "C" JNIEXPORT jintArray JNICALL
