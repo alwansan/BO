@@ -1,3 +1,15 @@
+## Chat Work69 — إدخال وضعية المضيف من مصدره المقبول، 2026-12-08
+
+على `8e7922e3b2fb9675611759d53b871e2fac2b4da4` CI 2/2: story47973531236/job147165228134 وUDP47973531139. السجل أكد ORIGINAL_COMMITTED_GUEST_POSE_INGRESS_PASS؛ لا إعادة يدوية.
+
+خطوة مستقلة: IngestCommittedHostPoseFrame في coop/story/host_committed_pose_ingress.hpp يركب readback الحالي المستقل الإثبات مع إسقاط host-other الموجود وIngestAfterRead/Read. كل زميل من المصدر المقبول فعلاً، وP1 وحده من قراءة الإطار نفسها لأنه مستبعد من host-other. tick الناشر مستقل ووقت بداية القراءة محفوظ، مهلة 350ms الحالية دون تجديد. فحوص gate والمصدر الحالية باقية. لا تعديل حراس أو تفعيل native/TLS/render.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_POSE_INGRESS_PASS: 2–4 مشاركين ومرحلتان، كلفة قراءة مضيف 2ms، حدود صلاحية 350ms نفسها، قيم كل صف والذات غير المعروضة والمدخلات غير المشاركة فارغة. لم يُشغّل محلياً؛ CI ينتظر. راجعت ObserveOriginalPostWorldFrame: native guest-call IO غير منفذ، humanLanes.Progress/humanSetup.At للرصد فقط. لا إثبات أجسام أصلية أو نقل حي.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم موفر التكامل الأصلي المثبت مستقلاً.
+
+---
+
 ## Chat Work69 — إدخال وضعية الضيف من العينة المقبولة فعلاً، 2026-12-08
 
 على `2ee17dc6f0f521cc136a9bc13d1c0324d78e10ad` CI 2/2: story47972382281/job147161400514 وUDP47972382260. السجل أكد ORIGINAL_COMMITTED_READBACK_BODY_DISPLAY_CHAIN_PASS؛ لا إعادة يدوية.

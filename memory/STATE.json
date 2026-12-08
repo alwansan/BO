@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedHostPoseIngress": {
+    "date": "2026-12-08",
+    "base": "8e7922e3b2fb9675611759d53b871e2fac2b4da4",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47973531236,
+      "storyJob": 147165228134,
+      "udp": 47973531139,
+      "marker": "ORIGINAL_COMMITTED_GUEST_POSE_INGRESS_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "IngestCommittedHostPoseFrame composes the current independently verified committed host post-update readback, existing host-other projection and actual OriginalAllOtherHumansSource IngestAfterRead/Read. Supplies all remote rows from the newly accepted host source; P1 only from the same qualified full readback. Preserves publisher tick, reader start time and existing 350ms budget; later current gate/source checks remain mandatory. No production guard change, native hook, transport, actor setup or draw authority.",
+    "test": "ORIGINAL_COMMITTED_HOST_POSE_INGRESS_PASS expected: existing fixture 2–4 participants/two stages consumes accepted host source for gate input, exact P1 row and remote rows, empty nonparticipants, independent 2ms host check cost and 350ms unchanged source boundary, self remains hidden. Guest ingress unchanged. Not run locally; CI pending.",
+    "blocker": "Reviewed ObserveOriginalPostWorldFrame: original extra-human setup IO is explicitly unimplemented, humanLanes Progress and humanSetup At only observed; no active actors. No synthetic readiness substituted.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and literal marker. Prioritize independently verified original integration providers; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedGuestPoseIngress": {
     "date": "2026-12-08",
     "base": "2ee17dc6f0f521cc136a9bc13d1c0324d78e10ad",
