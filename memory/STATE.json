@@ -1,4 +1,23 @@
 {
+  "workChatRestartObjectivesCompileFix": {
+    "date": "2026-12-08",
+    "base": "7042b4dd6ac3ac387db8c6ea06400e8b6cf2aa9c",
+    "validation": {
+      "success": 1,
+      "total": 2,
+      "story": 48070277502,
+      "storyJob": 147490957448,
+      "udp": 48070277323,
+      "storyConclusion": "failure",
+      "diagnostic": "C++ compile error line 2280: SameBodyDisplayAssignment not declared; actual helper is bo_story::SameBodyDisplayAssignment",
+      "disposition": "Archived existing failure, no manual rerun. Last five runs 4/5 successful; prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Qualify the existing helper name in the restart progress fixture only; no assertion, validation, production, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_RESTART_OBJECTIVES_JVM_JNI_PASS captures=3 records=81 partial=6 battleOnly=6 unified=6 rows=162 samePair=6 expected; no local run, new automatic CI required.",
+    "blocker": "New objective test did not execute at failed head. Actual engine and two-phone play unproven.",
+    "next": "Verify CI and exact marker first. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectivesJvmJni": {
     "date": "2026-12-08",
     "base": "a2bd76b98378b2d7984a30bf85ef7122b3b01190",

@@ -1,3 +1,11 @@
+## Chat Work — إصلاح تجميع اختبار الأهداف المعاد بدؤها، 2026-12-08
+
+على `7042b4dd6ac3ac387db8c6ea06400e8b6cf2aa9c`: Story48070277502 فشل أثناء تجميع C++، job147490957448، السطر 2280: SameBodyDisplayAssignment was not declared in this scope; did you mean bo_story::SameBodyDisplayAssignment. UDP48070277323 ناجح. آخر خمسة تشغيلات 4/5 ناجحة. لا دليل تنفيذ لعلامة الأهداف الجديدة. أرشفة الفشل دون إعادة تشغيل يدوية. التعديل الوحيد في المصدر هو تأهيل اسم الدالة الموجودة بـbo_story::، دون تعديل التحقق أو المدخلات أو شروط النجاح. CI تلقائي جديد مطلوب. المتوقّع ORIGINAL_COMMITTED_RESTART_OBJECTIVES_JVM_JNI_PASS captures=3 records=81 partial=6 battleOnly=6 unified=6 rows=162 samePair=6.
+
+لا متابعة فجوة أخرى قبل إثبات العلامة. TLS48034423381 وpreflight48034423377 السابقان باقيان؛ لا إعادة اختبار القائمة المتعارضة عبر الشبكة، لا مسار خاص أو أصول أو مفاتيح أو تعديل المختبر. لا تشغيل محلي أو إثبات المحرك الحقيقي أو هاتفين؛ NOT_READY.
+
+---
+
 ## Chat Work — إعادة تأهيل الأهداف بعد إعادة البدء، 2026-12-08
 
 على `a2bd76b98378b2d7984a30bf85ef7122b3b01190` CI 2/2: Story48068542274/job147484915436 وUDP48068542293. ثبت ORIGINAL_COMMITTED_RESTART_BATTLE_JVM_JNI_PASS frames=9 captures=3 records=6 pairs=18 pending=12 visible=6 allies=14 npcs=12. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

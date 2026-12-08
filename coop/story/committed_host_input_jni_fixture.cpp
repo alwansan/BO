@@ -2277,7 +2277,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartProgress(
             unified.bodies->receiptMs==split.bodies->receiptMs&&
             unified.bodies->count==split.bodies->count);
         for(uint8_t i=0;i<split.bodies->count;++i)
-            assert(SameBodyDisplayAssignment(unified.bodies->humans[i],split.bodies->humans[i]));
+            assert(bo_story::SameBodyDisplayAssignment(unified.bodies->humans[i],split.bodies->humans[i]));
     }
     assert(stream.players.SameAcceptedFrame(capturedPlayers,now)&&
         stream.npcs.SameAcceptedFrame(capturedNpcs,now));
