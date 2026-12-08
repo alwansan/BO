@@ -1,4 +1,24 @@
 {
+  "workChatRestartObjectEventsJvmJni": {
+    "date": "2026-12-08",
+    "base": "d11c31f797a968d0ce7d098eab1f8d5c972956d4",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48071800048,
+      "storyJob": 147496277061,
+      "udp": 48071800029,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OBJECTIVES_JVM_JNI_PASS captures=3 records=81 partial=6 battleOnly=6 unified=6 rows=162 samePair=6",
+      "disposition": "Verified existing CI and exact marker; previous compile error corrected. Earlier TLS48034423381 and preflight48034423377 remain open; no manual rerun."
+    },
+    "change": "Test-only ordinary valid object events across ABORT and new committed mission. Leave one pending successor event per guest, preserve same native inbox until new local scope check, retire old pending row, accept three current ordered events via actual Java codec/nativeFrame and JNI, hold until new canonical source pair is coherent, compare every opaque row and confirm empty follow-up. No object identity/application, actual engine, live TLS, production, guard, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_RESTART_OBJECT_EVENTS_JVM_JNI_PASS oldPending=6 retired=6 transfers=18 held=24 rows=18 empty=6 expected; no local run; automatic CI required.",
+    "blocker": "Synthetic event sources/readback only; actual engine objects, TLS restart, and two-phone gameplay unproven.",
+    "next": "Verify CI and exact marker before moving to an independent ordinary gap. No retry of contradictory roster network case; no private path/assets/keys/lab or guard changes.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectivesCompileFix": {
     "date": "2026-12-08",
     "base": "7042b4dd6ac3ac387db8c6ea06400e8b6cf2aa9c",

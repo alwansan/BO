@@ -255,6 +255,8 @@ struct SparseGuestView {
     std::optional<OriginalObjectiveStorySnapshot> successorObjective;
     bool successorAborted=false;
     unsigned restartPadPoll=0,restartWorldPoll=0,restartProgressPoll=0;
+    unsigned restartObjectPoll=0;
+    bool restartObjectRetained=false;
     std::optional<bo_story::MissionTicket> successorPrepared;
     OriginalGuestHostObjectInbox objects;
     SparsePartIO partIO;
@@ -2148,6 +2150,88 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartWorld(
     return env->ExceptionCheck()?nullptr:out;
 }
 
+
+
+ // A valid old mission event is left pending immediately before ABORT.
+ // The same native object inbox is then checked against the new local launch.
+ // Only inspect opaque event rows after the new canonical pair is coherent;
+ // no object identity, engine callback, application or TLS authority is modeled.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartObjects(
+    JNIEnv* env,jclass,jint count,jint self,jint poll,jintArray eventFrame,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||poll<0||poll>6||localAt<=0||
+       bool(eventFrame)!=(poll==0||poll==1||poll==3||poll==5))return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    const auto ticket=poll==0?successorTicket(count):restartTicket(count);
+    const auto key=poll==0?OriginalGuestLaunchMatchKey{uint32_t(5500+10*count+self),
+        ticket.scene_epoch,43,0,uint32_t(ticket.nonce),0,2,uint8_t(self),ticket.participants}:
+        restartKey(count,self);
+    const uint64_t scene=uint64_t((poll==0?6500:6800)+10*count+self);
+    const uint64_t now=uint64_t(localAt)+3;
+    if(!host.mission.MatchesCommitted(ticket)||
+       !stream.mission.MatchesCommitted(ticket,uint8_t(self)))return nullptr;
+    if(poll==0){
+        if(stream.restartObjectRetained||stream.successorAborted||
+           stream.objectPollStage!=2||stream.objectPollTick!=4||
+           stream.objects.Pending()!=0)return nullptr;
+    }else{
+        const unsigned worldPoll=unsigned(poll==6?5:poll);
+        if(!stream.successorAborted||!stream.restartObjectRetained||
+           stream.restartObjectPoll+1u!=unsigned(poll)||
+           stream.restartWorldPoll!=worldPoll||host.restartInputPoll!=worldPoll)return nullptr;
+    }
+    unsigned retired=0;
+    if(poll==1){
+        assert(stream.objects.Pending()==1);
+        retired=unsigned(stream.objects.Pending());
+    }
+    assert(stream.objects.CheckLocalLaunch(key)&&!stream.objects.Poisoned());
+    if(poll==1){
+        OriginalHostObjectEvent obsolete{};
+        assert(!stream.objects.Pending()&&!stream.objects.Take(obsolete));
+    }
+    if(eventFrame){
+        constexpr jsize size=10;
+        if(env->GetArrayLength(eventFrame)!=size||env->ExceptionCheck())return nullptr;
+        std::array<jint,size> raw{};
+        env->GetIntArrayRegion(eventFrame,0,size,raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<int32_t,size> words{};
+        for(jsize i=0;i<size;++i)words[std::size_t(i)]=int32_t(raw[std::size_t(i)]);
+        assert(stream.objects.CanAcceptPolledEvent());
+        if(!stream.objects.Ingest(words.data(),words.size(),key))return nullptr;
+    }
+    const bool coherent=stream.barrier.MatchesForApplication(key,scene,
+        stream.players,stream.npcs,now);
+    assert(coherent==(poll==0||poll>=5));
+    std::array<jint,4+3*10> result{};
+    std::size_t used=4;
+    unsigned read=0;
+    // Retain the old event even though the old source is coherent.
+    // The new mission's valid prefix is held until the new source qualifies.
+    if(poll>=5)while(stream.objects.Pending()){
+        assert(read<3);
+        OriginalHostObjectEvent row{};
+        assert(stream.objects.Take(row)&&row.kind!=OriginalHostObjectEvent::PartDepleted);
+        const jint fields[]={jint(row.sceneEpoch),jint(row.revision),
+            jint(row.token>>32),jint(row.token&0xffffffffu),jint(row.sequence),
+            jint(row.tick),jint(row.objectKey>>32),jint(row.objectKey&0xffffffffu),
+            row.kind,row.state};
+        for(jint word:fields)result[used++]=word;
+        ++read;
+    }
+    assert(!stream.objects.Poisoned());
+    result[0]=jint(stream.objects.Pending());result[1]=jint(read);
+    result[2]=jint(retired);result[3]=coherent?1:0;
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    if(poll==0)stream.restartObjectRetained=true;
+    else ++stream.restartObjectPoll;
+    return out;
+}
 
 namespace {
 OriginalObjectiveStoryScope restartObjectiveScope(jint count){

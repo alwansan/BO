@@ -1,3 +1,13 @@
+## Chat Work — أحداث العالم بعد ABORT وإعادة بدء المهمة عبر JVM/JNI، 2026-12-08
+
+على `d11c31f797a968d0ce7d098eab1f8d5c972956d4`: Story48071800048/job147496277061 وUDP48071800029 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECTIVES_JVM_JNI_PASS captures=3 records=81 partial=6 battleOnly=6 unified=6 rows=162 samePair=6. آخر خمسة تشغيلات 4/5؛ خطأ التجميع السابق مصحح، وTLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: حدث اعتيادي صالح بالتسلسل 4 يبقى معلقاً لدى كل ضيف قبل ABORT؛ نفس صندوق الأحداث native يبقى حتى فحص نطاق المهمة الجديدة ويُسحب منه القديم قبل أول إدخال جديد. ثلاثة أحداث اصطناعية (ACTIVATED وDESTROYED وOBJECTIVE) بتسلسل 1..3 وتكات 1/3/5 عبر RoomObjectEventWire وnativeFrame الفعليين إلى JNI. يحتفظ الصندوق بالأحداث حتى تماسك البشر وNPC في tick5، ثم تُقرأ الصفوف بالترتيب وتُقارن بالقيم المؤلفة المستقلة، وpoll إضافي على الزوج نفسه لا يكررها. لا تطبيق على أجسام أو هوية محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_OBJECT_EVENTS_JVM_JNI_PASS oldPending=6 retired=6 transfers=18 held=24 rows=18 empty=6. لا تشغيل محلي؛ CI التلقائي الجديد مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — إصلاح تجميع اختبار الأهداف المعاد بدؤها، 2026-12-08
 
 على `7042b4dd6ac3ac387db8c6ea06400e8b6cf2aa9c`: Story48070277502 فشل أثناء تجميع C++، job147490957448، السطر 2280: SameBodyDisplayAssignment was not declared in this scope; did you mean bo_story::SameBodyDisplayAssignment. UDP48070277323 ناجح. آخر خمسة تشغيلات 4/5 ناجحة. لا دليل تنفيذ لعلامة الأهداف الجديدة. أرشفة الفشل دون إعادة تشغيل يدوية. التعديل الوحيد في المصدر هو تأهيل اسم الدالة الموجودة بـbo_story::، دون تعديل التحقق أو المدخلات أو شروط النجاح. CI تلقائي جديد مطلوب. المتوقّع ORIGINAL_COMMITTED_RESTART_OBJECTIVES_JVM_JNI_PASS captures=3 records=81 partial=6 battleOnly=6 unified=6 rows=162 samePair=6.

@@ -54,6 +54,7 @@ public final class CommittedHostInputWireFixture {
     private static native int[] captureRestartPad(int count,int self,int poll,int[] raw,long localAt);
     private static native int[] pollRestartInputs(int count,int poll,int[] envelope,long localAt);
     private static native int[] consumeRestartWorld(int count,int self,int poll,int[] packed,int[] npcFrame,long localAt);
+    private static native int[] pollRestartObjects(int count,int self,int poll,int[] eventFrame,long localAt);
     private static native byte[] captureRestartObjectives(int count);
     private static native int[] pollRestartProgress(int count,int self,int phase,byte[] objectiveFrame,long localAt);
     private static int[] storyWords(RoomStoryWire.Ticket ticket){
@@ -333,6 +334,26 @@ public final class CommittedHostInputWireFixture {
         ++metrics[part?17:16];
         return words;
     }
+
+    // Authored opaque events with valid fields; ordinary Java wire codec and
+    // the same pure native representation used by RoomSession. No TLS send.
+    private static int[] restartObjectFrame(RoomStoryWire.Ticket ticket,int seq,int tick,
+        int keyHi,int keyLo,int kind,int state)throws Exception{
+        final long key=((long)keyHi<<32)|(keyLo&0xffffffffL);
+        final RoomObjectEventWire.Event source=new RoomObjectEventWire.Event(
+            ticket,seq,tick,key,kind,state);
+        final RoomObjectEventWire.Event parsed=RoomObjectEventWire.parse(
+            RoomWire.decode(RoomObjectEventWire.encode(source)));
+        check(parsed.matches(ticket)&&parsed.part==null&&parsed.sequence==seq&&
+            parsed.tick==tick&&parsed.objectKey==key&&parsed.kind==kind&&parsed.state==state,
+            "Exact ordinary restart object wire event");
+        final int[] frame=RoomObjectEventWire.nativeFrame(parsed);
+        final int[] expected={ticket.sceneEpoch,43,0,(int)ticket.token,seq,tick,
+            keyHi,keyLo,kind,state};
+        check(java.util.Arrays.equals(frame,expected),"Independent restart object JNI oracle");
+        return frame;
+    }
+
     private static void inspectObjectValues(int count,int self,RoomStoryWire.Ticket ticket,
         int tick,int[] offered,long at,int[] metrics){
         final int[] result=pollSparseObjectValues(count,self,ticket.stage,tick,offered,at);
@@ -419,7 +440,7 @@ public final class CommittedHostInputWireFixture {
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
         int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics,
-        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics)throws Exception{
+        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics,int[] restartObjectMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -747,6 +768,16 @@ public final class CommittedHostInputWireFixture {
             (int)(abort.token>>>32),(int)abort.token,(int)abort.rosterRevision,abort.mission,abort.stage,
             abort.sceneEpoch,abort.participants};
         ++abortMetrics[0];
+        // One ordinary valid event is deliberately left pending in each
+        // existing native inbox before ABORT. No actual object is applied.
+        final int[] oldObject=restartObjectFrame(prepared,4,4,29,
+            Integer.MIN_VALUE+256+count,RoomObjectEventWire.ACTIVATED,2);
+        for(int self=2;self<=count;self++){
+            final long at=900000L+10000L*count+1000L*self+185;
+            check(java.util.Arrays.equals(pollRestartObjects(count,self,0,oldObject,at),
+                new int[]{1,0,0,1}),"Retained old mission event before ABORT");
+            ++restartObjectMetrics[0];
+        }
         for(int self=2;self<=count;self++){
             final RoomObjectiveChunks.Assembler reader=readers[self];
             check(reader.latest(prepared)!=null,"Complete objective remains selected before ABORT");
@@ -789,6 +820,13 @@ public final class CommittedHostInputWireFixture {
             restartReaders[self]=new RoomObjectiveChunks.Assembler(restart,restartIds,()->restartClock[0]);
             check(restartReaders[self].latest(restart)==null,"New mission has no selected objectives");
         }
+        final int[][] restartObjectFrames=new int[4][];
+        restartObjectFrames[1]=restartObjectFrame(restart,1,1,30+count,
+            Integer.MIN_VALUE+101,RoomObjectEventWire.ACTIVATED,2);
+        restartObjectFrames[2]=restartObjectFrame(restart,2,3,30+count,
+            Integer.MIN_VALUE+102,RoomObjectEventWire.DESTROYED,1);
+        restartObjectFrames[3]=restartObjectFrame(restart,3,5,30+count,
+            Integer.MIN_VALUE+103,RoomObjectEventWire.OBJECTIVE,3);
         RoomObjectiveChunks.EncodedSnapshot restartParts=null;
         int[] restartNpcs=null;
         for(int poll=1;poll<=5;poll++){
@@ -943,6 +981,26 @@ public final class CommittedHostInputWireFixture {
                     }
                 }
                 check(index==received.length,"Complete restart battle readback");
+                final int eventSeq=poll==1?1:poll==3?2:poll==5?3:0;
+                final int[] objectView=pollRestartObjects(count,self,poll,
+                    restartObjectFrames[eventSeq],at);
+                final int pendingObjects=poll<=2?1:poll<=4?2:0;
+                final int rows=poll==5?3:0;
+                final int[] objectHeader={pendingObjects,rows,poll==1?1:0,poll==5?1:0};
+                check(objectView!=null&&objectView.length==4+10*rows,
+                    "Exact new mission event queue size");
+                int objectAt=0;
+                for(int word:objectHeader)check(objectView[objectAt++]==word,
+                    "Old pending retirement and current canonical event hold");
+                if(eventSeq!=0)++restartObjectMetrics[2];
+                if(poll==1)++restartObjectMetrics[1];
+                if(poll<5)++restartObjectMetrics[3];
+                if(rows!=0)for(int seq=1;seq<=3;seq++){
+                    for(int word:restartObjectFrames[seq])
+                        check(objectView[objectAt++]==word,"Ordered current mission event, no retired row");
+                    ++restartObjectMetrics[4];
+                }
+                check(objectAt==objectView.length,"Complete new mission object rows");
                 final RoomObjectiveChunks.Assembler restartReader=restartReaders[self];
                 if(poll==4){
                     check(restartParts!=null&&restartReader.accept(restart,restartParts.body(0))==RoomObjectiveChunks.Result.PENDING&&
@@ -973,6 +1031,9 @@ public final class CommittedHostInputWireFixture {
                     }
                     check(progressAt==completeView.length,"Complete new objective rows");
                     ++restartObjectiveMetrics[4];++restartObjectiveMetrics[6];
+                    check(java.util.Arrays.equals(pollRestartObjects(count,self,6,null,at+6),
+                        new int[]{0,0,0,1}),"Same coherent pair cannot repeat drained events");
+                    ++restartObjectMetrics[5];
                 }
             }
         }
@@ -985,7 +1046,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7],restartObjectMetrics=new int[6];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1487,8 +1548,14 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics,restartObjectMetrics);
         }
+        check(java.util.Arrays.equals(restartObjectMetrics,new int[]{6,6,18,24,18,6}),
+            "Complete restart object inbox lifetime and ordered new events");
+        System.out.println("ORIGINAL_COMMITTED_RESTART_OBJECT_EVENTS_JVM_JNI_PASS oldPending="+
+            restartObjectMetrics[0]+" retired="+restartObjectMetrics[1]+" transfers="+restartObjectMetrics[2]+
+            " held="+restartObjectMetrics[3]+" rows="+restartObjectMetrics[4]+" empty="+
+            restartObjectMetrics[5]+" same native inbox; fixture only");
         check(java.util.Arrays.equals(restartObjectiveMetrics,new int[]{3,81,6,6,6,162,6}),
             "Complete restart objective publication and unified presentation");
         System.out.println("ORIGINAL_COMMITTED_RESTART_OBJECTIVES_JVM_JNI_PASS captures="+
