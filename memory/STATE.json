@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedGuestPuppetValues": {
+    "date": "2026-12-08",
+    "base": "1f3ec5439e4d02d5ef75f7aebdb1a6c46331295a",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47949135387,
+      "storyJob": 147082277959,
+      "udp": 47949135373,
+      "marker": "ORIGINAL_COMMITTED_TEAM_ROUND_TRIP_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "ReadCommittedGuestPuppetValues composes current staged COMMIT, exact canonical guest human/NPC source and already accepted pinned appearance/pose gate; match current human tick and all remote pose values, exclude self. Both original age checks including shortened inbox budget apply; no inferred receipt, interpolation, source acceptance, renderer or actor writes. Caller independently verifies full authenticated lifetime and local engine scene/pool/generations. No changes to existing guards or room_network/lobby/workflows.",
+    "test": "ORIGINAL_COMMITTED_GUEST_PUPPET_VALUES_PASS expected: 2–4 participants, each guest view, two stages, NPC-only update, exact 25ms shortened source budget then unavailable, newer world hidden until accepted pose, isolated other-human movement. Not run locally; CI pending.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new CI and literal marker. Continue ordinary independent valid-input work; no private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedTeamRoundTrip": {
     "date": "2026-12-08",
     "base": "6753c7539cc48a60c5894e7b04c061fb65387e92",

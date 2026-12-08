@@ -1,3 +1,15 @@
+## Chat Work69 — مطابقة قيم أجسام الزملاء مع مصدر الضيف الحالي، 2026-12-08
+
+على `1f3ec5439e4d02d5ef75f7aebdb1a6c46331295a` CI 2/2: story47949135387/job147082277959 وUDP47949135373. السجل أكد ORIGINAL_COMMITTED_TEAM_ROUND_TRIP_PASS؛ لا إعادة يدوية.
+
+خطوة مستقلة: ReadCommittedGuestPuppetValues في coop/story/guest_committed_puppet_values.hpp يجمع COMMIT الممهّد ومصدر البشر/NPC الحالي مع ReadPinnedPose الموجود. تطابق tick وكل قيم الزملاء دون الذات؛ يحافظ على صلاحية المصدر الأقصر وعمر gate المستقل. لا استنتاج receipt أو تنعيم أو قبول مصدر أو محرك. اختيار gate وتوثيق دورة الحياة الكاملة والمشهد وpool/generations مستقل. لا تغيير الحراس أو room_network أو lobby أو workflow.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_GUEST_PUPPET_VALUES_PASS: 2–4 مشاركين وكل منظور ضيف ومرحلتان، تحديث NPC وحده، حد 25ms للمصدر الأقصر، إخفاء عند تقدم العالم قبل قبول الجسم، عودة مستقلة وحركة زميل واحد. لم يُشغّل محلياً، CI ينتظر.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم خطوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — اختبار دورة قيم الفريق المتكاملة المعزولة، 2026-12-08
 
 على `6753c7539cc48a60c5894e7b04c061fb65387e92` CI 2/2: story47947524259/job147076760228 وUDP47947524238. السجل أكد ORIGINAL_COMMITTED_GUEST_PAD_ROUNDS_PASS؛ لا إعادة يدوية.
