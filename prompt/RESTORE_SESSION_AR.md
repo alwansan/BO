@@ -1,3 +1,13 @@
+## Chat Work — وصول لقطتين في مللي ثانية واحدة، 2026-12-08
+
+على `c1a13c3b4f940e4f7c10fb3e2e63a4f4f8a6796d`: Story48132336962/job147711546100 وUDP48132336832 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_TURN_IN_PLACE_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 sampled=42 absolute=42 positive=9 negative=5 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة تكامل مستقلة: tick22/23 مختلفان صحيحان عبر Java codec وJNI بنفس receipt محلي؛ أحدث endpoint فقط حتى عند طلب وقت أقدم، وتكرار poll لا يجدد الوقت. لا نافذة صفرية؛ tick24 يعيد الاستيفاء من tick23 فقط مع أعلامه إلى النهاية. ثبات الهوية والأهداف seq4 وNPC tick18 ضمن الميزانية الحالية وFIFO والأجزاء. اختبار اصطناعي فقط، لا تعديل إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SAME_RECEIPT_JVM_JNI_PASS primed=6 sameReceipt=6 held=6 midpoint=6 endpoint=6 sampled=70 absolute=70 objectiveRows=810 npcRows=90 stable=30. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — دوران في المكان عبر حد الاتجاه مع أعلام حالة مستقلة، 2026-12-08
 
 على `9181298f7480e71c70d7ad18b2bc454bf1d764e5`: Story48130266922/job147704243486 وUDP48130267022 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_PREVIOUS_POSE_EXPIRY_JVM_JNI_PASS before=6 boundary=6 expired=6 sampled=42 absolute=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

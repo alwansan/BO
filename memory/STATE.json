@@ -1,4 +1,24 @@
 {
+  "workChatRestartSameReceiptJvmJni": {
+    "date": "2026-12-08",
+    "base": "c1a13c3b4f940e4f7c10fb3e2e63a4f4f8a6796d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48132336962,
+      "storyJob": 147711546100,
+      "udp": 48132336832,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_TURN_IN_PLACE_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 sampled=42 absolute=42 positive=9 negative=5 objectiveRows=486 npcRows=54 stable=18",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only valid independent human ticks22/23 have equal receiver receipt millisecond, each ingested through Java codec and same owner-thread gate. Verify newest exact endpoint despite request before receipt, repeated poll with no renewal and absence of zero-duration raw window. Later tick24 restores interpolation from tick23 only and preserves flags through midpoint. Exact current bodies, completed objectives, NPC source, local callbacks, identities, object and part state unchanged; NPC remains within original budget. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SAME_RECEIPT_JVM_JNI_PASS primed=6 sameReceipt=6 held=6 midpoint=6 endpoint=6 sampled=70 absolute=70 objectiveRows=810 npcRows=90 stable=30 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached pose and local callbacks only; no actual engine, live TLS, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartTurnInPlaceJvmJni": {
     "date": "2026-12-08",
     "base": "9181298f7480e71c70d7ad18b2bc454bf1d764e5",

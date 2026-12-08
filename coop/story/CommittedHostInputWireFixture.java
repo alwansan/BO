@@ -85,6 +85,7 @@ public final class CommittedHostInputWireFixture {
     private static native int[] pollRestartNpcGap(int count,int self,int phase,int[] human,int[] npc,byte[] objectives,long at);
     private static native int[] pollRestartPreviousPoseExpiry(int count,int self,int phase,int[] human,byte[] objectives,long at);
     private static native int[] pollRestartTurnInPlace(int count,int self,int phase,int[] human,byte[] objectives,long at);
+    private static native int[] pollRestartSameReceipt(int count,int self,int phase,int[] human,byte[] objectives,long at);
     private static int[] storyWords(RoomStoryWire.Ticket ticket){
         final ByteBuffer session=ByteBuffer.wrap(ticket.session());
         return new int[]{session.getInt(),session.getInt(),session.getInt(),session.getInt(),
@@ -1815,6 +1816,76 @@ public final class CommittedHostInputWireFixture {
         }
     }
 
+
+    // Distinct valid ticks can have the same local receipt millisecond.
+    // Render the newest endpoint without a zero-duration interval, then
+    // resume interpolation only from that exact latest endpoint.
+    private static void restartSameReceipt(int count,RoomStoryWire.Ticket ticket,
+        List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] readers,byte[][] ids,int[] metrics)throws Exception{
+        final int[] times={422,422,423,424,425};
+        final int[] ticks={22,23,23,24,24};
+        final int[] from={21,23,23,23,23};
+        final int[] fromAt={418,420,420,420,420};
+        final int[] toAt={420,420,420,422,422};
+        final int[] chosen={420,420,420,421,422};
+        final int[] steps={0,2,2,3,4};
+        for(int phase=1;phase<=5;phase++){
+            final int tick=ticks[phase-1],step=steps[phase-1];
+            final int absolute=phase==1?0:phase<=3?2:4;
+            RoomWorldSnapshotWire.Snapshot human=null;
+            if(phase==1||phase==2||phase==4){
+                final List<RoomWorldSnapshotWire.Avatar> rows=new ArrayList<>();
+                for(int id=1;id<=count;id++)rows.add(new RoomWorldSnapshotWire.Avatar(id,
+                    2100+(30+10*absolute)*id,-2200-(40+10*absolute)*id,700+(5+2*absolute)*id,
+                    (500+10*absolute)*id,(id+absolute)%4));
+                human=RoomWorldSnapshotWire.parse(RoomWire.decode(
+                    RoomWorldSnapshotWire.encode(RoomWorldSnapshotWire.create(ticket,tick,rows))));
+                check(human.matches(ticket)&&human.tick==tick,"Valid distinct human tick");
+            }
+            for(int self=2;self<=count;self++){
+                final RoomObjectiveChunks.Snapshot selected=readers[self].latest(ticket);
+                check(selected!=null&&selected.sequence==4,"Same complete objective selection");
+                int[] frame=null;
+                if(human!=null){
+                    final RoomWire.State roster=RoomWire.parseState(RoomWire.decode(RoomWire.state(
+                        RoomWire.ROSTER,ticket.session(),new byte[16],players.get(self-1).id,
+                        ticket.rosterRevision,"Sparse",players)));
+                    frame=RoomGuestHostWorldSource.pack(ticket,human,roster);
+                }
+                final long base=900000L+10000L*count+1000L*self+410;
+                final int[] view=pollRestartSameReceipt(count,self,phase,frame,objectiveEnvelope(selected),base+times[phase-1]);
+                final int[] header={tick,18,ticket.participants&~(1<<(self-1)),27,90,73,7,
+                    from[phase-1],tick,tick,(int)(base+fromAt[phase-1]),(int)(base+toAt[phase-1]),
+                    (int)(base+chosen[phase-1]),count-1};
+                check(view!=null&&view.length==14+12*(count-1)+27*10+3*6,"Complete same-receipt motion readback");
+                int q=0;
+                for(int word:header)check(view[q++]==word,"Exact source interval without timestamp renewal");
+                for(int id=1;id<=count;id++)if(id!=self){
+                    final int[] sampled={id,2100+(30+10*step)*id,-2200-(40+10*step)*id,
+                        700+(5+2*step)*id,(500+10*step)*id,(id+(phase==4?2:step))%4};
+                    final int[] current={id,2100+(30+10*absolute)*id,-2200-(40+10*absolute)*id,
+                        700+(5+2*absolute)*id,(500+10*absolute)*id,(id+absolute)%4};
+                    for(int word:sampled)check(view[q++]==word,"Newest endpoint or recovered interpolation");
+                    for(int word:current)check(view[q++]==word,"Current absolute state");
+                    ++metrics[5];++metrics[6];
+                }
+                for(int i=0;i<ids.length;i++){
+                    for(byte value:ids[i])check(view[q++]==(value&255),"Stable objective identity");
+                    check(view[q++]==2000+2*i+(i%3==0?7:i%3==1?11:13)&&
+                        view[q++]==Math.min(3,(i+1)%4+1),"Stable objective value");
+                    ++metrics[7];
+                }
+                for(int slot:new int[]{0,17,31}){
+                    final int[] row={slot,2020+slot,-2100-slot,2200+slot,slot==31?0:1680-slot,slot==31?1:0};
+                    for(int word:row)check(view[q++]==word,"Stable sparse NPC value");
+                    ++metrics[8];
+                }
+                check(q==view.length&&readers[self].latest(ticket)==selected,"No objective replacement");
+                ++metrics[phase-1];++metrics[9];
+            }
+        }
+    }
+
     private static void inspectObjectValues(int count,int self,RoomStoryWire.Ticket ticket,
         int tick,int[] offered,long at,int[] metrics){
         final int[] result=pollSparseObjectValues(count,self,ticket.stage,tick,offered,at);
@@ -1901,7 +1972,7 @@ public final class CommittedHostInputWireFixture {
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
         int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics,
-        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics,int[] restartObjectMetrics,int[] restartPartMetrics,int[] restartSecondPartMetrics,int[] restartUpdateMetrics,int[] restartRecoveryMetrics,int[] restartResumedMetrics,int[] restartGapAppearanceMetrics,int[] restartGapProgressMetrics,int[] restartNpcOnlyMetrics,int[] restartNpcApplyMetrics,int[] restartNpcRecoveryMetrics,int[] restartCanonicalObjectMetrics,int[] restartMixedObjectMetrics,int[] restartNpcRebindMetrics,int[] restartObjectGapMetrics,int[] restartObjectSourceAdvanceMetrics,int[] restartFullNpcPoolMetrics,int[] restartObjectRingMetrics,int[] restartEmptyNpcObjectsMetrics,int[] restartLateProgressMetrics,int[] restartLateMotionMetrics,int[] restartNpcGapMetrics,int[] restartPreviousPoseExpiryMetrics,int[] restartTurnInPlaceMetrics)throws Exception{
+        int[] primaryMotionMetrics,int[] abortMetrics,int[] handshakeMetrics,int[] restartMetrics,int[] restartWorldMetrics,int[] restartBattleMetrics,int[] restartObjectiveMetrics,int[] restartObjectMetrics,int[] restartPartMetrics,int[] restartSecondPartMetrics,int[] restartUpdateMetrics,int[] restartRecoveryMetrics,int[] restartResumedMetrics,int[] restartGapAppearanceMetrics,int[] restartGapProgressMetrics,int[] restartNpcOnlyMetrics,int[] restartNpcApplyMetrics,int[] restartNpcRecoveryMetrics,int[] restartCanonicalObjectMetrics,int[] restartMixedObjectMetrics,int[] restartNpcRebindMetrics,int[] restartObjectGapMetrics,int[] restartObjectSourceAdvanceMetrics,int[] restartFullNpcPoolMetrics,int[] restartObjectRingMetrics,int[] restartEmptyNpcObjectsMetrics,int[] restartLateProgressMetrics,int[] restartLateMotionMetrics,int[] restartNpcGapMetrics,int[] restartPreviousPoseExpiryMetrics,int[] restartTurnInPlaceMetrics,int[] restartSameReceiptMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -2534,6 +2605,7 @@ public final class CommittedHostInputWireFixture {
         restartNpcGap(count,restart,players,restartReaders,restartIds,restartNpcGapMetrics);
         restartPreviousPoseExpiry(count,restart,players,restartReaders,restartIds,restartPreviousPoseExpiryMetrics);
         restartTurnInPlace(count,restart,players,restartReaders,restartIds,restartTurnInPlaceMetrics);
+        restartSameReceipt(count,restart,players,restartReaders,restartIds,restartSameReceiptMetrics);
     }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
@@ -2543,7 +2615,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7],restartObjectMetrics=new int[6],restartPartMetrics=new int[9],restartSecondPartMetrics=new int[8],restartUpdateMetrics=new int[10],restartRecoveryMetrics=new int[8],restartResumedMetrics=new int[11],restartGapAppearanceMetrics=new int[9],restartGapProgressMetrics=new int[9],restartNpcOnlyMetrics=new int[11],restartNpcApplyMetrics=new int[8],restartNpcRecoveryMetrics=new int[7],restartCanonicalObjectMetrics=new int[8],restartMixedObjectMetrics=new int[8],restartNpcRebindMetrics=new int[7],restartObjectGapMetrics=new int[7],restartObjectSourceAdvanceMetrics=new int[7],restartFullNpcPoolMetrics=new int[8],restartObjectRingMetrics=new int[7],restartEmptyNpcObjectsMetrics=new int[8],restartLateProgressMetrics=new int[9],restartLateMotionMetrics=new int[7],restartNpcGapMetrics=new int[8],restartPreviousPoseExpiryMetrics=new int[8],restartTurnInPlaceMetrics=new int[10];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6],successorHandshakeMetrics=new int[6],restartMetrics=new int[6],restartWorldMetrics=new int[7],restartBattleMetrics=new int[8],restartObjectiveMetrics=new int[7],restartObjectMetrics=new int[6],restartPartMetrics=new int[9],restartSecondPartMetrics=new int[8],restartUpdateMetrics=new int[10],restartRecoveryMetrics=new int[8],restartResumedMetrics=new int[11],restartGapAppearanceMetrics=new int[9],restartGapProgressMetrics=new int[9],restartNpcOnlyMetrics=new int[11],restartNpcApplyMetrics=new int[8],restartNpcRecoveryMetrics=new int[7],restartCanonicalObjectMetrics=new int[8],restartMixedObjectMetrics=new int[8],restartNpcRebindMetrics=new int[7],restartObjectGapMetrics=new int[7],restartObjectSourceAdvanceMetrics=new int[7],restartFullNpcPoolMetrics=new int[8],restartObjectRingMetrics=new int[7],restartEmptyNpcObjectsMetrics=new int[8],restartLateProgressMetrics=new int[9],restartLateMotionMetrics=new int[7],restartNpcGapMetrics=new int[8],restartPreviousPoseExpiryMetrics=new int[8],restartTurnInPlaceMetrics=new int[10],restartSameReceiptMetrics=new int[10];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -3045,8 +3117,16 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics,restartObjectMetrics,restartPartMetrics,restartSecondPartMetrics,restartUpdateMetrics,restartRecoveryMetrics,restartResumedMetrics,restartGapAppearanceMetrics,restartGapProgressMetrics,restartNpcOnlyMetrics,restartNpcApplyMetrics,restartNpcRecoveryMetrics,restartCanonicalObjectMetrics,restartMixedObjectMetrics,restartNpcRebindMetrics,restartObjectGapMetrics,restartObjectSourceAdvanceMetrics,restartFullNpcPoolMetrics,restartObjectRingMetrics,restartEmptyNpcObjectsMetrics,restartLateProgressMetrics,restartLateMotionMetrics,restartNpcGapMetrics,restartPreviousPoseExpiryMetrics,restartTurnInPlaceMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics,successorHandshakeMetrics,restartMetrics,restartWorldMetrics,restartBattleMetrics,restartObjectiveMetrics,restartObjectMetrics,restartPartMetrics,restartSecondPartMetrics,restartUpdateMetrics,restartRecoveryMetrics,restartResumedMetrics,restartGapAppearanceMetrics,restartGapProgressMetrics,restartNpcOnlyMetrics,restartNpcApplyMetrics,restartNpcRecoveryMetrics,restartCanonicalObjectMetrics,restartMixedObjectMetrics,restartNpcRebindMetrics,restartObjectGapMetrics,restartObjectSourceAdvanceMetrics,restartFullNpcPoolMetrics,restartObjectRingMetrics,restartEmptyNpcObjectsMetrics,restartLateProgressMetrics,restartLateMotionMetrics,restartNpcGapMetrics,restartPreviousPoseExpiryMetrics,restartTurnInPlaceMetrics,restartSameReceiptMetrics);
         }
+        check(java.util.Arrays.equals(restartSameReceiptMetrics,new int[]{6,6,6,6,6,70,70,810,90,30}),
+            "Distinct same-receipt tick renders exact newest body then resumes from latest valid endpoint");
+        System.out.println("ORIGINAL_COMMITTED_RESTART_SAME_RECEIPT_JVM_JNI_PASS primed="+
+            restartSameReceiptMetrics[0]+" sameReceipt="+restartSameReceiptMetrics[1]+
+            " held="+restartSameReceiptMetrics[2]+" midpoint="+restartSameReceiptMetrics[3]+
+            " endpoint="+restartSameReceiptMetrics[4]+" sampled="+restartSameReceiptMetrics[5]+
+            " absolute="+restartSameReceiptMetrics[6]+" objectiveRows="+restartSameReceiptMetrics[7]+
+            " npcRows="+restartSameReceiptMetrics[8]+" stable="+restartSameReceiptMetrics[9]+" fixture only");
         check(java.util.Arrays.equals(restartTurnInPlaceMetrics,new int[]{6,6,6,42,42,9,5,486,54,18}),
             "Signed stationary turns through actual codec and current source without changing discrete flags early");
         System.out.println("ORIGINAL_COMMITTED_RESTART_TURN_IN_PLACE_JVM_JNI_PASS primed="+
