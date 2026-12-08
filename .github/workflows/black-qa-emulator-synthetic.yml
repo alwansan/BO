@@ -196,3 +196,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch206_archive.mjs
       - name: Verify Batch 207 first source parse failure archive only
         run: node qa/black-android-emulator/verify_batch207_first_archive.mjs
+      - name: Verify Batch 207a square matrix determinant archive only
+        run: node qa/black-android-emulator/verify_batch207a_archive.mjs
