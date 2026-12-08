@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.blacklab.x86uniformnamecapacity">
+    <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35"/>
+    <uses-feature android:glEsVersion="0x00030000" android:required="true"/>
+    <application android:label="BLACK Lab Native x86_64 ES3 Uniform Name Capacity" android:allowBackup="false" android:extractNativeLibs="true"/>
+    <instrumentation android:name=".ArmTextureLayersProbe" android:targetPackage="org.blacklab.x86uniformnamecapacity" android:functionalTest="true"/>
+</manifest>
