@@ -1,0 +1,6 @@
+# Independent host Linux anonymous mremap
+Stock non-root x86_64 Linux, 4096-byte page admission. One owned anonymous private read/write mapping initially 8192 bytes. Three mremap calls with MREMAP_MAYMOVE: grow to 16384, shrink to 4096, regrow to 12288. No fixed address, no requirement for relocation, no access outside current extent, no permission change.
+
+Six complete snapshots and 69632 repeated byte comparisons, with two deterministic writes (97 bytes crossing the original 8192-byte boundary and 53 bytes in newly regrown space). Independently generated expected images, zero counts [0,8192,8126,0,8192,8139], exact retained prefix and zero extension, discarded nonzero content not restored after shrink/regrow, fresh writable region, matching digests, one final munmap. Twelve reference assertions including negative trace controls.
+
+One bounded CI attempt with Python ctypes and stock libc. Unsupported API/page size or wrong contents are failed observations; no fallback or retry. Does not measure physical page reclamation, movement, stale pointer access, file-backed remapping, concurrency or performance. No network, install, SDK, emulator/KVM, private paths/assets/keys, co-op, Batch121/212, Android/native ARM64/game/phone acceptance.

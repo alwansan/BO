@@ -1,0 +1,354 @@
+{
+  "run": 48163576761,
+  "job": 147822284760,
+  "sourceRevision": "c5a3ebcb7db5dd6594e3b3585a8fcd7e66c4a2b9",
+  "workflowConclusion": "success",
+  "regressionRun": 48163576576,
+  "regressionJob": 147822284150,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48161686064,
+    "archiveOnly": true,
+    "negativeControlsRejected": 142,
+    "comparedBytes": 99208,
+    "patchBytes": 73,
+    "hostPunchHoleVerified": true,
+    "androidPunchHoleExecuted": false
+  },
+  "selfTest": {
+    "expectedClosedDescriptors": 11,
+    "expectedComparedBytes": 1808,
+    "expectedExchangeCalls": 2,
+    "expectedImageSha256": [
+      [
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272"
+      ],
+      [
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e"
+      ],
+      [
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560"
+      ],
+      [
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272"
+      ]
+    ],
+    "expectedLinkRows": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "expectedOffsetRows": [
+      [
+        17,
+        29,
+        0,
+        0
+      ],
+      [
+        17,
+        29,
+        0,
+        0
+      ],
+      [
+        17,
+        29,
+        0,
+        0
+      ],
+      [
+        17,
+        29,
+        0,
+        0
+      ]
+    ],
+    "expectedOrders": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "expectedPatchBytes": 31,
+    "expectedSizeRows": [
+      [
+        137,
+        89,
+        137,
+        89
+      ],
+      [
+        137,
+        89,
+        89,
+        137
+      ],
+      [
+        137,
+        89,
+        89,
+        137
+      ],
+      [
+        137,
+        89,
+        137,
+        89
+      ]
+    ],
+    "fixtureAssertions": 12,
+    "hostRenameExchangeExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidRenameExchangeExecuted": false,
+    "bothNamesRemainPresentVerified": true,
+    "cleanupError": false,
+    "closedDescriptors": 11,
+    "comparedBytes": 1808,
+    "concurrentObserverAtomicityVerified": false,
+    "crashPersistenceTested": false,
+    "crossFilesystemTested": false,
+    "distinctOwnedObjectsVerified": true,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_rename_exchange",
+    "exchangeCalls": 2,
+    "expectedImageSha256": [
+      [
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272"
+      ],
+      [
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e"
+      ],
+      [
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560"
+      ],
+      [
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272"
+      ]
+    ],
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostRenameExchangeVerified": true,
+    "independentOffsetsPreservedVerified": true,
+    "nameExchangeVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedImageSha256": [
+      [
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272"
+      ],
+      [
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "cc5486856d7c64569b5d0b20c413e1e9e089a87876ea3e2b0a13a5e2bb1ebe6e"
+      ],
+      [
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560"
+      ],
+      [
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272",
+        "3b7a207076d174aa66589e17a88c7c1b17b234a9a176fed0ed209b77a8b7d560",
+        "5c5b0c67bae26845cea364744ac9847bb7394c41bedb29d133889e3c262a8272"
+      ]
+    ],
+    "observedLinkRows": [
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "observedOffsetRows": [
+      [
+        17,
+        29,
+        0,
+        0
+      ],
+      [
+        17,
+        29,
+        0,
+        0
+      ],
+      [
+        17,
+        29,
+        0,
+        0
+      ],
+      [
+        17,
+        29,
+        0,
+        0
+      ]
+    ],
+    "observedOrders": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "observedSizeRows": [
+      [
+        137,
+        89,
+        137,
+        89
+      ],
+      [
+        137,
+        89,
+        89,
+        137
+      ],
+      [
+        137,
+        89,
+        89,
+        137
+      ],
+      [
+        137,
+        89,
+        137,
+        89
+      ]
+    ],
+    "openObjectRewriteFollowsNewNameVerified": true,
+    "outcome": "host_rename_exchange_oracle_pass",
+    "packageInstallAttempted": false,
+    "patchBytes": 31,
+    "permissionsChanged": false,
+    "persistentIdentityVerified": true,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "run": "48163576761",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "secondExchangeRestoresNamesVerified": true,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "c5a3ebcb7db5dd6594e3b3585a8fcd7e66c4a2b9",
+    "stage": "complete",
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false
+  },
+  "artifact": {
+    "id": 16219631415,
+    "name": "black-host-rename-exchange-aggregate",
+    "sizeBytes": 1089,
+    "digest": "sha256:0522d59469d268204960e723842af2325d325fd50b59b2e6f22777f3c83401a4",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "628e49d33d50553f05cb84b83997ee9a73c1860f",
+    "workflow": "fcb7551a7606a185335e13462f59a0343f0a1277"
+  }
+}
