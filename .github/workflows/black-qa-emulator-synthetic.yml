@@ -106,3 +106,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch163_archive.mjs
       - name: Verify Batch 164 masked stencil clear archive only
         run: node qa/black-android-emulator/verify_batch164_archive.mjs
+      - name: Verify Batch 165 stencil comparison mask archive only
+        run: node qa/black-android-emulator/verify_batch165_archive.mjs
