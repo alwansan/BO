@@ -220,3 +220,7 @@ jobs:
         run: node qa/black-android-emulator/verify_host_gles_mod_modf_failure_archive.mjs
       - name: Verify host same-process descriptor transfer archive only
         run: node qa/black-android-emulator/verify_host_fd_transfer_archive.mjs
+      - name: Verify host cross-process descriptor lifetime archive only
+        run: node qa/black-android-emulator/verify_host_cross_process_fd_archive.mjs
+      - name: Verify prospective diagnostic retention and runtime gate parity offline
+        run: python3 qa/black-android-emulator/verify_prospective_runtime_retention.py
