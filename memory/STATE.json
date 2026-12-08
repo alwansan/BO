@@ -1,4 +1,28 @@
 {
+  "workChatNpcStageLifetimeJvmJni": {
+    "date": "2026-12-08",
+    "base": "33fd3f571dee3b10280ae17e4fe53a6cde38a0ab",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48018151137,
+      "storyJob": 147312209880,
+      "udp": 48018151202,
+      "marker": "ORIGINAL_COMMITTED_HOST_READBACK_OFFER_JVM_JNI_PASS publications=33 sourceRows=99 normalRecipients=66",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Replace successor-stage empty NPC fixture with two valid scoped captures through existing bounded synthetic host NPC reader, whole membership/value confirmation and source age, actual Java NPC codec and same guest JNI inbox. Compare independent new-stage slots 3 and 19, then retain only slot19 with changed scalar values; split battle visible before objectives complete and unified stage2 model shows exact final NPC mask and values. Preserve previous checks, no production/guard/workflow changes, live network/engine or combat outcome proof.",
+    "test": "ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures=6 records=9 transfers=12 displayRows=18 retiredSlots=6 updatedSlots=6 expected. No local run; automatic CI pending.",
+    "blocker": "Actual original actor ownership, engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatHostReadbackOfferJvmJni": {
     "date": "2026-12-08",
     "base": "2b76bc85ac0fcab087f4112704b7f1ac8ed66780",

@@ -38,7 +38,7 @@ public final class CommittedHostInputWireFixture {
     private static native int prepareSparseSuccessor(int count,int self,long localAt);
     private static native byte[] captureSparseSuccessorObjectives(int count);
     private static native int[] consumeSparseSuccessor(int count,int self,int tick,
-        int[] packed,byte[] objectiveFrame,long localAt);
+        int[] packed,int[] npcFrame,byte[] objectiveFrame,long localAt);
     private static byte[][] objectiveIds(){
         final byte[][] ids=new byte[27][8];
         for(int i=0;i<ids.length;i++)
@@ -63,10 +63,11 @@ public final class CommittedHostInputWireFixture {
     }
     // Independently sampled synthetic NPC values, never derived from
     // the human pad or treated as evidence of a combat outcome.
-    private static native int[] captureSparseHostNpcs(int count,int frame,int serial);
+    private static native int[] captureSparseHostNpcs(int count,int frame,int serial,int stage);
     private static int[] npcFixture(int count,RoomStoryWire.Ticket ticket,int tick)throws Exception{
-        final int[] captured=captureSparseHostNpcs(count,1+4*(tick-1),tick);
-        final int wanted=tick==1?25:tick==2?2:0;
+        final boolean successor=ticket.stage==2;
+        final int[] captured=captureSparseHostNpcs(count,1+(successor?3:4)*(tick-1),tick,ticket.stage);
+        final int wanted=successor?(tick==1?2:1):(tick==1?25:tick==2?2:0);
         check(captured!=null&&captured.length==14+6*wanted&&
             captured[11]==tick&&captured[12]==wanted&&captured[13]==7,
             "Native host NPC capture and retained synthetic source age");
@@ -78,17 +79,20 @@ public final class CommittedHostInputWireFixture {
         check(capturedTicket.same(ticket),"Independent native NPC capture ticket");
         final List<RoomNpcWorldWire.Npc> rows=new ArrayList<>();
         for(int i=0;i<wanted;i++){
-            final int at=14+6*i,slot=tick==1?i:i==0?0:24;
-            final int health=tick==1?10000-slot:slot==0?9500:0;
-            final int flags=tick==2&&slot==24?1:0;
-            final int[] expected={slot,100+slot,-200-slot,300+slot,health,flags};
+            final int at=14+6*i,slot=successor?(tick==1&&i==0?3:19):
+                (tick==1?i:i==0?0:24);
+            final int health=successor?(tick==1?8000-slot:0):
+                (tick==1?10000-slot:slot==0?9500:0);
+            final int flags=tick==2&&slot==(successor?19:24)?1:0;
+            final int[] expected={slot,(successor?400:100)+slot,
+                (successor?-500:-200)-slot,(successor?600:300)+slot,health,flags};
             for(int k=0;k<6;k++)check(captured[at+k]==expected[k],
                 "Independent host quantization and NPC inclusion oracle");
             rows.add(new RoomNpcWorldWire.Npc(captured[at],captured[at+1],captured[at+2],
                 captured[at+3],captured[at+4],captured[at+5]));
         }
         final List<RoomNpcWorldWire.Chunk> chunks=RoomNpcWorldWire.split(capturedTicket,tick,rows);
-        check(chunks.size()==(tick==1?2:1),"Actual NPC chunk split");
+        check(chunks.size()==(!successor&&tick==1?2:1),"Actual NPC chunk split");
         final RoomNpcWorldWire.Chunk first=RoomNpcWorldWire.parse(
             RoomWire.decode(RoomNpcWorldWire.encode(chunks.get(0))));
         final RoomNpcWorldWire.Chunk second=chunks.size()==2?RoomNpcWorldWire.parse(
@@ -241,7 +245,7 @@ public final class CommittedHostInputWireFixture {
     // The new scene/pose/descriptor values are independent synthetic inputs.
     private static void sparseSuccessor(int count,RoomStoryWire.Ticket previous,
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
-        int[] metrics)throws Exception{
+        int[] metrics,int[] npcMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -282,8 +286,15 @@ public final class CommittedHostInputWireFixture {
         final RoomObjectiveChunks.EncodedSnapshot parts=RoomObjectiveChunks.encode(capturedTicket,1,records);
         check(parts.partCount()==2,"New stage multipart publication");
         ++metrics[2];
+        int[] currentNpcs=null;
         for(int tick=1;tick<=4;tick++){
             clock[0]+=10000000L;
+            final boolean npcRefresh=tick==1||tick==4;
+            if(npcRefresh){
+                currentNpcs=npcFixture(count,prepared,tick==1?1:2);
+                ++npcMetrics[0];npcMetrics[1]+=currentNpcs[2];
+            }
+            check(currentNpcs!=null,"Current new-stage NPC publication");
             final List<RoomWorldSnapshotWire.Avatar> avatars=new ArrayList<>();
             for(int id=1;id<=count;id++)
                 avatars.add(new RoomWorldSnapshotWire.Avatar(id,4000+100*id+tick,
@@ -311,11 +322,14 @@ public final class CommittedHostInputWireFixture {
                         "New stage can restart serial with new scope");
                 final long at=900000L+10000L*count+1000L*self+140+10*tick;
                 final int[] view=consumeSparseSuccessor(count,self,tick,packed,
-                    complete==null?null:objectiveEnvelope(complete),at);
+                    npcRefresh?currentNpcs:null,complete==null?null:objectiveEnvelope(complete),at);
+                if(npcRefresh)++npcMetrics[2];
                 final int visible=tick>=3?count-1:0;
+                final int visibleNpcs=tick>=3?currentNpcs[2]:0;
                 final int[] header={prepared.sceneEpoch,tick,self,visible,tick>=3?1:0,
-                    tick==4?1:0,tick==4?1:0,tick==4?27:0};
-                check(view!=null&&view.length==8+6*visible+(tick==4?270:0),
+                    tick==4?1:0,tick==4?1:0,tick==4?27:0,
+                    tick>=3?currentNpcs[1]:0,visibleNpcs};
+                check(view!=null&&view.length==10+6*visible+6*visibleNpcs+(tick==4?270:0),
                     "Exact successor view size");
                 int pos=0;
                 for(int value:header)check(view[pos++]==value,"New independent display availability");
@@ -325,8 +339,16 @@ public final class CommittedHostInputWireFixture {
                     for(int value:row)check(view[pos++]==value,"New scoped body row");
                     ++metrics[3];
                 }
+                if(visibleNpcs!=0){
+                    for(int i=3;i<currentNpcs.length;i++)
+                        check(view[pos++]==currentNpcs[i],"Exact new-stage NPC display row");
+                    npcMetrics[3]+=visibleNpcs;
+                }
                 if(tick==3)++metrics[4];
                 if(tick==4){
+                    check(visibleNpcs==1&&currentNpcs[3]==19&&currentNpcs[7]==0&&
+                        currentNpcs[8]==1,"Retired slot and changed independent NPC value");
+                    ++npcMetrics[4];++npcMetrics[5];
                     for(int i=0;i<ids.length;i++){
                         for(byte value:ids[i])check(view[pos++]==(value&255),"New objective ID");
                         check(view[pos++]==1000+i&&view[pos++]==(i+2)%4,"New objective value");
@@ -346,7 +368,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -820,8 +842,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics);
         }
+        check(java.util.Arrays.equals(successorNpcMetrics,new int[]{6,9,12,18,6,6}),
+            "Complete new stage NPC source lifetime");
+        System.out.println("ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures="+
+            successorNpcMetrics[0]+" records="+successorNpcMetrics[1]+" transfers="+
+            successorNpcMetrics[2]+" displayRows="+successorNpcMetrics[3]+" retiredSlots="+
+            successorNpcMetrics[4]+" updatedSlots="+successorNpcMetrics[5]+
+            " new committed host source, Java codec and same guest battle state; fixture only");
         check(java.util.Arrays.equals(successorMetrics,new int[]{6,162,3,28,6,162,6}),
             "Complete objective stage lifetime integration");
         System.out.println("ORIGINAL_COMMITTED_OBJECTIVE_STAGE_LIFETIME_JVM_JNI_PASS transitions="+

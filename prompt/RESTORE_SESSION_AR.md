@@ -1,3 +1,15 @@
+## Chat Work — مصدر NPC غير فارغ في المرحلة التالية ضمن JVM/JNI، 2026-12-08
+
+على `33fd3f571dee3b10280ae17e4fe53a6cde38a0ab` CI 2/2: UDP48018151202 وstory48018151137/job147312209880. ثبت ORIGINAL_COMMITTED_HOST_READBACK_OFFER_JVM_JNI_PASS publications=33 sourceRows=99 normalRecipients=66. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: المرحلة الثانية في sparse كانت تدخل لقطة NPC فارغة محلية. نفس fixture قراءة NPC المحدود ومراجعة كامل العضوية والقيم والوقت يعمل الآن تحت COMMIT الجديد ونطاق المرحلة الجديدة؛ frame1/4 بترتيب serial1/2، جدول اصطناعي مستقل: slot3 و19 ثم slot19 بقيمة صحة صفر وعلامة 1. Java يستخدم الترميز/التحليل/التجميع الموجود، يقارن كل قيمة بمرجع مستقل ويرسل اللقطتين الفعليتين عبر JNI إلى نفس حالات الضيوف. العرض بعد التماسك tick3 يحتوي الصفين رغم انتظار الأهداف، tick4 يحتوي الصف المتغير فقط مع أهداف مكتملة؛ يتحقق native من غياب slot3 وصحة القناع في العرض الموحد. لا استنتاج قتل أو صحة فعلية من الأرقام؛ لا محرك أو نقل حي أو إثبات هوية NPC أصلية. لا تغيير الإنتاج أو الحراس أو workflow أو TLS أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures=6 records=9 transfers=12 displayRows=18 retiredSlots=6 updatedSlots=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — تسليم قراءة المضيف المعتمدة إلى طابور Java ضمن JVM/JNI، 2026-12-08
 
 على `2b76bc85ac0fcab087f4112704b7f1ac8ed66780` CI 2/2: UDP48016829746 وstory48016829736/job147307801871. ثبت ORIGINAL_COMMITTED_OBJECTIVE_STAGE_LIFETIME_JVM_JNI_PASS transitions=6 retiredRows=162 captures=3 newBodyRows=28 pendingViews=6 newObjectiveRows=162 restoredViews=6. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
