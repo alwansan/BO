@@ -1,0 +1,5 @@
+# Host Linux sendfile explicit and implicit offsets
+
+Independent stock non-root hosted x86_64 test. One anonymous owned 256-byte memfd, anonymous AF_UNIX SOCK_STREAM pair, nonblocking sender and bounded receiver. Starting file offset13, transfer offset31/count47 explicitly (position13 retained), then implicit29 bytes (position42). Explicit tail offset245/count32 transfers11 and explicit EOF offset256/count8 transfers0, both retain42. Seek240, implicit count32 transfers16 and implicit count8 transfers0, both finish at256. The two zero results require EAGAIN on the still-open empty stream; final SHUT_WR must produce actual stream EOF. Compare 103 stream bytes against independent slices and all256 unchanged source bytes; exact count/offset sequences and digests. Six sendfile calls with valid bounded positive counts, no retry or fallback, no concurrency or zero-copy/performance claim.
+
+No raw descriptors or payload retained, no external network, installs, SDK, emulator/KVM, permission changes, Batch121/212 replay, co-op, private paths/assets/keys, Android, native ARM64, game or phone acceptance. Stop on missing API or failed observation.

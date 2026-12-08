@@ -1,0 +1,101 @@
+{
+  "run": 48128544119,
+  "job": 147698113948,
+  "sourceRevision": "69a89cbc2ea78c63938324401e034e02aa3022f6",
+  "workflowConclusion": "success",
+  "regressionRun": 48128543982,
+  "regressionJob": 147698113601,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48126702121,
+    "archiveOnly": true,
+    "negativeControlsRejected": 101,
+    "comparedBytes": 151,
+    "liveWriterEagainChecks": 2,
+    "hostPipeWriterLifetimeVerified": true,
+    "androidPipeExecuted": false
+  },
+  "selfTest": {
+    "expectedExitStatus": 23,
+    "expectedNoChildAfterReap": true,
+    "expectedNonConsumingObservations": 2,
+    "expectedPollMasks": [
+      0,
+      1
+    ],
+    "expectedWaitidCode": 1,
+    "expectedWaitidSignal": 17,
+    "fixtureAssertions": 8,
+    "hostPidfdWaitidExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidProcessLifecycleExecuted": false,
+    "childExitStatus": 23,
+    "childReadyHandshakeVerified": true,
+    "cleanupError": false,
+    "distinctExecChildStarted": true,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_child_pidfd_waitid",
+    "externalNetworkUsed": false,
+    "failureCleanupUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostPidfdWaitidVerified": true,
+    "liveNoExitVerified": true,
+    "nativeArm64Verified": false,
+    "noChildAfterReapVerified": true,
+    "nonConsumingExitObservationsVerified": true,
+    "nonRoot": true,
+    "observedPollMasks": [
+      0,
+      1
+    ],
+    "observedWaitidTuples": [
+      [
+        23,
+        1,
+        17
+      ],
+      [
+        23,
+        1,
+        17
+      ]
+    ],
+    "outcome": "host_pidfd_waitid_oracle_pass",
+    "ownedChildReaped": true,
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "pidReuseStressTested": false,
+    "pidfdCloexecVerified": true,
+    "pidfdSignalDeliveryTested": false,
+    "pollRegistrationRetired": true,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawProcessIdentifiersRetained": false,
+    "run": "48128544119",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "69a89cbc2ea78c63938324401e034e02aa3022f6",
+    "stage": "complete",
+    "timingPerformanceVerified": false,
+    "unownedProcessAccessed": false
+  },
+  "artifact": {
+    "id": 16199161363,
+    "name": "black-host-pidfd-waitid-aggregate",
+    "sizeBytes": 783,
+    "digest": "sha256:68e6641e0210e22d02fc339bd58cfa7863abbc5378c40486d16b9e556b357d15",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "298bd4ef36f4106e667dcbd3357213cdd08d921f",
+    "workflow": "4c7476596d05f322acf63d5676111a74d8d25845"
+  }
+}
