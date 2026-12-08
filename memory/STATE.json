@@ -1,4 +1,28 @@
 {
+  "workChatIndependentObjectivePresentationJvmJni": {
+    "date": "2026-12-08",
+    "base": "b80decae61f852eb916e056aba622f08a6e0c448",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48013719764,
+      "storyJob": 147297573455,
+      "udp": 48013719772,
+      "marker": "ORIGINAL_COMMITTED_GUEST_DISPLAY_GAP_JVM_JNI_PASS heldRows=18 hiddenPolls=15 expiredHistory=3",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Add detached independent battle/progress/body presentation composition using existing verified current source readers and final exact frame pair checks. Existing all-or-nothing unified presentation remains unchanged. A separate Java objective assembler misses valid first snapshot, completes second, retains it while third pending, completes third, then withdraws local source. JNI receives actual independently selected complete bytes or null each poll; verifies scope/records and compares actual split outputs to normal current battle/body/progress. Missing progress is not an empty or completed objective layout. No live gameplay, production/guard/workflow changes.",
+    "test": "ORIGINAL_COMMITTED_INDEPENDENT_OBJECTIVE_PRESENTATION_JVM_JNI_PASS battleViews=54 objectiveViews=30 unavailable=24 revoked=6 expected. No local run; automatic CI pending.",
+    "blocker": "Actual original actor ownership, engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatGuestDisplayGapJvmJni": {
     "date": "2026-12-08",
     "base": "00e277a4101e0289dd766542c904e6f28f2c5322",

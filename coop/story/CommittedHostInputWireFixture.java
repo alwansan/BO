@@ -32,7 +32,8 @@ public final class CommittedHostInputWireFixture {
     // inputs, no transport authentication inferred from the fixture.
     private static native int[] pollSparseInputs(int count,int poll,int[] envelope,long queryStarted);
     private static native int[] consumeSparseGuestWorld(int count,int self,int tick,
-        int[] envelope,int[] npcFrame,byte[] objectiveFrame,long objectiveSerial,long queryStarted);
+        int[] envelope,int[] npcFrame,byte[] objectiveFrame,long objectiveSerial,
+        byte[] independentObjectiveFrame,long independentSerial,long queryStarted);
     private static native byte[] captureSparseHostObjectives(int count,int frame,int sequence);
     private static byte[][] objectiveIds(){
         final byte[][] ids=new byte[27][8];
@@ -239,6 +240,7 @@ public final class CommittedHostInputWireFixture {
         int gapDisplayRows=0,gapHidden=0,gapExpiredHistory=0;
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
+        int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -274,9 +276,14 @@ public final class CommittedHostInputWireFixture {
             final long[] objectiveClock={1000000L};
             final RoomObjectiveChunks.Assembler[] objectiveReaders=
                 new RoomObjectiveChunks.Assembler[5];
-            for(int self=2;self<=count;self++)
+            final RoomObjectiveChunks.Assembler[] delayedReaders=
+                new RoomObjectiveChunks.Assembler[5];
+            for(int self=2;self<=count;self++){
                 objectiveReaders[self]=new RoomObjectiveChunks.Assembler(ticket,
                     objectiveIds(),()->objectiveClock[0]);
+                delayedReaders[self]=new RoomObjectiveChunks.Assembler(ticket,
+                    objectiveIds(),()->objectiveClock[0]);
+            }
             RoomObjectiveChunks.EncodedSnapshot pendingObjective=null;
             for(int p=0;p<offsets.length;p++){
                 final int selected=incoming[p],n=Integer.bitCount(selected);
@@ -492,15 +499,36 @@ public final class CommittedHostInputWireFixture {
                         java.util.Arrays.equals(selectedObjective.records(),
                             objectiveRecords(objectiveSequence)),"Last complete objective selection");
                     if(tick==5||tick==9)++pendingViews;
+                    // Independent receiver did not receive the first valid
+                    // objective publication. It gets complete later snapshots
+                    // while canonical human and NPC delivery never stops.
+                    final RoomObjectiveChunks.Assembler delayed=delayedReaders[self];
+                    if(tick==5||tick==9)
+                        check(delayed.accept(ticket,pendingObjective.body(0))==
+                            RoomObjectiveChunks.Result.PENDING,"Delayed objective pending");
+                    if(tick==6||tick==10)
+                        check(delayed.accept(ticket,pendingObjective.body(1))==
+                            RoomObjectiveChunks.Result.COMPLETE,"Delayed objective complete");
+                    if(tick==11)delayed.abort(); // independent local source withdrawal
+                    final RoomObjectiveChunks.Snapshot independent=delayed.latest(ticket);
+                    final int independentExpected=tick<6||tick==11?0:tick<10?2:3;
+                    check((independent!=null)==(independentExpected!=0),
+                        "Current independently selected objective availability");
+                    if(independent!=null)
+                        check(independent.sequence==independentExpected&&independent.ticket.same(ticket)&&
+                            java.util.Arrays.equals(independent.records(),objectiveRecords(independentExpected)),
+                            "Exact complete independent objective selection");
                     final int[] received=consumeSparseGuestWorld(count,self,tick,guestEnvelope,
                         npcRefresh?currentNpcs:null,
                         objectiveComplete?objectiveEnvelope(selectedObjective):null,
-                        objectiveComplete?selectedObjective.sequence:0,guestAt);
+                        objectiveComplete?selectedObjective.sequence:0,
+                        independent==null?null:objectiveEnvelope(independent),
+                        independent==null?0:independent.sequence,guestAt);
                     if(npcRefresh)++npcTransfers;
                     if(objectiveComplete)++objectiveTransfers;
                     final boolean shown=tick>=3;
                     final int others=mask&~(1<<(self-1));
-                    check(received!=null&&received.length==24+6*(count-1)*(shown?3:1)+
+                    check(received!=null&&received.length==32+6*(count-1)*(shown?3:1)+
                         (shown?6*currentNpcs[2]+270:0)&&
                         received[0]==ticket.sceneEpoch&&received[1]==tick&&received[2]==self&&
                         received[3]==count-1,"Guest scoped value inbox");
@@ -570,6 +598,18 @@ public final class CommittedHostInputWireFixture {
                         if(tick==3||tick==11)endpointRows+=count-1;
                         else midRows+=count-1;
                     }else ++hiddenSamples;
+                    final boolean independentShown=shown&&independentExpected!=0;
+                    final int[] splitHeader={shown?1:0,shown?1:0,independentShown?1:0,
+                        shown?tick:0,shown?currentNpcs[1]:0,shown?count-1:0,
+                        shown?currentNpcs[2]:0,independentShown?27:0};
+                    for(int value:splitHeader)
+                        check(received[atRow++]==value,"Independent battle and objective presentation");
+                    if(shown){
+                        ++splitBattleViews;
+                        if(independentShown)++splitObjectiveViews;
+                        else ++splitMissingViews;
+                        if(tick==11)++splitRevokedViews;
+                    }
                     check(atRow==received.length,"Complete detached guest display");
                     // Separate P2 receive history consumes the actual
                     // selected queue frame; a control-priority turn leaves
@@ -721,6 +761,11 @@ public final class CommittedHostInputWireFixture {
             hostObjectiveCaptures+" records="+hostObjectiveRecords+
             " guestTransfers="+objectiveTransfers+" guestRows="+objectiveRows+
             " native committed capture, actual Java chunk assembly and native guest scene; fixture only");
+        check(splitBattleViews==54&&splitObjectiveViews==30&&splitMissingViews==24&&
+            splitRevokedViews==6,"Independent objective availability coverage");
+        System.out.println("ORIGINAL_COMMITTED_INDEPENDENT_OBJECTIVE_PRESENTATION_JVM_JNI_PASS battleViews="+
+            splitBattleViews+" objectiveViews="+splitObjectiveViews+" unavailable="+splitMissingViews+
+            " revoked="+splitRevokedViews+" actual independent assembly, current battle without invented progress; detached only");
         check(objectiveTransfers==18&&objectiveViews==54&&objectiveRows==1458&&pendingViews==12,
             "Complete sparse objective assembly and unified display coverage");
         System.out.println("ORIGINAL_COMMITTED_SPARSE_OBJECTIVE_SCENE_JVM_JNI_PASS transfers="+

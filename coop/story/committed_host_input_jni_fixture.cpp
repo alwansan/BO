@@ -7,6 +7,7 @@
 #include "guest_committed_pose_ingress.hpp"
 #include "guest_committed_puppet_values.hpp"
 #include "guest_committed_display_sampler.hpp"
+#include "guest_committed_independent_presentation.hpp"
 #include "committed_body_display_consumer.hpp"
 #include "committed_body_motion_display.hpp"
 #include "guest_team_battle_view.hpp"
@@ -361,7 +362,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostObjecti
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     JNIEnv* env,jclass,jint count,jint self,jint tick,jintArray envelope,
-    jintArray npcFrame,jbyteArray objectiveFrame,jlong objectiveSerial,jlong queryStarted){
+    jintArray npcFrame,jbyteArray objectiveFrame,jlong objectiveSerial,
+    jbyteArray independentObjectiveFrame,jlong independentSerial,jlong queryStarted){
     if(!env||!envelope||count<2||count>4||self<2||self>count||
        tick<1||tick>11||queryStarted<=0)return nullptr;
     const jsize n=env->GetArrayLength(envelope);
@@ -511,7 +513,67 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     const bool battleReady=bo_story::PrepareGuestTeamBattleView(expected,scene,
         stream.barrier,inbox,stream.npcs,[checkedAt]()noexcept{return checkedAt;},battle);
     assert(battleReady==coherent);
-    std::array<jint,520> result{};
+    // The independent Java reader misses the first objective publication,
+    // obtains a complete second one, retains it during the third pending
+    // publication and finally revokes its local descriptor source.
+    // No retained native objective is eligible merely because it exists.
+    const uint64_t independentExpected=tick<6||tick==11?0u:tick<10?2u:3u;
+    if(independentSerial!=jlong(independentExpected)||
+       bool(independentObjectiveFrame)!=(independentExpected!=0))return nullptr;
+    std::optional<OriginalObjectiveStorySnapshot> independentlySelected;
+    if(independentObjectiveFrame){
+        constexpr std::size_t header=36,recordBytes=27*16;
+        std::array<jbyte,header+recordBytes> bytes{};
+        if(env->GetArrayLength(independentObjectiveFrame)!=jsize(bytes.size())||
+           env->ExceptionCheck())return nullptr;
+        env->GetByteArrayRegion(independentObjectiveFrame,0,jsize(bytes.size()),bytes.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::size_t pos=0;
+        auto matches=[&](uint64_t value,unsigned width){
+            for(unsigned i=width;i>0;--i)
+                if(uint8_t(bytes[pos++])!=uint8_t(value>>(8u*(i-1))))return false;
+            return true;
+        };
+        for(auto value:objectiveScope.session)if(!matches(value,1))return nullptr;
+        if(!matches(uint64_t(objectiveScope.token),8)||
+           !matches(uint64_t(objectiveScope.rosterRevision),4)||
+           !matches(uint64_t(objectiveScope.mission),1)||
+           !matches(uint64_t(objectiveScope.stage),2)||
+           !matches(uint64_t(objectiveScope.sceneEpoch),4)||
+           !matches(uint64_t(objectiveScope.participants),1))return nullptr;
+        assert(pos==header);
+        independentlySelected.emplace();
+        independentlySelected->scope=objectiveScope;
+        independentlySelected->records.resize(recordBytes);
+        for(std::size_t i=0;i<recordBytes;++i)
+            independentlySelected->records[i]=uint8_t(bytes[header+i]);
+        // Both branches consume actual assembled bytes from independent
+        // receivers of the same valid publication, not invented records.
+        assert(independentExpected==stream.objectiveSerial&&
+            *independentlySelected==stream.objective);
+    }
+    bo_story::GuestCommittedIndependentPresentationState split{};
+    assert(bo_story::PrepareGuestCommittedIndependentPresentation(stream.mission,ticket,
+        independentlySelected?&*independentlySelected:nullptr,objectiveScope,objectiveIds,
+        expected,scene,stream.barrier,inbox,stream.npcs,stream.gate,stream.pool,
+        stream.generations,true,true,[checkedAt]()noexcept{return checkedAt;},split));
+    assert(bool(split.battle)==coherent&&bool(split.bodies)==coherent&&
+        bool(split.progress)==(coherent&&independentExpected!=0));
+    if(split.battle){
+        assert(split.battle->humanTick==battle.humanTick&&split.battle->npcTick==battle.npcTick&&
+            split.battle->allyCount==battle.allyCount&&split.battle->npcCount==battle.npcCount&&
+            split.battle->allies==battle.allies&&split.battle->npcs==battle.npcs);
+        assert(split.bodies->sourceTick==bodies->sourceTick&&
+            split.bodies->receiptMs==bodies->receiptMs&&split.bodies->count==bodies->count);
+        for(uint8_t i=0;i<bodies->count;++i){
+            assert(bo_story::SameBodyDisplayAssignment(split.bodies->humans[i],bodies->humans[i])&&
+                bo_story::SameBodyDisplayPose(split.bodies->humans[i],bodies->humans[i]));
+        }
+    }
+    if(split.progress)assert(split.progress->objectives.scope==objectiveScope&&
+        split.progress->objectives.values==unified.scene.objectives&&
+        split.progress->humanTick==battle.humanTick&&split.progress->npcTick==battle.npcTick);
+    std::array<jint,528> result{};
     result[0]=jint(epoch);result[1]=tick;result[2]=self;result[3]=count-1;
     std::size_t used=4;
     for(uint8_t id=1;id<=4;++id){
@@ -605,6 +667,12 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
         const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
         for(jint value:fields)result[used++]=value;
     }
+    assert(used+8u<=result.size());
+    const jint splitHeader[]={split.battle?1:0,split.bodies?1:0,split.progress?1:0,
+        split.battle?jint(split.battle->humanTick):0,split.battle?jint(split.battle->npcTick):0,
+        split.battle?split.battle->allyCount:0,split.battle?split.battle->npcCount:0,
+        split.progress?jint(split.progress->objectives.values.size()):0};
+    for(jint value:splitHeader)result[used++]=value;
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());

@@ -1,3 +1,15 @@
+## Chat Work — فصل توفر عرض الأهداف عن القتال والزملاء ضمن JVM/JNI، 2026-12-08
+
+على `b80decae61f852eb916e056aba622f08a6e0c448` CI 2/2: UDP48013719772 وstory48013719764/job147297573455. ثبت ORIGINAL_COMMITTED_GUEST_DISPLAY_GAP_JVM_JNI_PASS heldRows=18 hiddenPolls=15 expiredHistory=3. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: إضافة GuestCommittedIndependentPresentation معزول يستخدم PrepareGuestTeamBattleView وPrepareGuestTeamProgressView وReadCommittedGuestPuppetValues كما هي، ويعيد التحقق من زوج المصدر نفسه والنطاق وCOMMIT بعد التحضير. العرض الموحد الأصلي all-or-nothing دون تغيير. غياب لقطة الأهداف المختارة لا يصير قائمة فارغة مؤكدة ولا يجيز تقدماً أو كتابة؛ عرض القتال/الزملاء المنفصل يستمر فقط عبر تحقق المصدر الحالي. قارئ Java مستقل يغيب عنه serial1، يجمع serial2 في tick6، يحتفظ بها خلال انتظار serial3 في tick9، يستلم serial3 في tick10 ثم يسحب مصدره المحلي في tick11. JNI يتلقى البايتات الكاملة المختارة لكل poll أو null، يقارنها بالمصدر المستقل ثم يقارن القتال والأجسام والأهداف المتاحة فعلياً بالمسار الاعتيادي. لا تغيير حراس أو إنتاج أو workflow أو TLS أو مختبر، لا محرك أو نقل حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_INDEPENDENT_OBJECTIVE_PRESENTATION_JVM_JNI_PASS battleViews=54 objectiveViews=30 unavailable=24 revoked=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — عدم وصل الاستيفاء بعينة ضيف منتهية عند الاستعادة، 2026-12-08
 
 على `00e277a4101e0289dd766542c904e6f28f2c5322` CI 2/2: UDP48012124308 وstory48012124201/job147292319409. ثبت ORIGINAL_COMMITTED_RECIPROCAL_DISPLAY_SAMPLE_JVM_JNI_PASS hostRows=66 guestRows=126 midpointRows=152 endpointRows=40 hiddenSamples=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
