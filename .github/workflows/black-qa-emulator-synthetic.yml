@@ -146,3 +146,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch183_archive.mjs
       - name: Verify Batch 184 perspective divide archive only
         run: node qa/black-android-emulator/verify_batch184_archive.mjs
+      - name: Verify Batch 185 perspective varying archive only
+        run: node qa/black-android-emulator/verify_batch185_archive.mjs
