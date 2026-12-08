@@ -142,3 +142,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch181_archive.mjs
       - name: Verify Batch 182 discard stencil preservation archive only
         run: node qa/black-android-emulator/verify_batch182_archive.mjs
+      - name: Verify Batch 183 clip depth planes archive only
+        run: node qa/black-android-emulator/verify_batch183_archive.mjs
