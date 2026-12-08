@@ -186,3 +186,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch201_archive.mjs
       - name: Verify Batch 202 signed abs sign archive only
         run: node qa/black-android-emulator/verify_batch202_archive.mjs
+      - name: Verify Batch 203 quarter fraction archive only
+        run: node qa/black-android-emulator/verify_batch203_archive.mjs
