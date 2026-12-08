@@ -119,33 +119,34 @@ public:
         uint32_t acceptedPublicationTick=0;
     };
     unsigned CheckCurrentHostAppearance(const HostMissionBarrier& mission,uint64_t at){
-        assert(count_&&lifecycle_==1&&world_.frames==11&&!appearanceRetired_);
+        assert(count_&&((lifecycle_==1&&world_.frames==11)||(lifecycle_==2&&world_.frames==4))&&!appearanceRetired_);
         const auto selected=ReadCommittedHostPuppetValues(mission,ticket_,43,hostSource_,
             hostGate_,hostPool_,hostGenerations_,true,mission.MatchesCommitted(ticket_),true,at);
-        assert(selected&&selected->count==count_-1&&selected->sourceTick==11&&
-            selected->receiptMs==7000000u+1000u*count_+110u);
+        assert(selected&&selected->count==count_-1&&selected->sourceTick==world_.frames&&
+            selected->receiptMs==7000000u+1000u*count_+10u*world_.frames+100000u*(lifecycle_-1u));
         return unsigned(selected->rosterMask&~1u);
     }
     std::array<unsigned,5> RetireHostAppearance(const HostMissionBarrier& mission,uint64_t at){
-        assert(count_&&lifecycle_==1&&world_.frames==11&&!appearanceRetired_&&
-            !mission.MatchesCommitted(ticket_));
-        // Old detached source values remain independently fresh. PREPARE,
-        // not expiry or a fabricated teardown, revokes the display read.
+        assert(count_&&((lifecycle_==1&&world_.frames==11)||(lifecycle_==2&&world_.frames==4))&&
+            !appearanceRetired_&&!mission.MatchesCommitted(ticket_));
+        // Old detached source values remain independently fresh. Mission
+        // retirement, not expiry or fabricated teardown, revokes the read.
+        const uint64_t localLifetime=4000u+count_+1000u*(lifecycle_-1u);
         unsigned fresh=0;
         for(uint8_t id=2;id<=count_;++id){
             blackcoop::OriginalOtherHumanBody row{};
-            assert(hostSource_.Read(id,at,row)&&row.epoch==ticket_.scene_epoch&&row.tick==11);
+            assert(hostSource_.Read(id,at,row)&&row.epoch==ticket_.scene_epoch&&row.tick==world_.frames);
             ++fresh;
         }
         const auto selected=ReadCommittedHostPuppetValues(mission,ticket_,43,hostSource_,
             hostGate_,hostPool_,hostGenerations_,true,mission.MatchesCommitted(ticket_),true,at);
         assert(!selected);
         CommittedBodyMotionDisplayState hidden{},again{};
-        assert(displayConsumer_->Poll(ticket_,1,4000u+count_,43,selected,hidden)&&
+        assert(displayConsumer_->Poll(ticket_,1,localLifetime,43,selected,hidden)&&
             !hidden.display.current.visibleMask&&!hidden.display.current.sourceTick&&
             !hidden.display.current.receiptMs&&!hidden.display.addedMask&&
             hidden.display.retiredMask==uint8_t(ticket_.participants&~1u));
-        assert(displayConsumer_->Poll(ticket_,1,4000u+count_,43,selected,again)&&
+        assert(displayConsumer_->Poll(ticket_,1,localLifetime,43,selected,again)&&
             !again.display.retiredMask&&!again.display.addedMask&&!again.display.current.visibleMask);
         unsigned clips=0;
         for(uint8_t id=1;id<=4;++id){
@@ -153,7 +154,7 @@ public:
             clips+=hidden.desiredClip[id];
         }
         appearanceRetired_=true;
-        return {hidden.display.retiredMask,again.display.retiredMask,clips,fresh,11};
+        return {hidden.display.retiredMask,again.display.retiredMask,clips,fresh,world_.frames};
     }
     void Initialize(const MissionTicket& ticket,uint8_t count,
                     uint64_t nativeScene=0,uint64_t lifecycle=1,

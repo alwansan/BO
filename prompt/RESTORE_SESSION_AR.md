@@ -1,3 +1,15 @@
+## Chat Work — الإنهاء الاعتيادي للمهمة المشتركة بعد المرحلة التالية، 2026-12-08
+
+على `59686aeeffaf59c4cf475333694fb1abadf008ab` CI 2/2: Story48059682451/job147454209373 وUDP48059682496. ثبت ORIGINAL_COMMITTED_GUEST_PRIMARY_MOTION_SUCCESSOR_JVM_JNI_PASS transitions=6 retiredRows=14 hidden=12 visible=12 endpointRows=14 midpointRows=14 idleRows=28. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: تذكرة STORY_ABORT سليمة عبر RoomStoryWire، مع مطابقة النطاق الكامل عبر JNI. بعد tick4 نفس حالات المضيف والضيوف في المرحلة الثانية تستهلك reset المحلي المصرح به؛ تبقى قراءة المصدر والـpad حديثة لكن لا تقدم تحكم مؤهل أو عرض أو استيفاء أو أهداف. يسحب مستهلك العرض نفسه صفوف المضيف والضيف مرة واحدة، ويتقاعد تجميع أهداف Java المكتمل. لا شبكة حية، لا إثبات teardown أو تنفيذ ABORT داخل TLS، لا تغيير الإنتاج/الحراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SUCCESSOR_ABORT_JVM_JNI_PASS aborts=3 hostRows=6 guests=6 guestRows=14 objectives=162 freshRevocations=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — استمرارية مستهلك الحركة والاستيفاء الأساسي للضيف عبر المرحلة التالية، 2026-12-08
 
 على `9f638743418910dffff522975193df195583c4f4` CI 2/2: Story48057939474/job147448208364 وUDP48057939483. ثبت ORIGINAL_COMMITTED_HOST_APPEARANCE_SUCCESSOR_JVM_JNI_PASS transitions=3 retiredRows=6 idleRows=6 newRows=24 endpoints=3 history=9. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

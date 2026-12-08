@@ -1,4 +1,22 @@
 {
+  "workChatSuccessorAbortJvmJni": {
+    "date": "2026-12-08",
+    "base": "59686aeeffaf59c4cf475333694fb1abadf008ab",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48059682451,
+      "storyJob": 147454209373,
+      "udp": 48059682496,
+      "marker": "ORIGINAL_COMMITTED_GUEST_PRIMARY_MOTION_SUCCESSOR_JVM_JNI_PASS transitions=6 retiredRows=14 hidden=12 visible=12 endpointRows=14 midpointRows=14 idleRows=28",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Encode and parse valid STORY_ABORT on the current committed successor ticket. Transfer full decoded scope by JNI and model local owner-thread host/guest Reset, with last host input, pose and guest canonical/physical pad samples still fresh. Same consumer retires display rows once, hides sampler, rejects committed pad/control/objective reads, revokes Java completed objective assembly. No TLS abort implementation, engine destruction, actual actor, production, guard, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_SUCCESSOR_ABORT_JVM_JNI_PASS aborts=3 hostRows=6 guests=6 guestRows=14 objectives=162 freshRevocations=6 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open; actual engine and two-phone play unproven.",
+    "next": "Verify automatic CI and marker; independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatGuestPrimaryMotionSuccessorJvmJni": {
     "date": "2026-12-08",
     "base": "9f638743418910dffff522975193df195583c4f4",

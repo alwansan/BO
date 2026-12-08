@@ -251,6 +251,8 @@ struct SparseGuestView {
     uint64_t objectiveSerial=0;
     uint32_t successorTick=0;
     std::array<unsigned,4> primaryRetirement{};
+    std::optional<OriginalObjectiveStorySnapshot> successorObjective;
+    bool successorAborted=false;
     OriginalGuestHostObjectInbox objects;
     SparsePartIO partIO;
     SparseAppearanceLane appearance;
@@ -1497,6 +1499,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
         selected.emplace();selected->scope=scope;
         for(std::size_t i=header;i<bytes.size();++i)
             selected->records.push_back(uint8_t(bytes[i]));
+        stream.successorObjective=selected;
     }
     assert(stream.objectiveSerial==3&&stream.objective.scope.stage==1);
     bo_story::GuestCommittedIndependentPresentationState split{};
@@ -1620,6 +1623,100 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
     return env->ExceptionCheck()?nullptr:out;
 }
 
+
+
+ // Valid ABORT decoded by Java; local reset is a staged fixture premise,
+ // not a TLS disconnect or actual original engine destruction.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_abortSparseSuccessor(
+    JNIEnv* env,jclass,jint count,jint self,jintArray abortScope,jlong localAt){
+    if(!env||!abortScope||count<2||count>4||self<2||self>count||localAt<=0||
+        env->GetArrayLength(abortScope)!=11||env->ExceptionCheck())return nullptr;
+    std::array<jint,11> raw{};
+    env->GetIntArrayRegion(abortScope,0,jsize(raw.size()),raw.data());
+    if(env->ExceptionCheck())return nullptr;
+    const auto ticket=successorTicket(count);
+    const auto scope=successorScope(count);
+    const auto ids=stageObjectiveIds(true);
+    const std::array<jint,11> expected{301+count,72,83,94,0,2400+count,43,0,2,
+        jint(ticket.scene_epoch),ticket.participants};
+    if(raw!=expected)return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    const OriginalGuestLaunchMatchKey key{uint32_t(5500+10*count+self),
+        ticket.scene_epoch,43,0,uint32_t(ticket.nonce),0,2,uint8_t(self),ticket.participants};
+    const uint64_t scene=6500u+10u*uint64_t(count)+uint64_t(self);
+    const auto now=uint64_t(localAt),padAt=stream.padReadAt+5;
+    const auto others=uint8_t(ticket.participants&~(1u<<(self-1)));
+    assert(host.successorInputPoll==4&&stream.successorTick==4&&!stream.successorAborted&&
+        stream.successorObjective&&stream.players.Tick()==4&&stream.npcs.Tick()==2&&
+        stream.players.Fresh(now)&&stream.npcs.Fresh(now));
+    const auto& snapshot=*stream.successorObjective;
+    bo_story::GuestCommittedIndependentPresentationState split{};
+    const auto poll=[&]{
+        return bo_story::PrepareGuestCommittedIndependentPresentation(stream.mission,ticket,
+            &snapshot,scope,ids,key,scene,stream.barrier,stream.players,stream.npcs,
+            stream.gate,stream.pool,stream.generations,true,true,[now]{return now;},split);
+    };
+    assert(poll()&&split.bodies&&split.battle&&split.progress&&
+        split.bodies->count==count-1&&split.progress->objectives.values.size()==ids.size());
+    bo_story::GuestCommittedPresentationState unified{};
+    const auto unifiedPoll=[&]{
+        return stream.presentation.Poll(stream.mission,ticket,&snapshot,scope,ids,key,scene,
+            stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
+            true,true,[now]{return now;},unified);
+    };
+    assert(unifiedPoll()&&unified.scene.visible&&unified.bodies);
+    assert(stream.padTap.Read(padAt).connected&&
+        stream.padReader.Read(stream.mission,ticket,stream.padTap,true,key,uint32_t(scene),padAt));
+    std::array<jint,6> hostRows{};
+    if(self==2){
+        const auto at=Clock::time_point{milliseconds(400000+1000*count+185)};
+        HostControlFrame controls{};
+        assert(ReadHostControlFrame(host.inbox,ticket.scene_epoch,ticket.participants,at,controls)&&
+            controls.freshMask==uint8_t(ticket.participants&~1u));
+        const uint64_t appearanceAt=7100000u+1000u*uint64_t(count)+45u;
+        hostRows[0]=jint(host.successorScheduler.CheckCurrentHostAppearance(host.mission,appearanceAt));
+        assert(host.mission.Reset()&&!host.mission.MatchesCommitted(ticket));
+        HostControlTransitionFrame revoked{};
+        assert(host.controls.Poll(host.mission,ticket,host.inbox,2,at,revoked)&&
+            !revoked.available&&revoked.replaceAll);
+        assert(ReadHostControlFrame(host.inbox,ticket.scene_epoch,ticket.participants,at,controls)&&
+            controls.freshMask==uint8_t(ticket.participants&~1u));
+        const auto retired=host.successorScheduler.RetireHostAppearance(host.mission,appearanceAt);
+        for(std::size_t i=0;i<retired.size();++i)hostRows[i+1]=jint(retired[i]);
+        const std::array<OriginalObjectiveValue,1> example{{{ids[0],1,1}}};
+        assert(!bo_story::CaptureCommittedHostObjectives(host.mission,ticket,scope,example));
+    }else assert(!host.mission.MatchesCommitted(ticket));
+    assert(stream.mission.Reset()&&!stream.mission.MatchesCommitted(ticket,uint8_t(self)));
+    assert(poll()&&!split.bodies&&!split.battle&&!split.progress);
+    assert(unifiedPoll()&&!unified.scene.visible&&!unified.bodies&&
+        unified.scene.objectives.empty()&&!unified.scene.allyMask&&!unified.scene.npcMask);
+    assert(stream.players.Fresh(now)&&stream.npcs.Fresh(now)&&stream.padTap.Read(padAt).connected&&
+        !stream.padReader.Read(stream.mission,ticket,stream.padTap,true,key,uint32_t(scene),padAt));
+    bo_story::CommittedBodyMotionDisplayState retired{},again{};
+    assert(stream.motion.Poll(ticket,uint8_t(self),2,43,split.bodies,retired)&&
+        retired.display.retiredMask==others&&!retired.display.current.visibleMask);
+    assert(stream.motion.Poll(ticket,uint8_t(self),2,43,split.bodies,again)&&
+        !again.display.retiredMask&&!again.display.current.visibleMask);
+    for(uint8_t id=1;id<=4;++id)assert(!retired.desiredClip[id]&&!again.desiredClip[id]);
+    PuppetDisplaySample sampled{};
+    assert(stream.sampler.Poll(stream.mission,ticket,key,scene,2,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
+        true,true,now,now,sampled)&&!sampled.count&&!sampled.fromTick&&!sampled.toTick);
+    stream.successorAborted=true;
+    const std::array<jint,9> guestRows{others,retired.display.retiredMask,again.display.retiredMask,
+        stream.players.Fresh(now)?1:0,stream.npcs.Fresh(now)?1:0,
+        stream.padTap.Read(padAt).connected?1:0,jint(ids.size()),sampled.count,
+        unified.scene.visible?1:0};
+    std::array<jint,15> result{};
+    for(std::size_t i=0;i<hostRows.size();++i)result[i]=hostRows[i];
+    for(std::size_t i=0;i<guestRows.size();++i)result[hostRows.size()+i]=guestRows[i];
+    auto out=env->NewIntArray(jsize(result.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(result.size()),result.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
 
 // Host source values are deliberately independent of the guest inbox.
 // Synthetic original before/after samples only; no engine call, writer,

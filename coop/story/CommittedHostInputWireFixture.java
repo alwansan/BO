@@ -45,6 +45,7 @@ public final class CommittedHostInputWireFixture {
     private static native byte[] captureSparseSuccessorObjectives(int count);
     private static native int[] consumeSparseSuccessor(int count,int self,int tick,
         int[] packed,int[] npcFrame,byte[] objectiveFrame,long localAt);
+    private static native int[] abortSparseSuccessor(int count,int self,int[] abortScope,long localAt);
     private static byte[][] objectiveIds(){
         final byte[][] ids=new byte[27][8];
         for(int i=0;i<ids.length;i++)
@@ -395,7 +396,7 @@ public final class CommittedHostInputWireFixture {
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
         int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics,
-        int[] primaryMotionMetrics)throws Exception{
+        int[] primaryMotionMetrics,int[] abortMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -685,6 +686,30 @@ public final class CommittedHostInputWireFixture {
                 inspectObjectValues(count,self,prepared,tick,objectFrame,at,objectMetrics);
             }
         }
+        final RoomWire.Packet abortPacket=RoomWire.decode(RoomStoryWire.encode(RoomWire.STORY_ABORT,prepared));
+        final RoomStoryWire.Ticket abort=RoomStoryWire.parse(abortPacket);
+        check(abortPacket.type==RoomWire.STORY_ABORT&&abort.same(prepared),"Ordinary scoped ABORT codec");
+        final ByteBuffer abortSession=ByteBuffer.wrap(abort.session());
+        final int[] abortScope={abortSession.getInt(),abortSession.getInt(),abortSession.getInt(),abortSession.getInt(),
+            (int)(abort.token>>>32),(int)abort.token,(int)abort.rosterRevision,abort.mission,abort.stage,
+            abort.sceneEpoch,abort.participants};
+        ++abortMetrics[0];
+        for(int self=2;self<=count;self++){
+            final RoomObjectiveChunks.Assembler reader=readers[self];
+            check(reader.latest(prepared)!=null,"Complete objective remains selected before ABORT");
+            final long at=900000L+10000L*count+1000L*self+185;
+            final int[] revoked=abortSparseSuccessor(count,self,abortScope,at);
+            final int others=mask&~(1<<(self-1));
+            final int[] wanted={self==2?mask&~1:0,self==2?mask&~1:0,0,0,self==2?count-1:0,self==2?4:0,
+                others,others,0,1,1,1,27,0,0};
+            check(java.util.Arrays.equals(revoked,wanted),"Exact fresh host and guest revocation at ABORT");
+            reader.abort();
+            check(reader.latest(prepared)==null&&successorQueues[self].take()==null,
+                "Local completed objectives retired and world slot empty");
+            if(self==2)abortMetrics[1]+=count-1;
+            ++abortMetrics[2];abortMetrics[3]+=count-1;
+            abortMetrics[4]+=27;++abortMetrics[5];
+        }
     }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
@@ -694,7 +719,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6],successorPrimaryMotionMetrics=new int[7],successorAbortMetrics=new int[6];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1196,8 +1221,14 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics,successorPrimaryMotionMetrics,successorAbortMetrics);
         }
+        check(java.util.Arrays.equals(successorAbortMetrics,new int[]{3,6,6,14,162,6}),
+            "Complete ordinary committed abort across active source consumers");
+        System.out.println("ORIGINAL_COMMITTED_SUCCESSOR_ABORT_JVM_JNI_PASS aborts="+
+            successorAbortMetrics[0]+" hostRows="+successorAbortMetrics[1]+" guests="+
+            successorAbortMetrics[2]+" guestRows="+successorAbortMetrics[3]+" objectives="+
+            successorAbortMetrics[4]+" freshRevocations="+successorAbortMetrics[5]+" local reset; fixture only");
         check(java.util.Arrays.equals(successorPrimaryMotionMetrics,new int[]{6,14,12,12,14,14,28}),
             "Complete primary guest motion and exact successor interpolation");
         System.out.println("ORIGINAL_COMMITTED_GUEST_PRIMARY_MOTION_SUCCESSOR_JVM_JNI_PASS transitions="+
