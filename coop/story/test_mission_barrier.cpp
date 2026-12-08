@@ -9,6 +9,7 @@
 #include "guest_scene_display_model.hpp"
 #include "test_committed_team_roundtrip.hpp"
 #include "test_committed_guest_puppet_values.hpp"
+#include "test_committed_reciprocal_puppet_values.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -1885,6 +1886,7 @@ static void OrdinaryCommittedGuestPadRounds(){
 }
 
 int main(){
+    OrdinaryCommittedReciprocalPuppetValues();
     OrdinaryCommittedGuestPuppetValues();
     OrdinaryCommittedTeamRoundTrip();
     OrdinaryCommittedGuestPadRounds();

@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedReciprocalPuppetValues": {
+    "date": "2026-12-08",
+    "base": "ee2830783190393137ec3b2f069b2b6176c98744",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47955376336,
+      "storyJob": 147103879409,
+      "udp": 47955375736,
+      "marker": "ORIGINAL_COMMITTED_GUEST_PUPPET_VALUES_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Add ReadCommittedHostPuppetValues: compose staged host COMMIT, current OriginalAllOtherHumansSource and independently accepted pinned pose gate. Check exact host perspective, verified revision, scene, tick and every remote pose; retain independent age checks, reject missing or extra values. Source has no session/nonce: caller must independently attest full lifetime, native loaded scene and pool/generations. No inferred receipt, renderer, actor, engine, TLS, or existing guard changes.",
+    "test": "ORIGINAL_COMMITTED_RECIPROCAL_PUPPET_VALUES_PASS expected: host and all guest views in 2–4 participants, distinct local appearance references, each canonical player moves independently, exclude self, new accepted source before local pinned acceptance hides stale body, retained copy, host source withdrawal and ordinary departure. Not run locally; CI pending.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify CI and literal marker; continue independent ordinary valid-input work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedGuestPuppetValues": {
     "date": "2026-12-08",
     "base": "1f3ec5439e4d02d5ef75f7aebdb1a6c46331295a",

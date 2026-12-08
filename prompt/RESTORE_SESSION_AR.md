@@ -1,3 +1,15 @@
+## Chat Work69 — مطابقة قيم أجسام الضيوف لدى المضيف والمنظور المتبادل، 2026-12-08
+
+على `ee2830783190393137ec3b2f069b2b6176c98744` CI 2/2: story47955376336/job147103879409 وUDP47955375736. السجل أكد ORIGINAL_COMMITTED_GUEST_PUPPET_VALUES_PASS؛ لا إعادة يدوية.
+
+خطوة مستقلة: ReadCommittedHostPuppetValues في coop/story/host_committed_puppet_values.hpp يجمع COMMIT الممهّد ومصدر OriginalAllOtherHumansSource الحالي مع ReadPinnedPose الموجود. مطابقة المضيف والخانات الأخرى وrevision/epoch/tick والقيم الدقيقة؛ كلا عمري المصدر يبقيان مستقلين. المصدر لا يحمل session/nonce؛ توثيق دورة الحياة الكاملة والمشهد الأصلي وpool/generations مسؤولية مستقلة. لا استنتاج receipt أو قبول مصدر أو رسم/actor/محرك/TLS أو تغيير الحراس.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RECIPROCAL_PUPPET_VALUES_PASS: 2–4 مشاركين، المضيف وكل منظور ضيف، موارد مظهر محلية منفصلة اصطناعياً، حركة كل لاعب وحده، استبعاد الذات، إخفاء أثناء تقدم المصدر قبل قبول وضعية الجسم، نسخ مستقلة، سحب المصدر ومغادرة اعتيادية. لم يُشغّل محلياً، CI ينتظر.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم خطوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — مطابقة قيم أجسام الزملاء مع مصدر الضيف الحالي، 2026-12-08
 
 على `1f3ec5439e4d02d5ef75f7aebdb1a6c46331295a` CI 2/2: story47949135387/job147082277959 وUDP47949135373. السجل أكد ORIGINAL_COMMITTED_TEAM_ROUND_TRIP_PASS؛ لا إعادة يدوية.
