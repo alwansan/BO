@@ -1,4 +1,24 @@
 {
+  "workChatRestartMultiPartJvmJni": {
+    "date": "2026-12-08",
+    "base": "c4d024fdd2dbed29cbd403354086eb5e3ddbbfad",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48079589067,
+      "storyJob": 147523666495,
+      "udp": 48079589002,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_PART_JVM_JNI_PASS captures=3 transfers=6 waiting=6 publications=6 applied=4 converged=2 neighbor=6 rows=6 empty=6",
+      "disposition": "Verified existing CI and exact marker; prior TLS48034423381 and preflight48034423377 remain open, no manual rerun."
+    },
+    "change": "Test-only independent second part of the same authored prop after the first: retain the detached host source storage and guest publication, distinct valid part index 0 and sequence 5 at tick 5 via Java wire/nativeFrame/JNI, cumulative leased writes, unchanged first depleted part, untouched third part and neighbor, same canonical pair/generation and empty follow-up. Production JNI witness extraction deferred because room_network/lobby path triggers would rerun known failed preflight/TLS. No production, guards, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_MULTI_PART_JVM_JNI_PASS captures=3 transfers=6 applied=6 first=6 untouched=6 neighbor=6 samePublication=6 empty=6 expected; no local run; automatic CI required.",
+    "blocker": "Synthetic source, memory, local authority and readback only; actual game damage, original engine, TLS restart and two-phone play unproven.",
+    "next": "Verify CI and exact marker; no retry of contradictory roster network case, private path/assets/keys/lab or guard changes.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartPartJvmJni": {
     "date": "2026-12-08",
     "base": "4800a357bb83fd5834e67716ce2876135b859536",

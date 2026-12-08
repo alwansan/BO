@@ -1,3 +1,13 @@
+## Chat Work — تدمير جزأين مستقلين من العنصر نفسه بعد إعادة البدء عبر JVM/JNI، 2026-12-08
+
+على `c4d024fdd2dbed29cbd403354086eb5e3ddbbfad`: Story48079589067/job147523666495 وUDP48079589002 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_PART_JVM_JNI_PASS captures=3 transfers=6 waiting=6 publications=6 applied=4 converged=2 neighbor=6 rows=6 empty=6. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: جزء ثانٍ (index0) من نفس العنصر بعد index2، مصدر المضيف الاصطناعي ونشر الضيف نفسه دون تجديد. تسلسل5/tick5 عبر RoomObjectEventWire وnativeFrame وJNI؛ قراءة مستقلة للأول المستهلك والثاني وindex1 السليم والجار، مع العد التراكمي للكتابات المقفلة وpoll فارغ. تأجيل استخراج ربط JNI الإنتاجي لأن مسارات room_network/lobby تشغّل preflight/TLS المتعثرة تلقائياً؛ لا تغيير إنتاج/حراس/workflow/مختبر. لا محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_MULTI_PART_JVM_JNI_PASS captures=3 transfers=6 applied=6 first=6 untouched=6 neighbor=6 samePublication=6 empty=6. لا تشغيل محلي؛ CI التلقائي الجديد مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تدمير الجزء بعد إعادة بدء المهمة عبر JVM/JNI، 2026-12-08
 
 على `4800a357bb83fd5834e67716ce2876135b859536`: Story48077768380/job147517222374 وUDP48077768305 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_EVENTS_JVM_JNI_PASS oldPending=6 retired=6 transfers=18 held=24 rows=18 empty=6. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
