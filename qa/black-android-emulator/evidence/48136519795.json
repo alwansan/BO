@@ -1,0 +1,163 @@
+{
+  "run": 48136519795,
+  "job": 147726390634,
+  "sourceRevision": "ff1cbd8d288098eed0dde40c5d20eb82f9c974df",
+  "workflowConclusion": "success",
+  "regressionRun": 48136519737,
+  "regressionJob": 147726389893,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48134536951,
+    "archiveOnly": true,
+    "negativeControlsRejected": 119,
+    "comparedBytes": 1275,
+    "eofChecks": 2,
+    "hostMemfdResizeVerified": true,
+    "androidFileResizeExecuted": false
+  },
+  "selfTest": {
+    "expectedComparedBytes": 99,
+    "expectedEagainChecks": 3,
+    "expectedEdgeEvents": 2,
+    "expectedLevelEvents": 4,
+    "expectedPairedPollMasks": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "expectedPayloadSha256": "dae0d7d2e8320ad397c4ee7fbf014d8c7b9ad85462662412ea61b0abab9b1e22",
+    "expectedReadCounts": [
+      17,
+      47,
+      35
+    ],
+    "expectedWriteCounts": [
+      64,
+      35
+    ],
+    "fixtureAssertions": 9,
+    "hostEpollEdgeLevelExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidEpollExecuted": false,
+    "bothIdleAfterDrainVerified": true,
+    "cleanupError": false,
+    "comparedBytes": 99,
+    "concurrentWritersTested": false,
+    "eagainChecks": 3,
+    "edgeEvents": 2,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_pipe_epoll_edge_level",
+    "expectedPayloadSha256": "dae0d7d2e8320ad397c4ee7fbf014d8c7b9ad85462662412ea61b0abab9b1e22",
+    "externalNetworkUsed": false,
+    "finalDrainVerified": true,
+    "guestBootObserved": false,
+    "hangupSemanticsTested": false,
+    "historicalRootCauseVerified": false,
+    "hostEpollEdgeLevelVerified": true,
+    "hostMachine": "x86_64",
+    "levelEvents": 4,
+    "levelRepeatsWithoutNewInputVerified": true,
+    "nativeArm64Verified": false,
+    "newDataReactivatesEdgeVerified": true,
+    "newWriteWhileUnreadTested": false,
+    "nonRoot": true,
+    "observedPairedPollMasks": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "observedPayloadSha256": "dae0d7d2e8320ad397c4ee7fbf014d8c7b9ad85462662412ea61b0abab9b1e22",
+    "observedReadCounts": [
+      17,
+      47,
+      35
+    ],
+    "observedWriteCounts": [
+      64,
+      35
+    ],
+    "oneShotRearmTested": false,
+    "outcome": "host_epoll_edge_level_oracle_pass",
+    "ownedPipeAndPollersVerified": true,
+    "packageInstallAttempted": false,
+    "partialReadEdgeSilentLevelReadyVerified": true,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "registrationsRetired": 2,
+    "run": "48136519795",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "ff1cbd8d288098eed0dde40c5d20eb82f9c974df",
+    "stage": "complete",
+    "timingPerformanceVerified": false
+  },
+  "artifact": {
+    "id": 16201602316,
+    "name": "black-host-epoll-edge-level-aggregate",
+    "sizeBytes": 909,
+    "digest": "sha256:b72e2e924afd2242a2c1a11268f25440950e7d6017e5dd85b13902809761326f",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "99ef98b57df7b9a9d2659b55a4d02ce9b869295f",
+    "workflow": "f8d525b2f7e2e11c9fdf2dfc128a5efcbd398c70"
+  }
+}

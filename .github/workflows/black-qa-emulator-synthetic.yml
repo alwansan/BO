@@ -254,3 +254,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_sendfile_offsets_archive.mjs
       - name: Verify host memfd resize archive only
         run: node qa/black-android-emulator/verify_host_memfd_resize_archive.mjs
+      - name: Verify host epoll edge level archive only
+        run: node qa/black-android-emulator/verify_host_epoll_edge_level_archive.mjs
