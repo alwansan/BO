@@ -1,3 +1,15 @@
+## Chat Work — تقاعد عرض الحركة والاستيفاء على نفس المصدر، 2026-12-08
+
+على `0bdf9ee925e93c6b657c35002737764f30d95b6e` CI 2/2: Story48044924249/job147403504864 وUDP48044924229. ثبت ORIGINAL_COMMITTED_APPEARANCE_RETIREMENT_JVM_JNI_PASS hidden=6 restoredStillHidden=6 continuingProgress=30 recovered=6 recoveredRows=14 recoveredProgress=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة تكامل: ربط lane العرض البديلة المستقلة بمستهلك CommittedBodyMotionDisplay وGuestCommittedDisplaySampler الفعليين. في tick6 تُقرأ نتيجة صالحة ثم ينشغل المورد المحلي على نفس tick المقبول بلا إطار شبكة جديد؛ تُزال كل صفوف العرض الأخرى بالmask الصحيح وتصبح الحركة والاستيفاء صفراً، ولا تكرر إزالة الصفوف في poll مكرر. PREPARE/COMMIT الفعليان ثم التماسك في المرحلة الجديدة ينتجان endpoint جديداً وidle مستقلاً، وبعده تاريخاً من tick3/4 الجديدين فقط. Java تقارن القياسات والأقنعة والتكات؛ القتال والأهداف مستمران كما سبق. لا محرك أو renderer أو actor أو تعديل إنتاج/حراس/workflow/TLS/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_DISPLAY_RESOURCE_RETIREMENT_JVM_JNI_PASS sameSource=6 retiredRows=14 hiddenPolls=36 newEndpoints=6 newIdleRows=14 newHistory=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — استقلال عرض جسم الزميل عند انشغال المورد المحلي، 2026-12-08
 
 على `538ac55e7d2da367c944dfc38de89ea9214902b1` CI 2/2: Story48043019346/job147396928849 وUDP48043019322. ثبت ORIGINAL_COMMITTED_PART_PUBLICATION_LEASE_JVM_JNI_PASS publications=12 leasedWrites=6 converged=6 waiting=12. آخر خمسة تشغيلات ناجحة؛ إخفاقا TLS48034423381 وpreflight48034423377 للرأس السابق باقيان، والسبب التفصيلي OBJECTIVE_TLS_CHECK_FAIL غير مثبت. لا إعادة يدوية.

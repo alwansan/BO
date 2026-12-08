@@ -1,4 +1,22 @@
 {
+  "workChatDisplayResourceRetirementJvmJni": {
+    "date": "2026-12-08",
+    "base": "0bdf9ee925e93c6b657c35002737764f30d95b6e",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48044924249,
+      "storyJob": 147403504864,
+      "udp": 48044924229,
+      "marker": "ORIGINAL_COMMITTED_APPEARANCE_RETIREMENT_JVM_JNI_PASS hidden=6 restoredStillHidden=6 continuingProgress=30 recovered=6 recoveredRows=14 recoveredProgress=6",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Integrate existing detached CommittedBodyMotionDisplay and GuestCommittedDisplaySampler with alternate local appearance lane, independent from normal display. At tick6 first poll a current accepted sample then local resource occupation, retire exact other-human mask and zero motion and interpolation history on same source tick without new frame; duplicate poll produces no repeated retirement. After normal PREPARE/COMMIT and coherence, fresh stage starts idle and endpoint-only, then history is rebuilt from ticks 3/4. Java checks masks, counts, source ticks and new idle rows; prior battle/progress still exact. No engine draw/actor, production, guard, workflow, TLS or lab change.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_RESOURCE_RETIREMENT_JVM_JNI_PASS sameSource=6 retiredRows=14 hiddenPolls=36 newEndpoints=6 newIdleRows=14 newHistory=6 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open (known conflicting roster close invariant; detailed OBJECTIVE_TLS_CHECK_FAIL cause unverified). Original engine actor ownership and shared gameplay unproven.",
+    "next": "Verify automatic CI and exact marker; next independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatAppearanceRetirementJvmJni": {
     "date": "2026-12-08",
     "base": "538ac55e7d2da367c944dfc38de89ea9214902b1",
