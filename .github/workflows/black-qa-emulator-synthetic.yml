@@ -148,3 +148,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch184_archive.mjs
       - name: Verify Batch 185 perspective varying archive only
         run: node qa/black-android-emulator/verify_batch185_archive.mjs
+      - name: Verify Batch 186 flat varying archive only
+        run: node qa/black-android-emulator/verify_batch186_archive.mjs
