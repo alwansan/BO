@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedHostGameplayInputObservation": {
+    "date": "2026-12-08",
+    "base": "43f2f59fc1d3f1ec43964bd2e54c9624786132af",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47959630743,
+      "storyJob": 147118331624,
+      "udp": 47959630648,
+      "marker": "ORIGINAL_COMMITTED_BODY_DISPLAY_TRANSITIONS_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "ObserveCommittedHostGameplayInputs composes staged host COMMIT, existing OriginalHostHumanLanes AllPadsReadyAtFrame and per-peer PadReady, and existing read-only ReadHostControlFrame. Caller independently verifies full native lane scope and input ticket; matching numeric epoch is not authentication. Detached values only, no actor update, dispatch, source mutation, readiness fabrication, engine/TLS or guard changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS expected: 2–4 players, two stages, synthetic independent lane ownership progression, one current frame for all peers, independently moving inputs, shorter receive budget expiry versus valid lane proofs, connected neutral input and retained copy. No native actors; not run locally, CI pending.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify CI and literal marker; continue independent ordinary valid-input work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedBodyDisplayTransitions": {
     "date": "2026-12-08",
     "base": "6d88a9f7bc5adca51264c4f5cbb849942f3db13d",

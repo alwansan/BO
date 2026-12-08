@@ -1,3 +1,15 @@
+## Chat Work69 — قراءة مدخلات المضيف مع أدلة المسارات المستقلة للإطار الحالي، 2026-12-08
+
+على `43f2f59fc1d3f1ec43964bd2e54c9624786132af` CI 2/2: story47959630743/job147118331624 وUDP47959630648. السجل أكد ORIGINAL_COMMITTED_BODY_DISPLAY_TRANSITIONS_PASS؛ لا إعادة يدوية.
+
+خطوة مستقلة عن العرض: ObserveCommittedHostGameplayInputs في coop/story/host_committed_gameplay_input_observation.hpp يجمع COMMIT الممهّد وAllPadsReadyAtFrame/PadReady الحاليين مع ReadHostControlFrame. التوثيق المستقل لنطاق المسارات والمدخلات الكامل واجب على المستدعي؛ لا إثبات من epoch فقط. يخرج قيماً منفصلة لكل لاعب بدون dispatch أو pad write أو تخصيص actor أو تعديل الحراس أو المحرك/TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS: 2–4 مشاركين ومرحلتان، تقدم أدلة الملكية المستقلة اصطناعياً، نفس الإطار الأصلي لجميع المسارات، حركة إدخال كل ضيف، انتهاء ميزانية المدخلات الأقصر مع استمرار أدلة المسارات، idle مقابل neutral ونسخة مستقلة. لم يُشغّل محلياً؛ CI ينتظر. لا إثبات ممثل فعلي أو إطار أصلي حي.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم خطوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — مصالحة دورة عرض قيم الأجسام للمضيف والضيف، 2026-12-08
 
 على `6d88a9f7bc5adca51264c4f5cbb849942f3db13d` CI 2/2: story47958170212/job147113356191 وUDP47958170469. السجل أكد ORIGINAL_COMMITTED_GUEST_PRESENTATION_PASS؛ لا إعادة يدوية.
