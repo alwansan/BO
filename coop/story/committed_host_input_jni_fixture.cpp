@@ -58,6 +58,8 @@ struct SparseGuestView {
     OriginalObjectiveStorySnapshot objective{};
     uint64_t objectiveSerial=0;
     uint32_t successorTick=0;
+    OriginalGuestHostObjectInbox objects;
+    uint32_t objectPollStage=0,objectPollTick=0,retiredObjects=0;
     OriginalGuestHostWorldInbox players;
     OriginalGuestHostNpcInbox npcs;
     OriginalGuestCanonicalSourceBarrier barrier;
@@ -750,6 +752,12 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
     const auto oldIds=stageObjectiveIds(false);
     assert(!stream.successorTick&&stream.objectiveSerial==3&&stream.players.Tick()==11&&
         stream.players.Fresh(now)&&stream.npcs.Fresh(now));
+    // A valid ordered event may still be pending when the stage retires.
+    // Keep the inbox itself, revoke its old signed scope before accepting
+    // the new scene's events. No event is applied to native objects.
+    assert(stream.objectPollStage==1&&stream.objectPollTick==11&&stream.objects.Pending()==1);
+    const OriginalGuestLaunchMatchKey nextObjectKey{uint32_t(5500+10*count+self),
+        next.scene_epoch,43,0,uint32_t(next.nonce),0,2,uint8_t(self),next.participants};
     bo_story::GuestCommittedPresentationState old{};
     assert(stream.presentation.Poll(stream.mission,previous,&stream.objective,oldScope,
         oldIds,oldKey,oldScene,stream.barrier,stream.players,stream.npcs,
@@ -762,6 +770,9 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
         assert(!bo_story::CaptureCommittedHostObjectives(host,previous,oldScope,example));
     }
     assert(stream.mission.AcceptNextPrepare(previous,next,true));
+    stream.retiredObjects=uint32_t(stream.objects.Pending());
+    assert(stream.objects.CheckLocalLaunch(nextObjectKey)&&
+        !stream.objects.Pending()&&!stream.objects.Poisoned());
     // Same old values are still fresh: PREPARE retires them, not a timeout.
     bo_story::GuestCommittedIndependentPresentationState split{};
     assert(bo_story::PrepareGuestCommittedIndependentPresentation(stream.mission,
@@ -955,6 +966,88 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
         result[used++]=jint(row.counter);result[used++]=jint(row.state);
     }
     stream.successorTick=uint32_t(tick);
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
+
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
+    JNIEnv* env,jclass,jint count,jint self,jint stage,jint tick,jintArray eventFrame,
+    jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||stage<1||stage>2||
+       tick<1||tick>(stage==1?11:4)||localAt<=0)return nullptr;
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    const bool successor=stage==2;
+    const bo_story::MissionTicket ticket=successor?successorTicket(count):
+        bo_story::MissionTicket{uint64_t(301+count),uint64_t(2300+count),
+            0,1,uint32_t(2310+count),uint8_t((1u<<count)-1u)};
+    const OriginalGuestLaunchMatchKey key{uint32_t((successor?5500:5000)+10*count+self),
+        ticket.scene_epoch,43,0,uint32_t(ticket.nonce),0,uint8_t(stage),uint8_t(self),
+        ticket.participants};
+    const uint64_t scene=(successor?6500u:6000u)+10u*uint64_t(count)+uint64_t(self);
+    const uint64_t now=uint64_t(localAt)+3u;
+    if(!stream.mission.MatchesCommitted(ticket,uint8_t(self))||
+       !stream.players.MatchesSourceScope(key)||stream.players.Tick()!=uint32_t(tick)||
+       !stream.players.Fresh(now)||!stream.npcs.MatchesSourceScope(key)||
+       !stream.npcs.Fresh(now))return nullptr;
+    if(stream.objectPollStage==uint32_t(stage)){
+        if(stream.objectPollTick+1u!=uint32_t(tick))return nullptr;
+    }else{
+        if(tick!=1||stream.objectPollStage+1u!=uint32_t(stage))return nullptr;
+        if(successor)assert(stream.objectPollTick==11&&stream.retiredObjects==1&&
+            !stream.objects.Pending());
+    }
+    const bool incoming=tick==1||tick==2||tick==4||(!successor&&tick==11);
+    if(bool(eventFrame)!=incoming)return nullptr;
+    assert(stream.objects.CheckLocalLaunch(key)&&!stream.objects.Poisoned());
+    if(eventFrame){
+        const jsize n=env->GetArrayLength(eventFrame);
+        if(env->ExceptionCheck()||(n!=10&&n!=14))return nullptr;
+        std::array<jint,14> raw{};
+        env->GetIntArrayRegion(eventFrame,0,n,raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<int32_t,14> words{};
+        for(jsize i=0;i<n;++i)words[std::size_t(i)]=int32_t(raw[std::size_t(i)]);
+        if(!stream.objects.Ingest(words.data(),std::size_t(n),key))return nullptr;
+    }
+    const bool coherent=stream.barrier.MatchesForApplication(key,scene,
+        stream.players,stream.npcs,now);
+    assert(coherent==(tick>=3));
+    // Detached inspection only. This is NOT a production Take/apply loop:
+    // no resolver, original actor, object callback or state mutation.
+    // Simulate a consumer not polling the last old-stage event so PREPARE
+    // has a real outstanding value to retire in the same native inbox.
+    const bool inspect=coherent&&!(stage==1&&tick==11);
+    std::array<jint,3+2*14> result{};
+    std::size_t used=3;
+    unsigned read=0;
+    if(inspect)while(stream.objects.Pending()){
+        assert(read<2);
+        OriginalHostObjectEvent part{},value{};
+        OriginalUnitPropKey authored{};
+        const bool isPart=stream.objects.PeekPart(key,part,authored);
+        assert(stream.objects.Take(value));
+        assert(isPart==(value.kind==OriginalHostObjectEvent::PartDepleted));
+        if(isPart)assert(part.sequence==value.sequence&&
+            authored.level==key.level&&authored.stage==key.stage&&
+            authored.unitIndex==uint32_t(value.objectKey>>32)&&
+            authored.recordCount==uint32_t((value.objectKey>>16)&65535u)&&
+            authored.ordinal==uint32_t(value.objectKey&65535u));
+        const jint fields[]={jint(value.sceneEpoch),jint(value.revision),
+            jint(value.token>>32),jint(value.token&0xffffffffu),jint(value.sequence),
+            jint(value.tick),jint(value.objectKey>>32),jint(value.objectKey&0xffffffffu),
+            value.kind,value.state,value.partIndex,value.partCount,
+            jint(value.partDefinition),jint(value.previousHealthBits)};
+        for(auto field:fields)result[used++]=field;
+        ++read;
+    }
+    assert(!stream.objects.Poisoned());
+    result[0]=jint(stream.objects.Pending());result[1]=jint(read);
+    result[2]=successor&&tick==1?jint(stream.retiredObjects):0;
+    stream.objectPollStage=uint32_t(stage);stream.objectPollTick=uint32_t(tick);
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,jsize(used),result.data());

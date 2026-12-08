@@ -1,3 +1,15 @@
+## Chat Work — أحداث العالم المرتبة عبر JVM/JNI وعمر المرحلة، 2026-12-08
+
+على `12b094e4b5076ebb91af502a9fba1e75a6c45669` CI 2/2: UDP48019648451 وstory48019648551/job147317272434. ثبت ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures=6 records=9 transfers=12 displayRows=18 retiredSlots=6 updatedSlots=6. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس حالات الضيوف sparse تتلقى أحداث كائنات اصطناعية صالحة من RoomObjectEventWire الحقيقي، عبر شكل JNI 10/14 كلمة إلى OriginalGuestHostObjectInbox الحالي. يحتفظ بالحدثين الأولين حتى تأكيد زوج المصدر؛ يقرأ test-only detached FIFO بالترتيب بعد التماسك، بما فيه payload الجزء وauthored key، ويترك حدثاً صالحاً معلقاً عند نهاية المرحلة الأولى. PREPARE يسحب المعلق عبر CheckLocalLaunch للمرحلة الأحدث دون استبدال inbox؛ تبدأ المرحلة الجديدة بتسلسل 1 وتقرأ أحداثاً جديدة فقط. Java يقارن كل حقل مع oracle مستقل. القراءة Take للاختبار فقط، لا ربط بتطبيق فعلي ولا محرك/محلل هوية/كتابة/أثر على العالم أو تقدم المهمة، ولا ادعاء نقل TLS. لا تغيير الحراس أو الإنتاج أو workflow أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers=42 preCoherencePolls=24 orderedReads=36 retiredPending=6 partRows=12. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — مصدر NPC غير فارغ في المرحلة التالية ضمن JVM/JNI، 2026-12-08
 
 على `33fd3f571dee3b10280ae17e4fe53a6cde38a0ab` CI 2/2: UDP48018151202 وstory48018151137/job147312209880. ثبت ORIGINAL_COMMITTED_HOST_READBACK_OFFER_JVM_JNI_PASS publications=33 sourceRows=99 normalRecipients=66. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

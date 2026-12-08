@@ -1,4 +1,28 @@
 {
+  "workChatObjectEventStageJvmJni": {
+    "date": "2026-12-08",
+    "base": "12b094e4b5076ebb91af502a9fba1e75a6c45669",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48019648551,
+      "storyJob": 147317272434,
+      "udp": 48019648451,
+      "marker": "ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures=6 records=9 transfers=12 displayRows=18 retiredSlots=6 updatedSlots=6",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Integrate valid synthetic object event values from actual Java RoomObjectEventWire codec into the existing native scoped FIFO via JVM JNI in same sparse guest instances across both stages. Retain pre-coherence events, read exact ordered detached values after canonical source qualification, verify part payload and authored key; one pending event per guest revoked on successor PREPARE without replacing inbox, new stage sequence restarts. Test-only Take inspection, no actor resolution, application, actual prop transition, live transport or production/guard/workflow changes.",
+    "test": "ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers=42 preCoherencePolls=24 orderedReads=36 retiredPending=6 partRows=12 expected. No local run; automatic CI pending.",
+    "blocker": "Actual original actor ownership, engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatNpcStageLifetimeJvmJni": {
     "date": "2026-12-08",
     "base": "33fd3f571dee3b10280ae17e4fe53a6cde38a0ab",
