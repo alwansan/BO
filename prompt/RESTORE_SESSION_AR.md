@@ -1,3 +1,13 @@
+## Chat Work — دمج الأحداث الاعتيادية وتدمير جزء مثبت في المنسق نفسه، 2026-12-08
+
+على `ad3e748e069a91e75f52447a6a6416fad37f1351`: Story48103885652/job147610228185 وUDP48103885598 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_CANONICAL_OBJECTS_JVM_JNI_PASS transfers=36 npcWaiting=6 headWaiting=6 npcReadbacks=12 firstSlice=24 secondSlice=12 quiet=6 partsStable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: رابع جزء اصطناعي من نفس العنصر، التقاط before/after مستقل لدى المضيف عبر sampler وpayload ثم Java codec؛ FIFO نفسه بعد seq12 يستقبل ثلاثة أحداث اعتيادية، جزء seq16، ثم حدث seq17. تطبيق الجزء عبر عقد الإذن والقفل الموجودين أو إيصال تقارب طبيعي مستقل؛ كلاهما يستهلك الخانة الرابعة من المنسق نفسه، يبقى الذيل إلى poll التالي ثم poll هادئ. ثبات الأجزاء الثلاثة السابقة والجار وNPC والأحداث السابقة والأهداف ومصدر البشر. لا تعديل إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_MIXED_OBJECTS_JVM_JNI_PASS transfers=30 firstOrdinary=18 parts=6 leased=4 natural=2 suffix=6 quiet=6 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تكامل NPC مع FIFO أحداث العالم وتطبيق محدود، 2026-12-08
 
 على `9607a91229e08756b40623cc8bac286224313645`: Story48102137202/job147604009124 وUDP48102137134 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_RECOVERY_JVM_JNI_PASS rejected=12 retained=6 empty=6 returned=6 quiet=30 readbacks=12 partsStable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

@@ -1,4 +1,24 @@
 {
+  "workChatRestartMixedObjectsJvmJni": {
+    "date": "2026-12-08",
+    "base": "ad3e748e069a91e75f52447a6a6416fad37f1351",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48103885652,
+      "storyJob": 147610228185,
+      "udp": 48103885598,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_CANONICAL_OBJECTS_JVM_JNI_PASS transfers=36 npcWaiting=6 headWaiting=6 npcReadbacks=12 firstSlice=24 secondSlice=12 quiet=6 partsStable=30",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only fourth distinct authored part fixture observation captured through existing native sampler/payload and Java codec. Same canonical coordinator and FIFO after seq12 receive three ordinary events, a valid part depletion seq16, and one ordinary suffix. Fourth endpoint has independently authored local prestate; either actual synthetic generation-leased write or independent natural receipt. Both spend the fourth slot, suffix retained for next poll, third poll quiet. Existing part checks unchanged; stable first three endpoints, neighbor, prior objects, NPCs, human source and objective selection. No production, guards, workflows or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_MIXED_OBJECTS_JVM_JNI_PASS transfers=30 firstOrdinary=18 parts=6 leased=4 natural=2 suffix=6 quiet=6 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "All handles, bytes, host/local observations and generic object callback results are synthetic. No original engine application, live TLS, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartCanonicalObjectsJvmJni": {
     "date": "2026-12-08",
     "base": "9607a91229e08756b40623cc8bac286224313645",
