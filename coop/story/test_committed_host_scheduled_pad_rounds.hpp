@@ -10,6 +10,7 @@
 #include "guest_committed_puppet_values.hpp"
 #include "guest_committed_pose_ingress.hpp"
 #include "host_committed_pose_ingress.hpp"
+#include "host_actor_pose_readback.hpp"
 #include "../room_network/original_all_other_humans_contract.hpp"
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
@@ -220,10 +221,53 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 }
                 // Independently read fixture positions after the scheduler;
                 // the source is NOT the pad values or a guessed trajectory.
+                // Source-layout fixture: an independent bounded memory
+                // reader exposes the original actor fields after Update.
+                // The provider attests lifetime only in this fixture.
+                struct PoseMemory {
+                    uint32_t actor=0;
+                    std::array<float,5> fields{};
+                    bool Contains(uint32_t address,uint32_t n)const noexcept{
+                        return address>=actor&&uint64_t(address)+n<=uint64_t(actor)+0x900u;
+                    }
+                    bool Read32(uint32_t address,uint32_t& value)const noexcept{
+                        if(!Contains(address,4u))return false;
+                        switch(address-actor){
+                        case 0:value=0x28CFE0u;return true;
+                        case 0xC4:value=2u;return true;
+                        case 0xA0:value=std::bit_cast<uint32_t>(fields[0]);return true;
+                        case 0xA4:value=std::bit_cast<uint32_t>(fields[1]);return true;
+                        case 0xA8:value=std::bit_cast<uint32_t>(fields[2]);return true;
+                        case 0xF0:value=std::bit_cast<uint32_t>(fields[3]);return true;
+                        case 0xF8:value=std::bit_cast<uint32_t>(fields[4]);return true;
+                        default:return false;
+                        }
+                    }
+                };
+                constexpr std::array<float,5> fx{0.f,0.f,1.f,0.f,-1.f};
+                constexpr std::array<float,5> fz{0.f,1.f,0.f,-1.f,0.f};
+                constexpr std::array<int32_t,5> yaw{0,0,9000,18000,-9000};
                 std::array<HostWorldReadbackRow,4> rows{};
                 for(uint8_t id=1;id<=count;++id){
-                    rows[count-id]={scene.originalScene,generations[id],frame,
-                        {id,world.x[id],world.y[id],int32_t(100*id),1000*id,0}};
+                    const uint32_t actor=id==1?scene.p1Actor:proofs[id].resources.actor;
+                    const HostActorPoseBinding binding{scene.originalScene,generations[id],
+                        frame,actor,id,0};
+                    const PoseMemory memory{actor,{float(world.x[id])/100.f,
+                        float(world.y[id])/100.f,float(id),fx[id],fz[id]}};
+                    unsigned witnessed=0;
+                    const auto row=ReadHostActorPoseRow(binding,memory,[&](const auto& live)noexcept{
+                        ++witnessed;
+                        return world.active==1&&!world.batch&&
+                            updated==OriginalHumanUpdateStatus::Updated&&
+                            live.nativeScene==scene.originalScene&&live.originalFrame==frame&&
+                            live.peer==id&&live.actorGeneration==generations[id]&&
+                            live.actor==(id==1?scene.p1Actor:proofs[id].resources.actor)&&
+                            (id==1||lanes.PadReady(id,ticket.scene_epoch))&&!live.flags;
+                    });
+                    assert(row&&witnessed==5&&row->pose.id==id&&
+                        row->pose.x==world.x[id]&&row->pose.y==world.y[id]&&
+                        row->pose.z==100*id&&row->pose.yaw==yaw[id]&&!row->pose.flags);
+                    rows[count-id]=*row;
                 }
                 const auto captured=CaptureCommittedHostWorldReadback(host,ticket,lanes,
                     scene.originalScene,frame,42,updated,true,generations,
@@ -401,5 +445,6 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     std::cout<<"ORIGINAL_COMMITTED_READBACK_BODY_DISPLAY_CHAIN_PASS scheduler readback through host and guest source inboxes, existing committed pose gates and body reconciliation, independent receiver clocks, three guest confirmations and stage retirement; fixture only\n";
     std::cout<<"ORIGINAL_COMMITTED_GUEST_POSE_INGRESS_PASS new scoped guest inbox acceptance supplies complete pose gate input, self stays hidden, receive clock and shortened budget unchanged; fixture only\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_POSE_INGRESS_PASS host remote pose input from newly accepted other-human source, P1 from same current post-update readback only, preserved read clock and 350ms budget, all perspectives across two stages; fixture only\n";
+    std::cout<<"ORIGINAL_COMMITTED_HOST_ACTOR_POSE_READBACK_PASS original-layout feet and forward quantization, independent fixture actor bindings and five lifetime observations per row, exact canonical body display across all perspectives and two stages; no native IO provider\n";
 }
 } // namespace bo_story

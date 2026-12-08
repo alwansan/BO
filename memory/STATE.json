@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedHostActorPoseReadback": {
+    "date": "2026-12-08",
+    "base": "28feb770e5230255ea813afdbe557eadc46477e8",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47974781908,
+      "storyJob": 147169384417,
+      "udp": 47974781958,
+      "marker": "ORIGINAL_COMMITTED_HOST_POSE_INGRESS_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "ReadHostActorPoseRow composes the existing original player vector span checks, kind-2/vtable identity and existing feet/forward quantization. It independently checks the caller's current binding before/after each of two bounded raw observations and after quantization, and requires independently proven native lifetime, actor layout, frame, generation and flags. No original IO implementation, native hook, actor setup, guard change, writes or source age.",
+    "test": "ORIGINAL_COMMITTED_HOST_ACTOR_POSE_READBACK_PASS expected: scheduler fixture supplies distinct bounded memory readers of source-known feet/forward fields rather than precomputed pose rows; exact signed headings and positions, five current-binding observations per row, all perspectives 2–4 players/two stages. Synthetic IO/lifetime; not run locally; CI pending.",
+    "blocker": "Original extra-human native setup and allocation lifetime IO remain unimplemented. The new reader is not installed; no assumption that kind-2 identity alone proves ownership.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and literal marker, continue independent ordinary valid-input functional integration. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostPoseIngress": {
     "date": "2026-12-08",
     "base": "8e7922e3b2fb9675611759d53b871e2fac2b4da4",
