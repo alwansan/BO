@@ -1,0 +1,146 @@
+{
+  "run": 48110513644,
+  "job": 147633931766,
+  "sourceRevision": "414d841ec18ad9dfca9a21b75ee926c1af1a7a61",
+  "workflowConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48108373853,
+    "archiveOnly": true,
+    "negativeControlsRejected": 152,
+    "fixtureCount": 12,
+    "nestedFailureDictionariesRetained": 9,
+    "completedPartialChecksRetained": 5,
+    "emptyIncompleteChecksRetained": 4,
+    "runtimeCandidateApplied": false,
+    "androidAcceptance": false
+  },
+  "aggregate": {
+    "androidAcceptance": false,
+    "fixtureCount": 9,
+    "fixtures": {
+      "dependency_rejection": {
+        "candidateSerializedBytes": 736,
+        "completedLoaderEntries": null,
+        "jsonRoundTripExact": true,
+        "newSerializedDiagnosticKey": null,
+        "oldSerializedBytes": 736,
+        "sameControlTrace": true,
+        "sameNonDiagnosticReport": true,
+        "sameOutcome": true,
+        "stdoutMatchesWrittenJson": true,
+        "syntheticAdmissionReached": false
+      },
+      "existing_admission": {
+        "candidateSerializedBytes": 1093,
+        "completedLoaderEntries": null,
+        "jsonRoundTripExact": true,
+        "newSerializedDiagnosticKey": null,
+        "oldSerializedBytes": 1093,
+        "sameControlTrace": true,
+        "sameNonDiagnosticReport": true,
+        "sameOutcome": true,
+        "stdoutMatchesWrittenJson": true,
+        "syntheticAdmissionReached": true
+      },
+      "initial_completed_nonzero": {
+        "candidateSerializedBytes": 907,
+        "completedLoaderEntries": 2,
+        "jsonRoundTripExact": true,
+        "newSerializedDiagnosticKey": "initialVersionDiagnostic",
+        "oldSerializedBytes": 215,
+        "sameControlTrace": true,
+        "sameNonDiagnosticReport": true,
+        "sameOutcome": true,
+        "stdoutMatchesWrittenJson": true,
+        "syntheticAdmissionReached": false
+      },
+      "initial_launcher_oserror": {
+        "candidateSerializedBytes": 638,
+        "completedLoaderEntries": 0,
+        "jsonRoundTripExact": true,
+        "newSerializedDiagnosticKey": "initialVersionDiagnostic",
+        "oldSerializedBytes": 175,
+        "sameControlTrace": true,
+        "sameNonDiagnosticReport": true,
+        "sameOutcome": true,
+        "stdoutMatchesWrittenJson": true,
+        "syntheticAdmissionReached": false
+      },
+      "old_then_qemu_timeout": {
+        "candidateSerializedBytes": 1264,
+        "completedLoaderEntries": 1,
+        "jsonRoundTripExact": true,
+        "newSerializedDiagnosticKey": "runtimeDiagnostic",
+        "oldSerializedBytes": 692,
+        "sameControlTrace": true,
+        "sameNonDiagnosticReport": true,
+        "sameOutcome": true,
+        "stdoutMatchesWrittenJson": true,
+        "syntheticAdmissionReached": false
+      },
+      "provisioned_admission": {
+        "candidateSerializedBytes": 649,
+        "completedLoaderEntries": null,
+        "jsonRoundTripExact": true,
+        "newSerializedDiagnosticKey": null,
+        "oldSerializedBytes": 649,
+        "sameControlTrace": true,
+        "sameNonDiagnosticReport": true,
+        "sameOutcome": true,
+        "stdoutMatchesWrittenJson": true,
+        "syntheticAdmissionReached": true
+      },
+      "provisioned_completed_nonzero": {
+        "candidateSerializedBytes": 934,
+        "completedLoaderEntries": 2,
+        "jsonRoundTripExact": true,
+        "newSerializedDiagnosticKey": "runtimeDiagnostic",
+        "oldSerializedBytes": 249,
+        "sameControlTrace": true,
+        "sameNonDiagnosticReport": true,
+        "sameOutcome": true,
+        "stdoutMatchesWrittenJson": true,
+        "syntheticAdmissionReached": false
+      },
+      "provisioned_qemu_timeout": {
+        "candidateSerializedBytes": 788,
+        "completedLoaderEntries": 1,
+        "jsonRoundTripExact": true,
+        "newSerializedDiagnosticKey": "runtimeDiagnostic",
+        "oldSerializedBytes": 216,
+        "sameControlTrace": true,
+        "sameNonDiagnosticReport": true,
+        "sameOutcome": true,
+        "stdoutMatchesWrittenJson": true,
+        "syntheticAdmissionReached": false
+      },
+      "version_timeout": {
+        "candidateSerializedBytes": 489,
+        "completedLoaderEntries": null,
+        "jsonRoundTripExact": true,
+        "newSerializedDiagnosticKey": "runtimeDiagnostic",
+        "oldSerializedBytes": 216,
+        "sameControlTrace": true,
+        "sameNonDiagnosticReport": true,
+        "sameOutcome": true,
+        "stdoutMatchesWrittenJson": true,
+        "syntheticAdmissionReached": false
+      }
+    },
+    "historicalRootCauseVerified": false,
+    "newSerializedDiagnosticReports": 6,
+    "outcome": "BATCH212_FINAL_REPORT_RETENTION_FAKE_SINK_PASS",
+    "permissionsChanged": false,
+    "realCommandsExecuted": false,
+    "realReportFileWritten": false,
+    "runtimeCandidateApplied": false,
+    "syntheticAdmissionCount": 2
+  },
+  "sourceBlobs": {
+    "finalSink": "68bfdd90fbe75340ebec038ec62b70ca414496cf",
+    "composed": "d0a2f98dba4d981d133662ac483356fd01ad6226",
+    "caller": "03ede8a22b1d66ddc7490fceb91ee06469bedc01",
+    "helper": "3b221730bf615dcdf74d642af1fa74456739804c",
+    "fakeIo": "853d17d781095b38ae687bfc2826ccf151528c4e"
+  }
+}

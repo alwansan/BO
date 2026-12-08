@@ -1,0 +1,5 @@
+# Host Linux epoll one-shot eventfd readiness
+
+Separate host-only functional baseline, not a repeat of prior Android ALooper registration/removal or local descriptor transfer. Two owned nonblocking CLOEXEC eventfds and one owned epoll instance. Use EPOLLIN | EPOLLONESHOT; verify unread A suppressed after first delivery and extra write while disarmed, B independently delivered and disarmed, rearm A returns its exact preserved counter8, drain to EAGAIN, empty rearm does not report readiness until new write11, rearm B later returns its preserved counter7. Final drains, rearm both empty, unregister and retire all objects.
+
+Exact 30 logical events, 5 notifications (A,B,A,A,B), 5 rearms, 6 immediate idle observations, 4 writes summing26, 3 reads [8,7,11] summing26, 3 EAGAIN checks, 2 registrations/unregistrations. Fixed logical trace SHA-256; no raw FD or addresses retained. Bounded expected-readiness wait, immediate idle polls, no performance or general concurrency assertion. Single attempt, stop on failure. No network, installation, SDK, emulator or permission changes. Host Linux only, not Android ALooper/ARM64/game/phone acceptance.
