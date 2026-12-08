@@ -2,6 +2,7 @@
 // Ordinary accepted pose rows, detached display lifetimes only.
 #pragma once
 #include "committed_body_display_consumer.hpp"
+#include "committed_body_motion_display.hpp"
 #include "host_committed_puppet_values.hpp"
 #include "guest_committed_puppet_values.hpp"
 #include <cassert>
@@ -18,7 +19,9 @@ inline void OrdinaryCommittedBodyDisplayTransitions(){
             HostMissionBarrier host;
             GuestMissionBarrier guest;
             CommittedBodyDisplayConsumer consumer;
+            CommittedBodyMotionDisplay motion;
             BodyDisplayChange frame{};
+            CommittedBodyMotionDisplayState motionFrame{};
             MissionTicket ticket{171,990,0,1,990,mask},commit{};
             uint64_t now=14000,lifetime=1;
             for(unsigned stage=0;stage<2;++stage){
@@ -92,6 +95,11 @@ inline void OrdinaryCommittedBodyDisplayTransitions(){
                     else current=ReadCommittedGuestPuppetValues(guest,ticket,key,88,barrier,
                         world,npcs,gate,pool,generations,true,true,now);
                     assert(consumer.Poll(ticket,self,lifetime,current,frame));
+                    assert(motion.Poll(ticket,self,lifetime,30,current,motionFrame));
+                    assert(motionFrame.display.current.visibleMask==frame.current.visibleMask&&
+                        motionFrame.display.current.sourceTick==frame.current.sourceTick&&
+                        motionFrame.display.current.receiptMs==frame.current.receiptMs);
+                    assert(!motionFrame.desiredClip[self]);
                 };
                 auto full=[&]{
                     assert(frame.current.visibleMask==other&&frame.current.self==self&&
@@ -109,6 +117,8 @@ inline void OrdinaryCommittedBodyDisplayTransitions(){
                 PuppetPoseBatch accepted{};
                 assert(gate.Accept(plan,pool,generations,sample,now,accepted));
                 poll();full();
+                for(uint8_t id=1;id<=count;++id)
+                    assert(motionFrame.desiredClip[id]==(id==self?0u:1u));
                 assert(frame.replaceAll&&frame.addedMask==other&&
                     frame.retiredMask==(stage?other:0)&&!frame.movedMask);
                 const auto retained=frame.current;
@@ -124,14 +134,45 @@ inline void OrdinaryCommittedBodyDisplayTransitions(){
                 // The next valid source arrives before its pinned pose.
                 now+=10;publish();poll();
                 assert(!frame.current.visibleMask&&frame.retiredMask==other&&!frame.addedMask);
+                for(auto clip:motionFrame.desiredClip)assert(!clip);
                 poll();assert(!frame.current.visibleMask&&!frame.retiredMask);
                 assert(gate.AcceptContinuing(pool,generations,sample,now,accepted));
                 poll();full();assert(frame.replaceAll&&frame.addedMask==other&&!frame.retiredMask);
                 assert(retained.bodies[moving].xCm+45==frame.current.bodies[moving].xCm);
+                auto clips=[&](uint8_t walking){
+                    for(uint8_t id=1;id<=count;++id)
+                        assert(motionFrame.desiredClip[id]==(id==self?0u:id==walking?2u:1u));
+                };
+                auto step=[&]{
+                    now+=10;publish();
+                    assert(gate.AcceptContinuing(pool,generations,sample,now,accepted));
+                    poll();full();
+                };
+                clips(0); // reacquired body starts idle, not old history
+                for(uint8_t peer=1;peer<=count;++peer){
+                    if(peer==self)continue;
+                    // Distinct accepted X/Z moves establish walking intent
+                    // for this peer only; a duplicate poll is not a sample.
+                    sample.humans[peer].zCm+=40;step();clips(0);
+                    poll();clips(0);
+                    sample.humans[peer].xCm+=40;step();clips(peer);
+                    poll();clips(peer);
+                    // Changing only height/yaw while feet stop is two
+                    // ordinary stationary samples under the existing policy.
+                    sample.humans[peer].yCm+=20;sample.humans[peer].yawCentiDeg+=100;
+                    step();clips(peer);
+                    sample.humans[peer].yCm+=20;sample.humans[peer].yawCentiDeg+=100;
+                    step();clips(0);
+                }
+                // Leave one peer walking at the stage boundary so a skipped
+                // loading poll cannot carry its clip to the next lifetime.
+                sample.humans[moving].zCm+=40;step();clips(0);
+                sample.humans[moving].zCm+=40;step();clips(moving);
                 now+=10;
             }
         }
     }
     std::cout<<"ORIGINAL_COMMITTED_BODY_DISPLAY_TRANSITIONS_PASS each perspective, absolute rows, stationary tick, independent motion, hide and replace, new stage without loading poll; detached only\n";
+    std::cout<<"ORIGINAL_COMMITTED_BODY_MOTION_DISPLAY_PASS gated per-peer feet motion, duplicate poll, stationary feet despite height/yaw changes, source loss and new stage; cosmetic intent only\n";
 }
 } // namespace bo_story

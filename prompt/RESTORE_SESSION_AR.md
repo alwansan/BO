@@ -1,3 +1,15 @@
+## Chat Work69 — نية المشي والوقوف لكل جسم زميل، 2026-12-08
+
+على `26eef9625555f16178620ad64762c93e07a9bba1` CI 2/2: story47966674296/job147142119667 وUDP47966674300. السجل أكد ORIGINAL_COMMITTED_HOST_POST_UPDATE_READBACK_PASS؛ لا إعادة يدوية.
+
+خطوة مستقلة: CommittedBodyMotionDisplay في coop/story/committed_body_motion_display.hpp يركب مصالحة الجسم الحالية مع OriginalRemoteHumanMotionPlan لكل ID. tick/receipt الأصليان وX/Z للقدم فقط، لا poll time أو Y أو yaw أو pad. يمسح history عند اختفاء/استبدال الجسم أو تغير revision المختار المستقل. مخرجات نية idle/move فقط، لا animation call/render/engine/actor/AI أو تغيير الحراس ولا تمديد عمر المصدر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_BODY_MOTION_DISPLAY_PASS: كل منظور 2–4 مشاركين ومرحلتان، حركة كل زميل بعد عينتين مستقلتين، poll مكرر لا يحسب عينة، تغير Y/yaw مع ثبات القدم يؤدي idle، loss/recovery والمرحلة الجديدة دون poll التحميل. لم يُشغّل محلياً؛ CI ينتظر. لا دليل تحريك جسم فعلي.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم خطوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — قراءة مواقع العالم بعد تحديث اللاعبين، 2026-12-08
 
 على `ad64dae2eabf7631e00bd0ae6ec1f2c3d5efc3f4` CI 2/2: story47965172089/job147137133327 وUDP47965171971. السجل أكد ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS وأغلق خطأ التجميع؛ لا إعادة يدوية.

@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedBodyMotionDisplay": {
+    "date": "2026-12-08",
+    "base": "26eef9625555f16178620ad64762c93e07a9bba1",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47966674296,
+      "storyJob": 147142119667,
+      "udp": 47966674300,
+      "marker": "ORIGINAL_COMMITTED_HOST_POST_UPDATE_READBACK_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "CommittedBodyMotionDisplay composes current detached body reconciliation and existing OriginalRemoteHumanMotionPlan per peer. Uses accepted pose receipt/tick and feet X/Z, not poll time, Y height, yaw or pad; independent idle/move intent, reset on hidden/replaced identity or independently verified revision change. No retained source authority, new receive budget, animation/draw/engine/actor/AI writes or existing guard changes.",
+    "test": "ORIGINAL_COMMITTED_BODY_MOTION_DISPLAY_PASS expected: existing host/guest gated pose fixture every perspective 2–4 participants, two stages, each remote individually walks only after two new moving samples, duplicate poll does not advance hysteresis, Y/yaw changes with stationary X/Z yield idle after two samples, source loss/recovery and skipped-loading stage reset. Not run locally; CI pending. Cosmetic intent only.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify CI and literal marker; continue independent ordinary valid-input work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostPostUpdateReadback": {
     "date": "2026-12-08",
     "base": "ad64dae2eabf7631e00bd0ae6ec1f2c3d5efc3f4",
