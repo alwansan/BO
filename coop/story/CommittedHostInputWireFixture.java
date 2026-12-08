@@ -360,11 +360,27 @@ public final class CommittedHostInputWireFixture {
             if(part)++metrics[4];
         }
     }
+    private static int inspectAppearance(int[] values,int pos,int count,int stage,
+        int tick,boolean progress,int[] metrics){
+        final boolean coherent=tick>=3;
+        final boolean retired=stage==1&&tick>=6;
+        final boolean body=coherent&&!retired;
+        final int[] expected={coherent?count-1:0,body?count-1:0,progress?27:0,
+            retired?1:0,body?(stage==1?301:401):0,body?tick:0};
+        for(int value:expected)
+            check(values[pos++]==value,"Independent appearance lifetime and current source lanes");
+        if(stage==1&&tick==6)++metrics[0];
+        if(stage==1&&tick==7)++metrics[1];
+        if(retired&&progress)++metrics[2];
+        if(stage==2&&tick==3){++metrics[3];metrics[4]+=count-1;}
+        if(stage==2&&tick==4)++metrics[5];
+        return pos;
+    }
     // Ordinary continuation of the SAME previously exercised guest states.
     // The new scene/pose/descriptor values are independent synthetic inputs.
     private static void sparseSuccessor(int count,RoomStoryWire.Ticket previous,
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
-        int[] metrics,int[] npcMetrics,int[] objectMetrics)throws Exception{
+        int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -449,7 +465,7 @@ public final class CommittedHostInputWireFixture {
                 final int[] header={prepared.sceneEpoch,tick,self,visible,tick>=3?1:0,
                     tick==4?1:0,tick==4?1:0,tick==4?27:0,
                     tick>=3?currentNpcs[1]:0,visibleNpcs};
-                check(view!=null&&view.length==10+6*visible+6*visibleNpcs+(tick==4?270:0),
+                check(view!=null&&view.length==16+6*visible+6*visibleNpcs+(tick==4?270:0),
                     "Exact successor view size");
                 int pos=0;
                 for(int value:header)check(view[pos++]==value,"New independent display availability");
@@ -476,6 +492,7 @@ public final class CommittedHostInputWireFixture {
                     }
                     ++metrics[6];
                 }
+                pos=inspectAppearance(view,pos,count,2,tick,tick==4,appearanceMetrics);
                 check(pos==view.length,"Complete successor result");
                 inspectObjectValues(count,self,prepared,tick,objectFrame,at,objectMetrics);
             }
@@ -489,7 +506,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[6];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -788,7 +805,7 @@ public final class CommittedHostInputWireFixture {
                     if(objectiveComplete)++objectiveTransfers;
                     final boolean shown=tick>=3;
                     final int others=mask&~(1<<(self-1));
-                    check(received!=null&&received.length==32+6*(count-1)*(shown?3:1)+
+                    check(received!=null&&received.length==38+6*(count-1)*(shown?3:1)+
                         (shown?6*currentNpcs[2]+270:0)&&
                         received[0]==ticket.sceneEpoch&&received[1]==tick&&received[2]==self&&
                         received[3]==count-1,"Guest scoped value inbox");
@@ -870,6 +887,7 @@ public final class CommittedHostInputWireFixture {
                         else ++splitMissingViews;
                         if(tick==11)++splitRevokedViews;
                     }
+                    atRow=inspectAppearance(received,atRow,count,1,tick,independentShown,appearanceMetrics);
                     check(atRow==received.length,"Complete detached guest display");
                     inspectObjectValues(count,self,ticket,tick,objectFrame,guestAt,objectMetrics);
                     // Separate P2 receive history consumes the actual
@@ -965,8 +983,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics);
         }
+        check(java.util.Arrays.equals(appearanceMetrics,new int[]{6,6,30,6,14,6}),
+            "Complete independent appearance retirement and new-stage qualification");
+        System.out.println("ORIGINAL_COMMITTED_APPEARANCE_RETIREMENT_JVM_JNI_PASS hidden="+
+            appearanceMetrics[0]+" restoredStillHidden="+appearanceMetrics[1]+
+            " continuingProgress="+appearanceMetrics[2]+" recovered="+appearanceMetrics[3]+
+            " recoveredRows="+appearanceMetrics[4]+" recoveredProgress="+appearanceMetrics[5]+
+            " local fixture resource lifetime; no renderer");
         check(java.util.Arrays.equals(objectMetrics,new int[]{42,24,36,6,12,6,12,6,6,6,6,6,12,3,3,6,15,6,12,6}),
             "Complete detached ordered object stage lifetime");
         System.out.println("ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers="+

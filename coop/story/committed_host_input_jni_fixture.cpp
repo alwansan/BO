@@ -211,6 +211,29 @@ struct SparsePartIO {
         ++leasedWrites;return true;
     }
 };
+// Independent, fixture-only local appearance lane. Its pool and pinned
+// assignment are not shared with the baseline display.
+struct SparseAppearanceLane {
+    OriginalPuppetCanonicalPoseGate gate;
+    OriginalBotLookPlan plan{};
+    std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> pool{};
+    std::array<uint64_t,5> generations{};
+    OriginalBotSlotSource spare{};
+    void Begin(const bo_story::MissionTicket& ticket,uint8_t self){
+        pool={};plan={};
+        const bool next=ticket.stage==2;
+        pool[8]={uint32_t((next?800:700)+self),201,202,203,204};
+        for(uint8_t i=0;i<3;++i)
+            pool[30-i]={0,0,uint32_t(50+i),uint32_t(60+i),uint32_t(70+i)};
+        const uint64_t base=next?400u:300u;
+        generations={0,base+1,base+2,base+3,base+4};
+        OriginalBotPuppetPlanner planner;
+        assert(planner.Bind(ticket.scene_epoch,self,ticket.participants,true,true));
+        assert(planner.Plan(pool,generations,plan));
+        assert(gate.Arm(ticket.scene_epoch,ticket.nonce,self,ticket.participants,true,true));
+        spare=pool[plan.remotes[0].emptyOriginalCharacterSlot];
+    }
+};
 // Each guest has an independent fixture receive lifetime and clock.
 struct SparseGuestView {
     bo_story::GuestMissionBarrier mission;
@@ -220,6 +243,7 @@ struct SparseGuestView {
     uint32_t successorTick=0;
     OriginalGuestHostObjectInbox objects;
     SparsePartIO partIO;
+    SparseAppearanceLane appearance;
     uint32_t objectPollStage=0,objectPollTick=0,retiredObjects=0;
     OriginalGuestHostWorldInbox players;
     OriginalGuestHostNpcInbox npcs;
@@ -233,6 +257,65 @@ struct SparseGuestView {
     std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> pool{};
     std::array<uint64_t,5> generations{0,11,22,33,44};
 };
+// A normal local resource can become occupied independently of the
+// valid human/NPC/objective sources. Never rebind a poisoned gate on the
+// same committed stage. The actual next PREPARE retires this test lane.
+std::array<jint,6> PollSparseAppearance(SparseGuestView& stream,
+    const bo_story::MissionTicket& ticket,const OriginalGuestLaunchMatchKey& key,
+    uint64_t scene,const CanonicalHumanFrame& pose,uint64_t now,bool coherent,
+    const OriginalObjectiveStorySnapshot* objective,const OriginalObjectiveStoryScope& scope,
+    std::span<const OriginalObjectiveDescriptorId> ids,
+    const bo_story::GuestCommittedIndependentPresentationState& baseline){
+    auto& local=stream.appearance;
+    const bool next=ticket.stage==2;
+    if(pose.tick==1)local.Begin(ticket,key.selfSlot);
+    const auto slot=local.plan.remotes[0].emptyOriginalCharacterSlot;
+    if(coherent){
+        PuppetPoseBatch accepted{};
+        if(pose.tick==3)
+            assert(local.gate.Accept(local.plan,local.pool,local.generations,pose,now,accepted));
+        else if(next||pose.tick<=6)
+            assert(local.gate.AcceptContinuing(local.pool,local.generations,pose,now,accepted));
+        else{
+            if(pose.tick==7)local.pool[slot]=local.spare;
+            assert(!local.gate.AcceptContinuing(local.pool,local.generations,pose,now,accepted));
+        }
+        if(!next&&pose.tick==6){
+            // Ordinary local occupation, not a malformed network frame.
+            local.pool[slot].model=921;local.pool[slot].controller=922;
+        }
+    }
+    bo_story::GuestCommittedIndependentPresentationState observed{};
+    assert(bo_story::PrepareGuestCommittedIndependentPresentation(stream.mission,ticket,
+        objective,scope,ids,key,scene,stream.barrier,stream.players,stream.npcs,
+        local.gate,local.pool,local.generations,true,true,[now]{return now;},observed));
+    const bool retired=!next&&pose.tick>=6;
+    assert(local.gate.Invalidated()==retired&&bool(observed.bodies)==(coherent&&!retired));
+    assert(bool(observed.battle)==bool(baseline.battle)&&
+        bool(observed.progress)==bool(baseline.progress));
+    if(observed.battle)assert(observed.battle->humanTick==baseline.battle->humanTick&&
+        observed.battle->npcTick==baseline.battle->npcTick&&
+        observed.battle->allies==baseline.battle->allies&&observed.battle->npcs==baseline.battle->npcs);
+    if(observed.progress)assert(observed.progress->objectives.scope==baseline.progress->objectives.scope&&
+        observed.progress->objectives.values==baseline.progress->objectives.values);
+    if(observed.bodies){
+        assert(baseline.bodies&&observed.bodies->sourceTick==pose.tick&&
+            observed.bodies->receiptMs==pose.receiptMs&&
+            observed.bodies->count==baseline.bodies->count);
+        for(uint8_t i=0;i<observed.bodies->count;++i){
+            const auto& row=observed.bodies->humans[i];
+            assert(row.id!=key.selfSlot&&row.lookSlot==8&&
+                row.opaqueModel==uint32_t((next?800:700)+key.selfSlot)&&
+                row.humanGeneration==(next?400u:300u)+row.id&&
+                bo_story::SameBodyDisplayPose(row,baseline.bodies->humans[i]));
+        }
+    }
+    return {observed.battle?observed.battle->allyCount:0,
+        observed.bodies?observed.bodies->count:0,
+        observed.progress?jint(observed.progress->objectives.values.size()):0,
+        retired?1:0,observed.bodies?jint(observed.bodies->humans[0].humanGeneration):0,
+        observed.bodies?jint(observed.bodies->sourceTick):0};
+}
 std::array<SparseGuestView,25> sparseGuestWorlds{};
 struct IntermittentGuest {
     SparseGuestView stream;
@@ -862,6 +945,11 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
         split.battle?split.battle->allyCount:0,split.battle?split.battle->npcCount:0,
         split.progress?jint(split.progress->objectives.values.size()):0};
     for(jint value:splitHeader)result[used++]=value;
+    const auto appearance=PollSparseAppearance(stream,ticket,expected,scene,*pose,checkedAt,
+        coherent,independentlySelected?&*independentlySelected:nullptr,
+        objectiveScope,objectiveIds,split);
+    assert(used+appearance.size()<=result.size());
+    for(jint value:appearance)result[used++]=value;
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
@@ -956,6 +1044,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
     // bytes in native storage until the new completed snapshot is selected.
     stream.players.InvalidateValues();stream.npcs.InvalidateValues();
     stream.barrier.Reset();assert(stream.gate.Reset());
+    assert(stream.appearance.gate.Invalidated()&&stream.appearance.gate.Reset());
     stream.generations={0,111,122,133,144};
     OriginalBotPuppetPlanner planner;
     assert(planner.Bind(next.scene_epoch,uint8_t(self),next.participants,true,true));
@@ -1107,7 +1196,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
         if(tick==4)assert(unified.scene.npcMask==(uint32_t(1)<<19)&&
             unified.scene.npcs[19]==current);
     }
-    std::array<jint,10+18+12+270> result{};
+    std::array<jint,10+18+12+270+6> result{};
     const jint header[]={jint(ticket.scene_epoch),tick,self,visible?count-1:0,
         split.battle?1:0,split.progress?1:0,unified.scene.visible?1:0,
         split.progress?jint(split.progress->objectives.values.size()):0,
@@ -1129,6 +1218,10 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
         for(auto value:row.descriptorId)result[used++]=jint(value);
         result[used++]=jint(row.counter);result[used++]=jint(row.state);
     }
+    const auto appearance=PollSparseAppearance(stream,ticket,key,scene,*pose,now,
+        visible,selected?&*selected:nullptr,scope,ids,split);
+    assert(used+appearance.size()<=result.size());
+    for(jint value:appearance)result[used++]=value;
     stream.successorTick=uint32_t(tick);
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;

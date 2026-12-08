@@ -1,3 +1,15 @@
+## Chat Work — استقلال عرض جسم الزميل عند انشغال المورد المحلي، 2026-12-08
+
+على `538ac55e7d2da367c944dfc38de89ea9214902b1` CI 2/2: Story48043019346/job147396928849 وUDP48043019322. ثبت ORIGINAL_COMMITTED_PART_PUBLICATION_LEASE_JVM_JNI_PASS publications=12 leasedWrites=6 converged=6 waiting=12. آخر خمسة تشغيلات ناجحة؛ إخفاقا TLS48034423381 وpreflight48034423377 للرأس السابق باقيان، والسبب التفصيلي OBJECTIVE_TLS_CHECK_FAIL غير مثبت. لا إعادة يدوية.
+
+فجوة مستقلة في عرض اللاعبين: lane محلية اصطناعية ثانية لكل ضيف تستعمل نفس مصادر Java/JNI المقبولة للحركة وNPC والأهداف، مع planner وgate حقيقيين ومجموعة محلية مستقلة. انشغال أول slot مثبت في tick6 بعد قبول المصدر الحالي يخفي الأجسام في lane البديلة فقط؛ تحريره في tick7 لا يحيي gate المتسممة على نفس COMMIT. battle/progress تستمر بقيم مطابقة للعرض الاعتيادي. PREPARE التالي الفعلي يعيد gate، وبعد تماسك المرحلة الثانية تقبل جيلاً محلياً جديداً. Java تقارن العدادات والأجيال في كل poll. لا محرك أو إنشاء actor أو renderer أو تغيير إنتاج/حراس/workflow/مختبر/TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_APPEARANCE_RETIREMENT_JVM_JNI_PASS hidden=6 restoredStillHidden=6 continuingProgress=30 recovered=6 recoveredRows=14 recoveredProgress=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — جيل النشر وقفل التطبيق المحلي المعزول عبر JVM/JNI، 2026-12-08
 
 على `6f2d57c1755acfa2db372c080b395ca3ba2889cc` آخر خمسة CI 3/5: Story48034423400/job147367418546 وUDP48034423404 وAndroid48034423440 نجحت. ثبت ORIGINAL_COMMITTED_OBJECT_NATIVE_FRAME_JVM_JNI_PASS base=15 part=6 transfers=42 retiredPending=6. TLS48034423381/job147367420158 فشل عند RoomWorldSnapshotTlsTest.guestReceiveBeforeLifecycle:202 (القائمة المتعارضة المعروفة)، بعد نجاح علامات Object TLS. Preflight48034423377/job147367418367 فشل OBJECTIVE_TLS_CHECK_FAIL؛ لا artifact مرفوع للتفاصيل؛ السبب التفصيلي غير مثبت. لا إعادة يدوية أو تغيير الحراس.

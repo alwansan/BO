@@ -1,4 +1,22 @@
 {
+  "workChatAppearanceRetirementJvmJni": {
+    "date": "2026-12-08",
+    "base": "538ac55e7d2da367c944dfc38de89ea9214902b1",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48043019346,
+      "storyJob": 147396928849,
+      "udp": 48043019322,
+      "marker": "ORIGINAL_COMMITTED_PART_PUBLICATION_LEASE_JVM_JNI_PASS publications=12 leasedWrites=6 converged=6 waiting=12",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior 6f2d57c TLS/preflight failures remain open."
+    },
+    "change": "Independent alternate guest local appearance lane driven by same accepted Java/JNI human/NPC/objective sources and actual pose gate/planner. Synthetic local occupation of first pinned empty slot at stage1 tick6 invalidates alternate gate after valid current frame; resource restored tick7 but no same-stage revive. Existing independent presentation retains exact battle/progress and baseline normal display remains intact. Actual next PREPARE resets alternate gate; successor accepts fresh local generations only after coherence, with same current values and no self body. Java checks counts and generation at every poll. No engine actor allocation, renderer, production, guard, workflow, transport or lab change.",
+    "test": "ORIGINAL_COMMITTED_APPEARANCE_RETIREMENT_JVM_JNI_PASS hidden=6 restoredStillHidden=6 continuingProgress=30 recovered=6 recoveredRows=14 recoveredProgress=6 expected. No local run; automatic CI required.",
+    "blocker": "TLS48034423381 and preflight48034423377 remain open (known conflicting roster close invariant and unverified OBJECTIVE_TLS_CHECK_FAIL cause); original engine application and two-phone shared gameplay unproven.",
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatPartPublicationLeaseJvmJni": {
     "date": "2026-12-08",
     "base": "6f2d57c1755acfa2db372c080b395ca3ba2889cc",
