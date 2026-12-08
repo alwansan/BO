@@ -80,3 +80,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch150_archive.mjs
       - name: Verify Batch 151 vertex copy readback failure archive only
         run: node qa/black-android-emulator/verify_batch151_archive.mjs
+      - name: Verify Batch 152 vertex subdata update archive only
+        run: node qa/black-android-emulator/verify_batch152_archive.mjs
