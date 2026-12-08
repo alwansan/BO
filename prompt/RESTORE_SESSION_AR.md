@@ -1,3 +1,13 @@
+## Chat Work — التحديث الدوري لمواضع البشر الساكنة، 2026-12-08
+
+على `5521d5944f2fde402a0332a6a95d548efa614091`: Story48155585454/job147793904755 وUDP48155585544 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_HEALTH_ONLY_JVM_JNI_PASS publications=12 transitions=24 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: لقطتا بشر tick27+count و28+count صالحتان بقيم مواضع واتجاهات وأعلام مطابقة تماماً للسابقة، مع receipt مستقل 578/648. قراءة بعد انتهاء مهلة المصدر السابق80ms، بقاء المصدر الحالي صالحاً فقط. نفس JNI والبوابة والعرضان، تحقق من عدم تغير قناع الحركة/التعيين ومن القيم الدقيقة، وثبات NPC26 والأهداف seq9 والأحداث78 والأجزاء والكتابات. لا استنتاج حركة أو اتصال أو محرك أصلي؛ لا تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_STATIONARY_HUMAN_REFRESH_JVM_JNI_PASS refreshes=12 quiet=18 pastPreviousDeadline=18 bodyRows=70 objectiveRows=810 npcRows=90 stable=30. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تبدل صحة NPC مع ثبات الموضع والعضوية، 2026-12-08
 
 على `fcd370261209d51883797dac52f6af1b0580812c`: Story48153679882/job147787200890 وUDP48153679864 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECTIVE_STATE_ONLY_JVM_JNI_PASS pending=12 completed=12 transitions=114 quiet=6 bodyRows=70 objectiveRows=810 npcRows=90 stable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

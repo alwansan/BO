@@ -1,4 +1,24 @@
 {
+  "workChatRestartStationaryHumanRefreshJvmJni": {
+    "date": "2026-12-08",
+    "base": "5521d5944f2fde402a0332a6a95d548efa614091",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48155585454,
+      "storyJob": 147793904755,
+      "udp": 48155585544,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_NPC_HEALTH_ONLY_JVM_JNI_PASS publications=12 transitions=24 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18",
+      "disposition": "Exact marker verified; earlier TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only valid periodic human publications tick27+count and 28+count, exactly identical poses from prior accepted frame, independent receipt timestamps 578/648. Poll past preceding 80ms receipt deadlines, only new current accepted source remains eligible. Verify both absolute presentation lanes and no body movement/add/retire/replacement, exact roster and all rows, stable NPC26, objective seq9, object/part state and writes. Synthetic Java codec/native scoped ingress only; no actual engine, network, production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_STATIONARY_HUMAN_REFRESH_JVM_JNI_PASS refreshes=12 quiet=18 pastPreviousDeadline=18 bodyRows=70 objectiveRows=810 npcRows=90 stable=30 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached JNI source and display; no original engine, live network, actual gameplay or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known network failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartNpcHealthOnlyJvmJni": {
     "date": "2026-12-08",
     "base": "fcd370261209d51883797dac52f6af1b0580812c",
