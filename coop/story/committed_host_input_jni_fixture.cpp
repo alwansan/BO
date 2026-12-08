@@ -271,6 +271,7 @@ struct SparseGuestView {
     unsigned restartPadPoll=0,restartWorldPoll=0,restartProgressPoll=0;
     unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0,restartRecoveryPoll=0,restartResumedPadPoll=0;
     bool restartResumedWorld=false;
+    bo_story::BodyDisplayState restartBeforeGap{},restartAfterGap{};
     bool restartObjectRetained=false;
     std::optional<bo_story::MissionTicket> successorPrepared;
     OriginalGuestHostObjectInbox objects;
@@ -2122,8 +2123,11 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartWorld(
         stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,
         stream.previousPoseReceipt,now,sample));
     assert(sample.count==(visible?count-1:0));
-    if(visible)assert(sample.fromTick==5&&sample.toTick==5&&sample.sampleMs==at&&
-        sample.fromReceiptMs==at&&sample.toReceiptMs==at&&sample.sceneEpoch==ticket.scene_epoch);
+    if(visible){
+        assert(sample.fromTick==5&&sample.toTick==5&&sample.sampleMs==at&&
+            sample.fromReceiptMs==at&&sample.toReceiptMs==at&&sample.sceneEpoch==ticket.scene_epoch);
+        stream.restartBeforeGap=display.display.current;
+    }
     std::array<jint,5+6*3+7+8*3+6*2> result{};
     std::size_t used=0;
     result[used++]=jint(stream.players.Tick());result[used++]=jint(pose->receiptMs);
@@ -2673,15 +2677,61 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartRecovery(
         if(!read(npcFrame,15,words)||words[1]!=2||
            !stream.npcs.IngestScoped(key,words.data(),words.size(),at+1,100,[now]{return now;}))return nullptr;
     }
+    std::optional<CanonicalHumanFrame> pose;
     if(worldFrame){
         std::array<int32_t,28> words{};
         if(!read(worldFrame,4+6*count,words)||words[1]!=phase+4)return nullptr;
-        const auto pose=bo_story::IngestCommittedGuestPoseFrame(stream.mission,ticket,key,true,
+        pose=bo_story::IngestCommittedGuestPoseFrame(stream.mission,ticket,key,true,
             stream.players,std::span<const int32_t>(words.data(),std::size_t(4+6*count)),at,80,[now]{return now;});
         if(!pose)return nullptr;
     }
     const bool coherent=stream.barrier.Observe(key,scene,stream.players,stream.npcs,now);
     assert(coherent==(phase>=4)&&stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now)==coherent);
+    // Preserve the same pinned appearance and consumer. Hide through the
+    // ordinary loss of freshness, not an invented engine teardown.
+    const auto others=uint8_t(ticket.participants&~(1u<<(self-1)));
+    const auto& beforeGap=stream.restartBeforeGap;
+    assert(beforeGap.visibleMask==others&&beforeGap.sourceTick==5&&beforeGap.localLifetime==3);
+    if(phase==4){
+        PuppetPoseBatch accepted{};
+        assert(pose&&stream.gate.AcceptContinuing(stream.pool,stream.generations,*pose,now,accepted));
+    }
+    const auto bodies=bo_story::ReadCommittedGuestPuppetValues(stream.mission,ticket,key,scene,
+        stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,now);
+    assert(bool(bodies)==coherent);
+    bo_story::CommittedBodyMotionDisplayState motion{};
+    assert(stream.motion.Poll(ticket,uint8_t(self),3,43,bodies,motion));
+    const auto& change=motion.display;
+    assert(change.current.visibleMask==(coherent?others:0)&&
+        change.retiredMask==(phase==1?others:0)&&change.addedMask==(phase==4?others:0)&&
+        !change.movedMask&&change.replaceAll==(phase!=5));
+    unsigned oldHistory=0;
+    if(coherent){
+        if(phase==4)stream.restartAfterGap=change.current;
+        const auto& endpoint=stream.restartAfterGap;
+        assert(endpoint.sourceTick==8&&change.current.sourceTick==8&&
+            endpoint.receiptMs==change.current.receiptMs&&endpoint.localLifetime==3);
+        PuppetPoseWindow window{};
+        assert(stream.gate.ReadPinnedPoseWindow(ticket.scene_epoch,ticket.nonce,uint8_t(self),
+            ticket.participants,true,true,stream.pool,stream.generations,now,window)&&
+            window.hasPrevious&&window.previous.sourceTick==5&&window.previous.receiptMs==beforeGap.receiptMs&&
+            now-window.previous.receiptMs>80&&now-window.previous.receiptMs<=350);
+        oldHistory=1;
+    }
+    for(uint8_t id=1;id<=4;++id){
+        const bool shown=coherent&&bool(others&(1u<<(id-1)));
+        assert(motion.desiredClip[id]==(shown?1u:0u));
+        if(shown)assert(bo_story::SameBodyDisplayAssignment(beforeGap.bodies[id],change.current.bodies[id]));
+    }
+    const uint64_t target=coherent?(beforeGap.receiptMs+stream.restartAfterGap.receiptMs)/2:at;
+    PuppetDisplaySample sample{};
+    assert(stream.sampler.Poll(stream.mission,ticket,key,scene,3,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,target,now,sample)&&
+        sample.count==(coherent?count-1:0));
+    if(coherent)assert(sample.fromTick==8&&sample.toTick==8&&
+        sample.fromReceiptMs==stream.restartAfterGap.receiptMs&&
+        sample.toReceiptMs==sample.fromReceiptMs&&sample.sampleMs==sample.fromReceiptMs);
+    else assert(!sample.fromTick&&!sample.toTick&&!sample.sampleMs);
     const auto players=stream.players;const auto npcs=stream.npcs;
     io.now=now;
     unsigned authorityChecks=0;
@@ -2711,7 +2761,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartRecovery(
         (phase==4?IsOriginalPartDepletion(third,after):after==third)&&
         io.publication.Generation()==7&&io.publications==1);
     if(phase>=2)assert(stream.players.SameAcceptedFrame(players,now)&&stream.npcs.SameAcceptedFrame(npcs,now));
-    std::array<jint,16+14> result{};
+    std::array<jint,16+14+12+10*3> result{};
     const jint header[]={jint(stream.objects.Pending()),coherent?1:0,phase<=3?1:phase==4?2:0,
         jint(stream.players.Tick()),jint(stream.npcs.Tick()),stream.players.Fresh(now)?1:0,
         stream.npcs.Fresh(now)?1:0,jint(io.writes),jint(io.publication.Generation()),jint(after.healthBits),
@@ -2726,6 +2776,20 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartRecovery(
             jint(row.partDefinition),jint(row.previousHealthBits)};
         for(jint word:fields)result[used++]=word;
     }
+    const jint appearance[]={change.current.visibleMask,change.retiredMask,change.addedMask,
+        change.movedMask,change.replaceAll?1:0,jint(change.current.sourceTick),
+        jint(sample.fromTick),jint(sample.toTick),jint(sample.sampleMs),sample.count,jint(oldHistory),
+        jint(change.current.receiptMs)};
+    for(jint word:appearance)result[used++]=word;
+    for(uint8_t i=0;i<sample.count;++i){
+        const auto& row=sample.humans[i];
+        assert(bo_story::SameBodyDisplayAssignment(row,change.current.bodies[row.id])&&
+            bo_story::SameBodyDisplayPose(row,change.current.bodies[row.id]));
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags,
+            jint(row.humanGeneration),jint(row.blankSlot),jint(row.lookSlot),jint(motion.desiredClip[row.id])};
+        for(jint word:fields)result[used++]=word;
+    }
+    assert(used<=result.size());
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,jsize(used),result.data());
@@ -2901,7 +2965,36 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartResumedWor
     assert(bo_story::PrepareGuestTeamBattleView(key,scene,stream.barrier,stream.players,stream.npcs,
         [now]{return now;},battle)&&battle.humanTick==9&&battle.npcTick==2&&
         battle.allyCount==count-1&&battle.npcCount==2);
-    std::array<jint,9+3*6+2*6> result{};
+    // Resume interpolation only BETWEEN the two current post-gap endpoints.
+    PuppetPoseBatch accepted{};
+    assert(stream.gate.AcceptContinuing(stream.pool,stream.generations,*pose,now,accepted));
+    const auto bodies=bo_story::ReadCommittedGuestPuppetValues(stream.mission,ticket,key,scene,
+        stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,now);
+    assert(bodies&&bodies->sourceTick==9&&bodies->receiptMs==at);
+    bo_story::CommittedBodyMotionDisplayState motion{};
+    assert(stream.motion.Poll(ticket,uint8_t(self),3,43,bodies,motion));
+    const auto& change=motion.display;
+    const auto& prior=stream.restartAfterGap;
+    const auto others=uint8_t(ticket.participants&~(1u<<(self-1)));
+    const auto moved=uint8_t(others&4u); // only peer 3 moved in the fixture
+    assert(prior.sourceTick==8&&prior.receiptMs+20==at&&prior.visibleMask==others&&
+        change.current.visibleMask==others&&!change.retiredMask&&!change.addedMask&&
+        change.movedMask==moved&&!change.replaceAll&&change.current.sourceTick==9);
+    const uint64_t midpoint=prior.receiptMs+10;
+    PuppetDisplaySample sample{};
+    assert(stream.sampler.Poll(stream.mission,ticket,key,scene,3,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,midpoint,now,sample)&&
+        sample.count==count-1&&sample.fromTick==8&&sample.toTick==9&&
+        sample.fromReceiptMs==prior.receiptMs&&sample.toReceiptMs==at&&sample.sampleMs==midpoint);
+    for(uint8_t i=0;i<sample.count;++i){
+        const auto& row=sample.humans[i];
+        const auto& current=change.current.bodies[row.id];
+        assert(bo_story::SameBodyDisplayAssignment(row,current)&&
+            bo_story::SameBodyDisplayAssignment(prior.bodies[row.id],current)&&
+            bo_story::SameBodyDisplayAssignment(stream.restartBeforeGap.bodies[row.id],current)&&
+            motion.desiredClip[row.id]==1);
+    }
+    std::array<jint,9+3*6+2*6+12+3*10> result{};
     std::size_t used=0;
     const jint header[]={9,2,jint(pose->receiptMs),battle.allyCount,battle.npcCount,
         jint(io.writes),jint(io.publication.Generation()),jint(stream.objects.Pending()),3};
@@ -2916,6 +3009,18 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartResumedWor
         const jint fields[]={row.slot,row.x,row.y,row.z,row.healthCenti,row.flags};
         for(jint word:fields)result[used++]=word;
     }
+    const jint appearance[]={change.current.visibleMask,change.retiredMask,change.addedMask,
+        change.movedMask,change.replaceAll?1:0,jint(change.current.sourceTick),
+        jint(sample.fromTick),jint(sample.toTick),jint(sample.fromReceiptMs),jint(sample.toReceiptMs),
+        jint(sample.sampleMs),sample.count};
+    for(jint word:appearance)result[used++]=word;
+    for(uint8_t i=0;i<sample.count;++i){
+        const auto& row=sample.humans[i];
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags,
+            jint(row.humanGeneration),jint(row.blankSlot),jint(row.lookSlot),jint(motion.desiredClip[row.id])};
+        for(jint word:fields)result[used++]=word;
+    }
+    assert(used<=result.size());
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,jsize(used),result.data());

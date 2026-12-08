@@ -1,4 +1,24 @@
 {
+  "workChatRestartGapAppearanceJvmJni": {
+    "date": "2026-12-08",
+    "base": "149ae6d7aa9a34c6d52dfec1a03940c76b073acd",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48087681146,
+      "storyJob": 147552523381,
+      "udp": 48087681067,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_RESUMED_INPUT_JVM_JNI_PASS clear=3 quiet=3 absent=6 reports=6 neutral=4 moving=2 pads=6 host=3 guests=6 rows=14 partsStable=6",
+      "disposition": "Verified exact marker, prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only same guest display/motion/sampler continuity across restarted mission source receipt gap and resumed input: retain tick5 independently pinned assignment, hide once and remain hidden until three fresh pairs, reaccept tick8 on existing gate, verify wider raw history still contains expired tick5 but presentation samples only current endpoint. Quiet poll does not re-add. At tick9 use same assignments, moved hint only for peer3, exact midpoint between ticks8/9, idle first-movement hysteresis. Java independent readback of rows/generations, assignments and sample provenance. No renderer, engine actor or draw proof; no production, guards, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_GAP_APPEARANCE_JVM_JNI_PASS hidden=18 retired=6 restored=6 held=6 oldHistoryExcluded=12 recoveredRows=28 newWindows=6 interpolated=14 moving=3 expected; automatic CI required; not run locally.",
+    "blocker": "Only isolated synthetic source clocks, memory and appearance assignments; actual original render, engine, TLS restart and two-phone play unproven.",
+    "next": "Verify new CI and exact marker; no rerun of known conflicting roster case or private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartResumedInputJvmJni": {
     "date": "2026-12-08",
     "base": "854ec59b423c41ea30403ce9863965a6f2ea3de7",

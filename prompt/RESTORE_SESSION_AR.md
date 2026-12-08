@@ -1,3 +1,13 @@
+## Chat Work — استعادة عرض الضيوف بعد فجوة المصادر واستئناف التحكم، 2026-12-08
+
+على `149ae6d7aa9a34c6d52dfec1a03940c76b073acd`: Story48087681146/job147552523381 وUDP48087681067 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_RESUMED_INPUT_JVM_JNI_PASS clear=3 quiet=3 absent=6 reports=6 neutral=4 moving=2 pads=6 host=3 guests=6 rows=14 partsStable=6. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس بوابة المظهر ومستهلك الحركة وsampler لدى الضيوف، تثبيت تعيين tick5، الإخفاء مرة واحدة ثم ثلاث تأكيدات حديثة، استعادة tick8 دون إعادة التخطيط. تاريخ البوابة الخام ما زال يحتوي tick5 المنتهي لكن العرض لا يستعمله. poll هادئ ثم tick9 يستعمل الهوية نفسها واستيفاء midpoint بين tick8/9 الحديثين فقط، وتلميح الحركة للـpeer3 دون قلب clip من أول ملاحظة. Java يقارن الصفوف والأجيال والموارد والمصدر. لا رسم أو محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_GAP_APPEARANCE_JVM_JNI_PASS hidden=18 retired=6 restored=6 held=6 oldHistoryExcluded=12 recoveredRows=28 newWindows=6 interpolated=14 moving=3. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استئناف تحكم اللاعبين بعد فجوة المصادر، 2026-12-08
 
 على `854ec59b423c41ea30403ce9863965a6f2ea3de7`: Story48085576826/job147545022727 وUDP48085576865 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_GAP_RECOVERY_JVM_JNI_PASS captures=3 human=9 npc=3 expired=6 held=12 applied=6 stableParts=6 empty=6. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
