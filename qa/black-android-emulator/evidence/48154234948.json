@@ -1,0 +1,242 @@
+{
+  "run": 48154234948,
+  "job": 147789178982,
+  "sourceRevision": "bff2200e00d8e2c3f5d04842c2b17a5cdd2f8a11",
+  "workflowConclusion": "success",
+  "regressionRun": 48154234743,
+  "regressionJob": 147789177138,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48152133513,
+    "archiveOnly": true,
+    "negativeControlsRejected": 165,
+    "writtenBytes": 57,
+    "appendedBytes": 41,
+    "overwrittenBytes": 16,
+    "comparedBytes": 499,
+    "hostAppendPositionedIoVerified": true,
+    "androidAppendPositionedIoExecuted": false
+  },
+  "selfTest": {
+    "expectedComparedBytes": 289,
+    "expectedDestinationComparedBytes": 139,
+    "expectedDestinationReadCounts": [
+      37,
+      61,
+      41
+    ],
+    "expectedDestinationSha256": "ca9968e48b03fea777bbc7151753560541d36a6845e4e75870cefa29b0989668",
+    "expectedEmptyChecks": 6,
+    "expectedSourceComparedBytes": 150,
+    "expectedSourceReadCounts": [
+      19,
+      90,
+      41
+    ],
+    "expectedSourceSha256": "96d0aed5a95189c5c566537aaaf2f2e6775df4a253aab77c29171dbb20ad5d1a",
+    "expectedStates": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "expectedTeeCounts": [
+      37,
+      61,
+      41
+    ],
+    "expectedTeeRequests": [
+      37,
+      61,
+      64
+    ],
+    "expectedWriteCounts": [
+      109,
+      41
+    ],
+    "fixtureAssertions": 11,
+    "hostPipeTeeExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidPipeTeeExecuted": false,
+    "cleanupError": false,
+    "closedDescriptors": 4,
+    "comparedBytes": 289,
+    "concurrentWritersTested": false,
+    "destinationComparedBytes": 139,
+    "distinctOwnedPipesVerified": true,
+    "duplicatedBytes": 139,
+    "emptyChecks": 6,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_pipe_tee_duplication",
+    "expectedDestinationSha256": "ca9968e48b03fea777bbc7151753560541d36a6845e4e75870cefa29b0989668",
+    "expectedSourceSha256": "96d0aed5a95189c5c566537aaaf2f2e6775df4a253aab77c29171dbb20ad5d1a",
+    "externalNetworkUsed": false,
+    "firstDuplicateSourcePrefixPreservedVerified": true,
+    "firstSourceFullyPreservedVerified": true,
+    "freshDataAfterDrainVerified": true,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostPipeTeeVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedDestinationReadCounts": [
+      37,
+      61,
+      41
+    ],
+    "observedDestinationSha256": "ca9968e48b03fea777bbc7151753560541d36a6845e4e75870cefa29b0989668",
+    "observedSourceReadCounts": [
+      19,
+      90,
+      41
+    ],
+    "observedSourceSha256": "96d0aed5a95189c5c566537aaaf2f2e6775df4a253aab77c29171dbb20ad5d1a",
+    "observedStates": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "observedTeeCounts": [
+      37,
+      61,
+      41
+    ],
+    "observedTeeRequests": [
+      37,
+      61,
+      64
+    ],
+    "observedWriteCounts": [
+      109,
+      41
+    ],
+    "outcome": "host_pipe_tee_oracle_pass",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "physicalZeroCopyVerified": false,
+    "pipeCapacityLimitTested": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "retiredRegistrations": 2,
+    "run": "48154234948",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "secondDuplicateStartsAtAdvancedSourceHeadVerified": true,
+    "sharedGameplayVerified": false,
+    "shortDuplicatePreservesFullSourceVerified": true,
+    "sourceComparedBytes": 150,
+    "sourceRevision": "bff2200e00d8e2c3f5d04842c2b17a5cdd2f8a11",
+    "spliceTransferTested": false,
+    "stage": "complete",
+    "timingPerformanceVerified": false,
+    "vmspliceTested": false,
+    "writerClosureTested": false
+  },
+  "artifact": {
+    "id": 16211073891,
+    "name": "black-host-pipe-tee-aggregate",
+    "sizeBytes": 1034,
+    "digest": "sha256:68a55af4641de120d6221f8142dc73f2e1156e227fdde0f703ca6584f7373b72",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "2361259721e140ecefea7c5ae92f2b3f05c72ea6",
+    "workflow": "5398b730a0142145fdd10c2e2cfe64e4f57962eb"
+  }
+}

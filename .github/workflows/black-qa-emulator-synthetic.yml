@@ -272,3 +272,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_copy_file_range_archive.mjs
       - name: Verify host append positioned IO archive only
         run: node qa/black-android-emulator/verify_host_append_positioned_io_archive.mjs
+      - name: Verify host pipe tee archive only
+        run: node qa/black-android-emulator/verify_host_pipe_tee_archive.mjs
