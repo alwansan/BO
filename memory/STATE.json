@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcPositionOnlyJvmJni": {
+    "date": "2026-12-09",
+    "base": "c17284e80c5c2c24b85e7cbc1f81ec6f8f14cea5",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48159486197,
+      "storyJob": 147807829024,
+      "udp": 48159486282,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_HUMAN_FLAGS_ONLY_JVM_JNI_PASS publications=18 changed=33 unchanged=23 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24",
+      "disposition": "Exact existing CI marker verified; earlier TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only two complete valid Java/JNI NPC publications tick27/28, same slots 2/17/31 and health/flags. Only living slot17 changes x then y, exact independent and unified scene values, one verified write per member per new tick, quiet poll, stable actor/generation, non-members, human tick31+count and receipt, objective seq9, objects78 and parts. No production, guards, workflow, lab, live network or engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_POSITION_ONLY_JVM_JNI_PASS publications=12 transitions=12 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached Java/JNI values only; no live socket, engine or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known network failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartHumanFlagsOnlyJvmJni": {
     "date": "2026-12-08",
     "base": "7b3fb3bc5299f9130586ab326c751435f6a0c678",
