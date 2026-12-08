@@ -242,3 +242,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_epoll_oneshot_archive.mjs
       - name: Verify host eventfd semaphore evidence and failed regression archive only
         run: node qa/black-android-emulator/verify_host_eventfd_semaphore_archive.mjs
+      - name: Verify host vectored file IO archive only
+        run: node qa/black-android-emulator/verify_host_vectored_io_archive.mjs
