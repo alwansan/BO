@@ -132,3 +132,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch176_archive.mjs
       - name: Verify Batch 177 scissored depth clear mask archive only
         run: node qa/black-android-emulator/verify_batch177_archive.mjs
+      - name: Verify Batch 178 reversed depth range archive only
+        run: node qa/black-android-emulator/verify_batch178_archive.mjs
