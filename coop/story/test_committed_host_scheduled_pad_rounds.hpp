@@ -8,6 +8,7 @@
 #include "committed_body_display_consumer.hpp"
 #include "host_committed_puppet_values.hpp"
 #include "guest_committed_puppet_values.hpp"
+#include "guest_committed_pose_ingress.hpp"
 #include "../room_network/original_all_other_humans_contract.hpp"
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
@@ -253,36 +254,32 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         body.x==expected.x&&body.y==expected.y&&body.z==expected.z&&
                         body.yaw==expected.yaw&&body.flags==expected.flags);
                 }
-                // Join the previously separate post-update readback and
-                // body display paths. The fixture knows the complete
-                // accepted source rows; each local receive clock and
-                // appearance generation is independently selected.
-                auto display=[&](uint8_t self,uint64_t receipt,bool qualified,
+                // Each perspective supplies its actual accepted sample.
+                // The guest display no longer reads the host fixture rows
+                // to seed its pose gate: those rows are expectations only.
+                auto display=[&](uint8_t self,const CanonicalHumanFrame& sample,
+                    uint64_t checkedAt,bool qualified,
                     const OriginalGuestLaunchMatchKey& key,uint64_t localScene){
+                    const uint64_t receipt=sample.receiptMs;
+                    assert(sample.self==self&&sample.tick==wireTick&&
+                        sample.sceneEpoch==ticket.scene_epoch&&sample.rosterMask==mask);
                     const auto& pool=pools[self];
                     const auto& identities=appearanceGenerations[self];
                     auto& gate=gates[self];
                     const uint32_t firstVisible=self==1?1u:3u;
                     if(qualified){
-                        CanonicalHumanFrame sample{};
-                        sample.sceneEpoch=ticket.scene_epoch;sample.tick=wireTick;
-                        sample.self=self;sample.rosterMask=mask;sample.receiptMs=receipt;
-                        for(uint8_t id=1;id<=count;++id){
-                            const auto& row=captured->humans[id];
-                            sample.humans[id]={row.id,row.x,row.y,row.z,row.yaw,row.flags};
-                        }
                         PuppetPoseBatch accepted{};
                         if(wireTick==firstVisible)
-                            assert(gate.Accept(plans[self],pool,identities,sample,receipt,accepted));
+                            assert(gate.Accept(plans[self],pool,identities,sample,checkedAt,accepted));
                         else
-                            assert(gate.AcceptContinuing(pool,identities,sample,receipt,accepted));
+                            assert(gate.AcceptContinuing(pool,identities,sample,checkedAt,accepted));
                     }
                     std::optional<PuppetPoseBatch> current;
                     if(self==1)current=ReadCommittedHostPuppetValues(host,ticket,42,hostOthers,
-                        gate,pool,identities,true,true,true,receipt);
+                        gate,pool,identities,true,true,true,checkedAt);
                     else current=ReadCommittedGuestPuppetValues(guestMissions[self-2],ticket,key,
                         localScene,guestBarriers[self-2],guestWorlds[self-2],guestNpcs[self-2],
-                        gate,pool,identities,true,true,receipt);
+                        gate,pool,identities,true,true,checkedAt);
                     assert(bool(current)==qualified);
                     BodyDisplayChange out{};
                     assert(displays[self].Poll(ticket,self,stage+1,current,out));
@@ -315,7 +312,14 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         assert(!out.replaceAll&&!out.retiredMask&&!out.addedMask&&out.movedMask==moved);
                     }
                 };
-                display(1,now,true,{},scene.originalScene);
+                CanonicalHumanFrame hostSample{};
+                hostSample.sceneEpoch=ticket.scene_epoch;hostSample.tick=wireTick;
+                hostSample.self=1;hostSample.rosterMask=mask;hostSample.receiptMs=now;
+                for(uint8_t id=1;id<=count;++id){
+                    const auto& row=captured->humans[id];
+                    hostSample.humans[id]={row.id,row.x,row.y,row.z,row.yaw,row.flags};
+                }
+                display(1,hostSample,now,true,{},scene.originalScene);
                 for(uint8_t self=count+1;self<=4;++self){
                     const auto& unused=views->guests[self-2];
                     assert(!unused.count);
@@ -333,11 +337,28 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                     // the host's fixture time for the guest receive stamp.
                     const uint64_t guestNow=now+1000u*self;
                     const uint64_t guestScene=200u+4u*stage+self;
-                    assert(received.IngestScoped(key,guestView.words.data(),guestView.count,guestNow));
-                    assert(received.Tick()==wireTick&&received.PlayerMask(guestNow)==mask);
+                    // Spend three milliseconds of each independent receive
+                    // budget before using the accepted detached pose frame.
+                    const uint64_t checkedAt=guestNow+3;
+                    const uint32_t budget=40u+10u*self;
+                    unsigned clockReads=0;
+                    const auto guestSample=IngestCommittedGuestPoseFrame(guestMissions[self-2],
+                        ticket,key,true,received,
+                        std::span<const int32_t>(guestView.words.data(),guestView.count),
+                        guestNow,budget,[&]()noexcept{++clockReads;return checkedAt;});
+                    assert(guestSample&&clockReads==1&&guestSample->receiptMs==guestNow&&
+                        guestSample->tick==wireTick&&guestSample->self==self);
+                    for(uint8_t id=1;id<=count;++id){
+                        const auto& p=guestSample->humans[id];
+                        const auto& expected=captured->humans[id];
+                        assert(p.id==id&&p.xCm==expected.x&&p.yCm==expected.y&&
+                            p.zCm==expected.z&&p.yawCentiDeg==expected.yaw&&p.flags==expected.flags);
+                    }
+                    assert(received.Tick()==wireTick&&received.PlayerMask(checkedAt)==mask);
+                    assert(received.Fresh(guestNow+budget)&&!received.Fresh(guestNow+budget+1));
                     for(uint8_t id=1;id<=count;++id){
                         OriginalHostAvatar observed{};
-                        const bool visible=received.ReadRemote(id,guestNow,observed);
+                        const bool visible=received.ReadRemote(id,checkedAt,observed);
                         assert(visible==(id!=self));
                         if(visible)assert(observed==captured->humans[id]);
                     }
@@ -348,9 +369,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         assert(npcs.IngestScoped(key,n,3,guestNow));
                     }
                     auto& barrier=guestBarriers[self-2];
-                    const bool qualified=barrier.Observe(key,guestScene,received,npcs,guestNow);
+                    const bool qualified=barrier.Observe(key,guestScene,received,npcs,checkedAt);
                     assert(qualified==(wireTick>=3));
-                    display(self,guestNow,qualified,key,guestScene);
+                    display(self,*guestSample,checkedAt,qualified,key,guestScene);
                 }
                 previousReadback=captured;
             };
@@ -371,5 +392,6 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     std::cout<<"ORIGINAL_COMMITTED_HOST_POST_UPDATE_READBACK_PASS independent post-update fixture rows, full roster, separate wire tick, every guest excludes self, two stages; detached only\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_READBACK_PERSPECTIVES_PASS same detached post-update rows feed existing host-other and every guest canonical inbox, separate tick, exact scope and perspective, two stages; no transport\n";
     std::cout<<"ORIGINAL_COMMITTED_READBACK_BODY_DISPLAY_CHAIN_PASS scheduler readback through host and guest source inboxes, existing committed pose gates and body reconciliation, independent receiver clocks, three guest confirmations and stage retirement; fixture only\n";
+    std::cout<<"ORIGINAL_COMMITTED_GUEST_POSE_INGRESS_PASS new scoped guest inbox acceptance supplies complete pose gate input, self stays hidden, receive clock and shortened budget unchanged; fixture only\n";
 }
 } // namespace bo_story

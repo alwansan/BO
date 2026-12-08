@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedGuestPoseIngress": {
+    "date": "2026-12-08",
+    "base": "2ee17dc6f0f521cc136a9bc13d1c0324d78e10ad",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47972382281,
+      "storyJob": 147161400514,
+      "udp": 47972382260,
+      "marker": "ORIGINAL_COMMITTED_READBACK_BODY_DISPLAY_CHAIN_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "IngestCommittedGuestPoseFrame owns the exact incoming canonical guest words before invoking the existing IngestScoped acceptance path. Produces detached canonical pose input only on new acceptance in independently attested current committed guest lifetime, checks current scope/tick and all other rows, keeps self row from same accepted vector solely for pose gate input. Original receipt and shortened budget are preserved; later guest source quorum/current read remains required. No live JNI hook, production guard change, transport, renderer or native actor authority.",
+    "test": "ORIGINAL_COMMITTED_GUEST_POSE_INGRESS_PASS expected: existing scheduler/readback chain now obtains guest pose gate input from accepted scoped source rather than direct host fixture readback, 2–4 participants and two stages, distinct receipt clocks, 3ms check cost, per-guest shortened budgets, all rows including self for gate input, no visible self, unchanged freshness boundary. Not run locally; CI pending.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and literal marker. Original live ingress/actor integration still requires independently proven providers; do not enable unproved native setup or use private path/assets/keys/lab. Two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedReadbackBodyDisplayChain": {
     "date": "2026-12-08",
     "base": "7e1eab41a40de29f09997cfd041ffd0ff8a92e43",
