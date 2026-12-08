@@ -136,3 +136,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch178_archive.mjs
       - name: Verify Batch 179 fragment shader depth override archive only
         run: node qa/black-android-emulator/verify_batch179_archive.mjs
+      - name: Verify Batch 180 polygon offset depth archive only
+        run: node qa/black-android-emulator/verify_batch180_archive.mjs
