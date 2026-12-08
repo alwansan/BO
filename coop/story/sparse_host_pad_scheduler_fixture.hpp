@@ -8,6 +8,7 @@
 #include "host_committed_pose_ingress.hpp"
 #include "host_committed_puppet_values.hpp"
 #include "committed_body_motion_display.hpp"
+#include "../bridge/puppet_display_sample.hpp"
 #include <bit>
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
@@ -104,6 +105,7 @@ public:
         std::array<unsigned,4> actorEvidence{}; // rows, reads, actor checks, frame checks
         BodyDisplayChange hostDisplay{};
         std::array<unsigned,5> hostClips{};
+        bo_bridge::PuppetDisplaySample hostSample{};
     };
     void Initialize(const MissionTicket& ticket,uint8_t count){
         using namespace blackcoop;
@@ -306,8 +308,20 @@ public:
         assert(display.current.self==1&&display.current.visibleMask==batch->reservedPeerMask&&
             display.current.receiptMs==hostStarted&&display.current.sourceTick==views->wireTick&&
             !display.retiredMask&&display.addedMask==(world_.frames==1?batch->reservedPeerMask:0));
+        // Only after the current host source and pinned appearance
+        // have passed their existing gates. Read the history owned by
+        // that very gate; no separately supplied pose endpoint.
+        PuppetDisplaySample sample{};
+        const uint64_t target=world_.frames==1?hostStarted:
+            world_.frames==11?hostStarted+1:hostStarted-5;
+        assert(ReadPuppetDisplaySample(hostGate_,ticket.scene_epoch,ticket.nonce,
+            1,ticket.participants,true,true,hostPool_,hostGenerations_,
+            target,hostCompleted,sample));
+        assert(sample.toTick==display.current.sourceTick&&
+            sample.toReceiptMs==display.current.receiptMs&&
+            sample.count==count_-1);
         return {*batch,world_.x,world_.y,world_.updates,world_.connected,*views,
-            {count_,reads,actorChecks,frameChecks},display,motion.desiredClip};
+            {count_,reads,actorChecks,frameChecks},display,motion.desiredClip,sample};
     }
 };
 } // namespace bo_story

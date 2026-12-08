@@ -174,6 +174,51 @@ public final class CommittedHostInputWireFixture {
             tick>=(self==1?4:5)&&tick<=7;
         return walking?2:1;
     }
+    // Compare detached display samples against the independent source
+    // coordinate oracle and expected receiver-local interval, not the
+    // returned native absolute body rows. Integer division truncates
+    // toward zero for signed displacement.
+    private static int between(int a,int b,long elapsed,long span){
+        return span==0?b:(int)(a+((long)b-a)*elapsed/span);
+    }
+    private static int betweenYaw(int a,int b,long elapsed,long span){
+        if(span==0||elapsed==span)return b;
+        int delta=b-a;
+        if(Math.abs(delta)>18000)delta-=Integer.signum(delta)*36000;
+        int yaw=between(a,a+delta,elapsed,span);
+        return yaw>18000?yaw-36000:yaw< -18000?yaw+36000:yaw;
+    }
+    private static int verifySparseSample(int[] result,int index,int count,int self,
+        int tick,long receipt,long previousReceipt,int[] oldX,int[] oldY,
+        int[] newX,int[] newY){
+        final boolean visible=self==1||tick>=3;
+        final boolean first=tick==(self==1?1:3);
+        final int from=visible?(first?tick:tick-1):0;
+        final long start=visible?(first?receipt:previousReceipt):0;
+        final long end=visible?receipt:0;
+        final long chosen=visible?(first||tick==11?end:(start+end)/2):0;
+        final int[] header={from,visible?tick:0,(int)start,(int)end,
+            (int)chosen,visible?count-1:0};
+        for(int value:header)
+            check(result[index++]==value,"Exact display interval and provenance");
+        if(!visible)return index;
+        final long elapsed=chosen-start,span=end-start;
+        for(int id=1;id<=count;id++){
+            if(id==self)continue;
+            final int x=id==1?77:newX[id],y=id==1?-88:newY[id];
+            final int oldx=first||id==1?x:oldX[id];
+            final int oldy=first||id==1?y:oldY[id];
+            final int[] row={id,between(oldx,x,elapsed,span),
+                between(oldy,y,elapsed,span),
+                between(sourceHeight(id,from),sourceHeight(id,tick),elapsed,span),
+                betweenYaw(sourceYaw(id,from),sourceYaw(id,tick),elapsed,span),
+                sourceFlags(id,chosen==end?tick:from)};
+            for(int value:row)
+                check(result[index++]==value,"Interpolated display row self="+self+
+                    " id="+id+" tick="+tick);
+        }
+        return index;
+    }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
         int worldFrames=0,guestViews=0,remoteRows=0,displayViews=0,bodyRows=0;
@@ -185,6 +230,7 @@ public final class CommittedHostInputWireFixture {
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
         int hostViews=0,hostBodyRows=0;
         int hostClipRows=0,guestClipRows=0,hostWalkRows=0,guestWalkRows=0;
+        int hostSampleRows=0,guestSampleRows=0,midRows=0,endpointRows=0,hiddenSamples=0;
         int independentPoseFrames=0,fullyIdlePoseFrames=0,independentHostRows=0,independentGuestRows=0;
         int queuedPublications=0,regularTakes=0,gapTakes=0,blockedTakes=0,replacedFrames=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
@@ -250,7 +296,7 @@ public final class CommittedHostInputWireFixture {
                 check(at==envelope.length,"Complete sparse envelope");
                 final int[] view=pollSparseInputs(count,p,envelope,
                     400000L+1000L*count+offsets[p]);
-                check(view!=null&&view.length==25+34*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
+                check(view!=null&&view.length==31+40*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
                     view[1]==(p==0?1:0)&&view[2]==selected&&view[3]==cleared[p]&&
                     view[4]==fresh[p]&&view[5]==ticket.sceneEpoch&&view[6]==mask,
                     "Sparse native control changes at room "+count+" poll "+p);
@@ -262,6 +308,7 @@ public final class CommittedHostInputWireFixture {
                 }
                 check(view[readAt++]==6+p&&view[readAt++]==remote,
                     "Exact scheduled original frame and reserved ports");
+                final int[] previousX=totalX.clone(),previousY=totalY.clone();
                 int moved=0;
                 for(int peer=2;peer<=count;peer++){
                     final boolean present=(fresh[p]&(1<<(peer-1)))!=0;
@@ -439,7 +486,7 @@ public final class CommittedHostInputWireFixture {
                     if(objectiveComplete)++objectiveTransfers;
                     final boolean shown=tick>=3;
                     final int others=mask&~(1<<(self-1));
-                    check(received!=null&&received.length==18+6*(count-1)*(shown?2:1)+
+                    check(received!=null&&received.length==24+6*(count-1)*(shown?3:1)+
                         (shown?6*currentNpcs[2]+270:0)&&
                         received[0]==ticket.sceneEpoch&&received[1]==tick&&received[2]==self&&
                         received[3]==count-1,"Guest scoped value inbox");
@@ -501,6 +548,14 @@ public final class CommittedHostInputWireFixture {
                         if(clip!=0)++guestClipRows;
                         if(clip==2)++guestWalkRows;
                     }
+                    atRow=verifySparseSample(received,atRow,count,self,tick,
+                        guestAt,p==0?0:guestAt-offsets[p]+offsets[p-1],
+                        previousX,previousY,totalX,totalY);
+                    if(shown){
+                        guestSampleRows+=count-1;
+                        if(tick==3||tick==11)endpointRows+=count-1;
+                        else midRows+=count-1;
+                    }else ++hiddenSamples;
                     check(atRow==received.length,"Complete detached guest display");
                     // Separate P2 receive history consumes the actual
                     // selected queue frame; a control-priority turn leaves
@@ -576,6 +631,12 @@ public final class CommittedHostInputWireFixture {
                     if(clip!=0)++hostClipRows;
                     if(clip==2)++hostWalkRows;
                 }
+                final long hostReceipt=7000000L+1000L*count+10L*tick;
+                readAt=verifySparseSample(view,readAt,count,1,tick,hostReceipt,
+                    hostReceipt-10,previousX,previousY,totalX,totalY);
+                hostSampleRows+=count-1;
+                if(tick==1||tick==11)endpointRows+=count-1;
+                else midRows+=count-1;
                 ++hostViews;
                 check(readAt==view.length,"Complete scheduler and world readback");
                 ++worldFrames;
@@ -603,6 +664,12 @@ public final class CommittedHostInputWireFixture {
             " bounded synthetic actor fields, existing native actor-frame reader and Java/JNI guest values; fixture only");
         check(displayViews==54&&bodyRows==126,"Complete sparse body display coverage");
         check(hostViews==33&&hostBodyRows==66,"Complete reciprocal host display coverage");
+        check(hostSampleRows==66&&guestSampleRows==126&&midRows==152&&
+            endpointRows==40&&hiddenSamples==12,"Complete receiver-local sample coverage");
+        System.out.println("ORIGINAL_COMMITTED_RECIPROCAL_DISPLAY_SAMPLE_JVM_JNI_PASS hostRows="+
+            hostSampleRows+" guestRows="+guestSampleRows+" midpointRows="+midRows+
+            " endpointRows="+endpointRows+" hiddenSamples="+hiddenSamples+
+            " accepted gate history, exact local clocks and no extrapolation; cosmetic values only");
         check(hostClipRows==66&&guestClipRows==126&&hostWalkRows==39&&guestWalkRows==30,
             "Complete current reciprocal cosmetic clip coverage");
         System.out.println("ORIGINAL_COMMITTED_RECIPROCAL_MOTION_JVM_JNI_PASS hostRows="+

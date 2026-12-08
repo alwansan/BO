@@ -61,6 +61,7 @@ struct SparseGuestView {
     OriginalPuppetCanonicalPoseGate gate;
     bo_story::CommittedBodyDisplayConsumer display; // separate intermittent stream
     bo_story::CommittedBodyMotionDisplay motion; // normal sparse stream
+    uint64_t previousPoseReceipt=0;
     OriginalBotLookPlan plan{};
     std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> pool{};
     std::array<uint64_t,5> generations{0,11,22,33,44};
@@ -121,7 +122,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         uint32_t(6+poll),checkedAt);
     assert(scheduled.batch.freshPeerMask==view.current.freshMask);
     ++stream.nextPoll;
-    std::array<jint,211> result{};
+    std::array<jint,235> result{};
     result[0]=view.available?1:0;result[1]=view.replaceAll?1:0;
     result[2]=view.changedMask;result[3]=view.clearedMask;
     result[4]=view.current.freshMask;result[5]=jint(view.current.epoch);
@@ -167,6 +168,16 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         for(jint value:fields)result[used++]=value;
     }
     for(uint8_t id=1;id<=4;++id)result[used++]=jint(scheduled.hostClips[id]);
+    const auto& sample=scheduled.hostSample;
+    assert(used+6u+6u*sample.count<=result.size());
+    const jint sampleHeader[]={jint(sample.fromTick),jint(sample.toTick),
+        jint(sample.fromReceiptMs),jint(sample.toReceiptMs),jint(sample.sampleMs),sample.count};
+    for(jint value:sampleHeader)result[used++]=value;
+    for(uint8_t i=0;i<sample.count;++i){
+        const auto& row=sample.humans[i];
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
+        for(jint value:fields)result[used++]=value;
+    }
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
@@ -570,6 +581,31 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     }
     assert(used+4u<=result.size());
     for(uint8_t id=1;id<=4;++id)result[used++]=jint(motion.desiredClip[id]);
+    PuppetDisplaySample sample{};
+    if(coherent){
+        // In addition to the current canonical source check above,
+        // the previous endpoint remains within this stream's independently
+        // supplied shortened receive budget. Never extend a JNI budget
+        // using the gate's wider 350ms cosmetic history allowance.
+        const uint64_t previous=stream.previousPoseReceipt;
+        assert((tick==3)==(previous==0));
+        assert(!previous||(at>previous&&checkedAt-previous<=budget));
+        const uint64_t target=!previous?at:tick==11?at+1:(previous+at)/2;
+        assert(ReadPuppetDisplaySample(stream.gate,epoch,ticket.nonce,uint8_t(self),
+            mask,true,true,stream.pool,stream.generations,target,checkedAt,sample));
+        assert(sample.toTick==display.current.sourceTick&&
+            sample.toReceiptMs==display.current.receiptMs&&sample.count==count-1);
+        stream.previousPoseReceipt=at;
+    }
+    assert(used+6u+6u*sample.count<=result.size());
+    const jint sampleHeader[]={jint(sample.fromTick),jint(sample.toTick),
+        jint(sample.fromReceiptMs),jint(sample.toReceiptMs),jint(sample.sampleMs),sample.count};
+    for(jint value:sampleHeader)result[used++]=value;
+    for(uint8_t i=0;i<sample.count;++i){
+        const auto& row=sample.humans[i];
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
+        for(jint value:fields)result[used++]=value;
+    }
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());

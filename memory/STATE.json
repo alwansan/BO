@@ -1,4 +1,28 @@
 {
+  "workChatReciprocalDisplaySampleJvmJni": {
+    "date": "2026-12-08",
+    "base": "57b51a35cb652551b953913652125c8eb1f26a84",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48010681855,
+      "storyJob": 147287580471,
+      "udp": 48010681863,
+      "marker": "ORIGINAL_COMMITTED_RECIPROCAL_MOTION_JVM_JNI_PASS hostRows=66 guestRows=126 hostWalk=39 guestWalk=30",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Exercise existing ReadPuppetDisplaySample from the actual same gate history after existing host/guest current source and appearance checks in the sparse JVM/JNI chain. Independent receiver-local midpoint, single endpoint and clamped latest-endpoint targets. Guest fixture explicitly retains shortened source budget for previous endpoint; no refreshed source age. Java compares exact interval, coordinates, yaw, discrete flags and missing/self rows against independent scenario source oracle. Existing comparisons unchanged. Cosmetic interpolation only; no production/guard/workflow changes, real engine or network.",
+    "test": "ORIGINAL_COMMITTED_RECIPROCAL_DISPLAY_SAMPLE_JVM_JNI_PASS hostRows=66 guestRows=126 midpointRows=152 endpointRows=40 hiddenSamples=12 expected. No local run; automatic CI pending.",
+    "blocker": "Actual original actor ownership, engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatReciprocalMotionJvmJni": {
     "date": "2026-12-08",
     "base": "2b010208ebaa612f5fdc42ca13e25e12afe81479",

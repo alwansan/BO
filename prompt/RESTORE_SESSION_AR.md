@@ -1,3 +1,15 @@
+## Chat Work — استيفاء عرض الشخصيات من سجل البوابة المقبول ضمن JVM/JNI، 2026-12-08
+
+على `57b51a35cb652551b953913652125c8eb1f26a84` CI 2/2: UDP48010681863 وstory48010681855/job147287580471. ثبت ORIGINAL_COMMITTED_RECIPROCAL_MOTION_JVM_JNI_PASS hostRows=66 guestRows=126 hostWalk=39 guestWalk=30. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: بعد تحقق المصدر الحالي وReadCommittedHost/GuestPuppetValues، يستدعي اختبار sparse الآن ReadPuppetDisplaySample الموجود، من تاريخ نفس البوابة دون إنشاء نقطة ثانية. زمن محلي لكل منظور: أول عينة تثبت النقطة، منتصف فترة الاستقبال في الإطارات الوسطى، وطلب بعد أحدث نقطة عند tick11 يُقيد إلى النقطة الأخيرة. الضيف يتحقق من بقاء النقطة السابقة ضمن ميزانية JNI المختصرة قبل الاستيفاء، ولا يمنحها 350ms إضافية. Java يقارن معلومات الفترة وكل صف بإحداثيات oracle المستقل، والزوايا والعلامات المتقطعة وغياب الذات، وصفر قبل التماسك. يحتفظ بكل المقارنات السابقة. هذا تكامل قيم تجميلية فقط وليس تركيب renderer/actor أو مسار محرك أو شبكة حية؛ لا تعديل الإنتاج أو الحراس أو workflow أو المختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RECIPROCAL_DISPLAY_SAMPLE_JVM_JNI_PASS hostRows=66 guestRows=126 midpointRows=152 endpointRows=40 hiddenSamples=12. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — قرارات المشي/الوقوف من قيم المصدر المشتركة ضمن JVM/JNI، 2026-12-08
 
 على `2b010208ebaa612f5fdc42ca13e25e12afe81479` CI 2/2: UDP48009269512 وstory48009269546/job147282946292. ثبت ORIGINAL_COMMITTED_INDEPENDENT_SOURCE_POSE_JVM_JNI_PASS frames=6 fullyIdle=3 hostRows=12 guestRows=28. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
