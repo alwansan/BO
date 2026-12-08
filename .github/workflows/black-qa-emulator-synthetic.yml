@@ -184,3 +184,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch200_archive.mjs
       - name: Verify Batch 201 writable swizzle archive only
         run: node qa/black-android-emulator/verify_batch201_archive.mjs
+      - name: Verify Batch 202 signed abs sign archive only
+        run: node qa/black-android-emulator/verify_batch202_archive.mjs
