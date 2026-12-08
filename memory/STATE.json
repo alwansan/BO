@@ -1,4 +1,28 @@
 {
+  "workChatSparseNpcBattleJvmJni": {
+    "date": "2026-12-08",
+    "base": "639fb5d828a9c1c72c23ec4158bf452f6707a75c",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47995590186,
+      "storyJob": 147238028381,
+      "udp": 47995590161,
+      "marker": "ORIGINAL_COMMITTED_INTERMITTENT_GUEST_WORLD_JVM_JNI_PASS samples=18 idlePolls=6 recoveries=3 otherGuestViews=15",
+      "disposition": "Existing log verified; no manual rerun."
+    },
+    "change": "Replace only normal sparse stream empty NPC premise with independent valid synthetic NPC observations 25/2/0 through actual RoomNpcWorldWire split/encode/parse/complete and JVM JNI into scoped NPC inbox. Separate acceptance timing. Existing battle builder compares all ally and NPC values from same accepted pair, Java checks detached rows, health, flags, removal. Intermittent stream unchanged. No production code, protocol, workflow or guard change.",
+    "test": "ORIGINAL_COMMITTED_SPARSE_NPC_BATTLE_JVM_JNI_PASS transfers=18 perspectives=54 npcRows=348 expected; prior comparisons preserved. No local run; CI pending.",
+    "blocker": "No real original NPC ownership, health application, renderer, live transport or combat/story engine integration.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatIntermittentGuestWorldJvmJni": {
     "date": "2026-12-08",
     "base": "024667d6e10f5b6ccab2b8e5f46bd34f05f1a1e1",

@@ -30,7 +30,41 @@ public final class CommittedHostInputWireFixture {
     // inputs, no transport authentication inferred from the fixture.
     private static native int[] pollSparseInputs(int count,int poll,int[] envelope,long queryStarted);
     private static native int[] consumeSparseGuestWorld(int count,int self,int tick,
-        int[] envelope,long queryStarted);
+        int[] envelope,int[] npcFrame,long queryStarted);
+    // Independently sampled synthetic NPC values, never derived from
+    // the human pad or treated as evidence of a combat outcome.
+    private static int[] npcFixture(RoomStoryWire.Ticket ticket,int tick)throws Exception{
+        final List<RoomNpcWorldWire.Npc> rows=new ArrayList<>();
+        if(tick==1){
+            for(int slot=0;slot<25;slot++)
+                rows.add(new RoomNpcWorldWire.Npc(slot,100+slot,-200-slot,300+slot,
+                    10000-slot,0));
+        }else if(tick==2){
+            rows.add(new RoomNpcWorldWire.Npc(0,100,-200,300,9500,0));
+            rows.add(new RoomNpcWorldWire.Npc(24,124,-224,324,0,1));
+        }
+        final List<RoomNpcWorldWire.Chunk> chunks=RoomNpcWorldWire.split(ticket,tick,rows);
+        check(chunks.size()==(tick==1?2:1),"Actual NPC chunk split");
+        final RoomNpcWorldWire.Chunk first=RoomNpcWorldWire.parse(
+            RoomWire.decode(RoomNpcWorldWire.encode(chunks.get(0))));
+        final RoomNpcWorldWire.Chunk second=chunks.size()==2?RoomNpcWorldWire.parse(
+            RoomWire.decode(RoomNpcWorldWire.encode(chunks.get(1)))):null;
+        final RoomNpcWorldWire.World world=RoomNpcWorldWire.complete(first,second);
+        check(world.matches(ticket)&&world.tick==tick&&world.npcs.size()==rows.size(),
+            "Actual NPC codec and complete world");
+        final int[] packed=new int[3+6*world.npcs.size()];
+        packed[0]=world.epoch;packed[1]=world.tick;packed[2]=world.npcs.size();
+        int at=3;
+        for(int i=0;i<rows.size();i++){
+            final RoomNpcWorldWire.Npc n=world.npcs.get(i),expected=rows.get(i);
+            check(n.slot==expected.slot&&n.xCm==expected.xCm&&n.yCm==expected.yCm&&
+                n.zCm==expected.zCm&&n.healthCenti==expected.healthCenti&&n.flags==expected.flags,
+                "Exact completed NPC row");
+            final int[] fields={n.slot,n.xCm,n.yCm,n.zCm,n.healthCenti,n.flags};
+            for(int value:fields)packed[at++]=value;
+        }
+        return packed;
+    }
     private static native int[] intermittentGuestWorld(int count,int tick,
         int[] envelope,long localAt);
     private static void checkIntermittent(int count,int step,int[] expectedFrame,int[] result){
@@ -66,6 +100,7 @@ public final class CommittedHostInputWireFixture {
         int polls=0,idle=0,rows=0,visits=0,connected=0;
         int worldFrames=0,guestViews=0,remoteRows=0,displayViews=0,bodyRows=0;
         int intermittentSamples=0,intermittentPolls=0,recoveries=0,continuingOtherViews=0;
+        int npcViews=0,npcRows=0,npcTransfers=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -84,6 +119,7 @@ public final class CommittedHostInputWireFixture {
             final int[] totalX=new int[5],totalY=new int[5],connectedFrames=new int[5];
             int[] lastBeforeGap=null;
             long lastBeforeGapAt=0;
+            int[] currentNpcs=null;
             for(int p=0;p<offsets.length;p++){
                 final int selected=incoming[p],n=Integer.bitCount(selected);
                 final int[] envelope=new int[13+9*n];
@@ -153,6 +189,9 @@ public final class CommittedHostInputWireFixture {
                         view[start+2],view[start+3],view[start+4],view[start+5]));
                 }
                 final int tick=p+1;
+                final boolean npcRefresh=tick==1||tick==5||tick==9;
+                if(npcRefresh)currentNpcs=npcFixture(ticket,tick==1?1:tick==5?2:3);
+                check(currentNpcs!=null,"Selected independent NPC frame");
                 final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(
                     RoomWire.decode(RoomWorldSnapshotWire.encode(
                         RoomWorldSnapshotWire.create(ticket,tick,avatars))));
@@ -182,10 +221,13 @@ public final class CommittedHostInputWireFixture {
                     System.arraycopy(packed,0,guestEnvelope,8,packed.length);
                     guestEnvelope[guestEnvelope.length-1]=60+10*self;
                     final long guestAt=900000L+10000L*count+1000L*self+offsets[p];
-                    final int[] received=consumeSparseGuestWorld(count,self,tick,guestEnvelope,guestAt);
+                    final int[] received=consumeSparseGuestWorld(count,self,tick,guestEnvelope,
+                        npcRefresh?currentNpcs:null,guestAt);
+                    if(npcRefresh)++npcTransfers;
                     final boolean shown=tick>=3;
                     final int others=mask&~(1<<(self-1));
-                    check(received!=null&&received.length==10+6*(count-1)*(shown?2:1)&&
+                    check(received!=null&&received.length==12+6*(count-1)*(shown?2:1)+
+                        (shown?6*currentNpcs[2]:0)&&
                         received[0]==ticket.sceneEpoch&&received[1]==tick&&received[2]==self&&
                         received[3]==count-1,"Guest scoped value inbox");
                     int atRow=4;
@@ -211,6 +253,13 @@ public final class CommittedHostInputWireFixture {
                             ++bodyRows;
                         }
                         ++displayViews;
+                    }
+                    check(received[atRow++]==(shown?currentNpcs[1]:0)&&
+                        received[atRow++]==(shown?currentNpcs[2]:0),"Independent battle NPC tick and count");
+                    if(shown){
+                        for(int k=3;k<currentNpcs.length;k++)
+                            check(received[atRow++]==currentNpcs[k],"Exact current detached battle NPC row");
+                        ++npcViews;npcRows+=currentNpcs[2];
                     }
                     check(atRow==received.length,"Complete detached guest display");
                     // A separate P2 receive history skips valid host
@@ -250,6 +299,10 @@ public final class CommittedHostInputWireFixture {
         check(displayViews==54&&bodyRows==126,"Complete sparse body display coverage");
         check(intermittentSamples==18&&intermittentPolls==6&&recoveries==3&&
             continuingOtherViews==15,"Complete independent guest delivery gap coverage");
+        check(npcTransfers==18&&npcViews==54&&npcRows==348,"Complete NPC battle coverage");
+        System.out.println("ORIGINAL_COMMITTED_SPARSE_NPC_BATTLE_JVM_JNI_PASS transfers="+
+            npcTransfers+" perspectives="+npcViews+" npcRows="+npcRows+
+            " actual chunk codec, scoped JNI NPC inbox and same accepted human battle pair; fixture only");
         System.out.println("ORIGINAL_COMMITTED_INTERMITTENT_GUEST_WORLD_JVM_JNI_PASS samples="+
             intermittentSamples+" idlePolls="+intermittentPolls+" recoveries="+recoveries+
             " otherGuestViews="+continuingOtherViews+

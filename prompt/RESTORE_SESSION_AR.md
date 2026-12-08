@@ -1,3 +1,15 @@
+## Chat Work — مسار NPC مستقل عبر Java/JNI مع قيم المعركة، 2026-12-08
+
+على `639fb5d828a9c1c72c23ec4158bf452f6707a75c` CI 2/2: story47995590186/job147238028381 وUDP47995590161. ثبت ORIGINAL_COMMITTED_INTERMITTENT_GUEST_WORLD_JVM_JNI_PASS samples=18 idlePolls=6 recoveries=3 otherGuestViews=15. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: استبدال عينة NPC الفارغة في مسار sparse الاعتيادي (وليس مسار الانقطاع المستقل) بلقطات قيم اصطناعية مستقلة 25/2/0، عبر RoomNpcWorldWire.split/encode/parse/complete الفعلية (جزآن عند 25). JNI يستقبل صفوف Java المقبولة ضمن النطاق والساعة الاصطناعية، مع احتفاظ بعمر NPC المستقل؛ PrepareGuestTeamBattleView غير المعدل يقرأ نفس زوج المصدر البشري وNPC ويقارن صفوف الزملاء بقيم العرض، وJava يقارن جميع صفوف NPC بما فيها الصحة والإزالة. لا محرك أو قتال أو رسم مثبت. لا تغيير الإنتاج أو الحراس أو workflow أو المختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SPARSE_NPC_BATTLE_JVM_JNI_PASS transfers=18 perspectives=54 npcRows=348. لم يُشغّل محلياً؛ CI ينتظر.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — انقطاع استقبال اللقطات لدى ضيف واحد واستعادة العرض، 2026-12-08
 
 على `024667d6e10f5b6ccab2b8e5f46bd34f05f1a1e1` CI 2/2: UDP47994151713 وstory47994151709/job147233283739. ثبت ORIGINAL_COMMITTED_SPARSE_BODY_DISPLAY_JVM_JNI_PASS perspectives=54 bodyRows=126، وعلامات العالم والمجدول والمدخلات. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

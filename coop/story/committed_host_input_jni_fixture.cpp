@@ -7,6 +7,7 @@
 #include "guest_committed_pose_ingress.hpp"
 #include "guest_committed_puppet_values.hpp"
 #include "committed_body_display_consumer.hpp"
+#include "guest_team_battle_view.hpp"
 #include <jni.h>
 #include <array>
 #include <cassert>
@@ -148,7 +149,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
 
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
-    JNIEnv* env,jclass,jint count,jint self,jint tick,jintArray envelope,jlong queryStarted){
+    JNIEnv* env,jclass,jint count,jint self,jint tick,jintArray envelope,
+    jintArray npcFrame,jlong queryStarted){
     if(!env||!envelope||count<2||count>4||self<2||self>count||
        tick<1||tick>11||queryStarted<=0)return nullptr;
     const jsize n=env->GetArrayLength(envelope);
@@ -188,11 +190,25 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
         assert(planner.Plan(stream.pool,stream.generations,stream.plan));
         assert(stream.gate.Arm(epoch,ticket.nonce,uint8_t(self),mask,true,true));
     }
-    // A separate legitimate empty NPC observation and later refresh.
-    // Neither input expiry nor human snapshot freshness renews NPC age.
-    if(tick==1||tick==9){
-        const int32_t emptyNpc[]={int32_t(epoch),tick==1?1:2,0};
-        assert(stream.npcs.IngestScoped(expected,emptyNpc,3,at+1,100));
+    // Accept actual Java-decoded NPC words only at independently
+    // scheduled receipt times. Human ticks cannot renew this source.
+    const bool npcRefresh=tick==1||tick==5||tick==9;
+    if(bool(npcFrame)!=npcRefresh)return nullptr;
+    if(npcRefresh){
+        const jsize size=env->GetArrayLength(npcFrame);
+        if(env->ExceptionCheck()||size<3||size>195||(size-3)%6)return nullptr;
+        std::array<jint,195> raw{};
+        env->GetIntArrayRegion(npcFrame,0,size,raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<int32_t,195> npcWords{};
+        for(jsize i=0;i<size;++i)npcWords[std::size_t(i)]=int32_t(raw[std::size_t(i)]);
+        const int32_t wantedTick=tick==1?1:tick==5?2:3;
+        const int32_t wantedCount=tick==1?25:tick==5?2:0;
+        if(npcWords[0]!=int32_t(epoch)||npcWords[1]!=wantedTick||
+           npcWords[2]!=wantedCount||size!=3+6*wantedCount)return nullptr;
+        if(!stream.npcs.IngestScoped(expected,npcWords.data(),std::size_t(size),
+            at+1,100,[checkedAt]()noexcept{return checkedAt;}))return nullptr;
+        assert(stream.npcs.Fresh(at+101)&&!stream.npcs.Fresh(at+102));
     }
     const auto pose=bo_story::IngestCommittedGuestPoseFrame(stream.mission,ticket,
         expected,true,inbox,std::span<const int32_t>(words.data()+kOriginalCanonicalScopeWords,
@@ -218,7 +234,13 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     const auto others=uint8_t(mask&~(1u<<(self-1)));
     assert(display.current.visibleMask==(coherent?others:0)&&!display.retiredMask&&
         display.addedMask==(tick==3?others:0));
-    std::array<jint,48> result{};
+    // Same accepted human/NPC pair feeds the existing detached battle
+    // builder. It has no engine application or draw authority.
+    bo_story::GuestTeamBattleView battle{};
+    const bool battleReady=bo_story::PrepareGuestTeamBattleView(expected,scene,
+        stream.barrier,inbox,stream.npcs,[checkedAt]()noexcept{return checkedAt;},battle);
+    assert(battleReady==coherent);
+    std::array<jint,244> result{};
     result[0]=jint(epoch);result[1]=tick;result[2]=self;result[3]=count-1;
     std::size_t used=4;
     for(uint8_t id=1;id<=4;++id){
@@ -241,6 +263,27 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
             if(id==self)continue;
             const auto& row=display.current.bodies[id];
             const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
+            for(jint value:fields)result[used++]=value;
+        }
+    }
+    result[used++]=battleReady?jint(battle.npcTick):0;
+    result[used++]=battleReady?battle.npcCount:0;
+    if(battleReady){
+        assert(battle.humanTick==uint32_t(tick)&&battle.allyCount==count-1&&
+            battle.npcTick==uint32_t(tick<5?1:tick<9?2:3)&&
+            battle.npcCount==(tick<5?25:tick<9?2:0));
+        for(uint8_t i=0;i<battle.allyCount;++i){
+            const auto& ally=battle.allies[i];
+            assert(ally.id!=self&&ally.id==display.current.bodies[ally.id].id&&
+                ally.x==display.current.bodies[ally.id].xCm&&
+                ally.y==display.current.bodies[ally.id].yCm&&
+                ally.z==display.current.bodies[ally.id].zCm&&
+                ally.yaw==display.current.bodies[ally.id].yawCentiDeg&&
+                ally.flags==display.current.bodies[ally.id].flags);
+        }
+        for(uint8_t i=0;i<battle.npcCount;++i){
+            const auto& row=battle.npcs[i];
+            const jint fields[]={row.slot,row.x,row.y,row.z,row.healthCenti,row.flags};
             for(jint value:fields)result[used++]=value;
         }
     }
