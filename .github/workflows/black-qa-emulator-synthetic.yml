@@ -190,3 +190,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch203_archive.mjs
       - name: Verify Batch 204 signed division archive only
         run: node qa/black-android-emulator/verify_batch204_archive.mjs
+      - name: Verify Batch 205 geometric dot cross archive only
+        run: node qa/black-android-emulator/verify_batch205_archive.mjs
