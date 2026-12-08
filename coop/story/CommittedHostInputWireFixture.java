@@ -162,6 +162,18 @@ public final class CommittedHostInputWireFixture {
     private static int sourceFlags(int id,int tick){
         return tick<4?0:(id+(tick<10?0:1))%4;
     }
+    // Fixed scenario oracle, derived from the planned source displacements
+    // rather than received rows or an implementation of the motion helper.
+    // Host first baseline at tick 1; guests first visible at tick 3.
+    // A one-off X/Z displacement cannot by itself start a walking clip.
+    private static int expectedSparseClip(int count,int self,int id,int tick){
+        if(id>count||id==self||(self!=1&&tick<3))return 0;
+        if(id==1)return 1; // isolated planar changes, no two-sample streak
+        final boolean walking=id==2?
+            tick>=(self==1?3:7):
+            tick>=(self==1?4:5)&&tick<=7;
+        return walking?2:1;
+    }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
         int worldFrames=0,guestViews=0,remoteRows=0,displayViews=0,bodyRows=0;
@@ -172,6 +184,7 @@ public final class CommittedHostInputWireFixture {
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
         int hostViews=0,hostBodyRows=0;
+        int hostClipRows=0,guestClipRows=0,hostWalkRows=0,guestWalkRows=0;
         int independentPoseFrames=0,fullyIdlePoseFrames=0,independentHostRows=0,independentGuestRows=0;
         int queuedPublications=0,regularTakes=0,gapTakes=0,blockedTakes=0,replacedFrames=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
@@ -237,7 +250,7 @@ public final class CommittedHostInputWireFixture {
                 check(at==envelope.length,"Complete sparse envelope");
                 final int[] view=pollSparseInputs(count,p,envelope,
                     400000L+1000L*count+offsets[p]);
-                check(view!=null&&view.length==21+34*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
+                check(view!=null&&view.length==25+34*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
                     view[1]==(p==0?1:0)&&view[2]==selected&&view[3]==cleared[p]&&
                     view[4]==fresh[p]&&view[5]==ticket.sceneEpoch&&view[6]==mask,
                     "Sparse native control changes at room "+count+" poll "+p);
@@ -426,7 +439,7 @@ public final class CommittedHostInputWireFixture {
                     if(objectiveComplete)++objectiveTransfers;
                     final boolean shown=tick>=3;
                     final int others=mask&~(1<<(self-1));
-                    check(received!=null&&received.length==14+6*(count-1)*(shown?2:1)+
+                    check(received!=null&&received.length==18+6*(count-1)*(shown?2:1)+
                         (shown?6*currentNpcs[2]+270:0)&&
                         received[0]==ticket.sceneEpoch&&received[1]==tick&&received[2]==self&&
                         received[3]==count-1,"Guest scoped value inbox");
@@ -477,6 +490,16 @@ public final class CommittedHostInputWireFixture {
                             ++objectiveRows;
                         }
                         ++objectiveViews;
+                    }
+                    // Current clip decisions from the same native gated
+                    // display, including zero before guest coherence.
+                    for(int id=1;id<=4;id++){
+                        final int clip=received[atRow++];
+                        check(clip==expectedSparseClip(count,self,id,tick),
+                            "Guest source-based clip count="+count+" self="+self+
+                            " id="+id+" tick="+tick+" clip="+clip);
+                        if(clip!=0)++guestClipRows;
+                        if(clip==2)++guestWalkRows;
                     }
                     check(atRow==received.length,"Complete detached guest display");
                     // Separate P2 receive history consumes the actual
@@ -545,6 +568,14 @@ public final class CommittedHostInputWireFixture {
                     ++hostBodyRows;
                     if(independentPoseChange)++independentHostRows;
                 }
+                for(int id=1;id<=4;id++){
+                    final int clip=view[readAt++];
+                    check(clip==expectedSparseClip(count,1,id,tick),
+                        "Host source-based clip count="+count+" id="+id+
+                        " tick="+tick+" clip="+clip);
+                    if(clip!=0)++hostClipRows;
+                    if(clip==2)++hostWalkRows;
+                }
                 ++hostViews;
                 check(readAt==view.length,"Complete scheduler and world readback");
                 ++worldFrames;
@@ -572,6 +603,12 @@ public final class CommittedHostInputWireFixture {
             " bounded synthetic actor fields, existing native actor-frame reader and Java/JNI guest values; fixture only");
         check(displayViews==54&&bodyRows==126,"Complete sparse body display coverage");
         check(hostViews==33&&hostBodyRows==66,"Complete reciprocal host display coverage");
+        check(hostClipRows==66&&guestClipRows==126&&hostWalkRows==39&&guestWalkRows==30,
+            "Complete current reciprocal cosmetic clip coverage");
+        System.out.println("ORIGINAL_COMMITTED_RECIPROCAL_MOTION_JVM_JNI_PASS hostRows="+
+            hostClipRows+" guestRows="+guestClipRows+" hostWalk="+hostWalkRows+
+            " guestWalk="+guestWalkRows+
+            " same accepted source frames, per-view motion history and no self clip; cosmetic values only");
         check(independentPoseFrames==6&&fullyIdlePoseFrames==3&&
             independentHostRows==12&&independentGuestRows==28,
             "Independent post-update pose changes through the same display chain");

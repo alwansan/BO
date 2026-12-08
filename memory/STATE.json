@@ -1,4 +1,28 @@
 {
+  "workChatReciprocalMotionJvmJni": {
+    "date": "2026-12-08",
+    "base": "2b010208ebaa612f5fdc42ca13e25e12afe81479",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48009269546,
+      "storyJob": 147282946292,
+      "udp": 48009269512,
+      "marker": "ORIGINAL_COMMITTED_INDEPENDENT_SOURCE_POSE_JVM_JNI_PASS frames=6 fullyIdle=3 hostRows=12 guestRows=28",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Use existing CommittedBodyMotionDisplay for normal host/guest sparse chain, keeping embedded display reconciliation and prior comparisons. Export actual desiredClip through JNI and compare explicit independent scenario table, including distinct host and guest start ticks, two-sample planar X/Z motion hysteresis, independent stop, absent/self/pre-coherence zero. Z is a planar axis under existing motion policy, not elevation; prior height wording corrected. Separate intermittent fixture unchanged. Cosmetic clip values only; no engine animation/physics, actual gameplay, production/guard/workflow changes.",
+    "test": "ORIGINAL_COMMITTED_RECIPROCAL_MOTION_JVM_JNI_PASS hostRows=66 guestRows=126 hostWalk=39 guestWalk=30 expected. No local run; automatic CI pending.",
+    "blocker": "Actual original actor ownership, engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatIndependentSourcePoseJvmJni": {
     "date": "2026-12-08",
     "base": "f566318c00fff51ad22fa21fc4e6ce0b5a14d809",

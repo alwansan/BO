@@ -7,7 +7,7 @@
 #include "committed_host_actor_frame.hpp"
 #include "host_committed_pose_ingress.hpp"
 #include "host_committed_puppet_values.hpp"
-#include "committed_body_display_consumer.hpp"
+#include "committed_body_motion_display.hpp"
 #include <bit>
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
@@ -95,7 +95,7 @@ class SparseHostPadSchedulerFixture final {
     bo_bridge::OriginalPuppetCanonicalPoseGate hostGate_;
     std::array<bo_bridge::OriginalBotSlotSource,bo_bridge::kOriginalBotPoolSlots> hostPool_{};
     const std::array<uint64_t,5> hostGenerations_{0,101,202,303,404};
-    CommittedBodyDisplayConsumer hostDisplay_;
+    CommittedBodyMotionDisplay hostDisplay_;
 public:
     struct Result {
         PadBatch batch{};
@@ -103,6 +103,7 @@ public:
         HostReadbackPerspectives views{};
         std::array<unsigned,4> actorEvidence{}; // rows, reads, actor checks, frame checks
         BodyDisplayChange hostDisplay{};
+        std::array<unsigned,5> hostClips{};
     };
     void Initialize(const MissionTicket& ticket,uint8_t count){
         using namespace blackcoop;
@@ -298,13 +299,15 @@ public:
             hostGate_,hostPool_,hostGenerations_,true,true,currentFrame(),hostCompleted);
         assert(bodies&&bodies->count==count_-1&&bodies->receiptMs==hostStarted&&
             bodies->sourceTick==views->wireTick);
-        BodyDisplayChange display{};
-        assert(hostDisplay_.Poll(ticket,1,4000u+count_,bodies,display));
+        CommittedBodyMotionDisplayState motion{};
+        assert(hostDisplay_.Poll(ticket,1,4000u+count_,43,bodies,motion));
+        const auto& display=motion.display;
+        assert(!motion.desiredClip[0]&&!motion.desiredClip[1]);
         assert(display.current.self==1&&display.current.visibleMask==batch->reservedPeerMask&&
             display.current.receiptMs==hostStarted&&display.current.sourceTick==views->wireTick&&
             !display.retiredMask&&display.addedMask==(world_.frames==1?batch->reservedPeerMask:0));
         return {*batch,world_.x,world_.y,world_.updates,world_.connected,*views,
-            {count_,reads,actorChecks,frameChecks},display};
+            {count_,reads,actorChecks,frameChecks},display,motion.desiredClip};
     }
 };
 } // namespace bo_story

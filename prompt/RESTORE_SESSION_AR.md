@@ -1,3 +1,15 @@
+## Chat Work — قرارات المشي/الوقوف من قيم المصدر المشتركة ضمن JVM/JNI، 2026-12-08
+
+على `2b010208ebaa612f5fdc42ca13e25e12afe81479` CI 2/2: UDP48009269512 وstory48009269546/job147282946292. ثبت ORIGINAL_COMMITTED_INDEPENDENT_SOURCE_POSE_JVM_JNI_PASS frames=6 fullyIdle=3 hostRows=12 guestRows=28. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة تكامل مستقلة: اختبار sparse كان يمرر الدفعات المقبولة إلى CommittedBodyDisplayConsumer فقط. الآن المضيف ومسار الضيوف الاعتيادي يستخدمان CommittedBodyMotionDisplay الموجود (يتضمن المستهلك نفسه) ويعيد JNI قرارات desiredClip لكل عضو. Java يقارن جدولاً مستقلاً ثابتاً للسيناريو: بدء عرض المضيف tick1 والضيف tick3، P2 يبدأ المشي بعد عينتين، P3/P4 يمشيان ثم يقفان بعد عينتين ساكنتين، P1 لا يمشي بعد إزاحات منفردة، لا clip للذات أو العضو الغائب أو الضيف قبل التماسك. تصحيح اصطلاحي: السياسة الحالية تعتبر X/Z مستوى حركة القدمين وY الارتفاع؛ تغيير Z في الاختبار السابق إزاحة في المستوى، لا إثبات ارتفاع. لا تكرار لاختبار الحركة المنفصل، الربط بالسلسلة الفعلية هو الجديد. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو TLS ولا تشغيل رسوم أصلية.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RECIPROCAL_MOTION_JVM_JNI_PASS hostRows=66 guestRows=126 hostWalk=39 guestWalk=30. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — تغير الوضعية مستقلاً عن المدخلات ضمن JVM/JNI، 2026-12-08
 
 على `f566318c00fff51ad22fa21fc4e6ce0b5a14d809` CI 2/2: UDP48007911436 وstory48007911481/job147278481645. ثبت ORIGINAL_COMMITTED_HOST_WORLD_QUEUE_JVM_JNI_PASS publications=33 normalTakes=66 gapTakes=18 controlBlocked=15 replaced=15. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

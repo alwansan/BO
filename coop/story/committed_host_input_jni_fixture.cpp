@@ -7,6 +7,7 @@
 #include "guest_committed_pose_ingress.hpp"
 #include "guest_committed_puppet_values.hpp"
 #include "committed_body_display_consumer.hpp"
+#include "committed_body_motion_display.hpp"
 #include "guest_team_battle_view.hpp"
 #include "guest_committed_presentation.hpp"
 #include "host_committed_objective.hpp"
@@ -58,7 +59,8 @@ struct SparseGuestView {
     OriginalGuestHostNpcInbox npcs;
     OriginalGuestCanonicalSourceBarrier barrier;
     OriginalPuppetCanonicalPoseGate gate;
-    bo_story::CommittedBodyDisplayConsumer display;
+    bo_story::CommittedBodyDisplayConsumer display; // separate intermittent stream
+    bo_story::CommittedBodyMotionDisplay motion; // normal sparse stream
     OriginalBotLookPlan plan{};
     std::array<OriginalBotSlotSource,kOriginalBotPoolSlots> pool{};
     std::array<uint64_t,5> generations{0,11,22,33,44};
@@ -119,7 +121,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         uint32_t(6+poll),checkedAt);
     assert(scheduled.batch.freshPeerMask==view.current.freshMask);
     ++stream.nextPoll;
-    std::array<jint,207> result{};
+    std::array<jint,211> result{};
     result[0]=view.available?1:0;result[1]=view.replaceAll?1:0;
     result[2]=view.changedMask;result[3]=view.clearedMask;
     result[4]=view.current.freshMask;result[5]=jint(view.current.epoch);
@@ -153,7 +155,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
     for(unsigned value:scheduled.actorEvidence)result[used++]=jint(value);
     const auto& display=scheduled.hostDisplay;
     const auto& host=display.current;
-    assert(used+8u+10u*std::size_t(count-1)<=result.size());
+    assert(used+12u+10u*std::size_t(count-1)<=result.size());
     const jint hostHeader[]={host.visibleMask,display.addedMask,display.retiredMask,
         display.movedMask,display.replaceAll?1:0,jint(host.sourceTick),
         jint(host.receiptMs),jint(host.localLifetime)};
@@ -164,6 +166,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
             row.blankSlot,row.lookSlot,jint(row.opaqueModel),jint(row.humanGeneration)};
         for(jint value:fields)result[used++]=value;
     }
+    for(uint8_t id=1;id<=4;++id)result[used++]=jint(scheduled.hostClips[id]);
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
@@ -424,8 +427,10 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
         expected,scene,stream.barrier,inbox,stream.npcs,stream.gate,stream.pool,
         stream.generations,true,true,checkedAt);
     assert(bool(bodies)==coherent);
-    bo_story::BodyDisplayChange display{};
-    assert(stream.display.Poll(ticket,uint8_t(self),1,bodies,display));
+    bo_story::CommittedBodyMotionDisplayState motion{};
+    assert(stream.motion.Poll(ticket,uint8_t(self),1,expected.rosterRevision,bodies,motion));
+    const auto& display=motion.display;
+    assert(!motion.desiredClip[0]&&!motion.desiredClip[self]);
     const auto others=uint8_t(mask&~(1u<<(self-1)));
     assert(display.current.visibleMask==(coherent?others:0)&&!display.retiredMask&&
         display.addedMask==(tick==3?others:0));
@@ -563,7 +568,8 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
             result[used++]=jint(row.counter);result[used++]=jint(row.state);
         }
     }
-    assert(used<=result.size());
+    assert(used+4u<=result.size());
+    for(uint8_t id=1;id<=4;++id)result[used++]=jint(motion.desiredClip[id]);
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
