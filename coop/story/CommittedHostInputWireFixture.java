@@ -20,12 +20,17 @@ public final class CommittedHostInputWireFixture {
     // The supplied scope and receipt clocks are independent fixture premises.
     private static native int[] consumeInputBatch(int count,int stage,int sequence,
         int[] envelope,long queryStarted);
+    // A synthetic raw port-0 report passes through the existing native
+    // guest capture, committed reader and quantizer before wire encoding.
+    private static native int[] captureGuestInput(int count,int stage,int sequence,
+        int peer,int[] raw,long readAt);
     public static void main(String[] args)throws Exception{
         check(args.length==2,"Expected output fixture path and JNI library");
         System.load(args[1]);
         final byte[] session=ByteBuffer.allocate(16).putInt(201).putInt(22)
             .putInt(33).putInt(44).array();
         int batches=0,rows=0,jniBatches=0,jniRows=0,transitions=0;
+        int guestReports=0,guestTransitions=0;
         try(BufferedWriter out=Files.newBufferedWriter(Paths.get(args[0]),StandardCharsets.UTF_8)){
             for(int count=2;count<=4;count++){
                 final int mask=(1<<count)-1;
@@ -51,10 +56,29 @@ public final class CommittedHostInputWireFixture {
                         final long hostPollAt=500000L+1000L*count+100L*stage+seq;
                         for(int peer=2;peer<=count;peer++){
                             final boolean active=peer==moving;
+                            // Independently selected raw stick values in the
+                            // expected quantization bins; no host pad inverse.
+                            final int rawAxis=active?(32768*peer+9)/10:0;
+                            final int[] raw={rawAxis,-rawAxis,active?800*peer:0,
+                                active?-700*peer:0,active&&!shortened?255:0,
+                                active&&shortened?255:0};
+                            final long guestAt=800000L+10000L*count+1000L*peer+
+                                10L*((stage-1)*(count+1)+seq);
+                            final int[] captured=captureGuestInput(count,stage,seq,peer,raw,guestAt);
+                            check(captured!=null&&captured.length==8&&
+                                captured[0]==(active?100*peer:0)&&
+                                captured[1]==(active?-100*peer:0)&&
+                                captured[2]==raw[2]&&captured[3]==raw[3]&&
+                                captured[4]==(active&&shortened?1:0)&&
+                                captured[5]==(active&&!shortened?1:0)&&captured[6]==1&&
+                                captured[7]==(peer&1),"Current guest pad report and quantized intent");
+                            ++guestReports;
+                            if(stage==2&&seq==1)++guestTransitions;
+                            // Yaw is independent fixture metadata, not a
+                            // camera observation or an invented pad field.
                             final byte[] encoded=RoomHumanInputWire.encode(ticket,seq,
-                                active?100*peer:0,active?-100*peer:0,active?1000*peer:0,
-                                active?800*peer:0,active?-700*peer:0,
-                                active&&shortened,active&&!shortened);
+                                captured[0],captured[1],active?1000*peer:0,
+                                captured[2],captured[3],captured[4]!=0,captured[5]!=0);
                             final RoomHumanInputWire.Input input=RoomHumanInputWire.parse(
                                 RoomWire.decode(encoded));
                             check(input.matches(ticket)&&input.sequence==seq,"Exact scoped input");
@@ -96,6 +120,10 @@ public final class CommittedHostInputWireFixture {
         }
         check(batches==24&&rows==52&&jniBatches==24&&jniRows==52&&transitions==3,
             "Complete host input fixture and JNI stage coverage");
+        check(guestReports==52&&guestTransitions==6,"Complete guest report and lifetime coverage");
+        System.out.println("ORIGINAL_COMMITTED_GUEST_PAD_JVM_JNI_ROUNDTRIP_PASS reports="+
+            guestReports+" transitions="+guestTransitions+
+            " native capture, Java codec, host JNI and native control readback; fixture only");
         System.out.println("ORIGINAL_COMMITTED_HOST_INPUT_JVM_JNI_PASS batches="+jniBatches+
             " rows="+jniRows+" transitions="+transitions+
             " actual JNI array transfer, host receipt duration and independent native control readback; fixture only");

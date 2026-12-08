@@ -1,3 +1,15 @@
+## Chat Work — تقرير الضيف الأصلي إلى Java ثم JNI المضيف، 2026-12-08
+
+على `547f3c61596680ee5cc24a6f1150f9f819ba9748` CI 2/2: UDP47988007892 وstory47988007885/job147213084826. السجل أكد ORIGINAL_COMMITTED_HOST_INPUT_JVM_JNI_PASS batches=24 rows=52 transitions=3، وعلامة سلسلة المجدول وJNI عرض الضيف؛ لا إعادة يدوية.
+
+فجوة مستقلة: مصفوفة port-0 خام اصطناعية لكل ضيف تصل عبر JNI إلى OriginalLocalPadTap ثم GuestCommittedPadReader وQuantizeOriginalGuestPad غير المعدلة. القيم الناتجة عبر JNI هي مدخلات RoomHumanInputWire Java الفعلية ثم JNI المضيف والمجدول السابق؛ yaw مستقل اصطناعياً. نفس guest mission/reader/tap عبر المرحلتين، PREPARE يحجب التقرير السابق وهو صالح زمنياً، COMMIT الجديد يطلب التقاطاً جديداً، age=1ms وtouch مستقلان محلياً. 52 تقريراً و6 انتقالات للضيوف. لا تغيير مسارات الإنتاج أو الحراس أو workflow أو TLS أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_GUEST_PAD_JVM_JNI_ROUNDTRIP_PASS reports=52 transitions=6. لم يُشغّل محلياً؛ CI ينتظر. لا إثبات input::Poll فعلي أو كاميرا أو محرك أو نقل حي أو أجسام أصلية.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — انتقال مدخلات المضيف عبر JNI فعلي، 2026-12-08
 
 على `2dab8784218097305387ec093b70d789b3d57ebb` CI 2/2: UDP47985455842 وstory47985455824/job147204685107. السجل أكد ORIGINAL_COMMITTED_HOST_INPUT_JAVA_CODEC_CHAIN_PASS batches=24 rows=52؛ لا إعادة يدوية. آخر خمسة تشغيلات للفرع مكتملة ناجحة.

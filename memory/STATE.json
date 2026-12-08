@@ -1,4 +1,28 @@
 {
+  "workChatCommittedGuestPadJvmJniRoundtrip": {
+    "date": "2026-12-08",
+    "base": "547f3c61596680ee5cc24a6f1150f9f819ba9748",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47988007885,
+      "storyJob": 147213084826,
+      "udp": 47988007892,
+      "marker": "ORIGINAL_COMMITTED_HOST_INPUT_JVM_JNI_PASS batches=24 rows=52 transitions=3",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Independent guest-side fixture integration. Synthetic raw port-0 sample travels through actual JVM JNI to existing OriginalLocalPadTap, GuestCommittedPadReader and QuantizeOriginalGuestPad; actual returned movement/look/button values enter unchanged Java wire codec and host JNI plus previous file-handoff scheduler. Same isolated guest reader/tap/mission across both stages; PREPARE retires previous still-fresh report, new COMMIT requires post-qualification capture. Explicit synthetic yaw and original-scene evidence; independent guest clock, age and touch metadata never transmitted as host authority. No production, workflow, validator or TLS edits.",
+    "test": "ORIGINAL_COMMITTED_GUEST_PAD_JVM_JNI_ROUNDTRIP_PASS reports=52 transitions=6 expected; existing 24 batches, 52 host rows, 3 host transitions and prior scheduler/readback coverage unchanged. Not run locally; CI pending.",
+    "blocker": "Real Android port-0 source, live Java sender/host poll, camera, original actor creation/update/lifetime and live transport/combat not demonstrated.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new CI and guest roundtrip marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostInputJvmJni": {
     "date": "2026-12-08",
     "base": "2dab8784218097305387ec093b70d789b3d57ebb",

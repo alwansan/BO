@@ -1,6 +1,7 @@
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 // Offline JVM JNI input fixture. No Android, TLS connection, or engine IO.
 #include "../bridge/host_control_frame.hpp"
+#include "guest_committed_pad.hpp"
 #include <jni.h>
 #include <array>
 #include <cassert>
@@ -17,6 +18,86 @@ struct Stream {
 };
 // The owner thread and each room's inbox persist across both stages.
 std::array<Stream,5> streams{};
+struct GuestStream {
+    bo_story::GuestMissionBarrier mission;
+    bo_story::GuestCommittedPadReader reader;
+    OriginalLocalPadTap tap;
+    bo_story::MissionTicket ticket{};
+    OriginalGuestLaunchMatchKey key{};
+    uint32_t world=0;
+    int sequence=0;
+};
+// Separate original-local capture and lifecycle state for each guest.
+std::array<GuestStream,25> guests{};
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureGuestInput(
+    JNIEnv* env,jclass,jint count,jint stage,jint sequence,jint peer,
+    jintArray raw,jlong readAt){
+    if(!env||!raw||count<2||count>4||stage<1||stage>2||
+       peer<2||peer>count||sequence<1||sequence>count+1||readAt<=4)return nullptr;
+    const jsize n=env->GetArrayLength(raw);
+    if(env->ExceptionCheck()||n!=6)return nullptr;
+    std::array<jint,6> words{};
+    env->GetIntArrayRegion(raw,0,n,words.data());
+    if(env->ExceptionCheck())return nullptr;
+    for(std::size_t i=0;i<4;++i)
+        if(words[i]<-32768||words[i]>32767)return nullptr;
+    for(std::size_t i=4;i<6;++i)
+        if(words[i]<0||words[i]>255)return nullptr;
+    auto& guest=guests[std::size_t(count)*5u+std::size_t(peer)];
+    const auto self=uint8_t(peer),mask=uint8_t((1u<<count)-1u);
+    const uint64_t at=uint64_t(readAt);
+    const bo_story::MissionTicket next{201,uint64_t(1299+stage),0,
+        uint32_t(stage),uint32_t(1309+stage),mask};
+    if(guest.ticket!=next){
+        if(sequence!=1)return nullptr;
+        if(stage==1){
+            assert(!guest.ticket.session&&!guest.sequence);
+            assert(guest.mission.AcceptPrepare(next,self,true));
+        }else{
+            assert(guest.ticket.stage==1&&guest.sequence==count+1);
+            // Old report is still fresh on the guest's independent clock.
+            // PREPARE, rather than elapsed age, removes eligibility.
+            const auto previous=guest.reader.Read(guest.mission,guest.ticket,guest.tap,
+                true,guest.key,guest.world,at-4);
+            assert(previous&&previous->connected&&previous->ageMs<250);
+            assert(guest.mission.AcceptNextPrepare(guest.ticket,next,true));
+            assert(!guest.reader.Read(guest.mission,guest.ticket,guest.tap,
+                true,guest.key,guest.world,at-4));
+        }
+        guest.ticket=next;guest.sequence=0;
+        // Independent synthetic original-scene evidence. This is not a
+        // runtime launch witness or an authenticated transport.
+        guest.key={uint32_t(2000+10*stage+peer),next.scene_epoch,42,0,
+            uint32_t(next.nonce),0,uint8_t(stage),self,mask};
+        guest.world=uint32_t(3000+10*stage+peer);
+        assert(guest.mission.MarkActuallyLoaded(next.mission,next.stage,next.scene_epoch));
+        assert(guest.mission.AcceptCommit(next,true));
+        // A newly qualified stage must not reuse the cached prior report.
+        assert(!guest.reader.Read(guest.mission,next,guest.tap,true,guest.key,
+            guest.world,at-3));
+    }
+    if(sequence!=guest.sequence+1)return nullptr;
+    OriginalLocalPadFrame sample{};
+    sample.connected=true;sample.fromTouch=(peer&1)!=0;
+    sample.lx=int16_t(words[0]);sample.ly=int16_t(words[1]);
+    sample.rx=int16_t(words[2]);sample.ry=int16_t(words[3]);
+    sample.a=uint8_t(words[4]);sample.rightTrigger=uint8_t(words[5]);
+    guest.tap.Capture(sample,at-1);
+    const auto report=guest.reader.Read(guest.mission,next,guest.tap,true,guest.key,
+        guest.world,at);
+    if(!report||!report->connected||report->ageMs!=1)return nullptr;
+    guest.sequence=sequence;
+    const auto command=QuantizeOriginalGuestPad(report->connected,report->lx,
+        report->ly,report->a,report->rightTrigger);
+    const std::array<jint,8> result{command.moveX,command.moveY,report->rx,report->ry,
+        command.fire?1:0,command.jump?1:0,jint(report->ageMs),report->fromTouch?1:0};
+    auto out=env->NewIntArray(static_cast<jsize>(result.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,static_cast<jsize>(result.size()),result.data());
+    return env->ExceptionCheck()?nullptr:out;
 }
 
 extern "C" JNIEXPORT jintArray JNICALL
