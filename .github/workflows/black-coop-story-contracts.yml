@@ -26,19 +26,23 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Generate valid host input fixture through actual Java codec
+      - name: Generate valid host input fixture through actual Java codec and JVM JNI
         shell: bash
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/committed-input-java"
           mkdir -p "$out"
           javac --release 8 -Xlint:all,-options -Werror -d "$out" \
-            coop/lobby/java/com/racas/black/coop/RoomWire.java \
-            coop/lobby/java/com/racas/black/coop/RoomStoryWire.java \
-            coop/lobby/java/com/racas/black/coop/RoomHumanInputWire.java \
+            coop/lobby/java/com/racas/black/coop/*.java \
             coop/story/CommittedHostInputWireFixture.java
-          java -ea -cp "$out" com.racas.black.coop.CommittedHostInputWireFixture \
-            "$RUNNER_TEMP/committed-host-input-fixture.txt"
+          # Same UBSAN policy as the separate JVM readback fixture;
+          # native executable contract tests retain ASAN + UBSAN.
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread \
+            -fPIC -shared -fno-omit-frame-pointer -fsanitize=undefined \
+            -I"$JAVA_HOME/include" -I"$JAVA_HOME/include/linux" \
+            coop/story/committed_host_input_jni_fixture.cpp -o "$out/libcommitted-input-jni.so"
+          UBSAN_OPTIONS=halt_on_error=1 java -ea -cp "$out" com.racas.black.coop.CommittedHostInputWireFixture \
+            "$RUNNER_TEMP/committed-host-input-fixture.txt" "$out/libcommitted-input-jni.so"
       - name: Compile and execute strict host/guest scene and camera contracts
         shell: bash
         env:

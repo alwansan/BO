@@ -1,4 +1,28 @@
 {
+  "workChatCommittedHostInputJvmJni": {
+    "date": "2026-12-08",
+    "base": "2dab8784218097305387ec093b70d789b3d57ebb",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47985455824,
+      "storyJob": 147204685107,
+      "udp": 47985455842,
+      "marker": "ORIGINAL_COMMITTED_HOST_INPUT_JAVA_CODEC_CHAIN_PASS batches=24 rows=52",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Ordinary offline host input JVM JNI integration: exact Java codec envelope passes through real GetIntArrayRegion into unchanged OriginalHostHumanInbox and ReadHostControlFrame. Native detached rows and per-peer freshness masks return to Java. Actual unchanged RoomTls.remainingInputFreshMs supplies durations; two distinct synthetic clocks, 20/21 ms receipt and 75/76 ms native hold, same inbox across three stage transitions while old rows fresh. Existing native scheduler file handoff preserved. No lobby edits to avoid automatic contradictory TLS workflow; no production guards, protocol or runtime changed.",
+    "test": "ORIGINAL_COMMITTED_HOST_INPUT_JVM_JNI_PASS batches=24 rows=52 transitions=3 expected. New JVM fixture UBSAN; prior native ASAN/UBSAN unchanged. Not run locally; CI pending.",
+    "blocker": "Production RoomAppRooms poll and native engine frame dispatch, original extra-human actor lifetimes and live combat/transport not demonstrated.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and marker. Continue an independent ordinary valid-input gap; no private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostInputJavaCodecChain": {
     "date": "2026-12-08",
     "base": "42acd04af04006ea8568a7300b7e32a338219e56",

@@ -1,3 +1,15 @@
+## Chat Work — انتقال مدخلات المضيف عبر JNI فعلي، 2026-12-08
+
+على `2dab8784218097305387ec093b70d789b3d57ebb` CI 2/2: UDP47985455842 وstory47985455824/job147204685107. السجل أكد ORIGINAL_COMMITTED_HOST_INPUT_JAVA_CODEC_CHAIN_PASS batches=24 rows=52؛ لا إعادة يدوية. آخر خمسة تشغيلات للفرع مكتملة ناجحة.
+
+فجوة مستقلة: المصفوفة الناتجة من RoomHumanInputWire تمر عبر JNI فعلي في JVM مكتبي إلى OriginalHostHumanInbox وReadHostControlFrame الحقيقيين، وتعود القيم المقبولة إلى Java للمقارنة. ميزانية الاستقبال من RoomTls.remainingInputFreshMs غير المعدلة، وساعتان اصطناعيتان مستقلتان؛ 20/21ms و75/76ms، و3 انتقالات مرحلة مع بقاء الصفوف السابقة طازجة حتى تغيير النطاق وإعادة sequence. يستمر ملف التبادل السابق إلى المجدول دون تعديل فحوصه. لم ألمس coop/lobby لأن تغييره يشغل TLS المتعارض تلقائياً؛ لا تغيير للمنتج أو الحراس أو اختبار TLS أو المختبر. لا مفاتيح أو أصول أو محرك أو ربط Android حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_INPUT_JVM_JNI_PASS batches=24 rows=52 transitions=3. فحص JVM الجديد UBSAN؛ ASAN/UBSAN الأصليان باقيان. لم يُشغّل محلياً، CI ينتظر.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس. الهاتفان NOT_READY. التالي تحقق CI والعلامة من السجل ثم فجوة مستقلة اعتيادية.
+
+---
+
 ## Chat Work69 — مسار أوامر Java إلى مجدول المضيف ثم قراءة الفريق، 2026-12-08
 
 على `42acd04af04006ea8568a7300b7e32a338219e56` CI 2/2: story47984022726/job147199924633 وUDP47984022748. السجل أكد ORIGINAL_COMMITTED_READBACK_JVM_JNI_STAGE_LIFETIME_PASS transitions=6؛ لا إعادة يدوية.
