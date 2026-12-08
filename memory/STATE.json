@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedHostReadbackPerspectives": {
+    "date": "2026-12-08",
+    "base": "3b28d1ec78dea05ab553c909d670e50e49ae74dd",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47967958845,
+      "storyJob": 147146415686,
+      "udp": 47967958928,
+      "marker": "ORIGINAL_COMMITTED_BODY_MOTION_DISPLAY_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "BuildHostReadbackPerspectives is a pure fixed-capacity projection of a current detached host post-update readback and independently supplied wire tick to the two existing native value inbox layouts. Local host gets all other peers, guest gets full canonical roster with its self header; existing guest consumer excludes self. Unused guest entries stay empty. Does not introduce a network protocol, sequence generator, receive stamp, new freshness authority, transport, native actor or render calls, or change existing validation guards.",
+    "test": "ORIGINAL_COMMITTED_HOST_READBACK_PERSPECTIVES_PASS expected: extends existing positive scheduler readback fixture, 2–4 participants/two stages, uses same rows in actual existing OriginalAllOtherHumansSource and OriginalGuestHostWorldInbox consumers, exact row values/scope/tick/self exclusion and unused ports. Not run locally; CI pending. No original native actors or actual transport.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify CI and literal marker; choose next independent ordinary valid-input gap, prioritize original source integration with independently proven engine lifetime. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedBodyMotionDisplay": {
     "date": "2026-12-08",
     "base": "26eef9625555f16178620ad64762c93e07a9bba1",

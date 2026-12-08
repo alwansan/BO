@@ -4,6 +4,8 @@
 #pragma once
 #include "committed_host_pad_batch.hpp"
 #include "committed_host_world_readback.hpp"
+#include "host_readback_perspectives.hpp"
+#include "../room_network/original_all_other_humans_contract.hpp"
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
 #include <iostream>
@@ -130,6 +132,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             }
             const std::array<uint64_t,5> generations{0,11,22,33,44};
             std::array<OriginalGuestHostWorldInbox,3> guestWorlds{};
+            OriginalAllOtherHumansSource hostOthers;
             uint32_t wireTick=0;
             std::optional<CommittedHostWorldReadback> previousReadback;
             uint32_t frame=5,sequence=0;
@@ -197,21 +200,36 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 // Synthetic publisher supplies its OWN transport sequence.
                 // Readback has neither a wire tick nor receiver freshness.
                 ++wireTick;
+                const auto views=BuildHostReadbackPerspectives(*captured,wireTick);
+                assert(views&&views->ticket==ticket&&views->originalFrame==frame&&
+                    views->wireTick==wireTick&&views->hostOthers.count==5u+6u*unsigned(count-1));
+                const auto& hostView=views->hostOthers;
+                assert(hostOthers.IngestAfterRead(hostView.words.data(),hostView.count,now,now));
+                assert(hostOthers.Self()==1);
+                OriginalOtherHumanBody omitted{};
+                assert(!hostOthers.Read(1,now,omitted));
+                for(uint8_t id=2;id<=count;++id){
+                    OriginalOtherHumanBody body{};
+                    const auto& expected=captured->humans[id];
+                    assert(hostOthers.Read(id,now,body)&&body.self==1&&body.peer==id&&
+                        body.epoch==ticket.scene_epoch&&body.revision==42&&body.tick==wireTick&&
+                        body.x==expected.x&&body.y==expected.y&&body.z==expected.z&&
+                        body.yaw==expected.yaw&&body.flags==expected.flags);
+                }
+                for(uint8_t self=count+1;self<=4;++self){
+                    const auto& unused=views->guests[self-2];
+                    assert(!unused.count);
+                    for(auto word:unused.words)assert(!word);
+                }
                 for(uint8_t self=2;self<=count;++self){
                     OriginalGuestLaunchMatchKey key{};
                     key.originalEpisode=140+stage;key.sceneEpoch=ticket.scene_epoch;
                     key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
                     key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
-                    std::array<int32_t,28> words{};size_t at=0;
-                    words[at++]=int32_t(ticket.scene_epoch);words[at++]=int32_t(wireTick);
-                    words[at++]=self;words[at++]=count;
-                    for(uint8_t id=1;id<=count;++id){
-                        const auto& row=captured->humans[id];
-                        const int32_t data[]={row.id,row.x,row.y,row.z,row.yaw,row.flags};
-                        for(auto value:data)words[at++]=value;
-                    }
+                    const auto& guestView=views->guests[self-2];
+                    assert(guestView.count==4u+6u*unsigned(count));
                     auto& received=guestWorlds[self-2];
-                    assert(received.IngestScoped(key,words.data(),at,now));
+                    assert(received.IngestScoped(key,guestView.words.data(),guestView.count,now));
                     assert(received.Tick()==wireTick&&received.PlayerMask(now)==mask);
                     for(uint8_t id=1;id<=count;++id){
                         OriginalHostAvatar observed{};
@@ -237,5 +255,6 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     }
     std::cout<<"ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS existing scheduler consumes each current compact pad once per fixture frame, restores P1 between peers, independent expiry and neutral, two stages; synthetic IO only\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_POST_UPDATE_READBACK_PASS independent post-update fixture rows, full roster, separate wire tick, every guest excludes self, two stages; detached only\n";
+    std::cout<<"ORIGINAL_COMMITTED_HOST_READBACK_PERSPECTIVES_PASS same detached post-update rows feed existing host-other and every guest canonical inbox, separate tick, exact scope and perspective, two stages; no transport\n";
 }
 } // namespace bo_story

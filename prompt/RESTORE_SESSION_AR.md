@@ -1,3 +1,15 @@
+## Chat Work69 — محول موحد لصفوف العالم حسب منظور المضيف والضيف، 2026-12-08
+
+على `3b28d1ec78dea05ab553c909d670e50e49ae74dd` CI 2/2: story47967958845/job147146415686 وUDP47967958928. السجل أكد ORIGINAL_COMMITTED_BODY_MOTION_DISPLAY_PASS؛ لا إعادة يدوية.
+
+خطوة مستقلة: BuildHostReadbackPerspectives في coop/story/host_readback_perspectives.hpp يحول readback الحالي المفصول وwire tick يختاره الناشر مستقلاً إلى الصيغتين الموجودتين: host-other (epoch/revision/tick/self/otherCount) وguest canonical (epoch/tick/self/count) لكل ضيف. صفوف مرتبة، جميع المشاركين للضيف، self خارج عرض المستهلك، المدخلات غير المستعملة فارغة. لا protocol جديد أو إرسال أو إنشاء tick أو تجديد عمر أو hook/actor/render أو تعديل الحراس؛ على المستدعي إثبات readback الحالي، ليس الدالة مصدر صلاحية.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_READBACK_PERSPECTIVES_PASS: fixture scheduler/readback 2–4 ومرحلتان يستعمل المحول بدلاً من بناء guest words يدوياً، ويتحقق من OriginalAllOtherHumansSource وOriginalGuestHostWorldInbox لكل منظور، نفس القيم ونطاقها وtick واستبعاد self والمنافذ غير المستخدمة. لم يُشغّل محلياً؛ CI ينتظر. لا نقل حي أو شخصيات أصلية.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم خطوة مستقلة تعطي أولوية لمصدر المحرك الأصلي المثبت.
+
+---
+
 ## Chat Work69 — نية المشي والوقوف لكل جسم زميل، 2026-12-08
 
 على `26eef9625555f16178620ad64762c93e07a9bba1` CI 2/2: story47966674296/job147142119667 وUDP47966674300. السجل أكد ORIGINAL_COMMITTED_HOST_POST_UPDATE_READBACK_PASS؛ لا إعادة يدوية.
