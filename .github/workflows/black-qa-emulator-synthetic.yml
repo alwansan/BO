@@ -212,3 +212,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch212_failure_archive.mjs
       - name: Diagnose Batch 212 diagnostic retention with synthetic calls only
         run: python3 qa/black-android-emulator/diagnose_batch212_retention.py
+      - name: Verify read-only runtime inventory archive only
+        run: node qa/black-android-emulator/verify_runtime_inventory_archive.mjs

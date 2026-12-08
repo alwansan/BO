@@ -1,0 +1,95 @@
+{
+  "run": 48094079851,
+  "job": 147575325826,
+  "sourceRevision": "a3c481e5a606d68c08b9c2a535206191b707031c",
+  "workflowConclusion": "success",
+  "regressionRun": 48094079727,
+  "regressionConclusion": "success",
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "hostCommandsExecuted": false,
+    "inventoryParserSelfTestPassed": true
+  },
+  "aggregate": {
+    "actualLoaderResolutionVerified": false,
+    "aptCacheRefreshed": false,
+    "emulatorExecuted": false,
+    "emulatorVersionCommandExecuted": false,
+    "evidenceKind": "fresh_host_readonly_emulator_dependency_inventory",
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "kvmInventory": {
+      "accelerationTested": false,
+      "characterDeviceObserved": true,
+      "opened": false,
+      "readAccessCheck": false,
+      "writeAccessCheck": false
+    },
+    "nativeArm64Verified": false,
+    "outcome": "read_only_inventory_observed",
+    "packageInstallAttempted": false,
+    "packageInventory": {
+      "dpkg": {
+        "exitCode": 1,
+        "installedVersion": null,
+        "packageState": "unknown",
+        "status": "completed"
+      },
+      "loaderCache": {
+        "exactSonameEntries": 0,
+        "exitCode": 0,
+        "explicitX86_64Entries": 0,
+        "status": "completed"
+      },
+      "localAptCache": {
+        "candidateExplicitNone": false,
+        "candidateVersion": "1:16.1+dfsg1-2ubuntu10.1",
+        "exitCode": 0,
+        "installedExplicitNone": true,
+        "installedVersion": null,
+        "status": "completed"
+      }
+    },
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawCommandOutputRetained": false,
+    "run": "48094079851",
+    "schema": 1,
+    "sdkInventory": {
+      "launcher": {
+        "dynamicSection": null,
+        "elf64LittleEndianMachine": null,
+        "executableBitAccessible": null,
+        "fileState": "absent"
+      },
+      "packageRevision": null,
+      "packageRevisionState": "absent",
+      "qemu": {
+        "dynamicSection": null,
+        "elf64LittleEndianMachine": null,
+        "executableBitAccessible": null,
+        "fileState": "absent"
+      },
+      "rootMatchesStandard": true,
+      "rootPresent": true
+    },
+    "sdkProvisionAttempted": false,
+    "shaderExecuted": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "a3c481e5a606d68c08b9c2a535206191b707031c"
+  },
+  "artifact": {
+    "id": 16182517780,
+    "name": "black-readonly-inventory-aggregate",
+    "sizeBytes": 853,
+    "digest": "sha256:99a93095bd3a8db20a3c5e7c627ac8e25f1d8065233cd66de1b1559116cd7eee",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "inventory": "ef882838cd4bc320993e09eda5c42188230a1e68",
+    "workflow": "9fe478ea3f8195f2cf6b561059c340e4c200fd46"
+  }
+}
