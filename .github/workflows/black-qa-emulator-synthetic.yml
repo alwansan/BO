@@ -158,3 +158,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch189_archive.mjs
       - name: Verify Batch 190 first source-only failure archive
         run: node qa/black-android-emulator/verify_batch190_first_archive.mjs
+      - name: Verify Batch 190a point-coordinate archive only
+        run: node qa/black-android-emulator/verify_batch190a_archive.mjs
