@@ -1,0 +1,864 @@
+{
+  "schema": 1,
+  "description": "Batch142 mixed-length shader source submission and copy lifetime, exact source before/after compilation, retained two-program pixels",
+  "checks": [
+    {
+      "id": 1,
+      "expression": "s->events<TRACE_SIZE&&e==s->events+1"
+    },
+    {
+      "id": 2,
+      "expression": "eglGetError()==EGL_SUCCESS"
+    },
+    {
+      "id": 3,
+      "expression": "glGetError()==GL_NO_ERROR"
+    },
+    {
+      "id": 4,
+      "expression": "eglGetConfigAttrib(d,c,attr,&v)==EGL_TRUE"
+    },
+    {
+      "id": 80,
+      "expression": "fullLength==(GLint)(expectedLength+1)"
+    },
+    {
+      "id": 81,
+      "expression": "returned[1]==(GLsizei)expectedLength&&memcmp(out+1,source,expectedLength+1)==0"
+    },
+    {
+      "id": 82,
+      "expression": "guards"
+    },
+    {
+      "id": 83,
+      "expression": "returned[0]==-7&&returned[2]==-9"
+    },
+    {
+      "id": 5,
+      "expression": "sh!=0"
+    },
+    {
+      "id": 76,
+      "expression": "expectedLength>28&&expectedLength-28<255&&(type==GL_VERTEX_SHADER||type==GL_FRAGMENT_SHADER)"
+    },
+    {
+      "id": 77,
+      "expression": "memcmp(storage,snapshot,sizeof(storage))==0"
+    },
+    {
+      "id": 78,
+      "expression": "dest[j]=='!'"
+    },
+    {
+      "id": 79,
+      "expression": "glIsShader(sh)&&status==GL_FALSE&&deleted==GL_FALSE&&observedType==(GLint)type"
+    },
+    {
+      "id": 6,
+      "expression": "status==GL_TRUE&&glIsShader(sh)"
+    },
+    {
+      "id": 7,
+      "expression": "p!=0"
+    },
+    {
+      "id": 8,
+      "expression": "linked==GL_TRUE&&glIsProgram(p)"
+    },
+    {
+      "id": 9,
+      "expression": "diagnostic.queries[offset]==2&&diagnostic.queries[offset+1]==1"
+    },
+    {
+      "id": 10,
+      "expression": "diagnostic.queries[offset+2]==1&&diagnostic.queries[offset+3]==1&&maximum>0&&maximum<=64"
+    },
+    {
+      "id": 11,
+      "expression": "diagnostic.queries[offset+4]==1&&diagnostic.queries[offset+5]==1&&diagnostic.queries[offset+6]==1&&diagnostic.queries[offset+7]==1&&diagnostic.queries[offset+8]==1&&diagnostic.queries[offset+9]==1"
+    },
+    {
+      "id": 12,
+      "expression": "location==original&&location>=0&&diagnostic.queries[offset+12]==1"
+    },
+    {
+      "id": 13,
+      "expression": "count==1||count==2"
+    },
+    {
+      "id": 14,
+      "expression": "(GLuint)get_int(GL_DRAW_FRAMEBUFFER_BINDING)==fb&&(GLuint)get_int(GL_READ_FRAMEBUFFER_BINDING)==fb&&glIsFramebuffer(fb)"
+    },
+    {
+      "id": 15,
+      "expression": "glCheckFramebufferStatus(GL_FRAMEBUFFER)==GL_FRAMEBUFFER_COMPLETE"
+    },
+    {
+      "id": 16,
+      "expression": "get_int(GL_DRAW_BUFFER0)==GL_COLOR_ATTACHMENT0&&get_int(GL_DRAW_BUFFER1)==(count==2?GL_COLOR_ATTACHMENT1:GL_NONE)&&get_int(GL_READ_BUFFER)==GL_COLOR_ATTACHMENT0&&get_int(GL_SAMPLE_BUFFERS)==0"
+    },
+    {
+      "id": 17,
+      "expression": "targets[0]!=targets[1]"
+    },
+    {
+      "id": 18,
+      "expression": "glIsTexture(targets[u])&&attachment_value(a,GL_FRAMEBUFFER_ATTACHMENT_OBJECT_TYPE)==GL_TEXTURE&&(GLuint)attachment_value(a,GL_FRAMEBUFFER_ATTACHMENT_OBJECT_NAME)==targets[u]&&attachment_value(a,GL_FRAMEBUFFER_ATTACHMENT_TEXTURE_LEVEL)==0"
+    },
+    {
+      "id": 19,
+      "expression": "(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&glIsBuffer(vbo)&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_ENABLED)==GL_TRUE&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_SIZE)==2&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_TYPE)==GL_FLOAT&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_STRIDE)==(GLint)(2*sizeof(GLfloat))&&attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_NORMALIZED)==GL_FALSE&&(GLuint)attrib_value(index,GL_VERTEX_ATTRIB_ARRAY_BUFFER_BINDING)==vbo"
+    },
+    {
+      "id": 20,
+      "expression": "a!=b&&glIsProgram(a)&&glIsProgram(b)&&get_int(GL_CURRENT_PROGRAM)==0&&s->v[F_LINKED_PROGRAMS]==2&&s->v[F_UNIFORM_WRITES]==0"
+    },
+    {
+      "id": 21,
+      "expression": "linked==GL_TRUE&&count==2&&vert!=frag&&((attached[0]==vert&&attached[1]==frag)||(attached[0]==frag&&attached[1]==vert))"
+    },
+    {
+      "id": 22,
+      "expression": "(GLuint)get_int(GL_CURRENT_PROGRAM)==program&&base==zero&&zero>=0&&one>=0&&zero!=one"
+    },
+    {
+      "id": 23,
+      "expression": "got[i]==rgba[4*j+i]"
+    },
+    {
+      "id": 24,
+      "expression": "got[i]==(GLfloat)color[i]/255.0f"
+    },
+    {
+      "id": 25,
+      "expression": "(GLuint)get_int(GL_CURRENT_PROGRAM)==current&&current!=inactive&&glIsProgram(current)&&glIsProgram(inactive)&&zero>=0&&one>=0&&zero!=one&&inactiveZero>=0&&inactiveOne>=0&&inactiveZero!=inactiveOne"
+    },
+    {
+      "id": 26,
+      "expression": "s->v[F_UNIFORM_WRITES]==2&&s->v[F_BULK_UNIFORM_CALLS]==2&&s->v[F_LINKED_PROGRAMS]==2&&s->v[F_DISTINCT_PROGRAMS_VERIFIED]==1&&s->v[F_MATCHING_SHADER_ATTACHMENTS]==2"
+    },
+    {
+      "id": 28,
+      "expression": "got[i]==(GLfloat)expected[j][i]/255.0f"
+    },
+    {
+      "id": 27,
+      "expression": "(GLuint)get_int(GL_CURRENT_PROGRAM)==current&&s->v[F_UNIFORM_WRITES]==2"
+    },
+    {
+      "id": 29,
+      "expression": "(GLuint)get_int(GL_CURRENT_PROGRAM)==program&&(GLuint)get_int(GL_VERTEX_ARRAY_BINDING)==vao&&glIsProgram(program)&&glIsVertexArray(vao)"
+    },
+    {
+      "id": 30,
+      "expression": "get_int(GL_READ_BUFFER)==(GLint)(GL_COLOR_ATTACHMENT0+attachment)&&get_int(GL_PIXEL_PACK_BUFFER_BINDING)==0&&get_int(GL_PACK_ALIGNMENT)==1&&get_int(GL_PACK_ROW_LENGTH)==0&&get_int(GL_PACK_SKIP_PIXELS)==0&&get_int(GL_PACK_SKIP_ROWS)==0"
+    },
+    {
+      "id": 31,
+      "expression": "pixels[i]==color[i%4]"
+    },
+    {
+      "id": 32,
+      "expression": "s.v[F_UID_MATCHES]&&s.v[F_PID_MATCHES]&&s.v[F_TID_MATCHES]"
+    },
+    {
+      "id": 33,
+      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY"
+    },
+    {
+      "id": 34,
+      "expression": "d!=EGL_NO_DISPLAY"
+    },
+    {
+      "id": 35,
+      "expression": "eglInitialize(d,&major,&minor)==EGL_TRUE"
+    },
+    {
+      "id": 36,
+      "expression": "major>1||(major==1&&minor>=4)"
+    },
+    {
+      "id": 37,
+      "expression": "eglBindAPI(EGL_OPENGL_ES_API)==EGL_TRUE&&eglQueryAPI()==EGL_OPENGL_ES_API"
+    },
+    {
+      "id": 38,
+      "expression": "eglChooseConfig(d,attrs,&cfg,1,&count)==EGL_TRUE&&count==1"
+    },
+    {
+      "id": 39,
+      "expression": "(config_value(d,cfg,EGL_SURFACE_TYPE)&EGL_PBUFFER_BIT)!=0&&(config_value(d,cfg,EGL_RENDERABLE_TYPE)&EGL_OPENGL_ES3_BIT_KHR)!=0&&config_value(d,cfg,EGL_RED_SIZE)>=8&&config_value(d,cfg,EGL_GREEN_SIZE)>=8&&config_value(d,cfg,EGL_BLUE_SIZE)>=8&&config_value(d,cfg,EGL_ALPHA_SIZE)>=8"
+    },
+    {
+      "id": 40,
+      "expression": "surface!=EGL_NO_SURFACE"
+    },
+    {
+      "id": 41,
+      "expression": "eglQuerySurface(d,surface,EGL_WIDTH,&w)==EGL_TRUE&&eglQuerySurface(d,surface,EGL_HEIGHT,&h)==EGL_TRUE&&w==SIDE&&h==SIDE"
+    },
+    {
+      "id": 42,
+      "expression": "ctx!=EGL_NO_CONTEXT"
+    },
+    {
+      "id": 43,
+      "expression": "eglQueryContext(d,ctx,EGL_CONTEXT_CLIENT_VERSION,&version)==EGL_TRUE&&version==3"
+    },
+    {
+      "id": 44,
+      "expression": "eglMakeCurrent(d,surface,surface,ctx)==EGL_TRUE"
+    },
+    {
+      "id": 45,
+      "expression": "eglGetCurrentContext()==ctx&&eglGetCurrentDisplay()==d&&eglGetCurrentSurface(EGL_DRAW)==surface&&eglGetCurrentSurface(EGL_READ)==surface"
+    },
+    {
+      "id": 46,
+      "expression": "glMajor==3&&versionString!=NULL&&strncmp((constchar*)versionString,\"OpenGLES3.\",12)==0"
+    },
+    {
+      "id": 47,
+      "expression": "get_int(GL_MINOR_VERSION)==0"
+    },
+    {
+      "id": 48,
+      "expression": "get_int(GL_MAX_TEXTURE_SIZE)>=SIDE&&get_int(GL_MAX_DRAW_BUFFERS)>=2&&get_int(GL_MAX_COLOR_ATTACHMENTS)>=2"
+    },
+    {
+      "id": 49,
+      "expression": "targets[0]!=0&&targets[1]!=0&&targets[0]!=targets[1]&&fb!=0"
+    },
+    {
+      "id": 50,
+      "expression": "glIsTexture(targets[u])&&tex_value(GL_TEXTURE_2D,GL_TEXTURE_IMMUTABLE_FORMAT)==GL_TRUE&&tex_value(GL_TEXTURE_2D,GL_TEXTURE_IMMUTABLE_LEVELS)==1"
+    },
+    {
+      "id": 51,
+      "expression": "!glIsEnabled(GL_DITHER)&&!glIsEnabled(GL_BLEND)&&!glIsEnabled(GL_SCISSOR_TEST)&&!glIsEnabled(GL_DEPTH_TEST)&&!glIsEnabled(GL_STENCIL_TEST)&&!glIsEnabled(GL_CULL_FACE)"
+    },
+    {
+      "id": 52,
+      "expression": "vao!=0&&glIsVertexArray(vao)"
+    },
+    {
+      "id": 53,
+      "expression": "eglGetCurrentContext()==ctx&&glIsProgram(program)&&get_int(GL_CURRENT_PROGRAM)==0"
+    },
+    {
+      "id": 54,
+      "expression": "s.v[F_QUERY_ATTEMPTS]==6&&s.v[F_QUERY_NO_ERROR_COUNT]==6"
+    },
+    {
+      "id": 55,
+      "expression": "uniform>=0&&missingUniform==-1"
+    },
+    {
+      "id": 56,
+      "expression": "position==1&&missingAttribute==-1"
+    },
+    {
+      "id": 57,
+      "expression": "diagnostic.queries[8]<=4&&diagnostic.queries[10]<=4"
+    },
+    {
+      "id": 58,
+      "expression": "eglGetCurrentContext()==ctx&&glIsProgram(program)&&get_int(GL_CURRENT_PROGRAM)==0"
+    },
+    {
+      "id": 59,
+      "expression": "zero==uniform&&zero>=0&&one>=0&&one!=zero&&outside==-1&&diagnostic.queries[40]==1&&diagnostic.queries[43]==1&&diagnostic.queries[45]==1"
+    },
+    {
+      "id": 74,
+      "expression": "otherBase==otherZero&&otherZero>=0&&otherOne>=0&&otherOne!=otherZero&&otherOutside==-1&&otherMissingUniform==-1&&otherPosition==position&&position==1&&otherMissingAttribute==-1"
+    },
+    {
+      "id": 60,
+      "expression": "vbo!=0&&glIsBuffer(vbo)"
+    },
+    {
+      "id": 61,
+      "expression": "size==(GLint)sizeof(vertices)&&(GLuint)get_int(GL_ARRAY_BUFFER_BINDING)==vbo"
+    },
+    {
+      "id": 62,
+      "expression": "eglGetCurrentContext()==ctx&&(GLuint)get_int(GL_CURRENT_PROGRAM)==program"
+    },
+    {
+      "id": 75,
+      "expression": "(GLuint)get_int(GL_CURRENT_PROGRAM)==program&&s.v[F_UNIFORM_WRITES]==2&&s.v[F_SECOND_PROGRAM_DRAWS]==1&&s.v[F_READ_2_MATCHES]==PIXEL_BYTES&&s.v[F_READ_3_MATCHES]==PIXEL_BYTES"
+    },
+    {
+      "id": 63,
+      "expression": "s.v[F_UNIFORM_WRITES]==2&&s.v[F_UNIFORM_READBACK_MATCHES]==4&&s.v[F_INACTIVE_PROGRAM_ELEMENT_READBACKS]==4&&s.v[F_BULK_UNIFORM_CALLS]==2&&s.v[F_BULK_UNIFORM_ELEMENTS_READBACKS]==4&&s.v[F_PROGRAM_ISOLATION_CHECKS]==2&&s.v[F_CURRENT_PROGRAM_ELEMENT_READBACKS]==4&&s.v[F_SECOND_PROGRAM_LOCATIONS_VERIFIED]==1&&s.v[F_RETURNED_FIRST_PROGRAM_VERIFIED]==1&&s.v[F_DISTINCT_PROGRAMS_VERIFIED]==1&&s.v[F_MATCHING_SHADER_ATTACHMENTS]==2&&s.v[F_LINKED_PROGRAMS]==2"
+    },
+    {
+      "id": 64,
+      "expression": "s.v[F_QUERY_ATTEMPTS]==6&&s.v[F_QUERY_NO_ERROR_COUNT]==6&&s.v[F_INITIAL_DRAWS]==1&&s.v[F_RETURNED_FIRST_PROGRAM_DRAWS]==1&&s.v[F_SECOND_PROGRAM_DRAWS]==1&&s.v[F_READBACKS]==6&&s.v[F_TARGET_CLEARS]==6&&s.v[F_TOTAL_BYTE_COMPARISONS]==1536&&s.v[F_DISABLED_TARGET_BYTES]==768&&s.v[F_TARGET_ROUTING_CHECKS]==13&&s.v[F_VERTEX_BUFFER_CREATED]==1&&s.v[F_VERTEX_ATTRIBUTE_VERIFIED]==3&&s.v[F_ARRAY_LOCATIONS_VERIFIED]==1&&s.v[F_UNIFORM_WRITES]==2&&s.v[F_UNIFORM_READBACK_MATCHES]==4&&s.v[F_INACTIVE_PROGRAM_ELEMENT_READBACKS]==4&&s.v[F_BULK_UNIFORM_CALLS]==2&&s.v[F_BULK_UNIFORM_ELEMENTS_READBACKS]==4&&s.v[F_PROGRAM_ISOLATION_CHECKS]==2&&s.v[F_CURRENT_PROGRAM_ELEMENT_READBACKS]==4&&s.v[F_SECOND_PROGRAM_LOCATIONS_VERIFIED]==1&&s.v[F_RETURNED_FIRST_PROGRAM_VERIFIED]==1&&s.v[F_DISTINCT_PROGRAMS_VERIFIED]==1&&s.v[F_MATCHING_SHADER_ATTACHMENTS]==2&&s.v[F_LINKED_PROGRAMS]==2&&s.v[F_SOURCE_SUBMIT_CALLS]==2&&s.v[F_SOURCE_EXPLICIT_SEGMENTS]==4&&s.v[F_SOURCE_ZERO_SEGMENTS]==2&&s.v[F_SOURCE_NUL_SEGMENTS]==2&&s.v[F_SOURCE_INPUT_UNCHANGED_CHECKS]==2&&s.v[F_SOURCE_OVERWRITTEN_BUFFERS]==8&&s.v[F_SOURCE_EXACT_READS]==4&&s.v[F_SOURCE_LENGTH_CHECKS]==4&&s.v[F_SOURCE_STORAGE_GUARD_CHECKS]==4&&s.v[F_SOURCE_LENGTH_GUARD_CHECKS]==4&&s.v[F_SOURCE_EXACT_BYTES]==500&&s.v[F_SOURCE_PRE_COMPILE_STATE_CHECKS]==2&&eglGetCurrentContext()==ctx"
+    },
+    {
+      "id": 65,
+      "expression": "get_int(GL_DRAW_FRAMEBUFFER_BINDING)==0&&get_int(GL_READ_FRAMEBUFFER_BINDING)==0&&get_int(GL_VERTEX_ARRAY_BINDING)==0&&get_int(GL_CURRENT_PROGRAM)==0&&get_int(GL_TEXTURE_BINDING_2D)==0&&get_int(GL_ARRAY_BUFFER_BINDING)==0"
+    },
+    {
+      "id": 66,
+      "expression": "!glIsFramebuffer(fb)&&!glIsTexture(targets[0])&&!glIsTexture(targets[1])&&!glIsVertexArray(vao)&&!glIsBuffer(vbo)&&!glIsProgram(program)&&!glIsProgram(otherProgram)&&!glIsShader(vert)&&!glIsShader(frag)"
+    },
+    {
+      "id": 67,
+      "expression": "eglMakeCurrent(d,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT)==EGL_TRUE"
+    },
+    {
+      "id": 68,
+      "expression": "eglGetCurrentContext()==EGL_NO_CONTEXT&&eglGetCurrentDisplay()==EGL_NO_DISPLAY&&eglGetCurrentSurface(EGL_DRAW)==EGL_NO_SURFACE&&eglGetCurrentSurface(EGL_READ)==EGL_NO_SURFACE"
+    },
+    {
+      "id": 69,
+      "expression": "eglDestroyContext(d,ctx)==EGL_TRUE"
+    },
+    {
+      "id": 70,
+      "expression": "eglDestroySurface(d,surface)==EGL_TRUE"
+    },
+    {
+      "id": 71,
+      "expression": "eglTerminate(d)==EGL_TRUE"
+    },
+    {
+      "id": 72,
+      "expression": "s.v[F_CALLER_RETAINED]"
+    },
+    {
+      "id": 73,
+      "expression": "s.events==TRACE_SIZE"
+    }
+  ],
+  "nativeFields": [
+    "machine",
+    "pointerBytes",
+    "uidMatches",
+    "pidMatches",
+    "tidMatches",
+    "displayInitialized",
+    "apiBound",
+    "rgbaPbufferConfigVerified",
+    "pbufferCreated",
+    "pbufferDimensionsVerified",
+    "contextCreated",
+    "clientVersionAdmitted",
+    "currentBindingVerified",
+    "glMajorAdmitted",
+    "mrtLimitsAdmitted",
+    "framebufferCreated",
+    "targetTexturesCreated",
+    "targetRoutingChecks",
+    "rasterStateVerified",
+    "compiledShaders",
+    "linkedPrograms",
+    "vertexArrayCreated",
+    "queryAttempts",
+    "queryNoErrorCount",
+    "initialDraws",
+    "returnedFirstProgramDraws",
+    "targetClears",
+    "readbacks",
+    "read0Matches",
+    "read0Hash",
+    "read1Matches",
+    "read1Hash",
+    "read2Matches",
+    "read2Hash",
+    "read3Matches",
+    "read3Hash",
+    "totalByteComparisons",
+    "disabledTargetBytes",
+    "bindingsCleared",
+    "glObjectsDeleted",
+    "glErrorsAbsent",
+    "bindingReleased",
+    "contextDestroyed",
+    "surfaceDestroyed",
+    "displayTerminated",
+    "callerRetained",
+    "uniformWrites",
+    "uniformReadbackMatches",
+    "vertexBufferCreated",
+    "vertexAttributeVerified",
+    "activeInterfaceCountsVerified",
+    "activeInterfaceMaxNameLengthsVerified",
+    "activeInterfaceRecordsVerified",
+    "enumeratedLocationsVerified",
+    "arrayLocationsVerified",
+    "inactiveProgramElementReadbacks",
+    "bulkUniformCalls",
+    "bulkUniformElementsReadbacks",
+    "read4Matches",
+    "read4Hash",
+    "read5Matches",
+    "read5Hash",
+    "programIsolationChecks",
+    "currentProgramElementReadbacks",
+    "secondProgramDraws",
+    "secondProgramLocationsVerified",
+    "returnedFirstProgramVerified",
+    "distinctProgramsVerified",
+    "matchingShaderAttachments",
+    "sourceSubmitCalls",
+    "sourceExplicitSegments",
+    "sourceZeroSegments",
+    "sourceNulSegments",
+    "sourceInputUnchangedChecks",
+    "sourceOverwrittenBuffers",
+    "sourceExactReads",
+    "sourceLengthChecks",
+    "sourceStorageGuardChecks",
+    "sourceLengthGuardChecks",
+    "sourceExactBytes",
+    "sourcePreCompileStateChecks",
+    "eventCount"
+  ],
+  "expectedNativeValues": [
+    62,
+    8,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    13,
+    1,
+    2,
+    2,
+    1,
+    6,
+    6,
+    1,
+    1,
+    6,
+    6,
+    256,
+    2220020165,
+    256,
+    1946587589,
+    256,
+    4056601029,
+    256,
+    1946587589,
+    1536,
+    768,
+    1,
+    9,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    2,
+    4,
+    1,
+    3,
+    2,
+    2,
+    2,
+    2,
+    1,
+    4,
+    2,
+    4,
+    256,
+    2220020165,
+    256,
+    1946587589,
+    2,
+    4,
+    1,
+    1,
+    1,
+    1,
+    2,
+    2,
+    4,
+    2,
+    2,
+    2,
+    8,
+    4,
+    4,
+    4,
+    4,
+    500,
+    2,
+    29
+  ],
+  "expectedColors": [
+    [
+      32,
+      96,
+      160,
+      224
+    ],
+    [
+      8,
+      40,
+      72,
+      104
+    ],
+    [
+      112,
+      48,
+      176,
+      208
+    ],
+    [
+      8,
+      40,
+      72,
+      104
+    ],
+    [
+      32,
+      96,
+      160,
+      224
+    ],
+    [
+      8,
+      40,
+      72,
+      104
+    ]
+  ],
+  "hashes": [
+    2220020165,
+    1946587589,
+    4056601029,
+    1946587589,
+    2220020165,
+    1946587589
+  ],
+  "readAttachmentSequence": [
+    0,
+    1,
+    0,
+    1,
+    0,
+    1
+  ],
+  "queryFields": [
+    "uniformActiveLocationCategory",
+    "uniformActiveErrorCategory",
+    "uniformAbsentLocationCategory",
+    "uniformAbsentErrorCategory",
+    "attributeActiveLocationCategory",
+    "attributeActiveErrorCategory",
+    "attributeAbsentLocationCategory",
+    "attributeAbsentErrorCategory",
+    "fragmentActiveLocationCategory",
+    "fragmentActiveErrorCategory",
+    "fragmentAbsentLocationCategory",
+    "fragmentAbsentErrorCategory",
+    "activeUniformCountCategory",
+    "activeUniformCountErrorCategory",
+    "activeUniformMaxNameLengthCategory",
+    "activeUniformMaxNameLengthErrorCategory",
+    "activeUniformReturnedLengthCategory",
+    "activeUniformSizeCategory",
+    "activeUniformTypeCategory",
+    "activeUniformNameMatchCategory",
+    "activeUniformBufferGuardCategory",
+    "activeUniformEnumerationErrorCategory",
+    "activeUniformRequeryLocationCategory",
+    "activeUniformRequeryExactLocationCategory",
+    "activeUniformRequeryErrorCategory",
+    "activeAttributeCountCategory",
+    "activeAttributeCountErrorCategory",
+    "activeAttributeMaxNameLengthCategory",
+    "activeAttributeMaxNameLengthErrorCategory",
+    "activeAttributeReturnedLengthCategory",
+    "activeAttributeSizeCategory",
+    "activeAttributeTypeCategory",
+    "activeAttributeNameMatchCategory",
+    "activeAttributeBufferGuardCategory",
+    "activeAttributeEnumerationErrorCategory",
+    "activeAttributeRequeryLocationCategory",
+    "activeAttributeRequeryExactLocationCategory",
+    "activeAttributeRequeryErrorCategory",
+    "arrayZeroLocationCategory",
+    "arrayZeroAliasCategory",
+    "arrayZeroErrorCategory",
+    "arrayOneLocationCategory",
+    "arrayOneDistinctCategory",
+    "arrayOneErrorCategory",
+    "arrayOutOfRangeLocationCategory",
+    "arrayOutOfRangeErrorCategory"
+  ],
+  "queryNames": [
+    "tint",
+    "missingUniform",
+    "position",
+    "missingAttribute",
+    "firstColor",
+    "missingColor"
+  ],
+  "querySites": [
+    53,
+    54,
+    55,
+    56,
+    57
+  ],
+  "queryLocationCategories": {
+    "0": "not attempted",
+    "1": "minus one",
+    "2": "zero",
+    "3": "one",
+    "4": "at least two",
+    "5": "below minus one"
+  },
+  "queryErrorCategories": {
+    "0": "not attempted",
+    "1": "no error",
+    "2": "error"
+  },
+  "enumerationFields": [
+    "activeUniformCountCategory",
+    "activeUniformCountErrorCategory",
+    "activeUniformMaxNameLengthCategory",
+    "activeUniformMaxNameLengthErrorCategory",
+    "activeUniformReturnedLengthCategory",
+    "activeUniformSizeCategory",
+    "activeUniformTypeCategory",
+    "activeUniformNameMatchCategory",
+    "activeUniformBufferGuardCategory",
+    "activeUniformEnumerationErrorCategory",
+    "activeUniformRequeryLocationCategory",
+    "activeUniformRequeryExactLocationCategory",
+    "activeUniformRequeryErrorCategory",
+    "activeAttributeCountCategory",
+    "activeAttributeCountErrorCategory",
+    "activeAttributeMaxNameLengthCategory",
+    "activeAttributeMaxNameLengthErrorCategory",
+    "activeAttributeReturnedLengthCategory",
+    "activeAttributeSizeCategory",
+    "activeAttributeTypeCategory",
+    "activeAttributeNameMatchCategory",
+    "activeAttributeBufferGuardCategory",
+    "activeAttributeEnumerationErrorCategory",
+    "activeAttributeRequeryLocationCategory",
+    "activeAttributeRequeryExactLocationCategory",
+    "activeAttributeRequeryErrorCategory"
+  ],
+  "enumerationSites": [
+    9,
+    10,
+    11,
+    12
+  ],
+  "enumerationContextSite": 58,
+  "minorSite": 47,
+  "enumerationPhase": 15,
+  "enumerationMaxCategories": [
+    4,
+    2,
+    4,
+    2,
+    3,
+    2,
+    2,
+    2,
+    2,
+    2,
+    5,
+    2,
+    2
+  ],
+  "enumerationStages": [
+    [
+      0,
+      2
+    ],
+    [
+      2,
+      4
+    ],
+    [
+      4,
+      10
+    ],
+    [
+      10,
+      13
+    ]
+  ],
+  "expectedEnumeration": [
+    {
+      "name": "tint[0]",
+      "count": 1,
+      "maxNameLength": 8,
+      "length": 7,
+      "size": 2,
+      "type": "GL_FLOAT_VEC4"
+    },
+    {
+      "name": "position",
+      "count": 1,
+      "maxNameLength": 9,
+      "length": 8,
+      "size": 1,
+      "type": "GL_FLOAT_VEC2"
+    }
+  ],
+  "enumerationBufferBytes": 64,
+  "arrayQueryFields": [
+    "arrayZeroLocationCategory",
+    "arrayZeroAliasCategory",
+    "arrayZeroErrorCategory",
+    "arrayOneLocationCategory",
+    "arrayOneDistinctCategory",
+    "arrayOneErrorCategory",
+    "arrayOutOfRangeLocationCategory",
+    "arrayOutOfRangeErrorCategory"
+  ],
+  "arrayQueryMaxima": [
+    5,
+    2,
+    2,
+    5,
+    2,
+    2,
+    5,
+    2
+  ],
+  "arrayQueryNames": [
+    "tint[0]",
+    "tint[1]",
+    "tint[2]"
+  ],
+  "arrayQuerySite": 59,
+  "isolationReadbackSite": 24,
+  "uniformElementColors": {
+    "first": [
+      32,
+      96,
+      12,
+      20
+    ],
+    "second": [
+      56,
+      64,
+      160,
+      224
+    ],
+    "otherFirst": [
+      112,
+      48,
+      28,
+      36
+    ],
+    "otherSecond": [
+      80,
+      72,
+      176,
+      208
+    ]
+  },
+  "bulkUpload": {
+    "count": 2,
+    "componentCount": 8,
+    "baseAliasRequired": true,
+    "locationsQueriedSeparately": true,
+    "bulkCalls": 2,
+    "bulkElementsReadbacks": 4,
+    "indexedCalls": 0,
+    "sites": [
+      22,
+      23
+    ]
+  },
+  "baselineBatch122CBlob": "4d4512cf88303ff3983994c01ebaac818ffb7987",
+  "programIsolation": {
+    "distinctPrograms": 2,
+    "sharedAttachedShaders": 2,
+    "attachmentIdentityChecks": 2,
+    "secondProgramLocationSite": 74,
+    "secondProgramLocationsIndependentlyQueried": true,
+    "programSequence": [
+      "A",
+      "B",
+      "A"
+    ],
+    "isolationChecks": 2,
+    "currentElementReadbacks": 4,
+    "inactiveElementReadbacks": 4,
+    "returnSite": 75,
+    "noUploadOnReturn": true,
+    "sites": [
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "phase": 19
+  },
+  "baselineBatch126CBlob": "7753f9abb08b3c7ae5935a6065d680d16586a4af",
+  "shaderSourceSegments": {
+    "sourceLengths": [
+      100,
+      150
+    ],
+    "submittedShaders": 2,
+    "segmentsPerShader": 4,
+    "lengths": [
+      17,
+      0,
+      11,
+      -1
+    ],
+    "positiveExplicitSegments": 4,
+    "zeroLengthSegments": 2,
+    "nulTerminatedSegments": 2,
+    "poisonExcludedFromExplicitSegments": true,
+    "inputBuffersUnchangedChecks": 2,
+    "overwrittenBuffers": 8,
+    "overwriteBeforeCompile": true,
+    "sourceReadsBeforeAndAfterCompile": 4,
+    "exactSourceBytes": 500,
+    "sourceLengthChecks": 4,
+    "storageGuards": 4,
+    "lengthGuards": 4,
+    "preCompileStateChecks": 2,
+    "fullStorageBytes": 512,
+    "lengthGuardBefore": -7,
+    "lengthGuardAfter": -9,
+    "storageCanary": 90,
+    "noAdditionalCompileOrLink": true,
+    "sites": [
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83
+    ],
+    "phases": [
+      11,
+      12
+    ]
+  }
+}
