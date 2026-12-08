@@ -1,0 +1,125 @@
+{
+  "run": 48126702121,
+  "job": 147691530499,
+  "sourceRevision": "e1b0ee5b93fa3dde1e21f535b27a79fc23f7c08c",
+  "workflowConclusion": "success",
+  "regressionRun": 48126701757,
+  "regressionJob": 147691530527,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48120796500,
+    "archiveOnly": true,
+    "negativeControlsRejected": 79,
+    "parentComparedBytes": 768,
+    "childComparedBytesConfirmed": 512,
+    "totalComparedBytes": 1280,
+    "hostCrossProcessMappingVerified": true,
+    "androidMappingExecuted": false
+  },
+  "selfTest": {
+    "expectedComparedBytes": 151,
+    "expectedPayloadSha256": "127bd325b7392721c395da8390a244de06577ce0256e795420725cd9cd616d4e",
+    "expectedPollMasks": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      17,
+      16,
+      16
+    ],
+    "expectedReadCounts": [
+      29,
+      91,
+      31,
+      0,
+      0
+    ],
+    "expectedWriteCounts": [
+      43,
+      77,
+      31
+    ],
+    "fixtureAssertions": 8,
+    "hostPipeWriterLifetimeExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidPipeExecuted": false,
+    "atomicMultiwriterOrderingVerified": false,
+    "bufferedDataAndHangupVerified": true,
+    "cleanupError": false,
+    "comparedBytes": 151,
+    "concurrentWritersTested": false,
+    "drainedEofVerified": true,
+    "duplicateKeptPipeLiveVerified": true,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_anonymous_pipe_writer_lifetime",
+    "expectedPayloadSha256": "127bd325b7392721c395da8390a244de06577ce0256e795420725cd9cd616d4e",
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostPipeWriterLifetimeVerified": true,
+    "lastWriterClosed": true,
+    "liveWriterEagainChecks": 2,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "nonblockingCloexecVerified": true,
+    "observedPayloadSha256": "127bd325b7392721c395da8390a244de06577ce0256e795420725cd9cd616d4e",
+    "observedPollMasks": [
+      0,
+      1,
+      1,
+      0,
+      1,
+      17,
+      16,
+      16
+    ],
+    "observedReadCounts": [
+      29,
+      91,
+      31,
+      0,
+      0
+    ],
+    "observedWriteCounts": [
+      43,
+      77,
+      31
+    ],
+    "originalWriterClosed": true,
+    "outcome": "host_pipe_writer_lifetime_oracle_pass",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "pollRegistrationRetired": true,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "run": "48126702121",
+    "samePipeIdentityVerified": true,
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "smallWritesWithinPipeBuf": true,
+    "sourceRevision": "e1b0ee5b93fa3dde1e21f535b27a79fc23f7c08c",
+    "stage": "complete",
+    "timingPerformanceVerified": false
+  },
+  "artifact": {
+    "id": 16198250850,
+    "name": "black-host-pipe-writer-lifetime-aggregate",
+    "sizeBytes": 884,
+    "digest": "sha256:b48a38442717613f548e63d9b1edda5c0bd22e1ba5ff6d6c5d13f0c1aad116f8",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "90a29d7ee8c490162f7d60802bb8e78c28486558",
+    "workflow": "800d32eb60002337a67210af7a18a9b524f441d0"
+  }
+}

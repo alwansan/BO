@@ -1,0 +1,35 @@
+name: BLACK independent host Linux pidfd waitid lifecycle
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_pidfd_waitid/**'
+      - '.github/workflows/black-qa-emulator-host-pidfd-waitid.yml'
+permissions:
+  contents: read
+jobs:
+  host-pidfd-waitid:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_pidfd_waitid
+      - name: Verify pidfd lifecycle reference status
+        run: python3 qa/black-android-emulator/host_pidfd_waitid/probe.py --self-test
+      - name: Observe owned child pidfd and non-consuming waitid
+        run: python3 qa/black-android-emulator/host_pidfd_waitid/probe.py "$RUNNER_TEMP/black-host-pidfd-waitid/aggregate.json"
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-pidfd-waitid-aggregate
+          path: ${{ runner.temp }}/black-host-pidfd-waitid/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

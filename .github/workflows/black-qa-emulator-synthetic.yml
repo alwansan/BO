@@ -246,3 +246,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_vectored_io_archive.mjs
       - name: Verify host cross-process shared mapping archive only
         run: node qa/black-android-emulator/verify_host_cross_process_mapping_archive.mjs
+      - name: Verify host anonymous pipe writer lifetime archive only
+        run: node qa/black-android-emulator/verify_host_pipe_writer_lifetime_archive.mjs
