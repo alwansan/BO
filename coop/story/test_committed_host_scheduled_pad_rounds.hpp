@@ -36,6 +36,15 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         wireFixture.open(wireFixturePath,std::ios::out|std::ios::trunc);
         assert(wireFixture.is_open()&&wireFixture.good());
     }
+    // Optional positive host input fixture generated using the actual
+    // Java RoomHumanInputWire codec. No network authentication is inferred.
+    std::ifstream wireInputs;
+    const char* wireInputsPath=std::getenv("BO_COMMITTED_HOST_INPUT_FIXTURE");
+    unsigned importedBatches=0,importedRows=0;
+    if(wireInputsPath){
+        wireInputs.open(wireInputsPath);
+        assert(wireInputs.is_open()&&wireInputs.good());
+    }
     struct FixtureWorld {
         uint8_t active=1;
         uint32_t worldFrames=0;
@@ -216,9 +225,26 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 size_t at=0;for(auto x:prefix)words[at++]=x;
                 ++sequence;
                 for(uint8_t id=2;id<=count;++id){
-                    const int32_t row[]={id,int32_t(sequence),id==moving?100*id:0,
-                        id==moving?-100*id:0,0,0,0,0,shortBudget&&id==2?20:250};
+                    const bool active=id==moving;
+                    const int32_t row[]={id,int32_t(sequence),active?100*id:0,
+                        active?-100*id:0,active?1000*id:0,
+                        active?(shortBudget?1:2):0,active?800*id:0,active?-700*id:0,
+                        shortBudget&&id==2?20:250};
                     for(auto x:row)words[at++]=x;
+                }
+                if(wireInputsPath){
+                    unsigned actualCount=0,actualStage=0,actualSequence=0;
+                    std::size_t size=0;
+                    assert(bool(wireInputs>>actualCount>>actualStage>>actualSequence>>size));
+                    assert(actualCount==count&&actualStage==stage+1&&
+                        actualSequence==sequence&&size==at);
+                    std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> imported{};
+                    for(std::size_t i=0;i<size;++i){
+                        assert(bool(wireInputs>>imported[i]));
+                        assert(imported[i]==words[i]);
+                    }
+                    // Only actual Java round-tripped words enter this inbox.
+                    words=imported;++importedBatches;importedRows+=count-1;
                 }
                 const auto time=Clock::time_point{milliseconds(now)};
                 assert(inbox.IngestScoped(words.data(),at,time,time,[&]{return time;})==unsigned(count-1));
@@ -245,6 +271,12 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                     assert(world.order[id-2]==id&&world.updates[id]==updates[id]+1);
                     assert(world.connected[id]==connected[id]+(pad.connected?1u:0u));
                     const bool moved=id==moving&&(freshMask&(1u<<(id-1)));
+                    assert(pad.rx==(moved?800*id:0)&&pad.ry==(moved?-700*id:0));
+                    assert(pad.yawCentiDegrees==(moved?1000*id:0));
+                    assert(pad.analog[0]==(moved&&sequence!=count?255:0)&&
+                        pad.analog[7]==(moved&&sequence==count?255:0));
+                    assert(pad.lx==(moved?ExpandOriginalPadAxis(100*id):0)&&
+                        pad.ly==(moved?ExpandOriginalPadAxis(-100*id):0));
                     assert(world.x[id]-x[id]==(moved?pad.lx:0));
                     assert(world.y[id]-y[id]==(moved?pad.ly:0));
                 }
@@ -592,6 +624,14 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             // destructor or room transition implies native destruction.
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
+    }
+    if(wireInputsPath){
+        int32_t extra=0;
+        assert(!(wireInputs>>extra)&&wireInputs.eof());
+        assert(importedBatches==24&&importedRows==52);
+        std::cout<<"ORIGINAL_COMMITTED_HOST_INPUT_JAVA_CODEC_CHAIN_PASS batches="
+            <<importedBatches<<" rows="<<importedRows
+            <<" actual Java codec input to native scoped pads and scheduler readback; fixture only\n";
     }
     if(wireFixturePath){wireFixture.close();assert(!wireFixture.fail());}
     std::cout<<"ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS existing scheduler consumes each current compact pad once per fixture frame, restores P1 between peers, independent expiry and neutral, two stages; synthetic IO only\n";

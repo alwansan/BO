@@ -43,8 +43,8 @@ public final class CommittedHostReadbackWireFixture {
                 stamps[count][stage]=capturedAt;
                 // Full 128-bit session is independently supplied by this
                 // fixture; never derive a live TLS session from a room64.
-                final byte[] session=new byte[16];
-                session[0]=(byte)201;session[1]=22;session[2]=33;session[3]=44;
+                final byte[] session=java.nio.ByteBuffer.allocate(16).putInt(201)
+                    .putInt(22).putInt(33).putInt(44).array();
                 final byte[] echo=new byte[16];
                 final int mask=(1<<count)-1;
                 final RoomStoryWire.Ticket ticket=new RoomStoryWire.Ticket(

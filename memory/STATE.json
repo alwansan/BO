@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedHostInputJavaCodecChain": {
+    "date": "2026-12-08",
+    "base": "42acd04af04006ea8568a7300b7e32a338219e56",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47984022726,
+      "storyJob": 147199924633,
+      "udp": 47984022748,
+      "marker": "ORIGINAL_COMMITTED_READBACK_JVM_JNI_STAGE_LIFETIME_PASS transitions=6",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Independent ordinary input-side offline integration: actual unchanged RoomHumanInputWire encode/parse generates 24 host JNI-layout fixture batches/52 peer rows for the existing native scheduler, with distinct move/look axes, yaw, valid fire/jump intent and neutral/expiry. C++ compares exact fixture words against independent expectations then ingests the Java values; existing scheduler/readback/output Java/JNI checks continue. Host prefix, peer identity and receipt budgets are explicit synthetic premises, not authenticated TLS. Move existing Java setup before native tests and add generation step; no existing compiler/sanitizer flags, guard or protocol changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_INPUT_JAVA_CODEC_CHAIN_PASS batches=24 rows=52 expected. Existing 30 frames/64 guest projections/40 visible/6 transitions must still pass. Not run locally; CI pending.",
+    "blocker": "Actual extra-human original setup and full original resource lifetime, production Java input drain and native frame dispatch, combat and live transport remain unproved. No new original runtime call.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and new input marker; continue independent ordinary valid-input integration. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedReadbackJvmJniStageLifetime": {
     "date": "2026-12-08",
     "base": "203c9eec5793df8899d40db076da7f6542fc3a0b",

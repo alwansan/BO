@@ -1,3 +1,15 @@
+## Chat Work69 — مسار أوامر Java إلى مجدول المضيف ثم قراءة الفريق، 2026-12-08
+
+على `42acd04af04006ea8568a7300b7e32a338219e56` CI 2/2: story47984022726/job147199924633 وUDP47984022748. السجل أكد ORIGINAL_COMMITTED_READBACK_JVM_JNI_STAGE_LIFETIME_PASS transitions=6؛ لا إعادة يدوية.
+
+خطوة تكامل مستقلة باتجاه الإدخال: CommittedHostInputWireFixture يستخدم RoomHumanInputWire الحقيقي encode/parse لإنتاج 24 دفعة JNI-layout و52 سجل peer صالح. C++ يقارن كل كلمة بتوقع مستقل ثم يستهلك قيم Java عبر scoped inbox والمجدول، ويفحص move/look/yaw وfire/jump intent وneutral/expiry، ثم سلسلة القراءة والعرض Java/JNI السابقة. الهوية والمهلة وprefix مقدمات fixture اصطناعية لا TLS. نقل خطوة إعداد Java قبل الفحوص وإضافة توليد المدخلات فقط؛ جميع compiler/sanitizer/guards الأصلية محفوظة.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_INPUT_JAVA_CODEC_CHAIN_PASS batches=24 rows=52. لم يُشغّل محلياً؛ CI ينتظر. لا تفعيل موفر شخصيات المحرك أو قتال أو نقل حي أو حقن أزرار اللعبة.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة.
+
+---
+
 ## Chat Work69 — استمرارية الضيف عبر مرحلتين في JNI، 2026-12-08
 
 على `203c9eec5793df8899d40db076da7f6542fc3a0b` CI 2/2: story47982692502/job147195542410 وUDP47982692560. السجل أكد ORIGINAL_COMMITTED_READBACK_JVM_JNI_GUEST_PASS perspectives=64 visibleBatches=40؛ لا إعادة يدوية.
