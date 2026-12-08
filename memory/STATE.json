@@ -1,4 +1,24 @@
 {
+  "workChatRestartFullNpcPoolJvmJni": {
+    "date": "2026-12-08",
+    "base": "c6efb7afbc2377e234be1e512f9bb1a79c411c75",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48112063125,
+      "storyJob": 147639478821,
+      "udp": 48112062825,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OBJECT_SOURCE_ADVANCE_JVM_JNI_PASS transfers=18 prefix=6 suffix=12 advances=12 npcReadbacks=24 quiet=6 stable=24",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only same canonical coordinator after confirmed object source advance. Two valid maximum-size Java NPC snapshots ticks13/14, each split into two actual chunks and completed before JNI ingest of 195 words. Independent fixture publication for all 32 local identities except last slot31. Preflight resolves all 32 and must write none before slot31 publication. Two full batches then verify every current live/dead row in order, including retained and newly replaced local generations. No replay at duplicate polls. Stable prior object endpoints, parts, retired NPC records, human source and objective selection. No production, guards, workflows or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_FULL_NPC_POOL_JVM_JNI_PASS chunks=24 waiting=6 batches=12 readbacks=384 dead=72 live=312 quiet=6 stable=24 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic host values, local actors and callbacks only. No original engine population, live TLS, original game writes, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectSourceAdvanceJvmJni": {
     "date": "2026-12-08",
     "base": "d6fa1da908ac5e78e9fe42b3346b804c05ede5b1",
