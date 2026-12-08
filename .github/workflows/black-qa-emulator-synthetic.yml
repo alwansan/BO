@@ -120,3 +120,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch170_archive.mjs
       - name: Verify Batch 171 separate stencil write masks archive only
         run: node qa/black-android-emulator/verify_batch171_archive.mjs
+      - name: Verify Batch 172 separate stencil operations archive only
+        run: node qa/black-android-emulator/verify_batch172_archive.mjs
