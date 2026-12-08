@@ -100,3 +100,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch160_archive.mjs
       - name: Verify Batch 161 blend draw archive only
         run: node qa/black-android-emulator/verify_batch161_archive.mjs
+      - name: Verify Batch 162 cull draw archive only
+        run: node qa/black-android-emulator/verify_batch162_archive.mjs
