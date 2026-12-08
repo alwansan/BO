@@ -114,3 +114,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch167_archive.mjs
       - name: Verify Batch 168 saturated stencil increment archive only
         run: node qa/black-android-emulator/verify_batch168_archive.mjs
+      - name: Verify Batch 169 stencil decrement wrap archive only
+        run: node qa/black-android-emulator/verify_batch169_archive.mjs
