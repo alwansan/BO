@@ -92,3 +92,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch156_archive.mjs
       - name: Verify Batch 157 primitive mode archive only
         run: node qa/black-android-emulator/verify_batch157_archive.mjs
+      - name: Verify Batch 158 scissor draw archive only
+        run: node qa/black-android-emulator/verify_batch158_archive.mjs
