@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedReadbackTeamProgressDisplay": {
+    "date": "2026-12-08",
+    "base": "fb27faee63644b6418b3241db93e3a903c35458c",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47977335957,
+      "storyJob": 147177863204,
+      "udp": 47977335949,
+      "marker": "ORIGINAL_COMMITTED_HOST_ACTOR_FRAME_READBACK_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Test-only integration of the complete staged scheduler/actor readback chain with existing GuestCommittedPresentation and CaptureCommittedHostObjectives. Replaces empty NPC fixture with explicit independently supplied synthetic NPC and objective values, then polls an NPC-only progress update on unchanged human tick, receipt and shortened budget. Existing body reconciliation must retain all other human bodies without added/moved/retired masks. No gameplay damage or objectives inferred from movement; no production code, guards, transport, renderer, native IO or lab changes.",
+    "test": "ORIGINAL_COMMITTED_READBACK_TEAM_PROGRESS_DISPLAY_PASS expected: all guest perspectives 2–4 players/two stages, exact body/ally values from accepted readback, hidden until quorum, NPC health update and removal, objective counter update, independent receipt budgets, unchanged bodies on NPC-only update. No local execution; automatic CI pending.",
+    "blocker": "Real native extra-human setup/lifetime, original combat/AI and transport integration are still not proved. Fixture NPC/objective source is explicitly synthetic.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and literal marker. Continue independent ordinary valid-input integration; no private path/assets/keys/lab. Two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostActorFrameReadback": {
     "date": "2026-12-08",
     "base": "e54a6d217d1aa9207b22603cad1d299607107987",

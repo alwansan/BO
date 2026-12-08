@@ -12,6 +12,8 @@
 #include "host_committed_pose_ingress.hpp"
 #include "host_actor_pose_readback.hpp"
 #include "committed_host_actor_frame.hpp"
+#include "guest_committed_presentation.hpp"
+#include "host_committed_objective.hpp"
 #include "../room_network/original_all_other_humans_contract.hpp"
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
@@ -97,6 +99,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         std::array<GuestMissionBarrier,3> guestMissions{};
         // Keep the presentation consumer across original stage boundaries.
         std::array<CommittedBodyDisplayConsumer,5> displays{};
+        std::array<GuestCommittedPresentation,3> presentations{};
         MissionTicket ticket{201,1300,0,1,1310,mask},committed{};
         OriginalHostHumanInbox inbox;
         uint64_t now=24000;
@@ -174,6 +177,19 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                     planner.Plan(pool,appearanceGenerations[self],plans[self]));
                 assert(gates[self].Arm(ticket.scene_epoch,ticket.nonce,self,mask,true,true));
             }
+            // Independent synthetic host progress source. These values
+            // are NOT inferred from movement, hits or native combat.
+            constexpr OriginalObjectiveDescriptorId objectiveId{7,2,5,3,9,1,4,8};
+            constexpr std::array<OriginalObjectiveDescriptorId,1> objectiveIds{objectiveId};
+            OriginalObjectiveStoryScope objectiveScope{};
+            objectiveScope.session[0]=201;
+            objectiveScope.token=int64_t(ticket.nonce);objectiveScope.rosterRevision=42;
+            objectiveScope.sceneEpoch=int32_t(ticket.scene_epoch);
+            objectiveScope.stage=uint8_t(ticket.stage);objectiveScope.participants=mask;
+            auto captureProgress=[&](uint32_t counter){
+                const std::array<OriginalObjectiveValue,1> values{{{objectiveId,counter,1}}};
+                return CaptureCommittedHostObjectives(host,ticket,objectiveScope,values);
+            };
             uint32_t wireTick=0;
             std::optional<CommittedHostWorldReadback> previousReadback;
             uint32_t frame=5,sequence=0;
@@ -304,6 +320,13 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 // Synthetic publisher supplies its OWN transport sequence.
                 // Readback has neither a wire tick nor receiver freshness.
                 ++wireTick;
+                const bool finalRound=wireTick==unsigned(count+2);
+                const uint32_t npcTick=finalRound?2u:1u;
+                const int32_t health=finalRound?400:900;
+                const uint32_t counter=finalRound?2u:1u;
+                const auto progress=captureProgress(counter);
+                const auto completedProgress=finalRound?captureProgress(3):std::nullopt;
+                assert(progress&&bool(completedProgress)==finalRound);
                 const auto views=BuildHostReadbackPerspectives(*captured,wireTick);
                 assert(views&&views->ticket==ticket&&views->originalFrame==frame&&
                     views->wireTick==wireTick&&views->hostOthers.count==5u+6u*unsigned(count-1));
@@ -333,6 +356,40 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         body.x==expected.x&&body.y==expected.y&&body.z==expected.z&&
                         body.yaw==expected.yaw&&body.flags==expected.flags);
                 }
+                // Poll the existing unified guest scene consumer. Body,
+                // ally, NPC and objective lanes must agree on this exact
+                // accepted human/NPC pair; objective values have their
+                // own explicitly selected snapshot, not a movement tick.
+                auto pollGuest=[&](uint8_t self,const OriginalGuestLaunchMatchKey& key,
+                    uint64_t localScene,uint64_t checkedAt,uint64_t receipt,bool qualified,
+                    const OriginalObjectiveStorySnapshot& snapshot,uint32_t expectedNpcTick,
+                    int32_t expectedHealth,uint32_t expectedCounter){
+                    GuestCommittedPresentationState view{};
+                    assert(presentations[self-2].Poll(guestMissions[self-2],ticket,
+                        &snapshot,objectiveScope,objectiveIds,key,localScene,
+                        guestBarriers[self-2],guestWorlds[self-2],guestNpcs[self-2],
+                        gates[self],pools[self],appearanceGenerations[self],true,true,
+                        [checkedAt]()noexcept{return checkedAt;},view));
+                    assert(view.scene.visible==qualified&&bool(view.bodies)==qualified);
+                    if(!qualified){
+                        assert(!view.scene.allyMask&&!view.scene.npcMask&&view.scene.objectives.empty());
+                        return view.bodies;
+                    }
+                    const auto& model=view.scene;
+                    assert(model.scope==objectiveScope&&model.humanTick==wireTick&&
+                        model.npcTick==expectedNpcTick&&
+                        model.allyMask==uint8_t(mask&~(1u<<(self-1)))&&
+                        model.npcMask==(expectedHealth?uint32_t(1)<<9:0u)&&
+                        model.objectives.size()==1&&model.objectives[0].descriptorId==objectiveId&&
+                        model.objectives[0].counter==expectedCounter);
+                    if(expectedHealth)
+                        assert(model.npcs[9]==(OriginalNpcValue{9,0,100,200,300,expectedHealth}));
+                    assert(view.bodies->sourceTick==wireTick&&view.bodies->receiptMs==receipt&&
+                        view.bodies->count==count-1&&!model.allies[self].id);
+                    for(uint8_t id=1;id<=count;++id)
+                        if(id!=self)assert(model.allies[id]==captured->humans[id]);
+                    return view.bodies;
+                };
                 // Each perspective supplies its actual accepted sample.
                 // Host readback rows are expectations for the displayed
                 // bodies, rather than an alternative display input.
@@ -356,9 +413,8 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                     std::optional<PuppetPoseBatch> current;
                     if(self==1)current=ReadCommittedHostPuppetValues(host,ticket,42,hostOthers,
                         gate,pool,identities,true,true,true,checkedAt);
-                    else current=ReadCommittedGuestPuppetValues(guestMissions[self-2],ticket,key,
-                        localScene,guestBarriers[self-2],guestWorlds[self-2],guestNpcs[self-2],
-                        gate,pool,identities,true,true,checkedAt);
+                    else current=pollGuest(self,key,localScene,checkedAt,receipt,qualified,
+                        *progress,npcTick,health,counter);
                     assert(bool(current)==qualified);
                     BodyDisplayChange out{};
                     assert(displays[self].Poll(ticket,self,stage+1,current,out));
@@ -435,15 +491,38 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         if(visible)assert(observed==captured->humans[id]);
                     }
                     auto& npcs=guestNpcs[self-2];
-                    if(wireTick==1){
-                        // Valid empty NPC source in this synthetic world.
-                        const int32_t n[]={int32_t(ticket.scene_epoch),1,0};
-                        assert(npcs.IngestScoped(key,n,3,guestNow));
+                    if(wireTick==1||finalRound){
+                        const int32_t n[]={int32_t(ticket.scene_epoch),int32_t(npcTick),
+                            1,9,100,200,300,health,0};
+                        // NPC capture has its own receive time and budget.
+                        const uint64_t npcReceipt=guestNow+1;
+                        assert(npcs.IngestScoped(key,n,9,npcReceipt,100,
+                            [checkedAt]()noexcept{return checkedAt;}));
                     }
                     auto& barrier=guestBarriers[self-2];
                     const bool qualified=barrier.Observe(key,guestScene,received,npcs,checkedAt);
                     assert(qualified==(wireTick>=3));
                     display(self,*guestSample,checkedAt,qualified,key,guestScene);
+                    if(finalRound){
+                        // The next independent host progress sample removes
+                        // the synthetic NPC while human tick/receipt remain
+                        // unchanged. No second pose acceptance or update.
+                        const uint64_t progressAt=checkedAt+1;
+                        const int32_t n[]={int32_t(ticket.scene_epoch),3,0};
+                        assert(npcs.IngestScoped(key,n,3,progressAt,100));
+                        assert(barrier.Observe(key,guestScene,received,npcs,progressAt));
+                        const auto bodies=pollGuest(self,key,guestScene,progressAt,
+                            guestNow,true,*completedProgress,3,0,3);
+                        assert(bodies&&received.Tick()==wireTick&&
+                            received.Fresh(guestNow+budget)&&!received.Fresh(guestNow+budget+1));
+                        BodyDisplayChange unchanged{};
+                        assert(displays[self].Poll(ticket,self,stage+1,bodies,unchanged));
+                        assert(!unchanged.replaceAll&&!unchanged.addedMask&&
+                            !unchanged.movedMask&&!unchanged.retiredMask&&
+                            unchanged.current.sourceTick==wireTick&&
+                            unchanged.current.receiptMs==guestNow&&
+                            unchanged.current.visibleMask==uint8_t(mask&~(1u<<(self-1))));
+                    }
                 }
                 previousReadback=captured;
             };
@@ -468,5 +547,6 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     std::cout<<"ORIGINAL_COMMITTED_HOST_POSE_INGRESS_PASS host remote pose input from newly accepted other-human source, P1 from same current post-update readback only, preserved read clock and 350ms budget, all perspectives across two stages; fixture only\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_ACTOR_POSE_READBACK_PASS original-layout feet and forward quantization, independent fixture actor bindings and five lifetime observations per row, exact canonical body display across all perspectives and two stages; no native IO provider\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_ACTOR_FRAME_READBACK_PASS complete distinct roster spans, two bounded whole-roster passes in opposite order, four independent frame checks, same exact detached pose values and full display chain across two stages; fixture only\n";
+    std::cout<<"ORIGINAL_COMMITTED_READBACK_TEAM_PROGRESS_DISPLAY_PASS scheduler actor readback and accepted guest bodies join current ally/NPC/objective display, independent NPC-only progress preserves human tick and receive budget, two stages; fixture only\n";
 }
 } // namespace bo_story
