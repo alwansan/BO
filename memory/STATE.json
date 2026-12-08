@@ -1,4 +1,28 @@
 {
+  "work69ChatScheduledPadRoundsCompileFix": {
+    "date": "2026-12-08",
+    "base": "c18a654059749be5d5a64e78586c592ee03aadb3",
+    "validation": {
+      "success": 1,
+      "total": 2,
+      "udp": 47963898940,
+      "story": 47963898967,
+      "storyJob": 147132884469,
+      "storyConclusion": "failure during compilation",
+      "diagnostic": "test_committed_host_scheduled_pad_rounds.hpp:163:53: comparison of integer expressions of different signedness [-Werror=sign-compare]",
+      "marker": "ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS",
+      "markerVerified": false
+    },
+    "change": "Correct fixture-only unsigned comparison world.visits==unsigned(count-1). Same expected count, assertions and compiler flags. No production code, scheduler, guards, validation weakening or manual rerun. New automatic CI on corrected head is required.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Check corrected head automatic Story and UDP runs and literal marker before next independent functional gap. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostScheduledPadRounds": {
     "date": "2026-12-08",
     "base": "60d57ca04f33b6a021b04def632011bbda18526a",

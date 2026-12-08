@@ -160,7 +160,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 world.visits=0;world.batch=&*batch;
                 assert(scheduler.TickHumans(io,frame)==OriginalHumanUpdateStatus::Updated);
                 world.batch=nullptr;
-                assert(world.active==1&&world.visits==count-1&&world.x[1]==77&&world.y[1]==-88);
+                assert(world.active==1&&world.visits==unsigned(count-1)&&world.x[1]==77&&world.y[1]==-88);
                 assert(world.updates[1]==0&&world.connected[1]==0);
                 for(uint8_t id=2;id<=count;++id){
                     const auto& pad=batch->ports[id-2];

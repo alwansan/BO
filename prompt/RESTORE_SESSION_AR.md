@@ -1,3 +1,13 @@
+## Chat Work69 — تصحيح تجميع fixture لمجدول المنافذ، 2026-12-08
+
+على `c18a654059749be5d5a64e78586c592ee03aadb3` UDP47963898940 ناجح؛ Story47963898967/job147132884469 تعثر في التجميع: test_committed_host_scheduled_pad_rounds.hpp:163:53 [-Werror=sign-compare] بين world.visits غير الموقّع وcount-1. لا علامة ORIGINAL_COMMITTED_HOST_SCHEDULED_PAD_ROUNDS_PASS مثبتة.
+
+التصحيح الوحيد في كود الاختبار: world.visits==unsigned(count-1)، مع نفس القيمة المتوقعة ونفس assert ونفس compiler flags. لا تغيير الإنتاج أو المجدول أو الحراس، ولا إعادة يدوية للتشغيل السابق. تحقق CI التلقائي للرأس المصحح ثم تابع فجوة وظيفية مستقلة. لم يُنفذ محلياً.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY.
+
+---
+
 ## Chat Work69 — تركيب المنافذ الحالية مع مجدول تحديث البشر التسلسلي في fixture، 2026-12-08
 
 على `60d57ca04f33b6a021b04def632011bbda18526a` CI 2/2: story47962522342/job147128236916 وUDP47962522390. السجل أكد ORIGINAL_COMMITTED_HOST_PAD_BATCH_PASS؛ لا إعادة يدوية.
