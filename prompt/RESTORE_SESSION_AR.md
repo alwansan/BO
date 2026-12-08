@@ -1,3 +1,15 @@
+## Chat Work69 — استمرارية الضيف عبر مرحلتين في JNI، 2026-12-08
+
+على `203c9eec5793df8899d40db076da7f6542fc3a0b` CI 2/2: story47982692502/job147195542410 وUDP47982692560. السجل أكد ORIGINAL_COMMITTED_READBACK_JVM_JNI_GUEST_PASS perspectives=64 visibleBatches=40؛ لا إعادة يدوية.
+
+خطوة تكامل اختبارية: نفس guest mission/prepared/launch/source/display instances عبر مرحلتين. Java codec الفعلي يمرر PREPARE عبر JNI منفصل؛ AcceptNextPrepare يحجب المرحلة السابقة حتى عند ساعة القراءة السابقة التي لا تزال فيها القيم صالحة. أحداث unload/stream/30 source observations اصطناعية مستقلة، بعدها loaded وCOMMIT و3 تأكيدات للمصدر الجديد. جيل ظهور جديد. لا تغيير حراس أو إنتاج أو workflow أو TLS أو مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_READBACK_JVM_JNI_STAGE_LIFETIME_PASS transitions=6 مع 64 منظور و40 دفعة مرئية. لم يُشغّل محلياً؛ CI ينتظر. أحداث المحرك وعمر الشخصيات الحقيقية غير مثبتة.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة.
+
+---
+
 ## Chat Work69 — مرور مصفوفة Java عبر JNI إلى صندوق الضيف، 2026-12-08
 
 على `bc894024003e3d23235653069343891067676c22` CI 2/2: story47981444264/job147191446121 وUDP47981444090. السجل أكد ORIGINAL_COMMITTED_READBACK_JAVA_WIRE_ROUNDTRIP_PASS frames=30 perspectives=64؛ لا إعادة يدوية.

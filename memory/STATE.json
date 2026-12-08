@@ -1,4 +1,28 @@
 {
+  "work69ChatOrdinaryCommittedReadbackJvmJniStageLifetime": {
+    "date": "2026-12-08",
+    "base": "203c9eec5793df8899d40db076da7f6542fc3a0b",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47982692502,
+      "storyJob": 147195542410,
+      "udp": 47982692560,
+      "marker": "ORIGINAL_COMMITTED_READBACK_JVM_JNI_GUEST_PASS perspectives=64 visibleBatches=40",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Test-only ordinary stage lifetime integration in actual JVM JNI. Same native guest mission, prepared inbox, launch-match gate, source inboxes and display consumer retained across two stages. Java's existing story codec supplies PREPARE fixture words via separate JNI call; existing AcceptNextPrepare retires previous display while prior source still fresh at last verified clock; independently simulated original unload, new streaming entry and 30 source observations qualify new launch, explicit loaded/COMMIT then three source confirmations. Distinct appearance generations; no production hooks, guards, protocol, networking, lab or actor creation.",
+    "test": "ORIGINAL_COMMITTED_READBACK_JVM_JNI_STAGE_LIFETIME_PASS transitions=6 expected. 64 perspectives/40 visible retained, full compact roster hide and restoration on next stage; no local execution; CI pending.",
+    "blocker": "Original launch/unload and native actor lifetime are fixture premises; not actual Android, TLS, engine readiness or two-phone evidence.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and new marker. Continue independent ordinary valid-input integration; no private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedReadbackJvmJniGuest": {
     "date": "2026-12-08",
     "base": "bc894024003e3d23235653069343891067676c22",

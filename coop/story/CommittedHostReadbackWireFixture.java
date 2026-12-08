@@ -16,6 +16,8 @@ public final class CommittedHostReadbackWireFixture {
         if(!value)throw new AssertionError(what);
     }
     // Actual JVM JNI boundary, not Android's live activity/receive poll.
+    private static native int prepareStage(int count,int stage,int self,
+        int[] prepared,long observedAt);
     private static native int[] consumePacked(int count,int stage,int self,
         int[] envelope,long queryStarted);
     public static void main(String[] args)throws Exception{
@@ -24,7 +26,7 @@ public final class CommittedHostReadbackWireFixture {
         final List<String> lines=Files.readAllLines(Paths.get(args[0]),StandardCharsets.UTF_8);
         final int[][] ticks=new int[5][3];
         final long[][] stamps=new long[5][3];
-        int perspectives=0,frames=0,visibleBodies=0;
+        int perspectives=0,frames=0,visibleBodies=0,transitions=0;
         for(String line:lines){
             try(Scanner in=new Scanner(line).useLocale(Locale.ROOT)){
                 final int count=in.nextInt();
@@ -87,6 +89,18 @@ public final class CommittedHostReadbackWireFixture {
                     envelope[envelope.length-1]=40+10*self;
                     // Distinct guest query clock, not capturedAt or sender time.
                     final long queryStarted=100000L*count+10000L*stage+1000L*self+10L*tick;
+                    if(tick==1){
+                        final RoomStoryWire.Ticket prepared=RoomStoryWire.parse(RoomWire.decode(
+                            RoomStoryWire.encode(RoomWire.STORY_PREPARE,ticket)));
+                        check(prepared.same(ticket),"Exact fixture PREPARE");
+                        final int[] plan={prepared.sceneEpoch,prepared.mission,prepared.stage,
+                            (int)prepared.rosterRevision,(int)(prepared.token>>>32),
+                            (int)prepared.token,self,prepared.participants};
+                        final int retired=prepareStage(count,stage,self,plan,queryStarted-4);
+                        check(retired==(stage==1?0:mask&~(1<<(self-1))),
+                              "Same native guest retires prior display during PREPARE");
+                        if(stage==2)++transitions;
+                    }
                     final int[] nativeView=consumePacked(count,stage,self,envelope,queryStarted);
                     final int visible=tick>=3?count-1:0;
                     check(nativeView!=null&&nativeView.length==4+6*visible&&
@@ -113,10 +127,13 @@ public final class CommittedHostReadbackWireFixture {
         for(int count=2;count<=4;count++)
             for(int stage=1;stage<=2;stage++)
                 check(ticks[count][stage]==count+2,"Complete stage coverage");
-        check(frames==30&&perspectives==64&&visibleBodies==40,"Complete publication coverage");
+        check(frames==30&&perspectives==64&&visibleBodies==40&&transitions==6,
+              "Complete publication and same-guest transition coverage");
         System.out.println("ORIGINAL_COMMITTED_READBACK_JAVA_WIRE_ROUNDTRIP_PASS frames="+frames+
             " perspectives="+perspectives+" actual codec and guest packing; offline synthetic only");
         System.out.println("ORIGINAL_COMMITTED_READBACK_JVM_JNI_GUEST_PASS perspectives="+perspectives+
             " visibleBatches="+visibleBodies+" actual JVM JNI array transfer and native scoped body values; fixture only");
+        System.out.println("ORIGINAL_COMMITTED_READBACK_JVM_JNI_STAGE_LIFETIME_PASS transitions="+transitions+
+            " same guest mission/inbox/display instances, prepared launch correlation and retirement; fixture only");
     }
 }
