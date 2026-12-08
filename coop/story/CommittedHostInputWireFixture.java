@@ -36,6 +36,7 @@ public final class CommittedHostInputWireFixture {
         byte[] independentObjectiveFrame,long independentSerial,long queryStarted);
     private static native byte[] captureSparseHostObjectives(int count,int frame,int sequence);
     private static native int prepareSparseSuccessor(int count,int self,long localAt);
+    private static native int[] captureSparseHostPart(int count,int stage,int tick);
     private static native int[] pollSparseObjectValues(int count,int self,int stage,int tick,
         int[] eventFrame,long localAt);
     private static native byte[] captureSparseSuccessorObjectives(int count);
@@ -246,7 +247,8 @@ public final class CommittedHostInputWireFixture {
     // Valid, separately authored synthetic events; actual object codec
     // then the documented 10/14-word JNI value layout. No TLS reader or
     // native object application is modeled by this detached fixture.
-    private static int[] objectWords(RoomStoryWire.Ticket ticket,int tick)throws Exception{
+    private static int[] objectWords(int count,RoomStoryWire.Ticket ticket,int tick,
+        int[] metrics)throws Exception{
         final int seq=tick==1?1:tick==2?2:tick==4?3:tick==11&&ticket.stage==1?4:0;
         if(seq==0)return null;
         final boolean part=ticket.stage==1?seq==2:seq==1;
@@ -255,9 +257,24 @@ public final class CommittedHostInputWireFixture {
         final int kind=part?RoomObjectEventWire.PART_DEPLETED:
             seq==3?RoomObjectEventWire.OBJECTIVE:RoomObjectEventWire.ACTIVATED;
         final int state=part?1:seq==3?3:2;
-        final RoomObjectEventWire.Event source=part?
-            RoomObjectEventWire.depletedPart(ticket,seq,tick,key,1,2,3,0x3f800000):
-            new RoomObjectEventWire.Event(ticket,seq,tick,key,kind,state);
+        final RoomObjectEventWire.Event source;
+        if(part){
+            // Source is independently captured on the committed host, not
+            // reconstructed from guest state or the decoded wire event.
+            final boolean next=ticket.stage==2;
+            final int[] nativePart=captureSparseHostPart(count,ticket.stage,tick);
+            final int[] expected={ (next?270:170)+count,0,ticket.stage,
+                ticket.sceneEpoch,43,0,(int)ticket.token,ticket.participants,
+                next?9:7,(20<<16)|14,next?0:1,next?3:2,next?8:3,
+                next?0x40000000:0x3f800000,seq,tick };
+            check(java.util.Arrays.equals(nativePart,expected),
+                "Independent committed host part capture oracle");
+            final long capturedKey=((long)nativePart[8]<<32)|(nativePart[9]&0xffffffffL);
+            check(capturedKey==key,"Exact native authored part identity");
+            source=RoomObjectEventWire.depletedPart(ticket,nativePart[14],nativePart[15],
+                capturedKey,nativePart[10],nativePart[11],nativePart[12],nativePart[13]);
+            ++metrics[5];
+        }else source=new RoomObjectEventWire.Event(ticket,seq,tick,key,kind,state);
         final RoomObjectEventWire.Event event=RoomObjectEventWire.parse(
             RoomWire.decode(RoomObjectEventWire.encode(source)));
         check(event.matches(ticket)&&event.sequence==seq&&event.tick==tick&&
@@ -267,8 +284,10 @@ public final class CommittedHostInputWireFixture {
             (int)(event.token>>>32),(int)event.token,event.sequence,event.tick,
             (int)(event.objectKey>>>32),(int)event.objectKey,event.kind,event.state};
         if(!part)return words;
-        check(event.part.index==1&&event.part.count==2&&event.part.definition==3&&
-            event.part.healthBits==0x3f800000,"Exact valid part payload");
+        check(event.part.index==(ticket.stage==2?0:1)&&
+            event.part.count==(ticket.stage==2?3:2)&&event.part.definition==(ticket.stage==2?8:3)&&
+            event.part.healthBits==(ticket.stage==2?0x40000000:0x3f800000),
+            "Exact valid part payload");
         final int[] extended=java.util.Arrays.copyOf(words,14);
         extended[10]=event.part.index;extended[11]=event.part.count;
         extended[12]=event.part.definition;extended[13]=event.part.healthBits;
@@ -294,7 +313,8 @@ public final class CommittedHostInputWireFixture {
                 seq,sourceTick,part?(ticket.stage==1?7:9):10+ticket.stage,
                 part?(20<<16)|14:Integer.MIN_VALUE+seq,
                 part?4:seq==3?3:2,part?1:seq==3?3:2,
-                part?1:0,part?2:0,part?3:0,part?0x3f800000:0};
+                part?(ticket.stage==2?0:1):0,part?(ticket.stage==2?3:2):0,
+                part?(ticket.stage==2?8:3):0,part?(ticket.stage==2?0x40000000:0x3f800000):0};
             for(int k=0;k<expected.length;k++)
                 check(result[3+14*i+k]==expected[k],"Exact native ordered object value");
             if(part)++metrics[4];
@@ -361,7 +381,7 @@ public final class CommittedHostInputWireFixture {
             final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(RoomWire.decode(
                 RoomWorldSnapshotWire.encode(RoomWorldSnapshotWire.create(prepared,tick,avatars))));
             check(snapshot.matches(prepared)&&snapshot.tick==tick,"New complete human frame");
-            final int[] objectFrame=objectWords(prepared,tick);
+            final int[] objectFrame=objectWords(count,prepared,tick,objectMetrics);
             for(int self=2;self<=count;self++){
                 final RoomWire.State roster=RoomWire.parseState(RoomWire.decode(RoomWire.state(
                     RoomWire.ROSTER,session,new byte[16],players.get(self-1).id,
@@ -429,7 +449,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[5];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[6];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -645,7 +665,7 @@ public final class CommittedHostInputWireFixture {
                         "Gap writer selects only latest publication with original age");
                     ++gapTakes;
                 }
-                final int[] objectFrame=objectWords(ticket,tick);
+                final int[] objectFrame=objectWords(count,ticket,tick,objectMetrics);
                 for(int self=2;self<=count;self++){
                     final FixtureWorldQueue queue=regularQueues.get(self-2);
                     final RoomTls.HostWorldPublication selectedWorld=queue.take();
@@ -907,12 +927,15 @@ public final class CommittedHostInputWireFixture {
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
             sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics);
         }
-        check(java.util.Arrays.equals(objectMetrics,new int[]{42,24,36,6,12}),
+        check(java.util.Arrays.equals(objectMetrics,new int[]{42,24,36,6,12,6}),
             "Complete detached ordered object stage lifetime");
         System.out.println("ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers="+
             objectMetrics[0]+" preCoherencePolls="+objectMetrics[1]+" orderedReads="+
             objectMetrics[2]+" retiredPending="+objectMetrics[3]+" partRows="+objectMetrics[4]+
             " actual Java codec, scoped native FIFO, same guest stage lifetimes; detached only");
+        System.out.println("ORIGINAL_COMMITTED_HOST_PART_SOURCE_JVM_JNI_PASS captures="+
+            objectMetrics[5]+" deliveredPartRows="+objectMetrics[4]+
+            " checked native before/after payload, actual Java codec, detached native FIFO; synthetic only");
         check(java.util.Arrays.equals(successorNpcMetrics,new int[]{6,9,12,18,6,6}),
             "Complete new stage NPC source lifetime");
         System.out.println("ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures="+

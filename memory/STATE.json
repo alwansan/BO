@@ -1,4 +1,28 @@
 {
+  "workChatHostPartSourceJvmJni": {
+    "date": "2026-12-08",
+    "base": "72e50e1b1fe3988855c521b249188d59f1f4d9ea",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48021316439,
+      "storyJob": 147322823581,
+      "udp": 48021316454,
+      "marker": "ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers=42 preCoherencePolls=24 orderedReads=36 retiredPending=6 partRows=12",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Integrate checked native host part depletion payload capture from independent synthetic before/after samples under both committed sparse stage tickets, through actual Java event codec and existing JNI guest FIFO. Six host captures, twelve guest part rows; stage two changes part index/count/definition/health and local generation. Independent Java oracle checks complete returned source and detached guest rows. No production, workflow, guard, live transport, engine call or original prop application.",
+    "test": "ORIGINAL_COMMITTED_HOST_PART_SOURCE_JVM_JNI_PASS captures=6 deliveredPartRows=12 expected. No local run; automatic CI required.",
+    "blocker": "Actual original actor ownership, original engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatObjectEventStageJvmJni": {
     "date": "2026-12-08",
     "base": "12b094e4b5076ebb91af502a9fba1e75a6c45669",

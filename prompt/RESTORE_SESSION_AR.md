@@ -1,3 +1,15 @@
+## Chat Work — مصدر نفاد جزء المضيف عبر JVM/JNI ضمن المرحلتين، 2026-12-08
+
+على `72e50e1b1fe3988855c521b249188d59f1f4d9ea` CI 2/2: Story48021316439/job147322823581 وUDP48021316454. ثبت ORIGINAL_COMMITTED_OBJECT_EVENT_STAGE_JVM_JNI_PASS transfers=42 preCoherencePolls=24 orderedReads=36 retiredPending=6 partRows=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: استبدال إنشاء حمولة نفاد الجزء الجاهزة في Java بمصدر المضيف الاصطناعي المستقل عبر BuildOriginalHostPartDepletionPayload الحالي وتذكرة COMMIT لكل مرحلة. JNI يعيد نطاق المصدر، المفتاح المؤلف، الجزء، تعريفه وقيمة صحته السابقة، والتسلسل/tick؛ Java تقارن جدولاً مستقلاً وتستخدم الحمولة في RoomObjectEventWire الفعلي ثم نفس FIFO الضيوف. المرحلة الثانية تختلف في رقم الجزء والعدد والتعريف والصحة والجيل المحلي، ستة التقاطات و12 صفاً لدى الضيوف. لا استدعاء محرك أو تطبيق جزء أو إثبات هوية حية أو قبول نشر Java/TLS. لا تغيير إنتاج أو حراس أو workflow أو مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_PART_SOURCE_JVM_JNI_PASS captures=6 deliveredPartRows=12. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — أحداث العالم المرتبة عبر JVM/JNI وعمر المرحلة، 2026-12-08
 
 على `12b094e4b5076ebb91af502a9fba1e75a6c45669` CI 2/2: UDP48019648451 وstory48019648551/job147317272434. ثبت ORIGINAL_COMMITTED_NPC_STAGE_LIFETIME_JVM_JNI_PASS captures=6 records=9 transfers=12 displayRows=18 retiredSlots=6 updatedSlots=6. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

@@ -48,7 +48,7 @@ struct SparseStream {
     OriginalHostHumanInbox inbox;
     bo_story::SparseHostPadSchedulerFixture scheduler;
     int nextPoll=0;
-    uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0;
+    uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,propCaptures=0;
 };
 std::array<SparseStream,5> sparse{};
 // Each guest has an independent fixture receive lifetime and clock.
@@ -972,6 +972,49 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
     return env->ExceptionCheck()?nullptr:out;
 }
 
+
+// Host source values are deliberately independent of the guest inbox.
+// Synthetic original before/after samples only; no engine call, writer,
+// Java publication acceptance, or live prop identity is claimed.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostPart(
+    JNIEnv* env,jclass,jint count,jint stage,jint tick){
+    if(!env||count<2||count>4||stage<1||stage>2||tick!=(stage==1?2:1))
+        return nullptr;
+    const bool next=stage==2;
+    auto& host=sparse[std::size_t(count)];
+    const auto ticket=next?successorTicket(count):bo_story::MissionTicket{
+        uint64_t(301+count),uint64_t(2300+count),0,1,uint32_t(2310+count),
+        uint8_t((1u<<count)-1u)};
+    if(host.propCaptures+1u!=uint32_t(stage)||host.nextPoll!=(next?11:tick)||
+       !host.mission.MatchesCommitted(ticket))return nullptr;
+    const OriginalHostPropSourceScope beforeScope{
+        uint32_t((next?270:170)+count),next?0x300000u:0x100000u,0,uint32_t(stage),{}};
+    const OriginalHostPropSourceScope afterScope=beforeScope;
+    const OriginalUnitPropKey authored{0,uint8_t(stage),next?9u:7u,20,14};
+    const OriginalUnitPropPartSample before{
+        {next?0x400000u:0x200000u,next?0x410000u:0x210000u,
+         next?0x420000u:0x220000u,next?19u:9u},
+        next?0x430000u:0x230000u,next?8u:3u,next?0x40000000u:0x3f800000u,
+        uint8_t(next?0:1),uint8_t(next?3:2)};
+    auto after=before;after.healthBits=0;after.definition=UINT32_MAX;
+    OriginalHostPartDepletionPayload payload{};
+    if(!BuildOriginalHostPartDepletionPayload(beforeScope,afterScope,authored,
+        before,after,before.prop.generation,payload)||
+       !host.mission.MatchesCommitted(ticket))return nullptr;
+    const std::array<jint,16> result{
+        jint(payload.episode),jint(payload.level),jint(payload.stage),
+        jint(ticket.scene_epoch),43,jint(ticket.nonce>>32),jint(ticket.nonce&0xffffffffu),
+        jint(ticket.participants),jint(payload.stableKey>>32),jint(payload.stableKey&0xffffffffu),
+        jint(payload.partIndex),jint(payload.partCount),jint(payload.definition),
+        jint(payload.previousHealthBits),next?1:2,tick};
+    auto out=env->NewIntArray(jsize(result.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(result.size()),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++host.propCaptures;
+    return out;
+}
 
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseObjectValues(
