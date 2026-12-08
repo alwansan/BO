@@ -1,3 +1,15 @@
+## Chat Work69 — معاينة موحدة لمنافذ تحكم المضيف بقيم مستقلة، 2026-12-08
+
+على `d1f7583c3205db3c68a8b335ba76053b0df66163` CI 2/2: story47960990813/job147123020950 وUDP47960990810. السجل أكد ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS؛ لا إعادة يدوية.
+
+خطوة مستقلة: PreviewCommittedHostPadBatch في coop/story/committed_host_pad_batch.hpp يقرأ المدخلات مرة واحدة بالساعة نفسها عبر شروط COMMIT وأدلة المسارات الحالية، ثم يحول إلى OriginalHostRemotePadValue للمنافذ 1–3 فقط. يستعمل ExpandOriginalPadAxis والتخطيط الموثق A/RT، yaw metadata فقط. قناع reserved مستقل عن fresh لتمييز الغياب من neutral المتصل. لا port0 أو إعادة قراءة المصدر أو تمديد عمر أو dispatch/pad write/actor أو تغيير الحراس.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_PAD_BATCH_PASS: 2–4 مشاركين، encoder الأصلي وقيم threshold/endpoints، انتهاء ميزانية P2 الأقصر مع استمرار P3/4، neutral متصل لـP2 فقط، انتهاء hold 75ms للآخرين باستقلال، نسخة مستقلة. أدلة المسارات اصطناعية، لم يُشغّل محلياً، CI ينتظر.
+
+توجيه علي محفوظ: لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا إضعاف الحراس. فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا خاص/أصول/مفاتيح/مختبر؛ الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم خطوة وظيفية مستقلة.
+
+---
+
 ## Chat Work69 — قراءة مدخلات المضيف مع أدلة المسارات المستقلة للإطار الحالي، 2026-12-08
 
 على `43f2f59fc1d3f1ec43964bd2e54c9624786132af` CI 2/2: story47959630743/job147118331624 وUDP47959630648. السجل أكد ORIGINAL_COMMITTED_BODY_DISPLAY_TRANSITIONS_PASS؛ لا إعادة يدوية.

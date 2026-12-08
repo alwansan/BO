@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedHostPadBatch": {
+    "date": "2026-12-08",
+    "base": "d1f7583c3205db3c68a8b335ba76053b0df66163",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47960990813,
+      "storyJob": 147123020950,
+      "udp": 47960990810,
+      "marker": "ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "PreviewCommittedHostPadBatch reads current independent-lane-gated host control values at one caller-owned clock and converts to detached OriginalHostRemotePadValue per compact port 1–3. Uses existing ExpandOriginalPadAxis and established A/RT mapping, retains yaw metadata, distinguishes reserved missing input from connected neutral using masks. No port0, cached observation, new input reads, dispatch, live pad/actor/engine write or change to existing guards; caller independently verifies complete current scopes.",
+    "test": "ORIGINAL_COMMITTED_HOST_PAD_BATCH_PASS expected: 2–4 participants, scoped ordinary encoded pad reports, exact dead-zone and endpoint mapping, one peer's shorter budget boundary then expiry, others unaffected, P2 connected neutral, other inputs' 75ms local expiry independently, retained copy. Synthetic lane proofs only, not run locally; CI pending.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify CI and literal marker; continue independent ordinary valid-input work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostGameplayInputObservation": {
     "date": "2026-12-08",
     "base": "43f2f59fc1d3f1ec43964bd2e54c9624786132af",
