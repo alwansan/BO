@@ -1,0 +1,247 @@
+{
+  "run": 48152133513,
+  "job": 147781752544,
+  "sourceRevision": "215d724b8ee3b721c91895ce24717b82598569de",
+  "workflowConclusion": "success",
+  "regressionRun": 48152133381,
+  "regressionJob": 147781752890,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48150360101,
+    "archiveOnly": true,
+    "negativeControlsRejected": 170,
+    "copiedBytes": 129,
+    "comparedBytes": 1450,
+    "eofZeroResults": 2,
+    "hostCopyFileRangeVerified": true,
+    "androidCopyFileRangeExecuted": false
+  },
+  "selfTest": {
+    "expectedAppendFlags": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "expectedAppendedBytes": 41,
+    "expectedComparedBytes": 499,
+    "expectedImageSha256": [
+      "1e2953e8b783fb91f0a8f97360a5df8c98023957e940a064d4971e9336c32076",
+      "3b7358fad050d5770b247bd3db62eb4724dc91146e9c75e4b74bdfeaa717ef40",
+      "daa0b4a4d94b720d676f99a878b0dc41b67898d5b9be1e3fbc0afee605327160",
+      "03801fa490ba742b66e2959127a0513b9e647aa7f2243147e25bac5007450823",
+      "a324fc797fae82b62d6b3f64b6590f29a9750af1eafa2434008921ecfb76db5a",
+      "17ac5453f039fd04891b28bd20240b6cfb5280e8003c5264a228b6247e8ef741"
+    ],
+    "expectedOffsets": [
+      [
+        12,
+        5
+      ],
+      [
+        12,
+        77
+      ],
+      [
+        19,
+        77
+      ],
+      [
+        19,
+        77
+      ],
+      [
+        19,
+        77
+      ],
+      [
+        19,
+        105
+      ]
+    ],
+    "expectedOverwrittenBytes": 16,
+    "expectedSizes": [
+      64,
+      77,
+      77,
+      88,
+      88,
+      105
+    ],
+    "expectedWriteCounts": [
+      13,
+      7,
+      11,
+      9,
+      17
+    ],
+    "expectedWrittenBytes": 57,
+    "fixtureAssertions": 12,
+    "hostAppendPositionedIoExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidAppendPositionedIoExecuted": false,
+    "appendPwritePreservesCurrentOffsetVerified": true,
+    "appendWriteIgnoresSeekVerified": true,
+    "appendedBytes": 41,
+    "atomicAppendUnderConcurrencyVerified": false,
+    "cleanupError": false,
+    "closedDescriptors": 2,
+    "comparedBytes": 499,
+    "concurrentWritersTested": false,
+    "crashPersistenceTested": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_append_positioned_io",
+    "expectedImageSha256": [
+      "1e2953e8b783fb91f0a8f97360a5df8c98023957e940a064d4971e9336c32076",
+      "3b7358fad050d5770b247bd3db62eb4724dc91146e9c75e4b74bdfeaa717ef40",
+      "daa0b4a4d94b720d676f99a878b0dc41b67898d5b9be1e3fbc0afee605327160",
+      "03801fa490ba742b66e2959127a0513b9e647aa7f2243147e25bac5007450823",
+      "a324fc797fae82b62d6b3f64b6590f29a9750af1eafa2434008921ecfb76db5a",
+      "17ac5453f039fd04891b28bd20240b6cfb5280e8003c5264a228b6247e8ef741"
+    ],
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostAppendPositionedIoVerified": true,
+    "hostMachine": "x86_64",
+    "independentOffsetsAndFlagsVerified": true,
+    "linuxAppendPwriteAtEofVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedAppendFlags": [
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ],
+      [
+        false,
+        true
+      ]
+    ],
+    "observedImageSha256": [
+      "1e2953e8b783fb91f0a8f97360a5df8c98023957e940a064d4971e9336c32076",
+      "3b7358fad050d5770b247bd3db62eb4724dc91146e9c75e4b74bdfeaa717ef40",
+      "daa0b4a4d94b720d676f99a878b0dc41b67898d5b9be1e3fbc0afee605327160",
+      "03801fa490ba742b66e2959127a0513b9e647aa7f2243147e25bac5007450823",
+      "a324fc797fae82b62d6b3f64b6590f29a9750af1eafa2434008921ecfb76db5a",
+      "17ac5453f039fd04891b28bd20240b6cfb5280e8003c5264a228b6247e8ef741"
+    ],
+    "observedOffsets": [
+      [
+        12,
+        5
+      ],
+      [
+        12,
+        77
+      ],
+      [
+        19,
+        77
+      ],
+      [
+        19,
+        77
+      ],
+      [
+        19,
+        77
+      ],
+      [
+        19,
+        105
+      ]
+    ],
+    "observedSizes": [
+      64,
+      77,
+      77,
+      88,
+      88,
+      105
+    ],
+    "observedWriteCounts": [
+      13,
+      7,
+      11,
+      9,
+      17
+    ],
+    "ordinaryPwritePreservesCurrentOffsetVerified": true,
+    "ordinaryPwriteUsesExplicitOffsetVerified": true,
+    "ordinaryWriteUsesOwnOffsetVerified": true,
+    "outcome": "host_append_positioned_io_oracle_pass",
+    "overwrittenBytes": 16,
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "portablePosixBehaviorVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "run": "48152133513",
+    "sameOwnedFileIndependentOpensVerified": true,
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "secondAppendUsesCurrentEofVerified": true,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "215d724b8ee3b721c91895ce24717b82598569de",
+    "stage": "complete",
+    "statusFlagsChangedAfterOpen": false,
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false,
+    "writtenBytes": 57
+  },
+  "artifact": {
+    "id": 16210867572,
+    "name": "black-host-append-positioned-io-aggregate",
+    "sizeBytes": 1241,
+    "digest": "sha256:2f250f1d6827c63cf4b5f4cbd25165d7ada0fad1dd5a94d51c70dad469c721e4",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "fbbbac32c0a3656e5164f9cab28253e0fb500991",
+    "workflow": "0634bee3b7b54d85c2f32c5673a5c4f21cf1bc3d"
+  }
+}
