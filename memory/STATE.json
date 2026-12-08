@@ -1,4 +1,28 @@
 {
+  "workChatHostNpcJvmJniChain": {
+    "date": "2026-12-08",
+    "base": "a7a15f2689375344d8c53d9c590bbf969fd1f81e",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47999494987,
+      "storyJob": 147250870999,
+      "udp": 47999495036,
+      "marker": "ORIGINAL_COMMITTED_HOST_OBJECTIVE_JVM_JNI_CHAIN_PASS captures=9 records=243 guestTransfers=18 guestRows=1458",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Native synthetic NPC pool value source through existing checked ReadOriginalHostNpcWireValue, full membership/value reread and timed publication confirmation with synthetic clock. Model-only row omitted; same committed sparse host scope. Actual JNI words drive Java NPC codec and existing guest battle and unified scene, independently compared. No engine IO, actual cadence, live timing or transport, no production/guard/workflow changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_NPC_JVM_JNI_CHAIN_PASS captures=9 records=81 guestTransfers=18 guestRows=348 expected. No local run; automatic CI pending.",
+    "blocker": "Original actor ownership, engine NPC/goal source and application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatHostObjectiveJvmJniChain": {
     "date": "2026-12-08",
     "base": "a8b1a14f092180adb19e427110fa47540bd5f65a",

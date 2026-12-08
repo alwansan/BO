@@ -56,17 +56,31 @@ public final class CommittedHostInputWireFixture {
     }
     // Independently sampled synthetic NPC values, never derived from
     // the human pad or treated as evidence of a combat outcome.
-    private static int[] npcFixture(RoomStoryWire.Ticket ticket,int tick)throws Exception{
+    private static native int[] captureSparseHostNpcs(int count,int frame,int serial);
+    private static int[] npcFixture(int count,RoomStoryWire.Ticket ticket,int tick)throws Exception{
+        final int[] captured=captureSparseHostNpcs(count,1+4*(tick-1),tick);
+        final int wanted=tick==1?25:tick==2?2:0;
+        check(captured!=null&&captured.length==14+6*wanted&&
+            captured[11]==tick&&captured[12]==wanted&&captured[13]==7,
+            "Native host NPC capture and retained synthetic source age");
+        final byte[] session=ByteBuffer.allocate(16).putInt(captured[0])
+            .putInt(captured[1]).putInt(captured[2]).putInt(captured[3]).array();
+        final RoomStoryWire.Ticket capturedTicket=new RoomStoryWire.Ticket(session,
+            ((long)captured[4]<<32)|(captured[5]&0xffffffffL),
+            captured[6]&0xffffffffL,captured[7],captured[8],captured[9],captured[10]);
+        check(capturedTicket.same(ticket),"Independent native NPC capture ticket");
         final List<RoomNpcWorldWire.Npc> rows=new ArrayList<>();
-        if(tick==1){
-            for(int slot=0;slot<25;slot++)
-                rows.add(new RoomNpcWorldWire.Npc(slot,100+slot,-200-slot,300+slot,
-                    10000-slot,0));
-        }else if(tick==2){
-            rows.add(new RoomNpcWorldWire.Npc(0,100,-200,300,9500,0));
-            rows.add(new RoomNpcWorldWire.Npc(24,124,-224,324,0,1));
+        for(int i=0;i<wanted;i++){
+            final int at=14+6*i,slot=tick==1?i:i==0?0:24;
+            final int health=tick==1?10000-slot:slot==0?9500:0;
+            final int flags=tick==2&&slot==24?1:0;
+            final int[] expected={slot,100+slot,-200-slot,300+slot,health,flags};
+            for(int k=0;k<6;k++)check(captured[at+k]==expected[k],
+                "Independent host quantization and NPC inclusion oracle");
+            rows.add(new RoomNpcWorldWire.Npc(captured[at],captured[at+1],captured[at+2],
+                captured[at+3],captured[at+4],captured[at+5]));
         }
-        final List<RoomNpcWorldWire.Chunk> chunks=RoomNpcWorldWire.split(ticket,tick,rows);
+        final List<RoomNpcWorldWire.Chunk> chunks=RoomNpcWorldWire.split(capturedTicket,tick,rows);
         check(chunks.size()==(tick==1?2:1),"Actual NPC chunk split");
         final RoomNpcWorldWire.Chunk first=RoomNpcWorldWire.parse(
             RoomWire.decode(RoomNpcWorldWire.encode(chunks.get(0))));
@@ -126,6 +140,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
+        int hostNpcCaptures=0,hostNpcRecords=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -222,7 +237,10 @@ public final class CommittedHostInputWireFixture {
                 }
                 final int tick=p+1;
                 final boolean npcRefresh=tick==1||tick==5||tick==9;
-                if(npcRefresh)currentNpcs=npcFixture(ticket,tick==1?1:tick==5?2:3);
+                if(npcRefresh){
+                    currentNpcs=npcFixture(count,ticket,tick==1?1:tick==5?2:3);
+                    ++hostNpcCaptures;hostNpcRecords+=currentNpcs[2];
+                }
                 check(currentNpcs!=null,"Selected independent NPC frame");
                 // Objective records have an independent synthetic source,
                 // serial and delivery cadence; no pad/NPC-derived progress.
@@ -395,6 +413,11 @@ public final class CommittedHostInputWireFixture {
         check(intermittentSamples==18&&intermittentPolls==6&&recoveries==3&&
             continuingOtherViews==15,"Complete independent guest delivery gap coverage");
         check(npcTransfers==18&&npcViews==54&&npcRows==348,"Complete NPC battle coverage");
+        check(hostNpcCaptures==9&&hostNpcRecords==81,"Complete native host NPC source chain");
+        System.out.println("ORIGINAL_COMMITTED_HOST_NPC_JVM_JNI_CHAIN_PASS captures="+
+            hostNpcCaptures+" records="+hostNpcRecords+" guestTransfers="+npcTransfers+
+            " guestRows="+npcRows+
+            " synthetic pool values, existing checked native readback, Java codec and guest battle; fixture only");
         check(hostObjectiveCaptures==9&&hostObjectiveRecords==243,
             "Complete committed host objective source capture");
         System.out.println("ORIGINAL_COMMITTED_HOST_OBJECTIVE_JVM_JNI_CHAIN_PASS captures="+

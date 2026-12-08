@@ -1,3 +1,15 @@
+## Chat Work — قراءة قيم NPC لدى المضيف إلى Java/JNI والضيوف، 2026-12-08
+
+على `a7a15f2689375344d8c53d9c590bbf969fd1f81e` CI 2/2: UDP47999495036 وstory47999494987/job147250870999. ثبت ORIGINAL_COMMITTED_HOST_OBJECTIVE_JVM_JNI_CHAIN_PASS captures=9 records=243 guestTransfers=18 guestRows=1458. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: مصدر NPC في sparse كان يبدأ بقيم Java. الآن بيانات pool اصطناعية في C++ بمفاتيح محلية لا تُفك كمؤشرات؛ ReadOriginalHostNpcWireValue الأصلي وOriginalHostNpcSnapshotStillCurrent وConfirmOriginalHostNpcTimedPublication غير المعدلة. 25/2/0 صف AI، صف model-only مستبعد في كل لقطة؛ نفس HostMissionBarrier الملتزم، تأكيد كل عضوية وقيمة وساعة اصطناعية 7ms. JNI ينقل نطاق fixture والصفوف، Java يقارن الإحداثيات والصحة والعلامات بالـoracle ويستعمل الناتج في RoomNpcWorldWire ثم صندوق الضيف والمشهد الموحّد. لا ادعاء أن cadence اختُبر أو العمر الفعلي أو محرك أو ملكية أو نشر حي. لا تعديل المنتج أو workflow أو الحراس أو المختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_NPC_JVM_JNI_CHAIN_PASS captures=9 records=81 guestTransfers=18 guestRows=348. لم يُشغّل محلياً؛ CI ينتظر.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — التقاط أهداف المضيف الملتزم ثم Java/JNI إلى الضيوف، 2026-12-08
 
 على `a8b1a14f092180adb19e427110fa47540bd5f65a` CI 2/2: UDP47998180932 وstory47998181023/job147246570988. ثبت ORIGINAL_COMMITTED_SPARSE_OBJECTIVE_SCENE_JVM_JNI_PASS transfers=18 perspectives=54 objectiveRows=1458 pendingViews=12. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

@@ -10,6 +10,8 @@
 #include "guest_team_battle_view.hpp"
 #include "guest_committed_presentation.hpp"
 #include "host_committed_objective.hpp"
+#include "../room_network/room_original_eye_contract.hpp"
+#include <bit>
 #include <jni.h>
 #include <array>
 #include <cassert>
@@ -43,7 +45,7 @@ struct SparseStream {
     OriginalHostHumanInbox inbox;
     bo_story::SparseHostPadSchedulerFixture scheduler;
     int nextPoll=0;
-    uint32_t objectiveCaptures=0;
+    uint32_t objectiveCaptures=0,npcCaptures=0;
 };
 std::array<SparseStream,5> sparse{};
 // Each guest has an independent fixture receive lifetime and clock.
@@ -151,6 +153,117 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
     return env->ExceptionCheck()?nullptr:out;
+}
+
+// Test-only model of a read-only NPC source. Addresses are synthetic
+// keys into this fixture, never dereferenced, mapped or used as engine IO.
+// Run the existing checked quantizer and full membership/value reread.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
+    JNIEnv* env,jclass,jint count,jint frame,jint serial){
+    if(!env||count<2||count>4||serial<1||serial>3||
+       frame!=1+4*(serial-1))return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    if(host.nextPoll!=frame||host.npcCaptures+1u!=uint32_t(serial))
+        return nullptr;
+    const auto mask=uint8_t((1u<<count)-1u);
+    const auto epoch=uint32_t(2310+count);
+    const bo_story::MissionTicket ticket{uint64_t(301+count),uint64_t(2300+count),
+        0,1,epoch,mask};
+    if(!host.mission.MatchesCommitted(ticket))return nullptr;
+    constexpr uint32_t root=0x100000u,base=root+0xA0u,stride=0x3C0u;
+    struct Row{
+        uint32_t model=0,controller=0;
+        float x=0,y=0,z=0,hp=0;
+        uint32_t dying=0;
+        uint8_t dead=0;
+    };
+    std::array<Row,32> rows{};
+    for(uint32_t i=0;i<rows.size();++i){
+        if((serial==1&&i<25)||(serial==2&&(i==0||i==24))){
+            auto& row=rows[i];
+            row.model=0x200000u+i*0x100u;
+            row.controller=0x300000u+i*0x100u;
+            row.x=1.f+float(i)/100.f;
+            row.y=-2.f-float(i)/100.f;
+            row.z=3.f+float(i)/100.f;
+            row.hp=serial==1?100.f-float(i)/100.f:i==0?95.f:0.f;
+            row.dead=uint8_t(serial==2&&i==24);
+        }
+    }
+    // A model-only row remains omitted even for a valid empty AI frame.
+    rows[31].model=0x200000u+31u*0x100u;
+    const auto read32=[&](uint32_t key,uint32_t& value)noexcept{
+        if(key==0x002D1980u){value=root;return true;}
+        if(key<base||key>=base+32u*stride)return false;
+        const auto& row=rows[(key-base)/stride];
+        switch((key-base)%stride){
+        case 0x320u:value=row.model;return true;
+        case 0x324u:value=row.controller;return true;
+        case 0xA0u:value=std::bit_cast<uint32_t>(row.x);return true;
+        case 0xA4u:value=std::bit_cast<uint32_t>(row.y);return true;
+        case 0xA8u:value=std::bit_cast<uint32_t>(row.z);return true;
+        case 0x2F0u:value=std::bit_cast<uint32_t>(row.hp);return true;
+        case 0x384u:value=row.dying;return true;
+        default:return false;
+        }
+    };
+    const auto read8=[&](uint32_t key,uint8_t& value)noexcept{
+        if(key<base||key>=base+32u*stride||(key-base)%stride!=0x3ADu)
+            return false;
+        value=rows[(key-base)/stride].dead;return true;
+    };
+    const auto contains=[&](uint32_t model,uint32_t size)noexcept{
+        if(!model||size!=0x60u)return false;
+        for(const auto& row:rows)if(row.model==model)return true;
+        return false;
+    };
+    const auto readValue=[&](uint32_t slot,uint32_t model,
+        OriginalHostNpcWireValue& value)noexcept{
+        return ReadOriginalHostNpcWireValue(slot,model,read32,read8,contains,value);
+    };
+    std::array<OriginalHostNpcSlotMembership,32> membership{};
+    std::array<OriginalHostNpcWireValue,32> values{};
+    // Full independently selected fixture scope plus source serial/count.
+    std::array<jint,206> result{};
+    result[0]=301+count;result[1]=72;result[2]=83;result[3]=94;
+    result[4]=0;result[5]=jint(ticket.nonce);result[6]=43;
+    result[7]=0;result[8]=1;result[9]=jint(epoch);result[10]=mask;
+    result[11]=serial;
+    std::size_t used=14;
+    for(uint32_t i=0;i<rows.size();++i){
+        const uint32_t slot=base+i*stride;
+        auto& member=membership[i];
+        if(!read32(slot+0x320u,member.model)||!read32(slot+0x324u,member.controller))
+            return nullptr;
+        if(!member.model||!member.controller)continue;
+        auto& value=values[i];
+        if(!readValue(slot,member.model,value))return nullptr;
+        const jint fields[]={jint(i),value.x,value.y,value.z,value.health,value.dead};
+        for(auto field:fields)result[used++]=field;
+    }
+    result[12]=jint((used-14)/6);
+    assert(result[12]==(serial==1?25:serial==2?2:0));
+    // Recheck all 32 memberships and each captured value after JNI
+    // allocation. Synthetic monotonic clock, no claim of runtime latency.
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    const uint64_t sampled=800000u+200u*uint64_t(serial);
+    unsigned clockReads=0;
+    uint32_t age=0;
+    const auto current=[&]()noexcept{
+        return host.nextPoll==frame&&host.mission.MatchesCommitted(ticket);
+    };
+    if(!ConfirmOriginalHostNpcTimedPublication(sampled,
+        [&]()noexcept{return sampled+(++clockReads==1?5u:7u);},current,
+        [&]()noexcept{return OriginalHostNpcSnapshotStillCurrent(
+            root,membership,values,read32,readValue);},age))return nullptr;
+    assert(clockReads==2&&age==7);
+    result[13]=jint(age);
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++host.npcCaptures;
+    return out;
 }
 
 // Capture a detached objective snapshot from the SAME committed host
