@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedGuestPresentation": {
+    "date": "2026-12-08",
+    "base": "b7645ece5a76804d29c58cf78767591282f10ecf",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47956664962,
+      "storyJob": 147108232749,
+      "udp": 47956664877,
+      "marker": "ORIGINAL_COMMITTED_RECIPROCAL_PUPPET_VALUES_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Add GuestCommittedPresentation composing current absolute scene and optionally available current pinned remote body batch on owner thread. Preserve scene/mission/objective gates and all independent source budgets; final clock and exact captured human/NPC pair after absolute installation. Missing/lagging body clears body lane without suppressing valid scene/objective values. Missing scene hides entire composite. Caller independently verifies native loaded scene, full lifetime, pool/generations and objective selection. No receipt renewal, actor, renderer, engine/TLS or existing guard changes.",
+    "test": "ORIGINAL_COMMITTED_GUEST_PRESENTATION_PASS expected: 2–4 participants, all guest perspectives, two stages, scene before appearance, isolated peer movement with body lag, objective and NPC progress, exact final shortened budget, recovery after expiry and unavailable objective, detached copy. Not run locally; CI pending.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify CI and literal marker; continue independent ordinary valid-input work. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedReciprocalPuppetValues": {
     "date": "2026-12-08",
     "base": "ee2830783190393137ec3b2f069b2b6176c98744",
