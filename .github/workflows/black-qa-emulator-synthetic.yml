@@ -268,3 +268,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_open_file_replacement_archive.mjs
       - name: Verify host datagram pending length archive only
         run: node qa/black-android-emulator/verify_host_datagram_pending_length_archive.mjs
+      - name: Verify host copy file range archive only
+        run: node qa/black-android-emulator/verify_host_copy_file_range_archive.mjs
