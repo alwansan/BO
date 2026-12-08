@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcConvergenceJvmJni": {
+    "date": "2026-12-08",
+    "base": "bb1fc614ded93e879a7791933c678819a6f1881e",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48138253201,
+      "storyJob": 147732492829,
+      "udp": 48138253199,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_NPC_ASSEMBLY_JVM_JNI_PASS pending=6 complete=6 quiet=6 bodyRows=42 objectiveRows=486 npcRows=318 writes=150 stable=18",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only per-guest actual NpcAssembly: valid tick21 full 32 members first part for all, tail delivered to self>=3 but not self2 (omitted unsent tail, no out-of-order socket data). Current completed NPC20 remains on omitted-tail lane; other lanes complete tick21. Valid single sparse tick22 supersedes partial and converges all perspectives; new 26-member tick23 pair completes at preserved first-part age. Verify exact native membership, expiry readback, application counts, unchanged omitted local slots, body/objective selection, events and parts. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_CONVERGENCE_JVM_JNI_PASS pending=12 early=3 missed=3 converged=6 later=6 quiet=6 bodyRows=84 objectiveRows=972 npcRows=669 writes=270 stable=36 expected; automatic CI required; not run locally.",
+    "blocker": "Offline Java reader assembly and synthetic detached local callbacks; no actual socket loss, engine, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartNpcAssemblyJvmJni": {
     "date": "2026-12-08",
     "base": "1409a111f94453758a179ba346b128e6c46ffb01",

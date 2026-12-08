@@ -1,3 +1,13 @@
+## Chat Work — تقارب مناظير NPC بعد ذيل غير مرسل، 2026-12-08
+
+على `bb1fc614ded93e879a7791933c678819a6f1881e`: Story48138253201/job147732492829 وUDP48138253199 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_ASSEMBLY_JVM_JNI_PASS pending=6 complete=6 quiet=6 bodyRows=42 objectiveRows=486 npcRows=318 writes=150 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة تكامل مستقلة: مجمّع Java الفعلي لكل منظور، tick21 صالح كامل32: يصل الرأس للجميع، لا يرسل الذيل إلى self2 في السيناريو المعزول، ويكتمل لدى البقية. يبقى NPC20 المكتمل عند self2. tick22 مفرد صالح بثلاثة أعضاء يستبدل التجميع المعلق ويقارب كل المناظير. tick23 جديد26 عضواً بزوج ووقت الجزء الأول محفوظ. تحقق JNI من كل عضوية وقراءة وتطبيق مرة واحدة، ثبات الصفوف غير الأعضاء وأهداف seq4 والأجسام والأجزاء وFIFO. لا محاكاة إعادة ترتيب TLS أو اتصال حي، لا تعديل إنتاج/حراس/workflow/مختبر أو محرك.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_NPC_CONVERGENCE_JVM_JNI_PASS pending=12 early=3 missed=3 converged=6 later=6 quiet=6 bodyRows=84 objectiveRows=972 npcRows=669 writes=270 stable=36. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تجميع NPC الفعلي ثم الاستهلاك الكامل في JNI، 2026-12-08
 
 على `1409a111f94453758a179ba346b128e6c46ffb01`: Story48136247970/job147725407333 وUDP48136247950 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_INDIVIDUAL_MOTION_JVM_JNI_PASS baseline=6 selfOnly=6 remoteOnly=14 quiet=6 bodyRows=78 objectiveRows=864 npcRows=96 stable=32. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
