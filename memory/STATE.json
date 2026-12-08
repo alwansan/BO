@@ -1,4 +1,24 @@
 {
+  "workChatRestartLateMotionJvmJni": {
+    "date": "2026-12-08",
+    "base": "808e1753d5cfc53d92eed5714c9702365e360eac",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48120496017,
+      "storyJob": 147669430001,
+      "udp": 48120495903,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_LATE_PROGRESS_JVM_JNI_PASS captures=3 pending=6 completed=6 objectiveRows=486 changed=54 npcRows=54 human=6 quiet=6 stable=18",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only independent human tick16 through actual Java codec and same native pose gate after complete fourth objective selection. Prime existing sampler at tick15, then exact midpoint and endpoint from fresh retained source receipts; check remote-only body values and unchanged assignments, complete objectives, sparse NPCs, FIFO and local part endpoints. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_LATE_MOTION_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 humanRows=42 objectiveRows=486 npcRows=54 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached values only; no real engine rendering, motion or progress, live TLS or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartLateProgressJvmJni": {
     "date": "2026-12-08",
     "base": "cdc231e715b47aaf18a3534c6afee9ff61ad7437",

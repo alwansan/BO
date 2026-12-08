@@ -1,3 +1,13 @@
+## Chat Work — حركة بشر مستقلة بعد اكتمال تحديث الأهداف، 2026-12-08
+
+على `808e1753d5cfc53d92eed5714c9702365e360eac`: Story48120496017/job147669430001 وUDP48120495903 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_LATE_PROGRESS_JVM_JNI_PASS captures=3 pending=6 completed=6 objectiveRows=486 changed=54 npcRows=54 human=6 quiet=6 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: تهيئة sampler نفسه على human tick15 ثم وصول tick16 صالح عبر Java codec وJNI والبوابة السابقة؛ قراءة منتصف الموضعين ثم النهاية مع أصل الوقت الدقيق وثبات تعيينات الأجسام وإقصاء الذات. قراءة الأهداف المكتملة seq4 وNPC tick16 دون إعادة تطبيق NPC أو أحداث أو أجزاء. اختبار اصطناعي فقط؛ لا تعديل إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_LATE_MOTION_JVM_JNI_PASS primed=6 midpoint=6 endpoint=6 humanRows=42 objectiveRows=486 npcRows=54 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — عرض التقدم بعد عودة NPC مع تحديث مستقل للأهداف، 2026-12-08
 
 على `cdc231e715b47aaf18a3534c6afee9ff61ad7437`: Story48118426182/job147662075459 وUDP48118426058 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_EMPTY_NPC_OBJECTS_JVM_JNI_PASS empty=6 emptyEvents=24 transfers=30 npcReadbacks=18 suffix=6 quiet=6 untouched=558 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
