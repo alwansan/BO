@@ -178,3 +178,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch197_archive.mjs
       - name: Verify Batch 198 function parameter archive only
         run: node qa/black-android-emulator/verify_batch198_archive.mjs
+      - name: Verify Batch 199 bounded loop archive only
+        run: node qa/black-android-emulator/verify_batch199_archive.mjs
