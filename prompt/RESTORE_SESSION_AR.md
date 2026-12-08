@@ -1,3 +1,15 @@
+## Chat Work — جدولة التحكم وقراءة المضيف في المرحلة التالية عبر JVM/JNI، 2026-12-08
+
+على `8ddf461c5599ea12ef4b798349abe2d1abcd8b42` CI 2/2: Story48049787726/job147420220168 وUDP48049788066. ثبت ORIGINAL_COMMITTED_SPARSE_SUCCESSOR_INPUT_JVM_JNI_PASS retiredReports=6 quiet=9 newSequenceOne=6 neutral=3 emptyHostScopes=3 retainedHostRows=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: نفس inbox المضيف في المرحلة الثانية يمر إلى SparseHostPadSchedulerFixture بمورد اصطناعي مستقل وscene جديد وجيل دورة حياة 2 بعد COMMIT؛ لا يستعمل مجموعات المرحلة الأولى أو تاريخ النشر القديم. tick1 غياب لا تحرير، tick2/3 صفوف حديثة، tick4 P2 محايد متصل مع بقاء الآخرين. كل لاعب محجوز يُزار في الترتيب وتعود P1 بعد كل زيارة. Java تقارن المنافذ وعدادات/تراكمات fixture المستقلة، ثم صفوف قراءة المضيف المقبولة ومناظيرها عبر RoomWorldSnapshotWire وRoomGuestHostWorldSource، مع تذكرة وعمر ونطاق عرض جديد. هذا lane معزول إضافي؛ سيناريو عرض الضيف السابق مستقل دون تغيير. لا محرك أو تحديث actor حي أو TLS أو إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SUCCESSOR_SCHEDULER_READBACK_JVM_JNI_PASS frames=12 visits=24 connected=18 absent=6 neutral=3 perspectives=24 projectedRows=80 actorRows=36. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — استمرار قارئ التحكم وطابور المضيف عبر المرحلة التالية، 2026-12-08
 
 على `197a6115920b9581f719658294548ef86eedc3c9` CI 2/2: Story48048233547/job147414868143 وUDP48048233809. ثبت ORIGINAL_COMMITTED_SPARSE_GUEST_PAD_SOURCE_JVM_JNI_PASS captures=18 quiet=48 cached=42 empty=6 neutral=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

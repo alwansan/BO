@@ -48,7 +48,7 @@ struct SparseStream {
     bo_story::HostMissionBarrier mission;
     bo_story::HostCommittedControlConsumer controls;
     OriginalHostHumanInbox inbox;
-    bo_story::SparseHostPadSchedulerFixture scheduler;
+    bo_story::SparseHostPadSchedulerFixture scheduler,successorScheduler;
     int nextPoll=0;
     uint32_t successorInputPoll=0;
     uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,propCaptures=0;
@@ -1293,7 +1293,15 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSuccessorInputs(
     if(!host.controls.Poll(host.mission,ticket,host.inbox,2,now,current)||
        !current.available||current.lifecycleGeneration!=2)return nullptr;
     const auto& frame=current.current;
-    std::array<jint,7+9*3> result{};
+    // Fresh, independently owned synthetic successor lanes. Never reuse
+    // the old stage's fixture accumulators or publication history.
+    if(tick==1)host.successorScheduler.Initialize(ticket,uint8_t(count),
+        1901u+uint64_t(count),2);
+    const auto scheduled=host.successorScheduler.Advance(host.mission,ticket,
+        host.inbox,uint32_t(5+tick),now);
+    assert(scheduled.batch.freshPeerMask==frame.freshMask&&
+        scheduled.batch.lifecycleGeneration==current.lifecycleGeneration);
+    std::array<jint,7+9*3+3+15*3+3*(4+6*4)+4+12> result{};
     const jint header[]={current.available?1:0,current.replaceAll?1:0,current.changedMask,
         current.clearedMask,frame.freshMask,jint(frame.epoch),frame.participants};
     std::size_t used=0;
@@ -1304,6 +1312,34 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSuccessorInputs(
             row.x,row.y,row.yaw,row.flags,row.lookX,row.lookY};
         for(auto field:fields)result[used++]=field;
     }
+    result[used++]=jint(scheduled.batch.originalFrame);
+    result[used++]=scheduled.batch.reservedPeerMask;
+    result[used++]=jint(scheduled.batch.lifecycleGeneration);
+    for(uint8_t id=2;id<=uint8_t(count);++id){
+        const auto& pad=scheduled.batch.ports[id-2];
+        const jint fields[]={pad.connected?1:0,pad.port,jint(pad.sequence),
+            pad.lx,pad.ly,pad.rx,pad.ry,pad.analog[0],pad.analog[7],
+            pad.yawCentiDegrees,jint(pad.epoch),scheduled.updates[id],
+            scheduled.x[id],scheduled.y[id],scheduled.connected[id]};
+        assert(!pad.buttons);
+        for(std::size_t i=1;i<7;++i)assert(!pad.analog[i]);
+        for(jint field:fields)result[used++]=field;
+    }
+    for(uint8_t self=2;self<=uint8_t(count);++self){
+        const auto& projection=scheduled.views.guests[self-2];
+        assert(projection.count==std::size_t(4+6*count)&&
+            projection.words[2]==self&&used+projection.count<=result.size());
+        for(std::size_t i=0;i<projection.count;++i)result[used++]=projection.words[i];
+    }
+    for(unsigned field:scheduled.actorEvidence)result[used++]=jint(field);
+    const auto& publication=scheduled.publication;
+    const auto& scope=publication.views.ticket;
+    const jint offer[]={jint(publication.views.wireTick),jint(publication.views.originalFrame),
+        jint(publication.nativeScene),jint(publication.rosterRevision),jint(publication.capturedAtMs),
+        jint(scope.session),jint(scope.nonce),jint(scope.mission),jint(scope.stage),
+        jint(scope.scene_epoch),scope.participants,jint(scheduled.acceptedPublicationTick)};
+    for(jint field:offer)result[used++]=field;
+    assert(used<=result.size());
     ++host.successorInputPoll;
     auto out=env->NewIntArray(jsize(used));
     if(!out||env->ExceptionCheck())return nullptr;

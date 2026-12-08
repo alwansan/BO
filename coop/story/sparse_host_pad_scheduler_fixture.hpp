@@ -91,6 +91,7 @@ class SparseHostPadSchedulerFixture final {
     std::array<IO*,3> io_{};
     MissionTicket ticket_{};
     uint8_t count_=0;
+    uint64_t nativeScene_=0,lifecycle_=0;
     // Independently retained host-local detached appearance state.
     blackcoop::OriginalAllOtherHumansSource hostSource_;
     bo_bridge::OriginalPuppetCanonicalPoseGate hostGate_;
@@ -113,13 +114,17 @@ public:
         HostReadbackPublication publication{};
         uint32_t acceptedPublicationTick=0;
     };
-    void Initialize(const MissionTicket& ticket,uint8_t count){
+    void Initialize(const MissionTicket& ticket,uint8_t count,
+                    uint64_t nativeScene=0,uint64_t lifecycle=1){
         using namespace blackcoop;
         assert(!count_&&count>=2&&count<=4&&ticket.participants==(1u<<count)-1u);
+        assert(lifecycle);
         ticket_=ticket;count_=count;
+        nativeScene_=nativeScene?nativeScene:901+uint64_t(count);
+        lifecycle_=lifecycle;
         // Independently modeled test-world resource ownership, not inferred
         // from the input envelope or numeric signed epoch.
-        const OriginalHumanHostScene scene{901+uint64_t(count),ticket.scene_epoch,
+        const OriginalHumanHostScene scene{nativeScene_,ticket.scene_epoch,
             0x300000,0x300030,0x400000,0x480000,0x490000,ticket.participants};
         assert(lanes_.Bind(scene));
         world_.x[1]=77;world_.y[1]=-88;
@@ -159,7 +164,7 @@ public:
         assert(count_&&ticket==ticket_&&frame==6u+world_.frames&&world_.active==1);
         auto preview=[&]{
             return PreviewCommittedHostPadBatch(mission,ticket,lanes_,inbox,
-                1,frame,true,true,now);
+                lifecycle_,frame,true,true,now);
         };
         // Do not use the previous frame's ownership observation.
         assert(!preview());
@@ -180,8 +185,8 @@ public:
             assert(world_.order[id-2]==id&&world_.updates[id]==int32_t(world_.frames));
         // Independent synthetic source changes, not inferred from a
         // pad sequence, stick, fire/jump intent or controller freshness.
-        // Two ordinary post-update observations occur on idle input
-        // polls, including one with no fresh remote control at all.
+        // Independent post-update observations can occur even on idle
+        // polls; the first-stage fixture includes a fully idle poll.
         if(world_.frames==4||world_.frames==10){
             const bool later=world_.frames==10;
             constexpr std::array<float,5> fxA{0.f,-1.f,0.f,1.f,0.f};
@@ -219,7 +224,7 @@ public:
                 }
             }
         };
-        const uint64_t scene=901+uint64_t(count_);
+        const uint64_t scene=nativeScene_;
         const std::array<uint64_t,5> generations{0,11,22,33,44};
         auto actorFor=[&](uint8_t id)noexcept{
             return id==1?0x300030u:proofs_[id].resources.actor;
@@ -241,7 +246,8 @@ public:
         };
         // Independent fixture host read clock, sampled before the
         // observation. Neither guest receipt nor input age renews it.
-        const uint64_t hostStarted=7000000u+1000u*count_+10u*world_.frames;
+        const uint64_t hostStarted=7000000u+1000u*count_+10u*world_.frames+
+            100000u*(lifecycle_-1u);
         const uint64_t hostCompleted=hostStarted+2;
         const auto readback=ReadCommittedHostActorFrame(mission,ticket,lanes_,
             scene,frame,43,updated,generations,
