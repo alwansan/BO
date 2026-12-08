@@ -1,0 +1,35 @@
+name: BLACK independent host Linux anonymous descriptor transfer
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_fd_transfer/**'
+      - '.github/workflows/black-qa-emulator-host-fd-transfer.yml'
+permissions:
+  contents: read
+jobs:
+  host-fd-transfer:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_fd_transfer
+      - name: Verify deterministic payload and offset oracle
+        run: python3 qa/black-android-emulator/host_fd_transfer/probe.py --self-test
+      - name: Transfer two owned anonymous file descriptors once
+        run: python3 qa/black-android-emulator/host_fd_transfer/probe.py "$RUNNER_TEMP/black-host-fd-transfer/aggregate.json"
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-fd-transfer-aggregate
+          path: ${{ runner.temp }}/black-host-fd-transfer/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

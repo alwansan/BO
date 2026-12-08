@@ -216,3 +216,5 @@ jobs:
         run: node qa/black-android-emulator/verify_runtime_inventory_archive.mjs
       - name: Verify local APT resolver simulation archive only
         run: node qa/black-android-emulator/verify_runtime_resolver_archive.mjs
+      - name: Verify host Mesa library admission failure archive only
+        run: node qa/black-android-emulator/verify_host_gles_mod_modf_failure_archive.mjs

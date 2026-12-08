@@ -1,0 +1,7 @@
+# Host Linux anonymous descriptor transfer
+
+Independent local IPC functional baseline. Earlier Android Batch44/58 seqpacket checks explicitly did not transfer file descriptors. This test does not rerun them or the blocked graphics experiment. It uses only Python standard library and existing Linux syscalls in a non-root x86_64 hosted runner, no installs, external networking, permissions changes, SDK or emulator.
+
+Two anonymous memfds (73 and 109 bytes, distinct synthetic payloads) and an anonymous AF_UNIX SOCK_SEQPACKET pair in the same process. One SCM_RIGHTS message with two descriptors and a three-byte tag; require exact control shape and no truncation, distinct live FD numbers, ordered file identities and received FD_CLOEXEC. Prove open-file-description offset sharing in both directions, independent offsets across the two files, close the originals and sender, verify full positional reads without offset change, remaining sequential bytes and EOF on both receivers. Compare 344 payload bytes plus three tag bytes, retain only full-payload SHA-256 digests and aggregate flags/counts. Bounded socket deadlines, owned objects retired, no raw payload, inode, FD number or address retained.
+
+Success would establish only same-process host Linux SCM_RIGHTS semantics on this runner. No cross-process, Binder, Android, native ARM64, emulator, game or co-op claim. Any missing API or failure stops without retry, package provisioning or fallback. CI result required.
