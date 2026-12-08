@@ -355,6 +355,7 @@ public final class CommittedHostInputWireFixture {
         int hostSampleRows=0,guestSampleRows=0,midRows=0,endpointRows=0,hiddenSamples=0;
         int independentPoseFrames=0,fullyIdlePoseFrames=0,independentHostRows=0,independentGuestRows=0;
         int queuedPublications=0,regularTakes=0,gapTakes=0,blockedTakes=0,replacedFrames=0;
+        int nativeOffers=0,nativeOfferRows=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -423,7 +424,7 @@ public final class CommittedHostInputWireFixture {
                 check(at==envelope.length,"Complete sparse envelope");
                 final int[] view=pollSparseInputs(count,p,envelope,
                     400000L+1000L*count+offsets[p]);
-                check(view!=null&&view.length==31+40*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
+                check(view!=null&&view.length==43+40*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
                     view[1]==(p==0?1:0)&&view[2]==selected&&view[3]==cleared[p]&&
                     view[4]==fresh[p]&&view[5]==ticket.sceneEpoch&&view[6]==mask,
                     "Sparse native control changes at room "+count+" poll "+p);
@@ -504,15 +505,24 @@ public final class CommittedHostInputWireFixture {
                     check(pendingObjective.partCount()==2,"Two-part objective fixture");
                     ++hostObjectiveCaptures;hostObjectiveRecords+=records.length/16;
                 }
-                // Source stamp comes from the actual JNI host display's
-                // accepted readback, NOT this Java encode/selection time.
-                // This is an explicitly shared synthetic host clock domain.
+                // The staged offer's accepted scope/tick/stamp now
+                // supplies the Java world publication. The independently
+                // bound 128-bit session remains Java's fixture premise;
+                // the native room64 is not promoted to a TLS session.
+                final int offerAt=view.length-12;
+                final int[] offerHeader={tick,6+p,901+count,43,
+                    7000000+1000*count+10*tick,301+count,2300+count,
+                    ticket.mission,ticket.stage,ticket.sceneEpoch,mask,tick};
+                for(int i=0;i<offerHeader.length;i++)
+                    check(view[offerAt+i]==offerHeader[i],"Accepted native publication provenance");
+                final int wireTick=view[offerAt];
+                final long sourceNs=1000000L*view[offerAt+4];
                 final int hostReceiptIndex=projectionStart+(count-1)*projectionLength+4+6;
-                final long sourceNs=1000000L*view[hostReceiptIndex];
-                check(sourceNs==1000000L*(7000000+1000*count+10*tick),
-                    "Native capture source stamp");
+                check(view[hostReceiptIndex]==view[offerAt+4],
+                    "Host display and accepted offer retain same capture stamp");
+                ++nativeOffers;nativeOfferRows+=avatars.size();
                 final byte[] wire=RoomWorldSnapshotWire.encode(
-                    RoomWorldSnapshotWire.create(ticket,tick,avatars));
+                    RoomWorldSnapshotWire.create(ticket,wireTick,avatars));
                 final RoomTls.HostWorldPublication publication=
                     new RoomTls.HostWorldPublication(wire,sourceNs);
                 check(publication.freshAt(sourceNs+2000000L),
@@ -800,6 +810,8 @@ public final class CommittedHostInputWireFixture {
                 if(tick==1||tick==11)endpointRows+=count-1;
                 else midRows+=count-1;
                 ++hostViews;
+                check(readAt==offerAt,"Complete scheduler, readback and offer boundary");
+                readAt+=offerHeader.length;
                 check(readAt==view.length,"Complete scheduler and world readback");
                 ++worldFrames;
                 ++polls;if(n==0)++idle;
@@ -818,6 +830,11 @@ public final class CommittedHostInputWireFixture {
             " newObjectiveRows="+successorMetrics[5]+" restoredViews="+successorMetrics[6]+
             " same native guest instances, new committed descriptor scope and Java assembly; fixture only");
         check(polls==33&&idle==17&&rows==18,"Complete sparse poll coverage");
+        check(nativeOffers==33&&nativeOfferRows==99&&regularTakes==66,
+            "Complete accepted native offer to Java queue coverage");
+        System.out.println("ORIGINAL_COMMITTED_HOST_READBACK_OFFER_JVM_JNI_PASS publications="+
+            nativeOffers+" sourceRows="+nativeOfferRows+" normalRecipients="+regularTakes+
+            " actual staged offer, copied fixture mailbox, original capture stamp and Java queue; fixture only");
         check(queuedPublications==33&&regularTakes==66&&gapTakes==18&&
             blockedTakes==15&&replacedFrames==15,"Complete queue-to-guest chain");
         System.out.println("ORIGINAL_COMMITTED_HOST_WORLD_QUEUE_JVM_JNI_PASS publications="+

@@ -3,7 +3,7 @@
 // evidence below belongs to the synthetic test world, never BLACK memory.
 #pragma once
 #include "committed_host_pad_batch.hpp"
-#include "host_readback_perspectives.hpp"
+#include "committed_host_readback_offer.hpp"
 #include "committed_host_actor_frame.hpp"
 #include "host_committed_pose_ingress.hpp"
 #include "host_committed_puppet_values.hpp"
@@ -97,6 +97,10 @@ class SparseHostPadSchedulerFixture final {
     std::array<bo_bridge::OriginalBotSlotSource,bo_bridge::kOriginalBotPoolSlots> hostPool_{};
     const std::array<uint64_t,5> hostGenerations_{0,101,202,303,404};
     CommittedBodyMotionDisplay hostDisplay_;
+    CommittedHostReadbackOffer publicationOffer_;
+    // Detached fixture mailbox, NOT a live socket or Java queue ack.
+    std::optional<HostReadbackPublication> pendingPublication_;
+    uint32_t acceptedPublicationTick_=0;
 public:
     struct Result {
         PadBatch batch{};
@@ -106,6 +110,8 @@ public:
         BodyDisplayChange hostDisplay{};
         std::array<unsigned,5> hostClips{};
         bo_bridge::PuppetDisplaySample hostSample{};
+        HostReadbackPublication publication{};
+        uint32_t acceptedPublicationTick=0;
     };
     void Initialize(const MissionTicket& ticket,uint8_t count){
         using namespace blackcoop;
@@ -270,8 +276,42 @@ public:
             assert(pose.id==id&&pose.x==world_.x[id]&&pose.y==world_.y[id]&&
                 pose.z==world_.z[id]&&pose.yaw==expectedYaw&&pose.flags==world_.flags[id]);
         }
-        const auto views=BuildHostReadbackPerspectives(*readback,world_.frames);
-        assert(views&&views->originalFrame==frame&&views->wireTick==world_.frames);
+        // The real staged offer allocates a sequence only after the
+        // fixture sink accepts its detached value. Do not use the
+        // scheduler's frame counter as the publisher's chosen tick.
+        assert(!pendingPublication_);
+        const auto scopeCurrent=[&](const MissionTicket& selected,uint64_t native,
+            uint32_t observedFrame,uint32_t revision)noexcept{
+            return selected==ticket_&&native==scene&&observedFrame==frame&&
+                revision==43&&currentFrame()&&
+                lanes_.AllPadsReadyAtFrame(ticket.scene_epoch,frame);
+        };
+        const auto offered=publicationOffer_.Offer(mission,ticket,*readback,hostStarted,
+            scopeCurrent,[hostCompleted]()noexcept{return hostCompleted;},
+            [&](const HostReadbackPublication& value)noexcept{
+                // Independent fixture acceptance boundary. No duplicate
+                // pending mailbox, no scope substitution or refreshed age.
+                if(pendingPublication_||!mission.MatchesCommitted(ticket_)||
+                   !scopeCurrent(value.views.ticket,value.nativeScene,
+                       value.views.originalFrame,value.rosterRevision)||
+                   hostCompleted<value.capturedAtMs||
+                   hostCompleted-value.capturedAtMs>350||
+                   value.views.wireTick!=acceptedPublicationTick_+1u)
+                    return false;
+                pendingPublication_=value;
+                acceptedPublicationTick_=value.views.wireTick;
+                return true;
+            });
+        assert(offered&&pendingPublication_&&
+            publicationOffer_.AcceptedTick()==acceptedPublicationTick_);
+        const auto publication=*pendingPublication_;
+        pendingPublication_.reset(); // transfer exactly one owned mailbox value
+        assert(publication.views.ticket==ticket&&publication.nativeScene==scene&&
+            publication.rosterRevision==43&&publication.capturedAtMs==hostStarted&&
+            publication.views.originalFrame==frame&&publication.views.wireTick==world_.frames&&
+            offered->capturedAtMs==publication.capturedAtMs&&
+            offered->views.wireTick==publication.views.wireTick);
+        const auto* views=&publication.views;
         // Consume exactly the same complete captured actor frame locally.
         // The guest Java/JNI projections below still use this readback.
         // These host-local appearance resources are synthetic and separate
@@ -321,7 +361,8 @@ public:
             sample.toReceiptMs==display.current.receiptMs&&
             sample.count==count_-1);
         return {*batch,world_.x,world_.y,world_.updates,world_.connected,*views,
-            {count_,reads,actorChecks,frameChecks},display,motion.desiredClip,sample};
+            {count_,reads,actorChecks,frameChecks},display,motion.desiredClip,sample,
+            publication,acceptedPublicationTick_};
     }
 };
 } // namespace bo_story

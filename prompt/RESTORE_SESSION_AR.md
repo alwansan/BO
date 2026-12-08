@@ -1,3 +1,15 @@
+## Chat Work — تسليم قراءة المضيف المعتمدة إلى طابور Java ضمن JVM/JNI، 2026-12-08
+
+على `2b76bc85ac0fcab087f4112704b7f1ac8ed66780` CI 2/2: UDP48016829746 وstory48016829736/job147307801871. ثبت ORIGINAL_COMMITTED_OBJECTIVE_STAGE_LIFETIME_JVM_JNI_PASS transitions=6 retiredRows=162 captures=3 newBodyRows=28 pendingViews=6 newObjectiveRows=162 restoredViews=6. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: sparse كان يستدعي BuildHostReadbackPerspectives مباشرةً ثم يستمد stamp الطابور من العرض المحلي. الآن نفس ReadCommittedHostActorFrame يدخل CommittedHostReadbackOffer الموجود فعلياً. sink اصطناعي محدود مستقل يثبت النطاق/المشهد/frame/revision وعمر الالتقاط وتسلسل القبول ويملك نسخة في mailbox محلي واحد، ثم يستهلك النسخة مرة واحدة. JNI يعيد مناظير offer الفعلية وscope/tick/stamp؛ Java يفحص 12 حقلاً بمقارنة مستقلة ويستخدم رقم التسلسل ووقت الالتقاط من العرض المقبول لإنشاء HostWorldPublication الموجود وطوابير الاختيار، مع مقارنة stamp العرض المحلي. لا تحويل room64 إلى TLS session128؛ session مستقل. لا ادعاء بأن قبول mailbox يثبت قبول الشبكة أو Java، ولا تغيير عقد Offer أو الحراس أو الإنتاج أو workflow أو المختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_READBACK_OFFER_JVM_JNI_PASS publications=33 sourceRows=99 normalRecipients=66. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — عمر أهداف المرحلة الجديدة عبر JVM/JNI، 2026-12-08
 
 على `7f84b7c6769a38514984bec958df73e62892203d` CI 2/2: UDP48015251250 وstory48015251261/job147302636182. ثبت ORIGINAL_COMMITTED_INDEPENDENT_OBJECTIVE_PRESENTATION_JVM_JNI_PASS battleViews=54 objectiveViews=30 unavailable=24 revoked=6. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

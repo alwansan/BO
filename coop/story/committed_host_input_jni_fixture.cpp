@@ -126,7 +126,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         uint32_t(6+poll),checkedAt);
     assert(scheduled.batch.freshPeerMask==view.current.freshMask);
     ++stream.nextPoll;
-    std::array<jint,235> result{};
+    std::array<jint,247> result{};
     result[0]=view.available?1:0;result[1]=view.replaceAll?1:0;
     result[2]=view.changedMask;result[3]=view.clearedMask;
     result[4]=view.current.freshMask;result[5]=jint(view.current.epoch);
@@ -182,6 +182,17 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
         for(jint value:fields)result[used++]=value;
     }
+    // Preserve the accepted detached publication's own source clock and
+    // scope across JNI, rather than deriving them from display receipts.
+    const auto& publication=scheduled.publication;
+    const auto& scope=publication.views.ticket;
+    assert(used+12u<=result.size());
+    const jint offerHeader[]={jint(publication.views.wireTick),
+        jint(publication.views.originalFrame),jint(publication.nativeScene),
+        jint(publication.rosterRevision),jint(publication.capturedAtMs),
+        jint(scope.session),jint(scope.nonce),jint(scope.mission),jint(scope.stage),
+        jint(scope.scene_epoch),scope.participants,jint(scheduled.acceptedPublicationTick)};
+    for(auto value:offerHeader)result[used++]=value;
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
