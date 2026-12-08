@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcAssemblyJvmJni": {
+    "date": "2026-12-08",
+    "base": "1409a111f94453758a179ba346b128e6c46ffb01",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48136247970,
+      "storyJob": 147725407333,
+      "udp": 48136247950,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_INDIVIDUAL_MOTION_JVM_JNI_PASS baseline=6 selfOnly=6 remoteOnly=14 quiet=6 bodyRows=78 objectiveRows=864 npcRows=96 stable=32",
+      "disposition": "Exact marker verified; prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only real RoomTls.Client.NpcAssembly for valid 25-member NPC20 split 24+1, independent per guest. During pending tail, existing complete NPC19 stays current and human tick25+count changes only P1. Tail at +20ms preserves first receipt; derive 330ms remaining and deliver exact completed layout to same JNI inbox and coordinator. Verify native absolute expiry at first receipt+350/351 without poll at boundary, 25 writes once, seven omitted local slots unchanged, stable objectives, part/object state and body assignment. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_ASSEMBLY_JVM_JNI_PASS pending=6 complete=6 quiet=6 bodyRows=42 objectiveRows=486 npcRows=318 writes=150 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Offline Java reader assembly and synthetic detached local callbacks; no actual TLS connection, engine, gameplay or two-phone evidence.",
+    "next": "Verify CI and exact marker without manual rerun or known conflicting roster case; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartIndividualMotionJvmJni": {
     "date": "2026-12-08",
     "base": "7de02f813304e7c43d735a49cb6597d69cd0243c",

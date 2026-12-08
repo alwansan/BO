@@ -1,3 +1,13 @@
+## Chat Work — تجميع NPC الفعلي ثم الاستهلاك الكامل في JNI، 2026-12-08
+
+على `1409a111f94453758a179ba346b128e6c46ffb01`: Story48136247970/job147725407333 وUDP48136247950 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_INDIVIDUAL_MOTION_JVM_JNI_PASS baseline=6 selfOnly=6 remoteOnly=14 quiet=6 bodyRows=78 objectiveRows=864 npcRows=96 stable=32. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة تكامل مستقلة: RoomTls.Client.NpcAssembly الفعلي دون socket، لكل ضيف؛ 25 صفاً صالحاً في tick20 (24+1). الجزء الأول معلق، وتستمر لقطة NPC19 المكتملة وحركة P1 عبر Java/JNI. الجزء الثاني بعد20ms يحتفظ بوقت الأول؛ ميزانية330ms إلى الصندوق، فحص عمر +350/351 للقراءة فقط. تطبيق25 صفاً مرة واحدة ثم poll هادئ، ثبات سبعة صفوف غير أعضاء وهويات الأجسام والأهداف seq4 والعناصر والأجزاء. لا تعديل إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_NPC_ASSEMBLY_JVM_JNI_PASS pending=6 complete=6 quiet=6 bodyRows=42 objectiveRows=486 npcRows=318 writes=150 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال تغير كل لاعب عبر المناظير، 2026-12-08
 
 على `7de02f813304e7c43d735a49cb6597d69cd0243c`: Story48134211614/job147718191912 وUDP48134211582 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SAME_RECEIPT_JVM_JNI_PASS primed=6 sameReceipt=6 held=6 midpoint=6 endpoint=6 sampled=70 absolute=70 objectiveRows=810 npcRows=90 stable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
