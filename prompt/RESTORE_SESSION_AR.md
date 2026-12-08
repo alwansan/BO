@@ -1,3 +1,13 @@
+## Chat Work — وصول مصدر صالح أحدث عند تأكيد حدث عالم، 2026-12-08
+
+على `d6fa1da908ac5e78e9fe42b3346b804c05ede5b1`: Story48110192293/job147632784609 وUDP48110192313 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECT_GAP_JVM_JNI_PASS transfers=30 prefix=24 waiting=18 suffix=6 npcReadbacks=12 quiet=6 stable=36. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة تكامل مستقلة: نفس المنسق وFIFO بعد seq22؛ ثلاثة أحداث صحيحة seq23–25. عند قراءة التأكيد لأول وآخر حدث يصل مصدر NPC Java صالح مستقل tick11/12 عبر الصندوق المقيد نفسه ويؤهّل barrier، بلا استدعاء متداخل للمنسق أو FIFO. الانتظار مع بقاء حدثين، ثم تطبيق tick11 قبل الذيل والانتظار حتى بعد تفريغ القائمة؛ ثم تطبيق tick12 وpoll هادئ. ثبات السجلات المتقاعدة والأحداث السابقة والأجزاء والأهداف ومصدر البشر. المحاكاة فقط، لا تغيير إنتاج/حراس/workflow/مختبر أو محرك أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_OBJECT_SOURCE_ADVANCE_JVM_JNI_PASS transfers=18 prefix=6 suffix=12 advances=12 npcReadbacks=24 quiet=6 stable=24. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — حفظ ذيل FIFO عند انتهاء صلاحية المصدر واستئنافه، 2026-12-08
 
 على `419dcc85d8c2c9ac93da320767bc834f7e341f1c`: Story48108181335/job147625573473 وUDP48108181363 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_REBIND_JVM_JNI_PASS newActor=6 newGeneration=6 quiet=18 batches=12 readbacks=24 retired=48 stable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
