@@ -3,6 +3,7 @@
 // evidence below belongs to the synthetic test world, never BLACK memory.
 #pragma once
 #include "committed_host_pad_batch.hpp"
+#include "host_readback_perspectives.hpp"
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
 
@@ -15,7 +16,7 @@ class SparseHostPadSchedulerFixture final {
         uint8_t active=1;
         unsigned visits=0,frames=0;
         std::array<uint8_t,3> order{};
-        std::array<int32_t,5> x{},y{},updates{},connected{};
+        std::array<int32_t,5> x{},y{},z{},yaw{},updates{},connected{};
         const PadBatch* batch=nullptr;
     } world_;
     struct IO {
@@ -87,6 +88,7 @@ public:
     struct Result {
         PadBatch batch{};
         std::array<int32_t,5> x{},y{},updates{},connected{};
+        HostReadbackPerspectives views{};
     };
     void Initialize(const MissionTicket& ticket,uint8_t count){
         using namespace blackcoop;
@@ -98,6 +100,10 @@ public:
             0x300000,0x300030,0x400000,0x480000,0x490000,ticket.participants};
         assert(lanes_.Bind(scene));
         world_.x[1]=77;world_.y[1]=-88;
+        // Independent fixture pose coordinates and heading, not pad intent.
+        for(uint8_t id=1;id<=count;++id){
+            world_.z[id]=100*id;world_.yaw[id]=900*id;
+        }
         for(uint8_t id=2;id<=count;++id){
             const uint32_t start=0x100000u+uint32_t(id)*0x40000u;
             auto& engine=engines_[id-2];engine.world=&world_;
@@ -138,14 +144,31 @@ public:
         assert(batch&&batch->originalFrame==frame&&batch->ticket==ticket&&
             batch->reservedPeerMask==uint8_t(ticket.participants&~1u));
         ++world_.frames;world_.visits=0;world_.batch=&*batch;
-        assert(scheduler_.TickHumans(io_,frame)==OriginalHumanUpdateStatus::Updated);
+        const auto updated=scheduler_.TickHumans(io_,frame);
+        assert(updated==OriginalHumanUpdateStatus::Updated);
         world_.batch=nullptr;
         assert(world_.active==1&&world_.visits==unsigned(count_-1)&&
             world_.x[1]==77&&world_.y[1]==-88&&!world_.updates[1]&&!world_.connected[1]&&
             !scheduler_.Quarantined());
         for(uint8_t id=2;id<=count_;++id)
             assert(world_.order[id-2]==id&&world_.updates[id]==int32_t(world_.frames));
-        return {*batch,world_.x,world_.y,world_.updates,world_.connected};
+        // Read stored synthetic world rows AFTER all serial visits.
+        // Missing fresh control does not remove a participant. These are
+        // not original actor, combat or source-attestation values.
+        const uint64_t scene=901+uint64_t(count_);
+        const std::array<uint64_t,5> generations{0,11,22,33,44};
+        std::array<HostWorldReadbackRow,4> rows{};
+        for(uint8_t id=1;id<=count_;++id){
+            rows[count_-id]={scene,generations[id],frame,
+                {id,world_.x[id],world_.y[id],world_.z[id],world_.yaw[id],0}};
+        }
+        const auto readback=CaptureCommittedHostWorldReadback(mission,ticket,lanes_,
+            scene,frame,43,updated,world_.active==1&&!world_.batch,
+            generations,std::span<const HostWorldReadbackRow>(rows.data(),count_));
+        assert(readback);
+        const auto views=BuildHostReadbackPerspectives(*readback,world_.frames);
+        assert(views&&views->originalFrame==frame&&views->wireTick==world_.frames);
+        return {*batch,world_.x,world_.y,world_.updates,world_.connected,*views};
     }
 };
 } // namespace bo_story

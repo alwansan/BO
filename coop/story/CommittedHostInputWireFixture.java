@@ -7,6 +7,8 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class CommittedHostInputWireFixture {
     private CommittedHostInputWireFixture(){}
@@ -27,6 +29,8 @@ public final class CommittedHostInputWireFixture {
     // A separate ordinary sparse receive stream: no sockets, no malformed
     // inputs, no transport authentication inferred from the fixture.
     private static native int[] pollSparseInputs(int count,int poll,int[] envelope,long queryStarted);
+    private static native int[] consumeSparseGuestWorld(int count,int self,int tick,
+        int[] envelope,long queryStarted);
     private static int expectedPadAxis(int value){
         // Sparse fixture uses zero or magnitude 200, 300, 400 only.
         // Independent expected signed quantization-bin representative.
@@ -36,6 +40,7 @@ public final class CommittedHostInputWireFixture {
     }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
+        int worldFrames=0,guestViews=0,remoteRows=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -46,6 +51,9 @@ public final class CommittedHostInputWireFixture {
             final int[] incoming={2,0,rest,0,2,2,0,rest,0,0,2};
             final int[] fresh={2,2,remote,rest,remote,remote,2,remote,rest,0,2};
             final int[] cleared={0,0,0,2,0,0,rest,0,2,rest,0};
+            final List<RoomWire.Player> players=new ArrayList<>();
+            for(int id=1;id<=count;id++)
+                players.add(new RoomWire.Player(id==1?1:id*3+1,"Sparse"+id));
             final int[] sequence=new int[5];
             final int[][] expected=new int[5][9];
             final int[] totalX=new int[5],totalY=new int[5],connectedFrames=new int[5];
@@ -81,7 +89,7 @@ public final class CommittedHostInputWireFixture {
                 check(at==envelope.length,"Complete sparse envelope");
                 final int[] view=pollSparseInputs(count,p,envelope,
                     400000L+1000L*count+offsets[p]);
-                check(view!=null&&view.length==9+24*(count-1)&&view[0]==1&&
+                check(view!=null&&view.length==9+24*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
                     view[1]==(p==0?1:0)&&view[2]==selected&&view[3]==cleared[p]&&
                     view[4]==fresh[p]&&view[5]==ticket.sceneEpoch&&view[6]==mask,
                     "Sparse native control changes at room "+count+" poll "+p);
@@ -106,12 +114,70 @@ public final class CommittedHostInputWireFixture {
                     for(int value:pad)
                         check(view[readAt++]==value,"Sparse scheduler port and fixture accumulator");
                 }
-                check(readAt==view.length,"Complete scheduler readback");
+                // Read native post-update source rows, not a second Java
+                // simulation. Verify all members even without fresh input.
+                final int projectionLength=4+6*count,projectionStart=readAt;
+                final List<RoomWorldSnapshotWire.Avatar> avatars=new ArrayList<>();
+                for(int id=1;id<=count;id++){
+                    final int start=projectionStart+4+6*(id-1);
+                    avatars.add(new RoomWorldSnapshotWire.Avatar(view[start],view[start+1],
+                        view[start+2],view[start+3],view[start+4],view[start+5]));
+                }
+                final int tick=p+1;
+                final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(
+                    RoomWire.decode(RoomWorldSnapshotWire.encode(
+                        RoomWorldSnapshotWire.create(ticket,tick,avatars))));
+                check(snapshot.matches(ticket)&&snapshot.tick==tick&&snapshot.avatars.size()==count,
+                    "Sparse post-update Java wire round trip");
+                for(int self=2;self<=count;self++){
+                    final RoomWire.State state=RoomWire.parseState(RoomWire.decode(
+                        RoomWire.state(RoomWire.ROSTER,session,new byte[16],players.get(self-1).id,
+                            ticket.rosterRevision,"Sparse",players)));
+                    final int[] packed=RoomGuestHostWorldSource.pack(ticket,snapshot,state);
+                    check(packed.length==projectionLength&&packed[0]==ticket.sceneEpoch&&
+                        packed[1]==tick&&packed[2]==self&&packed[3]==count,
+                        "Compact guest perspective");
+                    for(int word:packed)
+                        check(view[readAt++]==word,"Exact native and Java sparse world projection");
+                    for(int id=1;id<=count;id++){
+                        final int start=4+6*(id-1);
+                        final int[] pose={id,id==1?77:totalX[id],id==1?-88:totalY[id],
+                            100*id,900*id,0};
+                        for(int k=0;k<pose.length;k++)
+                            check(packed[start+k]==pose[k],"Independent current fixture world row");
+                    }
+                    final int[] guestEnvelope=new int[packed.length+9];
+                    final int[] scope={5000+10*count+self,(int)ticket.rosterRevision,
+                        0,(int)ticket.token,ticket.mission,ticket.stage,self,mask};
+                    System.arraycopy(scope,0,guestEnvelope,0,8);
+                    System.arraycopy(packed,0,guestEnvelope,8,packed.length);
+                    guestEnvelope[guestEnvelope.length-1]=60+10*self;
+                    final long guestAt=900000L+10000L*count+1000L*self+offsets[p];
+                    final int[] received=consumeSparseGuestWorld(count,self,tick,guestEnvelope,guestAt);
+                    check(received!=null&&received.length==4+6*(count-1)&&
+                        received[0]==ticket.sceneEpoch&&received[1]==tick&&received[2]==self&&
+                        received[3]==count-1,"Guest scoped value inbox");
+                    int atRow=4;
+                    for(int id=1;id<=count;id++){
+                        if(id==self)continue;
+                        final int start=4+6*(id-1);
+                        for(int k=0;k<6;k++)
+                            check(received[atRow++]==packed[start+k],"Guest excludes only self");
+                        ++remoteRows;
+                    }
+                    ++guestViews;
+                }
+                check(readAt==view.length,"Complete scheduler and world readback");
+                ++worldFrames;
                 ++polls;if(n==0)++idle;
             }
         }
         check(polls==33&&idle==17&&rows==18,"Complete sparse poll coverage");
         check(visits==66&&connected==42,"Complete sparse scheduler coverage");
+        check(worldFrames==33&&guestViews==66&&remoteRows==154,"Complete sparse guest world coverage");
+        System.out.println("ORIGINAL_COMMITTED_SPARSE_WORLD_JVM_JNI_PASS frames="+worldFrames+
+            " perspectives="+guestViews+" remoteRows="+remoteRows+
+            " post-update synthetic pose rows, actual Java world codec and guest JNI inbox; fixture only");
         System.out.println("ORIGINAL_COMMITTED_SPARSE_PAD_SCHEDULER_JNI_PASS frames="+polls+
             " visits="+visits+" connected="+connected+
             " same accepted JNI inbox and current lane proofs, serial synthetic updates and independent port accumulators; fixture only");

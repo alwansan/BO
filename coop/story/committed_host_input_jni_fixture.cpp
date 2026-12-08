@@ -39,6 +39,8 @@ struct SparseStream {
     int nextPoll=0;
 };
 std::array<SparseStream,5> sparse{};
+// Each guest has an independent fixture receive lifetime and clock.
+std::array<OriginalGuestHostWorldInbox,25> sparseGuestWorlds{};
 }
 
 extern "C" JNIEXPORT jintArray JNICALL
@@ -87,7 +89,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         uint32_t(6+poll),checkedAt);
     assert(scheduled.batch.freshPeerMask==view.current.freshMask);
     ++stream.nextPoll;
-    std::array<jint,81> result{};
+    std::array<jint,165> result{};
     result[0]=view.available?1:0;result[1]=view.replaceAll?1:0;
     result[2]=view.changedMask;result[3]=view.clearedMask;
     result[4]=view.current.freshMask;result[5]=jint(view.current.epoch);
@@ -110,6 +112,59 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         assert(!pad.buttons);
         for(std::size_t i=1;i<7;++i)assert(!pad.analog[i]);
         for(jint value:fields)result[used++]=value;
+    }
+    for(uint8_t self=2;self<=uint8_t(count);++self){
+        const auto& projection=scheduled.views.guests[self-2];
+        assert(projection.count==std::size_t(4+6*count)&&
+            projection.words[2]==self&&used+projection.count<=result.size());
+        for(std::size_t i=0;i<projection.count;++i)result[used++]=projection.words[i];
+    }
+    auto out=env->NewIntArray(static_cast<jsize>(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
+    JNIEnv* env,jclass,jint count,jint self,jint tick,jintArray envelope,jlong queryStarted){
+    if(!env||!envelope||count<2||count>4||self<2||self>count||
+       tick<1||tick>11||queryStarted<=0)return nullptr;
+    const jsize n=env->GetArrayLength(envelope);
+    if(env->ExceptionCheck()||n!=13+6*count)return nullptr;
+    std::array<jint,37> received{};
+    env->GetIntArrayRegion(envelope,0,n,received.data());
+    if(env->ExceptionCheck())return nullptr;
+    std::array<int32_t,37> words{};
+    for(jsize i=0;i<n;++i)words[std::size_t(i)]=int32_t(received[std::size_t(i)]);
+    const auto mask=uint8_t((1u<<count)-1u);
+    const auto epoch=uint32_t(2310+count);
+    const OriginalGuestLaunchMatchKey expected{uint32_t(5000+10*count+self),
+        epoch,43,0,uint32_t(2300+count),0,1,uint8_t(self),mask};
+    OriginalGuestLaunchMatchKey decoded{};
+    if(!DecodeOriginalGuestCanonicalScope(words.data(),std::size_t(n),decoded)||
+       !SameOriginalGuestCanonicalScope(expected,decoded)||words[9]!=tick||
+       words[11]!=count||words[std::size_t(n)-1]!=60+10*self)return nullptr;
+    auto& inbox=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    if(inbox.Tick()+1u!=uint32_t(tick))return nullptr;
+    const uint64_t at=uint64_t(queryStarted),checkedAt=at+3;
+    const auto budget=uint32_t(words[std::size_t(n)-1]);
+    if(!inbox.IngestScoped(expected,words.data()+kOriginalCanonicalScopeWords,
+        std::size_t(n)-kOriginalCanonicalScopeWords-1u,at,budget,
+        [checkedAt]()noexcept{return checkedAt;}))return nullptr;
+    assert(inbox.MatchesSourceScope(expected)&&inbox.PlayerMask(checkedAt)==mask&&
+        inbox.Tick()==uint32_t(tick)&&inbox.Fresh(at+budget)&&!inbox.Fresh(at+budget+1));
+    std::array<jint,22> result{};
+    result[0]=jint(epoch);result[1]=tick;result[2]=self;result[3]=count-1;
+    std::size_t used=4;
+    for(uint8_t id=1;id<=4;++id){
+        OriginalHostAvatar row{};
+        const bool visible=inbox.ReadRemote(id,checkedAt,row);
+        assert(visible==(id<=uint8_t(count)&&id!=uint8_t(self)));
+        if(visible){
+            const jint fields[]={row.id,row.x,row.y,row.z,row.yaw,row.flags};
+            for(jint value:fields)result[used++]=value;
+        }
     }
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;

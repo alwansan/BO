@@ -1,3 +1,15 @@
+## Chat Work — استمرار مواقع الفريق عند تفرق المدخلات، 2026-12-08
+
+على `1ba27313464e9453cf8e75a66ffd917e3e4142f6` CI 2/2: UDP47991649737 وstory47991649579/job147225065240. ثبت ORIGINAL_COMMITTED_SPARSE_PAD_SCHEDULER_JNI_PASS frames=33 visits=66 connected=42 مع العلامات السابقة. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: قراءة صفوف عالم fixture المخزنة بعد نجاح نفس المجدول المتفرق عبر CaptureCommittedHostWorldReadback وBuildHostReadbackPerspectives غير المعدلين. غياب التحكم لا يزيل العضو من اللقطة؛ heading وz مستقلان اصطناعياً وflags=0. Java يستعمل RoomWorldSnapshotWire وRoomGuestHostWorldSource الحقيقيين؛ تمر كل مصفوفة عبر JNI إلى صندوق OriginalGuestHostWorldInbox مستقل لكل ضيف ونطاق ووقت استقبال وميزانية اصطناعية مستقلة. المقارنة لكل كلمة وغياب الذات فقط، دون renderer أو ادعاء actor حقيقي. لا تعديل workflow أو المنتج أو الحراس أو TLS أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SPARSE_WORLD_JVM_JNI_PASS frames=33 perspectives=66 remoteRows=154. لم يُشغّل محلياً؛ CI ينتظر. ما زالت ملكية الشخصيات الأصلية وتشغيل المحرك والنقل الحي والقتال غير مثبتة.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — دمج استقبال المدخلات المتفرق مع مجدول المنافذ، 2026-12-08
 
 على `727b9ad238bbdb5fc199d85f6a5b554f9cc4b224` CI 2/2: story47990188694/job147220302206 وUDP47990188719. ثبت ORIGINAL_COMMITTED_SPARSE_INPUT_JVM_JNI_PASS polls=33 idle=17 rows=18، مع استمرار علامات الإدخال السابقة؛ آخر خمسة تشغيلات ناجحة، لا إعادة يدوية.

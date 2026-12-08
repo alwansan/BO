@@ -1,4 +1,28 @@
 {
+  "workChatSparseWorldJvmJni": {
+    "date": "2026-12-08",
+    "base": "1ba27313464e9453cf8e75a66ffd917e3e4142f6",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47991649579,
+      "storyJob": 147225065240,
+      "udp": 47991649737,
+      "marker": "ORIGINAL_COMMITTED_SPARSE_PAD_SCHEDULER_JNI_PASS frames=33 visits=66 connected=42",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Independent sparse input post-update detached world readback: after same accepted JNI inbox and staged scheduler update, read synthetic stored pose rows via unchanged CaptureCommittedHostWorldReadback and BuildHostReadbackPerspectives. Full roster remains present when input absent. Actual Java RoomWorldSnapshotWire and RoomGuestHostWorldSource encode, parse and pack every perspective, then JVM JNI returns each scoped OriginalGuestHostWorldInbox remote row. Independent synthetic local scopes and receipt budgets; self omitted only. No source-original flag, real actor, render or engine claim. Only fixture sources and restore records changed.",
+    "test": "ORIGINAL_COMMITTED_SPARSE_WORLD_JVM_JNI_PASS frames=33 perspectives=66 remoteRows=154 expected. Existing sparse scheduler and input assertions preserved. Not run locally; CI pending.",
+    "blocker": "Actual original character lifetimes/updates, renderer, live transport, combat and shared story engine not demonstrated.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatSparsePadSchedulerJni": {
     "date": "2026-12-08",
     "base": "727b9ad238bbdb5fc199d85f6a5b554f9cc4b224",
