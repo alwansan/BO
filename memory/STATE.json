@@ -1,4 +1,22 @@
 {
+  "workChatSparseGuestPadSourceJvmJni": {
+    "date": "2026-12-08",
+    "base": "ef6fcb2a60549aea343c8debf8223871ef2b46bf",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48046454970,
+      "storyJob": 147408764332,
+      "udp": 48046454890,
+      "marker": "ORIGINAL_COMMITTED_DISPLAY_RESOURCE_RETIREMENT_JVM_JNI_PASS sameSource=6 retiredRows=14 hiddenPolls=36 newEndpoints=6 newIdleRows=14 newHistory=6",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Connect sparse ordinary input arrivals to each guest's existing native OriginalLocalPadTap, GuestCommittedPadReader and quantizer. Same SparseGuestView mission instance commits before synthetic capture and drives subsequent canonical readback. Each guest has independent local clock, serial and report age. Java uses independent raw axes/buttons and verifies all cached/empty quiet polls; only scheduled fresh captures reach actual RoomHumanInputWire, scoped native host inbox, scheduler and accepted host pose readback. Explicit neutral is not silence. No engine input poll, actor dispatch, live TLS, production, guards, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_SPARSE_GUEST_PAD_SOURCE_JVM_JNI_PASS captures=18 quiet=48 cached=42 empty=6 neutral=6 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open; original engine actor ownership and two-phone shared gameplay unproven.",
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatDisplayResourceRetirementJvmJni": {
     "date": "2026-12-08",
     "base": "0bdf9ee925e93c6b657c35002737764f30d95b6e",

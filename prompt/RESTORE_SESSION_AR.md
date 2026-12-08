@@ -1,3 +1,15 @@
+## Chat Work — مصدر التحكم المحلي المتقطع للضيف عبر JVM/JNI، 2026-12-08
+
+على `ef6fcb2a60549aea343c8debf8223871ef2b46bf` CI 2/2: Story48046454970/job147408764332 وUDP48046454890. ثبت ORIGINAL_COMMITTED_DISPLAY_RESOURCE_RETIREMENT_JVM_JNI_PASS sameSource=6 retiredRows=14 hiddenPolls=36 newEndpoints=6 newIdleRows=14 newHistory=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: سيناريو وصول المدخلات المتقطع يستعمل OriginalLocalPadTap وGuestCommittedPadReader والكمّية الفعلية من raw fixture مستقل لكل ضيف، ونفس mission instance الذي يستقبل لاحقاً readback. Java تقارن serial وعمر التقرير والقيم في كل poll؛ الصمت لا يرسل إطاراً جديداً رغم إمكان قراءة تقرير محفوظ، والتحرير المحايد الصريح يمر عبر RoomHumanInputWire ثم native host inbox/scheduler/readback الحاليين. لا input::Poll فعلي أو actor dispatch أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_SPARSE_GUEST_PAD_SOURCE_JVM_JNI_PASS captures=18 quiet=48 cached=42 empty=6 neutral=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — تقاعد عرض الحركة والاستيفاء على نفس المصدر، 2026-12-08
 
 على `0bdf9ee925e93c6b657c35002737764f30d95b6e` CI 2/2: Story48044924249/job147403504864 وUDP48044924229. ثبت ORIGINAL_COMMITTED_APPEARANCE_RETIREMENT_JVM_JNI_PASS hidden=6 restoredStillHidden=6 continuingProgress=30 recovered=6 recoveredRows=14 recoveredProgress=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

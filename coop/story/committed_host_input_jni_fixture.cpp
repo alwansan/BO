@@ -240,6 +240,10 @@ struct SparseAppearanceLane {
 // Each guest has an independent fixture receive lifetime and clock.
 struct SparseGuestView {
     bo_story::GuestMissionBarrier mission;
+    bo_story::GuestCommittedPadReader padReader;
+    OriginalLocalPadTap padTap;
+    uint32_t padPoll=0;
+    uint64_t padReadAt=0;
     bo_story::GuestCommittedPresentation presentation;
     OriginalObjectiveStorySnapshot objective{};
     uint64_t objectiveSerial=0;
@@ -696,6 +700,65 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostObjecti
     return out;
 }
 
+// Same guest mission instance is used by the outgoing local capture and
+// the later canonical readback. The clocks are independent fixture inputs.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseGuestPad(
+    JNIEnv* env,jclass,jint count,jint self,jint poll,jintArray raw,jlong readAt){
+    if(!env||count<2||count>4||self<2||self>count||poll<0||poll>10||readAt<=4)
+        return nullptr;
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    const uint64_t at=uint64_t(readAt);
+    if(stream.padPoll!=uint32_t(poll)||at<=stream.padReadAt)return nullptr;
+    const auto mask=uint8_t((1u<<count)-1u);
+    const bo_story::MissionTicket ticket{uint64_t(301+count),uint64_t(2300+count),
+        0,1,uint32_t(2310+count),mask};
+    const OriginalGuestLaunchMatchKey key{uint32_t(5000+10*count+self),
+        ticket.scene_epoch,43,0,uint32_t(ticket.nonce),0,1,uint8_t(self),mask};
+    const uint32_t world=uint32_t(6000+10*count+self);
+    if(!poll){
+        assert(stream.mission.AcceptPrepare(ticket,uint8_t(self),true));
+        assert(stream.mission.MarkActuallyLoaded(0,1,ticket.scene_epoch));
+        assert(stream.mission.AcceptCommit(ticket,true));
+        assert(!stream.padReader.Read(stream.mission,ticket,stream.padTap,true,key,world,at-3));
+    }
+    if(!stream.mission.MatchesCommitted(ticket,uint8_t(self)))return nullptr;
+    const auto serial=stream.padTap.CaptureSerial();
+    if(raw){
+        if(env->GetArrayLength(raw)!=6||env->ExceptionCheck())return nullptr;
+        std::array<jint,6> words{};
+        env->GetIntArrayRegion(raw,0,6,words.data());
+        if(env->ExceptionCheck())return nullptr;
+        for(std::size_t i=0;i<4;++i)
+            if(words[i]<-32768||words[i]>32767)return nullptr;
+        for(std::size_t i=4;i<6;++i)
+            if(words[i]<0||words[i]>255)return nullptr;
+        OriginalLocalPadFrame sample{};
+        sample.connected=true;sample.fromTouch=(self&1)!=0;
+        sample.lx=int16_t(words[0]);sample.ly=int16_t(words[1]);
+        sample.rx=int16_t(words[2]);sample.ry=int16_t(words[3]);
+        sample.a=uint8_t(words[4]);sample.rightTrigger=uint8_t(words[5]);
+        stream.padTap.Capture(sample,at-1u);
+    }
+    const auto report=stream.padReader.Read(stream.mission,ticket,stream.padTap,true,key,world,at);
+    const auto after=stream.padTap.CaptureSerial();
+    assert(after==serial+(raw?1u:0u));
+    if(raw&&(!report||report->ageMs!=1))return nullptr;
+    // A quiet fixture turn may read a still-fresh cached report but never
+    // offers a new wire event. Its capture serial and age are not renewed.
+    const auto command=report?QuantizeOriginalGuestPad(report->connected,report->lx,
+        report->ly,report->a,report->rightTrigger):OriginalGuestPadCommand{};
+    const std::array<jint,10> result{raw?1:0,jint(after),
+        report?jint(report->ageMs):-1,command.moveX,command.moveY,
+        report?report->rx:0,report?report->ry:0,command.fire?1:0,command.jump?1:0,
+        report&&report->fromTouch?1:0};
+    ++stream.padPoll;stream.padReadAt=at;
+    auto out=env->NewIntArray(jsize(result.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(result.size()),result.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
+
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     JNIEnv* env,jclass,jint count,jint self,jint tick,jintArray envelope,
@@ -726,12 +789,11 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     const bo_story::MissionTicket ticket{uint64_t(301+count),uint64_t(2300+count),
         0,1,epoch,mask};
     const uint64_t scene=6000u+10u*uint64_t(count)+uint64_t(self);
+    assert(stream.padPoll==uint32_t(tick)&&
+        stream.mission.MatchesCommitted(ticket,uint8_t(self)));
     if(tick==1){
-        // Independently modeled mission and local appearance lifetime,
-        // not inferred from a packet or from remote controller activity.
-        assert(stream.mission.AcceptPrepare(ticket,uint8_t(self),true));
-        assert(stream.mission.MarkActuallyLoaded(0,1,epoch));
-        assert(stream.mission.AcceptCommit(ticket,true));
+        // Mission already independently committed by the local pad lane.
+        // Appearance lifetime is not inferred from the outgoing input.
         stream.pool[7]={111u+uint32_t(self),222,333,444,555};
         for(uint8_t i=0;i<3;++i)
             stream.pool[31-i]={0,0,uint32_t(10+i),uint32_t(20+i),uint32_t(30+i)};

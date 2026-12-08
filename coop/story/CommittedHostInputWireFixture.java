@@ -31,6 +31,7 @@ public final class CommittedHostInputWireFixture {
     // A separate ordinary sparse receive stream: no sockets, no malformed
     // inputs, no transport authentication inferred from the fixture.
     private static native int[] pollSparseInputs(int count,int poll,int[] envelope,long queryStarted);
+    private static native int[] captureSparseGuestPad(int count,int self,int poll,int[] raw,long readAt);
     private static native int[] consumeSparseGuestWorld(int count,int self,int tick,
         int[] envelope,int[] npcFrame,byte[] objectiveFrame,long objectiveSerial,
         byte[] independentObjectiveFrame,long independentSerial,long queryStarted);
@@ -525,6 +526,7 @@ public final class CommittedHostInputWireFixture {
         int independentPoseFrames=0,fullyIdlePoseFrames=0,independentHostRows=0,independentGuestRows=0;
         int queuedPublications=0,regularTakes=0,gapTakes=0,blockedTakes=0,replacedFrames=0;
         int nativeOffers=0,nativeOfferRows=0;
+        int sourceCaptures=0,sourceQuiet=0,sourceCached=0,sourceNeutral=0,sourceEmpty=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -539,6 +541,8 @@ public final class CommittedHostInputWireFixture {
             for(int id=1;id<=count;id++)
                 players.add(new RoomWire.Player(id==1?1:id*3+1,"Sparse"+id));
             final int[] sequence=new int[5];
+            final long[] lastCapture=new long[5];
+            final int[][] lastCommand=new int[5][7];
             final int[][] expected=new int[5][9];
             final int[] totalX=new int[5],totalY=new int[5],connectedFrames=new int[5];
             final Object queueMonitor=new Object();
@@ -571,14 +575,36 @@ public final class CommittedHostInputWireFixture {
                 int at=13;
                 final long hostAt=600000L+1000L*count+offsets[p];
                 for(int peer=2;peer<=count;peer++){
-                    if((selected&(1<<(peer-1)))==0)continue;
+                    final boolean offered=(selected&(1<<(peer-1)))!=0;
                     final boolean moving=p!=4&&p!=7;
                     final int x=moving?100*peer:0,y=-x,yaw=moving?700*peer:0;
                     final int rx=moving?800*peer:0,ry=moving?-700*peer:0;
                     final boolean fire=p==0||p==2,jump=p==5||p==10;
-                    final int seq=++sequence[peer];
+                    // Independent physical pad fixture, not a host row.
+                    final int axis=moving?new int[]{0,0,6554,9831,13108}[peer]:0;
+                    final int[] raw=offered?new int[]{axis,-axis,rx,ry,jump?255:0,fire?255:0}:null;
+                    final long readAt=800000L+10000L*count+1000L*peer+offsets[p];
+                    final int[] capture=captureSparseGuestPad(count,peer,p,raw,readAt);
+                    if(offered){
+                        ++sequence[peer];lastCapture[peer]=readAt-1;
+                        lastCommand[peer]=new int[]{x,y,rx,ry,fire?1:0,jump?1:0,peer&1};
+                        ++sourceCaptures;
+                        if(!moving&&!fire&&!jump)++sourceNeutral;
+                    }else{
+                        ++sourceQuiet;
+                        if(lastCapture[peer]==0)++sourceEmpty;else ++sourceCached;
+                    }
+                    check(capture!=null&&capture.length==10&&capture[0]==(offered?1:0)&&
+                        capture[1]==sequence[peer]&&
+                        capture[2]==(lastCapture[peer]==0?-1:(int)(readAt-lastCapture[peer])),
+                        "Independent sparse native capture serial and age");
+                    for(int k=0;k<7;k++)
+                        check(capture[3+k]==lastCommand[peer][k],"Exact current port-zero report");
+                    if(!offered)continue;
+                    final int seq=sequence[peer];
                     final RoomHumanInputWire.Input value=RoomHumanInputWire.parse(
-                        RoomWire.decode(RoomHumanInputWire.encode(ticket,seq,x,y,yaw,rx,ry,fire,jump)));
+                        RoomWire.decode(RoomHumanInputWire.encode(ticket,seq,capture[3],capture[4],
+                            yaw,capture[5],capture[6],capture[7]!=0,capture[8]!=0)));
                     check(value.matches(ticket)&&value.sequence==seq,"Sparse scoped input");
                     final int remaining=RoomTls.remainingInputFreshMs(
                         hostAt-(p==0?230:0),hostAt);
@@ -1046,6 +1072,11 @@ public final class CommittedHostInputWireFixture {
             " newBodyRows="+successorMetrics[3]+" pendingViews="+successorMetrics[4]+
             " newObjectiveRows="+successorMetrics[5]+" restoredViews="+successorMetrics[6]+
             " same native guest instances, new committed descriptor scope and Java assembly; fixture only");
+        check(sourceCaptures==18&&sourceQuiet==48&&sourceCached==42&&sourceEmpty==6&&
+            sourceNeutral==6,"Complete sparse independent local input capture coverage");
+        System.out.println("ORIGINAL_COMMITTED_SPARSE_GUEST_PAD_SOURCE_JVM_JNI_PASS captures="+
+            sourceCaptures+" quiet="+sourceQuiet+" cached="+sourceCached+" empty="+sourceEmpty+
+            " neutral="+sourceNeutral+" native port-zero report through existing codec and sparse host scheduler; fixture only");
         check(polls==33&&idle==17&&rows==18,"Complete sparse poll coverage");
         check(nativeOffers==33&&nativeOfferRows==99&&regularTakes==66,
             "Complete accepted native offer to Java queue coverage");
