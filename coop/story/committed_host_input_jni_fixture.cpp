@@ -51,6 +51,7 @@ struct SparseStream {
     bo_story::SparseHostPadSchedulerFixture scheduler,successorScheduler;
     int nextPoll=0;
     uint32_t successorInputPoll=0;
+    std::array<unsigned,6> hostRetirement{};
     uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,propCaptures=0;
 };
 std::array<SparseStream,5> sparse{};
@@ -1149,7 +1150,11 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
         HostControlFrame prior{};
         assert(ReadHostControlFrame(hostStream.inbox,previous.scene_epoch,
             previous.participants,hostAt,prior)&&prior.freshMask==2);
+        const uint64_t appearanceAt=7000000u+1000u*uint64_t(count)+115u;
+        hostStream.hostRetirement[0]=hostStream.scheduler.CheckCurrentHostAppearance(host,appearanceAt);
         assert(host.PrepareNext(previous,next,true,true));
+        const auto appearance=hostStream.scheduler.RetireHostAppearance(host,appearanceAt);
+        for(std::size_t i=0;i<appearance.size();++i)hostStream.hostRetirement[i+1]=appearance[i];
         HostControlTransitionFrame retired{};
         assert(hostStream.controls.Poll(host,previous,hostStream.inbox,1,hostAt,retired)&&
             !retired.available&&retired.replaceAll);
@@ -1296,12 +1301,12 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSuccessorInputs(
     // Fresh, independently owned synthetic successor lanes. Never reuse
     // the old stage's fixture accumulators or publication history.
     if(tick==1)host.successorScheduler.Initialize(ticket,uint8_t(count),
-        1901u+uint64_t(count),2);
+        1901u+uint64_t(count),2,&host.scheduler);
     const auto scheduled=host.successorScheduler.Advance(host.mission,ticket,
         host.inbox,uint32_t(5+tick),now);
     assert(scheduled.batch.freshPeerMask==frame.freshMask&&
         scheduled.batch.lifecycleGeneration==current.lifecycleGeneration);
-    std::array<jint,7+9*3+3+15*3+3*(4+6*4)+4+12> result{};
+    std::array<jint,7+9*3+3+15*3+3*(4+6*4)+4+12+6+13+3*3> result{};
     const jint header[]={current.available?1:0,current.replaceAll?1:0,current.changedMask,
         current.clearedMask,frame.freshMask,jint(frame.epoch),frame.participants};
     std::size_t used=0;
@@ -1339,6 +1344,20 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSuccessorInputs(
         jint(scope.session),jint(scope.nonce),jint(scope.mission),jint(scope.stage),
         jint(scope.scene_epoch),scope.participants,jint(scheduled.acceptedPublicationTick)};
     for(jint field:offer)result[used++]=field;
+    if(tick==1)for(unsigned field:host.hostRetirement)result[used++]=jint(field);
+    const auto& display=scheduled.hostDisplay;
+    const auto& appearance=display.current;
+    const auto& sample=scheduled.hostSample;
+    const jint appearanceHeader[]={appearance.visibleMask,display.addedMask,display.retiredMask,
+        display.replaceAll?1:0,jint(appearance.sourceTick),jint(appearance.receiptMs),
+        jint(appearance.localLifetime),jint(sample.fromTick),jint(sample.toTick),
+        jint(sample.fromReceiptMs),jint(sample.toReceiptMs),jint(sample.sampleMs),sample.count};
+    for(jint field:appearanceHeader)result[used++]=field;
+    for(uint8_t id=2;id<=uint8_t(count);++id){
+        const auto& row=appearance.bodies[id];
+        result[used++]=row.id;result[used++]=jint(row.humanGeneration);
+        result[used++]=jint(scheduled.hostClips[id]);
+    }
     assert(used<=result.size());
     ++host.successorInputPoll;
     auto out=env->NewIntArray(jsize(used));

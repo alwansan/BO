@@ -394,7 +394,7 @@ public final class CommittedHostInputWireFixture {
     private static void sparseSuccessor(int count,RoomStoryWire.Ticket previous,
         List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
         int[] metrics,int[] npcMetrics,int[] objectMetrics,int[] appearanceMetrics,
-        int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics)throws Exception{
+        int[] inputMetrics,int[] schedulerMetrics,int[] deliveryMetrics,int[] hostAppearanceMetrics)throws Exception{
         final int mask=(1<<count)-1;
         final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
             2400+count,43,0,2,2410+count,mask);
@@ -491,7 +491,7 @@ public final class CommittedHostInputWireFixture {
             final int[] controlHeader={1,tick==1?1:0,tick==2?mask&~1:tick==4?2:0,
                 0,tick==1?0:mask&~1,prepared.sceneEpoch,mask};
             final int projectionLength=4+6*count;
-            check(hostInput!=null&&hostInput.length==26+24*(count-1)+(count-1)*projectionLength,
+            check(hostInput!=null&&hostInput.length==39+27*(count-1)+(count-1)*projectionLength+(tick==1?6:0),
                 "Successor host input, scheduler and readback frame");
             int inputAt=0;
             for(int word:controlHeader)check(hostInput[inputAt++]==word,"Successor host control scope");
@@ -552,7 +552,24 @@ public final class CommittedHostInputWireFixture {
                 301+count,2400+count,prepared.mission,prepared.stage,prepared.sceneEpoch,mask,tick};
             final int offerAt=inputAt;
             for(int word:offer)check(hostInput[inputAt++]==word,"Independent successor offer scope and capture stamp");
-            check(inputAt==hostInput.length,"Complete successor scheduler and publication");
+            if(tick==1){
+                final int[] retired={mask&~1,mask&~1,0,0,count-1,11};
+                for(int word:retired)check(hostInput[inputAt++]==word,"Host old fresh appearance retires once at PREPARE");
+                ++hostAppearanceMetrics[0];hostAppearanceMetrics[1]+=count-1;
+            }
+            final int receipt=7100000+1000*count+10*tick;
+            final int from=tick==1?receipt:receipt-10;
+            final int[] appearance={mask&~1,tick==1?mask&~1:0,0,tick==1?1:0,tick,receipt,
+                5000+count,tick==1?1:tick-1,tick,from,receipt,tick==1?receipt:receipt-5,count-1};
+            for(int word:appearance)check(hostInput[inputAt++]==word,"Same host consumer, fresh stage appearance and history");
+            for(int id=2;id<=count;id++){
+                final int[] row={id,1000+101*id,tick<=2?1:2};
+                for(int word:row)check(hostInput[inputAt++]==word,"New generation and independent host motion");
+                ++hostAppearanceMetrics[3];
+                if(tick==1)++hostAppearanceMetrics[2];
+            }
+            if(tick==1)++hostAppearanceMetrics[4];else ++hostAppearanceMetrics[5];
+            check(inputAt==hostInput.length,"Complete successor scheduler, publication and host appearance");
             final long sourceNs=1000000L*hostInput[offerAt+4];
             final RoomTls.HostWorldPublication publication=new RoomTls.HostWorldPublication(scheduledWire,sourceNs);
             check(publication.freshAt(sourceNs+2000000L),"Successor original capture age");
@@ -654,7 +671,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
-        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7];
+        final int[] successorMetrics=new int[7],successorNpcMetrics=new int[6],objectMetrics=new int[20],appearanceMetrics=new int[12],successorInputMetrics=new int[6],successorSchedulerMetrics=new int[8],successorDeliveryMetrics=new int[7],successorHostAppearanceMetrics=new int[6];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -1156,8 +1173,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
-            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics);
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics,successorNpcMetrics,objectMetrics,appearanceMetrics,successorInputMetrics,successorSchedulerMetrics,successorDeliveryMetrics,successorHostAppearanceMetrics);
         }
+        check(java.util.Arrays.equals(successorHostAppearanceMetrics,new int[]{3,6,6,24,3,9}),
+            "Complete host appearance retirement and requalification");
+        System.out.println("ORIGINAL_COMMITTED_HOST_APPEARANCE_SUCCESSOR_JVM_JNI_PASS transitions="+
+            successorHostAppearanceMetrics[0]+" retiredRows="+successorHostAppearanceMetrics[1]+" idleRows="+
+            successorHostAppearanceMetrics[2]+" newRows="+successorHostAppearanceMetrics[3]+" endpoints="+
+            successorHostAppearanceMetrics[4]+" history="+successorHostAppearanceMetrics[5]+
+            " same detached host consumer; independent successor source and gate; fixture only");
         check(java.util.Arrays.equals(successorDeliveryMetrics,new int[]{12,24,12,12,56,28,6}),
             "Complete successor readback through current guest ingress and presentation");
         System.out.println("ORIGINAL_COMMITTED_SUCCESSOR_GUEST_READBACK_JVM_JNI_PASS publications="+

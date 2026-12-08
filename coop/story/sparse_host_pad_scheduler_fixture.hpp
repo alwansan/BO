@@ -96,8 +96,12 @@ class SparseHostPadSchedulerFixture final {
     blackcoop::OriginalAllOtherHumansSource hostSource_;
     bo_bridge::OriginalPuppetCanonicalPoseGate hostGate_;
     std::array<bo_bridge::OriginalBotSlotSource,bo_bridge::kOriginalBotPoolSlots> hostPool_{};
-    const std::array<uint64_t,5> hostGenerations_{0,101,202,303,404};
+    std::array<uint64_t,5> hostGenerations_{0,101,202,303,404};
     CommittedBodyMotionDisplay hostDisplay_;
+    // The detached UI consumer survives the synthetic scene transition.
+    // The pose gate, source, and resource bindings do not.
+    CommittedBodyMotionDisplay* displayConsumer_=&hostDisplay_;
+    bool appearanceRetired_=false;
     CommittedHostReadbackOffer publicationOffer_;
     // Detached fixture mailbox, NOT a live socket or Java queue ack.
     std::optional<HostReadbackPublication> pendingPublication_;
@@ -114,14 +118,58 @@ public:
         HostReadbackPublication publication{};
         uint32_t acceptedPublicationTick=0;
     };
+    unsigned CheckCurrentHostAppearance(const HostMissionBarrier& mission,uint64_t at){
+        assert(count_&&lifecycle_==1&&world_.frames==11&&!appearanceRetired_);
+        const auto selected=ReadCommittedHostPuppetValues(mission,ticket_,43,hostSource_,
+            hostGate_,hostPool_,hostGenerations_,true,mission.MatchesCommitted(ticket_),true,at);
+        assert(selected&&selected->count==count_-1&&selected->sourceTick==11&&
+            selected->receiptMs==7000000u+1000u*count_+110u);
+        return unsigned(selected->rosterMask&~1u);
+    }
+    std::array<unsigned,5> RetireHostAppearance(const HostMissionBarrier& mission,uint64_t at){
+        assert(count_&&lifecycle_==1&&world_.frames==11&&!appearanceRetired_&&
+            !mission.MatchesCommitted(ticket_));
+        // Old detached source values remain independently fresh. PREPARE,
+        // not expiry or a fabricated teardown, revokes the display read.
+        unsigned fresh=0;
+        for(uint8_t id=2;id<=count_;++id){
+            blackcoop::OriginalOtherHumanBody row{};
+            assert(hostSource_.Read(id,at,row)&&row.epoch==ticket_.scene_epoch&&row.tick==11);
+            ++fresh;
+        }
+        const auto selected=ReadCommittedHostPuppetValues(mission,ticket_,43,hostSource_,
+            hostGate_,hostPool_,hostGenerations_,true,mission.MatchesCommitted(ticket_),true,at);
+        assert(!selected);
+        CommittedBodyMotionDisplayState hidden{},again{};
+        assert(displayConsumer_->Poll(ticket_,1,4000u+count_,43,selected,hidden)&&
+            !hidden.display.current.visibleMask&&!hidden.display.current.sourceTick&&
+            !hidden.display.current.receiptMs&&!hidden.display.addedMask&&
+            hidden.display.retiredMask==uint8_t(ticket_.participants&~1u));
+        assert(displayConsumer_->Poll(ticket_,1,4000u+count_,43,selected,again)&&
+            !again.display.retiredMask&&!again.display.addedMask&&!again.display.current.visibleMask);
+        unsigned clips=0;
+        for(uint8_t id=1;id<=4;++id){
+            assert(!hidden.desiredClip[id]&&!again.desiredClip[id]);
+            clips+=hidden.desiredClip[id];
+        }
+        appearanceRetired_=true;
+        return {hidden.display.retiredMask,again.display.retiredMask,clips,fresh,11};
+    }
     void Initialize(const MissionTicket& ticket,uint8_t count,
-                    uint64_t nativeScene=0,uint64_t lifecycle=1){
+                    uint64_t nativeScene=0,uint64_t lifecycle=1,
+                    SparseHostPadSchedulerFixture* prior=nullptr){
         using namespace blackcoop;
         assert(!count_&&count>=2&&count<=4&&ticket.participants==(1u<<count)-1u);
         assert(lifecycle);
         ticket_=ticket;count_=count;
         nativeScene_=nativeScene?nativeScene:901+uint64_t(count);
         lifecycle_=lifecycle;
+        if(prior){
+            assert(lifecycle==2&&prior->appearanceRetired_&&prior->count_==count&&
+                prior->nativeScene_!=nativeScene_&&prior->ticket_!=ticket);
+            displayConsumer_=prior->displayConsumer_;
+            for(uint8_t id=1;id<=count;++id)hostGenerations_[id]+=1000u;
+        }
         // Independently modeled test-world resource ownership, not inferred
         // from the input envelope or numeric signed epoch.
         const OriginalHumanHostScene scene{nativeScene_,ticket.scene_epoch,
@@ -161,7 +209,7 @@ public:
     Result Advance(const HostMissionBarrier& mission,const MissionTicket& ticket,
         const blackcoop::OriginalHostHumanInbox& inbox,uint32_t frame,Clock::time_point now){
         using namespace blackcoop;
-        assert(count_&&ticket==ticket_&&frame==6u+world_.frames&&world_.active==1);
+        assert(count_&&ticket==ticket_&&frame==6u+world_.frames&&world_.active==1&&!appearanceRetired_);
         auto preview=[&]{
             return PreviewCommittedHostPadBatch(mission,ticket,lanes_,inbox,
                 lifecycle_,frame,true,true,now);
@@ -348,7 +396,8 @@ public:
         assert(bodies&&bodies->count==count_-1&&bodies->receiptMs==hostStarted&&
             bodies->sourceTick==views->wireTick);
         CommittedBodyMotionDisplayState motion{};
-        assert(hostDisplay_.Poll(ticket,1,4000u+count_,43,bodies,motion));
+        const uint64_t localLifetime=4000u+count_+1000u*(lifecycle_-1u);
+        assert(displayConsumer_->Poll(ticket,1,localLifetime,43,bodies,motion));
         const auto& display=motion.display;
         assert(!motion.desiredClip[0]&&!motion.desiredClip[1]);
         assert(display.current.self==1&&display.current.visibleMask==batch->reservedPeerMask&&

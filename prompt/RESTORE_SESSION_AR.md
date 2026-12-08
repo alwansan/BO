@@ -1,3 +1,15 @@
+## Chat Work — تقاعد عرض المضيف واستمرارية مستهلك العرض عبر المرحلة التالية، 2026-12-08
+
+على `909dce83d59734aa06c999b984478ceb1a838e69` CI 2/2: Story48056258580/job147442428517 وUDP48056258558. ثبت ORIGINAL_COMMITTED_SUCCESSOR_GUEST_READBACK_JVM_JNI_PASS publications=12 selections=24 hidden=12 visible=12 ingressRows=56 bodyRows=28 progress=6. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: المصدر المحلي للمضيف القديم لا يزال حديثاً قبل وبعد PREPARE، لكن ReadCommittedHostPuppetValues يفقد التأهيل. نفس CommittedBodyMotionDisplay يسحب الصفوف مرة واحدة، يصفر الحركة، ولا يعيد السحب في poll مكرر. المجدول الاصطناعي الجديد يحتفظ بمصدر وبوابة وأجيال محلية مستقلة (جيل +1000 وعمر محلي جديد) ويستعمل مستهلك العرض نفسه. Java تقارن التقاعد والجيل والقناع والحركة وتكات/أوقات الاستيفاء: أول عينة idle وendpoint جديد ثم تاريخ المرحلة الجديدة فقط. لا إثبات teardown أو رسم فعلي أو actor أو محرك أو TLS أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_APPEARANCE_SUCCESSOR_JVM_JNI_PASS transitions=3 retiredRows=6 idleRows=6 newRows=24 endpoints=3 history=9. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+لا إعادة اختبار القائمة المتعارضة عبر الشبكة أو تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — قراءة المضيف المجدولة إلى نفس حالات الضيف في المرحلة التالية، 2026-12-08
 
 على `85c99176efbbda96e9fe3ad88db085d34ef27983` CI 2/2: Story48054698800/job147437079702 وUDP48054698820. ثبت ORIGINAL_COMMITTED_SUCCESSOR_SCHEDULER_READBACK_JVM_JNI_PASS frames=12 visits=24 connected=18 absent=6 neutral=3 perspectives=24 projectedRows=80 actorRows=36. آخر خمسة تشغيلات ناجحة؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

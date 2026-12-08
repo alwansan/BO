@@ -1,4 +1,22 @@
 {
+  "workChatHostAppearanceSuccessorJvmJni": {
+    "date": "2026-12-08",
+    "base": "909dce83d59734aa06c999b984478ceb1a838e69",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48056258580,
+      "storyJob": 147442428517,
+      "udp": 48056258558,
+      "marker": "ORIGINAL_COMMITTED_SUCCESSOR_GUEST_READBACK_JVM_JNI_PASS publications=12 selections=24 hidden=12 visible=12 ingressRows=56 bodyRows=28 progress=6",
+      "disposition": "Existing cloud logs and last five runs verified; no manual rerun. Prior TLS48034423381 and preflight48034423377 remain open."
+    },
+    "change": "Retire fresh old host-local appearance at actual staged PREPARE through existing committed host value read and same CommittedBodyMotionDisplay. Duplicate hidden poll has no extra retirement. Successor fixture shares only that detached consumer; independent scene/source/gate, generation +1000 and local lifetime. Java checks old mask, retirement, idle baseline, current generations, exact motion and new source interpolation history. No actual engine teardown, renderer, actor, live TLS, production, guard, workflow or lab change.",
+    "test": "ORIGINAL_COMMITTED_HOST_APPEARANCE_SUCCESSOR_JVM_JNI_PASS transitions=3 retiredRows=6 idleRows=6 newRows=24 endpoints=3 history=9 expected. No local run; automatic CI required.",
+    "blocker": "Prior TLS48034423381 and preflight48034423377 remain open; actual engine and two-phone play unproven.",
+    "next": "Verify automatic CI and marker; independent ordinary valid-input gap. No rerun contradictory roster network case, private path/assets/keys/lab or guard change; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatSuccessorGuestReadbackJvmJni": {
     "date": "2026-12-08",
     "base": "85c99176efbbda96e9fe3ad88db085d34ef27983",
