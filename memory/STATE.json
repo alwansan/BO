@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcHealthOnlyJvmJni": {
+    "date": "2026-12-08",
+    "base": "fcd370261209d51883797dac52f6af1b0580812c",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48153679882,
+      "storyJob": 147787200890,
+      "udp": 48153679864,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OBJECTIVE_STATE_ONLY_JVM_JNI_PASS pending=12 completed=12 transitions=114 quiet=6 bodyRows=70 objectiveRows=810 npcRows=90 stable=30",
+      "disposition": "Exact marker verified; earlier TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only two valid NPC25/26 complete publications with same three members and coordinates as NPC24. Slots2/17 lower health scalars, slot2 reaches zero with flag1; slot31 remains exactly unchanged. Actual Java codec/native scoped inbox, canonical fixture coordinator, detached presentation: verify identity, unchanged coordinates, strictly lower values of changed rows, all exact values, one apply per new tick, omitted rows unchanged, stable objective seq9, body source, objects78 and parts. No inference of real damage/death/engine application. No production, guard, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_HEALTH_ONLY_JVM_JNI_PASS publications=12 transitions=24 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic Java/JNI native callbacks, not original engine health, combat, identity, actual gameplay or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known network failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectiveStateOnlyJvmJni": {
     "date": "2026-12-08",
     "base": "4955521578d46207e703ff2b87548bfe053785a2",

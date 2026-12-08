@@ -1,3 +1,13 @@
+## Chat Work — تبدل صحة NPC مع ثبات الموضع والعضوية، 2026-12-08
+
+على `fcd370261209d51883797dac52f6af1b0580812c`: Story48153679882/job147787200890 وUDP48153679864 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECTIVE_STATE_ONLY_JVM_JNI_PASS pending=12 completed=12 transitions=114 quiet=6 bodyRows=70 objectiveRows=810 npcRows=90 stable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: NPC25/26 صالحان عبر Java codec وJNI بنفس ثلاثة أعضاء ومواضع NPC24؛ تنخفض قيم الصحة للخانتين 2/17 وتصل 2 للصفر مع flag1، والخانة31 ثابتة. نفس المنسق والعرضان، مقارنة كل قيمة وهوية وموضع، كتابة مرة لكل عضو في كل tick جديد، ثبات غير الأعضاء وأهداف seq9 والبشر والأحداث78 والأجزاء، ثم poll هادئ. لا استنتاج ضرر أو قتل أو هوية أو تطبيق داخل المحرك الأصلي؛ مدخلات اصطناعية. لا تغيير إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_NPC_HEALTH_ONLY_JVM_JNI_PASS publications=12 transitions=24 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تبدل قيمة حالة الهدف دون العداد، 2026-12-08
 
 على `4955521578d46207e703ff2b87548bfe053785a2`: Story48151724231/job147780303160 وUDP48151724355 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_EVENTS_JVM_JNI_PASS pending=6 transfers=30 readbacks=30 completed=6 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24. آخر خمسة تشغيلات 4/5 بسبب فشل محول fixture السابق المصحح؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
