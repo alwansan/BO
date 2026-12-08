@@ -57,6 +57,7 @@ struct SparseGuestView {
     bo_story::GuestCommittedPresentation presentation;
     OriginalObjectiveStorySnapshot objective{};
     uint64_t objectiveSerial=0;
+    uint32_t successorTick=0;
     OriginalGuestHostWorldInbox players;
     OriginalGuestHostNpcInbox npcs;
     OriginalGuestCanonicalSourceBarrier barrier;
@@ -676,6 +677,233 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseGuestWorld(
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
+
+
+namespace {
+// The same previously committed sparse host/guest instances continue.
+// New values and original load observations are explicitly synthetic.
+bo_story::MissionTicket successorTicket(jint count)noexcept{
+    return {uint64_t(301+count),uint64_t(2400+count),0,2,
+        uint32_t(2410+count),uint8_t((1u<<count)-1u)};
+}
+OriginalObjectiveStoryScope successorScope(jint count){
+    const auto next=successorTicket(count);
+    OriginalObjectiveStoryScope scope{};
+    const std::array<uint32_t,4> session{uint32_t(301+count),72,83,94};
+    for(std::size_t i=0;i<session.size();++i)
+        for(unsigned b=0;b<4;++b)
+            scope.session[4*i+b]=uint8_t(session[i]>>(24u-8u*b));
+    scope.token=int64_t(next.nonce);scope.rosterRevision=43;
+    scope.mission=0;scope.stage=2;scope.sceneEpoch=int32_t(next.scene_epoch);
+    scope.participants=next.participants;
+    return scope;
+}
+std::array<OriginalObjectiveDescriptorId,27> stageObjectiveIds(bool next)noexcept{
+    std::array<OriginalObjectiveDescriptorId,27> ids{};
+    for(std::size_t i=0;i<ids.size();++i)
+        ids[i]={uint8_t((next?160:128)+i),7,2,5,3,9,1,4};
+    return ids;
+}
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_prepareSparseSuccessor(
+    JNIEnv* env,jclass,jint count,jint self,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||localAt<=0)return -1;
+    const auto next=successorTicket(count);
+    const bo_story::MissionTicket previous{uint64_t(301+count),uint64_t(2300+count),
+        0,1,uint32_t(2310+count),next.participants};
+    auto& host=sparse[std::size_t(count)].mission;
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    const OriginalGuestLaunchMatchKey oldKey{uint32_t(5000+10*count+self),
+        previous.scene_epoch,43,0,uint32_t(previous.nonce),0,1,uint8_t(self),next.participants};
+    const auto oldScene=6000u+10u*uint64_t(count)+uint64_t(self);
+    const auto now=uint64_t(localAt);
+    const auto oldScope=stream.objective.scope;
+    const auto oldIds=stageObjectiveIds(false);
+    assert(!stream.successorTick&&stream.objectiveSerial==3&&stream.players.Tick()==11&&
+        stream.players.Fresh(now)&&stream.npcs.Fresh(now));
+    bo_story::GuestCommittedPresentationState old{};
+    assert(stream.presentation.Poll(stream.mission,previous,&stream.objective,oldScope,
+        oldIds,oldKey,oldScene,stream.barrier,stream.players,stream.npcs,
+        stream.gate,stream.pool,stream.generations,true,true,[now]{return now;},old));
+    assert(old.scene.visible&&old.bodies&&old.scene.objectives.size()==oldIds.size());
+    if(self==2){
+        assert(host.PrepareNext(previous,next,true,true));
+        assert(host.Ready(next,1,next.scene_epoch,true));
+        const std::array<OriginalObjectiveValue,1> example{{{oldIds[0],1,1}}};
+        assert(!bo_story::CaptureCommittedHostObjectives(host,previous,oldScope,example));
+    }
+    assert(stream.mission.AcceptNextPrepare(previous,next,true));
+    // Same old values are still fresh: PREPARE retires them, not a timeout.
+    bo_story::GuestCommittedIndependentPresentationState split{};
+    assert(bo_story::PrepareGuestCommittedIndependentPresentation(stream.mission,
+        previous,&stream.objective,oldScope,oldIds,oldKey,oldScene,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
+        true,true,[now]{return now;},split));
+    assert(!split.battle&&!split.progress&&!split.bodies);
+    assert(stream.presentation.Poll(stream.mission,previous,&stream.objective,oldScope,
+        oldIds,oldKey,oldScene,stream.barrier,stream.players,stream.npcs,
+        stream.gate,stream.pool,stream.generations,true,true,[now]{return now;},old));
+    assert(!old.scene.visible&&!old.bodies&&old.scene.objectives.empty());
+    PuppetDisplaySample hidden{};
+    assert(stream.sampler.Poll(stream.mission,previous,oldKey,oldScene,1,
+        stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
+        true,true,now,now,hidden)&&!hidden.count);
+    // Independent new local scene and descriptor table. Leave old objective
+    // bytes in native storage until the new completed snapshot is selected.
+    stream.players.InvalidateValues();stream.npcs.InvalidateValues();
+    stream.barrier.Reset();assert(stream.gate.Reset());
+    stream.generations={0,111,122,133,144};
+    OriginalBotPuppetPlanner planner;
+    assert(planner.Bind(next.scene_epoch,uint8_t(self),next.participants,true,true));
+    assert(planner.Plan(stream.pool,stream.generations,stream.plan));
+    assert(stream.gate.Arm(next.scene_epoch,next.nonce,uint8_t(self),next.participants,true,true));
+    assert(stream.mission.MarkActuallyLoaded(0,2,next.scene_epoch));
+    assert(!stream.mission.MatchesCommitted(next,uint8_t(self)));
+    assert(host.Ready(next,uint8_t(self),next.scene_epoch,true));
+    if(self==count){
+        bo_story::MissionTicket committed{};
+        assert(host.Commit(committed)&&committed==next);
+    }
+    return jint(oldIds.size());
+}
+
+extern "C" JNIEXPORT jbyteArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseSuccessorObjectives(
+    JNIEnv* env,jclass,jint count){
+    if(!env||count<2||count>4)return nullptr;
+    const auto ticket=successorTicket(count);
+    const auto scope=successorScope(count);
+    const auto ids=stageObjectiveIds(true);
+    std::array<OriginalObjectiveValue,27> rows{};
+    for(std::size_t i=0;i<rows.size();++i)
+        rows[i]={ids[i],uint32_t(1000+i),uint32_t((i+2)%4)};
+    const auto snapshot=bo_story::CaptureCommittedHostObjectives(
+        sparse[std::size_t(count)].mission,ticket,scope,rows);
+    if(!snapshot)return nullptr;
+    constexpr std::size_t header=36;
+    std::array<jbyte,header+27*16> bytes{};
+    std::size_t pos=0;
+    const auto put=[&](uint64_t value,unsigned width){
+        for(unsigned i=width;i>0;--i)bytes[pos++]=jbyte(uint8_t(value>>(8u*(i-1))));
+    };
+    for(auto value:scope.session)put(value,1);
+    put(uint64_t(scope.token),8);put(uint64_t(scope.rosterRevision),4);
+    put(uint64_t(scope.mission),1);put(uint64_t(scope.stage),2);
+    put(uint64_t(scope.sceneEpoch),4);put(uint64_t(scope.participants),1);
+    assert(pos==header&&snapshot->records.size()==27*16);
+    for(auto value:snapshot->records)put(value,1);
+    auto out=env->NewByteArray(jsize(bytes.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetByteArrayRegion(out,0,jsize(bytes.size()),bytes.data());
+    return env->ExceptionCheck()?nullptr:out;
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeSparseSuccessor(
+    JNIEnv* env,jclass,jint count,jint self,jint tick,jintArray packed,
+    jbyteArray objectiveFrame,jlong localAt){
+    if(!env||!packed||count<2||count>4||self<2||self>count||
+       tick<1||tick>4||localAt<=0||bool(objectiveFrame)!=(tick==4))return nullptr;
+    const auto ticket=successorTicket(count);
+    const auto scope=successorScope(count);
+    const auto ids=stageObjectiveIds(true);
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    if(stream.successorTick+1u!=uint32_t(tick)||
+       !sparse[std::size_t(count)].mission.MatchesCommitted(ticket))return nullptr;
+    const OriginalGuestLaunchMatchKey key{uint32_t(5500+10*count+self),
+        ticket.scene_epoch,43,0,uint32_t(ticket.nonce),0,2,uint8_t(self),ticket.participants};
+    const uint64_t scene=6500u+10u*uint64_t(count)+uint64_t(self);
+    const auto at=uint64_t(localAt),now=at+3;
+    const jsize n=env->GetArrayLength(packed);
+    if(env->ExceptionCheck()||n!=4+6*count)return nullptr;
+    std::array<jint,28> raw{};
+    env->GetIntArrayRegion(packed,0,n,raw.data());
+    if(env->ExceptionCheck())return nullptr;
+    std::array<int32_t,28> words{};
+    for(jsize i=0;i<n;++i)words[std::size_t(i)]=int32_t(raw[std::size_t(i)]);
+    if(words[0]!=int32_t(ticket.scene_epoch)||words[1]!=tick||
+       words[2]!=self||words[3]!=count)return nullptr;
+    if(tick==1){
+        assert(stream.mission.AcceptCommit(ticket,true));
+        const int32_t emptyNpc[]={int32_t(ticket.scene_epoch),1,0};
+        assert(stream.npcs.IngestScoped(key,emptyNpc,3,at+1,100));
+    }
+    const auto pose=bo_story::IngestCommittedGuestPoseFrame(stream.mission,ticket,key,true,
+        stream.players,std::span<const int32_t>(words.data(),std::size_t(n)),at,80,
+        [now]{return now;});
+    assert(pose&&pose->tick==uint32_t(tick)&&pose->receiptMs==at);
+    const bool visible=stream.barrier.Observe(key,scene,stream.players,stream.npcs,now);
+    assert(visible==(tick>=3));
+    if(visible){
+        PuppetPoseBatch accepted{};
+        assert(tick==3?stream.gate.Accept(stream.plan,stream.pool,stream.generations,
+            *pose,now,accepted):stream.gate.AcceptContinuing(stream.pool,stream.generations,
+            *pose,now,accepted));
+    }
+    // The old stage's records remain intact in native storage but cannot
+    // enter the new display. Only Java's new complete assembly is eligible.
+    std::optional<OriginalObjectiveStorySnapshot> selected;
+    if(objectiveFrame){
+        constexpr std::size_t header=36;
+        std::array<jbyte,header+27*16> bytes{};
+        if(env->GetArrayLength(objectiveFrame)!=jsize(bytes.size())||env->ExceptionCheck())
+            return nullptr;
+        env->GetByteArrayRegion(objectiveFrame,0,jsize(bytes.size()),bytes.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::size_t pos=0;
+        const auto match=[&](uint64_t value,unsigned width){
+            for(unsigned i=width;i>0;--i)
+                if(uint8_t(bytes[pos++])!=uint8_t(value>>(8u*(i-1))))return false;
+            return true;
+        };
+        for(auto value:scope.session)if(!match(value,1))return nullptr;
+        if(!match(uint64_t(scope.token),8)||!match(uint64_t(scope.rosterRevision),4)||
+           !match(uint64_t(scope.mission),1)||!match(uint64_t(scope.stage),2)||
+           !match(uint64_t(scope.sceneEpoch),4)||!match(uint64_t(scope.participants),1))
+            return nullptr;
+        assert(pos==header);
+        selected.emplace();selected->scope=scope;
+        for(std::size_t i=header;i<bytes.size();++i)
+            selected->records.push_back(uint8_t(bytes[i]));
+    }
+    assert(stream.objectiveSerial==3&&stream.objective.scope.stage==1);
+    bo_story::GuestCommittedIndependentPresentationState split{};
+    assert(bo_story::PrepareGuestCommittedIndependentPresentation(stream.mission,ticket,
+        selected?&*selected:nullptr,scope,ids,key,scene,stream.barrier,stream.players,
+        stream.npcs,stream.gate,stream.pool,stream.generations,true,true,[now]{return now;},split));
+    assert(bool(split.battle)==visible&&bool(split.bodies)==visible&&
+        bool(split.progress)==(tick==4));
+    bo_story::GuestCommittedPresentationState unified{};
+    assert(stream.presentation.Poll(stream.mission,ticket,selected?&*selected:nullptr,scope,
+        ids,key,scene,stream.barrier,stream.players,stream.npcs,stream.gate,
+        stream.pool,stream.generations,true,true,[now]{return now;},unified));
+    assert(unified.scene.visible==(tick==4)&&bool(unified.bodies)==(tick==4));
+    if(split.progress)assert(split.progress->objectives.values==unified.scene.objectives&&
+        split.progress->objectives.scope==scope);
+    std::array<jint,8+18+270> result{};
+    const jint header[]={jint(ticket.scene_epoch),tick,self,visible?count-1:0,
+        split.battle?1:0,split.progress?1:0,unified.scene.visible?1:0,
+        split.progress?jint(split.progress->objectives.values.size()):0};
+    std::size_t used=0;
+    for(auto value:header)result[used++]=value;
+    if(split.bodies)for(uint8_t i=0;i<split.bodies->count;++i){
+        const auto& row=split.bodies->humans[i];
+        assert(row.id!=self&&row.humanGeneration==100u+11u*row.id);
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
+        for(auto value:fields)result[used++]=value;
+    }
+    if(split.progress)for(const auto& row:split.progress->objectives.values){
+        for(auto value:row.descriptorId)result[used++]=jint(value);
+        result[used++]=jint(row.counter);result[used++]=jint(row.state);
+    }
+    stream.successorTick=uint32_t(tick);
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
     return env->ExceptionCheck()?nullptr:out;
 }
 

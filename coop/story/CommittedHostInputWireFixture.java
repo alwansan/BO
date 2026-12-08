@@ -35,6 +35,10 @@ public final class CommittedHostInputWireFixture {
         int[] envelope,int[] npcFrame,byte[] objectiveFrame,long objectiveSerial,
         byte[] independentObjectiveFrame,long independentSerial,long queryStarted);
     private static native byte[] captureSparseHostObjectives(int count,int frame,int sequence);
+    private static native int prepareSparseSuccessor(int count,int self,long localAt);
+    private static native byte[] captureSparseSuccessorObjectives(int count);
+    private static native int[] consumeSparseSuccessor(int count,int self,int tick,
+        int[] packed,byte[] objectiveFrame,long localAt);
     private static byte[][] objectiveIds(){
         final byte[][] ids=new byte[27][8];
         for(int i=0;i<ids.length;i++)
@@ -233,6 +237,107 @@ public final class CommittedHostInputWireFixture {
         }
         return index;
     }
+    // Ordinary continuation of the SAME previously exercised guest states.
+    // The new scene/pose/descriptor values are independent synthetic inputs.
+    private static void sparseSuccessor(int count,RoomStoryWire.Ticket previous,
+        List<RoomWire.Player> players,RoomObjectiveChunks.Assembler[] oldReaders,
+        int[] metrics)throws Exception{
+        final int mask=(1<<count)-1;
+        final RoomStoryWire.Ticket next=new RoomStoryWire.Ticket(previous.session(),
+            2400+count,43,0,2,2410+count,mask);
+        final RoomStoryWire.Ticket prepared=RoomStoryWire.parse(RoomWire.decode(
+            RoomStoryWire.encode(RoomWire.STORY_PREPARE,next)));
+        check(prepared.same(next),"New stage prepare ticket");
+        final byte[][] ids=new byte[27][8];
+        final ByteBuffer expected=ByteBuffer.allocate(27*16).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        for(int i=0;i<ids.length;i++){
+            ids[i]=new byte[]{(byte)(160+i),7,2,5,3,9,1,4};
+            expected.put(ids[i]).putInt(1000+i).putInt((i+2)%4);
+        }
+        final RoomObjectiveChunks.Assembler[] readers=new RoomObjectiveChunks.Assembler[5];
+        final long[] clock={2000000L};
+        for(int self=2;self<=count;self++){
+            final RoomObjectiveChunks.Snapshot old=oldReaders[self].latest(previous);
+            check(old!=null&&old.sequence==3,"Previously complete objective still selected");
+            final long lastAt=900000L+10000L*count+1000L*self+125;
+            final int retired=prepareSparseSuccessor(count,self,lastAt+10);
+            check(retired==27,"Native fresh old-stage objectives retired by PREPARE");
+            // Ordinary local retirement, not an injected conflicting packet.
+            oldReaders[self].abort();
+            check(oldReaders[self].latest(previous)==null,"Old assembler revoked");
+            readers[self]=new RoomObjectiveChunks.Assembler(prepared,ids,()->clock[0]);
+            check(readers[self].latest(prepared)==null,"Independent new descriptor binding");
+            ++metrics[0];metrics[1]+=retired;
+        }
+        final byte[] captured=captureSparseSuccessorObjectives(count);
+        check(captured!=null&&captured.length==36+27*16,"New committed host objective capture");
+        final ByteBuffer bytes=ByteBuffer.wrap(captured);
+        final byte[] session=new byte[16];bytes.get(session);
+        final RoomStoryWire.Ticket capturedTicket=new RoomStoryWire.Ticket(session,
+            bytes.getLong(),bytes.getInt()&0xffffffffL,bytes.get()&255,
+            bytes.getShort()&65535,bytes.getInt(),bytes.get()&255);
+        check(capturedTicket.same(prepared),"Exact new native committed objective scope");
+        final byte[] records=new byte[bytes.remaining()];bytes.get(records);
+        check(java.util.Arrays.equals(records,expected.array()),"New descriptor/counter oracle");
+        final RoomObjectiveChunks.EncodedSnapshot parts=RoomObjectiveChunks.encode(capturedTicket,1,records);
+        check(parts.partCount()==2,"New stage multipart publication");
+        ++metrics[2];
+        for(int tick=1;tick<=4;tick++){
+            clock[0]+=10000000L;
+            final List<RoomWorldSnapshotWire.Avatar> avatars=new ArrayList<>();
+            for(int id=1;id<=count;id++)
+                avatars.add(new RoomWorldSnapshotWire.Avatar(id,4000+100*id+tick,
+                    -100*id,300*id,1000*id,id%4));
+            final RoomWorldSnapshotWire.Snapshot snapshot=RoomWorldSnapshotWire.parse(RoomWire.decode(
+                RoomWorldSnapshotWire.encode(RoomWorldSnapshotWire.create(prepared,tick,avatars))));
+            check(snapshot.matches(prepared)&&snapshot.tick==tick,"New complete human frame");
+            for(int self=2;self<=count;self++){
+                final RoomWire.State roster=RoomWire.parseState(RoomWire.decode(RoomWire.state(
+                    RoomWire.ROSTER,session,new byte[16],players.get(self-1).id,
+                    prepared.rosterRevision,"Sparse",players)));
+                final int[] packed=RoomGuestHostWorldSource.pack(prepared,snapshot,roster);
+                final RoomObjectiveChunks.Assembler reader=readers[self];
+                if(tick==3)
+                    check(reader.accept(prepared,parts.body(0))==RoomObjectiveChunks.Result.PENDING,
+                        "New descriptor first part only");
+                if(tick==4)
+                    check(reader.accept(prepared,parts.body(1))==RoomObjectiveChunks.Result.COMPLETE,
+                        "New complete objective publication");
+                final RoomObjectiveChunks.Snapshot complete=reader.latest(prepared);
+                check((complete!=null)==(tick==4),"No old or partial objective selection");
+                if(complete!=null)
+                    check(complete.sequence==1&&complete.ticket.same(prepared)&&
+                        java.util.Arrays.equals(complete.records(),expected.array()),
+                        "New stage can restart serial with new scope");
+                final long at=900000L+10000L*count+1000L*self+140+10*tick;
+                final int[] view=consumeSparseSuccessor(count,self,tick,packed,
+                    complete==null?null:objectiveEnvelope(complete),at);
+                final int visible=tick>=3?count-1:0;
+                final int[] header={prepared.sceneEpoch,tick,self,visible,tick>=3?1:0,
+                    tick==4?1:0,tick==4?1:0,tick==4?27:0};
+                check(view!=null&&view.length==8+6*visible+(tick==4?270:0),
+                    "Exact successor view size");
+                int pos=0;
+                for(int value:header)check(view[pos++]==value,"New independent display availability");
+                if(visible!=0)for(int id=1;id<=count;id++){
+                    if(id==self)continue;
+                    final int[] row={id,4000+100*id+tick,-100*id,300*id,1000*id,id%4};
+                    for(int value:row)check(view[pos++]==value,"New scoped body row");
+                    ++metrics[3];
+                }
+                if(tick==3)++metrics[4];
+                if(tick==4){
+                    for(int i=0;i<ids.length;i++){
+                        for(byte value:ids[i])check(view[pos++]==(value&255),"New objective ID");
+                        check(view[pos++]==1000+i&&view[pos++]==(i+2)%4,"New objective value");
+                        ++metrics[5];
+                    }
+                    ++metrics[6];
+                }
+                check(pos==view.length,"Complete successor result");
+            }
+        }
+    }
     private static void sparsePolls()throws Exception{
         int polls=0,idle=0,rows=0,visits=0,connected=0;
         int worldFrames=0,guestViews=0,remoteRows=0,displayViews=0,bodyRows=0;
@@ -241,6 +346,7 @@ public final class CommittedHostInputWireFixture {
         int npcViews=0,npcRows=0,npcTransfers=0;
         int objectiveTransfers=0,objectiveViews=0,objectiveRows=0,pendingViews=0;
         int splitBattleViews=0,splitObjectiveViews=0,splitMissingViews=0,splitRevokedViews=0;
+        final int[] successorMetrics=new int[7];
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
@@ -702,7 +808,15 @@ public final class CommittedHostInputWireFixture {
                 "Gap slot drained on recovery");
             for(FixtureWorldQueue queue:regularQueues)
                 check(queue.latest.get()==null&&queue.control.isEmpty(),"Normal slots drained");
+            sparseSuccessor(count,ticket,players,objectiveReaders,successorMetrics);
         }
+        check(java.util.Arrays.equals(successorMetrics,new int[]{6,162,3,28,6,162,6}),
+            "Complete objective stage lifetime integration");
+        System.out.println("ORIGINAL_COMMITTED_OBJECTIVE_STAGE_LIFETIME_JVM_JNI_PASS transitions="+
+            successorMetrics[0]+" retiredRows="+successorMetrics[1]+" captures="+successorMetrics[2]+
+            " newBodyRows="+successorMetrics[3]+" pendingViews="+successorMetrics[4]+
+            " newObjectiveRows="+successorMetrics[5]+" restoredViews="+successorMetrics[6]+
+            " same native guest instances, new committed descriptor scope and Java assembly; fixture only");
         check(polls==33&&idle==17&&rows==18,"Complete sparse poll coverage");
         check(queuedPublications==33&&regularTakes==66&&gapTakes==18&&
             blockedTakes==15&&replacedFrames==15,"Complete queue-to-guest chain");

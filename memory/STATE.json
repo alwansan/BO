@@ -1,4 +1,28 @@
 {
+  "workChatObjectiveStageLifetimeJvmJni": {
+    "date": "2026-12-08",
+    "base": "7f84b7c6769a38514984bec958df73e62892203d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48015251261,
+      "storyJob": 147302636182,
+      "udp": 48015251250,
+      "marker": "ORIGINAL_COMMITTED_INDEPENDENT_OBJECTIVE_PRESENTATION_JVM_JNI_PASS battleViews=54 objectiveViews=30 unavailable=24 revoked=6",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Same sparse host and guest instances continue into synthetic next committed stage. PREPARE hides previous objectives and bodies while old canonical pair is fresh; old native records remain but not selected. Independent new Java descriptor binding and actual native committed objective capture, actual multipart codec/assembly restarting serial in new scope. New Java canonical human frames feed same guest JNI source checks, split and unified presentation; at tick3 battle/bodies visible with pending objectives; tick4 exact new objective rows restored. No real engine, new-stage actual actor reader, live network or guard/workflow changes.",
+    "test": "ORIGINAL_COMMITTED_OBJECTIVE_STAGE_LIFETIME_JVM_JNI_PASS transitions=6 retiredRows=162 captures=3 newBodyRows=28 pendingViews=6 newObjectiveRows=162 restoredViews=6 expected. No local run; automatic CI pending.",
+    "blocker": "Actual original actor ownership, engine source/application, renderer, live transport and shared gameplay unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatIndependentObjectivePresentationJvmJni": {
     "date": "2026-12-08",
     "base": "b80decae61f852eb916e056aba622f08a6e0c448",

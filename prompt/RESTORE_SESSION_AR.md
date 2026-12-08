@@ -1,3 +1,15 @@
+## Chat Work — عمر أهداف المرحلة الجديدة عبر JVM/JNI، 2026-12-08
+
+على `7f84b7c6769a38514984bec958df73e62892203d` CI 2/2: UDP48015251250 وstory48015251261/job147302636182. ثبت ORIGINAL_COMMITTED_INDEPENDENT_OBJECTIVE_PRESENTATION_JVM_JNI_PASS battleViews=54 objectiveViews=30 unavailable=24 revoked=6. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار نفس حالات المضيف والضيوف sparse بعد انتهاء stage1. PREPARE الجديد يسحب 27 هدفاً من كل منظور رغم بقاء الزوج البشري/NPC طازجاً؛ القديم موجود في التخزين ولا يختار للعرض. Java يسحب القارئ القديم ويربط جدولاً مستقلاً جديداً، وCOMMIT المضيف بعد READY لكل عضو، ثم CaptureCommittedHostObjectives يلتقط سجلات المرحلة الثانية بنطاق جديد. Java يرمز ويجمع جزأين بالرقم 1 ضمن المرحلة الجديدة؛ في tick3 تظهر الزملاء ضمن التماسك لكن لا تقدم جزئي، وفي tick4 فقط تظهر الأهداف الجديدة. تقارن Java كل صف من الوضعيات الجديدة والـIDs/عدادات الأهداف. نفس حالات العرض المعزولة؛ قيم المرحلة الثانية ومشهدها وملاحظات التحميل اصطناعية، لا محرك أو مصدر ممثلين حقيقي أو نقل حي. لا تغيير المنتج أو الحراس أو workflow أو TLS أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_OBJECTIVE_STAGE_LIFETIME_JVM_JNI_PASS transitions=6 retiredRows=162 captures=3 newBodyRows=28 pendingViews=6 newObjectiveRows=162 restoredViews=6. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — فصل توفر عرض الأهداف عن القتال والزملاء ضمن JVM/JNI، 2026-12-08
 
 على `b80decae61f852eb916e056aba622f08a6e0c448` CI 2/2: UDP48013719772 وstory48013719764/job147297573455. ثبت ORIGINAL_COMMITTED_GUEST_DISPLAY_GAP_JVM_JNI_PASS heldRows=18 hiddenPolls=15 expiredHistory=3. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
