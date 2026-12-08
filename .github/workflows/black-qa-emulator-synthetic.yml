@@ -166,3 +166,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch192_archive.mjs
       - name: Verify Batch 193 failed float bits archive only
         run: node qa/black-android-emulator/verify_batch193_archive.mjs
+      - name: Verify Batch 194 first source failure archive only
+        run: node qa/black-android-emulator/verify_batch194_first_archive.mjs

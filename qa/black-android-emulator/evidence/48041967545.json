@@ -1,0 +1,77 @@
+{
+  "run": 48041967545,
+  "job": 147393323984,
+  "regressionRun": 48041967342,
+  "sourceRevision": "c1d290a3736d0bfce3040b8da03b57e5c55d5f67",
+  "evidenceKind": "source_self_test_failure_before_emulator",
+  "outcome": "native_dictionary_shadowed_by_product_tuple",
+  "workflowConclusion": "failure",
+  "sourceSelfTestConclusion": "failure",
+  "runtimeStepConclusion": "skipped",
+  "aggregateArtifactCount": 0,
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  },
+  "sourceBlobs": {
+    "python": "29b5af8d3fd49687ea1b187c0d023690a20bda70",
+    "c": "7d082c3d5a43b330da436466be58120ba64fcbc5",
+    "java": "16f9513d87dffdbbff5ba28afc2112653b43837b",
+    "diagnosticMap": "df20f04978f1ea60884e1d1e2883bebbf469428d"
+  },
+  "pythonSnapshot": {
+    "267": "    images=[bytes(color)*64 for color in colors];v=good[\"native\"]",
+    "294": "    matrix=((2,-1),(1,3))",
+    "295": "    def dot(a,b):return sum(x*y for x,y in zip(a,b))",
+    "296": "    def products(x,y):",
+    "297": "        v=(x,y)",
+    "298": "        result=tuple(dot(r,v) for r in matrix)+tuple(dot(r,v) for r in zip(*matrix))",
+    "299": "        assert result==(2*x-y,x+3*y,2*x+y,-x+3*y)",
+    "300": "        return result",
+    "304": "    classes=[];samples=[];branch_counts=[[0,0],[0,0]]",
+    "305": "    for i,face in enumerate(projected_faces):",
+    "306": "        x=i%8;y=i//8;v=products(x,y);samples.append((x,y,v))",
+    "307": "        selected=select(x,y,v)",
+    "308": "        assert selected==((2*x-y<2 and x+3*y>=3) if (x+y)%2==0 else (2*x+y>=5 and -x+3*y<8))",
+    "321": "    images[2]=class_image(classes)",
+    "322": "    assert images[0]==images[4] and images[1]==images[3]==images[5] and all(a!=b for a,b in zip(images[0],images[2]))",
+    "323": "    assert [fnv(img) for img in images]==[v[f\"read{i}Hash\"] for i in range(6)]",
+    "324": "    assert all(v[f\"read{i}Matches\"]==256 for i in range(6)) and v[\"totalByteComparisons\"]==1536 and v[\"disabledTargetBytes\"]==768"
+  },
+  "logExcerpts": [
+    "{\"inventoryOraclePassed\": true, \"noBundledRetry\": true, \"incompletePackageRejected\": true, \"missingPackageFailureStops\": true, \"rawSdkOutputRetained\": false, \"initialDataLayoutOraclePassed\": true, \"missingOrAmbiguousDataRejected\": true}",
+    "Traceback (most recent call last):",
+    "  File \"/home/runner/work/BO/BO/qa/black-android-emulator/x86_app_matrix_vector_draw/arm_texture_layers_probe.py\", line 698, in <module>",
+    "    self_test()",
+    "  File \"/home/runner/work/BO/BO/qa/black-android-emulator/x86_app_matrix_vector_draw/arm_texture_layers_probe.py\", line 323, in self_test",
+    "    assert [fnv(img) for img in images]==[v[f\"read{i}Hash\"] for i in range(6)]",
+    "                                          ~^^^^^^^^^^^^^^^^",
+    "TypeError: tuple indices must be integers or slices, not str",
+    "##[error]Process completed with exit code 1.",
+    "##[warning]No files were found with the provided path: /home/runner/work/_temp/black-x86-app-matrix-vector-draw/aggregate.json. No artifacts will be uploaded."
+  ],
+  "inferredFailure": {
+    "nativeDictionaryAssignedLine": 267,
+    "tupleAssignedLine": 306,
+    "tupleReadAsDictionaryLine": 323,
+    "variable": "v",
+    "tupleLength": 4,
+    "tracebackType": "TypeError",
+    "actualNativeValuesObserved": false
+  },
+  "acceptance": {
+    "sourceSelfTestPassed": false,
+    "emulatorExecuted": false,
+    "matrixVectorAcceptance": false,
+    "nativeArm64Acceptance": false,
+    "gameplayAcceptance": false,
+    "physicalPhonePairAcceptance": false,
+    "batch193Acceptance": false,
+    "batch192AcceptanceUnchanged": true
+  }
+}
