@@ -198,3 +198,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch207_first_archive.mjs
       - name: Verify Batch 207a square matrix determinant archive only
         run: node qa/black-android-emulator/verify_batch207a_archive.mjs
+      - name: Verify Batch 208 rectangular matrixCompMult archive only
+        run: node qa/black-android-emulator/verify_batch208_archive.mjs
