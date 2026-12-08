@@ -162,3 +162,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch190a_archive.mjs
       - name: Verify Batch 191 failed line vertex-ID archive only
         run: node qa/black-android-emulator/verify_batch191_archive.mjs
+      - name: Verify Batch 192 unsigned bitwise archive only
+        run: node qa/black-android-emulator/verify_batch192_archive.mjs
