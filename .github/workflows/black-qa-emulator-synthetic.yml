@@ -138,3 +138,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch179_archive.mjs
       - name: Verify Batch 180 polygon offset depth archive only
         run: node qa/black-android-emulator/verify_batch180_archive.mjs
+      - name: Verify Batch 181 discard depth preservation archive only
+        run: node qa/black-android-emulator/verify_batch181_archive.mjs
