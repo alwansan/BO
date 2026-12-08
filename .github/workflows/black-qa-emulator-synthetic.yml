@@ -96,3 +96,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch158_archive.mjs
       - name: Verify Batch 159 viewport draw archive only
         run: node qa/black-android-emulator/verify_batch159_archive.mjs
+      - name: Verify Batch 160 color mask draw archive only
+        run: node qa/black-android-emulator/verify_batch160_archive.mjs
