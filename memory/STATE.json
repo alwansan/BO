@@ -1,4 +1,28 @@
 {
+  "workChatHostGuestReciprocalJvmJni": {
+    "date": "2026-12-08",
+    "base": "98642cf6738c11ba9c492c9a44852a9acba8f38d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48005563205,
+      "storyJob": 147270828920,
+      "udp": 48005563246,
+      "marker": "ORIGINAL_COMMITTED_HOST_ACTOR_JVM_JNI_CHAIN_PASS frames=33 actorRows=99 reads=198 actorChecks=990 frameChecks=132 guestViews=66 remoteRows=154",
+      "disposition": "Existing cloud log and last five runs verified; no manual rerun."
+    },
+    "change": "Extend the sparse JVM/JNI chain with the host's own detached body display using the exact captured actor frame, existing host pose ingress/source/gate/reader/display, independent synthetic host-local appearance and read clock. Java checks exact host rows against the same guest projection and independent oracle, all masks, retained appearance and original receipt. Existing guest comparisons remain. No live engine IO, drawing, transport or production/guard/workflow changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_GUEST_RECIPROCAL_JVM_JNI_PASS hostViews=33 hostRows=66 guestViews=66 guestBodyRows=126 expected. No local run; automatic CI pending.",
+    "blocker": "Original actor ownership, actual engine source and application, renderer, live transport and shared gameplay remain unproven.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify automatic CI and exact marker; continue independent ordinary valid-input gap. No private path/assets/keys/lab; two-phone NOT_READY.",
+    "sharedGameplayVerified": false
+  },
   "workChatHostActorJvmJniChain": {
     "date": "2026-12-08",
     "base": "b272d52568c0ac2c4d98d0f4395e82ff16388069",

@@ -1,3 +1,15 @@
+## Chat Work — عرض قيم الزملاء لدى المضيف والضيوف من إطار واحد، 2026-12-08
+
+على `98642cf6738c11ba9c492c9a44852a9acba8f38d` CI 2/2: UDP48005563246 وstory48005563205/job147270828920. ثبت ORIGINAL_COMMITTED_HOST_ACTOR_JVM_JNI_CHAIN_PASS frames=33 actorRows=99 reads=198 actorChecks=990 frameChecks=132 guestViews=66 remoteRows=154. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس إطار ReadCommittedHostActorFrame بعد المجدول المتفرق يغذي الآن IngestCommittedHostPoseFrame وReadCommittedHostPuppetValues وCommittedBodyDisplayConsumer غير المعدلة في المضيف، إلى جانب مسار Java/JNI للضيوف. مصدر المضيف له ساعة قراءة وpool وأجيال مظهر اصطناعية مستقلة، ولا يعرض P1؛ لا انتظار لتأكيدات الضيف لأن هذا اختبار لقيم المضيف المحلية لا قبول شبكة. Java يقارن كل صف مضيف بإسقاط الضيف والـoracle، والأقنعة والـtick والوقت وتثبيت المظهر حتى انقطاع التحكم. لا ادعاء أجسام أو رسم أو عمر حقيقي أو نقل حي. جميع المقارنات السابقة محفوظة، لا تعديل الإنتاج أو الحراس أو workflow أو المختبر أو TLS.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_GUEST_RECIPROCAL_JVM_JNI_PASS hostViews=33 hostRows=66 guestViews=66 guestBodyRows=126. لم يُشغّل محلياً؛ CI الجديد مطلوب.
+
+فشل TLS47888897020 وpreflight47888896852 السابق باقٍ وGUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS غير مثبت. لا إعادة اختبار القائمة المتعارضة عبر الشبكة ولا تغيير الحراس؛ لا خاص/أصول/مفاتيح/مختبر. الهاتفان NOT_READY. التالي تحقق CI والعلامة ثم فجوة اعتيادية مستقلة.
+
+---
+
 ## Chat Work — قراءة إطار الشخصيات من الحقول الاصطناعية إلى Java/JNI والضيوف، 2026-12-08
 
 على `b272d52568c0ac2c4d98d0f4395e82ff16388069` CI 2/2: UDP48000896177 وstory48000896124/job147255454343. ثبت ORIGINAL_COMMITTED_HOST_NPC_JVM_JNI_CHAIN_PASS captures=9 records=81 guestTransfers=18 guestRows=348. آخر خمسة تشغيلات ناجحة؛ لا إعادة يدوية.

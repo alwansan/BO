@@ -119,7 +119,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
         uint32_t(6+poll),checkedAt);
     assert(scheduled.batch.freshPeerMask==view.current.freshMask);
     ++stream.nextPoll;
-    std::array<jint,169> result{};
+    std::array<jint,207> result{};
     result[0]=view.available?1:0;result[1]=view.replaceAll?1:0;
     result[2]=view.changedMask;result[3]=view.clearedMask;
     result[4]=view.current.freshMask;result[5]=jint(view.current.epoch);
@@ -151,6 +151,19 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollSparseInputs(
     }
     assert(used+scheduled.actorEvidence.size()<=result.size());
     for(unsigned value:scheduled.actorEvidence)result[used++]=jint(value);
+    const auto& display=scheduled.hostDisplay;
+    const auto& host=display.current;
+    assert(used+8u+10u*std::size_t(count-1)<=result.size());
+    const jint hostHeader[]={host.visibleMask,display.addedMask,display.retiredMask,
+        display.movedMask,display.replaceAll?1:0,jint(host.sourceTick),
+        jint(host.receiptMs),jint(host.localLifetime)};
+    for(jint value:hostHeader)result[used++]=value;
+    for(uint8_t id=2;id<=uint8_t(count);++id){
+        const auto& row=host.bodies[id];
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags,
+            row.blankSlot,row.lookSlot,jint(row.opaqueModel),jint(row.humanGeneration)};
+        for(jint value:fields)result[used++]=value;
+    }
     auto out=env->NewIntArray(static_cast<jsize>(used));
     if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,static_cast<jsize>(used),result.data());

@@ -5,6 +5,9 @@
 #include "committed_host_pad_batch.hpp"
 #include "host_readback_perspectives.hpp"
 #include "committed_host_actor_frame.hpp"
+#include "host_committed_pose_ingress.hpp"
+#include "host_committed_puppet_values.hpp"
+#include "committed_body_display_consumer.hpp"
 #include <bit>
 #include "../room_network/room_original_host_setup_tick.hpp"
 #include <cassert>
@@ -87,12 +90,19 @@ class SparseHostPadSchedulerFixture final {
     std::array<IO*,3> io_{};
     MissionTicket ticket_{};
     uint8_t count_=0;
+    // Independently retained host-local detached appearance state.
+    blackcoop::OriginalAllOtherHumansSource hostSource_;
+    bo_bridge::OriginalPuppetCanonicalPoseGate hostGate_;
+    std::array<bo_bridge::OriginalBotSlotSource,bo_bridge::kOriginalBotPoolSlots> hostPool_{};
+    const std::array<uint64_t,5> hostGenerations_{0,101,202,303,404};
+    CommittedBodyDisplayConsumer hostDisplay_;
 public:
     struct Result {
         PadBatch batch{};
         std::array<int32_t,5> x{},y{},updates{},connected{};
         HostReadbackPerspectives views{};
         std::array<unsigned,4> actorEvidence{}; // rows, reads, actor checks, frame checks
+        BodyDisplayChange hostDisplay{};
     };
     void Initialize(const MissionTicket& ticket,uint8_t count){
         using namespace blackcoop;
@@ -202,6 +212,10 @@ public:
             return world_.active==1&&!world_.batch&&frame==5u+world_.frames&&
                 updated==OriginalHumanUpdateStatus::Updated;
         };
+        // Independent fixture host read clock, sampled before the
+        // observation. Neither guest receipt nor input age renews it.
+        const uint64_t hostStarted=7000000u+1000u*count_+10u*world_.frames;
+        const uint64_t hostCompleted=hostStarted+2;
         const auto readback=ReadCommittedHostActorFrame(mission,ticket,lanes_,
             scene,frame,43,updated,generations,
             std::span<const HostActorPoseBinding>(bindings.data(),count_),
@@ -233,8 +247,42 @@ public:
         }
         const auto views=BuildHostReadbackPerspectives(*readback,world_.frames);
         assert(views&&views->originalFrame==frame&&views->wireTick==world_.frames);
+        // Consume exactly the same complete captured actor frame locally.
+        // The guest Java/JNI projections below still use this readback.
+        // These host-local appearance resources are synthetic and separate
+        // from the guests' pools, and do not establish native renderability.
+        using namespace bo_bridge;
+        if(world_.frames==1){
+            hostPool_[6]={731u+count_,41,42,43,44};
+            for(uint8_t i=0;i<3;++i)
+                hostPool_[31-i]={0,0,uint32_t(51+i),uint32_t(61+i),uint32_t(71+i)};
+            assert(hostGate_.Arm(ticket.scene_epoch,ticket.nonce,1,ticket.participants,true,true));
+        }
+        const auto hostPose=IngestCommittedHostPoseFrame(mission,ticket,*readback,
+            scene,frame,43,currentFrame(),views->wireTick,hostSource_,hostStarted,hostCompleted);
+        assert(hostPose&&hostPose->self==1&&hostPose->tick==views->wireTick&&
+            hostPose->receiptMs==hostStarted);
+        PuppetPoseBatch accepted{};
+        if(world_.frames==1){
+            OriginalBotPuppetPlanner planner;
+            OriginalBotLookPlan plan{};
+            assert(planner.Bind(ticket.scene_epoch,1,ticket.participants,true,true)&&
+                planner.Plan(hostPool_,hostGenerations_,plan));
+            assert(hostGate_.Accept(plan,hostPool_,hostGenerations_,*hostPose,hostCompleted,accepted));
+        }else{
+            assert(hostGate_.AcceptContinuing(hostPool_,hostGenerations_,*hostPose,hostCompleted,accepted));
+        }
+        const auto bodies=ReadCommittedHostPuppetValues(mission,ticket,43,hostSource_,
+            hostGate_,hostPool_,hostGenerations_,true,true,currentFrame(),hostCompleted);
+        assert(bodies&&bodies->count==count_-1&&bodies->receiptMs==hostStarted&&
+            bodies->sourceTick==views->wireTick);
+        BodyDisplayChange display{};
+        assert(hostDisplay_.Poll(ticket,1,4000u+count_,bodies,display));
+        assert(display.current.self==1&&display.current.visibleMask==batch->reservedPeerMask&&
+            display.current.receiptMs==hostStarted&&display.current.sourceTick==views->wireTick&&
+            !display.retiredMask&&display.addedMask==(world_.frames==1?batch->reservedPeerMask:0));
         return {*batch,world_.x,world_.y,world_.updates,world_.connected,*views,
-            {count_,reads,actorChecks,frameChecks}};
+            {count_,reads,actorChecks,frameChecks},display};
     }
 };
 } // namespace bo_story

@@ -142,6 +142,7 @@ public final class CommittedHostInputWireFixture {
         int hostObjectiveCaptures=0,hostObjectiveRecords=0;
         int hostNpcCaptures=0,hostNpcRecords=0;
         int hostPoseRows=0,hostPoseReads=0,hostPoseChecks=0,hostFrameChecks=0;
+        int hostViews=0,hostBodyRows=0;
         final int[] offsets={0,5,10,21,30,35,40,45,111,123,125};
         for(int count=2;count<=4;count++){
             final int mask=(1<<count)-1,remote=mask&~1,rest=remote&~2;
@@ -200,7 +201,7 @@ public final class CommittedHostInputWireFixture {
                 check(at==envelope.length,"Complete sparse envelope");
                 final int[] view=pollSparseInputs(count,p,envelope,
                     400000L+1000L*count+offsets[p]);
-                check(view!=null&&view.length==13+24*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
+                check(view!=null&&view.length==21+34*(count-1)+(count-1)*(4+6*count)&&view[0]==1&&
                     view[1]==(p==0?1:0)&&view[2]==selected&&view[3]==cleared[p]&&
                     view[4]==fresh[p]&&view[5]==ticket.sceneEpoch&&view[6]==mask,
                     "Sparse native control changes at room "+count+" poll "+p);
@@ -410,6 +411,28 @@ public final class CommittedHostInputWireFixture {
                     frameChecks==4,"Complete native actor-frame readback evidence");
                 hostPoseRows+=actorRows;hostPoseReads+=actorReads;
                 hostPoseChecks+=actorChecks;hostFrameChecks+=frameChecks;
+                // Host uses the same complete actor frame but independently
+                // pinned local appearance. Compare every host body with
+                // the canonical guest projection and independent oracle.
+                final int[] hostHeader={remote,tick==1?remote:0,0,
+                    tick==1?0:moved,tick==1?1:0,tick,
+                    7000000+1000*count+10*tick,4000+count};
+                for(int value:hostHeader)
+                    check(view[readAt++]==value,"Current reciprocal host display");
+                for(int id=2;id<=count;id++){
+                    final int start=projectionStart+4+6*(id-1);
+                    final int[] pose={id,totalX[id],totalY[id],100*id,900*id,0};
+                    for(int k=0;k<pose.length;k++){
+                        final int value=view[readAt++];
+                        check(value==pose[k]&&value==view[start+k],
+                            "Host body equals same frame guest source and oracle");
+                    }
+                    final int[] appearance={33-id,6,731+count,101*id};
+                    for(int value:appearance)
+                        check(view[readAt++]==value,"Independent pinned host appearance");
+                    ++hostBodyRows;
+                }
+                ++hostViews;
                 check(readAt==view.length,"Complete scheduler and world readback");
                 ++worldFrames;
                 ++polls;if(n==0)++idle;
@@ -425,6 +448,10 @@ public final class CommittedHostInputWireFixture {
             " frameChecks="+hostFrameChecks+" guestViews="+guestViews+" remoteRows="+remoteRows+
             " bounded synthetic actor fields, existing native actor-frame reader and Java/JNI guest values; fixture only");
         check(displayViews==54&&bodyRows==126,"Complete sparse body display coverage");
+        check(hostViews==33&&hostBodyRows==66,"Complete reciprocal host display coverage");
+        System.out.println("ORIGINAL_COMMITTED_HOST_GUEST_RECIPROCAL_JVM_JNI_PASS hostViews="+hostViews+
+            " hostRows="+hostBodyRows+" guestViews="+guestViews+" guestBodyRows="+bodyRows+
+            " same captured frame, independent host and guest local display values; fixture only");
         check(intermittentSamples==18&&intermittentPolls==6&&recoveries==3&&
             continuingOtherViews==15,"Complete independent guest delivery gap coverage");
         check(npcTransfers==18&&npcViews==54&&npcRows==348,"Complete NPC battle coverage");
