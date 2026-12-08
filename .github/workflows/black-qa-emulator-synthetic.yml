@@ -84,3 +84,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch152_archive.mjs
       - name: Verify Batch 153 vertex store replacement archive only
         run: node qa/black-android-emulator/verify_batch153_archive.mjs
+      - name: Verify Batch 154 captured vertex offset switch archive only
+        run: node qa/black-android-emulator/verify_batch154_archive.mjs
