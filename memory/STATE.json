@@ -1,4 +1,27 @@
 {
+  "work69ChatOrdinaryCommittedReadbackBodyDisplayChain": {
+    "date": "2026-12-08",
+    "base": "7e1eab41a40de29f09997cfd041ffd0ff8a92e43",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 47969384946,
+      "storyJob": 147151282644,
+      "udp": 47969384951,
+      "marker": "ORIGINAL_COMMITTED_HOST_READBACK_PERSPECTIVES_PASS",
+      "disposition": "Existing cloud log verified; no manual rerun."
+    },
+    "change": "Test-only integration of current scheduler post-update readback and readback projections with the existing per-perspective committed puppet pose gates, host and guest source read checks, guest canonical source quorum, and CommittedBodyDisplayConsumer. Distinct local receiver times, independent fixture appearance identities, no changes to production, network, engine, validation, source lifetime or readiness.",
+    "test": "ORIGINAL_COMMITTED_READBACK_BODY_DISPLAY_CHAIN_PASS expected: 2–4 players/two stages, same captured post-update rows displayed by every qualified perspective, exact source tick/receipt and per-local appearance identity, no self body, guest hidden for first two distinct source frames, exact added/moved/retired masks across stage. Not run locally; new CI required. Synthetic IO, NPC source and scene proofs only.",
+    "previousOpenFailure": {
+      "tls": 47888897020,
+      "preflight": 47888896852,
+      "unverified": "GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS",
+      "disposition": "Do not rerun contradictory roster network case or change guards."
+    },
+    "next": "Verify new automatic CI and literal marker; prioritize independently proven original integration providers; do not manufacture native scene, actor lifetime or source authorization. No private path/assets/keys/lab or two-phone acceptance.",
+    "sharedGameplayVerified": false
+  },
   "work69ChatOrdinaryCommittedHostReadbackPerspectives": {
     "date": "2026-12-08",
     "base": "3b28d1ec78dea05ab553c909d670e50e49ae74dd",
