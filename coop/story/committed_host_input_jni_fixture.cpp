@@ -272,7 +272,7 @@ struct SparseGuestView {
     unsigned restartPadPoll=0,restartWorldPoll=0,restartProgressPoll=0;
     unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0,restartRecoveryPoll=0,restartResumedPadPoll=0;
     bool restartResumedWorld=false;
-    unsigned restartGapProgressPoll=0;
+    unsigned restartGapProgressPoll=0,restartNpcOnlyPoll=0;
     bo_story::BodyDisplayState restartBeforeGap{},restartAfterGap{};
     bool restartObjectRetained=false;
     std::optional<bo_story::MissionTicket> successorPrepared;
@@ -550,13 +550,24 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
     JNIEnv* env,jclass,jint count,jint frame,jint serial,jint stage){
     const bool restart=stage==0;
     if(!env||count<2||count>4||stage<0||stage>2||serial<1||
-       (restart?(!((serial==1&&frame==3)||(serial==2&&frame==6))):(serial>(stage==1?3:2)||
+       (restart?(!((serial==1&&frame==3)||(serial==2&&frame==6)||
+           ((serial==3||serial==4)&&frame==9))):(serial>(stage==1?3:2)||
            frame!=1+(stage==1?4:3)*(serial-1))))return nullptr;
     auto& host=sparse[std::size_t(count)];
     const bool successor=stage==2;
     auto& captures=restart?host.restartNpcCaptures:successor?host.successorNpcCaptures:host.npcCaptures;
     const auto boundaryCurrent=[&]()noexcept{
         if(restart){
+            if(serial>=3){
+                if(host.restartInputPoll!=5||host.restartRecoveryCapture!=3||
+                    host.restartResumedInputPoll!=3)return false;
+                for(uint8_t self=2;self<=uint8_t(count);++self){
+                    const auto& guest=sparseGuestWorlds[std::size_t(count)*5u+self];
+                    if(!guest.restartResumedWorld||guest.restartGapProgressPoll!=6||
+                        guest.restartNpcOnlyPoll!=unsigned(serial-3))return false;
+                }
+                return true;
+            }
             if(serial==2){
                 if(host.restartInputPoll!=5||host.restartRecoveryCapture!=1)return false;
                 for(uint8_t self=2;self<=uint8_t(count);++self)
@@ -591,19 +602,22 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureSparseHostNpcs(
     };
     std::array<Row,32> rows{};
     for(uint32_t i=0;i<rows.size();++i){
-        const bool active=restart?(i==5||i==22):successor?
+        const bool active=restart?(serial==3?(i==5||i==17):
+            serial==4?(i==17||i==29):(i==5||i==22)):successor?
             (i==19||(serial==1&&i==3)):
             ((serial==1&&i<25)||(serial==2&&(i==0||i==24)));
         if(active){
             auto& row=rows[i];
             row.model=0x200000u+i*0x100u;
             row.controller=0x300000u+i*0x100u;
-            row.x=(restart?(serial==2?7.5f:7.f):successor?4.f:1.f)+float(i)/100.f;
+            row.x=(restart?(serial==4?8.5f:serial==3?8.f:serial==2?7.5f:7.f):successor?4.f:1.f)+float(i)/100.f;
             row.y=(restart?-8.f:successor?-5.f:-2.f)-float(i)/100.f;
             row.z=(restart?9.f:successor?6.f:3.f)+float(i)/100.f;
-            row.hp=restart?(serial==2?55.f:60.f)-float(i)/100.f:successor?(serial==1?80.f-float(i)/100.f:0.f):
+            row.hp=restart?(serial==3&&i==5?0.f:
+                (serial==4?38.f:serial==3?42.f:serial==2?55.f:60.f)-float(i)/100.f):successor?(serial==1?80.f-float(i)/100.f:0.f):
                 (serial==1?100.f-float(i)/100.f:i==0?95.f:0.f);
-            row.dead=uint8_t(serial==2&&i==(successor?19u:24u));
+            row.dead=uint8_t((restart&&serial==3&&i==5)||
+                (!restart&&serial==2&&i==(successor?19u:24u)));
         }
     }
     // A model-only row remains omitted even for a valid empty AI frame.
@@ -3028,6 +3042,132 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartResumedWor
     env->SetIntArrayRegion(out,0,jsize(used),result.data());
     if(env->ExceptionCheck())return nullptr;
     stream.restartResumedWorld=true;
+    return out;
+}
+
+
+ // Independently arriving complete NPC frames must not accept another
+ // human pose, advance its history, or renew its earlier receive budget.
+ // All rows and clocks remain synthetic; no engine callback is involved.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartNpcOnly(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray npcFrame,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||phase<1||phase>3||
+        bool(npcFrame)!=(phase<=2)||localAt<=0)return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+self];
+    const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
+    const uint64_t humanAt=900000u+10000u*count+1000u*self+410u;
+    const uint64_t now=uint64_t(localAt),scene=uint64_t(6800+10*count+self);
+    if(host.restartNpcCaptures!=unsigned(phase==1?3:4)||!stream.restartResumedWorld||
+        stream.restartGapProgressPoll!=6||stream.restartNpcOnlyPoll+1u!=unsigned(phase)||
+        !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self))||
+        now!=humanAt+(phase==1?25u:phase==2?70u:81u))return nullptr;
+    const bool shown=phase<=2;
+    const auto priorPlayers=stream.players;
+    assert(priorPlayers.Tick()==9&&priorPlayers.Fresh(now)==shown&&
+        priorPlayers.Fresh(humanAt+80)&&!priorPlayers.Fresh(humanAt+81));
+    if(npcFrame){
+        std::array<jint,15> raw{};
+        if(env->GetArrayLength(npcFrame)!=jsize(raw.size())||env->ExceptionCheck())return nullptr;
+        env->GetIntArrayRegion(npcFrame,0,jsize(raw.size()),raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<int32_t,15> words{};
+        for(std::size_t i=0;i<words.size();++i)words[i]=int32_t(raw[i]);
+        if(words[1]!=phase+2||words[2]!=2||
+            !stream.npcs.IngestScoped(key,words.data(),words.size(),now-2,100,[now]{return now;}))
+            return nullptr;
+    }
+    const auto npcTick=uint32_t(phase==1?3:4);
+    assert(stream.npcs.Tick()==npcTick&&stream.npcs.Fresh(now)&&stream.npcs.MatchesSourceScope(key));
+    OriginalNpcValue removed{},added{};
+    const uint8_t removedSlot=phase==1?22:5,addedSlot=phase==1?17:29;
+    assert(!stream.npcs.Read(removedSlot,now,removed)&&stream.npcs.Read(addedSlot,now,added)&&
+        added.healthCenti>0&&!added.flags);
+    if(phase==1){
+        OriginalNpcValue dead{};
+        assert(stream.npcs.Read(5,now,dead)&&dead.healthCenti==0&&dead.flags==1);
+    }
+    const bool coherent=stream.barrier.Observe(key,scene,stream.players,stream.npcs,now);
+    assert(coherent==shown&&stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now)==shown);
+    const auto clock=[now]{return now;};
+    bo_story::GuestTeamBattleView battle{};
+    assert(bo_story::PrepareGuestTeamBattleView(key,scene,stream.barrier,stream.players,
+        stream.npcs,clock,battle)==shown);
+    const auto bodies=bo_story::ReadCommittedGuestPuppetValues(stream.mission,ticket,key,scene,
+        stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
+        true,true,now);
+    assert(bool(bodies)==shown);
+    // Even the wider raw pose window still owns tick9; it never makes
+    // the expired, shorter canonical human source eligible for display.
+    PuppetPoseWindow rawWindow{};
+    assert(stream.gate.ReadPinnedPoseWindow(ticket.scene_epoch,ticket.nonce,uint8_t(self),
+        ticket.participants,true,true,stream.pool,stream.generations,now,rawWindow)&&
+        rawWindow.current.sourceTick==9&&rawWindow.current.receiptMs==humanAt&&
+        rawWindow.hasPrevious&&rawWindow.previous.sourceTick==8&&
+        rawWindow.previous.receiptMs==humanAt-20);
+    bo_story::CommittedBodyMotionDisplayState motion{};
+    assert(stream.motion.Poll(ticket,uint8_t(self),3,43,bodies,motion));
+    const auto others=uint8_t(ticket.participants&~(1u<<(self-1)));
+    const auto& change=motion.display;
+    assert(change.current.visibleMask==(shown?others:0)&&!change.addedMask&&!change.movedMask&&
+        change.retiredMask==(shown?0:others)&&change.replaceAll==!shown);
+    if(shown){
+        assert(bodies->sourceTick==9&&bodies->receiptMs==humanAt&&
+            change.current.sourceTick==9&&change.current.receiptMs==humanAt&&
+            battle.humanTick==9&&battle.npcTick==npcTick&&battle.allyCount==count-1&&battle.npcCount==2);
+        for(uint8_t i=0;i<bodies->count;++i){
+            const auto& row=bodies->humans[i];
+            assert(bo_story::SameBodyDisplayAssignment(row,stream.restartBeforeGap.bodies[row.id])&&
+                motion.desiredClip[row.id]==1);
+        }
+    }else{
+        assert(!battle.allyCount&&!battle.npcCount&&!change.current.sourceTick&&!change.current.receiptMs);
+        for(auto clip:motion.desiredClip)assert(!clip);
+    }
+    PuppetDisplaySample sample{};
+    assert(stream.sampler.Poll(stream.mission,ticket,key,scene,3,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,
+        humanAt,now,sample)&&sample.count==(shown?count-1:0));
+    if(shown)assert(sample.toTick==9&&sample.toReceiptMs==humanAt&&sample.sampleMs==humanAt);
+    else assert(!sample.fromTick&&!sample.toTick&&!sample.sampleMs);
+    auto& io=stream.partIO;
+    OriginalUnitPropPartSample endpoint{},neighbor{};
+    for(uint8_t part=0;part<3;++part)
+        assert(io.SampleOriginalPart(io.authored,part,endpoint)&&!endpoint.healthBits&&endpoint.definition==UINT32_MAX);
+    const unsigned natural=((count+self)&1)!=0?1u:0u;
+    assert(io.SampleOriginalPart(io.neighbor,0,neighbor)&&neighbor.healthBits==0x40400000u&&neighbor.definition==77&&
+        io.publication.Generation()==7&&io.writes==3u-natural&&io.leasedWrites==io.writes&&
+        !stream.objects.Pending()&&!stream.objects.Poisoned()&&
+        stream.players.Tick()==9&&stream.players.Fresh(now)==shown);
+    if(shown)assert(stream.players.SameAcceptedFrame(priorPlayers,now));
+    std::array<jint,19+12+7*3> result{};
+    std::size_t used=0;
+    const jint header[]={9,jint(npcTick),shown?1:0,1,coherent?1:0,
+        battle.allyCount,battle.npcCount,bodies?bodies->count:0,
+        jint(change.current.sourceTick),jint(change.current.receiptMs),change.current.visibleMask,
+        change.retiredMask,change.addedMask,change.movedMask,jint(rawWindow.current.receiptMs),
+        jint(sample.count),removedSlot,addedSlot,7};
+    for(jint word:header)result[used++]=word;
+    for(uint8_t i=0;i<battle.npcCount;++i){
+        const auto& row=battle.npcs[i];
+        const jint fields[]={row.slot,row.x,row.y,row.z,row.healthCenti,row.flags};
+        for(jint word:fields)result[used++]=word;
+    }
+    for(uint8_t i=0;i<sample.count;++i){
+        const auto& row=sample.humans[i];
+        const auto& current=change.current.bodies[row.id];
+        assert(bo_story::SameBodyDisplayAssignment(row,current)&&bo_story::SameBodyDisplayPose(row,current));
+        const jint fields[]={row.id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags,
+            jint(motion.desiredClip[row.id])};
+        for(jint word:fields)result[used++]=word;
+    }
+    assert(used<=result.size());
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++stream.restartNpcOnlyPoll;
     return out;
 }
 

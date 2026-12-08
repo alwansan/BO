@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcOnlyJvmJni": {
+    "date": "2026-12-08",
+    "base": "3de79651680ef308f7255ce03822af9d74269e93",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48091541620,
+      "storyJob": 147566199406,
+      "udp": 48091541585,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_GAP_PROGRESS_JVM_JNI_PASS captures=3 records=81 hidden=18 completedDuringGap=6 restored=6 held=6 resumed=6 rows=486 partsStable=36",
+      "disposition": "Verified exact marker. Prior TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only independent NPC samples 3/4 after recovered host tick9, valid changed membership 5/17 then 17/29, dead slot5 in first sample, ordinary Java codec and scoped JNI NPC inbox. Same human source and pinned display/history remain at tick9 with original receipt and no new acceptance; at human budget+1 hide despite current NPC values. Check same objective selection and three depleted parts, neighbor and empty FIFO. No production, guards, workflow or lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_ONLY_JVM_JNI_PASS captures=6 sourceRows=12 transfers=12 removed=12 added=12 dead=6 sameHuman=12 bodyRows=28 hidden=6 retired=6 partsStable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Only isolated synthetic NPC values, source clocks, memory, controls and appearance; actual original actor lifecycle, live transport, engine and two-phone play unproven.",
+    "next": "Verify CI and exact marker; no rerun of known conflicting roster case or private path/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartGapProgressJvmJni": {
     "date": "2026-12-08",
     "base": "02d88ace3fd8061b69aaee39d11852fb107aed64",

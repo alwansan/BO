@@ -1,3 +1,13 @@
+## Chat Work — تحديث NPC مستقل دون تجديد مصدر البشر، 2026-12-08
+
+على `3de79651680ef308f7255ce03822af9d74269e93`: Story48091541620/job147566199406 وUDP48091541585 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_GAP_PROGRESS_JVM_JNI_PASS captures=3 records=81 hidden=18 completedDuringGap=6 restored=6 held=6 resumed=6 rows=486 partsStable=36. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: لقطتا NPC اصطناعيتان seq3/4 بعد tick9، قائمة 5/17 ثم 17/29؛ slot5 ميت في الأولى. Java codec ثم JNI وصندوق NPC نفسه. لا إطار بشر جديد أو تجديد للوقت، ولا إعادة قبول للبوابة. نفس العرض والحركة والتاريخ حتى انتهاء budget البشر عند +81، ثم الإخفاء رغم صلاحية NPC. ثبات أحدث أهداف Java والأجزاء الثلاثة والجار وFIFO. لا محرك أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_NPC_ONLY_JVM_JNI_PASS captures=6 sourceRows=12 transfers=12 removed=12 added=12 dead=6 sameHuman=12 bodyRows=28 hidden=6 retired=6 partsStable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسار خاص أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اكتمال أهداف جديدة أثناء فجوة المصادر، 2026-12-08
 
 على `02d88ace3fd8061b69aaee39d11852fb107aed64`: Story48089641356/job147559447854 وUDP48089641433 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_GAP_APPEARANCE_JVM_JNI_PASS hidden=18 retired=6 restored=6 held=6 oldHistoryExcluded=12 recoveredRows=28 newWindows=6 interpolated=14 moving=3. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
