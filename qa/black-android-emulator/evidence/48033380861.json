@@ -1,0 +1,63 @@
+{
+  "run": 48033380861,
+  "job": 147363851025,
+  "regressionRun": 48033380687,
+  "sourceRevision": "93e3983c91888ab30093d14d2554c0b4acfde686",
+  "evidenceKind": "source_self_test_failure_before_emulator",
+  "outcome": "java_mutation_target_absent",
+  "workflowConclusion": "failure",
+  "sourceSelfTestConclusion": "failure",
+  "runtimeStepConclusion": "skipped",
+  "aggregateArtifactCount": 0,
+  "inventorySelfTest": {
+    "inventoryOraclePassed": true,
+    "noBundledRetry": true,
+    "incompletePackageRejected": true,
+    "missingPackageFailureStops": true,
+    "rawSdkOutputRetained": false,
+    "initialDataLayoutOraclePassed": true,
+    "missingOrAmbiguousDataRejected": true
+  },
+  "logExcerpts": [
+    "{\"inventoryOraclePassed\": true, \"noBundledRetry\": true, \"incompletePackageRejected\": true, \"missingPackageFailureStops\": true, \"rawSdkOutputRetained\": false, \"initialDataLayoutOraclePassed\": true, \"missingOrAmbiguousDataRejected\": true}",
+    "Traceback (most recent call last):",
+    "  File \"/home/runner/work/BO/BO/qa/black-android-emulator/x86_app_point_coord_draw/arm_texture_layers_probe.py\", line 683, in <module>",
+    "    self_test()",
+    "  File \"/home/runner/work/BO/BO/qa/black-android-emulator/x86_app_point_coord_draw/arm_texture_layers_probe.py\", line 261, in self_test",
+    "    mutant=java.replace(old,new,1);assert mutant!=java and not java_oracle(mutant);rejected+=1",
+    "AssertionError",
+    "##[error]Process completed with exit code 1.",
+    "##[warning]No files were found with the provided path: /home/runner/work/_temp/black-x86-app-point-coord-draw/aggregate.json. No artifacts will be uploaded."
+  ],
+  "sourceBlobs": {
+    "java": "58a8e74abe6ea8e48a938943fc5a0401129d14d4",
+    "python": "44ad07189be1e5f71eaf2e94b26eb65d786709bb",
+    "c": "db1f956f8cd1501dbfababf5bd27d6e109b02753",
+    "diagnosticMap": "b6739b42e1d97c7505a08083d960d64f89e802eb"
+  },
+  "javaSnapshot": {
+    "declaration": "static final long[] EXPECTED={62L,8L,1L,1L,1L,1L,1L,1L,1L,1L,1L,1L,1L,1L,1L,1L,2L,13L,1L,2L,2L,1L,6L,6L,1L,1L,6L,6L,256L,2220020165L,256L,1946587589L,256L,3984691653L,256L,1946587589L,1536L,768L,1L,10L,1L,1L,1L,1L,1L,1L,2L,4L,1L,3L,2L,2L,2L,2L,1L,4L,2L,4L,256L,2220020165L,256L,1946587589L,2L,4L,1L,1L,1L,1L,2L,2L,4L,2L,2L,2L,2L,2L,2L,96L,2L,2L,1L,3L,14L,32L,32L,3L,3L,3L,2L,2L,3L,1L,1L,2L,1L,29L};",
+    "fields": "static final String[] FIELDS={\"machine\",\"pointerBytes\",\"uidMatches\",\"pidMatches\",\"tidMatches\",\"displayInitialized\",\"apiBound\",\"rgbaPbufferConfigVerified\",\"pbufferCreated\",\"pbufferDimensionsVerified\",\"contextCreated\",\"clientVersionAdmitted\",\"currentBindingVerified\",\"glMajorAdmitted\",\"mrtLimitsAdmitted\",\"framebufferCreated\",\"targetTexturesCreated\",\"targetRoutingChecks\",\"rasterStateVerified\",\"compiledShaders\",\"linkedPrograms\",\"vertexArrayCreated\",\"queryAttempts\",\"queryNoErrorCount\",\"initialDraws\",\"returnedFirstProgramDraws\",\"targetClears\",\"readbacks\",\"read0Matches\",\"read0Hash\",\"read1Matches\",\"read1Hash\",\"read2Matches\",\"read2Hash\",\"read3Matches\",\"read3Hash\",\"totalByteComparisons\",\"disabledTargetBytes\",\"bindingsCleared\",\"glObjectsDeleted\",\"glErrorsAbsent\",\"bindingReleased\",\"contextDestroyed\",\"surfaceDestroyed\",\"displayTerminated\",\"callerRetained\",\"uniformWrites\",\"uniformReadbackMatches\",\"vertexBufferCreated\",\"vertexAttributeVerified\",\"activeInterfaceCountsVerified\",\"activeInterfaceMaxNameLengthsVerified\",\"activeInterfaceRecordsVerified\",\"enumeratedLocationsVerified\",\"arrayLocationsVerified\",\"inactiveProgramElementReadbacks\",\"bulkUniformCalls\",\"bulkUniformElementsReadbacks\",\"read4Matches\",\"read4Hash\",\"read5Matches\",\"read5Hash\",\"programIsolationChecks\",\"currentProgramElementReadbacks\",\"secondProgramDraws\",\"secondProgramLocationsVerified\",\"returnedFirstProgramVerified\",\"distinctProgramsVerified\",\"matchingShaderAttachments\",\"pointCoordStages\",\"pointCoordBindingChecks\",\"pointCoordStoreStateChecks\",\"pointCoordPointerChecks\",\"pointCoordReadCalls\",\"pointCoordMapStateChecks\",\"pointCoordUnmaps\",\"pointCoordPostUnmappedChecks\",\"pointCoordReadBytes\",\"pointCoordCompletionChecks\",\"pointCoordDisabledDraws\",\"pointCoordEnabledDraws\",\"pointCoordDrawPointerChecks\",\"pointCoordDrawVertices\",\"pointCoordCoveredPixels\",\"pointCoordClearedPixels\",\"pointCoordPreclearChecks\",\"pointCoordDrawStateChecks\",\"pointCoordRestoreChecks\",\"pointCoordAttachmentChecks\",\"pointCoordSeedClears\",\"pointCoordSeedStateChecks\",\"pointCoordRetired\",\"pointCoordPointDraws\",\"pointCoordPointVertices\",\"pointCoordPointStateChecks\",\"eventCount\"};",
+    "queries": "static final String[] QUERY_FIELDS={\"uniformActiveLocationCategory\",\"uniformActiveErrorCategory\",\"uniformAbsentLocationCategory\",\"uniformAbsentErrorCategory\",\"attributeActiveLocationCategory\",\"attributeActiveErrorCategory\",\"attributeAbsentLocationCategory\",\"attributeAbsentErrorCategory\",\"fragmentActiveLocationCategory\",\"fragmentActiveErrorCategory\",\"fragmentAbsentLocationCategory\",\"fragmentAbsentErrorCategory\",\"activeUniformCountCategory\",\"activeUniformCountErrorCategory\",\"activeUniformMaxNameLengthCategory\",\"activeUniformMaxNameLengthErrorCategory\",\"activeUniformReturnedLengthCategory\",\"activeUniformSizeCategory\",\"activeUniformTypeCategory\",\"activeUniformNameMatchCategory\",\"activeUniformBufferGuardCategory\",\"activeUniformEnumerationErrorCategory\",\"activeUniformRequeryLocationCategory\",\"activeUniformRequeryExactLocationCategory\",\"activeUniformRequeryErrorCategory\",\"activeAttributeCountCategory\",\"activeAttributeCountErrorCategory\",\"activeAttributeMaxNameLengthCategory\",\"activeAttributeMaxNameLengthErrorCategory\",\"activeAttributeReturnedLengthCategory\",\"activeAttributeSizeCategory\",\"activeAttributeTypeCategory\",\"activeAttributeNameMatchCategory\",\"activeAttributeBufferGuardCategory\",\"activeAttributeEnumerationErrorCategory\",\"activeAttributeRequeryLocationCategory\",\"activeAttributeRequeryExactLocationCategory\",\"activeAttributeRequeryErrorCategory\",\"arrayZeroLocationCategory\",\"arrayZeroAliasCategory\",\"arrayZeroErrorCategory\",\"arrayOneLocationCategory\",\"arrayOneDistinctCategory\",\"arrayOneErrorCategory\",\"arrayOutOfRangeLocationCategory\",\"arrayOutOfRangeErrorCategory\"};",
+    "mutationLine": "    for old,new in ((\"2220020165L\",\"2220020165\"),(\"2220020165L\",\"399059433\"),('\"machine\",\"pointerBytes\"','\"pointerBytes\",\"machine\"'),(\"EXPECTED={62,8,\",\"EXPECTED={62,8,8,\"),('\"uniformActiveLocationCategory\"','\"fakeCategory\"')):",
+    "assertionLine": "        mutant=java.replace(old,new,1);assert mutant!=java and not java_oracle(mutant);rejected+=1"
+  },
+  "inferredFailure": {
+    "mutationOrdinal": 4,
+    "target": "EXPECTED={62,8,",
+    "replacement": "EXPECTED={62,8,8,",
+    "targetOccurrences": 0,
+    "unchangedMutation": true,
+    "observedIndividualMutationIndex": false
+  },
+  "acceptance": {
+    "sourceSelfTestPassed": false,
+    "emulatorExecuted": false,
+    "pointCoordAcceptance": false,
+    "nativeArm64Acceptance": false,
+    "gameplayAcceptance": false,
+    "physicalPhonePairAcceptance": false,
+    "batch187Acceptance": false,
+    "batch189AcceptanceUnchanged": true
+  }
+}
