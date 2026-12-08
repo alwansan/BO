@@ -224,3 +224,7 @@ jobs:
         run: node qa/black-android-emulator/verify_host_cross_process_fd_archive.mjs
       - name: Verify prospective diagnostic retention and runtime gate parity offline
         run: python3 qa/black-android-emulator/verify_prospective_runtime_retention.py
+      - name: Verify prospective diagnostic retention archive only
+        run: node qa/black-android-emulator/verify_prospective_retention_archive.mjs
+      - name: Observe pinned version helper diagnostic boundaries with fake IO only
+        run: python3 qa/black-android-emulator/verify_version_helper_fake_io.py

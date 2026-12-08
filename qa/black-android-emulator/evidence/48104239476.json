@@ -1,0 +1,183 @@
+{
+  "run": 48104239476,
+  "job": 147611502859,
+  "sourceRevision": "a21d424cd80ce6eb8b834879b63f334e60af7ace",
+  "workflowConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48102233474,
+    "archiveOnly": true,
+    "negativeControlsRejected": 66,
+    "totalComparedBytes": 183,
+    "hostCrossProcessVerified": true,
+    "androidIpcExecuted": false
+  },
+  "aggregate": {
+    "androidAcceptance": false,
+    "candidateAppliedToRuntime": false,
+    "emulatorExecuted": false,
+    "fixtureCount": 15,
+    "fixtures": {
+      "absentProvisionFailure": {
+        "failureReason": "emulator_provision_failed",
+        "newlyRetainedDiagnostic": null,
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 0
+      },
+      "existingSuccess": {
+        "failureReason": null,
+        "newlyRetainedDiagnostic": null,
+        "provisionCalls": 0,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "initialLoaderFailure": {
+        "failureReason": "emulator_version_command_failed_with_diagnostic",
+        "newlyRetainedDiagnostic": "initialVersionDiagnostic",
+        "provisionCalls": 0,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "initialNoMutationFailure": {
+        "failureReason": "emulator_not_discoverable",
+        "newlyRetainedDiagnostic": "initialVersionDiagnostic",
+        "provisionCalls": 0,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "initialOsFailure": {
+        "failureReason": "synthetic_os_error",
+        "newlyRetainedDiagnostic": "initialVersionDiagnostic",
+        "provisionCalls": 0,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "initialPartialFailure": {
+        "failureReason": "emulator_not_from_selected_sdk",
+        "newlyRetainedDiagnostic": "initialVersionDiagnostic",
+        "provisionCalls": 0,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "newSuccess": {
+        "failureReason": null,
+        "newlyRetainedDiagnostic": null,
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "oldProvisionFailure": {
+        "failureReason": "emulator_provision_failed",
+        "newlyRetainedDiagnostic": null,
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "oldThenLoaderFailure": {
+        "failureReason": "emulator_version_command_failed_with_diagnostic",
+        "newlyRetainedDiagnostic": "runtimeDiagnostic",
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 2
+      },
+      "oldThenSuccess": {
+        "failureReason": null,
+        "newlyRetainedDiagnostic": null,
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 2
+      },
+      "provisionedLoaderFailure": {
+        "failureReason": "emulator_version_command_failed_with_diagnostic",
+        "newlyRetainedDiagnostic": "runtimeDiagnostic",
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "syntheticNonzeroExitGate": {
+        "failureReason": "runtime_version_gate",
+        "newlyRetainedDiagnostic": null,
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "tooOldAfterProvision": {
+        "failureReason": "runtime_version_gate",
+        "newlyRetainedDiagnostic": null,
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "unresolvedDependencyGate": {
+        "failureReason": "libpulse_dependency_not_verified",
+        "newlyRetainedDiagnostic": null,
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      },
+      "verifiedRepairGate": {
+        "failureReason": null,
+        "newlyRetainedDiagnostic": null,
+        "provisionCalls": 1,
+        "sameControlTrace": true,
+        "sameFailureStage": true,
+        "sameGateOutcome": true,
+        "sameRepairState": true,
+        "versionCalls": 1
+      }
+    },
+    "historicalRootCauseVerified": false,
+    "originalSourceChanged": false,
+    "outcome": "BATCH212_PROSPECTIVE_RETENTION_GATE_PARITY_SYNTHETIC_PASS",
+    "permissionsChanged": false,
+    "retainedFailureDiagnostics": 6,
+    "sdkInstallExecuted": false
+  },
+  "sourceBlobs": {
+    "candidate": "8f816579cd4bcd777341e3f4a85a78a39c705d70",
+    "caller": "03ede8a22b1d66ddc7490fceb91ee06469bedc01",
+    "helper": "3b221730bf615dcdf74d642af1fa74456739804c"
+  }
+}
