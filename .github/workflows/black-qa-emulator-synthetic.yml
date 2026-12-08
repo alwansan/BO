@@ -160,3 +160,5 @@ jobs:
         run: node qa/black-android-emulator/verify_batch190_first_archive.mjs
       - name: Verify Batch 190a point-coordinate archive only
         run: node qa/black-android-emulator/verify_batch190a_archive.mjs
+      - name: Verify Batch 191 failed line vertex-ID archive only
+        run: node qa/black-android-emulator/verify_batch191_archive.mjs
