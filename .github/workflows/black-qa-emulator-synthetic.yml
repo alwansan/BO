@@ -284,3 +284,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_mremap_archive.mjs
       - name: Verify host anonymous madvise dontneed archive only
         run: node qa/black-android-emulator/verify_host_madvise_dontneed_archive.mjs
+      - name: Verify host splice offsets archive only
+        run: node qa/black-android-emulator/verify_host_splice_offsets_archive.mjs
