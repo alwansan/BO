@@ -1,3 +1,13 @@
+## Chat Work — اختيار نية حركة الأجسام من نشرات المجدول، 2026-12-09
+
+على `ae650cc4eb8c3efd0ddb525617ed2f74d124c523`: Story48369783642/job148538534775 وUDP48369783613 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_DISPLAY_SAMPLE_JVM_JNI_PASS samples=24 interpolated=12 endpoints=12 boundary=6 fallback=6 bodyRows=56 midpointRows=28. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: CommittedBodyMotionDisplay مستقل يبدأ من tick54 ثم tick55، تقارير صالحة جديدة عبر tap/codec/host scheduler frame61/tick56. للضيفين2/4 حركتان على X فتظهر نية المشي؛ الضيف3 يتحرك Y فقط في tick56 فلا يكتمل شرط المشي، المضيف ثابت. قراءة رابعة لنفس المصدر لا تغيير clip أو movedMask. oracle Java مستقل، ثبات هويات الأجسام وreceipt وحدود صلاحية NPC37، الأحداث125 والأجزاء بلا كتابة، الأهداف seq19 ثابتة. لا أصول animation أو renderer أو محرك أو TLS حي أو تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_CLIPS_JVM_JNI_PASS captures=6 publications=3 samples=24 bodyRows=56 walking=10 quiet=6 yOnlyIdle=6 objectiveRows=162 npcRows=192. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استيفاء عرض البشر بين نشرات المجدول بعد الأحداث، 2026-12-09
 
 على `5700b1a8354927938215814e3b9a36a157329a97`: Story48367743443/job148531202222 وUDP48367743531 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_AFTER_EVENTS_JVM_JNI_PASS captures=6 publications=3 hostRows=9 wireRows=20 receptions=6 stable=6 bodyRows=14 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
