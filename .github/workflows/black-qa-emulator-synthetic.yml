@@ -334,3 +334,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_statx_metadata_failure_archive.mjs
       - name: Verify host openat2 positive archive only
         run: node qa/black-android-emulator/verify_host_openat2_positive_archive.mjs
+      - name: Verify host symlink descriptor archive only
+        run: node qa/black-android-emulator/verify_host_symlink_descriptor_archive.mjs
