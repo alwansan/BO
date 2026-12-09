@@ -1,0 +1,265 @@
+{
+  "run": 48298861541,
+  "job": 148285447429,
+  "sourceRevision": "075129cf9aceaf340deed7581a33899d3bebe1a2",
+  "workflowConclusion": "success",
+  "regressionRun": 48298861071,
+  "regressionJob": 148285445264,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48293476571,
+    "archiveOnly": true,
+    "negativeControlsRejected": 265,
+    "eventCount": 8,
+    "comparedBytes": 304,
+    "hostInotifyOneshotVerified": true,
+    "androidInotifyOneshotExecuted": false
+  },
+  "selfTest": {
+    "expectedComparedBytes": 1320,
+    "expectedIdentities": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "expectedImageSha256": [
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "78f42c5af0fe7e2a9307e25c5b1dfb80092d6de180967374ea7758fb2e43a8bd",
+        "78f42c5af0fe7e2a9307e25c5b1dfb80092d6de180967374ea7758fb2e43a8bd",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "78f42c5af0fe7e2a9307e25c5b1dfb80092d6de180967374ea7758fb2e43a8bd",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ]
+    ],
+    "expectedOffsets": [
+      [
+        11,
+        19,
+        19
+      ],
+      [
+        11,
+        11,
+        19
+      ],
+      [
+        28,
+        28,
+        32
+      ],
+      [
+        37,
+        37,
+        32
+      ],
+      [
+        44,
+        32
+      ]
+    ],
+    "expectedPatch": [
+      49,
+      23
+    ],
+    "expectedReadLengths": [
+      17,
+      13,
+      9,
+      7
+    ],
+    "expectedReadSha256": [
+      "51973c0a6a6a440421f78c5fcf2ba7dd62bda9143f118f1fb55810594c8029e2",
+      "1308a783be483ad7c1942f70b3e531591ed563b0a314de34e1374dae7bdd9a6a",
+      "b0306f8e5a42adddecf2cf02bb4c25678738e445690b65ba691f307619ba2ce5",
+      "f71bcf2e6bc2f251e5ed24d89aab8541527edb3120e477a458f2cf56197d06dd"
+    ],
+    "fixtureAssertions": 14,
+    "hostDup2ReplacementExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidDup2ReplacementExecuted": false,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedDescriptors": 3,
+    "comparedBytes": 1320,
+    "concurrentReplacementTested": false,
+    "crossProcessTested": false,
+    "displacedDescriptionSurvivedVerified": true,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_dup2_replacement",
+    "externalNetworkUsed": false,
+    "fullImageReadbacks": 14,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostDup2ReplacementVerified": true,
+    "hostMachine": "x86_64",
+    "implicitReplacements": 1,
+    "independentOffsetVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedIdentities": [
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "observedImageSha256": [
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "78f42c5af0fe7e2a9307e25c5b1dfb80092d6de180967374ea7758fb2e43a8bd",
+        "78f42c5af0fe7e2a9307e25c5b1dfb80092d6de180967374ea7758fb2e43a8bd",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "78f42c5af0fe7e2a9307e25c5b1dfb80092d6de180967374ea7758fb2e43a8bd",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ]
+    ],
+    "observedOffsets": [
+      [
+        11,
+        19,
+        19
+      ],
+      [
+        11,
+        11,
+        19
+      ],
+      [
+        28,
+        28,
+        32
+      ],
+      [
+        37,
+        37,
+        32
+      ],
+      [
+        44,
+        32
+      ]
+    ],
+    "observedPatch": [
+      49,
+      23
+    ],
+    "observedReadLengths": [
+      17,
+      13,
+      9,
+      7
+    ],
+    "observedReadSha256": [
+      "51973c0a6a6a440421f78c5fcf2ba7dd62bda9143f118f1fb55810594c8029e2",
+      "1308a783be483ad7c1942f70b3e531591ed563b0a314de34e1374dae7bdd9a6a",
+      "b0306f8e5a42adddecf2cf02bb4c25678738e445690b65ba691f307619ba2ce5",
+      "f71bcf2e6bc2f251e5ed24d89aab8541527edb3120e477a458f2cf56197d06dd"
+    ],
+    "outcome": "host_dup2_replacement_oracle_pass",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "positionedPatchVerified": true,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "run": "48298861541",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sharedOffsetVerified": true,
+    "sourceCloseSurvivalVerified": true,
+    "sourceRevision": "075129cf9aceaf340deed7581a33899d3bebe1a2",
+    "stage": "complete",
+    "targetIdentityReplacedVerified": true,
+    "timingPerformanceVerified": false
+  },
+  "artifact": {
+    "id": 16281661853,
+    "name": "black-host-dup2-replacement-aggregate",
+    "sizeBytes": 1175,
+    "digest": "sha256:9739950d233f59369914a1e135d77e8fbc36384761eae1f8c0f9acf287478f97",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "1012c3121ba11fbdd769119b78320e386fa6d41e",
+    "workflow": "3fa51bc76bf65870a168edcb67c56cfe678f0d6f"
+  }
+}

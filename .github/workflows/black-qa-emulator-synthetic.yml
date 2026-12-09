@@ -302,3 +302,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_eventfd_saturation_archive.mjs
       - name: Verify host inotify one-shot archive only
         run: node qa/black-android-emulator/verify_host_inotify_oneshot_archive.mjs
+      - name: Verify host dup2 replacement archive only
+        run: node qa/black-android-emulator/verify_host_dup2_replacement_archive.mjs
