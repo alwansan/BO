@@ -412,3 +412,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_posix_record_locks_archive.mjs
       - name: Verify host process-shared POSIX semaphores archive only
         run: node qa/black-android-emulator/verify_host_process_semaphores_archive.mjs
+      - name: Verify host POSIX named shared memory archive only
+        run: node qa/black-android-emulator/verify_host_named_shm_archive.mjs
