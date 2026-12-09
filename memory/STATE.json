@@ -1,4 +1,24 @@
 {
+  "workChatCommittedHostSameFrameControlRefresh": {
+    "date": "2026-12-10",
+    "base": "2ab7a6a16ed4a16fa2b755fd38ad230ceba0d621",
+    "validation": {
+      "story": 48407264684,
+      "storyJob": 148672833192,
+      "udp": 48407264391,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_STAGGERED_LANE_INPUT_SELECTION_PASS cases=6 frames=12 reports=36 blocked=48 rows=24 repeated=12",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: after current-frame lane proofs are all complete, rotate the focus peer across 2–4 humans and two committed stages. Seed valid distinct active rows for every peer, then only focus sends valid neutral and reversed active values at the same original frame, followed by a read with no new report. Check full detached observation, pad preview and committed control transition values, changed focus bit only, no cleared bit, connected neutral distinct from absence, exact unchanged other peer rows and detached baseline/neutral snapshots retained. Two extra ingress polls within existing hold. No production/guard/workflow/lab change.",
+    "test": "ORIGINAL_COMMITTED_HOST_SAME_FRAME_CONTROL_REFRESH_PASS cycles=12 seedRows=28 reports=24 captures=48 rows=112 retained=24 historicalRows=56 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached input values, cache hints and synthetic original lane proofs only; no actual port injection, engine dispatch, combat, live TLS or two-phone proof.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostStaggeredLaneInputSelection": {
     "date": "2026-12-10",
     "base": "8c5e03ea19b89aac0acac9ad6fc81939a5784402",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: continue ordinary committed host gameplay input observation across 2-4 humans and two stages. Two new synthetic original frames per case, per-peer valid scoped input reports arrive in descending then ascending order as independently modeled current-frame lane observations advance. First peer replaces its report before the final lane observation; both current observation and pad preview stay unavailable while lane proofs incomplete, then select exact newest command per peer, compact reserved ports, independent axes/look/yaw/action intent and unchanged local frame/ticket/generation. Repeat with no new input. Existing checks unchanged; no production/validation/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_STAGGERED_LANE_INPUT_SELECTION_PASS cases=6 frames=12 reports=36 blocked=48 rows=24 repeated=12 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_STAGGERED_LANE_INPUT_SELECTION_PASS cases=6 frames=12 reports=36 blocked=48 rows=24 repeated=12 verified in Story48407264684/job148672833192; UDP48407264391 success; no manual rerun.",
     "blocker": "Detached input values and synthetic lane proofs only; no actual controller injection, engine dispatch, combat, live network or two-phone proof.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

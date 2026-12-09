@@ -12,6 +12,8 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
     using Clock=std::chrono::steady_clock;
     using namespace std::chrono;
     unsigned orderCases=0,orderFrames=0,orderReports=0,orderBlocked=0,orderRows=0,orderRepeated=0;
+    unsigned sameFrameCycles=0,sameFrameSeeds=0,sameFrameReports=0,
+        sameFrameCaptures=0,sameFrameRows=0,sameFrameRetained=0,sameFrameHistoricalRows=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         HostMissionBarrier host;
@@ -217,6 +219,122 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
                 }
                 ++orderRepeated;
             }
+
+            // A fully witnessed original frame is a read gate, not a cache
+            // of a guest's input report. Each focus peer changes from active
+            // to explicitly neutral to a different active command while
+            // the original frame and all native lane proofs stay fixed.
+            // Re-seed every peer before each independent cycle: only two
+            // additional ingress polls, within the existing three-poll hold.
+            struct DetachedSnapshot {
+                HostCommittedGameplayInputObservation observation;
+                CommittedHostPadBatch pads;
+                bo_bridge::HostControlTransitionFrame transition;
+                std::array<ExpectedCommand,5> expected;
+                uint8_t changed;
+                bool replace;
+            };
+            for(uint8_t focus=2;focus<=count;++focus){
+                const uint8_t remote=uint8_t(mask&~1u);
+                const uint8_t focusBit=uint8_t(1u<<(focus-1));
+                ++frame;
+                for(uint8_t id=2;id<=count;++id){
+                    proofs[id].frame=frame;assert(lanes.Advance(proofs[id]));
+                }
+                auto author=[&](uint8_t id,unsigned phase){
+                    auto& e=expected[id];e.sequence=++seq;
+                    e.x=phase==1?0:(phase==0?90*id:-110*id);
+                    e.y=phase==1?0:(phase==0?-70*id:130*id);
+                    e.yaw=phase==2?-900*id:900*id;
+                    e.flags=phase==0?3:(phase==1?0:1);
+                    e.lookX=phase==1?0:(phase==0?450*id:-550*id);
+                    e.lookY=phase==1?0:(phase==0?-350*id:650*id);
+                };
+                auto publish=[&](uint8_t firstPeer,uint8_t lastPeer,unsigned phase){
+                    std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+                    const int32_t prefix[]={int32_t(70+stage),0,int32_t(ticket.stage),
+                        38,0,int32_t(ticket.nonce),mask,181,22,33,44,
+                        int32_t(ticket.scene_epoch),int32_t(lastPeer-firstPeer+1)};
+                    size_t at=0;for(auto x:prefix)words[at++]=x;
+                    for(uint8_t id=firstPeer;id<=lastPeer;++id){
+                        author(id,phase);const auto& e=expected[id];
+                        const int32_t row[]={id,int32_t(e.sequence),e.x,e.y,e.yaw,
+                            e.flags,e.lookX,e.lookY,250};
+                        for(auto x:row)words[at++]=x;
+                    }
+                    ++now;const auto t=clock();
+                    assert(inputs.IngestScoped(words.data(),at,t,t,[&]{return t;})==
+                        unsigned(lastPeer-firstPeer+1));
+                };
+                HostCommittedControlConsumer consumer;
+                auto verify=[&](const DetachedSnapshot& saved){
+                    const auto& observation=saved.observation;
+                    const auto& pads=saved.pads;
+                    const auto& transition=saved.transition;
+                    assert(observation.ticket==ticket&&pads.ticket==ticket&&
+                        observation.originalFrame==frame&&pads.originalFrame==frame&&
+                        observation.lifecycleGeneration==generation&&pads.lifecycleGeneration==generation);
+                    assert(observation.commands.epoch==ticket.scene_epoch&&
+                        observation.commands.participants==mask&&observation.commands.freshMask==remote&&
+                        pads.reservedPeerMask==remote&&pads.freshPeerMask==remote);
+                    assert(transition.available&&transition.lifecycleGeneration==generation&&
+                        transition.replaceAll==saved.replace&&transition.changedMask==saved.changed&&
+                        !transition.clearedMask&&transition.current.epoch==ticket.scene_epoch&&
+                        transition.current.participants==mask&&transition.current.freshMask==remote);
+                    for(uint8_t id=2;id<=count;++id){
+                        const auto& e=saved.expected[id];
+                        const auto exact=[&](const auto& row){
+                            assert(row.peer==id&&row.sequence==e.sequence&&
+                                row.sceneEpoch==ticket.scene_epoch&&row.x==e.x&&row.y==e.y&&
+                                row.yaw==e.yaw&&row.flags==uint32_t(e.flags)&&
+                                row.lookX==e.lookX&&row.lookY==e.lookY);
+                        };
+                        exact(observation.commands.remote[id-2]);exact(transition.current.remote[id-2]);
+                        const auto& pad=pads.ports[id-2];
+                        assert(pad.connected&&pad.port==id-1&&pad.epoch==ticket.scene_epoch&&
+                            pad.sequence==e.sequence&&pad.lx==ExpandOriginalPadAxis(e.x)&&
+                            pad.ly==ExpandOriginalPadAxis(e.y)&&pad.rx==e.lookX&&pad.ry==e.lookY&&
+                            pad.yawCentiDegrees==e.yaw&&!pad.buttons&&
+                            pad.analog[0]==(e.flags&2?255:0)&&pad.analog[7]==(e.flags&1?255:0));
+                        for(unsigned i=1;i<7;++i)assert(!pad.analog[i]);
+                    }
+                    for(uint8_t id=count+1;id<=4;++id){
+                        assert(!observation.commands.remote[id-2].peer&&
+                            !transition.current.remote[id-2].peer&&
+                            !pads.ports[id-2].connected&&!pads.ports[id-2].sequence);
+                    }
+                };
+                auto capture=[&](bool replace,uint8_t changed){
+                    const auto observation=read(frame);
+                    const auto pads=preview();
+                    bo_bridge::HostControlTransitionFrame transition{};
+                    assert(observation&&pads&&consumer.Poll(host,ticket,inputs,generation,clock(),transition));
+                    const DetachedSnapshot saved{*observation,*pads,transition,expected,changed,replace};
+                    verify(saved);++sameFrameCaptures;sameFrameRows+=count-1;
+                    return saved;
+                };
+                publish(2,count,0);sameFrameSeeds+=count-1;
+                const auto baseline=capture(true,remote);
+                publish(focus,focus,1);++sameFrameReports;
+                const auto neutral=capture(false,focusBit);
+                assert(neutral.pads.ports[focus-2].connected&&
+                    !neutral.pads.ports[focus-2].lx&&!neutral.pads.ports[focus-2].ly&&
+                    !neutral.pads.ports[focus-2].rx&&!neutral.pads.ports[focus-2].ry&&
+                    !neutral.pads.ports[focus-2].analog[0]&&!neutral.pads.ports[focus-2].analog[7]&&
+                    neutral.expected[focus].sequence>baseline.expected[focus].sequence);
+                publish(focus,focus,2);++sameFrameReports;
+                const auto reversed=capture(false,focusBit);
+                assert(reversed.expected[focus].sequence>neutral.expected[focus].sequence&&
+                    reversed.pads.ports[focus-2].lx<0&&reversed.pads.ports[focus-2].ly>0&&
+                    reversed.pads.ports[focus-2].analog[7]==255);
+                ++now;capture(false,0);
+                // Retained values are detached historical copies, not
+                // live input authority; neither later input nor cache
+                // reconciliation may mutate them.
+                verify(baseline);verify(neutral);
+                sameFrameRetained+=2;sameFrameHistoricalRows+=2*(count-1);
+                ++sameFrameCycles;
+            }
         }
     }
     std::cout<<"ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS current original frame for all independent lanes, per-peer commands, expiry and neutral, next stage; synthetic proofs only, no dispatch\n";
@@ -224,5 +342,11 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
     std::cout<<"ORIGINAL_COMMITTED_HOST_STAGGERED_LANE_INPUT_SELECTION_PASS cases="<<orderCases
         <<" frames="<<orderFrames<<" reports="<<orderReports<<" blocked="<<orderBlocked
         <<" rows="<<orderRows<<" repeated="<<orderRepeated<<" fixture only\n";
+    assert(sameFrameCycles==12&&sameFrameSeeds==28&&sameFrameReports==24&&
+        sameFrameCaptures==48&&sameFrameRows==112&&sameFrameRetained==24&&sameFrameHistoricalRows==56);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_SAME_FRAME_CONTROL_REFRESH_PASS cycles="<<sameFrameCycles
+        <<" seedRows="<<sameFrameSeeds<<" reports="<<sameFrameReports<<" captures="<<sameFrameCaptures
+        <<" rows="<<sameFrameRows<<" retained="<<sameFrameRetained
+        <<" historicalRows="<<sameFrameHistoricalRows<<" fixture only\n";
 }
 } // namespace bo_story

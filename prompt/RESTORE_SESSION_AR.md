@@ -1,3 +1,13 @@
+## Chat Work — تحديث التحكم بعد اكتمال نفس الإطار الأصلي، 2026-12-10
+
+على `2ab7a6a16ed4a16fa2b755fd38ad230ceba0d621`: Story48407264684/job148672833192 وUDP48407264391 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_STAGGERED_LANE_INPUT_SELECTION_PASS cases=6 frames=12 reports=36 blocked=48 rows=24 repeated=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: بعد اكتمال إثباتات كل lanes للإطار الحالي، 12 دورة لكل ضيف بالتناوب ضمن 2–4 بشر ومرحلتين ملتزمتين. تقارير ابتدائية صالحة لكل ضيف، ثم الضيف المختار وحده يرسل حياداً متصلاً ثم حركة معاكسة وإطلاقاً في نفس الإطار دون تقديم إثباتاته؛ قراءة مكررة بلا تقرير جديد. تحقق من كامل قيم المراقبة ومعاينة pad ومستهلك انتقال التحكم، changedMask للضيف وحده وclearedMask صفر، ثبات قيم البقية والجيل والتذكرة، وبقاء اللقطتين المحفوظتين دون تغير. تقريران إضافيان ضمن حد دورات الصلاحية الأصلي. لا تغيير الإنتاج أو الحراس أو workflow أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_SAME_FRAME_CONTROL_REFRESH_PASS cycles=12 seedRows=28 reports=24 captures=48 rows=112 retained=24 historicalRows=56. لا تشغيل محلي؛ CI التلقائي مطلوب. لا حقن منافذ أو تنفيذ محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اختيار مدخلات المضيف مع اكتمال متدرج لإثباتات الإطار، 2026-12-10
 
 على `8c5e03ea19b89aac0acac9ad6fc81939a5784402`: Story48405312842/job148665831634 وUDP48405312991 ناجحان. ثبت ORIGINAL_COMMITTED_GUEST_LOCAL_APPEARANCE_REBIND_PASS cases=12 polls=36 replaced=12 divergent=24 bodyRows=168 sampleRows=168 endpoints=12 midpoints=60. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
