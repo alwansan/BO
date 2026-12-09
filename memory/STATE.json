@@ -1,4 +1,24 @@
 {
+  "workChatRestartFullNpcCompletionEventBacklogJvmJni": {
+    "date": "2026-12-09",
+    "base": "32691583ae9ea3be53f3754bdbcac1eba259dd3d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48299702047,
+      "storyJob": 148288392199,
+      "udp": 48299702257,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OBJECTIVE_COMPLETION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 pendingProgress=6 completedWithBacklog=6 npcStable=768 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24",
+      "disposition": "Exact existing CI marker verified; no manual network reruns."
+    },
+    "change": "Fixture only: nine valid ordinary events128..136 drain 4+4+1. Full NPC tick36 head(24) pending at first drain; tail(8) completes before second drain. All32 canonical NPC rows resolve in slot order, apply and verify before next object event; exact local actor/generation stable. First receipt890 budget342 expiry1240/1241; source remains sparse3 until complete. Stable humans tick34+count/receipt866, objectives seq17, part generation7; quiet poll. No production/guards/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_FULL_NPC_COMPLETION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 npcPending=6 completedWithBacklog=6 npcWrites=192 quiet=6 bodyRows=56 objectiveRows=648 npcRows=594 stable=24 unchanged=576 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic Java/JNI only; no engine or two-phone shared gameplay.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectiveCompletionEventBacklogJvmJni": {
     "date": "2026-12-09",
     "base": "420311e1c032d0191cdc3b98954fd901c02a02e3",
