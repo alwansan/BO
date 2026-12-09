@@ -1,4 +1,24 @@
 {
+  "workChatCommittedHostScheduledLatestPad": {
+    "date": "2026-12-10",
+    "base": "978ef3400e38b4acc2fe56662a6c02d1fb7cec6c",
+    "validation": {
+      "story": 48418416184,
+      "storyJob": 148712717708,
+      "udp": 48418416168,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_INCOMPLETE_FRAME_INPUT_DEADLINE_PASS cases=12 seeds=28 reports=12 blocked=24 reads=84 rows=184 absent=12 boundaries=24 repeated=24",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Independent positive C++ fixture in existing staged scheduler test, separate from unchanged Java input/output handoffs. Rotate focus per peer, 2–4 humans and two committed stages. All valid seed reports, earlier detached preview, then valid reversed focus report at the same fully witnessed frame before exactly one scheduler visit per reserved peer. Verify exact selected pads and cumulative independent synthetic axis rows and restored P1; retained earlier preview unchanged. Next witnessed frame holds same fresh sequences without new ingress, third receives connected neutral from focus alone, other peers retain input. Exact all-peer updates/connected counts and no extra fixture world steps. No production/guard/workflow/lab change.",
+    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULED_LATEST_PAD_PASS cases=12 frames=36 seeds=28 reports=24 previews=48 rows=112 visits=84 held=12 neutral=12 expected; automatic Story CI required; not run locally.",
+    "blocker": "Existing staged scheduler with synthetic IO and displacement rows only; no actual native game engine, physical actors, input injection, combat, live TLS or two-phone proof.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostIncompleteFrameInputDeadline": {
     "date": "2026-12-10",
     "base": "b3db05ea9d26f0bd107a9a4ccf824175d20d3b15",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: 12 rotating focus-peer cases across 2–4 humans and two committed stages. Seed current reports with focus receive budget 15ms, others 250ms. Delay final next-frame proof for focus, verify its report still fresh at +15 and expired at +16 while both observation and pad preview remain unavailable. Completing lane permits current frame with reserved-but-absent focus, no synthetic release; A sees cleared bit, B skips that read. A new valid connected neutral report restores focus only, both consumers return exact current rows and changed focus bit, then quiet repeated reads. Other reports remain within original clock/poll limits; exact masks, zero absent values, compact ports, ticket and generation. No production/guard/workflow/lab change.",
-    "test": "ORIGINAL_COMMITTED_HOST_INCOMPLETE_FRAME_INPUT_DEADLINE_PASS cases=12 seeds=28 reports=12 blocked=24 reads=84 rows=184 absent=12 boundaries=24 repeated=24 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_INCOMPLETE_FRAME_INPUT_DEADLINE_PASS cases=12 seeds=28 reports=12 blocked=24 reads=84 rows=184 absent=12 boundaries=24 repeated=24 verified in Story48418416184/job148712717708; UDP48418416168 success; no manual rerun.",
     "blocker": "Synthetic proof and receive clock, detached control values only; no actual pad injection, engine, combat, live TLS or two-phone proof.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

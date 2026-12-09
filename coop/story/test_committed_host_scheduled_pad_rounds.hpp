@@ -643,6 +643,176 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     std::cout<<"ORIGINAL_COMMITTED_HOST_ACTOR_POSE_READBACK_PASS original-layout feet and forward quantization, independent fixture actor bindings and five lifetime observations per row, exact canonical body display across all perspectives and two stages; no native IO provider\n";
     std::cout<<"ORIGINAL_COMMITTED_HOST_ACTOR_FRAME_READBACK_PASS complete distinct roster spans, two bounded whole-roster passes in opposite order, four independent frame checks, same exact detached pose values and full display chain across two stages; fixture only\n";
     std::cout<<"ORIGINAL_COMMITTED_READBACK_TEAM_PROGRESS_DISPLAY_PASS scheduler actor readback and accepted guest bodies join current ally/NPC/objective display, independent NPC-only progress preserves human tick and receive budget, two stages; fixture only\n";
+
+    // Independent staged scheduling fixture: select the newest detached
+    // pad values immediately before a single update of each human. A
+    // retained earlier preview is historical data, not live authority.
+    // Keep the existing Java input/output file handoff unchanged.
+    unsigned latestCases=0,latestFrames=0,latestSeedRows=0,latestReports=0,
+        latestPreviews=0,latestRows=0,latestVisits=0,latestHeld=0,latestNeutral=0;
+    for(uint8_t count=2;count<=4;++count){
+        const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
+        HostMissionBarrier host;
+        MissionTicket ticket{401,1800,0,1,1810,mask},committed{};
+        OriginalHostHumanInbox inbox;
+        uint64_t now=42000;
+        for(unsigned stage=0;stage<2;++stage){
+            if(!stage)assert(host.Prepare(ticket,true));
+            else{
+                const MissionTicket next{401,1801,0,2,1811,mask};
+                assert(host.PrepareNext(ticket,next,true,true));ticket=next;
+            }
+            for(uint8_t id=1;id<=count;++id)assert(host.Ready(ticket,id,ticket.scene_epoch,true));
+            assert(host.Commit(committed)&&committed==ticket);
+            FixtureWorld world{};
+            world.x[1]=91;world.y[1]=-73;
+            OriginalHostHumanLanes lanes;
+            const OriginalHumanHostScene scene{201+stage,ticket.scene_epoch,
+                0x300000,0x300030,0x400000,0x480000,0x490000,mask};
+            assert(lanes.Bind(scene));
+            OriginalSetupFrameScheduler scheduler;
+            std::array<FixtureIO,3> engines{};
+            std::array<FixtureIO*,3> io{};
+            std::array<OriginalHumanProof,5> proofs{};
+            for(uint8_t id=2;id<=count;++id){
+                const uint32_t start=0x100000u+uint32_t(id)*0x40000u;
+                auto& engine=engines[id-2];engine.world=&world;
+                engine.scope={scene.originalScene,scene.signedEpoch,scene.world,
+                    scene.p1Actor,scene.p1Owner,start,start+0x2000u,id};
+                io[id-2]=&engine;assert(scheduler.Bind(engine,engine.scope,mask));
+                auto& proof=proofs[id];proof.peer=id;
+                proof.resources={start,start+0x2000,start+0x4000,start+0x6000,
+                    start+0x8000,start+0xa000,start+0xc000,start+0xe000,
+                    start+0x10000,start+0x12000};
+                proof.nativeOwned=proof.setupDone=proof.proxyOwned=proof.aiBound=true;
+                proof.animationOwned=proof.audioOwned=proof.weaponOwned=proof.bodyVisible=true;
+                proof.engineTeardownProven=proof.hostWorldAuthoritative=true;
+            }
+            assert(scheduler.Tick(io,1)==OriginalSetupState::SetupFinished);
+            for(unsigned phase=1;phase<=5;++phase){
+                for(uint8_t id=2;id<=count;++id){
+                    auto& p=proofs[id];p.phase=static_cast<OriginalHumanPhase>(phase);
+                    p.frame=phase;assert(lanes.Advance(p));
+                }
+            }
+            uint32_t frame=5,sequence=0;
+            std::array<TrustedHumanCommand,5> expected{};
+            auto advance=[&]{
+                ++frame;++now;
+                for(uint8_t id=2;id<=count;++id){
+                    proofs[id].frame=frame;assert(lanes.Advance(proofs[id]));
+                }
+            };
+            auto ingest=[&](uint8_t focus,unsigned phase){
+                std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+                const int32_t prefix[]={int32_t(101+stage),0,int32_t(ticket.stage),
+                    42,0,int32_t(ticket.nonce),mask,401,22,33,44,
+                    int32_t(ticket.scene_epoch),phase==0?int32_t(count-1):1};
+                size_t at=0;for(auto value:prefix)words[at++]=value;
+                for(uint8_t id=2;id<=count;++id){
+                    if(phase&&id!=focus)continue;
+                    auto& e=expected[id];
+                    e={id,++sequence,ticket.scene_epoch,
+                        int16_t(phase==2?0:(phase==1?-150*id:100*id)),
+                        int16_t(phase==2?0:(phase==1?125*id:-75*id)),
+                        int16_t(phase==1?-900*id:900*id),
+                        uint8_t(phase==2?0:(phase==1?2:1)),
+                        int16_t(phase==2?0:(phase==1?-500*id:400*id)),
+                        int16_t(phase==2?0:(phase==1?600*id:-300*id))};
+                    const int32_t row[]={id,int32_t(e.sequence),e.x,e.y,e.yaw,
+                        e.flags,e.lookX,e.lookY,250};
+                    for(auto value:row)words[at++]=value;
+                }
+                ++now;const auto time=Clock::time_point{milliseconds(now)};
+                assert(inbox.IngestScoped(words.data(),at,time,time,[&]{return time;})==
+                    (phase==0?unsigned(count-1):1u));
+                if(!phase)latestSeedRows+=count-1;else ++latestReports;
+            };
+            auto check=[&](const CommittedHostPadBatch& batch,
+                    const std::array<TrustedHumanCommand,5>& values,uint32_t expectedFrame){
+                assert(batch.ticket==ticket&&batch.originalFrame==expectedFrame&&
+                    batch.lifecycleGeneration==stage+1&&batch.reservedPeerMask==remote&&
+                    batch.freshPeerMask==remote);
+                for(uint8_t id=2;id<=count;++id){
+                    const auto& e=values[id];const auto& pad=batch.ports[id-2];
+                    assert(pad.connected&&pad.port==id-1&&pad.epoch==ticket.scene_epoch&&
+                        pad.sequence==e.sequence&&pad.lx==ExpandOriginalPadAxis(e.x)&&
+                        pad.ly==ExpandOriginalPadAxis(e.y)&&pad.rx==e.lookX&&pad.ry==e.lookY&&
+                        pad.yawCentiDegrees==e.yaw&&!pad.buttons&&
+                        pad.analog[0]==(e.flags&2?255:0)&&pad.analog[7]==(e.flags&1?255:0));
+                    for(unsigned i=1;i<7;++i)assert(!pad.analog[i]);
+                }
+                for(uint8_t id=count+1;id<=4;++id){
+                    const auto& pad=batch.ports[id-2];
+                    assert(!pad.connected&&!pad.port&&!pad.sequence&&!pad.epoch&&!pad.lx&&!pad.ly);
+                }
+            };
+            auto preview=[&]{
+                const auto value=PreviewCommittedHostPadBatch(host,ticket,lanes,inbox,
+                    stage+1,frame,true,true,Clock::time_point{milliseconds(now)});
+                assert(value);check(*value,expected,frame);
+                ++latestPreviews;latestRows+=count-1;
+                return *value;
+            };
+            auto run=[&](const CommittedHostPadBatch& current){
+                check(current,expected,frame);
+                const auto x=world.x,y=world.y;
+                const auto updates=world.updates,connected=world.connected;
+                assert(world.active==1&&!world.batch);
+                world.visits=0;world.batch=&current;++world.worldFrames;
+                assert(scheduler.TickHumans(io,frame)==OriginalHumanUpdateStatus::Updated);
+                world.batch=nullptr;
+                assert(world.active==1&&world.visits==unsigned(count-1)&&
+                    world.x[1]==91&&world.y[1]==-73&&!world.updates[1]&&!world.connected[1]);
+                for(uint8_t id=2;id<=count;++id){
+                    assert(world.order[id-2]==id&&world.updates[id]==updates[id]+1&&
+                        world.connected[id]==connected[id]+1&&
+                        world.x[id]-x[id]==ExpandOriginalPadAxis(expected[id].x)&&
+                        world.y[id]-y[id]==ExpandOriginalPadAxis(expected[id].y));
+                    ++latestVisits;
+                }
+                ++latestFrames;
+            };
+            for(uint8_t focus=2;focus<=count;++focus){
+                advance();ingest(focus,0);
+                const auto earlier=preview();
+                const auto historical=expected;
+                const auto before=world.updates;
+                ingest(focus,1);
+                const auto selected=preview();
+                assert(selected.ports[focus-2].sequence>earlier.ports[focus-2].sequence&&
+                    selected.ports[focus-2].lx<0&&earlier.ports[focus-2].lx>0&&
+                    world.updates==before);
+                run(selected);
+                check(earlier,historical,frame);
+                // A later complete original frame with no ingress still
+                // consumes the same fresh held report exactly once.
+                advance();
+                const auto held=preview();
+                for(uint8_t id=2;id<=count;++id)
+                    assert(held.ports[id-2].sequence==selected.ports[id-2].sequence);
+                run(held);++latestHeld;
+                advance();ingest(focus,2);
+                const auto neutral=preview();
+                const auto& pad=neutral.ports[focus-2];
+                assert(pad.connected&&!pad.lx&&!pad.ly&&!pad.rx&&!pad.ry&&
+                    !pad.analog[0]&&!pad.analog[7]&&pad.sequence>held.ports[focus-2].sequence);
+                run(neutral);++latestNeutral;
+                ++latestCases;
+            }
+            assert(!scheduler.Quarantined()&&world.worldFrames==3u*unsigned(count-1));
+            for(uint8_t id=2;id<=count;++id)
+                assert(world.updates[id]==world.worldFrames&&world.connected[id]==world.worldFrames);
+            assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
+        }
+    }
+    assert(latestCases==12&&latestFrames==36&&latestSeedRows==28&&latestReports==24&&
+        latestPreviews==48&&latestRows==112&&latestVisits==84&&latestHeld==12&&latestNeutral==12);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_SCHEDULED_LATEST_PAD_PASS cases="<<latestCases
+        <<" frames="<<latestFrames<<" seeds="<<latestSeedRows<<" reports="<<latestReports
+        <<" previews="<<latestPreviews<<" rows="<<latestRows<<" visits="<<latestVisits
+        <<" held="<<latestHeld<<" neutral="<<latestNeutral<<" fixture only\n";
+
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.
     // These are detached synthetic rows, not another engine scheduler.
