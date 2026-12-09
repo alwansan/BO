@@ -386,3 +386,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_unix_listener_archive.mjs
       - name: Verify host spawn file actions archive only
         run: node qa/black-android-emulator/verify_host_spawn_file_actions_archive.mjs
+      - name: Verify host socket vectors archive only
+        run: node qa/black-android-emulator/verify_host_socket_vectors_archive.mjs
