@@ -1,4 +1,24 @@
 {
+  "workChatCommittedGuestSamplerIndependentHistory": {
+    "date": "2026-12-09",
+    "base": "dafe20b4fc660146a458a6a97dab2a6747722298",
+    "validation": {
+      "story": 48399514764,
+      "storyJob": 148645021619,
+      "udp": 48399514776,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_OBJECTIVE_SELECTION_MOTION_CONTINUITY_PASS cases=12 polls=96 hidden=24 restored=12 rows=392 splitWalk=72 unifiedWalk=24 divergent=24 repeated=12",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: two independent GuestCommittedDisplaySampler instances seeded from current committed guest source, six guest perspectives across two stages. Six new valid accepted human publications with independently authored movement, orientation and discrete flags, plus one independent NPC empty publication and objective progress without a human tick. Sampler B skips phase1, sampler A skips phase5; next poll on each must fall back to exact latest endpoint rather than borrowing gate's unobserved previous inbox, and following poll resumes interpolated midpoint. Both preserve matching interval over NPC/objective-only update. Explicit expected interval, pose, flags, identity, source receipts and matching split/unified current presentation. No production/validation/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_GUEST_SAMPLER_INDEPENDENT_HISTORY_PASS cases=12 polls=144 interpolated=120 endpoints=24 rows=336 npcOnly=12 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached cosmetic sampling from valid synthetic inputs; no engine renderer, actual motion, live network or two-phone gameplay.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedObjectiveSelectionMotionContinuity": {
     "date": "2026-12-09",
     "base": "f6d016f0b6b0b06d2de596c5ca52375ffba3e75b",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: actual split and unified committed guest presentations feed distinct local motion consumers in six guest perspectives and two committed stages. Eight new valid human ticks at 10ms spacing, 80ms budget. Moving peer walks six observations then stops; objective unavailable on phases 2/3, fresh valid complete NPC on phase3, selected objective counter advances on phase4. Split retains current battle/body and motion while progress absent; unified hides, retires once, reappears idle on same identity and requires two fresh observations. Exact rows, NPC, objective selection, clocks, masks and duplicated recovery poll. No production/validation/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_OBJECTIVE_SELECTION_MOTION_CONTINUITY_PASS cases=12 polls=96 hidden=24 restored=12 rows=392 splitWalk=72 unifiedWalk=24 divergent=24 repeated=12 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_OBJECTIVE_SELECTION_MOTION_CONTINUITY_PASS cases=12 polls=96 hidden=24 restored=12 rows=392 splitWalk=72 unifiedWalk=24 divergent=24 repeated=12 verified in Story48399514764/job148645021619; UDP48399514776 success; no manual rerun.",
     "blocker": "Detached synthetic source and cosmetic intent, not engine motion, renderer, live network or two-phone gameplay.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

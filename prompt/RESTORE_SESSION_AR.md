@@ -1,3 +1,13 @@
+## Chat Work — استقلال تاريخ استيفاء وضعيات الضيوف، 2026-12-09
+
+على `dafe20b4fc660146a458a6a97dab2a6747722298`: Story48399514764/job148645021619 وUDP48399514776 ناجحان. ثبت ORIGINAL_COMMITTED_OBJECTIVE_SELECTION_MOTION_CONTINUITY_PASS cases=12 polls=96 hidden=24 restored=12 rows=392 splitWalk=72 unifiedWalk=24 divergent=24 repeated=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: مستهلكا GuestCommittedDisplaySampler مستقلان، ستة مناظير ضيوف ومرحلتان ملتزمتان. ست نشرات بشر صالحة جديدة مع حركة وyaw/flags، ومرحلة NPC فارغة صالحة وتقدم أهداف دون tick بشري جديد. B يتخطى المرحلة1 وA يتخطى5، ثم يعرض كل منهما أحدث endpoint بالضبط لا استيفاء من inbox لم يرصده، ويستأنف midpoint بعد العينة التالية. التحقق من الصفوف المطلقة، هوية التعيين، أعمار الاستلام، endpoints والـflags، والحفاظ على الاستيفاء خلال تحديث NPC/الأهداف فقط. لا تغيير الإنتاج/الحراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_GUEST_SAMPLER_INDEPENDENT_HISTORY_PASS cases=12 polls=144 interpolated=120 endpoints=24 rows=336 npcOnly=12. لا تشغيل محلي؛ CI التلقائي مطلوب. لا محرك أو renderer أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار نية الحركة مع غياب اختيار الأهداف، 2026-12-09
 
 على `f6d016f0b6b0b06d2de596c5ca52375ffba3e75b`: Story48397548111/job148637987787 وUDP48397548165 ناجحان. ثبت ORIGINAL_COMMITTED_BODY_MOTION_SAME_RECEIPT_PASS perspectives=9 frames=72 sameReceipt=36 advancing=36 rows=160 walking=36 repeated=36. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

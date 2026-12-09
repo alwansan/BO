@@ -4,6 +4,7 @@
 #include "guest_committed_presentation.hpp"
 #include "guest_committed_independent_presentation.hpp"
 #include "committed_body_motion_display.hpp"
+#include "guest_committed_display_sampler.hpp"
 #include "host_committed_objective.hpp"
 #include <cassert>
 #include <iostream>
@@ -16,6 +17,7 @@ inline void OrdinaryCommittedGuestPresentation(){
     constexpr std::array<OriginalObjectiveDescriptorId,1> ids{objectiveId};
     unsigned motionCases=0,motionPolls=0,motionHidden=0,motionRestored=0,motionRows=0;
     unsigned splitWalk=0,unifiedWalk=0,motionDivergent=0,motionRepeated=0;
+    unsigned samplerCases=0,samplerPolls=0,samplerInterpolated=0,samplerEndpoints=0,samplerRows=0,samplerNpcOnly=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         for(uint8_t self=2;self<=count;++self){
@@ -247,6 +249,95 @@ inline void OrdinaryCommittedGuestPresentation(){
                             splitBody.display.current.receiptMs==now&&unifiedBody.display.current.receiptMs==now);
                     }
                 }
+
+                // Distinct local samplers can miss different accepted source
+                // ticks. Neither may borrow the other sampler's verified
+                // inbox history or infer it from the gate's raw pose window.
+                GuestCommittedDisplaySampler samplerA,samplerB;
+                PuppetDisplaySample sampledA{},sampledB{};
+                auto readSample=[&](GuestCommittedDisplaySampler& sampler,uint64_t target,
+                    PuppetDisplaySample& out){
+                    assert(sampler.Poll(guest,ticket,key,nativeScene,lifetime,barrier,world,npcs,
+                        gate,pool,generations,true,true,target,now,out));
+                };
+                readSample(samplerA,now,sampledA);readSample(samplerB,now,sampledB);
+                assert(sampledA.count==count-1&&sampledB.count==count-1&&
+                    sampledA.fromTick==canonical.tick&&sampledA.toTick==canonical.tick&&
+                    sampledB.fromTick==canonical.tick&&sampledB.toTick==canonical.tick);
+                ++samplerCases;
+                CanonicalHumanFrame previousCanonical=canonical;
+                for(unsigned phase=1;phase<=7;++phase){
+                    if(phase==4){
+                        // An independent NPC and objective publication does
+                        // not alter either sampler's human interval.
+                        now+=5;publishNpc(false);++counter;++samplerNpcOnly;
+                    }else{
+                        previousCanonical=canonical;
+                        now+=10;canonical.humans[moving].xCm+=20;
+                        for(uint8_t id=1;id<=count;++id){
+                            if(id==self)continue;
+                            canonical.humans[id].yawCentiDeg+=100;
+                            canonical.humans[id].flags=int32_t((id+phase)%4);
+                        }
+                        publishHuman(80);
+                        assert(gate.AcceptContinuing(pool,generations,canonical,now,accepted));
+                    }
+                    assert(barrier.Observe(key,nativeScene,world,npcs,now));
+                    splitPoll(true);unifiedPoll(true);visible(true,phase<4);
+                    assert(split.battle&&split.progress&&split.bodies&&
+                        split.battle->humanTick==canonical.tick&&split.battle->npcTick==npcTick&&
+                        split.progress->objectives.values.size()==1&&
+                        split.progress->objectives.values[0].counter==counter);
+                    const uint64_t duration=canonical.receiptMs-previousCanonical.receiptMs;
+                    const uint64_t target=previousCanonical.receiptMs+duration/2u;
+                    assert(duration>0&&target>previousCanonical.receiptMs&&target<canonical.receiptMs);
+                    auto checkSample=[&](const PuppetDisplaySample& v,bool endpoint){
+                        ++samplerPolls;
+                        if(endpoint)++samplerEndpoints;else ++samplerInterpolated;
+                        assert(v.count==count-1&&v.sceneEpoch==key.sceneEpoch&&v.story==ticket.nonce&&
+                            v.toTick==canonical.tick&&v.toReceiptMs==canonical.receiptMs&&
+                            v.fromTick==(endpoint?canonical.tick:previousCanonical.tick)&&
+                            v.fromReceiptMs==(endpoint?canonical.receiptMs:previousCanonical.receiptMs)&&
+                            v.sampleMs==(endpoint?canonical.receiptMs:target));
+                        const int64_t elapsed=int64_t(target-previousCanonical.receiptMs);
+                        auto mix=[&](int32_t a,int32_t b){
+                            return int32_t(int64_t(a)+(int64_t(b)-a)*elapsed/int64_t(duration));
+                        };
+                        uint8_t index=0;
+                        for(uint8_t id=1;id<=count;++id){
+                            if(id==self)continue;
+                            const auto& row=v.humans[index++];
+                            const auto& before=previousCanonical.humans[id];
+                            const auto& after=canonical.humans[id];
+                            const auto& absolute=splitBody.display.current.bodies[id];
+                            assert(row.id==id&&SameBodyDisplayAssignment(row,absolute)&&
+                                row.xCm==(endpoint?after.xCm:mix(before.xCm,after.xCm))&&
+                                row.yCm==(endpoint?after.yCm:mix(before.yCm,after.yCm))&&
+                                row.zCm==(endpoint?after.zCm:mix(before.zCm,after.zCm))&&
+                                row.yawCentiDeg==(endpoint?after.yawCentiDeg:
+                                    mix(before.yawCentiDeg,after.yawCentiDeg))&&
+                                row.flags==(endpoint?after.flags:before.flags));
+                            ++samplerRows;
+                        }
+                        assert(index==v.count);
+                    };
+                    if(phase!=5){
+                        readSample(samplerA,target,sampledA);
+                        checkSample(sampledA,phase==6);
+                    }
+                    if(phase!=1){
+                        readSample(samplerB,target,sampledB);
+                        checkSample(sampledB,phase==2);
+                    }
+                    if(phase==4||phase==7){
+                        assert(sampledA.fromTick==sampledB.fromTick&&sampledA.toTick==sampledB.toTick&&
+                            sampledA.sampleMs==sampledB.sampleMs&&sampledA.count==sampledB.count);
+                        for(uint8_t i=0;i<sampledA.count;++i){
+                            assert(SameBodyDisplayAssignment(sampledA.humans[i],sampledB.humans[i])&&
+                                SameBodyDisplayPose(sampledA.humans[i],sampledB.humans[i]));
+                        }
+                    }
+                }
                 now+=10;
             }
         }
@@ -258,5 +349,10 @@ inline void OrdinaryCommittedGuestPresentation(){
         <<" polls="<<motionPolls<<" hidden="<<motionHidden<<" restored="<<motionRestored
         <<" rows="<<motionRows<<" splitWalk="<<splitWalk<<" unifiedWalk="<<unifiedWalk
         <<" divergent="<<motionDivergent<<" repeated="<<motionRepeated<<" fixture only\n";
+    assert(samplerCases==12&&samplerPolls==144&&samplerInterpolated==120&&
+        samplerEndpoints==24&&samplerRows==336&&samplerNpcOnly==12);
+    std::cout<<"ORIGINAL_COMMITTED_GUEST_SAMPLER_INDEPENDENT_HISTORY_PASS cases="<<samplerCases
+        <<" polls="<<samplerPolls<<" interpolated="<<samplerInterpolated<<" endpoints="<<samplerEndpoints
+        <<" rows="<<samplerRows<<" npcOnly="<<samplerNpcOnly<<" fixture only\n";
 }
 } // namespace bo_story
