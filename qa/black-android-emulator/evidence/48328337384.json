@@ -1,0 +1,196 @@
+{
+  "run": 48328337384,
+  "job": 148389513142,
+  "sourceRevision": "c9342f33588926e03490a92c25bbae158038df32",
+  "workflowConclusion": "failure",
+  "regressionRun": 48328336751,
+  "regressionJob": 148389511927,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48326488307,
+    "archiveOnly": true,
+    "negativeControlsRejected": 248,
+    "comparedBytes": 1662,
+    "sealCalls": 4,
+    "hostMemfdSealsVerified": true,
+    "androidMemfdSealsExecuted": false
+  },
+  "selfTest": {
+    "expectedClosedDescriptors": 3,
+    "expectedComparedBytes": 586,
+    "expectedFullReadbacks": 6,
+    "expectedIdentityGroups": [
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        2
+      ]
+    ],
+    "expectedImageSha256": [
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "7f0c6b008f2704aa3aa589dd679c255b23ada307e4b45651c87f9758f1c40749",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "7f0c6b008f2704aa3aa589dd679c255b23ada307e4b45651c87f9758f1c40749",
+        "5e668632586c8a12234f63c32d38ac2b809df91f4bb0ea66b6bde7865022c1d4"
+      ]
+    ],
+    "expectedMetadataComparisons": 18,
+    "expectedOffsets": [
+      [
+        11,
+        29
+      ],
+      [
+        11,
+        29
+      ],
+      [
+        11,
+        29
+      ]
+    ],
+    "expectedPatchBytes": [
+      23,
+      13
+    ],
+    "expectedSizes": [
+      [
+        97,
+        97,
+        83,
+        83,
+        97,
+        1
+      ],
+      [
+        120,
+        120,
+        83,
+        83,
+        120,
+        1
+      ],
+      [
+        120,
+        120,
+        83,
+        83,
+        120,
+        1
+      ]
+    ],
+    "expectedTypes": [
+      [
+        "regular",
+        "regular",
+        "regular",
+        "regular",
+        "regular",
+        "symlink"
+      ],
+      [
+        "regular",
+        "regular",
+        "regular",
+        "regular",
+        "regular",
+        "symlink"
+      ],
+      [
+        "regular",
+        "regular",
+        "regular",
+        "regular",
+        "regular",
+        "symlink"
+      ]
+    ],
+    "expectedViews": [
+      "a-relative",
+      "a-descriptor",
+      "b-relative",
+      "b-descriptor",
+      "alias-follow",
+      "alias-nofollow"
+    ],
+    "fixtureAssertions": 14,
+    "hostStatxMetadataExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidStatxMetadataExecuted": false,
+    "cleanupError": false,
+    "closedDescriptors": 3,
+    "concurrentMutationTested": false,
+    "crashPersistenceTested": false,
+    "crossFilesystemTested": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_statx_metadata",
+    "extendedStatxFieldsTested": false,
+    "externalNetworkUsed": false,
+    "failureCategory": "timestamp_parity",
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostStatxMetadataVerified": false,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "outcome": "host_statx_metadata_blocked",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawOwnerIdsRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "rawTimestampsRetained": false,
+    "run": "48328337384",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "c9342f33588926e03490a92c25bbae158038df32",
+    "stage": "initial_snapshot",
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false
+  },
+  "artifact": {
+    "id": 16298086016,
+    "name": "black-host-statx-metadata-aggregate",
+    "sizeBytes": 677,
+    "digest": "sha256:afc12039e4b291ffc066a63ebad7a6145c2be1cece9eedb802f034c121881ccd",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "3959f99cf6cd895340c9c09617f7329a6b64a695",
+    "workflow": "a48dc934197004e04fa5eacd50af4fd41a44ade3"
+  }
+}
