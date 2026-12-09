@@ -1,3 +1,13 @@
+## Chat Work — تبدل عداد هدف مستقل مع ثبات الحالة والهوية، 2026-12-09
+
+على `8bd95b601eb2e3f4c35961d8eeeb65c5baa07596`: Story48280712880/job148222219298 وUDP48280712651 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_STATIONARY_NPC_REFRESH_JVM_JNI_PASS refreshes=12 unchanged=36 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: seq10/11 صالحان من 27 وصفاً ثابتاً وحالة3؛ يزيد عداد الوصف الأول7 ثم الأخير13 وحده، دون تغيير الحالة. مجمع Java لكل منظور يحتفظ باللقطة المكتملة السابقة عند الرأس، ويقبل اللقطة التالية عند الذيل. JNI والعرضان يقرآن القيم الدقيقة، وثبات البشر tick31+count ووقت المصدر وNPC30 والأحداث78 والأجزاء والكتابات، ثم poll هادئ. لا استنتاج تغير هدف فعلي أو تطبيقه داخل المحرك. لا تغيير إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_OBJECTIVE_COUNTER_ONLY_JVM_JNI_PASS pending=12 completed=12 transitions=12 quiet=6 bodyRows=70 objectiveRows=810 npcRows=90 stable=30. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تجديد مصدر NPC الساكن دون تغيير القيم، 2026-12-09
 
 على `956c8b8cdee281946eaf609966a259bde8f2731d`: Story48167190866/job147835117426 وUDP48167190784 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_POSITION_ONLY_JVM_JNI_PASS publications=12 transitions=12 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.

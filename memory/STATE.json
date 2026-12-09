@@ -1,4 +1,24 @@
 {
+  "workChatRestartObjectiveCounterOnlyJvmJni": {
+    "date": "2026-12-09",
+    "base": "8bd95b601eb2e3f4c35961d8eeeb65c5baa07596",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48280712880,
+      "storyJob": 148222219298,
+      "udp": 48280712651,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_STATIONARY_NPC_REFRESH_JVM_JNI_PASS refreshes=12 unchanged=36 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18",
+      "disposition": "Exact existing CI marker verified; earlier TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only complete valid objective snapshots seq10/11, 27 stable descriptor IDs and state3. Only first counter increases by7 at seq10 and only last by13 at seq11. Actual per-view Java assembler retains exact previous complete selection after each head and atomically advances after tail. Existing JNI split/unified presentation checks exact rows; no changes to human tick31+count and receipt, NPC30 position/health/identity, objects78, parts or writes; quiet poll. No production, guards, workflow, lab, live network or engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_OBJECTIVE_COUNTER_ONLY_JVM_JNI_PASS pending=12 completed=12 transitions=12 quiet=6 bodyRows=70 objectiveRows=810 npcRows=90 stable=30 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached Java/JNI values only; no live socket, engine or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known network failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartStationaryNpcRefreshJvmJni": {
     "date": "2026-12-09",
     "base": "956c8b8cdee281946eaf609966a259bde8f2731d",
