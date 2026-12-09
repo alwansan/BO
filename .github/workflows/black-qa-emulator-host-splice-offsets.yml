@@ -1,0 +1,35 @@
+name: BLACK independent host Linux splice offsets
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_splice_offsets/**'
+      - '.github/workflows/black-qa-emulator-host-splice-offsets.yml'
+permissions:
+  contents: read
+jobs:
+  host-splice-offsets:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_splice_offsets
+      - name: Verify splice offset and consumption reference
+        run: python3 qa/black-android-emulator/host_splice_offsets/probe.py --self-test
+      - name: Observe owned file pipe file splice offsets
+        run: python3 qa/black-android-emulator/host_splice_offsets/probe.py "$RUNNER_TEMP/black-host-splice-offsets/aggregate.json"
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-splice-offsets-aggregate
+          path: ${{ runner.temp }}/black-host-splice-offsets/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
