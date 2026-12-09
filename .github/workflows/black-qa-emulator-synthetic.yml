@@ -350,3 +350,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_fionbio_sharing_archive.mjs
       - name: Verify host mprotect positive archive only
         run: node qa/black-android-emulator/verify_host_mprotect_positive_archive.mjs
+      - name: Verify host pipe capacity shrink archive only
+        run: node qa/black-android-emulator/verify_host_pipe_capacity_shrink_archive.mjs

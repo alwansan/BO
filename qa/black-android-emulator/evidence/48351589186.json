@@ -1,0 +1,615 @@
+{
+  "run": 48351589186,
+  "job": 148473330319,
+  "sourceRevision": "7dfbfd3f84acdcc152ffacc21e960f55c6d79be7",
+  "workflowConclusion": "success",
+  "regressionRun": 48351589117,
+  "regressionJob": 148473330688,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48349426056,
+    "archiveOnly": true,
+    "negativeControlsRejected": 310,
+    "comparedBytes": 73728,
+    "protectCalls": 5,
+    "hostMprotectPositiveVerified": true,
+    "androidMprotectPositiveExecuted": false
+  },
+  "selfTest": {
+    "expectedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "write",
+        0
+      ],
+      [
+        "write",
+        1
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "shrink",
+        0
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "read",
+        0
+      ],
+      [
+        "read",
+        1
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "shrink",
+        1
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "read",
+        2
+      ],
+      [
+        "read",
+        3
+      ],
+      [
+        "snap",
+        5
+      ],
+      [
+        "write",
+        2
+      ],
+      [
+        "write",
+        3
+      ],
+      [
+        "snap",
+        6
+      ],
+      [
+        "read",
+        4
+      ],
+      [
+        "read",
+        5
+      ],
+      [
+        "snap",
+        7
+      ]
+    ],
+    "expectedCapacityQueries": 48,
+    "expectedCapacityViews": [
+      [
+        8192,
+        8192,
+        8192,
+        65536,
+        65536,
+        65536
+      ],
+      [
+        8192,
+        8192,
+        8192,
+        65536,
+        65536,
+        65536
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        65536,
+        65536,
+        65536
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        65536,
+        65536,
+        65536
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ]
+    ],
+    "expectedClosedDescriptors": 6,
+    "expectedComparedBytes": 576,
+    "expectedIdentityGroups": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "expectedPayloadBytes": 184,
+    "expectedPendingBytes": [
+      [
+        0,
+        0
+      ],
+      [
+        37,
+        83
+      ],
+      [
+        37,
+        83
+      ],
+      [
+        26,
+        64
+      ],
+      [
+        26,
+        64
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        23,
+        41
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "expectedPendingQueries": 48,
+    "expectedReadBufferSha256": [
+      "19c2df929b31edca7ffb217493cdd7c4c0bf188583475e2ca9e8785ce935ee46",
+      "31b1dc8e28ab3aff60a08ca47a0ce098776ae354dcdb280c495702c16a145552",
+      "0786b3f6f45ce3e1b5bc734fbd03b9d651dbb42d0a51c5775899274735c0055d",
+      "98dcdb2f65f01741018e6b311d8b8393363e28cfe33ec17aa89d1a5c70f010c4",
+      "801d5dbc90efceb9af51fd3c624f83ed8afb1dba68eac60e0e70a348e39a98b3",
+      "e3d2854c0242263caed8d841dbd2276a4300682e8dc9a3d3d8ce456882fa6737"
+    ],
+    "expectedReadCalls": 6,
+    "expectedReadSpecs": [
+      [
+        2,
+        11
+      ],
+      [
+        3,
+        19
+      ],
+      [
+        0,
+        26
+      ],
+      [
+        5,
+        64
+      ],
+      [
+        2,
+        23
+      ],
+      [
+        5,
+        41
+      ]
+    ],
+    "expectedShrinkCalls": 2,
+    "expectedShrinkSpecs": [
+      [
+        2,
+        4096
+      ],
+      [
+        4,
+        4096
+      ]
+    ],
+    "expectedSnapshots": 8,
+    "expectedWriteCalls": 4,
+    "expectedWriteSpecs": [
+      [
+        1,
+        17,
+        37
+      ],
+      [
+        4,
+        59,
+        83
+      ],
+      [
+        1,
+        113,
+        23
+      ],
+      [
+        4,
+        149,
+        41
+      ]
+    ],
+    "fixtureAssertions": 14,
+    "hostPipeCapacityShrinkExecuted": false,
+    "oracleSelfTestPassed": true,
+    "referenceInitialCapacityBytes": [
+      8192,
+      65536
+    ]
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidPipeCapacityShrinkExecuted": false,
+    "capacityGrowthAttempted": false,
+    "capacityQueries": 48,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedDescriptors": 6,
+    "comparedBytes": 576,
+    "concurrentMutationTested": false,
+    "deniedOperationsTested": false,
+    "duplicateCapacityVisibilityVerified": true,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_pipe_capacity_shrink",
+    "exactCapacityShrinkVerified": true,
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostPipeCapacityShrinkVerified": true,
+    "independentPipeCapacityVerified": true,
+    "initialCapacityBytes": [
+      65536,
+      65536
+    ],
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "write",
+        0
+      ],
+      [
+        "write",
+        1
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "shrink",
+        0
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "read",
+        0
+      ],
+      [
+        "read",
+        1
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "shrink",
+        1
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "read",
+        2
+      ],
+      [
+        "read",
+        3
+      ],
+      [
+        "snap",
+        5
+      ],
+      [
+        "write",
+        2
+      ],
+      [
+        "write",
+        3
+      ],
+      [
+        "snap",
+        6
+      ],
+      [
+        "read",
+        4
+      ],
+      [
+        "read",
+        5
+      ],
+      [
+        "snap",
+        7
+      ]
+    ],
+    "observedCapacityViews": [
+      [
+        65536,
+        65536,
+        65536,
+        65536,
+        65536,
+        65536
+      ],
+      [
+        65536,
+        65536,
+        65536,
+        65536,
+        65536,
+        65536
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        65536,
+        65536,
+        65536
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        65536,
+        65536,
+        65536
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ],
+      [
+        4096,
+        4096,
+        4096,
+        4096,
+        4096,
+        4096
+      ]
+    ],
+    "observedIdentityGroups": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1
+    ],
+    "observedPendingBytes": [
+      [
+        0,
+        0
+      ],
+      [
+        37,
+        83
+      ],
+      [
+        37,
+        83
+      ],
+      [
+        26,
+        64
+      ],
+      [
+        26,
+        64
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        23,
+        41
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "observedReadBufferSha256": [
+      "19c2df929b31edca7ffb217493cdd7c4c0bf188583475e2ca9e8785ce935ee46",
+      "31b1dc8e28ab3aff60a08ca47a0ce098776ae354dcdb280c495702c16a145552",
+      "0786b3f6f45ce3e1b5bc734fbd03b9d651dbb42d0a51c5775899274735c0055d",
+      "98dcdb2f65f01741018e6b311d8b8393363e28cfe33ec17aa89d1a5c70f010c4",
+      "801d5dbc90efceb9af51fd3c624f83ed8afb1dba68eac60e0e70a348e39a98b3",
+      "e3d2854c0242263caed8d841dbd2276a4300682e8dc9a3d3d8ce456882fa6737"
+    ],
+    "observedReadSpecs": [
+      [
+        2,
+        11
+      ],
+      [
+        3,
+        19
+      ],
+      [
+        0,
+        26
+      ],
+      [
+        5,
+        64
+      ],
+      [
+        2,
+        23
+      ],
+      [
+        5,
+        41
+      ]
+    ],
+    "observedShrinkSpecs": [
+      [
+        2,
+        4096
+      ],
+      [
+        4,
+        4096
+      ]
+    ],
+    "observedWriteSpecs": [
+      [
+        1,
+        17,
+        37
+      ],
+      [
+        4,
+        59,
+        83
+      ],
+      [
+        1,
+        113,
+        23
+      ],
+      [
+        4,
+        149,
+        41
+      ]
+    ],
+    "outcome": "host_pipe_capacity_shrink_oracle_pass",
+    "packageInstallAttempted": false,
+    "payloadBytes": 184,
+    "pendingQueries": 48,
+    "permissionsChanged": false,
+    "physicalAllocationMeasured": false,
+    "physicalPhonePairVerified": false,
+    "postShrinkTransfersVerified": true,
+    "privateAssetsUsed": false,
+    "queuedDataContinuityVerified": true,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawPayloadRetained": false,
+    "readCalls": 6,
+    "run": "48351589186",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "shrinkCalls": 2,
+    "snapshots": 8,
+    "sourceRevision": "7dfbfd3f84acdcc152ffacc21e960f55c6d79be7",
+    "stage": "complete",
+    "systemLimitChanged": false,
+    "timingPerformanceVerified": false,
+    "unchangedFlagsVerified": true,
+    "untouchedReadBufferTailsVerified": true,
+    "writeCalls": 4
+  },
+  "artifact": {
+    "id": 16308733298,
+    "name": "black-host-pipe-capacity-shrink-aggregate",
+    "sizeBytes": 1407,
+    "digest": "sha256:ea7b40db98bac35f2dd55bc113de7c42b07edd8a082d23d6a52f07f623b06ae7",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "f6b11702b582eb56caad37e93528000a5fcf2e40",
+    "workflow": "59b76e919410ae6ae0717b453a13fec58fb7641b"
+  }
+}
