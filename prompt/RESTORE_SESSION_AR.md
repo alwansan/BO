@@ -1,3 +1,13 @@
+## Chat Work — استيفاء عرض البشر بين نشرات المجدول بعد الأحداث، 2026-12-09
+
+على `5700b1a8354927938215814e3b9a36a157329a97`: Story48367743443/job148531202222 وUDP48367743531 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_AFTER_EVENTS_JVM_JNI_PASS captures=6 publications=3 hostRows=9 wireRows=20 receptions=6 stable=6 bodyRows=14 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: sampler معزول مستقل على صندوق الضيف الفعلي من المجدول tick54/receipt+978 ثم tick55/receipt+1040. seed +1030 قبل نشر55؛ قراءة midpoint target+1009 عند +1044 وعند +1058 (آخر 80ms للمصدر السابق)، ثم +1059 يعرض endpoint55 فقط. تحقق مستقل من الإحداثيات والهوية ومصدر الساعة؛ NPC37 يحتفظ بحد350/351ms والأحداث125 والأجزاء بلا كتابة أخرى، اختيار الأهداف seq19 ثابت. لا إطار شبكي مؤلف جديد ولا تجديد مصدر، لا renderer حقيقي أو محرك أو TLS حي أو تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_DISPLAY_SAMPLE_JVM_JNI_PASS samples=24 interpolated=12 endpoints=12 boundary=6 fallback=6 bodyRows=56 midpointRows=28. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار حركة اللاعبين بعد اكتمال أحداث الأشياء، 2026-12-09
 
 على `7acd8ff4d7a514e368369cbcbbe733cb142fc298`: Story48365694445/job148523921367 وUDP48365694330 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_OBJECT_SUFFIX_JVM_JNI_PASS delivered=30 applied=30 pending=3 converged=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 readbacks=30. لا إعادة يدوية؛ خطأ الترجمة الأسبق محفوظ في الحالة.

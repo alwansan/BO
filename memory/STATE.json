@@ -1,4 +1,24 @@
 {
+  "workChatRestartSchedulerDisplaySampleJvmJni": {
+    "date": "2026-12-09",
+    "base": "5700b1a8354927938215814e3b9a36a157329a97",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48367743443,
+      "storyJob": 148531202222,
+      "udp": 48367743531,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_AFTER_EVENTS_JVM_JNI_PASS captures=6 publications=3 hostRows=9 wireRows=20 receptions=6 stable=6 bodyRows=14 objectiveRows=162 npcRows=192",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: dedicated detached GuestCommittedDisplaySampler on actual scheduler-derived guest inbox tick54 receipt+978 before existing post-event tick55 receipt+1040. Seed now+1030; midpoint target+1009 read +1044 and +1058 (older endpoint exact 80ms boundary); read same target +1059 falls back to exact tick55 endpoint, not expired history. Java independent coordinates/pose oracle, same body assignment; unchanged NPC37 first-receipt expiry, object125 and part counters, objective seq19 selection. No new network frame or source renewal, no production/guard/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_DISPLAY_SAMPLE_JVM_JNI_PASS samples=24 interpolated=12 endpoints=12 boundary=6 fallback=6 bodyRows=56 midpointRows=28 expected; automatic CI required; not run locally.",
+    "blocker": "Cosmetic detached sampling only; no real renderer, original engine, live TLS or two-phone proof.",
+    "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSchedulerAfterEventsJvmJni": {
     "date": "2026-12-09",
     "base": "7acd8ff4d7a514e368369cbcbbe733cb142fc298",
@@ -12,7 +32,7 @@
       "disposition": "Existing exact marker verified; no manual rerun. Previous corrected pair passed; earlier compile failure retained in state."
     },
     "change": "Fixture only: new valid independent raw pad reports after all five object suffix events are applied per guest. Actual committed pad reader, Java input codec, host inbox/control and scheduler frame60/tick55 offset2980, one actual source publication to all recipients. Different movement directions/look/actions, exact guest port/sequence; independent Java position oracle. Each receiver ingests actual Java projection at base+1040, checks same body identity and refreshed 80/81ms budget while NPC37 retains first receipt and seq19 objectives retain all values; all 125 prior events and final local object states remain intact, no extra NPC/object/part writes. No production/guard/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_AFTER_EVENTS_JVM_JNI_PASS captures=6 publications=3 hostRows=9 wireRows=20 receptions=6 stable=6 bodyRows=14 objectiveRows=162 npcRows=192 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_AFTER_EVENTS_JVM_JNI_PASS captures=6 publications=3 hostRows=9 wireRows=20 receptions=6 stable=6 bodyRows=14 objectiveRows=162 npcRows=192 verified in Story48367743443/job148531202222; UDP48367743531 success; no manual rerun.",
     "blocker": "Detached synthetic scheduler/pose and object state only; no original engine, live TLS, renderer or two-phone proof.",
     "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

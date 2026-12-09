@@ -1024,7 +1024,7 @@ struct SparseGuestView {
     std::optional<OriginalObjectiveStorySnapshot> successorObjective;
     bool successorAborted=false;
     unsigned restartPadPoll=0,restartWorldPoll=0,restartProgressPoll=0;
-    unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0,restartRecoveryPoll=0,restartResumedPadPoll=0,restartOrdinaryPadPoll=0,restartStaggeredPadPoll=0,restartStationaryLookActionsPoll=0,restartOrthogonalPadSwitchPoll=0,restartIndependentActionReleasePoll=0,restartInterleavedFreshPadReportsPoll=0,restartHeldPadRefreshPoll=0,restartIndependentLookRecenterPoll=0,restartAnalogActionThresholdPoll=0,restartAxisBoundaryPoll=0,restartLookRangePoll=0,restartSameMillisecondPoll=0,restartQueuedPadPoll=0,restartMotionAgeSplitPoll=0,restartPollLimitPoll=0,restartControlSourceSwitchPoll=0,restartSchedulerGuestReadbackPoll=0,restartSchedulerObjectiveCompletionPoll=0,restartSchedulerSkipCapturePoll=0,restartSchedulerSkipReadbackPoll=0,restartSchedulerHostObjectiveFanoutPoll=0,restartSchedulerHostNpcFanoutPoll=0,restartSchedulerObjectSuffixPoll=0,restartSchedulerAfterEventsCapturePoll=0,restartSchedulerAfterEventsReadbackPoll=0;
+    unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0,restartRecoveryPoll=0,restartResumedPadPoll=0,restartOrdinaryPadPoll=0,restartStaggeredPadPoll=0,restartStationaryLookActionsPoll=0,restartOrthogonalPadSwitchPoll=0,restartIndependentActionReleasePoll=0,restartInterleavedFreshPadReportsPoll=0,restartHeldPadRefreshPoll=0,restartIndependentLookRecenterPoll=0,restartAnalogActionThresholdPoll=0,restartAxisBoundaryPoll=0,restartLookRangePoll=0,restartSameMillisecondPoll=0,restartQueuedPadPoll=0,restartMotionAgeSplitPoll=0,restartPollLimitPoll=0,restartControlSourceSwitchPoll=0,restartSchedulerGuestReadbackPoll=0,restartSchedulerObjectiveCompletionPoll=0,restartSchedulerSkipCapturePoll=0,restartSchedulerSkipReadbackPoll=0,restartSchedulerHostObjectiveFanoutPoll=0,restartSchedulerHostNpcFanoutPoll=0,restartSchedulerObjectSuffixPoll=0,restartSchedulerAfterEventsCapturePoll=0,restartSchedulerAfterEventsReadbackPoll=0,restartSchedulerDisplayPoll=0;
     bool restartResumedWorld=false;
     unsigned restartGapProgressPoll=0,restartNpcOnlyPoll=0,restartNpcApplicationPoll=0,restartNpcRecoveryPoll=0;
     OriginalGuestCanonicalApplyFrame restartNpcApplication;
@@ -1043,6 +1043,8 @@ struct SparseGuestView {
     unsigned restartEmptyNpcObjectsPoll=0,restartLateProgressPoll=0,restartLateMotionPoll=0,restartNpcGapPoll=0,restartPreviousPoseExpiryPoll=0,restartTurnInPlacePoll=0,restartSameReceiptPoll=0,restartIndividualMotionPoll=0,restartNpcAssemblyPoll=0,restartNpcConvergencePoll=0,restartObjectiveConvergencePoll=0,restartCrossSourceOrderPoll=0,restartPendingProgressEventsPoll=0,restartObjectiveStateOnlyPoll=0,restartNpcHealthOnlyPoll=0,restartStationaryHumanRefreshPoll=0,restartHumanFlagsOnlyPoll=0,restartNpcPositionOnlyPoll=0,restartStationaryNpcRefreshPoll=0,restartObjectiveCounterOnlyPoll=0,restartPendingProgressHumanPoll=0,restartPendingProgressNpcPoll=0,restartOverlappingAssembliesPoll=0,restartTripleSourceOverlapPoll=0,restartPendingDualWorldEventsPoll=0,restartNpcMembershipEventSuffixPoll=0,restartHostTurnEventSuffixPoll=0,restartObjectiveCompletionEventBacklogPoll=0,restartFullNpcCompletionEventBacklogPoll=0,restartSimultaneousGuestMotionEventBacklogPoll=0;
     bo_story::CommittedBodyDisplayConsumer restartIndividualDisplay;
     OriginalGuestHostWorldInbox restartPreviousPoseSource;
+    OriginalGuestHostWorldInbox restartSchedulerDisplayPrevious;
+    bo_story::GuestCommittedDisplaySampler restartSchedulerDisplaySampler;
     bo_story::BodyDisplayState restartBeforeGap{},restartAfterGap{};
     bool restartObjectRetained=false;
     std::optional<bo_story::MissionTicket> successorPrepared;
@@ -11744,6 +11746,86 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartSchedulerA
     return out;
 }
 
+
+// Cosmetic reads of the actual scheduler-backed receiver state, no new ingress.
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_sampleRestartSchedulerDisplay(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jlong requested,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||phase<1||phase>4||requested<=0||localAt<=0)
+        return nullptr;
+    auto& host=sparse[std::size_t(count)];auto& stream=sparseGuestWorlds[std::size_t(count)*5u+self];
+    const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
+    const uint64_t base=900000u+10000u*count+1000u*self+410u;
+    const uint64_t now=uint64_t(localAt),target=uint64_t(requested),scene=uint64_t(6800+10*count+self);
+    constexpr std::array<uint64_t,4> times{1030,1044,1058,1059};
+    if(host.restartSchedulerSkipPoll!=2||host.restartSchedulerHostObjectiveCaptures!=1||
+        host.restartSchedulerHostNpcCaptures!=1||host.restartSchedulerAfterEventsPoll!=unsigned(phase!=1)||
+        stream.restartSchedulerObjectSuffixPoll!=3||stream.restartSchedulerAfterEventsReadbackPoll!=unsigned(phase!=1)||
+        stream.restartSchedulerDisplayPoll+1u!=unsigned(phase)||now!=base+times[phase-1]||
+        target!=base+(phase==1?978u:1009u)||!host.mission.MatchesCommitted(ticket)||
+        !stream.mission.MatchesCommitted(ticket,uint8_t(self)))return nullptr;
+    const auto humans=stream.players;const auto npcs=stream.npcs;
+    const auto generations=stream.generations;
+    const auto& npc=stream.restartNpcIO;const auto& objects=stream.restartObjectRing;
+    const auto npcBefore=npc.locals;const auto objectBefore=objects.locals;
+    const unsigned npcWrites=npc.writes,objectWrites=objects.writes;
+    const auto partGeneration=stream.partIO.publication.Generation();
+    const auto partWrites=stream.partIO.writes;
+    const uint32_t currentTick=phase==1?54u:55u;
+    const uint64_t receipt=base+(phase==1?978u:1040u);
+    assert(stream.players.Tick()==currentTick&&stream.players.Fresh(now)&&
+        stream.npcs.Tick()==37&&stream.npcs.Fresh(now)&&stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now)&&
+        !stream.objects.Pending()&&!stream.objects.Poisoned()&&objectWrites==125&&objects.ingested==125&&
+        objects.resolves==125&&objects.verifications==125&&npc.verifications==npcWrites);
+    if(phase==1)stream.restartSchedulerDisplayPrevious=stream.players;
+    assert(stream.restartSchedulerDisplayPrevious.Tick()==54&&
+        stream.restartSchedulerDisplayPrevious.Fresh(now)==(phase<=3)&&
+        stream.restartSchedulerDisplayPrevious.Fresh(base+1058u)&&
+        !stream.restartSchedulerDisplayPrevious.Fresh(base+1059u));
+    const auto current=bo_story::ReadCommittedGuestPuppetValues(stream.mission,ticket,key,scene,
+        stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,now);
+    assert(current&&current->sourceTick==currentTick&&current->receiptMs==receipt);
+    PuppetDisplaySample sample{};
+    assert(stream.restartSchedulerDisplaySampler.Poll(stream.mission,ticket,key,scene,3,
+        stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,
+        true,true,target,now,sample));
+    const bool midpoint=phase==2||phase==3;
+    assert(sample.count==count-1&&sample.sceneEpoch==ticket.scene_epoch&&sample.story==ticket.nonce&&
+        sample.fromTick==(phase<=3?54u:55u)&&sample.toTick==currentTick&&
+        sample.fromReceiptMs==base+(phase<=3?978u:1040u)&&sample.toReceiptMs==receipt&&
+        sample.sampleMs==base+(phase==1?978u:midpoint?1009u:1040u));
+    std::array<jint,10+6*3> result{};std::size_t used=0;
+    const jint fields[]={jint(sample.fromTick),jint(sample.toTick),jint(sample.fromReceiptMs),jint(sample.toReceiptMs),
+        jint(sample.sampleMs),sample.count,jint(sample.sceneEpoch),jint(sample.story),jint(stream.npcs.Tick()),jint(objects.writes)};
+    for(jint word:fields)result[used++]=word;
+    for(uint8_t id=1;id<=uint8_t(count);++id)if(id!=self){
+        unsigned found=0;
+        for(uint8_t i=0;i<sample.count;++i){
+            const auto& row=sample.humans[i];if(row.id!=id)continue;
+            assert(bo_story::SameBodyDisplayAssignment(row,stream.restartBeforeGap.bodies[id]));
+            const PuppetPoseValue* endpoint=nullptr;
+            for(uint8_t k=0;k<current->count;++k)if(current->humans[k].id==id)endpoint=&current->humans[k];
+            assert(endpoint&&bo_story::SameBodyDisplayAssignment(row,*endpoint));
+            if(!midpoint)assert(row.xCm==endpoint->xCm&&row.yCm==endpoint->yCm&&row.zCm==endpoint->zCm&&
+                row.yawCentiDeg==endpoint->yawCentiDeg&&row.flags==endpoint->flags);
+            const jint values[]={id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags};
+            for(jint word:values)result[used++]=word;
+            ++found;
+        }
+        assert(found==1);
+    }
+    assert(stream.players.Fresh(receipt+80u)&&!stream.players.Fresh(receipt+81u)&&
+        stream.npcs.Fresh(base+1350u)&&!stream.npcs.Fresh(base+1351u)&&
+        stream.players.SameAcceptedFrame(humans,now)&&stream.npcs.SameAcceptedFrame(npcs,now)&&
+        stream.generations==generations&&npc.locals==npcBefore&&objects.locals==objectBefore&&
+        npc.writes==npcWrites&&objects.writes==objectWrites&&stream.partIO.publication.Generation()==partGeneration&&
+        stream.partIO.writes==partWrites&&!stream.objects.Pending()&&!stream.objects.Poisoned());
+    assert(used==10u+6u*unsigned(count-1)&&used<=result.size());
+    auto out=env->NewIntArray(jsize(used));if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());if(env->ExceptionCheck())return nullptr;
+    ++stream.restartSchedulerDisplayPoll;
+    return out;
+}
 
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartObjectiveCounterOnly(
