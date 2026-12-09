@@ -1,3 +1,13 @@
+## Chat Work — عبور المنطقة الميتة وحدود عصا الحركة عبر المسار الملتزم، 2026-12-09
+
+على `62796d570a7eaeaf769668bdb342f5ad0f4f7224`: Story48324000680/job148373967098 وUDP48324000744 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_ANALOG_ACTION_THRESHOLD_JVM_JNI_PASS captures=18 bothActions=4 singleAction=10 noActions=4 publications=9 wireRows=60 hostRows=27 objectiveViews=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس tap/reader وJava codec وinbox ومجدول المضيف frames38..40 والنشر ticks33..35، offsets1740/1780/1820. ثلاث دورات لقيم عصا الحركة الصالحة ±4096 (صفر) و±4097 (أول bin ±125) والطرفين -32768/+32767 (±1000) بين الضيوف. المقارنة مستقلة للقيم الخام والمطبّعة وممثل المضيف؛ neutral متصل لا expiry، مع بقاء أزرار ومحوري نظر وyaw مستقلين وتراكم مواضع fixture وقراءات المصدر والأهداف seq17. سبق فحص تحويل المحور exhaustively وخطة المضيف على حدة؛ الجديد تكامل المسار الملتزم، لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_AXIS_BOUNDARY_JVM_JNI_PASS captures=18 deadZone=6 firstBin=6 fullScale=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول ومخازن اصطناعية فقط، لا محرك حقيقي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — عتبة الضغط التناظري للأزرار عبر المسار الملتزم، 2026-12-09
 
 على `caae974ceb58350fdb68fa41e483a61b20d87ff5`: Story48321847777/job148366206938 وUDP48321848033 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_INDEPENDENT_LOOK_RECENTER_JVM_JNI_PASS captures=12 singleLookAxis=5 centeredLook=5 bothLookAxes=2 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

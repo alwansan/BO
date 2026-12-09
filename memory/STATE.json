@@ -1,4 +1,24 @@
 {
+  "workChatRestartAxisBoundaryJvmJni": {
+    "date": "2026-12-09",
+    "base": "62796d570a7eaeaf769668bdb342f5ad0f4f7224",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48324000680,
+      "storyJob": 148373967098,
+      "udp": 48324000744,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_ANALOG_ACTION_THRESHOLD_JVM_JNI_PASS captures=18 bothActions=4 singleAction=10 noActions=4 publications=9 wireRows=60 hostRows=27 objectiveViews=18",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: same guest pad tap/reader, Java codec, committed scoped inbox, host control consumer and scheduler frames38..40/ticks33..35 offsets1740/1780/1820. Three rotations of valid raw +/-4096, +/-4097 and signed endpoints -32768/+32767 across peers. Independent literal normalized 0/+/-125/+/-1000 and expected native representatives, connected neutral without expiry; retain per-peer action/look/yaw, exact accumulated synthetic positions, source projections and objective seq17. Earlier standalone exhaustive/plan test is not repeated manually; this adds committed integration coverage. No production/guard/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_AXIS_BOUNDARY_JVM_JNI_PASS captures=18 deadZone=6 firstBin=6 fullScale=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic input and pose accumulators only, no real physics, engine or two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartAnalogActionThresholdJvmJni": {
     "date": "2026-12-09",
     "base": "caae974ceb58350fdb68fa41e483a61b20d87ff5",
@@ -14,7 +34,7 @@
       "disposition": "Exact existing CI marker verified; no manual reruns."
     },
     "change": "Fixture only: continue same tap/reader, Java codec, scoped inbox, controls and scheduler frames35..37/ticks30..32 at offsets1620/1660/1700. Valid analog A/RT pressure 127/128/129: peer2 pairs (127,128),(128,127),(129,129); peer3 (128,127),(127,128),(127,127); peer4 (127,127),(128,128),(127,127). Independent expected binary action bits and 0/255 host values, preserved left/right axes, heading metadata, source-owned heading/height/flags, accumulated positions, source projections and objective seq17. Lower-level threshold was already covered; this tests threshold across committed JVM/JNI and scheduler without changing it. No production/guards/workflow/lab/live network/engine changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_ANALOG_ACTION_THRESHOLD_JVM_JNI_PASS captures=18 bothActions=4 singleAction=10 noActions=4 publications=9 wireRows=60 hostRows=27 objectiveViews=18 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_ANALOG_ACTION_THRESHOLD_JVM_JNI_PASS captures=18 bothActions=4 singleAction=10 noActions=4 publications=9 wireRows=60 hostRows=27 objectiveViews=18 verified in Story48324000680/job148373967098; UDP48324000744 success; no manual rerun.",
     "blocker": "Synthetic input and pose fixture only, not actual firing/jumping, engine or two-phone gameplay proof.",
     "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
