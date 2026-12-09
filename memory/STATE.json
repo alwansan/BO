@@ -1,4 +1,24 @@
 {
+  "workChatCommittedHostLocalMotionDisplayPerspectives": {
+    "date": "2026-12-10",
+    "base": "051849a598fa01dce9c9dbc8b993ad7ffd0d8790",
+    "validation": {
+      "story": 48427240682,
+      "storyJob": 148744018256,
+      "udp": 48427241311,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_SCHEDULER_LOCAL_MOTION_INDEPENDENCE_PASS cases=12 frames=48 visits=112 rows=160 localOnly=12 concurrent=12 remoteOnly=12 hostRows=160 guestViews=112 remoteRows=288",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture-only display-path composition: retain existing scheduler, publisher, and scoped inboxes. On three distinct existing final silent-roster frames initialize detached host/guest pose gates, independent guest committed mission and NPC source/barrier, and one display consumer per perspective; no extra scheduler frame, receipt renewal or confirmation from repeated reads. Replace only raw guest ingress in silent/local phase with existing IngestCommittedGuestPoseFrame (same accepted scoped inbox and exact receipt/rows). During 48 actual synthetic host-local motion frames, read existing committed host/guest pinned values, assert full absolute poses, fixed local identities and exact visible/changed masks for host-only, concurrent host+focus, focus-only and neutral baseline. Exclude self from changed bits, retain every unaffected assignment, repeat current read without new source/clock to require zero hints. No additional native updates, prior assertions/Java handoffs preserved. No production/guard/workflow/lab change.",
+    "test": "ORIGINAL_COMMITTED_HOST_LOCAL_MOTION_DISPLAY_PERSPECTIVES_PASS warmFrames=18 warmVisible=30 warmHidden=24 current=160 rows=400 repeated=160 movedBits=112 selfSuppressed=48 unchanged=64 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached value reconciliation, synthetic actor source/appearance pool, guest commit and NPC premises only; no native engine, renderer, controller injection, actual TLS or two-phone proof.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostSchedulerLocalMotionIndependence": {
     "date": "2026-12-10",
     "base": "ddb4e2cec064c2ab8286e67769834df679079b5f",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: continue same committed scheduler, publisher and host/guest readers; twelve rotating focus cycles across 2–4 humans/two stages. Four frames: valid neutral baseline for all guests, independently authored synthetic P1-only world displacement/pose, simultaneous independent P1 displacement and new active focus guest input, then focus-only held motion while P1 remains unchanged. Restore P1 context after every remote update without overwriting independently authored local coordinates. Independent observed z/yaw/flags rather than guest pad metadata, exact changed and unchanged world rows, no extra P1 visits, contiguous accepted publications and complete scoped host and every guest source projection with independent original receipt budgets. Earlier assertions and Java handoffs preserved. No production/guards/workflow/lab change.",
-    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULER_LOCAL_MOTION_INDEPENDENCE_PASS cases=12 frames=48 visits=112 rows=160 localOnly=12 concurrent=12 remoteOnly=12 hostRows=160 guestViews=112 remoteRows=288 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULER_LOCAL_MOTION_INDEPENDENCE_PASS cases=12 frames=48 visits=112 rows=160 localOnly=12 concurrent=12 remoteOnly=12 hostRows=160 guestViews=112 remoteRows=288 verified in Story48427240682/job148744018256; UDP48427241311 success; no manual rerun.",
     "blocker": "Synthetic post-world P1 values and remote scheduler IO, detached pose/source readers only. No native engine or actual controller, render or TLS, no two-phone proof.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

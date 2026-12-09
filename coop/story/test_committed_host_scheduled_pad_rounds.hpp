@@ -661,6 +661,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     unsigned localCases=0,localFrames=0,localVisits=0,localRows=0,
         localOnly=0,localConcurrent=0,remoteOnly=0,localHostRows=0,
         localGuestViews=0,localRemoteRows=0;
+    unsigned displayWarmFrames=0,displayWarmVisible=0,displayWarmHidden=0,
+        displayCurrent=0,displayRows=0,displayRepeated=0,displayMovedBits=0,
+        displaySelfSuppressed=0,displayUnchanged=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -1133,6 +1136,131 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             for(uint8_t id=2;id<=count;++id)
                 assert(world.updates[id]==world.worldFrames&&world.connected[id]==world.worldFrames);
 
+
+            // Extend the accepted source path to current detached display
+            // reconciliation. Warm up on three existing, distinct final
+            // silent-roster publications, NOT repeated polls or extra
+            // engine updates. Each perspective has its own local identity.
+            std::array<GuestMissionBarrier,3> motionMissions{};
+            std::array<OriginalGuestHostNpcInbox,3> motionNpcs{};
+            std::array<OriginalGuestCanonicalSourceBarrier,3> motionBarriers{};
+            std::array<OriginalPuppetCanonicalPoseGate,5> motionGates{};
+            std::array<OriginalBotLookPlan,5> motionPlans{};
+            std::array<std::array<OriginalBotSlotSource,kOriginalBotPoolSlots>,5> motionPools{};
+            std::array<std::array<uint64_t,5>,5> motionIdentities{};
+            std::array<CommittedBodyDisplayConsumer,5> motionDisplays{};
+            std::array<BodyDisplayState,5> motionPrevious{};
+            for(uint8_t self=1;self<=count;++self){
+                if(self!=1){
+                    auto& guestMission=motionMissions[self-2];
+                    assert(guestMission.AcceptPrepare(ticket,self,true)&&
+                        guestMission.MarkActuallyLoaded(ticket.mission,ticket.stage,ticket.scene_epoch)&&
+                        guestMission.AcceptCommit(committed,true));
+                }
+                auto& pool=motionPools[self];
+                pool[7]={uint32_t(211+self),222,333,444,555};
+                for(uint8_t i=0;i<3;++i)
+                    pool[31-i]={0,0,uint32_t(10+i),uint32_t(20+i),uint32_t(30+i)};
+                auto& ids=motionIdentities[self];
+                for(uint8_t id=1;id<=count;++id)ids[id]=1000u*(stage+1)+100u*self+id;
+                OriginalBotPuppetPlanner planner;
+                assert(planner.Bind(ticket.scene_epoch,self,mask,true,true)&&
+                    planner.Plan(pool,ids,motionPlans[self])&&
+                    motionGates[self].Arm(ticket.scene_epoch,ticket.nonce,self,mask,true,true));
+            }
+            unsigned motionWarm=0;
+            auto displayCurrentFrame=[&](uint8_t self,const CanonicalHumanFrame& sample,
+                    const CommittedHostWorldReadback& captured,uint64_t checkedAt,
+                    bool warm,uint8_t changed,const OriginalGuestLaunchMatchKey& key){
+                assert(sample.self==self&&sample.tick==acceptedLateTick&&sample.rosterMask==mask&&
+                    sample.sceneEpoch==ticket.scene_epoch);
+                const uint64_t lifetime=3000u+100u*stage+self;
+                const uint64_t guestScene=400u+4u*stage+self;
+                const uint8_t visibleMask=uint8_t(mask&~(1u<<(self-1)));
+                const auto& pool=motionPools[self];
+                const auto& identities=motionIdentities[self];
+                auto& gate=motionGates[self];
+                auto& previous=motionPrevious[self];
+                bool qualified=true;
+                if(self!=1){
+                    auto& npcs=motionNpcs[self-2];
+                    if(warm&&motionWarm==1){
+                        const int32_t n[]={int32_t(ticket.scene_epoch),1,1,9,100,200,300,900,0};
+                        assert(npcs.IngestScoped(key,n,9,sample.receiptMs+1,100));
+                    }
+                    qualified=motionBarriers[self-2].Observe(key,guestScene,
+                        lateGuests[self-2],npcs,checkedAt);
+                    assert(qualified==(!warm||motionWarm==3));
+                    OriginalNpcValue npc{};
+                    assert(npcs.Tick()==1&&npcs.Read(9,checkedAt,npc)&&
+                        npc==(OriginalNpcValue{9,0,100,200,300,900}));
+                }
+                if(qualified){
+                    PuppetPoseBatch pinned{};
+                    if(!previous.visibleMask)
+                        assert(gate.Accept(motionPlans[self],pool,identities,sample,checkedAt,pinned));
+                    else
+                        assert(gate.AcceptContinuing(pool,identities,sample,checkedAt,pinned));
+                }
+                auto read=[&]{
+                    if(self==1)return ReadCommittedHostPuppetValues(host,ticket,42,lateHost,
+                        gate,pool,identities,true,true,true,checkedAt);
+                    return ReadCommittedGuestPuppetValues(motionMissions[self-2],ticket,key,guestScene,
+                        motionBarriers[self-2],lateGuests[self-2],motionNpcs[self-2],
+                        gate,pool,identities,true,true,checkedAt);
+                };
+                const auto bodies=read();assert(bool(bodies)==qualified);
+                BodyDisplayChange out{};
+                assert(motionDisplays[self].Poll(ticket,self,lifetime,bodies,out));
+                if(!qualified){
+                    assert(warm&&!out.current.visibleMask&&!out.addedMask&&!out.movedMask&&!out.retiredMask);
+                    ++displayWarmHidden;return;
+                }
+                assert(out.current.ticket==ticket&&out.current.self==self&&out.current.visibleMask==visibleMask&&
+                    out.current.sourceTick==acceptedLateTick&&out.current.receiptMs==sample.receiptMs&&
+                    out.current.localLifetime==lifetime&&!out.current.bodies[self].id);
+                uint8_t expectedMoved=0;
+                for(uint8_t id=1;id<=count;++id){
+                    if(id==self)continue;
+                    const auto& body=out.current.bodies[id];const auto& want=captured.humans[id];
+                    assert(body.id==id&&body.sceneEpoch==ticket.scene_epoch&&
+                        body.humanGeneration==identities[id]&&body.opaqueModel==uint32_t(211+self)&&
+                        body.xCm==want.x&&body.yCm==want.y&&body.zCm==want.z&&
+                        body.yawCentiDeg==want.yaw&&body.flags==want.flags);
+                    if(previous.visibleMask){
+                        assert(SameBodyDisplayAssignment(previous.bodies[id],body));
+                        if(!SameBodyDisplayPose(previous.bodies[id],body))expectedMoved|=uint8_t(1u<<(id-1));
+                    }
+                    if(!warm)++displayRows;
+                }
+                if(!previous.visibleMask){
+                    assert(warm&&out.replaceAll&&out.addedMask==visibleMask&&!out.retiredMask&&!out.movedMask);
+                }else{
+                    assert(!out.replaceAll&&!out.addedMask&&!out.retiredMask&&out.movedMask==expectedMoved);
+                }
+                if(warm)++displayWarmVisible;
+                else{
+                    assert(previous.visibleMask==visibleMask&&out.movedMask==uint8_t(changed&visibleMask));
+                    ++displayCurrent;
+                    if(!out.movedMask)++displayUnchanged;
+                    if(changed&(1u<<(self-1)))++displaySelfSuppressed;
+                    for(uint8_t id=1;id<=count;++id)
+                        if(out.movedMask&(1u<<(id-1)))++displayMovedBits;
+                    // Same accepted tick, same read clock and no new
+                    // source confirmation or appearance assignment.
+                    const auto repeated=read();
+                    BodyDisplayChange quiet{};
+                    assert(repeated&&motionDisplays[self].Poll(ticket,self,lifetime,repeated,quiet)&&
+                        !quiet.replaceAll&&!quiet.addedMask&&!quiet.retiredMask&&!quiet.movedMask&&
+                        quiet.current.sourceTick==out.current.sourceTick&&
+                        quiet.current.receiptMs==out.current.receiptMs&&quiet.current.visibleMask==visibleMask);
+                    for(uint8_t id=1;id<=count;++id)if(id!=self)
+                        assert(SameBodyDisplayAssignment(quiet.current.bodies[id],out.current.bodies[id])&&
+                            SameBodyDisplayPose(quiet.current.bodies[id],out.current.bodies[id]));
+                    ++displayRepeated;
+                }
+                previous=out.current;
+            };
             // Expired control is not a roster departure. Keep the same
             // committed scheduler, publisher, and independent source
             // readers; publish full stationary bodies even when no
@@ -1259,6 +1387,11 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         assert(row.id==id&&row.xCm==want.x&&row.yCm==want.y&&row.zCm==want.z&&
                             row.yawCentiDeg==want.yaw&&row.flags==want.flags);++silentHostRows;
                     }
+                    const bool warm=focus==count&&round>=2;
+                    if(warm){
+                        ++motionWarm;++displayWarmFrames;
+                        displayCurrentFrame(1,*hostSample,*captured,capturedAt+2,true,0,{});
+                    }
                     for(uint8_t self=2;self<=count;++self){
                         OriginalGuestLaunchMatchKey key{};
                         key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
@@ -1267,8 +1400,12 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         const auto& view=accepted->views.guests[self-2];
                         auto& guest=lateGuests[self-2];
                         const uint64_t receipt=capturedAt+1000u*self;
-                        assert(view.count==4u+6u*unsigned(count)&&
-                            guest.IngestScoped(key,view.words.data(),view.count,receipt,80));
+                        const auto guestSample=IngestCommittedGuestPoseFrame(motionMissions[self-2],
+                            ticket,key,true,guest,
+                            std::span<const int32_t>(view.words.data(),view.count),receipt,80,
+                            [&]()noexcept{return receipt+2;});
+                        assert(view.count==4u+6u*unsigned(count)&&guestSample&&
+                            guestSample->receiptMs==receipt&&guestSample->tick==acceptedLateTick);
                         assert(guest.Tick()==acceptedLateTick&&guest.PlayerMask(receipt+2)==mask&&
                             guest.MatchesSourceScope(key)&&guest.Fresh(receipt+80)&&!guest.Fresh(receipt+81));
                         OriginalHostAvatar observed{};
@@ -1277,6 +1414,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                             assert(guest.ReadRemote(id,receipt+2,observed)&&observed==captured->humans[id]);
                             ++silentRemoteRows;
                         }
+                        if(warm)displayCurrentFrame(self,*guestSample,*captured,receipt+2,true,0,key);
                         ++silentGuestViews;
                     }
                     previous=*captured;
@@ -1403,6 +1541,10 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         assert(row.id==id&&row.xCm==want.x&&row.yCm==want.y&&row.zCm==want.z&&
                             row.yawCentiDeg==want.yaw&&row.flags==want.flags);++localHostRows;
                     }
+                    assert(motionWarm==3);
+                    const uint8_t changed=uint8_t((round==1||round==2?1u:0u)|
+                        (round>=2?(1u<<(focus-1)):0u));
+                    displayCurrentFrame(1,*hostSample,*captured,capturedAt+2,false,changed,{});
                     for(uint8_t self=2;self<=count;++self){
                         OriginalGuestLaunchMatchKey key{};
                         key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
@@ -1411,8 +1553,12 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         const auto& view=accepted->views.guests[self-2];
                         auto& guest=lateGuests[self-2];
                         const uint64_t receipt=capturedAt+1000u*self;
-                        assert(view.count==4u+6u*unsigned(count)&&
-                            guest.IngestScoped(key,view.words.data(),view.count,receipt,80));
+                        const auto guestSample=IngestCommittedGuestPoseFrame(motionMissions[self-2],
+                            ticket,key,true,guest,
+                            std::span<const int32_t>(view.words.data(),view.count),receipt,80,
+                            [&]()noexcept{return receipt+2;});
+                        assert(view.count==4u+6u*unsigned(count)&&guestSample&&
+                            guestSample->receiptMs==receipt&&guestSample->tick==acceptedLateTick);
                         assert(guest.Tick()==acceptedLateTick&&guest.PlayerMask(receipt+2)==mask&&
                             guest.MatchesSourceScope(key)&&guest.Fresh(receipt+80)&&!guest.Fresh(receipt+81));
                         OriginalHostAvatar observed{};
@@ -1421,6 +1567,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                             assert(guest.ReadRemote(id,receipt+2,observed)&&observed==captured->humans[id]);
                             ++localRemoteRows;
                         }
+                        displayCurrentFrame(self,*guestSample,*captured,receipt+2,false,changed,key);
                         ++localGuestViews;
                     }
                     previous=*captured;
@@ -1470,6 +1617,14 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" localOnly="<<localOnly<<" concurrent="<<localConcurrent<<" remoteOnly="<<remoteOnly
         <<" hostRows="<<localHostRows<<" guestViews="<<localGuestViews
         <<" remoteRows="<<localRemoteRows<<" fixture only\n";
+    assert(displayWarmFrames==18&&displayWarmVisible==30&&displayWarmHidden==24&&
+        displayCurrent==160&&displayRows==400&&displayRepeated==160&&displayMovedBits==112&&
+        displaySelfSuppressed==48&&displayUnchanged==64);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_LOCAL_MOTION_DISPLAY_PERSPECTIVES_PASS warmFrames="<<displayWarmFrames
+        <<" warmVisible="<<displayWarmVisible<<" warmHidden="<<displayWarmHidden
+        <<" current="<<displayCurrent<<" rows="<<displayRows<<" repeated="<<displayRepeated
+        <<" movedBits="<<displayMovedBits<<" selfSuppressed="<<displaySelfSuppressed
+        <<" unchanged="<<displayUnchanged<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.

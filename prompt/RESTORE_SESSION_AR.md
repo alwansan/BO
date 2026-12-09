@@ -1,3 +1,13 @@
+## Chat Work — مصالحة عرض الحركة المحلية لكل منظور، 2026-12-10
+
+على `051849a598fa01dce9c9dbc8b993ad7ffd0d8790`: Story48427240682/job148744018256 وUDP48427241311 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_SCHEDULER_LOCAL_MOTION_INDEPENDENCE_PASS cases=12 frames=48 visits=112 rows=160 localOnly=12 concurrent=12 remoteOnly=12 hostRows=160 guestViews=112 remoteRows=288. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة في مسار العرض: استخدام ثلاثة منشورات متميزة موجودة في نهاية مرحلة صمت المدخلات لتأهيل بوابات الوضعية المنفصلة والمهمات الملتزمة وNPC الاصطناعي للضيوف؛ لا إطار مجدول إضافي ولا احتساب قراءة مكررة. مسار IngestCommittedGuestPoseFrame يستهلك نفس صندوق الاستقبال والتوقيت والصفوف في مرحلتي الصمت والحركة. في إطارات الحركة المحلية الـ48 تقرأ مصادر العرض الفعلية المعزولة للمضيف ولكل ضيف القيم المثبتة، وتحافظ على هوية كل صف، وتطابق movedMask حسب المنظور: حركة الذات لا تظهر كجسم بعيد، حركة P1 وحده تظهر للضيوف، الحركة المشتركة وحركة الضيف وحده لا تغير صفوف البقية. قراءة مكررة هادئة بلا تجديد للوقت. لا تغيير إنتاج/حراس/workflow/مختبر أو تبادل Java أو حذف تأكيدات سابقة.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_LOCAL_MOTION_DISPLAY_PERSPECTIVES_PASS warmFrames=18 warmVisible=30 warmHidden=24 current=160 rows=400 repeated=160 movedBits=112 selfSuppressed=48 unchanged=64. لا تشغيل محلي؛ CI التلقائي مطلوب. عرض قيمي ومصادر اصطناعية معزولة فقط؛ لا رسم أو محرك أو حقن تحكم أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال حركة المضيف المحلية عن تحديث الضيوف، 2026-12-10
 
 على `ddb4e2cec064c2ab8286e67769834df679079b5f`: Story48425429547/job148737640039 وUDP48425429549 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_SCHEDULER_SILENT_ROSTER_CONTINUITY_PASS cases=12 frames=60 rows=200 visits=140 connected=96 absent=44 allAbsent=12 partial=12 guestViews=140 remoteRows=360 hostRows=200. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
