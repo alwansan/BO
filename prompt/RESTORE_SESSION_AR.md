@@ -1,3 +1,13 @@
+## Chat Work — انتهاء صلاحية المصدر داخل إعداد العرض، 2026-12-09
+
+على `112cf9184448c1e0ce936d19e475536fcd4705f6`: Story48384114787/job148589781505 وUDP48384115063 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_NPC_ROLLOVER_JVM_JNI_PASS polls=30 visible=27 hidden=3 completed=6 writes=192 bodyRows=62 objectiveRows=729 npcRows=864 retired=8 added=8. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: human61 receipt+1320 وNPC38 حديث وobjective seq19. إعداد كامل للمسارين عند +1398 وحفظ مخرجات حقيقية سابقة لاختبار مسحها. عند +1400 بداية مؤهلة، ساعة اصطناعية رتيبة تنتقل إلى +1401 فقط في تحقق النهاية الخارجي unified للضيف2 أو تحقق النهاية split للبقية. المسار الثاني يبدأ بعد الانتهاء. إخفاء المسارين وإزالة الصفوف مرة واحدة؛ +1402 لا تكرار؛ NPC38 وquorum تاريخي حديثان، كل القيم والهوية والأهداف والأحداث125 والأجزاء ثابتة. oracle Java مستقل. لا تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_PRESENTATION_DEADLINE_JVM_JNI_PASS polls=18 visible=6 expired=6 repeated=6 bodyRows=14 retired=14 unifiedLate=3 splitLate=3 objectiveRows=162 npcRows=192. لا تشغيل محلي؛ CI التلقائي مطلوب. لا قياس زمن المحرك أو renderer أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اختلاف اكتمال NPC عند انتهاء صلاحيته مع استمرار البشر، 2026-12-09
 
 على `b0430e258d679886b4e1bcabf9cba4499da263aa`: Story48381863822/job148581736579 وUDP48381863848 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_RESUME_JVM_JNI_PASS captures=12 publications=6 hostClips=12 samples=18 first=6 repeated=6 second=6 bodyRows=42 walking=6 duplicateIdle=14 objectiveRows=324 npcRows=384. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
