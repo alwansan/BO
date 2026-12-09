@@ -1,3 +1,13 @@
+## Chat Work — استقلال حركة المضيف المحلية عن تحديث الضيوف، 2026-12-10
+
+على `ddb4e2cec064c2ab8286e67769834df679079b5f`: Story48425429547/job148737640039 وUDP48425429549 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_SCHEDULER_SILENT_ROSTER_CONTINUITY_PASS cases=12 frames=60 rows=200 visits=140 connected=96 absent=44 allAbsent=12 partial=12 guestViews=140 remoteRows=360 hostRows=200. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار المجدول والمصرف ومصادر القراءة نفسها في 12 دورة بالتناوب ضمن 2–4 بشر ومرحلتين. أربعة إطارات: حياد متصل صالح للجميع؛ موضع P1 اصطناعي مستقل بعد تحديث العالم مع ثبات الضيوف؛ حركة P1 مستقلة وتقرير فعال جديد للضيف المختار؛ ثم حركة الضيف وحده بتقريره المحفوظ مع ثبات P1. تحقق استعادة سياق P1 دون إعادة موضعه القديم، زيارة كل ضيف مرة ولا زيارة إضافية لـP1، صفوف المصدر المستقلة للارتفاع والاتجاه والحالة، تغير الصفوف المقصودة وثبات البقية، النشر المتتالي والقراءات الكاملة لدى المضيف والضيوف مع إخفاء الذات والـ80ms الأصلية. لا تعديل تبادل Java السابق أو الإنتاج أو الحراس أو workflow أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_SCHEDULER_LOCAL_MOTION_INDEPENDENCE_PASS cases=12 frames=48 visits=112 rows=160 localOnly=12 concurrent=12 remoteOnly=12 hostRows=160 guestViews=112 remoteRows=288. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم P1 وIO المجدول وقراءات معزولة فقط؛ لا محرك أو حقن تحكم أو رسم أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار قائمة اللاعبين أثناء صمت كل مدخلات الضيوف، 2026-12-10
 
 على `87b77aa12e2bfc982e2aee174b008cd392bfd7d8`: Story48423760409/job148731723056 وUDP48423760573 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_SCHEDULER_PUBLICATION_BACKPRESSURE_PASS cases=12 frames=36 rows=120 visits=84 attempts=36 accepted=24 declined=12 hostChecks=84 guestChecks=84 remoteRows=216. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

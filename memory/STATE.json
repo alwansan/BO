@@ -1,4 +1,24 @@
 {
+  "workChatCommittedHostSchedulerLocalMotionIndependence": {
+    "date": "2026-12-10",
+    "base": "ddb4e2cec064c2ab8286e67769834df679079b5f",
+    "validation": {
+      "story": 48425429547,
+      "storyJob": 148737640039,
+      "udp": 48425429549,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_SCHEDULER_SILENT_ROSTER_CONTINUITY_PASS cases=12 frames=60 rows=200 visits=140 connected=96 absent=44 allAbsent=12 partial=12 guestViews=140 remoteRows=360 hostRows=200",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: continue same committed scheduler, publisher and host/guest readers; twelve rotating focus cycles across 2–4 humans/two stages. Four frames: valid neutral baseline for all guests, independently authored synthetic P1-only world displacement/pose, simultaneous independent P1 displacement and new active focus guest input, then focus-only held motion while P1 remains unchanged. Restore P1 context after every remote update without overwriting independently authored local coordinates. Independent observed z/yaw/flags rather than guest pad metadata, exact changed and unchanged world rows, no extra P1 visits, contiguous accepted publications and complete scoped host and every guest source projection with independent original receipt budgets. Earlier assertions and Java handoffs preserved. No production/guards/workflow/lab change.",
+    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULER_LOCAL_MOTION_INDEPENDENCE_PASS cases=12 frames=48 visits=112 rows=160 localOnly=12 concurrent=12 remoteOnly=12 hostRows=160 guestViews=112 remoteRows=288 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic post-world P1 values and remote scheduler IO, detached pose/source readers only. No native engine or actual controller, render or TLS, no two-phone proof.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostSchedulerSilentRosterContinuity": {
     "date": "2026-12-10",
     "base": "87b77aa12e2bfc982e2aee174b008cd392bfd7d8",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: continue same committed scheduler, publisher and scoped host/guest readers in twelve rotating focus cycles, 2–4 humans and two stages. Seed all valid reports with 12ms receive budgets; five genuine synthetic frames at original receipt, +12ms inclusive, +13ms all expired, newly connected neutral focus only, and all peers newly active. All reserved lanes still visited exactly once with restored P1 and exact independent fixture displacement; absent pads fully zero, no inferred release or roster change. Capture and accept every full world row with contiguous publication ticks even when every input is absent, unchanged position/pose rows during all-absent and partial-neutral frames; each guest sees full roster excluding self from remote reads and unchanged 80ms receipt contract. Preserve previous fixtures/Java handoffs, production, guards, workflow, lab.",
-    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULER_SILENT_ROSTER_CONTINUITY_PASS cases=12 frames=60 rows=200 visits=140 connected=96 absent=44 allAbsent=12 partial=12 guestViews=140 remoteRows=360 hostRows=200 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULER_SILENT_ROSTER_CONTINUITY_PASS cases=12 frames=60 rows=200 visits=140 connected=96 absent=44 allAbsent=12 partial=12 guestViews=140 remoteRows=360 hostRows=200 verified in Story48425429547/job148737640039; UDP48425429549 success; no manual rerun.",
     "blocker": "Synthetic scheduler IO, source rows, bounded publication and receiver stamps only. Not evidence of actor visibility, native engine/controller execution, live TLS or two-phone gameplay.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

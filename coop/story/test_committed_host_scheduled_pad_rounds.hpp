@@ -658,6 +658,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     unsigned silentCases=0,silentFrames=0,silentRows=0,silentVisits=0,
         silentConnected=0,silentAbsent=0,silentAllAbsent=0,silentPartial=0,
         silentGuestViews=0,silentRemoteRows=0,silentHostRows=0;
+    unsigned localCases=0,localFrames=0,localVisits=0,localRows=0,
+        localOnly=0,localConcurrent=0,remoteOnly=0,localHostRows=0,
+        localGuestViews=0,localRemoteRows=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -1286,6 +1289,147 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             assert(!scheduler.Quarantined()&&world.worldFrames==13u*unsigned(count-1)&&
                 acceptedLateTick==9u*unsigned(count-1));
             for(uint8_t id=2;id<=count;++id)assert(world.updates[id]==world.worldFrames);
+
+            // Independent P1 world motion is not an extra-human pad.
+            // Supply synthetic post-world P1 coordinates before the
+            // serial remote updates. Restoring P1 must preserve them;
+            // publish that exact full roster, never the old P1 position.
+            std::array<int32_t,5> localZ{},localYaw{},localFlags{};
+            for(uint8_t id=1;id<=count;++id){
+                localZ[id]=200*id;localYaw[id]=700*id;localFlags[id]=id%4;
+            }
+            for(uint8_t focus=2;focus<=count;++focus){
+                std::optional<CommittedHostWorldReadback> previous;
+                for(unsigned round=0;round<4;++round){
+                    advance();
+                    if(round==0||round==2){
+                        const bool active=round==2;
+                        std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+                        const int32_t prefix[]={int32_t(101+stage),0,int32_t(ticket.stage),
+                            42,0,int32_t(ticket.nonce),mask,401,22,33,44,
+                            int32_t(ticket.scene_epoch),active?1:int32_t(count-1)};
+                        size_t at=0;for(auto word:prefix)words[at++]=word;
+                        for(uint8_t id=2;id<=count;++id){
+                            if(active&&id!=focus)continue;
+                            auto& e=expected[id];
+                            e={id,++sequence,ticket.scene_epoch,
+                                int16_t(active?135*id:0),int16_t(active?-115*id:0),
+                                int16_t(active?-1700*id:1100*id),uint8_t(active?2:0),
+                                int16_t(active?350*id:0),int16_t(active?-450*id:0)};
+                            const int32_t row[]={id,int32_t(e.sequence),e.x,e.y,e.yaw,
+                                e.flags,e.lookX,e.lookY,250};
+                            for(auto word:row)words[at++]=word;
+                        }
+                        ++now;const auto time=Clock::time_point{milliseconds(now)};
+                        assert(inbox.IngestScoped(words.data(),at,time,time,[&]{return time;})==
+                            (active?1u:unsigned(count-1)));
+                    }
+                    const auto beforeX=world.x,beforeY=world.y;
+                    // This is independently authored fixture world
+                    // motion, not inferred from a remote control report.
+                    const int32_t dx=round==1?13*focus:(round==2?-27*focus:0);
+                    const int32_t dy=round==1?-17*focus:(round==2?11*focus:0);
+                    world.x[1]+=dx;world.y[1]+=dy;
+                    if(round==1){localZ[1]+=3;localYaw[1]=3100;localFlags[1]=2;}
+                    if(round==2){localZ[1]-=2;localYaw[1]=-2400;localFlags[1]=1;}
+                    // Synthetic independently sampled remote orientation
+                    // differs from the pad yaw and is not a pad command.
+                    if(round==2){localYaw[focus]=2300*focus;localFlags[focus]=1;}
+                    if(round==3){localYaw[focus]=-2100*focus;localFlags[focus]=3;}
+                    const auto batch=PreviewCommittedHostPadBatch(host,ticket,lanes,inbox,
+                        stage+1,frame,true,true,Clock::time_point{milliseconds(now)});
+                    assert(batch);check(*batch,expected,frame);
+                    const auto updates=world.updates,connected=world.connected;
+                    assert(world.active==1&&!world.batch);
+                    world.visits=0;world.batch=&*batch;++world.worldFrames;
+                    const auto updated=scheduler.TickHumans(io,frame);
+                    world.batch=nullptr;
+                    assert(updated==OriginalHumanUpdateStatus::Updated&&world.active==1&&
+                        world.visits==unsigned(count-1)&&world.x[1]==beforeX[1]+dx&&
+                        world.y[1]==beforeY[1]+dy&&!world.updates[1]&&!world.connected[1]);
+                    for(uint8_t id=2;id<=count;++id){
+                        assert(world.order[id-2]==id&&world.updates[id]==updates[id]+1&&
+                            world.connected[id]==connected[id]+1&&
+                            world.x[id]==beforeX[id]+ExpandOriginalPadAxis(expected[id].x)&&
+                            world.y[id]==beforeY[id]+ExpandOriginalPadAxis(expected[id].y));
+                        ++localVisits;
+                    }
+                    ++localFrames;
+                    std::array<HostWorldReadbackRow,4> rows{};
+                    for(uint8_t id=1;id<=count;++id)
+                        rows[count-id]={scene.originalScene,lateGenerations[id],frame,
+                            {id,world.x[id],world.y[id],localZ[id],localYaw[id],localFlags[id]}};
+                    const auto captured=CaptureCommittedHostWorldReadback(host,ticket,lanes,
+                        scene.originalScene,frame,42,updated,true,lateGenerations,
+                        std::span<const HostWorldReadbackRow>(rows.data(),count));
+                    assert(captured&&captured->ticket==ticket&&captured->originalFrame==frame);
+                    for(uint8_t id=1;id<=count;++id){
+                        const OriginalHostAvatar want{id,world.x[id],world.y[id],localZ[id],localYaw[id],localFlags[id]};
+                        assert(captured->humans[id]==want);++localRows;
+                        if(round){
+                            assert(previous);
+                            const bool changed=(id==1&&(round==1||round==2))||
+                                (id==focus&&round>=2);
+                            assert((previous->humans[id]!=want)==changed);
+                        }
+                    }
+                    if(round==1)++localOnly;
+                    if(round==2)++localConcurrent;
+                    if(round==3)++remoteOnly;
+                    const uint64_t capturedAt=now;
+                    unsigned offers=0;
+                    const auto accepted=latePublisher.Offer(host,ticket,*captured,capturedAt,
+                        [&](const MissionTicket& live,uint64_t native,uint32_t originalFrame,
+                                uint32_t revision)noexcept{
+                            return live==ticket&&native==scene.originalScene&&originalFrame==frame&&
+                                revision==42&&world.active==1&&!world.batch;
+                        },[&]()noexcept{return capturedAt+1;},
+                        [&](const HostReadbackPublication& proposed)noexcept{
+                            ++offers;
+                            return proposed.views.ticket==ticket&&proposed.views.originalFrame==frame&&
+                                proposed.views.wireTick==acceptedLateTick+1&&proposed.capturedAtMs==capturedAt&&
+                                proposed.nativeScene==scene.originalScene&&proposed.rosterRevision==42;
+                        });
+                    assert(accepted&&offers==1&&latePublisher.AcceptedTick()==acceptedLateTick+1);
+                    ++acceptedLateTick;
+                    const auto hostSample=IngestCommittedHostPoseFrame(host,ticket,*captured,
+                        scene.originalScene,frame,42,true,acceptedLateTick,lateHost,capturedAt,capturedAt+2);
+                    assert(hostSample&&hostSample->tick==acceptedLateTick&&hostSample->receiptMs==capturedAt&&
+                        hostSample->self==1&&hostSample->rosterMask==mask);
+                    OriginalOtherHumanBody omitted{};
+                    assert(!lateHost.Read(1,capturedAt+2,omitted));
+                    for(uint8_t id=1;id<=count;++id){
+                        const auto& row=hostSample->humans[id];const auto& want=captured->humans[id];
+                        assert(row.id==id&&row.xCm==want.x&&row.yCm==want.y&&row.zCm==want.z&&
+                            row.yawCentiDeg==want.yaw&&row.flags==want.flags);++localHostRows;
+                    }
+                    for(uint8_t self=2;self<=count;++self){
+                        OriginalGuestLaunchMatchKey key{};
+                        key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                        key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                        key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                        const auto& view=accepted->views.guests[self-2];
+                        auto& guest=lateGuests[self-2];
+                        const uint64_t receipt=capturedAt+1000u*self;
+                        assert(view.count==4u+6u*unsigned(count)&&
+                            guest.IngestScoped(key,view.words.data(),view.count,receipt,80));
+                        assert(guest.Tick()==acceptedLateTick&&guest.PlayerMask(receipt+2)==mask&&
+                            guest.MatchesSourceScope(key)&&guest.Fresh(receipt+80)&&!guest.Fresh(receipt+81));
+                        OriginalHostAvatar observed{};
+                        assert(!guest.ReadRemote(self,receipt+2,observed));
+                        for(uint8_t id=1;id<=count;++id)if(id!=self){
+                            assert(guest.ReadRemote(id,receipt+2,observed)&&observed==captured->humans[id]);
+                            ++localRemoteRows;
+                        }
+                        ++localGuestViews;
+                    }
+                    previous=*captured;
+                }
+                ++localCases;
+            }
+            assert(!scheduler.Quarantined()&&world.worldFrames==17u*unsigned(count-1)&&
+                acceptedLateTick==13u*unsigned(count-1));
+            for(uint8_t id=2;id<=count;++id)assert(world.updates[id]==world.worldFrames);
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -1318,6 +1462,14 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" connected="<<silentConnected<<" absent="<<silentAbsent<<" allAbsent="<<silentAllAbsent
         <<" partial="<<silentPartial<<" guestViews="<<silentGuestViews<<" remoteRows="<<silentRemoteRows
         <<" hostRows="<<silentHostRows<<" fixture only\n";
+    assert(localCases==12&&localFrames==48&&localVisits==112&&localRows==160&&
+        localOnly==12&&localConcurrent==12&&remoteOnly==12&&localHostRows==160&&
+        localGuestViews==112&&localRemoteRows==288);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_SCHEDULER_LOCAL_MOTION_INDEPENDENCE_PASS cases="<<localCases
+        <<" frames="<<localFrames<<" visits="<<localVisits<<" rows="<<localRows
+        <<" localOnly="<<localOnly<<" concurrent="<<localConcurrent<<" remoteOnly="<<remoteOnly
+        <<" hostRows="<<localHostRows<<" guestViews="<<localGuestViews
+        <<" remoteRows="<<localRemoteRows<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.
