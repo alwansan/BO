@@ -1,0 +1,241 @@
+{
+  "run": 48405683205,
+  "job": 148667166144,
+  "sourceRevision": "26046dc4649410f737f84e3f4a054ed4b6dd3ff9",
+  "workflowConclusion": "success",
+  "regressionRun": 48405682854,
+  "regressionJob": 148667165457,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48403819166,
+    "archiveOnly": true,
+    "negativeControlsRejected": 276,
+    "totalComparedBytes": 163840,
+    "childPageViews": 20,
+    "parentPageViews": 24,
+    "hostMadviseDontforkVerified": true,
+    "androidMadviseDontforkExecuted": false
+  },
+  "selfTest": {
+    "expectedAdditiveChecks": 12,
+    "expectedChildAccountingViews": 3,
+    "expectedChildComparedBytes": 24576,
+    "expectedComparisonChecks": 15,
+    "expectedExitCodes": [
+      0,
+      7,
+      23
+    ],
+    "expectedFields": [
+      "ru_minflt",
+      "ru_majflt",
+      "ru_nvcsw",
+      "ru_nivcsw",
+      "ru_maxrss"
+    ],
+    "expectedForkCalls": 3,
+    "expectedMaximumChecks": 3,
+    "expectedParentUsageViews": 7,
+    "expectedPlan": [
+      [
+        1,
+        17,
+        0
+      ],
+      [
+        2,
+        53,
+        7
+      ],
+      [
+        3,
+        89,
+        23
+      ]
+    ],
+    "expectedReapedChildren": 3,
+    "expectedRows": [
+      [
+        1,
+        17,
+        0,
+        4096,
+        "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        2,
+        53,
+        7,
+        8192,
+        "e8bdeb4ec22dbb6d421fa4d778b2e27d46679d6753b47993eecd1cea86090e2f",
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        3,
+        89,
+        23,
+        12288,
+        "c9d03794bc57ff738a08f77df795e1dfeaee92d2adc7166276409931bcafa3e1",
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ]
+    ],
+    "expectedStableBaselineChecks": 3,
+    "expectedWait4Calls": 3,
+    "fixtureAssertions": 12,
+    "hostWait4AccountingExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "additiveChecks": 12,
+    "additiveCountersVerified": true,
+    "allOwnedObjectsRetired": true,
+    "androidWait4AccountingExecuted": false,
+    "childAccountingViews": 3,
+    "childComparedBytes": 24576,
+    "childPayloadConfirmedByExit": true,
+    "cleanupError": false,
+    "comparisonChecks": 15,
+    "concurrentMutationTested": false,
+    "deniedOperationsTested": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_wait4_accounting",
+    "exactWait4IdentityVerified": true,
+    "exitCodes": [
+      0,
+      7,
+      23
+    ],
+    "externalNetworkUsed": false,
+    "forkCalls": 3,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostWait4AccountingVerified": true,
+    "maximumChecks": 3,
+    "maximumRssAggregationVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "normalIntentionalExitsVerified": true,
+    "observedFields": [
+      "ru_minflt",
+      "ru_majflt",
+      "ru_nvcsw",
+      "ru_nivcsw",
+      "ru_maxrss"
+    ],
+    "observedPlan": [
+      [
+        1,
+        17,
+        0
+      ],
+      [
+        2,
+        53,
+        7
+      ],
+      [
+        3,
+        89,
+        23
+      ]
+    ],
+    "observedRows": [
+      [
+        1,
+        17,
+        0,
+        4096,
+        "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        2,
+        53,
+        7,
+        8192,
+        "e8bdeb4ec22dbb6d421fa4d778b2e27d46679d6753b47993eecd1cea86090e2f",
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        3,
+        89,
+        23,
+        12288,
+        "c9d03794bc57ff738a08f77df795e1dfeaee92d2adc7166276409931bcafa3e1",
+        [
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      ]
+    ],
+    "outcome": "host_wait4_accounting_oracle_pass",
+    "packageInstallAttempted": false,
+    "parentUsageViews": 7,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawPayloadRetained": false,
+    "rawPidsRetained": false,
+    "rawUsageValuesRetained": false,
+    "reapedChildren": 3,
+    "resourceLimitsChanged": false,
+    "run": "48405683205",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "26046dc4649410f737f84e3f4a054ed4b6dd3ff9",
+    "stableBaselineChecks": 3,
+    "stableReapedBaselineVerified": true,
+    "stage": "complete",
+    "timingPerformanceVerified": false,
+    "unrelatedProcessesQueried": false,
+    "wait4Calls": 3
+  },
+  "artifact": {
+    "id": 16336421506,
+    "name": "black-host-wait4-accounting-aggregate",
+    "sizeBytes": 1095,
+    "digest": "sha256:109cf94a157ccfbe838b3a281dd7d42b4e975b52308bc09bc7f352d57132bbc1",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "008046033bb6ba0705d1c977a91754e06a81da07",
+    "workflow": "74e75fa73ffbee281aebd88d325a5e516dada3bf"
+  }
+}

@@ -396,3 +396,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_directory_recreation_archive.mjs
       - name: Verify host madvise fork inclusion archive only
         run: node qa/black-android-emulator/verify_host_madvise_dontfork_archive.mjs
+      - name: Verify host wait4 accounting archive only
+        run: node qa/black-android-emulator/verify_host_wait4_accounting_archive.mjs
