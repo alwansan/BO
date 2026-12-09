@@ -1,0 +1,727 @@
+{
+  "run": 48343117073,
+  "job": 148442793084,
+  "sourceRevision": "c21312f96dc3ec4b7c5dade846df4beed874fef7",
+  "workflowConclusion": "success",
+  "regressionRun": 48343116457,
+  "regressionJob": 148442791731,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48340958054,
+    "archiveOnly": true,
+    "negativeControlsRejected": 241,
+    "comparedBytes": 671,
+    "unnamedCreates": 2,
+    "hostTmpfileUnnamedVerified": true,
+    "androidTmpfileUnnamedExecuted": false
+  },
+  "selfTest": {
+    "expectedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "send",
+        0
+      ],
+      [
+        "send",
+        1
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "read",
+        0
+      ],
+      [
+        "read",
+        1
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "read",
+        2
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "send",
+        2
+      ],
+      [
+        "send",
+        3
+      ],
+      [
+        "snap",
+        5
+      ],
+      [
+        "read",
+        3
+      ],
+      [
+        "read",
+        4
+      ],
+      [
+        "snap",
+        6
+      ]
+    ],
+    "expectedClosedSockets": 4,
+    "expectedComparedBytes": 320,
+    "expectedPayloadBytes": 120,
+    "expectedPselectCalls": 7,
+    "expectedReadBufferSha256": [
+      "3650f855866eb9f42b85a4200dfa93753643b79a9e087035cd54832bae1af1e5",
+      "12b3fdf79f05786b0429cbcc1ad4d6e2aa952a88cb29a136daea3ee83be2b18d",
+      "842a3f6da2e447a5454c38e82fdb79aa6b65cd0081ce7d4ef4ec9efcf567165b",
+      "f78d776b4186ff04f8146c5daa6e2ca7fa450dd3c81e7a299b61f949ed6448c8",
+      "f5ce2f7cc6fcfbed60bd5ff26623b268eea395bd03ed43fe9d914a5809859407"
+    ],
+    "expectedReadCalls": 5,
+    "expectedReadSpecs": [
+      [
+        1,
+        11
+      ],
+      [
+        3,
+        23
+      ],
+      [
+        1,
+        26
+      ],
+      [
+        0,
+        19
+      ],
+      [
+        2,
+        41
+      ]
+    ],
+    "expectedReadySets": [
+      [
+        [],
+        [],
+        []
+      ],
+      [
+        [],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        [
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        []
+      ],
+      [
+        [],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        []
+      ],
+      [
+        [],
+        [],
+        []
+      ]
+    ],
+    "expectedRequestedSets": [
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    ],
+    "expectedReturnCounts": [
+      0,
+      4,
+      6,
+      3,
+      4,
+      4,
+      0
+    ],
+    "expectedSendCalls": 4,
+    "expectedSendSpecs": [
+      [
+        0,
+        17,
+        37
+      ],
+      [
+        2,
+        59,
+        23
+      ],
+      [
+        1,
+        113,
+        19
+      ],
+      [
+        3,
+        149,
+        41
+      ]
+    ],
+    "expectedZeroReadyCalls": 2,
+    "fixtureAssertions": 14,
+    "hostPselectSetsExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidPselectSetsExecuted": false,
+    "blockingWaitTested": false,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedSockets": 4,
+    "comparedBytes": 320,
+    "concurrentMutationTested": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_pselect_sets",
+    "exactSetFilteringVerified": true,
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostPselectSetsVerified": true,
+    "independentPairReadinessVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "send",
+        0
+      ],
+      [
+        "send",
+        1
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "read",
+        0
+      ],
+      [
+        "read",
+        1
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "read",
+        2
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "send",
+        2
+      ],
+      [
+        "send",
+        3
+      ],
+      [
+        "snap",
+        5
+      ],
+      [
+        "read",
+        3
+      ],
+      [
+        "read",
+        4
+      ],
+      [
+        "snap",
+        6
+      ]
+    ],
+    "observedReadBufferSha256": [
+      "3650f855866eb9f42b85a4200dfa93753643b79a9e087035cd54832bae1af1e5",
+      "12b3fdf79f05786b0429cbcc1ad4d6e2aa952a88cb29a136daea3ee83be2b18d",
+      "842a3f6da2e447a5454c38e82fdb79aa6b65cd0081ce7d4ef4ec9efcf567165b",
+      "f78d776b4186ff04f8146c5daa6e2ca7fa450dd3c81e7a299b61f949ed6448c8",
+      "f5ce2f7cc6fcfbed60bd5ff26623b268eea395bd03ed43fe9d914a5809859407"
+    ],
+    "observedReadSpecs": [
+      [
+        1,
+        11
+      ],
+      [
+        3,
+        23
+      ],
+      [
+        1,
+        26
+      ],
+      [
+        0,
+        19
+      ],
+      [
+        2,
+        41
+      ]
+    ],
+    "observedReadySets": [
+      [
+        [],
+        [],
+        []
+      ],
+      [
+        [],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        [
+          1,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        [
+          1
+        ],
+        [
+          0,
+          3
+        ],
+        []
+      ],
+      [
+        [],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        []
+      ],
+      [
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        []
+      ],
+      [
+        [],
+        [],
+        []
+      ]
+    ],
+    "observedRequestedSets": [
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          2,
+          3
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [],
+        [
+          0,
+          1,
+          2,
+          3
+        ]
+      ]
+    ],
+    "observedReturnCounts": [
+      0,
+      4,
+      6,
+      3,
+      4,
+      4,
+      0
+    ],
+    "observedSendSpecs": [
+      [
+        0,
+        17,
+        37
+      ],
+      [
+        2,
+        59,
+        23
+      ],
+      [
+        1,
+        113,
+        19
+      ],
+      [
+        3,
+        149,
+        41
+      ]
+    ],
+    "outcome": "host_pselect_sets_oracle_pass",
+    "overlappingReadWriteBitCountVerified": true,
+    "packageInstallAttempted": false,
+    "partialDrainReadinessVerified": true,
+    "payloadBytes": 120,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "pselectCalls": 7,
+    "rawAddressesRetained": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "readCalls": 5,
+    "run": "48343117073",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sendCalls": 4,
+    "sharedGameplayVerified": false,
+    "signalInterruptionTested": false,
+    "signalMaskChanged": false,
+    "sourceRevision": "c21312f96dc3ec4b7c5dade846df4beed874fef7",
+    "stage": "complete",
+    "timeoutDurationMeasured": false,
+    "timingPerformanceVerified": false,
+    "unchangedFlagsVerified": true,
+    "untouchedReadBufferTailsVerified": true,
+    "zeroReadyCalls": 2,
+    "zeroReadyVerified": true
+  },
+  "artifact": {
+    "id": 16304009071,
+    "name": "black-host-pselect-sets-aggregate",
+    "sizeBytes": 1341,
+    "digest": "sha256:848a5e698c2d962821b7b2291bbb566aac7ae03e02b5f6300c13f6a6a5dbc419",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "b8f465ccf0d844b335067e8d3c8c8698f371f629",
+    "workflow": "e0af4bf75a11b110c115ef57f803f98b1ea5aa24"
+  }
+}
