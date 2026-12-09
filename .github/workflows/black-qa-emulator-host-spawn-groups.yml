@@ -1,0 +1,35 @@
+name: BLACK independent host Linux owned spawn groups and sessions
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_spawn_groups/**'
+      - '.github/workflows/black-qa-emulator-host-spawn-groups.yml'
+permissions:
+  contents: read
+jobs:
+  host-spawn-groups:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_spawn_groups
+      - name: Verify owned spawn groups and sessions reference
+        run: python3 qa/black-android-emulator/host_spawn_groups/probe.py --self-test
+      - name: Observe inherited and independent child groups and sessions
+        run: python3 qa/black-android-emulator/host_spawn_groups/probe.py "$RUNNER_TEMP/black-host-spawn-groups/aggregate.json"
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-spawn-groups-aggregate
+          path: ${{ runner.temp }}/black-host-spawn-groups/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
