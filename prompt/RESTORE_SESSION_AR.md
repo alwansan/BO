@@ -1,3 +1,13 @@
+## Chat Work — تبديل محور المشي مع استمرار النظر والأزرار، 2026-12-09
+
+على `78a7d017f54e48ec1576cf6ea920b4d8246bebb9`: Story48312534416/job148333202982 وUDP48312534344 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_STATIONARY_LOOK_ACTIONS_JVM_JNI_PASS captures=12 lookOnlyPorts=6 actionPorts=6 publications=6 wireRows=40 stationaryRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار tap/reader وJava codec وinbox ومجدول المضيف frames23..24 والنشر ticks18..19. تقريران صالحان لكل ضيف: الضيف2 X8192/Y0 ثم X0/Y8192؛ الضيف3 X0/Y-8192 ثم X-8192/Y0؛ الضيف4 ثابت عند وجوده. استمرار النظر وyaw وأزرار الإطلاق والقفز نفسها لكل ضيف. تحقق من المحور المحرر صفر والمنافذ والتسلسل المستقل، تراكم المواضع حسب المحور وحده وقراءة النشر، ثبات المضيف وبقية حقول المصدر والأهداف seq17. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_ORTHOGONAL_PAD_SWITCH_JVM_JNI_PASS captures=12 xOnlyPorts=5 yOnlyPorts=5 stationaryPorts=2 publications=6 wireRows=40 hostRows=18 objectiveViews=12. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول ومخازن اصطناعية فقط، لا محرك حقيقي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — النظر والأزرار أثناء ثبات مواضع الضيوف، 2026-12-09
 
 على `df97f167de974e2794a597b7c99d12c60c64bd13`: Story48306975171/job148313808167 وUDP48306975132 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_STAGGERED_PAD_EXPIRY_RESUME_JVM_JNI_PASS captures=9 expired=3 resumed=3 retained=6 activePorts=12 neutralPorts=3 absentPorts=3 publications=9 wireRows=60 hostRows=27 deadlineChecks=3. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
