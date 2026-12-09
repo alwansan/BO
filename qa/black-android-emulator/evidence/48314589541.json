@@ -1,0 +1,267 @@
+{
+  "run": 48314589541,
+  "job": 148340477751,
+  "sourceRevision": "302f2ad860bf58cd406e10ce3e1343dd3e5ab3c6",
+  "workflowConclusion": "success",
+  "regressionRun": 48314589343,
+  "regressionJob": 148340476547,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48312720137,
+    "archiveOnly": true,
+    "negativeControlsRejected": 187,
+    "comparedBytes": 174,
+    "discardedReferenceBytes": 28,
+    "hostPipePacketModeVerified": true,
+    "androidPipePacketModeExecuted": false
+  },
+  "selfTest": {
+    "expectedClosedDescriptors": 2,
+    "expectedClosedMappings": 2,
+    "expectedComparedBytes": 210,
+    "expectedEmptyChecks": 3,
+    "expectedEofChecks": 1,
+    "expectedModelQueueLengths": [
+      0,
+      120,
+      101,
+      48,
+      0,
+      90,
+      53,
+      0,
+      0
+    ],
+    "expectedPollMasks": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      16
+    ],
+    "expectedReadLengths": [
+      [
+        19,
+        53,
+        48
+      ],
+      [
+        37,
+        53
+      ]
+    ],
+    "expectedReadRequests": [
+      [
+        19,
+        53,
+        64
+      ],
+      [
+        37,
+        64
+      ]
+    ],
+    "expectedReadSha256": [
+      [
+        "9b81fcfec9d693068cd8a366bc124b186bf5e9e24176675a86dcb3a73f07a07b",
+        "38a7108e71642d92f89032f6c72abc2e34e320e6a587ab0b9f74c9486a667f96",
+        "77b104e92cefc492202342f108cbb4ca599ba05de01495e689b3316c4447ca42"
+      ],
+      [
+        "4631caba9f8c334543eca75fc500a52c948a199db15bdc6362cc665c37926b03",
+        "620143e323b43f116cce42c6a8504b33201aaee6ca6299db0930cb8e4599d1da"
+      ]
+    ],
+    "expectedSourceComparedBytes": 24576,
+    "expectedSourceSha256": [
+      "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+      "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc"
+    ],
+    "expectedTransferCounts": [
+      120,
+      90
+    ],
+    "expectedVectors": [
+      [
+        [
+          0,
+          113,
+          47
+        ],
+        [
+          1,
+          211,
+          73
+        ]
+      ],
+      [
+        [
+          1,
+          19,
+          31
+        ],
+        [
+          0,
+          601,
+          59
+        ]
+      ]
+    ],
+    "fixtureAssertions": 14,
+    "hostVmspliceVectorsExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidVmspliceVectorsExecuted": false,
+    "capacityChanged": false,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedDescriptors": 2,
+    "closedMappings": 2,
+    "comparedBytes": 210,
+    "concurrentWritersTested": false,
+    "emptyChecks": 3,
+    "emulatorExecuted": false,
+    "eofChecks": 1,
+    "evidenceKind": "host_linux_owned_vmsplice_vectors",
+    "externalNetworkUsed": false,
+    "giftFlagUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostVmspliceVectorsVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedPollMasks": [
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      16
+    ],
+    "observedReadLengths": [
+      [
+        19,
+        53,
+        48
+      ],
+      [
+        37,
+        53
+      ]
+    ],
+    "observedReadRequests": [
+      [
+        19,
+        53,
+        64
+      ],
+      [
+        37,
+        64
+      ]
+    ],
+    "observedReadSha256": [
+      [
+        "9b81fcfec9d693068cd8a366bc124b186bf5e9e24176675a86dcb3a73f07a07b",
+        "38a7108e71642d92f89032f6c72abc2e34e320e6a587ab0b9f74c9486a667f96",
+        "77b104e92cefc492202342f108cbb4ca599ba05de01495e689b3316c4447ca42"
+      ],
+      [
+        "4631caba9f8c334543eca75fc500a52c948a199db15bdc6362cc665c37926b03",
+        "620143e323b43f116cce42c6a8504b33201aaee6ca6299db0930cb8e4599d1da"
+      ]
+    ],
+    "observedSourceSha256": [
+      [
+        "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+        "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc"
+      ],
+      [
+        "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+        "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc"
+      ],
+      [
+        "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+        "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc"
+      ]
+    ],
+    "observedTransferCounts": [
+      120,
+      90
+    ],
+    "observedVectors": [
+      [
+        [
+          0,
+          113,
+          47
+        ],
+        [
+          1,
+          211,
+          73
+        ]
+      ],
+      [
+        [
+          1,
+          19,
+          31
+        ],
+        [
+          0,
+          601,
+          59
+        ]
+      ]
+    ],
+    "orderedVectorReadbackVerified": true,
+    "outcome": "host_vmsplice_vectors_oracle_pass",
+    "packageInstallAttempted": false,
+    "pageSize": 4096,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "physicalZeroCopyVerified": false,
+    "pipeCapacity": 65536,
+    "privateAssetsUsed": false,
+    "rawAddressesRetained": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "retiredPollRegistrations": 1,
+    "run": "48314589541",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "secondTransferAfterDrainVerified": true,
+    "sharedGameplayVerified": false,
+    "sourceComparedBytes": 24576,
+    "sourceImagePreservedVerified": true,
+    "sourceMutationWhileQueuedTested": false,
+    "sourceRevision": "302f2ad860bf58cd406e10ce3e1343dd3e5ab3c6",
+    "stage": "complete",
+    "timingPerformanceVerified": false,
+    "unchangedCapacityVerified": true,
+    "vmspliceCalls": 2
+  },
+  "artifact": {
+    "id": 16288993739,
+    "name": "black-host-vmsplice-vectors-aggregate",
+    "sizeBytes": 1290,
+    "digest": "sha256:25ecb74aa2aadb21bf5450d0026e5e05cd8885f9ef38cd12c280a322d9d267ad",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "b1d3d54c831c573d1d5da2aaa098240aba88cbec",
+    "workflow": "5ad132ff623dab2fe4d9ade17d325dc84f784ec4"
+  }
+}
