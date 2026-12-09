@@ -336,3 +336,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_openat2_positive_archive.mjs
       - name: Verify host symlink descriptor archive only
         run: node qa/black-android-emulator/verify_host_symlink_descriptor_archive.mjs
+      - name: Verify host dupfd allocation archive only
+        run: node qa/black-android-emulator/verify_host_dupfd_allocation_archive.mjs
