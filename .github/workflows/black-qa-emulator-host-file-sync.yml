@@ -1,0 +1,35 @@
+name: BLACK independent host Linux file/data/directory synchronization
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_file_sync/**'
+      - '.github/workflows/black-qa-emulator-host-file-sync.yml'
+permissions:
+  contents: read
+jobs:
+  host-file-sync:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_file_sync
+      - name: Verify file/data/directory synchronization reference
+        run: python3 qa/black-android-emulator/host_file_sync/probe.py --self-test
+      - name: Observe owned synchronization and fresh readback
+        run: python3 qa/black-android-emulator/host_file_sync/probe.py "$RUNNER_TEMP/black-host-file-sync/aggregate.json"
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-file-sync-aggregate
+          path: ${{ runner.temp }}/black-host-file-sync/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

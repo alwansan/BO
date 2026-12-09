@@ -370,3 +370,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_page_lock_archive.mjs
       - name: Verify host mincore first-touch archive only
         run: node qa/black-android-emulator/verify_host_mincore_first_touch_archive.mjs
+      - name: Verify host descriptor flag archive only
+        run: node qa/black-android-emulator/verify_host_descriptor_flag_archive.mjs
