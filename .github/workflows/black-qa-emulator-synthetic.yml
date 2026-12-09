@@ -360,3 +360,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_file_fionread_archive.mjs
       - name: Verify host fchdir cwd archive only
         run: node qa/black-android-emulator/verify_host_fchdir_cwd_archive.mjs
+      - name: Verify host madvise wipe/keep-on-fork archive only
+        run: node qa/black-android-emulator/verify_host_madvise_wipeonfork_archive.mjs
