@@ -1,3 +1,13 @@
+## Chat Work — استمرار نية الحركة مع غياب اختيار الأهداف، 2026-12-09
+
+على `f6d016f0b6b0b06d2de596c5ca52375ffba3e75b`: Story48397548111/job148637987787 وUDP48397548165 ناجحان. ثبت ORIGINAL_COMMITTED_BODY_MOTION_SAME_RECEIPT_PASS perspectives=9 frames=72 sameReceipt=36 advancing=36 rows=160 walking=36 repeated=36. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: العرض المستقل والموحد الفعليان في fixture، ومستهلك حركة مستقل لكل منهما، ستة مناظير ضيوف ومرحلتان ملتزمتان. ثماني نشرات بشر صالحة بفواصل10ms وميزانية80ms، حركة لاعب ست عينات ثم الوقوف. اختيار الأهداف غير متاح في2/3، NPC صالح جديد في3، واستعادة اختيار الأهداف مع زيادة العداد في4. المسار المستقل يبقي المعركة والأجسام ونية الحركة، والموحد يخفي ثم يعيد نفس الهوية بوضع الوقوف حتى عينتين جديدتين. تحقق الصفوف والساعة والـmasks وقراءة الاستعادة المكررة. لا تغيير الإنتاج/الحراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_OBJECTIVE_SELECTION_MOTION_CONTINUITY_PASS cases=12 polls=96 hidden=24 restored=12 rows=392 splitWalk=72 unifiedWalk=24 divergent=24 repeated=12. لا تشغيل محلي؛ CI التلقائي مطلوب. لا محرك أو renderer أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال تحديث الوضعية عن زمن نية الحركة، 2026-12-09
 
 على `abb8d6ea06893f73298d7c04c2c48eef5aee2299`: Story48395781348/job148631663725 وUDP48395781245 ناجحان. ثبت ORIGINAL_COMMITTED_BODY_INDEPENDENT_DISPLAY_CADENCE_PASS perspectives=9 fast=54 slow=36 duplicates=18 rows=240 divergent=18 fastWalk=27 slowWalk=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

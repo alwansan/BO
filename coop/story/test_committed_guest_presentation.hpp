@@ -2,6 +2,8 @@
 // Ordinary independent display/body cadence in a detached guest model.
 #pragma once
 #include "guest_committed_presentation.hpp"
+#include "guest_committed_independent_presentation.hpp"
+#include "committed_body_motion_display.hpp"
 #include "host_committed_objective.hpp"
 #include <cassert>
 #include <iostream>
@@ -12,6 +14,8 @@ inline void OrdinaryCommittedGuestPresentation(){
     using namespace bo_bridge;
     constexpr OriginalObjectiveDescriptorId objectiveId{7,2,5,3,9,1,4,8};
     constexpr std::array<OriginalObjectiveDescriptorId,1> ids{objectiveId};
+    unsigned motionCases=0,motionPolls=0,motionHidden=0,motionRestored=0,motionRows=0;
+    unsigned splitWalk=0,unifiedWalk=0,motionDivergent=0,motionRepeated=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         for(uint8_t self=2;self<=count;++self){
@@ -136,10 +140,123 @@ inline void OrdinaryCommittedGuestPresentation(){
                 poll(true);visible(true,false);
                 assert(retained.scene.objectives[0].counter==1&&retained.bodies&&
                     retained.scene.allies[moving].x+35==state.scene.allies[moving].x);
+
+                // Independent current battle/body values remain eligible
+                // without a selected objective snapshot. The existing
+                // unified view deliberately hides; its own clip history
+                // must start fresh when valid objective selection returns.
+                CommittedBodyMotionDisplay splitMotion,unifiedMotion;
+                CommittedBodyMotionDisplayState splitBody{},unifiedBody{};
+                GuestCommittedIndependentPresentationState split{};
+                const auto other=uint8_t(mask&~(1u<<(self-1)));
+                const auto movingBit=uint8_t(1u<<(moving-1));
+                const uint64_t lifetime=stage+1u;
+                auto splitPoll=[&](bool available){
+                    const auto selected=capture();
+                    assert(selected&&PrepareGuestCommittedIndependentPresentation(
+                        guest,ticket,available?&*selected:nullptr,scope,ids,key,nativeScene,
+                        barrier,world,npcs,gate,pool,generations,true,true,[&]{return now;},split));
+                    assert(splitMotion.Poll(ticket,self,lifetime,key.rosterRevision,split.bodies,splitBody));
+                };
+                auto unifiedPoll=[&](bool available){
+                    poll(available);
+                    assert(unifiedMotion.Poll(ticket,self,lifetime,key.rosterRevision,state.bodies,unifiedBody));
+                };
+                splitPoll(true);unifiedPoll(true);
+                const auto motionBaseline=splitBody.display.current;
+                assert(motionBaseline.visibleMask==other&&unifiedBody.display.current.visibleMask==other);
+                for(uint8_t id=1;id<=count;++id){
+                    assert(splitBody.desiredClip[id]==(id==self?0u:1u));
+                    assert(unifiedBody.desiredClip[id]==splitBody.desiredClip[id]);
+                }
+                ++motionCases;
+                for(unsigned phase=1;phase<=8;++phase){
+                    const bool available=phase!=2&&phase!=3;
+                    const bool npcPresent=phase>=3;
+                    if(phase<=6)canonical.humans[moving].xCm+=20;
+                    now+=10;publishHuman(80);
+                    if(phase==3)publishNpc(true);
+                    if(phase==4)++counter;
+                    assert(barrier.Observe(key,nativeScene,world,npcs,now));
+                    assert(gate.AcceptContinuing(pool,generations,canonical,now,accepted));
+                    splitPoll(available);unifiedPoll(available);++motionPolls;
+                    assert(split.battle&&split.bodies&&bool(split.progress)==available&&
+                        split.battle->humanTick==canonical.tick&&split.battle->npcTick==npcTick&&
+                        split.battle->allyCount==count-1&&split.battle->npcCount==(npcPresent?1:0));
+                    if(npcPresent){
+                        const auto& n=split.battle->npcs[0];
+                        assert(n.slot==9&&n.x==10&&n.y==20&&n.z==30&&n.healthCenti==800&&n.flags==0);
+                    }
+                    if(available){
+                        assert(split.progress->humanTick==canonical.tick&&split.progress->npcTick==npcTick&&
+                            split.progress->objectives.values.size()==1&&
+                            split.progress->objectives.values[0].descriptorId==objectiveId&&
+                            split.progress->objectives.values[0].counter==counter);
+                        visible(true,npcPresent);
+                    }else{
+                        hidden();++motionHidden;
+                        assert(!unifiedBody.display.current.visibleMask&&
+                            unifiedBody.display.retiredMask==(phase==2?other:0u)&&
+                            !unifiedBody.display.addedMask&&!unifiedBody.display.movedMask);
+                    }
+                    if(phase==4)++motionRestored;
+                    const bool splitWalking=phase>=2&&phase<=7;
+                    const bool unifiedWalking=phase>=6&&phase<=7;
+                    if(splitWalking)++splitWalk;
+                    if(unifiedWalking)++unifiedWalk;
+                    if(available&&splitWalking!=unifiedWalking)++motionDivergent;
+                    const auto& sd=splitBody.display;
+                    assert(sd.current.visibleMask==other&&sd.current.sourceTick==canonical.tick&&
+                        sd.current.receiptMs==now&&!sd.replaceAll&&!sd.retiredMask&&!sd.addedMask&&
+                        sd.movedMask==(phase<=6?movingBit:0u));
+                    if(available){
+                        const auto& ud=unifiedBody.display;
+                        assert(ud.current.visibleMask==other&&ud.current.sourceTick==canonical.tick&&
+                            ud.current.receiptMs==now&&!ud.retiredMask&&ud.replaceAll==(phase==4)&&
+                            ud.addedMask==(phase==4?other:0u)&&
+                            ud.movedMask==(phase<=6&&phase!=4?movingBit:0u));
+                    }
+                    uint8_t index=0;
+                    for(uint8_t id=1;id<=count;++id){
+                        if(id==self){assert(!splitBody.desiredClip[id]&&!unifiedBody.desiredClip[id]);continue;}
+                        const auto& row=sd.current.bodies[id];
+                        const auto& expected=canonical.humans[id];
+                        const auto& ally=split.battle->allies[index++];
+                        assert(SameBodyDisplayAssignment(row,motionBaseline.bodies[id])&&
+                            row.xCm==expected.xCm&&row.yCm==expected.yCm&&row.zCm==expected.zCm&&
+                            row.yawCentiDeg==expected.yawCentiDeg&&row.flags==expected.flags&&
+                            ally.id==id&&ally.x==row.xCm&&ally.y==row.yCm&&ally.z==row.zCm&&
+                            ally.yaw==row.yawCentiDeg&&ally.flags==row.flags&&
+                            splitBody.desiredClip[id]==(id==moving&&splitWalking?2u:1u));
+                        ++motionRows;
+                        if(available){
+                            const auto& unified=unifiedBody.display.current.bodies[id];
+                            assert(SameBodyDisplayAssignment(row,unified)&&SameBodyDisplayPose(row,unified)&&
+                                unifiedBody.desiredClip[id]==(id==moving&&unifiedWalking?2u:1u));
+                            ++motionRows;
+                        }else assert(!unifiedBody.desiredClip[id]);
+                    }
+                    if(phase==4){
+                        const auto a=splitBody.desiredClip,b=unifiedBody.desiredClip;
+                        splitPoll(true);unifiedPoll(true);++motionRepeated;
+                        assert(splitBody.desiredClip==a&&unifiedBody.desiredClip==b&&
+                            !splitBody.display.replaceAll&&!unifiedBody.display.replaceAll&&
+                            !splitBody.display.retiredMask&&!unifiedBody.display.retiredMask&&
+                            !splitBody.display.addedMask&&!unifiedBody.display.addedMask&&
+                            !splitBody.display.movedMask&&!unifiedBody.display.movedMask&&
+                            splitBody.display.current.receiptMs==now&&unifiedBody.display.current.receiptMs==now);
+                    }
+                }
                 now+=10;
             }
         }
     }
     std::cout<<"ORIGINAL_COMMITTED_GUEST_PRESENTATION_PASS current scene and independently available body values, ordinary movement and objective/NPC progress, final budget, recovery and next stage; detached only\n";
+    assert(motionCases==12&&motionPolls==96&&motionHidden==24&&motionRestored==12&&
+        motionRows==392&&splitWalk==72&&unifiedWalk==24&&motionDivergent==24&&motionRepeated==12);
+    std::cout<<"ORIGINAL_COMMITTED_OBJECTIVE_SELECTION_MOTION_CONTINUITY_PASS cases="<<motionCases
+        <<" polls="<<motionPolls<<" hidden="<<motionHidden<<" restored="<<motionRestored
+        <<" rows="<<motionRows<<" splitWalk="<<splitWalk<<" unifiedWalk="<<unifiedWalk
+        <<" divergent="<<motionDivergent<<" repeated="<<motionRepeated<<" fixture only\n";
 }
 } // namespace bo_story
