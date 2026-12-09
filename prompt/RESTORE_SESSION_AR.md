@@ -1,3 +1,13 @@
+## Chat Work — تبدّل مصدر التحكم المحلي دون تغيير هوية الضيف، 2026-12-09
+
+على `7927e50ff47c945cacce1526dfbffb4207a46805`: Story48340608240/job148433670791 وUDP48340608236 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_POLL_LIMIT_JVM_JNI_PASS captures=24 retained=9 cleared=3 resumed=3 idleReplies=4 publications=18 wireRows=120 hostRows=54 objectiveViews=36. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس tap/reader وJava codec وinbox ومجدول المضيف frames56..57 والنشر ticks51..52، offsets2910/2920. المرحلة1 كل ضيف يبدّل fromTouch اصطناعياً من مصدره السابق مع استمرار القيم نفسها والتسلسل التالي؛ المرحلة2 الضيف2 يعود إلى مصدره السابق مع تحرير كل التحكم بصورة neutral متصلة، والبقية يحتفظون بالمصدر المبدّل ويغيّرون مدخلاتهم المستقلة. تحقق serial والمصدر قبل الترميز وهوية المنفذ والتسلسل وعدم clearedMask، وتراكم المواضع الاصطناعية وقراءات النشر والأهداف seq17. لا تغيير إنتاج/حراس/workflow/مختبر ولا دمج touch حقيقي أو يد تحكم فعلية أو TLS حي أو محرك.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_CONTROL_SOURCE_SWITCH_JVM_JNI_PASS captures=12 switches=9 held=6 neutral=3 publications=6 wireRows=40 hostRows=18 objectiveViews=12. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال حد دورات صندوق التحكم عن العمر الزمني، 2026-12-09
 
 على `ec2371c9c7de257046f8db0227de3c95343dd136`: Story48338592417/job148426411699 وUDP48338592310 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_MOTION_AGE_SPLIT_JVM_JNI_PASS captures=12 expiredPads=3 eligiblePads=9 eligibleEyes=6 expiredEyes=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

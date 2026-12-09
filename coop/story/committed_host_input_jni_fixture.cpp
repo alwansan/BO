@@ -54,7 +54,7 @@ struct SparseStream {
     std::array<unsigned,6> hostRetirement{};
     uint32_t objectiveCaptures=0,npcCaptures=0,successorNpcCaptures=0,restartNpcCaptures=0,propCaptures=0;
     bool restartObjectiveCaptured=false,restartObjectiveUpdateCaptured=false,restartPartCaptured=false,restartSecondPartCaptured=false,restartGapPartCaptured=false;
-    unsigned restartRecoveryCapture=0,restartResumedInputPoll=0,restartOrdinaryInputPoll=0,restartStaggeredInputPoll=0,restartStationaryLookActionsPoll=0,restartOrthogonalPadSwitchPoll=0,restartIndependentActionReleasePoll=0,restartInterleavedFreshPadReportsPoll=0,restartHeldPadRefreshPoll=0,restartIndependentLookRecenterPoll=0,restartAnalogActionThresholdPoll=0,restartAxisBoundaryPoll=0,restartLookRangePoll=0,restartSameMillisecondPoll=0,restartQueuedPadPoll=0,restartMotionAgeSplitPoll=0,restartPollLimitPoll=0;
+    unsigned restartRecoveryCapture=0,restartResumedInputPoll=0,restartOrdinaryInputPoll=0,restartStaggeredInputPoll=0,restartStationaryLookActionsPoll=0,restartOrthogonalPadSwitchPoll=0,restartIndependentActionReleasePoll=0,restartInterleavedFreshPadReportsPoll=0,restartHeldPadRefreshPoll=0,restartIndependentLookRecenterPoll=0,restartAnalogActionThresholdPoll=0,restartAxisBoundaryPoll=0,restartLookRangePoll=0,restartSameMillisecondPoll=0,restartQueuedPadPoll=0,restartMotionAgeSplitPoll=0,restartPollLimitPoll=0,restartControlSourceSwitchPoll=0;
     bool restartGapObjectiveCaptured=false,restartFourthPartCaptured=false,restartLateObjectiveCaptured=false;
 };
 std::array<SparseStream,5> sparse{};
@@ -979,7 +979,7 @@ struct SparseGuestView {
     std::optional<OriginalObjectiveStorySnapshot> successorObjective;
     bool successorAborted=false;
     unsigned restartPadPoll=0,restartWorldPoll=0,restartProgressPoll=0;
-    unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0,restartRecoveryPoll=0,restartResumedPadPoll=0,restartOrdinaryPadPoll=0,restartStaggeredPadPoll=0,restartStationaryLookActionsPoll=0,restartOrthogonalPadSwitchPoll=0,restartIndependentActionReleasePoll=0,restartInterleavedFreshPadReportsPoll=0,restartHeldPadRefreshPoll=0,restartIndependentLookRecenterPoll=0,restartAnalogActionThresholdPoll=0,restartAxisBoundaryPoll=0,restartLookRangePoll=0,restartSameMillisecondPoll=0,restartQueuedPadPoll=0,restartMotionAgeSplitPoll=0,restartPollLimitPoll=0;
+    unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0,restartRecoveryPoll=0,restartResumedPadPoll=0,restartOrdinaryPadPoll=0,restartStaggeredPadPoll=0,restartStationaryLookActionsPoll=0,restartOrthogonalPadSwitchPoll=0,restartIndependentActionReleasePoll=0,restartInterleavedFreshPadReportsPoll=0,restartHeldPadRefreshPoll=0,restartIndependentLookRecenterPoll=0,restartAnalogActionThresholdPoll=0,restartAxisBoundaryPoll=0,restartLookRangePoll=0,restartSameMillisecondPoll=0,restartQueuedPadPoll=0,restartMotionAgeSplitPoll=0,restartPollLimitPoll=0,restartControlSourceSwitchPoll=0;
     bool restartResumedWorld=false;
     unsigned restartGapProgressPoll=0,restartNpcOnlyPoll=0,restartNpcApplicationPoll=0,restartNpcRecoveryPoll=0;
     OriginalGuestCanonicalApplyFrame restartNpcApplication;
@@ -4412,6 +4412,63 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartPollLimit(
 }
 
 
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartControlSourceSwitch(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray raw,jboolean fromTouch,jlong localAt){
+    if(!env||count<2||count>4||self<2||self>count||(phase<1||phase>2)||
+       !raw||localAt<=0)return nullptr;
+    auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
+    auto& host=sparse[std::size_t(count)];
+    const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
+    const uint64_t at=uint64_t(localAt);
+    if(stream.restartRecoveryPoll!=5||stream.restartPadPoll!=5||
+       stream.restartResumedPadPoll!=2||stream.restartSimultaneousGuestMotionEventBacklogPoll!=4||
+       stream.restartOrdinaryPadPoll!=2||stream.restartStaggeredPadPoll!=unsigned(self==2?2:1)||
+       stream.restartStationaryLookActionsPoll!=2||
+       stream.restartOrthogonalPadSwitchPoll!=2||
+       stream.restartIndependentActionReleasePoll!=3||
+       stream.restartInterleavedFreshPadReportsPoll!=unsigned(self==2||self==3)||
+       stream.restartHeldPadRefreshPoll!=1||
+       stream.restartIndependentLookRecenterPoll!=2||
+       stream.restartAnalogActionThresholdPoll!=3||stream.restartAxisBoundaryPoll!=3||stream.restartLookRangePoll!=3||stream.restartSameMillisecondPoll!=2||stream.restartQueuedPadPoll!=2||stream.restartMotionAgeSplitPoll!=2||stream.restartPollLimitPoll!=unsigned(self==2?2:6)||stream.restartControlSourceSwitchPoll!=unsigned(phase-1)||
+       host.restartRecoveryCapture!=3||host.restartResumedInputPoll!=3||host.restartOrdinaryInputPoll!=3||
+       host.restartStaggeredInputPoll!=3||host.restartStationaryLookActionsPoll!=2||host.restartOrthogonalPadSwitchPoll!=2||host.restartIndependentActionReleasePoll!=3||host.restartInterleavedFreshPadReportsPoll!=3||host.restartHeldPadRefreshPoll!=2||host.restartIndependentLookRecenterPoll!=2||host.restartAnalogActionThresholdPoll!=3||host.restartAxisBoundaryPoll!=3||host.restartLookRangePoll!=3||host.restartSameMillisecondPoll!=2||host.restartQueuedPadPoll!=2||host.restartMotionAgeSplitPoll!=2||host.restartPollLimitPoll!=6||host.restartControlSourceSwitchPoll!=unsigned(phase-1)||at<=stream.padReadAt||
+       !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self)))
+        return nullptr;
+    const auto serial=stream.padTap.CaptureSerial();
+    if(raw){
+        if(env->GetArrayLength(raw)!=6||env->ExceptionCheck())return nullptr;
+        std::array<jint,6> words{};
+        env->GetIntArrayRegion(raw,0,6,words.data());
+        if(env->ExceptionCheck())return nullptr;
+        for(unsigned i=0;i<4;++i)if(words[i]<-32768||words[i]>32767)return nullptr;
+        for(unsigned i=4;i<6;++i)if(words[i]<0||words[i]>255)return nullptr;
+        OriginalLocalPadFrame sample{};
+        sample.connected=true;sample.fromTouch=fromTouch==JNI_TRUE;
+        sample.lx=int16_t(words[0]);sample.ly=int16_t(words[1]);
+        sample.rx=int16_t(words[2]);sample.ry=int16_t(words[3]);
+        sample.a=uint8_t(words[4]);sample.rightTrigger=uint8_t(words[5]);
+        stream.padTap.Capture(sample,at-1);
+    }
+    const auto report=stream.padReader.Read(stream.mission,ticket,stream.padTap,true,key,
+        uint32_t(6800+10*count+self),at);
+    const auto after=stream.padTap.CaptureSerial();
+    assert(report&&after==serial+1u);
+    if(report)assert(report->ageMs==1&&report->fromTouch==(fromTouch==JNI_TRUE));
+    const auto command=report?QuantizeOriginalGuestPad(report->connected,report->lx,report->ly,
+        report->a,report->rightTrigger):OriginalGuestPadCommand{};
+    const std::array<jint,10> result{report?1:0,jint(after),report?jint(report->ageMs):-1,
+        command.moveX,command.moveY,report?report->rx:0,report?report->ry:0,
+        command.fire?1:0,command.jump?1:0,report&&report->fromTouch?1:0};
+    auto out=env->NewIntArray(jsize(result.size()));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(result.size()),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++stream.restartControlSourceSwitchPoll;stream.padReadAt=at;
+    return out;
+}
+
+
 // Same host control consumer, inbox and scheduler. Observe expiry before
 // accepting the later sequence; one clear, then a quiet poll, then new input.
 // No scene rebind, forged release, or real input/actor write.
@@ -5892,6 +5949,104 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartPollLimit(
     env->SetIntArrayRegion(out,0,jsize(used),result.data());
     if(env->ExceptionCheck())return nullptr;
     ++host.restartPollLimitPoll;
+    return out;
+}
+
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartControlSourceSwitch(
+    JNIEnv* env,jclass,jint count,jint phase,jintArray envelope,jlong localAt){
+    if(!env||count<2||count>4||phase<1||phase>2||!envelope||localAt<=0)
+        return nullptr;
+    auto& host=sparse[std::size_t(count)];
+    const auto ticket=restartTicket(count);
+    if(host.restartRecoveryCapture!=3||host.restartResumedInputPoll!=3||host.restartOrdinaryInputPoll!=3||host.restartStaggeredInputPoll!=3||host.restartStationaryLookActionsPoll!=2||host.restartOrthogonalPadSwitchPoll!=2||host.restartIndependentActionReleasePoll!=3||host.restartInterleavedFreshPadReportsPoll!=3||host.restartHeldPadRefreshPoll!=2||host.restartIndependentLookRecenterPoll!=2||host.restartAnalogActionThresholdPoll!=3||host.restartAxisBoundaryPoll!=3||host.restartLookRangePoll!=3||host.restartSameMillisecondPoll!=2||host.restartQueuedPadPoll!=2||host.restartMotionAgeSplitPoll!=2||host.restartPollLimitPoll!=6||host.restartControlSourceSwitchPoll+1u!=unsigned(phase)||
+       !host.mission.MatchesCommitted(ticket))return nullptr;
+    for(uint8_t self=2;self<=uint8_t(count);++self){
+        const auto& stream=sparseGuestWorlds[std::size_t(count)*5u+self];
+        if(stream.restartRecoveryPoll!=5||stream.restartResumedPadPoll!=2||
+            stream.restartSimultaneousGuestMotionEventBacklogPoll!=4||stream.restartOrdinaryPadPoll!=2||
+            stream.restartStaggeredPadPoll!=unsigned(self==2?2:1)||
+            stream.restartStationaryLookActionsPoll!=2||stream.restartOrthogonalPadSwitchPoll!=2||stream.restartIndependentActionReleasePoll!=3||stream.restartInterleavedFreshPadReportsPoll!=unsigned(self==2||self==3)||stream.restartHeldPadRefreshPoll!=1||stream.restartIndependentLookRecenterPoll!=2||stream.restartAnalogActionThresholdPoll!=3||stream.restartAxisBoundaryPoll!=3||stream.restartLookRangePoll!=3||stream.restartSameMillisecondPoll!=2||stream.restartQueuedPadPoll!=2||stream.restartMotionAgeSplitPoll!=2||stream.restartPollLimitPoll!=unsigned(self==2?2:6)||stream.restartControlSourceSwitchPoll!=unsigned(phase))
+            return nullptr;
+    }
+    const auto at=Clock::time_point{milliseconds(localAt)},now=at+milliseconds(3);
+    const auto offered=count-1;
+    assert(localAt==400000+1000*count+2900+10*phase);
+    if(envelope){
+        const auto n=env->GetArrayLength(envelope);
+        if(n!=13+9*offered||env->ExceptionCheck())return nullptr;
+        std::array<jint,OriginalHostHumanInbox::kMaxScopedFrame> raw{};
+        env->GetIntArrayRegion(envelope,0,n,raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+        for(jsize i=0;i<n;++i)words[std::size_t(i)]=int32_t(raw[std::size_t(i)]);
+        const std::array<int32_t,13> prefix{370+count,1,0,43,0,2600+count,
+            ticket.participants,301+count,72,83,94,int32_t(ticket.scene_epoch),offered};
+        for(std::size_t i=0;i<prefix.size();++i)if(words[i]!=prefix[i])return nullptr;
+        if(host.inbox.IngestScoped(words.data(),std::size_t(n),at+milliseconds(2),at,[now]{return now;})
+                !=unsigned(offered))return nullptr;
+    }
+    HostControlTransitionFrame current{};
+    const auto remote=uint8_t(ticket.participants&~1u);
+    const auto fresh=remote;
+    const auto changed=remote;
+    assert(host.controls.Poll(host.mission,ticket,host.inbox,3,now,current)&&
+        current.available&&!current.replaceAll&&current.lifecycleGeneration==3&&
+        current.changedMask==changed&&!current.clearedMask&&
+        current.current.freshMask==fresh);
+    std::array<jint,9+3*19+2+3*28> result{};
+    std::size_t used=0;
+    const jint header[]={current.available?1:0,current.replaceAll?1:0,current.changedMask,current.clearedMask,
+        current.current.freshMask,jint(current.current.epoch),current.current.participants,
+        jint(current.lifecycleGeneration),jint(offered)};
+    for(jint word:header)result[used++]=word;
+    for(uint8_t id=2;id<=uint8_t(count);++id){
+        const auto& row=current.current.remote[id-2];
+        const jint fields[]={row.peer,jint(row.sequence),jint(row.sceneEpoch),
+            row.x,row.y,row.yaw,row.flags,row.lookX,row.lookY};
+        for(jint word:fields)result[used++]=word;
+    }
+    {
+        const auto scheduled=host.restartScheduler.Advance(host.mission,ticket,host.inbox,uint32_t(55+phase),now);
+        assert(scheduled.batch.freshPeerMask==fresh&&scheduled.acceptedPublicationTick==uint32_t(50+phase)&&
+            scheduled.batch.lifecycleGeneration==3);
+        for(uint8_t id=2;id<=uint8_t(count);++id){
+            const auto& pad=scheduled.batch.ports[id-2];
+            const uint32_t sequence=uint32_t((id==2?36:id==3?39:38)+phase);
+            // Same held inputs across source provenance change, then valid
+            // independent new input including a connected neutral peer2.
+            constexpr int latest[3][2][6]={
+                {{-8192,8192,-111,222,255,0},{0,0,0,0,0,0}},
+                {{0,-8192,333,-444,255,0},{8192,0,-333,444,0,255}},
+                {{-8192,0,-555,666,255,255},{0,8192,555,-666,0,255}}
+            };
+            const auto& want=latest[id-2][phase-1];
+            const int lx=want[0],ly=want[1],rx=want[2],ry=want[3];
+            const bool jump=want[4]==255,fire=want[5]==255;
+            const int yaw=id==4?-700*id:700*id;
+            assert(pad.connected&&pad.port==id-1&&pad.sequence==sequence&&
+                pad.lx==lx&&pad.ly==ly&&pad.rx==rx&&pad.ry==ry&&
+                pad.analog[0]==(jump?255:0)&&pad.analog[7]==(fire?255:0)&&
+                pad.yawCentiDegrees==yaw);
+            const jint fields[]={pad.connected?1:0,pad.port,jint(pad.sequence),pad.lx,pad.ly,
+                pad.rx,pad.ry,pad.analog[0],pad.analog[7],pad.yawCentiDegrees};
+            for(jint word:fields)result[used++]=word;
+        }
+        result[used++]=jint(scheduled.acceptedPublicationTick);
+        result[used++]=jint(scheduled.publication.capturedAtMs);
+        for(uint8_t self=2;self<=uint8_t(count);++self){
+            const auto& p=scheduled.views.guests[self-2];
+            assert(p.count==std::size_t(4+6*count));
+            for(std::size_t i=0;i<p.count;++i)result[used++]=p.words[i];
+        }
+    }
+    assert(used<=result.size());
+    auto out=env->NewIntArray(jsize(used));
+    if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());
+    if(env->ExceptionCheck())return nullptr;
+    ++host.restartControlSourceSwitchPoll;
     return out;
 }
 
