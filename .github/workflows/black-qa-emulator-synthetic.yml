@@ -322,3 +322,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_pipe_packet_mode_archive.mjs
       - name: Verify host vmsplice vectors archive only
         run: node qa/black-android-emulator/verify_host_vmsplice_vectors_archive.mjs
+      - name: Verify host futimens omit archive only
+        run: node qa/black-android-emulator/verify_host_futimens_omit_archive.mjs

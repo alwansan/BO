@@ -1,0 +1,509 @@
+{
+  "run": 48316382416,
+  "job": 148346799364,
+  "sourceRevision": "cbeab7c74c890a20d41b42b767ca28fe0db4a8d5",
+  "workflowConclusion": "success",
+  "regressionRun": 48316381994,
+  "regressionJob": 148346797876,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48314589541,
+    "archiveOnly": true,
+    "negativeControlsRejected": 171,
+    "comparedBytes": 210,
+    "sourceComparedBytes": 24576,
+    "hostVmspliceVectorsVerified": true,
+    "androidVmspliceVectorsExecuted": false
+  },
+  "selfTest": {
+    "expectedCalls": 8,
+    "expectedClosedDescriptors": 3,
+    "expectedExplicitFields": 10,
+    "expectedFileComparedBytes": 554,
+    "expectedOffsets": [
+      11,
+      19,
+      23
+    ],
+    "expectedOmittedFields": 6,
+    "expectedOperations": [
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          1,
+          4,
+          -1
+        ]
+      ],
+      [
+        [
+          0,
+          -1,
+          5
+        ]
+      ],
+      [
+        [
+          2,
+          -1,
+          6
+        ]
+      ],
+      [
+        [
+          1,
+          -1,
+          -1
+        ]
+      ],
+      [
+        [
+          2,
+          7,
+          -1
+        ]
+      ],
+      [
+        [
+          0,
+          8,
+          9
+        ]
+      ]
+    ],
+    "expectedRows": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          6
+        ]
+      ],
+      [
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    ],
+    "expectedTimes": [
+      [
+        1700000000,
+        123456789
+      ],
+      [
+        1700000037,
+        123464708
+      ],
+      [
+        1700000074,
+        123472627
+      ],
+      [
+        1700000111,
+        123480546
+      ],
+      [
+        1700000148,
+        123488465
+      ],
+      [
+        1700000185,
+        123496384
+      ],
+      [
+        1700000222,
+        123504303
+      ],
+      [
+        1700000259,
+        123512222
+      ],
+      [
+        1700000296,
+        123520141
+      ],
+      [
+        1700000333,
+        123528060
+      ]
+    ],
+    "expectedTimestampPairs": 21,
+    "fixtureAssertions": 14,
+    "hostFutimensOmitExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidFutimensOmitExecuted": false,
+    "bothOmittedNoChangeVerified": true,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedDescriptors": 3,
+    "concurrentMutationTested": false,
+    "crashPersistenceTested": false,
+    "crossFilesystemTested": false,
+    "ctimeCompared": false,
+    "currentTimeUsed": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_futimens_omit",
+    "exactNanosecondValuesVerified": true,
+    "explicitFields": 10,
+    "externalNetworkUsed": false,
+    "fileComparedBytes": 554,
+    "fileImageAndOffsetsUnchangedVerified": true,
+    "fileModeOwnerUnchangedVerified": true,
+    "fixedTimes": [
+      [
+        1700000000,
+        123456789
+      ],
+      [
+        1700000037,
+        123464708
+      ],
+      [
+        1700000074,
+        123472627
+      ],
+      [
+        1700000111,
+        123480546
+      ],
+      [
+        1700000148,
+        123488465
+      ],
+      [
+        1700000185,
+        123496384
+      ],
+      [
+        1700000222,
+        123504303
+      ],
+      [
+        1700000259,
+        123512222
+      ],
+      [
+        1700000296,
+        123520141
+      ],
+      [
+        1700000333,
+        123528060
+      ]
+    ],
+    "futimensCalls": 8,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostFutimensOmitVerified": true,
+    "hostMachine": "x86_64",
+    "independentFileIsolationVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedFileSha256": [
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ]
+    ],
+    "observedOperations": [
+      [
+        [
+          0,
+          0,
+          1
+        ],
+        [
+          2,
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          1,
+          4,
+          -1
+        ]
+      ],
+      [
+        [
+          0,
+          -1,
+          5
+        ]
+      ],
+      [
+        [
+          2,
+          -1,
+          6
+        ]
+      ],
+      [
+        [
+          1,
+          -1,
+          -1
+        ]
+      ],
+      [
+        [
+          2,
+          7,
+          -1
+        ]
+      ],
+      [
+        [
+          0,
+          8,
+          9
+        ]
+      ]
+    ],
+    "observedRows": [
+      [
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          4,
+          1
+        ],
+        [
+          4,
+          1
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          3
+        ]
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          2,
+          6
+        ]
+      ],
+      [
+        [
+          4,
+          5
+        ],
+        [
+          4,
+          5
+        ],
+        [
+          7,
+          6
+        ]
+      ],
+      [
+        [
+          8,
+          9
+        ],
+        [
+          8,
+          9
+        ],
+        [
+          7,
+          6
+        ]
+      ]
+    ],
+    "offsets": [
+      11,
+      19,
+      23
+    ],
+    "omittedFields": 6,
+    "outcome": "host_futimens_omit_oracle_pass",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "run": "48316382416",
+    "sameFileVisibilityVerified": true,
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "singleFieldOmitPreservationVerified": true,
+    "sourceRevision": "cbeab7c74c890a20d41b42b767ca28fe0db4a8d5",
+    "stage": "complete",
+    "temporaryDirectoryRetired": true,
+    "timestampPairs": 21,
+    "timingPerformanceVerified": false
+  },
+  "artifact": {
+    "id": 16289544424,
+    "name": "black-host-futimens-omit-aggregate",
+    "sizeBytes": 1211,
+    "digest": "sha256:93e9dd48532b26d3852f94d6a2282fa45fc4a55e87b909f7226c4cb18075d8ea",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "22b7eeb50787ab654a5b8d7939bf5cd39b7ca5dd",
+    "workflow": "ef53eacf45ef4d68e993c570f04600b02bf7d3c6"
+  }
+}
