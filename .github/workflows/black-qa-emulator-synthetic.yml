@@ -342,3 +342,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_zero_range_archive.mjs
       - name: Verify host stream waitall archive only
         run: node qa/black-android-emulator/verify_host_stream_waitall_archive.mjs
+      - name: Verify host tmpfile unnamed archive only
+        run: node qa/black-android-emulator/verify_host_tmpfile_unnamed_archive.mjs
