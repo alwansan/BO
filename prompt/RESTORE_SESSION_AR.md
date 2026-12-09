@@ -1,3 +1,13 @@
+## Chat Work — استمرار قائمة اللاعبين أثناء صمت كل مدخلات الضيوف، 2026-12-10
+
+على `87b77aa12e2bfc982e2aee174b008cd392bfd7d8`: Story48423760409/job148731723056 وUDP48423760573 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_SCHEDULER_PUBLICATION_BACKPRESSURE_PASS cases=12 frames=36 rows=120 visits=84 attempts=36 accepted=24 declined=12 hostChecks=84 guestChecks=84 remoteRows=216. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار المجدول والمصرف ومصادر القراءة نفسها في 12 دورة لكل ضيف بالتناوب ضمن 2–4 بشر ومرحلتين. خمسة إطارات: تقارير صالحة للجميع بميزانية 12ms، +12 صالح، +13 انتهاء كل المدخلات، تقرير حياد متصل جديد للضيف المختار وحده، ثم تقارير فعالة جديدة للجميع. يبقى كل منفذ محجوزاً ويزار مرة حتى مع غياب كل التقارير، وتستعاد P1؛ لا توليد مدخل أو إخراج لاعب. نشر كامل الصفوف والتسلسل المتتالي في كل إطار مع ثبات الوضعيات الاصطناعية خلال الغياب والحياد الجزئي. تحقق القراءات لدى المضيف وكل ضيف، إخفاء الذات من الصفوف البعيدة، والـ80ms الأصلية. لا تعديل تبادل Java السابق أو الإنتاج أو الحراس أو workflow أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_SCHEDULER_SILENT_ROSTER_CONTINUITY_PASS cases=12 frames=60 rows=200 visits=140 connected=96 absent=44 allAbsent=12 partial=12 guestViews=140 remoteRows=360 hostRows=200. لا تشغيل محلي؛ CI التلقائي مطلوب. دليل معزول فقط؛ لا محرك أو إثبات رسم شخصيات أو حقن تحكم أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار المجدول عند ضغط النشر، 2026-12-10
 
 على `048f7e2314ad977b0b3dec21704d4fd14723f9d4`: Story48422039476/job148725611062 وUDP48422039458 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_POST_UPDATE_INPUT_ISOLATION_PASS cases=12 frames=24 seeds=28 reports=12 previews=36 padRows=84 visits=56 captures=24 captureRows=80 hostRows=80 guestViews=56 remoteRows=144. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

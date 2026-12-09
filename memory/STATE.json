@@ -1,4 +1,24 @@
 {
+  "workChatCommittedHostSchedulerSilentRosterContinuity": {
+    "date": "2026-12-10",
+    "base": "87b77aa12e2bfc982e2aee174b008cd392bfd7d8",
+    "validation": {
+      "story": 48423760409,
+      "storyJob": 148731723056,
+      "udp": 48423760573,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_SCHEDULER_PUBLICATION_BACKPRESSURE_PASS cases=12 frames=36 rows=120 visits=84 attempts=36 accepted=24 declined=12 hostChecks=84 guestChecks=84 remoteRows=216",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: continue same committed scheduler, publisher and scoped host/guest readers in twelve rotating focus cycles, 2–4 humans and two stages. Seed all valid reports with 12ms receive budgets; five genuine synthetic frames at original receipt, +12ms inclusive, +13ms all expired, newly connected neutral focus only, and all peers newly active. All reserved lanes still visited exactly once with restored P1 and exact independent fixture displacement; absent pads fully zero, no inferred release or roster change. Capture and accept every full world row with contiguous publication ticks even when every input is absent, unchanged position/pose rows during all-absent and partial-neutral frames; each guest sees full roster excluding self from remote reads and unchanged 80ms receipt contract. Preserve previous fixtures/Java handoffs, production, guards, workflow, lab.",
+    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULER_SILENT_ROSTER_CONTINUITY_PASS cases=12 frames=60 rows=200 visits=140 connected=96 absent=44 allAbsent=12 partial=12 guestViews=140 remoteRows=360 hostRows=200 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic scheduler IO, source rows, bounded publication and receiver stamps only. Not evidence of actor visibility, native engine/controller execution, live TLS or two-phone gameplay.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostSchedulerPublicationBackpressure": {
     "date": "2026-12-10",
     "base": "048f7e2314ad977b0b3dec21704d4fd14723f9d4",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: continue existing committed scheduler, publisher and host/guest source readers, twelve rotating focus cycles across two stages and 2–4 humans. Three genuine synthetic updated frames per cycle: valid seed controls and accepted publication, newer focus control and ordinary sink decline, retained valid controls without ingress and accepted next frame. Exact cumulative independent fixture positions, one visit per reserved peer and restored P1, unchanged completed frame counters, contiguous accepted publication tick despite skipped frame. During decline read prior accepted host/guest rows with original receipt deadlines, no retry/no new ingress to readers; next accepted frame carries cumulative positions including declined world update. Existing standalone detached sink test and Java handoffs unchanged. No production/guard/workflow/lab change.",
-    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULER_PUBLICATION_BACKPRESSURE_PASS cases=12 frames=36 rows=120 visits=84 attempts=36 accepted=24 declined=12 hostChecks=84 guestChecks=84 remoteRows=216 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULER_PUBLICATION_BACKPRESSURE_PASS cases=12 frames=36 rows=120 visits=84 attempts=36 accepted=24 declined=12 hostChecks=84 guestChecks=84 remoteRows=216 verified in Story48423760409/job148731723056; UDP48423760573 success; no manual rerun.",
     "blocker": "Synthetic IO and bounded sink, local receipt premises only; no original engine, live transport, controller injection or two-phone proof.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

@@ -655,6 +655,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         lateGuestViews=0,lateRemoteRows=0;
     unsigned gapCases=0,gapFrames=0,gapRows=0,gapVisits=0,gapAttempts=0,
         gapAccepted=0,gapDeclined=0,gapHostChecks=0,gapGuestChecks=0,gapRemoteRows=0;
+    unsigned silentCases=0,silentFrames=0,silentRows=0,silentVisits=0,
+        silentConnected=0,silentAbsent=0,silentAllAbsent=0,silentPartial=0,
+        silentGuestViews=0,silentRemoteRows=0,silentHostRows=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -1126,6 +1129,163 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 acceptedLateTick==4u*unsigned(count-1));
             for(uint8_t id=2;id<=count;++id)
                 assert(world.updates[id]==world.worldFrames&&world.connected[id]==world.worldFrames);
+
+            // Expired control is not a roster departure. Keep the same
+            // committed scheduler, publisher, and independent source
+            // readers; publish full stationary bodies even when no
+            // remote pad report is fresh. Resume only from valid ingress.
+            for(uint8_t focus=2;focus<=count;++focus){
+                const uint8_t focusBit=uint8_t(1u<<(focus-1));
+                const auto startConnected=world.connected;
+                const auto startUpdates=world.updates;
+                uint64_t seededAt=0;
+                std::optional<CommittedHostWorldReadback> previous;
+                for(unsigned round=0;round<5;++round){
+                    advance();
+                    if(round==1)now=seededAt+12;
+                    if(round==2)assert(now==seededAt+13);
+                    if(round==0||round>=3){
+                        const bool partial=round==3;
+                        std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+                        const int32_t prefix[]={int32_t(101+stage),0,int32_t(ticket.stage),
+                            42,0,int32_t(ticket.nonce),mask,401,22,33,44,
+                            int32_t(ticket.scene_epoch),partial?1:int32_t(count-1)};
+                        size_t at=0;for(auto word:prefix)words[at++]=word;
+                        for(uint8_t id=2;id<=count;++id){
+                            if(partial&&id!=focus)continue;
+                            auto& e=expected[id];
+                            e={id,++sequence,ticket.scene_epoch,
+                                int16_t(partial?0:(round==4?-95*id:110*id)),
+                                int16_t(partial?0:(round==4?145*id:-85*id)),
+                                int16_t(round==4?-1200*id:1200*id),
+                                uint8_t(partial?0:(round==4?2:3)),
+                                int16_t(partial?0:(round==4?-450*id:650*id)),
+                                int16_t(partial?0:(round==4?550*id:-350*id))};
+                            const int32_t row[]={id,int32_t(e.sequence),e.x,e.y,e.yaw,
+                                e.flags,e.lookX,e.lookY,round==0?12:250};
+                            for(auto word:row)words[at++]=word;
+                        }
+                        ++now;const auto time=Clock::time_point{milliseconds(now)};
+                        assert(inbox.IngestScoped(words.data(),at,time,time,[&]{return time;})==
+                            (partial?1u:unsigned(count-1)));
+                        if(!round)seededAt=now;
+                    }
+                    const uint8_t fresh=round==2?0:(round==3?focusBit:remote);
+                    const auto batch=PreviewCommittedHostPadBatch(host,ticket,lanes,inbox,
+                        stage+1,frame,true,true,Clock::time_point{milliseconds(now)});
+                    assert(batch&&batch->ticket==ticket&&batch->originalFrame==frame&&
+                        batch->lifecycleGeneration==stage+1&&batch->reservedPeerMask==remote&&
+                        batch->freshPeerMask==fresh);
+                    for(uint8_t id=2;id<=4;++id){
+                        const auto& pad=batch->ports[id-2];
+                        if(fresh&(1u<<(id-1))){
+                            const auto& e=expected[id];
+                            assert(pad.connected&&pad.port==id-1&&pad.epoch==ticket.scene_epoch&&
+                                pad.sequence==e.sequence&&pad.lx==ExpandOriginalPadAxis(e.x)&&
+                                pad.ly==ExpandOriginalPadAxis(e.y)&&pad.rx==e.lookX&&pad.ry==e.lookY&&
+                                pad.yawCentiDegrees==e.yaw&&!pad.buttons&&
+                                pad.analog[0]==(e.flags&2?255:0)&&pad.analog[7]==(e.flags&1?255:0));
+                            for(unsigned i=1;i<7;++i)assert(!pad.analog[i]);
+                            ++silentConnected;
+                        }else{
+                            assert(!pad.connected&&!pad.port&&!pad.epoch&&!pad.sequence&&!pad.lx&&!pad.ly&&
+                                !pad.rx&&!pad.ry&&!pad.yawCentiDegrees&&!pad.buttons);
+                            for(auto value:pad.analog)assert(!value);
+                            if(id<=count)++silentAbsent;
+                        }
+                    }
+                    if(round==2)++silentAllAbsent;
+                    if(round==3){
+                        const auto& pad=batch->ports[focus-2];
+                        assert(pad.connected&&!pad.lx&&!pad.ly&&!pad.rx&&!pad.ry&&
+                            !pad.analog[0]&&!pad.analog[7]);
+                        ++silentPartial;
+                    }
+                    const auto x=world.x,y=world.y;
+                    const auto updates=world.updates,connected=world.connected;
+                    assert(world.active==1&&!world.batch);
+                    world.visits=0;world.batch=&*batch;++world.worldFrames;
+                    const auto updated=scheduler.TickHumans(io,frame);
+                    world.batch=nullptr;
+                    assert(updated==OriginalHumanUpdateStatus::Updated&&world.active==1&&
+                        world.visits==unsigned(count-1)&&world.x[1]==91&&world.y[1]==-73);
+                    for(uint8_t id=2;id<=count;++id){
+                        const bool live=(fresh&(1u<<(id-1)))!=0;
+                        assert(world.order[id-2]==id&&world.updates[id]==updates[id]+1&&
+                            world.connected[id]==connected[id]+(live?1u:0u)&&
+                            world.x[id]==x[id]+(live?ExpandOriginalPadAxis(expected[id].x):0)&&
+                            world.y[id]==y[id]+(live?ExpandOriginalPadAxis(expected[id].y):0));
+                        ++silentVisits;
+                    }
+                    ++silentFrames;
+                    std::array<HostWorldReadbackRow,4> rows{};
+                    for(uint8_t id=1;id<=count;++id)
+                        rows[count-id]={scene.originalScene,lateGenerations[id],frame,
+                            {id,world.x[id],world.y[id],200*id,700*id,int32_t(id%4)}};
+                    const auto captured=CaptureCommittedHostWorldReadback(host,ticket,lanes,
+                        scene.originalScene,frame,42,updated,true,lateGenerations,
+                        std::span<const HostWorldReadbackRow>(rows.data(),count));
+                    assert(captured&&captured->ticket==ticket&&captured->originalFrame==frame);
+                    for(uint8_t id=1;id<=count;++id){
+                        const OriginalHostAvatar want{id,world.x[id],world.y[id],200*id,700*id,int32_t(id%4)};
+                        assert(captured->humans[id]==want);
+                        if(round==2||round==3)assert(previous&&previous->humans[id]==want);
+                        ++silentRows;
+                    }
+                    const uint64_t capturedAt=now;
+                    unsigned offers=0;
+                    const auto accepted=latePublisher.Offer(host,ticket,*captured,capturedAt,
+                        [&](const MissionTicket& live,uint64_t native,uint32_t originalFrame,
+                                uint32_t revision)noexcept{
+                            return live==ticket&&native==scene.originalScene&&originalFrame==frame&&
+                                revision==42&&world.active==1&&!world.batch;
+                        },[&]()noexcept{return capturedAt+1;},
+                        [&](const HostReadbackPublication& proposed)noexcept{
+                            ++offers;
+                            return proposed.views.ticket==ticket&&proposed.views.originalFrame==frame&&
+                                proposed.views.wireTick==acceptedLateTick+1&&proposed.capturedAtMs==capturedAt;
+                        });
+                    assert(accepted&&offers==1&&latePublisher.AcceptedTick()==acceptedLateTick+1);
+                    ++acceptedLateTick;
+                    const auto hostSample=IngestCommittedHostPoseFrame(host,ticket,*captured,
+                        scene.originalScene,frame,42,true,acceptedLateTick,lateHost,capturedAt,capturedAt+2);
+                    assert(hostSample&&hostSample->tick==acceptedLateTick&&hostSample->receiptMs==capturedAt&&
+                        hostSample->self==1&&hostSample->rosterMask==mask);
+                    for(uint8_t id=1;id<=count;++id){
+                        const auto& row=hostSample->humans[id];const auto& want=captured->humans[id];
+                        assert(row.id==id&&row.xCm==want.x&&row.yCm==want.y&&row.zCm==want.z&&
+                            row.yawCentiDeg==want.yaw&&row.flags==want.flags);++silentHostRows;
+                    }
+                    for(uint8_t self=2;self<=count;++self){
+                        OriginalGuestLaunchMatchKey key{};
+                        key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                        key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                        key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                        const auto& view=accepted->views.guests[self-2];
+                        auto& guest=lateGuests[self-2];
+                        const uint64_t receipt=capturedAt+1000u*self;
+                        assert(view.count==4u+6u*unsigned(count)&&
+                            guest.IngestScoped(key,view.words.data(),view.count,receipt,80));
+                        assert(guest.Tick()==acceptedLateTick&&guest.PlayerMask(receipt+2)==mask&&
+                            guest.MatchesSourceScope(key)&&guest.Fresh(receipt+80)&&!guest.Fresh(receipt+81));
+                        OriginalHostAvatar observed{};
+                        assert(!guest.ReadRemote(self,receipt+2,observed));
+                        for(uint8_t id=1;id<=count;++id)if(id!=self){
+                            assert(guest.ReadRemote(id,receipt+2,observed)&&observed==captured->humans[id]);
+                            ++silentRemoteRows;
+                        }
+                        ++silentGuestViews;
+                    }
+                    previous=*captured;
+                }
+                for(uint8_t id=2;id<=count;++id)
+                    assert(world.updates[id]==startUpdates[id]+5&&
+                        world.connected[id]==startConnected[id]+3u+(id==focus?1u:0u));
+                ++silentCases;
+            }
+            assert(!scheduler.Quarantined()&&world.worldFrames==13u*unsigned(count-1)&&
+                acceptedLateTick==9u*unsigned(count-1));
+            for(uint8_t id=2;id<=count;++id)assert(world.updates[id]==world.worldFrames);
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -1150,6 +1310,14 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" attempts="<<gapAttempts<<" accepted="<<gapAccepted<<" declined="<<gapDeclined
         <<" hostChecks="<<gapHostChecks<<" guestChecks="<<gapGuestChecks
         <<" remoteRows="<<gapRemoteRows<<" fixture only\n";
+    assert(silentCases==12&&silentFrames==60&&silentRows==200&&silentVisits==140&&
+        silentConnected==96&&silentAbsent==44&&silentAllAbsent==12&&silentPartial==12&&
+        silentGuestViews==140&&silentRemoteRows==360&&silentHostRows==200);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_SCHEDULER_SILENT_ROSTER_CONTINUITY_PASS cases="<<silentCases
+        <<" frames="<<silentFrames<<" rows="<<silentRows<<" visits="<<silentVisits
+        <<" connected="<<silentConnected<<" absent="<<silentAbsent<<" allAbsent="<<silentAllAbsent
+        <<" partial="<<silentPartial<<" guestViews="<<silentGuestViews<<" remoteRows="<<silentRemoteRows
+        <<" hostRows="<<silentHostRows<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.
