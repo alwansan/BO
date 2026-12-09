@@ -286,3 +286,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_madvise_dontneed_archive.mjs
       - name: Verify host splice offsets archive only
         run: node qa/black-android-emulator/verify_host_splice_offsets_archive.mjs
+      - name: Verify host OFD range lock reference failure archive only
+        run: node qa/black-android-emulator/verify_host_ofd_range_locks_failure_archive.mjs
