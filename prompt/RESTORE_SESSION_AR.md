@@ -1,3 +1,13 @@
+## Chat Work — اختيار مدخلات المضيف مع اكتمال متدرج لإثباتات الإطار، 2026-12-10
+
+على `8c5e03ea19b89aac0acac9ad6fc81939a5784402`: Story48405312842/job148665831634 وUDP48405312991 ناجحان. ثبت ORIGINAL_COMMITTED_GUEST_LOCAL_APPEARANCE_REBIND_PASS cases=12 polls=36 replaced=12 divergent=24 bodyRows=168 sampleRows=168 endpoints=12 midpoints=60. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار fixture لمراقبة مدخلات المضيف الملتزم، 2–4 بشر ومرحلتان. إطاران جديدان لكل حالة، تقارير صالحة مستقلة لكل ضيف بترتيب تنازلي ثم تصاعدي، وإثباتات lane الحالية تدريجياً. أول ضيف يستبدل تقريره قبل اكتمال إثبات آخر lane؛ مراقبة المدخلات ومعاينة pad تبقيان غير متاحتين قبل اكتمال الإطار، ثم اختيار أحدث أمر دقيق لكل ضيف مع port/axes/look/yaw/flags والتذكرة والجيل. قراءة مكررة دون تقرير جديد. لا تغيير الإنتاج أو الحراس أو workflow أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_STAGGERED_LANE_INPUT_SELECTION_PASS cases=6 frames=12 reports=36 blocked=48 rows=24 repeated=12. لا تشغيل محلي؛ CI التلقائي مطلوب. لا حقن تحكم أو تنفيذ محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — إعادة ربط عرض محلي مستقل ضمن المهمة نفسها، 2026-12-09
 
 على `9b9f21a702a4bdb259c0556f1c8ce6858210bca6`: Story48403477563/job148659259251 وUDP48403477499 ناجحان. ثبت ORIGINAL_COMMITTED_GUEST_POSE_ACCEPTANCE_LAG_CONTINUITY_PASS cases=12 hidden=36 restored=12 resumed=24 bodyRows=168 sampleRows=168. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

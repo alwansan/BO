@@ -2,6 +2,7 @@
 // Ordinary current-frame lane proofs and independently fresh control values.
 #pragma once
 #include "host_committed_gameplay_input_observation.hpp"
+#include "committed_host_pad_batch.hpp"
 #include <cassert>
 #include <iostream>
 
@@ -10,6 +11,7 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
     using namespace blackcoop;
     using Clock=std::chrono::steady_clock;
     using namespace std::chrono;
+    unsigned orderCases=0,orderFrames=0,orderReports=0,orderBlocked=0,orderRows=0,orderRepeated=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         HostMissionBarrier host;
@@ -114,8 +116,113 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
             for(uint8_t id=2;id<=count;++id)
                 assert(neutral->commands.remote[id-2].peer==id&&!neutral->commands.remote[id-2].flags);
             assert(first->commands.remote[0].x==200);
+
+            // Distinct valid reports arrive while current-frame native lane
+            // observations complete in opposite orders. Input freshness is
+            // independent of the lane observation order. Replace the first
+            // peer's report before the last lane becomes current, and check
+            // only the latest detached input at the common read clock.
+            struct ExpectedCommand {
+                uint32_t sequence=0;
+                int32_t x=0,y=0,yaw=0,flags=0,lookX=0,lookY=0;
+            };
+            std::array<ExpectedCommand,5> expected{};
+            auto oneReport=[&](uint8_t id,bool replacement,unsigned round){
+                const int32_t sign=round==0?1:-1;
+                auto& e=expected[id];
+                e.sequence=++seq;
+                e.x=replacement?0:sign*100*id;
+                e.y=replacement?-sign*80*id:0;
+                e.yaw=sign*1000*id;
+                e.flags=replacement?2:1;
+                e.lookX=replacement?0:sign*500*id;
+                e.lookY=replacement?-sign*600*id:0;
+                const int32_t words[]={int32_t(70+stage),0,int32_t(ticket.stage),
+                    38,0,int32_t(ticket.nonce),mask,181,22,33,44,
+                    int32_t(ticket.scene_epoch),1,
+                    id,int32_t(e.sequence),e.x,e.y,e.yaw,e.flags,e.lookX,e.lookY,250};
+                ++now;const auto t=clock();
+                assert(inputs.IngestScoped(words,std::size(words),t,t,[&]{return t;})==1u);
+                ++orderReports;
+            };
+            auto preview=[&]{
+                return PreviewCommittedHostPadBatch(host,ticket,lanes,inputs,generation,
+                    frame,true,true,clock());
+            };
+            auto blocked=[&]{
+                assert(!read(frame)&&!preview());++orderBlocked;
+            };
+            ++orderCases;
+            for(unsigned round=0;round<2;++round){
+                ++frame;blocked();
+                const uint8_t firstPeer=round==0?count:2;
+                const uint8_t lastPeer=round==0?2:count;
+                for(uint8_t ordinal=0;ordinal<count-1;++ordinal){
+                    const uint8_t id=round==0?uint8_t(count-ordinal):uint8_t(2+ordinal);
+                    oneReport(id,false,round);
+                    blocked();
+                    if(id!=lastPeer){
+                        proofs[id].frame=frame;assert(lanes.Advance(proofs[id]));
+                    }
+                }
+                // Even if the first lane already witnessed this frame,
+                // its new report remains eligible at the eventual poll.
+                const auto superseded=expected[firstPeer];
+                oneReport(firstPeer,true,round);blocked();
+                assert(expected[firstPeer].sequence>superseded.sequence);
+                proofs[lastPeer].frame=frame;assert(lanes.Advance(proofs[lastPeer]));
+                const auto observation=read(frame);
+                const auto pads=preview();
+                const uint8_t remote=uint8_t(mask&~1u);
+                assert(observation&&pads&&observation->ticket==ticket&&pads->ticket==ticket&&
+                    observation->originalFrame==frame&&pads->originalFrame==frame&&
+                    observation->lifecycleGeneration==generation&&pads->lifecycleGeneration==generation&&
+                    observation->commands.freshMask==remote&&pads->reservedPeerMask==remote&&
+                    pads->freshPeerMask==remote);
+                ++orderFrames;
+                for(uint8_t id=2;id<=count;++id){
+                    const auto& e=expected[id];
+                    const auto& command=observation->commands.remote[id-2];
+                    const auto& pad=pads->ports[id-2];
+                    assert(command.peer==id&&command.sequence==e.sequence&&
+                        command.sceneEpoch==ticket.scene_epoch&&command.x==e.x&&command.y==e.y&&
+                        command.yaw==e.yaw&&command.flags==uint32_t(e.flags)&&
+                        command.lookX==e.lookX&&command.lookY==e.lookY);
+                    assert(pad.connected&&pad.port==id-1&&pad.sequence==e.sequence&&
+                        pad.epoch==ticket.scene_epoch&&pad.lx==ExpandOriginalPadAxis(e.x)&&
+                        pad.ly==ExpandOriginalPadAxis(e.y)&&pad.rx==e.lookX&&pad.ry==e.lookY&&
+                        pad.yawCentiDegrees==e.yaw&&!pad.buttons&&
+                        pad.analog[0]==(e.flags&2?255:0)&&pad.analog[7]==(e.flags&1?255:0));
+                    for(unsigned i=1;i<7;++i)assert(!pad.analog[i]);
+                    ++orderRows;
+                }
+                for(uint8_t id=count+1;id<=4;++id){
+                    assert(!observation->commands.remote[id-2].peer&&!pads->ports[id-2].connected&&
+                        !pads->ports[id-2].sequence);
+                }
+                ++now;
+                const auto repeat=read(frame);
+                const auto repeatPads=preview();
+                assert(repeat&&repeatPads&&repeat->commands.freshMask==remote&&
+                    repeatPads->freshPeerMask==remote);
+                for(uint8_t id=2;id<=count;++id){
+                    const auto& e=expected[id];
+                    const auto& row=repeat->commands.remote[id-2];
+                    const auto& pad=repeatPads->ports[id-2];
+                    assert(row.sequence==e.sequence&&row.x==e.x&&row.y==e.y&&
+                        row.yaw==e.yaw&&row.flags==uint32_t(e.flags)&&row.lookX==e.lookX&&row.lookY==e.lookY&&
+                        pad.sequence==e.sequence&&pad.lx==pads->ports[id-2].lx&&pad.ly==pads->ports[id-2].ly&&
+                        pad.rx==pads->ports[id-2].rx&&pad.ry==pads->ports[id-2].ry&&
+                        pad.analog==pads->ports[id-2].analog);
+                }
+                ++orderRepeated;
+            }
         }
     }
     std::cout<<"ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS current original frame for all independent lanes, per-peer commands, expiry and neutral, next stage; synthetic proofs only, no dispatch\n";
+    assert(orderCases==6&&orderFrames==12&&orderReports==36&&orderBlocked==48&&orderRows==24&&orderRepeated==12);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_STAGGERED_LANE_INPUT_SELECTION_PASS cases="<<orderCases
+        <<" frames="<<orderFrames<<" reports="<<orderReports<<" blocked="<<orderBlocked
+        <<" rows="<<orderRows<<" repeated="<<orderRepeated<<" fixture only\n";
 }
 } // namespace bo_story
