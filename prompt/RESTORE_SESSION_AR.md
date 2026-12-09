@@ -1,3 +1,13 @@
+## Chat Work — عتبة نية المشي في منظور كل لاعب، 2026-12-09
+
+على `b06af3b06cf869b3668ac91969deec3bbeac30ce`: Story48387910858/job148603338590 وUDP48387910830 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_REQUALIFICATION_JVM_JNI_PASS captures=18 publications=9 observations=18 repeated=18 hidden=12 recovered=6 hostClips=18 bodyRows=14 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: اختبار C++ معزول من مصدر الوضعية المقبول وبوابة الوضعية الملتزمة لكل منظور مضيف وضيف (2–4 بشر). ست نشرات سليمة جديدة بفواصل40ms. مجموعتان تتحركان بصورة مستقلة عند حد4cm بالضبط، قطرياً3/3cm فوق الحد، أقل منه3cm، وفوقه محورياً5cm. تحقق من تغير نية المشي/الوقوف وفق عينتين متميزتين، وثبات الهوية والقيم، وعدم احتساب قراءة مكررة كعينة حركة. لا تغيير الإنتاج/العتبات/الحراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_BODY_MOTION_THRESHOLD_PERSPECTIVES_PASS perspectives=9 samples=54 duplicates=54 rows=120 walking=47. لا تشغيل محلي؛ CI التلقائي مطلوب. لا حركة محرك أو رسوم animation أو اتصال حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — إعادة التأهيل بعد فجوة توافق طويلة من نشرات المجدول، 2026-12-09
 
 على `3531698d4aaf041bfaa5f42afb6c59e32b7a076a`: Story48386194396/job148597235236 وUDP48386194344 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_PRESENTATION_DEADLINE_JVM_JNI_PASS polls=18 visible=6 expired=6 repeated=6 bodyRows=14 retired=14 unifiedLate=3 splitLate=3 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

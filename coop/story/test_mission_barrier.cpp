@@ -1895,6 +1895,7 @@ int main(){
     OrdinaryCommittedHostPadBatch();
     OrdinaryCommittedHostGameplayInputObservation();
     OrdinaryCommittedBodyDisplayTransitions();
+    OrdinaryCommittedBodyMotionThresholds();
     OrdinaryCommittedGuestPresentation();
     OrdinaryCommittedReciprocalPuppetValues();
     OrdinaryCommittedGuestPuppetValues();

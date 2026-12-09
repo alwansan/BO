@@ -1,4 +1,24 @@
 {
+  "workChatCommittedBodyMotionThresholdPerspectives": {
+    "date": "2026-12-09",
+    "base": "b06af3b06cf869b3668ac91969deec3bbeac30ce",
+    "validation": {
+      "story": 48387910858,
+      "storyJob": 148603338590,
+      "udp": 48387910830,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_REQUALIFICATION_JVM_JNI_PASS captures=18 publications=9 observations=18 repeated=18 hidden=12 recovered=6 hostClips=18 bodyRows=14 objectiveRows=162 npcRows=192",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Independent C++ fixture only: 2-4 players, every host and guest perspective. Existing committed source inbox and pose gate feed existing display/clip consumer. Six distinct ordinary accepted pose publications at 40ms intervals; axis exactly 4cm, diagonal 3/3cm, below 3cm, axial 5cm. Opposing peer groups cross the existing walk/idle hysteresis independently while identity and full pose stay exact; duplicate read does not count as another motion observation. No production/threshold/guard/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_BODY_MOTION_THRESHOLD_PERSPECTIVES_PASS perspectives=9 samples=54 duplicates=54 rows=120 walking=47 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached accepted pose values and cosmetic intent only; no original game movement/animation renderer, live TLS, or two-phone proof.",
+    "next": "Verify automatic CI exact new marker; do not manually rerun earlier tests or use private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSchedulerRequalificationJvmJni": {
     "date": "2026-12-09",
     "base": "3531698d4aaf041bfaa5f42afb6c59e32b7a076a",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: after deadline hide, actual synthetic scheduler frames67..69/ticks62..64, fresh valid pad reports via tap/codec/inbox. Guest receipts +1465/+1495/+1525; initial gap exceeds canonical 100ms, NPC38 still fresh. Each distinct new human source plus repeated observation; first two fail quorum and both presentations stay hidden despite accepted detached pose, third restores full rows with same identities and new idle baseline. Host clips continue (2/3 walk,4 idle); existing NPC38/object125/part/objective seq19 unchanged. No production/guard/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_REQUALIFICATION_JVM_JNI_PASS captures=18 publications=9 observations=18 repeated=18 hidden=12 recovered=6 hostClips=18 bodyRows=14 objectiveRows=162 npcRows=192 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_REQUALIFICATION_JVM_JNI_PASS captures=18 publications=9 observations=18 repeated=18 hidden=12 recovered=6 hostClips=18 bodyRows=14 objectiveRows=162 npcRows=192 verified in Story48387910858/job148603338590; UDP48387910830 success; no manual rerun.",
     "blocker": "Detached synthetic requalification; no live game engine, renderer, network recovery or two-phone proof.",
     "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
