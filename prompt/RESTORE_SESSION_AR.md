@@ -1,3 +1,13 @@
+## Chat Work — استقلال تحديث الوضعية عن زمن نية الحركة، 2026-12-09
+
+على `abb8d6ea06893f73298d7c04c2c48eef5aee2299`: Story48395781348/job148631663725 وUDP48395781245 ناجحان. ثبت ORIGINAL_COMMITTED_BODY_INDEPENDENT_DISPLAY_CADENCE_PASS perspectives=9 fast=54 slow=36 duplicates=18 rows=240 divergent=18 fastWalk=27 slowWalk=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: مستهلك حركة جديد من الوضعية الملتزمة الحالية للمضيف/الضيف بعد اختبار الوتيرة. ثماني نشرات صالحة مختلفة في tick لكل منظور، أربع بتقدم المللي ثانية وأربع بنفس وقت الاستلام السابق. لاعب يتحرك ويعكس الاتجاه ثم يقف؛ yaw/flags تتغير للبقية. كل tick جديد يحدث الوضعية المطلقة فوراً، لكن تساوي receipt والقراءة المكررة لا يسرعان انتقال نية المشي/الوقوف. تحقق من القيم والهوية والساعة والميزانية الأصلية. لا تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_BODY_MOTION_SAME_RECEIPT_PASS perspectives=9 frames=72 sameReceipt=36 advancing=36 rows=160 walking=36 repeated=36. لا تشغيل محلي؛ CI التلقائي مطلوب. لا محرك أو renderer أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال وتيرة قراءات عرض الحركة، 2026-12-09
 
 على `c4629b7b255605e9f58c58ec4f028380ddce508e`: Story48393976002/job148625169798 وUDP48393975873 ناجحان. ثبت ORIGINAL_COMMITTED_BODY_MOTION_THRESHOLD_PERSPECTIVES_PASS perspectives=9 samples=54 duplicates=54 rows=120 walking=47. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

@@ -181,6 +181,7 @@ inline void OrdinaryCommittedBodyMotionThresholds(){
     unsigned perspectives=0, samples=0, duplicates=0, rows=0, walking=0;
     unsigned cadenceFast=0,cadenceSlow=0,cadenceDuplicate=0,cadenceRows=0;
     unsigned cadenceDivergence=0,cadenceFastWalk=0,cadenceSlowWalk=0;
+    unsigned burstFrames=0,burstSameReceipt=0,burstAdvancing=0,burstRows=0,burstWalk=0,burstRepeated=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         for(uint8_t self=1;self<=count;++self){
@@ -411,6 +412,63 @@ inline void OrdinaryCommittedBodyMotionThresholds(){
                         }
                     }
                 }
+                // Distinct valid source ticks may share one receiver clock
+                // millisecond. The absolute pose must still advance, but
+                // only a strictly newer receipt can advance the cosmetic
+                // motion observation. No source clock is artificially renewed.
+                CommittedBodyMotionDisplay burst;
+                CommittedBodyMotionDisplayState b{};
+                const auto burstSeed=currentSource();
+                assert(burstSeed&&burst.Poll(ticket,self,lifetime,30,burstSeed,b));
+                const auto baseline=b.display.current;
+                for(unsigned phase=1;phase<=8;++phase){
+                    const bool coTimed=phase==2||phase==3||phase==6||phase==7;
+                    const auto previous=b.display.current;
+                    if(!coTimed)++now;
+                    if(phase==1||phase==2)sample.humans[moving].xCm+=20;
+                    if(phase==3)sample.humans[moving].xCm-=10;
+                    if(phase==4)sample.humans[moving].xCm-=20;
+                    for(uint8_t id=1;id<=count;++id){
+                        if(id==self)continue;
+                        sample.humans[id].yawCentiDeg+=1;
+                        sample.humans[id].flags=int32_t((id+phase)%4);
+                    }
+                    publish();
+                    assert(gate.AcceptContinuing(pool,generations,sample,now,accepted));
+                    const auto selected=currentSource();
+                    assert(selected&&burst.Poll(ticket,self,lifetime,30,selected,b));
+                    ++burstFrames;
+                    if(coTimed)++burstSameReceipt;else ++burstAdvancing;
+                    const bool walk=phase>=4&&phase<=7;
+                    if(walk)++burstWalk;
+                    const auto& actual=b.display.current;
+                    assert(actual.visibleMask==other&&actual.sourceTick==sample.tick&&
+                        actual.sourceTick==previous.sourceTick+1&&actual.receiptMs==now&&
+                        actual.receiptMs==previous.receiptMs+(coTimed?0u:1u)&&
+                        !b.display.replaceAll&&!b.display.retiredMask&&!b.display.addedMask&&
+                        b.display.movedMask==other);
+                    for(uint8_t id=1;id<=count;++id){
+                        if(id==self){assert(!b.desiredClip[id]&&!actual.bodies[id].id);continue;}
+                        const auto& row=actual.bodies[id];
+                        const auto& expected=sample.humans[id];
+                        assert(SameBodyDisplayAssignment(row,baseline.bodies[id])&&
+                            row.xCm==expected.xCm&&row.yCm==expected.yCm&&row.zCm==expected.zCm&&
+                            row.yawCentiDeg==expected.yawCentiDeg&&row.flags==expected.flags&&
+                            b.desiredClip[id]==(id==moving&&walk?2u:1u));
+                        ++burstRows;
+                    }
+                    if(coTimed){
+                        const auto before=b;
+                        const auto again=currentSource();
+                        assert(again&&burst.Poll(ticket,self,lifetime,30,again,b));
+                        ++burstRepeated;
+                        assert(b.desiredClip==before.desiredClip&&
+                            b.display.current.sourceTick==before.display.current.sourceTick&&
+                            b.display.current.receiptMs==before.display.current.receiptMs&&
+                            !b.display.replaceAll&&!b.display.retiredMask&&
+                            !b.display.addedMask&&!b.display.movedMask);
+                    }
+                }
             }
         }
     }
@@ -424,5 +482,11 @@ inline void OrdinaryCommittedBodyMotionThresholds(){
         <<" fast="<<cadenceFast<<" slow="<<cadenceSlow<<" duplicates="<<cadenceDuplicate
         <<" rows="<<cadenceRows<<" divergent="<<cadenceDivergence
         <<" fastWalk="<<cadenceFastWalk<<" slowWalk="<<cadenceSlowWalk<<" fixture only\n";
+    assert(burstFrames==72&&burstSameReceipt==36&&burstAdvancing==36&&
+        burstRows==160&&burstWalk==36&&burstRepeated==36);
+    std::cout<<"ORIGINAL_COMMITTED_BODY_MOTION_SAME_RECEIPT_PASS perspectives="<<perspectives
+        <<" frames="<<burstFrames<<" sameReceipt="<<burstSameReceipt
+        <<" advancing="<<burstAdvancing<<" rows="<<burstRows
+        <<" walking="<<burstWalk<<" repeated="<<burstRepeated<<" fixture only\n";
 }
 } // namespace bo_story

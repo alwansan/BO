@@ -1,4 +1,24 @@
 {
+  "workChatCommittedBodyMotionSameReceipt": {
+    "date": "2026-12-09",
+    "base": "abb8d6ea06893f73298d7c04c2c48eef5aee2299",
+    "validation": {
+      "story": 48395781348,
+      "storyJob": 148631663725,
+      "udp": 48395781245,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_BODY_INDEPENDENT_DISPLAY_CADENCE_PASS perspectives=9 fast=54 slow=36 duplicates=18 rows=240 divergent=18 fastWalk=27 slowWalk=18",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture-only independent local motion consumer from current committed host/guest pose after cadence. Eight distinct valid source ticks per perspective, four strictly advancing receiver milliseconds and four equal-receipt ticks. One peer moves, reverses, then stands; all remote yaw/flags change. Each absolute pose accepts newer tick immediately, but equal receipt and duplicate reads cannot count toward the existing two-observation walk/idle transitions. Exact identities, rows and immutable receive clock. All frames within existing NPC/human budgets. No production/validation/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_BODY_MOTION_SAME_RECEIPT_PASS perspectives=9 frames=72 sameReceipt=36 advancing=36 rows=160 walking=36 repeated=36 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached valid pose publications and cosmetic clip intent, no live original engine, renderer, network or two-phone proof.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedBodyIndependentDisplayCadence": {
     "date": "2026-12-09",
     "base": "c4629b7b255605e9f58c58ec4f028380ddce508e",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture-only independent local display cadence: after existing accepted threshold phase, two new detached consumers seed from same current committed host/guest pose batch. Six valid new sources per perspective (10ms intervals) with one independent moving peer and ordinary yaw/flags on all remote rows. Fast consumer observes every source; slow skips first moving and first stationary samples, then duplicates its reads. Independently check exact full current rows and stable assignment, source clock and tick, distinct walk/idle intent and no duplicated hysteresis. Existing assertions unchanged; correct literal newline of previous marker. No production/validation/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_BODY_INDEPENDENT_DISPLAY_CADENCE_PASS perspectives=9 fast=54 slow=36 duplicates=18 rows=240 divergent=18 fastWalk=27 slowWalk=18 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_BODY_INDEPENDENT_DISPLAY_CADENCE_PASS perspectives=9 fast=54 slow=36 duplicates=18 rows=240 divergent=18 fastWalk=27 slowWalk=18 verified in Story48395781348/job148631663725; UDP48395781245 success; no manual rerun.",
     "blocker": "Detached values and cosmetic clip intent; no live engine movement/renderer/network or two-phone acceptance.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
