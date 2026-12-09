@@ -292,3 +292,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_mmsg_batches_archive.mjs
       - name: Verify host hard-link aliases archive only
         run: node qa/black-android-emulator/verify_host_hardlink_aliases_archive.mjs
+      - name: Verify host sparse seek archive only
+        run: node qa/black-android-emulator/verify_host_sparse_seek_archive.mjs
