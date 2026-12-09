@@ -368,3 +368,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_mapped_truncate_archive.mjs
       - name: Verify host page lock archive only
         run: node qa/black-android-emulator/verify_host_page_lock_archive.mjs
+      - name: Verify host mincore first-touch archive only
+        run: node qa/black-android-emulator/verify_host_mincore_first_touch_archive.mjs
