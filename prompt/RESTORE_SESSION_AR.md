@@ -1,3 +1,13 @@
+## Chat Work — إعادة ربط عرض محلي مستقل ضمن المهمة نفسها، 2026-12-09
+
+على `9b9f21a702a4bdb259c0556f1c8ce6858210bca6`: Story48403477563/job148659259251 وUDP48403477499 ناجحان. ثبت ORIGINAL_COMMITTED_GUEST_POSE_ACCEPTANCE_LAG_CONTINUITY_PASS cases=12 hidden=36 restored=12 resumed=24 bodyRows=168 sampleRows=168. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: ضمن نفس المهمة الملتزمة والوضعية الحالية، إعادة إنشاء عرض محلي اصطناعي لأحد المسارين السابقين باستخدام pool/planner/gate مستقلة وgenerations/localLifetime جديدة مع إعادة استخدام أرقام التعيين. المستهلك الجديد يتقاعد ويستبدل القيم ويبدأ بالوقوف وأحدث endpoint، والمسار الآخر يحتفظ بالتعيين والمشي وmidpoint. نشرتا بشر جديدتان بفاصل10ms وتحديث أهداف وNPC تستعيدان الاستيفاء والمشي دون تغيير الهوية المشتركة أو الساعة. تحقق القيم والـmasks والجيل المحلي. لا تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_GUEST_LOCAL_APPEARANCE_REBIND_PASS cases=12 polls=36 replaced=12 divergent=24 bodyRows=168 sampleRows=168 endpoints=12 midpoints=60. لا تشغيل محلي؛ CI التلقائي مطلوب. لا إثبات تخصيص شخصية أو محرك أو renderer أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار المعركة عند تأخر قبول الوضعية، 2026-12-09
 
 على `dbab99812acd20429e38c4b54eb578b693e80650`: Story48401410760/job148651826599 وUDP48401411008 ناجحان. ثبت ORIGINAL_COMMITTED_GUEST_SAMPLER_INDEPENDENT_HISTORY_PASS cases=12 polls=144 interpolated=120 endpoints=24 rows=336 npcOnly=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

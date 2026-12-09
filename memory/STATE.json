@@ -1,4 +1,24 @@
 {
+  "workChatCommittedGuestLocalAppearanceRebind": {
+    "date": "2026-12-09",
+    "base": "9b9f21a702a4bdb259c0556f1c8ce6858210bca6",
+    "validation": {
+      "story": 48403477563,
+      "storyJob": 148659259251,
+      "udp": 48403477499,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_GUEST_POSE_ACCEPTANCE_LAG_CONTINUITY_PASS cases=12 hidden=36 restored=12 resumed=24 bodyRows=168 sampleRows=168",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: independently modeled local appearance recreation in one of two previously walking guest display lanes, within the same current committed mission and same accepted human source. New independent fixture pool, planner and gate accept exact current source with same numeric slot/model values and independently increased local generations and localLifetime. Existing split motion/sampler retire/replace and start idle/endpoint-only; unified motion/sampler retain old valid assignment, walking and midpoint. Two fresh valid human ticks at 10ms receipt intervals with objective and NPC updates restore split midpoint and walk; exact shared battle/pose values, distinct local assignments, unchanged source clocks. No production/validation/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_GUEST_LOCAL_APPEARANCE_REBIND_PASS cases=12 polls=36 replaced=12 divergent=24 bodyRows=168 sampleRows=168 endpoints=12 midpoints=60 expected; automatic Story CI required; not run locally.",
+    "blocker": "Separate modeled local appearance lifetimes only, not original allocation, actual actor recreation, renderer, live network or two-phone proof.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedGuestPoseAcceptanceLagContinuity": {
     "date": "2026-12-09",
     "base": "dbab99812acd20429e38c4b54eb578b693e80650",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: continue both committed guest presentations, motion consumers and samplers from a walking current source in six guest perspectives/two stages. Two distinct complete valid human inbox ticks advance ahead of pose acceptance; NPC and objectives advance independently. Three body-hidden observations retain exact current battle/progress, retire each cosmetic lane once and clear sampled history. Accept only latest source five ms later without relabeling receipt; raw gate retains last earlier accepted endpoint, but both local samplers return only latest and motion starts idle. Two valid subsequent 10ms receipt increments restore midpoint and walking. Exact stable assignments and current rows, no production/validation/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_GUEST_POSE_ACCEPTANCE_LAG_CONTINUITY_PASS cases=12 hidden=36 restored=12 resumed=24 bodyRows=168 sampleRows=168 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_GUEST_POSE_ACCEPTANCE_LAG_CONTINUITY_PASS cases=12 hidden=36 restored=12 resumed=24 bodyRows=168 sampleRows=168 verified in Story48403477563/job148659259251; UDP48403477499 success; no manual rerun.",
     "blocker": "Detached valid source and cosmetic display only; no engine, renderer, live network or two-phone proof.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

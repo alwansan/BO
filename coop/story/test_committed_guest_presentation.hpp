@@ -19,6 +19,7 @@ inline void OrdinaryCommittedGuestPresentation(){
     unsigned splitWalk=0,unifiedWalk=0,motionDivergent=0,motionRepeated=0;
     unsigned samplerCases=0,samplerPolls=0,samplerInterpolated=0,samplerEndpoints=0,samplerRows=0,samplerNpcOnly=0;
     unsigned lagCases=0,lagHidden=0,lagRestored=0,lagResumed=0,lagBodyRows=0,lagSampleRows=0;
+    unsigned rebindCases=0,rebindPolls=0,rebindReplaced=0,rebindDivergent=0,rebindBodyRows=0,rebindSampleRows=0,rebindEndpoints=0,rebindMidpoints=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         for(uint8_t self=2;self<=count;++self){
@@ -463,6 +464,121 @@ inline void OrdinaryCommittedGuestPresentation(){
                     readSample(samplerA,target,sampledA);readSample(samplerB,target,sampledB);
                     checkLagVisible(false,phase==2,before,target);++lagResumed;
                 }
+
+                // Independently modeled local appearance recreation in one
+                // detached lane, NOT a new story or a real engine allocation.
+                // Reuse numeric slots in separate fixture storage, but bind
+                // the new generation and local lifetime through a NEW gate.
+                // The other lane retains its original qualified assignment.
+                assert(splitBody.desiredClip[moving]==2&&unifiedBody.desiredClip[moving]==2);
+                const auto oldAssignment=unifiedBody.display.current;
+                const auto oldSample=sampledB;
+                auto reboundPool=pool;
+                auto reboundGenerations=generations;
+                for(uint8_t id=1;id<=4;++id)reboundGenerations[id]+=1000;
+                const uint64_t reboundLifetime=lifetime+1000;
+                OriginalBotPuppetPlanner reboundPlanner;
+                OriginalPuppetCanonicalPoseGate reboundGate;
+                OriginalBotLookPlan reboundPlan{};
+                PuppetPoseBatch reboundAccepted{};
+                assert(reboundPlanner.Bind(key.sceneEpoch,self,mask,true,true)&&
+                    reboundPlanner.Plan(reboundPool,reboundGenerations,reboundPlan)&&
+                    reboundGate.Arm(key.sceneEpoch,ticket.nonce,self,mask,true,true)&&
+                    reboundGate.Accept(reboundPlan,reboundPool,reboundGenerations,canonical,now,reboundAccepted));
+                ++rebindCases;
+                GuestCommittedIndependentPresentationState rebound{};
+                for(unsigned phase=0;phase<=2;++phase){
+                    const auto before=canonical;
+                    if(phase){
+                        advanceLagHuman();
+                        if(phase==1)++counter;
+                        if(phase==2)publishNpc(true);
+                        assert(barrier.Observe(key,nativeScene,world,npcs,now));
+                        assert(gate.AcceptContinuing(pool,generations,canonical,now,accepted)&&
+                            reboundGate.AcceptContinuing(reboundPool,reboundGenerations,canonical,now,reboundAccepted));
+                    }
+                    const auto selection=capture();
+                    assert(selection&&PrepareGuestCommittedIndependentPresentation(
+                        guest,ticket,&*selection,scope,ids,key,nativeScene,barrier,world,npcs,
+                        reboundGate,reboundPool,reboundGenerations,true,true,[&]{return now;},rebound));
+                    assert(splitMotion.Poll(ticket,self,reboundLifetime,key.rosterRevision,rebound.bodies,splitBody));
+                    unifiedPoll(true);visible(true,true);
+                    const uint64_t target=phase?before.receiptMs+5:oldSample.sampleMs;
+                    assert(samplerA.Poll(guest,ticket,key,nativeScene,reboundLifetime,barrier,world,npcs,
+                        reboundGate,reboundPool,reboundGenerations,true,true,target,now,sampledA));
+                    readSample(samplerB,target,sampledB);
+                    ++rebindPolls;
+                    const bool replacement=phase==0,walk=phase==2;
+                    if(replacement)++rebindReplaced;
+                    if(!walk)++rebindDivergent;
+                    assert(rebound.battle&&rebound.progress&&rebound.bodies&&
+                        rebound.battle->humanTick==canonical.tick&&rebound.battle->npcTick==npcTick&&
+                        rebound.battle->allyCount==count-1&&rebound.battle->npcCount==1&&
+                        rebound.progress->humanTick==canonical.tick&&rebound.progress->npcTick==npcTick&&
+                        rebound.progress->objectives.values.size()==1&&
+                        rebound.progress->objectives.values[0].descriptorId==objectiveId&&
+                        rebound.progress->objectives.values[0].counter==counter);
+                    const auto& a=splitBody.display;
+                    const auto& b=unifiedBody.display;
+                    assert(a.current.ticket==ticket&&b.current.ticket==ticket&&
+                        a.current.localLifetime==reboundLifetime&&b.current.localLifetime==lifetime&&
+                        a.current.visibleMask==other&&b.current.visibleMask==other&&
+                        a.current.sourceTick==canonical.tick&&b.current.sourceTick==canonical.tick&&
+                        a.current.receiptMs==canonical.receiptMs&&b.current.receiptMs==canonical.receiptMs&&
+                        a.replaceAll==replacement&&!b.replaceAll&&
+                        a.retiredMask==(replacement?other:0u)&&a.addedMask==(replacement?other:0u)&&
+                        !b.retiredMask&&!b.addedMask&&a.movedMask==(replacement?0u:other)&&
+                        b.movedMask==(replacement?0u:other));
+                    assert(sampledA.count==count-1&&sampledB.count==count-1&&
+                        sampledA.sceneEpoch==key.sceneEpoch&&sampledB.sceneEpoch==key.sceneEpoch&&
+                        sampledA.story==ticket.nonce&&sampledB.story==ticket.nonce&&
+                        sampledA.toTick==canonical.tick&&sampledB.toTick==canonical.tick&&
+                        sampledA.toReceiptMs==canonical.receiptMs&&sampledB.toReceiptMs==canonical.receiptMs&&
+                        sampledA.fromTick==(replacement?canonical.tick:before.tick)&&
+                        sampledA.fromReceiptMs==(replacement?canonical.receiptMs:before.receiptMs)&&
+                        sampledA.sampleMs==(replacement?canonical.receiptMs:target)&&
+                        sampledB.fromTick==(replacement?oldSample.fromTick:before.tick)&&
+                        sampledB.fromReceiptMs==(replacement?oldSample.fromReceiptMs:before.receiptMs)&&
+                        sampledB.sampleMs==target);
+                    if(replacement){++rebindEndpoints;++rebindMidpoints;}else rebindMidpoints+=2;
+                    uint8_t index=0;
+                    for(uint8_t id=1;id<=count;++id){
+                        if(id==self){assert(!splitBody.desiredClip[id]&&!unifiedBody.desiredClip[id]);continue;}
+                        const auto& newRow=a.current.bodies[id];
+                        const auto& oldRow=b.current.bodies[id];
+                        const auto& expected=canonical.humans[id];
+                        const auto& ally=rebound.battle->allies[index];
+                        assert(SameBodyDisplayAssignment(oldRow,oldAssignment.bodies[id])&&
+                            !SameBodyDisplayAssignment(newRow,oldRow)&&
+                            newRow.id==oldRow.id&&newRow.sceneEpoch==oldRow.sceneEpoch&&
+                            newRow.blankSlot==oldRow.blankSlot&&newRow.lookSlot==oldRow.lookSlot&&
+                            newRow.opaqueModel==oldRow.opaqueModel&&
+                            newRow.humanGeneration==reboundGenerations[id]&&oldRow.humanGeneration==generations[id]&&
+                            SameBodyDisplayPose(newRow,oldRow)&&newRow.xCm==expected.xCm&&
+                            newRow.yCm==expected.yCm&&newRow.zCm==expected.zCm&&
+                            newRow.yawCentiDeg==expected.yawCentiDeg&&newRow.flags==expected.flags&&
+                            ally.id==id&&ally.x==expected.xCm&&ally.y==expected.yCm&&
+                            ally.z==expected.zCm&&ally.yaw==expected.yawCentiDeg&&ally.flags==expected.flags&&
+                            splitBody.desiredClip[id]==(id==moving&&walk?2u:1u)&&
+                            unifiedBody.desiredClip[id]==(id==moving?2u:1u));
+                        rebindBodyRows+=2;
+                        const auto& sa=sampledA.humans[index];
+                        const auto& sb=sampledB.humans[index];
+                        assert(SameBodyDisplayAssignment(sa,newRow)&&SameBodyDisplayAssignment(sb,oldRow));
+                        if(replacement){
+                            assert(SameBodyDisplayPose(sa,newRow)&&
+                                SameBodyDisplayAssignment(sb,oldSample.humans[index])&&
+                                SameBodyDisplayPose(sb,oldSample.humans[index]));
+                        }else{
+                            const auto& prior=before.humans[id];
+                            assert(SameBodyDisplayPose(sa,sb)&&sa.xCm==(prior.xCm+expected.xCm)/2&&
+                                sa.yCm==expected.yCm&&sa.zCm==expected.zCm&&
+                                sa.yawCentiDeg==(prior.yawCentiDeg+expected.yawCentiDeg)/2&&sa.flags==prior.flags);
+                        }
+                        rebindSampleRows+=2;++index;
+                    }
+                    assert(index==sampledA.count);
+                }
                 now+=10;
             }
         }
@@ -484,5 +600,11 @@ inline void OrdinaryCommittedGuestPresentation(){
     std::cout<<"ORIGINAL_COMMITTED_GUEST_POSE_ACCEPTANCE_LAG_CONTINUITY_PASS cases="<<lagCases
         <<" hidden="<<lagHidden<<" restored="<<lagRestored<<" resumed="<<lagResumed
         <<" bodyRows="<<lagBodyRows<<" sampleRows="<<lagSampleRows<<" fixture only\n";
+    assert(rebindCases==12&&rebindPolls==36&&rebindReplaced==12&&rebindDivergent==24&&
+        rebindBodyRows==168&&rebindSampleRows==168&&rebindEndpoints==12&&rebindMidpoints==60);
+    std::cout<<"ORIGINAL_COMMITTED_GUEST_LOCAL_APPEARANCE_REBIND_PASS cases="<<rebindCases
+        <<" polls="<<rebindPolls<<" replaced="<<rebindReplaced<<" divergent="<<rebindDivergent
+        <<" bodyRows="<<rebindBodyRows<<" sampleRows="<<rebindSampleRows
+        <<" endpoints="<<rebindEndpoints<<" midpoints="<<rebindMidpoints<<" fixture only\n";
 }
 } // namespace bo_story
