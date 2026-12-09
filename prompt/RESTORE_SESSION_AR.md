@@ -1,3 +1,13 @@
+## Chat Work — التقاط NPC للمضيف وتطبيقه بعد اكتمال الأهداف، 2026-12-09
+
+على `f0676a10e617cd8f45cade24f912cfc9bfd602e5`: Story48355605966/job148487842555 وUDP48355606309 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_OBJECTIVE_FANOUT_JVM_JNI_PASS captures=3 capturedRows=81 fragmentsPending=6 completed=6 held=3 stable=3 presentations=12 bodyRows=28 objectiveRows=324 changedReads=18 npcRows=384 transitions=6. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: التقاط 32 خانة NPC اصطناعية عبر القارئ/الكمّ والتحقق الزمني الفعلي من العضوية والقيم بعد tick54 وseq19. يتغير x للخانة3 بمقدار50 وصحة17 بمقدار-100 فقط. Java يتحقق من القيم المستقلة ويرمز البايتات/الكلمات الملتقطة. جزء أول لكل ضيف يبقي NPC36؛ الجزء الثاني يكمل NPC37 ويطبقه عبر مسار canonical المعزول؛ قراءة ثالثة بلا إعادة كتابة. receipt=base+1000 والذيل+1008، الميزانية342ms والحد350/351ms؛ البشر tick54 وreceipt+978 وحد80/81ms، جميع أهداف seq19 ثابتة، لا تغيير للأحداث أو الأجزاء. لا قراءة ذاكرة محرك حقيقية أو TLS حي أو تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_NPC_FANOUT_JVM_JNI_PASS captures=3 capturedRows=96 pending=6 completed=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 changedReads=24 appliedRows=192. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — التقاط أهداف المضيف وتفاوت اكتمالها لدى الضيوف على عالم المجدول، 2026-12-09
 
 على `4c0f5511fc28f2dbd621de651b653d3d8c282a23`: Story48353383517/job148479799546 وUDP48353383580 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_RECEIVER_SKIP_JVM_JNI_PASS captures=12 publications=6 hostRows=18 wireRows=40 held=3 delivered=9 recovered=3 bodyRows=28 objectiveRows=324 npcRows=384. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

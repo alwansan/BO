@@ -1,4 +1,24 @@
 {
+  "workChatRestartSchedulerHostNpcFanoutJvmJni": {
+    "date": "2026-12-09",
+    "base": "f0676a10e617cd8f45cade24f912cfc9bfd602e5",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48355605966,
+      "storyJob": 148487842555,
+      "udp": 48355606309,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_OBJECTIVE_FANOUT_JVM_JNI_PASS captures=3 capturedRows=81 fragmentsPending=6 completed=6 held=3 stable=3 presentations=12 bodyRows=28 objectiveRows=324 changedReads=18 npcRows=384 transitions=6",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: synthetic full 32-slot native NPC read-only observation through existing quantizer and timed membership/value reread, after scheduler tick54 and objective seq19. Slot3 x+50, slot17 health-100; Java oracle and actual wire from JNI values. Two fragments with first receipt base+1000; old NPC36 retained while pending, complete NPC37 applied via canonical fixture path, quiet poll no further writes. Exact first receipt 350/351ms expiry, unchanged humans tick54/receipt+978 and all objective rows, object and part counters. No live engine, network, renderer, production/guards/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_NPC_FANOUT_JVM_JNI_PASS captures=3 capturedRows=96 pending=6 completed=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 changedReads=24 appliedRows=192 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached observations and application only; no original engine NPC memory, live TLS or two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSchedulerHostObjectiveFanoutJvmJni": {
     "date": "2026-12-09",
     "base": "4c0f5511fc28f2dbd621de651b653d3d8c282a23",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: capture 27 independent valid descriptor rows on actual CaptureCommittedHostObjectives with committed host ticket after scheduler tick54; JNI scoped byte envelope, independently compare Java oracle, encode seq19 from returned bytes (not Java-authored records). Counters index2+9 and24+11; all other prior seq18 values retained. First chunk to all, second only to peer2 in phase1, other guests complete phase2; peer2 reads same completed selection without another fragment. Actual independent/unified receiver presentation on existing scheduler tick54, NPC36, receipt base+978, read base+986/994; exact 80/81 budget, pinned identities, unchanged NPC/object/part writes. No live original descriptor memory, engine or network. No production/guard/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_OBJECTIVE_FANOUT_JVM_JNI_PASS captures=3 capturedRows=81 fragmentsPending=6 completed=6 held=3 stable=3 presentations=12 bodyRows=28 objectiveRows=324 changedReads=18 npcRows=384 transitions=6 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_OBJECTIVE_FANOUT_JVM_JNI_PASS captures=3 capturedRows=81 fragmentsPending=6 completed=6 held=3 stable=3 presentations=12 bodyRows=28 objectiveRows=324 changedReads=18 npcRows=384 transitions=6 verified in Story48355605966/job148487842555; UDP48355606309 success; no manual rerun.",
     "blocker": "Authored descriptor observations and detached scheduler/presentation only; no actual original mission memory capture, live TLS, engine, renderer or two-phone proof.",
     "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
