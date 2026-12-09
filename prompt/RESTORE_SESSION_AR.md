@@ -1,3 +1,13 @@
+## Chat Work — حركة ضيفين مستقلين أثناء طابور الأحداث، 2026-12-09
+
+على `599b9fce5935aaeadc4dd0124faaa06a0744c1a5`: Story48301614145/job148295093937 وUDP48301614200 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_FULL_NPC_COMPLETION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 npcPending=6 completedWithBacklog=6 npcWrites=192 quiet=6 bodyRows=56 objectiveRows=648 npcRows=594 stable=24 unchanged=576. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.
+
+فجوة مستقلة: تسعة أحداث137..145 عادية صالحة، تصريف4+4+1. إطار البشر tick35+count قبل الدفعة الثانية، حركة الضيف2 (+120,-65) والضيف3 (-140,+95) عند وجوده، قناع حركة الآخرين فقط و5 حالات استبعاد ذاتي و6 حركات بعيدة، receipt914. ثبات المضيف والضيف4 والهوية وNPC36 الكامل32 والأهداف seq17 والأجزاء ثم poll هادئ. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SIMULTANEOUS_GUEST_MOTION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 humanUpdates=6 selfSuppressed=5 remoteMoved=6 npcStable=768 quiet=6 bodyRows=56 objectiveRows=648 npcRows=768 stable=24. لا تشغيل محلي؛ CI التلقائي مطلوب. إطار حركة اصطناعي وليس تحكم محرك فعلي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اكتمال قائمة NPC القصوى أثناء طابور الأحداث، 2026-12-09
 
 على `32691583ae9ea3be53f3754bdbcac1eba259dd3d`: Story48299702047/job148288392199 وUDP48299702257 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECTIVE_COMPLETION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 pendingProgress=6 completedWithBacklog=6 npcStable=768 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.

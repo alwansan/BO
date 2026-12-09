@@ -1,4 +1,24 @@
 {
+  "workChatRestartSimultaneousGuestMotionEventBacklogJvmJni": {
+    "date": "2026-12-09",
+    "base": "599b9fce5935aaeadc4dd0124faaa06a0744c1a5",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48301614145,
+      "storyJob": 148295093937,
+      "udp": 48301614200,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_FULL_NPC_COMPLETION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 npcPending=6 completedWithBacklog=6 npcWrites=192 quiet=6 bodyRows=56 objectiveRows=648 npcRows=594 stable=24 unchanged=576",
+      "disposition": "Exact existing CI marker verified; no manual network reruns."
+    },
+    "change": "Fixture only: nine ordinary events137..145 drain 4+4+1. Valid complete human publication tick35+count with opposing displacements for guest2 (+120,-65) and guest3 (-140,+95) when present before second drain. Per guest movedMask=remote participants&6; five self suppressions, six remote movements, host and guest4 stable, identity and receipt914 checked. NPC36 full32 stable, objective seq17 and parts generation7 stable; quiet poll. No production/guards/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SIMULTANEOUS_GUEST_MOTION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 humanUpdates=6 selfSuppressed=5 remoteMoved=6 npcStable=768 quiet=6 bodyRows=56 objectiveRows=648 npcRows=768 stable=24 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic Java/JNI host pose publication only, no actual pad movement/engine/two-phone shared gameplay.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartFullNpcCompletionEventBacklogJvmJni": {
     "date": "2026-12-09",
     "base": "32691583ae9ea3be53f3754bdbcac1eba259dd3d",
