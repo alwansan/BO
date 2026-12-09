@@ -1,3 +1,13 @@
+## Chat Work — تجديد التقارير المتطابقة عند استمرار الضغط، 2026-12-09
+
+على `6d1eab9990e8ef8a9ad3f448d90ad46232d4307f`: Story48318056278/job148352738689 وUDP48318056080 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_INTERLEAVED_FRESH_PAD_REPORTS_JVM_JNI_PASS captures=5 retained=13 quiet=4 publications=9 wireRows=60 hostRows=27 objectiveViews=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار tap/reader وJava codec وinbox ومجدول المضيف frames31..32 والنشر ticks26..27 عند offsets1440/1500. التقاط حقيقي داخل fixture لكل ضيف لنفس القيم السابقة مع seq15/14/13 قبل انتهاء المهلة؛ تحقق من تطابق كل حقل عدا التسلسل. الإطار التالي دون تقرير جديد بعد انتهاء كل المهل السابقة75ms، وبقاء التقرير المجدد صالحاً؛ فحص Fresh عند 75/76ms من قبول الجديد دون تقديم ساعة المجدول. تحقق من المنافذ وتراكم المواضع مرة واحدة لكل إطار وقراءة النشر وثبات الأهداف seq17. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_HELD_PAD_REFRESH_JVM_JNI_PASS captures=6 retained=6 quiet=3 publications=6 wireRows=40 hostRows=18 objectiveViews=12 deadlineChecks=6. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول ومخازن اصطناعية فقط، لا محرك حقيقي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تقارير الضيوف المتعاقبة دون تجديد مدخلات الآخرين، 2026-12-09
 
 على `fb6cb424a9caaf79559d82259dfe117db98a7a49`: Story48316066577/job148345667356 وUDP48316066280 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_INDEPENDENT_ACTION_RELEASE_JVM_JNI_PASS captures=18 bothActions=7 singleAction=10 noActions=1 publications=9 wireRows=60 hostRows=27 objectiveViews=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
