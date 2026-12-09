@@ -1,3 +1,13 @@
+## Chat Work — التقاط أهداف المضيف وتفاوت اكتمالها لدى الضيوف على عالم المجدول، 2026-12-09
+
+على `4c0f5511fc28f2dbd621de651b653d3d8c282a23`: Story48353383517/job148479799546 وUDP48353383580 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_RECEIVER_SKIP_JVM_JNI_PASS captures=12 publications=6 hostRows=18 wireRows=40 held=3 delivered=9 recovered=3 bodyRows=28 objectiveRows=324 npcRows=384. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: التقاط27 سجل وصف هدف اصطناعي صالح عبر CaptureCommittedHostObjectives الفعلية وتذكرة المضيف الملتزم بعد tick54، ظرف JNI كامل ثم مقارنة oracle Java المستقل وترميز seq19 من البايتات الملتقطة لا سجلات مؤلفة في Java. تغيّر عدادا2 و24 فقط +9/+11 مع حفظ seq18. الجزء الأول للجميع، الثاني للضيف2 في المرحلة1، للبقية المرحلة2؛ الضيف2 يعيد قراءة نفس الاختيار دون جزء جديد. العرض المستقل والموحد من صناديق الضيوف نفسها tick54/NPC36، receipt=base+978، قراءة base+986/994، حد80/81ms؛ هوية الأجسام والقيم الدقيقة وعدم زيادة كتابة NPC/الأحداث/الأجزاء. لا التقاط ذاكرة محرك أصلية أو TLS حي أو تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_OBJECTIVE_FANOUT_JVM_JNI_PASS captures=3 capturedRows=81 fragmentsPending=6 completed=6 held=3 stable=3 presentations=12 bodyRows=28 objectiveRows=324 changedReads=18 npcRows=384 transitions=6. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اختلاف وصول نشر المجدول للضيوف بعد اكتمال الأهداف، 2026-12-09
 
 على `84dbad74895d0e2e9538dac88caa32f55eb533c2`: Story48351265362/job148472180321 وUDP48351265192 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_OBJECTIVE_COMPLETION_JVM_JNI_PASS pending=6 completed=6 presentations=12 bodyRows=28 objectiveRows=324 changed=12 npcRows=384. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

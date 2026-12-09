@@ -1,4 +1,24 @@
 {
+  "workChatRestartSchedulerHostObjectiveFanoutJvmJni": {
+    "date": "2026-12-09",
+    "base": "4c0f5511fc28f2dbd621de651b653d3d8c282a23",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48353383517,
+      "storyJob": 148479799546,
+      "udp": 48353383580,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_RECEIVER_SKIP_JVM_JNI_PASS captures=12 publications=6 hostRows=18 wireRows=40 held=3 delivered=9 recovered=3 bodyRows=28 objectiveRows=324 npcRows=384",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: capture 27 independent valid descriptor rows on actual CaptureCommittedHostObjectives with committed host ticket after scheduler tick54; JNI scoped byte envelope, independently compare Java oracle, encode seq19 from returned bytes (not Java-authored records). Counters index2+9 and24+11; all other prior seq18 values retained. First chunk to all, second only to peer2 in phase1, other guests complete phase2; peer2 reads same completed selection without another fragment. Actual independent/unified receiver presentation on existing scheduler tick54, NPC36, receipt base+978, read base+986/994; exact 80/81 budget, pinned identities, unchanged NPC/object/part writes. No live original descriptor memory, engine or network. No production/guard/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_OBJECTIVE_FANOUT_JVM_JNI_PASS captures=3 capturedRows=81 fragmentsPending=6 completed=6 held=3 stable=3 presentations=12 bodyRows=28 objectiveRows=324 changedReads=18 npcRows=384 transitions=6 expected; automatic CI required; not run locally.",
+    "blocker": "Authored descriptor observations and detached scheduler/presentation only; no actual original mission memory capture, live TLS, engine, renderer or two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSchedulerReceiverSkipJvmJni": {
     "date": "2026-12-09",
     "base": "84dbad74895d0e2e9538dac88caa32f55eb533c2",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: continue committed pad capture, Java codec, inbox and host scheduler frames58..59/ticks53..54, host offsets2940/2960. Each guest supplies valid independent new controls in both cycles. Deliver actual scheduler Java world projection to all except peer2 at tick53, no packet injected for peer2; its accepted tick52/receipt base+938 remains fresh and unchanged on presentation, others advance to53. At tick54 all receive and peer2 catches up across single skipped tick. Recipient receipt base+958/978, verification +2ms, existing 80/81ms freshness boundary; exact pinned body identities, all objective seq18 and NPC36 records. No new writes to NPC/objects/parts, no production/guard/workflow/lab/live TLS/engine changes. Different from earlier authored world gaps, this uses actual scheduler-backed publications after completed objective update, and no expiry.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_RECEIVER_SKIP_JVM_JNI_PASS captures=12 publications=6 hostRows=18 wireRows=40 held=3 delivered=9 recovered=3 bodyRows=28 objectiveRows=324 npcRows=384 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_RECEIVER_SKIP_JVM_JNI_PASS captures=12 publications=6 hostRows=18 wireRows=40 held=3 delivered=9 recovered=3 bodyRows=28 objectiveRows=324 npcRows=384 verified in Story48353383517/job148479799546; UDP48353383580 success; no manual rerun.",
     "blocker": "Synthetic input/scheduler and deliberately omitted offline delivery only; no actual TLS loss, network recovery, original engine, renderer or two-phone proof.",
     "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
