@@ -296,3 +296,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_sparse_seek_archive.mjs
       - name: Verify host SCM_RIGHTS truncation archive only
         run: node qa/black-android-emulator/verify_host_rights_truncation_archive.mjs
+      - name: Verify host pipe backpressure archive only
+        run: node qa/black-android-emulator/verify_host_pipe_backpressure_archive.mjs
