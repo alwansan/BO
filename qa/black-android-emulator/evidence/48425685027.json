@@ -1,0 +1,626 @@
+{
+  "run": 48425685027,
+  "job": 148738551911,
+  "sourceRevision": "77b0d9914cf5a78bcd0e77fe41804187eda7bd30",
+  "workflowConclusion": "success",
+  "regressionRun": 48425684880,
+  "regressionJob": 148738551577,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48423875373,
+    "archiveOnly": true,
+    "negativeControlsRejected": 172,
+    "comparedBytes": 6656,
+    "mappingViews": 18,
+    "hostNamedShmVerified": true,
+    "androidNamedShmExecuted": false
+  },
+  "selfTest": {
+    "expectedAcquireCalls": 6,
+    "expectedAttributeDestroyCalls": 1,
+    "expectedAttributeInitCalls": 1,
+    "expectedChildrenReaped": 3,
+    "expectedComparedBytes": 896,
+    "expectedGuardComparedBytes": 448,
+    "expectedGuardDigest": "369ed1081b069891998764578790448801198ab248603aa43c388a4021458b57",
+    "expectedHeldRows": [
+      [
+        "R",
+        "-"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "R",
+        "R"
+      ],
+      [
+        "R",
+        "R"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "-",
+        "-"
+      ],
+      [
+        "-",
+        "W"
+      ],
+      [
+        "-",
+        "W"
+      ],
+      [
+        "-",
+        "W"
+      ],
+      [
+        "-",
+        "-"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "-",
+        "-"
+      ],
+      [
+        "W",
+        "-"
+      ],
+      [
+        "W",
+        "-"
+      ],
+      [
+        "W",
+        "-"
+      ],
+      [
+        "-",
+        "-"
+      ],
+      [
+        "-",
+        "R"
+      ],
+      [
+        "-",
+        "R"
+      ],
+      [
+        "-",
+        "-"
+      ]
+    ],
+    "expectedLockDestroyCalls": 1,
+    "expectedLockInitCalls": 1,
+    "expectedMaxReaders": 2,
+    "expectedParentPipeCloses": 6,
+    "expectedPlan": [
+      [
+        "p",
+        "R",
+        "acquire"
+      ],
+      [
+        "p",
+        "R",
+        "read"
+      ],
+      [
+        "c",
+        "R",
+        "acquire"
+      ],
+      [
+        "c",
+        "R",
+        "read"
+      ],
+      [
+        "c",
+        "R",
+        "release"
+      ],
+      [
+        "p",
+        "R",
+        "read"
+      ],
+      [
+        "p",
+        "R",
+        "release"
+      ],
+      [
+        "c",
+        "W",
+        "acquire"
+      ],
+      [
+        "c",
+        "W",
+        "write",
+        11,
+        37,
+        41
+      ],
+      [
+        "c",
+        "W",
+        "read"
+      ],
+      [
+        "c",
+        "W",
+        "release"
+      ],
+      [
+        "p",
+        "R",
+        "acquire"
+      ],
+      [
+        "p",
+        "R",
+        "read"
+      ],
+      [
+        "p",
+        "R",
+        "release"
+      ],
+      [
+        "p",
+        "W",
+        "acquire"
+      ],
+      [
+        "p",
+        "W",
+        "write",
+        73,
+        31,
+        67
+      ],
+      [
+        "p",
+        "W",
+        "read"
+      ],
+      [
+        "p",
+        "W",
+        "release"
+      ],
+      [
+        "c",
+        "R",
+        "acquire"
+      ],
+      [
+        "c",
+        "R",
+        "read"
+      ],
+      [
+        "c",
+        "R",
+        "release"
+      ]
+    ],
+    "expectedReadAcquires": 4,
+    "expectedReadRows": [
+      [
+        1,
+        "p",
+        "R",
+        "7747fdc9e729343e632f0508297636fc56dfab4b96cb5f09d3163987bd3a9c87"
+      ],
+      [
+        3,
+        "c",
+        "R",
+        "7747fdc9e729343e632f0508297636fc56dfab4b96cb5f09d3163987bd3a9c87"
+      ],
+      [
+        5,
+        "p",
+        "R",
+        "7747fdc9e729343e632f0508297636fc56dfab4b96cb5f09d3163987bd3a9c87"
+      ],
+      [
+        9,
+        "c",
+        "W",
+        "4d684fffd41e3bbe4a4ec2280f6c4f5b8f1ea148b35b9f66e3174675c37b27fe"
+      ],
+      [
+        12,
+        "p",
+        "R",
+        "4d684fffd41e3bbe4a4ec2280f6c4f5b8f1ea148b35b9f66e3174675c37b27fe"
+      ],
+      [
+        16,
+        "p",
+        "W",
+        "31747f5c0eaa2f1407228f85b2ca0a9a35c639edb5297481f572e4025b0272c7"
+      ],
+      [
+        19,
+        "c",
+        "R",
+        "31747f5c0eaa2f1407228f85b2ca0a9a35c639edb5297481f572e4025b0272c7"
+      ]
+    ],
+    "expectedReadbacks": 7,
+    "expectedReleaseCalls": 6,
+    "expectedWriteAcquires": 2,
+    "expectedWrites": [
+      [
+        8,
+        "c",
+        11,
+        37,
+        41
+      ],
+      [
+        15,
+        "p",
+        73,
+        31,
+        67
+      ]
+    ],
+    "expectedWrittenBytes": 68,
+    "fixtureAssertions": 12,
+    "hostProcessRwlockExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "acquireCalls": 6,
+    "allOwnedObjectsRetired": true,
+    "androidProcessRwlockExecuted": false,
+    "attributeDestroyCalls": 1,
+    "attributeInitCalls": 1,
+    "balancedLocksVerified": true,
+    "blockingLockTested": false,
+    "childrenReaped": 3,
+    "cleanupError": false,
+    "comparedBytes": 896,
+    "concurrentWritesTested": false,
+    "crossProcessVisibilityVerified": true,
+    "deniedOperationsTested": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_process_rwlock",
+    "exactImagesVerified": true,
+    "externalNetworkUsed": false,
+    "guardComparedBytes": 448,
+    "guardDigest": "369ed1081b069891998764578790448801198ab248603aa43c388a4021458b57",
+    "guardPreservedVerified": true,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostProcessRwlockVerified": true,
+    "lockDestroyCalls": 1,
+    "lockInitCalls": 1,
+    "mappingRetired": true,
+    "maxReaders": 2,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedHeldRows": [
+      [
+        "R",
+        "-"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "R",
+        "R"
+      ],
+      [
+        "R",
+        "R"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "-",
+        "-"
+      ],
+      [
+        "-",
+        "W"
+      ],
+      [
+        "-",
+        "W"
+      ],
+      [
+        "-",
+        "W"
+      ],
+      [
+        "-",
+        "-"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "R",
+        "-"
+      ],
+      [
+        "-",
+        "-"
+      ],
+      [
+        "W",
+        "-"
+      ],
+      [
+        "W",
+        "-"
+      ],
+      [
+        "W",
+        "-"
+      ],
+      [
+        "-",
+        "-"
+      ],
+      [
+        "-",
+        "R"
+      ],
+      [
+        "-",
+        "R"
+      ],
+      [
+        "-",
+        "-"
+      ]
+    ],
+    "observedPlan": [
+      [
+        "p",
+        "R",
+        "acquire"
+      ],
+      [
+        "p",
+        "R",
+        "read"
+      ],
+      [
+        "c",
+        "R",
+        "acquire"
+      ],
+      [
+        "c",
+        "R",
+        "read"
+      ],
+      [
+        "c",
+        "R",
+        "release"
+      ],
+      [
+        "p",
+        "R",
+        "read"
+      ],
+      [
+        "p",
+        "R",
+        "release"
+      ],
+      [
+        "c",
+        "W",
+        "acquire"
+      ],
+      [
+        "c",
+        "W",
+        "write",
+        11,
+        37,
+        41
+      ],
+      [
+        "c",
+        "W",
+        "read"
+      ],
+      [
+        "c",
+        "W",
+        "release"
+      ],
+      [
+        "p",
+        "R",
+        "acquire"
+      ],
+      [
+        "p",
+        "R",
+        "read"
+      ],
+      [
+        "p",
+        "R",
+        "release"
+      ],
+      [
+        "p",
+        "W",
+        "acquire"
+      ],
+      [
+        "p",
+        "W",
+        "write",
+        73,
+        31,
+        67
+      ],
+      [
+        "p",
+        "W",
+        "read"
+      ],
+      [
+        "p",
+        "W",
+        "release"
+      ],
+      [
+        "c",
+        "R",
+        "acquire"
+      ],
+      [
+        "c",
+        "R",
+        "read"
+      ],
+      [
+        "c",
+        "R",
+        "release"
+      ]
+    ],
+    "observedReadRows": [
+      [
+        1,
+        "p",
+        "R",
+        "7747fdc9e729343e632f0508297636fc56dfab4b96cb5f09d3163987bd3a9c87"
+      ],
+      [
+        3,
+        "c",
+        "R",
+        "7747fdc9e729343e632f0508297636fc56dfab4b96cb5f09d3163987bd3a9c87"
+      ],
+      [
+        5,
+        "p",
+        "R",
+        "7747fdc9e729343e632f0508297636fc56dfab4b96cb5f09d3163987bd3a9c87"
+      ],
+      [
+        9,
+        "c",
+        "W",
+        "4d684fffd41e3bbe4a4ec2280f6c4f5b8f1ea148b35b9f66e3174675c37b27fe"
+      ],
+      [
+        12,
+        "p",
+        "R",
+        "4d684fffd41e3bbe4a4ec2280f6c4f5b8f1ea148b35b9f66e3174675c37b27fe"
+      ],
+      [
+        16,
+        "p",
+        "W",
+        "31747f5c0eaa2f1407228f85b2ca0a9a35c639edb5297481f572e4025b0272c7"
+      ],
+      [
+        19,
+        "c",
+        "R",
+        "31747f5c0eaa2f1407228f85b2ca0a9a35c639edb5297481f572e4025b0272c7"
+      ]
+    ],
+    "observedWrites": [
+      [
+        8,
+        "c",
+        11,
+        37,
+        41
+      ],
+      [
+        15,
+        "p",
+        73,
+        31,
+        67
+      ]
+    ],
+    "outcome": "host_process_rwlock_oracle_pass",
+    "overlappingReadersVerified": true,
+    "packageInstallAttempted": false,
+    "parentPipeCloses": 6,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "processSharedAttributeVerified": true,
+    "rawAddressesRetained": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "rawPidsRetained": false,
+    "readAcquires": 4,
+    "readbacks": 7,
+    "releaseCalls": 6,
+    "run": "48425685027",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sequentialWritersVerified": true,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "77b0d9914cf5a78bcd0e77fe41804187eda7bd30",
+    "stage": "complete",
+    "timingPerformanceVerified": false,
+    "writeAcquires": 2,
+    "writtenBytes": 68
+  },
+  "artifact": {
+    "id": 16344441182,
+    "name": "black-host-process-rwlock-aggregate",
+    "sizeBytes": 1282,
+    "digest": "sha256:8a1211a78d89a81f4a02588c4f9ccece24c3d566a536acb089ff4e817bd0e013",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "3879ada18ce8574f7dfcfbef7a5a62a12bd2fa0b",
+    "workflow": "6a9558c8b492a07628cf152d728a7ec8367a0e45"
+  }
+}
