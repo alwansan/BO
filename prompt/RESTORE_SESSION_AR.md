@@ -1,3 +1,13 @@
+## Chat Work — اكتمال الأهداف قبل تفريغ طابور الأحداث، 2026-12-09
+
+على `420311e1c032d0191cdc3b98954fd901c02a02e3`: Story48298023574/job148282490269 وUDP48298023397 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_HOST_TURN_EVENT_SUFFIX_JVM_JNI_PASS transfers=30 readbacks=30 humanUpdates=6 remoteTurns=6 npcStable=576 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.
+
+فجوة مستقلة: تسعة أحداث119..127 عادية صالحة، تصريف4+4+1. رأس أهداف seq17 معلق عند الدفعة الأولى، ثم ذيل الأهداف (عداد الوصف22 +12 فقط) قبل الدفعة الثانية؛ تحقق ظهور التقدم الجديد بينما يبقى حدث أخير. قراءة مرتبة وانتقالان لنفس هوية الشيء، ثبات البشر tick34+count وreceipt866 وNPC35 وكل32 سجل محلي والأجزاء ثم poll هادئ. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_OBJECTIVE_COMPLETION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 pendingProgress=6 completedWithBacklog=6 npcStable=768 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — دوران المضيف أثناء انتظار آخر حدث، 2026-12-09
 
 على `e1fb74b92a8e57c37187be246dd6e71caf6e33f4`: Story48296515437/job148277252682 وUDP48296515005 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_MEMBERSHIP_EVENT_SUFFIX_JVM_JNI_PASS transfers=30 readbacks=30 membershipChanges=6 npcWrites=18 excludedStable=174 quiet=6 bodyRows=42 objectiveRows=486 npcRows=186 stable=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.
