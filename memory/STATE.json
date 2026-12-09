@@ -1,4 +1,24 @@
 {
+  "workChatRestartOrdinaryPadReleaseContinuityJvmJni": {
+    "date": "2026-12-09",
+    "base": "ae6d9fa7e0753066ecc895d96c1144e3844e6398",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48303343431,
+      "storyJob": 148301169492,
+      "udp": 48303343534,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SIMULTANEOUS_GUEST_MOTION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 humanUpdates=6 selfSuppressed=5 remoteMoved=6 npcStable=768 quiet=6 bodyRows=56 objectiveRows=648 npcRows=768 stable=24",
+      "disposition": "Exact existing CI marker verified; no manual network reruns."
+    },
+    "change": "Fixture only: continue existing committed restart pad tap/reader, real Java human-input codec, scoped native host inbox, host controls and same scheduler frames15..17, readback publication ticks10..12. Old seq2 expires once, all guests capture seq3 and seq4: guest2 moves/fire then connected neutral, guest3 if present moves opposite with jump then continues with jump released, guest4 connected neutral. Verify all detached ports, independent position accumulation, host stable, exact actual source readback and guest wire projections, objective selection17 unchanged. Not a hand-authored pose publication. No production/guards/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_ORDINARY_PAD_RELEASE_CONTINUITY_JVM_JNI_PASS idleClears=6 captures=12 activeRows=7 neutralRows=5 released=3 continuing=2 ports=18 publications=9 wireRows=60 hostRows=27 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic pad scheduler and fixture accumulators only; no live engine or two-phone shared gameplay.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSimultaneousGuestMotionEventBacklogJvmJni": {
     "date": "2026-12-09",
     "base": "599b9fce5935aaeadc4dd0124faaa06a0744c1a5",

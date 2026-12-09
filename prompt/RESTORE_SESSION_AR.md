@@ -1,3 +1,13 @@
+## Chat Work — استمرار مدخلات التحكم وتوقف ضيف مستقل، 2026-12-09
+
+على `ae6d9fa7e0753066ecc895d96c1144e3844e6398`: Story48303343431/job148301169492 وUDP48303343534 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SIMULTANEOUS_GUEST_MOTION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 humanUpdates=6 selfSuppressed=5 remoteMoved=6 npcStable=768 quiet=6 bodyRows=56 objectiveRows=648 npcRows=768 stable=24. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.
+
+فجوة مستقلة في مسار المدخلات نفسه: انتهاء seq2 مرة واحدة، ثم التقاط seq3 وseq4 من tap/reader وترميز Java وإدخال inbox ومجدول المضيف نفسه frames15..17 وقراءة نشر ticks10..12. الضيف2 حركة وإطلاق ثم حياد متصل؛ الضيف3 عند وجوده حركة عكسية وقفز ثم استمرار حركة مع تحرير القفز؛ الضيف4 حياد متصل. تحقق المنافذ والمواضع المستقلة وقراءة المضيف وإطارات Java لكل ضيف وثبات الأهداف seq17. ليس إطار حركة مؤلفاً مسبقاً. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_ORDINARY_PAD_RELEASE_CONTINUITY_JVM_JNI_PASS idleClears=6 captures=12 activeRows=7 neutralRows=5 released=3 continuing=2 ports=18 publications=9 wireRows=60 hostRows=27. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول ومخازن اصطناعية فقط، لا محرك حقيقي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — حركة ضيفين مستقلين أثناء طابور الأحداث، 2026-12-09
 
 على `599b9fce5935aaeadc4dd0124faaa06a0744c1a5`: Story48301614145/job148295093937 وUDP48301614200 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_FULL_NPC_COMPLETION_EVENT_BACKLOG_JVM_JNI_PASS transfers=54 readbacks=54 npcPending=6 completedWithBacklog=6 npcWrites=192 quiet=6 bodyRows=56 objectiveRows=648 npcRows=594 stable=24 unchanged=576. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.
