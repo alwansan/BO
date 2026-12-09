@@ -356,3 +356,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_posix_fallocate_archive.mjs
       - name: Verify host ppoll half-close archive only
         run: node qa/black-android-emulator/verify_host_ppoll_halfclose_archive.mjs
+      - name: Verify host regular file FIONREAD archive only
+        run: node qa/black-android-emulator/verify_host_file_fionread_archive.mjs
