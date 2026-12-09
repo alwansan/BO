@@ -310,3 +310,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_epoll_duplicate_lifetime_archive.mjs
       - name: Verify host nonblocking scope archive only
         run: node qa/black-android-emulator/verify_host_nonblocking_scope_archive.mjs
+      - name: Verify host fork mapping isolation archive only
+        run: node qa/black-android-emulator/verify_host_fork_mapping_isolation_archive.mjs
