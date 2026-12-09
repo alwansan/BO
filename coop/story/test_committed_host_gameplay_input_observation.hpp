@@ -18,6 +18,8 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
         cadenceRows=0,cadenceSkipped=0,cadenceDivergent=0,cadenceRepeated=0;
     unsigned rolloverCases=0,rolloverFrames=0,rolloverReports=0,rolloverBlocked=0,
         rolloverMixed=0,rolloverSkipped=0,rolloverReads=0,rolloverRows=0;
+    unsigned deadlineCases=0,deadlineSeeds=0,deadlineReports=0,deadlineBlocked=0,
+        deadlineReads=0,deadlineRows=0,deadlineAbsent=0,deadlineBoundaries=0,deadlineRepeated=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         HostMissionBarrier host;
@@ -535,6 +537,114 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
                 }
                 ++rolloverCases;
             }
+
+            // A valid report may expire while the next original frame is
+            // still incomplete. Completing the final lane must not refresh
+            // the independent receive deadline or synthesize a neutral pad.
+            for(uint8_t focus=2;focus<=count;++focus){
+                const uint8_t remote=uint8_t(mask&~1u);
+                const uint8_t focusBit=uint8_t(1u<<(focus-1));
+                const uint8_t retained=uint8_t(remote&~focusBit);
+                ++frame;
+                for(uint8_t id=2;id<=count;++id){
+                    proofs[id].frame=frame;assert(lanes.Advance(proofs[id]));
+                }
+                auto send=[&](bool all){
+                    std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+                    const int32_t prefix[]={int32_t(70+stage),0,int32_t(ticket.stage),
+                        38,0,int32_t(ticket.nonce),mask,181,22,33,44,
+                        int32_t(ticket.scene_epoch),all?int32_t(count-1):1};
+                    size_t at=0;for(auto value:prefix)words[at++]=value;
+                    for(uint8_t id=2;id<=count;++id){
+                        if(!all&&id!=focus)continue;
+                        auto& e=expected[id];e.sequence=++seq;
+                        e.x=all?125*id:0;e.y=all?-150*id:0;
+                        e.yaw=all?1200*id:-900*id;e.flags=all?3:0;
+                        e.lookX=all?850*id:0;e.lookY=all?-450*id:0;
+                        const int32_t row[]={id,int32_t(e.sequence),e.x,e.y,e.yaw,
+                            e.flags,e.lookX,e.lookY,all&&id==focus?15:250};
+                        for(auto value:row)words[at++]=value;
+                    }
+                    ++now;const auto t=clock();
+                    assert(inputs.IngestScoped(words.data(),at,t,t,[&]{return t;})==
+                        (all?unsigned(count-1):1u));
+                    if(all)deadlineSeeds+=count-1;else ++deadlineReports;
+                };
+                HostCommittedControlConsumer a,b;
+                auto padsAt=[&](uint32_t target){
+                    return PreviewCommittedHostPadBatch(host,ticket,lanes,inputs,generation,
+                        target,true,true,clock());
+                };
+                auto verify=[&](HostCommittedControlConsumer& consumer,bool replace,
+                        uint8_t fresh,uint8_t changed,uint8_t cleared){
+                    const auto observation=read(frame);
+                    const auto pads=padsAt(frame);
+                    bo_bridge::HostControlTransitionFrame t{};
+                    assert(observation&&pads&&consumer.Poll(host,ticket,inputs,generation,clock(),t));
+                    assert(observation->ticket==ticket&&pads->ticket==ticket&&
+                        observation->originalFrame==frame&&pads->originalFrame==frame&&
+                        observation->lifecycleGeneration==generation&&pads->lifecycleGeneration==generation&&
+                        t.available&&t.lifecycleGeneration==generation&&t.replaceAll==replace&&
+                        t.changedMask==changed&&t.clearedMask==cleared);
+                    assert(observation->commands.epoch==ticket.scene_epoch&&t.current.epoch==ticket.scene_epoch&&
+                        observation->commands.participants==mask&&t.current.participants==mask&&
+                        observation->commands.freshMask==fresh&&t.current.freshMask==fresh&&
+                        pads->reservedPeerMask==remote&&pads->freshPeerMask==fresh);
+                    for(uint8_t id=2;id<=4;++id){
+                        const auto& row=observation->commands.remote[id-2];
+                        const auto& cached=t.current.remote[id-2];
+                        const auto& pad=pads->ports[id-2];
+                        auto exact=[&](const auto& v){
+                            const auto& e=expected[id];
+                            assert(v.peer==id&&v.sequence==e.sequence&&v.sceneEpoch==ticket.scene_epoch&&
+                                v.x==e.x&&v.y==e.y&&v.yaw==e.yaw&&v.flags==uint32_t(e.flags)&&
+                                v.lookX==e.lookX&&v.lookY==e.lookY);
+                        };
+                        if(fresh&(1u<<(id-1))){
+                            const auto& e=expected[id];exact(row);exact(cached);
+                            assert(pad.connected&&pad.port==id-1&&pad.epoch==ticket.scene_epoch&&
+                                pad.sequence==e.sequence&&pad.lx==ExpandOriginalPadAxis(e.x)&&
+                                pad.ly==ExpandOriginalPadAxis(e.y)&&pad.rx==e.lookX&&pad.ry==e.lookY&&
+                                pad.yawCentiDegrees==e.yaw&&!pad.buttons&&
+                                pad.analog[0]==(e.flags&2?255:0)&&pad.analog[7]==(e.flags&1?255:0));
+                            for(unsigned i=1;i<7;++i)assert(!pad.analog[i]);
+                            ++deadlineRows;
+                        }else{
+                            auto empty=[](const auto& v){
+                                assert(!v.peer&&!v.sequence&&!v.sceneEpoch&&!v.x&&!v.y&&!v.yaw&&
+                                    !v.flags&&!v.lookX&&!v.lookY);
+                            };
+                            empty(row);empty(cached);
+                            assert(!pad.connected&&!pad.port&&!pad.epoch&&!pad.sequence&&!pad.lx&&!pad.ly&&
+                                !pad.rx&&!pad.ry&&!pad.yawCentiDegrees&&!pad.buttons);
+                            for(auto value:pad.analog)assert(!value);
+                            if(id<=count)++deadlineAbsent;
+                        }
+                    }
+                    ++deadlineReads;
+                };
+                send(true);verify(a,true,remote,remote,0);verify(b,true,remote,remote,0);
+                const uint32_t next=frame+1;
+                now+=15;
+                for(uint8_t id=2;id<=count;++id)if(id!=focus){
+                    proofs[id].frame=next;assert(lanes.Advance(proofs[id]));
+                }
+                TrustedHumanCommand atBoundary{};
+                assert(inputs.Fresh(focus,atBoundary,clock())&&
+                    atBoundary.sequence==expected[focus].sequence);
+                assert(!read(next)&&!padsAt(next));++deadlineBlocked;++deadlineBoundaries;
+                ++now;
+                assert(!inputs.Fresh(focus,atBoundary,clock()));
+                assert(!read(next)&&!padsAt(next));++deadlineBlocked;++deadlineBoundaries;
+                proofs[focus].frame=next;assert(lanes.Advance(proofs[focus]));frame=next;
+                // A observes absence; B has not yet observed this frame.
+                verify(a,false,retained,0,focusBit);
+                const auto expiredSequence=expected[focus].sequence;
+                send(false);assert(expected[focus].sequence>expiredSequence);
+                verify(a,false,remote,focusBit,0);verify(b,false,remote,focusBit,0);
+                ++now;verify(a,false,remote,0,0);verify(b,false,remote,0,0);
+                deadlineRepeated+=2;++deadlineCases;
+            }
         }
     }
     std::cout<<"ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS current original frame for all independent lanes, per-peer commands, expiry and neutral, next stage; synthetic proofs only, no dispatch\n";
@@ -560,5 +670,11 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
         <<" frames="<<rolloverFrames<<" reports="<<rolloverReports<<" blocked="<<rolloverBlocked
         <<" mixed="<<rolloverMixed<<" skipped="<<rolloverSkipped<<" reads="<<rolloverReads
         <<" rows="<<rolloverRows<<" fixture only\n";
+    assert(deadlineCases==12&&deadlineSeeds==28&&deadlineReports==12&&deadlineBlocked==24&&
+        deadlineReads==84&&deadlineRows==184&&deadlineAbsent==12&&deadlineBoundaries==24&&deadlineRepeated==24);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_INCOMPLETE_FRAME_INPUT_DEADLINE_PASS cases="<<deadlineCases
+        <<" seeds="<<deadlineSeeds<<" reports="<<deadlineReports<<" blocked="<<deadlineBlocked
+        <<" reads="<<deadlineReads<<" rows="<<deadlineRows<<" absent="<<deadlineAbsent
+        <<" boundaries="<<deadlineBoundaries<<" repeated="<<deadlineRepeated<<" fixture only\n";
 }
 } // namespace bo_story

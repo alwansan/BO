@@ -1,3 +1,13 @@
+## Chat Work — انتهاء تقرير مستقل أثناء تأخر إثبات الإطار، 2026-12-10
+
+على `b3db05ea9d26f0bd107a9a4ccf824175d20d3b15`: Story48416424504/job148705638882 وUDP48416424512 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_FRAME_ROLLOVER_CONTINUITY_PASS cases=6 frames=18 reports=18 blocked=54 mixed=12 skipped=6 reads=30 rows=60. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: 12 حالة بالتناوب لكل ضيف ضمن 2–4 بشر ومرحلتين ملتزمتين. تقارير صالحة للجميع، ميزانية استقبال الضيف المختار 15ms والبقية 250ms. تأخير إثباته للإطار التالي؛ التقرير صالح عند +15 ومنتهٍ عند +16 مع استمرار حجب معاينة التحكم. اكتمال إثباته لا يحيي التقرير، المنفذ محجوز دون مدخل حاضر. A يلاحظ clearedMask للضيف وحده، B يتخطى القراءة. تقرير حياد متصل جديد يعيد الضيف وحده، تحقق تغير القناع والقيم الصفرية للغياب وثبات البقية والتذكرة والجيل، وقراءتان مكررتان هادئتان. لا تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_INCOMPLETE_FRAME_INPUT_DEADLINE_PASS cases=12 seeds=28 reports=12 blocked=24 reads=84 rows=184 absent=12 boundaries=24 repeated=24. لا تشغيل محلي؛ CI التلقائي مطلوب. لا حقن منافذ أو تشغيل محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار التحكم عبر انتقال إثباتات الإطار الأصلي، 2026-12-10
 
 على `c8943a676935a9ee63a922cd7a34d47964428c9f`: Story48414639503/job148699234185 وUDP48414639436 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_INDEPENDENT_CONTROL_CADENCE_PASS cases=12 seedRows=28 reports=36 reads=108 rows=252 skipped=24 divergent=10 repeated=24. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
