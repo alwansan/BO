@@ -1,0 +1,360 @@
+{
+  "run": 48291624689,
+  "job": 148260291573,
+  "sourceRevision": "1eaeb7e11f8a3cebf9ae2b24af79d5ca7c8dbcf3",
+  "workflowConclusion": "success",
+  "regressionRun": 48291624602,
+  "regressionJob": 148260290927,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48289997934,
+    "archiveOnly": true,
+    "negativeControlsRejected": 210,
+    "comparedBytes": 69632,
+    "capacity": 65536,
+    "hostPipeBackpressureVerified": true,
+    "androidPipeBackpressureExecuted": false
+  },
+  "selfTest": {
+    "expectedBlockedWrites": [
+      "6",
+      "1"
+    ],
+    "expectedEmptyReads": 2,
+    "expectedOperations": [
+      [
+        "write",
+        "18446744073709551609"
+      ],
+      [
+        "blocked_write",
+        "6"
+      ],
+      [
+        "write",
+        "5"
+      ],
+      [
+        "blocked_write",
+        "1"
+      ],
+      [
+        "read",
+        "18446744073709551614"
+      ],
+      [
+        "empty_read",
+        null
+      ],
+      [
+        "write",
+        "18446744073709551613"
+      ],
+      [
+        "write",
+        "1"
+      ],
+      [
+        "read",
+        "18446744073709551614"
+      ],
+      [
+        "write",
+        "19"
+      ],
+      [
+        "write",
+        "23"
+      ],
+      [
+        "read",
+        "42"
+      ],
+      [
+        "empty_read",
+        null
+      ]
+    ],
+    "expectedReadiness": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "expectedReads": [
+      "18446744073709551614",
+      "18446744073709551614",
+      "42"
+    ],
+    "expectedReferenceCounters": [
+      "0",
+      "18446744073709551609",
+      "18446744073709551609",
+      "18446744073709551614",
+      "18446744073709551614",
+      "0",
+      "0",
+      "18446744073709551613",
+      "18446744073709551614",
+      "0",
+      "19",
+      "42",
+      "0",
+      "0"
+    ],
+    "expectedTotalRead": "36893488147419103270",
+    "expectedTotalWritten": "36893488147419103270",
+    "expectedTraceSha256": "798bda01de412dff21addd7bf50037789c0c71247b71e0c17e993373749778f9",
+    "expectedWrites": [
+      "18446744073709551609",
+      "5",
+      "18446744073709551613",
+      "1",
+      "19",
+      "23"
+    ],
+    "fixtureAssertions": 14,
+    "hostEventfdSaturationExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidEventfdSaturationExecuted": false,
+    "blockingWaitTested": false,
+    "cleanupError": false,
+    "closedDescriptors": 1,
+    "concurrentWritersTested": false,
+    "emptyReadEagainVerified": true,
+    "emptyReads": 2,
+    "emulatorExecuted": false,
+    "epollRearmTested": false,
+    "evidenceKind": "host_linux_owned_eventfd_saturation",
+    "exactLimitVerified": true,
+    "expectedTraceSha256": "798bda01de412dff21addd7bf50037789c0c71247b71e0c17e993373749778f9",
+    "externalNetworkUsed": false,
+    "fullLimitReadResetsVerified": true,
+    "fullLimitWriteRejectionVerified": true,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostEventfdSaturationVerified": true,
+    "hostMachine": "x86_64",
+    "kernelOverflowTested": false,
+    "maximumCounter": "18446744073709551614",
+    "nativeArm64Verified": false,
+    "nearLimitRejectionVerified": true,
+    "nonRoot": true,
+    "normalAccumulationAfterRecoveryVerified": true,
+    "observedBlockedWrites": [
+      "6",
+      "1"
+    ],
+    "observedOperations": [
+      [
+        "write",
+        "18446744073709551609"
+      ],
+      [
+        "blocked_write",
+        "6"
+      ],
+      [
+        "write",
+        "5"
+      ],
+      [
+        "blocked_write",
+        "1"
+      ],
+      [
+        "read",
+        "18446744073709551614"
+      ],
+      [
+        "empty_read",
+        null
+      ],
+      [
+        "write",
+        "18446744073709551613"
+      ],
+      [
+        "write",
+        "1"
+      ],
+      [
+        "read",
+        "18446744073709551614"
+      ],
+      [
+        "write",
+        "19"
+      ],
+      [
+        "write",
+        "23"
+      ],
+      [
+        "read",
+        "42"
+      ],
+      [
+        "empty_read",
+        null
+      ]
+    ],
+    "observedReadiness": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "observedReads": [
+      "18446744073709551614",
+      "18446744073709551614",
+      "42"
+    ],
+    "observedTraceSha256": "798bda01de412dff21addd7bf50037789c0c71247b71e0c17e993373749778f9",
+    "observedWrites": [
+      "18446744073709551609",
+      "5",
+      "18446744073709551613",
+      "1",
+      "19",
+      "23"
+    ],
+    "outcome": "host_eventfd_saturation_oracle_pass",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "retiredPollRegistrations": 1,
+    "run": "48291624689",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "semaphoreModeTested": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "1eaeb7e11f8a3cebf9ae2b24af79d5ca7c8dbcf3",
+    "stage": "complete",
+    "timingPerformanceVerified": false,
+    "totalRead": "36893488147419103270",
+    "totalWritten": "36893488147419103270",
+    "writableRecoveryVerified": true
+  },
+  "artifact": {
+    "id": 16278885650,
+    "name": "black-host-eventfd-saturation-aggregate",
+    "sizeBytes": 1053,
+    "digest": "sha256:fac39cf2f9e8d4479de09dc7edcdf8858c76b68b0955e2f2ffd4c3820d2d0f65",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "589624664bac97dd87fe2018c82e32fe52ebc51d",
+    "workflow": "1461aae8ad46c68b29ebf67ca9edd0009ed6e03a"
+  }
+}
