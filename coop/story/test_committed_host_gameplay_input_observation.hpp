@@ -14,6 +14,8 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
     unsigned orderCases=0,orderFrames=0,orderReports=0,orderBlocked=0,orderRows=0,orderRepeated=0;
     unsigned sameFrameCycles=0,sameFrameSeeds=0,sameFrameReports=0,
         sameFrameCaptures=0,sameFrameRows=0,sameFrameRetained=0,sameFrameHistoricalRows=0;
+    unsigned cadenceCases=0,cadenceSeedRows=0,cadenceReports=0,cadenceReads=0,
+        cadenceRows=0,cadenceSkipped=0,cadenceDivergent=0,cadenceRepeated=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         HostMissionBarrier host;
@@ -335,6 +337,101 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
                 sameFrameRetained+=2;sameFrameHistoricalRows+=2*(count-1);
                 ++sameFrameCycles;
             }
+
+            // Two independent detached consumers may miss different reports.
+            // Their hints describe changes since THEIR last read, not shared
+            // events. Every current value still agrees with the same complete
+            // native-frame observation and pad preview at the common clock.
+            for(uint8_t focus=2;focus<=count;++focus){
+                const uint8_t other=focus==count?2:uint8_t(focus+1);
+                const uint8_t firstBit=uint8_t(1u<<(focus-1));
+                const uint8_t otherBit=uint8_t(1u<<(other-1));
+                const uint8_t remote=uint8_t(mask&~1u);
+                ++frame;
+                for(uint8_t id=2;id<=count;++id){
+                    proofs[id].frame=frame;assert(lanes.Advance(proofs[id]));
+                }
+                auto send=[&](bool all,uint8_t selected,unsigned phase){
+                    std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+                    const int32_t prefix[]={int32_t(70+stage),0,int32_t(ticket.stage),
+                        38,0,int32_t(ticket.nonce),mask,181,22,33,44,
+                        int32_t(ticket.scene_epoch),all?int32_t(count-1):1};
+                    size_t at=0;for(auto value:prefix)words[at++]=value;
+                    for(uint8_t id=2;id<=count;++id){
+                        if(!all&&id!=selected)continue;
+                        auto& e=expected[id];
+                        e.sequence=++seq;
+                        e.x=phase==1?0:(phase==3?-140*id:100*id);
+                        e.y=phase==1?0:(phase==3?120*id:-80*id);
+                        e.yaw=phase==3?-700*id:700*id;
+                        e.flags=phase==0?1:(phase==1?0:(phase==2?2:3));
+                        e.lookX=phase==1?0:(phase==3?-500*id:400*id);
+                        e.lookY=phase==1?0:(phase==3?600*id:-300*id);
+                        const int32_t row[]={id,int32_t(e.sequence),e.x,e.y,e.yaw,
+                            e.flags,e.lookX,e.lookY,250};
+                        for(auto value:row)words[at++]=value;
+                    }
+                    ++now;const auto t=clock();
+                    assert(inputs.IngestScoped(words.data(),at,t,t,[&]{return t;})==
+                        (all?unsigned(count-1):1u));
+                    if(all)cadenceSeedRows+=count-1;else ++cadenceReports;
+                };
+                HostCommittedControlConsumer fast,slow;
+                auto consume=[&](HostCommittedControlConsumer& consumer,bool replace,uint8_t changes){
+                    const auto observation=read(frame);
+                    const auto pads=preview();
+                    bo_bridge::HostControlTransitionFrame transition{};
+                    assert(observation&&pads&&consumer.Poll(host,ticket,inputs,generation,clock(),transition));
+                    assert(observation->ticket==ticket&&pads->ticket==ticket&&
+                        observation->originalFrame==frame&&pads->originalFrame==frame&&
+                        observation->lifecycleGeneration==generation&&pads->lifecycleGeneration==generation&&
+                        transition.available&&transition.lifecycleGeneration==generation&&
+                        transition.replaceAll==replace&&transition.changedMask==changes&&!transition.clearedMask);
+                    assert(observation->commands.epoch==ticket.scene_epoch&&
+                        transition.current.epoch==ticket.scene_epoch&&observation->commands.participants==mask&&
+                        transition.current.participants==mask&&observation->commands.freshMask==remote&&
+                        transition.current.freshMask==remote&&pads->reservedPeerMask==remote&&
+                        pads->freshPeerMask==remote);
+                    for(uint8_t id=2;id<=count;++id){
+                        const auto& e=expected[id];
+                        auto exact=[&](const auto& row){
+                            assert(row.peer==id&&row.sequence==e.sequence&&row.sceneEpoch==ticket.scene_epoch&&
+                                row.x==e.x&&row.y==e.y&&row.yaw==e.yaw&&row.flags==uint32_t(e.flags)&&
+                                row.lookX==e.lookX&&row.lookY==e.lookY);
+                        };
+                        exact(transition.current.remote[id-2]);exact(observation->commands.remote[id-2]);
+                        const auto& pad=pads->ports[id-2];
+                        assert(pad.connected&&pad.port==id-1&&pad.epoch==ticket.scene_epoch&&pad.sequence==e.sequence&&
+                            pad.lx==ExpandOriginalPadAxis(e.x)&&pad.ly==ExpandOriginalPadAxis(e.y)&&
+                            pad.rx==e.lookX&&pad.ry==e.lookY&&pad.yawCentiDegrees==e.yaw&&!pad.buttons&&
+                            pad.analog[0]==(e.flags&2?255:0)&&pad.analog[7]==(e.flags&1?255:0));
+                        for(unsigned i=1;i<7;++i)assert(!pad.analog[i]);
+                        ++cadenceRows;
+                    }
+                    for(uint8_t id=count+1;id<=4;++id)
+                        assert(!observation->commands.remote[id-2].peer&&!transition.current.remote[id-2].peer&&
+                            !pads->ports[id-2].connected&&!pads->ports[id-2].sequence);
+                    ++cadenceReads;
+                    return transition.changedMask;
+                };
+                send(true,focus,0);
+                consume(fast,true,remote);consume(slow,true,remote);
+                send(false,focus,1);
+                consume(fast,false,firstBit);++cadenceSkipped;
+                send(false,other,2);
+                const auto fastChanges=consume(fast,false,otherBit);
+                const auto slowChanges=consume(slow,false,uint8_t(firstBit|otherBit));
+                assert((fastChanges!=slowChanges)==(focus!=other));
+                if(focus!=other)++cadenceDivergent;
+                send(false,focus,3);
+                consume(slow,false,firstBit);++cadenceSkipped;
+                // Catch up without ingesting a fourth report. The last
+                // seed-only peer is still within its unchanged three-poll
+                // hold; neither consumer's reads consume ingress polls.
+                consume(fast,false,firstBit);
+                ++now;consume(fast,false,0);consume(slow,false,0);
+                cadenceRepeated+=2;++cadenceCases;
+            }
         }
     }
     std::cout<<"ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS current original frame for all independent lanes, per-peer commands, expiry and neutral, next stage; synthetic proofs only, no dispatch\n";
@@ -348,5 +445,11 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
         <<" seedRows="<<sameFrameSeeds<<" reports="<<sameFrameReports<<" captures="<<sameFrameCaptures
         <<" rows="<<sameFrameRows<<" retained="<<sameFrameRetained
         <<" historicalRows="<<sameFrameHistoricalRows<<" fixture only\n";
+    assert(cadenceCases==12&&cadenceSeedRows==28&&cadenceReports==36&&
+        cadenceReads==108&&cadenceRows==252&&cadenceSkipped==24&&cadenceDivergent==10&&cadenceRepeated==24);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_INDEPENDENT_CONTROL_CADENCE_PASS cases="<<cadenceCases
+        <<" seedRows="<<cadenceSeedRows<<" reports="<<cadenceReports<<" reads="<<cadenceReads
+        <<" rows="<<cadenceRows<<" skipped="<<cadenceSkipped<<" divergent="<<cadenceDivergent
+        <<" repeated="<<cadenceRepeated<<" fixture only\n";
 }
 } // namespace bo_story

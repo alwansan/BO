@@ -1,3 +1,13 @@
+## Chat Work — استقلال وتيرة قراءة التحكم المكتمل للمضيف، 2026-12-10
+
+على `cbf37c3074e929140b86736de0ea4e30ad917eea`: Story48413105502/job148693753019 وUDP48413105422 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_SAME_FRAME_CONTROL_REFRESH_PASS cycles=12 seedRows=28 reports=24 captures=48 rows=112 retained=24 historicalRows=56. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: مستهلكا تحكم مستقلان بعد اكتمال إثباتات الإطار نفسه، 12 دورة بالتناوب لكل ضيف ضمن 2–4 بشر ومرحلتين. أول تقرير صالح للجميع ثم حياد متصل للضيف الأول يرصده A وحده؛ تقرير قفز صالح للضيف الثاني (نفس الضيف في غرفة لاعبين) يرصده الاثنان مع تغير الأقنعة حسب تاريخ كل مستهلك؛ تقرير حركة معاكسة وقفز وإطلاق للضيف الأول يرصده B ثم A دون إدخال آخر. قراءتان مكررتان دون تغير. تحقق كامل القيم والمنافذ والهوية والجيل والـmasks واحتفاظ بقية المدخلات ضمن حد ثلاثة ingress polls الأصلي. لا تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_INDEPENDENT_CONTROL_CADENCE_PASS cases=12 seedRows=28 reports=36 reads=108 rows=252 skipped=24 divergent=10 repeated=24. لا تشغيل محلي؛ CI التلقائي مطلوب. لا حقن منافذ أو تشغيل محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تحديث التحكم بعد اكتمال نفس الإطار الأصلي، 2026-12-10
 
 على `2ab7a6a16ed4a16fa2b755fd38ad230ceba0d621`: Story48407264684/job148672833192 وUDP48407264391 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_STAGGERED_LANE_INPUT_SELECTION_PASS cases=6 frames=12 reports=36 blocked=48 rows=24 repeated=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
