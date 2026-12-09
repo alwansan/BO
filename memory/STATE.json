@@ -1,4 +1,24 @@
 {
+  "workChatRestartHostTurnEventSuffixJvmJni": {
+    "date": "2026-12-09",
+    "base": "e1fb74b92a8e57c37187be246dd6e71caf6e33f4",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48296515437,
+      "storyJob": 148277252682,
+      "udp": 48296515005,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_NPC_MEMBERSHIP_EVENT_SUFFIX_JVM_JNI_PASS transfers=30 readbacks=30 membershipChanges=6 npcWrites=18 excludedStable=174 quiet=6 bodyRows=42 objectiveRows=486 npcRows=186 stable=18",
+      "disposition": "Existing exact CI marker verified; no manual network reruns."
+    },
+    "change": "Fixture only: ordinary events114..118 drain4+1; complete host pose tick34+count yaw+90 only while final event remains pending, receipt866, changed remote mask1 on every guest. NPC35 slots2/17/30 and all 32 local records unchanged, no NPC callbacks; objective seq16 and part generation7 unchanged, exact event order and quiet poll. No production/guard/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_HOST_TURN_EVENT_SUFFIX_JVM_JNI_PASS transfers=30 readbacks=30 humanUpdates=6 remoteTurns=6 npcStable=576 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic Java/JNI only; no engine or two-phone shared gameplay.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartNpcMembershipEventSuffixJvmJni": {
     "date": "2026-12-09",
     "base": "7174529bfd77d5b6860544eec9f8b852e179c0d4",

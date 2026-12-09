@@ -1,3 +1,13 @@
+## Chat Work — دوران المضيف أثناء انتظار آخر حدث، 2026-12-09
+
+على `e1fb74b92a8e57c37187be246dd6e71caf6e33f4`: Story48296515437/job148277252682 وUDP48296515005 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_NPC_MEMBERSHIP_EVENT_SUFFIX_JVM_JNI_PASS transfers=30 readbacks=30 membershipChanges=6 npcWrites=18 excludedStable=174 quiet=6 bodyRows=42 objectiveRows=486 npcRows=186 stable=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.
+
+فجوة مستقلة: أحداث114..118 عادية صالحة، تصريف4 ثم إطار البشر tick34+count يغير اتجاه المضيف yaw+90 فقط قبل تصريف آخر حدث؛ receipt866 وقناع1 عند كل ضيف، هوية ومواضع وأعلام ثابتة. NPC35 والخانات2/17/30 وكل32 سجل محلي بلا كتابة، الأهداف seq16 والأجزاء ثابتة، قراءة الحدث بالترتيب ثم poll هادئ. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_HOST_TURN_EVENT_SUFFIX_JVM_JNI_PASS transfers=30 readbacks=30 humanUpdates=6 remoteTurns=6 npcStable=576 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تبدل عضوية NPC قبل الحدث المتبقي، 2026-12-09
 
 على `7174529bfd77d5b6860544eec9f8b852e179c0d4`: Story48294913670/job148271663042 وUDP48294913551 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_PENDING_DUAL_WORLD_EVENTS_JVM_JNI_PASS npcPending=6 objectivePending=6 transfers=30 readbacks=30 objectiveComplete=6 npcComplete=6 quiet=6 bodyRows=98 objectiveRows=1134 npcRows=1050 npcWrites=150 stable=42. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.
