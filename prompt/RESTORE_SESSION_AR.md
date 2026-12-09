@@ -1,3 +1,13 @@
+## Chat Work — اختلاف اكتمال NPC عند انتهاء صلاحيته مع استمرار البشر، 2026-12-09
+
+على `b0430e258d679886b4e1bcabf9cba4499da263aa`: Story48381863822/job148581736579 وUDP48381863848 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_RESUME_JVM_JNI_PASS captures=12 publications=6 hostClips=12 samples=18 first=6 repeated=6 second=6 bodyRows=42 walking=6 duplicateIdle=14 objectiveRows=324 npcRows=384. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: بعد tick61 الفعلي، NPC38 صالح مؤلف من Java (32 خانة، x5+25 وصحة11-75) عبر codec/assembly؛ الجزء الأول +1340، ذيل الضيف2 +1348 والبقية +1354. عند +1350 الجميع مرئي؛ +1351 تنتهي صلاحية NPC37 للبقية مع بقاء البشر حديثين، رفض التطبيق وإخفاء الصفوف؛ +1356 عودة العرض بنفس الهوية وبداية نية الوقوف للمتأخرين فقط. تحقق أول receipt وحد+1690/1691 و32 كتابة لكل اكتمال، عدم زيادة الأحداث125 والأجزاء والأهداف seq19. لا Observe للزوج المنتهي ولا اختبار تأهيل طويل، لا تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_NPC_ROLLOVER_JVM_JNI_PASS polls=30 visible=27 hidden=3 completed=6 writes=192 bodyRows=62 objectiveRows=729 npcRows=864 retired=8 added=8. لا تشغيل محلي؛ CI التلقائي مطلوب. لا محرك أو renderer أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال استئناف نية المشي للضيف عن استمرار المضيف، 2026-12-09
 
 على `975fcfd14a47e19a35208e2600a5ac578cd60fe5`: Story48379881629/job148574664059 وUDP48379881631 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_GAP_JVM_JNI_PASS captures=6 publications=3 samples=24 boundary=6 hidden=6 quiet=6 recovered=6 bodyRows=28 retired=14 added=14 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
