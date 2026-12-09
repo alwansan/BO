@@ -1,4 +1,24 @@
 {
+  "workChatRestartPollLimitJvmJni": {
+    "date": "2026-12-09",
+    "base": "ec2371c9c7de257046f8db0227de3c95343dd136",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48338592417,
+      "storyJob": 148426411699,
+      "udp": 48338592310,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_MOTION_AGE_SPLIT_JVM_JNI_PASS captures=12 expiredPads=3 eligiblePads=9 eligibleEyes=6 expiredEyes=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: committed tap/reader, Java codec, scoped inbox, control consumer and scheduler frames50..55/ticks45..50 offsets2823/2833/2843/2853/2863/2873. Peer2 sends seq35, retains for three successive valid scoped replies (including empty replies for two participants); fourth reply at +40ms expires it by poll count while its 75ms local hold and 249ms receipt budget still allow age. Native checks Fresh immediately before fourth ingest, then exact clearedMask/absent port with other fresh lanes; next seq36 resumes. Independent source pose, projections and objective seq17 checks. No guard/production/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_POLL_LIMIT_JVM_JNI_PASS captures=24 retained=9 cleared=3 resumed=3 idleReplies=4 publications=18 wireRows=120 hostRows=54 objectiveViews=36 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic scheduler and explicit clocks only; no actual original update, input frequency, camera, physics, delivery or two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartMotionAgeSplitJvmJni": {
     "date": "2026-12-09",
     "base": "ff9f074b2f171cd5bece023c9196362c2d066234",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: same committed tap/reader, Java codec, RoomTls.GuestMotionSelector/QueuedGuestMotion, scoped inbox and scheduler frames48..49/ticks43..44 offsets2442/2783. Phase1 peer2 pad expires at 251ms source age (capture read 250ms earlier, age1), all eyes eligible at 300ms and other pads fresh; detached output gate omits only expired pad, old native commands age independently, other lanes continue. Phase2 fresh pads including peer2 next valid sequence, eyes expire at 301ms without interfering with input. Explicit source stamp/queue/port/position/projection and objective seq17 checks. No production Client/Server/socket or final writer scope check; no change to guards, production, workflow or lab.",
-    "test": "ORIGINAL_COMMITTED_RESTART_MOTION_AGE_SPLIT_JVM_JNI_PASS captures=12 expiredPads=3 eligiblePads=9 eligibleEyes=6 expiredEyes=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_MOTION_AGE_SPLIT_JVM_JNI_PASS captures=12 expiredPads=3 eligiblePads=9 eligibleEyes=6 expiredEyes=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12 verified in Story48338592417/job148426411699; UDP48338592310 success; no manual rerun.",
     "blocker": "Offline age predicate and synthetic scheduler only; not actual socket writer, delivery, camera, physics or original engine/two-phone proof.",
     "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

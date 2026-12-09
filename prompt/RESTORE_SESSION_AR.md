@@ -1,3 +1,13 @@
+## Chat Work — استقلال حد دورات صندوق التحكم عن العمر الزمني، 2026-12-09
+
+على `ec2371c9c7de257046f8db0227de3c95343dd136`: Story48338592417/job148426411699 وUDP48338592310 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_MOTION_AGE_SPLIT_JVM_JNI_PASS captures=12 expiredPads=3 eligiblePads=9 eligibleEyes=6 expiredEyes=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس tap/reader وJava codec وinbox ومجدول المضيف frames50..55 والنشر ticks45..50، offsets2823/2833/2843/2853/2863/2873. الضيف2 seq35 ثم ثلاث إجابات scoped صالحة تحتفظ به؛ الرد الرابع بعد40ms من القبول (قبل75ms و249ms) ينهيه بحد عدد الدورات وحده، فحص Fresh مباشرة قبل الإدخال الرابع ثم غياب المنفذ وclearedMask؛ لدى مشاركين فقط تكون الإجابات الأربع فارغة مؤهلة. بقية الضيوف يجددون تقاريرهم كل دورة؛ seq36 يستأنف الضيف2. المقارنة المستقلة للحقول والمنافذ وتراكم المواضع والقراءات والأهداف seq17. لا تغيير إنتاج/حراس/workflow/مختبر أو TLS حي أو محرك؛ لا قياس تواتر حقيقي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_POLL_LIMIT_JVM_JNI_PASS captures=24 retained=9 cleared=3 resumed=3 idleReplies=4 publications=18 wireRows=120 hostRows=54 objectiveViews=36. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اختلاف صلاحية تقرير الحركة والكاميرا واستئناف التحكم، 2026-12-09
 
 على `ff9f074b2f171cd5bece023c9196362c2d066234`: Story48336490938/job148418867042 وUDP48336490720 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_QUEUED_PAD_JVM_JNI_PASS captures=24 superseded=12 selected=12 eyeSelections=18 inputFirst=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
