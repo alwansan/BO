@@ -1,4 +1,24 @@
 {
+  "workChatRestartTripleSourceOverlapJvmJni": {
+    "date": "2026-12-09",
+    "base": "2be9a520f5862fbc35974ee58fb7383585323993",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48287961640,
+      "storyJob": 148247571653,
+      "udp": 48287961472,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OVERLAPPING_ASSEMBLIES_JVM_JNI_PASS npcPending=6 objectivePending=6 objectiveComplete=6 npcComplete=6 quiet=6 bodyRows=70 objectiveRows=810 npcRows=354 writes=150 stable=30",
+      "disposition": "Exact existing CI marker verified; earlier TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only actual Java NPC assembly tick33 and objective assembly seq15 pending concurrently; complete human tick33+count moves guest2 y-30 while both tails pending. Self2 has no remote change; other three perspectives show only bit2. NPC completes first, same25 members and slot17 health800 to500, first receipt798 remaining338 expiry1148/1149, 150 verified writes. Objectives complete after NPC, only descriptor4 counter+6. Stable human source time806 after movement, identities, objects78, parts, quiet poll. No production, guards, workflow, lab, live network or engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_TRIPLE_SOURCE_OVERLAP_JVM_JNI_PASS npcPending=6 objectivePending=6 human=6 selfSuppressed=3 remoteMoved=3 npcComplete=6 objectiveComplete=6 quiet=6 bodyRows=84 objectiveRows=972 npcRows=900 writes=150 stable=36 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached Java/JNI values only; no live socket, engine or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known network failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartOverlappingAssembliesJvmJni": {
     "date": "2026-12-09",
     "base": "831411989b94784368bff35044a0c64e1fb21e07",
