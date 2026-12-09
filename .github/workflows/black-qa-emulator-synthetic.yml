@@ -290,3 +290,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_ofd_range_locks_failure_archive.mjs
       - name: Verify host UNIX datagram mmsg batches archive only
         run: node qa/black-android-emulator/verify_host_mmsg_batches_archive.mjs
+      - name: Verify host hard-link aliases archive only
+        run: node qa/black-android-emulator/verify_host_hardlink_aliases_archive.mjs
