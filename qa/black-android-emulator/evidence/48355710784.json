@@ -1,0 +1,479 @@
+{
+  "run": 48355710784,
+  "job": 148488220893,
+  "sourceRevision": "ab251ebbc37d6edc26622e51f176ceb9a53bf7cf",
+  "workflowConclusion": "success",
+  "regressionRun": 48355710842,
+  "regressionJob": 148488220701,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48353754016,
+    "archiveOnly": true,
+    "negativeControlsRejected": 220,
+    "comparedBytes": 55252,
+    "allocationCalls": 3,
+    "hostPosixFallocateVerified": true,
+    "androidPosixFallocateExecuted": false
+  },
+  "selfTest": {
+    "expectedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "send",
+        0
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "shutdown",
+        0
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "read",
+        0
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "read",
+        1
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "read",
+        2
+      ],
+      [
+        "send",
+        1
+      ],
+      [
+        "snap",
+        5
+      ],
+      [
+        "read",
+        3
+      ],
+      [
+        "snap",
+        6
+      ]
+    ],
+    "expectedClosedSockets": 2,
+    "expectedComparedBytes": 256,
+    "expectedEofReads": 1,
+    "expectedInterests": [
+      [
+        0,
+        8193
+      ],
+      [
+        1,
+        8193
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        5
+      ]
+    ],
+    "expectedPayloadBytes": 60,
+    "expectedPollfdViews": 42,
+    "expectedPpollCalls": 7,
+    "expectedReadBufferSha256": [
+      "3650f855866eb9f42b85a4200dfa93753643b79a9e087035cd54832bae1af1e5",
+      "842a3f6da2e447a5454c38e82fdb79aa6b65cd0081ce7d4ef4ec9efcf567165b",
+      "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+      "12b3fdf79f05786b0429cbcc1ad4d6e2aa952a88cb29a136daea3ee83be2b18d"
+    ],
+    "expectedReadCalls": 4,
+    "expectedReadSpecs": [
+      [
+        1,
+        11,
+        11
+      ],
+      [
+        1,
+        26,
+        26
+      ],
+      [
+        1,
+        7,
+        0
+      ],
+      [
+        0,
+        23,
+        23
+      ]
+    ],
+    "expectedReadyMasks": [
+      [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        1,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ]
+    ],
+    "expectedReturnCounts": [
+      1,
+      3,
+      3,
+      3,
+      3,
+      4,
+      3
+    ],
+    "expectedSendCalls": 2,
+    "expectedSendSpecs": [
+      [
+        0,
+        17,
+        37
+      ],
+      [
+        1,
+        59,
+        23
+      ]
+    ],
+    "expectedShutdownCalls": 1,
+    "fixtureAssertions": 14,
+    "hostPpollHalfcloseExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidPpollHalfcloseExecuted": false,
+    "blockingWaitTested": false,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedSockets": 2,
+    "comparedBytes": 256,
+    "concurrentMutationTested": false,
+    "emulatorExecuted": false,
+    "eofReads": 1,
+    "evidenceKind": "host_linux_owned_ppoll_halfclose",
+    "exactHalfcloseMasksVerified": true,
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostPpollHalfcloseVerified": true,
+    "ignoredSlotAndZeroInterestVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "send",
+        0
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "shutdown",
+        0
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "read",
+        0
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "read",
+        1
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "read",
+        2
+      ],
+      [
+        "send",
+        1
+      ],
+      [
+        "snap",
+        5
+      ],
+      [
+        "read",
+        3
+      ],
+      [
+        "snap",
+        6
+      ]
+    ],
+    "observedInterests": [
+      [
+        0,
+        8193
+      ],
+      [
+        1,
+        8193
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        4
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        5
+      ]
+    ],
+    "observedReadBufferSha256": [
+      "3650f855866eb9f42b85a4200dfa93753643b79a9e087035cd54832bae1af1e5",
+      "842a3f6da2e447a5454c38e82fdb79aa6b65cd0081ce7d4ef4ec9efcf567165b",
+      "bb626e5577021df95ea17eb6339e75904855b80087e40660931c4a89b302f74a",
+      "12b3fdf79f05786b0429cbcc1ad4d6e2aa952a88cb29a136daea3ee83be2b18d"
+    ],
+    "observedReadSpecs": [
+      [
+        1,
+        11,
+        11
+      ],
+      [
+        1,
+        26,
+        26
+      ],
+      [
+        1,
+        7,
+        0
+      ],
+      [
+        0,
+        23,
+        23
+      ]
+    ],
+    "observedReadyMasks": [
+      [
+        0,
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        1,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ],
+      [
+        0,
+        8193,
+        1,
+        4,
+        0,
+        0
+      ]
+    ],
+    "observedReturnCounts": [
+      1,
+      3,
+      3,
+      3,
+      3,
+      4,
+      3
+    ],
+    "observedSendSpecs": [
+      [
+        0,
+        17,
+        37
+      ],
+      [
+        1,
+        59,
+        23
+      ]
+    ],
+    "outcome": "host_ppoll_halfclose_oracle_pass",
+    "packageInstallAttempted": false,
+    "payloadBytes": 60,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "pollfdViews": 42,
+    "ppollCalls": 7,
+    "privateAssetsUsed": false,
+    "queuedDataAndEofVerified": true,
+    "rawAddressesRetained": false,
+    "rawDescriptorsRetained": false,
+    "rawPayloadRetained": false,
+    "readCalls": 4,
+    "readInterestFilteringVerified": true,
+    "repeatedEntryCountVerified": true,
+    "reverseAfterForwardEofVerified": true,
+    "run": "48355710784",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sendCalls": 2,
+    "sharedGameplayVerified": false,
+    "shutdownCalls": 1,
+    "signalInterruptionTested": false,
+    "signalMaskChanged": false,
+    "sourceRevision": "ab251ebbc37d6edc26622e51f176ceb9a53bf7cf",
+    "stage": "complete",
+    "timeoutDurationMeasured": false,
+    "timingPerformanceVerified": false,
+    "unchangedFlagsVerified": true,
+    "unchangedPollfdInputsVerified": true,
+    "untouchedReadBufferTailsVerified": true
+  },
+  "artifact": {
+    "id": 16309577039,
+    "name": "black-host-ppoll-halfclose-aggregate",
+    "sizeBytes": 1259,
+    "digest": "sha256:d304695f5e01eb95bebfce58260a3eaf876e8213b268a648e01232ea212e8575",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "0c26d1913501e48801816f9789603e268794b309",
+    "workflow": "eb593cf7e081be3850121b66892d1b2f8d7093ac"
+  }
+}

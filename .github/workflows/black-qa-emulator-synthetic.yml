@@ -354,3 +354,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_pipe_capacity_shrink_archive.mjs
       - name: Verify host posix_fallocate archive only
         run: node qa/black-android-emulator/verify_host_posix_fallocate_archive.mjs
+      - name: Verify host ppoll half-close archive only
+        run: node qa/black-android-emulator/verify_host_ppoll_halfclose_archive.mjs
