@@ -1,4 +1,24 @@
 {
+  "workChatRestartMotionAgeSplitJvmJni": {
+    "date": "2026-12-09",
+    "base": "ff9f074b2f171cd5bece023c9196362c2d066234",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48336490938,
+      "storyJob": 148418867042,
+      "udp": 48336490720,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_QUEUED_PAD_JVM_JNI_PASS captures=24 superseded=12 selected=12 eyeSelections=18 inputFirst=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: same committed tap/reader, Java codec, RoomTls.GuestMotionSelector/QueuedGuestMotion, scoped inbox and scheduler frames48..49/ticks43..44 offsets2442/2783. Phase1 peer2 pad expires at 251ms source age (capture read 250ms earlier, age1), all eyes eligible at 300ms and other pads fresh; detached output gate omits only expired pad, old native commands age independently, other lanes continue. Phase2 fresh pads including peer2 next valid sequence, eyes expire at 301ms without interfering with input. Explicit source stamp/queue/port/position/projection and objective seq17 checks. No production Client/Server/socket or final writer scope check; no change to guards, production, workflow or lab.",
+    "test": "ORIGINAL_COMMITTED_RESTART_MOTION_AGE_SPLIT_JVM_JNI_PASS captures=12 expiredPads=3 eligiblePads=9 eligibleEyes=6 expiredEyes=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "blocker": "Offline age predicate and synthetic scheduler only; not actual socket writer, delivery, camera, physics or original engine/two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartQueuedPadJvmJni": {
     "date": "2026-12-09",
     "base": "e0af8ba5268d78ffbf36540bb561af9f54781edd",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: same committed tap/reader, Java codec, scoped inbox, host control consumer and scheduler frames46..47/ticks41..42 offsets2060/2100. Two separately captured/read/encoded valid pad reports per guest before selection; one-slot fixture queue replaces older report, actual RoomTls.GuestMotionSelector and QueuedGuestMotion with independent valid pending camera frames check alternation, source age and sequence gaps. Phase1 eye, selected input, second eye; phase2 input first then eye. Only newest selected pad enters native envelope with sequence +2, independently verify port, synthetic pose, source metadata and objective seq17. No actual Client, Server, socket, output/lifecycle lock or production queue publication method exercised; no production/guard/workflow/lab/live engine changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_QUEUED_PAD_JVM_JNI_PASS captures=24 superseded=12 selected=12 eyeSelections=18 inputFirst=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_QUEUED_PAD_JVM_JNI_PASS captures=24 superseded=12 selected=12 eyeSelections=18 inputFirst=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12 verified in Story48336490938/job148418867042; UDP48336490720 success; no manual rerun.",
     "blocker": "Offline selector and synthetic input/pose only; no actual TLS delivery, camera or original engine/two-phone proof.",
     "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

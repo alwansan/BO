@@ -1,3 +1,13 @@
+## Chat Work — اختلاف صلاحية تقرير الحركة والكاميرا واستئناف التحكم، 2026-12-09
+
+على `ff9f074b2f171cd5bece023c9196362c2d066234`: Story48336490938/job148418867042 وUDP48336490720 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_QUEUED_PAD_JVM_JNI_PASS captures=24 superseded=12 selected=12 eyeSelections=18 inputFirst=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس tap/reader وJava codec وRoomTls.GuestMotionSelector/QueuedGuestMotion وinbox ومجدول المضيف frames48..49 والنشر ticks43..44، offsets2442/2783. أولاً pad الضيف2 بعمر251ms بعد التقاط وقراءة صالحة، eye بعمر300ms للجميع وpad البقية حديث؛ بوابة اختبار منفصلة تستعمل freshAt وتحذف المنتهي قبل JNI، لا تمديد للعينة القديمة، تستمر المنافذ الأخرى. ثانياً pad حديث لكل ضيف مع استئناف الضيف2 بالتسلسل التالي الصالح، eyes بعمر301ms منتهية دون تعطيل pad. المقارنة المستقلة للمنافذ والمواضع الاصطناعية وحقول المصدر والأهداف seq17. لا Client/Server/socket أو قفل writer أو حارس نطاقه النهائي أو تعديل إنتاج/حراس/workflow/مختبر أو TLS حي. لا قياس زمن فعلي أو ادعاء تأثير eye في المحرك.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_MOTION_AGE_SPLIT_JVM_JNI_PASS captures=12 expiredPads=3 eligiblePads=9 eligibleEyes=6 expiredEyes=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اختيار أحدث تقرير مرمّز مع قناة الكاميرا المستقلة، 2026-12-09
 
 على `e0af8ba5268d78ffbf36540bb561af9f54781edd`: Story48334424065/job148411382093 وUDP48334423929 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SAME_MILLISECOND_PAD_JVM_JNI_PASS captures=24 selected=12 actionReleases=9 portRows=12 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
