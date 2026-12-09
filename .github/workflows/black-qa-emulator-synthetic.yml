@@ -374,3 +374,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_descriptor_flag_archive.mjs
       - name: Verify host file sync archive only
         run: node qa/black-android-emulator/verify_host_file_sync_archive.mjs
+      - name: Verify host file advice archive only
+        run: node qa/black-android-emulator/verify_host_file_advice_archive.mjs
