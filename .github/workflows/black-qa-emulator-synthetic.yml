@@ -362,3 +362,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_fchdir_cwd_archive.mjs
       - name: Verify host madvise wipe/keep-on-fork archive only
         run: node qa/black-android-emulator/verify_host_madvise_wipeonfork_archive.mjs
+      - name: Verify host append status toggle archive only
+        run: node qa/black-android-emulator/verify_host_append_status_toggle_archive.mjs
