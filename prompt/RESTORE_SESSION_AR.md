@@ -1,3 +1,13 @@
+## Chat Work — انتهاء صلاحية العرض ثم استعادته من المجدول، 2026-12-09
+
+على `5582708bce947b9d7d59b4505284f1d53ebe3af0`: Story48378027103/job148568011509 وUDP48378027061 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_CLIP_SWITCH_JVM_JNI_PASS captures=12 publications=6 samples=12 bodyRows=28 walking=10 started=3 stopped=3 objectiveRows=324 npcRows=384. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: آخر tick58 receipt+1172؛ قراءة عرض عند +1252 (80ms)، ثم +1253/+1254 تخفي الأجسام مرة واحدة ولا تكرر الإزالة؛ NPC37 صالح والتذكرة ملتزمة وquorum التاريخي دون100ms ولكن تطبيق الزوج الحالي غير مؤهل. قراءة عرض فقط دون Observe للزوج المنتهي (لا اختبار إعادة تأهيل فجوة طويلة). تقارير pad جديدة صالحة لكل ضيف عبر tap/codec/inbox والمجدول frame64/tick59، receipt+1260، تعيد الصفوف كاملة بنفس الهوية وبداية نية الوقوف، دون تجديد المصدر السابق. oracle Java مستقل والإحداثيات وseq19 وNPC37 والأحداث125 والأجزاء ثابتة. لا تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_GAP_JVM_JNI_PASS captures=6 publications=3 samples=24 boundary=6 hidden=6 quiet=6 recovered=6 bodyRows=28 retired=14 added=14 objectiveRows=162 npcRows=192. لا تشغيل محلي؛ CI التلقائي مطلوب. لا renderer أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تبديل المشي والوقوف بصورة مستقلة من نشرات المجدول، 2026-12-09
 
 على `733f1677f544b26fd28d3b1153ca2f7b991ff570`: Story48371942788/job148546232315 وUDP48371942780 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_CLIPS_JVM_JNI_PASS captures=6 publications=3 samples=24 bodyRows=56 walking=10 quiet=6 yOnlyIdle=6 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
