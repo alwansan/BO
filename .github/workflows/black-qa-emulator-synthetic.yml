@@ -394,3 +394,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_spawn_groups_archive.mjs
       - name: Verify host directory recreation archive only
         run: node qa/black-android-emulator/verify_host_directory_recreation_archive.mjs
+      - name: Verify host madvise fork inclusion archive only
+        run: node qa/black-android-emulator/verify_host_madvise_dontfork_archive.mjs
