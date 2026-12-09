@@ -1,3 +1,13 @@
+## Chat Work — استمرار المعركة عند تأخر قبول الوضعية، 2026-12-09
+
+على `dbab99812acd20429e38c4b54eb578b693e80650`: Story48401410760/job148651826599 وUDP48401411008 ناجحان. ثبت ORIGINAL_COMMITTED_GUEST_SAMPLER_INDEPENDENT_HISTORY_PASS cases=12 polls=144 interpolated=120 endpoints=24 rows=336 npcOnly=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار مستهلكي العرض والحركة والاستيفاء السابقين بعد المشي، ستة مناظير ضيوف ومرحلتان ملتزمتان. نشرتا بشر صالحتان تسبقان قبول الوضعية، مع NPC وأهداف جديدة. ثلاث قراءات تخفي الأجسام وحدها وتزيل تاريخها مرة واحدة مع بقاء المعركة والأهداف الحالية. قبول أحدث وضعية بعد5ms مع الاحتفاظ بوقت الاستلام؛ تاريخ البوابة الخام يحتفظ بالسابقة لكن الاستيفاء المحلي يعرض endpoint الحالي فقط ونية الوقوف. عينتان تاليتان بفاصل استلام10ms تستعيدان الاستيفاء والمشي. تحقق القيم والهوية والوقت. لا تغيير إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_GUEST_POSE_ACCEPTANCE_LAG_CONTINUITY_PASS cases=12 hidden=36 restored=12 resumed=24 bodyRows=168 sampleRows=168. لا تشغيل محلي؛ CI التلقائي مطلوب. لا محرك أو renderer أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال تاريخ استيفاء وضعيات الضيوف، 2026-12-09
 
 على `dafe20b4fc660146a458a6a97dab2a6747722298`: Story48399514764/job148645021619 وUDP48399514776 ناجحان. ثبت ORIGINAL_COMMITTED_OBJECTIVE_SELECTION_MOTION_CONTINUITY_PASS cases=12 polls=96 hidden=24 restored=12 rows=392 splitWalk=72 unifiedWalk=24 divergent=24 repeated=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

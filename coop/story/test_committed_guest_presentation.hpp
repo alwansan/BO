@@ -18,6 +18,7 @@ inline void OrdinaryCommittedGuestPresentation(){
     unsigned motionCases=0,motionPolls=0,motionHidden=0,motionRestored=0,motionRows=0;
     unsigned splitWalk=0,unifiedWalk=0,motionDivergent=0,motionRepeated=0;
     unsigned samplerCases=0,samplerPolls=0,samplerInterpolated=0,samplerEndpoints=0,samplerRows=0,samplerNpcOnly=0;
+    unsigned lagCases=0,lagHidden=0,lagRestored=0,lagResumed=0,lagBodyRows=0,lagSampleRows=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         for(uint8_t self=2;self<=count;++self){
@@ -338,6 +339,130 @@ inline void OrdinaryCommittedGuestPresentation(){
                         }
                     }
                 }
+
+                // The complete current human inbox may advance before its
+                // independently accepted pose. The battle/progress lanes
+                // stay current, while both cosmetic histories must retire.
+                assert(splitBody.desiredClip[moving]==2&&unifiedBody.desiredClip[moving]==2);
+                const auto lastAccepted=canonical;
+                const auto lastAssignment=splitBody.display.current;
+                ++lagCases;
+                auto advanceLagHuman=[&](uint64_t elapsed=10){
+                    now+=elapsed;canonical.humans[moving].xCm+=40;
+                    for(uint8_t id=1;id<=count;++id){
+                        if(id==self)continue;
+                        canonical.humans[id].yawCentiDeg+=100;
+                        canonical.humans[id].flags=(canonical.humans[id].flags+1)%4;
+                    }
+                    publishHuman(80);
+                };
+                auto checkLagScene=[&](bool bodyPresent){
+                    splitPoll(true);unifiedPoll(true);visible(bodyPresent,true);
+                    assert(split.battle&&split.progress&&bool(split.bodies)==bodyPresent&&
+                        split.battle->humanTick==canonical.tick&&split.battle->npcTick==npcTick&&
+                        split.battle->allyCount==count-1&&split.battle->npcCount==1&&
+                        split.progress->humanTick==canonical.tick&&split.progress->npcTick==npcTick&&
+                        split.progress->objectives.values.size()==1&&
+                        split.progress->objectives.values[0].descriptorId==objectiveId&&
+                        split.progress->objectives.values[0].counter==counter);
+                    uint8_t index=0;
+                    for(uint8_t id=1;id<=count;++id){
+                        if(id==self)continue;
+                        const auto& row=split.battle->allies[index++];
+                        const auto& expected=canonical.humans[id];
+                        assert(row.id==id&&row.x==expected.xCm&&row.y==expected.yCm&&
+                            row.z==expected.zCm&&row.yaw==expected.yawCentiDeg&&row.flags==expected.flags);
+                    }
+                    const auto& npc=split.battle->npcs[0];
+                    assert(npc.slot==9&&npc.x==10&&npc.y==20&&npc.z==30&&npc.healthCenti==800&&npc.flags==0);
+                };
+                auto checkLagHidden=[&](bool first){
+                    checkLagScene(false);
+                    readSample(samplerA,lastAccepted.receiptMs,sampledA);
+                    readSample(samplerB,lastAccepted.receiptMs,sampledB);
+                    ++lagHidden;
+                    assert(!sampledA.count&&!sampledB.count&&!sampledA.fromTick&&!sampledB.fromTick&&
+                        !sampledA.toTick&&!sampledB.toTick&&!sampledA.sampleMs&&!sampledB.sampleMs);
+                    for(const auto* view:{&splitBody,&unifiedBody}){
+                        assert(!view->display.current.visibleMask&&
+                            view->display.retiredMask==(first?other:0u)&&
+                            !view->display.addedMask&&!view->display.movedMask);
+                        for(uint8_t id=1;id<=count;++id)assert(!view->desiredClip[id]);
+                    }
+                };
+                advanceLagHuman();publishNpc(true);++counter;
+                assert(barrier.Observe(key,nativeScene,world,npcs,now));
+                checkLagHidden(true);
+                ++now;checkLagHidden(false); // same eligible world, no accepted pose
+                advanceLagHuman();++counter;
+                assert(barrier.Observe(key,nativeScene,world,npcs,now));
+                checkLagHidden(false);
+                // Accept only the latest current source, at a later local
+                // clock. Keep its original receive time, not the accept time.
+                now+=5;
+                assert(gate.AcceptContinuing(pool,generations,canonical,now,accepted));
+                PuppetPoseWindow rawWindow{};
+                assert(gate.ReadPinnedPoseWindow(ticket.scene_epoch,ticket.nonce,self,mask,
+                    true,true,pool,generations,now,rawWindow)&&rawWindow.hasPrevious&&
+                    rawWindow.previous.sourceTick==lastAccepted.tick&&
+                    rawWindow.current.sourceTick==canonical.tick&&
+                    rawWindow.current.receiptMs==canonical.receiptMs);
+                checkLagScene(true);++lagRestored;
+                readSample(samplerA,lastAccepted.receiptMs,sampledA);
+                readSample(samplerB,lastAccepted.receiptMs,sampledB);
+                auto checkLagVisible=[&](bool replacement,bool walking,
+                    const CanonicalHumanFrame& before,uint64_t target){
+                    for(const auto* view:{&splitBody,&unifiedBody}){
+                        const auto& d=view->display;
+                        assert(d.current.visibleMask==other&&d.current.sourceTick==canonical.tick&&
+                            d.current.receiptMs==canonical.receiptMs&&d.replaceAll==replacement&&
+                            !d.retiredMask&&d.addedMask==(replacement?other:0u)&&
+                            d.movedMask==(replacement?0u:other));
+                        for(uint8_t id=1;id<=count;++id){
+                            if(id==self){assert(!view->desiredClip[id]);continue;}
+                            const auto& row=d.current.bodies[id];
+                            const auto& value=canonical.humans[id];
+                            assert(SameBodyDisplayAssignment(row,lastAssignment.bodies[id])&&
+                                row.xCm==value.xCm&&row.yCm==value.yCm&&row.zCm==value.zCm&&
+                                row.yawCentiDeg==value.yawCentiDeg&&row.flags==value.flags&&
+                                view->desiredClip[id]==(id==moving&&walking?2u:1u));
+                            ++lagBodyRows;
+                        }
+                    }
+                    for(const auto* v:{&sampledA,&sampledB}){
+                        assert(v->count==count-1&&v->sceneEpoch==key.sceneEpoch&&v->story==ticket.nonce&&
+                            v->toTick==canonical.tick&&v->toReceiptMs==canonical.receiptMs&&
+                            v->fromTick==(replacement?canonical.tick:before.tick)&&
+                            v->fromReceiptMs==(replacement?canonical.receiptMs:before.receiptMs)&&
+                            v->sampleMs==(replacement?canonical.receiptMs:target));
+                        uint8_t index=0;
+                        for(uint8_t id=1;id<=count;++id){
+                            if(id==self)continue;
+                            const auto& row=v->humans[index++];
+                            const auto& a=before.humans[id];
+                            const auto& b=canonical.humans[id];
+                            assert(SameBodyDisplayAssignment(row,lastAssignment.bodies[id])&&
+                                row.xCm==(replacement?b.xCm:(a.xCm+b.xCm)/2)&&
+                                row.yCm==b.yCm&&row.zCm==b.zCm&&
+                                row.yawCentiDeg==(replacement?b.yawCentiDeg:(a.yawCentiDeg+b.yawCentiDeg)/2)&&
+                                row.flags==(replacement?b.flags:a.flags));
+                            ++lagSampleRows;
+                        }
+                    }
+                };
+                checkLagVisible(true,false,lastAccepted,lastAccepted.receiptMs);
+                for(unsigned phase=1;phase<=2;++phase){
+                    const auto before=canonical;
+                    // Exactly ten milliseconds between the accepted
+                    // receipts, including the prior delayed acceptance.
+                    advanceLagHuman(before.receiptMs+10-now);
+                    assert(barrier.Observe(key,nativeScene,world,npcs,now));
+                    assert(gate.AcceptContinuing(pool,generations,canonical,now,accepted));
+                    checkLagScene(true);
+                    const auto target=before.receiptMs+5;
+                    readSample(samplerA,target,sampledA);readSample(samplerB,target,sampledB);
+                    checkLagVisible(false,phase==2,before,target);++lagResumed;
+                }
                 now+=10;
             }
         }
@@ -354,5 +479,10 @@ inline void OrdinaryCommittedGuestPresentation(){
     std::cout<<"ORIGINAL_COMMITTED_GUEST_SAMPLER_INDEPENDENT_HISTORY_PASS cases="<<samplerCases
         <<" polls="<<samplerPolls<<" interpolated="<<samplerInterpolated<<" endpoints="<<samplerEndpoints
         <<" rows="<<samplerRows<<" npcOnly="<<samplerNpcOnly<<" fixture only\n";
+    assert(lagCases==12&&lagHidden==36&&lagRestored==12&&lagResumed==24&&
+        lagBodyRows==168&&lagSampleRows==168);
+    std::cout<<"ORIGINAL_COMMITTED_GUEST_POSE_ACCEPTANCE_LAG_CONTINUITY_PASS cases="<<lagCases
+        <<" hidden="<<lagHidden<<" restored="<<lagRestored<<" resumed="<<lagResumed
+        <<" bodyRows="<<lagBodyRows<<" sampleRows="<<lagSampleRows<<" fixture only\n";
 }
 } // namespace bo_story

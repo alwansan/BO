@@ -1,4 +1,24 @@
 {
+  "workChatCommittedGuestPoseAcceptanceLagContinuity": {
+    "date": "2026-12-09",
+    "base": "dbab99812acd20429e38c4b54eb578b693e80650",
+    "validation": {
+      "story": 48401410760,
+      "storyJob": 148651826599,
+      "udp": 48401411008,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_GUEST_SAMPLER_INDEPENDENT_HISTORY_PASS cases=12 polls=144 interpolated=120 endpoints=24 rows=336 npcOnly=12",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: continue both committed guest presentations, motion consumers and samplers from a walking current source in six guest perspectives/two stages. Two distinct complete valid human inbox ticks advance ahead of pose acceptance; NPC and objectives advance independently. Three body-hidden observations retain exact current battle/progress, retire each cosmetic lane once and clear sampled history. Accept only latest source five ms later without relabeling receipt; raw gate retains last earlier accepted endpoint, but both local samplers return only latest and motion starts idle. Two valid subsequent 10ms receipt increments restore midpoint and walking. Exact stable assignments and current rows, no production/validation/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_GUEST_POSE_ACCEPTANCE_LAG_CONTINUITY_PASS cases=12 hidden=36 restored=12 resumed=24 bodyRows=168 sampleRows=168 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached valid source and cosmetic display only; no engine, renderer, live network or two-phone proof.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedGuestSamplerIndependentHistory": {
     "date": "2026-12-09",
     "base": "dafe20b4fc660146a458a6a97dab2a6747722298",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: two independent GuestCommittedDisplaySampler instances seeded from current committed guest source, six guest perspectives across two stages. Six new valid accepted human publications with independently authored movement, orientation and discrete flags, plus one independent NPC empty publication and objective progress without a human tick. Sampler B skips phase1, sampler A skips phase5; next poll on each must fall back to exact latest endpoint rather than borrowing gate's unobserved previous inbox, and following poll resumes interpolated midpoint. Both preserve matching interval over NPC/objective-only update. Explicit expected interval, pose, flags, identity, source receipts and matching split/unified current presentation. No production/validation/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_GUEST_SAMPLER_INDEPENDENT_HISTORY_PASS cases=12 polls=144 interpolated=120 endpoints=24 rows=336 npcOnly=12 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_GUEST_SAMPLER_INDEPENDENT_HISTORY_PASS cases=12 polls=144 interpolated=120 endpoints=24 rows=336 npcOnly=12 verified in Story48401410760/job148651826599; UDP48401411008 success; no manual rerun.",
     "blocker": "Detached cosmetic sampling from valid synthetic inputs; no engine renderer, actual motion, live network or two-phone gameplay.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
