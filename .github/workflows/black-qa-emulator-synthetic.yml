@@ -406,3 +406,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_symlink_timestamps_archive.mjs
       - name: Verify host inotify mask archive only
         run: node qa/black-android-emulator/verify_host_inotify_mask_archive.mjs
+      - name: Verify host POSIX message queue archive only
+        run: node qa/black-android-emulator/verify_host_message_queue_archive.mjs
