@@ -328,3 +328,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_rwf_append_archive.mjs
       - name: Verify host fallocate range shift archive only
         run: node qa/black-android-emulator/verify_host_fallocate_range_shift_archive.mjs
+      - name: Verify host memfd seals archive only
+        run: node qa/black-android-emulator/verify_host_memfd_seals_archive.mjs
