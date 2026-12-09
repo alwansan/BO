@@ -318,3 +318,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_relative_symlink_archive.mjs
       - name: Verify host user xattr archive only
         run: node qa/black-android-emulator/verify_host_user_xattr_archive.mjs
+      - name: Verify host pipe packet mode archive only
+        run: node qa/black-android-emulator/verify_host_pipe_packet_mode_archive.mjs
