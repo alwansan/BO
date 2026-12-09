@@ -1,0 +1,221 @@
+{
+  "run": 48307277403,
+  "job": 148314876886,
+  "sourceRevision": "d6407d298ba9ad65dd7374af40a00748dbba603d",
+  "workflowConclusion": "success",
+  "regressionRun": 48307277325,
+  "regressionJob": 148314876922,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48305516739,
+    "archiveOnly": true,
+    "negativeControlsRejected": 109,
+    "comparedBytes": 32768,
+    "parentComparedBytes": 16384,
+    "childConfirmedComparedBytes": 16384,
+    "hostForkMappingIsolationVerified": true,
+    "androidForkMappingIsolationExecuted": false
+  },
+  "selfTest": {
+    "expectedBufferCapacity": 64,
+    "expectedClosedDescriptors": 10,
+    "expectedCursorStates": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        2,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    "expectedEntriesPerScan": 9,
+    "expectedEntryComparisons": 27,
+    "expectedEofChecks": 5,
+    "expectedScanTags": [
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    ],
+    "fixtureAssertions": 14,
+    "hostDirectoryCursorExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "aliasRewindVerified": true,
+    "allOwnedObjectsRetired": true,
+    "androidDirectoryCursorExecuted": false,
+    "bufferCapacity": 64,
+    "bufferGuardChecks": 26,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedDescriptors": 10,
+    "concurrentMutationTested": false,
+    "crossFilesystemTested": false,
+    "directoryOrderAssumed": false,
+    "emulatorExecuted": false,
+    "entryComparisons": 27,
+    "eofChecks": 5,
+    "evidenceKind": "host_linux_owned_directory_cursor",
+    "exactEntryIdentityVerified": true,
+    "externalNetworkUsed": false,
+    "firstBatchEntries": 1,
+    "getdentsCalls": 26,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostDirectoryCursorVerified": true,
+    "hostMachine": "x86_64",
+    "independentCursorVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedCursorStates": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        2,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        2
+      ],
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        2,
+        2,
+        2
+      ]
+    ],
+    "observedScanTags": [
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    ],
+    "outcome": "host_directory_cursor_oracle_pass",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawCookiesRetained": false,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawPathsRetained": false,
+    "run": "48307277403",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedContinuationVerified": true,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "d6407d298ba9ad65dd7374af40a00748dbba603d",
+    "stage": "complete",
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false
+  },
+  "artifact": {
+    "id": 16286251388,
+    "name": "black-host-directory-cursor-aggregate",
+    "sizeBytes": 845,
+    "digest": "sha256:38f45681e0897e0099368763d941dc252fada298ae06716ab7a9d69f0e02b1d2",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "8a4ae8d404976f68cd8d433f45ffe3403a3c222b",
+    "workflow": "84a37d51577cf37bdc5926952af9aaeabea6c2e9"
+  }
+}
