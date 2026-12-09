@@ -340,3 +340,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_dupfd_allocation_archive.mjs
       - name: Verify host zero range archive only
         run: node qa/black-android-emulator/verify_host_zero_range_archive.mjs
+      - name: Verify host stream waitall archive only
+        run: node qa/black-android-emulator/verify_host_stream_waitall_archive.mjs
