@@ -1,3 +1,13 @@
+## Chat Work — اختلاف وصول نشر المجدول للضيوف بعد اكتمال الأهداف، 2026-12-09
+
+على `84dbad74895d0e2e9538dac88caa32f55eb533c2`: Story48351265362/job148472180321 وUDP48351265192 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_OBJECTIVE_COMPLETION_JVM_JNI_PASS pending=6 completed=6 presentations=12 bodyRows=28 objectiveRows=324 changed=12 npcRows=384. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار pad tap/reader وJava codec وصندوق المضيف والمجدول frames58..59/ticks53..54 offsets2940/2960، تقارير صالحة مستقلة للجميع. نشر tick53 الفعلي بعد ترميز Java يذهب لكل ضيف عدا2؛ لا إدخال حزمة له، يبقى مصدر52 صالحاً بنفس receipt=base+938، والبقية يتقدمون. tick54 يصل للجميع ويلحق الضيف2 دون تجديد اللقطة السابقة. receipt=base+958/978 وقراءة+2ms، حد80/81ms، مقارنة هوية الأجسام والقيم الفعلية للمجدول والأهداف seq18 وNPC36 الكامل32. لا كتابة NPC أو أحداث أو أجزاء. يختلف عن فجوات الإطارات المؤلفة سابقاً؛ هنا نشر المجدول بعد تقدم الأهداف دون انقضاء المصدر. لا تغيير إنتاج/حراس/workflow/مختبر أو TLS حي أو محرك.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_RECEIVER_SKIP_JVM_JNI_PASS captures=12 publications=6 hostRows=18 wireRows=40 held=3 delivered=9 recovered=3 bodyRows=28 objectiveRows=324 npcRows=384. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اكتمال تقدم المهمة على آخر عالم صادر من المجدول، 2026-12-09
 
 على `ee45b47b7f18d06a3c292f6a4ed4e68349fd23d1`: Story48349126650/job148464425725 وUDP48349126305 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_GUEST_READBACK_JVM_JNI_PASS receptions=12 selfExcluded=12 allyRows=28 bodyRows=28 hostRows=12 npcRows=384 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
