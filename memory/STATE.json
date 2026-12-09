@@ -1,4 +1,24 @@
 {
+  "workChatRestartStationaryLookActionsJvmJni": {
+    "date": "2026-12-09",
+    "base": "df97f167de974e2794a597b7c99d12c60c64bd13",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48306975171,
+      "storyJob": 148313808167,
+      "udp": 48306975132,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_STAGGERED_PAD_EXPIRY_RESUME_JVM_JNI_PASS captures=9 expired=3 resumed=3 retained=6 activePorts=12 neutralPorts=3 absentPorts=3 publications=9 wireRows=60 hostRows=27 deadlineChecks=3",
+      "disposition": "Existing CI log marker verified; no manual rerun."
+    },
+    "change": "Fixture only: continue committed tap/reader, Java codec, inbox, host controls and same scheduler frames21..22/ticks16..17. Each peer has distinct right-stick and yaw metadata with zero movement; look-only reports then same look with peer2 fire, peer3 jump, peer4 both when present. Check independent valid sequences, exact port fields, new source publication, stable synthetic poses and objective seq17. No production/guards/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_STATIONARY_LOOK_ACTIONS_JVM_JNI_PASS captures=12 lookOnlyPorts=6 actionPorts=6 publications=6 wireRows=40 stationaryRows=18 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic input and pose fixture only, not native camera, weapon, jump, engine or two-phone gameplay proof.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartStaggeredPadExpiryResumeJvmJni": {
     "date": "2026-12-09",
     "base": "39e7c01971fca27dabec898f04c2f59bb5dcfa6c",
