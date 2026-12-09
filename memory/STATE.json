@@ -1,4 +1,24 @@
 {
+  "workChatRestartPendingDualWorldEventsJvmJni": {
+    "date": "2026-12-09",
+    "base": "0eba4be559878a81c148eb5a71c32c53f46ccf33",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48289864451,
+      "storyJob": 148254172212,
+      "udp": 48289864402,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_TRIPLE_SOURCE_OVERLAP_JVM_JNI_PASS npcPending=6 objectivePending=6 human=6 selfSuppressed=3 remoteMoved=3 npcComplete=6 objectiveComplete=6 quiet=6 bodyRows=84 objectiveRows=972 npcRows=900 writes=150 stable=36",
+      "disposition": "Existing CI verified; no manual rerun; prior network failures left untouched."
+    },
+    "change": "Fixture only: NPC tick34 and objective seq16 pending concurrently. Five valid ordinary object events 104..108 drain 4+1 across two polls, with exact ordered local readbacks, before objective tail then NPC tail. Stable human tick33+count/receipt806; objective descriptor9 counter+8, NPC slot17 x+20 only, first receipt822 budget330 and expiry1172/1173; stable identities and parts. No production, guard, workflow, lab, live network or engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_PENDING_DUAL_WORLD_EVENTS_JVM_JNI_PASS npcPending=6 objectivePending=6 transfers=30 readbacks=30 objectiveComplete=6 npcComplete=6 quiet=6 bodyRows=98 objectiveRows=1134 npcRows=1050 npcWrites=150 stable=42 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic Java/JNI only, not actual engine application or shared gameplay on phones.",
+    "next": "Verify new automatic CI and exact marker without manual network reruns; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartTripleSourceOverlapJvmJni": {
     "date": "2026-12-09",
     "base": "2be9a520f5862fbc35974ee58fb7383585323993",
