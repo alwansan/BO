@@ -1,3 +1,13 @@
+## Chat Work — عتبة الضغط التناظري للأزرار عبر المسار الملتزم، 2026-12-09
+
+على `caae974ceb58350fdb68fa41e483a61b20d87ff5`: Story48321847777/job148366206938 وUDP48321848033 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_INDEPENDENT_LOOK_RECENTER_JVM_JNI_PASS captures=12 singleLookAxis=5 centeredLook=5 bothLookAxes=2 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس tap/reader وJava codec وinbox ومجدول المضيف frames35..37 والنشر ticks30..32، offsets1620/1660/1700. قيم A/RT الصالحة للضيف2 (127,128) ثم (128,127) ثم (129,129)، الضيف3 (128,127) ثم (127,128) ثم (127,127)، الضيف4 (127,127) ثم (128,128) ثم (127,127). تحقق من عتبة128 القائمة عبر المسار الملتزم كاملاً، مقارنة مستقلة لأعلام Java و0/255 لدى المضيف، مع استمرار محوري المشي والنظر وyaw وتراكم المواضع وقراءات المصدر والأهداف seq17. العتبة نفسها سبق فحصها بوحدة معزولة؛ الجديد هو تكاملها ضمن المسار الحالي وليس تغييرها. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_ANALOG_ACTION_THRESHOLD_JVM_JNI_PASS captures=18 bothActions=4 singleAction=10 noActions=4 publications=9 wireRows=60 hostRows=27 objectiveViews=18. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول ومخازن اصطناعية فقط، لا محرك حقيقي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تحرير محوري النظر باستقلال مع استمرار المشي، 2026-12-09
 
 على `6e94e15a6e6f11ca19a09d084ba128cc3ded17a7`: Story48319981824/job148359536474 وUDP48319981837 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_HELD_PAD_REFRESH_JVM_JNI_PASS captures=6 retained=6 quiet=3 publications=6 wireRows=40 hostRows=18 objectiveViews=12 deadlineChecks=6. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
