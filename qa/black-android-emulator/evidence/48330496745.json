@@ -1,0 +1,247 @@
+{
+  "run": 48330496745,
+  "job": 148397349370,
+  "sourceRevision": "35d528c80ebcaa12b07b1e5c64813c4f0c087845",
+  "workflowConclusion": "success",
+  "regressionRun": 48330496540,
+  "regressionJob": 148397348995,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48328337384,
+    "archiveOnly": true,
+    "negativeControlsRejected": 140,
+    "failureCategory": "timestamp_parity",
+    "stage": "initial_snapshot",
+    "hostStatxMetadataVerified": false,
+    "androidStatxMetadataExecuted": false
+  },
+  "selfTest": {
+    "expectedClosedDescriptors": 9,
+    "expectedComparedBytes": 1170,
+    "expectedFullReadbacks": 12,
+    "expectedIdentityGroups": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "expectedImageSha256": [
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "013a30199a631219921193e442296ffbc50d68eed85282d6e942b6819c09cff7",
+        "013a30199a631219921193e442296ffbc50d68eed85282d6e942b6819c09cff7",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "013a30199a631219921193e442296ffbc50d68eed85282d6e942b6819c09cff7"
+      ]
+    ],
+    "expectedLabels": [
+      "direct-a",
+      "direct-b",
+      "alias-b",
+      "parent-a",
+      "in-root-a",
+      "same-mount-b"
+    ],
+    "expectedOffsets": [
+      [
+        7,
+        11,
+        13,
+        17,
+        19,
+        23
+      ],
+      [
+        7,
+        11,
+        13,
+        17,
+        19,
+        23
+      ]
+    ],
+    "expectedOpenCalls": 6,
+    "expectedPatchBytes": 13,
+    "expectedResolveMasks": [
+      12,
+      12,
+      10,
+      12,
+      20,
+      9
+    ],
+    "expectedSequentialBytes": 90,
+    "expectedSequentialReads": 6,
+    "expectedSizes": [
+      [
+        97,
+        83,
+        83,
+        97,
+        97,
+        83
+      ],
+      [
+        97,
+        83,
+        83,
+        97,
+        97,
+        83
+      ]
+    ],
+    "fixtureAssertions": 14,
+    "hostOpenat2PositiveExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "aliasIdentityVerified": true,
+    "allOwnedObjectsRetired": true,
+    "androidOpenat2PositiveExecuted": false,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedDescriptors": 9,
+    "comparedBytes": 1170,
+    "concurrentMutationTested": false,
+    "crashPersistenceTested": false,
+    "crossFilesystemTested": false,
+    "deniedOperationsTested": false,
+    "emulatorExecuted": false,
+    "escapePreventionVerified": false,
+    "evidenceKind": "host_linux_owned_openat2_positive",
+    "externalNetworkUsed": false,
+    "fullReadbacks": 12,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostOpenat2PositiveVerified": true,
+    "independentOffsetsVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedIdentityGroups": [
+      0,
+      1,
+      1,
+      0,
+      0,
+      1
+    ],
+    "observedImageSha256": [
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a8fd8e0d6705737417a0b2f18e5f2e98ed00652dcbdb312e274e76d3c65fe305"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "013a30199a631219921193e442296ffbc50d68eed85282d6e942b6819c09cff7",
+        "013a30199a631219921193e442296ffbc50d68eed85282d6e942b6819c09cff7",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "013a30199a631219921193e442296ffbc50d68eed85282d6e942b6819c09cff7"
+      ]
+    ],
+    "observedLabels": [
+      "direct-a",
+      "direct-b",
+      "alias-b",
+      "parent-a",
+      "in-root-a",
+      "same-mount-b"
+    ],
+    "observedOffsets": [
+      [
+        7,
+        11,
+        13,
+        17,
+        19,
+        23
+      ],
+      [
+        7,
+        11,
+        13,
+        17,
+        19,
+        23
+      ]
+    ],
+    "observedResolveMasks": [
+      12,
+      12,
+      10,
+      12,
+      20,
+      9
+    ],
+    "observedSizes": [
+      [
+        97,
+        83,
+        83,
+        97,
+        97,
+        83
+      ],
+      [
+        97,
+        83,
+        83,
+        97,
+        97,
+        83
+      ]
+    ],
+    "openCalls": 6,
+    "outcome": "host_openat2_positive_oracle_pass",
+    "packageInstallAttempted": false,
+    "patchBytes": 13,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "positiveResolutionVerified": true,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "run": "48330496745",
+    "sameObjectPatchVisibilityVerified": true,
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sequentialBytes": 90,
+    "sequentialReads": 6,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "35d528c80ebcaa12b07b1e5c64813c4f0c087845",
+    "stage": "complete",
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false,
+    "unchangedStatusFlagsVerified": true
+  },
+  "artifact": {
+    "id": 16299490416,
+    "name": "black-host-openat2-positive-aggregate",
+    "sizeBytes": 1125,
+    "digest": "sha256:864d5335d447f5f4583849717774c3916f2d2176f7a7750c16646fc8cce85977",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "899375c3005c51754241690525e4e04e657a9c9e",
+    "workflow": "0aa5fdfc2b3662a977c54611694bfc50c31e2e73"
+  }
+}
