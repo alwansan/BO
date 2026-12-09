@@ -1,0 +1,35 @@
+name: BLACK independent host Linux user xattr
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_user_xattr/**'
+      - '.github/workflows/black-qa-emulator-host-user-xattr.yml'
+permissions:
+  contents: read
+jobs:
+  host-user-xattr:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_user_xattr
+      - name: Verify user xattr reference
+        run: python3 qa/black-android-emulator/host_user_xattr/probe.py --self-test
+      - name: Observe owned user attribute lifecycle and file isolation
+        run: python3 qa/black-android-emulator/host_user_xattr/probe.py "$RUNNER_TEMP/black-host-user-xattr/aggregate.json"
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-user-xattr-aggregate
+          path: ${{ runner.temp }}/black-host-user-xattr/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
