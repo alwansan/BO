@@ -1,3 +1,13 @@
+## Chat Work — استقلال وتيرة قراءات عرض الحركة، 2026-12-09
+
+على `c4629b7b255605e9f58c58ec4f028380ddce508e`: Story48393976002/job148625169798 وUDP48393975873 ناجحان. ثبت ORIGINAL_COMMITTED_BODY_MOTION_THRESHOLD_PERSPECTIVES_PASS perspectives=9 samples=54 duplicates=54 rows=120 walking=47. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: مستهلكان منفصلان جديدان من الوضعية المقبولة الحالية للمضيف/الضيف بعد مرحلة العتبة. ست نشرات صالحة بفواصل10ms لكل منظور؛ لاعب واحد يتحرك ثم يتوقف، وتغير yaw/flags للبقية دون حركة القدم. السريع يقرأ كل النشرات؛ البطيء يتخطى أول عينة حركة وأول عينة وقوف، ثم يكرر القراءة بلا احتساب إضافي. تطابق القيم المطلقة والهوية ووقت الاستلام، واختلاف نية المشي مؤقتاً بين المستهلكين كما هو متوقع. تصحيح تنسيق نهاية علامة الدفعة السابقة فقط؛ لا تغيير شروطها أو إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_BODY_INDEPENDENT_DISPLAY_CADENCE_PASS perspectives=9 fast=54 slow=36 duplicates=18 rows=240 divergent=18 fastWalk=27 slowWalk=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا محرك أو renderer أو اتصال حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — عتبة نية المشي في منظور كل لاعب، 2026-12-09
 
 على `b06af3b06cf869b3668ac91969deec3bbeac30ce`: Story48387910858/job148603338590 وUDP48387910830 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_REQUALIFICATION_JVM_JNI_PASS captures=18 publications=9 observations=18 repeated=18 hidden=12 recovered=6 hostClips=18 bodyRows=14 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
