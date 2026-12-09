@@ -1,3 +1,13 @@
+## Chat Work — استمرار حركة اللاعبين بعد اكتمال أحداث الأشياء، 2026-12-09
+
+على `7acd8ff4d7a514e368369cbcbbe733cb142fc298`: Story48365694445/job148523921367 وUDP48365694330 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_OBJECT_SUFFIX_JVM_JNI_PASS delivered=30 applied=30 pending=3 converged=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 readbacks=30. لا إعادة يدوية؛ خطأ الترجمة الأسبق محفوظ في الحالة.
+
+فجوة مستقلة: تقارير pad صالحة مستقلة بعد اكتمال الأحداث125 لكل ضيف؛ tap/reader وJava codec وصندوق المضيف والمجدول الفعلي frame60/tick55 offset2980. اتجاهات حركة ونظر وأزرار مختلفة مع تحقق التسلسل والمنفذ والقيم المتراكمة الاصطناعية. توزيع ناتج المجدول نفسه بعد Java codec للجميع، receipt=base+1040 وحد80/81ms، بقاء NPC37 وحد350/351ms الأصلي وجميع الأهداف seq19 وهوية الأجسام، تحقق الحالات النهائية للكائنات وعدم زيادة الكتابات. لا محرك أو TLS حي أو تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_AFTER_EVENTS_JVM_JNI_PASS captures=6 publications=3 hostRows=9 wireRows=20 receptions=6 stable=6 bodyRows=14 objectiveRows=162 npcRows=192. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تطبيق أحداث الأشياء بعد التقاط NPC والأهداف على عالم المجدول، 2026-12-09
 
 على `e91dfee052e2a0f8818c56d75583ceee2679bdb0`: Story48363421727/job148515851173 وUDP48363421799 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_NPC_FANOUT_JVM_JNI_PASS captures=3 capturedRows=96 pending=6 completed=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 changedReads=24 appliedRows=192. آخر خمسة تشغيلات 4/5 بسبب خطأ ترجمة الدفعة السابق المصحح؛ لا إعادة يدوية.
