@@ -1,0 +1,382 @@
+{
+  "run": 48370278605,
+  "job": 148540330170,
+  "sourceRevision": "e4bbfd38d419ee10fcac8906ad1c31ff931ff244",
+  "workflowConclusion": "success",
+  "regressionRun": 48370278482,
+  "regressionJob": 148540329913,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48368243392,
+    "archiveOnly": true,
+    "negativeControlsRejected": 466,
+    "comparedBytes": 3531,
+    "setflCalls": 4,
+    "hostAppendStatusToggleVerified": true,
+    "androidAppendStatusToggleExecuted": false
+  },
+  "selfTest": {
+    "expectedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "truncate",
+        0
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "truncate",
+        1
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "patch",
+        0
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "truncate",
+        2
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "truncate",
+        3
+      ],
+      [
+        "snap",
+        5
+      ],
+      [
+        "patch",
+        1
+      ],
+      [
+        "snap",
+        6
+      ]
+    ],
+    "expectedClosedDescriptors": 2,
+    "expectedClosedMappings": 2,
+    "expectedComparedBytes": 295380,
+    "expectedFileReadbacks": 14,
+    "expectedFullReadbacks": 28,
+    "expectedMappedPatchCalls": 1,
+    "expectedMappedReadbacks": 14,
+    "expectedPatchBytes": 78,
+    "expectedPatches": [
+      [
+        "map",
+        8175,
+        47,
+        113
+      ],
+      [
+        "pwrite",
+        10003,
+        31,
+        151
+      ]
+    ],
+    "expectedPositionedPatchCalls": 1,
+    "expectedSnapshots": [
+      [
+        12288,
+        0,
+        [
+          19,
+          71
+        ],
+        "d6baf2de6abc5f4168c2e7dbbb10702f923b95401209ee6e9e100fd47448ed53"
+      ],
+      [
+        4213,
+        0,
+        [
+          19,
+          71
+        ],
+        "ddb37dbb41b254be8100892d6154126dc1a5d24f72853127db435bf62141df5a"
+      ],
+      [
+        12288,
+        8075,
+        [
+          19,
+          71
+        ],
+        "68cca118af485b0db558b3eff07a793e7a28596ce5c9ad8380529db7a05b4636"
+      ],
+      [
+        12288,
+        8028,
+        [
+          19,
+          71
+        ],
+        "3602b686cefa72a733c22ce04a76e79730353e3351455ac1284904bd510fa179"
+      ],
+      [
+        8192,
+        3962,
+        [
+          19,
+          71
+        ],
+        "d15a9e905dd73b9346fd6af732f37d263c460b8a0a85d8d6765c89b13a052f97"
+      ],
+      [
+        12288,
+        8058,
+        [
+          19,
+          71
+        ],
+        "587795dad45db69ccc1818b0bbb6dbaa3a2cd80d0221ed410eaaa2f5df693406"
+      ],
+      [
+        12288,
+        8027,
+        [
+          19,
+          71
+        ],
+        "7a4e118c55b0e7829db87a68612013f5fbb92e70d4a5761503cfaa3347cde807"
+      ]
+    ],
+    "expectedTruncateCalls": 4,
+    "expectedTruncates": [
+      4213,
+      12288,
+      8192,
+      12288
+    ],
+    "fixtureAssertions": 12,
+    "hostMappedTruncateExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidMappedTruncateExecuted": false,
+    "beyondEofAccessTested": false,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedDescriptors": 2,
+    "closedMappings": 2,
+    "comparedBytes": 295380,
+    "concurrentMutationTested": false,
+    "crashPersistenceTested": false,
+    "crossProcessTested": false,
+    "deniedOperationsTested": false,
+    "discardedTailNotRestoredVerified": true,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_mapped_truncate",
+    "exactSizeAndOffsetsVerified": true,
+    "existingMappingsRetainedVerified": true,
+    "externalNetworkUsed": false,
+    "fileReadbacks": 14,
+    "fullReadbacks": 28,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostMappedTruncateVerified": true,
+    "mappedPatchCalls": 1,
+    "mappedPatchVisibleToDescriptorsVerified": true,
+    "mappedReadbacks": 14,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "truncate",
+        0
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "truncate",
+        1
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "patch",
+        0
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "truncate",
+        2
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "truncate",
+        3
+      ],
+      [
+        "snap",
+        5
+      ],
+      [
+        "patch",
+        1
+      ],
+      [
+        "snap",
+        6
+      ]
+    ],
+    "observedPatches": [
+      [
+        "map",
+        8175,
+        47,
+        113
+      ],
+      [
+        "pwrite",
+        10003,
+        31,
+        151
+      ]
+    ],
+    "observedSnapshots": [
+      [
+        12288,
+        0,
+        [
+          19,
+          71
+        ],
+        "d6baf2de6abc5f4168c2e7dbbb10702f923b95401209ee6e9e100fd47448ed53"
+      ],
+      [
+        4213,
+        0,
+        [
+          19,
+          71
+        ],
+        "ddb37dbb41b254be8100892d6154126dc1a5d24f72853127db435bf62141df5a"
+      ],
+      [
+        12288,
+        8075,
+        [
+          19,
+          71
+        ],
+        "68cca118af485b0db558b3eff07a793e7a28596ce5c9ad8380529db7a05b4636"
+      ],
+      [
+        12288,
+        8028,
+        [
+          19,
+          71
+        ],
+        "3602b686cefa72a733c22ce04a76e79730353e3351455ac1284904bd510fa179"
+      ],
+      [
+        8192,
+        3962,
+        [
+          19,
+          71
+        ],
+        "d15a9e905dd73b9346fd6af732f37d263c460b8a0a85d8d6765c89b13a052f97"
+      ],
+      [
+        12288,
+        8058,
+        [
+          19,
+          71
+        ],
+        "587795dad45db69ccc1818b0bbb6dbaa3a2cd80d0221ed410eaaa2f5df693406"
+      ],
+      [
+        12288,
+        8027,
+        [
+          19,
+          71
+        ],
+        "7a4e118c55b0e7829db87a68612013f5fbb92e70d4a5761503cfaa3347cde807"
+      ]
+    ],
+    "observedTruncates": [
+      4213,
+      12288,
+      8192,
+      12288
+    ],
+    "outcome": "host_mapped_truncate_oracle_pass",
+    "packageInstallAttempted": false,
+    "pageBytes": 4096,
+    "partialPagePrefixPreservedVerified": true,
+    "patchBytes": 78,
+    "permissionsChanged": false,
+    "physicalAllocationMeasured": false,
+    "physicalPhonePairVerified": false,
+    "positionedPatchCalls": 1,
+    "positionedPatchVisibleToMappingsVerified": true,
+    "privateAssetsUsed": false,
+    "rawAddressesRetained": false,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "run": "48370278605",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sigbusTested": false,
+    "sourceRevision": "e4bbfd38d419ee10fcac8906ad1c31ff931ff244",
+    "stage": "complete",
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false,
+    "truncateCalls": 4,
+    "unchangedIdentityFlagsVerified": true,
+    "zeroReextensionVerified": true
+  },
+  "artifact": {
+    "id": 16316291871,
+    "name": "black-host-mapped-truncate-aggregate",
+    "sizeBytes": 1407,
+    "digest": "sha256:829bb9819d603eb40c52a77f92e1a6fb59bcd266eab44e080d7ca57d17e38ead",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "d8eadaa5d73724f2cf4dd74863e763d3e90b789d",
+    "workflow": "1944e650a6e9b6104914d7016dcf6c04dc5b2ae2"
+  }
+}

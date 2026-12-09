@@ -1,0 +1,35 @@
+name: BLACK independent host Linux page-lock accounting
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_page_lock/**'
+      - '.github/workflows/black-qa-emulator-host-page-lock.yml'
+permissions:
+  contents: read
+jobs:
+  host-page-lock:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_page_lock
+      - name: Verify page-lock accounting reference
+        run: python3 qa/black-android-emulator/host_page_lock/probe.py --self-test
+      - name: Observe owned mlock/munlock range accounting
+        run: python3 qa/black-android-emulator/host_page_lock/probe.py "$RUNNER_TEMP/black-host-page-lock/aggregate.json"
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-page-lock-aggregate
+          path: ${{ runner.temp }}/black-host-page-lock/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -364,3 +364,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_madvise_wipeonfork_archive.mjs
       - name: Verify host append status toggle archive only
         run: node qa/black-android-emulator/verify_host_append_status_toggle_archive.mjs
+      - name: Verify host mapped truncate archive only
+        run: node qa/black-android-emulator/verify_host_mapped_truncate_archive.mjs
