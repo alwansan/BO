@@ -1,4 +1,24 @@
 {
+  "workChatRestartSchedulerRequalificationJvmJni": {
+    "date": "2026-12-09",
+    "base": "3531698d4aaf041bfaa5f42afb6c59e32b7a076a",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48386194396,
+      "storyJob": 148597235236,
+      "udp": 48386194344,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_PRESENTATION_DEADLINE_JVM_JNI_PASS polls=18 visible=6 expired=6 repeated=6 bodyRows=14 retired=14 unifiedLate=3 splitLate=3 objectiveRows=162 npcRows=192",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: after deadline hide, actual synthetic scheduler frames67..69/ticks62..64, fresh valid pad reports via tap/codec/inbox. Guest receipts +1465/+1495/+1525; initial gap exceeds canonical 100ms, NPC38 still fresh. Each distinct new human source plus repeated observation; first two fail quorum and both presentations stay hidden despite accepted detached pose, third restores full rows with same identities and new idle baseline. Host clips continue (2/3 walk,4 idle); existing NPC38/object125/part/objective seq19 unchanged. No production/guard/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_REQUALIFICATION_JVM_JNI_PASS captures=18 publications=9 observations=18 repeated=18 hidden=12 recovered=6 hostClips=18 bodyRows=14 objectiveRows=162 npcRows=192 expected; automatic CI required; not run locally.",
+    "blocker": "Detached synthetic requalification; no live game engine, renderer, network recovery or two-phone proof.",
+    "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSchedulerPresentationDeadlineJvmJni": {
     "date": "2026-12-09",
     "base": "112cf9184448c1e0ce936d19e475536fcd4705f6",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: scheduler human61 receipt+1320 and NPC38 fresh, objective seq19. Poll both complete detached presentations at +1398, retain their genuine prior outputs for output-clearing assertion. At +1400 (80ms) valid start; monotonic synthetic clock advances to +1401 only at unified outer final check (peer2) or independent split final pair check (other peers). Second path starts expired. Both outputs hidden, retire all rows once; +1402 repeat no retirement, NPC38/quorum still fresh, selected objective and all local values/identity unchanged. Six split/unified cross-deadline cases, exact independent Java oracle. No production/guard/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_PRESENTATION_DEADLINE_JVM_JNI_PASS polls=18 visible=6 expired=6 repeated=6 bodyRows=14 retired=14 unifiedLate=3 splitLate=3 objectiveRows=162 npcRows=192 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_PRESENTATION_DEADLINE_JVM_JNI_PASS polls=18 visible=6 expired=6 repeated=6 bodyRows=14 retired=14 unifiedLate=3 splitLate=3 objectiveRows=162 npcRows=192 verified in Story48386194396/job148597235236; UDP48386194344 success; no manual rerun.",
     "blocker": "Synthetic clock and detached output only; no measured engine latency, renderer, live TLS or two-phone proof.",
     "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

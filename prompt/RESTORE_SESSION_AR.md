@@ -1,3 +1,13 @@
+## Chat Work — إعادة التأهيل بعد فجوة توافق طويلة من نشرات المجدول، 2026-12-09
+
+على `3531698d4aaf041bfaa5f42afb6c59e32b7a076a`: Story48386194396/job148597235236 وUDP48386194344 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_PRESENTATION_DEADLINE_JVM_JNI_PASS polls=18 visible=6 expired=6 repeated=6 bodyRows=14 retired=14 unifiedLate=3 splitLate=3 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: بعد إخفاء العرض عند انتهاء الصلاحية، تقارير pad صالحة عبر tap/codec/inbox والمجدول frames67..69/ticks62..64. receipt+1465/+1495/+1525؛ تجاوز مهلة التوافق100ms أولاً مع استمرار NPC38. أول نشرتين جديدتين وقراءة كل منهما مرة أخرى لا تكفيان لإعادة التأهيل، رغم قبول قيم الوضعية المجردة؛ الثالثة تستعيد العرضين وصفوف الأجسام بنفس الهوية وبداية الوقوف. المضيف يستمر (2/3 مشي،4 وقوف). oracle Java مستقل مع بقاء seq19 وNPC38 والأحداث125 والأجزاء دون كتابة إضافية. لا تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_REQUALIFICATION_JVM_JNI_PASS captures=18 publications=9 observations=18 repeated=18 hidden=12 recovered=6 hostClips=18 bodyRows=14 objectiveRows=162 npcRows=192. لا تشغيل محلي؛ CI التلقائي مطلوب. لا محرك أو renderer أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — انتهاء صلاحية المصدر داخل إعداد العرض، 2026-12-09
 
 على `112cf9184448c1e0ce936d19e475536fcd4705f6`: Story48384114787/job148589781505 وUDP48384115063 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_NPC_ROLLOVER_JVM_JNI_PASS polls=30 visible=27 hidden=3 completed=6 writes=192 bodyRows=62 objectiveRows=729 npcRows=864 retired=8 added=8. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
