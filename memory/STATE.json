@@ -1,4 +1,24 @@
 {
+  "workChatRestartSchedulerGuestReadbackJvmJni": {
+    "date": "2026-12-09",
+    "base": "072c99c95dfd7083da5feca55170e615fc062ea9",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48347329280,
+      "storyJob": 148457925864,
+      "udp": 48347328877,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_CONTROL_SOURCE_SWITCH_JVM_JNI_PASS captures=12 switches=9 held=6 neutral=3 publications=6 wireRows=40 hostRows=18 objectiveViews=12",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture-only new receiver coverage, not a manual rerun: use existing real scheduler publications 51..52/frames56..57, exact Java snapshot/codec projection packed for each recipient, then new JNI consumer on the same committed guest players inbox, existing barrier and pinned pose gate. Receiver clock base+928/938, verify at +2ms with 80ms budget, independent of host clock. Exclude self from remote read while preserving full roster, exact battle/pinned remote values and stable NPC36 full32 with no new NPC/object writes, objective seq17 retained in Java. Previous host marker assertions unchanged. No actual TLS, renderer, engine or production/guard/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_GUEST_READBACK_JVM_JNI_PASS receptions=12 selfExcluded=12 allyRows=28 bodyRows=28 hostRows=12 npcRows=384 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "blocker": "Offline receiver values and synthetic scheduler only; no actual TLS delivery, real bodies, original engine or two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartControlSourceSwitchJvmJni": {
     "date": "2026-12-09",
     "base": "7927e50ff47c945cacce1526dfbffb4207a46805",
@@ -14,7 +34,7 @@
       "disposition": "Existing literal marker verified; no manual rerun."
     },
     "change": "Fixture only: same committed tap/reader, Java codec, scoped inbox, host control consumer and scheduler frames56..57/ticks51..52 offsets2910/2920. All peers capture identical previous held commands with fromTouch inverted (synthetic provenance only); next valid report returns peer2 to original provenance with connected neutral, others retain switched provenance and change independent movement/look/actions. Exact serial, provenance, sequence, unchanged identity, no cleared lanes, ports and accumulated synthetic positions, projections and objective seq17. No actual hardware switching, touch merger, TLS delivery, engine or production/guard/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_CONTROL_SOURCE_SWITCH_JVM_JNI_PASS captures=12 switches=9 held=6 neutral=3 publications=6 wireRows=40 hostRows=18 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_CONTROL_SOURCE_SWITCH_JVM_JNI_PASS captures=12 switches=9 held=6 neutral=3 publications=6 wireRows=40 hostRows=18 objectiveViews=12 verified in Story48347329280/job148457925864; UDP48347328877 success; no manual rerun.",
     "blocker": "Synthetic provenance and scheduler only; no real touch/controller switching, original engine, or two-phone proof.",
     "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

@@ -1,3 +1,13 @@
+## Chat Work — إيصال نشر المجدول إلى صندوق الضيف وقراءة أجسام الآخرين، 2026-12-09
+
+على `072c99c95dfd7083da5feca55170e615fc062ea9`: Story48347329280/job148457925864 وUDP48347328877 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_CONTROL_SOURCE_SWITCH_JVM_JNI_PASS captures=12 switches=9 held=6 neutral=3 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة في جهة الاستقبال: استعمال ناتج المجدول الموجود ticks51..52/frames56..57 نفسه بعد Java codec وpack لكل مستلم، لا إطار بشري مؤلف مسبقاً. إضافة JNI إلى صندوق players للضيف وحاجز المصدر وبوابة المظهر المثبتة نفسها، receipt مستقل base+928/938 وقراءة +2ms بميزانية80ms. استبعاد self من ReadRemote مع بقاء العضوية الكاملة، مطابقة صفوف المعركة والمظهر الفعليين بالقيم المتراكمة للمجدول، ثبات NPC36 الكامل32 وعدم زيادة كتابة NPC أو الأحداث، والأهداف seq17 في Java. حراس الاختبار السابق وعلامته كما هما. لا تغيير إنتاج/حراس/workflow/مختبر أو TLS حي أو محرك أو renderer.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_GUEST_READBACK_JVM_JNI_PASS receptions=12 selfExcluded=12 allyRows=28 bodyRows=28 hostRows=12 npcRows=384 objectiveViews=12. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تبدّل مصدر التحكم المحلي دون تغيير هوية الضيف، 2026-12-09
 
 على `7927e50ff47c945cacce1526dfbffb4207a46805`: Story48340608240/job148433670791 وUDP48340608236 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_POLL_LIMIT_JVM_JNI_PASS captures=24 retained=9 cleared=3 resumed=3 idleReplies=4 publications=18 wireRows=120 hostRows=54 objectiveViews=36. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
