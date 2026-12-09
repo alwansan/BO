@@ -1,3 +1,13 @@
+## Chat Work — اختيار آخر تقريرين صالحين في نفس المللي ثانية، 2026-12-09
+
+على `47a1952e8af6a65903a485a0f9e49408250ee352`: Story48332162942/job148403308592 وUDP48332162934 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_LOOK_RANGE_JVM_JNI_PASS captures=18 oneCount=6 positiveXLimit=6 negativeXLimit=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس tap/reader وJava codec وinbox ومجدول المضيف frames44..45 والنشر ticks39..40، offsets1980/2020. لكل ضيف تقريران كاملان صالحان بنفس timestamp، serial يزيد2 دون قراءة بينهما، اختيار الأخير فقط وتسلسل نقل جديد واحد. الأخير يحرر زرًا أو يعكس حركة أو يغير النظر أو يصبح neutral. تحقق مستقل من حقول المنفذ وتراكم المواضع الاصطناعية وفق الأخير فقط واتجاه المصدر وأعلامه وقراءات الضيوف والأهداف seq17. سبق فحص ترتيب capture منفردًا؛ الجديد المسار التركيبي الملتزم. لا Poll إضافي أو تعديل إنتاج/حراس/workflow/مختبر أو TLS حي، ولا ادعاء تسليم كل حافة زر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SAME_MILLISECOND_PAD_JVM_JNI_PASS captures=24 selected=12 actionReleases=9 portRows=12 publications=6 wireRows=40 hostRows=18 objectiveViews=12. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول ومخازن اصطناعية فقط، لا محرك حقيقي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — حدود محوري النظر واستقلال yaw عبر المسار الملتزم، 2026-12-09
 
 على `6771e2c5fbdab8e9cd02a83abe3963a5bf93dd6d`: Story48330294749/job148396612425 وUDP48330294660 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_AXIS_BOUNDARY_JVM_JNI_PASS captures=18 deadZone=6 firstBin=6 fullScale=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

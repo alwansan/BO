@@ -1,4 +1,24 @@
 {
+  "workChatRestartSameMillisecondPadJvmJni": {
+    "date": "2026-12-09",
+    "base": "47a1952e8af6a65903a485a0f9e49408250ee352",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48332162942,
+      "storyJob": 148403308592,
+      "udp": 48332162934,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_LOOK_RANGE_JVM_JNI_PASS captures=18 oneCount=6 positiveXLimit=6 negativeXLimit=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: same committed tap/reader, Java codec, scoped inbox, host control consumer and scheduler frames44..45/ticks39..40 offsets1980/2020. Two complete valid captures for each remote guest at the same millisecond, serial advances twice, one selected report and one next wire sequence, later report releases actions, reverses motion, changes look or becomes neutral. Independently check latest host port rows, source-owned pose metadata, accumulated synthetic positions, every guest projection and objective seq17. Prior standalone same-clock capture order test not manually repeated; this covers the composed path. No extra original Poll, production/guard/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SAME_MILLISECOND_PAD_JVM_JNI_PASS captures=24 selected=12 actionReleases=9 portRows=12 publications=6 wireRows=40 hostRows=18 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic capture order and pose accumulators only; no claim of delivery of every button edge, physical input timing, camera, physics, engine or two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartLookRangeJvmJni": {
     "date": "2026-12-09",
     "base": "6771e2c5fbdab8e9cd02a83abe3963a5bf93dd6d",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: same guest tap/reader, Java codec, committed scoped inbox, host control consumer and scheduler frames41..43/ticks36..38 offsets1860/1900/1940. Rotating valid raw right-stick (1,-1), (32767,-32768), (-32768,32767), with independent signed yaw metadata +18000/-18000/0. Explicit raw look values and host port expectations, independent left-stick movement/action intent, source-owned heading/height/flags, exact synthetic accumulated positions, source projections and objective seq17. This is exact input value transfer, not real camera behavior or interpolation. No production/guard/workflow/lab/live network/engine changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_LOOK_RANGE_JVM_JNI_PASS captures=18 oneCount=6 positiveXLimit=6 negativeXLimit=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_LOOK_RANGE_JVM_JNI_PASS captures=18 oneCount=6 positiveXLimit=6 negativeXLimit=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18 verified in Story48332162942/job148403308592; UDP48332162934 success; no manual rerun.",
     "blocker": "Synthetic input and pose accumulators only; no original camera, physics, engine or two-phone proof.",
     "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
