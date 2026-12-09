@@ -1,0 +1,35 @@
+name: BLACK independent host Linux owned directory recreation
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_directory_recreation/**'
+      - '.github/workflows/black-qa-emulator-host-directory-recreation.yml'
+permissions:
+  contents: read
+jobs:
+  host-directory-recreation:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_directory_recreation
+      - name: Verify owned directory recreation reference
+        run: python3 qa/black-android-emulator/host_directory_recreation/probe.py --self-test
+      - name: Observe removed directory handles and same-name generations
+        run: python3 qa/black-android-emulator/host_directory_recreation/probe.py "$RUNNER_TEMP/black-host-directory-recreation/aggregate.json"
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-directory-recreation-aggregate
+          path: ${{ runner.temp }}/black-host-directory-recreation/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

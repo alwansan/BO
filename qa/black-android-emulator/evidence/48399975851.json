@@ -1,0 +1,217 @@
+{
+  "run": 48399975851,
+  "job": 148646673993,
+  "sourceRevision": "d189287962f607f658180e67cad5d2cda42f3fb7",
+  "workflowConclusion": "success",
+  "regressionRun": 48399975493,
+  "regressionJob": 148646671866,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48398108656,
+    "archiveOnly": true,
+    "negativeControlsRejected": 178,
+    "spawnCalls": 6,
+    "childMaskReads": 12,
+    "parentMaskReads": 13,
+    "hostSpawnSignalMasksVerified": true,
+    "androidSpawnSignalMasksExecuted": false
+  },
+  "selfTest": {
+    "expectedChildExitCodes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "expectedChildRelationshipViews": 10,
+    "expectedExplicitParentGroups": 1,
+    "expectedInheritedGroups": 2,
+    "expectedNewGroups": 1,
+    "expectedNewSessions": 1,
+    "expectedParentRelationshipViews": 11,
+    "expectedPlan": [
+      "inherit",
+      "new_group",
+      "parent_group",
+      "new_session",
+      "inherit"
+    ],
+    "expectedReapedChildren": 5,
+    "expectedRows": [
+      [
+        "inherit",
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      [
+        "new_group",
+        [
+          0,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        "parent_group",
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      [
+        "new_session",
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      [
+        "inherit",
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ]
+    ],
+    "expectedSpawnCalls": 5,
+    "fixtureAssertions": 12,
+    "hostSpawnGroupsExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidSpawnGroupsExecuted": false,
+    "childExitCodes": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "childRelationshipViews": 10,
+    "childRelationshipViewsConfirmedByExit": true,
+    "cleanupError": false,
+    "concurrentMutationTested": false,
+    "deniedOperationsTested": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_spawn_groups",
+    "explicitParentGroupVerified": true,
+    "explicitParentGroups": 1,
+    "externalNetworkUsed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostSpawnGroupsVerified": true,
+    "independentChildGroupVerified": true,
+    "independentChildSessionVerified": true,
+    "inheritedGroupSessionVerified": true,
+    "inheritedGroups": 2,
+    "nativeArm64Verified": false,
+    "newGroups": 1,
+    "newSessions": 1,
+    "nonRoot": true,
+    "normalChildExitsVerified": true,
+    "observedPlan": [
+      "inherit",
+      "new_group",
+      "parent_group",
+      "new_session",
+      "inherit"
+    ],
+    "observedRows": [
+      [
+        "inherit",
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      [
+        "new_group",
+        [
+          0,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        "parent_group",
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ],
+      [
+        "new_session",
+        [
+          0,
+          0,
+          1,
+          1
+        ]
+      ],
+      [
+        "inherit",
+        [
+          1,
+          1,
+          0,
+          0
+        ]
+      ]
+    ],
+    "outcome": "host_spawn_groups_oracle_pass",
+    "packageInstallAttempted": false,
+    "parentGroupChanged": false,
+    "parentRelationshipViews": 11,
+    "parentSessionChanged": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawGroupIdsRetained": false,
+    "rawPathsRetained": false,
+    "rawPidsRetained": false,
+    "rawSessionIdsRetained": false,
+    "reapedChildren": 5,
+    "run": "48399975851",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "signalsSent": false,
+    "sourceRevision": "d189287962f607f658180e67cad5d2cda42f3fb7",
+    "spawnCalls": 5,
+    "stage": "complete",
+    "terminalControlTested": false,
+    "timingPerformanceVerified": false,
+    "unchangedParentGroupSessionVerified": true
+  },
+  "artifact": {
+    "id": 16332093150,
+    "name": "black-host-spawn-groups-aggregate",
+    "sizeBytes": 875,
+    "digest": "sha256:4c8c6a725ab19e188f36a194bf4236371b0da3d1b88a361fe3fa855749280535",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "5d8873861323e6ee5d06e929f1762637d5277166",
+    "workflow": "ad58840248cf105023e7b9d2c169bca774c04fbc"
+  }
+}
