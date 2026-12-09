@@ -1,0 +1,35 @@
+name: BLACK independent host Linux owned process-shared POSIX semaphores
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_process_semaphores/**'
+      - '.github/workflows/black-qa-emulator-host-process-semaphores.yml'
+permissions:
+  contents: read
+jobs:
+  host-process-semaphores:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_process_semaphores
+      - name: Verify owned process-shared POSIX semaphores reference
+        run: python3 qa/black-android-emulator/host_process_semaphores/probe.py --self-test
+      - name: Observe exact process-shared semaphore counter transitions
+        run: python3 qa/black-android-emulator/host_process_semaphores/probe.py "$RUNNER_TEMP/black-host-process-semaphores/aggregate.json"
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-process-semaphores-aggregate
+          path: ${{ runner.temp }}/black-host-process-semaphores/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

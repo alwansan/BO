@@ -1,0 +1,668 @@
+{
+  "run": 48420462371,
+  "job": 148720000018,
+  "sourceRevision": "597918f3823526a08a9a085953b1d85bc5cbdb66",
+  "workflowConclusion": "success",
+  "regressionRun": 48420462557,
+  "regressionJob": 148720000135,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48418679377,
+    "archiveOnly": true,
+    "negativeControlsRejected": 271,
+    "comparedBytes": 148,
+    "postUnlinkReceives": 4,
+    "hostMessageQueueVerified": true,
+    "androidMessageQueueExecuted": false
+  },
+  "selfTest": {
+    "expectedChildQueries": 20,
+    "expectedChildRows": [
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "W",
+          16,
+          32
+        ],
+        [
+          "W",
+          16,
+          32
+        ],
+        [
+          "R",
+          64,
+          32
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "W",
+          8,
+          8
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ]
+    ],
+    "expectedChildrenReaped": 4,
+    "expectedClosedFileDescriptors": 3,
+    "expectedComparedBytes": 1024,
+    "expectedConflicts": 4,
+    "expectedFileDigest": "7747fdc9e729343e632f0508297636fc56dfab4b96cb5f09d3163987bd3a9c87",
+    "expectedFullReadbacks": 8,
+    "expectedIndependentCloseCalls": 1,
+    "expectedOwnedPidChecks": 4,
+    "expectedParentPipeCloses": 8,
+    "expectedParentQueries": 20,
+    "expectedParentRows": [
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ]
+    ],
+    "expectedPhases": 4,
+    "expectedPlan": [
+      [
+        "set",
+        0,
+        "W",
+        16,
+        32
+      ],
+      [
+        "set",
+        1,
+        "R",
+        64,
+        32
+      ],
+      [
+        "close",
+        2
+      ],
+      [
+        "set",
+        1,
+        "W",
+        8,
+        8
+      ],
+      [
+        "unlock",
+        0,
+        "U",
+        8,
+        8
+      ]
+    ],
+    "expectedQueries": [
+      [
+        "W",
+        8,
+        8
+      ],
+      [
+        "W",
+        16,
+        16
+      ],
+      [
+        "R",
+        16,
+        16
+      ],
+      [
+        "W",
+        64,
+        16
+      ],
+      [
+        "R",
+        64,
+        16
+      ]
+    ],
+    "expectedSetCalls": 3,
+    "expectedUnlockCalls": 1,
+    "fixtureAssertions": 12,
+    "hostPosixRecordLocksExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidPosixRecordLocksExecuted": false,
+    "blockingLockTested": false,
+    "childQueries": 20,
+    "childrenReaped": 4,
+    "cleanupError": false,
+    "closedFileDescriptors": 3,
+    "comparedBytes": 1024,
+    "concurrentMutationTested": false,
+    "conflicts": 4,
+    "deniedOperationsTested": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_posix_record_locks",
+    "exactPayloadsVerified": true,
+    "explicitUnlockVerified": true,
+    "externalNetworkUsed": false,
+    "fileDigest": "7747fdc9e729343e632f0508297636fc56dfab4b96cb5f09d3163987bd3a9c87",
+    "fullReadbacks": 8,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostPosixRecordLocksVerified": true,
+    "independentCloseCalls": 1,
+    "independentCloseReleasesAllLocksVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedChildRows": [
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "W",
+          16,
+          32
+        ],
+        [
+          "W",
+          16,
+          32
+        ],
+        [
+          "R",
+          64,
+          32
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "W",
+          8,
+          8
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ]
+    ],
+    "observedParentRows": [
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ],
+      [
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ],
+        [
+          "U",
+          0,
+          0
+        ]
+      ]
+    ],
+    "observedPlan": [
+      [
+        "set",
+        0,
+        "W",
+        16,
+        32
+      ],
+      [
+        "set",
+        1,
+        "R",
+        64,
+        32
+      ],
+      [
+        "close",
+        2
+      ],
+      [
+        "set",
+        1,
+        "W",
+        8,
+        8
+      ],
+      [
+        "unlock",
+        0,
+        "U",
+        8,
+        8
+      ]
+    ],
+    "observedQueries": [
+      [
+        "W",
+        8,
+        8
+      ],
+      [
+        "W",
+        16,
+        16
+      ],
+      [
+        "R",
+        16,
+        16
+      ],
+      [
+        "W",
+        64,
+        16
+      ],
+      [
+        "R",
+        64,
+        16
+      ]
+    ],
+    "outcome": "host_posix_record_locks_oracle_pass",
+    "ownedPidChecks": 4,
+    "packageInstallAttempted": false,
+    "parentPipeCloses": 8,
+    "parentQueries": 20,
+    "permissionsChanged": false,
+    "phases": 4,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "processOwnedConflictVerified": true,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "rawPidsRetained": false,
+    "reacquisitionVerified": true,
+    "run": "48420462371",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "selfQueryIgnoresOwnLocksVerified": true,
+    "setCalls": 3,
+    "sharedGameplayVerified": false,
+    "sharedReadCompatibilityVerified": true,
+    "sourceRevision": "597918f3823526a08a9a085953b1d85bc5cbdb66",
+    "stage": "complete",
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false,
+    "unchangedOffsetsVerified": true,
+    "unlockCalls": 1
+  },
+  "artifact": {
+    "id": 16343340542,
+    "name": "black-host-posix-record-locks-aggregate",
+    "sizeBytes": 1126,
+    "digest": "sha256:1050b7384d4608fa6b74ca9c25038b604b212eb2cf07f3b17fc0f2e77dd8d96f",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "a14c44b9128ff8592362c1a591d6e9f044defa8e",
+    "workflow": "6ce2d26954275f345813318321c4595c897853f7"
+  }
+}

@@ -408,3 +408,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_inotify_mask_archive.mjs
       - name: Verify host POSIX message queue archive only
         run: node qa/black-android-emulator/verify_host_message_queue_archive.mjs
+      - name: Verify host POSIX record locks archive only
+        run: node qa/black-android-emulator/verify_host_posix_record_locks_archive.mjs
