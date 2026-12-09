@@ -714,7 +714,7 @@ struct SparseGuestView {
     unsigned restartObjectSourceAdvancePoll=0,restartObjectSourceAdvances=0;
     unsigned restartFullNpcPoolPoll=0,restartObjectRingPoll=0;
     SparseObjectRingState restartObjectRing;
-    unsigned restartEmptyNpcObjectsPoll=0,restartLateProgressPoll=0,restartLateMotionPoll=0,restartNpcGapPoll=0,restartPreviousPoseExpiryPoll=0,restartTurnInPlacePoll=0,restartSameReceiptPoll=0,restartIndividualMotionPoll=0,restartNpcAssemblyPoll=0,restartNpcConvergencePoll=0,restartObjectiveConvergencePoll=0,restartCrossSourceOrderPoll=0,restartPendingProgressEventsPoll=0,restartObjectiveStateOnlyPoll=0,restartNpcHealthOnlyPoll=0,restartStationaryHumanRefreshPoll=0,restartHumanFlagsOnlyPoll=0,restartNpcPositionOnlyPoll=0,restartStationaryNpcRefreshPoll=0,restartObjectiveCounterOnlyPoll=0,restartPendingProgressHumanPoll=0,restartPendingProgressNpcPoll=0;
+    unsigned restartEmptyNpcObjectsPoll=0,restartLateProgressPoll=0,restartLateMotionPoll=0,restartNpcGapPoll=0,restartPreviousPoseExpiryPoll=0,restartTurnInPlacePoll=0,restartSameReceiptPoll=0,restartIndividualMotionPoll=0,restartNpcAssemblyPoll=0,restartNpcConvergencePoll=0,restartObjectiveConvergencePoll=0,restartCrossSourceOrderPoll=0,restartPendingProgressEventsPoll=0,restartObjectiveStateOnlyPoll=0,restartNpcHealthOnlyPoll=0,restartStationaryHumanRefreshPoll=0,restartHumanFlagsOnlyPoll=0,restartNpcPositionOnlyPoll=0,restartStationaryNpcRefreshPoll=0,restartObjectiveCounterOnlyPoll=0,restartPendingProgressHumanPoll=0,restartPendingProgressNpcPoll=0,restartOverlappingAssembliesPoll=0;
     bo_story::CommittedBodyDisplayConsumer restartIndividualDisplay;
     OriginalGuestHostWorldInbox restartPreviousPoseSource;
     bo_story::BodyDisplayState restartBeforeGap{},restartAfterGap{};
@@ -8112,6 +8112,157 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartPendingProgre
     auto out=env->NewIntArray(jsize(used));if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,jsize(used),result.data());if(env->ExceptionCheck())return nullptr;
     ++stream.restartPendingProgressNpcPoll;return out;
+}
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartOverlappingAssemblies(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray npcFrame,jint remaining,jbyteArray objectiveFrame,jlong localAt){
+    if(!env||!objectiveFrame||count<2||count>4||self<2||self>count||phase<1||phase>5||localAt<=0||
+        bool(npcFrame)!=(phase==4)||remaining!=(phase==4?338:-1))return nullptr;
+    auto& host=sparse[std::size_t(count)];auto& stream=sparseGuestWorlds[std::size_t(count)*5u+self];
+    const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
+    const auto scope=restartObjectiveScope(count);const auto ids=restartObjectiveIds();
+    const uint64_t base=900000u+10000u*count+1000u*self+410u;
+    const uint64_t now=uint64_t(localAt),scene=uint64_t(6800+10*count+self);
+    constexpr std::array<uint64_t,5> times{780,784,788,792,796};
+    const int sequence=phase<3?13:14;
+    const bool refresh=phase==4;
+    const auto tick=uint32_t(32+count),npcTick=uint32_t(phase<4?31:32);
+    const unsigned members=phase<4?3u:25u;
+    const unsigned expectedWrites=171u+(self==2?0u:32u)+(phase<4?0u:25u);
+    if(stream.restartPendingProgressNpcPoll!=4||stream.restartOverlappingAssembliesPoll+1u!=unsigned(phase)||
+        !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self))||
+        now!=base+times[phase-1])return nullptr;
+    auto& npc=stream.restartNpcIO;auto& objects=stream.restartObjectRing;auto& part=stream.partIO;
+    const auto before=npc.locals;const auto objectBefore=objects.locals;const auto retired=stream.restartRetiredNpc;
+    const auto generations=stream.generations;const auto generation=part.publication.Generation();
+    const auto partWrites=part.writes,partLeased=part.leasedWrites;
+    const auto observations=part.observations,confirmations=part.confirmations;
+    std::array<OriginalUnitPropPartSample,5> beforeParts{},afterParts{};
+    const auto readParts=[&](auto& rows){
+        for(uint8_t i=0;i<4;++i)assert(part.SampleOriginalPart(part.authored,i,rows[i])&&
+            !rows[i].healthBits&&rows[i].definition==UINT32_MAX);
+        assert(part.SampleOriginalPart(part.neighbor,0,rows[4]));
+    };
+    readParts(beforeParts);
+    assert(npc.writes==expectedWrites-(refresh?25u:0u)&&npc.verifications==npc.writes&&!npc.objectCalls&&
+        objects.ingested==78&&objects.writes==78&&objects.resolves==78&&objects.verifications==78&&generation==7&&
+        !stream.objects.Pending()&&!stream.objects.Poisoned()&&stream.npcs.Tick()==npcTick-(refresh?1u:0u)&&
+        stream.npcs.Fresh(now)&&stream.players.Tick()==tick&&stream.players.Fresh(now));
+    const auto oldNpcs=stream.npcs;
+    if(refresh){
+        std::array<jint,3+6*25> raw{};
+        if(env->GetArrayLength(npcFrame)!=jsize(raw.size())||env->ExceptionCheck())return nullptr;
+        env->GetIntArrayRegion(npcFrame,0,jsize(raw.size()),raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        std::array<int32_t,3+6*25> words{};
+        for(std::size_t i=0;i<words.size();++i)words[i]=int32_t(raw[i]);
+        if(uint32_t(words[1])!=npcTick||words[2]!=25||
+            !stream.npcs.IngestScoped(key,words.data(),words.size(),now-2,uint32_t(remaining),[now]{return now;}))return nullptr;
+        assert(stream.barrier.Observe(key,scene,stream.players,stream.npcs,now));
+    }
+    const uint64_t expiry=base+(phase<4?1116u:1128u);
+    assert(stream.npcs.Fresh(expiry)&&!stream.npcs.Fresh(expiry+1u));
+    const auto humans=stream.players;const auto npcs=stream.npcs;
+    assert(stream.npcs.Tick()==npcTick&&stream.npcs.SameAcceptedFrame(oldNpcs,now)==!refresh&&
+        stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now)&&
+        stream.restartNpcApplication.Tick(npc,stream.barrier,key,scene,stream.players,stream.npcs,
+            stream.objects,now)==OriginalCanonicalApplyStatus::Applied);
+    constexpr std::size_t header=36;
+    std::array<jbyte,header+27*16> bytes{};
+    if(env->GetArrayLength(objectiveFrame)!=jsize(bytes.size())||env->ExceptionCheck())return nullptr;
+    env->GetByteArrayRegion(objectiveFrame,0,jsize(bytes.size()),bytes.data());
+    if(env->ExceptionCheck())return nullptr;
+    std::size_t pos=0;
+    const auto match=[&](uint64_t value,unsigned width){
+        for(unsigned i=width;i>0;--i)
+            if(uint8_t(bytes[pos++])!=uint8_t(value>>(8u*(i-1))))return false;
+        return true;
+    };
+    for(auto value:scope.session)if(!match(value,1))return nullptr;
+    if(!match(uint64_t(scope.token),8)||!match(uint64_t(scope.rosterRevision),4)||
+        !match(uint64_t(scope.mission),1)||!match(uint64_t(scope.stage),2)||
+        !match(uint64_t(scope.sceneEpoch),4)||!match(uint64_t(scope.participants),1))return nullptr;
+    assert(pos==header);
+    OriginalObjectiveStorySnapshot selected{};selected.scope=scope;
+    for(std::size_t i=header;i<bytes.size();++i)selected.records.push_back(uint8_t(bytes[i]));
+    PreparedOriginalObjectiveStory checked{};
+    assert(PrepareOriginalObjectiveStorySnapshot(selected,scope,ids,checked)&&checked.values.size()==27);
+
+
+    const auto clock=[now]{return now;};
+    bo_story::GuestCommittedIndependentPresentationState split{};
+    assert(bo_story::PrepareGuestCommittedIndependentPresentation(stream.mission,ticket,&selected,
+        scope,ids,key,scene,stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,
+        stream.generations,true,true,clock,split)&&split.battle&&split.progress&&split.bodies);
+    bo_story::GuestCommittedPresentationState unified{};
+    assert(stream.presentation.Poll(stream.mission,ticket,&selected,scope,ids,key,scene,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,clock,unified)&&
+        unified.scene.visible&&unified.bodies);
+    const auto others=uint8_t(ticket.participants&~(1u<<(self-1)));
+    const uint32_t npcMask=phase<4?((1u<<2)|(1u<<17)|(1u<<31)):0x80ffffffu;
+    const uint64_t currentAt=base+750u;
+    assert(unified.scene.scope==scope&&unified.scene.humanTick==tick&&unified.scene.npcTick==npcTick&&
+        unified.scene.allyMask==others&&unified.scene.npcMask==npcMask&&unified.scene.objectives==checked.values&&
+        split.progress->objectives.values==checked.values&&split.battle->npcCount==members&&split.battle->allyCount==count-1&&
+        unified.bodies->sourceTick==tick&&unified.bodies->receiptMs==currentAt&&unified.bodies->count==count-1&&
+        split.bodies->receiptMs==currentAt);
+    bo_story::BodyDisplayChange change{};
+    assert(stream.restartIndividualDisplay.Poll(ticket,uint8_t(self),3,unified.bodies,change)&&
+        change.current.sourceTick==tick&&change.current.receiptMs==currentAt&&change.current.visibleMask==others&&
+        !change.replaceAll&&!change.addedMask&&!change.retiredMask&&!change.movedMask&&
+        !change.current.bodies[self].id);
+    std::array<jint,15+6*3+27*10+6*25> result{};std::size_t used=0;
+    const jint fields[]={jint(tick),jint(npcTick),others,27,jint(npc.writes),jint(objects.writes),jint(generation),
+        change.replaceAll?1:0,change.addedMask,change.retiredMask,change.movedMask,count-1,jint(change.current.receiptMs),
+        jint(members),jint(sequence)};
+    for(jint word:fields)result[used++]=word;
+    for(uint8_t id=1;id<=count;++id){
+        if(id==self)continue;
+        const auto& current=change.current.bodies[id];constexpr int moved=1;
+        assert(current.id==id&&bo_story::SameBodyDisplayAssignment(current,stream.restartBeforeGap.bodies[id])&&
+            current.xCm==2130+70*id+(id==1?80:0)+40*id*moved&&current.yCm==-2220-80*id-12*id*moved&&
+            current.zCm==710+13*id+3*id*moved&&current.yawCentiDeg==540*id+100+20*id*moved&&current.flags==(id+1+moved)%4);
+        const auto& ally=unified.scene.allies[id];
+        assert(ally.id==id&&ally.x==current.xCm&&ally.y==current.yCm&&ally.z==current.zCm&&
+            ally.yaw==current.yawCentiDeg&&ally.flags==current.flags);
+        const jint values[]={id,current.xCm,current.yCm,current.zCm,current.yawCentiDeg,current.flags};
+        for(jint word:values)result[used++]=word;
+    }
+    for(std::size_t i=0;i<unified.scene.objectives.size();++i){
+        const auto& row=unified.scene.objectives[i];
+        const auto counter=2000+2*i+(i%3==0?7:i%3==1?11:13)+(i%3==0?17:i%3==1?19:23)+
+            (i==0?7:0)+(i==26?13:0)+(i==13?5:0)+(i==6?9:0)+(i==20&&sequence==14?11:0);
+        assert(row.descriptorId==ids[i]&&row.counter==counter&&row.state==3u);
+        for(auto value:row.descriptorId)result[used++]=jint(value);
+        result[used++]=jint(row.counter);result[used++]=jint(row.state);
+    }
+    for(uint8_t i=0;i<split.battle->npcCount;++i){
+        const auto& row=split.battle->npcs[i];
+        const OriginalNpcValue expected{row.slot,row.flags,row.x,row.y,row.z,row.healthCenti};
+        assert(unified.scene.npcs[row.slot]==row&&npc.locals[row.slot].value==expected);
+        for(jint word:std::array<jint,6>{row.slot,row.x,row.y,row.z,row.healthCenti,row.flags})result[used++]=word;
+    }
+    for(uint8_t slot=0;slot<32;++slot){
+        const auto& row=npc.locals[slot];
+        if(refresh&&(npcMask&(1u<<slot))){
+            assert(row.actor==before[slot].actor&&row.generation==before[slot].generation&&
+                row.writes==before[slot].writes+1);
+        }else assert(row==before[slot]);
+    }
+    readParts(afterParts);
+    assert(beforeParts==afterParts&&part.publication.Generation()==generation&&part.writes==partWrites&&
+        part.leasedWrites==partLeased&&part.observations==observations&&part.confirmations==confirmations&&
+        npc.writes==expectedWrites&&npc.verifications==npc.writes&&!npc.objectCalls&&
+        objects.locals==objectBefore&&objects.ingested==78&&objects.writes==78&&
+        objects.resolves==78&&objects.verifications==78&&
+        stream.restartRetiredNpc==retired&&stream.generations==generations&&!stream.objects.Pending()&&
+        !stream.objects.Poisoned()&&stream.players.SameAcceptedFrame(humans,now)&&stream.npcs.SameAcceptedFrame(npcs,now));
+    assert(stream.npcs.Fresh(expiry)&&!stream.npcs.Fresh(expiry+1u));
+    assert(used==15u+6u*unsigned(count-1)+27u*10u+members*6u&&used<=result.size());
+    auto out=env->NewIntArray(jsize(used));if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());if(env->ExceptionCheck())return nullptr;
+    ++stream.restartOverlappingAssembliesPoll;return out;
 }
 
 

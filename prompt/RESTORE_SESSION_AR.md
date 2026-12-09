@@ -1,3 +1,13 @@
+## Chat Work — تداخل تجميع NPC والأهداف باستقلال، 2026-12-09
+
+على `831411989b94784368bff35044a0c64e1fb21e07`: Story48286154889/job148241267643 وUDP48286154881 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_NPC_JVM_JNI_PASS pending=6 npc=6 completed=6 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24 writes=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: مجمع NPC الفعلي tick32 (24+1) ومجمع الأهداف seq14 (27 وصفاً)؛ رأس NPC ثم رأس الأهداف ثم ذيل الأهداف ثم ذيل NPC. يبقى NPC31 دون كتابة حتى اكتمال القائمة، والأهداف seq13 حتى ذيلها. وقت أول جزء NPC778 محفوظ وميزانية338ms وحد صلاحية1128/1129. تطبيق25 عضواً مرة واحدة لكل منظور وثبات7 غير أعضاء والهوية، البشر tick32+count وreceipt750 والأحداث78 والأجزاء، ثم poll هادئ. لا استنتاج محرك أو شبكة فعلية. لا تغيير إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_OVERLAPPING_ASSEMBLIES_JVM_JNI_PASS npcPending=6 objectivePending=6 objectiveComplete=6 npcComplete=6 quiet=6 bodyRows=70 objectiveRows=810 npcRows=354 writes=150 stable=30. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تحديث NPC أثناء تجميع تقدم المهمة، 2026-12-09
 
 على `49fc8c07772a24d5347d70ac8c18e1d8ee52866c`: Story48284417945/job148235135507 وUDP48284417947 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_HUMAN_JVM_JNI_PASS pending=6 human=6 completed=6 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
