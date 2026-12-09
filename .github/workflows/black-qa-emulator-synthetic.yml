@@ -352,3 +352,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_mprotect_positive_archive.mjs
       - name: Verify host pipe capacity shrink archive only
         run: node qa/black-android-emulator/verify_host_pipe_capacity_shrink_archive.mjs
+      - name: Verify host posix_fallocate archive only
+        run: node qa/black-android-emulator/verify_host_posix_fallocate_archive.mjs
