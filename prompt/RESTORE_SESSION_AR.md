@@ -1,3 +1,13 @@
+## Chat Work — استقلال استئناف نية المشي للضيف عن استمرار المضيف، 2026-12-09
+
+على `975fcfd14a47e19a35208e2600a5ac578cd60fe5`: Story48379881629/job148574664059 وUDP48379881631 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_GAP_JVM_JNI_PASS captures=6 publications=3 samples=24 boundary=6 hidden=6 quiet=6 recovered=6 bodyRows=28 retired=14 added=14 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: بعد استعادة tick59، تقارير pad صالحة للجميع عبر tap/codec/inbox والمجدول frames65..66/ticks60..61. يواصل المضيف سياق الحركة؛ الضيفان2/3 يمشيان والضيف4 يتوقف بعد عينتي X/Z ثابتتين. بعد إعادة ظهور أجسام الضيف يحتاج منتقي الحركة عينتين جديدتين؛ قراءة tick60 ثانية لا تحتسب حركة جديدة. tick61 يعيد نية المشي للضيفين2/3 بينما4 واقف. قراءة مستقلة Java لنية المضيف وإحداثيات وصفوف كل ضيف؛ receipt+1290/+1320 وNPC37 والأهداف seq19 والأحداث125 والأجزاء بلا كتابة إضافية. لا تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_RESUME_JVM_JNI_PASS captures=12 publications=6 hostClips=12 samples=18 first=6 repeated=6 second=6 bodyRows=42 walking=6 duplicateIdle=14 objectiveRows=324 npcRows=384. لا تشغيل محلي؛ CI التلقائي مطلوب. لا renderer أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — انتهاء صلاحية العرض ثم استعادته من المجدول، 2026-12-09
 
 على `5582708bce947b9d7d59b4505284f1d53ebe3af0`: Story48378027103/job148568011509 وUDP48378027061 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_CLIP_SWITCH_JVM_JNI_PASS captures=12 publications=6 samples=12 bodyRows=28 walking=10 started=3 stopped=3 objectiveRows=324 npcRows=384. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

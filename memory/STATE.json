@@ -1,4 +1,24 @@
 {
+  "workChatRestartSchedulerMotionResumeJvmJni": {
+    "date": "2026-12-09",
+    "base": "975fcfd14a47e19a35208e2600a5ac578cd60fe5",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48379881629,
+      "storyJob": 148574664059,
+      "udp": 48379881631,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_GAP_JVM_JNI_PASS captures=6 publications=3 samples=24 boundary=6 hidden=6 quiet=6 recovered=6 bodyRows=28 retired=14 added=14 objectiveRows=162 npcRows=192",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: after restored tick59 guest display, two fresh ordinary pad reports via tap/codec/scoped inbox/actual synthetic scheduler frames65..66/ticks60..61. Host clips continue from uninterrupted source (peer2/3 walk, peer4 stops after two stationary X/Z samples); guest idle baseline after prior hide requires two new feet observations before peers2/3 walk. A repeated read of tick60 cannot count twice. Host clip words and per-recipient Java coordinate/clip oracle; identity, receipts, NPC37/object125/part and objective seq19 preserved. Prior phase assertions unchanged; no production/guard/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_RESUME_JVM_JNI_PASS captures=12 publications=6 hostClips=12 samples=18 first=6 repeated=6 second=6 bodyRows=42 walking=6 duplicateIdle=14 objectiveRows=324 npcRows=384 expected; automatic CI required; not run locally.",
+    "blocker": "Detached synthetic host and guest presentation, no original animation renderer, engine, live TLS or two-phone proof.",
+    "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSchedulerMotionGapJvmJni": {
     "date": "2026-12-09",
     "base": "5582708bce947b9d7d59b4505284f1d53ebe3af0",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: after verified tick58, read the same accepted source at receipt+80 then +81/+82 ms (read-only presentation, no barrier Observe on expired pair); retire all visible rows once, no repeated retirement, NPC37 still fresh, historical quorum under 100ms but exact application false. Next genuine scheduler frame64/tick59 with fresh ordinary reports and receipt+1260 restores absolute rows with same identities, new idle baselines and original NPC37/object125/part/objective seq19 unchanged. Java independent oracle and prior assertions retained; no production/guard/workflow/lab change.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_GAP_JVM_JNI_PASS captures=6 publications=3 samples=24 boundary=6 hidden=6 quiet=6 recovered=6 bodyRows=28 retired=14 added=14 objectiveRows=162 npcRows=192 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_GAP_JVM_JNI_PASS captures=6 publications=3 samples=24 boundary=6 hidden=6 quiet=6 recovered=6 bodyRows=28 retired=14 added=14 objectiveRows=162 npcRows=192 verified in Story48379881629/job148574664059; UDP48379881631 success; no manual rerun.",
     "blocker": "Read-only detached presentation scenario, not live render/engine or a long-gap requalification test; no two-phone evidence.",
     "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
