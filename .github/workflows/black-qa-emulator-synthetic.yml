@@ -308,3 +308,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_dirfd_rename_archive.mjs
       - name: Verify host epoll duplicate lifetime archive only
         run: node qa/black-android-emulator/verify_host_epoll_duplicate_lifetime_archive.mjs
+      - name: Verify host nonblocking scope archive only
+        run: node qa/black-android-emulator/verify_host_nonblocking_scope_archive.mjs
