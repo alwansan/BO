@@ -1,4 +1,24 @@
 {
+  "workChatRestartInterleavedFreshPadReportsJvmJni": {
+    "date": "2026-12-09",
+    "base": "fb6cb424a9caaf79559d82259dfe117db98a7a49",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48316066577,
+      "storyJob": 148345667356,
+      "udp": 48316066280,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_INDEPENDENT_ACTION_RELEASE_JVM_JNI_PASS captures=18 bothActions=7 singleAction=10 noActions=1 publications=9 wireRows=60 hostRows=27 objectiveViews=18",
+      "disposition": "Exact existing CI marker verified; no manual reruns."
+    },
+    "change": "Fixture only: continue same committed tap/reader, Java codec, scoped inbox, controls and scheduler frames28..30/ticks23..25 at offsets1390/1410/1430. Peer2 sends seq14 with Y-only movement/jump/reversed look; peer3 when present sends seq13 with X-only movement/fire/reversed look at next poll. No new report at final poll. Other peers retain exact previous seq/axes/buttons until independently updated, within original 75ms hold and 3-ingest limit. Check changed mask only for sender, no false clears, exact retained port rows, independent accumulated positions, fresh source projections and stable objectives seq17. No production/guards/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_INTERLEAVED_FRESH_PAD_REPORTS_JVM_JNI_PASS captures=5 retained=13 quiet=4 publications=9 wireRows=60 hostRows=27 objectiveViews=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic input and pose fixture only, not real network, native engine or two-phone gameplay proof.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartIndependentActionReleaseJvmJni": {
     "date": "2026-12-09",
     "base": "30e3eb165c8907647eea922fac086a85b30bbe02",

@@ -1,3 +1,13 @@
+## Chat Work — تقارير الضيوف المتعاقبة دون تجديد مدخلات الآخرين، 2026-12-09
+
+على `fb6cb424a9caaf79559d82259dfe117db98a7a49`: Story48316066577/job148345667356 وUDP48316066280 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_INDEPENDENT_ACTION_RELEASE_JVM_JNI_PASS captures=18 bothActions=7 singleAction=10 noActions=1 publications=9 wireRows=60 hostRows=27 objectiveViews=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس tap/reader وJava codec وinbox ومجدول المضيف frames28..30 والنشر ticks23..25. offsets1390/1410/1430: الضيف2 فقط يرسل seq14 بحركة Y وقفز وعكس النظر، ثم الضيف3 عند وجوده فقط يرسل seq13 بحركة X وإطلاق وعكس النظر، ثم لا تقرير جديد. كل الصفوف الأخرى تحتفظ بالتسلسل والقيم السابقة دون انتهاء أو تجديد؛ ضمن مهلة75ms وثلاث عمليات إدخال الأصلية. تحقق من changedMask للمرسل وحده وعدم مسح غيره، واستمرار المواضع المستقلة والمنافذ وقراءات النشر وثبات الأهداف seq17. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_INTERLEAVED_FRESH_PAD_REPORTS_JVM_JNI_PASS captures=5 retained=13 quiet=4 publications=9 wireRows=60 hostRows=27 objectiveViews=18. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول ومخازن اصطناعية فقط، لا محرك حقيقي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تحرير زر واحد دون إيقاف الحركة أو الزر الآخر، 2026-12-09
 
 على `30e3eb165c8907647eea922fac086a85b30bbe02`: Story48314194334/job148339072510 وUDP48314194315 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_ORTHOGONAL_PAD_SWITCH_JVM_JNI_PASS captures=12 xOnlyPorts=5 yOnlyPorts=5 stationaryPorts=2 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
