@@ -1,3 +1,13 @@
+## Chat Work — استقلال قراءة وضعيات الإطار عن تقرير التحكم اللاحق للتحديث، 2026-12-10
+
+على `8f3a639975c4509baa6f7d07a43e7eb11a8dde02`: Story48420149235/job148718871175 وUDP48420149230 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_SCHEDULED_LATEST_PAD_PASS cases=12 frames=36 seeds=28 reports=24 previews=48 rows=112 visits=84 held=12 neutral=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار المجدول والصندوق المعزولين، 12 دورة لكل ضيف بالتناوب ضمن 2–4 بشر ومرحلتين. تحديث واحد بتقارير صالحة، ثم تقرير حركة معاكسة وقفز للضيف المختار بعد Update وقبل قراءة العالم. أحدث معاينة تتغير دون تغيير المواضع أو عداد الإطارات أو اللقطة القديمة. التقاط مستقل لصفوف الوضعية من العالم الاصطناعي وUpdated الفعلي للمجدول، نشر متسلسل وقبول القراءات الحالية للمضيف والضيوف مع إخفاء الذات والساعة الأصلية. الإطار التالي دون ingress يطبق أحدث التقرير وينشر المواضع الجديدة فقط. لا تعديل تبادل Java السابق أو الإنتاج أو الحراس أو workflow أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_POST_UPDATE_INPUT_ISOLATION_PASS cases=12 frames=24 seeds=28 reports=12 previews=36 padRows=84 visits=56 captures=24 captureRows=80 hostRows=80 guestViews=56 remoteRows=144. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول وقراءة ونشر واستلام اصطناعية فقط، لا محرك أو حقن تحكم أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اختيار أحدث تحكم قبل دورة المجدول، 2026-12-10
 
 على `978ef3400e38b4acc2fe56662a6c02d1fb7cec6c`: Story48418416184/job148712717708 وUDP48418416168 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_INCOMPLETE_FRAME_INPUT_DEADLINE_PASS cases=12 seeds=28 reports=12 blocked=24 reads=84 rows=184 absent=12 boundaries=24 repeated=24. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
