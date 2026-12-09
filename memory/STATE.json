@@ -1,4 +1,24 @@
 {
+  "workChatRestartPendingProgressHumanJvmJni": {
+    "date": "2026-12-09",
+    "base": "349ff271ab19e166ef343cef33c5ab6a5dbbf19a",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48282779739,
+      "storyJob": 148229447020,
+      "udp": 48282779740,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_OBJECTIVE_COUNTER_ONLY_JVM_JNI_PASS pending=12 completed=12 transitions=12 quiet=6 bodyRows=70 objectiveRows=810 npcRows=90 stable=30",
+      "disposition": "Exact existing CI marker verified; earlier TLS48034423381 and preflight48034423377 remain open. No manual rerun."
+    },
+    "change": "Test-only valid two-part objective seq12 pending head while complete human tick32+count arrives through Java codec and existing JNI pose acceptance. Only host x increases35; exact visible remote change mask and identity stable. Retain complete objective seq11 until tail, then select seq12 with only descriptor13 counter+5; no body change or source renewal on completion. Same independent/unified view, NPC30 and local writes, objects78 and parts unchanged, quiet poll. No production, guards, workflow, lab, live network or engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_HUMAN_JVM_JNI_PASS pending=6 human=6 completed=6 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic detached Java/JNI values only; no live socket, engine or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual rerun of known network failures, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartObjectiveCounterOnlyJvmJni": {
     "date": "2026-12-09",
     "base": "8bd95b601eb2e3f4c35961d8eeeb65c5baa07596",

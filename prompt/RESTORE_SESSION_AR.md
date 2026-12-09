@@ -1,3 +1,13 @@
+## Chat Work — تحديث البشر أثناء تجميع تقدم المهمة، 2026-12-09
+
+على `349ff271ab19e166ef343cef33c5ab6a5dbbf19a`: Story48282779739/job148229447020 وUDP48282779740 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_OBJECTIVE_COUNTER_ONLY_JVM_JNI_PASS pending=12 completed=12 transitions=12 quiet=6 bodyRows=70 objectiveRows=810 npcRows=90 stable=30. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
+
+فجوة مستقلة: رأس أهداف seq12 صالح ومعلق بينما يصل إطار بشر كامل tick32+count عبر Java codec وJNI؛ يتغير x المضيف35 فقط، وقناع تغيّر الصف البعيد1 دون إعادة التعيين. يبقى seq11 المكتمل حتى الذيل ثم seq12 بزيادة عداد الوصف13 فقط، دون تغير عرض البشر أو تجديد وقت المصدر. تحقق من العرضين والمنسق نفسه وثبات NPC30 والأحداث78 والأجزاء والكتابات، ثم poll هادئ. لا استنتاج حركة أو تقدم فعلي داخل المحرك. لا تغيير إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_PENDING_PROGRESS_HUMAN_JVM_JNI_PASS pending=6 human=6 completed=6 quiet=6 bodyRows=56 objectiveRows=648 npcRows=72 stable=24. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح أو إعادة الاختبارات الشبكية المتعثرة. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تبدل عداد هدف مستقل مع ثبات الحالة والهوية، 2026-12-09
 
 على `8bd95b601eb2e3f4c35961d8eeeb65c5baa07596`: Story48280712880/job148222219298 وUDP48280712651 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_STATIONARY_NPC_REFRESH_JVM_JNI_PASS refreshes=12 unchanged=36 writes=36 quiet=6 bodyRows=42 objectiveRows=486 npcRows=54 stable=18. آخر خمسة تشغيلات 5/5؛ TLS48034423381 وpreflight48034423377 السابقان باقيان. لا إعادة يدوية.
