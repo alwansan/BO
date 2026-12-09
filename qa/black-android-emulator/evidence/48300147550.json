@@ -1,0 +1,243 @@
+{
+  "run": 48300147550,
+  "job": 148289953941,
+  "sourceRevision": "fc2283446e543db99e08e6b88e4e289a1f6465c3",
+  "workflowConclusion": "success",
+  "regressionRun": 48300147647,
+  "regressionJob": 148289954757,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48298861541,
+    "archiveOnly": true,
+    "negativeControlsRejected": 169,
+    "comparedBytes": 1320,
+    "fullImageReadbacks": 14,
+    "hostDup2ReplacementVerified": true,
+    "androidDup2ReplacementExecuted": false
+  },
+  "selfTest": {
+    "expectedClosedDescriptors": 20,
+    "expectedComparedBytes": 1106,
+    "expectedDirectoryIdentities": [
+      [
+        0
+      ],
+      [
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "expectedFixtureBytes": 201,
+    "expectedFullReadbacks": 14,
+    "expectedImageSha256": [
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a342676744eff246786eeed1d73bf1f718bb63375673ed7d5e9c79cb12c32225",
+        "a342676744eff246786eeed1d73bf1f718bb63375673ed7d5e9c79cb12c32225"
+      ],
+      [
+        "7b96d2f0f39bebdcb45ce4c78d1d3264437b57742a42485dfc4c876a6ea84d44",
+        "7b96d2f0f39bebdcb45ce4c78d1d3264437b57742a42485dfc4c876a6ea84d44",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a342676744eff246786eeed1d73bf1f718bb63375673ed7d5e9c79cb12c32225"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a342676744eff246786eeed1d73bf1f718bb63375673ed7d5e9c79cb12c32225"
+      ]
+    ],
+    "expectedMissingChecks": [
+      0,
+      1,
+      0,
+      2,
+      2
+    ],
+    "expectedRows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "fixtureAssertions": 14,
+    "hostDirfdRenameExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidDirfdRenameExecuted": false,
+    "cleanupError": false,
+    "cloexecVerified": true,
+    "closedDescriptors": 20,
+    "comparedBytes": 1106,
+    "concurrentRenameTested": false,
+    "crashPersistenceTested": false,
+    "crossFilesystemTested": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_dirfd_rename",
+    "externalNetworkUsed": false,
+    "fixtureBytes": 201,
+    "fullReadbacks": 14,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostDirfdRenameVerified": true,
+    "hostMachine": "x86_64",
+    "missingChecks": 5,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedDirectoryIdentities": [
+      [
+        0
+      ],
+      [
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "observedImageSha256": [
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a342676744eff246786eeed1d73bf1f718bb63375673ed7d5e9c79cb12c32225",
+        "a342676744eff246786eeed1d73bf1f718bb63375673ed7d5e9c79cb12c32225"
+      ],
+      [
+        "7b96d2f0f39bebdcb45ce4c78d1d3264437b57742a42485dfc4c876a6ea84d44",
+        "7b96d2f0f39bebdcb45ce4c78d1d3264437b57742a42485dfc4c876a6ea84d44",
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a342676744eff246786eeed1d73bf1f718bb63375673ed7d5e9c79cb12c32225"
+      ],
+      [
+        "a774a865992204e4b8d527d8ee4ee2aac4fd0f6c6b7d0c3293d88d1f770d4ce3",
+        "a342676744eff246786eeed1d73bf1f718bb63375673ed7d5e9c79cb12c32225"
+      ]
+    ],
+    "observedMissingChecks": [
+      0,
+      1,
+      0,
+      2,
+      2
+    ],
+    "observedRows": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        0,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "oldNameReuseIsolationVerified": true,
+    "outcome": "host_dirfd_rename_oracle_pass",
+    "packageInstallAttempted": false,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "rawDescriptorsRetained": false,
+    "rawPathsRetained": false,
+    "rawPayloadRetained": false,
+    "relativeCreateVerified": true,
+    "relativeUnlinkVerified": true,
+    "renameCalls": 1,
+    "renamedDirectoryIdentityVerified": true,
+    "run": "48300147550",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "fc2283446e543db99e08e6b88e4e289a1f6465c3",
+    "stage": "complete",
+    "symlinkResolutionTested": false,
+    "temporaryDirectoryRetired": true,
+    "timingPerformanceVerified": false,
+    "unlinkCalls": 1
+  },
+  "artifact": {
+    "id": 16283720192,
+    "name": "black-host-dirfd-rename-aggregate",
+    "sizeBytes": 1017,
+    "digest": "sha256:31ccc6d0c6736f57a676a2f8f565bd4f43e507c63b85396def81ccb8fa0426c7",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "8c49ea88e9557dc3c9699ae75943dced19a68c7f",
+    "workflow": "8737906cde2649194d8d699001bbbc18e6da7db3"
+  }
+}

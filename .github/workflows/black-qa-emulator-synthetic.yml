@@ -304,3 +304,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_inotify_oneshot_archive.mjs
       - name: Verify host dup2 replacement archive only
         run: node qa/black-android-emulator/verify_host_dup2_replacement_archive.mjs
+      - name: Verify host directory descriptor rename archive only
+        run: node qa/black-android-emulator/verify_host_dirfd_rename_archive.mjs
