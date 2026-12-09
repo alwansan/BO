@@ -1,3 +1,13 @@
+## Chat Work — تبديل المشي والوقوف بصورة مستقلة من نشرات المجدول، 2026-12-09
+
+على `733f1677f544b26fd28d3b1153ca2f7b991ff570`: Story48371942788/job148546232315 وUDP48371942780 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_CLIPS_JVM_JNI_PASS captures=6 publications=3 samples=24 bodyRows=56 walking=10 quiet=6 yOnlyIdle=6 objectiveRows=162 npcRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: بعد tick56 الموثق، تقريران صالحان لكل ضيف عبر tap/Java codec وصندوق المضيف والمجدول frames62..63/ticks57..58. الضيف2 يوقف حركة X ويواصل Y والنظر والأزرار؛ يبقى في المشي لأول عينة ثم الوقوف للثانية. الضيف3 يبدأ حركة X في عينتين فينتقل إلى المشي؛ الضيف4 يستمر. قراءة كل مستلم من المصدر الجديد وoracle Java للإحداثيات والهوية والـclip، receipts +1128/+1172، بقاء NPC37 والأهداف seq19 والأحداث125 والأجزاء بلا كتابة إضافية. لا تغيير الإنتاج أو الحراس أو workflow أو المختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_CLIP_SWITCH_JVM_JNI_PASS captures=12 publications=6 samples=12 bodyRows=28 walking=10 started=3 stopped=3 objectiveRows=324 npcRows=384. لا تشغيل محلي؛ CI التلقائي مطلوب. لا renderer أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اختيار نية حركة الأجسام من نشرات المجدول، 2026-12-09
 
 على `ae650cc4eb8c3efd0ddb525617ed2f74d124c523`: Story48369783642/job148538534775 وUDP48369783613 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_DISPLAY_SAMPLE_JVM_JNI_PASS samples=24 interpolated=12 endpoints=12 boundary=6 fallback=6 bodyRows=56 midpointRows=28. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

@@ -11831,7 +11831,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_sampleRestartSchedulerDi
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartSchedulerMotionNext(
     JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray raw,jboolean fromTouch,jlong localAt){
-    if(!env||count<2||count>4||self<2||self>count||phase!=1||
+    if(!env||count<2||count>4||self<2||self>count||(phase<1||phase>3)||
        !raw||localAt<=0)return nullptr;
     auto& stream=sparseGuestWorlds[std::size_t(count)*5u+std::size_t(self)];
     auto& host=sparse[std::size_t(count)];
@@ -11846,7 +11846,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartSchedulerM
        stream.restartInterleavedFreshPadReportsPoll!=unsigned(self==2||self==3)||
        stream.restartHeldPadRefreshPoll!=1||
        stream.restartIndependentLookRecenterPoll!=2||
-       stream.restartAnalogActionThresholdPoll!=3||stream.restartAxisBoundaryPoll!=3||stream.restartLookRangePoll!=3||stream.restartSameMillisecondPoll!=2||stream.restartQueuedPadPoll!=2||stream.restartMotionAgeSplitPoll!=2||stream.restartPollLimitPoll!=unsigned(self==2?2:6)||stream.restartControlSourceSwitchPoll!=2||stream.restartSchedulerObjectiveCompletionPoll!=2||stream.restartSchedulerSkipCapturePoll!=2||stream.restartSchedulerObjectSuffixPoll!=3||stream.restartSchedulerAfterEventsCapturePoll!=1||stream.restartSchedulerDisplayPoll!=4||stream.restartSchedulerMotionDisplayPoll!=2||stream.restartSchedulerMotionNextCapturePoll!=unsigned(phase-1)||
+       stream.restartAnalogActionThresholdPoll!=3||stream.restartAxisBoundaryPoll!=3||stream.restartLookRangePoll!=3||stream.restartSameMillisecondPoll!=2||stream.restartQueuedPadPoll!=2||stream.restartMotionAgeSplitPoll!=2||stream.restartPollLimitPoll!=unsigned(self==2?2:6)||stream.restartControlSourceSwitchPoll!=2||stream.restartSchedulerObjectiveCompletionPoll!=2||stream.restartSchedulerSkipCapturePoll!=2||stream.restartSchedulerObjectSuffixPoll!=3||stream.restartSchedulerAfterEventsCapturePoll!=1||stream.restartSchedulerDisplayPoll!=4||stream.restartSchedulerMotionDisplayPoll!=unsigned(phase==1?2:phase+2)||stream.restartSchedulerMotionNextCapturePoll!=unsigned(phase-1)||
        host.restartRecoveryCapture!=3||host.restartResumedInputPoll!=3||host.restartOrdinaryInputPoll!=3||
        host.restartStaggeredInputPoll!=3||host.restartStationaryLookActionsPoll!=2||host.restartOrthogonalPadSwitchPoll!=2||host.restartIndependentActionReleasePoll!=3||host.restartInterleavedFreshPadReportsPoll!=3||host.restartHeldPadRefreshPoll!=2||host.restartIndependentLookRecenterPoll!=2||host.restartAnalogActionThresholdPoll!=3||host.restartAxisBoundaryPoll!=3||host.restartLookRangePoll!=3||host.restartSameMillisecondPoll!=2||host.restartQueuedPadPoll!=2||host.restartMotionAgeSplitPoll!=2||host.restartPollLimitPoll!=6||host.restartControlSourceSwitchPoll!=2||host.restartSchedulerSkipPoll!=2||host.restartSchedulerAfterEventsPoll!=1||host.restartSchedulerMotionNextPoll!=unsigned(phase-1)||at<=stream.padReadAt||
        !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self)))
@@ -11888,7 +11888,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartSchedulerM
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartSchedulerMotionNext(
     JNIEnv* env,jclass,jint count,jint phase,jintArray envelope,jlong localAt){
-    if(!env||count<2||count>4||phase!=1||!envelope||localAt<=0)
+    if(!env||count<2||count>4||(phase<1||phase>3)||!envelope||localAt<=0)
         return nullptr;
     auto& host=sparse[std::size_t(count)];
     const auto ticket=restartTicket(count);
@@ -11899,7 +11899,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartSchedulerMoti
         if(stream.restartRecoveryPoll!=5||stream.restartResumedPadPoll!=2||
             stream.restartSimultaneousGuestMotionEventBacklogPoll!=4||stream.restartOrdinaryPadPoll!=2||
             stream.restartStaggeredPadPoll!=unsigned(self==2?2:1)||
-            stream.restartStationaryLookActionsPoll!=2||stream.restartOrthogonalPadSwitchPoll!=2||stream.restartIndependentActionReleasePoll!=3||stream.restartInterleavedFreshPadReportsPoll!=unsigned(self==2||self==3)||stream.restartHeldPadRefreshPoll!=1||stream.restartIndependentLookRecenterPoll!=2||stream.restartAnalogActionThresholdPoll!=3||stream.restartAxisBoundaryPoll!=3||stream.restartLookRangePoll!=3||stream.restartSameMillisecondPoll!=2||stream.restartQueuedPadPoll!=2||stream.restartMotionAgeSplitPoll!=2||stream.restartPollLimitPoll!=unsigned(self==2?2:6)||stream.restartControlSourceSwitchPoll!=2||stream.restartSchedulerObjectiveCompletionPoll!=2||stream.restartSchedulerSkipCapturePoll!=2||stream.restartSchedulerObjectSuffixPoll!=3||stream.restartSchedulerAfterEventsCapturePoll!=1||stream.restartSchedulerDisplayPoll!=4||stream.restartSchedulerMotionDisplayPoll!=2||stream.restartSchedulerMotionNextCapturePoll!=unsigned(phase))
+            stream.restartStationaryLookActionsPoll!=2||stream.restartOrthogonalPadSwitchPoll!=2||stream.restartIndependentActionReleasePoll!=3||stream.restartInterleavedFreshPadReportsPoll!=unsigned(self==2||self==3)||stream.restartHeldPadRefreshPoll!=1||stream.restartIndependentLookRecenterPoll!=2||stream.restartAnalogActionThresholdPoll!=3||stream.restartAxisBoundaryPoll!=3||stream.restartLookRangePoll!=3||stream.restartSameMillisecondPoll!=2||stream.restartQueuedPadPoll!=2||stream.restartMotionAgeSplitPoll!=2||stream.restartPollLimitPoll!=unsigned(self==2?2:6)||stream.restartControlSourceSwitchPoll!=2||stream.restartSchedulerObjectiveCompletionPoll!=2||stream.restartSchedulerSkipCapturePoll!=2||stream.restartSchedulerObjectSuffixPoll!=3||stream.restartSchedulerAfterEventsCapturePoll!=1||stream.restartSchedulerDisplayPoll!=4||stream.restartSchedulerMotionDisplayPoll!=unsigned(phase==1?2:phase+2)||stream.restartSchedulerMotionNextCapturePoll!=unsigned(phase))
             return nullptr;
     }
     const auto at=Clock::time_point{milliseconds(localAt)},now=at+milliseconds(3);
@@ -11948,10 +11948,10 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartSchedulerMoti
             const uint32_t sequence=uint32_t((id==2?41:id==3?44:43)+phase);
             // Independent ordinary reports continue for every guest,
             // even when a receiver misses one world publication.
-            constexpr int latest[3][1][6]={
-                {{8192,0,-320,160,255,0}},
-                {{0,-8192,640,-480,0,255}},
-                {{8192,8192,-960,800,0,255}}
+            constexpr int latest[3][3][6]={
+                {{8192,0,-320,160,255,0},{0,8192,111,-222,0,255},{0,-8192,-333,444,255,0}},
+                {{0,-8192,640,-480,0,255},{8192,0,-555,666,255,0},{-8192,0,777,-888,0,255}},
+                {{8192,8192,-960,800,0,255},{8192,0,999,-1100,0,255},{-8192,8192,-1222,1333,255,0}}
             };
             const auto& want=latest[id-2][phase-1];
             const int lx=want[0],ly=want[1],rx=want[2],ry=want[3];
@@ -11986,25 +11986,25 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartSchedulerMoti
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartSchedulerMotionNext(
     JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray packed,jbyteArray objectiveFrame,jlong localAt){
-    if(!env||!objectiveFrame||count<2||count>4||self<2||self>count||phase!=1||localAt<=0||!packed)
+    if(!env||!objectiveFrame||count<2||count>4||self<2||self>count||(phase<1||phase>3)||localAt<=0||!packed)
         return nullptr;
     auto& host=sparse[std::size_t(count)];auto& stream=sparseGuestWorlds[std::size_t(count)*5u+self];
     const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
     const auto scope=restartObjectiveScope(count);const auto ids=restartObjectiveIds();
     const uint64_t base=900000u+10000u*count+1000u*self+410u;
     const uint64_t at=uint64_t(localAt),now=at+2u,scene=uint64_t(6800+10*count+self);
-    constexpr uint32_t tick=56;
+    const uint32_t tick=uint32_t(55+phase);
     const uint64_t receipt=at;
     if(host.restartControlSourceSwitchPoll!=2||host.restartSchedulerSkipPoll!=2||host.restartSchedulerAfterEventsPoll!=1||host.restartSchedulerMotionNextPoll!=unsigned(phase)||
         stream.restartSchedulerGuestReadbackPoll!=2||stream.restartSchedulerObjectiveCompletionPoll!=2||
         stream.restartSchedulerSkipCapturePoll!=2||stream.restartSchedulerSkipReadbackPoll!=2||
         stream.restartSchedulerObjectSuffixPoll!=3||stream.restartSchedulerAfterEventsCapturePoll!=1||stream.restartSchedulerAfterEventsReadbackPoll!=1||
-        stream.restartSchedulerMotionDisplayPoll!=2||stream.restartSchedulerMotionNextCapturePoll!=unsigned(phase)||
-        stream.restartSchedulerMotionNextReadbackPoll+1u!=unsigned(phase)||at!=base+1084u||
+        stream.restartSchedulerMotionDisplayPoll!=unsigned(phase==1?2:phase+2)||stream.restartSchedulerMotionNextCapturePoll!=unsigned(phase)||
+        stream.restartSchedulerMotionNextReadbackPoll+1u!=unsigned(phase)||at!=base+1084u+44u*unsigned(phase-1)||
         !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self)))
         return nullptr;
     const auto oldHumans=stream.players;const auto npcs=stream.npcs;
-    constexpr uint32_t previousTick=55;
+    const uint32_t previousTick=tick-1u;
     assert(stream.players.Tick()==previousTick&&stream.players.Fresh(now));
     if(packed){
         const auto n=env->GetArrayLength(packed);
@@ -12127,18 +12127,18 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_consumeRestartSchedulerM
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_racas_black_coop_CommittedHostInputWireFixture_readRestartSchedulerMotion(
     JNIEnv* env,jclass,jint count,jint self,jint phase,jlong localAt){
-    if(!env||count<2||count>4||self<2||self>count||phase<1||phase>4||localAt<=0)return nullptr;
+    if(!env||count<2||count>4||self<2||self>count||phase<1||phase>6||localAt<=0)return nullptr;
     auto& host=sparse[std::size_t(count)];auto& stream=sparseGuestWorlds[std::size_t(count)*5u+self];
     const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
     const uint64_t base=900000u+10000u*count+1000u*self+410u;
     const uint64_t now=uint64_t(localAt),scene=uint64_t(6800+10*count+self);
-    constexpr std::array<uint64_t,4> offsets{1030,1060,1086,1090};
-    const uint32_t tick=phase==1?54u:phase==2?55u:56u;
-    const uint64_t receipt=base+(phase==1?978u:phase==2?1040u:1084u);
-    if(host.restartSchedulerAfterEventsPoll!=unsigned(phase>=2)||host.restartSchedulerMotionNextPoll!=unsigned(phase>=3)||
+    constexpr std::array<uint64_t,6> offsets{1030,1060,1086,1090,1130,1174};
+    const uint32_t tick=phase==1?54u:phase==2?55u:phase<=4?56u:uint32_t(phase+52);
+    const uint64_t receipt=base+(phase==1?978u:phase==2?1040u:phase<=4?1084u:1084u+44u*unsigned(phase-4));
+    if(host.restartSchedulerAfterEventsPoll!=unsigned(phase>=2)||host.restartSchedulerMotionNextPoll!=unsigned(phase>=5?phase-3:phase>=3?1:0)||
         stream.restartSchedulerObjectSuffixPoll!=3||stream.restartSchedulerAfterEventsReadbackPoll!=unsigned(phase>=2)||
         stream.restartSchedulerDisplayPoll!=(phase==1?1u:4u)||
-        stream.restartSchedulerMotionNextReadbackPoll!=unsigned(phase>=3)||
+        stream.restartSchedulerMotionNextReadbackPoll!=unsigned(phase>=5?phase-3:phase>=3?1:0)||
         stream.restartSchedulerMotionDisplayPoll+1u!=unsigned(phase)||now!=base+offsets[phase-1]||
         !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self)))return nullptr;
     const auto humans=stream.players;const auto npcs=stream.npcs;
@@ -12157,7 +12157,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_readRestartSchedulerMoti
     bo_story::CommittedBodyMotionDisplayState shown{};
     assert(stream.restartSchedulerMotionDisplay.Poll(ticket,uint8_t(self),3,43,selected,shown));
     const auto mask=uint8_t(ticket.participants&~(1u<<(self-1)));
-    const auto moved=uint8_t((phase==2||phase==3)?mask&~1u:0u);
+    const auto moved=uint8_t((phase==2||phase==3||phase>=5)?mask&~1u:0u);
     const auto& display=shown.display;
     assert(display.current.ticket==ticket&&display.current.sourceTick==tick&&display.current.receiptMs==receipt&&
         display.current.visibleMask==mask&&display.addedMask==(phase==1?mask:0u)&&!display.retiredMask&&
@@ -12170,7 +12170,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_readRestartSchedulerMoti
         if(!(mask&(1u<<(id-1)))){assert(!shown.desiredClip[id]);continue;}
         const auto& row=display.current.bodies[id];
         assert(row.id==id&&bo_story::SameBodyDisplayAssignment(row,stream.restartBeforeGap.bodies[id]));
-        const unsigned clip=phase>=3&&(id==2||id==4)?2u:1u;
+        const unsigned clip=(phase==6?(id==3||id==4):phase>=3&&(id==2||id==4))?2u:1u;
         assert(shown.desiredClip[id]==clip);
         const jint words[]={id,row.xCm,row.yCm,row.zCm,row.yawCentiDeg,row.flags,jint(shown.desiredClip[id])};
         for(jint word:words)result[used++]=word;

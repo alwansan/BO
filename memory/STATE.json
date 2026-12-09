@@ -1,4 +1,24 @@
 {
+  "workChatRestartSchedulerClipSwitchJvmJni": {
+    "date": "2026-12-09",
+    "base": "733f1677f544b26fd28d3b1153ca2f7b991ff570",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48371942788,
+      "storyJob": 148546232315,
+      "udp": 48371942780,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_CLIPS_JVM_JNI_PASS captures=6 publications=3 samples=24 bodyRows=56 walking=10 quiet=6 yOnlyIdle=6 objectiveRows=162 npcRows=192",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: after the existing verified tick56 motion read, two fresh ordinary pad reports for every guest via tap, Java codec, scoped host inbox and original synthetic scheduler frames62..63/ticks57..58. Peer2 X stationary/Y moves with independent look/actions, remains walking for first sample then idle at second; peer3 starts feet-X motion twice and moves on second; peer4 continues feet-X motion. Independent Java coordinates and clip oracle; exact per-recipient identity/receipt; unchanged NPC37 freshness, object125/part counters and objective seq19. Prior phase assertions remain unchanged; no production/guard/workflow/lab changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_CLIP_SWITCH_JVM_JNI_PASS captures=12 publications=6 samples=12 bodyRows=28 walking=10 started=3 stopped=3 objectiveRows=324 npcRows=384 expected; automatic CI required; not run locally.",
+    "blocker": "Detached synthetic scheduler and cosmetic clip intent only; no animation renderer, live TLS, original engine or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSchedulerMotionClipsJvmJni": {
     "date": "2026-12-09",
     "base": "ae650cc4eb8c3efd0ddb525617ed2f74d124c523",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: independent CommittedBodyMotionDisplay seeded at actual scheduler tick54, first motion observation at tick55, fresh reports for next scheduler frame61/tick56; peer2/4 have two nonzero feet-X observations and switch to move, peer3 changes Y only on tick56 and remains idle, host remains idle. Poll current body source a fourth time on same tick56 with no clip or move-hint change. Java independent pose/clip oracle; stable identity and exact receipt, no NPC37/object125/part changes; seq19 objectives retained and checked at new publication. No new animation asset or renderer, production/guard/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_CLIPS_JVM_JNI_PASS captures=6 publications=3 samples=24 bodyRows=56 walking=10 quiet=6 yOnlyIdle=6 objectiveRows=162 npcRows=192 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_MOTION_CLIPS_JVM_JNI_PASS captures=6 publications=3 samples=24 bodyRows=56 walking=10 quiet=6 yOnlyIdle=6 objectiveRows=162 npcRows=192 verified in Story48371942788/job148546232315; UDP48371942780 success; no manual rerun.",
     "blocker": "Detached cosmetic clip intent only, no original animation resource, live TLS, engine or two-phone proof.",
     "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
