@@ -1,3 +1,13 @@
+## Chat Work — تحرير زر واحد دون إيقاف الحركة أو الزر الآخر، 2026-12-09
+
+على `30e3eb165c8907647eea922fac086a85b30bbe02`: Story48314194334/job148339072510 وUDP48314194315 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_ORTHOGONAL_PAD_SWITCH_JVM_JNI_PASS captures=12 xOnlyPorts=5 yOnlyPorts=5 stationaryPorts=2 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: استمرار tap/reader وJava codec وinbox ومجدول المضيف frames25..27 والنشر ticks20..22. الضيف2 حركة قطرية +8192/-8192 والضيف3 -8192/+8192 والضيف4 ثابت عند وجوده. الجميع يمسكون الإطلاق والقفز أولاً؛ ثم الضيف2 يحرر الإطلاق وحده والضيف3 يحرر القفز وحده والضيف4 يستمر بهما؛ ثم الضيف2 إطلاق فقط والضيف3 قفز فقط والضيف4 يحرر كليهما. استمرار النظر وyaw ومحوري الحركة نفسهما، تحقق دقيق من الأعلام والمنافذ والتسلسل وتراكم مواضع المصدر وقراءة النشر وثبات الأهداف seq17. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_INDEPENDENT_ACTION_RELEASE_JVM_JNI_PASS captures=18 bothActions=7 singleAction=10 noActions=1 publications=9 wireRows=60 hostRows=27 objectiveViews=18. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول ومخازن اصطناعية فقط، لا محرك حقيقي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تبديل محور المشي مع استمرار النظر والأزرار، 2026-12-09
 
 على `78a7d017f54e48ec1576cf6ea920b4d8246bebb9`: Story48312534416/job148333202982 وUDP48312534344 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_STATIONARY_LOOK_ACTIONS_JVM_JNI_PASS captures=12 lookOnlyPorts=6 actionPorts=6 publications=6 wireRows=40 stationaryRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

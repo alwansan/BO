@@ -1,4 +1,24 @@
 {
+  "workChatRestartIndependentActionReleaseJvmJni": {
+    "date": "2026-12-09",
+    "base": "30e3eb165c8907647eea922fac086a85b30bbe02",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48314194334,
+      "storyJob": 148339072510,
+      "udp": 48314194315,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_ORTHOGONAL_PAD_SWITCH_JVM_JNI_PASS captures=12 xOnlyPorts=5 yOnlyPorts=5 stationaryPorts=2 publications=6 wireRows=40 hostRows=18 objectiveViews=12",
+      "disposition": "Exact existing CI marker verified; no manual reruns."
+    },
+    "change": "Fixture only: same committed pad tap/reader, Java codec, scoped host inbox, controls and scheduler frames25..27/ticks20..22. Peer2 moves diagonally +8192/-8192; peer3 -8192/+8192; peer4 neutral movement. All initially hold both actions; then peer2 releases fire only, peer3 releases jump only, peer4 retains both; then peer2 holds only fire, peer3 only jump, peer4 releases both. Preserve identical look axes/yaw and independent motion throughout. Check exact sequence, flags, ports, accumulated source poses, guest projections and objective seq17. No production/guards/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_INDEPENDENT_ACTION_RELEASE_JVM_JNI_PASS captures=18 bothActions=7 singleAction=10 noActions=1 publications=9 wireRows=60 hostRows=27 objectiveViews=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic input and pose fixture only, not native firing/jumping, camera, engine or two-phone gameplay proof.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartOrthogonalPadSwitchJvmJni": {
     "date": "2026-12-09",
     "base": "78a7d017f54e48ec1576cf6ea920b4d8246bebb9",
