@@ -1,3 +1,13 @@
+## Chat Work — اكتمال تقدم المهمة على آخر عالم صادر من المجدول، 2026-12-09
+
+على `ee45b47b7f18d06a3c292f6a4ed4e68349fd23d1`: Story48349126650/job148464425725 وUDP48349126305 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_GUEST_READBACK_JVM_JNI_PASS receptions=12 selfExcluded=12 allyRows=28 bodyRows=28 hostRows=12 npcRows=384 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: بعد استقبال tick52 الفعلي من المجدول، تحديث أهداف صالح seq18 بجزأين، يزيد عدادي الوصفين1 و25 بمقدار4 و6. الجزء الأول pending يبقي seq17 نفسه، والثاني يكمل التحديث. قراءة JNI للعرض الموحد والمستقل من صندوق الضيف نفسه، ثبات كل صفوف البشر وNPC36 الكامل32 والهوية والمظهر المثبت، receipt=base+938، القراءة base+946/950 وفحص حد80/81ms دون تجديد الساعة أو المصدر. لا كتابة جديدة للأحداث أو NPC أو الأجزاء. سجلات الأهداف مؤلفة صالحة من Java وليست التقاط محرك. لا تغيير إنتاج/حراس/workflow/مختبر أو TLS حي أو محرك.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_OBJECTIVE_COMPLETION_JVM_JNI_PASS pending=6 completed=6 presentations=12 bodyRows=28 objectiveRows=324 changed=12 npcRows=384. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — إيصال نشر المجدول إلى صندوق الضيف وقراءة أجسام الآخرين، 2026-12-09
 
 على `072c99c95dfd7083da5feca55170e615fc062ea9`: Story48347329280/job148457925864 وUDP48347328877 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_CONTROL_SOURCE_SWITCH_JVM_JNI_PASS captures=12 switches=9 held=6 neutral=3 publications=6 wireRows=40 hostRows=18 objectiveViews=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

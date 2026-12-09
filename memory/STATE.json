@@ -1,4 +1,24 @@
 {
+  "workChatRestartSchedulerObjectiveCompletionJvmJni": {
+    "date": "2026-12-09",
+    "base": "ee45b47b7f18d06a3c292f6a4ed4e68349fd23d1",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48349126650,
+      "storyJob": 148464425725,
+      "udp": 48349126305,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_GUEST_READBACK_JVM_JNI_PASS receptions=12 selfExcluded=12 allyRows=28 bodyRows=28 hostRows=12 npcRows=384 objectiveViews=12",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: new independent objective assembly seq18 with two valid chunks after the actual scheduler-derived guest world tick52; change counters at descriptors 1 and 25 (+4/+6), retain prior seq17 on pending first chunk, complete only on second. Same committed receiver and unified/independent presentation, full exact human/NPC rows and descriptor identity, same pinned assignment, receiver receipt base+938 and native checks at base+946/950, unchanged exact 80/81ms human budget, no new world or NPC frame, no write or age renewal. Java-authored positive objective records, not live engine objective capture. Existing assertions unchanged; no production/guard/workflow/lab/live TLS/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_OBJECTIVE_COMPLETION_JVM_JNI_PASS pending=6 completed=6 presentations=12 bodyRows=28 objectiveRows=324 changed=12 npcRows=384 expected; automatic CI required; not run locally.",
+    "blocker": "Java-authored objective records and detached scheduler/presentation only; no original engine objective updates, actual TLS, rendering or two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSchedulerGuestReadbackJvmJni": {
     "date": "2026-12-09",
     "base": "072c99c95dfd7083da5feca55170e615fc062ea9",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture-only new receiver coverage, not a manual rerun: use existing real scheduler publications 51..52/frames56..57, exact Java snapshot/codec projection packed for each recipient, then new JNI consumer on the same committed guest players inbox, existing barrier and pinned pose gate. Receiver clock base+928/938, verify at +2ms with 80ms budget, independent of host clock. Exclude self from remote read while preserving full roster, exact battle/pinned remote values and stable NPC36 full32 with no new NPC/object writes, objective seq17 retained in Java. Previous host marker assertions unchanged. No actual TLS, renderer, engine or production/guard/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_GUEST_READBACK_JVM_JNI_PASS receptions=12 selfExcluded=12 allyRows=28 bodyRows=28 hostRows=12 npcRows=384 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_GUEST_READBACK_JVM_JNI_PASS receptions=12 selfExcluded=12 allyRows=28 bodyRows=28 hostRows=12 npcRows=384 objectiveViews=12 verified in Story48349126650/job148464425725; UDP48349126305 success; no manual rerun.",
     "blocker": "Offline receiver values and synthetic scheduler only; no actual TLS delivery, real bodies, original engine or two-phone proof.",
     "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
