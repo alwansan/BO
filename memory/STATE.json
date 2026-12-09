@@ -1,4 +1,24 @@
 {
+  "workChatRestartLookRangeJvmJni": {
+    "date": "2026-12-09",
+    "base": "6771e2c5fbdab8e9cd02a83abe3963a5bf93dd6d",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48330294749,
+      "storyJob": 148396612425,
+      "udp": 48330294660,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_AXIS_BOUNDARY_JVM_JNI_PASS captures=18 deadZone=6 firstBin=6 fullScale=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: same guest tap/reader, Java codec, committed scoped inbox, host control consumer and scheduler frames41..43/ticks36..38 offsets1860/1900/1940. Rotating valid raw right-stick (1,-1), (32767,-32768), (-32768,32767), with independent signed yaw metadata +18000/-18000/0. Explicit raw look values and host port expectations, independent left-stick movement/action intent, source-owned heading/height/flags, exact synthetic accumulated positions, source projections and objective seq17. This is exact input value transfer, not real camera behavior or interpolation. No production/guard/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_LOOK_RANGE_JVM_JNI_PASS captures=18 oneCount=6 positiveXLimit=6 negativeXLimit=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic input and pose accumulators only; no original camera, physics, engine or two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartAxisBoundaryJvmJni": {
     "date": "2026-12-09",
     "base": "62796d570a7eaeaf769668bdb342f5ad0f4f7224",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: same guest pad tap/reader, Java codec, committed scoped inbox, host control consumer and scheduler frames38..40/ticks33..35 offsets1740/1780/1820. Three rotations of valid raw +/-4096, +/-4097 and signed endpoints -32768/+32767 across peers. Independent literal normalized 0/+/-125/+/-1000 and expected native representatives, connected neutral without expiry; retain per-peer action/look/yaw, exact accumulated synthetic positions, source projections and objective seq17. Earlier standalone exhaustive/plan test is not repeated manually; this adds committed integration coverage. No production/guard/workflow/lab/live network/engine changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_AXIS_BOUNDARY_JVM_JNI_PASS captures=18 deadZone=6 firstBin=6 fullScale=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_AXIS_BOUNDARY_JVM_JNI_PASS captures=18 deadZone=6 firstBin=6 fullScale=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18 verified in Story48330294749/job148396612425; UDP48330294660 success; no manual rerun.",
     "blocker": "Synthetic input and pose accumulators only, no real physics, engine or two-phone proof.",
     "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

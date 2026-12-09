@@ -1,3 +1,13 @@
+## Chat Work — حدود محوري النظر واستقلال yaw عبر المسار الملتزم، 2026-12-09
+
+على `6771e2c5fbdab8e9cd02a83abe3963a5bf93dd6d`: Story48330294749/job148396612425 وUDP48330294660 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_AXIS_BOUNDARY_JVM_JNI_PASS captures=18 deadZone=6 firstBin=6 fullScale=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: نفس tap/reader وJava codec وinbox ومجدول المضيف frames41..43 والنشر ticks36..38، offsets1860/1900/1940. تدوير قيم محوري النظر الخام الصالحة (1,-1)، (32767,-32768)، (-32768,32767) مع yaw metadata مستقل +18000/-18000/0. مقارنة مستقلة لحفظ الدقة دون تطبيق deadzone عصا المشي على النظر، وبقاء محور الحركة والأزرار لكل ضيف واتجاه المصدر وارتفاعه وأعلامه وتراكم المواضع وقراءات الأهداف seq17. ليس اختبار استيفاء اتجاه أو كاميرا فعلية. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_LOOK_RANGE_JVM_JNI_PASS captures=18 oneCount=6 positiveXLimit=6 negativeXLimit=6 publications=9 wireRows=60 hostRows=27 objectiveViews=18. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول ومخازن اصطناعية فقط، لا محرك حقيقي. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — عبور المنطقة الميتة وحدود عصا الحركة عبر المسار الملتزم، 2026-12-09
 
 على `62796d570a7eaeaf769668bdb342f5ad0f4f7224`: Story48324000680/job148373967098 وUDP48324000744 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_ANALOG_ACTION_THRESHOLD_JVM_JNI_PASS captures=18 bothActions=4 singleAction=10 noActions=4 publications=9 wireRows=60 hostRows=27 objectiveViews=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
