@@ -1,4 +1,24 @@
 {
+  "workChatRestartSchedulerObjectSuffixJvmJni": {
+    "date": "2026-12-09",
+    "base": "e91dfee052e2a0f8818c56d75583ceee2679bdb0",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48363421727,
+      "storyJob": 148515851173,
+      "udp": 48363421799,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_NPC_FANOUT_JVM_JNI_PASS captures=3 capturedRows=96 pending=6 completed=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 changedReads=24 appliedRows=192",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: five valid ordinary events seq146..150 through actual Java event codec. After scheduler tick54, captured NPC37 and objective19, peer2 receives five events and applies four in first phase; other peers receive and apply two. Second phase peer2 drains one without new event; others receive and apply three. Exact local object identity, generation, state and write count; no unrelated object, NPC, human or part writes, third quiet poll. Original freshness boundaries 80/81 and 350/351ms unchanged. No production, guards, workflow, lab, engine or live transport changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_OBJECT_SUFFIX_JVM_JNI_PASS delivered=30 applied=30 pending=3 converged=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 readbacks=30 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic Java-authored positive event values and detached local apply only, no original engine object producer, live transport, renderer or two-phone proof.",
+    "next": "Verify automatic CI and exact marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSchedulerHostNpcFanoutJvmJni": {
     "date": "2026-12-09",
     "base": "f0676a10e617cd8f45cade24f912cfc9bfd602e5",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: synthetic full 32-slot native NPC read-only observation through existing quantizer and timed membership/value reread, after scheduler tick54 and objective seq19. Slot3 x+50, slot17 health-100; Java oracle and actual wire from JNI values. Two fragments with first receipt base+1000; old NPC36 retained while pending, complete NPC37 applied via canonical fixture path, quiet poll no further writes. Exact first receipt 350/351ms expiry, unchanged humans tick54/receipt+978 and all objective rows, object and part counters. No live engine, network, renderer, production/guards/workflow/lab changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_NPC_FANOUT_JVM_JNI_PASS captures=3 capturedRows=96 pending=6 completed=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 changedReads=24 appliedRows=192 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_NPC_FANOUT_JVM_JNI_PASS captures=3 capturedRows=96 pending=6 completed=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 changedReads=24 appliedRows=192 verified in Story48363421727/job148515851173; UDP48363421799 success; no manual rerun.",
     "blocker": "Synthetic detached observations and application only; no original engine NPC memory, live TLS or two-phone proof.",
     "next": "Verify automatic Story/UDP on corrected commit and exact NPC marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false,
@@ -29,7 +49,7 @@
       "lastFiveTotal": 5,
       "error": "C++ fixture used MissionTicket.sceneEpoch instead of scene_epoch (line 11069). Java compilation succeeded; no NPC runtime evidence from this run.",
       "change": "Correct only the fixture field spelling. No assertions or workflow changes, no manual network rerun.",
-      "status": "Awaiting automatic CI on corrected commit."
+      "status": "Corrected commit e91dfee052e2a0f8818c56d75583ceee2679bdb0 passed both automatic runs and exact marker."
     }
   },
   "workChatRestartSchedulerHostObjectiveFanoutJvmJni": {

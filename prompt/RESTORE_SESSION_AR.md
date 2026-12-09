@@ -1,3 +1,13 @@
+## Chat Work — تطبيق أحداث الأشياء بعد التقاط NPC والأهداف على عالم المجدول، 2026-12-09
+
+على `e91dfee052e2a0f8818c56d75583ceee2679bdb0`: Story48363421727/job148515851173 وUDP48363421799 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_NPC_FANOUT_JVM_JNI_PASS captures=3 capturedRows=96 pending=6 completed=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 changedReads=24 appliedRows=192. آخر خمسة تشغيلات 4/5 بسبب خطأ ترجمة الدفعة السابق المصحح؛ لا إعادة يدوية.
+
+فجوة مستقلة: خمس أحداث عادية صالحة seq146..150 عبر Java codec ثم JNI وFIFO. بعد tick54/NPC37/seq19 الملتقطة، الضيف2 يتلقى خمسة ويطبق أربعة في المرحلة1؛ البقية يتلقون ويطبقون اثنين. المرحلة2 الضيف2 يصرف المتبقي بلا حزمة جديدة، والبقية يستقبلون الثلاثة المتبقية. قراءة ثالثة هادئة؛ تحقق ترتيب الأحداث وهوية كل كائن/جيله/حالته وعدد الكتابات، عدم تغيير الأجسام والأهداف وNPC والأجزاء والكائنات الأخرى، حدود freshness الأصلية. أحداث اصطناعية لا producer محرك أو TLS حي أو تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_SCHEDULER_OBJECT_SUFFIX_JVM_JNI_PASS delivered=30 applied=30 pending=3 converged=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 readbacks=30. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تصحيح ترجمة فحص التقاط NPC، 2026-12-09
 
 على `503902ecf9dd1eb2c8c1bf958f3005d8971086aa`: UDP48362096905 ناجح؛ Story48362096898/job148511128828 فشل قبل التنفيذ في C++ line11069: MissionTicket.sceneEpoch غير موجود؛ الاسم الصحيح scene_epoch كما في الاستخدامات المثبتة. آخر خمسة تشغيلات 4/5. صُحح اسم الحقل في fixture فقط، دون تغيير أي assertion أو production أو workflow أو مختبر؛ لا إعادة يدوية. فحص Java اجتاز الترجمة، ولا دليل تنفيذ NPC جديد.

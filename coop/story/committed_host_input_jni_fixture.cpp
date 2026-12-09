@@ -911,6 +911,51 @@ struct SparseSimultaneousGuestMotionBacklogIO : SparseFullNpcIO {
     }
 };
 
+// Independent fixture adapter; previous event bounds remain unchanged.
+struct SparseSchedulerObjectSuffixIO : SparseFullNpcIO {
+    SparseObjectRingState& objects;
+    const unsigned expectedNpcWrites,first,limit;
+    SparseSchedulerObjectSuffixIO(SparseNpcApplicationIO& n,SparseObjectRingState& o,
+        unsigned expected,unsigned from,unsigned until)
+        :SparseFullNpcIO{n},objects(o),expectedNpcWrites(expected),first(from),limit(until){
+        assert(first>=120&&first<=limit&&limit<=125&&objects.writes==first&&
+            objects.verifications==first&&objects.resolves==first&&
+            npc.writes==expectedNpcWrites&&npc.verifications==expectedNpcWrites);
+    }
+    bool ResolveOriginalObject(uint64_t key,uint8_t kind,uint32_t& actor,uint64_t& generation)noexcept{
+        assert(objects.resolves==objects.writes&&objects.writes==objects.verifications&&
+            objects.writes>=first&&objects.writes<limit&&npc.writes==expectedNpcWrites&&
+            npc.verifications==expectedNpcWrites);
+        ++objects.resolves;
+        const auto& row=objects.locals[objects.writes%8];
+        if(row.key!=key||row.kind!=kind||!row.actor)return false;
+        actor=row.actor;generation=row.generation;return true;
+    }
+    bool StillOwnsOriginalObject(uint64_t key,uint8_t kind,uint32_t actor,uint64_t generation)const noexcept{
+        for(const auto& row:objects.locals)
+            if(actor&&generation&&row.key==key&&row.kind==kind&&row.actor==actor&&row.generation==generation)
+                return true;
+        return false;
+    }
+    bool ApplyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t state)noexcept{
+        assert(objects.writes>=first&&objects.writes<limit&&objects.verifications==objects.writes&&
+            objects.resolves==objects.writes+1&&npc.writes==expectedNpcWrites&&npc.verifications==expectedNpcWrites);
+        auto& row=objects.locals[objects.writes%8];
+        const unsigned round=objects.writes/8;
+        if(!actor||row.actor!=actor||row.kind!=kind||state!=1+round%2||
+            row.writes!=round||row.state!=(round?1+(round-1)%2:0))return false;
+        row.state=state;++row.writes;++objects.writes;return true;
+    }
+    bool VerifyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t state)noexcept{
+        assert(objects.verifications>=first&&objects.verifications<limit&&objects.writes==objects.verifications+1&&
+            objects.resolves==objects.writes&&npc.writes==expectedNpcWrites&&npc.verifications==expectedNpcWrites);
+        const auto& row=objects.locals[objects.verifications%8];
+        if(!actor||row.actor!=actor||row.kind!=kind||row.state!=state||
+            row.writes!=1+objects.verifications/8)return false;
+        ++objects.verifications;return true;
+    }
+};
+
 // The same local object records continue across an empty/sparse NPC
 // transition. Unlike the full-pool adapter, resolve only actual members.
 struct SparseEmptyNpcObjectIO {
@@ -979,7 +1024,7 @@ struct SparseGuestView {
     std::optional<OriginalObjectiveStorySnapshot> successorObjective;
     bool successorAborted=false;
     unsigned restartPadPoll=0,restartWorldPoll=0,restartProgressPoll=0;
-    unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0,restartRecoveryPoll=0,restartResumedPadPoll=0,restartOrdinaryPadPoll=0,restartStaggeredPadPoll=0,restartStationaryLookActionsPoll=0,restartOrthogonalPadSwitchPoll=0,restartIndependentActionReleasePoll=0,restartInterleavedFreshPadReportsPoll=0,restartHeldPadRefreshPoll=0,restartIndependentLookRecenterPoll=0,restartAnalogActionThresholdPoll=0,restartAxisBoundaryPoll=0,restartLookRangePoll=0,restartSameMillisecondPoll=0,restartQueuedPadPoll=0,restartMotionAgeSplitPoll=0,restartPollLimitPoll=0,restartControlSourceSwitchPoll=0,restartSchedulerGuestReadbackPoll=0,restartSchedulerObjectiveCompletionPoll=0,restartSchedulerSkipCapturePoll=0,restartSchedulerSkipReadbackPoll=0,restartSchedulerHostObjectiveFanoutPoll=0,restartSchedulerHostNpcFanoutPoll=0;
+    unsigned restartObjectPoll=0,restartPartPoll=0,restartSecondPartPoll=0,restartRecoveryPoll=0,restartResumedPadPoll=0,restartOrdinaryPadPoll=0,restartStaggeredPadPoll=0,restartStationaryLookActionsPoll=0,restartOrthogonalPadSwitchPoll=0,restartIndependentActionReleasePoll=0,restartInterleavedFreshPadReportsPoll=0,restartHeldPadRefreshPoll=0,restartIndependentLookRecenterPoll=0,restartAnalogActionThresholdPoll=0,restartAxisBoundaryPoll=0,restartLookRangePoll=0,restartSameMillisecondPoll=0,restartQueuedPadPoll=0,restartMotionAgeSplitPoll=0,restartPollLimitPoll=0,restartControlSourceSwitchPoll=0,restartSchedulerGuestReadbackPoll=0,restartSchedulerObjectiveCompletionPoll=0,restartSchedulerSkipCapturePoll=0,restartSchedulerSkipReadbackPoll=0,restartSchedulerHostObjectiveFanoutPoll=0,restartSchedulerHostNpcFanoutPoll=0,restartSchedulerObjectSuffixPoll=0;
     bool restartResumedWorld=false;
     unsigned restartGapProgressPoll=0,restartNpcOnlyPoll=0,restartNpcApplicationPoll=0,restartNpcRecoveryPoll=0;
     OriginalGuestCanonicalApplyFrame restartNpcApplication;
@@ -11240,6 +11285,168 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartSchedulerHost
     auto out=env->NewIntArray(jsize(used));if(!out||env->ExceptionCheck())return nullptr;
     env->SetIntArrayRegion(out,0,jsize(used),result.data());if(env->ExceptionCheck())return nullptr;
     ++stream.restartSchedulerHostNpcFanoutPoll;
+    return out;
+}
+
+
+extern "C" JNIEXPORT jintArray JNICALL
+Java_com_racas_black_coop_CommittedHostInputWireFixture_pollRestartSchedulerObjectSuffix(
+    JNIEnv* env,jclass,jint count,jint self,jint phase,jintArray frames,jbyteArray objectiveFrame,jlong localAt){
+    if(!env||!objectiveFrame||count<2||count>4||self<2||self>count||phase<1||phase>3||localAt<=0)
+        return nullptr;
+    auto& host=sparse[std::size_t(count)];auto& stream=sparseGuestWorlds[std::size_t(count)*5u+self];
+    const auto ticket=restartTicket(count);const auto key=restartKey(count,self);
+    const auto scope=restartObjectiveScope(count);const auto ids=restartObjectiveIds();
+    const uint64_t base=900000u+10000u*count+1000u*self+410u;
+    const uint64_t now=uint64_t(localAt),scene=uint64_t(6800+10*count+self),receipt=base+978u;
+    constexpr uint32_t npcTick=37;
+    const bool newer=true;
+    const unsigned delivered=phase==1?(self==2?5u:2u):phase==2?(self==2?0u:3u):0u;
+    const unsigned previous=phase==1?120u:phase==2?(self==2?124u:122u):125u;
+    const unsigned applied=phase==1?(self==2?124u:122u):125u;
+    const unsigned ingestedBefore=phase==1?120u:phase==2?(self==2?125u:122u):125u;
+    const unsigned ingested=ingestedBefore+delivered,pending=ingested-applied;
+    if(bool(frames)!=(delivered!=0))return nullptr;
+    if(host.restartSchedulerSkipPoll!=2||host.restartSchedulerHostObjectiveCaptures!=1||
+        stream.restartSchedulerSkipReadbackPoll!=2||stream.restartSchedulerObjectiveCompletionPoll!=2||
+        stream.restartSchedulerHostObjectiveFanoutPoll!=2||host.restartSchedulerHostNpcCaptures!=1||
+        stream.restartSchedulerHostNpcFanoutPoll!=3||stream.restartSchedulerObjectSuffixPoll+1u!=unsigned(phase)||
+        now!=base+1014u+4u*unsigned(phase)||
+        !host.mission.MatchesCommitted(ticket)||!stream.mission.MatchesCommitted(ticket,uint8_t(self)))
+        return nullptr;
+    const auto humans=stream.players;const auto oldNpcs=stream.npcs;
+    const auto generations=stream.generations;
+    auto& npc=stream.restartNpcIO;auto& objects=stream.restartObjectRing;
+    const auto npcBefore=npc.locals;const auto objectBefore=objects.locals;
+    const unsigned npcWrites=npc.writes,objectWrites=objects.writes;
+    const auto partGeneration=stream.partIO.publication.Generation();
+    const auto partWrites=stream.partIO.writes;
+    assert(stream.players.Tick()==54&&stream.players.Fresh(now)&&stream.npcs.Tick()==37u&&
+        stream.npcs.Fresh(now)&&stream.barrier.MatchesForApplication(key,scene,stream.players,stream.npcs,now)&&
+        stream.objects.Pending()==ingestedBefore-previous&&!stream.objects.Poisoned()&&objectWrites==previous&&
+        objects.ingested==ingestedBefore&&objects.resolves==previous&&objects.verifications==previous);
+    if(delivered){
+        std::array<jint,50> raw{};
+        if(env->GetArrayLength(frames)!=jsize(10u*delivered)||env->ExceptionCheck())return nullptr;
+        env->GetIntArrayRegion(frames,0,jsize(10u*delivered),raw.data());
+        if(env->ExceptionCheck())return nullptr;
+        for(unsigned i=0;i<delivered;++i){
+            std::array<int32_t,10> words{};
+            for(unsigned k=0;k<words.size();++k)words[k]=int32_t(raw[10*i+k]);
+            assert(stream.objects.CanAcceptPolledEvent());
+            if(!stream.objects.Ingest(words.data(),words.size(),key))return nullptr;
+            ++objects.ingested;
+        }
+    }
+    SparseSchedulerObjectSuffixIO io(npc,objects,npcWrites,previous,applied);
+    const auto status=stream.restartNpcApplication.Tick(io,stream.barrier,key,scene,stream.players,stream.npcs,
+        stream.objects,now);
+    assert(status==(pending?OriginalCanonicalApplyStatus::Waiting:OriginalCanonicalApplyStatus::Applied)&&
+        stream.objects.Pending()==pending&&!stream.objects.Poisoned()&&
+        objects.ingested==ingested&&objects.writes==applied&&objects.resolves==applied&&objects.verifications==applied&&
+        !io.resolves&&!io.writes&&!io.verifications&&npc.locals==npcBefore&&npc.writes==npcWrites&&npc.verifications==npcWrites);
+    const auto npcs=stream.npcs;
+    assert(stream.npcs.SameAcceptedFrame(oldNpcs,now)&&stream.npcs.Fresh(base+1350u)&&
+        !stream.npcs.Fresh(base+1351u));
+    constexpr std::size_t header=36;
+    std::array<jbyte,header+27*16> bytes{};
+    if(env->GetArrayLength(objectiveFrame)!=jsize(bytes.size())||env->ExceptionCheck())return nullptr;
+    env->GetByteArrayRegion(objectiveFrame,0,jsize(bytes.size()),bytes.data());
+    if(env->ExceptionCheck())return nullptr;
+    std::size_t pos=0;
+    const auto match=[&](uint64_t value,unsigned width){
+        for(unsigned i=width;i>0;--i)
+            if(uint8_t(bytes[pos++])!=uint8_t(value>>(8u*(i-1))))return false;
+        return true;
+    };
+    for(auto value:scope.session)if(!match(value,1))return nullptr;
+    if(!match(uint64_t(scope.token),8)||!match(uint64_t(scope.rosterRevision),4)||
+        !match(uint64_t(scope.mission),1)||!match(uint64_t(scope.stage),2)||
+        !match(uint64_t(scope.sceneEpoch),4)||!match(uint64_t(scope.participants),1))return nullptr;
+    assert(pos==header);
+    OriginalObjectiveStorySnapshot selected{};selected.scope=scope;
+    for(std::size_t i=header;i<bytes.size();++i)selected.records.push_back(uint8_t(bytes[i]));
+    PreparedOriginalObjectiveStory checked{};
+    assert(PrepareOriginalObjectiveStorySnapshot(selected,scope,ids,checked)&&checked.values.size()==27);
+    const auto clock=[now]{return now;};
+    bo_story::GuestCommittedIndependentPresentationState split{};
+    assert(bo_story::PrepareGuestCommittedIndependentPresentation(stream.mission,ticket,&selected,
+        scope,ids,key,scene,stream.barrier,stream.players,stream.npcs,stream.gate,stream.pool,
+        stream.generations,true,true,clock,split)&&split.battle&&split.progress&&split.bodies);
+    bo_story::GuestCommittedPresentationState unified{};
+    assert(stream.presentation.Poll(stream.mission,ticket,&selected,scope,ids,key,scene,stream.barrier,
+        stream.players,stream.npcs,stream.gate,stream.pool,stream.generations,true,true,clock,unified)&&
+        unified.scene.visible&&unified.bodies);
+    const auto others=uint8_t(ticket.participants&~(1u<<(self-1)));
+    assert(unified.scene.scope==scope&&unified.scene.humanTick==54&&unified.scene.npcTick==npcTick&&
+        unified.scene.allyMask==others&&unified.scene.npcMask==UINT32_MAX&&unified.scene.objectives==checked.values&&
+        split.progress->objectives.values==checked.values&&split.battle->npcCount==32&&split.battle->allyCount==count-1&&
+        unified.bodies->sourceTick==54&&unified.bodies->receiptMs==receipt&&unified.bodies->count==count-1&&
+        split.bodies->receiptMs==receipt&&split.bodies->sourceTick==54);
+    std::array<jint,11+6*3+27*10+32*6+9*4> result{};
+    std::size_t used=0;
+    const jint fields[]={jint(unified.scene.humanTick),jint(unified.scene.npcTick),others,
+        jint(unified.scene.objectives.size()),split.battle->npcCount,jint(unified.bodies->receiptMs),19,jint(applied-previous),jint(applied),jint(pending),jint(ingested)};
+    for(jint word:fields)result[used++]=word;
+    for(uint8_t id=1;id<=uint8_t(count);++id)if(id!=self){
+        const auto& ally=unified.scene.allies[id];
+        unsigned matched=0;
+        for(uint8_t i=0;i<unified.bodies->count;++i){
+            const auto& body=unified.bodies->humans[i];
+            if(body.id!=id)continue;
+            assert(ally.id==id&&ally.x==body.xCm&&ally.y==body.yCm&&ally.z==body.zCm&&
+                ally.yaw==body.yawCentiDeg&&ally.flags==body.flags&&
+                bo_story::SameBodyDisplayAssignment(body,stream.restartBeforeGap.bodies[id]));
+            const jint values[]={id,body.xCm,body.yCm,body.zCm,body.yawCentiDeg,body.flags};
+            for(jint word:values)result[used++]=word;
+            ++matched;
+        }
+        assert(matched==1);
+    }
+    for(std::size_t i=0;i<unified.scene.objectives.size();++i){
+        const auto& row=unified.scene.objectives[i];
+        const auto counter=2000+2*i+(i%3==0?7:i%3==1?11:13)+(i%3==0?17:i%3==1?19:23)+
+            (i==0?7:0)+(i==26?13:0)+(i==13?5:0)+(i==6?9:0)+(i==20?11:0)+(i==4?6:0)+
+            (i==9?8:0)+(i==22?12:0)+(i==1?4:0)+(i==25?6:0)+(i==2?9:i==24?11:0);
+        assert(row.descriptorId==ids[i]&&row.counter==counter&&row.state==3u);
+        for(auto value:row.descriptorId)result[used++]=jint(value);
+        result[used++]=jint(row.counter);result[used++]=jint(row.state);
+    }
+    for(uint8_t i=0;i<split.battle->npcCount;++i){
+        const auto& row=split.battle->npcs[i];
+        const OriginalNpcValue expected{row.slot,row.flags,row.x,row.y,row.z,row.healthCenti};
+        assert(unified.scene.npcs[row.slot]==row&&npc.locals[row.slot].value==expected);
+        assert(row.x==8800+row.slot+(newer&&row.slot==3?50:0)&&row.y==-8900-row.slot&&
+            row.z==9000+row.slot&&row.healthCenti==(row.slot%7u==0?0:2300-row.slot-(newer&&row.slot==17?100:0))&&
+            row.flags==(row.slot%7u==0?1:0));
+        const jint values[]={row.slot,row.x,row.y,row.z,row.healthCenti,row.flags};
+        for(jint word:values)result[used++]=word;
+    }
+    for(unsigned i=previous;i<applied;++i){
+        const auto slot=i%8u;const auto& row=objects.locals[slot];
+        assert(row.key==objectBefore[slot].key&&row.actor==objectBefore[slot].actor&&
+            row.generation==objectBefore[slot].generation&&row.kind==objectBefore[slot].kind&&
+            row.writes==objectBefore[slot].writes+1&&row.writes==16&&row.state==2);
+        const jint values[]={jint(26+i),jint(slot),jint(row.key>>32),jint(uint32_t(row.key)),row.kind,row.state,
+            jint(row.actor),jint(row.generation),jint(row.writes)};
+        for(jint word:values)result[used++]=word;
+    }
+    for(unsigned slot=0;slot<objects.locals.size();++slot){
+        bool changed=false;
+        for(unsigned i=previous;i<applied;++i)changed|=(i%8u==slot);
+        if(!changed)assert(objects.locals[slot]==objectBefore[slot]);
+    }
+    // Check the exact existing receipt budget without advancing a poll clock.
+    assert(stream.players.Fresh(receipt+80u)&&!stream.players.Fresh(receipt+81u)&&
+        stream.players.SameAcceptedFrame(humans,now)&&stream.npcs.SameAcceptedFrame(npcs,now)&&
+        stream.generations==generations&&npc.locals==npcBefore&&
+        npc.writes==npcWrites&&objects.writes==applied&&
+        stream.partIO.publication.Generation()==partGeneration&&stream.partIO.writes==partWrites&&
+        stream.objects.Pending()==pending&&!stream.objects.Poisoned());
+    assert(used==11u+6u*unsigned(count-1)+27u*10u+32u*6u+9u*(applied-previous)&&used<=result.size());
+    auto out=env->NewIntArray(jsize(used));if(!out||env->ExceptionCheck())return nullptr;
+    env->SetIntArrayRegion(out,0,jsize(used),result.data());if(env->ExceptionCheck())return nullptr;
+    ++stream.restartSchedulerObjectSuffixPoll;
     return out;
 }
 
