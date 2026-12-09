@@ -1,3 +1,13 @@
+## Chat Work — تبدل عضوية NPC قبل الحدث المتبقي، 2026-12-09
+
+على `7174529bfd77d5b6860544eec9f8b852e179c0d4`: Story48294913670/job148271663042 وUDP48294913551 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_PENDING_DUAL_WORLD_EVENTS_JVM_JNI_PASS npcPending=6 objectivePending=6 transfers=30 readbacks=30 objectiveComplete=6 npcComplete=6 quiet=6 bodyRows=98 objectiveRows=1134 npcRows=1050 npcWrites=150 stable=42. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.
+
+فجوة مستقلة: خمسة أحداث عادية صالحة 109..113 عبر Java codec/JNI؛ تصريف أربعة مع NPC34 ذي25 عضواً، ثم NPC35 كامل صالح بثلاث خانات2/17/30، تحقق كتابة الأعضاء الثلاثة أولاً مع ثبات29 غير عضو والهوية، ثم تصريف الحدث الخامس مرة واحدة. ثبات البشر tick33+count وreceipt806 والأهداف seq16 والأجزاء ثم poll هادئ. لا تعديل إنتاج/حراس/workflow/مختبر أو TLS حي.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_RESTART_NPC_MEMBERSHIP_EVENT_SUFFIX_JVM_JNI_PASS transfers=30 readbacks=30 membershipChanges=6 npcWrites=18 excludedStable=174 quiet=6 bodyRows=42 objectiveRows=486 npcRows=186 stable=18. لا تشغيل محلي؛ CI التلقائي مطلوب. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — أحداث الأشياء أثناء انتظار مصدرين مستقلين، 2026-12-09
 
 على `0eba4be559878a81c148eb5a71c32c53f46ccf33`: Story48289864451/job148254172212 وUDP48289864402 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_TRIPLE_SOURCE_OVERLAP_JVM_JNI_PASS npcPending=6 objectivePending=6 human=6 selfSuppressed=3 remoteMoved=3 npcComplete=6 objectiveComplete=6 quiet=6 bodyRows=84 objectiveRows=972 npcRows=900 writes=150 stable=36. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية للاختبارات الشبكية المتعثرة.

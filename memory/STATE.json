@@ -1,4 +1,24 @@
 {
+  "workChatRestartNpcMembershipEventSuffixJvmJni": {
+    "date": "2026-12-09",
+    "base": "7174529bfd77d5b6860544eec9f8b852e179c0d4",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48294913670,
+      "storyJob": 148271663042,
+      "udp": 48294913551,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_PENDING_DUAL_WORLD_EVENTS_JVM_JNI_PASS npcPending=6 objectivePending=6 transfers=30 readbacks=30 objectiveComplete=6 npcComplete=6 quiet=6 bodyRows=98 objectiveRows=1134 npcRows=1050 npcWrites=150 stable=42",
+      "disposition": "Exact existing CI verified; no manual reruns; prior network failures untouched."
+    },
+    "change": "Fixture-only nonempty NPC membership replacement from 25 to slots2/17/30 in the middle of five ordinary object events 109..113. Four drain before tick35; final suffix after all three new NPC writes are verified; preflight ordering, identity and untouched29 rows checked. Stable humans tick33+count/receipt806, objective seq16, part generation7, quiet poll. No production/guards/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_NPC_MEMBERSHIP_EVENT_SUFFIX_JVM_JNI_PASS transfers=30 readbacks=30 membershipChanges=6 npcWrites=18 excludedStable=174 quiet=6 bodyRows=42 objectiveRows=486 npcRows=186 stable=18 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic Java/JNI only; no engine or two-phone shared gameplay.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartPendingDualWorldEventsJvmJni": {
     "date": "2026-12-09",
     "base": "0eba4be559878a81c148eb5a71c32c53f46ccf33",
