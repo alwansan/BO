@@ -1,4 +1,24 @@
 {
+  "workChatCommittedHostSchedulerPublicationBackpressure": {
+    "date": "2026-12-10",
+    "base": "048f7e2314ad977b0b3dec21704d4fd14723f9d4",
+    "validation": {
+      "story": 48422039476,
+      "storyJob": 148725611062,
+      "udp": 48422039458,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_POST_UPDATE_INPUT_ISOLATION_PASS cases=12 frames=24 seeds=28 reports=12 previews=36 padRows=84 visits=56 captures=24 captureRows=80 hostRows=80 guestViews=56 remoteRows=144",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: continue existing committed scheduler, publisher and host/guest source readers, twelve rotating focus cycles across two stages and 2–4 humans. Three genuine synthetic updated frames per cycle: valid seed controls and accepted publication, newer focus control and ordinary sink decline, retained valid controls without ingress and accepted next frame. Exact cumulative independent fixture positions, one visit per reserved peer and restored P1, unchanged completed frame counters, contiguous accepted publication tick despite skipped frame. During decline read prior accepted host/guest rows with original receipt deadlines, no retry/no new ingress to readers; next accepted frame carries cumulative positions including declined world update. Existing standalone detached sink test and Java handoffs unchanged. No production/guard/workflow/lab change.",
+    "test": "ORIGINAL_COMMITTED_HOST_SCHEDULER_PUBLICATION_BACKPRESSURE_PASS cases=12 frames=36 rows=120 visits=84 attempts=36 accepted=24 declined=12 hostChecks=84 guestChecks=84 remoteRows=216 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic IO and bounded sink, local receipt premises only; no original engine, live transport, controller injection or two-phone proof.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostPostUpdateInputIsolation": {
     "date": "2026-12-10",
     "base": "8f3a639975c4509baa6f7d07a43e7eb11a8dde02",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: continue the verified isolated scheduler and inbox in 12 rotating focus cycles, 2–4 humans and two committed stages. Each cycle seeds valid all-peer controls and performs one scheduler update; a newer valid reversed focus report arrives AFTER that update but before independent fixture world readback. Latest preview changes without mutating completed world, historical pad, update or frame counters. CaptureCommittedHostWorldReadback uses actual Updated status and independent fixture source rows; staged sink accepts contiguous ticks and scoped host and guest source readers receive exact prior positions, independent source pose flags and facing, self exclusion and original clocks. Next genuine frame holds new input without ingress and moves only according to latest selected commands, publishes exact next positions. Prior Java fixture handoffs and assertions unchanged; no production/guard/workflow/lab change.",
-    "test": "ORIGINAL_COMMITTED_HOST_POST_UPDATE_INPUT_ISOLATION_PASS cases=12 frames=24 seeds=28 reports=12 previews=36 padRows=84 visits=56 captures=24 captureRows=80 hostRows=80 guestViews=56 remoteRows=144 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_POST_UPDATE_INPUT_ISOLATION_PASS cases=12 frames=24 seeds=28 reports=12 previews=36 padRows=84 visits=56 captures=24 captureRows=80 hostRows=80 guestViews=56 remoteRows=144 verified in Story48422039476/job148725611062; UDP48422039458 success; no manual rerun.",
     "blocker": "Synthetic scheduler IO, position rows, publication sink and guest receipt premises only; no native engine, controller injection, actual network or two-phone proof.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
