@@ -1,0 +1,490 @@
+{
+  "run": 48349426056,
+  "job": 148465520639,
+  "sourceRevision": "7866c8c1815b0aa0d6781e5b7a4709201ae1cf40",
+  "workflowConclusion": "success",
+  "regressionRun": 48349425583,
+  "regressionJob": 148465520314,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48345138335,
+    "archiveOnly": true,
+    "negativeControlsRejected": 262,
+    "comparedBytes": 640,
+    "ioctlCalls": 4,
+    "hostFionbioSharingVerified": true,
+    "androidFionbioSharingExecuted": false
+  },
+  "selfTest": {
+    "expectedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "protect",
+        1,
+        1,
+        1
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "patch",
+        113,
+        19,
+        31
+      ],
+      [
+        "patch",
+        149,
+        8219,
+        23
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "protect",
+        1,
+        1,
+        3
+      ],
+      [
+        "protect",
+        0,
+        1,
+        1
+      ],
+      [
+        "patch",
+        197,
+        4139,
+        17
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "protect",
+        0,
+        3,
+        1
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "protect",
+        0,
+        3,
+        3
+      ],
+      [
+        "patch",
+        71,
+        4087,
+        19
+      ],
+      [
+        "snap",
+        5
+      ]
+    ],
+    "expectedClosedMappings": 1,
+    "expectedComparedBytes": 73728,
+    "expectedFullReadbacks": 6,
+    "expectedImageSha256": [
+      "aa031bc1cde18edbaf20c5923e297b57e913da37a9cfd6f2121ad6b2e630fe74",
+      "aa031bc1cde18edbaf20c5923e297b57e913da37a9cfd6f2121ad6b2e630fe74",
+      "7330becd4bd55299042d76ce0539584672aaf2d51434830d90e67e8ecfc62d70",
+      "0b2679a5637af6f63dd3eaae3983ddf7d5736fa3c8050cc1f5191d2a282391be",
+      "0b2679a5637af6f63dd3eaae3983ddf7d5736fa3c8050cc1f5191d2a282391be",
+      "96a14208c2b173d5913beaf73b37c2b04acbc1aea1ff635d7c6d067e357b1f19"
+    ],
+    "expectedPageSha256": [
+      [
+        "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+        "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc",
+        "bda3074a1dde5fac4bfe3f8e5fc52ec9790aff95446f3be4a87b6e22dee4e13c"
+      ],
+      [
+        "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+        "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc",
+        "bda3074a1dde5fac4bfe3f8e5fc52ec9790aff95446f3be4a87b6e22dee4e13c"
+      ],
+      [
+        "ba140451ed74ac05e85495e7f7a2ece8d53f47ad1c257270a50f14b4b36a47ef",
+        "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc",
+        "67d10b6a2a0256f7a62aa1f038101145d0bcf62628d3a8852bf272f783ee5b72"
+      ],
+      [
+        "ba140451ed74ac05e85495e7f7a2ece8d53f47ad1c257270a50f14b4b36a47ef",
+        "0699eb485c3dda99e2376fe960876982de518af2507da60b9861ed0d0cff6920",
+        "67d10b6a2a0256f7a62aa1f038101145d0bcf62628d3a8852bf272f783ee5b72"
+      ],
+      [
+        "ba140451ed74ac05e85495e7f7a2ece8d53f47ad1c257270a50f14b4b36a47ef",
+        "0699eb485c3dda99e2376fe960876982de518af2507da60b9861ed0d0cff6920",
+        "67d10b6a2a0256f7a62aa1f038101145d0bcf62628d3a8852bf272f783ee5b72"
+      ],
+      [
+        "7183151982b111fb39703fa116d675535f5ff5f51914e93367b0a69339f56f52",
+        "10ca8705b4122b740728eda09de63b8cd41c5074b0461548dc28cf2846739e72",
+        "67d10b6a2a0256f7a62aa1f038101145d0bcf62628d3a8852bf272f783ee5b72"
+      ]
+    ],
+    "expectedPatchBytes": 90,
+    "expectedPatchCalls": 4,
+    "expectedPatchSpecs": [
+      [
+        113,
+        19,
+        31
+      ],
+      [
+        149,
+        8219,
+        23
+      ],
+      [
+        197,
+        4139,
+        17
+      ],
+      [
+        71,
+        4087,
+        19
+      ]
+    ],
+    "expectedProtectCalls": 5,
+    "expectedProtectSpecs": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        3
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        3,
+        3
+      ]
+    ],
+    "expectedRequestedModes": [
+      [
+        3,
+        3,
+        3
+      ],
+      [
+        3,
+        1,
+        3
+      ],
+      [
+        3,
+        1,
+        3
+      ],
+      [
+        1,
+        3,
+        3
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        3,
+        3,
+        3
+      ]
+    ],
+    "fixtureAssertions": 14,
+    "hostMprotectPositiveExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidMprotectPositiveExecuted": false,
+    "cleanupError": false,
+    "closedMappings": 1,
+    "comparedBytes": 73728,
+    "concurrentMutationTested": false,
+    "crossPagePatchAfterRestoreVerified": true,
+    "deniedAccessAttempted": false,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_mprotect_positive",
+    "exactUntouchedBytesVerified": true,
+    "executableMappingRequested": false,
+    "externalNetworkUsed": false,
+    "fileBackedMappingTested": false,
+    "fullReadbacks": 6,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostMprotectPositiveVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedActions": [
+      [
+        "snap",
+        0
+      ],
+      [
+        "protect",
+        1,
+        1,
+        1
+      ],
+      [
+        "snap",
+        1
+      ],
+      [
+        "patch",
+        113,
+        19,
+        31
+      ],
+      [
+        "patch",
+        149,
+        8219,
+        23
+      ],
+      [
+        "snap",
+        2
+      ],
+      [
+        "protect",
+        1,
+        1,
+        3
+      ],
+      [
+        "protect",
+        0,
+        1,
+        1
+      ],
+      [
+        "patch",
+        197,
+        4139,
+        17
+      ],
+      [
+        "snap",
+        3
+      ],
+      [
+        "protect",
+        0,
+        3,
+        1
+      ],
+      [
+        "snap",
+        4
+      ],
+      [
+        "protect",
+        0,
+        3,
+        3
+      ],
+      [
+        "patch",
+        71,
+        4087,
+        19
+      ],
+      [
+        "snap",
+        5
+      ]
+    ],
+    "observedImageSha256": [
+      "aa031bc1cde18edbaf20c5923e297b57e913da37a9cfd6f2121ad6b2e630fe74",
+      "aa031bc1cde18edbaf20c5923e297b57e913da37a9cfd6f2121ad6b2e630fe74",
+      "7330becd4bd55299042d76ce0539584672aaf2d51434830d90e67e8ecfc62d70",
+      "0b2679a5637af6f63dd3eaae3983ddf7d5736fa3c8050cc1f5191d2a282391be",
+      "0b2679a5637af6f63dd3eaae3983ddf7d5736fa3c8050cc1f5191d2a282391be",
+      "96a14208c2b173d5913beaf73b37c2b04acbc1aea1ff635d7c6d067e357b1f19"
+    ],
+    "observedPageSha256": [
+      [
+        "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+        "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc",
+        "bda3074a1dde5fac4bfe3f8e5fc52ec9790aff95446f3be4a87b6e22dee4e13c"
+      ],
+      [
+        "ac58c2e6f6bd3e555062958d995b7a2922b0f8b2e641018072df021648ed0a44",
+        "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc",
+        "bda3074a1dde5fac4bfe3f8e5fc52ec9790aff95446f3be4a87b6e22dee4e13c"
+      ],
+      [
+        "ba140451ed74ac05e85495e7f7a2ece8d53f47ad1c257270a50f14b4b36a47ef",
+        "cbe7eca7d5975f62887e4bb6b54bb019dbfa50da0775bf1496a2cae7208e14dc",
+        "67d10b6a2a0256f7a62aa1f038101145d0bcf62628d3a8852bf272f783ee5b72"
+      ],
+      [
+        "ba140451ed74ac05e85495e7f7a2ece8d53f47ad1c257270a50f14b4b36a47ef",
+        "0699eb485c3dda99e2376fe960876982de518af2507da60b9861ed0d0cff6920",
+        "67d10b6a2a0256f7a62aa1f038101145d0bcf62628d3a8852bf272f783ee5b72"
+      ],
+      [
+        "ba140451ed74ac05e85495e7f7a2ece8d53f47ad1c257270a50f14b4b36a47ef",
+        "0699eb485c3dda99e2376fe960876982de518af2507da60b9861ed0d0cff6920",
+        "67d10b6a2a0256f7a62aa1f038101145d0bcf62628d3a8852bf272f783ee5b72"
+      ],
+      [
+        "7183151982b111fb39703fa116d675535f5ff5f51914e93367b0a69339f56f52",
+        "10ca8705b4122b740728eda09de63b8cd41c5074b0461548dc28cf2846739e72",
+        "67d10b6a2a0256f7a62aa1f038101145d0bcf62628d3a8852bf272f783ee5b72"
+      ]
+    ],
+    "observedPatchSpecs": [
+      [
+        113,
+        19,
+        31
+      ],
+      [
+        149,
+        8219,
+        23
+      ],
+      [
+        197,
+        4139,
+        17
+      ],
+      [
+        71,
+        4087,
+        19
+      ]
+    ],
+    "observedProtectSpecs": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        3
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        3,
+        1
+      ],
+      [
+        0,
+        3,
+        3
+      ]
+    ],
+    "observedRequestedModes": [
+      [
+        3,
+        3,
+        3
+      ],
+      [
+        3,
+        1,
+        3
+      ],
+      [
+        3,
+        1,
+        3
+      ],
+      [
+        1,
+        3,
+        3
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        3,
+        3,
+        3
+      ]
+    ],
+    "outcome": "host_mprotect_positive_oracle_pass",
+    "ownedPages": 3,
+    "packageInstallAttempted": false,
+    "pageSize": 4096,
+    "patchBytes": 90,
+    "patchCalls": 4,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "protectCalls": 5,
+    "protectionEnforcementTested": false,
+    "rawAddressesRetained": false,
+    "rawPayloadRetained": false,
+    "readableDataContinuityVerified": true,
+    "restoredWritablePagesVerified": true,
+    "run": "48349426056",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "7866c8c1815b0aa0d6781e5b7a4709201ae1cf40",
+    "stage": "complete",
+    "successfulProtectionCallsVerified": true,
+    "timingPerformanceVerified": false,
+    "writableNeighborPatchesVerified": true
+  },
+  "artifact": {
+    "id": 16308631176,
+    "name": "black-host-mprotect-positive-aggregate",
+    "sizeBytes": 1560,
+    "digest": "sha256:17aee00dea49ec42cd19315136d6476f58a025148c1d2d0ba0f8cbe5c2c8767a",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "0a7b1ab19f4dfa358025f16a5ff3f7bc7f4854b5",
+    "workflow": "3e335370d75ff2a9898b022102b7b955955491e4"
+  }
+}

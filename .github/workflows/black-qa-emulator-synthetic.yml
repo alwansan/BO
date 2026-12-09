@@ -348,3 +348,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_pselect_sets_archive.mjs
       - name: Verify host fionbio sharing archive only
         run: node qa/black-android-emulator/verify_host_fionbio_sharing_archive.mjs
+      - name: Verify host mprotect positive archive only
+        run: node qa/black-android-emulator/verify_host_mprotect_positive_archive.mjs
