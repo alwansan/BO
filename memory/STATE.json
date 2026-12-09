@@ -1,4 +1,24 @@
 {
+  "workChatRestartIndependentLookRecenterJvmJni": {
+    "date": "2026-12-09",
+    "base": "6e94e15a6e6f11ca19a09d084ba128cc3ded17a7",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48319981824,
+      "storyJob": 148359536474,
+      "udp": 48319981837,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_HELD_PAD_REFRESH_JVM_JNI_PASS captures=6 retained=6 quiet=3 publications=6 wireRows=40 hostRows=18 objectiveViews=12 deadlineChecks=6",
+      "disposition": "Exact existing CI marker verified; no manual reruns."
+    },
+    "change": "Fixture only: continue tap/reader, Java codec, scoped inbox, controls and same scheduler frames33..34/ticks28..29 at offsets1540/1580. Peer2 releases horizontal look then vertical while Y movement and jump persist; peer3 releases vertical look then horizontal while X movement and fire persist; peer4 retains both look axes and zero translation. Preserve independent yaw metadata, left axes, action state, valid new sequences, source-owned heading/height/flags, accumulated positions, guest projections and objectives seq17. No production/guards/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_INDEPENDENT_LOOK_RECENTER_JVM_JNI_PASS captures=12 singleLookAxis=5 centeredLook=5 bothLookAxes=2 publications=6 wireRows=40 hostRows=18 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic input and pose fixture only, not real camera, character movement, combat, engine or two-phone gameplay proof.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartHeldPadRefreshJvmJni": {
     "date": "2026-12-09",
     "base": "6d1eab9990e8ef8a9ad3f448d90ad46232d4307f",
