@@ -16,6 +16,8 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
         sameFrameCaptures=0,sameFrameRows=0,sameFrameRetained=0,sameFrameHistoricalRows=0;
     unsigned cadenceCases=0,cadenceSeedRows=0,cadenceReports=0,cadenceReads=0,
         cadenceRows=0,cadenceSkipped=0,cadenceDivergent=0,cadenceRepeated=0;
+    unsigned rolloverCases=0,rolloverFrames=0,rolloverReports=0,rolloverBlocked=0,
+        rolloverMixed=0,rolloverSkipped=0,rolloverReads=0,rolloverRows=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1);
         HostMissionBarrier host;
@@ -432,6 +434,107 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
                 ++now;consume(fast,false,0);consume(slow,false,0);
                 cadenceRepeated+=2;++cadenceCases;
             }
+
+            // A new original frame can supersede an older fully witnessed
+            // frame before ALL lanes have caught up. Neither old nor new
+            // frame is then a complete common read; detached control data
+            // has its own freshness and is not renewed by frame evidence.
+            {
+                const uint8_t remote=uint8_t(mask&~1u);
+                const uint8_t focus=count;
+                const uint8_t focusBit=uint8_t(1u<<(focus-1));
+                ++frame;
+                for(uint8_t id=2;id<=count;++id){
+                    proofs[id].frame=frame;assert(lanes.Advance(proofs[id]));
+                }
+                auto send=[&](bool all){
+                    std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+                    const int32_t prefix[]={int32_t(70+stage),0,int32_t(ticket.stage),
+                        38,0,int32_t(ticket.nonce),mask,181,22,33,44,
+                        int32_t(ticket.scene_epoch),all?int32_t(count-1):1};
+                    size_t at=0;for(auto v:prefix)words[at++]=v;
+                    for(uint8_t id=2;id<=count;++id){
+                        if(!all&&id!=focus)continue;
+                        auto& e=expected[id];e.sequence=++seq;
+                        e.x=all?160*id:0;e.y=all?-100*id:0;
+                        e.yaw=all?1100*id:-800*id;e.flags=all?3:0;
+                        e.lookX=all?600*id:0;e.lookY=all?-700*id:0;
+                        const int32_t row[]={id,int32_t(e.sequence),e.x,e.y,e.yaw,
+                            e.flags,e.lookX,e.lookY,250};
+                        for(auto v:row)words[at++]=v;
+                    }
+                    ++now;const auto t=clock();
+                    assert(inputs.IngestScoped(words.data(),at,t,t,[&]{return t;})==
+                        (all?unsigned(count-1):1u));
+                    rolloverReports+=all?unsigned(count-1):1u;
+                };
+                HostCommittedControlConsumer consumer;
+                auto padsAt=[&](uint32_t target){
+                    return PreviewCommittedHostPadBatch(host,ticket,lanes,inputs,generation,
+                        target,true,true,clock());
+                };
+                auto unavailable=[&](uint32_t target){
+                    assert(!read(target)&&!padsAt(target));++rolloverBlocked;
+                };
+                auto complete=[&](bool replace,uint8_t changes){
+                    const auto observation=read(frame);
+                    const auto pads=padsAt(frame);
+                    bo_bridge::HostControlTransitionFrame transition{};
+                    assert(observation&&pads&&consumer.Poll(host,ticket,inputs,generation,clock(),transition));
+                    assert(observation->ticket==ticket&&pads->ticket==ticket&&
+                        observation->originalFrame==frame&&pads->originalFrame==frame&&
+                        observation->lifecycleGeneration==generation&&pads->lifecycleGeneration==generation&&
+                        transition.available&&transition.lifecycleGeneration==generation&&
+                        transition.replaceAll==replace&&transition.changedMask==changes&&!transition.clearedMask);
+                    assert(observation->commands.epoch==ticket.scene_epoch&&transition.current.epoch==ticket.scene_epoch&&
+                        observation->commands.participants==mask&&transition.current.participants==mask&&
+                        observation->commands.freshMask==remote&&transition.current.freshMask==remote&&
+                        pads->reservedPeerMask==remote&&pads->freshPeerMask==remote);
+                    for(uint8_t id=2;id<=count;++id){
+                        const auto& e=expected[id];
+                        auto exact=[&](const auto& row){
+                            assert(row.peer==id&&row.sequence==e.sequence&&row.sceneEpoch==ticket.scene_epoch&&
+                                row.x==e.x&&row.y==e.y&&row.yaw==e.yaw&&row.flags==uint32_t(e.flags)&&
+                                row.lookX==e.lookX&&row.lookY==e.lookY);
+                        };
+                        exact(observation->commands.remote[id-2]);exact(transition.current.remote[id-2]);
+                        const auto& pad=pads->ports[id-2];
+                        assert(pad.connected&&pad.port==id-1&&pad.epoch==ticket.scene_epoch&&
+                            pad.sequence==e.sequence&&pad.lx==ExpandOriginalPadAxis(e.x)&&pad.ly==ExpandOriginalPadAxis(e.y)&&
+                            pad.rx==e.lookX&&pad.ry==e.lookY&&pad.yawCentiDegrees==e.yaw&&!pad.buttons&&
+                            pad.analog[0]==(e.flags&2?255:0)&&pad.analog[7]==(e.flags&1?255:0));
+                        for(unsigned i=1;i<7;++i)assert(!pad.analog[i]);
+                        ++rolloverRows;
+                    }
+                    for(uint8_t id=count+1;id<=4;++id)
+                        assert(!observation->commands.remote[id-2].peer&&!transition.current.remote[id-2].peer&&
+                            !pads->ports[id-2].connected&&!pads->ports[id-2].sequence);
+                    ++rolloverReads;
+                };
+                send(true);complete(true,remote);++rolloverFrames;
+                for(unsigned round=0;round<2;++round){
+                    const uint32_t prior=frame;
+                    const uint32_t next=prior+1+round;
+                    ++now;
+                    assert(read(prior)&&padsAt(prior));
+                    unavailable(next);
+                    // Second transition skips a frame. A valid neutral
+                    // report arrives before any new proof is available.
+                    if(round)send(false);
+                    for(uint8_t ordinal=0;ordinal<count-1;++ordinal){
+                        const uint8_t id=round?uint8_t(count-ordinal):uint8_t(2+ordinal);
+                        proofs[id].frame=next;assert(lanes.Advance(proofs[id]));
+                        unavailable(prior);
+                        if(ordinal+1<count-1){
+                            unavailable(next);++rolloverMixed;
+                        }
+                    }
+                    frame=next;complete(false,round?focusBit:0);++rolloverFrames;
+                    if(round){unavailable(prior+1);++rolloverSkipped;}
+                    ++now;complete(false,0);
+                }
+                ++rolloverCases;
+            }
         }
     }
     std::cout<<"ORIGINAL_COMMITTED_HOST_GAMEPLAY_INPUT_OBSERVATION_PASS current original frame for all independent lanes, per-peer commands, expiry and neutral, next stage; synthetic proofs only, no dispatch\n";
@@ -451,5 +554,11 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
         <<" seedRows="<<cadenceSeedRows<<" reports="<<cadenceReports<<" reads="<<cadenceReads
         <<" rows="<<cadenceRows<<" skipped="<<cadenceSkipped<<" divergent="<<cadenceDivergent
         <<" repeated="<<cadenceRepeated<<" fixture only\n";
+    assert(rolloverCases==6&&rolloverFrames==18&&rolloverReports==18&&
+        rolloverBlocked==54&&rolloverMixed==12&&rolloverSkipped==6&&rolloverReads==30&&rolloverRows==60);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_FRAME_ROLLOVER_CONTINUITY_PASS cases="<<rolloverCases
+        <<" frames="<<rolloverFrames<<" reports="<<rolloverReports<<" blocked="<<rolloverBlocked
+        <<" mixed="<<rolloverMixed<<" skipped="<<rolloverSkipped<<" reads="<<rolloverReads
+        <<" rows="<<rolloverRows<<" fixture only\n";
 }
 } // namespace bo_story

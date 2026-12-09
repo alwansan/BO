@@ -1,4 +1,24 @@
 {
+  "workChatCommittedHostFrameRolloverContinuity": {
+    "date": "2026-12-10",
+    "base": "c8943a676935a9ee63a922cd7a34d47964428c9f",
+    "validation": {
+      "story": 48414639503,
+      "storyJob": 148699234185,
+      "udp": 48414639436,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_INDEPENDENT_CONTROL_CADENCE_PASS cases=12 seedRows=28 reports=36 reads=108 rows=252 skipped=24 divergent=10 repeated=24",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: six cases across 2–4 humans and two committed stages. Seed all current remote reports, then advance lane proofs to consecutive original frame without new ingress. Prior frame ceases to be readable on first lane advance, and both prior/next detached input observation and pad preview remain unavailable during mixed proofs. Next complete frame retains identical commands with zero change hint. Second transition skips one frame, reverses lane order and carries one valid connected neutral report; skipped frame unavailable, exact focus-only change hint on complete frame, others unchanged. Duplicate complete reads remain quiet. Existing clock/ingress limits, ticket and generation unchanged. No production/guard/workflow/lab change.",
+    "test": "ORIGINAL_COMMITTED_HOST_FRAME_ROLLOVER_CONTINUITY_PASS cases=6 frames=18 reports=18 blocked=54 mixed=12 skipped=6 reads=30 rows=60 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic native lane proofs and detached values only; no actual controller injection, original world frame, combat, live TLS or two-phone proof.",
+    "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostIndependentControlCadence": {
     "date": "2026-12-10",
     "base": "cbf37c3074e929140b86736de0ea4e30ad917eea",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: two independent detached host control consumers read complete current-frame observations and pad previews in 12 rotating peer cycles, 2–4 humans, two committed stages. Seed all; first peer connected neutral is read by A only, second peer sends valid jump report, A and B observe distinct change hints relative to their own histories; first peer sends reversed movement and both action intents, B reads first then A catches up without ingest. Both repeat with zero changes. Exact current values, masks, compact ports, ticket/generation, same complete lane proofs and three-ingress-poll hold. No production/guard/workflow/lab change.",
-    "test": "ORIGINAL_COMMITTED_HOST_INDEPENDENT_CONTROL_CADENCE_PASS cases=12 seedRows=28 reports=36 reads=108 rows=252 skipped=24 divergent=10 repeated=24 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_INDEPENDENT_CONTROL_CADENCE_PASS cases=12 seedRows=28 reports=36 reads=108 rows=252 skipped=24 divergent=10 repeated=24 verified in Story48414639503/job148699234185; UDP48414639436 success; no manual rerun.",
     "blocker": "Detached fixture values and per-consumer change hints only, not actual actor, controller injection, engine, live TLS or two-phone gameplay.",
     "next": "Verify automatic Story CI and exact marker; no manual network reruns/private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

@@ -1,3 +1,13 @@
+## Chat Work — استمرار التحكم عبر انتقال إثباتات الإطار الأصلي، 2026-12-10
+
+على `c8943a676935a9ee63a922cd7a34d47964428c9f`: Story48414639503/job148699234185 وUDP48414639436 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_INDEPENDENT_CONTROL_CADENCE_PASS cases=12 seedRows=28 reports=36 reads=108 rows=252 skipped=24 divergent=10 repeated=24. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: ست حالات ضمن 2–4 بشر ومرحلتين ملتزمتين. تقارير صالحة لكل ضيف وإطار مكتمل، ثم انتقال lanes للإطار التالي بالتدريج دون ingress جديد. الإطار السابق غير متاح من أول تقدم، والجديد محجوب أثناء اختلاف إثباتات اللاعبين. عند اكتماله تبقى كل القيم وchangedMask صفر. انتقال ثان يتخطى إطاراً وسيطاً ويعكس ترتيب lanes مع حياد متصل جديد للضيف الأخير؛ الإطار المتخطى غير متاح، وعند الاكتمال يتغير هذا الضيف وحده. تكرار القراءة هادئ؛ تحقق كامل القيم والمنافذ والتذكرة والجيل والـmasks ضمن حدود الصلاحية الأصلية. لا تعديل إنتاج/حراس/workflow/مختبر.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_FRAME_ROLLOVER_CONTINUITY_PASS cases=6 frames=18 reports=18 blocked=54 mixed=12 skipped=6 reads=30 rows=60. لا تشغيل محلي؛ CI التلقائي مطلوب. لا حقن منافذ أو تشغيل محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال وتيرة قراءة التحكم المكتمل للمضيف، 2026-12-10
 
 على `cbf37c3074e929140b86736de0ea4e30ad917eea`: Story48413105502/job148693753019 وUDP48413105422 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_SAME_FRAME_CONTROL_REFRESH_PASS cycles=12 seedRows=28 reports=24 captures=48 rows=112 retained=24 historicalRows=56. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
