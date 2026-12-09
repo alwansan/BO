@@ -1,4 +1,24 @@
 {
+  "workChatRestartQueuedPadJvmJni": {
+    "date": "2026-12-09",
+    "base": "e0af8ba5268d78ffbf36540bb561af9f54781edd",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48334424065,
+      "storyJob": 148411382093,
+      "udp": 48334423929,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_SAME_MILLISECOND_PAD_JVM_JNI_PASS captures=24 selected=12 actionReleases=9 portRows=12 publications=6 wireRows=40 hostRows=18 objectiveViews=12",
+      "disposition": "Existing exact marker verified; no manual rerun."
+    },
+    "change": "Fixture only: same committed tap/reader, Java codec, scoped inbox, host control consumer and scheduler frames46..47/ticks41..42 offsets2060/2100. Two separately captured/read/encoded valid pad reports per guest before selection; one-slot fixture queue replaces older report, actual RoomTls.GuestMotionSelector and QueuedGuestMotion with independent valid pending camera frames check alternation, source age and sequence gaps. Phase1 eye, selected input, second eye; phase2 input first then eye. Only newest selected pad enters native envelope with sequence +2, independently verify port, synthetic pose, source metadata and objective seq17. No actual Client, Server, socket, output/lifecycle lock or production queue publication method exercised; no production/guard/workflow/lab/live engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_QUEUED_PAD_JVM_JNI_PASS captures=24 superseded=12 selected=12 eyeSelections=18 inputFirst=6 publications=6 wireRows=40 hostRows=18 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "blocker": "Offline selector and synthetic input/pose only; no actual TLS delivery, camera or original engine/two-phone proof.",
+    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartSameMillisecondPadJvmJni": {
     "date": "2026-12-09",
     "base": "47a1952e8af6a65903a485a0f9e49408250ee352",
@@ -14,7 +34,7 @@
       "disposition": "Existing exact marker verified; no manual rerun."
     },
     "change": "Fixture only: same committed tap/reader, Java codec, scoped inbox, host control consumer and scheduler frames44..45/ticks39..40 offsets1980/2020. Two complete valid captures for each remote guest at the same millisecond, serial advances twice, one selected report and one next wire sequence, later report releases actions, reverses motion, changes look or becomes neutral. Independently check latest host port rows, source-owned pose metadata, accumulated synthetic positions, every guest projection and objective seq17. Prior standalone same-clock capture order test not manually repeated; this covers the composed path. No extra original Poll, production/guard/workflow/lab/live network/engine changes.",
-    "test": "ORIGINAL_COMMITTED_RESTART_SAME_MILLISECOND_PAD_JVM_JNI_PASS captures=24 selected=12 actionReleases=9 portRows=12 publications=6 wireRows=40 hostRows=18 objectiveViews=12 expected; automatic CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_RESTART_SAME_MILLISECOND_PAD_JVM_JNI_PASS captures=24 selected=12 actionReleases=9 portRows=12 publications=6 wireRows=40 hostRows=18 objectiveViews=12 verified in Story48334424065/job148411382093; UDP48334423929 success; no manual rerun.",
     "blocker": "Synthetic capture order and pose accumulators only; no claim of delivery of every button edge, physical input timing, camera, physics, engine or two-phone proof.",
     "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
