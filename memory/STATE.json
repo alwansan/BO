@@ -1,4 +1,24 @@
 {
+  "workChatRestartStaggeredPadExpiryResumeJvmJni": {
+    "date": "2026-12-09",
+    "base": "39e7c01971fca27dabec898f04c2f59bb5dcfa6c",
+    "validation": {
+      "success": 2,
+      "total": 2,
+      "story": 48305208688,
+      "storyJob": 148307686064,
+      "udp": 48305208716,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_RESTART_ORDINARY_PAD_RELEASE_CONTINUITY_JVM_JNI_PASS idleClears=6 captures=12 activeRows=7 neutralRows=5 released=3 continuing=2 ports=18 publications=9 wireRows=60 hostRows=27",
+      "disposition": "Exact existing CI marker verified; no manual network reruns."
+    },
+    "change": "Fixture only: continue actual committed pad tap/reader, Java input codec, scoped host inbox, controls and same scheduler frames18..20/ticks13..15. All peers seq5 valid with peer2 receive budget40ms vs others249ms. Verify inclusive 40ms and exclusive41ms; next poll only peer2 expires, other peers retain seq5 within 75ms local freshness, no new report. Then only peer2 supplies seq6 with reversed movement and released trigger; others retain their exact original sequences. Check ports, independent position accumulation, stable host and objective seq17, exact scheduler-generated wire projections. No production/guards/workflow/lab/live network/engine changes.",
+    "test": "ORIGINAL_COMMITTED_RESTART_STAGGERED_PAD_EXPIRY_RESUME_JVM_JNI_PASS captures=9 expired=3 resumed=3 retained=6 activePorts=12 neutralPorts=3 absentPorts=3 publications=9 wireRows=60 hostRows=27 deadlineChecks=3 expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic pad scheduler and fixture accumulators only; no live engine or two-phone shared gameplay.",
+    "next": "Verify exact marker in automatic CI; no manual network reruns, private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatRestartOrdinaryPadReleaseContinuityJvmJni": {
     "date": "2026-12-09",
     "base": "ae6d9fa7e0753066ecc895d96c1144e3844e6398",
