@@ -1,3 +1,11 @@
+## Chat Work — تصحيح ترجمة فحص التقاط NPC، 2026-12-09
+
+على `503902ecf9dd1eb2c8c1bf958f3005d8971086aa`: UDP48362096905 ناجح؛ Story48362096898/job148511128828 فشل قبل التنفيذ في C++ line11069: MissionTicket.sceneEpoch غير موجود؛ الاسم الصحيح scene_epoch كما في الاستخدامات المثبتة. آخر خمسة تشغيلات 4/5. صُحح اسم الحقل في fixture فقط، دون تغيير أي assertion أو production أو workflow أو مختبر؛ لا إعادة يدوية. فحص Java اجتاز الترجمة، ولا دليل تنفيذ NPC جديد.
+
+الخطوة التالية: تحقق من CI التلقائي للرأس المصحح والعلامة ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_NPC_FANOUT_JVM_JNI_PASS بالعدادات المحددة أدناه. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — التقاط NPC للمضيف وتطبيقه بعد اكتمال الأهداف، 2026-12-09
 
 على `f0676a10e617cd8f45cade24f912cfc9bfd602e5`: Story48355605966/job148487842555 وUDP48355606309 ناجحان. ثبت ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_OBJECTIVE_FANOUT_JVM_JNI_PASS captures=3 capturedRows=81 fragmentsPending=6 completed=6 held=3 stable=3 presentations=12 bodyRows=28 objectiveRows=324 changedReads=18 npcRows=384 transitions=6. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

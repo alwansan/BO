@@ -11066,7 +11066,7 @@ Java_com_racas_black_coop_CommittedHostInputWireFixture_captureRestartSchedulerH
     std::array<jint,206> result{};
     result[0]=301+count;result[1]=72;result[2]=83;result[3]=94;
     result[4]=0;result[5]=jint(ticket.nonce);result[6]=43;
-    result[7]=jint(ticket.mission);result[8]=0;result[9]=jint(ticket.sceneEpoch);result[10]=mask;
+    result[7]=jint(ticket.mission);result[8]=0;result[9]=jint(ticket.scene_epoch);result[10]=mask;
     result[11]=37;
     std::size_t used=14;
     for(uint32_t i=0;i<rows.size();++i){

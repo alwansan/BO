@@ -16,8 +16,21 @@
     "change": "Fixture only: synthetic full 32-slot native NPC read-only observation through existing quantizer and timed membership/value reread, after scheduler tick54 and objective seq19. Slot3 x+50, slot17 health-100; Java oracle and actual wire from JNI values. Two fragments with first receipt base+1000; old NPC36 retained while pending, complete NPC37 applied via canonical fixture path, quiet poll no further writes. Exact first receipt 350/351ms expiry, unchanged humans tick54/receipt+978 and all objective rows, object and part counters. No live engine, network, renderer, production/guards/workflow/lab changes.",
     "test": "ORIGINAL_COMMITTED_RESTART_SCHEDULER_HOST_NPC_FANOUT_JVM_JNI_PASS captures=3 capturedRows=96 pending=6 completed=6 quiet=6 presentations=18 bodyRows=42 objectiveRows=486 npcRows=576 changedReads=24 appliedRows=192 expected; automatic CI required; not run locally.",
     "blocker": "Synthetic detached observations and application only; no original engine NPC memory, live TLS or two-phone proof.",
-    "next": "Verify automatic CI and literal marker; no manual network reruns or private paths/assets/keys/lab.",
-    "sharedGameplayVerified": false
+    "next": "Verify automatic Story/UDP on corrected commit and exact NPC marker; no manual network reruns or private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false,
+    "compileCorrection": {
+      "base": "503902ecf9dd1eb2c8c1bf958f3005d8971086aa",
+      "story": 48362096898,
+      "job": 148511128828,
+      "storyConclusion": "failure",
+      "udp": 48362096905,
+      "udpConclusion": "success",
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "error": "C++ fixture used MissionTicket.sceneEpoch instead of scene_epoch (line 11069). Java compilation succeeded; no NPC runtime evidence from this run.",
+      "change": "Correct only the fixture field spelling. No assertions or workflow changes, no manual network rerun.",
+      "status": "Awaiting automatic CI on corrected commit."
+    }
   },
   "workChatRestartSchedulerHostObjectiveFanoutJvmJni": {
     "date": "2026-12-09",
