@@ -400,3 +400,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_wait4_accounting_archive.mjs
       - name: Verify host thread affinity archive only
         run: node qa/black-android-emulator/verify_host_thread_affinity_archive.mjs
+      - name: Verify host socket timeout options archive only
+        run: node qa/black-android-emulator/verify_host_socket_timeout_options_archive.mjs
