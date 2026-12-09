@@ -294,3 +294,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_hardlink_aliases_archive.mjs
       - name: Verify host sparse seek archive only
         run: node qa/black-android-emulator/verify_host_sparse_seek_archive.mjs
+      - name: Verify host SCM_RIGHTS truncation archive only
+        run: node qa/black-android-emulator/verify_host_rights_truncation_archive.mjs

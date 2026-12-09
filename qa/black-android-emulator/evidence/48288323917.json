@@ -1,0 +1,250 @@
+{
+  "run": 48288323917,
+  "job": 148248822824,
+  "sourceRevision": "12e4e79c2966d61f9eeeab3dcdabbd3f0b45310e",
+  "workflowConclusion": "success",
+  "regressionRun": 48288323928,
+  "regressionJob": 148248823200,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48286646404,
+    "archiveOnly": true,
+    "negativeControlsRejected": 305,
+    "comparedBytes": 73728,
+    "queryCount": 26,
+    "enxioCount": 8,
+    "hostSparseSeekVerified": true,
+    "androidSparseSeekExecuted": false
+  },
+  "selfTest": {
+    "expectedClosedDescriptors": 7,
+    "expectedClosedSockets": 2,
+    "expectedComparedBytes": 63,
+    "expectedEmptyChecks": 2,
+    "expectedEofReadOrder": [
+      0,
+      2,
+      1
+    ],
+    "expectedPayloadSha256": [
+      "c7c0a58b8c79a657f7bbb684972fb6c71c349e2616485326b48cb42befd720bd",
+      "4ea3b77db911f7a633f48d880692761dc737241151418a64ffd53f4e47189f49",
+      "d7c89d6dd97f49ff8d1e1fa205e11e52ebf4b3a6515b3458a6671b9c3981244a"
+    ],
+    "expectedReadiness": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        1,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        2,
+        0
+      ]
+    ],
+    "expectedReceivedRights": [
+      0,
+      1
+    ],
+    "expectedRetiredPollRegistrations": 4,
+    "expectedSentRights": [
+      1,
+      2
+    ],
+    "expectedTruncatedControl": [
+      1,
+      1
+    ],
+    "fixtureAssertions": 14,
+    "hostRightsTruncationExecuted": false,
+    "oracleSelfTestPassed": true
+  },
+  "aggregate": {
+    "allOwnedObjectsRetired": true,
+    "androidRightsTruncationExecuted": false,
+    "cleanupError": false,
+    "closedDescriptors": 7,
+    "closedSockets": 2,
+    "comparedBytes": 63,
+    "concurrentAccessTested": false,
+    "crossProcessTested": false,
+    "discardedWriterReferencesCount": 2,
+    "emptyChecks": 2,
+    "emulatorExecuted": false,
+    "evidenceKind": "host_linux_owned_scm_rights_truncation",
+    "expectedPayloadSha256": [
+      "c7c0a58b8c79a657f7bbb684972fb6c71c349e2616485326b48cb42befd720bd",
+      "4ea3b77db911f7a633f48d880692761dc737241151418a64ffd53f4e47189f49",
+      "d7c89d6dd97f49ff8d1e1fa205e11e52ebf4b3a6515b3458a6671b9c3981244a"
+    ],
+    "externalNetworkUsed": false,
+    "fullControlTransferTested": false,
+    "globalDescriptorLeakScanPerformed": false,
+    "guestBootObserved": false,
+    "historicalRootCauseVerified": false,
+    "hostMachine": "x86_64",
+    "hostRightsTruncationVerified": true,
+    "nativeArm64Verified": false,
+    "nonRoot": true,
+    "observedEofReadOrder": [
+      0,
+      2,
+      1
+    ],
+    "observedPayloadSha256": [
+      "c7c0a58b8c79a657f7bbb684972fb6c71c349e2616485326b48cb42befd720bd",
+      "4ea3b77db911f7a633f48d880692761dc737241151418a64ffd53f4e47189f49",
+      "d7c89d6dd97f49ff8d1e1fa205e11e52ebf4b3a6515b3458a6671b9c3981244a"
+    ],
+    "observedReadiness": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        1,
+        2,
+        0
+      ],
+      [
+        2,
+        0,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        2,
+        0
+      ]
+    ],
+    "observedReceivedRights": [
+      0,
+      1
+    ],
+    "observedSentRights": [
+      1,
+      2
+    ],
+    "observedTruncatedControl": [
+      1,
+      1
+    ],
+    "outcome": "host_rights_truncation_oracle_pass",
+    "packageInstallAttempted": false,
+    "partialControlDiscardEofVerified": true,
+    "permissionsChanged": false,
+    "physicalPhonePairVerified": false,
+    "privateAssetsUsed": false,
+    "queuedWriterReferenceVerified": true,
+    "rawDescriptorsRetained": false,
+    "rawInodesRetained": false,
+    "rawPayloadRetained": false,
+    "receivedCloexecVerified": true,
+    "receivedRightsCount": 1,
+    "retainedWriterCloseEofVerified": true,
+    "retainedWriterIdentityVerified": true,
+    "retainedWriterPayloadVerified": true,
+    "retiredPollRegistrations": 4,
+    "run": "48288323917",
+    "schema": 1,
+    "sdkProvisionAttempted": false,
+    "sentRightsCount": 3,
+    "sharedGameplayVerified": false,
+    "sourceRevision": "12e4e79c2966d61f9eeeab3dcdabbd3f0b45310e",
+    "stage": "complete",
+    "timingPerformanceVerified": false,
+    "zeroControlDiscardEofVerified": true
+  },
+  "artifact": {
+    "id": 16274832235,
+    "name": "black-host-rights-truncation-aggregate",
+    "sizeBytes": 1069,
+    "digest": "sha256:3be8e35e44fd7c82afcb719231876e949a11502bef8a92c07d7c9839d243a869",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "python": "e476b13afca09fad066f07800418ba39b36685d2",
+    "workflow": "e4cdec5661054acc74c6abee834173c2855e2e48"
+  }
+}
