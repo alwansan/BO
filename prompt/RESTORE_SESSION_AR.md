@@ -1,3 +1,13 @@
+## Chat Work — توقف واستئناف المشي المستقل للمضيف والضيف، 2026-12-10
+
+على `bf5fc82ca6fe12cc5ee41f8de83b84d9e302361e`: Story48470727790/job148893962555 وUDP48470727873/job148893962617 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_REBIND_CLIP_HISTORY_PASS cases=6 frames=6 visits=12 rows=18 oldRetired=12 hostPolls=18 hostIdle=30 hostWalk=6 guestPolls=60 guestRows=140 guestIdle=104 guestWalk=36 guestRepeat=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية. فشل طلب قراءة البيانات المتوازي أولاً ونجحت القراءات المنفردة دون تشغيل اختبارات.
+
+فجوة مستقلة بعد استعادة تاريخ المشي: أربعة إطارات جديدة صالحة في ست حالات ضمن 2–4 بشر ومرحلتين. أول إطارين أقدام P1 ثابتة والضيف المعني يتحرك، ثم إطاران يستأنف P1 الحركة وتثبت أقدام الضيف، مع تغير الارتفاع لكليهما في جميع الإطارات. الأقنعة المتوقعة للمشي: كلاهما، الضيف وحده، الضيف وحده، P1 وحده، حسب المنظور واستبعاد الذات. نفس المجدول والمصرف والصناديق والبوابات ومستهلكو المشي، وتحقق الصفوف والتعيينات والوقت الأصلي وقيم NPC. عدادات المراحل السابقة محفوظة. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_STAGGERED_CLIP_STOP_RESUME_PASS cases=6 frames=24 visits=48 rows=72 hostPolls=24 hostIdle=30 hostWalk=18 guestPolls=48 guestRows=112 guestIdle=70 guestWalk=42 stationaryHost=12 stationaryFocus=12. لا تشغيل محلي؛ CI التلقائي مطلوب. مدخلات وعالم ونية حركة قيمية اصطناعية فقط؛ لا تحريك أو رسم أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال حالة المشي بعد إعادة بناء مظهر المضيف، 2026-12-10
 
 على `7e2e55dc0b9cd7a4520c6fbd509b840811f223a2`: Story48469467413/job148889712544 وUDP48469467384/job148889712010 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_REBIND_INTERPOLATION_HISTORY_PASS cases=6 hostEndpoint=6 hostMidpoint=6 hostRows=24 guestSeeds=12 guestMidpoints=24 guestRepeat=12 guestRows=112 oldGateHidden=6. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostStaggeredClipStopResume": {
+    "date": "2026-12-10",
+    "base": "bf5fc82ca6fe12cc5ee41f8de83b84d9e302361e",
+    "validation": {
+      "story": 48470727790,
+      "storyJob": 148893962555,
+      "udp": 48470727873,
+      "udpJob": 148893962617,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_REBIND_CLIP_HISTORY_PASS cases=6 frames=6 visits=12 rows=18 oldRetired=12 hostPolls=18 hostIdle=30 hostWalk=6 guestPolls=60 guestRows=140 guestIdle=104 guestWalk=36 guestRepeat=12",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun. Initial parallel metadata request failed; individual read-only requests succeeded."
+    },
+    "change": "Fixture only: extend the verified scheduler/rebound host and uninterrupted guest clip consumers with four distinct accepted frames in each of six cases, 2–4 humans/two stages. Both initially walking; first two P1 feet stationary while focus walks, next two P1 moves and focus feet stationary, both continue independently changing Y height. Fresh valid connected pad reports, actual scheduler, accepted absolute source, current gates and existing clip hysteresis. Literal per-perspective walking masks both, focus-only, focus-only, P1-only; host omits P1 and each guest excludes self. Exact full rows, stable assignments, source receipts and NPC budget. Prior counters preserved. No production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_STAGGERED_CLIP_STOP_RESUME_PASS cases=6 frames=24 visits=48 rows=72 hostPolls=24 hostIdle=30 hostWalk=18 guestPolls=48 guestRows=112 guestIdle=70 guestWalk=42 stationaryHost=12 stationaryFocus=12 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic pad IO and detached cosmetic motion intent only; no native movement, actual animation resource, renderer, original engine, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostRebindClipHistory": {
     "date": "2026-12-10",
     "base": "7e2e55dc0b9cd7a4520c6fbd509b840811f223a2",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture-only independent clip intent history on actual staged synthetic scheduler, qualified sources and prior host-only appearance loss/rebind. Existing CommittedBodyMotionDisplay retires old host rows and clears clips, then seeds new lifetime idle from exact current source. Guests seed independent motion consumers on loss round zero, first movement on round one, duplicate poll during host rebind must not count. On round two guests infer walk for P1/focus from two distinct planar observations while the rebound host remains idle on its first movement. One additional ordinary accepted frame supplies the host's second movement and switches only focus to walk; guests retain walking. Check exact assignments, absolute poses, receipts, masks, absent self and independent clip counts; preserve previous loss/rebind/interpolation counters. No production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_COMMITTED_HOST_REBIND_CLIP_HISTORY_PASS cases=6 frames=6 visits=12 rows=18 oldRetired=12 hostPolls=18 hostIdle=30 hostWalk=6 guestPolls=60 guestRows=140 guestIdle=104 guestWalk=36 guestRepeat=12 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_REBIND_CLIP_HISTORY_PASS cases=6 frames=6 visits=12 rows=18 oldRetired=12 hostPolls=18 hostIdle=30 hostWalk=6 guestPolls=60 guestRows=140 guestIdle=104 guestWalk=36 guestRepeat=12 verified in Story48470727790/job148893962555; UDP48470727873/job148893962617 success; no manual rerun.",
     "blocker": "Synthetic scheduler and detached desired clip intent only; no actual animation resource, renderer, original engine, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
