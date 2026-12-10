@@ -1,10 +1,20 @@
+## Chat Work — استقلال الوضعية المقروءة عن أمر حركة مستمر، 2026-12-10
+
+على `5ac5e67e57acfe70cec10d5897f7e8d8ac8e2c91`: Story48483355030/job148936123817 وUDP48483355018/job148936123836 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_STATIONARY_RECIPIENT_CADENCE_PASS cases=6 frames=18 visits=36 captures=54 hostPolls=36 hostRows=72 guestPolls=72 accepted=30 skipped=6 walkingPolls=36 idlePolls=36 boundary=6 bodyRows=168 npcRows=144 objectiveRows=144. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة بعد الوقوف: أربع دورات مجدول صالحة متصلة. الضيف المعني يحافظ على محور حركة غير صفري، لكن premise اصطناعية داخل FixtureIO تحجب إزاحته في أول إطارين ثم ترفع الحجب في الأخيرين دون تغيير المحور. P1 يتحرك مستقلاً طوال الدورات والبقية ثابتون. تحقق أمر التحكم والزيارات والقراءة المطلقة والنشر والمناظير؛ نية الضيف تظل الوقوف أثناء الحجب وأول إزاحة وتتحول للمشي بعد الثانية؛ P1 يمشي مستقلاً بعد ثاني إزاحة. القراءة المكررة لا تحتسب. تحديث NPC11 بقيم مطابقة عند آخر وقت صالح، ثبات الأهداف والأعمار والتعيينات واستبعاد الذات والأقنعة. ست حالات ضمن 2–4 بشر ومرحلتين. تغيير fixture فقط، لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_HELD_INPUT_POSE_INDEPENDENCE_PASS cases=6 frames=24 visits=48 captures=72 blocked=12 resumed=12 npcRefresh=12 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192. لا تشغيل محلي؛ CI التلقائي مطلوب. حجب الإزاحة premise اصطناعية وليس تصادماً أو فيزياء BLACK أو دليلاً على محرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال توقيت الوقوف عند تخطي إطار بشري ثابت، 2026-12-10
 
 على `f659826936cc12fddd54c60386c9e4310a60074c`: Story48482036076/job148931727516 وUDP48482036172/job148931727182 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_NPC_UNCHANGED_TICK_CADENCE_PASS cases=6 captures=6 polls=60 accepted=24 held=36 boundary=6 objectivePatches=12 npcRows=120 bodyRows=140 objectiveRows=120 quiet=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة بعد دورية NPC: ثلاثة إطارات بشرية مقبولة جديدة بتقارير pad متصلة صالحة ومحاور حركة صفرية؛ P1 والضيف المعني ثابتان مع بقية القيم. المضيف والضيوف السريعون يتركون المشي بعد عينتي وقوف جديدتين؛ الضيف الأخير يتخطى أول إطار ويبقى في المشي حتى الإطار الثالث. قراءتان لكل إطار دون احتساب المكررة. تحقق من عدم تغير الوضعية أو التعيينات والأقنعة، التوقيت والتسلسل المستقل لكل منظور، ثبات NPC10 وقيم الأهداف وميزانية NPC بما فيها الحد الشامل في آخر قراءة للسريعين، وعدم ترقيع صفوف ثابتة. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_COMMITTED_HOST_STATIONARY_RECIPIENT_CADENCE_PASS cases=6 frames=18 visits=36 captures=54 hostPolls=36 hostRows=72 guestPolls=72 accepted=30 skipped=6 walkingPolls=36 idlePolls=36 boundary=6 bodyRows=168 npcRows=144 objectiveRows=144. لا تشغيل محلي؛ CI التلقائي مطلوب. عالم مجدول ووضعيات ونية حركة وقيم عرض اصطناعية فقط؛ لا إثبات محرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_COMMITTED_HOST_STATIONARY_RECIPIENT_CADENCE_PASS cases=6 frames=18 visits=36 captures=54 hostPolls=36 hostRows=72 guestPolls=72 accepted=30 skipped=6 walkingPolls=36 idlePolls=36 boundary=6 bodyRows=168 npcRows=144 objectiveRows=144 في Story48483355030/job148936123817؛ UDP48483355018/job148936123836 ناجح. لا إعادة يدوية. عالم مجدول ووضعيات ونية حركة وقيم عرض اصطناعية فقط؛ لا إثبات محرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 

@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostHeldInputPoseIndependence": {
+    "date": "2026-12-10",
+    "base": "5ac5e67e57acfe70cec10d5897f7e8d8ac8e2c91",
+    "validation": {
+      "story": 48483355030,
+      "storyJob": 148936123817,
+      "udp": 48483355018,
+      "udpJob": 148936123836,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_STATIONARY_RECIPIENT_CADENCE_PASS cases=6 frames=18 visits=36 captures=54 hostPolls=36 hostRows=72 guestPolls=72 accepted=30 skipped=6 walkingPolls=36 idlePolls=36 boundary=6 bodyRows=168 npcRows=144 objectiveRows=144",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: four valid connected scheduler pad rounds after stationary recipient cadence. Focus guest has identical nonzero movement command throughout; new default-zero synthetic world displacement suppression applies only to focus for first two frames and is removed for last two. Independent P1 continues moving, others stationary. Exact pad sequence/axis/connected visit checks, host authoritative captures and accepted perspectives, no focus pose movement or walking clip while suppressed; one actual displacement still idle and second changes to walking. P1 walks independently after its second displacement. Duplicate reads no new hints, self exclusion, same assignments, NPC11 accepted at previous valid boundary with unchanged table and own receive budget, objectives unchanged. Six cases across 2–4 humans/two stages. No production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_HELD_INPUT_POSE_INDEPENDENCE_PASS cases=6 frames=24 visits=48 captures=72 blocked=12 resumed=12 npcRefresh=12 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic fixture premise suppresses displacement; no actual collision/physics/engine behavior, actor motion, rendering, network transport, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostStationaryRecipientCadence": {
     "date": "2026-12-10",
     "base": "f659826936cc12fddd54c60386c9e4310a60074c",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: three new accepted scheduler frames with valid connected stationary reports and identical full human poses after verified NPC cadence. Host and fast guests see two distinct stationary frames before idle; highest-ID guest skips first and needs third. Duplicate polls never count as observations. Exact per-recipient source ticks and receive clocks, unchanged human pose/assignment masks, existing NPC10 frame/absolute rows/receive deadline including inclusive boundary for fast final poll, unchanged objective values and patch masks; no production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_COMMITTED_HOST_STATIONARY_RECIPIENT_CADENCE_PASS cases=6 frames=18 visits=36 captures=54 hostPolls=36 hostRows=72 guestPolls=72 accepted=30 skipped=6 walkingPolls=36 idlePolls=36 boundary=6 bodyRows=168 npcRows=144 objectiveRows=144 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_STATIONARY_RECIPIENT_CADENCE_PASS cases=6 frames=18 visits=36 captures=54 hostPolls=36 hostRows=72 guestPolls=72 accepted=30 skipped=6 walkingPolls=36 idlePolls=36 boundary=6 bodyRows=168 npcRows=144 objectiveRows=144 verified in Story48483355030/job148936123817; UDP48483355018/job148936123836 success; no manual rerun.",
     "blocker": "Synthetic scheduler world, stationary pose values, local selection and cosmetic clip intent only; no actual engine movement, renderer, transport, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
