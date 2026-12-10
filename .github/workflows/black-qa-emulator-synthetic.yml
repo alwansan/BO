@@ -494,3 +494,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_byte_order_archive.mjs
       - name: Verify host string span archive only
         run: node qa/black-android-emulator/verify_host_string_span_archive.mjs
+      - name: Verify host linear search archive only
+        run: node qa/black-android-emulator/verify_host_linear_search_archive.mjs

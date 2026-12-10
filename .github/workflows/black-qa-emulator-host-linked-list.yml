@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned doubly linked lists
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_linked_list/**'
+      - '.github/workflows/black-qa-emulator-host-linked-list.yml'
+permissions:
+  contents: read
+jobs:
+  host-linked-list:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_linked_list
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-linked-list"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_linked_list/probe.c -o "$RUNNER_TEMP/black-host-linked-list/probe"
+      - name: Verify owned linked list reference
+        run: '"$RUNNER_TEMP/black-host-linked-list/probe" --self-test'
+      - name: Observe owned forward backward links and reinsertion
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-linked-list/probe" | tee "$RUNNER_TEMP/black-host-linked-list/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-linked-list-aggregate
+          path: ${{ runner.temp }}/black-host-linked-list/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
