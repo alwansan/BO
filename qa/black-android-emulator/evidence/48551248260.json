@@ -1,0 +1,618 @@
+{
+  "run": 48551248260,
+  "job": 149168552685,
+  "sourceRevision": "f44b2d47de210502a2c146edc05740c1ade0c30f",
+  "workflowConclusion": "success",
+  "regressionRun": 48551248197,
+  "regressionJob": 149168552453,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48549441337,
+    "archiveOnly": true,
+    "negativeControlsRejected": 4487,
+    "full": 72,
+    "limited": 72,
+    "returnChecks": 144,
+    "lengthChecks": 144,
+    "fieldChecks": 2016,
+    "hostStringAppendVerified": true,
+    "androidStringAppendExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostFirstSetBitExecuted": false,
+    "expectedFixtureRows": [
+      [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          3,
+          4,
+          5,
+          0,
+          1
+        ],
+        [
+          3,
+          4,
+          5,
+          0,
+          1,
+          2
+        ]
+      ]
+    ],
+    "expectedPositionRows": [
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            4,
+            36,
+            43
+          ]
+        ]
+      ]
+    ],
+    "expectedCalls": 108,
+    "expectedPositionChecks": 108,
+    "expectedZeroCases": 18,
+    "expectedNegativeCases": 36,
+    "expectedWidePositions": 36,
+    "expectedInputChecks": 36,
+    "expectedPeerChecks": 36,
+    "expectedWaits": 12,
+    "expectedSerialReturns": 4,
+    "expectedIdentities": 2,
+    "expectedCreates": 2,
+    "expectedJoins": 2,
+    "expectedBarrierDestroys": 1
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_first_set_bit",
+    "run": "48551248260",
+    "sourceRevision": "f44b2d47de210502a2c146edc05740c1ade0c30f",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "intBits": 32,
+    "longBits": 64,
+    "longLongBits": 64,
+    "observedFixtureRows": [
+      [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0
+        ],
+        [
+          2,
+          3,
+          4,
+          5,
+          0,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          3,
+          4,
+          5,
+          0,
+          1
+        ],
+        [
+          3,
+          4,
+          5,
+          0,
+          1,
+          2
+        ]
+      ]
+    ],
+    "observedPositionRows": [
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ]
+        ],
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ],
+        [
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            36,
+            43
+          ],
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ]
+        ],
+        [
+          [
+            32,
+            64,
+            64
+          ],
+          [
+            2,
+            4,
+            5
+          ],
+          [
+            9,
+            33,
+            63
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1
+          ],
+          [
+            4,
+            36,
+            43
+          ]
+        ]
+      ]
+    ],
+    "calls": 108,
+    "positionChecks": 108,
+    "zeroCases": 18,
+    "negativeCases": 36,
+    "widePositions": 36,
+    "inputChecks": 36,
+    "peerChecks": 36,
+    "waits": 12,
+    "serialReturns": 4,
+    "identities": 2,
+    "creates": 2,
+    "joins": 2,
+    "barrierDestroys": 1,
+    "hostFirstSetBitVerified": true,
+    "zeroConventionVerified": true,
+    "oneBasedPositionVerified": true,
+    "negativeAndMinimumVerified": true,
+    "widePositionVerified": true,
+    "leastBitVerified": true,
+    "ownedInputsPreserved": true,
+    "ownedPeerPreserved": true,
+    "allWorkersRetired": true,
+    "cleanupError": false,
+    "androidFirstSetBitExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "invalidInputsTested": false,
+    "signedOverflowTested": false,
+    "sharedMutationTested": false,
+    "performanceMeasured": false,
+    "deniedOperationsTested": false,
+    "rawThreadIdsRetained": false,
+    "rawMemoryAddressesRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_first_set_bit_oracle_pass"
+  },
+  "artifact": {
+    "id": 16406833660,
+    "name": "black-host-first-set-bit-aggregate",
+    "sizeBytes": 906,
+    "digest": "sha256:c7e55bf56cccacc159787530bffccc9c0f9078136f144e177048b5c7cba69b6b",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "c5d7069bd6ec4ca01a22a9e21cefe772d49cd7ec",
+    "workflow": "c8642bf345b44d17d5cc24f8d5edc226e41a46d8"
+  }
+}

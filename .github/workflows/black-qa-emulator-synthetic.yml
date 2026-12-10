@@ -520,3 +520,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_bounded_scan_archive.mjs
       - name: Verify host sequential string append archive only
         run: node qa/black-android-emulator/verify_host_string_append_archive.mjs
+      - name: Verify host first set bit archive only
+        run: node qa/black-android-emulator/verify_host_first_set_bit_archive.mjs
