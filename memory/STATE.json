@@ -1,4 +1,31 @@
 {
+  "workChatCommittedDisplayObjectiveGapDuringObjectBacklog": {
+    "date": "2026-12-10",
+    "base": "b672dd6d5a7ae859219d7e2ef94b0a02036f8209",
+    "validation": {
+      "story": 48586340107,
+      "storyJob": 149293729273,
+      "storyConclusion": "success",
+      "compileExecuteStep": "success",
+      "javaFinalComparison": "success",
+      "verifiedMarker": "ORIGINAL_COMMITTED_DISPLAY_OBJECT_GENERATION_RECOVERY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=12 attempts=84 objectWrites=72 objectVerified=72 resolved=84 rotations=12 staleChecks=12 acceptedOwnership=72 readbackOwnership=72 recovered=6 synthetic callbacks and detached display only",
+      "markerLogTime": "2026-12-10T16:02:58.6505987Z",
+      "javaMarker": "ORIGINAL_COMMITTED_READBACK_JAVA_WIRE_ROUNDTRIP_PASS frames=30 perspectives=64 actual codec and guest packing; offline synthetic only",
+      "javaMarkerLogTime": "2026-12-10T16:03:33.0679720Z",
+      "udp": 48586340846,
+      "udpJob": 149293732482,
+      "udpConclusion": "success",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T15:56:16.3314519Z",
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "disposition": "Both exact-head workflows succeeded; prior Story48584420068 remains cancelled. No manual rerun."
+    },
+    "change": "Independent ordinary play: six stage/roster scopes, twelve guest instances, 120 valid object events, 4+4+2 FIFO. Last guest loses selected objective snapshot only after first batch; valid human updates continue and second batch applies four objects while unified detached display hides. Three guests install hidden output; three intentionally skip it in the detached fixture. New human frame and current objective selection restore complete absolute display, including changed rows and self exclusion; tail completes in order without NPC replay. Assert exact write/readback values, unchanged inbox clocks and no display-originated writes. Test header/main only; no production, guard, workflow, lab, Java or networking changes.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_OBJECTIVE_GAP_DURING_OBJECT_BACKLOG_PASS cases=6 guests=12 humanAccepted=60 npcAccepted=12 accepted=120 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=36 patchRows=18 pendingVisible=18 installs=57 npcWrites=12 attempts=120 objectWrites=120 objectVerified=120 hidden=6 hiddenInstalled=3 hiddenSkipped=3 recovered=6 hiddenWrites=24 synthetic callbacks and detached display only expected; automatic CI required; not compiled/run locally.",
+    "blocker": "Synthetic callbacks, source values and detached presentation only; no actual engine, HUD, renderer, live TLS gameplay or two-phone acceptance.",
+    "next": "Inspect exact HEAD automatic CI logs without manual reruns; archive named markers with status distinction, then next independent valid-input gap."
+  },
   "workChatCommittedDisplayObjectGenerationRecovery": {
     "date": "2026-12-10",
     "base": "b2e3008689b580820fddde8264b5f6ff7bfba4cd",
