@@ -512,3 +512,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_delimited_copy_archive.mjs
       - name: Verify host empty token split archive only
         run: node qa/black-android-emulator/verify_host_empty_token_split_archive.mjs
+      - name: Verify host allocated string duplication archive only
+        run: node qa/black-android-emulator/verify_host_owned_string_dup_archive.mjs
