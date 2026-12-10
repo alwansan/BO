@@ -1,4 +1,29 @@
 {
+  "workChatCommittedDisplayDuringNpcTableReplacement": {
+    "date": "2026-12-10",
+    "base": "8bb7be15efdaad1a02f889e18c416cd59c4035d2",
+    "validation": {
+      "story": 48575893655,
+      "storyJob": 149256168001,
+      "storyConclusion": "success",
+      "compileExecuteStep": "success",
+      "javaFinalComparison": "success",
+      "verifiedMarker": "ORIGINAL_CANONICAL_RETIRE_PENDING_STAGE_TAIL_PASS rooms=3 stages=6 guestStages=12 transitions=6 humanAccepted=36 npcAccepted=12 events=60 polls=30 waiting=12 complete=6 quiet=6 npcWrites=12 objectWrites=54 objectVerified=54 reusedHandles=6 retired=6 emptyNewWorld=6 synthetic callbacks and teardown witnesses only",
+      "markerLogTime": "2026-12-10T15:11:18.2336165Z",
+      "udp": 48575893663,
+      "udpJob": 149256168247,
+      "udpConclusion": "success",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T15:05:47.3341936Z",
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "disposition": "Exact HEAD successful marker only; earlier cancellations remain recorded. No manual rerun."
+    },
+    "change": "Independent normal play fixture: six stage/roster scopes, twelve guest instances, 72 ordered opaque object events. On the final guest in each scope the valid NPC slot 7 identity is unavailable for two polls while other guests independently complete writes. Detached committed display continues showing current source NPC and objective changes without claiming engine writes. New valid NPC table replaces slot 7 with slot 18, advances humans, updates objective rows, and resolves new identity for all guests. Verify exact removal/addition display mask and full detached table, old-slot never written on delayed guests, new NPC verified once before FIFO resumes 4+2, no display-triggered callbacks, immutable sources, human self exclusion and inclusive receive deadlines. Header/main only; no production, guard, workflow, lab, Java or networking changes.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_DURING_NPC_TABLE_REPLACEMENT_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=24 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=18 attempts=72 objectWrites=72 objectVerified=72 npcAttempts=30 npcDeferred=12 npcVerified=18 replacements=12 waitingWithoutWrites=12 synthetic callbacks and detached display only expected; automatic CI required; not compiled/run locally.",
+    "blocker": "Synthetic callback and detached display evidence only; no original engine actor, actual HUD/rendering, live TLS gameplay or two-phone acceptance.",
+    "next": "Inspect exact HEAD automatic CI logs without manual reruns; archive named marker with status distinction, then next independent valid-input gap."
+  },
   "workChatCanonicalRetirePendingStageTail": {
     "date": "2026-12-10",
     "base": "d0b2d7bbd11936457c61d093afef8eab44bad9a2",
