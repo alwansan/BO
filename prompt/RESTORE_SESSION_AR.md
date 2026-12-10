@@ -1,10 +1,20 @@
+## Chat Work — استعادة نموذج البشر والقتال والأهداف بعد تخطي التثبيت، 2026-12-10
+
+على `ac40b4b7220a2dca2f52f38c8d9acfb9f06ce4e9`: Story48495723645/job148977390107 وUDP48495723633/job148977391406 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_MIXED_BATTLE_OBJECTIVE_INSTALL_PASS cases=6 captures=12 polls=36 npcAccepted=24 skippedInstalls=6 installs=30 patches=24 bodyRows=84 npcRows=72 objectiveRows=72 oldBoundary=12 newBoundary=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: إطاران مجدولان صالحان بتحكم محايد متصل، وإزاحة P1 مستقلة +31cm ثم P2 -29cm في X. تحديث NPC16 يحذف الصف4، وNPC17 يضيف الصف7 مع ثبات الصف12؛ اختياران كاملان للأهداف يغيران عداد الصف0 ثم الصف1. يقبل الجميع المصدر ويقرأونه، ويثبت الضيف الأخير النموذج الأول وحده. فروق القراءة الثانية تشير إلى P2 باستثناء الذات، وإضافة NPC7 والهدف1 فقط؛ النموذج المطلق المثبت يستعيد إزاحة P1 وحذف NPC4 وتغير الهدف0 أيضاً. تحقق الصفوف الحالية والمثبتة سابقاً والتعيينات والنية الواقفة والميزانيات؛ تحديث NPC16 عند حد NPC15 الشامل. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_THREE_SOURCE_INSTALL_RECOVERY_PASS cases=6 frames=12 visits=24 captures=36 objectiveCaptures=12 hostPolls=24 hostRows=48 guestPolls=36 bodyRows=84 npcRows=60 objectiveRows=72 npcAccepted=24 oldBoundary=12 patches=24 skipped=6 installs=30 recovered=6. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول وقيم عالم وقتال وأهداف وتثبيت نموذج اصطناعي فقط؛ لا إثبات حركة أو موت أو إنشاء ممثل أو انتقال أهداف في المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تقارب تثبيت نموذج القتال والأهداف بعد تخطي تثبيت محلي، 2026-12-10
 
 على `80dd0da6d56d38c1cb250c4e3bdeacfa08311cd5`: Story48494217468/job148972339837 وUDP48494217427/job148972339623 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_INTERRUPTED_CLIP_STREAK_PASS cases=6 frames=36 visits=72 captures=108 hostPolls=72 hostRows=144 guestPolls=144 bodyRows=336 npcRows=288 objectiveRows=288 npcRefresh=12 boundary=12 heldIdle=36 heldWalk=36 allWalk=48 allIdle=24. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة: اختياران مكتملان للأهداف عبر التقاط المضيف، وتحديثان مستقلان صالحان NPC14 وNPC15 مع ثبات مصدر البشر. أول تحديث يحتفظ بالصف4 عضواً صريحاً بصحة صفر وعلم1، ثم يغير الثاني صحة الصف12 وحده. يتغير عداد الهدف الأول ثم الثاني. الضيف الأخير يثبت NPC14 مع اختيار الأهداف السابق؛ بقية الضيوف يقرؤون التغيرين الأولين ولا يثبتون النموذج محلياً. التحديث الثاني يعلن فرق الصف12 والهدف الثاني لديهم فقط، وفرق الهدفين لدى الأخير؛ يجب أن يستعيد التثبيت الكامل جميع القيم المتخطاة. قراءة ثالثة هادئة عند حد NPC15 الشامل؛ تحديث NPC14 عند حد NPC13 الشامل الأصلي. ثبات صفوف البشر والتعيينات والنية الواقفة والطابع الزمني والمجدول والناشر. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_COMMITTED_HOST_MIXED_BATTLE_OBJECTIVE_INSTALL_PASS cases=6 captures=12 polls=36 npcAccepted=24 skippedInstalls=6 installs=30 patches=24 bodyRows=84 npcRows=72 objectiveRows=72 oldBoundary=12 newBoundary=12. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم قتال وأهداف وتثبيت نموذج اصطناعي فقط؛ لا إثبات ضرر أو موت أو انتقال أهداف المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_COMMITTED_HOST_MIXED_BATTLE_OBJECTIVE_INSTALL_PASS cases=6 captures=12 polls=36 npcAccepted=24 skippedInstalls=6 installs=30 patches=24 bodyRows=84 npcRows=72 objectiveRows=72 oldBoundary=12 newBoundary=12 في Story48495723645/job148977390107؛ UDP48495723633/job148977391406 ناجح. لا إعادة يدوية. قيم قتال وأهداف وتثبيت نموذج اصطناعي فقط؛ لا إثبات ضرر أو موت أو انتقال أهداف المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 

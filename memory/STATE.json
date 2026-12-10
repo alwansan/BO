@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostThreeSourceInstallRecovery": {
+    "date": "2026-12-10",
+    "base": "ac40b4b7220a2dca2f52f38c8d9acfb9f06ce4e9",
+    "validation": {
+      "story": 48495723645,
+      "storyJob": 148977390107,
+      "udp": 48495723633,
+      "udpJob": 148977391406,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_MIXED_BATTLE_OBJECTIVE_INSTALL_PASS cases=6 captures=12 polls=36 npcAccepted=24 skippedInstalls=6 installs=30 patches=24 bodyRows=84 npcRows=72 objectiveRows=72 oldBoundary=12 newBoundary=12",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: two valid connected neutral scheduler publications with independent P1 +31cm then P2 -29cm X readbacks. Two valid NPC sources remove explicit dead slot4 then add slot7; complete objective selections advance row0 then row1. All recipients accept and poll all sources, only highest-ID installs first model; others retain previous absolute model. Next poll's hints cover only P2 (except self), added NPC7 and row1, yet absolute installation recovers missed P1 movement, omitted NPC4 and row0 together. Quiet repeat, exact absolute and previously installed rows, stable body assignments/idle clips/self exclusion, receipts and NPC budgets, NPC16 accepts at NPC15 inclusive deadline. Six cases across 2–4 humans/two stages. No production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_THREE_SOURCE_INSTALL_RECOVERY_PASS cases=6 frames=12 visits=24 captures=36 objectiveCaptures=12 hostPolls=24 hostRows=48 guestPolls=36 bodyRows=84 npcRows=60 objectiveRows=72 npcAccepted=24 oldBoundary=12 patches=24 skipped=6 installs=30 recovered=6 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached synthetic scheduler, battle membership and objective selection only; no actual actor motion/death/spawn/objective engine transition, rendering, network transport, TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostMixedBattleObjectiveInstall": {
     "date": "2026-12-10",
     "base": "80dd0da6d56d38c1cb250c4e3bdeacfa08311cd5",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: two independently captured complete objective selections and two valid complete NPC14/15 updates while exact human source remains unchanged. NPC14 keeps slot4 as explicit zero-health flag1 member; NPC15 changes only slot12 health. First objective row0 counter increases then row1 independently increases. Highest-ID recipient installs NPC14 with prior objective selection; other recipients poll both first changes but omit that entire model install. Next patch lists only slot12 and row1 for fast consumers, whereas slow objective consumer receives both rows. Full absolute installation must recover both missed values and converge for everyone; quiet third read at inclusive NPC15 deadline. Verify all rows, unchanged body assignments/idle clips, human receipt and scheduler/publisher, original NPC13 deadline at refresh. Six cases across 2–4 humans/two stages. No production, guards, workflow, lab or Java handoff changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_MIXED_BATTLE_OBJECTIVE_INSTALL_PASS cases=6 captures=12 polls=36 npcAccepted=24 skippedInstalls=6 installs=30 patches=24 bodyRows=84 npcRows=72 objectiveRows=72 oldBoundary=12 newBoundary=12 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_MIXED_BATTLE_OBJECTIVE_INSTALL_PASS cases=6 captures=12 polls=36 npcAccepted=24 skippedInstalls=6 installs=30 patches=24 bodyRows=84 npcRows=72 objectiveRows=72 oldBoundary=12 newBoundary=12 verified in Story48495723645/job148977390107; UDP48495723633/job148977391406 success; no manual rerun.",
     "blocker": "Detached synthetic battle health/counter selection and model installation only; no actual damage, death, engine objective transitions, rendering, network transport, TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
