@@ -456,3 +456,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_cond_clock_archive.mjs
       - name: Verify host thread-local errno archive only
         run: node qa/black-android-emulator/verify_host_thread_errno_archive.mjs
+      - name: Verify host reentrant tokenizer archive only
+        run: node qa/black-android-emulator/verify_host_thread_tokenize_archive.mjs

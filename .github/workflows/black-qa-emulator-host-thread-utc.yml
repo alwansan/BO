@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned reentrant UTC conversions
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_thread_utc/**'
+      - '.github/workflows/black-qa-emulator-host-thread-utc.yml'
+permissions:
+  contents: read
+jobs:
+  host-thread-utc:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_thread_utc
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-thread-utc"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_thread_utc/probe.c -o "$RUNNER_TEMP/black-host-thread-utc/probe"
+      - name: Verify owned UTC conversion reference
+        run: '"$RUNNER_TEMP/black-host-thread-utc/probe" --self-test'
+      - name: Observe owned concurrent UTC conversions and round trips
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-thread-utc/probe" | tee "$RUNNER_TEMP/black-host-thread-utc/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-thread-utc-aggregate
+          path: ${{ runner.temp }}/black-host-thread-utc/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

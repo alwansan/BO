@@ -1,0 +1,242 @@
+{
+  "run": 48491718508,
+  "job": 148963977013,
+  "sourceRevision": "03b4045a7bc35dff0ded1e8d673c6da3762be67f",
+  "workflowConclusion": "success",
+  "regressionRun": 48491718309,
+  "regressionJob": 148963976544,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48490369489,
+    "archiveOnly": true,
+    "negativeControlsRejected": 161,
+    "conversions": 18,
+    "restores": 3,
+    "hostThreadErrnoVerified": true,
+    "androidThreadErrnoExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostThreadTokenizeExecuted": false,
+    "expectedTokenRows": [
+      [
+        [
+          101,
+          102,
+          103
+        ],
+        [
+          104,
+          105,
+          106
+        ]
+      ],
+      [
+        [
+          201,
+          202,
+          203
+        ],
+        [
+          204,
+          205,
+          206
+        ]
+      ],
+      [
+        [
+          301,
+          302,
+          303
+        ],
+        [
+          304,
+          305,
+          306
+        ]
+      ]
+    ],
+    "expectedOrderRows": [
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1
+      ]
+    ],
+    "expectedExhaustedRows": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "expectedCreates": 2,
+    "expectedJoins": 2,
+    "expectedContexts": 6,
+    "expectedInitialCalls": 6,
+    "expectedContinuationCalls": 18,
+    "expectedTokens": 18,
+    "expectedTokenBytes": 54,
+    "expectedExactChecks": 18,
+    "expectedExhaustionChecks": 6,
+    "expectedWaits": 24,
+    "expectedSerialReturns": 8,
+    "expectedIdentities": 2,
+    "expectedBarrierDestroys": 1
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_thread_tokenize",
+    "run": "48491718508",
+    "sourceRevision": "03b4045a7bc35dff0ded1e8d673c6da3762be67f",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "observedTokenRows": [
+      [
+        [
+          101,
+          102,
+          103
+        ],
+        [
+          104,
+          105,
+          106
+        ]
+      ],
+      [
+        [
+          201,
+          202,
+          203
+        ],
+        [
+          204,
+          205,
+          206
+        ]
+      ],
+      [
+        [
+          301,
+          302,
+          303
+        ],
+        [
+          304,
+          305,
+          306
+        ]
+      ]
+    ],
+    "observedOrderRows": [
+      [
+        0,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1
+      ]
+    ],
+    "observedExhaustedRows": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "creates": 2,
+    "joins": 2,
+    "contexts": 6,
+    "initialCalls": 6,
+    "continuationCalls": 18,
+    "tokens": 18,
+    "tokenBytes": 54,
+    "exactChecks": 18,
+    "exhaustionChecks": 6,
+    "waits": 24,
+    "serialReturns": 8,
+    "identities": 2,
+    "barrierDestroys": 1,
+    "hostThreadTokenizeVerified": true,
+    "perThreadAndContextIsolationVerified": true,
+    "interleavedContinuationVerified": true,
+    "delimiterChangesVerified": true,
+    "repeatedDelimiterSkippingVerified": true,
+    "exhaustionVerified": true,
+    "allOwnedObjectsRetired": true,
+    "cleanupError": false,
+    "androidThreadTokenizeExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "nonReentrantTokenizerTested": false,
+    "sharedBufferMutationTested": false,
+    "invalidArgumentsTested": false,
+    "deniedOperationsTested": false,
+    "timingPerformanceVerified": false,
+    "rawThreadIdsRetained": false,
+    "rawAddressesRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_thread_tokenize_oracle_pass"
+  },
+  "artifact": {
+    "id": 16373579075,
+    "name": "black-host-thread-tokenize-aggregate",
+    "sizeBytes": 884,
+    "digest": "sha256:ff0263e5cb4b1c55f62b0e454e36d4b60ebdc3b6e97985605abf5a7ddcff36c6",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "0b6eeee3ab89692409f0c3679858ce98bf5bbb46",
+    "workflow": "d46a1331df7dcb8d8d5da43c284083395bc40b59"
+  }
+}
