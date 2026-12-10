@@ -524,3 +524,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_first_set_bit_archive.mjs
       - name: Verify host ASCII folded search archive only
         run: node qa/black-android-emulator/verify_host_ascii_folded_search_archive.mjs
+      - name: Verify host adjacent floating point archive only
+        run: node qa/black-android-emulator/verify_host_adjacent_float_archive.mjs
