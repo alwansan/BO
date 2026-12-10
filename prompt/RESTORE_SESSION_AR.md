@@ -1,3 +1,13 @@
+## Chat Work — جدول NPC كامل واستقلال الخانتين الطرفيتين، 2026-12-10
+
+على `7761cd04d35c8abcccd7aa2d2c41136939946469`: Story48503242050/job149002553041 وUDP48503242130/job149002553178 ناجحان. ثبت في السجل عند 08:21:15.2479570Z: ORIGINAL_COMMITTED_HOST_EMPTY_BATTLE_OBJECTIVE_CONTINUITY_PASS cases=6 captures=12 polls=48 npcAccepted=36 empty=24 repopulated=24 boundary=48 patches=24 installs=48 bodyRows=112 npcRows=24 objectiveRows=96 fixture only. آخر خمسة تشغيلات 4/5 بسبب فشل الترجمة السابق؛ لا إعادة يدوية.
+
+فجوة مستقلة: مصدر البشر الأخير ووقت استلامه والمجدول والأهداف ثابتة. NPC21 كامل بـ32 صفاً مرتباً و195 كلمة؛ NPC22 يحذف الصفين0 و31 ويغير صحة الصف15 وحده؛ NPC23 يعيد الصفين الطرفيين بإحداثي X جديد مع ثبات الصف7 على قيمته السابقة. قراءة رابعة هادئة. تحقق القناع الكامل وغير الكامل وفروق العضوية والقيم المطلقة لكل الصفوف بما فيها الافتراضي للغائب، والتعيينات والنية الواقفة واستبعاد الذات وثبات الأهداف، وحدود NPC الشاملة وحد البشر الأخير الشامل. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_FULL_NPC_TABLE_EDGE_SLOT_PASS cases=6 polls=48 npcAccepted=36 full=36 sparse=12 boundary=48 humanBoundary=12 changed=432 installs=48 bodyRows=112 npcRows=1512 objectiveRows=96. لا تشغيل محلي؛ CI التلقائي مطلوب. جدول قيم اصطناعي فقط؛ لا إثبات وجود32 ممثلاً أصلياً أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار تقدم الأهداف خلال قائمة NPC خالية صالحة، 2026-12-10
 
 على `a20482d84ad75f312342f1914ac0a80dfcb92d85`: Story48498426455/job148986411472 وUDP48498426414/job148986410879 ناجحان. تحقق السجل الموجود عند 07:50:23.5236254Z: ORIGINAL_COMMITTED_HOST_THREE_SOURCE_INSTALL_RECOVERY_PASS cases=6 frames=12 visits=24 captures=36 objectiveCaptures=12 hostPolls=24 hostRows=48 guestPolls=36 bodyRows=84 npcRows=60 objectiveRows=72 npcAccepted=24 oldBoundary=12 patches=24 skipped=6 installs=30 recovered=6 fixture only. آخر خمسة تشغيلات 4/5 بسبب فشل ترجمة الرأس السابق؛ لا إعادة يدوية. تصحيح صف NPC4 اجتاز الفحص دون تخفيف التحقق.

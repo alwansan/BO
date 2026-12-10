@@ -743,6 +743,10 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     unsigned mixedInstallCases=0,mixedInstallCaptures=0,mixedInstallPolls=0,mixedInstallAccepted=0,
         mixedInstallSkipped=0,mixedInstallInstalls=0,mixedInstallPatches=0,mixedInstallBodyRows=0,
         mixedInstallNpcRows=0,mixedInstallObjectiveRows=0,mixedInstallOldBoundary=0,mixedInstallNewBoundary=0;
+    unsigned fullBattleCases=0,fullBattlePolls=0,fullBattleAccepted=0,
+        fullBattleFull=0,fullBattleSparse=0,fullBattleBoundary=0,fullBattleHumanBoundary=0,
+        fullBattleChanged=0,fullBattleInstalls=0,fullBattleBodyRows=0,
+        fullBattleNpcRows=0,fullBattleObjectiveRows=0;
     unsigned emptyProgressCases=0,emptyProgressCaptures=0,emptyProgressPolls=0,
         emptyProgressAccepted=0,emptyProgressEmpty=0,emptyProgressRepopulated=0,
         emptyProgressBoundary=0,emptyProgressPatches=0,emptyProgressInstalls=0,
@@ -5864,6 +5868,146 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 world.updates==emptyProgressUpdates&&acceptedLateTick==emptyProgressTick&&
                 latePublisher.AcceptedTick()==emptyProgressTick);
             ++emptyProgressCases;
+
+            // Exercise the complete 32-slot NPC table independently of
+            // the frozen human source and complete objective selection.
+            // Removing the two edge slots must not shift any interior slot.
+            // Their reappearance is a value membership change, NOT proof
+            // that any particular original native actor was respawned.
+            const auto fullBattleWorld=world.worldFrames;
+            const auto fullBattleUpdates=world.updates;
+            const auto fullBattleTick=acceptedLateTick;
+            const auto fullBattleHumans=lateGuests;
+            const auto fullBattleBodies=motionPrevious;
+            auto fullBattleNpcs=motionNpcs;
+            constexpr uint32_t allNpcBits=0xffffffffu;
+            constexpr uint32_t edgeNpcBits=uint32_t(1)|(uint32_t(1)<<31);
+            constexpr uint32_t healthNpcBit=uint32_t(1)<<15;
+            for(unsigned step=0;step<4;++step){
+                const uint32_t npcTick=21u+(step<3?step:2u);
+                const uint32_t npcMask=step==1?(allNpcBits&~edgeNpcBits):allNpcBits;
+                const uint32_t changed=step==0?(allNpcBits&~triAddedBit):
+                    (step==1?(edgeNpcBits|healthNpcBit):(step==2?edgeNpcBits:0u));
+                std::array<OriginalNpcValue,32> wanted{};
+                for(uint8_t slot=0;slot<32;++slot){
+                    if(!(npcMask&(uint32_t(1)<<slot)))continue;
+                    if(slot==7){wanted[slot]={7,0,180,280,380,500};continue;}
+                    const int32_t s=int32_t(slot);
+                    const int32_t dx=step>=2&&(slot==0||slot==31)?25:0;
+                    wanted[slot]={slot,0,-200+10*s+dx,300+11*s,-400+12*s,
+                        slot==15&&step?450:600+10*s};
+                }
+                std::array<int32_t,195> words{};
+                words[0]=int32_t(ticket.scene_epoch);words[1]=int32_t(npcTick);
+                words[2]=step==1?30:32;
+                size_t n=3;
+                for(uint8_t slot=0;slot<32;++slot){
+                    if(!(npcMask&(uint32_t(1)<<slot)))continue;
+                    const auto& v=wanted[slot];
+                    const int32_t row[]={int32_t(slot),v.x,v.y,v.z,v.healthCenti,int32_t(v.flags)};
+                    for(auto value:row)words[n++]=value;
+                }
+                assert(n==(step==1?183u:195u));
+                for(uint8_t self=2;self<=count;++self){
+                    const auto& old=fullBattleBodies[self];
+                    const uint64_t at=old.receiptMs+50u+10u*step;
+                    const uint64_t deadline=old.receiptMs+(step==3?80u:60u+10u*step);
+                    const uint64_t guestScene=400u+4u*stage+self;
+                    OriginalGuestLaunchMatchKey key{};
+                    key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                    key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                    key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                    auto& guest=lateGuests[self-2];
+                    auto& npcs=motionNpcs[self-2];
+                    auto& barrier=motionBarriers[self-2];
+                    assert(npcs.SameAcceptedFrame(fullBattleNpcs[self-2],at)&&
+                        npcs.Fresh(at)&&!npcs.Fresh(at+1));
+                    ++fullBattleBoundary;
+                    if(step<3){
+                        assert(npcs.IngestScoped(key,words.data(),n,at,10)&&
+                            barrier.Observe(key,guestScene,guest,npcs,at));
+                        fullBattleNpcs[self-2]=npcs;++fullBattleAccepted;
+                    }
+                    assert(npcs.Tick()==npcTick&&npcs.SameAcceptedFrame(fullBattleNpcs[self-2],at)&&
+                        npcs.Fresh(deadline)&&!npcs.Fresh(deadline+1)&&
+                        guest.Tick()==fullBattleTick&&guest.SameAcceptedFrame(fullBattleHumans[self-2],at)&&
+                        guest.Fresh(old.receiptMs+80)&&!guest.Fresh(old.receiptMs+81)&&
+                        barrier.MatchesForApplication(key,guestScene,guest,npcs,at));
+                    if(step==3){assert(at==old.receiptMs+80);++fullBattleHumanBoundary;}
+                    const uint8_t visible=uint8_t(mask&~(1u<<(self-1)));
+                    GuestSceneDisplayFrame display{};
+                    assert(rosterDisplays[self-2].RefreshAndPoll(motionMissions[self-2],
+                        ticket,&*emptySecond,progressScope,progressIds,key,guestScene,
+                        barrier,guest,npcs,[&]()noexcept{return at;},display)&&
+                        display.battle.visible&&!display.battle.replaceAll&&
+                        display.battle.scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(display.battle.launch,key)&&
+                        display.battle.humanTick==fullBattleTick&&display.battle.npcTick==npcTick&&
+                        display.battle.allyMask==visible&&!display.battle.allyChangedMask&&
+                        display.battle.npcMask==npcMask&&display.battle.npcChangedMask==changed&&
+                        display.objectives.mode==GuestObjectiveDisplayMode::Patch&&
+                        !display.objectives.update.replaceAll&&display.objectives.update.scope==progressScope&&
+                        display.objectives.update.humanTick==fullBattleTick&&
+                        display.objectives.update.npcTick==npcTick&&
+                        display.objectives.update.rows.empty()&&
+                        display.objectiveRows.size()==emptySecondValues.size());
+                    assert(rosterModels[self-2].Install(display));++fullBattleInstalls;
+                    const auto model=rosterModels[self-2].ReadInstalled();
+                    assert(model&&model->visible&&model->scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(model->launch,key)&&
+                        model->humanTick==fullBattleTick&&model->npcTick==npcTick&&
+                        model->allyMask==visible&&model->npcMask==npcMask&&
+                        model->objectives.size()==emptySecondValues.size());
+                    for(size_t i=0;i<emptySecondValues.size();++i){
+                        assert(model->objectives[i]==emptySecondValues[i]&&
+                            display.objectiveRows[i]==emptySecondValues[i]);
+                        ++fullBattleObjectiveRows;
+                    }
+                    for(uint8_t slot=0;slot<32;++slot){
+                        const uint32_t bit=uint32_t(1)<<slot;
+                        const bool has=bool(npcMask&bit);
+                        OriginalNpcValue got{};
+                        assert(model->npcs[slot]==wanted[slot]&&display.battle.npcs[slot]==wanted[slot]&&
+                            npcs.Read(slot,at,got)==has);
+                        if(has){assert(got==wanted[slot]&&got.slot==slot);++fullBattleNpcRows;}
+                        else assert(model->npcs[slot]==OriginalNpcValue{});
+                        if(changed&bit)++fullBattleChanged;
+                    }
+                    const auto body=ReadCommittedGuestPuppetValues(motionMissions[self-2],
+                        ticket,key,guestScene,barrier,guest,npcs,motionGates[self],
+                        motionPools[self],motionIdentities[self],true,true,at);
+                    CommittedBodyMotionDisplayState quiet{};
+                    assert(body&&clipGuests[self-2].Poll(ticket,self,old.localLifetime,42,body,quiet)&&
+                        !quiet.display.replaceAll&&!quiet.display.addedMask&&!quiet.display.retiredMask&&
+                        !quiet.display.movedMask&&quiet.display.current.ticket==ticket&&
+                        quiet.display.current.self==self&&quiet.display.current.sourceTick==fullBattleTick&&
+                        quiet.display.current.receiptMs==old.receiptMs&&
+                        quiet.display.current.localLifetime==old.localLifetime&&
+                        quiet.display.current.visibleMask==visible);
+                    for(uint8_t id=1;id<=4;++id){
+                        const bool has=bool(visible&(1u<<(id-1)));
+                        assert(quiet.desiredClip[id]==(has?1u:0u));
+                        if(!has){
+                            assert(!model->allies[id].id&&!display.battle.allies[id].id&&
+                                !quiet.display.current.bodies[id].id);continue;
+                        }
+                        const auto& row=old.bodies[id];
+                        OriginalHostAvatar got{};
+                        assert(guest.ReadRemote(id,at,got)&&model->allies[id]==got&&
+                            display.battle.allies[id]==got&&got.x==row.xCm&&got.y==row.yCm&&
+                            got.z==row.zCm&&got.yaw==row.yawCentiDeg&&got.flags==row.flags&&
+                            SameBodyDisplayAssignment(quiet.display.current.bodies[id],row)&&
+                            SameBodyDisplayPose(quiet.display.current.bodies[id],row));
+                        ++fullBattleBodyRows;
+                    }
+                    if(step==1)++fullBattleSparse;else ++fullBattleFull;
+                    ++fullBattlePolls;
+                }
+            }
+            assert(!scheduler.Quarantined()&&world.worldFrames==fullBattleWorld&&
+                world.updates==fullBattleUpdates&&acceptedLateTick==fullBattleTick&&
+                latePublisher.AcceptedTick()==fullBattleTick);
+            ++fullBattleCases;
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -6166,6 +6310,17 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" patches="<<emptyProgressPatches<<" installs="<<emptyProgressInstalls
         <<" bodyRows="<<emptyProgressBodyRows<<" npcRows="<<emptyProgressNpcRows
         <<" objectiveRows="<<emptyProgressObjectiveRows<<" fixture only\n";
+
+    assert(fullBattleCases==6&&fullBattlePolls==48&&fullBattleAccepted==36&&
+        fullBattleFull==36&&fullBattleSparse==12&&fullBattleBoundary==48&&
+        fullBattleHumanBoundary==12&&fullBattleChanged==432&&fullBattleInstalls==48&&
+        fullBattleBodyRows==112&&fullBattleNpcRows==1512&&fullBattleObjectiveRows==96);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_FULL_NPC_TABLE_EDGE_SLOT_PASS cases="<<fullBattleCases
+        <<" polls="<<fullBattlePolls<<" npcAccepted="<<fullBattleAccepted
+        <<" full="<<fullBattleFull<<" sparse="<<fullBattleSparse<<" boundary="<<fullBattleBoundary
+        <<" humanBoundary="<<fullBattleHumanBoundary<<" changed="<<fullBattleChanged
+        <<" installs="<<fullBattleInstalls<<" bodyRows="<<fullBattleBodyRows
+        <<" npcRows="<<fullBattleNpcRows<<" objectiveRows="<<fullBattleObjectiveRows<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.

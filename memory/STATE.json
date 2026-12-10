@@ -1,4 +1,28 @@
 {
+  "workChatCommittedHostFullNpcTableEdgeSlot": {
+    "date": "2026-12-10",
+    "base": "7761cd04d35c8abcccd7aa2d2c41136939946469",
+    "validation": {
+      "story": 48503242050,
+      "storyJob": 149002553041,
+      "storyConclusion": "success",
+      "udp": 48503242130,
+      "udpJob": 149002553178,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_EMPTY_BATTLE_OBJECTIVE_CONTINUITY_PASS cases=6 captures=12 polls=48 npcAccepted=36 empty=24 repopulated=24 boundary=48 patches=24 installs=48 bodyRows=112 npcRows=24 objectiveRows=96 fixture only",
+      "markerLogTime": "2026-12-10T08:21:15.2479570Z",
+      "disposition": "Exact existing HEAD logs verified; no manual rerun."
+    },
+    "change": "Independent positive fixture: freeze current human source, receipt, scheduler and full selected objective values. Accept sorted full 32-slot NPC21 (195 words), NPC22 omits edge slots 0 and 31 and independently changes health of interior slot15, NPC23 restores both edge slots with new X values. Slot7 retains prior exact value. Fourth poll is quiet. Assert full unsigned mask, sparse mask, precise changed bits, all 32 absolute rows and absent default rows, exact pose/assignment and self exclusion, stable objective patch and both receive budgets at inclusive deadlines, including final human boundary. Six cases across 2–4 humans/two stages. Test-only; no production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_FULL_NPC_TABLE_EDGE_SLOT_PASS cases=6 polls=48 npcAccepted=36 full=36 sparse=12 boundary=48 humanBoundary=12 changed=432 installs=48 bodyRows=112 npcRows=1512 objectiveRows=96 expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Detached value table only; not 32 live native actors, engine gameplay, rendering, network transport, TLS, or two-phone evidence.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostEmptyBattleObjectiveContinuity": {
     "date": "2026-12-10",
     "base": "a20482d84ad75f312342f1914ac0a80dfcb92d85",
