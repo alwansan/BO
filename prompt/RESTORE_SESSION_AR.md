@@ -1,3 +1,13 @@
+## Chat Work — استقلال دورات تطبيق NPC عن تحديث البشر وأحداث الكائنات، 2026-12-10
+
+على `b7e99da4ecb390f3306ab26a46b4b976e36d0857`: Story48504622858/job149007222847 وUDP48504622832/job149007222336 ناجحان. ثبت في السجل عند 08:31:53.5474127Z: ORIGINAL_COMMITTED_HOST_FULL_NPC_TABLE_EDGE_SLOT_PASS cases=6 polls=48 npcAccepted=36 full=36 sparse=12 boundary=48 humanBoundary=12 changed=432 installs=48 bodyRows=112 npcRows=1512 objectiveRows=96 fixture only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة في مسار التطبيق المعزول: 6 تذاكر مرحلية و12 مثيل ضيف مستقل. ثلاث نشرات بشر صالحة لتأهيل المصدر مع NPC واحد، ثم تحديث بشر وحده، ثم NPC وحده، ثم بشر وحده، ثم قراءة هادئة عند حد NPC الشامل. هويتان اصطناعيتان لـNPC ومفتاحا كائنين وأربعة أحداث kind3 مرتبة. تطبيق صفَّي NPC في الدفعتين فقط، وعدم تكرارهما عند تغير البشر أو إعادة القراءة. تقدم أحداث الكائنات مع كلا المصدرين، ترتيب الاستدعاءات NNOONNOO، قراءة تحقق للصفوف والحالات، عدم الكتابة للصفوف الغائبة، استبعاد الذات وثبات ميزانيات الاستلام الأصلية. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_INDEPENDENT_SOURCE_TICKS_PASS cases=6 guests=12 polls=120 humanAccepted=60 npcAccepted=24 humanOnly=24 npcOnly=12 npcWrites=48 objectWrites=48 quiet=60 boundary=24 remoteRows=140. لا تشغيل محلي؛ CI التلقائي مطلوب. استدعاءات تطبيق اصطناعية فقط، لا كتابة لمحرك أصلي أو دلالة حية للأهداف أو تشغيل محرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — جدول NPC كامل واستقلال الخانتين الطرفيتين، 2026-12-10
 
 على `7761cd04d35c8abcccd7aa2d2c41136939946469`: Story48503242050/job149002553041 وUDP48503242130/job149002553178 ناجحان. ثبت في السجل عند 08:21:15.2479570Z: ORIGINAL_COMMITTED_HOST_EMPTY_BATTLE_OBJECTIVE_CONTINUITY_PASS cases=6 captures=12 polls=48 npcAccepted=36 empty=24 repopulated=24 boundary=48 patches=24 installs=48 bodyRows=112 npcRows=24 objectiveRows=96 fixture only. آخر خمسة تشغيلات 4/5 بسبب فشل الترجمة السابق؛ لا إعادة يدوية.

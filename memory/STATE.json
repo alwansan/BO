@@ -1,4 +1,28 @@
 {
+  "workChatCanonicalApplyIndependentSourceTicks": {
+    "date": "2026-12-10",
+    "base": "b7e99da4ecb390f3306ab26a46b4b976e36d0857",
+    "validation": {
+      "story": 48504622858,
+      "storyJob": 149007222847,
+      "storyConclusion": "success",
+      "udp": 48504622832,
+      "udpJob": 149007222336,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_FULL_NPC_TABLE_EDGE_SLOT_PASS cases=6 polls=48 npcAccepted=36 full=36 sparse=12 boundary=48 humanBoundary=12 changed=432 installs=48 bodyRows=112 npcRows=1512 objectiveRows=96 fixture only",
+      "markerLogTime": "2026-12-10T08:31:53.5474127Z",
+      "disposition": "Exact existing HEAD logs verified; no manual rerun."
+    },
+    "change": "Independent positive canonical apply fixture: six staged ticket cases for 2–4 humans, 12 independent guest instances. Establish three distinct valid human frames against one NPC frame; then advance human-only, NPC-only, human-only, and quiet at the original NPC deadline. Two stable synthetic NPC identities and two ordered kind3 object keys with four valid events. Apply both NPC rows only on initial/new NPC ticks, not on human-only or repeated polls; object events progress on both source lanes. Exact callback ordering NNOONNOO, verified synthetic rows and states, no writes to omitted rows, full remote roster with self exclusion, independent source receipt budgets and inclusive deadlines, no replay on repeated Tick. No actual original actor, objective semantics, native writer or engine provider. Test-only; no production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_CANONICAL_APPLY_INDEPENDENT_SOURCE_TICKS_PASS cases=6 guests=12 polls=120 humanAccepted=60 npcAccepted=24 humanOnly=24 npcOnly=12 npcWrites=48 objectWrites=48 quiet=60 boundary=24 remoteRows=140 expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Synthetic canonical application callbacks only; no live engine, actual original NPC/object writes, gameplay, rendering, network transport, TLS or two-phone evidence.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostFullNpcTableEdgeSlot": {
     "date": "2026-12-10",
     "base": "7761cd04d35c8abcccd7aa2d2c41136939946469",

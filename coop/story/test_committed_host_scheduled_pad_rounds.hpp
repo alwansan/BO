@@ -6322,6 +6322,209 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" installs="<<fullBattleInstalls<<" bodyRows="<<fullBattleBodyRows
         <<" npcRows="<<fullBattleNpcRows<<" objectiveRows="<<fullBattleObjectiveRows<<" fixture only\n";
 
+    // Independent positive apply-path fixture. All handles, object keys,
+    // values and clocks are synthetic; no original engine call or native
+    // writer is enabled. A human-only tick must not spend an NPC tick twice.
+    struct IndependentApplyIO {
+        uint64_t scene=0;
+        std::array<OriginalNpcValue,32> rows{};
+        std::array<unsigned,32> npcWrites{};
+        std::array<uint8_t,2> objectStates{};
+        std::array<char,8> order{};
+        unsigned used=0,objects=0;
+        uint64_t OriginalScene()const{return scene;}
+        uint32_t NpcActor(uint8_t slot)const{return 0x100000u+uint32_t(slot)*0x100u;}
+        uint32_t ObjectActor(unsigned i)const{return 0x200000u+i*0x100u;}
+        bool ResolveOriginalNpc(uint8_t slot,uint32_t& actor,uint64_t& generation){
+            if(slot!=3&&slot!=18)return false;
+            actor=NpcActor(slot);generation=uint64_t(slot)+1;return true;
+        }
+        bool StillOwnsOriginalNpc(uint8_t slot,uint32_t actor,uint64_t generation)const{
+            return (slot==3||slot==18)&&actor==NpcActor(slot)&&generation==uint64_t(slot)+1;
+        }
+        bool ApplyOriginalNpc(uint32_t actor,const OriginalNpcValue& value){
+            if((value.slot!=3&&value.slot!=18)||actor!=NpcActor(value.slot)||used>=order.size())return false;
+            rows[value.slot]=value;++npcWrites[value.slot];order[used++]='N';return true;
+        }
+        bool VerifyOriginalNpc(uint32_t actor,const OriginalNpcValue& value)const{
+            return (value.slot==3||value.slot==18)&&actor==NpcActor(value.slot)&&rows[value.slot]==value;
+        }
+        bool ResolveOriginalObject(uint64_t key,uint8_t kind,uint32_t& actor,uint64_t& generation){
+            if(kind!=3||(key!=101&&key!=202))return false;
+            actor=ObjectActor(key==101?0u:1u);generation=7;return true;
+        }
+        bool StillOwnsOriginalObject(uint64_t key,uint8_t kind,uint32_t actor,uint64_t generation)const{
+            return kind==3&&(key==101||key==202)&&actor==ObjectActor(key==101?0u:1u)&&generation==7;
+        }
+        bool ApplyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value){
+            if(kind!=3||value<1||value>2||used>=order.size())return false;
+            if(actor!=ObjectActor(0)&&actor!=ObjectActor(1))return false;
+            objectStates[actor==ObjectActor(0)?0:1]=value;
+            ++objects;order[used++]='O';return true;
+        }
+        bool VerifyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value)const{
+            return kind==3&&(actor==ObjectActor(0)||actor==ObjectActor(1))&&
+                objectStates[actor==ObjectActor(0)?0:1]==value;
+        }
+    };
+    unsigned independentCases=0,independentGuests=0,independentPolls=0,
+        independentHumanAccepted=0,independentNpcAccepted=0,independentHumanOnly=0,
+        independentNpcOnly=0,independentNpcWrites=0,independentObjectWrites=0,
+        independentQuiet=0,independentBoundary=0,independentRemoteRows=0;
+    for(uint8_t count=2;count<=4;++count){
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        HostMissionBarrier host;
+        MissionTicket ticket{501,1900,0,1,1910,mask},committed{};
+        for(unsigned stage=0;stage<2;++stage){
+            if(!stage)assert(host.Prepare(ticket,true));
+            else{
+                const MissionTicket next{501,1901,0,2,1911,mask};
+                assert(host.PrepareNext(ticket,next,true,true));ticket=next;
+            }
+            for(uint8_t id=1;id<=count;++id)assert(host.Ready(ticket,id,ticket.scene_epoch,true));
+            assert(host.Commit(committed)&&committed==ticket);
+            for(uint8_t self=2;self<=count;++self){
+                OriginalGuestLaunchMatchKey key{};
+                key.originalEpisode=300+stage;key.sceneEpoch=ticket.scene_epoch;
+                key.rosterRevision=43;key.tokenLo=uint32_t(ticket.nonce);
+                key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                OriginalGuestHostWorldInbox players;
+                OriginalGuestHostNpcInbox npcs;
+                OriginalGuestHostObjectInbox objects;
+                OriginalGuestCanonicalSourceBarrier barrier;
+                OriginalGuestCanonicalApplyFrame apply;
+                IndependentApplyIO engine{};
+                engine.scene=900u+10u*stage+self;
+                const uint64_t start=10000u+1000u*stage+100u*self;
+                uint32_t humanTick=99,npcTick=0;
+                auto acceptHuman=[&](uint64_t at){
+                    std::array<int32_t,28> words{};
+                    words[0]=int32_t(ticket.scene_epoch);words[1]=int32_t(++humanTick);
+                    words[2]=self;words[3]=count;
+                    size_t n=4;
+                    for(uint8_t id=1;id<=count;++id){
+                        const int32_t row[]={id,100*id+int32_t(humanTick-100)*(id==1?7:0),
+                            -200*id+int32_t(humanTick-100)*(id==2?9:0),300*id,500*id,0};
+                        for(auto value:row)words[n++]=value;
+                    }
+                    assert(players.IngestScoped(key,words.data(),n,at,30));
+                    ++independentHumanAccepted;
+                };
+                auto acceptNpc=[&](uint64_t at,uint32_t budget){
+                    ++npcTick;
+                    const int32_t words[]={int32_t(ticket.scene_epoch),int32_t(npcTick),2,
+                        3,100,200,300,npcTick==1?800:650,0,
+                        18,npcTick==1?-400:-375,500,600,900,0};
+                    assert(npcs.IngestScoped(key,words,15,at,budget));
+                    ++independentNpcAccepted;
+                };
+                acceptNpc(start,40);
+                for(unsigned warm=0;warm<3;++warm){
+                    const uint64_t at=start+10u*warm;
+                    acceptHuman(at);
+                    assert(barrier.Observe(key,engine.scene,players,npcs,at)==(warm==2));
+                }
+                auto humanBaseline=players;
+                auto npcBaseline=npcs;
+                uint64_t humanAt=start+20,npcDeadline=start+40;
+                constexpr std::array<unsigned,5> callCounts{3,4,7,8,8};
+                constexpr std::array<char,8> exactOrder{'N','N','O','O','N','N','O','O'};
+                for(unsigned step=0;step<5;++step){
+                    const uint64_t at=start+20u+10u*step;
+                    if(step==1||step==3){
+                        assert(npcs.SameAcceptedFrame(npcBaseline,at));
+                        acceptHuman(at);humanAt=at;humanBaseline=players;
+                        assert(barrier.Observe(key,engine.scene,players,npcs,at)&&
+                            npcs.SameAcceptedFrame(npcBaseline,at));
+                        ++independentHumanOnly;
+                    }else if(step==2){
+                        assert(at==npcDeadline&&npcs.Fresh(at)&&!npcs.Fresh(at+1)&&
+                            players.SameAcceptedFrame(humanBaseline,at));
+                        ++independentBoundary;
+                        acceptNpc(at,20);npcDeadline=at+20;npcBaseline=npcs;
+                        assert(barrier.Observe(key,engine.scene,players,npcs,at)&&
+                            players.SameAcceptedFrame(humanBaseline,at));
+                        ++independentNpcOnly;
+                    }
+                    assert(players.Tick()==humanTick&&players.SameAcceptedFrame(humanBaseline,at)&&
+                        players.Fresh(humanAt+30)&&!players.Fresh(humanAt+31)&&
+                        npcs.Tick()==npcTick&&npcs.SameAcceptedFrame(npcBaseline,at)&&
+                        npcs.Fresh(npcDeadline)&&!npcs.Fresh(npcDeadline+1)&&
+                        barrier.MatchesForApplication(key,engine.scene,players,npcs,at));
+                    if(step<4){
+                        const int32_t event[]={int32_t(key.sceneEpoch),int32_t(key.rosterRevision),
+                            int32_t(key.tokenHi),int32_t(key.tokenLo),int32_t(step+1),
+                            int32_t(9000u+step),0,step%2?202:101,3,step<2?1:2};
+                        assert(objects.Ingest(event,10,key)&&objects.Pending()==1);
+                    }
+                    const auto before=engine.npcWrites;
+                    const auto beforeObjects=engine.objects;
+                    assert(apply.Tick(engine,barrier,key,engine.scene,players,npcs,objects,at)==
+                        OriginalCanonicalApplyStatus::Applied&&
+                        !objects.Poisoned()&&!objects.Pending()&&
+                        engine.used==callCounts[step]);
+                    for(uint8_t slot=0;slot<32;++slot){
+                        const bool has=slot==3||slot==18;
+                        const unsigned delta=has&&(step==0||step==2)?1u:0u;
+                        assert(engine.npcWrites[slot]==before[slot]+delta);
+                        OriginalNpcValue want{};
+                        if(slot==3)want={3,0,100,200,300,step<2?800:650};
+                        if(slot==18)want={18,0,step<2?-400:-375,500,600,900};
+                        assert(engine.rows[slot]==want);
+                        OriginalNpcValue received{};
+                        assert(npcs.Read(slot,at,received)==has);
+                        if(has)assert(received==want);
+                        independentNpcWrites+=delta;
+                    }
+                    assert(engine.objects==beforeObjects+(step<4?1u:0u)&&
+                        engine.objectStates[0]==(step<2?1u:2u)&&
+                        engine.objectStates[1]==(step==0?0u:step<3?1u:2u));
+                    if(step<4)++independentObjectWrites;
+                    for(unsigned i=0;i<engine.used;++i)assert(engine.order[i]==exactOrder[i]);
+                    for(uint8_t id=1;id<=count;++id){
+                        OriginalHostAvatar row{};
+                        assert(players.ReadRemote(id,at,row)==(id!=self));
+                        if(id!=self){
+                            const OriginalHostAvatar want{id,
+                                100*id+int32_t(humanTick-100)*(id==1?7:0),
+                                -200*id+int32_t(humanTick-100)*(id==2?9:0),300*id,500*id,0};
+                            assert(row==want);++independentRemoteRows;
+                        }
+                    }
+                    const auto retainedRows=engine.rows;
+                    const auto retainedWrites=engine.npcWrites;
+                    const auto retainedStates=engine.objectStates;
+                    const auto retainedOrder=engine.order;
+                    const unsigned retainedObjects=engine.objects;
+                    assert(apply.Tick(engine,barrier,key,engine.scene,players,npcs,objects,at)==
+                        OriginalCanonicalApplyStatus::Applied&&engine.rows==retainedRows&&
+                        engine.npcWrites==retainedWrites&&engine.objectStates==retainedStates&&
+                        engine.order==retainedOrder&&engine.objects==retainedObjects&&
+                        engine.used==callCounts[step]&&!objects.Pending());
+                    ++independentQuiet;
+                    if(step==4){assert(at==npcDeadline);++independentBoundary;}
+                    independentPolls+=2;
+                }
+                assert(engine.npcWrites[3]==2&&engine.npcWrites[18]==2&&
+                    engine.objects==4&&engine.order==exactOrder&&
+                    !barrier.OriginalGuestEngineApplied());
+                ++independentGuests;
+            }
+            ++independentCases;
+        }
+    }
+    assert(independentCases==6&&independentGuests==12&&independentPolls==120&&
+        independentHumanAccepted==60&&independentNpcAccepted==24&&independentHumanOnly==24&&
+        independentNpcOnly==12&&independentNpcWrites==48&&independentObjectWrites==48&&
+        independentQuiet==60&&independentBoundary==24&&independentRemoteRows==140);
+    std::cout<<"ORIGINAL_CANONICAL_APPLY_INDEPENDENT_SOURCE_TICKS_PASS cases="<<independentCases
+        <<" guests="<<independentGuests<<" polls="<<independentPolls
+        <<" humanAccepted="<<independentHumanAccepted<<" npcAccepted="<<independentNpcAccepted
+        <<" humanOnly="<<independentHumanOnly<<" npcOnly="<<independentNpcOnly
+        <<" npcWrites="<<independentNpcWrites<<" objectWrites="<<independentObjectWrites
+        <<" quiet="<<independentQuiet<<" boundary="<<independentBoundary
+        <<" remoteRows="<<independentRemoteRows<<" synthetic callbacks only\n";
+
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.
     // These are detached synthetic rows, not another engine scheduler.
