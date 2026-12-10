@@ -1,4 +1,27 @@
 {
+  "workChatCanonicalApplyLatestNpcOrderedEventsScopeFix": {
+    "date": "2026-12-10",
+    "base": "a1bdeaaa905468db3a0d486365bad0139ff21117",
+    "validation": {
+      "story": 48519676743,
+      "storyJob": 149058819231,
+      "storyConclusion": "failure",
+      "udp": 48519676786,
+      "udpJob": 149058818249,
+      "udpConclusion": "success",
+      "success": 1,
+      "total": 2,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "error": "2026-12-10T09:57:57.0478465Z coop/story/test_committed_host_scheduled_pad_rounds.hpp:7599:14: error: redeclaration of unsigned int latestCases; previous declaration at line 656",
+      "disposition": "Existing exact HEAD logs inspected; new fixture did not execute. No manual rerun."
+    },
+    "change": "Test-only compile correction: isolate the newly added fixture in a local block and rename its conflicting latestCases counter to latestNpcEventCases. No change to fixture inputs, expected counts, assertions, scenario, ordering, production, guards, workflow, lab or Java handoff. Defer an independent new gap until this fixture is verified.",
+    "test": "ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112 expected; automatic CI required on corrected HEAD; not compiled or run locally.",
+    "blocker": "Synthetic callbacks only; no native identity, original engine write, gameplay, rendering, network transport, TLS or two-phone evidence.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalApplyLatestNpcOrderedEvents": {
     "date": "2026-12-10",
     "base": "03812a68666a42033f0750f519fa0ca5f526eed9",
@@ -18,7 +41,7 @@
       "disposition": "Exact existing HEAD logs verified; no manual rerun."
     },
     "change": "Independent positive ordinary state/event distinction, six staged tickets and 12 isolated guests. Qualify three human frames and NPC61 slots3/18; apply one event. Accept and read complete valid NPC62 (changed3, transient7, unchanged18) without invoking apply and enqueue two events. Accept NPC63 (remove3/7, change18, add31) and enqueue three more. Apply latest NPC table only, then drain four plus one ordered pending events. Exact per-slot writes, values and identities, never write transient slot7 or erase old local slot3 storage merely because absent, NNONNOOOOO callback order, exact object per-key values/counts, quiet inclusive common deadline and remote self exclusion. Test-only; no production, guards, workflow, lab or Java handoff changes.",
-    "test": "ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112 expected; automatic CI required; not compiled or run locally.",
+    "test": "ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112 not executed: Story48519676743/job149058819231 compilation failed at line 7599 (redeclaration of latestCases, previous line 656); UDP48519676786/job149058818249 success; no manual rerun.",
     "blocker": "Synthetic callbacks only; no native identity, original engine write, gameplay, rendering, network transport, TLS or two-phone evidence.",
     "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

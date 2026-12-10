@@ -1,10 +1,20 @@
+## Chat Work — تصحيح نطاق متغيرات اختبار أحدث جدول NPC، 2026-12-10
+
+على `a1bdeaaa905468db3a0d486365bad0139ff21117`: Story48519676743/job149058819231 فشل الترجمة عند 09:57:57.0478465Z بسبب إعادة تعريف latestCases في test_committed_host_scheduled_pad_rounds.hpp:7599 (التعريف السابق في656). UDP48519676786/job149058818249 ناجح؛ آخر خمسة تشغيلات 4/5. راجعنا السجل الموجود؛ لم يصل الاختبار الجديد للتنفيذ ولم نعد التشغيل يدوياً.
+
+تصحيح اختبار فقط: عزل كتلة fixture الجديدة بنطاق محلي وتسمية عداد latestCases فيها latestNpcEventCases دون تغيير قيمة أو مدخل أو assertion أو شرط أو ترتيب الاستدعاءات. لا تغيير إنتاج أو حراس أو workflow أو مختبر أو تبادل Java. تؤجل فجوة مستقلة جديدة حتى حسم هذا الفحص.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112. لا تشغيل محلي؛ CI التلقائي مطلوب على الرأس المصحح. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال أحدث جدول NPC المطلق عن تسلسل أحداث الكائنات، 2026-12-10
 
 على `03812a68666a42033f0750f519fa0ca5f526eed9`: Story48518188438/job149053673292 وUDP48518188455/job149053672378 ناجحان. ثبت في السجل عند 09:53:45.3106249Z: ORIGINAL_CANONICAL_APPLY_BACKLOG_SOURCE_REFRESH_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=24 accepted=120 polls=48 waiting=24 completed=12 npcRefresh=12 humanRefresh=12 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=120 objectWrites=120 objectVerified=120 quiet=12 boundary=36 npcRows=96 remoteRows=112 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة في التطبيق الاعتيادي: ست تذاكر مرحلية و12 مثيل ضيف. تأهيل البشر بثلاث نشرات وNPC61 بصفين3 و18؛ تطبيقهما وحدث واحد. استقبال NPC62 صالح بثلاثة صفوف (تغير3 وظهور7 وثبات18)، وقراءة كامل الجدول وتأهيله دون استدعاء التطبيق؛ استقبال حدثين. ثم NPC63 صالح (حذف3 و7 وتغيير18 وإضافة31)، وثلاثة أحداث متتابعة أخرى. تطبيق أحدث جدول فقط قبل تفريغ4+1 من الأحداث الخمسة المعلقة؛ لا تطبيق للقيم الوسيطة ولا كتابة للصف7 العابر ولا حذف للذاكرة الاصطناعية السابقة للصف3 بسبب الغياب. تحقق كل الهويات والقيم والعدادات وترتيب NNONNOOOOO، القراءة الهادئة عند حد المصدرين الشامل واستبعاد الذات. اختبار فقط؛ لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو دلالة قتال أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+لم تُنفذ العلامة ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112: فشل Story48519676743/job149058819231 عند 09:57:57.0478465Z بسبب إعادة تعريف latestCases في السطر7599 (التعريف السابق في656). UDP48519676786/job149058818249 ناجح. لا إعادة يدوية. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو دلالة قتال أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 

@@ -7532,6 +7532,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" boundary="<<backlogBoundary<<" npcRows="<<backlogNpcRows<<" remoteRows="<<backlogRemoteRows
         <<" synthetic callbacks only\n";
 
+    {
     // Positive ordinary state/event distinction: a newer absolute NPC
     // table may replace a valid unconsumed table; FIFO events may not.
     // No real NPC identities, original writes or transport are exercised.
@@ -7596,7 +7597,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             ++objectVerified;return true;
         }
     };
-    unsigned latestCases=0,latestGuests=0,latestHumanAccepted=0,latestNpcAccepted=0,
+    unsigned latestNpcEventCases=0,latestGuests=0,latestHumanAccepted=0,latestNpcAccepted=0,
         latestSkipped=0,latestIntermediateRows=0,latestAccepted=0,latestPolls=0,
         latestWaiting=0,latestCompleted=0,latestNpcResolved=0,latestNpcWrites=0,
         latestNpcVerified=0,latestObjectResolved=0,latestObjectWrites=0,
@@ -7741,15 +7742,15 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 latestObjectWrites+=engine.objectApplied;latestObjectVerified+=engine.objectVerified;
                 ++latestGuests;
             }
-            ++latestCases;
+            ++latestNpcEventCases;
         }
     }
-    assert(latestCases==6&&latestGuests==12&&latestHumanAccepted==36&&latestNpcAccepted==36&&
+    assert(latestNpcEventCases==6&&latestGuests==12&&latestHumanAccepted==36&&latestNpcAccepted==36&&
         latestSkipped==12&&latestIntermediateRows==36&&latestAccepted==72&&latestPolls==48&&
         latestWaiting==12&&latestCompleted==24&&latestNpcResolved==48&&latestNpcWrites==48&&
         latestNpcVerified==48&&latestObjectResolved==72&&latestObjectWrites==72&&latestObjectVerified==72&&
         latestQuiet==12&&latestBoundary==12&&latestNpcRows==96&&latestRemoteRows==112);
-    std::cout<<"ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases="<<latestCases
+    std::cout<<"ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases="<<latestNpcEventCases
         <<" guests="<<latestGuests<<" humanAccepted="<<latestHumanAccepted<<" npcAccepted="<<latestNpcAccepted
         <<" skipped="<<latestSkipped<<" intermediateRows="<<latestIntermediateRows<<" accepted="<<latestAccepted
         <<" polls="<<latestPolls<<" waiting="<<latestWaiting<<" completed="<<latestCompleted
@@ -7757,6 +7758,7 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" objectResolved="<<latestObjectResolved<<" objectWrites="<<latestObjectWrites<<" objectVerified="<<latestObjectVerified
         <<" quiet="<<latestQuiet<<" boundary="<<latestBoundary<<" npcRows="<<latestNpcRows<<" remoteRows="<<latestRemoteRows
         <<" synthetic callbacks only\n";
+    }
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.
