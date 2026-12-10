@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned binary memory search
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_memory_search/**'
+      - '.github/workflows/black-qa-emulator-host-memory-search.yml'
+permissions:
+  contents: read
+jobs:
+  host-memory-search:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_memory_search
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-memory-search"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_memory_search/probe.c -o "$RUNNER_TEMP/black-host-memory-search/probe"
+      - name: Verify owned binary search reference
+        run: '"$RUNNER_TEMP/black-host-memory-search/probe" --self-test'
+      - name: Observe owned overlapping search and first-last bytes
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-memory-search/probe" | tee "$RUNNER_TEMP/black-host-memory-search/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-memory-search-aggregate
+          path: ${{ runner.temp }}/black-host-memory-search/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
