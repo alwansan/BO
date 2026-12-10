@@ -1,10 +1,20 @@
+## Chat Work — اختلاف رصد حركة NPC المؤقتة عند تخطي إطار، 2026-12-10
+
+على `04b96524a21a58ce0b2acd97be48bb49f5af1e72`: Story48479446260/job148923071399 وUDP48479446243/job148923070874 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_OBJECTIVE_PATCH_SKIP_RECOVERY_PASS cases=6 captures=12 polls=36 installs=30 held=6 skippedInstall=6 converged=12 quiet=12 patchRows=24 objectiveRows=72 installedRows=72 bodyRows=84 npcRows=72. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة بعد تقارب الأهداف: ست حالات ضمن 2–4 بشر ومرحلتين. إطار NPC7 صالح يغير إحداثيات الخانة4 في المحاور الثلاثة دون الصحة، والضيف الأخير يتخطاه. إطار8 صالح يعيد الخانة4 لإحداثياتها الأصلية ويغير صحة الخانة12 وحدها. يظهر قناع تغيير الخانتين لمن رصد الحركة المؤقتة وقناع الخانة12 وحدها للضيف المتخطي، وتتطابق الجداول المطلقة النهائية لدى الجميع؛ قراءة مكررة هادئة. تحقق من كامل الصفوف والأهداف الثابتة وأعمار NPC لكل مستلم وثبات المصدر البشري وتعييناته ونية المشي وعدادات المجدول والمصرف. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_NPC_EXCURSION_DIVERGENCE_PASS cases=6 polls=36 accepted=18 held=6 returned=6 skipped=6 quiet=12 changedRows=24 npcRows=72 bodyRows=84 objectiveRows=72. لا تشغيل محلي؛ CI التلقائي مطلوب. إحداثيات وصحة NPC اصطناعية واختيار محلي متخطى فقط؛ لا إثبات حركة AI أو ضرر فعلي أو فقدان شبكة أو رسم أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تقارب أهداف الفريق بعد تخطي اختيار أو تثبيت تحديث، 2026-12-10
 
 على `43f844de628443f1834b6af4a2dc634df8b4b80c`: Story48478202684/job148918884479 وUDP48478202567/job148918884492 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_MOTION_AFTER_NPC_REPLACEMENT_PASS cases=6 frames=12 visits=24 captures=36 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة بعد استئناف الحركة: التقاط هدفين كاملين مرتين عبر الدالة الحالية، الأولى تغير العداد والحالة للصف0 فقط والثانية تضيف تغيير الصف1. ست حالات ضمن 2–4 بشر ومرحلتين. الضيف الأخير يحتفظ باختيار اللقطة السابقة في المرحلة الأولى، وبقية الضيوف يقرؤون ترقيع الصف0 دون تثبيته في نموذجهم المحلي. في المرحلة الثانية الضيف الأخير يتلقى ترقيع الصفين بينما البقية ترقيع الصف1 فقط، لكن تثبيت الجدول المطلق يستعيد الصفين لجميع الضيوف. قراءة مكررة هادئة. تحقق ترتيب الصفوف والقيم والأقنعة واستمرار تعيينات البشر ونية المشي، زوج المصدر البشري/NPC وأعمار الاستلام الأصلية والمجدول والمصرف بلا تقدم. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_COMMITTED_HOST_OBJECTIVE_PATCH_SKIP_RECOVERY_PASS cases=6 captures=12 polls=36 installs=30 held=6 skippedInstall=6 converged=12 quiet=12 patchRows=24 objectiveRows=72 installedRows=72 bodyRows=84 npcRows=72. لا تشغيل محلي؛ CI التلقائي مطلوب. لقطات أهداف وقيم عرض محلية اصطناعية فقط؛ لا إثبات تقدم هدف فعلي أو HUD أو محرك أو ترتيب/نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_COMMITTED_HOST_OBJECTIVE_PATCH_SKIP_RECOVERY_PASS cases=6 captures=12 polls=36 installs=30 held=6 skippedInstall=6 converged=12 quiet=12 patchRows=24 objectiveRows=72 installedRows=72 bodyRows=84 npcRows=72 في Story48479446260/job148923071399؛ UDP48479446243/job148923070874 ناجح. لا إعادة يدوية. لقطات أهداف وقيم عرض محلية اصطناعية فقط؛ لا إثبات تقدم هدف فعلي أو HUD أو محرك أو ترتيب/نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 

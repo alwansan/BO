@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostNpcExcursionDivergence": {
+    "date": "2026-12-10",
+    "base": "04b96524a21a58ce0b2acd97be48bb49f5af1e72",
+    "validation": {
+      "story": 48479446260,
+      "storyJob": 148923071399,
+      "udp": 48479446243,
+      "udpJob": 148923070874,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_OBJECTIVE_PATCH_SKIP_RECOVERY_PASS cases=6 captures=12 polls=36 installs=30 held=6 skippedInstall=6 converged=12 quiet=12 patchRows=24 objectiveRows=72 installedRows=72 bodyRows=84 npcRows=72",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: independent full NPC displacement and health values after verified objective convergence. Six cases across 2–4 humans/two stages. Tick7 moves slot4 in XYZ with stable health; highest-ID guest skips it. Tick8 returns slot4 to original coordinates while only slot12 health changes. Recipients that observed tick7 see both changed rows; the recipient that skipped it sees only slot12 change. Full absolute tables converge; quiet repeat, exact rows, unchanged objectives, human assignments and clip intent, original human and per-recipient NPC receipt budgets, scheduler and publisher unchanged. No production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_NPC_EXCURSION_DIVERGENCE_PASS cases=6 polls=36 accepted=18 held=6 returned=6 skipped=6 quiet=12 changedRows=24 npcRows=72 bodyRows=84 objectiveRows=72 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic NPC absolute coordinates and health, skipped local selection only; no actual AI movement, damage, network loss, rendering, engine, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostObjectivePatchSkipRecovery": {
     "date": "2026-12-10",
     "base": "43f844de628443f1834b6af4a2dc634df8b4b80c",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: two independent host objective captures after verified scheduler motion and NPC replacement. First changes row0 only, second additionally row1. Six cases across 2–4 humans/two stages. Highest-ID recipient retains baseline selection through first step; all other recipients poll the row0 patch but deliberately do not install it. On second selection, slow consumers get both patch rows, fast consumers only row1, yet absolute model installs both and converges for every guest. Quiet repeat, exact row order/counter/state, unchanged NPC full frame, human accepted frame/assignments/clip intent and original receive budgets, unchanged scheduler/publisher. No production, guards, workflow, lab or Java handoff changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_OBJECTIVE_PATCH_SKIP_RECOVERY_PASS cases=6 captures=12 polls=36 installs=30 held=6 skippedInstall=6 converged=12 quiet=12 patchRows=24 objectiveRows=72 installedRows=72 bodyRows=84 npcRows=72 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_OBJECTIVE_PATCH_SKIP_RECOVERY_PASS cases=6 captures=12 polls=36 installs=30 held=6 skippedInstall=6 converged=12 quiet=12 patchRows=24 objectiveRows=72 installedRows=72 bodyRows=84 npcRows=72 verified in Story48479446260/job148923071399; UDP48479446243/job148923070874 success; no manual rerun.",
     "blocker": "Synthetic detached objective captures, selection and local model installation only; no objective age or network order inferred, no native objective completion, actual HUD, renderer, engine, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
