@@ -1,4 +1,33 @@
 {
+  "workChatCommittedDisplaySameNpcFrameIdentityRecovery": {
+    "date": "2026-12-10",
+    "base": "02a12475661bea47171fa63cde657bef79478c4a",
+    "validation": {
+      "story": 48580345552,
+      "storyJob": 149272043709,
+      "storyConclusion": "success",
+      "compileExecuteStep": "success",
+      "javaFinalComparison": "success",
+      "verifiedMarker": "ORIGINAL_COMMITTED_DISPLAY_SKIPPED_EMPTY_NPC_FRAME_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=36 accepted=72 captures=18 polls=60 waiting=18 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=18 installs=54 npcWrites=18 attempts=72 objectWrites=72 objectVerified=72 npcAttempts=24 npcDeferred=6 npcVerified=18 emptyFrames=12 restoredFrames=12 skippedInstalls=6 recoveredInstalls=6 waitingWithoutWrites=6 synthetic callbacks and detached display only",
+      "markerLogTime": "2026-12-10T15:32:02.5723876Z",
+      "recoveredMarker": "ORIGINAL_COMMITTED_DISPLAY_DURING_NPC_TABLE_REPLACEMENT_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=24 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=18 attempts=72 objectWrites=72 objectVerified=72 npcAttempts=30 npcDeferred=12 npcVerified=18 replacements=12 waitingWithoutWrites=12 synthetic callbacks and detached display only",
+      "recoveredMarkerLogTime": "2026-12-10T15:32:02.5727336Z",
+      "priorCancelledStory": 48578063859,
+      "priorCancelledConclusion": "cancelled",
+      "udp": 48580345598,
+      "udpJob": 149272043328,
+      "udpConclusion": "success",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T15:26:38.3819817Z",
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "disposition": "Both markers from new successful run; cancelled prior run remains cancelled. No manual rerun."
+    },
+    "change": "Independent positive ordinary-play fixture: six stage/roster scopes, twelve guest instances, one accepted two-row NPC frame per guest and 72 ordered object events. Last guest in each scope can resolve slot7 but not slot18 on two successive polls; verify no partial NPC mutation or object resolution and both source rows remain visible with progressing objectives. Other guests complete independently. Local identity availability recovers at 30ms with fresh human frame; NPC source tick and receive time do not change. Resolve both rows again and apply/verify in original slot order once, then drain FIFO 4+2. Display has no NPC row change hint because source values never changed; verify exact full rows, objective progress, no display-triggered write, original inclusive source age, self exclusion. Header/main only, no production, guards, workflow, lab, Java or networking changes.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_SAME_NPC_FRAME_IDENTITY_RECOVERY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=24 attempts=72 objectWrites=72 objectVerified=72 npcAttempts=48 npcDeferred=12 npcVerified=24 resolved=36 prefixResolved=24 sameFrameRecovery=6 waitingWithoutWrites=12 synthetic callbacks and detached display only expected; automatic CI required; not compiled/run locally.",
+    "blocker": "Synthetic callbacks and detached display only; no native identity discovery, engine execution, actual rendering, live TLS gameplay or two phones.",
+    "next": "Inspect exact HEAD automatic CI logs without manual reruns; archive named markers with status distinction, then next independent valid-input gap."
+  },
   "workChatCommittedDisplaySkippedEmptyNpcFrame": {
     "date": "2026-12-10",
     "base": "60d170dd6ab9130db437a9e5e25993035cdcb6d3",

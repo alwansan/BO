@@ -27,6 +27,7 @@
 #include "test_canonical_retire_pending_stage_tail.hpp"
 #include "test_committed_display_during_npc_table_replacement.hpp"
 #include "test_committed_display_skipped_empty_npc_frame.hpp"
+#include "test_committed_display_same_npc_frame_identity_recovery.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -1903,6 +1904,7 @@ static void OrdinaryCommittedGuestPadRounds(){
 }
 
 int main(){
+    TestCommittedDisplaySameNpcFrameIdentityRecovery();
     TestCommittedDisplaySkippedEmptyNpcFrame();
     TestCommittedDisplayDuringNpcTableReplacement();
     TestCanonicalRetirePendingStageTail();
