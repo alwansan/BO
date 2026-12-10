@@ -1,10 +1,20 @@
+## Chat Work — استقلال الإزاحة المقروءة عن حياد التحكم، 2026-12-10
+
+على `0030329a09bb55cec259f365573846dc7289e022`: Story48484779360/job148940837098 وUDP48484779601/job148940837560 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_HELD_INPUT_POSE_INDEPENDENCE_PASS cases=6 frames=24 visits=48 captures=72 blocked=12 resumed=12 npcRefresh=12 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة معاكسة: إطاران مجدولان جديدان بتقارير تحكم محايدة متصلة لكل ضيف. المجدول يزور كل منفذ بلا إزاحة ويعيد P1. رصد اصطناعي مستقل بعد التحديث وقبل capture يغير X للضيف المعني بمقدار -41cm وZ لضيف آخر عند وجوده بمقدار +43cm. P1 ثابت. تحقق من قيم المنافذ والقراءة المطلقة والنشر والمناظير واستبعاد الذات؛ الضيف المعني يبقى في المشي رغم التحرير والضيف الآخر يبدأ المشي بعد عينتين، وP1 يقف بعد عينتي الثبات. لا احتساب قراءة مكررة، ثبات التعيينات وNPC11 وميزانيته وقيم الأهداف. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_NEUTRAL_INPUT_READBACK_MOTION_PASS cases=6 frames=12 visits=24 captures=36 focusDisplacements=12 otherDisplacements=8 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96. لا تشغيل محلي؛ CI التلقائي مطلوب. رصد عالم اصطناعي فقط وليس تصادماً أو ارتداداً أو فيزياء أو ممثلاً أصلياً أو رسم محرك أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال الوضعية المقروءة عن أمر حركة مستمر، 2026-12-10
 
 على `5ac5e67e57acfe70cec10d5897f7e8d8ac8e2c91`: Story48483355030/job148936123817 وUDP48483355018/job148936123836 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_STATIONARY_RECIPIENT_CADENCE_PASS cases=6 frames=18 visits=36 captures=54 hostPolls=36 hostRows=72 guestPolls=72 accepted=30 skipped=6 walkingPolls=36 idlePolls=36 boundary=6 bodyRows=168 npcRows=144 objectiveRows=144. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة بعد الوقوف: أربع دورات مجدول صالحة متصلة. الضيف المعني يحافظ على محور حركة غير صفري، لكن premise اصطناعية داخل FixtureIO تحجب إزاحته في أول إطارين ثم ترفع الحجب في الأخيرين دون تغيير المحور. P1 يتحرك مستقلاً طوال الدورات والبقية ثابتون. تحقق أمر التحكم والزيارات والقراءة المطلقة والنشر والمناظير؛ نية الضيف تظل الوقوف أثناء الحجب وأول إزاحة وتتحول للمشي بعد الثانية؛ P1 يمشي مستقلاً بعد ثاني إزاحة. القراءة المكررة لا تحتسب. تحديث NPC11 بقيم مطابقة عند آخر وقت صالح، ثبات الأهداف والأعمار والتعيينات واستبعاد الذات والأقنعة. ست حالات ضمن 2–4 بشر ومرحلتين. تغيير fixture فقط، لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_COMMITTED_HOST_HELD_INPUT_POSE_INDEPENDENCE_PASS cases=6 frames=24 visits=48 captures=72 blocked=12 resumed=12 npcRefresh=12 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192. لا تشغيل محلي؛ CI التلقائي مطلوب. حجب الإزاحة premise اصطناعية وليس تصادماً أو فيزياء BLACK أو دليلاً على محرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_COMMITTED_HOST_HELD_INPUT_POSE_INDEPENDENCE_PASS cases=6 frames=24 visits=48 captures=72 blocked=12 resumed=12 npcRefresh=12 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192 في Story48484779360/job148940837098؛ UDP48484779601/job148940837560 ناجح. لا إعادة يدوية. حجب الإزاحة premise اصطناعية وليس تصادماً أو فيزياء BLACK أو دليلاً على محرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 
