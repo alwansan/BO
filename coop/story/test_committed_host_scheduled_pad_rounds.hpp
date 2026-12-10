@@ -670,6 +670,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     unsigned excursionCases=0,excursionFrames=0,excursionVisits=0,excursionRows=0,
         excursionDeclined=0,excursionAccepted=0,excursionHeld=0,excursionReturned=0,
         excursionCurrent=0,excursionDisplayRows=0,excursionMoved=0,excursionSelfSuppressed=0;
+    unsigned recipientCases=0,recipientFrames=0,recipientVisits=0,recipientRows=0,
+        recipientAccepted=0,recipientHeld=0,recipientCaught=0,recipientDelivered=0,
+        recipientDisplayRows=0,recipientMoved=0,recipientNpcRefresh=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -1940,6 +1943,248 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             assert(!scheduler.Quarantined()&&world.worldFrames==24u*unsigned(count-1)&&
                 acceptedLateTick==19u*unsigned(count-1));
             for(uint8_t id=2;id<=count;++id)assert(world.updates[id]==world.worldFrames);
+
+            // The previous phase omitted a publication for everyone.
+            // Here BOTH valid frames are published. Only one guest
+            // misses the first delivery, then receives the exact return
+            // pose. Its display must remain quiet even while the host
+            // and the other guests observe both genuine pose changes.
+            // Refresh the independent NPC source once, with no new
+            // human sample, so its original budget remains sufficient.
+            for(uint8_t self=2;self<=count;++self){
+                OriginalGuestLaunchMatchKey key{};
+                key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                auto& guest=lateGuests[self-2];
+                auto& npcs=motionNpcs[self-2];
+                auto& barrier=motionBarriers[self-2];
+                const auto old=motionPrevious[self];
+                const uint64_t stamp=now+1000u*self+3;
+                const uint64_t guestScene=400u+4u*stage+self;
+                const int32_t n[]={int32_t(ticket.scene_epoch),2,1,9,100,200,300,900,0};
+                assert(npcs.IngestScoped(key,n,9,stamp,100)&&
+                    barrier.Observe(key,guestScene,guest,npcs,stamp));
+                OriginalNpcValue npc{};
+                assert(npcs.Tick()==2&&npcs.Read(9,stamp,npc)&&
+                    npc==(OriginalNpcValue{9,0,100,200,300,900})&&
+                    guest.Tick()==old.sourceTick&&guest.Fresh(old.receiptMs+80)&&
+                    !guest.Fresh(old.receiptMs+81));
+                const auto bodies=ReadCommittedGuestPuppetValues(motionMissions[self-2],ticket,
+                    key,guestScene,barrier,guest,npcs,motionGates[self],motionPools[self],
+                    motionIdentities[self],true,true,stamp);
+                BodyDisplayChange quiet{};
+                assert(bodies&&motionDisplays[self].Poll(ticket,self,old.localLifetime,bodies,quiet)&&
+                    !quiet.replaceAll&&!quiet.addedMask&&!quiet.retiredMask&&!quiet.movedMask&&
+                    quiet.current.sourceTick==old.sourceTick&&quiet.current.receiptMs==old.receiptMs&&
+                    quiet.current.visibleMask==old.visibleMask);
+                motionPrevious[self]=quiet.current;
+                ++recipientNpcRefresh;
+            }
+            for(uint8_t focus=2;focus<=count;++focus){
+                const uint8_t focusBit=uint8_t(1u<<(focus-1));
+                const auto baseX=world.x,baseY=world.y,baseZ=localZ;
+                const auto baseYaw=localYaw,baseFlags=localFlags;
+                std::array<OriginalHostAvatar,5> baseline{};
+                for(uint8_t id=1;id<=count;++id)
+                    baseline[id]={id,baseX[id],baseY[id],baseZ[id],baseYaw[id],baseFlags[id]};
+                const uint32_t baselineTick=acceptedLateTick;
+                for(unsigned round=0;round<2;++round){
+                    advance();
+                    std::array<int32_t,OriginalHostHumanInbox::kMaxScopedFrame> words{};
+                    const int32_t prefix[]={int32_t(101+stage),0,int32_t(ticket.stage),
+                        42,0,int32_t(ticket.nonce),mask,401,22,33,44,
+                        int32_t(ticket.scene_epoch),int32_t(count-1)};
+                    size_t at=0;for(auto word:prefix)words[at++]=word;
+                    const int16_t dx=int16_t((round?-95:95)*focus);
+                    const int16_t dy=int16_t((round?65:-65)*focus);
+                    for(uint8_t id=2;id<=count;++id){
+                        auto& e=expected[id];
+                        e={id,++sequence,ticket.scene_epoch,
+                            int16_t(id==focus?dx:0),int16_t(id==focus?dy:0),
+                            int16_t(700*id),uint8_t(id==focus&&!round?1:0),0,0};
+                        const int32_t row[]={id,int32_t(e.sequence),e.x,e.y,e.yaw,
+                            e.flags,e.lookX,e.lookY,250};
+                        for(auto word:row)words[at++]=word;
+                    }
+                    ++now;const auto time=Clock::time_point{milliseconds(now)};
+                    assert(inbox.IngestScoped(words.data(),at,time,time,[&]{return time;})==
+                        unsigned(count-1));
+                    const auto beforeX=world.x,beforeY=world.y;
+                    if(!round){
+                        world.x[1]+=23*focus;world.y[1]-=17*focus;
+                        localYaw[focus]=baseYaw[focus]==-1700*focus?1500*focus:-1700*focus;
+                        localFlags[focus]=baseFlags[focus]^1;
+                    }else{
+                        world.x[1]=baseX[1];world.y[1]=baseY[1];
+                        localYaw=baseYaw;localFlags=baseFlags;
+                    }
+                    const auto batch=PreviewCommittedHostPadBatch(host,ticket,lanes,inbox,
+                        stage+1,frame,true,true,time);
+                    assert(batch);check(*batch,expected,frame);
+                    const auto updates=world.updates,connected=world.connected;
+                    assert(world.active==1&&!world.batch);
+                    world.visits=0;world.batch=&*batch;++world.worldFrames;
+                    const auto updated=scheduler.TickHumans(io,frame);
+                    world.batch=nullptr;
+                    assert(updated==OriginalHumanUpdateStatus::Updated&&world.active==1&&
+                        world.visits==unsigned(count-1)&&!world.updates[1]&&!world.connected[1]);
+                    for(uint8_t id=2;id<=count;++id){
+                        assert(world.order[id-2]==id&&world.updates[id]==updates[id]+1&&
+                            world.connected[id]==connected[id]+1&&
+                            world.x[id]==beforeX[id]+ExpandOriginalPadAxis(expected[id].x)&&
+                            world.y[id]==beforeY[id]+ExpandOriginalPadAxis(expected[id].y));
+                        ++recipientVisits;
+                    }
+                    ++recipientFrames;
+                    std::array<HostWorldReadbackRow,4> rows{};
+                    for(uint8_t id=1;id<=count;++id)
+                        rows[count-id]={scene.originalScene,lateGenerations[id],frame,
+                            {id,world.x[id],world.y[id],localZ[id],localYaw[id],localFlags[id]}};
+                    const auto captured=CaptureCommittedHostWorldReadback(host,ticket,lanes,
+                        scene.originalScene,frame,42,updated,true,lateGenerations,
+                        std::span<const HostWorldReadbackRow>(rows.data(),count));
+                    assert(captured&&captured->ticket==ticket&&captured->originalFrame==frame);
+                    for(uint8_t id=1;id<=count;++id){
+                        const auto& value=captured->humans[id];
+                        const OriginalHostAvatar want{id,world.x[id],world.y[id],
+                            localZ[id],localYaw[id],localFlags[id]};
+                        assert(value==want&&value.z==baseZ[id]&&
+                            (value!=baseline[id])==(!round&&(id==1||id==focus)));
+                        ++recipientRows;
+                    }
+                    if(round)assert(world.x==baseX&&world.y==baseY&&localYaw==baseYaw&&
+                        localFlags==baseFlags);
+                    const uint64_t capturedAt=now;
+                    unsigned offers=0;
+                    const auto accepted=latePublisher.Offer(host,ticket,*captured,capturedAt,
+                        [&](const MissionTicket& live,uint64_t native,uint32_t originalFrame,
+                                uint32_t revision)noexcept{
+                            return live==ticket&&native==scene.originalScene&&originalFrame==frame&&
+                                revision==42&&world.active==1&&!world.batch;
+                        },[&]()noexcept{return capturedAt+1;},
+                        [&](const HostReadbackPublication& proposed)noexcept{
+                            ++offers;
+                            assert(proposed.views.ticket==ticket&&proposed.views.originalFrame==frame&&
+                                proposed.views.wireTick==acceptedLateTick+1&&
+                                proposed.capturedAtMs==capturedAt&&
+                                proposed.nativeScene==scene.originalScene&&proposed.rosterRevision==42);
+                            return true;
+                        });
+                    assert(accepted&&offers==1);
+                    ++acceptedLateTick;++recipientAccepted;
+                    assert(acceptedLateTick==baselineTick+round+1&&
+                        latePublisher.AcceptedTick()==acceptedLateTick);
+                    for(uint8_t self=1;self<=count;++self){
+                        const bool skipped=!round&&self==focus;
+                        const auto old=motionPrevious[self];
+                        const uint8_t visibleMask=uint8_t(mask&~(1u<<(self-1)));
+                        const uint8_t changedMask=self==focus?0:uint8_t(1u|focusBit);
+                        const uint64_t lifetime=3000u+100u*stage+self;
+                        const uint64_t receipt=capturedAt+(self==1?0u:1000u*self);
+                        const uint64_t checkedAt=receipt+2;
+                        const uint64_t guestScene=400u+4u*stage+self;
+                        assert(old.ticket==ticket&&old.self==self&&old.visibleMask==visibleMask&&
+                            old.localLifetime==lifetime&&
+                            old.sourceTick==baselineTick+(round&&self!=focus?1u:0u));
+                        const uint32_t expectedTick=skipped?baselineTick:acceptedLateTick;
+                        const uint64_t expectedReceipt=skipped?old.receiptMs:receipt;
+                        const auto& visibleRows=skipped?baseline:captured->humans;
+                        auto& gate=motionGates[self];
+                        const auto& pool=motionPools[self];
+                        const auto& identities=motionIdentities[self];
+                        OriginalGuestLaunchMatchKey key{};
+                        std::optional<CanonicalHumanFrame> sample;
+                        if(self==1){
+                            sample=IngestCommittedHostPoseFrame(host,ticket,*captured,
+                                scene.originalScene,frame,42,true,acceptedLateTick,lateHost,
+                                receipt,checkedAt);
+                            OriginalOtherHumanBody omitted{};
+                            assert(!lateHost.Read(1,checkedAt,omitted));
+                            for(uint8_t id=2;id<=count;++id){
+                                OriginalOtherHumanBody row{};
+                                const auto& want=visibleRows[id];
+                                assert(lateHost.Read(id,checkedAt,row)&&row.tick==expectedTick&&
+                                    row.x==want.x&&row.y==want.y&&row.z==want.z&&
+                                    row.yaw==want.yaw&&row.flags==want.flags);
+                            }
+                        }else{
+                            key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                            key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                            key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                            auto& guest=lateGuests[self-2];
+                            auto& barrier=motionBarriers[self-2];
+                            auto& npcs=motionNpcs[self-2];
+                            if(!skipped){
+                                const auto& view=accepted->views.guests[self-2];
+                                sample=IngestCommittedGuestPoseFrame(motionMissions[self-2],
+                                    ticket,key,true,guest,
+                                    std::span<const int32_t>(view.words.data(),view.count),receipt,80,
+                                    [&]()noexcept{return checkedAt;});
+                                assert(sample&&barrier.Observe(key,guestScene,guest,npcs,checkedAt));
+                            }
+                            assert(barrier.MatchesForApplication(key,guestScene,guest,npcs,checkedAt)&&
+                                guest.Tick()==expectedTick&&guest.PlayerMask(checkedAt)==mask&&
+                                guest.Fresh(expectedReceipt+80)&&!guest.Fresh(expectedReceipt+81));
+                            OriginalNpcValue npc{};
+                            assert(npcs.Tick()==2&&npcs.Read(9,checkedAt,npc)&&
+                                npc==(OriginalNpcValue{9,0,100,200,300,900}));
+                            OriginalHostAvatar observed{};
+                            assert(!guest.ReadRemote(self,checkedAt,observed));
+                            for(uint8_t id=1;id<=count;++id)if(id!=self)
+                                assert(guest.ReadRemote(id,checkedAt,observed)&&observed==visibleRows[id]);
+                        }
+                        assert(bool(sample)==!skipped);
+                        if(sample){
+                            assert(sample->tick==expectedTick&&sample->receiptMs==receipt&&
+                                sample->self==self&&sample->rosterMask==mask);
+                            for(uint8_t id=1;id<=count;++id){
+                                const auto& row=sample->humans[id];const auto& want=visibleRows[id];
+                                assert(row.id==id&&row.xCm==want.x&&row.yCm==want.y&&row.zCm==want.z&&
+                                    row.yawCentiDeg==want.yaw&&row.flags==want.flags);
+                            }
+                            PuppetPoseBatch pinned{};
+                            assert(gate.AcceptContinuing(pool,identities,*sample,checkedAt,pinned));
+                            ++recipientDelivered;
+                        }
+                        // No injection of the omitted projection and no
+                        // catch-up replay. This is a local source read.
+                        const auto bodies=self==1?
+                            ReadCommittedHostPuppetValues(host,ticket,42,lateHost,gate,pool,identities,
+                                true,true,true,checkedAt):
+                            ReadCommittedGuestPuppetValues(motionMissions[self-2],ticket,key,guestScene,
+                                motionBarriers[self-2],lateGuests[self-2],motionNpcs[self-2],
+                                gate,pool,identities,true,true,checkedAt);
+                        BodyDisplayChange out{};
+                        assert(bodies&&motionDisplays[self].Poll(ticket,self,lifetime,bodies,out)&&
+                            out.current.ticket==ticket&&out.current.self==self&&
+                            out.current.visibleMask==visibleMask&&out.current.sourceTick==expectedTick&&
+                            out.current.receiptMs==expectedReceipt&&out.current.localLifetime==lifetime&&
+                            !out.current.bodies[self].id&&!out.replaceAll&&!out.addedMask&&
+                            !out.retiredMask&&out.movedMask==uint8_t(changedMask&visibleMask));
+                        for(uint8_t id=1;id<=count;++id)if(id!=self){
+                            const auto& row=out.current.bodies[id];const auto& want=visibleRows[id];
+                            assert(SameBodyDisplayAssignment(old.bodies[id],row)&&
+                                row.xCm==want.x&&row.yCm==want.y&&row.zCm==want.z&&
+                                row.yawCentiDeg==want.yaw&&row.flags==want.flags);
+                            assert((!SameBodyDisplayPose(old.bodies[id],row))==
+                                bool(changedMask&(1u<<(id-1))));
+                            if(out.movedMask&(1u<<(id-1)))++recipientMoved;
+                            ++recipientDisplayRows;
+                        }
+                        if(skipped)++recipientHeld;
+                        if(round&&self==focus){
+                            assert(expectedTick==old.sourceTick+2&&!out.movedMask);
+                            ++recipientCaught;
+                        }
+                        motionPrevious[self]=out.current;
+                    }
+                }
+                ++recipientCases;
+            }
+            assert(!scheduler.Quarantined()&&world.worldFrames==26u*unsigned(count-1)&&
+                acceptedLateTick==21u*unsigned(count-1));
+            for(uint8_t id=2;id<=count;++id)assert(world.updates[id]==world.worldFrames);
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -2007,6 +2252,15 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" held="<<excursionHeld<<" returned="<<excursionReturned<<" current="<<excursionCurrent
         <<" displayRows="<<excursionDisplayRows<<" movedBits="<<excursionMoved
         <<" selfSuppressed="<<excursionSelfSuppressed<<" fixture only\n";
+
+    assert(recipientCases==12&&recipientFrames==24&&recipientVisits==56&&recipientRows==80&&
+        recipientAccepted==24&&recipientHeld==12&&recipientCaught==12&&recipientDelivered==68&&
+        recipientDisplayRows==200&&recipientMoved==88&&recipientNpcRefresh==12);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_DIVERGENCE_PASS cases="<<recipientCases
+        <<" frames="<<recipientFrames<<" visits="<<recipientVisits<<" rows="<<recipientRows
+        <<" accepted="<<recipientAccepted<<" held="<<recipientHeld<<" caught="<<recipientCaught
+        <<" delivered="<<recipientDelivered<<" displayRows="<<recipientDisplayRows
+        <<" movedBits="<<recipientMoved<<" npcRefresh="<<recipientNpcRefresh<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.

@@ -1,3 +1,13 @@
+## Chat Work — اختلاف عرض العودة عند تخطي استلام إطار منشور، 2026-12-10
+
+على `363f325dd6b67c38ca804aa4ce94a7632db42bb5`: Story48464404387/job148872616978 وUDP48464404428/job148872616825 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_UNPUBLISHED_EXCURSION_DISPLAY_PASS cases=12 frames=36 visits=84 rows=120 declined=12 accepted=24 held=40 returned=40 current=40 displayRows=300 movedBits=28 selfSuppressed=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة عن رفض المصرف السابق وتخطي الاستلام العام: تحديث NPC صالح مستقل مرة واحدة لكل ضيف دون تجديد عمر الإنسان. 12 دورة بتناوب الضيف المختار ضمن 2–4 بشر ومرحلتين؛ المجدول والمصرف والصناديق والبوابات ومستهلكو العرض نفسها. إطاران منشوران ومقبولان: حركة مؤقتة لـP1 والضيف ثم عودة تامة؛ الضيف المختار لا يستلم الأول فقط ويستلم العودة مباشرة بتسلسل +2. المضيف وباقي الضيوف يلاحظون التغيرين الفعليين مع إخفاء الذات. الضيف المختار يبقى على الاستلام السابق ثم يرى العودة بلا حركة وهمية لأن صفوفه المطلقة لم تتغير. تحقق من الصفوف والتعيينات والميزانيات الأصلية وقيم NPC الثابتة دون إعادة الإطار المتخطى. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_DIVERGENCE_PASS cases=12 frames=24 visits=56 rows=80 accepted=24 held=12 caught=12 delivered=68 displayRows=200 movedBits=88 npcRefresh=12. لا تشغيل محلي؛ CI التلقائي مطلوب. مجدول واستلام متخطى اصطناعياً وعرض قيمي معزول فقط؛ لا إثبات لفقدان شبكة فعلي أو استعادة اتصال أو محرك أو رسم أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — عدم ظهور حركة مؤقتة لم تُنشر، 2026-12-10
 
 على `34642b3f35b32ed99cc3c303a43e9b3eec11aca1`: Story48463155795/job148868352376 وUDP48463155745/job148868351778 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_STATIONARY_LOOK_ACTION_DISPLAY_PASS cases=12 frames=48 visits=112 rows=160 reports=64 current=160 displayRows=400 repeated=160 movedBits=152 selfSuppressed=66 unchanged=46. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

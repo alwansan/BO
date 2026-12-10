@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostRecipientExcursionDivergence": {
+    "date": "2026-12-10",
+    "base": "363f325dd6b67c38ca804aa4ce94a7632db42bb5",
+    "validation": {
+      "story": 48464404387,
+      "storyJob": 148872616978,
+      "udp": 48464404428,
+      "udpJob": 148872616825,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_UNPUBLISHED_EXCURSION_DISPLAY_PASS cases=12 frames=36 visits=84 rows=120 declined=12 accepted=24 held=40 returned=40 current=40 displayRows=300 movedBits=28 selfSuppressed=12",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: separate accepted-publication recipient divergence from the prior declined publication and generic receiver-skip test. Refresh valid independent NPC tick2 once per guest without human age renewal. Twelve rotating omitted-recipient cycles in 2–4 humans and two stages, same actual synthetic scheduler, accepted sink, scoped inboxes, qualified gates and displays. Publish P1/focus excursion and exact return, both accepted; only focus guest misses first projection, receives final complete source directly with tick+2. Host and other guests observe two exact changes with self exclusion; focus retains earlier tick/receipt and sees no remote movement hint on catch-up because visible poses equal its previous absolute state. Verify exact rows, assignments, source budgets, counters and unchanged NPC values. No missed frame replay, production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_DIVERGENCE_PASS cases=12 frames=24 visits=56 rows=80 accepted=24 held=12 caught=12 delivered=68 displayRows=200 movedBits=88 npcRefresh=12 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic scheduler, deliberately omitted offline delivery and detached body/NPC values only; no actual network loss, recovery, native engine, renderer or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostUnpublishedExcursionDisplay": {
     "date": "2026-12-10",
     "base": "34642b3f35b32ed99cc3c303a43e9b3eec11aca1",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: after all prior checks, twelve rotating focus cycles across 2–4 humans/two committed stages, on same actual synthetic scheduler, publication sink, scoped inboxes, qualified gates and display consumers. Three valid updated frames each: P1 and focus excursion with bounded sink decline, exact inverse focus movement and independently restored P1/pose with accepted contiguous tick, then a new accepted focus-only displacement. Declined transient remains absent from every current display, with same accepted tick/receipt, no pose acceptance or quorum observation. Accepted net-zero return advances tick/receipt without move/replacement hints; next accepted frame moves focus only in other perspectives. Compare full exact source/pose rows, assignments, masks, original deadlines and scheduler counters. Existing test phases, Java handoffs, production, validation and workflow unchanged.",
-    "test": "ORIGINAL_COMMITTED_HOST_UNPUBLISHED_EXCURSION_DISPLAY_PASS cases=12 frames=36 visits=84 rows=120 declined=12 accepted=24 held=40 returned=40 current=40 displayRows=300 movedBits=28 selfSuppressed=12 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_UNPUBLISHED_EXCURSION_DISPLAY_PASS cases=12 frames=36 visits=84 rows=120 declined=12 accepted=24 held=40 returned=40 current=40 displayRows=300 movedBits=28 selfSuppressed=12 verified in Story48464404387/job148872616978; UDP48464404428/job148872616825 success; no manual rerun.",
     "blocker": "Synthetic scheduler IO, bounded sink, detached body rows only; no native engine, live delivery, actual renderer, controls or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
