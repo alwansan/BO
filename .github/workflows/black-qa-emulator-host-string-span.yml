@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned string character-set spans
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_string_span/**'
+      - '.github/workflows/black-qa-emulator-host-string-span.yml'
+permissions:
+  contents: read
+jobs:
+  host-string-span:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_string_span
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-string-span"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_string_span/probe.c -o "$RUNNER_TEMP/black-host-string-span/probe"
+      - name: Verify owned string span reference
+        run: '"$RUNNER_TEMP/black-host-string-span/probe" --self-test'
+      - name: Observe owned accept reject spans and first matching character
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-string-span/probe" | tee "$RUNNER_TEMP/black-host-string-span/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-string-span-aggregate
+          path: ${{ runner.temp }}/black-host-string-span/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

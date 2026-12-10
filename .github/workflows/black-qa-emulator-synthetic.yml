@@ -490,3 +490,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_float_decompose_archive.mjs
       - name: Verify host collation archive only
         run: node qa/black-android-emulator/verify_host_collation_archive.mjs
+      - name: Verify host byte order archive only
+        run: node qa/black-android-emulator/verify_host_byte_order_archive.mjs
