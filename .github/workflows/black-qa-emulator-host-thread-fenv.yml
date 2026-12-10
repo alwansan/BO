@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned thread-local floating-point environments
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_thread_fenv/**'
+      - '.github/workflows/black-qa-emulator-host-thread-fenv.yml'
+permissions:
+  contents: read
+jobs:
+  host-thread-fenv:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_thread_fenv
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-thread-fenv"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -frounding-math -fno-builtin-nearbyint -pthread qa/black-android-emulator/host_thread_fenv/probe.c -o "$RUNNER_TEMP/black-host-thread-fenv/probe" -lm
+      - name: Verify owned thread-local floating-point environments reference
+        run: '"$RUNNER_TEMP/black-host-thread-fenv/probe" --self-test'
+      - name: Observe owned thread-local rounding and flag isolation
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-thread-fenv/probe" | tee "$RUNNER_TEMP/black-host-thread-fenv/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-thread-fenv-aggregate
+          path: ${{ runner.temp }}/black-host-thread-fenv/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
