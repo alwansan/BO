@@ -466,3 +466,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_memory_stream_archive.mjs
       - name: Verify host comparator context archive only
         run: node qa/black-android-emulator/verify_host_context_sort_archive.mjs
+      - name: Verify host reentrant hash table archive only
+        run: node qa/black-android-emulator/verify_host_hash_table_archive.mjs
