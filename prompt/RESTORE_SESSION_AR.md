@@ -1,3 +1,13 @@
+## Chat Work — عدم ظهور حركة مؤقتة لم تُنشر، 2026-12-10
+
+على `34642b3f35b32ed99cc3c303a43e9b3eec11aca1`: Story48463155795/job148868352376 وUDP48463155745/job148868351778 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_STATIONARY_LOOK_ACTION_DISPLAY_PASS cases=12 frames=48 visits=112 rows=160 reports=64 current=160 displayRows=400 repeated=160 movedBits=152 selfSuppressed=66 unchanged=46. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة بعد مراحل العرض المثبتة: 12 دورة للضيف المختار ضمن 2–4 بشر ومرحلتين، نفس المجدول والمصرف والصناديق والبوابات ومستهلكو العرض. ثلاثة إطارات: حركة مؤقتة صالحة للضيف وP1 مع رفض المصرف للنشر، حركة معاكسة تعيد الضيف وعودة مستقلة لـP1 والوضعيات الأصلية مع قبول النشر، ثم حركة جديدة للضيف المختار فقط. في الإطار غير المنشور لا تحديث للصناديق أو قبول الوضعية أو تأهيل المصدر؛ تبقى صفوف العرض والوقت والتسلسل السابق بلا تغير. عند العودة المقبولة يتقدم التسلسل ووقت الاستلام دون حركة وهمية أو استبدال تعيين؛ عند الحركة التالية تتغير الصفوف البعيدة المعنية فقط مع إخفاء الذات. تحقق كامل الصفوف والمنافذ والتعيينات والميزانية الأصلية. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_UNPUBLISHED_EXCURSION_DISPLAY_PASS cases=12 frames=36 visits=84 rows=120 declined=12 accepted=24 held=40 returned=40 current=40 displayRows=300 movedBits=28 selfSuppressed=12. لا تشغيل محلي؛ CI التلقائي مطلوب. مصدر ومجدول ومصرف وعرض قيمي اصطناعي فقط؛ لا محرك أو رسم أو حقن تحكم أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال التصويب والحالة أثناء الوقوف، 2026-12-10
 
 على `1793c5df6f4df2b2a72c9e42a072d8f665b13902`: Story48429007082/job148750220188 وUDP48429007190/job148750220436 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_LOCAL_MOTION_DISPLAY_PERSPECTIVES_PASS warmFrames=18 warmVisible=30 warmHidden=24 current=160 rows=400 repeated=160 movedBits=112 selfSuppressed=48 unchanged=64. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

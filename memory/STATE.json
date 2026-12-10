@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostUnpublishedExcursionDisplay": {
+    "date": "2026-12-10",
+    "base": "34642b3f35b32ed99cc3c303a43e9b3eec11aca1",
+    "validation": {
+      "story": 48463155795,
+      "storyJob": 148868352376,
+      "udp": 48463155745,
+      "udpJob": 148868351778,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_STATIONARY_LOOK_ACTION_DISPLAY_PASS cases=12 frames=48 visits=112 rows=160 reports=64 current=160 displayRows=400 repeated=160 movedBits=152 selfSuppressed=66 unchanged=46",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: after all prior checks, twelve rotating focus cycles across 2–4 humans/two committed stages, on same actual synthetic scheduler, publication sink, scoped inboxes, qualified gates and display consumers. Three valid updated frames each: P1 and focus excursion with bounded sink decline, exact inverse focus movement and independently restored P1/pose with accepted contiguous tick, then a new accepted focus-only displacement. Declined transient remains absent from every current display, with same accepted tick/receipt, no pose acceptance or quorum observation. Accepted net-zero return advances tick/receipt without move/replacement hints; next accepted frame moves focus only in other perspectives. Compare full exact source/pose rows, assignments, masks, original deadlines and scheduler counters. Existing test phases, Java handoffs, production, validation and workflow unchanged.",
+    "test": "ORIGINAL_COMMITTED_HOST_UNPUBLISHED_EXCURSION_DISPLAY_PASS cases=12 frames=36 visits=84 rows=120 declined=12 accepted=24 held=40 returned=40 current=40 displayRows=300 movedBits=28 selfSuppressed=12 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic scheduler IO, bounded sink, detached body rows only; no native engine, live delivery, actual renderer, controls or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostStationaryLookActionDisplay": {
     "date": "2026-12-10",
     "base": "1793c5df6f4df2b2a72c9e42a072d8f665b13902",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in logs; no manual rerun."
     },
     "change": "Fixture only: extend the same committed scheduler, publication sink, scoped source inboxes, qualified pose gates and existing perspective displays after all prior movement checks. Twelve rotating focus cycles across 2–4 humans and two stages: all-peer connected neutral, focus-only look axes, focus-only action flag with independent P1 world-facing change, then focus-only connected neutral release. All world feet and height stay identical; observed pose yaw/flags independently authored, no inferred translation. Every reserved guest visited exactly once; no P1 dispatch; contiguous accepted ticks; exact changed/unchanged body rows per perspective and no self row; repeated reads quiet; original 80ms receive deadline. Existing movement counters and Java handoffs preserved. No production, validation guard, workflow or lab change.",
-    "test": "ORIGINAL_COMMITTED_HOST_STATIONARY_LOOK_ACTION_DISPLAY_PASS cases=12 frames=48 visits=112 rows=160 reports=64 current=160 displayRows=400 repeated=160 movedBits=152 selfSuppressed=66 unchanged=46 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_STATIONARY_LOOK_ACTION_DISPLAY_PASS cases=12 frames=48 visits=112 rows=160 reports=64 current=160 displayRows=400 repeated=160 movedBits=152 selfSuppressed=66 unchanged=46 verified in Story48463155795/job148868352376; UDP48463155745/job148868351778 success; no manual rerun.",
     "blocker": "Synthetic pad IO, facing and flag values and detached body reconciliation only; no actual aiming, shooting, animation, controller injection, renderer, TLS, game engine or two-phone evidence.",
     "next": "Verify automatic CI and exact marker; no manual rerun, no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
