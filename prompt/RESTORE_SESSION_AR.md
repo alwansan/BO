@@ -1,10 +1,20 @@
+## Chat Work — استقلال استبدال جدول الشخصيات غير البشرية، 2026-12-10
+
+على `12ef8fd165cbf54af75cef44482cb576765f2dd9`: Story48473285210/job148902583140 وUDP48473285212/job148902583003 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_STAGGERED_BATTLE_PROGRESS_SELECTION_PASS cases=6 captures=12 guestPolls=48 npcFirst=6 objectiveFirst=6 converged=12 quiet=12 allyRows=112 bodyRows=112 npcRows=48 objectiveRows=96 hostQuiet=6. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة بعد تقارب الصحة والأهداف: ست حالات ضمن 2–4 بشر ومرحلتين. جدول NPC صالح يضم الخانة9 وصحة600، ثم قيمة موت صالحة، ثم جدول فارغ صالح غير ملغى، ثم جدول جديد بخانتين4/12. ضيف واحد يتخطى الإطارين الوسيطين ويحتفظ بالقيم السابقة حتى يقبل الإطار6 مباشرة؛ بقية الضيوف يقرؤون التسلسل كاملاً. تحقق من أقنعة تغير/إزالة الصفوف لكل مستهلك، الجدول المطلق المثبت، وثبات صفوف الأهداف وعدم وجود ترقيع لها، وتعيينات البشر والوضعية ونية المشي وأعمار الاستلام الأصلية والمجدول والمصرف. لا تغيير إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_NPC_ROSTER_REPLACEMENT_PASS cases=6 polls=60 seeds=12 dead=6 empty=6 held=12 replacements=12 quiet=12 npcRows=78 bodyRows=140 objectiveRows=120. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم NPC وموت وفراغ وصفوف بديلة اصطناعية فقط؛ لا إثبات موت/إزالة/إنشاء ممثل فعلي أو نقل شبكة أو رسم أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال تحديث القتال والأهداف عن حركة البشر، 2026-12-10
 
 على `42dab8dc47a23f2a833e95bdaeb1449abb178170`: Story48471912762/job148897975405 وUDP48471912778/job148897976208 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_STAGGERED_CLIP_STOP_RESUME_PASS cases=6 frames=24 visits=48 rows=72 hostPolls=24 hostIdle=30 hostWalk=18 guestPolls=48 guestRows=112 guestIdle=70 guestWalk=42 stationaryHost=12 stationaryFocus=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة على مصدر البشر النهائي للمجدول بعد اختبار توقف/استئناف المشي: ست حالات ضمن 2–4 بشر ومرحلتين. التقاط قيم هدفين اصطناعيين عبر الدالة الحالية مرتين؛ يتغير عداد وحالة أحدهما ويثبت الآخر. عرض موحد يبدأ بصحة NPC وقيم الأهداف القديمة، ثم الضيف المختار يستلم تحديث الصحة أولاً والباقون يختارون لقطة الهدف الكاملة الجديدة أولاً، ثم يتقارب الجميع وتثبت القراءة المكررة. لا إطار بشري أو تجديد استلام أو قبول وضعية جديد؛ صفوف البشر وتعييناتهم وحالة P1 في المشي عند الضيوف ثابتة، والمضيف يحتفظ بتعيينه وحالة الوقوف والمجدول والمصرف بلا تقدم. تحقق من الصفوف والميزانيات الأصلية. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_COMMITTED_HOST_STAGGERED_BATTLE_PROGRESS_SELECTION_PASS cases=6 captures=12 guestPolls=48 npcFirst=6 objectiveFirst=6 converged=12 quiet=12 allyRows=112 bodyRows=112 npcRows=48 objectiveRows=96 hostQuiet=6. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم NPC وأهداف اصطناعية واختيار لقطات كاملة محلي فقط؛ لا إثبات ضرر أو هدف فعلي أو نقل شبكة أو رسم أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_COMMITTED_HOST_STAGGERED_BATTLE_PROGRESS_SELECTION_PASS cases=6 captures=12 guestPolls=48 npcFirst=6 objectiveFirst=6 converged=12 quiet=12 allyRows=112 bodyRows=112 npcRows=48 objectiveRows=96 hostQuiet=6 في Story48473285210/job148902583140؛ UDP48473285212/job148902583003 ناجح. لا إعادة يدوية. قيم NPC وأهداف اصطناعية واختيار لقطات كاملة محلي فقط؛ لا إثبات ضرر أو هدف فعلي أو نقل شبكة أو رسم أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 

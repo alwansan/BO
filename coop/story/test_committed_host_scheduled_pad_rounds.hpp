@@ -694,6 +694,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         progressNpcFirst=0,progressObjectiveFirst=0,progressConverged=0,progressQuiet=0,
         progressAllyRows=0,progressBodyRows=0,progressNpcRows=0,progressObjectiveRows=0,
         progressHostQuiet=0;
+    unsigned rosterCases=0,rosterPolls=0,rosterSeeds=0,rosterDead=0,rosterEmpty=0,
+        rosterHeld=0,rosterReplacements=0,rosterQuiet=0,rosterNpcRows=0,
+        rosterBodyRows=0,rosterObjectiveRows=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -2834,6 +2837,131 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 latePublisher.AcceptedTick()==frozenTick&&acceptedLateTick==frozenTick&&
                 localGate.Invalidated());
             ++progressHostQuiet;++progressCases;
+
+            // Full NPC roster transitions independent of the already
+            // accepted human frame and selected objective snapshot.
+            // One guest skips the dead and empty publications; absolute
+            // rows and change hints are relative to each local consumer.
+            std::array<GuestCommittedDisplayLoop,3> rosterDisplays{};
+            std::array<GuestSceneDisplayModel,3> rosterModels{};
+            constexpr uint32_t oldNpcBit=uint32_t(1)<<9;
+            constexpr uint32_t newNpcBits=(uint32_t(1)<<4)|(uint32_t(1)<<12);
+            for(unsigned step=0;step<5;++step){
+                for(uint8_t self=2;self<=count;++self){
+                    const bool skips=self==count;
+                    const auto& old=motionPrevious[self];
+                    const uint64_t checkedAt=old.receiptMs+7+step;
+                    const uint64_t guestScene=400u+4u*stage+self;
+                    OriginalGuestLaunchMatchKey key{};
+                    key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                    key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                    key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                    auto& guest=lateGuests[self-2];
+                    auto& npcs=motionNpcs[self-2];
+                    auto& barrier=motionBarriers[self-2];
+                    const int32_t dead[]={int32_t(ticket.scene_epoch),4,1,9,100,200,300,0,1};
+                    const int32_t empty[]={int32_t(ticket.scene_epoch),5,0};
+                    const int32_t replacement[]={int32_t(ticket.scene_epoch),6,2,
+                        4,110,210,310,800,0,12,120,220,320,700,0};
+                    if((step==1&&!skips)||(step==2&&!skips)||step==3){
+                        const int32_t* frame=step==1?dead:(step==2?empty:replacement);
+                        const size_t words=step==1?9u:(step==2?3u:15u);
+                        assert(npcs.IngestScoped(key,frame,words,checkedAt,100)&&
+                            barrier.Observe(key,guestScene,guest,npcs,checkedAt)&&
+                            npcs.Fresh(checkedAt+100)&&!npcs.Fresh(checkedAt+101));
+                    }
+                    const uint32_t wantTick=step>=3?6u:((skips||!step)?3u:3u+step);
+                    const uint32_t wantMask=step>=3?newNpcBits:
+                        (step==2&&!skips?0u:oldNpcBit);
+                    const uint32_t changed=step==0?oldNpcBit:
+                        (step==3?(newNpcBits|(skips?oldNpcBit:0u)):
+                         ((step==1||step==2)&&!skips?oldNpcBit:0u));
+                    const uint8_t visible=uint8_t(mask&~(1u<<(self-1)));
+                    assert(guest.Tick()==frozenTick&&guest.Fresh(old.receiptMs+80)&&
+                        !guest.Fresh(old.receiptMs+81)&&npcs.Tick()==wantTick&&
+                        barrier.MatchesForApplication(key,guestScene,guest,npcs,checkedAt));
+                    GuestSceneDisplayFrame frame{};
+                    assert(rosterDisplays[self-2].RefreshAndPoll(motionMissions[self-2],
+                        ticket,&*newProgress,progressScope,progressIds,key,guestScene,
+                        barrier,guest,npcs,[&]()noexcept{return checkedAt;},frame));
+                    assert(frame.battle.visible&&frame.battle.replaceAll==(step==0)&&
+                        frame.battle.humanTick==frozenTick&&frame.battle.npcTick==wantTick&&
+                        frame.battle.allyMask==visible&&
+                        frame.battle.allyChangedMask==(step==0?visible:0)&&
+                        frame.battle.npcMask==wantMask&&frame.battle.npcChangedMask==changed&&
+                        frame.objectives.mode==(step==0?GuestObjectiveDisplayMode::Replace:
+                            GuestObjectiveDisplayMode::Patch)&&
+                        frame.objectives.update.replaceAll==(step==0)&&
+                        frame.objectives.update.rows.size()==(step==0?2u:0u)&&
+                        frame.objectiveRows.size()==newValues.size());
+                    assert(rosterModels[self-2].Install(frame));
+                    const auto installed=rosterModels[self-2].ReadInstalled();
+                    assert(installed&&installed->visible&&installed->scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(installed->launch,key)&&
+                        installed->humanTick==frozenTick&&installed->npcTick==wantTick&&
+                        installed->allyMask==visible&&installed->npcMask==wantMask&&
+                        installed->objectives.size()==newValues.size());
+                    for(size_t i=0;i<newValues.size();++i){
+                        assert(frame.objectiveRows[i]==newValues[i]&&
+                            installed->objectives[i]==newValues[i]);
+                        if(!step)assert(frame.objectives.update.rows[i].row==i&&
+                            frame.objectives.update.rows[i].value==newValues[i]);
+                        ++rosterObjectiveRows;
+                    }
+                    for(uint8_t slot=0;slot<32;++slot){
+                        OriginalNpcValue want{};
+                        if(slot==9&&(wantMask&oldNpcBit))
+                            want=wantTick==4?(OriginalNpcValue{9,1,100,200,300,0}):
+                                (OriginalNpcValue{9,0,100,200,300,600});
+                        if(slot==4&&(wantMask&newNpcBits))want={4,0,110,210,310,800};
+                        if(slot==12&&(wantMask&newNpcBits))want={12,0,120,220,320,700};
+                        assert(installed->npcs[slot]==want&&frame.battle.npcs[slot]==want);
+                        OriginalNpcValue received{};
+                        const bool has=bool(wantMask&(uint32_t(1)<<slot));
+                        assert(npcs.Read(slot,checkedAt,received)==has);
+                        if(has){assert(received==want);++rosterNpcRows;}
+                    }
+                    const auto body=ReadCommittedGuestPuppetValues(motionMissions[self-2],
+                        ticket,key,guestScene,barrier,guest,npcs,motionGates[self],
+                        motionPools[self],motionIdentities[self],true,true,checkedAt);
+                    CommittedBodyMotionDisplayState quiet{};
+                    assert(body&&clipGuests[self-2].Poll(ticket,self,old.localLifetime,42,body,quiet)&&
+                        !quiet.display.replaceAll&&!quiet.display.addedMask&&
+                        !quiet.display.retiredMask&&!quiet.display.movedMask&&
+                        quiet.display.current.ticket==ticket&&quiet.display.current.self==self&&
+                        quiet.display.current.sourceTick==frozenTick&&
+                        quiet.display.current.receiptMs==old.receiptMs&&
+                        quiet.display.current.localLifetime==old.localLifetime&&
+                        quiet.display.current.visibleMask==visible);
+                    for(uint8_t id=1;id<=4;++id){
+                        const bool has=bool(visible&(1u<<(id-1)));
+                        assert(quiet.desiredClip[id]==(has?(id==1?2u:1u):0u));
+                        if(!has){
+                            assert(!installed->allies[id].id&&!quiet.display.current.bodies[id].id);
+                            continue;
+                        }
+                        OriginalHostAvatar observed{};
+                        const auto& row=old.bodies[id];
+                        assert(guest.ReadRemote(id,checkedAt,observed)&&
+                            installed->allies[id]==observed&&observed.x==row.xCm&&
+                            observed.y==row.yCm&&observed.z==row.zCm&&
+                            observed.yaw==row.yawCentiDeg&&observed.flags==row.flags&&
+                            SameBodyDisplayAssignment(quiet.display.current.bodies[id],row)&&
+                            SameBodyDisplayPose(quiet.display.current.bodies[id],row));
+                        ++rosterBodyRows;
+                    }
+                    ++rosterPolls;
+                    if(!step)++rosterSeeds;
+                    else if(step==1&&!skips)++rosterDead;
+                    else if(step==2&&!skips)++rosterEmpty;
+                    else if(step<3)++rosterHeld;
+                    else if(step==3)++rosterReplacements;
+                    else ++rosterQuiet;
+                }
+            }
+            assert(world.worldFrames==frozenWorld&&world.updates==frozenUpdates&&
+                latePublisher.AcceptedTick()==frozenTick&&acceptedLateTick==frozenTick);
+            ++rosterCases;
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -2969,6 +3097,15 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" allyRows="<<progressAllyRows<<" bodyRows="<<progressBodyRows
         <<" npcRows="<<progressNpcRows<<" objectiveRows="<<progressObjectiveRows
         <<" hostQuiet="<<progressHostQuiet<<" fixture only\n";
+
+    assert(rosterCases==6&&rosterPolls==60&&rosterSeeds==12&&rosterDead==6&&
+        rosterEmpty==6&&rosterHeld==12&&rosterReplacements==12&&rosterQuiet==12&&
+        rosterNpcRows==78&&rosterBodyRows==140&&rosterObjectiveRows==120);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_NPC_ROSTER_REPLACEMENT_PASS cases="<<rosterCases
+        <<" polls="<<rosterPolls<<" seeds="<<rosterSeeds<<" dead="<<rosterDead
+        <<" empty="<<rosterEmpty<<" held="<<rosterHeld<<" replacements="<<rosterReplacements
+        <<" quiet="<<rosterQuiet<<" npcRows="<<rosterNpcRows<<" bodyRows="<<rosterBodyRows
+        <<" objectiveRows="<<rosterObjectiveRows<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.

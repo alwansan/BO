@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostNpcRosterReplacement": {
+    "date": "2026-12-10",
+    "base": "12ef8fd165cbf54af75cef44482cb576765f2dd9",
+    "validation": {
+      "story": 48473285210,
+      "storyJob": 148902583140,
+      "udp": 48473285212,
+      "udpJob": 148902583003,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_STAGGERED_BATTLE_PROGRESS_SELECTION_PASS cases=6 captures=12 guestPolls=48 npcFirst=6 objectiveFirst=6 converged=12 quiet=12 allyRows=112 bodyRows=112 npcRows=48 objectiveRows=96 hostQuiet=6",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: independently test full NPC roster replacement while the final accepted scheduler human source and selected complete objective snapshot are unchanged. Six cases, 2–4 humans/two stages; seed valid slot9 health600, ordinary full dead slot9 then valid empty frame, then two live rows at slots4/12. One recipient skips both intermediate frames, retaining tick3 before directly accepting tick6; others consume tick4/5/6. Exact per-consumer NPC change masks (including removal), absolute installed tables and quiet repeat; unchanged objective patch rows, human assignments, pose, clip intent, receipt/deadlines and scheduler/publication counters. No production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_NPC_ROSTER_REPLACEMENT_PASS cases=6 polls=60 seeds=12 dead=6 empty=6 held=12 replacements=12 quiet=12 npcRows=78 bodyRows=140 objectiveRows=120 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic NPC full frames and per-recipient selection only, not actual damage, death, spawn/despawn, network loss, actor identity, renderer, engine, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostStaggeredBattleProgressSelection": {
     "date": "2026-12-10",
     "base": "42dab8dc47a23f2a833e95bdaeb1449abb178170",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: independent progress/NPC selection integration on the final verified scheduler human source after staggered clip stop/resume. Six cases across 2–4 humans/two stages. Actual CaptureCommittedHostObjectives captures two distinct descriptor rows twice; one counter/state changes, one remains stable. Guest unified presentation initially selects old progress/NPC2; one recipient gets valid NPC3 health-only update first while others select new complete detached objective snapshot first, then all converge and repeat quiet read. Same accepted human source/tick/receipt and pose gates, no new human ingress or acceptance. Existing per-guest clip consumers retain P1 walking and all other remote idle; host stays idle with identical rebound assignments and publisher/scheduler unchanged. Exact absolute ally/body, NPC, objective rows and original receive deadlines. Offline snapshot selection, not transport or native combat. No production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_COMMITTED_HOST_STAGGERED_BATTLE_PROGRESS_SELECTION_PASS cases=6 captures=12 guestPolls=48 npcFirst=6 objectiveFirst=6 converged=12 quiet=12 allyRows=112 bodyRows=112 npcRows=48 objectiveRows=96 hostQuiet=6 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_STAGGERED_BATTLE_PROGRESS_SELECTION_PASS cases=6 captures=12 guestPolls=48 npcFirst=6 objectiveFirst=6 converged=12 quiet=12 allyRows=112 bodyRows=112 npcRows=48 objectiveRows=96 hostQuiet=6 verified in Story48473285210/job148902583140; UDP48473285212/job148902583003 success; no manual rerun.",
     "blocker": "Synthetic detached objective/NPC values and separately chosen complete snapshots, not actual damage, native objectives, wire delivery, engine, renderer, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
