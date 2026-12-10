@@ -1,4 +1,29 @@
 {
+  "workChatCanonicalApplyCommittedStageSuccessor": {
+    "date": "2026-12-10",
+    "base": "40f226778bf7f161c1e53082f4afe250d0841056",
+    "validation": {
+      "story": 48570140315,
+      "storyJob": 149235610322,
+      "storyConclusion": "cancelled",
+      "compileExecuteStep": "cancelled during compiler process",
+      "javaFinalComparison": "skipped",
+      "previousFixtureMarkerPresent": false,
+      "cancellationLogTime": "2026-12-10T14:46:10.4723147Z",
+      "udp": 48570140324,
+      "udpJob": 149235610277,
+      "udpConclusion": "success",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T14:38:00.9753755Z",
+      "lastFiveSuccessful": 3,
+      "lastFiveTotal": 5,
+      "disposition": "No between-batches fixture marker in cancelled Story; no functional conclusion or manual rerun."
+    },
+    "change": "Independent ordinary stage successor fixture. Three room sizes, two sequential committed stages per room, twelve guest-stage instances. Complete five ordered ordinary events in each scene using 4+1 budget, keep same coordinator and inbox objects after synthetic verified teardown/reset; next ticket and epoch, new native scene/generation, reuse numeric NPC and object handles and stable keys, reset sequence and tick normally in new signed stage. Verify all participants' staged readiness and commit, distinct source quorum, old generation cannot establish ownership, new NPC and all five object values, no previous writes, remote self exclusion, quiet poll and inclusive source age. No production, verification, workflow, lab, Java or networking changes.",
+    "test": "ORIGINAL_CANONICAL_APPLY_COMMITTED_STAGE_SUCCESSOR_PASS rooms=3 stages=6 guestStages=12 transitions=6 humanAccepted=36 npcAccepted=12 events=60 polls=36 waiting=12 complete=12 quiet=12 npcWrites=12 objectWrites=60 objectVerified=60 reusedHandles=6 synthetic callbacks and teardown witnesses only expected; automatic CI required; not compiled/run locally.",
+    "blocker": "Previous and current tests cannot establish native engine behavior or device gameplay; between-batches test unproven in cancelled prior CI.",
+    "next": "Inspect exact HEAD automatic CI logs without manual reruns; archive any named marker with status distinction, then next independent valid-input gap."
+  },
   "workChatCanonicalPartReceiptBetweenBatches": {
     "date": "2026-12-10",
     "base": "430197909caeaf288ef062b267beda49f3f466fe",

@@ -1,3 +1,13 @@
+## Chat Work — استمرار المنسق بعد انتقال مرحلة مع إعادة استعمال الهوية الرقمية، 2026-12-10
+
+على `40f226778bf7f161c1e53082f4afe250d0841056`: UDP48570140324/job149235610277 ناجح؛ سجل 14:38:00.9753755Z يؤكد عميلين اصطناعيين بهويتين وحالة مشتركة وتجاهل المدخل المكرر. Story48570140315/job149235610322 ملغى أثناء ترجمة g++/cc1plus عند 14:46:10.4723147Z؛ مقارنة Java النهائية skipped، ولم تظهر علامة ORIGINAL_CANONICAL_PART_RECEIPT_BETWEEN_BATCHES_PASS. لا إثبات نجاح أو فشل وظيفي للفحص المحدد. آخر خمسة تشغيلات 3/5. لا إعادة يدوية.
+
+فجوة مستقلة: ثلاث غرف بقوائم2/3/4 بشر، مرحلتان متتاليتان داخل الغرفة نفسها و12 مثيل ضيف-مرحلة. تكتمل خمسة أحداث عادية مرتبة 4+1 في كل مرحلة. يعاد استخدام نفس المنسق وصناديق الإدخال بعد شاهد teardown اصطناعي وإعادة ضبط صريحة، ثم تذكرة وepoch ومشهد وجيل محلي جديد، مع إعادة استعمال أرقام الكائنات وخانة NPC ومفاتيحها. تسلسل وتكات جديدة تبدأ من1، تأهيل ثلاثة إطارات صحيحة، COMMIT بعد READY لكل البشر. تحقق من اختلاف النطاق والجيل، أولوية NPC الأحدث، القيم الجديدة والترتيب وعدم تكرار الكتابة، استبعاد الذات والحد الشامل للمصدرين. اختبار header واستدعاء main فقط؛ لا تعديل إنتاج أو ضوابط أو workflow أو مختبر أو Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_COMMITTED_STAGE_SUCCESSOR_PASS rooms=3 stages=6 guestStages=12 transitions=6 humanAccepted=36 npcAccepted=12 events=60 polls=36 waiting=12 complete=12 quiet=12 npcWrites=12 objectWrites=60 objectVerified=60 reusedHandles=6 synthetic callbacks and teardown witnesses only. لا تشغيل محلي؛ CI التلقائي مطلوب. جميع الاستدعاءات وشاهد teardown اصطناعية؛ لا دليل تحرير محرك أصلي أو رسم أو شبكة حية أو لعب على هاتفين. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تقارب جزء بعد استهلاك ميزانية الدفعة الأولى، 2026-12-10
 
 على `430197909caeaf288ef062b267beda49f3f466fe`: UDP48564164016/job149214245409 ناجح؛ Story48564164199/job149214246842 ملغى في compile/execute عند 14:16:17.2098456Z، ومقارنة Java النهائية skipped. ثبت عند 14:15:37.6390250Z: ORIGINAL_CANONICAL_PART_RECEIPT_AGE_CONTINUITY_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=516 npcAccepted=132 accepted=36 polls=504 waiting=240 complete=12 quiet=12 recorded=6 boundary=6 npcWrites=132 npcVerified=132 partWrites=6 convergences=6 attempts=264 objectWrites=24 objectVerified=24 samples=30 authority=36 synthetic clocks and callbacks only. هذا دليل الفحص المعزول المحدد فقط لا نجاح Story الكامل. UDP عند 14:08:17.2890094Z أكد عميلين اصطناعيين بهويتين وحالة مشتركة وتجاهل المدخل المكرر. آخر خمسة تشغيلات 4/5؛ لا إعادة يدوية.
