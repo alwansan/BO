@@ -1,4 +1,31 @@
 {
+  "workChatCanonicalRepeatedObjectIdentity": {
+    "date": "2026-12-10",
+    "base": "6e6486de1441c6b44574e6ab86248cef10da3261",
+    "validation": {
+      "story": 48551115748,
+      "storyJob": 149168081271,
+      "storyConclusion": "success",
+      "javaFinalComparison": "success",
+      "udp": 48551115786,
+      "udpJob": 149168080341,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_DISPLAY_WHILE_OBJECT_WAITS_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=12 attempts=84 objectWrites=72 objectVerified=72 synthetic callbacks and detached display only",
+      "markerLogTime": "2026-12-10T13:04:41.7660744Z",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T12:58:10.3273026Z",
+      "disposition": "Existing exact HEAD logs inspected; no manual rerun; older cancelled and failed networking preserved."
+    },
+    "change": "Independent ordinary valid-input FIFO fixture over six stage/roster scopes and 12 guests. Eight kind-3 events per guest revisit two exact object identities, six repeated keys, four events per source tick. Last guest in each scope temporarily lacks second identity; others independently drain prefix and newly received events. Additional human frame refresh, then identity returns and ordered suffix drains 4+3. Confirm every intermediate opaque state, previous state on the same local actor/generation, stable NPC, source pair, self exclusion, cross-guest witnesses and inclusive freshness. No coalescing or skip. Test-only header and main; no production, guards, workflow, lab or Java changes.",
+    "test": "ORIGINAL_CANONICAL_REPEATED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=96 repeated=72 polls=60 waiting=24 complete=12 quiet=12 crossChecks=80 npcWrites=12 attempts=108 objectResolved=96 objectWrites=96 objectVerified=96 opaque synthetic states only expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Opaque accepted states and synthetic identities/callbacks only, not proof of actual objective transitions, engine, native writes, rendering, live TLS or two-phone gameplay.",
+    "next": "Inspect automatic CI marker; no manual rerun, private paths, assets, keys or lab changes.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedDisplayWhileObjectWaits": {
     "date": "2026-12-10",
     "base": "bfb3fd201c835e79b4d14eab45d75dd73c0df46c",
@@ -23,7 +50,7 @@
       "disposition": "Existing successful new HEAD logs inspected. Prior cancelled Story48542140578 stays cancelled; its missing NPC marker was evidenced only in later successful automatic CI. No manual reruns."
     },
     "change": "Independent ordinary integration fixture: six stage/roster scopes, 12 isolated staged committed guests. Six valid object events per guest, last guest per scope awaits second object's local identity, others independently advance. Independently selected host objective snapshots advance across the wait; composed committed display loop and absolute scene model install both battle and progress values while object FIFO remains pending. Reveal local identity, refresh humans only, drain four plus one without duplicate NPC or object writes. Verify ordered objective replacement/patch rows, full installed tables, self exclusion, identical source pair, absence of display-induced object callbacks, inclusive NPC budget. Test-only header and main; no production, guards, workflow, lab or Java changes.",
-    "test": "ORIGINAL_COMMITTED_DISPLAY_WHILE_OBJECT_WAITS_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=12 attempts=84 objectWrites=72 objectVerified=72 synthetic callbacks and detached display only expected; automatic CI required; not compiled or run locally.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_WHILE_OBJECT_WAITS_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=12 attempts=84 objectWrites=72 objectVerified=72 synthetic callbacks and detached display only expected; automatic CI required; not compiled or run locally. Later exact HEAD 6e6486de1441c6b44574e6ab86248cef10da3261: ORIGINAL_COMMITTED_DISPLAY_WHILE_OBJECT_WAITS_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=12 attempts=84 objectWrites=72 objectVerified=72 synthetic callbacks and detached display only verified at 2026-12-10T13:04:41.7660744Z in successful Story48551115748/job149168081271; Java final comparison success; UDP48551115786/job149168080341 success. No manual rerun.",
     "blocker": "Synthetic callback application and detached display only; visible objective values do not imply original objective application, actual native actor identity or gameplay. No original engine, rendering, live TLS or two-phone evidence. Earlier networking failures retained.",
     "next": "Inspect automatic CI on new HEAD and marker; no manual reruns, private paths, assets, keys or lab changes.",
     "sharedGameplayVerified": false
