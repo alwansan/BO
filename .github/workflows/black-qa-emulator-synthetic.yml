@@ -416,3 +416,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_named_shm_archive.mjs
       - name: Verify host process-shared pthread rwlock archive only
         run: node qa/black-android-emulator/verify_host_process_rwlock_archive.mjs
+      - name: Verify host pthread_once archive only
+        run: node qa/black-android-emulator/verify_host_pthread_once_archive.mjs
