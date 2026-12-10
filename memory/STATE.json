@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostLocalAppearanceRebind": {
+    "date": "2026-12-10",
+    "base": "2b5ceab50312d96b014ffd04281cce7483a952c4",
+    "validation": {
+      "story": 48466853907,
+      "storyJob": 148880943482,
+      "udp": 48466854224,
+      "udpJob": 148880944281,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_LOSS_CONTINUITY_PASS cases=6 frames=12 visits=24 rows=36 retired=12 hidden=12 hostRows=24 guestViews=24 guestRows=56 movedBits=36",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: after both existing host local appearance loss rounds and their assertions, model independently established new local appearance pool, model and generations with new local lifetime in same committed stage. Separate planner and gate accept exact last current host sample without another source ingestion, frame, publisher tick or receipt renewal; original gate stays poisoned. Existing host display adds full current remote rows and duplicate read quiet. Every guest remains on same stable identity/source without new reception, pose acceptance or quorum observation. One additional genuine synthetic scheduler frame with fresh valid pads and independent P1 motion tests both newly bound host and uninterrupted guest assignments, exact rows, self exclusion and changed masks. Prior loss counters, production, guards, workflow, lab and Java handoff unchanged.",
+    "test": "ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_REBIND_PASS cases=6 frames=6 visits=12 rows=18 added=12 hostRows=24 hostMoved=6 quietHost=6 guestViews=24 guestRows=56 guestMoved=18 expected; automatic Story CI required; not run locally.",
+    "blocker": "Independent new local appearance lifetime is a synthetic fixture premise, not actual engine teardown, allocation or permission to reset a poisoned live gate. Detached values only; no renderer, engine, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostLocalAppearanceLossContinuity": {
     "date": "2026-12-10",
     "base": "6f3345c4963c8f97d3c65c91285ad57225e3fd65",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: independently model host-local pinned appearance slot occupation in each of six 2–4-human/two-stage cases, after previous display checks. Actual current host body reader invalidates existing local gate, retires its remote rows once. Two genuine synthetic scheduler frames with new valid pad reports and independent P1 motion: first while slot occupied, second after original blank slot restored. Host gate stays poisoned, display stays hidden without repeated retirement, but authoritative host source, scheduler visits, exact full captured poses, contiguous accepted publication, all guest scoped inboxes/qualified gates and stable guest display assignments remain current. Check self exclusion, exact guest moved masks and NPC source/receipt boundaries. No same-stage gate reset, production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_LOSS_CONTINUITY_PASS cases=6 frames=12 visits=24 rows=36 retired=12 hidden=12 hostRows=24 guestViews=24 guestRows=56 movedBits=36 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_LOSS_CONTINUITY_PASS cases=6 frames=12 visits=24 rows=36 retired=12 hidden=12 hostRows=24 guestViews=24 guestRows=56 movedBits=36 verified in Story48466853907/job148880943482; UDP48466854224/job148880944281 success; no manual rerun.",
     "blocker": "Synthetic local appearance resource and detached values only; no actual NPC allocation, render, original engine, controller injection, TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
