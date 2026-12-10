@@ -1,3 +1,13 @@
+## Chat Work — تطبيق أحداث الكائنات خلال NPC خالٍ وإعادة تعيين خانة، 2026-12-10
+
+على `1095ba99246ade78e3dc886fc97a99f2d597ebff`: Story48507833803/job149018139531 وUDP48507833839/job149018138851 ناجحان. ثبت في السجل عند 08:52:57.6710405Z: ORIGINAL_CANONICAL_APPLY_OBJECT_FIFO_WRAP_PASS cases=6 guests=12 humanAccepted=36 enqueued=1536 full=204 refills=192 polls=396 waiting=372 complete=12 npcWrites=12 objectWrites=1536 quiet=12 boundary=12 rows=516 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: 12 مثيل ضيف ضمن ست تذاكر مرحلية. تأهيل ثلاث نشرات بشر صالحة مع NPC21 خالٍ صالح. NPC22 فيه3 و18، ثم NPC23 فيه18 وحده بقيمة جديدة، ثم NPC24 خالٍ صالح، ثم NPC25 فيه3 بهوية محلية اصطناعية مختلفة يختارها مزود الاختبار مستقلاً. خمسة أحداث كائنات مرتبة خلال التحولات. لا استدعاء محلل أو كتابة أو تحقق لخانة غائبة، ولا حذف لقيمة الممثل الاصطناعي السابق بسبب الغياب. تحقق ترتيب الاستدعاءات والقيمة الجديدة دون لمس الممثل السابق، وتكرار قراءة هادئ، وثبات البشر وحدود الاستلام الشاملة. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_EMPTY_NPC_REBIND_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=60 polls=144 empty=24 nonempty=48 npcWrites=48 objectWrites=60 resolves=48 verified=48 quiet=72 boundary=60 remoteRows=168 rebound=12. لا تشغيل محلي؛ CI التلقائي مطلوب. استدعاءات اصطناعية فقط؛ لا إثبات هوية أو عمر ممثل أصلي أو إعادة ظهور أصلية أو تشغيل المحرك أو كتابة أصلية أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — دوران طابور أحداث الكائنات ضمن سعته الأصلية، 2026-12-10
 
 على `3add1d833360a4f01533ffed86b9d6c24c396a81`: Story48506286372/job149012904757 وUDP48506285693/job149012900765 ناجحان. ثبت في السجل عند 08:44:09.1630416Z: ORIGINAL_CANONICAL_APPLY_INDEPENDENT_SOURCE_TICKS_PASS cases=6 guests=12 polls=120 humanAccepted=60 npcAccepted=24 humanOnly=24 npcOnly=12 npcWrites=48 objectWrites=48 quiet=60 boundary=24 remoteRows=140 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
