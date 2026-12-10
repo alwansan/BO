@@ -1,10 +1,20 @@
+## Chat Work — استمرار ترتيب الأحداث أثناء انتظار هوية كائن محلية، 2026-12-10
+
+على `38fa1baebb23e4fdceb7de0f703fab53a63dbecc`: Story48528530637/job149089552686 وUDP48528530638/job149089552320 ناجحان. ثبت في سجل Story عند 10:52:03.7569167Z: ORIGINAL_CANONICAL_APPLY_HUMAN_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=12 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=168 remoteRows=196 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية. UDP selftest أكد عميلين اصطناعيين بهويتين مختلفتين وحالة مشتركة وتجاهل المدخل المكرر.
+
+فجوة مستقلة في التطبيق الاعتيادي: ست تذاكر مرحلية و12 مثيل ضيف. تأهيل ثلاث نشرات بشرية وجدول NPC ثابت صالح بصفين. وصول ستة أحداث kind3 صالحة؛ تطبيق أول حدثين ثم انتظار هوية الكائن الثالث الاصطناعية. قبول نشرة بشرية رابعة وثلاثة أحداث جديدة مع استمرار الانتظار؛ لا تجاوز للحدث الثالث ولا تكرار كتابة NPC أو الحدثين السابقين. عند توفر الهوية يستأنف التطبيق بأربعة ثم ثلاثة أحداث وفق الحد الأصلي، مع تحقق المفاتيح والقيم والهوية الاصطناعية لكل حدث بالترتيب، واستبعاد الذات وقراءة هادئة عند حد NPC الشامل مع استمرار صلاحية البشر. اختبار فقط؛ لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_DEFERRED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=108 polls=60 waiting=36 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectAttempts=132 deferred=24 objectResolved=108 objectWrites=108 objectVerified=108 quiet=12 boundary=12 npcRows=120 remoteRows=140. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو توفر كائن أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تأهيل المصدر بنشرات البشر وحدها مع NPC ثابت، 2026-12-10
 
 على `bc40516315f7af79056173d1be588f6daa1b5138`: Story48523238165/job149071157167 وUDP48523238181/job149071157320 ناجحان. ثبت في سجل Story عند 10:22:56.8631076Z: ORIGINAL_CANONICAL_APPLY_NPC_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=12 npcAccepted=36 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=96 remoteRows=196 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية. UDP selftest المعزول أكد عميلين اصطناعيين بهويتين مختلفتين وحالة مشتركة وتجاهل المدخل المكرر.
 
 فجوة مستقلة في التأهيل الاعتيادي: ست تذاكر مرحلية و12 مثيل ضيف. جدول NPC81 صالح وثابت بصفين7 و18 وميزانية أصلية40ms، وثلاث نشرات بشر صالحة401–403 تتغير فيها المواقع والاتجاهات بميزانية مستقلة50ms لكل نشرة. خمسة أحداث kind3 مرتبة تصل 1+2+2. أربع دورات قبل التأهيل تشمل قراءتين مكررتين ولا تنفذ استدعاءات التطبيق أو تستنزف الطابور. عند النشرة البشرية الثالثة تطبق صفوف NPC الثابتة مرة واحدة، ثم الأحداث4+1، ثم قراءة هادئة عند الحد الشامل لـNPC مع بقاء البشر صالحين بعده. تحقق القيم والصفوف والعدادات والترتيب واستبعاد الذات وعدم تجديد مصدر NPC. اختبار فقط؛ لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_HUMAN_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=12 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=168 remoteRows=196. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_CANONICAL_APPLY_HUMAN_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=12 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=168 remoteRows=196 synthetic callbacks only في Story48528530637/job149089552686 عند 10:52:03.7569167Z؛ UDP48528530638/job149089552320 ناجح. لا إعادة يدوية. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 
