@@ -1,4 +1,28 @@
 {
+  "workChatCanonicalApplyMixedObjectKeyKind": {
+    "date": "2026-12-10",
+    "base": "9987919ecc4e456d0e89c903f2c6f6e52967ecda",
+    "validation": {
+      "story": 48511157379,
+      "storyJob": 149029470974,
+      "storyConclusion": "success",
+      "udp": 48511157392,
+      "udpJob": 149029470097,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_APPLY_FULL_NPC_HEALTH_FLAG_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 polls=96 resolved=1152 npcWrites=1152 verified=1152 objectWrites=36 quiet=48 boundary=36 rows=1536 deadRows=60 remoteRows=112 deathTransitions=24 synthetic callbacks only",
+      "markerLogTime": "2026-12-10T09:12:11.7982557Z",
+      "disposition": "Exact existing HEAD logs verified; no manual rerun."
+    },
+    "change": "Independent positive mixed ordinary object-event apply fixture: six staged tickets, 12 isolated guests, 10 contiguous kind1/2/3 events per guest with five distinct positive signed 64-bit synthetic keys, two low-word collision pairs (including signed jint low bits), shared high word with differing lows, and repeated equal numeric states across keys/kinds. Exact independently mapped local handle/generation and event order, resolve/apply/verify before next event, 4+4+2 FIFO drain under unchanged budgets, then quiet inclusive deadline. Explicit valid kind2 zero transition, exact intermediate absolute states and per-key write counts, stable accepted human/NPC pair, one NPC apply per guest and self exclusion. Opaque synthetic values only; no original object identity, native semantics or actual game write. Test-only; no production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_CANONICAL_APPLY_MIXED_OBJECT_KEY_KIND_PASS cases=6 guests=12 humanAccepted=36 accepted=120 polls=48 waiting=24 completed=12 npcWrites=12 resolved=120 objectWrites=120 verified=120 kind1=12 kind2=48 kind3=60 quiet=12 boundary=12 rows=240 remoteRows=112 expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Synthetic canonical application callbacks only; no actual native object/NPC writes, original game semantics, gameplay, rendering, network transport, TLS or two-phone evidence.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalApplyFullNpcHealthFlag": {
     "date": "2026-12-10",
     "base": "3ed153307760356b408660bf31e5d5fe8846e55a",

@@ -1,3 +1,13 @@
+## Chat Work — استقلال مفاتيح الكائنات الكاملة وأنواع الأحداث، 2026-12-10
+
+على `9987919ecc4e456d0e89c903f2c6f6e52967ecda`: Story48511157379/job149029470974 وUDP48511157392/job149029470097 ناجحان. ثبت في السجل عند 09:12:11.7982557Z: ORIGINAL_CANONICAL_APPLY_FULL_NPC_HEALTH_FLAG_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 polls=96 resolved=1152 npcWrites=1152 verified=1152 objectWrites=36 quiet=48 boundary=36 rows=1536 deadRows=60 remoteRows=112 deathTransitions=24 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: ست تذاكر مرحلية و12 مثيل ضيف معزول. عشرة أحداث kind1/2/3 متتابعة لكل ضيف على خمسة مفاتيح اصطناعية 64 بت مختلفة، مع تطابق الأجزاء الدنيا لزوجين ووجود بت إشارة في كلمة jint الدنيا وتطابق الجزء الأعلى لمفتاحين مختلفين. القيم العددية المتساوية لا تدمج الأحداث؛ انتقال kind2 صالح إلى صفر. تحقق المطابقة المستقلة لهوية وعمر محليين اصطناعيين وترتيب الاستدعاء والتحقق قبل الحدث التالي، تفريغ4+4+2 دون تغيير الميزانية، الحالات المطلقة والعدادات لكل مفتاح، قراءة هادئة عند الحد الشامل، مصدر بشر وNPC ثابت، تطبيق NPC مرة واحدة لكل ضيف واستبعاد الذات. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_MIXED_OBJECT_KEY_KIND_PASS cases=6 guests=12 humanAccepted=36 accepted=120 polls=48 waiting=24 completed=12 npcWrites=12 resolved=120 objectWrites=120 verified=120 kind1=12 kind2=48 kind3=60 quiet=12 boundary=12 rows=240 remoteRows=112. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية كائن أصلية أو معنى حالة حية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تطبيق جدول NPC كامل مع استقلال الصحة وعلامة الوفاة، 2026-12-10
 
 على `3ed153307760356b408660bf31e5d5fe8846e55a`: Story48509397683/job149023467544 وUDP48509397685/job149023467273 ناجحان. ثبت في السجل عند 09:02:02.0197059Z: ORIGINAL_CANONICAL_APPLY_EMPTY_NPC_REBIND_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=60 polls=144 empty=24 nonempty=48 npcWrites=48 objectWrites=60 resolves=48 verified=48 quiet=72 boundary=60 remoteRows=168 rebound=12 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
