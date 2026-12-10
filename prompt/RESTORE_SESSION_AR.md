@@ -1,3 +1,13 @@
+## Chat Work — دوران طابور أحداث الكائنات ضمن سعته الأصلية، 2026-12-10
+
+على `3add1d833360a4f01533ffed86b9d6c24c396a81`: Story48506286372/job149012904757 وUDP48506285693/job149012900765 ناجحان. ثبت في السجل عند 08:44:09.1630416Z: ORIGINAL_CANONICAL_APPLY_INDEPENDENT_SOURCE_TICKS_PASS cases=6 guests=12 polls=120 humanAccepted=60 npcAccepted=24 humanOnly=24 npcOnly=12 npcWrites=48 objectWrites=48 quiet=60 boundary=24 remoteRows=140 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: 12 مثيل ضيف ضمن ست تذاكر مرحلية لـ2–4 بشر. تأهيل ثلاث نشرات بشر صالحة وNPC واحد. ملء الطابور الحالي بـ64 حدثاً ثم استهلاك أربعة أحداث في كل دورة تطبيق وإعادة ملئه بأربعة بعد أول16 دورة، ثم تفريغ بقية الـ64. لا تجاوز للسعة أو تصفير للنطاق. 128 حدث kind3 صالحاً ومرتباً لكل ضيف على43 مفتاحاً اصطناعياً؛ تحقق تسلسل الاستدعاءات وتدرج الحالات لكل مفتاح والصفوف النهائية والحدين الشاملين للمصدرين، وتطبيق NPC مرة واحدة فقط، والقراءة الهادئة الأخيرة. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_OBJECT_FIFO_WRAP_PASS cases=6 guests=12 humanAccepted=36 enqueued=1536 full=204 refills=192 polls=396 waiting=372 complete=12 npcWrites=12 objectWrites=1536 quiet=12 boundary=12 rows=516. لا تشغيل محلي؛ CI التلقائي مطلوب. استدعاءات اصطناعية فقط؛ لا دليل تشغيل المحرك أو دلالة حية للأهداف أو كتابة أصلية أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال دورات تطبيق NPC عن تحديث البشر وأحداث الكائنات، 2026-12-10
 
 على `b7e99da4ecb390f3306ab26a46b4b976e36d0857`: Story48504622858/job149007222847 وUDP48504622832/job149007222336 ناجحان. ثبت في السجل عند 08:31:53.5474127Z: ORIGINAL_COMMITTED_HOST_FULL_NPC_TABLE_EDGE_SLOT_PASS cases=6 polls=48 npcAccepted=36 full=36 sparse=12 boundary=48 humanBoundary=12 changed=432 installs=48 bodyRows=112 npcRows=1512 objectiveRows=96 fixture only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

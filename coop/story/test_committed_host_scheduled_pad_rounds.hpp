@@ -6525,6 +6525,177 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" quiet="<<independentQuiet<<" boundary="<<independentBoundary
         <<" remoteRows="<<independentRemoteRows<<" synthetic callbacks only\n";
 
+    // Positive FIFO reuse under the existing four-event application
+    // budget. The queue reaches, but never exceeds, its existing capacity.
+    // Keys, handles, state values and clocks below are synthetic only.
+    struct RingApplyIO {
+        uint64_t scene=0;
+        OriginalNpcValue npc{};
+        unsigned npcWrites=0,objectWrites=0;
+        std::array<uint8_t,43> states{};
+        std::array<unsigned,43> perObject{};
+        uint64_t OriginalScene()const{return scene;}
+        uint32_t ObjectActor(unsigned i)const{return 0x210000u+0x100u*i;}
+        bool ResolveOriginalNpc(uint8_t slot,uint32_t& actor,uint64_t& generation){
+            if(slot!=3)return false;
+            actor=0x110000u;generation=4;return true;
+        }
+        bool StillOwnsOriginalNpc(uint8_t slot,uint32_t actor,uint64_t generation)const{
+            return slot==3&&actor==0x110000u&&generation==4;
+        }
+        bool ApplyOriginalNpc(uint32_t actor,const OriginalNpcValue& value){
+            if(actor!=0x110000u||value.slot!=3||npcWrites)return false;
+            npc=value;++npcWrites;return true;
+        }
+        bool VerifyOriginalNpc(uint32_t actor,const OriginalNpcValue& value)const{
+            return actor==0x110000u&&npc==value;
+        }
+        bool ResolveOriginalObject(uint64_t key,uint8_t kind,uint32_t& actor,uint64_t& generation){
+            if(kind!=3||key<1000u||key>=1043u)return false;
+            actor=ObjectActor(unsigned(key-1000u));generation=9;return true;
+        }
+        bool StillOwnsOriginalObject(uint64_t key,uint8_t kind,uint32_t actor,uint64_t generation)const{
+            return kind==3&&key>=1000u&&key<1043u&&generation==9&&
+                actor==ObjectActor(unsigned(key-1000u));
+        }
+        bool ApplyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value){
+            if(kind!=3||npcWrites!=1||objectWrites>=128)return false;
+            const unsigned i=objectWrites%43u;
+            const unsigned want=1u+objectWrites/43u;
+            if(actor!=ObjectActor(i)||value!=want||states[i]+1u!=want||
+                perObject[i]+1u!=want)return false;
+            states[i]=value;++perObject[i];++objectWrites;return true;
+        }
+        bool VerifyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value)const{
+            if(kind!=3||actor<ObjectActor(0)||actor>ObjectActor(42)||
+                (actor-ObjectActor(0))%0x100u)return false;
+            const unsigned i=(actor-ObjectActor(0))/0x100u;
+            return states[i]==value&&perObject[i]==value;
+        }
+    };
+    unsigned ringCases=0,ringGuests=0,ringHumanAccepted=0,ringEnqueued=0,
+        ringFull=0,ringRefills=0,ringPolls=0,ringWaiting=0,ringComplete=0,
+        ringNpcWrites=0,ringObjectWrites=0,ringQuiet=0,ringBoundary=0,ringRows=0;
+    for(uint8_t count=2;count<=4;++count){
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        HostMissionBarrier host;
+        MissionTicket ticket{601,2000,0,1,2010,mask},committed{};
+        for(unsigned stage=0;stage<2;++stage){
+            if(!stage)assert(host.Prepare(ticket,true));
+            else{
+                const MissionTicket next{601,2001,0,2,2011,mask};
+                assert(host.PrepareNext(ticket,next,true,true));ticket=next;
+            }
+            for(uint8_t id=1;id<=count;++id)assert(host.Ready(ticket,id,ticket.scene_epoch,true));
+            assert(host.Commit(committed)&&committed==ticket);
+            for(uint8_t self=2;self<=count;++self){
+                OriginalGuestLaunchMatchKey key{};
+                key.originalEpisode=310+stage;key.sceneEpoch=ticket.scene_epoch;
+                key.rosterRevision=44;key.tokenLo=uint32_t(ticket.nonce);
+                key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                OriginalGuestHostWorldInbox players;
+                OriginalGuestHostNpcInbox npcs;
+                OriginalGuestHostObjectInbox objects;
+                OriginalGuestCanonicalSourceBarrier barrier;
+                OriginalGuestCanonicalApplyFrame apply;
+                RingApplyIO engine{};
+                engine.scene=1000u+10u*stage+self;
+                const uint64_t start=20000u+1000u*stage+100u*self;
+                const uint64_t deadline=start+73u;
+                const int32_t npcWords[]={int32_t(ticket.scene_epoch),21,1,3,100,200,300,800,0};
+                assert(npcs.IngestScoped(key,npcWords,9,start,73));
+                for(unsigned warm=0;warm<3;++warm){
+                    const uint64_t at=start+5u*warm;
+                    std::array<int32_t,28> words{};
+                    words[0]=int32_t(ticket.scene_epoch);words[1]=int32_t(100u+warm);
+                    words[2]=self;words[3]=count;
+                    size_t n=4;
+                    for(uint8_t id=1;id<=count;++id){
+                        const int32_t row[]={id,100*id,-200*id,300*id,500*id,0};
+                        for(auto value:row)words[n++]=value;
+                    }
+                    assert(players.IngestScoped(key,words.data(),n,at,63));
+                    assert(barrier.Observe(key,engine.scene,players,npcs,at)==(warm==2));
+                    ++ringHumanAccepted;
+                }
+                const auto pinnedPlayers=players;
+                const auto pinnedNpcs=npcs;
+                unsigned enqueued=0;
+                auto enqueue=[&](unsigned countToAdd){
+                    for(unsigned i=0;i<countToAdd;++i){
+                        assert(objects.CanAcceptPolledEvent()&&enqueued<128);
+                        const unsigned seq=++enqueued;
+                        const int32_t event[]={int32_t(key.sceneEpoch),int32_t(key.rosterRevision),
+                            int32_t(key.tokenHi),int32_t(key.tokenLo),int32_t(seq),
+                            int32_t(9000u+seq/4u),0,int32_t(1000u+(seq-1u)%43u),
+                            3,int32_t(1u+(seq-1u)/43u)};
+                        assert(objects.Ingest(event,10,key)&&!objects.Poisoned()&&
+                            objects.Pending()==enqueued-engine.objectWrites);
+                        ++ringEnqueued;
+                    }
+                };
+                enqueue(64);
+                assert(objects.Pending()==64&&!objects.CanAcceptPolledEvent());
+                ++ringFull;
+                for(unsigned step=0;step<32;++step){
+                    const uint64_t at=start+10u+2u*step;
+                    assert(players.SameAcceptedFrame(pinnedPlayers,at)&&
+                        npcs.SameAcceptedFrame(pinnedNpcs,at)&&players.Tick()==102&&npcs.Tick()==21&&
+                        players.Fresh(deadline)&&!players.Fresh(deadline+1)&&
+                        npcs.Fresh(deadline)&&!npcs.Fresh(deadline+1)&&
+                        barrier.MatchesForApplication(key,engine.scene,players,npcs,at));
+                    const unsigned before=engine.objectWrites;
+                    assert(before==4u*step&&objects.Pending()==enqueued-before&&objects.Pending()>=4);
+                    const bool last=step==31;
+                    assert(apply.Tick(engine,barrier,key,engine.scene,players,npcs,objects,at)==
+                        (last?OriginalCanonicalApplyStatus::Applied:OriginalCanonicalApplyStatus::Waiting));
+                    assert(engine.objectWrites==before+4&&engine.npcWrites==1&&
+                        objects.Pending()==enqueued-engine.objectWrites&&!objects.Poisoned()&&
+                        objects.CanAcceptPolledEvent());
+                    assert((engine.npc==OriginalNpcValue{3,0,100,200,300,800}));
+                    ringObjectWrites+=4;++ringPolls;
+                    if(last)++ringComplete;else ++ringWaiting;
+                    // Refill only after consumption. This crosses both
+                    // ring indices without overflowing or resetting scope.
+                    if(step<16){
+                        enqueue(4);++ringRefills;
+                        assert(objects.Pending()==64&&!objects.CanAcceptPolledEvent());
+                        ++ringFull;
+                    }
+                }
+                assert(enqueued==128&&engine.objectWrites==128&&engine.npcWrites==1&&
+                    objects.Pending()==0&&!objects.Poisoned());
+                for(unsigned i=0;i<43;++i){
+                    const unsigned want=i<42?3u:2u;
+                    assert(engine.states[i]==want&&engine.perObject[i]==want);
+                    ++ringRows;
+                }
+                const auto finalStates=engine.states;
+                const auto finalWrites=engine.perObject;
+                assert(players.SameAcceptedFrame(pinnedPlayers,deadline)&&
+                    npcs.SameAcceptedFrame(pinnedNpcs,deadline)&&
+                    !players.Fresh(deadline+1)&&!npcs.Fresh(deadline+1)&&
+                    barrier.MatchesForApplication(key,engine.scene,players,npcs,deadline));
+                assert(apply.Tick(engine,barrier,key,engine.scene,players,npcs,objects,deadline)==
+                    OriginalCanonicalApplyStatus::Applied&&engine.objectWrites==128&&engine.npcWrites==1&&
+                    engine.states==finalStates&&engine.perObject==finalWrites&&!objects.Pending()&&
+                    !objects.Poisoned()&&!barrier.OriginalGuestEngineApplied());
+                ++ringPolls;++ringQuiet;++ringBoundary;++ringGuests;
+                ringNpcWrites+=engine.npcWrites;
+            }
+            ++ringCases;
+        }
+    }
+    assert(ringCases==6&&ringGuests==12&&ringHumanAccepted==36&&ringEnqueued==1536&&
+        ringFull==204&&ringRefills==192&&ringPolls==396&&ringWaiting==372&&ringComplete==12&&
+        ringNpcWrites==12&&ringObjectWrites==1536&&ringQuiet==12&&ringBoundary==12&&ringRows==516);
+    std::cout<<"ORIGINAL_CANONICAL_APPLY_OBJECT_FIFO_WRAP_PASS cases="<<ringCases
+        <<" guests="<<ringGuests<<" humanAccepted="<<ringHumanAccepted<<" enqueued="<<ringEnqueued
+        <<" full="<<ringFull<<" refills="<<ringRefills<<" polls="<<ringPolls
+        <<" waiting="<<ringWaiting<<" complete="<<ringComplete<<" npcWrites="<<ringNpcWrites
+        <<" objectWrites="<<ringObjectWrites<<" quiet="<<ringQuiet<<" boundary="<<ringBoundary
+        <<" rows="<<ringRows<<" synthetic callbacks only\n";
+
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.
     // These are detached synthetic rows, not another engine scheduler.

@@ -1,4 +1,28 @@
 {
+  "workChatCanonicalApplyObjectFifoWrap": {
+    "date": "2026-12-10",
+    "base": "3add1d833360a4f01533ffed86b9d6c24c396a81",
+    "validation": {
+      "story": 48506286372,
+      "storyJob": 149012904757,
+      "storyConclusion": "success",
+      "udp": 48506285693,
+      "udpJob": 149012900765,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_APPLY_INDEPENDENT_SOURCE_TICKS_PASS cases=6 guests=12 polls=120 humanAccepted=60 npcAccepted=24 humanOnly=24 npcOnly=12 npcWrites=48 objectWrites=48 quiet=60 boundary=24 remoteRows=140 synthetic callbacks only",
+      "markerLogTime": "2026-12-10T08:44:09.1630416Z",
+      "disposition": "Exact existing HEAD logs verified; no manual rerun."
+    },
+    "change": "Independent positive canonical object FIFO wrap fixture: 12 independent guests across six staged tickets for 2–4 humans. Establish three distinct valid human source frames and one NPC source. Fill the existing 64-event queue, consume exactly four per canonical tick, refill four after each of the first 16 batches, then drain the remaining 64 events. Never enqueue beyond capacity or reset scope. 128 monotonically sequenced valid kind3 events per guest across 43 distinct synthetic keys, each key's states and exact callback sequence checked. Verify 31 Waiting and one Applied drain per guest, one NPC callback total per guest, same accepted source pair and both original inclusive deadlines, quiet final read and exact 43 final rows. No live original engine or objective semantics. Test-only; no production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_CANONICAL_APPLY_OBJECT_FIFO_WRAP_PASS cases=6 guests=12 humanAccepted=36 enqueued=1536 full=204 refills=192 polls=396 waiting=372 complete=12 npcWrites=12 objectWrites=1536 quiet=12 boundary=12 rows=516 expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Synthetic canonical application callbacks only; no live engine, actual native object writes, gameplay, rendering, network transport, TLS or two-phone evidence.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalApplyIndependentSourceTicks": {
     "date": "2026-12-10",
     "base": "b7e99da4ecb390f3306ab26a46b4b976e36d0857",
