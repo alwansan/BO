@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned floating positive difference
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_positive_difference/**'
+      - '.github/workflows/black-qa-emulator-host-positive-difference.yml'
+permissions:
+  contents: read
+jobs:
+  host-positive-difference:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_positive_difference
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-positive-difference"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_positive_difference/probe.c -o "$RUNNER_TEMP/black-host-positive-difference/probe" -lm
+      - name: Verify owned dyadic difference reference
+        run: '"$RUNNER_TEMP/black-host-positive-difference/probe" --self-test'
+      - name: Observe exact positive differences and reversed operands
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-positive-difference/probe" | tee "$RUNNER_TEMP/black-host-positive-difference/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-positive-difference-aggregate
+          path: ${{ runner.temp }}/black-host-positive-difference/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
