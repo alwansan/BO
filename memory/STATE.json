@@ -1,4 +1,29 @@
 {
+  "workChatCanonicalGuestNpcRequalificationFifo": {
+    "date": "2026-12-10",
+    "base": "6f5f7b114cfd6b6d39d3a0373ed239a60ab657e7",
+    "validation": {
+      "story": 48540374339,
+      "storyJob": 149130619255,
+      "storyConclusion": "success",
+      "udp": 48540374316,
+      "udpJob": 149130618129,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_GUEST_REQUALIFICATION_FIFO_PASS cases=6 guests=12 humanAccepted=54 npcAccepted=12 accepted=96 polls=54 waiting=12 rejected=18 recovered=6 independentComplete=6 npcResolved=12 npcWrites=12 npcVerified=12 objectResolved=96 objectWrites=96 objectVerified=96 quiet=12 crossChecks=66 synthetic callbacks only",
+      "markerLogTime": "2026-12-10T12:02:56.8118187Z",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "disposition": "Existing exact HEAD logs inspected; no manual rerun; prior Source Preflight objective TLS failure retained."
+    },
+    "change": "Independent ordinary concurrent guest fixture for NPC-only requalification with pending object events: four stage/roster scopes with 3/4 humans and ten isolated guests. All qualify three human frames and NPC41, apply four of six events, receive two more. Only one guest per scope expires its NPC source while humans remain valid; other guests independently apply NPC44 and remaining four events. Three valid NPC publications 42/43/44 rebuild delayed quorum; no intermediate NPC or object writes, then exact final rows and ordered suffix, no duplicate prefix or prior NPC application. Independent local clocks and actor identities, exact callback interleaving, self exclusion, cross-peer witnesses and quiet inclusive NPC expiry. Story-only tests; no production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_CANONICAL_GUEST_NPC_REQUALIFICATION_FIFO_PASS cases=4 guests=10 humanAccepted=30 npcAccepted=28 accepted=80 polls=42 waiting=10 rejected=12 recovered=4 independentComplete=6 npcResolved=30 npcWrites=30 npcVerified=30 objectResolved=80 objectWrites=80 objectVerified=80 quiet=10 crossChecks=66 synthetic callbacks only expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Synthetic callbacks only; no actual native identity, original engine writes, gameplay, rendering, live transport or two-phone evidence. Prior objective TLS failure not rerun.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalGuestRequalificationFifo": {
     "date": "2026-12-10",
     "base": "d2fd4f6c736d378c23193fec9a02382d918ef805",
@@ -19,7 +44,7 @@
       "disposition": "Existing exact HEAD logs inspected; no manual rerun; prior Source Preflight objective TLS failure retained."
     },
     "change": "Independent ordinary isolated guest requalification FIFO fixture: six stage/roster scopes, 12 detached guests. Each applies four of six valid events with one fixed NPC row. Two valid extra events arrive. One guest per scope loses only its short human source budget, retaining all four pending events while other guests complete. Three distinct new valid human frames requalify it, first two rejected without callback or queue consumption, third drains four events without duplicate NPC or prefix writes. Exact object values, synthetic identity, remote roster/self exclusion, fixed NPC deadline, convergence, unchanged other-peer witnesses and quiet inclusive deadline. Story-only test headers; no production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_CANONICAL_GUEST_REQUALIFICATION_FIFO_PASS cases=6 guests=12 humanAccepted=54 npcAccepted=12 accepted=96 polls=54 waiting=12 rejected=18 recovered=6 independentComplete=6 npcResolved=12 npcWrites=12 npcVerified=12 objectResolved=96 objectWrites=96 objectVerified=96 quiet=12 crossChecks=66 synthetic callbacks only expected; automatic CI required; not compiled or run locally.",
+    "test": "ORIGINAL_CANONICAL_GUEST_REQUALIFICATION_FIFO_PASS cases=6 guests=12 humanAccepted=54 npcAccepted=12 accepted=96 polls=54 waiting=12 rejected=18 recovered=6 independentComplete=6 npcResolved=12 npcWrites=12 npcVerified=12 objectResolved=96 objectWrites=96 objectVerified=96 quiet=12 crossChecks=66 synthetic callbacks only verified in successful Story48540374339/job149130619255 at 2026-12-10T12:02:56.8118187Z; UDP48540374316/job149130618129 success. No manual rerun.",
     "blocker": "Synthetic callbacks only; no actual native identities, original engine writes, gameplay, rendering, live transport or two-phone evidence. Prior objective TLS failure not rerun.",
     "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

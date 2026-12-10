@@ -1,6 +1,7 @@
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 #pragma once
 #include "../room_network/room_original_guest_canonical_source_barrier.hpp"
+#include "test_canonical_guest_npc_requalification_fifo.hpp"
 #include <array>
 #include <cassert>
 #include <iostream>
@@ -178,5 +179,6 @@ inline void TestCanonicalGuestRequalificationFifo(){
           <<" independentComplete="<<independentComplete<<" npcResolved="<<npcResolved<<" npcWrites="<<npcWrites
           <<" npcVerified="<<npcVerified<<" objectResolved="<<objectResolved<<" objectWrites="<<objectWrites
           <<" objectVerified="<<objectVerified<<" quiet="<<quiet<<" crossChecks="<<crossChecks<<" synthetic callbacks only\n";
+ TestCanonicalGuestNpcRequalificationFifo();
 }
 } // namespace bo_story

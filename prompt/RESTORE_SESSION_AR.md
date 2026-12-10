@@ -1,10 +1,20 @@
+## Chat Work — استمرار أحداث بقية الضيوف أثناء إعادة تأهيل NPC لضيف واحد، 2026-12-10
+
+على `6f5f7b114cfd6b6d39d3a0373ed239a60ab657e7`: Story48540374339/job149130619255 وUDP48540374316/job149130618129 ناجحان. ثبت عند 12:02:56.8118187Z: ORIGINAL_CANONICAL_GUEST_REQUALIFICATION_FIFO_PASS cases=6 guests=12 humanAccepted=54 npcAccepted=12 accepted=96 polls=54 waiting=12 rejected=18 recovered=6 independentComplete=6 npcResolved=12 npcWrites=12 npcVerified=12 objectResolved=96 objectWrites=96 objectVerified=96 quiet=12 crossChecks=66 synthetic callbacks only. آخر خمسة تشغيلات 4/5 مع بقاء فشل TLS السابق؛ لا إعادة يدوية.
+
+فجوة مستقلة: أربعة نطاقات مرحلة وقائمة3/4 بشر، وعشرة مثيلات ضيف منفصلة. كل ضيف يؤهل ثلاث نشرات بشر وNPC41 ويطبق4 من6 أحداث ثم يتلقى حدثين إضافيين. تنتهي صلاحية NPC لضيف واحد فقط مع بقاء البشر صالحين، ويطبق الآخرون NPC44 وذيل الأحداث بصورة مستقلة. ثلاث نشرات NPC صالحة42/43/44 تعيد تأهيل المتأخر؛ لا كتابة للجدولين الوسيطين أو استهلاك الحدث قبل التأهيل. يطبق أحدث صفين ثم أربعة أحداث معلقة دون تكرار السابق، مع التحقق من الترتيب والهويات الاصطناعية والقيم واستبعاد الذات واستقلال بقية الضيوف والحد الشامل لصلاحية NPC. اختبار Story فقط؛ لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_GUEST_NPC_REQUALIFICATION_FIFO_PASS cases=4 guests=10 humanAccepted=30 npcAccepted=28 accepted=80 polls=42 waiting=10 rejected=12 recovered=4 independentComplete=6 npcResolved=30 npcWrites=30 npcVerified=30 objectResolved=80 objectWrites=80 objectVerified=80 quiet=10 crossChecks=66. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار أحداث بقية الضيوف أثناء إعادة تأهيل ضيف واحد، 2026-12-10
 
 على `d2fd4f6c736d378c23193fec9a02382d918ef805`: Story48537250844/job149119730576 وUDP48537250791/job149119730166 ناجحان. ثبت عند 11:44:41.0151077Z: ORIGINAL_CANONICAL_GUEST_ARRIVAL_CADENCE_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=24 firstAccepted=40 firstApplied=36 accepted=72 polls=36 waiting=2 npcResolved=36 npcWrites=36 npcVerified=36 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=60 remoteRows=84 crossChecks=48 synthetic callbacks only. آخر خمسة تشغيلات 4/5 مع بقاء فشل TLS السابق؛ لا إعادة يدوية.
 
 فجوة وظيفية مستقلة: ستة نطاقات مرحلة وقائمة بشر و12 مثيل ضيف منفصل. كل ضيف يطبق4 من6 أحداث صالحة مع صف NPC ثابت؛ يصل حدثان إضافيان. تنتهي صلاحية البشر لضـيف واحد في كل نطاق دون انتهاء NPC، فيحتفظ بالأحداث الأربعة المعلقة بينما يكمل الآخرون. ثلاث نشرات بشرية جديدة متميزة تعيد تأهيله؛ أول نشرَتين بلا تطبيق أو استهلاك، والثالثة تفَرّغ الأربعة دون تكرار كتابة NPC أو الأحداث السابقة. تحقق القيم والترتيب والهوية الاصطناعية واستبعاد الذات وشهود بقية الضيوف وتقارب النتائج وقراءة هادئة عند الحد الشامل لصلاحية NPC. اختبار مستقل في ملفات Story فقط؛ لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_CANONICAL_GUEST_REQUALIFICATION_FIFO_PASS cases=6 guests=12 humanAccepted=54 npcAccepted=12 accepted=96 polls=54 waiting=12 rejected=18 recovered=6 independentComplete=6 npcResolved=12 npcWrites=12 npcVerified=12 objectResolved=96 objectWrites=96 objectVerified=96 quiet=12 crossChecks=66. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_CANONICAL_GUEST_REQUALIFICATION_FIFO_PASS cases=6 guests=12 humanAccepted=54 npcAccepted=12 accepted=96 polls=54 waiting=12 rejected=18 recovered=6 independentComplete=6 npcResolved=12 npcWrites=12 npcVerified=12 objectResolved=96 objectWrites=96 objectVerified=96 quiet=12 crossChecks=66 synthetic callbacks only في Story48540374339/job149130619255 عند 12:02:56.8118187Z؛ UDP48540374316/job149130618129 ناجح. لا إعادة يدوية. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 
