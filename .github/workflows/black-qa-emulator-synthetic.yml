@@ -420,3 +420,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_pthread_once_archive.mjs
       - name: Verify host pthread stack attributes archive only
         run: node qa/black-android-emulator/verify_host_pthread_stack_archive.mjs
+      - name: Verify host recursive mutex archive only
+        run: node qa/black-android-emulator/verify_host_recursive_mutex_archive.mjs
