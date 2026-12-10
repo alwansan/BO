@@ -448,3 +448,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_thread_locales_archive.mjs
       - name: Verify host thread-local floating-point environment archive only
         run: node qa/black-android-emulator/verify_host_thread_fenv_archive.mjs
+      - name: Verify host thread-specific keys archive only
+        run: node qa/black-android-emulator/verify_host_thread_keys_archive.mjs
