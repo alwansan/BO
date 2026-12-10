@@ -1,4 +1,33 @@
 {
+  "workChatCommittedDisplayWhileObjectWaits": {
+    "date": "2026-12-10",
+    "base": "bfb3fd201c835e79b4d14eab45d75dd73c0df46c",
+    "validation": {
+      "story": 48547489186,
+      "storyJob": 149155388028,
+      "storyConclusion": "success",
+      "javaFinalComparison": "success",
+      "udp": 48547489236,
+      "udpJob": 149155387258,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_SAME_TICK_OBJECT_FIFO_PASS cases=6 guests=12 humans=48 npcAccepted=12 accepted=120 sameTick=84 nextTick=36 polls=48 waiting=24 complete=12 quiet=12 npcWrites=12 objectResolved=120 objectWrites=120 objectVerified=120 synthetic callbacks only",
+      "markerLogTime": "2026-12-10T12:42:59.8268892Z",
+      "verifiedPriorNpcMarker": "ORIGINAL_CANONICAL_GUEST_NPC_REQUALIFICATION_FIFO_PASS cases=4 guests=10 humanAccepted=30 npcAccepted=28 accepted=80 polls=42 waiting=10 rejected=12 recovered=4 independentComplete=6 npcResolved=30 npcWrites=30 npcVerified=30 objectResolved=80 objectWrites=80 objectVerified=80 quiet=10 crossChecks=66 synthetic callbacks only",
+      "priorNpcMarkerLogTime": "2026-12-10T12:43:31.5016955Z",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T12:37:26.6985382Z",
+      "disposition": "Existing successful new HEAD logs inspected. Prior cancelled Story48542140578 stays cancelled; its missing NPC marker was evidenced only in later successful automatic CI. No manual reruns."
+    },
+    "change": "Independent ordinary integration fixture: six stage/roster scopes, 12 isolated staged committed guests. Six valid object events per guest, last guest per scope awaits second object's local identity, others independently advance. Independently selected host objective snapshots advance across the wait; composed committed display loop and absolute scene model install both battle and progress values while object FIFO remains pending. Reveal local identity, refresh humans only, drain four plus one without duplicate NPC or object writes. Verify ordered objective replacement/patch rows, full installed tables, self exclusion, identical source pair, absence of display-induced object callbacks, inclusive NPC budget. Test-only header and main; no production, guards, workflow, lab or Java changes.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_WHILE_OBJECT_WAITS_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=12 attempts=84 objectWrites=72 objectVerified=72 synthetic callbacks and detached display only expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Synthetic callback application and detached display only; visible objective values do not imply original objective application, actual native actor identity or gameplay. No original engine, rendering, live TLS or two-phone evidence. Earlier networking failures retained.",
+    "next": "Inspect automatic CI on new HEAD and marker; no manual reruns, private paths, assets, keys or lab changes.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalSameTickObjectFifo": {
     "date": "2026-12-10",
     "base": "cce24ab467321a910071f3f969e7d11c011f50eb",
@@ -20,7 +49,7 @@
       "disposition": "Existing exact HEAD logs inspected. Requested NPC requalification fixture not evidenced; earlier canonical apply markers are not a substitute. No manual rerun of cancelled Story or earlier failed networking. Automatic CI of a new independent test is distinct."
     },
     "change": "Independent ordinary same-source-tick FIFO fixture: six stage/roster scopes, 12 detached guests. Ten valid sequential object events (kinds 1/2/3), first seven share source tick 400, last three share tick 401. Enqueue six, apply four; enqueue remaining four across admission and source tick boundary, refresh only humans; apply next four then final two, quiet at inclusive common freshness boundary. Verify exact per-event identity, kind, state, sequence order, no duplicate NPC or object writes, remote rows and self exclusion. Test-only header and independent call from existing story main; no production, guards, workflow, lab or Java changes.",
-    "test": "ORIGINAL_CANONICAL_SAME_TICK_OBJECT_FIFO_PASS cases=6 guests=12 humans=48 npcAccepted=12 accepted=120 sameTick=84 nextTick=36 polls=48 waiting=24 complete=12 quiet=12 npcWrites=12 objectResolved=120 objectWrites=120 objectVerified=120 synthetic callbacks only expected; automatic CI required; not compiled or run locally.",
+    "test": "ORIGINAL_CANONICAL_SAME_TICK_OBJECT_FIFO_PASS cases=6 guests=12 humans=48 npcAccepted=12 accepted=120 sameTick=84 nextTick=36 polls=48 waiting=24 complete=12 quiet=12 npcWrites=12 objectResolved=120 objectWrites=120 objectVerified=120 synthetic callbacks only expected; automatic CI required; not compiled or run locally. Later exact HEAD bfb3fd201c835e79b4d14eab45d75dd73c0df46c: ORIGINAL_CANONICAL_SAME_TICK_OBJECT_FIFO_PASS cases=6 guests=12 humans=48 npcAccepted=12 accepted=120 sameTick=84 nextTick=36 polls=48 waiting=24 complete=12 quiet=12 npcWrites=12 objectResolved=120 objectWrites=120 objectVerified=120 synthetic callbacks only verified in successful Story48547489186/job149155388028 at 2026-12-10T12:42:59.8268892Z; Java final comparison success; UDP48547489236/job149155387258 success. Old cancellation retained; no manual rerun.",
     "blocker": "Previous NPC requalification marker absent in cancelled Story. Synthetic callbacks only; no original engine or original actor writes, rendering, live TLS/transport or two-phone evidence.",
     "next": "Inspect automatic CI on new HEAD; do not rerun cancelled or failed runs manually. No private paths, assets, keys or lab changes.",
     "sharedGameplayVerified": false
@@ -45,7 +74,7 @@
       "disposition": "Existing exact HEAD logs inspected; no manual rerun; prior Source Preflight objective TLS failure retained."
     },
     "change": "Independent ordinary concurrent guest fixture for NPC-only requalification with pending object events: four stage/roster scopes with 3/4 humans and ten isolated guests. All qualify three human frames and NPC41, apply four of six events, receive two more. Only one guest per scope expires its NPC source while humans remain valid; other guests independently apply NPC44 and remaining four events. Three valid NPC publications 42/43/44 rebuild delayed quorum; no intermediate NPC or object writes, then exact final rows and ordered suffix, no duplicate prefix or prior NPC application. Independent local clocks and actor identities, exact callback interleaving, self exclusion, cross-peer witnesses and quiet inclusive NPC expiry. Story-only tests; no production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_CANONICAL_GUEST_NPC_REQUALIFICATION_FIFO_PASS cases=4 guests=10 humanAccepted=30 npcAccepted=28 accepted=80 polls=42 waiting=10 rejected=12 recovered=4 independentComplete=6 npcResolved=30 npcWrites=30 npcVerified=30 objectResolved=80 objectWrites=80 objectVerified=80 quiet=10 crossChecks=66 synthetic callbacks only expected; automatic CI required; not compiled or run locally. Existing Story48542140578/job149136706109 cancelled at 2026-12-10T12:14:46.2360488Z; marker absent and Java final comparison skipped. NPC requalification remains unverified. UDP48542140618/job149136704983 succeeded; no manual rerun.",
+    "test": "ORIGINAL_CANONICAL_GUEST_NPC_REQUALIFICATION_FIFO_PASS cases=4 guests=10 humanAccepted=30 npcAccepted=28 accepted=80 polls=42 waiting=10 rejected=12 recovered=4 independentComplete=6 npcResolved=30 npcWrites=30 npcVerified=30 objectResolved=80 objectWrites=80 objectVerified=80 quiet=10 crossChecks=66 synthetic callbacks only expected; automatic CI required; not compiled or run locally. Existing Story48542140578/job149136706109 cancelled at 2026-12-10T12:14:46.2360488Z; marker absent and Java final comparison skipped. NPC requalification remains unverified. UDP48542140618/job149136704983 succeeded; no manual rerun. Later exact HEAD bfb3fd201c835e79b4d14eab45d75dd73c0df46c: ORIGINAL_CANONICAL_GUEST_NPC_REQUALIFICATION_FIFO_PASS cases=4 guests=10 humanAccepted=30 npcAccepted=28 accepted=80 polls=42 waiting=10 rejected=12 recovered=4 independentComplete=6 npcResolved=30 npcWrites=30 npcVerified=30 objectResolved=80 objectWrites=80 objectVerified=80 quiet=10 crossChecks=66 synthetic callbacks only verified in successful Story48547489186/job149155388028 at 2026-12-10T12:43:31.5016955Z; Java final comparison success; UDP48547489236/job149155387258 success. Old cancellation retained; no manual rerun.",
     "blocker": "Synthetic callbacks only; no actual native identity, original engine writes, gameplay, rendering, live transport or two-phone evidence. Prior objective TLS failure not rerun.",
     "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
