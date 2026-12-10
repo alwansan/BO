@@ -460,3 +460,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_thread_tokenize_archive.mjs
       - name: Verify host reentrant UTC conversion archive only
         run: node qa/black-android-emulator/verify_host_thread_utc_archive.mjs
+      - name: Verify host restartable multibyte archive only
+        run: node qa/black-android-emulator/verify_host_thread_multibyte_archive.mjs
