@@ -548,3 +548,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_power_function_archive.mjs
       - name: Verify host small argument exponential and logarithm archive only
         run: node qa/black-android-emulator/verify_host_small_argument_math_archive.mjs
+      - name: Verify host hyperbolic archive only
+        run: node qa/black-android-emulator/verify_host_hyperbolic_archive.mjs
