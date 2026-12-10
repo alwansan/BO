@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned independent allocated string duplication
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_owned_string_dup/**'
+      - '.github/workflows/black-qa-emulator-host-owned-string-dup.yml'
+permissions:
+  contents: read
+jobs:
+  host-owned-string-dup:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_owned_string_dup
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-owned-string-dup"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_owned_string_dup/probe.c -o "$RUNNER_TEMP/black-host-owned-string-dup/probe"
+      - name: Verify owned string duplication reference
+        run: '"$RUNNER_TEMP/black-host-owned-string-dup/probe" --self-test'
+      - name: Observe allocation, bounded duplication and independent mutation
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-owned-string-dup/probe" | tee "$RUNNER_TEMP/black-host-owned-string-dup/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-owned-string-dup-aggregate
+          path: ${{ runner.temp }}/black-host-owned-string-dup/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
