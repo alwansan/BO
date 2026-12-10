@@ -1,4 +1,29 @@
 {
+  "workChatCommittedDisplayNpcGenerationRecheckRecovery": {
+    "date": "2026-12-10",
+    "base": "3ee50d5f24fbfed52eae455e09c0a8b29d5aa03e",
+    "validation": {
+      "story": 48582568650,
+      "storyJob": 149280045398,
+      "storyConclusion": "success",
+      "compileExecuteStep": "success",
+      "javaFinalComparison": "success",
+      "verifiedMarker": "ORIGINAL_COMMITTED_DISPLAY_SAME_NPC_FRAME_IDENTITY_RECOVERY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=24 attempts=72 objectWrites=72 objectVerified=72 npcAttempts=48 npcDeferred=12 npcVerified=24 resolved=36 prefixResolved=24 sameFrameRecovery=6 waitingWithoutWrites=12 synthetic callbacks and detached display only",
+      "markerLogTime": "2026-12-10T15:42:07.6926642Z",
+      "udp": 48582568602,
+      "udpJob": 149280043731,
+      "udpConclusion": "success",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T15:37:07.7596167Z",
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "disposition": "Exact HEAD marker and complete workflow verified; historical cancellation unchanged. No manual rerun."
+    },
+    "change": "Independent ordinary local lifetime turnover: six stage/roster scopes, twelve guest instances, same valid two-row NPC source per guest, 72 ordered object events. On final guest of each scope both identity lookups succeed, but second lookup observes first actor handle's new generation, invalidating the first resolved generation before any write. Existing full pre-write ownership recheck rejects this obsolete generation on two polls. Assert no partial NPC or object mutation, presentation/objective progress remains independent. Stabilize generation on third poll with advancing human frame, no NPC re-ingest. Re-resolve both rows, write/verify in slot order under new generation once, drain FIFO4+2, assert unchanged display NPC rows, source ages, self exclusion and no display-triggered writes. 12 rotations and stale ownership checks, 48 successful identity resolves, 24 NPC writes. Test header/main only; no production, guards, workflow, lab, Java or networking changes.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_NPC_GENERATION_RECHECK_RECOVERY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=24 attempts=72 objectWrites=72 objectVerified=72 npcAttempts=48 npcDeferred=12 npcVerified=24 resolved=48 prefixResolved=24 sameFrameRecovery=6 waitingWithoutWrites=12 rotations=12 staleChecks=12 synthetic callbacks and detached display only expected; automatic CI required; not compiled/run locally.",
+    "blocker": "Synthetic identity generations, callbacks and detached presentation only; no native lifetime discovery, engine execution, actual rendering, live TLS gameplay or two phones.",
+    "next": "Inspect exact HEAD automatic CI logs without manual reruns; archive named markers with status distinction, then next independent valid-input gap."
+  },
   "workChatCommittedDisplaySameNpcFrameIdentityRecovery": {
     "date": "2026-12-10",
     "base": "02a12475661bea47171fa63cde657bef79478c4a",
