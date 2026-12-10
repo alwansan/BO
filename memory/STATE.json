@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostMotionAfterNpcReplacement": {
+    "date": "2026-12-10",
+    "base": "95f9baa7163b522b5a4492d1190e96671f8b3d71",
+    "validation": {
+      "story": 48476999444,
+      "storyJob": 148914908948,
+      "udp": 48476999353,
+      "udpJob": 148914908296,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_NPC_ROSTER_REPLACEMENT_PASS cases=6 polls=60 seeds=12 dead=6 empty=6 held=12 replacements=12 quiet=12 npcRows=78 bodyRows=140 objectiveRows=120",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: reciprocal independence after NPC roster replacement. Six cases across 2–4 humans/two stages. Two new valid connected pad batches and scheduler captures, independent P1 motion and selected guest motion, exact accepted publisher ticks, real staged host/guest ingress and existing gates/consumers. Reuse existing NPC tick6 inboxes and objective snapshot, battle display/model and motion histories; exact per-perspective masks, current poses/assignments, two-sample clip transition and duplicate read, zero NPC/objective patches, same accepted NPC frame and original NPC receive deadline. Previous counters intact; no production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_MOTION_AFTER_NPC_REPLACEMENT_PASS cases=6 frames=12 visits=24 captures=36 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic scheduler IO, detached poses, NPC/objective values and cosmetic clip intent; not actual engine motion, damage, rendering, network transport, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostNpcRosterReplacement": {
     "date": "2026-12-10",
     "base": "12ef8fd165cbf54af75cef44482cb576765f2dd9",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: independently test full NPC roster replacement while the final accepted scheduler human source and selected complete objective snapshot are unchanged. Six cases, 2–4 humans/two stages; seed valid slot9 health600, ordinary full dead slot9 then valid empty frame, then two live rows at slots4/12. One recipient skips both intermediate frames, retaining tick3 before directly accepting tick6; others consume tick4/5/6. Exact per-consumer NPC change masks (including removal), absolute installed tables and quiet repeat; unchanged objective patch rows, human assignments, pose, clip intent, receipt/deadlines and scheduler/publication counters. No production, guards, workflow, lab or Java handoff changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_NPC_ROSTER_REPLACEMENT_PASS cases=6 polls=60 seeds=12 dead=6 empty=6 held=12 replacements=12 quiet=12 npcRows=78 bodyRows=140 objectiveRows=120 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_NPC_ROSTER_REPLACEMENT_PASS cases=6 polls=60 seeds=12 dead=6 empty=6 held=12 replacements=12 quiet=12 npcRows=78 bodyRows=140 objectiveRows=120 verified in Story48476999444/job148914908948; UDP48476999353/job148914908296 success; no manual rerun.",
     "blocker": "Synthetic NPC full frames and per-recipient selection only, not actual damage, death, spawn/despawn, network loss, actor identity, renderer, engine, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
