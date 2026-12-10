@@ -536,3 +536,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_cube_root_archive.mjs
       - name: Verify host floating sign and magnitude archive only
         run: node qa/black-android-emulator/verify_host_float_sign_archive.mjs
+      - name: Verify host floating extrema selection archive only
+        run: node qa/black-android-emulator/verify_host_float_extrema_archive.mjs
