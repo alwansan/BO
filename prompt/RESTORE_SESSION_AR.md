@@ -1,3 +1,13 @@
+## Chat Work — استمرار تقدم الأهداف خلال قائمة NPC خالية صالحة، 2026-12-10
+
+على `a20482d84ad75f312342f1914ac0a80dfcb92d85`: Story48498426455/job148986411472 وUDP48498426414/job148986410879 ناجحان. تحقق السجل الموجود عند 07:50:23.5236254Z: ORIGINAL_COMMITTED_HOST_THREE_SOURCE_INSTALL_RECOVERY_PASS cases=6 frames=12 visits=24 captures=36 objectiveCaptures=12 hostPolls=24 hostRows=48 guestPolls=36 bodyRows=84 npcRows=60 objectiveRows=72 npcAccepted=24 oldBoundary=12 patches=24 skipped=6 installs=30 recovered=6 fixture only. آخر خمسة تشغيلات 4/5 بسبب فشل ترجمة الرأس السابق؛ لا إعادة يدوية. تصحيح صف NPC4 اجتاز الفحص دون تخفيف التحقق.
+
+فجوة مستقلة: تثبيت مصدر البشر الأخير ووقت استلامه وتعيينات الأجسام، ثم قبول NPC18 خالٍ صالح عند حد NPC17 الشامل، ثم NPC19 خالٍ جديد، ثم NPC20 يعيد الصف7 بإحداثيات وصحة مختلفتين مع استمرار غياب الصف12. يتغير عداد الهدف0 ثم عداد وقيمة state المعتمة للهدف1 أثناء الخلو؛ عند إعادة العضوية تبقى القيم المطلقة للأهداف ولا يختفي عرض البشر. تحقق كامل الصفوف والأقنعة واستبعاد الذات والنية الواقفة والميزانيات الأصلية وحدود NPC الشاملة والقراءة الهادئة الأخيرة. ست حالات ضمن 2–4 بشر ومرحلتين. لا تغيير إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_EMPTY_BATTLE_OBJECTIVE_CONTINUITY_PASS cases=6 captures=12 polls=48 npcAccepted=36 empty=24 repopulated=24 boundary=48 patches=24 installs=48 bodyRows=112 npcRows=24 objectiveRows=96. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم عرض وقتال وأهداف اصطناعية فقط؛ لا إثبات تشغيل المحرك أو رسم أو دلالة state الأصلية أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تصحيح ترجمة فحص استعادة المصادر الثلاثة، 2026-12-10
 
 على `0096c520bd0409583cff98b04a67458c10107cd3`: Story48497086764/job148981924553 فشل الترجمة في test_committed_host_scheduled_pad_rounds.hpp:5705:78؛ الحقل id غير موجود في OriginalNpcValue. UDP48497086571/job148981923095 ناجح. آخر خمسة تشغيلات 4/5. تحقق السجل الموجود دون إعادة يدوية؛ لم يصل الاختبار الجديد للتنفيذ.

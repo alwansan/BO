@@ -743,6 +743,10 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     unsigned mixedInstallCases=0,mixedInstallCaptures=0,mixedInstallPolls=0,mixedInstallAccepted=0,
         mixedInstallSkipped=0,mixedInstallInstalls=0,mixedInstallPatches=0,mixedInstallBodyRows=0,
         mixedInstallNpcRows=0,mixedInstallObjectiveRows=0,mixedInstallOldBoundary=0,mixedInstallNewBoundary=0;
+    unsigned emptyProgressCases=0,emptyProgressCaptures=0,emptyProgressPolls=0,
+        emptyProgressAccepted=0,emptyProgressEmpty=0,emptyProgressRepopulated=0,
+        emptyProgressBoundary=0,emptyProgressPatches=0,emptyProgressInstalls=0,
+        emptyProgressBodyRows=0,emptyProgressNpcRows=0,emptyProgressObjectiveRows=0;
     unsigned triInstallCases=0,triInstallFrames=0,triInstallVisits=0,triInstallCaptures=0,
         triInstallObjectiveCaptures=0,triInstallHostPolls=0,triInstallHostRows=0,triInstallGuestPolls=0,
         triInstallBodyRows=0,triInstallNpcRows=0,triInstallObjectiveRows=0,triInstallNpcAccepted=0,
@@ -5725,6 +5729,141 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             for(uint8_t id=2;id<=count;++id)
                 assert(world.updates[id]==triStartUpdates[id]+2);
             ++triInstallCases;
+
+            // A fresh EMPTY NPC table is a valid battle source, not a
+            // hidden scene or absent source. Objectives can progress
+            // independently during this interval and survive repopulation.
+            // No human publication or controller sample is renewed.
+            const auto emptyProgressWorld=world.worldFrames;
+            const auto emptyProgressUpdates=world.updates;
+            const auto emptyProgressTick=acceptedLateTick;
+            const auto emptyProgressHumans=lateGuests;
+            const auto emptyProgressBodies=motionPrevious;
+            auto emptyProgressNpcs=motionNpcs;
+            auto emptyFirstValues=triSecondValues;
+            emptyFirstValues[0].counter+=1;
+            auto emptySecondValues=emptyFirstValues;
+            emptySecondValues[1].counter+=2;
+            emptySecondValues[1].state=2; // opaque detached value, not native enum
+            const auto emptyFirst=CaptureCommittedHostObjectives(host,ticket,progressScope,emptyFirstValues);
+            const auto emptySecond=CaptureCommittedHostObjectives(host,ticket,progressScope,emptySecondValues);
+            assert(emptyFirst&&emptySecond&&emptyFirst->scope==progressScope&&
+                emptySecond->scope==progressScope&&emptyFirst->records!=triSecond->records&&
+                emptySecond->records!=emptyFirst->records);
+            emptyProgressCaptures+=2;
+            for(unsigned step=0;step<4;++step){
+                for(uint8_t self=2;self<=count;++self){
+                    const auto& old=emptyProgressBodies[self];
+                    constexpr std::array<uint64_t,4> offsets{15,20,40,50};
+                    constexpr std::array<uint64_t,4> deadlines{20,40,50,50};
+                    const uint64_t at=old.receiptMs+offsets[step];
+                    const uint64_t deadline=old.receiptMs+deadlines[step];
+                    const uint64_t guestScene=400u+4u*stage+self;
+                    OriginalGuestLaunchMatchKey key{};
+                    key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                    key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                    key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                    auto& guest=lateGuests[self-2];
+                    auto& npcs=motionNpcs[self-2];
+                    auto& barrier=motionBarriers[self-2];
+                    assert(npcs.SameAcceptedFrame(emptyProgressNpcs[self-2],at)&&
+                        npcs.Fresh(at)&&!npcs.Fresh(at+1));
+                    ++emptyProgressBoundary;
+                    const uint32_t npcTick=18u+(step<3?step:2u);
+                    const uint32_t npcMask=step<2?0u:triAddedBit;
+                    const uint32_t npcChanged=step==0?(triAddedBit|triKeepBit):
+                        (step==2?triAddedBit:0u);
+                    if(step<3){
+                        const int32_t empty[]={int32_t(ticket.scene_epoch),int32_t(npcTick),0};
+                        const int32_t returned[]={int32_t(ticket.scene_epoch),int32_t(npcTick),1,
+                            7,180,280,380,500,0};
+                        assert(npcs.IngestScoped(key,step<2?empty:returned,step<2?3u:9u,
+                            at,deadline-at)&&barrier.Observe(key,guestScene,guest,npcs,at));
+                        emptyProgressNpcs[self-2]=npcs;++emptyProgressAccepted;
+                    }
+                    assert(npcs.Tick()==npcTick&&npcs.SameAcceptedFrame(emptyProgressNpcs[self-2],at)&&
+                        npcs.Fresh(deadline)&&!npcs.Fresh(deadline+1)&&
+                        guest.Tick()==emptyProgressTick&&guest.SameAcceptedFrame(emptyProgressHumans[self-2],at)&&
+                        guest.Fresh(old.receiptMs+80)&&!guest.Fresh(old.receiptMs+81)&&
+                        barrier.MatchesForApplication(key,guestScene,guest,npcs,at));
+                    const uint8_t visible=uint8_t(mask&~(1u<<(self-1)));
+                    const auto& selected=step?*emptySecond:*emptyFirst;
+                    const auto& values=step?emptySecondValues:emptyFirstValues;
+                    GuestSceneDisplayFrame display{};
+                    assert(rosterDisplays[self-2].RefreshAndPoll(motionMissions[self-2],
+                        ticket,&selected,progressScope,progressIds,key,guestScene,
+                        barrier,guest,npcs,[&]()noexcept{return at;},display)&&
+                        display.battle.visible&&!display.battle.replaceAll&&
+                        display.battle.scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(display.battle.launch,key)&&
+                        display.battle.humanTick==emptyProgressTick&&display.battle.npcTick==npcTick&&
+                        display.battle.allyMask==visible&&!display.battle.allyChangedMask&&
+                        display.battle.npcMask==npcMask&&display.battle.npcChangedMask==npcChanged&&
+                        display.objectives.mode==GuestObjectiveDisplayMode::Patch&&
+                        !display.objectives.update.replaceAll&&display.objectives.update.scope==progressScope&&
+                        display.objectives.update.humanTick==emptyProgressTick&&
+                        display.objectives.update.npcTick==npcTick&&
+                        display.objectives.update.rows.size()==(step<2?1u:0u)&&
+                        display.objectiveRows.size()==values.size());
+                    if(step<2){
+                        assert(display.objectives.update.rows[0].row==step&&
+                            display.objectives.update.rows[0].value==values[step]);
+                        ++emptyProgressPatches;
+                    }
+                    assert(rosterModels[self-2].Install(display));++emptyProgressInstalls;
+                    const auto model=rosterModels[self-2].ReadInstalled();
+                    assert(model&&model->visible&&model->scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(model->launch,key)&&
+                        model->humanTick==emptyProgressTick&&model->npcTick==npcTick&&
+                        model->allyMask==visible&&model->npcMask==npcMask&&
+                        model->objectives.size()==values.size());
+                    for(size_t i=0;i<values.size();++i){
+                        assert(model->objectives[i]==values[i]&&display.objectiveRows[i]==values[i]);
+                        ++emptyProgressObjectiveRows;
+                    }
+                    for(uint8_t slot=0;slot<32;++slot){
+                        const bool has=slot==7&&step>=2;
+                        const OriginalNpcValue want=has?OriginalNpcValue{7,0,180,280,380,500}:OriginalNpcValue{};
+                        OriginalNpcValue got{};
+                        assert(model->npcs[slot]==want&&display.battle.npcs[slot]==want&&
+                            npcs.Read(slot,at,got)==has);
+                        if(has){assert(got==want);++emptyProgressNpcRows;}
+                    }
+                    const auto body=ReadCommittedGuestPuppetValues(motionMissions[self-2],
+                        ticket,key,guestScene,barrier,guest,npcs,motionGates[self],
+                        motionPools[self],motionIdentities[self],true,true,at);
+                    CommittedBodyMotionDisplayState quiet{};
+                    assert(body&&clipGuests[self-2].Poll(ticket,self,old.localLifetime,42,body,quiet)&&
+                        !quiet.display.replaceAll&&!quiet.display.addedMask&&!quiet.display.retiredMask&&
+                        !quiet.display.movedMask&&quiet.display.current.ticket==ticket&&
+                        quiet.display.current.self==self&&quiet.display.current.sourceTick==emptyProgressTick&&
+                        quiet.display.current.receiptMs==old.receiptMs&&
+                        quiet.display.current.localLifetime==old.localLifetime&&
+                        quiet.display.current.visibleMask==visible);
+                    for(uint8_t id=1;id<=4;++id){
+                        const bool has=bool(visible&(1u<<(id-1)));
+                        assert(quiet.desiredClip[id]==(has?1u:0u));
+                        if(!has){
+                            assert(!model->allies[id].id&&!display.battle.allies[id].id&&
+                                !quiet.display.current.bodies[id].id);continue;
+                        }
+                        const auto& row=old.bodies[id];
+                        OriginalHostAvatar got{};
+                        assert(guest.ReadRemote(id,at,got)&&model->allies[id]==got&&
+                            display.battle.allies[id]==got&&got.x==row.xCm&&got.y==row.yCm&&
+                            got.z==row.zCm&&got.yaw==row.yawCentiDeg&&got.flags==row.flags&&
+                            SameBodyDisplayAssignment(quiet.display.current.bodies[id],row)&&
+                            SameBodyDisplayPose(quiet.display.current.bodies[id],row));
+                        ++emptyProgressBodyRows;
+                    }
+                    if(step<2)++emptyProgressEmpty;else ++emptyProgressRepopulated;
+                    ++emptyProgressPolls;
+                }
+            }
+            assert(!scheduler.Quarantined()&&world.worldFrames==emptyProgressWorld&&
+                world.updates==emptyProgressUpdates&&acceptedLateTick==emptyProgressTick&&
+                latePublisher.AcceptedTick()==emptyProgressTick);
+            ++emptyProgressCases;
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -6015,6 +6154,18 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" objectiveRows="<<triInstallObjectiveRows<<" npcAccepted="<<triInstallNpcAccepted<<" oldBoundary="<<triInstallOldBoundary
         <<" patches="<<triInstallPatches<<" skipped="<<triInstallSkipped<<" installs="<<triInstallInstalls
         <<" recovered="<<triInstallRecovered<<" fixture only\n";
+
+    assert(emptyProgressCases==6&&emptyProgressCaptures==12&&emptyProgressPolls==48&&
+        emptyProgressAccepted==36&&emptyProgressEmpty==24&&emptyProgressRepopulated==24&&
+        emptyProgressBoundary==48&&emptyProgressPatches==24&&emptyProgressInstalls==48&&
+        emptyProgressBodyRows==112&&emptyProgressNpcRows==24&&emptyProgressObjectiveRows==96);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_EMPTY_BATTLE_OBJECTIVE_CONTINUITY_PASS cases="<<emptyProgressCases
+        <<" captures="<<emptyProgressCaptures<<" polls="<<emptyProgressPolls
+        <<" npcAccepted="<<emptyProgressAccepted<<" empty="<<emptyProgressEmpty
+        <<" repopulated="<<emptyProgressRepopulated<<" boundary="<<emptyProgressBoundary
+        <<" patches="<<emptyProgressPatches<<" installs="<<emptyProgressInstalls
+        <<" bodyRows="<<emptyProgressBodyRows<<" npcRows="<<emptyProgressNpcRows
+        <<" objectiveRows="<<emptyProgressObjectiveRows<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.

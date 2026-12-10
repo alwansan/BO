@@ -1,4 +1,28 @@
 {
+  "workChatCommittedHostEmptyBattleObjectiveContinuity": {
+    "date": "2026-12-10",
+    "base": "a20482d84ad75f312342f1914ac0a80dfcb92d85",
+    "validation": {
+      "story": 48498426455,
+      "storyJob": 148986411472,
+      "storyConclusion": "success",
+      "udp": 48498426414,
+      "udpJob": 148986410879,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_THREE_SOURCE_INSTALL_RECOVERY_PASS cases=6 frames=12 visits=24 captures=36 objectiveCaptures=12 hostPolls=24 hostRows=48 guestPolls=36 bodyRows=84 npcRows=60 objectiveRows=72 npcAccepted=24 oldBoundary=12 patches=24 skipped=6 installs=30 recovered=6 fixture only",
+      "markerLogTime": "2026-12-10T07:50:23.5236254Z",
+      "disposition": "Existing exact HEAD logs inspected; compile correction passed; no manual rerun."
+    },
+    "change": "Independent positive fixture: keep the last committed human source and its receipt, complete roster and body assignments unchanged. At each recipient's original NPC17 inclusive deadline, accept a valid empty NPC18, then fresh empty NPC19, then NPC20 with reintroduced slot7 carrying new pose/health while slot12 remains absent. Advance objective row0 counter, then row1 counter and opaque state, while roster empty; retain full selected objectives when repopulated. Check exact absolute rows, visibility, self exclusion, body pose/assignment, quiet clip, patch masks, all original deadlines including quiet repeat, and no new scheduler publication. Six cases across 2–4 humans/two stages. Fixture only; no production/guard/workflow/lab/Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_EMPTY_BATTLE_OBJECTIVE_CONTINUITY_PASS cases=6 captures=12 polls=48 npcAccepted=36 empty=24 repopulated=24 boundary=48 patches=24 installs=48 bodyRows=112 npcRows=24 objectiveRows=96 expected; automatic CI required, no local compile performed.",
+    "blocker": "Detached values only, no engine execution, rendering, native objective state semantics, transport, TLS or two-phone evidence.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostThreeSourceInstallCompileFix": {
     "date": "2026-12-10",
     "base": "0096c520bd0409583cff98b04a67458c10107cd3",
