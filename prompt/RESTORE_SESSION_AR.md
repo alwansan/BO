@@ -1,3 +1,13 @@
+## Chat Work — استقلال التصويب والحالة أثناء الوقوف، 2026-12-10
+
+على `1793c5df6f4df2b2a72c9e42a072d8f665b13902`: Story48429007082/job148750220188 وUDP48429007190/job148750220436 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_LOCAL_MOTION_DISPLAY_PERSPECTIVES_PASS warmFrames=18 warmVisible=30 warmHidden=24 current=160 rows=400 repeated=160 movedBits=112 selfSuppressed=48 unchanged=64. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة بعد اكتمال مرحلة الحركة المثبتة: نفس المجدول والمصرف والصناديق وبوابات الوضعية ومستهلكي العرض. 12 دورة لكل ضيف بالتناوب ضمن 2–4 بشر ومرحلتين. أربعة إطارات: حياد متصل لجميع الضيوف، محاور نظر للضيف المختار دون إزاحة، علم إجراء للضيف المختار مع تغير اتجاه P1 المستقل، ثم تحرير متصل للضيف وحده. ثبات إحداثيات القدم والارتفاع لجميع البشر، اتجاه وحالة اصطناعيان مستقلان عن بيانات التحكم، زيارة كل منفذ مرة دون P1، نشر متسلسل وصفوف مطابقة وتغييرات العرض حسب المنظور مع إخفاء الذات وقراءة مكررة هادئة وميزانية 80ms الأصلية. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_STATIONARY_LOOK_ACTION_DISPLAY_PASS cases=12 frames=48 visits=112 rows=160 reports=64 current=160 displayRows=400 repeated=160 movedBits=152 selfSuppressed=66 unchanged=46. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم ومجدول اصطناعيان فقط؛ لا إثبات لتصويب أو إطلاق أو رسم أو حقن تحكم أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — مصالحة عرض الحركة المحلية لكل منظور، 2026-12-10
 
 على `051849a598fa01dce9c9dbc8b993ad7ffd0d8790`: Story48427240682/job148744018256 وUDP48427241311 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_SCHEDULER_LOCAL_MOTION_INDEPENDENCE_PASS cases=12 frames=48 visits=112 rows=160 localOnly=12 concurrent=12 remoteOnly=12 hostRows=160 guestViews=112 remoteRows=288. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
