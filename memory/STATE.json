@@ -1,4 +1,28 @@
 {
+  "workChatCanonicalApplyFullNpcHealthFlag": {
+    "date": "2026-12-10",
+    "base": "3ed153307760356b408660bf31e5d5fe8846e55a",
+    "validation": {
+      "story": 48509397683,
+      "storyJob": 149023467544,
+      "storyConclusion": "success",
+      "udp": 48509397685,
+      "udpJob": 149023467273,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_APPLY_EMPTY_NPC_REBIND_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=60 polls=144 empty=24 nonempty=48 npcWrites=48 objectWrites=60 resolves=48 verified=48 quiet=72 boundary=60 remoteRows=168 rebound=12 synthetic callbacks only",
+      "markerLogTime": "2026-12-10T09:02:02.0197059Z",
+      "disposition": "Exact existing HEAD logs verified; no manual rerun."
+    },
+    "change": "Independent positive canonical full-capacity NPC apply fixture: six staged tickets for 2–4 humans, 12 isolated guests; three complete sorted 195-word NPC frames against the same qualified human frame. In round1 slot0 health becomes zero/dead bit set and slot15 health decreases; in round2 slot31 health becomes zero/dead bit set and slot16 health decreases, all other values unchanged. Require all 32 synthetic identities resolved before any writes, slot-order application and exact per-row verify before subsequent writes and object event, 32 writes per newly accepted NPC tick and no duplicate writes on repeated/quiet reads. Exact row health/flags, two independent death-bit transitions, 3 ordered object events, original receipt budgets and quiet final inclusive boundary. Opaque fixture values only; no live damage/death or native identity claim. Test-only; no production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_CANONICAL_APPLY_FULL_NPC_HEALTH_FLAG_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 polls=96 resolved=1152 npcWrites=1152 verified=1152 objectWrites=36 quiet=48 boundary=36 rows=1536 deadRows=60 remoteRows=112 deathTransitions=24 expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Synthetic canonical application callbacks only; no actual engine damage, death, native NPC/object writes, gameplay, rendering, network transport, TLS or two-phone evidence.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalApplyEmptyNpcRebind": {
     "date": "2026-12-10",
     "base": "1095ba99246ade78e3dc886fc97a99f2d597ebff",

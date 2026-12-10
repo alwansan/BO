@@ -1,3 +1,13 @@
+## Chat Work — تطبيق جدول NPC كامل مع استقلال الصحة وعلامة الوفاة، 2026-12-10
+
+على `3ed153307760356b408660bf31e5d5fe8846e55a`: Story48509397683/job149023467544 وUDP48509397685/job149023467273 ناجحان. ثبت في السجل عند 09:02:02.0197059Z: ORIGINAL_CANONICAL_APPLY_EMPTY_NPC_REBIND_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=60 polls=144 empty=24 nonempty=48 npcWrites=48 objectWrites=60 resolves=48 verified=48 quiet=72 boundary=60 remoteRows=168 rebound=12 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: ست تذاكر مرحلية لـ2–4 بشر، 12 مثيل ضيف معزول. ثلاث دفعات NPC كاملة مرتبة (195 كلمة، 32 خانة) مع مصدر بشر ثابت ومؤهل. في الثانية تصبح صحة0 صفراً وعلامتها1 وتتغير صحة15 فقط؛ في الثالثة تصبح صحة31 صفراً وعلامتها1 وتتغير صحة16 فقط. حل كل الهويات الاصطناعية قبل أول كتابة، تطبيق مرتب وتحقق لكل صف قبل التالي وقبل حدث الكائن، 32 كتابة لكل دفعة جديدة دون تكرار في القراءة المكررة والهادئة. تحقق القيم والانتقالين المستقلين لعلامة الوفاة وثلاثة أحداث كائنات مرتبة وحدود الاستلام الأصلية الشاملة. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_FULL_NPC_HEALTH_FLAG_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 polls=96 resolved=1152 npcWrites=1152 verified=1152 objectWrites=36 quiet=48 boundary=36 rows=1536 deadRows=60 remoteRows=112 deathTransitions=24. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات إصابة أو وفاة أو هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تطبيق أحداث الكائنات خلال NPC خالٍ وإعادة تعيين خانة، 2026-12-10
 
 على `1095ba99246ade78e3dc886fc97a99f2d597ebff`: Story48507833803/job149018139531 وUDP48507833839/job149018138851 ناجحان. ثبت في السجل عند 08:52:57.6710405Z: ORIGINAL_CANONICAL_APPLY_OBJECT_FIFO_WRAP_PASS cases=6 guests=12 humanAccepted=36 enqueued=1536 full=204 refills=192 polls=396 waiting=372 complete=12 npcWrites=12 objectWrites=1536 quiet=12 boundary=12 rows=516 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
