@@ -8315,6 +8315,223 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" remoteRows="<<deferRemoteRows<<" synthetic callbacks only\n";
     }
 
+    {
+    // Positive ordinary materialization delay: a newer complete NPC table
+    // supersedes the unresolved table. Do not partially apply either table
+    // or let queued objects overtake it. All identities are synthetic.
+    struct DeferredNpcLatestTableIO {
+        uint64_t scene=0;
+        bool latest=false,ready=false;
+        std::array<OriginalNpcValue,32> rows{};
+        std::array<unsigned,32> writes{};
+        const std::array<OriginalNpcValue,3> targets{{
+            {7,0,710,820,930,700},{18,0,-450,560,670,500},{31,0,310,320,330,900}}};
+        const std::array<uint8_t,6> events{{1,2,3,0,2,3}};
+        std::array<uint8_t,2> states{};
+        std::array<unsigned,2> objectWrites{};
+        std::array<char,9> order{};
+        std::array<uint8_t,8> attemptedSlots{};
+        unsigned used=0,npcAttempts=0,npcDeferred=0,npcResolved=0,npcApplied=0,npcVerified=0,
+            objectResolved=0,objectApplied=0,objectVerified=0;
+        uint64_t OriginalScene()const{return scene;}
+        uint32_t NpcActor(uint8_t slot)const{return 0x890000u+uint32_t(slot)*0x100u;}
+        uint32_t ObjectActor(unsigned i)const{return 0x8A0000u+i*0x100u;}
+        bool ResolveOriginalNpc(uint8_t slot,uint32_t& actor,uint64_t& generation){
+            assert(npcAttempts<attemptedSlots.size()&&!npcApplied&&!npcVerified&&!objectApplied);
+            attemptedSlots[npcAttempts++]=slot;
+            if(slot==18&&!ready){++npcDeferred;return false;}
+            if(latest)assert(slot==7||slot==18||slot==31);
+            else assert(slot==3||slot==7);
+            actor=NpcActor(slot);generation=uint64_t(slot)+161u;++npcResolved;return true;
+        }
+        bool StillOwnsOriginalNpc(uint8_t slot,uint32_t actor,uint64_t generation)const{
+            const bool present=latest?(slot==7||slot==18||slot==31):(slot==3||slot==7||slot==18);
+            return present&&(slot!=18||ready)&&actor==NpcActor(slot)&&generation==uint64_t(slot)+161u;
+        }
+        bool ApplyOriginalNpc(uint32_t actor,const OriginalNpcValue& value){
+            if(!latest||!ready||npcResolved!=6||npcApplied>=targets.size()||
+                npcVerified!=npcApplied||value!=targets[npcApplied]||
+                actor!=NpcActor(value.slot)||used>=order.size())return false;
+            rows[value.slot]=value;++writes[value.slot];++npcApplied;order[used++]='N';return true;
+        }
+        bool VerifyOriginalNpc(uint32_t actor,const OriginalNpcValue& value){
+            if(npcVerified>=targets.size()||npcApplied!=npcVerified+1||
+                value!=targets[npcVerified]||actor!=NpcActor(value.slot)||rows[value.slot]!=value)return false;
+            ++npcVerified;return true;
+        }
+        bool ResolveOriginalObject(uint64_t key,uint8_t kind,uint32_t& actor,uint64_t& generation){
+            if(objectResolved>=events.size()||objectResolved!=objectApplied||
+                objectVerified!=objectApplied||npcVerified!=targets.size()||
+                kind!=3||key!=5301u+objectResolved%2u)return false;
+            const unsigned i=objectResolved%2u;
+            actor=ObjectActor(i);generation=171u+i;++objectResolved;return true;
+        }
+        bool StillOwnsOriginalObject(uint64_t key,uint8_t kind,uint32_t actor,uint64_t generation)const{
+            return kind==3&&(key==5301u||key==5302u)&&actor==ObjectActor(unsigned(key-5301u))&&
+                generation==171u+key-5301u;
+        }
+        bool ApplyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value){
+            if(objectApplied>=events.size()||objectResolved!=objectApplied+1||
+                objectVerified!=objectApplied||kind!=3||value!=events[objectApplied]||
+                actor!=ObjectActor(objectApplied%2u)||used>=order.size())return false;
+            const unsigned i=objectApplied%2u;
+            states[i]=value;++objectWrites[i];++objectApplied;order[used++]='O';return true;
+        }
+        bool VerifyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value){
+            if(objectVerified>=events.size()||objectApplied!=objectVerified+1||
+                kind!=3||actor!=ObjectActor(objectVerified%2u)||
+                value!=events[objectVerified]||states[objectVerified%2u]!=value)return false;
+            ++objectVerified;return true;
+        }
+    };
+    unsigned npcWaitCases=0,npcWaitGuests=0,npcWaitHumans=0,npcWaitNpcs=0,npcWaitAccepted=0,
+        npcWaitPolls=0,npcWaitWaiting=0,npcWaitCompleted=0,npcWaitAttempts=0,npcWaitDeferred=0,
+        npcWaitResolved=0,npcWaitWrites=0,npcWaitVerified=0,npcWaitObjectResolved=0,
+        npcWaitObjectWrites=0,npcWaitObjectVerified=0,npcWaitQuiet=0,npcWaitBoundary=0,
+        npcWaitRows=0,npcWaitRemoteRows=0;
+    for(uint8_t count=2;count<=4;++count){
+        const uint8_t mask=uint8_t((1u<<count)-1);
+        HostMissionBarrier host;
+        MissionTicket ticket{1501,2900,0,1,2910,mask},committed{};
+        for(unsigned stage=0;stage<2;++stage){
+            if(!stage)assert(host.Prepare(ticket,true));
+            else{
+                const MissionTicket next{1501,2901,0,2,2911,mask};
+                assert(host.PrepareNext(ticket,next,true,true));ticket=next;
+            }
+            for(uint8_t id=1;id<=count;++id)assert(host.Ready(ticket,id,ticket.scene_epoch,true));
+            assert(host.Commit(committed)&&committed==ticket);
+            for(uint8_t self=2;self<=count;++self){
+                OriginalGuestLaunchMatchKey key{};
+                key.originalEpisode=400+stage;key.sceneEpoch=ticket.scene_epoch;
+                key.rosterRevision=56;key.tokenLo=uint32_t(ticket.nonce);
+                key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                OriginalGuestHostWorldInbox players;
+                OriginalGuestHostNpcInbox npcs;
+                OriginalGuestHostObjectInbox objects;
+                OriginalGuestCanonicalSourceBarrier barrier;
+                OriginalGuestCanonicalApplyFrame apply;
+                DeferredNpcLatestTableIO engine{};
+                engine.scene=1900u+10u*stage+self;
+                const uint64_t start=95000u+1000u*stage+100u*self,deadline=start+50u;
+                const int32_t first[]={int32_t(ticket.scene_epoch),101,3,
+                    3,310,420,530,900,0,7,700,800,900,800,0,18,-400,500,600,600,0};
+                assert(npcs.IngestScoped(key,first,21,start,50));++npcWaitNpcs;
+                auto pinnedNpcs=npcs;
+                for(unsigned i=0;i<3;++i){
+                    std::array<int32_t,28> words{};
+                    words[0]=int32_t(ticket.scene_epoch);words[1]=int32_t(601u+i);
+                    words[2]=self;words[3]=count;
+                    size_t n=4;
+                    for(uint8_t id=1;id<=count;++id){
+                        const int32_t row[]={id,100*id,-200*id,300*id,500*id,0};
+                        for(auto value:row)words[n++]=value;
+                    }
+                    const auto at=start+5u*i;
+                    assert(players.IngestScoped(key,words.data(),n,at,50));++npcWaitHumans;
+                    assert(barrier.Observe(key,engine.scene,players,npcs,at)==(i==2));
+                }
+                const auto pinnedPlayers=players;
+                uint32_t seq=0;
+                auto enqueue=[&](){
+                    for(unsigned i=0;i<3;++i){
+                        assert(seq<engine.events.size());
+                        const int32_t event[]={int32_t(key.sceneEpoch),int32_t(key.rosterRevision),
+                            int32_t(key.tokenHi),int32_t(key.tokenLo),int32_t(seq+1u),
+                            int32_t(9600u+seq),0,int32_t(5301u+seq%2u),3,int32_t(engine.events[seq])};
+                        const auto pending=objects.Pending();
+                        assert(objects.CanAcceptPolledEvent()&&objects.Ingest(event,10,key)&&
+                            !objects.Poisoned()&&objects.Pending()==pending+1u);
+                        ++seq;++npcWaitAccepted;
+                    }
+                };
+                constexpr std::array<unsigned,5> offsets{10,20,25,30,50},
+                    done{0,0,4,6,6},attempts{3,5,8,8,8},deferred{1,2,2,2,2},
+                    resolved{2,3,6,6,6};
+                constexpr std::array<std::array<uint8_t,2>,5> wantStates{{
+                    {0,0},{0,0},{3,0},{2,3},{2,3}}};
+                constexpr std::array<char,9> wantOrder{'N','N','N','O','O','O','O','O','O'};
+                constexpr std::array<uint8_t,8> wantSlots{3,7,18,7,18,7,18,31};
+                for(unsigned step=0;step<5;++step){
+                    const uint64_t at=start+offsets[step];
+                    if(step==0)enqueue();
+                    if(step==1){
+                        const int32_t last[]={int32_t(ticket.scene_epoch),102,3,
+                            7,710,820,930,700,0,18,-450,560,670,500,0,31,310,320,330,900,0};
+                        assert(npcs.IngestScoped(key,last,21,at,30));++npcWaitNpcs;
+                        pinnedNpcs=npcs;engine.latest=true;enqueue();
+                        assert(barrier.Observe(key,engine.scene,players,npcs,at));
+                    }
+                    if(step==2)engine.ready=true;
+                    assert(players.Tick()==603&&npcs.Tick()==(step?102u:101u)&&
+                        players.SameAcceptedFrame(pinnedPlayers,at)&&npcs.SameAcceptedFrame(pinnedNpcs,at)&&
+                        players.Fresh(start+60)&&!players.Fresh(start+61)&&
+                        npcs.Fresh(deadline)&&!npcs.Fresh(deadline+1)&&
+                        barrier.MatchesForApplication(key,engine.scene,players,npcs,at));
+                    const unsigned beforeNpc=engine.npcApplied,beforeObject=engine.objectApplied;
+                    const auto status=apply.Tick(engine,barrier,key,engine.scene,players,npcs,objects,at);
+                    assert(status==(step<3?OriginalCanonicalApplyStatus::Waiting:OriginalCanonicalApplyStatus::Applied)&&
+                        !objects.Poisoned()&&objects.Pending()==seq-done[step]&&
+                        engine.npcAttempts==attempts[step]&&engine.npcDeferred==deferred[step]&&
+                        engine.npcResolved==resolved[step]&&engine.npcApplied==(step<2?0u:3u)&&
+                        engine.npcVerified==engine.npcApplied&&engine.npcApplied-beforeNpc==(step==2?3u:0u)&&
+                        engine.objectResolved==done[step]&&engine.objectApplied==done[step]&&
+                        engine.objectVerified==done[step]&&engine.objectApplied-beforeObject==(step==2?4u:step==3?2u:0u)&&
+                        engine.used==engine.npcApplied+done[step]&&engine.states==wantStates[step]&&
+                        engine.objectWrites[0]==(done[step]+1u)/2u&&engine.objectWrites[1]==done[step]/2u);
+                    for(unsigned i=0;i<engine.used;++i)assert(engine.order[i]==wantOrder[i]);
+                    for(unsigned i=0;i<engine.npcAttempts;++i)assert(engine.attemptedSlots[i]==wantSlots[i]);
+                    for(uint8_t slot=0;slot<32;++slot){
+                        const bool present=step?(slot==7||slot==18||slot==31):(slot==3||slot==7||slot==18);
+                        OriginalNpcValue source{},local{},received{};
+                        if(present){
+                            if(step)source=engine.targets[slot==7?0u:slot==18?1u:2u];
+                            else if(slot==3)source={3,0,310,420,530,900};
+                            else if(slot==7)source={7,0,700,800,900,800};
+                            else source={18,0,-400,500,600,600};
+                        }
+                        if(step>=2&&present)local=source;
+                        assert(engine.rows[slot]==local&&engine.writes[slot]==(step>=2&&present?1u:0u)&&
+                            npcs.Read(slot,at,received)==present);
+                        if(present){assert(received==source);++npcWaitRows;}
+                    }
+                    for(uint8_t id=1;id<=count;++id){
+                        OriginalHostAvatar row{};
+                        assert(players.ReadRemote(id,at,row)==(id!=self));
+                        if(id!=self){
+                            const OriginalHostAvatar want{id,100*id,-200*id,300*id,500*id,0};
+                            assert(row==want);++npcWaitRemoteRows;
+                        }
+                    }
+                    ++npcWaitPolls;
+                    if(step<3)++npcWaitWaiting;
+                    else if(step==3)++npcWaitCompleted;
+                    else{assert(at==deadline&&!objects.Pending());++npcWaitQuiet;++npcWaitBoundary;}
+                }
+                assert(seq==6&&engine.order==wantOrder&&engine.attemptedSlots==wantSlots&&!barrier.OriginalGuestEngineApplied());
+                npcWaitAttempts+=engine.npcAttempts;npcWaitDeferred+=engine.npcDeferred;
+                npcWaitResolved+=engine.npcResolved;npcWaitWrites+=engine.npcApplied;npcWaitVerified+=engine.npcVerified;
+                npcWaitObjectResolved+=engine.objectResolved;npcWaitObjectWrites+=engine.objectApplied;
+                npcWaitObjectVerified+=engine.objectVerified;++npcWaitGuests;
+            }
+            ++npcWaitCases;
+        }
+    }
+    assert(npcWaitCases==6&&npcWaitGuests==12&&npcWaitHumans==36&&npcWaitNpcs==24&&npcWaitAccepted==72&&
+        npcWaitPolls==60&&npcWaitWaiting==36&&npcWaitCompleted==12&&npcWaitAttempts==96&&npcWaitDeferred==24&&
+        npcWaitResolved==72&&npcWaitWrites==36&&npcWaitVerified==36&&npcWaitObjectResolved==72&&
+        npcWaitObjectWrites==72&&npcWaitObjectVerified==72&&npcWaitQuiet==12&&npcWaitBoundary==12&&
+        npcWaitRows==180&&npcWaitRemoteRows==140);
+    std::cout<<"ORIGINAL_CANONICAL_APPLY_DEFERRED_NPC_LATEST_TABLE_PASS cases="<<npcWaitCases
+        <<" guests="<<npcWaitGuests<<" humanAccepted="<<npcWaitHumans<<" npcAccepted="<<npcWaitNpcs
+        <<" accepted="<<npcWaitAccepted<<" polls="<<npcWaitPolls<<" waiting="<<npcWaitWaiting
+        <<" completed="<<npcWaitCompleted<<" npcAttempts="<<npcWaitAttempts<<" npcDeferred="<<npcWaitDeferred
+        <<" npcResolved="<<npcWaitResolved<<" npcWrites="<<npcWaitWrites<<" npcVerified="<<npcWaitVerified
+        <<" objectResolved="<<npcWaitObjectResolved<<" objectWrites="<<npcWaitObjectWrites
+        <<" objectVerified="<<npcWaitObjectVerified<<" quiet="<<npcWaitQuiet<<" boundary="<<npcWaitBoundary
+        <<" npcRows="<<npcWaitRows<<" remoteRows="<<npcWaitRemoteRows<<" synthetic callbacks only\n";
+    }
+
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.
     // These are detached synthetic rows, not another engine scheduler.

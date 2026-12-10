@@ -1,4 +1,29 @@
 {
+  "workChatCanonicalApplyDeferredNpcLatestTable": {
+    "date": "2026-12-10",
+    "base": "d1d8e941ca411fba59dfd54cbe59b5b9a5b9fced",
+    "validation": {
+      "story": 48530320664,
+      "storyJob": 149095746772,
+      "storyConclusion": "success",
+      "udp": 48530320332,
+      "udpJob": 149095745105,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_APPLY_DEFERRED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=108 polls=60 waiting=36 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectAttempts=132 deferred=24 objectResolved=108 objectWrites=108 objectVerified=108 quiet=12 boundary=12 npcRows=120 remoteRows=140 synthetic callbacks only",
+      "markerLogTime": "2026-12-10T11:03:41.3919160Z",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "disposition": "Existing exact HEAD logs inspected; no manual rerun."
+    },
+    "change": "Independent ordinary application fixture: six staged tickets, 12 isolated guests. Three valid human publications qualify fixed human source with initial NPC101 slots 3,7,18; slot18 identity unavailable after resolving first two. NPC102 replaces slot3 with slot31 and changes remaining values, while slot18 still unavailable. Three valid kind3 events arrive for each table. Two preparation attempts make zero writes and leave all objects pending. Once slot18 identity is available, resolve all latest slots 7,18,31 before writing, verify only latest rows, then drain 4+2 ordered object events, with quiet inclusive NPC deadline and still-fresh humans. Check exact resolution sequence, no partial/stale writes, full roster and self exclusion. Test only; no production, validation guard, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_CANONICAL_APPLY_DEFERRED_NPC_LATEST_TABLE_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=24 accepted=72 polls=60 waiting=36 completed=12 npcAttempts=96 npcDeferred=24 npcResolved=72 npcWrites=36 npcVerified=36 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=180 remoteRows=140 synthetic callbacks only expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Synthetic callbacks only; no native identity or materialization, original engine write, gameplay, rendering, live transport, TLS or two-phone evidence.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalApplyDeferredObjectIdentity": {
     "date": "2026-12-10",
     "base": "38fa1baebb23e4fdceb7de0f703fab53a63dbecc",
@@ -19,7 +44,7 @@
       "disposition": "Existing exact HEAD logs inspected; no manual rerun."
     },
     "change": "Independent ordinary application fixture: six staged tickets, 12 isolated guests; valid fixed two-row NPC source and three human publications qualify, six valid kind3 events arrive. After applying the first two, the third event's synthetic object identity is not yet available. A fourth human publication and three new valid events arrive while waiting, with exactly one more deferred head attempt and no suffix write. On identity availability, drain four then three events, verifying each exact key/state and original callback order, no repeated NPC or object writes, independent source freshness, full remote roster/self exclusion and quiet inclusive NPC deadline. No production, validation guard, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_CANONICAL_APPLY_DEFERRED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=108 polls=60 waiting=36 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectAttempts=132 deferred=24 objectResolved=108 objectWrites=108 objectVerified=108 quiet=12 boundary=12 npcRows=120 remoteRows=140 synthetic callbacks only expected; automatic CI required; not compiled or run locally.",
+    "test": "ORIGINAL_CANONICAL_APPLY_DEFERRED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=108 polls=60 waiting=36 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectAttempts=132 deferred=24 objectResolved=108 objectWrites=108 objectVerified=108 quiet=12 boundary=12 npcRows=120 remoteRows=140 synthetic callbacks only verified in Story48530320664/job149095746772 at 2026-12-10T11:03:41.3919160Z; UDP48530320332/job149095745105 success; no manual rerun.",
     "blocker": "Synthetic callbacks only; no native identity or object materialization, original engine write, gameplay, rendering, live transport, TLS or two-phone evidence.",
     "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
