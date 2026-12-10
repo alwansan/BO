@@ -504,3 +504,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_stream_pushback_archive.mjs
       - name: Verify host signed division archive only
         run: node qa/black-android-emulator/verify_host_signed_division_archive.mjs
+      - name: Verify host wide memory archive only
+        run: node qa/black-android-emulator/verify_host_wide_memory_archive.mjs
