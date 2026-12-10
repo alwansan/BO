@@ -31,6 +31,7 @@
 #include "test_committed_display_npc_generation_recheck_recovery.hpp"
 #include "test_committed_display_object_generation_recovery.hpp"
 #include "test_committed_display_objective_gap_during_object_backlog.hpp"
+#include "test_committed_display_before_refilled_object_application.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -1907,6 +1908,7 @@ static void OrdinaryCommittedGuestPadRounds(){
 }
 
 int main(){
+    TestCommittedDisplayBeforeRefilledObjectApplication();
     TestCommittedDisplayObjectiveGapDuringObjectBacklog();
     TestCommittedDisplayObjectGenerationRecovery();
     TestCommittedDisplayNpcGenerationRecheckRecovery();
