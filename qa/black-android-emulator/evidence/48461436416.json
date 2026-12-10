@@ -1,0 +1,207 @@
+{
+  "run": 48461436416,
+  "job": 148862511811,
+  "sourceRevision": "f2e31dbadfe5d77863839ed1e229afd58ece9372",
+  "workflowConclusion": "success",
+  "regressionRun": 48461436316,
+  "regressionJob": 148862511651,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48427527314,
+    "archiveOnly": true,
+    "negativeControlsRejected": 470,
+    "onceCalls": 12,
+    "comparedBytes": 3072,
+    "hostPthreadOnceVerified": true,
+    "androidPthreadOnceExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostPthreadStackExecuted": false,
+    "expectedPlan": [
+      [
+        0,
+        1048576,
+        4096,
+        17
+      ],
+      [
+        1,
+        2097152,
+        8192,
+        41
+      ],
+      [
+        2,
+        3145728,
+        12288,
+        67
+      ],
+      [
+        3,
+        4194304,
+        16384,
+        89
+      ]
+    ],
+    "expectedRows": [
+      [
+        0,
+        1048576,
+        4096,
+        149742811,
+        128
+      ],
+      [
+        1,
+        2097152,
+        8192,
+        3065107092,
+        128
+      ],
+      [
+        2,
+        3145728,
+        12288,
+        2658261528,
+        128
+      ],
+      [
+        3,
+        4194304,
+        16384,
+        4170093520,
+        128
+      ]
+    ],
+    "expectedCreated": 4,
+    "expectedJoined": 4,
+    "expectedStackSizeSets": 4,
+    "expectedGuardSizeSets": 4,
+    "expectedConfiguredAttributeViews": 4,
+    "expectedLiveAttributeViews": 4,
+    "expectedStackContainmentChecks": 4,
+    "expectedDistinctThreadChecks": 4,
+    "expectedWorkerAttributeDestroys": 4,
+    "expectedParentAttributeDestroys": 1,
+    "expectedComparedBytes": 512
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_pthread_stack",
+    "run": "48461436416",
+    "sourceRevision": "f2e31dbadfe5d77863839ed1e229afd58ece9372",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "pageSize": 4096,
+    "observedPlan": [
+      [
+        0,
+        1048576,
+        4096,
+        17
+      ],
+      [
+        1,
+        2097152,
+        8192,
+        41
+      ],
+      [
+        2,
+        3145728,
+        12288,
+        67
+      ],
+      [
+        3,
+        4194304,
+        16384,
+        89
+      ]
+    ],
+    "observedRows": [
+      [
+        0,
+        1048576,
+        4096,
+        149742811,
+        128
+      ],
+      [
+        1,
+        2097152,
+        8192,
+        3065107092,
+        128
+      ],
+      [
+        2,
+        3145728,
+        12288,
+        2658261528,
+        128
+      ],
+      [
+        3,
+        4194304,
+        16384,
+        4170093520,
+        128
+      ]
+    ],
+    "created": 4,
+    "joined": 4,
+    "stackSizeSets": 4,
+    "guardSizeSets": 4,
+    "configuredAttributeViews": 4,
+    "liveAttributeViews": 4,
+    "stackContainmentChecks": 4,
+    "distinctThreadChecks": 4,
+    "workerAttributeDestroys": 4,
+    "parentAttributeDestroys": 1,
+    "comparedBytes": 512,
+    "hostPthreadStackVerified": true,
+    "configuredAttributesVerified": true,
+    "liveAttributesVerified": true,
+    "stackContainmentVerified": true,
+    "joinableVerified": true,
+    "allOwnedObjectsRetired": true,
+    "cleanupError": false,
+    "androidPthreadStackExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "guardFaultTested": false,
+    "stackExhaustionTested": false,
+    "concurrentWorkersTested": false,
+    "deniedOperationsTested": false,
+    "timingPerformanceVerified": false,
+    "rawAddressesRetained": false,
+    "rawThreadIdsRetained": false,
+    "rawPayloadRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_pthread_stack_oracle_pass"
+  },
+  "artifact": {
+    "id": 16359714762,
+    "name": "black-host-pthread-stack-aggregate",
+    "sizeBytes": 870,
+    "digest": "sha256:aabe0f633ead04102b2a1f6b0357fe8f69828c71560cbfb2e32400a887788e41",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "1681c767c39d85e36fc640dabb6cf81a0094d3b3",
+    "workflow": "17e3194d7818c3f6ad39d1f4ebd58656a7bfc8b5"
+  }
+}
