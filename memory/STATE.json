@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostRebindClipHistory": {
+    "date": "2026-12-10",
+    "base": "7e2e55dc0b9cd7a4520c6fbd509b840811f223a2",
+    "validation": {
+      "story": 48469467413,
+      "storyJob": 148889712544,
+      "udp": 48469467384,
+      "udpJob": 148889712010,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_REBIND_INTERPOLATION_HISTORY_PASS cases=6 hostEndpoint=6 hostMidpoint=6 hostRows=24 guestSeeds=12 guestMidpoints=24 guestRepeat=12 guestRows=112 oldGateHidden=6",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture-only independent clip intent history on actual staged synthetic scheduler, qualified sources and prior host-only appearance loss/rebind. Existing CommittedBodyMotionDisplay retires old host rows and clears clips, then seeds new lifetime idle from exact current source. Guests seed independent motion consumers on loss round zero, first movement on round one, duplicate poll during host rebind must not count. On round two guests infer walk for P1/focus from two distinct planar observations while the rebound host remains idle on its first movement. One additional ordinary accepted frame supplies the host's second movement and switches only focus to walk; guests retain walking. Check exact assignments, absolute poses, receipts, masks, absent self and independent clip counts; preserve previous loss/rebind/interpolation counters. No production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_REBIND_CLIP_HISTORY_PASS cases=6 frames=6 visits=12 rows=18 oldRetired=12 hostPolls=18 hostIdle=30 hostWalk=6 guestPolls=60 guestRows=140 guestIdle=104 guestWalk=36 guestRepeat=12 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic scheduler and detached desired clip intent only; no actual animation resource, renderer, original engine, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostRebindInterpolationHistory": {
     "date": "2026-12-10",
     "base": "e338209f0403533077d3ce6e9ea7a9e260e86cec",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture-only independent cosmetic interpolation coverage on the actual previously verified scheduler, publication, current source and appearance rebind phase. Seed existing GuestCommittedDisplaySampler per guest from first loss frame, compare exact midpoint at second frame on independent receive clocks and retain it unchanged across host-only appearance recreation. Old poisoned host gate cannot sample; independently rebound host gate uses only its current endpoint even for an earlier target. Next valid scheduled frame restores host midpoint between its own two new-lifetime endpoints; guest history continues. Compare literal midpoint coordinates/non-wrapping yaw, prior discrete flags, identity, self exclusion, tick/receipt provenance, quiet duplicate sample; retain original guest shortened budget, all previous assertions and counters. No additional frame, source ingestion, production, guard, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_COMMITTED_HOST_REBIND_INTERPOLATION_HISTORY_PASS cases=6 hostEndpoint=6 hostMidpoint=6 hostRows=24 guestSeeds=12 guestMidpoints=24 guestRepeat=12 guestRows=112 oldGateHidden=6 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_REBIND_INTERPOLATION_HISTORY_PASS cases=6 hostEndpoint=6 hostMidpoint=6 hostRows=24 guestSeeds=12 guestMidpoints=24 guestRepeat=12 guestRows=112 oldGateHidden=6 verified in Story48469467413/job148889712544; UDP48469467384/job148889712010 success; no manual rerun.",
     "blocker": "Synthetic appearance lifetime and cosmetic detached value interpolation only; no native actor movement, renderer, actual animation, engine, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

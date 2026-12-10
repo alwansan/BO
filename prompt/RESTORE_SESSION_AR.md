@@ -1,3 +1,13 @@
+## Chat Work — استقلال حالة المشي بعد إعادة بناء مظهر المضيف، 2026-12-10
+
+على `7e2e55dc0b9cd7a4520c6fbd509b840811f223a2`: Story48469467413/job148889712544 وUDP48469467384/job148889712010 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_REBIND_INTERPOLATION_HISTORY_PASS cases=6 hostEndpoint=6 hostMidpoint=6 hostRows=24 guestSeeds=12 guestMidpoints=24 guestRepeat=12 guestRows=112 oldGateHidden=6. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة في اختيار نية الحركة القيمية: مستهلك المشي الحالي للمضيف يتقاعد عند فقدان المظهر ويبدأ الوقوف بعمر مستقل جديد؛ مستهلكو الضيوف يتهيؤون من أول إطار فقدان المظهر ثم يسجلون حركة واحدة ويكررون القراءة دون احتسابها عند إعادة البناء. في الإطار التالي يستنتج الضيوف المشي لـP1 والضيف المعني من حركتين، بينما يبقى المضيف واقفاً بعد ملاحظته الأولى. إطار مجدول صالح إضافي يجعل المضيف يستنتج المشي للضيف المعني وحده مع بقاء تاريخ الضيوف، واستبعاد الذات وثبات التعيينات وقيم المصدر. ست حالات ضمن 2–4 بشر ومرحلتين؛ عدادات الفقد وإعادة البناء والاستيفاء السابقة محفوظة. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_REBIND_CLIP_HISTORY_PASS cases=6 frames=6 visits=12 rows=18 oldRetired=12 hostPolls=18 hostIdle=30 hostWalk=6 guestPolls=60 guestRows=140 guestIdle=104 guestWalk=36 guestRepeat=12. لا تشغيل محلي؛ CI التلقائي مطلوب. نية حركة ومظهر اصطناعيان فقط؛ لا إثبات تحريك أو رسم أو تخصيص ممثل أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال تاريخ الاستيفاء بعد إعادة بناء مظهر المضيف، 2026-12-10
 
 على `e338209f0403533077d3ce6e9ea7a9e260e86cec`: Story48468090149/job148885122954 وUDP48468090110/job148885122169 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_REBIND_PASS cases=6 frames=6 visits=12 rows=18 added=12 hostRows=24 hostMoved=6 quietHost=6 guestViews=24 guestRows=56 guestMoved=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
