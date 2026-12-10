@@ -14,6 +14,7 @@
 #include "committed_host_actor_frame.hpp"
 #include "committed_host_readback_offer.hpp"
 #include "guest_committed_presentation.hpp"
+#include "guest_committed_display_sampler.hpp"
 #include "host_committed_objective.hpp"
 #include "../room_network/original_all_other_humans_contract.hpp"
 #include "../room_network/room_original_host_setup_tick.hpp"
@@ -678,6 +679,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     unsigned rebindCases=0,rebindFrames=0,rebindVisits=0,rebindRows=0,rebindAdded=0,
         rebindHostRows=0,rebindHostMoved=0,rebindQuietHost=0,rebindGuestViews=0,
         rebindGuestRows=0,rebindGuestMoved=0;
+    unsigned historyCases=0,historyHostEndpoint=0,historyHostMidpoint=0,
+        historyHostRows=0,historyGuestSeeds=0,historyGuestMidpoints=0,
+        historyGuestRepeat=0,historyGuestRows=0,historyOldGateHidden=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -2235,6 +2239,50 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             auto reboundIds=motionIdentities[1];
             const uint64_t reboundLifetime=hostBeforeLoss.localLifetime+10000u;
             BodyDisplayState reboundPrevious{};
+            std::array<GuestCommittedDisplaySampler,3> rebindSamplers{};
+            std::array<PuppetDisplaySample,5> beforeRebindGuestSample{};
+            // Independent literal midpoint oracle for this fixture's
+            // two millisecond intervals and non-wrapping yaw values.
+            auto checkHistory=[&](const PuppetDisplaySample& sampled,
+                    const BodyDisplayState& earlier,const BodyDisplayState& later,
+                    bool midpoint,unsigned& rows){
+                assert(sampled.sceneEpoch==ticket.scene_epoch&&sampled.story==ticket.nonce&&
+                    sampled.count==count-1&&later.ticket==ticket);
+                if(midpoint){
+                    assert(earlier.ticket==ticket&&earlier.self==later.self&&
+                        earlier.localLifetime==later.localLifetime&&earlier.visibleMask==later.visibleMask&&
+                        earlier.sourceTick+1==later.sourceTick&&earlier.receiptMs+2==later.receiptMs&&
+                        sampled.fromTick==earlier.sourceTick&&sampled.toTick==later.sourceTick&&
+                        sampled.fromReceiptMs==earlier.receiptMs&&sampled.toReceiptMs==later.receiptMs&&
+                        sampled.sampleMs==earlier.receiptMs+1);
+                }else{
+                    assert(sampled.fromTick==later.sourceTick&&sampled.toTick==later.sourceTick&&
+                        sampled.fromReceiptMs==later.receiptMs&&sampled.toReceiptMs==later.receiptMs&&
+                        sampled.sampleMs==later.receiptMs);
+                }
+                uint8_t seen=0;
+                for(uint8_t i=0;i<sampled.count;++i){
+                    const auto& row=sampled.humans[i];
+                    assert(row.id>=1&&row.id<=count&&row.id!=later.self);
+                    const uint8_t bit=uint8_t(1u<<(row.id-1));
+                    assert(!(seen&bit)&&(later.visibleMask&bit));
+                    seen|=bit;
+                    const auto& b=later.bodies[row.id];
+                    assert(SameBodyDisplayAssignment(row,b));
+                    if(midpoint){
+                        const auto& a=earlier.bodies[row.id];
+                        assert(SameBodyDisplayAssignment(a,b)&&
+                            b.yawCentiDeg-a.yawCentiDeg>=-18000&&b.yawCentiDeg-a.yawCentiDeg<=18000);
+                        assert(row.xCm==a.xCm+(b.xCm-a.xCm)/2&&
+                            row.yCm==a.yCm+(b.yCm-a.yCm)/2&&
+                            row.zCm==a.zCm+(b.zCm-a.zCm)/2&&
+                            row.yawCentiDeg==a.yawCentiDeg+(b.yawCentiDeg-a.yawCentiDeg)/2&&
+                            row.flags==a.flags);
+                    }else assert(SameBodyDisplayPose(row,b));
+                    ++rows;
+                }
+                assert(seen==later.visibleMask);
+            };
             auto pollRebound=[&](const CanonicalHumanFrame& sample,uint64_t checkedAt,bool initial){
                 assert(sample.tick==acceptedLateTick&&sample.self==1&&sample.rosterMask==mask);
                 const auto bodies=ReadCommittedHostPuppetValues(host,ticket,42,lateHost,
@@ -2376,7 +2424,13 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                     PuppetPoseBatch pinned{};
                     assert(reboundGate.AcceptContinuing(reboundPool,reboundIds,*hostSample,
                         capturedAt+2,pinned)&&!reboundGate.Invalidated());
+                    const auto previous=reboundPrevious;
                     pollRebound(*hostSample,capturedAt+2,false);
+                    PuppetDisplaySample midpoint{};
+                    assert(ReadPuppetDisplaySample(reboundGate,ticket.scene_epoch,ticket.nonce,
+                        1,mask,true,true,reboundPool,reboundIds,previous.receiptMs+1,capturedAt+2,midpoint));
+                    checkHistory(midpoint,previous,reboundPrevious,true,historyHostRows);
+                    ++historyHostMidpoint;
                 }
                 for(uint8_t self=2;self<=count;++self){
                     OriginalGuestLaunchMatchKey key{};
@@ -2435,6 +2489,18 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         }
                     }
                     if(round<2)++lossGuestViews;else ++rebindGuestViews;
+                    // The guest retains its independently received source
+                    // and its OWN shortened endpoint budget, not a host
+                    // clock or a copied display sample.
+                    PuppetDisplaySample guestSample{};
+                    const uint64_t target=round?receipt-1:receipt;
+                    assert(rebindSamplers[self-2].Poll(motionMissions[self-2],ticket,key,
+                        guestScene,old.localLifetime,barrier,guest,npcs,gate,pool,ids,
+                        true,true,target,checkedAt,guestSample));
+                    checkHistory(guestSample,old,out.current,round!=0,historyGuestRows);
+                    if(!round)++historyGuestSeeds;
+                    else ++historyGuestMidpoints;
+                    if(round==1)beforeRebindGuestSample[self]=guestSample;
                     motionPrevious[self]=out.current;
                 }
                 if(round==1){
@@ -2456,6 +2522,16 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                     assert(reboundGate.Accept(reboundPlan,reboundPool,reboundIds,*hostSample,
                         capturedAt+3,pinned));
                     pollRebound(*hostSample,capturedAt+3,true);
+                    PuppetDisplaySample oldSample{};
+                    assert(!ReadPuppetDisplaySample(localGate,ticket.scene_epoch,ticket.nonce,
+                        1,mask,true,true,localPool,motionIdentities[1],capturedAt-1,
+                        capturedAt+3,oldSample));
+                    ++historyOldGateHidden;
+                    PuppetDisplaySample endpoint{};
+                    assert(ReadPuppetDisplaySample(reboundGate,ticket.scene_epoch,ticket.nonce,
+                        1,mask,true,true,reboundPool,reboundIds,capturedAt-1,capturedAt+3,endpoint));
+                    checkHistory(endpoint,{},reboundPrevious,false,historyHostRows);
+                    ++historyHostEndpoint;
                     // Guest presentation is not recreated, and the host
                     // has not published or supplied any new human source.
                     for(uint8_t self=2;self<=count;++self){
@@ -2486,12 +2562,30 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                             ++rebindGuestRows;
                         }
                         ++rebindGuestViews;
+                        PuppetDisplaySample retained{};
+                        const auto& expected=beforeRebindGuestSample[self];
+                        assert(rebindSamplers[self-2].Poll(motionMissions[self-2],ticket,key,
+                            guestScene,old.localLifetime,barrier,guest,npcs,motionGates[self],
+                            motionPools[self],motionIdentities[self],true,true,
+                            expected.sampleMs,checkedAt,retained)&&
+                            retained.sceneEpoch==expected.sceneEpoch&&retained.story==expected.story&&
+                            retained.fromTick==expected.fromTick&&retained.toTick==expected.toTick&&
+                            retained.fromReceiptMs==expected.fromReceiptMs&&
+                            retained.toReceiptMs==expected.toReceiptMs&&retained.sampleMs==expected.sampleMs&&
+                            retained.count==expected.count&&retained.count==count-1);
+                        for(uint8_t i=0;i<retained.count;++i){
+                            assert(SameBodyDisplayAssignment(expected.humans[i],retained.humans[i])&&
+                                SameBodyDisplayPose(expected.humans[i],retained.humans[i])&&
+                                retained.humans[i].id!=self);
+                            ++historyGuestRows;
+                        }
+                        ++historyGuestRepeat;
                         motionPrevious[self]=quiet.current;
                     }
                     assert(world.worldFrames==savedFrames&&world.updates==savedUpdates&&
                         latePublisher.AcceptedTick()==savedTick&&acceptedLateTick==savedTick&&
                         localGate.Invalidated());
-                    ++rebindCases;
+                    ++rebindCases;++historyCases;
                 }
             }
             assert(localGate.Invalidated()&&localPool[blank].model==savedBlank.model&&
@@ -2595,6 +2689,15 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" added="<<rebindAdded<<" hostRows="<<rebindHostRows<<" hostMoved="<<rebindHostMoved
         <<" quietHost="<<rebindQuietHost<<" guestViews="<<rebindGuestViews
         <<" guestRows="<<rebindGuestRows<<" guestMoved="<<rebindGuestMoved<<" fixture only\n";
+
+    assert(historyCases==6&&historyHostEndpoint==6&&historyHostMidpoint==6&&historyHostRows==24&&
+        historyGuestSeeds==12&&historyGuestMidpoints==24&&historyGuestRepeat==12&&
+        historyGuestRows==112&&historyOldGateHidden==6);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_REBIND_INTERPOLATION_HISTORY_PASS cases="<<historyCases
+        <<" hostEndpoint="<<historyHostEndpoint<<" hostMidpoint="<<historyHostMidpoint
+        <<" hostRows="<<historyHostRows<<" guestSeeds="<<historyGuestSeeds
+        <<" guestMidpoints="<<historyGuestMidpoints<<" guestRepeat="<<historyGuestRepeat
+        <<" guestRows="<<historyGuestRows<<" oldGateHidden="<<historyOldGateHidden<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.

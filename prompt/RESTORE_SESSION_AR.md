@@ -1,3 +1,13 @@
+## Chat Work — استقلال تاريخ الاستيفاء بعد إعادة بناء مظهر المضيف، 2026-12-10
+
+على `e338209f0403533077d3ce6e9ea7a9e260e86cec`: Story48468090149/job148885122954 وUDP48468090110/job148885122169 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_REBIND_PASS cases=6 frames=6 visits=12 rows=18 added=12 hostRows=24 hostMoved=6 quietHost=6 guestViews=24 guestRows=56 guestMoved=18. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة في العرض القيمي: ضمن إطارات المجدول المثبتة سابقاً، تهيئة مستهلك تاريخ الاستيفاء المستقل لكل ضيف من أول إطار فقدان مظهر المضيف ثم مقارنة منتصف الفاصل من الإطار الثاني. البوابة القديمة المعطلة لا تنتج عينة، والبوابة الجديدة تعطي نقطة الاستلام الحالية فقط حتى عند طلب زمن أقدم؛ عينات منتصف الفاصل لدى الضيوف تبقى مطابقة دون تجديد وقتها. الإطار التالي يبني تاريخ المضيف الجديد ويستمر تاريخ الضيوف؛ مقارنة الإحداثيات والاتجاه والأعلام السابقة والتعيينات واستبعاد الذات ووقت الاستلام والتسلسل. ست حالات، لا إطار أو إدخال مصدر إضافي ولا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_REBIND_INTERPOLATION_HISTORY_PASS cases=6 hostEndpoint=6 hostMidpoint=6 hostRows=24 guestSeeds=12 guestMidpoints=24 guestRepeat=12 guestRows=112 oldGateHidden=6. لا تشغيل محلي؛ CI التلقائي مطلوب. استيفاء قيمي وعمر محلي اصطناعيان فقط؛ لا محرك أو رسم أو حركة ممثل فعلي أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استعادة مظهر المضيف بعمر محلي جديد مستقل، 2026-12-10
 
 على `2b5ceab50312d96b014ffd04281cce7483a952c4`: Story48466853907/job148880943482 وUDP48466854224/job148880944281 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_LOSS_CONTINUITY_PASS cases=6 frames=12 visits=24 rows=36 retired=12 hidden=12 hostRows=24 guestViews=24 guestRows=56 movedBits=36. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

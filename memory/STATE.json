@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostRebindInterpolationHistory": {
+    "date": "2026-12-10",
+    "base": "e338209f0403533077d3ce6e9ea7a9e260e86cec",
+    "validation": {
+      "story": 48468090149,
+      "storyJob": 148885122954,
+      "udp": 48468090110,
+      "udpJob": 148885122169,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_REBIND_PASS cases=6 frames=6 visits=12 rows=18 added=12 hostRows=24 hostMoved=6 quietHost=6 guestViews=24 guestRows=56 guestMoved=18",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture-only independent cosmetic interpolation coverage on the actual previously verified scheduler, publication, current source and appearance rebind phase. Seed existing GuestCommittedDisplaySampler per guest from first loss frame, compare exact midpoint at second frame on independent receive clocks and retain it unchanged across host-only appearance recreation. Old poisoned host gate cannot sample; independently rebound host gate uses only its current endpoint even for an earlier target. Next valid scheduled frame restores host midpoint between its own two new-lifetime endpoints; guest history continues. Compare literal midpoint coordinates/non-wrapping yaw, prior discrete flags, identity, self exclusion, tick/receipt provenance, quiet duplicate sample; retain original guest shortened budget, all previous assertions and counters. No additional frame, source ingestion, production, guard, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_REBIND_INTERPOLATION_HISTORY_PASS cases=6 hostEndpoint=6 hostMidpoint=6 hostRows=24 guestSeeds=12 guestMidpoints=24 guestRepeat=12 guestRows=112 oldGateHidden=6 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic appearance lifetime and cosmetic detached value interpolation only; no native actor movement, renderer, actual animation, engine, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostLocalAppearanceRebind": {
     "date": "2026-12-10",
     "base": "2b5ceab50312d96b014ffd04281cce7483a952c4",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: after both existing host local appearance loss rounds and their assertions, model independently established new local appearance pool, model and generations with new local lifetime in same committed stage. Separate planner and gate accept exact last current host sample without another source ingestion, frame, publisher tick or receipt renewal; original gate stays poisoned. Existing host display adds full current remote rows and duplicate read quiet. Every guest remains on same stable identity/source without new reception, pose acceptance or quorum observation. One additional genuine synthetic scheduler frame with fresh valid pads and independent P1 motion tests both newly bound host and uninterrupted guest assignments, exact rows, self exclusion and changed masks. Prior loss counters, production, guards, workflow, lab and Java handoff unchanged.",
-    "test": "ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_REBIND_PASS cases=6 frames=6 visits=12 rows=18 added=12 hostRows=24 hostMoved=6 quietHost=6 guestViews=24 guestRows=56 guestMoved=18 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_REBIND_PASS cases=6 frames=6 visits=12 rows=18 added=12 hostRows=24 hostMoved=6 quietHost=6 guestViews=24 guestRows=56 guestMoved=18 verified in Story48468090149/job148885122954; UDP48468090110/job148885122169 success; no manual rerun.",
     "blocker": "Independent new local appearance lifetime is a synthetic fixture premise, not actual engine teardown, allocation or permission to reset a poisoned live gate. Detached values only; no renderer, engine, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
