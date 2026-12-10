@@ -1,10 +1,20 @@
+## Chat Work — تبديل نية المشي عند انعكاس فواصل الاستلام، 2026-12-10
+
+على `1b1e216d522e05354d951f185c51c6519a37235d`: Story48491461716/job148963116230 وUDP48491461691/job148963115575 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_RECEIPT_CADENCE_CLIP_THRESHOLD_PASS cases=6 frames=24 visits=48 captures=72 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192 fastWalk=12 slowIdle=48 boundary=6. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة بعد اختلاف عتبة المشي: إطاران مجدولان جديدان بتقارير تحكم محايدة متصلة وإزاحتين متماثلتين لـP1 بمقدار 4cm في X. تبديل فاصل الاستلام من 2 إلى 40ms للسريعين سابقاً، ومن 40 إلى 2ms للضيف الأخير، دون تصفير تاريخ الوضعية أو النية. تبقى نية المشي والوقوف السابقة في أول عينة، وتنعكس في الثانية فقط؛ القراءة المكررة لا تحتسب. تحديث NPC12 بالقيم المطلقة السابقة وميزانية 80ms دون تجديد وقت البشر، عند حد NPC11 الشامل للضيف الأخير سابقاً، والقراءة الأخيرة للضيوف السريعين سابقاً عند حد NPC12 الشامل. ثبات الأهداف والتعيينات والأقنعة واستبعاد الذات. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو عتبات أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_RECEIPT_CADENCE_CLIP_REVERSAL_PASS cases=6 frames=12 visits=24 captures=36 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 npcRefresh=12 boundary=6 heldIdle=12 heldWalk=12 newIdle=12 newWalk=12. لا تشغيل محلي؛ CI التلقائي مطلوب. ساعات استلام ونية حركة وقيم عالم اصطناعية فقط؛ لا إثبات محرك أو تحريك أو توقيت شبكة حقيقية أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال عتبة نية المشي عن توقيت الاستلام المحلي، 2026-12-10
 
 على `5bb7d2ccadf4cd4b4255d3709dbdf1ec1c4e47e6`: Story48490567471/job148960162624 وUDP48490567547/job148960162299 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_CLIP_HISTORY_PASS cases=6 frames=12 visits=24 captures=36 accepted=18 skipped=6 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 fastWalk=12 slowIdle=24. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة: أربعة إطارات مجدولة جديدة بتقارير تحكم محايدة متصلة. أول إطارين ثابتان لتسوية تاريخ المشي السابق. في الأخيرين يتحرك P1 اصطناعياً 4cm في X في كل إطار. جميع الضيوف يقبلون الإطارات والقيم المطلقة نفسها، لكن الفاصل المحلي للاستلام 2ms للسريعين و40ms للضيف الأخير أثناء الحركة. الإزاحة أعلى من العتبة الحالية للسريعين ومساوية لها لدى الأخير؛ السريعون يستنتجون المشي في ثاني خطوة فقط، والأخير يبقى واقفاً. ثبات البقية والتعيينات واستبعاد الذات، القراءة المكررة لا تحتسب، NPC11 والأهداف دون تغيير، والقراءة الأخيرة للضيف البطيء عند الحد الشامل الأصلي لميزانية NPC. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو عتبات أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_COMMITTED_HOST_RECEIPT_CADENCE_CLIP_THRESHOLD_PASS cases=6 frames=24 visits=48 captures=72 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192 fastWalk=12 slowIdle=48 boundary=6. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم عالم وساعات استلام ونية حركة اصطناعية فقط؛ لا إثبات محرك أو تحريك أو تأخير شبكة حقيقية أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_COMMITTED_HOST_RECEIPT_CADENCE_CLIP_THRESHOLD_PASS cases=6 frames=24 visits=48 captures=72 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192 fastWalk=12 slowIdle=48 boundary=6 في Story48491461716/job148963116230؛ UDP48491461691/job148963115575 ناجح. لا إعادة يدوية. قيم عالم وساعات استلام ونية حركة اصطناعية فقط؛ لا إثبات محرك أو تحريك أو تأخير شبكة حقيقية أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 

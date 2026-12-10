@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostReceiptCadenceClipReversal": {
+    "date": "2026-12-10",
+    "base": "1b1e216d522e05354d951f185c51c6519a37235d",
+    "validation": {
+      "story": 48491461716,
+      "storyJob": 148963116230,
+      "udp": 48491461691,
+      "udpJob": 148963115575,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_RECEIPT_CADENCE_CLIP_THRESHOLD_PASS cases=6 frames=24 visits=48 captures=72 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192 fastWalk=12 slowIdle=48 boundary=6",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: continue two 4cm P1 X steps with every recipient accepting every valid neutral scheduler frame, no pose or clip history reset. Swap the local receipt intervals to 40ms for previously fast recipients and 2ms for the previous slow recipient. The first sample preserves the existing divergent intents, the second reverses them. Same absolute rows, identities, self exclusion, duplicate polls and objective values. Before new human frames, independently accept identical NPC12 rows with 80ms receive budget; prior slow recipient refreshes at the existing NPC11 inclusive boundary; formerly fast recipients use NPC12 inclusive deadline on last poll. No human receipt renewal by NPC refresh. Six cases across 2–4 humans/two stages. No production, thresholds, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_RECEIPT_CADENCE_CLIP_REVERSAL_PASS cases=6 frames=12 visits=24 captures=36 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 npcRefresh=12 boundary=6 heldIdle=12 heldWalk=12 newIdle=12 newWalk=12 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic local receipt clocks and detached cosmetic intent only; no engine, original actor animation, network timing, actual transport, TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostReceiptCadenceClipThreshold": {
     "date": "2026-12-10",
     "base": "5bb7d2ccadf4cd4b4255d3709dbdf1ec1c4e47e6",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: four new valid neutral scheduler publications in six cases (2–4 humans/two stages). Two stationary observations settle divergent clip histories; two independently sampled P1 X steps of 4cm each are above existing threshold for 2ms local receipt intervals and exactly at threshold for highest-ID guest receiving at 40ms intervals. All recipients accept all frames, exact same absolute poses and stable assignments. Fast recipients infer P1 walking only on second small step, slow stays idle, all other visible humans idle. Duplicate polls no additional motion samples. Exact source receipts, unchanged NPC11/objectives and original NPC inclusive deadline at final slow poll. No production, thresholds, guards, workflows, lab or Java handoff changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_RECEIPT_CADENCE_CLIP_THRESHOLD_PASS cases=6 frames=24 visits=48 captures=72 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192 fastWalk=12 slowIdle=48 boundary=6 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_RECEIPT_CADENCE_CLIP_THRESHOLD_PASS cases=6 frames=24 visits=48 captures=72 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192 fastWalk=12 slowIdle=48 boundary=6 verified in Story48491461716/job148963116230; UDP48491461691/job148963115575 success; no manual rerun.",
     "blocker": "Detached world samples, synthetic local receipt clocks and motion-intent values only; no engine, actual motion, animation, network delay/loss, TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
