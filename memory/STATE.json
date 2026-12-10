@@ -1,4 +1,30 @@
 {
+  "workChatCanonicalPartReceiptBetweenBatches": {
+    "date": "2026-12-10",
+    "base": "430197909caeaf288ef062b267beda49f3f466fe",
+    "validation": {
+      "story": 48564164199,
+      "storyJob": 149214246842,
+      "storyConclusion": "cancelled",
+      "compileExecuteStep": "cancelled after marker",
+      "javaFinalComparison": "skipped",
+      "udp": 48564164016,
+      "udpJob": 149214245409,
+      "udpConclusion": "success",
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_PART_RECEIPT_AGE_CONTINUITY_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=516 npcAccepted=132 accepted=36 polls=504 waiting=240 complete=12 quiet=12 recorded=6 boundary=6 npcWrites=132 npcVerified=132 partWrites=6 convergences=6 attempts=264 objectWrites=24 objectVerified=24 samples=30 authority=36 synthetic clocks and callbacks only",
+      "markerLogTime": "2026-12-10T14:15:37.6390250Z",
+      "cancellationLogTime": "2026-12-10T14:16:17.2098456Z",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T14:08:17.2890094Z",
+      "disposition": "Exact HEAD log marker proves the named isolated test only; Story remains cancelled, no final Java comparison. No rerun."
+    },
+    "change": "New positive integration fixture: six stage/roster scopes, 12 isolated guest instances, three independently captured host part events interleaved with three ordinary events. All parts start live; after the first four ordered completions consume the current per-tick budget, record one natural local depletion for the queued fifth event only on the last guest in each scope. Other guests keep the part live. Accept new NPC and human frames before the second batch; verify new NPC applied/read back first, exact part receipt consumed without a duplicate write versus direct callback, sixth event ordered, no premature sampling, no repeated writes on quiet poll, all remote human rows and inclusive source receive boundaries. Synthetic callbacks/clocks only; test header and main registration, no production/guard/workflow/lab/Java changes.",
+    "test": "ORIGINAL_CANONICAL_PART_RECEIPT_BETWEEN_BATCHES_PASS cases=6 guests=12 hostCaptures=18 humanAccepted=48 npcAccepted=24 accepted=72 polls=36 waiting=12 complete=12 quiet=12 recorded=6 npcWrites=24 partWrites=30 convergences=6 objectWrites=36 objectVerified=36 samples=102 authority=132 synthetic callbacks only expected; automatic CI required; not run locally.",
+    "blocker": "Synthetic source contract evidence only, no actual engine, native destruction, rendering, live network timing, TLS gameplay or two-phone acceptance.",
+    "next": "Inspect existing automatic CI logs without manual reruns; preserve cancelled/failed networking. Then independent valid-input gameplay gap."
+  },
   "workChatCanonicalPartReceiptAgeContinuity": {
     "date": "2026-12-10",
     "base": "d89919457d174641500a5f76d75afbbbdd736cfc",

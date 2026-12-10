@@ -1,3 +1,13 @@
+## Chat Work — تقارب جزء بعد استهلاك ميزانية الدفعة الأولى، 2026-12-10
+
+على `430197909caeaf288ef062b267beda49f3f466fe`: UDP48564164016/job149214245409 ناجح؛ Story48564164199/job149214246842 ملغى في compile/execute عند 14:16:17.2098456Z، ومقارنة Java النهائية skipped. ثبت عند 14:15:37.6390250Z: ORIGINAL_CANONICAL_PART_RECEIPT_AGE_CONTINUITY_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=516 npcAccepted=132 accepted=36 polls=504 waiting=240 complete=12 quiet=12 recorded=6 boundary=6 npcWrites=132 npcVerified=132 partWrites=6 convergences=6 attempts=264 objectWrites=24 objectVerified=24 samples=30 authority=36 synthetic clocks and callbacks only. هذا دليل الفحص المعزول المحدد فقط لا نجاح Story الكامل. UDP عند 14:08:17.2890094Z أكد عميلين اصطناعيين بهويتين وحالة مشتركة وتجاهل المدخل المكرر. آخر خمسة تشغيلات 4/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: ستة نطاقات مرحلة وقائمة2/3/4 بشر و12 مثيل ضيف. ستة أحداث مرتبة، ثلاثة أجزاء تتخللها ثلاثة أحداث عادية. الأجزاء كلها حية أولاً؛ بعد استهلاك الدفعة الأولى (4 أحداث)، يسجل الضيف الأخير في كل نطاق إيصال تقارب محلي للجزء الخامس قبل معالجة الدفعة الثانية، بينما يظل الجزء حياً لدى بقية الضيوف. يتجدد NPC والبشر قبل الدفعة الثانية، وتتحقق أولوية NPC الأحدث، استهلاك الإيصال مرة واحدة مقابل التطبيق المباشر، وعدم أخذ عينة الجزء الخامس قبل دوره، وترتيب الحدث السادس وعدم تكرار الكتابات، والقراءة الهادئة واستبعاد الذات وحدود الاستلام الشاملة. اختبار header واستدعاء main فقط؛ لا تعديل إنتاج أو حراس أو workflow أو مختبر أو Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_PART_RECEIPT_BETWEEN_BATCHES_PASS cases=6 guests=12 hostCaptures=18 humanAccepted=48 npcAccepted=24 accepted=72 polls=36 waiting=12 complete=12 quiet=12 recorded=6 npcWrites=24 partWrites=30 convergences=6 objectWrites=36 objectVerified=36 samples=102 authority=132 synthetic callbacks only. لا تشغيل محلي؛ CI تلقائي مطلوب. قيم وساعات واستدعاءات اصطناعية فقط، لا دليل محرك أو تدمير أصلي أو رسم أو TLS حي أو لعب على هاتفين. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار عمر إيصال الجزء مع تحديث مصادر العالم، 2026-12-10
 
 على `d89919457d174641500a5f76d75afbbbdd736cfc`: Story48562106789/job149206939638 وUDP48562106775/job149206938894 ناجحان؛ مقارنة Java النهائية ناجحة. ثبت عند 14:02:20.9802497Z: ORIGINAL_CANONICAL_PART_RECEIPT_BEHIND_OBJECT_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=48 npcAccepted=12 accepted=72 polls=60 waiting=18 blockedPolls=12 complete=12 quiet=12 crossChecks=80 recorded=6 npcWrites=12 partWrites=6 convergences=6 attempts=72 objectWrites=60 objectVerified=60 samples=30 authority=36 synthetic callbacks only. آخر خمسة تشغيلات 5/5. الإلغاء السابق والفحوص الشبكية المتعثرة باقية دون إعادة يدوية.
