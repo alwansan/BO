@@ -1,10 +1,20 @@
+## Chat Work — تأهيل المصدر بنشرات البشر وحدها مع NPC ثابت، 2026-12-10
+
+على `bc40516315f7af79056173d1be588f6daa1b5138`: Story48523238165/job149071157167 وUDP48523238181/job149071157320 ناجحان. ثبت في سجل Story عند 10:22:56.8631076Z: ORIGINAL_CANONICAL_APPLY_NPC_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=12 npcAccepted=36 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=96 remoteRows=196 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية. UDP selftest المعزول أكد عميلين اصطناعيين بهويتين مختلفتين وحالة مشتركة وتجاهل المدخل المكرر.
+
+فجوة مستقلة في التأهيل الاعتيادي: ست تذاكر مرحلية و12 مثيل ضيف. جدول NPC81 صالح وثابت بصفين7 و18 وميزانية أصلية40ms، وثلاث نشرات بشر صالحة401–403 تتغير فيها المواقع والاتجاهات بميزانية مستقلة50ms لكل نشرة. خمسة أحداث kind3 مرتبة تصل 1+2+2. أربع دورات قبل التأهيل تشمل قراءتين مكررتين ولا تنفذ استدعاءات التطبيق أو تستنزف الطابور. عند النشرة البشرية الثالثة تطبق صفوف NPC الثابتة مرة واحدة، ثم الأحداث4+1، ثم قراءة هادئة عند الحد الشامل لـNPC مع بقاء البشر صالحين بعده. تحقق القيم والصفوف والعدادات والترتيب واستبعاد الذات وعدم تجديد مصدر NPC. اختبار فقط؛ لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_HUMAN_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=12 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=168 remoteRows=196. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تأهيل المصدر بنشرات NPC مستقلة مع أحداث معلقة، 2026-12-10
 
 على `6f06d33803348a1e0626c8844b7fac581baf5e67`: Story48521269068/job149064318772 وUDP48521269113/job149064318087 ناجحان. ثبت في السجل عند 10:10:27.6336063Z: ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112 synthetic callbacks only. آخر خمسة تشغيلات 4/5 بسبب فشل الترجمة السابق المصحح؛ لا إعادة يدوية.
 
 فجوة مستقلة في التأهيل الاعتيادي: ست تذاكر مرحلية و12 مثيل ضيف. مصدر بشر صالح واحد ثابت بميزانيته الأصلية40ms. ثلاث نشرات NPC صالحة:71 خالٍ،72 صف7،73 صف7 بقيمة جديدة وصف18. تقبل الأحداث kind3 الخمسة تدريجياً 2+2+1 قبل اكتمال التأهيل. أربع دورات قبل التأهيل (بينها قراءتان مكررتان لنفس الزوج) لا تنفذ أي حل أو تطبيق أو تحقق اصطناعي ولا تستنزف الطابور. عند النشرة الثالثة تُطبق صفوف NPC73 فقط، ثم أربعة أحداث، ثم الحدث الأخير في دورة أخرى، وقراءة هادئة عند الحد الشامل المشترك. تحقق كل الصفوف والقيم والهوية الاصطناعية والعدادات والترتيب واستبعاد الذات وعدم تجديد مصدر البشر. اختبار فقط؛ لا تغيير إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_NPC_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=12 npcAccepted=36 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=96 remoteRows=196. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_CANONICAL_APPLY_NPC_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=12 npcAccepted=36 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=96 remoteRows=196 synthetic callbacks only في Story48523238165/job149071157167 عند 10:22:56.8631076Z؛ UDP48523238181/job149071157320 ناجح. لا إعادة يدوية. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 
