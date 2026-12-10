@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostRecipientExcursionClipHistory": {
+    "date": "2026-12-10",
+    "base": "1e7b83a4b3f856fc1d763e7ad386b6eab92d1153",
+    "validation": {
+      "story": 48486011196,
+      "storyJob": 148944937745,
+      "udp": 48486011218,
+      "udpJob": 148944937346,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_NEUTRAL_INPUT_READBACK_MOTION_PASS cases=6 frames=12 visits=24 captures=36 focusDisplacements=12 otherDisplacements=8 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: two valid connected neutral scheduler rounds in six cases (2–4 humans/two stages). Independent P1 X readback +47cm then returns exactly, other humans stationary. Highest-ID guest locally skips first accepted publication, receives return directly; faster guests infer P1 walking on second distinct movement despite zero net displacement; skipped guest stays idle for P1. Previously moving guests settle after two distinct stationary observations for host and fast recipients, not after one at slow recipient. Duplicate polls, self exclusion, exact rows, masks, assignments, source receipts and unchanged NPC11 budget/objectives. No production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_CLIP_HISTORY_PASS cases=6 frames=12 visits=24 captures=36 accepted=18 skipped=6 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 fastWalk=12 slowIdle=24 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached readback, local selection and motion-intent history only; no engine, collision, actor animation, rendering, packet loss, network transport, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostNeutralInputReadbackMotion": {
     "date": "2026-12-10",
     "base": "0030329a09bb55cec259f365573846dc7289e022",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: two new valid connected neutral pad rounds after held-input pose independence. Scheduler visits all reserved lanes without displacement, restores P1. Independent synthetic post-update readback observations move focus guest by -41 X and another guest, when present, by +43 Z. P1 remains stationary. Verify actual source capture/publication, exact perspectives and assignments, focus keeps walking despite release, other begins walking after second observed displacement, P1 stops after second stationary observation. Duplicate reads do not advance hints. NPC11 absolute rows/original receive budget and objective snapshot unchanged. Six cases across 2–4 humans/two stages. No production, guards, workflow, lab or Java handoff changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_NEUTRAL_INPUT_READBACK_MOTION_PASS cases=6 frames=12 visits=24 captures=36 focusDisplacements=12 otherDisplacements=8 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_NEUTRAL_INPUT_READBACK_MOTION_PASS cases=6 frames=12 visits=24 captures=36 focusDisplacements=12 otherDisplacements=8 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 verified in Story48486011196/job148944937745; UDP48486011218/job148944937346 success; no manual rerun.",
     "blocker": "Independent synthetic world samples only; no collision, recoil, physics, original actor, rendering, network transport, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

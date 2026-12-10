@@ -1,10 +1,20 @@
+## Chat Work — استقلال تاريخ نية المشي عند العودة لنقطة البداية، 2026-12-10
+
+على `1e7b83a4b3f856fc1d763e7ad386b6eab92d1153`: Story48486011196/job148944937745 وUDP48486011218/job148944937346 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_NEUTRAL_INPUT_READBACK_MOTION_PASS cases=6 frames=12 visits=24 captures=36 focusDisplacements=12 otherDisplacements=8 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة بعد الحركة المرصودة رغم حياد التحكم: إطاران مجدولان جديدان بتقارير تحكم محايدة متصلة. P1 يتحرك اصطناعياً +47cm في X ثم يعود تماماً والضيوف ثابتون. الضيف الأخير يتخطى اختيار الإطار الأول فقط ويقبل الثاني مباشرة. السريعون يرون حركتين فيستنتجون المشي رغم صافي إزاحة صفري، والمتخطي يبقى على الوقوف لـP1. المضيف والسريعون يتركون مشي الضيف المعني والآخر بعد عينتي ثبات، بينما المتخطي لا يحتسب أكثر من عينة واحدة. تحقق الصفوف والأقنعة والتعيينات واستبعاد الذات والقراءة المكررة والميزانيات الأصلية وNPC11 والأهداف. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_CLIP_HISTORY_PASS cases=6 frames=12 visits=24 captures=36 accepted=18 skipped=6 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 fastWalk=12 slowIdle=24. لا تشغيل محلي؛ CI التلقائي مطلوب. مصدر وعرض ونية حركة واختيار محلي اصطناعية فقط؛ لا إثبات محرك أو تصادم أو تحريك أو رسم أو فقدان شبكة أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال الإزاحة المقروءة عن حياد التحكم، 2026-12-10
 
 على `0030329a09bb55cec259f365573846dc7289e022`: Story48484779360/job148940837098 وUDP48484779601/job148940837560 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_HELD_INPUT_POSE_INDEPENDENCE_PASS cases=6 frames=24 visits=48 captures=72 blocked=12 resumed=12 npcRefresh=12 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة معاكسة: إطاران مجدولان جديدان بتقارير تحكم محايدة متصلة لكل ضيف. المجدول يزور كل منفذ بلا إزاحة ويعيد P1. رصد اصطناعي مستقل بعد التحديث وقبل capture يغير X للضيف المعني بمقدار -41cm وZ لضيف آخر عند وجوده بمقدار +43cm. P1 ثابت. تحقق من قيم المنافذ والقراءة المطلقة والنشر والمناظير واستبعاد الذات؛ الضيف المعني يبقى في المشي رغم التحرير والضيف الآخر يبدأ المشي بعد عينتين، وP1 يقف بعد عينتي الثبات. لا احتساب قراءة مكررة، ثبات التعيينات وNPC11 وميزانيته وقيم الأهداف. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_COMMITTED_HOST_NEUTRAL_INPUT_READBACK_MOTION_PASS cases=6 frames=12 visits=24 captures=36 focusDisplacements=12 otherDisplacements=8 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96. لا تشغيل محلي؛ CI التلقائي مطلوب. رصد عالم اصطناعي فقط وليس تصادماً أو ارتداداً أو فيزياء أو ممثلاً أصلياً أو رسم محرك أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_COMMITTED_HOST_NEUTRAL_INPUT_READBACK_MOTION_PASS cases=6 frames=12 visits=24 captures=36 focusDisplacements=12 otherDisplacements=8 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 في Story48486011196/job148944937745؛ UDP48486011218/job148944937346 ناجح. لا إعادة يدوية. رصد عالم اصطناعي فقط وليس تصادماً أو ارتداداً أو فيزياء أو ممثلاً أصلياً أو رسم محرك أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 
