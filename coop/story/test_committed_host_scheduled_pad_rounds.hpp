@@ -740,6 +740,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         interruptedClipHostPolls=0,interruptedClipHostRows=0,interruptedClipGuestPolls=0,interruptedClipBodyRows=0,
         interruptedClipNpcRows=0,interruptedClipObjectiveRows=0,interruptedClipNpcRefresh=0,interruptedClipBoundary=0,
         interruptedClipHeldIdle=0,interruptedClipHeldWalk=0,interruptedClipAllWalk=0,interruptedClipAllIdle=0;
+    unsigned mixedInstallCases=0,mixedInstallCaptures=0,mixedInstallPolls=0,mixedInstallAccepted=0,
+        mixedInstallSkipped=0,mixedInstallInstalls=0,mixedInstallPatches=0,mixedInstallBodyRows=0,
+        mixedInstallNpcRows=0,mixedInstallObjectiveRows=0,mixedInstallOldBoundary=0,mixedInstallNewBoundary=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -5302,6 +5305,142 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             for(uint8_t id=2;id<=count;++id)
                 assert(world.updates[id]==interruptedStartUpdates[id]+6);
             ++interruptedClipCases;
+
+            // Complete battle and objective selections advance together.
+            // Deliberately omit one local model install, NOT source ingest
+            // or consumer polling. The next patch is relative to the last
+            // poll; installation still owns the full absolute selection.
+            const auto mixedTick=acceptedLateTick;
+            const auto mixedWorld=world.worldFrames;
+            const auto mixedUpdates=world.updates;
+            const auto mixedHumans=lateGuests;
+            const auto mixedBodies=motionPrevious;
+            auto mixedNpcs=motionNpcs;
+            auto mixedFirstValues=cadenceValues;
+            mixedFirstValues[0].counter+=1;
+            auto mixedSecondValues=mixedFirstValues;
+            mixedSecondValues[1].counter+=3;
+            const auto mixedFirst=CaptureCommittedHostObjectives(host,ticket,progressScope,mixedFirstValues);
+            const auto mixedSecond=CaptureCommittedHostObjectives(host,ticket,progressScope,mixedSecondValues);
+            assert(mixedFirst&&mixedSecond&&mixedFirst->scope==progressScope&&
+                mixedSecond->scope==progressScope&&mixedFirst->records!=cadenceProgress->records&&
+                mixedSecond->records!=mixedFirst->records);
+            mixedInstallCaptures+=2;
+            for(unsigned step=0;step<3;++step){
+                for(uint8_t self=2;self<=count;++self){
+                    const bool slow=self==count,skipInstall=step==0&&!slow;
+                    const auto& old=mixedBodies[self];
+                    constexpr std::array<uint64_t,3> offsets{3,10,25};
+                    const uint64_t checkedAt=old.receiptMs+offsets[step];
+                    const uint64_t guestScene=400u+4u*stage+self;
+                    OriginalGuestLaunchMatchKey key{};
+                    key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                    key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                    key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                    auto& guest=lateGuests[self-2];
+                    auto& npcs=motionNpcs[self-2];
+                    auto& barrier=motionBarriers[self-2];
+                    const uint32_t wantTick=step?15u:14u;
+                    if(step<2){
+                        if(!step){
+                            assert(npcs.SameAcceptedFrame(interruptedNpcBaseline[self-2],checkedAt)&&
+                                npcs.Fresh(checkedAt)&&!npcs.Fresh(checkedAt+1));
+                            ++mixedInstallOldBoundary;
+                        }else assert(npcs.SameAcceptedFrame(mixedNpcs[self-2],checkedAt));
+                        // Both frames retain the zero-health row as an
+                        // explicit member; health values are authored only.
+                        const int32_t frame[]={int32_t(ticket.scene_epoch),int32_t(wantTick),2,
+                            4,110,210,310,0,1,12,120,220,320,step?375:450,0};
+                        assert(npcs.IngestScoped(key,frame,15,checkedAt,15)&&
+                            barrier.Observe(key,guestScene,guest,npcs,checkedAt));
+                        mixedNpcs[self-2]=npcs;++mixedInstallAccepted;
+                    }
+                    const uint64_t deadline=old.receiptMs+(step?25u:18u);
+                    assert(npcs.Tick()==wantTick&&npcs.SameAcceptedFrame(mixedNpcs[self-2],checkedAt)&&
+                        npcs.Fresh(deadline)&&!npcs.Fresh(deadline+1)&&
+                        guest.Tick()==mixedTick&&guest.SameAcceptedFrame(mixedHumans[self-2],checkedAt)&&
+                        guest.Fresh(old.receiptMs+80)&&!guest.Fresh(old.receiptMs+81)&&
+                        barrier.MatchesForApplication(key,guestScene,guest,npcs,checkedAt));
+                    if(step==2){assert(checkedAt==deadline);++mixedInstallNewBoundary;}
+                    const auto& selected=step?*mixedSecond:(slow?*cadenceProgress:*mixedFirst);
+                    const auto& values=step?mixedSecondValues:(slow?cadenceValues:mixedFirstValues);
+                    const auto& installedValues=skipInstall?cadenceValues:values;
+                    const unsigned changes=step==2?0u:(step==1?(slow?2u:1u):(slow?0u:1u));
+                    const uint32_t changed=step==0?(uint32_t(1)<<4):(step==1?(uint32_t(1)<<12):0u);
+                    const uint8_t visible=uint8_t(mask&~(1u<<(self-1)));
+                    GuestSceneDisplayFrame display{};
+                    assert(rosterDisplays[self-2].RefreshAndPoll(motionMissions[self-2],
+                        ticket,&selected,progressScope,progressIds,key,guestScene,barrier,guest,npcs,
+                        [&]()noexcept{return checkedAt;},display)&&display.battle.visible&&
+                        !display.battle.replaceAll&&display.battle.humanTick==mixedTick&&
+                        display.battle.npcTick==wantTick&&display.battle.allyMask==visible&&
+                        !display.battle.allyChangedMask&&display.battle.npcMask==newNpcBits&&
+                        display.battle.npcChangedMask==changed&&
+                        display.objectives.mode==GuestObjectiveDisplayMode::Patch&&
+                        !display.objectives.update.replaceAll&&display.objectives.update.scope==progressScope&&
+                        display.objectives.update.humanTick==mixedTick&&display.objectives.update.npcTick==wantTick&&
+                        display.objectives.update.rows.size()==changes&&display.objectiveRows.size()==values.size());
+                    for(unsigned i=0;i<changes;++i){
+                        const size_t row=step==0?0u:(slow?i:1u);
+                        assert(display.objectives.update.rows[i].row==row&&
+                            display.objectives.update.rows[i].value==values[row]);
+                        ++mixedInstallPatches;
+                    }
+                    if(skipInstall)++mixedInstallSkipped;
+                    else{assert(rosterModels[self-2].Install(display));++mixedInstallInstalls;}
+                    const auto model=rosterModels[self-2].ReadInstalled();
+                    assert(model&&model->visible&&model->scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(model->launch,key)&&
+                        model->humanTick==mixedTick&&model->npcTick==(skipInstall?13u:wantTick)&&
+                        model->allyMask==visible&&model->npcMask==newNpcBits&&
+                        model->objectives.size()==installedValues.size());
+                    for(size_t i=0;i<values.size();++i){
+                        assert(display.objectiveRows[i]==values[i]&&model->objectives[i]==installedValues[i]);
+                        ++mixedInstallObjectiveRows;
+                    }
+                    for(uint8_t slot=0;slot<32;++slot){
+                        OriginalNpcValue want{},installed{};
+                        if(slot==4){want={4,1,110,210,310,0};installed=skipInstall?OriginalNpcValue{4,0,110,210,310,800}:want;}
+                        if(slot==12){want={12,0,120,220,320,step?375:450};installed=want;}
+                        assert(display.battle.npcs[slot]==want&&model->npcs[slot]==installed);
+                        OriginalNpcValue received{};
+                        const bool has=bool(newNpcBits&(uint32_t(1)<<slot));
+                        assert(npcs.Read(slot,checkedAt,received)==has);
+                        if(has){assert(received==want);++mixedInstallNpcRows;}
+                    }
+                    const auto body=ReadCommittedGuestPuppetValues(motionMissions[self-2],ticket,key,
+                        guestScene,barrier,guest,npcs,motionGates[self],motionPools[self],
+                        motionIdentities[self],true,true,checkedAt);
+                    CommittedBodyMotionDisplayState quiet{};
+                    assert(body&&clipGuests[self-2].Poll(ticket,self,old.localLifetime,42,body,quiet)&&
+                        !quiet.display.replaceAll&&!quiet.display.addedMask&&!quiet.display.retiredMask&&
+                        !quiet.display.movedMask&&quiet.display.current.ticket==ticket&&
+                        quiet.display.current.self==self&&quiet.display.current.sourceTick==mixedTick&&
+                        quiet.display.current.receiptMs==old.receiptMs&&quiet.display.current.visibleMask==visible&&
+                        quiet.display.current.localLifetime==old.localLifetime);
+                    for(uint8_t id=1;id<=4;++id){
+                        const bool has=bool(visible&(1u<<(id-1)));
+                        assert(quiet.desiredClip[id]==(has?1u:0u));
+                        if(!has){
+                            assert(!model->allies[id].id&&!display.battle.allies[id].id&&
+                                !quiet.display.current.bodies[id].id);
+                            continue;
+                        }
+                        const auto& row=old.bodies[id];
+                        OriginalHostAvatar got{};
+                        assert(guest.ReadRemote(id,checkedAt,got)&&model->allies[id]==got&&
+                            display.battle.allies[id]==got&&got.x==row.xCm&&got.y==row.yCm&&
+                            got.z==row.zCm&&got.yaw==row.yawCentiDeg&&got.flags==row.flags&&
+                            SameBodyDisplayAssignment(quiet.display.current.bodies[id],row)&&
+                            SameBodyDisplayPose(quiet.display.current.bodies[id],row));
+                        ++mixedInstallBodyRows;
+                    }
+                    ++mixedInstallPolls;
+                }
+            }
+            assert(world.worldFrames==mixedWorld&&world.updates==mixedUpdates&&
+                latePublisher.AcceptedTick()==mixedTick&&acceptedLateTick==mixedTick&&!scheduler.Quarantined());
+            ++mixedInstallCases;
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -5571,6 +5710,15 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" npcRefresh="<<interruptedClipNpcRefresh<<" boundary="<<interruptedClipBoundary
         <<" heldIdle="<<interruptedClipHeldIdle<<" heldWalk="<<interruptedClipHeldWalk
         <<" allWalk="<<interruptedClipAllWalk<<" allIdle="<<interruptedClipAllIdle<<" fixture only\n";
+
+    assert(mixedInstallCases==6&&mixedInstallCaptures==12&&mixedInstallPolls==36&&mixedInstallAccepted==24&&
+        mixedInstallSkipped==6&&mixedInstallInstalls==30&&mixedInstallPatches==24&&mixedInstallBodyRows==84&&
+        mixedInstallNpcRows==72&&mixedInstallObjectiveRows==72&&mixedInstallOldBoundary==12&&mixedInstallNewBoundary==12);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_MIXED_BATTLE_OBJECTIVE_INSTALL_PASS cases="<<mixedInstallCases
+        <<" captures="<<mixedInstallCaptures<<" polls="<<mixedInstallPolls<<" npcAccepted="<<mixedInstallAccepted
+        <<" skippedInstalls="<<mixedInstallSkipped<<" installs="<<mixedInstallInstalls<<" patches="<<mixedInstallPatches
+        <<" bodyRows="<<mixedInstallBodyRows<<" npcRows="<<mixedInstallNpcRows<<" objectiveRows="<<mixedInstallObjectiveRows
+        <<" oldBoundary="<<mixedInstallOldBoundary<<" newBoundary="<<mixedInstallNewBoundary<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.

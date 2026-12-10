@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostMixedBattleObjectiveInstall": {
+    "date": "2026-12-10",
+    "base": "80dd0da6d56d38c1cb250c4e3bdeacfa08311cd5",
+    "validation": {
+      "story": 48494217468,
+      "storyJob": 148972339837,
+      "udp": 48494217427,
+      "udpJob": 148972339623,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_INTERRUPTED_CLIP_STREAK_PASS cases=6 frames=36 visits=72 captures=108 hostPolls=72 hostRows=144 guestPolls=144 bodyRows=336 npcRows=288 objectiveRows=288 npcRefresh=12 boundary=12 heldIdle=36 heldWalk=36 allWalk=48 allIdle=24",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: two independently captured complete objective selections and two valid complete NPC14/15 updates while exact human source remains unchanged. NPC14 keeps slot4 as explicit zero-health flag1 member; NPC15 changes only slot12 health. First objective row0 counter increases then row1 independently increases. Highest-ID recipient installs NPC14 with prior objective selection; other recipients poll both first changes but omit that entire model install. Next patch lists only slot12 and row1 for fast consumers, whereas slow objective consumer receives both rows. Full absolute installation must recover both missed values and converge for everyone; quiet third read at inclusive NPC15 deadline. Verify all rows, unchanged body assignments/idle clips, human receipt and scheduler/publisher, original NPC13 deadline at refresh. Six cases across 2–4 humans/two stages. No production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_MIXED_BATTLE_OBJECTIVE_INSTALL_PASS cases=6 captures=12 polls=36 npcAccepted=24 skippedInstalls=6 installs=30 patches=24 bodyRows=84 npcRows=72 objectiveRows=72 oldBoundary=12 newBoundary=12 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached synthetic battle health/counter selection and model installation only; no actual damage, death, engine objective transitions, rendering, network transport, TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostInterruptedClipStreak": {
     "date": "2026-12-10",
     "base": "5f60f555e61b5ae0f7aadaf222a00706fb4a2a95",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: six valid neutral scheduler frames, independently sampled P1 X steps 4/0/4/4/0/0 cm at 10ms receiver intervals for all recipients. Continue prior divergent clip histories with no reset: initially idle consumers cannot combine interrupted movement observations; initially walking consumer cannot combine interrupted stationary observations. All converge to walking at fourth sample, retain at fifth, idle at sixth. Exact rows, assignment, scope and self exclusion, duplicate polls, no source age renewal. Independent identical NPC13 refresh at prior fast-recipient NPC12 inclusive boundary with 60ms budget, all final polls at NPC13 inclusive deadline. Objectives unchanged. Six cases across 2–4 humans/two stages. No production, thresholds, guards, workflow, lab or Java handoff changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_INTERRUPTED_CLIP_STREAK_PASS cases=6 frames=36 visits=72 captures=108 hostPolls=72 hostRows=144 guestPolls=144 bodyRows=336 npcRows=288 objectiveRows=288 npcRefresh=12 boundary=12 heldIdle=36 heldWalk=36 allWalk=48 allIdle=24 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_INTERRUPTED_CLIP_STREAK_PASS cases=6 frames=36 visits=72 captures=108 hostPolls=72 hostRows=144 guestPolls=144 bodyRows=336 npcRows=288 objectiveRows=288 npcRefresh=12 boundary=12 heldIdle=36 heldWalk=36 allWalk=48 allIdle=24 verified in Story48494217468/job148972339837; UDP48494217427/job148972339623 success; no manual rerun.",
     "blocker": "Detached synthetic world samples and cosmetic intent only; no actual engine, actor animation, network timing or transport, TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
