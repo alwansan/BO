@@ -1,3 +1,13 @@
+## Chat Work — استقلال اللعب عن فقدان مظهر محلي للمضيف، 2026-12-10
+
+على `6f3345c4963c8f97d3c65c91285ad57225e3fd65`: Story48465560299/job148876552141 وUDP48465560310/job148876552061 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_DIVERGENCE_PASS cases=12 frames=24 visits=56 rows=80 accepted=24 held=12 caught=12 delivered=68 displayRows=200 movedBits=88 npcRefresh=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة: ست حالات ضمن 2–4 بشر ومرحلتين بعد مراحل العرض السابقة. إشغال خانة مظهر محلية اصطناعية مثبتة للمضيف بعد قراءة حالية صحيحة؛ بوابة المضيف تتعطل وتختفي صفوفه البعيدة مرة واحدة. إطاران مجدولان بمدخلات صالحة وحركة P1 مستقلة: الأول والخانة مشغولة والثاني بعد عودتها فارغة؛ لا إعادة تنشيط للبوابة المعطلة أو تكرار الإخفاء. يبقى تحديث المنافذ والتقاط العالم والمصرف والتسلسل والقراءات الأصلية للمضيف والضيوف سليماً، وعرض كل ضيف يحتفظ بتعيينه ويغير الصفوف المعنية فقط مع استبعاد الذات وميزانية الاستلام وقيم NPC الأصلية. لا تغيير إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_LOSS_CONTINUITY_PASS cases=6 frames=12 visits=24 rows=36 retired=12 hidden=12 hostRows=24 guestViews=24 guestRows=56 movedBits=36. لا تشغيل محلي؛ CI التلقائي مطلوب. موارد وعالم وعرض اصطناعي معزول فقط؛ لا تخصيص NPC حقيقي أو رسم أو محرك أو حقن تحكم أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — اختلاف عرض العودة عند تخطي استلام إطار منشور، 2026-12-10
 
 على `363f325dd6b67c38ca804aa4ce94a7632db42bb5`: Story48464404387/job148872616978 وUDP48464404428/job148872616825 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_UNPUBLISHED_EXCURSION_DISPLAY_PASS cases=12 frames=36 visits=84 rows=120 declined=12 accepted=24 held=40 returned=40 current=40 displayRows=300 movedBits=28 selfSuppressed=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.

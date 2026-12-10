@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostLocalAppearanceLossContinuity": {
+    "date": "2026-12-10",
+    "base": "6f3345c4963c8f97d3c65c91285ad57225e3fd65",
+    "validation": {
+      "story": 48465560299,
+      "storyJob": 148876552141,
+      "udp": 48465560310,
+      "udpJob": 148876552061,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_DIVERGENCE_PASS cases=12 frames=24 visits=56 rows=80 accepted=24 held=12 caught=12 delivered=68 displayRows=200 movedBits=88 npcRefresh=12",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: independently model host-local pinned appearance slot occupation in each of six 2–4-human/two-stage cases, after previous display checks. Actual current host body reader invalidates existing local gate, retires its remote rows once. Two genuine synthetic scheduler frames with new valid pad reports and independent P1 motion: first while slot occupied, second after original blank slot restored. Host gate stays poisoned, display stays hidden without repeated retirement, but authoritative host source, scheduler visits, exact full captured poses, contiguous accepted publication, all guest scoped inboxes/qualified gates and stable guest display assignments remain current. Check self exclusion, exact guest moved masks and NPC source/receipt boundaries. No same-stage gate reset, production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_LOCAL_APPEARANCE_LOSS_CONTINUITY_PASS cases=6 frames=12 visits=24 rows=36 retired=12 hidden=12 hostRows=24 guestViews=24 guestRows=56 movedBits=36 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic local appearance resource and detached values only; no actual NPC allocation, render, original engine, controller injection, TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostRecipientExcursionDivergence": {
     "date": "2026-12-10",
     "base": "363f325dd6b67c38ca804aa4ce94a7632db42bb5",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: separate accepted-publication recipient divergence from the prior declined publication and generic receiver-skip test. Refresh valid independent NPC tick2 once per guest without human age renewal. Twelve rotating omitted-recipient cycles in 2–4 humans and two stages, same actual synthetic scheduler, accepted sink, scoped inboxes, qualified gates and displays. Publish P1/focus excursion and exact return, both accepted; only focus guest misses first projection, receives final complete source directly with tick+2. Host and other guests observe two exact changes with self exclusion; focus retains earlier tick/receipt and sees no remote movement hint on catch-up because visible poses equal its previous absolute state. Verify exact rows, assignments, source budgets, counters and unchanged NPC values. No missed frame replay, production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_DIVERGENCE_PASS cases=12 frames=24 visits=56 rows=80 accepted=24 held=12 caught=12 delivered=68 displayRows=200 movedBits=88 npcRefresh=12 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_DIVERGENCE_PASS cases=12 frames=24 visits=56 rows=80 accepted=24 held=12 caught=12 delivered=68 displayRows=200 movedBits=88 npcRefresh=12 verified in Story48465560299/job148876552141; UDP48465560310/job148876552061 success; no manual rerun.",
     "blocker": "Synthetic scheduler, deliberately omitted offline delivery and detached body/NPC values only; no actual network loss, recovery, native engine, renderer or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
