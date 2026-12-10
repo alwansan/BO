@@ -550,3 +550,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_small_argument_math_archive.mjs
       - name: Verify host hyperbolic archive only
         run: node qa/black-android-emulator/verify_host_hyperbolic_archive.mjs
+      - name: Verify host atan2 archive only
+        run: node qa/black-android-emulator/verify_host_atan2_archive.mjs
