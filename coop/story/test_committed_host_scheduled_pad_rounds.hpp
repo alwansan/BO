@@ -706,6 +706,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     unsigned npcTravelCases=0,npcTravelPolls=0,npcTravelAccepted=0,npcTravelHeld=0,
         npcTravelReturned=0,npcTravelSkipped=0,npcTravelQuiet=0,npcTravelChanged=0,
         npcTravelRows=0,npcTravelBodies=0,npcTravelObjectives=0;
+    unsigned npcCadenceCases=0,npcCadenceCaptures=0,npcCadencePolls=0,npcCadenceAccepted=0,
+        npcCadenceHeld=0,npcCadenceBoundary=0,npcCadencePatches=0,npcCadenceRows=0,
+        npcCadenceBodies=0,npcCadenceObjectives=0,npcCadenceQuiet=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -3446,6 +3449,144 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             assert(world.worldFrames==patchWorld&&world.updates==patchUpdates&&
                 latePublisher.AcceptedTick()==patchTick&&acceptedLateTick==patchTick);
             ++npcTravelCases;
+
+            // Distinct, valid NPC ticks can carry exactly the same full
+            // table. They refresh only their own receive budget, not
+            // absolute display rows, the human source, or objective age.
+            // Deliberately use a short remaining receive budget for the
+            // new frames, including one handoff at its inclusive limit.
+            auto cadenceBaseline=motionNpcs;
+            auto cadenceValues=secondValues;
+            cadenceValues[1].counter+=2;
+            const auto cadenceProgress=CaptureCommittedHostObjectives(host,ticket,
+                progressScope,cadenceValues);
+            assert(cadenceProgress&&cadenceProgress->scope==progressScope&&
+                cadenceProgress->records!=secondObjectives->records);
+            ++npcCadenceCaptures;
+            constexpr std::array<uint64_t,5> cadenceOffsets{10,16,22,24,25};
+            for(unsigned step=0;step<cadenceOffsets.size();++step){
+                for(uint8_t self=2;self<=count;++self){
+                    const bool slow=self==count;
+                    const bool advanceNpc=slow?(step==1||step==3):(step==0||step==2);
+                    const auto& old=motionPrevious[self];
+                    const uint64_t checkedAt=old.receiptMs+cadenceOffsets[step];
+                    const uint64_t guestScene=400u+4u*stage+self;
+                    OriginalGuestLaunchMatchKey key{};
+                    key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                    key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                    key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                    auto& guest=lateGuests[self-2];
+                    auto& npcs=motionNpcs[self-2];
+                    auto& barrier=motionBarriers[self-2];
+                    const uint32_t wantTick=slow?(step==0?8u:(step<3?9u:10u)):
+                        (step<2?9u:10u);
+                    const uint64_t npcDeadline=old.receiptMs+
+                        (slow?(step==0?108u:(step<3?28u:36u)):(step<2?22u:34u));
+                    if(advanceNpc){
+                        const auto previous=npcs;
+                        assert(previous.Fresh(checkedAt)&&
+                            previous.SameAcceptedFrame(cadenceBaseline[self-2],checkedAt));
+                        if(!slow&&step==2){
+                            assert(previous.Fresh(checkedAt)&&!previous.Fresh(checkedAt+1));
+                            ++npcCadenceBoundary;
+                        }
+                        const int32_t identical[]={int32_t(ticket.scene_epoch),int32_t(wantTick),2,
+                            4,110,210,310,800,0,12,120,220,320,450,0};
+                        assert(npcs.IngestScoped(key,identical,15,checkedAt,12)&&
+                            !npcs.SameAcceptedFrame(previous,checkedAt)&&
+                            barrier.Observe(key,guestScene,guest,npcs,checkedAt));
+                        cadenceBaseline[self-2]=npcs;++npcCadenceAccepted;
+                    }else ++npcCadenceHeld;
+                    const bool newObjective=slow||step>=1;
+                    const bool objectiveChanged=slow?step==0:step==1;
+                    const auto& chosen=newObjective?*cadenceProgress:*secondObjectives;
+                    const auto& values=newObjective?cadenceValues:secondValues;
+                    const uint8_t visible=uint8_t(mask&~(1u<<(self-1)));
+                    assert(guest.Tick()==patchTick&&guest.Fresh(old.receiptMs+80)&&
+                        !guest.Fresh(old.receiptMs+81)&&
+                        guest.SameAcceptedFrame(humanBaseline[self-2],checkedAt)&&
+                        npcs.Tick()==wantTick&&
+                        npcs.SameAcceptedFrame(cadenceBaseline[self-2],checkedAt)&&
+                        npcs.Fresh(npcDeadline)&&!npcs.Fresh(npcDeadline+1)&&
+                        barrier.MatchesForApplication(key,guestScene,guest,npcs,checkedAt));
+                    GuestSceneDisplayFrame display{};
+                    assert(rosterDisplays[self-2].RefreshAndPoll(motionMissions[self-2],
+                        ticket,&chosen,progressScope,progressIds,key,guestScene,
+                        barrier,guest,npcs,[&]()noexcept{return checkedAt;},display)&&
+                        display.battle.visible&&!display.battle.replaceAll&&
+                        display.battle.scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(display.battle.launch,key)&&
+                        display.battle.humanTick==patchTick&&display.battle.npcTick==wantTick&&
+                        display.battle.allyMask==visible&&!display.battle.allyChangedMask&&
+                        display.battle.npcMask==newNpcBits&&!display.battle.npcChangedMask&&
+                        display.objectives.mode==GuestObjectiveDisplayMode::Patch&&
+                        !display.objectives.update.replaceAll&&
+                        display.objectives.update.scope==progressScope&&
+                        display.objectives.update.humanTick==patchTick&&
+                        display.objectives.update.npcTick==wantTick&&
+                        display.objectives.update.rows.size()==(objectiveChanged?1u:0u)&&
+                        display.objectiveRows.size()==values.size());
+                    if(objectiveChanged){
+                        assert(display.objectives.update.rows[0].row==1&&
+                            display.objectives.update.rows[0].value==values[1]);
+                        ++npcCadencePatches;
+                    }
+                    assert(rosterModels[self-2].Install(display));
+                    const auto model=rosterModels[self-2].ReadInstalled();
+                    assert(model&&model->visible&&model->scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(model->launch,key)&&
+                        model->humanTick==patchTick&&model->npcTick==wantTick&&
+                        model->allyMask==visible&&model->npcMask==newNpcBits&&
+                        model->objectives.size()==values.size());
+                    for(size_t i=0;i<values.size();++i){
+                        assert(model->objectives[i]==values[i]&&display.objectiveRows[i]==values[i]);
+                        ++npcCadenceObjectives;
+                    }
+                    for(uint8_t slot=0;slot<32;++slot){
+                        OriginalNpcValue want{};
+                        if(slot==4)want={4,0,110,210,310,800};
+                        if(slot==12)want={12,0,120,220,320,450};
+                        assert(model->npcs[slot]==want&&display.battle.npcs[slot]==want);
+                        OriginalNpcValue got{};
+                        const bool has=bool(newNpcBits&(uint32_t(1)<<slot));
+                        assert(npcs.Read(slot,checkedAt,got)==has);
+                        if(has){assert(got==want);++npcCadenceRows;}
+                    }
+                    const auto body=ReadCommittedGuestPuppetValues(motionMissions[self-2],
+                        ticket,key,guestScene,barrier,guest,npcs,motionGates[self],
+                        motionPools[self],motionIdentities[self],true,true,checkedAt);
+                    CommittedBodyMotionDisplayState clip{};
+                    assert(body&&clipGuests[self-2].Poll(ticket,self,old.localLifetime,42,body,clip)&&
+                        !clip.display.replaceAll&&!clip.display.addedMask&&!clip.display.retiredMask&&
+                        !clip.display.movedMask&&clip.display.current.ticket==ticket&&
+                        clip.display.current.self==self&&clip.display.current.sourceTick==patchTick&&
+                        clip.display.current.receiptMs==old.receiptMs&&
+                        clip.display.current.localLifetime==old.localLifetime&&
+                        clip.display.current.visibleMask==visible);
+                    for(uint8_t id=1;id<=4;++id){
+                        const bool has=bool(visible&(1u<<(id-1)));
+                        assert(clip.desiredClip[id]==(has?((id==1||id==lossFocus)?2u:1u):0u));
+                        if(!has){
+                            assert(!model->allies[id].id&&!display.battle.allies[id].id&&
+                                !clip.display.current.bodies[id].id);
+                            continue;
+                        }
+                        const auto& row=old.bodies[id];
+                        OriginalHostAvatar got{};
+                        assert(guest.ReadRemote(id,checkedAt,got)&&model->allies[id]==got&&
+                            display.battle.allies[id]==got&&got.x==row.xCm&&got.y==row.yCm&&
+                            got.z==row.zCm&&got.yaw==row.yawCentiDeg&&got.flags==row.flags&&
+                            SameBodyDisplayAssignment(clip.display.current.bodies[id],row)&&
+                            SameBodyDisplayPose(clip.display.current.bodies[id],row));
+                        ++npcCadenceBodies;
+                    }
+                    ++npcCadencePolls;
+                    if(step==4)++npcCadenceQuiet;
+                }
+            }
+            assert(world.worldFrames==patchWorld&&world.updates==patchUpdates&&
+                latePublisher.AcceptedTick()==patchTick&&acceptedLateTick==patchTick);
+            ++npcCadenceCases;
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -3619,6 +3760,17 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" returned="<<npcTravelReturned<<" skipped="<<npcTravelSkipped<<" quiet="<<npcTravelQuiet
         <<" changedRows="<<npcTravelChanged<<" npcRows="<<npcTravelRows
         <<" bodyRows="<<npcTravelBodies<<" objectiveRows="<<npcTravelObjectives<<" fixture only\n";
+
+    assert(npcCadenceCases==6&&npcCadenceCaptures==6&&npcCadencePolls==60&&
+        npcCadenceAccepted==24&&npcCadenceHeld==36&&npcCadenceBoundary==6&&
+        npcCadencePatches==12&&npcCadenceRows==120&&npcCadenceBodies==140&&
+        npcCadenceObjectives==120&&npcCadenceQuiet==12);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_NPC_UNCHANGED_TICK_CADENCE_PASS cases="<<npcCadenceCases
+        <<" captures="<<npcCadenceCaptures<<" polls="<<npcCadencePolls
+        <<" accepted="<<npcCadenceAccepted<<" held="<<npcCadenceHeld
+        <<" boundary="<<npcCadenceBoundary<<" objectivePatches="<<npcCadencePatches
+        <<" npcRows="<<npcCadenceRows<<" bodyRows="<<npcCadenceBodies
+        <<" objectiveRows="<<npcCadenceObjectives<<" quiet="<<npcCadenceQuiet<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.

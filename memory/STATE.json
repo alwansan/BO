@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostNpcUnchangedTickCadence": {
+    "date": "2026-12-10",
+    "base": "c017675c193e31b9113cdf0a5432cafa9979c36e",
+    "validation": {
+      "story": 48480750871,
+      "storyJob": 148927454394,
+      "udp": 48480750898,
+      "udpJob": 148927454380,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_NPC_EXCURSION_DIVERGENCE_PASS cases=6 polls=36 accepted=18 held=6 returned=6 skipped=6 quiet=12 changedRows=24 npcRows=72 bodyRows=84 objectiveRows=72",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: distinct valid NPC ticks9/10 with identical full rows after verified excursion convergence, opposite per-recipient timing. Short remaining 12ms receive budgets for new frames; fast recipients accept at relative10/22, slow at16/24, including exact inclusive boundary for fast. Independent objective row1 counter advances in opposite order. Every poll asserts zero NPC/ally changes, exact objective patches, absolute rows, stable body assignments/clip intent, original human frame/80ms deadline, exact NPC receipt identity/deadlines and publisher/scheduler unchanged. Six cases across 2–4 humans/two stages. No production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_NPC_UNCHANGED_TICK_CADENCE_PASS cases=6 captures=6 polls=60 accepted=24 held=36 boundary=6 objectivePatches=12 npcRows=120 bodyRows=140 objectiveRows=120 quiet=12 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic repeated values on distinct valid full frames and local receipt clocks only; no actual NPC update cadence, network transport, objective completion, renderer, engine, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostNpcExcursionDivergence": {
     "date": "2026-12-10",
     "base": "04b96524a21a58ce0b2acd97be48bb49f5af1e72",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: independent full NPC displacement and health values after verified objective convergence. Six cases across 2–4 humans/two stages. Tick7 moves slot4 in XYZ with stable health; highest-ID guest skips it. Tick8 returns slot4 to original coordinates while only slot12 health changes. Recipients that observed tick7 see both changed rows; the recipient that skipped it sees only slot12 change. Full absolute tables converge; quiet repeat, exact rows, unchanged objectives, human assignments and clip intent, original human and per-recipient NPC receipt budgets, scheduler and publisher unchanged. No production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_COMMITTED_HOST_NPC_EXCURSION_DIVERGENCE_PASS cases=6 polls=36 accepted=18 held=6 returned=6 skipped=6 quiet=12 changedRows=24 npcRows=72 bodyRows=84 objectiveRows=72 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_NPC_EXCURSION_DIVERGENCE_PASS cases=6 polls=36 accepted=18 held=6 returned=6 skipped=6 quiet=12 changedRows=24 npcRows=72 bodyRows=84 objectiveRows=72 verified in Story48480750871/job148927454394; UDP48480750898/job148927454380 success; no manual rerun.",
     "blocker": "Synthetic NPC absolute coordinates and health, skipped local selection only; no actual AI movement, damage, network loss, rendering, engine, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
