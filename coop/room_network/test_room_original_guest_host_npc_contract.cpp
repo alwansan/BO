@@ -1,4 +1,5 @@
 #include "room_original_guest_host_npc_contract.hpp"
+#include "../story/test_canonical_empty_supersedes_deferred_npc.hpp"
 #include <cassert>
 #include <iostream>
 #include <thread>
@@ -74,6 +75,7 @@ static void TestNpcApplyFramePin(){
  std::cout<<"ORIGINAL_NPC_APPLY_PINNED_FRAME_PASS five callback-boundary source replacements/revocations, no mixed batch or repeat after uncertain mutation; synthetic only\n";
 }
 int main(){
+ bo_story::TestCanonicalEmptySupersedesDeferredNpc();
  TestNpcApplyFramePin();
  blackcoop::OriginalGuestHostNpcInbox s;
  blackcoop::OriginalNpcValue v{};
