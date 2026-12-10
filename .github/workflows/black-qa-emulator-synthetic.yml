@@ -472,3 +472,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_search_tree_failure_archive.mjs
       - name: Verify host address conversion archive only
         run: node qa/black-android-emulator/verify_host_address_codec_archive.mjs
+      - name: Verify host regular expression archive only
+        run: node qa/black-android-emulator/verify_host_regex_archive.mjs
