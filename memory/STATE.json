@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostStationaryRecipientCadence": {
+    "date": "2026-12-10",
+    "base": "f659826936cc12fddd54c60386c9e4310a60074c",
+    "validation": {
+      "story": 48482036076,
+      "storyJob": 148931727516,
+      "udp": 48482036172,
+      "udpJob": 148931727182,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_NPC_UNCHANGED_TICK_CADENCE_PASS cases=6 captures=6 polls=60 accepted=24 held=36 boundary=6 objectivePatches=12 npcRows=120 bodyRows=140 objectiveRows=120 quiet=12",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: three new accepted scheduler frames with valid connected stationary reports and identical full human poses after verified NPC cadence. Host and fast guests see two distinct stationary frames before idle; highest-ID guest skips first and needs third. Duplicate polls never count as observations. Exact per-recipient source ticks and receive clocks, unchanged human pose/assignment masks, existing NPC10 frame/absolute rows/receive deadline including inclusive boundary for fast final poll, unchanged objective values and patch masks; no production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_STATIONARY_RECIPIENT_CADENCE_PASS cases=6 frames=18 visits=36 captures=54 hostPolls=36 hostRows=72 guestPolls=72 accepted=30 skipped=6 walkingPolls=36 idlePolls=36 boundary=6 bodyRows=168 npcRows=144 objectiveRows=144 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic scheduler world, stationary pose values, local selection and cosmetic clip intent only; no actual engine movement, renderer, transport, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostNpcUnchangedTickCadence": {
     "date": "2026-12-10",
     "base": "c017675c193e31b9113cdf0a5432cafa9979c36e",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: distinct valid NPC ticks9/10 with identical full rows after verified excursion convergence, opposite per-recipient timing. Short remaining 12ms receive budgets for new frames; fast recipients accept at relative10/22, slow at16/24, including exact inclusive boundary for fast. Independent objective row1 counter advances in opposite order. Every poll asserts zero NPC/ally changes, exact objective patches, absolute rows, stable body assignments/clip intent, original human frame/80ms deadline, exact NPC receipt identity/deadlines and publisher/scheduler unchanged. Six cases across 2–4 humans/two stages. No production, guards, workflow, lab or Java handoff changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_NPC_UNCHANGED_TICK_CADENCE_PASS cases=6 captures=6 polls=60 accepted=24 held=36 boundary=6 objectivePatches=12 npcRows=120 bodyRows=140 objectiveRows=120 quiet=12 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_NPC_UNCHANGED_TICK_CADENCE_PASS cases=6 captures=6 polls=60 accepted=24 held=36 boundary=6 objectivePatches=12 npcRows=120 bodyRows=140 objectiveRows=120 quiet=12 verified in Story48482036076/job148931727516; UDP48482036172/job148931727182 success; no manual rerun.",
     "blocker": "Synthetic repeated values on distinct valid full frames and local receipt clocks only; no actual NPC update cadence, network transport, objective completion, renderer, engine, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

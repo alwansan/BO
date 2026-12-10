@@ -1,10 +1,20 @@
+## Chat Work — استقلال توقيت الوقوف عند تخطي إطار بشري ثابت، 2026-12-10
+
+على `f659826936cc12fddd54c60386c9e4310a60074c`: Story48482036076/job148931727516 وUDP48482036172/job148931727182 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_NPC_UNCHANGED_TICK_CADENCE_PASS cases=6 captures=6 polls=60 accepted=24 held=36 boundary=6 objectivePatches=12 npcRows=120 bodyRows=140 objectiveRows=120 quiet=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة بعد دورية NPC: ثلاثة إطارات بشرية مقبولة جديدة بتقارير pad متصلة صالحة ومحاور حركة صفرية؛ P1 والضيف المعني ثابتان مع بقية القيم. المضيف والضيوف السريعون يتركون المشي بعد عينتي وقوف جديدتين؛ الضيف الأخير يتخطى أول إطار ويبقى في المشي حتى الإطار الثالث. قراءتان لكل إطار دون احتساب المكررة. تحقق من عدم تغير الوضعية أو التعيينات والأقنعة، التوقيت والتسلسل المستقل لكل منظور، ثبات NPC10 وقيم الأهداف وميزانية NPC بما فيها الحد الشامل في آخر قراءة للسريعين، وعدم ترقيع صفوف ثابتة. ست حالات ضمن 2–4 بشر ومرحلتين. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_STATIONARY_RECIPIENT_CADENCE_PASS cases=6 frames=18 visits=36 captures=54 hostPolls=36 hostRows=72 guestPolls=72 accepted=30 skipped=6 walkingPolls=36 idlePolls=36 boundary=6 bodyRows=168 npcRows=144 objectiveRows=144. لا تشغيل محلي؛ CI التلقائي مطلوب. عالم مجدول ووضعيات ونية حركة وقيم عرض اصطناعية فقط؛ لا إثبات محرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال دورية تحديث NPC بالقيم نفسها، 2026-12-10
 
 على `c017675c193e31b9113cdf0a5432cafa9979c36e`: Story48480750871/job148927454394 وUDP48480750898/job148927454380 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_NPC_EXCURSION_DIVERGENCE_PASS cases=6 polls=36 accepted=18 held=6 returned=6 skipped=6 quiet=12 changedRows=24 npcRows=72 bodyRows=84 objectiveRows=72. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة: إطارا NPC9/10 صالحان بجدول مطلق مطابق للجدول السابق. ست حالات ضمن 2–4 بشر ومرحلتين؛ الضيوف السريعون يقبلون الإطارين عند +10/+22 والضيف الأخير +16/+24 من استلام البشر الحالي. ميزانية متبقية12ms صالحة لكل إطار جديد، وتسليم السريع الثاني عند الحد الشامل السابق. تحديث مستقل لعداد الهدف الثاني في الترتيب المعاكس عند أول مرحلتين. لا تغير في أقنعة NPC/البشر رغم تقدم tick، ترقيع الهدف مرة واحدة لكل مستلم، وتحقق كامل الصفوف المطلقة والتعيينات ونية المشي وعمر البشر الأصلي80ms وهويات إطارات NPC ومواعيد انتهائها المستقلة، المجدول والمصرف بلا تقدم. قراءة أخيرة هادئة. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_COMMITTED_HOST_NPC_UNCHANGED_TICK_CADENCE_PASS cases=6 captures=6 polls=60 accepted=24 held=36 boundary=6 objectivePatches=12 npcRows=120 bodyRows=140 objectiveRows=120 quiet=12. لا تشغيل محلي؛ CI التلقائي مطلوب. إطارات وقيم وساعات اصطناعية فقط؛ لا إثبات لدورية المحرك أو نقل شبكة أو رسم أو تقدم هدف فعلي أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_COMMITTED_HOST_NPC_UNCHANGED_TICK_CADENCE_PASS cases=6 captures=6 polls=60 accepted=24 held=36 boundary=6 objectivePatches=12 npcRows=120 bodyRows=140 objectiveRows=120 quiet=12 في Story48482036076/job148931727516؛ UDP48482036172/job148931727182 ناجح. لا إعادة يدوية. إطارات وقيم وساعات اصطناعية فقط؛ لا إثبات لدورية المحرك أو نقل شبكة أو رسم أو تقدم هدف فعلي أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 
