@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostObjectivePatchSkipRecovery": {
+    "date": "2026-12-10",
+    "base": "43f844de628443f1834b6af4a2dc634df8b4b80c",
+    "validation": {
+      "story": 48478202684,
+      "storyJob": 148918884479,
+      "udp": 48478202567,
+      "udpJob": 148918884492,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_MOTION_AFTER_NPC_REPLACEMENT_PASS cases=6 frames=12 visits=24 captures=36 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: two independent host objective captures after verified scheduler motion and NPC replacement. First changes row0 only, second additionally row1. Six cases across 2–4 humans/two stages. Highest-ID recipient retains baseline selection through first step; all other recipients poll the row0 patch but deliberately do not install it. On second selection, slow consumers get both patch rows, fast consumers only row1, yet absolute model installs both and converges for every guest. Quiet repeat, exact row order/counter/state, unchanged NPC full frame, human accepted frame/assignments/clip intent and original receive budgets, unchanged scheduler/publisher. No production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_OBJECTIVE_PATCH_SKIP_RECOVERY_PASS cases=6 captures=12 polls=36 installs=30 held=6 skippedInstall=6 converged=12 quiet=12 patchRows=24 objectiveRows=72 installedRows=72 bodyRows=84 npcRows=72 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic detached objective captures, selection and local model installation only; no objective age or network order inferred, no native objective completion, actual HUD, renderer, engine, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostMotionAfterNpcReplacement": {
     "date": "2026-12-10",
     "base": "95f9baa7163b522b5a4492d1190e96671f8b3d71",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: reciprocal independence after NPC roster replacement. Six cases across 2–4 humans/two stages. Two new valid connected pad batches and scheduler captures, independent P1 motion and selected guest motion, exact accepted publisher ticks, real staged host/guest ingress and existing gates/consumers. Reuse existing NPC tick6 inboxes and objective snapshot, battle display/model and motion histories; exact per-perspective masks, current poses/assignments, two-sample clip transition and duplicate read, zero NPC/objective patches, same accepted NPC frame and original NPC receive deadline. Previous counters intact; no production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_COMMITTED_HOST_MOTION_AFTER_NPC_REPLACEMENT_PASS cases=6 frames=12 visits=24 captures=36 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_MOTION_AFTER_NPC_REPLACEMENT_PASS cases=6 frames=12 visits=24 captures=36 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 verified in Story48478202684/job148918884479; UDP48478202567/job148918884492 success; no manual rerun.",
     "blocker": "Synthetic scheduler IO, detached poses, NPC/objective values and cosmetic clip intent; not actual engine motion, damage, rendering, network transport, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

@@ -700,6 +700,9 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
     unsigned resumeCases=0,resumeFrames=0,resumeVisits=0,resumeCaptures=0,
         resumeHostPolls=0,resumeHostRows=0,resumeGuestPolls=0,resumeBodyRows=0,
         resumeNpcRows=0,resumeObjectiveRows=0;
+    unsigned patchCases=0,patchCaptures=0,patchPolls=0,patchInstalls=0,
+        patchHeld=0,patchSkippedInstall=0,patchConverged=0,patchQuiet=0,
+        patchRows=0,patchObjectiveRows=0,patchInstalledRows=0,patchBodyRows=0,patchNpcRows=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -3178,6 +3181,145 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             for(uint8_t id=2;id<=count;++id)
                 assert(world.updates[id]==frozenUpdates[id]+2);
             ++resumeCases;
+
+            // Two independent, complete objective selections after
+            // motion resumed. A recipient may miss a selection, while
+            // another polls but does not install its first patch.
+            // The next absolute model must converge even when that
+            // consumer's patch baseline differs from its installed UI.
+            const auto patchTick=acceptedLateTick;
+            const auto patchWorld=world.worldFrames;
+            const auto patchUpdates=world.updates;
+            const auto humanBaseline=lateGuests;
+            auto firstValues=newValues;
+            firstValues[0].counter+=3;firstValues[0].state=3;
+            auto secondValues=firstValues;
+            secondValues[1].counter+=5;secondValues[1].state=2;
+            const auto firstObjectives=CaptureCommittedHostObjectives(host,ticket,
+                progressScope,firstValues);
+            const auto secondObjectives=CaptureCommittedHostObjectives(host,ticket,
+                progressScope,secondValues);
+            assert(firstObjectives&&secondObjectives&&
+                firstObjectives->scope==progressScope&&secondObjectives->scope==progressScope&&
+                firstObjectives->records!=newProgress->records&&
+                secondObjectives->records!=firstObjectives->records);
+            patchCaptures+=2;
+            for(unsigned step=0;step<3;++step){
+                for(uint8_t self=2;self<=count;++self){
+                    const bool slow=self==count;
+                    const bool skipInstall=!step&&!slow;
+                    const auto& old=motionPrevious[self];
+                    const uint64_t checkedAt=old.receiptMs+4+step;
+                    const uint64_t guestScene=400u+4u*stage+self;
+                    OriginalGuestLaunchMatchKey key{};
+                    key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                    key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                    key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                    auto& guest=lateGuests[self-2];
+                    auto& npcs=motionNpcs[self-2];
+                    auto& barrier=motionBarriers[self-2];
+                    const uint64_t npcDeadline=battleReceipts[self].receiptMs+110;
+                    assert(guest.Tick()==patchTick&&guest.Fresh(old.receiptMs+80)&&
+                        !guest.Fresh(old.receiptMs+81)&&
+                        guest.SameAcceptedFrame(humanBaseline[self-2],checkedAt)&&
+                        npcs.Tick()==6&&npcs.SameAcceptedFrame(npcBaseline[self-2],checkedAt)&&
+                        npcs.Fresh(npcDeadline)&&!npcs.Fresh(npcDeadline+1)&&
+                        barrier.MatchesForApplication(key,guestScene,guest,npcs,checkedAt));
+                    const auto& selected=step?*secondObjectives:(slow?*newProgress:*firstObjectives);
+                    const auto& values=step?secondValues:(slow?newValues:firstValues);
+                    const unsigned changes=step==2?0u:(step==1?(slow?2u:1u):(slow?0u:1u));
+                    const uint8_t visible=uint8_t(mask&~(1u<<(self-1)));
+                    GuestSceneDisplayFrame display{};
+                    assert(rosterDisplays[self-2].RefreshAndPoll(motionMissions[self-2],
+                        ticket,&selected,progressScope,progressIds,key,guestScene,
+                        barrier,guest,npcs,[&]()noexcept{return checkedAt;},display)&&
+                        display.battle.visible&&!display.battle.replaceAll&&
+                        display.battle.scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(display.battle.launch,key)&&
+                        display.battle.humanTick==patchTick&&display.battle.npcTick==6&&
+                        display.battle.allyMask==visible&&!display.battle.allyChangedMask&&
+                        display.battle.npcMask==newNpcBits&&!display.battle.npcChangedMask&&
+                        display.objectives.mode==GuestObjectiveDisplayMode::Patch&&
+                        !display.objectives.update.replaceAll&&
+                        display.objectives.update.scope==progressScope&&
+                        display.objectives.update.humanTick==patchTick&&
+                        display.objectives.update.npcTick==6&&
+                        display.objectives.update.rows.size()==changes&&
+                        display.objectiveRows.size()==values.size());
+                    for(unsigned i=0;i<changes;++i){
+                        // A fast consumer already polled row0, although its
+                        // absolute model did not install that first output.
+                        const size_t row=step==0?0u:(slow?i:1u);
+                        assert(display.objectives.update.rows[i].row==row&&
+                            display.objectives.update.rows[i].value==values[row]);
+                        ++patchRows;
+                    }
+                    for(size_t i=0;i<values.size();++i){
+                        assert(display.objectiveRows[i]==values[i]);++patchObjectiveRows;
+                    }
+                    if(skipInstall){
+                        ++patchSkippedInstall;
+                    }else{
+                        assert(rosterModels[self-2].Install(display));++patchInstalls;
+                    }
+                    const auto model=rosterModels[self-2].ReadInstalled();
+                    const auto& installedValues=skipInstall?newValues:values;
+                    assert(model&&model->visible&&model->scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(model->launch,key)&&
+                        model->humanTick==patchTick&&model->npcTick==6&&
+                        model->allyMask==visible&&model->npcMask==newNpcBits&&
+                        model->objectives.size()==installedValues.size());
+                    for(size_t i=0;i<installedValues.size();++i){
+                        assert(model->objectives[i]==installedValues[i]);++patchInstalledRows;
+                    }
+                    for(uint8_t slot=0;slot<32;++slot){
+                        OriginalNpcValue want{};
+                        if(slot==4)want={4,0,110,210,310,800};
+                        if(slot==12)want={12,0,120,220,320,700};
+                        assert(model->npcs[slot]==want&&display.battle.npcs[slot]==want);
+                        OriginalNpcValue got{};
+                        const bool has=bool(newNpcBits&(uint32_t(1)<<slot));
+                        assert(npcs.Read(slot,checkedAt,got)==has);
+                        if(has){assert(got==want);++patchNpcRows;}
+                    }
+                    const auto body=ReadCommittedGuestPuppetValues(motionMissions[self-2],
+                        ticket,key,guestScene,barrier,guest,npcs,motionGates[self],
+                        motionPools[self],motionIdentities[self],true,true,checkedAt);
+                    CommittedBodyMotionDisplayState clip{};
+                    assert(body&&clipGuests[self-2].Poll(ticket,self,old.localLifetime,42,body,clip)&&
+                        !clip.display.replaceAll&&!clip.display.addedMask&&!clip.display.retiredMask&&
+                        !clip.display.movedMask&&clip.display.current.ticket==ticket&&
+                        clip.display.current.self==self&&clip.display.current.sourceTick==patchTick&&
+                        clip.display.current.receiptMs==old.receiptMs&&
+                        clip.display.current.localLifetime==old.localLifetime&&
+                        clip.display.current.visibleMask==visible);
+                    for(uint8_t id=1;id<=4;++id){
+                        const bool has=bool(visible&(1u<<(id-1)));
+                        assert(clip.desiredClip[id]==(has?((id==1||id==lossFocus)?2u:1u):0u));
+                        if(!has){
+                            assert(!model->allies[id].id&&!display.battle.allies[id].id&&
+                                !clip.display.current.bodies[id].id);
+                            continue;
+                        }
+                        const auto& row=old.bodies[id];
+                        OriginalHostAvatar got{};
+                        assert(guest.ReadRemote(id,checkedAt,got)&&
+                            model->allies[id]==got&&display.battle.allies[id]==got&&
+                            got.x==row.xCm&&got.y==row.yCm&&got.z==row.zCm&&
+                            got.yaw==row.yawCentiDeg&&got.flags==row.flags&&
+                            SameBodyDisplayAssignment(clip.display.current.bodies[id],row)&&
+                            SameBodyDisplayPose(clip.display.current.bodies[id],row));
+                        ++patchBodyRows;
+                    }
+                    ++patchPolls;
+                    if(!step&&slow)++patchHeld;
+                    else if(step==1)++patchConverged;
+                    else if(step==2)++patchQuiet;
+                }
+            }
+            assert(world.worldFrames==patchWorld&&world.updates==patchUpdates&&
+                latePublisher.AcceptedTick()==patchTick&&acceptedLateTick==patchTick);
+            ++patchCases;
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -3331,6 +3473,17 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" hostPolls="<<resumeHostPolls<<" hostRows="<<resumeHostRows
         <<" guestPolls="<<resumeGuestPolls<<" bodyRows="<<resumeBodyRows
         <<" npcRows="<<resumeNpcRows<<" objectiveRows="<<resumeObjectiveRows<<" fixture only\n";
+
+    assert(patchCases==6&&patchCaptures==12&&patchPolls==36&&patchInstalls==30&&
+        patchHeld==6&&patchSkippedInstall==6&&patchConverged==12&&patchQuiet==12&&
+        patchRows==24&&patchObjectiveRows==72&&patchInstalledRows==72&&
+        patchBodyRows==84&&patchNpcRows==72);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_OBJECTIVE_PATCH_SKIP_RECOVERY_PASS cases="<<patchCases
+        <<" captures="<<patchCaptures<<" polls="<<patchPolls<<" installs="<<patchInstalls
+        <<" held="<<patchHeld<<" skippedInstall="<<patchSkippedInstall
+        <<" converged="<<patchConverged<<" quiet="<<patchQuiet<<" patchRows="<<patchRows
+        <<" objectiveRows="<<patchObjectiveRows<<" installedRows="<<patchInstalledRows
+        <<" bodyRows="<<patchBodyRows<<" npcRows="<<patchNpcRows<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.
