@@ -442,3 +442,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_process_shared_cond_archive.mjs
       - name: Verify host robust mutex archive only
         run: node qa/black-android-emulator/verify_host_robust_mutex_archive.mjs
+      - name: Verify host thread-directed signals archive only
+        run: node qa/black-android-emulator/verify_host_thread_directed_signals_archive.mjs

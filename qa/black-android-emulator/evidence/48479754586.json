@@ -1,0 +1,185 @@
+{
+  "run": 48479754586,
+  "job": 148924132807,
+  "sourceRevision": "71c92c0b07403c0649df2f0bfa96448076d3ff09",
+  "workflowConclusion": "success",
+  "regressionRun": 48479754509,
+  "regressionJob": 148924132766,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48478541982,
+    "archiveOnly": true,
+    "negativeControlsRejected": 100,
+    "consistentCalls": 2,
+    "completeComparedWords": 40,
+    "hostRobustMutexVerified": true,
+    "androidRobustMutexExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostThreadDirectedSignalsExecuted": false,
+    "expectedPendingRows": [
+      [
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ]
+    ],
+    "expectedReceiveRows": [
+      [
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ]
+    ],
+    "expectedDrainRows": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "expectedCreates": 2,
+    "expectedJoins": 2,
+    "expectedSends": 4,
+    "expectedReceives": 4,
+    "expectedNonTargetChecks": 4,
+    "expectedWorkerPendingQueries": 16,
+    "expectedParentPendingQueries": 10,
+    "expectedBarrierWaits": 36,
+    "expectedSerialReturns": 12,
+    "expectedWorkerIdentityChecks": 2,
+    "expectedInheritedMaskChecks": 2,
+    "expectedRestores": 1,
+    "expectedBarrierDestroys": 1
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_thread_directed_signals",
+    "run": "48479754586",
+    "sourceRevision": "71c92c0b07403c0649df2f0bfa96448076d3ff09",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "observedPendingRows": [
+      [
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ]
+    ],
+    "observedReceiveRows": [
+      [
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        2
+      ]
+    ],
+    "observedDrainRows": [
+      [
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0
+      ]
+    ],
+    "creates": 2,
+    "joins": 2,
+    "sends": 4,
+    "receives": 4,
+    "nonTargetChecks": 4,
+    "workerPendingQueries": 16,
+    "parentPendingQueries": 10,
+    "barrierWaits": 36,
+    "serialReturns": 12,
+    "workerIdentityChecks": 2,
+    "inheritedMaskChecks": 2,
+    "restores": 1,
+    "barrierDestroys": 1,
+    "hostThreadDirectedSignalsVerified": true,
+    "targetPendingVerified": true,
+    "nonTargetIsolationVerified": true,
+    "parentIsolationVerified": true,
+    "sigwaitConsumptionVerified": true,
+    "allSelectedPendingDrained": true,
+    "originalMaskRestored": true,
+    "allOwnedObjectsRetired": true,
+    "cleanupError": false,
+    "androidThreadDirectedSignalsExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "externalThreadsTargeted": false,
+    "handlersInstalled": false,
+    "realtimeQueueTested": false,
+    "concurrentSendsTested": false,
+    "deniedOperationsTested": false,
+    "timingPerformanceVerified": false,
+    "rawThreadIdsRetained": false,
+    "rawAddressesRetained": false,
+    "originalMaskRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_thread_directed_signals_oracle_pass"
+  },
+  "artifact": {
+    "id": 16368319615,
+    "name": "black-host-thread-directed-signals-aggregate",
+    "sizeBytes": 851,
+    "digest": "sha256:7c95e8cd0be2b73f2413cdeb17263f9dde41593616b7bfe1ecfa38a3c0924237",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "9178e85100b43c5de671c1f08aa35c03931969ee",
+    "workflow": "ad4df6e10f1f6f2b7948446b016c17eb4ad3d42c"
+  }
+}
