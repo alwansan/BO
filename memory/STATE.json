@@ -1,4 +1,30 @@
 {
+  "workChatCommittedDisplaySkippedEmptyNpcFrame": {
+    "date": "2026-12-10",
+    "base": "60d170dd6ab9130db437a9e5e25993035cdcb6d3",
+    "validation": {
+      "story": 48578063859,
+      "storyJob": 149263856083,
+      "storyConclusion": "cancelled",
+      "compileExecuteStep": "cancelled after named fixture marker",
+      "javaFinalComparison": "skipped",
+      "verifiedMarker": "ORIGINAL_COMMITTED_DISPLAY_DURING_NPC_TABLE_REPLACEMENT_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=24 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=18 attempts=72 objectWrites=72 objectVerified=72 npcAttempts=30 npcDeferred=12 npcVerified=18 replacements=12 waitingWithoutWrites=12 synthetic callbacks and detached display only",
+      "markerLogTime": "2026-12-10T15:23:49.7539519Z",
+      "cancellationLogTime": "2026-12-10T15:24:03.8206245Z",
+      "udp": 48578063750,
+      "udpJob": 149263855885,
+      "udpConclusion": "success",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T15:15:58.0820597Z",
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "disposition": "Exact HEAD marker proves named isolated fixture only; Story remains cancelled and Java comparison skipped. No rerun."
+    },
+    "change": "Independent normal play fixture: six stage/roster scopes, twelve guest instances, 72 ordered object events. Initially slot 7 is deferred on one guest per scope. New valid empty NPC table supersedes the old source and allows FIFO progress without implying native NPC removal; objective rows advance. Delayed guests deliberately skip installing that emitted display while producer advances baseline. Next valid table has slot18, new humans and objective row1 patch. Check that removal of stale slot7 and missed objective row0 are recovered from absolute tables even when their patch hints are absent, new NPC written/read back once, FIFO continues 4+2, no display-triggered callback, source ages unchanged, self excluded. Test header/main only, no production, guards, workflow, lab, Java or networking changes.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_SKIPPED_EMPTY_NPC_FRAME_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=36 accepted=72 captures=18 polls=60 waiting=18 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=18 installs=54 npcWrites=18 attempts=72 objectWrites=72 objectVerified=72 npcAttempts=24 npcDeferred=6 npcVerified=18 emptyFrames=12 restoredFrames=12 skippedInstalls=6 recoveredInstalls=6 waitingWithoutWrites=6 synthetic callbacks and detached display only expected; automatic CI required; not compiled/run locally.",
+    "blocker": "Synthetic callback and detached display evidence only; no native actor removal, engine HUD/rendering, live TLS or two-phone gameplay.",
+    "next": "Inspect exact HEAD automatic CI logs without manual reruns; archive named marker with status distinction, then next independent valid-input gap."
+  },
   "workChatCommittedDisplayDuringNpcTableReplacement": {
     "date": "2026-12-10",
     "base": "8bb7be15efdaad1a02f889e18c416cd59c4035d2",
