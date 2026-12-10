@@ -554,3 +554,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_atan2_archive.mjs
       - name: Verify host trigonometric archive only
         run: node qa/black-android-emulator/verify_host_trigonometric_archive.mjs
+      - name: Verify host inverse trigonometric archive only
+        run: node qa/black-android-emulator/verify_host_inverse_trig_archive.mjs
