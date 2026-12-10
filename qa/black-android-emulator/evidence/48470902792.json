@@ -1,0 +1,197 @@
+{
+  "run": 48470902792,
+  "job": 148894554090,
+  "sourceRevision": "033a2ddd472c67cf486a82c8388e6919e12bbc62",
+  "workflowConclusion": "success",
+  "regressionRun": 48470902710,
+  "regressionJob": 148894554498,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48467103592,
+    "archiveOnly": true,
+    "negativeControlsRejected": 199,
+    "workerMutations": 12,
+    "workerQueries": 15,
+    "hostThreadSignalMasksVerified": true,
+    "androidThreadSignalMasksExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostPthreadCleanupExecuted": false,
+    "expectedSeeds": [
+      11,
+      17,
+      23,
+      29,
+      31
+    ],
+    "expectedTrace": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "expectedCalls": [
+      0,
+      1,
+      1,
+      2,
+      2
+    ],
+    "expectedFinalStates": [
+      11,
+      529,
+      714,
+      27932,
+      29854
+    ],
+    "expectedCreates": 5,
+    "expectedJoins": 5,
+    "expectedPushes": 10,
+    "expectedPops": 8,
+    "expectedExecutedPops": 4,
+    "expectedSkippedPops": 4,
+    "expectedExplicitExits": 1,
+    "expectedNormalReturns": 4,
+    "expectedHandlerCalls": 6,
+    "expectedHandlerIdentityChecks": 6
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_pthread_cleanup",
+    "run": "48470902792",
+    "sourceRevision": "033a2ddd472c67cf486a82c8388e6919e12bbc62",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "observedSeeds": [
+      11,
+      17,
+      23,
+      29,
+      31
+    ],
+    "observedTrace": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "observedCalls": [
+      0,
+      1,
+      1,
+      2,
+      2
+    ],
+    "observedFinalStates": [
+      11,
+      529,
+      714,
+      27932,
+      29854
+    ],
+    "observedPops": [
+      2,
+      2,
+      2,
+      2,
+      0
+    ],
+    "observedReturns": [
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "observedExplicitExits": [
+      0,
+      0,
+      0,
+      0,
+      1
+    ],
+    "creates": 5,
+    "joins": 5,
+    "pushes": 10,
+    "pops": 8,
+    "executedPops": 4,
+    "skippedPops": 4,
+    "explicitExits": 1,
+    "normalReturns": 4,
+    "handlerCalls": 6,
+    "handlerIdentityChecks": 6,
+    "hostPthreadCleanupVerified": true,
+    "explicitPopSelectionVerified": true,
+    "nestedLifoVerified": true,
+    "pthreadExitCleanupVerified": true,
+    "handlerThreadIdentityVerified": true,
+    "allOwnedThreadsJoined": true,
+    "cleanupError": false,
+    "androidPthreadCleanupExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "cancellationTested": false,
+    "concurrentWorkersTested": false,
+    "deniedOperationsTested": false,
+    "timingPerformanceVerified": false,
+    "rawThreadIdsRetained": false,
+    "rawAddressesRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_pthread_cleanup_oracle_pass"
+  },
+  "artifact": {
+    "id": 16365458526,
+    "name": "black-host-pthread-cleanup-aggregate",
+    "sizeBytes": 815,
+    "digest": "sha256:55a939bf1deb6a36391a54dd1efab983159c8952653616848283806e40eb8dbf",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "148cc2c32114b3539b81c464df78f282eda25dbd",
+    "workflow": "744e5bd506b1876ec11aef23a811d83d97154f9a"
+  }
+}
