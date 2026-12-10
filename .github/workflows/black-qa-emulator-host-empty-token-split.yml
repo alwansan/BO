@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned empty-preserving token split
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_empty_token_split/**'
+      - '.github/workflows/black-qa-emulator-host-empty-token-split.yml'
+permissions:
+  contents: read
+jobs:
+  host-empty-token-split:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_empty_token_split
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-empty-token-split"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_empty_token_split/probe.c -o "$RUNNER_TEMP/black-host-empty-token-split/probe"
+      - name: Verify owned empty token split reference
+        run: '"$RUNNER_TEMP/black-host-empty-token-split/probe" --self-test'
+      - name: Observe empty tokens, cursor exhaustion and guarded mutation
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-empty-token-split/probe" | tee "$RUNNER_TEMP/black-host-empty-token-split/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-empty-token-split-aggregate
+          path: ${{ runner.temp }}/black-host-empty-token-split/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
