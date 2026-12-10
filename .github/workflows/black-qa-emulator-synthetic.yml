@@ -484,3 +484,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_calendar_text_archive.mjs
       - name: Verify host memory move archive only
         run: node qa/black-android-emulator/verify_host_memory_move_archive.mjs
+      - name: Verify host memory search archive only
+        run: node qa/black-android-emulator/verify_host_memory_search_archive.mjs
