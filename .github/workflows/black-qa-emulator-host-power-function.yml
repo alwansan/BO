@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned finite power function
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_power_function/**'
+      - '.github/workflows/black-qa-emulator-host-power-function.yml'
+permissions:
+  contents: read
+jobs:
+  host-power-function:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_power_function
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-power-function"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_power_function/probe.c -o "$RUNNER_TEMP/black-host-power-function/probe" -lm
+      - name: Verify owned dyadic power reference
+        run: '"$RUNNER_TEMP/black-host-power-function/probe" --self-test'
+      - name: Observe bounded finite powers, parity and signed zeros
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-power-function/probe" | tee "$RUNNER_TEMP/black-host-power-function/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-power-function-aggregate
+          path: ${{ runner.temp }}/black-host-power-function/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14
