@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned binary exponential and logarithm
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_binary_log/**'
+      - '.github/workflows/black-qa-emulator-host-binary-log.yml'
+permissions:
+  contents: read
+jobs:
+  host-binary-log:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_binary_log
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-binary-log"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_binary_log/probe.c -o "$RUNNER_TEMP/black-host-binary-log/probe" -lm
+      - name: Verify owned binary power reference
+        run: '"$RUNNER_TEMP/black-host-binary-log/probe" --self-test'
+      - name: Observe exact powers and binary logarithm roundtrips
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-binary-log/probe" | tee "$RUNNER_TEMP/black-host-binary-log/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-binary-log-aggregate
+          path: ${{ runner.temp }}/black-host-binary-log/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

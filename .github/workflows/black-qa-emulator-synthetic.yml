@@ -540,3 +540,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_float_extrema_archive.mjs
       - name: Verify host floating exponent extraction archive only
         run: node qa/black-android-emulator/verify_host_float_exponent_archive.mjs
+      - name: Verify host floating positive difference archive only
+        run: node qa/black-android-emulator/verify_host_positive_difference_archive.mjs
