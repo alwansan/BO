@@ -1,4 +1,30 @@
 {
+  "workChatCommittedDisplayObjectGenerationRecovery": {
+    "date": "2026-12-10",
+    "base": "b2e3008689b580820fddde8264b5f6ff7bfba4cd",
+    "validation": {
+      "story": 48584420068,
+      "storyJob": 149286705601,
+      "storyConclusion": "cancelled",
+      "compileExecuteStep": "cancelled after named fixture marker",
+      "javaFinalComparison": "skipped",
+      "verifiedMarker": "ORIGINAL_COMMITTED_DISPLAY_NPC_GENERATION_RECHECK_RECOVERY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=24 attempts=72 objectWrites=72 objectVerified=72 npcAttempts=48 npcDeferred=12 npcVerified=24 resolved=48 prefixResolved=24 sameFrameRecovery=6 waitingWithoutWrites=12 rotations=12 staleChecks=12 synthetic callbacks and detached display only",
+      "markerLogTime": "2026-12-10T15:53:19.2817073Z",
+      "cancellationLogTime": "2026-12-10T15:53:58.4820124Z",
+      "udp": 48584420003,
+      "udpJob": 149286703868,
+      "udpConclusion": "success",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T15:45:58.9413378Z",
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "disposition": "Named isolated fixture marker proves only its own result; Story remains cancelled and Java final comparison skipped. No manual rerun."
+    },
+    "change": "Independent ordinary object lifetime turnover: six stage/roster scopes, twelve guest instances and 72 ordered opaque object events. NPC applies once. Last guest in each scope completes event1 then resolves event2 successfully, but numeric handle generation changes before ownership check; two valid lookup snapshots become stale. Keep event2 and suffix pending; verify no write/readback on old generation, first event not repeated, objectives and battle presentation progress independently. New human frame and stable object identity enable event2 and suffix in original order, with exact generation at write/readback and no display callbacks. 84 successful resolutions, 12 stale ownership checks, 72 prewrite and 72 readback ownership checks and verified writes, six recoveries. Original source clocks and self exclusion retained. Test header/main only; no production, guards, workflow, lab, Java or networking changes.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_OBJECT_GENERATION_RECOVERY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=12 attempts=84 objectWrites=72 objectVerified=72 resolved=84 rotations=12 staleChecks=12 acceptedOwnership=72 readbackOwnership=72 recovered=6 synthetic callbacks and detached display only expected; automatic CI required; not compiled/run locally.",
+    "blocker": "Synthetic lifetimes, callbacks and detached display only; no native object identity discovery, engine execution, actual rendering, live TLS gameplay or two phones.",
+    "next": "Inspect exact HEAD automatic CI logs without manual reruns; archive named markers with status distinction, then next independent valid-input gap."
+  },
   "workChatCommittedDisplayNpcGenerationRecheckRecovery": {
     "date": "2026-12-10",
     "base": "3ee50d5f24fbfed52eae455e09c0a8b29d5aa03e",
