@@ -528,3 +528,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_adjacent_float_archive.mjs
       - name: Verify host scaled Euclidean norm archive only
         run: node qa/black-android-emulator/verify_host_hypot_archive.mjs
+      - name: Verify host fused multiply-add archive only
+        run: node qa/black-android-emulator/verify_host_fused_multiply_add_archive.mjs
