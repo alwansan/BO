@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned integer byte order
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_byte_order/**'
+      - '.github/workflows/black-qa-emulator-host-byte-order.yml'
+permissions:
+  contents: read
+jobs:
+  host-byte-order:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_byte_order
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-byte-order"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_byte_order/probe.c -o "$RUNNER_TEMP/black-host-byte-order/probe"
+      - name: Verify owned byte order reference
+        run: '"$RUNNER_TEMP/black-host-byte-order/probe" --self-test'
+      - name: Observe owned exact wire encoding and decoding
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-byte-order/probe" | tee "$RUNNER_TEMP/black-host-byte-order/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-byte-order-aggregate
+          path: ${{ runner.temp }}/black-host-byte-order/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

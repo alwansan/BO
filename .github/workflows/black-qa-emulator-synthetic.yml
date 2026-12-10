@@ -488,3 +488,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_memory_search_archive.mjs
       - name: Verify host floating decomposition archive only
         run: node qa/black-android-emulator/verify_host_float_decompose_archive.mjs
+      - name: Verify host collation archive only
+        run: node qa/black-android-emulator/verify_host_collation_archive.mjs
