@@ -1,4 +1,33 @@
 {
+  "workChatCanonicalRetirePendingStageTail": {
+    "date": "2026-12-10",
+    "base": "d0b2d7bbd11936457c61d093afef8eab44bad9a2",
+    "validation": {
+      "story": 48573883656,
+      "storyJob": 149249006205,
+      "storyConclusion": "success",
+      "compileExecuteStep": "success",
+      "javaFinalComparison": "success",
+      "verifiedMarker": "ORIGINAL_CANONICAL_APPLY_COMMITTED_STAGE_SUCCESSOR_PASS rooms=3 stages=6 guestStages=12 transitions=6 humanAccepted=36 npcAccepted=12 events=60 polls=36 waiting=12 complete=12 quiet=12 npcWrites=12 objectWrites=60 objectVerified=60 reusedHandles=6 synthetic callbacks and teardown witnesses only",
+      "markerLogTime": "2026-12-10T15:00:19.6581078Z",
+      "recoveredMarker": "ORIGINAL_CANONICAL_PART_RECEIPT_BETWEEN_BATCHES_PASS cases=6 guests=12 hostCaptures=18 humanAccepted=48 npcAccepted=24 accepted=72 polls=36 waiting=12 complete=12 quiet=12 recorded=6 npcWrites=24 partWrites=30 convergences=6 objectWrites=36 objectVerified=36 samples=102 authority=132 synthetic callbacks only",
+      "recoveredMarkerLogTime": "2026-12-10T15:00:19.6583766Z",
+      "priorCancelledStory": 48570140315,
+      "priorCancelledConclusion": "cancelled",
+      "udp": 48573883587,
+      "udpJob": 149249004671,
+      "udpConclusion": "success",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T14:56:10.3412245Z",
+      "lastFiveSuccessful": 3,
+      "lastFiveTotal": 5,
+      "disposition": "Both named markers proven by new successful HEAD only. Prior cancelled run remains cancelled; no manual rerun."
+    },
+    "change": "Independent positive stage-transition fixture with one unconsumed old-stage FIFO event on each of six guest instances. Retain the object inbox and its watermark through verified synthetic teardown, explicit source reset and new signed PREPARE/READY/COMMIT. Qualify new human/NPC source before any new object packet, then call coordinator to retire old pending tail through CheckLocalLaunch without a resolver/write; verify new NPC applied and new world object values untouched. Admit valid new-stage events starting at sequence 1, same keys and numeric handles but new generation, drain 4+1, verify all values and identities, no duplicate writes, self exclusion and inclusive source ages. 60 accepted events, 54 verified writes and 6 retired old events. Header/main only; no production, validation, workflow, lab, Java or networking changes.",
+    "test": "ORIGINAL_CANONICAL_RETIRE_PENDING_STAGE_TAIL_PASS rooms=3 stages=6 guestStages=12 transitions=6 humanAccepted=36 npcAccepted=12 events=60 polls=30 waiting=12 complete=6 quiet=6 npcWrites=12 objectWrites=54 objectVerified=54 reusedHandles=6 retired=6 emptyNewWorld=6 synthetic callbacks and teardown witnesses only expected; automatic CI required; not compiled/run locally.",
+    "blocker": "Synthetic teardown, identity, callback and source evidence only; no actual game engine, real scene loading, rendering, live TLS gameplay or two-phone acceptance.",
+    "next": "Inspect exact HEAD automatic CI logs without manual reruns; archive named markers with status distinction, then next independent valid-input gap."
+  },
   "workChatCanonicalApplyCommittedStageSuccessor": {
     "date": "2026-12-10",
     "base": "40f226778bf7f161c1e53082f4afe250d0841056",

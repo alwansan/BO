@@ -24,6 +24,7 @@
 #include "test_canonical_part_receipt_age_continuity.hpp"
 #include "test_canonical_part_receipt_between_batches.hpp"
 #include "test_canonical_apply_committed_stage_successor.hpp"
+#include "test_canonical_retire_pending_stage_tail.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -1900,6 +1901,7 @@ static void OrdinaryCommittedGuestPadRounds(){
 }
 
 int main(){
+    TestCanonicalRetirePendingStageTail();
     TestCanonicalApplyCommittedStageSuccessor();
     TestCanonicalPartReceiptBetweenBatches();
     TestCanonicalPartReceiptAgeContinuity();
