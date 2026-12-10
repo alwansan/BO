@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostReceiptCadenceClipThreshold": {
+    "date": "2026-12-10",
+    "base": "5bb7d2ccadf4cd4b4255d3709dbdf1ec1c4e47e6",
+    "validation": {
+      "story": 48490567471,
+      "storyJob": 148960162624,
+      "udp": 48490567547,
+      "udpJob": 148960162299,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_CLIP_HISTORY_PASS cases=6 frames=12 visits=24 captures=36 accepted=18 skipped=6 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 fastWalk=12 slowIdle=24",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: four new valid neutral scheduler publications in six cases (2–4 humans/two stages). Two stationary observations settle divergent clip histories; two independently sampled P1 X steps of 4cm each are above existing threshold for 2ms local receipt intervals and exactly at threshold for highest-ID guest receiving at 40ms intervals. All recipients accept all frames, exact same absolute poses and stable assignments. Fast recipients infer P1 walking only on second small step, slow stays idle, all other visible humans idle. Duplicate polls no additional motion samples. Exact source receipts, unchanged NPC11/objectives and original NPC inclusive deadline at final slow poll. No production, thresholds, guards, workflows, lab or Java handoff changes.",
+    "test": "ORIGINAL_COMMITTED_HOST_RECEIPT_CADENCE_CLIP_THRESHOLD_PASS cases=6 frames=24 visits=48 captures=72 hostPolls=48 hostRows=96 guestPolls=96 bodyRows=224 npcRows=192 objectiveRows=192 fastWalk=12 slowIdle=48 boundary=6 expected; automatic Story CI required; not run locally.",
+    "blocker": "Detached world samples, synthetic local receipt clocks and motion-intent values only; no engine, actual motion, animation, network delay/loss, TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostRecipientExcursionClipHistory": {
     "date": "2026-12-10",
     "base": "1e7b83a4b3f856fc1d763e7ad386b6eab92d1153",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: two valid connected neutral scheduler rounds in six cases (2–4 humans/two stages). Independent P1 X readback +47cm then returns exactly, other humans stationary. Highest-ID guest locally skips first accepted publication, receives return directly; faster guests infer P1 walking on second distinct movement despite zero net displacement; skipped guest stays idle for P1. Previously moving guests settle after two distinct stationary observations for host and fast recipients, not after one at slow recipient. Duplicate polls, self exclusion, exact rows, masks, assignments, source receipts and unchanged NPC11 budget/objectives. No production, guards, workflow, lab or Java handoff changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_CLIP_HISTORY_PASS cases=6 frames=12 visits=24 captures=36 accepted=18 skipped=6 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 fastWalk=12 slowIdle=24 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_RECIPIENT_EXCURSION_CLIP_HISTORY_PASS cases=6 frames=12 visits=24 captures=36 accepted=18 skipped=6 hostPolls=24 hostRows=48 guestPolls=48 bodyRows=112 npcRows=96 objectiveRows=96 fastWalk=12 slowIdle=24 verified in Story48490567471/job148960162624; UDP48490567547/job148960162299 success; no manual rerun.",
     "blocker": "Detached readback, local selection and motion-intent history only; no engine, collision, actor animation, rendering, packet loss, network transport, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
