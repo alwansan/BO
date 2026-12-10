@@ -1,10 +1,20 @@
+## Chat Work — تأهيل المصدر بنشرات NPC مستقلة مع أحداث معلقة، 2026-12-10
+
+على `6f06d33803348a1e0626c8844b7fac581baf5e67`: Story48521269068/job149064318772 وUDP48521269113/job149064318087 ناجحان. ثبت في السجل عند 10:10:27.6336063Z: ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112 synthetic callbacks only. آخر خمسة تشغيلات 4/5 بسبب فشل الترجمة السابق المصحح؛ لا إعادة يدوية.
+
+فجوة مستقلة في التأهيل الاعتيادي: ست تذاكر مرحلية و12 مثيل ضيف. مصدر بشر صالح واحد ثابت بميزانيته الأصلية40ms. ثلاث نشرات NPC صالحة:71 خالٍ،72 صف7،73 صف7 بقيمة جديدة وصف18. تقبل الأحداث kind3 الخمسة تدريجياً 2+2+1 قبل اكتمال التأهيل. أربع دورات قبل التأهيل (بينها قراءتان مكررتان لنفس الزوج) لا تنفذ أي حل أو تطبيق أو تحقق اصطناعي ولا تستنزف الطابور. عند النشرة الثالثة تُطبق صفوف NPC73 فقط، ثم أربعة أحداث، ثم الحدث الأخير في دورة أخرى، وقراءة هادئة عند الحد الشامل المشترك. تحقق كل الصفوف والقيم والهوية الاصطناعية والعدادات والترتيب واستبعاد الذات وعدم تجديد مصدر البشر. اختبار فقط؛ لا تغيير إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_NPC_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=12 npcAccepted=36 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=96 remoteRows=196. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تصحيح نطاق متغيرات اختبار أحدث جدول NPC، 2026-12-10
 
 على `a1bdeaaa905468db3a0d486365bad0139ff21117`: Story48519676743/job149058819231 فشل الترجمة عند 09:57:57.0478465Z بسبب إعادة تعريف latestCases في test_committed_host_scheduled_pad_rounds.hpp:7599 (التعريف السابق في656). UDP48519676786/job149058818249 ناجح؛ آخر خمسة تشغيلات 4/5. راجعنا السجل الموجود؛ لم يصل الاختبار الجديد للتنفيذ ولم نعد التشغيل يدوياً.
 
 تصحيح اختبار فقط: عزل كتلة fixture الجديدة بنطاق محلي وتسمية عداد latestCases فيها latestNpcEventCases دون تغيير قيمة أو مدخل أو assertion أو شرط أو ترتيب الاستدعاءات. لا تغيير إنتاج أو حراس أو workflow أو مختبر أو تبادل Java. تؤجل فجوة مستقلة جديدة حتى حسم هذا الفحص.
 
-العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112. لا تشغيل محلي؛ CI التلقائي مطلوب على الرأس المصحح. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112 synthetic callbacks only في Story48521269068/job149064318772 عند 10:10:27.6336063Z؛ UDP48521269113/job149064318087 ناجح. لا إعادة يدوية. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 

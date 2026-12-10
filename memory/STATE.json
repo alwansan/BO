@@ -1,4 +1,28 @@
 {
+  "workChatCanonicalApplyNpcOnlyQualification": {
+    "date": "2026-12-10",
+    "base": "6f06d33803348a1e0626c8844b7fac581baf5e67",
+    "validation": {
+      "story": 48521269068,
+      "storyJob": 149064318772,
+      "storyConclusion": "success",
+      "udp": 48521269113,
+      "udpJob": 149064318087,
+      "udpConclusion": "success",
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112 synthetic callbacks only",
+      "markerLogTime": "2026-12-10T10:10:27.6336063Z",
+      "disposition": "Exact existing corrected HEAD logs verified; previous compile failure retained; no manual rerun."
+    },
+    "change": "Independent positive ordinary qualification fixture: six staged tickets, 12 isolated guests; one fixed valid human source with original 40ms budget, three valid independent NPC publications (71 empty, 72 slot7, 73 changed slot7 and added18). Queue five contiguous kind3 events in groups 2+2+1. First four prequalification polls including two repeat observations leave all events queued and make no resolve/apply/verify callbacks. Third distinct pair qualifies using NPC-only advancement; apply latest two NPC rows before draining 4+1 events, then quiet inclusive common deadline. Verify exact source/local rows, callback ordering, per-key states and writes, no human receipt renewal, full remote roster/self exclusion. Test-only; no production, guards, workflow, lab or Java handoff changes.",
+    "test": "ORIGINAL_CANONICAL_APPLY_NPC_ONLY_QUALIFICATION_PASS cases=6 guests=12 humanAccepted=12 npcAccepted=36 observed=60 accepted=60 polls=84 prequalified=48 waiting=12 completed=12 npcResolved=24 npcWrites=24 npcVerified=24 objectResolved=60 objectWrites=60 objectVerified=60 quiet=12 boundary=12 npcRows=96 remoteRows=196 expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Synthetic callbacks only; no native identity, original engine write, gameplay, rendering, network transport, TLS or two-phone evidence.",
+    "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalApplyLatestNpcOrderedEventsScopeFix": {
     "date": "2026-12-10",
     "base": "a1bdeaaa905468db3a0d486365bad0139ff21117",
@@ -17,7 +41,7 @@
       "disposition": "Existing exact HEAD logs inspected; new fixture did not execute. No manual rerun."
     },
     "change": "Test-only compile correction: isolate the newly added fixture in a local block and rename its conflicting latestCases counter to latestNpcEventCases. No change to fixture inputs, expected counts, assertions, scenario, ordering, production, guards, workflow, lab or Java handoff. Defer an independent new gap until this fixture is verified.",
-    "test": "ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112 expected; automatic CI required on corrected HEAD; not compiled or run locally.",
+    "test": "ORIGINAL_CANONICAL_APPLY_LATEST_NPC_ORDERED_EVENTS_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 skipped=12 intermediateRows=36 accepted=72 polls=48 waiting=12 completed=24 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=72 objectWrites=72 objectVerified=72 quiet=12 boundary=12 npcRows=96 remoteRows=112 synthetic callbacks only verified in Story48521269068/job149064318772 at 2026-12-10T10:10:27.6336063Z; UDP48521269113/job149064318087 success; no manual rerun.",
     "blocker": "Synthetic callbacks only; no native identity, original engine write, gameplay, rendering, network transport, TLS or two-phone evidence.",
     "next": "Inspect automatic CI and exact marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false
