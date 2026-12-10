@@ -454,3 +454,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_thread_detach_archive.mjs
       - name: Verify host condition clock archive only
         run: node qa/black-android-emulator/verify_host_cond_clock_archive.mjs
+      - name: Verify host thread-local errno archive only
+        run: node qa/black-android-emulator/verify_host_thread_errno_archive.mjs
