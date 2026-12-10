@@ -1,10 +1,20 @@
+## Chat Work — استمرار طابور الكائنات أثناء تحديث المصدرين المستقلين، 2026-12-10
+
+على `cb5425fb7a32d0f279960c00c265e100d1434090`: Story48512790130/job149035030087 وUDP48512790155/job149035029975 ناجحان. ثبت في السجل عند 09:22:13.8889321Z: ORIGINAL_CANONICAL_APPLY_MIXED_OBJECT_KEY_KIND_PASS cases=6 guests=12 humanAccepted=36 accepted=120 polls=48 waiting=24 completed=12 npcWrites=12 resolved=120 objectWrites=120 verified=120 kind1=12 kind2=48 kind3=60 quiet=12 boundary=12 rows=240 remoteRows=112 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية. UDP selftest أكد عميلين اصطناعيين بهويتين مختلفتين وحالة مشتركة وتجاهل المدخل المكرر.
+
+فجوة مستقلة في التطبيق الاعتيادي دون إعادة بدء أو نقل شبكة: ست تذاكر مرحلية و12 مثيل ضيف. تأهيل ثلاث نشرات بشر صالحة وNPC بصفين؛ إيداع عشرة أحداث kind3 صالحة متتابعة على مفتاحين اصطناعيين. تفريغ4 أولاً، ثم قبول NPC جديد عند حد المصدر القديم الشامل بينما ستة أحداث معلقة؛ يجب حل الصفين الجديدين وتطبيقهما والتحقق منهما قبل الأحداث الأربعة التالية. قبول تحديث البشر عند حد البشر القديم الشامل بينما حدثان معلقان؛ لا إعادة تطبيق NPC ولا إعادة ضبط الطابور. تفريغ الحدثين ثم قراءة هادئة عند الحد المشترك للمصدرين. تحقق الترتيب NNOOOONNOOOOOO، العدادات والقيم المطلقة، استقلال المصدرين واستبعاد الذات وحدود الميزانية الأصلية. اختبار فقط؛ لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_BACKLOG_SOURCE_REFRESH_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=24 accepted=120 polls=48 waiting=24 completed=12 npcRefresh=12 humanRefresh=12 npcResolved=48 npcWrites=48 npcVerified=48 objectResolved=120 objectWrites=120 objectVerified=120 quiet=12 boundary=36 npcRows=96 remoteRows=112. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط، لا إثبات كتابة أصلية أو هوية أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استقلال مفاتيح الكائنات الكاملة وأنواع الأحداث، 2026-12-10
 
 على `9987919ecc4e456d0e89c903f2c6f6e52967ecda`: Story48511157379/job149029470974 وUDP48511157392/job149029470097 ناجحان. ثبت في السجل عند 09:12:11.7982557Z: ORIGINAL_CANONICAL_APPLY_FULL_NPC_HEALTH_FLAG_PASS cases=6 guests=12 humanAccepted=36 npcAccepted=36 polls=96 resolved=1152 npcWrites=1152 verified=1152 objectWrites=36 quiet=48 boundary=36 rows=1536 deadRows=60 remoteRows=112 deathTransitions=24 synthetic callbacks only. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
 
 فجوة مستقلة: ست تذاكر مرحلية و12 مثيل ضيف معزول. عشرة أحداث kind1/2/3 متتابعة لكل ضيف على خمسة مفاتيح اصطناعية 64 بت مختلفة، مع تطابق الأجزاء الدنيا لزوجين ووجود بت إشارة في كلمة jint الدنيا وتطابق الجزء الأعلى لمفتاحين مختلفين. القيم العددية المتساوية لا تدمج الأحداث؛ انتقال kind2 صالح إلى صفر. تحقق المطابقة المستقلة لهوية وعمر محليين اصطناعيين وترتيب الاستدعاء والتحقق قبل الحدث التالي، تفريغ4+4+2 دون تغيير الميزانية، الحالات المطلقة والعدادات لكل مفتاح، قراءة هادئة عند الحد الشامل، مصدر بشر وNPC ثابت، تطبيق NPC مرة واحدة لكل ضيف واستبعاد الذات. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
 
-العلامة المتوقعة ORIGINAL_CANONICAL_APPLY_MIXED_OBJECT_KEY_KIND_PASS cases=6 guests=12 humanAccepted=36 accepted=120 polls=48 waiting=24 completed=12 npcWrites=12 resolved=120 objectWrites=120 verified=120 kind1=12 kind2=48 kind3=60 quiet=12 boundary=12 rows=240 remoteRows=112. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية كائن أصلية أو معنى حالة حية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+ثبتت العلامة ORIGINAL_CANONICAL_APPLY_MIXED_OBJECT_KEY_KIND_PASS cases=6 guests=12 humanAccepted=36 accepted=120 polls=48 waiting=24 completed=12 npcWrites=12 resolved=120 objectWrites=120 verified=120 kind1=12 kind2=48 kind3=60 quiet=12 boundary=12 rows=240 remoteRows=112 synthetic callbacks only في Story48512790130/job149035030087 عند 09:22:13.8889321Z؛ UDP48512790155/job149035029975 ناجح. لا إعادة يدوية. قيم واستدعاءات اصطناعية فقط؛ لا إثبات هوية كائن أصلية أو معنى حالة حية أو كتابة أصلية أو تشغيل المحرك أو رسم أو نقل شبكة أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
 
 ---
 
