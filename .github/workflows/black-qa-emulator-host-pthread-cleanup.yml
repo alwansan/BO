@@ -1,0 +1,40 @@
+name: BLACK independent host Linux owned pthread cleanup handlers
+on:
+  push:
+    branches: [qa/black-android-emulator]
+    paths:
+      - 'qa/black-android-emulator/host_pthread_cleanup/**'
+      - '.github/workflows/black-qa-emulator-host-pthread-cleanup.yml'
+permissions:
+  contents: read
+jobs:
+  host-pthread-cleanup:
+    if: github.ref == 'refs/heads/qa/black-android-emulator'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+          lfs: false
+          submodules: false
+          sparse-checkout: |
+            qa/black-android-emulator/host_pthread_cleanup
+      - name: Compile owned native host probe without installation
+        run: |
+          mkdir -p "$RUNNER_TEMP/black-host-pthread-cleanup"
+          cc -std=c11 -O2 -Wall -Wextra -Werror -pthread qa/black-android-emulator/host_pthread_cleanup/probe.c -o "$RUNNER_TEMP/black-host-pthread-cleanup/probe"
+      - name: Verify owned pthread cleanup handlers reference
+        run: '"$RUNNER_TEMP/black-host-pthread-cleanup/probe" --self-test'
+      - name: Observe selected cleanup pops and explicit thread exit
+        shell: bash
+        run: '"$RUNNER_TEMP/black-host-pthread-cleanup/probe" | tee "$RUNNER_TEMP/black-host-pthread-cleanup/aggregate.json"'
+      - name: Retain bounded host aggregate
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: black-host-pthread-cleanup-aggregate
+          path: ${{ runner.temp }}/black-host-pthread-cleanup/aggregate.json
+          if-no-files-found: warn
+          retention-days: 14

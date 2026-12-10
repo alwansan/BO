@@ -1,0 +1,313 @@
+{
+  "run": 48467103592,
+  "job": 148881798923,
+  "sourceRevision": "26bdd4c95f17aa91eb143f9585d5e170e2acddf7",
+  "workflowConclusion": "success",
+  "regressionRun": 48467103465,
+  "regressionJob": 148881798808,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48465803872,
+    "archiveOnly": true,
+    "negativeControlsRejected": 214,
+    "traceEntries": 36,
+    "stateEntries": 36,
+    "hostPthreadAtforkVerified": true,
+    "androidPthreadAtforkExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostThreadSignalMasksExecuted": false,
+    "expectedParentMasks": [
+      1,
+      2,
+      3
+    ],
+    "expectedPlan": [
+      [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    ],
+    "expectedRows": [
+      [
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      [
+        2,
+        3,
+        1,
+        2,
+        1
+      ],
+      [
+        3,
+        2,
+        0,
+        3,
+        0
+      ]
+    ],
+    "expectedOldMasks": [
+      [
+        1,
+        3,
+        2,
+        1
+      ],
+      [
+        2,
+        3,
+        1,
+        2
+      ],
+      [
+        3,
+        2,
+        0,
+        3
+      ]
+    ],
+    "expectedWorkerCreates": 3,
+    "expectedWorkerJoins": 3,
+    "expectedWorkerMutations": 12,
+    "expectedBlockCalls": 3,
+    "expectedUnblockCalls": 4,
+    "expectedSetCalls": 5,
+    "expectedWorkerQueries": 15,
+    "expectedWorkerOldMaskChecks": 12,
+    "expectedParentMutations": 4,
+    "expectedParentOldMaskChecks": 4,
+    "expectedParentQueries": 7,
+    "expectedInheritanceChecks": 3,
+    "expectedParentIsolationChecks": 3,
+    "expectedWorkerIdentityChecks": 3
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_thread_signal_masks",
+    "run": "48467103592",
+    "sourceRevision": "26bdd4c95f17aa91eb143f9585d5e170e2acddf7",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "observedParentMasks": [
+      1,
+      2,
+      3
+    ],
+    "observedParentAfterMasks": [
+      1,
+      2,
+      3
+    ],
+    "observedPlan": [
+      [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          1
+        ],
+        [
+          2,
+          2
+        ]
+      ],
+      [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          2,
+          2
+        ],
+        [
+          2,
+          1
+        ]
+      ],
+      [
+        [
+          1,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          3
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    ],
+    "observedRows": [
+      [
+        1,
+        3,
+        2,
+        1,
+        2
+      ],
+      [
+        2,
+        3,
+        1,
+        2,
+        1
+      ],
+      [
+        3,
+        2,
+        0,
+        3,
+        0
+      ]
+    ],
+    "observedOldMasks": [
+      [
+        1,
+        3,
+        2,
+        1
+      ],
+      [
+        2,
+        3,
+        1,
+        2
+      ],
+      [
+        3,
+        2,
+        0,
+        3
+      ]
+    ],
+    "workerCreates": 3,
+    "workerJoins": 3,
+    "workerMutations": 12,
+    "blockCalls": 3,
+    "unblockCalls": 4,
+    "setCalls": 5,
+    "workerQueries": 15,
+    "workerOldMaskChecks": 12,
+    "parentMutations": 4,
+    "parentOldMaskChecks": 4,
+    "parentQueries": 7,
+    "inheritanceChecks": 3,
+    "parentIsolationChecks": 3,
+    "workerIdentityChecks": 3,
+    "hostThreadSignalMasksVerified": true,
+    "inheritanceVerified": true,
+    "workerMaskIsolationVerified": true,
+    "oldMasksVerified": true,
+    "unrelatedMaskBitsPreservedVerified": true,
+    "originalParentMaskRestoredVerified": true,
+    "allOwnedObjectsRetired": true,
+    "cleanupError": false,
+    "androidThreadSignalMasksExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "signalsSent": false,
+    "signalDeliveryTested": false,
+    "concurrentWorkerMutationsTested": false,
+    "deniedOperationsTested": false,
+    "timingPerformanceVerified": false,
+    "rawThreadIdsRetained": false,
+    "fullOriginalMaskRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_thread_signal_masks_oracle_pass"
+  },
+  "artifact": {
+    "id": 16364620222,
+    "name": "black-host-thread-signal-masks-aggregate",
+    "sizeBytes": 869,
+    "digest": "sha256:1d5945ec94fdef2451e0f940b717891e14796f43707a9e0c48735f7279318951",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "193b074ee33c3c6aba7507e71b0aa2276b357421",
+    "workflow": "f75d227a1b8e36876db688ab281d4ba33104ea01"
+  }
+}
