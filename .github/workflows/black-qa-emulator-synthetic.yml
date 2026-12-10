@@ -464,3 +464,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_thread_multibyte_archive.mjs
       - name: Verify host memory-backed stream archive only
         run: node qa/black-android-emulator/verify_host_memory_stream_archive.mjs
+      - name: Verify host comparator context archive only
+        run: node qa/black-android-emulator/verify_host_context_sort_archive.mjs
