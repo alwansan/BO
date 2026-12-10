@@ -1,3 +1,13 @@
+## Chat Work — استمرار عمر إيصال الجزء مع تحديث مصادر العالم، 2026-12-10
+
+على `d89919457d174641500a5f76d75afbbbdd736cfc`: Story48562106789/job149206939638 وUDP48562106775/job149206938894 ناجحان؛ مقارنة Java النهائية ناجحة. ثبت عند 14:02:20.9802497Z: ORIGINAL_CANONICAL_PART_RECEIPT_BEHIND_OBJECT_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=48 npcAccepted=12 accepted=72 polls=60 waiting=18 blockedPolls=12 complete=12 quiet=12 crossChecks=80 recorded=6 npcWrites=12 partWrites=6 convergences=6 attempts=72 objectWrites=60 objectVerified=60 samples=30 authority=36 synthetic callbacks only. آخر خمسة تشغيلات 5/5. الإلغاء السابق والفحوص الشبكية المتعثرة باقية دون إعادة يدوية.
+
+فجوة مستقلة: ستة نطاقات مرحلة وقائمة2/3/4 بشر و12 مثيل ضيف. ثلاثة أحداث صالحة: عادي/جزء/عادي. ستة ضيوف يسجلون إيصال تقارب مرة واحدة ثم ينتظرون هوية الكائن الأول عبر40 قراءة خلال 3000ms اصطناعية، والبقية يطبقون الثلاثة مباشرة. استمرار 40 تحديث بشر كل75ms و10 تحديث NPC كل300ms لكل مثيل دون انتهاء التأهيل أو تجديد الإيصال. لا أخذ عينة الجزء أو استهلاك الإيصال قبل حل رأس FIFO؛ عند الحد الشامل 3000ms تتوفر الهوية وتكتمل الثلاثة. تحقق كل كتابة NPC جديدة مرة واحدة والهوية والقيم والأحداث وقراءة هادئة وحدود الاستلام الأصلية. لا نوم أو قياس شبكة فعلية. اختبار header واستدعاء main فقط؛ لا تغيير إنتاج أو حراس أو مهلة أو workflow أو مختبر أو Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_PART_RECEIPT_AGE_CONTINUITY_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=516 npcAccepted=132 accepted=36 polls=504 waiting=240 complete=12 quiet=12 recorded=6 boundary=6 npcWrites=132 npcVerified=132 partWrites=6 convergences=6 attempts=264 objectWrites=24 objectVerified=24 samples=30 authority=36 synthetic clocks and callbacks only. لا تشغيل محلي؛ CI تلقائي مطلوب. ساعات وقيم واستدعاءات اصطناعية فقط، لا دليل محرك أو تدمير أو رسم أو TLS حي أو لعب على هاتفين. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — تقارب جزء خلف حدث كائن ينتظر الهوية، 2026-12-10
 
 على `a3074e314bb97e9ed355f89134f3d246cab7577b`: Story48560069104/job149199691032 وUDP48560069150/job149199689982 ناجحان؛ مقارنة Java النهائية ناجحة. ثبت عند 13:52:22.8350928Z: ORIGINAL_CANONICAL_PART_RECEIPT_DURING_NPC_WAIT_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=48 npcAccepted=24 accepted=72 polls=60 waiting=36 deferred=24 complete=12 quiet=12 recorded=6 npcAttempts=72 npcResolved=48 npcWrites=24 partWrites=6 convergences=6 objectWrites=60 objectVerified=60 samples=30 authority=36 synthetic callbacks only. آخر خمسة تشغيلات 4/5 مع بقاء الإلغاء السابق. لا إعادة يدوية أو إعادة للاختبارات الشبكية المتعثرة.
