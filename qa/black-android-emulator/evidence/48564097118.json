@@ -1,0 +1,86 @@
+{
+  "run": 48564097118,
+  "job": 149213994622,
+  "sourceRevision": "85a92e50b5972f0687e75e5078c746db38d6d00b",
+  "workflowConclusion": "failure",
+  "regressionRun": 48564097048,
+  "regressionJob": 149213994737,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48562227088,
+    "archiveOnly": true,
+    "negativeControlsRejected": 461,
+    "doubles": 72,
+    "floats": 72,
+    "exact": 144,
+    "cancellation": 48,
+    "hostFusedMultiplyAddVerified": true,
+    "androidFusedMultiplyAddExecuted": false
+  },
+  "steps": [
+    {
+      "number": 1,
+      "name": "Set up job",
+      "conclusion": "success"
+    },
+    {
+      "number": 2,
+      "name": "Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "conclusion": "success"
+    },
+    {
+      "number": 3,
+      "name": "Compile owned native host probe without installation",
+      "conclusion": "failure"
+    },
+    {
+      "number": 4,
+      "name": "Verify owned integer remainder reference",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 5,
+      "name": "Observe truncation and nearest-even remainder distinction",
+      "conclusion": "skipped"
+    },
+    {
+      "number": 6,
+      "name": "Retain bounded host aggregate",
+      "conclusion": "success"
+    },
+    {
+      "number": 12,
+      "name": "Post Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683",
+      "conclusion": "success"
+    },
+    {
+      "number": 13,
+      "name": "Complete job",
+      "conclusion": "success"
+    }
+  ],
+  "diagnostics": [
+    "qa/black-android-emulator/host_float_remainder/probe.c:22:25: error: ‘truncf’ redeclared as different kind of symbol",
+    "bits/mathcalls.h:305:1: note: previous declaration of ‘truncf’ with type ‘float(float)’",
+    "##[error]Process completed with exit code 1.",
+    "##[warning]No files were found with the provided path: [runner-temp]/black-host-float-remainder/aggregate.json. No artifacts will be uploaded."
+  ],
+  "diagnosticPathsNormalized": true,
+  "artifactCount": 0,
+  "stage": "compile",
+  "exitCode": 1,
+  "oracleSelfTestExecuted": false,
+  "hostFloatRemainderExecuted": false,
+  "hostFloatRemainderVerified": false,
+  "androidFloatRemainderExecuted": false,
+  "emulatorExecuted": false,
+  "nativeArm64Verified": false,
+  "physicalPhonePairVerified": false,
+  "sharedGameplayVerified": false,
+  "historicalRootCauseVerified": false,
+  "rerunPerformed": false,
+  "sourceBlobs": {
+    "c": "d020e834df6bc585daa185ff853e200ad0c1509d",
+    "workflow": "fa83b1290f131f2a33e370e56dd700ee899fcab4"
+  }
+}

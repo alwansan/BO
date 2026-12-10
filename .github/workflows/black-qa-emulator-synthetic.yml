@@ -530,3 +530,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_hypot_archive.mjs
       - name: Verify host fused multiply-add archive only
         run: node qa/black-android-emulator/verify_host_fused_multiply_add_archive.mjs
+      - name: Verify host floating remainder compile failure archive only
+        run: node qa/black-android-emulator/verify_host_float_remainder_failure_archive.mjs
