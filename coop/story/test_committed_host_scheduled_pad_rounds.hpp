@@ -690,6 +690,10 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         stopHostPolls=0,stopHostIdle=0,stopHostWalk=0,stopGuestPolls=0,
         stopGuestRows=0,stopGuestIdle=0,stopGuestWalk=0,stopStationaryHost=0,
         stopStationaryFocus=0;
+    unsigned progressCases=0,progressCaptures=0,progressGuestPolls=0,
+        progressNpcFirst=0,progressObjectiveFirst=0,progressConverged=0,progressQuiet=0,
+        progressAllyRows=0,progressBodyRows=0,progressNpcRows=0,progressObjectiveRows=0,
+        progressHostQuiet=0;
     for(uint8_t count=2;count<=4;++count){
         const uint8_t mask=uint8_t((1u<<count)-1),remote=uint8_t(mask&~1u);
         HostMissionBarrier host;
@@ -2701,6 +2705,135 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
             assert(!scheduler.Quarantined()&&world.worldFrames==26u*unsigned(count-1)+8u&&
                 acceptedLateTick==21u*unsigned(count-1)+8u);
             for(uint8_t id=2;id<=count;++id)assert(world.updates[id]==world.worldFrames);
+
+            // Independently authored progress and NPC values, not a hit
+            // inferred from pad input or the last moving body. Exercise
+            // opposite arrival orders on the same qualified final human
+            // frame; no additional human publication, acceptance or age.
+            const auto frozenWorld=world.worldFrames;
+            const auto frozenUpdates=world.updates;
+            const auto frozenTick=acceptedLateTick;
+            constexpr OriginalObjectiveDescriptorId progressId{8,2,6,3,9,1,4,7};
+            constexpr OriginalObjectiveDescriptorId stableId{9,3,7,4,8,2,5,6};
+            constexpr std::array<OriginalObjectiveDescriptorId,2> progressIds{progressId,stableId};
+            OriginalObjectiveStoryScope progressScope{};
+            progressScope.session[0]=145;progressScope.session[1]=1;
+            progressScope.token=int64_t(ticket.nonce);progressScope.rosterRevision=42;
+            progressScope.mission=int32_t(ticket.mission);progressScope.stage=int32_t(ticket.stage);
+            progressScope.sceneEpoch=int32_t(ticket.scene_epoch);progressScope.participants=mask;
+            const std::array<OriginalObjectiveValue,2> oldValues{{
+                {progressId,uint32_t(10+stage),1},{stableId,41,1}}};
+            auto newValues=oldValues;
+            newValues[0].counter+=7;newValues[0].state=2;
+            const auto oldProgress=CaptureCommittedHostObjectives(host,ticket,progressScope,oldValues);
+            const auto newProgress=CaptureCommittedHostObjectives(host,ticket,progressScope,newValues);
+            assert(oldProgress&&newProgress&&oldProgress->scope==progressScope&&
+                newProgress->scope==progressScope&&oldProgress->records!=newProgress->records);
+            progressCaptures+=2;
+            std::array<GuestCommittedPresentation,3> progressPresentations{};
+            for(unsigned step=0;step<4;++step){
+                for(uint8_t self=2;self<=count;++self){
+                    const bool npcFirst=self==count;
+                    const bool newNpc=step>=2||(step==1&&npcFirst);
+                    const bool newObjective=step>=2||(step==1&&!npcFirst);
+                    const bool advanceNpc=(step==1&&npcFirst)||(step==2&&!npcFirst);
+                    const auto old=motionPrevious[self];
+                    const uint64_t checkedAt=old.receiptMs+3+step;
+                    const uint64_t guestScene=400u+4u*stage+self;
+                    OriginalGuestLaunchMatchKey key{};
+                    key.originalEpisode=240+stage;key.sceneEpoch=ticket.scene_epoch;
+                    key.rosterRevision=42;key.tokenLo=uint32_t(ticket.nonce);
+                    key.stage=uint8_t(ticket.stage);key.selfSlot=self;key.participants=mask;
+                    auto& guest=lateGuests[self-2];
+                    auto& npcs=motionNpcs[self-2];
+                    auto& barrier=motionBarriers[self-2];
+                    if(advanceNpc){
+                        const int32_t n[]={int32_t(ticket.scene_epoch),3,1,9,100,200,300,600,0};
+                        assert(npcs.IngestScoped(key,n,9,checkedAt,100)&&
+                            barrier.Observe(key,guestScene,guest,npcs,checkedAt));
+                    }
+                    assert(guest.Tick()==frozenTick&&guest.Fresh(old.receiptMs+80)&&
+                        !guest.Fresh(old.receiptMs+81)&&npcs.Tick()==(newNpc?3u:2u)&&
+                        barrier.MatchesForApplication(key,guestScene,guest,npcs,checkedAt));
+                    const auto& snapshot=newObjective?*newProgress:*oldProgress;
+                    const auto& values=newObjective?newValues:oldValues;
+                    const auto health=newNpc?600:900;
+                    GuestCommittedPresentationState presented{};
+                    unsigned clocks=0;
+                    assert(progressPresentations[self-2].Poll(motionMissions[self-2],ticket,
+                        &snapshot,progressScope,progressIds,key,guestScene,barrier,guest,npcs,
+                        motionGates[self],motionPools[self],motionIdentities[self],true,true,
+                        [&]()noexcept{++clocks;return checkedAt;},presented));
+                    const auto& model=presented.scene;
+                    const uint8_t visible=uint8_t(mask&~(1u<<(self-1)));
+                    assert(clocks&&model.visible&&presented.bodies&&model.scope==progressScope&&
+                        SameOriginalGuestCanonicalScope(model.launch,key)&&model.humanTick==frozenTick&&
+                        model.npcTick==(newNpc?3u:2u)&&model.allyMask==visible&&
+                        model.npcMask==(uint32_t(1)<<9)&&
+                        model.npcs[9]==(OriginalNpcValue{9,0,100,200,300,health})&&
+                        !model.allies[self].id&&model.objectives.size()==values.size()&&
+                        presented.bodies->sourceTick==frozenTick&&
+                        presented.bodies->receiptMs==old.receiptMs&&
+                        presented.bodies->count==count-1);
+                    for(size_t i=0;i<values.size();++i){
+                        assert(model.objectives[i]==values[i]);++progressObjectiveRows;
+                    }
+                    ++progressNpcRows;
+                    for(uint8_t id=1;id<=count;++id)if(id!=self){
+                        OriginalHostAvatar observed{};
+                        const auto& want=old.bodies[id];
+                        assert(guest.ReadRemote(id,checkedAt,observed)&&model.allies[id]==observed&&
+                            observed.x==want.xCm&&observed.y==want.yCm&&observed.z==want.zCm&&
+                            observed.yaw==want.yawCentiDeg&&observed.flags==want.flags);
+                        ++progressAllyRows;
+                    }
+                    CommittedBodyMotionDisplayState quiet{};
+                    assert(clipGuests[self-2].Poll(ticket,self,old.localLifetime,42,presented.bodies,quiet)&&
+                        !quiet.display.replaceAll&&!quiet.display.addedMask&&!quiet.display.retiredMask&&
+                        !quiet.display.movedMask&&quiet.display.current.visibleMask==visible&&
+                        quiet.display.current.ticket==ticket&&quiet.display.current.self==self&&
+                        quiet.display.current.sourceTick==frozenTick&&
+                        quiet.display.current.receiptMs==old.receiptMs&&
+                        quiet.display.current.localLifetime==old.localLifetime);
+                    for(uint8_t id=1;id<=4;++id){
+                        const uint8_t bit=uint8_t(1u<<(id-1));
+                        const bool has=bool(visible&bit);
+                        assert(quiet.desiredClip[id]==(has?(id==1?2u:1u):0u));
+                        if(!has){assert(!quiet.display.current.bodies[id].id);continue;}
+                        const auto& row=quiet.display.current.bodies[id];
+                        assert(SameBodyDisplayAssignment(row,old.bodies[id])&&
+                            SameBodyDisplayPose(row,old.bodies[id]));
+                        ++progressBodyRows;
+                    }
+                    ++progressGuestPolls;
+                    if(step==1){
+                        if(npcFirst)++progressNpcFirst;else ++progressObjectiveFirst;
+                    }else if(step==2)++progressConverged;
+                    else if(step==3)++progressQuiet;
+                }
+            }
+            // The authoritative publisher and the rebound host body
+            // consumer have not been advanced by any guest-only poll.
+            const auto hostCurrent=ReadCommittedHostPuppetValues(host,ticket,42,lateHost,
+                reboundGate,reboundPool,reboundIds,true,true,true,reboundPrevious.receiptMs+6);
+            CommittedBodyMotionDisplayState hostQuiet{};
+            assert(hostCurrent&&clipHost.Poll(ticket,1,reboundLifetime,42,hostCurrent,hostQuiet)&&
+                !hostQuiet.display.replaceAll&&!hostQuiet.display.addedMask&&
+                !hostQuiet.display.retiredMask&&!hostQuiet.display.movedMask&&
+                hostQuiet.display.current.sourceTick==frozenTick&&
+                hostQuiet.display.current.receiptMs==reboundPrevious.receiptMs&&
+                hostQuiet.display.current.localLifetime==reboundLifetime&&
+                hostQuiet.display.current.visibleMask==remote);
+            for(uint8_t id=1;id<=4;++id){
+                assert(hostQuiet.desiredClip[id]==(id>=2&&id<=count?1u:0u));
+                if(id>=2&&id<=count)
+                    assert(SameBodyDisplayAssignment(hostQuiet.display.current.bodies[id],reboundPrevious.bodies[id])&&
+                        SameBodyDisplayPose(hostQuiet.display.current.bodies[id],reboundPrevious.bodies[id]));
+            }
+            assert(world.worldFrames==frozenWorld&&world.updates==frozenUpdates&&
+                latePublisher.AcceptedTick()==frozenTick&&acceptedLateTick==frozenTick&&
+                localGate.Invalidated());
+            ++progressHostQuiet;++progressCases;
             assert(lanes.ReleaseAfterEngineTeardown(true));now+=10;
         }
     }
@@ -2824,6 +2957,18 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
         <<" guestPolls="<<stopGuestPolls<<" guestRows="<<stopGuestRows
         <<" guestIdle="<<stopGuestIdle<<" guestWalk="<<stopGuestWalk
         <<" stationaryHost="<<stopStationaryHost<<" stationaryFocus="<<stopStationaryFocus<<" fixture only\n";
+
+    assert(progressCases==6&&progressCaptures==12&&progressGuestPolls==48&&
+        progressNpcFirst==6&&progressObjectiveFirst==6&&progressConverged==12&&
+        progressQuiet==12&&progressAllyRows==112&&progressBodyRows==112&&
+        progressNpcRows==48&&progressObjectiveRows==96&&progressHostQuiet==6);
+    std::cout<<"ORIGINAL_COMMITTED_HOST_STAGGERED_BATTLE_PROGRESS_SELECTION_PASS cases="<<progressCases
+        <<" captures="<<progressCaptures<<" guestPolls="<<progressGuestPolls
+        <<" npcFirst="<<progressNpcFirst<<" objectiveFirst="<<progressObjectiveFirst
+        <<" converged="<<progressConverged<<" quiet="<<progressQuiet
+        <<" allyRows="<<progressAllyRows<<" bodyRows="<<progressBodyRows
+        <<" npcRows="<<progressNpcRows<<" objectiveRows="<<progressObjectiveRows
+        <<" hostQuiet="<<progressHostQuiet<<" fixture only\n";
 
     // Independent ordinary sink backpressure fixture: a new valid frame
     // after a declined offer owns the next contiguous accepted tick.

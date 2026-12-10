@@ -1,4 +1,25 @@
 {
+  "workChatCommittedHostStaggeredBattleProgressSelection": {
+    "date": "2026-12-10",
+    "base": "42dab8dc47a23f2a833e95bdaeb1449abb178170",
+    "validation": {
+      "story": 48471912762,
+      "storyJob": 148897975405,
+      "udp": 48471912778,
+      "udpJob": 148897976208,
+      "success": 2,
+      "total": 2,
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_COMMITTED_HOST_STAGGERED_CLIP_STOP_RESUME_PASS cases=6 frames=24 visits=48 rows=72 hostPolls=24 hostIdle=30 hostWalk=18 guestPolls=48 guestRows=112 guestIdle=70 guestWalk=42 stationaryHost=12 stationaryFocus=12",
+      "disposition": "Exact existing marker verified in Story log; no manual rerun."
+    },
+    "change": "Fixture only: independent progress/NPC selection integration on the final verified scheduler human source after staggered clip stop/resume. Six cases across 2–4 humans/two stages. Actual CaptureCommittedHostObjectives captures two distinct descriptor rows twice; one counter/state changes, one remains stable. Guest unified presentation initially selects old progress/NPC2; one recipient gets valid NPC3 health-only update first while others select new complete detached objective snapshot first, then all converge and repeat quiet read. Same accepted human source/tick/receipt and pose gates, no new human ingress or acceptance. Existing per-guest clip consumers retain P1 walking and all other remote idle; host stays idle with identical rebound assignments and publisher/scheduler unchanged. Exact absolute ally/body, NPC, objective rows and original receive deadlines. Offline snapshot selection, not transport or native combat. No production, guards, workflow, lab or Java handoff change.",
+    "test": "ORIGINAL_COMMITTED_HOST_STAGGERED_BATTLE_PROGRESS_SELECTION_PASS cases=6 captures=12 guestPolls=48 npcFirst=6 objectiveFirst=6 converged=12 quiet=12 allyRows=112 bodyRows=112 npcRows=48 objectiveRows=96 hostQuiet=6 expected; automatic Story CI required; not run locally.",
+    "blocker": "Synthetic detached objective/NPC values and separately chosen complete snapshots, not actual damage, native objectives, wire delivery, engine, renderer, live TLS or two-phone evidence.",
+    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostStaggeredClipStopResume": {
     "date": "2026-12-10",
     "base": "bf5fc82ca6fe12cc5ee41f8de83b84d9e302361e",
@@ -15,7 +36,7 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun. Initial parallel metadata request failed; individual read-only requests succeeded."
     },
     "change": "Fixture only: extend the verified scheduler/rebound host and uninterrupted guest clip consumers with four distinct accepted frames in each of six cases, 2–4 humans/two stages. Both initially walking; first two P1 feet stationary while focus walks, next two P1 moves and focus feet stationary, both continue independently changing Y height. Fresh valid connected pad reports, actual scheduler, accepted absolute source, current gates and existing clip hysteresis. Literal per-perspective walking masks both, focus-only, focus-only, P1-only; host omits P1 and each guest excludes self. Exact full rows, stable assignments, source receipts and NPC budget. Prior counters preserved. No production, guards, workflow, lab or Java handoff change.",
-    "test": "ORIGINAL_COMMITTED_HOST_STAGGERED_CLIP_STOP_RESUME_PASS cases=6 frames=24 visits=48 rows=72 hostPolls=24 hostIdle=30 hostWalk=18 guestPolls=48 guestRows=112 guestIdle=70 guestWalk=42 stationaryHost=12 stationaryFocus=12 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_STAGGERED_CLIP_STOP_RESUME_PASS cases=6 frames=24 visits=48 rows=72 hostPolls=24 hostIdle=30 hostWalk=18 guestPolls=48 guestRows=112 guestIdle=70 guestWalk=42 stationaryHost=12 stationaryFocus=12 verified in Story48471912762/job148897975405; UDP48471912778/job148897976208 success; no manual rerun.",
     "blocker": "Synthetic pad IO and detached cosmetic motion intent only; no native movement, actual animation resource, renderer, original engine, live TLS or two-phone evidence.",
     "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
     "sharedGameplayVerified": false

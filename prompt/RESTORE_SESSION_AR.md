@@ -1,3 +1,13 @@
+## Chat Work — استقلال تحديث القتال والأهداف عن حركة البشر، 2026-12-10
+
+على `42dab8dc47a23f2a833e95bdaeb1449abb178170`: Story48471912762/job148897975405 وUDP48471912778/job148897976208 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_STAGGERED_CLIP_STOP_RESUME_PASS cases=6 frames=24 visits=48 rows=72 hostPolls=24 hostIdle=30 hostWalk=18 guestPolls=48 guestRows=112 guestIdle=70 guestWalk=42 stationaryHost=12 stationaryFocus=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية.
+
+فجوة مستقلة على مصدر البشر النهائي للمجدول بعد اختبار توقف/استئناف المشي: ست حالات ضمن 2–4 بشر ومرحلتين. التقاط قيم هدفين اصطناعيين عبر الدالة الحالية مرتين؛ يتغير عداد وحالة أحدهما ويثبت الآخر. عرض موحد يبدأ بصحة NPC وقيم الأهداف القديمة، ثم الضيف المختار يستلم تحديث الصحة أولاً والباقون يختارون لقطة الهدف الكاملة الجديدة أولاً، ثم يتقارب الجميع وتثبت القراءة المكررة. لا إطار بشري أو تجديد استلام أو قبول وضعية جديد؛ صفوف البشر وتعييناتهم وحالة P1 في المشي عند الضيوف ثابتة، والمضيف يحتفظ بتعيينه وحالة الوقوف والمجدول والمصرف بلا تقدم. تحقق من الصفوف والميزانيات الأصلية. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو تبادل Java.
+
+العلامة المتوقعة ORIGINAL_COMMITTED_HOST_STAGGERED_BATTLE_PROGRESS_SELECTION_PASS cases=6 captures=12 guestPolls=48 npcFirst=6 objectiveFirst=6 converged=12 quiet=12 allyRows=112 bodyRows=112 npcRows=48 objectiveRows=96 hostQuiet=6. لا تشغيل محلي؛ CI التلقائي مطلوب. قيم NPC وأهداف اصطناعية واختيار لقطات كاملة محلي فقط؛ لا إثبات ضرر أو هدف فعلي أو نقل شبكة أو رسم أو محرك أو TLS حي أو مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — توقف واستئناف المشي المستقل للمضيف والضيف، 2026-12-10
 
 على `bf5fc82ca6fe12cc5ee41f8de83b84d9e302361e`: Story48470727790/job148893962555 وUDP48470727873/job148893962617 ناجحان. ثبت ORIGINAL_COMMITTED_HOST_REBIND_CLIP_HISTORY_PASS cases=6 frames=6 visits=12 rows=18 oldRetired=12 hostPolls=18 hostIdle=30 hostWalk=6 guestPolls=60 guestRows=140 guestIdle=104 guestWalk=36 guestRepeat=12. آخر خمسة تشغيلات 5/5؛ لا إعادة يدوية. فشل طلب قراءة البيانات المتوازي أولاً ونجحت القراءات المنفردة دون تشغيل اختبارات.
