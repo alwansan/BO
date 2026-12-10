@@ -1,3 +1,13 @@
+## Chat Work — ترتيب أحداث كائنات متعددة في نبضة مصدر واحدة، 2026-12-10
+
+على `cce24ab467321a910071f3f969e7d11c011f50eb`: UDP48542140618/job149136704983 ناجح؛ سجل 12:06:41.9487578Z يؤكد عميلين اصطناعيين بهويتين وحالة مشتركة وتجاهل مدخل مكرر. Story48542140578/job149136706109 ملغى عند 12:14:46.2360488Z أثناء خطوة compile/execute، ومقارنة Java النهائية تخطيت. العلامة ORIGINAL_CANONICAL_GUEST_NPC_REQUALIFICATION_FIFO_PASS غير موجودة في السجل؛ لا إثبات لاستعادة NPC المطلوبة، ولا نعتمد علامات اختبارات أقدم بديلاً. آخر خمسة تشغيلات 4/5. لا إعادة يدوية للتشغيل الملغى أو الشبكة المتعثرة.
+
+فجوة مستقلة: ستة نطاقات مرحلة وقائمة2/3/4 بشر و12 مثيل ضيف منفصل. عشرة أحداث صالحة متسلسلة من الأنواع1/2/3، أول سبعة في tick400 وآخر ثلاثة في tick401. وصول ستة أحداث ثم تطبيق أربعة؛ وصول الأربعة الباقية عبر حد نبضة المصدر، وتحديث البشر فقط مع ثبات جدول NPC. تفريغ4+2 دون تكرار التطبيق أو إسقاط حدث من نفس tick. تحقق الهوية والقيم والترتيب والصفوف واستبعاد الذات وقراءة هادئة عند الحد الشامل لصلاحية المصدرين. header اختبار مستقل واستدعاء من main القائم، دون تعديل إنتاج أو حراس أو workflow أو مختبر أو Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_SAME_TICK_OBJECT_FIFO_PASS cases=6 guests=12 humans=48 npcAccepted=12 accepted=120 sameTick=84 nextTick=36 polls=48 waiting=24 complete=12 quiet=12 npcWrites=12 objectResolved=120 objectWrites=120 objectVerified=120 synthetic callbacks only. لا تشغيل محلي؛ CI تلقائي للرأس الجديد مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات محرك أو هوية/كتابة أصلية أو رسم أو TLS حي أو لعب على هاتفين. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — استمرار أحداث بقية الضيوف أثناء إعادة تأهيل NPC لضيف واحد، 2026-12-10
 
 على `6f5f7b114cfd6b6d39d3a0373ed239a60ab657e7`: Story48540374339/job149130619255 وUDP48540374316/job149130618129 ناجحان. ثبت عند 12:02:56.8118187Z: ORIGINAL_CANONICAL_GUEST_REQUALIFICATION_FIFO_PASS cases=6 guests=12 humanAccepted=54 npcAccepted=12 accepted=96 polls=54 waiting=12 rejected=18 recovered=6 independentComplete=6 npcResolved=12 npcWrites=12 npcVerified=12 objectResolved=96 objectWrites=96 objectVerified=96 quiet=12 crossChecks=66 synthetic callbacks only. آخر خمسة تشغيلات 4/5 مع بقاء فشل TLS السابق؛ لا إعادة يدوية.
