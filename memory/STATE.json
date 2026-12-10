@@ -1,4 +1,31 @@
 {
+  "workChatCanonicalDistinctPropReceipts": {
+    "date": "2026-12-10",
+    "base": "a2d7e27b046e6c3bf8a2334af2e2a7337565872d",
+    "validation": {
+      "story": 48554571854,
+      "storyJob": 149180202421,
+      "storyConclusion": "cancelled",
+      "cppStep": "success",
+      "javaFinalComparison": "cancelled",
+      "storyCancellationLogTime": "2026-12-10T13:25:18.2687870Z",
+      "udp": 48554571933,
+      "udpJob": 149180202280,
+      "udpConclusion": "success",
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_REPEATED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=96 repeated=72 polls=60 waiting=24 complete=12 quiet=12 crossChecks=80 npcWrites=12 attempts=108 objectResolved=96 objectWrites=96 objectVerified=96 opaque synthetic states only",
+      "markerLogTime": "2026-12-10T13:24:34.9522599Z",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T13:17:18.3065130Z",
+      "disposition": "Specific C++ fixture executed and emitted marker before final Java comparison cancellation; full Story is not successful. No manual rerun."
+    },
+    "change": "Independent valid-input mixed part/ordinary FIFO fixture across six stage/roster scopes, 12 guests. Independently capture three host part payloads: two distinct authored props share part index one, third shares the second prop but different part index. Reverse-order natural receipts for same-index different-key props on selected guest, other guests naturally converge on third event. Apply four then two interleaved part and ordinary events; confirm receipts single-use in sequence and no duplicate callbacks, exact local handle/generation and all endpoints, stable NPC, remote humans and source budgets. Test-only header and main; no production, guards, workflows, lab or Java changes.",
+    "test": "ORIGINAL_CANONICAL_DISTINCT_PROP_RECEIPTS_PASS cases=6 guests=12 hostCaptures=18 humanAccepted=48 npcAccepted=12 accepted=72 polls=36 waiting=12 complete=12 quiet=12 recorded=18 npcWrites=12 partWrites=18 convergences=18 objectWrites=36 objectVerified=36 samples=90 authority=108 synthetic callbacks only expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Original engine and live native authority not established. Synthetic before/after samples and callbacks only; no actual part depletion, native collision/AI, rendering, live TLS or two-phone evidence. Previous Story cancelled during final Java comparison.",
+    "next": "Inspect automatic CI and marker; no manual rerun, private paths, assets, keys or lab changes.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalRepeatedObjectIdentity": {
     "date": "2026-12-10",
     "base": "6e6486de1441c6b44574e6ab86248cef10da3261",
@@ -21,7 +48,7 @@
       "disposition": "Existing exact HEAD logs inspected; no manual rerun; older cancelled and failed networking preserved."
     },
     "change": "Independent ordinary valid-input FIFO fixture over six stage/roster scopes and 12 guests. Eight kind-3 events per guest revisit two exact object identities, six repeated keys, four events per source tick. Last guest in each scope temporarily lacks second identity; others independently drain prefix and newly received events. Additional human frame refresh, then identity returns and ordered suffix drains 4+3. Confirm every intermediate opaque state, previous state on the same local actor/generation, stable NPC, source pair, self exclusion, cross-guest witnesses and inclusive freshness. No coalescing or skip. Test-only header and main; no production, guards, workflow, lab or Java changes.",
-    "test": "ORIGINAL_CANONICAL_REPEATED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=96 repeated=72 polls=60 waiting=24 complete=12 quiet=12 crossChecks=80 npcWrites=12 attempts=108 objectResolved=96 objectWrites=96 objectVerified=96 opaque synthetic states only expected; automatic CI required; not compiled or run locally.",
+    "test": "ORIGINAL_CANONICAL_REPEATED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=96 repeated=72 polls=60 waiting=24 complete=12 quiet=12 crossChecks=80 npcWrites=12 attempts=108 objectResolved=96 objectWrites=96 objectVerified=96 opaque synthetic states only expected; automatic CI required; not compiled or run locally. Exact HEAD a2d7e27b046e6c3bf8a2334af2e2a7337565872d: ORIGINAL_CANONICAL_REPEATED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=96 repeated=72 polls=60 waiting=24 complete=12 quiet=12 crossChecks=80 npcWrites=12 attempts=108 objectResolved=96 objectWrites=96 objectVerified=96 opaque synthetic states only observed at 2026-12-10T13:24:34.9522599Z in Story48554571854/job149180202421; C++ step success, final Java comparison cancelled at 13:25:18.2687870Z, full Story cancelled. UDP48554571933/job149180202280 success. No manual rerun.",
     "blocker": "Opaque accepted states and synthetic identities/callbacks only, not proof of actual objective transitions, engine, native writes, rendering, live TLS or two-phone gameplay.",
     "next": "Inspect automatic CI marker; no manual rerun, private paths, assets, keys or lab changes.",
     "sharedGameplayVerified": false

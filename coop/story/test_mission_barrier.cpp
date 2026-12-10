@@ -18,6 +18,7 @@
 #include "test_canonical_same_tick_object_fifo.hpp"
 #include "test_committed_display_while_object_waits.hpp"
 #include "test_canonical_repeated_object_identity.hpp"
+#include "test_canonical_distinct_prop_receipts.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -1894,6 +1895,7 @@ static void OrdinaryCommittedGuestPadRounds(){
 }
 
 int main(){
+    TestCanonicalDistinctPropReceipts();
     TestCanonicalRepeatedObjectIdentity();
     TestCommittedDisplayWhileObjectWaits();
     TestCanonicalSameTickObjectFifo();

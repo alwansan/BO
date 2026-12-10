@@ -1,3 +1,13 @@
+## Chat Work — استقلال إيصالات جزأين متساويي الرقم على كائنين مختلفين، 2026-12-10
+
+على `a2d7e27b046e6c3bf8a2334af2e2a7337565872d`: UDP48554571933/job149180202280 ناجح، Story48554571854/job149180202421 ملغى في مقارنة Java النهائية عند 13:25:18.2687870Z. خطوة compile/execute ناجحة وثبت عند 13:24:34.9522599Z: ORIGINAL_CANONICAL_REPEATED_OBJECT_IDENTITY_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=96 repeated=72 polls=60 waiting=24 complete=12 quiet=12 crossChecks=80 npcWrites=12 attempts=108 objectResolved=96 objectWrites=96 objectVerified=96 opaque synthetic states only. الدليل يثبت الفحص المحدد لا نجاح Story الكامل. آخر خمسة تشغيلات 4/5. لا إعادة يدوية أو إعادة للاختبارات الشبكية المتعثرة.
+
+فجوة مستقلة: ستة نطاقات مرحلة وقائمة2/3/4 بشر و12 ضيفاً اصطناعياً. ثلاث حمولات أجزاء من مصدر مضيف مستقل، اثنتان لجزء index1 بمفتاحين مختلفين، والثالثة index0 على الكائن الثاني. إيصالان طبيعيان للضيف الأخير يسجلان بترتيب معاكس للأحداث، والبقية يتقاربون محلياً على الجزء الثالث. ثلاث أحداث عادية تتخلل أحداث الأجزاء؛ تفريغ4+2 بميزانية المنسق الحالية، تحقق من استهلاك الإيصالات المطابقة دون كتابة ثانية، التطبيق المباشر للآخرين، القيم والهوية والجيل المحلي، ثبات NPC والبشر واستبعاد الذات والحد الشامل للمصدرين. اختبار header واستدعاء main فقط. لا تعديل إنتاج أو حراس أو workflow أو مختبر أو Java.
+
+العلامة المتوقعة ORIGINAL_CANONICAL_DISTINCT_PROP_RECEIPTS_PASS cases=6 guests=12 hostCaptures=18 humanAccepted=48 npcAccepted=12 accepted=72 polls=36 waiting=12 complete=12 quiet=12 recorded=18 npcWrites=12 partWrites=18 convergences=18 objectWrites=36 objectVerified=36 samples=90 authority=108 synthetic callbacks only. لا تشغيل محلي؛ CI تلقائي مطلوب. قيم واستدعاءات اصطناعية فقط؛ لا إثبات محرك أو تدمير فعلي أو تصادم أو AI أو رسم أو TLS حي أو لعب على هاتفين. لا مسارات خاصة أو أصول أو مفاتيح. الهاتفان NOT_READY.
+
+---
+
 ## Chat Work — ترتيب أحداث متكررة على هوية الكائن نفسها، 2026-12-10
 
 على `6e6486de1441c6b44574e6ab86248cef10da3261`: Story48551115748/job149168081271 وUDP48551115786/job149168080341 ناجحان؛ مقارنة Java النهائية ناجحة. ثبت عند 13:04:41.7660744Z: ORIGINAL_COMMITTED_DISPLAY_WHILE_OBJECT_WAITS_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=12 accepted=72 captures=18 polls=60 waiting=24 completed=12 quiet=12 replaceRows=24 patchRows=36 pendingVisible=24 installs=60 npcWrites=12 attempts=84 objectWrites=72 objectVerified=72 synthetic callbacks and detached display only. UDP selftest عند 12:58:10.3273026Z أكد عميلين اصطناعيين بهويتين وحالة مشتركة وتجاهل المدخل المكرر. آخر خمسة تشغيلات 4/5 مع بقاء الإلغاء القديم؛ لا إعادة يدوية.
