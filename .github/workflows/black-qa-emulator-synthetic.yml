@@ -450,3 +450,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_thread_fenv_archive.mjs
       - name: Verify host thread-specific keys archive only
         run: node qa/black-android-emulator/verify_host_thread_keys_archive.mjs
+      - name: Verify host pthread detach state archive only
+        run: node qa/black-android-emulator/verify_host_thread_detach_archive.mjs

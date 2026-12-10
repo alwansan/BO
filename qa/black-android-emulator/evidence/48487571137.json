@@ -1,0 +1,137 @@
+{
+  "run": 48487571137,
+  "job": 148950179846,
+  "sourceRevision": "0039f29dff6d04126943ffe078c1ca68aed20b1b",
+  "workflowConclusion": "success",
+  "regressionRun": 48487570999,
+  "regressionJob": 148950179374,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48486315190,
+    "archiveOnly": true,
+    "negativeControlsRejected": 111,
+    "readbacks": 10,
+    "destructorCalls": 3,
+    "hostThreadKeysVerified": true,
+    "androidThreadKeysExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostThreadDetachExecuted": false,
+    "expectedRows": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "expectedCreates": 3,
+    "expectedJoins": 1,
+    "expectedDetaches": 1,
+    "expectedCreatedDetached": 1,
+    "expectedDetachedPublications": 2,
+    "expectedTemplateSets": 3,
+    "expectedTemplateReads": 3,
+    "expectedLiveReads": 6,
+    "expectedAttrDestroys": 9,
+    "expectedIdentityChecks": 3,
+    "expectedReadyChecks": 3,
+    "expectedReleases": 3,
+    "expectedPublications": 3,
+    "expectedSignals": 9,
+    "expectedMutexInits": 3,
+    "expectedMutexDestroys": 3,
+    "expectedCondInits": 3,
+    "expectedCondDestroys": 3
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_thread_detach",
+    "run": "48487571137",
+    "sourceRevision": "0039f29dff6d04126943ffe078c1ca68aed20b1b",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "observedRows": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "creates": 3,
+    "joins": 1,
+    "detaches": 1,
+    "createdDetached": 1,
+    "detachedPublications": 2,
+    "templateSets": 3,
+    "templateReads": 3,
+    "liveReads": 6,
+    "attrDestroys": 9,
+    "identityChecks": 3,
+    "readyChecks": 3,
+    "releases": 3,
+    "publications": 3,
+    "signals": 9,
+    "mutexInits": 3,
+    "mutexDestroys": 3,
+    "condInits": 3,
+    "condDestroys": 3,
+    "hostThreadDetachVerified": true,
+    "initialDetachStateVerified": true,
+    "explicitDetachTransitionVerified": true,
+    "liveStateReadbacksVerified": true,
+    "joinableControlJoined": true,
+    "detachedLastAccessPublished": true,
+    "allOwnedGatesAndAttrsRetired": true,
+    "cleanupError": false,
+    "detachedTerminationVerified": false,
+    "detachedReclamationVerified": false,
+    "androidThreadDetachExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "invalidJoinOrDetachTested": false,
+    "idReuseTested": false,
+    "deniedOperationsTested": false,
+    "timingPerformanceVerified": false,
+    "rawThreadIdsRetained": false,
+    "rawAddressesRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_thread_detach_oracle_pass"
+  },
+  "artifact": {
+    "id": 16372618934,
+    "name": "black-host-thread-detach-aggregate",
+    "sizeBytes": 822,
+    "digest": "sha256:2e48232478ef60bcacd0c48a06dd37d2153586929a4513e4b5b3465d80ca14a0",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "57ecb9447f1d8253b0694d95d213be77e0af9fcb",
+    "workflow": "6c20e3b659dd4a891249b62e4f460cb1aa54bfa6"
+  }
+}
