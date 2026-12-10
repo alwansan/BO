@@ -1,0 +1,610 @@
+{
+  "run": 48493026132,
+  "job": 148968352113,
+  "sourceRevision": "0b838522c38dece921bdd831ce19d8ef853ddc85",
+  "workflowConclusion": "success",
+  "regressionRun": 48493025346,
+  "regressionJob": 148968349015,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48491718508,
+    "archiveOnly": true,
+    "negativeControlsRejected": 158,
+    "tokens": 18,
+    "exhaustionChecks": 6,
+    "hostThreadTokenizeVerified": true,
+    "androidThreadTokenizeExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostThreadUtcExecuted": false,
+    "expectedFixtureRows": [
+      [
+        0,
+        3,
+        1,
+        4,
+        2,
+        5
+      ],
+      [
+        1,
+        5,
+        2,
+        3,
+        0,
+        4
+      ],
+      [
+        2,
+        4,
+        0,
+        5,
+        1,
+        3
+      ]
+    ],
+    "expectedEpochRows": [
+      [
+        -2,
+        1709251199,
+        0,
+        2147483648,
+        951827696,
+        4107542400
+      ],
+      [
+        0,
+        4107542400,
+        951827696,
+        1709251199,
+        -2,
+        2147483648
+      ],
+      [
+        951827696,
+        2147483648,
+        -2,
+        4107542400,
+        0,
+        1709251199
+      ]
+    ],
+    "expectedCivilRows": [
+      [
+        [
+          1969,
+          12,
+          31,
+          23,
+          59,
+          58,
+          3,
+          364,
+          0
+        ],
+        [
+          2024,
+          2,
+          29,
+          23,
+          59,
+          59,
+          4,
+          59,
+          0
+        ],
+        [
+          1970,
+          1,
+          1,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          2038,
+          1,
+          19,
+          3,
+          14,
+          8,
+          2,
+          18,
+          0
+        ],
+        [
+          2000,
+          2,
+          29,
+          12,
+          34,
+          56,
+          2,
+          59,
+          0
+        ],
+        [
+          2100,
+          3,
+          1,
+          0,
+          0,
+          0,
+          1,
+          59,
+          0
+        ]
+      ],
+      [
+        [
+          1970,
+          1,
+          1,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          2100,
+          3,
+          1,
+          0,
+          0,
+          0,
+          1,
+          59,
+          0
+        ],
+        [
+          2000,
+          2,
+          29,
+          12,
+          34,
+          56,
+          2,
+          59,
+          0
+        ],
+        [
+          2024,
+          2,
+          29,
+          23,
+          59,
+          59,
+          4,
+          59,
+          0
+        ],
+        [
+          1969,
+          12,
+          31,
+          23,
+          59,
+          58,
+          3,
+          364,
+          0
+        ],
+        [
+          2038,
+          1,
+          19,
+          3,
+          14,
+          8,
+          2,
+          18,
+          0
+        ]
+      ],
+      [
+        [
+          2000,
+          2,
+          29,
+          12,
+          34,
+          56,
+          2,
+          59,
+          0
+        ],
+        [
+          2038,
+          1,
+          19,
+          3,
+          14,
+          8,
+          2,
+          18,
+          0
+        ],
+        [
+          1969,
+          12,
+          31,
+          23,
+          59,
+          58,
+          3,
+          364,
+          0
+        ],
+        [
+          2100,
+          3,
+          1,
+          0,
+          0,
+          0,
+          1,
+          59,
+          0
+        ],
+        [
+          1970,
+          1,
+          1,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          2024,
+          2,
+          29,
+          23,
+          59,
+          59,
+          4,
+          59,
+          0
+        ]
+      ]
+    ],
+    "expectedCreates": 2,
+    "expectedJoins": 2,
+    "expectedConversions": 18,
+    "expectedRoundtrips": 18,
+    "expectedFieldChecks": 162,
+    "expectedPreservationChecks": 18,
+    "expectedWaits": 18,
+    "expectedSerialReturns": 6,
+    "expectedIdentities": 2,
+    "expectedBarrierDestroys": 1
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_thread_utc",
+    "run": "48493026132",
+    "sourceRevision": "0b838522c38dece921bdd831ce19d8ef853ddc85",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "observedFixtureRows": [
+      [
+        0,
+        3,
+        1,
+        4,
+        2,
+        5
+      ],
+      [
+        1,
+        5,
+        2,
+        3,
+        0,
+        4
+      ],
+      [
+        2,
+        4,
+        0,
+        5,
+        1,
+        3
+      ]
+    ],
+    "observedEpochRows": [
+      [
+        -2,
+        1709251199,
+        0,
+        2147483648,
+        951827696,
+        4107542400
+      ],
+      [
+        0,
+        4107542400,
+        951827696,
+        1709251199,
+        -2,
+        2147483648
+      ],
+      [
+        951827696,
+        2147483648,
+        -2,
+        4107542400,
+        0,
+        1709251199
+      ]
+    ],
+    "observedCivilRows": [
+      [
+        [
+          1969,
+          12,
+          31,
+          23,
+          59,
+          58,
+          3,
+          364,
+          0
+        ],
+        [
+          2024,
+          2,
+          29,
+          23,
+          59,
+          59,
+          4,
+          59,
+          0
+        ],
+        [
+          1970,
+          1,
+          1,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          2038,
+          1,
+          19,
+          3,
+          14,
+          8,
+          2,
+          18,
+          0
+        ],
+        [
+          2000,
+          2,
+          29,
+          12,
+          34,
+          56,
+          2,
+          59,
+          0
+        ],
+        [
+          2100,
+          3,
+          1,
+          0,
+          0,
+          0,
+          1,
+          59,
+          0
+        ]
+      ],
+      [
+        [
+          1970,
+          1,
+          1,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          2100,
+          3,
+          1,
+          0,
+          0,
+          0,
+          1,
+          59,
+          0
+        ],
+        [
+          2000,
+          2,
+          29,
+          12,
+          34,
+          56,
+          2,
+          59,
+          0
+        ],
+        [
+          2024,
+          2,
+          29,
+          23,
+          59,
+          59,
+          4,
+          59,
+          0
+        ],
+        [
+          1969,
+          12,
+          31,
+          23,
+          59,
+          58,
+          3,
+          364,
+          0
+        ],
+        [
+          2038,
+          1,
+          19,
+          3,
+          14,
+          8,
+          2,
+          18,
+          0
+        ]
+      ],
+      [
+        [
+          2000,
+          2,
+          29,
+          12,
+          34,
+          56,
+          2,
+          59,
+          0
+        ],
+        [
+          2038,
+          1,
+          19,
+          3,
+          14,
+          8,
+          2,
+          18,
+          0
+        ],
+        [
+          1969,
+          12,
+          31,
+          23,
+          59,
+          58,
+          3,
+          364,
+          0
+        ],
+        [
+          2100,
+          3,
+          1,
+          0,
+          0,
+          0,
+          1,
+          59,
+          0
+        ],
+        [
+          1970,
+          1,
+          1,
+          0,
+          0,
+          0,
+          4,
+          0,
+          0
+        ],
+        [
+          2024,
+          2,
+          29,
+          23,
+          59,
+          59,
+          4,
+          59,
+          0
+        ]
+      ]
+    ],
+    "creates": 2,
+    "joins": 2,
+    "conversions": 18,
+    "roundtrips": 18,
+    "fieldChecks": 162,
+    "preservationChecks": 18,
+    "waits": 18,
+    "serialReturns": 6,
+    "identities": 2,
+    "barrierDestroys": 1,
+    "hostThreadUtcVerified": true,
+    "callerStorageVerified": true,
+    "concurrentStoragePreservationVerified": true,
+    "utcRoundtripsVerified": true,
+    "leapAndCenturyFixturesVerified": true,
+    "post2038FixtureVerified": true,
+    "allOwnedObjectsRetired": true,
+    "cleanupError": false,
+    "androidThreadUtcExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "localTimezoneConversionTested": false,
+    "timezoneMutationUsed": false,
+    "currentClockRead": false,
+    "invalidArgumentsTested": false,
+    "leapSecondTested": false,
+    "deniedOperationsTested": false,
+    "timingPerformanceVerified": false,
+    "rawThreadIdsRetained": false,
+    "rawAddressesRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_thread_utc_oracle_pass"
+  },
+  "artifact": {
+    "id": 16375097675,
+    "name": "black-host-thread-utc-aggregate",
+    "sizeBytes": 1013,
+    "digest": "sha256:79eed6c4c1241163efe5005addbd4bdec1953a8db985067c379254e409b16062",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "3dbe01f1ad75d459f5b1767c58a2c2ac1ed1583f",
+    "workflow": "6bee08e5ff8eafc0f0147feeddb2e43d601e386c"
+  }
+}
