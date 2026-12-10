@@ -1,6 +1,7 @@
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 #pragma once
 #include "../room_network/room_original_guest_canonical_source_barrier.hpp"
+#include "test_canonical_guest_requalification_fifo.hpp"
 #include <array>
 #include <cassert>
 #include <iostream>
@@ -196,5 +197,6 @@ inline void TestCanonicalGuestArrivalCadence(){
           <<" objectResolved="<<objectResolved<<" objectWrites="<<objectWrites<<" objectVerified="<<objectVerified
           <<" quiet="<<quiet<<" boundary="<<boundary<<" npcRows="<<npcRows<<" remoteRows="<<remoteRows
           <<" crossChecks="<<crossChecks<<" synthetic callbacks only\n";
+ TestCanonicalGuestRequalificationFifo();
 }
 } // namespace bo_story
