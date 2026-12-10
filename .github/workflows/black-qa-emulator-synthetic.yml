@@ -506,3 +506,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_signed_division_archive.mjs
       - name: Verify host wide memory archive only
         run: node qa/black-android-emulator/verify_host_wide_memory_archive.mjs
+      - name: Verify host string copy end archive only
+        run: node qa/black-android-emulator/verify_host_string_copy_end_archive.mjs
