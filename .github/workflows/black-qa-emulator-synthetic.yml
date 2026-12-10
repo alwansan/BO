@@ -496,3 +496,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_string_span_archive.mjs
       - name: Verify host linear search archive only
         run: node qa/black-android-emulator/verify_host_linear_search_archive.mjs
+      - name: Verify host linked list compile failure archive only
+        run: node qa/black-android-emulator/verify_host_linked_list_failure_archive.mjs
