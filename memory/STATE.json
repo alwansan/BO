@@ -1,4 +1,31 @@
 {
+  "workChatCommittedDisplaySupersededNpcBeforeApply": {
+    "date": "2026-12-10",
+    "base": "6e7d64a8ad1d4dc20f8ca74e0a3b1f3049d1613e",
+    "validation": {
+      "story": 48594851424,
+      "storyJob": 149324504338,
+      "storyConclusion": "success",
+      "compileExecuteStep": "success",
+      "javaFinalComparison": "success",
+      "verifiedMarker": "ORIGINAL_COMMITTED_DISPLAY_BEFORE_REFILLED_OBJECT_APPLICATION_PASS cases=6 guests=12 humanAccepted=48 npcAccepted=24 accepted=72 captures=18 polls=60 completed=24 quiet=36 refills=12 previews=24 earlyInstalls=12 replaceRows=24 patchRows=36 installs=60 npcWrites=24 npcVerified=24 objectResolved=72 objectWrites=72 objectVerified=72 synthetic callbacks and detached display only",
+      "markerLogTime": "2026-12-10T16:43:56.8969329Z",
+      "javaMarker": "ORIGINAL_COMMITTED_READBACK_JAVA_WIRE_ROUNDTRIP_PASS frames=30 perspectives=64 actual codec and guest packing; offline synthetic only",
+      "javaMarkerLogTime": "2026-12-10T16:44:24.0868083Z",
+      "udp": 48594851299,
+      "udpJob": 149324501041,
+      "udpConclusion": "success",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T16:36:38.3640978Z",
+      "lastFiveSuccessful": 5,
+      "lastFiveTotal": 5,
+      "disposition": "Both exact-head workflows succeeded; older cancellation remains unchanged. No manual rerun."
+    },
+    "change": "Independent ordinary-play scheduling gap: six stage/roster scopes, twelve guests, first two ordered events applied, four more events accepted with fresh NPC92 and human4. Last guest displays NPC92 but intentionally has no canonical application poll; four events remain pending and its local NPC91 stays unchanged. Other guests apply NPC92 and all four events. NPC93 and human5 arrive, delayed guests display latest absolute rows and apply NPC93 directly before remaining events without writing NPC92; others apply only NPC93 with empty FIFO. Assert versions and exact write/readback order, 24 retained events, six skipped ticks and six recoveries, no display writes, self exclusion, freshness bounds. Test header/main only; no production, guards, workflow, lab, Java or networking changes.",
+    "test": "ORIGINAL_COMMITTED_DISPLAY_SUPERSEDED_NPC_BEFORE_APPLY_PASS cases=6 guests=12 humanAccepted=60 npcAccepted=36 accepted=72 captures=18 polls=60 completed=24 quiet=24 refills=12 previews=36 earlyInstalls=18 replaceRows=24 patchRows=36 installs=60 npcWrites=30 npcVerified=30 objectResolved=72 objectWrites=72 objectVerified=72 skippedApply=6 skippedNpcVersions=6 retainedEvents=24 npcOnly=6 recovered=6 synthetic callbacks and detached display only expected; automatic CI required; not compiled/run locally.",
+    "blocker": "Synthetic scheduling, callbacks, source values and detached presentation only; no actual engine, HUD, renderer, live TLS gameplay or two-phone acceptance.",
+    "next": "Inspect exact HEAD automatic CI logs without manual reruns; archive named markers with status distinction, then next independent valid-input gap."
+  },
   "workChatCommittedDisplayBeforeRefilledObjectApplication": {
     "date": "2026-12-10",
     "base": "5f36d5ce30b90332fd5c0584eff3677ab8533e93",
