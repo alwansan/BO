@@ -1,0 +1,5 @@
+# Independent native host Linux signed integer division
+
+Three participants, two phases, six rotated fixtures per role/phase. Each owns a copy of fixed valid input records. Exercise div, ldiv and lldiv through volatile libc function pointers. Four sign combinations for nonzero remainders, zero dividend and exact division. Wide operands exceed 32-bit range; x86_64 LP64 only. Exact quotient/remainder, reconstruction identity, remainder sign/bound and unchanged owned inputs. No denominator zero, signed overflow, invalid input or undefined behavior.
+
+Expected 108 calls (36 per family),216 field checks,108 reconstruction/108 remainder checks,36 input-preservation checks,12 waits/4 serial returns,2 creates/joins/worker identities and one barrier destroy. Twelve offline reference assertions. Unchanged strict compile flags and native non-root Linux execution. No raw identifiers/addresses, performance, denial, external network, permission changes, package install, SDK/KVM/emulator, Android, ARM64, game or phone acceptance. Never rerun previous native probes to verify archives.

@@ -500,3 +500,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_linked_list_failure_archive.mjs
       - name: Verify host delimited reading archive only
         run: node qa/black-android-emulator/verify_host_delimited_read_archive.mjs
+      - name: Verify host stream pushback archive only
+        run: node qa/black-android-emulator/verify_host_stream_pushback_archive.mjs
