@@ -1,0 +1,187 @@
+{
+  "run": 48472257916,
+  "job": 148899152673,
+  "sourceRevision": "60f9120c6a58061f3aa4d25d2111954efc41fe8d",
+  "workflowConclusion": "success",
+  "regressionRun": 48472257586,
+  "regressionJob": 148899152886,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48470902792,
+    "archiveOnly": true,
+    "negativeControlsRejected": 143,
+    "handlerCalls": 6,
+    "joins": 5,
+    "hostPthreadCleanupVerified": true,
+    "androidPthreadCleanupExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostPthreadNamesExecuted": false,
+    "expectedMainRows": [
+      [
+        1,
+        1,
+        2,
+        4,
+        3
+      ],
+      [
+        5,
+        5,
+        6,
+        8,
+        7
+      ],
+      [
+        9,
+        9,
+        10,
+        12,
+        11
+      ]
+    ],
+    "expectedWorkerRows": [
+      [
+        1,
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        5,
+        5,
+        6,
+        7,
+        8
+      ],
+      [
+        9,
+        9,
+        10,
+        11,
+        12
+      ]
+    ],
+    "expectedUniqueNames": 12,
+    "expectedMaxNameBytes": 12,
+    "expectedCreates": 3,
+    "expectedJoins": 3,
+    "expectedNameSets": 13,
+    "expectedMainReadbacks": 15,
+    "expectedWorkerReadbacks": 15,
+    "expectedRestoreReadbacks": 1,
+    "expectedBarrierWaits": 24,
+    "expectedSerialReturns": 12,
+    "expectedBarrierDestroys": 3,
+    "expectedIdentityChecks": 3
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_pthread_names",
+    "run": "48472257916",
+    "sourceRevision": "60f9120c6a58061f3aa4d25d2111954efc41fe8d",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "observedMainRows": [
+      [
+        1,
+        1,
+        2,
+        4,
+        3
+      ],
+      [
+        5,
+        5,
+        6,
+        8,
+        7
+      ],
+      [
+        9,
+        9,
+        10,
+        12,
+        11
+      ]
+    ],
+    "observedWorkerRows": [
+      [
+        1,
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        5,
+        5,
+        6,
+        7,
+        8
+      ],
+      [
+        9,
+        9,
+        10,
+        11,
+        12
+      ]
+    ],
+    "uniqueNames": 12,
+    "maxNameBytes": 12,
+    "creates": 3,
+    "joins": 3,
+    "nameSets": 13,
+    "mainReadbacks": 15,
+    "workerReadbacks": 15,
+    "restoreReadbacks": 1,
+    "barrierWaits": 24,
+    "serialReturns": 12,
+    "barrierDestroys": 3,
+    "identityChecks": 3,
+    "hostPthreadNamesVerified": true,
+    "inheritedNameVerified": true,
+    "crossThreadNameSetVerified": true,
+    "selfNameSetVerified": true,
+    "nameIsolationVerified": true,
+    "originalParentNameRestored": true,
+    "allOwnedObjectsRetired": true,
+    "cleanupError": false,
+    "androidPthreadNamesExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "overlongNamesTested": false,
+    "concurrentNameWritesTested": false,
+    "deniedOperationsTested": false,
+    "timingPerformanceVerified": false,
+    "rawThreadIdsRetained": false,
+    "originalParentNameRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_pthread_names_oracle_pass"
+  },
+  "artifact": {
+    "id": 16366291882,
+    "name": "black-host-pthread-names-aggregate",
+    "sizeBytes": 807,
+    "digest": "sha256:55a7d238bb34bb8113fcda9f78ead576fb3345ec55815325119370758452d946",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "074400ff91cd5085bcd5e6c2ee86d6671d104be4",
+    "workflow": "957100660ea03010ab6411a51402b082f4336a02"
+  }
+}
