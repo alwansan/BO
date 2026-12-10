@@ -5702,7 +5702,8 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                             }
                             if(round&&id==1&&!repeat&&self!=count){
                                 assert(want.x==triStartX[1]+31&&!(moved&bit)&&
-                                    model->allies[id]==want&&!model->npcs[4].id);
+                                    model->allies[id]==want&&model->npcs[4]==OriginalNpcValue{}&&
+                                    !(model->npcMask&(uint32_t(1)<<4)));
                                 ++triInstallRecovered;
                             }
                             OriginalHostAvatar got{};

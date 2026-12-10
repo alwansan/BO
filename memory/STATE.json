@@ -1,4 +1,27 @@
 {
+  "workChatCommittedHostThreeSourceInstallCompileFix": {
+    "date": "2026-12-10",
+    "base": "0096c520bd0409583cff98b04a67458c10107cd3",
+    "validation": {
+      "story": 48497086764,
+      "storyJob": 148981924553,
+      "storyConclusion": "failure",
+      "udp": 48497086571,
+      "udpJob": 148981923095,
+      "udpConclusion": "success",
+      "success": 1,
+      "total": 2,
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedFailure": "test_committed_host_scheduled_pad_rounds.hpp:5705:78: error: OriginalNpcValue has no member named id",
+      "disposition": "Existing logs inspected on exact HEAD; compile failed before fixture execution, no manual rerun."
+    },
+    "change": "Test-only compile correction: replace nonexistent NPC id access with equality to OriginalNpcValue{} and explicit absent membership bit in installed NPC mask. Both exact omitted row and membership must hold. No weakening of assertions, scenario, marker or expected counts; no production, guard, workflow, lab or Java handoff changes. Defer unrelated new fixture until existing scenario is verified.",
+    "test": "ORIGINAL_COMMITTED_HOST_THREE_SOURCE_INSTALL_RECOVERY_PASS cases=6 frames=12 visits=24 captures=36 objectiveCaptures=12 hostPolls=24 hostRows=48 guestPolls=36 bodyRows=84 npcRows=60 objectiveRows=72 npcAccepted=24 oldBoundary=12 patches=24 skipped=6 installs=30 recovered=6 still expected; automatic Story CI on corrected head required; no local compile performed.",
+    "blocker": "Previous compile failure prevented execution. Synthetic detached model only, no engine, rendering, transport, TLS or two-phone evidence.",
+    "next": "Verify automatic CI and exact marker; inspect existing logs without manual rerun; no private paths/assets/keys/lab.",
+    "sharedGameplayVerified": false
+  },
   "workChatCommittedHostThreeSourceInstallRecovery": {
     "date": "2026-12-10",
     "base": "ac40b4b7220a2dca2f52f38c8d9acfb9f06ce4e9",
@@ -15,9 +38,9 @@
       "disposition": "Exact existing marker verified in Story log; no manual rerun."
     },
     "change": "Fixture only: two valid connected neutral scheduler publications with independent P1 +31cm then P2 -29cm X readbacks. Two valid NPC sources remove explicit dead slot4 then add slot7; complete objective selections advance row0 then row1. All recipients accept and poll all sources, only highest-ID installs first model; others retain previous absolute model. Next poll's hints cover only P2 (except self), added NPC7 and row1, yet absolute installation recovers missed P1 movement, omitted NPC4 and row0 together. Quiet repeat, exact absolute and previously installed rows, stable body assignments/idle clips/self exclusion, receipts and NPC budgets, NPC16 accepts at NPC15 inclusive deadline. Six cases across 2–4 humans/two stages. No production, guards, workflow, lab or Java handoff changes.",
-    "test": "ORIGINAL_COMMITTED_HOST_THREE_SOURCE_INSTALL_RECOVERY_PASS cases=6 frames=12 visits=24 captures=36 objectiveCaptures=12 hostPolls=24 hostRows=48 guestPolls=36 bodyRows=84 npcRows=60 objectiveRows=72 npcAccepted=24 oldBoundary=12 patches=24 skipped=6 installs=30 recovered=6 expected; automatic Story CI required; not run locally.",
+    "test": "ORIGINAL_COMMITTED_HOST_THREE_SOURCE_INSTALL_RECOVERY_PASS cases=6 frames=12 visits=24 captures=36 objectiveCaptures=12 hostPolls=24 hostRows=48 guestPolls=36 bodyRows=84 npcRows=60 objectiveRows=72 npcAccepted=24 oldBoundary=12 patches=24 skipped=6 installs=30 recovered=6 not executed: Story48497086764/job148981924553 compile failure at test_committed_host_scheduled_pad_rounds.hpp:5705:78, OriginalNpcValue has no member named id; UDP48497086571/job148981923095 success. No manual rerun.",
     "blocker": "Detached synthetic scheduler, battle membership and objective selection only; no actual actor motion/death/spawn/objective engine transition, rendering, network transport, TLS or two-phone evidence.",
-    "next": "Verify automatic CI and literal marker without manual rerun; no private paths/assets/keys/lab.",
+    "next": "Correct test-only removed NPC assertion using exact default value and membership bit; automatic CI required.",
     "sharedGameplayVerified": false
   },
   "workChatCommittedHostMixedBattleObjectiveInstall": {
