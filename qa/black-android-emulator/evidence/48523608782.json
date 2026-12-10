@@ -1,0 +1,623 @@
+{
+  "run": 48523608782,
+  "job": 149072458870,
+  "sourceRevision": "5a334ef5a1b300b39c921a9c2e505bf00f97b612",
+  "workflowConclusion": "success",
+  "regressionRun": 48523608007,
+  "regressionJob": 149072460196,
+  "regressionConclusion": "success",
+  "priorArchiveVerification": {
+    "run": 48521778921,
+    "archiveOnly": true,
+    "negativeControlsRejected": 1062,
+    "encodes": 72,
+    "decodes": 72,
+    "byteChecks": 396,
+    "hostByteOrderVerified": true,
+    "androidByteOrderExecuted": false
+  },
+  "selfTest": {
+    "fixtureAssertions": 12,
+    "oracleSelfTestPassed": true,
+    "hostStringSpanExecuted": false,
+    "expectedOrderRows": [
+      [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          0,
+          5,
+          4,
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0
+        ],
+        [
+          2,
+          1,
+          0,
+          5,
+          4,
+          3
+        ]
+      ],
+      [
+        [
+          2,
+          3,
+          4,
+          5,
+          0,
+          1
+        ],
+        [
+          3,
+          2,
+          1,
+          0,
+          5,
+          4
+        ]
+      ]
+    ],
+    "expectedValueRows": [
+      [
+        [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            5,
+            -1
+          ]
+        ],
+        [
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            4,
+            4,
+            -1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            4,
+            4,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      ]
+    ],
+    "expectedCreates": 2,
+    "expectedJoins": 2,
+    "expectedAcceptCalls": 36,
+    "expectedRejectCalls": 36,
+    "expectedFirstCalls": 36,
+    "expectedAcceptChecks": 36,
+    "expectedRejectChecks": 36,
+    "expectedFirstChecks": 36,
+    "expectedFound": 18,
+    "expectedAbsent": 18,
+    "expectedInputChecks": 36,
+    "expectedPeerChecks": 36,
+    "expectedPreservationChecks": 6,
+    "expectedWaits": 12,
+    "expectedSerialReturns": 4,
+    "expectedIdentities": 2,
+    "expectedBarrierDestroys": 1
+  },
+  "aggregate": {
+    "schema": 1,
+    "evidenceKind": "host_linux_owned_string_span",
+    "run": "48523608782",
+    "sourceRevision": "5a334ef5a1b300b39c921a9c2e505bf00f97b612",
+    "hostMachine": "x86_64",
+    "nonRoot": true,
+    "observedOrderRows": [
+      [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        [
+          1,
+          0,
+          5,
+          4,
+          3,
+          2
+        ]
+      ],
+      [
+        [
+          1,
+          2,
+          3,
+          4,
+          5,
+          0
+        ],
+        [
+          2,
+          1,
+          0,
+          5,
+          4,
+          3
+        ]
+      ],
+      [
+        [
+          2,
+          3,
+          4,
+          5,
+          0,
+          1
+        ],
+        [
+          3,
+          2,
+          1,
+          0,
+          5,
+          4
+        ]
+      ]
+    ],
+    "observedValueRows": [
+      [
+        [
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            5,
+            -1
+          ]
+        ],
+        [
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            5,
+            5,
+            5
+          ]
+        ],
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            4,
+            4,
+            -1
+          ]
+        ]
+      ],
+      [
+        [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            4,
+            4,
+            4
+          ]
+        ],
+        [
+          [
+            4,
+            4,
+            -1
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            4,
+            4,
+            4
+          ],
+          [
+            5,
+            5,
+            5
+          ],
+          [
+            0,
+            5,
+            -1
+          ],
+          [
+            0,
+            0,
+            -1
+          ]
+        ]
+      ]
+    ],
+    "creates": 2,
+    "joins": 2,
+    "acceptCalls": 36,
+    "rejectCalls": 36,
+    "firstCalls": 36,
+    "acceptChecks": 36,
+    "rejectChecks": 36,
+    "firstChecks": 36,
+    "found": 18,
+    "absent": 18,
+    "inputChecks": 36,
+    "peerChecks": 36,
+    "preservationChecks": 6,
+    "waits": 12,
+    "serialReturns": 4,
+    "identities": 2,
+    "barrierDestroys": 1,
+    "hostStringSpanVerified": true,
+    "acceptSpanVerified": true,
+    "rejectSpanVerified": true,
+    "firstMatchVerified": true,
+    "normalAbsenceVerified": true,
+    "emptyTextAndSetsVerified": true,
+    "spanMatchAgreementVerified": true,
+    "ownedInputsPreserved": true,
+    "ownedPeerPreserved": true,
+    "allWorkersRetired": true,
+    "cleanupError": false,
+    "androidStringSpanExecuted": false,
+    "emulatorExecuted": false,
+    "guestBootObserved": false,
+    "nativeArm64Verified": false,
+    "physicalPhonePairVerified": false,
+    "sharedGameplayVerified": false,
+    "historicalRootCauseVerified": false,
+    "invalidPointerTested": false,
+    "unterminatedStringTested": false,
+    "nonAsciiInputTested": false,
+    "sharedBufferMutationTested": false,
+    "performanceMeasured": false,
+    "deniedOperationsTested": false,
+    "rawThreadIdsRetained": false,
+    "rawMemoryAddressesRetained": false,
+    "externalNetworkUsed": false,
+    "privateAssetsUsed": false,
+    "permissionsChanged": false,
+    "packageInstallAttempted": false,
+    "sdkProvisionAttempted": false,
+    "stage": "complete",
+    "outcome": "host_string_span_oracle_pass"
+  },
+  "artifact": {
+    "id": 16394410203,
+    "name": "black-host-string-span-aggregate",
+    "sizeBytes": 936,
+    "digest": "sha256:d5c8c2fb99db9de2133b36894201ef8030ef11c1146566386a8c853923920c86",
+    "metadataAndUploadLogAgree": true,
+    "independentlyDownloadedAndHashed": false
+  },
+  "sourceBlobs": {
+    "c": "482ccb7fb0414d511e7f946c6f8af0f0673a8c50",
+    "workflow": "e02c6ff7b98bf9c3b20f56bbc86daa4368fe8ad0"
+  }
+}
