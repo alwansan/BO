@@ -440,3 +440,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_pthread_deferred_cancel_archive.mjs
       - name: Verify host process-shared condition variables archive only
         run: node qa/black-android-emulator/verify_host_process_shared_cond_archive.mjs
+      - name: Verify host robust mutex archive only
+        run: node qa/black-android-emulator/verify_host_robust_mutex_archive.mjs
