@@ -516,3 +516,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_owned_string_dup_archive.mjs
       - name: Verify host bounded formatted output archive only
         run: node qa/black-android-emulator/verify_host_bounded_format_archive.mjs
+      - name: Verify host bounded formatted input archive only
+        run: node qa/black-android-emulator/verify_host_bounded_scan_archive.mjs
