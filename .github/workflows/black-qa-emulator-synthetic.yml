@@ -478,3 +478,5 @@ jobs:
         run: node qa/black-android-emulator/verify_host_pattern_match_archive.mjs
       - name: Verify host iconv archive only
         run: node qa/black-android-emulator/verify_host_iconv_archive.mjs
+      - name: Verify host floating parsing archive only
+        run: node qa/black-android-emulator/verify_host_float_parse_archive.mjs
