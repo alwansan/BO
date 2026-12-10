@@ -20,6 +20,7 @@
 #include "test_canonical_repeated_object_identity.hpp"
 #include "test_canonical_distinct_prop_receipts.hpp"
 #include "test_canonical_part_receipt_during_npc_wait.hpp"
+#include "test_canonical_part_receipt_behind_object.hpp"
 #include "../room_network/room_original_guest_host_world_contract.hpp"
 #include "../room_network/room_original_trusted_input_contract.hpp"
 #include <array>
@@ -1896,6 +1897,7 @@ static void OrdinaryCommittedGuestPadRounds(){
 }
 
 int main(){
+    TestCanonicalPartReceiptBehindObject();
     TestCanonicalPartReceiptDuringNpcWait();
     TestCanonicalDistinctPropReceipts();
     TestCanonicalRepeatedObjectIdentity();

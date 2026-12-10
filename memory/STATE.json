@@ -1,4 +1,29 @@
 {
+  "workChatCanonicalPartReceiptBehindObject": {
+    "date": "2026-12-10",
+    "base": "a3074e314bb97e9ed355f89134f3d246cab7577b",
+    "validation": {
+      "story": 48560069104,
+      "storyJob": 149199691032,
+      "storyConclusion": "success",
+      "javaFinalComparison": "success",
+      "udp": 48560069150,
+      "udpJob": 149199689982,
+      "udpConclusion": "success",
+      "lastFiveSuccessful": 4,
+      "lastFiveTotal": 5,
+      "verifiedMarker": "ORIGINAL_CANONICAL_PART_RECEIPT_DURING_NPC_WAIT_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=48 npcAccepted=24 accepted=72 polls=60 waiting=36 deferred=24 complete=12 quiet=12 recorded=6 npcAttempts=72 npcResolved=48 npcWrites=24 partWrites=6 convergences=6 objectWrites=60 objectVerified=60 samples=30 authority=36 synthetic callbacks only",
+      "markerLogTime": "2026-12-10T13:52:22.8350928Z",
+      "udpMarker": "PASS: two clients, distinct IDs, shared authoritative state, duplicate input ignored",
+      "udpMarkerLogTime": "2026-12-10T13:46:54.6373140Z",
+      "disposition": "Exact HEAD logs inspected; no manual rerun; prior cancelled and failed networking retained."
+    },
+    "change": "Independent valid-input fixture: six stage/roster scopes and 12 isolated guests. Four ordered events initially include two ordinary events, part event and third ordinary; selected guest applies only first because second identity is temporarily unavailable, others apply all four. While blocked, record selected guest's independent natural part before/after and admit two further ordinary events. No part sample/authority/receipt consumption or later object write ahead of unresolved head; other guests complete independently. Restore identity and refresh humans, drain four then one; confirm exact ordered local identity, receipt and endpoint, no duplicate NPC or part writes, cross-guest witnesses and inclusive source freshness. Header/main test only; no production, guards, workflow, lab or Java changes.",
+    "test": "ORIGINAL_CANONICAL_PART_RECEIPT_BEHIND_OBJECT_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=48 npcAccepted=12 accepted=72 polls=60 waiting=18 blockedPolls=12 complete=12 quiet=12 crossChecks=80 recorded=6 npcWrites=12 partWrites=6 convergences=6 attempts=72 objectWrites=60 objectVerified=60 samples=30 authority=36 synthetic callbacks only expected; automatic CI required; not compiled or run locally.",
+    "blocker": "Synthetic observations and callback IO only; no proof of native actor identity, actual engine part destruction, rendering, live TLS or two-phone gameplay.",
+    "next": "Inspect automatic CI marker, no manual rerun, private paths, assets, keys or lab changes.",
+    "sharedGameplayVerified": false
+  },
   "workChatCanonicalPartReceiptDuringNpcWait": {
     "date": "2026-12-10",
     "base": "ba34252ddfd98bbcaebe2ef060776d1af87d2448",
@@ -21,7 +46,7 @@
       "disposition": "Exact HEAD logs inspected; both markers evidenced in new successful Story; previous cancellation remains cancelled. No manual rerun."
     },
     "change": "Independent valid-input integration fixture over six stage/roster scopes and 12 guests. Head part event and five ordinary events wait during two attempts to resolve NPC table slots 7/18, with slot18 unavailable. Six selected guest instances independently record natural part depletion after first wait, other six retain prestate. Verify no part authority/sample/write or ordinary event consumed during either wait. New complete NPC table 7/31 supersedes waiting table, both exact rows verified before mixed part convergence/direct and ordered suffix. Drain 4+2, refresh humans alone before second slice, retain original freshness budgets, no duplicate callbacks. Test-only header and main; no production, guards, workflows, lab or Java changes.",
-    "test": "ORIGINAL_CANONICAL_PART_RECEIPT_DURING_NPC_WAIT_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=48 npcAccepted=24 accepted=72 polls=60 waiting=36 deferred=24 complete=12 quiet=12 recorded=6 npcAttempts=72 npcResolved=48 npcWrites=24 partWrites=6 convergences=6 objectWrites=60 objectVerified=60 samples=30 authority=36 synthetic callbacks only expected; automatic CI required; not compiled or run locally.",
+    "test": "ORIGINAL_CANONICAL_PART_RECEIPT_DURING_NPC_WAIT_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=48 npcAccepted=24 accepted=72 polls=60 waiting=36 deferred=24 complete=12 quiet=12 recorded=6 npcAttempts=72 npcResolved=48 npcWrites=24 partWrites=6 convergences=6 objectWrites=60 objectVerified=60 samples=30 authority=36 synthetic callbacks only expected; automatic CI required; not compiled or run locally. Later exact HEAD a3074e314bb97e9ed355f89134f3d246cab7577b: ORIGINAL_CANONICAL_PART_RECEIPT_DURING_NPC_WAIT_PASS cases=6 guests=12 hostCaptures=6 humanAccepted=48 npcAccepted=24 accepted=72 polls=60 waiting=36 deferred=24 complete=12 quiet=12 recorded=6 npcAttempts=72 npcResolved=48 npcWrites=24 partWrites=6 convergences=6 objectWrites=60 objectVerified=60 samples=30 authority=36 synthetic callbacks only verified at 2026-12-10T13:52:22.8350928Z in successful Story48560069104/job149199691032; Java final comparison success; UDP48560069150/job149199689982 success. No manual rerun.",
     "blocker": "Synthetic observations and callback IO only, not proof of original part destruction, real engine actor identity or native application, rendering, live TLS or two-phone gameplay.",
     "next": "Inspect automatic CI and marker; no manual rerun, private paths, assets, keys or lab changes.",
     "sharedGameplayVerified": false
