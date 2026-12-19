@@ -50,6 +50,58 @@ def discovered_room(xml, package):
     return None
 
 
+def lobby_status(xml, package):
+    # Only the app's own RoomOverlay.describe TextView, never a discovery
+    # button, a player name, or a substring in the surrounding menu.
+    nodes = list(ET.fromstring(xml).iter("node"))
+    if any(n.get("resource-id") == "android:id/alertTitle" for n in nodes):
+        return "blocked", None
+    texts = [n.get("text", "") for n in nodes if n.get("package") == package
+             and n.get("class") == "android.widget.TextView" and n.get("text", "").startswith("STATE: ")]
+    if len(texts) != 1:
+        return "unknown", None
+    phase = re.match(r"STATE: (IDLE|CONNECTING|JOINED|HOSTING|ERROR)(?=\s|$)", texts[0])
+    counts = re.findall(r"اللاعبون المتصلون: ([1-4])/4(?=\s|$)", texts[0])
+    return (phase[1] if phase else "unknown", int(counts[0]) if len(counts) == 1 else None)
+
+
+def confirm_pair(host, guest, label, summary):
+    report = summary["join_check"] = {"retried": False}
+    summary["pair_step"] = "guest-join-confirm"
+    idle = 0
+    for _ in range(12):
+        _, xml = guest.capture("guest-join-status")
+        phase, count = lobby_status(xml, guest.package)
+        report.update(guest_phase=phase, guest_count=count)
+        if phase == "JOINED" and count == 2:
+            break
+        # Auto-scan replaces the button list periodically. A press may
+        # miss a disappearing row. Never repeat a pending or failed join.
+        if phase in ("CONNECTING", "JOINED", "ERROR", "HOSTING", "blocked"):
+            label = None
+        idle = idle + 1 if phase == "IDLE" and count is None else 0
+        if label and idle >= 2 and discovered_room(xml, guest.package) == label:
+            _, host_xml = host.capture("host-before-join-retry")
+            if lobby_status(host_xml, host.package) == ("HOSTING", 1):
+                _, fresh = guest.capture("guest-before-join-retry")
+                if (lobby_status(fresh, guest.package) == ("IDLE", None)
+                        and discovered_room(fresh, guest.package) == label):
+                    report["retried"] = guest.xml_press(fresh, {label})
+            label = None
+        time.sleep(2)
+    else:
+        raise RuntimeError("Guest join not confirmed")
+    summary["pair_step"] = "host-roster-confirm"
+    for _ in range(12):
+        _, xml = host.capture("host-roster-status")
+        phase, count = lobby_status(xml, host.package)
+        report.update(host_phase=phase, host_count=count)
+        if phase == "HOSTING" and count == 2:
+            return
+        time.sleep(2)
+    raise RuntimeError("Host roster not confirmed")
+
+
 def replace_local_test_address(device, field):
     value = field.get("text", "")
     if len(value) > 64:
@@ -585,9 +637,7 @@ def run(args):
                 raise RuntimeError("Fixed local join address not confirmed by UI")
             if not guest.xml_press(xml, {"انضمام"}):
                 raise RuntimeError("Join action not visible")
-        summary["pair_step"] = "join-confirm"
-        guest.wait_text("JOINED")
-        host.wait_text("2/4")
+        confirm_pair(host, guest, label if summary["discovery_row_seen"] else None, summary)
         summary["room_joined"] = True
         summary["pair_step"] = "start"
         summary["joined_via_discovery"] = summary["discovery_row_seen"] and not installed

@@ -10,7 +10,7 @@
       "ubsanSyntheticRenderBridge": true
     },
     "sharedGameplay": false,
-    "next": "Read 50539119967 stage_open_diagnostic, terminal reasons, motion gate and clip categories before dispatch. Cross-field trace validation was added later.",
+    "next": "Inspect role-specific join_check and guest-join-confirm vs host-roster-confirm before evaluating gameplay.",
     "job": 155939837499,
     "sha256": "442f69ab6ab69a568ae27339e54fe8eb0c6a75e926095bbe0491d3e7758da6d0",
     "bytes": 22329727,
@@ -19,8 +19,13 @@
       "run": 50539119967,
       "job": 155942695491,
       "lab": "1a6f49845af7e59c5291d256e8625b2efa9ade07",
-      "status": "in_progress",
-      "mode": "fixture-provider"
+      "status": "failure",
+      "mode": "fixture-provider",
+      "step": "join-confirm",
+      "error": "RuntimeError",
+      "roomJoined": false,
+      "discoveryRow": true,
+      "hostStart": false
     }
   },
   "dec19Preview289": {

@@ -19,6 +19,42 @@ class DualRunnerTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             discovered_room('<node resource-id="android:id/alertTitle"/>', "app")
 
+    def test_join_confirmation_requires_both_status_panels_and_bounds_retry(self):
+        from dual_runner import confirm_pair, lobby_status
+        from unittest.mock import Mock
+        label = "Private · BLACK LAN · 1/4 — انضمام"
+        row = f'<node package="app" class="android.widget.Button" enabled="true" text="{label}"/>'
+        def panel(phase, count=None, button=""):
+            roster = f"&#10;اللاعبون المتصلون: {count}/4" if count else ""
+            return f'<root><node package="app" class="android.widget.TextView" text="STATE: {phase}{roster}"/>{button}</root>'
+        idle = panel("IDLE", button=row)
+        joined = panel("JOINED", 2)
+        self.assertEqual(lobby_status(row.replace("Private", "JOINED 2/4"), "app"), ("unknown", None))
+        self.assertEqual(lobby_status(joined, "other"), ("unknown", None))
+        self.assertEqual(lobby_status(joined.replace("JOINED", "JOINEDX"), "app")[0], "unknown")
+        for initial, host_count, retry in (("IDLE", 1, True), ("IDLE", 2, False),
+                                           ("CONNECTING", 1, False), ("ERROR", 1, False)):
+            host, guest = Mock(package="app"), Mock(package="app")
+            guest.xml_press.return_value = True
+            guest.capture.side_effect = [(None, panel(initial, button=row)), (None, idle),
+                                         (None, idle), (None, idle), (None, joined)]
+            host.capture.side_effect = [(None, panel("HOSTING", host_count)), (None, panel("HOSTING", 2))]
+            summary = {}
+            with patch("dual_runner.time.sleep"):
+                confirm_pair(host, guest, label, summary)
+            self.assertEqual(guest.xml_press.call_count, int(retry))
+            self.assertEqual(summary["join_check"]["host_count"], 2)
+            self.assertNotIn("Private", str(summary))
+        for phase, step in (("CONNECTING", "guest-join-confirm"), ("JOINED", "host-roster-confirm")):
+            host, guest = Mock(package="app"), Mock(package="app")
+            guest.capture.return_value = (None, panel(phase, 2))
+            host.capture.return_value = (None, panel("HOSTING", 1, row.replace("1/4", "2/4")))
+            summary = {}
+            with patch("dual_runner.time.sleep"), self.assertRaises(RuntimeError):
+                confirm_pair(host, guest, label, summary)
+            self.assertEqual(summary["pair_step"], step)
+            guest.xml_press.assert_not_called()
+
     def test_gap_collector_uses_checked_role_specific_adb(self):
         class Device:
             serial = "synthetic-guest"
