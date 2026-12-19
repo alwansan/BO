@@ -5,7 +5,7 @@
     "status": "success",
     "local": {
       "prepare": 11,
-      "visualLab": 97,
+      "visualLab": 99,
       "syntheticTwoRoleTls": true
     },
     "passed": [
@@ -14,21 +14,16 @@
       50521004452
     ],
     "sharedGameplay": false,
-    "next": "Use scoped SDL hierarchy fallback. Inspect hierarchy, movement, paired pose changes and passive screen after separation.",
+    "next": "Inspect motion_gate hierarchy, pose contrast and screen displacement after separation in 50531227688. Do not duplicate dispatch.",
     "job": 155887323906,
     "sha256": "5c6648b4d637f1f8710c288c9356adaac650c647416682d1dee10c2a0415fbca",
     "bytes": 22328191,
     "encryptedArtifact": 17323632666,
     "dual": {
-      "run": 50528401986,
-      "lab": "b6c0c9b64babac09024024e935f3861b7608a076",
-      "status": "success",
-      "mode": "fixture-provider",
-      "job": 155909154465,
-      "pairedCommit": true,
-      "gestures": 0,
-      "blocker": "exact focus, unmatched layer on both",
-      "recentPairNear": true
+      "run": 50531227688,
+      "lab": "5cfeac2b6c15b3812a2195d5a8af74a1b2592947",
+      "status": "dispatched",
+      "mode": "fixture-provider"
     },
     "previousDual": {
       "run": 50522861653,
@@ -50,6 +45,17 @@
       "guest": "prepare",
       "gestures": 0,
       "grace": false
+    },
+    "thirdDual": {
+      "run": 50528401986,
+      "lab": "b6c0c9b64babac09024024e935f3861b7608a076",
+      "status": "success",
+      "mode": "fixture-provider",
+      "job": 155909154465,
+      "pairedCommit": true,
+      "gestures": 0,
+      "blocker": "exact focus, unmatched layer on both",
+      "recentPairNear": true
     }
   },
   "dec19Preview287": {
