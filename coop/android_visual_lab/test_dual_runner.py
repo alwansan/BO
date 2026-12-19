@@ -193,7 +193,7 @@ class MotionTests(unittest.TestCase):
     def test_guest_positioning_excludes_host_and_stops_on_revocation(self):
         from dual_runner import position_guest
         from unittest.mock import Mock
-        for stop in range(5):
+        for stop in range(7):
             devices = (Mock(package="app"), Mock(package="app"))
             for device in devices:
                 device.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
@@ -202,16 +202,40 @@ class MotionTests(unittest.TestCase):
                  patch("dual_runner.capture_scene_snapshot") as snapshot, \
                  patch("dual_runner.summarize_story_pair"), patch("dual_runner.motion_allowed", return_value=True), \
                  patch("dual_runner.action_interval", side_effect=[{"guest": []}]*stop + [None]):
-                self.assertEqual(position_guest(devices, [None, None], report), stop == 4)
+                self.assertEqual(position_guest(devices, [None, None], report), stop == 6)
             devices[0].adb.assert_not_called()
             calls = devices[1].adb.call_args_list
-            self.assertEqual(len(calls), min(stop+1, 4))
+            self.assertEqual(len(calls), min(stop+1, 6))
             self.assertEqual(snapshot.call_count, 4*len(calls))
             self.assertEqual(list(report["clip_before"]), report["sent"])
             self.assertEqual(calls[0].args[-1], "9000")
             self.assertLess(int(calls[0].args[7]), int(calls[0].args[5]))
-            for call in calls[1:]:
+            for call in calls[:3]:
+                self.assertEqual(call.args[4:], ("240", "378", "240", "184", "9000"))
+            for call in calls[3:]:
                 self.assertEqual(call.args[4:], ("826", "130", "186", "130", "900"))
+
+    def test_guest_travel_veto_does_not_count_as_motion(self):
+        from dual_runner import position_guest
+        from unittest.mock import Mock
+        for role, hint in (("host", "recent-pair-2m-neither-toward"),
+                           ("guest", "recent-clip-sample-inside")):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for d in devices:
+                d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            empty = {r: {"diagnostics": []} for r in ("host", "guest")}
+            veto = {**empty, role: {"diagnostics": [hint]}}
+            report = {}
+            with patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.capture_scene_snapshot"), \
+                 patch("dual_runner.summarize_story_pair", side_effect=[empty, veto, empty, empty, empty]), \
+                 patch("dual_runner.motion_allowed", return_value=True), \
+                 patch("dual_runner.action_interval", return_value={"guest": []}):
+                self.assertTrue(position_guest(devices, [None, None], report))
+            self.assertEqual(report["sent"], ["forward", "turn1", "turn2", "turn3"])
+            self.assertEqual(report["travel_stopped_before"], "forward2")
+            devices[0].adb.assert_not_called()
+            self.assertEqual(devices[1].adb.call_count, 4)
 
     def test_motion_journal_brackets_each_gesture(self):
         from dual_runner import attempt_motion

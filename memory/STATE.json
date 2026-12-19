@@ -10,7 +10,7 @@
       "ubsanSyntheticRenderBridge": true
     },
     "sharedGameplay": false,
-    "next": "Inspect guest_positioning.clip_before, motion_gate.clip_before and clip_history counts and tails; compare 2m facing, silhouettes, passive shifts and background. Do not duplicate trial.",
+    "next": "Compare longer guest positioning against host vertical and guest outside clipping in 50549159303. No 2m marker or silhouettes there.",
     "job": 155970307738,
     "sha256": "f9db2433e8b13ee2c9740be18d0814922904d510c4b6133a3c0d661d359a6a01",
     "bytes": 22330047,
@@ -19,9 +19,16 @@
       "run": 50549159303,
       "job": 155974098644,
       "lab": "6f5b782f5b807275f5e19b59b07c61ea2fa4851e",
-      "status": "in_progress",
+      "status": "success",
       "mode": "fixture-provider",
-      "visualLabTests": 108
+      "visualLabTests": 108,
+      "roomJoined": true,
+      "hostStart": true,
+      "gestures": [
+        "host",
+        "guest"
+      ],
+      "sharedGameplay": false
     }
   },
   "dec19Preview290": {

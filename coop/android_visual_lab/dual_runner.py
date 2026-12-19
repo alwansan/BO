@@ -449,7 +449,11 @@ def position_guest(devices, before, report):
     # total two screen widths (~180 degrees at default sensitivity). Actual
     # orientation and separation are unknown until measured independently.
     report["sent"] = []
-    for step in ("forward", "turn1", "turn2", "turn3"):
+    stop_forward = False
+    for step in ("forward", "forward2", "forward3", "turn1", "turn2", "turn3"):
+        advancing = step.startswith("forward")
+        if advancing and stop_forward:
+            continue
         for viewer, device in enumerate(devices):
             image, xml = device.capture("position-" + step)
             gate = report.setdefault("guest" if viewer else "host", {})
@@ -458,8 +462,9 @@ def position_guest(devices, before, report):
                 report["blocked"] = "surface"
                 return False
         width, height = png_size(image.read_bytes())
-        if step == "forward":
-            command = (*command[:-1], "9000")
+        if advancing:
+            # Reach full stick travel earlier on slow emulator frames.
+            command = (*command[:7], str(round(height * .34)), "9000")
         else:
             y = str(round(.24 * height))
             x = round(.86 * width)
@@ -470,6 +475,14 @@ def position_guest(devices, before, report):
         if not motion_allowed(progress):
             report["blocked"] = "journal-recheck"
             return False
+        # A prior distance or in-frame hint only vetoes further travel.
+        # It cannot attest current visibility, motion, or authorize fire.
+        if advancing and any(code.startswith("recent-pair-2m-") or
+                             code in ("recent-body-clip-inside", "recent-clip-sample-inside")
+                             for role in ("host", "guest") for code in progress[role]["diagnostics"]):
+            report["travel_stopped_before"] = step
+            stop_forward = True
+            continue
         record_clip_checkpoint(report, step, progress)
         devices[1].adb(*command)
         report["sent"].append(step)
