@@ -454,13 +454,20 @@ def position_guest(devices, before, report):
         advancing = step.startswith("forward")
         if advancing and stop_forward:
             continue
+        images = []
         for viewer, device in enumerate(devices):
             image, xml = device.capture("position-" + step)
+            images.append(image)
             gate = report.setdefault("guest" if viewer else "host", {})
             command = game_stick(device, image, xml, 1, gate)
             if not command:
                 report["blocked"] = "surface"
                 return False
+        # Reuse the existing private captures. Only fixed palette categories
+        # enter the report. Never forward these poses to movement/fire tests.
+        evidence = report.setdefault("pixels_before", {}).setdefault(step, {})
+        visible = [measure_capture(images[i], i, evidence.setdefault(role, {})) is not None
+                   for i, role in enumerate(("host", "guest"))]
         width, height = png_size(image.read_bytes())
         if advancing:
             # Reach full stick travel earlier on slow emulator frames.
@@ -475,6 +482,11 @@ def position_guest(devices, before, report):
         if not motion_allowed(progress):
             report["blocked"] = "journal-recheck"
             return False
+        # Do not rotate past an exact host silhouette on the guest screen.
+        # The measurement phase independently rechecks surfaces and journals.
+        if all(visible) or (not advancing and visible[1]):
+            report["positioning_stopped_before"] = step
+            return True
         # A prior distance or in-frame hint only vetoes further travel.
         # It cannot attest current visibility, motion, or authorize fire.
         if advancing and any(code.startswith("recent-pair-2m-") or

@@ -199,6 +199,7 @@ class MotionTests(unittest.TestCase):
                 device.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
             report = {}
             with patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", return_value=None), \
                  patch("dual_runner.capture_scene_snapshot") as snapshot, \
                  patch("dual_runner.summarize_story_pair"), patch("dual_runner.motion_allowed", return_value=True), \
                  patch("dual_runner.action_interval", side_effect=[{"guest": []}]*stop + [None]):
@@ -227,6 +228,7 @@ class MotionTests(unittest.TestCase):
             veto = {**empty, role: {"diagnostics": [hint]}}
             report = {}
             with patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", return_value=None), \
                  patch("dual_runner.capture_scene_snapshot"), \
                  patch("dual_runner.summarize_story_pair", side_effect=[empty, veto, empty, empty, empty]), \
                  patch("dual_runner.motion_allowed", return_value=True), \
@@ -236,6 +238,35 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(report["travel_stopped_before"], "forward2")
             devices[0].adb.assert_not_called()
             self.assertEqual(devices[1].adb.call_count, 4)
+
+    def test_positioning_stops_before_turning_past_exact_host_only(self):
+        from dual_runner import position_guest
+        from unittest.mock import Mock
+        for mode, expected in (("both", 0), ("guest", 3), ("host", 6), ("near", 6)):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for d in devices:
+                d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            def measure(image, viewer, evidence):
+                if mode == "near":
+                    evidence["near_idle_palette"] = "silhouette"
+                    return None
+                if mode in ("both", ("host", "guest")[viewer]):
+                    evidence["idle_palette"] = "silhouette"
+                    return (960, 540, 123, 456, {"private": 1})
+                return None
+            report = {}
+            with patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", side_effect=measure), \
+                 patch("dual_runner.capture_scene_snapshot"), patch("dual_runner.summarize_story_pair"), \
+                 patch("dual_runner.motion_allowed", return_value=True), \
+                 patch("dual_runner.action_interval", return_value={"guest": []}):
+                self.assertTrue(position_guest(devices, [None, None], report))
+            self.assertEqual(devices[1].adb.call_count, expected)
+            self.assertEqual(len(report["sent"]), expected)
+            self.assertNotIn("private", str(report))
+            self.assertNotIn("123", str(report))
+            self.assertEqual("positioning_stopped_before" in report, expected < 6)
+            self.assertEqual(set(report["pixels_before"]["forward"]), {"host", "guest"})
 
     def test_motion_journal_brackets_each_gesture(self):
         from dual_runner import attempt_motion
