@@ -1,0 +1,97 @@
+{
+  "run": 50517723690,
+  "status": "success",
+  "mode": "fixture-provider",
+  "job": 155875902868,
+  "lab": "d4e327dac9ed78b8cf3b28daddcd7711c7bd045b",
+  "apkRun": 50512915805,
+  "apkSource": "c3f9c6e857e94dd43aeb863d84a39f1942ea48c2",
+  "apkSha256": "f53a157f149fa78a6f4f575232469792eae1d68d735c9cf4c9780887a50a70ad",
+  "preview": 287,
+  "room_joined": true,
+  "host_start_pressed": true,
+  "joined_via_discovery": true,
+  "explicit_loopback_forwarding_installed": false,
+  "post_start_samples": 24,
+  "movement_gestures_sent": [],
+  "body_pixel_hints": {},
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "local-ready",
+        "peer-ready",
+        "commit"
+      ],
+      "furthestChecklistEvidence": "commit",
+      "firstUnobserved": null,
+      "diagnostics": [
+        "host-reconciled-guest-feet",
+        "host-received-input",
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached",
+        "remote-human-render-submitted",
+        "objective-first-part-sent"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "ready-queued",
+        "ready-sent",
+        "commit"
+      ],
+      "furthestChecklistEvidence": "commit",
+      "firstUnobserved": null,
+      "diagnostics": [
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached",
+        "remote-human-render-submitted",
+        "objective-assembly-started",
+        "objective-assembly-completed"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "shared_gameplay_verified": false,
+  "hostMasks": [
+    999,
+    1007,
+    1015,
+    2039,
+    4087,
+    8183
+  ],
+  "guestMasks": [
+    999,
+    1007,
+    1015,
+    2039,
+    4087,
+    8183
+  ]
+}
