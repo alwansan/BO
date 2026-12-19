@@ -217,7 +217,7 @@ int main() {
         ExpectColor(Pixel(color,34,legs),0xff70e080u,"body_right_leg");
         ExpectColor(Pixel(color,32,63-legs),0xff70e080u,"body_helmet");
         ExpectColor(Pixel(color,38,63-legs),kClear,"body_outside_helmet");
-        std::cout<<"MOD_BODY_SILHOUETTE_PIXEL_PASS synthetic camera and poses only\n";
+        std::puts("MOD_BODY_SILHOUETTE_PIXEL_PASS synthetic camera and poses only");
         const auto beforeRejected=upload.allocated;
         Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,syntheticCamera,
                     people,[](uint32_t){return false;})==0&&upload.allocated==beforeRejected,
