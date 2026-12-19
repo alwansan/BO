@@ -1,0 +1,233 @@
+{
+  "runs": [
+    {
+      "run": 50503833963,
+      "preview": 285,
+      "job_id": 155832837319,
+      "discovery": true,
+      "forwarding": false,
+      "start": true,
+      "story": {
+        "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+        "host": {
+          "status": "observed",
+          "observedChecklist": [
+            "prepare"
+          ],
+          "furthestChecklistEvidence": "prepare",
+          "firstUnobserved": "local-scene-qualified",
+          "diagnostics": [],
+          "absenceProvesFailure": false
+        },
+        "guest": {
+          "status": "observed",
+          "observedChecklist": [
+            "prepare"
+          ],
+          "furthestChecklistEvidence": "prepare",
+          "firstUnobserved": "local-scene-qualified",
+          "diagnostics": [],
+          "absenceProvesFailure": false
+        },
+        "shared_gameplay_verified": false
+      },
+      "gaps": {
+        "scope": "observed_capped_logcat_categories_pre_start_to_final_not_lifetime_or_gameplay_proof",
+        "host": {
+          "status": "no_v2_marker_observed",
+          "reports": [],
+          "report_count": 0
+        },
+        "guest": {
+          "status": "no_v2_marker_observed",
+          "reports": [],
+          "report_count": 0
+        },
+        "both_have_reports": false,
+        "shared_gameplay_verified": false
+      },
+      "masks": [
+        [],
+        []
+      ],
+      "acceptance": "not_ready"
+    },
+    {
+      "run": 50505678046,
+      "preview": 285,
+      "job_id": 155838565363,
+      "discovery": true,
+      "forwarding": false,
+      "start": true,
+      "samples": 24,
+      "story": {
+        "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+        "host": {
+          "status": "observed",
+          "observedChecklist": [
+            "prepare"
+          ],
+          "furthestChecklistEvidence": "prepare",
+          "firstUnobserved": "local-scene-qualified",
+          "diagnostics": [
+            "difficulty-request",
+            "menu-confirm",
+            "difficulty-normal",
+            "nonfrontend-stable"
+          ],
+          "absenceProvesFailure": false
+        },
+        "guest": {
+          "status": "observed",
+          "observedChecklist": [
+            "prepare"
+          ],
+          "furthestChecklistEvidence": "prepare",
+          "firstUnobserved": "local-scene-qualified",
+          "diagnostics": [
+            "difficulty-request",
+            "menu-confirm",
+            "difficulty-normal"
+          ],
+          "absenceProvesFailure": false
+        },
+        "shared_gameplay_verified": false
+      },
+      "gaps": {
+        "scope": "observed_capped_logcat_categories_pre_start_to_final_not_lifetime_or_gameplay_proof",
+        "host": {
+          "status": "no_v2_marker_observed",
+          "reports": [],
+          "report_count": 0
+        },
+        "guest": {
+          "status": "no_v2_marker_observed",
+          "reports": [],
+          "report_count": 0
+        },
+        "both_have_reports": false,
+        "shared_gameplay_verified": false
+      },
+      "masks": [
+        [],
+        []
+      ],
+      "acceptance": "not_ready"
+    },
+    {
+      "run": 50509176179,
+      "preview": 286,
+      "job_id": 155849419600,
+      "discovery": true,
+      "forwarding": false,
+      "start": true,
+      "samples": 24,
+      "story": {
+        "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+        "host": {
+          "status": "observed",
+          "observedChecklist": [
+            "prepare"
+          ],
+          "furthestChecklistEvidence": "prepare",
+          "firstUnobserved": "local-scene-qualified",
+          "diagnostics": [
+            "difficulty-request",
+            "menu-confirm",
+            "difficulty-normal",
+            "nonfrontend-stable"
+          ],
+          "absenceProvesFailure": false
+        },
+        "guest": {
+          "status": "observed",
+          "observedChecklist": [
+            "prepare"
+          ],
+          "furthestChecklistEvidence": "prepare",
+          "firstUnobserved": "local-scene-qualified",
+          "diagnostics": [
+            "difficulty-request",
+            "menu-confirm",
+            "difficulty-normal",
+            "nonfrontend-stable"
+          ],
+          "absenceProvesFailure": false
+        },
+        "shared_gameplay_verified": false
+      },
+      "gaps": {
+        "scope": "observed_capped_logcat_categories_pre_start_to_final_not_lifetime_or_gameplay_proof",
+        "host": {
+          "status": "observed",
+          "reports": [
+            {
+              "gap": 3,
+              "entry": 1,
+              "post": 1,
+              "faults": 0,
+              "skips": 0,
+              "boundaries": 0,
+              "backing": 0,
+              "count": 8
+            },
+            {
+              "gap": 4,
+              "entry": 1,
+              "post": 1,
+              "faults": 0,
+              "skips": 0,
+              "boundaries": 0,
+              "backing": 0,
+              "count": 8
+            }
+          ],
+          "report_count": 16
+        },
+        "guest": {
+          "status": "observed",
+          "reports": [
+            {
+              "gap": 3,
+              "entry": 1,
+              "post": 1,
+              "faults": 0,
+              "skips": 0,
+              "boundaries": 0,
+              "backing": 0,
+              "count": 8
+            },
+            {
+              "gap": 4,
+              "entry": 1,
+              "post": 1,
+              "faults": 0,
+              "skips": 0,
+              "boundaries": 0,
+              "backing": 0,
+              "count": 8
+            }
+          ],
+          "report_count": 16
+        },
+        "both_have_reports": true,
+        "shared_gameplay_verified": false
+      },
+      "masks": [
+        [
+          487,
+          495,
+          503,
+          1007
+        ],
+        [
+          487,
+          495,
+          503,
+          1007
+        ]
+      ],
+      "acceptance": "not_ready"
+    }
+  ]
+}
