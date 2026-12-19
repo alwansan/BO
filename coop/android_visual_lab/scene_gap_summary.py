@@ -322,6 +322,25 @@ PROP_DIAGNOSTICS = {
 }
 
 
+# Host-only native precondition samples (2120..2127, 2152..2156).
+# Multiple states may be observed over time. No actor creation is implied.
+HOST_ACTOR_DIAGNOSTICS = (
+    ("actor-no-source", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_MATCHED_SOURCE"),
+    ("actor-invalid-roster", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_BAD_AUTHENTICATED_ROSTER"),
+    ("actor-missing-epoch", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_COMMITTED_INPUT_EPOCH"),
+    ("actor-input-not-fresh", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_MISSING_FRESH_HUMAN_INPUT"),
+    ("actor-no-physics-capacity", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_SAFE_PHYSICS_CAPACITY"),
+    ("actor-no-ai-target-capacity", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_SAFE_AI_TARGET_CAPACITY"),
+    ("actor-no-body-capacity", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_SOLDIER_BODY_CAPACITY"),
+    ("actor-eligible-no-actor", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_SOURCE_ELIGIBLE_NO_GAMEPLAY_ACTOR"),
+    ("control-unavailable", b"ORIGINAL_LOCAL_CONTROL_SHAPE_UNAVAILABLE"),
+    ("control-owner-hold", b"ORIGINAL_LOCAL_CONTROL_OWNER_HOLD_OBSERVED"),
+    ("control-scripted", b"ORIGINAL_LOCAL_CONTROL_SCRIPTED_SHAPE_OBSERVED"),
+    ("control-no-source", b"ORIGINAL_LOCAL_CONTROL_NO_SOURCE_OBSERVED"),
+    ("control-pad-shape-only", b"ORIGINAL_LOCAL_CONTROL_PAD_SHAPE_NO_INPUT_PROOF"),
+)
+
+
 def paired_commit_order(codes, role):
     # Two-endpoint lab only. Use append order, never compare device clocks.
     # RoomTls records host readiness in either order before committing.
@@ -363,8 +382,9 @@ def summarize_story_interval(before, after, role):
     if any(code in codes for name, code in STORY_STEPS[other]
            if name != "local-scene-qualified"):
         return {"status": "mixed_role_markers"}
+    actor_checks = HOST_ACTOR_DIAGNOSTICS if role == "host" else ()
     observed = [name for name, code in steps if code in codes]
-    diagnostics = [name for name, code in (*STORY_DIAGNOSTICS,
+    diagnostics = [name for name, code in (*STORY_DIAGNOSTICS, *actor_checks,
                                           *OBJECTIVE_DIAGNOSTICS[role],
                                           *PROP_DIAGNOSTICS[role])
                    if code in codes]

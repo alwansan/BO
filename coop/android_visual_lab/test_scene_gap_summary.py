@@ -124,6 +124,25 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(report(a, prep + b" private")["status"], "invalid_journal")
         self.assertEqual(report(a)["status"], "no_story_marker_observed")
 
+    def test_actor_capacity_hints_are_host_only_and_never_readiness(self):
+        from scene_gap_summary import HOST_ACTOR_DIAGNOSTICS
+        row = b"1795000000000 "
+        before = Snapshot(ID, (), (row + b"ROOM_JOINED",))
+        self.assertEqual(len(set(HOST_ACTOR_DIAGNOSTICS)), 13)
+        for name, code in HOST_ACTOR_DIAGNOSTICS:
+            after = Snapshot(ID, (), before.room_rows + (row + code,))
+            report = summarize_story_pair(before, after, before, after)
+            self.assertEqual(report["host"]["diagnostics"], [name])
+            self.assertEqual(report["guest"]["diagnostics"], [])
+            self.assertFalse(report["host"]["pairedCommitOrder"])
+            self.assertFalse(report["shared_gameplay_verified"])
+            self.assertNotIn(code.decode(), json.dumps(report))
+        after = Snapshot(ID, (), before.room_rows + (
+            row + b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_SAFE_PHYSICS_CAPACITY",
+            row + b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_SOURCE_ELIGIBLE_NO_GAMEPLAY_ACTOR"))
+        self.assertEqual(summarize_story_interval(before, after, "host")["diagnostics"],
+                         ["actor-no-physics-capacity", "actor-eligible-no-actor"])
+
     def test_render_submission_is_role_specific_not_commit_or_visibility(self):
         marker = b"ORIGINAL_REMOTE_HUMAN_MARKER_RENDER_SUBMITTED"
         def journal(*codes, identity=ID):
