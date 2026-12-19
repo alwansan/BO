@@ -1245,7 +1245,14 @@ class RoomNetPrepareTests(unittest.TestCase):
             # after checking its exact span and the full expected world.
             final_eye=eye.split('const auto eyeSceneCurrent=',1)[1].split('const bool eyeSourceQualified=ConfirmOriginalEyePublication(',1)[0]
             self.assertIn('eyeSceneCurrent);',eye.split('const bool eyeSourceQualified=ConfirmOriginalEyePublication(',1)[1].split('if(!eyeSourceQualified)padIntent=',1)[0])
-            self.assertEqual(eye.count('kernel::R32(layout::kWorld)'),1)
+            dispatch, player_eye=eye.split('inline void ObserveOriginalPlayerEye',1)
+            self.assertEqual(player_eye.count('kernel::R32(layout::kWorld)'),1)
+            self.assertEqual(dispatch.count('kernel::R32(layout::kWorld)'),2)
+            self.assertIn('kernel::R32(layout::kWorld)!=world',dispatch)
+            self.assertLess(frame_source.index('ObserveStageDispatch(true)'),frame_source.index('__imp__sub_001F1080'))
+            self.assertLess(frame_source.index('__imp__sub_001F1080'),frame_source.index('ObserveStageDispatch(false)'))
+            self.assertIn('at = 0x001EE752\ncall = "CoopStageTerminal"',config)
+            self.assertEqual(config.count('call = "CoopStageInvalidate"'),5)
             self.assertIn('OriginalGuestSpanCommitted(layout::kWorld,4u)&&\n'
                           '                    OriginalGuestSpanCommitted(world,0x5CC0u)&&\n'
                           '                    kernel::R32(layout::kWorld)==world&&',final_eye)
@@ -1306,7 +1313,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('!OriginalModHumanScenes().Retired(coreEpisode)',eye)
             self.assertIn('session.retireOriginalSceneUnloadFromGameThread(episode,level,stage)',facade)
             self.assertIn('blackcoop::ObserveOriginalStreamingStageEntry()',difficulty)
-            self.assertIn('blackcoop::ObserveOriginalStreamingStageEntry();\n    __imp__sub_001EDC90(ctx, base); // unchanged original game function',difficulty)
+            self.assertIn('blackcoop::ObserveOriginalStreamingStageEntry();\n        __imp__sub_001EDC90(ctx, base); // unchanged original game function',difficulty)
             self.assertIn('blackcoop::ObserveOriginalGuestPreparedStoryFrontend()',difficulty)
             exit_menu=(root/'src/game/exit_menu.cpp').read_text(encoding='utf-8')
             self.assertNotIn('blackcoop::ObserveOriginalFirstStageAutoMenu(ctx)',difficulty)

@@ -745,7 +745,7 @@ void PublishTerminalStage() noexcept {
     const auto scope=ReadOriginalDispatchScope();
     const auto pair=g_originalStageFileOpen.ResourcePairForEpisode(scope.episode);
     const bool valid=scope.Exact()&&scope.world==OriginalTerminalRoot()&&pair.fresh;
-    OriginalStageFrames().Publish(scope,pair.generation,valid);
+    OriginalStageFrames().Publish(scope,pair.generation,valid,OriginalTerminalStamp());
     if(OriginalTerminalRoot()) SendSafeWorldCodeToAndroid(valid?2240:2241);
     OriginalTerminalRoot()=0;
 }
@@ -762,6 +762,7 @@ void CoopStageInvalidate(X86Context&, uint8_t*) {
 }
 void CoopStageTerminal(X86Context& ctx, uint8_t*) {
     blackcoop::RevokeOriginalStagePublication();
+    blackcoop::OriginalTerminalStamp()=blackcoop::OriginalStageTransitions().Snapshot();
     blackcoop::OriginalTerminalRoot()=ctx.ebp;
 }
 

@@ -129,9 +129,9 @@ class OriginalStageDispatch final {
             !OriginalObservedBoundaryFaults(boundaries_,ObserveOriginalBoundarySnapshot());
     }
 public:
-    void Publish(OriginalFrameSceneScope scope, uint64_t generation, bool fresh) noexcept {
+    void Publish(OriginalFrameSceneScope scope, uint64_t generation, bool fresh, uint64_t terminalStamp) noexcept {
         *this={};
-        stamp_=OriginalStageTransitions().Snapshot();
+        stamp_=terminalStamp;
         boundaries_=ObserveOriginalBoundarySnapshot();
         if(scope.Exact()&&fresh&&generation) {
             scene_=scope;generation_=generation;
@@ -166,6 +166,10 @@ inline OriginalStageDispatch& OriginalStageFrames() noexcept {
 } // namespace blackcoop
 
 namespace blackcoop {
+inline uint64_t& OriginalTerminalStamp() noexcept {
+    static thread_local uint64_t stamp=UINT64_MAX;
+    return stamp;
+}
 inline uint32_t& OriginalTerminalRoot() noexcept {
     static thread_local uint32_t root=0;
     return root;

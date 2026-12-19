@@ -66,10 +66,15 @@ int main(){
     OriginalStageDispatch frames;
     auto finish=[&](unsigned id){frames.Complete(scene,id,5);};
     auto first=[&]{
-        frames.Publish(scene,5,true);
+        frames.Publish(scene,5,true,OriginalStageTransitions().Snapshot());
         frames.Begin(scene,41,5);
         assert(!frames.Eye(scene,41,5));finish(41);
     };
+    const auto obsolete=OriginalStageTransitions().Snapshot();
+    RevokeOriginalStagePublication();
+    frames.Publish(scene,5,true,obsolete);
+    frames.Begin(scene,41,5);finish(41);
+    frames.Begin(scene,42,5);assert(!frames.Eye(scene,42,5));
     first();
     for(unsigned i=42;i<185;++i){
         frames.Begin(scene,i,5);
@@ -93,8 +98,8 @@ int main(){
         first();{OriginalObservedBoundaryScope change(kind);}
         frames.Begin(scene,42,5);assert(!frames.Eye(scene,42,5));
     }
-    frames.Publish(scene,5,false);frames.Begin(scene,41,5);finish(41);
+    frames.Publish(scene,5,false,OriginalStageTransitions().Snapshot());frames.Begin(scene,41,5);finish(41);
     frames.Begin(scene,42,5);assert(!frames.Eye(scene,42,5));
-    std::cout<<"STAGE_DISPATCH_CONTINUITY_PASS 143 consecutive frames, duplicate/skip/reset/reuse and expired publication rejected; synthetic only\\n";
+    std::cout<<"STAGE_DISPATCH_CONTINUITY_PASS 143 consecutive frames, duplicate/skip/reset/reuse and expired publication rejected; synthetic only\n";
     std::cout<<"ORIGINAL_SCENE_LIFETIME_TRACE_PASS SYNTHETIC_ALLOCATOR_AND_CROSS_THREAD_BOUNDARIES NO_READY_OR_ENGINE_PROOF\n";
 }
