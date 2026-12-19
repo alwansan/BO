@@ -28,8 +28,10 @@
   "encryptedArtifact": 17319958444,
   "dual": {
     "run": 50517723690,
-    "status": "dispatched",
-    "mode": "fixture-provider"
+    "status": "in_progress",
+    "mode": "fixture-provider",
+    "job": 155875902868,
+    "lab": "d4e327dac9ed78b8cf3b28daddcd7711c7bd045b"
   },
   "previousDual": {
     "run": 50514233992,
@@ -69,6 +71,11 @@
     "pair_step": "host-overlay",
     "hostBootstrapReady": true,
     "guestBootstrapStarted": false
+  },
+  "nextLab": {
+    "source": "1dae0569ca78d22a8765d49bc71570398f517706",
+    "tests": 88,
+    "pairedCommitOrder": "Require unique role events and partial order before input. Allows guest sent log after commit and host peer ready before local ready. Not in 50517723690."
   }
 },
   "dec19Preview286": {
