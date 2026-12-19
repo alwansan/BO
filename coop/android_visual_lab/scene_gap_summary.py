@@ -243,6 +243,10 @@ STORY_RESETS = frozenset({
     b"STORY_ABORTED",
 })
 STORY_DIAGNOSTICS = (
+    ("recent-pair-near", b"PAIR_RECENT_FEET_HORIZONTAL_NEAR"),
+    ("recent-pair-apart", b"PAIR_RECENT_FEET_HORIZONTAL_APART"),
+    ("recent-host-only-pose-delta", b"PAIR_RECENT_HOST_ONLY_POSE_DELTA"),
+    ("recent-guest-only-pose-delta", b"PAIR_RECENT_GUEST_ONLY_POSE_DELTA"),
     ("host-reconciled-guest-feet", b"ORIGINAL_HOST_GUEST_FEET_RECONCILED_VISUAL_VALUES_ONLY"),
     ("host-received-input", b"FIRST_AUTHENTICATED_HUMAN_INPUT_ON_ORIGINAL_GAME_THREAD_NO_ACTOR"),
     ("guest-received-world", b"FIRST_AUTHENTICATED_HOST_WORLD_ON_ORIGINAL_GUEST_GAME_THREAD_NO_RENDERER"),

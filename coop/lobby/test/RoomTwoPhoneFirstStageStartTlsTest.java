@@ -28,6 +28,26 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
            f[17]==other.xCm&&f[18]==other.yCm&&f[19]==other.zCm&&
            f[20]==other.yawCentiDeg&&f[21]==other.presentationFlags());
     }
+    private static RoomWorldSnapshotWire.Snapshot sample(RoomStoryWire.Ticket t,int tick,
+            int hx,int gx,boolean recent)throws Exception{
+        return RoomWorldSnapshotWire.create(t,tick,java.util.Arrays.asList(
+                new RoomWorldSnapshotWire.Avatar(1,hx,0,0,0,0,true),
+                new RoomWorldSnapshotWire.Avatar(2,gx,0,0,0,0,recent)));
+    }
+    private static void checkPairTrace(RoomStoryWire.Ticket t)throws Exception{
+        RoomSession.PairPoseTrace trace=new RoomSession.PairPoseTrace();
+        ok(trace.observe(t,77,sample(t,1,0,110,false))==0);
+        ok(trace.observe(t,77,sample(t,2,0,25,true))==1);
+        ok(trace.observe(t,77,sample(t,2,99,25,true))==0);
+        ok(trace.observe(t,77,sample(t,3,-10,27,true))==(2|4));
+        ok(trace.observe(t,77,sample(t,4,-20,27,true))==0);
+        ok(trace.observe(t,77,sample(t,6,-20,60,true))==0);
+        ok(trace.observe(t,77,sample(t,7,-20,80,false))==0);
+        ok(trace.observe(t,77,sample(t,8,-20,90,true))==0);
+        ok(trace.observe(t,77,sample(t,9,-17,105,true))==0);
+        ok(trace.observe(t,77,sample(t,10,-17,115,true))==8);
+        ok(trace.observe(t,78,sample(t,11,100,100,true))==1);
+    }
     public static void main(String[]args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
         byte[] fingerprint=TlsRoomTest.fingerprint(Paths.get(args[0]));
@@ -47,6 +67,7 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
             ok(host.requestTwoPhoneFirstStageFromLobby()); // UI thread
             ok(!host.requestTwoPhoneFirstStageFromLobby()); // no second START
             RoomStoryWire.Ticket first=host.storyStatus().ticket;
+            checkPairTrace(first);
             ok(first!=null&&first.mission==0&&first.stage==1&&
                 first.participants==3&&first.sceneEpoch==1);
             until(()->{

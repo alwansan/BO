@@ -1094,6 +1094,51 @@ public final class RoomSession implements AutoCloseable {
     public int[] namedOtherHumanPresentationFromGameThread(){
         return otherHumanPresentationFromGameThread(true);
     }
+    // Read-only two-person presentation diagnostic. Compare only consecutive
+    // accepted host publications containing two recent original-source poses.
+    // A reconciled displacement can be catch-up, not necessarily player input.
+    static final class PairPoseTrace {
+        private RoomStoryWire.Ticket scope;
+        private RoomWorldSnapshotWire.Snapshot previous;
+        private int episode,reported;
+        private static long horizontal(RoomWorldSnapshotWire.Avatar a,RoomWorldSnapshotWire.Avatar b){
+            long x=(long)a.xCm-b.xCm,z=(long)a.zCm-b.zCm;
+            return x*x+z*z;
+        }
+        int observe(RoomStoryWire.Ticket t,int localEpisode,RoomWorldSnapshotWire.Snapshot w){
+            if(t==null||localEpisode<=0||t.participants!=3||w==null||!w.matches(t)||
+               w.avatars.size()!=2||w.avatars.get(0).playerId!=1||w.avatars.get(1).playerId!=2){
+                previous=null;return 0;
+            }
+            if(scope==null||!t.same(scope)||episode!=localEpisode){
+                scope=t;episode=localEpisode;previous=null;reported=0;
+            }
+            RoomWorldSnapshotWire.Avatar h=w.avatars.get(0),g=w.avatars.get(1);
+            if(previous!=null&&w.tick<=previous.tick)return 0;
+            if(!h.recentOriginalPose||!g.recentOriginalPose){previous=null;return 0;}
+            int observed=horizontal(h,g)<=25L*25L?1:2;
+            if(previous!=null&&w.tick-previous.tick==1){
+                long dh=horizontal(h,previous.avatars.get(0)),dg=horizontal(g,previous.avatars.get(1));
+                if(dh>=100&&dg<=4)observed|=4;
+                if(dg>=100&&dh<=4)observed|=8;
+            }
+            previous=w;
+            int fresh=observed&~reported;
+            reported|=observed;
+            return fresh;
+        }
+    }
+    private final PairPoseTrace pairPoseTrace=new PairPoseTrace();
+    private void tracePairPresentation(RoomStoryWire.Ticket t,int tick,boolean hosting){
+        if(t.participants!=3)return;
+        RoomWorldSnapshotWire.Snapshot w=hosting?currentPublishedEyeWorld(t):client.worldSnapshot(t);
+        if(w==null||w.tick!=tick)return;
+        int bits=pairPoseTrace.observe(t,originalRunningReadyEpisode,w);
+        if((bits&1)!=0)event("PAIR_RECENT_FEET_HORIZONTAL_NEAR");
+        if((bits&2)!=0)event("PAIR_RECENT_FEET_HORIZONTAL_APART");
+        if((bits&4)!=0)event("PAIR_RECENT_HOST_ONLY_POSE_DELTA");
+        if((bits&8)!=0)event("PAIR_RECENT_GUEST_ONLY_POSE_DELTA");
+    }
     private int[] otherHumanPresentationFromGameThread(boolean named){
         synchronized(lock){
             final int[] empty=new int[16];
@@ -1143,6 +1188,7 @@ public final class RoomSession implements AutoCloseable {
                     for(int j=0;j<name.length;j++)frame[at+1+j]=name[j]&255;
                 }
             }
+            tracePairPresentation(t,poses[2],hosting);
             // Both schemas recheck the exact local source AND selected world
             // tick after packing. A fresh stage alone cannot renew an expired
             // or superseded canonical pose publication.
