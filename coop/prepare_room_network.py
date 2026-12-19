@@ -301,6 +301,9 @@ def prepare(root: pathlib.Path):
         else if (code == 10) com.racas.black.coop.RoomDiagnostics.event("GPU_V36_BOUND_INDEXED_DRAW");
         else if (code == 11) com.racas.black.coop.RoomDiagnostics.event("GPU_V36_BOUND_ARRAY_DRAW");
         else if (code == 12) com.racas.black.coop.RoomDiagnostics.event("GPU_V36_BOUND_SAME_STREAM_12_20");
+        else if (code == 2240) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_TERMINAL_STAGE_PUBLISHED");
+        else if (code == 2241) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_TERMINAL_STAGE_REJECTED");
+        else if (code == 2242) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_STAGE_DISPATCH_CHAIN_OBSERVED");
         else if (code == 13) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_NON_FRONTEND_PLAYER_STABLE_UNVERIFIED_MISSION");
         else if (code == 14) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_CORE_PHASE_1C_RESOURCE_STREAM_STABLE_SOURCE_HINT_NOT_READY");
         else if (code == 15) com.racas.black.coop.RoomDiagnostics.event("FIRST_AUTHENTICATED_HUMAN_INPUT_ON_ORIGINAL_GAME_THREAD_NO_ACTOR");
@@ -711,10 +714,55 @@ X86_FUNC(sub_0002B830) {
 [[hook]]
 at = 0x001DEDC9
 call = "CoopRouteOriginalSetupModel"
+
+# Observe the terminal stream publication, core stores, init and unload.
+[[hook]]
+at = 0x001EE752
+call = "CoopStageTerminal"
+[[hook]]
+at = 0x0020BF48
+call = "CoopStageInvalidate"
+[[hook]]
+at = 0x0020BF51
+call = "CoopStageInvalidate"
+[[hook]]
+at = 0x001E7D1D
+call = "CoopStageInvalidate"
+[[hook]]
+at = 0x001EBD87
+call = "CoopStageInvalidate"
+[[hook]]
+at = 0x001EBFBF
+call = "CoopStageInvalidate"
 '''
     game += '''
 void CoopRouteOriginalSetupModel(X86Context& ctx, uint8_t*) {
     blackcoop::OriginalSetupModelRoute::AtModelSelection(ctx);
+}
+
+namespace blackcoop {
+void PublishTerminalStage() noexcept {
+    const auto scope=ReadOriginalDispatchScope();
+    const auto pair=g_originalStageFileOpen.ResourcePairForEpisode(scope.episode);
+    const bool valid=scope.Exact()&&scope.world==OriginalTerminalRoot()&&pair.fresh;
+    OriginalStageFrames().Publish(scope,pair.generation,valid);
+    if(OriginalTerminalRoot()) SendSafeWorldCodeToAndroid(valid?2240:2241);
+    OriginalTerminalRoot()=0;
+}
+void ObserveStageDispatch(bool begin) noexcept {
+    const auto scope=ReadOriginalDispatchScope();
+    const auto pair=g_originalStageFileOpen.ResourcePairForEpisode(scope.episode);
+    const auto ordinal=OriginalDispatchOrdinal();
+    if(begin) OriginalStageFrames().Begin(scope,ordinal,pair.generation);
+    else OriginalStageFrames().Complete(scope,ordinal,pair.generation);
+}
+}
+void CoopStageInvalidate(X86Context&, uint8_t*) {
+    blackcoop::RevokeOriginalStagePublication();
+}
+void CoopStageTerminal(X86Context& ctx, uint8_t*) {
+    blackcoop::RevokeOriginalStagePublication();
+    blackcoop::OriginalTerminalRoot()=ctx.ebp;
 }
 
 // ORIGINAL full world-frame update; the PC 2-player engine schedules
@@ -722,7 +770,9 @@ void CoopRouteOriginalSetupModel(X86Context& ctx, uint8_t*) {
 X86_EXTERN_FUNC(__imp__sub_001F1080);
 X86_FUNC(sub_001F1080) {
     blackcoop::OriginalLocalFrameGapTrace().Enter(); // shadow callback count, not lifetime proof
+    blackcoop::ObserveStageDispatch(true);
     __imp__sub_001F1080(ctx,base); // original gameplay MUST execute once
+    blackcoop::ObserveStageDispatch(false);
     blackcoop::ObserveOriginalPostWorldFrame(ctx);
 }
 
@@ -814,9 +864,13 @@ X86_FUNC(sub_001E5070) {
 // NEVER guest auto-launch or actual scene-loaded signal.
 X86_EXTERN_FUNC(__imp__sub_001EDC90);
 X86_FUNC(sub_001EDC90) {
-    const blackcoop::OriginalObservedBoundaryScope observedStream(blackcoop::OriginalBoundaryKind::Stream);
-    blackcoop::ObserveOriginalStreamingStageEntry();
-    __imp__sub_001EDC90(ctx, base); // unchanged original game function
+    blackcoop::OriginalTerminalRoot()=0;
+    {
+        const blackcoop::OriginalObservedBoundaryScope observedStream(blackcoop::OriginalBoundaryKind::Stream);
+        blackcoop::ObserveOriginalStreamingStageEntry();
+        __imp__sub_001EDC90(ctx, base); // unchanged original game function
+    }
+    blackcoop::PublishTerminalStage();
 }
 
 // Pinned PC source references this original unload-phase function. Count

@@ -243,6 +243,9 @@ STORY_RESETS = frozenset({
     b"STORY_ABORTED",
 })
 STORY_DIAGNOSTICS = (
+    ("terminal-published", b"ORIGINAL_TERMINAL_STAGE_PUBLISHED"),
+    ("terminal-rejected", b"ORIGINAL_TERMINAL_STAGE_REJECTED"),
+    ("dispatch-chain", b"ORIGINAL_STAGE_DISPATCH_CHAIN_OBSERVED"),
     ("difficulty-request", b"ORIGINAL_TWO_PHONE_AUTO_MENU_DIFFICULTY_PAGE_REQUESTED"),
     ("menu-confirm", b"ORIGINAL_TWO_PHONE_AUTO_MENU_CONFIRM_SENT"),
     ("difficulty-normal", b"ORIGINAL_LAUNCH_DIFFICULTY_NORMAL_NOT_MISSION"),

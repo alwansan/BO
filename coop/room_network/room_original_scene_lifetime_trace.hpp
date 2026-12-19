@@ -103,3 +103,73 @@ public:
     }
 };
 } // namespace blackcoop
+
+namespace blackcoop {
+// On c5 the stream terminal pair is installed by 1EE73E/1EE748.
+// Track that publication, not the allocator containing the core. This
+// evidence concerns only the current local story stage: no allocation,
+// object write, remote sample timestamp or actor ownership is authorized.
+inline OriginalObservedBoundary& OriginalStageTransitions() noexcept {
+    static OriginalObservedBoundary changes;
+    return changes;
+}
+inline void RevokeOriginalStagePublication() noexcept {
+    OriginalStageTransitions().Begin();
+    OriginalStageTransitions().End();
+}
+class OriginalStageDispatch final {
+    OriginalFrameSceneScope scene_{};
+    OriginalBoundarySnapshot boundaries_{};
+    uint64_t stamp_=0, generation_=0;
+    uint32_t current_=0, completed_=0;
+    bool inFrame_=false, consumed_=false;
+    bool Current() const noexcept {
+        return scene_.Exact()&&OriginalObservedBoundary::UnchangedIdle(
+            stamp_,OriginalStageTransitions().Snapshot())&&
+            !OriginalObservedBoundaryFaults(boundaries_,ObserveOriginalBoundarySnapshot());
+    }
+public:
+    void Publish(OriginalFrameSceneScope scope, uint64_t generation, bool fresh) noexcept {
+        *this={};
+        stamp_=OriginalStageTransitions().Snapshot();
+        boundaries_=ObserveOriginalBoundarySnapshot();
+        if(scope.Exact()&&fresh&&generation) {
+            scene_=scope;generation_=generation;
+        }
+    }
+    void Begin(OriginalFrameSceneScope scope,uint32_t frame,uint64_t generation) noexcept {
+        if(!Current()||scope!=scene_||generation!=generation_||inFrame_||!frame||
+           (completed_&&frame!=completed_+1u)){
+            *this={};return;
+        }
+        current_=frame;inFrame_=true;consumed_=false;
+    }
+    void Complete(OriginalFrameSceneScope scope,uint32_t frame,uint64_t generation) noexcept {
+        if(!Current()||scope!=scene_||generation!=generation_||!inFrame_||frame!=current_){
+            *this={};return;
+        }
+        completed_=current_;inFrame_=false;
+    }
+    bool Eye(OriginalFrameSceneScope scope,uint32_t frame,uint64_t generation) noexcept {
+        if(!Current()||!inFrame_||scope!=scene_||generation!=generation_||frame!=current_){
+            *this={};return false;
+        }
+        if(!completed_||consumed_)return false;
+        consumed_=true;
+        return true;
+    }
+};
+inline OriginalStageDispatch& OriginalStageFrames() noexcept {
+    static thread_local OriginalStageDispatch stream;
+    return stream;
+}
+} // namespace blackcoop
+
+namespace blackcoop {
+inline uint32_t& OriginalTerminalRoot() noexcept {
+    static thread_local uint32_t root=0;
+    return root;
+}
+void PublishTerminalStage() noexcept;
+void ObserveStageDispatch(bool begin) noexcept;
+}

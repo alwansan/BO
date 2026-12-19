@@ -63,5 +63,38 @@ int main(){
     assert(trace.Eye(changed,ObserveOriginalBoundarySnapshot(),replacement).backingCategory==3u);
     assert(trace.Eye({},ObserveOriginalBoundarySnapshot(),{}).backingCategory==3u);
     assert(trace.Eye(scene,ObserveOriginalBoundarySnapshot(),exact).backingCategory==0u);
+    OriginalStageDispatch frames;
+    auto finish=[&](unsigned id){frames.Complete(scene,id,5);};
+    auto first=[&]{
+        frames.Publish(scene,5,true);
+        frames.Begin(scene,41,5);
+        assert(!frames.Eye(scene,41,5));finish(41);
+    };
+    first();
+    for(unsigned i=42;i<185;++i){
+        frames.Begin(scene,i,5);
+        assert(frames.Eye(scene,i,5));
+        assert(!frames.Eye(scene,i,5));
+        finish(i);
+    }
+    for(unsigned invalid:{0u,40u,41u,43u}){
+        first();frames.Begin(scene,invalid,5);assert(!frames.Eye(scene,invalid,5));
+    }
+    first();frames.Begin(scene,42,5);frames.Begin(scene,42,5);
+    assert(!frames.Eye(scene,42,5));
+    first();frames.Begin(scene,42,5);finish(43);
+    frames.Begin(scene,43,5);assert(!frames.Eye(scene,43,5));
+    first();frames.Begin(scene,42,5);assert(!frames.Eye(changed,42,5));
+    first();frames.Begin(scene,42,5);assert(!frames.Eye(scene,42,6));
+    first();frames.Begin(scene,42,5);
+    std::thread reset([]{RevokeOriginalStagePublication();});reset.join();
+    assert(!frames.Eye(scene,42,5));
+    for(auto kind:{OriginalBoundaryKind::Launch,OriginalBoundaryKind::Stream,OriginalBoundaryKind::Unload}){
+        first();{OriginalObservedBoundaryScope change(kind);}
+        frames.Begin(scene,42,5);assert(!frames.Eye(scene,42,5));
+    }
+    frames.Publish(scene,5,false);frames.Begin(scene,41,5);finish(41);
+    frames.Begin(scene,42,5);assert(!frames.Eye(scene,42,5));
+    std::cout<<"STAGE_DISPATCH_CONTINUITY_PASS 143 consecutive frames, duplicate/skip/reset/reuse and expired publication rejected; synthetic only\\n";
     std::cout<<"ORIGINAL_SCENE_LIFETIME_TRACE_PASS SYNTHETIC_ALLOCATOR_AND_CROSS_THREAD_BOUNDARIES NO_READY_OR_ENGINE_PROOF\n";
 }

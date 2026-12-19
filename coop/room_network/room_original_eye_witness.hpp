@@ -90,6 +90,25 @@ inline jbyteArray ReadOriginalObjectivePayload(JNIEnv* env, uint32_t world,
     return bytes;
 }
 
+inline uint32_t OriginalDispatchOrdinal() noexcept {
+    // Android hooks.cpp kFrameCount, advanced before the original
+    // dispatcher calls 1F1080. Never use this counter outside its frame.
+    return OriginalGuestSpanCommitted(0x002F4368u,4u)?kernel::R32(0x002F4368u):0u;
+}
+inline OriginalFrameSceneScope ReadOriginalDispatchScope() noexcept {
+    const auto episode=g_originalStageFileOpen.ActiveEpisode();
+    if(!episode||!OriginalGuestSpanCommitted(layout::kWorld,4u))return {};
+    const auto world=kernel::R32(layout::kWorld);
+    const auto stream=g_originalStreamingStageHints.ForCorrelatedEpisode(episode);
+    OriginalFrameSceneScope scope{episode,world,stream.level,stream.stage};
+    if(!scope.Exact()||stream.episode!=episode||!OriginalGuestSpanCommitted(world+0x5AE0u,14u)||
+       !IsOriginalWorldRunning(kernel::R32(world+0x5AE0u),kernel::R32(world+0x5AE4u))||
+       kernel::G<uint8_t>(world+0x5AECu)!=stream.level||
+       kernel::G<uint8_t>(world+0x5AEDu)!=stream.stage||
+       kernel::R32(layout::kWorld)!=world)return {};
+    return scope;
+}
+
 inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     if(!original_player){
         OriginalLocalFrameGapTrace().EyeSkipped(OriginalEyeSkip::NoPlayer);return;
@@ -226,7 +245,14 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
     }
     static OriginalStageResourceSceneEvidence resourceEvidence;
     OriginalStageSceneContinuityDiagnostic continuityDiagnostic{};
-    const bool paired=resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic);
+    const bool timedPair=resourceEvidence.Observe(resourcePair,resourceScene,at,&continuityDiagnostic);
+    const bool dispatchPair=OriginalStageFrames().Eye(frameScope,OriginalDispatchOrdinal(),resourcePair.generation);
+    static thread_local uint32_t dispatchReported=0;
+    if(dispatchPair&&dispatchReported!=coreEpisode){
+        dispatchReported=coreEpisode;
+        SendSafeWorldCodeToAndroid(2242);
+    }
+    const bool paired=timedPair||dispatchPair;
     // Independent lifetime cap, change-only, fixed numeric predicates. Include
     // accepted transitions so a later revoke can be distinguished from repeats.
     // This must not reset/renew resourceEvidence or affect any readiness gate.
