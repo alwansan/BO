@@ -177,7 +177,10 @@ int main() {
     return reinterpret_cast<jobject>(3);
   };
   table.CallVoidMethodV = [](JNIEnv *, jobject, jmethodID method, va_list args) {
-    assert(method == reinterpret_cast<jmethodID>(5) && va_arg(args, int) == 2145);
+    assert(method == reinterpret_cast<jmethodID>(5));
+    const int code=va_arg(args, int);
+    if(code>=2159&&code<=2162)return;
+    assert(code==2145);
     ++renderDiagnostics;
   };
   table.ExceptionCheck = [](JNIEnv *) -> jboolean { return exception; };

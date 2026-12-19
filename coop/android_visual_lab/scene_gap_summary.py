@@ -319,6 +319,10 @@ STORY_RESETS = frozenset({
     b"STORY_ABORTED",
 })
 STORY_DIAGNOSTICS = (
+    ("recent-body-clip-unknown", b"ORIGINAL_PAIR_BODY_CLIP_UNKNOWN"),
+    ("recent-body-clip-outside", b"ORIGINAL_PAIR_BODY_CLIP_OUTSIDE"),
+    ("recent-body-clip-uncertain", b"ORIGINAL_PAIR_BODY_CLIP_UNCERTAIN"),
+    ("recent-body-clip-inside", b"ORIGINAL_PAIR_BODY_CLIP_INSIDE"),
     ("recent-pair-near", b"PAIR_RECENT_FEET_HORIZONTAL_NEAR"),
     ("recent-pair-apart", b"PAIR_RECENT_FEET_HORIZONTAL_APART"),
     ("recent-host-only-pose-delta", b"PAIR_RECENT_HOST_ONLY_POSE_DELTA"),

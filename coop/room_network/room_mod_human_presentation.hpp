@@ -358,10 +358,14 @@ inline bool PrepareModHumanMarkerDraw(const gpu::State &target,
 struct ModHumanDepthInterval {
   double nearDepth = 1.0, farDepth = 0.0;
 };
+enum class ModBodyClip { Unknown, Outside, PartialOrUncertain, Inside };
 inline bool ModHumanProjectedDepth(const ModBodyDraw &draw,
                                    const OriginalWorldCameraFrame &camera,
                                    ModHumanDepthInterval &out,
-                                   bool *whollyClipExcluded=nullptr) noexcept {
+                                   bool *whollyClipExcluded=nullptr,
+                                   ModBodyClip *classification=nullptr) noexcept {
+  if(classification)*classification=ModBodyClip::Unknown;
+  bool inside=true;
   if(whollyClipExcluded)*whollyClipExcluded=false;
   auto transform = [](const std::array<double,4> &v,
                       const std::array<float,16> &m) {
@@ -384,6 +388,8 @@ inline bool ModHumanProjectedDepth(const ModBodyDraw &draw,
     if (!std::isfinite(clip[0]) || !std::isfinite(clip[1]) ||
         !std::isfinite(clip[2]) || !std::isfinite(clip[3]))
       return false;
+    inside &= clip[3]>0.0 && std::abs(clip[0])<=clip[3] &&
+              std::abs(clip[1])<=clip[3] && clip[2]>=0.0 && clip[2]<=clip[3];
     allBeforeNear &= clip[2] < 0.0;
     allBeyondFar &= clip[2] > clip[3];
     allLeft &= clip[0] < -clip[3];
@@ -396,6 +402,11 @@ inline bool ModHumanProjectedDepth(const ModBodyDraw &draw,
     const double depth = clip[2] / clip[3];
     if (depth < range.nearDepth) range.nearDepth = depth;
     if (depth > range.farDepth) range.farDepth = depth;
+  }
+  if(classification){
+    const bool outside=allBeforeNear||allBeyondFar||allLeft||allRight||allBelow||allAbove;
+    *classification=outside?ModBodyClip::Outside:
+        inside?ModBodyClip::Inside:ModBodyClip::PartialOrUncertain;
   }
   if(ambiguous){
     if(whollyClipExcluded)*whollyClipExcluded=allBeforeNear||allBeyondFar||

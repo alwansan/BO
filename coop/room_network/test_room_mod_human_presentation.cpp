@@ -1,6 +1,7 @@
 #include "room_mod_human_presentation.hpp"
 #include <cassert>
 #include <iostream>
+#include <limits>
 static void TestVisualMotion(){
   using namespace blackcoop;
   ModHumanPresentation p{};
@@ -318,6 +319,25 @@ int main() {
   OriginalWorldCameraFrame camera;
   camera.view={1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1};
   camera.projection=camera.view;
+  {
+    ModBodyDraw draw;
+    ModHumanDepthInterval depth;
+    ModBodyClip clip=ModBodyClip::Unknown;
+    auto classify=[&](int x,int z){
+      ModHumanPresentation::Body b{2,x,-85,z,0,4};
+      assert(PrepareModHumanMarkerDraw(target,camera,b,0xffffffffu,draw));
+      ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip);
+      return clip;
+    };
+    assert(classify(0,50)==ModBodyClip::Inside);
+    assert(classify(150,50)==ModBodyClip::Outside);
+    assert(classify(0,-80)==ModBodyClip::Outside);
+    assert(classify(90,50)==ModBodyClip::PartialOrUncertain);
+    assert(classify(0,0)==ModBodyClip::PartialOrUncertain);
+    draw.vertices[0].x=std::numeric_limits<float>::quiet_NaN();
+    assert(!ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip)&&clip==ModBodyClip::Unknown);
+    std::cout<<"PAIR_BODY_CLIP_CLASSIFICATION_PASS synthetic camera only\n";
+  }
   ModHumanPresentation overlap;
   overlap.self=1; overlap.count=2;
   overlap.bodies[0]={2,0,-85,25,0,4};
