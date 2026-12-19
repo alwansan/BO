@@ -318,6 +318,21 @@ PROP_DIAGNOSTICS = {
 }
 
 
+def paired_commit_order(codes, role):
+    # Two-endpoint lab only. Use append order, never compare device clocks.
+    # RoomTls records host readiness in either order before committing.
+    # Guest READY_SENT can be logged after COMMIT by the output worker.
+    steps = STORY_STEPS[role]
+    if any(codes.count(code) != 1 for _, code in steps):
+        return False
+    pos = {key: codes.index(code) for key, code in steps}
+    if role == "host":
+        return (pos["prepare"] < pos["local-scene-qualified"] < pos["local-ready"] < pos["commit"]
+                and pos["prepare"] < pos["peer-ready"] < pos["commit"])
+    return (pos["prepare"] < pos["local-scene-qualified"] < pos["ready-queued"] < pos["commit"]
+            and pos["ready-queued"] < pos["ready-sent"])
+
+
 def summarize_story_interval(before, after, role):
     # Never borrow the other endpoint's journal or infer missing READY from
     # absence. The pre-Start anchor bounds observation, not event timestamps.
@@ -352,6 +367,7 @@ def summarize_story_interval(before, after, role):
     return {
         "status": "observed" if observed or diagnostics else "no_story_marker_observed",
         "observedChecklist": observed,
+        "pairedCommitOrder": paired_commit_order(codes, role),
         "furthestChecklistEvidence": observed[-1] if observed else None,
         "firstUnobserved": next((name for name, code in steps if code not in codes), None),
         "diagnostics": diagnostics,

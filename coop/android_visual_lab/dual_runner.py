@@ -235,6 +235,7 @@ def motion_allowed(progress):
     for role in ("host", "guest"):
         side = progress.get(role, {})
         if (side.get("status") != "observed" or side.get("firstUnobserved", True) is not None
+                or side.get("pairedCommitOrder") is not True
                 or side.get("furthestChecklistEvidence") != "commit"
                 or "local-scene-revoked" in side.get("diagnostics", ())):
             return False

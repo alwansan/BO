@@ -111,7 +111,7 @@ class DualRunnerTests(unittest.TestCase):
 class MotionTests(unittest.TestCase):
     def test_each_role_requires_current_complete_commit(self):
         from dual_runner import motion_allowed
-        ok = dict(status="observed", firstUnobserved=None, furthestChecklistEvidence="commit", diagnostics=[])
+        ok = dict(status="observed", pairedCommitOrder=True, firstUnobserved=None, furthestChecklistEvidence="commit", diagnostics=[])
         pair = dict(host=ok, guest=ok)
         self.assertTrue(motion_allowed(pair))
         for role in pair:
@@ -134,7 +134,7 @@ class MotionTests(unittest.TestCase):
         from dual_runner import attempt_motion
         from unittest.mock import Mock
         surface = '<node package="app" class="android.view.SurfaceView"/>'
-        ok = dict(status="observed", firstUnobserved=None, furthestChecklistEvidence="commit")
+        ok = dict(status="observed", pairedCommitOrder=True, firstUnobserved=None, furthestChecklistEvidence="commit")
         committed = dict(host=ok, guest=ok)
         for second, expected in [(committed, ["host", "guest"]), ({}, ["host"])]:
             devices = (Mock(package="app"), Mock(package="app"))
@@ -281,3 +281,27 @@ class RoomPanelTests(unittest.TestCase):
         d.press.assert_called_once_with((70,40))
         self.assertEqual(evidence, dict(captures=3, blocked_window=True, enlarged_match=True,
                                         menu_attempts=1, dialog_seen=True))
+
+
+class CommitOrderTests(unittest.TestCase):
+    def test_complete_but_impossible_journal_cannot_authorize_input(self):
+        from scene_gap_summary import Snapshot, STORY_STEPS, summarize_story_pair
+        from dual_runner import motion_allowed
+
+        def journal(role, *order):
+            codes = [b"ROOM_JOINED"] + [STORY_STEPS[role][i][1] for i in order]
+            return Snapshot((role.encode(), b"5", b"boot"), (),
+                            tuple(b"1795000000000 " + code for code in codes))
+        def pair(host, guest):
+            return summarize_story_pair(journal("host"), journal("host", *host),
+                                        journal("guest"), journal("guest", *guest))
+        normal = (0,1,2,3,4)
+        self.assertTrue(motion_allowed(pair(normal, normal)))
+        self.assertTrue(motion_allowed(pair((0,3,1,2,4), (0,1,2,4,3))))
+        for host, guest in [((0,1,2,4,3), normal), (normal, (0,1,4,2,3)),
+                            ((0,1,2,3,4,4), normal), (normal, (0,1,3,2,4)),
+                            ((0,1,3,3,2,4), normal)]:
+            progress = pair(host, guest)
+            self.assertIsNone(progress["host"]["firstUnobserved"])
+            self.assertIsNone(progress["guest"]["firstUnobserved"])
+            self.assertFalse(motion_allowed(progress))
