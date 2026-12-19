@@ -6,6 +6,19 @@ from dual_runner import capture_scene_snapshot, bootstrap_pair_serially, paired_
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_discovery_requires_unique_default_enabled_room(self):
+        from dual_runner import discovered_room
+        label = "Player · BLACK LAN · 1/4 — انضمام"
+        row = f'<node package="app" class="android.widget.Button" enabled="true" text="{label}"/>'
+        self.assertEqual(discovered_room(row, "app"), label)
+        for xml in (row.replace("true", "false"), row.replace("1/4", "2/4"),
+                    row.replace("BLACK LAN", "Other"), row.replace("app", "other")):
+            self.assertIsNone(discovered_room(xml, "app"))
+        with self.assertRaises(RuntimeError):
+            discovered_room("<root>" + row * 2 + "</root>", "app")
+        with self.assertRaises(RuntimeError):
+            discovered_room('<node resource-id="android:id/alertTitle"/>', "app")
+
     def test_gap_collector_uses_checked_role_specific_adb(self):
         class Device:
             serial = "synthetic-guest"

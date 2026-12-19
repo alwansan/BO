@@ -31,6 +31,22 @@ def paired_world_contracts(host_events, guest_events):
     return evaluate(host_events, guest_events)
 
 
+def discovered_room(xml, package):
+    nodes = list(ET.fromstring(xml).iter("node"))
+    if any(n.get("resource-id") == "android:id/alertTitle" for n in nodes):
+        raise RuntimeError("Modal during discovery")
+    rows = [n for n in nodes if n.get("package") == package
+            and n.get("class") == "android.widget.Button"
+            and n.get("text", "").endswith(" — انضمام")]
+    if len(rows) > 1:
+        raise RuntimeError("Ambiguous discovery in isolated lab")
+    if rows and rows[0].get("enabled") == "true":
+        label = rows[0].get("text")
+        if label.endswith(" · BLACK LAN · 1/4 — انضمام"):
+            return label
+    return None
+
+
 def replace_local_test_address(device, field):
     value = field.get("text", "")
     if len(value) > 64:
@@ -199,10 +215,6 @@ def run(args):
         # heavily on one runner. Bootstrap serially, pause the first app using
         # normal Android lifecycle, then restore it for the actual paired test.
         def create_host_before_guest_boot():
-            for command in commands:
-                subprocess.run(command, capture_output=True, timeout=30, check=True)
-                installed.append(command)
-            summary["explicit_loopback_forwarding_installed"] = True
             host.open_overlay("host")
             _, xml = host.capture("host-create")
             if not host.xml_press(xml, {"بدء الاستضافة"}):
@@ -222,30 +234,49 @@ def run(args):
         # normal HOME/resume lifecycle while the guest initializes.
         host.wait_text("HOSTING")
         guest.open_overlay("guest")
-        _, xml = guest.capture("guest-manual")
-        if not guest.xml_press(xml, {"اتصال يدوي عند الحاجة"}):
-            raise RuntimeError("Manual join button not visible")
-        time.sleep(1)
-        _, xml = guest.capture("guest-address")
-        fields = [n for n in ET.fromstring(xml).iter("node")
-                  if n.get("package") == args.package and n.get("class") == "android.widget.EditText"]
-        if not fields:
-            raise RuntimeError("Join address field not visible")
-        field = fields[-1]
-        # Input is a fixed local test endpoint, never a public address or a credential.
-        replace_local_test_address(guest, field)
-        guest.adb("shell", "input", "keyevent", "KEYCODE_BACK")
-        _, xml = guest.capture("guest-join")
-        addresses = [n.get("text", "") for n in ET.fromstring(xml).iter("node")
-                     if n.get("package") == args.package
-                     and n.get("class") == "android.widget.EditText"]
-        if not addresses or addresses[-1] != "127.0.0.1":
-            raise RuntimeError("Fixed local join address not confirmed by UI")
-        if not guest.xml_press(xml, {"انضمام"}):
-            raise RuntimeError("Join action not visible")
+        # Try the app's own Wi-Fi discovery before installing any ADB route.
+        # The pair runs alone on a disposable runner with a fresh default room.
+        summary["explicit_loopback_forwarding_installed"] = False
+        summary["discovery_row_seen"] = False
+        for _ in range(3):
+            time.sleep(3)
+            _, xml = guest.capture("guest-discovery")
+            label = discovered_room(xml, guest.package)
+            if label:
+                summary["discovery_row_seen"] = True
+                if not guest.xml_press(xml, {label}):
+                    raise RuntimeError("Discovered room is not actionable")
+                break
+        else:
+            for command in commands:
+                subprocess.run(command, capture_output=True, timeout=30, check=True)
+                installed.append(command)
+            summary["explicit_loopback_forwarding_installed"] = True
+            _, xml = guest.capture("guest-manual")
+            if not guest.xml_press(xml, {"اتصال يدوي عند الحاجة"}):
+                raise RuntimeError("Manual join button not visible")
+            time.sleep(1)
+            _, xml = guest.capture("guest-address")
+            fields = [n for n in ET.fromstring(xml).iter("node")
+                      if n.get("package") == args.package and n.get("class") == "android.widget.EditText"]
+            if not fields:
+                raise RuntimeError("Join address field not visible")
+            field = fields[-1]
+            # Input is a fixed local test endpoint, never a public address or a credential.
+            replace_local_test_address(guest, field)
+            guest.adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            _, xml = guest.capture("guest-join")
+            addresses = [n.get("text", "") for n in ET.fromstring(xml).iter("node")
+                         if n.get("package") == args.package
+                         and n.get("class") == "android.widget.EditText"]
+            if not addresses or addresses[-1] != "127.0.0.1":
+                raise RuntimeError("Fixed local join address not confirmed by UI")
+            if not guest.xml_press(xml, {"انضمام"}):
+                raise RuntimeError("Join action not visible")
         guest.wait_text("JOINED")
         host.wait_text("2/4")
         summary["room_joined"] = True
+        summary["joined_via_discovery"] = summary["discovery_row_seen"] and not installed
         _, xml = host.capture("host-start")
         labels = {n.get("text", "") for n in ET.fromstring(xml).iter("node")
                   if n.get("package") == args.package and n.get("text", "").startswith("START")
