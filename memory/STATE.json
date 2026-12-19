@@ -1,4 +1,21 @@
 {
+  "dec19Preview288": {
+    "run": 50521344521,
+    "source": "40e3f4e3132ee76b50902f0af9d88a06621aaafd",
+    "status": "dispatched",
+    "local": {
+      "prepare": 11,
+      "visualLab": 91,
+      "syntheticTwoRoleTls": true
+    },
+    "passed": [
+      50521004539,
+      50521004500,
+      50521004452
+    ],
+    "sharedGameplay": false,
+    "next": "Verify encrypted APK hash, check 50520083162 before next paired run. Pair pose events are once per episode, not correlated to individual input."
+  },
   "dec19Preview287": {
   "source": "c3f9c6e857e94dd43aeb863d84a39f1942ea48c2",
   "lab": "5218f04cd938258204216c64141b4484863acd66",
