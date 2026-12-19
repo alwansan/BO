@@ -1105,6 +1105,13 @@ public final class RoomSession implements AutoCloseable {
             long x=(long)a.xCm-b.xCm,z=(long)a.zCm-b.zCm;
             return x*x+z*z;
         }
+        // QuantizeOriginalForwardYaw uses atan2(forwardX,forwardZ).
+        // Horizontal +/-30 degrees only. No pitch, occlusion or pixel claim.
+        private static boolean toward(RoomWorldSnapshotWire.Avatar from,RoomWorldSnapshotWire.Avatar to){
+            double yaw=Math.toRadians(from.yawCentiDeg/100.0);
+            double dot=(to.xCm-from.xCm)*Math.sin(yaw)+(to.zCm-from.zCm)*Math.cos(yaw);
+            return dot>0 && 4.0*dot*dot>=3.0*horizontal(from,to);
+        }
         int observe(RoomStoryWire.Ticket t,int localEpisode,RoomWorldSnapshotWire.Snapshot w){
             if(t==null||localEpisode<=0||t.participants!=3||w==null||!w.matches(t)||
                w.avatars.size()!=2||w.avatars.get(0).playerId!=1||w.avatars.get(1).playerId!=2){
@@ -1116,7 +1123,14 @@ public final class RoomSession implements AutoCloseable {
             RoomWorldSnapshotWire.Avatar h=w.avatars.get(0),g=w.avatars.get(1);
             if(previous!=null&&w.tick<=previous.tick)return 0;
             if(!h.recentOriginalPose||!g.recentOriginalPose){previous=null;return 0;}
-            int observed=horizontal(h,g)<=25L*25L?1:2;
+            long separation=horizontal(h,g);
+            int observed=separation<=25L*25L?1:2;
+            // Classify both headings on the same publication. A union of
+            // separate one-sided observations cannot establish mutual facing.
+            if(separation>=200L*200L && (reported&240)!=240){
+                int facing=(toward(h,g)?1:0)|(toward(g,h)?2:0);
+                observed|=16<<facing;
+            }
             if(previous!=null&&w.tick-previous.tick==1){
                 long dh=horizontal(h,previous.avatars.get(0)),dg=horizontal(g,previous.avatars.get(1));
                 if(dh>=100&&dg<=4)observed|=4;
@@ -1138,6 +1152,10 @@ public final class RoomSession implements AutoCloseable {
         if((bits&2)!=0)event("PAIR_RECENT_FEET_HORIZONTAL_APART");
         if((bits&4)!=0)event("PAIR_RECENT_HOST_ONLY_POSE_DELTA");
         if((bits&8)!=0)event("PAIR_RECENT_GUEST_ONLY_POSE_DELTA");
+        if((bits&16)!=0)event("PAIR_TWO_METRES_NEITHER_TOWARD");
+        if((bits&32)!=0)event("PAIR_TWO_METRES_HOST_TOWARD");
+        if((bits&64)!=0)event("PAIR_TWO_METRES_GUEST_TOWARD");
+        if((bits&128)!=0)event("PAIR_TWO_METRES_BOTH_TOWARD");
     }
     private int[] otherHumanPresentationFromGameThread(boolean named){
         synchronized(lock){

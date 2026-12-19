@@ -34,6 +34,12 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
                 new RoomWorldSnapshotWire.Avatar(1,hx,0,0,0,0,true),
                 new RoomWorldSnapshotWire.Avatar(2,gx,0,0,0,0,recent)));
     }
+    private static RoomWorldSnapshotWire.Snapshot facing(RoomStoryWire.Ticket t,int tick,
+            int x,int z,int hostYaw,int guestYaw,boolean recent)throws Exception{
+        return RoomWorldSnapshotWire.create(t,tick,java.util.Arrays.asList(
+                new RoomWorldSnapshotWire.Avatar(1,0,0,0,hostYaw,0,true),
+                new RoomWorldSnapshotWire.Avatar(2,x,0,z,guestYaw,0,recent)));
+    }
     private static void checkPairTrace(RoomStoryWire.Ticket t)throws Exception{
         RoomSession.PairPoseTrace trace=new RoomSession.PairPoseTrace();
         ok(trace.observe(t,77,sample(t,1,0,110,false))==0);
@@ -47,6 +53,16 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         ok(trace.observe(t,77,sample(t,9,-17,105,true))==0);
         ok(trace.observe(t,77,sample(t,10,-17,115,true))==8);
         ok(trace.observe(t,78,sample(t,11,100,100,true))==1);
+        ok(trace.observe(t,79,facing(t,1,0,199,0,18000,true))==2);
+        ok(trace.observe(t,79,facing(t,2,0,200,0,18000,false))==0);
+        ok(trace.observe(t,79,facing(t,3,0,200,3001,0,true))==16);
+        ok(trace.observe(t,79,facing(t,4,0,200,2999,0,true))==32);
+        ok(trace.observe(t,79,facing(t,5,0,200,9000,-18000,true))==64);
+        ok(trace.observe(t,79,facing(t,5,0,200,0,18000,true))==0);
+        ok(trace.observe(t,79,facing(t,6,0,200,0,18000,true))==128);
+        ok(trace.observe(t,79,facing(t,7,0,200,0,-18000,true))==0);
+        ok(trace.observe(t,80,facing(t,8,200,0,9000,-9000,true))==(2|128));
+        ok(trace.observe(t,81,facing(t,9,-200,0,-9000,9000,true))==(2|128));
     }
     public static void main(String[]args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
