@@ -285,6 +285,18 @@ def stick_command(xml, package, width, height, direction, focused=False):
             str(x + direction * round(height * .14)), str(y - round(height * .18)), "4000")
 
 
+def action_interval(before, start, end):
+    if not motion_allowed(summarize_story_pair(before[0], end[0], before[1], end[1])):
+        return None
+    delta = summarize_story_pair(start[0], end[0], start[1], end[1])
+    for role in ("host", "guest"):
+        side = delta[role]
+        if (side["status"] not in ("observed", "no_story_marker_observed")
+                or side["observedChecklist"] or "local-scene-revoked" in side["diagnostics"]):
+            return None
+    return {role: delta[role]["diagnostics"] for role in ("host", "guest")}
+
+
 def attempt_motion(devices, before, attempts, pixels, trace=None):
     if trace is None:
         trace = {}
@@ -312,6 +324,16 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
         captures = {}
         for viewer in (1 - index, index):
             captures[viewer], _ = devices[viewer].capture("after-" + role + "-move")
+        end = [capture_scene_snapshot(d) for d in devices]
+        interval = action_interval(before, (host, guest), end)
+        if interval is None:
+            trace["blocked"] = role + "-move-journal-changed"
+            return
+        # Once-per-episode events can be absent or delayed by the journal writer.
+        # Never treat them as causal input confirmations.
+        trace[role + "-move-pose-hints"] = {
+            view: [code for code in codes if code.startswith("recent-")]
+            for view, codes in interval.items()}
         after = []
         for i, view in enumerate(("host", "guest")):
             gate = trace[role + "-move-" + view]
@@ -342,16 +364,10 @@ def attempt_host_action(devices, before, report):
     for d in (guest, host):
         d.capture("after-host-action")
     end = [capture_scene_snapshot(d) for d in devices]
-    if not motion_allowed(summarize_story_pair(before[0], end[0], before[1], end[1])):
-        return
-    delta = summarize_story_pair(start[0], end[0], start[1], end[1])
-    for role in ("host", "guest"):
-        side = delta[role]
-        if (side["status"] not in ("observed", "no_story_marker_observed")
-                or side["observedChecklist"] or "local-scene-revoked" in side["diagnostics"]):
-            return
+    interval = action_interval(before, start, end)
     # Correlation only: no verified host shot, event identity or causality.
-    report["interval_hints"] = {role: delta[role]["diagnostics"] for role in ("host", "guest")}
+    if interval is not None:
+        report["interval_hints"] = interval
 
 
 def bootstrap_result(report, result, summary, role):

@@ -143,6 +143,7 @@ class MotionTests(unittest.TestCase):
             sent, hints = [], {}
             with patch("dual_runner.capture_scene_snapshot"), patch("dual_runner.png_size", return_value=(1280,720)), \
                  patch("dual_runner.measure_capture", return_value=None), \
+                 patch("dual_runner.action_interval", return_value={"host": [], "guest": []}), \
                  patch("dual_runner.summarize_story_pair", side_effect=[committed, second]):
                 attempt_motion(devices, [None, None], sent, hints)
             self.assertEqual(sent, expected)
@@ -150,6 +151,44 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(devices[0].adb.call_count, 1)
             self.assertEqual(devices[1].adb.call_count, len(expected)-1)
             self.assertFalse(hints["host"]["passive_view_shift"])
+
+    def test_motion_journal_brackets_each_gesture(self):
+        from dual_runner import attempt_motion
+        from scene_gap_summary import Snapshot, STORY_STEPS
+        from unittest.mock import Mock
+        def pair(*extra, initial=False):
+            result = []
+            for role in ("host", "guest"):
+                codes = [b"ROOM_JOINED"]
+                if not initial:
+                    codes.extend(c for _, c in STORY_STEPS[role])
+                    codes.append(b"PAIR_RECENT_FEET_HORIZONTAL_NEAR")
+                if role == "guest":
+                    codes.extend(extra)
+                result.append(Snapshot((role.encode(), b"5", b"boot"), (),
+                              tuple(b"1795000000000 " + c for c in codes)))
+            return result
+        moved = b"PAIR_RECENT_HOST_ONLY_POSE_DELTA"
+        for revoke in (True, False):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for device in devices:
+                device.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            events = pair() + pair(moved) + pair(moved) + pair(moved,
+                b"ORIGINAL_LOCAL_RUNNING_SCENE_REVOKED" if revoke else b"PAIR_RECENT_GUEST_ONLY_POSE_DELTA")
+            sent, hints, trace = [], {}, {}
+            with patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", return_value=None), \
+                 patch("dual_runner.capture_scene_snapshot", side_effect=events):
+                attempt_motion(devices, pair(initial=True), sent, hints, trace)
+            self.assertEqual(sent, ["host", "guest"])
+            self.assertEqual(trace["host-move-pose-hints"],
+                             {"host": [], "guest": ["recent-host-only-pose-delta"]})
+            if revoke:
+                self.assertEqual(trace["blocked"], "guest-move-journal-changed")
+                self.assertNotIn("guest", hints)
+            else:
+                self.assertEqual(trace["guest-move-pose-hints"],
+                                 {"host": [], "guest": ["recent-guest-only-pose-delta"]})
 
     def test_host_action_requires_each_direction(self):
         from dual_runner import host_action_allowed
