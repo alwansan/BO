@@ -68,6 +68,34 @@ def silhouette(data, w, h, viewer, evidence=None):
     return None
 
 
+def background_samples(data, pose):
+    # Private samples away from the detected body, screen edges and lower HUD.
+    # Reject textureless patches: a blank wall cannot distinguish a camera pan.
+    w, h, center, _ = pose
+    patches = {}
+    for col in (20, 35, 65, 80):
+        x = w*col//100
+        if abs(x-center) <= .22*h + 6:
+            continue
+        for row in (27, 40, 53):
+            y = h*row//100
+            tile = tuple(data[3*((y+j)*w+x+i)+1]
+                         for j in range(-6, 6) for i in range(-6, 6))
+            if sum(abs(tile[i]-tile[i-1]) >= 12 for i in range(144) if i % 12) >= 16:
+                patches[col, row] = tile
+    return patches
+
+
+def background_hint(a, b):
+    if not a or not b or a[:2] != b[:2] or len(a) < 5 or len(b) < 5:
+        return "unknown"
+    common = a[4].keys() & b[4].keys()
+    if len({col for col, row in common}) < 2 or len({row for col, row in common}) < 2:
+        return "unknown"
+    stable = sum(sum(abs(x-y) <= 8 for x, y in zip(a[4][k], b[4][k])) >= 130 for k in common)
+    return "stable-samples" if stable == len(common) else "changed-samples"
+
+
 def measure_capture(path, viewer, evidence=None):
     if evidence is not None:
         evidence["idle_palette"] = "decode-failed"
@@ -79,7 +107,8 @@ def measure_capture(path, viewer, evidence=None):
             ["ffmpeg", "-v", "error", "-i", str(path), "-frames:v", "1",
              "-threads", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
             stderr=subprocess.DEVNULL, timeout=12)
-        return silhouette(data, w, h, viewer, evidence)
+        pose = silhouette(data, w, h, viewer, evidence)
+        return (*pose, background_samples(data, pose)) if pose else None
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
 
@@ -88,5 +117,6 @@ def summarize_motion(active, before, after):
     a, b = before[1-active], after[1-active]
     comparable = bool(a and b and a[:2] == b[:2])
     return {"both_views_before": all(before), "both_views_after": all(after),
+            "passive_background": background_hint(a, b),
             "passive_view_comparable": comparable,
             "passive_view_shift": comparable and max(abs(a[2]-b[2]), abs(a[3]-b[3])) >= max(4, a[0]//100)}

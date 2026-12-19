@@ -2,7 +2,7 @@
   "dec19Preview288": {
     "run": 50521344521,
     "source": "40e3f4e3132ee76b50902f0af9d88a06621aaafd",
-    "status": "dispatched",
+    "status": "success",
     "local": {
       "prepare": 11,
       "visualLab": 91,
@@ -14,7 +14,18 @@
       50521004452
     ],
     "sharedGameplay": false,
-    "next": "Verify encrypted APK hash, check 50520083162 before next paired run. Pair pose events are once per episode, not correlated to individual input."
+    "next": "Inspect 50522861653 focus, layer, idle_palette, pose hints and movement. Later passive_background diagnostic not present in this run.",
+    "job": 155887323906,
+    "sha256": "5c6648b4d637f1f8710c288c9356adaac650c647416682d1dee10c2a0415fbca",
+    "bytes": 22328191,
+    "encryptedArtifact": 17323632666,
+    "dual": {
+      "run": 50522861653,
+      "job": 155891883042,
+      "lab": "6862315262f860cc25adae7335db09ae8fc16676",
+      "status": "in_progress",
+      "mode": "fixture-provider"
+    }
   },
   "dec19Preview287": {
   "source": "c3f9c6e857e94dd43aeb863d84a39f1942ea48c2",

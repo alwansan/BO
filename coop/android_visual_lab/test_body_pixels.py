@@ -35,6 +35,27 @@ class BodyPixels(unittest.TestCase):
                              result == "silhouette")
             self.assertEqual(evidence, {"idle_palette": result})
 
+    def test_passive_background_distinguishes_camera_shift_and_blank(self):
+        from body_pixels import background_samples
+        def sample(shift, pan, textured=True):
+            frame = self.image(1, shift)
+            if textured:
+                for y in range(96):
+                    for x in range(160):
+                        i = 3*(160*y+x)
+                        if not frame[i]:
+                            frame[i+1] = (x*37 + y*17 + pan*37) % 251
+            pose = silhouette(frame, 160, 96, 1)
+            return (*pose, background_samples(frame, pose))
+        start = sample(0, 0)
+        for end, expected in ((sample(12, 0), "stable-samples"),
+                              (sample(12, 12), "changed-samples"),
+                              (sample(12, 0, False), "unknown")):
+            result = summarize_motion(0, [None, start], [None, end])
+            self.assertTrue(result["passive_view_shift"])
+            self.assertEqual(result["passive_background"], expected)
+            self.assertTrue(all(isinstance(v, (bool, str)) for v in result.values()))
+
     def test_only_passive_screen_shift(self):
         before = [silhouette(self.image(i), 160, 96, i) for i in range(2)]
         after = [before[0], silhouette(self.image(1, 12), 160, 96, 1)]
