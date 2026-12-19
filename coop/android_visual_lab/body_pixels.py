@@ -8,8 +8,14 @@ from runner import png_size
 PALETTE = (bytes.fromhex("40c0ff"), bytes.fromhex("ffc040"))
 
 
-def silhouette(data, w, h, viewer):
+def silhouette(data, w, h, viewer, evidence=None):
+    # Only export fixed categories. Never publish pixel coordinates or frames.
+    def mark(reason):
+        if evidence is not None:
+            evidence["idle_palette"] = reason
+
     if viewer not in (0, 1) or w <= h or h < 48 or len(data) != 3*w*h:
+        mark("invalid-frame")
         return None
     color = PALETTE[viewer]
     rows = {}
@@ -21,10 +27,13 @@ def silhouette(data, w, h, viewer):
             rows.setdefault(y, []).append(x)
             count += 1
             if count > min(w*h//5, 120000):
+                mark("excessive-area")
                 return None
         pos = data.find(color, pos + 1)
     if not rows:
+        mark("absent")
         return None
+    mark("edge-or-incomplete")
     top, bottom = min(rows), max(rows)
     height = bottom - top + 1
     if top == 0 or bottom == h-1 or height < 32 or len(rows) != height:
@@ -32,7 +41,10 @@ def silhouette(data, w, h, viewer):
     left = min(row[0] for row in rows.values())
     right = max(row[-1] for row in rows.values())
     width = right - left + 1
-    if left == 0 or right == w-1 or not .14 <= width/height <= .43:
+    if left == 0 or right == w-1:
+        return None
+    mark("shape-mismatch")
+    if not .14 <= width/height <= .43:
         return None
     # Require several rows each of narrow head, broad vest and split legs.
     head = torso = legs = 0
@@ -51,11 +63,14 @@ def silhouette(data, w, h, viewer):
             if len(gaps) == 1 and min(gaps[0], len(row)-gaps[0]) >= .12*width:
                 legs += 1
     if head >= .07*height and torso >= .13*height and legs >= .14*height:
+        mark("silhouette")
         return (w, h, (left+right)//2, bottom)
     return None
 
 
-def measure_capture(path, viewer):
+def measure_capture(path, viewer, evidence=None):
+    if evidence is not None:
+        evidence["idle_palette"] = "decode-failed"
     try:
         w, h = png_size(path.read_bytes())
         if w*h > 4096*2160:
@@ -64,7 +79,7 @@ def measure_capture(path, viewer):
             ["ffmpeg", "-v", "error", "-i", str(path), "-frames:v", "1",
              "-threads", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
             stderr=subprocess.DEVNULL, timeout=12)
-        return silhouette(data, w, h, viewer)
+        return silhouette(data, w, h, viewer, evidence)
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
 

@@ -23,6 +23,18 @@ class BodyPixels(unittest.TestCase):
                             self.image(viewer)[:-1], PALETTE[viewer]*160*96):
                 self.assertIsNone(silhouette(invalid, 160, 96, viewer))
 
+    def test_fixed_diagnostic_categories_keep_rejections(self):
+        for frame, result in ((self.image(1), "absent"),
+                              (self.image(0, -70), "edge-or-incomplete"),
+                              (self.image(0, gap=False), "shape-mismatch"),
+                              (self.image(0), "silhouette"),
+                              (self.image(0)[:-1], "invalid-frame"),
+                              (PALETTE[0]*160*96, "excessive-area")):
+            evidence = {}
+            self.assertEqual(bool(silhouette(frame, 160, 96, 0, evidence)),
+                             result == "silhouette")
+            self.assertEqual(evidence, {"idle_palette": result})
+
     def test_only_passive_screen_shift(self):
         before = [silhouette(self.image(i), 160, 96, i) for i in range(2)]
         after = [before[0], silhouette(self.image(1, 12), 160, 96, 1)]

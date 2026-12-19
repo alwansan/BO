@@ -295,10 +295,11 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
         baseline = []
         for viewer, device in enumerate(devices):
             image, xml = device.capture("before-" + role + "-move")
-            baseline.append(measure_capture(image, viewer))
             view = "host" if viewer == 0 else "guest"
+            gate = trace.setdefault(role + "-move-" + view, {})
+            baseline.append(measure_capture(image, viewer, gate.setdefault("before", {})))
             commands.append(game_stick(device, image, xml, 1 if index == 0 else -1,
-                                       trace.setdefault(role + "-move-" + view, {})))
+                                       gate))
         if not all(commands):
             return
         host, guest = map(capture_scene_snapshot, devices)
@@ -311,8 +312,11 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
         captures = {}
         for viewer in (1 - index, index):
             captures[viewer], _ = devices[viewer].capture("after-" + role + "-move")
-        pixels[role] = summarize_motion(index, baseline,
-                                        [measure_capture(captures[i], i) for i in range(2)])
+        after = []
+        for i, view in enumerate(("host", "guest")):
+            gate = trace[role + "-move-" + view]
+            after.append(measure_capture(captures[i], i, gate.setdefault("after", {})))
+        pixels[role] = summarize_motion(index, baseline, after)
 
 
 def host_action_allowed(pixels):
