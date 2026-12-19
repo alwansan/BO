@@ -237,6 +237,41 @@ def attempt_motion(devices, before, attempts, pixels):
                                         [measure_capture(captures[i], i) for i in range(2)])
 
 
+def host_action_allowed(pixels):
+    return all(all(pixels.get(role, {}).get(k) is True for k in
+                   ("both_views_before", "both_views_after", "passive_view_shift"))
+               for role in ("host", "guest"))
+
+
+def attempt_host_action(devices, before, report):
+    # Fresh fixture: native/touch.cpp kTwoFinger fire, When::Play only.
+    host, guest = devices
+    for device in (guest, host):
+        image, xml = device.capture("before-host-action")
+        width, height = png_size(image.read_bytes())
+        if not stick_command(xml, device.package, width, height, 1):
+            return
+    start = [capture_scene_snapshot(d) for d in devices]
+    if not motion_allowed(summarize_story_pair(before[0], start[0], before[1], start[1])):
+        return
+    x, y = str(round(.924*width)), str(round(.66*height))
+    host.adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "2400")
+    report["host_gesture_sent"] = True
+    for d in (guest, host):
+        d.capture("after-host-action")
+    end = [capture_scene_snapshot(d) for d in devices]
+    if not motion_allowed(summarize_story_pair(before[0], end[0], before[1], end[1])):
+        return
+    delta = summarize_story_pair(start[0], end[0], start[1], end[1])
+    for role in ("host", "guest"):
+        side = delta[role]
+        if (side["status"] not in ("observed", "no_story_marker_observed")
+                or side["observedChecklist"] or "local-scene-revoked" in side["diagnostics"]):
+            return
+    # Correlation only: no verified host shot, event identity or causality.
+    report["interval_hints"] = {role: delta[role]["diagnostics"] for role in ("host", "guest")}
+
+
 def run(args):
     args.private.mkdir(parents=True, exist_ok=False)
     host = Device(args.host_serial, args.package, args.private / "host-pair")
@@ -367,6 +402,9 @@ def run(args):
         current = [capture_scene_snapshot(d) for d in (host, guest)]
         if motion_allowed(summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])):
             attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"], summary["body_pixel_hints"])
+        summary["host_action"] = {"host_gesture_sent": False}
+        if host_action_allowed(summary["body_pixel_hints"]):
+            attempt_host_action((host, guest), scene_before, summary["host_action"])
         summary["after_start_cinematic_skip_attempts"] = {
             "host": cinematic_policies[0].attempts, "guest": cinematic_policies[1].attempts}
     except Exception as error:

@@ -150,3 +150,43 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(devices[0].adb.call_count, 1)
             self.assertEqual(devices[1].adb.call_count, len(expected)-1)
             self.assertFalse(hints["host"]["passive_view_shift"])
+
+    def test_host_action_requires_each_direction(self):
+        from dual_runner import host_action_allowed
+        good = dict(both_views_before=True, both_views_after=True, passive_view_shift=True)
+        self.assertTrue(host_action_allowed(dict(host=good, guest=good)))
+        for key in good:
+            partial = {**good, key: False}
+            self.assertFalse(host_action_allowed(dict(host=partial, guest=good)))
+            self.assertFalse(host_action_allowed(dict(host=good, guest=partial)))
+
+    def test_host_only_action_interval_excludes_prior_events_and_aborts(self):
+        from dual_runner import attempt_host_action
+        from scene_gap_summary import Snapshot, STORY_STEPS
+        from unittest.mock import Mock
+        def snap(role, *events):
+            return Snapshot((role.encode(), b"5", b"boot"), (),
+                            tuple(b"1795000000000 " + code for code in (b"ROOM_JOINED", *events)))
+        roles = ("host", "guest")
+        before = [snap(r) for r in roles]
+        prior = b"ORIGINAL_AUTHORED_PROP_PART_DEPLETION_OBSERVED"
+        start = [snap(r, *(code for _, code in STORY_STEPS[r]), prior) for r in roles]
+        for abort in (False, True):
+            devs = (Mock(package="app"), Mock(package="app"))
+            for d in devs:
+                d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            end = [snap("host", *(c for _, c in STORY_STEPS["host"]), prior, b"ORIGINAL_HOST_PROP_OFFER_ROOM_QUEUED"),
+                   snap("guest", *(c for _, c in STORY_STEPS["guest"]), prior,
+                        b"STORY_GUEST_ABORTED" if abort else b"ORIGINAL_GUEST_HOST_PART_PRESTATE_MATCHED_NO_WRITE")]
+            report = {}
+            with patch("dual_runner.png_size", return_value=(1280,720)), patch(
+                    "dual_runner.capture_scene_snapshot", side_effect=start+end):
+                attempt_host_action(devs, before, report)
+            devs[1].adb.assert_not_called()
+            devs[0].adb.assert_called_once()
+            self.assertTrue(report["host_gesture_sent"])
+            if abort:
+                self.assertNotIn("interval_hints", report)
+            else:
+                self.assertEqual(report["interval_hints"], {"host":["prop-offer-room-queued"],
+                                                           "guest":["host-part-prestate-matched-no-write"]})
