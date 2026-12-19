@@ -1,4 +1,5 @@
 import os
+import sys
 import pathlib
 import shutil
 import subprocess
@@ -38,12 +39,16 @@ class RoomNetPrepareTests(unittest.TestCase):
             binary=root/'test-first-stage-menu-witness'
             compiled=subprocess.run([
                 'g++', '-std=c++20', '-O1', '-g', '-Wall', '-Wextra',
-                '-Werror', '-pedantic', '-pthread', '-fsanitize=address,undefined',
+                '-Werror', '-pedantic', '-pthread',
+                # MinGW lacks the sanitizer runtimes. The prerequisite Ubuntu
+                # job runs this same witness with both sanitizers enabled.
+                *([] if os.name == 'nt' else ['-fsanitize=address,undefined']),
                 '-fno-omit-frame-pointer', '-I', str(stubs), '-I', str(root/'src'),
                 str(source), '-o', str(binary)
             ], capture_output=True, text=True, timeout=60)
             self.assertEqual(compiled.returncode, 0, compiled.stdout+compiled.stderr)
-            env=dict(os.environ, ASAN_OPTIONS='detect_leaks=1:halt_on_error=1',
+            env=dict(os.environ, ASAN_OPTIONS=('detect_leaks=0' if hasattr(sys, 'getandroidapilevel')
+                             else 'detect_leaks=1') + ':halt_on_error=1',
                      UBSAN_OPTIONS='halt_on_error=1')
             # Separate processes intentionally have independent static menu gates.
             for role, marker in (
@@ -226,10 +231,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             # changing admission or moving/calling the original body twice.
             frame_header='room_original_frame_continuity_contract.hpp'
             self.assertEqual((root/'src/coop'/frame_header).read_bytes(),
-                             (pathlib.Path(__file__).parent/'room_network'/frame_header).read_bytes())
+                             (pathlib.Path(__file__).parent/'room_network'/frame_header).read_bytes().replace(b'\r\n',b'\n'))
             lifetime_header='room_original_scene_lifetime_trace.hpp'
             self.assertEqual((root/'src/coop'/lifetime_header).read_bytes(),
-                             (pathlib.Path(__file__).parent/'room_network'/lifetime_header).read_bytes())
+                             (pathlib.Path(__file__).parent/'room_network'/lifetime_header).read_bytes().replace(b'\r\n',b'\n'))
             self.assertEqual(post_frame.count('OriginalLocalFrameGapTrace().Post({});'),2)
             self.assertIn('OriginalLocalFrameGapTrace().Post(postScope);',post_frame)
             self.assertIn('applicationScene.Observe(postScope);',post_frame)
