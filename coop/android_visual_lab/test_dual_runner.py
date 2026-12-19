@@ -230,12 +230,35 @@ class MotionTests(unittest.TestCase):
 
     def test_host_action_requires_each_direction(self):
         from dual_runner import host_action_allowed
-        good = dict(both_views_before=True, both_views_after=True, passive_view_shift=True)
+        good = dict(both_views_before=True, both_views_after=True, passive_view_shift=True,
+                    passive_view_comparable=True, passive_background="stable-samples")
+        for background in ("unknown", "changed-samples", None):
+            changed = dict(good, passive_background=background)
+            self.assertFalse(host_action_allowed(dict(host=good, guest=changed)))
+            self.assertFalse(host_action_allowed(dict(host=changed, guest=good)))
         self.assertTrue(host_action_allowed(dict(host=good, guest=good)))
         for key in good:
             partial = {**good, key: False}
             self.assertFalse(host_action_allowed(dict(host=partial, guest=good)))
             self.assertFalse(host_action_allowed(dict(host=good, guest=partial)))
+
+    def test_host_action_rechecks_current_exact_bodies_before_press(self):
+        from dual_runner import attempt_host_action
+        from unittest.mock import Mock
+        for poses in ([None], [True, None]):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for d in devices:
+                d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            report = {}
+            with patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", side_effect=poses) as measure, \
+                 patch("dual_runner.capture_scene_snapshot") as snapshot:
+                attempt_host_action(devices, [None, None], report)
+            self.assertEqual([c.args[1] for c in measure.call_args_list], [1, 0][:len(poses)])
+            self.assertEqual(report["blocked"], "current-silhouette-unconfirmed")
+            snapshot.assert_not_called()
+            for d in devices:
+                d.adb.assert_not_called()
 
     def test_host_only_action_interval_excludes_prior_events_and_aborts(self):
         from dual_runner import attempt_host_action
@@ -256,7 +279,8 @@ class MotionTests(unittest.TestCase):
                    snap("guest", *(c for _, c in STORY_STEPS["guest"]), prior,
                         b"STORY_GUEST_ABORTED" if abort else b"ORIGINAL_GUEST_HOST_PART_PRESTATE_MATCHED_NO_WRITE")]
             report = {}
-            with patch("dual_runner.png_size", return_value=(1280,720)), patch(
+            with patch("dual_runner.measure_capture", return_value=True), \
+                 patch("dual_runner.png_size", return_value=(1280,720)), patch(
                     "dual_runner.capture_scene_snapshot", side_effect=start+end):
                 attempt_host_action(devs, before, report)
             devs[1].adb.assert_not_called()

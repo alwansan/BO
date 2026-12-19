@@ -483,18 +483,27 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
 
 
 def host_action_allowed(pixels):
-    return all(all(pixels.get(role, {}).get(k) is True for k in
-                   ("both_views_before", "both_views_after", "passive_view_shift"))
-               for role in ("host", "guest"))
+    # A moving or unmeasurable background cannot isolate passive-screen motion.
+    for role in ("host", "guest"):
+        side = pixels.get(role, {})
+        if side.get("passive_background") != "stable-samples" or not all(
+                side.get(key) is True for key in ("both_views_before", "both_views_after",
+                                                 "passive_view_comparable", "passive_view_shift")):
+            return False
+    return True
 
 
 def attempt_host_action(devices, before, report):
     # Fresh fixture: native/touch.cpp kTwoFinger fire, When::Play only.
     host, guest = devices
-    for device in (guest, host):
+    for viewer, device in ((1, guest), (0, host)):
         image, xml = device.capture("before-host-action")
         width, height = png_size(image.read_bytes())
-        if not game_stick(device, image, xml, 1, report.setdefault("host" if device is host else "guest", {})):
+        evidence = report.setdefault("host" if viewer == 0 else "guest", {})
+        if not measure_capture(image, viewer, evidence):
+            report["blocked"] = "current-silhouette-unconfirmed"
+            return
+        if not game_stick(device, image, xml, 1, evidence):
             return
     start = [capture_scene_snapshot(d) for d in devices]
     if not motion_allowed(summarize_story_pair(before[0], start[0], before[1], start[1])):
