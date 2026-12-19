@@ -68,6 +68,17 @@ struct OriginalHostExtraActorPreconditions {
          authenticatedOtherMask==0x06u?2u:
          authenticatedOtherMask==0x0eu?3u:0u;
  }
+ // One read-only sample of all three resource predicates. Missing bits
+ // include unreadable resources. Never combine bits across observations.
+ // -1 excludes uncommitted, mismatched and invalid roster scopes.
+ int resourceHints()const noexcept{
+  const unsigned n=extraHumans();
+  if(!originalEpisode||!originalWorld||!sourceMatched||!n||
+     !signedStoryEpoch||inputEpoch!=signedStoryEpoch)return -1;
+  return (physicsReadable&&physical.canReserve(n)?1:0)|
+         (aiReadable&&targets.localOriginalPlayerBound&&targets.free>=n?2:0)|
+         (botReadable&&appearances.sourceLooks!=0&&appearances.emptyVisualSlots>=n?4:0);
+ }
  int coarseStatus()const noexcept{
   if(!originalEpisode||!originalWorld||!sourceMatched)return 2120;
   const unsigned n=extraHumans();
@@ -75,11 +86,10 @@ struct OriginalHostExtraActorPreconditions {
   if(!signedStoryEpoch||inputEpoch!=signedStoryEpoch)return 2122;
   if((freshInputMask&authenticatedOtherMask)!=authenticatedOtherMask||
      (freshInputMask&~authenticatedOtherMask)!=0u)return 2123;
-  if(!physicsReadable||!physical.canReserve(n))return 2124;
-  if(!aiReadable||!targets.localOriginalPlayerBound||
-     targets.free<n)return 2125;
-  if(!botReadable||appearances.sourceLooks==0||
-     appearances.emptyVisualSlots<n)return 2126;
+  const int hints=resourceHints();
+  if(hints<0||!(hints&1))return 2124;
+  if(!(hints&2))return 2125;
+  if(!(hints&4))return 2126;
   // Even 2127 only means SOURCE read-only prerequisites look ready.
   // A game-engine player context, owner camera, model buffers, weapon bank,
   // live physics proxy, AI target and collision integration DO NOT EXIST.

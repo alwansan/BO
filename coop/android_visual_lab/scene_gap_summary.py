@@ -473,6 +473,14 @@ PROP_DIAGNOSTICS = {
 # Host-only native precondition samples (2120..2127, 2152..2156).
 # Multiple states may be observed over time. No actor creation is implied.
 HOST_ACTOR_DIAGNOSTICS = (
+    ("resource-hints-none", b"HOST_RESOURCE_HINTS_0"),
+    ("resource-hints-physics", b"HOST_RESOURCE_HINTS_1"),
+    ("resource-hints-ai", b"HOST_RESOURCE_HINTS_2"),
+    ("resource-hints-physics-ai", b"HOST_RESOURCE_HINTS_3"),
+    ("resource-hints-body", b"HOST_RESOURCE_HINTS_4"),
+    ("resource-hints-physics-body", b"HOST_RESOURCE_HINTS_5"),
+    ("resource-hints-ai-body", b"HOST_RESOURCE_HINTS_6"),
+    ("resource-hints-physics-ai-body", b"HOST_RESOURCE_HINTS_7"),
     ("recent-guest-move-intent", b"ORIGINAL_HOST_PAIR_FRESH_GUEST_MOVE_INTENT"),
     ("recent-guest-fire-intent", b"ORIGINAL_HOST_PAIR_FRESH_GUEST_FIRE_INTENT"),
     ("actor-no-source", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_MATCHED_SOURCE"),

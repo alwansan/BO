@@ -70,7 +70,8 @@ int main(){
  s.authenticatedOtherMask=2;assert(s.coarseStatus()==2122);
  s.signedStoryEpoch=7;s.inputEpoch=8;
  assert(s.coarseStatus()==2122);
- s.inputEpoch=7;assert(s.coarseStatus()==2123);
+ assert(s.resourceHints()==-1);
+ s.inputEpoch=7;assert(s.coarseStatus()==2123&&s.resourceHints()==0);
  s.freshInputMask=2;assert(s.coarseStatus()==2124);
  s.physicsReadable=true;s.physical.localPlayerMotionValid=true;
  s.physical.free=5;assert(s.coarseStatus()==2125);
@@ -78,6 +79,16 @@ int main(){
  assert(s.coarseStatus()==2126);
  s.botReadable=true;s.appearances.sourceLooks=1;s.appearances.emptyVisualSlots=3;
  assert(s.coarseStatus()==2127);
+ for(int mask=0;mask<8;++mask){
+  auto sample=s;
+  sample.physicsReadable=(mask&1)!=0;
+  sample.aiReadable=(mask&2)!=0;
+  sample.botReadable=(mask&4)!=0;
+  sample.freshInputMask=0;
+  assert(sample.resourceHints()==mask&&sample.coarseStatus()==2123);
+  sample.freshInputMask=2;
+  assert(sample.coarseStatus()==(!(mask&1)?2124:!(mask&2)?2125:!(mask&4)?2126:2127));
+ }
  // Signed 3- and 4-human room scopes require EVERY real authenticated
  // input and one spare original physics proxy for host-owned NPC AI.
  s.authenticatedOtherMask=6;s.freshInputMask=2;
@@ -85,13 +96,13 @@ int main(){
  s.freshInputMask=6;assert(s.coarseStatus()==2127);
  s.authenticatedOtherMask=14;s.freshInputMask=14;
  assert(s.extraHumans()==3&&s.coarseStatus()==2127);
- s.physical.free=3;assert(s.coarseStatus()==2124);
- s.physical.free=4;s.targets.free=2;assert(s.coarseStatus()==2125);
- s.targets.free=3;s.appearances.emptyVisualSlots=2;assert(s.coarseStatus()==2126);
+ s.physical.free=3;assert(s.coarseStatus()==2124&&s.resourceHints()==6);
+ s.physical.free=4;s.targets.free=2;assert(s.coarseStatus()==2125&&s.resourceHints()==5);
+ s.targets.free=3;s.appearances.emptyVisualSlots=2;assert(s.coarseStatus()==2126&&s.resourceHints()==3);
  s.appearances.emptyVisualSlots=3;s.freshInputMask=6;assert(s.coarseStatus()==2123);
  s.freshInputMask=15;assert(s.coarseStatus()==2123);
  s.freshInputMask=14;assert(s.coarseStatus()==2127);
- s.authenticatedOtherMask=10;assert(s.extraHumans()==0&&s.coarseStatus()==2121);
- s.authenticatedOtherMask=14;s.sourceMatched=false;assert(s.coarseStatus()==2120);
+ s.authenticatedOtherMask=10;assert(s.extraHumans()==0&&s.coarseStatus()==2121&&s.resourceHints()==-1);
+ s.authenticatedOtherMask=14;s.sourceMatched=false;assert(s.coarseStatus()==2120&&s.resourceHints()==-1);
  std::cout<<"ORIGINAL_HOST_EXTRA_HUMAN_GATE_PASS: 2-4 real input coverage, original proxy reserve, AI targets, NPC body source and blanks; NO ORIGINAL GAME ACTOR CREATED"<<std::endl;
 }

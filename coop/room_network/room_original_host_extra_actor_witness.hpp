@@ -16,12 +16,13 @@ inline void ObserveOriginalHostExtraActorGate(uint32_t episode,uint32_t world,
  static uint32_t lastEpisode=0,lastWorld=0;
  static uint8_t lastMask=0,reported=0,reportedControl=0;
  static uint64_t lastAt=0;
+ static uint8_t resourceSeen=0;
  if(!episode||!world||!verifiedOriginalSource||!authenticatedMask){
-  lastEpisode=lastWorld=0;lastMask=reported=reportedControl=0;lastAt=0;return;
+  lastEpisode=lastWorld=0;lastMask=reported=reportedControl=resourceSeen=0;lastAt=0;return;
  }
  if(episode!=lastEpisode||world!=lastWorld||authenticatedMask!=lastMask){
   lastEpisode=episode;lastWorld=world;lastMask=authenticatedMask;
-  reported=reportedControl=0;lastAt=0;
+  reported=reportedControl=resourceSeen=0;lastAt=0;
  }
  const uint64_t now=static_cast<uint64_t>(SDL_GetTicks());
  if(lastAt&&now>=lastAt&&now-lastAt<1000u)return;
@@ -64,6 +65,12 @@ inline void ObserveOriginalHostExtraActorGate(uint32_t episode,uint32_t world,
  inputs.aiReadable=ReadOriginalAiTargetPool(world,inputs.targets);
  inputs.botReadable=ReadOriginalBotPoolAvailability(inputs.appearances);
  const int code=inputs.coarseStatus();
+ // Only reuse data already sampled above; no new reads or input polling.
+ const int resources=inputs.resourceHints();
+ if(resources>=0&&resources<=7&&!(resourceSeen&(1u<<resources))){
+  resourceSeen=static_cast<uint8_t>(resourceSeen|(1u<<resources));
+  SendSafeWorldCodeToAndroid(2171+resources);
+ }
  const uint8_t bit=static_cast<uint8_t>(1u<<static_cast<unsigned>(code-2120));
  if(!(reported&bit)){
   reported=static_cast<uint8_t>(reported|bit);
