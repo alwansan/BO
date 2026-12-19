@@ -1,5 +1,6 @@
 import os
 import sys
+import platform
 import pathlib
 import shutil
 import subprocess
@@ -47,8 +48,8 @@ class RoomNetPrepareTests(unittest.TestCase):
                 str(source), '-o', str(binary)
             ], capture_output=True, text=True, timeout=60)
             self.assertEqual(compiled.returncode, 0, compiled.stdout+compiled.stderr)
-            env=dict(os.environ, ASAN_OPTIONS=('detect_leaks=0' if hasattr(sys, 'getandroidapilevel')
-                             else 'detect_leaks=1') + ':halt_on_error=1',
+            mobile = hasattr(sys, 'getandroidapilevel') or 'PRoot-Distro' in platform.release()
+            env=dict(os.environ, ASAN_OPTIONS=f'detect_leaks={int(not mobile)}:halt_on_error=1',
                      UBSAN_OPTIONS='halt_on_error=1')
             # Separate processes intentionally have independent static menu gates.
             for role, marker in (
