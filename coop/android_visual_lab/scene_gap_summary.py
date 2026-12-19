@@ -126,6 +126,50 @@ def _native_delta(before, after):
     return None, after.rows[positions[0] + len(anchor):]
 
 
+LOOSE_KEY = re.compile(rb"input_native_loose category=(96|108|66) down=([01])")
+MERGED_PAD = re.compile(rb"input_merged_original_pad_poll0 a=([01]) start=([01]) neutral=([01])")
+
+
+def summarize_confirm_interval(before, after):
+    # Separate process-wide budgets in prepare_room_network.py. Merged A can
+    # come from any input source. Do not infer delivery from neighboring rows.
+    error, rows = _native_delta(before, after)
+    if error:
+        return {"status": error}
+    loose = merged = downs = ups = a_on = neutral_after_a = 0
+    pending_a = False
+    for row in rows:
+        match = ROW.fullmatch(row)
+        if not match or match[1] != after.identity[0]:
+            return {"status": "invalid_snapshot"}
+        payload = report_payload(match[2])
+        if payload.startswith(b"input_native_loose"):
+            key = LOOSE_KEY.fullmatch(payload)
+            if not key or loose >= 16:
+                return {"status": "invalid_input_trace"}
+            loose += 1
+            if key[1] == b"96":
+                downs += int(key[2] == b"1")
+                ups += int(key[2] == b"0")
+        elif payload.startswith(b"input_merged_original_pad_poll0"):
+            pad = MERGED_PAD.fullmatch(payload)
+            if not pad or merged >= 32:
+                return {"status": "invalid_input_trace"}
+            a, start, neutral = map(int, pad.groups())
+            if neutral != int(not (a or start)):
+                return {"status": "invalid_input_trace"}
+            merged += 1
+            if a:
+                a_on += 1
+                pending_a = True
+            elif neutral and pending_a:
+                neutral_after_a += 1
+                pending_a = False
+    return {"status": "observed" if loose or merged else "no_input_marker",
+            "loose_a_down": downs, "loose_a_up": ups,
+            "merged_a_reports": a_on, "merged_neutral_after_a": neutral_after_a}
+
+
 FILM = re.compile(rb"original_skip_video stage=([01]) pressed=([01]) skipoption=[01] "
                   rb"background=([01]) state=([012]) intro=([01])")
 

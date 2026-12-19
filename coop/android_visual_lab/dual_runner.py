@@ -16,7 +16,8 @@ from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
 from startup_policy import PostStartCinematicPolicy, cinematic_overlay, normal_difficulty_target
 from scene_gap_summary import (capture_snapshot, summarize_pair,
-                               summarize_story_pair, summarize_gate_pair, summarize_film_interval)
+                               summarize_story_pair, summarize_gate_pair, summarize_film_interval,
+                               summarize_confirm_interval)
 
 
 def room_menu_back_key(tsv):
@@ -615,6 +616,9 @@ def run(args):
         # Missing/stale/ambiguous evidence cannot affect world acceptance.
         scene_after = [capture_scene_snapshot(device) if summary["host_start_pressed"] and before is not None else None
                        for device, before in zip((host, guest), scene_before)]
+        summary["confirm_diagnostic"] = {
+            role: summarize_confirm_interval(scene_before[i], scene_after[i])
+            for i, role in enumerate(("host", "guest"))}
         summary["film_diagnostic"] = {
             role: summarize_film_interval(scene_before[i], scene_after[i])
             for i, role in enumerate(("host", "guest"))}

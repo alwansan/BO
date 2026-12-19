@@ -24,6 +24,26 @@ class SceneGapTests(unittest.TestCase):
         self.anchor = row(1, b"unrelated private text 123.45.67.89")
         self.before = snap(self.anchor)
 
+    def test_confirm_channels_are_independent_and_bounded(self):
+        from scene_gap_summary import summarize_confirm_interval
+        down = b"input_native_loose category=96 down=1"
+        on = b"input_merged_original_pad_poll0 a=1 start=0 neutral=0"
+        off = b"input_merged_original_pad_poll0 a=0 start=0 neutral=1"
+        before = snap(row(0, down), self.anchor)
+        def result(*messages):
+            return summarize_confirm_interval(before, snap(*before.rows,
+                *(row(i+2, msg) for i, msg in enumerate(messages))))
+        self.assertEqual(result(off, b"[    1.250] " + down, on, down[:-1]+b"0", off, on),
+                         dict(status="observed", loose_a_down=1, loose_a_up=1,
+                              merged_a_reports=2, merged_neutral_after_a=1))
+        self.assertEqual(result(down)["merged_a_reports"], 0)
+        self.assertEqual(result(on)["loose_a_down"], 0)
+        self.assertEqual(result(down.replace(b"96", b"108"))["loose_a_down"], 0)
+        self.assertEqual(result()["status"], "no_input_marker")
+        for rows in ((down+b" private",), (off[:-1]+b"0",), (on,)*33, (down,)*17):
+            self.assertEqual(result(*rows), {"status": "invalid_input_trace"})
+        self.assertEqual(summarize_confirm_interval(before, snap(self.anchor))["status"], "anchor_unavailable")
+
     def test_film_trace_scoped_to_eligible_non_background_transitions(self):
         from scene_gap_summary import summarize_film_interval
         marker = b"original_skip_video stage=1 pressed=1 skipoption=0 background=0 state=2 intro=0"
