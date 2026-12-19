@@ -4,27 +4,22 @@
     "source": "d3b5b39a460c89cc8fb91831a03f84c3de6097a4",
     "status": "success",
     "local": {
-      "visualLab": 103,
+      "visualLab": 105,
       "prepare": 11,
       "ubsanSyntheticCamera": true,
       "ubsanSyntheticRenderBridge": true
     },
     "sharedGameplay": false,
-    "next": "Check bootstrap provider_step and launch_result, then join_check; join changes not exercised in 50540834451.",
+    "next": "Inspect provider_step, launch_result, join_check, stage_open_diagnostic and motion_gate on 50541543966. Do not duplicate dispatch.",
     "job": 155939837499,
     "sha256": "442f69ab6ab69a568ae27339e54fe8eb0c6a75e926095bbe0491d3e7758da6d0",
     "bytes": 22329727,
     "encryptedArtifact": 17330063976,
     "dual": {
-      "run": 50540834451,
-      "lab": "c22829a0c0feaf274d94a6771c78003c382f2fc3",
-      "status": "failure",
-      "mode": "fixture-provider",
-      "job": 155948093176,
-      "step": "host-bootstrap",
-      "error": "CalledProcessError",
-      "roomJoined": false,
-      "hostStart": false
+      "run": 50541543966,
+      "lab": "8104558433adccad45e38b05b30179f2fdbb23ff",
+      "status": "dispatched",
+      "mode": "fixture-provider"
     },
     "previousDual": {
       "run": 50539119967,
@@ -36,6 +31,17 @@
       "error": "RuntimeError",
       "roomJoined": false,
       "discoveryRow": true,
+      "hostStart": false
+    },
+    "secondDual": {
+      "run": 50540834451,
+      "lab": "c22829a0c0feaf274d94a6771c78003c382f2fc3",
+      "status": "failure",
+      "mode": "fixture-provider",
+      "job": 155948093176,
+      "step": "host-bootstrap",
+      "error": "CalledProcessError",
+      "roomJoined": false,
       "hostStart": false
     }
   },

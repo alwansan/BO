@@ -1,3 +1,6 @@
+## Preview290 — [50541543966](https://github.com/alwansan/BO/actions/runs/50541543966)
+تجربة على 8104558 بعد نجاح 105/105 محلياً. تحقق من provider_step وlaunch_result ثم join_check وحالة دخول المرحلة. لا تكرر التشغيل.
+
 ## Preview290 — 50540834451 فشلت في إعداد المضيف
 تحقق نسخ الملف، لم يتأكد التشغيل، ولا اختبار للانضمام. السبب الدقيق غير معلوم. أُضيف فصل picker-reset عن first-launch وفحص تركيز العرض، مع إعادة استعلام مسار المنتقي فقط عند غيابه. الدليل memory/evidence/2026-12-20-preview290-host-bootstrap.json.
 
