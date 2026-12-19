@@ -190,3 +190,36 @@ class MotionTests(unittest.TestCase):
             else:
                 self.assertEqual(report["interval_hints"], {"host":["prop-offer-room-queued"],
                                                            "guest":["host-part-prestate-matched-no-write"]})
+
+
+class BootstrapTests(unittest.TestCase):
+    def test_failed_runner_keeps_safe_role_evidence_and_exit(self):
+        import json
+        import subprocess
+        from unittest.mock import Mock
+        from dual_runner import bootstrap_result
+        summary = {}
+        report = Mock()
+        report.read_text.return_value = json.dumps(dict(error="private path", apk_installed=True,
+            native_image_opened="private", screenshots=["private"], launch_requested=True))
+        with self.assertRaises(subprocess.CalledProcessError):
+            bootstrap_result(report, subprocess.CompletedProcess([], 1), summary, "host")
+        self.assertNotIn("private", json.dumps(summary))
+        self.assertEqual(summary["bootstrap"]["host"]["status"], "failed")
+        self.assertTrue(summary["bootstrap"]["host"]["apk_installed"])
+        self.assertFalse(summary["bootstrap"]["host"]["native_image_opened"])
+        report.read_text.side_effect = FileNotFoundError
+        with self.assertRaises(subprocess.CalledProcessError):
+            bootstrap_result(report, subprocess.CompletedProcess([], 1), summary, "guest")
+        self.assertEqual(summary["bootstrap"]["guest"]["status"], "report_unavailable")
+
+    def test_no_success_without_ready(self):
+        import subprocess
+        from unittest.mock import Mock
+        from dual_runner import bootstrap_result
+        report = Mock()
+        report.read_text.return_value = '{}'
+        with self.assertRaises(RuntimeError):
+            bootstrap_result(report, subprocess.CompletedProcess([], 0), {}, "host")
+        report.read_text.return_value = '{"baseline_ready":true}'
+        self.assertTrue(bootstrap_result(report, subprocess.CompletedProcess([], 0), {}, "host")["baseline_ready"])

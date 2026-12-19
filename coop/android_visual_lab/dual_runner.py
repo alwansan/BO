@@ -272,6 +272,33 @@ def attempt_host_action(devices, before, report):
     report["interval_hints"] = {role: delta[role]["diagnostics"] for role in ("host", "guest")}
 
 
+def bootstrap_result(report, result, summary, role):
+    # Preserve failed process status while exposing only fixed categories.
+    hints = summary.setdefault("bootstrap", {})
+    hints[role] = {"status": "report_unavailable"}
+    try:
+        data = json.loads(report.read_text())
+    except (ValueError, OSError):
+        result.check_returncode()
+        raise
+    if not isinstance(data, dict):
+        raise ValueError("Invalid bootstrap report")
+    fields = ("apk_installed", "document_provider_copy_verified", "launch_requested",
+              "iso_filename_selected", "provider_empty_root_recovery_exhausted",
+              "native_image_opened", "original_menu_ocr_observed_not_gameplay",
+              "app_process_present", "picker_still_visible", "baseline_ready")
+    error = data.get("error")
+    hints[role] = {key: data.get(key) is True for key in fields}
+    hints[role]["status"] = ("ok" if not result.returncode and error is None and data.get("baseline_ready") is True
+                             else error if error in ("BaselineNotReady", "RuntimeError", "TimeoutExpired",
+                                                     "CalledProcessError", "ValueError", "ParseError")
+                             else "failed")
+    result.check_returncode()
+    if data.get("baseline_ready") is not True or error is not None:
+        raise RuntimeError("Incomplete bootstrap")
+    return data
+
+
 def run(args):
     args.private.mkdir(parents=True, exist_ok=False)
     host = Device(args.host_serial, args.package, args.private / "host-pair")
@@ -296,8 +323,8 @@ def run(args):
                     "--reduced-emulator-display", "--emulator-density", "120",
                     "--private", str(output), "--summary", str(report)]
             with (args.private / (output.name + "-runner.txt")).open("wb") as log:
-                subprocess.run(cmd, stdout=log, stderr=log, timeout=900, check=True)
-            return json.loads(report.read_text())
+                result = subprocess.run(cmd, stdout=log, stderr=log, timeout=900, check=False)
+            return bootstrap_result(report, result, summary, "host" if device is host else "guest")
         # ARM translation, video and OCR for two simultaneous boots compete
         # heavily on one runner. Bootstrap serially, pause the first app using
         # normal Android lifecycle, then restore it for the actual paired test.
