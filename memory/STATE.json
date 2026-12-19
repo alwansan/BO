@@ -1,7 +1,7 @@
 {
   "dec19Preview287": {
   "source": "c3f9c6e857e94dd43aeb863d84a39f1942ea48c2",
-  "lab": "4a78dde402550ee55c6feeaa08e64aac23c01219",
+  "lab": "d4e327dac9ed78b8cf3b28daddcd7711c7bd045b",
   "pixelCheck": "Synthetic PNG roundtrip both roles; screen hints only",
   "run": 50512915805,
   "job": 155861138922,
@@ -17,17 +17,17 @@
   ],
   "local": {
     "prepare": 11,
-    "lab": 85,
+    "lab": 87,
     "syntheticFrames": 143
   },
-  "next": "Read pair_step and room_joined in 50516570667. Never re-dispatch the same trial.",
+  "next": "Read host_navigation, guest_navigation, pair_step and room_joined in 50517723690; do not repeat.",
   "sharedGameplay": false,
   "date": "2026-12-19",
   "bytes": 22311807,
   "sha256": "f53a157f149fa78a6f4f575232469792eae1d68d735c9cf4c9780887a50a70ad",
   "encryptedArtifact": 17319958444,
   "dual": {
-    "run": 50516570667,
+    "run": 50517723690,
     "status": "dispatched",
     "mode": "fixture-provider"
   },
@@ -56,6 +56,19 @@
     "bothMenus": true,
     "discoveryReached": false,
     "unresolved": "host HOSTING recheck or guest overlay navigation"
+  },
+  "thirdDual": {
+    "run": 50516570667,
+    "status": "failure",
+    "mode": "fixture-provider",
+    "lab": "4a78dde402550ee55c6feeaa08e64aac23c01219",
+    "job": 155872312955,
+    "room_joined": false,
+    "host_start_pressed": false,
+    "error": "RuntimeError",
+    "pair_step": "host-overlay",
+    "hostBootstrapReady": true,
+    "guestBootstrapStarted": false
   }
 },
   "dec19Preview286": {
