@@ -511,7 +511,7 @@ int main() {
                "SYNTHETIC SOURCE ONLY\n";
   // All guest game bytes outside the two mod-owned allocations remain exact.
   for (size_t i = 0; i < memory.size(); i++) {
-    if ((i >= 0x100000 && i < 0x100240) || (i >= 0x110000 && i < 0x110014))
+    if ((i >= 0x100000 && i < 0x100000 + sizeof(completedVertices)) || (i >= 0x110000 && i < 0x110014))
       continue;
     assert(memory[i] == original[i]);
   }

@@ -325,8 +325,8 @@ inline bool PrepareModHumanMarkerDraw(const gpu::State &target,
   struct Part { float x, bottom, z, halfWidth, height, halfDepth; };
   constexpr std::array<Part,kModBodyParts> parts{{
     {-.088f,.09f,0,.066f,.73f,.085f}, {.088f,.09f,0,.066f,.73f,.085f},
-    {-.088f,0,.056f,.074f,.14f,.169f}, {.088f,0,.056f,.074f,.14f,.169f},
-    {0,.78f,0,.145f,.64f,.115f}, {0,.90f,-.165f,.13f,.44f,.06f},
+    {-.088f,0,.056f,.052f,.14f,.169f}, {.088f,0,.056f,.052f,.14f,.169f},
+    {0,.78f,0,.145f,.64f,.115f}, {0,.90f,-.165f,.18f,.44f,.06f},
     {-.185f,.82f,.035f,.04f,.56f,.085f}, {.185f,.82f,.035f,.04f,.56f,.085f},
     {0,1.42f,0,.12f,.28f,.125f}, {0,1.49f,.137f,.105f,.09f,.025f}
   }};

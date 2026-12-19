@@ -154,6 +154,8 @@ int main() {
         original.transforms[2].fill(17); original.transforms[3].fill(19);
         const gpu::State before=original;
         CheckedUpload upload(*backend);
+        CheckedVertexUpload<blackcoop::ModVertexUploadKernel<
+            sizeof(blackcoop::ModPlaceholderDraw::vertices),8>> boxUpload(*backend);
         const auto memoryBefore=mem::Query();
         auto sync=[&]{ backend->Sync(color.data,kPitch*kHeight); };
         auto clear=[&](float z){
@@ -165,7 +167,7 @@ int main() {
             blackcoop::ModPlaceholderDraw packet;
             Require(blackcoop::PrepareModPlaceholderDraw(original,kIdentity,kIdentity,
                     {0,-0.4f,z,0.8f,0.8f,0.08f,argb},packet),"placeholder preparation failed");
-            Require(blackcoop::SubmitModPlaceholder(*backend,upload,packet,[]{return true;})==
+            Require(blackcoop::SubmitModPlaceholder(*backend,boxUpload,packet,[]{return true;})==
                     blackcoop::ModPlaceholderSubmitResult::Completed,"fenced submission did not complete");
             sync();
             Require(SameInputState(original,before),"original input SDK state changed");
@@ -341,7 +343,9 @@ int main() {
         }
         backend->Flush();
         const auto memoryAfter=mem::Query();
-        Require(upload.allocated==29 && upload.freed==29 && !upload.quarantined &&
+        Require(boxUpload.allocated==4 && boxUpload.freed==4 && !boxUpload.quarantined &&
+                !boxUpload.earlyFree && !boxUpload.badRelease,"box upload invariant failed");
+        Require(upload.allocated==25 && upload.freed==25 && !upload.quarantined &&
                 !upload.earlyFree && !upload.badRelease,"kernel upload lease/fence/release invariant failed");
         Require(memoryBefore.contiguous_used==memoryAfter.contiguous_used &&
                 memoryBefore.system_used==memoryAfter.system_used,"upload allocations leaked");
