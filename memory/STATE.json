@@ -2,7 +2,7 @@
   "dec20Preview291": {
     "run": 50547901405,
     "source": "ef9cbf19f7329ca7fe698113208730a133b1c86a",
-    "status": "dispatched",
+    "status": "success",
     "local": {
       "visualLab": 107,
       "prepare": 11,
@@ -10,7 +10,19 @@
       "ubsanSyntheticRenderBridge": true
     },
     "sharedGameplay": false,
-    "next": "Verify encrypted APK hash, launch one dual trial if unique. Compare guest_positioning and motion_gate clip samples and 2m headings."
+    "next": "Inspect guest_positioning.clip_before, motion_gate.clip_before and clip_history counts and tails; compare 2m facing, silhouettes, passive shifts and background. Do not duplicate trial.",
+    "job": 155970307738,
+    "sha256": "f9db2433e8b13ee2c9740be18d0814922904d510c4b6133a3c0d661d359a6a01",
+    "bytes": 22330047,
+    "encryptedArtifact": 17334725241,
+    "dual": {
+      "run": 50549159303,
+      "job": 155974098644,
+      "lab": "6f5b782f5b807275f5e19b59b07c61ea2fa4851e",
+      "status": "in_progress",
+      "mode": "fixture-provider",
+      "visualLabTests": 108
+    }
   },
   "dec19Preview290": {
     "run": 50538153031,
