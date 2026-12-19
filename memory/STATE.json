@@ -1,4 +1,17 @@
 {
+  "dec19Preview290": {
+    "run": 50538153031,
+    "source": "d3b5b39a460c89cc8fb91831a03f84c3de6097a4",
+    "status": "dispatched",
+    "local": {
+      "visualLab": 102,
+      "prepare": 11,
+      "ubsanSyntheticCamera": true,
+      "ubsanSyntheticRenderBridge": true
+    },
+    "sharedGameplay": false,
+    "next": "Verify encrypted APK hash and dual trial uniqueness. Inspect stage_open_diagnostic, terminal reasons and paired body clip observations."
+  },
   "dec19Preview289": {
     "run": 50533420827,
     "source": "9cdcb1b7979086cf64fc6d4934a91ef630720c2d",
