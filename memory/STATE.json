@@ -1,7 +1,8 @@
 {
   "dec19Preview287": {
   "source": "c3f9c6e857e94dd43aeb863d84a39f1942ea48c2",
-  "lab": "9e5d66cc94530e16253589342db816d964674556",
+  "lab": "3a808288012558d46df08122c797895308d1945f",
+  "pixelCheck": "77 tests and synthetic PNG roundtrip both roles; screen hints only",
   "run": 50512915805,
   "job": 155861138922,
   "status": "in_progress",

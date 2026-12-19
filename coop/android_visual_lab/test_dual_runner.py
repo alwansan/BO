@@ -129,3 +129,24 @@ class MotionTests(unittest.TestCase):
         for bad in (xml.replace("app", "other"), xml.replace("</root>", '<node class="android.widget.Button"/></root>')):
             self.assertIsNone(stick_command(bad, "app", 1280, 720, 1))
         self.assertIsNone(stick_command(xml, "app", 720, 1280, 1))
+
+    def test_passive_peer_stays_idle_and_reset_blocks_second_gesture(self):
+        from dual_runner import attempt_motion
+        from unittest.mock import Mock
+        surface = '<node package="app" class="android.view.SurfaceView"/>'
+        ok = dict(status="observed", firstUnobserved=None, furthestChecklistEvidence="commit")
+        committed = dict(host=ok, guest=ok)
+        for second, expected in [(committed, ["host", "guest"]), ({}, ["host"])]:
+            devices = (Mock(package="app"), Mock(package="app"))
+            for d in devices:
+                d.capture.return_value = (Mock(), surface)
+            sent, hints = [], {}
+            with patch("dual_runner.capture_scene_snapshot"), patch("dual_runner.png_size", return_value=(1280,720)), \
+                 patch("dual_runner.measure_capture", return_value=None), \
+                 patch("dual_runner.summarize_story_pair", side_effect=[committed, second]):
+                attempt_motion(devices, [None, None], sent, hints)
+            self.assertEqual(sent, expected)
+            self.assertEqual(list(hints), expected)
+            self.assertEqual(devices[0].adb.call_count, 1)
+            self.assertEqual(devices[1].adb.call_count, len(expected)-1)
+            self.assertFalse(hints["host"]["passive_view_shift"])
