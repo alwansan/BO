@@ -305,3 +305,23 @@ class CommitOrderTests(unittest.TestCase):
             self.assertIsNone(progress["host"]["firstUnobserved"])
             self.assertIsNone(progress["guest"]["firstUnobserved"])
             self.assertFalse(motion_allowed(progress))
+
+
+class FocusedLayerTests(unittest.TestCase):
+    def test_exact_component_and_layer(self):
+        from dual_runner import focused_game_layer
+        component = "org.game/com.racas.black.BlackActivity"
+        focus = "mCurrentFocus=Window{123 u0 " + component + "}"
+        for layer in ("SurfaceView[" + component + "]#12", "SurfaceView " + component + "(BLAST)#21"):
+            self.assertTrue(focused_game_layer("org.game", focus, layer))
+            for f, l in ((focus+" mCurrentFocus=null", layer), (focus.replace("game","other"),layer),
+                         (focus,layer.replace("Activity","Activity2")), (focus,""), (focus,"Other"+layer)):
+                self.assertFalse(focused_game_layer("org.game", f, l))
+
+    def test_layer_still_requires_game_ui_and_no_dialog(self):
+        from dual_runner import stick_command
+        xml = '<root><node package="app" class="android.widget.FrameLayout"/></root>'
+        self.assertIsNone(stick_command(xml, "app", 960, 540, 1))
+        self.assertTrue(stick_command(xml, "app", 960, 540, 1, True))
+        for bad in (xml.replace("app","other"),xml.replace("</root>",'<node class="android.widget.Button"/></root>')):
+            self.assertIsNone(stick_command(bad, "app", 960, 540, 1, True))

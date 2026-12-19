@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import runpy
+import re
 from pathlib import Path
 import subprocess
 import time
@@ -242,11 +243,38 @@ def motion_allowed(progress):
     return True
 
 
-def stick_command(xml, package, width, height, direction):
+def focused_game_layer(package, windows, layers):
+    # SDL surfaces are not necessarily exposed as accessibility nodes.
+    # Match exact component boundaries on the default emulator display.
+    component = re.escape(package) + r"/com\.racas\.black\.BlackActivity"
+    focus = re.findall(r"mCurrentFocus=Window\{[^}\n]*\s(" + component + r")\}", windows)
+    return (len(focus) == 1 and windows.count("mCurrentFocus=") == 1 and
+            re.search(r"(?m)^\s*SurfaceView(?:\[|\s+)" + component + r"(?=[]\s(#])", layers) is not None)
+
+
+def game_stick(device, image, xml, direction, evidence):
+    width, height = png_size(image.read_bytes())
+    command = stick_command(xml, device.package, width, height, direction)
+    if command:
+        evidence["screen"] = "surface-node"
+        return command
+    windows = device.adb("shell", "dumpsys", "window", "windows", check=False).decode(errors="replace")
+    layers = device.adb("shell", "dumpsys", "SurfaceFlinger", "--list", check=False).decode(errors="replace")
+    focused = focused_game_layer(device.package, windows, layers)
+    command = stick_command(xml, device.package, width, height, direction, focused)
+    evidence["screen"] = ("focused-layer" if command else
+                          "ui-or-size-blocked" if focused else "unconfirmed-surface")
+    return command
+
+
+def stick_command(xml, package, width, height, direction, focused=False):
     # Clean emulator fixture, stock native/touch.cpp left stick zone.
     nodes = list(ET.fromstring(xml).iter("node"))
     if (direction not in (-1, 1) or width <= height or height < 320
-            or not any(n.get("package") == package and n.get("class") == "android.view.SurfaceView"
+            or not any(n.get("package") == package and
+                       (n.get("class") == "android.view.SurfaceView" or
+                        (focused and n.get("class") in ("android.widget.FrameLayout", "android.view.View",
+                                                       "org.libsdl.app.SDLSurface")))
                        for n in nodes)
             or any(n.get("resource-id") == "android:id/alertTitle"
                    or n.get("class") in ("android.widget.Button", "android.widget.EditText")
@@ -257,7 +285,9 @@ def stick_command(xml, package, width, height, direction):
             str(x + direction * round(height * .14)), str(y - round(height * .18)), "4000")
 
 
-def attempt_motion(devices, before, attempts, pixels):
+def attempt_motion(devices, before, attempts, pixels, trace=None):
+    if trace is None:
+        trace = {}
     # Revalidate BOTH process identities and both journals before each gesture.
     # One active role at a time; captures remain private. Input is not motion proof.
     for index, role in enumerate(("host", "guest")):
@@ -266,12 +296,14 @@ def attempt_motion(devices, before, attempts, pixels):
         for viewer, device in enumerate(devices):
             image, xml = device.capture("before-" + role + "-move")
             baseline.append(measure_capture(image, viewer))
-            commands.append(stick_command(xml, device.package, *png_size(image.read_bytes()),
-                                          1 if index == 0 else -1))
+            view = "host" if viewer == 0 else "guest"
+            commands.append(game_stick(device, image, xml, 1 if index == 0 else -1,
+                                       trace.setdefault(role + "-move-" + view, {})))
         if not all(commands):
             return
         host, guest = map(capture_scene_snapshot, devices)
         if not motion_allowed(summarize_story_pair(before[0], host, before[1], guest)):
+            trace["blocked"] = "journal-recheck"
             return
         devices[index].adb(*commands[index])
         attempts.append(role)
@@ -295,7 +327,7 @@ def attempt_host_action(devices, before, report):
     for device in (guest, host):
         image, xml = device.capture("before-host-action")
         width, height = png_size(image.read_bytes())
-        if not stick_command(xml, device.package, width, height, 1):
+        if not game_stick(device, image, xml, 1, report.setdefault("host" if device is host else "guest", {})):
             return
     start = [capture_scene_snapshot(d) for d in devices]
     if not motion_allowed(summarize_story_pair(before[0], start[0], before[1], start[1])):
@@ -487,8 +519,11 @@ def run(args):
         summary["movement_gestures_sent"] = []
         summary["body_pixel_hints"] = {}
         current = [capture_scene_snapshot(d) for d in (host, guest)]
-        if motion_allowed(summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])):
-            attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"], summary["body_pixel_hints"])
+        progress = summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])
+        summary["motion_gate"] = {"initial_order_ok": motion_allowed(progress)}
+        if summary["motion_gate"]["initial_order_ok"]:
+            attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"],
+                           summary["body_pixel_hints"], summary["motion_gate"])
         summary["host_action"] = {"host_gesture_sent": False}
         if host_action_allowed(summary["body_pixel_hints"]):
             attempt_host_action((host, guest), scene_before, summary["host_action"])
