@@ -198,6 +198,23 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(report(a, prep + b" private")["status"], "invalid_journal")
         self.assertEqual(report(a)["status"], "no_story_marker_observed")
 
+    def test_clip_history_is_ordered_bounded_and_scoped(self):
+        prefix = b"1795000000000 PAIR_CLIP_SAMPLE_"
+        before = Snapshot(ID, (), (prefix + b"INSIDE", b"1795000000001 ROOM_JOINED"))
+        def report(*labels):
+            after = Snapshot(ID, (), before.room_rows + tuple(prefix + label for label in labels))
+            return summarize_story_interval(before, after, "guest")
+        self.assertEqual(report()["clip_history"], {"count": 0, "tail": []})
+        result = report(b"EYE", b"OUTSIDE", b"OUTSIDE", b"DEPTH", b"VERTICAL",
+                        b"BOTH_AXES", b"INSIDE")
+        self.assertEqual(result["clip_history"], {"count": 7, "tail": [
+            "outside", "outside", "depth", "vertical", "both-axes", "inside"]})
+        self.assertFalse(result["pairedCommitOrder"])
+        for labels in ([b"PRIVATE"], [b"INSIDE"]*181):
+            self.assertEqual(report(*labels)["clip_history"], {"status": "invalid-clip-history"})
+        self.assertNotIn("clip_history", summarize_story_interval(
+            before, Snapshot(ID, (), (prefix+b"OUTSIDE",)), "guest"))
+
     def test_actor_capacity_hints_are_host_only_and_never_readiness(self):
         from scene_gap_summary import HOST_ACTOR_DIAGNOSTICS
         row = b"1795000000000 "

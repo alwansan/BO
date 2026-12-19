@@ -207,6 +207,7 @@ class MotionTests(unittest.TestCase):
             calls = devices[1].adb.call_args_list
             self.assertEqual(len(calls), min(stop+1, 4))
             self.assertEqual(snapshot.call_count, 4*len(calls))
+            self.assertEqual(list(report["clip_before"]), report["sent"])
             self.assertEqual(calls[0].args[-1], "9000")
             self.assertLess(int(calls[0].args[7]), int(calls[0].args[5]))
             for call in calls[1:]:
@@ -241,6 +242,7 @@ class MotionTests(unittest.TestCase):
                  patch("dual_runner.capture_scene_snapshot", side_effect=events):
                 attempt_motion(devices, pair(initial=True), sent, hints, trace)
             self.assertEqual(sent, ["host", "guest"])
+            self.assertEqual(trace["clip_before"]["guest-move"]["host"], {"count": 0, "tail": []})
             self.assertEqual(trace["host-move-pose-hints"],
                              {"host": [], "guest": ["recent-host-only-pose-delta"]})
             if revoke:

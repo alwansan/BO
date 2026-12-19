@@ -437,6 +437,13 @@ def action_interval(before, start, end):
     return {role: delta[role]["diagnostics"] for role in ("host", "guest")}
 
 
+def record_clip_checkpoint(report, step, progress):
+    # Include observations written between gestures, including during slow
+    # UI captures. These histories never authorize a gesture or prove pixels.
+    report.setdefault("clip_before", {})[step] = {
+        role: progress[role].get("clip_history") for role in ("host", "guest")}
+
+
 def position_guest(devices, before, report):
     # Stock touch.cpp assigns Look on finger-down. Three horizontal drags
     # total two screen widths (~180 degrees at default sensitivity). Actual
@@ -459,9 +466,11 @@ def position_guest(devices, before, report):
             command = ("shell", "input", "touchscreen", "swipe",
                        str(x), y, str(x - round(2 * width / 3)), y, "900")
         start = [capture_scene_snapshot(d) for d in devices]
-        if not motion_allowed(summarize_story_pair(before[0], start[0], before[1], start[1])):
+        progress = summarize_story_pair(before[0], start[0], before[1], start[1])
+        if not motion_allowed(progress):
             report["blocked"] = "journal-recheck"
             return False
+        record_clip_checkpoint(report, step, progress)
         devices[1].adb(*command)
         report["sent"].append(step)
         end = [capture_scene_snapshot(d) for d in devices]
@@ -492,9 +501,11 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
         if not all(commands):
             return
         host, guest = map(capture_scene_snapshot, devices)
-        if not motion_allowed(summarize_story_pair(before[0], host, before[1], guest)):
+        progress = summarize_story_pair(before[0], host, before[1], guest)
+        if not motion_allowed(progress):
             trace["blocked"] = "journal-recheck"
             return
+        record_clip_checkpoint(trace, role + "-move", progress)
         devices[index].adb(*commands[index])
         attempts.append(role)
         # Opposite view first. Neither image nor coordinates leave the private job.

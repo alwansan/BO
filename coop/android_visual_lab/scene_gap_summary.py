@@ -531,6 +531,22 @@ def motion_window_hints(codes, role):
     return hints
 
 
+_CLIP_LABELS = {code: name[len("recent-clip-sample-"):]
+                for name, code in STORY_DIAGNOSTICS if name.startswith("recent-clip-sample-")}
+
+
+def clip_history(codes):
+    # Journal order only. Preserve repeats and the cumulative count so that
+    # the same old observation cannot be mistaken for a newly sampled frame.
+    samples = []
+    for code in codes:
+        if code.startswith(b"PAIR_CLIP_SAMPLE_"):
+            if code not in _CLIP_LABELS or len(samples) >= 180:
+                return {"status": "invalid-clip-history"}
+            samples.append(_CLIP_LABELS[code])
+    return {"count": len(samples), "tail": samples[-6:]}
+
+
 def summarize_story_interval(before, after, role):
     # Never borrow the other endpoint's journal or infer missing READY from
     # absence. The pre-Start anchor bounds observation, not event timestamps.
@@ -566,6 +582,7 @@ def summarize_story_interval(before, after, role):
     diagnostics.extend(motion_window_hints(codes, role))
     return {
         "status": "observed" if observed or diagnostics else "no_story_marker_observed",
+        "clip_history": clip_history(codes),
         "observedChecklist": observed,
         "pairedCommitOrder": paired_commit_order(codes, role),
         "furthestChecklistEvidence": observed[-1] if observed else None,
