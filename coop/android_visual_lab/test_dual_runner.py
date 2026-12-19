@@ -252,6 +252,32 @@ class RoomPanelTests(unittest.TestCase):
         from unittest.mock import Mock
         d = Mock(package="app")
         d.capture.return_value = (None, '<node package="app" text="حالة الاتصال" resource-id="android:id/alertTitle"/>')
-        with self.assertRaises(RuntimeError):
+        with patch("dual_runner.time.sleep"), self.assertRaises(RuntimeError):
             Device.open_overlay(d, "guest")
         d.xml_press.assert_not_called()
+        d.press.assert_not_called()
+
+    def test_enlarged_room_row_precedes_title_and_maps_to_screen(self):
+        from dual_runner import native_room_target
+        header = "text\tconf\tblock_num\tpar_num\tline_num\tleft\ttop\twidth\theight\n"
+        title = "CO-OP\t90\t1\t1\t1\t100\t40\t80\t40\n"
+        row = "JOIN\t90\t1\t1\t2\t60\t200\t80\t40\nROOM\t90\t1\t1\t2\t140\t200\t80\t40\n"
+        self.assertEqual(native_room_target(header+title+row, "guest", 2), ("row",(70,110)))
+        self.assertEqual(native_room_target(header+title, "host", 2), ("menu",(70,30)))
+        self.assertIsNone(native_room_target(header+row.replace("JOIN", "OTHER"), "host", 2))
+
+    def test_transient_window_then_enlarged_menu_then_host_tab(self):
+        from dual_runner import Device
+        from unittest.mock import Mock
+        d = Mock(package="app")
+        image = Mock()
+        d.capture.side_effect = [(image, '<node package="other"/>'), (image, '<node package="app"/>'),
+              (image, '<root><node package="app" text="حالة الاتصال"/><node package="app" text="بدء الاستضافة"/></root>')]
+        tsv = "text\tconf\tleft\ttop\twidth\theight\nCO-OP\t95\t100\t60\t80\t40\n"
+        evidence = {}
+        with patch("dual_runner.time.sleep"), patch("dual_runner.subprocess.run",return_value=Mock(stdout=b"")), patch(
+                "dual_runner.enlarged_room_text", return_value=tsv):
+            Device.open_overlay(d, "host", evidence)
+        d.press.assert_called_once_with((70,40))
+        self.assertEqual(evidence, dict(captures=3, blocked_window=True, enlarged_match=True,
+                                        menu_attempts=1, dialog_seen=True))

@@ -100,6 +100,30 @@ def phrase_target(tsv, phrase):
     return None
 
 
+def native_room_target(tsv, role, scale=1):
+    # Prioritize native room rows over the CO-OP page title. Both rows
+    # open the same dialog; the requested Android tab is checked separately.
+    rows = ("HOST ROOM", "JOIN ROOM") if role == "host" else ("JOIN ROOM", "HOST ROOM")
+    for phrase in (*rows, "CO-OP", "CO - OP"):
+        target = phrase_target(tsv, phrase)
+        if target:
+            return ("row" if phrase in rows else "menu", tuple(v // scale for v in target))
+    return None
+
+
+def enlarged_room_text(image):
+    # The fixture is reduced to 960x540. Re-read the same frame at 2x
+    # using English only for the stock Flash CO-OP and ROOM labels.
+    png = subprocess.run(["ffmpeg", "-v", "error", "-i", str(image),
+                          "-vf", "scale=iw*2:ih*2:flags=lanczos,format=gray",
+                          "-frames:v", "1", "-threads", "1", "-f", "image2pipe",
+                          "-vcodec", "png", "-"], capture_output=True, timeout=12, check=True)
+    result = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "11", "tsv"],
+                            input=png.stdout, env=dict(os.environ, OMP_THREAD_LIMIT="1"),
+                            capture_output=True, timeout=15, check=True)
+    return result.stdout.decode(errors="replace")
+
+
 class Device:
     def __init__(self, serial, package, private):
         self.serial, self.package, self.private = serial, package, private
@@ -136,16 +160,22 @@ class Device:
             return True
         return False
 
-    def open_overlay(self, role):
+    def open_overlay(self, role, evidence=None):
+        if evidence is None:
+            evidence = {}
         difficulty_back_sent = False
-        for _ in range(10):
+        for attempt in range(14):
+            evidence["captures"] = attempt + 1
             image, xml = self.capture("open-room")
             nodes = list(ET.fromstring(xml).iter("node"))
             if (not any(n.get("package") == self.package for n in nodes)
                     or any(n.get("resource-id") == "android:id/alertTitle" for n in nodes)):
-                raise RuntimeError("Foreign window or modal blocks native room navigation")
+                evidence["blocked_window"] = True
+                time.sleep(1)
+                continue
             labels = {n.get("text") for n in nodes if n.get("package") == self.package}
             if "حالة الاتصال" in labels:
+                evidence["dialog_seen"] = True
                 if ("بدء الاستضافة" if role == "host" else "تحديث الآن") in labels:
                     return
                 if not self.xml_press(xml, {"استضافة" if role == "host" else "الأجهزة والغرف"}):
@@ -162,18 +192,21 @@ class Device:
             if back is not None and not difficulty_back_sent:
                 self.adb("shell", "input", *back)
                 difficulty_back_sent = True
+                evidence["difficulty_back"] = True
                 time.sleep(3)
                 continue
-            # Native original menu first, then its HOST/JOIN row.
-            target = phrase_target(text, "HOST ROOM" if role == "host" else "JOIN ROOM")
-            if target is None:
-                # Both native rows open the same tabbed dialog. If only the
-                # opposite row is legible, select the requested Android tab
-                # on the next capture. Opening a row never creates a room.
-                target = phrase_target(text, "JOIN ROOM" if role == "host" else "HOST ROOM")
-            if target is None:
-                target = phrase_target(text, "CO-OP")
-            if target:
+            match = native_room_target(text, role)
+            if match is None or match[0] == "menu":
+                try:
+                    second = native_room_target(enlarged_room_text(image), role, 2)
+                    if second and (not match or second[0] == "row"):
+                        match = second
+                        evidence["enlarged_match"] = True
+                except (OSError, subprocess.SubprocessError):
+                    evidence["enlarged_unavailable"] = True
+            if match:
+                kind, target = match
+                evidence[kind + "_attempts"] = evidence.get(kind + "_attempts", 0) + 1
                 self.press(target)
             time.sleep(3)
         raise RuntimeError("Native room overlay not reached")
@@ -343,7 +376,7 @@ def run(args):
         # normal Android lifecycle, then restore it for the actual paired test.
         def create_host_before_guest_boot():
             summary["pair_step"] = "host-overlay"
-            host.open_overlay("host")
+            host.open_overlay("host", summary.setdefault("host_navigation", {}))
             summary["pair_step"] = "host-create"
             _, xml = host.capture("host-create")
             if not host.xml_press(xml, {"بدء الاستضافة"}):
@@ -352,7 +385,7 @@ def run(args):
             summary["host_room_created_before_guest_bootstrap"] = True
         def prepare_guest_before_resume():
             summary["pair_step"] = "guest-overlay"
-            guest.open_overlay("guest")
+            guest.open_overlay("guest", summary.setdefault("guest_navigation", {}))
             summary["pair_step"] = "host-resume"
         results = bootstrap_pair_serially(host, guest, bootstrap, create_host_before_guest_boot,
                                           prepare_guest_before_resume)
@@ -369,7 +402,7 @@ def run(args):
         summary["pair_step"] = "host-room-recheck"
         host.wait_text("HOSTING")
         summary["pair_step"] = "guest-panel-recheck"
-        guest.open_overlay("guest")
+        guest.open_overlay("guest", summary.setdefault("guest_navigation", {}))
         summary["pair_step"] = "discovery"
         # Try the app's own Wi-Fi discovery before installing any ADB route.
         # The pair runs alone on a disposable runner with a fresh default room.
