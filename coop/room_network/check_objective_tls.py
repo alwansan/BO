@@ -2,8 +2,8 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 """Exercise objective snapshots over real loopback TLS using synthetic records.
 
-Production Java is compiled with --release 8 by default. Tests use the current
-host JDK, matching the existing lobby CI. --java-current-runtime opts production
+Production Java is compiled with --release 8 by default. Tests compile against
+Java 17 and run on the host JVM. --java-current-runtime opts production
 into that host JDK too; it does not establish Java 8 or Android compatibility.
 No Android SDK, game image, native engine, external host or real user data is used.
 """
@@ -127,7 +127,9 @@ def main() -> int:
         flags = ['-Xlint:all,-options', '-Werror', '-encoding', 'UTF-8',
                  '-classpath', str(classes), '-d', str(classes)]
         run('production_compile', compiler + target + flags + [str(root / p) for p in production])
-        run('tests_compile', compiler + flags + [str(root / p) for p in tests])
+        # Keep the test API stable on newer runners (Thread.getId was
+        # deprecated in Java 19), without weakening lint or production checks.
+        run('tests_compile', compiler + ['--release', '17'] + flags + [str(root / p) for p in tests])
         for name, marker, needs_identity in TESTS:
             command = [java, '-ea', '-cp', str(classes), 'com.racas.black.coop.' + name]
             if needs_identity:

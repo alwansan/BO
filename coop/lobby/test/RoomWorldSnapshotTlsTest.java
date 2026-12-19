@@ -198,7 +198,16 @@ public final class RoomWorldSnapshotTlsTest {
                         new RoomWire.Player(1,"Different host"),players.get(1));
                     RoomWire.write(out,RoomWire.state(RoomWire.ROSTER,session,join.nonce,
                         2,1,"Receipt fixture",renamed));
-                    reader.join(2000);
+                    // JSSE may wait for the peer's close_notify during close().
+                    // Observe guest-initiated shutdown before closing our side,
+                    // so a host disconnect cannot make an accepted roster pass.
+                    long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(2);
+                    until(()->!guest.isRunning()&&guest.snapshot()==null&&
+                        guest.storyTicket()==null&&!guest.storyCommitted());
+                    socket.shutdownOutput();
+                    long remaining=deadline-System.nanoTime();
+                    ok(remaining>0);
+                    TimeUnit.NANOSECONDS.timedJoin(reader,remaining);
                     ok(!reader.isAlive()&&!guest.isRunning()&&guest.snapshot()==null&&
                         guest.storyTicket()==null&&!guest.storyCommitted());
                     System.out.println("GUEST_SAME_REVISION_ROSTER_TLS_REJECT_PASS changed name on actual TLS frame closes guest and retires COMMIT; synthetic host only");
