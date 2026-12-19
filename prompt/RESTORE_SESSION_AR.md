@@ -1,3 +1,6 @@
+## Preview288 — 50528401986 مكتملة
+جاهزية متبادلة، تركيز مطابق على الشاشتين، اسم الطبقة غير مطابق، لا إيماءات. تقارب أفقي حتى 25 سم وغياب اللون المتوقع على الشاشتين. لا إثبات للظهور. سجل المضيف actor-missing-epoch وactor-input-not-fresh وcontrol-scripted وcontrol-no-source. لا تستنتج صلاحية إنشاء لاعب. أضيف تحقق مستقل من SDLSurface المرئي بالحجم الكامل ضمن عملية اللعبة ونشاطها عند تعذر مطابقة الاسم. الدليل memory/evidence/2026-12-19-preview288-focus.json.
+
 ## Preview288 — [50528401986](https://github.com/alwansan/BO/actions/runs/50528401986)
 تجربة على b6c0c9b بعد نجاح 97/97 محلياً. لا تكررها. افحص film_diagnostic وscene_grace وstory_progress ثم motion_gate. مؤشرات موارد اللاعب الإضافي خاصة بالمضيف.
 

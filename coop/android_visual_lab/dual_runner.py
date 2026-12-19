@@ -304,6 +304,29 @@ def focused_game_layer(package, windows, layers, evidence=None):
     return exact and surface is not None
 
 
+def visible_sdl_surface(package, pid, activity, width, height):
+    # Android 15 ActivityTaskManagerService.dumpActivity / ViewRootImpl.dump.
+    # Limit the view search to the unique game activity in the live process.
+    if not re.fullmatch(r"[1-9][0-9]{0,9}", pid):
+        return "process-unavailable"
+    parts = re.split(r"(?m)^[ \t]*ACTIVITY ", activity)
+    component = re.escape(package) + r"/com\.racas\.black\.BlackActivity"
+    blocks = [block for block in parts[1:] if re.match(
+        component + r" [0-9a-f]+ pid=" + pid + r" userId=0\b", block)]
+    if len(blocks) != 1:
+        return "activity-unconfirmed"
+    hierarchy = blocks[0].split("View Hierarchy:")
+    if len(hierarchy) != 2:
+        return "hierarchy-unconfirmed"
+    views = re.findall(r"(?m)^[ \t]*org\.libsdl\.app\.SDLSurface\{([^\n}]+)\}", hierarchy[1])
+    if len(views) != 1:
+        return "sdl-unconfirmed"
+    match = re.fullmatch(r"[0-9a-f]+ V[A-Z.]+ [A-Z.]+ 0,0-([0-9]+),([0-9]+)(?: .*)?", views[0])
+    if not match or match.groups() != (str(width), str(height)):
+        return "visibility-or-bounds"
+    return "visible-fullscreen"
+
+
 def game_stick(device, image, xml, direction, evidence):
     width, height = png_size(image.read_bytes())
     command = stick_command(xml, device.package, width, height, direction)
@@ -319,8 +342,14 @@ def game_stick(device, image, xml, direction, evidence):
         evidence["focus_source"] = "windows"
     layers = device.adb("shell", "dumpsys", "SurfaceFlinger", "--list", check=False).decode(errors="replace")
     focused = focused_game_layer(device.package, windows, layers, evidence)
+    if not focused and evidence["focus"] == "exact" and evidence["layer"] == "unmatched":
+        pid = device.adb("shell", "pidof", device.package, check=False).decode(errors="replace").strip()
+        activity = device.adb("shell", "dumpsys", "activity", "top", check=False).decode(errors="replace")
+        evidence["hierarchy"] = visible_sdl_surface(device.package, pid, activity, width, height)
+        focused = evidence["hierarchy"] == "visible-fullscreen"
     command = stick_command(xml, device.package, width, height, direction, focused)
-    evidence["screen"] = ("focused-layer" if command else
+    evidence["screen"] = ("focused-sdl" if command and "hierarchy" in evidence else
+                          "focused-layer" if command else
                           "ui-or-size-blocked" if focused else "unconfirmed-surface")
     return command
 

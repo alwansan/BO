@@ -380,6 +380,31 @@ class SceneGraceTests(unittest.TestCase):
 
 
 class FocusedLayerTests(unittest.TestCase):
+    def test_sdl_hierarchy_requires_exact_process_visible_bounds_and_owner(self):
+        from dual_runner import visible_sdl_surface, game_stick
+        from unittest.mock import Mock
+        component = "org.game/com.racas.black.BlackActivity"
+        header = "  ACTIVITY " + component + " fe1 pid=123 userId=0 uid=10030\n"
+        view = "    View Hierarchy:\n      org.libsdl.app.SDLSurface{ab1 VFE...C.. .F...... 0,0-960,540}\n"
+        good = header + view
+        for bad in (good.replace("pid=123", "pid=1234"), good.replace(" VFE", " IFE"),
+                    good.replace("960", "959"), good.replace("userId=0", "userId=1"),
+                    good + good, good + view, header + header.replace("org.game", "other") + view):
+            self.assertNotEqual(visible_sdl_surface("org.game", "123", bad, 960, 540), "visible-fullscreen")
+        device = Mock(package="org.game")
+        xml = '<node package="org.game" class="android.widget.FrameLayout"/>'
+        for blocked in (True, False):
+            device.adb.side_effect = [("mCurrentFocus=Window{ab1 u0 " + component + "}").encode(),
+                                      b"SurfaceView[unknown]#1", b"123\n", good.encode()]
+            evidence = {}
+            nodes = xml + ('<node class="android.widget.Button"/>' if blocked else '')
+            with patch("dual_runner.png_size", return_value=(960, 540)):
+                cmd = game_stick(device, Mock(), "<root>"+nodes+"</root>", 1, evidence)
+            self.assertEqual(bool(cmd), not blocked)
+            self.assertEqual(evidence["hierarchy"], "visible-fullscreen")
+            self.assertNotIn("123", str(evidence))
+
+
     def test_display_focus_fallback_and_layer_are_independent(self):
         from dual_runner import game_stick
         from unittest.mock import Mock
@@ -395,13 +420,14 @@ class FocusedLayerTests(unittest.TestCase):
                 (focus, layer.replace(b"org.game", b"org.other"), "displays", "exact", "unmatched"),
                 (focus, b"", "displays", "exact", "missing")):
             device = Mock(package="org.game")
-            responses = {"displays": displays, "windows": focus, "--list": layers}
+            responses = {"displays": displays, "windows": focus, "--list": layers,
+                         "org.game": b"123", "top": b""}
             device.adb.side_effect = lambda *a, **kw: responses[a[-1]]
             evidence = {}
             with patch("dual_runner.png_size", return_value=(960, 540)):
                 command = game_stick(device, Mock(), xml, 1, evidence)
             self.assertEqual(bool(command), expected_focus == expected_layer == "exact")
-            self.assertEqual(device.adb.call_count, 3 if source == "windows" else 2)
+            self.assertEqual(device.adb.call_count, 2 + (source == "windows") + 2*(expected_layer == "unmatched"))
             self.assertEqual(evidence["focus_source"], source)
             self.assertEqual(evidence["focus"], expected_focus)
             self.assertEqual(evidence["layer"], expected_layer)
