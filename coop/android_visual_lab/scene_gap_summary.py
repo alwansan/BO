@@ -129,6 +129,26 @@ def _native_delta(before, after):
 STAGE_OPEN = re.compile(rb"BO_STAGE_OPEN_DIAG_R([1-5])_C([0-3])_W([0-7])_B([0-4])_E([01])")
 
 
+def valid_stage_open(route, category, reason, bucket, episode):
+    # Mirror level_file_open_contract.hpp. Elapsed time is measured from
+    # collection start, so a >15 s gap within the 45 s limit requires B3.
+    if not episode and bucket:
+        return False
+    if route >= 4 or category == 0:
+        return category == reason == 0
+    if category != 1:
+        return reason == 2
+    if reason == 3:
+        return True  # no episode or episode present but not armed
+    if not episode:
+        return False
+    if reason in (1, 7):
+        return bucket in (1, 2, 3)
+    if reason == 4:
+        return bucket != 4  # rollback can still be later than collection start
+    return (reason == 5 and bucket == 4) or (reason == 6 and bucket == 3)
+
+
 def summarize_stage_opens(before, after):
     # Bounded, deduplicated transitions; never infer a pair from event counts.
     error, rows = _native_delta(before, after)
@@ -150,6 +170,8 @@ def summarize_stage_opens(before, after):
             return {"status": "invalid_open_trace"}
         total += 1
         route, category, reason, bucket, episode = map(int, parsed.groups())
+        if not valid_stage_open(route, category, reason, bucket, episode):
+            return {"status": "invalid_open_trace"}
         if route >= 4 or category:
             events.append({"event": "launch" if route == 4 else "stream" if route == 5 else reasons[reason],
                            "elapsed_bucket": bucket, "episode": bool(episode)})

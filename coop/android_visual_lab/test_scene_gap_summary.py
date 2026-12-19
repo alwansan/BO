@@ -48,6 +48,14 @@ class SceneGapTests(unittest.TestCase):
                        marker.replace(b"W6_B3", b"W5_B4"))
         self.assertEqual([event["event"] for event in trace["events"]],
                          ["stream", "open-gap-timeout", "episode-timeout"])
+        for suffix in (b"R4_C1_W6_B3_E1", b"R5_C0_W1_B1_E1", b"R1_C2_W1_B2_E1",
+                       b"R1_C1_W1_B0_E0", b"R2_C1_W7_B4_E1", b"R3_C1_W5_B3_E1",
+                       b"R2_C1_W6_B2_E1", b"R2_C1_W6_B3_E0", b"R1_C1_W4_B4_E1"):
+            self.assertEqual(report(marker, b"BO_STAGE_OPEN_DIAG_"+suffix),
+                             {"status": "invalid_open_trace"})
+        for suffix in (b"R5_C0_W0_B0_E0", b"R1_C1_W3_B0_E0", b"R2_C1_W4_B3_E1",
+                       b"R3_C1_W1_B3_E1", b"R1_C1_W7_B2_E1", b"R2_C2_W2_B0_E0"):
+            self.assertEqual(report(b"BO_STAGE_OPEN_DIAG_"+suffix)["status"], "observed")
         self.assertEqual(report(marker+b" private"), {"status": "invalid_open_trace"})
         self.assertEqual(report(*([marker]*33)), {"status": "invalid_open_trace"})
         self.assertEqual(summarize_stage_opens(self.before, snap(row(2, marker)))["status"],
