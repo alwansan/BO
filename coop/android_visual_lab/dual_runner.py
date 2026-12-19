@@ -9,6 +9,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
+from body_pixels import measure_capture, summarize_motion
 from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
@@ -210,13 +211,15 @@ def stick_command(xml, package, width, height, direction):
             str(x + direction * round(height * .14)), str(y - round(height * .18)), "4000")
 
 
-def attempt_motion(devices, before, attempts):
+def attempt_motion(devices, before, attempts, pixels):
     # Revalidate BOTH process identities and both journals before each gesture.
     # One active role at a time; captures remain private. Input is not motion proof.
     for index, role in enumerate(("host", "guest")):
         commands = []
-        for device in devices:
+        baseline = []
+        for viewer, device in enumerate(devices):
             image, xml = device.capture("before-" + role + "-move")
+            baseline.append(measure_capture(image, viewer))
             commands.append(stick_command(xml, device.package, *png_size(image.read_bytes()),
                                           1 if index == 0 else -1))
         if not all(commands):
@@ -226,8 +229,12 @@ def attempt_motion(devices, before, attempts):
             return
         devices[index].adb(*commands[index])
         attempts.append(role)
-        for device in reversed(devices) if index == 0 else devices:
-            device.capture("after-" + role + "-move")
+        # Opposite view first. Neither image nor coordinates leave the private job.
+        captures = {}
+        for viewer in (1 - index, index):
+            captures[viewer], _ = devices[viewer].capture("after-" + role + "-move")
+        pixels[role] = summarize_motion(index, baseline,
+                                        [measure_capture(captures[i], i) for i in range(2)])
 
 
 def run(args):
@@ -356,9 +363,10 @@ def run(args):
                     device.adb("shell", "input", "gamepad", "keyevent",
                                "--longpress", "KEYCODE_BUTTON_A")
         summary["movement_gestures_sent"] = []
+        summary["body_pixel_hints"] = {}
         current = [capture_scene_snapshot(d) for d in (host, guest)]
         if motion_allowed(summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])):
-            attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"])
+            attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"], summary["body_pixel_hints"])
         summary["after_start_cinematic_skip_attempts"] = {
             "host": cinematic_policies[0].attempts, "guest": cinematic_policies[1].attempts}
     except Exception as error:

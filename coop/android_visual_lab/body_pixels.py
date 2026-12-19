@@ -1,0 +1,77 @@
+"""Conservative screen-space hints only. Never a gameplay acceptance gate."""
+# Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
+import subprocess
+from runner import png_size
+
+# Idle ARGB from room_mod_human_presentation.hpp, read as RGB24.
+# Host sees peer two; guest sees peer one. Tinted/occluded views can be missed.
+PALETTE = (bytes.fromhex("40c0ff"), bytes.fromhex("ffc040"))
+
+
+def silhouette(data, w, h, viewer):
+    if viewer not in (0, 1) or w <= h or h < 48 or len(data) != 3*w*h:
+        return None
+    color = PALETTE[viewer]
+    rows = {}
+    pos = data.find(color)
+    count = 0
+    while pos >= 0:
+        if pos % 3 == 0:
+            y, x = divmod(pos // 3, w)
+            rows.setdefault(y, []).append(x)
+            count += 1
+            if count > min(w*h//5, 120000):
+                return None
+        pos = data.find(color, pos + 1)
+    if not rows:
+        return None
+    top, bottom = min(rows), max(rows)
+    height = bottom - top + 1
+    if top == 0 or bottom == h-1 or height < 32 or len(rows) != height:
+        return None
+    left = min(row[0] for row in rows.values())
+    right = max(row[-1] for row in rows.values())
+    width = right - left + 1
+    if left == 0 or right == w-1 or not .14 <= width/height <= .43:
+        return None
+    # Require several rows each of narrow head, broad vest and split legs.
+    head = torso = legs = 0
+    for y, row in rows.items():
+        f = (y-top)/height
+        span = row[-1]-row[0]+1
+        centered = abs(row[0]+row[-1]-left-right) <= width*.36
+        if not centered:
+            return None
+        if f < .15 and .3*width <= len(row) <= span <= .8*width:
+            head += 1
+        if .22 <= f <= .47 and len(row) >= .65*width:
+            torso += 1
+        if .6 <= f <= .9 and len(row) >= .28*width and span <= .95*width:
+            gaps = [i for i in range(1, len(row)) if row[i]-row[i-1] > 1]
+            if len(gaps) == 1 and min(gaps[0], len(row)-gaps[0]) >= .12*width:
+                legs += 1
+    if head >= .07*height and torso >= .13*height and legs >= .14*height:
+        return (w, h, (left+right)//2, bottom)
+    return None
+
+
+def measure_capture(path, viewer):
+    try:
+        w, h = png_size(path.read_bytes())
+        if w*h > 4096*2160:
+            return None
+        data = subprocess.check_output(
+            ["ffmpeg", "-v", "error", "-i", str(path), "-frames:v", "1",
+             "-threads", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
+            stderr=subprocess.DEVNULL, timeout=12)
+        return silhouette(data, w, h, viewer)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def summarize_motion(active, before, after):
+    a, b = before[1-active], after[1-active]
+    comparable = bool(a and b and a[:2] == b[:2])
+    return {"both_views_before": all(before), "both_views_after": all(after),
+            "passive_view_comparable": comparable,
+            "passive_view_shift": comparable and max(abs(a[2]-b[2]), abs(a[3]-b[3])) >= max(4, a[0]//100)}
