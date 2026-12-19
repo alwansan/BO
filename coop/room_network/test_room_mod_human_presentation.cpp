@@ -323,19 +323,32 @@ int main() {
     ModBodyDraw draw;
     ModHumanDepthInterval depth;
     ModBodyClip clip=ModBodyClip::Unknown;
+    ModClipSample sample=ModClipSample::Unknown;
     auto classify=[&](int x,int z){
       ModHumanPresentation::Body b{2,x,-85,z,0,4};
       assert(PrepareModHumanMarkerDraw(target,camera,b,0xffffffffu,draw));
-      ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip);
+      ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip,&sample);
       return clip;
     };
     assert(classify(0,50)==ModBodyClip::Inside);
+    assert(sample==ModClipSample::Inside);
     assert(classify(150,50)==ModBodyClip::Outside);
+    assert(sample==ModClipSample::Outside);
     assert(classify(0,-80)==ModBodyClip::Outside);
     assert(classify(90,50)==ModBodyClip::PartialOrUncertain);
+    assert(sample==ModClipSample::Horizontal);
+    for(auto &v:draw.vertices)v.y+=.5f;
+    ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip,&sample);
+    assert(sample==ModClipSample::BothAxes);
+    classify(0,50);
+    for(auto &v:draw.vertices)v.y+=.5f;
+    ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip,&sample);
+    assert(sample==ModClipSample::Vertical);
     assert(classify(0,0)==ModBodyClip::PartialOrUncertain);
+    assert(sample==ModClipSample::Depth);
     draw.vertices[0].x=std::numeric_limits<float>::quiet_NaN();
-    assert(!ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip)&&clip==ModBodyClip::Unknown);
+    assert(!ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip,&sample)&&clip==ModBodyClip::Unknown);
+    assert(sample==ModClipSample::Unknown);
     std::cout<<"PAIR_BODY_CLIP_CLASSIFICATION_PASS synthetic camera only\n";
   }
   ModHumanPresentation overlap;

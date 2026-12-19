@@ -28,7 +28,7 @@ static uint64_t FixedClock101() noexcept {return 101;}
 static uint64_t FixedClock451() noexcept {return 451;}
 static JNIEnv *diagnosticEnv = nullptr;
 static jobject diagnosticActivity = nullptr;
-static unsigned renderDiagnostics = 0, clipDiagnostics = 0, diagnosticRefs = 0;
+static unsigned renderDiagnostics = 0, clipDiagnostics = 0, sampleDiagnostics = 0, diagnosticRefs = 0;
 static std::array<blackcoop::ModPlaceholderVertex, 360> completedVertices{};
 void *SDL_GetAndroidJNIEnv() { return diagnosticEnv; }
 void *SDL_GetAndroidActivity() { return diagnosticActivity; }
@@ -179,6 +179,7 @@ int main() {
   table.CallVoidMethodV = [](JNIEnv *, jobject, jmethodID method, va_list args) {
     assert(method == reinterpret_cast<jmethodID>(5));
     const int code=va_arg(args, int);
+    if(code>=2163&&code<=2170){++sampleDiagnostics;return;}
     if(code>=2159&&code<=2162){++clipDiagnostics;return;}
     assert(code==2145);
     ++renderDiagnostics;
@@ -822,7 +823,7 @@ int main() {
     ++values[10];values[17]=9200;
     d3d::beforeLock=[] {visualClock=380;};
     renderAt(330,92.f);
-    assert(clipDiagnostics>0&&diagnosticRefs==clipDiagnostics+renderDiagnostics);
+    assert(clipDiagnostics>0&&sampleDiagnostics>0&&diagnosticRefs==clipDiagnostics+renderDiagnostics+sampleDiagnostics);
     d3d::beforeLock=nullptr;
     assert(draws==beforeMotion+6&&!pending);
     // An initially valid copied scene can expire before acquiring the

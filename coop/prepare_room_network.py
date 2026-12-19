@@ -381,6 +381,14 @@ def prepare(root: pathlib.Path):
         else if (code == 2160) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_PAIR_BODY_CLIP_OUTSIDE");
         else if (code == 2161) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_PAIR_BODY_CLIP_UNCERTAIN");
         else if (code == 2162) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_PAIR_BODY_CLIP_INSIDE");
+        else if (code == 2163) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_UNKNOWN");
+        else if (code == 2164) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_OUTSIDE");
+        else if (code == 2165) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_INSIDE");
+        else if (code == 2166) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_EYE");
+        else if (code == 2167) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_DEPTH");
+        else if (code == 2168) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_HORIZONTAL");
+        else if (code == 2169) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_VERTICAL");
+        else if (code == 2170) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_BOTH_AXES");
         else if (code >= 2402 && code <= 2527)
             com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CHECKPOINT_UNIT_"+(code-2400)+"_ADVANCE_SOURCE_HINT");
         else if (code == 2530) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_PLAYER_AI_HEALTH_DECREASE_SOURCE_HINT");

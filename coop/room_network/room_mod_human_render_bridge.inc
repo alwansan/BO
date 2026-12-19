@@ -92,18 +92,26 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     // Diagnostic only, after the paired body completed its upload and fence.
     // Same interpolated pose and camera. Clip bounds do not attest pixels.
     static uint32_t clipEpisode=0,clipSeen=0;
-    static uint64_t clipAt=0;
+    static uint64_t clipAt=0,sampleAt=0;
+    static unsigned sampleCount=0;
     if(submitted==1&&rendered.count==1&&bodyBatchFinished&&completedPeers){
       if(clipEpisode!=scene.episode){
-        clipEpisode=scene.episode;clipSeen=0;clipAt=0;
+        clipEpisode=scene.episode;clipSeen=0;clipAt=0;sampleAt=0;sampleCount=0;
       }
-      if(clipSeen!=15u&&(!clipAt||renderAt<clipAt||renderAt-clipAt>=250u)){
+      const bool due=sampleCount<180u&&(!sampleCount||
+          (renderAt>=sampleAt&&renderAt-sampleAt>=2000u));
+      if(due||(clipSeen!=15u&&(!clipAt||renderAt<clipAt||renderAt-clipAt>=250u))){
         clipAt=renderAt;
         ModBodyDraw probe;
         if(PrepareModHumanMarkerDraw(d3d::State(),camera,rendered.bodies[0],0xffffffffu,probe)){
           ModHumanDepthInterval depth;
           ModBodyClip clip=ModBodyClip::Unknown;
-          ModHumanProjectedDepth(probe,camera,depth,nullptr,&clip);
+          ModClipSample sample=ModClipSample::Unknown;
+          ModHumanProjectedDepth(probe,camera,depth,nullptr,&clip,due?&sample:nullptr);
+          if(due){
+            ++sampleCount;sampleAt=renderAt;
+            SendSafeWorldCodeToAndroid(2163+static_cast<int>(sample));
+          }
           const unsigned index=static_cast<unsigned>(clip);
           if(!(clipSeen&(1u<<index))){
             clipSeen|=1u<<index;

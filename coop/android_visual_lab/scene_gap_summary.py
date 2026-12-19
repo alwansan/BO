@@ -371,6 +371,14 @@ STORY_RESETS = frozenset({
     b"STORY_ABORTED",
 })
 STORY_DIAGNOSTICS = (
+    ("recent-clip-sample-unknown", b"PAIR_CLIP_SAMPLE_UNKNOWN"),
+    ("recent-clip-sample-outside", b"PAIR_CLIP_SAMPLE_OUTSIDE"),
+    ("recent-clip-sample-inside", b"PAIR_CLIP_SAMPLE_INSIDE"),
+    ("recent-clip-sample-eye", b"PAIR_CLIP_SAMPLE_EYE"),
+    ("recent-clip-sample-depth", b"PAIR_CLIP_SAMPLE_DEPTH"),
+    ("recent-clip-sample-horizontal", b"PAIR_CLIP_SAMPLE_HORIZONTAL"),
+    ("recent-clip-sample-vertical", b"PAIR_CLIP_SAMPLE_VERTICAL"),
+    ("recent-clip-sample-both-axes", b"PAIR_CLIP_SAMPLE_BOTH_AXES"),
     ("terminal-scope-invalid", b"ORIGINAL_TERMINAL_SCOPE_INVALID"),
     ("terminal-root-mismatch", b"ORIGINAL_TERMINAL_ROOT_MISMATCH"),
     ("terminal-pair-missing", b"ORIGINAL_TERMINAL_PAIR_MISSING"),
