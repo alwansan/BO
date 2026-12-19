@@ -126,6 +126,36 @@ def _native_delta(before, after):
     return None, after.rows[positions[0] + len(anchor):]
 
 
+STAGE_OPEN = re.compile(rb"BO_STAGE_OPEN_DIAG_R([1-5])_C([0-3])_W([0-7])_B([0-4])_E([01])")
+
+
+def summarize_stage_opens(before, after):
+    # Bounded, deduplicated transitions; never infer a pair from event counts.
+    error, rows = _native_delta(before, after)
+    if error:
+        return {"status": error}
+    reasons = ("other", "accepted", "unclassified", "unarmed", "clock-rollback",
+               "episode-timeout", "open-gap-timeout", "duplicate")
+    events = []
+    total = 0
+    for row in rows:
+        match = ROW.fullmatch(row)
+        if not match or match[1] != after.identity[0]:
+            return {"status": "invalid_snapshot"}
+        payload = report_payload(match[2])
+        if not payload.startswith(b"BO_STAGE_OPEN_DIAG"):
+            continue
+        parsed = STAGE_OPEN.fullmatch(payload)
+        if not parsed or total >= 32:
+            return {"status": "invalid_open_trace"}
+        total += 1
+        route, category, reason, bucket, episode = map(int, parsed.groups())
+        if route >= 4 or category:
+            events.append({"event": "launch" if route == 4 else "stream" if route == 5 else reasons[reason],
+                           "elapsed_bucket": bucket, "episode": bool(episode)})
+    return {"status": "observed" if events else "no_stage_open_marker", "events": events}
+
+
 LOOSE_KEY = re.compile(rb"input_native_loose category=(96|108|66) down=([01])")
 MERGED_PAD = re.compile(rb"input_merged_original_pad_poll0 a=([01]) start=([01]) neutral=([01])")
 
@@ -319,6 +349,10 @@ STORY_RESETS = frozenset({
     b"STORY_ABORTED",
 })
 STORY_DIAGNOSTICS = (
+    ("terminal-scope-invalid", b"ORIGINAL_TERMINAL_SCOPE_INVALID"),
+    ("terminal-root-mismatch", b"ORIGINAL_TERMINAL_ROOT_MISMATCH"),
+    ("terminal-pair-missing", b"ORIGINAL_TERMINAL_PAIR_MISSING"),
+    ("terminal-pair-expired", b"ORIGINAL_TERMINAL_PAIR_EXPIRED"),
     ("recent-body-clip-unknown", b"ORIGINAL_PAIR_BODY_CLIP_UNKNOWN"),
     ("recent-body-clip-outside", b"ORIGINAL_PAIR_BODY_CLIP_OUTSIDE"),
     ("recent-body-clip-uncertain", b"ORIGINAL_PAIR_BODY_CLIP_UNCERTAIN"),

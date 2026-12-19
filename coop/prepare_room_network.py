@@ -303,6 +303,10 @@ def prepare(root: pathlib.Path):
         else if (code == 12) com.racas.black.coop.RoomDiagnostics.event("GPU_V36_BOUND_SAME_STREAM_12_20");
         else if (code == 2240) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_TERMINAL_STAGE_PUBLISHED");
         else if (code == 2241) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_TERMINAL_STAGE_REJECTED");
+        else if (code == 2243) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_TERMINAL_SCOPE_INVALID");
+        else if (code == 2244) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_TERMINAL_ROOT_MISMATCH");
+        else if (code == 2245) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_TERMINAL_PAIR_MISSING");
+        else if (code == 2246) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_TERMINAL_PAIR_EXPIRED");
         else if (code == 2242) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_STAGE_DISPATCH_CHAIN_OBSERVED");
         else if (code == 13) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_NON_FRONTEND_PLAYER_STABLE_UNVERIFIED_MISSION");
         else if (code == 14) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_CORE_PHASE_1C_RESOURCE_STREAM_STABLE_SOURCE_HINT_NOT_READY");
@@ -752,7 +756,11 @@ void PublishTerminalStage() noexcept {
     const auto pair=g_originalStageFileOpen.ResourcePairForEpisode(scope.episode);
     const bool valid=scope.Exact()&&scope.world==OriginalTerminalRoot()&&pair.fresh;
     OriginalStageFrames().Publish(scope,pair.generation,valid,OriginalTerminalStamp());
-    if(OriginalTerminalRoot()) SendSafeWorldCodeToAndroid(valid?2240:2241);
+    if(OriginalTerminalRoot()){
+        SendSafeWorldCodeToAndroid(valid?2240:2241);
+        if(!valid)SendSafeWorldCodeToAndroid(!scope.Exact()?2243:
+            scope.world!=OriginalTerminalRoot()?2244:!pair.generation?2245:2246);
+    }
     OriginalTerminalRoot()=0;
 }
 void ObserveStageDispatch(bool begin) noexcept {

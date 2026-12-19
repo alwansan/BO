@@ -38,6 +38,21 @@ class SceneGapTests(unittest.TestCase):
         for invalid in (b"03", b"2", b"32", b"bad"):
             self.assertEqual(motion_window_hints(codes+[guest+invalid], "guest"), expected)
 
+    def test_stage_open_reason_trace_is_bounded_and_anchored(self):
+        from scene_gap_summary import summarize_stage_opens
+        marker = b"BO_STAGE_OPEN_DIAG_R2_C1_W6_B3_E1"
+        def report(*messages):
+            return summarize_stage_opens(self.before, snap(self.anchor,
+                *(row(i+2, msg) for i, msg in enumerate(messages))))
+        trace = report(b"BO_STAGE_OPEN_DIAG_R5_C0_W0_B1_E1", b"[    1.250] " + marker,
+                       marker.replace(b"W6_B3", b"W5_B4"))
+        self.assertEqual([event["event"] for event in trace["events"]],
+                         ["stream", "open-gap-timeout", "episode-timeout"])
+        self.assertEqual(report(marker+b" private"), {"status": "invalid_open_trace"})
+        self.assertEqual(report(*([marker]*33)), {"status": "invalid_open_trace"})
+        self.assertEqual(summarize_stage_opens(self.before, snap(row(2, marker)))["status"],
+                         "anchor_unavailable")
+
     def test_confirm_channels_are_independent_and_bounded(self):
         from scene_gap_summary import summarize_confirm_interval
         down = b"input_native_loose category=96 down=1"

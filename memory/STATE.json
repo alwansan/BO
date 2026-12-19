@@ -9,7 +9,7 @@
       "ubsanSyntheticPairIntent": true
     },
     "sharedGameplay": false,
-    "next": "Read 50534765172 before dispatch. Check guest movement intent, role windows and exact palette after straight separation. Near palette is later lab only.",
+    "next": "Disambiguate missing resource pair at host. Do not repeat 50534765172.",
     "job": 155924981894,
     "sha256": "d39c326976b4410f9a2c9be6c1ea4839134e182ad645cb99e057b7ceecd1c52c",
     "bytes": 22329103,
@@ -18,8 +18,11 @@
       "run": 50534765172,
       "job": 155929042953,
       "lab": "050763cf8ef20e394a1db534c6042397d3bdb087",
-      "status": "in_progress",
-      "mode": "fixture-provider"
+      "status": "success",
+      "mode": "fixture-provider",
+      "gestures": 0,
+      "host": "terminal-rejected, peer-ready",
+      "guest": "ready-sent"
     }
   },
   "dec19Preview288": {
