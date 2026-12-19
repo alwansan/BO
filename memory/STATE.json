@@ -1,4 +1,16 @@
 {
+  "dec19Preview289": {
+    "run": 50533420827,
+    "source": "9cdcb1b7979086cf64fc6d4934a91ef630720c2d",
+    "status": "dispatched",
+    "local": {
+      "visualLab": 99,
+      "prepare": 11,
+      "ubsanSyntheticPairIntent": true
+    },
+    "sharedGameplay": false,
+    "next": "Verify encrypted APK metadata then run dual with latest lab. Do not repeat 50531227688."
+  },
   "dec19Preview288": {
     "run": 50521344521,
     "source": "40e3f4e3132ee76b50902f0af9d88a06621aaafd",

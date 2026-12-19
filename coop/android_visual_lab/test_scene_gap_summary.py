@@ -24,6 +24,20 @@ class SceneGapTests(unittest.TestCase):
         self.anchor = row(1, b"unrelated private text 123.45.67.89")
         self.before = snap(self.anchor)
 
+    def test_window_hints_skip_first_per_channel_and_reject_wrong_role(self):
+        from scene_gap_summary import motion_window_hints
+        local = b"ORIGINAL_LOCAL_POSE_WINDOW_"
+        guest = b"ORIGINAL_GUEST_TLS_INPUT_WINDOW_"
+        codes = [local+b"3", guest+b"11", local+b"1", guest+b"0"]
+        self.assertEqual(motion_window_hints(codes, "guest"), ["recent-window-local-pose-sampled"])
+        codes.extend([guest+b"11", local+b"3"])
+        expected = ["recent-window-local-pose-sampled", "recent-window-local-pose-delta"]
+        self.assertEqual(motion_window_hints(codes, "host"), expected)
+        self.assertEqual(motion_window_hints(codes, "guest"), expected + [
+            "recent-window-input-sampled", "recent-window-input-move", "recent-window-input-fire"])
+        for invalid in (b"03", b"2", b"32", b"bad"):
+            self.assertEqual(motion_window_hints(codes+[guest+invalid], "guest"), expected)
+
     def test_confirm_channels_are_independent_and_bounded(self):
         from scene_gap_summary import summarize_confirm_interval
         down = b"input_native_loose category=96 down=1"

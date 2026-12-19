@@ -434,6 +434,31 @@ def paired_commit_order(codes, role):
             and pos["ready-queued"] < pos["ready-sent"])
 
 
+def motion_window_hints(codes, role):
+    # RoomAppRooms aggregates five seconds of samples. Discard the first
+    # window of EACH stream; it may include activity before this anchor.
+    # Journal delivery may lag. No physical movement or causality is inferred.
+    hints = []
+    streams = [(b"ORIGINAL_LOCAL_POSE_WINDOW_", 7, "local-pose"),
+               (b"ORIGINAL_HOST_TRUSTED_INPUT_WINDOW_" if role == "host" else
+                b"ORIGINAL_GUEST_TLS_INPUT_WINDOW_", 31, "input")]
+    for prefix, limit, label in streams:
+        rows = [c[len(prefix):] for c in codes if c.startswith(prefix)]
+        if len(rows) < 2 or any(not re.fullmatch(rb"0|[1-9][0-9]?", v) for v in rows):
+            continue
+        masks = list(map(int, rows))
+        if any(m > limit or (m and not m & 1) or (not m and limit == 7) for m in masks):
+            continue
+        if any(m & 1 for m in masks[1:]):
+            hints.append("recent-window-" + label + "-sampled")
+        if any(m & 2 for m in masks[1:]):
+            hints.append("recent-window-" + label + "-delta" if limit == 7 else
+                         "recent-window-input-move")
+        if limit == 31 and any(m & 8 for m in masks[1:]):
+            hints.append("recent-window-input-fire")
+    return hints
+
+
 def summarize_story_interval(before, after, role):
     # Never borrow the other endpoint's journal or infer missing READY from
     # absence. The pre-Start anchor bounds observation, not event timestamps.
@@ -466,6 +491,7 @@ def summarize_story_interval(before, after, role):
                                           *OBJECTIVE_DIAGNOSTICS[role],
                                           *PROP_DIAGNOSTICS[role])
                    if code in codes]
+    diagnostics.extend(motion_window_hints(codes, role))
     return {
         "status": "observed" if observed or diagnostics else "no_story_marker_observed",
         "observedChecklist": observed,
