@@ -1,4 +1,39 @@
 {
+  "dec19BodyLab": {
+  "date": "2026-12-19",
+  "apk285": {
+    "sha": "117d55dae90220935cf6940f3004fd913df819b5",
+    "run": 50502566453,
+    "status": "success",
+    "sha256": "6c01019a3cf8c433539c9ab6b3e250bb3a0f54a0a99ac02ad184f0d29155a716",
+    "paired": 50503833963,
+    "runner": "ebcaaaf",
+    "joinedViaDiscovery": true,
+    "adbForwarding": false,
+    "observedBoth": [
+      "prepare"
+    ],
+    "extended": 50505678046
+  },
+  "render": {
+    "first": "9dccf18",
+    "failed": [
+      50505922566,
+      50506251200
+    ],
+    "fixed": "9fa1316",
+    "preflight": 50506085574,
+    "warp": 50506085587,
+    "silhouette": 50506325584,
+    "scope": "synthetic poses and camera only"
+  },
+  "apk286": {
+    "sha": "782a2d127676a645f5332d43269d1738147646c8",
+    "run": 50507480254,
+    "status": "dispatched"
+  },
+  "sharedGameplay": false
+},
   "dec19ApkLab": {
   "date": "2026-12-19",
   "base": "1dfc411",
