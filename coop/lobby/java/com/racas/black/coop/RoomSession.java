@@ -1129,9 +1129,9 @@ public final class RoomSession implements AutoCloseable {
         }
     }
     private final PairPoseTrace pairPoseTrace=new PairPoseTrace();
-    private void tracePairPresentation(RoomStoryWire.Ticket t,int tick,boolean hosting){
+    private void tracePairPresentation(RoomStoryWire.Ticket t,int tick){
         if(t.participants!=3)return;
-        RoomWorldSnapshotWire.Snapshot w=hosting?currentPublishedEyeWorld(t):client.worldSnapshot(t);
+        RoomWorldSnapshotWire.Snapshot w=currentOtherHumanWorldLocked(t);
         if(w==null||w.tick!=tick)return;
         int bits=pairPoseTrace.observe(t,originalRunningReadyEpisode,w);
         if((bits&1)!=0)event("PAIR_RECENT_FEET_HORIZONTAL_NEAR");
@@ -1188,7 +1188,7 @@ public final class RoomSession implements AutoCloseable {
                     for(int j=0;j<name.length;j++)frame[at+1+j]=name[j]&255;
                 }
             }
-            tracePairPresentation(t,poses[2],hosting);
+            tracePairPresentation(t,poses[2]);
             // Both schemas recheck the exact local source AND selected world
             // tick after packing. A fresh stage alone cannot renew an expired
             // or superseded canonical pose publication.
@@ -1224,10 +1224,12 @@ public final class RoomSession implements AutoCloseable {
     private boolean originalOtherHumanWorldTickCurrentLocked(
             RoomStoryWire.Ticket ticket,int tick){
         if(ticket==null||tick<=0)return false;
-        final RoomWorldSnapshotWire.Snapshot current=
-            phase==Phase.HOSTING?currentPublishedEyeWorld(ticket):
-            phase==Phase.JOINED&&client!=null?client.worldSnapshot(ticket):null;
+        final RoomWorldSnapshotWire.Snapshot current=currentOtherHumanWorldLocked(ticket);
         return current!=null&&current.matches(ticket)&&current.tick==tick;
+    }
+    private RoomWorldSnapshotWire.Snapshot currentOtherHumanWorldLocked(RoomStoryWire.Ticket ticket){
+        return phase==Phase.HOSTING?currentPublishedEyeWorld(ticket):
+            phase==Phase.JOINED&&client!=null?client.worldSnapshot(ticket):null;
     }
     private int[] allOtherHumanBodiesFromGameThread(boolean presentation){
         synchronized(lock){
