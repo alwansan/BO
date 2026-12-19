@@ -206,6 +206,18 @@ int main() {
         ExpectColor(Pixel(color,32,32),0xff70e080u,"peer_three_marker");
         ExpectColor(Pixel(color,51,32),0xffd080ffu,"peer_four_marker");
         ExpectColor(Pixel(color,2,2),kClear,"human_markers_exterior_unchanged");
+        // Distinguish a full silhouette from the old solid marker on the
+        // actual target. Accept either readback Y orientation, never a
+        // solid fill or a missing body. At +/- .61 the centre ray passes
+        // through the helmet on one end and between the legs on the other.
+        const bool gapAt12=Pixel(color,32,12)==kClear;
+        const uint32_t legs=gapAt12?12u:51u;
+        ExpectColor(Pixel(color,32,legs),kClear,"body_clear_between_legs");
+        ExpectColor(Pixel(color,29,legs),0xff70e080u,"body_left_leg");
+        ExpectColor(Pixel(color,34,legs),0xff70e080u,"body_right_leg");
+        ExpectColor(Pixel(color,32,63-legs),0xff70e080u,"body_helmet");
+        ExpectColor(Pixel(color,38,63-legs),kClear,"body_outside_helmet");
+        std::cout<<"MOD_BODY_SILHOUETTE_PIXEL_PASS synthetic camera and poses only\n";
         const auto beforeRejected=upload.allocated;
         Require(blackcoop::SubmitModHumanPresentation(*backend,upload,original,syntheticCamera,
                     people,[](uint32_t){return false;})==0&&upload.allocated==beforeRejected,
