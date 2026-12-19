@@ -309,25 +309,43 @@ public:
 inline bool PrepareModHumanMarkerDraw(const gpu::State &target,
                                       const OriginalWorldCameraFrame &camera,
                                       const ModHumanPresentation::Body &body,
-                                      uint32_t color, ModPlaceholderDraw &out) {
+                                      uint32_t color, ModBodyDraw &out) {
   if (body.yaw < -18000 || body.yaw > 18000)
     return false;
   const float x = float(body.x) / 100.f, y = float(body.y) / 100.f,
               z = float(body.z) / 100.f;
-  ModPlaceholderDraw candidate;
+  // Use the validated unit cube's triangle winding for every part. All
+  // parts share one upload, pose, scope check and completion fence.
+  ModPlaceholderDraw cube;
   if (!PrepareModPlaceholderDraw(target, camera.view, camera.projection,
-                                 {x, y, z, .45f, 1.7f, .45f, color}, candidate))
+                                 {0, 0, 0, 2, 1, 2, color}, cube))
     return false;
+  // Feet-relative metres, facing local +Z. Original mod geometry only:
+  // legs, boots, vest, pack, upper limbs, helmet and visor.
+  struct Part { float x, bottom, z, halfWidth, height, halfDepth; };
+  constexpr std::array<Part,kModBodyParts> parts{{
+    {-.088f,.09f,0,.066f,.73f,.085f}, {.088f,.09f,0,.066f,.73f,.085f},
+    {-.088f,0,.056f,.074f,.14f,.169f}, {.088f,0,.056f,.074f,.14f,.169f},
+    {0,.78f,0,.145f,.64f,.115f}, {0,.90f,-.165f,.13f,.44f,.06f},
+    {-.185f,.82f,.035f,.04f,.56f,.085f}, {.185f,.82f,.035f,.04f,.56f,.085f},
+    {0,1.42f,0,.12f,.28f,.125f}, {0,1.49f,.137f,.105f,.09f,.025f}
+  }};
   constexpr double radians = 3.14159265358979323846 / 18000.0;
   const double angle = double(body.yaw) * radians;
   const double co = std::cos(angle), si = std::sin(angle);
-  for (auto &v : candidate.vertices) {
-    const double lz = double(v.z) - double(z);
-    const double lx = (double(v.x) - double(x)) * (lz > 0.0 ? .5 : 1.0);
-    v.x = float(double(x) + co * lx + si * lz);
-    v.z = float(double(z) - si * lx + co * lz);
-    if (!std::isfinite(v.x) || !std::isfinite(v.z))
-      return false;
+  ModBodyDraw candidate;
+  candidate.state = std::move(cube.state);
+  size_t index=0;
+  for (const auto &part : parts) {
+    for (const auto &unit : cube.vertices) {
+      const double lx=part.x+part.halfWidth*unit.x;
+      const double lz=part.z+part.halfDepth*unit.z;
+      auto &v=candidate.vertices[index++];
+      v={float(x+co*lx+si*lz), y+part.bottom+part.height*unit.y,
+         float(z-si*lx+co*lz), color};
+      if (!std::isfinite(v.x)||!std::isfinite(v.y)||!std::isfinite(v.z))
+        return false;
+    }
   }
   out = std::move(candidate);
   return true;
@@ -340,7 +358,7 @@ inline bool PrepareModHumanMarkerDraw(const gpu::State &target,
 struct ModHumanDepthInterval {
   double nearDepth = 1.0, farDepth = 0.0;
 };
-inline bool ModHumanProjectedDepth(const ModPlaceholderDraw &draw,
+inline bool ModHumanProjectedDepth(const ModBodyDraw &draw,
                                    const OriginalWorldCameraFrame &camera,
                                    ModHumanDepthInterval &out,
                                    bool *whollyClipExcluded=nullptr) noexcept {
@@ -402,7 +420,7 @@ inline std::array<uint32_t,3> ModHumanDrawOrder(
     // will never draw. Their clipped depths must not disable ordering of
     // the independently visible peers.
     if (!(body.flags & kModHumanRecentOriginalPose)) continue;
-    ModPlaceholderDraw draw;
+    ModBodyDraw draw;
     if (!PrepareModHumanMarkerDraw(target,camera,body,0xffffffffu,draw))
       return original;
     bool whollyClipExcluded=false;
@@ -480,7 +498,7 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
       decision=ClassifyModHumanDrawScope(scope(b.peer));
       return decision==ModHumanDrawScope::Current;
     };
-    ModPlaceholderDraw draw;
+    ModBodyDraw draw;
     const uint32_t color=ModHumanPadIntentColor(colors[b.peer - 1],b.flags&3);
     if (!PrepareModHumanMarkerDraw(target, camera, b, color, draw))
       return completed;

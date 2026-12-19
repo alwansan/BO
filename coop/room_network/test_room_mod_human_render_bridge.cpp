@@ -29,7 +29,7 @@ static uint64_t FixedClock451() noexcept {return 451;}
 static JNIEnv *diagnosticEnv = nullptr;
 static jobject diagnosticActivity = nullptr;
 static unsigned renderDiagnostics = 0;
-static std::array<blackcoop::ModPlaceholderVertex, 36> completedVertices{};
+static std::array<blackcoop::ModPlaceholderVertex, 360> completedVertices{};
 void *SDL_GetAndroidJNIEnv() { return diagnosticEnv; }
 void *SDL_GetAndroidActivity() { return diagnosticActivity; }
 static uint64_t TestClock() noexcept {
@@ -55,7 +55,7 @@ uint32_t AllocContiguous(uint32_t n, uint32_t, uint32_t, uint32_t) {
     if(afterNameAllocation)afterNameAllocation();
     return 0x120000;
   }
-  assert(n == 576);nextHeader=0x110000;
+  assert(n == sizeof(completedVertices));nextHeader=0x110000;
   ++allocations;
   if (afterAllocation) afterAllocation();
   return 0x100000;
@@ -99,7 +99,7 @@ struct DeferredBackend : gpu::Backend {
       assert(s.simple[gpu::kMZWriteEnable/4]==0&&s.simple[gpu::kMBlendEnable/4]==1);
       ++nameDraws;
     }else{
-      assert(n==36&&s.vs_handle==0x42&&s.streams[0].stride==16);
+      assert(n==completedVertices.size()&&s.vs_handle==0x42&&s.streams[0].stride==16);
       ++draws;
     }
     queued = s;
@@ -380,12 +380,14 @@ int main() {
              after[i].y == base[i].y && after[i].argb == base[i].argb);
     }
   };
-  auto checkTaper = [](const auto &verts, float x, float z) {
-    for (const auto &v : verts) {
-      if (v.z > z)
-        assert(std::fabs(std::fabs(v.x - x) - .1125f) < .001f);
-      else
-        assert(std::fabs(std::fabs(v.x - x) - .225f) < .001f);
+  auto checkBody = [](const auto &verts, float x, float z) {
+    // Distinct legs, arms, rear pack, head and forward visor. A single
+    // solid box with the same bounding extents must fail this test.
+    for(size_t i=0;i<36;++i){
+      assert(verts[i].x<x && verts[36+i].x>x);
+      assert(verts[6*36+i].x<x-.14f && verts[7*36+i].x>x+.14f);
+      assert(verts[5*36+i].z<z && verts[9*36+i].z>z);
+      assert(verts[8*36+i].y>verts[4*36+i].y);
     }
   };
   // Host sees ONLY guest 2. Forty cm of remote movement changes Z only.
@@ -396,7 +398,7 @@ int main() {
   const auto guestAfter = drawPose(1, 2);
   checkBox(guestAfter, 90.75f, 140.f, 110.4f, 0xff40c0ffu);
   shifted(guestBefore, guestAfter, 0.f, .4f);
-  checkTaper(guestAfter, 90.75f, 110.4f);
+  checkBody(guestAfter, 90.75f, 110.4f);
   ++values[10]; values[20] = 9000; // stationary guest turns toward +X
   const auto guestTurn = drawPose(1, 2);
   turned(guestAfter, guestTurn, 90.75f, 110.4f, 1.f);
@@ -414,7 +416,7 @@ int main() {
   const auto hostAfter = drawPose(2, 1);
   checkBox(hostAfter, 91.2f, 140.f, 110.f, 0xffffc040u);
   shifted(hostBefore, hostAfter, 1.2f, 0.f);
-  checkTaper(hostAfter, 91.2f, 110.f);
+  checkBody(hostAfter, 91.2f, 110.f);
   ++values[10]; values[20] = -9000; // stationary host turns toward -X
   const auto hostTurn = drawPose(2, 1);
   turned(hostAfter, hostTurn, 91.2f, 110.f, -1.f);
@@ -505,7 +507,7 @@ int main() {
   std::cout << "TWO_ROLE_RENDER_HEADING_PASS: opposite peer yaw rotates "
                "tapered footprint, feet and colors unchanged; SYNTHETIC SOURCE ONLY\n";
   std::cout << "TWO_ROLE_RENDER_VERTEX_MOTION_PASS: opposite peer only, "
-               "all 36 uploaded vertices translated, color and camera preserved; "
+               "all 360 uploaded vertices translated, color and camera preserved; "
                "SYNTHETIC SOURCE ONLY\n";
   // All guest game bytes outside the two mod-owned allocations remain exact.
   for (size_t i = 0; i < memory.size(); i++) {

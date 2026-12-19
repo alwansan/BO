@@ -14,13 +14,16 @@ struct ModPlaceholderBox {
  float x=0,y=0,z=0,width=0,height=0,depth=0;
  uint32_t argb=0xff40c0ffu;
 };
-struct ModPlaceholderDraw {
+inline constexpr size_t kModBodyParts=10;
+template<size_t Boxes> struct ModTrianglePacket {
  // Owned CPU data must eventually be copied into a generation-owned GPU
  // allocation and retained until its completion fence. Never submit this
  // packet directly: stream zero is intentionally unbound.
- std::array<ModPlaceholderVertex,36> vertices{};
+ std::array<ModPlaceholderVertex,36*Boxes> vertices{};
  gpu::State state{};
 };
+using ModPlaceholderDraw=ModTrianglePacket<1>;
+using ModBodyDraw=ModTrianglePacket<kModBodyParts>;
 inline bool PrepareModPlaceholderDraw(const gpu::State& target,
  const std::array<float,16>& verifiedView,
  const std::array<float,16>& verifiedProjection,

@@ -108,5 +108,5 @@ public:
     return true;
   }
 };
-using ModPlaceholderUploadKernel=ModVertexUploadKernel<576,8>;
+using ModPlaceholderUploadKernel=ModVertexUploadKernel<sizeof(ModBodyDraw::vertices),8>;
 } // namespace blackcoop

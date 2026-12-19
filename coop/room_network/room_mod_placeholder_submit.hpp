@@ -13,10 +13,10 @@ enum class ModPlaceholderSubmitResult { Rejected, Completed, Quarantined };
 // Deliberately synchronous initial implementation: never reuse vertex bytes
 // while a queued render-thread draw can still read them. No original State
 // changes and no original actor, NPC, resource or game-memory access.
-template <class IO, class Scope>
+template <class IO, class Scope, size_t Boxes>
 ModPlaceholderSubmitResult
 SubmitModPlaceholder(gpu::Backend &backend, IO &io,
-                     const ModPlaceholderDraw &packet, Scope scope) {
+                     const ModTrianglePacket<Boxes> &packet, Scope scope) {
   ModPlaceholderLease lease{};
   bool allocated = false, mayBeQueued = false;
   try {
@@ -42,7 +42,7 @@ SubmitModPlaceholder(gpu::Backend &backend, IO &io,
     detached.streams[0] = {lease.header, sizeof(ModPlaceholderVertex)};
     mayBeQueued =
         true; // even a throwing backend may already have recorded work
-    backend.Draw(detached, 5, 0, 36, nullptr); // pinned SDK triangle list
+    backend.Draw(detached, 5, 0, static_cast<uint32_t>(packet.vertices.size()), nullptr); // pinned SDK triangle list
     const uint32_t fence = backend.Fence();
     if (!fence) {
       io.Quarantine(lease);
