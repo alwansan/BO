@@ -165,7 +165,7 @@ class SceneGapTests(unittest.TestCase):
         from scene_gap_summary import HOST_ACTOR_DIAGNOSTICS
         row = b"1795000000000 "
         before = Snapshot(ID, (), (row + b"ROOM_JOINED",))
-        self.assertEqual(len(set(HOST_ACTOR_DIAGNOSTICS)), 13)
+        self.assertEqual(len(set(HOST_ACTOR_DIAGNOSTICS)), 15)
         for name, code in HOST_ACTOR_DIAGNOSTICS:
             after = Snapshot(ID, (), before.room_rows + (row + code,))
             report = summarize_story_pair(before, after, before, after)

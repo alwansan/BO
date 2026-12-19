@@ -1,0 +1,214 @@
+{
+  "run": 50531227688,
+  "lab": "5cfeac2b6c15b3812a2195d5a8af74a1b2592947",
+  "status": "success",
+  "mode": "fixture-provider",
+  "job": 155917965342,
+  "pairedCommit": true,
+  "gestures": [
+    "host",
+    "guest"
+  ],
+  "hostIntervalApartBoth": true,
+  "visible": false,
+  "apkRun": 50521344521,
+  "sha256": "5c6648b4d637f1f8710c288c9356adaac650c647416682d1dee10c2a0415fbca",
+  "room_joined": true,
+  "host_start_pressed": true,
+  "joined_via_discovery": true,
+  "explicit_loopback_forwarding_installed": false,
+  "post_start_samples": 24,
+  "after_start_cinematic_skip_attempts": {
+    "host": 2,
+    "guest": 2
+  },
+  "film_diagnostic": {
+    "host": {
+      "status": "observed",
+      "reports": 3,
+      "eligible_reports": 1,
+      "eligible_press_reports": 0
+    },
+    "guest": {
+      "status": "observed",
+      "reports": 5,
+      "eligible_reports": 1,
+      "eligible_press_reports": 0
+    }
+  },
+  "confirm_diagnostic": {
+    "host": {
+      "status": "observed",
+      "loose_a_down": 2,
+      "loose_a_up": 2,
+      "merged_a_reports": 2,
+      "merged_neutral_after_a": 2
+    },
+    "guest": {
+      "status": "observed",
+      "loose_a_down": 2,
+      "loose_a_up": 2,
+      "merged_a_reports": 2,
+      "merged_neutral_after_a": 2
+    }
+  },
+  "motion_gate": {
+    "initial_order_ok": true,
+    "host-move-host": {
+      "before": {
+        "idle_palette": "absent"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent"
+      }
+    },
+    "host-move-guest": {
+      "before": {
+        "idle_palette": "absent"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent"
+      }
+    },
+    "host-move-pose-hints": {
+      "host": [
+        "recent-pair-apart"
+      ],
+      "guest": [
+        "recent-pair-apart"
+      ]
+    },
+    "guest-move-host": {
+      "before": {
+        "idle_palette": "absent"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent"
+      }
+    },
+    "guest-move-guest": {
+      "before": {
+        "idle_palette": "absent"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent"
+      }
+    },
+    "guest-move-pose-hints": {
+      "host": [],
+      "guest": []
+    }
+  },
+  "movement_gestures_sent": [
+    "host",
+    "guest"
+  ],
+  "body_pixel_hints": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "local-ready",
+        "peer-ready",
+        "commit"
+      ],
+      "pairedCommitOrder": true,
+      "furthestChecklistEvidence": "commit",
+      "firstUnobserved": null,
+      "diagnostics": [
+        "recent-pair-near",
+        "recent-pair-apart",
+        "host-reconciled-guest-feet",
+        "host-received-input",
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached",
+        "remote-human-render-submitted",
+        "actor-missing-epoch",
+        "actor-input-not-fresh",
+        "control-pad-shape-only",
+        "objective-first-part-sent"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "ready-queued",
+        "ready-sent",
+        "commit"
+      ],
+      "pairedCommitOrder": true,
+      "furthestChecklistEvidence": "commit",
+      "firstUnobserved": null,
+      "diagnostics": [
+        "recent-pair-near",
+        "recent-pair-apart",
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached",
+        "remote-human-render-submitted",
+        "objective-assembly-started",
+        "objective-assembly-completed"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "shared_gameplay_verified": false
+}

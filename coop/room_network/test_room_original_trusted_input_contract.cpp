@@ -193,6 +193,7 @@ static void TestScopedRoomGeneration(){
         2,10,500,0,0,1,0,0,250,3,10,0,500,0,2,0,0,250,
         4,10,-500,0,0,3,0,0,250};
     assert(ingest(first)==3&&inbox.Epoch()==42);
+    assert(!inbox.PairIntent(t));
     for(uint8_t peer=2;peer<=4;++peer)assert(inbox.Fresh(peer,out,t)&&out.sequence==10);
     // A different room header with a malformed row must not reset the
     // old accepted watermark; no peer may retain a held command.
@@ -226,7 +227,29 @@ static void TestScopedRoomGeneration(){
     std::cout<<"ORIGINAL_HOST_INPUT_ROOM_GENERATION_PASS exact room scope, idle replacement, lower/reused epoch, malformed row and conflicting ticket fail closed; synthetic only\n";
 }
 
+static void TestPairIntent(){
+    using namespace std::chrono;
+    OriginalHostHumanInbox inbox;
+    const auto t=steady_clock::time_point{}+seconds(6);
+    auto ingest=[&](const auto& f){return inbox.IngestScoped(f,std::size(f),t,t,[&](){return t;});};
+    int32_t frame[]={9,2,1,7,1,11,3,101,102,103,104,42,1,
+                     2,1,0,500,0,1,0,0,250};
+    assert(ingest(frame)==1&&inbox.PairIntent(t)==3);
+    assert(inbox.PairIntent(t+milliseconds(75))==3&&!inbox.PairIntent(t+milliseconds(76)));
+    const int32_t idle[]={9,2,1,7,1,11,3,101,102,103,104,42,0};
+    assert(!ingest(idle)&&!inbox.PairIntent(t));
+    assert(!ingest(frame)&&!inbox.PairIntent(t));
+    frame[14]=2;frame[18]=2;
+    assert(ingest(frame)==1&&inbox.PairIntent(t)==1);
+    frame[14]=3;frame[16]=0;frame[18]=1;frame[21]=5;
+    assert(ingest(frame)==1&&inbox.PairIntent(t)==2&&!inbox.PairIntent(t+milliseconds(6)));
+    inbox.ClearCommands();
+    assert(!inbox.PairIntent(t));
+    std::cout<<"PAIR_INTENT_FRESH_CURRENT_POLL_PASS synthetic only\n";
+}
+
 int main(){
+    TestPairIntent();
     TestScopedRoomGeneration();
     TestFinalIngressClock();
     TestMalformedBridgeNeutralizes();

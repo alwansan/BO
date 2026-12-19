@@ -64,6 +64,12 @@ inline void PollOriginalHostHumanInputs(JNIEnv* env,jobject activity,jclass cls)
     if(inbox.IngestScoped(safe.data(),static_cast<size_t>(n),
                     std::chrono::steady_clock::now(),queryStarted,
                     []()noexcept{return std::chrono::steady_clock::now();})!=0){
+        // Once per process; no input renewal, second poll or actor dispatch.
+        const unsigned intent=inbox.PairIntent();
+        static std::atomic<unsigned> reported{0};
+        const unsigned fresh=intent&~reported.fetch_or(intent,std::memory_order_relaxed);
+        if(fresh&1u)SendSafeWorldCodeToAndroid(2157);
+        if(fresh&2u)SendSafeWorldCodeToAndroid(2158);
         static std::atomic<bool> first{false};
         bool expected=false;
         if(first.compare_exchange_strong(expected,true,std::memory_order_acq_rel))

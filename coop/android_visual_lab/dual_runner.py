@@ -367,9 +367,11 @@ def stick_command(xml, package, width, height, direction, focused=False):
                    or n.get("class") in ("android.widget.Button", "android.widget.EditText")
                    for n in nodes)):
         return None
-    x, y = round(width * .16), round(height * .70)
+    # Start away from menu D-pad. Both face down the same corridor at
+    # launch; move host straight ahead, then guest backwards for separation.
+    x, y = round(width * .25), round(height * .70)
     return ("shell", "input", "touchscreen", "swipe", str(x), str(y),
-            str(x + direction * round(height * .14)), str(y - round(height * .18)), "4000")
+            str(x), str(y - direction * round(height * .18)), "4000")
 
 
 def action_interval(before, start, end):

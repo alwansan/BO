@@ -187,6 +187,14 @@ public:
         out=commands_[peer];
         return true;
     }
+    // Diagnostic only: a fresh slot-two command admitted in THIS poll.
+    // Never carry a held row through an idle poll or a larger roster.
+    unsigned PairIntent(Clock::time_point now=Clock::now())const noexcept{
+        TrustedHumanCommand cmd{};
+        if(!Fresh(2,cmd,now)||scope_.participants!=3||lastPoll_[2]!=polls_||
+           cmd.sceneEpoch!=epoch_||cmd.peer!=2)return 0;
+        return ((cmd.x||cmd.y)?1u:0u)|((cmd.flags&1u)?2u:0u);
+    }
     bool Reset()noexcept{
         if(!onOwner())return false;
         ClearCommands();

@@ -125,7 +125,9 @@ class MotionTests(unittest.TestCase):
         for direction in (-1, 1):
             cmd = stick_command(xml, "app", 1280, 720, direction)
             self.assertEqual(cmd[3], "swipe")
-            self.assertGreater((int(cmd[6])-int(cmd[4])) * direction, 0)
+            self.assertEqual(cmd[6], cmd[4])
+            self.assertGreater((int(cmd[5])-int(cmd[7])) * direction, 0)
+            self.assertTrue(0 < int(cmd[7]) < 720)
         for bad in (xml.replace("app", "other"), xml.replace("</root>", '<node class="android.widget.Button"/></root>')):
             self.assertIsNone(stick_command(bad, "app", 1280, 720, 1))
         self.assertIsNone(stick_command(xml, "app", 720, 1280, 1))

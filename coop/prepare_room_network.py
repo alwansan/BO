@@ -371,6 +371,8 @@ def prepare(root: pathlib.Path):
         else if (code == 2154) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CONTROL_SCRIPTED_SHAPE_OBSERVED");
         else if (code == 2155) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CONTROL_NO_SOURCE_OBSERVED");
         else if (code == 2156) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CONTROL_PAD_SHAPE_NO_INPUT_PROOF");
+        else if (code == 2157) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_HOST_PAIR_FRESH_GUEST_MOVE_INTENT");
+        else if (code == 2158) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_HOST_PAIR_FRESH_GUEST_FIRE_INTENT");
         else if (code >= 2402 && code <= 2527)
             com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CHECKPOINT_UNIT_"+(code-2400)+"_ADVANCE_SOURCE_HINT");
         else if (code == 2530) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_PLAYER_AI_HEALTH_DECREASE_SOURCE_HINT");

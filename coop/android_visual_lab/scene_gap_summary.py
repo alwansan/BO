@@ -401,6 +401,8 @@ PROP_DIAGNOSTICS = {
 # Host-only native precondition samples (2120..2127, 2152..2156).
 # Multiple states may be observed over time. No actor creation is implied.
 HOST_ACTOR_DIAGNOSTICS = (
+    ("recent-guest-move-intent", b"ORIGINAL_HOST_PAIR_FRESH_GUEST_MOVE_INTENT"),
+    ("recent-guest-fire-intent", b"ORIGINAL_HOST_PAIR_FRESH_GUEST_FIRE_INTENT"),
     ("actor-no-source", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_MATCHED_SOURCE"),
     ("actor-invalid-roster", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_BAD_AUTHENTICATED_ROSTER"),
     ("actor-missing-epoch", b"ORIGINAL_HOST_EXTRA_ACTOR_GATE_NO_COMMITTED_INPUT_EPOCH"),
