@@ -243,13 +243,20 @@ def motion_allowed(progress):
     return True
 
 
-def focused_game_layer(package, windows, layers):
+def focused_game_layer(package, windows, layers, evidence=None):
     # SDL surfaces are not necessarily exposed as accessibility nodes.
     # Match exact component boundaries on the default emulator display.
     component = re.escape(package) + r"/com\.racas\.black\.BlackActivity"
     focus = re.findall(r"mCurrentFocus=Window\{[^}\n]*\s(" + component + r")\}", windows)
-    return (len(focus) == 1 and windows.count("mCurrentFocus=") == 1 and
-            re.search(r"(?m)^\s*SurfaceView(?:\[|\s+)" + component + r"(?=[]\s(#])", layers) is not None)
+    count = windows.count("mCurrentFocus=")
+    exact = count == 1 and len(focus) == 1
+    surface = re.search(r"(?m)^\s*SurfaceView(?:\[|\s+)" + component + r"(?=[]\s(#])", layers)
+    if evidence is not None:
+        evidence["focus"] = ("exact" if exact else "missing" if not count else
+                             "ambiguous" if count > 1 else "different-or-null")
+        evidence["layer"] = ("exact" if surface else "unmatched" if "SurfaceView" in layers
+                             else "missing")
+    return exact and surface is not None
 
 
 def game_stick(device, image, xml, direction, evidence):
@@ -258,9 +265,15 @@ def game_stick(device, image, xml, direction, evidence):
     if command:
         evidence["screen"] = "surface-node"
         return command
-    windows = device.adb("shell", "dumpsys", "window", "windows", check=False).decode(errors="replace")
+    # Android 15 reports mCurrentFocus in DisplayContent. Only fall back
+    # when the field is absent; never override a null or competing focus.
+    windows = device.adb("shell", "dumpsys", "window", "displays", check=False).decode(errors="replace")
+    evidence["focus_source"] = "displays"
+    if "mCurrentFocus=" not in windows:
+        windows = device.adb("shell", "dumpsys", "window", "windows", check=False).decode(errors="replace")
+        evidence["focus_source"] = "windows"
     layers = device.adb("shell", "dumpsys", "SurfaceFlinger", "--list", check=False).decode(errors="replace")
-    focused = focused_game_layer(device.package, windows, layers)
+    focused = focused_game_layer(device.package, windows, layers, evidence)
     command = stick_command(xml, device.package, width, height, direction, focused)
     evidence["screen"] = ("focused-layer" if command else
                           "ui-or-size-blocked" if focused else "unconfirmed-surface")

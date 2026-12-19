@@ -347,6 +347,33 @@ class CommitOrderTests(unittest.TestCase):
 
 
 class FocusedLayerTests(unittest.TestCase):
+    def test_display_focus_fallback_and_layer_are_independent(self):
+        from dual_runner import game_stick
+        from unittest.mock import Mock
+        component = b"org.game/com.racas.black.BlackActivity"
+        focus = b"  mCurrentFocus=Window{123 u0 " + component + b"}"
+        layer = b"SurfaceView[" + component + b"]#12"
+        xml = '<node package="org.game" class="android.widget.FrameLayout"/>'
+        for displays, layers, source, expected_focus, expected_layer in (
+                (focus, layer, "displays", "exact", "exact"),
+                (b"", layer, "windows", "exact", "exact"),
+                (b"mCurrentFocus=null", layer, "displays", "different-or-null", "exact"),
+                (focus + b"\n" + focus, layer, "displays", "ambiguous", "exact"),
+                (focus, layer.replace(b"org.game", b"org.other"), "displays", "exact", "unmatched"),
+                (focus, b"", "displays", "exact", "missing")):
+            device = Mock(package="org.game")
+            responses = {"displays": displays, "windows": focus, "--list": layers}
+            device.adb.side_effect = lambda *a, **kw: responses[a[-1]]
+            evidence = {}
+            with patch("dual_runner.png_size", return_value=(960, 540)):
+                command = game_stick(device, Mock(), xml, 1, evidence)
+            self.assertEqual(bool(command), expected_focus == expected_layer == "exact")
+            self.assertEqual(device.adb.call_count, 3 if source == "windows" else 2)
+            self.assertEqual(evidence["focus_source"], source)
+            self.assertEqual(evidence["focus"], expected_focus)
+            self.assertEqual(evidence["layer"], expected_layer)
+            self.assertNotIn("org.game", str(evidence))
+
     def test_exact_component_and_layer(self):
         from dual_runner import focused_game_layer
         component = "org.game/com.racas.black.BlackActivity"

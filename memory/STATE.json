@@ -37,7 +37,7 @@
     "lab": 90,
     "syntheticFrames": 143
   },
-  "next": "Read motion_gate and ordered checklists in 50520083162; do not re-run. No screenshot or movement proof from 50517723690.",
+  "next": "Use Preview288 with display focus query; inspect separate focus/layer signals and interval evidence.",
   "sharedGameplay": false,
   "date": "2026-12-19",
   "bytes": 22311807,
@@ -45,9 +45,12 @@
   "encryptedArtifact": 17319958444,
   "dual": {
     "run": 50520083162,
-    "status": "dispatched",
+    "status": "success",
     "mode": "fixture-provider",
-    "lab": "5218f04cd938258204216c64141b4484863acd66"
+    "lab": "5218f04cd938258204216c64141b4484863acd66",
+    "job": 155883271876,
+    "blocker": "unconfirmed-surface on both",
+    "gestures": 0
   },
   "previousDual": {
     "run": 50514233992,
