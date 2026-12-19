@@ -17,7 +17,10 @@ def silhouette(data, w, h, viewer, evidence=None):
     if viewer not in (0, 1) or w <= h or h < 48 or len(data) != 3*w*h:
         mark("invalid-frame")
         return None
-    color = PALETTE[viewer]
+    return _color_shape(data, w, h, PALETTE[viewer], mark)
+
+
+def _color_shape(data, w, h, color, mark):
     rows = {}
     pos = data.find(color)
     count = 0
@@ -73,6 +76,21 @@ def silhouette(data, w, h, viewer, evidence=None):
 _NEAR_LEVELS = bytes(next((v for v in PALETTE[0] if abs(v-i) <= 4), i) for i in range(256))
 
 
+# Test a single standard linear-to-sRGB transfer on the three idle levels
+# (64,192,255 -> 137,225,255). Reversing R/B also equals the other peer's
+# palette, so a reversed match alone cannot diagnose channel order.
+_SRGB = (bytes.fromhex("89e1ff"), bytes.fromhex("ffe189"))
+
+
+def alternate_color_shapes(data, w, h, viewer):
+    # Called only after frame validation by silhouette. Return labels only:
+    # alternate pixels must never contribute a pose or trigger an action.
+    candidates = (("opposite-idle", PALETTE[1-viewer]),
+                  ("srgb", _SRGB[viewer]), ("opposite-srgb", _SRGB[1-viewer]))
+    return [label for label, color in candidates
+            if _color_shape(data, w, h, color, lambda _: None) is not None]
+
+
 def capture_silhouette(data, w, h, viewer, evidence):
     pose = silhouette(data, w, h, viewer, evidence)
     if not pose and evidence is not None and evidence.get("idle_palette") in (
@@ -80,6 +98,10 @@ def capture_silhouette(data, w, h, viewer, evidence):
         secondary = {}
         silhouette(data.translate(_NEAR_LEVELS), w, h, viewer, secondary)
         evidence["near_idle_palette"] = secondary["idle_palette"]
+        if secondary["idle_palette"] != "silhouette":
+            alternatives = alternate_color_shapes(data, w, h, viewer)
+            if alternatives:
+                evidence["alternate_color_shapes"] = alternatives
     # Never use rounded colors for displacement, background or action gates.
     return pose
 

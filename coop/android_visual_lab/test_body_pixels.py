@@ -41,6 +41,26 @@ class BodyPixels(unittest.TestCase):
             self.assertTrue(capture_silhouette(self.image(viewer), 160, 96, viewer, evidence))
             self.assertEqual(evidence, {"idle_palette": "silhouette"})
 
+    def test_alternate_colors_cannot_supply_motion_or_positioning(self):
+        from body_pixels import capture_silhouette
+        for viewer in (0, 1):
+            original = PALETTE[viewer]
+            srgb = bytes(round(255*(1.055*(c/255)**(1/2.4)-.055)) for c in original)
+            for label, color in (("opposite-idle", original[::-1]), ("srgb", srgb),
+                                 ("opposite-srgb", srgb[::-1])):
+                for valid in (True, False):
+                    frame = self.image(viewer, gap=valid).replace(original, color)
+                    evidence = {}
+                    result = capture_silhouette(frame, 160, 96, viewer, evidence)
+                    self.assertIsNone(result)
+                    self.assertEqual(evidence.get("alternate_color_shapes", []),
+                                     [label] if valid else [])
+                    self.assertEqual(evidence["idle_palette"], "absent")
+                    self.assertFalse(summarize_motion(1-viewer, [result]*2, [result]*2)["passive_view_shift"])
+            evidence = {}
+            self.assertIsNone(capture_silhouette(self.image(viewer)[:-1], 160, 96, viewer, evidence))
+            self.assertEqual(evidence, {"idle_palette": "invalid-frame"})
+
     def test_fixed_diagnostic_categories_keep_rejections(self):
         for frame, result in ((self.image(1), "absent"),
                               (self.image(0, -70), "edge-or-incomplete"),
