@@ -68,6 +68,22 @@ def silhouette(data, w, h, viewer, evidence=None):
     return None
 
 
+# Both idle RGB triplets use the same three distinct channel levels.
+# Snap small rounding differences only for a separate diagnostic pass.
+_NEAR_LEVELS = bytes(next((v for v in PALETTE[0] if abs(v-i) <= 4), i) for i in range(256))
+
+
+def capture_silhouette(data, w, h, viewer, evidence):
+    pose = silhouette(data, w, h, viewer, evidence)
+    if not pose and evidence is not None and evidence.get("idle_palette") in (
+            "absent", "edge-or-incomplete", "shape-mismatch"):
+        secondary = {}
+        silhouette(data.translate(_NEAR_LEVELS), w, h, viewer, secondary)
+        evidence["near_idle_palette"] = secondary["idle_palette"]
+    # Never use rounded colors for displacement, background or action gates.
+    return pose
+
+
 def background_samples(data, pose):
     # Private samples away from the detected body, screen edges and lower HUD.
     # Reject textureless patches: a blank wall cannot distinguish a camera pan.
@@ -107,7 +123,7 @@ def measure_capture(path, viewer, evidence=None):
             ["ffmpeg", "-v", "error", "-i", str(path), "-frames:v", "1",
              "-threads", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
             stderr=subprocess.DEVNULL, timeout=12)
-        pose = silhouette(data, w, h, viewer, evidence)
+        pose = capture_silhouette(data, w, h, viewer, evidence)
         return (*pose, background_samples(data, pose)) if pose else None
     except (OSError, ValueError, subprocess.SubprocessError):
         return None

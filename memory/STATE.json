@@ -2,14 +2,25 @@
   "dec19Preview289": {
     "run": 50533420827,
     "source": "9cdcb1b7979086cf64fc6d4934a91ef630720c2d",
-    "status": "dispatched",
+    "status": "success",
     "local": {
-      "visualLab": 99,
+      "visualLab": 100,
       "prepare": 11,
       "ubsanSyntheticPairIntent": true
     },
     "sharedGameplay": false,
-    "next": "Verify encrypted APK metadata then run dual with latest lab. Do not repeat 50531227688."
+    "next": "Read 50534765172 before dispatch. Check guest movement intent, role windows and exact palette after straight separation. Near palette is later lab only.",
+    "job": 155924981894,
+    "sha256": "d39c326976b4410f9a2c9be6c1ea4839134e182ad645cb99e057b7ceecd1c52c",
+    "bytes": 22329103,
+    "encryptedArtifact": 17328955103,
+    "dual": {
+      "run": 50534765172,
+      "job": 155929042953,
+      "lab": "050763cf8ef20e394a1db534c6042397d3bdb087",
+      "status": "in_progress",
+      "mode": "fixture-provider"
+    }
   },
   "dec19Preview288": {
     "run": 50521344521,

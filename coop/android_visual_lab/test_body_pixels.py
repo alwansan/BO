@@ -23,6 +23,24 @@ class BodyPixels(unittest.TestCase):
                             self.image(viewer)[:-1], PALETTE[viewer]*160*96):
                 self.assertIsNone(silhouette(invalid, 160, 96, viewer))
 
+    def test_near_palette_is_diagnostic_only(self):
+        from body_pixels import capture_silhouette
+        for viewer in (0, 1):
+            original = PALETTE[viewer]
+            for delta, expected in ((1, "silhouette"), (4, "silhouette"), (5, "absent")):
+                replacement = bytes(c-delta for c in original)
+                frame = self.image(viewer).replace(original, replacement)
+                evidence = {}
+                self.assertIsNone(capture_silhouette(frame, 160, 96, viewer, evidence))
+                self.assertEqual(evidence, {"idle_palette": "absent", "near_idle_palette": expected})
+            for invalid in (self.image(1-viewer), self.image(viewer, gap=False)):
+                evidence = {}
+                self.assertIsNone(capture_silhouette(invalid, 160, 96, viewer, evidence))
+                self.assertNotEqual(evidence["near_idle_palette"], "silhouette")
+            evidence = {}
+            self.assertTrue(capture_silhouette(self.image(viewer), 160, 96, viewer, evidence))
+            self.assertEqual(evidence, {"idle_palette": "silhouette"})
+
     def test_fixed_diagnostic_categories_keep_rejections(self):
         for frame, result in ((self.image(1), "absent"),
                               (self.image(0, -70), "edge-or-incomplete"),
