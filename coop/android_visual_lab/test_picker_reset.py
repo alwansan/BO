@@ -16,6 +16,17 @@ class PickerResetTests(unittest.TestCase):
         clears = [c for c in calls if c[1:3] == ("pm", "clear")]
         self.assertEqual(clears, [("shell", "pm", "clear", "com.google.android.documentsui")])
 
+    def test_transient_empty_path_retries_only_discovery(self):
+        from unittest.mock import Mock, patch
+        with patch("picker_reset.time.sleep"):
+            adb = Mock(side_effect=[b"1", b"", b"", b"", b"package:/system/docs.apk", b"Success"])
+            self.assertEqual(reset_emulator_picker(adb, "emulator-5554"), 1)
+            self.assertEqual(sum("clear" in call.args for call in adb.call_args_list), 1)
+            adb = Mock(side_effect=[b"1"] + [b""]*6)
+            with self.assertRaises(RuntimeError):
+                reset_emulator_picker(adb, "emulator-5554")
+            self.assertFalse(any("clear" in call.args for call in adb.call_args_list))
+
     def test_physical_device_refused_before_any_clear(self):
         calls = []
         def adb(*args, **kwargs):

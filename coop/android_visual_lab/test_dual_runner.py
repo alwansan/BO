@@ -278,11 +278,14 @@ class BootstrapTests(unittest.TestCase):
         summary = {}
         report = Mock()
         report.read_text.return_value = json.dumps(dict(error="private path", apk_installed=True,
-            native_image_opened="private", screenshots=["private"], launch_requested=True))
+            native_image_opened="private", screenshots=["private"], launch_requested=True,
+            provider_step="first-launch", launch_attempts=[{"returncode": 1, "text": "private"}]))
         with self.assertRaises(subprocess.CalledProcessError):
             bootstrap_result(report, subprocess.CompletedProcess([], 1), summary, "host")
         self.assertNotIn("private", json.dumps(summary))
         self.assertEqual(summary["bootstrap"]["host"]["status"], "failed")
+        self.assertEqual(summary["bootstrap"]["host"]["provider_step"], "first-launch")
+        self.assertEqual(summary["bootstrap"]["host"]["launch_result"], "unconfirmed")
         self.assertTrue(summary["bootstrap"]["host"]["apk_installed"])
         self.assertFalse(summary["bootstrap"]["host"]["native_image_opened"])
         report.read_text.side_effect = FileNotFoundError

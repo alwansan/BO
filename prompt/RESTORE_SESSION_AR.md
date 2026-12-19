@@ -1,3 +1,6 @@
+## Preview290 — 50540834451 فشلت في إعداد المضيف
+تحقق نسخ الملف، لم يتأكد التشغيل، ولا اختبار للانضمام. السبب الدقيق غير معلوم. أُضيف فصل picker-reset عن first-launch وفحص تركيز العرض، مع إعادة استعلام مسار المنتقي فقط عند غيابه. الدليل memory/evidence/2026-12-20-preview290-host-bootstrap.json.
+
 ## Preview290 — [50540834451](https://github.com/alwansan/BO/actions/runs/50540834451)
 تجربة واحدة على c22829a، نجح 103/103 محلياً. راجع join_check وحالة الطرفين ثم stage_open_diagnostic وmotion_gate. لا تكرر التشغيل.
 

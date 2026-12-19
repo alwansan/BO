@@ -10,7 +10,7 @@
       "ubsanSyntheticRenderBridge": true
     },
     "sharedGameplay": false,
-    "next": "Inspect join_check, stage_open_diagnostic, terminal and clip hints on 50540834451. Do not duplicate dispatch.",
+    "next": "Check bootstrap provider_step and launch_result, then join_check; join changes not exercised in 50540834451.",
     "job": 155939837499,
     "sha256": "442f69ab6ab69a568ae27339e54fe8eb0c6a75e926095bbe0491d3e7758da6d0",
     "bytes": 22329727,
@@ -18,8 +18,13 @@
     "dual": {
       "run": 50540834451,
       "lab": "c22829a0c0feaf274d94a6771c78003c382f2fc3",
-      "status": "dispatched",
-      "mode": "fixture-provider"
+      "status": "failure",
+      "mode": "fixture-provider",
+      "job": 155948093176,
+      "step": "host-bootstrap",
+      "error": "CalledProcessError",
+      "roomJoined": false,
+      "hostStart": false
     },
     "previousDual": {
       "run": 50539119967,

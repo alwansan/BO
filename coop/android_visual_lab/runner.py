@@ -130,9 +130,12 @@ def launch_activity(adb, private, summary, package, activity, wait=False):
     probes = {}
     for name, command in (
             ("pid", ("shell", "pidof", package)),
+            ("display", ("shell", "dumpsys", "window", "displays")),
             ("window", ("shell", "dumpsys", "window", "windows")),
             ("activity", ("shell", "dumpsys", "activity", "activities")),
             ("anr", ("shell", "dumpsys", "activity", "lastanr"))):
+        if name == "window" and (record["returncode"] is None or "mCurrentFocus=" in probes.get("display", "")):
+            continue
         try:
             probe = adb(*command, timeout=10, check=False, return_result=True)
             prefix.with_name(prefix.name + "-" + name + ".txt").write_bytes(
@@ -154,14 +157,16 @@ def launch_activity(adb, private, summary, package, activity, wait=False):
     except (RuntimeError, ValueError, ET.ParseError, OSError, subprocess.TimeoutExpired):
         ui_ok = False
     component = re.escape(package) + r"/[A-Za-z0-9_.$]+"
+    windows = probes.get("window", probes.get("display", ""))
     focus = re.search(r"mCurrentFocus=Window\{[^}\n]*\s(" + component + r")\}",
-                      probes.get("window", ""))
+                      windows)
     resumed = re.search(r"(?:mResumedActivity|topResumedActivity):?\s*=?\s*"
                         r"ActivityRecord\{[^}\n]*\s(" + component + r")(?:\s|})",
                         probes.get("activity", ""))
     healthy = (record["returncode"] is not None
                and re.fullmatch(r"[1-9]\d*(?:\s+[1-9]\d*)*", probes.get("pid", "").strip())
-               and focus and resumed and focus[1] == resumed[1] and ui_ok)
+               and windows.count("mCurrentFocus=") == 1
+               and focus and resumed and focus[1] == resumed[1] == activity and ui_ok)
     if healthy:
         record["foreground_confirmed"] = True
         record["accepted"] = True
@@ -289,10 +294,12 @@ def run(args):
             if device_digest != digest:
                 raise ValueError("Document fixture ISO mismatch")
             summary["document_provider_copy_verified"] = True
+            summary["provider_step"] = "picker-reset"
             from picker_reset import reset_emulator_picker
             summary["emulator_picker_packages_reset"] = reset_emulator_picker(adb, args.serial)
         else:
             adb("push", str(args.iso.resolve()), "/sdcard/Download/game.iso", timeout=300)
+        summary["provider_step"] = "first-launch"
         provider_log = (private / "provider-live-log.txt").open("wb")
         provider_stream = subprocess.Popen(
             ["adb", "-s", args.serial, "logcat", "-v", "threadtime", "BoFixture:I", "BLACK:I", "*:W"],
@@ -301,6 +308,7 @@ def run(args):
         # outlast its launch wait. Screens and image-open evidence below remain
         # mandatory; command acceptance alone is never bootstrap success.
         launch_activity(adb, private, summary, args.package, activity)
+        summary["provider_step"] = "settings"
         time.sleep(5)
         if args.iso_mode == "fixture-provider":
             # getExternalFilesDir must first be initialized by the real app.
@@ -310,8 +318,10 @@ def run(args):
             from fixture_settings import enable_original_intro_skip
             enable_original_intro_skip(adb, args.serial, args.package)
             summary["original_skip_intros_fixture_setting_verified"] = True
+            summary["provider_step"] = "settings-relaunch"
             launch_activity(adb, private, summary, args.package, activity)
             time.sleep(5)
+        summary["provider_step"] = "picker-ui"
         xml = capture("01-launch")
         permission_packages = {"com.android.permissioncontroller",
                                "com.google.android.permissioncontroller"}

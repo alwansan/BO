@@ -528,6 +528,15 @@ def bootstrap_result(report, result, summary, role):
               "app_process_present", "picker_still_visible", "baseline_ready")
     error = data.get("error")
     hints[role] = {key: data.get(key) is True for key in fields}
+    step = data.get("provider_step")
+    if step in ("picker-reset", "first-launch", "settings", "settings-relaunch", "picker-ui"):
+        hints[role]["provider_step"] = step
+    attempts = data.get("launch_attempts")
+    if isinstance(attempts, list) and attempts and isinstance(attempts[-1], dict):
+        last = attempts[-1]
+        hints[role]["launch_result"] = ("foreground-confirmed" if last.get("foreground_confirmed") is True
+                                        else "accepted" if last.get("accepted") is True
+                                        else "no-return" if last.get("returncode") is None else "unconfirmed")
     hints[role]["status"] = ("ok" if not result.returncode and error is None and data.get("baseline_ready") is True
                              else error if error in ("BaselineNotReady", "RuntimeError", "TimeoutExpired",
                                                      "CalledProcessError", "ValueError", "ParseError")

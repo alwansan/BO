@@ -1,0 +1,29 @@
+{
+  "run": 50540834451,
+  "lab": "c22829a0c0feaf274d94a6771c78003c382f2fc3",
+  "status": "failure",
+  "mode": "fixture-provider",
+  "job": 155948093176,
+  "step": "host-bootstrap",
+  "error": "CalledProcessError",
+  "roomJoined": false,
+  "hostStart": false,
+  "apkRun": 50538153031,
+  "sha256": "442f69ab6ab69a568ae27339e54fe8eb0c6a75e926095bbe0491d3e7758da6d0",
+  "bootstrap": {
+    "host": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": false,
+      "iso_filename_selected": false,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": false,
+      "original_menu_ocr_observed_not_gameplay": false,
+      "app_process_present": false,
+      "picker_still_visible": false,
+      "baseline_ready": false,
+      "status": "RuntimeError"
+    }
+  },
+  "shared_gameplay_verified": false
+}

@@ -12,7 +12,7 @@ from runner import contains_package, drawer_entry_target, fixture_launcher_wait_
 
 class VisualRunnerTests(unittest.TestCase):
     def launch_fixture(self, code=1, pid=b"123\n", focus="game.test/.Main",
-                       resumed="game.test/.Main", xml=None):
+                       resumed="game.test/.Main", xml=None, displays=None):
         summary = {"launch_requested": False, "gameplay_verified": False}
         calls = []
         def adb(*command, **kwargs):
@@ -23,6 +23,8 @@ class VisualRunnerTests(unittest.TestCase):
                 return subprocess.CompletedProcess(command, code, b"Starting: Intent\n", b"")
             outputs = {"pidof": pid, "window": f"mCurrentFocus=Window{{abc u0 {focus}}}".encode(),
                        "activity": f"mResumedActivity: ActivityRecord{{abc u0 {resumed} t1}}".encode()}
+            if command[-1] == "displays" and displays is not None:
+                return subprocess.CompletedProcess(command, 0, displays, b"")
             key = command[1] if command[1] == "pidof" else command[2]
             return subprocess.CompletedProcess(command, 0, outputs.get(key, b""), b"")
         with tempfile.TemporaryDirectory() as tmp, patch(
@@ -48,6 +50,13 @@ class VisualRunnerTests(unittest.TestCase):
                         {"xml": b'<hierarchy><node package="game.test"/><node package="android" resource-id="android:id/aerr_wait"/></hierarchy>'}):
             with self.subTest(changes=changes):
                 self.assertFalse(self.launch_fixture(**changes)["launch_requested"])
+
+    def test_display_focus_missing_falls_back_but_conflicts_do_not(self):
+        self.assertTrue(self.launch_fixture(displays=b"")["launch_requested"])
+        for display in (b"mCurrentFocus=null", b"mCurrentFocus=Window{abc u0 other.app/.Main}",
+                        b"mCurrentFocus=Window{abc u0 game.test/.Main} mCurrentFocus=null"):
+            self.assertFalse(self.launch_fixture(displays=display)["launch_requested"])
+        self.assertFalse(self.launch_fixture(focus="game.test/.Other", resumed="game.test/.Other")["launch_requested"])
 
     def test_launch_zero_records_status_before_request_without_gameplay_inference(self):
         result = self.launch_fixture(code=0)
