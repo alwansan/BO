@@ -1,7 +1,7 @@
 {
   "dec19Preview287": {
   "source": "c3f9c6e857e94dd43aeb863d84a39f1942ea48c2",
-  "lab": "1c75cfc99c5fb5bb42bfaf1ed1520a3e4f257d21",
+  "lab": "988d409833dc0f46e7ca41b6b822b13485e3e63e",
   "pixelCheck": "Synthetic PNG roundtrip both roles; screen hints only",
   "run": 50512915805,
   "job": 155861138922,
@@ -17,20 +17,30 @@
   ],
   "local": {
     "prepare": 11,
-    "lab": 80,
+    "lab": 82,
     "syntheticFrames": 143
   },
-  "next": "Inspect room_joined summary of existing dual run for terminal publication, dispatch, READY/COMMIT, passive-view and host-only action hints.",
+  "next": "Read bootstrap role outcomes and room_joined in 50515005744; no duplicate dispatch.",
   "sharedGameplay": false,
   "date": "2026-12-19",
   "bytes": 22311807,
   "sha256": "f53a157f149fa78a6f4f575232469792eae1d68d735c9cf4c9780887a50a70ad",
   "encryptedArtifact": 17319958444,
   "dual": {
+    "run": 50515005744,
+    "status": "dispatched",
+    "mode": "fixture-provider"
+  },
+  "previousDual": {
     "run": 50514233992,
     "job": 155865067266,
-    "status": "in_progress",
-    "mode": "fixture-provider"
+    "status": "failure",
+    "mode": "fixture-provider",
+    "lab": "1c75cfc99c5fb5bb42bfaf1ed1520a3e4f257d21",
+    "room_joined": false,
+    "host_start_pressed": false,
+    "error": "CalledProcessError",
+    "cause": "unidentified pre-room child failure"
   }
 },
   "dec19Preview286": {
