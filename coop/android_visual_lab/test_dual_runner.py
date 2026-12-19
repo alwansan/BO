@@ -106,3 +106,26 @@ class DualRunnerTests(unittest.TestCase):
         self.assertEqual(phrase_target(text, "HOST ROOM"), (42, 25))
         self.assertIsNone(phrase_target(text, "JOIN ROOM"))
         self.assertIsNone(phrase_target(text.replace("ROOM\t90\t1\t1\t1", "ROOM\t90\t1\t1\t2"), "HOST ROOM"))
+
+
+class MotionTests(unittest.TestCase):
+    def test_each_role_requires_current_complete_commit(self):
+        from dual_runner import motion_allowed
+        ok = dict(status="observed", firstUnobserved=None, furthestChecklistEvidence="commit", diagnostics=[])
+        pair = dict(host=ok, guest=ok)
+        self.assertTrue(motion_allowed(pair))
+        for role in pair:
+            for change in [dict(status="reset_or_multiple_attempts"), dict(firstUnobserved="peer-ready"),
+                           dict(furthestChecklistEvidence="prepare"), dict(diagnostics=["local-scene-revoked"])]:
+                self.assertFalse(motion_allowed({**pair, role: {**ok, **change}}))
+
+    def test_stick_only_on_game_surface(self):
+        from dual_runner import stick_command
+        xml = '<root><node package="app" class="android.view.SurfaceView"/></root>'
+        for direction in (-1, 1):
+            cmd = stick_command(xml, "app", 1280, 720, direction)
+            self.assertEqual(cmd[3], "swipe")
+            self.assertGreater((int(cmd[6])-int(cmd[4])) * direction, 0)
+        for bad in (xml.replace("app", "other"), xml.replace("</root>", '<node class="android.widget.Button"/></root>')):
+            self.assertIsNone(stick_command(bad, "app", 1280, 720, 1))
+        self.assertIsNone(stick_command(xml, "app", 720, 1280, 1))

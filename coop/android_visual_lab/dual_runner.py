@@ -185,6 +185,51 @@ def capture_scene_snapshot(device):
     return capture_snapshot(read, device.package, include_room_journal=True)
 
 
+def motion_allowed(progress):
+    for role in ("host", "guest"):
+        side = progress.get(role, {})
+        if (side.get("status") != "observed" or side.get("firstUnobserved", True) is not None
+                or side.get("furthestChecklistEvidence") != "commit"
+                or "local-scene-revoked" in side.get("diagnostics", ())):
+            return False
+    return True
+
+
+def stick_command(xml, package, width, height, direction):
+    # Clean emulator fixture, stock native/touch.cpp left stick zone.
+    nodes = list(ET.fromstring(xml).iter("node"))
+    if (direction not in (-1, 1) or width <= height or height < 320
+            or not any(n.get("package") == package and n.get("class") == "android.view.SurfaceView"
+                       for n in nodes)
+            or any(n.get("resource-id") == "android:id/alertTitle"
+                   or n.get("class") in ("android.widget.Button", "android.widget.EditText")
+                   for n in nodes)):
+        return None
+    x, y = round(width * .16), round(height * .70)
+    return ("shell", "input", "touchscreen", "swipe", str(x), str(y),
+            str(x + direction * round(height * .14)), str(y - round(height * .18)), "4000")
+
+
+def attempt_motion(devices, before, attempts):
+    # Revalidate BOTH process identities and both journals before each gesture.
+    # One active role at a time; captures remain private. Input is not motion proof.
+    for index, role in enumerate(("host", "guest")):
+        commands = []
+        for device in devices:
+            image, xml = device.capture("before-" + role + "-move")
+            commands.append(stick_command(xml, device.package, *png_size(image.read_bytes()),
+                                          1 if index == 0 else -1))
+        if not all(commands):
+            return
+        host, guest = map(capture_scene_snapshot, devices)
+        if not motion_allowed(summarize_story_pair(before[0], host, before[1], guest)):
+            return
+        devices[index].adb(*commands[index])
+        attempts.append(role)
+        for device in reversed(devices) if index == 0 else devices:
+            device.capture("after-" + role + "-move")
+
+
 def run(args):
     args.private.mkdir(parents=True, exist_ok=False)
     host = Device(args.host_serial, args.package, args.private / "host-pair")
@@ -310,6 +355,10 @@ def run(args):
                 if policy.action(time.monotonic(), cinematic=movie, safe=safe):
                     device.adb("shell", "input", "gamepad", "keyevent",
                                "--longpress", "KEYCODE_BUTTON_A")
+        summary["movement_gestures_sent"] = []
+        current = [capture_scene_snapshot(d) for d in (host, guest)]
+        if motion_allowed(summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])):
+            attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"])
         summary["after_start_cinematic_skip_attempts"] = {
             "host": cinematic_policies[0].attempts, "guest": cinematic_policies[1].attempts}
     except Exception as error:
