@@ -449,6 +449,32 @@ class RoomPanelTests(unittest.TestCase):
         self.assertEqual(native_room_target(header+title, "host", 2), ("menu",(70,30)))
         self.assertIsNone(native_room_target(header+row.replace("JOIN", "OTHER"), "host", 2))
 
+    def test_contrast_guest_row_recovery_is_bounded_and_exact(self):
+        from dual_runner import Device
+        from unittest.mock import Mock
+        header = "text\tconf\tblock_num\tpar_num\tline_num\tleft\ttop\twidth\theight\n"
+        row = "JOIN\t90\t1\t1\t2\t60\t200\t80\t40\nROOM\t90\t1\t1\t2\t140\t200\t80\t40\n"
+        for valid in (True, False):
+            d = Mock(package="app")
+            frame = (Mock(), '<node package="app"/>')
+            panel = (None, '<root><node package="app" text="حالة الاتصال"/><node package="app" text="تحديث الآن"/></root>')
+            d.capture.side_effect = [frame]*3 + [panel] if valid else [frame]*14
+            def enlarged(image, contrast=False):
+                return header + (row if valid else row.replace("90", "49")) if contrast else ""
+            evidence = {}
+            with patch("dual_runner.time.sleep"), patch("dual_runner.subprocess.run", return_value=Mock(stdout=b"")), \
+                 patch("dual_runner.enlarged_room_text", side_effect=enlarged):
+                if valid:
+                    Device.open_overlay(d, "guest", evidence)
+                    d.press.assert_called_once_with((70, 110))
+                    self.assertTrue(evidence["contrast_match"])
+                else:
+                    with self.assertRaises(RuntimeError):
+                        Device.open_overlay(d, "guest", evidence)
+                    d.press.assert_not_called()
+            self.assertEqual(evidence["contrast_reads"], 1 if valid else 4)
+            self.assertEqual(evidence["unmatched_frames"], 2 if valid else 14)
+
     def test_transient_window_then_enlarged_menu_then_host_tab(self):
         from dual_runner import Device
         from unittest.mock import Mock

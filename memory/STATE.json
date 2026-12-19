@@ -10,7 +10,7 @@
       "ubsanSyntheticRenderBridge": true
     },
     "sharedGameplay": false,
-    "next": "Compare travel_stopped_before and clip histories with 50549159303; resource hints only in future APK.",
+    "next": "Inspect alternate OCR guest_navigation before evaluating positioning. 50552391448 did not exercise travel.",
     "job": 155970307738,
     "sha256": "f9db2433e8b13ee2c9740be18d0814922904d510c4b6133a3c0d661d359a6a01",
     "bytes": 22330047,
@@ -19,9 +19,13 @@
       "run": 50552391448,
       "job": 155984187394,
       "lab": "4826c831711bea6af56b4fe2fbf16a5985cdd02a",
-      "status": "in_progress",
+      "status": "failure",
       "mode": "fixture-provider",
-      "visualLabTests": 109
+      "visualLabTests": 109,
+      "step": "guest-overlay",
+      "error": "RuntimeError",
+      "roomJoined": false,
+      "hostStart": false
     },
     "previousDual": {
       "run": 50549159303,

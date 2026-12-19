@@ -165,14 +165,18 @@ def native_room_target(tsv, role, scale=1):
     return None
 
 
-def enlarged_room_text(image):
+def enlarged_room_text(image, contrast=False):
     # The fixture is reduced to 960x540. Re-read the same frame at 2x
     # using English only for the stock Flash CO-OP and ROOM labels.
+    filters = "scale=iw*2:ih*2:flags=lanczos,format=gray"
+    if contrast:
+        # White Flash labels over the dark background: OCR dark on light.
+        filters += ",negate,eq=contrast=1.8"
     png = subprocess.run(["ffmpeg", "-v", "error", "-i", str(image),
-                          "-vf", "scale=iw*2:ih*2:flags=lanczos,format=gray",
+                          "-vf", filters,
                           "-frames:v", "1", "-threads", "1", "-f", "image2pipe",
                           "-vcodec", "png", "-"], capture_output=True, timeout=12, check=True)
-    result = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "11", "tsv"],
+    result = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "6" if contrast else "11", "tsv"],
                             input=png.stdout, env=dict(os.environ, OMP_THREAD_LIMIT="1"),
                             capture_output=True, timeout=15, check=True)
     return result.stdout.decode(errors="replace")
@@ -258,6 +262,18 @@ class Device:
                         evidence["enlarged_match"] = True
                 except (OSError, subprocess.SubprocessError):
                     evidence["enlarged_unavailable"] = True
+            # Bounded alternate segmentation on the same private frame.
+            # No guessed taps or relaxed confidence threshold.
+            if not match and attempt in (2, 5, 8, 11):
+                evidence["contrast_reads"] = evidence.get("contrast_reads", 0) + 1
+                try:
+                    match = native_room_target(enlarged_room_text(image, contrast=True), role, 2)
+                    if match:
+                        evidence["contrast_match"] = True
+                except (OSError, subprocess.SubprocessError):
+                    evidence["contrast_unavailable"] = True
+            if not match:
+                evidence["unmatched_frames"] = evidence.get("unmatched_frames", 0) + 1
             if match:
                 kind, target = match
                 evidence[kind + "_attempts"] = evidence.get(kind + "_attempts", 0) + 1

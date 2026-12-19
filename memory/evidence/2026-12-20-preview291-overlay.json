@@ -1,0 +1,58 @@
+{
+  "run": 50552391448,
+  "job": 155984187394,
+  "lab": "4826c831711bea6af56b4fe2fbf16a5985cdd02a",
+  "status": "failure",
+  "mode": "fixture-provider",
+  "visualLabTests": 109,
+  "step": "guest-overlay",
+  "error": "RuntimeError",
+  "roomJoined": false,
+  "hostStart": false,
+  "apkRun": 50547901405,
+  "sha256": "f9db2433e8b13ee2c9740be18d0814922904d510c4b6133a3c0d661d359a6a01",
+  "bootstrap": {
+    "host": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "provider_step": "picker-ui",
+      "launch_result": "accepted",
+      "status": "ok"
+    },
+    "guest": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "provider_step": "picker-ui",
+      "launch_result": "accepted",
+      "status": "ok"
+    }
+  },
+  "host_room_created_before_guest_bootstrap": true,
+  "host_navigation": {
+    "captures": 5,
+    "menu_attempts": 2,
+    "row_attempts": 1,
+    "dialog_seen": true
+  },
+  "guest_navigation": {
+    "captures": 14,
+    "menu_attempts": 1
+  },
+  "shared_gameplay_verified": false
+}
