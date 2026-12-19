@@ -288,10 +288,18 @@ def run(args):
             raise RuntimeError("Host Start not enabled/visible")
         summary["host_start_pressed"] = True
         cinematic_policies = [PostStartCinematicPolicy(), PostStartCinematicPolicy()]
-        for _ in range(8):
+        # A translated pair can still be in the intro after eight samples.
+        # Keep the original two-press cap. Later windows are read-only.
+        started = time.monotonic()
+        for sample in range(24):
+            if sample >= 8 and time.monotonic() - started >= 720:
+                break
             time.sleep(15)
+            summary["post_start_samples"] = sample + 1
             for device, policy in zip((host, guest), cinematic_policies):
                 image, xml = device.capture("after-start")
+                if sample >= 8:
+                    continue
                 nodes = list(ET.fromstring(xml).iter("node"))
                 safe = (any(n.get("package") == args.package for n in nodes)
                         and not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes))
