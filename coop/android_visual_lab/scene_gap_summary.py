@@ -10,6 +10,22 @@ MAX_ROOM_BYTES = 65536
 ROOM_ROW = re.compile(rb"[0-9]{13} ([A-Z0-9_]{1,70})")
 # threadtime format, fixed native tag, main buffer only.
 ROW = re.compile(rb"\d{2}-\d{2} +\d{2}:\d{2}:\d{2}\.\d{3,6} +(\d+) +\d+ +[VDIWEF] +BLACK *: (.*)")
+# Pinned SDK logx::Write emits [%9.3f] and optionally [info] [t%04zx].
+# Android LogToLogcat forwards that exact line to BLACK. Leave the raw
+# row intact for the anchor and never strip arbitrary prefixes.
+SDK_REPORT = re.compile(rb"^\[([ 0-9]{5,10}\.[0-9]{3})\] (?:\[info\] \[t[0-9a-f]{4}\] )?")
+
+
+def report_payload(message):
+    match = SDK_REPORT.match(message)
+    if match:
+        stamp = match[1]
+        digits = stamp.lstrip(b" ")
+        if re.fullmatch(rb"(?:0|[1-9][0-9]*)\.[0-9]{3}", digits) and stamp == digits.rjust(9):
+            return message[match.end():]
+    return message
+
+
 MARKER = b"OriginalSceneGapV2"
 FIELDS = ("gap", "entry", "post", "faults", "skips", "boundaries", "backing")
 MARK = re.compile(MARKER + b"".join(b" " + field.encode("ascii") + rb"=(0|[1-9][0-9]{0,2})" for field in FIELDS))
@@ -120,7 +136,7 @@ def summarize_interval(before, after):
         m = ROW.fullmatch(row)
         if not m or m[1] != after.identity[0]:
             return _unavailable("invalid_snapshot")
-        msg = m[2]
+        msg = report_payload(m[2])
         if not msg.startswith(MARKER):
             continue  # legacy, unrelated, or prefix-spoofed log is not V2
         parsed = MARK.fullmatch(msg)
@@ -162,7 +178,7 @@ def summarize_gate_interval(before, after):
         m = ROW.fullmatch(row)
         if not m or m[1] != after.identity[0]:
             return _unavailable("invalid_snapshot")
-        msg = m[2]
+        msg = report_payload(m[2])
         if not msg.startswith(GATE_MARKER):
             continue
         parsed = GATE.fullmatch(msg)

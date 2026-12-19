@@ -24,6 +24,18 @@ class SceneGapTests(unittest.TestCase):
         self.anchor = row(1, b"unrelated private text 123.45.67.89")
         self.before = snap(self.anchor)
 
+    def test_sdk_release_and_verbose_report_envelopes(self):
+        gate = b"OriginalSceneGate mask=487"
+        for prefix in (b"[    1.250] ", b"[  120.255] [info] [t04ab] "):
+            after = snap(self.anchor, row(2, prefix + gate), row(3, prefix + V2))
+            self.assertEqual(summarize_gate_interval(self.before, after)["reports"][0]["mask"], 487)
+            self.assertEqual(summarize_interval(self.before, after)["report_count"], 1)
+        for prefix in (b"private ", b"[1.250] ", b"[    1.250] [error] [t04ab] ",
+                       b"[    1.250] [info] [t04ab] extra "):
+            after = snap(self.anchor, row(2, prefix + gate), row(3, prefix + V2))
+            self.assertEqual(summarize_gate_interval(self.before, after)["report_count"], 0)
+            self.assertEqual(summarize_interval(self.before, after)["report_count"], 0)
+
     def test_only_after_anchor_and_roles_separate(self):
         before = snap(row(0, V2), self.anchor)
         host = snap(row(0, V2), self.anchor, row(2, V2), row(3, V2))
