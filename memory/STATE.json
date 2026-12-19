@@ -4,30 +4,22 @@
     "source": "d3b5b39a460c89cc8fb91831a03f84c3de6097a4",
     "status": "success",
     "local": {
-      "visualLab": 105,
+      "visualLab": 107,
       "prepare": 11,
       "ubsanSyntheticCamera": true,
       "ubsanSyntheticRenderBridge": true
     },
     "sharedGameplay": false,
-    "next": "Separate guest and turn back before independent measurements. No reciprocal silhouette in 50541543966.",
+    "next": "Inspect guest_positioning separately from motion_gate and reciprocal silhouette evidence on 50544463908.",
     "job": 155939837499,
     "sha256": "442f69ab6ab69a568ae27339e54fe8eb0c6a75e926095bbe0491d3e7758da6d0",
     "bytes": 22329727,
     "encryptedArtifact": 17330063976,
     "dual": {
-      "run": 50541543966,
-      "lab": "8104558433adccad45e38b05b30179f2fdbb23ff",
-      "status": "success",
-      "mode": "fixture-provider",
-      "job": 155950305102,
-      "roomJoined": true,
-      "hostStart": true,
-      "gestures": [
-        "host",
-        "guest"
-      ],
-      "sharedGameplay": false
+      "run": 50544463908,
+      "lab": "307f72428bd9f5e7e3a24f456623393fd330b41a",
+      "status": "dispatched",
+      "mode": "fixture-provider"
     },
     "previousDual": {
       "run": 50539119967,
@@ -51,6 +43,20 @@
       "error": "CalledProcessError",
       "roomJoined": false,
       "hostStart": false
+    },
+    "thirdDual": {
+      "run": 50541543966,
+      "lab": "8104558433adccad45e38b05b30179f2fdbb23ff",
+      "status": "success",
+      "mode": "fixture-provider",
+      "job": 155950305102,
+      "roomJoined": true,
+      "hostStart": true,
+      "gestures": [
+        "host",
+        "guest"
+      ],
+      "sharedGameplay": false
     }
   },
   "dec19Preview289": {
