@@ -232,6 +232,47 @@ def capture_scene_snapshot(device):
     return capture_snapshot(read, device.package, include_room_journal=True)
 
 
+def waiting_for_scene(progress):
+    # Read-only grace period only for a single prepared pair, one side ready.
+    sides = [progress.get(role, {}) for role in ("host", "guest")]
+    if any(side.get("status") != "observed" or
+           "local-scene-revoked" in side.get("diagnostics", ()) for side in sides):
+        return False
+    host, guest = (side.get("observedChecklist") for side in sides)
+    return ((host == ["prepare", "local-scene-qualified", "local-ready"] and guest == ["prepare"])
+            or (guest == ["prepare", "local-scene-qualified", "ready-queued", "ready-sent"]
+                and host in (["prepare"], ["prepare", "peer-ready"])))
+
+
+def observe_late_scene(devices, before, progress, summary):
+    if not waiting_for_scene(progress):
+        return progress
+    report = summary["scene_grace"] = {"samples": 0}
+    previous = {}
+    deadline = time.monotonic() + 240
+    for _ in range(8):
+        if time.monotonic() + 15 > deadline:
+            break
+        time.sleep(15)
+        for role, device in zip(("host", "guest"), devices):
+            image, _ = device.capture("scene-grace")
+            data = image.read_bytes()
+            view = report.setdefault(role, {"changed_frames": 0, "pause_glyph": 0, "decode_errors": 0})
+            if role in previous and data != previous[role]:
+                view["changed_frames"] += 1
+            previous[role] = data
+            try:
+                view["pause_glyph"] += int(cinematic_overlay(image))
+            except (OSError, subprocess.SubprocessError):
+                view["decode_errors"] += 1
+        report["samples"] += 1
+        host, guest = map(capture_scene_snapshot, devices)
+        progress = summarize_story_pair(before[0], host, before[1], guest)
+        if not waiting_for_scene(progress):
+            break
+    return progress
+
+
 def motion_allowed(progress):
     for role in ("host", "guest"):
         side = progress.get(role, {})
@@ -553,6 +594,7 @@ def run(args):
         summary["body_pixel_hints"] = {}
         current = [capture_scene_snapshot(d) for d in (host, guest)]
         progress = summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])
+        progress = observe_late_scene((host, guest), scene_before, progress, summary)
         summary["motion_gate"] = {"initial_order_ok": motion_allowed(progress)}
         if summary["motion_gate"]["initial_order_ok"]:
             attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"],

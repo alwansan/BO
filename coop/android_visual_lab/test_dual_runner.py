@@ -346,6 +346,35 @@ class CommitOrderTests(unittest.TestCase):
             self.assertFalse(motion_allowed(progress))
 
 
+class SceneGraceTests(unittest.TestCase):
+    def test_only_asymmetric_scene_gets_read_only_grace(self):
+        from dual_runner import waiting_for_scene, observe_late_scene
+        from unittest.mock import Mock
+        host = dict(status="observed", observedChecklist=["prepare", "local-scene-qualified", "local-ready"])
+        guest = dict(status="observed", observedChecklist=["prepare"])
+        pending = dict(host=host, guest=guest)
+        self.assertTrue(waiting_for_scene(pending))
+        for bad in ({}, dict(host=guest, guest=guest), dict(host=host, guest=host),
+                    dict(host=host, guest=dict(guest, status="process_changed")),
+                    dict(host=host, guest=dict(guest, diagnostics=["local-scene-revoked"]))):
+            self.assertFalse(waiting_for_scene(bad))
+        devices = (Mock(), Mock())
+        for device in devices:
+            image = Mock()
+            image.read_bytes.side_effect = [b"private", b"changed"]
+            device.capture.return_value = image, None
+        report = {}
+        with patch("dual_runner.time.sleep"), patch("dual_runner.cinematic_overlay", return_value=True), \
+             patch("dual_runner.capture_scene_snapshot"), \
+             patch("dual_runner.summarize_story_pair", side_effect=[pending, {}]):
+            self.assertEqual(observe_late_scene(devices, [None, None], pending, report), {})
+        for device in devices:
+            device.adb.assert_not_called()
+        self.assertEqual(report["scene_grace"]["samples"], 2)
+        self.assertEqual(report["scene_grace"]["guest"]["changed_frames"], 1)
+        self.assertNotIn("private", str(report))
+
+
 class FocusedLayerTests(unittest.TestCase):
     def test_display_focus_fallback_and_layer_are_independent(self):
         from dual_runner import game_stick

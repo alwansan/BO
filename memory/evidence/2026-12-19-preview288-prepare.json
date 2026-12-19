@@ -1,0 +1,89 @@
+{
+  "run": 50522861653,
+  "job": 155891883042,
+  "lab": "6862315262f860cc25adae7335db09ae8fc16676",
+  "status": "success",
+  "mode": "fixture-provider",
+  "guest": "prepare only after 24 samples",
+  "host": "local-ready",
+  "gestures": 0,
+  "apkRun": 50521344521,
+  "sha256": "5c6648b4d637f1f8710c288c9356adaac650c647416682d1dee10c2a0415fbca",
+  "room_joined": true,
+  "host_start_pressed": true,
+  "joined_via_discovery": true,
+  "explicit_loopback_forwarding_installed": false,
+  "post_start_samples": 24,
+  "after_start_cinematic_skip_attempts": {
+    "host": 2,
+    "guest": 2
+  },
+  "motion_gate": {
+    "initial_order_ok": false
+  },
+  "movement_gestures_sent": [],
+  "body_pixel_hints": {},
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "local-ready"
+      ],
+      "pairedCommitOrder": false,
+      "furthestChecklistEvidence": "local-ready",
+      "firstUnobserved": "peer-ready",
+      "diagnostics": [
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "shared_gameplay_verified": false,
+  "gates": {
+    "host": {
+      "status": "observed",
+      "masks": [
+        999,
+        1007,
+        1015,
+        2039,
+        4087,
+        8183
+      ]
+    },
+    "guest": {
+      "status": "no_scene_gate_marker_observed",
+      "masks": []
+    }
+  }
+}

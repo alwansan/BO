@@ -14,7 +14,7 @@
       50521004452
     ],
     "sharedGameplay": false,
-    "next": "Inspect 50522861653 focus, layer, idle_palette, pose hints and movement. Later passive_background diagnostic not present in this run.",
+    "next": "Use read-only grace for asymmetric scene qualification; no screen gate reached on first run.",
     "job": 155887323906,
     "sha256": "5c6648b4d637f1f8710c288c9356adaac650c647416682d1dee10c2a0415fbca",
     "bytes": 22328191,
@@ -23,8 +23,11 @@
       "run": 50522861653,
       "job": 155891883042,
       "lab": "6862315262f860cc25adae7335db09ae8fc16676",
-      "status": "in_progress",
-      "mode": "fixture-provider"
+      "status": "success",
+      "mode": "fixture-provider",
+      "guest": "prepare only after 24 samples",
+      "host": "local-ready",
+      "gestures": 0
     }
   },
   "dec19Preview287": {
