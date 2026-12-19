@@ -1,4 +1,25 @@
 {
+  "dec19Preview287": {
+  "source": "c3f9c6e857e94dd43aeb863d84a39f1942ea48c2",
+  "lab": "9e5d66cc94530e16253589342db816d964674556",
+  "run": 50512915805,
+  "job": 155861138922,
+  "status": "in_progress",
+  "passed": [
+    50512795659,
+    50512795618,
+    50512795639,
+    50512795641,
+    50512795584
+  ],
+  "local": {
+    "prepare": 11,
+    "lab": 75,
+    "syntheticFrames": 143
+  },
+  "next": "verify encrypted build then dual fixture-provider; check terminal, dispatch, READY and COMMIT before independent motion",
+  "sharedGameplay": false
+},
   "dec19Preview286": {
   "date": "2026-12-19",
   "apk": {
