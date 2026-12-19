@@ -1,8 +1,8 @@
 {
   "dec19Preview287": {
   "source": "c3f9c6e857e94dd43aeb863d84a39f1942ea48c2",
-  "lab": "3a808288012558d46df08122c797895308d1945f",
-  "pixelCheck": "77 tests and synthetic PNG roundtrip both roles; screen hints only",
+  "lab": "8584329c126c33f5a078a588155c54543aa7963f",
+  "pixelCheck": "78 tests and synthetic PNG roundtrip both roles; screen hints only",
   "run": 50512915805,
   "job": 155861138922,
   "status": "in_progress",
@@ -15,7 +15,7 @@
   ],
   "local": {
     "prepare": 11,
-    "lab": 75,
+    "lab": 78,
     "syntheticFrames": 143
   },
   "next": "verify encrypted build then dual fixture-provider; check terminal, dispatch, READY and COMMIT before independent motion",
