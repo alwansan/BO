@@ -5,7 +5,7 @@
     "status": "success",
     "local": {
       "prepare": 11,
-      "visualLab": 91,
+      "visualLab": 95,
       "syntheticTwoRoleTls": true
     },
     "passed": [
@@ -14,12 +14,18 @@
       50521004452
     ],
     "sharedGameplay": false,
-    "next": "Use read-only grace for asymmetric scene qualification; no screen gate reached on first run.",
+    "next": "Read scene_grace and paired journal for 50525401876. Do not duplicate dispatch.",
     "job": 155887323906,
     "sha256": "5c6648b4d637f1f8710c288c9356adaac650c647416682d1dee10c2a0415fbca",
     "bytes": 22328191,
     "encryptedArtifact": 17323632666,
     "dual": {
+      "run": 50525401876,
+      "lab": "9915874310f3a3ec208704b9d0486d67a07d3041",
+      "status": "dispatched",
+      "mode": "fixture-provider"
+    },
+    "previousDual": {
       "run": 50522861653,
       "job": 155891883042,
       "lab": "6862315262f860cc25adae7335db09ae8fc16676",
