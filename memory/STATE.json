@@ -5,7 +5,7 @@
     "status": "success",
     "local": {
       "prepare": 11,
-      "visualLab": 95,
+      "visualLab": 97,
       "syntheticTwoRoleTls": true
     },
     "passed": [
@@ -14,21 +14,16 @@
       50521004452
     ],
     "sharedGameplay": false,
-    "next": "Both prepared without scene qualification. Check film_diagnostic and read-only scene_grace on next run.",
+    "next": "Inspect film_diagnostic, scene_grace and story_progress for 50528401986. Do not duplicate dispatch.",
     "job": 155887323906,
     "sha256": "5c6648b4d637f1f8710c288c9356adaac650c647416682d1dee10c2a0415fbca",
     "bytes": 22328191,
     "encryptedArtifact": 17323632666,
     "dual": {
-      "run": 50525401876,
-      "lab": "9915874310f3a3ec208704b9d0486d67a07d3041",
-      "status": "success",
-      "mode": "fixture-provider",
-      "job": 155899819443,
-      "host": "prepare",
-      "guest": "prepare",
-      "gestures": 0,
-      "grace": false
+      "run": 50528401986,
+      "lab": "b6c0c9b64babac09024024e935f3861b7608a076",
+      "status": "dispatched",
+      "mode": "fixture-provider"
     },
     "previousDual": {
       "run": 50522861653,
@@ -39,6 +34,17 @@
       "guest": "prepare only after 24 samples",
       "host": "local-ready",
       "gestures": 0
+    },
+    "secondDual": {
+      "run": 50525401876,
+      "lab": "9915874310f3a3ec208704b9d0486d67a07d3041",
+      "status": "success",
+      "mode": "fixture-provider",
+      "job": 155899819443,
+      "host": "prepare",
+      "guest": "prepare",
+      "gestures": 0,
+      "grace": false
     }
   },
   "dec19Preview287": {
