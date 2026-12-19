@@ -185,7 +185,10 @@ int main() {
   };
   table.ExceptionCheck = [](JNIEnv *) -> jboolean { return exception; };
   table.ExceptionClear = [](JNIEnv *) { exception = false; };
-  table.DeleteLocalRef = [](JNIEnv *, jobject) { ++deleted; };
+  table.DeleteLocalRef = [](JNIEnv *, jobject ref) {
+    if(ref==diagnosticActivity)++diagnosticRefs;
+    ++deleted;
+  };
   table.GetArrayLength = [](JNIEnv *, jarray) -> jsize { return length; };
   table.GetIntArrayRegion = [](JNIEnv *, jintArray, jsize first, jsize n,
                                jint *out) {
@@ -819,7 +822,7 @@ int main() {
     ++values[10];values[17]=9200;
     d3d::beforeLock=[] {visualClock=380;};
     renderAt(330,92.f);
-    assert(clipDiagnostics>0&&diagnosticRefs>0);
+    assert(clipDiagnostics>0&&diagnosticRefs==clipDiagnostics+renderDiagnostics);
     d3d::beforeLock=nullptr;
     assert(draws==beforeMotion+6&&!pending);
     // An initially valid copied scene can expire before acquiring the
