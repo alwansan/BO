@@ -16,7 +16,7 @@ from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
 from startup_policy import PostStartCinematicPolicy, cinematic_overlay, normal_difficulty_target
 from scene_gap_summary import (capture_snapshot, summarize_pair,
-                               summarize_story_pair, summarize_gate_pair)
+                               summarize_story_pair, summarize_gate_pair, summarize_film_interval)
 
 
 def room_menu_back_key(tsv):
@@ -233,12 +233,15 @@ def capture_scene_snapshot(device):
 
 
 def waiting_for_scene(progress):
-    # Read-only grace period only for a single prepared pair, one side ready.
+    # Read-only grace period for one ready peer or two confirmed difficulty selections.
     sides = [progress.get(role, {}) for role in ("host", "guest")]
     if any(side.get("status") != "observed" or
            "local-scene-revoked" in side.get("diagnostics", ()) for side in sides):
         return False
     host, guest = (side.get("observedChecklist") for side in sides)
+    if host == guest == ["prepare"]:
+        return all({"difficulty-normal", "menu-confirm"}.issubset(side.get("diagnostics", ()))
+                   for side in sides)
     return ((host == ["prepare", "local-scene-qualified", "local-ready"] and guest == ["prepare"])
             or (guest == ["prepare", "local-scene-qualified", "ready-queued", "ready-sent"]
                 and host in (["prepare"], ["prepare", "peer-ready"])))
@@ -612,6 +615,9 @@ def run(args):
         # Missing/stale/ambiguous evidence cannot affect world acceptance.
         scene_after = [capture_scene_snapshot(device) if summary["host_start_pressed"] and before is not None else None
                        for device, before in zip((host, guest), scene_before)]
+        summary["film_diagnostic"] = {
+            role: summarize_film_interval(scene_before[i], scene_after[i])
+            for i, role in enumerate(("host", "guest"))}
         summary["scene_gap_diagnostic"] = summarize_pair(
             scene_before[0], scene_after[0], scene_before[1], scene_after[1])
         summary["scene_gate_diagnostic"] = summarize_gate_pair(

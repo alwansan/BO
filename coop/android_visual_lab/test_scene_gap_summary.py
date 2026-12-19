@@ -24,6 +24,23 @@ class SceneGapTests(unittest.TestCase):
         self.anchor = row(1, b"unrelated private text 123.45.67.89")
         self.before = snap(self.anchor)
 
+    def test_film_trace_scoped_to_eligible_non_background_transitions(self):
+        from scene_gap_summary import summarize_film_interval
+        marker = b"original_skip_video stage=1 pressed=1 skipoption=0 background=0 state=2 intro=0"
+        background = marker.replace(b"stage=1", b"stage=0").replace(b"background=0", b"background=1")
+        before = snap(row(0, marker), self.anchor)
+        def result(*messages):
+            return summarize_film_interval(before, snap(*before.rows,
+                *(row(i+2, msg) for i, msg in enumerate(messages))))
+        self.assertEqual(result(background, b"[    1.250] " + marker, marker.replace(b"pressed=1", b"pressed=0")),
+                         dict(status="observed", reports=3, eligible_reports=2, eligible_press_reports=1))
+        self.assertEqual(result()["status"], "no_film_marker")
+        for bad in (marker + b" private", marker.replace(b"state=2", b"state=1"),
+                    marker.replace(b"background=0", b"background=1")):
+            self.assertEqual(result(bad), {"status": "invalid_film_trace"})
+        self.assertEqual(result(*([marker]*33)), {"status": "invalid_film_trace"})
+        self.assertEqual(summarize_film_interval(before, snap(row(3, marker)))["status"], "anchor_unavailable")
+
     def test_sdk_release_and_verbose_report_envelopes(self):
         gate = b"OriginalSceneGate mask=487"
         for prefix in (b"[    1.250] ", b"[  120.255] [info] [t04ab] "):

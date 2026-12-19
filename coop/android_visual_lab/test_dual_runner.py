@@ -347,13 +347,17 @@ class CommitOrderTests(unittest.TestCase):
 
 
 class SceneGraceTests(unittest.TestCase):
-    def test_only_asymmetric_scene_gets_read_only_grace(self):
+    def test_confirmed_pair_or_asymmetric_scene_gets_read_only_grace(self):
         from dual_runner import waiting_for_scene, observe_late_scene
         from unittest.mock import Mock
         host = dict(status="observed", observedChecklist=["prepare", "local-scene-qualified", "local-ready"])
         guest = dict(status="observed", observedChecklist=["prepare"])
         pending = dict(host=host, guest=guest)
         self.assertTrue(waiting_for_scene(pending))
+        normal = dict(guest, diagnostics=["menu-confirm", "difficulty-normal"])
+        self.assertTrue(waiting_for_scene(dict(host=normal, guest=normal)))
+        self.assertFalse(waiting_for_scene(dict(host=normal, guest=guest)))
+        self.assertFalse(waiting_for_scene(dict(host=normal, guest=dict(guest, diagnostics=["difficulty-normal"]))))
         for bad in ({}, dict(host=guest, guest=guest), dict(host=host, guest=host),
                     dict(host=host, guest=dict(guest, status="process_changed")),
                     dict(host=host, guest=dict(guest, diagnostics=["local-scene-revoked"]))):

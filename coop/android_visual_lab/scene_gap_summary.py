@@ -126,6 +126,38 @@ def _native_delta(before, after):
     return None, after.rows[positions[0] + len(anchor):]
 
 
+FILM = re.compile(rb"original_skip_video stage=([01]) pressed=([01]) skipoption=[01] "
+                  rb"background=([01]) state=([012]) intro=([01])")
+
+
+def summarize_film_interval(before, after):
+    # observe_skip_video logs at most 32 changed states per process.
+    # Stage 1 passed the background/state filter. Presses can be unrelated
+    # to lab input and do not prove a film stopped or a mission loaded.
+    error, rows = _native_delta(before, after)
+    if error:
+        return {"status": error}
+    total = eligible = pressed = 0
+    for row in rows:
+        match = ROW.fullmatch(row)
+        if not match or match[1] != after.identity[0]:
+            return {"status": "invalid_snapshot"}
+        payload = report_payload(match[2])
+        if not payload.startswith(b"original_skip_video"):
+            continue
+        parsed = FILM.fullmatch(payload)
+        if not parsed or total >= 32:
+            return {"status": "invalid_film_trace"}
+        stage, down, background, state, intro = map(int, parsed.groups())
+        if (stage and (background or state != 2)) or (not stage and intro):
+            return {"status": "invalid_film_trace"}
+        total += 1
+        eligible += stage
+        pressed += stage * down
+    return {"status": "observed" if total else "no_film_marker",
+            "reports": total, "eligible_reports": eligible, "eligible_press_reports": pressed}
+
+
 def summarize_interval(before, after):
     error, rows = _native_delta(before, after)
     if error:
