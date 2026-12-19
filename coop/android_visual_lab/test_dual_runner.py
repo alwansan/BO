@@ -223,3 +223,35 @@ class BootstrapTests(unittest.TestCase):
             bootstrap_result(report, subprocess.CompletedProcess([], 0), {}, "host")
         report.read_text.return_value = '{"baseline_ready":true}'
         self.assertTrue(bootstrap_result(report, subprocess.CompletedProcess([], 0), {}, "host")["baseline_ready"])
+
+
+class RoomPanelTests(unittest.TestCase):
+    def test_guest_navigation_while_host_paused(self):
+        from unittest.mock import Mock
+        order = []
+        host, guest = Mock(package="app"), Mock()
+        host.adb.side_effect = lambda *args: order.append(args[1])
+        bootstrap_pair_serially(host, guest, lambda d: order.append("host" if d is host else "guest"),
+                                lambda: order.append("hosting"), lambda: order.append("join-panel"))
+        self.assertEqual(order, ["host", "hosting", "input", "guest", "join-panel", "am"])
+
+    def test_switch_from_host_tab_to_guest_without_creating_room(self):
+        from dual_runner import Device
+        from unittest.mock import Mock
+        d = Mock(package="app")
+        def xml(button):
+            return '<root><node package="app" text="حالة الاتصال"/><node package="app" text="'+button+'"/></root>'
+        wrong = xml("بدء الاستضافة")
+        d.capture.side_effect = [(None, wrong), (None, xml("تحديث الآن"))]
+        with patch("dual_runner.time.sleep"):
+            Device.open_overlay(d, "guest")
+        d.xml_press.assert_called_once_with(wrong, {"الأجهزة والغرف"})
+
+    def test_modal_prevents_tab_switch(self):
+        from dual_runner import Device
+        from unittest.mock import Mock
+        d = Mock(package="app")
+        d.capture.return_value = (None, '<node package="app" text="حالة الاتصال" resource-id="android:id/alertTitle"/>')
+        with self.assertRaises(RuntimeError):
+            Device.open_overlay(d, "guest")
+        d.xml_press.assert_not_called()

@@ -63,12 +63,14 @@ def replace_local_test_address(device, field):
     device.adb("shell", "input", "text", "127.0.0.1")
 
 
-def bootstrap_pair_serially(host, guest, bootstrap, before_pause=None):
+def bootstrap_pair_serially(host, guest, bootstrap, before_pause=None, before_resume=None):
     results = [bootstrap(host)]
     if before_pause is not None:
         before_pause()
     host.adb("shell", "input", "keyevent", "KEYCODE_HOME")
     results.append(bootstrap(guest))
+    if before_resume is not None:
+        before_resume()
     host.adb("shell", "am", "start", "-n",
              host.package + "/com.racas.black.BlackActivity")
     return results
@@ -138,13 +140,18 @@ class Device:
         difficulty_back_sent = False
         for _ in range(10):
             image, xml = self.capture("open-room")
-            if any(n.get("package") == self.package
-                   and n.get("text") == "حالة الاتصال" for n in ET.fromstring(xml).iter("node")):
-                return
             nodes = list(ET.fromstring(xml).iter("node"))
             if (not any(n.get("package") == self.package for n in nodes)
                     or any(n.get("resource-id") == "android:id/alertTitle" for n in nodes)):
                 raise RuntimeError("Foreign window or modal blocks native room navigation")
+            labels = {n.get("text") for n in nodes if n.get("package") == self.package}
+            if "حالة الاتصال" in labels:
+                if ("بدء الاستضافة" if role == "host" else "تحديث الآن") in labels:
+                    return
+                if not self.xml_press(xml, {"استضافة" if role == "host" else "الأجهزة والغرف"}):
+                    raise RuntimeError("Required room panel unavailable")
+                time.sleep(1)
+                continue
             result = subprocess.run(
                 ["tesseract", str(image), "stdout", "-l", "eng+ara", "--psm", "11", "tsv"],
                 env=dict(os.environ, OMP_THREAD_LIMIT="1"),
@@ -159,6 +166,11 @@ class Device:
                 continue
             # Native original menu first, then its HOST/JOIN row.
             target = phrase_target(text, "HOST ROOM" if role == "host" else "JOIN ROOM")
+            if target is None:
+                # Both native rows open the same tabbed dialog. If only the
+                # opposite row is legible, select the requested Android tab
+                # on the next capture. Opening a row never creates a room.
+                target = phrase_target(text, "JOIN ROOM" if role == "host" else "HOST ROOM")
             if target is None:
                 target = phrase_target(text, "CO-OP")
             if target:
@@ -314,6 +326,7 @@ def run(args):
         for device in (host, guest):
             require_emulator_fixture(device.serial, device.adb("shell", "getprop", "ro.kernel.qemu"))
         def bootstrap(device):
+            summary["pair_step"] = "host-bootstrap" if device is host else "guest-bootstrap"
             output = args.private / ("bootstrap-" + ("host" if device is host else "guest"))
             report = args.private / (output.name + ".json")
             cmd = ["python3", str(Path(__file__).with_name("runner.py")),
@@ -329,13 +342,20 @@ def run(args):
         # heavily on one runner. Bootstrap serially, pause the first app using
         # normal Android lifecycle, then restore it for the actual paired test.
         def create_host_before_guest_boot():
+            summary["pair_step"] = "host-overlay"
             host.open_overlay("host")
+            summary["pair_step"] = "host-create"
             _, xml = host.capture("host-create")
             if not host.xml_press(xml, {"بدء الاستضافة"}):
                 raise RuntimeError("Host create button not visible")
             host.wait_text("HOSTING")
             summary["host_room_created_before_guest_bootstrap"] = True
-        results = bootstrap_pair_serially(host, guest, bootstrap, create_host_before_guest_boot)
+        def prepare_guest_before_resume():
+            summary["pair_step"] = "guest-overlay"
+            guest.open_overlay("guest")
+            summary["pair_step"] = "host-resume"
+        results = bootstrap_pair_serially(host, guest, bootstrap, create_host_before_guest_boot,
+                                          prepare_guest_before_resume)
         time.sleep(3)
         summary["serial_bootstrap_then_both_foreground"] = True
         summary["both_native_images_opened"] = all(r.get("native_image_opened") for r in results)
@@ -346,8 +366,11 @@ def run(args):
         summary["room_ui_density"] = 120
         # The already-observed room, not an idle native menu, must survive the
         # normal HOME/resume lifecycle while the guest initializes.
+        summary["pair_step"] = "host-room-recheck"
         host.wait_text("HOSTING")
+        summary["pair_step"] = "guest-panel-recheck"
         guest.open_overlay("guest")
+        summary["pair_step"] = "discovery"
         # Try the app's own Wi-Fi discovery before installing any ADB route.
         # The pair runs alone on a disposable runner with a fresh default room.
         summary["explicit_loopback_forwarding_installed"] = False
@@ -387,9 +410,11 @@ def run(args):
                 raise RuntimeError("Fixed local join address not confirmed by UI")
             if not guest.xml_press(xml, {"انضمام"}):
                 raise RuntimeError("Join action not visible")
+        summary["pair_step"] = "join-confirm"
         guest.wait_text("JOINED")
         host.wait_text("2/4")
         summary["room_joined"] = True
+        summary["pair_step"] = "start"
         summary["joined_via_discovery"] = summary["discovery_row_seen"] and not installed
         _, xml = host.capture("host-start")
         labels = {n.get("text", "") for n in ET.fromstring(xml).iter("node")
@@ -401,6 +426,7 @@ def run(args):
         if not host.xml_press(xml, labels):
             raise RuntimeError("Host Start not enabled/visible")
         summary["host_start_pressed"] = True
+        summary["pair_step"] = "post-start"
         cinematic_policies = [PostStartCinematicPolicy(), PostStartCinematicPolicy()]
         # A translated pair can still be in the intro after eight samples.
         # Keep the original two-press cap. Later windows are read-only.
