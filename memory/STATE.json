@@ -1,4 +1,25 @@
 {
+  "dec19ApkLab": {
+  "date": "2026-12-19",
+  "base": "1dfc411",
+  "udp": 48598909715,
+  "storyCancelled": 48598912145,
+  "preflightFailed": 50501505025,
+  "tlsFix": "77429b4",
+  "preflightPassed": 50501942346,
+  "apk284": {
+    "sha": "77d0265",
+    "run": 50502109386,
+    "status": "failed before Gradle: CRLF, MinGW sanitizer libraries"
+  },
+  "dualRunner": "4d161f7",
+  "apk285": {
+    "sha": "117d55dae90220935cf6940f3004fd913df819b5",
+    "run": 50502566453,
+    "status": "dispatched"
+  },
+  "sharedGameplay": false
+},
   "workChatCommittedDisplaySupersededNpcBeforeApply": {
     "date": "2026-12-10",
     "base": "6e7d64a8ad1d4dc20f8ca74e0a3b1f3049d1613e",
