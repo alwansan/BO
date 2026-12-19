@@ -419,8 +419,7 @@ def stick_command(xml, package, width, height, direction, focused=False):
                    or n.get("class") in ("android.widget.Button", "android.widget.EditText")
                    for n in nodes)):
         return None
-    # Start away from menu D-pad. Both face down the same corridor at
-    # launch; move host straight ahead, then guest backwards for separation.
+    # Start away from the menu D-pad in the stock left stick zone.
     x, y = round(width * .25), round(height * .70)
     return ("shell", "input", "touchscreen", "swipe", str(x), str(y),
             str(x), str(y - direction * round(height * .18)), "4000")
@@ -436,6 +435,43 @@ def action_interval(before, start, end):
                 or side["observedChecklist"] or "local-scene-revoked" in side["diagnostics"]):
             return None
     return {role: delta[role]["diagnostics"] for role in ("host", "guest")}
+
+
+def position_guest(devices, before, report):
+    # Stock touch.cpp assigns Look on finger-down. Three horizontal drags
+    # total two screen widths (~180 degrees at default sensitivity). Actual
+    # orientation and separation are unknown until measured independently.
+    report["sent"] = []
+    for step in ("forward", "turn1", "turn2", "turn3"):
+        for viewer, device in enumerate(devices):
+            image, xml = device.capture("position-" + step)
+            gate = report.setdefault("guest" if viewer else "host", {})
+            command = game_stick(device, image, xml, 1, gate)
+            if not command:
+                report["blocked"] = "surface"
+                return False
+        width, height = png_size(image.read_bytes())
+        if step == "forward":
+            command = (*command[:-1], "9000")
+        else:
+            y = str(round(.24 * height))
+            x = round(.86 * width)
+            command = ("shell", "input", "touchscreen", "swipe",
+                       str(x), y, str(x - round(2 * width / 3)), y, "900")
+        start = [capture_scene_snapshot(d) for d in devices]
+        if not motion_allowed(summarize_story_pair(before[0], start[0], before[1], start[1])):
+            report["blocked"] = "journal-recheck"
+            return False
+        devices[1].adb(*command)
+        report["sent"].append(step)
+        end = [capture_scene_snapshot(d) for d in devices]
+        interval = action_interval(before, start, end)
+        if interval is None:
+            report["blocked"] = "journal-changed"
+            return False
+        report[step] = {role: [c for c in codes if c.startswith("recent-")]
+                        for role, codes in interval.items()}
+    return True
 
 
 def attempt_motion(devices, before, attempts, pixels, trace=None):
@@ -699,7 +735,8 @@ def run(args):
         progress = summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])
         progress = observe_late_scene((host, guest), scene_before, progress, summary)
         summary["motion_gate"] = {"initial_order_ok": motion_allowed(progress)}
-        if summary["motion_gate"]["initial_order_ok"]:
+        if summary["motion_gate"]["initial_order_ok"] and position_guest(
+                (host, guest), scene_before, summary.setdefault("guest_positioning", {})):
             attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"],
                            summary["body_pixel_hints"], summary["motion_gate"])
         summary["host_action"] = {"host_gesture_sent": False}
