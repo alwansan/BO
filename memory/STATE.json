@@ -10,22 +10,18 @@
       "ubsanSyntheticRenderBridge": true
     },
     "sharedGameplay": false,
-    "next": "Inspect alternate OCR guest_navigation before evaluating positioning. 50552391448 did not exercise travel.",
+    "next": "Inspect guest_navigation, pixels_before, travel_stopped_before and ordered clip histories. FFmpeg filter tested locally, Tesseract mocked.",
     "job": 155970307738,
     "sha256": "f9db2433e8b13ee2c9740be18d0814922904d510c4b6133a3c0d661d359a6a01",
     "bytes": 22330047,
     "encryptedArtifact": 17334725241,
     "dual": {
-      "run": 50552391448,
-      "job": 155984187394,
-      "lab": "4826c831711bea6af56b4fe2fbf16a5985cdd02a",
-      "status": "failure",
+      "run": 50554513691,
+      "job": 155990789236,
+      "lab": "72470fbfa197cf256fa0881d43ab5a2f90e7cb29",
+      "status": "queued",
       "mode": "fixture-provider",
-      "visualLabTests": 109,
-      "step": "guest-overlay",
-      "error": "RuntimeError",
-      "roomJoined": false,
-      "hostStart": false
+      "visualLabTests": 111
     },
     "previousDual": {
       "run": 50549159303,
@@ -45,6 +41,18 @@
     "afterBuildChecks": {
       "prepare": 11,
       "actorContractUBSan": true
+    },
+    "secondDual": {
+      "run": 50552391448,
+      "job": 155984187394,
+      "lab": "4826c831711bea6af56b4fe2fbf16a5985cdd02a",
+      "status": "failure",
+      "mode": "fixture-provider",
+      "visualLabTests": 109,
+      "step": "guest-overlay",
+      "error": "RuntimeError",
+      "roomJoined": false,
+      "hostStart": false
     }
   },
   "dec19Preview290": {

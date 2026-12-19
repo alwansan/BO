@@ -1,3 +1,6 @@
+## Preview291 — [50554513691](https://github.com/alwansan/BO/actions/runs/50554513691)
+تجربة على 72470fb، job 155990789236. لا تكررها. افحص guest_navigation وpixels_before وclip_before. نجح 111/111 محلياً ومرشح FFmpeg، واستُخدمت نتائج OCR اصطناعية لغياب Tesseract محلياً.
+
 ## Preview291 — 50552391448 فشلت قبل الانضمام
 نجح إعداد الطرفين وإنشاء غرفة المضيف. guest-overlay: 14 لقطة ومحاولة قائمة واحدة بلا صف. الدليل memory/evidence/2026-12-20-preview291-overlay.json. أضيفت قراءة OCR بديلة محدودة وفحص صور التقدم والالتفات قبل أي إيماءة لاحقة.
 
