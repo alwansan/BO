@@ -18,8 +18,9 @@
     "dual": {
       "run": 50544463908,
       "lab": "307f72428bd9f5e7e3a24f456623393fd330b41a",
-      "status": "dispatched",
-      "mode": "fixture-provider"
+      "status": "in_progress",
+      "mode": "fixture-provider",
+      "job": 155959409127
     },
     "previousDual": {
       "run": 50539119967,
@@ -57,6 +58,14 @@
         "guest"
       ],
       "sharedGameplay": false
+    },
+    "afterBuildHeadingCheck": {
+      "source": "3aa81b47ffa2f8828cd40a4ad13790fad05cf086",
+      "inPreview290": false,
+      "visualLab": 107,
+      "realTlsSyntheticPoses": true,
+      "thresholdCm": 200,
+      "horizontalHalfAngleDeg": 30
     }
   },
   "dec19Preview289": {
