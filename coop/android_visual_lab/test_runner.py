@@ -94,6 +94,47 @@ class VisualRunnerTests(unittest.TestCase):
         self.assertFalse(summary["gameplay_verified"])
         return summary
 
+    @patch("runner.time.sleep")
+    def test_first_launch_tutorial_needs_fresh_confirmation(self, sleep):
+        app = "org.bocoop.black.roomnet"
+        activity = app + "/.Main"
+        cling = (b'<hierarchy><node package="android" resource-id="android:id/immersive_cling_title" '
+                 b'text="Viewing full screen"/><node package="android" text="Got it" '
+                 b'enabled="true" clickable="true" bounds="[10,20][30,40]"/></hierarchy>')
+        chooser = (f'<hierarchy><node package="{app}" resource-id="android:id/alertTitle" '
+                   f'text="BLACK Co-op NETWORK TEST"/><node package="{app}" resource-id="android:id/button1" '
+                   'text="Choose ISO" enabled="true" clickable="true"/></hierarchy>').encode()
+        for fresh, last, taps, accepted in (
+                (cling, chooser, 1, True), (cling, cling, 1, False),
+                (cling, chooser.replace(b"Choose ISO", b"Cancel"), 1, False),
+                (cling, chooser.replace(b"button1", b"aerr_wait"), 1, False),
+                (cling.replace(b"10,20", b"15,25"), chooser, 0, False),
+                (cling.replace(b"true", b"false"), chooser, 0, False),
+                (cling.replace(b"</hierarchy>", b'<node package="other"/></hierarchy>'), chooser, 0, False),
+                (RuntimeError("no tree"), chooser, 0, False)):
+            calls, summary = [], {}
+            def adb(*cmd, **kwargs):
+                calls.append(cmd)
+                if cmd[1] == "getprop":
+                    return b"1"
+                if cmd[1] == "input":
+                    return b""
+                out = {"pidof": "123", "displays": f"mCurrentFocus=Window{{abc u0 {activity}}}",
+                       "activities": f"mResumedActivity: ActivityRecord{{abc u0 {activity} t1}}"}
+                data = out.get(cmd[1], out.get(cmd[-1], "")).encode()
+                return subprocess.CompletedProcess(cmd, 255 if cmd[1] == "am" else 0, data, b"")
+            with tempfile.TemporaryDirectory() as tmp, patch("ui_capture.fresh_ui_xml",
+                    side_effect=[RuntimeError("starting"), cling, fresh, last]):
+                try:
+                    launch_activity(adb, Path(tmp), summary, app, activity, fixture_serial="emulator-5554")
+                except RuntimeError as exc:
+                    self.assertIn("Launch unconfirmed", str(exc))
+            self.assertEqual(bool(summary.get("launch_requested")), accepted)
+            self.assertEqual(sum(c[1] == "am" for c in calls), 1)
+            self.assertEqual([c for c in calls if c[1] == "input"],
+                             [("shell", "input", "touchscreen", "tap", "20", "30")] * taps)
+            self.assertEqual(len(summary["launch_attempts"][0]["foreground_checks"]), 3)
+
     def test_launch_nonzero_requires_independent_foreground_process_and_screen(self):
         result = self.launch_fixture()
         self.assertTrue(result["launch_requested"])

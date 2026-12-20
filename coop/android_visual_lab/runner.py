@@ -150,7 +150,7 @@ def native_image_read_observed(paths):
                for path in paths)
 
 
-def launch_activity(adb, private, summary, package, activity, wait=False):
+def launch_activity(adb, private, summary, package, activity, wait=False, *, fixture_serial=None):
     """One measured attempt; ambiguous command failures never trigger retries."""
     attempts = summary.setdefault("launch_attempts", [])
     record = {"returncode": None, "accepted": False, "foreground_confirmed": False}
@@ -181,7 +181,8 @@ def launch_activity(adb, private, summary, package, activity, wait=False):
         if index:
             time.sleep(5 if index == 1 else 8)
             prefix = prefix.with_name(prefix.name + "-settled")
-        check = foreground_probe(adb, prefix, package, activity, record["returncode"] is None)
+        check = foreground_probe(adb, prefix, package, activity, record["returncode"] is None,
+                                 after_tutorial=record.get("tutorial_tapped", False))
         checks.append(check)
         if record["returncode"] is None or check["blocked"]:
             break
@@ -190,10 +191,40 @@ def launch_activity(adb, private, summary, package, activity, wait=False):
             record["accepted"] = True
             summary["launch_requested"] = True
             return
+        # 311: the system tutorial covered the resumed guest. Use the
+        # remaining probe for fresh confirmation, never infer launch from a tap.
+        if (fixture_serial and package == "org.bocoop.black.roomnet" and index < 2
+                and record["returncode"] == 255 and check["screen_state"] == "foreign"
+                and all(check[k] for k in ("process", "focus", "resumed"))
+                and not summary.get("launch_immersive_tap")):
+            require_emulator_fixture(fixture_serial, adb("shell", "getprop", "ro.kernel.qemu"))
+            from ui_capture import fresh_ui_xml
+            try:
+                xml = fresh_ui_xml(lambda *cmd, **kw: adb(*cmd, timeout=10, **kw),
+                                   prefix.name + "-immersive", attempts=1)
+            except (RuntimeError, OSError, subprocess.TimeoutExpired):
+                continue
+            target = launch_tutorial_target(xml)
+            if target and target == launch_tutorial_target(prefix.with_suffix(".xml").read_bytes()):
+                summary["launch_immersive_tap"] = True
+                record["tutorial_tapped"] = True
+                adb("shell", "input", "touchscreen", "tap", *map(str, target))
     raise RuntimeError("Launch unconfirmed; inspect encrypted evidence")
 
 
-def foreground_probe(adb, prefix, package, activity, timed_out):
+def launch_tutorial_target(xml):
+    nodes = list(ET.fromstring(xml).iter("node"))
+    if (any(n.get("package") != "android" or "aerr_" in n.get("resource-id", "")
+            or n.get("resource-id") == "android:id/alertTitle" for n in nodes)
+            or sum(n.get("resource-id") == "android:id/immersive_cling_title" for n in nodes) != 1):
+        return None
+    buttons = [n for n in nodes if "Got it" in (n.get("text"), n.get("content-desc"))]
+    if len(buttons) != 1 or not all(buttons[0].get(k) == "true" for k in ("enabled", "clickable")):
+        return None
+    return immersive_confirmation_target(xml)
+
+
+def foreground_probe(adb, prefix, package, activity, timed_out, *, after_tutorial=False):
     from ui_capture import fresh_ui_xml
     blocked = False
     # All probes are read-only, finite and private; diagnostic failure is not
@@ -223,8 +254,13 @@ def foreground_probe(adb, prefix, package, activity, timed_out):
         nodes = list(ET.fromstring(xml).iter("node"))
         ui_ok = bool(nodes) and any(n.get("package") == package for n in nodes)
         ui_ok = ui_ok and all(n.get("package") == package for n in nodes)
-        blocked = any("aerr_" in n.get("resource-id", "") or
-                      n.get("resource-id") == "android:id/alertTitle" for n in nodes)
+        titles = [n.get("text") for n in nodes if n.get("resource-id") == "android:id/alertTitle"]
+        buttons = [n for n in nodes if n.get("resource-id") == "android:id/button1"]
+        chooser = (after_tutorial and ui_ok and package == "org.bocoop.black.roomnet"
+                   and titles == ["BLACK Co-op NETWORK TEST"] and len(buttons) == 1
+                   and buttons[0].get("text") == "Choose ISO"
+                   and all(buttons[0].get(k) == "true" for k in ("enabled", "clickable")))
+        blocked = any("aerr_" in n.get("resource-id", "") for n in nodes) or (bool(titles) and not chooser)
         ui_ok = ui_ok and not blocked
         screen_state = ("blocked" if blocked else "app" if ui_ok else "empty" if not nodes
                         else "mixed" if any(n.get("package") == package for n in nodes) else "foreign")
@@ -381,7 +417,8 @@ def run(args):
         # Do not wait inside ActivityManager: translated native startup can
         # outlast its launch wait. Screens and image-open evidence below remain
         # mandatory; command acceptance alone is never bootstrap success.
-        launch_activity(adb, private, summary, args.package, activity)
+        launch_activity(adb, private, summary, args.package, activity,
+                        fixture_serial=args.serial if args.iso_mode == "fixture-provider" else None)
         summary["provider_step"] = "settings"
         time.sleep(5)
         if args.iso_mode == "fixture-provider":

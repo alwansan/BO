@@ -900,7 +900,7 @@ def bootstrap_result(report, result, summary, role):
               "app_process_present", "picker_still_visible", "baseline_ready",
               "fixture_launcher_wait_attempted", "chooser_tap_attempted",
               "chooser_action_attempted", "chooser_action_accepted",
-              "picker_observed", "picker_observed_after_action")
+              "picker_observed", "picker_observed_after_action", "launch_immersive_tap")
     error = data.get("error")
     hints[role] = {key: data.get(key) is True for key in fields}
     step = data.get("provider_step")
