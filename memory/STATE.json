@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Inspect fixed join error categories before single Start. 50567540767 stopped before Start.",
+    "next": "Inspect join_check first_error/last_error, then single Start, transition_tail and direct stage opens. No duplicate trial.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
@@ -24,18 +24,13 @@
       "profile": 14
     },
     "dual": {
-      "run": 50567540767,
-      "job": 156031716327,
-      "lab": "a0e65c56b31e6d0d2faaa8ede0ac40704f7add25",
-      "status": "failure",
+      "run": 50568979049,
+      "job": 156036222316,
+      "lab": "b9076ff674d05fd50546611f792e5557c9baa472",
+      "status": "in_progress",
       "mode": "fixture-provider",
       "startup": "host-start-only",
-      "visualLabTests": 116,
-      "step": "guest-join-confirm",
-      "error": "RuntimeError",
-      "roomJoined": false,
-      "hostStart": false,
-      "guestPhase": "ERROR"
+      "visualLabTests": 117
     },
     "afterBuildActorScope": {
       "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",
@@ -84,6 +79,20 @@
       "hostStart": true,
       "gestures": [],
       "sharedGameplay": false
+    },
+    "fourthDual": {
+      "run": 50567540767,
+      "job": 156031716327,
+      "lab": "a0e65c56b31e6d0d2faaa8ede0ac40704f7add25",
+      "status": "failure",
+      "mode": "fixture-provider",
+      "startup": "host-start-only",
+      "visualLabTests": 116,
+      "step": "guest-join-confirm",
+      "error": "RuntimeError",
+      "roomJoined": false,
+      "hostStart": false,
+      "guestPhase": "ERROR"
     }
   },
   "dec20Preview291": {

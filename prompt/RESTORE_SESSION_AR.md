@@ -1,3 +1,6 @@
+## Preview292 — [50568979049](https://github.com/alwansan/BO/actions/runs/50568979049)
+تجربة على b9076ff، job 156036222316. لا تكررها. افحص join_check وتصنيف الخطأ ثم startup_mode وtransition_tail وresource_open_hint. نجح 117/117 محلياً. APK نفسه.
+
 ## Preview292 — 50567540767 فشلت قبل Start
 نجح إعداد الطرفين والاكتشاف، ثم guest-join-confirm مع ERROR بلا وصف مصنف. لم يُختبر بدء المرحلة. الدليل memory/evidence/2026-12-20-preview292-discovery-error.json. أضيف تصنيف ثابت ومحاولة واحدة للمهلة أو تعذّر الوصول فقط ضمن صف الغرفة المطابق والمضيف وحده.
 
