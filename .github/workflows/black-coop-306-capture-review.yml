@@ -1,0 +1,42 @@
+name: Classify existing 306 host capture failure
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-306-capture-review.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify pinned 50621392627 evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api repos/alwansan/BO/actions/artifacts/17363544824/zip > paired.zip
+          echo "fff89731f8dcf1b4f98eab376c05f338126e175cf3abc773b77b2415e29f948c  paired.zip" | sha256sum -c -
+          unzip -p paired.zip evidence.tar.gz.cms > paired.cms
+      - name: Classify only exact lab exceptions
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          archive="$RUNNER_TEMP/paired.tar.gz"
+          trap 'rm -f "$archive"' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in "$RUNNER_TEMP/paired.cms" -out "$archive"
+          unset PRIVATE_KEY
+          python3 - "$archive" <<'PY'
+          import sys, tarfile
+          labels = {b'Fresh UI hierarchy unavailable after bounded retries': 'hierarchy',
+                    b'ADB command failed; private evidence retained': 'adb'}
+          with tarfile.open(sys.argv[1], 'r:gz') as archive:
+              items = [m for m in archive if m.name == './failure-stage.txt']
+              assert len(items) == 1 and items[0].isreg() and items[0].size <= 256
+              print('CAPTURE_306', labels.get(archive.extractfile(items[0]).read(), 'unknown'))
+          PY
