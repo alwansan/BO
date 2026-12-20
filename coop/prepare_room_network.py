@@ -54,10 +54,32 @@ INPUTS = BASE_FILES + GAME_FILES + ('src/game/exit_menu.cpp','src/game/difficult
 
 
 def observe_body_samples(text, name):
+    text = once(text, '#include <vulkan/vulkan.h>',
+                '#include <vulkan/vulkan.h>\n#include <sys/system_properties.h>', name)
+    text = once(text, 'struct Target {', 'struct Target {\n    unsigned previewSerial = 0;', name)
+    text = once(text, '    struct Alloc {\n        VkBuffer buf;',
+                (HERE/'room_network/room_preview_probe.inc').read_text(encoding='utf-8') +
+                '\n    struct Alloc {\n        VkBuffer buf;', name)
+    text = once(text, '    WaitValue(f.value);',
+                '    WaitValue(f.value);\n    for (auto& sample : f.preview) FinishPreview(sample);', name)
+    text = once(text, '    if (shown) {\n        present_index_ = index;',
+        '''    if (previewPending_) {
+        if (shown && t) {
+            LOGR("BO_PREVIEW_TARGET_%s", t->previewSerial == previewPending_ ? "SAME" : "OTHER");
+            LOGR("BO_PREVIEW_DISPLAY_%u", unsigned(gamma_) | (game::Opt().screen_filter ? 2u : 0u));
+            CopyPreview(*t, 1);
+        } else LOGR("BO_PREVIEW_TARGET_SKIPPED");
+        previewPending_ = 0;
+    }
+    if (shown) {
+        present_index_ = index;''', name)
     # Schedule on the next command buffer so reset never splits a render pass.
     text = once(text, '    struct Frame {', '''    unsigned bodyDraws_ = 0;
+    struct PreviewSample { Buffer buffer{}; unsigned pixels = 0; bool front = false; };
+    unsigned previewCount_ = 0, previewPending_ = 0;
     bool requestBodyQuery_ = false;
     struct Frame {
+        PreviewSample preview[2]{};
         VkQueryPool bodyQuery = VK_NULL_HANDLE;
         bool bodyMeasured = false;''', name)
     text = once(text, '    vkBeginCommandBuffer(Cb(), &bi);', '''    vkBeginCommandBuffer(Cb(), &bi);
@@ -90,7 +112,8 @@ def observe_body_samples(text, name):
     anchor = '    if (DepthCopy(s)) return;'
     text = once(text, anchor, '''    const bool roomBody = prim == 5 && count == 360 && !indices && !start &&
         s.vs_handle == 0x42u && !SimpleState(s, kMBlendEnable) &&
-        SimpleState(s, kMBlendColor) == 0x424f4831u;
+        (SimpleState(s, kMBlendColor) == 0x424f4831u ||
+         SimpleState(s, kMBlendColor) == 0x424f4832u);
     if (roomBody && bodyDraws_ < 2880u && bodyDraws_++ % 30u == 0) {
         requestBodyQuery_ = true;
         LOGR("BO_BODY_GPU_REPLAY");
@@ -104,6 +127,14 @@ def observe_body_samples(text, name):
         if (measure) {
             vkCmdEndQuery(Cb(), frame.bodyQuery, 0);
             frame.bodyMeasured = true;
+        }
+        if (roomBody && SimpleState(s, kMBlendColor) == 0x424f4832u &&
+            draw_rt_ && !previewPending_ && previewCount_ < 12u && bodyDraws_ % 9u == 1u) {
+            char qemu[PROP_VALUE_MAX]{};
+            if (__system_property_get("ro.kernel.qemu", qemu) == 1 && qemu[0] == '1') {
+                draw_rt_->previewSerial = previewPending_ = ++previewCount_;
+                CopyPreview(*draw_rt_, 0);
+            }
         }''', name)
 
 SKIP_VIDEO = '''void SkipVideo(X86Context&, uint8_t*) {

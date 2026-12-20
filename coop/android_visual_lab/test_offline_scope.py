@@ -8,6 +8,20 @@ def snap(*events, pid=1):
 
 
 class OfflineScope(unittest.TestCase):
+    def test_private_target_categories_only(self):
+        from scene_gap_summary import preview_target_interval
+        def log(*events):
+            rows = tuple(b"12-20 07:32:30.000 123 456 I BLACK: "+code
+                         for code in (b"anchor", *events))
+            return Snapshot((b"123",), rows)
+        result = preview_target_interval(log(), log(b"BO_PREVIEW_DRAW_EXACT",
+            b"BO_PREVIEW_TARGET_OTHER", b"BO_PREVIEW_FRONT_MISS", b"BO_PREVIEW_DISPLAY_1"))
+        self.assertEqual(result["counts"], dict(DRAW_EXACT=1, TARGET_OTHER=1,
+                                                FRONT_MISS=1, DISPLAY_1=1))
+        for invalid in ([b"BO_PREVIEW_PRIVATE"], [b"BO_PREVIEW_DRAW_MISS"]*13):
+            self.assertEqual(preview_target_interval(log(), log(*invalid)),
+                             {"status": "invalid-preview-trace"})
+
     def test_scope(self):
         events = (ARM, SCENE, DRAW)
         for i, state in enumerate(("waiting", "armed", "scene", "draw")):

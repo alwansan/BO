@@ -211,6 +211,33 @@ LOOSE_KEY = re.compile(rb"input_native_loose category=(96|108|66) down=([01])")
 MERGED_PAD = re.compile(rb"input_merged_original_pad_poll0 a=([01]) start=([01]) neutral=([01])")
 
 
+def preview_target_interval(before, after):
+    """Independent aggregate counts. Frame reset may reorder draw/front reports."""
+    error, rows = _native_delta(before, after)
+    if error:
+        return {"status": error}
+    allowed = {f"{site}_{kind}" for site in ("DRAW", "FRONT")
+               for kind in ("EXACT", "MISS", "REVERSED")}
+    allowed.update(("TARGET_SAME", "TARGET_OTHER", "TARGET_SKIPPED", "COPY_UNAVAILABLE",
+                    "DISPLAY_0", "DISPLAY_1", "DISPLAY_2", "DISPLAY_3"))
+    counts = {}
+    for row in rows:
+        match = ROW.fullmatch(row)
+        if not match or match[1] != after.identity[0]:
+            return {"status": "invalid_snapshot"}
+        payload = report_payload(match[2])
+        if not payload.startswith(b"BO_PREVIEW_"):
+            continue
+        key = payload[len(b"BO_PREVIEW_"):].decode("ascii", "replace")
+        if key not in allowed:
+            return {"status": "invalid-preview-trace"}
+        counts[key] = counts.get(key, 0) + 1
+    for prefix in ("DRAW_", "FRONT_", "TARGET_", "DISPLAY_", "COPY_"):
+        if sum(n for k, n in counts.items() if k.startswith(prefix)) > (24 if prefix == "COPY_" else 12):
+            return {"status": "invalid-preview-trace"}
+    return {"status": "observed" if counts else "no-marker", "counts": counts}
+
+
 def body_gpu_interval(before, after):
     """Delayed GPU results by log interval only. Never a presented-pixel test."""
     error, rows = _native_delta(before, after)

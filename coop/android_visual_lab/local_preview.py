@@ -1,4 +1,4 @@
-"""Preview299 only: exercise the offline overlay and measure private emulator PNGs."""
+"""Exercise the offline overlay and measure private emulator PNGs."""
 import json
 import os
 import re
@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from body_pixels import background_hint, measure_capture
 from dual_runner import Device, capture_scene_snapshot, enlarged_room_text, lobby_status, native_room_target
 from runner import require_emulator_fixture, select_target
-from scene_gap_summary import ROOM_ROW, STORY_RESETS, body_gpu_interval
+from scene_gap_summary import ROOM_ROW, STORY_RESETS, body_gpu_interval, preview_target_interval
 from startup_policy import first_mission_target, normal_difficulty_target
 
 LABEL = "اختبار رسم ضيف وهمي • دقيقة واحدة دون اتصال"
@@ -132,6 +132,7 @@ def observe(device, anchor, report):
     if phase(anchor, final) != "draw" or final.room_rows[:len(current.room_rows)] != current.room_rows:
         raise RuntimeError("capture invalidated")
     report["gpu"] = body_gpu_interval(anchor, final)
+    report["targets"] = preview_target_interval(anchor, final)
     diagnostics = []
     poses = []
     for image in images:
@@ -153,7 +154,7 @@ def main(work):
         require_emulator_fixture(device.serial, device.adb("shell", "getprop", "ro.kernel.qemu"))
         versions = re.findall(rb"(?m)^\s*versionCode=(\d+)\b",
                               device.adb("shell", "dumpsys", "package", device.package))
-        if versions != [b"299"]:
+        if versions not in ([b"299"], [b"300"]):
             raise RuntimeError("Unexpected preview build")
         report["step"] = "overlay"
         anchor = launch(device, report)

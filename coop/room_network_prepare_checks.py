@@ -183,6 +183,15 @@ class RoomNetPrepareTests(unittest.TestCase):
                     'vkCmdBeginQuery','vkCmdDraw(','vkCmdEndQuery','frame.bodyMeasured = true')
             ordered('ResetFrame','WaitValue(f.value)','vkGetQueryPoolResults',
                     'BO_BODY_GPU_ZERO','vkDestroyQueryPool','f.bodyMeasured = false')
+            ordered('ResetFrame','WaitValue(f.value)','FinishPreview(sample)')
+            ordered('Draw','vkCmdEndQuery','previewCount_ < 12u','ro.kernel.qemu',
+                    'CopyPreview(*draw_rt_, 0)')
+            ordered('Present','UploadTarget','AcquireImage','CopyPreview(*t, 1)',
+                    'previewPending_ = 0','DrawFrame(t, index)')
+            probe=text.split('void CopyPreview(',1)[1].split('struct Alloc {',1)[0]
+            self.assertNotIn('Submit(',probe)
+            self.assertIn('Transition(im, layout);',probe)
+            self.assertIn('Destroy(sample.buffer);',probe)
 
     def test_touch_look_budget_and_original_sampling(self):
         with tempfile.TemporaryDirectory() as directory:

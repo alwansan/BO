@@ -4,7 +4,8 @@
     "date": "2026-12-20",
     "base": "7d2a0be007af65ac2599ffa68b3b71f90b2e8d8f",
     "localLabTests": 135,
-    "next": "Guest off-left arrived after turn3. Inspect OFFLINE_PREVIEW in 50596032736 before any further pair.",
+    "next": "50596032736 measured zero exact frames. Use one Preview300 offline baseline for draw/front samples before another pair.",
+    "offlineResult": {"job":156120165695,"phase":"draw","samplesPassed":3,"frames":24,"exact":0,"stableShift":false,"safFixtureImport":true,"phoneCloneVerified":false},
     "offline": {"run":50596032736,"lab":"33377ff76149ad39255de9869854b3be57663bee","apkRun":50595009231,"version":299,"sha256":"5f258d232acf8b153bb7264a6913e07f7e15c9f340ec289f7728308ad29af95f"},
     "sharedGameplay": false
   },

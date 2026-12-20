@@ -1,0 +1,19 @@
+{
+  "run": 50596032736,
+  "job": 156120165695,
+  "lab": "33377ff76149ad39255de9869854b3be57663bee",
+  "apkRun": 50595009231,
+  "scope": "Offline synthetic guest in the Android emulator; no paired gameplay",
+  "fixtureProviderImport": true,
+  "nativeImageOpened": true,
+  "phoneCloneVerified": false,
+  "step": "measured",
+  "phase": "draw",
+  "gpu": {"replay":3,"passed":3,"zero":0,"unused":0,"unavailable":0},
+  "frames": 24,
+  "idlePaletteAbsent": 24,
+  "nearIdlePaletteAbsent": 24,
+  "exactSilhouettes": 0,
+  "horizontalShiftStableBackground": false,
+  "sharedGameplayVerified": false
+}
