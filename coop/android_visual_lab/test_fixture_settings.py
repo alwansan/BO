@@ -19,15 +19,16 @@ class FixtureSettingsTests(unittest.TestCase):
         self.assertNotIn("root", calls[1])
         self.assertEqual(calls[-1][-1], "/sdcard/Android/data/test.app/files/black.toml")
 
-    def test_guest_only_touch_sensitivity_is_verified(self):
+    def test_guest_only_stick_marker_is_verified(self):
         from unittest.mock import Mock
-        expected = b"skip_intros = true\\ntouch_sensitivity = 3.0\\n".replace(b"\\n", b"\n")
-        adb = Mock(side_effect=[b"1", b"", expected])
+        expected = b"skip_intros = true\n"
+        adb = Mock(side_effect=[b"1", b"", expected, b"guest-v1"])
         enable_original_intro_skip(adb, "emulator-5556", "test.app", guest_look=True)
-        self.assertIn("touch_sensitivity = 3.0", adb.call_args_list[1].args[-1])
-        for readback in (b"skip_intros = true", expected+b"other"):
+        self.assertIn("guest-v1", adb.call_args_list[1].args[-1])
+        self.assertTrue(adb.call_args_list[-1].args[-1].endswith("/bo-lab-stick"))
+        for readback in (b"", b"guest-v1-extra"):
             with self.assertRaises(RuntimeError):
-                enable_original_intro_skip(Mock(side_effect=[b"1", b"", readback]),
+                enable_original_intro_skip(Mock(side_effect=[b"1", b"", expected, readback]),
                                            "emulator-5556", "test.app", guest_look=True)
         with self.assertRaises(ValueError):
             enable_original_intro_skip(lambda *a: b"0", "phone", "test.app", guest_look=True)

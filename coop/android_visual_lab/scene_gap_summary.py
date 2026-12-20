@@ -243,6 +243,7 @@ def touch_look_interval(before, after):
         return {"status": error}
     counts = [0]*4
     retained = [0]*4
+    stick_total = stick_interval = 0
     # The native budget spans the entire process. Count each retained
     # record once, including those before the gesture, without attributing
     # earlier input to this interval. Ring rotation can hide older records.
@@ -252,6 +253,12 @@ def touch_look_interval(before, after):
         if not match or match[1] != after.identity[0]:
             return {"status": "invalid_snapshot"}
         payload = report_payload(match[2])
+        if payload.startswith(b"BO_GUEST_STICK"):
+            if payload != b"BO_GUEST_STICK_RX" or stick_total >= 48:
+                return {"status": "invalid-look-trace"}
+            stick_total += 1
+            stick_interval += int(index >= cut)
+            continue
         if not payload.startswith(b"BO_TOUCH_LOOK"):
             continue
         event = re.fullmatch(rb"BO_TOUCH_LOOK_C([0-3])", payload)
@@ -265,9 +272,13 @@ def touch_look_interval(before, after):
                   look_down=counts[0], stale=counts[1], inactive=counts[2], passed=counts[3])
     labels = ("look_down", "stale", "inactive", "passed")
     capped = [labels[i] for i, total in enumerate(retained) if total == 48]
+    if stick_interval:
+        result.update(status="observed", stick_rx=stick_interval)
+    if stick_total == 48:
+        capped.append("stick_rx")
     if capped:
         result["observed_caps"] = capped
-        if not any(counts):
+        if not any(counts) and not stick_interval:
             result["status"] = "no-marker-cap-observed"
     return result
 

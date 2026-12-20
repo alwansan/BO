@@ -666,6 +666,28 @@ def prepare(root: pathlib.Path):
     touch=originals[touch_file].decode('utf-8').replace('\r\n','\n')
     touch=once(touch,'#include "host.h"', '''#include "host.h"
 #include "core/log.h"
+#include <sys/system_properties.h>
+
+// Only the disposable guest emulator has both the property and marker.
+static bool RoomGuestStickFixture() {
+    static const bool enabled = [] {
+        char qemu[PROP_VALUE_MAX]{};
+        if (__system_property_get("ro.kernel.qemu", qemu) != 1 || qemu[0] != '1') return false;
+        const char* dir = SDL_GetAndroidExternalStoragePath();
+        if (!dir || !*dir) return false;
+        std::ifstream marker(std::filesystem::path(dir) / "bo-lab-stick", std::ios::binary);
+        char tag[9]{};
+        marker.read(tag, sizeof(tag));
+        return marker.eof() && marker.gcount() == 8 && std::string_view(tag, 8) == "guest-v1";
+    }();
+    return enabled;
+}
+
+static int16_t RoomLiveStick(float travel, uint64_t motion, uint64_t now) {
+    if (!motion || now < motion || now - motion >= 250000000ULL ||
+        !std::isfinite(travel) || std::abs(travel) < .04f) return 0;
+    return int16_t(std::clamp(travel * 6.f, -1.f, 1.f) * 32767.f);
+}
 
 static void ObserveRoomTouchLook(unsigned kind) {
     static std::atomic<unsigned> counts[4]{};
@@ -688,7 +710,41 @@ static void ObserveRoomTouchLook(unsigned kind) {
     }
     if (tx) ObserveRoomTouchLook(3);''',touch_file)
     touch=once(touch,'        f.role = Role::Look;',
-               '        f.role = Role::Look;\n        ObserveRoomTouchLook(0);',touch_file)
+               '''        f.role = Role::Look;
+        ObserveRoomTouchLook(0);
+        f.roomStick = RoomGuestStickFixture();''',touch_file)
+    touch=once(touch,'struct Finger {','''struct Finger {
+    bool roomStick = false;
+    uint64_t roomMotion = 0;''',touch_file)
+    touch=once(touch,'void FingerMove(SDL_FingerID id, float x, float y) {',
+               'void FingerMove(SDL_FingerID id, float x, float y, uint64_t timestamp) {',touch_file)
+    touch=once(touch,'FingerMove(e.tfinger.fingerID, x, y);',
+               'FingerMove(e.tfinger.fingerID, x, y, e.tfinger.timestamp);',touch_file)
+    anchor='            input::g_touch_dx += int(std::lround(dx * k));'
+    touch=once(touch,anchor,'''            if (f.roomStick && f.role == Role::Look) {
+                f.roomMotion = timestamp;
+            } else {
+    '''+anchor+'''
+            }''',touch_file)
+    anchor='    if (used) pad.connected = true;'
+    touch=once(touch,anchor,'''    // g_lock protects the same live list that FingerUp/cancel erases.
+    if (!pad.rx && g_fingers.size() == 1 && g_fingers.front().roomStick &&
+        g_fingers.front().role == Role::Look && !InMenus() && input::Active()) {
+        const auto& finger = g_fingers.front();
+        const float width = Width();
+        if (width > 0) {
+            pad.rx = RoomLiveStick((finger.x - finger.x0) / width, finger.roomMotion, SDL_GetTicksNS());
+            if (pad.rx) {
+                used = true;
+                static unsigned reports = 0;
+                if (reports < 48u) {
+                    ++reports;
+                    LOGR("BO_GUEST_STICK_RX");
+                }
+            }
+        }
+    }
+''' + anchor,touch_file)
     pending[touch_file]=touch
     pad_file='native/input.cpp'
     pad=originals[pad_file].decode('utf-8').replace('\r\n','\n')

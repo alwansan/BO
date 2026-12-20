@@ -1,11 +1,22 @@
 {
+  "dec20BodyGpu": {
+    "date": "2026-12-20",
+    "base": "d3bda3b2a1404172d9e3997f6ea465c36bacb931",
+    "evidence": "memory/evidence/2026-12-20-preview294-pair.md",
+    "local": {"prepare": 14, "visualLab": 133, "liveStickBoundaries": true},
+    "dual297": 50587556908,
+    "dual297AtCheck": "success",
+    "next": "Build once with guest-only live stick and body queries; check stick_rx, heading, clip and actual silhouettes.",
+    "gpuRuntimeVerified": false,
+    "sharedGameplay": false
+  },
   "dec20PhoneReview294": {
     "evidence": "memory/evidence/2026-12-20-preview294-phones.json",
     "checkedBase": "c745aa124d71fb1b75d7aac397f5ab94160b7955",
     "local": {"lab": 133, "prepare": 13, "bodyUBSan": true},
     "vulkanQueryRuntime": "untested; requires a later lab APK",
     "sharedGameplay": false,
-    "next": "Read dual 50587556908; test bounded Vulkan queries separately. Do not enable actor or part writes from transport evidence."
+    "next": "Test bounded Vulkan queries separately. Do not enable actor or part writes from transport evidence."
   },
   "dec20Preview297": {
     "run": 50586365702,
@@ -20,7 +31,7 @@
       "filmPacingSyntheticUBSan": "PASS 0/449/450 pulses, pause/transition and 1/15/150 callbacks"
     },
     "sharedGameplay": false,
-    "next": "Inspect room_joined, pacing_tail, resource hints, ordered commits and guest_look with guest_turn_view. Keep phone and emulator trials separate.",
+    "next": "Guest look rejected 13 stale batches. Test live right stick in a disposable guest fixture.",
     "job": 156090573530,
     "sha256": "a5584c9b693b32b55eed2b07e14c4e78ef28b9f062e05605e46d4f7a9bc36e48",
     "bytes": 22334607,
@@ -36,7 +47,8 @@
       "run": 50587556908,
       "job": 156094086877,
       "lab": "3bca7ac9a1ec46a6a48f40759b20b8623c03b5d1",
-      "status": "in_progress",
+      "status": "success",
+      "evidence": "memory/evidence/2026-12-20-preview297-look.json",
       "mode": "fixture-provider"
     }
   },

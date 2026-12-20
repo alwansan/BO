@@ -1,5 +1,11 @@
+## 2026-12-20 — [297](https://github.com/alwansan/BO/actions/runs/50587556908) مكتمل، لا تكرره
+نجح الدخول وCOMMIT. بقي المضيف خلف كاميرا الضيف؛ ثلاث سحبات Look و13 رفضاً بسبب تباعد القراءات و0 مرور. لا ظهور متبادل أو إطلاق مضيف. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-20-preview297-look.json). على أساس d3bda3b نجح 133 مختبر و14 تجهيزاً تشمل حدود عصا النظر. محاكي الضيف فقط يتطلب QEMU وملف bo-lab-stick؛ حركة أفقية حيّة أقل من 250ms عبر pad.rx. افحص البناء التالي ثم stick_rx وتغير الاتجاه وbody_gpu_diagnostic والبكسلات. 294 للهاتف فقط.
+
 ## 2026-12-20 — [تحليل 294](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-20-preview294-phones.md)
 الهاتفان دخلا المهمة، واختلف الباب ولم يثبت ظهور الجسمين. على أساس c745aa1 نجح 133 مختبر و13 تجهيز وUBSan للمجسم. قياس Vulkan الجديد لم يُختبر على Android بعد. افحص [297](https://github.com/alwansan/BO/actions/runs/50587556908) الجاري بلا تكرار، ثم اختبر body_gpu_diagnostic ببناء مختبر أحدث. لا تشغّل 294 بالمختبر؛ حافظ على بوابات اللاعب والجزء.
+
+## 2026-12-20 — [تحليل الهاتفين](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-20-preview294-pair.md)
+على أساس c745aa1: اختلاف الباب بعد COMMIT، الحدث المبكر مجهول العنصر، لا جسم فيزيائي إضافي أو تطبيق للجزء. أُضيف قياس Vulkan محدود لاختبار مرور عينات الجسم؛ لا يثبت العرض النهائي. نجح محلياً 13 تجهيزاً و133 للمختبر وUBSan اصطناعي للجسم. افحص room_joined عند اكتمال [297](https://github.com/alwansan/BO/actions/runs/50587556908) الجاري ولا تكرره. القياس يحتاج بناء مختبر أحدث وتحقق Android. لا تفعّل P2 أو كتابة الأجزاء بلا إثبات العمر والملكية. 294 للهاتفين فقط.
 
 ## Preview297 — [50587556908](https://github.com/alwansan/BO/actions/runs/50587556908) — 2026-12-20
 نجح [البناء](https://github.com/alwansan/BO/actions/runs/50586365702) على a9878cc وفحص التوقيع وJNI، الحجم 22334607 والبصمة a5584c9b693b32b55eed2b07e14c4e78ef28b9f062e05605e46d4f7a9bc36e48. تجربة واحدة على 3bca7ac، job 156094086877. لا تكررها. نجح UBSan الاصطناعي عند 0 و449 و450 نبضة و1 و15 و150 استدعاء. افحص room_joined وpacing_tail وفتح الموارد وCOMMIT ثم اتجاه الضيف والظهور. افصل تجربة 294 الخاصة عن المختبر.

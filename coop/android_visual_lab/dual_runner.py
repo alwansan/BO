@@ -568,7 +568,8 @@ def record_clip_checkpoint(report, step, progress):
 
 def position_guest(devices, before, report):
     # Stock touch.cpp may discard look deltas on slow translated frames.
-    # Higher guest sensitivity is fixture-only. Never infer yaw from swipes.
+    # The guest fixture maps a held horizontal swipe to the stock right stick.
+    # Never infer yaw from swipes or pad delivery.
     report["sent"] = []
     stop_forward = False
     for step in ("forward", "forward2", "forward3", "forward4", "turn1", "turn2", "turn3"):
@@ -597,7 +598,7 @@ def position_guest(devices, before, report):
             y = str(round(.24 * height))
             x = round(.86 * width)
             command = ("shell", "input", "touchscreen", "swipe",
-                       str(x), y, str(x - round(2 * width / 3)), y, "2400")
+                       str(x), y, str(x - round(2 * width / 3)), y, "6000")
         start = [capture_scene_snapshot(d) for d in devices]
         progress = summarize_story_pair(before[0], start[0], before[1], start[1])
         if not motion_allowed(progress):
@@ -804,9 +805,9 @@ def run(args):
                 result = subprocess.run(cmd, stdout=log, stderr=log, timeout=900, check=False)
             data = bootstrap_result(report, result, summary, "host" if device is host else "guest")
             if data.get("guest_look_verified") is not (device is guest):
-                raise RuntimeError("Unexpected fixture sensitivity")
+                raise RuntimeError("Unexpected guest stick fixture")
             if device is guest:
-                summary["guest_look_setting"] = "touch-3.0"
+                summary["guest_look_setting"] = "guest-stick-marker-v1"
             return data
         # ARM translation, video and OCR for two simultaneous boots compete
         # heavily on one runner. Bootstrap serially, pause the first app using

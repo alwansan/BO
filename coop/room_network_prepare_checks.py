@@ -201,6 +201,35 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(body.index('ObserveRoomTouchLook(2)'),body.index('ObserveRoomTouchLook(3)'))
             self.assertIn('LOGR("BO_TOUCH_LOOK_C%u",kind)',text)
             self.assertIn('count.fetch_add(1u,std::memory_order_relaxed)<48u',text)
+            self.assertIn('FingerMove(e.tfinger.fingerID, x, y, e.tfinger.timestamp);',text)
+            self.assertIn('!pad.rx && g_fingers.size() == 1',text)
+            self.assertIn('Role::Look && !InMenus() && input::Active()',text)
+            self.assertIn('if (f.roomStick && f.role == Role::Look)',text)
+            self.assertIn('f.roomMotion = timestamp;',text)
+            self.assertIn('LOGR("BO_GUEST_STICK_RX")',text)
+            self.assertIn('if (__system_property_get("ro.kernel.qemu", qemu) != 1',text)
+            self.assertIn('std::filesystem::path(dir) / "bo-lab-stick"',text)
+
+    def test_live_stick_staged_freshness(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            prepare(root)
+            text=(root/'native/touch.cpp').read_text()
+            helper=text[text.index('static int16_t RoomLiveStick'):text.index('static void ObserveRoomTouchLook')]
+            path=root/'stick.cpp'
+            path.write_text('#include <algorithm>\n#include <cmath>\n#include <cstdint>\n#include <cassert>\n'+helper+'''
+int main() {
+    assert(RoomLiveStick(-.7f,1,250000000)==-32767);
+    assert(RoomLiveStick(.7f,1,250000001)==0);
+    assert(RoomLiveStick(.7f,0,1)==0 && RoomLiveStick(.7f,2,1)==0);
+    assert(RoomLiveStick(.1f,1,1)>0 && RoomLiveStick(.039f,1,1)==0);
+    assert(RoomLiveStick(NAN,1,1)==0 && RoomLiveStick(INFINITY,1,1)==0);
+}''')
+            binary=root/('stick.exe' if os.name=='nt' else 'stick')
+            subprocess.run([os.environ.get('CXX','g++'),'-std=c++20','-Wall','-Wextra','-Werror',
+                            str(path),'-o',str(binary)],check=True)
+            subprocess.run([str(binary)],check=True)
 
     def test_input_ingress_anchor_drift_is_atomic(self):
         for name,old,new in (

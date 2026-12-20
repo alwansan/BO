@@ -349,6 +349,12 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(result(*markers, b"[    1.250] "+markers[1]),
                          dict(status="observed", look_down=1, stale=2, inactive=1, passed=1))
         self.assertEqual(result(*([markers[1]]*48), markers[3])["passed"], 1)
+        stick = b"BO_GUEST_STICK_RX"
+        self.assertEqual(result(stick, stick)["stick_rx"], 2)
+        self.assertEqual(result(stick)["passed"], 0)
+        self.assertEqual(result(*([stick]*48))["observed_caps"], ["stick_rx"])
+        for bad in ([stick]*49, [stick+b" private"]):
+            self.assertEqual(result(*bad), {"status": "invalid-look-trace"})
         for bad in ([markers[0]+b" private"], [markers[2]]*49, [b"BO_TOUCH_LOOK_C4"]):
             self.assertEqual(result(*bad), {"status": "invalid-look-trace"})
         self.assertEqual(touch_look_interval(before, snap(self.anchor))["status"], "anchor_unavailable")

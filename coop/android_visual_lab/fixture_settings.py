@@ -10,9 +10,12 @@ def enable_original_intro_skip(adb, serial, package, *, guest_look=False):
         raise ValueError("Invalid fixture package")
     folder = f"/sdcard/Android/data/{package}/files"
     path = folder + "/black.toml"
-    settings = "skip_intros = true" + ("\\ntouch_sensitivity = 3.0" if guest_look else "")
-    command = (f"test ! -e {path} && mkdir -p {folder} && "
+    settings = "skip_intros = true"
+    marker = folder + "/bo-lab-stick"
+    command = (f"test ! -e {path} && test ! -e {marker} && mkdir -p {folder} && "
                f"printf '{settings}\\n' > {path}")
+    if guest_look:
+        command += f" && printf 'guest-v1' > {marker}"
     # run-as does not inherit the app process's external-storage mount access.
     # The emulator's ordinary ADB shell can provision this one absent fixture
     # file without root, chmod, SELinux changes, or changing game permissions.
@@ -20,3 +23,5 @@ def enable_original_intro_skip(adb, serial, package, *, guest_look=False):
     actual = adb("exec-out", "cat", path)
     if actual.strip() != settings.replace("\\n", "\n").encode("ascii"):
         raise RuntimeError("Original intro setting not verified")
+    if guest_look and adb("exec-out", "cat", marker) != b"guest-v1":
+        raise RuntimeError("Guest stick fixture not verified")

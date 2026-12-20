@@ -290,7 +290,7 @@ class MotionTests(unittest.TestCase):
             for call in calls[:4]:
                 self.assertEqual(call.args[4:], ("240", "378", "240", "184", "9000"))
             for call in calls[4:]:
-                self.assertEqual(call.args[4:], ("826", "130", "186", "130", "2400"))
+                self.assertEqual(call.args[4:], ("826", "130", "186", "130", "6000"))
 
     def test_guest_turn_stops_on_facing_or_large_change_without_pixel_credit(self):
         from dual_runner import position_guest
