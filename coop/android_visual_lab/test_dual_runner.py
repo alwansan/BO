@@ -409,6 +409,20 @@ class BootstrapTests(unittest.TestCase):
 
 
 class RoomPanelTests(unittest.TestCase):
+    def test_single_start_never_presses_during_loading(self):
+        from dual_runner import observe_single_start
+        from unittest.mock import Mock, call
+        for elapsed, expected in ((0, 24), (721, 8)):
+            devices = (Mock(), Mock())
+            report = {}
+            with patch("dual_runner.time.sleep"), patch("dual_runner.time.monotonic",
+                    side_effect=[0] + [elapsed]*24):
+                observe_single_start(devices, report)
+            for device in devices:
+                self.assertEqual(device.method_calls, [call.capture("after-start", pixels_only=True)]*expected)
+            self.assertEqual(report["post_start_samples"], expected)
+            self.assertEqual(report["after_start_cinematic_skip_attempts"], {"host": 0, "guest": 0})
+
     def test_read_only_loading_sample_keeps_png_without_ui_dump(self):
         from dual_runner import Device
         from unittest.mock import Mock

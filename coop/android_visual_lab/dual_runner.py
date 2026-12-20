@@ -14,10 +14,10 @@ from body_pixels import measure_capture, summarize_motion
 from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
-from startup_policy import PostStartCinematicPolicy, cinematic_overlay, normal_difficulty_target
+from startup_policy import cinematic_overlay, normal_difficulty_target
 from scene_gap_summary import (capture_snapshot, summarize_pair,
                                summarize_story_pair, summarize_gate_pair, summarize_film_interval,
-                               summarize_confirm_interval, summarize_stage_opens, second_movie_check, resource_open_hint)
+                               summarize_confirm_interval, summarize_stage_opens, resource_open_hint)
 
 
 def room_menu_back_key(tsv):
@@ -301,6 +301,21 @@ def capture_scene_snapshot(device):
         return subprocess.check_output(["adb", "-s", device.serial, *args],
                                        stderr=subprocess.DEVNULL, timeout=10)
     return capture_snapshot(read, device.package, include_room_journal=True)
+
+
+def observe_single_start(devices, summary):
+    # Control trial: one host Start. No input during film or loading.
+    # The pause glyph is also present during gameplay on the stock HUD.
+    summary["after_start_cinematic_skip_attempts"] = {"host": 0, "guest": 0}
+    summary["post_start_mode"] = "observe-only"
+    started = time.monotonic()
+    for sample in range(24):
+        if sample >= 8 and time.monotonic() - started >= 720:
+            break
+        time.sleep(20 if sample >= 8 else 15)
+        for device in devices:
+            device.capture("after-start", pixels_only=True)
+        summary["post_start_samples"] = sample + 1
 
 
 def waiting_for_scene(progress):
@@ -760,43 +775,7 @@ def run(args):
             raise RuntimeError("Host Start not enabled/visible")
         summary["host_start_pressed"] = True
         summary["pair_step"] = "post-start"
-        cinematic_policies = [PostStartCinematicPolicy(), PostStartCinematicPolicy()]
-        first_confirm = [None, None]
-        # A translated pair can still be in the intro after eight samples.
-        # Keep the original two-press cap. Later windows are read-only.
-        started = time.monotonic()
-        for sample in range(24):
-            if sample >= 8 and time.monotonic() - started >= 720:
-                break
-            time.sleep(20 if sample >= 8 else 15)
-            summary["post_start_samples"] = sample + 1
-            for index, (device, policy) in enumerate(zip((host, guest), cinematic_policies)):
-                image, xml = device.capture("after-start", pixels_only=sample >= 8)
-                if sample >= 8:
-                    continue
-                nodes = list(ET.fromstring(xml).iter("node"))
-                safe = (any(n.get("package") == args.package for n in nodes)
-                        and not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes))
-                try:
-                    movie = cinematic_overlay(image)
-                except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
-                    movie = False
-                if policy.attempts == 1 and safe and movie:
-                    # Reserve the second of the original two presses for a
-                    # later movie sample, never the read-only grace period.
-                    if time.monotonic() - policy.last_at < 45:
-                        continue
-                    role = ("host", "guest")[index]
-                    reason = second_movie_check(scene_before[index], capture_scene_snapshot(device),
-                                                role, first_confirm[index])
-                    summary.setdefault("second_movie_check", {}).setdefault(role, []).append(reason)
-                    if reason != "eligible":
-                        continue
-                if policy.action(time.monotonic(), cinematic=movie, safe=safe):
-                    if policy.attempts == 1:
-                        first_confirm[index] = capture_scene_snapshot(device)
-                    device.adb("shell", "input", "gamepad", "keyevent",
-                               "--longpress", "KEYCODE_BUTTON_A")
+        observe_single_start((host, guest), summary)
         summary["movement_gestures_sent"] = []
         summary["body_pixel_hints"] = {}
         current = [capture_scene_snapshot(d) for d in (host, guest)]
@@ -810,8 +789,6 @@ def run(args):
         summary["host_action"] = {"host_gesture_sent": False}
         if host_action_allowed(summary["body_pixel_hints"]):
             attempt_host_action((host, guest), scene_before, summary["host_action"])
-        summary["after_start_cinematic_skip_attempts"] = {
-            "host": cinematic_policies[0].attempts, "guest": cinematic_policies[1].attempts}
     except Exception as error:
         summary["error"] = type(error).__name__
         (args.private / "failure-stage.txt").write_text(str(error))
@@ -830,7 +807,7 @@ def run(args):
             role: summarize_confirm_interval(scene_before[i], scene_after[i])
             for i, role in enumerate(("host", "guest"))}
         summary["film_diagnostic"] = {
-            role: summarize_film_interval(scene_before[i], scene_after[i])
+            role: summarize_film_interval(scene_before[i], scene_after[i], include_trace=True)
             for i, role in enumerate(("host", "guest"))}
         summary["scene_gap_diagnostic"] = summarize_pair(
             scene_before[0], scene_after[0], scene_before[1], scene_after[1])

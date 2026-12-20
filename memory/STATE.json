@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Compare resource_open_hint with streaming buckets and second_movie_check; verify commit before movement. Same Preview292 APK.",
+    "next": "Control with one host Start, no cinematic gestures. Compare launch-relative film traces and direct opens.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
@@ -27,9 +27,13 @@
       "run": 50564672238,
       "job": 156022853257,
       "lab": "b992ae44bbc57e63dc767390858d69fd62075956",
-      "status": "in_progress",
+      "status": "success",
       "mode": "fixture-provider",
-      "visualLabTests": 115
+      "visualLabTests": 115,
+      "roomJoined": true,
+      "hostStart": true,
+      "gestures": [],
+      "sharedGameplay": false
     },
     "afterBuildActorScope": {
       "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",

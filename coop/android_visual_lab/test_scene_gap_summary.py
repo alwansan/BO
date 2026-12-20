@@ -214,6 +214,19 @@ class SceneGapTests(unittest.TestCase):
         for invalid in ([unit+b" private"], [unit.replace(b"00", b"02")], [unit]*17):
             self.assertEqual(hint(*invalid), "invalid-resource-trace")
 
+    def test_film_transition_order_is_relative_to_launch_and_private(self):
+        from scene_gap_summary import summarize_film_interval
+        film = b"original_skip_video stage=1 pressed=0 skipoption=1 background=0 state=2 intro=0"
+        launch = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        ended = film.replace(b"stage=1", b"stage=0").replace(b"state=2", b"state=0")
+        after = snap(self.anchor, row(2, film), row(3, launch), row(4, film),
+                     row(5, ended), row(6, b"private"))
+        result = summarize_film_interval(self.before, after, include_trace=True)
+        self.assertEqual(result["transitions"], ["before-launch:eligible", "launch:eligible",
+                                                "launch:past-playing"])
+        self.assertNotIn("private", str(result))
+        self.assertNotIn("transitions", summarize_film_interval(self.before, after))
+
     def test_second_movie_check_requires_launch_only_and_unpressed_film(self):
         from scene_gap_summary import second_movie_check, STORY_STEPS, STORY_DIAGNOSTICS
         prefix = b"1795000000000 "
