@@ -1,3 +1,6 @@
+## 2026-12-20 — [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop) بعد 8808b82
+[308](https://github.com/alwansan/BO/actions/runs/50628859999) جارية عند الفحص، لا تكررها. اقرأ room_joined وتراجع اللاعبَين وalternate_color_shapes وLATER_CLEAR وbody_pixel_hints عند اكتمالها. أضفنا بعد البناء رفض القراءة أو الكتابة الصفرية عند نسخ ISO. نجح 16 اختبار تجهيز منها اختبار Java بأنبوب اصطناعي. سبب تعذر الاستيراد في النسخة المزدوجة غير مثبت. memory/evidence/2026-12-20-iso-copy-progress.json
+
 ## 2026-12-20 — [تجربة 308](https://github.com/alwansan/BO/actions/runs/50628859999)
 بناء 50627410702 عند a18648c ناجح. تطابقت البصمات الثلاث وأعدنا قراءة OFFLINE_PREVIEW في 304. بدأ تشغيل واحد عند c8563d8، job 156222862244، لا تكرره. افحص room_joined وتراجع كل لاعب وalternate_color_shapes وLATER_CLEAR وbody_pixel_hints وhost_action. أضفنا بعد الإطلاق alternate_color_rejections للتشخيص فقط. نجح 158 اختبارًا وفحص الإسقاط الاصطناعي. memory/evidence/2026-12-20-preview308-build.json
 

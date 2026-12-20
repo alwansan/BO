@@ -1,0 +1,2 @@
+## 2026-12-20 — [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop) بعد 8808b82
+[308](https://github.com/alwansan/BO/actions/runs/50628859999) جارية عند الفحص، لا تكررها. اقرأ room_joined وتراجع اللاعبَين وalternate_color_shapes وLATER_CLEAR وbody_pixel_hints عند اكتمالها. أضفنا بعد البناء رفض القراءة أو الكتابة الصفرية عند نسخ ISO. نجح 16 اختبار تجهيز منها اختبار Java بأنبوب اصطناعي. سبب تعذر الاستيراد في النسخة المزدوجة غير مثبت. memory/evidence/2026-12-20-iso-copy-progress.json

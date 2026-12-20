@@ -55,6 +55,13 @@ INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/exit_menu.cpp','src/game/
 
 
 def profile_importer(text):
+    text = once(text, '''                        while (!cancelled && src.read(buf) > 0) {
+                            buf.flip();
+                            while (buf.hasRemaining()) copied += dst.write(buf);
+                            buf.clear();''', '''                        while (!cancelled) {
+                            int bytes = copyChunk(src, dst, buf);
+                            if (bytes == -1) break;
+                            copied += bytes;''', IMPORTER)
     # A reliable pipe may report a provider error at EOF, even when it
     # supplied a valid header and did not advertise its total length.
     text = once(text, '                        out.getFD().sync();',
@@ -83,7 +90,22 @@ def profile_importer(text):
             boolean ok = error == null && !cancelled && !iso.exists() && part.renameTo(iso);''', IMPORTER)
     start = text.index('    private String displayName(Uri uri) {')
     end = text.index('    private long size(Uri uri) {', start)
-    text = text[:start] + '''    private static boolean verifiedCopy(File part) {
+    text = text[:start] + '''    // Only -1 is EOF. A provider with unknown length can stall after a valid header.
+    private static int copyChunk(java.nio.channels.ReadableByteChannel src,
+                                 java.nio.channels.WritableByteChannel dst,
+                                 ByteBuffer buf) throws java.io.IOException {
+        buf.clear();
+        int bytes = src.read(buf);
+        if (bytes == -1) return -1;
+        if (bytes <= 0) throw new java.io.IOException("No read progress");
+        buf.flip();
+        while (buf.hasRemaining()) {
+            if (dst.write(buf) <= 0) throw new java.io.IOException("No write progress");
+        }
+        return bytes;
+    }
+
+    private static boolean verifiedCopy(File part) {
         try (FileInputStream input = new FileInputStream(part)) {
             return Boolean.TRUE.equals(isXboxImage(input.getChannel()));
         } catch (Exception unreadable) {

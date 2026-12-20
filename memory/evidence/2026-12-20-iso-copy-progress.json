@@ -1,0 +1,8 @@
+{
+  "base": "8808b82b1241a1959f0cff7b717a90fbe2ffac8e",
+  "excludedFromBuild": 50627410702,
+  "pairedRun": 50628859999,
+  "tests": 16,
+  "scope": "Staged Java helper: direct buffer, one-byte writes, real EOF, empty nonblocking pipe, zero-progress writer. No owner assets.",
+  "limits": "No Android clone verification; a blocked system call or premature clean EOF without length remains undetectable by this check."
+}

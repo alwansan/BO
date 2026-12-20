@@ -19,7 +19,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             java=(root/IMPORTER).read_text()
             self.assertNotIn('displayName(',java)
             self.assertIn('String name = "game.iso";',java)
-            self.assertLess(java.index('while (!cancelled && src.read(buf)'),
+            self.assertLess(java.index('int bytes = copyChunk(src, dst, buf);'),
                             java.index('if (!cancelled && pfd.canDetectErrors()) pfd.checkError();'))
             self.assertLess(java.index('pfd.checkError();'),java.index('out.getFD().sync()'))
             self.assertLess(java.index('out.getFD().sync()'),java.index('!verifiedCopy(part)'))
@@ -34,6 +34,34 @@ class CopyHeader {
 ''' + java[java.index('    private static final String TAG'):java.index('    private final Activity')] +
                 java[java.index('    private static Boolean isXboxImage'):java.index('    private long size')] + '''
     public static void main(String[] args) throws Exception {
+        ByteBuffer buf = ByteBuffer.allocateDirect(64);
+        ByteArrayOutputStream sink = new ByteArrayOutputStream();
+        WritableByteChannel shortWriter = new WritableByteChannel() {
+            public boolean isOpen() {return true;}
+            public void close() {}
+            public int write(ByteBuffer b) {sink.write(b.get()); return 1;}
+        };
+        ReadableByteChannel stream = Channels.newChannel(new ByteArrayInputStream(MAGIC));
+        assert copyChunk(stream, shortWriter, buf) == MAGIC.length;
+        assert Arrays.equals(sink.toByteArray(), MAGIC);
+        assert copyChunk(stream, shortWriter, buf) == -1;
+        Pipe pipe = Pipe.open();
+        try (Pipe.SourceChannel stalled = pipe.source(); Pipe.SinkChannel writer = pipe.sink()) {
+            stalled.configureBlocking(false);
+            try {
+                copyChunk(stalled, shortWriter, buf);
+                throw new AssertionError("zero read accepted as EOF");
+            } catch (IOException expected) {assert "No read progress".equals(expected.getMessage());}
+        }
+        WritableByteChannel stalledWriter = new WritableByteChannel() {
+            public boolean isOpen() {return true;}
+            public void close() {}
+            public int write(ByteBuffer b) {return 0;}
+        };
+        try {
+            copyChunk(Channels.newChannel(new ByteArrayInputStream(MAGIC)), stalledWriter, buf);
+            throw new AssertionError("zero write accepted");
+        } catch (IOException expected) {assert "No write progress".equals(expected.getMessage());}
         File part=new File(args[0]);
         assert !verifiedCopy(part);
         try (RandomAccessFile out=new RandomAccessFile(part,"rw")) {
@@ -53,7 +81,7 @@ class CopyHeader {
     }
 }''')
             subprocess.run(['javac','--release','8','-d',directory,str(fixture)],check=True)
-            subprocess.run(['java','-ea','-cp',directory,'CopyHeader',str(root/'opaque.part')],check=True)
+            subprocess.run(['java','-ea','-cp',directory,'CopyHeader',str(root/'opaque.part')],check=True,timeout=15)
 
     def test_single_iso_result_on_cloned_profile(self):
         with tempfile.TemporaryDirectory() as directory:
