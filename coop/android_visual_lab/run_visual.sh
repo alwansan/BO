@@ -14,9 +14,9 @@ if [[ "${LAB_MODE:-baseline}" == dual ]]; then
   cp "$work/guest-emulator.log" "$work/raw/guest-emulator.log"
   exit "$status"
 fi
-# Only the explicitly dispatched single-emulator Preview299 fixture.
+# Only the explicitly dispatched single-emulator offline fixtures.
 if [[ "${LAB_MODE:-}" == baseline && "${ISO_MODE:-}" == fixture-provider && -f "${GITHUB_EVENT_PATH:-}" ]] &&
-   [[ "$(jq -r '.inputs.apk_run' "$GITHUB_EVENT_PATH")" == 50595009231 ]]; then
+   [[ "$(jq -r '.inputs.apk_run' "$GITHUB_EVENT_PATH")" =~ ^(50595009231|50597374596)$ ]]; then
   python3 coop/android_visual_lab/runner.py \
     --apk "$work/test.apk" --iso "$work/game.iso" --iso-mode "${ISO_MODE:-fixture-provider}" \
     --fixture-apk "$work/fixture.apk" --smart-startup --stop-at-menu \
