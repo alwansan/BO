@@ -6,6 +6,23 @@ from dual_runner import capture_scene_snapshot, bootstrap_pair_serially, paired_
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_host_start_requires_current_pair_and_exact_button(self):
+        from dual_runner import host_start_target
+        status = ('<node package="app" class="android.widget.TextView" '
+                  'text="STATE: HOSTING&#10;اللاعبون المتصلون: 2/4"/>')
+        button = ('<node package="app" class="android.widget.Button" enabled="true" '
+                  'text="START • المرحلة الأولى — 2 إلى 4 لاعبين" bounds="[10,20][90,60]"/>')
+        decoy = button.replace("Button", "TextView").replace("[10,20]", "[0,0]")
+        def target(nodes, panel=status):
+            return host_start_target(f"<root>{panel}{decoy}{nodes}</root>", "app")
+        self.assertEqual(target(button), (50, 40))
+        for bad in ("", button*2, button.replace("true", "false"), button.replace("app", "other"),
+                    button.replace("START •", "START:"), button.replace("90,60", "0,0"),
+                    button+'<node resource-id="android:id/alertTitle"/>'):
+            self.assertIsNone(target(bad))
+        for panel in ("", status*2, status.replace("2/4", "1/4"), status.replace("HOSTING", "JOINED")):
+            self.assertIsNone(target(button, panel))
+
     def test_discovery_requires_unique_default_enabled_room(self):
         from dual_runner import discovered_room
         label = "Player · BLACK LAN · 1/4 — انضمام"

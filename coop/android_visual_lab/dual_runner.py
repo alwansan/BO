@@ -65,6 +65,18 @@ def lobby_status(xml, package):
     return (phase[1] if phase else "unknown", int(counts[0]) if len(counts) == 1 else None)
 
 
+def host_start_target(xml, package):
+    if lobby_status(xml, package) != ("HOSTING", 2):
+        return None
+    label = "START • المرحلة الأولى — 2 إلى 4 لاعبين"
+    buttons = [node for node in ET.fromstring(xml).iter("node")
+               if node.get("package") == package and node.get("class") == "android.widget.Button"
+               and node.get("text") == label]
+    if len(buttons) != 1 or buttons[0].get("enabled") != "true":
+        return None
+    return select_target(ET.tostring(buttons[0]), {label}, {package})
+
+
 def join_failure(xml, package):
     # Exact RoomSession.failure description, never a player name or raw text.
     if lobby_status(xml, package) != ("ERROR", None):
@@ -811,15 +823,12 @@ def run(args):
         summary["room_joined"] = True
         summary["pair_step"] = "start"
         summary["joined_via_discovery"] = summary["discovery_row_seen"] and not installed
-        _, xml = host.capture("host-start")
-        labels = {n.get("text", "") for n in ET.fromstring(xml).iter("node")
-                  if n.get("package") == args.package and n.get("text", "").startswith("START")
-                  and n.get("enabled") == "true"}
-        if not labels:
-            raise RuntimeError("Host Start not enabled/visible")
         scene_before = [capture_scene_snapshot(device) for device in (host, guest)]
-        if not host.xml_press(xml, labels):
-            raise RuntimeError("Host Start not enabled/visible")
+        _, xml = host.capture("host-start")
+        target = host_start_target(xml, args.package)
+        if target is None:
+            raise RuntimeError("Host roster or first-stage button not confirmed")
+        host.press(target)
         summary["host_start_pressed"] = True
         summary["pair_step"] = "post-start"
         observe_start_only((host, guest), summary)
