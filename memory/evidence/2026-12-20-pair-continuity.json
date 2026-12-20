@@ -1,0 +1,12 @@
+{
+  "source": "129b377be8af8f2032c9ce0beb261fab899b1c66",
+  "date": "2026-12-20",
+  "scope": "local fixtures and staged source only",
+  "visual_lab": 152,
+  "prepare": 15,
+  "journal_rollback_blocks": ["guest movement", "host action"],
+  "depth_submission_order": "Same attachment, between presents, invalidate on any depth clear. No coverage claim.",
+  "excluded_from_run": 50617519834,
+  "wall_occlusion_verified": false,
+  "shared_gameplay_verified": false
+}

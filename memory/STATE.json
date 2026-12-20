@@ -1,4 +1,18 @@
 {
+  "dec20Preview306": {
+    "build":50620344925,"source":"22e74a73eee09b9f34e043b1c4db4e8ef4273583",
+    "next":"Verify APK then one fixture-provider dual. Check installed hashes, continued_behind, depth order and reciprocal silhouettes.",
+    "previous":50617519834,"previousEvidence":"memory/evidence/2026-12-20-preview305-dual.json",
+    "importer":"8d528f531c0df26fe3854249191aed041df3b775","cloneVerified":false,
+    "tests":{"visual":152,"prepare":16},"sharedGameplay":false
+  },
+  "dec20PairContinuity": {
+    "source":"129b377be8af8f2032c9ce0beb261fab899b1c66",
+    "tests":{"visual":152,"prepare":15},
+    "evidence":"memory/evidence/2026-12-20-pair-continuity.json",
+    "next":"Inspect PRIOR/LATER on 306.",
+    "sharedGameplay":false
+  },
   "dec20Preview305": {
     "build":50616163582,"job":156183517660,"status":"success",
     "source":"a86432aa8604fd455f87b8d491a10a1956f78eff",

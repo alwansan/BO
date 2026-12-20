@@ -1,0 +1,121 @@
+{
+  "run": 50617519834,
+  "job": 156187545712,
+  "build": 50616163582,
+  "source": "a86432aa8604fd455f87b8d491a10a1956f78eff",
+  "apk_sha256": "cf1e7d8bd2d6dcbf970891a8917ad6392ce74062ea8316c4e69065155a9f55ba",
+  "room_joined": true,
+  "joined_via_discovery": true,
+  "host_start_pressed": true,
+  "both_native_images_opened": true,
+  "movement_gestures_sent": [
+    "host",
+    "guest"
+  ],
+  "body_gpu_diagnostic": {
+    "host": {
+      "status": "observed",
+      "replay": 9,
+      "passed": 3,
+      "zero": 0,
+      "unavailable": 0,
+      "unused": 5
+    },
+    "guest": {
+      "status": "observed",
+      "replay": 9,
+      "passed": 3,
+      "zero": 0,
+      "unavailable": 0,
+      "unused": 6
+    }
+  },
+  "body_layer_diagnostic": {
+    "host": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "DEPTH_FAR_VISIBLE": 3,
+        "BASE_VISIBLE": 3
+      }
+    },
+    "guest": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "DEPTH_FAR_VISIBLE": 3,
+        "BASE_VISIBLE": 3
+      }
+    }
+  },
+  "body_pixel_hints": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "shared_gameplay_verified": false,
+  "control": {
+    "samples": 14,
+    "result": "both-pads-observed"
+  },
+  "ordered": true,
+  "position": [
+    "forward",
+    "forward2",
+    "forward3",
+    "turn1",
+    "turn2",
+    "turn3"
+  ],
+  "settled": {
+    "host": {
+      "count": 102,
+      "tail": [
+        "inside",
+        "inside",
+        "inside",
+        "inside",
+        "inside",
+        "inside"
+      ]
+    },
+    "guest": {
+      "count": 102,
+      "tail": [
+        "behind",
+        "behind",
+        "behind",
+        "behind",
+        "behind",
+        "behind"
+      ]
+    }
+  },
+  "stopped": "turn4",
+  "heading_thresholds": [
+    30
+  ],
+  "host_palette_before_turn4": {
+    "idle_palette": "shape-mismatch",
+    "near_idle_palette": "shape-mismatch"
+  },
+  "guest_palette_before_turn4": {
+    "idle_palette": "absent",
+    "near_idle_palette": "absent"
+  },
+  "wall_occlusion_verified": false
+}
