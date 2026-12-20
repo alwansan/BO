@@ -11,8 +11,9 @@ from runner import contains_package, drawer_entry_target, fixture_launcher_wait_
 
 
 class VisualRunnerTests(unittest.TestCase):
-    def launch_fixture(self, code=1, pid=b"123\n", focus="game.test/.Main",
-                       resumed="game.test/.Main", xml=None, displays=None):
+    @patch("runner.time.sleep")
+    def launch_fixture(self, sleep, code=1, pid=b"123\n", focus="game.test/.Main",
+                       resumed="game.test/.Main", xml=None, displays=None, samples=None):
         summary = {"launch_requested": False, "gameplay_verified": False}
         calls = []
         def adb(*command, **kwargs):
@@ -28,7 +29,7 @@ class VisualRunnerTests(unittest.TestCase):
             key = command[1] if command[1] == "pidof" else command[2]
             return subprocess.CompletedProcess(command, 0, outputs.get(key, b""), b"")
         with tempfile.TemporaryDirectory() as tmp, patch(
-                "ui_capture.fresh_ui_xml", return_value=xml or
+                "ui_capture.fresh_ui_xml", side_effect=samples, return_value=xml or
                 b'<hierarchy><node package="game.test"/></hierarchy>'):
             try:
                 launch_activity(adb, Path(tmp), summary, "game.test", "game.test/.Main")
@@ -50,6 +51,19 @@ class VisualRunnerTests(unittest.TestCase):
                         {"xml": b'<hierarchy><node package="game.test"/><node package="android" resource-id="android:id/aerr_wait"/></hierarchy>'}):
             with self.subTest(changes=changes):
                 self.assertFalse(self.launch_fixture(**changes)["launch_requested"])
+
+    def test_delayed_foreground_requires_one_whole_sample_and_no_modal(self):
+        ok = b'<hierarchy><node package="game.test"/></hierarchy>'
+        modal = ok.replace(b'game.test"', b'game.test" resource-id="android:id/alertTitle"')
+        for first, accepted, count in ((RuntimeError("not ready"), True, 2),
+                                       (b"<hierarchy/>", True, 2), (modal, False, 1)):
+            result = self.launch_fixture(samples=[first, ok])
+            self.assertEqual(result["launch_requested"], accepted)
+            checks = result["launch_attempts"][0]["foreground_checks"]
+            self.assertEqual(len(checks), count)
+            self.assertFalse(checks[0]["screen"])
+            self.assertEqual(checks[-1]["blocked"], not accepted)
+        self.assertFalse(self.launch_fixture(pid=b"", samples=[b"<hierarchy/>", ok])["launch_requested"])
 
     def test_display_focus_missing_falls_back_but_conflicts_do_not(self):
         self.assertTrue(self.launch_fixture(displays=b"")["launch_requested"])

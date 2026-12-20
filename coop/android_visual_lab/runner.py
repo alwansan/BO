@@ -105,7 +105,6 @@ def native_image_read_observed(paths):
 
 def launch_activity(adb, private, summary, package, activity, wait=False):
     """One measured attempt; ambiguous command failures never trigger retries."""
-    from ui_capture import fresh_ui_xml
     attempts = summary.setdefault("launch_attempts", [])
     record = {"returncode": None, "accepted": False, "foreground_confirmed": False}
     attempts.append(record)
@@ -125,6 +124,26 @@ def launch_activity(adb, private, summary, package, activity, wait=False):
         prefix.with_suffix(".txt").write_bytes(
             b"timeout\nstdout:\n" + (error.stdout or b"")
             + b"\nstderr:\n" + (error.stderr or b""))
+    checks = record["foreground_checks"] = []
+    for index in range(2):
+        if index:
+            time.sleep(5)
+            prefix = prefix.with_name(prefix.name + "-settled")
+        check = foreground_probe(adb, prefix, package, activity, record["returncode"] is None)
+        checks.append(check)
+        if record["returncode"] is None or check["blocked"]:
+            break
+        if all(check[key] for key in ("process", "focus", "resumed", "screen")):
+            record["foreground_confirmed"] = True
+            record["accepted"] = True
+            summary["launch_requested"] = True
+            return
+    raise RuntimeError("Launch unconfirmed; inspect encrypted evidence")
+
+
+def foreground_probe(adb, prefix, package, activity, timed_out):
+    from ui_capture import fresh_ui_xml
+    blocked = False
     # All probes are read-only, finite and private; diagnostic failure is not
     # evidence that the app is healthy. Do not dismiss crash/ANR dialogs.
     probes = {}
@@ -134,7 +153,7 @@ def launch_activity(adb, private, summary, package, activity, wait=False):
             ("window", ("shell", "dumpsys", "window", "windows")),
             ("activity", ("shell", "dumpsys", "activity", "activities")),
             ("anr", ("shell", "dumpsys", "activity", "lastanr"))):
-        if name == "window" and (record["returncode"] is None or "mCurrentFocus=" in probes.get("display", "")):
+        if name == "window" and (timed_out or "mCurrentFocus=" in probes.get("display", "")):
             continue
         try:
             probe = adb(*command, timeout=10, check=False, return_result=True)
@@ -152,8 +171,9 @@ def launch_activity(adb, private, summary, package, activity, wait=False):
         nodes = list(ET.fromstring(xml).iter("node"))
         ui_ok = bool(nodes) and any(n.get("package") == package for n in nodes)
         ui_ok = ui_ok and all(n.get("package") == package for n in nodes)
-        ui_ok = ui_ok and not any("aerr_" in n.get("resource-id", "")
-                                 for n in nodes)
+        blocked = any("aerr_" in n.get("resource-id", "") or
+                      n.get("resource-id") == "android:id/alertTitle" for n in nodes)
+        ui_ok = ui_ok and not blocked
     except (RuntimeError, ValueError, ET.ParseError, OSError, subprocess.TimeoutExpired):
         ui_ok = False
     component = re.escape(package) + r"/[A-Za-z0-9_.$]+"
@@ -163,16 +183,14 @@ def launch_activity(adb, private, summary, package, activity, wait=False):
     resumed = re.search(r"(?:mResumedActivity|topResumedActivity):?\s*=?\s*"
                         r"ActivityRecord\{[^}\n]*\s(" + component + r")(?:\s|})",
                         probes.get("activity", ""))
-    healthy = (record["returncode"] is not None
-               and re.fullmatch(r"[1-9]\d*(?:\s+[1-9]\d*)*", probes.get("pid", "").strip())
-               and windows.count("mCurrentFocus=") == 1
-               and focus and resumed and focus[1] == resumed[1] == activity and ui_ok)
-    if healthy:
-        record["foreground_confirmed"] = True
-        record["accepted"] = True
-        summary["launch_requested"] = True
-        return
-    raise RuntimeError("Launch unconfirmed; inspect encrypted evidence")
+    return {
+        "process": bool(re.fullmatch(r"[1-9]\d*(?:\s+[1-9]\d*)*", probes.get("pid", "").strip())),
+        "focus": bool(windows.count("mCurrentFocus=") == 1 and focus and focus[1] == activity),
+        "resumed": bool(resumed and resumed[1] == activity),
+        "screen": ui_ok,
+        "blocked": blocked,
+    }
+
 
 
 def run(args):

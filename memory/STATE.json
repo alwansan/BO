@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Inspect motion_gate.control_wait, pair separation, heading, clip histories and reciprocal pixels. Host pad shape alone cannot establish guest control.",
+    "next": "Guest first-launch unconfirmed on 50571543498. Inspect bootstrap foreground checks, then control_wait.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
@@ -27,10 +27,14 @@
       "run": 50571543498,
       "job": 156044420436,
       "lab": "645268992e5a7726a1a82eaed1de0ca2c7ea0f3b",
-      "status": "in_progress",
+      "status": "failure",
       "mode": "fixture-provider",
       "startup": "host-start-only",
-      "visualLabTests": 119
+      "visualLabTests": 119,
+      "step": "guest-bootstrap",
+      "error": "CalledProcessError",
+      "roomJoined": false,
+      "hostStart": false
     },
     "afterBuildActorScope": {
       "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",

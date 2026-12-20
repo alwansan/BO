@@ -443,6 +443,21 @@ class MotionTests(unittest.TestCase):
 
 
 class BootstrapTests(unittest.TestCase):
+    def test_foreground_probe_exports_only_fixed_booleans(self):
+        import json
+        import subprocess
+        from unittest.mock import Mock
+        from dual_runner import bootstrap_result
+        probe = dict(process=True, focus=False, resumed=True, screen=False, blocked=False)
+        for rows, expected in (([dict(probe, raw="private")], [probe]),
+                               ([dict(probe, screen="private")], None), ([probe]*3, None)):
+            report, summary = Mock(), {}
+            report.read_text.return_value = json.dumps(dict(launch_attempts=[dict(foreground_checks=rows)]))
+            with self.assertRaises(subprocess.CalledProcessError):
+                bootstrap_result(report, subprocess.CompletedProcess([], 1), summary, "guest")
+            self.assertEqual(summary["bootstrap"]["guest"].get("foreground_checks"), expected)
+            self.assertNotIn("private", json.dumps(summary))
+
     def test_failed_runner_keeps_safe_role_evidence_and_exit(self):
         import json
         import subprocess
