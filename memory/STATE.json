@@ -2,9 +2,33 @@
   "dec20Preview298": {
     "run": 50590309971,
     "source": "7f1fec954c03074c3d1dbc657fc1e1567e00cba3",
-    "status": "in_progress",
+    "status": "success",
     "date": "2026-12-20",
-    "next": "Check APK build and metadata before one new dual; inspect stick_rx and body_gpu_diagnostic. No shared gameplay accepted."
+    "next": "Read room_joined, guest_look.stick_rx, heading, body_gpu_diagnostic and reciprocal silhouettes when dual completes. Do not repeat.",
+    "job": 156102718100,
+    "sha256": "fb6864b3880a07edb8ab60aa7d129d80473d64056b43faa4a9767e7f66a4d124",
+    "bytes": 22337543,
+    "encryptedArtifact": 17351393873,
+    "metadataArtifact": 17351503603,
+    "checks": {
+      "debugSignature": true,
+      "jni": true,
+      "wire": 14,
+      "profile": 14,
+      "labTests": 133,
+      "localStagedShaMatchesBuild": [
+        "native/touch.cpp",
+        "native/vulkan.cpp"
+      ]
+    },
+    "dual": {
+      "run": 50591204944,
+      "job": 156105347358,
+      "lab": "4d1785be025d3813ac361cf6402022e493c32c70",
+      "status": "in_progress",
+      "mode": "fixture-provider"
+    },
+    "sharedGameplay": false
   },
   "dec20BodyGpu": {
     "date": "2026-12-20",

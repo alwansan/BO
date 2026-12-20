@@ -1,3 +1,6 @@
+## 2026-12-20 — [تجربة 298](https://github.com/alwansan/BO/actions/runs/50591204944) على 4d1785b، job 156105347358
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50590309971) على 7f1fec9، SHA256 fb6864b3880a07edb8ab60aa7d129d80473d64056b43faa4a9767e7f66a4d124، التوقيع وJNI وWire/Profile14. تطابقت بصمتا touch.cpp وvulkan.cpp المجهّزين محلياً مع البناء ونجح 133 اختباراً. تتابع الأتمتة التجربة الوحيدة؛ لا تكررها. عند الاكتمال افحص room_joined وstick_rx واتجاه الضيف وbody_gpu_diagnostic والظهور المتبادل. لا إثبات لعب مشترك بعد.
+
 ## 2026-12-20 — [بناء المختبر 298](https://github.com/alwansan/BO/actions/runs/50590309971) على 7f1fec9
 بدأ مرة واحدة وتتابعه الأتمتة. افحص النتيجة والبصمة والتوقيع ثم تجربة مزدوجة واحدة عند النجاح. راقب stick_rx واتجاه الضيف وbody_gpu_diagnostic والظهور المتبادل. لا تعد تشغيل 297.
 
