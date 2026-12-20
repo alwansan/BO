@@ -264,11 +264,17 @@ def summarize_film_interval(before, after, *, include_last=False):
         return {"status": error}
     total = eligible = pressed = 0
     last_active = False
+    launch_seen = eligible_after_launch = False
     for row in rows:
         match = ROW.fullmatch(row)
         if not match or match[1] != after.identity[0]:
             return {"status": "invalid_snapshot"}
         payload = report_payload(match[2])
+        if include_last:
+            event = STAGE_OPEN.fullmatch(payload)
+            if event and event[1] == b"4" and event[5] == b"1":
+                launch_seen = True
+                eligible_after_launch = False
         if not payload.startswith(b"original_skip_video"):
             continue
         parsed = FILM.fullmatch(payload)
@@ -281,9 +287,13 @@ def summarize_film_interval(before, after, *, include_last=False):
         eligible += stage
         pressed += stage * down
         last_active = not background and state == 2 and not down
+        if not last_active:
+            eligible_after_launch = False
+        elif stage and launch_seen:
+            eligible_after_launch = True
     return {"status": "observed" if total else "no_film_marker",
             "reports": total, "eligible_reports": eligible, "eligible_press_reports": pressed,
-            **({"last_active": last_active} if include_last else {})}
+            **({"last_active": last_active, "eligible_after_launch": eligible_after_launch} if include_last else {})}
 
 
 def released_movie_confirm(first, after):
@@ -323,9 +333,14 @@ def second_movie_check(before, after, role, first):
     if (opens.get("status") != "observed" or len(opens["events"]) != 1
             or opens["events"][0]["event"] != "launch" or not opens["events"][0]["episode"]):
         return "launch-only-unconfirmed"
+    # The kernel success marker precedes its deduplicated diagnostic.
+    # Even one direct open vetoes another A press during stage loading.
+    if resource_open_hint(before, after) != "no-marker":
+        return "resource-open-or-invalid"
     film = summarize_film_interval(before, after, include_last=True)
     if (film.get("status") != "observed" or not film["eligible_reports"]
-            or film["eligible_press_reports"] or not film["last_active"] or film["reports"] >= 32):
+            or film["eligible_press_reports"] or not film["last_active"]
+            or not film["eligible_after_launch"] or film["reports"] >= 32):
         return "film-unconfirmed"
     if not released_movie_confirm(first, after):
         return "release-unconfirmed"

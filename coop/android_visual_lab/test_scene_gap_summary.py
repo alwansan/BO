@@ -233,6 +233,16 @@ class SceneGapTests(unittest.TestCase):
                                  before.room_rows + tuple(prefix+c for c in codes))
                 return second_movie_check(before, after, role, anchor)
             self.assertEqual(check(launch, film), "eligible")
+            self.assertEqual(check(film, launch), "film-unconfirmed")
+            prefilter = film.replace(b"stage=1", b"stage=0")
+            self.assertEqual(check(film, launch, prefilter), "film-unconfirmed")
+            ended_state = prefilter.replace(b"state=2", b"state=1")
+            self.assertEqual(check(launch, film, ended_state, prefilter), "film-unconfirmed")
+            self.assertEqual(check(launch, film, ended_state, prefilter, film), "eligible")
+            direct = b"BO_STAGE_RESOURCE_OPEN_LEVEL_00_TYPE_0_NOT_SCENE"
+            for marker in (direct, direct.replace(b"TYPE_0", b"TYPE_1"),
+                           b"[    1.250] " + direct, direct + b" private"):
+                self.assertEqual(check(launch, film, marker), "resource-open-or-invalid")
             self.assertEqual(check(launch, film, edges=(down, up, on, off)), "eligible")
             self.assertEqual(check(launch, film, anchor=None), "release-unconfirmed")
             for edges in ((), (down, on, up), (up, on, down, off), (down, up),
