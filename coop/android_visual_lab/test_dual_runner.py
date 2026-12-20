@@ -40,7 +40,9 @@ class DualRunnerTests(unittest.TestCase):
                   furthestChecklistEvidence="commit", diagnostics=["control-scripted", "control-no-source"])
         pad = dict(ok, padAfterPrepare=True)
         waiting = dict(host=ok, guest=pad)
-        ready = dict(host=pad, guest=pad)
+        from scene_gap_summary import STORY_STEPS
+        ready = {role: dict(pad, observedChecklist=[name for name, _ in STORY_STEPS[role]])
+                 for role in ("host", "guest")}
         host_only = dict(host=pad, guest=ok)
         revoked = dict(host=pad, guest=dict(ok, diagnostics=["local-scene-revoked"]))
         for start, later, samples, result in (
@@ -60,6 +62,8 @@ class DualRunnerTests(unittest.TestCase):
                 self.assertEqual(wait_for_control(devices, (None, None), start, gate),
                                  result == "both-pads-observed")
             self.assertEqual(gate["control_wait"], {"samples": samples, "result": result})
+            self.assertEqual(gate.get("order_at_control"),
+                             {"host": True, "guest": True} if result == "both-pads-observed" else None)
             self.assertEqual(capture.call_count, samples*2)
             for device in devices:
                 self.assertFalse(device.mock_calls)

@@ -275,6 +275,7 @@ def pair_present_interval(before, after):
     if error:
         return {"status": error}
     masks = []
+    sequence = None
     for row in rows:
         match = ROW.fullmatch(row)
         if not match or match[1] != after.identity[0]:
@@ -282,10 +283,21 @@ def pair_present_interval(before, after):
         payload = report_payload(match[2])
         if not payload.startswith(b"BO_PAIR_PRESENT"):
             continue
-        marker = re.fullmatch(rb"BO_PAIR_PRESENT_([1-9]|1[0-5])", payload)
-        if not marker or len(masks) >= 180:
+        marker = re.fullmatch(rb"BO_PAIR_PRESENT_([1-9]|1[0-5])(?:_N([1-9][0-9]{0,2}))?", payload)
+        if not marker or (masks and bool(marker[2]) != (sequence is not None)):
+            return {"status": "invalid-present-trace"}
+        if marker[2]:
+            number = int(marker[2])
+            if number > 360:
+                return {"status": "invalid-present-trace"}
+            if sequence is not None and number != sequence + 1:
+                return {"status": "present-sequence-gap"}
+            sequence = number
+        elif len(masks) >= 180:
             return {"status": "invalid-present-trace"}
         masks.append(int(marker[1]))
+    if sequence == 360:
+        return {"status": "present-budget-reached"}
     # The first bucket may include events from before the gesture.
     if len(masks) < 2:
         return {"status": "partial" if masks else "no-marker"}

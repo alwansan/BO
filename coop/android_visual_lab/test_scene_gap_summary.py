@@ -36,6 +36,12 @@ class SceneGapTests(unittest.TestCase):
         for bad in (b"0", b"01", b"16", b"4 private"):
             self.assertEqual(trace(b"4", bad), {"status": "invalid-present-trace"})
         self.assertEqual(trace(*([b"4"]*181)), {"status": "invalid-present-trace"})
+        self.assertEqual(trace(b"5_N181", b"4_N182"), trace(b"5", b"4"))
+        for bad in (b"4_N180", b"4_N181", b"4_N183"):
+            self.assertEqual(trace(b"5_N181", bad), {"status": "present-sequence-gap"})
+        for bad in (b"4", b"4_N0", b"4_N01", b"4_N361", b"4_N2 private"):
+            self.assertEqual(trace(b"4_N1", bad), {"status": "invalid-present-trace"})
+        self.assertEqual(trace(b"4_N359", b"4_N360"), {"status": "present-budget-reached"})
 
     def test_window_hints_skip_first_per_channel_and_reject_wrong_role(self):
         from scene_gap_summary import motion_window_hints

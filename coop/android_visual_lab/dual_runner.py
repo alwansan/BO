@@ -21,7 +21,7 @@ from scene_gap_summary import (capture_snapshot, summarize_pair,
                                summarize_story_pair, summarize_gate_pair, summarize_film_interval,
                                summarize_confirm_interval, summarize_stage_opens, resource_open_hint,
                                touch_look_interval, body_gpu_interval, preview_target_interval,
-                               pair_present_interval)
+                               pair_present_interval, STORY_STEPS)
 
 
 def room_menu_back_key(tsv):
@@ -524,6 +524,11 @@ def wait_for_control(devices, before, progress, gate):
         guest_pad = progress["guest"].get("padAfterPrepare") is True
         if host_pad and guest_pad:
             report["result"] = "both-pads-observed"
+            # Keep this historical checkpoint separate from final evidence.
+            # Never substitute it for a lost journal anchor or a fresh gate.
+            gate["order_at_control"] = {
+                role: progress[role].get("observedChecklist") == [name for name, _ in STORY_STEPS[role]]
+                for role in ("host", "guest")}
             return True
         if sample == 24 or time.monotonic() + 18 > deadline:
             report["result"] = ("no-guest-pad-observed" if host_pad else

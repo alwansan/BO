@@ -66,12 +66,12 @@
     unsigned pairMask_ = 0, pairReports_ = 0;
     std::chrono::steady_clock::time_point pairNext_{};
     void ReportPairPresent(bool shown) {
-        if (!pairTracking_ || pairReports_ >= 180u) return;
+        if (!pairTracking_ || pairReports_ >= 360u) return;
         pairMask_ |= !shown ? 8u : pairComposed_ ? 4u : pairRequested_ ? 2u : 1u;
         pairRequested_ = pairComposed_ = false;
         const auto now = std::chrono::steady_clock::now();
         if (now < pairNext_) return;
-        LOGR("BO_PAIR_PRESENT_%u", pairMask_);
+        LOGR("BO_PAIR_PRESENT_%u_N%u", pairMask_, pairReports_ + 1u);
         pairNext_ = now + std::chrono::seconds(2);
         ++pairReports_;
         pairMask_ = 0;
