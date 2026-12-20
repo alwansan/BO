@@ -855,10 +855,12 @@ class SceneGraceTests(unittest.TestCase):
                       diagnostics=["menu-confirm", "difficulty-normal"])
         both = dict(host=normal, guest=normal)
         film = dict(status="observed", post_launch_samples=49, sample_tail=["playing-state"]*2,
-                    pacing_tail=[dict(focus="no-pause-seen")])
+                    last_sample_paced=True, pacing_tail=[dict(focus="no-pause-seen")])
         fresh = dict(film, post_launch_samples=50)
         for last, final, expected in ((film, {}, 0), (dict(fresh, status="invalid_snapshot"), {}, 0),
                                       (dict(fresh, pacing_tail=[dict(focus="paused")]), {}, 0),
+                                      (dict(fresh, status="no_film_marker", last_sample_paced=False), {}, 0),
+                                      (dict(fresh, status="no_film_marker"), both, 12),
                                       (fresh, {}, 1), (fresh, both, 12)):
             devices = (Mock(), Mock())
             for device in devices:
@@ -866,11 +868,14 @@ class SceneGraceTests(unittest.TestCase):
             report = {}
             with patch("dual_runner.time.sleep"), patch("dual_runner.cinematic_overlay", return_value=True), \
                  patch("dual_runner.capture_scene_snapshot"), \
-                 patch("dual_runner.summarize_film_interval", side_effect=[film, film, fresh, last]), \
+                 patch("dual_runner.summarize_film_interval", side_effect=[
+                     film, dict(film, status="no_film_marker"), fresh, last]), \
                  patch("dual_runner.summarize_story_pair", side_effect=[both]*16+[final]*expected):
                 result = observe_late_scene(devices, [None, None], both, report)
             self.assertEqual(result, final if expected else both)
             self.assertEqual(report["scene_grace"].get("extra_journal_samples", 0), expected)
+            if expected:
+                self.assertEqual(report["scene_grace"]["guest"]["film_counts"], [49, 50])
             for device in devices:
                 self.assertEqual(device.capture.call_count, 16)
                 device.adb.assert_not_called()

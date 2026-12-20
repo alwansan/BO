@@ -475,12 +475,16 @@ def observe_late_scene(devices, before, progress, summary):
                         or view["decode_errors"] or view["pause_glyph"] != report["samples"]):
                     break
                 film = summarize_film_interval(before[i], (host, guest)[i], include_last=True)
-                if (film.get("status") != "observed"
+                # 313: original_skip_video can be silent even when the
+                # independent post-launch callback stream is advancing.
+                if (film.get("status") not in ("observed", "no_film_marker")
+                        or film.get("last_sample_paced") is not True
                         or film.get("sample_tail", [])[-2:] != ["playing-state"] * 2
                         or not film.get("pacing_tail")
                         or film["pacing_tail"][-1]["focus"] != "no-pause-seen"):
                     break
                 counts.append(film["post_launch_samples"])
+                view.setdefault("film_counts", []).append(counts[-1])
             if len(counts) != 2:
                 continue
             if prior_counts and all(n > old for n, old in zip(counts, prior_counts)):

@@ -228,6 +228,11 @@ class SceneGapTests(unittest.TestCase):
             return summarize_film_interval(self.before, snap(self.anchor,
                 *(row(i+2, item) for i, item in enumerate(items))), include_last=True)
         self.assertEqual(trace(start, pulse, pulse, start, pulse)["pacing_tail"], [])
+        active = trace(start, pulse, pulse)
+        self.assertEqual(active["status"], "no_film_marker")
+        self.assertTrue(active["last_sample_paced"])
+        self.assertFalse(trace(start, pulse, pulse, start)["last_sample_paced"])
+        self.assertFalse(trace(start, pulse, pulse, b"BO_FILM_SAMPLE_C4")["last_sample_paced"])
         self.assertEqual(trace(start, b"BO_FILM_SAMPLE_C4", pulse)["pacing_tail"],
                          [dict(vblank="450+", focus="no-pause-seen", callbacks="150+")])
         tail = trace(start, *([pulse]*12), b"BO_FILM_SAMPLE_C4_V1_F2_T0")["pacing_tail"]

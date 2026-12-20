@@ -374,6 +374,7 @@ def summarize_film_interval(before, after, *, include_last=False):
     samples = []
     pacing = []
     sample_count = 0
+    last_sample_paced = False
     for row in rows:
         match = ROW.fullmatch(row)
         if not match or match[1] != after.identity[0]:
@@ -384,6 +385,7 @@ def summarize_film_interval(before, after, *, include_last=False):
             if event and event[1] == b"4" and event[5] == b"1":
                 samples.clear()
                 pacing.clear()
+                last_sample_paced = False
                 transitions.append("launch")
                 launch_seen = True
                 eligible_after_launch = False
@@ -395,7 +397,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                 if launch_seen:
                     # First interval may straddle the launch. Never credit
                     # pre-launch vertical blanks to the new episode.
-                    if samples and pulse[2] is not None:
+                    last_sample_paced = bool(samples) and pulse[2] is not None
+                    if last_sample_paced:
                         pacing.append(dict(
                             vblank=("baseline", "none", "1-449", "450+")[int(pulse[2])],
                             focus=("no-pause-seen", "pause-transition", "paused")[int(pulse[3])],
@@ -426,7 +429,8 @@ def summarize_film_interval(before, after, *, include_last=False):
             "reports": total, "eligible_reports": eligible, "eligible_press_reports": pressed,
             **({"last_active": last_active, "eligible_after_launch": eligible_after_launch,
                 "transition_tail": transitions[-12:], "post_launch_samples": len(samples),
-                "sample_tail": samples[-8:], "pacing_tail": pacing[-8:]} if include_last else {})}
+                "sample_tail": samples[-8:], "pacing_tail": pacing[-8:],
+                "last_sample_paced": last_sample_paced} if include_last else {})}
 
 
 def released_movie_confirm(first, after):

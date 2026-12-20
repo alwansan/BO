@@ -1,0 +1,49 @@
+{
+  "version": 313,
+  "build": 50646059634,
+  "run": 50647261722,
+  "job": 156280605219,
+  "lab": "7674583f39b37d22d288d6987ea56f07405c136e",
+  "preflight": "success",
+  "both": {
+    "launch": "accepted",
+    "launch_immersive_tap": false,
+    "chooser_tap_attempted": true,
+    "chooser_action_attempted": false,
+    "chooser_action_accepted": false,
+    "iso_filename_selected": true,
+    "native_image_opened": true,
+    "normalConfirmed": true,
+    "stage": "launch only",
+    "resourceOpen": "no-marker",
+    "checklist": [
+      "prepare"
+    ],
+    "eligiblePressReports": 0,
+    "graceSamples": 16,
+    "pauseGlyph": 16,
+    "decodeErrors": 0,
+    "tail": "playing-state, no-pause-seen"
+  },
+  "installed_pair_matches_input": true,
+  "room_joined": true,
+  "discovery": true,
+  "host_start_pressed": true,
+  "host": {
+    "film": "observed",
+    "postLaunch": 51,
+    "changedFrames": 3
+  },
+  "guest": {
+    "film": "no_film_marker",
+    "postLaunch": 50,
+    "changedFrames": 5
+  },
+  "extra_journal_samples": null,
+  "initial_order_ok": false,
+  "control_wait": "journal-blocked",
+  "gestures": [],
+  "hostFire": false,
+  "limits": "Guest skip-video report absent despite callback samples. Counts at grace checks not recorded; cannot prove count increase or reason for stage delay. No READY/COMMIT, color, clipping, depth, body motion or world measurement.",
+  "after": "166 visual tests. Permit bounded journal-only extension without skip-video reports if both fresh callback counts increase and current pacing is present. No input or gameplay gate changes."
+}
