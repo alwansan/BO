@@ -1,0 +1,326 @@
+{
+  "run": 50679235924,
+  "job": 156380838032,
+  "build": 50677560581,
+  "source": "d6c7eb105afce60aeb409a789836c5f10ace89a3",
+  "evidence": "memory/evidence/2026-12-21-preview317-dual.json",
+  "status": "analyzed",
+  "sharedGameplay": false,
+  "room_joined": true,
+  "bootstrap": {
+    "host": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "fixture_launcher_wait_attempted": false,
+      "chooser_tap_attempted": true,
+      "chooser_action_attempted": false,
+      "chooser_action_accepted": false,
+      "picker_observed": true,
+      "picker_observed_after_action": false,
+      "launch_immersive_tap": false,
+      "provider_step": "picker-ui",
+      "launch_result": "accepted",
+      "status": "ok"
+    },
+    "guest": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "fixture_launcher_wait_attempted": false,
+      "chooser_tap_attempted": true,
+      "chooser_action_attempted": false,
+      "chooser_action_accepted": false,
+      "picker_observed": true,
+      "picker_observed_after_action": false,
+      "launch_immersive_tap": true,
+      "provider_step": "picker-ui",
+      "first_launch_after_tutorial": "confirmed",
+      "launch_result": "accepted",
+      "status": "ok"
+    }
+  },
+  "installed_pair_matches_input": true,
+  "both_native_images_opened": true,
+  "joined_via_discovery": true,
+  "host_start_pressed": true,
+  "motion_gate": {
+    "initial_order_ok": false,
+    "control_wait": {
+      "samples": 0,
+      "result": "journal-blocked"
+    }
+  },
+  "body_pixel_hints": {},
+  "body_layer_diagnostic": {
+    "host": {
+      "status": "no-marker",
+      "counts": {}
+    },
+    "guest": {
+      "status": "no-marker",
+      "counts": {}
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "resource_open_hint": {
+    "host": "no-marker",
+    "guest": "no-marker"
+  },
+  "stage_open_diagnostic": {
+    "host": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    }
+  },
+  "movement_gestures_sent": [],
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "padAfterPrepare": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "padAfterPrepare": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "scene_grace": {
+    "samples": 16,
+    "host": {
+      "changed_frames": 3,
+      "pause_glyph": 16,
+      "decode_errors": 0,
+      "film_counts": [
+        50,
+        51
+      ]
+    },
+    "guest": {
+      "changed_frames": 3,
+      "pause_glyph": 16,
+      "decode_errors": 0,
+      "film_counts": [
+        50,
+        51
+      ]
+    },
+    "extra_journal_samples": 12
+  },
+  "film_diagnostic": {
+    "host": {
+      "status": "no_film_marker",
+      "reports": 0,
+      "eligible_reports": 0,
+      "eligible_press_reports": 0,
+      "last_active": false,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch"
+      ],
+      "post_launch_samples": 69,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ],
+      "pacing_tail": [
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        }
+      ],
+      "launches": 1,
+      "continuous_playing": 68,
+      "last_sample_paced": true
+    },
+    "guest": {
+      "status": "observed",
+      "reports": 3,
+      "eligible_reports": 1,
+      "eligible_press_reports": 0,
+      "last_active": false,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter",
+        "eligible",
+        "inactive"
+      ],
+      "post_launch_samples": 69,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ],
+      "pacing_tail": [
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        }
+      ],
+      "launches": 1,
+      "continuous_playing": 68,
+      "last_sample_paced": true
+    }
+  },
+  "after_start_cinematic_skip_attempts": {
+    "host": 0,
+    "guest": 0
+  },
+  "interpretation": "Both roles PREPARE only. 69 playing callbacks sampled per side, no stream opens observed. No movement, positioning, depth, boot, settle or reciprocal visibility trial reached. Clone profile unverified.",
+  "followup": {
+    "sha": "b559e85aefab0642b64ede350f9cfcc647573534",
+    "scope": "Sample existing stock movie clock assignments during playing. No write, or which values lie in (0,1]. No decoder progress inference.",
+    "visualTests": 171,
+    "stagingTests": 2,
+    "ubsan": "Synthetic staged SkipVideo with five timing categories; unchanged values and access counts."
+  }
+}
