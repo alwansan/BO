@@ -1,8 +1,16 @@
 {
+  "dec20Preview294Phone": {
+    "run": 50575862069,
+    "source": "c991a4b2fb0546e176aa8ca84a7d322ce58df66c",
+    "status": "in_progress",
+    "destination": "owner phones only; no lab decryption",
+    "prepareChecks": 11,
+    "sharedGameplay": false
+  },
   "dec20Preview293": {
     "run": 50574952157,
     "source": "9025d7bf6ac5b2c5b125ce643a62d8b0104c6649",
-    "status": "queued",
+    "status": "success",
     "local": {
       "visualLab": 123,
       "prepare": 11,
@@ -10,7 +18,18 @@
       "guestControlSyntheticUBSan": true
     },
     "sharedGameplay": false,
-    "next": "Verify candidate metadata and encrypted delivery. Then run paired host-start-only, inspect bounded post-launch samples, resource opens, host and guest control diagnostics."
+    "next": "Review dual summary once. Preview294 is phone-only and has a separate delivery watcher.",
+    "job": 156055343704,
+    "sha256": "de35608815ad4cee235ce147385a89194796e73e37534c19bae810f3e54914f7",
+    "bytes": 22333983,
+    "encryptedArtifact": 17344839643,
+    "metadataArtifact": 17345785188,
+    "dual": {
+      "run": 50575819411,
+      "job": 156057876691,
+      "lab": "c991a4b2fb0546e176aa8ca84a7d322ce58df66c",
+      "status": "in_progress"
+    }
   },
   "dec20Preview292": {
     "run": 50557460014,
