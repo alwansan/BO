@@ -14,5 +14,6 @@
   "shapeMismatch":7,
   "edgeOrIncomplete":2,
   "horizontalShiftStableBackground":false,
+  "privateReview":{"run":50602130517,"job":156139296984,"boots":11,"adjacent":10,"shifted":6,"bootShifted":4,"left":2,"right":4,"unknown":6,"wideUnknown":6},
   "sharedGameplayVerified":false
 }

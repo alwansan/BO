@@ -4,10 +4,18 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
-from review_offline import extract, summarize
+from review_offline import extract, summarize, scene_hint
 
 
 class ReviewTests(unittest.TestCase):
+    def test_two_sided_grid_rejects_single_side_and_any_changed_tile(self):
+        tiles = {(x,y):bytes(144) for x in (144,168,648,672) for y in (108,132)}
+        self.assertEqual(scene_hint(tiles, tiles), "stable-samples")
+        self.assertEqual(scene_hint(tiles, {k:v for k,v in tiles.items() if k[0]<480}), "unknown")
+        changed = dict(tiles)
+        changed[144,108] = bytes([32])*144
+        self.assertEqual(scene_hint(tiles, changed), "changed-samples")
+
     def test_only_consecutive_frames(self):
         with tempfile.TemporaryDirectory() as tmp, patch("review_offline.png_size", return_value=(960, 540)):
             for last in (32, 33, 34):
@@ -29,6 +37,7 @@ class ReviewTests(unittest.TestCase):
             info["boot_taper"] = x != 140
             return (960, 540, x, 400, {}) if x else None
         with patch("review_offline.measure_capture", side_effect=fake), \
+             patch("review_offline.scene_tiles", return_value={}), \
              patch("review_offline.turn_view_hint", return_value="stable-samples"):
             counts = summarize([100, 120, 140, None, 100, 80])
         self.assertEqual((counts["adjacent"], counts["shifted"], counts["unknown"]), (3, 3, 3))

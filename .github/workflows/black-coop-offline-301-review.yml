@@ -1,4 +1,4 @@
-name: Review existing Preview301 projection samples
+name: Check two-sided background texture in existing Preview301 frames
 on:
   push:
     branches: [experiment/black-coop]
