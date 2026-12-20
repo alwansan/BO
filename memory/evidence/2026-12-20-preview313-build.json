@@ -1,0 +1,30 @@
+{
+  "version": 313,
+  "build": 50646059634,
+  "source": "05f1b877600cc51927eb1808c437d74125d68299",
+  "observer": 156276813805,
+  "job": 156276986406,
+  "encryptedArtifact": 17373964356,
+  "metadataArtifact": 17374581979,
+  "apkBytes": 22345063,
+  "apkSha256": "2a9a8dbba68b56a7fac767c27c9ec3907cac2212570761746d440fcd4da9de54",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "8a7021f2c40a99b55a655b08416810626c1bfbf8f17ed8698cffee65cd619901",
+  "presentationLocalAndBuildSha256": "d817ab4bcc2e89a463a88ae88458c0cd6bc2592cd690df245f945dc1b0b2b29d",
+  "importerLocalAndBuildSha256": "97dbb96082ea518cc7e7dd47b992b6318d0d4f93ba38772bcf2e2dfb2c03b15b",
+  "offline304Rechecked": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "dualRun": 50647261722,
+  "dualJob": 156280605219,
+  "lab": "7674583f39b37d22d288d6987ea56f07405c136e",
+  "postDispatchOnly": "166 visual lab tests; clear stale frame diagnostics on decode failure. No gameplay or phone acceptance.",
+  "visualRunnerPreflight": "success"
+}

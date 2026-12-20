@@ -4,6 +4,18 @@ from body_pixels import PALETTE, silhouette, summarize_motion
 
 
 class BodyPixels(unittest.TestCase):
+    def test_decode_failure_clears_only_previous_frame_hints(self):
+        from body_pixels import measure_capture
+        from unittest.mock import Mock, patch
+        info = {"screen": "surface-node"}
+        with patch("body_pixels.png_size", return_value=(160, 96)), \
+             patch("body_pixels.subprocess.check_output", side_effect=[self.image(1), OSError()]):
+            self.assertIsNone(measure_capture(Mock(), 0, info, offline=True))
+            self.assertEqual(info["alternate_color_shapes"], ["opposite-idle"])
+            self.assertIn("screen_scanlines", info)
+            self.assertIsNone(measure_capture(Mock(), 0, info))
+        self.assertEqual(info, {"screen": "surface-node", "idle_palette": "decode-failed"})
+
     def test_pan_with_repeating_green_blocks_host_action(self):
         from body_pixels import background_samples, background_hint
         from dual_runner import host_action_allowed

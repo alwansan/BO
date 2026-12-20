@@ -306,6 +306,10 @@ def preview_bands(data, w, h):
 
 def measure_capture(path, viewer, evidence=None, *, offline=False):
     if evidence is not None:
+        # Decode can fail before capture_silhouette resets previous hints.
+        for key in ("shape_rejection", "near_idle_palette", "alternate_color_shapes",
+                    "alternate_color_rejections", "screen_scanlines", "screen_bands", "boot_taper"):
+            evidence.pop(key, None)
         evidence["idle_palette"] = "decode-failed"
     try:
         w, h = png_size(path.read_bytes())
