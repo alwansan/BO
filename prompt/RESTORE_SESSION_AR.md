@@ -1,3 +1,6 @@
+## 2026-12-20 — [تجربة 314](https://github.com/alwansan/BO/actions/runs/50656078377)
+نجح البناء 50650631129 عند 9d6c2e2 وتطابقت بصمات المستورد والمجسم وVulkan. راجعنا OFFLINE_PREVIEW في 304. تجربة واحدة عند f5e5d78، job 156308200751، لا تكررها. افحص room_joined وfilm_counts وfilm_discontinuity وextra_journal_samples وفتح الموارد وREADY/COMMIT والتراجع ولون المضيف لدى الضيف والمحاذاة والساقين وRGB وLATER_CLEAR. memory/evidence/2026-12-20-preview314-build.json
+
 ## 2026-12-20 — متابعة [بناء 314](https://github.com/alwansan/BO/actions/runs/50650631129)
 نجحت مهمة المراقب، ومهمة APK قيد التنفيذ عند الفحص. أضفنا للمختبر فحص استمرارية العينات بين قراءتين حتى لا يخفي استئناف الفيديو توقفًا سابقًا. نجح 167 اختبارًا. عند نجاح البناء تحقق من البصمات و304 وعدم التكرار قبل تجربة مزدوجة واحدة. افحص film_counts وfilm_discontinuity وextra_journal_samples. لا تكرر 313. memory/evidence/2026-12-20-film-continuity.json
 

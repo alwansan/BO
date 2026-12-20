@@ -1,0 +1,30 @@
+{
+  "version": 314,
+  "build": 50650631129,
+  "source": "9d6c2e25f957298fe0792f990400cee60e3cfbc1",
+  "observer": 156296979950,
+  "job": 156297138705,
+  "encryptedArtifact": 17376953637,
+  "metadataArtifact": 17376689863,
+  "apkBytes": 22345063,
+  "apkSha256": "d7fde0eefc52667e14574c4b646bea18e8b695fdc661c8706b064a43572b236e",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "8a7021f2c40a99b55a655b08416810626c1bfbf8f17ed8698cffee65cd619901",
+  "presentationLocalAndBuildSha256": "d817ab4bcc2e89a463a88ae88458c0cd6bc2592cd690df245f945dc1b0b2b29d",
+  "importerLocalAndBuildSha256": "3fa0a62230d0fbd063211133d602b79344d92d334d5dd49d4e9937024fe24575",
+  "offline304Rechecked": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "dualRun": 50656078377,
+  "dualJob": 156308200751,
+  "lab": "f5e5d785b4f3c182c1bb53ec3866c8c8b793a1ab",
+  "iso": "fixture-provider",
+  "laboratory": "167 local tests including paired pulse continuity. Dispatch only, no gameplay proof."
+}
