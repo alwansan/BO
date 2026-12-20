@@ -590,6 +590,23 @@ class MotionTests(unittest.TestCase):
 
 
 class BootstrapTests(unittest.TestCase):
+    def test_tutorial_confirmation_is_not_inferred_from_settings_relaunch(self):
+        import json
+        import subprocess
+        from unittest.mock import Mock
+        from dual_runner import bootstrap_result
+        for tap, confirmed, expected in ((True, True, "confirmed"), (True, False, "unconfirmed"),
+                                         (True, "private", "unconfirmed"), ("private", True, None)):
+            report, summary = Mock(), {}
+            first = dict(tutorial_tapped=tap, foreground_confirmed=confirmed, accepted=True, raw="private")
+            report.read_text.return_value = json.dumps(dict(launch_attempts=[first, dict(accepted=True)]))
+            with self.assertRaises(subprocess.CalledProcessError):
+                bootstrap_result(report, subprocess.CompletedProcess([], 1), summary, "guest")
+            guest = summary["bootstrap"]["guest"]
+            self.assertEqual(guest.get("first_launch_after_tutorial"), expected)
+            self.assertEqual(guest["launch_result"], "accepted")
+            self.assertNotIn("private", json.dumps(summary))
+
     def test_foreground_probe_exports_only_fixed_booleans(self):
         import json
         import subprocess

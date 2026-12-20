@@ -907,6 +907,13 @@ def bootstrap_result(report, result, summary, role):
     if step in ("picker-reset", "first-launch", "settings", "settings-relaunch", "picker-ui"):
         hints[role]["provider_step"] = step
     attempts = data.get("launch_attempts")
+    # The settings relaunch can hide how the first launch was confirmed.
+    # Export only a fixed result, never the command output or UI hierarchy.
+    if isinstance(attempts, list) and attempts and isinstance(attempts[0], dict):
+        first = attempts[0]
+        if first.get("tutorial_tapped") is True:
+            confirmed = first.get("foreground_confirmed") is True and first.get("accepted") is True
+            hints[role]["first_launch_after_tutorial"] = "confirmed" if confirmed else "unconfirmed"
     if isinstance(attempts, list) and attempts and isinstance(attempts[-1], dict):
         last = attempts[-1]
         checks = last.get("foreground_checks")

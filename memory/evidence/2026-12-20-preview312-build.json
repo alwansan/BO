@@ -1,0 +1,29 @@
+{
+  "version": 312,
+  "build": 50644122500,
+  "source": "17bc07187321edadf668d1d56337739e0ac69f47",
+  "observer": 156270763144,
+  "job": 156270958520,
+  "encryptedArtifact": 17373608049,
+  "metadataArtifact": 17373981558,
+  "apkBytes": 22345063,
+  "apkSha256": "a9a7c3552d81d8335bff309b511dff9448ae230259aeec3b3b209391a064c4f8",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "8a7021f2c40a99b55a655b08416810626c1bfbf8f17ed8698cffee65cd619901",
+  "presentationLocalAndBuildSha256": "d817ab4bcc2e89a463a88ae88458c0cd6bc2592cd690df245f945dc1b0b2b29d",
+  "importerLocalAndBuildSha256": "97dbb96082ea518cc7e7dd47b992b6318d0d4f93ba38772bcf2e2dfb2c03b15b",
+  "offline304Rechecked": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "dualRun": 50645483915,
+  "dualJob": 156275014539,
+  "lab": "855c3a9ca37d9caae3215a94f9928bd3c0a16f38",
+  "postDispatchOnly": "165 visual lab tests; report first tutorial recovery separately from settings relaunch. No gameplay or phone acceptance."
+}
