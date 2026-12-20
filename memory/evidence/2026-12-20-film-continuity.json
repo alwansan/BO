@@ -1,0 +1,10 @@
+{
+  "base": "77c170f00fdd84026154fc6dd60f9fe8ad27e988",
+  "build": 50650631129,
+  "observer": 156296979950,
+  "candidate": 156297138705,
+  "scope": "Lab only. Synthetic journal rows through native and story parsers. No emulator acceptance.",
+  "before": "A focus transition hidden by later playing pulses allowed 12 extra observations.",
+  "after": "12 read-only observations with uninterrupted samples. Zero for pause transition, paused, missing timing and relaunch. No input or movement permission.",
+  "tests": 167
+}

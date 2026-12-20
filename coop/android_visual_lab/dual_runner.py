@@ -485,6 +485,12 @@ def observe_late_scene(devices, before, progress, summary):
                     break
                 counts.append(film["post_launch_samples"])
                 view.setdefault("film_counts", []).append(counts[-1])
+                # A pause or missing pacing row between checks must not be
+                # hidden by later playing samples or a second launch.
+                if (film.get("launches") != 1 or (prior_counts and
+                        film.get("continuous_playing", 0) < counts[-1] - prior_counts[i])):
+                    report["film_discontinuity"] = role
+                    return progress
             if len(counts) != 2:
                 continue
             if prior_counts and all(n > old for n, old in zip(counts, prior_counts)):

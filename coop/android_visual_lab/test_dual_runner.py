@@ -848,6 +848,43 @@ class CommitOrderTests(unittest.TestCase):
 
 
 class SceneGraceTests(unittest.TestCase):
+    def test_real_film_rows_cannot_hide_pause_between_grace_checks(self):
+        from dual_runner import observe_late_scene, motion_allowed
+        from scene_gap_summary import Snapshot, summarize_story_pair, STORY_STEPS
+        from unittest.mock import Mock
+        launch = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        playing = b"BO_FILM_SAMPLE_C4_V3_F0_T2"
+        def sample(role, pulses=None):
+            pid = b"123" if role == "host" else b"456"
+            events = [b"ROOM_JOINED"]
+            logs = [b"anchor"]
+            if pulses is not None:
+                events.extend([STORY_STEPS[role][0][1], b"ORIGINAL_TWO_PHONE_AUTO_MENU_CONFIRM_SENT",
+                               b"ORIGINAL_LAUNCH_DIFFICULTY_NORMAL_NOT_MISSION"])
+                logs.extend([launch, playing, playing, *pulses])
+            return Snapshot((pid, b"1", b"boot"),
+                            tuple(b"11-30 12:00:00.%03d " % i + pid + b" 200 I BLACK   : " + log
+                                  for i, log in enumerate(logs)),
+                            tuple(b"1795000000000 " + event for event in events))
+        before = [sample("host"), sample("guest")]
+        pair = [sample("host", []), sample("guest", [])]
+        progress = summarize_story_pair(before[0], pair[0], before[1], pair[1])
+        for middle, expected in ((playing, 12), (playing.replace(b"F0", b"F1"), 0),
+                                 (playing.replace(b"F0", b"F2"), 0), (b"BO_FILM_SAMPLE_C4", 0),
+                                 (launch, 0)):
+            devices = (Mock(), Mock())
+            for device in devices:
+                device.capture.return_value = (Mock(), None)
+            last = [sample("host", [playing]), sample("guest", [middle, playing, playing, playing])]
+            report = {}
+            with patch("dual_runner.time.sleep"), patch("dual_runner.cinematic_overlay", return_value=True), \
+                 patch("dual_runner.capture_scene_snapshot", side_effect=pair*15+last*13):
+                final = observe_late_scene(devices, before, progress, report)
+            self.assertEqual(report["scene_grace"].get("extra_journal_samples", 0), expected, middle)
+            self.assertFalse(motion_allowed(final))
+            for device in devices:
+                device.adb.assert_not_called()
+
     def test_film_grace_requires_new_paired_samples_and_stops_on_journal_change(self):
         from dual_runner import observe_late_scene
         from unittest.mock import Mock
@@ -855,7 +892,8 @@ class SceneGraceTests(unittest.TestCase):
                       diagnostics=["menu-confirm", "difficulty-normal"])
         both = dict(host=normal, guest=normal)
         film = dict(status="observed", post_launch_samples=49, sample_tail=["playing-state"]*2,
-                    last_sample_paced=True, pacing_tail=[dict(focus="no-pause-seen")])
+                    launches=1, continuous_playing=1, last_sample_paced=True,
+                    pacing_tail=[dict(focus="no-pause-seen")])
         fresh = dict(film, post_launch_samples=50)
         for last, final, expected in ((film, {}, 0), (dict(fresh, status="invalid_snapshot"), {}, 0),
                                       (dict(fresh, pacing_tail=[dict(focus="paused")]), {}, 0),

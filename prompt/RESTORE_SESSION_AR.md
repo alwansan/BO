@@ -1,3 +1,6 @@
+## 2026-12-20 — متابعة [بناء 314](https://github.com/alwansan/BO/actions/runs/50650631129)
+نجحت مهمة المراقب، ومهمة APK قيد التنفيذ عند الفحص. أضفنا للمختبر فحص استمرارية العينات بين قراءتين حتى لا يخفي استئناف الفيديو توقفًا سابقًا. نجح 167 اختبارًا. عند نجاح البناء تحقق من البصمات و304 وعدم التكرار قبل تجربة مزدوجة واحدة. افحص film_counts وfilm_discontinuity وextra_journal_samples. لا تكرر 313. memory/evidence/2026-12-20-film-continuity.json
+
 ## 2026-12-20 — [بناء 314](https://github.com/alwansan/BO/actions/runs/50650631129)
 طلبنا البناء عند 9d6c2e2 والمتابعة مفعلة. تحقق من بصمة المستورد الجديدة وبقية المصادر ونتيجة 304 وعدم التكرار قبل تجربة مزدوجة واحدة عبر fixture-provider. افحص room_joined وfilm_counts وextra_journal_samples ثم فتح الموارد وREADY/COMMIT والرؤية والحركة. لا تكرر 313.
 
