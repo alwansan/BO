@@ -10,7 +10,7 @@
       "touchUBSanSynthetic": true
     },
     "sharedGameplay": false,
-    "next": "Inspect delayed guest launch screen states, then turn evidence. No gameplay in 50581792889.",
+    "next": "Check bootstrap screen_states then guest_look, touch_look_diagnostic, heading and exclusion planes. Same Preview295 binary.",
     "job": 156074013842,
     "sha256": "0c67f42d829bb369b7552ce433cf53ce0e91362283d37db86f1e8badf8bbd437",
     "bytes": 22334335,
@@ -23,6 +23,14 @@
       "wire": 14
     },
     "dual": {
+      "run": 50582568147,
+      "job": 156078748771,
+      "lab": "e895f184b67f868b3f66e677dfd622492d777076",
+      "status": "in_progress",
+      "mode": "fixture-provider",
+      "visualLabTests": 130
+    },
+    "previousDual": {
       "run": 50581792889,
       "job": 156076370537,
       "lab": "7cced09bf145f3fae9f2b3931b099a0d07ac2021",
