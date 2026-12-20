@@ -1,3 +1,7 @@
+## 2026-12-20 — بدأ [مختبر 316](https://github.com/alwansan/BO/actions/runs/50670025718) للمهمة 156351737192
+لا تكرر 304–316. نجح [البناء 50667674599](https://github.com/alwansan/BO/actions/runs/50667674599) من 830a5a8814a489abe880b24c6430bb212f374946 وتطابقت بصمة APK مع سجل البناء: 70f8bf193281caa320758f23d143070d233e108c4efe2e41bf52999f8c76409f (22345399 بايت). اجتاز المختبر فحص المدخلات. memory/evidence/2026-12-20-preview316-build.json
+عند الاكتمال اقرأ room_joined ثم present_windows وdepth_windows وZERO_INVERSE_HIT وZERO_BOTH_EMPTY وbody_settle وlower_alignment وboot_taper وbody_pixel_hints. قارن بنتائج 315. لا تستنتج الرؤية من أوامر الرسم أو إثبات حجب الجدار من الاستعلامات المتأخرة. تعديل استيراد ISO المحلي اللاحق خارج 316.
+
 ## 2026-12-20 — تحليل [315](https://github.com/alwansan/BO/actions/runs/50661673569)
 لا تكرر 304–315. نجح الاستيراد والانضمام وREADY/COMMIT. فشل إثبات الحركة. بعد التراجع رأى المضيف الضيف 3/3 وغاب اللون عند الضيف 3/3. أخطاء المحاذاة السبعة سفلية. عينتان صفريتان للضيف دون ربط زمني بالصور. للبناء التالي راجع present_windows وdepth_windows وZERO_INVERSE_HIT وZERO_BOTH_EMPTY وlower_alignment وboot_taper. Vulkan 2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c. memory/evidence/2026-12-20-preview315-dual.json
 

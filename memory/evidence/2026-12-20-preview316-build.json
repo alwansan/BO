@@ -1,0 +1,41 @@
+{
+  "version": 316,
+  "source": "830a5a8814a489abe880b24c6430bb212f374946",
+  "build": 50667674599,
+  "run": 50670025718,
+  "job": 156351737192,
+  "apkSha256": "70f8bf193281caa320758f23d143070d233e108c4efe2e41bf52999f8c76409f",
+  "apkBytes": 22345399,
+  "evidence": "memory/evidence/2026-12-20-preview316-build.json",
+  "statusAtRecord": "in_progress",
+  "observer": 156344382669,
+  "candidate": 156344573032,
+  "encryptedArtifact": 17382982762,
+  "metadataArtifact": 17383217114,
+  "checks": {
+    "apk_sha256": "70f8bf193281caa320758f23d143070d233e108c4efe2e41bf52999f8c76409f",
+    "apk_bytes": 22345399,
+    "room_wire_version": 14,
+    "room_profile": 14,
+    "debug_signature_verified": true,
+    "probe_jni_export_verified": true,
+    "native/vulkan.cpp": "2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c",
+    "src/coop/room_mod_human_presentation.hpp": "d817ab4bcc2e89a463a88ae88458c0cd6bc2592cd690df245f945dc1b0b2b29d",
+    "app/src/main/java/com/racas/black/GameImporter.java": "3fa0a62230d0fbd063211133d602b79344d92d334d5dd49d4e9937024fe24575"
+  },
+  "lab": "830a5a8814a489abe880b24c6430bb212f374946",
+  "workflowNumber": 121,
+  "labMode": "dual",
+  "isoMode": "fixture-provider",
+  "offline304": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "preflight": "success",
+  "privateInputVerification": "success",
+  "sharedGameplayVerified": false,
+  "limits": "Build and lab startup only. Local import-worker changes excluded. Do not repeat this run."
+}
