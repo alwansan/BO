@@ -55,6 +55,16 @@ INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/exit_menu.cpp','src/game/
 
 
 def profile_importer(text):
+    # Some profile providers omit OpenableColumns.SIZE for a regular file.
+    # Capture its descriptor length before copying; pipes may return -1.
+    text = once(text, '                if (isXboxImage(src) == Boolean.FALSE) {',
+                '''                long expected = size > 0 ? size : pfd.getStatSize();
+                if (isXboxImage(src) == Boolean.FALSE) {''', IMPORTER)
+    text = once(text, 'if (!cancelled && size > 0 && copied != size) error = "The copy stopped early.";',
+                '''if (!cancelled && !completeCopy(part, copied, expected)) {
+                            com.racas.black.coop.RoomDiagnostics.event("ISO_COPY_LENGTH_MISMATCH");
+                            error = "The copied image size did not match. Please try again.";
+                        }''', IMPORTER)
     text = once(text, '''                        while (!cancelled && src.read(buf) > 0) {
                             buf.flip();
                             while (buf.hasRemaining()) copied += dst.write(buf);
@@ -103,6 +113,10 @@ def profile_importer(text):
             if (dst.write(buf) <= 0) throw new java.io.IOException("No write progress");
         }
         return bytes;
+    }
+
+    private static boolean completeCopy(File part, long copied, long expected) {
+        return copied > 0 && (expected <= 0 || copied == expected) && part.length() == copied;
     }
 
     private static boolean verifiedCopy(File part) {

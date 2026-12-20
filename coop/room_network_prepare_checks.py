@@ -19,6 +19,10 @@ class RoomNetPrepareTests(unittest.TestCase):
             java=(root/IMPORTER).read_text()
             self.assertNotIn('displayName(',java)
             self.assertIn('String name = "game.iso";',java)
+            self.assertLess(java.index('long expected = size > 0 ? size : pfd.getStatSize();'),
+                            java.index('int bytes = copyChunk(src, dst, buf);'))
+            self.assertLess(java.index('out.getFD().sync()'),java.index('!completeCopy(part, copied, expected)'))
+            self.assertLess(java.index('!completeCopy(part, copied, expected)'),java.index('!verifiedCopy(part)'))
             self.assertLess(java.index('int bytes = copyChunk(src, dst, buf);'),
                             java.index('if (!cancelled && pfd.canDetectErrors()) pfd.checkError();'))
             self.assertLess(java.index('pfd.checkError();'),java.index('out.getFD().sync()'))
@@ -72,6 +76,19 @@ class CopyHeader {
             out.seek(32*2048);
             out.write(MAGIC);
             assert verifiedCopy(part);
+            long bytes = out.length();
+            long expectedSize = bytes + 2048;
+            assert !completeCopy(part, bytes, expectedSize);
+            assert !completeCopy(part, bytes, bytes - 1);
+            assert !completeCopy(part, expectedSize, expectedSize);
+            assert completeCopy(part, bytes, -1);
+            assert completeCopy(part, bytes, 0);
+            assert completeCopy(part, bytes, bytes);
+            assert completeCopy(part, bytes, out.getChannel().size());
+            out.setLength(expectedSize);
+            assert completeCopy(part, expectedSize, expectedSize);
+            out.setLength(bytes);
+            assert verifiedCopy(part) && !completeCopy(part, expectedSize, -1);
             out.seek(7);
             assert Boolean.TRUE.equals(isXboxImage(out.getChannel()));
             assert out.getFilePointer() == 7;

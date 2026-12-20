@@ -1,0 +1,9 @@
+{
+  "base": "8d6c3d0a7951de9675f69ebe4d9e52d91e3f032f",
+  "excludedFrom": 50647261722,
+  "importer": "3fa0a62230d0fbd063211133d602b79344d92d334d5dd49d4e9937024fe24575",
+  "tests": 16,
+  "compile": "Staged importer, Java 8, Android API 34, diagnostics stub",
+  "cases": "Reject truncation with valid Xbox header and positive expected length, excess bytes and private file length mismatch. Accept matching size and unknown length when private length matches.",
+  "limits": "No clone result. A clean premature EOF with no positive size from metadata or descriptor remains undetectable by length alone."
+}
