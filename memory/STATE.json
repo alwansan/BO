@@ -2,16 +2,35 @@
   "dec20Preview297": {
     "run": 50586365702,
     "source": "a9878cc862db16b5cf3cc603e9ce18f57d71cba9",
-    "status": "in_progress",
+    "status": "success",
     "duplicateCancelled": 50586362105,
     "date": "2026-12-20",
     "local": {
       "visualLab": 132,
       "prepare": 12,
-      "diffCheck": true
+      "diffCheck": true,
+      "filmPacingSyntheticUBSan": "PASS 0/449/450 pulses, pause/transition and 1/15/150 callbacks"
     },
     "sharedGameplay": false,
-    "next": "Verify APK digest and signature, dispatch one paired run and inspect stage opens and film pacing_tail. Do not monitor phones."
+    "next": "Inspect room_joined, pacing_tail, resource hints, ordered commits and guest_look with guest_turn_view. Keep phone and emulator trials separate.",
+    "job": 156090573530,
+    "sha256": "a5584c9b693b32b55eed2b07e14c4e78ef28b9f062e05605e46d4f7a9bc36e48",
+    "bytes": 22334607,
+    "encryptedArtifact": 17349877857,
+    "metadataArtifact": 17350390834,
+    "checks": {
+      "debugSignature": true,
+      "jni": true,
+      "profile": 14,
+      "wire": 14
+    },
+    "dual": {
+      "run": 50587556908,
+      "job": 156094086877,
+      "lab": "3bca7ac9a1ec46a6a48f40759b20b8623c03b5d1",
+      "status": "in_progress",
+      "mode": "fixture-provider"
+    }
   },
   "dec20Preview295": {
     "run": 50580981563,
