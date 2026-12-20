@@ -179,6 +179,39 @@ class BodyPixels(unittest.TestCase):
             self.assertEqual(result["passive_background"], expected)
             self.assertTrue(all(isinstance(v, (bool, str)) for v in result.values()))
 
+    def test_boot_occlusion_is_not_motion_on_a_fixed_background(self):
+        from body_pixels import measure_capture
+        from unittest.mock import Mock, patch
+        for viewer in (0, 1):
+            frame = self.image(viewer)
+            def capture(body):
+                data = bytearray(body)
+                for i in range(0, len(data), 3):
+                    if not data[i]:
+                        data[i+1] = (i*37) % 251
+                info = {}
+                with patch("body_pixels.png_size", return_value=(160, 96)), \
+                     patch("body_pixels.subprocess.check_output", return_value=bytes(data)):
+                    pose = measure_capture(Mock(), viewer, info)
+                self.assertEqual(info, {"idle_palette": "silhouette"})
+                return pose
+            base = capture(frame)
+            cropped = capture(frame[:82*480]+bytes(14*480))
+            translated = capture(bytes(6*480)+frame[:-6*480])
+            closer = bytearray(frame)
+            for y in range(21, 50):
+                i = 3*(160*y+69)
+                closer[i:i+66] = PALETTE[viewer]*22
+            closer[88*480:94*480] = frame[82*480:88*480]
+            enlarged = capture(closer)
+            for end, expected in ((cropped, False), (translated, True), (enlarged, True),
+                                  (enlarged[:5], False), (cropped[:6]+enlarged[6:], False)):
+                before, after = [base]*2, [base]*2
+                after[viewer] = end
+                result = summarize_motion(1-viewer, before, after)
+                self.assertEqual(result["passive_background"], "stable-samples")
+                self.assertIs(result["passive_view_shift"], expected)
+
     def test_only_passive_screen_shift(self):
         before = [silhouette(self.image(i), 160, 96, i) for i in range(2)]
         after = [before[0], silhouette(self.image(1, 12), 160, 96, 1)]

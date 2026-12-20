@@ -1,4 +1,9 @@
 {
+  "dec20BootOcclusion": {
+    "base":"1130a8d59dbbbea8b770b0e7047f0c8de30ae12e","visualTests":156,"evidence":"memory/evidence/2026-12-20-passive-boot-occlusion.json",
+    "excludedFrom":50624163251,"sharedGameplay":false,
+    "next":"Read 307 room_joined, capture retry, installed pair, positioning, depth, shape rejection and movement. Do not credit vertical-only shifts without corroboration."
+  },
   "dec20Preview307": {
     "build":50622661156,"source":"07a46fda7d785afe29f6eea2e5c28ea26bf13925","checked":"2026-12-20",
     "previousEvidence":"memory/evidence/2026-12-20-preview306-dual.json","tests":{"visual":155,"prepare":16},

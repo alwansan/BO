@@ -1,0 +1,14 @@
+{
+  "base": "1130a8d59dbbbea8b770b0e7047f0c8de30ae12e",
+  "scope": "synthetic only, both palettes, fixed textured background",
+  "before": "removing six rows from stationary legs counted as displacement",
+  "after": "reject cropped feet, missing geometry and contradictory scaling; accept translation and consistent growth",
+  "tests": 156,
+  "projection": {
+    "poses": 5,
+    "shifts": 4,
+    "bootOcclusionsRejected": 5
+  },
+  "excludedFromRun": 50624163251,
+  "gameplay": false
+}

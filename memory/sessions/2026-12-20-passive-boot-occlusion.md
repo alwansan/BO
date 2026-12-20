@@ -1,0 +1,2 @@
+## 2026-12-20 — [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop) بعد 1130a8d
+[307](https://github.com/alwansan/BO/actions/runs/50624163251) جارية عند التحقق، لا تكررها. افحص room_joined ثم مؤشرات 307 أدناه. كشف اختبار اصطناعي أن حجب القدمين وحده يحسب حركة. أضفنا بعد الإطلاق شرط تغيّر الرأس أو العرض المتوافق للحركة الرأسية فقط. نجح 156 اختبارًا وفحص الإسقاط. لا تعتبر حركة رأسية منفردة في 307 إثباتًا. memory/evidence/2026-12-20-passive-boot-occlusion.json

@@ -8,7 +8,7 @@ from runner import png_size
 PALETTE = (bytes.fromhex("40c0ff"), bytes.fromhex("ffc040"))
 
 
-def silhouette(data, w, h, viewer, evidence=None):
+def silhouette(data, w, h, viewer, evidence=None, *, geometry=None):
     # Only export fixed categories. Never publish pixel coordinates or frames.
     if evidence is not None:
         evidence.pop("shape_rejection", None)
@@ -19,10 +19,10 @@ def silhouette(data, w, h, viewer, evidence=None):
     if viewer not in (0, 1) or w <= h or h < 48 or len(data) != 3*w*h:
         mark("invalid-frame")
         return None
-    return _color_shape(data, w, h, PALETTE[viewer], mark, evidence)
+    return _color_shape(data, w, h, PALETTE[viewer], mark, evidence, geometry)
 
 
-def _color_shape(data, w, h, color, mark, evidence=None):
+def _color_shape(data, w, h, color, mark, evidence=None, geometry=None):
     def reject(reason):
         if evidence is not None:
             evidence["shape_rejection"] = reason
@@ -78,6 +78,8 @@ def _color_shape(data, w, h, color, mark, evidence=None):
                 legs += 1
     if head >= .07*height and torso >= .13*height and legs >= .14*height:
         mark("silhouette")
+        if geometry is not None:
+            geometry.extend((top, width))
         return (w, h, (left+right)//2, bottom)
     return reject("head" if head < .07*height else "vest" if torso < .13*height else "split-legs")
 
@@ -102,8 +104,8 @@ def alternate_color_shapes(data, w, h, viewer):
             if _color_shape(data, w, h, color, lambda _: None) is not None]
 
 
-def capture_silhouette(data, w, h, viewer, evidence):
-    pose = silhouette(data, w, h, viewer, evidence)
+def capture_silhouette(data, w, h, viewer, evidence, *, geometry=None):
+    pose = silhouette(data, w, h, viewer, evidence, geometry=geometry)
     if not pose and evidence is not None and evidence.get("idle_palette") in (
             "absent", "edge-or-incomplete", "shape-mismatch"):
         secondary = {}
@@ -276,12 +278,13 @@ def measure_capture(path, viewer, evidence=None, *, offline=False):
             ["ffmpeg", "-v", "error", "-i", str(path), "-frames:v", "1",
              "-threads", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
             stderr=subprocess.DEVNULL, timeout=12)
-        pose = capture_silhouette(data, w, h, viewer, evidence)
+        geometry = []  # Private exact-palette measurements, never included in evidence.
+        pose = capture_silhouette(data, w, h, viewer, evidence, geometry=geometry)
         if offline and viewer == 0 and evidence is not None:
             evidence["screen_scanlines"] = preview_scanlines(data, w, h)
             evidence["screen_bands"] = preview_bands(data, w, h)
             evidence["boot_taper"] = bool(pose and preview_boot_hint(data, pose))
-        return (*pose, background_samples(data, pose)) if pose else None
+        return (*pose, background_samples(data, pose), *geometry) if pose else None
     except (OSError, ValueError, subprocess.SubprocessError):
         return None
 
@@ -289,7 +292,18 @@ def measure_capture(path, viewer, evidence=None, *, offline=False):
 def summarize_motion(active, before, after):
     a, b = before[1-active], after[1-active]
     comparable = bool(a and b and a[:2] == b[:2])
+    shifted = False
+    if comparable:
+        threshold = max(4, a[0]//100)
+        shifted = abs(a[2]-b[2]) >= threshold
+        # A stationary body losing its boots can retain split calves.
+        # Require head translation or consistent perspective scaling too.
+        dy = b[3]-a[3]
+        if abs(dy) >= threshold and len(a) == len(b) == 7:
+            head, width = b[5]-a[5], b[6]-a[6]
+            shifted |= ((head*dy > 0 and abs(head) >= threshold)
+                        or (width*dy > 0 and abs(width) >= max(2, threshold//3)))
     return {"both_views_before": all(before), "both_views_after": all(after),
             "passive_background": background_hint(a, b),
             "passive_view_comparable": comparable,
-            "passive_view_shift": comparable and max(abs(a[2]-b[2]), abs(a[3]-b[3])) >= max(4, a[0]//100)}
+            "passive_view_shift": shifted}
