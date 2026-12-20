@@ -220,10 +220,24 @@ class BodyPixels(unittest.TestCase):
                                  (self.image(viewer, gap=False), "split-legs")):
                 info = {}
                 self.assertIsNone(capture_silhouette(frame, 160, 96, viewer, info))
+                if label == "alignment":
+                    self.assertEqual(info.pop("alignment_region"), "both")
                 self.assertEqual(info, dict(idle_palette="shape-mismatch",
                                             near_idle_palette="shape-mismatch", shape_rejection=label))
                 self.assertTrue(silhouette(self.image(viewer), 160, 96, viewer, info))
                 self.assertNotIn("shape_rejection", info)
+
+    def test_lower_alignment_diagnostic_never_accepts_one_leg(self):
+        for viewer in (0, 1):
+            info = {}
+            frame = self.image(viewer)
+            for y in range(65, 88):
+                i = 3*(y*160+73)
+                frame[i:i+18] = bytes(18)
+            self.assertIsNone(silhouette(frame, 160, 96, viewer, info))
+            self.assertEqual(info["alignment_region"], "lower")
+            self.assertTrue(silhouette(self.image(viewer), 160, 96, viewer, info))
+            self.assertNotIn("alignment_region", info)
 
     def test_passive_background_distinguishes_camera_shift_and_blank(self):
         from body_pixels import background_samples

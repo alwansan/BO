@@ -854,6 +854,30 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
     return last_end
 
 
+def observe_unconfirmed_bodies(devices, before, last_end, report):
+    # 314: inside clip samples but intermittent exact colors. These later
+    # frames are diagnostic only, never substitutes for gesture endpoints.
+    for sample in range(3):
+        frames = {}
+        try:
+            for viewer in ((0, 1) if sample % 2 == 0 else (1, 0)):
+                frames[viewer], _ = devices[viewer].capture("body-settle", pixels_only=True)
+            end = [capture_scene_snapshot(device) for device in devices]
+            clips = {}
+            if action_interval(before, last_end, end, clip_window=clips) is None:
+                report["stopped"] = "journal-changed"
+                return
+            result = {"clips": clips}
+            for viewer, role in enumerate(("host", "guest")):
+                result[role] = {}
+                measure_capture(frames[viewer], viewer, result[role])
+            report.setdefault("samples", []).append(result)
+            last_end = end
+        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+            report["stopped"] = "capture-unavailable"
+            return
+
+
 def host_action_allowed(pixels):
     # A moving or unmeasurable background cannot isolate passive-screen motion.
     for role in ("host", "guest"):
@@ -1104,6 +1128,9 @@ def run(args):
         summary["host_action"] = {"host_gesture_sent": False}
         if host_action_allowed(summary["body_pixel_hints"]):
             attempt_host_action((host, guest), scene_before, summary["host_action"], motion_end)
+        elif motion_end is not None:
+            observe_unconfirmed_bodies((host, guest), scene_before, motion_end,
+                                       summary.setdefault("body_settle", {}))
     except Exception as error:
         summary["error"] = type(error).__name__
         (args.private / "failure-stage.txt").write_text(str(error))

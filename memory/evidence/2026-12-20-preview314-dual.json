@@ -1,0 +1,132 @@
+{
+  "version": 314,
+  "build": 50650631129,
+  "run": 50656078377,
+  "job": 156308200751,
+  "lab": "f5e5d785b4f3c182c1bb53ec3866c8c8b793a1ab",
+  "preflight": "success",
+  "both": "Launch accepted, no tutorial or fallback action, ISO selected and opened",
+  "room_joined": true,
+  "installed": true,
+  "discovery": true,
+  "start": true,
+  "resources": {
+    "host": "both-types-same-folder",
+    "guest": "both-types-same-folder"
+  },
+  "grace": {
+    "samples": 8,
+    "host": {
+      "changed_frames": 5,
+      "pause_glyph": 8,
+      "decode_errors": 0
+    },
+    "guest": {
+      "changed_frames": 4,
+      "pause_glyph": 8,
+      "decode_errors": 0
+    }
+  },
+  "ordered": true,
+  "pads": "both-pads-observed",
+  "position": [
+    "forward",
+    "forward2",
+    "forward3",
+    "turn1",
+    "turn2",
+    "turn3",
+    "turn4",
+    "turn5"
+  ],
+  "gestures": [
+    "host",
+    "guest"
+  ],
+  "clips": {
+    "host-move": {
+      "host": {
+        "count": 3,
+        "tail": [
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 4,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    },
+    "guest-move": {
+      "host": {
+        "count": 3,
+        "tail": [
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 5,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    }
+  },
+  "layer": {
+    "host": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 5,
+        "LATER_DRAW": 5,
+        "DEPTH_FAR_VISIBLE": 5,
+        "BASE_VISIBLE": 5
+      }
+    },
+    "guest": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 2,
+        "LATER_DRAW": 2,
+        "DEPTH_FAR_VISIBLE": 2,
+        "BASE_VISIBLE": 2
+      }
+    }
+  },
+  "pixels": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "hostFire": false,
+  "artifact": 17379148680,
+  "review": 50659620733,
+  "reviewJob": 156319256560,
+  "shape": "Exact color before each own move: split legs, continuous, alignment deviations at legs and boots for both. Host after host move: holes. Remaining five frames absent. No alternate shapes or LATER_CLEAR reported.",
+  "limits": "No extra grace needed, no reciprocal silhouette or movement proof. Cannot determine cause of partial coverage or missing colors.",
+  "after": "169 tests. Report alignment region and up to three read-only pairs after failed motion gate. Never used to authorize action."
+}

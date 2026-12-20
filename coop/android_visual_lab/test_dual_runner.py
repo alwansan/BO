@@ -525,6 +525,32 @@ class MotionTests(unittest.TestCase):
                                  {"host": [], "guest": ["recent-clip-sample-behind", "recent-clip-sample-inside",
                                                        "recent-guest-only-pose-delta"]})
 
+    def test_body_settle_never_replaces_motion_or_uses_revoked_frames(self):
+        from dual_runner import observe_unconfirmed_bodies, host_action_allowed
+        from unittest.mock import Mock
+        import json
+        for revoke, count in ((True, 1), (False, 3)):
+            devices = (Mock(), Mock())
+            for device in devices:
+                device.capture.return_value = ("private", None)
+            def measure(path, viewer, info):
+                info["idle_palette"] = "silhouette"
+                return (960, 540, 123, 456, {"private": 1})
+            report = {}
+            with patch("dual_runner.capture_scene_snapshot", side_effect=range(6)), \
+                 patch("dual_runner.action_interval", side_effect=[{}, None if revoke else {}, {}]) as check, \
+                 patch("dual_runner.measure_capture", side_effect=measure) as read:
+                observe_unconfirmed_bodies(devices, [], ["previous"], report)
+            self.assertEqual(len(report["samples"]), count)
+            self.assertEqual(read.call_count, 2*count)
+            self.assertEqual(check.call_args_list[1].args[1], [0, 1])
+            self.assertEqual(report.get("stopped"), "journal-changed" if revoke else None)
+            self.assertFalse(host_action_allowed(report))
+            self.assertNotIn("private", json.dumps(report))
+            for device in devices:
+                device.capture.assert_called_with("body-settle", pixels_only=True)
+                device.adb.assert_not_called()
+
     def test_host_action_requires_each_direction(self):
         from dual_runner import host_action_allowed
         good = dict(both_views_before=True, both_views_after=True, passive_view_shift=True,
