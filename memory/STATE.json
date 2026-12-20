@@ -1,4 +1,17 @@
 {
+  "dec20Preview293": {
+    "run": 50574952157,
+    "source": "9025d7bf6ac5b2c5b125ce643a62d8b0104c6649",
+    "status": "queued",
+    "local": {
+      "visualLab": 123,
+      "prepare": 11,
+      "syntheticFilmReentry": true,
+      "guestControlSyntheticUBSan": true
+    },
+    "sharedGameplay": false,
+    "next": "Verify candidate metadata and encrypted delivery. Then run paired host-start-only, inspect bounded post-launch samples, resource opens, host and guest control diagnostics."
+  },
   "dec20Preview292": {
     "run": 50557460014,
     "source": "025926b2ce4298f278852100bb7fb74953da962f",
