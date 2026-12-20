@@ -1,3 +1,6 @@
+## Preview292 — [50558969917](https://github.com/alwansan/BO/actions/runs/50558969917)
+نجح البناء 50557460014 على 025926b2ce4298f278852100bb7fb74953da962f، الحجم 22330471، SHA256 27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51. تجربة واحدة على 3c20dd2، job 156004883720. لا تكررها. افحص recent-pair-4m وrecent-guest-heading واتجاه الطرفين وclip_before وpixels_before وresource-hints. لا تعتمد الألوان البديلة لإثبات الظهور.
+
 ## Preview292 — [50557460014](https://github.com/alwansan/BO/actions/runs/50557460014)
 أُطلق البناء على 025926b بعد نجاح 112/112 و11/11 واختبار TLS بمواضع اصطناعية. تحقق من البصمة قبل تجربة مزدوجة واحدة. افحص recent-pair-4m وrecent-guest-heading واتجاه الطرفين ومجال الكاميرا وresource-hints. الألوان البديلة للتشخيص فقط.
 

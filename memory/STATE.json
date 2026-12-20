@@ -2,14 +2,34 @@
   "dec20Preview292": {
     "run": 50557460014,
     "source": "025926b2ce4298f278852100bb7fb74953da962f",
-    "status": "dispatched",
+    "status": "success",
     "local": {
       "visualLab": 112,
       "prepare": 11,
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Verify APK hash and dual uniqueness. Inspect 4m stop, heading thresholds, simultaneous headings, clip histories, host resource hints and exact pixels."
+    "next": "Read 50558969917 room_joined. Inspect 4m stop, guest heading changes, simultaneous facing, ordered clip samples, resource hints and reciprocal pixels. Do not duplicate.",
+    "job": 156000187527,
+    "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
+    "bytes": 22330471,
+    "encryptedArtifact": 17337714295,
+    "metadataArtifact": 17338450694,
+    "checks": {
+      "debugSignature": true,
+      "jniExport": true,
+      "packageActivity": true,
+      "noOriginalAssets": true,
+      "wire": 14,
+      "profile": 14
+    },
+    "dual": {
+      "run": 50558969917,
+      "job": 156004883720,
+      "lab": "3c20dd23b9843cfecba16e6d5a2dc0f61ffa1fab",
+      "status": "in_progress",
+      "mode": "fixture-provider"
+    }
   },
   "dec20Preview291": {
     "run": 50547901405,
