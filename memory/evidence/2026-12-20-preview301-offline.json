@@ -1,0 +1,18 @@
+{
+  "run":50600750842,
+  "job":156134883834,
+  "apkRun":50599590686,
+  "lab":"49c8620b353680af71a98c75b4f7b6c8c062d523",
+  "scope":"Offline synthetic guest in emulator gameplay; no real network peer",
+  "step":"measured",
+  "phase":"draw",
+  "gpu":{"replay":3,"passed":3,"zero":0,"unavailable":0,"unused":0},
+  "targets":{"TARGET_SAME":8,"DISPLAY_1":8,"LAYER_COMPOSED":12,"DRAW_EXACT":8,"FRONT_MISS":8},
+  "frames":24,
+  "exactScreenScanlines":24,
+  "exactSilhouettes":15,
+  "shapeMismatch":7,
+  "edgeOrIncomplete":2,
+  "horizontalShiftStableBackground":false,
+  "sharedGameplayVerified":false
+}

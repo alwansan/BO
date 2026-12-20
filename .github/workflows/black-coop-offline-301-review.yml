@@ -1,0 +1,44 @@
+name: Review existing Preview301 projection samples
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-offline-301-review.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: coop/android_visual_lab
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Prepare local frame reader
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python3 -B -m unittest discover -s coop/android_visual_lab -p test_review_offline.py
+      - name: Verify fixed encrypted artifact from run 50600750842
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api repos/alwansan/BO/actions/artifacts/17355333985/zip > offline.zip
+          echo "d953f3f7664c003e93c1776668fdae4dc98021e985a5445cb0a04b3654315c15  offline.zip" | sha256sum -c -
+          unzip -p offline.zip evidence.tar.gz.cms > offline.cms
+      - name: Authenticate evidence and measure locally without uploading frames
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          archive="$RUNNER_TEMP/offline.tar.gz"
+          trap 'rm -f "$archive"' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in "$RUNNER_TEMP/offline.cms" -out "$archive"
+          unset PRIVATE_KEY
+          python3 -B coop/android_visual_lab/review_offline.py < "$archive"
