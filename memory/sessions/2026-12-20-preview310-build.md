@@ -1,0 +1,2 @@
+## 2026-12-20 — [بناء 310](https://github.com/alwansan/BO/actions/runs/50635218194) على [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop)
+طُلب البناء عند 6a1ccec. تغيير 309 يخص مختبر اختيار الملف فقط. المتابعة مفعلة. عند النجاح تحقق من البصمة وملفات المصدر واقرأ OFFLINE_PREVIEW في 304 وافحص عدم التكرار قبل تجربة dual واحدة عبر fixture-provider وحدّث المتابعة. راجع chooser_action_accepted ثم اختيار الملف وفتحه وroom_joined. لا تكرر 309.
