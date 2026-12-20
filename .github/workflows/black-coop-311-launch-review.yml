@@ -1,0 +1,54 @@
+name: Classify existing 311 guest launch failure
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-311-launch-review.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify pinned 50642321307 evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api repos/alwansan/BO/actions/artifacts/17372911505/zip > paired.zip
+          echo "edb933350329872d129282f5bcf83d248a38e47880dbc227b4f39c101a5f5979  paired.zip" | sha256sum -c -
+          unzip -p paired.zip evidence.tar.gz.cms > paired.cms
+      - name: Classify guest launch and focus
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          archive="$RUNNER_TEMP/paired.tar.gz"
+          trap 'rm -f "$archive"' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in "$RUNNER_TEMP/paired.cms" -out "$archive"
+          unset PRIVATE_KEY
+          python3 - "$archive" <<'PY'
+          import sys, tarfile, xml.etree.ElementTree as ET
+          with tarfile.open(sys.argv[1], "r:gz") as archive:
+              files={m.name:m for m in archive if m.isreg() and m.size<4000000}
+              def read(name):
+                  m=files.get('./bootstrap-guest/launch-01'+name)
+                  return archive.extractfile(m).read() if m else b''
+              launch=read('.txt').lower()
+              print('LAUNCH_311 command', [k for k in ['returncode=1\n','returncode=255','starting: intent','error','exception','timeout','failed','closed','offline','broken pipe','deadobject','transaction','killed','signal','adb:'] if k.encode() in launch])
+              for i in range(3):
+                  pre='-settled'*i
+                  try:
+                      nodes=list(ET.fromstring(read(pre+'.xml')).iter('node'))
+                  except Exception:
+                      nodes=[]
+                  labels=[k for k in ['Viewing full screen','Got it','Wait','Close app','Choose ISO','Allow','Not now','OK'] if any(n.get('text')==k for n in nodes)]
+                  packages=[p for p in ['android','com.android.systemui','com.google.android.apps.nexuslauncher','com.android.launcher3','org.bocoop.black.roomnet','com.android.permissioncontroller'] if any(n.get('package')==p for n in nodes)]
+                  focus=[l for suffix in ['-display.txt','-window.txt'] for l in read(pre+suffix).splitlines() if b'mCurrentFocus=' in l]
+                  known=[k for k in ['roomnet','nexuslauncher','launcher3','Immersive','Cling','SystemUI','NotificationShade','Application Not Responding','isn\'t responding','null','Splash Screen','Starting','StatusBar','Error','Permission'] if any(k.lower().encode() in l.lower() for l in focus)]
+                  print('LAUNCH_311',i,labels,packages,known,'cling',any(n.get('resource-id')=='android:id/immersive_cling_title' for n in nodes),'anr',b'org.bocoop.black.roomnet' in read(pre+'-anr.txt'))
+          PY
