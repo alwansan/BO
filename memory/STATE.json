@@ -29,6 +29,13 @@
       "lab": "3c20dd23b9843cfecba16e6d5a2dc0f61ffa1fab",
       "status": "in_progress",
       "mode": "fixture-provider"
+    },
+    "afterBuildActorScope": {
+      "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",
+      "inPreview292": false,
+      "ubsanNativeInbox": true,
+      "prepare": 11,
+      "scope": "host episode, roster, epoch and common post-read freshness timestamp; no actor dispatch"
     }
   },
   "dec20Preview291": {

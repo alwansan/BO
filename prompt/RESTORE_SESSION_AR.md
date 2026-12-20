@@ -1,4 +1,5 @@
 ## Preview292 — [50558969917](https://github.com/alwansan/BO/actions/runs/50558969917)
+تعديل b8319ae بعد البناء فقط: ربط فحص الموارد بمحاولة التحميل وقائمة اللاعبين وفحص صلاحية الأوامر بعد قراءة الموارد. نجح UBSan للمدخلات و11/11 للتجهيز، دون إنشاء لاعب.
 نجح البناء 50557460014 على 025926b2ce4298f278852100bb7fb74953da962f، الحجم 22330471، SHA256 27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51. تجربة واحدة على 3c20dd2، job 156004883720. لا تكررها. افحص recent-pair-4m وrecent-guest-heading واتجاه الطرفين وclip_before وpixels_before وresource-hints. لا تعتمد الألوان البديلة لإثبات الظهور.
 
 ## Preview292 — [50557460014](https://github.com/alwansan/BO/actions/runs/50557460014)
