@@ -5,7 +5,8 @@
     "sha256":"f0884427e0fdc5b6e06d49473fbf765cc8abc8285f66a236534be4faf60861e0",
     "offline":{"run":50600750842,"job":156134883834,"lab":"49c8620b353680af71a98c75b4f7b6c8c062d523","mode":"baseline","iso":"fixture-provider"},
     "result":{"frames":24,"exact":15,"exactScanlines":24,"stableShift":false,"layerComposed":12},
-    "next":"Review existing encrypted 301 frames for boot taper, shifts and background categories. Do not repeat the baseline.",
+    "review":{"run":50602130517,"boots":11,"shifts":6,"gridRun":50602403795,"gridUnknown":6},
+    "next":"302: offline delayed window and same-draw depth control. No duplicate 301 measurements.",
     "sharedGameplay":false
   },
   "dec20Preview300": {

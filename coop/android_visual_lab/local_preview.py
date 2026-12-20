@@ -105,7 +105,17 @@ def motion(poses):
     return False
 
 
-def observe(device, anchor, report):
+def displacement_counts(poses):
+    counts = {"left": 0, "right": 0, "unknown": 0, "changed-samples": 0, "stable-samples": 0}
+    for a, b in zip(poses, poses[1:]):
+        if not a or not b or a[:2] != b[:2] or abs(a[2]-b[2]) < max(4, a[0]//100):
+            continue
+        counts["left" if b[2] < a[2] else "right"] += 1
+        counts[background_hint(a, b)] += 1
+    return counts
+
+
+def observe(device, anchor, report, *, settle=False):
     deadline = time.monotonic()+360
     while time.monotonic() < deadline:
         current = capture_scene_snapshot(device)
@@ -118,6 +128,15 @@ def observe(device, anchor, report):
         time.sleep(2)
     else:
         raise RuntimeError("no submission")
+    if settle:
+        # Sample later than the first 301 window. Never bridge a pause or
+        # process change, or join a displacement across the settling gap.
+        report["step"] = "settle"
+        time.sleep(16)
+        settled = capture_scene_snapshot(device)
+        if phase(anchor, settled) != "draw" or settled.room_rows[:len(current.room_rows)] != current.room_rows:
+            raise RuntimeError("settling invalidated")
+        current = settled
     report["step"] = "measure"
     images = []
     start = time.monotonic()
@@ -141,6 +160,7 @@ def observe(device, anchor, report):
         diagnostics.append(info)
     boot_poses = [pose if info.get("boot_taper") else None for pose, info in zip(poses, diagnostics)]
     report.update(step="measured", frames=diagnostics, exact=sum(bool(p) for p in poses),
+                  shifts=displacement_counts(poses), boot_shifts=displacement_counts(boot_poses),
                   boot_taper_frames=sum(bool(p) for p in boot_poses),
                   boot_taper_motion=motion(boot_poses),
                   horizontal_shift_stable_background=motion(poses))
@@ -157,11 +177,11 @@ def main(work):
         require_emulator_fixture(device.serial, device.adb("shell", "getprop", "ro.kernel.qemu"))
         versions = re.findall(rb"(?m)^\s*versionCode=(\d+)\b",
                               device.adb("shell", "dumpsys", "package", device.package))
-        if versions not in ([b"299"], [b"300"], [b"301"]):
+        if versions not in ([b"299"], [b"300"], [b"301"], [b"302"]):
             raise RuntimeError("Unexpected preview build")
         report["step"] = "overlay"
         anchor = launch(device, report)
-        observe(device, anchor, report)
+        observe(device, anchor, report, settle=versions == [b"302"])
         return 0
     except Exception as error:
         report["error"] = type(error).__name__

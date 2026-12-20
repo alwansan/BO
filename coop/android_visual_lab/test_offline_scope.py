@@ -8,6 +8,25 @@ def snap(*events, pid=1):
 
 
 class OfflineScope(unittest.TestCase):
+    def test_displacements_keep_unknown_and_separate_missing_frames(self):
+        from local_preview import displacement_counts
+        def pose(x):
+            return (960,540,x,400,{})
+        counts = displacement_counts([pose(100),pose(110),None,pose(80),pose(71),pose(73)])
+        self.assertEqual(counts, {"left":1, "right":1, "unknown":2,
+                                  "stable-samples":0, "changed-samples":0})
+
+    def test_settle_revalidates_before_capture(self):
+        from local_preview import observe
+        from unittest.mock import patch, Mock
+        device = Mock()
+        current = snap(ARM, SCENE, DRAW)
+        for invalid in (snap(ARM, SCENE, DRAW, b"APP_ACTIVITY_PAUSED"), snap(ARM, SCENE, DRAW, pid=2)):
+            with patch("local_preview.time.sleep"), patch("local_preview.capture_scene_snapshot",
+                    side_effect=[current, invalid]), self.assertRaisesRegex(RuntimeError, "settling invalidated"):
+                observe(device, snap(), {}, settle=True)
+        device.capture.assert_not_called()
+
     def test_private_target_categories_only(self):
         from scene_gap_summary import preview_target_interval
         def log(*events):
@@ -16,11 +35,13 @@ class OfflineScope(unittest.TestCase):
             return Snapshot((b"123",), rows)
         result = preview_target_interval(log(), log(b"BO_PREVIEW_DRAW_EXACT",
             b"BO_PREVIEW_TARGET_OTHER", b"BO_PREVIEW_FRONT_MISS", b"BO_PREVIEW_DISPLAY_1",
-            b"BO_PREVIEW_LAYER_COMPOSED"))
+            b"BO_PREVIEW_LAYER_COMPOSED", b"BO_PREVIEW_DEPTH_FAR_BLOCKED",
+            b"BO_PREVIEW_DEPTH_FAR_VISIBLE"))
         self.assertEqual(result["counts"], dict(DRAW_EXACT=1, TARGET_OTHER=1,
-                                                FRONT_MISS=1, DISPLAY_1=1, LAYER_COMPOSED=1))
+                                                FRONT_MISS=1, DISPLAY_1=1, LAYER_COMPOSED=1,
+                                                DEPTH_FAR_BLOCKED=1, DEPTH_FAR_VISIBLE=1))
         for invalid in ([b"BO_PREVIEW_PRIVATE"], [b"BO_PREVIEW_DRAW_MISS"]*13,
-                        [b"BO_PREVIEW_LAYER_COMPOSED"]*13):
+                        [b"BO_PREVIEW_LAYER_COMPOSED"]*13, [b"BO_PREVIEW_DEPTH_NO_BASE"]*13):
             self.assertEqual(preview_target_interval(log(), log(*invalid)),
                              {"status": "invalid-preview-trace"})
 

@@ -184,6 +184,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             ordered('ResetFrame','WaitValue(f.value)','vkGetQueryPoolResults',
                     'BO_BODY_GPU_ZERO','vkDestroyQueryPool','f.bodyMeasured = false')
             ordered('ResetFrame','WaitValue(f.value)','FinishPreview(sample)')
+            ordered('Begin','info.queryCount = 2','vkCmdResetQueryPool(Cb(), pool, 0, 2)')
+            ordered('Draw','k.zwrite','frame.bodyMeasured = true','separate && !k.sten',
+                    'probe.wmask = 0','EnsurePipeline(probe','vkCmdSetViewport(Cb(), 0, 1, &farView)',
+                    'vkCmdBeginQuery(Cb(), frame.bodyQuery, 1, 0)',
+                    'vkCmdEndQuery(Cb(), frame.bodyQuery, 1)','frame.farMeasured = true',
+                    'CopyPreview(previewLayer_, 0)')
+            ordered('ResetFrame','WaitValue(f.value)','if (f.farMeasured)',
+                    'BO_PREVIEW_DEPTH_NO_BASE','BO_PREVIEW_DEPTH_FAR_BLOCKED',
+                    'vkDestroyQueryPool','f.farMeasured = false')
             ordered('Draw','ro.kernel.qemu','vkCmdEndQuery','if (separate && !previewPending_',
                     'previewCount_ < 12u','CopyPreview(previewLayer_, 0)')
             ordered('Draw','offlineBody','ro.kernel.qemu','!draw_ds_ || !k.zen', 'k.zwrite',
