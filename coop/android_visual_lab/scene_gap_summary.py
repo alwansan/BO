@@ -713,11 +713,15 @@ def summarize_story_interval(before, after, role):
                                           *PROP_DIAGNOSTICS[role])
                    if code in codes]
     diagnostics.extend(motion_window_hints(codes, role))
+    pad = (b"ORIGINAL_LOCAL_CONTROL_PAD_SHAPE_NO_INPUT_PROOF" if role == "host"
+           else b"GUEST_LOCAL_CONTROL_PAD_SHAPE_ONLY")
+    prepare = steps[0][1]
     return {
         "status": "observed" if observed or diagnostics else "no_story_marker_observed",
         "clip_history": clip_history(codes),
         "observedChecklist": observed,
         "pairedCommitOrder": paired_commit_order(codes, role),
+        "padAfterPrepare": prepare in codes and pad in codes[codes.index(prepare)+1:],
         "furthestChecklistEvidence": observed[-1] if observed else None,
         "firstUnobserved": next((name for name, code in steps if code not in codes), None),
         "diagnostics": diagnostics,

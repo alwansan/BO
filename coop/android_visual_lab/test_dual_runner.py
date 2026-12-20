@@ -11,22 +11,27 @@ class DualRunnerTests(unittest.TestCase):
         from unittest.mock import Mock
         ok = dict(status="observed", firstUnobserved=None, pairedCommitOrder=True,
                   furthestChecklistEvidence="commit", diagnostics=["control-scripted", "control-no-source"])
-        pad = dict(ok, diagnostics=["control-pad-shape-only"])
+        pad = dict(ok, padAfterPrepare=True)
         waiting = dict(host=ok, guest=pad)
-        ready = dict(host=pad, guest=ok)
+        ready = dict(host=pad, guest=pad)
+        host_only = dict(host=pad, guest=ok)
         revoked = dict(host=pad, guest=dict(ok, diagnostics=["local-scene-revoked"]))
         for start, later, samples, result in (
-                (ready, revoked, 0, "host-pad-observed"),
-                (waiting, ready, 1, "host-pad-observed"),
+                (ready, revoked, 0, "both-pads-observed"),
+                (waiting, ready, 1, "both-pads-observed"),
                 (waiting, revoked, 1, "journal-blocked"),
                 (revoked, ready, 0, "journal-blocked"),
+                (host_only, ready, 1, "both-pads-observed"),
+                (host_only, host_only, 24, "no-guest-pad-observed"),
+                (waiting, host_only, 24, "no-guest-pad-observed"),
+                (dict(host=ok, guest=ok), dict(host=ok, guest=ok), 24, "neither-pad-observed"),
                 (waiting, waiting, 24, "no-host-pad-observed")):
             gate, devices = {}, (Mock(), Mock())
             with patch("dual_runner.time.sleep"), patch("dual_runner.time.monotonic", return_value=0), \
                  patch("dual_runner.capture_scene_snapshot") as capture, \
                  patch("dual_runner.summarize_story_pair", return_value=later):
                 self.assertEqual(wait_for_control(devices, (None, None), start, gate),
-                                 result == "host-pad-observed")
+                                 result == "both-pads-observed")
             self.assertEqual(gate["control_wait"], {"samples": samples, "result": result})
             self.assertEqual(capture.call_count, samples*2)
             for device in devices:

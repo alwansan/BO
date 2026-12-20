@@ -427,19 +427,21 @@ def observe_late_scene(devices, before, progress, summary):
 
 
 def wait_for_control(devices, before, progress, gate):
-    # Preview292 exposes control shape only on the host. The marker is
-    # historical, not proof of guest control, movement or current readiness.
+    # Preview293+ reports separate control shapes. These are historical
+    # observations within PREPARE, never proof of movement or present control.
     report = gate["control_wait"] = {"samples": 0, "result": "journal-blocked"}
     deadline = time.monotonic() + 480
     for sample in range(25):
         if not motion_allowed(progress):
             return False
-        diagnostics = progress["host"]["diagnostics"]
-        if "control-pad-shape-only" in diagnostics:
-            report["result"] = "host-pad-observed"
+        host_pad = progress["host"].get("padAfterPrepare") is True
+        guest_pad = progress["guest"].get("padAfterPrepare") is True
+        if host_pad and guest_pad:
+            report["result"] = "both-pads-observed"
             return True
         if sample == 24 or time.monotonic() + 18 > deadline:
-            report["result"] = "no-host-pad-observed"
+            report["result"] = ("no-guest-pad-observed" if host_pad else
+                                "no-host-pad-observed" if guest_pad else "neither-pad-observed")
             return False
         time.sleep(18)
         host, guest = map(capture_scene_snapshot, devices)

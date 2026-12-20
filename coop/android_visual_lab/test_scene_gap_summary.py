@@ -220,6 +220,21 @@ class SceneGapTests(unittest.TestCase):
         for items in ([pulse]*181, [pulse+b" private"], [b"BO_FILM_SAMPLE_C6"]):
             self.assertEqual(trace(launch, *items), {"status": "invalid_film_trace"})
 
+    def test_pad_observation_is_role_specific_and_after_prepare(self):
+        from scene_gap_summary import STORY_STEPS
+        stamp = b"1795000000000 "
+        before = Snapshot(ID, (self.anchor,), (stamp+b"ROOM_JOINED",))
+        host = b"ORIGINAL_LOCAL_CONTROL_PAD_SHAPE_NO_INPUT_PROOF"
+        guest = b"GUEST_LOCAL_CONTROL_PAD_SHAPE_ONLY"
+        for role, own, other in (("host", host, guest), ("guest", guest, host)):
+            prepare = STORY_STEPS[role][0][1]
+            for codes, expected in (((own,), False), ((own, prepare), False),
+                                    ((prepare, other), False), ((prepare, own), True)):
+                after = Snapshot(ID, before.rows, before.room_rows+tuple(stamp+c for c in codes))
+                result = summarize_story_interval(before, after, role)
+                self.assertEqual(result["padAfterPrepare"], expected)
+                self.assertFalse(result["pairedCommitOrder"])
+
     def test_guest_control_trace_never_sets_host_control_or_commit(self):
         stamp = b"1795000000000 "
         before = Snapshot(ID, (self.anchor,), (stamp+b"ROOM_JOINED",))
