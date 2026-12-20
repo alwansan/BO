@@ -1,3 +1,6 @@
+## Preview292 — [50564672238](https://github.com/alwansan/BO/actions/runs/50564672238)
+تجربة على b992ae4، job 156022853257. لا تكررها. افحص resource_open_hint وstage_open_diagnostic وsecond_movie_check قبل الحركة. نجح 115/115 محلياً، دون تغيير APK.
+
 ## Preview292 — 50562091522 مكتملة
 المضيف local-ready والضيف prepare مع stream حتى B4. ضغط واحد لكل طرف؛ لا حركة. لا تستنتج عدد الملفات من accepted المدمج. الدليل memory/evidence/2026-12-20-preview292-stream.json. أضيف تلخيص مؤشرات نجاح فتح الملفين مع تخفيف قراءة الواجهة في العينات 9–24 وفحص تحرير الضغط الأول.
 

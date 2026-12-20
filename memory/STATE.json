@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Compare direct resource_open_hint with deduplicated stage_open_diagnostic; guest stalled after streaming on 50562091522.",
+    "next": "Compare resource_open_hint with streaming buckets and second_movie_check; verify commit before movement. Same Preview292 APK.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
@@ -24,16 +24,12 @@
       "profile": 14
     },
     "dual": {
-      "run": 50562091522,
-      "job": 156014754730,
-      "lab": "dc953e9de26019672560fbcc0a55ccd013dcd11f",
-      "status": "success",
+      "run": 50564672238,
+      "job": 156022853257,
+      "lab": "b992ae44bbc57e63dc767390858d69fd62075956",
+      "status": "in_progress",
       "mode": "fixture-provider",
-      "visualLabTests": 113,
-      "roomJoined": true,
-      "hostStart": true,
-      "gestures": [],
-      "sharedGameplay": false
+      "visualLabTests": 115
     },
     "afterBuildActorScope": {
       "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",
@@ -48,6 +44,18 @@
       "lab": "3c20dd23b9843cfecba16e6d5a2dc0f61ffa1fab",
       "status": "success",
       "mode": "fixture-provider",
+      "roomJoined": true,
+      "hostStart": true,
+      "gestures": [],
+      "sharedGameplay": false
+    },
+    "secondDual": {
+      "run": 50562091522,
+      "job": 156014754730,
+      "lab": "dc953e9de26019672560fbcc0a55ccd013dcd11f",
+      "status": "success",
+      "mode": "fixture-provider",
+      "visualLabTests": 113,
       "roomJoined": true,
       "hostStart": true,
       "gestures": [],
