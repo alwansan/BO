@@ -1,4 +1,16 @@
 {
+  "dec20Preview292": {
+    "run": 50557460014,
+    "source": "025926b2ce4298f278852100bb7fb74953da962f",
+    "status": "dispatched",
+    "local": {
+      "visualLab": 112,
+      "prepare": 11,
+      "realTlsSyntheticPoses": true
+    },
+    "sharedGameplay": false,
+    "next": "Verify APK hash and dual uniqueness. Inspect 4m stop, heading thresholds, simultaneous headings, clip histories, host resource hints and exact pixels."
+  },
   "dec20Preview291": {
     "run": 50547901405,
     "source": "ef9cbf19f7329ca7fe698113208730a133b1c86a",
