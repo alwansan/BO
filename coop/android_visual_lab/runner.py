@@ -98,6 +98,23 @@ def fixture_launcher_wait_target(xml):
     return select_target(ET.tostring(buttons[0]), {"Wait"}, {"android"})
 
 
+def observe_picker(xml, packages, summary):
+    nodes = list(ET.fromstring(xml).iter("node"))
+    if nodes and all(node.get("package") in packages for node in nodes):
+        summary["picker_observed"] = True
+        if summary.get("chooser_action_attempted"):
+            summary["picker_observed_after_action"] = True
+
+
+def chooser_action_accepted(result):
+    lines = result.stdout.splitlines()
+    return (result.returncode == 0
+            and [line for line in lines if line.startswith(b"INSTRUMENTATION_RESULT: BO_CHOOSER_CLICK=")]
+            == [b"INSTRUMENTATION_RESULT: BO_CHOOSER_CLICK=true"]
+            and [line for line in lines if line.startswith(b"INSTRUMENTATION_CODE:")]
+            == [b"INSTRUMENTATION_CODE: -1"])
+
+
 def fixture_chooser(xml, package, serial, adb, summary):
     # After one normal tap, allow one node action on a freshly observed
     # unchanged dialog. Never retry by coordinates or while a picker owns it.
@@ -123,8 +140,8 @@ def fixture_chooser(xml, package, serial, adb, summary):
         summary["chooser_action_attempted"] = True
         response = adb("shell", "am", "instrument", "-w", "-r", "-e", "bo_action", "chooser",
                        "org.bocoop.black.fixture.ui/org.bocoop.black.fixture.FixtureUiInstrumentation",
-                       timeout=60, check=False)
-        summary["chooser_action_accepted"] = b"INSTRUMENTATION_RESULT: BO_CHOOSER_CLICK=true" in response.splitlines()
+                       timeout=60, check=False, return_result=True)
+        summary["chooser_action_accepted"] = chooser_action_accepted(response)
     return True
 
 
@@ -386,6 +403,7 @@ def run(args):
         picker_packages = {"com.android.documentsui", "com.google.android.documentsui"}
         provider_reopens = 0
         provider_recent_reset = False
+        observe_picker(xml, picker_packages, summary)
         for step in range(16):
             confirmation = immersive_confirmation_target(xml)
             imported = import_confirmation_target(xml, args.package)
@@ -462,6 +480,7 @@ def run(args):
                 summary["import_ui_wait_observations"] = summary.get("import_ui_wait_observations", 0) + 1
             time.sleep(3)
             xml = capture(f"02-import-{step:02d}")
+            observe_picker(xml, picker_packages, summary)
         if args.smart_startup:
             policy = StartupPolicy()
             # Two translated engines can spend longer in original video

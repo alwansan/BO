@@ -11,6 +11,31 @@ from runner import contains_package, drawer_entry_target, fixture_launcher_wait_
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def test_picker_observation_is_independent_of_click_and_import(self):
+        from runner import observe_picker
+        report = {}
+        picker = '<node package="picker"/>'
+        observe_picker(picker, {"picker"}, report)
+        self.assertEqual(report, {"picker_observed": True})
+        report.update(chooser_action_attempted=True, chooser_action_accepted=False)
+        for xml in ("<hierarchy/>", '<node package="app">'+picker+'</node>'):
+            observe_picker(xml, {"picker"}, report)
+            self.assertNotIn("picker_observed_after_action", report)
+        observe_picker(picker, {"picker"}, report)
+        self.assertTrue(report["picker_observed_after_action"])
+        self.assertFalse(report["chooser_action_accepted"])
+        self.assertNotIn("iso_filename_selected", report)
+
+    def test_chooser_requires_unambiguous_instrumentation_success(self):
+        from runner import chooser_action_accepted
+        click = b"INSTRUMENTATION_RESULT: BO_CHOOSER_CLICK=true\r\n"
+        ok = b"INSTRUMENTATION_CODE: -1\r\n"
+        for code, data in ((1, click+ok), (0, click), (0, ok), (0, click+click+ok),
+                           (0, click+ok+ok), (0, click+ok.replace(b"-1", b"0")),
+                           (0, click+click.replace(b"true", b"false")+ok)):
+            self.assertFalse(chooser_action_accepted(subprocess.CompletedProcess([], code, data)))
+        self.assertTrue(chooser_action_accepted(subprocess.CompletedProcess([], 0, click+ok)))
+
     def test_fixture_chooser_bounds_and_revalidates_recovery(self):
         from runner import fixture_chooser
         from unittest.mock import Mock
@@ -19,7 +44,9 @@ class VisualRunnerTests(unittest.TestCase):
         button = (f'<node package="{app}" text="Choose ISO" resource-id="android:id/button1" '
                   'enabled="true" clickable="true" bounds="[10,20][30,40]"/>')
         xml = "<hierarchy>"+title+button+"</hierarchy>"
-        adb = Mock(side_effect=[b"1", b"", b"1", b"INSTRUMENTATION_RESULT: BO_CHOOSER_CLICK=true\n"])
+        response = subprocess.CompletedProcess([], 0, b"INSTRUMENTATION_RESULT: BO_CHOOSER_CLICK=true\n"
+                                                    b"INSTRUMENTATION_CODE: -1\n")
+        adb = Mock(side_effect=[b"1", b"", b"1", response])
         report = dict(iso_filename_selected=False)
         def handle(data):
             return fixture_chooser(data, app, "emulator-5554", adb, report)

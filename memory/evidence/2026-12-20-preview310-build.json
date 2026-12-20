@@ -1,0 +1,29 @@
+{
+  "version": 310,
+  "build": 50635218194,
+  "source": "6a1ccecbead3de854b5e55465c861d70213a0831",
+  "observer": 156242820971,
+  "job": 156243046644,
+  "encryptedArtifact": 17369714780,
+  "metadataArtifact": 17370506197,
+  "apkBytes": 22345063,
+  "apkSha256": "aaf2b543cf46a6ceb6309e69465086afa4278eb4c6bd75d6441282a530077137",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "8a7021f2c40a99b55a655b08416810626c1bfbf8f17ed8698cffee65cd619901",
+  "presentationLocalAndBuildSha256": "cf38462b8832f50ee98844ab77c5d72c7d423dd1f79b7ff7b3fa8b9da90b529c",
+  "importerLocalAndBuildSha256": "97dbb96082ea518cc7e7dd47b992b6318d0d4f93ba38772bcf2e2dfb2c03b15b",
+  "offline304Rechecked": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "dualRun": 50636684702,
+  "dualJob": 156247397005,
+  "lab": "234f9ee8af4a04dca34081df199ad332417c0887",
+  "postDispatchOnly": "162 lab tests. Separate unambiguous instrumentation result and observed picker UI. No clone or gameplay acceptance."
+}
