@@ -15,10 +15,12 @@ class OfflineScope(unittest.TestCase):
                          for code in (b"anchor", *events))
             return Snapshot((b"123",), rows)
         result = preview_target_interval(log(), log(b"BO_PREVIEW_DRAW_EXACT",
-            b"BO_PREVIEW_TARGET_OTHER", b"BO_PREVIEW_FRONT_MISS", b"BO_PREVIEW_DISPLAY_1"))
+            b"BO_PREVIEW_TARGET_OTHER", b"BO_PREVIEW_FRONT_MISS", b"BO_PREVIEW_DISPLAY_1",
+            b"BO_PREVIEW_LAYER_COMPOSED"))
         self.assertEqual(result["counts"], dict(DRAW_EXACT=1, TARGET_OTHER=1,
-                                                FRONT_MISS=1, DISPLAY_1=1))
-        for invalid in ([b"BO_PREVIEW_PRIVATE"], [b"BO_PREVIEW_DRAW_MISS"]*13):
+                                                FRONT_MISS=1, DISPLAY_1=1, LAYER_COMPOSED=1))
+        for invalid in ([b"BO_PREVIEW_PRIVATE"], [b"BO_PREVIEW_DRAW_MISS"]*13,
+                        [b"BO_PREVIEW_LAYER_COMPOSED"]*13):
             self.assertEqual(preview_target_interval(log(), log(*invalid)),
                              {"status": "invalid-preview-trace"})
 

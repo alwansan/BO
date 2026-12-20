@@ -1,0 +1,18 @@
+{
+  "run":50598222777,
+  "job":156127027280,
+  "apkRun":50597374596,
+  "lab":"e129d801f8dbecb6bb4b0393fa03f5f99b2669df",
+  "scope":"offline synthetic guest, Android emulator",
+  "step":"measured",
+  "phase":"draw",
+  "gpu":{"replay":3,"passed":3,"zero":0,"unused":0,"unavailable":0},
+  "targets":{"TARGET_SAME":8,"DISPLAY_1":8,"DRAW_EXACT":8,"FRONT_MISS":8},
+  "frames":24,
+  "idlePaletteAbsent":24,
+  "nearIdlePaletteAbsent":24,
+  "exact":0,
+  "horizontalShiftStableBackground":false,
+  "limits":"16 sampled rows; exact palette lost before display gamma. Cannot identify which subsequent pass changed the pixels. Counts are not matched to Android captures.",
+  "sharedGameplayVerified":false
+}

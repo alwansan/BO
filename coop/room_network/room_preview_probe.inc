@@ -48,3 +48,29 @@
         Destroy(sample.buffer);
         sample = {};
     }
+    Target previewLayer_{};
+    uint64_t previewSequence_ = 0, previewActive_ = 0;
+    unsigned previewReports_ = 0;
+    bool StartPreviewLayer(Target& source) {
+        previewActive_ = 0;
+        auto& im = previewLayer_.img;
+        if (source.img.fmt != kBgra || !source.w || !source.h ||
+            source.w > 4096 || source.h > 4096) return false;
+        if (im && (im.w != source.w || im.h != source.h)) Retire(im);
+        if (!im && !CreateImage(im, kBgra, source.w, source.h, 1, 1, 1,
+                VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT |
+                VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
+                VK_IMAGE_VIEW_TYPE_2D)) return false;
+        if (!im.view || !im.attach) {
+            Retire(im);
+            return false;
+        }
+        EndRender();
+        Transition(im, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
+        VkClearColorValue transparent{};
+        VkImageSubresourceRange range{VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
+        vkCmdClearColorImage(Cb(), im.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+                             &transparent, 1, &range);
+        source.previewLayerId = previewActive_ = ++previewSequence_;
+        return true;
+    }

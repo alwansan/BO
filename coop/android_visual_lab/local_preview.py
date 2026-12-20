@@ -154,7 +154,7 @@ def main(work):
         require_emulator_fixture(device.serial, device.adb("shell", "getprop", "ro.kernel.qemu"))
         versions = re.findall(rb"(?m)^\s*versionCode=(\d+)\b",
                               device.adb("shell", "dumpsys", "package", device.package))
-        if versions not in ([b"299"], [b"300"]):
+        if versions not in ([b"299"], [b"300"], [b"301"]):
             raise RuntimeError("Unexpected preview build")
         report["step"] = "overlay"
         anchor = launch(device, report)

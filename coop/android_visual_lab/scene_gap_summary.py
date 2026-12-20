@@ -218,7 +218,7 @@ def preview_target_interval(before, after):
         return {"status": error}
     allowed = {f"{site}_{kind}" for site in ("DRAW", "FRONT")
                for kind in ("EXACT", "MISS", "REVERSED")}
-    allowed.update(("TARGET_SAME", "TARGET_OTHER", "TARGET_SKIPPED", "COPY_UNAVAILABLE",
+    allowed.update(("TARGET_SAME", "TARGET_OTHER", "TARGET_SKIPPED", "COPY_UNAVAILABLE", "LAYER_COMPOSED",
                     "DISPLAY_0", "DISPLAY_1", "DISPLAY_2", "DISPLAY_3"))
     counts = {}
     for row in rows:
@@ -232,7 +232,7 @@ def preview_target_interval(before, after):
         if key not in allowed:
             return {"status": "invalid-preview-trace"}
         counts[key] = counts.get(key, 0) + 1
-    for prefix in ("DRAW_", "FRONT_", "TARGET_", "DISPLAY_", "COPY_"):
+    for prefix in ("DRAW_", "FRONT_", "TARGET_", "DISPLAY_", "COPY_", "LAYER_"):
         if sum(n for k, n in counts.items() if k.startswith(prefix)) > (24 if prefix == "COPY_" else 12):
             return {"status": "invalid-preview-trace"}
     return {"status": "observed" if counts else "no-marker", "counts": counts}

@@ -56,7 +56,62 @@ INPUTS = BASE_FILES + GAME_FILES + ('src/game/exit_menu.cpp','src/game/difficult
 def observe_body_samples(text, name):
     text = once(text, '#include <vulkan/vulkan.h>',
                 '#include <vulkan/vulkan.h>\n#include <sys/system_properties.h>', name)
-    text = once(text, 'struct Target {', 'struct Target {\n    unsigned previewSerial = 0;', name)
+    text = once(text, 'struct Target {', '''struct Target {
+    unsigned previewSerial = 0;
+    uint64_t previewLayerId = 0;''', name)
+    # Keep world depth testing but isolate the synthetic guest from later
+    # scene color passes. Only combine the layer on its matching present.
+    text = once(text, 'float4 psmain(O i) : SV_Target {\n    float4 c = 0;',
+        '''float4 psPreview(O i) : SV_Target {
+    return img.SampleLevel(ls, i.uv, 0);
+}
+float4 psmain(O i) : SV_Target {
+    float4 c = 0;''', name)
+    anchor = '    BeginRender(draw_rt_ ? &draw_rt_->img : nullptr, draw_ds_ ? &draw_ds_->img : nullptr);'
+    text = once(text, anchor + '\n    if (draw_rt_) draw_rt_->drawn = true;',
+        '''    const bool offlineBody = roomBody && SimpleState(s, kMBlendColor) == 0x424f4832u;
+    bool separate = false;
+    if (offlineBody) {
+        char emulator[PROP_VALUE_MAX]{};
+        if (__system_property_get("ro.kernel.qemu", emulator) == 1 && emulator[0] == '1') {
+            if (!draw_rt_ || !draw_ds_ || !k.zen || k.zwrite || k.blend ||
+                !StartPreviewLayer(*draw_rt_)) return;
+            separate = true;
+        }
+    }
+    if (separate) BeginRender(&previewLayer_.img, &draw_ds_->img);
+    else {
+    ''' + anchor + '''
+        if (draw_rt_) draw_rt_->drawn = true;
+    }''', name)
+    anchor = '    VkRenderingAttachmentInfoKHR ca{VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO_KHR};\n    ca.imageView = swap_views_[index];'
+    text = once(text, anchor, '''    VkPipeline previewPipe = VK_NULL_HANDLE;
+    VkDescriptorSet previewSet = VK_NULL_HANDLE;
+    if (pipe && previewActive_ && t && t->previewLayerId == previewActive_ &&
+        t->img.w == previewLayer_.img.w && t->img.h == previewLayer_.img.h && !crt) {
+        previewPipe = FullScreenPipeline(kBlitHlsl, "psPreview", swap_fmt_, VK_FORMAT_UNDEFINED, true);
+        if (previewPipe) {
+            Transition(previewLayer_.img, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+            const VkImageView layerViews[4] = {previewLayer_.img.view, lut_.view, VK_NULL_HANDLE, VK_NULL_HANDLE};
+            const VkSampler layerSamplers[4] = {point_, point_, point_, point_};
+            previewSet = Set(layerViews, layerSamplers);
+        }
+    }
+''' + anchor, name)
+    text = once(text, '    RenderUi();\n    if (dynamic_)',
+        '''    if (previewPipe && previewSet) {
+        // Same letterbox viewport, scissor and UV rectangle as the game.
+        vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, previewPipe);
+        BindSet(previewSet, cbuf.off, cbuf.off);
+        vkCmdDraw(cb, 3, 1, 0, 0);
+        if (previewReports_++ < 12u) LOGR("BO_PREVIEW_LAYER_COMPOSED");
+    }
+    RenderUi();
+    if (dynamic_)''', name)
+    text = once(text, '    Submit(false, shown);',
+                '''    if (!previewActive_ && previewLayer_.img) Retire(previewLayer_.img);
+    previewActive_ = 0;
+    Submit(false, shown);''', name)
     text = once(text, '    struct Alloc {\n        VkBuffer buf;',
                 (HERE/'room_network/room_preview_probe.inc').read_text(encoding='utf-8') +
                 '\n    struct Alloc {\n        VkBuffer buf;', name)
@@ -128,13 +183,9 @@ def observe_body_samples(text, name):
             vkCmdEndQuery(Cb(), frame.bodyQuery, 0);
             frame.bodyMeasured = true;
         }
-        if (roomBody && SimpleState(s, kMBlendColor) == 0x424f4832u &&
-            draw_rt_ && !previewPending_ && previewCount_ < 12u && bodyDraws_ % 9u == 1u) {
-            char qemu[PROP_VALUE_MAX]{};
-            if (__system_property_get("ro.kernel.qemu", qemu) == 1 && qemu[0] == '1') {
-                draw_rt_->previewSerial = previewPending_ = ++previewCount_;
-                CopyPreview(*draw_rt_, 0);
-            }
+        if (separate && !previewPending_ && previewCount_ < 12u && bodyDraws_ % 9u == 1u) {
+            draw_rt_->previewSerial = previewPending_ = ++previewCount_;
+            CopyPreview(previewLayer_, 0);
         }''', name)
 
 SKIP_VIDEO = '''void SkipVideo(X86Context&, uint8_t*) {

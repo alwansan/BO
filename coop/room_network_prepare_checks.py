@@ -184,10 +184,15 @@ class RoomNetPrepareTests(unittest.TestCase):
             ordered('ResetFrame','WaitValue(f.value)','vkGetQueryPoolResults',
                     'BO_BODY_GPU_ZERO','vkDestroyQueryPool','f.bodyMeasured = false')
             ordered('ResetFrame','WaitValue(f.value)','FinishPreview(sample)')
-            ordered('Draw','vkCmdEndQuery','previewCount_ < 12u','ro.kernel.qemu',
-                    'CopyPreview(*draw_rt_, 0)')
+            ordered('Draw','ro.kernel.qemu','vkCmdEndQuery','if (separate && !previewPending_',
+                    'previewCount_ < 12u','CopyPreview(previewLayer_, 0)')
+            ordered('Draw','offlineBody','ro.kernel.qemu','!draw_ds_ || !k.zen', 'k.zwrite',
+                    'StartPreviewLayer','BeginRender(&previewLayer_.img, &draw_ds_->img)', 'vkCmdDraw(')
+            ordered('DrawFrame','t->previewLayerId == previewActive_', 'psPreview',
+                    'Transition(previewLayer_.img', 'BindSet(set, cbuf.off',
+                    'BindSet(previewSet, cbuf.off', 'BO_PREVIEW_LAYER_COMPOSED', 'RenderUi()')
             ordered('Present','UploadTarget','AcquireImage','CopyPreview(*t, 1)',
-                    'previewPending_ = 0','DrawFrame(t, index)')
+                    'previewPending_ = 0','DrawFrame(t, index)','previewActive_ = 0','Submit(false, shown)')
             probe=text.split('void CopyPreview(',1)[1].split('struct Alloc {',1)[0]
             self.assertNotIn('Submit(',probe)
             self.assertIn('Transition(im, layout);',probe)
