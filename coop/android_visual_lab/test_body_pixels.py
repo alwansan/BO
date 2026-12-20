@@ -222,6 +222,7 @@ class BodyPixels(unittest.TestCase):
                 self.assertIsNone(capture_silhouette(frame, 160, 96, viewer, info))
                 if label == "alignment":
                     self.assertEqual(info.pop("alignment_region"), "both")
+                    self.assertEqual(info.pop("lower_alignment"), "legs-boots")
                 self.assertEqual(info, dict(idle_palette="shape-mismatch",
                                             near_idle_palette="shape-mismatch", shape_rejection=label))
                 self.assertTrue(silhouette(self.image(viewer), 160, 96, viewer, info))
@@ -231,13 +232,17 @@ class BodyPixels(unittest.TestCase):
         for viewer in (0, 1):
             info = {}
             frame = self.image(viewer)
-            for y in range(65, 88):
-                i = 3*(y*160+73)
-                frame[i:i+18] = bytes(18)
-            self.assertIsNone(silhouette(frame, 160, 96, viewer, info))
-            self.assertEqual(info["alignment_region"], "lower")
+            for start, stop, label in ((65, 88, "legs-boots"), (65, 80, "legs"), (80, 88, "boots")):
+                partial = frame.copy()
+                for y in range(start, stop):
+                    i = 3*(y*160+73)
+                    partial[i:i+18] = bytes(18)
+                self.assertIsNone(silhouette(partial, 160, 96, viewer, info))
+                self.assertEqual(info["alignment_region"], "lower")
+                self.assertEqual(info["lower_alignment"], label)
             self.assertTrue(silhouette(self.image(viewer), 160, 96, viewer, info))
             self.assertNotIn("alignment_region", info)
+            self.assertNotIn("lower_alignment", info)
 
     def test_passive_background_distinguishes_camera_shift_and_blank(self):
         from body_pixels import background_samples

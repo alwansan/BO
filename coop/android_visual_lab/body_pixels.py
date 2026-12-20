@@ -13,6 +13,7 @@ def silhouette(data, w, h, viewer, evidence=None, *, geometry=None):
     if evidence is not None:
         evidence.pop("shape_rejection", None)
         evidence.pop("alignment_region", None)
+        evidence.pop("lower_alignment", None)
     def mark(reason):
         if evidence is not None:
             evidence["idle_palette"] = reason
@@ -79,13 +80,18 @@ def _color_shape(data, w, h, color, mark, evidence=None, geometry=None, *, suppo
         centered = abs(row[0]+row[-1]-left-right) <= width*.36
         if not centered:
             if evidence is not None:
-                upper = lower = False
+                upper = legs = boots = False
                 for line, pixels in rows.items():
                     if abs(pixels[0]+pixels[-1]-left-right) > width*.36:
                         if (line-top)/height < .55:
                             upper = True
+                        elif (line-top)/height < .9:
+                            legs = True
                         else:
-                            lower = True
+                            boots = True
+                lower = legs or boots
+                if lower:
+                    evidence["lower_alignment"] = "legs-boots" if legs and boots else "legs" if legs else "boots"
                 evidence["alignment_region"] = "both" if upper and lower else "upper" if upper else "lower"
             return reject("alignment")
         if f < .15 and .3*width <= len(row) <= span <= .8*width:
@@ -317,7 +323,7 @@ def preview_bands(data, w, h):
 def measure_capture(path, viewer, evidence=None, *, offline=False):
     if evidence is not None:
         # Decode can fail before capture_silhouette resets previous hints.
-        for key in ("shape_rejection", "alignment_region", "near_idle_palette", "alternate_color_shapes",
+        for key in ("shape_rejection", "alignment_region", "lower_alignment", "near_idle_palette", "alternate_color_shapes",
                     "alternate_color_rejections", "screen_scanlines", "screen_bands", "boot_taper"):
             evidence.pop(key, None)
         evidence["idle_palette"] = "decode-failed"

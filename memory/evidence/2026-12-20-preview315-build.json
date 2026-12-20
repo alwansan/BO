@@ -1,0 +1,41 @@
+{
+  "version": 315,
+  "build": 50660095626,
+  "source": "8b0538796329f2da46fd31ce6d66672ea263bf03",
+  "observer": 156320754839,
+  "job": 156320884273,
+  "encryptedArtifact": 17379588768,
+  "metadataArtifact": 17379439012,
+  "apkBytes": 22345063,
+  "apkSha256": "befec4d9276338a1efe37f1b01fa924becf729de1257040fc2cc737e1b9203ab",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "8a7021f2c40a99b55a655b08416810626c1bfbf8f17ed8698cffee65cd619901",
+  "presentationLocalAndBuildSha256": "d817ab4bcc2e89a463a88ae88458c0cd6bc2592cd690df245f945dc1b0b2b29d",
+  "importerLocalAndBuildSha256": "3fa0a62230d0fbd063211133d602b79344d92d334d5dd49d4e9937024fe24575",
+  "offline304Rechecked": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "dualRun": 50661673569,
+  "dualJob": 156325658337,
+  "lab": "4006f7d8e7d4939ea4a6c8189fc8c86f161c5e3b",
+  "iso": "fixture-provider",
+  "laboratory": "Preflight passed. No gameplay acceptance.",
+  "postDispatchOnly": {
+    "tests": 169,
+    "diagnostic": "lower_alignment",
+    "synthetic": "test_preview_projection.cpp pinhole, unobstructed peer 2. z=300/350/400/450 cm, x=-100/-50/0/50/100 cm, yaw=-180 and +/-150/160/170 degrees.",
+    "total": 140,
+    "silhouette": 74,
+    "bootsOnly": 56,
+    "splitLegRejection": 10,
+    "legsAndBoots": 0,
+    "limits": "Does not establish the in-game camera, occlusion or missing color cause."
+  }
+}
