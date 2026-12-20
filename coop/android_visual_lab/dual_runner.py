@@ -685,7 +685,7 @@ def record_gpu_interval(report, step, start, end):
         for i, role in enumerate(("host", "guest"))}
 
 
-def position_guest(devices, before, report):
+def position_guest(devices, before, report, *, checkpoint=None):
     # Stock touch.cpp may discard look deltas on slow translated frames.
     # The guest fixture maps a held horizontal swipe to the stock right stick.
     # Never infer yaw from swipes or pad delivery.
@@ -738,12 +738,18 @@ def position_guest(devices, before, report):
         if not motion_allowed(progress):
             report["blocked"] = "journal-recheck"
             return False
-        behind = False
-        if delayed:
+        # A still-valid startup prefix can survive rollback of later rows.
+        # Chain all positioning snapshots, including travel vetoes.
+        if last_end is not None:
             settled = action_interval(before, last_end, start)
             if settled is None:
-                report["blocked"] = "settle-journal-changed"
+                report["blocked"] = "settle-journal-changed" if delayed else "between-position-journal-changed"
                 return False
+        last_end = start
+        if checkpoint is not None:
+            checkpoint[:] = start
+        behind = False
+        if delayed:
             record_clip_checkpoint(report, "settled-" + previous, progress)
             # 305 remained behind through settling with only 30 degrees
             # witnessed. Keep the existing two-turn budget and direction.
@@ -785,6 +791,8 @@ def position_guest(devices, before, report):
         if interval is None:
             report["blocked"] = "journal-changed"
             return False
+        if checkpoint is not None:
+            checkpoint[:] = end
         record_gpu_interval(report, step, start, end)
         if not advancing:
             report.setdefault("guest_look", {})[step] = touch_look_interval(start[1], end[1])
@@ -802,10 +810,10 @@ def position_guest(devices, before, report):
     return True
 
 
-def attempt_motion(devices, before, attempts, pixels, trace=None):
+def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=None):
     if trace is None:
         trace = {}
-    last_end = None
+    last_end = checkpoint
     # Revalidate BOTH process identities and both journals before each gesture.
     # One active role at a time; captures remain private. Input is not motion proof.
     for index, role in enumerate(("host", "guest")):
@@ -1126,10 +1134,11 @@ def run(args):
         progress = observe_late_scene((host, guest), scene_before, progress, summary)
         summary["motion_gate"] = {"initial_order_ok": motion_allowed(progress)}
         motion_end = None
+        checkpoint = []
         if wait_for_control((host, guest), scene_before, progress, summary["motion_gate"]) and position_guest(
-                (host, guest), scene_before, summary.setdefault("guest_positioning", {})):
+                (host, guest), scene_before, summary.setdefault("guest_positioning", {}), checkpoint=checkpoint):
             motion_end = attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"],
-                                        summary["body_pixel_hints"], summary["motion_gate"])
+                                        summary["body_pixel_hints"], summary["motion_gate"], checkpoint=checkpoint)
         summary["host_action"] = {"host_gesture_sent": False}
         if host_action_allowed(summary["body_pixel_hints"]):
             attempt_host_action((host, guest), scene_before, summary["host_action"], motion_end)

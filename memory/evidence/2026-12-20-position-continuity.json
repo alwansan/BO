@@ -1,0 +1,15 @@
+{
+  "base": "4d659d5f6ec7f0c735fd024a591c86eccf5b7f39",
+  "excludedFrom": 50661673569,
+  "scope": "Paired lab only. In-memory journal snapshots never exported.",
+  "tests": 170,
+  "syntheticRollback": [
+    "between-position-journal-changed",
+    "between-moves-journal-changed"
+  ],
+  "bothCases": {
+    "guestGestures": 1,
+    "hostGestures": 0
+  },
+  "gameplayProof": false
+}

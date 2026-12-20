@@ -1,3 +1,6 @@
+## 2026-12-20 — استمرارية السجل بين إيماءات التموضع
+لا تكرر [315](https://github.com/alwansan/BO/actions/runs/50661673569). افحص room_joined وalignment_region وbody_settle. بعد إطلاقها أضفنا فحص تراجع سجل الطرفين بين إيماءات الضيف وقبل حركة المضيف. نجح 170 اختبارًا، منها حالتا تراجع منعتا الإيماءة التالية. memory/evidence/2026-12-20-position-continuity.json
+
 ## 2026-12-20 — متابعة تركيب المجسّم بعد إطلاق [315](https://github.com/alwansan/BO/actions/runs/50661673569)
 لا تكرر 315. راجع room_joined وalignment_region وbody_settle. للبناء التالي فقط أضفنا present_windows لتمييز غياب الطلب عن عدم تركيب الطبقة على المحاكي. بصمة Vulkan الجديدة a36b2b2d32b4857b18d4ba42ab054619aa281975080eb67a4519ff29bc53abed. نجح 170 اختبارًا وفحص إعداد Vulkan واختبار C++ مع UBSan. لا إثبات للبكسلات. memory/evidence/2026-12-20-paired-present.json
 

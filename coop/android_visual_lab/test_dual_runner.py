@@ -308,7 +308,7 @@ class MotionTests(unittest.TestCase):
                  patch("dual_runner.measure_capture", return_value=None), \
                  patch("dual_runner.capture_scene_snapshot") as snapshot, \
                  patch("dual_runner.summarize_story_pair"), patch("dual_runner.motion_allowed", return_value=True), \
-                 patch("dual_runner.action_interval", side_effect=[{"guest": []}]*stop + [None]):
+                 patch("dual_runner.action_interval", side_effect=[{"guest": []}]*(2*stop) + [None]):
                 self.assertEqual(position_guest(devices, [None, None], report), stop == 7)
             devices[0].adb.assert_not_called()
             calls = devices[1].adb.call_args_list
@@ -405,7 +405,7 @@ class MotionTests(unittest.TestCase):
                      pair(n, ["behind"]*6) for n in (73, 77, 82, 87)] +
                      [final]), \
                  patch("dual_runner.action_interval", side_effect=[
-                     behind, behind, behind, settled, {"guest": ["recent-clip-sample-inside"]}]):
+                     *([behind]*6), settled, {"guest": ["recent-clip-sample-inside"]}]):
                 self.assertEqual(position_guest(devices, [None, None], report), settled is not None)
             self.assertEqual(report.get("continued_behind", []), ["turn4"] if heading == 30 else [])
             self.assertEqual(devices[1].adb.call_count, expected)
@@ -488,6 +488,26 @@ class MotionTests(unittest.TestCase):
                               tuple(b"1795000000000 " + c for c in codes)))
             return result
         moved = b"PAIR_RECENT_HOST_ONLY_POSE_DELTA"
+        from dual_runner import position_guest
+        for at_handoff in (False, True):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for device in devices:
+                device.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            checkpoint, trace, sent = [], {}, []
+            events = pair() + pair(moved) + (pair(moved) if at_handoff else []) + pair()
+            with patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", side_effect=[None, None, True, True, None, None]), \
+                 patch("dual_runner.capture_scene_snapshot", side_effect=events):
+                ready = position_guest(devices, pair(initial=True), trace, checkpoint=checkpoint)
+                self.assertEqual(ready, at_handoff)
+                if ready:
+                    self.assertEqual(checkpoint, pair(moved))
+                    attempt_motion(devices, pair(initial=True), sent, {}, trace, checkpoint=checkpoint)
+            self.assertEqual(trace["blocked"], "between-moves-journal-changed" if at_handoff
+                             else "between-position-journal-changed")
+            devices[0].adb.assert_not_called()
+            self.assertEqual(devices[1].adb.call_count, 1)
+            self.assertFalse(sent)
         for revoke in (True, False, "rollback"):
             devices = (Mock(package="app"), Mock(package="app"))
             for device in devices:
