@@ -291,6 +291,27 @@ class MotionTests(unittest.TestCase):
             for call in calls[4:]:
                 self.assertEqual(call.args[4:], ("826", "130", "186", "130", "2400"))
 
+    def test_guest_turn_stops_on_facing_or_large_change_without_pixel_credit(self):
+        from dual_runner import position_guest
+        from unittest.mock import Mock
+        for hint in ("recent-pair-2m-guest-toward", "recent-pair-2m-both-toward", "recent-guest-heading-150"):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for d in devices:
+                d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            pair = lambda code: {"host": {"diagnostics": []}, "guest": {"diagnostics": [code]}}
+            report = {}
+            with patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", return_value=None), \
+                 patch("dual_runner.capture_scene_snapshot"), patch("dual_runner.motion_allowed", return_value=True), \
+                 patch("dual_runner.summarize_story_pair", side_effect=[pair("recent-pair-4m"),
+                       pair("recent-pair-2m-host-toward"), pair(hint)]), \
+                 patch("dual_runner.action_interval", return_value={"guest": []}):
+                self.assertTrue(position_guest(devices, [None, None], report))
+            self.assertEqual(report["sent"], ["turn1"])
+            self.assertEqual(report["heading_stopped_before"], "turn2")
+            self.assertNotIn("silhouette", str(report))
+            devices[0].adb.assert_not_called()
+
     def test_guest_travel_veto_does_not_count_as_motion(self):
         from dual_runner import position_guest
         from unittest.mock import Mock

@@ -334,7 +334,8 @@ def run(args):
             # settings file through normal ADB storage, then reload normally.
             adb("shell", "am", "force-stop", args.package)
             from fixture_settings import enable_original_intro_skip
-            enable_original_intro_skip(adb, args.serial, args.package)
+            enable_original_intro_skip(adb, args.serial, args.package, guest_look=args.guest_look)
+            summary["guest_look_verified"] = args.guest_look
             summary["original_skip_intros_fixture_setting_verified"] = True
             summary["provider_step"] = "settings-relaunch"
             launch_activity(adb, private, summary, args.package, activity)
@@ -622,6 +623,7 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--guest-look", action="store_true")
     parser.add_argument("--serial", default="emulator-5554")
     parser.add_argument("--package", default="org.bocoop.black.roomnet")
     parser.add_argument("--iso-mode", choices=("saf", "app-external", "fixture-provider"), default="saf")

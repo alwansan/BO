@@ -566,9 +566,8 @@ def record_clip_checkpoint(report, step, progress):
 
 
 def position_guest(devices, before, report):
-    # Stock touch.cpp assigns Look on finger-down. Three horizontal drags
-    # total two screen widths (~180 degrees at default sensitivity). Actual
-    # orientation and separation are unknown until measured independently.
+    # Stock touch.cpp may discard look deltas on slow translated frames.
+    # Higher guest sensitivity is fixture-only. Never infer yaw from swipes.
     report["sent"] = []
     stop_forward = False
     for step in ("forward", "forward2", "forward3", "forward4", "turn1", "turn2", "turn3"):
@@ -607,6 +606,11 @@ def position_guest(devices, before, report):
         # The measurement phase independently rechecks surfaces and journals.
         if all(visible) or (not advancing and visible[1]):
             report["positioning_stopped_before"] = step
+            return True
+        if not advancing and any(code in ("recent-pair-2m-guest-toward",
+                                           "recent-pair-2m-both-toward", "recent-guest-heading-150")
+                                 for role in ("host", "guest") for code in progress[role]["diagnostics"]):
+            report["heading_stopped_before"] = step
             return True
         # A prior distance or in-frame hint only vetoes further travel.
         # It cannot attest current visibility, motion, or authorize fire.
@@ -779,9 +783,16 @@ def run(args):
                     "--fixture-apk", str(args.fixture_apk), "--smart-startup", "--stop-at-menu",
                     "--reduced-emulator-display", "--emulator-density", "120",
                     "--private", str(output), "--summary", str(report)]
+            if device is guest:
+                cmd.append("--guest-look")
             with (args.private / (output.name + "-runner.txt")).open("wb") as log:
                 result = subprocess.run(cmd, stdout=log, stderr=log, timeout=900, check=False)
-            return bootstrap_result(report, result, summary, "host" if device is host else "guest")
+            data = bootstrap_result(report, result, summary, "host" if device is host else "guest")
+            if data.get("guest_look_verified") is not (device is guest):
+                raise RuntimeError("Unexpected fixture sensitivity")
+            if device is guest:
+                summary["guest_look_setting"] = "touch-3.0"
+            return data
         # ARM translation, video and OCR for two simultaneous boots compete
         # heavily on one runner. Bootstrap serially, pause the first app using
         # normal Android lifecycle, then restore it for the actual paired test.

@@ -23,7 +23,7 @@
       "guestControlSyntheticUBSan": true
     },
     "sharedGameplay": false,
-    "next": "Review 50575819411 once; host-only wait in that run. Later lab commits require Preview293+ and both role-specific pad observations following PREPARE.",
+    "next": "Compare guest touch 3.0 with default on 50575819411: both saw >=4m, no 30 degree change marker, host inside and guest outside, no reciprocal pixels.",
     "job": 156055343704,
     "sha256": "de35608815ad4cee235ce147385a89194796e73e37534c19bae810f3e54914f7",
     "bytes": 22333983,
@@ -33,7 +33,15 @@
       "run": 50575819411,
       "job": 156057876691,
       "lab": "c991a4b2fb0546e176aa8ca84a7d322ce58df66c",
-      "status": "in_progress"
+      "status": "success",
+      "roomJoined": true,
+      "hostStart": true,
+      "gestures": [
+        "host",
+        "guest"
+      ],
+      "orderedCommit": true,
+      "sharedGameplay": false
     },
     "afterDispatchControlWait": {
       "source": "0409c6731aa3f8db8c0fbd5c3182227838fb3929",

@@ -4,18 +4,19 @@ import re
 import shlex
 
 
-def enable_original_intro_skip(adb, serial, package):
+def enable_original_intro_skip(adb, serial, package, *, guest_look=False):
     require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+", package):
         raise ValueError("Invalid fixture package")
     folder = f"/sdcard/Android/data/{package}/files"
     path = folder + "/black.toml"
+    settings = "skip_intros = true" + ("\\ntouch_sensitivity = 3.0" if guest_look else "")
     command = (f"test ! -e {path} && mkdir -p {folder} && "
-               f"printf 'skip_intros = true\\n' > {path}")
+               f"printf '{settings}\\n' > {path}")
     # run-as does not inherit the app process's external-storage mount access.
     # The emulator's ordinary ADB shell can provision this one absent fixture
     # file without root, chmod, SELinux changes, or changing game permissions.
     adb("shell", "sh", "-c", shlex.quote(command))
     actual = adb("exec-out", "cat", path)
-    if actual.strip() != b"skip_intros = true":
+    if actual.strip() != settings.replace("\\n", "\n").encode("ascii"):
         raise RuntimeError("Original intro setting not verified")
