@@ -1,3 +1,6 @@
+## Preview292 — [50571543498](https://github.com/alwansan/BO/actions/runs/50571543498)
+تجربة على 6452689، job 156044420436. لا تكررها. افحص motion_gate.control_wait ثم التباعد والاتجاه وclip_history والظهور المتبادل. نجح 119/119 محلياً. APK نفسه.
+
 ## Preview292 — 50568979049 مكتملة
 اكتشاف تلقائي دون إعادة وضغطة Start واحدة، وCOMMIT للطرفين. آخر ست عينات لكل طرف eye، لا تباعد مثبت ولا إطلاق. المضيف control-scripted وcontrol-no-source دون control-pad-shape-only. الدليل memory/evidence/2026-12-20-preview292-eye.json. التجربة التالية تنتظر مؤشر يد المضيف حتى 480 ثانية مع إعادة فحص السجلين. المؤشر لا يثبت تحكم الضيف.
 

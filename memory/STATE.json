@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Wait for host pad shape before positioning. Check control_wait, clip histories and separation. Host marker cannot establish guest control.",
+    "next": "Inspect motion_gate.control_wait, pair separation, heading, clip histories and reciprocal pixels. Host pad shape alone cannot establish guest control.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
@@ -24,22 +24,13 @@
       "profile": 14
     },
     "dual": {
-      "run": 50568979049,
-      "job": 156036222316,
-      "lab": "b9076ff674d05fd50546611f792e5557c9baa472",
-      "status": "success",
+      "run": 50571543498,
+      "job": 156044420436,
+      "lab": "645268992e5a7726a1a82eaed1de0ca2c7ea0f3b",
+      "status": "in_progress",
       "mode": "fixture-provider",
       "startup": "host-start-only",
-      "visualLabTests": 117,
-      "roomJoined": true,
-      "hostStart": true,
-      "discovery": true,
-      "orderedCommit": true,
-      "gestures": [
-        "host",
-        "guest"
-      ],
-      "sharedGameplay": false
+      "visualLabTests": 119
     },
     "afterBuildActorScope": {
       "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",
@@ -102,6 +93,24 @@
       "roomJoined": false,
       "hostStart": false,
       "guestPhase": "ERROR"
+    },
+    "fifthDual": {
+      "run": 50568979049,
+      "job": 156036222316,
+      "lab": "b9076ff674d05fd50546611f792e5557c9baa472",
+      "status": "success",
+      "mode": "fixture-provider",
+      "startup": "host-start-only",
+      "visualLabTests": 117,
+      "roomJoined": true,
+      "hostStart": true,
+      "discovery": true,
+      "orderedCommit": true,
+      "gestures": [
+        "host",
+        "guest"
+      ],
+      "sharedGameplay": false
     }
   },
   "dec20Preview291": {
