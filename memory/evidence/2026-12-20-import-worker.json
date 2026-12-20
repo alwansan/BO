@@ -1,0 +1,17 @@
+{
+  "base": "830a5a8814a489abe880b24c6430bb212f374946",
+  "excludedFromBuild": 50667674599,
+  "importerSha256": "28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3",
+  "scope": "Local follow-up for the next APK. Keep the 316 branch pinned through lab dispatch.",
+  "changes": [
+    "Move provider size query and private directory checks off the activity thread.",
+    "Use the descriptor fallback length for progress and free space.",
+    "Preserve 64 MiB reserve for unknown-length streams and reject excess bytes before writing."
+  ],
+  "checks": {
+    "room_network_prepare_checks": "16 passed",
+    "stagedGameImporterAndroid34": "javac passed with RoomDiagnostics stub",
+    "negativeCases": ["one byte below reserve", "overflowing size", "unknown length at reserve", "chunk exceeds declaration"]
+  },
+  "limits": "No physical clone trial. A blocked provider call can still delay cancellation. Unknown-length clean truncation remains possible."
+}

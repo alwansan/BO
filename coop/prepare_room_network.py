@@ -59,7 +59,11 @@ def profile_importer(text):
     # Capture its descriptor length before copying; pipes may return -1.
     text = once(text, '                if (isXboxImage(src) == Boolean.FALSE) {',
                 '''                long expected = size > 0 ? size : pfd.getStatSize();
-                if (isXboxImage(src) == Boolean.FALSE) {''', IMPORTER)
+                if (cancelled) {
+                    // The picker or descriptor may have taken time to return.
+                } else if (expected > 0 && !fitsPrivateCopy(dir.getUsableSpace(), expected)) {
+                    error = "Not enough free space for the disc image in this profile.";
+                } else if (isXboxImage(src) == Boolean.FALSE) {''', IMPORTER)
     text = once(text, 'if (!cancelled && size > 0 && copied != size) error = "The copy stopped early.";',
                 '''if (!cancelled && !completeCopy(part, copied, expected)) {
                             com.racas.black.coop.RoomDiagnostics.event("ISO_COPY_LENGTH_MISMATCH");
@@ -69,7 +73,7 @@ def profile_importer(text):
                             buf.flip();
                             while (buf.hasRemaining()) copied += dst.write(buf);
                             buf.clear();''', '''                        while (!cancelled) {
-                            int bytes = copyChunk(src, dst, buf);
+                            int bytes = copyChunk(src, dst, buf, dir, copied, expected);
                             if (bytes == -1) break;
                             copied += bytes;''', IMPORTER)
     # A reliable pipe may report a provider error at EOF, even when it
@@ -90,8 +94,26 @@ def profile_importer(text):
         if (name == null || !name.toLowerCase().endsWith(".iso")) {
             message("Import game", "Choose the game's disc image, a file ending in .iso.", () -> done.accept(false));
             return;
-        }''', '''        String name = "game.iso";
-        long size = size(uri);''', IMPORTER)
+        }''', '''        String name = "game.iso";''', IMPORTER)
+    # A cross-profile query may block. Keep it off the activity thread, and
+    # reserve space even for an opaque pipe with no length metadata.
+    start = text.index('        dir.mkdirs();')
+    end = text.index('        ProgressBar bar =', start)
+    text = text[:start] + text[end:]
+    text = once(text, '        bar.setIndeterminate(size <= 0);',
+                '        bar.setIndeterminate(true);', IMPORTER)
+    text = once(text, '            String error = null;', '''            String error = null;
+            long size = size(uri);
+            if (cancelled) {
+                main.post(() -> { progress.dismiss(); done.accept(false); });
+                return;
+            }''', IMPORTER)
+    text = once(text, '                long expected = size > 0 ? size : pfd.getStatSize();',
+                '''                if (!dir.isDirectory() && !dir.mkdirs() && !dir.isDirectory())
+                    throw new java.io.IOException("Private directory unavailable");
+                long expected = size > 0 ? size : pfd.getStatSize();
+                if (expected > 0) main.post(() -> bar.setIndeterminate(false));''', IMPORTER)
+    text = once(text, 'show(bar, text, c, size)', 'show(bar, text, c, expected)', IMPORTER)
     text = once(text, '            boolean ok = error == null && !cancelled && part.renameTo(iso);',
         '''            if (error == null && !cancelled && !verifiedCopy(part)) {
                 com.racas.black.coop.RoomDiagnostics.event("ISO_PRIVATE_IMAGE_INVALID");
@@ -100,14 +122,22 @@ def profile_importer(text):
             boolean ok = error == null && !cancelled && !iso.exists() && part.renameTo(iso);''', IMPORTER)
     start = text.index('    private String displayName(Uri uri) {')
     end = text.index('    private long size(Uri uri) {', start)
-    text = text[:start] + '''    // Only -1 is EOF. A provider with unknown length can stall after a valid header.
+    text = text[:start] + '''    private static boolean fitsPrivateCopy(long available, long bytes) {
+        return bytes > 0 && available >= (64L << 20) && bytes <= available - (64L << 20);
+    }
+
+    // Only -1 is EOF. A provider with unknown length can stall after a valid header.
     private static int copyChunk(java.nio.channels.ReadableByteChannel src,
                                  java.nio.channels.WritableByteChannel dst,
-                                 ByteBuffer buf) throws java.io.IOException {
+                                 ByteBuffer buf, File dir, long copied, long expected) throws java.io.IOException {
         buf.clear();
         int bytes = src.read(buf);
         if (bytes == -1) return -1;
         if (bytes <= 0) throw new java.io.IOException("No read progress");
+        if (expected > 0 && bytes > expected - copied)
+            throw new java.io.IOException("Image exceeds declared size");
+        if (expected <= 0 && !fitsPrivateCopy(dir.getUsableSpace(), bytes))
+            throw new java.io.IOException("Insufficient private space");
         buf.flip();
         while (buf.hasRemaining()) {
             if (dst.write(buf) <= 0) throw new java.io.IOException("No write progress");

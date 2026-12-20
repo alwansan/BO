@@ -19,11 +19,17 @@ class RoomNetPrepareTests(unittest.TestCase):
             java=(root/IMPORTER).read_text()
             self.assertNotIn('displayName(',java)
             self.assertIn('String name = "game.iso";',java)
+            chunk = 'int bytes = copyChunk(src, dst, buf, dir, copied, expected);'
+            self.assertLess(java.index('new Thread(() ->'), java.index('long size = size(uri);'))
+            self.assertLess(java.index('long size = size(uri);'), java.index('openFileDescriptor(uri'))
             self.assertLess(java.index('long expected = size > 0 ? size : pfd.getStatSize();'),
-                            java.index('int bytes = copyChunk(src, dst, buf);'))
+                            java.index('!fitsPrivateCopy(dir.getUsableSpace(), expected)'))
+            self.assertLess(java.index('!fitsPrivateCopy(dir.getUsableSpace(), expected)'),
+                            java.index('new FileOutputStream(part)'))
+            self.assertIn('show(bar, text, c, expected)', java)
             self.assertLess(java.index('out.getFD().sync()'),java.index('!completeCopy(part, copied, expected)'))
             self.assertLess(java.index('!completeCopy(part, copied, expected)'),java.index('!verifiedCopy(part)'))
-            self.assertLess(java.index('int bytes = copyChunk(src, dst, buf);'),
+            self.assertLess(java.index(chunk),
                             java.index('if (!cancelled && pfd.canDetectErrors()) pfd.checkError();'))
             self.assertLess(java.index('pfd.checkError();'),java.index('out.getFD().sync()'))
             self.assertLess(java.index('out.getFD().sync()'),java.index('!verifiedCopy(part)'))
@@ -46,14 +52,28 @@ class CopyHeader {
             public int write(ByteBuffer b) {sink.write(b.get()); return 1;}
         };
         ReadableByteChannel stream = Channels.newChannel(new ByteArrayInputStream(MAGIC));
-        assert copyChunk(stream, shortWriter, buf) == MAGIC.length;
+        long reserve = 64L << 20;
+        assert fitsPrivateCopy(reserve + MAGIC.length, MAGIC.length);
+        assert !fitsPrivateCopy(reserve + MAGIC.length - 1, MAGIC.length);
+        assert !fitsPrivateCopy(Long.MAX_VALUE, Long.MAX_VALUE);
+        File full = new File(args[0]) {
+            public long getUsableSpace() {return 64L << 20;}
+        };
+        for (long expected : new long[]{-1, 0, MAGIC.length-1}) {
+            try {
+                copyChunk(Channels.newChannel(new ByteArrayInputStream(MAGIC)),
+                          shortWriter, buf, full, 0, expected);
+                throw new AssertionError("oversize chunk written");
+            } catch (IOException denied) {assert sink.size() == 0;}
+        }
+        assert copyChunk(stream, shortWriter, buf, full, 0, MAGIC.length) == MAGIC.length;
         assert Arrays.equals(sink.toByteArray(), MAGIC);
-        assert copyChunk(stream, shortWriter, buf) == -1;
+        assert copyChunk(stream, shortWriter, buf, full, MAGIC.length, -1) == -1;
         Pipe pipe = Pipe.open();
         try (Pipe.SourceChannel stalled = pipe.source(); Pipe.SinkChannel writer = pipe.sink()) {
             stalled.configureBlocking(false);
             try {
-                copyChunk(stalled, shortWriter, buf);
+                copyChunk(stalled, shortWriter, buf, full, 0, -1);
                 throw new AssertionError("zero read accepted as EOF");
             } catch (IOException expected) {assert "No read progress".equals(expected.getMessage());}
         }
@@ -63,7 +83,7 @@ class CopyHeader {
             public int write(ByteBuffer b) {return 0;}
         };
         try {
-            copyChunk(Channels.newChannel(new ByteArrayInputStream(MAGIC)), stalledWriter, buf);
+            copyChunk(Channels.newChannel(new ByteArrayInputStream(MAGIC)), stalledWriter, buf, full, 0, MAGIC.length);
             throw new AssertionError("zero write accepted");
         } catch (IOException expected) {assert "No write progress".equals(expected.getMessage());}
         File part=new File(args[0]);
