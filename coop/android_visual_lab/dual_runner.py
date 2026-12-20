@@ -677,6 +677,9 @@ def left_correction_needed(previous, progress, behind=False):
 
 def record_gpu_interval(report, step, start, end):
     # Results are asynchronous. These are log windows, not frame IDs.
+    report.setdefault("depth_windows", {})[step] = {
+        role: preview_target_interval(start[i], end[i])
+        for i, role in enumerate(("host", "guest"))}
     report.setdefault("present_windows", {})[step] = {
         role: pair_present_interval(start[i], end[i])
         for i, role in enumerate(("host", "guest"))}

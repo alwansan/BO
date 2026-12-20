@@ -221,6 +221,7 @@ def preview_target_interval(before, after):
     allowed.update("DEPTH_"+kind for kind in (
         "FAR_BLOCKED", "FAR_VISIBLE", "FAR_MIXED", "INCONSISTENT", "NO_BASE", "UNAVAILABLE", "UNSUPPORTED"))
     allowed.update(("BASE_VISIBLE", "BASE_MIXED"))
+    allowed.update(("ZERO_INVERSE_HIT", "ZERO_BOTH_EMPTY"))
     allowed.update(("PRIOR_DRAW", "PRIOR_NONE", "LATER_DRAW", "LATER_CLEAR", "LATER_NONE"))
     allowed.update(("BANDS_DARK", "BANDS_TEXTURED", "BANDS_LOW_DETAIL"))
     allowed.update(("TARGET_SAME", "TARGET_OTHER", "TARGET_SKIPPED", "COPY_UNAVAILABLE", "LAYER_COMPOSED",
@@ -238,7 +239,7 @@ def preview_target_interval(before, after):
             return {"status": "invalid-preview-trace"}
         counts[key] = counts.get(key, 0) + 1
     for prefix in ("DRAW_", "FRONT_", "TARGET_", "DISPLAY_", "COPY_", "LAYER_", "DEPTH_",
-                   "BASE_", "BANDS_", "PRIOR_", "LATER_"):
+                   "BASE_", "ZERO_", "BANDS_", "PRIOR_", "LATER_"):
         if sum(n for k, n in counts.items() if k.startswith(prefix)) > (24 if prefix == "COPY_" else 12):
             return {"status": "invalid-preview-trace"}
     return {"status": "observed" if counts else "no-marker", "counts": counts}

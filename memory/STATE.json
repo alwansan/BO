@@ -1,4 +1,5 @@
 {
+  "dec20Dual315":{"run":50661673569,"job_id":156325658337,"build":50660095626,"lab":"4006f7d8e7d4939ea4a6c8189fc8c86f161c5e3b","evidence":"memory/evidence/2026-12-20-preview315-dual.json","nextVulkan":"2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c","tests":170,"shared_gameplay_verified":false},
   "dec20PositionContinuity":{"base":"4d659d5f6ec7f0c735fd024a591c86eccf5b7f39","evidence":"memory/evidence/2026-12-20-position-continuity.json","excludedFrom":50661673569,"tests":170},
   "dec20PairPresent":{"base":"576a6161d09a817c439b45029deea6fb4aa04d57","evidence":"memory/evidence/2026-12-20-paired-present.json","vulkan":"a36b2b2d32b4857b18d4ba42ab054619aa281975080eb67a4519ff29bc53abed","excludedFrom":50661673569,"tests":170,"next":"Read 315 room_joined and body_settle. New present_windows only after 315."},
   "dec20PairedBootHints":{"base":"61cbc3dcc39b89cc7e07d8324fd49e4d54c8f022","evidence":"memory/evidence/2026-12-20-paired-boot-hints.json","excludedFrom":50661673569,"tests":169,"next":"Read 315 room_joined, alignment_region and body_settle. No duplicate."},

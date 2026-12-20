@@ -364,7 +364,9 @@ public class IsoResult {
                     'vkCmdEndQuery(Cb(), frame.bodyQuery, 3)','frame.farMeasured = true',
                     'CopyPreview(previewLayer_, 0)')
             ordered('ResetFrame','WaitValue(f.value)','if (f.farMeasured)',
-                    'BO_PREVIEW_DEPTH_NO_BASE','BO_PREVIEW_DEPTH_FAR_BLOCKED',
+                    'farResult != VK_SUCCESS','BO_PREVIEW_DEPTH_NO_BASE',
+                    'BO_PREVIEW_ZERO_%s', 'controls[2] ? "INVERSE_HIT" : "BOTH_EMPTY"',
+                    'BO_PREVIEW_DEPTH_FAR_BLOCKED',
                     'vkDestroyQueryPool','f.farMeasured = false')
             ordered('Draw','ro.kernel.qemu','vkCmdEndQuery','if (separate && offlineBody && !previewPending_',
                     'previewCount_ < 12u','CopyPreview(previewLayer_, 0)')

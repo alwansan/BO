@@ -45,6 +45,11 @@ class OfflineScope(unittest.TestCase):
             rows = tuple(b"12-20 07:32:30.000 123 456 I BLACK: "+code
                          for code in (b"anchor", *events))
             return Snapshot((b"123",), rows)
+        hit, empty = b"BO_PREVIEW_ZERO_INVERSE_HIT", b"BO_PREVIEW_ZERO_BOTH_EMPTY"
+        self.assertEqual(preview_target_interval(log(), log(hit, empty))["counts"],
+                         {"ZERO_INVERSE_HIT": 1, "ZERO_BOTH_EMPTY": 1})
+        self.assertEqual(preview_target_interval(log(), log(*([hit, empty]*6), hit)),
+                         {"status": "invalid-preview-trace"})
         result = preview_target_interval(log(), log(b"BO_PREVIEW_DRAW_EXACT",
             b"BO_PREVIEW_TARGET_OTHER", b"BO_PREVIEW_FRONT_MISS", b"BO_PREVIEW_DISPLAY_1",
             b"BO_PREVIEW_LAYER_COMPOSED", b"BO_PREVIEW_DEPTH_FAR_BLOCKED",

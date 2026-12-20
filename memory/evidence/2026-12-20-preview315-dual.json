@@ -1,0 +1,581 @@
+{
+  "run": 50661673569,
+  "job_id": 156325658337,
+  "build": 50660095626,
+  "lab": "4006f7d8e7d4939ea4a6c8189fc8c86f161c5e3b",
+  "evidence": "memory/evidence/2026-12-20-preview315-dual.json",
+  "nextVulkan": "2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c",
+  "tests": 170,
+  "shared_gameplay_verified": false,
+  "preflight": "success",
+  "room_joined": true,
+  "installed_pair_matches_input": true,
+  "joined_via_discovery": true,
+  "host_start_pressed": true,
+  "bootstrap": {
+    "host": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "fixture_launcher_wait_attempted": false,
+      "chooser_tap_attempted": true,
+      "chooser_action_attempted": false,
+      "chooser_action_accepted": false,
+      "picker_observed": true,
+      "picker_observed_after_action": false,
+      "launch_immersive_tap": false,
+      "provider_step": "picker-ui",
+      "launch_result": "accepted",
+      "status": "ok"
+    },
+    "guest": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "fixture_launcher_wait_attempted": false,
+      "chooser_tap_attempted": true,
+      "chooser_action_attempted": false,
+      "chooser_action_accepted": false,
+      "picker_observed": true,
+      "picker_observed_after_action": false,
+      "launch_immersive_tap": false,
+      "provider_step": "picker-ui",
+      "launch_result": "accepted",
+      "status": "ok"
+    }
+  },
+  "scene_grace": {
+    "samples": 8,
+    "host": {
+      "changed_frames": 4,
+      "pause_glyph": 8,
+      "decode_errors": 0
+    },
+    "guest": {
+      "changed_frames": 5,
+      "pause_glyph": 8,
+      "decode_errors": 0
+    }
+  },
+  "resource_open_hint": {
+    "host": "both-types-same-folder",
+    "guest": "both-types-same-folder"
+  },
+  "movement_gestures_sent": [
+    "host",
+    "guest"
+  ],
+  "body_pixel_hints": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "body_settle": {
+    "samples": [
+      {
+        "clips": {
+          "host": {
+            "count": 0,
+            "tail": []
+          },
+          "guest": {
+            "count": 1,
+            "tail": [
+              "inside"
+            ]
+          }
+        },
+        "host": {
+          "idle_palette": "silhouette"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      {
+        "clips": {
+          "host": {
+            "count": 2,
+            "tail": [
+              "inside",
+              "inside"
+            ]
+          },
+          "guest": {
+            "count": 1,
+            "tail": [
+              "inside"
+            ]
+          }
+        },
+        "host": {
+          "idle_palette": "silhouette"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      {
+        "clips": {
+          "host": {
+            "count": 0,
+            "tail": []
+          },
+          "guest": {
+            "count": 1,
+            "tail": [
+              "inside"
+            ]
+          }
+        },
+        "host": {
+          "idle_palette": "silhouette"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      }
+    ]
+  },
+  "body_gpu_diagnostic": {
+    "host": {
+      "status": "observed",
+      "replay": 8,
+      "passed": 7,
+      "zero": 0,
+      "unavailable": 0,
+      "unused": 1
+    },
+    "guest": {
+      "status": "observed",
+      "replay": 10,
+      "passed": 3,
+      "zero": 2,
+      "unavailable": 0,
+      "unused": 5
+    }
+  },
+  "body_layer_diagnostic": {
+    "host": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 7,
+        "LATER_DRAW": 7,
+        "DEPTH_FAR_VISIBLE": 7,
+        "BASE_VISIBLE": 7
+      }
+    },
+    "guest": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 5,
+        "LATER_DRAW": 5,
+        "DEPTH_FAR_VISIBLE": 3,
+        "BASE_VISIBLE": 3,
+        "DEPTH_NO_BASE": 2
+      }
+    }
+  },
+  "motion_gate": {
+    "initial_order_ok": true,
+    "control_wait": {
+      "samples": 16,
+      "result": "both-pads-observed"
+    },
+    "host-move-host": {
+      "before": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "edge-or-incomplete",
+        "near_idle_palette": "edge-or-incomplete"
+      }
+    },
+    "host-move-guest": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "clip_before": {
+      "host-move": {
+        "host": {
+          "count": 96,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 124,
+          "tail": [
+            "both-axes",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      },
+      "guest-move": {
+        "host": {
+          "count": 102,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 132,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      }
+    },
+    "clip_windows": {
+      "host-move": {
+        "host": {
+          "count": 3,
+          "tail": [
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 4,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      },
+      "guest-move": {
+        "host": {
+          "count": 4,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 4,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      }
+    },
+    "gpu_windows": {
+      "host-move": {
+        "host": {
+          "status": "no-marker",
+          "replay": 0,
+          "passed": 0,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        },
+        "guest": {
+          "status": "observed",
+          "replay": 1,
+          "passed": 0,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        }
+      },
+      "guest-move": {
+        "host": {
+          "status": "observed",
+          "replay": 1,
+          "passed": 0,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        },
+        "guest": {
+          "status": "no-marker",
+          "replay": 0,
+          "passed": 0,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        }
+      }
+    },
+    "host-move-pose-hints": {
+      "host": [
+        "recent-clip-sample-inside",
+        "recent-window-local-pose-sampled",
+        "recent-window-local-pose-delta",
+        "recent-window-input-sampled"
+      ],
+      "guest": [
+        "recent-clip-sample-inside",
+        "recent-window-local-pose-sampled",
+        "recent-window-input-sampled"
+      ]
+    },
+    "guest-move-host": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "guest-move-guest": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "guest-move-pose-hints": {
+      "host": [
+        "recent-clip-sample-inside",
+        "recent-pair-4m",
+        "recent-window-local-pose-sampled",
+        "recent-window-input-sampled",
+        "recent-window-input-move"
+      ],
+      "guest": [
+        "recent-clip-sample-inside",
+        "recent-pair-4m",
+        "recent-window-local-pose-sampled",
+        "recent-window-local-pose-delta",
+        "recent-window-input-sampled",
+        "recent-window-input-move"
+      ]
+    }
+  },
+  "positioning": [
+    "forward",
+    "forward2",
+    "forward3",
+    "turn1",
+    "turn2",
+    "turn3",
+    "turn4",
+    "turn5"
+  ],
+  "positionPixels": {
+    "forward": {
+      "host": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "forward2": {
+      "host": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "forward3": {
+      "host": {
+        "idle_palette": "shape-mismatch",
+        "shape_rejection": "split-legs",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "forward4": {
+      "host": {
+        "idle_palette": "shape-mismatch",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "turn1": {
+      "host": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "turn2": {
+      "host": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "turn3": {
+      "host": {
+        "idle_palette": "shape-mismatch",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "turn4": {
+      "host": {
+        "idle_palette": "shape-mismatch",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "turn5": {
+      "host": {
+        "idle_palette": "shape-mismatch",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    }
+  },
+  "film": {
+    "host": {
+      "samples": 31,
+      "continuous": 30,
+      "order": [
+        "prepare",
+        "local-scene-qualified",
+        "local-ready",
+        "peer-ready",
+        "commit"
+      ]
+    },
+    "guest": {
+      "samples": 29,
+      "continuous": 28,
+      "order": [
+        "prepare",
+        "local-scene-qualified",
+        "ready-queued",
+        "ready-sent",
+        "commit"
+      ]
+    }
+  },
+  "extra_journal_samples": "not reported",
+  "limitations": "No matched reciprocal gesture endpoints. Delayed query results cannot explain a particular capture. New zero diagnostics excluded from 315."
+}

@@ -286,7 +286,12 @@ float4 psmain(O i) : SV_Target {
                 VkResult farResult = vkGetQueryPoolResults(dev_, f.bodyQuery, 1, 3, sizeof(controls),
                     controls, sizeof(uint64_t), VK_QUERY_RESULT_64_BIT);
                 if (result != VK_SUCCESS || farResult != VK_SUCCESS) LOGR("BO_PREVIEW_DEPTH_UNAVAILABLE");
-                else if (!samples) LOGR("BO_PREVIEW_DEPTH_NO_BASE");
+                else if (!samples) {
+                    LOGR("BO_PREVIEW_DEPTH_NO_BASE");
+                    // controls[2] uses the same geometry and viewport as
+                    // the base with the complementary GREATER depth test.
+                    LOGR("BO_PREVIEW_ZERO_%s", controls[2] ? "INVERSE_HIT" : "BOTH_EMPTY");
+                }
                 else if (!controls[0] && !controls[1]) LOGR("BO_PREVIEW_DEPTH_INCONSISTENT");
                 else {
                     if (!controls[0]) LOGR("BO_PREVIEW_DEPTH_FAR_BLOCKED");
