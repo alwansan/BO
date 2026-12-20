@@ -1,6 +1,5 @@
-## 2026-12-20 — تحليل [315](https://github.com/alwansan/BO/actions/runs/50661673569) مكتمل
-لا تكرر 304–315. انضمام تلقائي وبدء واحد والتزام الطرفين. عند الاستقرار رأى المضيف شكل الضيف 3/3 وغاب اللون لدى الضيف 3/3. رُفضت محاذاة الأسفل سبع مرات. ظهر DEPTH_NO_BASE مرتين لدى الضيف دون ربط زمني باللقطات. لم يُرسل إطلاق نار. memory/evidence/2026-12-20-preview315-dual.json
-للبناء التالي تحقق من Vulkan 2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c ثم راجع present_windows وdepth_windows وZERO_INVERSE_HIT وZERO_BOTH_EMPTY وlower_alignment وboot_taper. نتائج الاستعلام متأخرة ولا تثبت حجب الجدار. نجح 170 اختبارًا وفحص إعداد Vulkan.
+## 2026-12-20 — تحليل [315](https://github.com/alwansan/BO/actions/runs/50661673569)
+لا تكرر 304–315. نجح الاستيراد والانضمام وREADY/COMMIT. فشل إثبات الحركة. بعد التراجع رأى المضيف الضيف 3/3 وغاب اللون عند الضيف 3/3. أخطاء المحاذاة السبعة سفلية. عينتان صفريتان للضيف دون ربط زمني بالصور. للبناء التالي راجع present_windows وdepth_windows وZERO_INVERSE_HIT وZERO_BOTH_EMPTY وlower_alignment وboot_taper. Vulkan 2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c. memory/evidence/2026-12-20-preview315-dual.json
 
 ## 2026-12-20 — استمرارية السجل بين إيماءات التموضع
 لا تكرر [315](https://github.com/alwansan/BO/actions/runs/50661673569). افحص room_joined وalignment_region وbody_settle. بعد إطلاقها أضفنا فحص تراجع سجل الطرفين بين إيماءات الضيف وقبل حركة المضيف. نجح 170 اختبارًا، منها حالتا تراجع منعتا الإيماءة التالية. memory/evidence/2026-12-20-position-continuity.json

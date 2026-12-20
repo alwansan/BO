@@ -1,17 +1,10 @@
 {
-  "run": 50661673569,
-  "job_id": 156325658337,
   "build": 50660095626,
+  "source": "8b0538796329f2da46fd31ce6d66672ea263bf03",
   "lab": "4006f7d8e7d4939ea4a6c8189fc8c86f161c5e3b",
-  "evidence": "memory/evidence/2026-12-20-preview315-dual.json",
-  "nextVulkan": "2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c",
-  "tests": 170,
-  "shared_gameplay_verified": false,
+  "run": 50661673569,
+  "job": 156325658337,
   "preflight": "success",
-  "room_joined": true,
-  "installed_pair_matches_input": true,
-  "joined_via_discovery": true,
-  "host_start_pressed": true,
   "bootstrap": {
     "host": {
       "apk_installed": true,
@@ -58,6 +51,10 @@
       "status": "ok"
     }
   },
+  "room_joined": true,
+  "installed_pair_matches_input": true,
+  "joined_via_discovery": true,
+  "host_start_pressed": true,
   "scene_grace": {
     "samples": 8,
     "host": {
@@ -94,9 +91,6 @@
       "passive_view_comparable": false,
       "passive_view_shift": false
     }
-  },
-  "host_action": {
-    "host_gesture_sent": false
   },
   "body_settle": {
     "samples": [
@@ -168,24 +162,10 @@
       }
     ]
   },
-  "body_gpu_diagnostic": {
-    "host": {
-      "status": "observed",
-      "replay": 8,
-      "passed": 7,
-      "zero": 0,
-      "unavailable": 0,
-      "unused": 1
-    },
-    "guest": {
-      "status": "observed",
-      "replay": 10,
-      "passed": 3,
-      "zero": 2,
-      "unavailable": 0,
-      "unused": 5
-    }
+  "host_action": {
+    "host_gesture_sent": false
   },
+  "shared_gameplay_verified": false,
   "body_layer_diagnostic": {
     "host": {
       "status": "observed",
@@ -207,6 +187,24 @@
         "BASE_VISIBLE": 3,
         "DEPTH_NO_BASE": 2
       }
+    }
+  },
+  "body_gpu_diagnostic": {
+    "host": {
+      "status": "observed",
+      "replay": 8,
+      "passed": 7,
+      "zero": 0,
+      "unavailable": 0,
+      "unused": 1
+    },
+    "guest": {
+      "status": "observed",
+      "replay": 10,
+      "passed": 3,
+      "zero": 2,
+      "unavailable": 0,
+      "unused": 5
     }
   },
   "motion_gate": {
@@ -441,7 +439,38 @@
       ]
     }
   },
-  "positioning": [
+  "film": [
+    [
+      1,
+      31,
+      30,
+      true
+    ],
+    [
+      1,
+      29,
+      28,
+      true
+    ]
+  ],
+  "extraJournalSamples": 0,
+  "checklists": [
+    [
+      "prepare",
+      "local-scene-qualified",
+      "local-ready",
+      "peer-ready",
+      "commit"
+    ],
+    [
+      "prepare",
+      "local-scene-qualified",
+      "ready-queued",
+      "ready-sent",
+      "commit"
+    ]
+  ],
+  "position": [
     "forward",
     "forward2",
     "forward3",
@@ -451,7 +480,7 @@
     "turn4",
     "turn5"
   ],
-  "positionPixels": {
+  "beforePosition": {
     "forward": {
       "host": {
         "idle_palette": "absent",
@@ -552,30 +581,11 @@
       }
     }
   },
-  "film": {
-    "host": {
-      "samples": 31,
-      "continuous": 30,
-      "order": [
-        "prepare",
-        "local-scene-qualified",
-        "local-ready",
-        "peer-ready",
-        "commit"
-      ]
-    },
-    "guest": {
-      "samples": 29,
-      "continuous": 28,
-      "order": [
-        "prepare",
-        "local-scene-qualified",
-        "ready-queued",
-        "ready-sent",
-        "commit"
-      ]
-    }
-  },
-  "extra_journal_samples": "not reported",
-  "limitations": "No matched reciprocal gesture endpoints. Delayed query results cannot explain a particular capture. New zero diagnostics excluded from 315."
+  "interpretation": "All 7 alignment failures lower. Host sees 3 silhouettes at settle; guest absent 3/3. No alternate shapes or later clears. Two guest zero queries not attributable to a capture. No movement proof or fire.",
+  "next": {
+    "vulkan": "2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c",
+    "diagnostic": "Delayed inverse depth result for empty base plus depth_windows. No readback or new queries. Not proof of wall occlusion.",
+    "visualTests": 170,
+    "staging": "test_body_query_follows_frame_lifetime OK"
+  }
 }
