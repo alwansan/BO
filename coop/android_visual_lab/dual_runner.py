@@ -594,13 +594,22 @@ def position_guest(devices, before, report):
     # Never infer yaw from swipes or pad delivery.
     report["sent"] = []
     stop_forward = False
+    last_end = None
     for step in ("forward", "forward2", "forward3", "forward4", "turn1", "turn2", "turn3",
                  "turn4", "turn5"):
         correction = step in ("turn4", "turn5")
+        delayed = False
         if correction:
             previous = report["sent"][-1]
-            if "recent-clip-sample-off-left" not in report[previous].get("guest", []):
-                break
+            guest = report[previous].get("guest", [])
+            if "recent-clip-sample-off-left" not in guest:
+                # 50593724323: the last turn was still behind at swipe-up.
+                # Permit one read-only observation across the existing UI
+                # captures, with no intervening input. Never guess a side.
+                clips = [c for c in guest if c.startswith("recent-clip-sample-")]
+                if clips != ["recent-clip-sample-behind"] or last_end is None:
+                    break
+                delayed = True
         advancing = step.startswith("forward")
         if advancing and stop_forward:
             continue
@@ -632,6 +641,17 @@ def position_guest(devices, before, report):
         if not motion_allowed(progress):
             report["blocked"] = "journal-recheck"
             return False
+        if delayed:
+            settled = action_interval(before, last_end, start)
+            if settled is None:
+                report["blocked"] = "settle-journal-changed"
+                return False
+            record_clip_checkpoint(report, "settled-" + previous, progress)
+            if any([c for c in settled[role] if c.startswith("recent-clip-sample-")] !=
+                   ["recent-clip-sample-" + label]
+                   for role, label in (("host", "inside"), ("guest", "off-left"))):
+                report["correction_stopped_before"] = step
+                break
         if correction and not left_correction_needed(report["clip_before"][previous], progress):
             report["correction_stopped_before"] = step
             break
@@ -657,6 +677,7 @@ def position_guest(devices, before, report):
         devices[1].adb(*command)
         report["sent"].append(step)
         end = [capture_scene_snapshot(d) for d in devices]
+        last_end = end
         interval = action_interval(before, start, end)
         if interval is None:
             report["blocked"] = "journal-changed"

@@ -1,0 +1,23 @@
+{
+  "dualRun": 50593724323,
+  "job": 156113034468,
+  "apk": 298,
+  "automaticDiscovery": true,
+  "hostStartOnly": true,
+  "commitBoth": true,
+  "padWaitSamples": 12,
+  "guestGestures": ["forward","forward2","forward3","turn1","turn2","turn3"],
+  "beforeTurn3ClipCounts": [87,87],
+  "turn3Interval": {"host":"inside","guest":"behind","guestHeading90":true},
+  "beforeHostMoveClipCounts": [92,92],
+  "beforeHostMoveGuestTail": ["behind","behind","behind","off-left","off-left","off-left"],
+  "beforeHostMoveHostTail": ["inside","inside","inside","inside","inside","inside"],
+  "gpuAsynchronous": {
+    "host":{"replay":8,"passed":3,"zero":0,"unused":5},
+    "guest":{"replay":8,"passed":2,"zero":2,"unused":4}
+  },
+  "reciprocalSilhouettes":false,
+  "hostFireSent":false,
+  "sharedGameplayVerified":false,
+  "offlineBuild":{"run":50595009231,"job":156117146146,"source":"46376c18686483e3337efe59fc5ec9bb4ca59500","version":299,"wire":14,"profile":14,"bytes":22337895,"debugSignatureVerified":true,"sha256":"5f258d232acf8b153bb7264a6913e07f7e15c9f340ec289f7728308ad29af95f"}
+}

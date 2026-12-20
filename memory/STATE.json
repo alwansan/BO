@@ -1,10 +1,11 @@
 {
   "dec20LeftCorrection": {
-    "dual": {"run": 50593724323, "job": 156113034468, "lab": "791638968740fa11fe3e2d089d466ac562cc3dd0", "apkRun": 50590309971, "status": "in_progress"},
+    "dual": {"run": 50593724323, "job": 156113034468, "lab": "791638968740fa11fe3e2d089d466ac562cc3dd0", "apkRun": 50590309971, "status": "success"},
     "date": "2026-12-20",
     "base": "7d2a0be007af65ac2599ffa68b3b71f90b2e8d8f",
     "localLabTests": 135,
-    "next": "Trial launched; do not repeat. Inspect fresh paired clip tails, GPU windows versus both palettes and silhouettes.",
+    "next": "Guest off-left arrived after turn3. Inspect OFFLINE_PREVIEW in 50596032736 before any further pair.",
+    "offline": {"run":50596032736,"lab":"33377ff76149ad39255de9869854b3be57663bee","apkRun":50595009231,"version":299,"sha256":"5f258d232acf8b153bb7264a6913e07f7e15c9f340ec289f7728308ad29af95f"},
     "sharedGameplay": false
   },
   "dec20TurnTexture": {
