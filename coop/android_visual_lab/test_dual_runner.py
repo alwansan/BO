@@ -273,7 +273,8 @@ class MotionTests(unittest.TestCase):
             for device in devices:
                 device.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
             report = {}
-            with patch("dual_runner.png_size", return_value=(960, 540)), \
+            with patch("dual_runner.turn_view_hint", return_value="changed-samples"), \
+                 patch("dual_runner.png_size", return_value=(960, 540)), \
                  patch("dual_runner.measure_capture", return_value=None), \
                  patch("dual_runner.capture_scene_snapshot") as snapshot, \
                  patch("dual_runner.summarize_story_pair"), patch("dual_runner.motion_allowed", return_value=True), \
@@ -300,7 +301,8 @@ class MotionTests(unittest.TestCase):
                 d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
             pair = lambda code: {"host": {"diagnostics": []}, "guest": {"diagnostics": [code]}}
             report = {}
-            with patch("dual_runner.png_size", return_value=(960, 540)), \
+            with patch("dual_runner.turn_view_hint", return_value="changed-samples"), \
+                 patch("dual_runner.png_size", return_value=(960, 540)), \
                  patch("dual_runner.measure_capture", return_value=None), \
                  patch("dual_runner.capture_scene_snapshot"), patch("dual_runner.motion_allowed", return_value=True), \
                  patch("dual_runner.summarize_story_pair", side_effect=[pair("recent-pair-4m"),
@@ -309,6 +311,7 @@ class MotionTests(unittest.TestCase):
                 self.assertTrue(position_guest(devices, [None, None], report))
             self.assertEqual(report["sent"], ["turn1"])
             self.assertEqual(report["heading_stopped_before"], "turn2")
+            self.assertEqual(report["guest_turn_view"], {"turn1": "changed-samples"})
             self.assertNotIn("silhouette", str(report))
             devices[0].adb.assert_not_called()
 
@@ -323,7 +326,8 @@ class MotionTests(unittest.TestCase):
             empty = {r: {"diagnostics": []} for r in ("host", "guest")}
             veto = {**empty, role: {"diagnostics": [hint]}}
             report = {}
-            with patch("dual_runner.png_size", return_value=(960, 540)), \
+            with patch("dual_runner.turn_view_hint", return_value="changed-samples"), \
+                 patch("dual_runner.png_size", return_value=(960, 540)), \
                  patch("dual_runner.measure_capture", return_value=None), \
                  patch("dual_runner.capture_scene_snapshot"), \
                  patch("dual_runner.summarize_story_pair", side_effect=[empty, veto, empty, empty, empty]), \
@@ -351,7 +355,8 @@ class MotionTests(unittest.TestCase):
                     return (960, 540, 123, 456, {"private": 1})
                 return None
             report = {}
-            with patch("dual_runner.png_size", return_value=(960, 540)), \
+            with patch("dual_runner.turn_view_hint", return_value="changed-samples"), \
+                 patch("dual_runner.png_size", return_value=(960, 540)), \
                  patch("dual_runner.measure_capture", side_effect=measure), \
                  patch("dual_runner.capture_scene_snapshot"), patch("dual_runner.summarize_story_pair"), \
                  patch("dual_runner.motion_allowed", return_value=True), \
@@ -388,7 +393,8 @@ class MotionTests(unittest.TestCase):
             events = pair() + pair(moved) + pair(moved) + pair(moved,
                 b"ORIGINAL_LOCAL_RUNNING_SCENE_REVOKED" if revoke else b"PAIR_RECENT_GUEST_ONLY_POSE_DELTA")
             sent, hints, trace = [], {}, {}
-            with patch("dual_runner.png_size", return_value=(960, 540)), \
+            with patch("dual_runner.turn_view_hint", return_value="changed-samples"), \
+                 patch("dual_runner.png_size", return_value=(960, 540)), \
                  patch("dual_runner.measure_capture", return_value=None), \
                  patch("dual_runner.capture_scene_snapshot", side_effect=events):
                 attempt_motion(devices, pair(initial=True), sent, hints, trace)
@@ -425,7 +431,8 @@ class MotionTests(unittest.TestCase):
             for d in devices:
                 d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
             report = {}
-            with patch("dual_runner.png_size", return_value=(960, 540)), \
+            with patch("dual_runner.turn_view_hint", return_value="changed-samples"), \
+                 patch("dual_runner.png_size", return_value=(960, 540)), \
                  patch("dual_runner.measure_capture", side_effect=poses) as measure, \
                  patch("dual_runner.capture_scene_snapshot") as snapshot:
                 attempt_host_action(devices, [None, None], report)

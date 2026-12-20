@@ -15,6 +15,22 @@ class BodyPixels(unittest.TestCase):
                 pixels[i:i+3] = PALETTE[viewer]
         return pixels
 
+    def test_turn_texture_hint_needs_both_sides_and_matching_geometry(self):
+        from unittest.mock import Mock, patch
+        from body_pixels import turn_view_hint
+        frame = bytes([0, 0, 0, 255, 255, 255])*320*360
+        changed = bytes(255-v for v in frame)
+        half = b"".join(frame[i:i+960]+bytes(960) for i in range(0, len(frame), 1920))
+        for other, expected in ((frame, "stable-samples"), (changed, "changed-samples"),
+                                (half, "unknown"), (bytes(len(frame)), "unknown"),
+                                (frame[:-1], "unknown"), (OSError(), "unknown")):
+            with patch("body_pixels.png_size", return_value=(640, 360)), \
+                 patch("body_pixels.subprocess.check_output", side_effect=[frame, other]):
+                self.assertEqual(turn_view_hint(Mock(), Mock()), expected)
+        with patch("body_pixels.png_size", side_effect=[(640, 360), (720, 320)]), \
+             patch("body_pixels.subprocess.check_output", return_value=frame):
+            self.assertEqual(turn_view_hint(Mock(), Mock()), "unknown")
+
     def test_only_expected_full_silhouette(self):
         for viewer in (0, 1):
             self.assertTrue(silhouette(self.image(viewer), 160, 96, viewer))

@@ -134,6 +134,34 @@ def background_hint(a, b):
     return "stable-samples" if stable == len(common) else "changed-samples"
 
 
+def turn_view_hint(before, after):
+    # No body required. Compare texture in the upper scene, away from
+    # the weapon and outer HUD. Changes may also come from animation.
+    # Neither the samples nor this label can establish rotation or motion.
+    def sample(path):
+        w, h = png_size(path.read_bytes())
+        if w <= h or h < 320 or w*h > 4096*2160:
+            return None
+        data = subprocess.check_output(
+            ["ffmpeg", "-v", "error", "-i", str(path), "-frames:v", "1",
+             "-threads", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
+            stderr=subprocess.DEVNULL, timeout=12)
+        if len(data) != w*h*3:
+            return None
+        pose = (w, h, w//2, 0)
+        return (*pose, background_samples(data, pose))
+    try:
+        a, b = sample(before), sample(after)
+        if not a or not b or a[:2] != b[:2]:
+            return "unknown"
+        common = a[4].keys() & b[4].keys()
+        if not all(sum(x == col for x, _ in common) >= 2 for col in (20, 80)):
+            return "unknown"
+        return background_hint(a, b)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return "unknown"
+
+
 def measure_capture(path, viewer, evidence=None):
     if evidence is not None:
         evidence["idle_palette"] = "decode-failed"

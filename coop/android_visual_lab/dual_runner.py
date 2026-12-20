@@ -10,7 +10,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-from body_pixels import measure_capture, summarize_motion
+from body_pixels import measure_capture, summarize_motion, turn_view_hint
 from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
@@ -630,6 +630,15 @@ def position_guest(devices, before, report):
             return False
         if not advancing:
             report.setdefault("guest_look", {})[step] = touch_look_interval(start[1], end[1])
+            # Take no further input here. A missing diagnostic cannot
+            # authorize or invalidate a movement or firing measurement.
+            hint = "unknown"
+            try:
+                after_image, _ = devices[1].capture("turn-result-" + step, pixels_only=True)
+                hint = turn_view_hint(images[1], after_image)
+            except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
+                pass
+            report.setdefault("guest_turn_view", {})[step] = hint
         report[step] = {role: [c for c in codes if c.startswith("recent-")]
                         for role, codes in interval.items()}
     return True
