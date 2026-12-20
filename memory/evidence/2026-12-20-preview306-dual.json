@@ -1,0 +1,32 @@
+{
+  "version": 306,
+  "build": 50620344925,
+  "run": 50621392627,
+  "job": 156199639472,
+  "lab": "f3d4f68eb055f4b5eee1fbcbec1387f6523e34b0",
+  "conclusion": "failure",
+  "pair_step": "host-overlay",
+  "host_navigation": {
+    "captures": 1
+  },
+  "host_provider_copy_verified": true,
+  "host_native_image_opened": true,
+  "host_menu_observed": true,
+  "guest_bootstrap": false,
+  "room_joined": false,
+  "host_start_pressed": false,
+  "installed_pair_matches_input": null,
+  "continued_behind": null,
+  "depth_order": null,
+  "body_pixel_hints": null,
+  "shared_gameplay_verified": false,
+  "archiveReview": {
+    "run": 50622278660,
+    "job": 156202406424,
+    "artifact": 17363544824,
+    "result": "CAPTURE_306 adb",
+    "source": "f322100ee83c3e660fb0760c44e32d3f5dbaa0dc"
+  },
+  "interpretation": "Only checked ADB call before the first navigation marker is exec-out screencap. Underlying transport cause unknown. Null = not reached.",
+  "fix": "07a46fda7d785afe29f6eea2e5c28ea26bf13925"
+}

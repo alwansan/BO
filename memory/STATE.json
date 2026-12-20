@@ -1,9 +1,15 @@
 {
+  "dec20Preview307": {
+    "build":50622661156,"source":"07a46fda7d785afe29f6eea2e5c28ea26bf13925","checked":"2026-12-20",
+    "previousEvidence":"memory/evidence/2026-12-20-preview306-dual.json","tests":{"visual":155,"prepare":16},
+    "next":"Verify 307 build and APK digest before one fixture-provider dual. Check room_capture_retry, installed pair and motion gates.",
+    "sharedGameplay":false,"cloneVerified":false
+  },
   "dec20Preview306": {
     "build":50620344925,"source":"22e74a73eee09b9f34e043b1c4db4e8ef4273583",
     "status":"success","sha256":"116a81b75319d16ef43e12460e634477ed284ea38e830574793ca0f33033d36d","evidence":"memory/evidence/2026-12-20-preview306-build.json",
     "dual":{"run":50621392627,"job":156199639472,"lab":"f3d4f68eb055f4b5eee1fbcbec1387f6523e34b0","mode":"dual","iso":"fixture-provider"},
-    "next":"Inspect 306 installed hashes, continued_behind, depth order and reciprocal silhouettes. No duplicate.",
+    "next":"Failed at first host-overlay screenshot before guest bootstrap. Do not repeat.",
     "previous":50617519834,"previousEvidence":"memory/evidence/2026-12-20-preview305-dual.json",
     "importer":"8d528f531c0df26fe3854249191aed041df3b775","cloneVerified":false,
     "tests":{"visual":152,"prepare":16},"sharedGameplay":false

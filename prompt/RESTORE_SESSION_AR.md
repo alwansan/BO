@@ -1,3 +1,7 @@
+## 2026-12-20 — [بناء 307](https://github.com/alwansan/BO/actions/runs/50622661156) عند 07a46fd على [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop)
+بعد نجاح البناء وتحقق البصمة وعدم التكرار، نفّذ dual واحدًا عبر fixture-provider وحدث المتابعة. راجع room_capture_retry وinstalled_pair_matches_input وcontinued_behind وPRIOR/LATER وshape_rejection وbody_pixel_hints. نجح 155 اختبار مختبر و16 تجهيز. أضفنا محاولة قراءة بديلة واحدة للقائمة فقط وفحص أخطاء نهاية تدفق ISO. لم نتحقق على الهاتف.
+[306](https://github.com/alwansan/BO/actions/runs/50621392627) فشلت بعد فتح الصورة والقائمة على المضيف وقبل تشغيل الضيف. [المراجعة](https://github.com/alwansan/BO/actions/runs/50622278660) حددت فشل ADB عند أول التقاط للشاشة. لا تكرر 306. لا دليل على اللعب المشترك. memory/evidence/2026-12-20-preview306-dual.json
+
 ## [التجربة المزدوجة 306](https://github.com/alwansan/BO/actions/runs/50621392627)
 بدأت مرة واحدة على f3d4f68، job 156199639472. نجح التحقق من المدخلات. لا تكررها. راجع room_joined وinstalled_pair_matches_input وcontinued_behind وPRIOR/LATER وbody_pixel_hints وhost_action. تعديل رفض الحافة المنفردة وتشخيص shape_rejection جاء بعد الإطلاق. 153 اختبارًا و5 وضعيات إسقاط اصطناعية نجحت، دون إثبات اللعب المشترك.
 
