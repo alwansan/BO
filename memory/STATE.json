@@ -1,4 +1,18 @@
 {
+  "dec20Preview297": {
+    "run": 50586365702,
+    "source": "a9878cc862db16b5cf3cc603e9ce18f57d71cba9",
+    "status": "in_progress",
+    "date": "2026-12-20",
+    "duplicateCancelled": 50586362105,
+    "local": {
+      "visualLab": 132,
+      "prepare": 12,
+      "diffCheck": true
+    },
+    "sharedGameplay": false,
+    "next": "Verify build metadata, signature and digest, then one dual trial. Compare pacing_tail, resource opens, role checklists, control and guest turning."
+  },
   "dec20Preview295": {
     "run": 50580981563,
     "source": "217263cad6eb94f4c2adc0c3e7ea12618f556ccd",
