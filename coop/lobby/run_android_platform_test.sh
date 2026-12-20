@@ -30,6 +30,7 @@ javac --release 8 -Xlint:all,-options -Werror -cp "$jar" -d "$out/classes" \
     coop/lobby/android/com/racas/black/coop/RoomNameRaster.java \
     coop/lobby/android/com/racas/black/coop/RoomNameMaskCache.java \
     coop/lobby/android/com/racas/black/coop/RoomDiagnostics.java \
+    coop/lobby/android/com/racas/black/coop/RoomGameShots.java \
     coop/lobby/android/com/racas/black/coop/RoomOverlay.java \
     coop/lobby/platform/PlatformInstrumentation.java \
     coop/lobby/platform/RoomHarnessActivity.java \
