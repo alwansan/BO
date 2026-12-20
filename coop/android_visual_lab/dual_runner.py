@@ -17,7 +17,7 @@ from runner import png_size, require_emulator_fixture, select_target
 from startup_policy import PostStartCinematicPolicy, cinematic_overlay, normal_difficulty_target
 from scene_gap_summary import (capture_snapshot, summarize_pair,
                                summarize_story_pair, summarize_gate_pair, summarize_film_interval,
-                               summarize_confirm_interval, summarize_stage_opens)
+                               summarize_confirm_interval, summarize_stage_opens, second_movie_check)
 
 
 def room_menu_back_key(tsv):
@@ -767,7 +767,7 @@ def run(args):
                 break
             time.sleep(15)
             summary["post_start_samples"] = sample + 1
-            for device, policy in zip((host, guest), cinematic_policies):
+            for index, (device, policy) in enumerate(zip((host, guest), cinematic_policies)):
                 image, xml = device.capture("after-start")
                 if sample >= 8:
                     continue
@@ -778,6 +778,16 @@ def run(args):
                     movie = cinematic_overlay(image)
                 except (OSError, subprocess.TimeoutExpired, subprocess.CalledProcessError):
                     movie = False
+                if policy.attempts == 1 and safe and movie:
+                    # Reserve the second of the original two presses for a
+                    # later movie sample, never the read-only grace period.
+                    if time.monotonic() - policy.last_at < 45:
+                        continue
+                    role = ("host", "guest")[index]
+                    reason = second_movie_check(scene_before[index], capture_scene_snapshot(device), role)
+                    summary.setdefault("second_movie_check", {}).setdefault(role, []).append(reason)
+                    if reason != "eligible":
+                        continue
                 if policy.action(time.monotonic(), cinematic=movie, safe=safe):
                     device.adb("shell", "input", "gamepad", "keyevent",
                                "--longpress", "KEYCODE_BUTTON_A")

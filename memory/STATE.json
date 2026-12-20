@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Read 50558969917 room_joined. Inspect 4m stop, guest heading changes, simultaneous facing, ordered clip samples, resource hints and reciprocal pixels. Do not duplicate.",
+    "next": "Check second_movie_check and film reports; 50558969917 reached PREPARE only on both devices.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
@@ -27,8 +27,12 @@
       "run": 50558969917,
       "job": 156004883720,
       "lab": "3c20dd23b9843cfecba16e6d5a2dc0f61ffa1fab",
-      "status": "in_progress",
-      "mode": "fixture-provider"
+      "status": "success",
+      "mode": "fixture-provider",
+      "roomJoined": true,
+      "hostStart": true,
+      "gestures": [],
+      "sharedGameplay": false
     },
     "afterBuildActorScope": {
       "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",

@@ -226,7 +226,7 @@ FILM = re.compile(rb"original_skip_video stage=([01]) pressed=([01]) skipoption=
                   rb"background=([01]) state=([012]) intro=([01])")
 
 
-def summarize_film_interval(before, after):
+def summarize_film_interval(before, after, *, include_last=False):
     # observe_skip_video logs at most 32 changed states per process.
     # Stage 1 passed the background/state filter. Presses can be unrelated
     # to lab input and do not prove a film stopped or a mission loaded.
@@ -234,6 +234,7 @@ def summarize_film_interval(before, after):
     if error:
         return {"status": error}
     total = eligible = pressed = 0
+    last_active = False
     for row in rows:
         match = ROW.fullmatch(row)
         if not match or match[1] != after.identity[0]:
@@ -250,8 +251,29 @@ def summarize_film_interval(before, after):
         total += 1
         eligible += stage
         pressed += stage * down
+        last_active = not background and state == 2 and not down
     return {"status": "observed" if total else "no_film_marker",
-            "reports": total, "eligible_reports": eligible, "eligible_press_reports": pressed}
+            "reports": total, "eligible_reports": eligible, "eligible_press_reports": pressed,
+            **({"last_active": last_active} if include_last else {})}
+
+
+def second_movie_check(before, after, role):
+    # Reports are transition-only. Require independent screen classification
+    # at the caller; journal evidence alone does not establish a current film.
+    story = summarize_story_interval(before, after, role)
+    if (story.get("status") != "observed" or story["observedChecklist"] != ["prepare"]
+            or "local-scene-revoked" in story["diagnostics"]
+            or not {"difficulty-normal", "menu-confirm"}.issubset(story["diagnostics"])):
+        return "story-unconfirmed"
+    opens = summarize_stage_opens(before, after)
+    if (opens.get("status") != "observed" or len(opens["events"]) != 1
+            or opens["events"][0]["event"] != "launch" or not opens["events"][0]["episode"]):
+        return "launch-only-unconfirmed"
+    film = summarize_film_interval(before, after, include_last=True)
+    if (film.get("status") != "observed" or not film["eligible_reports"]
+            or film["eligible_press_reports"] or not film["last_active"] or film["reports"] >= 32):
+        return "film-unconfirmed"
+    return "eligible"
 
 
 def summarize_interval(before, after):

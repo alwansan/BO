@@ -198,6 +198,28 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(report(a, prep + b" private")["status"], "invalid_journal")
         self.assertEqual(report(a)["status"], "no_story_marker_observed")
 
+    def test_second_movie_check_requires_launch_only_and_unpressed_film(self):
+        from scene_gap_summary import second_movie_check, STORY_STEPS, STORY_DIAGNOSTICS
+        prefix = b"1795000000000 "
+        before = Snapshot(ID, (self.anchor,), (prefix+b"ROOM_JOINED",))
+        launch = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        film = b"original_skip_video stage=1 pressed=0 skipoption=1 background=0 state=2 intro=0"
+        diag = dict(STORY_DIAGNOSTICS)
+        for role in ("guest", "host"):
+            def check(*native, extra=(), identity=ID):
+                codes = (STORY_STEPS[role][0][1], diag["difficulty-normal"], diag["menu-confirm"], *extra)
+                after = Snapshot(identity, (self.anchor, *(row(i+2, msg) for i, msg in enumerate(native))),
+                                 before.room_rows + tuple(prefix+c for c in codes))
+                return second_movie_check(before, after, role)
+            self.assertEqual(check(launch, film), "eligible")
+            self.assertEqual(check(launch, film, launch.replace(b"R4", b"R5")), "launch-only-unconfirmed")
+            self.assertEqual(check(launch, film, extra=(STORY_STEPS[role][1][1],)), "story-unconfirmed")
+            self.assertEqual(check(launch, film, identity=(b"9", b"9", b"other")), "story-unconfirmed")
+            self.assertEqual(check(launch, film.replace(b"pressed=0", b"pressed=1"), film), "film-unconfirmed")
+            ended = film.replace(b"stage=1", b"stage=0").replace(b"state=2", b"state=1")
+            self.assertEqual(check(launch, film, ended), "film-unconfirmed")
+            self.assertEqual(check(launch, *([film]*32)), "film-unconfirmed")
+
     def test_clip_history_is_ordered_bounded_and_scoped(self):
         prefix = b"1795000000000 PAIR_CLIP_SAMPLE_"
         before = Snapshot(ID, (), (prefix + b"INSIDE", b"1795000000001 ROOM_JOINED"))
