@@ -382,8 +382,13 @@ class MotionTests(unittest.TestCase):
                     for r, labels in (("host", ["inside"]*6), ("guest", tail))}
         behind = {"host": ["recent-clip-sample-inside"], "guest": ["recent-clip-sample-behind"]}
         left = {"host": behind["host"], "guest": ["recent-clip-sample-off-left"]}
-        for settled, expected in ((left, 4), (behind, 3), (None, 3),
-                (dict(left, host=[]), 3), (dict(left, guest=left["guest"]+behind["guest"]), 3)):
+        for settled, expected, heading in ((left, 4, 90), (behind, 3, 90), (None, 3, 90),
+                (dict(left, host=[]), 3, 90), (dict(left, guest=left["guest"]+behind["guest"]), 3, 90),
+                (behind, 4, 30), (behind, 3, 0), (behind, 3, 150), (behind, 3, "mixed")):
+            final = pair(92, ["behind"]*6 if settled == behind else ["behind"]*3+["off-left"]*3)
+            for role in final:
+                degrees = 30 if heading == "mixed" and role == "host" else heading
+                final[role]["diagnostics"] = ["recent-guest-heading-" + str(degrees)]
             devices = (Mock(package="app"), Mock(package="app"))
             for d in devices:
                 d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
@@ -395,10 +400,11 @@ class MotionTests(unittest.TestCase):
                  patch("dual_runner.motion_allowed", return_value=True), \
                  patch("dual_runner.summarize_story_pair", side_effect=[
                      pair(n, ["behind"]*6) for n in (73, 77, 82, 87)] +
-                     [pair(92, ["behind"]*3+["off-left"]*3)]), \
+                     [final]), \
                  patch("dual_runner.action_interval", side_effect=[
                      behind, behind, behind, settled, {"guest": ["recent-clip-sample-inside"]}]):
                 self.assertEqual(position_guest(devices, [None, None], report), settled is not None)
+            self.assertEqual(report.get("continued_behind", []), ["turn4"] if heading == 30 else [])
             self.assertEqual(devices[1].adb.call_count, expected)
             devices[0].adb.assert_not_called()
 

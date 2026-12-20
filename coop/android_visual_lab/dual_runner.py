@@ -567,17 +567,22 @@ def record_clip_checkpoint(report, step, progress):
         role: progress[role].get("clip_history") for role in ("host", "guest")}
 
 
-def left_correction_needed(previous, progress):
+def left_correction_needed(previous, progress, behind=False):
     # Only continue the established left turn. Never reverse on an old
     # side-plane event or continue after reaching the guest's view.
-    for role, label in (("host", "inside"), ("guest", "off-left")):
+    for role, label in (("host", "inside"), ("guest", "behind" if behind else "off-left")):
         prior = previous.get(role)
         current = progress[role].get("clip_history")
         if not prior or not current or "count" not in prior or "count" not in current:
             return False
         if current["count"] - prior["count"] < 2 or current["tail"][-2:] != [label, label]:
             return False
-        if "recent-guest-heading-90" not in progress[role]["diagnostics"]:
+        codes = progress[role]["diagnostics"]
+        if behind:
+            if ("recent-guest-heading-30" not in codes or "recent-guest-heading-90" in codes
+                    or "recent-guest-heading-150" in codes):
+                return False
+        elif "recent-guest-heading-90" not in codes:
             return False
     return True
 
@@ -642,18 +647,22 @@ def position_guest(devices, before, report):
         if not motion_allowed(progress):
             report["blocked"] = "journal-recheck"
             return False
+        behind = False
         if delayed:
             settled = action_interval(before, last_end, start)
             if settled is None:
                 report["blocked"] = "settle-journal-changed"
                 return False
             record_clip_checkpoint(report, "settled-" + previous, progress)
-            if any([c for c in settled[role] if c.startswith("recent-clip-sample-")] !=
-                   ["recent-clip-sample-" + label]
-                   for role, label in (("host", "inside"), ("guest", "off-left"))):
+            # 305 remained behind through settling with only 30 degrees
+            # witnessed. Keep the existing two-turn budget and direction.
+            clips = [[c for c in settled[r] if c.startswith("recent-clip-sample-")]
+                     for r in ("host", "guest")]
+            behind = clips == [["recent-clip-sample-inside"], ["recent-clip-sample-behind"]]
+            if not behind and clips != [["recent-clip-sample-inside"], ["recent-clip-sample-off-left"]]:
                 report["correction_stopped_before"] = step
                 break
-        if correction and not left_correction_needed(report["clip_before"][previous], progress):
+        if correction and not left_correction_needed(report["clip_before"][previous], progress, behind):
             report["correction_stopped_before"] = step
             break
         # Do not rotate past an exact host silhouette on the guest screen.
@@ -675,6 +684,8 @@ def position_guest(devices, before, report):
             stop_forward = True
             continue
         record_clip_checkpoint(report, step, progress)
+        if behind:
+            report.setdefault("continued_behind", []).append(step)
         devices[1].adb(*command)
         report["sent"].append(step)
         end = [capture_scene_snapshot(d) for d in devices]
