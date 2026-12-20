@@ -1,0 +1,15 @@
+{
+  "version": 312,
+  "build": 50644122500,
+  "run": 50645483915,
+  "job": 156275014539,
+  "lab": "855c3a9ca37d9caae3215a94f9928bd3c0a16f38",
+  "step": "Check visual runner before owner-data processing",
+  "tests": 164,
+  "failures": 1,
+  "test": "test_positioning_stops_before_turning_past_exact_host_only",
+  "cause": "Mock clip history repr contained the coordinate sentinel in its generated object ID.",
+  "room_joined": null,
+  "limits": "No room report. Preflight stopped before private input handling, emulators, ISO selection, launch, network or body measurements.",
+  "after": "Fixed empty clip histories, strict JSON serialization, both coordinates and private key checked. 165 lab tests passed, forced mock sentinel passed, 3/3 injected synthetic leaks rejected. No production changes."
+}

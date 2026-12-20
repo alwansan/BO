@@ -436,8 +436,12 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(devices[1].adb.call_count, 4)
 
     def test_positioning_stops_before_turning_past_exact_host_only(self):
+        import json
         from dual_runner import position_guest
         from unittest.mock import Mock
+        # Mock object IDs can contain the private coordinate sentinel by chance.
+        progress = {role: {"diagnostics": [], "clip_history": {"count": 0, "tail": []}}
+                    for role in ("host", "guest")}
         for mode, expected in (("both", 0), ("guest", 4), ("host", 7), ("near", 7)):
             devices = (Mock(package="app"), Mock(package="app"))
             for d in devices:
@@ -454,14 +458,16 @@ class MotionTests(unittest.TestCase):
             with patch("dual_runner.turn_view_hint", return_value="changed-samples"), \
                  patch("dual_runner.png_size", return_value=(960, 540)), \
                  patch("dual_runner.measure_capture", side_effect=measure), \
-                 patch("dual_runner.capture_scene_snapshot"), patch("dual_runner.summarize_story_pair"), \
+                 patch("dual_runner.capture_scene_snapshot", return_value=None), \
+                 patch("dual_runner.summarize_story_pair", return_value=progress), \
                  patch("dual_runner.motion_allowed", return_value=True), \
                  patch("dual_runner.action_interval", return_value={"guest": []}):
                 self.assertTrue(position_guest(devices, [None, None], report))
             self.assertEqual(devices[1].adb.call_count, expected)
             self.assertEqual(len(report["sent"]), expected)
-            self.assertNotIn("private", str(report))
-            self.assertNotIn("123", str(report))
+            public = json.dumps(report, allow_nan=False)
+            for sentinel in ("private", "123", "456"):
+                self.assertNotIn(sentinel, public)
             self.assertEqual("positioning_stopped_before" in report, expected < 7)
             self.assertEqual(set(report["pixels_before"]["forward"]), {"host", "guest"})
 

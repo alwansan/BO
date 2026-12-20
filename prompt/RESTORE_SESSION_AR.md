@@ -1,3 +1,6 @@
+## 2026-12-20 — [نتيجة 312](https://github.com/alwansan/BO/actions/runs/50645483915)
+فشل اختبار الخصوصية قبل معالجة الملفات أو تشغيل المحاكيين لأن معرّف MagicMock احتوى على 123. لا تقرير room_joined ولا قياس للرؤية. استبدلنا السجل الوهمي ببيانات ثابتة وفحصنا JSON. نجح 165 اختبارًا ورُفضت ثلاث حالات تسريب اصطناعية. لا تكرر 312. memory/evidence/2026-12-20-preview312-dual.json
+
 ## 2026-12-20 — [تجربة 312](https://github.com/alwansan/BO/actions/runs/50645483915)
 نجح بناء 50644122500 عند 17bc071 وتطابقت البصمات الثلاث. أعدنا قراءة OFFLINE_PREVIEW في 304. تجربة واحدة عند 855c3a9، job 156275014539، لا تكررها. افحص launch_immersive_tap واختيار الملف وroom_joined وفتح الموارد وREADY/COMMIT والتراجع ولون المضيف لدى الضيف والمحاذاة والساقين وRGB وLATER_CLEAR. بعد الإطلاق أضفنا first_launch_after_tutorial للتقارير اللاحقة. نجح 165 اختبارًا. memory/evidence/2026-12-20-preview312-build.json
 
