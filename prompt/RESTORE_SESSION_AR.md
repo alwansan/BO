@@ -1,3 +1,6 @@
+## Preview292 — [50562091522](https://github.com/alwansan/BO/actions/runs/50562091522)
+تجربة على dc953e9، job 156014754730. لا تكررها. افحص second_movie_check وfilm_diagnostic وstage_open_diagnostic قبل الحركة. نجح 113/113 محلياً، دون تغيير APK.
+
 ## Preview292 — 50558969917 مكتملة
 بقي الطرفان في PREPARE بعد اختيار الصعوبة. launch فقط على الطرفين دون stream. ضغطتان وتحريران لكل منهما لكن لا ضغط مؤهل في سجل الفيلم. لا اختبار للحركة. الدليل memory/evidence/2026-12-20-preview292-prepare.json. تأخير الضغط الثاني إلى ما بعد 45 ثانية مع فحص السجل والصورة، بلا زيادة عدد الضغطات.
 

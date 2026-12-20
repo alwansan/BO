@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Check second_movie_check and film reports; 50558969917 reached PREPARE only on both devices.",
+    "next": "Inspect second_movie_check, film_diagnostic, stage_open_diagnostic and readiness before movement results. Same Preview292 APK.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
@@ -24,6 +24,21 @@
       "profile": 14
     },
     "dual": {
+      "run": 50562091522,
+      "job": 156014754730,
+      "lab": "dc953e9de26019672560fbcc0a55ccd013dcd11f",
+      "status": "in_progress",
+      "mode": "fixture-provider",
+      "visualLabTests": 113
+    },
+    "afterBuildActorScope": {
+      "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",
+      "inPreview292": false,
+      "ubsanNativeInbox": true,
+      "prepare": 11,
+      "scope": "host episode, roster, epoch and common post-read freshness timestamp; no actor dispatch"
+    },
+    "previousDual": {
       "run": 50558969917,
       "job": 156004883720,
       "lab": "3c20dd23b9843cfecba16e6d5a2dc0f61ffa1fab",
@@ -33,13 +48,6 @@
       "hostStart": true,
       "gestures": [],
       "sharedGameplay": false
-    },
-    "afterBuildActorScope": {
-      "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",
-      "inPreview292": false,
-      "ubsanNativeInbox": true,
-      "prepare": 11,
-      "scope": "host episode, roster, epoch and common post-read freshness timestamp; no actor dispatch"
     }
   },
   "dec20Preview291": {
