@@ -486,7 +486,10 @@ class MotionTests(unittest.TestCase):
             devices = (Mock(package="app"), Mock(package="app"))
             for device in devices:
                 device.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
-            events = pair() + pair(moved) + (pair() if revoke == "rollback" else pair(moved)) + pair(moved,
+            inside = b"PAIR_CLIP_SAMPLE_INSIDE"
+            events = pair(inside) + pair(inside, moved) + (
+                pair() if revoke == "rollback" else pair(inside, moved)) + pair(
+                inside, moved, b"PAIR_CLIP_SAMPLE_BEHIND", inside, inside,
                 b"ORIGINAL_LOCAL_RUNNING_SCENE_REVOKED" if revoke else b"PAIR_RECENT_GUEST_ONLY_POSE_DELTA")
             sent, hints, trace = [], {}, {}
             with patch("dual_runner.turn_view_hint", return_value="changed-samples"), \
@@ -494,6 +497,9 @@ class MotionTests(unittest.TestCase):
                  patch("dual_runner.measure_capture", return_value=None), \
                  patch("dual_runner.capture_scene_snapshot", side_effect=events):
                 attempt_motion(devices, pair(initial=True), sent, hints, trace)
+            self.assertEqual(trace["clip_windows"]["host-move"]["guest"], {"count": 0, "tail": []})
+            if revoke:
+                self.assertNotIn("guest-move", trace["clip_windows"])
             if revoke == "rollback":
                 self.assertEqual(sent, ["host"])
                 devices[1].adb.assert_not_called()
@@ -507,8 +513,11 @@ class MotionTests(unittest.TestCase):
                 self.assertEqual(trace["blocked"], "guest-move-journal-changed")
                 self.assertNotIn("guest", hints)
             else:
+                self.assertEqual(trace["clip_windows"]["guest-move"]["guest"],
+                                 {"count": 3, "tail": ["behind", "inside", "inside"]})
                 self.assertEqual(trace["guest-move-pose-hints"],
-                                 {"host": [], "guest": ["recent-guest-only-pose-delta"]})
+                                 {"host": [], "guest": ["recent-clip-sample-behind", "recent-clip-sample-inside",
+                                                       "recent-guest-only-pose-delta"]})
 
     def test_host_action_requires_each_direction(self):
         from dual_runner import host_action_allowed

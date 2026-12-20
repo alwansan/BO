@@ -621,7 +621,7 @@ def stick_command(xml, package, width, height, direction, focused=False):
             str(x), str(y - direction * round(height * .18)), "4000")
 
 
-def action_interval(before, start, end):
+def action_interval(before, start, end, *, clip_window=None):
     if not motion_allowed(summarize_story_pair(before[0], end[0], before[1], end[1])):
         return None
     delta = summarize_story_pair(start[0], end[0], start[1], end[1])
@@ -630,6 +630,10 @@ def action_interval(before, start, end):
         if (side["status"] not in ("observed", "no_story_marker_observed")
                 or side["observedChecklist"] or "local-scene-revoked" in side["diagnostics"]):
             return None
+    if clip_window is not None:
+        # Only events appended in this validated interval. Journal order
+        # preserves repeated samples but cannot establish capture timing.
+        clip_window.update({role: delta[role]["clip_history"] for role in ("host", "guest")})
     return {role: delta[role]["diagnostics"] for role in ("host", "guest")}
 
 
@@ -819,10 +823,12 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
         for viewer in (1 - index, index):
             captures[viewer], _ = devices[viewer].capture("after-" + role + "-move")
         end = [capture_scene_snapshot(d) for d in devices]
-        interval = action_interval(before, (host, guest), end)
+        clips = {}
+        interval = action_interval(before, (host, guest), end, clip_window=clips)
         if interval is None:
             trace["blocked"] = role + "-move-journal-changed"
             return
+        trace.setdefault("clip_windows", {})[role + "-move"] = clips
         record_gpu_interval(trace, role + "-move", (host, guest), end)
         # Once-per-episode events can be absent or delayed by the journal writer.
         # Never treat them as causal input confirmations.

@@ -1,3 +1,6 @@
+## 2026-12-20 — [تجربة 309](https://github.com/alwansan/BO/actions/runs/50633487991) على [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop)
+نجح بناء 50631972513 عند 890c618 وتطابقت البصمات الثلاث. أعدنا قراءة OFFLINE_PREVIEW في 304. تجربة واحدة عند 06533a7، job 156237399165، لا تكررها. افحص room_joined وextra_journal_samples وفتح الموارد وREADY/COMMIT ثم التراجع وalternate_color_shapes وLATER_CLEAR وbody_pixel_hints. أضيف clip_windows بعد الإطلاق للتشخيص فقط، نجح 159 اختبارًا. memory/evidence/2026-12-20-preview309-build.json
+
 ## 2026-12-20 — [بناء 309](https://github.com/alwansan/BO/actions/runs/50631972513) على [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop)
 بدأ عند 890c618 ويشمل فحص تقدم نسخ ISO. المتابعة مفعلة. عند نجاحه تحقق من البصمة وملفات المصدر، اقرأ OFFLINE_PREVIEW في 304 وتحقق من عدم التكرار قبل تجربة dual واحدة عبر fixture-provider. حدّث المتابعة عند الإطلاق. افحص extra_journal_samples وفتح الموارد والجاهزية. لا تكرر 308.
 

@@ -1,0 +1,29 @@
+{
+  "version": 309,
+  "build": 50631972513,
+  "source": "890c618cdbaef415f8fc17b65f46040cab469e25",
+  "observer": 156232608714,
+  "job": 156232785848,
+  "encryptedArtifact": 17368069764,
+  "metadataArtifact": 17368492694,
+  "apkBytes": 22345063,
+  "apkSha256": "051960c58a2927b2c65a1bd42532317ce3e64fa2aec80a68411763cd950c4c39",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "8a7021f2c40a99b55a655b08416810626c1bfbf8f17ed8698cffee65cd619901",
+  "presentationLocalAndBuildSha256": "cf38462b8832f50ee98844ab77c5d72c7d423dd1f79b7ff7b3fa8b9da90b529c",
+  "importerLocalAndBuildSha256": "97dbb96082ea518cc7e7dd47b992b6318d0d4f93ba38772bcf2e2dfb2c03b15b",
+  "offline304Rechecked": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "dualRun": 50633487991,
+  "dualJob": 156237399165,
+  "lab": "06533a7f4083692705d32c474bdbcd6aefa92c20",
+  "postDispatchOnly": "159 visual tests; movement clip windows preserve repeats, exclude prior samples and omit revoked or rolled-back windows. No gameplay acceptance."
+}
