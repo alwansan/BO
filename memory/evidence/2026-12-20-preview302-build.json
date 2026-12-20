@@ -1,0 +1,19 @@
+{
+  "version":302,
+  "build":50602792837,
+  "job":156141405869,
+  "source":"0e1bc232031e838896046c08b873a72cd62d0fae",
+  "encryptedArtifact":17356483580,
+  "metadataArtifact":17356299750,
+  "apkBytes":22343959,
+  "apkSha256":"b96d56cf4cb0c44e11d2cfef0f556783542291f9c8da29fd6e2b602a959c29dd",
+  "debugSignatureVerifiedByBuild":true,
+  "jniExportVerifiedByBuild":true,
+  "wire":14,
+  "profile":14,
+  "vulkanLocalAndBuildSha256":"8e3e06defca7d6e6ea1165243c0f42328bfb5ee948124faac26408efd46d52ed",
+  "offlineRun":50603747350,
+  "offlineJob":156144305115,
+  "lab":"5d6aa90da7ff3952065cb373f922e6cd57420bba",
+  "limits":"Single-item ClipData support and document picker denial handling were added after dispatch. No cloned profile tested."
+}

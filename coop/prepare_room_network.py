@@ -348,7 +348,45 @@ def prepare(root: pathlib.Path):
                 com.racas.black.coop.RoomDiagnostics.event("ISO_ALTERNATE_UNAVAILABLE");
             }
         }
-        importing = importer.pick();''', java)
+        try {
+            importing = importer.pick();
+            alternatePicker = !importing;
+        } catch (SecurityException denied) {
+            importing = false;
+            alternatePicker = true;
+            com.racas.black.coop.RoomDiagnostics.event("ISO_DOCUMENT_PICKER_DENIED");
+            dialog = new AlertDialog.Builder(this)
+                    .setTitle("Import game")
+                    .setMessage("This profile blocked the document picker. Try another file picker?")
+                    .setPositiveButton("Choose ISO", (d, w) -> startImport())
+                    .setNegativeButton("Cancel", null).show();
+        }''', java)
+    text = once(text, '        Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;',
+                '        Uri uri = selectedIso(resultCode, data);', java)
+    text = once(text, '    private boolean alternatePicker;', '''    private static Uri selectedIso(int resultCode, Intent data) {
+        if (resultCode != RESULT_OK || data == null) return null;
+        Uri uri = data.getData();
+        android.content.ClipData clip = data.getClipData();
+        if (clip != null) {
+            if (clip.getItemCount() != 1) return null;
+            Uri item = clip.getItemAt(0).getUri();
+            if (uri == null) uri = item;
+            else if (item != null && !uri.equals(item)) return null;
+        }
+        return uri != null && "content".equals(uri.getScheme()) ? uri : null;
+    }
+    private boolean alternatePicker;''', java)
+    text = once(text, '        File dir = new File(getExternalFilesDir(null), "assets");',
+        '''        File own = getExternalFilesDir(null);
+        if (own == null) {
+            importing = false;
+            com.racas.black.coop.RoomDiagnostics.event("ISO_PRIVATE_STORAGE_UNAVAILABLE");
+            dialog = new AlertDialog.Builder(this).setTitle("Import game")
+                    .setMessage("Private storage is unavailable in this profile. Check storage and try again.")
+                    .setPositiveButton("OK", null).show();
+            return;
+        }
+        File dir = new File(own, "assets");''', java)
     text = once(text, '        if (uri == null) {\n            importing = false;',
         '''        if (uri == null) {
             alternatePicker = !usingAlternate;

@@ -10,6 +10,59 @@ from prepare_probe import BASE_FILES, GAME_FILES
 from prepare_room_network import prepare, PACKAGE, INPUTS, SKIP_VIDEO
 
 class RoomNetPrepareTests(unittest.TestCase):
+    def test_single_iso_result_on_cloned_profile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            prepare(root)
+            java=(root/'app/src/main/java/com/racas/black/BlackActivity.java').read_text()
+            method=java[java.index('    private static Uri selectedIso('):java.index('    private boolean alternatePicker;')]
+            self.assertIn('Uri uri = selectedIso(resultCode, data);',java)
+            self.assertIn('ISO_DOCUMENT_PICKER_DENIED',java)
+            self.assertLess(java.index('ISO_PRIVATE_STORAGE_UNAVAILABLE'),java.index('importer.copy(uri, dir'))
+            self.assertIn('File dir = new File(own, "assets");',java)
+            # Compile the staged selection method against minimal API doubles.
+            fixture=root/'IsoResult.java'
+            fixture.write_text('''package android.content;
+class ClipData {
+    final Uri[] items;
+    ClipData(Uri... items) {this.items=items;}
+    int getItemCount(){return items.length;}
+    Uri getItemAt(int i){return items[i];}
+}
+class Uri {
+    String scheme;
+    Uri(String scheme){this.scheme=scheme;}
+    String getScheme(){return scheme;}
+    Uri getUri(){return this;}
+}
+class Intent {
+    Uri uri;
+    ClipData clip;
+    Intent(Uri uri,ClipData clip){this.uri=uri;this.clip=clip;}
+    Uri getData(){return uri;}
+    ClipData getClipData(){return clip;}
+}
+public class IsoResult {
+    static final int RESULT_OK=-1;
+''' + method + '''
+    public static void main(String[] args){
+        Uri a=new Uri("content"),b=new Uri("content");
+        Intent clip=new Intent(null,new ClipData(a));
+        assert selectedIso(-1,clip)==a;
+        assert selectedIso(-1,new Intent(a,null))==a;
+        assert selectedIso(-1,new Intent(a,new ClipData(a)))==a;
+        assert selectedIso(0,clip)==null;
+        assert selectedIso(-1,null)==null;
+        assert selectedIso(-1,new Intent(null,new ClipData()))==null;
+        assert selectedIso(-1,new Intent(null,new ClipData(a,b)))==null;
+        assert selectedIso(-1,new Intent(a,new ClipData(b)))==null;
+        assert selectedIso(-1,new Intent(new Uri("file"),null))==null;
+    }
+}''')
+            subprocess.run(['javac','--release','8','-d',directory,str(fixture)],check=True)
+            subprocess.run(['java','-ea','-cp',directory,'android.content.IsoResult'],check=True)
+
     def test_original_first_stage_auto_menu_actual_witness(self):
         # Exercise the actual staged witness with the exact pinned layout.
         # Stub only the external runtime boundary; never run the game.
