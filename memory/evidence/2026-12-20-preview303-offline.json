@@ -1,0 +1,14 @@
+{
+  "run":50606204712,"job":156151974767,"apkRun":50605219556,
+  "lab":"d64856a46aa6fc0dcd113b321ec99d550588a6ee",
+  "step":"measured","phase":"draw",
+  "gpu":{"replay":6,"passed":5,"zero":0,"unavailable":0,"unused":0},
+  "targets":{"TARGET_SAME":12,"DISPLAY_1":12,"LAYER_COMPOSED":12,"DRAW_EXACT":12,"FRONT_MISS":12,"BANDS_DARK":12,"DEPTH_FAR_VISIBLE":5,"BASE_VISIBLE":5,"DEPTH_FAR_MIXED":0,"BASE_MIXED":0},
+  "frames":24,"screen_bands":{"dark":24},"exactScreenScanlines":24,"exact":16,
+  "shapeMismatch":6,"edgeOrIncomplete":2,"boot_taper_frames":12,
+  "shifts":{"left":5,"right":4,"unknown":9,"changed-samples":0,"stable-samples":0},
+  "boot_shifts":{"left":3,"right":3,"unknown":6,"changed-samples":0,"stable-samples":0},
+  "horizontal_shift_stable_background":false,"boot_taper_motion":false,
+  "limits":"Dark side bands before composition and on screen. No observed depth rejection in five controls. Scripted intro timing is a hypothesis. No gameplay proof.",
+  "sharedGameplayVerified":false
+}

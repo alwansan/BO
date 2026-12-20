@@ -7,7 +7,11 @@ public final class RoomLocalPreviewTest {
         try(RoomSession s=RoomSession.create()){
             check(!s.previewActive()&&s.startPreview()&&!s.startPreview());
             check(s.rendererFrameFromGameThread().length==0);
-            check(!s.observeOriginalEyeFromGameThread(0,150,0,0,0,0,9000,1,2,0,0));
+            check(!s.observeOriginalEyeFromGameThread(0,150,0,900,0,900,0,1,2,0,3));
+            check(s.previewActive()&&s.rendererFrameFromGameThread().length==0);
+            check(!s.observeOriginalEyeFromGameThread(0,150,0,0,0,0,9000,1,2,0,0,System.nanoTime(),351,true));
+            check(s.rendererFrameFromGameThread().length==0);
+            check(!s.observeOriginalEyeFromGameThread(0,150,0,0,0,0,9000,1,2,0,0,System.nanoTime(),0,true));
             int[] frame=s.rendererFrameFromGameThread();
             check(frame.length==10&&frame[0]==-1&&frame[6]==350&&frame[8]==0&&frame[9]==-9000);
             check(s.storyStatus().ticket==null&&s.snapshot().phase==RoomSession.Phase.IDLE);
@@ -17,10 +21,16 @@ public final class RoomLocalPreviewTest {
             t.start();t.join();check(other[0].length==0);
             Thread.sleep(370);
             check(s.rendererFrameFromGameThread().length==0);
-            s.observeOriginalEyeFromGameThread(0,150,0,800,0,800,0,1,2,0,0);
+            s.observeOriginalEyeFromGameThread(0,150,0,800,0,800,0,1,2,0,0,System.nanoTime(),0,true);
             int[] next=s.rendererFrameFromGameThread();
             check(next[6]==350&&next[8]<0&&next[8]>=-60);
-            s.observeOriginalEyeFromGameThread(0,150,0,0,0,0,0,2,2,0,0);
+            s.observeOriginalEyeFromGameThread(0,150,0,0,0,0,0,1,2,0,0);
+            check(!s.previewActive()&&s.startPreview());
+            s.observeOriginalEyeFromGameThread(0,150,0,0,0,0,0,1,2,0,0);
+            s.observeOriginalEyeFromGameThread(0,150,0,0,0,0,0,2,2,0,0,System.nanoTime(),0,true);
+            // A stopped preview returns to the ordinary idle roster packet.
+            check(java.util.Arrays.equals(s.rendererFrameFromGameThread(),
+                                          s.namedOtherHumanPresentationFromGameThread()));
             check(!s.previewActive()&&s.startPreview());
             s.stopPreview();check(!s.previewActive()&&s.startPreview());
             s.stop();check(!s.previewActive());

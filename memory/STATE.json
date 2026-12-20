@@ -4,7 +4,8 @@
     "source":"bb46b0887e5e7437db1b1ea1773d2461480f6e86",
     "sha256":"421add022f5a4f78eb346475b8c9f8feeecff4978c81c367ea1d2d93a41019a1",
     "offline":{"run":50606204712,"job":156151974767,"lab":"d64856a46aa6fc0dcd113b321ec99d550588a6ee","mode":"baseline","iso":"fixture-provider"},
-    "next":"Read OFFLINE_PREVIEW depth, bands and boot shifts; no duplicate baseline.",
+    "result":{"frames":24,"darkBands":24,"exact":16,"boots":12,"bootShifts":6,"baseMixed":0,"farMixed":0,"stable":0},
+    "next":"304: defer placement and timer until original pad shape. No duplicate 303 baseline.",
     "sharedGameplay":false
   },
   "dec20Preview302": {

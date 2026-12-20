@@ -367,7 +367,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
         static OriginalScenePadIntent padIntent;
         const int32_t padIntentFlags=padIntent.Observe(LocalPadTap(),sceneQualified,
             coreEpisode,world,coreLevel,coreStage,static_cast<uint64_t>(SDL_GetTicks()));
-        jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIIIIIIII)V");
+        jmethodID method=env->GetMethodID(cls,"coopRecordOriginalPlayerEye","(IIIIIIIIIIIZI)V");
         const ModHumanOriginalScene eyeScene{coreEpisode,world,
             static_cast<uint32_t>(coreLevel),static_cast<uint32_t>(coreStage),at};
         const auto eyeSceneCurrent=[&]() noexcept {
@@ -383,6 +383,15 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                     kernel::G<uint8_t>(world+0x5AEDu)==eyeScene.stage&&
                     OriginalModHumanSceneCurrent(eyeScene,SDL_GetTicks());
             };
+        // Read before the final source and age checks. This hint only controls
+        // when the offline fixture anchors; never mix it into pad intent.
+        struct LocalControlMemory {
+            bool Contains(uint32_t p,uint32_t n)const noexcept{return OriginalGuestSpanCommitted(p,n);}
+            uint32_t Read32(uint32_t p)const noexcept{return kernel::R32(p);}
+            uint8_t Read8(uint32_t p)const noexcept{return kernel::G<uint8_t>(p);}
+        };
+        const bool padShaped=sceneQualified&&
+            ReadOriginalLocalControlHints(LocalControlMemory{},world,original_player)==ControlPadShaped;
         const bool eyeSourceQualified=ConfirmOriginalEyePublication(sceneQualified,
             sampledEpisode,coreEpisode,world,original_player,at,
             []() noexcept {return static_cast<uint64_t>(SDL_GetTicks());},
@@ -402,6 +411,7 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
             static_cast<jint>(eyeSourceQualified?coreLevel:-1),
             static_cast<jint>(eyeSourceQualified?coreStage:-1),
             static_cast<jint>(eyeSourceQualified?padIntentFlags:0),
+            static_cast<jboolean>(eyeSourceQualified&&padShaped),
             static_cast<jint>(sourceAgeMs));
         if(env->ExceptionCheck())env->ExceptionClear();
         // Only a source-matched ORIGINAL stage may become a value-only hint
@@ -492,14 +502,9 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
             // Independent guest observation after the existing READY path.
             // Never poll the host inbox or inspect host-only actor resources.
             if(guestLaunch){
-                struct GuestControlMemory {
-                    bool Contains(uint32_t p,uint32_t n)const noexcept{return OriginalGuestSpanCommitted(p,n);}
-                    uint32_t Read32(uint32_t p)const noexcept{return kernel::R32(p);}
-                    uint8_t Read8(uint32_t p)const noexcept{return kernel::G<uint8_t>(p);}
-                };
                 static GuestControlTrace guestControls;
                 const uint8_t fresh=guestControls.Sample(guestKey,world,readySourceCurrent,[&]() noexcept {
-                    return ReadOriginalLocalControlHints(GuestControlMemory{},world,original_player);
+                    return ReadOriginalLocalControlHints(LocalControlMemory{},world,original_player);
                 });
                 for(unsigned i=0;i<5u;++i)
                     if(fresh&(1u<<i))SendSafeWorldCodeToAndroid(static_cast<int>(2180u+i));

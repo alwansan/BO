@@ -527,6 +527,12 @@ public final class RoomSession implements AutoCloseable {
     boolean observeOriginalEyeFromGameThread(int x,int y,int z,int bx,int by,int bz,
                                               int sourceYaw,int episode,int level,int stage,
                                               int padIntentFlags,long callbackAtNs,int sourceAgeMs){
+        return observeOriginalEyeFromGameThread(x,y,z,bx,by,bz,sourceYaw,episode,level,stage,
+            padIntentFlags,callbackAtNs,sourceAgeMs,false);
+    }
+    boolean observeOriginalEyeFromGameThread(int x,int y,int z,int bx,int by,int bz,
+                                              int sourceYaw,int episode,int level,int stage,
+                                              int padIntentFlags,long callbackAtNs,int sourceAgeMs,boolean padShaped){
         if(sourceAgeMs<0||sourceAgeMs>350)return false;
         final long nativeAgeNs=sourceAgeMs*1000000L;
         final long capturedAtNs=callbackAtNs-nativeAgeNs;
@@ -541,7 +547,7 @@ public final class RoomSession implements AutoCloseable {
                bz< -20000000||bz>20000000||
                sourceYaw< -18000||sourceYaw>18000)return false;
             if(phase==Phase.IDLE&&previewEnabled){
-                previewEye(bx,by,bz,sourceYaw,episode,level,stage,capturedAtNs);
+                previewEye(bx,by,bz,sourceYaw,episode,level,stage,capturedAtNs,padShaped);
                 return false; // never publish a room eye or claim the story thread
             }
             if(phase!=Phase.HOSTING&&phase!=Phase.JOINED)return false;
@@ -1822,6 +1828,7 @@ public final class RoomSession implements AutoCloseable {
     private boolean previewEnabled;
     private int previewGeneration,previewTick,anchorX,anchorY,anchorZ,anchorYaw;
     private long previewStart,previewAt;
+    private int previewEpisode,previewLevel,previewStage;
     private Thread previewThread;
     private int[] previewFrame;
     boolean previewActive(){synchronized(lock){return previewEnabled;}}
@@ -1837,17 +1844,26 @@ public final class RoomSession implements AutoCloseable {
             return true;
         }
     }
-    private void previewEye(int x,int y,int z,int yaw,int episode,int level,int stage,long at){
+    private void previewEye(int x,int y,int z,int yaw,int episode,int level,int stage,long at,boolean padShaped){
         if(episode<=0||level<0||level>7||stage<0||stage>15){
-            if(previewFrame!=null)stopPreview();
+            if(previewThread!=null)stopPreview();
             return;
         }
+        if(previewThread==null){
+            previewThread=Thread.currentThread();
+            previewEpisode=episode;previewLevel=level;previewStage=stage;
+        }else if(previewThread!=Thread.currentThread()||previewEpisode!=episode||
+                 previewLevel!=level||previewStage!=stage||at-previewAt<0){
+            stopPreview();return;
+        }
+        previewAt=at;
         if(previewFrame==null){
-            previewThread=Thread.currentThread();previewStart=at;
+            // Scripted camera updates can precede player control by minutes.
+            // Neither the anchor nor the sixty-second sweep starts there.
+            if(!padShaped)return;
+            previewStart=at;
             anchorX=x;anchorY=y;anchorZ=z;anchorYaw=yaw;
-        }else if(previewThread!=Thread.currentThread()||previewFrame[1]!=episode||
-                 previewFrame[2]!=level||previewFrame[3]!=stage||at-previewAt<0||
-                 at-previewStart>=60000000000L){
+        }else if(!padShaped||at-previewStart>=60000000000L){
             stopPreview();return;
         }
         // Stay anchored in the world when the local player turns or walks.
@@ -1857,7 +1873,6 @@ public final class RoomSession implements AutoCloseable {
         double side=60*Math.sin((at-previewStart)*Math.PI/2000000000.0);
         int px=anchorX+(int)Math.round(350*Math.sin(angle)+side*Math.cos(angle));
         int pz=anchorZ+(int)Math.round(350*Math.cos(angle)-side*Math.sin(angle));
-        previewAt=at;
         previewFrame=new int[]{-1,episode,level,stage,previewGeneration,++previewTick,
             px,anchorY,pz,anchorYaw>=0?anchorYaw-18000:anchorYaw+18000};
     }

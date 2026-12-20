@@ -8,6 +8,18 @@ def snap(*events, pid=1):
 
 
 class OfflineScope(unittest.TestCase):
+    def test_long_intro_keeps_scene_and_process_scope(self):
+        from local_preview import observe
+        from unittest.mock import patch, Mock
+        for invalid in (snap(ARM), snap(ARM, SCENE, DRAW, pid=2),
+                        snap(ARM, SCENE, b"APP_ACTIVITY_PAUSED", DRAW)):
+            report, device = {}, Mock()
+            with patch("local_preview.time.sleep"), patch("local_preview.capture_scene_snapshot",
+                    side_effect=[snap(ARM, SCENE), invalid]), self.assertRaisesRegex(RuntimeError,"journal changed"):
+                observe(device, snap(), report, wait_pad=True)
+            self.assertTrue(report["waiting_for_pad"])
+            device.capture.assert_not_called()
+
     def test_displacements_keep_unknown_and_separate_missing_frames(self):
         from local_preview import displacement_counts
         def pose(x):

@@ -825,7 +825,7 @@ int main() {
             self.assertIn('RoomAppRooms.pollHostWorldSnapshotFromGameThread()',java)
             self.assertIn('RoomAppRooms.pollTrustedHumanInputsFromGameThread()',java)
             self.assertIn('RoomAppRooms.originalPlayerEyeFromGameThread(',java)
-            self.assertIn('xCm,yCm,zCm,bx,by,bz,yawCentiDeg,episode,level,stage,padIntentFlags,sourceAgeMs)',java)
+            self.assertIn('xCm,yCm,zCm,bx,by,bz,yawCentiDeg,episode,level,stage,padIntentFlags,padShaped,sourceAgeMs)',java)
             staging=(root/'app/src/main/java/com/racas/black/coop/RoomSession.java').read_text(encoding='utf-8')
             self.assertIn('hostHumanPoses.observeHostSourceFeet(',staging)
             self.assertIn('eye.playerSlot,eye.camera,eye.receivedAtNs,System.nanoTime())',staging)
@@ -1285,7 +1285,10 @@ int main() {
             self.assertIn('kernel::G<float>(original_player+0xA4)',eye)
             self.assertIn('kernel::G<float>(original_player+0xA8)',eye)
             self.assertIn('QuantizeOriginalBodyFeet(',eye)
-            self.assertIn('"coopRecordOriginalPlayerEye","(IIIIIIIIIIII)V"',eye)
+            self.assertIn('"coopRecordOriginalPlayerEye","(IIIIIIIIIIIZI)V"',eye)
+            self.assertIn('static_cast<jboolean>(eyeSourceQualified&&padShaped)',eye)
+            self.assertLess(eye.index('const bool padShaped=sceneQualified&&'),
+                            eye.index('ConfirmOriginalEyePublication(sceneQualified,'))
             self.assertIn('static_cast<jint>(eyeSourceQualified?coreEpisode:0u)',eye)
             self.assertIn('static_cast<jint>(eyeSourceQualified?coreLevel:-1)',eye)
             self.assertIn('static_cast<jint>(eyeSourceQualified?coreStage:-1)',eye)
@@ -1299,7 +1302,7 @@ int main() {
             self.assertIn('sceneCurrent()&&OriginalEyeSampleFresh(sampledAt,clock());',contract)
             self.assertIn('uint64_t(world)+0x30u==player&&OriginalEyeSampleFresh(sampledAt,clock())',contract)
             self.assertIn('if(!eyeSourceQualified)padIntent=OriginalScenePadIntent{};',eye)
-            self.assertLess(eye.index('"coopRecordOriginalPlayerEye","(IIIIIIIIIIII)V"'),
+            self.assertLess(eye.index('"coopRecordOriginalPlayerEye","(IIIIIIIIIIIZI)V"'),
                             eye.index('ConfirmOriginalEyePublication(sceneQualified,'))
             self.assertLess(eye.index('ConfirmOriginalEyePublication(sceneQualified,'),
                             eye.index('OriginalEyeSampleAgeMs(at,SDL_GetTicks(),sourceAgeMs))env->CallVoidMethod(activity,method,'))
@@ -1309,7 +1312,7 @@ int main() {
             self.assertIn('episode!=originalRunningReadyEpisode',session)
             eye_java=(root/'app/src/main/java/com/racas/black/coop/RoomAppRooms.java').read_text(encoding='utf-8').split('public static void originalPlayerEyeFromGameThread(',1)[1].split('/** Only called from real original player hook',1)[0]
             self.assertLess(eye_java.index('final long callbackAtNs=System.nanoTime();'),eye_java.index('synchronized(RoomAppRooms.class)'))
-            self.assertIn('padIntentFlags,callbackAtNs,sourceAgeMs)',eye_java)
+            self.assertIn('padIntentFlags,callbackAtNs,sourceAgeMs,padShaped)',eye_java)
             self.assertIn('final long capturedAtNs=callbackAtNs-nativeAgeNs;',session)
             self.assertLess(session.index('if(callbackAge<0||callbackAge>350000000L-nativeAgeNs)return false;'),session.index('lastEye=new LocalEye(x,y,z,sourceYaw,capturedAtNs);'))
             guest_eye=session.split('if(phase==Phase.JOINED&&client!=null&&localEyeTransportSeq<Integer.MAX_VALUE){',1)[1].split('}else if(phase==Phase.HOSTING',1)[0]
@@ -2124,7 +2127,7 @@ int main() {
             self.assertIn('ORIGINAL_LOCAL_CONTROL_PAD_SHAPE_NO_INPUT_PROOF',java)
             self.assertIn('ORIGINAL_LOCAL_CONTROL_SHAPE_UNAVAILABLE',java)
             self.assertIn('guestControls.Sample(guestKey,world,readySourceCurrent',ready_source)
-            self.assertIn('ReadOriginalLocalControlHints(GuestControlMemory{},world,original_player)',ready_source)
+            self.assertIn('ReadOriginalLocalControlHints(LocalControlMemory{},world,original_player)',ready_source)
             self.assertIn('static_cast<int>(2180u+i)',ready_source)
             self.assertIn('GUEST_LOCAL_CONTROL_PAD_SHAPE_ONLY',java)
             self.assertNotIn('CallGuest(',actorGate+actorContract)

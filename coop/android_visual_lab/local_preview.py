@@ -115,17 +115,26 @@ def displacement_counts(poses):
     return counts
 
 
-def observe(device, anchor, report, *, settle=False):
-    deadline = time.monotonic()+360
+def observe(device, anchor, report, *, settle=False, wait_pad=False):
+    deadline = time.monotonic()+(840 if wait_pad else 360)
+    native_anchor = anchor
     while time.monotonic() < deadline:
         current = capture_scene_snapshot(device)
         state = phase(anchor, current)
         report["phase"] = state
+        if wait_pad and (state == "invalid" or
+                current.room_rows[:len(native_anchor.room_rows)] != native_anchor.room_rows):
+            raise RuntimeError("preview journal changed")
         if state == "draw":
             break
         if state not in ("armed", "scene"):
             raise RuntimeError("scene invalid")
-        time.sleep(2)
+        if wait_pad and state == "scene":
+            # The scripted intro can outlast logcat retention. The room
+            # journal still has to extend the original pre-arm anchor.
+            native_anchor = current
+            report["waiting_for_pad"] = True
+        time.sleep(5 if wait_pad else 2)
     else:
         raise RuntimeError("no submission")
     if settle:
@@ -150,8 +159,8 @@ def observe(device, anchor, report, *, settle=False):
     final = capture_scene_snapshot(device)
     if phase(anchor, final) != "draw" or final.room_rows[:len(current.room_rows)] != current.room_rows:
         raise RuntimeError("capture invalidated")
-    report["gpu"] = body_gpu_interval(anchor, final)
-    report["targets"] = preview_target_interval(anchor, final)
+    report["gpu"] = body_gpu_interval(native_anchor, final)
+    report["targets"] = preview_target_interval(native_anchor, final)
     diagnostics = []
     poses = []
     for image in images:
@@ -177,11 +186,12 @@ def main(work):
         require_emulator_fixture(device.serial, device.adb("shell", "getprop", "ro.kernel.qemu"))
         versions = re.findall(rb"(?m)^\s*versionCode=(\d+)\b",
                               device.adb("shell", "dumpsys", "package", device.package))
-        if versions not in ([b"299"], [b"300"], [b"301"], [b"302"], [b"303"]):
+        if versions not in ([b"299"], [b"300"], [b"301"], [b"302"], [b"303"], [b"304"]):
             raise RuntimeError("Unexpected preview build")
         report["step"] = "overlay"
         anchor = launch(device, report)
-        observe(device, anchor, report, settle=versions in ([b"302"], [b"303"]))
+        observe(device, anchor, report, settle=versions in ([b"302"], [b"303"]),
+                wait_pad=versions == [b"304"])
         return 0
     except Exception as error:
         report["error"] = type(error).__name__
