@@ -19,7 +19,7 @@ jobs:
           gh api repos/alwansan/BO/actions/artifacts/17369462882/zip > paired.zip
           echo "fb35dfa77c3ba10eeb6382068ac8a6e05b6da3fd953f35841aac35ceaed76151  paired.zip" | sha256sum -c -
           unzip -p paired.zip evidence.tar.gz.cms > paired.cms
-      - name: Classify only exact lab exceptions
+      - name: Classify picker button state and focus
         shell: bash
         env:
           PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
@@ -54,6 +54,15 @@ jobs:
                       tags.append(name)
               if any(n.get('resource-id')=='android:id/alertTitle' for n in nodes):
                   tags.append('dialog')
+              for n in nodes:
+                  if n.get('text','').lower() == 'choose iso':
+                      tags.append('exact' if n.get('text') == 'Choose ISO' else 'case-difference')
+                      tags.append('positive' if n.get('resource-id') == 'android:id/button1' else 'other')
+                      tags.append('ready' if n.get('clickable') == n.get('enabled') == 'true' else 'disabled')
+                      bounds = re.fullmatch(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]',n.get('bounds',''))
+                      if bounds:
+                          x,y,u,v=map(int,bounds.groups())
+                          tags.append('in-screen' if x<u<=960 and y<v<=540 else 'outside')
               return tags or ('unknown' if nodes else 'empty')
           with tarfile.open(sys.argv[1], 'r:gz') as archive:
               for item in sorted(archive, key=lambda m:m.name):
@@ -62,6 +71,9 @@ jobs:
                       d=json.loads(archive.extractfile(item).read())
                       print('PICKER_FLAGS', [d.get(k) is True for k in ('diagnostic_capture_requested',
                             'system_immersive_confirmation_dismissed','fixture_launcher_wait_attempted')])
+                  if re.fullmatch(r'\./bootstrap-host/02-import-(01|04|14)-focus\.txt',item.name):
+                      focus = [line for line in archive.extractfile(item).read().splitlines() if b'mCurrentFocus=' in line]
+                      print('PICKER_FOCUS', 'app' if len(focus)==1 and b'org.bocoop.black.roomnet/' in focus[0] else 'unknown')
                   match=re.fullmatch(r'./bootstrap-host/(01-launch|02-import-[01][0-9]|startup-00|startup-23)\.xml',item.name)
                   if match:
                       print('PICKER_309',match[1],classify(archive.extractfile(item).read()))
