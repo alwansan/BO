@@ -1,0 +1,17 @@
+{
+  "base": "61cbc3dcc39b89cc7e07d8324fd49e4d54c8f022",
+  "excludedFrom": 50661673569,
+  "scope": "Diagnostic only. Seven frontal native mesh projections, guest view recolored with peer one RGB. Synthetic crop removes both boots. No gameplay, depth or phone proof.",
+  "tests": 169,
+  "projection": {
+    "poses": 7,
+    "shifts": 6,
+    "turns": 6
+  },
+  "measureCapture": {
+    "fullBootHints": 14,
+    "croppedSilhouettes": 14,
+    "croppedBootHints": 0
+  },
+  "actionGateChanged": false
+}

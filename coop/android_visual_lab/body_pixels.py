@@ -268,22 +268,23 @@ def preview_scanlines(data, w, h):
     return "reversed" if reverse >= 8 else "miss"
 
 
-def preview_boot_hint(data, pose):
+def preview_boot_hint(data, pose, viewer=0):
     """Secondary frontal mesh check. Split calves alone can survive a low wall."""
     w, h, center, bottom = pose
-    if len(data) != w*h*3 or not 0 < bottom < h:
+    if viewer not in (0, 1) or len(data) != w*h*3 or not 0 < bottom < h:
         return False
+    color = PALETTE[viewer]
     # Only called after the exact silhouette check: its rows are contiguous.
     def widths(y):
         row = data[y*w*3:(y+1)*w*3]
-        xs = [x for x in range(w) if row[x*3:x*3+3] == PALETTE[0]]
+        xs = [x for x in range(w) if row[x*3:x*3+3] == color]
         gaps = [i for i in range(1, len(xs)) if xs[i] > xs[i-1]+1]
         if len(gaps) != 1 or not xs[0] < center < xs[-1]:
             return None
         return gaps[0], len(xs)-gaps[0]
-    first = data.find(PALETTE[0])
+    first = data.find(color)
     while first >= 0 and first % 3:
-        first = data.find(PALETTE[0], first+1)
+        first = data.find(color, first+1)
     if first < 0:
         return False
     height = bottom+1-first//(3*w)
@@ -340,7 +341,8 @@ def measure_capture(path, viewer, evidence=None, *, offline=False):
         if offline and viewer == 0 and evidence is not None:
             evidence["screen_scanlines"] = preview_scanlines(data, w, h)
             evidence["screen_bands"] = preview_bands(data, w, h)
-            evidence["boot_taper"] = bool(pose and preview_boot_hint(data, pose))
+        if evidence is not None and (pose or (offline and viewer == 0)):
+            evidence["boot_taper"] = bool(pose and preview_boot_hint(data, pose, viewer))
         return (*pose, background_samples(data, pose), *geometry) if pose else None
     except (OSError, ValueError, subprocess.SubprocessError):
         return None

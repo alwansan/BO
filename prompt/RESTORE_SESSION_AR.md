@@ -1,3 +1,6 @@
+## 2026-12-20 — فحص الحذاءين بعد إطلاق [315](https://github.com/alwansan/BO/actions/runs/50661673569)
+لا تكرر 315. راجع room_joined وalignment_region وbody_settle. بعد الإطلاق أضفنا boot_taper للونَي الجسمين للتشخيص فقط. في 14 حالة اصطناعية حُجب الحذاءان وظل شكل الساقين مقبولًا، ولم تظهر إشارة الحذاء في أي منها. نجح 169 اختبارًا. memory/evidence/2026-12-20-paired-boot-hints.json
+
 ## 2026-12-20 — [تجربة 315](https://github.com/alwansan/BO/actions/runs/50661673569)
 نجح بناء 50660095626 عند 8b05387 وتطابقت البصمات الثلاث. راجعنا OFFLINE_PREVIEW في 304. تجربة واحدة عند 4006f7d، job 156325658337، لا تكررها. افحص room_joined وREADY/COMMIT وalignment_region وbody_settle والحركة. بعد الإطلاق أضفنا lower_alignment؛ في 140 إسقاطًا اصطناعيًا ظهر انحراف المحاذاة في الحذاء فقط 56 مرة ولم يمتد للساق كما في 314. نجح 169 اختبارًا. memory/evidence/2026-12-20-preview315-build.json
 

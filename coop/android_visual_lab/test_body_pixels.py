@@ -279,7 +279,7 @@ class BodyPixels(unittest.TestCase):
                 with patch("body_pixels.png_size", return_value=(160, 96)), \
                      patch("body_pixels.subprocess.check_output", return_value=bytes(data)):
                     pose = measure_capture(Mock(), viewer, info)
-                self.assertEqual(info, {"idle_palette": "silhouette"})
+                self.assertEqual(info, {"idle_palette": "silhouette", "boot_taper": False})
                 return pose
             base = capture(frame)
             cropped = capture(frame[:82*480]+bytes(14*480))

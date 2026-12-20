@@ -1,6 +1,6 @@
 """Compare the offline detector with projected C++ body geometry on stdin."""
 import sys
-from body_pixels import background_samples, capture_silhouette, preview_scanlines, preview_boot_hint
+from body_pixels import PALETTE, background_samples, capture_silhouette, preview_scanlines, preview_boot_hint
 from local_preview import motion
 
 
@@ -22,8 +22,17 @@ def check(stream):
         cutoff = (pose[3]-35)*w*3
         hidden = frame[:cutoff]+bytes(len(frame)-cutoff)
         partial = capture_silhouette(hidden, w, h, 0, {})
-        if partial and preview_boot_hint(hidden, partial):
-            raise ValueError("Hidden boots accepted")
+        if not partial or preview_boot_hint(hidden, partial):
+            raise ValueError("Expected split calves without visible boots")
+        # Same frontal geometry from the guest screen, with peer one's RGB.
+        guest = frame.replace(PALETTE[0], PALETTE[1])
+        other = capture_silhouette(guest, w, h, 1, {})
+        if other != pose or not preview_boot_hint(guest, other, 1) or preview_boot_hint(guest, other, 0):
+            raise ValueError("Guest boot hint did not respect the viewer palette")
+        obscured = guest[:cutoff]+bytes(len(guest)-cutoff)
+        clipped = capture_silhouette(obscured, w, h, 1, {})
+        if clipped != partial or preview_boot_hint(obscured, clipped, 1):
+            raise ValueError("Expected matching cropped silhouette without guest-view boots")
         poses.append((*pose, background_samples(frame, pose)))
     for yaw in (-170, -160, -150, 150, 160, 170):
         frame = stream.read(w*h*3)
@@ -46,7 +55,7 @@ def check(stream):
     for a, b in zip(poses, poses[1:]):
         if not motion([a, b]) or b[2] <= a[2]:
             raise ValueError("Missed projected motion")
-    print("PREVIEW_PROJECTION_PASS synthetic only; 7 poses, 6 shifts, 7 boot occlusions rejected, 6 turns")
+    print("PREVIEW_PROJECTION_PASS synthetic only; 7 poses, 6 shifts, 14 boot occlusions rejected, 6 turns")
 
 
 if __name__ == "__main__":
