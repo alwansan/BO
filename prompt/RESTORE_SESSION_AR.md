@@ -1,3 +1,6 @@
+## [التجربة الفردية 304](https://github.com/alwansan/BO/actions/runs/50614336938)
+بدأت مرة واحدة على 17abab5، job 156177589449. تتبعها الأتمتة. تطابقت بصمتا Vulkan ومصدر العين. لا تكرر التشغيل. افحص OFFLINE_PREVIEW وwaiting_for_pad وDEPTH_FAR_MIXED وBASE_MIXED وBANDS وscreen_bands وboot_shifts قبل أي تجربة مزدوجة. بعد الإطلاق أضفنا فحص انتهاء الدقيقة عند القراءة والرسم حتى عند توقف تحديثات العين، وفحصنا إعادة التفعيل محليًا.
+
 ## بناء 304
 بدأ 50613126808 على 88fd0d8a181ccc418361950a9bbf027fef90c44f. بعد التحقق من نجاحه وبصمته أطلق baseline واحداً عبر fixture-provider وحدّث الأتمتة.
 

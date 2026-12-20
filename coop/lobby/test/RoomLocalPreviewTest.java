@@ -33,6 +33,18 @@ public final class RoomLocalPreviewTest {
                                           s.namedOtherHumanPresentationFromGameThread()));
             check(!s.previewActive()&&s.startPreview());
             s.stopPreview();check(!s.previewActive()&&s.startPreview());
+            // Advance only the start boundary. Keep the last eye fresh and
+            // withhold further callbacks to exercise render/UI expiration.
+            java.lang.reflect.Field start=RoomSession.class.getDeclaredField("previewStart");
+            start.setAccessible(true);
+            for(int path=0;path<3;path++){
+                s.observeOriginalEyeFromGameThread(0,150,0,0,0,0,0,1,2,0,0,System.nanoTime(),0,true);
+                check(s.rendererFrameFromGameThread().length==10);
+                start.setLong(s,System.nanoTime()-60000000000L);
+                if(path==0)check(s.rendererFrameFromGameThread().length==0);
+                if(path!=2)check(!s.previewActive());
+                check(s.startPreview()&&s.rendererFrameFromGameThread().length==0);
+            }
             s.stop();check(!s.previewActive());
             System.out.println("LOCAL_PREVIEW_PASS placement, movement, expiry, scene and room isolation");
         }

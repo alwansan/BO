@@ -348,9 +348,10 @@ public final class RoomOverlay {
         });
         button(statusPanel,"الرجوع للعبة مع إبقاء الاتصال",()->dialog.dismiss());
         if(session.snapshot().phase==RoomSession.Phase.IDLE){
-            button(statusPanel,session.previewActive()?"إيقاف الضيف الوهمي":
+            final boolean stoppingPreview=session.previewActive();
+            button(statusPanel,stoppingPreview?"إيقاف الضيف الوهمي":
                 "اختبار رسم ضيف وهمي • دقيقة واحدة دون اتصال",()->{
-                if(session.previewActive()){
+                if(stoppingPreview){
                     session.stopPreview();
                     RoomDiagnostics.event("LOCAL_PREVIEW_STOPPED");
                 }else if(session.startPreview()){

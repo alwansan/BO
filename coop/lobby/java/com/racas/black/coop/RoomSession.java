@@ -1831,7 +1831,17 @@ public final class RoomSession implements AutoCloseable {
     private int previewEpisode,previewLevel,previewStage;
     private Thread previewThread;
     private int[] previewFrame;
-    boolean previewActive(){synchronized(lock){return previewEnabled;}}
+    private static final long PREVIEW_DURATION_NS=60000000000L;
+    // Caller holds lock. A recent final sample must not extend the sweep.
+    // Waiting for the first controlled frame does not consume display time.
+    private boolean previewActiveLocked(long now){
+        if(previewEnabled&&previewFrame!=null){
+            long elapsed=now-previewStart;
+            if(elapsed<0||elapsed>=PREVIEW_DURATION_NS)stopPreview();
+        }
+        return previewEnabled;
+    }
+    boolean previewActive(){synchronized(lock){return previewActiveLocked(System.nanoTime());}}
     void stopPreview(){
         synchronized(lock){
             previewEnabled=false;previewThread=null;previewFrame=null;
@@ -1839,7 +1849,8 @@ public final class RoomSession implements AutoCloseable {
     }
     boolean startPreview(){
         synchronized(lock){
-            if(closed||phase!=Phase.IDLE||previewEnabled||previewGeneration==Integer.MAX_VALUE)return false;
+            if(closed||phase!=Phase.IDLE||previewActiveLocked(System.nanoTime())||
+               previewGeneration==Integer.MAX_VALUE)return false;
             ++previewGeneration;previewTick=0;previewEnabled=true;
             return true;
         }
@@ -1863,7 +1874,7 @@ public final class RoomSession implements AutoCloseable {
             if(!padShaped)return;
             previewStart=at;
             anchorX=x;anchorY=y;anchorZ=z;anchorYaw=yaw;
-        }else if(!padShaped||at-previewStart>=60000000000L){
+        }else if(!padShaped||at-previewStart>=PREVIEW_DURATION_NS){
             stopPreview();return;
         }
         // Stay anchored in the world when the local player turns or walks.
@@ -1879,7 +1890,9 @@ public final class RoomSession implements AutoCloseable {
     int[] rendererFrameFromGameThread(){
         synchronized(lock){
             if(phase==Phase.IDLE&&previewEnabled){
-                long age=System.nanoTime()-previewAt;
+                long now=System.nanoTime();
+                if(!previewActiveLocked(now))return new int[0];
+                long age=now-previewAt;
                 if(previewFrame==null||previewThread!=Thread.currentThread()||
                    age<0||age>350000000L)return new int[0];
                 return previewFrame.clone();

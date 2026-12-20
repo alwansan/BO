@@ -1,0 +1,20 @@
+{
+  "version":304,
+  "build":50613126808,
+  "job":156173948792,
+  "source":"88fd0d8a181ccc418361950a9bbf027fef90c44f",
+  "encryptedArtifact":17361535545,
+  "metadataArtifact":17360977317,
+  "apkBytes":22344743,
+  "apkSha256":"d8ea217665e6bc4cb95af787222cc030546d8d0dffe84593a9c8afd6b4ff4a10",
+  "debugSignatureVerifiedByBuild":true,
+  "jniExportVerifiedByBuild":true,
+  "wire":14,
+  "profile":14,
+  "vulkanLocalAndBuildSha256":"a83fcf70bb40ad222306641c8830a43dcf561e2c612f673c5c5db7dc10c029ab",
+  "eyeLocalAndBuildSha256":"7e3b050e8c4c3d6c8b0932290de96daa5c0475f7c026c00125ed25ba0c9a79b9",
+  "offlineRun":50614336938,
+  "offlineJob":156177589449,
+  "lab":"17abab564eb8256364b4919fd8f4066b0c53e684",
+  "limits":"Pad shape is a timing hint. Render and UI expiry checks added after dispatch are not included."
+}
