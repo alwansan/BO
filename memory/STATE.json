@@ -1,4 +1,17 @@
 {
+  "dec20Preview295": {
+    "run": 50580981563,
+    "source": "217263cad6eb94f4c2adc0c3e7ea12618f556ccd",
+    "status": "in_progress",
+    "local": {
+      "visualLab": 128,
+      "prepareBeforeNewlineFix": 12,
+      "focusedAfterFix": 1,
+      "touchUBSanSynthetic": true
+    },
+    "sharedGameplay": false,
+    "next": "Verify candidate then dispatch dual once. Compare guest_look per turn with touch_look_diagnostic, heading and expanded clip labels."
+  },
   "dec20Preview294Phone": {
     "run": 50575862069,
     "source": "c991a4b2fb0546e176aa8ca84a7d322ce58df66c",
