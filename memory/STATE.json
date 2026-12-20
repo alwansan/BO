@@ -3,15 +3,15 @@
     "run": 50586365702,
     "source": "a9878cc862db16b5cf3cc603e9ce18f57d71cba9",
     "status": "in_progress",
-    "date": "2026-12-20",
     "duplicateCancelled": 50586362105,
+    "date": "2026-12-20",
     "local": {
       "visualLab": 132,
       "prepare": 12,
       "diffCheck": true
     },
     "sharedGameplay": false,
-    "next": "Verify build metadata, signature and digest, then one dual trial. Compare pacing_tail, resource opens, role checklists, control and guest turning."
+    "next": "Verify APK digest and signature, dispatch one paired run and inspect stage opens and film pacing_tail. Do not monitor phones."
   },
   "dec20Preview295": {
     "run": 50580981563,
