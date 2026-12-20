@@ -315,6 +315,37 @@ class MotionTests(unittest.TestCase):
             self.assertNotIn("silhouette", str(report))
             devices[0].adb.assert_not_called()
 
+    def test_preview298_guest_correction_requires_new_paired_samples(self):
+        from dual_runner import position_guest
+        from unittest.mock import Mock
+        def pair(n, side="off-left", heading=True):
+            return {role: {"diagnostics": ["recent-pair-4m"] +
+                           (["recent-guest-heading-90"] if heading else []),
+                           "clip_history": {"count": n, "tail": [label]*2}}
+                    for role, label in (("host", "inside"), ("guest", side))}
+        for fourth, fifth, expected in (
+                (pair(108), pair(112), 5), (pair(108), pair(109), 4),
+                (pair(103), None, 3), (pair(108, "inside"), None, 3),
+                (pair(108, "off-right"), None, 3), (pair(108, heading=False), None, 3)):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for d in devices:
+                d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            report = {}
+            with patch("dual_runner.turn_view_hint", return_value="unknown"), \
+                 patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", return_value=None), \
+                 patch("dual_runner.capture_scene_snapshot", return_value=None), \
+                 patch("dual_runner.motion_allowed", return_value=True), \
+                 patch("dual_runner.summarize_story_pair", side_effect=[
+                     pair(83), pair(90), pair(96), pair(102, "behind"), fourth, fifth]), \
+                 patch("dual_runner.action_interval", return_value={
+                     "host": ["recent-clip-sample-inside"], "guest": ["recent-clip-sample-off-left"]}):
+                self.assertTrue(position_guest(devices, [None, None], report))
+            self.assertEqual(devices[1].adb.call_count, expected)
+            devices[0].adb.assert_not_called()
+            self.assertEqual(list(report["gpu_windows"]), report["sent"])
+            self.assertEqual(report["gpu_windows"]["turn3"]["guest"]["status"], "snapshot_unavailable")
+
     def test_guest_travel_veto_does_not_count_as_motion(self):
         from dual_runner import position_guest
         from unittest.mock import Mock

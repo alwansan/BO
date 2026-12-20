@@ -1,11 +1,18 @@
 {
+  "dec20LeftCorrection": {
+    "date": "2026-12-20",
+    "base": "7d2a0be007af65ac2599ffa68b3b71f90b2e8d8f",
+    "localLabTests": 135,
+    "next": "One changed lab trial on the same Preview298 APK. Inspect fresh paired clip tails, GPU windows versus both palettes and silhouettes.",
+    "sharedGameplay": false
+  },
   "dec20TurnTexture": {
     "date": "2026-12-20",
     "base": "981c70d6763182ef1ffdb1224f36344b5a79cad3",
     "labTests": 134,
     "ffmpegSynthetic960x540": ["stable-samples", "changed-samples", "unknown"],
     "scope": "Turn diagnostics only. Wider two-axis sampling, two matching rows per side. Passive motion and fire gates unchanged.",
-    "next": "Inspect dual 50591204944 on its original lab revision 4d1785b. The new turn sampler is not part of that run.",
+    "next": "The new turn sampler was not part of 50591204944; use it with left correction.",
     "sharedGameplay": false
   },
   "dec20Preview298": {
@@ -13,7 +20,7 @@
     "source": "7f1fec954c03074c3d1dbc657fc1e1567e00cba3",
     "status": "success",
     "date": "2026-12-20",
-    "next": "Read room_joined, guest_look.stick_rx, heading, body_gpu_diagnostic and reciprocal silhouettes when dual completes. Do not repeat.",
+    "next": "Guest reached 90 degrees but host remained off-left. Compare per-gesture GPU results and final pixels.",
     "job": 156102718100,
     "sha256": "fb6864b3880a07edb8ab60aa7d129d80473d64056b43faa4a9767e7f66a4d124",
     "bytes": 22337543,
@@ -34,7 +41,8 @@
       "run": 50591204944,
       "job": 156105347358,
       "lab": "4d1785be025d3813ac361cf6402022e493c32c70",
-      "status": "in_progress",
+      "status": "success",
+      "evidence": "memory/evidence/2026-12-20-preview298-gpu.json",
       "mode": "fixture-provider"
     },
     "sharedGameplay": false

@@ -1,0 +1,28 @@
+{
+  "run": 50591204944,
+  "job": 156105347358,
+  "lab": "4d1785be025d3813ac361cf6402022e493c32c70",
+  "build": 50590309971,
+  "sha256": "fb6864b3880a07edb8ab60aa7d129d80473d64056b43faa4a9767e7f66a4d124",
+  "workflow": "success",
+  "room_joined": true,
+  "host_start_pressed": true,
+  "ordered_pair": true,
+  "both_pads_after_samples": 14,
+  "guest_stick_rx_before_cap": [31,17],
+  "guest_stick_cap": 48,
+  "guest_heading_thresholds": [30,90],
+  "turn3_guest_clips": ["behind","off-left"],
+  "before_host_move": {
+    "host": {"count":95,"tail":["inside","inside","inside","inside","inside","inside"]},
+    "guest": {"count":108,"tail":["behind","behind","off-left","off-left","off-left","off-left"]}
+  },
+  "gpu": {
+    "host": {"replay":8,"passed":7,"zero":0,"unused":1,"unavailable":0},
+    "guest": {"replay":9,"passed":1,"zero":1,"unused":7,"unavailable":0}
+  },
+  "both_idle_and_near_palette_absent_in_motion_views": true,
+  "host_fire_sent": false,
+  "shared_gameplay_verified": false,
+  "limits": "Passing queries count sampled draws with surviving fragments, not pixels or final presentation. Queries are not synchronized to screenshots. No inference of zero input after trace cap."
+}

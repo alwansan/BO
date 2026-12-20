@@ -566,13 +566,41 @@ def record_clip_checkpoint(report, step, progress):
         role: progress[role].get("clip_history") for role in ("host", "guest")}
 
 
+def left_correction_needed(previous, progress):
+    # Only continue the established left turn. Never reverse on an old
+    # side-plane event or continue after reaching the guest's view.
+    for role, label in (("host", "inside"), ("guest", "off-left")):
+        prior = previous.get(role)
+        current = progress[role].get("clip_history")
+        if not prior or not current or "count" not in prior or "count" not in current:
+            return False
+        if current["count"] - prior["count"] < 2 or current["tail"][-2:] != [label, label]:
+            return False
+        if "recent-guest-heading-90" not in progress[role]["diagnostics"]:
+            return False
+    return True
+
+
+def record_gpu_interval(report, step, start, end):
+    # Results are asynchronous. These are log windows, not frame IDs.
+    report.setdefault("gpu_windows", {})[step] = {
+        role: body_gpu_interval(start[i], end[i])
+        for i, role in enumerate(("host", "guest"))}
+
+
 def position_guest(devices, before, report):
     # Stock touch.cpp may discard look deltas on slow translated frames.
     # The guest fixture maps a held horizontal swipe to the stock right stick.
     # Never infer yaw from swipes or pad delivery.
     report["sent"] = []
     stop_forward = False
-    for step in ("forward", "forward2", "forward3", "forward4", "turn1", "turn2", "turn3"):
+    for step in ("forward", "forward2", "forward3", "forward4", "turn1", "turn2", "turn3",
+                 "turn4", "turn5"):
+        correction = step in ("turn4", "turn5")
+        if correction:
+            previous = report["sent"][-1]
+            if "recent-clip-sample-off-left" not in report[previous].get("guest", []):
+                break
         advancing = step.startswith("forward")
         if advancing and stop_forward:
             continue
@@ -604,6 +632,9 @@ def position_guest(devices, before, report):
         if not motion_allowed(progress):
             report["blocked"] = "journal-recheck"
             return False
+        if correction and not left_correction_needed(report["clip_before"][previous], progress):
+            report["correction_stopped_before"] = step
+            break
         # Do not rotate past an exact host silhouette on the guest screen.
         # The measurement phase independently rechecks surfaces and journals.
         if all(visible) or (not advancing and visible[1]):
@@ -630,6 +661,7 @@ def position_guest(devices, before, report):
         if interval is None:
             report["blocked"] = "journal-changed"
             return False
+        record_gpu_interval(report, step, start, end)
         if not advancing:
             report.setdefault("guest_look", {})[step] = touch_look_interval(start[1], end[1])
             # Take no further input here. A missing diagnostic cannot
@@ -680,6 +712,7 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
         if interval is None:
             trace["blocked"] = role + "-move-journal-changed"
             return
+        record_gpu_interval(trace, role + "-move", (host, guest), end)
         # Once-per-episode events can be absent or delayed by the journal writer.
         # Never treat them as causal input confirmations.
         trace[role + "-move-pose-hints"] = {
