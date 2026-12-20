@@ -84,6 +84,15 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
     const auto submitted=SubmitModHumanPresentation(*d3d::g_backend, upload, d3d::State(),
                                                      camera, rendered, scope,&completedPeers,
                                                      &bodyBatchFinished);
+    if(!packet.epoch){
+      static uint32_t previewReported=0;
+      if(submitted&&bodyBatchFinished&&completedPeers&&previewReported!=packet.revision){
+        previewReported=packet.revision;
+        SendSafeWorldCodeToAndroid(2192);
+      }
+      if(!bodyBatchFinished)motion.Reset();
+      return; // no pair diagnostics or name lookup
+    }
     static uint32_t reportedEpisode=0;
     if(submitted&&reportedEpisode!=scene.episode){
       reportedEpisode=scene.episode;

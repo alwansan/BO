@@ -347,6 +347,18 @@ public final class RoomOverlay {
             RoomGameShots.stop(activity);cancelScan.set(true);session.stop();RoomDiagnostics.event("ROOM_LEFT");dialog.dismiss();
         });
         button(statusPanel,"الرجوع للعبة مع إبقاء الاتصال",()->dialog.dismiss());
+        if(session.snapshot().phase==RoomSession.Phase.IDLE){
+            button(statusPanel,session.previewActive()?"إيقاف الضيف الوهمي":
+                "اختبار رسم ضيف وهمي • دقيقة واحدة دون اتصال",()->{
+                if(session.previewActive()){
+                    session.stopPreview();
+                    RoomDiagnostics.event("LOCAL_PREVIEW_STOPPED");
+                }else if(session.startPreview()){
+                    RoomDiagnostics.event("LOCAL_PREVIEW_ARMED");
+                }else return;
+                dialog.dismiss();
+            }).setTag("room_local_body_preview");
+        }
         if(android.os.Build.VERSION.SDK_INT>=29)RoomGameShots.addControl(activity,session,statusPanel);
         button(statusPanel,"SAVE ROOM LOG TO DOWNLOADS",()->{
             RoomDiagnostics.event("EXPORT_REQUESTED");

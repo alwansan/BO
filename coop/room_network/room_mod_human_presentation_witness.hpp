@@ -57,7 +57,7 @@ ReadOriginalModHumanPresentation(JNIEnv *env, jobject activity, uint32_t grid,
     return false;
   }
   const jsize n = env->GetArrayLength(reply);
-  if (env->ExceptionCheck() || (n != 22 && n != 28 && n != 34 && n != 55 && n != 94 && n != 133)) {
+  if (env->ExceptionCheck() || (n != 10 && n != 22 && n != 28 && n != 34 && n != 55 && n != 94 && n != 133)) {
     if (env->ExceptionCheck())
       env->ExceptionClear();
     env->DeleteLocalRef(reply);
@@ -74,7 +74,18 @@ ReadOriginalModHumanPresentation(JNIEnv *env, jobject activity, uint32_t grid,
   for (jsize i = 0; i < n; i++)
     f[size_t(i)] = int32_t(raw[size_t(i)]);
   ModHumanPresentation p;
-  if (!DecodeModHumanPresentation(f.data(), size_t(n), s.episode, s.level,
+  if (n == 10) {
+    // Renderer-only input: epoch zero cannot match a decoded room ticket.
+    if (f[0]!=-1 || f[1]<=0 || uint32_t(f[1])!=s.episode ||
+        uint32_t(f[2])!=s.level || uint32_t(f[3])!=s.stage ||
+        f[4]<=0 || f[5]<=0 || f[9]<-18000 || f[9]>18000) return false;
+    for(size_t i=6;i<=8;++i)
+      if(f[i]<-20000000 || f[i]>20000000)return false;
+    p.originalEpisode=s.episode;p.level=s.level;p.stage=s.stage;
+    p.revision=uint32_t(f[4]);p.tick=uint32_t(f[5]);
+    p.self=1;p.count=1;
+    p.bodies[0]={2,f[6],f[7],f[8],f[9],kModHumanRecentOriginalPose};
+  } else if (!DecodeModHumanPresentation(f.data(), size_t(n), s.episode, s.level,
                                   s.stage, p))
     return false;
   // JNI and value decoding can consume the captured scene's remaining

@@ -218,6 +218,37 @@ def prepare(root: pathlib.Path):
     java = 'app/src/main/java/com/racas/black/BlackActivity.java'
     text = pending[java]
     text = observe_key_dispatch(text.replace('\r\n', '\n'), java)
+    # A cloned profile may return no document. Only retry on another user tap.
+    text = once(text, '    private void startImport() {\n        importing = importer.pick();',
+        '''    private boolean alternatePicker;
+    private boolean usingAlternate;
+    private void startImport() {
+        usingAlternate = false;
+        if (alternatePicker) {
+            alternatePicker = false;
+            Intent pick = new Intent(Intent.ACTION_GET_CONTENT)
+                    .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try {
+                startActivityForResult(pick, GameImporter.REQUEST);
+                usingAlternate = true;
+                importing = true;
+                return;
+            } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+                com.racas.black.coop.RoomDiagnostics.event("ISO_ALTERNATE_UNAVAILABLE");
+            }
+        }
+        importing = importer.pick();''', java)
+    text = once(text, '        if (uri == null) {\n            importing = false;',
+        '''        if (uri == null) {
+            alternatePicker = !usingAlternate;
+            com.racas.black.coop.RoomDiagnostics.event("ISO_PICKER_NO_URI");
+            importing = false;''', java)
+    text = once(text, '        importer.copy(uri, dir, ok -> {',
+        '''        com.racas.black.coop.RoomDiagnostics.event("ISO_PICKER_RECEIVED_URI");
+        importer.copy(uri, dir, ok -> {
+            alternatePicker = !ok && !usingAlternate;
+            com.racas.black.coop.RoomDiagnostics.event(ok ? "ISO_COPY_OK" : "ISO_COPY_INCOMPLETE");''', java)
     text = once(text, 'public class BlackActivity extends SDLActivity {',
                 '''public class BlackActivity extends SDLActivity {
     // Invoked on the game UI thread through a narrow, no-guest-write JNI bridge.
@@ -362,6 +393,7 @@ def prepare(root: pathlib.Path):
 
     @Override
     protected void onPause() {
+        com.racas.black.coop.RoomAppRooms.stopPreview();
         com.racas.black.coop.RoomGameShots.stop(this);
         com.racas.black.coop.RoomDiagnostics.event("APP_ACTIVITY_PAUSED");
         com.racas.black.coop.RoomDiagnostics.flushAutomatically();''', java)
@@ -488,6 +520,7 @@ def prepare(root: pathlib.Path):
         else if (code == 2189) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_OFF_ABOVE");
         else if (code == 2190) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_BEFORE_NEAR");
         else if (code == 2191) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_BEYOND_FAR");
+        else if (code == 2192) com.racas.black.coop.RoomDiagnostics.event("LOCAL_PREVIEW_DRAW_SUBMITTED");
         else if (code >= 2402 && code <= 2527)
             com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CHECKPOINT_UNIT_"+(code-2400)+"_ADVANCE_SOURCE_HINT");
         else if (code == 2530) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_PLAYER_AI_HEALTH_DECREASE_SOURCE_HINT");

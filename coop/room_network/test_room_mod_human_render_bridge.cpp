@@ -181,6 +181,7 @@ int main() {
     const int code=va_arg(args, int);
     if(code>=2163&&code<=2170){++sampleDiagnostics;return;}
     if(code>=2159&&code<=2162){++clipDiagnostics;return;}
+    if(code==2192)return;
     assert(code==2145);
     ++renderDiagnostics;
   };
@@ -538,7 +539,7 @@ int main() {
     // The later motion fixture returns one unnamed schema-2 peer.
     // Keep the exact length/schema checks for both named frame sizes.
     assert(first==0&&n==length&&
-           ((values[0]==3&&(n==55||n==133))||(values[0]==2&&n==22)));
+           ((values[0]==3&&(n==55||n==133))||(values[0]==2&&n==22)||n==10));
     std::copy_n(values.begin(),n,out);
   };
   assert(ReadOriginalModHumanPresentation(&env,activity,world+0x4960,FixedClock101,nameScene,named));
@@ -973,6 +974,26 @@ int main() {
     assert(draws==bodyBefore+4&&nameDraws==labelBefore+2&&!pending);
     capture(); // restore fixture for the remaining independent test
     std::cout<<"MOD_HUMAN_CAPTURED_RENDER_SCENE_AGE_PASS refreshed local witness cannot renew old body/name batch at lock, allocation or JNI; fresh capture and inclusive boundary recover; synthetic only\n";
+  }
+  {
+    const auto bodies=draws,labels=nameDraws,reports=renderDiagnostics;
+    values={-1,singleValues[1],2,0,1,1,100,200,300,0};length=10;
+    ModHumanPresentation local;
+    auto readLocal=[&]{return ReadOriginalModHumanPresentation(&env,activity,
+        world+0x4960,FixedClock101,nameScene,local);};
+    values[0]=2;assert(!readLocal());
+    values[0]=-1;values[6]=20000001;assert(!readLocal());
+    values[6]=100;assert(readLocal());
+    assert(!local.epoch&&!local.participants&&local.bodies[0].peer!=local.self);
+    ObserveOriginalWorldCameraAfterBegin(rw,1);
+    DrawOriginalModHumans(nameScene,local,world+0x4960,FixedClock101,&env,activity);
+    assert(draws==bodies+1&&nameDraws==labels&&renderDiagnostics==reports&&!pending);
+    ObserveOriginalWorldCameraAfterBegin(rw,1);
+    afterAllocation=[] { ++values[4]; };
+    DrawOriginalModHumans(nameScene,local,world+0x4960,FixedClock101,&env,activity);
+    afterAllocation=nullptr;
+    assert(draws==bodies+1&&!pending);
+    std::cout<<"LOCAL_PREVIEW_DRAW_PASS isolated, replacement revoked; synthetic only\n";
   }
   // Restore the single-peer fixture for the uncertain name-fence test.
   values=singleValues;length=55;

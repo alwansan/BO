@@ -533,13 +533,18 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock){
             final long callbackAge=System.nanoTime()-callbackAtNs;
             if(callbackAge<0||callbackAge>350000000L-nativeAgeNs)return false;
-            if(closed||(phase!=Phase.HOSTING&&phase!=Phase.JOINED)||
+            if(closed||
                (padIntentFlags&~3)!=0||
                x< -20000000||x>20000000||y< -20000000||y>20000000||
                z< -20000000||z>20000000||
                bx< -20000000||bx>20000000||by< -20000000||by>20000000||
                bz< -20000000||bz>20000000||
                sourceYaw< -18000||sourceYaw>18000)return false;
+            if(phase==Phase.IDLE&&previewEnabled){
+                previewEye(bx,by,bz,sourceYaw,episode,level,stage,capturedAtNs);
+                return false; // never publish a room eye or claim the story thread
+            }
+            if(phase!=Phase.HOSTING&&phase!=Phase.JOINED)return false;
             // This original player's native update is an actual game-thread
             // entry point, but does NOT prove a mission scene has loaded.
             if(storyGameThread==null)storyGameThread=Thread.currentThread();
@@ -1813,6 +1818,58 @@ public final class RoomSession implements AutoCloseable {
             return canceled;
         }
     }
+    // Local rendering exercise only. No roster, network ticket or pad input.
+    private boolean previewEnabled;
+    private int previewGeneration,previewTick,anchorX,anchorY,anchorZ,anchorYaw;
+    private long previewStart,previewAt;
+    private Thread previewThread;
+    private int[] previewFrame;
+    boolean previewActive(){synchronized(lock){return previewEnabled;}}
+    void stopPreview(){
+        synchronized(lock){
+            previewEnabled=false;previewThread=null;previewFrame=null;
+        }
+    }
+    boolean startPreview(){
+        synchronized(lock){
+            if(closed||phase!=Phase.IDLE||previewEnabled||previewGeneration==Integer.MAX_VALUE)return false;
+            ++previewGeneration;previewTick=0;previewEnabled=true;
+            return true;
+        }
+    }
+    private void previewEye(int x,int y,int z,int yaw,int episode,int level,int stage,long at){
+        if(episode<=0||level<0||level>7||stage<0||stage>15){
+            if(previewFrame!=null)stopPreview();
+            return;
+        }
+        if(previewFrame==null){
+            previewThread=Thread.currentThread();previewStart=at;
+            anchorX=x;anchorY=y;anchorZ=z;anchorYaw=yaw;
+        }else if(previewThread!=Thread.currentThread()||previewFrame[1]!=episode||
+                 previewFrame[2]!=level||previewFrame[3]!=stage||at-previewAt<0||
+                 at-previewStart>=60000000000L){
+            stopPreview();return;
+        }
+        // Stay anchored in the world when the local player turns or walks.
+        double angle=Math.toRadians(anchorYaw/100.0);
+        double side=100*Math.sin((at-previewStart)*Math.PI/2000000000.0);
+        int px=anchorX+(int)Math.round(350*Math.sin(angle)+side*Math.cos(angle));
+        int pz=anchorZ+(int)Math.round(350*Math.cos(angle)-side*Math.sin(angle));
+        previewAt=at;
+        previewFrame=new int[]{-1,episode,level,stage,previewGeneration,++previewTick,
+            px,anchorY,pz,anchorYaw>=0?anchorYaw-18000:anchorYaw+18000};
+    }
+    int[] rendererFrameFromGameThread(){
+        synchronized(lock){
+            if(phase==Phase.IDLE&&previewEnabled){
+                long age=System.nanoTime()-previewAt;
+                if(previewFrame==null||previewThread!=Thread.currentThread()||
+                   age<0||age>350000000L)return new int[0];
+                return previewFrame.clone();
+            }
+        }
+        return namedOtherHumanPresentationFromGameThread();
+    }
     private Phase phase=Phase.IDLE;
     private String description="",fingerprint="";
     private RoomTls.Server host;
@@ -1831,6 +1888,7 @@ public final class RoomSession implements AutoCloseable {
         synchronized(lock) {
             if(closed)throw new IllegalStateException("RoomSession was destroyed");
             token=++generation;
+            stopPreview();
             storyGameThread=null;lastEye=null;
             hostHumanPoses.resetForNewRoom();
             localEyeTransportSeq=0;hostEyeWorldTick=0;hostNpcTick=0;eyeBridgeErrorLogged=false;remoteOriginalFeetLogged=false;
@@ -1983,6 +2041,7 @@ public final class RoomSession implements AutoCloseable {
         RoomTls.Client oldClient;
         synchronized(lock){
             ++generation;storyGameThread=null;lastEye=null;
+            stopPreview();
             localEyeTransportSeq=0;hostEyeWorldTick=0;hostNpcTick=0;eyeBridgeErrorLogged=false;remoteOriginalFeetLogged=false;
             localPadTransportTicket=null;localPadTransportSequence=0;
             publishedEyeWorld=null;publishedEyeWorldAtNs=0;

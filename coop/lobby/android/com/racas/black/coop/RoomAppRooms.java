@@ -325,8 +325,9 @@ public final class RoomAppRooms {
  public static int[] pollOtherHumanPresentationFromGameThread(){
   RoomSession s;
   synchronized(RoomAppRooms.class){s=active;}
-  return s==null?new int[16]:s.namedOtherHumanPresentationFromGameThread();
+  return s==null?new int[16]:s.rendererFrameFromGameThread();
  }
+ public static synchronized void stopPreview(){if(active!=null)active.stopPreview();}
  private static final RoomNameMaskCache nameMasks=new RoomNameMaskCache(RoomNameRaster::rasterize);
  /** Native supplies its decoded presentation frame and peer. Re-read the
   * active committed source. Empty during shaping; body feed is independent. */
