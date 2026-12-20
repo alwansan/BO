@@ -1,0 +1,20 @@
+{
+  "build":50599590686,
+  "version":301,
+  "source":"28dc509b757990c2b10b14090314fb39389de5f4",
+  "job":156131348485,
+  "encryptedArtifact":17355926256,
+  "metadataArtifact":17355995833,
+  "apkBytes":22342551,
+  "apkSha256":"f0884427e0fdc5b6e06d49473fbf765cc8abc8285f66a236534be4faf60861e0",
+  "debugSignatureVerifiedByBuild":true,
+  "jniExportVerifiedByBuild":true,
+  "wire":14,
+  "profile":14,
+  "vulkanLocalAndBuildSha256":"d32685ba3e692ee388c5374b2e5bf72ae9fd786afd763a96c530a0a2b397aa0b",
+  "offlineRun":50600750842,
+  "offlineJob":156134883834,
+  "lab":"49c8620b353680af71a98c75b4f7b6c8c062d523",
+  "postDispatchSyntheticChecks":{"labTests":144,"poses":5,"shifts":4,"bootOcclusionsRejected":5},
+  "limits":"The boot taper hint was added after dispatch. Synthetic masking is not a Vulkan depth or gameplay test."
+}

@@ -139,7 +139,10 @@ def observe(device, anchor, report):
         info = {}
         poses.append(measure_capture(image, 0, info, offline=True))
         diagnostics.append(info)
+    boot_poses = [pose if info.get("boot_taper") else None for pose, info in zip(poses, diagnostics)]
     report.update(step="measured", frames=diagnostics, exact=sum(bool(p) for p in poses),
+                  boot_taper_frames=sum(bool(p) for p in boot_poses),
+                  boot_taper_motion=motion(boot_poses),
                   horizontal_shift_stable_background=motion(poses))
 
 

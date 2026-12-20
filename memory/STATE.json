@@ -1,4 +1,12 @@
 {
+  "dec20Preview301": {
+    "build":50599590686, "job":156131348485, "status":"success",
+    "source":"28dc509b757990c2b10b14090314fb39389de5f4",
+    "sha256":"f0884427e0fdc5b6e06d49473fbf765cc8abc8285f66a236534be4faf60861e0",
+    "offline":{"run":50600750842,"job":156134883834,"lab":"49c8620b353680af71a98c75b4f7b6c8c062d523","mode":"baseline","iso":"fixture-provider"},
+    "next":"Check OFFLINE_PREVIEW for layer composition, palette, silhouette and motion. No duplicate trial.",
+    "sharedGameplay":false
+  },
   "dec20Preview300": {
     "build":50597374596, "job":156124572673, "status":"success",
     "source":"467f38628bc9247b73c33ed76dfffca053f09c10",

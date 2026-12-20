@@ -1,6 +1,6 @@
 """Compare the offline detector with projected C++ body geometry on stdin."""
 import sys
-from body_pixels import background_samples, capture_silhouette, preview_scanlines
+from body_pixels import background_samples, capture_silhouette, preview_scanlines, preview_boot_hint
 from local_preview import motion
 
 
@@ -19,13 +19,22 @@ def check(stream):
             continue
         if not pose or scan != "exact":
             raise ValueError("Expected the projected offline body")
+        if not preview_boot_hint(frame, pose):
+            raise ValueError("Missing boot taper on unobstructed mesh")
+        # A synthetic foreground strip removes the boots but leaves the
+        # helmet, vest and split calves. It must not earn the extra hint.
+        cutoff = (pose[3]-35)*w*3
+        hidden = frame[:cutoff]+bytes(len(frame)-cutoff)
+        partial = capture_silhouette(hidden, w, h, 0, {})
+        if partial and preview_boot_hint(hidden, partial):
+            raise ValueError("Hidden boots accepted")
         poses.append((*pose, background_samples(frame, pose)))
     if stream.read(1) or motion([poses[0], poses[0]]):
         raise ValueError("Unexpected frame count or stationary motion")
     for a, b in zip(poses, poses[1:]):
         if not motion([a, b]) or b[2] <= a[2]:
             raise ValueError("Missed projected motion")
-    print("PREVIEW_PROJECTION_PASS synthetic only; 5 poses, 4 shifts")
+    print("PREVIEW_PROJECTION_PASS synthetic only; 5 poses, 4 shifts, 5 boot occlusions rejected")
 
 
 if __name__ == "__main__":
