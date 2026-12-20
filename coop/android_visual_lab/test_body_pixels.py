@@ -298,6 +298,32 @@ class BodyPixels(unittest.TestCase):
                 self.assertEqual(result["passive_background"], "stable-samples")
                 self.assertIs(result["passive_view_shift"], expected)
 
+    def test_one_sided_occlusion_does_not_authorize_motion(self):
+        from body_pixels import background_samples
+        for viewer in (0, 1):
+            def sample(low, high, shift=0):
+                data = bytearray(320*192*3)
+                for y in range(192):
+                    for x in range(320):
+                        i = (320*y+x)*3
+                        data[i+1] = (i*37) % 251
+                        half = 10 if y < 42 else 20 if y < 100 else 14
+                        dx = x - 160 - shift
+                        if (16 <= y < 176 and low <= dx < high and -half <= dx < half
+                                and (y < 100 or not -2 <= dx < 2)):
+                            data[i:i+3] = PALETTE[viewer]
+                geometry = []
+                pose = silhouette(data, 320, 192, viewer, geometry=geometry)
+                self.assertIsNotNone(pose)
+                return (*pose, background_samples(data, pose), *geometry)
+            full = sample(-20, 20)
+            for end, moved in ((sample(-20, 12), False), (sample(-12, 20), False),
+                               (sample(-20, 19, 5), True), (sample(-20, 20, -4), True)):
+                for a, b in ((full, end), (end, full)):
+                    result = summarize_motion(1-viewer, [a]*2, [b]*2)
+                    self.assertEqual(result["passive_background"], "stable-samples")
+                    self.assertIs(result["passive_view_shift"], moved)
+
     def test_only_passive_screen_shift(self):
         before = [silhouette(self.image(i), 160, 96, i) for i in range(2)]
         after = [before[0], silhouette(self.image(1, 12), 160, 96, 1)]

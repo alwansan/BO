@@ -355,6 +355,12 @@ def summarize_motion(active, before, after):
     if comparable:
         threshold = max(4, a[0]//100)
         shifted = abs(a[2]-b[2]) >= threshold
+        if shifted and len(a) == len(b) == 7:
+            # Hiding one arm shifts the bounding center of a stationary
+            # body. Recover both edges from the floor-rounded midpoint.
+            left = b[2] - (b[6]-1)//2 - (a[2] - (a[6]-1)//2)
+            right = left + b[6] - a[6]
+            shifted = left * right > 0 and min(abs(left), abs(right)) >= max(2, threshold//3)
         # A stationary body losing its boots can retain split calves.
         # Require head translation or consistent perspective scaling too.
         dy = b[3]-a[3]
