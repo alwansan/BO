@@ -55,6 +55,33 @@ class DualRunnerTests(unittest.TestCase):
             self.assertEqual(summary["pair_step"], step)
             guest.xml_press.assert_not_called()
 
+    def test_discovery_network_retry_is_single_and_scoped(self):
+        from dual_runner import confirm_pair, join_failure
+        from unittest.mock import Mock
+        label = "Private · BLACK LAN · 1/4 — انضمام"
+        def panel(status):
+            return (None, f'<root><node package="app" class="android.widget.TextView" text="STATE: {status}"/>'
+                    f'<node package="app" class="android.widget.Button" enabled="true" text="{label}"/></root>')
+        timeout = panel("ERROR&#10;Network timeout: check Wi-Fi and access-point isolation")
+        joined = panel("JOINED&#10;اللاعبون المتصلون: 2/4")
+        hosting = panel("HOSTING&#10;اللاعبون المتصلون: 1/4")
+        full = panel("HOSTING&#10;اللاعبون المتصلون: 2/4")
+        self.assertEqual(join_failure(timeout[1], "other"), "unknown")
+        for error, roster, retries in ((timeout, hosting, 1), (timeout, full, 0),
+                (panel("ERROR&#10;Room is full"), hosting, 0),
+                (panel("ERROR&#10;Automatic connection failed; check that both phones use the same game build"), hosting, 0),
+                (panel("ERROR&#10;Private"), hosting, 0)):
+            host, guest = Mock(package="app"), Mock(package="app")
+            guest.capture.side_effect = [error]*6 + [joined]
+            host.capture.side_effect = [roster, full]
+            guest.xml_press.return_value = True
+            summary = {}
+            with patch("dual_runner.time.sleep"), patch("dual_runner.time.monotonic", side_effect=[1, 4, 7]):
+                confirm_pair(host, guest, label, summary)
+            self.assertEqual(guest.xml_press.call_count, retries)
+            self.assertNotIn("Private", str(summary))
+            self.assertNotIn("Wi-Fi", str(summary))
+
     def test_gap_collector_uses_checked_role_specific_adb(self):
         class Device:
             serial = "synthetic-guest"

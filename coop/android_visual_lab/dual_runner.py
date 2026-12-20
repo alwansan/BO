@@ -65,18 +65,65 @@ def lobby_status(xml, package):
     return (phase[1] if phase else "unknown", int(counts[0]) if len(counts) == 1 else None)
 
 
+def join_failure(xml, package):
+    # Exact RoomSession.failure description, never a player name or raw text.
+    if lobby_status(xml, package) != ("ERROR", None):
+        return "unknown"
+    messages = {
+        "Network timeout: check Wi-Fi and access-point isolation": "timeout",
+        "Host unreachable: check Wi-Fi or VPN peer connectivity": "unreachable",
+        "Network connection closed or unavailable": "closed",
+        "Automatic connection failed; check that both phones use the same game build": "handshake",
+        "Could not prepare the automatic connection": "security",
+        "Incompatible game version": "version",
+        "Room is full": "full",
+        "Mission in progress; join between missions": "active-story",
+        "Too many failed attempts": "rate-limit",
+        "Room rejected": "rejected",
+    }
+    for node in ET.fromstring(xml).iter("node"):
+        if node.get("package") == package and node.get("class") == "android.widget.TextView":
+            lines = node.get("text", "").splitlines()
+            if len(lines) >= 2 and lines[0] == "STATE: ERROR":
+                return messages.get(lines[1], "unknown")
+    return "unknown"
+
+
 def confirm_pair(host, guest, label, summary):
     report = summary["join_check"] = {"retried": False}
     summary["pair_step"] = "guest-join-confirm"
     idle = 0
+    retry_label = label
+    first_error = None
     for _ in range(12):
         _, xml = guest.capture("guest-join-status")
         phase, count = lobby_status(xml, guest.package)
         report.update(guest_phase=phase, guest_count=count)
         if phase == "JOINED" and count == 2:
             break
+        if phase == "ERROR":
+            reason = join_failure(xml, guest.package)
+            report["last_error"] = reason
+            report.setdefault("first_error", reason)
+            if reason not in ("timeout", "unreachable") or count is not None:
+                retry_label = None
+            elif retry_label and first_error is None:
+                first_error = time.monotonic()
+            elif (retry_label and time.monotonic() - first_error >= 6
+                  and discovered_room(xml, guest.package) == retry_label):
+                # Allow one scan cycle and revalidate both ends. Never
+                # retry TLS failures, server rejections or manual routes.
+                _, host_xml = host.capture("host-after-network-error")
+                if lobby_status(host_xml, host.package) == ("HOSTING", 1):
+                    _, fresh = guest.capture("guest-after-network-error")
+                    if (join_failure(fresh, guest.package) == reason
+                            and discovered_room(fresh, guest.package) == retry_label):
+                        report["retried"] = guest.xml_press(fresh, {retry_label})
+                retry_label = None
+        elif first_error is not None or phase in ("JOINED", "HOSTING", "blocked", "unknown"):
+            retry_label = None
         # Auto-scan replaces the button list periodically. A press may
-        # miss a disappearing row. Never repeat a pending or failed join.
+        # miss a disappearing row. Never retry a pending join.
         if phase in ("CONNECTING", "JOINED", "ERROR", "HOSTING", "blocked"):
             label = None
         idle = idle + 1 if phase == "IDLE" and count is None else 0
@@ -87,7 +134,7 @@ def confirm_pair(host, guest, label, summary):
                 if (lobby_status(fresh, guest.package) == ("IDLE", None)
                         and discovered_room(fresh, guest.package) == label):
                     report["retried"] = guest.xml_press(fresh, {label})
-            label = None
+            retry_label = label = None
         time.sleep(2)
     else:
         raise RuntimeError("Guest join not confirmed")

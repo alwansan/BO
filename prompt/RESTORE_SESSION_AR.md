@@ -1,3 +1,6 @@
+## Preview292 — 50567540767 فشلت قبل Start
+نجح إعداد الطرفين والاكتشاف، ثم guest-join-confirm مع ERROR بلا وصف مصنف. لم يُختبر بدء المرحلة. الدليل memory/evidence/2026-12-20-preview292-discovery-error.json. أضيف تصنيف ثابت ومحاولة واحدة للمهلة أو تعذّر الوصول فقط ضمن صف الغرفة المطابق والمضيف وحده.
+
 ## Preview292 — [50567540767](https://github.com/alwansan/BO/actions/runs/50567540767)
 تجربة على a0e65c5، job 156031716327. لا تكررها. راجع startup_mode وtransition_tail وresource_open_hint والجاهزية. ضغطة Start فقط دون تدخلات المختبر قبل الحركة. نجح 116/116 محلياً.
 
