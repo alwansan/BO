@@ -344,9 +344,10 @@ public final class RoomOverlay {
             "يرسل START طلب المرحلة الأولى لجميع الموجودين بالغرفة. يبدأ المحرك بمحاولة تشغيل القصة الأصلية تلقائياً؛ اشتراك الأعداء والضرر والأهداف ما زال قيد التطوير.",
             11,MUTED);
         button(statusPanel,"مغادرة الغرفة والرجوع",()->{
-            cancelScan.set(true);session.stop();RoomDiagnostics.event("ROOM_LEFT");dialog.dismiss();
+            RoomGameShots.stop(activity);cancelScan.set(true);session.stop();RoomDiagnostics.event("ROOM_LEFT");dialog.dismiss();
         });
         button(statusPanel,"الرجوع للعبة مع إبقاء الاتصال",()->dialog.dismiss());
+        if(android.os.Build.VERSION.SDK_INT>=29)RoomGameShots.addControl(activity,session,statusPanel);
         button(statusPanel,"SAVE ROOM LOG TO DOWNLOADS",()->{
             RoomDiagnostics.event("EXPORT_REQUESTED");
             RoomDiagnostics.exportToDownloadsAsync(activity,result->{

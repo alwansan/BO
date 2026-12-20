@@ -284,6 +284,7 @@ def prepare(root: pathlib.Path):
     text = once(text, '    @Override\n    protected void onPause() {',
                 '''    @Override
     protected void onDestroy() {
+        com.racas.black.coop.RoomGameShots.stop(this);
         com.racas.black.coop.RoomAppRooms.shutdown();
         com.racas.black.coop.RoomDiagnostics.event("APP_ACTIVITY_DESTROYED");
         com.racas.black.coop.RoomDiagnostics.flushAutomatically();
@@ -292,6 +293,7 @@ def prepare(root: pathlib.Path):
 
     @Override
     protected void onPause() {
+        com.racas.black.coop.RoomGameShots.stop(this);
         com.racas.black.coop.RoomDiagnostics.event("APP_ACTIVITY_PAUSED");
         com.racas.black.coop.RoomDiagnostics.flushAutomatically();''', java)
     text = once(text, '        super.onCreate(savedInstanceState);',
@@ -491,6 +493,7 @@ def prepare(root: pathlib.Path):
         'RoomAppRooms.java': 'lobby/android/com/racas/black/coop/RoomAppRooms.java',
         'RoomNameRaster.java': 'lobby/android/com/racas/black/coop/RoomNameRaster.java',
         'RoomNameMaskCache.java': 'lobby/android/com/racas/black/coop/RoomNameMaskCache.java',
+        'RoomGameShots.java': 'lobby/android/com/racas/black/coop/RoomGameShots.java',
         'RoomOverlay.java': 'lobby/android/com/racas/black/coop/RoomOverlay.java',
         'RoomDiagnostics.java': 'lobby/android/com/racas/black/coop/RoomDiagnostics.java',
     }
