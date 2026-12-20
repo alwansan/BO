@@ -238,7 +238,7 @@ public class IsoResult {
                     'BO_BODY_GPU_ZERO','vkDestroyQueryPool','f.bodyMeasured = false')
             ordered('ResetFrame','WaitValue(f.value)','FinishPreview(sample)')
             ordered('Begin','info.queryCount = 4','vkCmdResetQueryPool(Cb(), pool, 0, 4)')
-            ordered('Draw','k.zwrite','frame.bodyMeasured = true','separate && !k.sten',
+            ordered('Draw','k.zwrite','frame.bodyMeasured = true','measure && separate && previewDepthCount_ < 12u','!k.sten',
                     'probe.wmask = 0','EnsurePipeline(probe','probe.zfunc = 0x204u',
                     'if (farPipe && inverse)','vkCmdSetViewport(Cb(), 0, 1, &farView)',
                     'vkCmdBeginQuery(Cb(), frame.bodyQuery, 1, 0)',
@@ -249,9 +249,9 @@ public class IsoResult {
             ordered('ResetFrame','WaitValue(f.value)','if (f.farMeasured)',
                     'BO_PREVIEW_DEPTH_NO_BASE','BO_PREVIEW_DEPTH_FAR_BLOCKED',
                     'vkDestroyQueryPool','f.farMeasured = false')
-            ordered('Draw','ro.kernel.qemu','vkCmdEndQuery','if (separate && !previewPending_',
+            ordered('Draw','ro.kernel.qemu','vkCmdEndQuery','if (separate && offlineBody && !previewPending_',
                     'previewCount_ < 12u','CopyPreview(previewLayer_, 0)')
-            ordered('Draw','offlineBody','ro.kernel.qemu','!draw_ds_ || !k.zen', 'k.zwrite',
+            ordered('Draw','offlineBody','pairedBody','if (offlineBody || pairedBody)','ro.kernel.qemu','!draw_ds_ || !k.zen', 'k.zwrite',
                     'StartPreviewLayer','BeginRender(&previewLayer_.img, &draw_ds_->img)', 'vkCmdDraw(')
             ordered('DrawFrame','t->previewLayerId == previewActive_', 'psPreview',
                     'Transition(previewLayer_.img', 'BindSet(set, cbuf.off',

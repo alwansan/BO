@@ -543,9 +543,13 @@ uint32_t SubmitModHumanPresentation(gpu::Backend &backend, IO &io,
     const uint32_t color=ModHumanPadIntentColor(colors[b.peer - 1],b.flags&3);
     if (!PrepareModHumanMarkerDraw(target, camera, b, color, draw))
       return completed;
-    // Distinct disabled blend constant for the opt-in offline fixture.
+    // Disabled blend constants select the emulator-only layer. A single
+    // layer is safe only with one roster peer, even if others are stale.
     if (!p.epoch && !p.participants && p.self == 1 && b.peer == 2 && p.count == 1)
       draw.state.simple[gpu::kMBlendColor/4] = 0x424f4832u;
+    else if (p.epoch && p.participants == 3 && p.count == 1 &&
+             ((p.self == 1 && b.peer == 2) || (p.self == 2 && b.peer == 1)))
+      draw.state.simple[gpu::kMBlendColor/4] = 0x424f4833u;
     const auto result=SubmitModPlaceholder(backend, io, draw, peerScope);
     // Rejected has no queued work from this lease. Only an explicit
     // peer-local scope rejection allows other peers to be attempted.

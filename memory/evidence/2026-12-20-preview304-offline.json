@@ -1,0 +1,14 @@
+{
+  "run":50614336938,"job":156177589449,"apkRun":50613126808,
+  "lab":"17abab564eb8256364b4919fd8f4066b0c53e684",
+  "step":"measured","phase":"draw","waiting_for_pad":true,
+  "gpu":{"replay":3,"passed":3,"zero":0,"unavailable":0,"unused":0},
+  "targets":{"TARGET_SAME":8,"DISPLAY_1":8,"LAYER_COMPOSED":12,"DRAW_EXACT":7,"FRONT_MISS":7,"BANDS_LOW_DETAIL":2,"BANDS_TEXTURED":5,"DEPTH_FAR_VISIBLE":3,"BASE_VISIBLE":3,"DEPTH_FAR_MIXED":0,"BASE_MIXED":0},
+  "frames":24,"screen_bands":{"low-detail":5,"textured":19},"exactScreenScanlines":24,"exact":16,
+  "shapeMismatch":6,"edgeOrIncomplete":2,"boot_taper_frames":9,
+  "shifts":{"left":3,"right":2,"unknown":2,"changed-samples":1,"stable-samples":2},
+  "boot_shifts":{"left":1,"right":2,"unknown":1,"changed-samples":1,"stable-samples":1},
+  "horizontal_shift_stable_background":true,"boot_taper_motion":true,
+  "limits":"Offline synthetic guest only. No observed depth rejection in three controls. No proof of wall occlusion, network visibility, or shared gameplay.",
+  "sharedGameplayVerified":false
+}

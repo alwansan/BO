@@ -71,7 +71,8 @@ float4 psmain(O i) : SV_Target {
     text = once(text, anchor + '\n    if (draw_rt_) draw_rt_->drawn = true;',
         '''    const bool offlineBody = roomBody && SimpleState(s, kMBlendColor) == 0x424f4832u;
     bool separate = false;
-    if (offlineBody) {
+    const bool pairedBody = roomBody && SimpleState(s, kMBlendColor) == 0x424f4833u;
+    if (offlineBody || pairedBody) {
         char emulator[PROP_VALUE_MAX]{};
         if (__system_property_get("ro.kernel.qemu", emulator) == 1 && emulator[0] == '1') {
             if (!draw_rt_ || !draw_ds_ || !k.zen || k.zwrite || k.blend ||
@@ -131,7 +132,7 @@ float4 psmain(O i) : SV_Target {
     # Schedule on the next command buffer so reset never splits a render pass.
     text = once(text, '    struct Frame {', '''    unsigned bodyDraws_ = 0;
     struct PreviewSample { Buffer buffer{}; unsigned pixels = 0; bool front = false; };
-    unsigned previewCount_ = 0, previewPending_ = 0;
+    unsigned previewCount_ = 0, previewPending_ = 0, previewDepthCount_ = 0;
     bool requestBodyQuery_ = false;
     struct Frame {
         PreviewSample preview[2]{};
@@ -184,7 +185,8 @@ float4 psmain(O i) : SV_Target {
     text = once(text, anchor, '''    const bool roomBody = prim == 5 && count == 360 && !indices && !start &&
         s.vs_handle == 0x42u && !SimpleState(s, kMBlendEnable) &&
         (SimpleState(s, kMBlendColor) == 0x424f4831u ||
-         SimpleState(s, kMBlendColor) == 0x424f4832u);
+         SimpleState(s, kMBlendColor) == 0x424f4832u ||
+         SimpleState(s, kMBlendColor) == 0x424f4833u);
     if (roomBody && bodyDraws_ < 2880u && bodyDraws_++ % 30u == 0) {
         requestBodyQuery_ = true;
         LOGR("BO_BODY_GPU_REPLAY");
@@ -198,9 +200,12 @@ float4 psmain(O i) : SV_Target {
         if (measure) {
             vkCmdEndQuery(Cb(), frame.bodyQuery, 0);
             frame.bodyMeasured = true;
-            // QEMU offline only. Paired LEQUAL/GREATER tests at the clear
+        }
+        if (measure && separate && previewDepthCount_ < 12u) {
+            ++previewDepthCount_;
+            // QEMU only. Paired LEQUAL/GREATER tests at the clear
             // plane, then GREATER at the normal body depth. No attachment writes.
-            if (separate && !k.sten && !k.zbias && k.zslope == 0 &&
+            if (!k.sten && !k.zbias && k.zslope == 0 &&
                 Cmp(k.zfunc) == VK_COMPARE_OP_LESS_OR_EQUAL) {
                 auto probe = k;
                 probe.wmask = 0;
@@ -225,9 +230,9 @@ float4 psmain(O i) : SV_Target {
                     frame.farMeasured = true;
                     vkCmdBindPipeline(Cb(), VK_PIPELINE_BIND_POINT_GRAPHICS, pipe);
                 } else LOGR("BO_PREVIEW_DEPTH_UNAVAILABLE");
-            } else if (separate) LOGR("BO_PREVIEW_DEPTH_UNSUPPORTED");
+            } else LOGR("BO_PREVIEW_DEPTH_UNSUPPORTED");
         }
-        if (separate && !previewPending_ && previewCount_ < 12u && bodyDraws_ % 9u == 1u) {
+        if (separate && offlineBody && !previewPending_ && previewCount_ < 12u && bodyDraws_ % 9u == 1u) {
             draw_rt_->previewSerial = previewPending_ = ++previewCount_;
             CopyPreview(previewLayer_, 0);
         }''', name)

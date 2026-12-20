@@ -4,7 +4,8 @@
     "source":"88fd0d8a181ccc418361950a9bbf027fef90c44f",
     "sha256":"d8ea217665e6bc4cb95af787222cc030546d8d0dffe84593a9c8afd6b4ff4a10",
     "offline":{"run":50614336938,"job":156177589449,"lab":"17abab564eb8256364b4919fd8f4066b0c53e684","mode":"baseline","iso":"fixture-provider"},
-    "next":"Read OFFLINE_PREVIEW after waiting for pad shape. Do not repeat 304.",
+    "result":{"frames":24,"exact":16,"boots":9,"stableShifts":2,"stableBootShifts":1,"baseMixed":0,"farMixed":0},
+    "next":"305: dual QEMU only. Check room_joined, body_layer_diagnostic and reciprocal passive motion. No repeat 304.",
     "sharedGameplay":false
   },
   "dec20Preview303": {

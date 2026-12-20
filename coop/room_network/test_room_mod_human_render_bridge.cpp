@@ -336,6 +336,7 @@ int main() {
   length = 22;
   values = {2, 2, 2, 0, 2, 1, 0, 124, 3, 1, 1, 1,
             0, 1, 2, 3, 2, 9075, 14000, 11000, 0, 4};
+  const auto& queued=static_cast<const DeferredBackend&>(*d3d::g_backend).queued;
   auto drawPose = [&](uint32_t self, uint32_t peer) {
     ModHumanOriginalScene liveScene;
     ModHumanPresentation livePacket;
@@ -349,6 +350,9 @@ int main() {
                           &env, activity);
     assert(draws == d + 1 && allocations == a + 1 && frees == f + 1 &&
            !pending);
+    assert(queued.simple[gpu::kMBlendColor/4]==0x424f4833u);
+    assert(!queued.simple[gpu::kMBlendEnable/4]&&!queued.simple[gpu::kMZWriteEnable/4]);
+    assert(queued.rs[gpu::kRsZEnable]&&queued.simple[gpu::kMZFunc/4]==0x203u);
     assert(s.transforms == before.transforms &&
            s.streams[0].vb == before.streams[0].vb);
     return completedVertices;
@@ -470,6 +474,7 @@ int main() {
   ObserveOriginalWorldCameraAfterBegin(rw,1);
   DrawOriginalModHumans(mixedScene,mixedPacket,world+0x4960,TestClock,&env,activity);
   assert(draws==14&&allocations==18&&frees==18&&!pending);
+  assert(queued.simple[gpu::kMBlendColor/4]==0x424f4831u);
   checkBox(completedVertices,91.5f,140.f,110.f,0xff70e080u);
   // The peer loses its recent sample during allocation; a newer world
   // tick and retained pose must not allow a stale marker to be submitted.
