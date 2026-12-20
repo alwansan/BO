@@ -124,6 +124,14 @@
       "error": "CalledProcessError",
       "roomJoined": false,
       "hostStart": false
+    },
+    "afterBuildGuestControl": {
+      "source": "6e0ad8f7bfad2737dfa1b02853fbbf5900ff2221",
+      "inPreview292": false,
+      "visualLab": 122,
+      "prepare": 11,
+      "nativeUBSan": "GUEST_CONTROL_TRACE_SCOPE_PASS synthetic only",
+      "scope": "Read-only guest launch and world checked before and after local control sampling. No readiness or input changes."
     }
   },
   "dec20Preview291": {
