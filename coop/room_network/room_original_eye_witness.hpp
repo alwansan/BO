@@ -489,6 +489,21 @@ inline void ObserveOriginalPlayerEye(uint32_t original_player)noexcept{
                 }
                 if(env->ExceptionCheck())env->ExceptionClear();
             }
+            // Independent guest observation after the existing READY path.
+            // Never poll the host inbox or inspect host-only actor resources.
+            if(guestLaunch){
+                struct GuestControlMemory {
+                    bool Contains(uint32_t p,uint32_t n)const noexcept{return OriginalGuestSpanCommitted(p,n);}
+                    uint32_t Read32(uint32_t p)const noexcept{return kernel::R32(p);}
+                    uint8_t Read8(uint32_t p)const noexcept{return kernel::G<uint8_t>(p);}
+                };
+                static GuestControlTrace guestControls;
+                const uint8_t fresh=guestControls.Sample(guestKey,world,readySourceCurrent,[&]() noexcept {
+                    return ReadOriginalLocalControlHints(GuestControlMemory{},world,original_player);
+                });
+                for(unsigned i=0;i<5u;++i)
+                    if(fresh&(1u<<i))SendSafeWorldCodeToAndroid(static_cast<int>(2180u+i));
+            }
         }
         int peerMask=0;
         if(lookSourceMatched){

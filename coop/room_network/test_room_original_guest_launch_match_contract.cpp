@@ -110,6 +110,31 @@ static void testFinalReadySource(){
     std::cout<<"ORIGINAL_RUNNING_READY_FINAL_SOURCE_PASS stable host/guest, changed native scope or guest key rejected before READY; synthetic only\n";
 }
 int main(){
+    {
+        GuestControlTrace trace;
+        OriginalGuestLaunchMatchKey key{1,2,3,4,5,0,1,2,3};
+        unsigned reads=0,checks=0;
+        auto current=[](){return true;};
+        auto pad=[&](){++reads;return uint8_t{16};};
+        assert(!trace.Sample({},1,current,pad));
+        assert(!trace.Sample(key,0,current,pad));
+        assert(!trace.Sample(key,1,[](){return false;},pad)&&reads==0);
+        assert(!trace.Sample(key,1,[&](){return ++checks==1;},pad)&&reads==1);
+        assert(trace.Sample(key,1,current,pad)==16);
+        assert(!trace.Sample(key,1,current,pad));
+        auto next=key;
+        ++next.tokenLo;
+        checks=0;
+        assert(!trace.Sample(next,1,[&](){return ++checks==1;},pad));
+        assert(!trace.Sample(key,1,current,pad));
+        assert(trace.Sample(next,1,current,pad)==16);
+        ++next.originalEpisode;
+        assert(trace.Sample(next,1,current,pad)==16);
+        assert(trace.Sample(next,2,current,pad)==16);
+        assert(trace.Sample(next,2,current,[](){return uint8_t{12};})==12);
+        assert(!trace.Sample(next,2,current,[](){return uint8_t{32};}));
+        std::cout<<"GUEST_CONTROL_TRACE_SCOPE_PASS synthetic only\n";
+    }
     testIndependentSceneProgress();
     testFinalReadySource();
     OriginalGuestLaunchMatchGate g;

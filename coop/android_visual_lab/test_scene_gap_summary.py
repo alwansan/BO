@@ -204,6 +204,16 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(report(a, prep + b" private")["status"], "invalid_journal")
         self.assertEqual(report(a)["status"], "no_story_marker_observed")
 
+    def test_guest_control_trace_never_sets_host_control_or_commit(self):
+        stamp = b"1795000000000 "
+        before = Snapshot(ID, (self.anchor,), (stamp+b"ROOM_JOINED",))
+        after = Snapshot(ID, before.rows, before.room_rows + (
+            stamp+b"GUEST_LOCAL_CONTROL_SCRIPTED", stamp+b"GUEST_LOCAL_CONTROL_PAD_SHAPE_ONLY"))
+        guest = summarize_story_interval(before, after, "guest")
+        self.assertEqual(guest["diagnostics"], ["guest-control-scripted", "guest-control-pad-shape-only"])
+        self.assertFalse(guest["pairedCommitOrder"])
+        self.assertEqual(summarize_story_interval(before, after, "host")["diagnostics"], [])
+
     def test_resource_success_types_are_scoped_without_folder_export(self):
         from scene_gap_summary import resource_open_hint
         level = b"BO_STAGE_RESOURCE_OPEN_LEVEL_00_TYPE_0_NOT_SCENE"

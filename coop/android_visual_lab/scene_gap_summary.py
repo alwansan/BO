@@ -603,6 +603,15 @@ HOST_ACTOR_DIAGNOSTICS = (
 )
 
 
+GUEST_CONTROL_DIAGNOSTICS = (
+    ("guest-control-unavailable", b"GUEST_LOCAL_CONTROL_UNAVAILABLE"),
+    ("guest-control-owner-hold", b"GUEST_LOCAL_CONTROL_OWNER_HOLD"),
+    ("guest-control-scripted", b"GUEST_LOCAL_CONTROL_SCRIPTED"),
+    ("guest-control-no-source", b"GUEST_LOCAL_CONTROL_NO_SOURCE"),
+    ("guest-control-pad-shape-only", b"GUEST_LOCAL_CONTROL_PAD_SHAPE_ONLY"),
+)
+
+
 def paired_commit_order(codes, role):
     # Two-endpoint lab only. Use append order, never compare device clocks.
     # RoomTls records host readiness in either order before committing.
@@ -685,7 +694,7 @@ def summarize_story_interval(before, after, role):
     if any(code in codes for name, code in STORY_STEPS[other]
            if name != "local-scene-qualified"):
         return {"status": "mixed_role_markers"}
-    actor_checks = HOST_ACTOR_DIAGNOSTICS if role == "host" else ()
+    actor_checks = HOST_ACTOR_DIAGNOSTICS if role == "host" else GUEST_CONTROL_DIAGNOSTICS
     observed = [name for name, code in steps if code in codes]
     diagnostics = [name for name, code in (*STORY_DIAGNOSTICS, *actor_checks,
                                           *OBJECTIVE_DIAGNOSTICS[role],

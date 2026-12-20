@@ -31,6 +31,27 @@ inline bool ValidOriginalGuestCanonicalScope(const OriginalGuestLaunchMatchKey& 
       (k.participants==3||k.participants==7||k.participants==15)&&
       (k.participants&(1u<<(k.selfSlot-1)));
 }
+// Report each local control hint at most once per matched guest launch.
+// No hint grants READY or changes the original controller.
+class GuestControlTrace {
+    OriginalGuestLaunchMatchKey key_{};
+    uint32_t world_=0;
+    uint8_t seen_=0;
+public:
+    template<class Current,class Read>
+    uint8_t Sample(const OriginalGuestLaunchMatchKey& key,uint32_t world,
+                   Current&& current,Read&& read) noexcept {
+        if(!world||!ValidOriginalGuestCanonicalScope(key)||!current())return 0;
+        const uint8_t hints=read();
+        if(!hints||hints>31u||!current())return 0;
+        if(world_!=world||!SameOriginalGuestCanonicalScope(key_,key)){
+            key_=key;world_=world;seen_=0;
+        }
+        const auto fresh=static_cast<uint8_t>(hints&~seen_);
+        seen_|=hints;
+        return fresh;
+    }
+};
 inline constexpr unsigned kOriginalCanonicalScopeWords=8u;
 // [localEpisode,revision,tokenHi,tokenLo,level,stage,self,participants]
 // followed by the existing raw human or NPC frame, beginning with epoch.
