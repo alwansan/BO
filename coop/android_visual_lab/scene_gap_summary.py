@@ -257,7 +257,32 @@ def summarize_film_interval(before, after, *, include_last=False):
             **({"last_active": last_active} if include_last else {})}
 
 
-def second_movie_check(before, after, role):
+def released_movie_confirm(first, after):
+    # Separate anchors immediately before the first lab press. Never use
+    # earlier menu inputs or rely on ordering between the two input threads.
+    report = summarize_confirm_interval(first, after)
+    if (report.get("status") != "observed" or report["loose_a_down"] != 1
+            or report["loose_a_up"] != 1 or report["merged_a_reports"] != 1
+            or report["merged_neutral_after_a"] != 1):
+        return False
+    error, rows = _native_delta(first, after)
+    if error:
+        return False
+    edges = []
+    for row in rows:
+        payload = report_payload(ROW.fullmatch(row)[2])
+        key = LOOSE_KEY.fullmatch(payload)
+        if key:
+            if key[1] != b"96":
+                return False
+            edges.append(key[2])
+        pad = MERGED_PAD.fullmatch(payload)
+        if pad and pad[2] == b"1":
+            return False
+    return edges == [b"1", b"0"]
+
+
+def second_movie_check(before, after, role, first):
     # Reports are transition-only. Require independent screen classification
     # at the caller; journal evidence alone does not establish a current film.
     story = summarize_story_interval(before, after, role)
@@ -273,6 +298,8 @@ def second_movie_check(before, after, role):
     if (film.get("status") != "observed" or not film["eligible_reports"]
             or film["eligible_press_reports"] or not film["last_active"] or film["reports"] >= 32):
         return "film-unconfirmed"
+    if not released_movie_confirm(first, after):
+        return "release-unconfirmed"
     return "eligible"
 
 

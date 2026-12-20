@@ -759,6 +759,7 @@ def run(args):
         summary["host_start_pressed"] = True
         summary["pair_step"] = "post-start"
         cinematic_policies = [PostStartCinematicPolicy(), PostStartCinematicPolicy()]
+        first_confirm = [None, None]
         # A translated pair can still be in the intro after eight samples.
         # Keep the original two-press cap. Later windows are read-only.
         started = time.monotonic()
@@ -784,11 +785,14 @@ def run(args):
                     if time.monotonic() - policy.last_at < 45:
                         continue
                     role = ("host", "guest")[index]
-                    reason = second_movie_check(scene_before[index], capture_scene_snapshot(device), role)
+                    reason = second_movie_check(scene_before[index], capture_scene_snapshot(device),
+                                                role, first_confirm[index])
                     summary.setdefault("second_movie_check", {}).setdefault(role, []).append(reason)
                     if reason != "eligible":
                         continue
                 if policy.action(time.monotonic(), cinematic=movie, safe=safe):
+                    if policy.attempts == 1:
+                        first_confirm[index] = capture_scene_snapshot(device)
                     device.adb("shell", "input", "gamepad", "keyevent",
                                "--longpress", "KEYCODE_BUTTON_A")
         summary["movement_gestures_sent"] = []

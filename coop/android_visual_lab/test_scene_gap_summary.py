@@ -206,12 +206,27 @@ class SceneGapTests(unittest.TestCase):
         film = b"original_skip_video stage=1 pressed=0 skipoption=1 background=0 state=2 intro=0"
         diag = dict(STORY_DIAGNOSTICS)
         for role in ("guest", "host"):
-            def check(*native, extra=(), identity=ID):
+            down = b"input_native_loose category=96 down=1"
+            up = down[:-1]+b"0"
+            on = b"input_merged_original_pad_poll0 a=1 start=0 neutral=0"
+            off = b"input_merged_original_pad_poll0 a=0 start=0 neutral=1"
+            def check(*native, extra=(), identity=ID, edges=(down, on, up, off), anchor=before):
+                native += edges
                 codes = (STORY_STEPS[role][0][1], diag["difficulty-normal"], diag["menu-confirm"], *extra)
                 after = Snapshot(identity, (self.anchor, *(row(i+2, msg) for i, msg in enumerate(native))),
                                  before.room_rows + tuple(prefix+c for c in codes))
-                return second_movie_check(before, after, role)
+                return second_movie_check(before, after, role, anchor)
             self.assertEqual(check(launch, film), "eligible")
+            self.assertEqual(check(launch, film, edges=(down, up, on, off)), "eligible")
+            self.assertEqual(check(launch, film, anchor=None), "release-unconfirmed")
+            for edges in ((), (down, on, up), (up, on, down, off), (down, up),
+                          (down, on, up, off, down), (down, on, up, off, on),
+                          (down, on, up, off, down.replace(b"96", b"108")),
+                          (down, on, up, off, on.replace(b"a=1 start=0", b"a=0 start=1"))):
+                self.assertEqual(check(launch, film, edges=edges), "release-unconfirmed")
+            early = Snapshot(ID, (self.anchor, row(2, launch), row(3, film),
+                                  row(4, down), row(5, on), row(6, up), row(7, off)))
+            self.assertEqual(check(launch, film, anchor=early), "release-unconfirmed")
             self.assertEqual(check(launch, film, launch.replace(b"R4", b"R5")), "launch-only-unconfirmed")
             self.assertEqual(check(launch, film, extra=(STORY_STEPS[role][1][1],)), "story-unconfirmed")
             self.assertEqual(check(launch, film, identity=(b"9", b"9", b"other")), "story-unconfirmed")
