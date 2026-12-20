@@ -129,6 +129,35 @@ def _native_delta(before, after):
 STAGE_OPEN = re.compile(rb"BO_STAGE_OPEN_DIAG_R([1-5])_C([0-3])_W([0-7])_B([0-4])_E([01])")
 
 
+RESOURCE_OPEN = re.compile(rb"BO_STAGE_RESOURCE_OPEN_LEVEL_(0[01345678])_TYPE_([01])_NOT_SCENE")
+
+
+def resource_open_hint(before, after):
+    # The separate kernel success markers aren't deduplicated by elapsed
+    # bucket. Never export a folder or infer freshness/READY from them.
+    error, rows = _native_delta(before, after)
+    if error:
+        return error
+    folder = None
+    mask = count = 0
+    for row in rows:
+        match = ROW.fullmatch(row)
+        if not match or match[1] != after.identity[0]:
+            return "invalid_snapshot"
+        payload = report_payload(match[2])
+        if not payload.startswith(b"BO_STAGE_RESOURCE_OPEN"):
+            continue
+        marker = RESOURCE_OPEN.fullmatch(payload)
+        if not marker or count >= 16:
+            return "invalid-resource-trace"
+        if folder is not None and folder != marker[1]:
+            return "mixed-folders"
+        folder = marker[1]
+        count += 1
+        mask |= 1 << int(marker[2])
+    return ("no-marker", "level-only", "unit-only", "both-types-same-folder")[mask]
+
+
 def valid_stage_open(route, category, reason, bucket, episode):
     # Mirror level_file_open_contract.hpp. Elapsed time is measured from
     # collection start, so a >15 s gap within the 45 s limit requires B3.

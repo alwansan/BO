@@ -409,6 +409,22 @@ class BootstrapTests(unittest.TestCase):
 
 
 class RoomPanelTests(unittest.TestCase):
+    def test_read_only_loading_sample_keeps_png_without_ui_dump(self):
+        from dual_runner import Device
+        from unittest.mock import Mock
+        from pathlib import Path
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            device = Device("emulator-5554", "app", Path(folder))
+            device.adb = Mock(return_value=b"test-frame")
+            with patch("dual_runner.png_size"), patch("dual_runner.fresh_ui_xml", return_value=b"<node/>") as ui:
+                image, xml = device.capture("after-start", pixels_only=True)
+                self.assertIsNone(xml)
+                self.assertEqual(image.read_bytes(), b"test-frame")
+                ui.assert_not_called()
+                self.assertEqual(device.capture("motion")[1], b"<node/>")
+                ui.assert_called_once()
+
     def test_guest_navigation_while_host_paused(self):
         from unittest.mock import Mock
         order = []

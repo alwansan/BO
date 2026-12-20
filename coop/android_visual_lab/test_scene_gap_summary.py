@@ -198,6 +198,22 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(report(a, prep + b" private")["status"], "invalid_journal")
         self.assertEqual(report(a)["status"], "no_story_marker_observed")
 
+    def test_resource_success_types_are_scoped_without_folder_export(self):
+        from scene_gap_summary import resource_open_hint
+        level = b"BO_STAGE_RESOURCE_OPEN_LEVEL_00_TYPE_0_NOT_SCENE"
+        unit = level.replace(b"TYPE_0", b"TYPE_1")
+        before = snap(row(0, level), self.anchor)
+        def hint(*messages):
+            return resource_open_hint(before, snap(*before.rows,
+                *(row(i+2, msg) for i, msg in enumerate(messages))))
+        self.assertEqual(hint(), "no-marker")
+        self.assertEqual(hint(unit), "unit-only")
+        self.assertEqual(hint(level, level), "level-only")
+        self.assertEqual(hint(unit, b"[    1.250] "+level), "both-types-same-folder")
+        self.assertEqual(hint(unit, level.replace(b"00", b"01")), "mixed-folders")
+        for invalid in ([unit+b" private"], [unit.replace(b"00", b"02")], [unit]*17):
+            self.assertEqual(hint(*invalid), "invalid-resource-trace")
+
     def test_second_movie_check_requires_launch_only_and_unpressed_film(self):
         from scene_gap_summary import second_movie_check, STORY_STEPS, STORY_DIAGNOSTICS
         prefix = b"1795000000000 "

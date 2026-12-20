@@ -1,3 +1,6 @@
+## Preview292 — 50562091522 مكتملة
+المضيف local-ready والضيف prepare مع stream حتى B4. ضغط واحد لكل طرف؛ لا حركة. لا تستنتج عدد الملفات من accepted المدمج. الدليل memory/evidence/2026-12-20-preview292-stream.json. أضيف تلخيص مؤشرات نجاح فتح الملفين مع تخفيف قراءة الواجهة في العينات 9–24 وفحص تحرير الضغط الأول.
+
 ## Preview292 — [50562091522](https://github.com/alwansan/BO/actions/runs/50562091522)
 تجربة على dc953e9، job 156014754730. لا تكررها. افحص second_movie_check وfilm_diagnostic وstage_open_diagnostic قبل الحركة. نجح 113/113 محلياً، دون تغيير APK.
 

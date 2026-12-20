@@ -17,7 +17,7 @@ from runner import png_size, require_emulator_fixture, select_target
 from startup_policy import PostStartCinematicPolicy, cinematic_overlay, normal_difficulty_target
 from scene_gap_summary import (capture_snapshot, summarize_pair,
                                summarize_story_pair, summarize_gate_pair, summarize_film_interval,
-                               summarize_confirm_interval, summarize_stage_opens, second_movie_check)
+                               summarize_confirm_interval, summarize_stage_opens, second_movie_check, resource_open_hint)
 
 
 def room_menu_back_key(tsv):
@@ -196,13 +196,15 @@ class Device:
             raise RuntimeError("ADB command failed; private evidence retained")
         return result.stdout
 
-    def capture(self, stage):
+    def capture(self, stage, *, pixels_only=False):
         self.index += 1
         name = f"{self.index:02d}-{stage}"
         image = self.private / (name + ".png")
         data = self.adb("exec-out", "screencap", "-p")
         png_size(data)
         image.write_bytes(data)
+        if pixels_only:
+            return image, None
         xml = fresh_ui_xml(self.adb, "bo-pair-" + name)
         (self.private / (name + ".xml")).write_bytes(xml)
         return image, xml
@@ -766,10 +768,10 @@ def run(args):
         for sample in range(24):
             if sample >= 8 and time.monotonic() - started >= 720:
                 break
-            time.sleep(15)
+            time.sleep(20 if sample >= 8 else 15)
             summary["post_start_samples"] = sample + 1
             for index, (device, policy) in enumerate(zip((host, guest), cinematic_policies)):
-                image, xml = device.capture("after-start")
+                image, xml = device.capture("after-start", pixels_only=sample >= 8)
                 if sample >= 8:
                     continue
                 nodes = list(ET.fromstring(xml).iter("node"))
@@ -818,6 +820,9 @@ def run(args):
         # Missing/stale/ambiguous evidence cannot affect world acceptance.
         scene_after = [capture_scene_snapshot(device) if summary["host_start_pressed"] and before is not None else None
                        for device, before in zip((host, guest), scene_before)]
+        summary["resource_open_hint"] = {
+            role: resource_open_hint(scene_before[i], scene_after[i])
+            for i, role in enumerate(("host", "guest"))}
         summary["stage_open_diagnostic"] = {
             role: summarize_stage_opens(scene_before[i], scene_after[i])
             for i, role in enumerate(("host", "guest"))}
