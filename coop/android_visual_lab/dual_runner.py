@@ -764,8 +764,9 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
             view = "host" if viewer == 0 else "guest"
             gate = trace.setdefault(role + "-move-" + view, {})
             baseline.append(measure_capture(image, viewer, gate.setdefault("before", {})))
-            commands.append(game_stick(device, image, xml, 1 if index == 0 else -1,
-                                       gate))
+            # 307: moving toward the guest took both bodies out of frame
+            # vertically. Back away one player at a time after facing.
+            commands.append(game_stick(device, image, xml, -1, gate))
         if not all(commands):
             return
         host, guest = map(capture_scene_snapshot, devices)

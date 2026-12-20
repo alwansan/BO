@@ -1,0 +1,207 @@
+{
+  "version": 307,
+  "run": 50624163251,
+  "job": 156208269960,
+  "lab": "ea02ab83fe0804b5deb84f06820535a443126a7e",
+  "build": 50622661156,
+  "roomJoined": true,
+  "installedPairMatches": true,
+  "discovery": true,
+  "start": true,
+  "ordered": [
+    true,
+    true
+  ],
+  "pads": {
+    "samples": 13,
+    "result": "both-pads-observed"
+  },
+  "roomCaptureRetry": "not reported",
+  "continuedBehind": "not reported",
+  "sent": [
+    "forward",
+    "forward2",
+    "forward3",
+    "turn1",
+    "turn2",
+    "turn3",
+    "turn4"
+  ],
+  "turn4": {
+    "host": [
+      "recent-clip-sample-inside",
+      "recent-guest-heading-150",
+      "recent-pair-2m-both-toward"
+    ],
+    "guest": [
+      "recent-clip-sample-off-left",
+      "recent-clip-sample-inside",
+      "recent-body-clip-inside",
+      "recent-guest-heading-150",
+      "recent-pair-2m-both-toward"
+    ]
+  },
+  "clipBefore": {
+    "host-move": {
+      "host": {
+        "count": 105,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 112,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    },
+    "guest-move": {
+      "host": {
+        "count": 112,
+        "tail": [
+          "inside",
+          "vertical",
+          "vertical",
+          "vertical",
+          "vertical",
+          "vertical"
+        ]
+      },
+      "guest": {
+        "count": 120,
+        "tail": [
+          "vertical",
+          "vertical",
+          "vertical",
+          "vertical",
+          "vertical",
+          "vertical"
+        ]
+      }
+    }
+  },
+  "views": {
+    "host-move-host": [
+      {
+        "idle_palette": "shape-mismatch",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      {
+        "idle_palette": "shape-mismatch",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      }
+    ],
+    "host-move-guest": [
+      {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    ],
+    "guest-move-host": [
+      {
+        "idle_palette": "shape-mismatch",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      {
+        "idle_palette": "silhouette"
+      }
+    ],
+    "guest-move-guest": [
+      {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    ]
+  },
+  "gpu": {
+    "host": {
+      "status": "observed",
+      "replay": 8,
+      "passed": 6,
+      "zero": 0,
+      "unavailable": 0,
+      "unused": 2
+    },
+    "guest": {
+      "status": "observed",
+      "replay": 9,
+      "passed": 6,
+      "zero": 0,
+      "unavailable": 0,
+      "unused": 3
+    }
+  },
+  "layer": {
+    "host": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 6,
+        "LATER_DRAW": 6,
+        "DEPTH_FAR_VISIBLE": 6,
+        "BASE_VISIBLE": 6
+      }
+    },
+    "guest": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 6,
+        "LATER_DRAW": 6,
+        "DEPTH_FAR_VISIBLE": 6,
+        "BASE_VISIBLE": 6
+      }
+    }
+  },
+  "moves": [
+    "host",
+    "guest"
+  ],
+  "pixels": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "action": {
+    "host_gesture_sent": false
+  },
+  "acceptance": false,
+  "limits": "307 LATER_DRAW could mask a subsequent clear. No wall occlusion or shared gameplay confirmed.",
+  "after": {
+    "labTests": 157,
+    "prepareTests": 16
+  }
+}

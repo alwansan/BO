@@ -288,7 +288,8 @@ public class IsoResult {
             ordered('Draw','k.zen && k.zwrite && !roomBody','depthDrawFrame = previewFrame_',
                     'depthProbeId == previewDepthId_ && !previewDepthCleared_', 'vkCmdDrawIndexed',
                     'measure && separate && previewDepthCount_ < 12u','BO_PREVIEW_PRIOR_')
-            ordered('Present','BO_PREVIEW_LATER_', 'previewDepthId_ = 0','++previewFrame_', 'Submit(false, shown)')
+            ordered('Present','BO_PREVIEW_LATER_', 'previewDepthCleared_ ? "CLEAR"',
+                    'previewDepthLater_ ? "DRAW"', 'previewDepthId_ = 0','++previewFrame_', 'Submit(false, shown)')
             ordered('Draw','k.zwrite','frame.bodyMeasured = true','measure && separate && previewDepthCount_ < 12u','!k.sten',
                     'probe.wmask = 0','EnsurePipeline(probe','probe.zfunc = 0x204u',
                     'if (farPipe && inverse)','vkCmdSetViewport(Cb(), 0, 1, &farView)',

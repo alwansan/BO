@@ -290,6 +290,9 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(list(hints), expected)
             self.assertEqual(devices[0].adb.call_count, 1)
             self.assertEqual(devices[1].adb.call_count, len(expected)-1)
+            for device in devices[:len(expected)]:
+                swipe = device.adb.call_args.args
+                self.assertEqual(swipe[4:], ("320", "504", "320", "634", "4000"))
             self.assertFalse(hints["host"]["passive_view_shift"])
 
     def test_guest_positioning_excludes_host_and_stops_on_revocation(self):

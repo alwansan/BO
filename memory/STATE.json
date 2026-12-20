@@ -1,4 +1,5 @@
 {
+  "dec20Dual307":{"run":50624163251,"result":"host-only silhouette after guest move","evidence":"memory/evidence/2026-12-20-preview307-dual.json","gameplay":false,"next":"New build: back away separately, inspect alternate colors and depth clears. Never repeat 307."},
   "dec20BootOcclusion": {
     "base":"1130a8d59dbbbea8b770b0e7047f0c8de30ae12e","visualTests":156,"evidence":"memory/evidence/2026-12-20-passive-boot-occlusion.json",
     "excludedFrom":50624163251,"sharedGameplay":false,
@@ -9,7 +10,7 @@
     "previousEvidence":"memory/evidence/2026-12-20-preview306-dual.json","tests":{"visual":155,"prepare":16},
     "status":"success","sha256":"8ca88dfd1b3ccdd05677510e4ad9b1f3cac70bc3ac05207e20d33523760c635f","evidence":"memory/evidence/2026-12-20-preview307-build.json",
     "dual":{"run":50624163251,"job":156208269960,"lab":"ea02ab83fe0804b5deb84f06820535a443126a7e","mode":"dual","iso":"fixture-provider"},
-    "next":"Read paired 307 summary once complete. No duplicate. PNG framing check postdates this run.",
+    "next":"Reviewed; see dec20Dual307. Do not repeat.",
     "sharedGameplay":false,"cloneVerified":false
   },
   "dec20Preview306": {

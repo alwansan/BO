@@ -100,6 +100,10 @@ def alternate_color_shapes(data, w, h, viewer):
     # alternate pixels must never contribute a pose or trigger an action.
     candidates = (("opposite-idle", PALETTE[1-viewer]),
                   ("srgb", _SRGB[viewer]), ("opposite-srgb", _SRGB[1-viewer]))
+    # Match ModHumanPadIntentColor's integer average. Diagnostics only.
+    candidates += tuple((label, bytes((a+b)//2 for a, b in zip(PALETTE[viewer], tint)))
+                        for label, tint in (("warm", b"\xff@@"), ("green", b"@\xff@"),
+                                            ("light", b"\xff\xff\xff")))
     return [label for label, color in candidates
             if _color_shape(data, w, h, color, lambda _: None) is not None]
 

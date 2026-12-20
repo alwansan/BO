@@ -4,6 +4,16 @@ from body_pixels import PALETTE, silhouette, summarize_motion
 
 
 class BodyPixels(unittest.TestCase):
+    def test_intent_tints_never_supply_an_idle_pose(self):
+        from body_pixels import capture_silhouette
+        for viewer, colors in enumerate((("9f809f", "40df9f", "9fdfff"),
+                                         ("ff8040", "9fdf40", "ffdf9f"))):
+            for label, rgb in zip(("warm", "green", "light"), colors):
+                data = self.image(viewer).replace(PALETTE[viewer], bytes.fromhex(rgb))
+                info = {}
+                self.assertIsNone(capture_silhouette(data, 160, 96, viewer, info))
+                self.assertEqual(info["alternate_color_shapes"], [label])
+
     def test_preview_bands_ignore_center_and_lower_hud(self):
         from body_pixels import preview_bands
         def frame(pixel):

@@ -180,8 +180,8 @@ float4 psmain(O i) : SV_Target {
     if (dynamic_)''', name)
     text = once(text, '    Submit(false, shown);',
                 '''    if (previewDepthId_) {
-        LOGR("BO_PREVIEW_LATER_%s", previewDepthLater_ ? "DRAW" :
-             previewDepthCleared_ ? "CLEAR" : "NONE");
+        LOGR("BO_PREVIEW_LATER_%s", previewDepthCleared_ ? "CLEAR" :
+             previewDepthLater_ ? "DRAW" : "NONE");
         previewDepthId_ = 0;
     }
     ++previewFrame_;
