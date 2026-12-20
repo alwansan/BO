@@ -31,6 +31,21 @@ class BodyPixels(unittest.TestCase):
              patch("body_pixels.subprocess.check_output", return_value=frame):
             self.assertEqual(turn_view_hint(Mock(), Mock()), "unknown")
 
+    def test_turn_only_detects_horizontal_edges_across_multiple_rows(self):
+        from unittest.mock import Mock, patch
+        from body_pixels import background_samples, turn_view_hint
+        def stripes(offset, narrow=False):
+            return b"".join(bytes([0, 40 + 64*((y+offset)//9 % 2), 0])*640
+                            if not narrow or 110 <= y < 142 else bytes(640*3)
+                            for y in range(360))
+        frame = stripes(0)
+        self.assertEqual(background_samples(frame, (640, 360, 320, 0)), {})
+        for other, expected in ((frame, "stable-samples"), (stripes(9), "changed-samples"),
+                                (stripes(0, True), "unknown")):
+            with patch("body_pixels.png_size", return_value=(640, 360)), \
+                 patch("body_pixels.subprocess.check_output", side_effect=[frame, other]):
+                self.assertEqual(turn_view_hint(Mock(), Mock()), expected)
+
     def test_only_expected_full_silhouette(self):
         for viewer in (0, 1):
             self.assertTrue(silhouette(self.image(viewer), 160, 96, viewer))

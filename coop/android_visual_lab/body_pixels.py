@@ -134,6 +134,25 @@ def background_hint(a, b):
     return "stable-samples" if stable == len(common) else "changed-samples"
 
 
+def _turn_patches(data, w, h):
+    # Look-only diagnostic. A 12px tile often falls entirely between wall
+    # edges. Sample a wider area at the same 144-value budget per tile,
+    # including horizontal edges. Keep passive motion tests independent.
+    step = max(3, h // 100) | 1  # avoid sampling only one parity of a fine pattern
+    patches = {}
+    for col in (18, 25, 32, 68, 75, 82):
+        x = w*col//100
+        for row in (23, 35, 47):
+            y = h*row//100
+            tile = tuple(data[3*((y+j*step)*w+x+i*step)+1]
+                         for j in range(-6, 6) for i in range(-6, 6))
+            edges = sum(abs(value-tile[k-1]) >= 12 for k, value in enumerate(tile) if k % 12)
+            edges += sum(abs(tile[k]-tile[k-12]) >= 12 for k in range(12, 144))
+            if edges >= 16:
+                patches[col, row] = tile
+    return patches
+
+
 def turn_view_hint(before, after):
     # No body required. Compare texture in the upper scene, away from
     # the weapon and outer HUD. Changes may also come from animation.
@@ -148,14 +167,14 @@ def turn_view_hint(before, after):
             stderr=subprocess.DEVNULL, timeout=12)
         if len(data) != w*h*3:
             return None
-        pose = (w, h, w//2, 0)
-        return (*pose, background_samples(data, pose))
+        return (w, h, w//2, 0, _turn_patches(data, w, h))
     try:
         a, b = sample(before), sample(after)
         if not a or not b or a[:2] != b[:2]:
             return "unknown"
         common = a[4].keys() & b[4].keys()
-        if not all(sum(x == col for x, _ in common) >= 2 for col in (20, 80)):
+        if not all(len({y for x, y in common if (x < 50) == left}) >= 2
+                   for left in (True, False)):
             return "unknown"
         return background_hint(a, b)
     except (OSError, ValueError, subprocess.SubprocessError):

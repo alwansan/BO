@@ -1,4 +1,13 @@
 {
+  "dec20TurnTexture": {
+    "date": "2026-12-20",
+    "base": "981c70d6763182ef1ffdb1224f36344b5a79cad3",
+    "labTests": 134,
+    "ffmpegSynthetic960x540": ["stable-samples", "changed-samples", "unknown"],
+    "scope": "Turn diagnostics only. Wider two-axis sampling, two matching rows per side. Passive motion and fire gates unchanged.",
+    "next": "Inspect dual 50591204944 on its original lab revision 4d1785b. The new turn sampler is not part of that run.",
+    "sharedGameplay": false
+  },
   "dec20Preview298": {
     "run": 50590309971,
     "source": "7f1fec954c03074c3d1dbc657fc1e1567e00cba3",
