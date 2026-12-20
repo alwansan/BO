@@ -1,4 +1,12 @@
 {
+  "dec20Preview300": {
+    "build":50597374596, "job":156124572673, "status":"success",
+    "source":"467f38628bc9247b73c33ed76dfffca053f09c10",
+    "sha256":"515126f6cbc7670c1390c911870371899b7dae10962b0e2aebfb138a888027ea",
+    "offline":{"run":50598222777,"job":156127027280,"lab":"e129d801f8dbecb6bb4b0393fa03f5f99b2669df","mode":"baseline","iso":"fixture-provider"},
+    "next":"Inspect OFFLINE_PREVIEW.targets and exact frames before any pair. No duplicate dispatch.",
+    "sharedGameplay":false
+  },
   "dec20LeftCorrection": {
     "dual": {"run": 50593724323, "job": 156113034468, "lab": "791638968740fa11fe3e2d089d466ac562cc3dd0", "apkRun": 50590309971, "status": "success"},
     "date": "2026-12-20",

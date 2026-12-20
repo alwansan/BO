@@ -1,0 +1,19 @@
+{
+  "build":50597374596,
+  "version":300,
+  "source":"467f38628bc9247b73c33ed76dfffca053f09c10",
+  "buildJob":156124572673,
+  "encryptedArtifact":17354204143,
+  "metadataArtifact":17354801255,
+  "apkBytes":22340743,
+  "apkSha256":"515126f6cbc7670c1390c911870371899b7dae10962b0e2aebfb138a888027ea",
+  "debugSignatureVerifiedByBuild":true,
+  "jniExportVerifiedByBuild":true,
+  "wire":14,
+  "profile":14,
+  "vulkanLocalAndBuildSha256":"a23dc76d31eaf771a1ff66579906e3457f1f26a9b4238640d0d6b4570307b2ac",
+  "offlineRun":50598222777,
+  "offlineJob":156127027280,
+  "lab":"e129d801f8dbecb6bb4b0393fa03f5f99b2669df",
+  "postDispatchChecks":{"labTests":144,"syntheticFfmpegPng":["exact","reversed"],"bodyCredit":false}
+}

@@ -4,6 +4,25 @@ from body_pixels import PALETTE, silhouette, summarize_motion
 
 
 class BodyPixels(unittest.TestCase):
+    def test_offline_scanlines_are_not_a_body_or_motion(self):
+        from body_pixels import measure_capture, preview_scanlines
+        from unittest.mock import Mock, patch
+        frame = bytearray(960*540*3)
+        for row, pixels, color, expected in (
+                (0, 8, 0, "miss"), (16, 7, 1, "miss"), (16, 8, 1, "reversed"),
+                (523, 8, 0, "both"), (16, 8, 0, "exact")):
+            start = row*960*3
+            frame[start:start+pixels*3] = PALETTE[color]*pixels
+            with patch("body_pixels.png_size", return_value=(960, 540)), \
+                 patch("body_pixels.subprocess.check_output", return_value=bytes(frame)):
+                info = {}
+                self.assertIsNone(measure_capture(Mock(), 0, info, offline=True))
+                self.assertEqual(info["screen_scanlines"], expected)
+                ordinary = {}
+                self.assertIsNone(measure_capture(Mock(), 0, ordinary))
+                self.assertNotIn("screen_scanlines", ordinary)
+        self.assertEqual(preview_scanlines(frame[:-1], 960, 540), "invalid")
+
     def image(self, viewer, shift=0, gap=True, helmet=True):
         pixels = bytearray(160*96*3)
         for y in range(80):

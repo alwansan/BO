@@ -181,7 +181,28 @@ def turn_view_hint(before, after):
         return "unknown"
 
 
-def measure_capture(path, viewer, evidence=None):
+def preview_scanlines(data, w, h):
+    """Match the offline BGRA probe's row fractions on RGB screenshots.
+
+    Presentation may rescale, letterbox or filter the source. These counts
+    never identify a body or match a screenshot to a particular GPU frame.
+    """
+    if not 64 <= w <= 4096 or not 16 <= h < w or len(data) != 3*w*h:
+        return "invalid"
+    exact = reverse = 0
+    for i in range(16):
+        start = ((2*i+1)*h//32)*w*3
+        for offset in range(start, start+w*3, 3):
+            if data[offset+1] != 192:
+                continue
+            exact += data[offset] == 64 and data[offset+2] == 255
+            reverse += data[offset] == 255 and data[offset+2] == 64
+    if exact >= 8:
+        return "both" if reverse >= 8 else "exact"
+    return "reversed" if reverse >= 8 else "miss"
+
+
+def measure_capture(path, viewer, evidence=None, *, offline=False):
     if evidence is not None:
         evidence["idle_palette"] = "decode-failed"
     try:
@@ -193,6 +214,8 @@ def measure_capture(path, viewer, evidence=None):
              "-threads", "1", "-pix_fmt", "rgb24", "-f", "rawvideo", "-"],
             stderr=subprocess.DEVNULL, timeout=12)
         pose = capture_silhouette(data, w, h, viewer, evidence)
+        if offline and viewer == 0 and evidence is not None:
+            evidence["screen_scanlines"] = preview_scanlines(data, w, h)
         return (*pose, background_samples(data, pose)) if pose else None
     except (OSError, ValueError, subprocess.SubprocessError):
         return None

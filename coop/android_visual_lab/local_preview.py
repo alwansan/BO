@@ -137,7 +137,7 @@ def observe(device, anchor, report):
     poses = []
     for image in images:
         info = {}
-        poses.append(measure_capture(image, 0, info))
+        poses.append(measure_capture(image, 0, info, offline=True))
         diagnostics.append(info)
     report.update(step="measured", frames=diagnostics, exact=sum(bool(p) for p in poses),
                   horizontal_shift_stable_background=motion(poses))
