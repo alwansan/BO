@@ -40,6 +40,17 @@
       "error": "CalledProcessError",
       "roomJoined": false,
       "hostStart": false
+    },
+    "afterDispatchTurnView": {
+      "source": "328e40e47b140493c73ac8e0880128f2fa026000",
+      "date": "2026-12-20",
+      "visualLab": 131,
+      "ffmpegSynthetic": [
+        "stable-samples",
+        "changed-samples",
+        "unknown"
+      ],
+      "inCurrentRun": false
     }
   },
   "dec20Preview294Phone": {
