@@ -1,9 +1,10 @@
 {
   "dec20LeftCorrection": {
+    "dual": {"run": 50593724323, "job": 156113034468, "lab": "791638968740fa11fe3e2d089d466ac562cc3dd0", "apkRun": 50590309971, "status": "in_progress"},
     "date": "2026-12-20",
     "base": "7d2a0be007af65ac2599ffa68b3b71f90b2e8d8f",
     "localLabTests": 135,
-    "next": "One changed lab trial on the same Preview298 APK. Inspect fresh paired clip tails, GPU windows versus both palettes and silhouettes.",
+    "next": "Trial launched; do not repeat. Inspect fresh paired clip tails, GPU windows versus both palettes and silhouettes.",
     "sharedGameplay": false
   },
   "dec20TurnTexture": {
