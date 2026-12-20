@@ -67,15 +67,19 @@ int main() {
     b.source.world++;
     assert(ComparePreviewMotion(a,center,b,moved)==PreviewMotion::Invalid);
   }
-  for(int x:{-100,-60,-30,0,30,60,100}){
+  auto emit=[&](int x,int z,int yaw){
     ModBodyDraw draw;
-    assert(PrepareModHumanMarkerDraw(target,camera,{2,x,0,350,-18000,4},0xff40c0ffu,draw));
+    assert(PrepareModHumanMarkerDraw(target,camera,{2,x,0,z,yaw,4},0xff40c0ffu,draw));
     for(int j=0;j<height;++j)for(int i=0;i<width;++i)
       for(auto& channel:pixels[j][i])channel=((i/3+j/3)%2)?32:96;
     for(size_t i=0;i<draw.vertices.size();i+=3){
       const auto* v=&draw.vertices[i];
       triangle(project(v[0]),project(v[1]),project(v[2]),v[0].argb);
     }
-    if(std::fwrite(pixels,sizeof(pixels),1,stdout)!=1)return 1;
-  }
+    return std::fwrite(pixels,sizeof(pixels),1,stdout)==1;
+  };
+  for(int x:{-100,-60,-30,0,30,60,100})
+    if(!emit(x,350,-18000))return 1;
+  for(int yaw:{-17000,-16000,-15000,15000,16000,17000})
+    if(!emit(0,450,yaw))return 1;
 }

@@ -1,0 +1,155 @@
+{
+  "version": 310,
+  "build": 50635218194,
+  "run": 50636684702,
+  "job": 156247397005,
+  "lab": "234f9ee8af4a04dca34081df199ad332417c0887",
+  "scope": "Android emulators; same installed APK, ordinary chooser tap and native ISO open on both. Fallback unused. No phone clone proof.",
+  "room_joined": true,
+  "discovery": true,
+  "start": true,
+  "resources": {
+    "host": "both-types-same-folder",
+    "guest": "both-types-same-folder"
+  },
+  "extraJournalSamples": null,
+  "ordered": true,
+  "pads": "both-pads-observed",
+  "gestures": [
+    "host",
+    "guest"
+  ],
+  "clips": {
+    "host-move": {
+      "host": {
+        "count": 5,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 4,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    },
+    "guest-move": {
+      "host": {
+        "count": 4,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 4,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    }
+  },
+  "layer": {
+    "host": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 7,
+        "LATER_DRAW": 7,
+        "DEPTH_FAR_VISIBLE": 7,
+        "BASE_VISIBLE": 7
+      }
+    },
+    "guest": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 7,
+        "LATER_DRAW": 7,
+        "DEPTH_FAR_VISIBLE": 6,
+        "BASE_VISIBLE": 6,
+        "DEPTH_NO_BASE": 1
+      }
+    }
+  },
+  "gpu": {
+    "host-move": {
+      "host": {
+        "status": "observed",
+        "replay": 1,
+        "passed": 0,
+        "zero": 0,
+        "unavailable": 0,
+        "unused": 0
+      },
+      "guest": {
+        "status": "observed",
+        "replay": 1,
+        "passed": 1,
+        "zero": 0,
+        "unavailable": 0,
+        "unused": 0
+      }
+    },
+    "guest-move": {
+      "host": {
+        "status": "no-marker",
+        "replay": 0,
+        "passed": 0,
+        "zero": 0,
+        "unavailable": 0,
+        "unused": 0
+      },
+      "guest": {
+        "status": "no-marker",
+        "replay": 0,
+        "passed": 0,
+        "zero": 0,
+        "unavailable": 0,
+        "unused": 0
+      }
+    }
+  },
+  "pixels": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "alternateShapesReported": false,
+  "result": "One guest silhouette on host; no reciprocal motion. No host fire or shared world acceptance.",
+  "synthetic": {
+    "base": "6e2a720244aca43c11088507e29b1406c1df1aa7",
+    "grid": "z 3 and 4.5 m; x -1,0,1 m; yaw -180, +/-170, +/-160, +/-150 degrees",
+    "old": 6,
+    "new": 24,
+    "total": 42,
+    "remaining": "16 alignment and 2 split legs. Does not explain absent palette.",
+    "visualTests": 163,
+    "prepareTests": 16,
+    "projection": "7 poses, 6 shifts, 7 boot occlusions rejected, 6 angled poses"
+  }
+}
