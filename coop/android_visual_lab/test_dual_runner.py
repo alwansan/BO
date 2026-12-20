@@ -653,7 +653,7 @@ class RoomPanelTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             device = Device("emulator-5554", "app", Path(folder))
             device.adb = Mock(return_value=b"test-frame")
-            with patch("dual_runner.png_size"), patch("dual_runner.fresh_ui_xml", return_value=b"<node/>") as ui:
+            with patch("dual_runner.check_screencap"), patch("dual_runner.fresh_ui_xml", return_value=b"<node/>") as ui:
                 image, xml = device.capture("after-start", pixels_only=True)
                 self.assertIsNone(xml)
                 self.assertEqual(image.read_bytes(), b"test-frame")
@@ -666,9 +666,16 @@ class RoomPanelTests(unittest.TestCase):
         from unittest.mock import Mock, call
         from pathlib import Path
         import tempfile
-        frame = b"\x89PNG\r\n\x1a\n" + bytes(4) + b"IHDR" + bytes.fromhex("000003c00000021c")
+        import zlib
+        def chunk(kind, data):
+            return len(data).to_bytes(4, "big") + kind + data + zlib.crc32(kind+data).to_bytes(4, "big")
+        header = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", bytes.fromhex("000003c00000021c0802000000"))
+        pixels = zlib.compress(bytes(540*(1+960*3)))
+        end = chunk(b"IEND", b"")
+        frame = header + chunk(b"IDAT", pixels[:10]) + chunk(b"IDAT", pixels[10:]) + end
         xml = '<hierarchy><node package="app" text="حالة الاتصال"/><node package="app" text="بدء الاستضافة"/></hierarchy>'.encode()
-        for failure in (RuntimeError("private"), b"invalid"):
+        for failure in (RuntimeError("private"), b"invalid", header, header+end, frame[:-1],
+                        frame+b"extra", frame[:42]+bytes([frame[42]^1])+frame[43:]):
             with tempfile.TemporaryDirectory() as folder, patch("dual_runner.time.sleep"), \
                  patch("dual_runner.fresh_ui_xml", return_value=xml) as ui:
                 device = Device("emulator-5554", "app", Path(folder))
@@ -688,7 +695,7 @@ class RoomPanelTests(unittest.TestCase):
         from unittest.mock import Mock
         from pathlib import Path
         import tempfile
-        with tempfile.TemporaryDirectory() as folder, patch("dual_runner.png_size"), \
+        with tempfile.TemporaryDirectory() as folder, patch("dual_runner.check_screencap"), \
              patch("dual_runner.fresh_ui_xml", side_effect=RuntimeError("hierarchy")):
             device = Device("emulator-5554", "app", Path(folder))
             device.adb = Mock(side_effect=[RuntimeError("transport"), b"frame"])

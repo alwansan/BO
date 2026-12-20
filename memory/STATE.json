@@ -2,7 +2,9 @@
   "dec20Preview307": {
     "build":50622661156,"source":"07a46fda7d785afe29f6eea2e5c28ea26bf13925","checked":"2026-12-20",
     "previousEvidence":"memory/evidence/2026-12-20-preview306-dual.json","tests":{"visual":155,"prepare":16},
-    "next":"Verify 307 build and APK digest before one fixture-provider dual. Check room_capture_retry, installed pair and motion gates.",
+    "status":"success","sha256":"8ca88dfd1b3ccdd05677510e4ad9b1f3cac70bc3ac05207e20d33523760c635f","evidence":"memory/evidence/2026-12-20-preview307-build.json",
+    "dual":{"run":50624163251,"job":156208269960,"lab":"ea02ab83fe0804b5deb84f06820535a443126a7e","mode":"dual","iso":"fixture-provider"},
+    "next":"Read paired 307 summary once complete. No duplicate. PNG framing check postdates this run.",
     "sharedGameplay":false,"cloneVerified":false
   },
   "dec20Preview306": {

@@ -1,6 +1,7 @@
 """Two real app instances: ordinary UI, explicit adb transport, encrypted evidence."""
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import argparse
+import binascii
 import hashlib
 import json
 import os
@@ -243,6 +244,30 @@ def enlarged_room_text(image, contrast=False):
     return result.stdout.decode(errors="replace")
 
 
+def check_screencap(data):
+    """Validate PNG transport framing before saving a paired capture."""
+    png_size(data)
+    view = memoryview(data)
+    offset = 8
+    pixels = False
+    while offset + 12 <= len(data):
+        length = int.from_bytes(view[offset:offset+4], "big")
+        kind = data[offset+4:offset+8]
+        end = offset + 8 + length
+        if end + 4 > len(data) or (offset == 8 and length != 13):
+            break
+        if binascii.crc32(view[offset+4:end]) != int.from_bytes(view[end:end+4], "big"):
+            break
+        offset = end + 4
+        if kind == b"IDAT" and length:
+            pixels = True
+        if kind == b"IEND":
+            if pixels and not length and offset == len(data):
+                return
+            break
+    raise ValueError("Incomplete or corrupt screencap")
+
+
 class Device:
     def __init__(self, serial, package, private):
         self.serial, self.package, self.private = serial, package, private
@@ -263,7 +288,7 @@ class Device:
         image = self.private / (name + ".png")
         try:
             data = self.adb("exec-out", "screencap", "-p")
-            png_size(data)
+            check_screencap(data)
         except (RuntimeError, ValueError, subprocess.TimeoutExpired):
             # 306: first menu screenshot failed after successful bootstrap.
             # Retry only this read, never an input or a timed motion sample.
@@ -272,7 +297,7 @@ class Device:
             self.room_capture_retry = True
             time.sleep(1)
             data = self.adb("shell", "-T", "screencap", "-p")
-            png_size(data)
+            check_screencap(data)
         image.write_bytes(data)
         if pixels_only:
             return image, None

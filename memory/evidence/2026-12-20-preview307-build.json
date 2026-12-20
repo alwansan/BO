@@ -1,0 +1,22 @@
+{
+  "version": 307,
+  "build": 50622661156,
+  "job": 156203747356,
+  "observer": 156203583486,
+  "source": "07a46fda7d785afe29f6eea2e5c28ea26bf13925",
+  "encryptedArtifact": 17364793133,
+  "metadataArtifact": 17365290959,
+  "apkBytes": 22345063,
+  "apkSha256": "8ca88dfd1b3ccdd05677510e4ad9b1f3cac70bc3ac05207e20d33523760c635f",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "a26988327d2ac572c70c7572429f00cd431bb908ec93afb7a9950814cbb970d2",
+  "presentationLocalAndBuildSha256": "cf38462b8832f50ee98844ab77c5d72c7d423dd1f79b7ff7b3fa8b9da90b529c",
+  "importerLocalAndBuildSha256": "10afba3beacbfd34a024b7af4cd871830f615ebef48e3604314fb501178b3098",
+  "dualRun": 50624163251,
+  "dualJob": 156208269960,
+  "lab": "ea02ab83fe0804b5deb84f06820535a443126a7e",
+  "postDispatchOnly": "155 lab tests and ffmpeg 960x540 synthetic PNG accepted, seven truncations rejected. No gameplay or clone acceptance."
+}
