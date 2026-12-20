@@ -235,6 +235,25 @@ def preview_boot_hint(data, pose):
     return True
 
 
+def preview_bands(data, w, h):
+    """Normalized side bands matching the Vulkan probe. Diagnostic only."""
+    if w < 64 or h < 16 or len(data) != w*h*3:
+        return "invalid"
+    dark = edges = total = 0
+    for row in range(3, 9):
+        y = (2*row+1)*h//32
+        for x in range(w):
+            col = x*100//w
+            if 15 <= col < 33 or 67 <= col < 85:
+                i = 3*(y*w+x)
+                total += 1
+                dark += max(data[i:i+3]) < 16
+                edges += abs(data[i+1]-data[i-2]) >= 12
+    if dark*100 >= total*95:
+        return "dark"
+    return "textured" if edges*100 >= total*3 else "low-detail"
+
+
 def measure_capture(path, viewer, evidence=None, *, offline=False):
     if evidence is not None:
         evidence["idle_palette"] = "decode-failed"
@@ -249,6 +268,7 @@ def measure_capture(path, viewer, evidence=None, *, offline=False):
         pose = capture_silhouette(data, w, h, viewer, evidence)
         if offline and viewer == 0 and evidence is not None:
             evidence["screen_scanlines"] = preview_scanlines(data, w, h)
+            evidence["screen_bands"] = preview_bands(data, w, h)
             evidence["boot_taper"] = bool(pose and preview_boot_hint(data, pose))
         return (*pose, background_samples(data, pose)) if pose else None
     except (OSError, ValueError, subprocess.SubprocessError):

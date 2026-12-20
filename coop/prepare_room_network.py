@@ -142,11 +142,11 @@ float4 psmain(O i) : SV_Target {
         requestBodyQuery_ = false;
         VkQueryPoolCreateInfo info{VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO};
         info.queryType = VK_QUERY_TYPE_OCCLUSION;
-        info.queryCount = 2;
+        info.queryCount = 4;
         VkQueryPool pool = VK_NULL_HANDLE;
         if (vkCreateQueryPool(dev_, &info, nullptr, &pool) == VK_SUCCESS) {
             CurrentFrame().bodyQuery = pool;
-            vkCmdResetQueryPool(Cb(), pool, 0, 2);
+            vkCmdResetQueryPool(Cb(), pool, 0, 4);
         } else LOGR("BO_BODY_GPU_UNAVAILABLE");
     }''', name)
     anchor = 'void VulkanBackend::ResetFrame(Frame& f) {\n    WaitValue(f.value);'
@@ -160,13 +160,19 @@ float4 psmain(O i) : SV_Target {
             else if (samples) LOGR("BO_BODY_GPU_PASSED");
             else LOGR("BO_BODY_GPU_ZERO");
             if (f.farMeasured) {
-                uint64_t farSamples = 0;
-                VkResult farResult = vkGetQueryPoolResults(dev_, f.bodyQuery, 1, 1, sizeof(farSamples),
-                    &farSamples, sizeof(farSamples), VK_QUERY_RESULT_64_BIT);
+                // Boolean occlusion results only: never subtract non-precise counts.
+                uint64_t controls[3]{};
+                VkResult farResult = vkGetQueryPoolResults(dev_, f.bodyQuery, 1, 3, sizeof(controls),
+                    controls, sizeof(uint64_t), VK_QUERY_RESULT_64_BIT);
                 if (result != VK_SUCCESS || farResult != VK_SUCCESS) LOGR("BO_PREVIEW_DEPTH_UNAVAILABLE");
                 else if (!samples) LOGR("BO_PREVIEW_DEPTH_NO_BASE");
-                else if (farSamples) LOGR("BO_PREVIEW_DEPTH_FAR_VISIBLE");
-                else LOGR("BO_PREVIEW_DEPTH_FAR_BLOCKED");
+                else if (!controls[0] && !controls[1]) LOGR("BO_PREVIEW_DEPTH_INCONSISTENT");
+                else {
+                    if (!controls[0]) LOGR("BO_PREVIEW_DEPTH_FAR_BLOCKED");
+                    else if (controls[1]) LOGR("BO_PREVIEW_DEPTH_FAR_MIXED");
+                    else LOGR("BO_PREVIEW_DEPTH_FAR_VISIBLE");
+                    LOGR("BO_PREVIEW_BASE_%s", controls[2] ? "MIXED" : "VISIBLE");
+                }
             }
         } else LOGR("BO_BODY_GPU_UNUSED");
         vkDestroyQueryPool(dev_, f.bodyQuery, nullptr);
@@ -192,21 +198,31 @@ float4 psmain(O i) : SV_Target {
         if (measure) {
             vkCmdEndQuery(Cb(), frame.bodyQuery, 0);
             frame.bodyMeasured = true;
-            // QEMU offline only. Preserve XY and clipping. Stay just inside
-            // the far plane so even strict LESS passes cleared depth.
+            // QEMU offline only. Paired LEQUAL/GREATER tests at the clear
+            // plane, then GREATER at the normal body depth. No attachment writes.
             if (separate && !k.sten && !k.zbias && k.zslope == 0 &&
-                (Cmp(k.zfunc) == VK_COMPARE_OP_LESS || Cmp(k.zfunc) == VK_COMPARE_OP_LESS_OR_EQUAL)) {
+                Cmp(k.zfunc) == VK_COMPARE_OP_LESS_OR_EQUAL) {
                 auto probe = k;
                 probe.wmask = 0;
-                if (VkPipeline farPipe = EnsurePipeline(probe, sh.vs, sh.ps)) {
-                    VkViewport farView{0, H, W, -H, 0.9999f, 0.9999f};
+                VkPipeline farPipe = EnsurePipeline(probe, sh.vs, sh.ps);
+                probe.zfunc = 0x204u; // NV097 GREATER, complement of LEQUAL
+                VkPipeline inverse = EnsurePipeline(probe, sh.vs, sh.ps);
+                if (farPipe && inverse) {
+                    VkViewport farView{0, H, W, -H, 1.f, 1.f};
                     vkCmdBindPipeline(Cb(), VK_PIPELINE_BIND_POINT_GRAPHICS, farPipe);
                     vkCmdSetViewport(Cb(), 0, 1, &farView);
                     vkCmdBeginQuery(Cb(), frame.bodyQuery, 1, 0);
                     vkCmdDraw(Cb(), a.draw_count, 1, 0, 0);
                     vkCmdEndQuery(Cb(), frame.bodyQuery, 1);
-                    frame.farMeasured = true;
+                    vkCmdBindPipeline(Cb(), VK_PIPELINE_BIND_POINT_GRAPHICS, inverse);
+                    vkCmdBeginQuery(Cb(), frame.bodyQuery, 2, 0);
+                    vkCmdDraw(Cb(), a.draw_count, 1, 0, 0);
+                    vkCmdEndQuery(Cb(), frame.bodyQuery, 2);
                     SetViewport(0, 0, W, H);
+                    vkCmdBeginQuery(Cb(), frame.bodyQuery, 3, 0);
+                    vkCmdDraw(Cb(), a.draw_count, 1, 0, 0);
+                    vkCmdEndQuery(Cb(), frame.bodyQuery, 3);
+                    frame.farMeasured = true;
                     vkCmdBindPipeline(Cb(), VK_PIPELINE_BIND_POINT_GRAPHICS, pipe);
                 } else LOGR("BO_PREVIEW_DEPTH_UNAVAILABLE");
             } else if (separate) LOGR("BO_PREVIEW_DEPTH_UNSUPPORTED");

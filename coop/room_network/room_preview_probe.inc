@@ -34,16 +34,26 @@
     }
     void FinishPreview(PreviewSample& sample) {
         if (!sample.buffer.buf) return;
-        unsigned exact = 0, reversed = 0;
+        unsigned exact = 0, reversed = 0, dark = 0, edges = 0, total = 0;
         if (sample.buffer.mem.map) {
+            const unsigned width = sample.pixels / 16;
             for (unsigned i = 0; i < sample.pixels; ++i) {
                 const auto* p = sample.buffer.mem.map + 4*i;
+                const unsigned x = (i % width)*100 / width, row = i / width;
+                if (sample.front && row >= 3 && row <= 8 &&
+                    ((x >= 15 && x < 33) || (x >= 67 && x < 85))) {
+                    ++total;
+                    dark += p[0] < 16 && p[1] < 16 && p[2] < 16;
+                    edges += p[1] >= p[-3]+12 || p[-3] >= p[1]+12;
+                }
                 if (p[1] != 192) continue;
                 exact += p[0] == 255 && p[2] == 64;
                 reversed += p[0] == 64 && p[2] == 255;
             }
             LOGR("BO_PREVIEW_%s_%s", sample.front ? "FRONT" : "DRAW",
                  exact >= 8 ? "EXACT" : reversed >= 8 ? "REVERSED" : "MISS");
+            if (total) LOGR("BO_PREVIEW_BANDS_%s", dark*100 >= total*95 ? "DARK" :
+                            edges*100 >= total*3 ? "TEXTURED" : "LOW_DETAIL");
         } else LOGR("BO_PREVIEW_COPY_UNAVAILABLE");
         Destroy(sample.buffer);
         sample = {};

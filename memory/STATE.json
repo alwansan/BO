@@ -4,7 +4,8 @@
     "source":"0e1bc232031e838896046c08b873a72cd62d0fae",
     "sha256":"b96d56cf4cb0c44e11d2cfef0f556783542291f9c8da29fd6e2b602a959c29dd",
     "offline":{"run":50603747350,"job":156144305115,"lab":"5d6aa90da7ff3952065cb373f922e6cd57420bba","mode":"baseline","iso":"fixture-provider"},
-    "next":"Read OFFLINE_PREVIEW targets, shifts and boot_shifts. Never repeat this baseline.",
+    "result":{"frames":24,"exact":16,"boots":10,"shifts":9,"bootShifts":4,"stable":0,"unknown":9,"farVisible":5,"farBlocked":0},
+    "next":"303 offline only: compare complementary depth queries and side-band detail. Never repeat 302.",
     "sharedGameplay":false
   },
   "dec20Preview301": {

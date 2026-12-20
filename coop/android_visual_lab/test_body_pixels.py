@@ -4,6 +4,15 @@ from body_pixels import PALETTE, silhouette, summarize_motion
 
 
 class BodyPixels(unittest.TestCase):
+    def test_preview_bands_ignore_center_and_lower_hud(self):
+        from body_pixels import preview_bands
+        def frame(pixel):
+            return b"".join(pixel(x,y)*3 for y in range(54) for x in range(96))
+        self.assertEqual(preview_bands(frame(lambda x,y: bytes([255 if 33<x<63 or y>31 else 0])),96,54), "dark")
+        self.assertEqual(preview_bands(frame(lambda x,y: b"\x40"),96,54), "low-detail")
+        self.assertEqual(preview_bands(frame(lambda x,y: bytes([32+12*(x%2)])),96,54), "textured")
+        self.assertEqual(preview_bands(b"",96,54), "invalid")
+
     def test_offline_scanlines_are_not_a_body_or_motion(self):
         from body_pixels import measure_capture, preview_scanlines
         from unittest.mock import Mock, patch

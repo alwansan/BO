@@ -237,11 +237,14 @@ public class IsoResult {
             ordered('ResetFrame','WaitValue(f.value)','vkGetQueryPoolResults',
                     'BO_BODY_GPU_ZERO','vkDestroyQueryPool','f.bodyMeasured = false')
             ordered('ResetFrame','WaitValue(f.value)','FinishPreview(sample)')
-            ordered('Begin','info.queryCount = 2','vkCmdResetQueryPool(Cb(), pool, 0, 2)')
+            ordered('Begin','info.queryCount = 4','vkCmdResetQueryPool(Cb(), pool, 0, 4)')
             ordered('Draw','k.zwrite','frame.bodyMeasured = true','separate && !k.sten',
-                    'probe.wmask = 0','EnsurePipeline(probe','vkCmdSetViewport(Cb(), 0, 1, &farView)',
+                    'probe.wmask = 0','EnsurePipeline(probe','probe.zfunc = 0x204u',
+                    'if (farPipe && inverse)','vkCmdSetViewport(Cb(), 0, 1, &farView)',
                     'vkCmdBeginQuery(Cb(), frame.bodyQuery, 1, 0)',
-                    'vkCmdEndQuery(Cb(), frame.bodyQuery, 1)','frame.farMeasured = true',
+                    'vkCmdEndQuery(Cb(), frame.bodyQuery, 1)','GRAPHICS, inverse)',
+                    'vkCmdEndQuery(Cb(), frame.bodyQuery, 2)','vkCmdBeginQuery(Cb(), frame.bodyQuery, 3, 0)',
+                    'vkCmdEndQuery(Cb(), frame.bodyQuery, 3)','frame.farMeasured = true',
                     'CopyPreview(previewLayer_, 0)')
             ordered('ResetFrame','WaitValue(f.value)','if (f.farMeasured)',
                     'BO_PREVIEW_DEPTH_NO_BASE','BO_PREVIEW_DEPTH_FAR_BLOCKED',
