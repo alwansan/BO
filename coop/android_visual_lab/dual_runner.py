@@ -444,6 +444,7 @@ def observe_late_scene(devices, before, progress, summary):
                        for role in ("host", "guest"))
     limit = 16 if both_loading else 8
     deadline = time.monotonic() + (360 if both_loading else 240)
+    prior_counts = None
     for _ in range(limit):
         if time.monotonic() + 15 > deadline:
             break
@@ -464,6 +465,39 @@ def observe_late_scene(devices, before, progress, summary):
         progress = summarize_story_pair(before[0], host, before[1], guest)
         if not waiting_for_scene(progress):
             break
+        if both_loading and report["samples"] >= limit - 1:
+            # 308: both remained at PREPARE with film callbacks at the
+            # observation cutoff. Check for new samples, never skip the film.
+            counts = []
+            for i, role in enumerate(("host", "guest")):
+                view = report[role]
+                if (progress[role]["observedChecklist"] != ["prepare"]
+                        or view["decode_errors"] or view["pause_glyph"] != report["samples"]):
+                    break
+                film = summarize_film_interval(before[i], (host, guest)[i], include_last=True)
+                if (film.get("status") != "observed"
+                        or film.get("sample_tail", [])[-2:] != ["playing-state"] * 2
+                        or not film.get("pacing_tail")
+                        or film["pacing_tail"][-1]["focus"] != "no-pause-seen"):
+                    break
+                counts.append(film["post_launch_samples"])
+            if len(counts) != 2:
+                continue
+            if prior_counts and all(n > old for n, old in zip(counts, prior_counts)):
+                # Journal only; keep the original READY/COMMIT and pad gates.
+                report["extra_journal_samples"] = 0
+                cutoff = time.monotonic() + 300
+                for _ in range(12):
+                    if time.monotonic() + 20 > cutoff:
+                        break
+                    time.sleep(20)
+                    host, guest = map(capture_scene_snapshot, devices)
+                    report["extra_journal_samples"] += 1
+                    progress = summarize_story_pair(before[0], host, before[1], guest)
+                    if not waiting_for_scene(progress):
+                        break
+                return progress
+            prior_counts = counts
     return progress
 
 

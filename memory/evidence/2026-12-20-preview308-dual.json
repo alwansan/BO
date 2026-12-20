@@ -1,0 +1,152 @@
+{
+  "version": 308,
+  "run": 50628859999,
+  "job": 156222862244,
+  "lab": "c8563d8bc2b6f23f87bc340ce1a059ce13584848",
+  "build": 50627410702,
+  "roomJoined": true,
+  "installedPairMatches": true,
+  "discovery": true,
+  "start": true,
+  "grace": {
+    "samples": 16,
+    "host": {
+      "changed_frames": 3,
+      "pause_glyph": 16,
+      "decode_errors": 0
+    },
+    "guest": {
+      "changed_frames": 5,
+      "pause_glyph": 16,
+      "decode_errors": 0
+    }
+  },
+  "skips": {
+    "host": 0,
+    "guest": 0
+  },
+  "stage": {
+    "host": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    }
+  },
+  "resource": {
+    "host": "no-marker",
+    "guest": "no-marker"
+  },
+  "film": [
+    [
+      "host",
+      50,
+      [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ]
+    ],
+    [
+      "guest",
+      50,
+      [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ]
+    ]
+  ],
+  "story": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "padAfterPrepare": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "padAfterPrepare": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "gate": {
+    "initial_order_ok": false,
+    "control_wait": {
+      "samples": 0,
+      "result": "journal-blocked"
+    }
+  },
+  "moves": [],
+  "pixels": {},
+  "layer": {
+    "host": {
+      "status": "no-marker",
+      "counts": {}
+    },
+    "guest": {
+      "status": "no-marker",
+      "counts": {}
+    }
+  },
+  "action": {
+    "host_gesture_sent": false
+  },
+  "limits": "No positioning, reverse movement, alternate_color_shapes or LATER_CLEAR measurement. Callbacks do not prove film progression. No gameplay acceptance.",
+  "after": "159 tests; up to 12 extra journal reads per endpoint on fresh paired film observations. No cinematic input."
+}

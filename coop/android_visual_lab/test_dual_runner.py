@@ -816,6 +816,33 @@ class CommitOrderTests(unittest.TestCase):
 
 
 class SceneGraceTests(unittest.TestCase):
+    def test_film_grace_requires_new_paired_samples_and_stops_on_journal_change(self):
+        from dual_runner import observe_late_scene
+        from unittest.mock import Mock
+        normal = dict(status="observed", observedChecklist=["prepare"],
+                      diagnostics=["menu-confirm", "difficulty-normal"])
+        both = dict(host=normal, guest=normal)
+        film = dict(status="observed", post_launch_samples=49, sample_tail=["playing-state"]*2,
+                    pacing_tail=[dict(focus="no-pause-seen")])
+        fresh = dict(film, post_launch_samples=50)
+        for last, final, expected in ((film, {}, 0), (dict(fresh, status="invalid_snapshot"), {}, 0),
+                                      (dict(fresh, pacing_tail=[dict(focus="paused")]), {}, 0),
+                                      (fresh, {}, 1), (fresh, both, 12)):
+            devices = (Mock(), Mock())
+            for device in devices:
+                device.capture.return_value = (Mock(), None)
+            report = {}
+            with patch("dual_runner.time.sleep"), patch("dual_runner.cinematic_overlay", return_value=True), \
+                 patch("dual_runner.capture_scene_snapshot"), \
+                 patch("dual_runner.summarize_film_interval", side_effect=[film, film, fresh, last]), \
+                 patch("dual_runner.summarize_story_pair", side_effect=[both]*16+[final]*expected):
+                result = observe_late_scene(devices, [None, None], both, report)
+            self.assertEqual(result, final if expected else both)
+            self.assertEqual(report["scene_grace"].get("extra_journal_samples", 0), expected)
+            for device in devices:
+                self.assertEqual(device.capture.call_count, 16)
+                device.adb.assert_not_called()
+
     def test_confirmed_pair_or_asymmetric_scene_gets_read_only_grace(self):
         from dual_runner import waiting_for_scene, observe_late_scene
         from unittest.mock import Mock
