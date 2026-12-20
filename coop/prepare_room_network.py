@@ -50,7 +50,48 @@ def observe_key_dispatch(text, name):
 '''
     return once(text, KEY_DISPATCH, observed + '\n\n' + helper, name)
 
-INPUTS = BASE_FILES + GAME_FILES + ('src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','native/touch.cpp','native/vulkan.cpp','config/game.toml')
+IMPORTER = 'app/src/main/java/com/racas/black/GameImporter.java'
+INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','native/touch.cpp','native/vulkan.cpp','config/game.toml')
+
+
+def profile_importer(text):
+    # A profile bridge can expose only an opaque document ID. Never use
+    # provider metadata as a destination path or as proof of image type.
+    text = once(text, '''        String name = displayName(uri);
+        long size = size(uri);
+        if (name == null || !name.toLowerCase().endsWith(".iso")) {
+            message("Import game", "Choose the game's disc image, a file ending in .iso.", () -> done.accept(false));
+            return;
+        }''', '''        String name = "game.iso";
+        long size = size(uri);''', IMPORTER)
+    text = once(text, '            boolean ok = error == null && !cancelled && part.renameTo(iso);',
+        '''            if (error == null && !cancelled && !verifiedCopy(part)) {
+                com.racas.black.coop.RoomDiagnostics.event("ISO_PRIVATE_IMAGE_INVALID");
+                error = "Could not verify the copied Xbox disc image.";
+            }
+            boolean ok = error == null && !cancelled && !iso.exists() && part.renameTo(iso);''', IMPORTER)
+    start = text.index('    private String displayName(Uri uri) {')
+    end = text.index('    private long size(Uri uri) {', start)
+    text = text[:start] + '''    private static boolean verifiedCopy(File part) {
+        try (FileInputStream input = new FileInputStream(part)) {
+            return Boolean.TRUE.equals(isXboxImage(input.getChannel()));
+        } catch (Exception unreadable) {
+            return false;
+        }
+    }
+
+''' + text[end:]
+    text = once(text, '    // tells of a wrong image itself. Positional reads leave the channel at the start for the copy.',
+                '    // validates the private copy before publishing it. Positional reads preserve the copy offset.', IMPORTER)
+    text = once(text, '                error = "The copy failed: " + e.getMessage();',
+                '                error = "The copy failed. Check file access and free space, then try again.";', IMPORTER)
+    text = once(text, '                Log.w(TAG, "import failed", e);',
+        '''                com.racas.black.coop.RoomDiagnostics.event(e instanceof SecurityException
+                        ? "ISO_READ_DENIED" : "ISO_COPY_IO_FAILED");''', IMPORTER)
+    text = once(text, '                    Log.i(TAG, "imported " + iso);',
+                '                    Log.i(TAG, "disc image imported");', IMPORTER)
+    return once(text, '            Log.i(TAG, "image not checked, no seeking: " + e);',
+                '            Log.i(TAG, "image seek unavailable");', IMPORTER)
 
 
 def observe_body_samples(text, name):
@@ -361,6 +402,7 @@ def prepare(root: pathlib.Path):
             path.write_bytes(data)
         changed = prepare_room_ui(stage)
         pending = {name: (stage / name).read_text(encoding='utf-8') for name in changed}
+        pending[IMPORTER] = profile_importer((stage / IMPORTER).read_text(encoding='utf-8'))
 
     for name in pending:
         pending[name] = pending[name].replace('org.bocoop.black.roomui', PACKAGE)

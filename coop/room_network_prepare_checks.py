@@ -10,6 +10,45 @@ from prepare_probe import BASE_FILES, GAME_FILES
 from prepare_room_network import prepare, PACKAGE, INPUTS, SKIP_VIDEO
 
 class RoomNetPrepareTests(unittest.TestCase):
+    def test_private_iso_copy_requires_readable_local_header(self):
+        from prepare_room_network import IMPORTER
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            prepare(root)
+            java=(root/IMPORTER).read_text()
+            self.assertNotIn('displayName(',java)
+            self.assertIn('String name = "game.iso";',java)
+            self.assertLess(java.index('out.getFD().sync()'),java.index('!verifiedCopy(part)'))
+            self.assertLess(java.index('!verifiedCopy(part)'),java.index('!iso.exists() && part.renameTo(iso)'))
+            fixture=root/'CopyHeader.java'
+            fixture.write_text('''import java.io.*;
+import java.nio.*;
+import java.nio.channels.*;
+import java.util.Arrays;
+class CopyHeader {
+    static class Log {static void i(String tag,String msg) {}}
+''' + java[java.index('    private static final String TAG'):java.index('    private final Activity')] +
+                java[java.index('    private static Boolean isXboxImage'):java.index('    private long size')] + '''
+    public static void main(String[] args) throws Exception {
+        File part=new File(args[0]);
+        assert !verifiedCopy(part);
+        try (RandomAccessFile out=new RandomAccessFile(part,"rw")) {
+            assert !verifiedCopy(part);
+            out.seek(32*2048);
+            out.write(new byte[MAGIC.length]);
+            assert !verifiedCopy(part);
+            out.seek(32*2048);
+            out.write(MAGIC);
+            assert verifiedCopy(part);
+            out.setLength(out.length()-1);
+            assert !verifiedCopy(part);
+        }
+    }
+}''')
+            subprocess.run(['javac','--release','8','-d',directory,str(fixture)],check=True)
+            subprocess.run(['java','-ea','-cp',directory,'CopyHeader',str(root/'opaque.part')],check=True)
+
     def test_single_iso_result_on_cloned_profile(self):
         with tempfile.TemporaryDirectory() as directory:
             root=pathlib.Path(directory)
