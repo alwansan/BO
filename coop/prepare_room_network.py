@@ -617,7 +617,7 @@ static void ObserveRoomTouchLook(unsigned kind) {
     }
     if (tx) ObserveRoomTouchLook(3);''',touch_file)
     touch=once(touch,'        f.role = Role::Look;',
-               '        f.role = Role::Look;\\n        ObserveRoomTouchLook(0);',touch_file)
+               '        f.role = Role::Look;\n        ObserveRoomTouchLook(0);',touch_file)
     pending[touch_file]=touch
     pad_file='native/input.cpp'
     pad=originals[pad_file].decode('utf-8').replace('\r\n','\n')

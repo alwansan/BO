@@ -170,6 +170,7 @@ class RoomNetPrepareTests(unittest.TestCase):
             path.write_bytes(path.read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n'))
             prepare(root)
             text=path.read_text()
+            self.assertIn('f.role = Role::Look;\n        ObserveRoomTouchLook(0);',text)
             body=text.split('bool TakeMouse(float& dx, float& dy) {',1)[1].split('\n}',1)[0]
             for item in ('g_touch_dx.exchange(0)','g_touch_dy.exchange(0)','Active()',
                          'g_take_ms.exchange(now) >= kPlayMs','o.touch_sensitivity;'):
