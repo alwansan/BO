@@ -56,6 +56,13 @@
       ],
       "orderedCommit": true,
       "sharedGameplay": false
+    },
+    "afterDispatchClipPlanes": {
+      "source": "2844b1b985636d03cdaf909bd0b841c26663ea62",
+      "inCurrentRun": false,
+      "visualLab": 127,
+      "prepare": 11,
+      "nativeUBSan": "synthetic projection, exclusion planes and depth ordering passed; diagnostic only"
     }
   },
   "dec20Preview292": {
