@@ -22,7 +22,7 @@ def silhouette(data, w, h, viewer, evidence=None, *, geometry=None):
     return _color_shape(data, w, h, PALETTE[viewer], mark, evidence, geometry)
 
 
-def _color_shape(data, w, h, color, mark, evidence=None, geometry=None):
+def _color_shape(data, w, h, color, mark, evidence=None, geometry=None, *, support=None):
     def reject(reason):
         if evidence is not None:
             evidence["shape_rejection"] = reason
@@ -43,6 +43,16 @@ def _color_shape(data, w, h, color, mark, evidence=None, geometry=None):
         mark("absent")
         return None
     mark("edge-or-incomplete")
+    if support is not None:
+        # Diagnostic only: ignore isolated pixels, sparse noise and thin lines.
+        run = 0
+        previous = -2
+        for y, row in rows.items():
+            run = (run + 1 if y == previous + 1 else 1) if len(row) >= 8 else 0
+            previous = y
+            if run >= 16:
+                support.append(True)
+                break
     top, bottom = min(rows), max(rows)
     height = bottom - top + 1
     if top == 0 or bottom == h-1 or height < 32 or len(rows) != height:
@@ -95,7 +105,7 @@ _NEAR_LEVELS = bytes(next((v for v in PALETTE[0] if abs(v-i) <= 4), i) for i in 
 _SRGB = (bytes.fromhex("89e1ff"), bytes.fromhex("ffe189"))
 
 
-def alternate_color_shapes(data, w, h, viewer):
+def alternate_color_shapes(data, w, h, viewer, evidence=None):
     # Called only after frame validation by silhouette. Return labels only:
     # alternate pixels must never contribute a pose or trigger an action.
     candidates = (("opposite-idle", PALETTE[1-viewer]),
@@ -104,11 +114,23 @@ def alternate_color_shapes(data, w, h, viewer):
     candidates += tuple((label, bytes((a+b)//2 for a, b in zip(PALETTE[viewer], tint)))
                         for label, tint in (("warm", b"\xff@@"), ("green", b"@\xff@"),
                                             ("light", b"\xff\xff\xff")))
-    return [label for label, color in candidates
-            if _color_shape(data, w, h, color, lambda _: None) is not None]
+    matches = []
+    for label, color in candidates:
+        support = []
+        info = {}
+        pose = _color_shape(data, w, h, color, lambda _: None, info, support=support)
+        if pose:
+            matches.append(label)
+        elif support and evidence is not None:
+            evidence.setdefault("alternate_color_rejections", {})[label] = info.get(
+                "shape_rejection", "edge-or-incomplete")
+    return matches
 
 
 def capture_silhouette(data, w, h, viewer, evidence, *, geometry=None):
+    if evidence is not None:
+        for key in ("near_idle_palette", "alternate_color_shapes", "alternate_color_rejections"):
+            evidence.pop(key, None)
     pose = silhouette(data, w, h, viewer, evidence, geometry=geometry)
     if not pose and evidence is not None and evidence.get("idle_palette") in (
             "absent", "edge-or-incomplete", "shape-mismatch"):
@@ -116,7 +138,7 @@ def capture_silhouette(data, w, h, viewer, evidence, *, geometry=None):
         silhouette(data.translate(_NEAR_LEVELS), w, h, viewer, secondary)
         evidence["near_idle_palette"] = secondary["idle_palette"]
         if secondary["idle_palette"] != "silhouette":
-            alternatives = alternate_color_shapes(data, w, h, viewer)
+            alternatives = alternate_color_shapes(data, w, h, viewer, evidence)
             if alternatives:
                 evidence["alternate_color_shapes"] = alternatives
     # Never use rounded colors for displacement, background or action gates.

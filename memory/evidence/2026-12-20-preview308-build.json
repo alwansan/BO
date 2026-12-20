@@ -1,0 +1,29 @@
+{
+  "version": 308,
+  "build": 50627410702,
+  "source": "a18648c288b95a54305eb123a4e0e669ae1b5905",
+  "observer": 156218353163,
+  "job": 156218534320,
+  "encryptedArtifact": 17366754306,
+  "metadataArtifact": 17367395893,
+  "apkBytes": 22345063,
+  "apkSha256": "95355fb396a9c9f0c5fae82430b72176a86674ff6f71ef6313ef8f7f9f919c21",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "8a7021f2c40a99b55a655b08416810626c1bfbf8f17ed8698cffee65cd619901",
+  "presentationLocalAndBuildSha256": "cf38462b8832f50ee98844ab77c5d72c7d423dd1f79b7ff7b3fa8b9da90b529c",
+  "importerLocalAndBuildSha256": "10afba3beacbfd34a024b7af4cd871830f615ebef48e3604314fb501178b3098",
+  "offline304Rechecked": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "dualRun": 50628859999,
+  "dualJob": 156222862244,
+  "lab": "c8563d8bc2b6f23f87bc340ce1a059ce13584848",
+  "postDispatchOnly": "Partial alternate palette rejection categories; 158 lab tests and synthetic projection (5 poses, 4 shifts, 5 boot occlusions rejected). No gameplay acceptance."
+}

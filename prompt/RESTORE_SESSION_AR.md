@@ -1,3 +1,6 @@
+## 2026-12-20 — [تجربة 308](https://github.com/alwansan/BO/actions/runs/50628859999)
+بناء 50627410702 عند a18648c ناجح. تطابقت البصمات الثلاث وأعدنا قراءة OFFLINE_PREVIEW في 304. بدأ تشغيل واحد عند c8563d8، job 156222862244، لا تكرره. افحص room_joined وتراجع كل لاعب وalternate_color_shapes وLATER_CLEAR وbody_pixel_hints وhost_action. أضفنا بعد الإطلاق alternate_color_rejections للتشخيص فقط. نجح 158 اختبارًا وفحص الإسقاط الاصطناعي. memory/evidence/2026-12-20-preview308-build.json
+
 ## 2026-12-20 — [بناء 308](https://github.com/alwansan/BO/actions/runs/50627410702) على [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop)
 بدأ عند a18648c بعد 157 اختبار مختبر و16 اختبار تجهيز. المتابعة مضبوطة للبناء. تحقق من النتيجة والبصمة وملفات المصدر، واقرأ OFFLINE_PREVIEW في 304 وتحقق من عدم وجود تجربة 308 قبل تشغيل dual واحدة عبر fixture-provider. حدّث المتابعة عند الإطلاق. لا تكرر 307.
 

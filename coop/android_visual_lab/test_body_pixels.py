@@ -4,6 +4,21 @@ from body_pixels import PALETTE, silhouette, summarize_motion
 
 
 class BodyPixels(unittest.TestCase):
+    def test_partial_alternate_color_is_diagnostic_only(self):
+        from body_pixels import capture_silhouette
+        for viewer in (0, 1):
+            info = {}
+            for data, reason in ((self.image(1-viewer, gap=False), "split-legs"),
+                                 (self.image(1-viewer)[8*480:]+bytes(8*480), "edge-or-incomplete"),
+                                 (self.image(1-viewer)[:23*480]+bytes(73*480), None),
+                                 (bytes(96*480), None)):
+                geometry = []
+                self.assertIsNone(capture_silhouette(data, 160, 96, viewer, info, geometry=geometry))
+                self.assertEqual(geometry, [])
+                self.assertNotIn("alternate_color_shapes", info)
+                self.assertEqual(info.get("alternate_color_rejections"),
+                                 {"opposite-idle": reason} if reason else None)
+
     def test_intent_tints_never_supply_an_idle_pose(self):
         from body_pixels import capture_silhouette
         for viewer, colors in enumerate((("9f809f", "40df9f", "9fdfff"),
