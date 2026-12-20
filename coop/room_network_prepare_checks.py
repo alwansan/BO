@@ -122,7 +122,10 @@ class ClipData {
 }
 class Uri {
     String scheme;
-    Uri(String scheme){this.scheme=scheme;}
+    String authority;
+    Uri(String scheme){this(scheme,"provider");}
+    Uri(String scheme,String authority){this.scheme=scheme;this.authority=authority;}
+    String getAuthority(){return authority;}
     String getScheme(){return scheme;}
     Uri getUri(){return this;}
 }
@@ -148,9 +151,26 @@ public class IsoResult {
         assert selectedIso(-1,new Intent(null,new ClipData(a,b)))==null;
         assert selectedIso(-1,new Intent(a,new ClipData(b)))==null;
         assert selectedIso(-1,new Intent(new Uri("file"),null))==null;
+        for(String authority:new String[]{null,"","  "}){
+            Uri broken=new Uri("content",authority);
+            assert selectedIso(-1,new Intent(broken,null))==null;
+            assert selectedIso(-1,new Intent(null,new ClipData(broken)))==null;
+        }
+        Uri profile=new Uri("content","10@provider");
+        assert selectedIso(-1,new Intent(null,new ClipData(profile)))==profile;
+        assert selectedIso(-1,new Intent(a,new ClipData((Uri)null)))==null;
+        assert selectedIso(-1,new Intent(a,null){
+            ClipData getClipData(){throw new android.os.BadParcelableException("invalid");}
+        })==null;
+        assert selectedIso(-1,new Intent(a,null){
+            Uri getData(){throw new SecurityException();}
+        })==null;
     }
 }''')
-            subprocess.run(['javac','--release','8','-d',directory,str(fixture)],check=True)
+            bad=root/'BadParcelableException.java'
+            bad.write_text('package android.os; public class BadParcelableException extends RuntimeException {'
+                           'public BadParcelableException(String message){super(message);}}')
+            subprocess.run(['javac','--release','8','-d',directory,str(fixture),str(bad)],check=True)
             subprocess.run(['java','-ea','-cp',directory,'android.content.IsoResult'],check=True)
 
     def test_original_first_stage_auto_menu_actual_witness(self):

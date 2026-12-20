@@ -1,0 +1,7 @@
+{
+  "base": "caf943d4e0284fe1dd76936c847fb01ea812e1d9",
+  "excludedFrom": 50656078377,
+  "scope": "Staged BlackActivity picker selection; no phone or clone validation.",
+  "test": "test_single_iso_result_on_cloned_profile passed; selectedIso and readSelectedIso compiled against API 34 with Java 8 and -Werror.",
+  "cases": "Missing, empty or blank authority through data and clip rejected. Profile-qualified authority retained. Null item, BadParcelableException and SecurityException rejected."
+}

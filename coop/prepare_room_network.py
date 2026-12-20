@@ -505,15 +505,24 @@ def prepare(root: pathlib.Path):
                 '        Uri uri = selectedIso(resultCode, data);', java)
     text = once(text, '    private boolean alternatePicker;', '''    private static Uri selectedIso(int resultCode, Intent data) {
         if (resultCode != RESULT_OK || data == null) return null;
+        try {
+            return readSelectedIso(data);
+        } catch (android.os.BadParcelableException | SecurityException invalid) {
+            return null;
+        }
+    }
+    private static Uri readSelectedIso(Intent data) {
         Uri uri = data.getData();
         android.content.ClipData clip = data.getClipData();
         if (clip != null) {
-            if (clip.getItemCount() != 1) return null;
+            if (clip.getItemCount() != 1 || clip.getItemAt(0) == null) return null;
             Uri item = clip.getItemAt(0).getUri();
             if (uri == null) uri = item;
             else if (item != null && !uri.equals(item)) return null;
         }
-        return uri != null && "content".equals(uri.getScheme()) ? uri : null;
+        if (uri == null || !"content".equals(uri.getScheme())) return null;
+        String authority = uri.getAuthority();
+        return authority == null || authority.trim().isEmpty() ? null : uri;
     }
     private boolean alternatePicker;''', java)
     text = once(text, '        File dir = new File(getExternalFilesDir(null), "assets");',
