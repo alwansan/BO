@@ -1,3 +1,6 @@
+## [التجربة الفردية 303](https://github.com/alwansan/BO/actions/runs/50606204712)
+بدأت مرة واحدة على d64856a، job 156151974767، وتتابعها الأتمتة. افحص OFFLINE_PREVIEW وDEPTH_FAR_MIXED وBASE_MIXED وBANDS وscreen_bands وboot_shifts قبل أي تشغيل مزدوج. بعد الإطلاق اختُبر ComparePreviewMotion اصطناعيًا مع إسقاط الموضعين بالكاميرتين؛ لم يُدمج في APK ولا يثبت ظهورًا أو حركة على الشاشة.
+
 ## بناء 303
 بدأ 50605219556 على bb46b0887e5e7437db1b1ea1773d2461480f6e86. بصمة Vulkan المتوقعة a83fcf70bb40ad222306641c8830a43dcf561e2c612f673c5c5db7dc10c029ab. بعد التحقق أطلق baseline واحداً عبر fixture-provider وحدّث الأتمتة.
 

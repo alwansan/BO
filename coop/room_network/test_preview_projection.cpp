@@ -1,6 +1,7 @@
 // Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 // Project the actual offline mesh through a synthetic pinhole camera. No game data.
 #include "room_mod_human_presentation.hpp"
+#include "room_preview_motion.hpp"
 #include <algorithm>
 #include <cassert>
 #include <cstdio>
@@ -38,6 +39,34 @@ int main() {
   OriginalWorldCameraFrame camera{};
   camera.view={1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1};
   camera.projection=camera.view;
+  {
+    auto a=camera;
+    a.serial=1;
+    a.source={1,2,3};
+    a.viewport=target.viewport;
+    a.view[13]=-1.55f;
+    a.projection={880.f/width,0,0,0, 0,880.f/height,0,0, 0,0,1,1, 0,0,-.1f,0};
+    auto b=a;
+    b.serial=2;
+    ModHumanPresentation::Body center{2,0,0,350,-18000,4}, moved=center;
+    moved.x=30;
+    assert(ComparePreviewMotion(a,center,b,moved)==PreviewMotion::Right);
+    assert(ComparePreviewMotion(a,moved,b,center)==PreviewMotion::Left);
+    assert(ComparePreviewMotion(a,center,b,center)==PreviewMotion::NoShift);
+    b.view[12]=-.30f;
+    assert(ComparePreviewMotion(a,center,b,center)==PreviewMotion::CameraDrift);
+    assert(ComparePreviewMotion(a,center,b,moved)==PreviewMotion::CameraDrift);
+    b.view=a.view;
+    b.projection[0]*=1.2f;
+    assert(ComparePreviewMotion(a,center,b,moved)==PreviewMotion::CameraDrift);
+    b.projection=a.projection;
+    assert(ComparePreviewMotion(a,center,a,moved)==PreviewMotion::Invalid);
+    moved.z=-350;
+    assert(ComparePreviewMotion(a,center,b,moved)==PreviewMotion::Invalid);
+    moved.z=350;
+    b.source.world++;
+    assert(ComparePreviewMotion(a,center,b,moved)==PreviewMotion::Invalid);
+  }
   for(int x:{-100,-60,-30,0,30,60,100}){
     ModBodyDraw draw;
     assert(PrepareModHumanMarkerDraw(target,camera,{2,x,0,350,-18000,4},0xff40c0ffu,draw));

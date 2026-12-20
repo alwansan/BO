@@ -1,0 +1,19 @@
+{
+  "version":303,
+  "build":50605219556,
+  "job":156149168412,
+  "source":"bb46b0887e5e7437db1b1ea1773d2461480f6e86",
+  "encryptedArtifact":17358365640,
+  "metadataArtifact":17357454714,
+  "apkBytes":22344679,
+  "apkSha256":"421add022f5a4f78eb346475b8c9f8feeecff4978c81c367ea1d2d93a41019a1",
+  "debugSignatureVerifiedByBuild":true,
+  "jniExportVerifiedByBuild":true,
+  "wire":14,
+  "profile":14,
+  "vulkanLocalAndBuildSha256":"a83fcf70bb40ad222306641c8830a43dcf561e2c612f673c5c5db7dc10c029ab",
+  "offlineRun":50606204712,
+  "offlineJob":156151974767,
+  "lab":"d64856a46aa6fc0dcd113b321ec99d550588a6ee",
+  "limits":"Reprojection comparator is a post-dispatch synthetic test only. It is not part of Preview303 or the network motion gate."
+}

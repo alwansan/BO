@@ -1,4 +1,12 @@
 {
+  "dec20Preview303": {
+    "build":50605219556,"job":156149168412,"status":"success",
+    "source":"bb46b0887e5e7437db1b1ea1773d2461480f6e86",
+    "sha256":"421add022f5a4f78eb346475b8c9f8feeecff4978c81c367ea1d2d93a41019a1",
+    "offline":{"run":50606204712,"job":156151974767,"lab":"d64856a46aa6fc0dcd113b321ec99d550588a6ee","mode":"baseline","iso":"fixture-provider"},
+    "next":"Read OFFLINE_PREVIEW depth, bands and boot shifts; no duplicate baseline.",
+    "sharedGameplay":false
+  },
   "dec20Preview302": {
     "build":50602792837,"job":156141405869,"status":"success",
     "source":"0e1bc232031e838896046c08b873a72cd62d0fae",
