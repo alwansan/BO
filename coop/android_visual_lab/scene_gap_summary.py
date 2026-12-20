@@ -485,6 +485,13 @@ STORY_RESETS = frozenset({
 STORY_DIAGNOSTICS = (
     ("recent-clip-sample-unknown", b"PAIR_CLIP_SAMPLE_UNKNOWN"),
     ("recent-clip-sample-outside", b"PAIR_CLIP_SAMPLE_OUTSIDE"),
+    ("recent-clip-sample-behind", b"PAIR_CLIP_SAMPLE_BEHIND"),
+    ("recent-clip-sample-off-left", b"PAIR_CLIP_SAMPLE_OFF_LEFT"),
+    ("recent-clip-sample-off-right", b"PAIR_CLIP_SAMPLE_OFF_RIGHT"),
+    ("recent-clip-sample-off-below", b"PAIR_CLIP_SAMPLE_OFF_BELOW"),
+    ("recent-clip-sample-off-above", b"PAIR_CLIP_SAMPLE_OFF_ABOVE"),
+    ("recent-clip-sample-before-near", b"PAIR_CLIP_SAMPLE_BEFORE_NEAR"),
+    ("recent-clip-sample-beyond-far", b"PAIR_CLIP_SAMPLE_BEYOND_FAR"),
     ("recent-clip-sample-inside", b"PAIR_CLIP_SAMPLE_INSIDE"),
     ("recent-clip-sample-eye", b"PAIR_CLIP_SAMPLE_EYE"),
     ("recent-clip-sample-depth", b"PAIR_CLIP_SAMPLE_DEPTH"),

@@ -333,8 +333,25 @@ int main() {
     assert(classify(0,50)==ModBodyClip::Inside);
     assert(sample==ModClipSample::Inside);
     assert(classify(150,50)==ModBodyClip::Outside);
-    assert(sample==ModClipSample::Outside);
-    assert(classify(0,-80)==ModBodyClip::Outside);
+    assert(sample==ModClipSample::OffRight);
+    assert(classify(-150,50)==ModBodyClip::Outside&&sample==ModClipSample::OffLeft);
+    assert(classify(0,-80)==ModBodyClip::Outside&&sample==ModClipSample::BeforeNear);
+    assert(classify(0,180)==ModBodyClip::Outside&&sample==ModClipSample::BeyondFar);
+    assert(classify(150,180)==ModBodyClip::Outside&&sample==ModClipSample::Outside);
+    for(int sign:{-1,1}){
+      classify(0,50);
+      for(auto &v:draw.vertices)v.y+=3.f*sign;
+      ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip,&sample);
+      assert(clip==ModBodyClip::Outside&&sample==(sign<0?ModClipSample::OffBelow:ModClipSample::OffAbove));
+    }
+    auto saved=camera.projection;
+    camera.projection[15]=-1.f;
+    assert(classify(0,50)==ModBodyClip::Outside&&sample==ModClipSample::Behind);
+    camera.projection[15]=0.f;
+    camera.projection[11]=1.f;
+    assert(classify(150,0)==ModBodyClip::Outside&&sample==ModClipSample::Outside);
+    camera.projection=saved;
+    std::cout<<"PAIR_EXCLUSION_PLANES_PASS synthetic only\n";
     assert(classify(90,50)==ModBodyClip::PartialOrUncertain);
     assert(sample==ModClipSample::Horizontal);
     for(auto &v:draw.vertices)v.y+=.5f;

@@ -308,6 +308,15 @@ class SceneGapTests(unittest.TestCase):
             self.assertEqual(check(launch, film, ended), "film-unconfirmed")
             self.assertEqual(check(launch, *([film]*32)), "film-unconfirmed")
 
+    def test_exclusion_directions_remain_single_clip_samples(self):
+        from scene_gap_summary import clip_history
+        labels = "OUTSIDE BEHIND OFF_LEFT OFF_RIGHT OFF_BELOW OFF_ABOVE BEFORE_NEAR BEYOND_FAR".split()
+        codes = [b"PAIR_CLIP_SAMPLE_"+label.encode() for label in labels]
+        self.assertEqual(clip_history(codes[:2]), {"count": 2, "tail": ["outside", "behind"]})
+        self.assertEqual(clip_history(codes), {"count": 8, "tail": [
+            "off-left", "off-right", "off-below", "off-above", "before-near", "beyond-far"]})
+        self.assertEqual(clip_history(codes*23), {"status": "invalid-clip-history"})
+
     def test_clip_history_is_ordered_bounded_and_scoped(self):
         prefix = b"1795000000000 PAIR_CLIP_SAMPLE_"
         before = Snapshot(ID, (), (prefix + b"INSIDE", b"1795000000001 ROOM_JOINED"))

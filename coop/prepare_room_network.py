@@ -412,6 +412,13 @@ def prepare(root: pathlib.Path):
         else if (code == 2182) com.racas.black.coop.RoomDiagnostics.event("GUEST_LOCAL_CONTROL_SCRIPTED");
         else if (code == 2183) com.racas.black.coop.RoomDiagnostics.event("GUEST_LOCAL_CONTROL_NO_SOURCE");
         else if (code == 2184) com.racas.black.coop.RoomDiagnostics.event("GUEST_LOCAL_CONTROL_PAD_SHAPE_ONLY");
+        else if (code == 2185) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_BEHIND");
+        else if (code == 2186) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_OFF_LEFT");
+        else if (code == 2187) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_OFF_RIGHT");
+        else if (code == 2188) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_OFF_BELOW");
+        else if (code == 2189) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_OFF_ABOVE");
+        else if (code == 2190) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_BEFORE_NEAR");
+        else if (code == 2191) com.racas.black.coop.RoomDiagnostics.event("PAIR_CLIP_SAMPLE_BEYOND_FAR");
         else if (code >= 2402 && code <= 2527)
             com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_CHECKPOINT_UNIT_"+(code-2400)+"_ADVANCE_SOURCE_HINT");
         else if (code == 2530) com.racas.black.coop.RoomDiagnostics.event("ORIGINAL_LOCAL_PLAYER_AI_HEALTH_DECREASE_SOURCE_HINT");

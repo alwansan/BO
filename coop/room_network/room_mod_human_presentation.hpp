@@ -359,7 +359,10 @@ struct ModHumanDepthInterval {
   double nearDepth = 1.0, farDepth = 0.0;
 };
 enum class ModBodyClip { Unknown, Outside, PartialOrUncertain, Inside };
-enum class ModClipSample { Unknown, Outside, Inside, Eye, Depth, Horizontal, Vertical, BothAxes };
+// Bridge emits 2163 + sample. Leave 2171..2184 to resource/control events.
+enum class ModClipSample { Unknown, Outside, Inside, Eye, Depth, Horizontal, Vertical, BothAxes,
+                           Behind=22, OffLeft, OffRight, OffBelow, OffAbove, BeforeNear, BeyondFar };
+static_assert(2163+static_cast<int>(ModClipSample::BeyondFar)==2191);
 inline bool ModHumanProjectedDepth(const ModBodyDraw &draw,
                                    const OriginalWorldCameraFrame &camera,
                                    ModHumanDepthInterval &out,
@@ -367,7 +370,7 @@ inline bool ModHumanProjectedDepth(const ModBodyDraw &draw,
                                    ModBodyClip *classification=nullptr,
                                    ModClipSample *sample=nullptr) noexcept {
   if(sample)*sample=ModClipSample::Unknown;
-  bool eye=false,horizontal=false,vertical=false;
+  bool eye=false,horizontal=false,vertical=false,allBehind=true;
   if(classification)*classification=ModBodyClip::Unknown;
   bool inside=true;
   if(whollyClipExcluded)*whollyClipExcluded=false;
@@ -394,6 +397,7 @@ inline bool ModHumanProjectedDepth(const ModBodyDraw &draw,
       return false;
     if(sample){
       eye |= clip[3]<=0.0;
+      allBehind &= clip[3]<0.0;
       horizontal |= std::abs(clip[0])>clip[3];
       vertical |= std::abs(clip[1])>clip[3];
     }
@@ -415,7 +419,16 @@ inline bool ModHumanProjectedDepth(const ModBodyDraw &draw,
   if(classification||sample){
     const bool outside=allBeforeNear||allBeyondFar||allLeft||allRight||allBelow||allAbove;
     // For mixed planes prioritize eye, then depth, then screen axes.
-    if(sample)*sample=outside?ModClipSample::Outside:inside?ModClipSample::Inside:
+    // A directional label requires positive W for every vertex and
+    // exactly one excluding plane. Keep compound exclusions ambiguous.
+    const int planes=int(allBeforeNear)+int(allBeyondFar)+int(allLeft)+
+                     int(allRight)+int(allBelow)+int(allAbove);
+    if(sample)*sample=outside?(
+        allBehind?ModClipSample::Behind:eye||planes!=1?ModClipSample::Outside:
+        allLeft?ModClipSample::OffLeft:allRight?ModClipSample::OffRight:
+        allBelow?ModClipSample::OffBelow:allAbove?ModClipSample::OffAbove:
+        allBeforeNear?ModClipSample::BeforeNear:ModClipSample::BeyondFar):
+        inside?ModClipSample::Inside:
         eye?ModClipSample::Eye:ambiguous?ModClipSample::Depth:
         horizontal&&vertical?ModClipSample::BothAxes:
         horizontal?ModClipSample::Horizontal:ModClipSample::Vertical;
