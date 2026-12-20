@@ -1,0 +1,3 @@
+## 2026-12-21 — بدأ [مختبر 317](https://github.com/alwansan/BO/actions/runs/50679235924) للمهمة 156380838032
+لا تكرر 304–317. نجح [البناء 50677560581](https://github.com/alwansan/BO/actions/runs/50677560581) من d6c7eb105afce60aeb409a789836c5f10ace89a3 وتطابقت بصمة APK مع سجل البناء: de5a0d31a63bafadf9e3385238a2d52b1cd3883fcae8635f36b387e21e3b09eb (22361783 بايت). memory/evidence/2026-12-21-preview317-build.json
+عند الاكتمال اقرأ room_joined ثم turn3_exit_window وclip_windows وpresent_windows وdepth_windows وZERO_INVERSE_HIT وZERO_BOTH_EMPTY وbody_settle وlower_alignment وboot_taper وbody_pixel_hints. قارن بنتائج 316. تحقق من اختيار ISO وفتحه. نجاح المحاكي لا يثبت نجاح النسخة المزدوجة على الهاتف.
