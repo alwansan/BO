@@ -57,12 +57,19 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         ok(trace.observe(t,79,facing(t,2,0,200,0,18000,false))==0);
         ok(trace.observe(t,79,facing(t,3,0,200,3001,0,true))==16);
         ok(trace.observe(t,79,facing(t,4,0,200,2999,0,true))==32);
-        ok(trace.observe(t,79,facing(t,5,0,200,9000,-18000,true))==64);
+        ok(trace.observe(t,79,facing(t,5,0,200,9000,-18000,true))==(64|512|1024|2048));
         ok(trace.observe(t,79,facing(t,5,0,200,0,18000,true))==0);
         ok(trace.observe(t,79,facing(t,6,0,200,0,18000,true))==128);
         ok(trace.observe(t,79,facing(t,7,0,200,0,-18000,true))==0);
         ok(trace.observe(t,80,facing(t,8,200,0,9000,-9000,true))==(2|128));
         ok(trace.observe(t,81,facing(t,9,-200,0,-9000,9000,true))==(2|128));
+        ok(trace.observe(t,82,facing(t,10,0,399,0,17999,true))==(2|128));
+        ok(trace.observe(t,82,facing(t,11,0,400,0,-17999,true))==256);
+        ok(trace.observe(t,82,facing(t,12,0,400,0,-15001,true))==512);
+        ok(trace.observe(t,82,facing(t,13,0,400,0,-9001,true))==(32|1024));
+        ok(trace.observe(t,82,facing(t,14,0,400,0,-3001,false))==0);
+        ok(trace.observe(t,82,facing(t,15,0,400,0,-3001,true))==2048);
+        ok(trace.observe(t,83,facing(t,16,0,400,0,0,true))==(2|32|256));
     }
     public static void main(String[]args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));

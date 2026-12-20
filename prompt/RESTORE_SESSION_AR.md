@@ -1,3 +1,6 @@
+## Preview291 — 50554513691 مكتملة
+سجّل الطرفان recent-pair-2m-host-toward بعد تقدمين. بقي القص العمودي لدى المضيف والخروج لدى الضيف حتى بعد الالتفات. لا ألوان أو إطلاق. الدليل memory/evidence/2026-12-20-preview291-two-metres.json. التجربة التالية تتطلب APK أحدث لقياس أربعة أمتار وتغيّر اتجاه الضيف من أول عينة متباعدة، لا تكرر APK 291.
+
 ## Preview291 — [50554513691](https://github.com/alwansan/BO/actions/runs/50554513691)
 تجربة على 72470fb، job 155990789236. لا تكررها. افحص guest_navigation وpixels_before وclip_before. نجح 111/111 محلياً ومرشح FFmpeg، واستُخدمت نتائج OCR اصطناعية لغياب Tesseract محلياً.
 

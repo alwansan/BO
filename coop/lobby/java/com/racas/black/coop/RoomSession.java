@@ -1100,7 +1100,8 @@ public final class RoomSession implements AutoCloseable {
     static final class PairPoseTrace {
         private RoomStoryWire.Ticket scope;
         private RoomWorldSnapshotWire.Snapshot previous;
-        private int episode,reported;
+        private int episode,reported,initialYaw;
+        private boolean headingSeeded;
         private static long horizontal(RoomWorldSnapshotWire.Avatar a,RoomWorldSnapshotWire.Avatar b){
             long x=(long)a.xCm-b.xCm,z=(long)a.zCm-b.zCm;
             return x*x+z*z;
@@ -1118,7 +1119,7 @@ public final class RoomSession implements AutoCloseable {
                 previous=null;return 0;
             }
             if(scope==null||!t.same(scope)||episode!=localEpisode){
-                scope=t;episode=localEpisode;previous=null;reported=0;
+                scope=t;episode=localEpisode;previous=null;reported=0;headingSeeded=false;
             }
             RoomWorldSnapshotWire.Avatar h=w.avatars.get(0),g=w.avatars.get(1);
             if(previous!=null&&w.tick<=previous.tick)return 0;
@@ -1130,6 +1131,18 @@ public final class RoomSession implements AutoCloseable {
             if(separation>=200L*200L && (reported&240)!=240){
                 int facing=(toward(h,g)?1:0)|(toward(g,h)?2:0);
                 observed|=16<<facing;
+            }
+            if(separation>=400L*400L)observed|=256;
+            // Heading change relative to the first separated guest pose.
+            // Wrap +/-180 before comparison. No claim about camera pitch,
+            // intended input or a continuous turn across missed samples.
+            if(separation>=200L*200L){
+                if(!headingSeeded){initialYaw=g.yawCentiDeg;headingSeeded=true;}
+                int delta=Math.abs(g.yawCentiDeg-initialYaw);
+                delta=Math.min(delta,36000-delta);
+                if(delta>=3000)observed|=512;
+                if(delta>=9000)observed|=1024;
+                if(delta>=15000)observed|=2048;
             }
             if(previous!=null&&w.tick-previous.tick==1){
                 long dh=horizontal(h,previous.avatars.get(0)),dg=horizontal(g,previous.avatars.get(1));
@@ -1156,6 +1169,10 @@ public final class RoomSession implements AutoCloseable {
         if((bits&32)!=0)event("PAIR_TWO_METRES_HOST_TOWARD");
         if((bits&64)!=0)event("PAIR_TWO_METRES_GUEST_TOWARD");
         if((bits&128)!=0)event("PAIR_TWO_METRES_BOTH_TOWARD");
+        if((bits&256)!=0)event("PAIR_FOUR_METRES");
+        if((bits&512)!=0)event("PAIR_GUEST_HEADING_CHANGE_30");
+        if((bits&1024)!=0)event("PAIR_GUEST_HEADING_CHANGE_90");
+        if((bits&2048)!=0)event("PAIR_GUEST_HEADING_CHANGE_150");
     }
     private int[] otherHumanPresentationFromGameThread(boolean named){
         synchronized(lock){

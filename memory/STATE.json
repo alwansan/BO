@@ -10,7 +10,7 @@
       "ubsanSyntheticRenderBridge": true
     },
     "sharedGameplay": false,
-    "next": "Inspect guest_navigation, pixels_before, travel_stopped_before and ordered clip histories. FFmpeg filter tested locally, Tesseract mocked.",
+    "next": "Preview292: test 4m stop, slower turns, guest heading changes and independent resource hints.",
     "job": 155970307738,
     "sha256": "f9db2433e8b13ee2c9740be18d0814922904d510c4b6133a3c0d661d359a6a01",
     "bytes": 22330047,
@@ -19,9 +19,16 @@
       "run": 50554513691,
       "job": 155990789236,
       "lab": "72470fbfa197cf256fa0881d43ab5a2f90e7cb29",
-      "status": "queued",
+      "status": "success",
       "mode": "fixture-provider",
-      "visualLabTests": 111
+      "visualLabTests": 111,
+      "roomJoined": true,
+      "hostStart": true,
+      "gestures": [
+        "host",
+        "guest"
+      ],
+      "sharedGameplay": false
     },
     "previousDual": {
       "run": 50549159303,

@@ -466,7 +466,7 @@ def position_guest(devices, before, report):
     # orientation and separation are unknown until measured independently.
     report["sent"] = []
     stop_forward = False
-    for step in ("forward", "forward2", "forward3", "turn1", "turn2", "turn3"):
+    for step in ("forward", "forward2", "forward3", "forward4", "turn1", "turn2", "turn3"):
         advancing = step.startswith("forward")
         if advancing and stop_forward:
             continue
@@ -492,7 +492,7 @@ def position_guest(devices, before, report):
             y = str(round(.24 * height))
             x = round(.86 * width)
             command = ("shell", "input", "touchscreen", "swipe",
-                       str(x), y, str(x - round(2 * width / 3)), y, "900")
+                       str(x), y, str(x - round(2 * width / 3)), y, "2400")
         start = [capture_scene_snapshot(d) for d in devices]
         progress = summarize_story_pair(before[0], start[0], before[1], start[1])
         if not motion_allowed(progress):
@@ -505,7 +505,7 @@ def position_guest(devices, before, report):
             return True
         # A prior distance or in-frame hint only vetoes further travel.
         # It cannot attest current visibility, motion, or authorize fire.
-        if advancing and any(code.startswith("recent-pair-2m-") or
+        if advancing and any(code == "recent-pair-4m" or
                              code in ("recent-body-clip-inside", "recent-clip-sample-inside")
                              for role in ("host", "guest") for code in progress[role]["diagnostics"]):
             report["travel_stopped_before"] = step
