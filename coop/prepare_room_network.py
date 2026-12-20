@@ -55,6 +55,17 @@ INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/exit_menu.cpp','src/game/
 
 
 def profile_importer(text):
+    # A reliable pipe may report a provider error at EOF, even when it
+    # supplied a valid header and did not advertise its total length.
+    text = once(text, '                        out.getFD().sync();',
+                '''                        if (!cancelled && pfd.canDetectErrors()) pfd.checkError();
+                        out.getFD().sync();''', IMPORTER)
+    text = once(text, '                if (ch.read(b, part + 32 * 2048) == MAGIC.length && Arrays.equals(b.array(), MAGIC)) return true;',
+                '''                long offset = part + 32 * 2048;
+                while (b.hasRemaining() && ch.read(b, offset + b.position()) > 0) {
+                    // Positional reads may return a partial header.
+                }
+                if (!b.hasRemaining() && Arrays.equals(b.array(), MAGIC)) return true;''', IMPORTER)
     # A profile bridge can expose only an opaque document ID. Never use
     # provider metadata as a destination path or as proof of image type.
     text = once(text, '''        String name = displayName(uri);

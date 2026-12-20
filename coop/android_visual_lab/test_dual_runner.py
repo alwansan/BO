@@ -661,6 +661,43 @@ class RoomPanelTests(unittest.TestCase):
                 self.assertEqual(device.capture("motion")[1], b"<node/>")
                 ui.assert_called_once()
 
+    def test_room_capture_recovers_once_without_replaying_input(self):
+        from dual_runner import Device
+        from unittest.mock import Mock, call
+        from pathlib import Path
+        import tempfile
+        frame = b"\x89PNG\r\n\x1a\n" + bytes(4) + b"IHDR" + bytes.fromhex("000003c00000021c")
+        xml = '<hierarchy><node package="app" text="حالة الاتصال"/><node package="app" text="بدء الاستضافة"/></hierarchy>'.encode()
+        for failure in (RuntimeError("private"), b"invalid"):
+            with tempfile.TemporaryDirectory() as folder, patch("dual_runner.time.sleep"), \
+                 patch("dual_runner.fresh_ui_xml", return_value=xml) as ui:
+                device = Device("emulator-5554", "app", Path(folder))
+                device.adb = Mock(side_effect=[failure, frame, failure])
+                evidence = {}
+                device.open_overlay("host", evidence)
+                self.assertEqual(evidence, dict(captures=1, room_capture_retry=True, dialog_seen=True))
+                self.assertEqual(device.adb.call_args_list, [call("exec-out", "screencap", "-p"),
+                                                            call("shell", "-T", "screencap", "-p")])
+                with self.assertRaises((RuntimeError, ValueError)):
+                    device.capture("open-room")
+                ui.assert_called_once()
+                self.assertFalse((Path(folder)/"02-open-room.png").exists())
+
+    def test_no_capture_retry_during_motion_or_ui_failure(self):
+        from dual_runner import Device
+        from unittest.mock import Mock
+        from pathlib import Path
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder, patch("dual_runner.png_size"), \
+             patch("dual_runner.fresh_ui_xml", side_effect=RuntimeError("hierarchy")):
+            device = Device("emulator-5554", "app", Path(folder))
+            device.adb = Mock(side_effect=[RuntimeError("transport"), b"frame"])
+            with self.assertRaisesRegex(RuntimeError, "transport"):
+                device.capture("motion")
+            with self.assertRaisesRegex(RuntimeError, "hierarchy"):
+                device.capture("open-room")
+            self.assertEqual(device.adb.call_count, 2)
+
     def test_guest_navigation_while_host_paused(self):
         from unittest.mock import Mock
         order = []

@@ -261,8 +261,18 @@ class Device:
         self.index += 1
         name = f"{self.index:02d}-{stage}"
         image = self.private / (name + ".png")
-        data = self.adb("exec-out", "screencap", "-p")
-        png_size(data)
+        try:
+            data = self.adb("exec-out", "screencap", "-p")
+            png_size(data)
+        except (RuntimeError, ValueError, subprocess.TimeoutExpired):
+            # 306: first menu screenshot failed after successful bootstrap.
+            # Retry only this read, never an input or a timed motion sample.
+            if stage != "open-room" or pixels_only or getattr(self, "room_capture_retry", False):
+                raise
+            self.room_capture_retry = True
+            time.sleep(1)
+            data = self.adb("shell", "-T", "screencap", "-p")
+            png_size(data)
         image.write_bytes(data)
         if pixels_only:
             return image, None
@@ -287,7 +297,11 @@ class Device:
         difficulty_back_sent = False
         for attempt in range(14):
             evidence["captures"] = attempt + 1
-            image, xml = self.capture("open-room")
+            try:
+                image, xml = self.capture("open-room")
+            finally:
+                if getattr(self, "room_capture_retry", False) is True:
+                    evidence["room_capture_retry"] = True
             nodes = list(ET.fromstring(xml).iter("node"))
             if (not any(n.get("package") == self.package for n in nodes)
                     or any(n.get("resource-id") == "android:id/alertTitle" for n in nodes)):

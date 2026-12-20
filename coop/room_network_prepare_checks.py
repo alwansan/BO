@@ -19,6 +19,9 @@ class RoomNetPrepareTests(unittest.TestCase):
             java=(root/IMPORTER).read_text()
             self.assertNotIn('displayName(',java)
             self.assertIn('String name = "game.iso";',java)
+            self.assertLess(java.index('while (!cancelled && src.read(buf)'),
+                            java.index('if (!cancelled && pfd.canDetectErrors()) pfd.checkError();'))
+            self.assertLess(java.index('pfd.checkError();'),java.index('out.getFD().sync()'))
             self.assertLess(java.index('out.getFD().sync()'),java.index('!verifiedCopy(part)'))
             self.assertLess(java.index('!verifiedCopy(part)'),java.index('!iso.exists() && part.renameTo(iso)'))
             fixture=root/'CopyHeader.java'
@@ -41,6 +44,9 @@ class CopyHeader {
             out.seek(32*2048);
             out.write(MAGIC);
             assert verifiedCopy(part);
+            out.seek(7);
+            assert Boolean.TRUE.equals(isXboxImage(out.getChannel()));
+            assert out.getFilePointer() == 7;
             out.setLength(out.length()-1);
             assert !verifiedCopy(part);
         }
