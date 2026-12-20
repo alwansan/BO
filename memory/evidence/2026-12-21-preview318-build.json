@@ -1,0 +1,50 @@
+{
+  "version": 318,
+  "source": "64fbffa87649b1c9ad447b08c24df850ddec2b81",
+  "build": 50689319131,
+  "run": 50691262737,
+  "job": 156418846341,
+  "apkSha256": "65e18061c4be5318b056a632445c45e86fb1e207146d38dccb5f26ec12b01c1b",
+  "apkBytes": 22361863,
+  "evidence": "memory/evidence/2026-12-21-preview318-build.json",
+  "statusAtRecord": "in_progress",
+  "observer": 156412650745,
+  "candidate": 156412829894,
+  "observerSuites": [
+    16,
+    10
+  ],
+  "encryptedArtifact": 17391513986,
+  "metadataArtifact": 17391234928,
+  "checks": {
+    "apk_sha256": "65e18061c4be5318b056a632445c45e86fb1e207146d38dccb5f26ec12b01c1b",
+    "apk_bytes": 22361863,
+    "room_wire_version": 14,
+    "room_profile": 14,
+    "debug_signature_verified": true,
+    "probe_jni_export_verified": true,
+    "src/game/hooks.cpp": "310130a9d247da38b24be26d3f9808da08008baa25607d94ac1abc8aa791b2ae",
+    "native/vulkan.cpp": "2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c",
+    "src/coop/room_mod_human_presentation.hpp": "d817ab4bcc2e89a463a88ae88458c0cd6bc2592cd690df245f945dc1b0b2b29d",
+    "app/src/main/java/com/racas/black/GameImporter.java": "28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3"
+  },
+  "lab": "64fbffa87649b1c9ad447b08c24df850ddec2b81",
+  "workflowNumber": 123,
+  "labMode": "dual",
+  "isoMode": "fixture-provider",
+  "offline304": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "preflight": "success",
+  "privateInputVerification": "success",
+  "sharedGameplayVerified": false,
+  "postDispatchOnly": {
+    "sha": "e1a6945e558c872705036b7b37f828d792d281d4",
+    "tests": 172,
+    "synthetic": "One-sided crop of 8 pixels moved stationary midpoint by 4 pixels on both palettes. Reject both crop directions and reveals; retain translation including odd widths. Not used by 318."
+  }
+}

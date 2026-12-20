@@ -1,3 +1,7 @@
+## 2026-12-21 — بدأ [مختبر 318](https://github.com/alwansan/BO/actions/runs/50691262737) للمهمة 156418846341
+لا تكرر 304–318. نجح [البناء 50689319131](https://github.com/alwansan/BO/actions/runs/50689319131) من 64fbffa87649b1c9ad447b08c24df850ddec2b81 وتطابقت بصمة APK مع سجل البناء: 65e18061c4be5318b056a632445c45e86fb1e207146d38dccb5f26ec12b01c1b (22361863 بايت). memory/evidence/2026-12-21-preview318-build.json
+عند الاكتمال اقرأ room_joined ثم playing_timing_counts وفتح الموارد وREADY/COMMIT وturn3_exit_window وclip_windows وpresent_windows وdepth_windows وZERO_INVERSE_HIT وZERO_BOTH_EMPTY وbody_settle وlower_alignment وboot_taper وbody_pixel_hints. بعد الإطلاق أضفنا فحص حركة الحافتين لمنع اعتبار الحجب الجانبي حركة. نجح 172 اختبارًا. هذا الفحص خارج 318.
+
 ## 2026-12-21 — تحليل [317](https://github.com/alwansan/BO/actions/runs/50679235924) مكتمل
 لا تكرر 304–317. فتح الطرفان ISO وانضما ببدء واحد. بقي الطرفان عند PREPARE بعد 16 عينة و12 إضافية، مع 69 عينة فيلم لكل طرف دون فتح موارد المهمة. لم تبدأ اختبارات التموضع أو الحركة. memory/evidence/2026-12-21-preview317-dual.json
 للبناء التالي راجع playing_timing_counts: هل نُفذت كتابتا التوقيت الأصليتان وأي القيم في المجال (0,1]؟ لا يثبت هذا تقدم فك الفيديو. إن وصل الطرفان للعب افحص turn3_exit_window وclip_windows وpresent_windows وdepth_windows وbody_settle وboot_taper. نجح 171 اختبارًا وفحصا إعداد واختبار UBSan اصطناعي. لا تخطٍّ للفيلم ولا اختبار هاتف جزئي.

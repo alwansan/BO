@@ -1,0 +1,3 @@
+## 2026-12-21 — بدأ [مختبر 318](https://github.com/alwansan/BO/actions/runs/50691262737) للمهمة 156418846341
+لا تكرر 304–318. نجح [البناء 50689319131](https://github.com/alwansan/BO/actions/runs/50689319131) من 64fbffa87649b1c9ad447b08c24df850ddec2b81 وتطابقت بصمة APK مع سجل البناء: 65e18061c4be5318b056a632445c45e86fb1e207146d38dccb5f26ec12b01c1b (22361863 بايت). memory/evidence/2026-12-21-preview318-build.json
+عند الاكتمال اقرأ room_joined ثم playing_timing_counts وفتح الموارد وREADY/COMMIT وturn3_exit_window وclip_windows وpresent_windows وdepth_windows وZERO_INVERSE_HIT وZERO_BOTH_EMPTY وbody_settle وlower_alignment وboot_taper وbody_pixel_hints. بعد الإطلاق أضفنا فحص حركة الحافتين لمنع اعتبار الحجب الجانبي حركة. نجح 172 اختبارًا. هذا الفحص خارج 318.
