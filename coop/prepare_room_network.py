@@ -83,6 +83,20 @@ def observe_skip_video(text, name):
     const unsigned value = unsigned(pressed) | (unsigned(skip) << 1)
         | (unsigned(background) << 2) | (category << 3) | (unsigned(intro) << 5);
     std::lock_guard<std::mutex> lock(mutex);
+    if (!stage) {
+        // A later eligible interval can have the same bits as the last one.
+        if (background || category != 2u) previous[1] = ~0u;
+        static unsigned samples = 0;
+        static std::chrono::steady_clock::time_point next{};
+        const auto now = std::chrono::steady_clock::now();
+        if (samples < 180 && now >= next) {
+            next = now + std::chrono::seconds(15);
+            ++samples;
+            const unsigned phase = background ? 0u : state < 2 ? 1u :
+                state < 4 ? 2u : state < kFilmPlaying ? 3u : state == kFilmPlaying ? 4u : 5u;
+            LOGR("BO_FILM_SAMPLE_C%u", phase);
+        }
+    }
     if (transitions >= 32 || previous[stage] == value) return;
     previous[stage] = value;
     ++transitions;
@@ -99,7 +113,7 @@ def observe_skip_video(text, name):
         '    if (pressed || (game::Opt().skip_intros && intro))',
         '    ObserveOriginalSkipVideo(1, pressed, game::Opt().skip_intros, background, state, intro);\n'
         '    if (pressed || (game::Opt().skip_intros && intro))')
-    return '#include <mutex>\n' + once(text, SKIP_VIDEO, helper + observed, name)
+    return '#include <chrono>\n#include <mutex>\n' + once(text, SKIP_VIDEO, helper + observed, name)
 
 
 def prepare(root: pathlib.Path):

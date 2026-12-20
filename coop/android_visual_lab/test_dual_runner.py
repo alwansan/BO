@@ -658,6 +658,18 @@ class SceneGraceTests(unittest.TestCase):
         for device in devices:
             device.adb.assert_not_called()
         self.assertEqual(report["scene_grace"]["samples"], 2)
+        for device in devices:
+            device.capture.assert_called_with("scene-grace", pixels_only=True)
+        both = dict(host=normal, guest=normal)
+        longer = {}
+        for device in devices:
+            device.capture.return_value[0].read_bytes.side_effect = None
+        with patch("dual_runner.time.sleep"), patch("dual_runner.cinematic_overlay", return_value=False), \
+             patch("dual_runner.capture_scene_snapshot"), patch("dual_runner.summarize_story_pair", return_value=both):
+            self.assertEqual(observe_late_scene(devices, [None, None], both, longer), both)
+        self.assertEqual(longer["scene_grace"]["samples"], 16)
+        for device in devices:
+            device.adb.assert_not_called()
         self.assertEqual(report["scene_grace"]["guest"]["changed_frames"], 1)
         self.assertNotIn("private", str(report))
 

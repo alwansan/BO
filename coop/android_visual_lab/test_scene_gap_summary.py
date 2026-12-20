@@ -204,6 +204,22 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(report(a, prep + b" private")["status"], "invalid_journal")
         self.assertEqual(report(a)["status"], "no_story_marker_observed")
 
+    def test_film_samples_bounded_per_interval_and_scoped_to_latest_launch(self):
+        from scene_gap_summary import summarize_film_interval
+        launch = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        pulse = b"BO_FILM_SAMPLE_C4"
+        def trace(*items):
+            return summarize_film_interval(self.before, snap(self.anchor,
+                *(row(i+2, item) for i, item in enumerate(items))), include_last=True)
+        self.assertEqual(trace(pulse)["post_launch_samples"], 0)
+        report = trace(launch, pulse, launch, *([pulse]*9), b"[    1.250] BO_FILM_SAMPLE_C5")
+        self.assertEqual(report["sample_tail"], ["playing-state"]*7+["past-playing"])
+        self.assertEqual(report["post_launch_samples"], 10)
+        self.assertEqual(report["eligible_reports"], 0)
+        self.assertFalse(report["eligible_after_launch"])
+        for items in ([pulse]*181, [pulse+b" private"], [b"BO_FILM_SAMPLE_C6"]):
+            self.assertEqual(trace(launch, *items), {"status": "invalid_film_trace"})
+
     def test_guest_control_trace_never_sets_host_control_or_commit(self):
         stamp = b"1795000000000 "
         before = Snapshot(ID, (self.anchor,), (stamp+b"ROOM_JOINED",))

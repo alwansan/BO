@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Inspect bootstrap foreground_checks if present, motion_gate.control_wait, pair separation, heading, clip histories and reciprocal pixels.",
+    "next": "Both PREPARE only. Compare bounded post-launch movie samples, stage opens and independent guest control in next build.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
@@ -27,10 +27,14 @@
       "run": 50572460997,
       "job": 156047312007,
       "lab": "a383f39a1803d0e0cbcfd5219cae7ddfe24544b2",
-      "status": "in_progress",
+      "status": "success",
       "mode": "fixture-provider",
       "startup": "host-start-only",
-      "visualLabTests": 121
+      "visualLabTests": 121,
+      "roomJoined": true,
+      "hostStart": true,
+      "gestures": [],
+      "sharedGameplay": false
     },
     "afterBuildActorScope": {
       "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",

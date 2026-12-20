@@ -1,0 +1,169 @@
+{
+  "run": 50572460997,
+  "job": 156047312007,
+  "lab": "a383f39a1803d0e0cbcfd5219cae7ddfe24544b2",
+  "status": "success",
+  "mode": "fixture-provider",
+  "startup": "host-start-only",
+  "visualLabTests": 121,
+  "roomJoined": true,
+  "hostStart": true,
+  "gestures": [],
+  "sharedGameplay": false,
+  "apkRun": 50557460014,
+  "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
+  "join_check": {
+    "retried": false,
+    "guest_phase": "JOINED",
+    "guest_count": 2,
+    "host_phase": "HOSTING",
+    "host_count": 2
+  },
+  "joined_via_discovery": true,
+  "explicit_loopback_forwarding_installed": false,
+  "startup_mode": "host-start-only",
+  "post_start_samples": 24,
+  "after_start_cinematic_skip_attempts": {
+    "host": 0,
+    "guest": 0
+  },
+  "resource_open_hint": {
+    "host": "no-marker",
+    "guest": "no-marker"
+  },
+  "stage_open_diagnostic": {
+    "host": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    }
+  },
+  "confirm_diagnostic": {
+    "host": {
+      "status": "no_input_marker",
+      "loose_a_down": 0,
+      "loose_a_up": 0,
+      "merged_a_reports": 0,
+      "merged_neutral_after_a": 0
+    },
+    "guest": {
+      "status": "no_input_marker",
+      "loose_a_down": 0,
+      "loose_a_up": 0,
+      "merged_a_reports": 0,
+      "merged_neutral_after_a": 0
+    }
+  },
+  "film_diagnostic": {
+    "host": {
+      "status": "observed",
+      "reports": 3,
+      "eligible_reports": 1,
+      "eligible_press_reports": 0,
+      "last_active": false,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter",
+        "eligible",
+        "inactive"
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "reports": 4,
+      "eligible_reports": 1,
+      "eligible_press_reports": 0,
+      "last_active": true,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter",
+        "eligible",
+        "inactive",
+        "prefilter"
+      ]
+    }
+  },
+  "scene_grace": {
+    "samples": 8,
+    "host": {
+      "changed_frames": 3,
+      "pause_glyph": 8,
+      "decode_errors": 0
+    },
+    "guest": {
+      "changed_frames": 2,
+      "pause_glyph": 8,
+      "decode_errors": 0
+    }
+  },
+  "motion_gate": {
+    "initial_order_ok": false,
+    "control_wait": {
+      "samples": 0,
+      "result": "journal-blocked"
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "shared_gameplay_verified": false
+}

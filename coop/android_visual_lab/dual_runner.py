@@ -397,13 +397,18 @@ def observe_late_scene(devices, before, progress, summary):
         return progress
     report = summary["scene_grace"] = {"samples": 0}
     previous = {}
-    deadline = time.monotonic() + 240
-    for _ in range(8):
+    # Both original difficulty confirmations can precede streaming by
+    # several minutes on translated devices. Never send a movie press.
+    both_loading = all(progress[role]["observedChecklist"] == ["prepare"]
+                       for role in ("host", "guest"))
+    limit = 16 if both_loading else 8
+    deadline = time.monotonic() + (360 if both_loading else 240)
+    for _ in range(limit):
         if time.monotonic() + 15 > deadline:
             break
         time.sleep(15)
         for role, device in zip(("host", "guest"), devices):
-            image, _ = device.capture("scene-grace")
+            image, _ = device.capture("scene-grace", pixels_only=True)
             data = image.read_bytes()
             view = report.setdefault(role, {"changed_frames": 0, "pause_glyph": 0, "decode_errors": 0})
             if role in previous and data != previous[role]:

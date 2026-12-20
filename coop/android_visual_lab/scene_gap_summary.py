@@ -266,6 +266,8 @@ def summarize_film_interval(before, after, *, include_last=False):
     last_active = False
     launch_seen = eligible_after_launch = False
     transitions = []
+    samples = []
+    sample_count = 0
     for row in rows:
         match = ROW.fullmatch(row)
         if not match or match[1] != after.identity[0]:
@@ -274,9 +276,18 @@ def summarize_film_interval(before, after, *, include_last=False):
         if include_last:
             event = STAGE_OPEN.fullmatch(payload)
             if event and event[1] == b"4" and event[5] == b"1":
+                samples.clear()
                 transitions.append("launch")
                 launch_seen = True
                 eligible_after_launch = False
+            if payload.startswith(b"BO_FILM_SAMPLE"):
+                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])", payload)
+                if not pulse or sample_count >= 180:
+                    return {"status": "invalid_film_trace"}
+                sample_count += 1
+                if launch_seen:
+                    samples.append(("background", "initializing", "early", "in-range",
+                                    "playing-state", "past-playing")[int(pulse[1])])
         if not payload.startswith(b"original_skip_video"):
             continue
         parsed = FILM.fullmatch(payload)
@@ -300,7 +311,8 @@ def summarize_film_interval(before, after, *, include_last=False):
     return {"status": "observed" if total else "no_film_marker",
             "reports": total, "eligible_reports": eligible, "eligible_press_reports": pressed,
             **({"last_active": last_active, "eligible_after_launch": eligible_after_launch,
-                "transition_tail": transitions[-12:]} if include_last else {})}
+                "transition_tail": transitions[-12:], "post_launch_samples": len(samples),
+                "sample_tail": samples[-8:]} if include_last else {})}
 
 
 def released_movie_confirm(first, after):
