@@ -1,4 +1,5 @@
 {
+  "dec20Preview316Dual":{"run":50670025718,"job":156351737192,"build":50667674599,"source":"830a5a8814a489abe880b24c6430bb212f374946","evidence":"memory/evidence/2026-12-20-preview316-dual.json","status":"analyzed","sharedGameplay":false},
   "dec20Preview316Build":{"version":316,"source":"830a5a8814a489abe880b24c6430bb212f374946","build":50667674599,"run":50670025718,"job":156351737192,"apkSha256":"70f8bf193281caa320758f23d143070d233e108c4efe2e41bf52999f8c76409f","apkBytes":22345399,"evidence":"memory/evidence/2026-12-20-preview316-build.json","statusAtRecord":"in_progress"},
   "dec20Preview315Dual":{"run":50661673569,"build":50660095626,"evidence":"memory/evidence/2026-12-20-preview315-dual.json","status":"analyzed","sharedGameplay":false,"nextVulkan":"2732c40fcda53a153082e3db243daa51b811c2e16ee5bbfb75d50963ba515c0c"},
   "dec20PositionContinuity":{"base":"4d659d5f6ec7f0c735fd024a591c86eccf5b7f39","evidence":"memory/evidence/2026-12-20-position-continuity.json","excludedFrom":50661673569,"tests":170},

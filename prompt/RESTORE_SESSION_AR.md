@@ -1,3 +1,7 @@
+## 2026-12-20 — تحليل [316](https://github.com/alwansan/BO/actions/runs/50670025718) مكتمل
+لا تكرر 304–316. نجح الانضمام وREADY/COMMIT. بعد turn3 ظهرت behind وoutside معًا، ثم بقي المضيف خارج يسار شاشة الضيف في 8 عينات حركة و3 استقرار. ZERO_BOTH_EMPTY في نافذة التقدم فقط. أخفق إثبات الرؤية والحركة ولم يرسل إطلاق نار. memory/evidence/2026-12-20-preview316-dual.json
+أضفنا فحصًا بعد turn3 يتطلب عينتين جديدتين لكل طرف قبل التصحيح. نجح 171 اختبارًا. راجع turn3_exit_window وclip_windows وpresent_windows وdepth_windows وbody_settle وboot_taper في التجربة التالية. استيراد ISO: memory/evidence/2026-12-20-import-worker.json، بصمة المستورد 28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3، لم يُختبر على النسخة المزدوجة الفعلية.
+
 ## 2026-12-20 — بدأ [مختبر 316](https://github.com/alwansan/BO/actions/runs/50670025718) للمهمة 156351737192
 لا تكرر 304–316. نجح [البناء 50667674599](https://github.com/alwansan/BO/actions/runs/50667674599) من 830a5a8814a489abe880b24c6430bb212f374946 وتطابقت بصمة APK مع سجل البناء: 70f8bf193281caa320758f23d143070d233e108c4efe2e41bf52999f8c76409f (22345399 بايت). اجتاز المختبر فحص المدخلات. memory/evidence/2026-12-20-preview316-build.json
 عند الاكتمال اقرأ room_joined ثم present_windows وdepth_windows وZERO_INVERSE_HIT وZERO_BOTH_EMPTY وbody_settle وlower_alignment وboot_taper وbody_pixel_hints. قارن بنتائج 315. لا تستنتج الرؤية من أوامر الرسم أو إثبات حجب الجدار من الاستعلامات المتأخرة. تعديل استيراد ISO المحلي اللاحق خارج 316.
