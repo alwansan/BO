@@ -1942,7 +1942,12 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('if(age<0||age>3000000000L)return null;',host_object_scope)
             self.assertIn('t.same(originalRunningReadyTicket)',host_object_scope)
             self.assertNotIn('inputs.signedStoryEpoch=OriginalHostHumanInputs().Epoch()',actorGate)
-            self.assertIn('OriginalHostHumanInputs().Fresh(peer,command)',actorGate)
+            self.assertIn('MatchesActorScope(episode,authenticatedMask,signedHostSceneEpoch)',actorGate)
+            self.assertIn('OriginalHostHumanInputs().Fresh(peer,command,checkedAt)',actorGate)
+            self.assertLess(actorGate.index('ReadOriginalBotPoolAvailability('),
+                            actorGate.index('const auto checkedAt='))
+            self.assertLess(actorGate.index('inputs.coarseStatus()'),
+                            actorGate.index('SendSafeWorldCodeToAndroid('))
             self.assertIn('ReadOriginalHostPhysicsProxyCapacity(',actorGate)
             self.assertIn('ReadOriginalAiTargetPool(',actorGate)
             self.assertIn('ReadOriginalBotPoolAvailability(',actorGate)

@@ -187,6 +187,13 @@ public:
         out=commands_[peer];
         return true;
     }
+    // Read-only cross-check against the independently observed original
+    // launch and host roster. A matching numeric epoch alone is insufficient.
+    bool MatchesActorScope(uint32_t episode,uint8_t others,uint32_t epoch)const noexcept{
+        return owned_&&onOwner()&&episode&&episode==scope_.episode&&
+               epoch&&epoch==epoch_&&(others==2u||others==6u||others==14u)&&
+               scope_.participants==(uint32_t(others)|1u);
+    }
     // Diagnostic only: a fresh slot-two command admitted in THIS poll.
     // Never carry a held row through an idle poll or a larger roster.
     unsigned PairIntent(Clock::time_point now=Clock::now())const noexcept{

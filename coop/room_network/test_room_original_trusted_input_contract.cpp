@@ -193,6 +193,9 @@ static void TestScopedRoomGeneration(){
         2,10,500,0,0,1,0,0,250,3,10,0,500,0,2,0,0,250,
         4,10,-500,0,0,3,0,0,250};
     assert(ingest(first)==3&&inbox.Epoch()==42);
+    assert(inbox.MatchesActorScope(9,14,42));
+    assert(!inbox.MatchesActorScope(9,6,42)&&!inbox.MatchesActorScope(9,15,42));
+    assert(!inbox.MatchesActorScope(10,14,42)&&!inbox.MatchesActorScope(9,14,43));
     assert(!inbox.PairIntent(t));
     for(uint8_t peer=2;peer<=4;++peer)assert(inbox.Fresh(peer,out,t)&&out.sequence==10);
     // A different room header with a malformed row must not reset the
@@ -207,6 +210,7 @@ static void TestScopedRoomGeneration(){
     const int32_t sameRoomNext[]={10,3,1,7,1,13,15,101,102,103,104,43,1,
         2,1,0,0,0,0,0,0,250};
     assert(ingest(sameRoomNext)==1&&inbox.Epoch()==43);
+    assert(inbox.MatchesActorScope(10,14,43)&&!inbox.MatchesActorScope(9,14,43));
     assert(inbox.Fresh(2,out,t)&&out.sequence==1&&!out.flags);
     assert(ingest(first)==0&&inbox.Epoch()==43);
     const int32_t newRoomIdle[]={1,0,1,2,1,22,3,201,202,203,204,43,0};
@@ -235,6 +239,9 @@ static void TestPairIntent(){
     int32_t frame[]={9,2,1,7,1,11,3,101,102,103,104,42,1,
                      2,1,0,500,0,1,0,0,250};
     assert(ingest(frame)==1&&inbox.PairIntent(t)==3);
+    assert(inbox.MatchesActorScope(9,2,42)&&!inbox.MatchesActorScope(9,14,42));
+    std::thread other([&](){assert(!inbox.MatchesActorScope(9,2,42));});
+    other.join();
     assert(inbox.PairIntent(t+milliseconds(75))==3&&!inbox.PairIntent(t+milliseconds(76)));
     const int32_t idle[]={9,2,1,7,1,11,3,101,102,103,104,42,0};
     assert(!ingest(idle)&&!inbox.PairIntent(t));
@@ -245,6 +252,7 @@ static void TestPairIntent(){
     assert(ingest(frame)==1&&inbox.PairIntent(t)==2&&!inbox.PairIntent(t+milliseconds(6)));
     inbox.ClearCommands();
     assert(!inbox.PairIntent(t));
+    assert(inbox.Reset()&&!inbox.MatchesActorScope(9,2,42));
     std::cout<<"PAIR_INTENT_FRESH_CURRENT_POLL_PASS synthetic only\n";
 }
 

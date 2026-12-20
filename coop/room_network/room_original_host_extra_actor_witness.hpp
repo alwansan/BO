@@ -35,13 +35,6 @@ inline void ObserveOriginalHostExtraActorGate(uint32_t episode,uint32_t world,
   uint8_t Read8(uint32_t p)const noexcept{return kernel::G<uint8_t>(p);}
  };
  const uint8_t control=ReadOriginalLocalControlHints(ControlMemory{},world,localOriginalPlayer);
- for(unsigned i=0;i<5u;++i){
-  const uint8_t bit=static_cast<uint8_t>(1u<<i);
-  if((control&bit)&&!(reportedControl&bit)){
-   reportedControl=static_cast<uint8_t>(reportedControl|bit);
-   SendSafeWorldCodeToAndroid(static_cast<int>(2152u+i));
-  }
- }
  OriginalHostExtraActorPreconditions inputs{};
  inputs.originalEpisode=episode;inputs.originalWorld=world;
  inputs.sourceMatched=verifiedOriginalSource;
@@ -49,22 +42,34 @@ inline void ObserveOriginalHostExtraActorGate(uint32_t episode,uint32_t world,
  // This must be an INDEPENDENT HOST ticket validated by Java's original
  // stage and COMMIT gates; never equate two reads of the input epoch.
  inputs.signedStoryEpoch=signedHostSceneEpoch;
- inputs.inputEpoch=OriginalHostHumanInputs().Epoch();
+ if(OriginalHostHumanInputs().MatchesActorScope(episode,authenticatedMask,signedHostSceneEpoch))
+  inputs.inputEpoch=OriginalHostHumanInputs().Epoch();
+ inputs.physicsReadable=ReadOriginalHostPhysicsProxyCapacity(
+    localOriginalPlayer,inputs.physical);
+ inputs.aiReadable=ReadOriginalAiTargetPool(world,inputs.targets);
+ inputs.botReadable=ReadOriginalBotPoolAvailability(inputs.appearances);
+ // Test every command at the same instant after the pool reads.
+ // Defer Android event delivery until the complete sample is classified.
+ const auto checkedAt=std::chrono::steady_clock::now();
  // Peer IDs are assigned by signed TLS server host roster, never by
  // guest-provided packet fields. A live command must match current epoch.
  for(uint8_t peer=2;peer<=4;peer++){
   if(!(authenticatedMask&(1u<<(peer-1))))continue;
   TrustedHumanCommand command{};
-  if(OriginalHostHumanInputs().Fresh(peer,command)&&
+  if(OriginalHostHumanInputs().Fresh(peer,command,checkedAt)&&
      command.peer==peer&&command.sceneEpoch==inputs.signedStoryEpoch)
    inputs.freshInputMask=static_cast<uint8_t>(
       inputs.freshInputMask|(1u<<(peer-1)));
  }
- inputs.physicsReadable=ReadOriginalHostPhysicsProxyCapacity(
-    localOriginalPlayer,inputs.physical);
- inputs.aiReadable=ReadOriginalAiTargetPool(world,inputs.targets);
- inputs.botReadable=ReadOriginalBotPoolAvailability(inputs.appearances);
  const int code=inputs.coarseStatus();
+ for(unsigned i=0;i<5u;++i){
+  const uint8_t bit=static_cast<uint8_t>(1u<<i);
+  if((control&bit)&&!(reportedControl&bit)){
+   reportedControl=static_cast<uint8_t>(reportedControl|bit);
+   SendSafeWorldCodeToAndroid(static_cast<int>(2152u+i));
+  }
+ }
+
  // Only reuse data already sampled above; no new reads or input polling.
  const int resources=inputs.resourceHints();
  if(resources>=0&&resources<=7&&!(resourceSeen&(1u<<resources))){
