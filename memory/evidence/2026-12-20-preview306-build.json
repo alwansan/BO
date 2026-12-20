@@ -1,0 +1,23 @@
+{
+  "version": 306,
+  "build": 50620344925,
+  "job": 156196534830,
+  "observer": 156196352098,
+  "source": "22e74a73eee09b9f34e043b1c4db4e8ef4273583",
+  "encryptedArtifact": 17364341369,
+  "metadataArtifact": 17364366374,
+  "apkBytes": 22345067,
+  "apkSha256": "116a81b75319d16ef43e12460e634477ed284ea38e830574793ca0f33033d36d",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "a26988327d2ac572c70c7572429f00cd431bb908ec93afb7a9950814cbb970d2",
+  "presentationLocalAndBuildSha256": "cf38462b8832f50ee98844ab77c5d72c7d423dd1f79b7ff7b3fa8b9da90b529c",
+  "importerLocalAndBuildSha256": "2bf4ced61f529f77a287841097aba65cf88f9517a0daf7780684f0d220a41bcf",
+  "dualRun": 50621392627,
+  "dualJob": 156199639472,
+  "lab": "f3d4f68eb055f4b5eee1fbcbec1387f6523e34b0",
+  "privateInputVerification": "success",
+  "postDispatchOnly": "153 lab tests; isolated edge rejected; five synthetic projections and four shifts passed. No gameplay or clone acceptance."
+}

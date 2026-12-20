@@ -1,3 +1,6 @@
+## [التجربة المزدوجة 306](https://github.com/alwansan/BO/actions/runs/50621392627)
+بدأت مرة واحدة على f3d4f68، job 156199639472. نجح التحقق من المدخلات. لا تكررها. راجع room_joined وinstalled_pair_matches_input وcontinued_behind وPRIOR/LATER وbody_pixel_hints وhost_action. تعديل رفض الحافة المنفردة وتشخيص shape_rejection جاء بعد الإطلاق. 153 اختبارًا و5 وضعيات إسقاط اصطناعية نجحت، دون إثبات اللعب المشترك.
+
 ## [بناء 306](https://github.com/alwansan/BO/actions/runs/50620344925) — 22e74a7
 بعد التحقق من البصمة وعدم التكرار شغّل dual واحدًا عبر fixture-provider. راجع installed_pair_matches_input وcontinued_behind وPRIOR/LATER. نجح 152 فحص مختبر و16 تجهيز. يفحص 8d528f5 ترويسة النسخة الخاصة عند غياب الاسم. لم يتم التحقق على الهاتف.
 

@@ -10,6 +10,8 @@ PALETTE = (bytes.fromhex("40c0ff"), bytes.fromhex("ffc040"))
 
 def silhouette(data, w, h, viewer, evidence=None):
     # Only export fixed categories. Never publish pixel coordinates or frames.
+    if evidence is not None:
+        evidence.pop("shape_rejection", None)
     def mark(reason):
         if evidence is not None:
             evidence["idle_palette"] = reason
@@ -17,10 +19,14 @@ def silhouette(data, w, h, viewer, evidence=None):
     if viewer not in (0, 1) or w <= h or h < 48 or len(data) != 3*w*h:
         mark("invalid-frame")
         return None
-    return _color_shape(data, w, h, PALETTE[viewer], mark)
+    return _color_shape(data, w, h, PALETTE[viewer], mark, evidence)
 
 
-def _color_shape(data, w, h, color, mark):
+def _color_shape(data, w, h, color, mark, evidence=None):
+    def reject(reason):
+        if evidence is not None:
+            evidence["shape_rejection"] = reason
+
     rows = {}
     pos = data.find(color)
     count = 0
@@ -48,7 +54,12 @@ def _color_shape(data, w, h, color, mark):
         return None
     mark("shape-mismatch")
     if not .14 <= width/height <= .43:
-        return None
+        return reject("aspect")
+    # A single stray palette pixel can shift the bounding-box center by
+    # the entire motion threshold. Require support for both horizontal edges.
+    if sum(row[0] == left for row in rows.values()) < 2 or sum(
+            row[-1] == right for row in rows.values()) < 2:
+        return reject("isolated-edge")
     # Require several rows each of narrow head, broad vest and split legs.
     head = torso = legs = 0
     for y, row in rows.items():
@@ -56,7 +67,7 @@ def _color_shape(data, w, h, color, mark):
         span = row[-1]-row[0]+1
         centered = abs(row[0]+row[-1]-left-right) <= width*.36
         if not centered:
-            return None
+            return reject("alignment")
         if f < .15 and .3*width <= len(row) <= span <= .8*width:
             head += 1
         if .22 <= f <= .47 and len(row) >= .65*width:
@@ -68,7 +79,7 @@ def _color_shape(data, w, h, color, mark):
     if head >= .07*height and torso >= .13*height and legs >= .14*height:
         mark("silhouette")
         return (w, h, (left+right)//2, bottom)
-    return None
+    return reject("head" if head < .07*height else "vest" if torso < .13*height else "split-legs")
 
 
 # Both idle RGB triplets use the same three distinct channel levels.

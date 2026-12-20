@@ -130,7 +130,33 @@ class BodyPixels(unittest.TestCase):
             evidence = {}
             self.assertEqual(bool(silhouette(frame, 160, 96, 0, evidence)),
                              result == "silhouette")
-            self.assertEqual(evidence, {"idle_palette": result})
+            expected = {"idle_palette": result}
+            if result == "shape-mismatch":
+                expected["shape_rejection"] = "split-legs"
+            self.assertEqual(evidence, expected)
+
+    def test_exact_rejection_detail_cannot_supply_a_pose(self):
+        from body_pixels import capture_silhouette
+        for viewer in (0, 1):
+            wide, tilted, narrow, stray = (self.image(viewer) for _ in range(4))
+            for frame, x in ((wide, 120), (tilted, 101), (stray, 99)):
+                i = 3*(30*160+x)
+                frame[i:i+3] = PALETTE[viewer]
+            second = 3*(31*160+101)
+            tilted[second:second+3] = PALETTE[viewer]
+            for y in range(25, 48):
+                i = 3*(y*160+70)
+                narrow[i:i+60] = bytes(15)+PALETTE[viewer]*10+bytes(15)
+            for frame, label in ((wide, "aspect"), (tilted, "alignment"), (narrow, "vest"),
+                                 (stray, "isolated-edge"),
+                                 (self.image(viewer, helmet=False), "head"),
+                                 (self.image(viewer, gap=False), "split-legs")):
+                info = {}
+                self.assertIsNone(capture_silhouette(frame, 160, 96, viewer, info))
+                self.assertEqual(info, dict(idle_palette="shape-mismatch",
+                                            near_idle_palette="shape-mismatch", shape_rejection=label))
+                self.assertTrue(silhouette(self.image(viewer), 160, 96, viewer, info))
+                self.assertNotIn("shape_rejection", info)
 
     def test_passive_background_distinguishes_camera_shift_and_blank(self):
         from body_pixels import background_samples
