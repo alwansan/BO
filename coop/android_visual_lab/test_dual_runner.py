@@ -411,6 +411,45 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(devices[1].adb.call_count, expected)
             devices[0].adb.assert_not_called()
 
+    def test_316_mixed_exit_needs_two_fresh_paired_left_samples(self):
+        from dual_runner import position_guest
+        from unittest.mock import Mock
+        def pair(n, label):
+            return {role: {"diagnostics": ["recent-pair-4m", "recent-guest-heading-90"],
+                           "clip_history": {"count": n, "tail": [side]*6}}
+                    for role, side in (("host", "inside"), ("guest", label))}
+        for case in ("left", "single", "right", "behind", "mixed", "rollback", "missing-host"):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for device in devices:
+                device.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            def interval(before, start, end, *, clip_window=None):
+                if start == [14, 15]:
+                    if case == "rollback":
+                        return None
+                    label = {"right": "off-right", "behind": "behind"}.get(case, "off-left")
+                    count = 1 if case == "single" else 4
+                    if case != "missing-host":
+                        clip_window["host"] = {"count": 3, "tail": ["inside"]*3}
+                    clip_window["guest"] = {"count": count, "tail": [label]*count}
+                    return {"host": ["recent-clip-sample-inside"], "guest": ["recent-clip-sample-"+label]
+                            + (["recent-clip-sample-outside"] if case == "mixed" else [])}
+                return {"host": ["recent-clip-sample-inside"], "guest": (
+                    ["recent-clip-sample-outside", "recent-clip-sample-behind"] if end == [14, 15]
+                    else ["recent-clip-sample-inside"])}
+            report = {}
+            with patch("dual_runner.turn_view_hint", return_value="unknown"), \
+                 patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", return_value=None), \
+                 patch("dual_runner.capture_scene_snapshot", side_effect=range(2, 20)), \
+                 patch("dual_runner.record_gpu_interval"), patch("dual_runner.touch_look_interval"), \
+                 patch("dual_runner.motion_allowed", return_value=True), \
+                 patch("dual_runner.summarize_story_pair", side_effect=[
+                     pair(n, "behind") for n in (80, 85, 90, 97)] + [pair(104, "off-left")]), \
+                 patch("dual_runner.action_interval", side_effect=interval):
+                self.assertEqual(position_guest(devices, [None, None], report), case != "rollback")
+            self.assertEqual(devices[1].adb.call_count, 4 if case == "left" else 3, case)
+            devices[0].adb.assert_not_called()
+
     def test_guest_travel_veto_does_not_count_as_motion(self):
         from dual_runner import position_guest
         from unittest.mock import Mock

@@ -699,6 +699,7 @@ def position_guest(devices, before, report, *, checkpoint=None):
                  "turn4", "turn5"):
         correction = step in ("turn4", "turn5")
         delayed = False
+        mixed_exit = False
         if correction:
             previous = report["sent"][-1]
             guest = report[previous].get("guest", [])
@@ -707,7 +708,11 @@ def position_guest(devices, before, report, *, checkpoint=None):
                 # Permit one read-only observation across the existing UI
                 # captures, with no intervening input. Never guess a side.
                 clips = [c for c in guest if c.startswith("recent-clip-sample-")]
-                if clips != ["recent-clip-sample-behind"] or last_end is None:
+                # 316 crossed the rear plane during turn3. These flags
+                # carry no direction; only a later interval can supply it.
+                mixed_exit = (step == "turn4" and set(clips) == {
+                    "recent-clip-sample-outside", "recent-clip-sample-behind"})
+                if last_end is None or (not mixed_exit and clips != ["recent-clip-sample-behind"]):
                     break
                 delayed = True
         advancing = step.startswith("forward")
@@ -744,7 +749,8 @@ def position_guest(devices, before, report, *, checkpoint=None):
         # A still-valid startup prefix can survive rollback of later rows.
         # Chain all positioning snapshots, including travel vetoes.
         if last_end is not None:
-            settled = action_interval(before, last_end, start)
+            fresh = {}
+            settled = action_interval(before, last_end, start, clip_window=fresh)
             if settled is None:
                 report["blocked"] = "settle-journal-changed" if delayed else "between-position-journal-changed"
                 return False
@@ -754,6 +760,13 @@ def position_guest(devices, before, report, *, checkpoint=None):
         behind = False
         if delayed:
             record_clip_checkpoint(report, "settled-" + previous, progress)
+            if mixed_exit:
+                report["turn3_exit_window"] = fresh
+                if any(fresh.get(role, {}).get("count", 0) < 2 or
+                       fresh[role]["tail"][-2:] != [label, label]
+                       for role, label in (("host", "inside"), ("guest", "off-left"))):
+                    report["correction_stopped_before"] = step
+                    break
             # 305 remained behind through settling with only 30 degrees
             # witnessed. Keep the existing two-turn budget and direction.
             clips = [[c for c in settled[r] if c.startswith("recent-clip-sample-")]
