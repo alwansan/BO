@@ -1,6 +1,7 @@
 """Two real app instances: ordinary UI, explicit adb transport, encrypted evidence."""
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import argparse
+import hashlib
 import json
 import os
 import runpy
@@ -829,6 +830,25 @@ def bootstrap_result(report, result, summary, role):
     return data
 
 
+def verify_installed_pair(host, guest, apk):
+    """Compare both single-APK installs to the workflow-verified input before Start."""
+    if host.serial == guest.serial or host.package != guest.package or not re.fullmatch(
+            r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+", host.package):
+        raise RuntimeError("Invalid pair identity")
+    with apk.open("rb") as stream:
+        expected = hashlib.file_digest(stream, "sha256").hexdigest().encode("ascii")
+    for device in (host, guest):
+        paths = device.adb("shell", "pm", "path", device.package).splitlines()
+        if len(paths) != 1 or not re.fullmatch(
+                rb"package:/data/app/(?:[A-Za-z0-9_~=+-]+/)?"
+                + re.escape(device.package.encode("ascii")) + rb"-[A-Za-z0-9_~=+-]+/base\.apk", paths[0]):
+            raise RuntimeError("Expected one installed base APK")
+        path = paths[0][len(b"package:"):]
+        result = device.adb("shell", "sha256sum", path.decode("ascii")).split()
+        if result != [expected, path]:
+            raise RuntimeError("Installed APK verification failed")
+
+
 def run(args):
     args.private.mkdir(parents=True, exist_ok=False)
     host = Device(args.host_serial, args.package, args.private / "host-pair")
@@ -937,6 +957,10 @@ def run(args):
                 raise RuntimeError("Join action not visible")
         confirm_pair(host, guest, label if summary["discovery_row_seen"] else None, summary)
         summary["room_joined"] = True
+        summary["pair_step"] = "verify-installed-pair"
+        summary["installed_pair_matches_input"] = False
+        verify_installed_pair(host, guest, args.apk)
+        summary["installed_pair_matches_input"] = True
         summary["pair_step"] = "start"
         summary["joined_via_discovery"] = summary["discovery_row_seen"] and not installed
         scene_before = [capture_scene_snapshot(device) for device in (host, guest)]

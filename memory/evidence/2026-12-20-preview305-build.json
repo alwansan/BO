@@ -1,0 +1,21 @@
+{
+  "version":305,
+  "build":50616163582,
+  "job":156183517660,
+  "source":"a86432aa8604fd455f87b8d491a10a1956f78eff",
+  "encryptedArtifact":17362935011,
+  "metadataArtifact":17361594824,
+  "apkBytes":22344823,
+  "apkSha256":"cf1e7d8bd2d6dcbf970891a8917ad6392ce74062ea8316c4e69065155a9f55ba",
+  "debugSignatureVerifiedByBuild":true,
+  "jniExportVerifiedByBuild":true,
+  "wire":14,
+  "profile":14,
+  "vulkanLocalAndBuildSha256":"b6a8e43f3822133e11118b26cf353f3aeed01b29e39779eaf6bc733be0d9a3c0",
+  "presentationLocalAndBuildSha256":"cf38462b8832f50ee98844ab77c5d72c7d423dd1f79b7ff7b3fa8b9da90b529c",
+  "dualRun":50617519834,
+  "dualJob":156187545712,
+  "lab":"a86432aa8604fd455f87b8d491a10a1956f78eff",
+  "privateInputVerification":"success",
+  "limits":"A single hash-verified input is used for both bootstraps. The installed base APK comparison was added after dispatch."
+}

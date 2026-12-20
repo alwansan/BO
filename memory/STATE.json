@@ -1,4 +1,12 @@
 {
+  "dec20Preview305": {
+    "build":50616163582,"job":156183517660,"status":"success",
+    "source":"a86432aa8604fd455f87b8d491a10a1956f78eff",
+    "sha256":"cf1e7d8bd2d6dcbf970891a8917ad6392ce74062ea8316c4e69065155a9f55ba",
+    "dual":{"run":50617519834,"job":156187545712,"lab":"a86432aa8604fd455f87b8d491a10a1956f78eff","mode":"dual","iso":"fixture-provider"},
+    "next":"Inspect room_joined, body_layer_diagnostic, body_pixel_hints and host_action. Do not repeat 305.",
+    "sharedGameplay":false
+  },
   "dec20Preview304": {
     "build":50613126808,"job":156173948792,"status":"success",
     "source":"88fd0d8a181ccc418361950a9bbf027fef90c44f",

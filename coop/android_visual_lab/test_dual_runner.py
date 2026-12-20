@@ -6,6 +6,33 @@ from dual_runner import capture_scene_snapshot, bootstrap_pair_serially, paired_
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_pre_start_installed_pair_verification(self):
+        import hashlib
+        from pathlib import Path
+        import tempfile
+        from unittest.mock import Mock
+        from dual_runner import verify_installed_pair
+        package = "org.bocoop.black.roomnet"
+        digest = hashlib.sha256(b"test").hexdigest().encode()
+        path = b"/data/app/~~A_B==/org.bocoop.black.roomnet-x_y-Z==/base.apk"
+        listing = b"package:"+path+b"\r\n"
+        result = digest+b"  "+path+b"\n"
+        def device(serial, rows=listing, output=result):
+            mock = Mock(serial=serial, package=package)
+            mock.adb.side_effect = [rows, output]
+            return mock
+        with tempfile.TemporaryDirectory() as tmp:
+            apk = Path(tmp)/"test.apk"
+            apk.write_bytes(b"test")
+            verify_installed_pair(device("a"), device("b"), apk)
+            for guest in (device("a"), device("b", listing*2), device("b", b""),
+                          device("b", listing.replace(b"~~A", b";cmd")),
+                          device("b", listing.replace(b"roomnet", b"other")),
+                          device("b", output=result.replace(digest, b"0"*64)),
+                          device("b", output=result+result), device("b", output=b"")):
+                with self.assertRaises(RuntimeError):
+                    verify_installed_pair(device("a"), guest, apk)
+
     def test_control_wait_is_read_only_bounded_and_rechecks_both_journals(self):
         from dual_runner import wait_for_control
         from unittest.mock import Mock
