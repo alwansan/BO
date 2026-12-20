@@ -303,11 +303,11 @@ def capture_scene_snapshot(device):
     return capture_snapshot(read, device.package, include_room_journal=True)
 
 
-def observe_single_start(devices, summary):
-    # Control trial: one host Start. No input during film or loading.
-    # The pause glyph is also present during gameplay on the stock HUD.
+def observe_start_only(devices, summary):
+    # Control trial: no lab input from the single host Start until both
+    # role-specific READY/COMMIT sequences have been independently checked.
     summary["after_start_cinematic_skip_attempts"] = {"host": 0, "guest": 0}
-    summary["post_start_mode"] = "observe-only"
+    summary["startup_mode"] = "host-start-only"
     started = time.monotonic()
     for sample in range(24):
         if sample >= 8 and time.monotonic() - started >= 720:
@@ -775,7 +775,7 @@ def run(args):
             raise RuntimeError("Host Start not enabled/visible")
         summary["host_start_pressed"] = True
         summary["pair_step"] = "post-start"
-        observe_single_start((host, guest), summary)
+        observe_start_only((host, guest), summary)
         summary["movement_gestures_sent"] = []
         summary["body_pixel_hints"] = {}
         current = [capture_scene_snapshot(d) for d in (host, guest)]
@@ -807,7 +807,7 @@ def run(args):
             role: summarize_confirm_interval(scene_before[i], scene_after[i])
             for i, role in enumerate(("host", "guest"))}
         summary["film_diagnostic"] = {
-            role: summarize_film_interval(scene_before[i], scene_after[i], include_trace=True)
+            role: summarize_film_interval(scene_before[i], scene_after[i], include_last=True)
             for i, role in enumerate(("host", "guest"))}
         summary["scene_gap_diagnostic"] = summarize_pair(
             scene_before[0], scene_after[0], scene_before[1], scene_after[1])

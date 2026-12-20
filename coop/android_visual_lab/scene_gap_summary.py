@@ -255,7 +255,7 @@ FILM = re.compile(rb"original_skip_video stage=([01]) pressed=([01]) skipoption=
                   rb"background=([01]) state=([012]) intro=([01])")
 
 
-def summarize_film_interval(before, after, *, include_last=False, include_trace=False):
+def summarize_film_interval(before, after, *, include_last=False):
     # observe_skip_video logs at most 32 changed states per process.
     # Stage 1 passed the background/state filter. Presses can be unrelated
     # to lab input and do not prove a film stopped or a mission loaded.
@@ -264,16 +264,17 @@ def summarize_film_interval(before, after, *, include_last=False, include_trace=
         return {"status": error}
     total = eligible = pressed = 0
     last_active = False
-    trace = []
     launch_seen = eligible_after_launch = False
+    transitions = []
     for row in rows:
         match = ROW.fullmatch(row)
         if not match or match[1] != after.identity[0]:
             return {"status": "invalid_snapshot"}
         payload = report_payload(match[2])
-        if include_last or include_trace:
+        if include_last:
             event = STAGE_OPEN.fullmatch(payload)
             if event and event[1] == b"4" and event[5] == b"1":
+                transitions.append("launch")
                 launch_seen = True
                 eligible_after_launch = False
         if not payload.startswith(b"original_skip_video"):
@@ -287,12 +288,10 @@ def summarize_film_interval(before, after, *, include_last=False, include_trace=
         total += 1
         eligible += stage
         pressed += stage * down
-        if include_trace:
-            category = ("background" if background else "past-playing" if state == 0 else
-                        "pre-play" if state == 1 else "eligible-intro" if stage and intro else
-                        "eligible" if stage else "in-range")
-            trace.append(("launch:" if launch_seen else "before-launch:") + category +
-                         (":pressed" if down else ""))
+        if include_last:
+            category = ("background" if background else "inactive" if state == 0 else
+                        "initializing" if state == 1 else "eligible" if stage else "prefilter")
+            transitions.append(category + ("-pressed" if down else ""))
         last_active = not background and state == 2 and not down
         if not last_active:
             eligible_after_launch = False
@@ -300,8 +299,8 @@ def summarize_film_interval(before, after, *, include_last=False, include_trace=
             eligible_after_launch = True
     return {"status": "observed" if total else "no_film_marker",
             "reports": total, "eligible_reports": eligible, "eligible_press_reports": pressed,
-            **({"transitions": trace} if include_trace else {}),
-            **({"last_active": last_active, "eligible_after_launch": eligible_after_launch} if include_last else {})}
+            **({"last_active": last_active, "eligible_after_launch": eligible_after_launch,
+                "transition_tail": transitions[-12:]} if include_last else {})}
 
 
 def released_movie_confirm(first, after):

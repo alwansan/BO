@@ -39,10 +39,6 @@
     "host": 1,
     "guest": 1
   },
-  "resource_open_hint": {
-    "host": "no-marker",
-    "guest": "both-types-same-folder"
-  },
   "stage_open_diagnostic": {
     "host": {
       "status": "observed",
@@ -84,6 +80,10 @@
         }
       ]
     }
+  },
+  "resource_open_hint": {
+    "host": "no-marker",
+    "guest": "both-types-same-folder"
   },
   "confirm_diagnostic": {
     "host": {

@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Control with one host Start, no cinematic gestures. Compare launch-relative film traces and direct opens.",
+    "next": "Compare single host Start without lab A inputs against 50564672238 guest READY and host launch only.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
