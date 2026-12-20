@@ -49,12 +49,15 @@ class OfflineScope(unittest.TestCase):
             b"BO_PREVIEW_TARGET_OTHER", b"BO_PREVIEW_FRONT_MISS", b"BO_PREVIEW_DISPLAY_1",
             b"BO_PREVIEW_LAYER_COMPOSED", b"BO_PREVIEW_DEPTH_FAR_BLOCKED",
             b"BO_PREVIEW_DEPTH_FAR_VISIBLE", b"BO_PREVIEW_DEPTH_FAR_MIXED",
-            b"BO_PREVIEW_BASE_MIXED", b"BO_PREVIEW_BANDS_LOW_DETAIL"))
+            b"BO_PREVIEW_BASE_MIXED", b"BO_PREVIEW_BANDS_LOW_DETAIL",
+            b"BO_PREVIEW_PRIOR_NONE", b"BO_PREVIEW_LATER_DRAW"))
         self.assertEqual(result["counts"], dict(DRAW_EXACT=1, TARGET_OTHER=1,
                                                 FRONT_MISS=1, DISPLAY_1=1, LAYER_COMPOSED=1,
                                                 DEPTH_FAR_BLOCKED=1, DEPTH_FAR_VISIBLE=1,
-                                                DEPTH_FAR_MIXED=1, BASE_MIXED=1, BANDS_LOW_DETAIL=1))
+                                                DEPTH_FAR_MIXED=1, BASE_MIXED=1, BANDS_LOW_DETAIL=1,
+                                                PRIOR_NONE=1, LATER_DRAW=1))
         for invalid in ([b"BO_PREVIEW_PRIVATE"], [b"BO_PREVIEW_DRAW_MISS"]*13,
+                        [b"BO_PREVIEW_PRIOR_DRAW"]*13, [b"BO_PREVIEW_LATER_CLEAR"]*13,
                         [b"BO_PREVIEW_LAYER_COMPOSED"]*13, [b"BO_PREVIEW_DEPTH_NO_BASE"]*13):
             self.assertEqual(preview_target_interval(log(), log(*invalid)),
                              {"status": "invalid-preview-trace"})

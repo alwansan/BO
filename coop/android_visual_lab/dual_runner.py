@@ -703,6 +703,7 @@ def position_guest(devices, before, report):
 def attempt_motion(devices, before, attempts, pixels, trace=None):
     if trace is None:
         trace = {}
+    last_end = None
     # Revalidate BOTH process identities and both journals before each gesture.
     # One active role at a time; captures remain private. Input is not motion proof.
     for index, role in enumerate(("host", "guest")):
@@ -721,6 +722,9 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
         progress = summarize_story_pair(before[0], host, before[1], guest)
         if not motion_allowed(progress):
             trace["blocked"] = "journal-recheck"
+            return
+        if last_end is not None and action_interval(before, last_end, (host, guest)) is None:
+            trace["blocked"] = "between-moves-journal-changed"
             return
         record_clip_checkpoint(trace, role + "-move", progress)
         devices[index].adb(*commands[index])
@@ -745,6 +749,8 @@ def attempt_motion(devices, before, attempts, pixels, trace=None):
             gate = trace[role + "-move-" + view]
             after.append(measure_capture(captures[i], i, gate.setdefault("after", {})))
         pixels[role] = summarize_motion(index, baseline, after)
+        last_end = end
+    return last_end
 
 
 def host_action_allowed(pixels):
@@ -758,7 +764,7 @@ def host_action_allowed(pixels):
     return True
 
 
-def attempt_host_action(devices, before, report):
+def attempt_host_action(devices, before, report, motion_end):
     # Fresh fixture: native/touch.cpp kTwoFinger fire, When::Play only.
     host, guest = devices
     for viewer, device in ((1, guest), (0, host)):
@@ -771,7 +777,8 @@ def attempt_host_action(devices, before, report):
         if not game_stick(device, image, xml, 1, evidence):
             return
     start = [capture_scene_snapshot(d) for d in devices]
-    if not motion_allowed(summarize_story_pair(before[0], start[0], before[1], start[1])):
+    if motion_end is None or action_interval(before, motion_end, start) is None:
+        report["blocked"] = "before-action-journal-changed"
         return
     x, y = str(round(.924*width)), str(round(.66*height))
     host.adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "2400")
@@ -978,13 +985,14 @@ def run(args):
         progress = summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])
         progress = observe_late_scene((host, guest), scene_before, progress, summary)
         summary["motion_gate"] = {"initial_order_ok": motion_allowed(progress)}
+        motion_end = None
         if wait_for_control((host, guest), scene_before, progress, summary["motion_gate"]) and position_guest(
                 (host, guest), scene_before, summary.setdefault("guest_positioning", {})):
-            attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"],
-                           summary["body_pixel_hints"], summary["motion_gate"])
+            motion_end = attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"],
+                                        summary["body_pixel_hints"], summary["motion_gate"])
         summary["host_action"] = {"host_gesture_sent": False}
         if host_action_allowed(summary["body_pixel_hints"]):
-            attempt_host_action((host, guest), scene_before, summary["host_action"])
+            attempt_host_action((host, guest), scene_before, summary["host_action"], motion_end)
     except Exception as error:
         summary["error"] = type(error).__name__
         (args.private / "failure-stage.txt").write_text(str(error))

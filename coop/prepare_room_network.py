@@ -58,7 +58,24 @@ def observe_body_samples(text, name):
                 '#include <vulkan/vulkan.h>\n#include <sys/system_properties.h>', name)
     text = once(text, 'struct Target {', '''struct Target {
     unsigned previewSerial = 0;
-    uint64_t previewLayerId = 0;''', name)
+    uint64_t previewLayerId = 0;
+    uint64_t depthDrawFrame = 0, depthProbeId = 0;''', name)
+    # Track submissions only. A depth-enabled draw can still be clipped or
+    # discarded, and a partial clear invalidates the prior hint conservatively.
+    anchor = '    vkCmdClearAttachments(Cb(), 1, &ca, uint32_t(rs.size()), rs.data());'
+    text = once(text, anchor, anchor + '''
+    if (t.depth && (flags & kClearZ)) {
+        t.depthDrawFrame = 0;
+        if (previewDepthId_ && t.depthProbeId == previewDepthId_)
+            previewDepthCleared_ = true;
+    }''', name)
+    anchor = '    if (a.buffer_count) vkCmdBindVertexBuffers(Cb(), 0, a.buffer_count, vbufs, voffs);'
+    text = once(text, anchor, anchor + '''
+    if (draw_ds_ && k.zen && k.zwrite && !roomBody) {
+        draw_ds_->depthDrawFrame = previewFrame_;
+        if (previewDepthId_ && draw_ds_->depthProbeId == previewDepthId_ && !previewDepthCleared_)
+            previewDepthLater_ = true;
+    }''', name)
     # Keep world depth testing but isolate the synthetic guest from later
     # scene color passes. Only combine the layer on its matching present.
     text = once(text, 'float4 psmain(O i) : SV_Target {\n    float4 c = 0;',
@@ -110,7 +127,13 @@ float4 psmain(O i) : SV_Target {
     RenderUi();
     if (dynamic_)''', name)
     text = once(text, '    Submit(false, shown);',
-                '''    if (!previewActive_ && previewLayer_.img) Retire(previewLayer_.img);
+                '''    if (previewDepthId_) {
+        LOGR("BO_PREVIEW_LATER_%s", previewDepthLater_ ? "DRAW" :
+             previewDepthCleared_ ? "CLEAR" : "NONE");
+        previewDepthId_ = 0;
+    }
+    ++previewFrame_;
+    if (!previewActive_ && previewLayer_.img) Retire(previewLayer_.img);
     previewActive_ = 0;
     Submit(false, shown);''', name)
     text = once(text, '    struct Alloc {\n        VkBuffer buf;',
@@ -133,6 +156,8 @@ float4 psmain(O i) : SV_Target {
     text = once(text, '    struct Frame {', '''    unsigned bodyDraws_ = 0;
     struct PreviewSample { Buffer buffer{}; unsigned pixels = 0; bool front = false; };
     unsigned previewCount_ = 0, previewPending_ = 0, previewDepthCount_ = 0;
+    uint64_t previewFrame_ = 1, previewDepthId_ = 0;
+    bool previewDepthLater_ = false, previewDepthCleared_ = false;
     bool requestBodyQuery_ = false;
     struct Frame {
         PreviewSample preview[2]{};
@@ -203,6 +228,11 @@ float4 psmain(O i) : SV_Target {
         }
         if (measure && separate && previewDepthCount_ < 12u) {
             ++previewDepthCount_;
+            if (!previewDepthId_) {
+                draw_ds_->depthProbeId = previewDepthId_ = previewDepthCount_;
+                previewDepthLater_ = previewDepthCleared_ = false;
+                LOGR("BO_PREVIEW_PRIOR_%s", draw_ds_->depthDrawFrame == previewFrame_ ? "DRAW" : "NONE");
+            }
             // QEMU only. Paired LEQUAL/GREATER tests at the clear
             // plane, then GREATER at the normal body depth. No attachment writes.
             if (!k.sten && !k.zbias && k.zslope == 0 &&

@@ -473,11 +473,11 @@ class MotionTests(unittest.TestCase):
                               tuple(b"1795000000000 " + c for c in codes)))
             return result
         moved = b"PAIR_RECENT_HOST_ONLY_POSE_DELTA"
-        for revoke in (True, False):
+        for revoke in (True, False, "rollback"):
             devices = (Mock(package="app"), Mock(package="app"))
             for device in devices:
                 device.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
-            events = pair() + pair(moved) + pair(moved) + pair(moved,
+            events = pair() + pair(moved) + (pair() if revoke == "rollback" else pair(moved)) + pair(moved,
                 b"ORIGINAL_LOCAL_RUNNING_SCENE_REVOKED" if revoke else b"PAIR_RECENT_GUEST_ONLY_POSE_DELTA")
             sent, hints, trace = [], {}, {}
             with patch("dual_runner.turn_view_hint", return_value="changed-samples"), \
@@ -485,6 +485,11 @@ class MotionTests(unittest.TestCase):
                  patch("dual_runner.measure_capture", return_value=None), \
                  patch("dual_runner.capture_scene_snapshot", side_effect=events):
                 attempt_motion(devices, pair(initial=True), sent, hints, trace)
+            if revoke == "rollback":
+                self.assertEqual(sent, ["host"])
+                devices[1].adb.assert_not_called()
+                self.assertEqual(trace["blocked"], "between-moves-journal-changed")
+                continue
             self.assertEqual(sent, ["host", "guest"])
             self.assertEqual(trace["clip_before"]["guest-move"]["host"], {"count": 0, "tail": []})
             self.assertEqual(trace["host-move-pose-hints"],
@@ -522,7 +527,7 @@ class MotionTests(unittest.TestCase):
                  patch("dual_runner.png_size", return_value=(960, 540)), \
                  patch("dual_runner.measure_capture", side_effect=poses) as measure, \
                  patch("dual_runner.capture_scene_snapshot") as snapshot:
-                attempt_host_action(devices, [None, None], report)
+                attempt_host_action(devices, [None, None], report, None)
             self.assertEqual([c.args[1] for c in measure.call_args_list], [1, 0][:len(poses)])
             self.assertEqual(report["blocked"], "current-silhouette-unconfirmed")
             snapshot.assert_not_called()
@@ -540,7 +545,7 @@ class MotionTests(unittest.TestCase):
         before = [snap(r) for r in roles]
         prior = b"ORIGINAL_AUTHORED_PROP_PART_DEPLETION_OBSERVED"
         start = [snap(r, *(code for _, code in STORY_STEPS[r]), prior) for r in roles]
-        for abort in (False, True):
+        for abort in (False, True, "rollback"):
             devs = (Mock(package="app"), Mock(package="app"))
             for d in devs:
                 d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
@@ -551,8 +556,12 @@ class MotionTests(unittest.TestCase):
             with patch("dual_runner.measure_capture", return_value=True), \
                  patch("dual_runner.png_size", return_value=(1280,720)), patch(
                     "dual_runner.capture_scene_snapshot", side_effect=start+end):
-                attempt_host_action(devs, before, report)
+                attempt_host_action(devs, before, report, end if abort == "rollback" else start)
             devs[1].adb.assert_not_called()
+            if abort == "rollback":
+                devs[0].adb.assert_not_called()
+                self.assertEqual(report["blocked"], "before-action-journal-changed")
+                continue
             devs[0].adb.assert_called_once()
             self.assertTrue(report["host_gesture_sent"])
             if abort:
