@@ -1,0 +1,2 @@
+## 2026-12-20 — [بناء 308](https://github.com/alwansan/BO/actions/runs/50627410702) على [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop)
+بدأ عند a18648c بعد 157 اختبار مختبر و16 اختبار تجهيز. المتابعة مضبوطة للبناء. تحقق من النتيجة والبصمة وملفات المصدر، واقرأ OFFLINE_PREVIEW في 304 وتحقق من عدم وجود تجربة 308 قبل تشغيل dual واحدة عبر fixture-provider. حدّث المتابعة عند الإطلاق. لا تكرر 307.

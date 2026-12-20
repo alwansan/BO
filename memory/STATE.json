@@ -1,4 +1,5 @@
 {
+  "dec20Preview308":{"build":50627410702,"source":"a18648c288b95a54305eb123a4e0e669ae1b5905","atDispatch":"in_progress","next":"Verify build and digest, check offline 304 and duplicates before one paired fixture-provider trial."},
   "dec20Dual307":{"run":50624163251,"result":"host-only silhouette after guest move","evidence":"memory/evidence/2026-12-20-preview307-dual.json","gameplay":false,"next":"New build: back away separately, inspect alternate colors and depth clears. Never repeat 307."},
   "dec20BootOcclusion": {
     "base":"1130a8d59dbbbea8b770b0e7047f0c8de30ae12e","visualTests":156,"evidence":"memory/evidence/2026-12-20-passive-boot-occlusion.json",
