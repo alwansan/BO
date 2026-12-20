@@ -268,6 +268,32 @@ def body_gpu_interval(before, after):
     return dict(status="observed" if any(counts.values()) else "no-marker", **counts)
 
 
+def pair_present_interval(before, after):
+    """Counts of two-second buckets containing each state, not frame counts."""
+    error, rows = _native_delta(before, after)
+    if error:
+        return {"status": error}
+    masks = []
+    for row in rows:
+        match = ROW.fullmatch(row)
+        if not match or match[1] != after.identity[0]:
+            return {"status": "invalid_snapshot"}
+        payload = report_payload(match[2])
+        if not payload.startswith(b"BO_PAIR_PRESENT"):
+            continue
+        marker = re.fullmatch(rb"BO_PAIR_PRESENT_([1-9]|1[0-5])", payload)
+        if not marker or len(masks) >= 180:
+            return {"status": "invalid-present-trace"}
+        masks.append(int(marker[1]))
+    # The first bucket may include events from before the gesture.
+    if len(masks) < 2:
+        return {"status": "partial" if masks else "no-marker"}
+    counts = {name: sum(bool(mask & bit) for mask in masks[1:])
+              for bit, name in ((1, "no_request"), (2, "not_composed"),
+                                (4, "composed"), (8, "no_swap_image"))}
+    return dict(status="observed", buckets=len(masks)-1, **counts)
+
+
 def touch_look_interval(before, after):
     # Separate budgets per event. Counts are not one-to-one with gestures:
     # finger-down assigns Look, while TakeMouse drains accumulated deltas.

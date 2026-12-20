@@ -537,11 +537,13 @@ class MotionTests(unittest.TestCase):
                 info["idle_palette"] = "silhouette"
                 return (960, 540, 123, 456, {"private": 1})
             report = {}
-            with patch("dual_runner.capture_scene_snapshot", side_effect=range(6)), \
+            with patch("dual_runner.record_gpu_interval") as gpu, \
+                 patch("dual_runner.capture_scene_snapshot", side_effect=range(6)), \
                  patch("dual_runner.action_interval", side_effect=[{}, None if revoke else {}, {}]) as check, \
                  patch("dual_runner.measure_capture", side_effect=measure) as read:
                 observe_unconfirmed_bodies(devices, [], ["previous"], report)
             self.assertEqual(len(report["samples"]), count)
+            self.assertEqual(gpu.call_count, count)
             self.assertEqual(read.call_count, 2*count)
             self.assertEqual(check.call_args_list[1].args[1], [0, 1])
             self.assertEqual(report.get("stopped"), "journal-changed" if revoke else None)

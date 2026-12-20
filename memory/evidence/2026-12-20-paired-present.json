@@ -1,0 +1,9 @@
+{
+  "base": "576a6161d09a817c439b45029deea6fb4aa04d57",
+  "excludedFrom": 50661673569,
+  "vulkan": "a36b2b2d32b4857b18d4ba42ab054619aa281975080eb67a4519ff29bc53abed",
+  "scope": "QEMU after first paired body request. Two-second presence masks, up to 180 reports. Ignore first interval bucket. No image readback, no gameplay authorization or pixel proof.",
+  "tests": 170,
+  "staged": "test_body_query_follows_frame_lifetime passed",
+  "cpp": "Isolated ReportPairPresent UBSan: inactive silent, masks 2 and 13, cap 180. Full Android compilation pending."
+}

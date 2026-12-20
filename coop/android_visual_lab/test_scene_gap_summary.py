@@ -24,6 +24,19 @@ class SceneGapTests(unittest.TestCase):
         self.anchor = row(1, b"unrelated private text 123.45.67.89")
         self.before = snap(self.anchor)
 
+    def test_pair_present_buckets_skip_crossing_and_reject_bad_masks(self):
+        from scene_gap_summary import pair_present_interval
+        def trace(*masks):
+            return pair_present_interval(self.before, snap(self.anchor, *(
+                row(i+2, b"BO_PAIR_PRESENT_"+mask) for i, mask in enumerate(masks))))
+        self.assertEqual(trace()["status"], "no-marker")
+        self.assertEqual(trace(b"15"), {"status": "partial"})
+        self.assertEqual(trace(b"15", b"5", b"6", b"8"), dict(
+            status="observed", buckets=3, no_request=1, not_composed=1, composed=2, no_swap_image=1))
+        for bad in (b"0", b"01", b"16", b"4 private"):
+            self.assertEqual(trace(b"4", bad), {"status": "invalid-present-trace"})
+        self.assertEqual(trace(*([b"4"]*181)), {"status": "invalid-present-trace"})
+
     def test_window_hints_skip_first_per_channel_and_reject_wrong_role(self):
         from scene_gap_summary import motion_window_hints
         local = b"ORIGINAL_LOCAL_POSE_WINDOW_"

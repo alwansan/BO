@@ -143,7 +143,7 @@ def profile_importer(text):
 
 def observe_body_samples(text, name):
     text = once(text, '#include <vulkan/vulkan.h>',
-                '#include <vulkan/vulkan.h>\n#include <sys/system_properties.h>', name)
+                '#include <vulkan/vulkan.h>\n#include <sys/system_properties.h>\n#include <chrono>', name)
     text = once(text, 'struct Target {', '''struct Target {
     unsigned previewSerial = 0;
     uint64_t previewLayerId = 0;
@@ -180,6 +180,11 @@ float4 psmain(O i) : SV_Target {
     if (offlineBody || pairedBody) {
         char emulator[PROP_VALUE_MAX]{};
         if (__system_property_get("ro.kernel.qemu", emulator) == 1 && emulator[0] == '1') {
+            if (pairedBody) pairTracking_ = pairRequested_ = true;
+            else {
+                pairTracking_ = pairRequested_ = pairComposed_ = false;
+                pairMask_ = 0;
+            }
             if (!draw_rt_ || !draw_ds_ || !k.zen || k.zwrite || k.blend ||
                 !StartPreviewLayer(*draw_rt_)) return;
             separate = true;
@@ -210,6 +215,7 @@ float4 psmain(O i) : SV_Target {
         vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, previewPipe);
         BindSet(previewSet, cbuf.off, cbuf.off);
         vkCmdDraw(cb, 3, 1, 0, 0);
+        pairComposed_ = pairRequested_;
         if (previewReports_++ < 12u) LOGR("BO_PREVIEW_LAYER_COMPOSED");
     }
     RenderUi();
@@ -220,6 +226,7 @@ float4 psmain(O i) : SV_Target {
              previewDepthLater_ ? "DRAW" : "NONE");
         previewDepthId_ = 0;
     }
+    ReportPairPresent(shown);
     ++previewFrame_;
     if (!previewActive_ && previewLayer_.img) Retire(previewLayer_.img);
     previewActive_ = 0;

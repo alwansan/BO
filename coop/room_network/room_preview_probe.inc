@@ -61,6 +61,21 @@
     Target previewLayer_{};
     uint64_t previewSequence_ = 0, previewActive_ = 0;
     unsigned previewReports_ = 0;
+    // QEMU paired path only. Bucket command recording, never pixel visibility.
+    bool pairTracking_ = false, pairRequested_ = false, pairComposed_ = false;
+    unsigned pairMask_ = 0, pairReports_ = 0;
+    std::chrono::steady_clock::time_point pairNext_{};
+    void ReportPairPresent(bool shown) {
+        if (!pairTracking_ || pairReports_ >= 180u) return;
+        pairMask_ |= !shown ? 8u : pairComposed_ ? 4u : pairRequested_ ? 2u : 1u;
+        pairRequested_ = pairComposed_ = false;
+        const auto now = std::chrono::steady_clock::now();
+        if (now < pairNext_) return;
+        LOGR("BO_PAIR_PRESENT_%u", pairMask_);
+        pairNext_ = now + std::chrono::seconds(2);
+        ++pairReports_;
+        pairMask_ = 0;
+    }
     bool StartPreviewLayer(Target& source) {
         previewActive_ = 0;
         auto& im = previewLayer_.img;

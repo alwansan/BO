@@ -20,7 +20,8 @@ from startup_policy import cinematic_overlay, normal_difficulty_target
 from scene_gap_summary import (capture_snapshot, summarize_pair,
                                summarize_story_pair, summarize_gate_pair, summarize_film_interval,
                                summarize_confirm_interval, summarize_stage_opens, resource_open_hint,
-                               touch_look_interval, body_gpu_interval, preview_target_interval)
+                               touch_look_interval, body_gpu_interval, preview_target_interval,
+                               pair_present_interval)
 
 
 def room_menu_back_key(tsv):
@@ -676,6 +677,9 @@ def left_correction_needed(previous, progress, behind=False):
 
 def record_gpu_interval(report, step, start, end):
     # Results are asynchronous. These are log windows, not frame IDs.
+    report.setdefault("present_windows", {})[step] = {
+        role: pair_present_interval(start[i], end[i])
+        for i, role in enumerate(("host", "guest"))}
     report.setdefault("gpu_windows", {})[step] = {
         role: body_gpu_interval(start[i], end[i])
         for i, role in enumerate(("host", "guest"))}
@@ -868,6 +872,7 @@ def observe_unconfirmed_bodies(devices, before, last_end, report):
                 report["stopped"] = "journal-changed"
                 return
             result = {"clips": clips}
+            record_gpu_interval(result, "settle", last_end, end)
             for viewer, role in enumerate(("host", "guest")):
                 result[role] = {}
                 measure_capture(frames[viewer], viewer, result[role])
