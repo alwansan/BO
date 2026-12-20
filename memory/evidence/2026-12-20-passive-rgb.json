@@ -1,0 +1,12 @@
+{
+  "base": "4c9957040c25f37fe9fb4480694b131173e9ff07",
+  "excludedFromRun": 50636684702,
+  "tests": 163,
+  "scope": "Synthetic 12 pixel pan with repeating green and changing red/blue. Old classifier reported stable samples. RGB comparison reports changed samples and blocks host action. Unchanged control accepted; 14 vs 15 changed pixel boundary verified.",
+  "projection": {
+    "poses": 5,
+    "shifts": 4,
+    "bootOcclusionsRejected": 5
+  },
+  "gameplay": false
+}

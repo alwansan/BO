@@ -4,6 +4,36 @@ from body_pixels import PALETTE, silhouette, summarize_motion
 
 
 class BodyPixels(unittest.TestCase):
+    def test_pan_with_repeating_green_blocks_host_action(self):
+        from body_pixels import background_samples, background_hint
+        from dual_runner import host_action_allowed
+        def pose(shift, pan):
+            frame = self.image(1, shift)
+            for y in range(96):
+                for x in range(160):
+                    i = 3*(160*y+x)
+                    if not frame[i]:
+                        frame[i:i+3] = bytes(((x+pan)*7%251, (x+pan)%2*200, (x+pan)*9%251))
+            p = silhouette(frame, 160, 96, 1)
+            return (*p, background_samples(frame, p))
+        a, b, drift = pose(0, 0), pose(12, 0), pose(12, 12)
+        good = summarize_motion(0, [a, a], [a, b])
+        changed = summarize_motion(0, [a, a], [a, drift])
+        self.assertTrue(host_action_allowed(dict(host=good, guest=good)))
+        self.assertTrue(changed["passive_view_shift"])
+        self.assertEqual(changed["passive_background"], "changed-samples")
+        self.assertFalse(host_action_allowed(dict(host=changed, guest=good)))
+        for size in (144, 431, 433):
+            self.assertEqual(background_hint(a, (*a[:4], {k: bytes(size) for k in a[4]})), "unknown")
+        for count, expected in ((14, "stable-samples"), (15, "changed-samples")):
+            tiles = dict(a[4])
+            key = next(iter(tiles))
+            tile = bytearray(tiles[key])
+            for i in range(count):
+                tile[3*i + i%3] ^= 128
+            tiles[key] = tile
+            self.assertEqual(background_hint(a, (*a[:4], tiles)), expected)
+
     def test_partial_alternate_color_is_diagnostic_only(self):
         from body_pixels import capture_silhouette
         for viewer in (0, 1):

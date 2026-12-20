@@ -1,3 +1,6 @@
+## 2026-12-20 — [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop) بعد 4c99570
+[310](https://github.com/alwansan/BO/actions/runs/50636684702) جارية عند الفحص، لا تكررها. افحص room_joined واختيار الملف وفتح الصورة وREADY/COMMIT ثم الحركة. بعد الإطلاق أضفنا مقارنة RGB للخلفية لمنع احتساب انزياح الكاميرا حركةً عند تكرار الأخضر. نجح 163 اختبارًا وفحص الإسقاط الاصطناعي. لا إثبات للعب. memory/evidence/2026-12-20-passive-rgb.json
+
 ## 2026-12-20 — [تجربة 310](https://github.com/alwansan/BO/actions/runs/50636684702) على [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop)
 نجح بناء 50635218194 عند 6a1ccec وتطابقت البصمات الثلاث. أعدنا قراءة OFFLINE_PREVIEW في 304. تجربة واحدة عند 234f9ee، job 156247397005، لا تكررها. افحص chooser_action_attempted وchooser_action_accepted ثم اختيار الملف وفتحه وroom_joined وextra_journal_samples وفتح الموارد وREADY/COMMIT والحركة. بعد الإطلاق أضفنا فحص نتيجة الأداة ورصد منتقي الملفات بشكل مستقل. نجح 162 اختبارًا. memory/evidence/2026-12-20-preview310-build.json
 

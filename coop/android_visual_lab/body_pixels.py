@@ -156,9 +156,9 @@ def background_samples(data, pose):
             continue
         for row in (27, 40, 53):
             y = h*row//100
-            tile = tuple(data[3*((y+j)*w+x+i)+1]
-                         for j in range(-6, 6) for i in range(-6, 6))
-            if sum(abs(tile[i]-tile[i-1]) >= 12 for i in range(144) if i % 12) >= 16:
+            tile = b"".join(data[3*((y+j)*w+x-6):3*((y+j)*w+x+6)] for j in range(-6, 6))
+            # Keep the original green texture threshold for admission.
+            if sum(abs(tile[i]-tile[i-3]) >= 12 for i in range(1, 432, 3) if i % 36 != 1) >= 16:
                 patches[col, row] = tile
     return patches
 
@@ -169,8 +169,19 @@ def background_hint(a, b):
     common = a[4].keys() & b[4].keys()
     if len({col for col, row in common}) < 2 or len({row for col, row in common}) < 2:
         return "unknown"
-    stable = sum(sum(abs(x-y) <= 8 for x, y in zip(a[4][k], b[4][k])) >= 130 for k in common)
-    return "stable-samples" if stable == len(common) else "changed-samples"
+    for k in common:
+        left, right = a[4][k], b[4][k]
+        # Turn and offline review probes also use this helper with 144
+        # single-channel values. Never mix the two layouts or count bytes
+        # as independent pixels in a full RGB tile.
+        if len(left) != len(right) or len(left) not in (144, 432):
+            return "unknown"
+        stride = len(left) // 144
+        matches = sum(all(abs(left[i+c]-right[i+c]) <= 8 for c in range(stride))
+                      for i in range(0, len(left), stride))
+        if matches < 130:
+            return "changed-samples"
+    return "stable-samples"
 
 
 def _turn_patches(data, w, h):

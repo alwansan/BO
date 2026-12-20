@@ -1,0 +1,2 @@
+## 2026-12-20 — [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop) بعد 4c99570
+[310](https://github.com/alwansan/BO/actions/runs/50636684702) جارية عند الفحص، لا تكررها. افحص room_joined واختيار الملف وفتح الصورة وREADY/COMMIT ثم الحركة. بعد الإطلاق أضفنا مقارنة RGB للخلفية لمنع احتساب انزياح الكاميرا حركةً عند تكرار الأخضر. نجح 163 اختبارًا وفحص الإسقاط الاصطناعي. لا إثبات للعب. memory/evidence/2026-12-20-passive-rgb.json
