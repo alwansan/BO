@@ -60,6 +60,12 @@
       "hostStart": true,
       "gestures": [],
       "sharedGameplay": false
+    },
+    "afterDispatchMovieCheck": {
+      "source": "1a1e54e95e3a6911c5785ce048d6df25548baf5b",
+      "visualLab": 115,
+      "inRun50564672238": false,
+      "scope": "Second confirmation requires post-launch eligible film and no direct kernel resource success markers."
     }
   },
   "dec20Preview291": {
