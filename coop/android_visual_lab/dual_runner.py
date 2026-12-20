@@ -744,10 +744,13 @@ def bootstrap_result(report, result, summary, role):
         last = attempts[-1]
         checks = last.get("foreground_checks")
         keys = ("process", "focus", "resumed", "screen", "blocked")
-        if (isinstance(checks, list) and 1 <= len(checks) <= 2 and
+        if (isinstance(checks, list) and 1 <= len(checks) <= 3 and
                 all(isinstance(row, dict) and all(type(row.get(k)) is bool for k in keys)
                     for row in checks)):
             hints[role]["foreground_checks"] = [{k: row[k] for k in keys} for row in checks]
+            allowed = ("app", "empty", "unavailable", "mixed", "foreign", "blocked")
+            if all(row.get("screen_state") in allowed for row in checks):
+                hints[role]["screen_states"] = [row["screen_state"] for row in checks]
         hints[role]["launch_result"] = ("foreground-confirmed" if last.get("foreground_confirmed") is True
                                         else "accepted" if last.get("accepted") is True
                                         else "no-return" if last.get("returncode") is None else "unconfirmed")

@@ -65,6 +65,22 @@ class VisualRunnerTests(unittest.TestCase):
             self.assertEqual(checks[-1]["blocked"], not accepted)
         self.assertFalse(self.launch_fixture(pid=b"", samples=[b"<hierarchy/>", ok])["launch_requested"])
 
+    def test_late_screen_requires_fresh_complete_probe_without_second_launch(self):
+        ok = b'<hierarchy><node package="game.test"/></hierarchy>'
+        other = ok.replace(b"game.test", b"foreign")
+        mixed = ok.replace(b"</hierarchy>", b'<node package="android"/></hierarchy>')
+        modal = ok.replace(b'game.test"', b'game.test" resource-id="android:id/aerr_wait"')
+        for last, state in ((ok, "app"), (other, "foreign"), (mixed, "mixed"), (modal, "blocked")):
+            result = self.launch_fixture(samples=[RuntimeError("private"), b"<hierarchy/>", last])
+            checks = result["launch_attempts"][0]["foreground_checks"]
+            self.assertEqual([c["screen_state"] for c in checks], ["unavailable", "empty", state])
+            self.assertEqual(result["launch_requested"], state == "app")
+        for args in (dict(focus="other/.Main"), dict(resumed="game.test/.Other"), dict(pid=b"")):
+            result = self.launch_fixture(samples=[other, other], **args)
+            self.assertEqual(len(result["launch_attempts"][0]["foreground_checks"]), 2)
+            self.assertFalse(result["launch_requested"])
+        self.assertFalse(self.launch_fixture(samples=[other, modal])["launch_requested"])
+
     def test_display_focus_missing_falls_back_but_conflicts_do_not(self):
         self.assertTrue(self.launch_fixture(displays=b"")["launch_requested"])
         for display in (b"mCurrentFocus=null", b"mCurrentFocus=Window{abc u0 other.app/.Main}",

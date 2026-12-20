@@ -125,9 +125,14 @@ def launch_activity(adb, private, summary, package, activity, wait=False):
             b"timeout\nstdout:\n" + (error.stdout or b"")
             + b"\nstderr:\n" + (error.stderr or b""))
     checks = record["foreground_checks"] = []
-    for index in range(2):
+    for index in range(3):
+        if index == 2:
+            # A late foreground process can precede its accessibility tree.
+            # Never substitute the prior sample for any final predicate.
+            if not all(checks[-1][k] for k in ("process", "focus", "resumed")):
+                break
         if index:
-            time.sleep(5)
+            time.sleep(5 if index == 1 else 8)
             prefix = prefix.with_name(prefix.name + "-settled")
         check = foreground_probe(adb, prefix, package, activity, record["returncode"] is None)
         checks.append(check)
@@ -174,8 +179,11 @@ def foreground_probe(adb, prefix, package, activity, timed_out):
         blocked = any("aerr_" in n.get("resource-id", "") or
                       n.get("resource-id") == "android:id/alertTitle" for n in nodes)
         ui_ok = ui_ok and not blocked
+        screen_state = ("blocked" if blocked else "app" if ui_ok else "empty" if not nodes
+                        else "mixed" if any(n.get("package") == package for n in nodes) else "foreign")
     except (RuntimeError, ValueError, ET.ParseError, OSError, subprocess.TimeoutExpired):
         ui_ok = False
+        screen_state = "unavailable"
     component = re.escape(package) + r"/[A-Za-z0-9_.$]+"
     windows = probes.get("window", probes.get("display", ""))
     focus = re.search(r"mCurrentFocus=Window\{[^}\n]*\s(" + component + r")\}",
@@ -188,6 +196,7 @@ def foreground_probe(adb, prefix, package, activity, timed_out):
         "focus": bool(windows.count("mCurrentFocus=") == 1 and focus and focus[1] == activity),
         "resumed": bool(resumed and resumed[1] == activity),
         "screen": ui_ok,
+        "screen_state": screen_state,
         "blocked": blocked,
     }
 

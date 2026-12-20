@@ -10,7 +10,7 @@
       "touchUBSanSynthetic": true
     },
     "sharedGameplay": false,
-    "next": "Check per-turn guest_look, cumulative touch_look_diagnostic (48 reports per category), heading and clip planes. No owner monitoring.",
+    "next": "Inspect delayed guest launch screen states, then turn evidence. No gameplay in 50581792889.",
     "job": 156074013842,
     "sha256": "0c67f42d829bb369b7552ce433cf53ce0e91362283d37db86f1e8badf8bbd437",
     "bytes": 22334335,
@@ -26,8 +26,12 @@
       "run": 50581792889,
       "job": 156076370537,
       "lab": "7cced09bf145f3fae9f2b3931b099a0d07ac2021",
-      "status": "in_progress",
-      "mode": "fixture-provider"
+      "status": "failure",
+      "mode": "fixture-provider",
+      "step": "guest-bootstrap",
+      "error": "CalledProcessError",
+      "roomJoined": false,
+      "hostStart": false
     }
   },
   "dec20Preview294Phone": {

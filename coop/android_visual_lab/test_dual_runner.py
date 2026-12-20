@@ -476,12 +476,16 @@ class BootstrapTests(unittest.TestCase):
         from dual_runner import bootstrap_result
         probe = dict(process=True, focus=False, resumed=True, screen=False, blocked=False)
         for rows, expected in (([dict(probe, raw="private")], [probe]),
-                               ([dict(probe, screen="private")], None), ([probe]*3, None)):
+                               ([dict(probe, screen="private")], None), ([probe]*4, None),
+                               ([dict(probe, screen_state="private")]*3, [probe]*3),
+                               ([dict(probe, screen_state="empty")]*3, [probe]*3)):
             report, summary = Mock(), {}
             report.read_text.return_value = json.dumps(dict(launch_attempts=[dict(foreground_checks=rows)]))
             with self.assertRaises(subprocess.CalledProcessError):
                 bootstrap_result(report, subprocess.CompletedProcess([], 1), summary, "guest")
             self.assertEqual(summary["bootstrap"]["guest"].get("foreground_checks"), expected)
+            self.assertEqual(summary["bootstrap"]["guest"].get("screen_states"),
+                             ["empty"]*3 if rows[0].get("screen_state") == "empty" else None)
             self.assertNotIn("private", json.dumps(summary))
 
     def test_failed_runner_keeps_safe_role_evidence_and_exit(self):
