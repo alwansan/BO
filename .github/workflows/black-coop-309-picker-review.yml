@@ -1,0 +1,68 @@
+name: Classify existing 309 host capture failure
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-309-picker-review.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify pinned 50633487991 evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api repos/alwansan/BO/actions/artifacts/17369462882/zip > paired.zip
+          echo "fb35dfa77c3ba10eeb6382068ac8a6e05b6da3fd953f35841aac35ceaed76151  paired.zip" | sha256sum -c -
+          unzip -p paired.zip evidence.tar.gz.cms > paired.cms
+      - name: Classify only exact lab exceptions
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          archive="$RUNNER_TEMP/paired.tar.gz"
+          trap 'rm -f "$archive"' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in "$RUNNER_TEMP/paired.cms" -out "$archive"
+          unset PRIVATE_KEY
+          python3 - "$archive" <<'PY'
+          import json, re, sys, tarfile
+          import xml.etree.ElementTree as ET
+          def classify(data):
+              try:
+                  nodes = list(ET.fromstring(data).iter('node'))
+              except Exception:
+                  return 'invalid'
+              packages = {n.get('package') for n in nodes}
+              labels = {n.get('text','').lower() for n in nodes}
+              known = ['import game','choose iso','select iso','game.iso','black lab iso',
+                       'start capture','viewing full screen','wait','allow','open','cancel',
+                       'show roots','show navigation drawer','downloads','recent','import failed',
+                       'close app','ok','browse','choose game files','select game files']
+              tags = [k for k in known if k in labels]
+              for name, group in [('picker',{'com.android.documentsui','com.google.android.documentsui'}),
+                                  ('app',{'org.bocoop.black.roomnet'}),('system',{'android'}),
+                                  ('launcher',{'com.google.android.apps.nexuslauncher','com.android.launcher3'}),
+                                  ('permission',{'com.android.permissioncontroller','com.google.android.permissioncontroller'})]:
+                  if packages & group:
+                      tags.append(name)
+              if any(n.get('resource-id')=='android:id/alertTitle' for n in nodes):
+                  tags.append('dialog')
+              return tags or ('unknown' if nodes else 'empty')
+          with tarfile.open(sys.argv[1], 'r:gz') as archive:
+              for item in sorted(archive, key=lambda m:m.name):
+                  if not item.isreg() or item.size > 1000000: continue
+                  if item.name == './bootstrap-host.json':
+                      d=json.loads(archive.extractfile(item).read())
+                      print('PICKER_FLAGS', [d.get(k) is True for k in ('diagnostic_capture_requested',
+                            'system_immersive_confirmation_dismissed','fixture_launcher_wait_attempted')])
+                  match=re.fullmatch(r'./bootstrap-host/(01-launch|02-import-[01][0-9]|startup-00|startup-23)\.xml',item.name)
+                  if match:
+                      print('PICKER_309',match[1],classify(archive.extractfile(item).read()))
+          PY
