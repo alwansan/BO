@@ -1,3 +1,6 @@
+## Preview292 — [50572460997](https://github.com/alwansan/BO/actions/runs/50572460997)
+تجربة على a383f39، job 156047312007. لا تكررها. افحص bootstrap.foreground_checks عند توفرها ثم motion_gate.control_wait والتباعد والظهور المتبادل. نجح 121/121 محلياً. APK نفسه.
+
 ## Preview292 — 50571543498 فشلت قبل الانضمام
 نجح تثبيت الضيف والتحقق من النسخة، ثم first-launch unconfirmed. لا اختبار للتحكم. الدليل memory/evidence/2026-12-20-preview292-guest-launch.json. إعادة فحص واحدة بعد خمس ثوانٍ دون إعادة تشغيل التطبيق عند خروج أمر التشغيل برمز غير صفري، مع منع تجاوز حوار الخطأ.
 
