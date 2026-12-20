@@ -67,9 +67,10 @@ int main() {
     b.source.world++;
     assert(ComparePreviewMotion(a,center,b,moved)==PreviewMotion::Invalid);
   }
-  auto emit=[&](int x,int z,int yaw){
+  auto emit=[&](int x,int z,int yaw,uint32_t peer=2,int intent=0){
     ModBodyDraw draw;
-    assert(PrepareModHumanMarkerDraw(target,camera,{2,x,0,z,yaw,4},0xff40c0ffu,draw));
+    const auto color=ModHumanPadIntentColor(peer==1?0xffffc040u:0xff40c0ffu,intent);
+    assert(PrepareModHumanMarkerDraw(target,camera,{peer,x,0,z,yaw,4|intent},color,draw));
     for(int j=0;j<height;++j)for(int i=0;i<width;++i)
       for(auto& channel:pixels[j][i])channel=((i/3+j/3)%2)?32:96;
     for(size_t i=0;i<draw.vertices.size();i+=3){
@@ -82,4 +83,6 @@ int main() {
     if(!emit(x,350,-18000))return 1;
   for(int yaw:{-17000,-16000,-15000,15000,16000,17000})
     if(!emit(0,450,yaw))return 1;
+  for(int peer:{1,2})for(int intent=0;intent<=3;++intent)
+    if(!emit(0,450,-16000,peer,intent))return 1;
 }

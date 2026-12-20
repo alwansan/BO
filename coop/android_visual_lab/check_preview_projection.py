@@ -29,6 +29,18 @@ def check(stream):
         frame = stream.read(w*h*3)
         if not capture_silhouette(frame, w, h, 0, {}):
             raise ValueError(f"Missed projected body at {yaw} degrees")
+    for viewer in (1, 0):
+        for tint in (None, "warm", "green", "light"):
+            frame = stream.read(w*h*3)
+            info = {}
+            pose = capture_silhouette(frame, w, h, viewer, info)
+            if tint is None:
+                other = {}
+                wrong = capture_silhouette(frame, w, h, 1-viewer, other)
+                if not pose or wrong or other.get("alternate_color_shapes") != ["opposite-idle"]:
+                    raise ValueError("Projected idle color did not distinguish viewers")
+            elif pose or info.get("alternate_color_shapes") != [tint]:
+                raise ValueError(f"Expected diagnostic-only {tint} for viewer {viewer}")
     if stream.read(1) or motion([poses[0], poses[0]]):
         raise ValueError("Unexpected frame count or stationary motion")
     for a, b in zip(poses, poses[1:]):

@@ -1,0 +1,29 @@
+{
+  "version": 311,
+  "build": 50640796952,
+  "source": "702af18da2a9aafe5a2cdddb718649726bfdb594",
+  "observer": 156260352824,
+  "job": 156260510896,
+  "encryptedArtifact": 17372089858,
+  "metadataArtifact": 17372930845,
+  "apkBytes": 22345063,
+  "apkSha256": "a717fe4307da30e7d1839cea8cf7216ef631e6ff4206aa4de0a08f30dd87a0ad",
+  "debugSignatureVerifiedByBuild": true,
+  "jniExportVerifiedByBuild": true,
+  "wire": 14,
+  "profile": 14,
+  "vulkanLocalAndBuildSha256": "8a7021f2c40a99b55a655b08416810626c1bfbf8f17ed8698cffee65cd619901",
+  "presentationLocalAndBuildSha256": "d817ab4bcc2e89a463a88ae88458c0cd6bc2592cd690df245f945dc1b0b2b29d",
+  "importerLocalAndBuildSha256": "97dbb96082ea518cc7e7dd47b992b6318d0d4f93ba38772bcf2e2dfb2c03b15b",
+  "offline304Rechecked": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "dualRun": 50642321307,
+  "dualJob": 156265069919,
+  "lab": "0eb2e3a143e2698a9f267b22b12e8ef4f187c3fc",
+  "postDispatchOnly": "Synthetic projection with UBSan: 7 lateral poses, 6 shifts, 7 boot occlusions rejected, 6 turns. Both idle colors recognized only for their intended viewer. Six native intent tints diagnostic only. No emulator gameplay or phone acceptance."
+}
