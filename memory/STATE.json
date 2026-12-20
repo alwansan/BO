@@ -10,7 +10,7 @@
       "touchUBSanSynthetic": true
     },
     "sharedGameplay": false,
-    "next": "Check bootstrap screen_states then guest_look, touch_look_diagnostic, heading and exclusion planes. Same Preview295 binary.",
+    "next": "Compare post-launch vblank, focus changes and SkipVideo callbacks. Playing-state also occurred during successful streaming; no movie input.",
     "job": 156074013842,
     "sha256": "0c67f42d829bb369b7552ce433cf53ce0e91362283d37db86f1e8badf8bbd437",
     "bytes": 22334335,
@@ -26,9 +26,13 @@
       "run": 50582568147,
       "job": 156078748771,
       "lab": "e895f184b67f868b3f66e677dfd622492d777076",
-      "status": "in_progress",
+      "status": "success",
       "mode": "fixture-provider",
-      "visualLabTests": 130
+      "visualLabTests": 130,
+      "roomJoined": true,
+      "hostStart": true,
+      "sharedGameplay": false,
+      "stage": "both-prepare-only"
     },
     "previousDual": {
       "run": 50581792889,

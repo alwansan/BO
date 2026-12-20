@@ -1,0 +1,178 @@
+{
+  "run": 50582568147,
+  "job": 156078748771,
+  "lab": "e895f184b67f868b3f66e677dfd622492d777076",
+  "status": "success",
+  "mode": "fixture-provider",
+  "visualLabTests": 130,
+  "roomJoined": true,
+  "hostStart": true,
+  "sharedGameplay": false,
+  "stage": "both-prepare-only",
+  "apkRun": 50580981563,
+  "sha256": "0c67f42d829bb369b7552ce433cf53ce0e91362283d37db86f1e8badf8bbd437",
+  "joined_via_discovery": true,
+  "post_start_samples": 24,
+  "scene_grace": {
+    "samples": 16,
+    "host": {
+      "changed_frames": 2,
+      "pause_glyph": 16,
+      "decode_errors": 0
+    },
+    "guest": {
+      "changed_frames": 2,
+      "pause_glyph": 16,
+      "decode_errors": 0
+    }
+  },
+  "after_start_cinematic_skip_attempts": {
+    "host": 0,
+    "guest": 0
+  },
+  "resource_open_hint": {
+    "host": "no-marker",
+    "guest": "no-marker"
+  },
+  "stage_open_diagnostic": {
+    "host": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    }
+  },
+  "film_diagnostic": {
+    "host": {
+      "status": "observed",
+      "reports": 1,
+      "eligible_reports": 0,
+      "eligible_press_reports": 0,
+      "last_active": true,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter"
+      ],
+      "post_launch_samples": 50,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "reports": 1,
+      "eligible_reports": 0,
+      "eligible_press_reports": 0,
+      "last_active": true,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter"
+      ],
+      "post_launch_samples": 50,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ]
+    }
+  },
+  "motion_gate": {
+    "initial_order_ok": false,
+    "control_wait": {
+      "samples": 0,
+      "result": "journal-blocked"
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "padAfterPrepare": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "padAfterPrepare": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "touch_look_diagnostic": {
+    "host": {
+      "status": "no-marker",
+      "look_down": 0,
+      "stale": 0,
+      "inactive": 0,
+      "passed": 0
+    },
+    "guest": {
+      "status": "no-marker",
+      "look_down": 0,
+      "stale": 0,
+      "inactive": 0,
+      "passed": 0
+    }
+  },
+  "movement_gestures_sent": []
+}

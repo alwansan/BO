@@ -304,6 +304,7 @@ def summarize_film_interval(before, after, *, include_last=False):
     launch_seen = eligible_after_launch = False
     transitions = []
     samples = []
+    pacing = []
     sample_count = 0
     for row in rows:
         match = ROW.fullmatch(row)
@@ -314,15 +315,23 @@ def summarize_film_interval(before, after, *, include_last=False):
             event = STAGE_OPEN.fullmatch(payload)
             if event and event[1] == b"4" and event[5] == b"1":
                 samples.clear()
+                pacing.clear()
                 transitions.append("launch")
                 launch_seen = True
                 eligible_after_launch = False
             if payload.startswith(b"BO_FILM_SAMPLE"):
-                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])", payload)
+                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2]))?", payload)
                 if not pulse or sample_count >= 180:
                     return {"status": "invalid_film_trace"}
                 sample_count += 1
                 if launch_seen:
+                    # First interval may straddle the launch. Never credit
+                    # pre-launch vertical blanks to the new episode.
+                    if samples and pulse[2] is not None:
+                        pacing.append(dict(
+                            vblank=("baseline", "none", "1-449", "450+")[int(pulse[2])],
+                            focus=("no-pause-seen", "pause-transition", "paused")[int(pulse[3])],
+                            callbacks=("1-14", "15-149", "150+")[int(pulse[4])]))
                     samples.append(("background", "initializing", "early", "in-range",
                                     "playing-state", "past-playing")[int(pulse[1])])
         if not payload.startswith(b"original_skip_video"):
@@ -349,7 +358,7 @@ def summarize_film_interval(before, after, *, include_last=False):
             "reports": total, "eligible_reports": eligible, "eligible_press_reports": pressed,
             **({"last_active": last_active, "eligible_after_launch": eligible_after_launch,
                 "transition_tail": transitions[-12:], "post_launch_samples": len(samples),
-                "sample_tail": samples[-8:]} if include_last else {})}
+                "sample_tail": samples[-8:], "pacing_tail": pacing[-8:]} if include_last else {})}
 
 
 def released_movie_confirm(first, after):

@@ -73,6 +73,10 @@ SKIP_VIDEO = '''void SkipVideo(X86Context&, uint8_t*) {
 
 
 def observe_skip_video(text, name):
+    # Count only completed stock vblank writes. Do not reread guest memory.
+    write = '        W32(kDevice + XDK_CDevice_VBlankCount, count);\n'
+    text = once(text, write, write + '        roomVblankPulses.fetch_add(1u, std::memory_order_relaxed);\n', name)
+    text = '#include <atomic>\nstatic std::atomic<unsigned> roomVblankPulses{};\n' + text
     # One process-wide budget, with independent pre/post classification history.
     helper = '''static void ObserveOriginalSkipVideo(unsigned stage, bool pressed, bool skip,
                                      bool background, unsigned state, bool intro) {
@@ -89,12 +93,23 @@ def observe_skip_video(text, name):
         static unsigned samples = 0;
         static std::chrono::steady_clock::time_point next{};
         const auto now = std::chrono::steady_clock::now();
+        static unsigned callbacks = 0, priorPulses = 0, priorPauses = 0;
+        if (callbacks < 300u) ++callbacks;
         if (samples < 180 && now >= next) {
+            const unsigned pulses = roomVblankPulses.load(std::memory_order_relaxed);
+            const unsigned pauses = game::g_focus_pauses.load(std::memory_order_relaxed);
+            const unsigned elapsed = pulses - priorPulses;
+            const unsigned pace = !samples ? 0u : !elapsed ? 1u : elapsed < 450u ? 2u : 3u;
+            const unsigned focus = game::g_focus_paused ? 2u : pauses != priorPauses ? 1u : 0u;
+            const unsigned calls = callbacks < 15u ? 0u : callbacks < 150u ? 1u : 2u;
+            priorPulses = pulses;
+            priorPauses = pauses;
+            callbacks = 0;
             next = now + std::chrono::seconds(15);
             ++samples;
             const unsigned phase = background ? 0u : state < 2 ? 1u :
                 state < 4 ? 2u : state < kFilmPlaying ? 3u : state == kFilmPlaying ? 4u : 5u;
-            LOGR("BO_FILM_SAMPLE_C%u", phase);
+            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u", phase, pace, focus, calls);
         }
     }
     if (transitions >= 32 || previous[stage] == value) return;

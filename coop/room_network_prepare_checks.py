@@ -106,6 +106,9 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertLess(body.index(post),body.index('if (pressed ||'))
             self.assertEqual('void SkipVideo(X86Context&, uint8_t*) {'+body.replace(pre,'').replace(post,'')+'\n}',SKIP_VIDEO)
             helper=text.split('static void ObserveOriginalSkipVideo(',1)[1].split('\n}',1)[0]
+            self.assertEqual(text.count('roomVblankPulses.fetch_add('), 1)
+            self.assertIn('W32(kDevice + XDK_CDevice_VBlankCount, count);\n        roomVblankPulses.fetch_add(', text)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u',helper)
             self.assertIn('transitions >= 32',helper)
             self.assertIn('previous[2]',helper)
             self.assertIn('std::lock_guard<std::mutex> lock(mutex);',helper)
@@ -115,7 +118,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                 self.assertNotIn(forbidden,helper)
 
     def test_original_skip_video_anchor_drift_is_atomic(self):
-        for old in ('bool pressed = SkipPressed();',
+        for old in ('W32(kDevice + XDK_CDevice_VBlankCount, count);', 'bool pressed = SkipPressed();',
                     'if (background || state < 2 || state > kFilmPlaying) return;',
                     'bool intro = name.rfind("LO_", 0) == 0 || name.rfind("02_", 0) == 0;',
                     'G<uint8_t>(player + kFilmStop) = 1;'):

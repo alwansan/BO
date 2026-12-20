@@ -220,6 +220,22 @@ class SceneGapTests(unittest.TestCase):
         for items in ([pulse]*181, [pulse+b" private"], [b"BO_FILM_SAMPLE_C6"]):
             self.assertEqual(trace(launch, *items), {"status": "invalid_film_trace"})
 
+    def test_film_pacing_excludes_cross_launch_interval_and_accepts_old_apk(self):
+        from scene_gap_summary import summarize_film_interval
+        start = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        pulse = b"BO_FILM_SAMPLE_C4_V3_F0_T2"
+        def trace(*items):
+            return summarize_film_interval(self.before, snap(self.anchor,
+                *(row(i+2, item) for i, item in enumerate(items))), include_last=True)
+        self.assertEqual(trace(start, pulse, pulse, start, pulse)["pacing_tail"], [])
+        self.assertEqual(trace(start, b"BO_FILM_SAMPLE_C4", pulse)["pacing_tail"],
+                         [dict(vblank="450+", focus="no-pause-seen", callbacks="150+")])
+        tail = trace(start, *([pulse]*12), b"BO_FILM_SAMPLE_C4_V1_F2_T0")["pacing_tail"]
+        self.assertEqual(len(tail), 8)
+        self.assertEqual(tail[-1], dict(vblank="none", focus="paused", callbacks="1-14"))
+        for bad in (pulse+b" private", pulse[:-1], pulse.replace(b"V3", b"V4")):
+            self.assertEqual(trace(start, bad), {"status": "invalid_film_trace"})
+
     def test_pad_observation_is_role_specific_and_after_prepare(self):
         from scene_gap_summary import STORY_STEPS
         stamp = b"1795000000000 "
