@@ -9,7 +9,7 @@
       "realTlsSyntheticPoses": true
     },
     "sharedGameplay": false,
-    "next": "Compare single host Start without lab A inputs against 50564672238 guest READY and host launch only.",
+    "next": "Inspect startup_mode, transition_tail, direct opens and ordered readiness on 50567540767. No assisted movie input.",
     "job": 156000187527,
     "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
     "bytes": 22330471,
@@ -24,16 +24,13 @@
       "profile": 14
     },
     "dual": {
-      "run": 50564672238,
-      "job": 156022853257,
-      "lab": "b992ae44bbc57e63dc767390858d69fd62075956",
-      "status": "success",
+      "run": 50567540767,
+      "job": 156031716327,
+      "lab": "a0e65c56b31e6d0d2faaa8ede0ac40704f7add25",
+      "status": "in_progress",
       "mode": "fixture-provider",
-      "visualLabTests": 115,
-      "roomJoined": true,
-      "hostStart": true,
-      "gestures": [],
-      "sharedGameplay": false
+      "startup": "host-start-only",
+      "visualLabTests": 116
     },
     "afterBuildActorScope": {
       "source": "b8319ae93f993fc4a6419322b524118ddf0025ea",
@@ -70,6 +67,18 @@
       "visualLab": 115,
       "inRun50564672238": false,
       "scope": "Second confirmation requires post-launch eligible film and no direct kernel resource success markers."
+    },
+    "thirdDual": {
+      "run": 50564672238,
+      "job": 156022853257,
+      "lab": "b992ae44bbc57e63dc767390858d69fd62075956",
+      "status": "success",
+      "mode": "fixture-provider",
+      "visualLabTests": 115,
+      "roomJoined": true,
+      "hostStart": true,
+      "gestures": [],
+      "sharedGameplay": false
     }
   },
   "dec20Preview291": {

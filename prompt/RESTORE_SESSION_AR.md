@@ -1,3 +1,6 @@
+## Preview292 — [50567540767](https://github.com/alwansan/BO/actions/runs/50567540767)
+تجربة على a0e65c5، job 156031716327. لا تكررها. راجع startup_mode وtransition_tail وresource_open_hint والجاهزية. ضغطة Start فقط دون تدخلات المختبر قبل الحركة. نجح 116/116 محلياً.
+
 ## Preview292 — 50564672238 مكتملة
 فتح الضيف الملفين وأرسل READY. المضيف launch فقط وpeer-ready. رمز الإيقاف ظهر للطرفين في كل عينات المهلة. لا COMMIT. الدليل memory/evidence/2026-12-20-preview292-host-launch.json. عزل أثر تدخل المختبر أثناء بدء المهمة بمنع كل ضغط بعد Start حتى اكتمال التحقق من الطرفين.
 
