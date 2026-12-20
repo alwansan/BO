@@ -1,0 +1,32 @@
+{
+  "version": 309,
+  "run": 50633487991,
+  "job": 156237399165,
+  "lab": "06533a7f4083692705d32c474bdbcd6aefa92c20",
+  "build": 50631972513,
+  "room_joined": false,
+  "host_start_pressed": false,
+  "pair_step": "host-bootstrap",
+  "error": "CalledProcessError",
+  "host": {
+    "status": "BaselineNotReady",
+    "provider_step": "picker-ui",
+    "apk_installed": true,
+    "document_provider_copy_verified": true,
+    "iso_filename_selected": false,
+    "native_image_opened": false,
+    "app_process_present": true
+  },
+  "artifact": 17369462882,
+  "reviews": [
+    50634737855,
+    50634827594
+  ],
+  "chooserObservations": 15,
+  "buttonSamples": 3,
+  "button": "exact positive enabled clickable in bounds",
+  "focus": "unknown",
+  "launcherWait": true,
+  "limits": "No guest bootstrap, paired install verification, scene, motion, alternate palette, depth or gameplay measurement. No clone diagnosis.",
+  "after": "160 visual tests and Java 8 strict compilation against Android 34. QEMU only: one normal tap then one guarded active-node attempt. No import proof."
+}

@@ -1,3 +1,6 @@
+## 2026-12-20 — [نتيجة 309](https://github.com/alwansan/BO/actions/runs/50633487991) على [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop)
+فشل تجهيز المضيف قبل اختيار ISO. بقي Choose ISO ظاهرًا 15 مرة بعد تحذير المشغّل. التركيز غير مؤكد. مراجعتا الأرشيف 50634737855 و50634827594. لا قياس للانضمام أو الحركة ولا دليل على سبب مشكلة الهاتف. بعد 9ce374f أضفنا للمحاكي محاولة وصول واحدة للزر النشط بعد النقرة الأولى. نجح 160 اختبارًا وتجميع Java API34. لا تكرر 309. راجع chooser_action_accepted ثم اختيار الملف وفتح الصورة في البناء التالي. memory/evidence/2026-12-20-preview309-dual.json
+
 ## 2026-12-20 — [تجربة 309](https://github.com/alwansan/BO/actions/runs/50633487991) على [الفرع](https://github.com/alwansan/BO/tree/experiment/black-coop)
 نجح بناء 50631972513 عند 890c618 وتطابقت البصمات الثلاث. أعدنا قراءة OFFLINE_PREVIEW في 304. تجربة واحدة عند 06533a7، job 156237399165، لا تكررها. افحص room_joined وextra_journal_samples وفتح الموارد وREADY/COMMIT ثم التراجع وalternate_color_shapes وLATER_CLEAR وbody_pixel_hints. أضيف clip_windows بعد الإطلاق للتشخيص فقط، نجح 159 اختبارًا. memory/evidence/2026-12-20-preview309-build.json
 

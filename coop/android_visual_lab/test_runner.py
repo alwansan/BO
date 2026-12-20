@@ -11,6 +11,33 @@ from runner import contains_package, drawer_entry_target, fixture_launcher_wait_
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def test_fixture_chooser_bounds_and_revalidates_recovery(self):
+        from runner import fixture_chooser
+        from unittest.mock import Mock
+        app = "org.bocoop.black.roomnet"
+        title = f'<node package="{app}" resource-id="android:id/alertTitle"/>'
+        button = (f'<node package="{app}" text="Choose ISO" resource-id="android:id/button1" '
+                  'enabled="true" clickable="true" bounds="[10,20][30,40]"/>')
+        xml = "<hierarchy>"+title+button+"</hierarchy>"
+        adb = Mock(side_effect=[b"1", b"", b"1", b"INSTRUMENTATION_RESULT: BO_CHOOSER_CLICK=true\n"])
+        report = dict(iso_filename_selected=False)
+        def handle(data):
+            return fixture_chooser(data, app, "emulator-5554", adb, report)
+        self.assertTrue(handle(xml))
+        self.assertEqual(adb.call_args.args, ("shell", "input", "touchscreen", "tap", "20", "30"))
+        for bad in (xml.replace(title, ""), xml.replace(title, title+button),
+                    xml.replace("true", "false"), xml.replace(title, '<node package="android"/>'+title)):
+            self.assertTrue(handle(bad))
+        self.assertFalse(handle(xml.replace(app, "com.android.documentsui")))
+        self.assertEqual(adb.call_count, 2)
+        self.assertTrue(handle(xml))
+        self.assertEqual(adb.call_args.args[5:8], ("-e", "bo_action", "chooser"))
+        self.assertTrue(report["chooser_action_accepted"])
+        self.assertTrue(handle(xml))
+        self.assertEqual(adb.call_count, 4)
+        with self.assertRaises(ValueError):
+            fixture_chooser(xml, app, "phone", Mock(return_value=b"1"), dict(iso_filename_selected=False))
+
     @patch("runner.time.sleep")
     def launch_fixture(self, sleep, code=1, pid=b"123\n", focus="game.test/.Main",
                        resumed="game.test/.Main", xml=None, displays=None, samples=None):

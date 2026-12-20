@@ -17,7 +17,24 @@ import java.util.List;
 
 /** Standard test UI automation; never grants target storage privileges. */
 public final class FixtureUiInstrumentation extends Instrumentation {
-    @Override public void onCreate(Bundle arguments){super.onCreate(arguments);start();}
+    private boolean chooser;
+    @Override public void onCreate(Bundle arguments){
+        super.onCreate(arguments);
+        chooser=arguments!=null&&"chooser".equals(arguments.getString("bo_action"));
+        start();
+    }
+    private static boolean chooseIso(AccessibilityNodeInfo root){
+        String app="org.bocoop.black.roomnet";
+        if(!app.contentEquals(String.valueOf(root.getPackageName())))return false;
+        List<AccessibilityNodeInfo> buttons=root.findAccessibilityNodeInfosByViewId("android:id/button1");
+        if(buttons.size()!=1)return false;
+        AccessibilityNodeInfo node=buttons.get(0);
+        return node.refresh()&&app.equals(String.valueOf(node.getPackageName()))&&
+            "android:id/button1".equals(node.getViewIdResourceName())&&
+            "Choose ISO".equals(String.valueOf(node.getText()))&&
+            node.isVisibleToUser()&&node.isEnabled()&&node.isClickable()&&
+            node.performAction(AccessibilityNodeInfo.ACTION_CLICK);
+    }
     private static boolean picker(AccessibilityNodeInfo node){
         String pkg=String.valueOf(node.getPackageName());
         return pkg.equals("com.android.documentsui")||pkg.equals("com.google.android.documentsui");
@@ -48,6 +65,13 @@ public final class FixtureUiInstrumentation extends Instrumentation {
             stage="document-query";
             AccessibilityNodeInfo root=ui.getRootInActiveWindow();
             if(root==null)throw new IllegalStateException("No active window");
+            if(chooser){
+                stage="chooser";
+                boolean clicked=chooseIso(root);
+                result.putBoolean("BO_CHOOSER_CLICK",clicked);
+                finish(clicked?Activity.RESULT_OK:Activity.RESULT_CANCELED,result);
+                return;
+            }
             List<AccessibilityNodeInfo> candidates=root.findAccessibilityNodeInfosByText("game.iso");
             AccessibilityNodeInfo document=null;
             for(AccessibilityNodeInfo candidate:candidates){

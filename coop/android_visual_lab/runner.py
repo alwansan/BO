@@ -98,6 +98,36 @@ def fixture_launcher_wait_target(xml):
     return select_target(ET.tostring(buttons[0]), {"Wait"}, {"android"})
 
 
+def fixture_chooser(xml, package, serial, adb, summary):
+    # After one normal tap, allow one node action on a freshly observed
+    # unchanged dialog. Never retry by coordinates or while a picker owns it.
+    if package != "org.bocoop.black.roomnet":
+        return False
+    nodes = list(ET.fromstring(xml).iter("node"))
+    if not any(n.get("package") == package and n.get("text") == "Choose ISO" for n in nodes):
+        return False
+    buttons = [n for n in nodes if n.get("resource-id") == "android:id/button1"]
+    if (summary["iso_filename_selected"] or len(buttons) != 1 or any(n.get("package") != package for n in nodes)
+            or not any(n.get("resource-id") == "android:id/alertTitle" for n in nodes)
+            or buttons[0].get("text") != "Choose ISO"
+            or not all(buttons[0].get(k) == "true" for k in ("clickable", "enabled"))):
+        return True
+    target = select_target(ET.tostring(buttons[0]), {"Choose ISO"}, {package})
+    if not target or summary.get("chooser_action_attempted"):
+        return True
+    require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
+    if not summary.get("chooser_tap_attempted"):
+        summary["chooser_tap_attempted"] = True
+        adb("shell", "input", "touchscreen", "tap", *map(str, target))
+    else:
+        summary["chooser_action_attempted"] = True
+        response = adb("shell", "am", "instrument", "-w", "-r", "-e", "bo_action", "chooser",
+                       "org.bocoop.black.fixture.ui/org.bocoop.black.fixture.FixtureUiInstrumentation",
+                       timeout=60, check=False)
+        summary["chooser_action_accepted"] = b"INSTRUMENTATION_RESULT: BO_CHOOSER_CLICK=true" in response.splitlines()
+    return True
+
+
 def native_image_read_observed(paths):
     return any(path.exists() and "Game: image " in path.read_text(errors="replace")
                for path in paths)
@@ -414,6 +444,9 @@ def run(args):
                     break
             elif tap(xml, {"Downloads", "التنزيلات", "الملفات التي تم تنزيلها"},
                      picker_packages):
+                pass
+            elif args.iso_mode == "fixture-provider" and fixture_chooser(
+                    xml, args.package, args.serial, adb, summary):
                 pass
             elif tap(xml, {"Choose ISO", "Select ISO", "Select game files", "Browse",
                            "Choose game files", "Open", "اختيار ملف", "فتح"},
