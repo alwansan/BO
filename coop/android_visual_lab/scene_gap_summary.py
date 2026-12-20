@@ -211,6 +211,28 @@ LOOSE_KEY = re.compile(rb"input_native_loose category=(96|108|66) down=([01])")
 MERGED_PAD = re.compile(rb"input_merged_original_pad_poll0 a=([01]) start=([01]) neutral=([01])")
 
 
+def touch_look_interval(before, after):
+    # Separate budgets per event. Counts are not one-to-one with gestures:
+    # finger-down assigns Look, while TakeMouse drains accumulated deltas.
+    error, rows = _native_delta(before, after)
+    if error:
+        return {"status": error}
+    counts = [0]*4
+    for row in rows:
+        match = ROW.fullmatch(row)
+        if not match or match[1] != after.identity[0]:
+            return {"status": "invalid_snapshot"}
+        payload = report_payload(match[2])
+        if not payload.startswith(b"BO_TOUCH_LOOK"):
+            continue
+        event = re.fullmatch(rb"BO_TOUCH_LOOK_C([0-3])", payload)
+        if not event or counts[int(event[1])] >= 48:
+            return {"status": "invalid-look-trace"}
+        counts[int(event[1])] += 1
+    return dict(status="observed" if any(counts) else "no-marker",
+                look_down=counts[0], stale=counts[1], inactive=counts[2], passed=counts[3])
+
+
 def summarize_confirm_interval(before, after):
     # Separate process-wide budgets in prepare_room_network.py. Merged A can
     # come from any input source. Do not infer delivery from neighboring rows.

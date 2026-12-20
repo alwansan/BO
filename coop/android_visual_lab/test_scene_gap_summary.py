@@ -308,6 +308,21 @@ class SceneGapTests(unittest.TestCase):
             self.assertEqual(check(launch, film, ended), "film-unconfirmed")
             self.assertEqual(check(launch, *([film]*32)), "film-unconfirmed")
 
+    def test_touch_look_counts_are_independent_scoped_and_bounded(self):
+        from scene_gap_summary import touch_look_interval
+        markers = [b"BO_TOUCH_LOOK_C%d" % i for i in range(4)]
+        before = snap(row(0, markers[3]), self.anchor)
+        def result(*events):
+            return touch_look_interval(before, snap(*before.rows,
+                *(row(i+2, msg) for i, msg in enumerate(events))))
+        self.assertEqual(result()["status"], "no-marker")
+        self.assertEqual(result(*markers, b"[    1.250] "+markers[1]),
+                         dict(status="observed", look_down=1, stale=2, inactive=1, passed=1))
+        self.assertEqual(result(*([markers[1]]*48), markers[3])["passed"], 1)
+        for bad in ([markers[0]+b" private"], [markers[2]]*49, [b"BO_TOUCH_LOOK_C4"]):
+            self.assertEqual(result(*bad), {"status": "invalid-look-trace"})
+        self.assertEqual(touch_look_interval(before, snap(self.anchor))["status"], "anchor_unavailable")
+
     def test_exclusion_directions_remain_single_clip_samples(self):
         from scene_gap_summary import clip_history
         labels = "OUTSIDE BEHIND OFF_LEFT OFF_RIGHT OFF_BELOW OFF_ABOVE BEFORE_NEAR BEYOND_FAR".split()

@@ -17,7 +17,7 @@ from runner import png_size, require_emulator_fixture, select_target
 from startup_policy import cinematic_overlay, normal_difficulty_target
 from scene_gap_summary import (capture_snapshot, summarize_pair,
                                summarize_story_pair, summarize_gate_pair, summarize_film_interval,
-                               summarize_confirm_interval, summarize_stage_opens, resource_open_hint)
+                               summarize_confirm_interval, summarize_stage_opens, resource_open_hint, touch_look_interval)
 
 
 def room_menu_back_key(tsv):
@@ -628,6 +628,8 @@ def position_guest(devices, before, report):
         if interval is None:
             report["blocked"] = "journal-changed"
             return False
+        if not advancing:
+            report.setdefault("guest_look", {})[step] = touch_look_interval(start[1], end[1])
         report[step] = {role: [c for c in codes if c.startswith("recent-")]
                         for role, codes in interval.items()}
     return True
@@ -904,6 +906,9 @@ def run(args):
             for i, role in enumerate(("host", "guest"))}
         summary["stage_open_diagnostic"] = {
             role: summarize_stage_opens(scene_before[i], scene_after[i])
+            for i, role in enumerate(("host", "guest"))}
+        summary["touch_look_diagnostic"] = {
+            role: touch_look_interval(scene_before[i], scene_after[i])
             for i, role in enumerate(("host", "guest"))}
         summary["confirm_diagnostic"] = {
             role: summarize_confirm_interval(scene_before[i], scene_after[i])

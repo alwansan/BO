@@ -162,10 +162,28 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('const int a=p.analog[0]!=0;',pad)
             self.assertIn('const int start=(p.buttons & (1u<<4))!=0;',pad)
 
+    def test_touch_look_budget_and_original_sampling(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            path=root/'native/touch.cpp'
+            path.write_bytes(path.read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n'))
+            prepare(root)
+            text=path.read_text()
+            body=text.split('bool TakeMouse(float& dx, float& dy) {',1)[1].split('\n}',1)[0]
+            for item in ('g_touch_dx.exchange(0)','g_touch_dy.exchange(0)','Active()',
+                         'g_take_ms.exchange(now) >= kPlayMs','o.touch_sensitivity;'):
+                self.assertEqual(body.count(item),2 if item=='o.touch_sensitivity;' else 1)
+            self.assertLess(body.index('if (stale)'),body.index('if (!Active())'))
+            self.assertLess(body.index('ObserveRoomTouchLook(2)'),body.index('ObserveRoomTouchLook(3)'))
+            self.assertIn('LOGR("BO_TOUCH_LOOK_C%u",kind)',text)
+            self.assertIn('count.fetch_add(1u,std::memory_order_relaxed)<48u',text)
+
     def test_input_ingress_anchor_drift_is_atomic(self):
         for name,old,new in (
                 ('app/src/main/java/com/racas/black/BlackActivity.java',
                  'if (e.getRepeatCount() == 0)', 'if (e.getRepeatCount() <= 0)'),
+                ('native/touch.cpp','        f.role = Role::Look;', '        f.role = Role::None;'),
                 ('native/input.cpp','    int bit, analog;', '    int bit=0, analog;'),
                 ('native/input.cpp','    touch::Apply(port, p);','    touch::Apply(0, p);')):
             with self.subTest(name=name,anchor=old), tempfile.TemporaryDirectory() as directory:

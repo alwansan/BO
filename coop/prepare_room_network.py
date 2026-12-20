@@ -50,7 +50,7 @@ def observe_key_dispatch(text, name):
 '''
     return once(text, KEY_DISPATCH, observed + '\n\n' + helper, name)
 
-INPUTS = BASE_FILES + GAME_FILES + ('src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','config/game.toml')
+INPUTS = BASE_FILES + GAME_FILES + ('src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','native/touch.cpp','config/game.toml')
 
 SKIP_VIDEO = '''void SkipVideo(X86Context&, uint8_t*) {
     bool pressed = SkipPressed();
@@ -589,6 +589,36 @@ def prepare(root: pathlib.Path):
     # applies touch::Apply(port,p) to the REAL merged port-0 Xbox report.
     # Capture that report ONCE at its actual source without any second Poll(0):
     # a second call also invokes app::kGame.pad and can alter input semantics.
+    # Observe only horizontal touch look, never log coordinates or key values.
+    # Keep the original short circuit and one exchange per axis.
+    touch_file='native/touch.cpp'
+    touch=originals[touch_file].decode('utf-8').replace('\r\n','\n')
+    touch=once(touch,'#include "host.h"', '''#include "host.h"
+#include "core/log.h"
+
+static void ObserveRoomTouchLook(unsigned kind) {
+    static std::atomic<unsigned> counts[4]{};
+    auto& count=counts[kind];
+    if(count.load(std::memory_order_relaxed)<48u &&
+       count.fetch_add(1u,std::memory_order_relaxed)<48u)
+        LOGR("BO_TOUCH_LOOK_C%u",kind);
+}''',touch_file)
+    touch=once(touch,'    bool stale = now - g_take_ms.exchange(now) >= kPlayMs;',
+               '    bool stale = now - g_take_ms.exchange(now) >= kPlayMs;',touch_file)
+    touch=once(touch,'    if ((!x && !y && !tx && !ty) || stale || !Active()) return false;',
+               '''    if (!x && !y && !tx && !ty) return false;
+    if (stale) {
+        if (tx) ObserveRoomTouchLook(1);
+        return false;
+    }
+    if (!Active()) {
+        if (tx) ObserveRoomTouchLook(2);
+        return false;
+    }
+    if (tx) ObserveRoomTouchLook(3);''',touch_file)
+    touch=once(touch,'        f.role = Role::Look;',
+               '        f.role = Role::Look;\\n        ObserveRoomTouchLook(0);',touch_file)
+    pending[touch_file]=touch
     pad_file='native/input.cpp'
     pad=originals[pad_file].decode('utf-8').replace('\r\n','\n')
     pad=once(pad,'#include "host.h"',
