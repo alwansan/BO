@@ -323,6 +323,21 @@ class SceneGapTests(unittest.TestCase):
             self.assertEqual(result(*bad), {"status": "invalid-look-trace"})
         self.assertEqual(touch_look_interval(before, snap(self.anchor))["status"], "anchor_unavailable")
 
+    def test_retained_touch_budget_does_not_count_old_gestures(self):
+        from scene_gap_summary import touch_look_interval
+        passed = b"BO_TOUCH_LOOK_C3"
+        before = snap(*(row(i, passed) for i in range(48)), self.anchor)
+        empty = touch_look_interval(before, before)
+        self.assertEqual(empty["status"], "no-marker-cap-observed")
+        self.assertEqual(empty["observed_caps"], ["passed"])
+        self.assertEqual(empty["passed"], 0)
+        stale = snap(*before.rows, row(50, b"BO_TOUCH_LOOK_C1"))
+        interval = touch_look_interval(before, stale)
+        self.assertEqual((interval["stale"], interval["passed"]), (1, 0))
+        self.assertEqual(interval["observed_caps"], ["passed"])
+        self.assertEqual(touch_look_interval(before, snap(*before.rows, row(51, passed))),
+                         {"status": "invalid-look-trace"})
+
     def test_exclusion_directions_remain_single_clip_samples(self):
         from scene_gap_summary import clip_history
         labels = "OUTSIDE BEHIND OFF_LEFT OFF_RIGHT OFF_BELOW OFF_ABOVE BEFORE_NEAR BEYOND_FAR".split()

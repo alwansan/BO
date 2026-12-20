@@ -2,7 +2,7 @@
   "dec20Preview295": {
     "run": 50580981563,
     "source": "217263cad6eb94f4c2adc0c3e7ea12618f556ccd",
-    "status": "in_progress",
+    "status": "success",
     "local": {
       "visualLab": 128,
       "prepareBeforeNewlineFix": 12,
@@ -10,7 +10,25 @@
       "touchUBSanSynthetic": true
     },
     "sharedGameplay": false,
-    "next": "Verify candidate then dispatch dual once. Compare guest_look per turn with touch_look_diagnostic, heading and expanded clip labels."
+    "next": "Check per-turn guest_look, cumulative touch_look_diagnostic (48 reports per category), heading and clip planes. No owner monitoring.",
+    "job": 156074013842,
+    "sha256": "0c67f42d829bb369b7552ce433cf53ce0e91362283d37db86f1e8badf8bbd437",
+    "bytes": 22334335,
+    "encryptedArtifact": 17347683333,
+    "metadataArtifact": 17348101326,
+    "checks": {
+      "debugSignature": true,
+      "jni": true,
+      "profile": 14,
+      "wire": 14
+    },
+    "dual": {
+      "run": 50581792889,
+      "job": 156076370537,
+      "lab": "7cced09bf145f3fae9f2b3931b099a0d07ac2021",
+      "status": "in_progress",
+      "mode": "fixture-provider"
+    }
   },
   "dec20Preview294Phone": {
     "run": 50575862069,

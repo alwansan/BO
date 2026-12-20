@@ -218,7 +218,12 @@ def touch_look_interval(before, after):
     if error:
         return {"status": error}
     counts = [0]*4
-    for row in rows:
+    retained = [0]*4
+    # The native budget spans the entire process. Count each retained
+    # record once, including those before the gesture, without attributing
+    # earlier input to this interval. Ring rotation can hide older records.
+    cut = len(after.rows) - len(rows)
+    for index, row in enumerate(after.rows):
         match = ROW.fullmatch(row)
         if not match or match[1] != after.identity[0]:
             return {"status": "invalid_snapshot"}
@@ -226,11 +231,21 @@ def touch_look_interval(before, after):
         if not payload.startswith(b"BO_TOUCH_LOOK"):
             continue
         event = re.fullmatch(rb"BO_TOUCH_LOOK_C([0-3])", payload)
-        if not event or counts[int(event[1])] >= 48:
+        if not event or retained[int(event[1])] >= 48:
             return {"status": "invalid-look-trace"}
-        counts[int(event[1])] += 1
-    return dict(status="observed" if any(counts) else "no-marker",
-                look_down=counts[0], stale=counts[1], inactive=counts[2], passed=counts[3])
+        category = int(event[1])
+        retained[category] += 1
+        if index >= cut:
+            counts[category] += 1
+    result = dict(status="observed" if any(counts) else "no-marker",
+                  look_down=counts[0], stale=counts[1], inactive=counts[2], passed=counts[3])
+    labels = ("look_down", "stale", "inactive", "passed")
+    capped = [labels[i] for i, total in enumerate(retained) if total == 48]
+    if capped:
+        result["observed_caps"] = capped
+        if not any(counts):
+            result["status"] = "no-marker-cap-observed"
+    return result
 
 
 def summarize_confirm_interval(before, after):
