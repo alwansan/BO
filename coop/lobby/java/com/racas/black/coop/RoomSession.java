@@ -1852,7 +1852,9 @@ public final class RoomSession implements AutoCloseable {
         }
         // Stay anchored in the world when the local player turns or walks.
         double angle=Math.toRadians(anchorYaw/100.0);
-        double side=100*Math.sin((at-previewStart)*Math.PI/2000000000.0);
+        // At +/-1 m the projected calves overlap at 3.5 m. Keep the
+        // diagnostic sweep inside the split-leg silhouette envelope.
+        double side=60*Math.sin((at-previewStart)*Math.PI/2000000000.0);
         int px=anchorX+(int)Math.round(350*Math.sin(angle)+side*Math.cos(angle));
         int pz=anchorZ+(int)Math.round(350*Math.cos(angle)-side*Math.sin(angle));
         previewAt=at;

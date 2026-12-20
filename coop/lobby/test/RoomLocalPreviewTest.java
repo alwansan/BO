@@ -19,7 +19,7 @@ public final class RoomLocalPreviewTest {
             check(s.rendererFrameFromGameThread().length==0);
             s.observeOriginalEyeFromGameThread(0,150,0,800,0,800,0,1,2,0,0);
             int[] next=s.rendererFrameFromGameThread();
-            check(next[6]==350&&next[8]<0&&next[8]>=-100);
+            check(next[6]==350&&next[8]<0&&next[8]>=-60);
             s.observeOriginalEyeFromGameThread(0,150,0,0,0,0,0,2,2,0,0);
             check(!s.previewActive()&&s.startPreview());
             s.stopPreview();check(!s.previewActive()&&s.startPreview());

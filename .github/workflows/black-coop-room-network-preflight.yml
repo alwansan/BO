@@ -12,6 +12,9 @@ on:
       - 'coop/android_visual_lab/test_scene_gap_summary.py'
       - 'coop/android_visual_lab/dual_runner.py'
       - 'coop/android_visual_lab/test_dual_runner.py'
+      - 'coop/android_visual_lab/check_preview_projection.py'
+      - 'coop/android_visual_lab/body_pixels.py'
+      - 'coop/android_visual_lab/local_preview.py'
       - '.github/workflows/black-coop-room-network-preflight.yml'
   workflow_dispatch:
 permissions:
@@ -373,6 +376,14 @@ jobs:
               "bo/coop/room_network/$source.cpp" -o "$RUNNER_TEMP/$source"
             "$RUNNER_TEMP/$source"
           done
+      - name: Offline mesh projection and exact silhouette detector (synthetic only)
+        shell: bash
+        run: |
+          set -eo pipefail
+          g++ -std=c++20 -Wall -Wextra -Werror -pthread -fsanitize=undefined \
+            -I android-sdk/runtime bo/coop/room_network/test_preview_projection.cpp \
+            -o "$RUNNER_TEMP/preview-projection"
+          "$RUNNER_TEMP/preview-projection" | python3 -B bo/coop/android_visual_lab/check_preview_projection.py
       - name: Real JNI authority roundtrip and TLS abort (synthetic part only)
         run: |
           python3 bo/coop/run_original_object_authority_jni.py \
