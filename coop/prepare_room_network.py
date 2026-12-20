@@ -424,7 +424,8 @@ def observe_skip_video(text, name):
     text = '#include <atomic>\nstatic std::atomic<unsigned> roomVblankPulses{};\n' + text
     # One process-wide budget, with independent pre/post classification history.
     helper = '''static void ObserveOriginalSkipVideo(unsigned stage, bool pressed, bool skip,
-                                     bool background, unsigned state, bool intro) {
+                                     bool background, unsigned state, bool intro,
+                                     unsigned timing = 0) {
     static std::mutex mutex;
     static unsigned transitions = 0;
     static unsigned previous[2] = {~0u, ~0u};
@@ -454,7 +455,7 @@ def observe_skip_video(text, name):
             ++samples;
             const unsigned phase = background ? 0u : state < 2 ? 1u :
                 state < 4 ? 2u : state < kFilmPlaying ? 3u : state == kFilmPlaying ? 4u : 5u;
-            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u", phase, pace, focus, calls);
+            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u", phase, pace, focus, calls, timing);
         }
     }
     if (transitions >= 32 || previous[stage] == value) return;
@@ -466,9 +467,20 @@ def observe_skip_video(text, name):
 
 '''
     # Include must stay outside any existing namespace; helper needs film constants.
+    # Capture only the two existing stock RHS values. No additional guest
+    # memory access, clock changes or synthetic skip requests.
     observed = SKIP_VIDEO.replace(
+        '    if (uint32_t movie = R32(player);', '    unsigned timing = 0;\n    if (uint32_t movie = R32(player);').replace(
+        '        G<float>(movie + kMovieFrameLength) = G<float>(kGameFrameTime);',
+        '''        const float length = G<float>(kGameFrameTime);
+        G<float>(movie + kMovieFrameLength) = length;''').replace(
+        '        G<float>(movie + kMovieClockStep) = G<float>(game_object + kGameClockStep);',
+        '''        const float step = G<float>(game_object + kGameClockStep);
+        G<float>(movie + kMovieClockStep) = step;
+        timing = 1u + unsigned(length > 0.f && length <= 1.f)
+                    + 2u * unsigned(step > 0.f && step <= 1.f);''').replace(
         '    if (background || state < 2 || state > kFilmPlaying) return;',
-        '    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false);\n'
+        '    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing);\n'
         '    if (background || state < 2 || state > kFilmPlaying) return;').replace(
         '    if (pressed || (game::Opt().skip_intros && intro))',
         '    ObserveOriginalSkipVideo(1, pressed, game::Opt().skip_intros, background, state, intro);\n'

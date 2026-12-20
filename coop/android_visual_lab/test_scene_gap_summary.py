@@ -243,6 +243,15 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(trace(start, pulse, pulse, start, pulse)["pacing_tail"], [])
         active = trace(start, pulse, pulse)
         self.assertEqual(active["status"], "no_film_marker")
+        self.assertEqual(active["playing_timing_counts"], {})
+        timed = [pulse+b"_M"+str(i).encode() for i in range(5)]
+        current = trace(timed[0], start, timed[1], start, *timed, timed[-1])
+        self.assertEqual(current["playing_timing_counts"], {
+            "no-write": 1, "neither-in-unit-range": 1, "length-only-in-unit-range": 1,
+            "step-only-in-unit-range": 1, "both-in-unit-range": 2})
+        self.assertEqual(current["continuous_playing"], 5)
+        for bad in (pulse+b"_M5", timed[1].replace(b"C4", b"C2"), timed[4]+b" private"):
+            self.assertEqual(trace(start, bad), {"status": "invalid_film_trace"})
         self.assertTrue(active["last_sample_paced"])
         self.assertFalse(trace(start, pulse, pulse, start)["last_sample_paced"])
         self.assertFalse(trace(start, pulse, pulse, b"BO_FILM_SAMPLE_C4")["last_sample_paced"])

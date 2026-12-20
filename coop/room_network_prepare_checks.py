@@ -282,16 +282,24 @@ public class IsoResult {
             body=text.split('void SkipVideo(X86Context&, uint8_t*) {',1)[1].split('\n}',1)[0]
             self.assertEqual(body.count('SkipPressed()'),1)
             self.assertNotIn('input::Poll',body)
-            pre='    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false);\n'
+            pre='    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing);\n'
             post='    ObserveOriginalSkipVideo(1, pressed, game::Opt().skip_intros, background, state, intro);\n'
             self.assertLess(body.index(pre),body.index('if (background ||'))
             self.assertLess(body.index('bool intro ='),body.index(post))
             self.assertLess(body.index(post),body.index('if (pressed ||'))
-            self.assertEqual('void SkipVideo(X86Context&, uint8_t*) {'+body.replace(pre,'').replace(post,'')+'\n}',SKIP_VIDEO)
+            stock=body.replace(pre,'').replace(post,'').replace('    unsigned timing = 0;\n','')
+            for local,source,target in (('length','kGameFrameTime','kMovieFrameLength'),
+                                        ('step','game_object + kGameClockStep','kMovieClockStep')):
+                stock=stock.replace(f'        const float {local} = G<float>({source});\n'
+                                    f'        G<float>(movie + {target}) = {local};',
+                                    f'        G<float>(movie + {target}) = G<float>({source});')
+            stock=stock.replace('        timing = 1u + unsigned(length > 0.f && length <= 1.f)\n'
+                                '                    + 2u * unsigned(step > 0.f && step <= 1.f);\n','')
+            self.assertEqual('void SkipVideo(X86Context&, uint8_t*) {'+stock+'\n}',SKIP_VIDEO)
             helper=text.split('static void ObserveOriginalSkipVideo(',1)[1].split('\n}',1)[0]
             self.assertEqual(text.count('roomVblankPulses.fetch_add('), 1)
             self.assertIn('W32(kDevice + XDK_CDevice_VBlankCount, count);\n        roomVblankPulses.fetch_add(', text)
-            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u',helper)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u", phase, pace, focus, calls, timing',helper)
             self.assertIn('transitions >= 32',helper)
             self.assertIn('previous[2]',helper)
             self.assertIn('std::lock_guard<std::mutex> lock(mutex);',helper)

@@ -400,6 +400,7 @@ def summarize_film_interval(before, after, *, include_last=False):
     transitions = []
     samples = []
     pacing = []
+    timing_counts = {}
     sample_count = 0
     launches = continuous_playing = 0
     last_sample_paced = False
@@ -413,6 +414,7 @@ def summarize_film_interval(before, after, *, include_last=False):
             if event and event[1] == b"4" and event[5] == b"1":
                 samples.clear()
                 pacing.clear()
+                timing_counts.clear()
                 launches += 1
                 continuous_playing = 0
                 last_sample_paced = False
@@ -420,11 +422,18 @@ def summarize_film_interval(before, after, *, include_last=False):
                 launch_seen = True
                 eligible_after_launch = False
             if payload.startswith(b"BO_FILM_SAMPLE"):
-                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2]))?", payload)
+                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4]))?)?", payload)
                 if not pulse or sample_count >= 180:
                     return {"status": "invalid_film_trace"}
                 sample_count += 1
+                if pulse[5] not in (None, b"0") and pulse[1] in (b"1", b"2", b"5"):
+                    return {"status": "invalid_film_trace"}
                 if launch_seen:
+                    # Instantaneous stock assignments, not playback progress.
+                    if pulse[1] == b"4" and pulse[5] is not None:
+                        key = ("no-write", "neither-in-unit-range", "length-only-in-unit-range",
+                               "step-only-in-unit-range", "both-in-unit-range")[int(pulse[5])]
+                        timing_counts[key] = timing_counts.get(key, 0) + 1
                     # First interval may straddle the launch. Never credit
                     # pre-launch vertical blanks to the new episode.
                     last_sample_paced = bool(samples) and pulse[2] is not None
@@ -465,6 +474,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 "transition_tail": transitions[-12:], "post_launch_samples": len(samples),
                 "sample_tail": samples[-8:], "pacing_tail": pacing[-8:],
                 "launches": launches, "continuous_playing": continuous_playing,
+                "playing_timing_counts": timing_counts,
                 "last_sample_paced": last_sample_paced} if include_last else {})}
 
 
