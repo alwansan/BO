@@ -1,4 +1,11 @@
 {
+  "dec20Preview298": {
+    "run": 50590309971,
+    "source": "7f1fec954c03074c3d1dbc657fc1e1567e00cba3",
+    "status": "in_progress",
+    "date": "2026-12-20",
+    "next": "Check APK build and metadata before one new dual; inspect stick_rx and body_gpu_diagnostic. No shared gameplay accepted."
+  },
   "dec20BodyGpu": {
     "date": "2026-12-20",
     "base": "d3bda3b2a1404172d9e3997f6ea465c36bacb931",
