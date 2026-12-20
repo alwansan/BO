@@ -421,6 +421,28 @@ def observe_late_scene(devices, before, progress, summary):
     return progress
 
 
+def wait_for_control(devices, before, progress, gate):
+    # Preview292 exposes control shape only on the host. The marker is
+    # historical, not proof of guest control, movement or current readiness.
+    report = gate["control_wait"] = {"samples": 0, "result": "journal-blocked"}
+    deadline = time.monotonic() + 480
+    for sample in range(25):
+        if not motion_allowed(progress):
+            return False
+        diagnostics = progress["host"]["diagnostics"]
+        if "control-pad-shape-only" in diagnostics:
+            report["result"] = "host-pad-observed"
+            return True
+        if sample == 24 or time.monotonic() + 18 > deadline:
+            report["result"] = "no-host-pad-observed"
+            return False
+        time.sleep(18)
+        host, guest = map(capture_scene_snapshot, devices)
+        report["samples"] += 1
+        progress = summarize_story_pair(before[0], host, before[1], guest)
+    return False
+
+
 def motion_allowed(progress):
     for role in ("host", "guest"):
         side = progress.get(role, {})
@@ -838,7 +860,7 @@ def run(args):
         progress = summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])
         progress = observe_late_scene((host, guest), scene_before, progress, summary)
         summary["motion_gate"] = {"initial_order_ok": motion_allowed(progress)}
-        if summary["motion_gate"]["initial_order_ok"] and position_guest(
+        if wait_for_control((host, guest), scene_before, progress, summary["motion_gate"]) and position_guest(
                 (host, guest), scene_before, summary.setdefault("guest_positioning", {})):
             attempt_motion((host, guest), scene_before, summary["movement_gestures_sent"],
                            summary["body_pixel_hints"], summary["motion_gate"])

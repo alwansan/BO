@@ -1,0 +1,523 @@
+{
+  "run": 50568979049,
+  "job": 156036222316,
+  "lab": "b9076ff674d05fd50546611f792e5557c9baa472",
+  "status": "success",
+  "mode": "fixture-provider",
+  "startup": "host-start-only",
+  "visualLabTests": 117,
+  "roomJoined": true,
+  "hostStart": true,
+  "discovery": true,
+  "orderedCommit": true,
+  "gestures": [
+    "host",
+    "guest"
+  ],
+  "sharedGameplay": false,
+  "apkRun": 50557460014,
+  "sha256": "27eccc86fe490f184c353e67eccaaa5494db0f50658e4f7cd42c0482d0517c51",
+  "join_check": {
+    "retried": false,
+    "guest_phase": "JOINED",
+    "guest_count": 2,
+    "host_phase": "HOSTING",
+    "host_count": 2
+  },
+  "joined_via_discovery": true,
+  "explicit_loopback_forwarding_installed": false,
+  "startup_mode": "host-start-only",
+  "post_start_samples": 24,
+  "after_start_cinematic_skip_attempts": {
+    "host": 0,
+    "guest": 0
+  },
+  "resource_open_hint": {
+    "host": "both-types-same-folder",
+    "guest": "both-types-same-folder"
+  },
+  "stage_open_diagnostic": {
+    "host": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 2,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 2,
+          "episode": true
+        }
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 2,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 2,
+          "episode": true
+        }
+      ]
+    }
+  },
+  "confirm_diagnostic": {
+    "host": {
+      "status": "no_input_marker",
+      "loose_a_down": 0,
+      "loose_a_up": 0,
+      "merged_a_reports": 0,
+      "merged_neutral_after_a": 0
+    },
+    "guest": {
+      "status": "no_input_marker",
+      "loose_a_down": 0,
+      "loose_a_up": 0,
+      "merged_a_reports": 0,
+      "merged_neutral_after_a": 0
+    }
+  },
+  "film_diagnostic": {
+    "host": {
+      "status": "observed",
+      "reports": 4,
+      "eligible_reports": 1,
+      "eligible_press_reports": 0,
+      "last_active": true,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter",
+        "eligible",
+        "inactive",
+        "prefilter"
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "reports": 1,
+      "eligible_reports": 0,
+      "eligible_press_reports": 0,
+      "last_active": true,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter"
+      ]
+    }
+  },
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "clip_history": {
+        "count": 35,
+        "tail": [
+          "eye",
+          "eye",
+          "eye",
+          "eye",
+          "eye",
+          "eye"
+        ]
+      },
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "local-ready",
+        "peer-ready",
+        "commit"
+      ],
+      "pairedCommitOrder": true,
+      "furthestChecklistEvidence": "commit",
+      "firstUnobserved": null,
+      "diagnostics": [
+        "recent-clip-sample-eye",
+        "recent-body-clip-uncertain",
+        "recent-pair-near",
+        "host-reconciled-guest-feet",
+        "host-received-input",
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached",
+        "remote-human-render-submitted",
+        "resource-hints-physics-ai-body",
+        "recent-guest-move-intent",
+        "actor-missing-epoch",
+        "actor-input-not-fresh",
+        "control-scripted",
+        "control-no-source",
+        "objective-first-part-sent",
+        "recent-window-local-pose-sampled",
+        "recent-window-input-sampled",
+        "recent-window-input-move"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "clip_history": {
+        "count": 37,
+        "tail": [
+          "eye",
+          "eye",
+          "eye",
+          "eye",
+          "eye",
+          "eye"
+        ]
+      },
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "ready-queued",
+        "ready-sent",
+        "commit"
+      ],
+      "pairedCommitOrder": true,
+      "furthestChecklistEvidence": "commit",
+      "firstUnobserved": null,
+      "diagnostics": [
+        "recent-clip-sample-eye",
+        "recent-body-clip-uncertain",
+        "recent-pair-near",
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached",
+        "remote-human-render-submitted",
+        "objective-assembly-started",
+        "objective-assembly-completed",
+        "recent-window-local-pose-sampled",
+        "recent-window-input-sampled",
+        "recent-window-input-move"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "body_pixel_hints": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "shared_gameplay_verified": false,
+  "positioning": {
+    "sent": [
+      "forward",
+      "forward2",
+      "forward3",
+      "forward4",
+      "turn1",
+      "turn2",
+      "turn3"
+    ],
+    "clip_before": {
+      "forward": {
+        "host": {
+          "count": 7,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        },
+        "guest": {
+          "count": 5,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        }
+      },
+      "forward2": {
+        "host": {
+          "count": 9,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        },
+        "guest": {
+          "count": 11,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        }
+      },
+      "forward3": {
+        "host": {
+          "count": 13,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        },
+        "guest": {
+          "count": 15,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        }
+      },
+      "forward4": {
+        "host": {
+          "count": 18,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        },
+        "guest": {
+          "count": 18,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        }
+      },
+      "turn1": {
+        "host": {
+          "count": 20,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        },
+        "guest": {
+          "count": 26,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        }
+      },
+      "turn2": {
+        "host": {
+          "count": 25,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        },
+        "guest": {
+          "count": 27,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        }
+      },
+      "turn3": {
+        "host": {
+          "count": 27,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        },
+        "guest": {
+          "count": 29,
+          "tail": [
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye",
+            "eye"
+          ]
+        }
+      }
+    },
+    "intervals": [
+      {
+        "host": [
+          "recent-clip-sample-eye",
+          "recent-guest-move-intent",
+          "recent-window-local-pose-sampled",
+          "recent-window-input-sampled"
+        ],
+        "guest": [
+          "recent-clip-sample-eye",
+          "recent-window-local-pose-sampled",
+          "recent-window-input-sampled",
+          "recent-window-input-move"
+        ]
+      },
+      {
+        "host": [
+          "recent-clip-sample-eye",
+          "recent-window-local-pose-sampled",
+          "recent-window-input-sampled",
+          "recent-window-input-move"
+        ],
+        "guest": [
+          "recent-clip-sample-eye",
+          "recent-window-local-pose-sampled",
+          "recent-window-input-sampled",
+          "recent-window-input-move"
+        ]
+      },
+      {
+        "host": [
+          "recent-clip-sample-eye",
+          "recent-window-local-pose-sampled",
+          "recent-window-input-sampled",
+          "recent-window-input-move"
+        ],
+        "guest": [
+          "recent-clip-sample-eye",
+          "recent-window-local-pose-sampled",
+          "recent-window-input-sampled",
+          "recent-window-input-move"
+        ]
+      },
+      {
+        "host": [
+          "recent-clip-sample-eye",
+          "recent-window-local-pose-sampled",
+          "recent-window-input-sampled",
+          "recent-window-input-move"
+        ],
+        "guest": [
+          "recent-clip-sample-eye",
+          "recent-window-local-pose-sampled",
+          "recent-window-input-sampled",
+          "recent-window-input-move"
+        ]
+      },
+      {
+        "host": [
+          "recent-clip-sample-eye"
+        ],
+        "guest": []
+      },
+      {
+        "host": [],
+        "guest": [
+          "recent-clip-sample-eye"
+        ]
+      },
+      {
+        "host": [],
+        "guest": [
+          "recent-clip-sample-eye"
+        ]
+      }
+    ]
+  }
+}

@@ -6,6 +6,32 @@ from dual_runner import capture_scene_snapshot, bootstrap_pair_serially, paired_
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_control_wait_is_read_only_bounded_and_rechecks_both_journals(self):
+        from dual_runner import wait_for_control
+        from unittest.mock import Mock
+        ok = dict(status="observed", firstUnobserved=None, pairedCommitOrder=True,
+                  furthestChecklistEvidence="commit", diagnostics=["control-scripted", "control-no-source"])
+        pad = dict(ok, diagnostics=["control-pad-shape-only"])
+        waiting = dict(host=ok, guest=pad)
+        ready = dict(host=pad, guest=ok)
+        revoked = dict(host=pad, guest=dict(ok, diagnostics=["local-scene-revoked"]))
+        for start, later, samples, result in (
+                (ready, revoked, 0, "host-pad-observed"),
+                (waiting, ready, 1, "host-pad-observed"),
+                (waiting, revoked, 1, "journal-blocked"),
+                (revoked, ready, 0, "journal-blocked"),
+                (waiting, waiting, 24, "no-host-pad-observed")):
+            gate, devices = {}, (Mock(), Mock())
+            with patch("dual_runner.time.sleep"), patch("dual_runner.time.monotonic", return_value=0), \
+                 patch("dual_runner.capture_scene_snapshot") as capture, \
+                 patch("dual_runner.summarize_story_pair", return_value=later):
+                self.assertEqual(wait_for_control(devices, (None, None), start, gate),
+                                 result == "host-pad-observed")
+            self.assertEqual(gate["control_wait"], {"samples": samples, "result": result})
+            self.assertEqual(capture.call_count, samples*2)
+            for device in devices:
+                self.assertFalse(device.mock_calls)
+
     def test_host_start_requires_current_pair_and_exact_button(self):
         from dual_runner import host_start_target
         status = ('<node package="app" class="android.widget.TextView" '
