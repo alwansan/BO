@@ -1,4 +1,5 @@
 {
+  "dec20Preview315":{"build":50660095626,"source":"8b0538796329f2da46fd31ce6d66672ea263bf03","presentation":"d817ab4bcc2e89a463a88ae88458c0cd6bc2592cd690df245f945dc1b0b2b29d","importer":"3fa0a62230d0fbd063211133d602b79344d92d334d5dd49d4e9937024fe24575","atDispatch":"in_progress","next":"Verify metadata, offline 304 and duplicates before one paired fixture-provider trial."},
   "dec20Dual314":{"run":50656078377,"evidence":"memory/evidence/2026-12-20-preview314-dual.json","tests":169,"next":"Review alignment_region and body_settle on next build only."},
   "dec20PickerAuthority":{"base":"caf943d4e0284fe1dd76936c847fb01ea812e1d9","evidence":"memory/evidence/2026-12-20-iso-picker-authority.json","excludedFrom":50656078377,"next":"Read 314 room_joined, film_counts and film_discontinuity. No duplicate."},
   "dec20FilmContinuity":{"base":"77c170f00fdd84026154fc6dd60f9fe8ad27e988","evidence":"memory/evidence/2026-12-20-film-continuity.json","tests":167,"next":"Build 314 pending. Check film_counts, film_discontinuity and extra_journal_samples in next paired trial."},
