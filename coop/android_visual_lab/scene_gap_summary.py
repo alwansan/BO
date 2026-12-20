@@ -211,6 +211,30 @@ LOOSE_KEY = re.compile(rb"input_native_loose category=(96|108|66) down=([01])")
 MERGED_PAD = re.compile(rb"input_merged_original_pad_poll0 a=([01]) start=([01]) neutral=([01])")
 
 
+def body_gpu_interval(before, after):
+    """Delayed GPU results by log interval only. Never a presented-pixel test."""
+    error, rows = _native_delta(before, after)
+    if error:
+        return {"status": error}
+    labels = {key.encode(): key.lower() for key in
+              ("REPLAY", "PASSED", "ZERO", "UNAVAILABLE", "UNUSED")}
+    counts = dict.fromkeys(labels.values(), 0)
+    for row in rows:
+        match = ROW.fullmatch(row)
+        if not match or match[1] != after.identity[0]:
+            return {"status": "invalid_snapshot"}
+        payload = report_payload(match[2])
+        if not payload.startswith(b"BO_BODY_GPU"):
+            continue
+        key = labels.get(payload[len(b"BO_BODY_GPU_"):]) if payload.startswith(b"BO_BODY_GPU_") else None
+        if key is None:
+            return {"status": "invalid-gpu-trace"}
+        counts[key] += 1
+    if counts["replay"] > 96 or sum(counts.values()) - counts["replay"] > 96:
+        return {"status": "invalid-gpu-trace"}
+    return dict(status="observed" if any(counts.values()) else "no-marker", **counts)
+
+
 def touch_look_interval(before, after):
     # Separate budgets per event. Counts are not one-to-one with gestures:
     # finger-down assigns Look, while TakeMouse drains accumulated deltas.

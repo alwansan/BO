@@ -327,6 +327,8 @@ int main() {
     auto classify=[&](int x,int z){
       ModHumanPresentation::Body b{2,x,-85,z,0,4};
       assert(PrepareModHumanMarkerDraw(target,camera,b,0xffffffffu,draw));
+      assert(draw.state.simple[gpu::kMBlendColor/4]==0x424f4831u);
+      assert(!draw.state.simple[gpu::kMBlendEnable/4]);
       ModHumanProjectedDepth(draw,camera,depth,nullptr,&clip,&sample);
       return clip;
     };

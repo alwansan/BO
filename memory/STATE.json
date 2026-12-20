@@ -1,4 +1,12 @@
 {
+  "dec20PhoneReview294": {
+    "evidence": "memory/evidence/2026-12-20-preview294-phones.json",
+    "checkedBase": "c745aa124d71fb1b75d7aac397f5ab94160b7955",
+    "local": {"lab": 133, "prepare": 13, "bodyUBSan": true},
+    "vulkanQueryRuntime": "untested; requires a later lab APK",
+    "sharedGameplay": false,
+    "next": "Read dual 50587556908; test bounded Vulkan queries separately. Do not enable actor or part writes from transport evidence."
+  },
   "dec20Preview297": {
     "run": 50586365702,
     "source": "a9878cc862db16b5cf3cc603e9ce18f57d71cba9",

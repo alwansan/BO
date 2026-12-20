@@ -50,7 +50,61 @@ def observe_key_dispatch(text, name):
 '''
     return once(text, KEY_DISPATCH, observed + '\n\n' + helper, name)
 
-INPUTS = BASE_FILES + GAME_FILES + ('src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','native/touch.cpp','config/game.toml')
+INPUTS = BASE_FILES + GAME_FILES + ('src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','native/touch.cpp','native/vulkan.cpp','config/game.toml')
+
+
+def observe_body_samples(text, name):
+    # Schedule on the next command buffer so reset never splits a render pass.
+    text = once(text, '    struct Frame {', '''    unsigned bodyDraws_ = 0;
+    bool requestBodyQuery_ = false;
+    struct Frame {
+        VkQueryPool bodyQuery = VK_NULL_HANDLE;
+        bool bodyMeasured = false;''', name)
+    text = once(text, '    vkBeginCommandBuffer(Cb(), &bi);', '''    vkBeginCommandBuffer(Cb(), &bi);
+    if (requestBodyQuery_) {
+        requestBodyQuery_ = false;
+        VkQueryPoolCreateInfo info{VK_STRUCTURE_TYPE_QUERY_POOL_CREATE_INFO};
+        info.queryType = VK_QUERY_TYPE_OCCLUSION;
+        info.queryCount = 1;
+        VkQueryPool pool = VK_NULL_HANDLE;
+        if (vkCreateQueryPool(dev_, &info, nullptr, &pool) == VK_SUCCESS) {
+            CurrentFrame().bodyQuery = pool;
+            vkCmdResetQueryPool(Cb(), pool, 0, 1);
+        } else LOGR("BO_BODY_GPU_UNAVAILABLE");
+    }''', name)
+    anchor = 'void VulkanBackend::ResetFrame(Frame& f) {\n    WaitValue(f.value);'
+    text = once(text, anchor, anchor + '''
+    if (f.bodyQuery) {
+        if (f.bodyMeasured) {
+            uint64_t samples = 0;
+            VkResult result = vkGetQueryPoolResults(dev_, f.bodyQuery, 0, 1, sizeof(samples),
+                                                    &samples, sizeof(samples), VK_QUERY_RESULT_64_BIT);
+            if (result != VK_SUCCESS) LOGR("BO_BODY_GPU_UNAVAILABLE");
+            else if (samples) LOGR("BO_BODY_GPU_PASSED");
+            else LOGR("BO_BODY_GPU_ZERO");
+        } else LOGR("BO_BODY_GPU_UNUSED");
+        vkDestroyQueryPool(dev_, f.bodyQuery, nullptr);
+        f.bodyQuery = VK_NULL_HANDLE;
+        f.bodyMeasured = false;
+    }''', name)
+    anchor = '    if (DepthCopy(s)) return;'
+    text = once(text, anchor, '''    const bool roomBody = prim == 5 && count == 360 && !indices && !start &&
+        s.vs_handle == 0x42u && !SimpleState(s, kMBlendEnable) &&
+        SimpleState(s, kMBlendColor) == 0x424f4831u;
+    if (roomBody && bodyDraws_ < 2880u && bodyDraws_++ % 30u == 0) {
+        requestBodyQuery_ = true;
+        LOGR("BO_BODY_GPU_REPLAY");
+    }
+''' + anchor, name)
+    anchor = '        vkCmdDraw(Cb(), a.draw_count, 1, 0, 0);'
+    return once(text, anchor, '''        auto& frame = CurrentFrame();
+        const bool measure = roomBody && frame.bodyQuery && !frame.bodyMeasured;
+        if (measure) vkCmdBeginQuery(Cb(), frame.bodyQuery, 0, 0);
+''' + anchor + '''
+        if (measure) {
+            vkCmdEndQuery(Cb(), frame.bodyQuery, 0);
+            frame.bodyMeasured = true;
+        }''', name)
 
 SKIP_VIDEO = '''void SkipVideo(X86Context&, uint8_t*) {
     bool pressed = SkipPressed();
@@ -606,6 +660,8 @@ def prepare(root: pathlib.Path):
     # a second call also invokes app::kGame.pad and can alter input semantics.
     # Observe only horizontal touch look, never log coordinates or key values.
     # Keep the original short circuit and one exchange per axis.
+    vk_file='native/vulkan.cpp'
+    pending[vk_file]=observe_body_samples(originals[vk_file].decode('utf-8').replace('\r\n','\n'),vk_file)
     touch_file='native/touch.cpp'
     touch=originals[touch_file].decode('utf-8').replace('\r\n','\n')
     touch=once(touch,'#include "host.h"', '''#include "host.h"

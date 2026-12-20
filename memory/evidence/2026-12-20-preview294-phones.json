@@ -1,0 +1,22 @@
+{
+  "version": 294,
+  "source": "c991a4b2fb0546e176aa8ca84a7d322ce58df66c",
+  "build": 50575862069,
+  "apkSha256": "ec6d61a8e811937b97a42bceb67be42bf88a7d0088030aa74072f7a4254c5657",
+  "scope": "private physical pair, relative to each endpoint's own COMMIT; recordings sampled locally",
+  "screenshots": {"host": 19, "guest": 23},
+  "bothCommitted": true,
+  "guestFireIntentAtHostMs": 1664,
+  "hostActorGateEligibleWithoutGameplayActorMs": 240,
+  "hostPartDepletionMs": 283,
+  "guestPartDeliveredMs": 352,
+  "guestPartPrestateMatchedWithoutWrite": true,
+  "partIdentifiedAsDoor": false,
+  "guestObjectiveSnapshotsAssembled": 23,
+  "hostInsideSamples": 11,
+  "guestOutsideSamples": 12,
+  "doorViewsSeconds": {"host": [14.14, 19.24], "guest": [15.01, 20.19]},
+  "observation": "Guest opening visible while host door remained closed. No reciprocal remote body identified.",
+  "hostAbortCause": "unknown",
+  "sharedGameplay": false
+}

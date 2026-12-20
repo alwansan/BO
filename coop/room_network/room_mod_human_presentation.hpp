@@ -335,6 +335,9 @@ inline bool PrepareModHumanMarkerDraw(const gpu::State &target,
   const double co = std::cos(angle), si = std::sin(angle);
   ModBodyDraw candidate;
   candidate.state = std::move(cube.state);
+  // Blend is disabled. This otherwise unused constant survives threaded
+  // state deltas and identifies just the mod body for Vulkan sampling.
+  candidate.state.simple[gpu::kMBlendColor/4] = 0x424f4831u;
   size_t index=0;
   for (const auto &part : parts) {
     for (const auto &unit : cube.vertices) {

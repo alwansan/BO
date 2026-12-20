@@ -324,6 +324,20 @@ class SceneGapTests(unittest.TestCase):
             self.assertEqual(check(launch, film, ended), "film-unconfirmed")
             self.assertEqual(check(launch, *([film]*32)), "film-unconfirmed")
 
+    def test_body_gpu_results_are_delayed_scoped_and_bounded(self):
+        from scene_gap_summary import body_gpu_interval
+        before = snap(row(0, b"BO_BODY_GPU_PASSED"), self.anchor)
+        def result(*events):
+            return body_gpu_interval(before, snap(*before.rows,
+                *(row(i+2, b"BO_BODY_GPU_"+msg) for i, msg in enumerate(events))))
+        self.assertEqual(result()["status"], "no-marker")
+        self.assertEqual(result(b"ZERO", b"REPLAY", b"UNUSED", b"UNAVAILABLE"),
+                         dict(status="observed", replay=1, passed=0, zero=1, unused=1, unavailable=1))
+        self.assertEqual(result(*([b"PASSED"]*96))["passed"], 96)
+        for events in ([b"ZERO"]*96+[b"PASSED"], [b"REPLAY"]*97, [b"PASSED private"]):
+            self.assertEqual(result(*events), {"status": "invalid-gpu-trace"})
+        self.assertEqual(body_gpu_interval(before, snap(self.anchor))["status"], "anchor_unavailable")
+
     def test_touch_look_counts_are_independent_scoped_and_bounded(self):
         from scene_gap_summary import touch_look_interval
         markers = [b"BO_TOUCH_LOOK_C%d" % i for i in range(4)]

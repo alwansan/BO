@@ -165,6 +165,25 @@ class RoomNetPrepareTests(unittest.TestCase):
             self.assertIn('const int a=p.analog[0]!=0;',pad)
             self.assertIn('const int start=(p.buttons & (1u<<4))!=0;',pad)
 
+    def test_body_query_follows_frame_lifetime(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            path=root/'native/vulkan.cpp'
+            path.write_bytes(path.read_bytes().replace(b'\r\n',b'\n').replace(b'\n',b'\r\n'))
+            prepare(root)
+            text=path.read_text()
+            def ordered(method, *steps):
+                body=text.split('void VulkanBackend::'+method+'(',1)[1].split('\n}',1)[0]
+                indexes=[body.index(step) for step in steps]
+                self.assertEqual(indexes,sorted(indexes))
+                self.assertNotIn('VK_QUERY_RESULT_WAIT_BIT',body)
+            ordered('Begin','vkBeginCommandBuffer','vkCreateQueryPool','vkCmdResetQueryPool')
+            ordered('Draw','0x424f4831u','bodyDraws_ < 2880u','BeginRender(',
+                    'vkCmdBeginQuery','vkCmdDraw(','vkCmdEndQuery','frame.bodyMeasured = true')
+            ordered('ResetFrame','WaitValue(f.value)','vkGetQueryPoolResults',
+                    'BO_BODY_GPU_ZERO','vkDestroyQueryPool','f.bodyMeasured = false')
+
     def test_touch_look_budget_and_original_sampling(self):
         with tempfile.TemporaryDirectory() as directory:
             root=pathlib.Path(directory)
@@ -188,6 +207,7 @@ class RoomNetPrepareTests(unittest.TestCase):
                 ('app/src/main/java/com/racas/black/BlackActivity.java',
                  'if (e.getRepeatCount() == 0)', 'if (e.getRepeatCount() <= 0)'),
                 ('native/touch.cpp','        f.role = Role::Look;', '        f.role = Role::None;'),
+                ('native/vulkan.cpp','    vkBeginCommandBuffer(Cb(), &bi);','    beginChanged();'),
                 ('native/input.cpp','    int bit, analog;', '    int bit=0, analog;'),
                 ('native/input.cpp','    touch::Apply(port, p);','    touch::Apply(0, p);')):
             with self.subTest(name=name,anchor=old), tempfile.TemporaryDirectory() as directory:

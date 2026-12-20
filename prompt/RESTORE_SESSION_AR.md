@@ -1,3 +1,6 @@
+## 2026-12-20 — [تحليل 294](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-20-preview294-phones.md)
+الهاتفان دخلا المهمة، واختلف الباب ولم يثبت ظهور الجسمين. على أساس c745aa1 نجح 133 مختبر و13 تجهيز وUBSan للمجسم. قياس Vulkan الجديد لم يُختبر على Android بعد. افحص [297](https://github.com/alwansan/BO/actions/runs/50587556908) الجاري بلا تكرار، ثم اختبر body_gpu_diagnostic ببناء مختبر أحدث. لا تشغّل 294 بالمختبر؛ حافظ على بوابات اللاعب والجزء.
+
 ## Preview297 — [50587556908](https://github.com/alwansan/BO/actions/runs/50587556908) — 2026-12-20
 نجح [البناء](https://github.com/alwansan/BO/actions/runs/50586365702) على a9878cc وفحص التوقيع وJNI، الحجم 22334607 والبصمة a5584c9b693b32b55eed2b07e14c4e78ef28b9f062e05605e46d4f7a9bc36e48. تجربة واحدة على 3bca7ac، job 156094086877. لا تكررها. نجح UBSan الاصطناعي عند 0 و449 و450 نبضة و1 و15 و150 استدعاء. افحص room_joined وpacing_tail وفتح الموارد وCOMMIT ثم اتجاه الضيف والظهور. افصل تجربة 294 الخاصة عن المختبر.
 
