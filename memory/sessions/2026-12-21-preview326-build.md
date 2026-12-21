@@ -1,0 +1,3 @@
+## 2026-12-21 — [مختبر 326](https://github.com/alwansan/BO/actions/runs/50758261875) جارٍ، لا تكرر 304–326
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50756052248) وفحص التوقيع وJNI والبصمات السبع وWire/Profile14 والمدخلات. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview326-build.json). اقرأ room_joined للمهمة 156631035324 عند اكتمالها، وتحقق من 67% للطرفين وStart والصلاحية والرسم والحركة المتبادلة قبل تقييم التفاعل. العالم المشترك غير مكتمل.
+بعد بدء التجربة أضاف cf879d94d0b3b18f8ec885feaaa4f6f04aa9342f قياس baseline_present لفترة ما قبل الحركة دون ضغطات جديدة أو تغيير القبول. نجح 183 اختبارًا محليًا. لن يظهر هذا الحقل في 326.
