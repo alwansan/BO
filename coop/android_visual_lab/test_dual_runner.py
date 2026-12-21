@@ -850,12 +850,19 @@ class MotionTests(unittest.TestCase):
             with patch("dual_runner.record_gpu_interval") as gpu, \
                  patch("dual_runner.pair_present_interval", return_value={"status": "partial"}) as present, \
                  patch("dual_runner.capture_scene_snapshot", side_effect=range(6)), \
-                 patch("dual_runner.action_interval", side_effect=[{}, None if revoke else {}, {}]) as check, \
+                 patch("dual_runner.action_interval", side_effect=[
+                     {"host": ["guest-world-repeat-expiry"],
+                      "guest": ["private", "guest-world-repeat-expiry"]},
+                     None if revoke else {}, {"host": ["host-queued-world-expired"]}]) as check, \
                  patch("dual_runner.measure_capture", side_effect=measure) as read:
                 observe_unconfirmed_bodies(devices, [], ["host-start", "guest-start"], report)
             self.assertEqual([c.args for c in present.call_args_list], [] if revoke else [
                 ("host-start", 2), ("guest-start", 3), ("host-start", 4), ("guest-start", 5)])
             self.assertEqual(len(report["samples"]), count)
+            self.assertEqual([sample["world_hints"] for sample in report["samples"]], [
+                {"host": [], "guest": ["guest-world-repeat-expiry"]},
+                {"host": [], "guest": []},
+                {"host": ["host-queued-world-expired"], "guest": []}][:count])
             self.assertEqual(gpu.call_count, count)
             self.assertEqual(read.call_count, 2*count)
             self.assertEqual(check.call_args_list[1].args[1], [0, 1])

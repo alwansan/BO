@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-21","version":337,"source":"7889dafe006f8b02d7369dc5181ece891738b455",
+  "build":50856153615,"observer":156965533703,"candidate":156965896083,"conclusion":"success",
+  "observerSuitesPassed":[16,10],"candidateSuitesPassed":[15,32],
+  "mergeOrder":["2026-12-21-preview335-preflight.json#mergeOrder","2026-12-21-preview336-preflight.json#replaceOrAdd","2026-12-21-preview337-preflight.json#replaceOrAdd"],
+  "matchedStagedHashes":22,"apkSha256":"771fed9c99d3c84a022dc45ac21dd17f29e34c2a4365183945fda18c1fafacc6","apkBytes":22366135,
+  "debugSignature":true,"jniExport":true,"wire":14,"profile":14,"packageAndActivity":true,"noOriginalAssets":true,
+  "encryptedArtifact":17461633238,"metadataArtifact":17462177305,"bothUnexpiredAtCheck":true,
+  "offline304Rechecked":{"run":50614336938,"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "lab":"576e0bc5db08678cd115487e7a4ac895f8c02313","labMode":"dual","isoMode":"fixture-provider",
+  "run":50859063693,"job":156975764623,"workflowNumber":142,"statusAtDispatch":"in_progress",
+  "installedPairVerifiedAtDispatch":false,"sharedGameplayVerified":false
+}

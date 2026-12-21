@@ -1054,10 +1054,13 @@ def observe_unconfirmed_bodies(devices, before, last_end, report):
                 frames[viewer], _ = devices[viewer].capture("body-settle", pixels_only=True)
             end = [capture_scene_snapshot(device) for device in devices]
             clips = {}
-            if action_interval(before, last_end, end, clip_window=clips) is None:
+            interval = action_interval(before, last_end, end, clip_window=clips)
+            if interval is None:
                 report["stopped"] = "journal-changed"
                 return
-            result = {"clips": clips}
+            # Use only this capture interval. Journal events cannot identify
+            # the exact presented frame or fill in a missing motion endpoint.
+            result = {"clips": clips, "world_hints": world_hints(interval)}
             record_gpu_interval(result, "settle", last_end, end)
             for viewer, role in enumerate(("host", "guest")):
                 result[role] = {}

@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [زوج 337](https://github.com/alwansan/BO/actions/runs/50859063693) عند 576e0bc، المهمة 156975764623. لا تكرر 304–337.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50856153615) عند 7889daf و73 اختبارًا و22 بصمة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview337-build.md). افحص تطابق التثبيت والانضمام وREADY/COMMIT وguest-world-repeat-expiry ضمن baseline_world_hints وmovement_world_hints وpresent_calls ونهايتي الحركة. قياس world_hints داخل عينات الاستقرار أضيف بعد إطلاق 337. لا اختبار هاتف جزئي.
+
 ## 2026-12-21 — تابع [بناء 337](https://github.com/alwansan/BO/actions/runs/50856153615) عند 7889daf، المحاولة الأولى. لا تكرر 304–337.
 نجحت فحوص e2d6930 الثلاثة. تطابقت 22 بصمة محليًا. [سجل الحجز والتحقق](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview337-dispatch.md). تحقق من البصمات في سجل البناء والحزمة ثم أعد قراءة OFFLINE_PREVIEW 304 قبل حجز الزوج مرة واحدة وتحديث المتابعة فور إطلاقه. افحص guest-world-repeat-expiry وغياب طلب الرسم ونهايتي الحركة. لا اختبار هاتف جزئي.
 
