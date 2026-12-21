@@ -452,6 +452,8 @@ def summarize_film_interval(before, after, *, include_last=False):
     bink_counts = {}
     bink_tail = []
     previous_bink_playing = False
+    previous_mixer_playing = False
+    mixer_counts = {}
     sample_count = 0
     launches = continuous_playing = 0
     last_sample_paced = False
@@ -469,6 +471,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                 bink_counts.clear()
                 bink_tail.clear()
                 previous_bink_playing = False
+                previous_mixer_playing = False
+                mixer_counts.clear()
                 launches += 1
                 continuous_playing = 0
                 last_sample_paced = False
@@ -476,7 +480,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 launch_seen = True
                 eligible_after_launch = False
             if payload.startswith(b"BO_FILM_SAMPLE"):
-                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4])(?:_B([0-9]|1[0-5]))?)?)?", payload)
+                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4])(?:_B([0-9]|1[0-5])(?:_A([0-7]))?)?)?)?", payload)
                 if not pulse or sample_count >= 180:
                     return {"status": "invalid_film_trace"}
                 sample_count += 1
@@ -499,6 +503,16 @@ def summarize_film_interval(before, after, *, include_last=False):
                     else:
                         bink_tail.clear()
                     previous_bink_playing = playing
+                    # Only compare adjacent instrumented, unpaused samples.
+                    # The SDL mixer serves the entire game, including menus.
+                    mixer_playing = playing and pulse[7] is not None
+                    if mixer_playing and previous_mixer_playing:
+                        mask = int(pulse[7])
+                        for key, bit in (("render-return", 1), ("put-ok", 2), ("put-failed", 4)):
+                            mixer_counts[key] = mixer_counts.get(key, 0) + int(bool(mask & bit))
+                        key = "activity" if mask else "no-activity"
+                        mixer_counts[key] = mixer_counts.get(key, 0) + 1
+                    previous_mixer_playing = mixer_playing
                     if last_sample_paced and pulse[1] == b"4" and pulse[3] == b"0":
                         continuous_playing += 1
                         if pulse[6] is not None and samples[-1] == "playing-state":
@@ -546,6 +560,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 "playing_timing_counts": timing_counts,
                 "playing_bink_intervals": bink_counts,
                 "playing_bink_mask_tail": bink_tail[-8:],
+                "playing_mixer_intervals": mixer_counts,
                 "last_sample_paced": last_sample_paced} if include_last else {})}
 
 

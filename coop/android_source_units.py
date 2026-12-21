@@ -23,7 +23,7 @@ SDL_PIN = "fa2c02bb6e21974a89ea9824bc53c9932abe5f9c"  # release-3.4.16, baseline
 UNITS = (
     "src/game/hooks.cpp", "src/d3d/d3d8.cpp", "src/game/cheats.cpp",
     "src/game/options_menu.cpp", "src/game/exit_menu.cpp",
-    "src/game/difficulty.cpp", "native/input.cpp",
+    "src/game/difficulty.cpp", "native/input.cpp", "native/audio.cpp",
 )
 SOURCE_SUFFIXES = {".h", ".hpp", ".cpp", ".inc", ".inl"}
 

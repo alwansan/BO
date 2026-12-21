@@ -299,7 +299,13 @@ public class IsoResult {
             helper=text.split('static void ObserveOriginalSkipVideo(',1)[1].split('\n}',1)[0]
             self.assertEqual(text.count('roomVblankPulses.fetch_add('), 1)
             self.assertIn('W32(kDevice + XDK_CDevice_VBlankCount, count);\n        roomVblankPulses.fetch_add(', text)
-            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u", phase, pace, focus, calls, timing, activity',helper)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u", phase, pace, focus, calls, timing, activity, mixer',helper)
+            self.assertEqual(helper.count('roomMixerActivity.exchange(0u, std::memory_order_relaxed)'),1)
+            audio=(root/'native/audio.cpp').read_text()
+            self.assertEqual(audio.count('SDL_PutAudioStreamData('),1)
+            self.assertEqual(audio.count('p.render('),1)
+            self.assertIn('p.render(p.mix.data(), kBlock);\n        roomMixerActivity.fetch_or(1u,',audio)
+            self.assertIn('roomMixerActivity.fetch_or(queued ? 2u : 4u,',audio)
             self.assertEqual(text.count('roomBinkActivity.exchange(0u, std::memory_order_relaxed)'),1)
             self.assertIn('transitions >= 32',helper)
             self.assertIn('previous[2]',helper)
@@ -464,6 +470,7 @@ int main() {
                  'if (e.getRepeatCount() == 0)', 'if (e.getRepeatCount() <= 0)'),
                 ('native/touch.cpp','        f.role = Role::Look;', '        f.role = Role::None;'),
                 ('native/vulkan.cpp','    vkBeginCommandBuffer(Cb(), &bi);','    beginChanged();'),
+                ('native/audio.cpp','        p.render(p.mix.data(), kBlock);','        changed();'),
                 ('native/input.cpp','    int bit, analog;', '    int bit=0, analog;'),
                 ('native/input.cpp','    touch::Apply(port, p);','    touch::Apply(0, p);')):
             with self.subTest(name=name,anchor=old), tempfile.TemporaryDirectory() as directory:

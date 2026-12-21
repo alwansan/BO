@@ -325,7 +325,16 @@ class SceneGapTests(unittest.TestCase):
                           "decode-return": 1, "next-return": 1})
         self.assertEqual(trace(start, timed[4], timed[4]+b"_B15", start,
                                timed[4]+b"_B15")["playing_bink_intervals"], {})
-        for bad in (b"00", b"16", b"1 private", b"-1"):
+        key = "playing_mixer_intervals"
+        self.assertEqual(bink(b"0", b"0")[key], {})
+        self.assertEqual(bink(b"0_A7", b"0_A0", b"0_A3", b"0_A4", b"0_A7")[key],
+                         {"no-activity": 1, "activity": 3, "render-return": 2,
+                          "put-ok": 2, "put-failed": 2})
+        mixed = timed[4]+b"_B0_A3"
+        for gap in (timed[4]+b"_B0", mixed.replace(b"F0", b"F1"), mixed.replace(b"C4", b"C3")):
+            self.assertEqual(trace(start, mixed, gap, mixed)[key], {})
+        self.assertEqual(trace(start, mixed, mixed, start, mixed)[key], {})
+        for bad in (b"00", b"16", b"1 private", b"-1", b"0_A8", b"0_A00", b"0_A1 private"):
             self.assertEqual(bink(bad), {"status": "invalid_film_trace"})
         for bad in (pulse+b"_M5", timed[1].replace(b"C4", b"C2"), timed[4]+b" private"):
             self.assertEqual(trace(start, bad), {"status": "invalid_film_trace"})
