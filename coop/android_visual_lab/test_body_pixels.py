@@ -26,12 +26,18 @@ class BodyPixels(unittest.TestCase):
                     i = 3*(160*y+x)
                     if not frame[i]:
                         frame[i:i+3] = bytes(((x+pan)*7%251, (x+pan)%2*200, (x+pan)*9%251))
-            p = silhouette(frame, 160, 96, 1)
-            return (*p, background_samples(frame, p))
+            geometry = []
+            p = silhouette(frame, 160, 96, 1, geometry=geometry)
+            return (*p, background_samples(frame, p), *geometry)
         a, b, drift = pose(0, 0), pose(12, 0), pose(12, 12)
         good = summarize_motion(0, [a, a], [a, b])
         changed = summarize_motion(0, [a, a], [a, drift])
         self.assertTrue(host_action_allowed(dict(host=good, guest=good)))
+        for start, end in (([a, a[:5]], [a, b]), ([a, a], [a, b[:5]]),
+                           ([a[:5], a], [a, b]), ([a, a], [a[:5], b]),
+                           ([a], [a, b]), ([a, a], []), ([a, a], [a, b, a])):
+            incomplete = summarize_motion(0, start, end)
+            self.assertFalse(host_action_allowed(dict(host=incomplete, guest=good)))
         self.assertTrue(changed["passive_view_shift"])
         self.assertEqual(changed["passive_background"], "changed-samples")
         self.assertFalse(host_action_allowed(dict(host=changed, guest=good)))
@@ -254,8 +260,9 @@ class BodyPixels(unittest.TestCase):
                         i = 3*(160*y+x)
                         if not frame[i]:
                             frame[i+1] = (x*37 + y*17 + pan*37) % 251
-            pose = silhouette(frame, 160, 96, 1)
-            return (*pose, background_samples(frame, pose))
+            geometry = []
+            pose = silhouette(frame, 160, 96, 1, geometry=geometry)
+            return (*pose, background_samples(frame, pose), *geometry)
         start = sample(0, 0)
         for end, expected in ((sample(12, 0), "stable-samples"),
                               (sample(12, 12), "changed-samples"),
@@ -326,8 +333,12 @@ class BodyPixels(unittest.TestCase):
                     self.assertIs(result["passive_view_shift"], moved)
 
     def test_only_passive_screen_shift(self):
-        before = [silhouette(self.image(i), 160, 96, i) for i in range(2)]
-        after = [before[0], silhouette(self.image(1, 12), 160, 96, 1)]
+        def pose(viewer, shift=0):
+            geometry = []
+            body = silhouette(self.image(viewer, shift), 160, 96, viewer, geometry=geometry)
+            return (*body, {}, *geometry)
+        before = [pose(i) for i in range(2)]
+        after = [before[0], pose(1, 12)]
         self.assertTrue(summarize_motion(0, before, after)["passive_view_shift"])
         self.assertFalse(summarize_motion(1, before, after)["passive_view_shift"])
         for missing in (None, (192, 96, 14, 12)):

@@ -349,29 +349,32 @@ def measure_capture(path, viewer, evidence=None, *, offline=False):
 
 
 def summarize_motion(active, before, after):
-    a, b = before[1-active], after[1-active]
-    comparable = bool(a and b and a[:2] == b[:2])
+    # Older five-field samples have background tiles but no edge geometry.
+    # They cannot establish a complete view or corroborate a center shift.
+    def complete(pose):
+        return bool(pose and len(pose) == 7)
+    a, b = (pair[1-active] if len(pair) == 2 else None for pair in (before, after))
+    comparable = complete(a) and complete(b) and a[:2] == b[:2]
     shifted = False
     if comparable:
         threshold = max(4, a[0]//100)
         shifted = abs(a[2]-b[2]) >= threshold
-        geometry = len(a) == len(b) == 7
-        if geometry:
-            # Hiding one arm shifts the bounding center of a stationary
-            # body. Recover both edges from the floor-rounded midpoint.
-            left = b[2] - (b[6]-1)//2 - (a[2] - (a[6]-1)//2)
-            right = left + b[6] - a[6]
-            shifted = shifted and left * right > 0 and min(abs(left), abs(right)) >= max(2, threshold//3)
+        # Hiding one arm shifts the bounding center of a stationary
+        # body. Recover both edges from the floor-rounded midpoint.
+        left = b[2] - (b[6]-1)//2 - (a[2] - (a[6]-1)//2)
+        right = left + b[6] - a[6]
+        shifted = shifted and left * right > 0 and min(abs(left), abs(right)) >= max(2, threshold//3)
         # A stationary body losing its boots can retain split calves.
         # Require head translation or consistent perspective scaling too.
         dy = b[3]-a[3]
-        if abs(dy) >= threshold and geometry:
+        if abs(dy) >= threshold:
             head, width = b[5]-a[5], b[6]-a[6]
             # A corner can hide both feet and one arm. Scaling alone must
             # move opposite edges apart or together, not leave one fixed.
             shifted |= ((head*dy > 0 and abs(head) >= threshold)
                         or (left*right < 0 and width*dy > 0 and abs(width) >= max(2, threshold//3)))
-    return {"both_views_before": all(before), "both_views_after": all(after),
+    return {"both_views_before": len(before) == 2 and all(map(complete, before)),
+            "both_views_after": len(after) == 2 and all(map(complete, after)),
             "passive_background": background_hint(a, b),
             "passive_view_comparable": comparable,
             "passive_view_shift": shifted}
