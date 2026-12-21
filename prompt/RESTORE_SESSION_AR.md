@@ -1,3 +1,7 @@
+## 2026-12-21 — [321](https://github.com/alwansan/BO/actions/runs/50722272337) من 5201d63، المختبر 124882f، مكتمل
+لا تكرر 304–321. نجح الاستيراد والانضمام والبدء وبقي الطرفان عند PREPARE. لكل طرف 68 عينة تشغيل بتوقيت ضمن المجال دون فتح موارد المرحلة أو READY/COMMIT. تعذر قياس الرسم والحركة. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview321-dual.json).
+بعد 321: 759a49508d4bd77dda920668b6d8110ca066b808، نجح 175 اختبارًا و16 للتجهيز وUBSan اصطناعيًا. تحقق من hooks.cpp 42f4629e0bd8232a76dbbe64be1c261a3b301eb6fdf8e41f0a75532c3ba6df37 ثم playing_bink_intervals في البناء التالي. القياس للعملية كلها ولا يثبت تقدم الفيلم. لا تتخطّ الفيلم أو تمدد صلاحية البيانات.
+
 ## 2026-12-21 — [مختبر 321](https://github.com/alwansan/BO/actions/runs/50722272337) in_progress، لا تكرره
 اقرأ room_joined عند الاكتمال ثم present_calls وأحداث guest-world أدناه. بعد الإطلاق أصلح 7eda78a0178ed40bd4549685608d2c710a5783cd حركة زائفة عند حجب الجانب والقدمين معًا. نجح 175 اختبارًا. قد يفوّت الفحص تغير حجم حقيقيًا إذا ثبتت إحدى الحافتين. [الدليل الاصطناعي](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-corner-occlusion.json). لا إثبات للعب المشترك بعد.
 

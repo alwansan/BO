@@ -1,0 +1,341 @@
+{
+  "run": 50722272337,
+  "job": 156517037363,
+  "build": 50720672190,
+  "source": "5201d635fad49030943ce44d039fa299059a0ee8",
+  "lab": "124882f1187c5a55612078120b986ea52caa084e",
+  "evidence": "memory/evidence/2026-12-21-preview321-dual.json",
+  "status": "analyzed",
+  "sharedGameplay": false,
+  "followupCode": "759a49508d4bd77dda920668b6d8110ca066b808",
+  "nextHooks": "42f4629e0bd8232a76dbbe64be1c261a3b301eb6fdf8e41f0a75532c3ba6df37",
+  "room_joined": true,
+  "bootstrap": {
+    "host": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "fixture_launcher_wait_attempted": false,
+      "chooser_tap_attempted": true,
+      "chooser_action_attempted": false,
+      "chooser_action_accepted": false,
+      "picker_observed": true,
+      "picker_observed_after_action": false,
+      "launch_immersive_tap": false,
+      "provider_step": "picker-ui",
+      "launch_result": "accepted",
+      "status": "ok"
+    },
+    "guest": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "fixture_launcher_wait_attempted": false,
+      "chooser_tap_attempted": true,
+      "chooser_action_attempted": false,
+      "chooser_action_accepted": false,
+      "picker_observed": true,
+      "picker_observed_after_action": false,
+      "launch_immersive_tap": true,
+      "provider_step": "picker-ui",
+      "first_launch_after_tutorial": "confirmed",
+      "launch_result": "accepted",
+      "status": "ok"
+    }
+  },
+  "installed_pair_matches_input": true,
+  "both_native_images_opened": true,
+  "joined_via_discovery": true,
+  "host_start_pressed": true,
+  "motion_gate": {
+    "initial_order_ok": false,
+    "control_wait": {
+      "samples": 0,
+      "result": "journal-blocked"
+    }
+  },
+  "body_pixel_hints": {},
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "resource_open_hint": {
+    "host": "no-marker",
+    "guest": "no-marker"
+  },
+  "stage_open_diagnostic": {
+    "host": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        }
+      ]
+    }
+  },
+  "movement_gestures_sent": [],
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "padAfterPrepare": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "clip_history": {
+        "count": 0,
+        "tail": []
+      },
+      "observedChecklist": [
+        "prepare"
+      ],
+      "pairedCommitOrder": false,
+      "padAfterPrepare": false,
+      "furthestChecklistEvidence": "prepare",
+      "firstUnobserved": "local-scene-qualified",
+      "diagnostics": [
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "scene_grace": {
+    "samples": 16,
+    "host": {
+      "changed_frames": 3,
+      "pause_glyph": 16,
+      "decode_errors": 0,
+      "film_counts": [
+        49,
+        51
+      ]
+    },
+    "guest": {
+      "changed_frames": 3,
+      "pause_glyph": 16,
+      "decode_errors": 0,
+      "film_counts": [
+        49,
+        50
+      ]
+    },
+    "extra_journal_samples": 12
+  },
+  "film_diagnostic": {
+    "host": {
+      "status": "observed",
+      "reports": 3,
+      "eligible_reports": 1,
+      "eligible_press_reports": 0,
+      "last_active": false,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter",
+        "eligible",
+        "inactive"
+      ],
+      "post_launch_samples": 68,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ],
+      "pacing_tail": [
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        }
+      ],
+      "launches": 1,
+      "continuous_playing": 67,
+      "playing_timing_counts": {
+        "both-in-unit-range": 68
+      },
+      "last_sample_paced": true
+    },
+    "guest": {
+      "status": "observed",
+      "reports": 3,
+      "eligible_reports": 1,
+      "eligible_press_reports": 0,
+      "last_active": false,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter",
+        "eligible",
+        "inactive"
+      ],
+      "post_launch_samples": 68,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ],
+      "pacing_tail": [
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "150+"
+        }
+      ],
+      "launches": 1,
+      "continuous_playing": 67,
+      "playing_timing_counts": {
+        "both-in-unit-range": 68
+      },
+      "last_sample_paced": true
+    }
+  },
+  "confirm_diagnostic": {
+    "host": {
+      "status": "no_input_marker",
+      "loose_a_down": 0,
+      "loose_a_up": 0,
+      "merged_a_reports": 0,
+      "merged_neutral_after_a": 0
+    },
+    "guest": {
+      "status": "no_input_marker",
+      "loose_a_down": 0,
+      "loose_a_up": 0,
+      "merged_a_reports": 0,
+      "merged_neutral_after_a": 0
+    }
+  },
+  "interpretation": "Both endpoints PREPARE only. Each had 68 playing samples with both stock timing values in range and 67 consecutive intervals, 16 grace and 12 extra checks. No mission resource open markers. No control, positioning, movement, guest presentation, depth, settling or firing evidence. No decoder progress inference.",
+  "followup": {
+    "sha": "759a49508d4bd77dda920668b6d8110ca066b808",
+    "visualTests": 175,
+    "prepareTests": 16,
+    "stagedBinkLF": "e0ead5b317a34070e70e056a93daf1a66c93fe5c5d2075e09fd6189a3693ab7d",
+    "ubsan": "Pinned SDK wrapper with synthetic guest calls: held mask 5, returned mask 10, cleared 0. Duplicate patch refused.",
+    "scope": "Process-wide presence per film interval only. No film identifier, guest reads, injected skip or changes to timing and advance decisions."
+  }
+}
