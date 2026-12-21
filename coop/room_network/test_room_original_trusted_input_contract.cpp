@@ -231,6 +231,41 @@ static void TestScopedRoomGeneration(){
     std::cout<<"ORIGINAL_HOST_INPUT_ROOM_GENERATION_PASS exact room scope, idle replacement, lower/reused epoch, malformed row and conflicting ticket fail closed; synthetic only\n";
 }
 
+static void TestScopedRoster(){
+    using namespace std::chrono;
+    const auto t=steady_clock::time_point{}+seconds(7);
+    for(int mask:{3,7,15}){
+        OriginalHostHumanInbox inbox;
+        TrustedHumanCommand out{};
+        const int32_t raw[]={42,1,2,1,0,500,0,1,0,0,250};
+        assert(!inbox.MatchesRoster(42,mask));
+        assert(inbox.Ingest(raw,std::size(raw),t)==1);
+        assert(inbox.Fresh(2,out,t)&&!inbox.MatchesRoster(42,mask));
+        const int32_t idle[]={9,2,1,7,1,11,mask,101,102,103,104,42,0};
+        const int32_t sparse[]={9,2,1,7,1,11,mask,101,102,103,104,42,1,
+                                2,1,0,500,0,1,0,0,250};
+        auto poll=[&](const auto& frame,auto now){
+            return inbox.IngestScoped(frame,std::size(frame),now,now,[now]{return now;});
+        };
+        assert(!poll(idle,t)&&!inbox.Fresh(2,out,t));
+        for(int candidate=0;candidate<16;++candidate)
+            assert(inbox.MatchesRoster(42,candidate)==(candidate==mask));
+        for(int epoch:{0,41,43})assert(!inbox.MatchesRoster(epoch,mask));
+        assert(poll(sparse,t)==1&&inbox.MatchesRoster(42,mask));
+        std::thread other([&]{
+            assert(!inbox.MatchesRoster(42,mask));
+            assert(!inbox.Reset());
+        });
+        other.join();
+        // Idle membership survives independently of the original input deadline.
+        assert(!poll(idle,t+milliseconds(50))&&inbox.MatchesRoster(42,mask));
+        assert(inbox.Fresh(2,out,t+milliseconds(75))&&out.sequence==1);
+        assert(!inbox.Fresh(2,out,t+milliseconds(76)));
+        assert(inbox.Reset()&&!inbox.MatchesRoster(42,mask));
+    }
+    std::cout<<"HOST_INPUT_SCOPED_ROSTER_PASS idle, sparse, foreign thread and reset; synthetic only\n";
+}
+
 static void TestPairIntent(){
     using namespace std::chrono;
     OriginalHostHumanInbox inbox;
@@ -257,6 +292,7 @@ static void TestPairIntent(){
 }
 
 int main(){
+    TestScopedRoster();
     TestPairIntent();
     TestScopedRoomGeneration();
     TestFinalIngressClock();
