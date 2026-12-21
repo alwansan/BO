@@ -83,8 +83,30 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
                     ok(gaps.isEmpty());
                     for(int i=0;i<2;i++)ok(guest.otherHumanPresentationFromGameThread().length==16);
                     ok(gaps.equals(java.util.Collections.singletonList("PAIR_GUEST_WORLD_EXPIRED_AT_SELECTION")));
+                    // Advance only the diagnostic cooldown, never the launch or
+                    // publication deadline. Exercise the named JNI renderer path.
+                    java.lang.reflect.Field traceField=RoomSession.class.getDeclaredField("pairPoseTrace");
+                    traceField.setAccessible(true);
+                    Object trace=traceField.get(guest);
+                    java.lang.reflect.Field last=RoomSession.PairPoseTrace.class.getDeclaredField("lastExpiryNs");
+                    last.setAccessible(true);
+                    last.setLong(trace,System.nanoTime()-2_000_000_000L);
+                    gaps.clear();
+                    receipt.setLong(client,Long.MAX_VALUE);
+                    ok(java.util.Arrays.equals(guest.rendererFrameFromGameThread(),new int[16]));
+                    long expired=System.nanoTime()/1_000_000L-351;
+                    receipt.setLong(client,expired);
+                    guest.allOtherHumanBodiesFromGameThread();
+                    ok(gaps.isEmpty());
+                    for(int i=0;i<2;i++)
+                        ok(java.util.Arrays.equals(guest.rendererFrameFromGameThread(),new int[16]));
+                    ok(gaps.equals(java.util.Collections.singletonList("PAIR_GUEST_WORLD_REPEAT_EXPIRY")));
+                    ok(receipt.getLong(client)==expired&&client.worldSnapshot(t)==null);
                 }finally{receipt.setLong(client,saved);}
                 ok(client.worldSnapshot(t).tick==tick);
+                int[] recovered=guest.rendererFrameFromGameThread();
+                ok(recovered.length==55&&recovered[0]==3&&recovered[10]==tick&&
+                   recovered[11]==1&&recovered[16]==1&&gaps.size()==1);
             }finally{guest.setReporter(null);}
         }
     }
