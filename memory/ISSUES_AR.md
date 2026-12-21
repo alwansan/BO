@@ -1,3 +1,6 @@
+## 2026-12-21 — Preview320
+ظهور الجسم متقطع في 319؛ لا تبيّن أقنعة الفترات نسبة الطلبات الغائبة. لم يثبت تزامن العالم. [المتابعة](../prompt/RESTORE_SESSION_AR.md)
+
 ## Work66 — الموانع الحالية، 2026-11-29
 
 - paired46247006864: gap>1s يبطلscenecontinuity350ms؛ لاREADY/COMMITمتبادل أوremoteactors/sharedworld.

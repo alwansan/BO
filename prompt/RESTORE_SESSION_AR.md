@@ -1,3 +1,7 @@
+## 2026-12-21 — [مختبر 320](https://github.com/alwansan/BO/actions/runs/50715969864)، المهمة 156497108179
+لا تكرر 304–320. نجح [البناء 50713303017](https://github.com/alwansan/BO/actions/runs/50713303017) من 3361a2db60b3e649e31463ffff8f0a6e32f4a240. حالة المختبر وقت التوثيق: in_progress. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview320-build.json).
+اقرأ room_joined وorder_at_control وclip_windows وpresent_windows وdepth_windows وbody_settle وlower_alignment وboot_taper. لا إثبات للعب المشترك حتى الآن. أضاف 7f2c350406149957716610a5dbb901fc675aefc6 بعد الإطلاق عدادات present_calls للمحاكي فقط. نجح 174 اختبارًا وفحص التجهيز وUBSan. بصمة Vulkan التالية 8a36c815f829800f3223416309a08d305fb41373c533250a2c82f1bd823fe0e7.
+
 ## 2026-12-21 — تحليل [319](https://github.com/alwansan/BO/actions/runs/50701193004) مكتمل
 لا تكرر 304–319. نجح ترتيب البدء لدى الطرفين. 17 عينة داخل الإطار وواحدة عمودية. كل فترات حركة الضيف العشر تضمنت تركيبًا وإطارات بلا طلب رسم. لا فجوات مرصودة أو نفاد للميزانية. خمس حالات رفض لمحاذاة الحذاءين وحدهما في الحركة والاستقرار. لا إثبات متبادل أو إطلاق نار. memory/evidence/2026-12-21-preview319-dual.json
 تعديل الحذاءين 72538b31a76139cdc8e4c79ca202cc8708ffa137 رفع القبول الاصطناعي من 74 إلى 90 من 140 مع خسارة أربع وضعيات وكسب 20. نجح 173 اختبارًا وفحص الإسقاط مع UBSan. بصمة العرض c0bc48a4b7bc5812413ac21086961c127c55f5ef58f562ba807233c9febe763f. راجع غياب طلب الرسم عند الضيف وlower_alignment وboot_taper وbody_settle وclip_windows وpresent_windows في التجربة التالية.
