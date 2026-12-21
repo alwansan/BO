@@ -57,12 +57,17 @@ def check(stream):
             guest = frame.replace(PALETTE[0], PALETTE[1])
             if not pose or (pose[2]-w//2)*side <= 0 or capture_silhouette(guest, w, h, 1, {}) != pose:
                 raise ValueError(f"Off-axis silhouette mismatch at {side}m, depth {z}cm")
+    for side in (-1, 1):
+        for z in (350, 550, 650):
+            frame = stream.read(w*h*3)
+            if not capture_silhouette(frame, w, h, 0, {}):
+                raise ValueError(f"Angled boot projection failed at {side}, {z}cm")
     if stream.read(1) or motion([poses[0], poses[0]]):
         raise ValueError("Unexpected frame count or stationary motion")
     for a, b in zip(poses, poses[1:]):
         if not motion([a, b]) or b[2] <= a[2]:
             raise ValueError("Missed projected motion")
-    print("PREVIEW_PROJECTION_PASS synthetic only; 7 poses, 6 shifts, 14 boot occlusions rejected, 6 turns, 12 off-axis views")
+    print("PREVIEW_PROJECTION_PASS synthetic only; 7 poses, 6 shifts, 14 boot occlusions rejected, 6 turns, 12 off-axis views, 6 angled boot views")
 
 
 if __name__ == "__main__":
