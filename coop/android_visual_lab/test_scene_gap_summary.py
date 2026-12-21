@@ -43,6 +43,21 @@ class SceneGapTests(unittest.TestCase):
             self.assertEqual(trace(b"4_N1", bad), {"status": "invalid-present-trace"})
         self.assertEqual(trace(b"4_N359", b"4_N360"), {"status": "present-budget-reached"})
 
+    def test_present_counts_exclude_crossing_and_require_matching_masks(self):
+        from scene_gap_summary import pair_present_interval
+        def trace(last):
+            return pair_present_interval(self.before, snap(self.anchor,
+                row(2, b"BO_PAIR_PRESENT_1_N7_F9999_0_0_0"),
+                row(3, b"BO_PAIR_PRESENT_5_N8_F1_0_12_0"),
+                row(4, b"BO_PAIR_PRESENT_"+last)))
+        report = trace(b"15_N9_F3_2_9_1")
+        self.assertEqual(report["present_calls"], dict(no_request=4, not_composed=2,
+                                                      composed=21, no_swap_image=1))
+        self.assertEqual(report["no_request"], 2)
+        for bad in (b"4_N9", b"4_N9_F1_0_1_0", b"4_N9_F0_0_0_0",
+                    b"4_N9_F0_0_01_0", b"4_N9_F0_0_10000_0", b"4_N9_F0_0_1"):
+            self.assertEqual(trace(bad), {"status": "invalid-present-trace"})
+
     def test_present_sequence_across_gesture_boundary(self):
         from scene_gap_summary import pair_present_interval
         def trace(previous, *current):

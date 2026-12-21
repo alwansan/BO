@@ -270,7 +270,7 @@ def body_gpu_interval(before, after):
 
 
 def pair_present_interval(before, after):
-    """Counts of two-second buckets containing each state, not frame counts."""
+    """Bucket presence and, when available, counts of Vulkan Present calls."""
     error, rows = _native_delta(before, after)
     if error:
         return {"status": error}
@@ -278,7 +278,16 @@ def pair_present_interval(before, after):
     sequence = None
     # The terminal report or a missing number can straddle the gesture
     # boundary. Carry only the last ordinal, never a pre-gesture mask.
-    pattern = re.compile(rb"BO_PAIR_PRESENT_([1-9]|1[0-5])(?:_N([1-9][0-9]{0,2}))?")
+    pattern = re.compile(rb"BO_PAIR_PRESENT_([1-9]|1[0-5])(?:_N([1-9][0-9]{0,2})"
+                         rb"(?:_F([0-9]{1,4}(?:_[0-9]{1,4}){3}))?)?")
+    frames = []
+    counted = None
+    def valid_counts(marker):
+        if not marker[3]:
+            return True
+        values = marker[3].split(b"_")
+        return (all(v == str(int(v)).encode() for v in values) and
+                sum(1 << i for i, v in enumerate(values) if int(v)) == int(marker[1]))
     prior = False
     for row in reversed(before.rows):
         if b"BO_PAIR_PRESENT" not in row:
@@ -290,8 +299,9 @@ def pair_present_interval(before, after):
         if not payload.startswith(b"BO_PAIR_PRESENT"):
             continue
         marker = pattern.fullmatch(payload)
-        if not marker or (marker[2] and int(marker[2]) > 360):
+        if not marker or not valid_counts(marker) or (marker[2] and int(marker[2]) > 360):
             return {"status": "invalid-present-trace"}
+        counted = bool(marker[3])
         prior = True
         sequence = int(marker[2]) if marker[2] else None
         break
@@ -305,6 +315,11 @@ def pair_present_interval(before, after):
         marker = pattern.fullmatch(payload)
         if not marker or ((prior or masks) and bool(marker[2]) != (sequence is not None)):
             return {"status": "invalid-present-trace"}
+        if not valid_counts(marker) or (counted is not None and counted != bool(marker[3])):
+            return {"status": "invalid-present-trace"}
+        counted = bool(marker[3])
+        if counted:
+            frames.append(tuple(map(int, marker[3].split(b"_"))))
         if marker[2]:
             number = int(marker[2])
             if number > 360:
@@ -323,6 +338,8 @@ def pair_present_interval(before, after):
     counts = {name: sum(bool(mask & bit) for mask in masks[1:])
               for bit, name in ((1, "no_request"), (2, "not_composed"),
                                 (4, "composed"), (8, "no_swap_image"))}
+    if frames:
+        counts["present_calls"] = dict(zip(counts, map(sum, zip(*frames[1:]))))
     return dict(status="observed", buckets=len(masks)-1, **counts)
 
 

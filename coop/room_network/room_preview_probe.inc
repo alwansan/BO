@@ -64,14 +64,20 @@
     // QEMU paired path only. Bucket command recording, never pixel visibility.
     bool pairTracking_ = false, pairRequested_ = false, pairComposed_ = false;
     unsigned pairMask_ = 0, pairReports_ = 0;
+    unsigned pairCounts_[4]{};
     std::chrono::steady_clock::time_point pairNext_{};
     void ReportPairPresent(bool shown) {
         if (!pairTracking_ || pairReports_ >= 360u) return;
-        pairMask_ |= !shown ? 8u : pairComposed_ ? 4u : pairRequested_ ? 2u : 1u;
+        const unsigned state = !shown ? 3u : pairComposed_ ? 2u : pairRequested_ ? 1u : 0u;
+        pairMask_ |= 1u << state;
+        if (pairCounts_[state] < 10000u) ++pairCounts_[state];
         pairRequested_ = pairComposed_ = false;
         const auto now = std::chrono::steady_clock::now();
         if (now < pairNext_) return;
-        LOGR("BO_PAIR_PRESENT_%u_N%u", pairMask_, pairReports_ + 1u);
+        // 10000 is an overflow sentinel. Never report saturated counts as exact.
+        LOGR("BO_PAIR_PRESENT_%u_N%u_F%u_%u_%u_%u", pairMask_, pairReports_ + 1u,
+             pairCounts_[0], pairCounts_[1], pairCounts_[2], pairCounts_[3]);
+        for (auto& count : pairCounts_) count = 0;
         pairNext_ = now + std::chrono::seconds(2);
         ++pairReports_;
         pairMask_ = 0;

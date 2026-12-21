@@ -214,6 +214,7 @@ float4 psmain(O i) : SV_Target {
             else {
                 pairTracking_ = pairRequested_ = pairComposed_ = false;
                 pairMask_ = 0;
+                for (auto& count : pairCounts_) count = 0;
             }
             if (!draw_rt_ || !draw_ds_ || !k.zen || k.zwrite || k.blend ||
                 !StartPreviewLayer(*draw_rt_)) return;
