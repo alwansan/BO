@@ -1,3 +1,6 @@
+## 2026-12-21 — [زوج 339](https://github.com/alwansan/BO/actions/runs/50883987487) جارٍ. نجح [فحص XML](https://github.com/alwansan/BO/actions/runs/50884587996) عند 1194910. لا تكرر 304–339.
+راجع CI لإبطال صلاحية المشهد بعد 1194910 ونتيجة الزوج عند اكتماله. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview339-dual.md). حدّث بصمة multi_actor_lanes في التجهيز التالي؛ التعديل خارج 339 واللاعب الفيزيائي غير مفعّل.
+
 ## 2026-12-21 — تابع [زوج 339](https://github.com/alwansan/BO/actions/runs/50883987487) عند c084d2f، المهمة 157062648847. لا تكرر 304–339.
 تحقق بناء 50880975771 و22 بصمة وقياس 304. افحص fixture_import_wait_sent وpicker_observed وفتح الصورة للطرفين ثم room_joined والحركة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview339-dual.md). عزل مسارات XML لاحق للتجربة؛ لا إثبات للعب المشترك.
 

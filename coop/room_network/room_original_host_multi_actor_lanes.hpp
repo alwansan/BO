@@ -65,10 +65,9 @@ public:
  // Bind only from an independently identified original game scene and
  // verified authenticated host story. Room membership alone is insufficient.
  bool Bind(const OriginalHumanHostScene& s)noexcept{
-  if(!owner()||quarantined_||!s.originalScene||!s.signedEpoch||
-     !addr(s.world)||!addr(s.p1Actor)||!addr(s.p1Owner)||
-     !addr(s.physics)||!addr(s.npcPool)||
-     (s.participants!=3&&s.participants!=7&&s.participants!=15))return false;
+  if(!owner()||quarantined_)return false;
+  // Loss of a root is a scene contradiction too. Compare the live binding
+  // before rejecting malformed input so old frame permissions cannot survive.
   if(bound_){
    const auto& b=scope_;
    if(b.originalScene!=s.originalScene||b.signedEpoch!=s.signedEpoch||
@@ -78,6 +77,13 @@ public:
     quarantined_=true;return false; // no implicit guest heap teardown
    }
    return true;
+  }
+  if(!s.originalScene||!s.signedEpoch||s.p1Actor!=s.world+0x30u||
+     (s.participants!=3&&s.participants!=7&&s.participants!=15))return false;
+  const std::array<uint32_t,5> roots{s.world,s.p1Actor,s.p1Owner,s.physics,s.npcPool};
+  for(unsigned i=0;i<roots.size();++i){
+   if(!addr(roots[i])||(roots[i]&3u))return false;
+   for(unsigned j=0;j<i;++j)if(roots[i]==roots[j])return false;
   }
   scope_=s;bound_=true;return true;
  }
