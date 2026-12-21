@@ -450,6 +450,8 @@ def summarize_film_interval(before, after, *, include_last=False):
     pacing = []
     timing_counts = {}
     bink_counts = {}
+    bink_tail = []
+    previous_bink_playing = False
     sample_count = 0
     launches = continuous_playing = 0
     last_sample_paced = False
@@ -465,6 +467,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                 pacing.clear()
                 timing_counts.clear()
                 bink_counts.clear()
+                bink_tail.clear()
+                previous_bink_playing = False
                 launches += 1
                 continuous_playing = 0
                 last_sample_paced = False
@@ -487,6 +491,14 @@ def summarize_film_interval(before, after, *, include_last=False):
                     # First interval may straddle the launch. Never credit
                     # pre-launch vertical blanks to the new episode.
                     last_sample_paced = bool(samples) and pulse[2] is not None
+                    # Keep order only across adjacent unpaused, instrumented
+                    # samples. Mixed holds and returns have no internal order.
+                    playing = pulse[6] is not None and pulse[1] == b"4" and pulse[3] == b"0"
+                    if playing and previous_bink_playing:
+                        bink_tail.append(int(pulse[6]))
+                    else:
+                        bink_tail.clear()
+                    previous_bink_playing = playing
                     if last_sample_paced and pulse[1] == b"4" and pulse[3] == b"0":
                         continuous_playing += 1
                         if pulse[6] is not None and samples[-1] == "playing-state":
@@ -533,6 +545,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 "launches": launches, "continuous_playing": continuous_playing,
                 "playing_timing_counts": timing_counts,
                 "playing_bink_intervals": bink_counts,
+                "playing_bink_mask_tail": bink_tail[-8:],
                 "last_sample_paced": last_sample_paced} if include_last else {})}
 
 

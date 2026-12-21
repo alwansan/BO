@@ -269,6 +269,24 @@ class SceneGapTests(unittest.TestCase):
         for items in ([pulse]*181, [pulse+b" private"], [b"BO_FILM_SAMPLE_C6"]):
             self.assertEqual(trace(launch, *items), {"status": "invalid_film_trace"})
 
+    def test_bink_tail_distinguishes_hold_order_and_drops_interrupted_intervals(self):
+        from scene_gap_summary import summarize_film_interval
+        launch = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        pulse = b"BO_FILM_SAMPLE_C4_V3_F0_T2_M4"
+        held, returned = pulse+b"_B5", pulse+b"_B10"
+        def trace(*items):
+            return summarize_film_interval(self.before, snap(self.anchor,
+                *(row(i+2, item) for i, item in enumerate((launch, held, *items)))), include_last=True)
+        key = "playing_bink_mask_tail"
+        a, b = trace(held, returned), trace(returned, held)
+        self.assertEqual(a["playing_bink_intervals"], b["playing_bink_intervals"])
+        self.assertEqual(a[key], [5, 10])
+        self.assertEqual(b[key], [10, 5])
+        for gap in (launch, pulse, held.replace(b"F0", b"F2"), held.replace(b"C4", b"C3")):
+            self.assertEqual(trace(held, gap, returned)[key], [])
+            self.assertEqual(trace(held, gap, returned, held)[key], [5])
+        self.assertEqual(trace(*([held]*10), pulse+b"_B15", pulse+b"_B0")[key], [5]*6+[15, 0])
+
     def test_film_pacing_excludes_cross_launch_interval_and_accepts_old_apk(self):
         from scene_gap_summary import summarize_film_interval
         start = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
