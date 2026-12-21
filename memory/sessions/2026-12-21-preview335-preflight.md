@@ -1,0 +1,4 @@
+## 2026-12-21 — [بناء 335](https://github.com/alwansan/BO/actions/runs/50830337638)
+تحققت من نجاح [50829319680](https://github.com/alwansan/BO/actions/runs/50829319680) و[50829319601](https://github.com/alwansan/BO/actions/runs/50829319601) و[50829319844](https://github.com/alwansan/BO/actions/runs/50829319844) و[50829319931](https://github.com/alwansan/BO/actions/runs/50829319931) و[50829319673](https://github.com/alwansan/BO/actions/runs/50829319673) على 4e01053. تطابقت بصمات التجهيز المحلية الـ21 وأعيدت قراءة [304](https://github.com/alwansan/BO/actions/runs/50614336938) دون إعادة التشغيل. نجح اختبار تحليل فترات الحزم الاصطناعي.
+
+كان 334 آخر بناء ولم يوجد حجز لـ335. حُجز 335 وأُطلق مرة واحدة وثُبت رقمه ومصدره في المتابعة. [التحقق الأولي](../evidence/2026-12-21-preview335-preflight.json). لم يبدأ الاختبار المزدوج عند التسجيل، ولا يوجد قياس حي لحزم الصوت. يتحقق المختبر من الانضمام وفتح الموارد ثم الظهور والحركة قبل القتال.

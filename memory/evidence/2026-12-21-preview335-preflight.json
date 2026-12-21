@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-21","version":335,"source":"4e0105302b19e48f5b053ec70b9b70c742ef0d4f",
+  "branch":"experiment/black-coop","passed":[50829319680,50829319601,50829319844,50829319931,50829319673],
+  "previousBuild":50818723132,"reservedBeforeDispatch":true,"build":50830337638,"observer":156875623474,
+  "observerSuitesPassed":[16,10],"candidate":156875968680,"candidateAtRecord":"in_progress",
+  "atDispatch":"in_progress","dualStartedAtDispatch":false,"lastAnalyzedPair":50821511420,
+  "mergeOrder":["2026-12-21-preview332-build.json#checks (file paths only)","2026-12-21-preview333-preflight.json#replaceOrAdd","2026-12-21-preview334-preflight.json#replaceOrAdd","2026-12-21-stream-preflight.json#replaceOrAdd"],
+  "localStagedHashCounts":[10,13,13,21],"localMismatches":0,"buildHashesVerifiedAtDispatch":false,
+  "offline304Rechecked":{"run":50614336938,"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "playing_stream_intervals":{"parserRegressionPassed":true,"runtimeMeasured":false},
+  "sharedGameplay":false
+}
