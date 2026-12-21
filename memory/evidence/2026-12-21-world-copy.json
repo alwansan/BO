@@ -1,0 +1,34 @@
+{
+  "source": "7b5484ca96fa39b1429777cf7b0453cb17f1850d",
+  "run": 50765622688,
+  "job": 156655495575,
+  "statusAtRecord": "in_progress",
+  "notInPreview327": true,
+  "ciAtRecord": [
+    [
+      50769678518,
+      "success"
+    ],
+    [
+      50769678440,
+      "in_progress"
+    ],
+    [
+      50769678463,
+      "in_progress"
+    ],
+    [
+      50769678430,
+      "in_progress"
+    ]
+  ],
+  "sharedGameplay": false,
+  "evidence": "memory/evidence/2026-12-21-world-copy.json",
+  "priorLabCiPassed": [
+    50765910608,
+    50765910633
+  ],
+  "before": "Both wire tests failed on b9827e0 with synthetic lists returning different values from traversal and later copy or subList.",
+  "after": "Java 8 core and Java 17 tests with -Werror. RoomWorldSnapshotWireTest, RoomNpcWorldWireTest, RoomWorldSnapshotTlsTest, RoomNpcWorldTlsTest and RoomFourHumanOriginalStageTlsTest passed. Malformed duplicate NPC slot rejected on decode, cleared input leaves 32 values intact, second chunk unmodifiable. All four local blobs equal pushed blobs.",
+  "limits": "Only validates retained sequence. No atomicity against concurrent modification during iteration. No observed live producer race, timing result, NPC engine writes, AI changes or shared gameplay."
+}
