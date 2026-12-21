@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [تجربة 336](https://github.com/alwansan/BO/actions/runs/50843541510) عند 08666cf، المهمة 156921721282. لا تكرر 304–336.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50840515519) عند 98e045f و73 اختبارًا و22 بصمة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview336-build.md). افحص تطابق التثبيت والانضمام وnice delta=0 وlate_resource وcomplements_same_folder ثم READY/COMMIT والحركة المتبادلة. راجع CI لاختبار مخزن الاسم المضاف بعد الإطلاق. لا اختبار هاتف جزئي.
+
 ## 2026-12-21 — تابع [بناء 336](https://github.com/alwansan/BO/actions/runs/50840515519) عند 98e045f. لا تكرر البناء أو تجارب 304–335.
 نجح 16+10 اختبارًا في المرحلة الأولى. مهمة الحزمة 156911562749 قيد التنفيذ عند التسجيل.
 نجحت الفحوص الخمسة وتطابقت 22 بصمة محليًا وتحقق قياس 304 المؤرشف. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview336-preflight.json). قبل تجربة مزدوجة واحدة تحقق من بصمات البناء والتوقيع وJNI وWire/Profile14 وSHA256 والملفات وقياس 304. راقب nice delta=0 وlate_resource وcomplements_same_folder. لا إثبات لعب مشترك ولا اختبار هاتف جزئي.

@@ -81,6 +81,7 @@ void MarkDirty(uint32_t header){assert(header>=0x130000&&header<=0x130040);++dir
 }
 struct DeferredBackend : gpu::Backend {
   gpu::State queued{};
+  unsigned emptyWaits=0;
   bool Init(uint32_t, uint32_t) override { return true; }
   void Clear(const gpu::State &, uint32_t, const uint8_t *, uint32_t, uint32_t,
              float, uint32_t) override {}
@@ -111,7 +112,7 @@ struct DeferredBackend : gpu::Backend {
   }
   void WaitFence(uint32_t f) override {
     assert(f == draws+nameDraws);
-    if(!pending){assert(allowEmptyFence);return;}
+    if(!pending){assert(allowEmptyFence);++emptyWaits;return;}
     const auto data = kernel::R32(queued.streams[0].vb + 4);
     if(queued.vs_handle==0x142){
       const auto texture=kernel::R32(queued.textures[0]+4);
@@ -740,8 +741,46 @@ int main() {
   assert(completedNameVertices[0].y>0&&completedNameVertices[2].y==0&&
          completedNameVertices[0].z==.5f&&s.transforms==before.transforms&&
          s.streams[0].vb==before.streams[0].vb&&!s.textures[0]);
+  // Reuse consumes the pending present. Even a subsequent multi-label
+  // request cannot rewrite that same slot until another confirmed present.
+  {
+    auto& backend=*d3d::g_backend;
+    auto& textures=OriginalModNameTextures();
+    const auto original=queued.textures[0];
+    const auto data=kernel::R32(original+4);
+    auto changed=label;
+    changed.bgra[64+2*4+3]=128;
+    uint32_t header=0;
+    backend.Present({});
+    textures.ObserveSubmittedPresent(backend);
+    assert(!allowEmptyFence&&textures.Acquire(backend,0,label,header,true));
+    assert(header==original&&dirtyMarks==1);
+    header=0;
+    assert(!textures.Acquire(backend,0,changed,header));
+    assert(!header&&dirtyMarks==1&&kernel::G<uint8_t>(data+64+2*4+3)==255);
+    allowEmptyFence=true;
+    auto& waits=static_cast<DeferredBackend&>(backend).emptyWaits;
+    assert(waits==0);
+    for(const auto* texture:{&changed,&label}){
+      backend.Present({});
+      textures.ObserveSubmittedPresent(backend);
+      const auto beforeWaits=waits;
+      const auto beforeMarks=dirtyMarks;
+      const auto& prior=texture==&changed?label:changed;
+      header=0;
+      nameFenceFailure=true;
+      assert(!textures.Acquire(backend,0,*texture,header,true));
+      nameFenceFailure=false;
+      assert(!header&&waits==beforeWaits&&dirtyMarks==beforeMarks);
+      assert(!std::memcmp(kernel::HostPtr(data),prior.bgra.data(),prior.bgra.size()));
+      assert(textures.Acquire(backend,0,*texture,header,true)&&header==original);
+      assert(waits==beforeWaits+1&&dirtyMarks==beforeMarks+1);
+      assert(!std::memcmp(kernel::HostPtr(data),texture->bgra.data(),texture->bgra.size()));
+    }
+    allowEmptyFence=false;
+    assert(dirtyMarks==3&&!pending);
+  }
   // Empty mask never suppresses the already completed body.
-  // A later identical single label must not issue an empty GPU fence.
   d3d::g_backend->Present({});
   OriginalModNameTextures().ObserveSubmittedPresent(*d3d::g_backend);
   maskLength=0;drawNamed();maskLength=36;
