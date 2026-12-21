@@ -1,0 +1,908 @@
+{
+  "version": 328,
+  "build": 50770769360,
+  "source": "5b1a0b6c75ae1482f368c956b45124de9f03342a",
+  "lab": "8394ef6417ef4fdead2aa69d9c895f806ca6a15e",
+  "run": 50772625962,
+  "job": 156678846727,
+  "apkSha256": "4df5b8c7a7396dea0a0bf65ae22dcfa95df6f8277199ed40fc22cb3abeaec476",
+  "evidence": "memory/evidence/2026-12-21-preview328-dual.json",
+  "conclusion": "success",
+  "guestExpiredAtSelection": true,
+  "guestNoRequest": 15,
+  "guestMovementPresents": 29,
+  "hostNoRequest": 4,
+  "hostMovementPresents": 13,
+  "insideMovementSamples": 11,
+  "sharedGameplay": false,
+  "room_joined": true,
+  "host_start_pressed": true,
+  "installed_pair_matches_input": true,
+  "joined_via_discovery": true,
+  "fixture_render_percent": {
+    "host": 67,
+    "guest": 67
+  },
+  "resource_open_hint": {
+    "host": "both-types-same-folder",
+    "guest": "both-types-same-folder"
+  },
+  "movement_gestures_sent": [
+    "host",
+    "guest"
+  ],
+  "body_pixel_hints": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "shared_gameplay_verified": false,
+  "control_wait": {
+    "samples": 17,
+    "result": "both-pads-observed"
+  },
+  "order_at_control": {
+    "host": true,
+    "guest": true
+  },
+  "last_world_hints": {
+    "host": [
+      "host-world-source-gap-over-350ms"
+    ],
+    "guest": [
+      "guest-world-receive-gap-over-350ms",
+      "guest-world-unavailable",
+      "guest-world-expired-at-selection"
+    ]
+  },
+  "baseline_pairs": {
+    "host": [
+      [
+        "shape-mismatch",
+        "shape-mismatch"
+      ],
+      [
+        "shape-mismatch",
+        "absent"
+      ],
+      [
+        "absent",
+        "shape-mismatch"
+      ]
+    ],
+    "guest": [
+      [
+        "silhouette",
+        "absent"
+      ],
+      [
+        "silhouette",
+        "shape-mismatch"
+      ],
+      [
+        "silhouette",
+        "absent"
+      ]
+    ]
+  },
+  "baseline_present": {
+    "host": {
+      "host": {
+        "status": "observed",
+        "buckets": 6,
+        "no_request": 6,
+        "not_composed": 0,
+        "composed": 6,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 10,
+          "not_composed": 0,
+          "composed": 9,
+          "no_swap_image": 0
+        }
+      },
+      "guest": {
+        "status": "observed",
+        "buckets": 6,
+        "no_request": 6,
+        "not_composed": 0,
+        "composed": 6,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 16,
+          "not_composed": 0,
+          "composed": 15,
+          "no_swap_image": 0
+        }
+      }
+    },
+    "guest": {
+      "host": {
+        "status": "observed",
+        "buckets": 6,
+        "no_request": 3,
+        "not_composed": 0,
+        "composed": 6,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 4,
+          "not_composed": 0,
+          "composed": 15,
+          "no_swap_image": 0
+        }
+      },
+      "guest": {
+        "status": "observed",
+        "buckets": 6,
+        "no_request": 6,
+        "not_composed": 0,
+        "composed": 6,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 17,
+          "not_composed": 0,
+          "composed": 18,
+          "no_swap_image": 0
+        }
+      }
+    }
+  },
+  "baseline_world_hints": {
+    "host": [
+      {
+        "host": [],
+        "guest": []
+      },
+      {
+        "host": [],
+        "guest": []
+      },
+      {
+        "host": [],
+        "guest": []
+      }
+    ],
+    "guest": [
+      {
+        "host": [],
+        "guest": []
+      },
+      {
+        "host": [],
+        "guest": []
+      },
+      {
+        "host": [],
+        "guest": []
+      }
+    ]
+  },
+  "movement_world_hints": {
+    "host": {
+      "host": [],
+      "guest": []
+    },
+    "guest": {
+      "host": [],
+      "guest": []
+    }
+  },
+  "clip_before": {
+    "host-move": {
+      "host": {
+        "count": 128,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 161,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    },
+    "guest-move": {
+      "host": {
+        "count": 135,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 171,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    }
+  },
+  "clip_windows": {
+    "host-move": {
+      "host": {
+        "count": 2,
+        "tail": [
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 3,
+        "tail": [
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    },
+    "guest-move": {
+      "host": {
+        "count": 3,
+        "tail": [
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 3,
+        "tail": [
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    }
+  },
+  "present_windows": {
+    "host-move": {
+      "host": {
+        "status": "observed",
+        "buckets": 2,
+        "no_request": 1,
+        "not_composed": 0,
+        "composed": 2,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 4,
+          "no_swap_image": 0
+        }
+      },
+      "guest": {
+        "status": "observed",
+        "buckets": 2,
+        "no_request": 2,
+        "not_composed": 0,
+        "composed": 2,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 5,
+          "not_composed": 0,
+          "composed": 6,
+          "no_swap_image": 0
+        }
+      }
+    },
+    "guest-move": {
+      "host": {
+        "status": "observed",
+        "buckets": 2,
+        "no_request": 2,
+        "not_composed": 0,
+        "composed": 2,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 5,
+          "no_swap_image": 0
+        }
+      },
+      "guest": {
+        "status": "observed",
+        "buckets": 3,
+        "no_request": 3,
+        "not_composed": 0,
+        "composed": 3,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 10,
+          "not_composed": 0,
+          "composed": 8,
+          "no_swap_image": 0
+        }
+      }
+    }
+  },
+  "depth_windows": {
+    "host-move": {
+      "host": {
+        "status": "no-marker",
+        "counts": {}
+      },
+      "guest": {
+        "status": "no-marker",
+        "counts": {}
+      }
+    },
+    "guest-move": {
+      "host": {
+        "status": "no-marker",
+        "counts": {}
+      },
+      "guest": {
+        "status": "observed",
+        "counts": {
+          "PRIOR_NONE": 1,
+          "LATER_DRAW": 1
+        }
+      }
+    }
+  },
+  "guestLaunchNice3": true,
+  "positioning": {
+    "sent": [
+      "forward",
+      "forward2",
+      "forward3",
+      "forward4",
+      "turn1",
+      "turn2",
+      "turn3",
+      "turn4",
+      "turn5"
+    ],
+    "continued_behind": [
+      "turn4"
+    ],
+    "turn3": {
+      "host": [
+        "recent-clip-sample-inside"
+      ],
+      "guest": [
+        "recent-clip-sample-behind"
+      ]
+    },
+    "turn4": {
+      "host": [
+        "recent-clip-sample-inside",
+        "recent-guest-heading-90",
+        "recent-window-input-sampled"
+      ],
+      "guest": [
+        "recent-clip-sample-outside",
+        "recent-clip-sample-behind",
+        "recent-clip-sample-off-left",
+        "recent-guest-heading-90"
+      ]
+    },
+    "turn5": {
+      "host": [
+        "recent-clip-sample-inside",
+        "recent-window-input-sampled"
+      ],
+      "guest": [
+        "recent-clip-sample-off-left",
+        "recent-window-local-pose-sampled",
+        "recent-window-input-sampled"
+      ]
+    },
+    "rear_turn4_ms": 8000,
+    "correction_heading_90": null,
+    "correction_settle_clips": null,
+    "turn3_exit_window": null,
+    "correction_stopped_before": null,
+    "depth_windows": {
+      "forward": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "forward2": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "forward3": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "observed",
+          "counts": {
+            "DEPTH_NO_BASE": 1,
+            "ZERO_BOTH_EMPTY": 1
+          }
+        }
+      },
+      "forward4": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn1": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn2": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn3": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn4": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn5": {
+        "host": {
+          "status": "observed",
+          "counts": {
+            "PRIOR_NONE": 1,
+            "LATER_DRAW": 1,
+            "DEPTH_FAR_VISIBLE": 1,
+            "BASE_VISIBLE": 1
+          }
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      }
+    },
+    "pixels_before": {
+      "forward": {
+        "host": {
+          "idle_palette": "excessive-area"
+        },
+        "guest": {
+          "idle_palette": "excessive-area"
+        }
+      },
+      "forward2": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "forward3": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "forward4": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn1": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn2": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn3": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn4": {
+        "host": {
+          "idle_palette": "shape-mismatch",
+          "lower_alignment": "boots",
+          "alignment_region": "lower",
+          "shape_rejection": "alignment",
+          "near_idle_palette": "shape-mismatch"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn5": {
+        "host": {
+          "idle_palette": "shape-mismatch",
+          "lower_alignment": "boots",
+          "alignment_region": "lower",
+          "shape_rejection": "alignment",
+          "near_idle_palette": "shape-mismatch"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      }
+    }
+  },
+  "settle_present": {
+    "host": {
+      "status": "observed",
+      "buckets": 3,
+      "no_request": 2,
+      "not_composed": 0,
+      "composed": 2,
+      "no_swap_image": 0,
+      "present_calls": {
+        "no_request": 5,
+        "not_composed": 0,
+        "composed": 6,
+        "no_swap_image": 0
+      }
+    },
+    "guest": {
+      "status": "observed",
+      "buckets": 2,
+      "no_request": 2,
+      "not_composed": 0,
+      "composed": 2,
+      "no_swap_image": 0,
+      "present_calls": {
+        "no_request": 5,
+        "not_composed": 0,
+        "composed": 6,
+        "no_swap_image": 0
+      }
+    }
+  },
+  "body_settle": [
+    {
+      "host": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    {
+      "host": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "guest": {
+        "idle_palette": "silhouette",
+        "boot_taper": false
+      }
+    },
+    {
+      "host": {
+        "idle_palette": "silhouette",
+        "boot_taper": false
+      },
+      "guest": {
+        "idle_palette": "silhouette",
+        "boot_taper": false
+      }
+    }
+  ],
+  "markers": {
+    "present-sequence-gap": 0,
+    "present-budget-reached": 0,
+    "guest-world-lost-during-pack": 0,
+    "guest-world-advanced-during-pack": 0,
+    "host-queued-world-expired": 0,
+    "ZERO_INVERSE_HIT": 0,
+    "ZERO_BOTH_EMPTY": 2
+  },
+  "inputRosterCiPassed": [
+    50776577640,
+    50776577776,
+    50776577575,
+    50776577560
+  ],
+  "storyCancelled": [
+    50773073638,
+    50776577546
+  ],
+  "storyJobMinutes": [
+    8,
+    20
+  ],
+  "next": {
+    "build": 50778289944,
+    "source": "be4c2c22de7c5ae059959bc22507b484c9714871",
+    "statusAtRecord": "in_progress",
+    "dualStarted": false,
+    "nextTls": "2b78d033211eba623c149dbc5f8ba3c87eb24d7083445a3f42b536940b217c29",
+    "nextSession": "462803aa8f3db8dc82b4f9f95dd46d4e48765fecb831e3b66bc9549602d88391",
+    "nextPresentation": "fa4b8621daea089ded1453ed724f1665dc4bb50621799a933a54845744fdec0c",
+    "ciAtRecord": [
+      [
+        50778361566,
+        "in_progress"
+      ],
+      [
+        50778289944,
+        "in_progress"
+      ],
+      [
+        50778165617,
+        "in_progress"
+      ],
+      [
+        50778165783,
+        "success"
+      ],
+      [
+        50778165752,
+        "success"
+      ],
+      [
+        50778166091,
+        "success"
+      ],
+      [
+        50778165769,
+        "success"
+      ]
+    ],
+    "storyWorkflow": "064b63f3e69d6d5d52e6f6b4316012b699c73ca6"
+  },
+  "tests": "186 visual tests, UBSan projection including six new oblique views and 14 boot occlusions, ASan/UBSan presentation, bridge and texture lifetime passed after staging fixture headers. Four blobs verified.",
+  "projection": {
+    "depthCm": [
+      350,
+      450,
+      550,
+      650,
+      800
+    ],
+    "offsetCm": [
+      -100,
+      -50,
+      0,
+      50,
+      100
+    ],
+    "yaw": [
+      -180,
+      -170,
+      -160,
+      -150,
+      150,
+      160,
+      170
+    ],
+    "before": 135,
+    "after": 141,
+    "total": 175,
+    "gains": 6,
+    "losses": 0,
+    "bootCenterMm": [
+      80,
+      65
+    ]
+  },
+  "limits": "Only last settle pair reciprocal. No comparable movement or fire. Empty interval hints do not imply freshness. Guest ZERO_BOTH_EMPTY observed during forward3; marker count includes repeated summaries. No causal assignment to individual screenshots. Boot geometry change synthetic only; no detector change.",
+  "host": {
+    "status": "observed",
+    "observedChecklist": [
+      "prepare",
+      "local-scene-qualified",
+      "local-ready",
+      "peer-ready",
+      "commit"
+    ],
+    "pairedCommitOrder": true,
+    "headings": [
+      "recent-guest-heading-30",
+      "recent-guest-heading-90",
+      "recent-guest-heading-150",
+      "recent-pair-2m-host-toward",
+      "recent-pair-2m-both-toward"
+    ],
+    "playing_timing_counts": {
+      "both-in-unit-range": 19
+    },
+    "playing_bink_intervals": {
+      "wait-held": 0,
+      "decode-return": 0,
+      "next-held": 0,
+      "next-return": 0,
+      "silent": 18
+    },
+    "playing_bink_mask_tail": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "host-move": {
+      "before": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "after": {
+        "idle_palette": "silhouette",
+        "boot_taper": false
+      }
+    },
+    "guest-move": {
+      "before": {
+        "idle_palette": "silhouette",
+        "boot_taper": false
+      },
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    }
+  },
+  "guest": {
+    "status": "observed",
+    "observedChecklist": [
+      "prepare",
+      "local-scene-qualified",
+      "ready-queued",
+      "ready-sent",
+      "commit"
+    ],
+    "pairedCommitOrder": true,
+    "headings": [
+      "recent-guest-heading-30",
+      "recent-guest-heading-90",
+      "recent-guest-heading-150",
+      "recent-pair-2m-host-toward",
+      "recent-pair-2m-both-toward"
+    ],
+    "playing_timing_counts": {
+      "both-in-unit-range": 21
+    },
+    "playing_bink_intervals": {
+      "wait-held": 0,
+      "decode-return": 0,
+      "next-held": 0,
+      "next-return": 0,
+      "silent": 20
+    },
+    "playing_bink_mask_tail": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "host-move": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "guest-move": {
+      "before": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "after": {
+        "idle_palette": "edge-or-incomplete",
+        "near_idle_palette": "edge-or-incomplete"
+      }
+    }
+  }
+}
