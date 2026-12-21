@@ -904,6 +904,13 @@ def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=
             return
         trace.setdefault("clip_windows", {})[role + "-move"] = clips
         record_gpu_interval(trace, role + "-move", (host, guest), end)
+        # Review all validated pre-input pairs together, after the gesture.
+        # Exclude the crossing bucket once. These calls cannot identify
+        # which frame was captured or replace either measured endpoint.
+        if last_end is not None:
+            trace.setdefault("baseline_present", {})[role] = {
+                view: pair_present_interval(last_end[i], start)
+                for i, (view, start) in enumerate((("host", host), ("guest", guest)))}
         # Once-per-episode events can be absent or delayed by the journal writer.
         # Never treat them as causal input confirmations.
         trace[role + "-move-pose-hints"] = {

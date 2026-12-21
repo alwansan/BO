@@ -581,6 +581,28 @@ class MotionTests(unittest.TestCase):
                 device.adb.assert_not_called()
                 self.assertEqual(device.capture.call_count, 2 if revoke else 3)
 
+    def test_baseline_present_uses_previous_checkpoint_through_selected_pair(self):
+        from dual_runner import attempt_motion
+        from unittest.mock import Mock, call
+        devices = (Mock(), Mock())
+        trace, sent = {}, []
+        with patch("dual_runner.motion_baseline", side_effect=[
+                ([["host"], []], [], (4, 5)), ([[], ["guest"]], [], (12, 13))]), \
+             patch("dual_runner.capture_motion_pair", return_value=[(None, None)] * 2), \
+             patch("dual_runner.capture_scene_snapshot", side_effect=[6, 7, 14, 15]), \
+             patch("dual_runner.action_interval", return_value={}), \
+             patch("dual_runner.record_gpu_interval"), patch("dual_runner.measure_capture"), \
+             patch("dual_runner.summarize_motion"), \
+             patch("dual_runner.pair_present_interval", side_effect=["a", "b", "c", "d"]) as present:
+            for role in ("host", "guest"):
+                for view in ("host", "guest"):
+                    trace[role + "-move-" + view] = {}
+            attempt_motion(devices, [], sent, {}, trace, checkpoint=(-2, -1))
+        self.assertEqual(sent, ["host", "guest"])
+        self.assertEqual(present.call_args_list, [call(-2, 4), call(-1, 5), call(6, 12), call(7, 13)])
+        self.assertEqual(trace["baseline_present"], {
+            "host": {"host": "a", "guest": "b"}, "guest": {"host": "c", "guest": "d"}})
+
     def test_motion_journal_brackets_each_gesture(self):
         from dual_runner import attempt_motion
         from scene_gap_summary import Snapshot, STORY_STEPS
@@ -636,6 +658,7 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(trace["clip_windows"]["host-move"]["guest"], {"count": 0, "tail": []})
             if revoke:
                 self.assertNotIn("guest-move", trace["clip_windows"])
+                self.assertNotIn("baseline_present", trace)
             if revoke == "rollback":
                 self.assertEqual(sent, ["host"])
                 devices[1].adb.assert_not_called()
