@@ -1,0 +1,33 @@
+{
+  "source": "53e777747ca9405ae303989c3b77096db0f45ac3",
+  "run": 50758261875,
+  "job": 156631035324,
+  "notInPreview326": true,
+  "nextTls": "4883a50551b02eb78277e852b331de2e7934567465fd2da1c5806b9ec7b7c6a8",
+  "evidence": "memory/evidence/2026-12-21-host-roster.json",
+  "sharedGameplay": false,
+  "ciPassed": [
+    50759459139,
+    50759459127,
+    50759459123,
+    50759459156
+  ],
+  "baselinePresentCiPassed": [
+    50758592531,
+    50758592645
+  ],
+  "checks": "Java 8/17 -Werror, RoomStoryTlsTest, RoomTwoPhoneFirstStageStartTlsTest, RoomFourHumanOriginalStageTlsTest, RoomObjectEventTlsTest, 16 preparation checks, git diff --check",
+  "method": "Local OpenJDK 21 ThreadMXBean.getCurrentThreadAllocatedBytes on the snapshot reader only. Two loopback TLS participants, unchanged revision, volatile snapshot sink, verify roster count and revision per call. Five batches of 4000 reads per build, drop first two batches, truncate bytes/read to integer. Same current test harness, production RoomTls switched between versions.",
+  "reference": "b460a30085fa22f18d95ee3306cc900bc513de05",
+  "referenceBytesPerRead": [
+    4392,
+    4392,
+    4372
+  ],
+  "updatedBytesPerRead": [
+    200,
+    201,
+    200
+  ],
+  "limits": "No Android frame timing or visibility inference. Server caches validated host roster per revision only. Returned arrays copied, ticket, engine and pose checks remain live. Replacement, leave and array mutations exercised."
+}
