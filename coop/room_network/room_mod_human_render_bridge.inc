@@ -107,7 +107,9 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
       if(clipEpisode!=scene.episode){
         clipEpisode=scene.episode;clipSeen=0;clipAt=0;sampleAt=0;sampleCount=0;
       }
-      const bool due=sampleCount<180u&&(!sampleCount||
+      // Match the 360 two-second presentation windows. In Preview332
+      // the guest exhausted 180 samples during the second measured move.
+      const bool due=sampleCount<360u&&(!sampleCount||
           (renderAt>=sampleAt&&renderAt-sampleAt>=2000u));
       if(due||(clipSeen!=15u&&(!clipAt||renderAt<clipAt||renderAt-clipAt>=250u))){
         clipAt=renderAt;

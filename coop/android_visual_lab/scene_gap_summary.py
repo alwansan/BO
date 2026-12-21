@@ -940,7 +940,7 @@ def clip_history(codes):
     samples = []
     for code in codes:
         if code.startswith(b"PAIR_CLIP_SAMPLE_"):
-            if code not in _CLIP_LABELS or len(samples) >= 180:
+            if code not in _CLIP_LABELS or len(samples) >= 360:
                 return {"status": "invalid-clip-history"}
             samples.append(_CLIP_LABELS[code])
     return {"count": len(samples), "tail": samples[-6:]}

@@ -511,7 +511,8 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(clip_history(codes[:2]), {"count": 2, "tail": ["outside", "behind"]})
         self.assertEqual(clip_history(codes), {"count": 8, "tail": [
             "off-left", "off-right", "off-below", "off-above", "before-near", "beyond-far"]})
-        self.assertEqual(clip_history(codes*23), {"status": "invalid-clip-history"})
+        self.assertEqual(clip_history(codes*45)["count"], 360)
+        self.assertEqual(clip_history(codes*46), {"status": "invalid-clip-history"})
 
     def test_clip_history_is_ordered_bounded_and_scoped(self):
         prefix = b"1795000000000 PAIR_CLIP_SAMPLE_"
@@ -525,7 +526,9 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(result["clip_history"], {"count": 7, "tail": [
             "outside", "outside", "depth", "vertical", "both-axes", "inside"]})
         self.assertFalse(result["pairedCommitOrder"])
-        for labels in ([b"PRIVATE"], [b"INSIDE"]*181):
+        self.assertEqual(report(*([b"INSIDE"]*360))["clip_history"],
+                         {"count": 360, "tail": ["inside"]*6})
+        for labels in ([b"PRIVATE"], [b"INSIDE"]*361):
             self.assertEqual(report(*labels)["clip_history"], {"status": "invalid-clip-history"})
         self.assertNotIn("clip_history", summarize_story_interval(
             before, Snapshot(ID, (), (prefix+b"OUTSIDE",)), "guest"))

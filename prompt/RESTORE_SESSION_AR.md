@@ -1,3 +1,6 @@
+## 2026-12-21 — حُللت [332](https://github.com/alwansan/BO/actions/runs/50803653646) عند 610260a. لا تكرر 304–332. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview332-dual.json).
+دخل الطرفان المرحلة، وانتهت عينات الضيف عند 180 مع قص رأسي في 4/4 وغياب طلب الرسم 14/26. لم تثبت الحركة أو المشاركة. راجع CI لتعديل التباعد بعد turn5 وحدّ 360، ثم تحقق من حجز وبصمات 333 وقياس 304. لا اختبار هاتف جزئي ولا تفعيل لكتابات المحرك.
+
 ## 2026-12-21 — تابع [332](https://github.com/alwansan/BO/actions/runs/50803653646) للمهمة 156783823576. لا تكرر 304–332. اقرأ room_joined وplaying_mixer_intervals وفتح الموارد وbaseline_rejections والحركة.
 بعد الإطلاق قلّل 647bdd07c5b4aca928c3680ede90e41860a1cbf7 النسخ المؤقتة عند التحقق من عرض الضيف. نجحت خمس مجموعات JVM وثلاثة فحوص CI. فشل 50807980154 لتوقع نص سابق؛ صُحّح الاختبار ونجحت 16 حالة تجهيز محليًا. راجع CI الجديد و[الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-guest-presentation-reads.json). لا اختبار هاتف جزئي.
 

@@ -1,0 +1,20 @@
+{
+  "date":"2026-12-21","version":332,"build":50801246785,
+  "source":"65a69232fd43a704d49f0cbffba4afd45e396d1f","lab":"610260a4712bfd022acb9eeafa1e15050ff7cdaf",
+  "run":50803653646,"job":156783823576,"workflowNumber":137,"conclusion":"success",
+  "installedPairMatchesInput":true,"nativeImagesOpened":true,"renderPercent":[67,67],"guestNiceDelta":3,
+  "discovery":true,"retry":false,"forwarding":false,"roster":[2,2],"start":true,
+  "roleOrder":["host","guest"],"bothResourceTypes":[true,true],"orderedReadyCommit":[true,true],"bothPadsAtSample":19,
+  "film":{"bothInUnitRange":[28,32],"silentBinkIntervals":[27,31],"renderReturn":[27,31],"putOk":[27,31],"putFailed":[0,0]},
+  "rearTurn4Ms":8000,"turn5Guest":"off-left","movementClips":{"host":["inside","inside","inside","inside","inside","inside"],"guest":["both-axes","both-axes","vertical","vertical"]},
+  "guestClipCountsBeforeHostBeforeGuestFinal":[169,179,180],"finalHostClipCount":140,
+  "baselineReciprocal":0,"baselinePairs":6,"baselineRejections":{"host":[["alignment-boots",null],[null,null],[null,null]],"guest":[["split-legs","alignment-legs"],["split-legs",null],[null,"alignment-legs"]]},
+  "settleSilhouettes":[2,0],"settleGuestMiddleRejection":"alignment-legs",
+  "presentNoRequestOverCalls":{"hostBaseline":[[8,18],[18,33]],"hostMove":[[5,9],[8,16]],"guestBaseline":[[10,19],[16,34]],"guestMove":[[0,6],[6,10]],"settle":[[3,9],[8,16]]},
+  "worldHintsHistorical":["host-world-source-gap-over-350ms","guest-world-receive-gap-over-350ms","guest-world-unavailable","guest-world-expired-at-selection"],
+  "baselineOrMovementNewWorldHints":false,"guestJournal":"observed","movementDepth":"no-marker",
+  "presentSequenceOrBudgetFaultObserved":false,"hostFire":false,"reciprocalMotion":false,"sharedGameplay":false,
+  "limits":"Clip samples and Present calls do not identify screenshot frames. Mixer success does not establish audibility. No confirmed queue expiry, packing loss, advancement or inverse-depth result.",
+  "followupBase":"a11f442355d3ddc803982b334cb08fd4d88b24f7","repairedCiPassed":[50808548776,50808548764,50808548687],
+  "local":"187 visual tests and ASan/UBSan synthetic render bridge passed. One guarded guest spacing swipe after turn5, separate from measured moves; extend clip diagnostic budget to 360 without changing cadence or pose lifetime."
+}

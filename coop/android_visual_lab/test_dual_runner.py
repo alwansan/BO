@@ -584,6 +584,42 @@ class MotionTests(unittest.TestCase):
                 device.capture.assert_called_once_with("before-host-move")
                 device.adb.assert_not_called()
 
+    def test_spacing_requires_fresh_unambiguous_clipping_and_both_headings(self):
+        from dual_runner import space_after_turn
+        from unittest.mock import Mock
+        for case in ("vertical", "both-axes", "inside", "mixed", "single", "invalid",
+                     "truncated", "visible", "heading", "host-out", "surface", "lost", "end-lost"):
+            with self.subTest(case=case):
+                devices = (Mock(), Mock())
+                checkpoint, report = [1, 2], {"sent": ["turn5"]}
+                labels = {"mixed": ["inside", "vertical"], "single": ["vertical"],
+                          "both-axes": ["both-axes"]*2, "inside": ["inside"]*2}.get(case, ["vertical"]*2)
+                def interval(before, start, end, *, clip_window):
+                    if case == "lost" or (case == "end-lost" and end == [5, 6]):
+                        return None
+                    clip_window.update(host={"count": 2, "tail": [
+                        "eye" if case == "host-out" else "inside"]*2},
+                        guest={"status": "invalid"} if case == "invalid" else {
+                            "count": 7 if case == "truncated" else len(labels), "tail": labels})
+                    return {}
+                progress = {r: {"diagnostics": [] if case == "heading" and r == "guest"
+                               else ["recent-guest-heading-90"]} for r in ("host", "guest")}
+                with patch("dual_runner.capture_motion_pair", return_value=[(None, None)]*2), \
+                     patch("dual_runner.game_stick", side_effect=[None if case=="surface" else ["h"], ["g"]]), \
+                     patch("dual_runner.measure_capture", side_effect=[None, 1 if case=="visible" else None]), \
+                     patch("dual_runner.capture_scene_snapshot", side_effect=[3, 4, 5, 6]), \
+                     patch("dual_runner.action_interval", side_effect=interval), \
+                     patch("dual_runner.summarize_story_pair", return_value=progress):
+                    ok = space_after_turn(devices, [0, 0], report, checkpoint)
+                self.assertEqual(ok, case not in ("surface", "lost", "end-lost"))
+                devices[0].adb.assert_not_called()
+                if case in ("vertical", "both-axes", "end-lost"):
+                    devices[1].adb.assert_called_once_with("g")
+                    self.assertEqual(checkpoint, [5, 6] if ok else [3, 4])
+                else:
+                    devices[1].adb.assert_not_called()
+                    self.assertEqual(checkpoint, [3, 4] if ok else [1, 2])
+
     def test_motion_baseline_rechecks_pairs_before_input(self):
         from dual_runner import motion_baseline
         from unittest.mock import Mock

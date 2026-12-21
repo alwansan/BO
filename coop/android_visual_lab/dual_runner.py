@@ -852,6 +852,51 @@ def position_guest(devices, before, report, *, checkpoint=None):
             report.setdefault("guest_turn_view", {})[step] = hint
         report[step] = {role: [c for c in codes if c.startswith("recent-")]
                         for role, codes in interval.items()}
+    if report["sent"][-1:] == ["turn5"] and checkpoint is not None:
+        return space_after_turn(devices, before, report, checkpoint)
+    return True
+
+
+def space_after_turn(devices, before, report, checkpoint):
+    # 332: after the last side correction the guest projection still crossed
+    # the vertical plane. Keep positioning separate from both measured moves.
+    pair = capture_motion_pair(devices, "position-spacing")
+    commands = []
+    visible = []
+    for i, (image, xml) in enumerate(pair):
+        commands.append(game_stick(devices[i], image, xml, -1, {}))
+        visible.append(measure_capture(image, i, {}) is not None)
+    if not all(commands):
+        report["blocked"] = "spacing-surface"
+        return False
+    start = [capture_scene_snapshot(d) for d in devices]
+    clips = {}
+    delta = action_interval(before, checkpoint, start, clip_window=clips)
+    if delta is None:
+        report["blocked"] = "spacing-journal"
+        return False
+    checkpoint[:] = start
+    report["spacing_clips"] = clips
+    if any(visible):
+        return True
+    progress = summarize_story_pair(before[0], start[0], before[1], start[1])
+    for role, allowed in (("host", {"inside"}), ("guest", {"vertical", "both-axes"})):
+        window = clips[role]
+        if (not 2 <= window.get("count", 0) == len(window.get("tail", []))
+                or not set(window["tail"]) <= allowed
+                or "recent-guest-heading-90" not in progress[role]["diagnostics"]):
+            return True
+    # One stock retreat only. Neither the clip samples nor this swipe count
+    # as visibility or independent movement; take new paired baselines next.
+    devices[1].adb(*commands[1])
+    report["sent"].append("spacing")
+    end = [capture_scene_snapshot(d) for d in devices]
+    after = {}
+    if action_interval(before, start, end, clip_window=after) is None:
+        report["blocked"] = "spacing-end-journal"
+        return False
+    report["spacing_result_clips"] = after
+    checkpoint[:] = end
     return True
 
 
