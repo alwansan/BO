@@ -1,0 +1,53 @@
+{
+  "version": 324,
+  "source": "b06e17d4601b8065f967c4cb8867890eb194cd10",
+  "lab": "0ece2674e05b30d3be56f04f558dbee38c030942",
+  "build": 50742096633,
+  "run": 50743553163,
+  "job": 156584069576,
+  "apkSha256": "f0ebdf3791dd3ef5fa822c9cccca56ccaa6772b44e65849b842ee95e5fb1fbb0",
+  "apkBytes": 22362191,
+  "evidence": "memory/evidence/2026-12-21-preview324-build.json",
+  "statusAtRecord": "in_progress",
+  "postDispatch": "774f39ed3bf5a4d65b83ed3d83486252f3d15bfa",
+  "observer": 156579467072,
+  "candidate": 156579659303,
+  "observerSuites": [
+    16,
+    10
+  ],
+  "encryptedArtifact": 17412724068,
+  "metadataArtifact": 17413251986,
+  "checks": {
+    "apk_built": true,
+    "room_wire_version": 14,
+    "room_profile": 14,
+    "debug_signature_verified": true,
+    "probe_jni_export_verified": true,
+    "src/game/hooks.cpp": "42f4629e0bd8232a76dbbe64be1c261a3b301eb6fdf8e41f0a75532c3ba6df37",
+    "native/vulkan.cpp": "8a36c815f829800f3223416309a08d305fb41373c533250a2c82f1bd823fe0e7",
+    "src/coop/room_mod_human_presentation.hpp": "c0bc48a4b7bc5812413ac21086961c127c55f5ef58f562ba807233c9febe763f",
+    "app/src/main/java/com/racas/black/GameImporter.java": "28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3",
+    "app/src/main/java/com/racas/black/coop/RoomSession.java": "11c8bfe5bb46cac99cf2b90da2aef813cee41b061e9b00e5cca013a758845062",
+    "app/src/main/java/com/racas/black/coop/RoomTls.java": "03d4496df7162e6e9f3acb22cd18540399f4f8e6b00d46a68c5367b9339f7dad",
+    "app/src/main/java/com/racas/black/coop/RoomDiagnostics.java": "d84c1bb4739ea1182db85a77168994bdf2669f32da134ec19ee59028f2560da7"
+  },
+  "workflowNumber": 129,
+  "labMode": "dual",
+  "isoMode": "fixture-provider",
+  "offline304": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "preflight": "success",
+  "privateInputVerification": "success",
+  "sharedGameplayVerified": false,
+  "postDispatchOnly": {
+    "sha": "774f39ed3bf5a4d65b83ed3d83486252f3d15bfa",
+    "tests": 179,
+    "synthetic": "Previously a removed journal prefix with a unique matching four-row tail produced observed. Both roles now reject deletions, replacements and inserted reset rows before the tail. Not established as cause of 323."
+  }
+}
