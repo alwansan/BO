@@ -449,6 +449,7 @@ def summarize_film_interval(before, after, *, include_last=False):
     samples = []
     pacing = []
     timing_counts = {}
+    bink_counts = {}
     sample_count = 0
     launches = continuous_playing = 0
     last_sample_paced = False
@@ -463,6 +464,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 samples.clear()
                 pacing.clear()
                 timing_counts.clear()
+                bink_counts.clear()
                 launches += 1
                 continuous_playing = 0
                 last_sample_paced = False
@@ -470,7 +472,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 launch_seen = True
                 eligible_after_launch = False
             if payload.startswith(b"BO_FILM_SAMPLE"):
-                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4]))?)?", payload)
+                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4])(?:_B([0-9]|1[0-5]))?)?)?", payload)
                 if not pulse or sample_count >= 180:
                     return {"status": "invalid_film_trace"}
                 sample_count += 1
@@ -487,6 +489,13 @@ def summarize_film_interval(before, after, *, include_last=False):
                     last_sample_paced = bool(samples) and pulse[2] is not None
                     if last_sample_paced and pulse[1] == b"4" and pulse[3] == b"0":
                         continuous_playing += 1
+                        if pulse[6] is not None and samples[-1] == "playing-state":
+                            mask = int(pulse[6])
+                            for key, bit in (("wait-held", 1), ("decode-return", 2),
+                                             ("next-held", 4), ("next-return", 8)):
+                                bink_counts[key] = bink_counts.get(key, 0) + int(bool(mask & bit))
+                            key = "activity" if mask else "silent"
+                            bink_counts[key] = bink_counts.get(key, 0) + 1
                     else:
                         continuous_playing = 0
                     if last_sample_paced:
@@ -523,6 +532,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 "sample_tail": samples[-8:], "pacing_tail": pacing[-8:],
                 "launches": launches, "continuous_playing": continuous_playing,
                 "playing_timing_counts": timing_counts,
+                "playing_bink_intervals": bink_counts,
                 "last_sample_paced": last_sample_paced} if include_last else {})}
 
 

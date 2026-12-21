@@ -299,7 +299,8 @@ public class IsoResult {
             helper=text.split('static void ObserveOriginalSkipVideo(',1)[1].split('\n}',1)[0]
             self.assertEqual(text.count('roomVblankPulses.fetch_add('), 1)
             self.assertIn('W32(kDevice + XDK_CDevice_VBlankCount, count);\n        roomVblankPulses.fetch_add(', text)
-            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u", phase, pace, focus, calls, timing',helper)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u", phase, pace, focus, calls, timing, activity',helper)
+            self.assertEqual(text.count('roomBinkActivity.exchange(0u, std::memory_order_relaxed)'),1)
             self.assertIn('transitions >= 32',helper)
             self.assertIn('previous[2]',helper)
             self.assertIn('std::lock_guard<std::mutex> lock(mutex);',helper)

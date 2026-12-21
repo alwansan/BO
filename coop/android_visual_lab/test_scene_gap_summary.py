@@ -286,6 +286,16 @@ class SceneGapTests(unittest.TestCase):
             "no-write": 1, "neither-in-unit-range": 1, "length-only-in-unit-range": 1,
             "step-only-in-unit-range": 1, "both-in-unit-range": 2})
         self.assertEqual(current["continuous_playing"], 5)
+        self.assertEqual(current["playing_bink_intervals"], {})
+        def bink(*masks):
+            return trace(start, *(timed[4]+b"_B"+m for m in masks))
+        self.assertEqual(bink(b"15", b"0", b"5", b"10")["playing_bink_intervals"],
+                         {"silent": 1, "activity": 2, "wait-held": 1, "next-held": 1,
+                          "decode-return": 1, "next-return": 1})
+        self.assertEqual(trace(start, timed[4], timed[4]+b"_B15", start,
+                               timed[4]+b"_B15")["playing_bink_intervals"], {})
+        for bad in (b"00", b"16", b"1 private", b"-1"):
+            self.assertEqual(bink(bad), {"status": "invalid_film_trace"})
         for bad in (pulse+b"_M5", timed[1].replace(b"C4", b"C2"), timed[4]+b" private"):
             self.assertEqual(trace(start, bad), {"status": "invalid_film_trace"})
         self.assertTrue(active["last_sample_paced"])
