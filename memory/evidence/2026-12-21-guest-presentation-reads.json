@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-21",
+  "source": "647bdd07c5b4aca928c3680ede90e41860a1cbf7",
+  "base": "5f6f00c710d8e11724c4ffcbca3e64034a0e7d5c",
+  "run": 50803653646,
+  "job": 156783823576,
+  "statusAtRecord": "in_progress",
+  "ciPassed": [50807980160,50807980152,50807980231],
+  "ciFailure": 50807980154,
+  "repair": "Job 156798504123 required the old wrapper text. Updated staged assertions for direct locked access, common ticket/snapshot validation, time check and exact object identity. All 16 local staging tests passed after correction. Follow-up CI pending.",
+  "local": {
+    "strictJava": [8,17],
+    "passed": ["RoomStoryWireTest","RoomWorldSnapshotWireTest","RoomWorldSnapshotTlsTest","RoomTwoPhoneFirstStageStartTlsTest","RoomFourHumanOriginalStageTlsTest"],
+    "cases": "Defensive session copies, changed last byte, null, short and long session, foreign ticket on fresh and expired publications, future receipt, same snapshot reference, expiration and revocation.",
+    "javap": "No direct clone, session getter, worldReceived or allocation opcodes in Ticket.matchesSession, Snapshot.matches and Client.worldSnapshot(expected).",
+    "diffCheck": true
+  },
+  "limits": "JVM loopback TLS with synthetic engine callbacks. No Android performance measurement or gameplay proof. Preview332 predates this change. The 350ms deadline remains in force.",
+  "sharedGameplay": false
+}
