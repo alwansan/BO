@@ -6,7 +6,7 @@ import subprocess
 
 MAX_BYTES = 4 * 1024 * 1024
 MAX_REPORTS = 16
-MAX_ROOM_BYTES = 65536
+MAX_ROOM_BYTES = 196608 + 85  # lab guest rotation threshold plus one maximal row
 ROOM_ROW = re.compile(rb"[0-9]{13} ([A-Z0-9_]{1,70})")
 # threadtime format, fixed native tag, main buffer only.
 ROW = re.compile(rb"\d{2}-\d{2} +\d{2}:\d{2}:\d{2}\.\d{3,6} +(\d+) +\d+ +[VDIWEF] +BLACK *: (.*)")

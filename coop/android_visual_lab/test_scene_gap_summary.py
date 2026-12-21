@@ -768,10 +768,16 @@ class SceneGapTests(unittest.TestCase):
         call = next(i for i, args in enumerate(calls) if args[0] == "exec-out")
         pids = [i for i, args in enumerate(calls) if args[1] == "pidof"]
         self.assertTrue(pids[0] < call < pids[1])
-        self.assertEqual(calls[call][1:4], ("head", "-c", "65537"))
+        self.assertEqual(calls[call][1:4], ("head", "-c", "196694"))
+        journal += (b"1795000000001 " + b"A"*70 + b"\n")*2313
+        full = capture_snapshot(read, "test.app", include_room_journal=True)
+        self.assertEqual(len(full.room_rows), 2314)
+        self.assertEqual(full.room_rows[:1], result.room_rows)
+        journal += b"1795000000002 " + b"B"*70 + b"\n"
+        self.assertEqual(capture_snapshot(read, "test.app", include_room_journal=True).room_rows, ())
         journal = b"1795000000000 JOIN_CONNECTED"  # partial write; no journal evidence
         self.assertEqual(capture_snapshot(read, "test.app", include_room_journal=True).room_rows, ())
-        journal = b"x"*65537
+        journal = b"x"*196694
         self.assertEqual(capture_snapshot(read, "test.app", include_room_journal=True).room_rows, ())
         self.assertEqual(capture_snapshot(read, "test.app").room_rows, ())
 

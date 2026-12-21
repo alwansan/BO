@@ -198,10 +198,25 @@ public final class RoomDiagnostics {
             }
         }
     }
+    // The disposable guest must retain the pre-Start anchor across turns.
+    // Check only on the writer at the ordinary rotation boundary. Explicit
+    // phone export limits stay unchanged, even for oversized lab segments.
+    static boolean rotateJournal(File file,String hardware){
+        long size=file.length();
+        if(size<=49152)return false;
+        if(size>196608||!("ranchu".equals(hardware)||"goldfish".equals(hardware)))return true;
+        File marker=new File(file.getParentFile().getParentFile(),"bo-lab-stick");
+        if(!marker.isFile()||marker.length()!=8)return true;
+        try(FileInputStream in=new FileInputStream(marker)){
+            for(byte b:"guest-v1".getBytes(StandardCharsets.US_ASCII))
+                if(in.read()!=b)return true;
+            return in.read()!=-1;
+        }catch(java.io.IOException|SecurityException unavailable){return true;}
+    }
     private static void append(String code,long timestamp){
         File file=path();if(file==null)return;
         try{
-            if(file.length()>49152){
+            if(rotateJournal(file,Build.HARDWARE)){
                 File old=new File(file.getParentFile(),"coop_room_events.old.log");
                 if(old.exists()&&!old.delete())return;
                 if(!file.renameTo(old))return;

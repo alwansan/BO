@@ -658,6 +658,10 @@ def record_clip_checkpoint(report, step, progress):
     # UI captures. These histories never authorize a gesture or prove pixels.
     report.setdefault("clip_before", {})[step] = {
         role: progress[role].get("clip_history") for role in ("host", "guest")}
+    report["last_world_hints"] = {
+        role: [hint for hint in progress[role].get("diagnostics", ())
+               if hint.startswith(role + "-world-") or hint == "host-queued-world-expired"]
+        for role in ("host", "guest")}
 
 
 def left_correction_needed(previous, progress, behind=False):
