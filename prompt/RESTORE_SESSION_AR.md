@@ -1,3 +1,6 @@
+## 2026-12-22 — نجح [PARSER340 1](https://github.com/alwansan/BO/actions/runs/50901742389) عند 165758a. راجع [فحص المصدر](https://github.com/alwansan/BO/actions/runs/50901742371) قبل حجز 341. لا تكرر 304–340.
+تغيّر التوثيق فقط بعد الاختبار. [بصمات 341](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview341-preflight.json). قراءة السجل المباشر والحركة المشتركة تنتظران التحقق الحي.
+
 ## 2026-12-22 — [أرشيف 340](https://github.com/alwansan/BO/actions/runs/50900767678) يثبت وجود رسالة الصورة في نسخة سجل اللعبة وحدها. لا تكرر 304–340. لم يبدأ 341.
 راجع PARSER340 وفحص المصدر بعد 8524f3e ثم [بصمات 341](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview341-preflight.json). اختبر fixture_game_log_confirmed وقارن نوافذ الحركة عند الدخول. اقرأ قياس 304 قبل الزوج.
 
