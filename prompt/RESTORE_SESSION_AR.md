@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [تجربة 334](https://github.com/alwansan/BO/actions/runs/50821511420) للمهمة 156845004897 عند 8049944. لا تكرر 304–334.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50818723132) و73 اختبارًا و13 بصمة وقياس 304 وفحصا المختبر. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview334-build.json). افحص room_joined وjoin_check وdiscovery_routes وspacing_clips وspacing_result_clips والظهور والحركة. لا إثبات للعب المشترك ولا اختبار هاتف جزئي.
+
 ## 2026-12-21 — تابع [بناء 334](https://github.com/alwansan/BO/actions/runs/50818723132) من 166c2d222c32eff538c3f54d3ca2b30714205b4e. لا تكرر البناء أو تجارب 304–333.
 بعد الإطلاق شُدّد تحليل discovery_routes في المختبر فقط، ونجح 189 اختبارًا محليًا. راجع فحوص المختبر قبل التجربة؛ القائمة الفارغة لا تثبت غياب المحاولة.
 نجح 16+10 اختبارًا في 156835404720. تابع مهمة الحزمة 156835785072.

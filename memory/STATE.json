@@ -1,4 +1,6 @@
 {
+  "dec21Preview334LabChecks":{"date":"2026-12-21","lab":"8049944db2d3adf312a06c19d2b4401d2e4f6dca","passed":[50821139882,50821139925]},
+  "dec21Preview334Pair":{"date":"2026-12-21","source":"166c2d222c32eff538c3f54d3ca2b30714205b4e","lab":"8049944db2d3adf312a06c19d2b4401d2e4f6dca","build":50818723132,"tests":73,"hashes":13,"run":50821511420,"job":156845004897,"statusAtDispatch":"in_progress","evidence":"memory/evidence/2026-12-21-preview334-build.json","sharedGameplay":false},
   "dec21DiscoveryRequestGuard":{"date":"2026-12-21","base":"d299d07c2c925109227ef5344a5b485ca946c30e","build":50818723132,"candidateAtRecord":"in_progress","visualTests":189,"labOnly":true,"sharedGameplay":false},
   "dec21Preview334Observer":{"build":50818723132,"passed":[16,10],"candidate":156835785072,"candidateAtRecord":"in_progress"},
   "dec21Preview334Dispatch":{"date":"2026-12-21","source":"166c2d222c32eff538c3f54d3ca2b30714205b4e","testedSource":"85cf7ca81ff2d22fef9f80c31cbac901159fd8ed","sourceChecksPassed":5,"localHashesMatched":13,"build":50818723132,"observer":156835404720,"statusAtDispatch":"in_progress","dualStartedAtDispatch":false,"evidence":"memory/evidence/2026-12-21-preview334-preflight.json","sharedGameplay":false},
