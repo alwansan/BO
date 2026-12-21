@@ -1,9 +1,6 @@
 ## 2026-12-21 — [حارس انتظار النظام](https://github.com/alwansan/BO/actions/runs/50878914839) عند 9dfff5a: 16/16 وضغطة وهمية واحدة. لا تكرر 304–338.
 راجع CI لتجهيز 339 بعد 9dfff5a ثم الحجز مرة واحدة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview339-preflight.md). طابق 22 بصمة واقرأ قياس 304 قبل الزوج. لا دليل على التعافي الحي أو اللعب المشترك.
 
-## 2026-12-21 — [نجح اختبار الأرشيف](https://github.com/alwansan/BO/actions/runs/50878914839) عند 9dfff5a: REPLAY338 16 1 True. لا تكرر 304–338.
-راجع CI لتجهيز 339 بعد 9dfff5a قبل الحجز مرة واحدة. [سجل التجهيز](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview339-preflight.md). طابق 22 بصمة وقياس 304 قبل الزوج. استعادة الاستيراد الحي والحركة والعالم المشترك غير مثبتة.
-
 ## 2026-12-21 — [اختبار 338](https://github.com/alwansan/BO/actions/runs/50878597648) عند aa94d4c رفض 16/16: العنوان لعملية النظام. لا تكرر 304–338.
 راجع REPLAY338 بعد تخصيص الحارس لعملية النظام وفحوص المصدر. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview338-dual.md). لا إثبات لاستئناف الاستيراد الحي.
 
