@@ -12,7 +12,7 @@ import subprocess
 import time
 import xml.etree.ElementTree as ET
 
-from body_pixels import measure_capture, summarize_motion, turn_view_hint
+from body_pixels import background_hint, measure_capture, summarize_motion, turn_view_hint
 from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
@@ -952,9 +952,12 @@ def attempt_host_action(devices, before, report, motion_end):
         image, xml = device.capture("before-host-action")
         width, height = png_size(image.read_bytes())
         evidence = report.setdefault("host" if viewer == 0 else "guest", {})
-        if not measure_capture(image, viewer, evidence):
+        pose = measure_capture(image, viewer, evidence)
+        if not pose or len(pose) != 7 or pose[:2] != (width, height):
             report["blocked"] = "current-silhouette-unconfirmed"
             return
+        if viewer == 1:
+            guest_before = pose
         if not game_stick(device, image, xml, 1, evidence):
             return
     start = [capture_scene_snapshot(d) for d in devices]
@@ -964,13 +967,18 @@ def attempt_host_action(devices, before, report, motion_end):
     x, y = str(round(.924*width)), str(round(.66*height))
     host.adb("shell", "input", "touchscreen", "swipe", x, y, x, y, "2400")
     report["host_gesture_sent"] = True
-    for d in (guest, host):
-        d.capture("after-host-action")
+    guest_image, _ = guest.capture("after-host-action")
+    host.capture("after-host-action")
     end = [capture_scene_snapshot(d) for d in devices]
     interval = action_interval(before, start, end)
     # Correlation only: no verified host shot, event identity or causality.
     if interval is not None:
         report["interval_hints"] = interval
+        # Reuse the passive capture only after both journals validate.
+        # A changed tile cannot identify a shared object or a host hit.
+        guest_after = measure_capture(guest_image, 1)
+        report["guest_background"] = (background_hint(guest_before, guest_after)
+                                      if guest_after and len(guest_after) == 7 else "unknown")
 
 
 def bootstrap_result(report, result, summary, role):

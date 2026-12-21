@@ -689,7 +689,8 @@ class MotionTests(unittest.TestCase):
     def test_host_action_rechecks_current_exact_bodies_before_press(self):
         from dual_runner import attempt_host_action
         from unittest.mock import Mock
-        for poses in ([None], [True, None]):
+        live = (960, 540, 480, 400, {}, 200, 48)
+        for poses in ([None], [live, None], [live[:5]], [live, live[:5]], [(1280, 720)+live[2:]]):
             devices = (Mock(package="app"), Mock(package="app"))
             for d in devices:
                 d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
@@ -716,7 +717,14 @@ class MotionTests(unittest.TestCase):
         before = [snap(r) for r in roles]
         prior = b"ORIGINAL_AUTHORED_PROP_PART_DEPLETION_OBSERVED"
         start = [snap(r, *(code for _, code in STORY_STEPS[r]), prior) for r in roles]
-        for abort in (False, True, "rollback"):
+        def body(value):
+            return (1280, 720, 640, 500, {(20, 27): bytes([value])*432,
+                                         (80, 53): bytes([value])*432}, 200, 80)
+        for abort, post, expected in ((False, body(0), "stable-samples"),
+                                      (False, body(20), "changed-samples"),
+                                      (False, None, "unknown"),
+                                      (False, body(0)[:5], "unknown"),
+                                      (True, body(20), None), ("rollback", None, None)):
             devs = (Mock(package="app"), Mock(package="app"))
             for d in devs:
                 d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
@@ -724,10 +732,14 @@ class MotionTests(unittest.TestCase):
                    snap("guest", *(c for _, c in STORY_STEPS["guest"]), prior,
                         b"STORY_GUEST_ABORTED" if abort else b"ORIGINAL_GUEST_HOST_PART_PRESTATE_MATCHED_NO_WRITE")]
             report = {}
-            with patch("dual_runner.measure_capture", return_value=True), \
+            with patch("dual_runner.measure_capture", side_effect=[body(0), body(0), post]) as measured, \
                  patch("dual_runner.png_size", return_value=(1280,720)), patch(
                     "dual_runner.capture_scene_snapshot", side_effect=start+end):
                 attempt_host_action(devs, before, report, end if abort == "rollback" else start)
+            self.assertEqual([c.args[1] for c in measured.call_args_list],
+                             [1, 0] if abort else [1, 0, 1])
+            self.assertEqual(report.get("guest_background"), expected)
+            self.assertNotIn("640", str(report))
             devs[1].adb.assert_not_called()
             if abort == "rollback":
                 devs[0].adb.assert_not_called()
