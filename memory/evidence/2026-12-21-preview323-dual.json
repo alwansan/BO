@@ -1,0 +1,1018 @@
+{
+  "run": 50735964211,
+  "job": 156560184414,
+  "build": 50734366122,
+  "source": "0b8f5acbbf919422e7d405c34466fb3bac618d5e",
+  "lab": "27954811e8a177327d0f1e6817f71c42fd42477c",
+  "evidence": "memory/evidence/2026-12-21-preview323-dual.json",
+  "status": "analyzed",
+  "sharedGameplay": false,
+  "followupCode": "75a7a0a0f746cde3d23c5eb44b6bc5fc6a13590f",
+  "nextDiagnostics": "d84c1bb4739ea1182db85a77168994bdf2669f32da134ec19ee59028f2560da7",
+  "room_joined": true,
+  "installed_pair_matches_input": true,
+  "joined_via_discovery": true,
+  "host_start_pressed": true,
+  "motion_gate": {
+    "initial_order_ok": true,
+    "control_wait": {
+      "samples": 17,
+      "result": "both-pads-observed"
+    },
+    "order_at_control": {
+      "host": true,
+      "guest": true
+    },
+    "host-move-host": {
+      "before": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "host-move-guest": {
+      "before": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "baseline_pairs": {
+      "host": [
+        [
+          "shape-mismatch",
+          "absent"
+        ],
+        [
+          "shape-mismatch",
+          "absent"
+        ],
+        [
+          "absent",
+          "absent"
+        ]
+      ],
+      "guest": [
+        [
+          "shape-mismatch",
+          "absent"
+        ],
+        [
+          "shape-mismatch",
+          "absent"
+        ],
+        [
+          "shape-mismatch",
+          "absent"
+        ]
+      ]
+    },
+    "clip_before": {
+      "host-move": {
+        "host": {
+          "count": 111,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 120,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      },
+      "guest-move": {
+        "host": {
+          "count": 126,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 134,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      }
+    },
+    "clip_windows": {
+      "host-move": {
+        "host": {
+          "count": 5,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 4,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      }
+    },
+    "depth_windows": {
+      "host-move": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      }
+    },
+    "present_windows": {
+      "host-move": {
+        "host": {
+          "status": "observed",
+          "buckets": 4,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 3,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 3,
+            "not_composed": 0,
+            "composed": 7,
+            "no_swap_image": 0
+          }
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 4,
+          "no_request": 4,
+          "not_composed": 0,
+          "composed": 4,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 17,
+            "not_composed": 0,
+            "composed": 8,
+            "no_swap_image": 0
+          }
+        }
+      }
+    },
+    "gpu_windows": {
+      "host-move": {
+        "host": {
+          "status": "no-marker",
+          "replay": 0,
+          "passed": 0,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        },
+        "guest": {
+          "status": "no-marker",
+          "replay": 0,
+          "passed": 0,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        }
+      }
+    },
+    "host-move-pose-hints": {
+      "host": [
+        "recent-clip-sample-inside",
+        "recent-window-local-pose-sampled",
+        "recent-window-local-pose-delta",
+        "recent-window-input-sampled"
+      ],
+      "guest": [
+        "recent-clip-sample-inside",
+        "recent-window-local-pose-sampled",
+        "recent-window-input-sampled"
+      ]
+    },
+    "guest-move-host": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl"
+    },
+    "guest-move-guest": {
+      "before": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl"
+    },
+    "blocked": "guest-move-journal-changed"
+  },
+  "body_pixel_hints": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "body_layer_diagnostic": {
+    "host": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 6,
+        "LATER_DRAW": 6,
+        "DEPTH_FAR_VISIBLE": 6,
+        "BASE_VISIBLE": 6
+      }
+    },
+    "guest": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 3,
+        "LATER_DRAW": 3,
+        "DEPTH_FAR_VISIBLE": 2,
+        "BASE_VISIBLE": 2,
+        "DEPTH_NO_BASE": 1,
+        "ZERO_BOTH_EMPTY": 1
+      }
+    }
+  },
+  "body_gpu_diagnostic": {
+    "host": {
+      "status": "observed",
+      "replay": 9,
+      "passed": 6,
+      "zero": 0,
+      "unavailable": 0,
+      "unused": 3
+    },
+    "guest": {
+      "status": "observed",
+      "replay": 10,
+      "passed": 2,
+      "zero": 1,
+      "unavailable": 0,
+      "unused": 7
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "resource_open_hint": {
+    "host": "both-types-same-folder",
+    "guest": "both-types-same-folder"
+  },
+  "stage_open_diagnostic": {
+    "host": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 2,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 2,
+          "episode": true
+        }
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 2,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 2,
+          "episode": true
+        }
+      ]
+    }
+  },
+  "movement_gestures_sent": [
+    "host",
+    "guest"
+  ],
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "clip_history": {
+        "count": 131,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "local-ready",
+        "peer-ready",
+        "commit"
+      ],
+      "pairedCommitOrder": true,
+      "padAfterPrepare": true,
+      "furthestChecklistEvidence": "commit",
+      "firstUnobserved": null,
+      "diagnostics": [
+        "recent-clip-sample-inside",
+        "recent-clip-sample-eye",
+        "recent-clip-sample-depth",
+        "recent-clip-sample-vertical",
+        "recent-body-clip-uncertain",
+        "recent-body-clip-inside",
+        "recent-pair-4m",
+        "recent-guest-heading-30",
+        "recent-guest-heading-90",
+        "recent-guest-heading-150",
+        "recent-pair-2m-host-toward",
+        "recent-pair-2m-both-toward",
+        "recent-pair-near",
+        "recent-pair-apart",
+        "recent-guest-only-pose-delta",
+        "host-reconciled-guest-feet",
+        "host-received-input",
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached",
+        "remote-human-render-submitted",
+        "resource-hints-physics-ai-body",
+        "recent-guest-move-intent",
+        "actor-missing-epoch",
+        "actor-input-not-fresh",
+        "control-scripted",
+        "control-no-source",
+        "control-pad-shape-only",
+        "host-world-source-gap-over-350ms",
+        "objective-first-part-sent",
+        "recent-window-local-pose-sampled",
+        "recent-window-local-pose-delta",
+        "recent-window-input-sampled",
+        "recent-window-input-move"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "anchor_unavailable"
+    },
+    "shared_gameplay_verified": false
+  },
+  "scene_grace": {
+    "samples": 8,
+    "host": {
+      "changed_frames": 4,
+      "pause_glyph": 8,
+      "decode_errors": 0
+    },
+    "guest": {
+      "changed_frames": 6,
+      "pause_glyph": 8,
+      "decode_errors": 0
+    }
+  },
+  "film_diagnostic": {
+    "host": {
+      "status": "observed",
+      "reports": 3,
+      "eligible_reports": 1,
+      "eligible_press_reports": 0,
+      "last_active": false,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter",
+        "eligible",
+        "inactive"
+      ],
+      "post_launch_samples": 31,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ],
+      "pacing_tail": [
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        }
+      ],
+      "launches": 1,
+      "continuous_playing": 30,
+      "playing_timing_counts": {
+        "both-in-unit-range": 30
+      },
+      "playing_bink_intervals": {
+        "wait-held": 0,
+        "decode-return": 0,
+        "next-held": 0,
+        "next-return": 0,
+        "silent": 29
+      },
+      "playing_bink_mask_tail": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "last_sample_paced": true
+    },
+    "guest": {
+      "status": "observed",
+      "reports": 1,
+      "eligible_reports": 0,
+      "eligible_press_reports": 0,
+      "last_active": true,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter"
+      ],
+      "post_launch_samples": 29,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ],
+      "pacing_tail": [
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        }
+      ],
+      "launches": 1,
+      "continuous_playing": 28,
+      "playing_timing_counts": {
+        "both-in-unit-range": 29
+      },
+      "playing_bink_intervals": {
+        "wait-held": 0,
+        "decode-return": 0,
+        "next-held": 0,
+        "next-return": 0,
+        "silent": 28
+      },
+      "playing_bink_mask_tail": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "last_sample_paced": true
+    }
+  },
+  "position": {
+    "sent": [
+      "forward",
+      "forward2",
+      "forward3",
+      "turn1",
+      "turn2",
+      "turn3",
+      "turn4",
+      "turn5"
+    ],
+    "turn3": {
+      "host": [
+        "recent-clip-sample-inside"
+      ],
+      "guest": [
+        "recent-clip-sample-behind",
+        "recent-window-input-sampled"
+      ]
+    },
+    "turn3_exit_window": null,
+    "depth_windows": {
+      "forward": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "forward2": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "forward3": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "observed",
+          "counts": {
+            "PRIOR_NONE": 1,
+            "LATER_DRAW": 1,
+            "DEPTH_NO_BASE": 1,
+            "ZERO_BOTH_EMPTY": 1
+          }
+        }
+      },
+      "turn1": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn2": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn3": {
+        "host": {
+          "status": "observed",
+          "counts": {
+            "PRIOR_NONE": 1,
+            "LATER_DRAW": 1
+          }
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn4": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn5": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      }
+    },
+    "present_windows": {
+      "forward": {
+        "host": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 3,
+            "not_composed": 0,
+            "composed": 5,
+            "no_swap_image": 0
+          }
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 4,
+            "not_composed": 0,
+            "composed": 3,
+            "no_swap_image": 0
+          }
+        }
+      },
+      "forward2": {
+        "host": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 3,
+            "not_composed": 0,
+            "composed": 4,
+            "no_swap_image": 0
+          }
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 4,
+          "no_request": 4,
+          "not_composed": 0,
+          "composed": 3,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 5,
+            "not_composed": 0,
+            "composed": 5,
+            "no_swap_image": 0
+          }
+        }
+      },
+      "forward3": {
+        "host": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 5,
+            "not_composed": 0,
+            "composed": 3,
+            "no_swap_image": 0
+          }
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 3,
+          "not_composed": 0,
+          "composed": 3,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 4,
+            "not_composed": 0,
+            "composed": 5,
+            "no_swap_image": 0
+          }
+        }
+      },
+      "turn1": {
+        "host": {
+          "status": "observed",
+          "buckets": 1,
+          "no_request": 1,
+          "not_composed": 0,
+          "composed": 1,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 2,
+            "not_composed": 0,
+            "composed": 1,
+            "no_swap_image": 0
+          }
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 1,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 5,
+            "not_composed": 0,
+            "composed": 1,
+            "no_swap_image": 0
+          }
+        }
+      },
+      "turn2": {
+        "host": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 3,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 4,
+            "not_composed": 0,
+            "composed": 2,
+            "no_swap_image": 0
+          }
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 5,
+            "not_composed": 0,
+            "composed": 3,
+            "no_swap_image": 0
+          }
+        }
+      },
+      "turn3": {
+        "host": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 2,
+            "not_composed": 0,
+            "composed": 3,
+            "no_swap_image": 0
+          }
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 7,
+            "not_composed": 0,
+            "composed": 2,
+            "no_swap_image": 0
+          }
+        }
+      },
+      "turn4": {
+        "host": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 2,
+            "not_composed": 0,
+            "composed": 3,
+            "no_swap_image": 0
+          }
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 3,
+          "not_composed": 0,
+          "composed": 3,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 13,
+            "not_composed": 0,
+            "composed": 4,
+            "no_swap_image": 0
+          }
+        }
+      },
+      "turn5": {
+        "host": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 0,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 0,
+            "not_composed": 0,
+            "composed": 4,
+            "no_swap_image": 0
+          }
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0,
+          "present_calls": {
+            "no_request": 8,
+            "not_composed": 0,
+            "composed": 6,
+            "no_swap_image": 0
+          }
+        }
+      }
+    }
+  },
+  "interpretation": "Ordered startup at control, 9 inside clip samples during host movement. Host source gap >350 ms observed. Guest missed 17/25 requests, host 3/10. Guest palette absent in six baseline pairs. Final guest anchor unavailable; no authorized guest motion interval, settling or firing. Guest cadence unknown. Rotation possible but unproven.",
+  "followup": {
+    "sha": "75a7a0a0f746cde3d23c5eb44b6bc5fc6a13590f",
+    "visualTests": 178,
+    "java8Android34": true,
+    "syntheticRotationCases": 80,
+    "lastWorldHintsSmoke": true,
+    "limits": "192 KiB rotation only on ranchu/goldfish with exact guest marker. No stitching. Explicit export still rejects >64 KiB. Historical diagnostics cannot authorize input. No pose TTL changes."
+  }
+}

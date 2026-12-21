@@ -1,3 +1,7 @@
+## 2026-12-21 — [323](https://github.com/alwansan/BO/actions/runs/50735964211) مكتمل، لا تكرر 304–323
+نجح البدء، غاب لون الجسم عند الضيف في أزواج القياس الستة وغاب طلب الرسم 17/25 أثناء حركة المضيف. ظهرت فجوة مصدر تتجاوز 350ms. فُقد مرجع سجل الضيف أثناء حركته، فلا إثبات للحركة أو القتال المشترك. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview323-dual.json).
+اختُبر 75a7a0a0f746cde3d23c5eb44b6bc5fc6a13590f: نجح 178 اختبارًا و80 حالة لتدوير السجل. دوران السجل احتمال فقط. تحقق من بناء 324 ثم افحص last_world_hints ومرجع الضيف وpresent_calls. لا تمدد الصلاحية.
+
 ## 2026-12-21 — [مختبر 323](https://github.com/alwansan/BO/actions/runs/50735964211) in_progress، لا تكرر 304–323
 اقرأ room_joined وbaseline_pairs وفجوات نشر واستلام العالم وpresent_calls عند الاكتمال. بعد الإطلاق أضاف 0285af1dbf0ea5990b99b75514218e6f3475be9c مقارنة خلفية الضيف قبل إجراء المضيف وبعده عند سلامة السجلين. نجح 178 اختبارًا. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-passive-action.json). تغير الخلفية لا يثبت إصابة أو مزامنة العالم.
 
