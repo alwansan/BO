@@ -194,7 +194,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
     private static void checkPresentationFinalWorld(RoomSession session,
             RoomStoryWire.Ticket ticket,boolean hosting)throws Exception{
         java.lang.reflect.Method guard=RoomSession.class.getDeclaredMethod(
-            "originalOtherHumanWorldTickCurrentLocked",RoomStoryWire.Ticket.class,int.class);
+            "originalOtherHumanWorldTickCurrentLocked",RoomStoryWire.Ticket.class,int.class,boolean.class);
         guard.setAccessible(true);
         java.lang.reflect.Field lock=RoomSession.class.getDeclaredField("lock");
         lock.setAccessible(true);
@@ -213,18 +213,18 @@ public final class RoomFourHumanOriginalStageTlsTest {
             long saved=stamp.getLong(target);
             long second=hosting?TimeUnit.SECONDS.toNanos(1):1000L;
             try{
-                ok((Boolean)guard.invoke(session,ticket,tick));
-                ok(!(Boolean)guard.invoke(session,ticket,tick+1));
+                ok((Boolean)guard.invoke(session,ticket,tick,true));
+                ok(!(Boolean)guard.invoke(session,ticket,tick+1,true));
                 for(long invalid:new long[]{saved+60*second,saved-60*second}){
                     stamp.setLong(target,invalid);
-                    ok(!(Boolean)guard.invoke(session,ticket,tick));
+                    ok(!(Boolean)guard.invoke(session,ticket,tick,true));
                     ok(Arrays.equals(session.otherHumanPresentationFromGameThread(),new int[16]));
                     ok(Arrays.equals(session.namedOtherHumanPresentationFromGameThread(),new int[16]));
                     ok(Arrays.equals(session.allOtherHumanBodiesFromGameThread(),new int[5]));
                     ok(session.storyStatus().committed);
                 }
             }finally{stamp.setLong(target,saved);}
-            ok((Boolean)guard.invoke(session,ticket,tick));
+            ok((Boolean)guard.invoke(session,ticket,tick,true));
         }
     }
     // Exercise the production final guards on the actual immutable TLS

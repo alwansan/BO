@@ -352,6 +352,17 @@ class SceneGapTests(unittest.TestCase):
         self.assertFalse(guest["pairedCommitOrder"])
         self.assertEqual(summarize_story_interval(before, after, "host")["diagnostics"], [])
 
+    def test_guest_world_gaps_are_role_scoped_and_never_commit(self):
+        stamp = b"1795000000000 "
+        before = Snapshot(ID, (self.anchor,), (stamp+b"ROOM_JOINED",))
+        gaps = ("unavailable", "lost-during-pack", "advanced-during-pack")
+        after = Snapshot(ID, before.rows, before.room_rows + tuple(
+            stamp+b"PAIR_GUEST_WORLD_"+gap.upper().replace("-", "_").encode() for gap in gaps))
+        guest = summarize_story_interval(before, after, "guest")
+        self.assertEqual(guest["diagnostics"], ["guest-world-"+gap for gap in gaps])
+        self.assertFalse(guest["pairedCommitOrder"])
+        self.assertEqual(summarize_story_interval(before, after, "host")["diagnostics"], [])
+
     def test_resource_success_types_are_scoped_without_folder_export(self):
         from scene_gap_summary import resource_open_hint
         level = b"BO_STAGE_RESOURCE_OPEN_LEVEL_00_TYPE_0_NOT_SCENE"

@@ -1079,7 +1079,7 @@ int main() {
             self.assertLess(render_source.index('if(named){'),
                             render_source.index('return t.same(originalOtherHumanBodyTicketLocked())&&'))
             self.assertLess(render_source.index('return t.same(originalOtherHumanBodyTicketLocked())&&'),
-                            render_source.index('originalOtherHumanWorldTickCurrentLocked(t,poses[2])?frame:empty;'))
+                            render_source.index('originalOtherHumanWorldTickCurrentLocked(t,poses[2],true)?frame:empty;'))
             legacy_bodies=staging.split('private RoomStoryWire.Ticket originalOtherHumanBodyTicketLocked()',1)[1].split('private int[] allOtherHumanBodiesFromGameThread(boolean presentation)',1)[0]
             self.assertIn('if(phase==Phase.JOINED)return originalGuestSourceTicketLocked();',legacy_bodies)
             self.assertIn('originalHostInputScopeCurrentLocked(ticket)?ticket:null',legacy_bodies)
@@ -1087,7 +1087,7 @@ int main() {
                             legacy_bodies.index('bodies=allOtherHumanBodiesFromGameThread(false)'))
             self.assertIn('!before.same(originalOtherHumanBodyTicketLocked())',legacy_bodies)
             self.assertLess(legacy_bodies.index('!before.same(originalOtherHumanBodyTicketLocked())'),
-                            legacy_bodies.index('!originalOtherHumanWorldTickCurrentLocked(before,bodies[2])'))
+                            legacy_bodies.index('!originalOtherHumanWorldTickCurrentLocked(before,bodies[2],false)'))
             self.assertIn('phase==Phase.HOSTING?currentPublishedEyeWorld(ticket):',legacy_bodies)
             self.assertIn('phase==Phase.JOINED&&client!=null?client.worldSnapshot(ticket):null',legacy_bodies)
             self.assertIn('current!=null&&current.matches(ticket)&&current.tick==tick',legacy_bodies)

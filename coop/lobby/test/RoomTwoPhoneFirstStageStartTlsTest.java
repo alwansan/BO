@@ -40,6 +40,26 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
                 new RoomWorldSnapshotWire.Avatar(1,0,0,0,hostYaw,0,true),
                 new RoomWorldSnapshotWire.Avatar(2,x,0,z,guestYaw,0,recent)));
     }
+    private static void checkFinalGap(RoomSession guest,RoomStoryWire.Ticket t,int tick)throws Exception{
+        java.lang.reflect.Method guard=RoomSession.class.getDeclaredMethod(
+            "originalOtherHumanWorldTickCurrentLocked",RoomStoryWire.Ticket.class,int.class,boolean.class);
+        guard.setAccessible(true);
+        java.lang.reflect.Field lock=RoomSession.class.getDeclaredField("lock");
+        lock.setAccessible(true);
+        java.util.List<String> gaps=new java.util.ArrayList<>();
+        synchronized(lock.get(guest)){
+            ok(tick>1);
+            guest.setReporter(code->{if(code.startsWith("PAIR_GUEST_WORLD_"))gaps.add(code);});
+            try{
+                ok((Boolean)guard.invoke(guest,t,tick,true));
+                ok(!(Boolean)guard.invoke(guest,t,tick-1,false));
+                ok(!(Boolean)guard.invoke(guest,t,tick+1,true));
+                ok(gaps.isEmpty());
+                for(int i=0;i<2;i++)ok(!(Boolean)guard.invoke(guest,t,tick-1,true));
+                ok(gaps.equals(java.util.Collections.singletonList("PAIR_GUEST_WORLD_ADVANCED_DURING_PACK")));
+            }finally{guest.setReporter(null);}
+        }
+    }
     private static void checkPairTrace(RoomStoryWire.Ticket t)throws Exception{
         RoomSession.PairPoseTrace trace=new RoomSession.PairPoseTrace();
         ok(trace.guestGap(t,77,0,null)==null);
@@ -206,6 +226,7 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
                 hostMovedTick[0]=w.tick;
                 return true;
             });
+            checkFinalGap(guest,t,hostMovedTick[0]);
             // A normal guest body step within the existing first-source
             // reconciliation bound must change only the guest's visual pose.
             final int guestZ=seed.zCm+40;

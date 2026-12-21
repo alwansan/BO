@@ -741,9 +741,6 @@ STORY_DIAGNOSTICS = (
     ("recent-body-clip-uncertain", b"ORIGINAL_PAIR_BODY_CLIP_UNCERTAIN"),
     ("recent-body-clip-inside", b"ORIGINAL_PAIR_BODY_CLIP_INSIDE"),
     ("recent-pair-4m", b"PAIR_FOUR_METRES"),
-    ("guest-world-unavailable", b"PAIR_GUEST_WORLD_UNAVAILABLE"),
-    ("guest-world-lost-during-pack", b"PAIR_GUEST_WORLD_LOST_DURING_PACK"),
-    ("guest-world-advanced-during-pack", b"PAIR_GUEST_WORLD_ADVANCED_DURING_PACK"),
     ("recent-guest-heading-30", b"PAIR_GUEST_HEADING_CHANGE_30"),
     ("recent-guest-heading-90", b"PAIR_GUEST_HEADING_CHANGE_90"),
     ("recent-guest-heading-150", b"PAIR_GUEST_HEADING_CHANGE_150"),
@@ -860,6 +857,9 @@ HOST_ACTOR_DIAGNOSTICS = (
 
 
 GUEST_CONTROL_DIAGNOSTICS = (
+    ("guest-world-unavailable", b"PAIR_GUEST_WORLD_UNAVAILABLE"),
+    ("guest-world-lost-during-pack", b"PAIR_GUEST_WORLD_LOST_DURING_PACK"),
+    ("guest-world-advanced-during-pack", b"PAIR_GUEST_WORLD_ADVANCED_DURING_PACK"),
     ("guest-control-unavailable", b"GUEST_LOCAL_CONTROL_UNAVAILABLE"),
     ("guest-control-owner-hold", b"GUEST_LOCAL_CONTROL_OWNER_HOLD"),
     ("guest-control-scripted", b"GUEST_LOCAL_CONTROL_SCRIPTED"),

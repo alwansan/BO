@@ -1184,13 +1184,7 @@ public final class RoomSession implements AutoCloseable {
     private void tracePairPresentation(RoomStoryWire.Ticket t,int tick){
         if(t.participants!=3)return;
         RoomWorldSnapshotWire.Snapshot w=currentOtherHumanWorldLocked(t);
-        if(w==null||w.tick!=tick){
-            if(phase==Phase.JOINED){
-                String gap=pairPoseTrace.guestGap(t,originalRunningReadyEpisode,tick,w);
-                if(gap!=null)event(gap);
-            }
-            return;
-        }
+        if(w==null||w.tick!=tick)return;
         int bits=pairPoseTrace.observe(t,originalRunningReadyEpisode,w);
         if((bits&1)!=0)event("PAIR_RECENT_FEET_HORIZONTAL_NEAR");
         if((bits&2)!=0)event("PAIR_RECENT_FEET_HORIZONTAL_APART");
@@ -1259,7 +1253,7 @@ public final class RoomSession implements AutoCloseable {
             // tick after packing. A fresh stage alone cannot renew an expired
             // or superseded canonical pose publication.
             return t.same(originalOtherHumanBodyTicketLocked())&&
-                originalOtherHumanWorldTickCurrentLocked(t,poses[2])?frame:empty;
+                originalOtherHumanWorldTickCurrentLocked(t,poses[2],true)?frame:empty;
         }
     }
     // Shared original source authority for legacy all-body values and
@@ -1280,7 +1274,7 @@ public final class RoomSession implements AutoCloseable {
             if(bodies.length<11||bodies[0]!=before.sceneEpoch||
                bodies[1]!=(int)before.rosterRevision||
                !before.same(originalOtherHumanBodyTicketLocked())||
-               !originalOtherHumanWorldTickCurrentLocked(before,bodies[2]))return empty;
+               !originalOtherHumanWorldTickCurrentLocked(before,bodies[2],false))return empty;
             return bodies;
         }
     }
@@ -1288,10 +1282,16 @@ public final class RoomSession implements AutoCloseable {
     // Same ticket/tick identifies the immutable published world; do not renew
     // its receive age or repack a different tick in an existing frame.
     private boolean originalOtherHumanWorldTickCurrentLocked(
-            RoomStoryWire.Ticket ticket,int tick){
+            RoomStoryWire.Ticket ticket,int tick,boolean presentation){
         if(ticket==null||tick<=0)return false;
         final RoomWorldSnapshotWire.Snapshot current=currentOtherHumanWorldLocked(ticket);
-        return current!=null&&current.matches(ticket)&&current.tick==tick;
+        if(current!=null&&current.matches(ticket)&&current.tick==tick)return true;
+        // Diagnose only the read that actually rejected a presentation.
+        if(presentation&&phase==Phase.JOINED&&ticket.participants==3){
+            String gap=pairPoseTrace.guestGap(ticket,originalRunningReadyEpisode,tick,current);
+            if(gap!=null)event(gap);
+        }
+        return false;
     }
     private RoomWorldSnapshotWire.Snapshot currentOtherHumanWorldLocked(RoomStoryWire.Ticket ticket){
         return phase==Phase.HOSTING?currentPublishedEyeWorld(ticket):
