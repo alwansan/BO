@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [330](https://github.com/alwansan/BO/actions/runs/50786399322) للمهمة 156725482534؛ لا تكرر 304–330. اقرأ room_joined عند الاكتمال.
+[أداة Android 14](https://github.com/alwansan/BO/blob/experiment/black-coop/coop/lobby/run_android_routes.sh) عند dd8991573493b63ec72f4fb1a62f891d37e099c5: نجح اختبار الاتصال مرتين، تعثر فحص عرض المضيف عند الضيف بالسطر 293 في الأولى ونجح بالثانية. افحص تداخل نشر المضيف مع قراءة الضيف دون تمديد الصلاحية. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-android14-script.json). اختبار اصطناعي داخل جهاز واحد. راجع فحوص CI المعلّقة. لا إثبات عالم مشترك.
+
 ## 2026-12-21 — تابع [تجربة 330](https://github.com/alwansan/BO/actions/runs/50786399322) للمهمة 156725482534؛ لا تكرر 304–330. عند الاكتمال اقرأ room_joined ثم join_check والحركة والعالم.
 نجحت فحوص 1ba18987bf0f8d58adab6b5ee205167aeb7c2d3e الأربعة. على حاوية Android 14 واحدة نجح اكتشاف مسارين ورفض اتصال ثم الانضمام ورفض بصمة خاطئة، واختبار TLS بمدخلات مرحلة اصطناعية، وتحميل مكتبة ARM64 تجريبية. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-android14-container.json). لم تُشغّل اللعبة هناك؛ الحاوية ليست QEMU. لا تنقل أسرارًا أو أصولًا. لم يثبت العالم المشترك.
 

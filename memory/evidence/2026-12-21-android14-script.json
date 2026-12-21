@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-21",
+  "source": "dd8991573493b63ec72f4fb1a62f891d37e099c5",
+  "ciAtRecord": [
+    [
+      50790653952,
+      "success"
+    ],
+    [
+      50790654080,
+      "in_progress"
+    ],
+    [
+      50790653920,
+      "in_progress"
+    ],
+    [
+      50790653977,
+      "success"
+    ]
+  ],
+  "run": 50786399322,
+  "job": 156725482534,
+  "statusAtRecord": "in_progress",
+  "evidence": "memory/evidence/2026-12-21-android14-script.json",
+  "sharedGameplay": false,
+  "script": "coop/lobby/run_android_routes.sh",
+  "tests": "bash -n passed. First run: PresenceTest passed, stage test failed in guest checkOtherPose at call site line 293; initial stack truncated. Second run: both passed. No relaxed assertions or retry inside script.",
+  "limits": "Intermittent synthetic guest presentation failure; precise failed predicate and cause unknown. Single Android 14 ART loopback only. No engine execution."
+}
