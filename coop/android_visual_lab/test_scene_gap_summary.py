@@ -337,6 +337,17 @@ class SceneGapTests(unittest.TestCase):
             "queued": 2, "completed": 2, "flush-call": 1, "pause-call": 1,
             "queue-only": 1, "complete-only": 1, "neither": 1, "both": 1})
         full = mixed+b"_S3"
+        for gap in (full.replace(b"F0", b"F1"), full.replace(b"F0", b"F2"),
+                    full.replace(b"C4", b"C3"), b"BO_FILM_SAMPLE_C4", start):
+            resumed = trace(start, full, full, gap, full)
+            self.assertEqual(resumed["continuous_playing"], 0, gap)
+            self.assertEqual(resumed["playing_stream_mask_tail"], [])
+            recovered = trace(start, full, full, gap, full, full)
+            self.assertEqual(recovered["continuous_playing"], 1)
+            self.assertEqual(recovered["playing_stream_mask_tail"], [3])
+        self.assertEqual(trace(start, full, mixed, full)["playing_stream_mask_tail"], [])
+        self.assertEqual(trace(start, *([full]*10), mixed+b"_S0")["playing_stream_mask_tail"],
+                         [3]*7+[0])
         for gap in (mixed, full.replace(b"F0", b"F1"), full.replace(b"C4", b"C3"), start):
             self.assertEqual(trace(start, full, gap, full)[streams], {})
         for gap in (timed[4], full.replace(b"F0", b"F1")):

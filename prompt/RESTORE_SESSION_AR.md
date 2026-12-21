@@ -1,6 +1,5 @@
-## 2026-12-21 — تابع [بناء 335](https://github.com/alwansan/BO/actions/runs/50830337638) من 4e01053. لا تكرر البناء أو تجارب 304–334.
-نجح 16+10 اختبارًا في المرحلة الأولى، وتعمل مهمة الحزمة 156875968680.
-نجحت الفحوص الخمسة وتطابقت 21 بصمة محليًا وأعيد التحقق من قياس 304. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview335-preflight.json). تحقق من بصمات البناء والتوقيع وJNI وWire/Profile14 وSHA256 والملفات قبل حجز تجربة مزدوجة واحدة وتحديث المتابعة. افحص playing_stream_intervals عند توفر قياس فعلي. لا تطلب تجربة هاتف جزئية.
+## 2026-12-21 — تابع [تجربة 335](https://github.com/alwansan/BO/actions/runs/50833372647) عند 962d341، المهمة 156886155035. لا تكرر 304–335.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50830337638) عند 4e01053 و73 اختبارًا و21 بصمة. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview335-build.json). تحقق من room_joined وتطابق النسختين وplaying_stream_intervals وفتح الموارد ثم الظهور والحركة. إصلاح استمرارية الفيلم وآخر ثمانية أقنعة لاحق للتجربة، راجع CI له. لا إثبات لعب مشترك ولا تجربة هاتف جزئية.
 
 ## 2026-12-21 — حُلّلت [334](https://github.com/alwansan/BO/actions/runs/50821511420). لا تكرر 304–334.
 انضمام single أول محاولة وStart ثم PREPARE فقط عند الطرفين، 68 عينة لكل طرف بلا فتح موارد أو قياس حركة. نجحت فحوص 5d4200e الستة. افحص CI لقياس DirectSound و[البصمات](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-stream-preflight.json) قبل بناء جديد. راجع playing_stream_intervals. لا تخطّ للفيلم ولا اختبار هاتف جزئي.

@@ -455,6 +455,8 @@ def summarize_film_interval(before, after, *, include_last=False):
     previous_mixer_playing = False
     mixer_counts = {}
     stream_counts = {}
+    stream_tail = []
+    previous_unpaused = False
     previous_stream_playing = False
     sample_count = 0
     launches = continuous_playing = 0
@@ -476,6 +478,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                 previous_mixer_playing = False
                 mixer_counts.clear()
                 stream_counts.clear()
+                stream_tail.clear()
+                previous_unpaused = False
                 previous_stream_playing = False
                 launches += 1
                 continuous_playing = 0
@@ -501,7 +505,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                     last_sample_paced = bool(samples) and pulse[2] is not None
                     # Keep order only across adjacent unpaused, instrumented
                     # samples. Mixed holds and returns have no internal order.
-                    playing = pulse[6] is not None and pulse[1] == b"4" and pulse[3] == b"0"
+                    unpaused = pulse[1] == b"4" and pulse[3] == b"0"
+                    playing = pulse[6] is not None and unpaused
                     adjacent_bink = playing and previous_bink_playing
                     if adjacent_bink:
                         bink_tail.append(int(pulse[6]))
@@ -523,13 +528,16 @@ def summarize_film_interval(before, after, *, include_last=False):
                     stream_playing = mixer_playing and pulse[8] is not None
                     if stream_playing and previous_stream_playing:
                         mask = int(pulse[8])
+                        stream_tail.append(mask)
                         for key, bit in (("queued", 1), ("completed", 2),
                                          ("flush-call", 4), ("pause-call", 8)):
                             stream_counts[key] = stream_counts.get(key, 0) + int(bool(mask & bit))
                         key = ("neither", "queue-only", "complete-only", "both")[mask & 3]
                         stream_counts[key] = stream_counts.get(key, 0) + 1
+                    else:
+                        stream_tail.clear()
                     previous_stream_playing = stream_playing
-                    if last_sample_paced and pulse[1] == b"4" and pulse[3] == b"0":
+                    if previous_unpaused and unpaused:
                         continuous_playing += 1
                         if adjacent_bink:
                             mask = int(pulse[6])
@@ -540,6 +548,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                             bink_counts[key] = bink_counts.get(key, 0) + 1
                     else:
                         continuous_playing = 0
+                    previous_unpaused = unpaused
                     if last_sample_paced:
                         pacing.append(dict(
                             vblank=("baseline", "none", "1-449", "450+")[int(pulse[2])],
@@ -578,6 +587,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 "playing_bink_mask_tail": bink_tail[-8:],
                 "playing_mixer_intervals": mixer_counts,
                 "playing_stream_intervals": stream_counts,
+                "playing_stream_mask_tail": stream_tail[-8:],
                 "last_sample_paced": last_sample_paced} if include_last else {})}
 
 

@@ -1274,6 +1274,7 @@ class SceneGraceTests(unittest.TestCase):
                     pacing_tail=[dict(focus="no-pause-seen")])
         fresh = dict(film, post_launch_samples=50)
         for last, final, expected in ((film, {}, 0), (dict(fresh, status="invalid_snapshot"), {}, 0),
+                                      (dict(fresh, continuous_playing=0), {}, 0),
                                       (dict(fresh, pacing_tail=[dict(focus="paused")]), {}, 0),
                                       (dict(fresh, status="no_film_marker", last_sample_paced=False), {}, 0),
                                       (dict(fresh, status="no_film_marker"), both, 12),
@@ -1295,6 +1296,20 @@ class SceneGraceTests(unittest.TestCase):
             for device in devices:
                 self.assertEqual(device.capture.call_count, 16)
                 device.adb.assert_not_called()
+
+        # An interrupted first pair cannot seed the extra journal wait.
+        devices = (Mock(), Mock())
+        for device in devices:
+            device.capture.return_value = (Mock(), None)
+        report = {}
+        with patch("dual_runner.time.sleep"), patch("dual_runner.cinematic_overlay", return_value=True), \
+             patch("dual_runner.capture_scene_snapshot"), \
+             patch("dual_runner.summarize_film_interval", side_effect=[
+                 film, dict(film, continuous_playing=0)]), \
+             patch("dual_runner.summarize_story_pair", return_value=both):
+            self.assertEqual(observe_late_scene(devices, [None, None], both, report), both)
+        self.assertEqual(report["scene_grace"]["film_discontinuity"], "guest")
+        self.assertNotIn("extra_journal_samples", report["scene_grace"])
 
     def test_confirmed_pair_or_asymmetric_scene_gets_read_only_grace(self):
         from dual_runner import waiting_for_scene, observe_late_scene
