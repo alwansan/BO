@@ -33,6 +33,15 @@ public final class RoomStoryWire {
             this.participants=participants;
         }
         public byte[] session(){return session.clone();}
+        // JNI uses four big-endian words. Write directly into the caller's
+        // new frame so repeated draw checks never need a session byte copy.
+        void putSessionWords(int[] frame,int offset){
+            if(offset<0||offset>frame.length-4)throw new IndexOutOfBoundsException();
+            for(int j=0;j<16;j+=4){
+                frame[offset++]=((session[j]&255)<<24)|((session[j+1]&255)<<16)|
+                                ((session[j+2]&255)<<8)|(session[j+3]&255);
+            }
+        }
         // Compare in place without exposing the ticket's private array.
         boolean matchesSession(byte[] candidate){
             return candidate!=null&&MessageDigest.isEqual(session,candidate);

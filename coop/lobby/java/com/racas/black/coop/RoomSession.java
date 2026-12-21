@@ -1243,12 +1243,7 @@ public final class RoomSession implements AutoCloseable {
             frame[5]=(int)t.rosterRevision;frame[6]=(int)(t.token>>>32);
             frame[7]=(int)t.token;frame[8]=t.participants;frame[9]=poses[3];
             frame[10]=poses[2];frame[11]=poses[4];
-            byte[] id=t.session();
-            for(int i=0;i<4;i++){
-                int j=i*4;
-                frame[12+i]=((id[j]&255)<<24)|((id[j+1]&255)<<16)|
-                            ((id[j+2]&255)<<8)|(id[j+3]&255);
-            }
+            t.putSessionWords(frame,12);
             System.arraycopy(poses,5,frame,16,poses.length-5);
             if(named){
                 final RoomWire.State roster;
@@ -1471,10 +1466,10 @@ public final class RoomSession implements AutoCloseable {
     // Complete immutable ticket as local JNI values, never a wire extension.
     // Mission/stage and local episode are independently checked by the caller.
     private static int[] originalHostPropTicketValues(RoomStoryWire.Ticket t){
-        java.nio.ByteBuffer session=java.nio.ByteBuffer.wrap(t.session());
-        return new int[]{t.sceneEpoch,(int)t.rosterRevision,(int)(t.token>>>32),
-            (int)t.token,t.participants,session.getInt(),session.getInt(),
-            session.getInt(),session.getInt()};
+        int[] frame={t.sceneEpoch,(int)t.rosterRevision,(int)(t.token>>>32),
+            (int)t.token,t.participants,0,0,0,0};
+        t.putSessionWords(frame,5);
+        return frame;
     }
     /** Capture before the original host damage call; empty means not eligible. */
     public int[] captureOriginalHostPropTicketFromGameThread(int episode,int level,int stage){

@@ -11,6 +11,23 @@ public final class RoomStoryWireTest {
         throw new AssertionError("Accepted invalid story frame");
     }
     public static void main(String[]args)throws Exception{
+        byte[] mixed=new byte[16];
+        for(int i=0;i<16;i++)mixed[i]=(byte)(0xff-i*17);
+        var ticket=new RoomStoryWire.Ticket(mixed,33,5,0,0,1,3);
+        for(int offset:new int[]{5,12}){
+            int[] frame=new int[offset+5];
+            Arrays.fill(frame,42);
+            ticket.putSessionWords(frame,offset);
+            var expected=java.nio.ByteBuffer.wrap(mixed);
+            for(int i=0;i<4;i++)ok(frame[offset+i]==expected.getInt());
+            ok(frame[offset-1]==42&&frame[offset+4]==42);
+            Arrays.fill(frame,0);
+            ok(ticket.matchesSession(mixed));
+            for(int invalid:new int[]{-1,offset+2,Integer.MAX_VALUE}){
+                try{ticket.putSessionWords(frame,invalid);throw new AssertionError();}
+                catch(IndexOutOfBoundsException rejected){ok(Arrays.equals(frame,new int[frame.length]));}
+            }
+        }
         byte[] session=new byte[16];Arrays.fill(session,(byte)17);
         var first=new RoomStoryWire.Ticket(session,33,5,0,0,1,3);
         session[0]^=12;

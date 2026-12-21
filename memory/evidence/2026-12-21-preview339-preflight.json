@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-21","base":"9dfff5ae45a4138d5bfb786bbd4b03d289352e0f",
+  "basePassed":[50878914752,50878914839,50878914711],"priorPassed":[50878597613,50878597951],
+  "replay":{"run":50878914839,"job":157045071989,"matches":16,"mockTaps":1,"sent":true,"liveRecovery":false},
+  "mergeOrder":["2026-12-21-preview335-preflight.json#mergeOrder","2026-12-21-preview336-preflight.json#replaceOrAdd","2026-12-21-preview337-preflight.json#replaceOrAdd","2026-12-21-preview338-preflight.json#replaceOrAdd","2026-12-21-preview339-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "app/src/main/java/com/racas/black/coop/RoomSession.java":"78a3966ebafd0740fb52570a7d12ca7298781e1c8a05c7e76de01fabca94c632",
+    "app/src/main/java/com/racas/black/coop/RoomStoryWire.java":"570468640a82d737cd510398d2232a49d6275c0c06180f52f8927441e5cb86d5"
+  },
+  "expectedHashes":22,"visualTests":191,"stagingTests":16,"javaTests":["RoomStoryWireTest","RoomTwoPhoneFirstStageStartTlsTest","RoomObjectEventTlsTest","RoomFourHumanOriginalStageTlsTest"],"dispatchedAtRecord":false
+}
