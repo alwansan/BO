@@ -33,7 +33,16 @@ class OriginalHostHumanLanes final {
  std::array<OriginalHumanProof,3> slots_{};
  bool bound_=false,quarantined_=false;
  bool owner()const noexcept{return thread_==std::this_thread::get_id();}
- static bool addr(uint32_t v)noexcept{return v>=0x10000u&&v<0xfffffff0u;}
+  static bool addr(uint32_t v)noexcept{return v>=0x10000u&&v<0xfffffff0u;}
+  // Same actor extent as OriginalHostPlayerShadowPlan. Distinct bases
+  // alone cannot establish independent embedded P1 and detached storage.
+  static constexpr uint32_t actorBytes=0x900u;
+  static bool actorBase(uint32_t v)noexcept{
+   return addr(v)&&!(v&3u)&&uint64_t(v)+actorBytes<=0x100000000ull;
+  }
+  static bool separateActors(uint32_t a,uint32_t b)noexcept{
+   return (a>b?a-b:b-a)>=actorBytes;
+  }
  static std::array<uint32_t,10> values(const OriginalHumanResources& r)noexcept{
   return {r.actor,r.owner,r.input,r.weapons,r.model,r.proxy,r.ai,r.animation,r.audio,r.body};
  }
@@ -41,7 +50,10 @@ class OriginalHostHumanLanes final {
   if(p.peer<2||p.peer>4||!p.frame||!p.nativeOwned||
      p.phase<OriginalHumanPhase::ConstructorOwned||
      p.phase>OriginalHumanPhase::Gameplay)return false;
-  const auto v=values(p.resources);
+   const auto v=values(p.resources);
+   if(!actorBase(v[0])||!separateActors(v[0],scope_.p1Actor))return false;
+   for(const auto& other:slots_)if(other.peer&&other.peer!=p.peer&&
+      !separateActors(v[0],other.resources.actor))return false;
   for(unsigned i=0;i<5;i++)if(!addr(v[i]))return false;
   for(unsigned i=0;i<v.size();i++)if(v[i]){
    if(!addr(v[i])||v[i]==scope_.world||v[i]==scope_.p1Actor||
@@ -78,7 +90,7 @@ public:
    }
    return true;
   }
-  if(!s.originalScene||!s.signedEpoch||s.p1Actor!=s.world+0x30u||
+  if(!s.originalScene||!s.signedEpoch||!actorBase(s.p1Actor)||s.p1Actor!=s.world+0x30u||
      (s.participants!=3&&s.participants!=7&&s.participants!=15))return false;
   const std::array<uint32_t,5> roots{s.world,s.p1Actor,s.p1Owner,s.physics,s.npcPool};
   for(unsigned i=0;i<roots.size();++i){

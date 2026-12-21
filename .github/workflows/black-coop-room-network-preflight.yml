@@ -12,6 +12,8 @@ on:
       - 'coop/android_visual_lab/test_scene_gap_summary.py'
       - 'coop/android_visual_lab/dual_runner.py'
       - 'coop/android_visual_lab/test_dual_runner.py'
+      - 'coop/android_visual_lab/world_windows.py'
+      - 'coop/android_visual_lab/test_world_windows.py'
       - 'coop/android_visual_lab/check_preview_projection.py'
       - 'coop/android_visual_lab/body_pixels.py'
       - 'coop/android_visual_lab/local_preview.py'
@@ -56,6 +58,7 @@ jobs:
         run: |
           python3 -m unittest discover -s bo/coop/android_visual_lab -p test_scene_gap_summary.py -v
           python3 -m unittest discover -s bo/coop/android_visual_lab -p test_dual_runner.py -v
+          python3 -m unittest discover -s bo/coop/android_visual_lab -p test_world_windows.py -v
       - name: Verify original objective source record encoding and lifetime guards
         run: |
           g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined \

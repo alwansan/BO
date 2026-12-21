@@ -1,0 +1,49 @@
+name: Check archived 340 host image log coverage
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-340-image-review.yml']
+permissions:
+  actions: read
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Verify pinned 50896557651 evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh api repos/alwansan/BO/actions/artifacts/17478838784/zip > paired.zip
+          echo "032d5bc59204199a44f277aacbd60e43f47f3a5b1c970429891fee0bfba145a0  paired.zip" | sha256sum -c -
+          unzip -p paired.zip evidence.tar.gz.cms > paired.cms
+      - name: Count fixed log markers only
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          trap 'rm -f paired.tar.gz paired.cms paired.zip' EXIT
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
+            -inkey /dev/stdin -in paired.cms -out paired.tar.gz
+          unset PRIVATE_KEY
+          python3 -I - <<'PY'
+          import re, tarfile
+          targets = {'provider-live-log.txt':'live','logcat.txt':'final','crash.txt':'crash'}
+          with tarfile.open('paired.tar.gz','r:gz') as archive:
+              for item in archive:
+                  if not item.isreg() or not item.name.startswith('./bootstrap-host/'): continue
+                  name = item.name[len('./bootstrap-host/'):]
+                  label = targets.get(name)
+                  if name.startswith('automatic-logs/') and name.endswith('/black_log.txt'): label='auto'
+                  if not label or item.size > 32000000: continue
+                  data = archive.extractfile(item).read()
+                  counts = [data.count(k) for k in (b'BLACK',b'BoFixture',b'Game: image ',
+                            b'files up to byte',b'no game files',b'Vulkan',b'chatty',
+                            b'beginning of main',b'FATAL EXCEPTION',b'Fatal signal')]
+                  print('LOG340',label,len(data),counts)
+          PY

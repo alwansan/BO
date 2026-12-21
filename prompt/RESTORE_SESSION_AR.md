@@ -1,3 +1,6 @@
+## 2026-12-22 — حُلّلت [340](https://github.com/alwansan/BO/actions/runs/50896557651) عند 1f9981f: توقف المضيف بعد اختيار ISO لغياب سجل فتح الصورة. لم يبدأ الضيف أو الحركة. لا تكرر 304–340.
+راجع LOG340 في فحص أرشيف 17478838784 وCI لفصل نطاقات اللاعبين. أبقِ دليل فتح الصورة و350ms إلزاميين. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-22-preview340-dual.md).
+
 ## 2026-12-21 — بدأ [بناء 340](https://github.com/alwansan/BO/actions/runs/50893803500) مرة واحدة عند a41c638. لا تكرر البناء أو تجارب 304–339.
 نجح observer-core، والمرشح قيد البناء. تحقق من هوية الحزمة و22 بصمة في سجله وأعد قراءة قياس 304 قبل حجز الزوج وتحديث المتابعة. قارن فجوات المصدر والاستلام في كل نافذة حركة وانتهاء صلاحية. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview340-build.md).
 

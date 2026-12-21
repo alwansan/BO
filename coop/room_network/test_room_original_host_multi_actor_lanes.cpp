@@ -16,6 +16,26 @@ static OriginalHumanProof make(uint8_t peer,uint32_t start){
 int main(){
  OriginalHostHumanLanes lanes;
  OriginalHumanHostScene scene{55,42,0x300000,0x300030,0x3a0000,0x400000,0x500000,15};
+ {
+  OriginalHostHumanLanes spans;
+  auto malformed=scene;
+  malformed.world=0xfffff800u;malformed.p1Actor=malformed.world+0x30u;
+  assert(!spans.Bind(malformed));
+  assert(spans.Bind(scene));
+  auto p=make(2,0x180000u);
+  for(uint32_t actor:{scene.p1Actor-0x8fcu,scene.p1Actor+4u,
+                      scene.p1Actor+0x8fcu,0xfffff800u,0x180001u}){
+   p.resources.actor=actor;
+   assert(!spans.Advance(p));
+  }
+  p.resources.actor=scene.p1Actor+0x900u;
+  assert(spans.Advance(p));
+  auto q=make(3,0x1c0000u);
+  q.resources.actor=p.resources.actor+0x8fcu;
+  assert(!spans.Advance(q));
+  q.resources.actor=p.resources.actor+0x900u;
+  assert(spans.Advance(q));
+ }
  assert(lanes.Bind(scene));
  for(uint8_t peer=2;peer<=4;peer++){
   auto p=make(peer,0x100000u+uint32_t(peer)*0x40000u);

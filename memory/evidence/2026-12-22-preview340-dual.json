@@ -1,0 +1,18 @@
+{
+  "version":340,"build":50893803500,"source":"a41c638896394f91d118d553fffd32b2eb2952df",
+  "buildConclusion":"success","jobs":[157096530806,157096900108],"tests":[16,10,15,32],
+  "stagedHashesMatched":22,"checks":"2026-12-21-preview340-preflight.json#mergeOrder",
+  "apkSha256":"a241db96cb0df347dbac7d55c079f186552a2ced7324ed03a611780f68d3308f",
+  "apkBytes":22365599,"metadataArtifact":17478716948,"encryptedArtifact":17476974906,
+  "package":"org.bocoop.black.roomnet","packageAndActivity":true,"debugSignature":true,
+  "jniExport":true,"wire":14,"profile":14,"noOriginalAssets":true,
+  "offline304Rechecked":{"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "lab":"1f9981f7efed2003f621f05838a819e56f4cc31a","ciPassed":[50894174466,50894174434],
+  "run":50896557651,"workflowNumber":145,"attempt":1,"job":157105968427,"conclusion":"failure",
+  "artifact":17478838784,"step":"host-bootstrap","status":"BaselineNotReady",
+  "host":{"fixture_import_wait_attempted":false,"fixture_import_wait_sent":null,
+    "picker_observed":true,"iso_filename_selected":true,"picker_still_visible":false,
+    "app_process_present":true,"original_menu_ocr_observed_not_gameplay":true,"native_image_opened":false},
+  "guest":null,"room_joined":false,"host_start_pressed":false,"worldWindows":{},
+  "shared_gameplay_verified":false
+}
