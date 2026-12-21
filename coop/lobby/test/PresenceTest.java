@@ -14,6 +14,31 @@ public final class PresenceTest {
     state.set(()->RoomPresence.Info.host("Phone B",host.snapshot(),host.port(),TlsRoomTest.fingerprint(Paths.get(args[0]))));
     peers=RoomPresence.scan(List.of(a,b),first.port(),700,own,new AtomicBoolean());
     TlsRoomTest.check(peers.size()==1&&peers.get(0).info.role==1&&peers.get(0).info.port==host.port());
+    var single=peers.get(0);
+    InetAddress c=InetAddress.getByName("127.0.0.3");
+    try(RoomPresence.Service alias=RoomPresence.Service.start(c,first.port(),other,()->state.get().get())){
+     var rows=RoomPresence.scan(List.of(b,c),alias.port(),1100,own,new AtomicBoolean());
+     TlsRoomTest.check(rows.size()==1);
+     var primary=rows.get(0);
+     var backup=primary.routeAfterFailure(primary);
+     TlsRoomTest.check(!primary.address.equals(backup.address));
+     TlsRoomTest.check(single.routeAfterFailure(single)==single);
+     TlsRoomTest.check(primary.routeAfterFailure(backup)==primary);
+     var failed=primary.address.equals(c)?primary:backup;
+     var route=primary.routeAfterFailure(failed);
+     TlsRoomTest.check(route.address.equals(b));
+     var wrong=RoomPresence.scan(List.of(c),alias.port(),700,own,new AtomicBoolean()).get(0);
+     wrong.info.fingerprint[0]^=1;
+     TlsRoomTest.check(failed.routeAfterFailure(wrong)==failed);
+     TlsRoomTest.check(single.mergeRoutes(wrong)==single);
+     try(RoomTls.Client client=RoomDirect.join(route.address.getHostAddress()+":"+route.info.port,
+         RoomPeerTrust.hex(route.info.fingerprint),"Routed")){
+      TlsRoomTest.check(client.isRunning());
+     }
+     long end=System.nanoTime()+3000000000L;
+     while(host.snapshot().players.size()!=1&&System.nanoTime()<end)Thread.sleep(10);
+     TlsRoomTest.check(host.snapshot().players.size()==1);
+    }
     try(RoomTls.Client client=RoomDirect.joinAutomatic(b.getHostAddress()+":"+host.port(),"Guest")){
      TlsRoomTest.check(client.isRunning());
      peers=RoomPresence.scan(List.of(a,b),first.port(),700,own,new AtomicBoolean());

@@ -463,14 +463,29 @@ public final class RoomOverlay {
             android.widget.Toast.LENGTH_LONG).show();
         dialog.dismiss();
     }
-    private void join(String address){
-        if(!RoomScanGate.canStartRoom(session.snapshot().phase)){
+    private RoomPresence.Peer lastRoute;
+    private void join(String address){join(address,null);}
+    private void join(String address,RoomPresence.Peer peer){
+        RoomSession.Status status=session.snapshot();
+        if(!RoomScanGate.canStartRoom(status.phase)){
             notice.setText("هناك اتصال نشط؛ غادر الغرفة أولاً قبل الانضمام لغيرها.");
             RoomDiagnostics.event("JOIN_BLOCKED_ALREADY_ACTIVE");return;
         }
         try{
             String name=RoomWire.name(value(guestName));RoomDirect.manual(address);RoomAppRooms.setDisplayName(name);
-            session.joinAutomatic(address,name);cancelScan.set(true);
+            if(peer==null){
+                lastRoute=null;
+                session.joinAutomatic(address,name);
+            }else{
+                boolean networkError=status.phase==RoomSession.Phase.ERROR&&
+                    ("Host unreachable: check Wi-Fi or VPN peer connectivity".equals(status.description)||
+                     "Network timeout: check Wi-Fi and access-point isolation".equals(status.description));
+                RoomPresence.Peer route=networkError?peer.routeAfterFailure(lastRoute):peer;
+                session.join(route.address.getHostAddress()+":"+route.info.port,
+                    RoomPeerTrust.hex(route.info.fingerprint),name);
+                lastRoute=route;
+            }
+            cancelScan.set(true);
             RoomDiagnostics.event("JOIN_REQUEST");notice.setText("جارٍ الانضمام تلقائياً…");
         }catch(Exception error){notice.setText("أدخل اسمك وعنوان IP صحيحاً للمضيف.");RoomDiagnostics.event("JOIN_INPUT_ERROR");}
     }
@@ -498,7 +513,7 @@ public final class RoomOverlay {
                         if(!peer.compatible){label(results,name+" — حدّث اللعبة على الجهازين",13,MUTED);continue;}
                         if(peer.info.role==1){
                             String target=peer.address.getHostAddress()+":"+peer.info.port;
-                            Button choice=button(results,name+" · "+peer.info.room+" · "+peer.info.occupied+"/4 — انضمام",()->join(target));choice.setEnabled(peer.info.occupied<4);
+                            Button choice=button(results,name+" · "+peer.info.room+" · "+peer.info.occupied+"/4 — انضمام",()->join(target,peer));choice.setEnabled(peer.info.occupied<4);
                         }else label(results,name+(peer.info.role==2?" — متصل بغرفة":" — متاح، لم ينشئ غرفة"),14,FG);
                     }
                 }

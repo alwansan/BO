@@ -20,7 +20,26 @@ public final class RoomPresence {
  }
  public static final class Peer {
   public final InetAddress address;public final Info info;public final boolean compatible;private final byte[] id;
-  private Peer(InetAddress address,Info info,boolean compatible,byte[] id){this.address=address;this.info=info;this.compatible=compatible;this.id=id.clone();}
+  private final InetAddress alternate;
+  private Peer(InetAddress address,Info info,boolean compatible,byte[] id,InetAddress alternate){
+   this.address=address;this.info=info;this.compatible=compatible;this.id=id.clone();this.alternate=alternate;
+  }
+  private boolean sameHost(Peer old){
+   return old!=null&&compatible&&old.compatible&&info.role==1&&old.info.role==1&&
+       info.port==old.info.port&&info.room.equals(old.info.room)&&info.name.equals(old.info.name)&&
+       Arrays.equals(id,old.id)&&MessageDigest.isEqual(info.fingerprint,old.info.fingerprint);
+  }
+  // Only merge replies to one challenge. The latest reply owns all roster data.
+  Peer mergeRoutes(Peer old){
+   if(!sameHost(old))return this;
+   InetAddress other=address.equals(old.address)?old.alternate:old.address;
+   return new Peer(address,info,compatible,id,other);
+  }
+  // Never dial an address solely because an older scan reported it.
+  Peer routeAfterFailure(Peer failed){
+   if(alternate==null||!sameHost(failed)||!address.equals(failed.address))return this;
+   return new Peer(alternate,info,compatible,id,address);
+  }
  }
  private static boolean ipv4(InetAddress a){return a instanceof Inet4Address&&!a.isAnyLocalAddress()&&!a.isMulticastAddress();}
  private static void text(DataOutputStream out,String s)throws IOException{byte[] b=s.getBytes(StandardCharsets.UTF_8);if(b.length>32)throw new IOException("Name size");out.writeByte(b.length);out.write(b);}
@@ -42,7 +61,7 @@ public final class RoomPresence {
  }
  private static Peer parse(byte[] raw,InetAddress source)throws IOException{
   if(!ipv4(source))throw new IOException("Presence source");DataInputStream in=header(raw,2);byte[] id=new byte[16];in.readFully(id);int role=in.readUnsignedByte();String name=text(in,false),room=text(in,true);int port=in.readUnsignedShort(),count=in.readUnsignedByte();byte[] fp=new byte[32],image=new byte[20];in.readFully(fp);in.readFully(image);int profile=in.readUnsignedShort();if(in.available()!=0)throw new IOException("Trailing presence");
-  return new Peer(source,new Info(name,room,role,port,count,fp),MessageDigest.isEqual(image,RoomWire.image())&&profile==RoomWire.PROFILE,id);
+  return new Peer(source,new Info(name,room,role,port,count,fp),MessageDigest.isEqual(image,RoomWire.image())&&profile==RoomWire.PROFILE,id,null);
  }
  public static final class Service implements AutoCloseable {
   private final DatagramSocket socket;private final byte[] id;private final Provider provider;private final Thread thread;private final AtomicBoolean closed=new AtomicBoolean();
@@ -77,7 +96,8 @@ public final class RoomPresence {
      InetAddress target=destinations.get(cursor++%destinations.size());try{socket.send(new DatagramPacket(query,query.length,target,port));}catch(IOException ignored){}
     }next=now()+125;}
     socket.setSoTimeout((int)Math.max(1,Math.min(125,end-now())));
-    try{DatagramPacket packet=new DatagramPacket(buffer,buffer.length);socket.receive(packet);if(packet.getLength()>MAX||packet.getPort()!=port)continue;byte[] raw=Arrays.copyOf(buffer,packet.getLength());if(raw.length<10||ByteBuffer.wrap(raw,6,4).getInt()!=challenge)continue;Peer peer=parse(raw,packet.getAddress());if(MessageDigest.isEqual(peer.id,own))continue;String key=Base64.getEncoder().encodeToString(peer.id);if(peers.size()<32||peers.containsKey(key))peers.put(key,peer);}
+    try{DatagramPacket packet=new DatagramPacket(buffer,buffer.length);socket.receive(packet);if(packet.getLength()>MAX||packet.getPort()!=port)continue;byte[] raw=Arrays.copyOf(buffer,packet.getLength());if(raw.length<10||ByteBuffer.wrap(raw,6,4).getInt()!=challenge)continue;Peer peer=parse(raw,packet.getAddress());if(MessageDigest.isEqual(peer.id,own))continue;String key=Base64.getEncoder().encodeToString(peer.id);
+     if(peers.size()<32||peers.containsKey(key))peers.put(key,peer.mergeRoutes(peers.get(key)));}
     catch(SocketTimeoutException expected){}catch(IOException|RuntimeException ignored){}
    }
   }
