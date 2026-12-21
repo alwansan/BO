@@ -872,7 +872,7 @@ def motion_baseline(devices, before, role, trace, last_end):
     # two more complete pairs BEFORE input. Never mix captures across pairs
     # or select a replacement after seeing the gesture's outcome.
     for attempt in range(3):
-        commands, baseline, labels = [], [], []
+        commands, baseline, labels, rejections = [], [], [], []
         pair = capture_motion_pair(devices, "before-" + role + "-move")
         for viewer, device in enumerate(devices):
             image, xml = pair[viewer]
@@ -881,6 +881,16 @@ def motion_baseline(devices, before, role, trace, last_end):
             trace[role + "-move-" + view] = gate
             baseline.append(measure_capture(image, viewer, gate["before"]))
             labels.append(gate["before"].get("idle_palette"))
+            # Keep only bounded shape reasons when the next pair replaces
+            # the view gate. Never use these hints to select a pair.
+            reason = gate["before"].get("shape_rejection")
+            if reason == "alignment":
+                lower = gate["before"].get("lower_alignment")
+                if lower in ("boots", "legs", "legs-boots"):
+                    reason += "-" + lower
+            elif reason not in ("aspect", "isolated-edge", "head", "vest", "split-legs"):
+                reason = None
+            rejections.append(reason if labels[-1] == "shape-mismatch" else None)
             commands.append(game_stick(device, image, xml, -1, gate))
         if not all(commands):
             return
@@ -898,6 +908,7 @@ def motion_baseline(devices, before, role, trace, last_end):
             # the frame that expired, and silence does not imply freshness.
             trace.setdefault("baseline_world_hints", {}).setdefault(role, []).append(world_hints(delta))
         trace.setdefault("baseline_pairs", {}).setdefault(role, []).append(labels)
+        trace.setdefault("baseline_rejections", {}).setdefault(role, []).append(rejections)
         if (all(baseline) or attempt == 2 or last_end is None
                 or None in labels or "decode-failed" in labels):
             record_clip_checkpoint(trace, role + "-move", progress)

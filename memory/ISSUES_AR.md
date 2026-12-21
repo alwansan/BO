@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [تجربة 331](https://github.com/alwansan/BO/actions/runs/50794454992) للمهمة 156752653841؛ لا تكرر 304–331.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50792291023) من 3fb4baba9bf873e9ab641e8c8b4fd6327684c293 و73 اختبارًا والتوقيع وJNI والبصمات التسع وقياس الضيف الوهمي السابق. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview331-build.json). اقرأ room_joined عند الاكتمال وقارن غياب طلب الرسم والمحاذاة مع 330. أضيف baseline_rejections بعد الإطلاق ونجح 186 اختبارًا محليًا؛ لن يظهر في 331. لا إثبات عالم مشترك.
+
 ## 2026-12-21 — تابع [بناء 331](https://github.com/alwansan/BO/actions/runs/50792291023) من 3fb4baba9bf873e9ab641e8c8b4fd6327684c293. لا تكرر البناء أو تجارب 304–330.
 نجحت فحوص المصدر الخمسة ومرحلة observer. تحقق من candidate والبصمات والتوقيع وOFFLINE_PREVIEW والحجز قبل التجربة المزدوجة. [اختبار ARM64 مستقل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-android14-vulkan.json) على Android 14: طابق Vulkan البرمجي 1024 بكسل بعد مسح صورة خارج الشاشة. لم يُختبر عرض اللعبة على الحاوية. تابع فقد طلب الرسم عند الضيف ولا تطلب اختبار هاتف جزئيًا.
 

@@ -1,0 +1,53 @@
+{
+  "version": 331,
+  "source": "3fb4baba9bf873e9ab641e8c8b4fd6327684c293",
+  "lab": "1bf2f778918e35e711e894be2f7a9fac06e524cb",
+  "build": 50792291023,
+  "run": 50794454992,
+  "job": 156752653841,
+  "workflowNumber": 136,
+  "statusAtRecord": "in_progress",
+  "apkSha256": "f9d48feaae2c4b9cbcc70de40b346bdb22eadfd3e8798592573b1b41c40f7a49",
+  "apkBytes": 22363287,
+  "evidence": "memory/evidence/2026-12-21-preview331-build.json",
+  "sharedGameplay": false,
+  "observer": 156745287358,
+  "candidate": 156745498183,
+  "observerSuites": [
+    16,
+    10
+  ],
+  "candidateSuites": [
+    15,
+    32
+  ],
+  "encryptedArtifact": 17434387481,
+  "metadataArtifact": 17434397519,
+  "checks": {
+    "apk_built": true,
+    "room_wire_version": 14,
+    "room_profile": 14,
+    "debug_signature_verified": true,
+    "probe_jni_export_verified": true,
+    "src/game/hooks.cpp": "42f4629e0bd8232a76dbbe64be1c261a3b301eb6fdf8e41f0a75532c3ba6df37",
+    "native/vulkan.cpp": "8a36c815f829800f3223416309a08d305fb41373c533250a2c82f1bd823fe0e7",
+    "src/coop/room_mod_human_presentation.hpp": "dbaeb53c0a0c71fccf86194471007dc080444b37fe5f6b952ad4059b352aeb3a",
+    "app/src/main/java/com/racas/black/GameImporter.java": "28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3",
+    "app/src/main/java/com/racas/black/coop/RoomSession.java": "462803aa8f3db8dc82b4f9f95dd46d4e48765fecb831e3b66bc9549602d88391",
+    "app/src/main/java/com/racas/black/coop/RoomTls.java": "2b78d033211eba623c149dbc5f8ba3c87eb24d7083445a3f42b536940b217c29",
+    "app/src/main/java/com/racas/black/coop/RoomDiagnostics.java": "d84c1bb4739ea1182db85a77168994bdf2669f32da134ec19ee59028f2560da7",
+    "app/src/main/java/com/racas/black/coop/RoomPresence.java": "102029c583782fd5c2479030a1c3b8c6252f5313fd0e7372b77419c16febbe63",
+    "app/src/main/java/com/racas/black/coop/RoomOverlay.java": "90c37ce753c9e2ca716c6b8f0ce5aa2fdd74dbfd4c28069354577b4f945d3756"
+  },
+  "offline304": {
+    "run": 50614336938,
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "horizontal_shift_stable_background": true,
+    "boot_taper_motion": true
+  },
+  "labMode": "dual",
+  "isoMode": "fixture-provider",
+  "postDispatch": "Preserve allowlisted per-pair shape rejection reasons after journal checks. 186 local visual tests passed; no capture, selection or authorization changes. Not in workflow 136."
+}

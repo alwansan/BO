@@ -592,9 +592,12 @@ class MotionTests(unittest.TestCase):
             for device in devices:
                 device.capture.return_value = ("private", None)
             poses = iter([1, None, None, 2]+final)
+            reasons = iter(["private", "alignment", "split-legs", "head", "private", "private"])
             def measure(image, viewer, gate):
                 pose = next(poses)
-                gate["idle_palette"] = "silhouette" if pose else "absent"
+                gate["idle_palette"] = "silhouette" if pose else "shape-mismatch"
+                gate["shape_rejection"] = next(reasons)
+                gate["lower_alignment"] = "boots"
                 return pose
             trace = {}
             with patch("dual_runner.measure_capture", side_effect=measure), \
@@ -609,6 +612,8 @@ class MotionTests(unittest.TestCase):
             windows = [{"host": [], "guest": ["guest-world-expired-at-selection"]},
                        {"host": ["host-queued-world-expired"], "guest": []}, {"host": [], "guest": []}]
             self.assertEqual(trace["baseline_world_hints"]["host"], windows[:1] if revoke else windows)
+            rejected = [[None, "alignment-boots"], ["split-legs", None], [None, None]]
+            self.assertEqual(trace["baseline_rejections"]["host"], rejected[:1] if revoke else rejected)
             self.assertEqual(check.call_args_list[1].args[1:], ((0, 1), (2, 3)))
             if revoke:
                 self.assertIsNone(pair)
