@@ -116,15 +116,26 @@ def discovery_routes(before, after):
                b"JOIN_ROUTE_CHANGED": "changed", b"JOIN_ROUTE_REPEATED": "repeated",
                b"JOIN_ROUTE_DIFFERENT_HOST": "different-host"}
     routes = []
+    pending = None
     for row in after.room_rows[len(before.room_rows):]:
         match = ROOM_ROW.fullmatch(row)
-        if not match or match[1] in (b"ROOM_LOG_EVENTS_DROPPED", b"ROOM_AUTOMATIC_LOG_BUFFER_OVERFLOW"):
+        if not match or match[1] in (b"ROOM_LOG_EVENTS_DROPPED", b"ROOM_AUTOMATIC_LOG_BUFFER_OVERFLOW",
+                                     b"APP_ACTIVITY_STARTED", b"ROOM_LEFT", b"JOIN_INPUT_ERROR"):
             return []
         if match[1].startswith(b"JOIN_ROUTE_"):
-            if match[1] not in allowed or len(routes) >= 2:
+            if pending is not None or match[1] not in allowed or len(routes) >= 2:
                 return []
-            routes.append(allowed[match[1]])
-    return routes
+            pending = allowed[match[1]]
+            if (pending in ("single", "multiple")) != (not routes):
+                return []
+        elif match[1] == b"JOIN_REQUEST":
+            # The async writer may have only flushed the route marker.
+            # Count a decision only once the UI also logged its request.
+            if pending is None:
+                return []
+            routes.append(pending)
+            pending = None
+    return routes if pending is None else []
 
 
 def confirm_pair(host, guest, label, summary):
