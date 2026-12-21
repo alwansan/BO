@@ -16,15 +16,15 @@ class VisualRunnerTests(unittest.TestCase):
         from unittest.mock import Mock
         app = "org.bocoop.black.roomnet"
         xml = ('<hierarchy><node package="android" resource-id="android:id/alertTitle" '
-               'text="BLACK Co-op NETWORK TEST isn&apos;t responding"/>'
+               'text="Process system isn&apos;t responding"/>'
                '<node package="android" resource-id="android:id/aerr_wait" text="Wait" '
                'enabled="true" clickable="true" bounds="[10,20][30,40]"/></hierarchy>')
-        files = xml.replace("BLACK Co-op NETWORK TEST", "Files")
+        files = xml.replace("Process system", "Files")
         adb = Mock(return_value=b"1")
         base = dict(chooser_tap_attempted=True, iso_filename_selected=False)
         def handle(screen, report, serial="emulator-5554"):
             return fixture_import_wait(screen, app, serial, adb, report)
-        for bad in (xml.replace("BLACK Co-op NETWORK TEST", "Other"), xml.replace("true", "false"),
+        for bad in (xml.replace("Process system", "BLACK Co-op NETWORK TEST"), files, xml.replace("true", "false"),
                     xml.replace("android\"", "other\"", 1), xml.replace("aerr_wait", "aerr_close"),
                     xml.replace('text="Wait"', 'text="Close app"'), "<hierarchy/>"):
             self.assertFalse(handle(bad, base))
@@ -34,7 +34,7 @@ class VisualRunnerTests(unittest.TestCase):
         adb.assert_not_called()
         with self.assertRaises(ValueError):
             handle(xml, base, "phone")
-        for first, second, sent in ((xml, xml, "app"), (files, files, "picker"),
+        for first, second, sent in ((xml, xml, True),
                                     (xml, files, None), (xml, "<hierarchy/>", None),
                                     (xml, xml.replace("30,40", "50,60"), None)):
             adb.reset_mock()

@@ -1172,8 +1172,8 @@ def bootstrap_result(report, result, summary, role):
     error = data.get("error")
     hints[role] = {key: data.get(key) is True for key in fields}
     if hints[role]["chooser_tap_attempted"]:
-        if hints[role]["fixture_import_wait_attempted"] and data.get("fixture_import_wait_sent") in ("app", "picker"):
-            hints[role]["fixture_import_wait_sent"] = data["fixture_import_wait_sent"]
+        if hints[role]["fixture_import_wait_attempted"]:
+            hints[role]["fixture_import_wait_sent"] = data.get("fixture_import_wait_sent") is True
         for key in ("first_after_chooser", "last_before_picker"):
             if data.get(key) in ("empty", "picker", "app", "system", "other"):
                 hints[role][key] = data[key]

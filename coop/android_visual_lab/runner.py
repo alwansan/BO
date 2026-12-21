@@ -103,16 +103,14 @@ def import_wait_target(xml):
     if any(n.get("package") != "android" for n in nodes):
         return None
     titles = [n.get("text") for n in nodes if n.get("resource-id") == "android:id/alertTitle"]
-    owners = {"BLACK Co-op NETWORK TEST isn't responding": "app",
-              "Files isn't responding": "picker"}
-    if len(titles) != 1 or titles[0] not in owners:
+    if titles != ["Process system isn't responding"]:
         return None
     buttons = [n for n in nodes if n.get("resource-id") == "android:id/aerr_wait"]
     if (len(buttons) != 1 or buttons[0].get("text") != "Wait"
             or any(buttons[0].get(k) != "true" for k in ("enabled", "clickable"))):
         return None
     target = select_target(ET.tostring(buttons[0]), {"Wait"}, {"android"})
-    return (owners[titles[0]], target) if target else None
+    return target
 
 
 def fixture_import_wait(xml, package, serial, adb, summary):
@@ -127,9 +125,8 @@ def fixture_import_wait(xml, package, serial, adb, summary):
     require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
     summary["fixture_import_wait_attempted"] = True
     if import_wait_target(fresh_ui_xml(adb, "bo-import-wait")) == candidate:
-        owner, target = candidate
-        adb("shell", "input", "touchscreen", "tap", *map(str, target))
-        summary["fixture_import_wait_sent"] = owner
+        adb("shell", "input", "touchscreen", "tap", *map(str, candidate))
+        summary["fixture_import_wait_sent"] = True
     # Discard the old hierarchy even when the dialog vanished during validation.
     return True
 

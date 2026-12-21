@@ -59,5 +59,5 @@ jobs:
           hits = sum(import_wait_target(xml) is not None for xml in screens)
           taps = sum(c.args[:4]==('shell','input','touchscreen','tap') for c in adb.call_args_list)
           print('REPLAY338',hits,taps,report.get('fixture_import_wait_sent'))
-          assert hits==16 and taps==1
+          assert hits==16 and taps==1 and report.get('fixture_import_wait_sent') is True
           PY

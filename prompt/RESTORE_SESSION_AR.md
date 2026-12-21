@@ -1,3 +1,6 @@
+## 2026-12-21 — [اختبار 338](https://github.com/alwansan/BO/actions/runs/50878597648) عند aa94d4c رفض 16/16: العنوان لعملية النظام. لا تكرر 304–338.
+راجع REPLAY338 بعد تخصيص الحارس لعملية النظام وفحوص المصدر. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview338-dual.md). لا إثبات لاستئناف الاستيراد الحي.
+
 ## 2026-12-21 — [مراجعة 338](https://github.com/alwansan/BO/actions/runs/50871520139): نافذة انتظار نظام في 16/16 عينة. لا تكرر 304–338.
 راجع REPLAY338 في اختبار الحارس الجديد على XML المؤرشف بعد 2424d45. 191 اختبارًا محليًا؛ لا إثبات لاستعادة التشغيل. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview338-dual.md).
 
