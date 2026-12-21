@@ -1081,7 +1081,7 @@ def run(args):
                    "--serial", device.serial, "--package", args.package,
                    "--apk", str(args.apk), "--iso", str(args.iso), "--iso-mode", "fixture-provider",
                     "--fixture-apk", str(args.fixture_apk), "--smart-startup", "--stop-at-menu",
-                    "--reduced-emulator-display", "--emulator-density", "120",
+                     "--reduced-emulator-display", "--emulator-density", "120", "--paired-render",
                     "--private", str(output), "--summary", str(report)]
             if device is guest:
                 cmd.append("--guest-look")
@@ -1090,6 +1090,9 @@ def run(args):
             data = bootstrap_result(report, result, summary, "host" if device is host else "guest")
             if data.get("guest_look_verified") is not (device is guest):
                 raise RuntimeError("Unexpected guest stick fixture")
+            if data.get("fixture_render_percent") != 45:
+                raise RuntimeError("Paired render setting unverified")
+            summary.setdefault("fixture_render_percent", {})["host" if device is host else "guest"] = 45
             if device is guest:
                 summary["guest_look_setting"] = "guest-stick-marker-v1"
             return data

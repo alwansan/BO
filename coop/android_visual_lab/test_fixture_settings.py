@@ -33,6 +33,26 @@ class FixtureSettingsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             enable_original_intro_skip(lambda *a: b"0", "phone", "test.app", guest_look=True)
 
+    def test_paired_render_setting_requires_exact_readback_on_both_roles(self):
+        from unittest.mock import Mock
+        base = b"skip_intros = true\n"
+        for guest in (False, True):
+            for value in (base, base+b"render_percent = 67\n", base+b"render_percent = 45\n"):
+                adb = Mock(side_effect=[b"1", b"", value, b"guest-v1"])
+                def configure():
+                    enable_original_intro_skip(adb, "emulator-5554", "test.app",
+                                               paired=True, guest_look=guest)
+                if value.endswith(b"45\n"):
+                    configure()
+                else:
+                    with self.assertRaises(RuntimeError):
+                        configure()
+                self.assertIn("render_percent = 45", adb.call_args_list[1].args[-1])
+        adb = Mock(return_value=b"0")
+        with self.assertRaises(ValueError):
+            enable_original_intro_skip(adb, "phone", "test.app", paired=True)
+        adb.assert_called_once_with("shell", "getprop", "ro.kernel.qemu")
+
     def test_physical_device_refused(self):
         with self.assertRaises(ValueError):
             enable_original_intro_skip(lambda *a: b"0", "phone", "test.app")

@@ -4,13 +4,17 @@ import re
 import shlex
 
 
-def enable_original_intro_skip(adb, serial, package, *, guest_look=False):
+def enable_original_intro_skip(adb, serial, package, *, guest_look=False, paired=False):
     require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+", package):
         raise ValueError("Invalid fixture package")
     folder = f"/sdcard/Android/data/{package}/files"
     path = folder + "/black.toml"
     settings = "skip_intros = true"
+    # Two SwiftShader instances compete for the runner's CPUs. Keep the
+    # display and input coordinates unchanged; scale only the game targets.
+    if paired:
+        settings += "\\nrender_percent = 45"
     marker = folder + "/bo-lab-stick"
     command = (f"test ! -e {path} && test ! -e {marker} && mkdir -p {folder} && "
                f"printf '{settings}\\n' > {path}")
