@@ -1,0 +1,31 @@
+{
+  "source": "48e6398bc6c6cd68fe701d26f161a414553f0ede",
+  "run": 50758261875,
+  "job": 156631035324,
+  "notInPreview326": true,
+  "nextSession": "6da78671994b82c804d5f1cba56e5d813f2cdb65b955bb390073c8a8d8c9c512",
+  "nextTls": "4883a50551b02eb78277e852b331de2e7934567465fd2da1c5806b9ec7b7c6a8",
+  "evidence": "memory/evidence/2026-12-21-direct-peer-packing.json",
+  "sharedGameplay": false,
+  "ciAtRecord": [
+    [
+      50762034407,
+      "in_progress"
+    ],
+    [
+      50762034498,
+      "in_progress"
+    ],
+    [
+      50762034394,
+      "in_progress"
+    ],
+    [
+      50762034530,
+      "success"
+    ]
+  ],
+  "checks": "Java 8/17 -Werror, RoomWorldSnapshotWireTest, RoomTwoPhoneFirstStageStartTlsTest, RoomFourHumanOriginalStageTlsTest, RoomStoryTlsTest, 16 preparation checks, git diff --check. Tested source blobs equal pushed blobs.",
+  "change": "Pack ordered compact slots from the immutable snapshot. Check each id against its one-based index, ticket membership and roster before excluding self. Named and ordinary presentation tests check exact remote slot order.",
+  "limits": "Loopback TLS, synthetic engine callbacks. No new world read, no replacement tick, no freshness change. No runtime timing, visible movement, actor or gameplay proof."
+}

@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [326](https://github.com/alwansan/BO/actions/runs/50758261875) للمهمة 156631035324، لا تكرر 304–326.
+اقرأ room_joined عند الاكتمال وافحص الصلاحية والرسم والحركة. بعد بدء 326 أزال 48e6398bc6c6cd68fe701d26f161a414553f0ede إنشاء قائمة وفرزها لكل قراءة جسم، مع التحقق من ترتيب كل لاعب واستبعاد الذات. نجح اختبار الحزمة وثلاثة اختبارات TLS و16 تجهيز محليًا. [الدليل وحالة الفحوص](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-direct-peer-packing.json). راجع نتائج CI. لا قياس لأداء التعديل داخل اللعبة أو إثبات لعالم مشترك.
+
 ## 2026-12-21 — تابع [326](https://github.com/alwansan/BO/actions/runs/50758261875) للمهمة 156631035324. لا تكرر 304–326.
 اقرأ room_joined بعد الاكتمال وتحقق من الوصول للغرفة و67% للطرفين ثم الصلاحية والرسم والحركة. بعد الإطلاق أضاف 53e777747ca9405ae303989c3b77096db0f45ac3 إعادة استخدام قائمة المضيف عند ثبات العضوية وحدها. نجحت [فحوص TLS](https://github.com/alwansan/BO/actions/runs/50759459127) و[المصدر](https://github.com/alwansan/BO/actions/runs/50759459156) وأندرويد وUDP. انخفض وسيط تخصيص الذاكرة لكل قراءة محليًا من 4392 إلى 200 بايت. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-host-roster.json). التحسين وbaseline_present غير موجودين في 326. لا دليل على تحسن سرعة اللعبة أو اكتمال العالم المشترك.
 
