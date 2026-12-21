@@ -6,6 +6,38 @@ from dual_runner import capture_scene_snapshot, bootstrap_pair_serially, paired_
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_repeated_world_gaps_only_in_their_own_motion_interval(self):
+        from dual_runner import world_hints
+        from scene_gap_summary import Snapshot, summarize_story_interval
+        source = b"PAIR_HOST_WORLD_SOURCE_GAP_OVER_350MS"
+        receipt = b"PAIR_GUEST_WORLD_RECEIVE_GAP_OVER_350MS"
+        expiry = b"PAIR_GUEST_WORLD_REPEAT_EXPIRY"
+        def capture(role, events):
+            # Independent device clocks; compare ordered journal deltas only.
+            clock = 1795000000000 if role == "host" else 1795000200000
+            rows = tuple(str(clock + 2000*i).encode() + b" " + event
+                         for i, event in enumerate(events))
+            return Snapshot(role, (), rows)
+        histories = {"host": [source], "guest": [receipt, expiry]}
+        for has_source, has_receipt in ((False, False), (True, False),
+                                        (False, True), (True, True), (False, False)):
+            delta = {}
+            for role, events in histories.items():
+                before = capture(role, events)
+                if role == "host" and has_source:
+                    events.append(source)
+                if role == "guest":
+                    if has_receipt:
+                        events.append(receipt)
+                    events.extend([expiry, expiry])
+                result = summarize_story_interval(before, capture(role, events), role)
+                self.assertFalse(result["pairedCommitOrder"])
+                delta[role] = result["diagnostics"]
+            self.assertEqual(world_hints(delta), {
+                "host": ["host-world-source-gap-over-350ms"] if has_source else [],
+                "guest": (["guest-world-receive-gap-over-350ms"] if has_receipt else [])
+                         + ["guest-world-repeat-expiry"]})
+
     def test_fixture_memory_is_bounded_and_optional(self):
         from dual_runner import fixture_memory
         from unittest.mock import Mock
