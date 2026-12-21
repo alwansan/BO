@@ -1113,6 +1113,20 @@ public final class RoomSession implements AutoCloseable {
         private RoomWorldSnapshotWire.Snapshot previous;
         private int episode,reported,initialYaw;
         private boolean headingSeeded;
+        // Report only after observing a publication in this exact episode.
+        // An unavailable read can have several causes, including expiration.
+        String guestGap(RoomStoryWire.Ticket t,int localEpisode,int selected,
+                        RoomWorldSnapshotWire.Snapshot current){
+            if(scope==null||!scope.same(t)||episode!=localEpisode||selected<0)return null;
+            int bit;
+            if(current==null)bit=selected==0?4096:8192;
+            else if(selected>0&&current.matches(t)&&current.tick>selected)bit=16384;
+            else return null;
+            if((reported&bit)!=0)return null;
+            reported|=bit;
+            return bit==4096?"PAIR_GUEST_WORLD_UNAVAILABLE":
+                   bit==8192?"PAIR_GUEST_WORLD_LOST_DURING_PACK":"PAIR_GUEST_WORLD_ADVANCED_DURING_PACK";
+        }
         private static long horizontal(RoomWorldSnapshotWire.Avatar a,RoomWorldSnapshotWire.Avatar b){
             long x=(long)a.xCm-b.xCm,z=(long)a.zCm-b.zCm;
             return x*x+z*z;
@@ -1170,7 +1184,13 @@ public final class RoomSession implements AutoCloseable {
     private void tracePairPresentation(RoomStoryWire.Ticket t,int tick){
         if(t.participants!=3)return;
         RoomWorldSnapshotWire.Snapshot w=currentOtherHumanWorldLocked(t);
-        if(w==null||w.tick!=tick)return;
+        if(w==null||w.tick!=tick){
+            if(phase==Phase.JOINED){
+                String gap=pairPoseTrace.guestGap(t,originalRunningReadyEpisode,tick,w);
+                if(gap!=null)event(gap);
+            }
+            return;
+        }
         int bits=pairPoseTrace.observe(t,originalRunningReadyEpisode,w);
         if((bits&1)!=0)event("PAIR_RECENT_FEET_HORIZONTAL_NEAR");
         if((bits&2)!=0)event("PAIR_RECENT_FEET_HORIZONTAL_APART");
@@ -1309,6 +1329,10 @@ public final class RoomSession implements AutoCloseable {
                         if(v.playerId!=self)peers.add(v);
                 }else{
                     RoomWorldSnapshotWire.Snapshot w=client.worldSnapshot(t);
+                    if(presentation&&w==null&&t.participants==3){
+                        String gap=pairPoseTrace.guestGap(t,originalRunningReadyEpisode,0,null);
+                        if(gap!=null)event(gap);
+                    }
                     if(w==null||!w.matches(t)||w.tick<=0||
                        w.avatars.size()!=roster.players.size())return empty;
                     tick=w.tick;

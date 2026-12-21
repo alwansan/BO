@@ -42,7 +42,14 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
     }
     private static void checkPairTrace(RoomStoryWire.Ticket t)throws Exception{
         RoomSession.PairPoseTrace trace=new RoomSession.PairPoseTrace();
+        ok(trace.guestGap(t,77,0,null)==null);
         ok(trace.observe(t,77,sample(t,1,0,110,false))==0);
+        ok(trace.guestGap(t,78,0,null)==null);
+        ok("PAIR_GUEST_WORLD_UNAVAILABLE".equals(trace.guestGap(t,77,0,null)));
+        ok(trace.guestGap(t,77,0,null)==null);
+        ok("PAIR_GUEST_WORLD_LOST_DURING_PACK".equals(trace.guestGap(t,77,1,null)));
+        ok(trace.guestGap(t,77,1,sample(t,1,0,110,true))==null);
+        ok("PAIR_GUEST_WORLD_ADVANCED_DURING_PACK".equals(trace.guestGap(t,77,1,sample(t,2,0,25,true))));
         ok(trace.observe(t,77,sample(t,2,0,25,true))==1);
         ok(trace.observe(t,77,sample(t,2,99,25,true))==0);
         ok(trace.observe(t,77,sample(t,3,-10,27,true))==(2|4));
@@ -53,6 +60,7 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         ok(trace.observe(t,77,sample(t,9,-17,105,true))==0);
         ok(trace.observe(t,77,sample(t,10,-17,115,true))==8);
         ok(trace.observe(t,78,sample(t,11,100,100,true))==1);
+        ok("PAIR_GUEST_WORLD_UNAVAILABLE".equals(trace.guestGap(t,78,0,null)));
         ok(trace.observe(t,79,facing(t,1,0,199,0,18000,true))==2);
         ok(trace.observe(t,79,facing(t,2,0,200,0,18000,false))==0);
         ok(trace.observe(t,79,facing(t,3,0,200,3001,0,true))==16);
