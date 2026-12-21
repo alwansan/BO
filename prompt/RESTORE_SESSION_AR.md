@@ -1,3 +1,6 @@
+## 2026-12-21 — [بناء 324](https://github.com/alwansan/BO/actions/runs/50742096633) من b06e17d4601b8065f967c4cb8867890eb194cd10
+بدأ مرة واحدة. تحقق من البصمات والاختبارات وOFFLINE_PREVIEW وآخر تشغيل قبل مختبر dual واحد عبر fixture-provider. لا تكرر 304–323. راجع last_world_hints ومرجع الضيف وطلبات الرسم. [نتيجة 323](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview323-dual.json). لم يثبت اللعب المشترك.
+
 ## 2026-12-21 — [323](https://github.com/alwansan/BO/actions/runs/50735964211) مكتمل، لا تكرر 304–323
 نجح البدء، غاب لون الجسم عند الضيف في أزواج القياس الستة وغاب طلب الرسم 17/25 أثناء حركة المضيف. ظهرت فجوة مصدر تتجاوز 350ms. فُقد مرجع سجل الضيف أثناء حركته، فلا إثبات للحركة أو القتال المشترك. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview323-dual.json).
 اختُبر 75a7a0a0f746cde3d23c5eb44b6bc5fc6a13590f: نجح 178 اختبارًا و80 حالة لتدوير السجل. دوران السجل احتمال فقط. تحقق من بناء 324 ثم افحص last_world_hints ومرجع الضيف وpresent_calls. لا تمدد الصلاحية.
