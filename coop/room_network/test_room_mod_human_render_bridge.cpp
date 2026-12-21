@@ -741,6 +741,9 @@ int main() {
          completedNameVertices[0].z==.5f&&s.transforms==before.transforms&&
          s.streams[0].vb==before.streams[0].vb&&!s.textures[0]);
   // Empty mask never suppresses the already completed body.
+  // A later identical single label must not issue an empty GPU fence.
+  d3d::g_backend->Present({});
+  OriginalModNameTextures().ObserveSubmittedPresent(*d3d::g_backend);
   maskLength=0;drawNamed();maskLength=36;
   assert(draws==21&&nameDraws==1&&nameAllocations==1);
   // A rename or a changed camera after vertex allocation rejects only label.

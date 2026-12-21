@@ -1,5 +1,6 @@
 ## 2026-12-21 — تابع [تجربة 334](https://github.com/alwansan/BO/actions/runs/50821511420) للمهمة 156845004897 عند 8049944. لا تكرر 304–334.
-نجحت الفحوص الأربعة لكل من 09e1d0c وa5910af. راجع CI لربط مواضع المضيف بملكية الشخصية بعد a5910af. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-post-frame-dispatch.md). اختبار المهمة اصطناعي خارج حزمة 334 ولا يفعّل P2.
+افحص CI لتجنّب انتظار إضافي عند ثبات صورة الاسم الواحد. نجح اختبارا الرسم الاصطناعيان ولا قياس للأداء على Android بعد.
+نجحت أربعة فحوص عند 522f461. راجع [الخامس](https://github.com/alwansan/BO/actions/runs/50825441503) وفحوص إبطال جيل الشخصية بعده. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-post-frame-dispatch.md). اختبار المهمة اصطناعي خارج حزمة 334 ولا يفعّل P2.
 نجح [البناء](https://github.com/alwansan/BO/actions/runs/50818723132) و73 اختبارًا و13 بصمة وقياس 304 وفحصا المختبر. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview334-build.json). افحص room_joined وjoin_check وdiscovery_routes وspacing_clips وspacing_result_clips والظهور والحركة. لا إثبات للعب المشترك ولا اختبار هاتف جزئي.
 
 ## 2026-12-21 — تابع [بناء 334](https://github.com/alwansan/BO/actions/runs/50818723132) من 166c2d222c32eff538c3f54d3ca2b30714205b4e. لا تكرر البناء أو تجارب 304–333.

@@ -23,6 +23,10 @@ class ModNameTextureSlots {
   const std::thread::id owner_=std::this_thread::get_id();
   std::array<Slot,3> slots_{};
   uint64_t present_=1;
+  bool unchanged(const Slot& s,const ModNameTexture& t)const{
+    return s.bytes==t.bgra.size()&&s.format==t.format&&s.size==t.size&&
+        std::memcmp(kernel::HostPtr(s.data),t.bgra.data(),t.bgra.size())==0;
+  }
   bool reserved_=false,retired_=false;
   bool owner()const noexcept{return owner_==std::this_thread::get_id();}
   void release()noexcept{
@@ -56,6 +60,13 @@ public:
       reserved_=true;return true;
     }catch(...){release();return false;}
   }
+  // Read-only reuse never rewrites or dirties the backing texture.
+  bool ReuseUnchanged(gpu::Backend& b,size_t slot,const ModNameTexture& t,uint32_t& header){
+    if(!owner()||backend_!=&b||!reserved_||retired_||slot>=slots_.size()||!valid(t))return false;
+    auto& s=slots_[slot];
+    if(!unchanged(s,t))return false;
+    s.lastUse=present_;header=s.header;return true;
+  }
   // Only call AFTER the actual original backend.Present has been submitted
   // on this same owner thread. A fence alone, a new camera or a game tick
   // cannot establish a new texture-cache present. Do not call from JNI.
@@ -76,9 +87,7 @@ public:
     if(!owner()||backend_!=&b||!reserved_||retired_||slot>=slots_.size()||!valid(t))return false;
     try{
       auto& s=slots_[slot];
-      const bool same=s.bytes==t.bgra.size()&&s.format==t.format&&s.size==t.size&&
-          std::memcmp(kernel::HostPtr(s.data),t.bgra.data(),t.bgra.size())==0;
-      if(!same){
+      if(!unchanged(s,t)){
         if(s.lastUse==present_||b.Busy(s.header))return false;
         // Mark as consumed before any potentially failing SDK call.
         s.lastUse=present_;

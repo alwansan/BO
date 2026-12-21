@@ -19,6 +19,11 @@ struct Backend : gpu::Backend {
 struct Slots {
   static inline unsigned reserves=0,confirms=0,acquires=0;
   static inline bool reserveOk=true,confirmOk=true;
+  static inline bool identical=false;
+  bool ReuseUnchanged(gpu::Backend&,size_t,const blackcoop::ModNameTexture&,uint32_t& header){
+    if(!identical)return false;
+    header=17;return true;
+  }
   Backend& backend;
   explicit Slots(gpu::Backend& b):backend(static_cast<Backend&>(b)){}
   bool ReserveBeforeFirstDraw(gpu::Backend& b){
@@ -66,5 +71,12 @@ int main(){
   assert(!unavailable.ReserveAtBackendInit(failed)&&Slots::reserves==2);
   failed.Present({});unavailable.ObserveSubmittedPresent(failed);
   assert(!unavailable.Acquire(failed,0,t,h)&&Slots::confirms==2);
+  b.Present({});life.ObserveSubmittedPresent(b);
+  Slots::identical=true;h=0;
+  assert(life.Acquire(b,0,t,h,true)&&h==17&&Slots::confirms==2);
+  Slots::identical=false;
+  assert(life.Acquire(b,0,t,h,true)&&Slots::confirms==2);
+  b.Present({});life.ObserveSubmittedPresent(b);
+  assert(life.Acquire(b,0,t,h,true)&&Slots::confirms==3);
   std::cout<<"MOD_NAME_TEXTURE_LIFETIME_PASS init-only reserve, deferred present confirmation, owner/backend isolation; synthetic only\n";
 }

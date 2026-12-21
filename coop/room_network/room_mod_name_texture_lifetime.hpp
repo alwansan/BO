@@ -34,12 +34,17 @@ public:
   void ObserveSubmittedPresent(gpu::Backend& b)noexcept{
     if(matches(b))pendingPresent_=true;
   }
-  bool Acquire(gpu::Backend& b,size_t slot,const ModNameTexture& t,uint32_t& header)noexcept{
+  bool Acquire(gpu::Backend& b,size_t slot,const ModNameTexture& t,uint32_t& header,
+               bool singleLabel=false)noexcept{
     if(!matches(b))return false;
     try{
-      // Coalesce multiple queued presents. Confirm before ANY acquire in
-      // the new epoch, not after an identical-mask draw in that epoch.
+      // A single unchanged label needs no write. Consume the pending
+      // boundary on reuse so it cannot later authorize a same-frame
+      // overwrite. Keep multi-label batches on the normal fence path.
       if(pendingPresent_){
+        if(singleLabel&&slots_->ReuseUnchanged(b,slot,t,header)){
+          pendingPresent_=false;return true;
+        }
         if(!slots_->ConfirmSubmittedPresent(b))return false;
         pendingPresent_=false;
       }

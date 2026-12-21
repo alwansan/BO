@@ -345,6 +345,26 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         [](const auto&)noexcept{return true;}));
                     assert(!visits);
                 }
+                // A provider may retire the generation of another member
+                // while inspecting this one. Stop before the next read.
+                for(unsigned fault=0;fault<3;++fault){
+                    auto live=generations;
+                    unsigned readers=0,checks=0;
+                    assert(!ReadCommittedHostActorFrame(host,ticket,lanes,
+                        scene.originalScene,frame,42,updated,live,
+                        std::span<const HostActorPoseBinding>(bindings.data(),count),
+                        [&](const HostActorPoseBinding& b)noexcept -> const PoseMemory& {
+                            if(++readers==1&&fault==1)++live[1];
+                            return memories[b.peer];
+                        },[&](const auto&...)noexcept{
+                            if(fault==0)++live[1];
+                            return true;
+                        },[&](const auto&)noexcept{
+                            if(++checks==1&&fault==2)++live[1];
+                            return true;
+                        }));
+                    assert(readers==(fault==0?0u:1u)&&checks==(fault==2?1u:0u));
+                }
                 const auto captured=ReadCommittedHostActorFrame(host,ticket,lanes,
                     scene.originalScene,frame,42,updated,generations,
                     std::span<const HostActorPoseBinding>(bindings.data(),count),

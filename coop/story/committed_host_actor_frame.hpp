@@ -23,11 +23,13 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
     using namespace blackcoop;
     const auto ticket=selected;
     const auto expectedGenerations=generations;
-    auto scopeCurrent=[&]()noexcept{
+    const auto identityCurrent=[&]()noexcept{
         return ticket==selected&&generations==expectedGenerations&&
             mission.MatchesCommitted(ticket)&&
-            lanes.MatchesFrame(nativeScene,ticket.scene_epoch,ticket.participants,frame)&&
-            frameCurrent(ticket,nativeScene,frame,revision);
+            lanes.MatchesFrame(nativeScene,ticket.scene_epoch,ticket.participants,frame);
+    };
+    const auto scopeCurrent=[&]()noexcept{
+        return identityCurrent()&&frameCurrent(ticket,nativeScene,frame,revision)&&identityCurrent();
     };
     if(!nativeScene||!frame||!revision||updated!=OriginalHumanUpdateStatus::Updated||
        (ticket.participants!=3&&ticket.participants!=7&&ticket.participants!=15)||
@@ -56,6 +58,7 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
     // A callback may replace a lane after the first read. Check every
     // binding before touching memory and again after the final callback.
     const auto actorsCurrent=[&]()noexcept{
+        if(!identityCurrent())return false;
         for(std::size_t i=0;i<bindings.size();++i){
             const auto& b=pinned[i];
             if(!lanes.MatchesActorAtFrame(nativeScene,ticket.scene_epoch,
@@ -64,8 +67,9 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
         return true;
     };
     const auto currentActor=[&](const HostActorPoseBinding& b)noexcept{
-        return actorCurrent(b)&&lanes.MatchesActorAtFrame(nativeScene,ticket.scene_epoch,
-            ticket.participants,frame,b.peer,b.actor);
+        // Either the reader factory or the actor witness can retire a
+        // generation. Do not consult the next provider after revocation.
+        return actorsCurrent()&&actorCurrent(b)&&actorsCurrent();
     };
     std::array<HostWorldReadbackRow,4> rows{};
     for(std::size_t i=0;i<bindings.size();++i){
@@ -92,8 +96,7 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
     const auto captured=CaptureCommittedHostWorldReadback(mission,ticket,lanes,
         nativeScene,frame,revision,updated,true,expectedGenerations,
         std::span<const HostWorldReadbackRow>(rows.data(),bindings.size()));
-    if(!captured||!scopeCurrent()||!actorsCurrent()||ticket!=selected||
-       generations!=expectedGenerations||!mission.MatchesCommitted(ticket))return std::nullopt;
+    if(!captured||!scopeCurrent()||!actorsCurrent())return std::nullopt;
     return captured;
 }
 } // namespace bo_story

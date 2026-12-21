@@ -163,7 +163,8 @@ void blackcoop::DrawOriginalModHumans(const ModHumanOriginalScene &scene,
          !ReadOriginalModNameTexture(env,activity,grid,clock,scene,packet,b.peer,texture)||
          !PrepareModNameQuad(d3d::State(),camera,b,texture,quad)||!nameScope())continue;
       uint32_t textureHeader=0;
-      if(!OriginalModNameTextures().Acquire(*d3d::g_backend,slot,texture,textureHeader))continue;
+      if(!OriginalModNameTextures().Acquire(*d3d::g_backend,slot,texture,textureHeader,
+                                             packet.count==1))continue;
       if(SubmitModNameQuad(*d3d::g_backend,nameUpload,quad,textureHeader,nameScope)==
          ModPlaceholderSubmitResult::Quarantined){
         nameQueueUncertain=true;break;
