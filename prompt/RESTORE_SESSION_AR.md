@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [بناء 338](https://github.com/alwansan/BO/actions/runs/50866218514) عند fb6fd19، المحاولة الأولى. لا تكرر بناء 304–338 أو أزواج 304–337.
+نجحت الفحوص الستة وتطابقت 22 بصمة محليًا. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview338-dispatch.md). طابق سجل المرشح وهوية الحزمة وأعد قراءة OFFLINE_PREVIEW 304 قبل حجز الزوج وتحديث المتابعة فور إطلاقه. افحص الذاكرة والتأخير وتكرار انتهاء الصلاحية ونهايتي الحركة دون تغيير 350ms أو مراقبة 294.
+
 ## 2026-12-21 — حُللت [337](https://github.com/alwansan/BO/actions/runs/50859063693)، لا تكرر 304–337.
 انضمام وStart ثم PREPARE فقط. تأخرت وحدة الضيف من المجلد نفسه أكثر من 15 ثانية. لا قياس حركة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview337-dual.md). راجع CI بعد 6c16c17 قبل 338 ثم الحجز و22 بصمة وقياس 304 قبل الزوج. راقب overrun_seconds وذاكرة المحاكيين وتكرار انتهاء الصلاحية. لا اختبار هاتف جزئي.
 
