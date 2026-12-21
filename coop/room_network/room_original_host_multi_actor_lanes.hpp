@@ -89,7 +89,12 @@ public:
    if(p.frame<old.frame)return false;
    // Check ownership before rejecting a duplicate frame or an invalid
    // replacement address. Neither may leave a prior pad proof usable.
-   if(!p.nativeOwned){quarantined_=true;return false;}
+    // A live lane cannot keep authorizing input after any required
+    // resource or world authority is revoked, even at the same frame.
+    if(!p.nativeOwned||(old.phase==OriginalHumanPhase::Gameplay&&
+       (p.phase!=old.phase||!trustworthy(p)))){
+     quarantined_=true;return false;
+    }
    const auto a=values(p.resources),b=values(old.resources);
    for(unsigned i=0;i<a.size();i++)if(b[i]&&b[i]!=a[i]){
     quarantined_=true;return false; // address reused or aliased in-place

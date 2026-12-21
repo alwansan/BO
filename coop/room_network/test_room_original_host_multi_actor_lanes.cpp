@@ -49,7 +49,13 @@ int main(){
   assert(lanes.Bind(scene)&&!lanes.Advance(make(4,0x180000u)));
   // A current contradiction must retire the previous ready proof, even
   // when the new resource aliases P1 and fails basic validation first.
-  for(unsigned fault=0;fault<4;++fault){
+   constexpr bool OriginalHumanProof::*claims[]={
+     &OriginalHumanProof::nativeOwned,&OriginalHumanProof::setupDone,
+     &OriginalHumanProof::proxyOwned,&OriginalHumanProof::aiBound,
+     &OriginalHumanProof::animationOwned,&OriginalHumanProof::audioOwned,
+     &OriginalHumanProof::weaponOwned,&OriginalHumanProof::bodyVisible,
+     &OriginalHumanProof::engineTeardownProven,&OriginalHumanProof::hostWorldAuthoritative};
+   for(unsigned fault=0;fault<2u*(2u+std::size(claims));++fault){
     OriginalHostHumanLanes pair;
     assert(pair.Bind(scene));
     auto p=make(2,0x180000u);
@@ -61,7 +67,8 @@ int main(){
     auto bad=p;
     if(fault&1u)++bad.frame;
     if(fault<2)bad.resources.actor=scene.p1Actor;
-    else bad.nativeOwned=false;
+     else if(fault<4)bad.phase=OriginalHumanPhase::PresentationIndependent;
+     else bad.*claims[fault/2-2]=false;
     auto stale=bad;stale.frame=4;
     assert(!pair.Advance(stale)&&!pair.Advance(p));
     assert(pair.AllPadsReadyAtFrame(43,5)&&!pair.Quarantined());

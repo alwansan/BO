@@ -540,6 +540,20 @@ int main(){
  TestUnitLifecycle();
  TestPublicationWriteScope();
  OriginalPostFrameGate gate;
+ {
+  const OriginalPostFrameGate::Dispatch outer(gate);
+  assert(outer);
+  gate.Reset();
+  {const OriginalPostFrameGate::Dispatch nested(gate);assert(!nested);}
+  const OriginalPostFrameGate::Dispatch again(gate);
+  assert(!again);
+ }
+ std::thread foreignDispatch([&]{
+  const OriginalPostFrameGate::Dispatch foreign(gate);
+  assert(!foreign);
+ });
+ foreignDispatch.join();
+ {const OriginalPostFrameGate::Dispatch next(gate);assert(next);}
  const OriginalPostFrameSample valid{0x100000,0x120000,0x140000,0x150000,0x1C,0x1D,2,0x28CFE0};
  assert(!gate.Observe(valid,false));
  for(unsigned n=0;n<29;n++)assert(!gate.Observe(valid,true));

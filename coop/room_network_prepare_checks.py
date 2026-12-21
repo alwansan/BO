@@ -581,6 +581,10 @@ int main() {
                 self.assertIn('OriginalLocalFrameGapTrace().LifecycleBoundary();',
                               (root/'src/coop'/filename).read_text(encoding='utf-8'))
             self.assertIn('guestBarrier.ObserveAfterInteraction(',post_frame)
+            callback=post_frame.split('inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{',1)[1]
+            self.assertIn('const OriginalPostFrameGate::Dispatch dispatch(gate);\n if(!dispatch)return;',callback)
+            self.assertLess(callback.index('if(!dispatch)return;'),callback.index('static OriginalHostHumanLanes'))
+            self.assertLess(callback.index('if(!dispatch)return;'),callback.index('OriginalGuestSpanCommitted('))
             guest_post=post_frame.split('OriginalGuestLaunchMatchKey signedMatch{};',1)[1]
             self.assertLess(guest_post.index('const auto interactionBoundaries=ObserveOriginalBoundarySnapshot();'),
                             guest_post.index('ObserveOriginalGuestPendingPart(s.world,signedMatch,interactionAt);'))

@@ -685,6 +685,8 @@ inline void ApplyOriginalGuestPartOnFrame(X86Context& ctx,uint32_t world,
 
 inline void ObserveOriginalPostWorldFrame(X86Context& ctx)noexcept{
  static OriginalPostFrameGate gate;
+ const OriginalPostFrameGate::Dispatch dispatch(gate);
+ if(!dispatch)return;
  static OriginalPostFrameSceneGate applicationScene;
  // Three native host-player lanes and guest canonical source are kept
   // separately on the genuine original game thread.

@@ -602,6 +602,7 @@ struct OriginalPostFrameSample {
  uint32_t corePhase=0,unloadPhase=0,localKind=0,localVtable=0;
 };
 class OriginalPostFrameGate final {
+ bool dispatching_=false;
  const std::thread::id thread_=std::this_thread::get_id();
  bool onThread()const noexcept{return thread_==std::this_thread::get_id();}
  OriginalPostFrameSample current_{};
@@ -612,6 +613,20 @@ class OriginalPostFrameGate final {
     a.physics==b.physics&&a.npcPool==b.npcPool;
  }
 public:
+ // Protect the post-update work only. The engine's own world tick must
+ // still execute exactly once for each invocation of its wrapper.
+ class Dispatch final {
+  OriginalPostFrameGate* held_=nullptr;
+ public:
+  explicit Dispatch(OriginalPostFrameGate& gate)noexcept{
+   if(!gate.onThread()||gate.dispatching_)return;
+   gate.dispatching_=true;held_=&gate;
+  }
+  Dispatch(const Dispatch&)=delete;
+  Dispatch& operator=(const Dispatch&)=delete;
+  ~Dispatch(){if(held_)held_->dispatching_=false;}
+  explicit operator bool()const noexcept{return held_!=nullptr;}
+ };
  void Reset()noexcept{if(!onThread())return;current_={};consecutive_=0;logged_=false;}
  // Returns true only ONCE after 30 consecutive genuine stable frames.
  bool Observe(const OriginalPostFrameSample& sample,bool originalPostTick)noexcept{
