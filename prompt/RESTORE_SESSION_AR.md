@@ -1,3 +1,6 @@
+## 2026-12-21 — [مختبر 324](https://github.com/alwansan/BO/actions/runs/50743553163) in_progress، لا تكرر 304–324
+اقرأ room_joined وlast_world_hints ومرجع الضيف وفجوات العالم وpresent_calls عند الاكتمال. بعد الإطلاق أضاف 46026ead27f559ea83c8af211a36349d5237698d إشارة guest-world-expired-at-selection دون قراءة إضافية أو تمديد المهلة. نجح 179 اختبارًا و16 للتجهيز وثلاثة TLS بمحاكاة المحرك. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-guest-selection-expiry.json). لا إثبات للعب المشترك.
+
 ## 2026-12-21 — [مختبر 324](https://github.com/alwansan/BO/actions/runs/50743553163)، المهمة 156584069576
 لا تكرر 304–324. نجح [البناء 50742096633](https://github.com/alwansan/BO/actions/runs/50742096633) من b06e17d4601b8065f967c4cb8867890eb194cd10. المختبر 0ece2674e05b30d3be56f04f558dbee38c030942 بفارق توثيق فقط، حالته وقت التسجيل in_progress. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview324-build.json).
 اقرأ room_joined ثم مرجع الضيف وlast_world_hints وفجوات المصدر والاستلام وbaseline_pairs وpresent_calls وحركة الطرفين وhost_action. لا إثبات مشترك بعد. بعد الإطلاق شدّد 774f39ed3bf5a4d65b83ed3d83486252f3d15bfa فحص السجل كاملًا ونجح 179 اختبارًا. لم يثبت سبب فقد المرجع في 323.

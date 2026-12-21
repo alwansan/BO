@@ -1,0 +1,21 @@
+{
+  "source": "46026ead27f559ea83c8af211a36349d5237698d",
+  "run": 50743553163,
+  "job": 156584069576,
+  "statusAtRecord": "in_progress",
+  "usedBy324": false,
+  "evidence": "memory/evidence/2026-12-21-guest-selection-expiry.json",
+  "visualTests": 179,
+  "prepareTests": 16,
+  "sharedGameplay": false,
+  "nextSession": "2b9dcf2230e812ad8e156a8ed127056274c2c59f03a2088ca86c834e2cdc412d",
+  "nextTls": "68653b3ba3deb7a7fc0d58bb0f239bfe8c01c9c066f38d25a9e2fb6cee4ac318",
+  "tls": [
+    "RoomTwoPhoneFirstStageStartTlsTest",
+    "RoomFourHumanOriginalStageTlsTest",
+    "RoomWorldSnapshotTlsTest"
+  ],
+  "syntheticEngineOnly": true,
+  "checks": "Java 8 core and Java 17 tests with warnings fatal. Future timestamp rejected as unavailable; 351ms old receipt returns no world or packet, legacy reads silent, two presentation calls emit one expiry hint. Restoring original time restores current tick.",
+  "limits": "Only initial paired presentation selection after prior publication. Cannot attribute a specific missing Vulkan request. No extra reads, retries, lifetime change or game writes."
+}

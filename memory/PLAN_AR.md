@@ -1,3 +1,6 @@
+## 2026-12-21 — انتهاء مهلة بيانات العالم
+بعد 324 قارن guest-world-expired-at-selection مع فجوات المصدر والاستلام. [الدليل](evidence/2026-12-21-guest-selection-expiry.json)
+
 ## 2026-12-21 — Preview324
 راجع مرجع الضيف وفجوات العالم عند اكتمال التجربة. لا تكرر 324. [الدليل](evidence/2026-12-21-preview324-build.json)
 
