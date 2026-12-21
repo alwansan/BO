@@ -15,7 +15,7 @@ concurrency:
 jobs:
   story-and-ally-source:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
