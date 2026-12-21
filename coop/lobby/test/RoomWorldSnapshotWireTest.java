@@ -18,6 +18,14 @@ public final class RoomWorldSnapshotWireTest {
         List<RoomWorldSnapshotWire.Avatar> positions=new ArrayList<>(Arrays.asList(A(1,0),A(2,3),A(3,6),A(4,9)));
         RoomWorldSnapshotWire.Snapshot source=RoomWorldSnapshotWire.create(ticket,1,positions);
         byte[] data=RoomWorldSnapshotWire.encode(source);
+        // Reusing producer storage after iteration must not replace a checked pose.
+        List<RoomWorldSnapshotWire.Avatar> changing=new AbstractList<>(){
+            public int size(){return positions.size();}
+            public RoomWorldSnapshotWire.Avatar get(int i){return positions.get(0);}
+            public Iterator<RoomWorldSnapshotWire.Avatar> iterator(){return positions.iterator();}
+            public Object[] toArray(){return Collections.nCopies(size(),get(0)).toArray();}
+        };
+        ok(Arrays.equals(data,RoomWorldSnapshotWire.encode(RoomWorldSnapshotWire.create(ticket,1,changing))));
         ok(data.length==121&&data[5]==RoomWire.WORLD_SNAPSHOT);
         RoomWorldSnapshotWire.Snapshot decoded=
             RoomWorldSnapshotWire.parse(RoomWire.decode(data));

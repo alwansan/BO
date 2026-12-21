@@ -51,17 +51,20 @@ public final class RoomWorldSnapshotWire {
                revision>0xffffffffL||epoch<=0||tick<=0||
                avatars==null||avatars.isEmpty()||avatars.size()>MAX_AVATARS)
                 throw new IOException("Invalid authoritative snapshot header");
+            // Keep the exact immutable values checked in this pass.
+            List<Avatar> checked=new ArrayList<>(MAX_AVATARS);
             int previous=0;
             for(Avatar avatar:avatars){
-                if(avatar==null||avatar.playerId<=previous)
+                if(checked.size()==MAX_AVATARS||avatar==null||avatar.playerId<=previous)
                     throw new IOException("Duplicate or unordered avatar ID");
                 previous=avatar.playerId;
+                checked.add(avatar);
             }
-            if(avatars.get(0).playerId!=1)
+            if(checked.isEmpty()||checked.get(0).playerId!=1)
                 throw new IOException("Missing original host");
             this.session=session.clone();this.token=token;
             rosterRevision=revision;sceneEpoch=epoch;this.tick=tick;
-            this.avatars=Collections.unmodifiableList(new ArrayList<>(avatars));
+            this.avatars=Collections.unmodifiableList(checked);
         }
         public boolean matches(RoomStoryWire.Ticket ticket){
             return ticket!=null&&

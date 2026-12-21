@@ -43,7 +43,7 @@ public final class RoomNpcWorldWire {
    }
    this.session=session.clone();this.token=token;this.revision=revision;
    this.epoch=epoch;this.tick=tick;this.part=part;this.parts=parts;
-   this.npcs=Collections.unmodifiableList(new ArrayList<>(npcs));
+   this.npcs=Collections.unmodifiableList(npcs);
   }
   public boolean matches(RoomStoryWire.Ticket t){
    return t!=null&&MessageDigest.isEqual(session,t.session())&&
@@ -69,21 +69,34 @@ public final class RoomNpcWorldWire {
      token==t.token&&revision==t.rosterRevision&&epoch==t.sceneEpoch;
   }
  }
+ // Private Chunk construction only takes owned lists. Freeze the full
+ // producer sequence once so the boundary between slots cannot change.
+ private static List<Npc> checkedCopy(List<Npc> source,int limit)throws IOException{
+  if(source==null||source.size()>limit)throw new IOException("Too many NPC sources");
+  List<Npc> checked=new ArrayList<>(limit);
+  int prior=-1;
+  for(Npc n:source){
+   if(checked.size()==limit||n==null||n.slot<=prior)throw new IOException("Invalid NPC ordering");
+   checked.add(n);prior=n.slot;
+  }
+  return checked;
+ }
  public static Chunk chunk(RoomStoryWire.Ticket t,int tick,int part,
                            int parts,List<Npc> npcs)throws IOException {
   if(t==null)throw new IOException("No authenticated story");
   return new Chunk(t.session(),t.token,t.rosterRevision,t.sceneEpoch,
-                   tick,part,parts,npcs);
+                   tick,part,parts,checkedCopy(npcs,PER_CHUNK));
  }
  public static List<Chunk> split(RoomStoryWire.Ticket t,int tick,
                                  List<Npc> npcs)throws IOException{
-  if(t==null||npcs==null||npcs.size()>MAX_NPCS)
-   throw new IOException("Too many NPC sources");
-  int prior=-1;
-  for(Npc n:npcs){if(n==null||n.slot<=prior)throw new IOException("Invalid NPC ordering");prior=n.slot;}
-  if(npcs.size()<=PER_CHUNK)return Collections.singletonList(chunk(t,tick,0,1,npcs));
-  return Arrays.asList(chunk(t,tick,0,2,npcs.subList(0,PER_CHUNK)),
-                       chunk(t,tick,1,2,npcs.subList(PER_CHUNK,npcs.size())));
+  if(t==null)throw new IOException("No authenticated story");
+  List<Npc> checked=checkedCopy(npcs,MAX_NPCS);
+  byte[] session=t.session();
+  if(checked.size()<=PER_CHUNK)return Collections.singletonList(
+      new Chunk(session,t.token,t.rosterRevision,t.sceneEpoch,tick,0,1,checked));
+  return Arrays.asList(
+      new Chunk(session,t.token,t.rosterRevision,t.sceneEpoch,tick,0,2,checked.subList(0,PER_CHUNK)),
+      new Chunk(session,t.token,t.rosterRevision,t.sceneEpoch,tick,1,2,checked.subList(PER_CHUNK,checked.size())));
  }
  public static byte[] encode(Chunk c)throws IOException{
   if(c==null)throw new IOException("No host NPC chunk");

@@ -13,6 +13,15 @@ public final class RoomNpcWorldWireTest {
   List<RoomNpcWorldWire.Npc> list=new ArrayList<>();
   for(int i=0;i<32;i++)list.add(new RoomNpcWorldWire.Npc(i,i*100,500,-300,1000+i,i%2));
   List<RoomNpcWorldWire.Chunk> parts=RoomNpcWorldWire.split(ticket,44,list);
+  // A second read of producer storage would duplicate slot 23 across chunks.
+  List<RoomNpcWorldWire.Npc> changing=new AbstractList<>(){
+   public int size(){return list.size();}
+   public RoomNpcWorldWire.Npc get(int i){return list.get(i==24?23:i);}
+   public Iterator<RoomNpcWorldWire.Npc> iterator(){return list.iterator();}
+  };
+  var stable=RoomNpcWorldWire.split(ticket,44,changing);
+  for(int i=0;i<2;i++)
+   ok(Arrays.equals(RoomNpcWorldWire.encode(parts.get(i)),RoomNpcWorldWire.encode(stable.get(i))));
   ok(parts.size()==2);
   RoomNpcWorldWire.Chunk a=RoomNpcWorldWire.parse(RoomWire.decode(RoomNpcWorldWire.encode(parts.get(0))));
   RoomNpcWorldWire.Chunk b=RoomNpcWorldWire.parse(RoomWire.decode(RoomNpcWorldWire.encode(parts.get(1))));
@@ -20,6 +29,15 @@ public final class RoomNpcWorldWireTest {
      RoomNpcWorldWire.encode(b).length<=RoomWire.MAX_FRAME);
   RoomNpcWorldWire.World world=RoomNpcWorldWire.complete(a,b);
   ok(world.matches(ticket)&&world.npcs.size()==32&&world.tick==44);
+  byte[] duplicate=RoomNpcWorldWire.encode(a);
+  duplicate[duplicate.length-18]=22; // repeat the previous slot in a full chunk
+  reject(()->RoomNpcWorldWire.parse(RoomWire.decode(duplicate)));
+  List<RoomNpcWorldWire.Npc> reused=new ArrayList<>(list);
+  var copy=RoomNpcWorldWire.split(ticket,44,reused);
+  reused.clear();
+  ok(RoomNpcWorldWire.complete(copy.get(0),copy.get(1)).npcs.equals(list));
+  try{copy.get(1).npcs.clear();throw new AssertionError("mutable NPC chunk");}
+  catch(UnsupportedOperationException expected){}
   reject(()->RoomNpcWorldWire.complete(b,a));
   reject(()->RoomNpcWorldWire.complete(a,null));
   reject(()->RoomNpcWorldWire.complete(a,
