@@ -890,6 +890,7 @@ def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=
 def observe_unconfirmed_bodies(devices, before, last_end, report):
     # 314: inside clip samples but intermittent exact colors. These later
     # frames are diagnostic only, never substitutes for gesture endpoints.
+    settle_start = last_end
     for sample in range(3):
         frames = {}
         try:
@@ -907,6 +908,12 @@ def observe_unconfirmed_bodies(devices, before, last_end, report):
                 measure_capture(frames[viewer], viewer, result[role])
             report.setdefault("samples", []).append(result)
             last_end = end
+            # Short captures may each have only a crossing bucket. Reparse
+            # the continuous trace, excluding the first bucket just once.
+            if sample:
+                report["settle_present"] = {
+                    role: pair_present_interval(settle_start[i], end[i])
+                    for i, role in enumerate(("host", "guest"))}
         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
             report["stopped"] = "capture-unavailable"
             return

@@ -601,10 +601,13 @@ class MotionTests(unittest.TestCase):
                 return (960, 540, 123, 456, {"private": 1})
             report = {}
             with patch("dual_runner.record_gpu_interval") as gpu, \
+                 patch("dual_runner.pair_present_interval", return_value={"status": "partial"}) as present, \
                  patch("dual_runner.capture_scene_snapshot", side_effect=range(6)), \
                  patch("dual_runner.action_interval", side_effect=[{}, None if revoke else {}, {}]) as check, \
                  patch("dual_runner.measure_capture", side_effect=measure) as read:
-                observe_unconfirmed_bodies(devices, [], ["previous"], report)
+                observe_unconfirmed_bodies(devices, [], ["host-start", "guest-start"], report)
+            self.assertEqual([c.args for c in present.call_args_list], [] if revoke else [
+                ("host-start", 2), ("guest-start", 3), ("host-start", 4), ("guest-start", 5)])
             self.assertEqual(len(report["samples"]), count)
             self.assertEqual(gpu.call_count, count)
             self.assertEqual(read.call_count, 2*count)
@@ -615,6 +618,28 @@ class MotionTests(unittest.TestCase):
             for device in devices:
                 device.capture.assert_called_with("body-settle", pixels_only=True)
                 device.adb.assert_not_called()
+
+    def test_settle_present_recovers_complete_buckets_without_reusing_motion(self):
+        from dual_runner import observe_unconfirmed_bodies, host_action_allowed
+        from test_scene_gap_summary import row, snap
+        from unittest.mock import Mock
+        devices = (Mock(), Mock())
+        for device in devices:
+            device.capture.return_value = ("private", None)
+        def history(n, gap=False):
+            return snap(row(1, b"anchor"), *(row(i+1, b"BO_PAIR_PRESENT_5_N%d_F%d_0_1_0" %
+                        (i+int(gap and i==3), i)) for i in range(1, n+1)))
+        report = {}
+        with patch("dual_runner.capture_scene_snapshot", side_effect=[
+                history(n, guest) for n in (1, 2, 3) for guest in (False, True)]), \
+             patch("dual_runner.action_interval", return_value={}), \
+             patch("dual_runner.measure_capture"):
+            observe_unconfirmed_bodies(devices, [], [history(0), history(0)], report)
+        self.assertTrue(all(x["present_windows"]["settle"]["host"]["status"] == "partial"
+                            for x in report["samples"]))
+        self.assertEqual(report["settle_present"]["host"]["present_calls"]["no_request"], 5)
+        self.assertEqual(report["settle_present"]["guest"], {"status": "present-sequence-gap"})
+        self.assertFalse(host_action_allowed(report))
 
     def test_host_action_requires_each_direction(self):
         from dual_runner import host_action_allowed
