@@ -1,3 +1,6 @@
+## 2026-12-21 — [بناء 323](https://github.com/alwansan/BO/actions/runs/50734366122) من 0b8f5acbbf919422e7d405c34466fb3bac618d5e
+أُرسل مرة واحدة. افحص البصمات والاختبارات وOFFLINE_PREVIEW وآخر تشغيل قبل مختبر dual واحد عبر fixture-provider. لا تكرر 304–322. [الحالة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/STATE.json). لم يثبت اللعب المشترك. تعطل git diff المحلي عند المقارنة مع رأس بعيد؛ تأكد تطابق الملفات السبعة عبر hash-object وrev-parse.
+
 ## 2026-12-21 — [322](https://github.com/alwansan/BO/actions/runs/50728629113) مكتمل، لا تكرر 304–322
 نجح البدء وظهرت هيئتان متقابلتان بعد حركة الضيف وفي ثالث عينة استقرار، دون إثبات حركة مستقلة أو إطلاق نار. غاب طلب الرسم عند الضيف 36/59 أثناء الحركة و11/18 عند الاستقرار. سُجل غياب بيانات العالم مرة على الأقل. صمت Bink رغم دخول المرحلة. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview322-dual.json).
 بعد 322: 0d156c7d30d64543af8ac11441aafe8b305da612، نجح 178 اختبارًا و16 للتجهيز وثلاثة اختبارات TLS بمحاكاة المحرك. تحقق من RoomSession 11c8bfe5bb46cac99cf2b90da2aef813cee41b061e9b00e5cca013a758845062 ثم قارن baseline_pairs وفجوات المصدر والاستلام وانتهاء الطابور وpresent_calls. لا تمدد الصلاحية ولا تستبدل نهايات الحركة.
