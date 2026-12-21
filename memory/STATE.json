@@ -1,4 +1,5 @@
 {
+  "dec21HostSourceGapCi":{"source":"72e60303f86c0662f43deede0737fe414065d722","passed":[50805169094,50805169128,50805169200,50805169113]},
   "dec21HostSourceGap":{"date":"2026-12-21","source":"72e60303f86c0662f43deede0737fe414065d722","run":50803653646,"job":156783823576,"statusAtRecord":"in_progress","evidence":"memory/evidence/2026-12-21-host-source-gap.json","sharedGameplay":false},
   "dec21Preview332Build":{"date":"2026-12-21","version":332,"source":"65a69232fd43a704d49f0cbffba4afd45e396d1f","lab":"610260a4712bfd022acb9eeafa1e15050ff7cdaf","build":50801246785,"run":50803653646,"job":156783823576,"statusAtRecord":"in_progress","evidence":"memory/evidence/2026-12-21-preview332-build.json","sharedGameplay":false},
   "dec21Preview332Dispatch":{"date":"2026-12-21","source":"65a69232fd43a704d49f0cbffba4afd45e396d1f","testedSource":"4e5d1b14fcfd2d12867df482a5877166cfb65ea1","sourceChecksPassed":[50800605563,50800605517,50800605583,50800605505,50800605688],"build":50801246785,"statusAtRecord":"in_progress","dualStartedAtRecord":false,"evidence":"memory/evidence/2026-12-21-preview332-dispatch.json","sharedGameplay":false},
