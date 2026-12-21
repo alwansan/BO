@@ -1,0 +1,64 @@
+{
+  "version": 328,
+  "build": 50770769360,
+  "source": "5b1a0b6c75ae1482f368c956b45124de9f03342a",
+  "lab": "8394ef6417ef4fdead2aa69d9c895f806ca6a15e",
+  "run": 50772625962,
+  "job": 156678846727,
+  "workflowNumber": 133,
+  "apkSha256": "4df5b8c7a7396dea0a0bf65ae22dcfa95df6f8277199ed40fc22cb3abeaec476",
+  "apkBytes": 22363287,
+  "evidence": "memory/evidence/2026-12-21-preview328-build.json",
+  "statusAtRecord": "in_progress",
+  "sharedGameplay": false,
+  "postDispatch": "4ffc76bc934a04afd54c94d92266f204cf44e601",
+  "ciAtRecord": [
+    [
+      50773073435,
+      "success"
+    ],
+    [
+      50773073638,
+      "in_progress"
+    ]
+  ],
+  "observer": 156672628616,
+  "candidate": 156672945479,
+  "observerSuites": [
+    16,
+    10
+  ],
+  "candidateSuites": [
+    15,
+    32
+  ],
+  "encryptedArtifact": 17426015595,
+  "metadataArtifact": 17425611793,
+  "checks": {
+    "apk_built": true,
+    "room_wire_version": 14,
+    "room_profile": 14,
+    "debug_signature_verified": true,
+    "probe_jni_export_verified": true,
+    "src/game/hooks.cpp": "42f4629e0bd8232a76dbbe64be1c261a3b301eb6fdf8e41f0a75532c3ba6df37",
+    "native/vulkan.cpp": "8a36c815f829800f3223416309a08d305fb41373c533250a2c82f1bd823fe0e7",
+    "src/coop/room_mod_human_presentation.hpp": "c0bc48a4b7bc5812413ac21086961c127c55f5ef58f562ba807233c9febe763f",
+    "app/src/main/java/com/racas/black/GameImporter.java": "28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3",
+    "app/src/main/java/com/racas/black/coop/RoomSession.java": "462803aa8f3db8dc82b4f9f95dd46d4e48765fecb831e3b66bc9549602d88391",
+    "app/src/main/java/com/racas/black/coop/RoomTls.java": "2b78d033211eba623c149dbc5f8ba3c87eb24d7083445a3f42b536940b217c29",
+    "app/src/main/java/com/racas/black/coop/RoomDiagnostics.java": "d84c1bb4739ea1182db85a77168994bdf2669f32da134ec19ee59028f2560da7"
+  },
+  "offline304": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "labMode": "dual",
+  "isoMode": "fixture-provider",
+  "requestedRenderPercent": 67,
+  "requestedGuestNiceDelta": 3,
+  "postDispatchTests": "An extra ready native lane was accepted on 8394ef6. After exact membership checks, 12 mismatches across two stages and matching controls passed. Targeted and full mission barrier ASan/UBSan passed (leak detection off). Full test required generating Java/JNI input in the Termux temp directory after missing fixture and loader path failures. Verified both source blobs.",
+  "limits": "Synthetic input observation only. No controller dispatch, engine writes, native actor activation or gameplay proof. Roster change outside build 328."
+}

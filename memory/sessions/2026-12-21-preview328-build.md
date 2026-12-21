@@ -1,0 +1,3 @@
+## 2026-12-21 — تابع [تجربة 328](https://github.com/alwansan/BO/actions/runs/50772625962) للمهمة 156678846727. لا تكرر 304–328.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50770769360) من 5b1a0b6c75ae1482f368c956b45124de9f03342a و73 اختبارًا والتوقيع وJNI والبصمات السبع. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview328-build.json). عند الاكتمال اقرأ room_joined وتحقق من التصحيح الخلفي والاتجاه والصلاحية قبل الحركة وأثناءها والظهور المتبادل. العالم المشترك غير مكتمل.
+بعد الإطلاق أصلح 4ffc76bc934a04afd54c94d92266f204cf44e601 قبول لاعب إضافي خارج قائمة المهمة عند فحص التحكم. نجح اختبار الحاجز مع ASan/UBSan وبيانات Java/JNI اصطناعية. لم تُفعّل منافذ أو أجسام إضافية. راجع CI في dec21Preview328Build.
