@@ -345,6 +345,20 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                         [](const auto&)noexcept{return true;}));
                     assert(!visits);
                 }
+                // The first frame callback must not repair an invalid
+                // caller-supplied generation before the rows are pinned.
+                auto invalid=bindings;
+                ++invalid[0].actorGeneration;
+                unsigned repairs=0;
+                assert(!ReadCommittedHostActorFrame(host,ticket,lanes,
+                    scene.originalScene,frame,42,updated,generations,
+                    std::span<const HostActorPoseBinding>(invalid.data(),count),
+                    [&](const HostActorPoseBinding& b)noexcept -> const PoseMemory& {
+                        ++visits;return memories[b.peer];
+                    },[&](const auto&...)noexcept{
+                        ++repairs;invalid=bindings;return true;
+                    },[](const auto&)noexcept{return true;}));
+                assert(!repairs&&!visits);
                 // A provider may retire the generation of another member
                 // while inspecting this one. Stop before the next read.
                 for(unsigned fault=0;fault<3;++fault){
@@ -364,6 +378,38 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                             return true;
                         }));
                     assert(readers==(fault==0?0u:1u)&&checks==(fault==2?1u:0u));
+                }
+                // A successful bounds check or word read can also retire
+                // another actor. No later access may use the stale roster.
+                struct RetiringReader {
+                    const PoseMemory& memory;
+                    uint64_t& generation;
+                    unsigned& accesses;
+                    unsigned retireAt;
+                    void after()const noexcept{
+                        if(++accesses==retireAt)++generation;
+                    }
+                    bool Contains(uint32_t address,uint32_t n)const noexcept{
+                        const bool ok=memory.Contains(address,n);
+                        after();return ok;
+                    }
+                    bool Read32(uint32_t address,uint32_t& value)const noexcept{
+                        const bool ok=memory.Read32(address,value);
+                        after();return ok;
+                    }
+                };
+                // Four span checks and seven words per raw observation.
+                for(unsigned retireAt:{1u,4u,5u,7u,10u,11u,12u,21u,22u,22u*count+1u}){
+                    auto live=generations;
+                    unsigned accesses=0;
+                    assert(!ReadCommittedHostActorFrame(host,ticket,lanes,
+                        scene.originalScene,frame,42,updated,live,
+                        std::span<const HostActorPoseBinding>(bindings.data(),count),
+                        [&](const HostActorPoseBinding& b)noexcept{
+                            return RetiringReader{memories[b.peer],live[b.peer==1?2:1],accesses,retireAt};
+                        },[](const auto&...)noexcept{return true;},
+                        [](const auto&)noexcept{return true;}));
+                    assert(accesses==retireAt);
                 }
                 const auto captured=ReadCommittedHostActorFrame(host,ticket,lanes,
                     scene.originalScene,frame,42,updated,generations,

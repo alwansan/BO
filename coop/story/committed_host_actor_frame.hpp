@@ -33,7 +33,7 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
     };
     if(!nativeScene||!frame||!revision||updated!=OriginalHumanUpdateStatus::Updated||
        (ticket.participants!=3&&ticket.participants!=7&&ticket.participants!=15)||
-       bindings.size()<2||bindings.size()>4||!scopeCurrent())
+       bindings.size()<2||bindings.size()>4||!identityCurrent())
         return std::nullopt;
     // Copy the exact frame's bindings before sampling. Keep the caller's
     // order for pass one, reverse it for pass two. Distinct full actor
@@ -54,7 +54,8 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
                 return std::nullopt;
         pinned[i]=b;seen|=bit;
     }
-    if(seen!=ticket.participants)return std::nullopt;
+    // Pin all caller-owned rows before invoking any external provider.
+    if(seen!=ticket.participants||!scopeCurrent())return std::nullopt;
     // A callback may replace a lane after the first read. Check every
     // binding before touching memory and again after the final callback.
     const auto actorsCurrent=[&]()noexcept{
@@ -75,7 +76,7 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
     for(std::size_t i=0;i<bindings.size();++i){
         const auto& b=pinned[i];
         if(!actorsCurrent())return std::nullopt;
-        const auto row=ReadHostActorPoseRow(b,memoryFor(b),currentActor);
+        const auto row=ReadHostActorPoseRow(b,memoryFor(b),currentActor,actorsCurrent);
         if(!row)return std::nullopt;
         rows[i]=*row;
     }
@@ -85,7 +86,7 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
     for(std::size_t i=bindings.size();i>0;--i){
         const auto& b=pinned[i-1];
         if(!actorsCurrent())return std::nullopt;
-        const auto row=ReadHostActorPoseRow(b,memoryFor(b),currentActor);
+        const auto row=ReadHostActorPoseRow(b,memoryFor(b),currentActor,actorsCurrent);
         const auto& first=rows[i-1];
         if(!row||row->nativeScene!=first.nativeScene||
            row->originalFrame!=first.originalFrame||

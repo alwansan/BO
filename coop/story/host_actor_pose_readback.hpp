@@ -19,10 +19,10 @@ struct HostActorPoseBinding {
 // Numeric addresses or successful reads cannot establish that lifetime.
 // Uses the pinned P1 layout only when the provider has independently proven
 // it applies to this actor. No allocation, calls, mutation or source age.
-template<class Memory,class Current>
+template<class Memory,class Current,class RosterCurrent>
 inline std::optional<HostWorldReadbackRow> ReadHostActorPoseRow(
     const HostActorPoseBinding& binding,const Memory& memory,
-    Current&& current)noexcept{
+    Current&& current,RosterCurrent&& rosterCurrent)noexcept{
     using namespace blackcoop;
     const auto b=binding;
     if(!b.nativeScene||!b.actorGeneration||!b.originalFrame||
@@ -30,19 +30,24 @@ inline std::optional<HostWorldReadbackRow> ReadHostActorPoseRow(
        b.flags<0||b.flags>3||uint64_t(b.actor)+0xFcu>0x100000000ull)
         return std::nullopt;
     constexpr std::array<uint32_t,5> offsets{0xA0u,0xA4u,0xA8u,0xF0u,0xF8u};
+    // A successful provider call can still revoke the frame's ownership.
+    // Check the local roster without calling an external witness per word.
+    const auto contains=[&](uint32_t address,uint32_t n)noexcept{
+        return memory.Contains(address,n)&&rosterCurrent();
+    };
+    const auto word=[&](uint32_t address,uint32_t& value)noexcept{
+        return memory.Read32(address,value)&&rosterCurrent();
+    };
     auto read=[&](std::array<uint32_t,5>& raw)noexcept{
-        if(!current(b)||!memory.Contains(b.actor,4u)||
-           !memory.Contains(b.actor+0xC4u,4u)||
-           !OriginalPlayerVectorReadable(b.actor,0xA0u,
-               [&](uint32_t address,uint32_t n)noexcept{return memory.Contains(address,n);})||
-           !OriginalPlayerVectorReadable(b.actor,0xF0u,
-               [&](uint32_t address,uint32_t n)noexcept{return memory.Contains(address,n);}))
+        if(!current(b)||!contains(b.actor,4u)||!contains(b.actor+0xC4u,4u)||
+           !OriginalPlayerVectorReadable(b.actor,0xA0u,contains)||
+           !OriginalPlayerVectorReadable(b.actor,0xF0u,contains))
             return false;
         uint32_t table=0,kind=0;
-        if(!memory.Read32(b.actor,table)||table!=0x28CFE0u||
-           !memory.Read32(b.actor+0xC4u,kind)||kind!=2u)return false;
+        if(!word(b.actor,table)||table!=0x28CFE0u||
+           !word(b.actor+0xC4u,kind)||kind!=2u)return false;
         for(std::size_t i=0;i<raw.size();++i)
-            if(!memory.Read32(b.actor+offsets[i],raw[i]))return false;
+            if(!word(b.actor+offsets[i],raw[i]))return false;
         return current(b);
     };
     // A second bounded observation of the exact raw bits. No claim of
