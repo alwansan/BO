@@ -98,8 +98,53 @@ def fixture_launcher_wait_target(xml):
     return select_target(ET.tostring(buttons[0]), {"Wait"}, {"android"})
 
 
+def import_wait_target(xml):
+    nodes = list(ET.fromstring(xml).iter("node"))
+    if any(n.get("package") != "android" for n in nodes):
+        return None
+    titles = [n.get("text") for n in nodes if n.get("resource-id") == "android:id/alertTitle"]
+    owners = {"BLACK Co-op NETWORK TEST isn't responding": "app",
+              "Files isn't responding": "picker"}
+    if len(titles) != 1 or titles[0] not in owners:
+        return None
+    buttons = [n for n in nodes if n.get("resource-id") == "android:id/aerr_wait"]
+    if (len(buttons) != 1 or buttons[0].get("text") != "Wait"
+            or any(buttons[0].get(k) != "true" for k in ("enabled", "clickable"))):
+        return None
+    target = select_target(ET.tostring(buttons[0]), {"Wait"}, {"android"})
+    return (owners[titles[0]], target) if target else None
+
+
+def fixture_import_wait(xml, package, serial, adb, summary):
+    if (package != "org.bocoop.black.roomnet" or not summary.get("chooser_tap_attempted")
+            or summary.get("iso_filename_selected") is not False or summary.get("picker_observed")
+            or summary.get("fixture_import_wait_attempted")):
+        return False
+    candidate = import_wait_target(xml)
+    if not candidate:
+        return False
+    from ui_capture import fresh_ui_xml
+    require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
+    summary["fixture_import_wait_attempted"] = True
+    if import_wait_target(fresh_ui_xml(adb, "bo-import-wait")) == candidate:
+        owner, target = candidate
+        adb("shell", "input", "touchscreen", "tap", *map(str, target))
+        summary["fixture_import_wait_sent"] = owner
+    # Discard the old hierarchy even when the dialog vanished during validation.
+    return True
+
+
 def observe_picker(xml, packages, summary):
     nodes = list(ET.fromstring(xml).iter("node"))
+    if summary.get("chooser_tap_attempted") and not summary.get("picker_observed"):
+        # Describe the first fresh hierarchy after the tap without exporting
+        # window text, package names or coordinates. Never authorize input here.
+        owners = {node.get("package") for node in nodes}
+        state = ("empty" if not owners else "picker" if owners <= packages else
+                 "app" if owners == {"org.bocoop.black.roomnet"} else
+                 "system" if owners == {"android"} else "other")
+        summary.setdefault("first_after_chooser", state)
+        summary["last_before_picker"] = state
     if nodes and all(node.get("package") in packages for node in nodes):
         summary["picker_observed"] = True
         if summary.get("chooser_action_attempted"):
@@ -448,7 +493,10 @@ def run(args):
             confirmation = immersive_confirmation_target(xml)
             imported = import_confirmation_target(xml, args.package)
             launcher_wait = fixture_launcher_wait_target(xml)
-            if (launcher_wait and args.iso_mode == "fixture-provider"
+            if args.iso_mode == "fixture-provider" and fixture_import_wait(
+                    xml, args.package, args.serial, adb, summary):
+                pass
+            elif (launcher_wait and args.iso_mode == "fixture-provider"
                     and not summary.get("fixture_launcher_wait_attempted")):
                 require_emulator_fixture(args.serial, adb("shell", "getprop", "ro.kernel.qemu"))
                 adb("shell", "input", "touchscreen", "tap", *map(str, launcher_wait))

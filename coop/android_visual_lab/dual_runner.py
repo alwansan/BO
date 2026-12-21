@@ -1166,11 +1166,17 @@ def bootstrap_result(report, result, summary, role):
               "iso_filename_selected", "provider_empty_root_recovery_exhausted",
               "native_image_opened", "original_menu_ocr_observed_not_gameplay",
               "app_process_present", "picker_still_visible", "baseline_ready",
-              "fixture_launcher_wait_attempted", "chooser_tap_attempted",
+              "fixture_launcher_wait_attempted", "fixture_import_wait_attempted", "chooser_tap_attempted",
               "chooser_action_attempted", "chooser_action_accepted",
               "picker_observed", "picker_observed_after_action", "launch_immersive_tap")
     error = data.get("error")
     hints[role] = {key: data.get(key) is True for key in fields}
+    if hints[role]["chooser_tap_attempted"]:
+        if hints[role]["fixture_import_wait_attempted"] and data.get("fixture_import_wait_sent") in ("app", "picker"):
+            hints[role]["fixture_import_wait_sent"] = data["fixture_import_wait_sent"]
+        for key in ("first_after_chooser", "last_before_picker"):
+            if data.get(key) in ("empty", "picker", "app", "system", "other"):
+                hints[role][key] = data[key]
     step = data.get("provider_step")
     if step in ("picker-reset", "first-launch", "settings", "settings-relaunch", "picker-ui"):
         hints[role]["provider_step"] = step

@@ -1,4 +1,4 @@
-name: Classify existing 338 host import transition
+name: Replay the 338 host import guard without emulator input
 on:
   push:
     branches: [experiment/black-coop]
@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: coop/android_visual_lab
       - name: Verify pinned 50868511046 evidence
         env:
           GH_TOKEN: ${{ github.token }}
@@ -19,7 +23,7 @@ jobs:
           gh api repos/alwansan/BO/actions/artifacts/17467474977/zip > paired.zip
           echo "4ec28848385e72c4cf98661e49559942bd54d5e39461aed3f079e9a1c76808de  paired.zip" | sha256sum -c -
           unzip -p paired.zip evidence.tar.gz.cms > paired.cms
-      - name: Classify host UI with fixed labels only
+      - name: Check actual guard against archived hierarchies
         shell: bash
         env:
           PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
@@ -31,33 +35,29 @@ jobs:
           printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
             -inkey /dev/stdin -in paired.cms -out paired.tar.gz
           unset PRIVATE_KEY
-          python3 - <<'PY'
+          PYTHONPATH="$GITHUB_WORKSPACE/coop/android_visual_lab" python3 -B - <<'PY'
           import re, tarfile, xml.etree.ElementTree as ET
-          packages = {'org.bocoop.black.roomnet':'app','android':'system',
-                      'com.android.documentsui':'picker','com.google.android.documentsui':'picker',
-                      'com.google.android.apps.nexuslauncher':'launcher','com.android.systemui':'system-ui',
-                      'com.google.android.permissioncontroller':'permission'}
-          known = ('choose iso','game.iso','black lab iso','viewing full screen','got it','wait',
-                   'close app','allow','ok','open','cancel','start capture','import failed',
-                   'downloads','recent','show roots','show navigation drawer','game imported',
-                   'just once','always','retry','settings','not responding','files')
+          from runner import import_wait_target, fixture_import_wait
+          from unittest.mock import Mock, patch
+          screens = []
           with tarfile.open('paired.tar.gz','r:gz') as archive:
               for item in sorted(archive,key=lambda x:x.name):
-                  m = re.fullmatch(r'\./bootstrap-host/(01-launch|02-import-0[0-9]|02-import-1[0-5]|startup-00|startup-23)(\.xml|-focus\.txt)',item.name)
+                  m = re.fullmatch(r'\./bootstrap-host/02-import-(0[0-9]|1[0-5])\.xml',item.name)
                   if not m or not item.isreg() or item.size > 2000000: continue
-                  data = archive.extractfile(item).read()
-                  if m[2] == '-focus.txt':
-                      focus = [line for line in data.splitlines() if b'mCurrentFocus=' in line]
-                      print('FOCUS338',m[1],next((v for k,v in packages.items() if len(focus)==1 and k.encode()+b'/' in focus[0]),'other'))
-                      continue
-                  nodes = list(ET.fromstring(data).iter('node'))
-                  tags = {packages.get(n.get('package'),'other') for n in nodes}
-                  for n in nodes:
-                      text = n.get('text','').lower()
-                      tags.update(k for k in known if k in text or k == n.get('content-desc','').lower())
-                      if n.get('resource-id')=='android:id/alertTitle': tags.add('dialog')
-                      if text=='choose iso':
-                          tags.add('enabled' if n.get('enabled')==n.get('clickable')=='true' else 'disabled')
-                          tags.add('positive' if n.get('resource-id')=='android:id/button1' else 'other-button')
-                  print('PICKER338',m[1],sorted(tags) or ['empty'])
+                  assert int(m[1]) == len(screens)
+                  screens.append(archive.extractfile(item).read())
+          assert len(screens) == 16
+          nodes = list(ET.fromstring(screens[0]).iter('node'))
+          titles = [n.get('text','').lower() for n in nodes if n.get('resource-id')=='android:id/alertTitle']
+          print('TITLE338',len(titles),[k for k in ('black','files','launcher','system','google','responding','media','settings','android','process') if any(k in t for t in titles)])
+          print('WAIT338',sum(n.get('resource-id')=='android:id/aerr_wait' and n.get('enabled')==n.get('clickable')=='true' for n in nodes))
+          report = dict(chooser_tap_attempted=True,iso_filename_selected=False)
+          adb = Mock(return_value=b'1')
+          for first, second in zip(screens,screens[1:]):
+              with patch('ui_capture.fresh_ui_xml',return_value=second):
+                  fixture_import_wait(first,'org.bocoop.black.roomnet','emulator-5554',adb,report)
+          hits = sum(import_wait_target(xml) is not None for xml in screens)
+          taps = sum(c.args[:4]==('shell','input','touchscreen','tap') for c in adb.call_args_list)
+          print('REPLAY338',hits,taps,report.get('fixture_import_wait_sent'))
+          assert hits==16 and taps==1
           PY

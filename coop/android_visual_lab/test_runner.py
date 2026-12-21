@@ -11,6 +11,47 @@ from runner import contains_package, drawer_entry_target, fixture_launcher_wait_
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def test_import_wait_is_scoped_revalidated_and_once_only(self):
+        from runner import fixture_import_wait, observe_picker
+        from unittest.mock import Mock
+        app = "org.bocoop.black.roomnet"
+        xml = ('<hierarchy><node package="android" resource-id="android:id/alertTitle" '
+               'text="BLACK Co-op NETWORK TEST isn&apos;t responding"/>'
+               '<node package="android" resource-id="android:id/aerr_wait" text="Wait" '
+               'enabled="true" clickable="true" bounds="[10,20][30,40]"/></hierarchy>')
+        files = xml.replace("BLACK Co-op NETWORK TEST", "Files")
+        adb = Mock(return_value=b"1")
+        base = dict(chooser_tap_attempted=True, iso_filename_selected=False)
+        def handle(screen, report, serial="emulator-5554"):
+            return fixture_import_wait(screen, app, serial, adb, report)
+        for bad in (xml.replace("BLACK Co-op NETWORK TEST", "Other"), xml.replace("true", "false"),
+                    xml.replace("android\"", "other\"", 1), xml.replace("aerr_wait", "aerr_close"),
+                    xml.replace('text="Wait"', 'text="Close app"'), "<hierarchy/>"):
+            self.assertFalse(handle(bad, base))
+        for field in ("picker_observed", "iso_filename_selected", "fixture_import_wait_attempted"):
+            self.assertFalse(handle(xml, dict(base, **{field: True})))
+        self.assertFalse(handle(xml, dict(base, chooser_tap_attempted=False)))
+        adb.assert_not_called()
+        with self.assertRaises(ValueError):
+            handle(xml, base, "phone")
+        for first, second, sent in ((xml, xml, "app"), (files, files, "picker"),
+                                    (xml, files, None), (xml, "<hierarchy/>", None),
+                                    (xml, xml.replace("30,40", "50,60"), None)):
+            adb.reset_mock()
+            report = base.copy()
+            observe_picker(first, {"picker"}, report)
+            with patch("ui_capture.fresh_ui_xml", return_value=second):
+                self.assertTrue(handle(first, report))
+                self.assertFalse(handle(first, report))
+            self.assertEqual(report.get("fixture_import_wait_sent"), sent)
+            self.assertEqual(adb.call_count, 2 if sent else 1)
+            if sent:
+                adb.assert_called_with("shell", "input", "touchscreen", "tap", "20", "30")
+            self.assertNotIn("picker_observed", report)
+            observe_picker('<node package="picker"/>', {"picker"}, report)
+            self.assertEqual(report["first_after_chooser"], "system")
+            self.assertEqual(report["last_before_picker"], "picker")
+
     def test_picker_observation_is_independent_of_click_and_import(self):
         from runner import observe_picker
         report = {}
