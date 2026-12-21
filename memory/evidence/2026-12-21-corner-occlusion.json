@@ -1,0 +1,14 @@
+{
+  "source": "7eda78a0178ed40bd4549685608d2c710a5783cd",
+  "base": "f7dc9b969f9f8a18d962d6a130c3129ab6a38a11",
+  "evidence": "memory/evidence/2026-12-21-corner-occlusion.json",
+  "run": 50722272337,
+  "job": 156517037363,
+  "statusAtRecord": "in_progress",
+  "usedBy321": false,
+  "visualTests": 175,
+  "syntheticOnly": true,
+  "red": "Stationary body with an eight-pixel side crop and eight-pixel foot crop on stable textured background returned passive_view_shift=True.",
+  "green": "Both palettes, left and right crops and reveals rejected. Translation, head motion and bilateral perspective scale checks passed.",
+  "limitation": "An off-center scale with a stationary edge can now be missed. Neither edge motion nor stable background establishes reciprocal gameplay."
+}
