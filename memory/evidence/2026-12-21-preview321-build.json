@@ -1,0 +1,54 @@
+{
+  "version": 321,
+  "source": "5201d635fad49030943ce44d039fa299059a0ee8",
+  "lab": "124882f1187c5a55612078120b986ea52caa084e",
+  "build": 50720672190,
+  "run": 50722272337,
+  "job": 156517037363,
+  "apkSha256": "82f84e80b0ff2feec126b9ab441059b6581ec6b2e308bc8a9899a70fcf7e7b00",
+  "apkBytes": 22361959,
+  "evidence": "memory/evidence/2026-12-21-preview321-build.json",
+  "statusAtRecord": "in_progress",
+  "postDispatch": "2cbf244d0839e48a8d44ec11f5e0f2c5632814bd",
+  "observer": 156511931619,
+  "candidate": 156512204319,
+  "observerSuites": [
+    16,
+    10
+  ],
+  "encryptedArtifact": 17403734844,
+  "metadataArtifact": 17404661671,
+  "checks": {
+    "room_wire_version": 14,
+    "room_profile": 14,
+    "debug_signature_verified": true,
+    "probe_jni_export_verified": true,
+    "src/game/hooks.cpp": "310130a9d247da38b24be26d3f9808da08008baa25607d94ac1abc8aa791b2ae",
+    "native/vulkan.cpp": "8a36c815f829800f3223416309a08d305fb41373c533250a2c82f1bd823fe0e7",
+    "src/coop/room_mod_human_presentation.hpp": "c0bc48a4b7bc5812413ac21086961c127c55f5ef58f562ba807233c9febe763f",
+    "app/src/main/java/com/racas/black/GameImporter.java": "28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3",
+    "app/src/main/java/com/racas/black/coop/RoomSession.java": "2d4e0ad670033d3bad07069ed611ab376aff429d6dc14863d3691b438aa29335"
+  },
+  "workflowNumber": 126,
+  "labMode": "dual",
+  "isoMode": "fixture-provider",
+  "offline304": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "preflight": "success",
+  "privateInputVerification": "success",
+  "sharedGameplayVerified": false,
+  "postDispatchOnly": {
+    "sha": "2cbf244d0839e48a8d44ec11f5e0f2c5632814bd",
+    "tests": 175,
+    "partialSettleWindows": {
+      "319": 3,
+      "320": 4
+    },
+    "synthetic": "Continuous settle interval recovers two complete buckets from three partial reads. Reject guest sequence gap, exclude crossing and stop on journal change. No action permission."
+  }
+}
