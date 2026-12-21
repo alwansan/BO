@@ -1202,12 +1202,19 @@ def bootstrap_result(report, result, summary, role):
         hints[role]["launch_result"] = ("foreground-confirmed" if last.get("foreground_confirmed") is True
                                         else "accepted" if last.get("accepted") is True
                                         else "no-return" if last.get("returncode") is None else "unconfirmed")
-    hints[role]["status"] = ("ok" if not result.returncode and error is None and data.get("baseline_ready") is True
+    # Reject contradictory child reports before either role receives room input.
+    ready = (data.get("baseline_ready") is True and data.get("native_image_opened") is True
+             and data.get("app_process_present") is True and data.get("picker_still_visible") is False)
+    if "fixture_game_log_confirmed" in data:
+        ready = ready and all(data.get(key) is True for key in (
+            "fixture_game_log_confirmed", "document_provider_copy_verified",
+            "picker_observed", "iso_filename_selected"))
+    hints[role]["status"] = ("ok" if not result.returncode and error is None and ready
                              else error if error in ("BaselineNotReady", "RuntimeError", "TimeoutExpired",
                                                      "CalledProcessError", "ValueError", "ParseError")
                              else "failed")
     result.check_returncode()
-    if data.get("baseline_ready") is not True or error is not None:
+    if not ready or error is not None:
         raise RuntimeError("Incomplete bootstrap")
     return data
 

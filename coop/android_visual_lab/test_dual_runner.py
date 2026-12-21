@@ -1095,8 +1095,38 @@ class BootstrapTests(unittest.TestCase):
         report.read_text.return_value = '{}'
         with self.assertRaises(RuntimeError):
             bootstrap_result(report, subprocess.CompletedProcess([], 0), {}, "host")
-        report.read_text.return_value = '{"baseline_ready":true}'
+        import json
+        valid = dict(baseline_ready=True, native_image_opened=True,
+                     app_process_present=True, picker_still_visible=False)
+        for key in valid:
+            for value in (None, "private", not valid[key], int(valid[key])):
+                summary = {}
+                report.read_text.return_value = json.dumps(dict(valid, **{key: value}))
+                with self.assertRaises(RuntimeError):
+                    bootstrap_result(report, subprocess.CompletedProcess([], 0), summary, "host")
+                self.assertEqual(summary["bootstrap"]["host"]["status"], "failed")
+        report.read_text.return_value = json.dumps(valid)
         self.assertTrue(bootstrap_result(report, subprocess.CompletedProcess([], 0), {}, "host")["baseline_ready"])
+
+    def test_game_log_confirmation_requires_matching_picker_evidence(self):
+        import json
+        import subprocess
+        from unittest.mock import Mock
+        from dual_runner import bootstrap_result
+        valid = dict(baseline_ready=True, native_image_opened=True, app_process_present=True,
+                     picker_still_visible=False, fixture_game_log_confirmed=True,
+                     document_provider_copy_verified=True, picker_observed=True, iso_filename_selected=True)
+        report = Mock()
+        result = subprocess.CompletedProcess([], 0)
+        for key in ("document_provider_copy_verified", "picker_observed", "iso_filename_selected",
+                    "fixture_game_log_confirmed"):
+            report.read_text.return_value = json.dumps(dict(valid, **{key: False}))
+            with self.assertRaises(RuntimeError):
+                bootstrap_result(report, result, {}, "guest")
+        report.read_text.return_value = json.dumps(valid)
+        summary = {}
+        bootstrap_result(report, result, summary, "guest")
+        self.assertTrue(summary["bootstrap"]["guest"]["fixture_game_log_confirmed"])
 
 
 class RoomPanelTests(unittest.TestCase):

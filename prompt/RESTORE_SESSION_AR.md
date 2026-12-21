@@ -1,3 +1,6 @@
+## 2026-12-22 — بدأ [بناء 341](https://github.com/alwansan/BO/actions/runs/50902854159) مرة واحدة عند 85d9713. لا تكرر البناء أو تجارب 304–340.
+تحقق من المرشح 157127752361 والهوية والبصمات الـ22 وفحص المختبر اللاحق، وأعد قراءة قياس 304 قبل حجز الزوج وتحديث المتابعة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-22-preview341-build.md). افحص fixture_game_log_confirmed والمنتقي وroom_joined ثم world_windows.py دون تمديد 350ms.
+
 ## 2026-12-22 — نجح [PARSER340 1](https://github.com/alwansan/BO/actions/runs/50901742389) عند 165758a. راجع [فحص المصدر](https://github.com/alwansan/BO/actions/runs/50901742371) قبل حجز 341. لا تكرر 304–340.
 تغيّر التوثيق فقط بعد الاختبار. [بصمات 341](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview341-preflight.json). قراءة السجل المباشر والحركة المشتركة تنتظران التحقق الحي.
 
