@@ -1,3 +1,6 @@
+## 2026-12-21 — [بناء 321](https://github.com/alwansan/BO/actions/runs/50720672190) من 5201d635fad49030943ce44d039fa299059a0ee8
+أُرسل مرة واحدة. افحص النتيجة والبصمات ثم آخر مختبر قبل أي تجربة مزدوجة. لا تكرر 304–320. راجع [أحدث حالة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/STATE.json). الهدف ما زال غير مكتمل.
+
 ## 2026-12-21 — [320](https://github.com/alwansan/BO/actions/runs/50715969864) من 3361a2d مكتمل
 لا تكرر 304–320. نجح البدء، 18 عينة حركة داخل الإطار، وعند الاستقرار رأى المضيف الجسم مع الحذاءين 3/3 وغاب لون المضيف عند الضيف 7/7 في الحركة والاستقرار. فترات الضيف التسع جمعت التركيب وغياب الطلب. ZERO_BOTH_EMPTY أثناء forward3 فقط. لا إثبات متبادل أو إطلاق نار. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview320-dual.json).
 بعد 320: 3c92b2362753d3cdc604c36d604f90f2d62640d7، نجح 174 اختبارًا و16 للتجهيز وTLS لطرفين وأربعة بمصادر اصطناعية. افحص present_calls وguest-world-unavailable وguest-world-lost-during-pack وguest-world-advanced-during-pack في المختبر التالي. بصمة Vulkan 8a36c815f829800f3223416309a08d305fb41373c533250a2c82f1bd823fe0e7.
