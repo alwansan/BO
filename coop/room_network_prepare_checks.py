@@ -1358,6 +1358,11 @@ int main() {
             scan_gate=(root/'app/src/main/java/com/racas/black/coop/RoomScanGate.java').read_text(encoding='utf-8')
             self.assertIn('phase==RoomSession.Phase.IDLE || phase==RoomSession.Phase.ERROR',scan_gate)
             self.assertIn('RoomPresence.scan(',overlay)
+            join=overlay.split('private void join(String address,RoomPresence.Peer peer){',1)[1].split('private void scan()',1)[0]
+            self.assertIn('cancelScan.set(true);',join)
+            self.assertIn('displayedScan=null;\n            results.removeAllViews();\n            nextScan=0;',join)
+            self.assertIn('if(displayedScan==cancelled&&!closed&&tab==-103)join(target,peer);',overlay)
+            self.assertIn('RoomDiagnostics.event(route.routeEvent(networkError?lastRoute:null));',join)
             self.assertIn('dialog.setOnDismissListener',overlay)
             self.assertIn('shouldDismissGuestOnAuthenticatedFirstStage(',overlay)
             self.assertIn('MENU_GUEST_FIRST_STAGE_AUTO_DISMISSED',overlay)

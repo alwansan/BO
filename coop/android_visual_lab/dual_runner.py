@@ -23,7 +23,7 @@ from scene_gap_summary import (capture_snapshot, summarize_pair,
                                summarize_story_pair, summarize_gate_pair, summarize_film_interval,
                                summarize_confirm_interval, summarize_stage_opens, resource_open_hint,
                                touch_look_interval, body_gpu_interval, preview_target_interval,
-                               pair_present_interval, STORY_STEPS)
+                               pair_present_interval, STORY_STEPS, ROOM_ROW)
 
 
 def room_menu_back_key(tsv):
@@ -105,6 +105,26 @@ def join_failure(xml, package):
             if len(lines) >= 2 and lines[0] == "STATE: ERROR":
                 return messages.get(lines[1], "unknown")
     return "unknown"
+
+
+def discovery_routes(before, after):
+    """Diagnostic only. Never expose endpoints or use these events to retry."""
+    if (not before or not after or before.identity != after.identity or not before.room_rows
+            or after.room_rows[:len(before.room_rows)] != before.room_rows):
+        return []
+    allowed = {b"JOIN_ROUTE_SINGLE": "single", b"JOIN_ROUTE_MULTIPLE": "multiple",
+               b"JOIN_ROUTE_CHANGED": "changed", b"JOIN_ROUTE_REPEATED": "repeated",
+               b"JOIN_ROUTE_DIFFERENT_HOST": "different-host"}
+    routes = []
+    for row in after.room_rows[len(before.room_rows):]:
+        match = ROOM_ROW.fullmatch(row)
+        if not match or match[1] in (b"ROOM_LOG_EVENTS_DROPPED", b"ROOM_AUTOMATIC_LOG_BUFFER_OVERFLOW"):
+            return []
+        if match[1].startswith(b"JOIN_ROUTE_"):
+            if match[1] not in allowed or len(routes) >= 2:
+                return []
+            routes.append(allowed[match[1]])
+    return routes
 
 
 def confirm_pair(host, guest, label, summary):
@@ -1237,6 +1257,7 @@ def run(args):
         # The pair runs alone on a disposable runner with a fresh default room.
         summary["explicit_loopback_forwarding_installed"] = False
         summary["discovery_row_seen"] = False
+        discovery_before = capture_scene_snapshot(guest)
         for _ in range(3):
             time.sleep(3)
             _, xml = guest.capture("guest-discovery")
@@ -1272,7 +1293,11 @@ def run(args):
                 raise RuntimeError("Fixed local join address not confirmed by UI")
             if not guest.xml_press(xml, {"انضمام"}):
                 raise RuntimeError("Join action not visible")
-        confirm_pair(host, guest, label if summary["discovery_row_seen"] else None, summary)
+        try:
+            confirm_pair(host, guest, label if summary["discovery_row_seen"] else None, summary)
+        finally:
+            if summary["discovery_row_seen"]:
+                summary["discovery_routes"] = discovery_routes(discovery_before, capture_scene_snapshot(guest))
         summary["room_joined"] = True
         summary["pair_step"] = "verify-installed-pair"
         summary["installed_pair_matches_input"] = False

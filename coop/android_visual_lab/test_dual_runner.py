@@ -134,6 +134,23 @@ class DualRunnerTests(unittest.TestCase):
             self.assertEqual(summary["pair_step"], step)
             guest.xml_press.assert_not_called()
 
+    def test_discovery_route_hints_are_private_bounded_and_scoped(self):
+        from dual_runner import discovery_routes
+        from scene_gap_summary import Snapshot
+        def snap(*codes, pid=b"1"):
+            return Snapshot((pid, b"5", b"boot"), (), tuple(b"1795000000000 "+c for c in codes))
+        first, changed = b"JOIN_ROUTE_MULTIPLE", b"JOIN_ROUTE_CHANGED"
+        start = snap(b"ROOM_IDLE")
+        self.assertEqual(discovery_routes(start, snap(b"ROOM_IDLE", first, b"ROOM_ERROR", changed)),
+                         ["multiple", "changed"])
+        self.assertEqual(discovery_routes(start, snap(b"ROOM_IDLE", b"JOIN_ROUTE_SINGLE", b"JOIN_ROUTE_REPEATED")),
+                         ["single", "repeated"])
+        for end in (None, snap(first), snap(b"ROOM_IDLE", first, pid=b"2"),
+                    snap(b"ROOM_IDLE", first, b"JOIN_ROUTE_PRIVATE"),
+                    snap(b"ROOM_IDLE", first, changed, changed),
+                    snap(b"ROOM_IDLE", first, b"ROOM_LOG_EVENTS_DROPPED")):
+            self.assertEqual(discovery_routes(start, end), [])
+
     def test_discovery_network_retry_is_single_and_scoped(self):
         from dual_runner import confirm_pair, join_failure
         from unittest.mock import Mock

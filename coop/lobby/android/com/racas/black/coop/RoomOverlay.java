@@ -464,6 +464,7 @@ public final class RoomOverlay {
         dialog.dismiss();
     }
     private RoomPresence.Peer lastRoute;
+    private AtomicBoolean displayedScan;
     private void join(String address){join(address,null);}
     private void join(String address,RoomPresence.Peer peer){
         RoomSession.Status status=session.snapshot();
@@ -483,9 +484,15 @@ public final class RoomOverlay {
                 RoomPresence.Peer route=networkError?peer.routeAfterFailure(lastRoute):peer;
                 session.join(route.address.getHostAddress()+":"+route.info.port,
                     RoomPeerTrust.hex(route.info.fingerprint),name);
+                RoomDiagnostics.event(route.routeEvent(networkError?lastRoute:null));
                 lastRoute=route;
             }
             cancelScan.set(true);
+            // Retire the clicked scan, including queued clicks on detached
+            // rows. Only a new challenge may supply another Join button.
+            displayedScan=null;
+            results.removeAllViews();
+            nextScan=0;
             RoomDiagnostics.event("JOIN_REQUEST");notice.setText("جارٍ الانضمام تلقائياً…");
         }catch(Exception error){notice.setText("أدخل اسمك وعنوان IP صحيحاً للمضيف.");RoomDiagnostics.event("JOIN_INPUT_ERROR");}
     }
@@ -503,6 +510,7 @@ public final class RoomOverlay {
                 scanning.set(false);
                 if(closed||cancelled.get()||tab!=-103||
                    !RoomScanGate.canSearch(session.snapshot().phase))return;
+                displayedScan=cancelled;
                 results.removeAllViews();int count=peers==null?0:peers.size();RoomDiagnostics.event("SCAN_RESULTS_"+Math.min(count,32));
                 if(scanFailed)scanStatus.setText("تعذر البحث الآن. يمكنك استخدام عنوان IP يدوياً.");
                 else if(count==0)scanStatus.setText("لا أجهزة ظاهرة حالياً؛ البحث يتجدد تلقائياً. يمكنك استخدام عنوان IP.");
@@ -513,7 +521,9 @@ public final class RoomOverlay {
                         if(!peer.compatible){label(results,name+" — حدّث اللعبة على الجهازين",13,MUTED);continue;}
                         if(peer.info.role==1){
                             String target=peer.address.getHostAddress()+":"+peer.info.port;
-                            Button choice=button(results,name+" · "+peer.info.room+" · "+peer.info.occupied+"/4 — انضمام",()->join(target,peer));choice.setEnabled(peer.info.occupied<4);
+                            Button choice=button(results,name+" · "+peer.info.room+" · "+peer.info.occupied+"/4 — انضمام",()->{
+                                if(displayedScan==cancelled&&!closed&&tab==-103)join(target,peer);
+                            });choice.setEnabled(peer.info.occupied<4);
                         }else label(results,name+(peer.info.role==2?" — متصل بغرفة":" — متاح، لم ينشئ غرفة"),14,FG);
                     }
                 }

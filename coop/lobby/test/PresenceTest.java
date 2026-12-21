@@ -27,12 +27,17 @@ public final class PresenceTest {
      TlsRoomTest.check(rows.size()==1);
      var primary=rows.get(0);
      var backup=primary.routeAfterFailure(primary);
+     TlsRoomTest.check(single.routeEvent(null).equals("JOIN_ROUTE_SINGLE"));
+     TlsRoomTest.check(primary.routeEvent(null).equals("JOIN_ROUTE_MULTIPLE"));
+     TlsRoomTest.check(single.routeEvent(single).equals("JOIN_ROUTE_REPEATED"));
+     TlsRoomTest.check(backup.routeEvent(primary).equals("JOIN_ROUTE_CHANGED"));
      TlsRoomTest.check(!primary.address.equals(backup.address));
      TlsRoomTest.check(single.routeAfterFailure(single)==single);
      TlsRoomTest.check(primary.routeAfterFailure(backup)==primary);
      var failed=primary.address.equals(c)?primary:backup;
      var wrong=RoomPresence.scan(List.of(c),alias.port(),700,own,new AtomicBoolean()).get(0);
      wrong.info.fingerprint[0]^=1;
+     TlsRoomTest.check(failed.routeEvent(wrong).equals("JOIN_ROUTE_DIFFERENT_HOST"));
      TlsRoomTest.check(failed.routeAfterFailure(wrong)==failed);
      TlsRoomTest.check(single.mergeRoutes(wrong)==single);
      // Both addresses answer discovery, but only B has a TCP listener.

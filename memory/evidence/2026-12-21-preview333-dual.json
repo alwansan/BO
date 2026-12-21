@@ -1,0 +1,14 @@
+{
+  "date":"2026-12-21","version":333,"source":"6a8b9df86a662c3f1aa2337dbc380d3e93534a69",
+  "lab":"494dbd66ffc8d243d08a8487b30eee4fd95d0428","build":50811289248,
+  "run":50814169392,"job":156819738876,"workflowNumber":138,"conclusion":"failure",
+  "pairStep":"guest-join-confirm","error":"RuntimeError","discoveryRowSeen":true,
+  "explicitForwarding":false,"bothNativeImagesOpened":true,"renderPercent":[67,67],"guestNiceDelta":3,
+  "join":{"retried":true,"guestPhase":"ERROR","firstError":"unreachable","lastError":"unreachable"},
+  "roomJoined":false,"installedPairCheckReached":false,"startPressed":false,
+  "storyJournal":"unavailable","filmSnapshot":"unavailable","sharedGameplay":false,
+  "limits":"No route identity or alternative availability in 333. A stale row is possible, not established. No Start, spacing, movement, clip budget, rendering, combat or world comparison.",
+  "repairBase":"69cf4243dac037a5cb12b5e6f214d242e4f7d372",
+  "repair":"Retire displayed discovery rows and cancel in-flight scan on join. Require a new scan result before explicit recovery. Bounded guest route categories only. No added retries or TLS changes.",
+  "local":{"visual":189,"staging":16,"strictJavaPresenceLoopbackTls":true,"diffCheck":true}
+}

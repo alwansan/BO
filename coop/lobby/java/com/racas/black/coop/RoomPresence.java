@@ -40,6 +40,12 @@ public final class RoomPresence {
    if(alternate==null||!sameHost(failed)||!address.equals(failed.address))return this;
    return new Peer(alternate,info,compatible,id,address);
   }
+  // Fixed categories only; no endpoint, host identity or certificate in logs.
+  String routeEvent(Peer failed){
+   if(failed==null)return alternate==null?"JOIN_ROUTE_SINGLE":"JOIN_ROUTE_MULTIPLE";
+   if(!sameHost(failed))return "JOIN_ROUTE_DIFFERENT_HOST";
+   return address.equals(failed.address)?"JOIN_ROUTE_REPEATED":"JOIN_ROUTE_CHANGED";
+  }
  }
  private static boolean ipv4(InetAddress a){return a instanceof Inet4Address&&!a.isAnyLocalAddress()&&!a.isMulticastAddress();}
  private static void text(DataOutputStream out,String s)throws IOException{byte[] b=s.getBytes(StandardCharsets.UTF_8);if(b.length>32)throw new IOException("Name size");out.writeByte(b.length);out.write(b);}

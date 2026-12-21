@@ -1,4 +1,5 @@
 {
+  "dec21Preview333Dual":{"date":"2026-12-21","lab":"494dbd66ffc8d243d08a8487b30eee4fd95d0428","run":50814169392,"job":156819738876,"pair333Analyzed":true,"step":"guest-join-confirm","evidence":"memory/evidence/2026-12-21-preview333-dual.json","sharedGameplay":false},
   "dec21Preview333LabChecks":{"lab":"494dbd66ffc8d243d08a8487b30eee4fd95d0428","passed":[50813747720,50813747648]},
   "dec21Preview333Pair":{"date":"2026-12-21","run":50814169392,"job":156819738876,"lab":"494dbd66ffc8d243d08a8487b30eee4fd95d0428","build":50811289248,"statusAtDispatch":"in_progress","sharedGameplay":false},
   "dec21Preview333Build":{"date":"2026-12-21","source":"6a8b9df86a662c3f1aa2337dbc380d3e93534a69","lab":"494dbd66ffc8d243d08a8487b30eee4fd95d0428","build":50811289248,"tests":73,"hashes":13,"evidence":"memory/evidence/2026-12-21-preview333-build.json","sharedGameplay":false},
