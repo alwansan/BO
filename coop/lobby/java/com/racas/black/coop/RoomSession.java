@@ -1131,6 +1131,11 @@ public final class RoomSession implements AutoCloseable {
             return bit==4096?"PAIR_GUEST_WORLD_UNAVAILABLE":
                    bit==8192?"PAIR_GUEST_WORLD_LOST_DURING_PACK":"PAIR_GUEST_WORLD_ADVANCED_DURING_PACK";
         }
+        boolean firstExpiredWorld(RoomStoryWire.Ticket t,int localEpisode){
+            if(scope==null||!scope.same(t)||episode!=localEpisode||(reported&32768)!=0)return false;
+            reported|=32768;
+            return true;
+        }
         private static long horizontal(RoomWorldSnapshotWire.Avatar a,RoomWorldSnapshotWire.Avatar b){
             long x=(long)a.xCm-b.xCm,z=(long)a.zCm-b.zCm;
             return x*x+z*z;
@@ -1332,8 +1337,11 @@ public final class RoomSession implements AutoCloseable {
                     for(RoomWorldSnapshotWire.Avatar v:w.avatars)
                         if(v.playerId!=self)peers.add(v);
                 }else{
-                    RoomWorldSnapshotWire.Snapshot w=client.worldSnapshot(t);
+                    RoomTls.Client.WorldReceived selected=client.selectWorld(t);
+                    RoomWorldSnapshotWire.Snapshot w=selected==null?null:selected.world;
                     if(presentation&&w==null&&t.participants==3){
+                        if(selected!=null&&pairPoseTrace.firstExpiredWorld(t,originalRunningReadyEpisode))
+                            event("PAIR_GUEST_WORLD_EXPIRED_AT_SELECTION");
                         String gap=pairPoseTrace.guestGap(t,originalRunningReadyEpisode,0,null);
                         if(gap!=null)event(gap);
                     }

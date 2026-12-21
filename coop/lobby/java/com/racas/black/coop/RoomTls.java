@@ -1349,11 +1349,19 @@ public final class RoomTls {
             return 350-(int)(at-received);
         }
         WorldReceived worldReceived(RoomStoryWire.Ticket expected){
+            WorldReceived selected=selectWorld(expected);
+            return selected==EXPIRED_WORLD?null:selected;
+        }
+        // A reason only: never retain a stale world or its timestamp.
+        private static final WorldReceived EXPIRED_WORLD=new WorldReceived(null,-1,0);
+        WorldReceived selectWorld(RoomStoryWire.Ticket expected){
             synchronized(lifecycle){
-                int remaining=worldRemainingMs(lastWorldSnapshotAt,now());
-                return currentCanonicalTicketLocked(expected)&&worldSnapshot!=null&&
-                    worldSnapshot.matches(expected)&&remaining>=0?
-                    new WorldReceived(worldSnapshot,remaining,lastWorldSnapshotAt):null;
+                long at=now();
+                int remaining=worldRemainingMs(lastWorldSnapshotAt,at);
+                if(!currentCanonicalTicketLocked(expected)||worldSnapshot==null||
+                   !worldSnapshot.matches(expected))return null;
+                if(remaining>=0)return new WorldReceived(worldSnapshot,remaining,lastWorldSnapshotAt);
+                return lastWorldSnapshotAt>0&&at>lastWorldSnapshotAt?EXPIRED_WORLD:null;
             }
         }
         // Revalidate the exact completion selected before JNI envelope

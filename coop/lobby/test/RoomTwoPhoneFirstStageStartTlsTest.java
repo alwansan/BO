@@ -57,6 +57,26 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
                 ok(gaps.isEmpty());
                 for(int i=0;i<2;i++)ok(!(Boolean)guard.invoke(guest,t,tick-1,true));
                 ok(gaps.equals(java.util.Collections.singletonList("PAIR_GUEST_WORLD_ADVANCED_DURING_PACK")));
+                java.lang.reflect.Field peer=RoomSession.class.getDeclaredField("client");
+                peer.setAccessible(true);
+                RoomTls.Client client=(RoomTls.Client)peer.get(guest);
+                java.lang.reflect.Field receipt=RoomTls.Client.class.getDeclaredField("lastWorldSnapshotAt");
+                receipt.setAccessible(true);
+                long saved=receipt.getLong(client);
+                try{
+                    gaps.clear();
+                    receipt.setLong(client,Long.MAX_VALUE);
+                    ok(guest.otherHumanPresentationFromGameThread().length==16);
+                    ok(gaps.equals(java.util.Collections.singletonList("PAIR_GUEST_WORLD_UNAVAILABLE")));
+                    gaps.clear();
+                    receipt.setLong(client,System.nanoTime()/1_000_000L-351);
+                    ok(client.worldReceived(t)==null&&client.worldSnapshot(t)==null);
+                    guest.allOtherHumanBodiesFromGameThread();
+                    ok(gaps.isEmpty());
+                    for(int i=0;i<2;i++)ok(guest.otherHumanPresentationFromGameThread().length==16);
+                    ok(gaps.equals(java.util.Collections.singletonList("PAIR_GUEST_WORLD_EXPIRED_AT_SELECTION")));
+                }finally{receipt.setLong(client,saved);}
+                ok(client.worldSnapshot(t).tick==tick);
             }finally{guest.setReporter(null);}
         }
     }

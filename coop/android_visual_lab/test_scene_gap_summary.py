@@ -368,7 +368,8 @@ class SceneGapTests(unittest.TestCase):
     def test_guest_world_gaps_are_role_scoped_and_never_commit(self):
         stamp = b"1795000000000 "
         before = Snapshot(ID, (self.anchor,), (stamp+b"ROOM_JOINED",))
-        gaps = ("receive-gap-over-350ms", "unavailable", "lost-during-pack", "advanced-during-pack")
+        gaps = ("receive-gap-over-350ms", "unavailable", "expired-at-selection",
+                "lost-during-pack", "advanced-during-pack")
         after = Snapshot(ID, before.rows, before.room_rows + tuple(
             stamp+b"PAIR_GUEST_WORLD_"+gap.upper().replace("-", "_").encode() for gap in gaps))
         guest = summarize_story_interval(before, after, "guest")
