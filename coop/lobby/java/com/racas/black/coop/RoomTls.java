@@ -95,9 +95,18 @@ public final class RoomTls {
         private RoomStoryWire.Ticket reported;
         boolean gap(RoomStoryWire.Ticket ticket,RoomWorldSnapshotWire.Snapshot previous,
                     long previousMs,long currentMs){
+            return exceeds(ticket,previous,previousMs,currentMs,350L);
+        }
+        // Preserve host capture precision at the same boundary as currentPublishedEyeWorld.
+        boolean sourceGapNs(RoomStoryWire.Ticket ticket,RoomWorldSnapshotWire.Snapshot previous,
+                            long previousNs,long currentNs){
+            return exceeds(ticket,previous,previousNs,currentNs,350_000_000L);
+        }
+        private boolean exceeds(RoomStoryWire.Ticket ticket,RoomWorldSnapshotWire.Snapshot previous,
+                                long earlier,long later,long limit){
             if(ticket==null||ticket.participants!=3||ticket.same(reported)||
-               previous==null||!previous.matches(ticket)||previousMs<=0||
-               currentMs<=previousMs||currentMs-previousMs<=350)return false;
+               previous==null||!previous.matches(ticket)||earlier<=0||
+               later<=earlier||later-earlier<=limit)return false;
             reported=ticket;
             return true;
         }

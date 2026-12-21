@@ -634,8 +634,8 @@ public final class RoomSession implements AutoCloseable {
                     // publication already owns its sequence.
                     hostEyeWorldTick=tick;
                     if(exact.same(originalHostObjectTicketLocked(episode))){
-                        boolean publishGap=publishCadence.gap(exact,publishedEyeWorld,
-                            publishedEyeWorldAtNs/1_000_000L,sourceAtNs/1_000_000L);
+                        boolean publishGap=publishCadence.sourceGapNs(exact,publishedEyeWorld,
+                            publishedEyeWorldAtNs,sourceAtNs);
                         publishedEyeWorld=accepted;
                         publishedEyeWorldAtNs=sourceAtNs;
                         if(publishGap)event("PAIR_HOST_WORLD_SOURCE_GAP_OVER_350MS");

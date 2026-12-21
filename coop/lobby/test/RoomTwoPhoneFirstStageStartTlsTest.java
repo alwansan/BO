@@ -88,6 +88,14 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         ok(!cadence.gap(t,prior,1000,1350));
         ok(cadence.gap(t,prior,1000,1351));
         ok(!cadence.gap(t,prior,1000,2000));
+        RoomTls.PairWorldCadence source=new RoomTls.PairWorldCadence();
+        long startNs=1_000_123_456L;
+        ok(!source.sourceGapNs(t,null,startNs,startNs+350_000_001L));
+        ok(!source.sourceGapNs(t,prior,startNs,startNs-1));
+        ok(!source.sourceGapNs(t,prior,startNs,startNs+350_000_000L));
+        // Both endpoints truncate to the same 350ms delta as the previous case.
+        ok(source.sourceGapNs(t,prior,startNs,startNs+350_000_001L));
+        ok(!source.sourceGapNs(t,prior,startNs,startNs+351_000_000L));
         RoomSession.PairPoseTrace trace=new RoomSession.PairPoseTrace();
         ok(trace.guestGap(t,77,0,null)==null);
         ok(trace.observe(t,77,sample(t,1,0,110,false))==0);
