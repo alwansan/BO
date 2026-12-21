@@ -331,6 +331,18 @@ class SceneGapTests(unittest.TestCase):
                          {"no-activity": 1, "activity": 3, "render-return": 2,
                           "put-ok": 2, "put-failed": 2})
         mixed = timed[4]+b"_B0_A3"
+        streams = "playing_stream_intervals"
+        self.assertEqual(bink(b"0_A3_S15", b"0_A3_S1", b"0_A3_S2", b"0_A3_S12",
+                              b"0_A3_S3")[streams], {
+            "queued": 2, "completed": 2, "flush-call": 1, "pause-call": 1,
+            "queue-only": 1, "complete-only": 1, "neither": 1, "both": 1})
+        full = mixed+b"_S3"
+        for gap in (mixed, full.replace(b"F0", b"F1"), full.replace(b"C4", b"C3"), start):
+            self.assertEqual(trace(start, full, gap, full)[streams], {})
+        for gap in (timed[4], full.replace(b"F0", b"F1")):
+            self.assertEqual(trace(start, full, gap, full)["playing_bink_intervals"], {})
+        for bad in (b"0_S1", b"0_A3_S16", b"0_A3_S00", b"0_A3_S2 private"):
+            self.assertEqual(bink(bad), {"status": "invalid_film_trace"})
         for gap in (timed[4]+b"_B0", mixed.replace(b"F0", b"F1"), mixed.replace(b"C4", b"C3")):
             self.assertEqual(trace(start, mixed, gap, mixed)[key], {})
         self.assertEqual(trace(start, mixed, mixed, start, mixed)[key], {})

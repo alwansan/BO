@@ -51,7 +51,7 @@ def observe_key_dispatch(text, name):
     return once(text, KEY_DISPATCH, observed + '\n\n' + helper, name)
 
 IMPORTER = 'app/src/main/java/com/racas/black/GameImporter.java'
-INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','native/touch.cpp','native/vulkan.cpp','native/audio.cpp','config/game.toml')
+INPUTS = BASE_FILES + GAME_FILES + (IMPORTER,'src/game/exit_menu.cpp','src/game/difficulty.cpp','src/d3d/d3d8.cpp','native/input.cpp','native/touch.cpp','native/vulkan.cpp','native/audio.cpp','src/sound/streams.cpp','src/sound/mixer.cpp','config/game.toml')
 
 
 def profile_importer(text):
@@ -422,7 +422,7 @@ def observe_skip_video(text, name):
     # Count only completed stock vblank writes. Do not reread guest memory.
     write = '        W32(kDevice + XDK_CDevice_VBlankCount, count);\n'
     text = once(text, write, write + '        roomVblankPulses.fetch_add(1u, std::memory_order_relaxed);\n', name)
-    text = '#include <atomic>\nstd::atomic<unsigned> roomBinkActivity{};\nstd::atomic<unsigned> roomMixerActivity{};\nstatic std::atomic<unsigned> roomVblankPulses{};\n' + text
+    text = '#include <atomic>\nstd::atomic<unsigned> roomBinkActivity{};\nstd::atomic<unsigned> roomMixerActivity{};\nstd::atomic<unsigned> roomStreamActivity{};\nstatic std::atomic<unsigned> roomVblankPulses{};\n' + text
     # One process-wide budget, with independent pre/post classification history.
     helper = '''static void ObserveOriginalSkipVideo(unsigned stage, bool pressed, bool skip,
                                      bool background, unsigned state, bool intro,
@@ -458,7 +458,8 @@ def observe_skip_video(text, name):
                 state < 4 ? 2u : state < kFilmPlaying ? 3u : state == kFilmPlaying ? 4u : 5u;
             const unsigned activity = roomBinkActivity.exchange(0u, std::memory_order_relaxed);
             const unsigned mixer = roomMixerActivity.exchange(0u, std::memory_order_relaxed);
-            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u", phase, pace, focus, calls, timing, activity, mixer);
+            const unsigned streams = roomStreamActivity.exchange(0u, std::memory_order_relaxed);
+            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u", phase, pace, focus, calls, timing, activity, mixer, streams);
         }
     }
     if (transitions >= 32 || previous[stage] == value) return;
@@ -1059,6 +1060,19 @@ namespace audio {''',audio_file)
     put='SDL_PutAudioStreamData(stream, p.out.data(), int(want * sizeof(float)))'
     pending[audio_file]=once(audio,'    '+put+';',f'''    const bool queued = {put};
     roomMixerActivity.fetch_or(queued ? 2u : 4u, std::memory_order_relaxed);''',audio_file)
+    # Process-wide DirectSound packet lifecycle. No packet content, IDs,
+    # extra guest reads or per-sample instrumentation in the mix loop.
+    for filename, markers in (
+            ('src/sound/streams.cpp', (('    v.packets.push_back(pk);', 1),
+                                       ('    for (auto& pk : v.packets) Complete(v, pk, kFlushed);', 4),
+                                       ('    v.sync = a[1] == 2;', 8))),
+            ('src/sound/mixer.cpp', (('        Complete(v, pk, 0);', 2),))):
+        source=originals[filename].decode('utf-8').replace('\r\n','\n')
+        for anchor, bit in markers:
+            indent=anchor[:len(anchor)-len(anchor.lstrip())]
+            source=once(source,anchor,anchor+'\n'+indent+
+                        f'roomStreamActivity.fetch_or({bit}u, std::memory_order_relaxed);',filename)
+        pending[filename]='#include <atomic>\nextern std::atomic<unsigned> roomStreamActivity;\n'+source
     vk_file='native/vulkan.cpp'
     pending[vk_file]=observe_body_samples(originals[vk_file].decode('utf-8').replace('\r\n','\n'),vk_file)
     touch_file='native/touch.cpp'

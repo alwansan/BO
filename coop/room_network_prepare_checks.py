@@ -299,7 +299,13 @@ public class IsoResult {
             helper=text.split('static void ObserveOriginalSkipVideo(',1)[1].split('\n}',1)[0]
             self.assertEqual(text.count('roomVblankPulses.fetch_add('), 1)
             self.assertIn('W32(kDevice + XDK_CDevice_VBlankCount, count);\n        roomVblankPulses.fetch_add(', text)
-            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u", phase, pace, focus, calls, timing, activity, mixer',helper)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u", phase, pace, focus, calls, timing, activity, mixer, streams',helper)
+            self.assertEqual(helper.count('roomStreamActivity.exchange(0u, std::memory_order_relaxed)'),1)
+            for unit, bits in [('streams',(1,4,8)),('mixer',(2,))]:
+                staged=(root/f'src/sound/{unit}.cpp').read_text()
+                self.assertEqual(staged.count('roomStreamActivity.fetch_or('),len(bits))
+                for bit in bits:
+                    self.assertIn(f'roomStreamActivity.fetch_or({bit}u, std::memory_order_relaxed);',staged)
             self.assertEqual(helper.count('roomMixerActivity.exchange(0u, std::memory_order_relaxed)'),1)
             audio=(root/'native/audio.cpp').read_text()
             self.assertEqual(audio.count('SDL_PutAudioStreamData('),1)
@@ -471,6 +477,8 @@ int main() {
                 ('native/touch.cpp','        f.role = Role::Look;', '        f.role = Role::None;'),
                 ('native/vulkan.cpp','    vkBeginCommandBuffer(Cb(), &bi);','    beginChanged();'),
                 ('native/audio.cpp','        p.render(p.mix.data(), kBlock);','        changed();'),
+                ('src/sound/streams.cpp','    v.packets.push_back(pk);','    changed();'),
+                ('src/sound/mixer.cpp','        Complete(v, pk, 0);','        changed();'),
                 ('native/input.cpp','    int bit, analog;', '    int bit=0, analog;'),
                 ('native/input.cpp','    touch::Apply(port, p);','    touch::Apply(0, p);')):
             with self.subTest(name=name,anchor=old), tempfile.TemporaryDirectory() as directory:

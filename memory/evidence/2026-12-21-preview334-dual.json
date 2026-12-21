@@ -1,0 +1,17 @@
+{
+  "date":"2026-12-21","version":334,"source":"166c2d222c32eff538c3f54d3ca2b30714205b4e","build":50818723132,
+  "lab":"8049944db2d3adf312a06c19d2b4401d2e4f6dca","run":50821511420,"job":156845004897,"workflowNumber":139,"conclusion":"success",
+  "roleOrder":["host","guest"],"room_joined":true,"joined_via_discovery":true,"discovery_routes":["single"],"forwarding":false,
+  "join_check":{"retried":false,"guest_phase":"JOINED","guest_count":2,"host_phase":"HOSTING","host_count":2},
+  "installed_pair_matches_input":true,"both_native_images_opened":true,"fixture_render_percent":[67,67],"guestNiceDelta":3,
+  "host_start_pressed":true,"startup":"host-start-only","skipAttempts":[0,0],"postStartSamples":24,
+  "grace":{"samples":16,"extraJournalSamples":12,"pauseGlyph":[16,16],"changedFrames":[2,4],"filmCounts":[[49,51],[49,51]]},
+  "sameForBoth":{"launches":1,"journal":"observed","checklist":["prepare"],"diagnostics":["difficulty-request","menu-confirm","difficulty-normal"],
+    "resourceOpen":"no-marker","stageOpen":["launch"],"readyCommitOrder":false,"padAfterPrepare":false,"clipCount":0,
+    "playing_timing_counts":{"both-in-unit-range":68},"playing_bink_intervals":{"silent":67,"wait-held":0,"decode-return":0,"next-held":0,"next-return":0},
+    "playing_bink_mask_tail":[0,0,0,0,0,0,0,0],"playing_mixer_intervals":{"activity":67,"render-return":67,"put-ok":67,"put-failed":0}},
+  "callbackTail":["150+","15-149"],"controlWait":"journal-blocked","gestures":[],"hostFire":false,
+  "notMeasured":["order_at_control","turn3_exit_window","rear_turn4_ms","correction_heading_90","correction_settle_clips","spacing_clips","spacing_result_clips","clip_windows","baseline_pairs","baseline_rejections","baseline_world_hints","movement_world_hints","last_world_hints","baseline_present","present_windows","settle_present","present_calls","depth_windows","lower_alignment","boot_taper","body_settle"],
+  "limits":"No movement windows to assess expiry, gaps, packing, present sequence/budget or inverse depth. No retry tested. Pinned game.toml has zero Bink bindings. Mixer activity is process-wide. Neither indicates film progress or failure.",
+  "sharedGameplay":false,"reciprocalMotion":false
+}

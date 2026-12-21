@@ -454,6 +454,8 @@ def summarize_film_interval(before, after, *, include_last=False):
     previous_bink_playing = False
     previous_mixer_playing = False
     mixer_counts = {}
+    stream_counts = {}
+    previous_stream_playing = False
     sample_count = 0
     launches = continuous_playing = 0
     last_sample_paced = False
@@ -473,6 +475,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                 previous_bink_playing = False
                 previous_mixer_playing = False
                 mixer_counts.clear()
+                stream_counts.clear()
+                previous_stream_playing = False
                 launches += 1
                 continuous_playing = 0
                 last_sample_paced = False
@@ -480,7 +484,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 launch_seen = True
                 eligible_after_launch = False
             if payload.startswith(b"BO_FILM_SAMPLE"):
-                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4])(?:_B([0-9]|1[0-5])(?:_A([0-7]))?)?)?)?", payload)
+                pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])(?:_M([0-4])(?:_B([0-9]|1[0-5])(?:_A([0-7])(?:_S([0-9]|1[0-5]))?)?)?)?)?", payload)
                 if not pulse or sample_count >= 180:
                     return {"status": "invalid_film_trace"}
                 sample_count += 1
@@ -498,7 +502,8 @@ def summarize_film_interval(before, after, *, include_last=False):
                     # Keep order only across adjacent unpaused, instrumented
                     # samples. Mixed holds and returns have no internal order.
                     playing = pulse[6] is not None and pulse[1] == b"4" and pulse[3] == b"0"
-                    if playing and previous_bink_playing:
+                    adjacent_bink = playing and previous_bink_playing
+                    if adjacent_bink:
                         bink_tail.append(int(pulse[6]))
                     else:
                         bink_tail.clear()
@@ -513,9 +518,20 @@ def summarize_film_interval(before, after, *, include_last=False):
                         key = "activity" if mask else "no-activity"
                         mixer_counts[key] = mixer_counts.get(key, 0) + 1
                     previous_mixer_playing = mixer_playing
+                    # Different streams can contribute to the same interval.
+                    # Queue and completion bits do not identify a movie packet.
+                    stream_playing = mixer_playing and pulse[8] is not None
+                    if stream_playing and previous_stream_playing:
+                        mask = int(pulse[8])
+                        for key, bit in (("queued", 1), ("completed", 2),
+                                         ("flush-call", 4), ("pause-call", 8)):
+                            stream_counts[key] = stream_counts.get(key, 0) + int(bool(mask & bit))
+                        key = ("neither", "queue-only", "complete-only", "both")[mask & 3]
+                        stream_counts[key] = stream_counts.get(key, 0) + 1
+                    previous_stream_playing = stream_playing
                     if last_sample_paced and pulse[1] == b"4" and pulse[3] == b"0":
                         continuous_playing += 1
-                        if pulse[6] is not None and samples[-1] == "playing-state":
+                        if adjacent_bink:
                             mask = int(pulse[6])
                             for key, bit in (("wait-held", 1), ("decode-return", 2),
                                              ("next-held", 4), ("next-return", 8)):
@@ -561,6 +577,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                 "playing_bink_intervals": bink_counts,
                 "playing_bink_mask_tail": bink_tail[-8:],
                 "playing_mixer_intervals": mixer_counts,
+                "playing_stream_intervals": stream_counts,
                 "last_sample_paced": last_sample_paced} if include_last else {})}
 
 

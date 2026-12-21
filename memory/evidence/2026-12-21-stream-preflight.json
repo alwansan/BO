@@ -1,0 +1,17 @@
+{
+  "date":"2026-12-21","base":"5d4200e522836ccb883df52dcc5e8f7e060440cb",
+  "basePassed":[50826592952,50826593410,50826592911,50826592849,50826592969,50826593026],
+  "previousCancelled":50825441503,"visualTests":189,"stagingTests":16,
+  "expectedChecksFrom":"Preview334 merged checks","replaceOrAdd":{
+    "src/game/hooks.cpp":"b185c16bc42edf6005c8f3fe0051522da502db021d0339628d2f1a5577a5f1d9",
+    "src/sound/mixer.cpp":"9ab89202fe241498d47109747df6246b284c6ace64b459675a4a2fbda6fd442a",
+    "src/sound/streams.cpp":"add5c80f6c0c2601cbe11d01aa9569fc2f8b01590ffaf234d47bb48a43078906",
+    "src/d3d/d3d8.cpp":"b43a96b8824afc3cb05067d552213e96ce24cb11642c22a2bdb626c3ad9cbf06",
+    "src/coop/room_mod_name_texture_lifetime.hpp":"8ab5f66363beb18fdb756cbd0b922b42b47a4c634a6468553f1c6deb784923f8",
+    "src/coop/room_mod_name_texture_slots.hpp":"43e97f2d1111672845f06a3c0a26195c70855acacf71ba36d5d3f0b829a48d6a",
+    "src/coop/room_original_post_frame_witness.hpp":"c72f534d45bad93d792de1d14af15c915e9da311adeb27f0fc1244e2ce464e8b",
+    "src/coop/room_original_post_frame_contract.hpp":"b31e177093f46796423629f21842fe063e44954c7890e381fe75b7bc2ac8cea1",
+    "src/coop/room_original_host_multi_actor_lanes.hpp":"e5d426a242cd4274026ff6547deedd89e9f870f980814c0de864403715be7d1d",
+    "src/coop/room_original_guest_canonical_source_barrier.hpp":"3fbf77d76c34fc3ae1e380c7b2de9b1b29e97fd127d6338e699e114c017d1901"
+  }
+}
