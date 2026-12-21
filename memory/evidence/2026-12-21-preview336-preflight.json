@@ -1,5 +1,12 @@
 {
   "date":"2026-12-21","base":"1e374982e34e83f855af8c639b370b38dd020e0d",
+  "version":336,"source":"98e045f527aa70e0724aae9f3302f3fef1c2b2cc",
+  "passed":[50839906486,50839906394,50839906350,50839906360,50839906391],
+  "previousBuild":50830337638,"reservedBeforeDispatch":true,"build":50840515519,"observer":156911199400,
+  "observerSuitesPassed":[16,10],"candidate":156911562749,"candidateAtRecord":"in_progress",
+  "atDispatch":"in_progress","dualStartedAtDispatch":false,"lastAnalyzedPair":50833372647,
+  "localMismatches":0,"buildHashesVerifiedAtDispatch":false,"priorityAndOpenTraceTestsPassed":3,
+  "offline304Rechecked":{"run":50614336938,"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
   "basePassed":[50838333092,50838333104],
   "expectedChecksFrom":"2026-12-21-preview335-preflight.json#mergeOrder",
   "replaceOrAdd":{"runtime/kernel/coop_stage_resource_contract.hpp":"d8e65a4de7ae1b182c77579d48b25387c0e69fd76ac74c3970bcee05476aa4c6"},
