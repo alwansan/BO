@@ -1,4 +1,5 @@
 ## 2026-12-21 — تابع [تجربة 334](https://github.com/alwansan/BO/actions/runs/50821511420) للمهمة 156845004897 عند 8049944. لا تكرر 304–334.
+راجع أيضًا فحوص منع الاستدعاء المتداخل لتطبيق أحداث الضيف بعد f558445. نجح محليًا تحت ASan/UBSan بمحاكاة فقط، خارج حزمة 334، دون تفعيل الكتابة.
 نجح [البناء](https://github.com/alwansan/BO/actions/runs/50818723132) و73 اختبارًا و13 بصمة وقياس 304 وفحصا المختبر. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview334-build.json). افحص room_joined وjoin_check وdiscovery_routes وspacing_clips وspacing_result_clips والظهور والحركة. لا إثبات للعب المشترك ولا اختبار هاتف جزئي.
 
 ## 2026-12-21 — تابع [بناء 334](https://github.com/alwansan/BO/actions/runs/50818723132) من 166c2d222c32eff538c3f54d3ca2b30714205b4e. لا تكرر البناء أو تجارب 304–333.

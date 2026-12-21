@@ -158,6 +158,80 @@ struct Guest {
  OriginalCanonicalApplyStatus Tick(){return TickAt(now);}
 };
 
+void RejectNestedDispatch(){
+ using Status=OriginalCanonicalApplyStatus;
+ for(bool duringNpc:{true,false}){
+  Guest guest(2,2);
+  guest.EstablishSource();
+  for(const auto& change:kChanges)guest.Enqueue(change);
+  struct NestedIO:MissionIO {
+   Guest& guest;
+   bool duringNpc,called=false,reset=false;
+   Status nested=Status::Waiting;
+   NestedIO(Guest& g,bool npc):MissionIO(2),guest(g),duringNpc(npc){}
+   Status Run(){
+    return guest.frame.Tick(*this,guest.barrier,guest.key,scene,guest.world,
+                            guest.npc,guest.objects,guest.now);
+   }
+   void Reenter(){
+    if(called)return;
+    called=true;
+    nested=Run();
+    reset=guest.frame.AfterVerifiedEngineTeardown(true);
+   }
+   bool ApplyOriginalNpc(uint32_t actor,const OriginalNpcValue& value){
+    if(duringNpc)Reenter();
+    return MissionIO::ApplyOriginalNpc(actor,value);
+   }
+   bool ApplyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value){
+    if(!duringNpc)Reenter();
+    return MissionIO::ApplyOriginalHostState(actor,kind,value);
+   }
+  } io(guest,duringNpc);
+  const auto first=io.Run();
+  assert(io.called&&io.nested==Status::Rejected&&!io.reset);
+  assert(first==Status::Waiting&&io.npcCalls==1&&io.objectCalls==4);
+  assert(io.Run()==Status::Applied&&io.applied==kChanges&&io.npcCalls==1);
+  io.SimulateEngineTeardown();
+  assert(guest.frame.AfterVerifiedEngineTeardown(true));
+ }
+}
+
+void RejectNestedFrame(){
+ using Status=OriginalCanonicalApplyStatus;
+ for(bool fromNpc:{true,false}){
+  Guest guest(2,2);
+  guest.EstablishSource();
+  for(const auto& change:kChanges)guest.Enqueue(change);
+  struct RecursiveIO:MissionIO{
+   Guest& guest;
+   bool fromNpc,entered=false;
+   RecursiveIO(Guest& g,bool npc):MissionIO(2),guest(g),fromNpc(npc){}
+   void Reenter(){
+    if(entered)return;
+    entered=true;
+    assert(guest.Tick()==Status::Rejected);
+    assert(!guest.frame.AfterVerifiedEngineTeardown(true));
+   }
+   bool ApplyOriginalNpc(uint32_t actor,const OriginalNpcValue& value){
+    if(fromNpc)Reenter();
+    return MissionIO::ApplyOriginalNpc(actor,value);
+   }
+   bool ApplyOriginalHostState(uint32_t actor,uint8_t kind,uint8_t value){
+    if(!fromNpc)Reenter();
+    return MissionIO::ApplyOriginalHostState(actor,kind,value);
+   }
+  } io(guest,fromNpc);
+  auto tick=[&]{return guest.frame.Tick(io,guest.barrier,guest.key,io.scene,
+                                        guest.world,guest.npc,guest.objects,guest.now);};
+  assert(tick()==Status::Waiting);
+  assert(io.entered&&io.npcCalls==1&&io.objectCalls==4&&guest.objects.Pending()==1);
+  assert(!guest.io.npcCalls&&!guest.io.objectCalls);
+  assert(tick()==Status::Applied&&io.applied==kChanges&&io.npcCalls==1);
+  assert(guest.frame.AfterVerifiedEngineTeardown(true));
+ }
+}
+
 void ConvergesForAllGuests(uint8_t humans){
  std::array<std::unique_ptr<Guest>,3> guests;
  MissionState host{};
@@ -395,6 +469,8 @@ static void TestCanonicalOrderedConvergence(){
 }
 
 int main(){
+ synthetic_mission::RejectNestedFrame();
+ synthetic_mission::RejectNestedDispatch();
  TestCanonicalOrderedConvergence();
  // Model time spent in the production post-frame interaction before
  // objective source qualification. No JNI or engine writer runs here.

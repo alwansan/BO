@@ -134,6 +134,7 @@ class OriginalGuestCanonicalApplyFrame final {
  OriginalGuestNpcApplyBatch batch_;
  OriginalGuestLaunchMatchKey boundKey_{};
  uint64_t nativeScene_=0;
+ bool dispatching_=false;
  bool poisoned_=false;
  static bool sameKey(const OriginalGuestLaunchMatchKey& a,const OriginalGuestLaunchMatchKey& b)noexcept{
   return a.originalEpisode==b.originalEpisode&&a.level==b.level&&a.stage==b.stage&&
@@ -147,7 +148,7 @@ public:
       const OriginalGuestLaunchMatchKey& key,uint64_t nativeScene,
       const OriginalGuestHostWorldInbox& players,const OriginalGuestHostNpcInbox& npcs,
       OriginalGuestHostObjectInbox& objects,uint64_t now){
-  if(thread_!=std::this_thread::get_id())return OriginalCanonicalApplyStatus::Rejected;
+  if(thread_!=std::this_thread::get_id()||dispatching_)return OriginalCanonicalApplyStatus::Rejected;
   if(poisoned_)return OriginalCanonicalApplyStatus::Quarantined;
   if(!barrier.MatchesForApplication(key,nativeScene,players,npcs,now))
    return OriginalCanonicalApplyStatus::Rejected;
@@ -168,6 +169,13 @@ public:
        players.SameAcceptedFrame(capturedPlayers,now)&&
        npcs.SameAcceptedFrame(capturedNpcs,now);
   };
+  // Engine callbacks can synchronously re-enter on the owning thread.
+  // Keep the NPC watermark and FIFO head exclusive through readback.
+  dispatching_=true;
+  struct DispatchScope {
+   bool& active;
+   ~DispatchScope(){active=false;}
+  } dispatch{dispatching_};
   nativeScene_=nativeScene;boundKey_=key;
   auto npc=batch_.Apply(io,npcs,nativeScene,key.sceneEpoch,now);
   if(npc==OriginalNpcApplyStatus::Quarantined){
@@ -198,7 +206,7 @@ public:
  }
  // Network revocation alone cannot establish engine teardown.
  bool AfterVerifiedEngineTeardown(bool verified)noexcept{
-  if(thread_!=std::this_thread::get_id()||!verified||
+  if(thread_!=std::this_thread::get_id()||dispatching_||!verified||
      !batch_.AfterVerifiedEngineTeardown(verified))return false;
   nativeScene_=0;boundKey_={};poisoned_=false;return true;
  }
