@@ -1,0 +1,97 @@
+{
+  "version": 329,
+  "build": 50778289944,
+  "source": "be4c2c22de7c5ae059959bc22507b484c9714871",
+  "lab": "e0c389130e3b5be162452ba93fb9003527d85cd8",
+  "run": 50780724782,
+  "job": 156706178990,
+  "apkSha256": "27709daab9bb5836216e1e46d2d2ffef1be46e2bc0e445d1e70a6f482dd3be76",
+  "evidence": "memory/evidence/2026-12-21-preview329-dual.json",
+  "conclusion": "failure",
+  "step": "guest-join-confirm",
+  "join": {
+    "retried": true,
+    "guest_phase": "ERROR",
+    "guest_count": null,
+    "last_error": "unreachable",
+    "first_error": "unreachable"
+  },
+  "sharedGameplay": false,
+  "room_joined": false,
+  "host_start_pressed": false,
+  "both_native_images_opened": true,
+  "fixture_render_percent": {
+    "host": 67,
+    "guest": 67
+  },
+  "discovery_row_seen": true,
+  "explicit_loopback_forwarding_installed": false,
+  "host_navigation": {
+    "captures": 5,
+    "menu_attempts": 2,
+    "unmatched_frames": 1,
+    "row_attempts": 1,
+    "dialog_seen": true
+  },
+  "guest_navigation": {
+    "captures": 1,
+    "unmatched_frames": 3,
+    "menu_attempts": 1,
+    "contrast_reads": 1,
+    "row_attempts": 1,
+    "dialog_seen": true
+  },
+  "resource_open_hint": {
+    "host": "snapshot_unavailable",
+    "guest": "snapshot_unavailable"
+  },
+  "guestNice3": true,
+  "priorCiPassed": [
+    50781247002,
+    50781247003,
+    50781247073,
+    50781247054
+  ],
+  "next": {
+    "build": 50784310822,
+    "source": "6a90b9655d50745e0acacb0387db42787a1bfce2",
+    "dualStarted": false,
+    "ciAtRecord": [
+      [
+        50784310822,
+        "in_progress"
+      ],
+      [
+        50784190325,
+        "in_progress"
+      ],
+      [
+        50784190114,
+        "in_progress"
+      ],
+      [
+        50784190257,
+        "success"
+      ],
+      [
+        50784190183,
+        "success"
+      ]
+    ],
+    "buildJobs": [
+      [
+        156718384836,
+        "success"
+      ],
+      [
+        156718665164,
+        "in_progress"
+      ]
+    ],
+    "nextOverlay": "90c37ce753c9e2ca716c6b8f0ce5aa2fdd74dbfd4c28069354577b4f945d3756",
+    "nextPresence": "102029c583782fd5c2479030a1c3b8c6252f5313fd0e7372b77419c16febbe63",
+    "priorChecks": "memory/evidence/2026-12-21-preview329-build.json"
+  },
+  "tests": "Java 8 core and Java 17 tests compiled with warnings as errors. PresenceTest with two loopback routes for one peer and real pinned join, SessionTest and RoomTwoPhoneFirstStageStartTlsTest passed. 186 visual and 16 staging checks passed. Three local blobs matched remote.",
+  "limits": "No installed APK comparison, Start, journal or movement evidence. ConnectException does not identify the failed socket or prove multiple routes existed. Alternative selection tested with simulated first route failure. Discovered certificate pin is an unauthenticated LAN hint. Manual pairing unchanged."
+}
