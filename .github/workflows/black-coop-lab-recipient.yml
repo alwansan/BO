@@ -1,0 +1,26 @@
+name: Renew public lab delivery certificate
+on:
+  push:
+    branches: [experiment/black-coop]
+    paths: ['.github/workflows/black-coop-lab-recipient.yml']
+permissions: {}
+jobs:
+  recipient:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Issue public certificate for the existing disposable lab recipient
+        shell: bash
+        env:
+          PRIVATE_KEY: ${{ secrets.BO_RUNTIME_APK_CMS_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP"
+          printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl req -new -x509 \
+            -key /dev/stdin -subj /CN=BLACK-Private-Visual-Lab -days 30 \
+            -addext basicConstraints=critical,CA:FALSE -addext keyUsage=critical,keyEncipherment \
+            -outform DER -out recipient.der
+          unset PRIVATE_KEY
+          openssl x509 -inform DER -in recipient.der -noout -checkend 86400
+          echo "LAB_RECIPIENT_DER $(base64 -w0 recipient.der)"
