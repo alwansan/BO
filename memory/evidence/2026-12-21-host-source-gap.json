@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-21",
+  "source": "72e60303f86c0662f43deede0737fe414065d722",
+  "priorVisualChecksPassed": [50803959526,50803959282],
+  "passedAtRecord": [50805169094,50805169128],
+  "pendingAtRecord": [50805169200,50805169113],
+  "local": "Strict Java 8 core and Java 17 tests; RoomTwoPhoneFirstStageStartTlsTest passed on JVM using loopback TLS and synthetic game callbacks. diff --check passed.",
+  "cases": "Missing predecessor, rollback and exactly 350000000ns do not report. 350000001ns reports even when truncated millisecond timestamps differ by 350. No repeat on same ticket.",
+  "androidArt": "InstaBox execution request timed out; no result counted.",
+  "run": 50803653646,
+  "job": 156783823576,
+  "statusAtRecord": "in_progress",
+  "limits": "Host diagnostic precision only, after Preview332 dispatch. No change to guest receipt clock, deadlines, packet rates or gameplay.",
+  "sharedGameplay": false
+}

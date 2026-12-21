@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [332](https://github.com/alwansan/BO/actions/runs/50803653646) للمهمة 156783823576. لا تكرر 304–332. افحص room_joined وplaying_mixer_intervals والموارد والحركة.
+بعد الإطلاق صُحّح قياس فجوة المضيف عند 72e60303f86c0662f43deede0737fe414065d722 دون تغيير الصلاحية. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-host-source-gap.json). نجح JVM، ولم تصل نتيجة InstaBox. راجع 50805169200 و50805169113. لا اختبار هاتف جزئي.
+
 ## 2026-12-21 — تابع [تجربة 332](https://github.com/alwansan/BO/actions/runs/50803653646) للمهمة 156783823576 عند 610260a. لا تكرر 304–332.
 نجح [البناء](https://github.com/alwansan/BO/actions/runs/50801246785) من 65a69232 و73 اختبارًا وتطابقت عشر بصمات والتوقيع وJNI وأُعيدت قراءة قياس 304. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview332-build.json). افحص room_joined وplaying_mixer_intervals وفتح الموارد ثم READY/COMMIT وbaseline_rejections وثبات الرسم. لا إثبات لعب مشترك ولا اختبار هاتف جزئي.
 
