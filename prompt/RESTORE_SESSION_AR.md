@@ -1,4 +1,6 @@
-## 2026-12-21 — راجع [فحوص 85cf7ca وبصمات 334](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview334-preflight.json) وتحقق من الحجز قبل بناء 334. لم يبدأ عند التسجيل. لا تكرر 304–333.
+## 2026-12-21 — تابع [بناء 334](https://github.com/alwansan/BO/actions/runs/50818723132) من 166c2d222c32eff538c3f54d3ca2b30714205b4e. لا تكرر البناء أو تجارب 304–333.
+نجح 16+10 اختبارًا في 156835404720. تابع مهمة الحزمة 156835785072.
+نجحت فحوص 85cf7ca الخمسة وطابقت 13 بصمة محلية وقياس 304. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview334-preflight.json). تحقق من بصمات البناء والاختبارات والتوقيع وJNI والملفين وقياس 304 قبل حجز تجربة 334 وتحديث رقم المتابعة. افحص discovery_routes ثم التباعد والظهور المتبادل. لا اختبار هاتف جزئي.
 
 ## 2026-12-21 — حُللت [333](https://github.com/alwansan/BO/actions/runs/50814169392) عند 494dbd6. لا تكرر 304–333. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview333-dual.json).
 ظهر الإعلان وفشل الاتصال مرتين unreachable قبل Start. أُزيل الصف القديم عند الانضمام وأضيف discovery_routes؛ نجح 189 اختبارًا و16 تجهيزًا وPresenceTest. راجع CI ثم حجز 334 وتحقق من 13 بصمة وقياس 304 قبل التجربة. لا إثبات لحركة أو عالم مشترك ولا اختبار هاتف جزئي.
