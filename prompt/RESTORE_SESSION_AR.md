@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [تجربة 332](https://github.com/alwansan/BO/actions/runs/50803653646) للمهمة 156783823576 عند 610260a. لا تكرر 304–332.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50801246785) من 65a69232 و73 اختبارًا وتطابقت عشر بصمات والتوقيع وJNI وأُعيدت قراءة قياس 304. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview332-build.json). افحص room_joined وplaying_mixer_intervals وفتح الموارد ثم READY/COMMIT وbaseline_rejections وثبات الرسم. لا إثبات لعب مشترك ولا اختبار هاتف جزئي.
+
 ## 2026-12-21 — تابع [بناء 332](https://github.com/alwansan/BO/actions/runs/50801246785) من 65a69232fd43a704d49f0cbffba4afd45e396d1f. لا تكرر البناء أو تجارب 304–331.
 نجحت فحوص 4e5d1b1 الخمسة وتطابقت عشر بصمات محليًا. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview332-dispatch.json): طابق checks من 331 بعد دمج replaceOrAdd، وافحص الاختبارات والتوقيع وJNI والملفات ثم OFFLINE_PREVIEW والحجز قبل التجربة المزدوجة. حدّث المتابعة فورًا وراجع playing_mixer_intervals وفتح الموارد. لا اختبار هاتف جزئي.
 

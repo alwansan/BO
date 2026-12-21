@@ -1137,7 +1137,12 @@ class SceneGraceTests(unittest.TestCase):
         before = [sample("host"), sample("guest")]
         pair = [sample("host", []), sample("guest", [])]
         progress = summarize_story_pair(before[0], pair[0], before[1], pair[1])
+        # Mixer activity, silence and queue errors are diagnostic only.
+        mixer = playing + b"_M4_B0_A"
         for middle, expected in ((playing, 12), (playing.replace(b"F0", b"F1"), 0),
+                                 (mixer+b"0", 12), (mixer+b"3", 12), (mixer+b"4", 12),
+                                 (mixer+b"8", 0), (mixer.replace(b"F0", b"F1")+b"3", 0),
+                                 (mixer.replace(b"F0", b"F2")+b"3", 0),
                                  (playing.replace(b"F0", b"F2"), 0), (b"BO_FILM_SAMPLE_C4", 0),
                                  (launch, 0)):
             devices = (Mock(), Mock())
