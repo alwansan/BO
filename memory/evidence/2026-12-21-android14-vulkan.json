@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-21",
+  "source": "3fb4baba9bf873e9ab641e8c8b4fd6327684c293",
+  "build": 50792291023,
+  "sourceChecksPassed": [
+    50792114045,
+    50792114292,
+    50792114034,
+    50792114129,
+    50792114124
+  ],
+  "observer": 156745287358,
+  "observerPassed": true,
+  "candidate": 156745498183,
+  "candidateAtCheck": "in_progress",
+  "evidence": "memory/evidence/2026-12-21-android14-vulkan.json",
+  "sharedGameplay": false,
+  "probe": {
+    "independentOfApk": true,
+    "android": 14,
+    "abi": "arm64-v8a",
+    "physicalDeviceType": 4,
+    "apiRequested": "1.1",
+    "headers": "b379292b2ab6df5771ba9870d53cf8b2c9295daf",
+    "swapchainExtensionEnabled": true,
+    "operation": "vkCmdClearColorImage, transfer to host barrier, queue idle, coherent linear RGBA8 readback using subresource offset and row pitch",
+    "width": 32,
+    "height": 32,
+    "expectedRgba": [
+      64,
+      192,
+      255,
+      255
+    ],
+    "matchingPixels": 1024,
+    "uninstalled": true
+  },
+  "limits": "Software Vulkan in one container. No surface presentation, draw pipeline, game execution, performance or reciprocal gameplay measured."
+}

@@ -1,4 +1,7 @@
 ## 2026-12-21 — تابع [بناء 331](https://github.com/alwansan/BO/actions/runs/50792291023) من 3fb4baba9bf873e9ab641e8c8b4fd6327684c293. لا تكرر البناء أو تجارب 304–330.
+نجحت فحوص المصدر الخمسة ومرحلة observer. تحقق من candidate والبصمات والتوقيع وOFFLINE_PREVIEW والحجز قبل التجربة المزدوجة. [اختبار ARM64 مستقل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-android14-vulkan.json) على Android 14: طابق Vulkan البرمجي 1024 بكسل بعد مسح صورة خارج الشاشة. لم يُختبر عرض اللعبة على الحاوية. تابع فقد طلب الرسم عند الضيف ولا تطلب اختبار هاتف جزئيًا.
+
+## 2026-12-21 — تابع [بناء 331](https://github.com/alwansan/BO/actions/runs/50792291023) من 3fb4baba9bf873e9ab641e8c8b4fd6327684c293. لا تكرر البناء أو تجارب 304–330.
 تحقق من CI والبصمات التسع وOFFLINE_PREVIEW والحجز قبل تشغيل 331 المزدوجة وتحديث الأتمتة. [الاختبار](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview331-dispatch.json) رفع قبول الإسقاط الاصطناعي من 129 إلى 135 من 175 دون خسائر. لم يتغير الكاشف أو مهلة الصلاحية. بقي غياب طلب الرسم عند الضيف والعالم المشترك غير محسومين.
 
 ## 2026-12-21 — حُللت [330](https://github.com/alwansan/BO/actions/runs/50786399322)؛ لا تكرر 304–330.
