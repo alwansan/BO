@@ -882,7 +882,12 @@ def space_after_turn(devices, before, report, checkpoint):
     progress = summarize_story_pair(before[0], start[0], before[1], start[1])
     for role, allowed in (("host", {"inside"}), ("guest", {"vertical", "both-axes"})):
         window = clips[role]
+        # A clean suffix can follow an unknown sample or push the full
+        # episode over its budget. Neither can authorize extra positioning.
+        history = progress[role].get("clip_history", {})
         if (not 2 <= window.get("count", 0) == len(window.get("tail", []))
+                or history.get("count", 0) < window["count"]
+                or history.get("tail", [])[-window["count"]:] != window["tail"]
                 or not set(window["tail"]) <= allowed
                 or "recent-guest-heading-90" not in progress[role]["diagnostics"]):
             return True

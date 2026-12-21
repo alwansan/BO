@@ -602,7 +602,8 @@ class MotionTests(unittest.TestCase):
                         guest={"status": "invalid"} if case == "invalid" else {
                             "count": 7 if case == "truncated" else len(labels), "tail": labels})
                     return {}
-                progress = {r: {"diagnostics": [] if case == "heading" and r == "guest"
+                progress = {r: {"clip_history": {"count": 9, "tail": labels if r=="guest" else ["inside"]*2},
+                                "diagnostics": [] if case == "heading" and r == "guest"
                                else ["recent-guest-heading-90"]} for r in ("host", "guest")}
                 with patch("dual_runner.capture_motion_pair", return_value=[(None, None)]*2), \
                      patch("dual_runner.game_stick", side_effect=[None if case=="surface" else ["h"], ["g"]]), \
@@ -619,6 +620,47 @@ class MotionTests(unittest.TestCase):
                 else:
                     devices[1].adb.assert_not_called()
                     self.assertEqual(checkpoint, [3, 4] if ok else [1, 2])
+
+    def test_spacing_clean_suffix_cannot_hide_invalid_episode(self):
+        from dual_runner import space_after_turn
+        from scene_gap_summary import Snapshot, STORY_STEPS
+        from unittest.mock import Mock
+        for role in ("host", "guest"):
+            for fault in ("unknown", "overflow", "at-limit", "rollback"):
+                with self.subTest(role=role, fault=fault):
+                    before, checkpoint, start, end = [], [], [], []
+                    for r in ("host", "guest"):
+                        def snapshot(codes):
+                            rows = tuple(str(1795000000000+i).encode()+b" "+c for i,c in enumerate(codes))
+                            return Snapshot((r.encode(), b"5", b"boot"), (), rows)
+                        codes = [b"ROOM_JOINED"]
+                        before.append(snapshot(codes))
+                        codes.extend(c for _, c in STORY_STEPS[r])
+                        codes.append(b"PAIR_GUEST_HEADING_CHANGE_90")
+                        if r == role:
+                            if fault == "unknown":
+                                codes.append(b"PAIR_CLIP_SAMPLE_INVALID")
+                            else:
+                                codes.extend([b"PAIR_CLIP_SAMPLE_INSIDE"]*(359 if fault=="overflow" else 358))
+                        checkpoint.append(snapshot(codes))
+                        sample = b"PAIR_CLIP_SAMPLE_INSIDE" if r=="host" else b"PAIR_CLIP_SAMPLE_VERTICAL"
+                        start.append(snapshot(codes+[sample]*2))
+                        end.append(snapshot(codes+[sample]*(1 if r==role and fault=="rollback" else 2)))
+                    devices = (Mock(), Mock())
+                    report = {"sent": ["turn5"]}
+                    with patch("dual_runner.capture_motion_pair", return_value=[(None, None)]*2), \
+                         patch("dual_runner.game_stick", side_effect=[["host"], ["guest"]]), \
+                         patch("dual_runner.measure_capture", return_value=None), \
+                         patch("dual_runner.capture_scene_snapshot", side_effect=start+end):
+                        ok = space_after_turn(devices, before, report, checkpoint)
+                    self.assertEqual(ok, fault != "rollback")
+                    devices[0].adb.assert_not_called()
+                    if fault in ("unknown", "overflow"):
+                        devices[1].adb.assert_not_called()
+                    else:
+                        devices[1].adb.assert_called_once_with("guest")
+                    if not ok:
+                        self.assertEqual(report["blocked"], "spacing-end-journal")
 
     def test_motion_baseline_rechecks_pairs_before_input(self):
         from dual_runner import motion_baseline
