@@ -1,0 +1,40 @@
+{
+  "source": "f189d813e57173866ea072a0044b87fa9203be47",
+  "run": 50772625962,
+  "job": 156678846727,
+  "statusAtRecord": "in_progress",
+  "notInPreview328": true,
+  "ciAtRecord": [
+    [
+      50776577546,
+      "in_progress"
+    ],
+    [
+      50776577776,
+      "in_progress"
+    ],
+    [
+      50776577640,
+      "success"
+    ],
+    [
+      50776577575,
+      "success"
+    ],
+    [
+      50776577560,
+      "success"
+    ]
+  ],
+  "sharedGameplay": false,
+  "evidence": "memory/evidence/2026-12-21-input-roster.json",
+  "priorCi": {
+    "udpPassed": 50773073435,
+    "storyCancelled": 50773073638,
+    "elapsedSeconds": 496,
+    "jobLimitMinutes": 8
+  },
+  "before": "28dcddc accepted fresh P2 input from a differently sized scoped roster when both external attestations were true. Reproduced by assertion failure.",
+  "after": "12 source mask mismatches rejected across two stages with matching actor lanes. Full mission barrier ASan/UBSan with Java JNI sparse input fixture passed locally, leak detection disabled. 16 staging tests passed. Three pushed source blobs verified.",
+  "limits": "Detached observation. Full private ticket checks remain an external requirement. No native input dispatch, actor or shared combat."
+}
