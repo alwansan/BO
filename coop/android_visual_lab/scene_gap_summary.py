@@ -126,7 +126,7 @@ def _native_delta(before, after):
     return None, after.rows[positions[0] + len(anchor):]
 
 
-STAGE_OPEN = re.compile(rb"BO_STAGE_OPEN_DIAG_R([1-5])_C([0-3])_W([0-7])_B([0-4])_E([01])")
+STAGE_OPEN = re.compile(rb"BO_STAGE_OPEN_DIAG_R([1-5])_C([0-7])_W([0-7])_B([0-4])_E([01])")
 
 
 RESOURCE_OPEN = re.compile(rb"BO_STAGE_RESOURCE_OPEN_LEVEL_(0[01345678])_TYPE_([01])_NOT_SCENE")
@@ -165,6 +165,8 @@ def valid_stage_open(route, category, reason, bucket, episode):
         return False
     if route >= 4 or category == 0:
         return category == reason == 0
+    if category >= 4:
+        return category <= 7 and reason == 6 and bucket == 3 and episode == 1
     if category != 1:
         return reason == 2
     if reason == 3:
@@ -204,6 +206,9 @@ def summarize_stage_opens(before, after):
         if route >= 4 or category:
             events.append({"event": "launch" if route == 4 else "stream" if route == 5 else reasons[reason],
                            "elapsed_bucket": bucket, "episode": bool(episode)})
+            if category >= 4:
+                events[-1].update(late_resource=("level", "unit")[category & 1],
+                                  complements_same_folder=category >= 6)
     return {"status": "observed" if events else "no_stage_open_marker", "events": events}
 
 

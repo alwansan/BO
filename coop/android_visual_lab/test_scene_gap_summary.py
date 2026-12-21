@@ -97,6 +97,16 @@ class SceneGapTests(unittest.TestCase):
                        marker.replace(b"W6_B3", b"W5_B4"))
         self.assertEqual([event["event"] for event in trace["events"]],
                          ["stream", "open-gap-timeout", "episode-timeout"])
+        self.assertNotIn("late_resource", trace["events"][1])
+        for category in range(4, 8):
+            late = marker.replace(b"C1", b"C%d" % category)
+            self.assertEqual(report(late)["events"], [dict(
+                event="open-gap-timeout", elapsed_bucket=3, episode=True,
+                late_resource="unit" if category in (5, 7) else "level",
+                complements_same_folder=category in (6, 7))])
+            for old, new in ((b"W6", b"W1"), (b"B3", b"B2"), (b"E1", b"E0"),
+                             (b"R2", b"R5"), (b"C%d" % category, b"C8")):
+                self.assertEqual(report(late.replace(old, new)), {"status": "invalid_open_trace"})
         for suffix in (b"R4_C1_W6_B3_E1", b"R5_C0_W1_B1_E1", b"R1_C2_W1_B2_E1",
                        b"R1_C1_W1_B0_E0", b"R2_C1_W7_B4_E1", b"R3_C1_W5_B3_E1",
                        b"R2_C1_W6_B2_E1", b"R2_C1_W6_B3_E0", b"R1_C1_W4_B4_E1"):

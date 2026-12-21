@@ -1,0 +1,9 @@
+{
+  "date":"2026-12-21","base":"1e374982e34e83f855af8c639b370b38dd020e0d",
+  "basePassed":[50838333092,50838333104],
+  "expectedChecksFrom":"2026-12-21-preview335-preflight.json#mergeOrder",
+  "replaceOrAdd":{"runtime/kernel/coop_stage_resource_contract.hpp":"d8e65a4de7ae1b182c77579d48b25387c0e69fd76ac74c3970bcee05476aa4c6"},
+  "localStagedHashes":22,"sdkHeaderNormalizedLF":true,"guestLaunchNiceDelta":0,
+  "openGapMs":15000,"collectionLimitMs":45000,"visualTests":189,"sdkStagingTests":1,
+  "asanUbsan":["level_file_open_contract","open_diagnostics"],"deviceEffectMeasured":false
+}

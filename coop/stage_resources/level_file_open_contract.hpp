@@ -20,6 +20,8 @@ struct OriginalStageResourcePair {
 // Fixed numeric diagnostics only. Routes: 1 disc, 2 create, 3 open,
 // 4 frontend launch, 5 streaming entry. Classification: 0 other/lifecycle,
 // 1 exact, 2 relative candidate basename, 3 other candidate basename.
+// Only for reason 6: 4 late level, 5 late unit; add 2 when the other
+// resource alone was accepted from that same folder in this episode.
 // Reasons: 0 lifecycle/other, 1 accepted, 2 unclassified, 3 no armed episode,
 // 4 clock rollback, 5 episode timeout, 6 open-gap timeout, 7 duplicate.
 // Elapsed buckets: 0 absent/rollback, 1 <=1s, 2 <=15s, 3 <=45s, 4 >45s.
@@ -236,7 +238,14 @@ public:
             OriginalStageOpenClassification(path,sample):0;
         std::lock_guard<std::mutex> guard(lock_);
         auto observed=[&](unsigned reason){
-            if(observation)*observation=diagnostic(route,classification,reason,atMs);
+            if(!observation)return;
+            unsigned category=classification;
+            if(reason==6&&classification==1){
+                const bool complements=folder_==sample.folder&&
+                    resources_==(1u<<(1-sample.resource));
+                category=4u+unsigned(sample.resource)+(complements?2u:0u);
+            }
+            *observation=diagnostic(route,category,reason,atMs);
         };
         if(sample.folder<0){observed(classification?2:0);return false;}
         if(!fresh(atMs)){

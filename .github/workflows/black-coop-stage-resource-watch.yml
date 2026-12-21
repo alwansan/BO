@@ -41,6 +41,12 @@ jobs:
             bo/coop/stage_resources/test_level_file_open_contract.cpp \
             -o "$RUNNER_TEMP/bo-resource-open-test"
           "$RUNNER_TEMP/bo-resource-open-test"
+          g++ -std=c++20 -O1 -g -Wall -Wextra -Werror -pedantic -pthread \
+            -fsanitize=undefined -fno-omit-frame-pointer \
+            bo/coop/stage_resources/test_open_diagnostics.cpp \
+            -o "$RUNNER_TEMP/bo-resource-diagnostics-test"
+          UBSAN_OPTIONS=halt_on_error=1 "$RUNNER_TEMP/bo-resource-diagnostics-test"
+          BO_SDK_REFERENCE="$PWD/sdk" python3 -B -m unittest discover -s bo/coop/stage_resources
       - name: Patch ONLY pinned SDK file-open exports in disposable checkout
         shell: bash
         run: |

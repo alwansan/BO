@@ -1,0 +1,20 @@
+{
+  "date":"2026-12-21","version":335,"build":50830337638,"source":"4e0105302b19e48f5b053ec70b9b70c742ef0d4f",
+  "lab":"962d3412f0c905931a009a883703d2e7cc36b7f9","run":50833372647,"job":156886155035,"workflowNumber":140,"conclusion":"success",
+  "roleOrder":["host","guest"],"room_joined":true,"joined_via_discovery":true,"discovery_routes":["single"],
+  "join_check":{"retried":false,"guest_phase":"JOINED","guest_count":2,"host_phase":"HOSTING","host_count":2},
+  "explicit_loopback_forwarding_installed":false,"both_native_images_opened":true,"installed_pair_matches_input":true,
+  "fixture_render_percent":{"host":67,"guest":67},"guestNiceDelta":3,"host_start_pressed":true,"startup_mode":"host-start-only",
+  "post_start_samples":24,"skipAttempts":[0,0],"graceSamples":16,
+  "playing_timing_counts":{"both-in-unit-range":[27,29]},"playing_bink_intervals":{"silent":[26,28]},
+  "playing_bink_mask_tail":[[0,0,0,0,0,0,0,0],[0,0,0,0,0,0,0,0]],
+  "playing_mixer_intervals":{"render-return":[26,28],"put-ok":[26,28],"put-failed":[0,0]},
+  "playing_stream_intervals":{"queued":[0,0],"completed":[0,0],"flush-call":[0,0],"pause-call":[0,0],"neither":[26,28]},
+  "resource_open_hint":{"host":"both-types-same-folder","guest":"level-only"},
+  "stageEvents":[["launch","stream","accepted","stream","accepted"],["launch","stream","accepted","stream","stream","open-gap-timeout"]],
+  "elapsedBuckets":[[1,1,1,2,2],[1,1,1,2,3,3]],
+  "observedChecklist":[["prepare","local-scene-qualified","local-ready"],["prepare"]],
+  "journalStatus":["observed","observed"],"finalGateMasks":[8183,499],"pairedCommitOrder":[false,false],"padAfterPrepare":[false,false],
+  "controlWait":"journal-blocked","clipCounts":[0,0],"movement_gestures_sent":[],"hostFire":false,"shared_gameplay_verified":false,
+  "limits":"Successful exact guest open rejected after >15s gap within 45s. Old marker does not identify which resource. No paired control, spacing, motion, world freshness, present, depth or silhouette windows. Stream silence also precedes host local readiness. Scheduling causality unknown."
+}

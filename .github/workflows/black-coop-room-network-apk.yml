@@ -184,6 +184,9 @@ jobs:
               raise SystemExit("Xbox SDK write outside explicit resource/lifetime/movie allowlist")
           if not pathlib.Path("reference/sdk/runtime/kernel/coop_stage_resource_contract.hpp").is_file():
               raise SystemExit("Missing isolated Xbox source witness header")
+          import hashlib,json
+          header = pathlib.Path("reference/sdk") / changed[1]
+          print(json.dumps({changed[1]: hashlib.sha256(header.read_text(encoding="utf-8").encode()).hexdigest()}))
           print("BO_PINNED_STAGE_RESOURCE_FILE_OPEN_SOURCE_STAGED: no game saves/assets or actor writes")
       - name: Regenerate candidate guest code in runner only
         shell: python

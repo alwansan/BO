@@ -31,9 +31,26 @@ int main(){
         assert(plain.ResourcePairForEpisode(1,at).generation==
                watched.ResourcePairForEpisode(1,at).generation);
         if(at==102)assert(d.reason==7);
-        if(at==15102)assert(d.reason==6&&d.elapsedBucket==3);
+        if(at==15102)assert(d.reason==6&&d.elapsedBucket==3&&d.classification==4);
         if(at==45101)assert(d.reason==5&&d.elapsedBucket==4);
         if(at==99)assert(d.reason==4&&d.elapsedBucket==0);
+    }
+    constexpr auto unit="D:\\levels\\level_00\\Unit_01.bin";
+    for(bool unitFirst:{false,true}){
+        OriginalStageFileOpenOnce slow;
+        const auto episode=slow.BeginOriginalLaunchAttempt(100);
+        assert(slow.ArmOriginalResourceCollection(episode,100));
+        assert(slow.ObserveSuccessfulOpen(unitFirst?unit:exact,b,101,&d,1));
+        assert(!slow.ObserveSuccessfulOpen(unitFirst?unit:exact,b,15102,&d,1));
+        assert(d.emit&&d.reason==6&&d.classification==(unitFirst?5u:4u));
+        assert(!slow.ObserveSuccessfulOpen(unitFirst?exact:unit,b,15103,&d,1));
+        assert(d.emit&&d.reason==6&&d.classification==(unitFirst?6u:7u));
+        assert(!slow.ObserveSuccessfulOpen(unitFirst?exact:unit,b,15104,&d,1));
+        assert(!d.emit);
+        assert(!slow.ObserveSuccessfulOpen("D:\\levels\\level_01\\Unit_01.bin",b,15105,&d,1));
+        assert(d.classification==5&&d.reason==6);
+        assert(!slow.ResourcePairForEpisode(episode,15106).generation);
+        assert(slow.SeenMask()==(unitFirst?2u:1u));
     }
     unsigned emitted=0;
     OriginalStageFileOpenOnce capped;
