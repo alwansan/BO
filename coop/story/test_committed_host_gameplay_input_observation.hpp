@@ -86,6 +86,28 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
                     if(id!=count||phase!=5)assert(!read(5));
                 }
             }
+            // Even a positive external scope check cannot authorize a
+            // different ready native roster at the same epoch and frame.
+            for(uint8_t other:{3,7,15}){
+                if(other==mask)continue;
+                OriginalHostHumanLanes different;
+                auto alternate=scene;alternate.participants=other;
+                assert(different.Bind(alternate));
+                for(uint8_t id=2;id<=4;++id)if(other&(1u<<(id-1))){
+                    auto p=proofs[2];p.peer=id;
+                    const uint32_t base=0x100000u+uint32_t(id)*0x40000u;
+                    p.resources={base,base+0x1000,base+0x2000,base+0x3000,
+                        base+0x4000,base+0x5000,base+0x6000,base+0x7000,
+                        base+0x8000,base+0x9000};
+                    for(p.frame=1;p.frame<=5;++p.frame){
+                        p.phase=static_cast<OriginalHumanPhase>(p.frame);
+                        assert(different.Advance(p));
+                    }
+                }
+                assert(different.AllPadsReadyAtFrame(ticket.scene_epoch,5));
+                assert(!ObserveCommittedHostGameplayInputs(host,ticket,different,inputs,
+                    generation,5,true,true,clock()));
+            }
             auto first=read(5);
             assert(first&&first->ticket==ticket&&first->originalFrame==5&&
                 first->lifecycleGeneration==generation&&first->commands.freshMask==uint8_t(mask&~1u));

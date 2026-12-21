@@ -28,10 +28,10 @@ ObserveCommittedHostGameplayInputs(const HostMissionBarrier& mission,
        !currentInputScopeVerified||!mission.MatchesCommitted(selected)||
        !lanes.AllPadsReadyAtFrame(selected.scene_epoch,originalFrame))
         return std::nullopt;
-    // Independently check each selected peer too. Never infer a larger
-    // committed roster from readiness of a subset.
+    // All bound lanes are current above. Match membership in both
+    // directions so an extra ready lane cannot cross a roster change.
     for(uint8_t id=2;id<=4;++id)
-        if((selected.participants&(1u<<(id-1)))&&!lanes.PadReady(id,selected.scene_epoch))
+        if(bool(selected.participants&(1u<<(id-1)))!=lanes.PadReady(id,selected.scene_epoch))
             return std::nullopt;
     HostCommittedGameplayInputObservation next{};
     if(!bo_bridge::ReadHostControlFrame(inbox,selected.scene_epoch,
