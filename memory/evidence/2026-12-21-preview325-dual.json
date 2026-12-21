@@ -1,0 +1,64 @@
+{
+  "run": 50753160061,
+  "job": 156614519164,
+  "build": 50749753492,
+  "source": "5b14ce1fb75624fb50d3a122cc81ee5e44cf837a",
+  "lab": "90d299ea717f88f0f5cba0db0b22a98dfa2cf398",
+  "status": "analyzed",
+  "conclusion": "failure",
+  "pair_step": "host-overlay",
+  "sharedGameplay": false,
+  "evidence": "memory/evidence/2026-12-21-preview325-dual.json",
+  "room_joined": false,
+  "host_start_pressed": false,
+  "fixture_render_percent": {
+    "host": 45
+  },
+  "host_navigation": {
+    "captures": 14,
+    "unmatched_frames": 14,
+    "contrast_reads": 4
+  },
+  "native_image_opened": true,
+  "original_menu_ocr_observed": false,
+  "guestBootstrap": false,
+  "journals": [
+    "journal_unavailable",
+    "journal_unavailable"
+  ],
+  "unmeasured": "No pre-Start anchors, READY/COMMIT, stage, Bink, expiry, packing, motion, depth, composition, silhouettes or action evidence. No attribution to render scale.",
+  "followup": {
+    "build": 50756052248,
+    "source": "b460a30085fa22f18d95ee3306cc900bc513de05",
+    "statusAtDispatch": "in_progress",
+    "pairedRenderPercent": 67,
+    "nextTls": "0bba78aedb9959d9ced8544f12ad67e6387ba7fed1410d447bc273ee01e345e2",
+    "nextSession": "2b9dcf2230e812ad8e156a8ed127056274c2c59f03a2088ca86c834e2cdc412d",
+    "dualStarted": false
+  },
+  "regressions": {
+    "bridge": "c23c3843dbf2e1da7bb25d10dc0188f978d73329",
+    "failedBounds": [
+      50750424579,
+      50753897829
+    ],
+    "passed": [
+      50754615601,
+      50754615573,
+      50754615598,
+      50754615623,
+      50753898080,
+      50753897808,
+      50753897864,
+      50753897781,
+      50755869322,
+      50755869444,
+      50755869501
+    ],
+    "preflight": [
+      50755869492,
+      "success"
+    ],
+    "local": "182 visual and 16 preparation tests. Bridge and texture ASan+UBSan passed. Initial local presentation binary SIGSEGV unexplained; clean rebuilds and CI passed. Read-only part diagnostic rechecks scope, publication generation, event authority and matching second sample. No part writer activation."
+  }
+}
