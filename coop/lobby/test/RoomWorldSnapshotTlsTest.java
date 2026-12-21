@@ -74,7 +74,7 @@ public final class RoomWorldSnapshotTlsTest {
                 ok(host.offerNpcWorld(1,pair));
                 ok(held.await(2,TimeUnit.SECONDS));
                 List<RoomWorldSnapshotWire.Avatar> avatars=Arrays.asList(A(1,100),A(2,200),A(3,300));
-                ok(host.offerOriginalWorldSnapshot(ticket,1,avatars,System.nanoTime()));
+                ok(host.offerOriginalWorldSnapshot(ticket,1,avatars,System.nanoTime())!=null);
                 // Capture which guest was observed fresh in the predicate;
                 // a second read could cross its receive-expiry boundary.
                 final RoomTls.Client[] fast={null};
@@ -257,14 +257,21 @@ public final class RoomWorldSnapshotTlsTest {
             // Actual source-stamped offer, not a generic queue timestamp.
             // Rejected old/future samples must not consume a server tick
             // or publish to any of the three authenticated guests.
-            ok(!host.offerOriginalWorldSnapshot(ticket,1,avatars,
-                System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(351)));
-            ok(!host.offerOriginalWorldSnapshot(ticket,1,avatars,
-                System.nanoTime()+TimeUnit.SECONDS.toNanos(5)));
-            ok(!host.offerOriginalWorldSnapshot(null,1,avatars,System.nanoTime()));
+            ok(host.offerOriginalWorldSnapshot(ticket,1,avatars,
+                System.nanoTime()-TimeUnit.MILLISECONDS.toNanos(351))==null);
+            ok(host.offerOriginalWorldSnapshot(ticket,1,avatars,
+                System.nanoTime()+TimeUnit.SECONDS.toNanos(5))==null);
+            ok(host.offerOriginalWorldSnapshot(null,1,avatars,System.nanoTime())==null);
             ok(two.worldSnapshot()==null&&three.worldSnapshot()==null&&four.worldSnapshot()==null);
-            ok(host.offerOriginalWorldSnapshot(ticket,1,avatars,System.nanoTime()));
+            var offered=new java.util.ArrayList<>(avatars);
+            var accepted=host.offerOriginalWorldSnapshot(ticket,1,offered,System.nanoTime());
+            offered.clear();
+            ok(accepted!=null&&accepted.matches(ticket)&&accepted.tick==1&&accepted.avatars.size()==4);
+            ok(host.offerOriginalWorldSnapshot(ticket,1,avatars,System.nanoTime())==null);
             until(()->has(two,1,ticket)&&has(three,1,ticket)&&has(four,1,ticket));
+            byte[] expectedWire=RoomWorldSnapshotWire.encode(accepted);
+            for(var peer:Arrays.asList(two,three,four))
+                ok(Arrays.equals(expectedWire,RoomWorldSnapshotWire.encode(peer.worldSnapshot())));
             System.out.println("HOST_ORIGINAL_WORLD_SOURCE_QUEUE_CLOCK_PASS expired/future original sample rejected without consuming server tick, fresh source reaches three guests; synthetic only");
             ok(!host.offerWorldSnapshot(1,avatars)); // replay
             ok(two.worldSnapshot().avatars.get(0).playerId==1);

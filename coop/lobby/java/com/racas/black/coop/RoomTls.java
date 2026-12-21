@@ -383,21 +383,21 @@ public final class RoomTls {
         }
         boolean offerWorldSnapshot(RoomStoryWire.Ticket expected,int tick,
                  List<RoomWorldSnapshotWire.Avatar> avatars)throws IOException{
-            return offerWorldSnapshot(expected,tick,avatars,null);
+            return queueWorldSnapshot(expected,tick,avatars,null)!=null;
         }
         // Original source caller supplies the SAME local monotonic stamp
         // used by its own host presentation. No guest time or wire field.
-        boolean offerOriginalWorldSnapshot(RoomStoryWire.Ticket expected,int tick,
+        RoomWorldSnapshotWire.Snapshot offerOriginalWorldSnapshot(RoomStoryWire.Ticket expected,int tick,
                  List<RoomWorldSnapshotWire.Avatar> avatars,long sourceAtNs)throws IOException{
-            return expected!=null&&offerWorldSnapshot(expected,tick,avatars,sourceAtNs);
+            return expected==null?null:queueWorldSnapshot(expected,tick,avatars,sourceAtNs);
         }
-        private boolean offerWorldSnapshot(RoomStoryWire.Ticket expected,int tick,
+        private RoomWorldSnapshotWire.Snapshot queueWorldSnapshot(RoomStoryWire.Ticket expected,int tick,
                  List<RoomWorldSnapshotWire.Avatar> avatars,Long sourceAtNs)throws IOException{
             synchronized(lock){
                 if(closed||story==null||!storyCommitted||
                    (expected!=null&&!expected.same(story))||
                    revision!=story.rosterRevision||tick<=lastWorldSnapshotTick)
-                    return false;
+                    return null;
                 RoomWorldSnapshotWire.Snapshot snap=
                     RoomWorldSnapshotWire.create(story,tick,avatars);
                 // Avatar IDs belong to exact compact story slots, unlike
@@ -417,14 +417,15 @@ public final class RoomTls {
                     sourceAtNs==null?checkedAt:sourceAtNs);
                 // Preparation/encoding or waiting for the monitor must not
                 // give old original host values a new 350ms queue lifetime.
-                if(!publication.freshAt(checkedAt))return false;
+                if(!publication.freshAt(checkedAt))return null;
                 lastWorldSnapshotTick=tick;
                 for(Peer peer:peers.values())
                     if(!peer.dead.get()){
                         peer.latestWorldFrame.set(publication);
                         peer.outbound.worldPublished();
                     }
-                return true;
+                // Host presentation must use the immutable value encoded above.
+                return snap;
             }
         }
         // A real ORIGINAL host-source sample: <=32 NPC values, one or

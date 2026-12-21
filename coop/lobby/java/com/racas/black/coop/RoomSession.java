@@ -619,12 +619,14 @@ public final class RoomSession implements AutoCloseable {
                         hostHumanPoses.applyStagedAuthenticated(exact,System::nanoTime);
                         avatars.addAll(hostHumanPoses.remotePosesAtNs(exact,System.nanoTime()));
                     }
-                    avatars.sort((a,b)->Integer.compare(a.playerId,b.playerId));
+                    // Host first, then compact slots in remotePosesAtNs order.
                     // Reconciliation can consume time. Do not consume a
                     // world tick or offer a frame on a now-ineligible source.
                     if(!exact.same(originalHostObjectTicketLocked(episode)))return true;
                     final int tick=hostEyeWorldTick+1;
-                    if(!host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs))return true;
+                    RoomWorldSnapshotWire.Snapshot accepted=
+                        host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs);
+                    if(accepted==null)return true;
                     // Only accepted TLS queue publications advance the local
                     // world sequence. In particular, a rejected stale offer
                     // must not create a gap in otherwise adjacent poses.
@@ -634,7 +636,7 @@ public final class RoomSession implements AutoCloseable {
                     if(exact.same(originalHostObjectTicketLocked(episode))){
                         boolean publishGap=publishCadence.gap(exact,publishedEyeWorld,
                             publishedEyeWorldAtNs/1_000_000L,sourceAtNs/1_000_000L);
-                        publishedEyeWorld=RoomWorldSnapshotWire.create(exact,tick,avatars);
+                        publishedEyeWorld=accepted;
                         publishedEyeWorldAtNs=sourceAtNs;
                         if(publishGap)event("PAIR_HOST_WORLD_SOURCE_GAP_OVER_350MS");
                     }

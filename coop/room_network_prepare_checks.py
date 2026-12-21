@@ -1169,12 +1169,13 @@ int main() {
             self.assertLess(world_writer.index('revision!=story.rosterRevision'),world_writer.index('takeHostWorldFrame(lock,owned.outbound,owned.latestWorldFrame)'))
             self.assertLess(world_writer.index('takeHostWorldFrame(lock,owned.outbound,owned.latestWorldFrame)'),world_writer.index('world.freshAt(System.nanoTime())'))
             self.assertLess(world_writer.index('world.freshAt(System.nanoTime())'),world_writer.index('RoomWire.write(out,world.frame)'))
-            world_offer=tls.split('private boolean offerWorldSnapshot(RoomStoryWire.Ticket expected,int tick,',1)[1].split('// A real ORIGINAL host-source sample:',1)[0]
-            self.assertIn('return expected!=null&&offerWorldSnapshot(expected,tick,avatars,sourceAtNs);',tls)
-            self.assertIn('return offerWorldSnapshot(expected,tick,avatars,null);',tls)
+            world_offer=tls.split('private RoomWorldSnapshotWire.Snapshot queueWorldSnapshot(RoomStoryWire.Ticket expected,int tick,',1)[1].split('// A real ORIGINAL host-source sample:',1)[0]
+            self.assertIn('return expected==null?null:queueWorldSnapshot(expected,tick,avatars,sourceAtNs);',tls)
+            self.assertIn('return queueWorldSnapshot(expected,tick,avatars,null)!=null;',tls)
+            self.assertLess(world_offer.index('peer.outbound.worldPublished();'),world_offer.index('return snap;'))
             self.assertIn('sourceAtNs==null?checkedAt:sourceAtNs',world_offer)
             self.assertLess(world_offer.index('RoomWorldSnapshotWire.encode(snap)'),world_offer.index('final long checkedAt=System.nanoTime();'))
-            self.assertLess(world_offer.index('if(!publication.freshAt(checkedAt))return false;'),world_offer.index('lastWorldSnapshotTick=tick;'))
+            self.assertLess(world_offer.index('if(!publication.freshAt(checkedAt))return null;'),world_offer.index('lastWorldSnapshotTick=tick;'))
             self.assertLess(world_offer.index('lastWorldSnapshotTick=tick;'),world_offer.index('peer.latestWorldFrame.set(publication);'))
             self.assertLess(world_offer.index('peer.latestWorldFrame.set(publication);'),
                             world_offer.index('peer.outbound.worldPublished();'))
@@ -1497,9 +1498,14 @@ int main() {
                             host_eye.index('hostHumanPoses.applyStagedAuthenticated(exact,System::nanoTime);'))
             self.assertLess(host_eye.rindex('if(!exact.same(originalHostObjectTicketLocked(episode)))return true;'),
                             host_eye.index('final int tick=hostEyeWorldTick+1;'))
-            self.assertIn('if(!host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs))return true;',host_eye)
-            self.assertLess(host_eye.index('if(!host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs))return true;'),
-                            host_eye.index('hostEyeWorldTick=tick;'))
+            self.assertIn('RoomWorldSnapshotWire.Snapshot accepted= '
+                          'host.offerOriginalWorldSnapshot(exact,tick,avatars,sourceAtNs); '
+                          'if(accepted==null)return true;', ' '.join(host_eye.split()))
+            self.assertNotIn('RoomWorldSnapshotWire.create(',host_eye)
+            self.assertLess(host_eye.index('if(accepted==null)return true;'),
+                             host_eye.index('hostEyeWorldTick=tick;'))
+            self.assertLess(host_eye.index('if(exact.same(originalHostObjectTicketLocked(episode))){'),
+                            host_eye.index('publishedEyeWorld=accepted;'))
             self.assertLess(host_eye.index('hostEyeWorldTick=tick;'),
                             host_eye.index('if(exact.same(originalHostObjectTicketLocked(episode))){'))
             self.assertNotIn('++hostEyeWorldTick',host_eye)
