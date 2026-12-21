@@ -41,7 +41,7 @@ inline std::optional<CommittedHostWorldReadback> CaptureCommittedHostWorldReadba
        completedUpdate!=OriginalHumanUpdateStatus::Updated||
        !mission.MatchesCommitted(selected)||
        (selected.participants!=3&&selected.participants!=7&&selected.participants!=15)||
-       !lanes.AllPadsReadyAtFrame(selected.scene_epoch,originalFrame)||
+       !lanes.MatchesFrame(nativeScene,selected.scene_epoch,selected.participants,originalFrame)||
        rows.size()<2||rows.size()>4)return std::nullopt;
     CommittedHostWorldReadback next{};
     next.ticket=selected;next.nativeScene=nativeScene;

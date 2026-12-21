@@ -26,7 +26,7 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
     auto scopeCurrent=[&]()noexcept{
         return ticket==selected&&generations==expectedGenerations&&
             mission.MatchesCommitted(ticket)&&
-            lanes.AllPadsReadyAtFrame(ticket.scene_epoch,frame)&&
+            lanes.MatchesFrame(nativeScene,ticket.scene_epoch,ticket.participants,frame)&&
             frameCurrent(ticket,nativeScene,frame,revision);
     };
     if(!nativeScene||!frame||!revision||updated!=OriginalHumanUpdateStatus::Updated||
@@ -53,10 +53,25 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
         pinned[i]=b;seen|=bit;
     }
     if(seen!=ticket.participants)return std::nullopt;
+    // A callback may replace a lane after the first read. Check every
+    // binding before touching memory and again after the final callback.
+    const auto actorsCurrent=[&]()noexcept{
+        for(std::size_t i=0;i<bindings.size();++i){
+            const auto& b=pinned[i];
+            if(!lanes.MatchesActorAtFrame(nativeScene,ticket.scene_epoch,
+                    ticket.participants,frame,b.peer,b.actor))return false;
+        }
+        return true;
+    };
+    const auto currentActor=[&](const HostActorPoseBinding& b)noexcept{
+        return actorCurrent(b)&&lanes.MatchesActorAtFrame(nativeScene,ticket.scene_epoch,
+            ticket.participants,frame,b.peer,b.actor);
+    };
     std::array<HostWorldReadbackRow,4> rows{};
     for(std::size_t i=0;i<bindings.size();++i){
         const auto& b=pinned[i];
-        const auto row=ReadHostActorPoseRow(b,memoryFor(b),actorCurrent);
+        if(!actorsCurrent())return std::nullopt;
+        const auto row=ReadHostActorPoseRow(b,memoryFor(b),currentActor);
         if(!row)return std::nullopt;
         rows[i]=*row;
     }
@@ -65,7 +80,8 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
     // Compare the published quantized values and exact frame/generation.
     for(std::size_t i=bindings.size();i>0;--i){
         const auto& b=pinned[i-1];
-        const auto row=ReadHostActorPoseRow(b,memoryFor(b),actorCurrent);
+        if(!actorsCurrent())return std::nullopt;
+        const auto row=ReadHostActorPoseRow(b,memoryFor(b),currentActor);
         const auto& first=rows[i-1];
         if(!row||row->nativeScene!=first.nativeScene||
            row->originalFrame!=first.originalFrame||
@@ -76,7 +92,8 @@ inline std::optional<CommittedHostWorldReadback> ReadCommittedHostActorFrame(
     const auto captured=CaptureCommittedHostWorldReadback(mission,ticket,lanes,
         nativeScene,frame,revision,updated,true,expectedGenerations,
         std::span<const HostWorldReadbackRow>(rows.data(),bindings.size()));
-    if(!captured||!scopeCurrent())return std::nullopt;
+    if(!captured||!scopeCurrent()||!actorsCurrent()||ticket!=selected||
+       generations!=expectedGenerations||!mission.MatchesCommitted(ticket))return std::nullopt;
     return captured;
 }
 } // namespace bo_story

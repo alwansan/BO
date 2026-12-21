@@ -120,6 +120,19 @@ public:
    if(!PadReady(peer,epoch)||slots_[peer-2].frame!=frame)return false;
   return true;
  }
+ // The same signed epoch and frame number can recur in a different
+ // native scene. Never expose a stored actor pointer to a caller.
+ bool MatchesFrame(uint64_t scene,uint32_t epoch,uint8_t participants,
+                   uint32_t frame)const noexcept{
+  return AllPadsReadyAtFrame(epoch,frame)&&scope_.originalScene==scene&&
+         scope_.participants==participants;
+ }
+ bool MatchesActorAtFrame(uint64_t scene,uint32_t epoch,uint8_t participants,
+                          uint32_t frame,uint8_t peer,uint32_t actor)const noexcept{
+  if(peer<1||peer>4||!(participants&(1u<<(peer-1)))||
+     !MatchesFrame(scene,epoch,participants,frame))return false;
+  return actor==(peer==1?scope_.p1Actor:slots_[peer-2].resources.actor);
+ }
  unsigned Progress(uint8_t peer)const noexcept{
   return owner()&&peer>=2&&peer<=4?
     static_cast<unsigned>(slots_[peer-2].phase):0;

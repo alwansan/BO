@@ -324,6 +324,27 @@ inline void OrdinaryCommittedHostScheduledPadRounds(){
                 unsigned frameChecks=0,visits=0;
                 std::array<unsigned,5> witnessed{};
                 std::array<uint8_t,8> readOrder{};
+                // Even permissive provider callbacks must not expose the
+                // wrong lane to the memory reader, including a P1/P2 swap.
+                for(unsigned fault=0;fault<4;++fault){
+                    auto wrong=bindings;
+                    auto native=scene.originalScene;
+                    if(fault==0)std::swap(wrong[count-1].actor,wrong[count-2].actor);
+                    if(fault==1)wrong[count-2].actor+=0x1000u;
+                    if(fault==2)wrong[count-1].actor+=0x1000u;
+                    if(fault==3){
+                        ++native;
+                        for(auto& b:wrong)b.nativeScene=native;
+                    }
+                    assert(!ReadCommittedHostActorFrame(host,ticket,lanes,native,
+                        frame,42,updated,generations,
+                        std::span<const HostActorPoseBinding>(wrong.data(),count),
+                        [&](const HostActorPoseBinding& b)noexcept -> const PoseMemory& {
+                            ++visits;return memories[b.peer];
+                        },[](const auto&...)noexcept{return true;},
+                        [](const auto&)noexcept{return true;}));
+                    assert(!visits);
+                }
                 const auto captured=ReadCommittedHostActorFrame(host,ticket,lanes,
                     scene.originalScene,frame,42,updated,generations,
                     std::span<const HostActorPoseBinding>(bindings.data(),count),
