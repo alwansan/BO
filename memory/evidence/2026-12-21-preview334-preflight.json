@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-21","testedSource":"85cf7ca81ff2d22fef9f80c31cbac901159fd8ed",
+  "passedAtRecord":{"udp":50817998399},
+  "pendingAtRecord":{"tls":50817998431,"androidUnits":50817998552,"preflight":50817999086,"androidTls":50817998303},
+  "localStagedHashes":13,
+  "expectedChecksFrom":"2026-12-21-preview332-build.json#checks merged with 2026-12-21-preview333-preflight.json#replaceOrAdd",
+  "replaceOrAdd":{
+    "app/src/main/java/com/racas/black/coop/RoomPresence.java":"274c3c6bfd475feb9806520a2cbbf721e41b7fe9e0c351890357b8453e7d7ff6",
+    "app/src/main/java/com/racas/black/coop/RoomOverlay.java":"e90464a7f8427f0a1aafb1927f6177640bc90bf34c52f5f0e3c191a7eb7f4a75"
+  },
+  "buildStartedAtRecord":false,"sharedGameplay":false
+}
