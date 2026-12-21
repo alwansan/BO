@@ -1,0 +1,14 @@
+{
+  "source": "0285af1dbf0ea5990b99b75514218e6f3475be9c",
+  "run": 50735964211,
+  "job": 156560184414,
+  "statusAtRecord": "in_progress",
+  "usedBy323": false,
+  "evidence": "memory/evidence/2026-12-21-passive-action.json",
+  "visualTests": 178,
+  "sharedGameplay": false,
+  "syntheticOnly": true,
+  "red": "The existing post-action guest capture was not measured.",
+  "green": "Stable and changed RGB samples distinguished; missing or truncated post-action pose returns unknown; no comparison on rollback or abort. Incomplete or dimension-mismatched pre-action poses block input.",
+  "limits": "Uses existing captures. No extra gesture, identity, raw tiles or coordinates. Neither a shot nor an applied world event inferred."
+}

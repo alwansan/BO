@@ -1,3 +1,6 @@
+## 2026-12-21 — [مختبر 323](https://github.com/alwansan/BO/actions/runs/50735964211) in_progress، لا تكرر 304–323
+اقرأ room_joined وbaseline_pairs وفجوات نشر واستلام العالم وpresent_calls عند الاكتمال. بعد الإطلاق أضاف 0285af1dbf0ea5990b99b75514218e6f3475be9c مقارنة خلفية الضيف قبل إجراء المضيف وبعده عند سلامة السجلين. نجح 178 اختبارًا. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-passive-action.json). تغير الخلفية لا يثبت إصابة أو مزامنة العالم.
+
 ## 2026-12-21 — [مختبر 323](https://github.com/alwansan/BO/actions/runs/50735964211)، المهمة 156560184414
 لا تكرر 304–323. نجح [البناء 50734366122](https://github.com/alwansan/BO/actions/runs/50734366122) من 0b8f5acbbf919422e7d405c34466fb3bac618d5e. المختبر 27954811e8a177327d0f1e6817f71c42fd42477c بفارق توثيق فقط، حالته وقت التسجيل in_progress. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview323-build.json).
 اقرأ room_joined ثم baseline_pairs وفجوات المصدر والطابور والاستلام وpresent_calls وحركة الطرفين وhost_action. راجع Bink وفتح المرحلة إذا تعطل البدء. لا إثبات مشترك بعد. بعد الإطلاق شدّد 6f7542cb3363b67508c55ebb7d470566cc8b2160 فحص القياسات الناقصة قبل إطلاق النار ونجح 178 اختبارًا. لم تُرصد قياسات مبتورة في اللعب.
