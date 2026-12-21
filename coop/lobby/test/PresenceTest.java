@@ -1,6 +1,12 @@
 package com.racas.black.coop;
 import java.net.*;import java.nio.file.*;import java.util.*;import java.util.concurrent.atomic.*;
 public final class PresenceTest {
+ private static RoomSession.Status join(RoomSession session,RoomPresence.Peer peer,byte[] pin)throws Exception{
+  session.join(peer.address.getHostAddress()+":"+peer.info.port,RoomPeerTrust.hex(pin),"Routed");
+  long end=System.nanoTime()+5000000000L;
+  while(session.snapshot().phase==RoomSession.Phase.CONNECTING&&System.nanoTime()<end)Thread.sleep(10);
+  return session.snapshot();
+ }
  public static void main(String[]args)throws Exception{
   InetAddress a=InetAddress.getByName("127.0.0.1"),b=InetAddress.getByName("127.0.0.2");
   byte[] own=new byte[16],other=new byte[16];Arrays.fill(own,(byte)1);Arrays.fill(other,(byte)2);
@@ -25,19 +31,29 @@ public final class PresenceTest {
      TlsRoomTest.check(single.routeAfterFailure(single)==single);
      TlsRoomTest.check(primary.routeAfterFailure(backup)==primary);
      var failed=primary.address.equals(c)?primary:backup;
-     var route=primary.routeAfterFailure(failed);
-     TlsRoomTest.check(route.address.equals(b));
      var wrong=RoomPresence.scan(List.of(c),alias.port(),700,own,new AtomicBoolean()).get(0);
      wrong.info.fingerprint[0]^=1;
      TlsRoomTest.check(failed.routeAfterFailure(wrong)==failed);
      TlsRoomTest.check(single.mergeRoutes(wrong)==single);
-     try(RoomTls.Client client=RoomDirect.join(route.address.getHostAddress()+":"+route.info.port,
-         RoomPeerTrust.hex(route.info.fingerprint),"Routed")){
-      TlsRoomTest.check(client.isRunning());
+     // Both addresses answer discovery, but only B has a TCP listener.
+     try(RoomSession session=RoomSession.create()){
+      var refusal=join(session,failed,failed.info.fingerprint);
+      TlsRoomTest.check(refusal.phase==RoomSession.Phase.ERROR&&refusal.roster==null&&
+          refusal.description.equals("Host unreachable: check Wi-Fi or VPN peer connectivity"));
+      var route=failed.routeAfterFailure(failed);
+      TlsRoomTest.check(route.address.equals(b)&&host.snapshot().players.size()==1);
+      var joined=join(session,route,route.info.fingerprint);
+      TlsRoomTest.check(joined.phase==RoomSession.Phase.JOINED&&joined.roster.players.size()==2);
      }
      long end=System.nanoTime()+3000000000L;
      while(host.snapshot().players.size()!=1&&System.nanoTime()<end)Thread.sleep(10);
      TlsRoomTest.check(host.snapshot().players.size()==1);
+     try(RoomSession session=RoomSession.create()){
+      var rejected=join(session,single,wrong.info.fingerprint);
+      TlsRoomTest.check(rejected.phase==RoomSession.Phase.ERROR&&rejected.roster==null&&
+          rejected.description.startsWith("Automatic connection failed;"));
+      TlsRoomTest.check(host.snapshot().players.size()==1);
+     }
     }
     try(RoomTls.Client client=RoomDirect.joinAutomatic(b.getHostAddress()+":"+host.port(),"Guest")){
      TlsRoomTest.check(client.isRunning());
