@@ -61,6 +61,13 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         }
     }
     private static void checkPairTrace(RoomStoryWire.Ticket t)throws Exception{
+        RoomTls.PairWorldCadence cadence=new RoomTls.PairWorldCadence();
+        RoomWorldSnapshotWire.Snapshot prior=sample(t,1,0,110,true);
+        ok(!cadence.gap(t,null,1000,1351));
+        ok(!cadence.gap(t,prior,1000,999));
+        ok(!cadence.gap(t,prior,1000,1350));
+        ok(cadence.gap(t,prior,1000,1351));
+        ok(!cadence.gap(t,prior,1000,2000));
         RoomSession.PairPoseTrace trace=new RoomSession.PairPoseTrace();
         ok(trace.guestGap(t,77,0,null)==null);
         ok(trace.observe(t,77,sample(t,1,0,110,false))==0);

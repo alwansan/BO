@@ -69,6 +69,19 @@ public final class RoomTls {
         }
     }
     private static long now(){return System.nanoTime()/1_000_000L;}
+    // Single writer per lane. Compare consecutive publications on the
+    // same local clock only; never infer transit latency from two devices.
+    static final class PairWorldCadence {
+        private RoomStoryWire.Ticket reported;
+        boolean gap(RoomStoryWire.Ticket ticket,RoomWorldSnapshotWire.Snapshot previous,
+                    long previousMs,long currentMs){
+            if(ticket==null||ticket.participants!=3||ticket.same(reported)||
+               previous==null||!previous.matches(ticket)||previousMs<=0||
+               currentMs<=previousMs||currentMs-previousMs<=350)return false;
+            reported=ticket;
+            return true;
+        }
+    }
     private static byte[] nonce(){byte[] b=new byte[16];RANDOM.nextBytes(b);return b;}
     // Fixed, non-sensitive event codes ONLY; no peer/user/network/secret data.
     private static void safeEvent(java.util.function.Consumer<String> sink,String code){
@@ -1152,6 +1165,7 @@ public final class RoomTls {
             new ArrayDeque<>();
         private volatile long lastNpcAt;
         private volatile long lastWorldSnapshotAt;
+        private final PairWorldCadence receiveCadence=new PairWorldCadence();
         private int lastWorldSnapshotTick;
         private volatile boolean storyReadySent,storyCommitted;
         // Guarded by lifecycle. A retired original local source cannot send
@@ -1847,6 +1861,7 @@ public final class RoomTls {
                         continue;
                     }
                     if(packet.type==RoomWire.WORLD_SNAPSHOT){
+                        final boolean receiveGap;
                         RoomWorldSnapshotWire.Snapshot sample=
                             RoomWorldSnapshotWire.parse(packet);
                         synchronized(lifecycle){
@@ -1867,9 +1882,11 @@ public final class RoomTls {
                             }
                             if(seen!=story.participants)
                                 throw new IOException("Incomplete snapshot roster");
+                            receiveGap=receiveCadence.gap(story,worldSnapshot,lastWorldSnapshotAt,receivedAtMs);
                             lastWorldSnapshotTick=sample.tick;
                             worldSnapshot=sample;lastWorldSnapshotAt=receivedAtMs;
                         }
+                        if(receiveGap)record("PAIR_GUEST_WORLD_RECEIVE_GAP_OVER_350MS");
                         continue;
                     }
                     if(packet.type==RoomWire.OBJECT_EVENT){

@@ -829,6 +829,11 @@ PROP_DIAGNOSTICS = {
 
 # Host-only native precondition samples (2120..2127, 2152..2156).
 # Multiple states may be observed over time. No actor creation is implied.
+HOST_WORLD_DIAGNOSTICS = (
+    ("host-world-source-gap-over-350ms", b"PAIR_HOST_WORLD_SOURCE_GAP_OVER_350MS"),
+    ("host-queued-world-expired", b"HOST_QUEUED_WORLD_EXPIRED"),
+)
+
 HOST_ACTOR_DIAGNOSTICS = (
     ("resource-hints-none", b"HOST_RESOURCE_HINTS_0"),
     ("resource-hints-physics", b"HOST_RESOURCE_HINTS_1"),
@@ -857,6 +862,7 @@ HOST_ACTOR_DIAGNOSTICS = (
 
 
 GUEST_CONTROL_DIAGNOSTICS = (
+    ("guest-world-receive-gap-over-350ms", b"PAIR_GUEST_WORLD_RECEIVE_GAP_OVER_350MS"),
     ("guest-world-unavailable", b"PAIR_GUEST_WORLD_UNAVAILABLE"),
     ("guest-world-lost-during-pack", b"PAIR_GUEST_WORLD_LOST_DURING_PACK"),
     ("guest-world-advanced-during-pack", b"PAIR_GUEST_WORLD_ADVANCED_DURING_PACK"),
@@ -950,7 +956,7 @@ def summarize_story_interval(before, after, role):
     if any(code in codes for name, code in STORY_STEPS[other]
            if name != "local-scene-qualified"):
         return {"status": "mixed_role_markers"}
-    actor_checks = HOST_ACTOR_DIAGNOSTICS if role == "host" else GUEST_CONTROL_DIAGNOSTICS
+    actor_checks = HOST_ACTOR_DIAGNOSTICS + HOST_WORLD_DIAGNOSTICS if role == "host" else GUEST_CONTROL_DIAGNOSTICS
     observed = [name for name, code in steps if code in codes]
     diagnostics = [name for name, code in (*STORY_DIAGNOSTICS, *actor_checks,
                                           *OBJECTIVE_DIAGNOSTICS[role],

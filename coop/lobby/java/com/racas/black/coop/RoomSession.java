@@ -70,6 +70,7 @@ public final class RoomSession implements AutoCloseable {
     // original-eye publication, not a mutable kinematic preview between ticks.
     private RoomWorldSnapshotWire.Snapshot publishedEyeWorld;
     private long publishedEyeWorldAtNs;
+    private final RoomTls.PairWorldCadence publishCadence=new RoomTls.PairWorldCadence();
     private boolean eyeBridgeErrorLogged,remoteOriginalFeetLogged;
     // HOST game-thread value-only remote HUMAN movement proxy.
     // Source: real BLACK actor feet; inputs: authenticated TLS socket peers.
@@ -631,8 +632,11 @@ public final class RoomSession implements AutoCloseable {
                     // publication already owns its sequence.
                     hostEyeWorldTick=tick;
                     if(exact.same(originalHostObjectTicketLocked(episode))){
+                        boolean publishGap=publishCadence.gap(exact,publishedEyeWorld,
+                            publishedEyeWorldAtNs/1_000_000L,sourceAtNs/1_000_000L);
                         publishedEyeWorld=RoomWorldSnapshotWire.create(exact,tick,avatars);
                         publishedEyeWorldAtNs=sourceAtNs;
+                        if(publishGap)event("PAIR_HOST_WORLD_SOURCE_GAP_OVER_350MS");
                     }
                 }
             }catch(IOException sourceOrTransportError){
