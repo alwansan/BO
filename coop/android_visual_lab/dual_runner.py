@@ -428,6 +428,28 @@ class Device:
         raise RuntimeError("Expected room phase not observed")
 
 
+def fixture_memory(device):
+    # Coarse emulator totals only; never retain the proc listing. This sample
+    # is not an estimate of free memory at a particular resource open.
+    try:
+        data = device.adb("shell", "cat", "/proc/meminfo")
+    except (RuntimeError, OSError, subprocess.SubprocessError):
+        return "unavailable"
+    if len(data) > 16384:
+        return "unavailable"
+    fields = {}
+    for line in data.splitlines():
+        if line.startswith((b"MemTotal:", b"MemAvailable:")):
+            match = re.fullmatch(rb"(MemTotal|MemAvailable):[ \t]+([0-9]{1,8}) kB", line)
+            if not match or match[1] in fields:
+                return "unavailable"
+            fields[match[1]] = int(match[2])
+    total, available = fields.get(b"MemTotal", 0), fields.get(b"MemAvailable", -1)
+    if not total or not 0 <= available <= total:
+        return "unavailable"
+    return {"total_256mib": total // 262144, "available_256mib": available // 262144}
+
+
 def capture_scene_snapshot(device):
     # Checked adb output is kept only in memory by this additional collector.
     # No device log clearing, persistence or raw data in the safe summary.
@@ -1321,6 +1343,7 @@ def run(args):
         summary["installed_pair_matches_input"] = True
         summary["pair_step"] = "start"
         summary["joined_via_discovery"] = summary["discovery_row_seen"] and not installed
+        summary["memory_before_start"] = {"host": fixture_memory(host), "guest": fixture_memory(guest)}
         scene_before = [capture_scene_snapshot(device) for device in (host, guest)]
         _, xml = host.capture("host-start")
         target = host_start_target(xml, args.package)
@@ -1335,6 +1358,8 @@ def run(args):
         current = [capture_scene_snapshot(d) for d in (host, guest)]
         progress = summarize_story_pair(scene_before[0], current[0], scene_before[1], current[1])
         progress = observe_late_scene((host, guest), scene_before, progress, summary)
+        if not motion_allowed(progress):
+            summary["memory_after_blocked_wait"] = {"host": fixture_memory(host), "guest": fixture_memory(guest)}
         summary["motion_gate"] = {"initial_order_ok": motion_allowed(progress)}
         motion_end = None
         checkpoint = []

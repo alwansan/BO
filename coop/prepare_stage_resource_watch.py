@@ -27,7 +27,7 @@ def patched(original):
             blackcoop::OriginalStageFileOpenOnce::NowMs(),&diagnostic,1))
         LOGR("BO_STAGE_RESOURCE_OPEN_LEVEL_%02d_TYPE_%d_NOT_SCENE",seen.folder,seen.resource);
     if(diagnostic.emit)
-        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));
+        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u_G%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent),diagnostic.overrunBucket);
     LOG_FIRST(400, "open %s", name.c_str());
     return kSuccess;
 }
@@ -49,7 +49,7 @@ def patched(original):
             blackcoop::OriginalStageFileOpenOnce::NowMs(),&diagnostic,2))
         LOGR("BO_STAGE_RESOURCE_OPEN_LEVEL_%02d_TYPE_%d_NOT_SCENE",opened.folder,opened.resource);
     if(diagnostic.emit)
-        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));
+        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u_G%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent),diagnostic.overrunBucket);
     LOG_FIRST(400, "open %s", name.c_str());''')
     s=exactly_once(s,'''    (void)options;
     W32(handle_out, NewHandle(f));
@@ -67,7 +67,7 @@ def patched(original):
             blackcoop::OriginalStageFileOpenOnce::NowMs(),&diagnostic,3))
         LOGR("BO_STAGE_RESOURCE_OPEN_LEVEL_%02d_TYPE_%d_NOT_SCENE",opened.folder,opened.resource);
     if(diagnostic.emit)
-        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));
+        LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u_G%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent),diagnostic.overrunBucket);
     return kSuccess;
 }
 

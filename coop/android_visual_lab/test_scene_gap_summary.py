@@ -104,9 +104,17 @@ class SceneGapTests(unittest.TestCase):
                 event="open-gap-timeout", elapsed_bucket=3, episode=True,
                 late_resource="unit" if category in (5, 7) else "level",
                 complements_same_folder=category in (6, 7))])
+            for i, band in enumerate(("0-1", "1-3", "3-5", "5-10", "10+"), 1):
+                self.assertEqual(report(late+b"_G%d" % i)["events"][0]["overrun_seconds"], band)
+            for suffix in (b"_G0", b"_G6", b"_G01", b"_G2_G3"):
+                self.assertEqual(report(late+suffix), {"status": "invalid_open_trace"})
             for old, new in ((b"W6", b"W1"), (b"B3", b"B2"), (b"E1", b"E0"),
                              (b"R2", b"R5"), (b"C%d" % category, b"C8")):
                 self.assertEqual(report(late.replace(old, new)), {"status": "invalid_open_trace"})
+        accepted = marker.replace(b"W6_B3", b"W1_B1")
+        self.assertEqual(report(accepted+b"_G0"), report(accepted))
+        for invalid in (accepted+b"_G1", marker+b"_G1", b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1_G0"):
+            self.assertEqual(report(invalid), {"status": "invalid_open_trace"})
         for suffix in (b"R4_C1_W6_B3_E1", b"R5_C0_W1_B1_E1", b"R1_C2_W1_B2_E1",
                        b"R1_C1_W1_B0_E0", b"R2_C1_W7_B4_E1", b"R3_C1_W5_B3_E1",
                        b"R2_C1_W6_B2_E1", b"R2_C1_W6_B3_E0", b"R1_C1_W4_B4_E1"):

@@ -18,7 +18,7 @@ class DiagnosticsTest(unittest.TestCase):
         result = prepare.patched(original)
         self.assertIn('#include "core/log.h"', result)
         self.assertEqual(result.count("ObserveSuccessfulOpen("), 3)
-        schema = 'LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent));'
+        schema = 'LOGR("BO_STAGE_OPEN_DIAG_R%u_C%u_W%u_B%u_E%u_G%u",diagnostic.route,diagnostic.classification,diagnostic.reason,diagnostic.elapsedBucket,unsigned(diagnostic.episodePresent),diagnostic.overrunBucket);'
         self.assertEqual(result.count(schema), 3)
         for route in (1, 2, 3):
             self.assertIn(f"&diagnostic,{route})", result)

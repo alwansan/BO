@@ -36,6 +36,18 @@ int main(){
         if(at==99)assert(d.reason==4&&d.elapsedBucket==0);
     }
     constexpr auto unit="D:\\levels\\level_00\\Unit_01.bin";
+    for(unsigned gap:{15000u,15001u,16000u,16001u,18000u,18001u,20000u,20001u,25000u,25001u,44001u}){
+        OriginalStageFileOpenOnce trial;
+        const auto episode=trial.BeginOriginalLaunchAttempt(100);
+        assert(trial.ArmOriginalResourceCollection(episode,100));
+        assert(trial.ObserveSuccessfulOpen(exact,b,1100,&d,1)&&!d.overrunBucket);
+        const bool accepted=trial.ObserveSuccessfulOpen(unit,b,1100+gap,&d,1);
+        assert(accepted==(gap==15000)&&d.emit);
+        assert(d.reason==(accepted?1u:gap>44000?5u:6u));
+        assert(d.overrunBucket==(accepted||gap>44000?0u:gap<=16000?1u:gap<=18000?2u:
+                                 gap<=20000?3u:gap<=25000?4u:5u));
+        assert(bool(trial.ResourcePairForEpisode(episode,1100+gap).generation)==accepted);
+    }
     for(bool unitFirst:{false,true}){
         OriginalStageFileOpenOnce slow;
         const auto episode=slow.BeginOriginalLaunchAttempt(100);
@@ -51,6 +63,18 @@ int main(){
         assert(d.classification==5&&d.reason==6);
         assert(!slow.ResourcePairForEpisode(episode,15106).generation);
         assert(slow.SeenMask()==(unitFirst?2u:1u));
+    }
+    {
+        OriginalStageFileOpenOnce trace;
+        const auto episode=trace.BeginOriginalLaunchAttempt(100);
+        assert(trace.ArmOriginalResourceCollection(episode,100));
+        assert(trace.ObserveSuccessfulOpen(exact,b,1100,&d,1));
+        assert(trace.ObserveSuccessfulOpen(unit,b,16100,&d,1));
+        assert(!trace.ObserveSuccessfulOpen(unit,b,16101,&d,1));
+        assert(d.emit&&d.classification==1&&d.reason==7&&d.elapsedBucket==3);
+        assert(!trace.ObserveSuccessfulOpen(unit,b,31101,&d,1));
+        assert(d.emit&&d.classification==5&&d.reason==6&&d.elapsedBucket==3);
+        assert(!trace.ObserveSuccessfulOpen(unit,b,31102,&d,1)&&!d.emit);
     }
     unsigned emitted=0;
     OriginalStageFileOpenOnce capped;

@@ -1,0 +1,15 @@
+{
+  "date":"2026-12-21","version":337,"build":50856153615,"source":"7889dafe006f8b02d7369dc5181ece891738b455",
+  "lab":"576e0bc5db08678cd115487e7a4ac895f8c02313","run":50859063693,"job":156975764623,"workflowNumber":142,"conclusion":"success",
+  "room_joined":true,"installed_pair_matches_input":true,"joined_via_discovery":true,"discovery_routes":["single"],
+  "join_check":{"retried":false,"guest_phase":"JOINED","guest_count":2,"host_phase":"HOSTING","host_count":2},
+  "host_start_pressed":true,"guestNiceDelta":0,"fixture_render_percent":{"host":67,"guest":67},
+  "post_start_samples":24,"scene_grace":{"samples":16,"host":{"changed_frames":15,"pause_glyph":16,"decode_errors":0,"film_counts":[29,29]},"guest":{"changed_frames":11,"pause_glyph":16,"decode_errors":0,"film_counts":[30]},"film_discontinuity":"host"},
+  "roleOrder":["host","guest"],"playingInUnitRange":[29,30],"silentBink":[28,29],"streamNeither":[28,29],"mixerRenderAndPutOk":[28,29],"putFailed":[0,0],"lastEightBinkAndStreamZero":true,
+  "resource_open_hint":{"host":"level-only","guest":"level-only"},"hostStreamBuckets":[1,2,3,4],"guestStreamBuckets":[1,2,3],
+  "guestRejected":{"event":"open-gap-timeout","elapsed_bucket":3,"episode":true,"late_resource":"unit","complements_same_folder":true},
+  "guestGateMasks":[483,499],"journalStatus":["observed","observed"],"checklists":[["prepare"],["prepare"]],
+  "motion_gate":{"initial_order_ok":false,"control_wait":{"samples":0,"result":"journal-blocked"}},
+  "movement_gestures_sent":[],"host_action":{"host_gesture_sent":false},"shared_gameplay_verified":false,
+  "limits":"No motion or presentation windows. No timing attribution for a particular frame. Host unit open not observed. Guest excess over 15 seconds unknown."
+}

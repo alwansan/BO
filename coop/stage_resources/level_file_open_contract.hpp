@@ -28,6 +28,7 @@ struct OriginalStageResourcePair {
 struct OriginalStageOpenDiagnostic {
     bool emit=false,episodePresent=false;
     unsigned route=0,classification=0,reason=0,elapsedBucket=0;
+    unsigned overrunBucket=0; // reason 6 only: <=1, <=3, <=5, <=10, >10 seconds late
 };
 inline unsigned OriginalStageOpenClassification(std::string_view path,
                                                 OriginalStageResource sample){
@@ -179,7 +180,9 @@ class OriginalStageFileOpenOnce final {
             if(diagnosticEpisode_!=episode_){
                 diagnosticEpisode_=episode_;diagnosticKeyCount_=0;
             }
-            const uint32_t key=route|(classification<<3)|(reason<<5)|
+            // C5 (late unit) needs all three classification bits. Its high
+            // bit must not overlap the low bit of W7 (duplicate exact open).
+            const uint32_t key=route|(classification<<3)|(reason<<6)|
                 (d.elapsedBucket<<9)|(static_cast<unsigned>(d.episodePresent)<<12);
             for(unsigned i=0;i<diagnosticKeyCount_;++i)
                 if(diagnosticKeys_[i]==key)return d;
@@ -246,6 +249,12 @@ public:
                 category=4u+unsigned(sample.resource)+(complements?2u:0u);
             }
             *observation=diagnostic(route,category,reason,atMs);
+            if(reason==6){
+                // fresh() already rejected this open, after rollback and
+                // episode checks. Measure from the last accepted open or arm.
+                const auto late=atMs-lastFileAtMs_-kOpenGapLimitMs;
+                observation->overrunBucket=late<=1000?1:late<=3000?2:late<=5000?3:late<=10000?4:5;
+            }
         };
         if(sample.folder<0){observed(classification?2:0);return false;}
         if(!fresh(atMs)){

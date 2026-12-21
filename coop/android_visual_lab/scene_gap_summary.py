@@ -126,7 +126,7 @@ def _native_delta(before, after):
     return None, after.rows[positions[0] + len(anchor):]
 
 
-STAGE_OPEN = re.compile(rb"BO_STAGE_OPEN_DIAG_R([1-5])_C([0-7])_W([0-7])_B([0-4])_E([01])")
+STAGE_OPEN = re.compile(rb"BO_STAGE_OPEN_DIAG_R([1-5])_C([0-7])_W([0-7])_B([0-4])_E([01])(?:_G([0-5]))?")
 
 
 RESOURCE_OPEN = re.compile(rb"BO_STAGE_RESOURCE_OPEN_LEVEL_(0[01345678])_TYPE_([01])_NOT_SCENE")
@@ -200,7 +200,11 @@ def summarize_stage_opens(before, after):
         if not parsed or total >= 32:
             return {"status": "invalid_open_trace"}
         total += 1
-        route, category, reason, bucket, episode = map(int, parsed.groups())
+        route, category, reason, bucket, episode = map(int, parsed.groups()[:5])
+        overrun = parsed[6]
+        if overrun is not None and (route > 3 or (overrun != b"0") != (reason == 6)
+                                    or (reason == 6 and category < 4)):
+            return {"status": "invalid_open_trace"}
         if not valid_stage_open(route, category, reason, bucket, episode):
             return {"status": "invalid_open_trace"}
         if route >= 4 or category:
@@ -209,6 +213,8 @@ def summarize_stage_opens(before, after):
             if category >= 4:
                 events[-1].update(late_resource=("level", "unit")[category & 1],
                                   complements_same_folder=category >= 6)
+                if overrun is not None:
+                    events[-1]["overrun_seconds"] = ("0-1", "1-3", "3-5", "5-10", "10+")[int(overrun)-1]
     return {"status": "observed" if events else "no_stage_open_marker", "events": events}
 
 
@@ -473,7 +479,7 @@ def summarize_film_interval(before, after, *, include_last=False):
         payload = report_payload(match[2])
         if include_last:
             event = STAGE_OPEN.fullmatch(payload)
-            if event and event[1] == b"4" and event[5] == b"1":
+            if event and event[1] == b"4" and event[5] == b"1" and event[6] is None:
                 samples.clear()
                 pacing.clear()
                 timing_counts.clear()

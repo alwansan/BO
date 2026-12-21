@@ -1,0 +1,9 @@
+{
+  "date":"2026-12-21","base":"6c16c17806cb7fcea22451d1c673ffdd806ae8cb",
+  "basePassed":[50863152552,50863152549,50863152557,50863152592],
+  "mergeOrder":["2026-12-21-preview335-preflight.json#mergeOrder","2026-12-21-preview336-preflight.json#replaceOrAdd","2026-12-21-preview337-preflight.json#replaceOrAdd","2026-12-21-preview338-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{"runtime/kernel/coop_stage_resource_contract.hpp":"803d843b4676709b6387549a7920c6c840fcfd8763e5de3d3148e8671d2d2e5a"},
+  "expectedHashes":22,"guestMemoryMiB":3072,"hostMemoryMiB":3072,"guestLaunchNiceDelta":0,"renderPercent":67,
+  "openGapMs":15000,"collectionLimitMs":45000,"visualTests":190,"sdkStagingTests":1,
+  "asanUbsan":["level_file_open_contract","open_diagnostics"],"dispatchedAtRecord":false,"deviceEffectMeasured":false
+}

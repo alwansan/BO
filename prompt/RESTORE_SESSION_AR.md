@@ -1,3 +1,6 @@
+## 2026-12-21 — حُللت [337](https://github.com/alwansan/BO/actions/runs/50859063693)، لا تكرر 304–337.
+انضمام وStart ثم PREPARE فقط. تأخرت وحدة الضيف من المجلد نفسه أكثر من 15 ثانية. لا قياس حركة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview337-dual.md). راجع CI بعد 6c16c17 قبل 338 ثم الحجز و22 بصمة وقياس 304 قبل الزوج. راقب overrun_seconds وذاكرة المحاكيين وتكرار انتهاء الصلاحية. لا اختبار هاتف جزئي.
+
 ## 2026-12-21 — تابع [337](https://github.com/alwansan/BO/actions/runs/50859063693) عند 576e0bc، المهمة 156975764623. لا تكرر 304–337.
 نجح فحصَا 900e8b0. راجع CI لاختبار تكرار انتهاء الصلاحية عبر واجهة الرسم بعده. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview337-renderer-expiry.md). حلّل room_joined وbaseline_world_hints وmovement_world_hints وpresent_calls ونهايتي الحركة عند اكتمال الزوج. لا تستبدل لقطات الحركة بالاستقرار.
 

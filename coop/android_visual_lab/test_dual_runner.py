@@ -6,6 +6,21 @@ from dual_runner import capture_scene_snapshot, bootstrap_pair_serially, paired_
 
 
 class DualRunnerTests(unittest.TestCase):
+    def test_fixture_memory_is_bounded_and_optional(self):
+        from dual_runner import fixture_memory
+        from unittest.mock import Mock
+        device = Mock()
+        data = b"MemTotal:  2930000 kB\r\nprivate\nMemAvailable:  600000 kB\n"
+        device.adb.return_value = data
+        self.assertEqual(fixture_memory(device), {"total_256mib": 11, "available_256mib": 2})
+        device.adb.assert_called_once_with("shell", "cat", "/proc/meminfo")
+        for bad in (data * 2, b"", data.replace(b"600000", b"3100000"),
+                    data.replace(b"kB", b"B"), data + b"x"*16384):
+            device.adb.return_value = bad
+            self.assertEqual(fixture_memory(device), "unavailable")
+        device.adb.side_effect = RuntimeError("private")
+        self.assertEqual(fixture_memory(device), "unavailable")
+
     def test_pre_start_installed_pair_verification(self):
         import hashlib
         from pathlib import Path

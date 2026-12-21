@@ -7,7 +7,7 @@ echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd \
   --name "$name" --package 'system-images;android-35;google_apis;x86_64' --device pixel_2
 # Keep inherited priority through guest streaming and gameplay.
 python3 "$(dirname "$0")/guest_priority.py" "$ANDROID_HOME/emulator/emulator" -avd "$name" -port 5556 -no-window -no-audio \
-  -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 2048 -cores 2 -partition-size 8192 \
+  -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 -cores 2 -partition-size 8192 \
   >"$RUNNER_TEMP/black-visual/guest-emulator.log" 2>&1 &
 echo "$!" >"$RUNNER_TEMP/black-visual/guest-emulator.pid"
 timeout 240 adb -s emulator-5556 wait-for-device
