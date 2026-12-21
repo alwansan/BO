@@ -120,6 +120,10 @@ public final class RoomFourHumanOriginalStageTlsTest {
         }
         int[] poses=session.allOtherHumanBodiesFromGameThread();
         ok(poses.length==23);
+        for(int i=0;i<3;i++){
+            int expected=i+1<slot?i+1:i+2;
+            ok(frame[16+i*6]==expected&&poses[5+i*6]==expected);
+        }
         for(int i=0;i<18;i++)
             ok((i%6==5?(frame[16+i]&3):frame[16+i])==poses[5+i]);
         frame[0]=0;frame[16]=99; // caller cannot mutate retained source values
@@ -130,7 +134,7 @@ public final class RoomFourHumanOriginalStageTlsTest {
         ok(frame.length==133&&frame[0]==3&&frame[9]==self&&frame[11]==3);
         for(int i=0;i<3;i++){
             int slot=frame[16+i*6],at=34+i*33;
-            ok(slot>=1&&slot<=4&&slot!=self);
+            ok(slot==(i+1<self?i+1:i+2));
             byte[] bytes=names[slot].getBytes(java.nio.charset.StandardCharsets.UTF_8);
             ok(frame[at]==bytes.length);
             for(int j=0;j<32;j++)ok(frame[at+1+j]==(j<bytes.length?(bytes[j]&255):0));

@@ -1327,49 +1327,39 @@ public final class RoomSession implements AutoCloseable {
                 final int self=RoomWire.storySlot(roster,roster.self);
                 if(self<1||self>4||!t.includes(self)||
                    (hosting&&self!=1)||(joined&&self==1))return empty;
-                final int tick;
-                java.util.List<RoomWorldSnapshotWire.Avatar> peers=
-                    new java.util.ArrayList<>(3);
+                final RoomWorldSnapshotWire.Snapshot w;
                 if(hosting){
-                    RoomWorldSnapshotWire.Snapshot w=currentPublishedEyeWorld(t);
-                    if(w==null||w.avatars.size()!=roster.players.size())return empty;
-                    tick=w.tick;
-                    for(RoomWorldSnapshotWire.Avatar v:w.avatars)
-                        if(v.playerId!=self)peers.add(v);
+                    w=currentPublishedEyeWorld(t);
                 }else{
                     RoomTls.Client.WorldReceived selected=client.selectWorld(t);
-                    RoomWorldSnapshotWire.Snapshot w=selected==null?null:selected.world;
+                    w=selected==null?null:selected.world;
                     if(presentation&&w==null&&t.participants==3){
                         if(selected!=null&&pairPoseTrace.firstExpiredWorld(t,originalRunningReadyEpisode))
                             event("PAIR_GUEST_WORLD_EXPIRED_AT_SELECTION");
                         String gap=pairPoseTrace.guestGap(t,originalRunningReadyEpisode,0,null);
                         if(gap!=null)event(gap);
                     }
-                    if(w==null||!w.matches(t)||w.tick<=0||
-                       w.avatars.size()!=roster.players.size())return empty;
-                    tick=w.tick;
-                    for(RoomWorldSnapshotWire.Avatar v:w.avatars)
-                        if(v.playerId!=self)peers.add(v);
+                    if(w!=null&&!w.matches(t))return empty;
                 }
-                if(peers.size()!=roster.players.size()-1)return empty;
-                peers.sort((a,b)->Integer.compare(a.playerId,b.playerId));
-                int[] result=new int[5+6*peers.size()];
+                if(w==null||w.tick<=0||w.avatars.size()!=roster.players.size())return empty;
+                // Snapshots are ordered by compact story slot. Validate every
+                // slot (including self) directly, without a temporary peer list.
+                int count=w.avatars.size()-1;
+                int[] result=new int[5+6*count];
                 result[0]=t.sceneEpoch;result[1]=(int)t.rosterRevision;
-                result[2]=tick;result[3]=self;result[4]=peers.size();
-                int encountered=1<<(self-1),previous=0;
-                for(int i=0;i<peers.size();i++){
-                    RoomWorldSnapshotWire.Avatar v=peers.get(i);
+                result[2]=w.tick;result[3]=self;result[4]=count;
+                int j=5;
+                for(int i=0;i<w.avatars.size();i++){
+                    RoomWorldSnapshotWire.Avatar v=w.avatars.get(i);
                     int id=v.playerId;
-                    if(id<=previous||id>4||id==self||!t.includes(id)||
-                       id>roster.players.size()||roster.players.get(id-1).id<=0)
-                        return empty;
-                    encountered|=1<<(id-1);previous=id;
-                    int j=5+i*6;
+                    if(id!=i+1||!t.includes(id)||roster.players.get(i).id<=0)return empty;
+                    if(id==self)continue;
                     result[j]=id;result[j+1]=v.xCm;result[j+2]=v.yCm;
                     result[j+3]=v.zCm;result[j+4]=v.yawCentiDeg;
                     result[j+5]=presentation?v.presentationFlags():v.flags;
+                    j+=6;
                 }
-                return encountered==t.participants?result:empty;
+                return j==result.length?result:empty;
             }catch(IOException invalid){return empty;}
         }
     }
