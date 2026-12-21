@@ -46,6 +46,30 @@ int main(){
  });worker.join();assert(!foreign);
  assert(lanes.ReleaseAfterEngineTeardown(true));
  scene.originalScene=56;scene.signedEpoch=43;scene.participants=3;
- assert(lanes.Bind(scene)&&!lanes.Advance(make(4,0x180000u)));
+  assert(lanes.Bind(scene)&&!lanes.Advance(make(4,0x180000u)));
+  // A current contradiction must retire the previous ready proof, even
+  // when the new resource aliases P1 and fails basic validation first.
+  for(unsigned fault=0;fault<4;++fault){
+    OriginalHostHumanLanes pair;
+    assert(pair.Bind(scene));
+    auto p=make(2,0x180000u);
+    for(unsigned phase=1;phase<=5;++phase){
+      p.frame=phase;p.phase=static_cast<OriginalHumanPhase>(phase);
+      assert(pair.Advance(p));
+    }
+    assert(pair.AllPadsReadyAtFrame(43,5));
+    auto bad=p;
+    if(fault&1u)++bad.frame;
+    if(fault<2)bad.resources.actor=scene.p1Actor;
+    else bad.nativeOwned=false;
+    auto stale=bad;stale.frame=4;
+    assert(!pair.Advance(stale)&&!pair.Advance(p));
+    assert(pair.AllPadsReadyAtFrame(43,5)&&!pair.Quarantined());
+    assert(!pair.Advance(bad)&&pair.Quarantined());
+    assert(!pair.PadReady(2,43)&&!pair.AllPadsReadyAtFrame(43,5));
+    p.frame=7;
+    assert(!pair.Advance(p)&&!pair.ReleaseAfterEngineTeardown(false));
+    assert(pair.ReleaseAfterEngineTeardown(true)&&pair.Bind(scene));
+  }
  std::cout<<"ORIGINAL_HOST_P2_P3_P4_ENGINE_LANE_STATE_PASS_NO_GUEST_ACTOR_YET\n";
 }

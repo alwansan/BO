@@ -83,16 +83,21 @@ public:
  }
  bool Advance(const OriginalHumanProof& p)noexcept{
   if(!owner()||!bound_||quarantined_||p.peer<2||p.peer>4||
-     !(scope_.participants&(1u<<(p.peer-1)))||!trustworthy(p))return false;
+     !(scope_.participants&(1u<<(p.peer-1))))return false;
   auto& old=slots_[p.peer-2];
   if(old.peer){
-   if(p.frame<=old.frame||p.phase<old.phase||
-      static_cast<unsigned>(p.phase)>static_cast<unsigned>(old.phase)+1u)return false;
+   if(p.frame<old.frame)return false;
+   // Check ownership before rejecting a duplicate frame or an invalid
+   // replacement address. Neither may leave a prior pad proof usable.
+   if(!p.nativeOwned){quarantined_=true;return false;}
    const auto a=values(p.resources),b=values(old.resources);
    for(unsigned i=0;i<a.size();i++)if(b[i]&&b[i]!=a[i]){
     quarantined_=true;return false; // address reused or aliased in-place
    }
+   if(p.frame==old.frame||p.phase<old.phase||
+      static_cast<unsigned>(p.phase)>static_cast<unsigned>(old.phase)+1u)return false;
   }else if(p.phase!=OriginalHumanPhase::ConstructorOwned)return false;
+  if(!trustworthy(p))return false;
   old=p;return true;
  }
  bool PadReady(uint8_t peer,uint32_t epoch)const noexcept{
