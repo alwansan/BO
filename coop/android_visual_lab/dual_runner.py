@@ -655,15 +655,23 @@ def action_interval(before, start, end, *, clip_window=None):
     return {role: delta[role]["diagnostics"] for role in ("host", "guest")}
 
 
+def world_hints(interval):
+    # Only fixed diagnostic labels, on the endpoint that owns the clock.
+    return {role: [code for code in interval.get(role, ()) if code in allowed]
+            for role, allowed in (
+                ("host", ("host-world-source-gap-over-350ms", "host-queued-world-expired")),
+                ("guest", ("guest-world-receive-gap-over-350ms", "guest-world-unavailable",
+                           "guest-world-expired-at-selection", "guest-world-lost-during-pack",
+                           "guest-world-advanced-during-pack")))}
+
+
 def record_clip_checkpoint(report, step, progress):
     # Include observations written between gestures, including during slow
     # UI captures. These histories never authorize a gesture or prove pixels.
     report.setdefault("clip_before", {})[step] = {
         role: progress[role].get("clip_history") for role in ("host", "guest")}
-    report["last_world_hints"] = {
-        role: [hint for hint in progress[role].get("diagnostics", ())
-               if hint.startswith(role + "-world-") or hint == "host-queued-world-expired"]
-        for role in ("host", "guest")}
+    report["last_world_hints"] = world_hints({
+        role: progress[role].get("diagnostics", ()) for role in ("host", "guest")})
 
 
 def left_correction_needed(previous, progress, behind=False):
@@ -871,9 +879,14 @@ def motion_baseline(devices, before, role, trace, last_end):
         if not motion_allowed(progress):
             trace["blocked"] = "journal-recheck"
             return
-        if last_end is not None and action_interval(before, last_end, current) is None:
-            trace["blocked"] = "between-moves-journal-changed"
-            return
+        if last_end is not None:
+            delta = action_interval(before, last_end, current)
+            if delta is None:
+                trace["blocked"] = "between-moves-journal-changed"
+                return
+            # First journal appearance only. A delayed entry cannot identify
+            # the frame that expired, and silence does not imply freshness.
+            trace.setdefault("baseline_world_hints", {}).setdefault(role, []).append(world_hints(delta))
         trace.setdefault("baseline_pairs", {}).setdefault(role, []).append(labels)
         if (all(baseline) or attempt == 2 or last_end is None
                 or None in labels or "decode-failed" in labels):
@@ -903,6 +916,7 @@ def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=
             trace["blocked"] = role + "-move-journal-changed"
             return
         trace.setdefault("clip_windows", {})[role + "-move"] = clips
+        trace.setdefault("movement_world_hints", {})[role] = world_hints(interval)
         record_gpu_interval(trace, role + "-move", (host, guest), end)
         # Review all validated pre-input pairs together, after the gesture.
         # Exclude the crossing bucket once. These calls cannot identify

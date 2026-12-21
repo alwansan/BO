@@ -568,8 +568,13 @@ class MotionTests(unittest.TestCase):
                  patch("dual_runner.capture_scene_snapshot", side_effect=range(6)), \
                  patch("dual_runner.summarize_story_pair"), patch("dual_runner.motion_allowed", return_value=True), \
                  patch("dual_runner.record_clip_checkpoint"), \
-                 patch("dual_runner.action_interval", side_effect=[{}, None if revoke else {}, {}]) as check:
+                 patch("dual_runner.action_interval", side_effect=[
+                     {"guest": ["guest-world-expired-at-selection", "guest-world-private"]},
+                     None if revoke else {"host": ["host-queued-world-expired"]}, {}]) as check:
                 pair = motion_baseline(devices, [0, 1], "host", trace, (-2, -1))
+            windows = [{"host": [], "guest": ["guest-world-expired-at-selection"]},
+                       {"host": ["host-queued-world-expired"], "guest": []}, {"host": [], "guest": []}]
+            self.assertEqual(trace["baseline_world_hints"]["host"], windows[:1] if revoke else windows)
             self.assertEqual(check.call_args_list[1].args[1:], ((0, 1), (2, 3)))
             if revoke:
                 self.assertIsNone(pair)
@@ -590,7 +595,9 @@ class MotionTests(unittest.TestCase):
                 ([["host"], []], [], (4, 5)), ([[], ["guest"]], [], (12, 13))]), \
              patch("dual_runner.capture_motion_pair", return_value=[(None, None)] * 2), \
              patch("dual_runner.capture_scene_snapshot", side_effect=[6, 7, 14, 15]), \
-             patch("dual_runner.action_interval", return_value={}), \
+                 patch("dual_runner.action_interval", side_effect=[
+                     {"guest": ["guest-world-lost-during-pack", "host-queued-world-expired"]},
+                     {"guest": ["guest-world-advanced-during-pack"]}]), \
              patch("dual_runner.record_gpu_interval"), patch("dual_runner.measure_capture"), \
              patch("dual_runner.summarize_motion"), \
              patch("dual_runner.pair_present_interval", side_effect=["a", "b", "c", "d"]) as present:
@@ -600,6 +607,9 @@ class MotionTests(unittest.TestCase):
             attempt_motion(devices, [], sent, {}, trace, checkpoint=(-2, -1))
         self.assertEqual(sent, ["host", "guest"])
         self.assertEqual(present.call_args_list, [call(-2, 4), call(-1, 5), call(6, 12), call(7, 13)])
+        self.assertEqual(trace["movement_world_hints"], {
+            "host": {"host": [], "guest": ["guest-world-lost-during-pack"]},
+            "guest": {"host": [], "guest": ["guest-world-advanced-during-pack"]}})
         self.assertEqual(trace["baseline_present"], {
             "host": {"host": "a", "guest": "b"}, "guest": {"host": "c", "guest": "d"}})
 
@@ -658,6 +668,7 @@ class MotionTests(unittest.TestCase):
             self.assertEqual(trace["clip_windows"]["host-move"]["guest"], {"count": 0, "tail": []})
             if revoke:
                 self.assertNotIn("guest-move", trace["clip_windows"])
+                self.assertNotIn("guest", trace["movement_world_hints"])
                 self.assertNotIn("baseline_present", trace)
             if revoke == "rollback":
                 self.assertEqual(sent, ["host"])
