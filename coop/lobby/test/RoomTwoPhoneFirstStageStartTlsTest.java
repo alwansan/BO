@@ -276,18 +276,28 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
             ok(guest.storyStatus().committed);
             ok(guest.observeOriginalEyeFromGameThread(
                 1600,1700,1800,seed.xCm,seed.yCm,guestZ,0,91,0,1));
+            // Stop publishing once the host accepts the step. A further
+            // publication can otherwise supersede the guest's selected
+            // tick during the final presentation check.
+            final int[] guestMovedTick={0};
             until(()->{
-                // Keep the host source unchanged while the single guest
-                // sample crosses the real loopback TLS connection.
                 ok(host.observeOriginalEyeFromGameThread(
                     1300,1400,1500,hostX,14000,11000,2500,77,0,1));
+                int[] frame=host.otherHumanPresentationFromGameThread();
+                ok(frame.length==22&&frame[10]>hostMovedTick[0]&&frame[16]==2);
+                if(frame[19]==seed.zCm)return false;
+                ok(frame[19]==guestZ);
+                guestMovedTick[0]=frame[10];
+                return true;
+            });
+            until(()->{
                 RoomWorldSnapshotWire.Snapshot w=guest.readHostWorldFromGameThread();
-                if(w==null||w.tick<=hostMovedTick[0])return false;
+                if(w==null||w.tick<guestMovedTick[0])return false;
+                ok(w.tick==guestMovedTick[0]);
                 ok(w.matches(t)&&w.avatars.size()==2);
                 RoomWorldSnapshotWire.Avatar h=w.avatars.get(0),g=w.avatars.get(1);
                 ok(h.playerId==1&&h.xCm==hostX&&h.yCm==14000&&
                    h.zCm==11000&&h.yawCentiDeg==2500);
-                if(g.zCm==seed.zCm)return false;
                 ok(g.playerId==2&&g.xCm==seed.xCm&&g.yCm==seed.yCm&&g.zCm==guestZ);
                 checkOtherPose(host,t,77,1,g);
                 checkOtherPose(guest,t,91,2,h);
