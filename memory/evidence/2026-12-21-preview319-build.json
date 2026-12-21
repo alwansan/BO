@@ -1,0 +1,50 @@
+{
+  "version": 319,
+  "source": "31d4571890a49d1443d606369232aa396c07a7ca",
+  "build": 50699289121,
+  "run": 50701193004,
+  "job": 156450244649,
+  "apkSha256": "7cea4deb3e503b2a92f365f4fc93e5cbaa913aa0d2782f8b84b1688754fd117b",
+  "apkBytes": 22361863,
+  "evidence": "memory/evidence/2026-12-21-preview319-build.json",
+  "statusAtRecord": "in_progress",
+  "observer": 156444193033,
+  "candidate": 156444407020,
+  "observerSuites": [
+    16,
+    10
+  ],
+  "encryptedArtifact": 17396132525,
+  "metadataArtifact": 17396305936,
+  "checks": {
+    "apk_sha256": "7cea4deb3e503b2a92f365f4fc93e5cbaa913aa0d2782f8b84b1688754fd117b",
+    "apk_bytes": 22361863,
+    "room_wire_version": 14,
+    "room_profile": 14,
+    "debug_signature_verified": true,
+    "probe_jni_export_verified": true,
+    "src/game/hooks.cpp": "310130a9d247da38b24be26d3f9808da08008baa25607d94ac1abc8aa791b2ae",
+    "native/vulkan.cpp": "e0641c03dcc45cb8f73d0955d7378e28031da0bea87e3a33569dbc3d17ef4daf",
+    "src/coop/room_mod_human_presentation.hpp": "d817ab4bcc2e89a463a88ae88458c0cd6bc2592cd690df245f945dc1b0b2b29d",
+    "app/src/main/java/com/racas/black/GameImporter.java": "28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3"
+  },
+  "lab": "31d4571890a49d1443d606369232aa396c07a7ca",
+  "workflowNumber": 124,
+  "labMode": "dual",
+  "isoMode": "fixture-provider",
+  "offline304": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "preflight": "success",
+  "privateInputVerification": "success",
+  "sharedGameplayVerified": false,
+  "postDispatchOnly": {
+    "sha": "b2b140af52e666017fe692ac061a9c8df9a3d8c9",
+    "tests": 173,
+    "synthetic": "Detect exhausted budget before gesture and reject gaps across the first new report without counting the prior mask. Not used by 319."
+  }
+}
