@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [بناء 332](https://github.com/alwansan/BO/actions/runs/50801246785) من 65a69232fd43a704d49f0cbffba4afd45e396d1f. لا تكرر البناء أو تجارب 304–331.
+نجحت فحوص 4e5d1b1 الخمسة وتطابقت عشر بصمات محليًا. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview332-dispatch.json): طابق checks من 331 بعد دمج replaceOrAdd، وافحص الاختبارات والتوقيع وJNI والملفات ثم OFFLINE_PREVIEW والحجز قبل التجربة المزدوجة. حدّث المتابعة فورًا وراجع playing_mixer_intervals وفتح الموارد. لا اختبار هاتف جزئي.
+
 ## 2026-12-21 — حُللت [331](https://github.com/alwansan/BO/actions/runs/50794454992). لا تكرر 304–331.
 نجح تجميع وحدة الصوت ARM64 في 50800605583. راجع 50800605688 و50800605505، وبصمتي hooks وaudio في الدليل.
 انضمام تلقائي ثم PREPARE فقط لدى الطرفين، 68 عينة فيلم لكل منهما دون فتح موارد أو قياس حركة. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview331-dual.json). تحقق من CI على 4e5d1b14fcfd2d12867df482a5877166cfb65ea1 والحجوزات قبل بناء 332، ثم افحص playing_mixer_intervals. سبب التعطل مجهول. لا اختبار هاتف جزئي.

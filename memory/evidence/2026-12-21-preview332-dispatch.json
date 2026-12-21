@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-21",
+  "version": 332,
+  "testedSource": "4e5d1b14fcfd2d12867df482a5877166cfb65ea1",
+  "source": "65a69232fd43a704d49f0cbffba4afd45e396d1f",
+  "difference": "Only memory/ and prompt/ records changed.",
+  "sourceChecksPassed": {
+    "udp": 50800605563,
+    "engineHarness": 50800605517,
+    "androidSourceUnits": 50800605583,
+    "arm64JniSceneGap": 50800605505,
+    "roomNetworkPreflight": 50800605688
+  },
+  "build": 50801246785,
+  "observer": 156775639867,
+  "buildAtRecord": "in_progress",
+  "dualStartedAtRecord": false,
+  "localStagingMatches": 10,
+  "expectedChecksFrom": "memory/evidence/2026-12-21-preview331-build.json#checks",
+  "replaceOrAdd": {
+    "src/game/hooks.cpp": "8d685673d24f16805ee5267f4edca275d6b79df1f9bdd94a06c6cea950d99d61",
+    "native/audio.cpp": "9e92b13755b308d1bb59384dfb5fa3ee073ef7a539e9f3e502ff16ca19540b22"
+  },
+  "offline304Rechecked": {
+    "run": 50614336938,
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "horizontal_shift_stable_background": true,
+    "boot_taper_motion": true
+  },
+  "limits": "Local staging only. Verify candidate metadata, tests, artifact, signature, JNI, Wire/Profile14 and all ten hashes, then recheck OFFLINE_PREVIEW and reservation before paired dispatch.",
+  "sharedGameplay": false
+}
