@@ -1,0 +1,2 @@
+## 2026-12-21 — تابع [بناء 331](https://github.com/alwansan/BO/actions/runs/50792291023) من 3fb4baba9bf873e9ab641e8c8b4fd6327684c293. لا تكرر البناء أو تجارب 304–330.
+تحقق من CI والبصمات التسع وOFFLINE_PREVIEW والحجز قبل تشغيل 331 المزدوجة وتحديث الأتمتة. [الاختبار](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview331-dispatch.json) رفع قبول الإسقاط الاصطناعي من 129 إلى 135 من 175 دون خسائر. لم يتغير الكاشف أو مهلة الصلاحية. بقي غياب طلب الرسم عند الضيف والعالم المشترك غير محسومين.

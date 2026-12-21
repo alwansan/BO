@@ -1,0 +1,75 @@
+{
+  "date": "2026-12-21",
+  "version": 331,
+  "source": "3fb4baba9bf873e9ab641e8c8b4fd6327684c293",
+  "build": 50792291023,
+  "ciAtRecord": [
+    [
+      50792291023,
+      "in_progress"
+    ],
+    [
+      50792114045,
+      "success"
+    ],
+    [
+      50792114292,
+      "success"
+    ],
+    [
+      50792114124,
+      "in_progress"
+    ],
+    [
+      50792114034,
+      "success"
+    ],
+    [
+      50792114129,
+      "success"
+    ]
+  ],
+  "dualStarted": false,
+  "priorChecks": "memory/evidence/2026-12-21-preview330-build.json",
+  "nextPresentation": "dbaeb53c0a0c71fccf86194471007dc080444b37fe5f6b952ad4059b352aeb3a",
+  "evidence": "memory/evidence/2026-12-21-preview331-dispatch.json",
+  "sharedGameplay": false,
+  "grid": {
+    "xCm": [
+      -100,
+      -50,
+      0,
+      50,
+      100
+    ],
+    "zCm": [
+      300,
+      350,
+      450,
+      550,
+      650
+    ],
+    "yaw": [
+      -170,
+      -160,
+      -150,
+      150,
+      160,
+      170,
+      180
+    ]
+  },
+  "before": {
+    "accepted": 129,
+    "boots": 42,
+    "splitLegs": 4
+  },
+  "after": {
+    "accepted": 135,
+    "boots": 40,
+    "splitLegs": 0,
+    "lost": 0
+  },
+  "change": "Boot centers +/-55mm, half-width 45mm. Six new projections. No detector or deadline changes.",
+  "tests": "186 visual tests, sanitized projection, presentation, render bridge and name texture lifetime passed. Synthetic only. Guest missing requests remain unresolved."
+}
