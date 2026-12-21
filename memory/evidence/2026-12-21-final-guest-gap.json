@@ -1,0 +1,14 @@
+{
+  "source": "b571c86457e63dcef1e1937ae823cbc00628bc64",
+  "run": 50728629113,
+  "job": 156537134315,
+  "statusAtRecord": "in_progress",
+  "usedBy322": false,
+  "evidence": "memory/evidence/2026-12-21-final-guest-gap.json",
+  "roomSessionSha256": "623d0cedda50dd77c49d0988ce5476683a9d7cce0f0d170a10d0be3bba8d1647",
+  "visualTests": 177,
+  "prepareTests": 16,
+  "sharedGameplay": false,
+  "tls": "Java 8 core and Java 17 tests with warnings as errors. Two and four endpoints, synthetic engine callbacks. Final guest guard accepted current tick, rejected future and older tick, emitted exactly one advance event for two presentation rejections; legacy read emitted none.",
+  "limits": "No extra world reads, retry, lifetime extension or application. Null publication does not identify expiry. Diagnostic counts neither frames nor pixels."
+}
