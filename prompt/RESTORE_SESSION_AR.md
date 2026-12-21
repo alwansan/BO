@@ -1,3 +1,6 @@
+## 2026-12-21 — افحص CI لإصلاح عزل اختبارات السجل بعد e8665fb على [الفرع](https://github.com/alwansan/BO/actions?query=branch%3Aexperiment%2Fblack-coop).
+فشل [ARM64](https://github.com/alwansan/BO/actions/runs/50854923300) لاستيراد dual_runner الغائب. نجح 43 اختبارًا معزولًا و189 كاملًا محليًا بعد الفصل. راجع أيضًا [المصدر](https://github.com/alwansan/BO/actions/runs/50854923187) و[Android TLS](https://github.com/alwansan/BO/actions/runs/50854923579). لا تكرر 304–336. قبل 337 راجع حالة الأتمتة و22 بصمة. لا إثبات حركة متبادلة أو قتال بعد.
+
 ## 2026-12-21 — حُللت [336](https://github.com/alwansan/BO/actions/runs/50843541510). لا تكرر 304–336.
 ظهور متبادل قبل الحركتين فقط من بين نقاط القياس الأساسية والنهائية. غاب طلب الضيف 20/34. [السجل والمراجع](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview336-dual.md). افحص CI لحركة الأطراف وتشخيص guest-world-repeat-expiry بعد e23cf7c قبل 337، ثم طابق 22 بصمة واقرأ قياس 304 قبل المختبر. لا تفعّل P2 أو تطلب تجربة هاتف جزئية.
 

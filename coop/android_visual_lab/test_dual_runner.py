@@ -711,10 +711,12 @@ class MotionTests(unittest.TestCase):
                  patch("dual_runner.summarize_story_pair"), patch("dual_runner.motion_allowed", return_value=True), \
                  patch("dual_runner.record_clip_checkpoint"), \
                  patch("dual_runner.action_interval", side_effect=[
-                     {"guest": ["guest-world-expired-at-selection", "guest-world-private"]},
+                     {"guest": ["guest-world-expired-at-selection", "guest-world-repeat-expiry",
+                                "guest-world-private"]},
                      None if revoke else {"host": ["host-queued-world-expired"]}, {}]) as check:
                 pair = motion_baseline(devices, [0, 1], "host", trace, (-2, -1))
-            windows = [{"host": [], "guest": ["guest-world-expired-at-selection"]},
+            windows = [{"host": [], "guest": ["guest-world-expired-at-selection",
+                                              "guest-world-repeat-expiry"]},
                        {"host": ["host-queued-world-expired"], "guest": []}, {"host": [], "guest": []}]
             self.assertEqual(trace["baseline_world_hints"]["host"], windows[:1] if revoke else windows)
             rejected = [[None, "alignment-boots"], ["split-legs", None], [None, None]]
