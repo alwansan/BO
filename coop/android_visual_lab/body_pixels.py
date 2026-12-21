@@ -355,19 +355,22 @@ def summarize_motion(active, before, after):
     if comparable:
         threshold = max(4, a[0]//100)
         shifted = abs(a[2]-b[2]) >= threshold
-        if shifted and len(a) == len(b) == 7:
+        geometry = len(a) == len(b) == 7
+        if geometry:
             # Hiding one arm shifts the bounding center of a stationary
             # body. Recover both edges from the floor-rounded midpoint.
             left = b[2] - (b[6]-1)//2 - (a[2] - (a[6]-1)//2)
             right = left + b[6] - a[6]
-            shifted = left * right > 0 and min(abs(left), abs(right)) >= max(2, threshold//3)
+            shifted = shifted and left * right > 0 and min(abs(left), abs(right)) >= max(2, threshold//3)
         # A stationary body losing its boots can retain split calves.
         # Require head translation or consistent perspective scaling too.
         dy = b[3]-a[3]
-        if abs(dy) >= threshold and len(a) == len(b) == 7:
+        if abs(dy) >= threshold and geometry:
             head, width = b[5]-a[5], b[6]-a[6]
+            # A corner can hide both feet and one arm. Scaling alone must
+            # move opposite edges apart or together, not leave one fixed.
             shifted |= ((head*dy > 0 and abs(head) >= threshold)
-                        or (width*dy > 0 and abs(width) >= max(2, threshold//3)))
+                        or (left*right < 0 and width*dy > 0 and abs(width) >= max(2, threshold//3)))
     return {"both_views_before": all(before), "both_views_after": all(after),
             "passive_background": background_hint(a, b),
             "passive_view_comparable": comparable,
