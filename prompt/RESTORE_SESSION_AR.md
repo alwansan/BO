@@ -1,3 +1,6 @@
+## 2026-12-22 — [أرشيف 340](https://github.com/alwansan/BO/actions/runs/50900767678) يثبت وجود رسالة الصورة في نسخة سجل اللعبة وحدها. لا تكرر 304–340. لم يبدأ 341.
+راجع PARSER340 وفحص المصدر بعد 8524f3e ثم [بصمات 341](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview341-preflight.json). اختبر fixture_game_log_confirmed وقارن نوافذ الحركة عند الدخول. اقرأ قياس 304 قبل الزوج.
+
 ## 2026-12-22 — حُلّلت [340](https://github.com/alwansan/BO/actions/runs/50896557651) عند 1f9981f: توقف المضيف بعد اختيار ISO لغياب سجل فتح الصورة. لم يبدأ الضيف أو الحركة. لا تكرر 304–340.
 راجع LOG340 في فحص أرشيف 17478838784 وCI لفصل نطاقات اللاعبين. أبقِ دليل فتح الصورة و350ms إلزاميين. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-22-preview340-dual.md).
 

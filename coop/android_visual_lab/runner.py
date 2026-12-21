@@ -192,6 +192,38 @@ def native_image_read_observed(paths):
                for path in paths)
 
 
+def fixture_game_log(adb, serial, package):
+    """Read only the active emulator game's bounded log, never exported copies."""
+    from scene_gap_summary import _identity
+    try:
+        require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
+        identity = _identity(adb, package)
+        limit = 256 * 1024
+        data = adb("exec-out", "head", "-c", str(limit + 1),
+                   f"/sdcard/Android/data/{package}/files/logs/black.log")
+        if (0 < len(data) <= limit and data.endswith(b"\n")
+                and identity == _identity(adb, package)):
+            return identity, data
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def fixture_image_appended(before, after, size):
+    # CheckImage in native/game_files.cpp reports the actual size and last
+    # file extent. Require a single new complete line in the same process.
+    if not before or not after or before[0] != after[0]:
+        return False
+    start, end = before[1], after[1]
+    if (not start or not start.endswith(b"\n") or not end.startswith(start)
+            or b"Game: image " in start or end.count(b"Game: image ") != 1):
+        return False
+    match = re.search(rb"^\[ *[0-9]{1,12}\.[0-9]{3}\] Game: image ([1-9][0-9]{0,19}) bytes, "
+                      rb"[1-9][0-9]{0,9} files up to byte ([1-9][0-9]{0,19})\n",
+                      end[len(start):], re.MULTILINE)
+    return bool(match and int(match[1]) == size and int(match[2]) <= size)
+
+
 def launch_activity(adb, private, summary, package, activity, wait=False, *, fixture_serial=None):
     """One measured attempt; ambiguous command failures never trigger retries."""
     attempts = summary.setdefault("launch_attempts", [])
@@ -338,6 +370,7 @@ def run(args):
                "error": None}
     provider_log = None
     provider_stream = None
+    image_anchor = None
     if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z0-9_]+)+", args.package):
         raise ValueError("Invalid package")
 
@@ -445,6 +478,7 @@ def run(args):
                                 timeout=120).decode().split()[0]
             if device_digest != digest:
                 raise ValueError("Document fixture ISO mismatch")
+            fixture_size = args.iso.stat().st_size
             summary["document_provider_copy_verified"] = True
             summary["provider_step"] = "picker-reset"
             from picker_reset import reset_emulator_picker
@@ -487,6 +521,9 @@ def run(args):
         provider_recent_reset = False
         observe_picker(xml, picker_packages, summary)
         for step in range(16):
+            if (args.iso_mode == "fixture-provider" and not summary["iso_filename_selected"]
+                    and picker_document_visible(xml, picker_packages)):
+                image_anchor = fixture_game_log(adb, args.serial, args.package)
             confirmation = immersive_confirmation_target(xml)
             imported = import_confirmation_target(xml, args.package)
             launcher_wait = fixture_launcher_wait_target(xml)
@@ -751,6 +788,14 @@ def run(args):
             summary["automatic_log_pull_incomplete"] = True
         summary["native_image_opened"] = native_image_read_observed(
             [private / "logcat.txt", private / "provider-live-log.txt"])
+        if (not summary["native_image_opened"] and image_anchor and not summary["error"]
+                and summary["iso_filename_selected"] and summary.get("picker_observed")
+                and summary.get("document_provider_copy_verified")
+                and summary.get("app_process_present") and not summary.get("picker_still_visible", True)):
+            current = fixture_game_log(adb, args.serial, args.package)
+            summary["fixture_game_log_confirmed"] = fixture_image_appended(
+                image_anchor, current, fixture_size)
+            summary["native_image_opened"] = summary["fixture_game_log_confirmed"]
         summary["baseline_ready"] = bool(
             summary.get("app_process_present") and summary["native_image_opened"]
             and not summary.get("picker_still_visible", True) and not summary["error"])

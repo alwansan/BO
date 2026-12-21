@@ -11,6 +11,38 @@ from runner import contains_package, drawer_entry_target, fixture_launcher_wait_
 
 
 class VisualRunnerTests(unittest.TestCase):
+    def test_fixture_image_requires_append_in_same_process_and_valid_extent(self):
+        from runner import fixture_image_appended
+        prefix = b"[    0.120] waiting\n"
+        image = b"[   11.456] Game: image 123 bytes, 2 files up to byte 120\n"
+        start = (1, prefix)
+        self.assertTrue(fixture_image_appended(start, (1, prefix + image + b"next\n"), 123))
+        for before, after in [
+                (None, (1, prefix + image)), (start, None), (start, (2, prefix + image)),
+                ((1, prefix + image), (1, prefix + image + b"next\n")),
+                (start, (1, image)), (start, (1, prefix + image * 2)),
+                (start, (1, prefix + image[:-1])), (start, (1, prefix + b"noise" + image)),
+                (start, (1, prefix + image.replace(b"120", b"124"))),
+                (start, (1, prefix + image.replace(b"123", b"122"))),
+                (start, (1, prefix + image.replace(b"2 files", b"0 files")))]:
+            self.assertFalse(fixture_image_appended(before, after, 123))
+
+    def test_fixture_game_log_only_reads_bounded_current_emulator_file(self):
+        from runner import fixture_game_log
+        from unittest.mock import Mock
+        for qemu, data, identities, expected in [
+                (b"0", b"line\n", [], None), (b"1", b"line\n", [1, 2], None),
+                (b"1", b"line", [1], None), (b"1", b"x"*262144+b"\n", [1], None),
+                (b"1", b"line\n", [1, 1], (1, b"line\n"))]:
+            adb = Mock(side_effect=[qemu, data])
+            with patch("scene_gap_summary._identity", side_effect=identities):
+                self.assertEqual(fixture_game_log(adb, "emulator-5554", "org.test"), expected)
+            if qemu == b"0":
+                self.assertEqual(adb.call_count, 1)
+            else:
+                adb.assert_called_with("exec-out", "head", "-c", "262145",
+                                       "/sdcard/Android/data/org.test/files/logs/black.log")
+
     def test_import_wait_is_scoped_revalidated_and_once_only(self):
         from runner import fixture_import_wait, observe_picker
         from unittest.mock import Mock

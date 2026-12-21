@@ -11,6 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 4
     steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: coop/android_visual_lab
       - name: Verify pinned 50896557651 evidence
         env:
           GH_TOKEN: ${{ github.token }}
@@ -31,8 +35,10 @@ jobs:
           printf '%s\n' "$PRIVATE_KEY" | env -u PRIVATE_KEY openssl cms -decrypt -binary -inform DER \
             -inkey /dev/stdin -in paired.cms -out paired.tar.gz
           unset PRIVATE_KEY
-          python3 -I - <<'PY'
+          PYTHONPATH="$GITHUB_WORKSPACE/coop/android_visual_lab" python3 -B - <<'PY'
           import re, tarfile
+          from runner import fixture_image_appended
+          parsed = 0
           targets = {'provider-live-log.txt':'live','logcat.txt':'final','crash.txt':'crash'}
           with tarfile.open('paired.tar.gz','r:gz') as archive:
               for item in archive:
@@ -46,4 +52,14 @@ jobs:
                             b'files up to byte',b'no game files',b'Vulkan',b'chatty',
                             b'beginning of main',b'FATAL EXCEPTION',b'Fatal signal')]
                   print('LOG340',label,len(data),counts)
+                  if label == 'auto' and counts[2] == 1:
+                      # Parser calibration only: process and expected size are
+                      # synthetic here. Never authorize a live run from an export.
+                      size = re.search(rb'Game: image ([0-9]+) bytes',data)
+                      boundary = data.rfind(b'\n',0,data.index(b'Game: image ')) + 1
+                      if size and boundary and fixture_image_appended(
+                              (1,data[:boundary]),(1,data),int(size[1])):
+                          parsed += 1
+          print('PARSER340',parsed)
+          assert parsed == 1
           PY

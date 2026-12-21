@@ -1,0 +1,10 @@
+{
+  "date":"2026-12-22","base":"8524f3eec01518bcdf4ddd667b7ca696f3967f64",
+  "basePassed":[50900767436,50900767678,50900767323,50900767386,50900767479],
+  "archiveJob":157120376428,"archiveRun":50900767678,
+  "log340":{"live":{"black":0,"fixture":0,"image":0},"final":{"black":0,"fixture":0,"image":0},"auto":{"image":1,"extent":1},"crashBytes":0},
+  "mergeOrder":["2026-12-21-preview335-preflight.json#mergeOrder","2026-12-21-preview336-preflight.json#replaceOrAdd","2026-12-21-preview337-preflight.json#replaceOrAdd","2026-12-21-preview338-preflight.json#replaceOrAdd","2026-12-21-preview339-preflight.json#replaceOrAdd","2026-12-21-preview340-preflight.json#replaceOrAdd","2026-12-22-preview341-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_multi_actor_lanes.hpp":"feeb78ff81fb2cc0f9b3a421b7d65c70c0a5d34bd4b1c3cf7365a9be0fd8fcc6"},
+  "expectedHashes":22,"visualTests":198,"stagingTests":16,"freshnessMs":350,
+  "archiveParserPending":true,"liveFallbackVerified":false,"dispatchedAtRecord":false
+}
