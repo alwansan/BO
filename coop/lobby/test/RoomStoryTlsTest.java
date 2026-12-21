@@ -309,11 +309,22 @@ public final class RoomStoryTlsTest {
         try(RoomTls.Server host=RoomTls.Server.start(hostContext,loop,0,"Host","Roster admission");
             DelayedGuest first=new DelayedGuest(guestContext,loop,host.port())){
             until(()->host.snapshot().players.size()==2);
-            long two=host.snapshot().revision;
+            RoomWire.State firstRead=host.snapshot();
+            long two=firstRead.revision;
+            byte[] session=firstRead.session.clone();
+            firstRead.session[0]^=1;
+            firstRead.nonce[0]^=1;
+            RoomWire.State secondRead=host.snapshot();
+            ok(secondRead!=firstRead&&secondRead.revision==two&&
+               java.util.Arrays.equals(secondRead.session,session)&&secondRead.nonce[0]==0&&
+               secondRead.players.get(1)==firstRead.players.get(1));
             long three;
+            int departed;
             try(DelayedGuest joining=new DelayedGuest(guestContext,loop,host.port())){
                 until(()->host.snapshot().players.size()==3);
-                three=host.snapshot().revision;
+                RoomWire.State joined=host.snapshot();
+                three=joined.revision;
+                departed=joined.players.get(2).id;
                 ok(three>two);
                 try{host.prepareStoryForRoster(0,1,1,two);throw new AssertionError("Stale roster accepted");}
                 catch(java.io.IOException expected){}
@@ -324,8 +335,11 @@ public final class RoomStoryTlsTest {
             until(()->host.snapshot().players.size()==2);
             try(DelayedGuest replacement=new DelayedGuest(guestContext,loop,host.port())){
                 until(()->host.snapshot().players.size()==3);
-                long current=host.snapshot().revision;
-                ok(current>three);
+                RoomWire.State replaced=host.snapshot();
+                long current=replaced.revision;
+                ok(current>three&&replaced.players.get(2).id>departed&&
+                   replaced.players.get(1).id==secondRead.players.get(1).id&&
+                   java.util.Arrays.equals(replaced.session,session));
                 // Same headcount does not mean the same membership.
                 try{host.prepareStoryForRoster(0,1,1,three);throw new AssertionError("Replaced roster accepted");}
                 catch(java.io.IOException expected){}

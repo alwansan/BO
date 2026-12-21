@@ -816,7 +816,17 @@ public final class RoomTls {
                 }
             }catch(IOException ignored){}
         }
-        public RoomWire.State snapshot()throws IOException{synchronized(lock){return RoomWire.parseState(RoomWire.decode(state(RoomWire.ROSTER,1,new byte[16])));}}
+        // Host-only view. Session, room and player names are final; every
+        // insertion/removal advances revision under this same lock. Keep
+        // the validated roster private, never a story ticket or pose.
+        private RoomWire.State validatedRoster;
+        public RoomWire.State snapshot()throws IOException{
+            synchronized(lock){
+                if(validatedRoster==null||validatedRoster.revision!=revision)
+                    validatedRoster=RoomWire.parseState(RoomWire.decode(state(RoomWire.ROSTER,1,new byte[16])));
+                return RoomWire.copy(validatedRoster);
+            }
+        }
         private List<RoomWire.Player> players(){
             List<RoomWire.Player> list=new ArrayList<>();list.add(new RoomWire.Player(1,host));
             for(Peer p:peers.values())list.add(new RoomWire.Player(p.id,p.name));return list;
