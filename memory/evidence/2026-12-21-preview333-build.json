@@ -1,0 +1,19 @@
+{
+  "date":"2026-12-21","version":333,
+  "source":"6a8b9df86a662c3f1aa2337dbc380d3e93534a69",
+  "lab":"494dbd66ffc8d243d08a8487b30eee4fd95d0428",
+  "build":50811289248,"observer":156809826842,"candidate":156810299192,
+  "run":50814169392,"job":156819738876,"workflowNumber":138,"statusAtDispatch":"in_progress",
+  "labMode":"dual","isoMode":"fixture-provider","udpPassed":50813747720,"labPreflightPendingAtDispatch":50813747648,
+  "labPreflightSubsequentlyPassed":50813747648,
+  "observerSuites":[16,10],"candidateSuites":[15,32],
+  "encryptedArtifact":17443620533,"metadataArtifact":17443147973,
+  "bothUnexpiredAtCheck":true,
+  "apkSha256":"e6bdd166d8fd8fba98599b311a8244724e62d788f1038162cb108790fcfcc36a",
+  "apkBytes":22363455,
+  "expected":"2026-12-21-preview332-build.json#checks merged with 2026-12-21-preview333-preflight.json#replaceOrAdd",
+  "matchedStagedHashes":13,"debugSignature":true,"jniExport":true,"wire":14,"profile":14,
+  "offline304":{"run":50614336938,"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "labOnly":"188 tests passed. Spacing rejects invalid full episode despite a valid suffix. Synthetic journals cover both roles, 360/361 samples, unknown samples and post-swipe rollback.",
+  "sharedGameplay":false
+}

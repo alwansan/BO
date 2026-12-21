@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [تجربة 333](https://github.com/alwansan/BO/actions/runs/50814169392) للمهمة 156819738876 عند 494dbd6. لا تكرر 304–333.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50811289248) و73 اختبارًا و13 بصمة وقياس 304 وفحصا 494dbd6. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview333-build.json). افحص room_joined وspacing_clips وspacing_result_clips وعينات الضيف بعد 180 وطلبات الرسم والظهور المتبادل. لا إثبات لعب مشترك ولا اختبار هاتف جزئي.
+
 ## 2026-12-21 — تابع [بناء 333](https://github.com/alwansan/BO/actions/runs/50811289248) من 6a8b9df86a662c3f1aa2337dbc380d3e93534a69. لا تكرر البناء أو تجارب 304–332.
 نجحت فحوص CI الخمسة. طابق 13 بصمة من [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview333-preflight.json) ونتائج الاختبارات والتوقيع وJNI وأعد قراءة OFFLINE_PREVIEW 304 قبل حجز تجربة 333 وتحديث المتابعة. افحص spacing_clips والقص عند الضيف بعد 180 وغياب الطلب والحركة. اللعب المشترك غير مثبت، لا اختبار هاتف جزئي.
 
