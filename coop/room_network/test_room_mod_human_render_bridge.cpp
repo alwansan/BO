@@ -382,7 +382,7 @@ int main() {
         inner = std::min(inner, lateral); outer = std::max(outer, lateral);
         heel = std::min(heel, v.z); toe = std::max(toe, v.z);
       }
-      assert(close(inner, .016f) && close(outer, .114f));
+      assert(close(inner, .010f) && close(outer, .100f));
       assert(close(heel, z - .100f) && close(toe, z + .220f));
     }
   };

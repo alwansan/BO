@@ -91,5 +91,8 @@ int main() {
     if(!emit(side*50,350,-side*16000))return 1;
     if(!emit(0,550,side*17000))return 1;
     if(!emit(side*100,650,-side*17000))return 1;
+    if(!emit(side*100,350,-side*16000))return 1;
+    if(!emit(side*100,450,-side*17000))return 1;
+    if(!emit(side*50,550,-side*17000))return 1;
   }
 }
