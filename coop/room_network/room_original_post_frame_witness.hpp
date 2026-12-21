@@ -551,6 +551,9 @@ inline void ObserveOriginalGuestPendingPart(uint32_t world,const OriginalGuestLa
  static uint64_t lastProbe=0;
  if(lastProbe&&now>=lastProbe&&now-lastProbe<250u)return;
  lastProbe=now;
+ const auto boundaries=ObserveOriginalBoundarySnapshot();
+ const auto generation=OriginalUnitPublications().Generation();
+ if(!generation)return;
  auto* env=static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
  if(!env)return;
  if(env->ExceptionCheck()){env->ExceptionClear();return;}
@@ -566,13 +569,30 @@ inline void ObserveOriginalGuestPendingPart(uint32_t world,const OriginalGuestLa
   return; // never inspect a retained event after its room scope is revoked
  }
  // Do not sample or report the retained event on an expired local launch.
- if(!OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks()))return;
- OriginalUnitPropPartSample sample;
- const int code=!SampleOriginalPropPartOnFrameThread(world,key,event.partIndex,sample)?2146:
+ const auto current=[&]() noexcept {
+   return OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks())&&
+       OriginalUnitPublications().Generation()==generation&&
+       !OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot());
+ };
+ if(!current())return;
+ OriginalUnitPropPartSample sample{};
+ const bool sampled=SampleOriginalPropPartOnFrameThread(world,key,event.partIndex,sample);
+ const int code=!sampled?2146:
        OriginalPartDepletionPreStateMatches(event,sample)?2148:2147;
  static uint32_t reportedEpisode=0;
  static int reported=0;
  if(reportedEpisode!=match.originalEpisode||reported!=code){
+    // Only re-enter Java for a new diagnostic. A sampled match must not
+    // survive a revoked ticket, a unit replacement or a changed part.
+    if(!current()||(sampled&&sample.prop.generation!=generation))return;
+    const auto liveActivity=static_cast<jobject>(SDL_GetAndroidActivity());
+    const bool stillAuthorized=OriginalHostObjectAuthorityCurrent(env,liveActivity,match,event.sequence);
+    if(liveActivity)env->DeleteLocalRef(liveActivity);
+    if(env->ExceptionCheck()){env->ExceptionClear();return;}
+    if(!stillAuthorized||!current())return;
+    OriginalUnitPropPartSample verified{};
+    const bool resolved=SampleOriginalPropPartOnFrameThread(world,key,event.partIndex,verified);
+    if(resolved!=sampled||(resolved&&verified!=sample)||!current())return;
     reportedEpisode=match.originalEpisode;reported=code;
     SendSafeWorldCodeToAndroid(code);
  }

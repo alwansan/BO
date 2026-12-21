@@ -17,6 +17,7 @@ from body_pixels import background_hint, measure_capture, summarize_motion, turn
 from pair_network import cleanup_commands, forwarding_commands
 from ui_capture import fresh_ui_xml
 from runner import png_size, require_emulator_fixture, select_target
+from fixture_settings import PAIRED_RENDER_PERCENT
 from startup_policy import cinematic_overlay, normal_difficulty_target
 from scene_gap_summary import (capture_snapshot, summarize_pair,
                                summarize_story_pair, summarize_gate_pair, summarize_film_interval,
@@ -1101,9 +1102,9 @@ def run(args):
             data = bootstrap_result(report, result, summary, "host" if device is host else "guest")
             if data.get("guest_look_verified") is not (device is guest):
                 raise RuntimeError("Unexpected guest stick fixture")
-            if data.get("fixture_render_percent") != 45:
+            if data.get("fixture_render_percent") != PAIRED_RENDER_PERCENT:
                 raise RuntimeError("Paired render setting unverified")
-            summary.setdefault("fixture_render_percent", {})["host" if device is host else "guest"] = 45
+            summary.setdefault("fixture_render_percent", {})["host" if device is host else "guest"] = PAIRED_RENDER_PERCENT
             if device is guest:
                 summary["guest_look_setting"] = "guest-stick-marker-v1"
             return data

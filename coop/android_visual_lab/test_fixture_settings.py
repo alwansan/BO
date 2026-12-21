@@ -42,12 +42,12 @@ class FixtureSettingsTests(unittest.TestCase):
                 def configure():
                     enable_original_intro_skip(adb, "emulator-5554", "test.app",
                                                paired=True, guest_look=guest)
-                if value.endswith(b"45\n"):
+                if value.endswith(b"67\n"):
                     configure()
                 else:
                     with self.assertRaises(RuntimeError):
                         configure()
-                self.assertIn("render_percent = 45", adb.call_args_list[1].args[-1])
+                self.assertIn("render_percent = 67", adb.call_args_list[1].args[-1])
         adb = Mock(return_value=b"0")
         with self.assertRaises(ValueError):
             enable_original_intro_skip(adb, "phone", "test.app", paired=True)

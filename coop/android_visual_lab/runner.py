@@ -426,11 +426,11 @@ def run(args):
             # No root/chmod: stop before ISO selection, create only an absent
             # settings file through normal ADB storage, then reload normally.
             adb("shell", "am", "force-stop", args.package)
-            from fixture_settings import enable_original_intro_skip
+            from fixture_settings import PAIRED_RENDER_PERCENT, enable_original_intro_skip
             enable_original_intro_skip(adb, args.serial, args.package, guest_look=args.guest_look,
                                        paired=args.paired_render)
             if args.paired_render:
-                summary["fixture_render_percent"] = 45
+                summary["fixture_render_percent"] = PAIRED_RENDER_PERCENT
             summary["guest_look_verified"] = args.guest_look
             summary["original_skip_intros_fixture_setting_verified"] = True
             summary["provider_step"] = "settings-relaunch"

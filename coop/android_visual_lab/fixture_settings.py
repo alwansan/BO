@@ -3,6 +3,9 @@ from runner import require_emulator_fixture
 import re
 import shlex
 
+# Keep the stock first-run scale for legible native menu text on the paired VMs.
+PAIRED_RENDER_PERCENT = 67
+
 
 def enable_original_intro_skip(adb, serial, package, *, guest_look=False, paired=False):
     require_emulator_fixture(serial, adb("shell", "getprop", "ro.kernel.qemu"))
@@ -11,10 +14,8 @@ def enable_original_intro_skip(adb, serial, package, *, guest_look=False, paired
     folder = f"/sdcard/Android/data/{package}/files"
     path = folder + "/black.toml"
     settings = "skip_intros = true"
-    # Two SwiftShader instances compete for the runner's CPUs. Keep the
-    # display and input coordinates unchanged; scale only the game targets.
     if paired:
-        settings += "\\nrender_percent = 45"
+        settings += f"\\nrender_percent = {PAIRED_RENDER_PERCENT}"
     marker = folder + "/bo-lab-stick"
     command = (f"test ! -e {path} && test ! -e {marker} && mkdir -p {folder} && "
                f"printf '{settings}\\n' > {path}")

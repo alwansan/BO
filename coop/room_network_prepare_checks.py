@@ -700,7 +700,7 @@ int main() {
             boundary_guard='OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot())'
             prop_before=post_frame.split('inline OriginalPropDamageObservation ObserveOriginalPropDamageBefore(',1)[1].split('inline void ObserveOriginalPropDamageAfter(',1)[0]
             self.assertEqual(prop_before.count(boundary_guard),2)
-            self.assertEqual(post_frame.count(boundary_guard),3)
+            self.assertEqual(post_frame.count(boundary_guard),4)
             contract=(root/'src/coop/room_original_post_frame_contract.hpp').read_text(encoding='utf-8')
             self.assertIn('OriginalObservedBoundaryFaults(captured.boundaries,current.boundaries)',contract)
             self.assertIn('coopOriginalHostObjectScopeCurrent(int[] scope, int sequence)',java)
@@ -711,10 +711,21 @@ int main() {
             self.assertIn('SameOriginalGuestCanonicalScope(match,live)',part_scope)
             self.assertIn('OriginalModHumanSceneCurrent(scene,now)',part_scope)
             part_probe=post_frame.split('inline void ObserveOriginalGuestPendingPart(',1)[1].split('inline void ApplyOriginalGuestPartOnFrame(',1)[0]
-            self.assertLess(part_probe.index('OriginalHostObjectAuthorityCurrent(env,activity,match,event.sequence)'),
-                            part_probe.index('if(!OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks()))return;'))
-            self.assertLess(part_probe.index('if(!OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks()))return;'),
-                            part_probe.index('SampleOriginalPropPartOnFrameThread('))
+            checks=['const auto boundaries=ObserveOriginalBoundarySnapshot();',
+                    'OriginalHostObjectAuthorityCurrent(env,activity,match,event.sequence)',
+                    'return OriginalGuestPartLocalScopeCurrent(world,match,SDL_GetTicks())&&',
+                    'OriginalUnitPublications().Generation()==generation',
+                    '!OriginalObservedBoundaryFaults(boundaries,ObserveOriginalBoundarySnapshot())',
+                    'if(!current())return;',
+                    'SampleOriginalPropPartOnFrameThread(world,key,event.partIndex,sample)',
+                    'sample.prop.generation!=generation',
+                    'OriginalHostObjectAuthorityCurrent(env,liveActivity,match,event.sequence)',
+                    'if(!stillAuthorized||!current())return;',
+                    'SampleOriginalPropPartOnFrameThread(world,key,event.partIndex,verified)',
+                    'if(resolved!=sampled||(resolved&&verified!=sample)||!current())return;',
+                    'SendSafeWorldCodeToAndroid(code);']
+            offsets=[part_probe.index(check) for check in checks]
+            self.assertEqual(offsets,sorted(offsets))
             self.assertIn('return OriginalGuestPartLocalScopeCurrent(world,expected,SDL_GetTicks())&&',post_frame)
             self.assertIn('OriginalGuestLaunchMatchKey guestMatch{};',post_frame)
             self.assertIn('return {world,key,before,source,ticket,guestMatch};',post_frame)
