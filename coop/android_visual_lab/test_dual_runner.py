@@ -514,6 +514,37 @@ class MotionTests(unittest.TestCase):
             self.assertEqual("positioning_stopped_before" in report, expected < 7)
             self.assertEqual(set(report["pixels_before"]["forward"]), {"host", "guest"})
 
+    def test_motion_baseline_rechecks_pairs_before_input(self):
+        from dual_runner import motion_baseline
+        from unittest.mock import Mock
+        for revoke, final in ((True, [3, 4]), (False, [3, 4]), (False, [None, 4])):
+            devices = (Mock(), Mock())
+            for device in devices:
+                device.capture.return_value = ("private", None)
+            poses = iter([1, None, None, 2]+final)
+            def measure(image, viewer, gate):
+                pose = next(poses)
+                gate["idle_palette"] = "silhouette" if pose else "absent"
+                return pose
+            trace = {}
+            with patch("dual_runner.measure_capture", side_effect=measure), \
+                 patch("dual_runner.game_stick", return_value=["swipe"]), \
+                 patch("dual_runner.capture_scene_snapshot", side_effect=range(6)), \
+                 patch("dual_runner.summarize_story_pair"), patch("dual_runner.motion_allowed", return_value=True), \
+                 patch("dual_runner.record_clip_checkpoint"), \
+                 patch("dual_runner.action_interval", side_effect=[{}, None if revoke else {}, {}]) as check:
+                pair = motion_baseline(devices, [0, 1], "host", trace, (-2, -1))
+            self.assertEqual(check.call_args_list[1].args[1:], ((0, 1), (2, 3)))
+            if revoke:
+                self.assertIsNone(pair)
+                self.assertEqual(trace["blocked"], "between-moves-journal-changed")
+            else:
+                self.assertEqual(pair[1:], (final, (4, 5)))
+                self.assertEqual(len(trace["baseline_pairs"]["host"]), 3)
+            for device in devices:
+                device.adb.assert_not_called()
+                self.assertEqual(device.capture.call_count, 2 if revoke else 3)
+
     def test_motion_journal_brackets_each_gesture(self):
         from dual_runner import attempt_motion
         from scene_gap_summary import Snapshot, STORY_STEPS

@@ -831,6 +831,38 @@ def position_guest(devices, before, report, *, checkpoint=None):
     return True
 
 
+def motion_baseline(devices, before, role, trace, last_end):
+    # 322: reciprocal silhouettes appeared only after guest motion. Allow
+    # two more complete pairs BEFORE input. Never mix captures across pairs
+    # or select a replacement after seeing the gesture's outcome.
+    for attempt in range(3):
+        commands, baseline, labels = [], [], []
+        for viewer, device in enumerate(devices):
+            image, xml = device.capture("before-" + role + "-move")
+            view = "host" if viewer == 0 else "guest"
+            gate = {"before": {}}
+            trace[role + "-move-" + view] = gate
+            baseline.append(measure_capture(image, viewer, gate["before"]))
+            labels.append(gate["before"].get("idle_palette"))
+            commands.append(game_stick(device, image, xml, -1, gate))
+        if not all(commands):
+            return
+        current = tuple(map(capture_scene_snapshot, devices))
+        progress = summarize_story_pair(before[0], current[0], before[1], current[1])
+        if not motion_allowed(progress):
+            trace["blocked"] = "journal-recheck"
+            return
+        if last_end is not None and action_interval(before, last_end, current) is None:
+            trace["blocked"] = "between-moves-journal-changed"
+            return
+        trace.setdefault("baseline_pairs", {}).setdefault(role, []).append(labels)
+        if (all(baseline) or attempt == 2 or last_end is None
+                or None in labels or "decode-failed" in labels):
+            record_clip_checkpoint(trace, role + "-move", progress)
+            return commands, baseline, current
+        last_end = current
+
+
 def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=None):
     if trace is None:
         trace = {}
@@ -838,27 +870,10 @@ def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=
     # Revalidate BOTH process identities and both journals before each gesture.
     # One active role at a time; captures remain private. Input is not motion proof.
     for index, role in enumerate(("host", "guest")):
-        commands = []
-        baseline = []
-        for viewer, device in enumerate(devices):
-            image, xml = device.capture("before-" + role + "-move")
-            view = "host" if viewer == 0 else "guest"
-            gate = trace.setdefault(role + "-move-" + view, {})
-            baseline.append(measure_capture(image, viewer, gate.setdefault("before", {})))
-            # 307: moving toward the guest took both bodies out of frame
-            # vertically. Back away one player at a time after facing.
-            commands.append(game_stick(device, image, xml, -1, gate))
-        if not all(commands):
+        pair = motion_baseline(devices, before, role, trace, last_end)
+        if pair is None:
             return
-        host, guest = map(capture_scene_snapshot, devices)
-        progress = summarize_story_pair(before[0], host, before[1], guest)
-        if not motion_allowed(progress):
-            trace["blocked"] = "journal-recheck"
-            return
-        if last_end is not None and action_interval(before, last_end, (host, guest)) is None:
-            trace["blocked"] = "between-moves-journal-changed"
-            return
-        record_clip_checkpoint(trace, role + "-move", progress)
+        commands, baseline, (host, guest) = pair
         devices[index].adb(*commands[index])
         attempts.append(role)
         # Opposite view first. Neither image nor coordinates leave the private job.
