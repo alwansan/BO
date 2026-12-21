@@ -514,6 +514,42 @@ class MotionTests(unittest.TestCase):
             self.assertEqual("positioning_stopped_before" in report, expected < 7)
             self.assertEqual(set(report["pixels_before"]["forward"]), {"host", "guest"})
 
+    def test_motion_pair_overlaps_reads_and_preserves_roles(self):
+        from dual_runner import capture_motion_pair
+        from threading import Barrier, Event
+        from unittest.mock import Mock
+        host, guest = Mock(), Mock()
+        both = Barrier(2, timeout=5)
+        done = Event()
+        def first(stage):
+            both.wait()
+            self.assertTrue(done.wait(5))
+            return "host", stage
+        def second(stage):
+            both.wait()
+            done.set()
+            return "guest", stage
+        host.capture.side_effect = first
+        guest.capture.side_effect = second
+        self.assertEqual(capture_motion_pair((host, guest), "after-host-move"),
+                         (("host", "after-host-move"), ("guest", "after-host-move")))
+        with self.assertRaises(ValueError):
+            capture_motion_pair((host, host), "before-host-move")
+        for d in (host, guest):
+            d.capture.assert_called_once_with("after-host-move")
+
+    def test_failed_pair_never_retries_or_moves(self):
+        from dual_runner import attempt_motion
+        from unittest.mock import Mock
+        for failed in (0, 1):
+            devices = (Mock(), Mock())
+            devices[failed].capture.side_effect = RuntimeError("capture failed")
+            with self.assertRaisesRegex(RuntimeError, "capture failed"):
+                attempt_motion(devices, [None, None], [], {})
+            for device in devices:
+                device.capture.assert_called_once_with("before-host-move")
+                device.adb.assert_not_called()
+
     def test_motion_baseline_rechecks_pairs_before_input(self):
         from dual_runner import motion_baseline
         from unittest.mock import Mock

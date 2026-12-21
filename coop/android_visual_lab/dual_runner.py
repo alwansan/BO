@@ -2,6 +2,7 @@
 # Copyright 2026 BO-COOP contributors. SPDX-License-Identifier: MIT
 import argparse
 import binascii
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -835,14 +836,27 @@ def position_guest(devices, before, report, *, checkpoint=None):
     return True
 
 
+def capture_motion_pair(devices, stage):
+    # Each emulator has its own adb serial and private directory. Start both
+    # reads before either UI dump or pixel analysis can delay the other view.
+    # Join both workers on failure; never retry or mix gesture endpoints.
+    host, guest = devices
+    if host is guest:
+        raise ValueError("Motion requires two devices")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        reads = [pool.submit(device.capture, stage) for device in (host, guest)]
+        return tuple(read.result() for read in reads)
+
+
 def motion_baseline(devices, before, role, trace, last_end):
     # 322: reciprocal silhouettes appeared only after guest motion. Allow
     # two more complete pairs BEFORE input. Never mix captures across pairs
     # or select a replacement after seeing the gesture's outcome.
     for attempt in range(3):
         commands, baseline, labels = [], [], []
+        pair = capture_motion_pair(devices, "before-" + role + "-move")
         for viewer, device in enumerate(devices):
-            image, xml = device.capture("before-" + role + "-move")
+            image, xml = pair[viewer]
             view = "host" if viewer == 0 else "guest"
             gate = {"before": {}}
             trace[role + "-move-" + view] = gate
@@ -880,10 +894,7 @@ def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=
         commands, baseline, (host, guest) = pair
         devices[index].adb(*commands[index])
         attempts.append(role)
-        # Opposite view first. Neither image nor coordinates leave the private job.
-        captures = {}
-        for viewer in (1 - index, index):
-            captures[viewer], _ = devices[viewer].capture("after-" + role + "-move")
+        captures = capture_motion_pair(devices, "after-" + role + "-move")
         end = [capture_scene_snapshot(d) for d in devices]
         clips = {}
         interval = action_interval(before, (host, guest), end, clip_window=clips)
@@ -900,7 +911,7 @@ def attempt_motion(devices, before, attempts, pixels, trace=None, *, checkpoint=
         after = []
         for i, view in enumerate(("host", "guest")):
             gate = trace[role + "-move-" + view]
-            after.append(measure_capture(captures[i], i, gate.setdefault("after", {})))
+            after.append(measure_capture(captures[i][0], i, gate.setdefault("after", {})))
         pixels[role] = summarize_motion(index, baseline, after)
         last_end = end
     return last_end
