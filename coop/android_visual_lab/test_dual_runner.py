@@ -412,7 +412,41 @@ class MotionTests(unittest.TestCase):
                      *([behind]*6), settled, {"guest": ["recent-clip-sample-inside"]}]):
                 self.assertEqual(position_guest(devices, [None, None], report), settled is not None)
             self.assertEqual(report.get("continued_behind", []), ["turn4"] if heading == 30 else [])
+            self.assertEqual(report.get("rear_turn4_ms"), 8000 if heading == 30 else None)
+            self.assertEqual([call.args[-1] for call in devices[1].adb.call_args_list],
+                             ["6000"]*3 + (["8000" if heading == 30 else "6000"] if expected == 4 else []))
             self.assertEqual(devices[1].adb.call_count, expected)
+            devices[0].adb.assert_not_called()
+
+    def test_327_rear_turn_four_keeps_both_heading_guards_for_turn_five(self):
+        from dual_runner import position_guest
+        from unittest.mock import Mock
+        def pair(n, left=False, both=False):
+            return {role: {"diagnostics": ["recent-pair-4m", "recent-guest-heading-30"] +
+                           (["recent-guest-heading-90"] if left and (both or role == "host") else []),
+                           "clip_history": {"count": n, "tail": [label]*6}}
+                    for role, label in (("host", "inside"), ("guest", "off-left" if left else "behind"))}
+        rear = {"host": ["recent-clip-sample-inside"], "guest": ["recent-clip-sample-behind"]}
+        side = {"host": rear["host"], "guest": ["recent-clip-sample-off-left"]}
+        for both in (False, True):
+            devices = (Mock(package="app"), Mock(package="app"))
+            for d in devices:
+                d.capture.return_value = (Mock(), '<node package="app" class="android.view.SurfaceView"/>')
+            report = {}
+            with patch("dual_runner.turn_view_hint", return_value="unknown"), \
+                 patch("dual_runner.png_size", return_value=(960, 540)), \
+                 patch("dual_runner.measure_capture", return_value=None), \
+                 patch("dual_runner.capture_scene_snapshot", return_value=None), \
+                 patch("dual_runner.motion_allowed", return_value=True), \
+                 patch("dual_runner.summarize_story_pair", side_effect=[
+                     pair(n) for n in (73, 77, 82, 87, 92)] + [pair(99, True, both)]), \
+                 patch("dual_runner.action_interval", side_effect=[rear]*7 + [side]*3):
+                self.assertTrue(position_guest(devices, [None, None], report))
+            self.assertEqual([c.args[-1] for c in devices[1].adb.call_args_list],
+                             ["6000"]*3 + ["8000"] + (["6000"] if both else []))
+            if not both:
+                self.assertEqual(report["correction_stopped_before"], "turn5")
+                self.assertEqual(report["correction_heading_90"], {"host": True, "guest": False})
             devices[0].adb.assert_not_called()
 
     def test_316_mixed_exit_needs_two_fresh_paired_left_samples(self):

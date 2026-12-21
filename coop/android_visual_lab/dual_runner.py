@@ -796,6 +796,10 @@ def position_guest(devices, before, report, *, checkpoint=None):
                 break
         if correction and not left_correction_needed(report["clip_before"][previous], progress, behind):
             report["correction_stopped_before"] = step
+            report["correction_heading_90"] = {
+                role: "recent-guest-heading-90" in progress[role]["diagnostics"]
+                for role in ("host", "guest")}
+            report["correction_settle_clips"] = fresh
             break
         # Do not rotate past an exact host silhouette on the guest screen.
         # The measurement phase independently rechecks surfaces and journals.
@@ -818,6 +822,12 @@ def position_guest(devices, before, report, *, checkpoint=None):
         record_clip_checkpoint(report, step, progress)
         if behind:
             report.setdefault("continued_behind", []).append(step)
+            # 327 exited the rear plane on turn4 but only the host saw 90°.
+            # Spend more time on this already authorized rear correction;
+            # never extend a side correction or bypass the next heading check.
+            if step == "turn4":
+                command = (*command[:-1], "8000")
+                report["rear_turn4_ms"] = 8000
         devices[1].adb(*command)
         report["sent"].append(step)
         end = [capture_scene_snapshot(d) for d in devices]
