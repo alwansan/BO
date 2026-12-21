@@ -276,6 +276,25 @@ def pair_present_interval(before, after):
         return {"status": error}
     masks = []
     sequence = None
+    # The terminal report or a missing number can straddle the gesture
+    # boundary. Carry only the last ordinal, never a pre-gesture mask.
+    pattern = re.compile(rb"BO_PAIR_PRESENT_([1-9]|1[0-5])(?:_N([1-9][0-9]{0,2}))?")
+    prior = False
+    for row in reversed(before.rows):
+        if b"BO_PAIR_PRESENT" not in row:
+            continue
+        match = ROW.fullmatch(row)
+        if not match or match[1] != before.identity[0]:
+            return {"status": "invalid_snapshot"}
+        payload = report_payload(match[2])
+        if not payload.startswith(b"BO_PAIR_PRESENT"):
+            continue
+        marker = pattern.fullmatch(payload)
+        if not marker or (marker[2] and int(marker[2]) > 360):
+            return {"status": "invalid-present-trace"}
+        prior = True
+        sequence = int(marker[2]) if marker[2] else None
+        break
     for row in rows:
         match = ROW.fullmatch(row)
         if not match or match[1] != after.identity[0]:
@@ -283,8 +302,8 @@ def pair_present_interval(before, after):
         payload = report_payload(match[2])
         if not payload.startswith(b"BO_PAIR_PRESENT"):
             continue
-        marker = re.fullmatch(rb"BO_PAIR_PRESENT_([1-9]|1[0-5])(?:_N([1-9][0-9]{0,2}))?", payload)
-        if not marker or (masks and bool(marker[2]) != (sequence is not None)):
+        marker = pattern.fullmatch(payload)
+        if not marker or ((prior or masks) and bool(marker[2]) != (sequence is not None)):
             return {"status": "invalid-present-trace"}
         if marker[2]:
             number = int(marker[2])

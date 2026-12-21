@@ -43,6 +43,21 @@ class SceneGapTests(unittest.TestCase):
             self.assertEqual(trace(b"4_N1", bad), {"status": "invalid-present-trace"})
         self.assertEqual(trace(b"4_N359", b"4_N360"), {"status": "present-budget-reached"})
 
+    def test_present_sequence_across_gesture_boundary(self):
+        from scene_gap_summary import pair_present_interval
+        def trace(previous, *current):
+            prefix = (row(2, b"BO_PAIR_PRESENT_"+previous), self.anchor)
+            return pair_present_interval(snap(*prefix), snap(*prefix, *(
+                row(i+3, b"BO_PAIR_PRESENT_"+value) for i, value in enumerate(current))))
+        self.assertEqual(trace(b"4_N360"), {"status": "present-budget-reached"})
+        self.assertEqual(trace(b"4_N359"), {"status": "no-marker"})
+        for first in (b"4_N10", b"4_N11", b"4_N13"):
+            self.assertEqual(trace(b"1_N11", first), {"status": "present-sequence-gap"})
+        for prior, first in ((b"4", b"4_N2"), (b"4_N1", b"4"), (b"1_N361", b"4_N2")):
+            self.assertEqual(trace(prior, first), {"status": "invalid-present-trace"})
+        self.assertEqual(trace(b"8_N11", b"2_N12", b"4_N13"), dict(
+            status="observed", buckets=1, no_request=0, not_composed=0, composed=1, no_swap_image=0))
+
     def test_window_hints_skip_first_per_channel_and_reject_wrong_role(self):
         from scene_gap_summary import motion_window_hints
         local = b"ORIGINAL_LOCAL_POSE_WINDOW_"
