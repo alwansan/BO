@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [بناء 337](https://github.com/alwansan/BO/actions/runs/50856153615) عند 7889daf، المحاولة الأولى. لا تكرر 304–337.
+نجحت فحوص e2d6930 الثلاثة. تطابقت 22 بصمة محليًا. [سجل الحجز والتحقق](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview337-dispatch.md). تحقق من البصمات في سجل البناء والحزمة ثم أعد قراءة OFFLINE_PREVIEW 304 قبل حجز الزوج مرة واحدة وتحديث المتابعة فور إطلاقه. افحص guest-world-repeat-expiry وغياب طلب الرسم ونهايتي الحركة. لا اختبار هاتف جزئي.
+
 ## 2026-12-21 — تابع [ARM64](https://github.com/alwansan/BO/actions/runs/50855318315) و[المصدر](https://github.com/alwansan/BO/actions/runs/50855318090) عند e2d6930.
 نجحت بقية فحوص e8665fb السبعة وUDP بعد إصلاح عزل الاختبار. متابعة التطوير محدثة. راجع الحجز قبل 337 ولا تكرر 304–336. [الحالة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/STATE.json). حركة الأطراف اصطناعية التحقق حتى الآن.
 

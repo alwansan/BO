@@ -1,0 +1,5 @@
+## 2026-12-21 — [بناء 337](https://github.com/alwansan/BO/actions/runs/50856153615)
+
+نجحت فحوص [ARM64](https://github.com/alwansan/BO/actions/runs/50855318315) و[المصدر](https://github.com/alwansan/BO/actions/runs/50855318090) و[UDP](https://github.com/alwansan/BO/actions/runs/50855318286) عند e2d6930 وكذلك [المصدر السابق](https://github.com/alwansan/BO/actions/runs/50854923187). الفرق إلى 7889dafe006f8b02d7369dc5181ece891738b455 توثيق فقط. تحقق تطابق الفرع المحلي والبعيد وغياب حجز سابق وآخر بناء 336. أُطلق 337 مرة واحدة وسجلته متابعة التطوير. بدأ observer-core رقم 156965533703.
+
+تطابقت [البصمات](../evidence/2026-12-21-preview337-preflight.json) محليًا 22/22 بعد توسيع mergeOrder من 335. قُرئ [قياس 304](https://github.com/alwansan/BO/actions/runs/50614336938/job/156177589449): measured/draw وhorizontal_shift_stable_background وboot_taper_motion صحيحان. لا يثبت ذلك حركة 337. تحقق من البصمات في سجل المرشح والتوقيع وJNI وهوية الحزمة والآثار قبل المختبر. قارِن الرفض المتكرر أثناء الحركة بعدادات العرض لكل طرف دون ربطها بلقطة محددة. أبقِ 350ms والمنظور الأول وشروط إطلاق النار.
