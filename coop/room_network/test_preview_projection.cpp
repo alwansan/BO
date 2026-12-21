@@ -85,4 +85,6 @@ int main() {
     if(!emit(0,450,yaw))return 1;
   for(int peer:{1,2})for(int intent=0;intent<=3;++intent)
     if(!emit(0,450,-16000,peer,intent))return 1;
+  for(int side:{-1,1})for(int z:{300,350,400})
+    if(!emit(side*100,z,-side*15000))return 1;
 }
