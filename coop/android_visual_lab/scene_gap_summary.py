@@ -945,8 +945,12 @@ def summarize_story_interval(before, after, role):
                  if after.room_rows[i:i + len(anchor)] == anchor]
     if len(positions) != 1:
         return {"status": "anchor_unavailable"}
-    codes = [ROOM_ROW.fullmatch(row)[1]
-             for row in after.room_rows[positions[0] + len(anchor):]]
+    # Both snapshots start at byte zero of a single append-only segment.
+    # A unique suffix alone can survive a deletion or hide a reset.
+    boundary = len(before.room_rows)
+    if after.room_rows[:boundary] != before.room_rows:
+        return {"status": "journal_prefix_changed"}
+    codes = [ROOM_ROW.fullmatch(row)[1] for row in after.room_rows[boundary:]]
     if b"ROOM_LOG_EVENTS_DROPPED" in codes or b"ROOM_AUTOMATIC_LOG_BUFFER_OVERFLOW" in codes:
         return {"status": "events_dropped"}
     if any(code in STORY_RESETS for code in codes) or codes.count(steps[0][1]) > 1:

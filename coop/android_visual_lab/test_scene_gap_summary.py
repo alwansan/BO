@@ -234,6 +234,19 @@ class SceneGapTests(unittest.TestCase):
         self.assertNotIn("1795000000000", encoded)
         self.assertNotIn("11111111-2222", encoded)
 
+    def test_story_requires_unchanged_prefix_even_with_unique_tail(self):
+        def journal(*codes):
+            return Snapshot(ID, (), tuple(b"1795000000000 " + code for code in codes))
+        tail = (b"A", b"B", b"C", b"D")
+        before = journal(b"ROOM_JOINED", *tail)
+        for role in ("host", "guest"):
+            for prefix in ((), (b"ROOM_LEFT",), (b"ROOM_JOINED", b"ROOM_DISCONNECTED")):
+                after = journal(*prefix, *tail, b"PAIR_CLIP_SAMPLE_INSIDE")
+                self.assertEqual(summarize_story_interval(before, after, role),
+                                 {"status": "journal_prefix_changed"})
+            after = journal(b"ROOM_JOINED", *tail, b"PAIR_CLIP_SAMPLE_INSIDE")
+            self.assertEqual(summarize_story_interval(before, after, role)["clip_history"]["count"], 1)
+
     def test_story_progress_fails_closed_on_bad_anchors_attempts_or_loss(self):
         a = b"1795000000000 JOIN_CONNECTED"
         prep = b"1795000000001 STORY_HOST_PREPARED"
