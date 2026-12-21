@@ -1,0 +1,442 @@
+{
+  "version": 326,
+  "build": 50756052248,
+  "source": "b460a30085fa22f18d95ee3306cc900bc513de05",
+  "lab": "9032e1cc048320d1b8fb0273622a91eaaab6e063",
+  "run": 50758261875,
+  "job": 156631035324,
+  "apkSha256": "23ba4f8354175afb2e7b73c0069c6af6ad8baa19fbb5634e1fe588b362baf475",
+  "evidence": "memory/evidence/2026-12-21-preview326-dual.json",
+  "conclusion": "success",
+  "guestExpiredAtSelection": true,
+  "guestNoRequest": 28,
+  "guestMovementPresents": 37,
+  "sharedGameplay": false,
+  "room_joined": true,
+  "host_start_pressed": true,
+  "installed_pair_matches_input": true,
+  "joined_via_discovery": true,
+  "fixture_render_percent": {
+    "host": 67,
+    "guest": 67
+  },
+  "resource_open_hint": {
+    "host": "both-types-same-folder",
+    "guest": "both-types-same-folder"
+  },
+  "movement_gestures_sent": [
+    "host",
+    "guest"
+  ],
+  "body_pixel_hints": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "shared_gameplay_verified": false,
+  "control_wait": {
+    "samples": 16,
+    "result": "both-pads-observed"
+  },
+  "order_at_control": {
+    "host": true,
+    "guest": true
+  },
+  "last_world_hints": {
+    "host": [
+      "host-world-source-gap-over-350ms"
+    ],
+    "guest": [
+      "guest-world-receive-gap-over-350ms",
+      "guest-world-unavailable",
+      "guest-world-expired-at-selection"
+    ]
+  },
+  "baseline_pairs": {
+    "host": [
+      [
+        "shape-mismatch",
+        "absent"
+      ],
+      [
+        "absent",
+        "shape-mismatch"
+      ],
+      [
+        "shape-mismatch",
+        "shape-mismatch"
+      ]
+    ],
+    "guest": [
+      [
+        "absent",
+        "absent"
+      ],
+      [
+        "shape-mismatch",
+        "absent"
+      ],
+      [
+        "shape-mismatch",
+        "silhouette"
+      ]
+    ]
+  },
+  "clip_windows": {
+    "host-move": {
+      "host": {
+        "count": 3,
+        "tail": [
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 3,
+        "tail": [
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    },
+    "guest-move": {
+      "host": {
+        "count": 3,
+        "tail": [
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "guest": {
+        "count": 3,
+        "tail": [
+          "inside",
+          "inside",
+          "inside"
+        ]
+      }
+    }
+  },
+  "present_windows": {
+    "host-move": {
+      "host": {
+        "status": "observed",
+        "buckets": 2,
+        "no_request": 0,
+        "not_composed": 0,
+        "composed": 2,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 0,
+          "not_composed": 0,
+          "composed": 4,
+          "no_swap_image": 0
+        }
+      },
+      "guest": {
+        "status": "observed",
+        "buckets": 3,
+        "no_request": 3,
+        "not_composed": 0,
+        "composed": 3,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 15,
+          "not_composed": 0,
+          "composed": 4,
+          "no_swap_image": 0
+        }
+      }
+    },
+    "guest-move": {
+      "host": {
+        "status": "observed",
+        "buckets": 2,
+        "no_request": 1,
+        "not_composed": 0,
+        "composed": 2,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 1,
+          "not_composed": 0,
+          "composed": 4,
+          "no_swap_image": 0
+        }
+      },
+      "guest": {
+        "status": "observed",
+        "buckets": 3,
+        "no_request": 3,
+        "not_composed": 0,
+        "composed": 3,
+        "no_swap_image": 0,
+        "present_calls": {
+          "no_request": 13,
+          "not_composed": 0,
+          "composed": 5,
+          "no_swap_image": 0
+        }
+      }
+    }
+  },
+  "depth_windows": {
+    "host-move": {
+      "host": {
+        "status": "no-marker",
+        "counts": {}
+      },
+      "guest": {
+        "status": "no-marker",
+        "counts": {}
+      }
+    },
+    "guest-move": {
+      "host": {
+        "status": "no-marker",
+        "counts": {}
+      },
+      "guest": {
+        "status": "no-marker",
+        "counts": {}
+      }
+    }
+  },
+  "positioning": [
+    "forward",
+    "forward2",
+    "forward3",
+    "turn1",
+    "turn2",
+    "turn3",
+    "turn4",
+    "turn5"
+  ],
+  "turn3_exit_window": null,
+  "settle_present": {
+    "host": {
+      "status": "observed",
+      "buckets": 3,
+      "no_request": 1,
+      "not_composed": 0,
+      "composed": 3,
+      "no_swap_image": 0,
+      "present_calls": {
+        "no_request": 1,
+        "not_composed": 0,
+        "composed": 6,
+        "no_swap_image": 0
+      }
+    },
+    "guest": {
+      "status": "observed",
+      "buckets": 3,
+      "no_request": 3,
+      "not_composed": 0,
+      "composed": 3,
+      "no_swap_image": 0,
+      "present_calls": {
+        "no_request": 12,
+        "not_composed": 0,
+        "composed": 6,
+        "no_swap_image": 0
+      }
+    }
+  },
+  "body_settle": [
+    {
+      "host": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    {
+      "host": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "guest": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    {
+      "host": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "guest": {
+        "idle_palette": "silhouette",
+        "boot_taper": true
+      }
+    }
+  ],
+  "markers": {
+    "present-sequence-gap": 0,
+    "present-budget-reached": 0,
+    "guest-world-lost-during-pack": 0,
+    "guest-world-advanced-during-pack": 0,
+    "host-queued-world-expired": 0,
+    "ZERO_INVERSE_HIT": 0,
+    "ZERO_BOTH_EMPTY": 0
+  },
+  "directPackingCiPassed": [
+    50762034394,
+    50762034498,
+    50762034530,
+    50762034407
+  ],
+  "next": {
+    "build": 50763590704,
+    "source": "204cfbfe5fadaa1c8e389621d1c8d20d2cc90c6e",
+    "observer": 156648736553,
+    "candidate": 156648985130,
+    "statusAtRecord": "in_progress",
+    "labChange": "03e29dc73a6158c408d67ebcb2291378d5fadda5",
+    "dualStarted": false,
+    "nextTls": "4883a50551b02eb78277e852b331de2e7934567465fd2da1c5806b9ec7b7c6a8",
+    "nextSession": "6da78671994b82c804d5f1cba56e5d813f2cdb65b955bb390073c8a8d8c9c512"
+  },
+  "tests": "185 visual lab tests, bash -n, diff --check; three lab blobs verified",
+  "limits": "No reciprocal baseline, comparable passive movement or fire. Expiry observed at least once; no per-frame attribution. Guest launch nice +3 is a lab-only experiment after 326. It does not guarantee relative CPU share or thread priorities after exec. 327 also changes roster reads and pose packing.",
+  "host": {
+    "status": "observed",
+    "observedChecklist": [
+      "prepare",
+      "local-scene-qualified",
+      "local-ready",
+      "peer-ready",
+      "commit"
+    ],
+    "pairedCommitOrder": true,
+    "playing_timing_counts": {
+      "both-in-unit-range": 29
+    },
+    "playing_bink_intervals": {
+      "wait-held": 0,
+      "decode-return": 0,
+      "next-held": 0,
+      "next-return": 0,
+      "silent": 28
+    },
+    "playing_bink_mask_tail": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "host-move": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "after": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "legs-boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      }
+    },
+    "guest-move": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "legs",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "after": {
+        "idle_palette": "silhouette",
+        "boot_taper": false
+      }
+    }
+  },
+  "guest": {
+    "status": "observed",
+    "observedChecklist": [
+      "prepare",
+      "local-scene-qualified",
+      "ready-queued",
+      "ready-sent",
+      "commit"
+    ],
+    "pairedCommitOrder": true,
+    "playing_timing_counts": {
+      "both-in-unit-range": 29
+    },
+    "playing_bink_intervals": {
+      "wait-held": 0,
+      "decode-return": 0,
+      "next-held": 0,
+      "next-return": 0,
+      "silent": 28
+    },
+    "playing_bink_mask_tail": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "host-move": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "guest-move": {
+      "before": {
+        "idle_palette": "silhouette",
+        "boot_taper": true
+      },
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    }
+  }
+}
