@@ -372,7 +372,19 @@ int main() {
     auto close = [](float a, float b) { return std::fabs(a - b) < .001f; };
     assert(close(minX, x - .225f) && close(maxX, x + .225f));
     assert(close(minY, y) && close(maxY, y + 1.7f));
-    assert(close(minZ, z - .225f) && close(maxZ, z + .225f));
+    // The pack extends 225 mm behind the feet; boot toes reach 220 mm ahead.
+    assert(close(minZ, z - .225f) && close(maxZ, z + .220f));
+    for (size_t boot = 2; boot <= 3; ++boot) {
+      float heel = maxZ, toe = minZ, inner = .225f, outer = -.225f;
+      for (size_t i = boot * 36; i < (boot + 1) * 36; ++i) {
+        const auto &v = verts[i];
+        const float lateral = (boot == 2 ? -1.f : 1.f) * (v.x - x);
+        inner = std::min(inner, lateral); outer = std::max(outer, lateral);
+        heel = std::min(heel, v.z); toe = std::max(toe, v.z);
+      }
+      assert(close(inner, .031f) && close(outer, .129f));
+      assert(close(heel, z - .100f) && close(toe, z + .220f));
+    }
   };
   auto shifted = [](const auto &a, const auto &b, float dx, float dz) {
     for (size_t i = 0; i < a.size(); ++i) {
