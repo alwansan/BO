@@ -126,6 +126,22 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         // Both endpoints truncate to the same 350ms delta as the previous case.
         ok(source.sourceGapNs(t,prior,startNs,startNs+350_000_001L));
         ok(!source.sourceGapNs(t,prior,startNs,startNs+351_000_000L));
+        long firstNs=startNs+350_000_001L;
+        ok(!source.sourceGapNs(t,prior,firstNs,firstNs+1_999_999_999L));
+        ok(!cadence.gap(t,prior,1351,3350));
+        ok(!cadence.gap(t,prior,3001,3351));
+        ok(!source.sourceGapNs(t,prior,firstNs+1_650_000_000L,firstNs+2_000_000_000L));
+        for(int i=1;i<360;i++){
+            long ms=1351+2000L*i,ns=firstNs+2_000_000_000L*i;
+            ok(cadence.gap(t,prior,ms-351,ms));
+            ok(source.sourceGapNs(t,prior,ns-350_000_001L,ns));
+        }
+        var next=new RoomStoryWire.Ticket(t.session(),t.token,t.rosterRevision,
+            t.mission,t.stage,t.sceneEpoch+1,t.participants);
+        ok(!cadence.gap(next,prior,800000,800351));
+        ok(!cadence.gap(t,prior,800000,800351));
+        ok(!source.sourceGapNs(t,prior,firstNs,firstNs+800_000_000_000L));
+        ok(cadence.gap(next,sample(next,1,0,110,true),800000,800351));
         RoomSession.PairPoseTrace trace=new RoomSession.PairPoseTrace();
         ok(trace.guestGap(t,77,0,null)==null);
         ok(trace.observe(t,77,sample(t,1,0,110,false))==0);

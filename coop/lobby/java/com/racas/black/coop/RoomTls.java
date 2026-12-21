@@ -93,21 +93,32 @@ public final class RoomTls {
     // same local clock only; never infer transit latency from two devices.
     static final class PairWorldCadence {
         private RoomStoryWire.Ticket reported;
+        private long lastReport;
+        private int reports;
         boolean gap(RoomStoryWire.Ticket ticket,RoomWorldSnapshotWire.Snapshot previous,
                     long previousMs,long currentMs){
-            return exceeds(ticket,previous,previousMs,currentMs,350L);
+            return exceeds(ticket,previous,previousMs,currentMs,350L,2000L);
         }
         // Preserve host capture precision at the same boundary as currentPublishedEyeWorld.
         boolean sourceGapNs(RoomStoryWire.Ticket ticket,RoomWorldSnapshotWire.Snapshot previous,
                             long previousNs,long currentNs){
-            return exceeds(ticket,previous,previousNs,currentNs,350_000_000L);
+            return exceeds(ticket,previous,previousNs,currentNs,350_000_000L,2_000_000_000L);
         }
         private boolean exceeds(RoomStoryWire.Ticket ticket,RoomWorldSnapshotWire.Snapshot previous,
-                                long earlier,long later,long limit){
-            if(ticket==null||ticket.participants!=3||ticket.same(reported)||
+                                 long earlier,long later,long limit,long interval){
+            if(ticket==null||ticket.participants!=3||
                previous==null||!previous.matches(ticket)||earlier<=0||
                later<=earlier||later-earlier<=limit)return false;
-            reported=ticket;
+            // A gap during launch must not hide one during movement. Sample
+            // only actual consecutive gaps, never refresh the world itself.
+            if(ticket.same(reported)){
+                if(reports>=360||later-lastReport<interval)return false;
+            }else{
+                reported=ticket;
+                reports=0;
+            }
+            lastReport=later;
+            reports++;
             return true;
         }
     }

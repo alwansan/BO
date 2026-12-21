@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-21","base":"1e0c79398e51d7b61db1614ec9726d575c120158",
+  "basePassed":[50888128242,50888128201,50888128215,50888128294],
+  "mergeOrder":["2026-12-21-preview335-preflight.json#mergeOrder","2026-12-21-preview336-preflight.json#replaceOrAdd","2026-12-21-preview337-preflight.json#replaceOrAdd","2026-12-21-preview338-preflight.json#replaceOrAdd","2026-12-21-preview339-preflight.json#replaceOrAdd","2026-12-21-preview340-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "app/src/main/java/com/racas/black/coop/RoomTls.java":"dd8621fd7e2ff10ca519963338224de7655c48be0ab8f87e21c15ea310bb82e5",
+    "src/coop/room_original_host_multi_actor_lanes.hpp":"b44b616117fe160e990c640ad94ba483d9800ddb51ced4f382104c7b2f9b4665"
+  },
+  "expectedHashes":22,"visualTests":192,"stagingTests":16,"strictJvm":["RoomTwoPhoneFirstStageStartTlsTest","RoomFourHumanOriginalStageTlsTest"],
+  "gapThresholdMs":350,"minimumReportIntervalMs":2000,"maxReportsPerTicketPerLane":360,"dispatchedAtRecord":false
+}

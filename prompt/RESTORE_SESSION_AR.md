@@ -1,3 +1,6 @@
+## 2026-12-21 — حُلّل [زوج 339](https://github.com/alwansan/BO/actions/runs/50883987487): انضمام وStart وCOMMIT، تكرر انتهاء موضع الضيف في 11/11 نافذة وغاب طلب الرسم 23/38 أثناء الحركة. لا تكرر 304–339.
+راجع فحوص تجهيز 340 بعد 1e0c793 وقارن فجوات المصدر والاستلام خلال الحركة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview339-dual.md). لا إثبات للحركة المتبادلة أو العالم المشترك. شهادة المختبر الجديدة من المهمة 157051726881. اقرأ قياس 304 قبل الزوج الجديد.
+
 ## 2026-12-21 — [زوج 339](https://github.com/alwansan/BO/actions/runs/50883987487) جارٍ. نجح [فحص XML](https://github.com/alwansan/BO/actions/runs/50884587996) عند 1194910. لا تكرر 304–339.
 راجع CI لإبطال صلاحية المشهد بعد 1194910 ونتيجة الزوج عند اكتماله. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview339-dual.md). حدّث بصمة multi_actor_lanes في التجهيز التالي؛ التعديل خارج 339 واللاعب الفيزيائي غير مفعّل.
 
