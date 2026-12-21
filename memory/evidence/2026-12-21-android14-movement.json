@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-21",
+  "source": "ca67f4939e6b0a36cbd40c48ddbb47022eeda21b",
+  "ciAtRecord": [
+    [
+      50791085390,
+      "in_progress"
+    ],
+    [
+      50791085268,
+      "in_progress"
+    ],
+    [
+      50791085324,
+      "success"
+    ],
+    [
+      50791085330,
+      "in_progress"
+    ]
+  ],
+  "priorScriptPassed": [
+    50790653952,
+    50790653977,
+    50790654080,
+    50790653920
+  ],
+  "run": 50786399322,
+  "job": 156725482534,
+  "statusAtRecord": "completed",
+  "evidence": "memory/evidence/2026-12-21-android14-movement.json",
+  "sharedGameplay": false,
+  "tests": "Strict Java 8/17 compile, three local JVM TLS stage passes. One verified Android 14 ART run at exact source passed both PresenceTest and RoomTwoPhoneFirstStageStartTlsTest. Earlier batch request timed out on prior revision; no results counted.",
+  "change": "Stop synthetic publications at the first host presentation showing the guest step and require that exact snapshot tick at guest before checking both poses.",
+  "limits": "Previous intermittent failure cause unproven. No production timing or game changes. Synthetic stage callbacks, one Android environment."
+}

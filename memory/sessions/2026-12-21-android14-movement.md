@@ -1,0 +1,2 @@
+## 2026-12-21 — تابع [330](https://github.com/alwansan/BO/actions/runs/50786399322) للمهمة 156725482534، لا تكرر 304–330. اقرأ room_joined وjoin_check عند الاكتمال.
+نجح [اختبار حركة الضيف](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-android14-movement.json) عند ca67f4939e6b0a36cbd40c48ddbb47022eeda21b ثلاث مرات على JVM ومرة داخل Android 14 بعد تثبيت رقم تحديث المضيف في الاختبار فقط. راجع CI المسجل. لم يثبت سبب التعثر السابق أو تشغيل اللعبة في الحاوية أو عالم مشترك.

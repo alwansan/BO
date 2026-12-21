@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [330](https://github.com/alwansan/BO/actions/runs/50786399322) للمهمة 156725482534، لا تكرر 304–330. اقرأ room_joined وjoin_check عند الاكتمال.
+نجح [اختبار حركة الضيف](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-android14-movement.json) عند ca67f4939e6b0a36cbd40c48ddbb47022eeda21b ثلاث مرات على JVM ومرة داخل Android 14 بعد تثبيت رقم تحديث المضيف في الاختبار فقط. راجع CI المسجل. لم يثبت سبب التعثر السابق أو تشغيل اللعبة في الحاوية أو عالم مشترك.
+
 ## 2026-12-21 — تابع [330](https://github.com/alwansan/BO/actions/runs/50786399322) للمهمة 156725482534؛ لا تكرر 304–330. اقرأ room_joined عند الاكتمال.
 [أداة Android 14](https://github.com/alwansan/BO/blob/experiment/black-coop/coop/lobby/run_android_routes.sh) عند dd8991573493b63ec72f4fb1a62f891d37e099c5: نجح اختبار الاتصال مرتين، تعثر فحص عرض المضيف عند الضيف بالسطر 293 في الأولى ونجح بالثانية. افحص تداخل نشر المضيف مع قراءة الضيف دون تمديد الصلاحية. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-android14-script.json). اختبار اصطناعي داخل جهاز واحد. راجع فحوص CI المعلّقة. لا إثبات عالم مشترك.
 
