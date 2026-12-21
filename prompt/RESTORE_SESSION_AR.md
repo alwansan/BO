@@ -1,3 +1,7 @@
+## 2026-12-21 — [مختبر 327](https://github.com/alwansan/BO/actions/runs/50765622688) جارٍ. لا تكرر 304–327.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50763590704) من 204cfbfe5fadaa1c8e389621d1c8d20d2cc90c6e وفحص التوقيع وJNI والبصمات السبع وWire/Profile14. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview327-build.json). اقرأ room_joined للمهمة 156655495575 عند الاكتمال وتحقق من BO_GUEST_LAUNCH_NICE_DELTA=3 و67% وbaseline_present والصلاحية والرسم والحركة. العالم المشترك غير مكتمل.
+نجحت فحوص 5226f16 الخمسة، وهو خارج APK 327. بعد بدء المختبر أضاف 0b1eb2a2edcb25724d977fa05217b26dbb320e9a فصل أحداث صلاحية العالم قبل الحركة وأثناءها للسجلات الصالحة فقط. نجح 185 اختبارًا محليًا وتطابق الملفان. الحقول الجديدة لن تظهر في 327.
+
 ## 2026-12-21 — تابع [بناء 327](https://github.com/alwansan/BO/actions/runs/50763590704) من 204cfbfe. طابق البصمات مع dec21Preview327Dispatch قبل تجربة واحدة. لا تكرر 304–326.
 بعد البناء أُعدّ 5226f16fdc1bfc770ec30e9014ddf0077aaed500 لاستخدام عينة المضيف المقبولة نفسها للإرسال والرسم مع بقاء مهلة 350ms وفحص التذكرة. هذا التغيير خارج 327. نجحت أربع مجموعات TLS محلية و16 فحص تجهيز بعد تحديث اختبار التوقيع. راجع CI في dec21QueuedHostSnapshot. لا إثبات للحركة المتبادلة أو القتال المشترك.
 
