@@ -1,0 +1,1415 @@
+{
+  "run": 50701193004,
+  "job": 156450244649,
+  "build": 50699289121,
+  "source": "31d4571890a49d1443d606369232aa396c07a7ca",
+  "evidence": "memory/evidence/2026-12-21-preview319-dual.json",
+  "status": "analyzed",
+  "sharedGameplay": false,
+  "nextPresentation": "c0bc48a4b7bc5812413ac21086961c127c55f5ef58f562ba807233c9febe763f",
+  "room_joined": true,
+  "bootstrap": {
+    "host": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "fixture_launcher_wait_attempted": false,
+      "chooser_tap_attempted": true,
+      "chooser_action_attempted": false,
+      "chooser_action_accepted": false,
+      "picker_observed": true,
+      "picker_observed_after_action": false,
+      "launch_immersive_tap": false,
+      "provider_step": "picker-ui",
+      "launch_result": "accepted",
+      "status": "ok"
+    },
+    "guest": {
+      "apk_installed": true,
+      "document_provider_copy_verified": true,
+      "launch_requested": true,
+      "iso_filename_selected": true,
+      "provider_empty_root_recovery_exhausted": false,
+      "native_image_opened": true,
+      "original_menu_ocr_observed_not_gameplay": true,
+      "app_process_present": true,
+      "picker_still_visible": false,
+      "baseline_ready": true,
+      "fixture_launcher_wait_attempted": false,
+      "chooser_tap_attempted": true,
+      "chooser_action_attempted": false,
+      "chooser_action_accepted": false,
+      "picker_observed": true,
+      "picker_observed_after_action": false,
+      "launch_immersive_tap": false,
+      "provider_step": "picker-ui",
+      "launch_result": "accepted",
+      "status": "ok"
+    }
+  },
+  "installed_pair_matches_input": true,
+  "both_native_images_opened": true,
+  "joined_via_discovery": true,
+  "host_start_pressed": true,
+  "motion_gate": {
+    "initial_order_ok": true,
+    "control_wait": {
+      "samples": 17,
+      "result": "both-pads-observed"
+    },
+    "order_at_control": {
+      "host": true,
+      "guest": true
+    },
+    "host-move-host": {
+      "before": {
+        "idle_palette": "silhouette",
+        "boot_taper": false
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      }
+    },
+    "host-move-guest": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "clip_before": {
+      "host-move": {
+        "host": {
+          "count": 103,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 112,
+          "tail": [
+            "off-left",
+            "vertical",
+            "vertical",
+            "vertical",
+            "vertical",
+            "vertical"
+          ]
+        }
+      },
+      "guest-move": {
+        "host": {
+          "count": 111,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 121,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      }
+    },
+    "clip_windows": {
+      "host-move": {
+        "host": {
+          "count": 5,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 5,
+          "tail": [
+            "vertical",
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      },
+      "guest-move": {
+        "host": {
+          "count": 4,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        },
+        "guest": {
+          "count": 4,
+          "tail": [
+            "inside",
+            "inside",
+            "inside",
+            "inside"
+          ]
+        }
+      }
+    },
+    "depth_windows": {
+      "host-move": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "guest-move": {
+        "host": {
+          "status": "observed",
+          "counts": {
+            "PRIOR_NONE": 1,
+            "LATER_DRAW": 1,
+            "DEPTH_FAR_VISIBLE": 1,
+            "BASE_VISIBLE": 1
+          }
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      }
+    },
+    "present_windows": {
+      "host-move": {
+        "host": {
+          "status": "observed",
+          "buckets": 4,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 4,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 5,
+          "no_request": 5,
+          "not_composed": 0,
+          "composed": 5,
+          "no_swap_image": 0
+        }
+      },
+      "guest-move": {
+        "host": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 0,
+          "not_composed": 0,
+          "composed": 3,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 5,
+          "no_request": 5,
+          "not_composed": 0,
+          "composed": 5,
+          "no_swap_image": 0
+        }
+      }
+    },
+    "gpu_windows": {
+      "host-move": {
+        "host": {
+          "status": "no-marker",
+          "replay": 0,
+          "passed": 0,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        },
+        "guest": {
+          "status": "no-marker",
+          "replay": 0,
+          "passed": 0,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        }
+      },
+      "guest-move": {
+        "host": {
+          "status": "observed",
+          "replay": 1,
+          "passed": 1,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        },
+        "guest": {
+          "status": "no-marker",
+          "replay": 0,
+          "passed": 0,
+          "zero": 0,
+          "unavailable": 0,
+          "unused": 0
+        }
+      }
+    },
+    "host-move-pose-hints": {
+      "host": [
+        "recent-clip-sample-inside",
+        "recent-window-local-pose-sampled",
+        "recent-window-local-pose-delta",
+        "recent-window-input-sampled"
+      ],
+      "guest": [
+        "recent-clip-sample-inside",
+        "recent-clip-sample-vertical",
+        "recent-body-clip-inside",
+        "recent-window-local-pose-sampled",
+        "recent-window-input-sampled"
+      ]
+    },
+    "guest-move-host": {
+      "before": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "shape-mismatch",
+        "lower_alignment": "legs-boots",
+        "alignment_region": "lower",
+        "shape_rejection": "alignment",
+        "near_idle_palette": "shape-mismatch"
+      }
+    },
+    "guest-move-guest": {
+      "before": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      },
+      "focus_source": "displays",
+      "focus": "exact",
+      "layer": "unmatched",
+      "hierarchy": "visible-fullscreen",
+      "screen": "focused-sdl",
+      "after": {
+        "idle_palette": "absent",
+        "near_idle_palette": "absent"
+      }
+    },
+    "guest-move-pose-hints": {
+      "host": [
+        "recent-clip-sample-inside",
+        "recent-pair-4m",
+        "recent-window-local-pose-sampled",
+        "recent-window-input-sampled",
+        "recent-window-input-move"
+      ],
+      "guest": [
+        "recent-clip-sample-inside",
+        "recent-pair-4m",
+        "recent-guest-only-pose-delta",
+        "recent-window-local-pose-sampled",
+        "recent-window-local-pose-delta",
+        "recent-window-input-sampled",
+        "recent-window-input-move"
+      ]
+    }
+  },
+  "body_pixel_hints": {
+    "host": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    },
+    "guest": {
+      "both_views_before": false,
+      "both_views_after": false,
+      "passive_background": "unknown",
+      "passive_view_comparable": false,
+      "passive_view_shift": false
+    }
+  },
+  "body_layer_diagnostic": {
+    "host": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 5,
+        "LATER_DRAW": 5,
+        "DEPTH_FAR_VISIBLE": 5,
+        "BASE_VISIBLE": 5
+      }
+    },
+    "guest": {
+      "status": "observed",
+      "counts": {
+        "LAYER_COMPOSED": 12,
+        "PRIOR_NONE": 3,
+        "LATER_DRAW": 3,
+        "DEPTH_FAR_VISIBLE": 3,
+        "BASE_VISIBLE": 3
+      }
+    }
+  },
+  "body_gpu_diagnostic": {
+    "host": {
+      "status": "observed",
+      "replay": 8,
+      "passed": 5,
+      "zero": 0,
+      "unavailable": 0,
+      "unused": 3
+    },
+    "guest": {
+      "status": "observed",
+      "replay": 9,
+      "passed": 3,
+      "zero": 0,
+      "unavailable": 0,
+      "unused": 6
+    }
+  },
+  "host_action": {
+    "host_gesture_sent": false
+  },
+  "resource_open_hint": {
+    "host": "both-types-same-folder",
+    "guest": "both-types-same-folder"
+  },
+  "stage_open_diagnostic": {
+    "host": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 2,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 2,
+          "episode": true
+        }
+      ]
+    },
+    "guest": {
+      "status": "observed",
+      "events": [
+        {
+          "event": "launch",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 1,
+          "episode": true
+        },
+        {
+          "event": "stream",
+          "elapsed_bucket": 2,
+          "episode": true
+        },
+        {
+          "event": "accepted",
+          "elapsed_bucket": 2,
+          "episode": true
+        }
+      ]
+    }
+  },
+  "movement_gestures_sent": [
+    "host",
+    "guest"
+  ],
+  "story_progress": {
+    "scope": "role_specific_journal_delta_after_pre_start_anchor_not_chronology_or_acceptance",
+    "host": {
+      "status": "observed",
+      "clip_history": {
+        "count": 119,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "local-ready",
+        "peer-ready",
+        "commit"
+      ],
+      "pairedCommitOrder": true,
+      "padAfterPrepare": true,
+      "furthestChecklistEvidence": "commit",
+      "firstUnobserved": null,
+      "diagnostics": [
+        "recent-clip-sample-inside",
+        "recent-clip-sample-eye",
+        "recent-clip-sample-vertical",
+        "recent-body-clip-uncertain",
+        "recent-body-clip-inside",
+        "recent-pair-4m",
+        "recent-guest-heading-30",
+        "recent-guest-heading-90",
+        "recent-guest-heading-150",
+        "recent-pair-2m-host-toward",
+        "recent-pair-2m-both-toward",
+        "recent-pair-near",
+        "recent-pair-apart",
+        "recent-guest-only-pose-delta",
+        "host-reconciled-guest-feet",
+        "host-received-input",
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached",
+        "remote-human-render-submitted",
+        "resource-hints-physics-ai-body",
+        "recent-guest-move-intent",
+        "actor-missing-epoch",
+        "actor-input-not-fresh",
+        "control-scripted",
+        "control-no-source",
+        "control-pad-shape-only",
+        "objective-first-part-sent",
+        "recent-window-local-pose-sampled",
+        "recent-window-local-pose-delta",
+        "recent-window-input-sampled",
+        "recent-window-input-move"
+      ],
+      "absenceProvesFailure": false
+    },
+    "guest": {
+      "status": "observed",
+      "clip_history": {
+        "count": 130,
+        "tail": [
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside",
+          "inside"
+        ]
+      },
+      "observedChecklist": [
+        "prepare",
+        "local-scene-qualified",
+        "ready-queued",
+        "ready-sent",
+        "commit"
+      ],
+      "pairedCommitOrder": true,
+      "padAfterPrepare": true,
+      "furthestChecklistEvidence": "commit",
+      "firstUnobserved": null,
+      "diagnostics": [
+        "recent-clip-sample-behind",
+        "recent-clip-sample-off-left",
+        "recent-clip-sample-inside",
+        "recent-clip-sample-eye",
+        "recent-clip-sample-vertical",
+        "recent-body-clip-outside",
+        "recent-body-clip-uncertain",
+        "recent-body-clip-inside",
+        "recent-pair-4m",
+        "recent-guest-heading-30",
+        "recent-guest-heading-90",
+        "recent-guest-heading-150",
+        "recent-pair-2m-host-toward",
+        "recent-pair-2m-both-toward",
+        "recent-pair-near",
+        "recent-pair-apart",
+        "recent-guest-only-pose-delta",
+        "terminal-published",
+        "dispatch-chain",
+        "difficulty-request",
+        "menu-confirm",
+        "difficulty-normal",
+        "nonfrontend-stable",
+        "phase-qualified",
+        "stream-core-match",
+        "stage-identity-cached",
+        "remote-human-render-submitted",
+        "guest-control-scripted",
+        "guest-control-no-source",
+        "guest-control-pad-shape-only",
+        "objective-assembly-started",
+        "objective-assembly-completed",
+        "recent-window-local-pose-sampled",
+        "recent-window-local-pose-delta",
+        "recent-window-input-sampled",
+        "recent-window-input-move"
+      ],
+      "absenceProvesFailure": false
+    },
+    "shared_gameplay_verified": false
+  },
+  "scene_grace": {
+    "samples": 7,
+    "host": {
+      "changed_frames": 3,
+      "pause_glyph": 7,
+      "decode_errors": 0
+    },
+    "guest": {
+      "changed_frames": 3,
+      "pause_glyph": 7,
+      "decode_errors": 0
+    }
+  },
+  "film_diagnostic": {
+    "host": {
+      "status": "observed",
+      "reports": 1,
+      "eligible_reports": 0,
+      "eligible_press_reports": 0,
+      "last_active": true,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch",
+        "prefilter"
+      ],
+      "post_launch_samples": 28,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ],
+      "pacing_tail": [
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        }
+      ],
+      "launches": 1,
+      "continuous_playing": 27,
+      "playing_timing_counts": {
+        "both-in-unit-range": 28
+      },
+      "last_sample_paced": true
+    },
+    "guest": {
+      "status": "no_film_marker",
+      "reports": 0,
+      "eligible_reports": 0,
+      "eligible_press_reports": 0,
+      "last_active": false,
+      "eligible_after_launch": false,
+      "transition_tail": [
+        "launch"
+      ],
+      "post_launch_samples": 29,
+      "sample_tail": [
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state",
+        "playing-state"
+      ],
+      "pacing_tail": [
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        },
+        {
+          "vblank": "450+",
+          "focus": "no-pause-seen",
+          "callbacks": "15-149"
+        }
+      ],
+      "launches": 1,
+      "continuous_playing": 28,
+      "playing_timing_counts": {
+        "both-in-unit-range": 29
+      },
+      "last_sample_paced": true
+    }
+  },
+  "body_settle": {
+    "samples": [
+      {
+        "clips": {
+          "host": {
+            "count": 1,
+            "tail": [
+              "inside"
+            ]
+          },
+          "guest": {
+            "count": 2,
+            "tail": [
+              "inside",
+              "inside"
+            ]
+          }
+        },
+        "depth_windows": {
+          "settle": {
+            "host": {
+              "status": "no-marker",
+              "counts": {}
+            },
+            "guest": {
+              "status": "no-marker",
+              "counts": {}
+            }
+          }
+        },
+        "present_windows": {
+          "settle": {
+            "host": {
+              "status": "partial"
+            },
+            "guest": {
+              "status": "observed",
+              "buckets": 1,
+              "no_request": 1,
+              "not_composed": 0,
+              "composed": 1,
+              "no_swap_image": 0
+            }
+          }
+        },
+        "gpu_windows": {
+          "settle": {
+            "host": {
+              "status": "no-marker",
+              "replay": 0,
+              "passed": 0,
+              "zero": 0,
+              "unavailable": 0,
+              "unused": 0
+            },
+            "guest": {
+              "status": "no-marker",
+              "replay": 0,
+              "passed": 0,
+              "zero": 0,
+              "unavailable": 0,
+              "unused": 0
+            }
+          }
+        },
+        "host": {
+          "idle_palette": "shape-mismatch",
+          "lower_alignment": "boots",
+          "alignment_region": "lower",
+          "shape_rejection": "alignment",
+          "near_idle_palette": "shape-mismatch"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      {
+        "clips": {
+          "host": {
+            "count": 1,
+            "tail": [
+              "inside"
+            ]
+          },
+          "guest": {
+            "count": 0,
+            "tail": []
+          }
+        },
+        "depth_windows": {
+          "settle": {
+            "host": {
+              "status": "no-marker",
+              "counts": {}
+            },
+            "guest": {
+              "status": "no-marker",
+              "counts": {}
+            }
+          }
+        },
+        "present_windows": {
+          "settle": {
+            "host": {
+              "status": "observed",
+              "buckets": 1,
+              "no_request": 1,
+              "not_composed": 0,
+              "composed": 1,
+              "no_swap_image": 0
+            },
+            "guest": {
+              "status": "observed",
+              "buckets": 1,
+              "no_request": 1,
+              "not_composed": 0,
+              "composed": 1,
+              "no_swap_image": 0
+            }
+          }
+        },
+        "gpu_windows": {
+          "settle": {
+            "host": {
+              "status": "no-marker",
+              "replay": 0,
+              "passed": 0,
+              "zero": 0,
+              "unavailable": 0,
+              "unused": 0
+            },
+            "guest": {
+              "status": "no-marker",
+              "replay": 0,
+              "passed": 0,
+              "zero": 0,
+              "unavailable": 0,
+              "unused": 0
+            }
+          }
+        },
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      {
+        "clips": {
+          "host": {
+            "count": 1,
+            "tail": [
+              "inside"
+            ]
+          },
+          "guest": {
+            "count": 2,
+            "tail": [
+              "inside",
+              "inside"
+            ]
+          }
+        },
+        "depth_windows": {
+          "settle": {
+            "host": {
+              "status": "no-marker",
+              "counts": {}
+            },
+            "guest": {
+              "status": "no-marker",
+              "counts": {}
+            }
+          }
+        },
+        "present_windows": {
+          "settle": {
+            "host": {
+              "status": "partial"
+            },
+            "guest": {
+              "status": "partial"
+            }
+          }
+        },
+        "gpu_windows": {
+          "settle": {
+            "host": {
+              "status": "no-marker",
+              "replay": 0,
+              "passed": 0,
+              "zero": 0,
+              "unavailable": 0,
+              "unused": 0
+            },
+            "guest": {
+              "status": "no-marker",
+              "replay": 0,
+              "passed": 0,
+              "zero": 0,
+              "unavailable": 0,
+              "unused": 0
+            }
+          }
+        },
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "shape-mismatch",
+          "lower_alignment": "boots",
+          "alignment_region": "lower",
+          "shape_rejection": "alignment",
+          "near_idle_palette": "shape-mismatch"
+        }
+      }
+    ]
+  },
+  "position": {
+    "sent": [
+      "forward",
+      "forward2",
+      "forward3",
+      "turn1",
+      "turn2",
+      "turn3",
+      "turn4",
+      "turn5"
+    ],
+    "turn3": {
+      "host": [
+        "recent-clip-sample-inside",
+        "recent-window-local-pose-sampled"
+      ],
+      "guest": [
+        "recent-clip-sample-behind",
+        "recent-window-local-pose-sampled",
+        "recent-window-input-sampled"
+      ]
+    },
+    "turn3_exit_window": null,
+    "continued_behind": [
+      "turn4"
+    ],
+    "depth_windows": {
+      "forward": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "forward2": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "forward3": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn1": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn2": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn3": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn4": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      },
+      "turn5": {
+        "host": {
+          "status": "no-marker",
+          "counts": {}
+        },
+        "guest": {
+          "status": "no-marker",
+          "counts": {}
+        }
+      }
+    },
+    "present_windows": {
+      "forward": {
+        "host": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 3,
+          "not_composed": 0,
+          "composed": 0,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 1,
+          "no_swap_image": 0
+        }
+      },
+      "forward2": {
+        "host": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 3,
+          "not_composed": 0,
+          "composed": 1,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 1,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0
+        }
+      },
+      "forward3": {
+        "host": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 4,
+          "no_request": 4,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0
+        }
+      },
+      "turn1": {
+        "host": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 1,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0
+        }
+      },
+      "turn2": {
+        "host": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 1,
+          "not_composed": 0,
+          "composed": 1,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 1,
+          "no_swap_image": 0
+        }
+      },
+      "turn3": {
+        "host": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 0,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 3,
+          "not_composed": 0,
+          "composed": 1,
+          "no_swap_image": 0
+        }
+      },
+      "turn4": {
+        "host": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 1,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 2,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0
+        }
+      },
+      "turn5": {
+        "host": {
+          "status": "observed",
+          "buckets": 2,
+          "no_request": 0,
+          "not_composed": 0,
+          "composed": 2,
+          "no_swap_image": 0
+        },
+        "guest": {
+          "status": "observed",
+          "buckets": 3,
+          "no_request": 3,
+          "not_composed": 0,
+          "composed": 3,
+          "no_swap_image": 0
+        }
+      }
+    },
+    "pixels_before": {
+      "forward": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "forward2": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "forward3": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "forward4": {
+        "host": {
+          "idle_palette": "shape-mismatch",
+          "lower_alignment": "legs",
+          "alignment_region": "lower",
+          "shape_rejection": "alignment",
+          "near_idle_palette": "shape-mismatch"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn1": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn2": {
+        "host": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn3": {
+        "host": {
+          "idle_palette": "shape-mismatch",
+          "lower_alignment": "legs",
+          "alignment_region": "lower",
+          "shape_rejection": "alignment",
+          "near_idle_palette": "shape-mismatch"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn4": {
+        "host": {
+          "idle_palette": "shape-mismatch",
+          "lower_alignment": "legs",
+          "alignment_region": "lower",
+          "shape_rejection": "alignment",
+          "near_idle_palette": "shape-mismatch"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      },
+      "turn5": {
+        "host": {
+          "idle_palette": "shape-mismatch",
+          "lower_alignment": "legs-boots",
+          "alignment_region": "lower",
+          "shape_rejection": "alignment",
+          "near_idle_palette": "shape-mismatch"
+        },
+        "guest": {
+          "idle_palette": "absent",
+          "near_idle_palette": "absent"
+        }
+      }
+    }
+  },
+  "interpretation": "Ordered start and both pads. Movement clips 17 inside, one guest vertical. All ten guest movement buckets mixed composition and missing requests, none requested but uncomposed. No sequence gaps, exhaustion, ZERO_INVERSE_HIT or ZERO_BOTH_EMPTY reported. Five boot-only alignment failures across movement and settle. No reciprocal proof or fire.",
+  "followup": {
+    "sha": "72538b31a76139cdc8e4c79ca202cc8708ffa137",
+    "visualTests": 173,
+    "synthetic": "960x540 unobstructed pinhole: z 300/350/400/450 cm, x -100/-50/0/50/100 cm, yaw -180 and +/-150/160/170. Unchanged detector. No in-game inference.",
+    "before": {
+      "accepted": 74,
+      "boots": 56,
+      "splitLegs": 10
+    },
+    "after": {
+      "accepted": 90,
+      "boots": 50,
+      "splitLegs": 0
+    },
+    "gained": 20,
+    "lost_z_x_yaw": [
+      [
+        300,
+        -100,
+        -170
+      ],
+      [
+        300,
+        100,
+        170
+      ],
+      [
+        450,
+        -100,
+        -160
+      ],
+      [
+        450,
+        100,
+        160
+      ]
+    ],
+    "ubsan": "7 poses, 6 shifts, 14 boot occlusions rejected, 6 turns, 12 off-axis views."
+  }
+}
