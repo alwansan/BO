@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-21",
+  "source": "4fc3471629613f1548d0d2f73427762ee0c14a6c",
+  "ciAtRecord": [
+    [
+      50797938375,
+      "in_progress"
+    ],
+    [
+      50797938428,
+      "queued"
+    ],
+    [
+      50797938409,
+      "in_progress"
+    ],
+    [
+      50797938302,
+      "in_progress"
+    ]
+  ],
+  "run": 50794454992,
+  "job": 156752653841,
+  "statusAtRecord": "in_progress",
+  "priorVisualChecksPassed": [
+    50794674050,
+    50794674681
+  ],
+  "evidence": "memory/evidence/2026-12-21-scoped-idle-roster.json",
+  "sharedGameplay": false,
+  "tests": "C++20 Clang ASan/UBSan, -Wall -Wextra -Werror, leak detection disabled. All seven trusted input fixture markers passed. git diff --check passed.",
+  "masks": [
+    3,
+    7,
+    15
+  ],
+  "idleMaskComparisons": 48,
+  "wrongEpochs": [
+    0,
+    41,
+    43
+  ],
+  "checks": "Fresh unscoped input does not attest membership. Scoped idle discards unscoped command. Sparse slot 2 preserves full membership. Foreign thread cannot match or reset. Idle at 50ms keeps original deadline: fresh at 75ms, expired at 76ms. Owner reset revokes membership.",
+  "limits": "Synthetic fixture only. No runtime code, extra port, AI or world mutation. Does not change Preview331."
+}

@@ -1,0 +1,2 @@
+## 2026-12-21 — تابع [331](https://github.com/alwansan/BO/actions/runs/50794454992) للمهمة 156752653841. لا تكرر 304–331. اقرأ room_joined عند الاكتمال وقارن الظهور وفجوات الرسم مع 330.
+نجح فحصا be5790d. [اختبار عضوية الغرفة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-scoped-idle-roster.json) عند 4fc3471629613f1548d0d2f73427762ee0c14a6c نجح محليًا مع ASan/UBSan، 48 مطابقة أثناء الخمول ورفض الخيط الآخر وانتهاء الإدخال بعد 75ms. راجع CI. اختبار فقط، دون تفعيل لاعب أو إثبات لعب مشترك.
