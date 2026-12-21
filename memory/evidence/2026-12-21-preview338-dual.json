@@ -1,0 +1,15 @@
+{
+  "date":"2026-12-21","version":338,"build":50866218514,"run":50868511046,"job":157008922153,
+  "lab":"d3b2db831f29a827260e452d79e2f9725b8da789","conclusion":"failure","pair_step":"host-bootstrap",
+  "error":"CalledProcessError","guestNiceDelta":0,"room_joined":false,"host_start_pressed":false,
+  "shared_gameplay_verified":false,
+  "bootstrap":{"host":{"apk_installed":true,"document_provider_copy_verified":true,"launch_requested":true,
+    "iso_filename_selected":false,"provider_empty_root_recovery_exhausted":false,"native_image_opened":false,
+    "original_menu_ocr_observed_not_gameplay":false,"app_process_present":true,"picker_still_visible":false,
+    "baseline_ready":false,"fixture_launcher_wait_attempted":false,"chooser_tap_attempted":true,
+    "chooser_action_attempted":false,"chooser_action_accepted":false,"picker_observed":false,
+    "picker_observed_after_action":false,"launch_immersive_tap":false,"provider_step":"picker-ui",
+    "launch_result":"accepted","status":"BaselineNotReady"}},
+  "artifact":17467474977,"archiveSha256":"4ec28848385e72c4cf98661e49559942bd54d5e39461aed3f079e9a1c76808de",
+  "limits":"No guest bootstrap, paired install check, memory samples, stage, film, expiry, movement or firing measurements."
+}

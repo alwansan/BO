@@ -1,3 +1,6 @@
+## 2026-12-21 — فشل [زوج 338](https://github.com/alwansan/BO/actions/runs/50868511046) عند اختيار ISO للمضيف. لا تكرر 304–338.
+راجع ناتج black-coop-338-picker-review.yml للأرشيف المثبت ثم عالج انتقال الشاشة. لم يبدأ الضيف أو الحركة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview338-dual.md).
+
 ## 2026-12-21 — تابع [زوج 338](https://github.com/alwansan/BO/actions/runs/50868511046) عند d3b2db8، المهمة 157008922153. لا تكرر 304–338.
 نجح [بناء 338](https://github.com/alwansan/BO/actions/runs/50866218514) عند fb6fd19 و73 اختبارًا وتطابقت 22 بصمة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview338-build.md). افحص التثبيت والانضمام والذاكرة وoverrun_seconds وREADY/COMMIT وتكرار انتهاء الصلاحية ونهايتي الحركة. راجع CI لتشخيص الفيلم اللاحق. لا اختبار هاتف جزئي.
 
