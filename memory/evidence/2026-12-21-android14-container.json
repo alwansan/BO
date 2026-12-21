@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-21",
+  "source": "1ba18987bf0f8d58adab6b5ee205167aeb7c2d3e",
+  "ci": [
+    50786653081,
+    50786652861,
+    50786652832,
+    50786652917
+  ],
+  "run": 50786399322,
+  "job": 156725482534,
+  "statusAtRecord": "in_progress",
+  "evidence": "memory/evidence/2026-12-21-android14-container.json",
+  "sharedGameplay": false,
+  "environment": {
+    "android": 14,
+    "host": "x86_64",
+    "adb": "device",
+    "nativeBridge": true,
+    "qemu": false,
+    "kvm": false,
+    "vulkanAdvertised": true
+  },
+  "tests": {
+    "linuxJvm": "PresenceTest passed",
+    "androidArt": [
+      "PresenceTest",
+      "RoomTwoPhoneFirstStageStartTlsTest"
+    ],
+    "dex": "Bundled D8 failed with NullPointerException; Google R8 8.7.18 D8 succeeded, min API 34.",
+    "native": "Isolated arm64-v8a only JNI instrumentation loaded a custom library and returned 330. Streamed install succeeded after incremental install was refused. Test APK uninstalled; temporary signing identity and Android test files removed."
+  },
+  "limits": "One container. Real loopback TCP refusal, alternative connection, pin rejection and TLS with synthetic stage events. No game APK, game data, accounts or GitHub credentials transferred. No evidence of two devices, Vulkan composition, native BLACK execution or a shared world. QEMU-specific lab paths do not apply."
+}
