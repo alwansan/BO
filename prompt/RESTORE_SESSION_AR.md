@@ -1,3 +1,6 @@
+## 2026-12-21 — [بناء 325](https://github.com/alwansan/BO/actions/runs/50749753492) من 5b14ce1fb75624fb50d3a122cc81ee5e44cf837a
+أُرسل مرة واحدة. تحقق من البصمات الجديدة والاختبارات وOFFLINE_PREVIEW وآخر تشغيل قبل مختبر dual واحد عبر fixture-provider. لا تكرر 304–324. راجع fixture_render_percent وguest-world-expired-at-selection وطلبات الرسم. [نتيجة 324](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview324-dual.json). لم يثبت اللعب المشترك. لا تكرر نسخ ملف اللعبة للهاتف.
+
 ## 2026-12-21 — [324](https://github.com/alwansan/BO/actions/runs/50743553163) مكتمل، لا تكرر 304–324
 استمر السجلان وظهر الجسمان بعد حركة الضيف وفي ثالث عينة استقرار دون إثبات الحركة أو إطلاق النار. غاب طلب الضيف 34/48 مع فجوات نشر واستلام تجاوزت 350ms. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview324-dual.json).
 اختُبر 2a6f15297a326392e1b0f6519bbe6c10604ee4c7 بنجاح 180 اختبارًا. قارن في 325 إعداد الرسم 45% للمحاكيين وguest-world-expired-at-selection وpresent_calls. نُسخ ISO محليًا للنسخة المزدوجة وتطابق دون تشغيل أو تغيير الحفظ. أذن المالك بفحوص ADB الخاصة باللعبة في الخلفية.
