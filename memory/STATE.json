@@ -1,4 +1,5 @@
 {
+  "dec21Preview333Dispatch":{"date":"2026-12-21","source":"6a8b9df86a662c3f1aa2337dbc380d3e93534a69","build":50811289248,"sourceChecksPassed":5,"pairStartedAtDispatch":false,"evidence":"memory/evidence/2026-12-21-preview333-preflight.json","sharedGameplay":false},
   "dec21Preview332Dual":{"date":"2026-12-21","lab":"610260a4712bfd022acb9eeafa1e15050ff7cdaf","run":50803653646,"job":156783823576,"pair332Analyzed":true,"evidence":"memory/evidence/2026-12-21-preview332-dual.json","guestClipBudgetReached":true,"sharedGameplay":false},
   "dec21GuestPresentationReads":{"date":"2026-12-21","source":"647bdd07c5b4aca928c3680ede90e41860a1cbf7","run":50803653646,"job":156783823576,"statusAtRecord":"in_progress","evidence":"memory/evidence/2026-12-21-guest-presentation-reads.json","sharedGameplay":false},
   "dec21HostSourceGapCi":{"source":"72e60303f86c0662f43deede0737fe414065d722","passed":[50805169094,50805169128,50805169200,50805169113]},

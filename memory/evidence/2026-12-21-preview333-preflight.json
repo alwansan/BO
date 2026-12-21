@@ -1,0 +1,17 @@
+{
+  "date":"2026-12-21",
+  "testedSource":"6a8b9df86a662c3f1aa2337dbc380d3e93534a69",
+  "version":333,"allFiveCiPassed":true,"build":50811289248,"buildAtDispatch":"queued","dualStartedAtDispatch":false,
+  "local":{"visual":187,"stage":16,"renderBridgeAsanUbsan":true},
+  "ci":{"parallel":50810717886,"udp":50810717918,"androidUnits":50810717655,"jni":50810718306,"preflight":50810717847},
+  "offline304Rechecked":{"run":50614336938,"job":156177589449,"step":"measured","phase":"draw","horizontal_shift_stable_background":true,"boot_taper_motion":true},
+  "expectedChecksFrom":"memory/evidence/2026-12-21-preview332-build.json#checks",
+  "replaceOrAdd":{
+    "app/src/main/java/com/racas/black/coop/RoomSession.java":"7bf1e7b5c4a3f23fa362beb07edcaa7df28d5f51a45e5079bb347238882a15b1",
+    "app/src/main/java/com/racas/black/coop/RoomTls.java":"126109f93491945e7ef91bb2b6efeaa53c9eaf4f5afe2250f3783877cbf63a24",
+    "src/d3d/d3d8.cpp":"895a72683c337f7b29e3a12e1ea46669373d4adde7dd24fa8210f638f1b0aeaa",
+    "app/src/main/java/com/racas/black/coop/RoomStoryWire.java":"38d31f7083747b9ec351cb3558e4d95cba3579b7ad426b401e8963e4ea8fa97d",
+    "app/src/main/java/com/racas/black/coop/RoomWorldSnapshotWire.java":"34e7dee8225fc4bc8519cf929c3d5c0d8265d57b868bc77bc4c31046d60a627b"
+  },
+  "sharedGameplay":false
+}

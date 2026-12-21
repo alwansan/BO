@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [بناء 333](https://github.com/alwansan/BO/actions/runs/50811289248) من 6a8b9df86a662c3f1aa2337dbc380d3e93534a69. لا تكرر البناء أو تجارب 304–332.
+نجحت فحوص CI الخمسة. طابق 13 بصمة من [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview333-preflight.json) ونتائج الاختبارات والتوقيع وJNI وأعد قراءة OFFLINE_PREVIEW 304 قبل حجز تجربة 333 وتحديث المتابعة. افحص spacing_clips والقص عند الضيف بعد 180 وغياب الطلب والحركة. اللعب المشترك غير مثبت، لا اختبار هاتف جزئي.
+
 ## 2026-12-21 — حُللت [332](https://github.com/alwansan/BO/actions/runs/50803653646) عند 610260a. لا تكرر 304–332. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview332-dual.json).
 دخل الطرفان المرحلة، وانتهت عينات الضيف عند 180 مع قص رأسي في 4/4 وغياب طلب الرسم 14/26. لم تثبت الحركة أو المشاركة. راجع CI لتعديل التباعد بعد turn5 وحدّ 360، ثم تحقق من حجز وبصمات 333 وقياس 304. لا اختبار هاتف جزئي ولا تفعيل لكتابات المحرك.
 
