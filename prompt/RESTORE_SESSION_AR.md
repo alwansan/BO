@@ -1,3 +1,6 @@
+## 2026-12-21 — حُللت [336](https://github.com/alwansan/BO/actions/runs/50843541510). لا تكرر 304–336.
+ظهور متبادل قبل الحركتين فقط من بين نقاط القياس الأساسية والنهائية. غاب طلب الضيف 20/34. [السجل والمراجع](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview336-dual.md). افحص CI لحركة الأطراف وتشخيص guest-world-repeat-expiry بعد e23cf7c قبل 337، ثم طابق 22 بصمة واقرأ قياس 304 قبل المختبر. لا تفعّل P2 أو تطلب تجربة هاتف جزئية.
+
 ## 2026-12-21 — تابع [تجربة 336](https://github.com/alwansan/BO/actions/runs/50843541510) عند 08666cf، المهمة 156921721282. لا تكرر 304–336.
 نجح [البناء](https://github.com/alwansan/BO/actions/runs/50840515519) عند 98e045f و73 اختبارًا و22 بصمة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview336-build.md). افحص تطابق التثبيت والانضمام وnice delta=0 وlate_resource وcomplements_same_folder ثم READY/COMMIT والحركة المتبادلة. راجع CI لاختبار مخزن الاسم المضاف بعد الإطلاق. لا اختبار هاتف جزئي.
 

@@ -1,0 +1,22 @@
+{
+  "date":"2026-12-21","version":336,"build":50840515519,"source":"98e045f527aa70e0724aae9f3302f3fef1c2b2cc",
+  "lab":"08666cf104cc5a32087e123159de831927db5bbf","run":50843541510,"job":156921721282,"workflowNumber":141,"conclusion":"success",
+  "roleOrder":["host","guest"],"room_joined":true,"installed_pair_matches_input":true,"joined_via_discovery":true,
+  "discovery_routes":["single"],"join_check":{"retried":false,"guest_phase":"JOINED","guest_count":2,"host_phase":"HOSTING","host_count":2},
+  "host_start_pressed":true,"guestNiceDelta":0,"fixture_render_percent":{"host":67,"guest":67},
+  "resource_open_hint":{"host":"both-types-same-folder","guest":"both-types-same-folder"},"lateResourceObserved":false,
+  "playing_timing_counts":[19,20],"silentBink":[18,19],"zeroBinkAndStreamTailLength":8,
+  "mixerRenderAndPutOk":[18,19],"putFailed":[0,0],"streamNeither":[18,19],
+  "journalStatus":["observed","observed"],"order_at_control":{"host":true,"guest":true},"bothPadsAtSample":14,
+  "turns":4,"correction_heading_90":{"host":true,"guest":true},"correctionSettleInside":[4,3],"rearExtension":false,"spacing":false,
+  "baseline_pairs":{"host":[["silhouette","silhouette"]],"guest":[["shape-mismatch","silhouette"],["silhouette","silhouette"]]},
+  "baseline_rejections":{"host":[[null,null]],"guest":[["alignment-legs",null],[null,null]]},
+  "movement_gestures_sent":["host","guest"],"afterHost":["alignment-legs-boots","absent"],"afterGuest":["silhouette","absent"],
+  "passiveShift":[false,true],"passiveBackground":["unknown","unknown"],"movementInside":12,"finalClipCounts":[118,132],
+  "presentOrder":"per gesture, per viewer, [no_request,composed]; no other outcomes",
+  "baselinePresent":[[[0,4],[8,4]],[[1,6],[15,10]]],"movementPresent":[[[0,4],[8,5]],[[0,7],[12,9]]],
+  "settlePresent":[[2,4],[7,6]],"settleSilhouettes":[[true,true],[true,false],[true,false]],"settleBootTaper":[3,0],
+  "worldHintsInBaselineOrMotion":false,"last_world_hints":{"host":["host-world-source-gap-over-350ms"],"guest":["guest-world-receive-gap-over-350ms","guest-world-unavailable","guest-world-expired-at-selection"]},
+  "depthMotionMarkers":false,"zeroBothEmpty":"guest forward2 only","zeroInverseHit":false,"presentSequenceOrBudgetFault":false,
+  "hostFire":false,"shared_gameplay_verified":false,"limits":"No verified independent reciprocal motion. Historical expiry does not identify a captured frame. Scheduling causality unknown."
+}

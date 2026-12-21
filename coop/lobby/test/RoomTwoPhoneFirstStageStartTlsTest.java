@@ -107,6 +107,11 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         RoomSession.PairPoseTrace trace=new RoomSession.PairPoseTrace();
         ok(trace.guestGap(t,77,0,null)==null);
         ok(trace.observe(t,77,sample(t,1,0,110,false))==0);
+        ok(!trace.reportExpiry(t,78,0));
+        ok(trace.reportExpiry(t,77,0));
+        ok(!trace.reportExpiry(t,77,-1)&&!trace.reportExpiry(t,77,1_999_999_999L));
+        for(int i=1;i<360;i++)ok(trace.reportExpiry(t,77,i*2_000_000_000L));
+        ok(!trace.reportExpiry(t,77,720_000_000_000L));
         ok(trace.guestGap(t,78,0,null)==null);
         ok("PAIR_GUEST_WORLD_UNAVAILABLE".equals(trace.guestGap(t,77,0,null)));
         ok(trace.guestGap(t,77,0,null)==null);
@@ -124,6 +129,7 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         ok(trace.observe(t,77,sample(t,10,-17,115,true))==8);
         ok(trace.observe(t,78,sample(t,11,100,100,true))==1);
         ok("PAIR_GUEST_WORLD_UNAVAILABLE".equals(trace.guestGap(t,78,0,null)));
+        ok(trace.reportExpiry(t,78,0));
         ok(trace.observe(t,79,facing(t,1,0,199,0,18000,true))==2);
         ok(trace.observe(t,79,facing(t,2,0,200,0,18000,false))==0);
         ok(trace.observe(t,79,facing(t,3,0,200,3001,0,true))==16);

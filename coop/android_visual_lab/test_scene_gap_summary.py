@@ -408,9 +408,14 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(summarize_story_interval(before, after, "host")["diagnostics"], [])
 
     def test_guest_world_gaps_are_role_scoped_and_never_commit(self):
+        from dual_runner import world_hints
         stamp = b"1795000000000 "
         before = Snapshot(ID, (self.anchor,), (stamp+b"ROOM_JOINED",))
-        gaps = ("receive-gap-over-350ms", "unavailable", "expired-at-selection",
+        sampled = Snapshot(ID, before.rows, before.room_rows + (stamp+b"PAIR_GUEST_WORLD_REPEAT_EXPIRY",))
+        hints = world_hints({r: summarize_story_interval(before, sampled, r)["diagnostics"]
+                             for r in ("host", "guest")})
+        self.assertEqual(hints, {"host": [], "guest": ["guest-world-repeat-expiry"]})
+        gaps = ("receive-gap-over-350ms", "unavailable", "expired-at-selection", "repeat-expiry",
                 "lost-during-pack", "advanced-during-pack")
         after = Snapshot(ID, before.rows, before.room_rows + tuple(
             stamp+b"PAIR_GUEST_WORLD_"+gap.upper().replace("-", "_").encode() for gap in gaps))

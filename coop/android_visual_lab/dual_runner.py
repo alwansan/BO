@@ -693,7 +693,8 @@ def world_hints(interval):
             for role, allowed in (
                 ("host", ("host-world-source-gap-over-350ms", "host-queued-world-expired")),
                 ("guest", ("guest-world-receive-gap-over-350ms", "guest-world-unavailable",
-                           "guest-world-expired-at-selection", "guest-world-lost-during-pack",
+                           "guest-world-expired-at-selection", "guest-world-repeat-expiry",
+                           "guest-world-lost-during-pack",
                            "guest-world-advanced-during-pack")))}
 
 

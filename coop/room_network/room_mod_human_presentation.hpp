@@ -17,6 +17,8 @@ struct ModHumanPresentation {
     uint8_t nameLength = 0;
     std::array<uint8_t,32> name{};
     // Exact bounded UTF-8 label bytes, not an actor key or log value.
+    // Render-only horizontal foot offset in world metres, never decoded from JNI.
+    float stepX=0,stepZ=0;
   };
   std::array<Body, 3> bodies{};
 };
@@ -217,6 +219,8 @@ inline bool ModHumanHeadingStillCurrent(const ModHumanPresentation& rendered,
 class ModHumanVisualMotion final {
   static constexpr uint64_t kMaxGapMs=150,kMaxBlendMs=100;
   ModHumanPresentation from_{},target_{};
+  struct Stride { double start=0,length=0,dx=0,dz=0; };
+  std::array<Stride,3> strides_{};
   uint32_t world_=0,brokenPeers_=0;
   uint64_t serial_=0,frameAt_=0,observedAt_=0,duration_=0;
   static bool SameGeometry(const ModHumanPresentation& a,
@@ -278,6 +282,18 @@ public:
     const bool next=continuous&&p.tick>target_.tick&&p.tick-target_.tick==1&&
         now>observedAt_&&now-observedAt_<=kMaxGapMs;
     if(next){
+      for(size_t i=0;i<p.count&&i<strides_.size();++i){
+        auto& stride=strides_[i];
+        const auto& a=target_.bodies[i];const auto& b=p.bodies[i];
+        const double dx=double(b.x)-a.x,dz=double(b.z)-a.z;
+        const double length=std::sqrt(dx*dx+dz*dz);
+        if(a.peer!=b.peer||b.peer<1||b.peer>4||(brokenPeers_&(1u<<(b.peer-1)))||
+           !(a.flags&b.flags&kModHumanRecentOriginalPose)||length<2||length>90||
+           std::abs(double(b.y)-a.y)>30){
+          stride={};continue;
+        }
+        stride={std::fmod(stride.start+stride.length,140.),length,dx,dz};
+      }
       // Retarget from the current displayed pose, not an unshown endpoint.
       from_=Sample(target_,now);
       // First new qualified packet after a peer-local break snaps for
@@ -293,24 +309,38 @@ public:
       observedAt_=now;
       target_=p;
     }else if(!same){
+      strides_={};
       from_=target_=p;
       brokenPeers_=0;
       observedAt_=now;
       duration_=0;
     }
     world_=world;serial_=serial;frameAt_=now;
-    return Sample(p,now);
+    auto out=Sample(p,now);
+    for(size_t i=0;i<out.count&&i<strides_.size();++i){
+      auto& b=out.bodies[i];
+      const auto& stride=strides_[i];
+      b.stepX=b.stepZ=0;
+      if(!duration_||now-observedAt_>kMaxGapMs||b.peer<1||b.peer>4||
+         (brokenPeers_&(1u<<(b.peer-1)))||!stride.length)continue;
+      const double phase=stride.start+stride.length*std::min(1.,double(now-observedAt_)/duration_);
+      const double scale=std::min(.085,stride.length*.005)*std::sin(phase*3.14159265358979323846/70.)/stride.length;
+      b.stepX=float(stride.dx*scale);b.stepZ=float(stride.dz*scale);
+    }
+    return out;
   }
 };
 // Directional mod-owned silhouette, not a physical actor. Keep feet,
-// height, peer color and the existing 36-vertex upload. Narrow +Z face
+// height, peer color and the existing single upload. Narrow +Z face
 // then rotate: 0 faces +Z and +90 faces +X (original yaw convention).
 // Heading is a canonical presentation value, not proof of real guest aim.
 inline bool PrepareModHumanMarkerDraw(const gpu::State &target,
                                       const OriginalWorldCameraFrame &camera,
                                       const ModHumanPresentation::Body &body,
                                       uint32_t color, ModBodyDraw &out) {
-  if (body.yaw < -18000 || body.yaw > 18000)
+  if (body.yaw < -18000 || body.yaw > 18000 ||
+      !std::isfinite(body.stepX)||!std::isfinite(body.stepZ)||
+      body.stepX*body.stepX+body.stepZ*body.stepZ>.086f*.086f)
     return false;
   const float x = float(body.x) / 100.f, y = float(body.y) / 100.f,
               z = float(body.z) / 100.f;
@@ -333,19 +363,30 @@ inline bool PrepareModHumanMarkerDraw(const gpu::State &target,
   constexpr double radians = 3.14159265358979323846 / 18000.0;
   const double angle = double(body.yaw) * radians;
   const double co = std::cos(angle), si = std::sin(angle);
+  // Limit lateral movement to leave space between the boots when strafing.
+  const double lateral=.10*(co*body.stepX-si*body.stepZ);
+  const double forward=si*body.stepX+co*body.stepZ;
+  const float footX=float(co*lateral+si*forward),footZ=float(co*forward-si*lateral);
   ModBodyDraw candidate;
   candidate.state = std::move(cube.state);
   // Blend is disabled. This otherwise unused constant survives threaded
   // state deltas and identifies just the mod body for Vulkan sampling.
   candidate.state.simple[gpu::kMBlendColor/4] = 0x424f4831u;
   size_t index=0;
-  for (const auto &part : parts) {
+  for (size_t i=0;i<parts.size();++i) {
+    const auto& part=parts[i];
     for (const auto &unit : cube.vertices) {
       const double lx=part.x+part.halfWidth*unit.x;
       const double lz=part.z+part.halfDepth*unit.z;
       auto &v=candidate.vertices[index++];
       v={float(x+co*lx+si*lz), y+part.bottom+part.height*unit.y,
          float(z-si*lx+co*lz), color};
+      // Plant the boots at floor height, pin hips and shoulders, and
+      // counter-swing arms. Strafe and reverse travel need no camera turn.
+      const float side=(i&1)?-1.f:1.f;
+      const float weight=i<2?1-unit.y:i<4?1.f:(i==6||i==7)?-.65f*(1-unit.y):0.f;
+      v.x+=footX*side*weight;
+      v.z+=footZ*side*weight;
       if (!std::isfinite(v.x)||!std::isfinite(v.y)||!std::isfinite(v.z))
         return false;
     }

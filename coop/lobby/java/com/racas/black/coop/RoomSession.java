@@ -1119,6 +1119,16 @@ public final class RoomSession implements AutoCloseable {
         private RoomWorldSnapshotWire.Snapshot previous;
         private int episode,reported,initialYaw;
         private boolean headingSeeded;
+        private int expiryReports;
+        private long lastExpiryNs;
+        // Point observations only: no delayed bucket or freshness extension.
+        boolean reportExpiry(RoomStoryWire.Ticket t,int localEpisode,long now){
+            if(scope==null||!scope.same(t)||episode!=localEpisode||expiryReports>=360||
+               (expiryReports>0&&now-lastExpiryNs<2_000_000_000L))return false;
+            lastExpiryNs=now;
+            ++expiryReports;
+            return true;
+        }
         // Report only after observing a publication in this exact episode.
         // An unavailable read can have several causes, including expiration.
         String guestGap(RoomStoryWire.Ticket t,int localEpisode,int selected,
@@ -1156,6 +1166,7 @@ public final class RoomSession implements AutoCloseable {
             }
             if(scope==null||!t.same(scope)||episode!=localEpisode){
                 scope=t;episode=localEpisode;previous=null;reported=0;headingSeeded=false;
+                expiryReports=0;
             }
             RoomWorldSnapshotWire.Avatar h=w.avatars.get(0),g=w.avatars.get(1);
             if(previous!=null&&w.tick<=previous.tick)return 0;
@@ -1335,8 +1346,9 @@ public final class RoomSession implements AutoCloseable {
                     RoomTls.Client.WorldReceived selected=client.selectWorld(t);
                     w=selected==null?null:selected.world;
                     if(presentation&&w==null&&t.participants==3){
-                        if(selected!=null&&pairPoseTrace.firstExpiredWorld(t,originalRunningReadyEpisode))
-                            event("PAIR_GUEST_WORLD_EXPIRED_AT_SELECTION");
+                        if(selected!=null&&pairPoseTrace.reportExpiry(t,originalRunningReadyEpisode,System.nanoTime()))
+                            event(pairPoseTrace.firstExpiredWorld(t,originalRunningReadyEpisode)?
+                                "PAIR_GUEST_WORLD_EXPIRED_AT_SELECTION":"PAIR_GUEST_WORLD_REPEAT_EXPIRY");
                         String gap=pairPoseTrace.guestGap(t,originalRunningReadyEpisode,0,null);
                         if(gap!=null)event(gap);
                     }

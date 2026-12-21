@@ -1,0 +1,10 @@
+{
+  "date":"2026-12-21","base":"e23cf7c62f49447e02bf3aa91e5305ede3ea2cb9",
+  "basePassed":[50844344276,50844344312,50844344328,50844344355],
+  "mergeOrder":["2026-12-21-preview335-preflight.json#mergeOrder","2026-12-21-preview336-preflight.json#replaceOrAdd","2026-12-21-preview337-preflight.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/coop/room_mod_human_presentation.hpp":"1796bb244aa38525e68bd105da8e6f55c67e189ae9bde73f6b8bc52185bc3c61",
+    "app/src/main/java/com/racas/black/coop/RoomSession.java":"5e4475473a90b12ee3f5611c764a6678489c037ba3de1957bbe0d37616af85dc"
+  },
+  "expectedHashes":22,"dispatchedAtRecord":false
+}

@@ -320,6 +320,79 @@ int main() {
   camera.view={1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1};
   camera.projection=camera.view;
   {
+    ModHumanVisualMotion gait;
+    ModHumanPresentation frame{};
+    frame.originalEpisode=1;frame.epoch=2;frame.tokenLo=3;frame.revision=4;
+    frame.participants=7;frame.self=1;frame.tick=1;frame.count=2;
+    frame.bodies[0]={2,0,0,0,0,4};frame.bodies[1]={3,0,0,0,9000,4};
+    gait.Render(frame,1,1,1000);
+    ++frame.tick;frame.bodies[0].z=35;frame.bodies[1].x=-35;
+    gait.Render(frame,1,2,1100);
+    const auto walk=gait.Render(frame,1,3,1200);
+    assert(walk.bodies[0].stepZ>.084f&&walk.bodies[1].stepX<-.084f);
+    ModBodyDraw idle,step;
+    assert(PrepareModHumanMarkerDraw(target,camera,frame.bodies[0],0xffffffffu,idle));
+    assert(PrepareModHumanMarkerDraw(target,camera,walk.bodies[0],0xffffffffu,step));
+    bool arm=false;
+    for(size_t i=0;i<idle.vertices.size();++i){
+      const auto& a=idle.vertices[i];const auto& b=step.vertices[i];
+      assert(a.y==b.y&&a.x==b.x&&a.argb==b.argb);
+      if(i/36==2)assert(b.z>a.z+.08f);
+      if(i/36==3)assert(b.z<a.z-.08f);
+      if(i/36==6&&b.z<a.z-.05f)arm=true;
+      if(i/36>=8||i/36==4||i/36==5)assert(a.z==b.z);
+    }
+    assert(arm);
+    gait.BreakPeer(2);
+    auto broken=gait.Render(frame,1,4,1210);
+    assert(!broken.bodies[0].stepZ&&broken.bodies[1].stepX<-.084f);
+    ++frame.tick;frame.bodies[0].z+=35;frame.bodies[1].x-=70;
+    gait.Render(frame,1,5,1220);
+    const auto reverse=gait.Render(frame,1,6,1320);
+    assert(!reverse.bodies[0].stepZ&&reverse.bodies[1].stepX>.084f);
+    ++frame.tick;frame.bodies[0].z+=91;
+    const auto stopped=gait.Render(frame,1,7,1330);
+    assert(!stopped.bodies[0].stepZ&&!stopped.bodies[1].stepX);
+    std::cout<<"MOD_REMOTE_STRIDE_PASS paired limbs, opposite travel and peer revocation; synthetic only\n";
+  }
+  {
+    ModHumanPresentation a{};
+    a.originalEpisode=1;a.epoch=2;a.revision=1;a.tokenLo=3;
+    a.participants=3;a.self=1;a.count=1;a.tick=1;
+    a.bodies[0]={2,0,0,0,0,4};
+    ModHumanVisualMotion walk;
+    walk.Render(a,1,1,1000);
+    ++a.tick;a.bodies[0].z=35;
+    walk.Render(a,1,2,1100);
+    auto b=walk.Render(a,1,3,1200).bodies[0];
+    assert(b.stepZ>.084f&&b.stepX==0&&b.z==35&&a.bodies[0].stepZ==0);
+    ModBodyDraw idle,moving;
+    assert(PrepareModHumanMarkerDraw(target,camera,a.bodies[0],0xffffffffu,idle));
+    assert(PrepareModHumanMarkerDraw(target,camera,b,0xffffffffu,moving));
+    for(size_t i=0;i<idle.vertices.size();++i){
+      const auto& v=idle.vertices[i];const auto& w=moving.vertices[i];
+      assert(v.y==w.y&&v.x==w.x&&v.argb==w.argb);
+      const auto part=i/36;
+      if(part==2)assert(w.z>v.z+.08f);
+      if(part==3)assert(w.z<v.z-.08f);
+      if(part==6&&v.y<1)assert(w.z<v.z-.05f);
+      if(part==4||part==5||part>=8)assert(w.z==v.z);
+    }
+    ++a.tick;a.bodies[0].z=105;
+    walk.Render(a,1,4,1220);
+    assert(walk.Render(a,1,5,1320).bodies[0].stepZ<-.084f);
+    walk.BreakPeer(2);
+    assert(walk.Render(a,1,6,1330).bodies[0].stepZ==0);
+    ++a.tick;a.bodies[0].x=35;
+    walk.Render(a,1,7,1340);
+    assert(walk.Render(a,1,8,1440).bodies[0].stepX==0);
+    ++a.tick;a.bodies[0].x=70;
+    walk.Render(a,1,9,1450);
+    assert(walk.Render(a,1,10,1550).bodies[0].stepX>.084f);
+    assert(walk.Render(a,1,11,1601).bodies[0].stepX==0);
+    std::cout<<"REMOTE_STRIDE_PASS measured feet, counter-swing, broken peer and stale reset; synthetic only\n";
+  }
+  {
     ModBodyDraw draw;
     ModHumanDepthInterval depth;
     ModBodyClip clip=ModBodyClip::Unknown;

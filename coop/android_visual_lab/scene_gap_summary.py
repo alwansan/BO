@@ -912,6 +912,7 @@ GUEST_CONTROL_DIAGNOSTICS = (
     ("guest-world-receive-gap-over-350ms", b"PAIR_GUEST_WORLD_RECEIVE_GAP_OVER_350MS"),
     ("guest-world-unavailable", b"PAIR_GUEST_WORLD_UNAVAILABLE"),
     ("guest-world-expired-at-selection", b"PAIR_GUEST_WORLD_EXPIRED_AT_SELECTION"),
+    ("guest-world-repeat-expiry", b"PAIR_GUEST_WORLD_REPEAT_EXPIRY"),
     ("guest-world-lost-during-pack", b"PAIR_GUEST_WORLD_LOST_DURING_PACK"),
     ("guest-world-advanced-during-pack", b"PAIR_GUEST_WORLD_ADVANCED_DURING_PACK"),
     ("guest-control-unavailable", b"GUEST_LOCAL_CONTROL_UNAVAILABLE"),
