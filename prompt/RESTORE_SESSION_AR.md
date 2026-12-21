@@ -1,3 +1,7 @@
+## 2026-12-21 — تابع [تجربة 330](https://github.com/alwansan/BO/actions/runs/50786399322) للمهمة 156725482534. لا تكرر 304–330.
+نجح [البناء](https://github.com/alwansan/BO/actions/runs/50784310822) من 6a90b9655d50745e0acacb0387db42787a1bfce2 و73 اختبارًا والتوقيع وJNI والبصمات التسع وفحوص المصدر الأربعة. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview330-build.json). عند الاكتمال اقرأ room_joined وjoin_check ثم تحقق من Start والالتزام والرسم والحركة وفجوات العالم. لا إثبات لعالم مشترك.
+بعد الإطلاق نجح اختبار 1ba18987bf0f8d58adab6b5ee205167aeb7c2d3e مرتين محليًا لرفض TCP الفعلي ثم نجاح العنوان البديل في الجلسة نفسها ورفض بصمة خاطئة. اختبار JVM فقط؛ راجع CI في dec21Preview330Build.
+
 ## 2026-12-21 — راجع [بناء 330](https://github.com/alwansan/BO/actions/runs/50784310822) من 6a90b9655d50745e0acacb0387db42787a1bfce2 وفحوص dec21Preview330Dispatch. لا تكرر البناء أو تجارب 304–329.
 فشلت [329](https://github.com/alwansan/BO/actions/runs/50780724782) عند الانضمام بعد ظهور الغرفة وإعادة واحدة بخطأ unreachable قبل Start. لا دليل على سبب الشبكة أو قياس للجسم. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview329-dual.json). نجحت فحوص ملكية الموارد الأربعة.
 يستخدم الانضمام المكتشف بصمة الإعلان مباشرة مع TLS ويحتفظ بمسار ثانٍ مطابق عند إعادة الضغط بعد خطأ شبكة. نجحت 3 اختبارات Java و186 للمختبر و16 للتجهيز. تحقّق من نتائج البناء والبصمات التسع وOFFLINE_PREVIEW والحجز قبل تجربة مزدوجة واحدة وتحديث المتابعة. لم يثبت العالم المشترك.

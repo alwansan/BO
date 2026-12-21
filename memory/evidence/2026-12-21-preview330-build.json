@@ -1,0 +1,81 @@
+{
+  "version": 330,
+  "build": 50784310822,
+  "source": "6a90b9655d50745e0acacb0387db42787a1bfce2",
+  "lab": "386bf52c886c68b6c9cb1da0e858fc734a0d463d",
+  "run": 50786399322,
+  "job": 156725482534,
+  "workflowNumber": 135,
+  "apkSha256": "41abef6fc8493c858f43fe123f12fb3656d1826ede0d8fb7b29723e33ab91962",
+  "apkBytes": 22363287,
+  "evidence": "memory/evidence/2026-12-21-preview330-build.json",
+  "statusAtRecord": "in_progress",
+  "sharedGameplay": false,
+  "postDispatch": "1ba18987bf0f8d58adab6b5ee205167aeb7c2d3e",
+  "ciAtRecord": [
+    [
+      50786652861,
+      "in_progress"
+    ],
+    [
+      50786652917,
+      "in_progress"
+    ],
+    [
+      50786652832,
+      "in_progress"
+    ],
+    [
+      50786653081,
+      "success"
+    ]
+  ],
+  "observer": 156718384836,
+  "candidate": 156718665164,
+  "observerSuites": [
+    16,
+    10
+  ],
+  "candidateSuites": [
+    15,
+    32
+  ],
+  "encryptedArtifact": 17430439021,
+  "metadataArtifact": 17431251724,
+  "checks": {
+    "apk_built": true,
+    "room_wire_version": 14,
+    "room_profile": 14,
+    "debug_signature_verified": true,
+    "probe_jni_export_verified": true,
+    "src/game/hooks.cpp": "42f4629e0bd8232a76dbbe64be1c261a3b301eb6fdf8e41f0a75532c3ba6df37",
+    "native/vulkan.cpp": "8a36c815f829800f3223416309a08d305fb41373c533250a2c82f1bd823fe0e7",
+    "src/coop/room_mod_human_presentation.hpp": "fa4b8621daea089ded1453ed724f1665dc4bb50621799a933a54845744fdec0c",
+    "app/src/main/java/com/racas/black/GameImporter.java": "28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3",
+    "app/src/main/java/com/racas/black/coop/RoomSession.java": "462803aa8f3db8dc82b4f9f95dd46d4e48765fecb831e3b66bc9549602d88391",
+    "app/src/main/java/com/racas/black/coop/RoomTls.java": "2b78d033211eba623c149dbc5f8ba3c87eb24d7083445a3f42b536940b217c29",
+    "app/src/main/java/com/racas/black/coop/RoomDiagnostics.java": "d84c1bb4739ea1182db85a77168994bdf2669f32da134ec19ee59028f2560da7",
+    "app/src/main/java/com/racas/black/coop/RoomPresence.java": "102029c583782fd5c2479030a1c3b8c6252f5313fd0e7372b77419c16febbe63",
+    "app/src/main/java/com/racas/black/coop/RoomOverlay.java": "90c37ce753c9e2ca716c6b8f0ce5aa2fdd74dbfd4c28069354577b4f945d3756"
+  },
+  "offline304": {
+    "run": 50614336938,
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "horizontal_shift_stable_background": true,
+    "boot_taper_motion": true
+  },
+  "labMode": "dual",
+  "isoMode": "fixture-provider",
+  "requestedRenderPercent": 67,
+  "requestedGuestNiceDelta": 3,
+  "priorChecksPassed": [
+    50784190257,
+    50784190183,
+    50784190325,
+    50784190114
+  ],
+  "postDispatchTests": "Strict Java 8 and 17 builds. PresenceTest twice, SessionTest once. Two loopback presence responders, actual TCP refusal on one route, same RoomSession joined through matching second address. Wrong TLS pin rejected with no roster assignment. Local test blob verified.",
+  "limits": "JVM loopback only, no Android UI coverage from this test. Does not establish cause of Preview329 failure or shared gameplay."
+}
