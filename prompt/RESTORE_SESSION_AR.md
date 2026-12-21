@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [زوج 339](https://github.com/alwansan/BO/actions/runs/50883987487) عند c084d2f، المهمة 157062648847. لا تكرر 304–339.
+تحقق بناء 50880975771 و22 بصمة وقياس 304. افحص fixture_import_wait_sent وpicker_observed وفتح الصورة للطرفين ثم room_joined والحركة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview339-dual.md). عزل مسارات XML لاحق للتجربة؛ لا إثبات للعب المشترك.
+
 ## 2026-12-21 — بدأ [بناء 339](https://github.com/alwansan/BO/actions/runs/50880975771) مرة واحدة عند b8d5c22. لا تكرر البناء أو تجارب 304–338.
 تحقق من النتيجة وهوية الحزمة والبصمات الـ22 ثم أعد قراءة قياس 304 قبل حجز الزوج 339 وتحديث المتابعة فورًا. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview339-preflight.md). لم يُختبر التعافي الحي أو اللعب المشترك في 339.
 
