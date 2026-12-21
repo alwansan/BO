@@ -2,7 +2,6 @@
 package com.racas.black.coop;
 
 import java.io.*;
-import java.security.MessageDigest;
 import java.util.*;
 
 /**
@@ -68,7 +67,7 @@ public final class RoomWorldSnapshotWire {
         }
         public boolean matches(RoomStoryWire.Ticket ticket){
             return ticket!=null&&
-                MessageDigest.isEqual(session,ticket.session())&&
+                ticket.matchesSession(session)&&
                 token==ticket.token&&rosterRevision==ticket.rosterRevision&&
                 sceneEpoch==ticket.sceneEpoch;
         }

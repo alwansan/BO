@@ -33,6 +33,10 @@ public final class RoomStoryWire {
             this.participants=participants;
         }
         public byte[] session(){return session.clone();}
+        // Compare in place without exposing the ticket's private array.
+        boolean matchesSession(byte[] candidate){
+            return candidate!=null&&MessageDigest.isEqual(session,candidate);
+        }
         public boolean same(Ticket other){
             return other!=null&&MessageDigest.isEqual(session,other.session)&&
                 token==other.token&&rosterRevision==other.rosterRevision&&

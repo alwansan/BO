@@ -1367,15 +1367,22 @@ public final class RoomTls {
             return !closed.get()&&storyCommitted&&story!=null&&expected!=null&&
                 story.same(expected)&&current!=null&&
                 current.revision==story.rosterRevision&&
-                MessageDigest.isEqual(current.session,story.session());
+                story.matchesSession(current.session);
         }
         /** Host-origin, validated roster/epoch only. No game actor pointer. */
         public RoomWorldSnapshotWire.Snapshot worldSnapshot(){
             return worldSnapshot(story);
         }
         RoomWorldSnapshotWire.Snapshot worldSnapshot(RoomStoryWire.Ticket expected){
-            WorldReceived value=worldReceived(expected);
-            return value==null?null:value.world;
+            // Final presentation checks need no JNI duration envelope.
+            synchronized(lifecycle){
+                return matchesWorldLocked(expected)&&worldRemainingMs(lastWorldSnapshotAt,now())>=0
+                    ?worldSnapshot:null;
+            }
+        }
+        private boolean matchesWorldLocked(RoomStoryWire.Ticket expected){
+            return currentCanonicalTicketLocked(expected)&&worldSnapshot!=null&&
+                worldSnapshot.matches(expected);
         }
         // Immutable human completion and remaining receive duration under
         // the same lifecycle lock. A native poll cannot renew its lifetime.
@@ -1399,10 +1406,9 @@ public final class RoomTls {
         private static final WorldReceived EXPIRED_WORLD=new WorldReceived(null,-1,0);
         WorldReceived selectWorld(RoomStoryWire.Ticket expected){
             synchronized(lifecycle){
+                if(!matchesWorldLocked(expected))return null;
                 long at=now();
                 int remaining=worldRemainingMs(lastWorldSnapshotAt,at);
-                if(!currentCanonicalTicketLocked(expected)||worldSnapshot==null||
-                   !worldSnapshot.matches(expected))return null;
                 if(remaining>=0)return new WorldReceived(worldSnapshot,remaining,lastWorldSnapshotAt);
                 return lastWorldSnapshotAt>0&&at>lastWorldSnapshotAt?EXPIRED_WORLD:null;
             }
@@ -1411,8 +1417,7 @@ public final class RoomTls {
         // packing; never substitute a newer tick or renew the chosen budget.
         boolean worldReceivedCurrent(RoomStoryWire.Ticket expected,WorldReceived selected){
             synchronized(lifecycle){
-                return selected!=null&&currentCanonicalTicketLocked(expected)&&
-                    worldSnapshot!=null&&worldSnapshot==selected.world&&worldSnapshot.matches(expected)&&
+                return selected!=null&&matchesWorldLocked(expected)&&worldSnapshot==selected.world&&
                     lastWorldSnapshotAt==selected.receivedAtMs&&worldRemainingMs(lastWorldSnapshotAt,now())>=0;
             }
         }

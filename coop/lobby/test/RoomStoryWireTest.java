@@ -17,6 +17,13 @@ public final class RoomStoryWireTest {
         ok(first.session()[0]==17);
         first.session()[0]=0;
         ok(first.session()[0]==17);
+        ok(!first.matchesSession(null)&&!first.matchesSession(session));
+        byte[] candidate=first.session();
+        ok(first.matchesSession(candidate));
+        ok(!first.matchesSession(Arrays.copyOf(candidate,15)));
+        ok(!first.matchesSession(Arrays.copyOf(candidate,17)));
+        candidate[15]^=1;
+        ok(!first.matchesSession(candidate)&&first.session()[15]==17);
         ok(first.includes(1)&&first.includes(2)&&!first.includes(3));
         ok(!first.includes(5));
         for(int type=RoomWire.STORY_PREPARE;type<=RoomWire.STORY_ABORT;type++){

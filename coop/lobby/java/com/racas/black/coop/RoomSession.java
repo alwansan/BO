@@ -955,7 +955,7 @@ public final class RoomSession implements AutoCloseable {
            t.mission!=lastSourceStage.level||t.stage!=lastSourceStage.stage||
            roster==null||roster.revision!=t.rosterRevision||
            roster.players.size()!=Integer.bitCount(t.participants)||
-           !java.security.MessageDigest.isEqual(roster.session,t.session()))return null;
+           !t.matchesSession(roster.session))return null;
         int self=RoomWire.storySlot(roster,roster.self);
         return self>=2&&self<=4&&t.includes(self)?t:null;
     }
@@ -1244,7 +1244,7 @@ public final class RoomSession implements AutoCloseable {
                 try{roster=hosting?host.snapshot():client.snapshot();}
                 catch(IOException unavailable){return empty;}
                 if(roster==null||roster.revision!=t.rosterRevision||
-                   !java.security.MessageDigest.isEqual(roster.session,t.session())||
+                   !t.matchesSession(roster.session)||
                    roster.players.size()!=Integer.bitCount(t.participants)||
                    RoomWire.storySlot(roster,roster.self)!=poses[3])return empty;
                 for(int i=0;i<poses[4];i++){
@@ -1324,8 +1324,7 @@ public final class RoomSession implements AutoCloseable {
                    roster.players.size()<2||roster.players.size()>4||
                    roster.players.size()!=Integer.bitCount(t.participants)||
                    roster.revision!=t.rosterRevision||
-                   !java.security.MessageDigest.isEqual(
-                       roster.session,t.session()))return empty;
+                   !t.matchesSession(roster.session))return empty;
                 final int self=RoomWire.storySlot(roster,roster.self);
                 if(self<1||self>4||!t.includes(self)||
                    (hosting&&self!=1)||(joined&&self==1))return empty;

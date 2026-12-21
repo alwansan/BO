@@ -64,12 +64,20 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
                 receipt.setAccessible(true);
                 long saved=receipt.getLong(client);
                 try{
+                    byte[] other=t.session();
+                    other[15]^=1;
+                    RoomStoryWire.Ticket foreign=new RoomStoryWire.Ticket(other,t.token,
+                        t.rosterRevision,t.mission,t.stage,t.sceneEpoch,t.participants);
+                    ok(client.worldSnapshot(foreign)==null&&client.selectWorld(foreign)==null);
+                    ok(client.worldSnapshot(t)==client.worldReceived(t).world);
                     gaps.clear();
                     receipt.setLong(client,Long.MAX_VALUE);
+                    ok(client.worldSnapshot(t)==null&&client.selectWorld(t)==null);
                     ok(guest.otherHumanPresentationFromGameThread().length==16);
                     ok(gaps.equals(java.util.Collections.singletonList("PAIR_GUEST_WORLD_UNAVAILABLE")));
                     gaps.clear();
                     receipt.setLong(client,System.nanoTime()/1_000_000L-351);
+                    ok(client.selectWorld(foreign)==null&&client.worldSnapshot(foreign)==null);
                     ok(client.worldReceived(t)==null&&client.worldSnapshot(t)==null);
                     guest.allOtherHumanBodiesFromGameThread();
                     ok(gaps.isEmpty());
