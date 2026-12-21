@@ -1,0 +1,4 @@
+## 2026-12-21 — تابع [بناء 327](https://github.com/alwansan/BO/actions/runs/50763590704) من 204cfbfe. طابق البصمات مع dec21Preview327Dispatch قبل تجربة واحدة. لا تكرر 304–326.
+بعد البناء أُعدّ 5226f16fdc1bfc770ec30e9014ddf0077aaed500 لاستخدام عينة المضيف المقبولة نفسها للإرسال والرسم مع بقاء مهلة 350ms وفحص التذكرة. هذا التغيير خارج 327. نجحت أربع مجموعات TLS محلية و16 فحص تجهيز بعد تحديث اختبار التوقيع. راجع CI في dec21QueuedHostSnapshot. لا إثبات للحركة المتبادلة أو القتال المشترك.
+
+Java 8/17 -Werror: RoomWorldSnapshotTlsTest, RoomTwoPhoneFirstStageStartTlsTest, RoomFourHumanOriginalStageTlsTest, RoomStoryTlsTest passed. Three loopback clients re-encoded the exact accepted sample after clearing the caller list; expired, future and repeated offers rejected. Local test source differed from pushed source by one indentation space in RoomTls; verified all four blobs after alignment. Synthetic engine inputs only.
