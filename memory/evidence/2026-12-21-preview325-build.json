@@ -1,0 +1,62 @@
+{
+  "version": 325,
+  "build": 50749753492,
+  "source": "5b14ce1fb75624fb50d3a122cc81ee5e44cf837a",
+  "lab": "90d299ea717f88f0f5cba0db0b22a98dfa2cf398",
+  "run": 50753160061,
+  "job": 156614519164,
+  "workflowNumber": 130,
+  "apkSha256": "07811eae5e7c04780550bea9bbd1f9ddad77931fb64e08e74f443cc93d8b243c",
+  "apkBytes": 22362191,
+  "evidence": "memory/evidence/2026-12-21-preview325-build.json",
+  "statusAtRecord": "in_progress",
+  "sharedGameplay": false,
+  "postDispatch": "d3d4893f979036d8d801cb18550d8d3132bfdd74",
+  "nextTls": "0bba78aedb9959d9ced8544f12ad67e6387ba7fed1410d447bc273ee01e345e2",
+  "observer": 156603731076,
+  "candidate": 156604055150,
+  "observerSuites": [
+    16,
+    10
+  ],
+  "encryptedArtifact": 17415849422,
+  "metadataArtifact": 17416437309,
+  "checks": {
+    "apk_built": true,
+    "room_wire_version": 14,
+    "room_profile": 14,
+    "debug_signature_verified": true,
+    "probe_jni_export_verified": true,
+    "src/game/hooks.cpp": "42f4629e0bd8232a76dbbe64be1c261a3b301eb6fdf8e41f0a75532c3ba6df37",
+    "native/vulkan.cpp": "8a36c815f829800f3223416309a08d305fb41373c533250a2c82f1bd823fe0e7",
+    "src/coop/room_mod_human_presentation.hpp": "c0bc48a4b7bc5812413ac21086961c127c55f5ef58f562ba807233c9febe763f",
+    "app/src/main/java/com/racas/black/GameImporter.java": "28df168eb4ce2619dfdab1eb84829237634af43c9502549eea0ef926c8fe57c3",
+    "app/src/main/java/com/racas/black/coop/RoomSession.java": "2b9dcf2230e812ad8e156a8ed127056274c2c59f03a2088ca86c834e2cdc412d",
+    "app/src/main/java/com/racas/black/coop/RoomTls.java": "68653b3ba3deb7a7fc0d58bb0f239bfe8c01c9c066f38d25a9e2fb6cee4ac318",
+    "app/src/main/java/com/racas/black/coop/RoomDiagnostics.java": "d84c1bb4739ea1182db85a77168994bdf2669f32da134ec19ee59028f2560da7"
+  },
+  "labMode": "dual",
+  "isoMode": "fixture-provider",
+  "offline304": {
+    "job": 156177589449,
+    "step": "measured",
+    "phase": "draw",
+    "boot_taper_motion": true,
+    "horizontal_shift_stable_background": true
+  },
+  "preflight": "success",
+  "privateInputVerification": "success",
+  "visualTests": 182,
+  "limits": "Both capture scheduling and render scale changed. No isolated causal inference. Writer wakeup is absent from 325.",
+  "writer": {
+    "source": "d3d4893f979036d8d801cb18550d8d3132bfdd74",
+    "local": "Java 8/17 strict compile, RoomStoryTlsTest incl. wake/priority/capacity, RoomTwoPhoneFirstStageStartTlsTest, RoomFourHumanOriginalStageTlsTest, RoomObjectEventTlsTest, 16 staging checks passed. Synthetic engine callbacks.",
+    "ci": [
+      50753898080,
+      50753897781,
+      50753897864,
+      50753897808,
+      50753897829
+    ]
+  }
+}
