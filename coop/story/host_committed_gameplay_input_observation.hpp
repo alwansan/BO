@@ -25,8 +25,9 @@ ObserveCommittedHostGameplayInputs(const HostMissionBarrier& mission,
     uint32_t originalFrame,bool currentLaneScopeVerified,bool currentInputScopeVerified,
     std::chrono::steady_clock::time_point now)noexcept{
     if(!lifecycleGeneration||!originalFrame||!currentLaneScopeVerified||
-       !currentInputScopeVerified||!mission.MatchesCommitted(selected)||
-       !lanes.AllPadsReadyAtFrame(selected.scene_epoch,originalFrame))
+        !currentInputScopeVerified||!mission.MatchesCommitted(selected)||
+        !inbox.MatchesRoster(selected.scene_epoch,selected.participants)||
+        !lanes.AllPadsReadyAtFrame(selected.scene_epoch,originalFrame))
         return std::nullopt;
     // All bound lanes are current above. Match membership in both
     // directions so an extra ready lane cannot cross a roster change.

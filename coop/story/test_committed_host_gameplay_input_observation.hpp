@@ -107,6 +107,18 @@ inline void OrdinaryCommittedHostGameplayInputObservation(){
                 assert(different.AllPadsReadyAtFrame(ticket.scene_epoch,5));
                 assert(!ObserveCommittedHostGameplayInputs(host,ticket,different,inputs,
                     generation,5,true,true,clock()));
+                // The same sparse P2 command fits every roster. Its source
+                // mask still has to agree with the selected mission.
+                OriginalHostHumanInbox foreign;
+                const int32_t packet[]={int32_t(70+stage),0,int32_t(ticket.stage),
+                    38,0,int32_t(ticket.nonce),other,181,22,33,44,
+                    int32_t(ticket.scene_epoch),1,2,1,200,-200,2000,1,2000,-1000,250};
+                const auto at=clock();
+                assert(foreign.IngestScoped(packet,std::size(packet),at,at,clock)==1);
+                TrustedHumanCommand command{};
+                assert(foreign.Fresh(2,command,at));
+                assert(!ObserveCommittedHostGameplayInputs(host,ticket,lanes,foreign,
+                    generation,5,true,true,at));
             }
             auto first=read(5);
             assert(first&&first->ticket==ticket&&first->originalFrame==5&&

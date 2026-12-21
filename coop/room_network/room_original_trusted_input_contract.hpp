@@ -187,6 +187,12 @@ public:
         out=commands_[peer];
         return true;
     }
+    // Sparse rows cannot establish membership. Check the scoped header,
+    // including on idle polls, without exposing the private session.
+    bool MatchesRoster(uint32_t epoch,uint8_t participants)const noexcept{
+        return owned_&&onOwner()&&scope_.episode&&epoch&&epoch==epoch_&&
+               scope_.participants==participants;
+    }
     // Read-only cross-check against the independently observed original
     // launch and host roster. A matching numeric epoch alone is insufficient.
     bool MatchesActorScope(uint32_t episode,uint8_t others,uint32_t epoch)const noexcept{
