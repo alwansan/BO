@@ -1165,7 +1165,10 @@ int main() {
             self.assertLess(world_offer.index('RoomWorldSnapshotWire.encode(snap)'),world_offer.index('final long checkedAt=System.nanoTime();'))
             self.assertLess(world_offer.index('if(!publication.freshAt(checkedAt))return false;'),world_offer.index('lastWorldSnapshotTick=tick;'))
             self.assertLess(world_offer.index('lastWorldSnapshotTick=tick;'),world_offer.index('peer.latestWorldFrame.set(publication);'))
-            self.assertIn('peer.latestWorldFrame.set(publication);',tls)
+            self.assertLess(world_offer.index('peer.latestWorldFrame.set(publication);'),
+                            world_offer.index('peer.outbound.worldPublished();'))
+            self.assertLess(world_writer.index('owned.outbound.awaitControl(owned.latestWorldFrame,20)'),
+                            world_writer.index('synchronized(lock){'))
             self.assertNotIn('owned.latestWorldFrame.getAndSet(null)',world_writer)
             self.assertIn('owned.send(RoomWire.pulse(RoomWire.PONG,sequence));',tls)
             roster_admission=tls.split('RoomStoryWire.Ticket prepareStoryForRoster(',1)[1].split('/** Stage unload',1)[0]

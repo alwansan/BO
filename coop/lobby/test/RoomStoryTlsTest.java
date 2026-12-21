@@ -52,6 +52,7 @@ public final class RoomStoryTlsTest {
     // Actual writer selection helper with bounded, independent control and
     // latest-value lanes. A pending control must not destroy an unsent pose.
     private static void worldSelectionRespectsControl()throws Exception{
+        writerWakeup();
         Object monitor=new Object();
         java.util.concurrent.ArrayBlockingQueue<byte[]> control=
             new java.util.concurrent.ArrayBlockingQueue<>(8);
@@ -76,6 +77,39 @@ public final class RoomStoryTlsTest {
         }
         ok(control.poll()==pong&&RoomTls.takeHostWorldFrame(monitor,control,latest)==null);
         System.out.println("HOST_WORLD_CONTROL_SELECTION_PASS pending control retains latest unsent value, conflation and retirement; synthetic only");
+    }
+    private static void writerWakeup()throws Exception{
+        RoomTls.HostControlQueue queue=new RoomTls.HostControlQueue();
+        java.util.concurrent.atomic.AtomicReference<byte[]> latest=
+            new java.util.concurrent.atomic.AtomicReference<>();
+        byte[] world={1},control={2};
+        for(int mode=0;mode<3;mode++){
+            latest.set(mode==2?world:null);
+            java.util.concurrent.FutureTask<byte[]> read=new java.util.concurrent.FutureTask<>(
+                ()->queue.awaitControl(latest,30000));
+            Thread writer=new Thread(read);
+            writer.start();
+            try{
+                if(mode!=2){
+                    until(()->writer.getState()==Thread.State.TIMED_WAITING);
+                    if(mode==0){
+                        latest.set(world);
+                        queue.worldPublished();
+                    }else ok(queue.offer(control));
+                }
+                ok(read.get(2,TimeUnit.SECONDS)==(mode==1?control:null));
+                ok(queue.remainingCapacity()==8&&latest.get()==(mode==1?null:world));
+            }finally{
+                writer.interrupt();
+                writer.join(2000);
+            }
+        }
+        for(int i=0;i<8;i++)ok(queue.offer(control));
+        queue.worldPublished();
+        ok(!queue.offer(control));
+        for(int i=0;i<8;i++)ok(queue.awaitControl(latest,20)==control);
+        ok(latest.get()==world&&queue.isEmpty());
+        System.out.println("HOST_WRITER_WAKE_PASS pending and published worlds, FIFO and capacity");
     }
     // Explicit deterministic time and scope cases; no sleeps or game state.
     private static void retiredIngressContract()throws Exception{

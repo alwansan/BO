@@ -45,6 +45,26 @@ public final class RoomTls {
                                       byte[] frame){
         synchronized(monitor){return outbound.offer(frame);}
     }
+    // Single peer writer. Wake for a new world without spending a control
+    // slot or interrupting TLS. Never acquire Server.lock under this monitor.
+    static final class HostControlQueue extends ArrayBlockingQueue<byte[]> {
+        private static final long serialVersionUID=1L;
+        HostControlQueue(){super(8);}
+        @Override public synchronized boolean offer(byte[] frame){
+            if(!super.offer(frame))return false;
+            notifyAll();
+            return true;
+        }
+        synchronized void worldPublished(){notifyAll();}
+        synchronized byte[] awaitControl(AtomicReference<?> latest,long timeoutMs)
+                throws InterruptedException {
+            if(timeoutMs<=0)throw new IllegalArgumentException("Invalid writer timeout");
+            if(isEmpty()&&latest.get()==null)wait(timeoutMs);
+            // A timeout or spurious wake also permits the normal bounded
+            // NPC/objective cycle. Selection under Server.lock rechecks FIFO.
+            return poll();
+        }
+    }
     // Do not consume an unselected human world publication on behalf of
     // a pending control. All control offers and world publication use
     // this monitor; the worker may independently remove control frames.
@@ -400,7 +420,10 @@ public final class RoomTls {
                 if(!publication.freshAt(checkedAt))return false;
                 lastWorldSnapshotTick=tick;
                 for(Peer peer:peers.values())
-                    if(!peer.dead.get())peer.latestWorldFrame.set(publication);
+                    if(!peer.dead.get()){
+                        peer.latestWorldFrame.set(publication);
+                        peer.outbound.worldPublished();
+                    }
                 return true;
             }
         }
@@ -548,7 +571,7 @@ public final class RoomTls {
         }
         private final class Peer {
             final int id;final String name;final byte[] echo;final SSLSocket socket;
-            final ArrayBlockingQueue<byte[]> outbound=new ArrayBlockingQueue<>(8);
+            final HostControlQueue outbound=new HostControlQueue();
             volatile long lastSeen=now();
             volatile Thread writer;
             final AtomicReference<HostWorldPublication> latestWorldFrame=new AtomicReference<>();
@@ -854,7 +877,7 @@ public final class RoomTls {
                 owned.writer=thread(()->{
                     try{
                         while(!owned.dead.get()&&!owned.stopRequested){
-                            byte[] control=owned.outbound.poll(20,TimeUnit.MILLISECONDS);
+                            byte[] control=owned.outbound.awaitControl(owned.latestWorldFrame,20);
                             if(owned.stopRequested)break;
                             if(control!=null){RoomWire.write(out,control);continue;}
                             HostWorldPublication world;
