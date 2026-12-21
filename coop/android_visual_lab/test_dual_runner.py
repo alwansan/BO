@@ -1335,6 +1335,20 @@ class SceneGraceTests(unittest.TestCase):
         self.assertEqual(report["scene_grace"]["film_discontinuity"], "guest")
         self.assertNotIn("extra_journal_samples", report["scene_grace"])
 
+        for other, roles in ((fresh, ["host"]), (film, ["host", "guest"])):
+            report = {}
+            with patch("dual_runner.time.sleep"), patch("dual_runner.cinematic_overlay", return_value=True), \
+                 patch("dual_runner.capture_scene_snapshot") as capture, \
+                 patch("dual_runner.summarize_film_interval", side_effect=[film, film, film, other]), \
+                 patch("dual_runner.summarize_story_pair", return_value=both):
+                self.assertEqual(observe_late_scene(devices, [None, None], both, report), both)
+            grace = report["scene_grace"]
+            self.assertEqual(grace["film_discontinuity"], "host")
+            self.assertEqual(grace["film_discontinuities"], roles)
+            self.assertEqual(grace["guest"]["film_counts"], [49, other["post_launch_samples"]])
+            self.assertNotIn("extra_journal_samples", grace)
+            self.assertEqual(capture.call_count, 32)
+
     def test_confirmed_pair_or_asymmetric_scene_gets_read_only_grace(self):
         from dual_runner import waiting_for_scene, observe_late_scene
         from unittest.mock import Mock

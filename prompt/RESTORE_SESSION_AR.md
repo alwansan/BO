@@ -1,3 +1,6 @@
+## 2026-12-21 — تابع [زوج 338](https://github.com/alwansan/BO/actions/runs/50868511046) عند d3b2db8، المهمة 157008922153. لا تكرر 304–338.
+نجح [بناء 338](https://github.com/alwansan/BO/actions/runs/50866218514) عند fb6fd19 و73 اختبارًا وتطابقت 22 بصمة. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview338-build.md). افحص التثبيت والانضمام والذاكرة وoverrun_seconds وREADY/COMMIT وتكرار انتهاء الصلاحية ونهايتي الحركة. راجع CI لتشخيص الفيلم اللاحق. لا اختبار هاتف جزئي.
+
 ## 2026-12-21 — تابع [بناء 338](https://github.com/alwansan/BO/actions/runs/50866218514) عند fb6fd19، المحاولة الأولى. لا تكرر بناء 304–338 أو أزواج 304–337.
 نجحت الفحوص الستة وتطابقت 22 بصمة محليًا. [السجل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/sessions/2026-12-21-preview338-dispatch.md). طابق سجل المرشح وهوية الحزمة وأعد قراءة OFFLINE_PREVIEW 304 قبل حجز الزوج وتحديث المتابعة فور إطلاقه. افحص الذاكرة والتأخير وتكرار انتهاء الصلاحية ونهايتي الحركة دون تغيير 350ms أو مراقبة 294.
 

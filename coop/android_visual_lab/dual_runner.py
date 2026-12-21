@@ -546,8 +546,12 @@ def observe_late_scene(devices, before, progress, summary):
                 required = counts[-1] - prior_counts[i] if prior_counts else 1
                 if (film.get("launches") != 1 or required < 1 or
                         film.get("continuous_playing", 0) < required):
-                    report["film_discontinuity"] = role
-                    return progress
+                    # Both snapshots already exist. Retain the other side's
+                    # count even if the host stopped first (Preview337).
+                    report.setdefault("film_discontinuity", role)
+                    report.setdefault("film_discontinuities", []).append(role)
+            if "film_discontinuity" in report:
+                return progress
             if len(counts) != 2:
                 continue
             if prior_counts and all(n > old for n, old in zip(counts, prior_counts)):
