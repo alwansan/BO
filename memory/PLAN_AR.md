@@ -1,3 +1,7 @@
+## 2026-12-21 — راجع [بناء 328](https://github.com/alwansan/BO/actions/runs/50770769360) من 5b1a0b6c75ae1482f368c956b45124de9f03342a ولا تكرر البناء أو تجارب 304–327.
+[327](https://github.com/alwansan/BO/actions/runs/50765622688): تطابق و67% وnice +3 واكتشاف وStart والتزام وتحكم. انتهت صلاحية العالم عند الضيف وغاب طلب الرسم 14/29 أثناء الحركة. بعد turn4 سجّل المضيف وحده 90°، توقف التصحيح قبل turn5 وبقي المضيف خارج اليسار عند الضيف 5/5. رفض الحذاء عند المضيف. لا إثبات حركة أو إطلاق أو عالم مشترك. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-preview327-dual.json).
+نجحت فحوص 7b5484ca الأربعة و186 اختبار مختبر. أُطيل turn4 الخلفي المصرح فقط إلى 8000ms دون تخفيف شروط turn5. تحقق من بصمات 328 ونتائج الاختبارات وOFFLINE_PREVIEW والحجز ثم تجربة مزدوجة واحدة وتحديث الأتمتة. افحص rear_turn4_ms وcorrection_heading_90 وcorrection_settle_clips وفجوات العالم قبل الحركة وأثناءها.
+
 ## 2026-12-21 — تابع [327](https://github.com/alwansan/BO/actions/runs/50765622688) للمهمة 156655495575. لا تكرر 304–327.
 اقرأ room_joined بعد الاكتمال وتحقق من BO_GUEST_LAUNCH_NICE_DELTA=3 وفجوات الصلاحية وbaseline_present والرسم والحركة. بعد إطلاق المختبر ثبّت 7b5484ca96fa39b1429777cf7b0453cb17f1850d قيم اللاعبين والأعداء عند التحقق منها قبل تقسيم حزم الأعداء. فشل اختباران اصطناعيان قبل الإصلاح ونجحت خمس مجموعات بعده. [الدليل وفحوص CI](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-21-world-copy.json). راجع نتائج CI. لم يثبت حدوث التغير في اللعبة أو مزامنة الأعداء داخل المحرك.
 
