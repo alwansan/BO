@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 345](https://github.com/alwansan/BO/actions/runs/50986661902) ولا تكرر 304–345. أبقِ مراقبة 294.
+راجع CI لعزل مراجع الرسم بعد 5a5bb65، وأدرج [بصمتي الرسم](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-vertex-generation.json) ضمن 29 ملفًا للبناء التالي فقط. عند انتهاء 157407188052 افحص الاستيراد والانضمام وW وفق الفقرة التالية، دون تغيير 350ms.
+
 ## 2026-12-22 — بدأ [زوج 345](https://github.com/alwansan/BO/actions/runs/50986661902) عند 66670bb بعد تحقق الحزمة و28 بصمة وقياس 304. لا تكرر 304–345. أبقِ مراقبة 294.
 عند اكتمال 157407188052 افحص fixture_picker_launcher_wait_sent وfixture_import_wait_sent والمنتقي وfixture_game_log_confirmed وفتح الصورة وroom_joined. قارن المصدر والاستلام والانتهاء وW لكل نافذة عبر `world_windows.py --present --eye` دون تمديد 350ms. [الدليل](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview345-build.json).
 

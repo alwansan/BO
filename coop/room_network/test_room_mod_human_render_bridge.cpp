@@ -852,6 +852,26 @@ int main() {
     allowEmptyFence=false;
     std::cout<<"MOD_BODY_RESOURCE_BUSY_FENCE_PASS completed numeric fence with busy vertex quarantines and stops batch; explicit idle drain releases once; synthetic only\n";
   }
+  // The allocator deliberately recycles both addresses. An old handle
+  // must not upload into, quarantine or free the replacement allocation.
+  {
+    ModPlaceholderUploadKernel first(*d3d::g_backend), second(*d3d::g_backend);
+    for(auto* replacement:{&first,&second}){
+      ModPlaceholderLease old{},current{};
+      assert(first.Allocate(old));
+      first.Free(old);
+      assert(replacement->Allocate(current));
+      assert(old.header==current.header&&old.data==current.data);
+      const auto priorFrees=frees;
+      assert(!replacement->Upload(old,completedVertices.data(),sizeof(completedVertices)));
+      replacement->Free(old);
+      replacement->Quarantine(old);
+      assert(frees==priorFrees);
+      assert(replacement->Upload(current,completedVertices.data(),sizeof(completedVertices)));
+      replacement->Free(current);
+      assert(frees==priorFrees+1);
+    }
+  }
   // Exercise the real bridge at advancing render times. Keep the original
   // source clock and roster fixture, use a separate signed ticket, and
   // inspect the actual fenced geometry without changing native RAM.

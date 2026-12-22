@@ -1,0 +1,13 @@
+{
+  "base":"5a5bb6535004dc67b40bdd4b5e24a3d120bac48c",
+  "mergeOrder":["2026-12-22-preview345-preflight.json#mergeOrder","2026-12-22-vertex-generation.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/coop/room_mod_placeholder_upload_kernel.hpp":"971f69af1a7d48d5fa2217c38bbc37a2079f15b289a8416b6ae997a285ff138f",
+    "src/coop/room_mod_placeholder_submit.hpp":"c3d577fac5f9e233bdcedc5c3c341149fe678ce529311b94bd58597c0d645f04"
+  },
+  "expectedHashes":29,"stagingTests":16,
+  "syntheticStaleUploadAcceptedBefore":true,
+  "asanUbsanPassed":["human_render_bridge","human_presentation","placeholder_submit","name_texture_lifetime"],
+  "syntheticReuse":["same-ledger","different-ledger"],
+  "liveStaleUploadObserved":false,"gpuWaitChanged":false,"freshnessMs":350
+}

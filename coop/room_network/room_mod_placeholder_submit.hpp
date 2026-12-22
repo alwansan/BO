@@ -5,6 +5,7 @@
 namespace blackcoop {
 struct ModPlaceholderLease {
   uint32_t header = 0, data = 0;
+  uint64_t generation = 0;
 };
 enum class ModPlaceholderSubmitResult { Rejected, Completed, Quarantined };
 struct ModBodyWaitObserver {

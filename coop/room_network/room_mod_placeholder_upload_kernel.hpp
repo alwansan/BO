@@ -3,9 +3,21 @@
 #include "kernel/kernel.h"
 #include "kernel/memory.h"
 #include "room_mod_placeholder_submit.hpp"
+#include <atomic>
 #include <cstring>
 #include <thread>
 namespace blackcoop {
+// Body and label ledgers can both receive recycled SDK addresses. This
+// process-local serial identifies a lease, not GPU completion or game RAM.
+inline uint64_t NextModVertexGeneration() noexcept {
+  static std::atomic<uint64_t> last{0};
+  auto value=last.load(std::memory_order_relaxed);
+  while(value!=UINT64_MAX) {
+    if(last.compare_exchange_weak(value,value+1,std::memory_order_relaxed))
+      return value+1;
+  }
+  return 0;
+}
 // Actual pinned SDK allocation bridge. Must outlive its pending leases and
 // remain on its original thread. Destruction never frees uncertain queued
 // memory. Explicit Drain after a backend recovery is required for quarantine.
@@ -23,7 +35,7 @@ class ModVertexUploadKernel {
   Entry *find(const ModPlaceholderLease &l) noexcept {
     for (auto &e : entries_)
       if (e.lease.header && e.lease.header == l.header &&
-          e.lease.data == l.data)
+          e.lease.data == l.data && e.lease.generation == l.generation)
         return &e;
     return nullptr;
   }
@@ -42,6 +54,9 @@ public:
       return false;
     for (auto &e : entries_)
       if (!e.lease.header) {
+        const auto generation=NextModVertexGeneration();
+        if (!generation)
+          return false;
         const auto data = mem::AllocContiguous(Bytes, 0, 0xFFFFFFFFu, 0x1000);
         if (!data)
           return false;
@@ -50,7 +65,7 @@ public:
           mem::FreeContiguous(data);
           return false;
         }
-        e = {{header, data}, false};
+        e = {{header, data, generation}, false};
         out = e.lease;
         return true;
       }
