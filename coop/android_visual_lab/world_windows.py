@@ -13,6 +13,10 @@ MARKERS = {
 }
 
 
+REPLAY_PARTS = ("before-prior-replay", "prior-replay", "prior-inner-present",
+                "after-prior-present", "replay-distributed")
+
+
 def markers(window):
     if not isinstance(window, dict) or set(window) != set(MARKERS):
         return None
@@ -124,9 +128,7 @@ def compare_eye_gaps(summary):
             elif queue == 0 and present & 2:
                 row.append("queue-unresolved")
             if replay:
-                parts = ("before-prior-replay", "prior-replay", "prior-inner-present",
-                         "after-prior-present", "replay-distributed")
-                row.extend(label for bit, label in enumerate(parts) if replay & (1 << bit))
+                row.extend(label for bit, label in enumerate(REPLAY_PARTS) if replay & (1 << bit))
             elif replay == 0 and queue & 8:
                 row.append("replay-unresolved")
             result.append(row)
@@ -134,6 +136,31 @@ def compare_eye_gaps(summary):
 
     return {key: {role: decode(_window(groups[key], role))
                   for role in MARKERS} for key in compare_windows(summary)}
+
+
+def replay_counts(eye):
+    """Count each Q8 sample once, keeping simultaneous R bits together."""
+    totals = dict.fromkeys(MARKERS)
+    segments = (*REPLAY_PARTS, "replay-unresolved")
+    for viewer in MARKERS:
+        windows = [window[viewer] for window in eye.values()]
+        if not windows or any(rows is None for rows in windows):
+            continue
+        counts = {"samples": 0, "prior_frame_wait": 0, "overlap": {}, "deferred_overlap": {}}
+        for rows in windows:
+            counts["samples"] += len(rows)
+            for row in rows:
+                if "prior-frame-wait" not in row:
+                    continue
+                counts["prior_frame_wait"] += 1
+                label = "+".join(part for part in segments if part in row) or "not-instrumented"
+                for key in ("overlap", "deferred_overlap"):
+                    if key == "deferred_overlap" and "body-deferred" not in row:
+                        continue
+                    counts[key][label] = counts[key].get(label, 0) + 1
+        if counts["samples"] <= 360:
+            totals[viewer] = counts
+    return totals
 
 
 def present_counts(report):
@@ -207,16 +234,21 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--present", action="store_true", help="include separate Present call totals")
     parser.add_argument("--eye", action="store_true", help="include sampled native eye gap segments")
+    parser.add_argument("--replay", action="store_true", help="group prior-frame waits by worker overlap")
     parser.add_argument("--movement", action="store_true", help="sum missing requests over two measured gestures")
     args = parser.parse_args()
     summary = json.load(sys.stdin)
     result = compare_windows(summary)
-    if args.present or args.eye or args.movement:
+    if args.present or args.eye or args.movement or args.replay:
         result = {"windows": result}
         if args.present:
             result["present"] = compare_present(summary)
-        if args.eye:
-            result["eye"] = compare_eye_gaps(summary)
+        if args.eye or args.replay:
+            eye = compare_eye_gaps(summary)
+            if args.eye:
+                result["eye"] = eye
+            if args.replay:
+                result["replay"] = replay_counts(eye)
         if args.movement:
             result["movement_requests"] = movement_requests(summary)
     print(json.dumps(result, indent=2))

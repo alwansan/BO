@@ -1,0 +1,10 @@
+{
+  "date":"2026-12-22","base":"51e3794399e6a79f1c139bd6bc021b638763af9d",
+  "run":51089041683,"job":157753904001,"statusAtCheck":"in_progress",
+  "analysisOnly":true,"visualTests":221,"unchangedDefaultComparison":[342,343,344,345,346,347,348,349,350,351],
+  "order":["host","guest"],
+  "legacy":{"348":{"slow":[24,26],"Q8":[18,13],"W32andQ8":[8,0]},
+            "349":null,"350":null,"351":{"slow":[19,19],"Q8":[14,1],"W32andQ8":[13,0]}},
+  "limits":"Legacy Q8 lacks R. Count each sampled wait once even with multiple R bits. Deferred subset overlaps totals. Missing windows or over 360 samples invalidate viewer totals. No screenshot attribution or GPU causation.",
+  "sharedGameplayVerified":false
+}

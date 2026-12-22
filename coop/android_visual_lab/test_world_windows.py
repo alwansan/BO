@@ -5,6 +5,30 @@ from world_windows import compare_present, compare_windows, present_counts
 
 
 class WorldWindowsTest(unittest.TestCase):
+    def test_replay_overlap_counts_only_complete_viewer_histories(self):
+        from world_windows import compare_eye_gaps, replay_counts
+        self.assertEqual(replay_counts({}), {"host": None, "guest": None})
+        events = [[4, 8, 32, 2, 8, 6], [4, 8, 0, 2, 10, 0],
+                  [4, 8, 32, 2, 8], [4, 8, 0, 2, 8, 16], [4, 8, 32, 2, 2, 0]]
+        samples = [{"eye_gaps": {"host": events, "guest": []}},
+                   {"eye_gaps": {"host": [], "guest": None}}]
+        def counts():
+            return replay_counts(compare_eye_gaps({"body_settle": {"samples": samples}}))
+        combined = "prior-replay+prior-inner-present"
+        deferred = {combined: 1, "not-instrumented": 1}
+        self.assertEqual(counts(), {"guest": None, "host": {
+            "samples": 5, "prior_frame_wait": 4, "deferred_overlap": deferred,
+            "overlap": {**deferred, "replay-unresolved": 1, "replay-distributed": 1}}})
+        samples[1]["eye_gaps"]["guest"] = []
+        for bad in ([4, 8, 32, 2, 8, True], [4, 8, 32, 2, 2, 4], [4, 8, 32, 2, 8, 17]):
+            samples[1]["eye_gaps"]["host"] = [bad]
+            self.assertIsNone(counts()["host"])
+            self.assertEqual(counts()["guest"]["samples"], 0)
+        samples[1]["eye_gaps"]["host"] = [16] * 355
+        self.assertEqual(counts()["host"]["samples"], 360)
+        samples[1]["eye_gaps"]["host"].append(16)
+        self.assertIsNone(counts()["host"])
+
     def test_movement_requires_both_endpoints_and_complete_viewer_counts(self):
         from world_windows import movement_requests
         roles = ["host", "guest"]

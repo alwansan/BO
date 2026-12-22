@@ -1,3 +1,6 @@
+## 2026-12-22 — [زوج 352](https://github.com/alwansan/BO/actions/runs/51089041683/job/157753904001) جارٍ عند 362a1de. لا تكرر 304–352 أو أرشيف 347 و350. أبقِ مراقبة 294.
+عند الاكتمال افحص الانضمام وStart والفيلم وREADY/COMMIT والتحكم والاتجاه والنهايتين ثم `world_windows.py --present --eye --movement --replay`. راجع [حدود العد](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-replay-counts.json) وفحوص التحليل. لا تمدد 350ms أو تعوض النهايات أو تفعّل الكتابات. تحقق من `sdk_resource_witness` في البناء اللاحق فقط.
+
 ## 2026-12-22 — تابع [زوج 352](https://github.com/alwansan/BO/actions/runs/51089041683/job/157753904001) عند 362a1de. لا تكرر 304–352 أو أرشيف 347 و350. أبقِ مراقبة 294.
 نجح [بناء 352](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview352-build.json) عند 4cef7fb و79 اختبارًا. افحص الانضمام وStart وREADY/COMMIT والتحكم والاتجاه والنهايتين و`world_windows.py --present --eye --movement` وR عند Q8. حافظ على 350ms ومنع تعويض اللقطات والكتابات. في 350–352 تطابق 31 ملفًا في الأرشيف و32 في السجل؛ تحقق من `sdk_resource_witness` في البناء اللاحق.
 
