@@ -1,0 +1,19 @@
+{
+  "date":"2026-12-22","base":"4467ced6ee61915a653840addebf5ba79ee31773",
+  "voicePassed":[51157603722,51157603356,51157603476,51157603318],
+  "review":{"run":51157603511,"job":157994139197,"artifact":17587694140,"result":"framing 12 12 0 1 0 0",
+    "interpretation":"12 saved grace PNGs per role; next capture host first. Host log has a Killing marker, not time-correlated with failure."},
+  "metadata354":17583319498,"localPackagingMatches354":135,
+  "symbols354":{"BinkDoFrame":0,"BinkNextFrame":0,"BinkWait":0,"BinkGetSummary":0},
+  "sdk":"99078b119b5d5e0d1d6afb1390e29437c0c984c0",
+  "bindingSource":"tools/recomp/main.cpp:102-104,166-167; tools/recomp/codegen_emit.cpp:205-214",
+  "correction":"354 guest B and I zero masks do not measure decoder inactivity. Configured zero symbols receive placeholders. Generated HAS bits were not sampled in 354.",
+  "mergeOrder":["2026-12-22-bink-scope.json#mergeOrder","2026-12-22-grace-film-bindings.json#replaceOrAdd"],
+  "replaceOrAdd":{"config/game.toml":"a663bcd8ab191b6c69a9b96e6bd93c9046d2990bbbdd10fc6cce01b3891aba40","src/game/hooks.cpp":"725d6c0e68b8f25a4d106ee846497af9e8509c58ff8703c9176f317fdcb4e3b6"},
+  "expectedMatches":{"changed_packaging":33,"sdk_resource_witness":2},
+  "tests":{"visual":226,"staging":19,"asanUbsanFakeClockSamples":28,"bindingAndSourceCombinations":16},
+  "H":{"1":"generated DoFrame binding","2":"generated NextFrame binding"},
+  "J":{"1":"movie source changed between stock callbacks","2":"null source observed"},
+  "limits":"No new guest reads or writes. Neither a stable source nor changed source proves playback. Single non-PTY capture remains runtime unverified. Prior complete film counters never replace final snapshots.",
+  "sharedGameplayVerified":false
+}

@@ -364,6 +364,30 @@ class SceneGapTests(unittest.TestCase):
         self.assertEqual(trace(*([pulse]*10))[key], [0]*8)
         self.assertEqual(trace(pulse.replace(b"C4", b"C3")), {"status": "invalid_film_trace"})
 
+    def test_film_source_and_generated_bink_bindings(self):
+        from scene_gap_summary import summarize_film_interval
+        start = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"
+        old = b"BO_FILM_SAMPLE_C4_V3_F0_T2_M4_B0_A3_S0_D0_I0"
+        def trace(*items):
+            return summarize_film_interval(self.before, snap(self.anchor,
+                *(row(i+2, v) for i, v in enumerate((start, *items)))), include_last=True)
+        for h in range(4):
+            pulse = old+b"_H%d_J0" % h
+            for mask in range(4):
+                result = trace(pulse, pulse[:-1]+b"%d" % mask)
+                self.assertEqual(result["bink_binding_mask"], h)
+                self.assertEqual(result["playing_source_intervals"],
+                                 dict(changed=mask & 1, missing=mask >> 1, intervals=1))
+                self.assertEqual(result["playing_source_mask_tail"], [mask])
+                self.assertEqual(bool(result["playing_bink_intervals"]), h == 3)
+                self.assertEqual("playing_bink_scope_intervals" in result, h == 3)
+                self.assertEqual(result["playing_callback_intervals"]["unchanged"], 1)
+                self.assertEqual(result["playing_mixer_intervals"]["put-ok"], 1)
+            for gap in (start, old, pulse.replace(b"F0", b"F1")):
+                self.assertNotIn("playing_source_intervals", trace(pulse, gap, pulse))
+        for bad in (b"_H0", b"_H4_J0", b"_H0_J4", b"_J1", b"_H0_J0"):
+            self.assertEqual(trace(pulse, old+bad), {"status":"invalid_film_trace"})
+
     def test_bink_entry_and_occupancy_are_independent_of_returns(self):
         from scene_gap_summary import summarize_film_interval
         start = b"BO_STAGE_OPEN_DIAG_R4_C0_W0_B1_E1"

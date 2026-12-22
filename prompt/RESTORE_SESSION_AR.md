@@ -1,3 +1,6 @@
+## 2026-12-22 — نجحت فحوص 4467ced الأربعة. حُسم [أرشيف 354](https://github.com/alwansan/BO/actions/runs/51157603511/job/157994139197): framing بعد 12 زوجًا. رموز Bink صفر في الإعداد؛ لا تفسّر I/B كدليل توقف. لا تكرر 304–354 أو مراجعات 347 و350 و354. أبق مراقبة 294.
+تحقق من فحوص [التقاط الانتظار وربط الفيلم](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-grace-film-bindings.json) والشهادة والفرع والحجوزات قبل بناء 355 مرة واحدة وتحديث المتابعة فورًا. طابق 33+2 عبر `2026-12-22-grace-film-bindings.json#mergeOrder`. افحص H وJ وD، ولا تستبدل اللقطات أو تغيّر 350ms أو تتخط الفيلم أو تفعّل الكتابات.
+
 ## 2026-12-22 — فشل [زوج 354](https://github.com/alwansan/BO/actions/runs/51149971414/job/157967614748) عند 8cabdf9 بخطأ ValueError بعد Start و12 زوجًا إضافيًا. الضيف PREPARE و46 فترة I/B/D صفرية. عينة المضيف النهائية غائبة ولا حركة أو V.
 راجع [تصنيف أرشيف 354](https://github.com/alwansan/BO/actions/workflows/black-coop-354-grace-review.yml) وفحوص الصوت المنفصلة. نجحت فحوص 0b353fe الأربعة. لا تكرر 304–354 أو مراجعات 347 و350 و354. أبق مراقبة 294 و350ms والنهايات الأصلية ومنع الكتابات وتخطي الفيلم.
 

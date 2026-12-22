@@ -425,7 +425,7 @@ def observe_skip_video(text, name):
     # One process-wide budget, with independent pre/post classification history.
     helper = '''static void ObserveOriginalSkipVideo(unsigned stage, bool pressed, bool skip,
                                      bool background, unsigned state, bool intro,
-                                      unsigned timing = 0, unsigned index = 0) {
+                                      unsigned timing = 0, unsigned index = 0, unsigned source = 0) {
     static std::mutex mutex;
     static unsigned transitions = 0;
     static unsigned previous[2] = {~0u, ~0u};
@@ -442,6 +442,10 @@ def observe_skip_video(text, name):
         static unsigned callbacks = 0, priorPulses = 0, priorPauses = 0;
         // Only export changes between stock callbacks, never the film index.
         static unsigned lastIndex = 0, changes = 0;
+        static unsigned lastSource = 0, sourceChanges = 0;
+        if (samples && source != lastSource) sourceChanges |= 1u;
+        if (!source) sourceChanges |= 2u;
+        lastSource = source;
         if (samples && index != lastIndex) changes |= 1u;
         if (background || state != kFilmPlaying) changes |= 2u;
         if (pressed) changes |= 4u;
@@ -469,8 +473,10 @@ def observe_skip_video(text, name):
                 | (roomBinkInside[1].load(std::memory_order_relaxed) ? 8u : 0u);
             const unsigned mixer = roomMixerActivity.exchange(0u, std::memory_order_relaxed);
             const unsigned streams = roomStreamActivity.exchange(0u, std::memory_order_relaxed);
-            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u", phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight);
+            constexpr unsigned bindings = HAS_BinkDoFrame | (HAS_BinkNextFrame << 1);
+            LOGR("BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u", phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges);
             changes = 0;
+            sourceChanges = 0;
         }
     }
     if (transitions >= 32 || previous[stage] == value) return;
@@ -485,7 +491,7 @@ def observe_skip_video(text, name):
     # Capture only the two existing stock RHS values. No additional guest
     # memory access, clock changes or synthetic skip requests.
     observed = SKIP_VIDEO.replace(
-        '    if (uint32_t movie = R32(player);', '    unsigned timing = 0;\n    if (uint32_t movie = R32(player);').replace(
+        '    if (uint32_t movie = R32(player); movie &&', '    unsigned timing = 0;\n    const uint32_t movie = R32(player);\n    if (movie &&').replace(
         '        G<float>(movie + kMovieFrameLength) = G<float>(kGameFrameTime);',
         '''        const float length = G<float>(kGameFrameTime);
         G<float>(movie + kMovieFrameLength) = length;''').replace(
@@ -495,7 +501,7 @@ def observe_skip_video(text, name):
         timing = 1u + unsigned(length > 0.f && length <= 1.f)
                     + 2u * unsigned(step > 0.f && step <= 1.f);''').replace(
         '    if (background || state < 2 || state > kFilmPlaying) return;',
-        '    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing, film);\n'
+        '    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing, film, movie);\n'
         '    if (background || state < 2 || state > kFilmPlaying) return;').replace(
         '    if (pressed || (game::Opt().skip_intros && intro))',
         '    ObserveOriginalSkipVideo(1, pressed, game::Opt().skip_intros, background, state, intro);\n'

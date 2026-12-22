@@ -282,12 +282,15 @@ public class IsoResult {
             body=text.split('void SkipVideo(X86Context&, uint8_t*) {',1)[1].split('\n}',1)[0]
             self.assertEqual(body.count('SkipPressed()'),1)
             self.assertNotIn('input::Poll',body)
-            pre='    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing, film);\n'
+            pre='    ObserveOriginalSkipVideo(0, pressed, game::Opt().skip_intros, background, state, false, timing, film, movie);\n'
             post='    ObserveOriginalSkipVideo(1, pressed, game::Opt().skip_intros, background, state, intro);\n'
             self.assertLess(body.index(pre),body.index('if (background ||'))
             self.assertLess(body.index('bool intro ='),body.index(post))
             self.assertLess(body.index(post),body.index('if (pressed ||'))
             stock=body.replace(pre,'').replace(post,'').replace('    unsigned timing = 0;\n','')
+            self.assertEqual(body.count('R32(player)'),1)
+            stock=stock.replace('    const uint32_t movie = R32(player);\n    if (movie &&',
+                                '    if (uint32_t movie = R32(player); movie &&')
             for local,source,target in (('length','kGameFrameTime','kMovieFrameLength'),
                                         ('step','game_object + kGameClockStep','kMovieClockStep')):
                 stock=stock.replace(f'        const float {local} = G<float>({source});\n'
@@ -300,9 +303,12 @@ public class IsoResult {
             self.assertEqual(text.count('roomVblankPulses.fetch_add('), 1)
             self.assertIn('W32(kDevice + XDK_CDevice_VBlankCount, count);\n        roomVblankPulses.fetch_add(', text)
             self.assertIn('const unsigned activity = events & 15u;',helper)
-            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u", '
-                          'phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight);\n'
-                          '            changes = 0;',helper)
+            self.assertIn('HAS_BinkDoFrame | (HAS_BinkNextFrame << 1)',helper)
+            self.assertIn('if (samples && source != lastSource) sourceChanges |= 1u;',helper)
+            self.assertIn('if (!source) sourceChanges |= 2u;',helper)
+            self.assertIn('BO_FILM_SAMPLE_C%u_V%u_F%u_T%u_M%u_B%u_A%u_S%u_D%u_I%u_H%u_J%u", '
+                          'phase, pace, focus, calls, timing, activity, mixer, streams, changes, callsInFlight, bindings, sourceChanges);\n'
+                          '            changes = 0;\n            sourceChanges = 0;',helper)
             self.assertIn('if (samples && index != lastIndex) changes |= 1u;',helper)
             self.assertIn('if (background || state != kFilmPlaying) changes |= 2u;',helper)
             self.assertIn('if (pressed) changes |= 4u;',helper)

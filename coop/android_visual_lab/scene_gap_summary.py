@@ -533,6 +533,9 @@ def summarize_film_interval(before, after, *, include_last=False):
     previous_instrumented = False
     scope_counts, scope_tail = {}, []
     previous_scope = False
+    bindings = None
+    source_counts, source_tail = {}, []
+    previous_source = False
     sample_count = 0
     launches = continuous_playing = 0
     last_sample_paced = False
@@ -562,6 +565,9 @@ def summarize_film_interval(before, after, *, include_last=False):
                 scope_counts.clear()
                 scope_tail.clear()
                 previous_scope = False
+                source_counts.clear()
+                source_tail.clear()
+                previous_source = False
                 launches += 1
                 continuous_playing = 0
                 last_sample_paced = False
@@ -571,10 +577,15 @@ def summarize_film_interval(before, after, *, include_last=False):
             if payload.startswith(b"BO_FILM_SAMPLE"):
                 pulse = re.fullmatch(rb"BO_FILM_SAMPLE_C([0-5])(?:_V([0-3])_F([0-2])_T([0-2])"
                                      rb"(?:_M([0-4])(?:_B([0-9]|1[0-5])(?:_A([0-7])(?:_S([0-9]|1[0-5])"
-                                     rb"(?:_D([0-7])(?:_I([0-9]|1[0-5]))?)?)?)?)?)?)?", payload)
+                                     rb"(?:_D([0-7])(?:_I([0-9]|1[0-5])(?:_H([0-3])_J([0-3]))?)?)?)?)?)?)?)?", payload)
                 if not pulse or sample_count >= 180:
                     return {"status": "invalid_film_trace"}
                 sample_count += 1
+                if pulse[11] is not None:
+                    current = int(pulse[11])
+                    if bindings is not None and bindings != current:
+                        return {"status": "invalid_film_trace"}
+                    bindings = current
                 if pulse[5] not in (None, b"0") and pulse[1] in (b"1", b"2", b"5"):
                     return {"status": "invalid_film_trace"}
                 # The emitting prefilter includes the current callback in D.
@@ -594,12 +605,15 @@ def summarize_film_interval(before, after, *, include_last=False):
                     # samples. Mixed holds and returns have no internal order.
                     unpaused = pulse[1] == b"4" and pulse[3] == b"0"
                     playing = pulse[6] is not None and unpaused
-                    adjacent_bink = playing and previous_bink_playing
+                    # Missing SDK symbols use placeholder addresses. Zero masks
+                    # cannot measure decoder silence without both bindings.
+                    covered = playing and pulse[11] in (None, b"3")
+                    adjacent_bink = covered and previous_bink_playing
                     if adjacent_bink:
                         bink_tail.append(int(pulse[6]))
                     else:
                         bink_tail.clear()
-                    previous_bink_playing = playing
+                    previous_bink_playing = covered
                     # Only compare adjacent instrumented, unpaused samples.
                     # The SDL mixer serves the entire game, including menus.
                     mixer_playing = playing and pulse[7] is not None
@@ -637,7 +651,7 @@ def summarize_film_interval(before, after, *, include_last=False):
                     previous_instrumented = instrumented
                     # Occupancy is instantaneous. Repeated bits cannot establish
                     # that the same call persisted across samples.
-                    scoped = instrumented and pulse[10] is not None
+                    scoped = covered and pulse[10] is not None
                     if previous_scope and scoped:
                         mask = int(pulse[10])
                         scope_tail.append(mask)
@@ -649,6 +663,16 @@ def summarize_film_interval(before, after, *, include_last=False):
                     else:
                         scope_tail.clear()
                     previous_scope = scoped
+                    sourced = unpaused and pulse[12] is not None
+                    if previous_source and sourced:
+                        mask = int(pulse[12])
+                        source_tail.append(mask)
+                        for key, bit in (("changed", 1), ("missing", 2)):
+                            source_counts[key] = source_counts.get(key, 0) + int(bool(mask & bit))
+                        source_counts["intervals"] = source_counts.get("intervals", 0) + 1
+                    else:
+                        source_tail.clear()
+                    previous_source = sourced
                     if previous_unpaused and unpaused:
                         # Keep the endpoint diagnostics, but don't credit a
                         # known interruption toward extra journal observation.
@@ -699,6 +723,9 @@ def summarize_film_interval(before, after, *, include_last=False):
                 "playing_timing_counts": timing_counts,
                 "playing_bink_intervals": bink_counts,
                 "playing_bink_mask_tail": bink_tail[-8:],
+                **({"bink_binding_mask": bindings} if bindings is not None else {}),
+                **({"playing_source_intervals": source_counts,
+                    "playing_source_mask_tail": source_tail[-8:]} if source_counts else {}),
                 **({"playing_bink_scope_intervals": scope_counts,
                     "playing_bink_scope_tail": scope_tail[-8:]} if scope_counts else {}),
                 "playing_mixer_intervals": mixer_counts,

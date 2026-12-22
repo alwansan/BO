@@ -1340,7 +1340,7 @@ class RoomPanelTests(unittest.TestCase):
                     device.capture("open-room")
                 ui.assert_called_once()
                 self.assertFalse((Path(folder)/"02-open-room.png").exists())
-        for stage in ("after-host-move", "after-guest-move"):
+        for stage in ("after-host-move", "after-guest-move", "scene-grace", "after-start"):
             for data in (frame, frame[:-1], frame+b"extra", frame[:42]+bytes([frame[42]^1])+frame[43:]):
                 with tempfile.TemporaryDirectory() as folder, \
                      patch("dual_runner.fresh_ui_xml", return_value=xml) as ui:
@@ -1636,6 +1636,39 @@ class SceneGraceTests(unittest.TestCase):
             self.assertEqual(grace["guest"]["film_counts"], [49, other["post_launch_samples"]])
             self.assertNotIn("extra_journal_samples", grace)
             self.assertEqual(capture.call_count, 32)
+
+    def test_grace_capture_failure_keeps_only_prior_pair_diagnostics(self):
+        from dual_runner import observe_late_scene
+        from unittest.mock import Mock, call
+        side = dict(status="observed", observedChecklist=["prepare"],
+                    diagnostics=["menu-confirm", "difficulty-normal"])
+        pending = dict(host=side, guest=side)
+        for failed in (0, 1):
+            devices = [Mock(), Mock()]
+            report = {}
+            for i, device in enumerate(devices):
+                image = Mock()
+                image.read_bytes.return_value = b"private"
+                device.capture.side_effect = [(image, None)]*12 + [
+                    ValueError("private") if i == failed else (image, None)]
+            with patch("dual_runner.time.sleep"), patch("dual_runner.cinematic_overlay", return_value=True), \
+                 patch("dual_runner.capture_scene_snapshot", side_effect=range(24)), \
+                 patch("dual_runner.summarize_story_pair", return_value=pending), \
+                 patch("dual_runner.summarize_film_interval", side_effect=[
+                     {"post_launch_samples": 42, "private": "private"},
+                     {"status": "snapshot_unavailable"}]) as film, self.assertRaises(ValueError):
+                observe_late_scene(devices, (100, 101), pending, report)
+            grace = report["scene_grace"]
+            self.assertEqual(grace["samples"], 12)
+            self.assertEqual(grace["capture_failure"], dict(role=("host", "guest")[failed],
+                                                              sample=13, type="ValueError"))
+            self.assertEqual(film.call_args_list, [call(100, 22, include_last=True),
+                                                    call(101, 23, include_last=True)])
+            self.assertEqual(grace["last_complete_film"]["host"], {"post_launch_samples": 42})
+            self.assertNotIn("private", str(report))
+            self.assertEqual([d.capture.call_count for d in devices], [13, 12+failed])
+            for device in devices:
+                device.press.assert_not_called()
 
     def test_confirmed_pair_or_asymmetric_scene_gets_read_only_grace(self):
         from dual_runner import waiting_for_scene, observe_late_scene

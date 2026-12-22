@@ -324,7 +324,8 @@ class Device:
             # 347: guest PNG framing failed at the host gesture endpoint.
             # Use non-PTY shell v2 for separate stderr and remote exit status.
             # One read only; never replace an endpoint after validation fails.
-            transport = ("shell", "-T") if stage in ("after-host-move", "after-guest-move") else ("exec-out",)
+            checked = stage in ("after-host-move", "after-guest-move", "scene-grace", "after-start")
+            transport = ("shell", "-T") if checked else ("exec-out",)
             data = self.adb(*transport, "screencap", "-p")
             check_screencap(data)
         except (RuntimeError, ValueError, subprocess.TimeoutExpired):
@@ -518,12 +519,28 @@ def observe_late_scene(devices, before, progress, summary):
     limit = 16 if both_loading else 8
     deadline = time.monotonic() + (360 if both_loading else 240)
     prior_counts = None
+    last_pair = None
     for _ in range(limit):
         if time.monotonic() + 15 > deadline:
             break
         time.sleep(15)
         for role, device in zip(("host", "guest"), devices):
-            image, _ = device.capture("scene-grace", pixels_only=True)
+            try:
+                image, _ = device.capture("scene-grace", pixels_only=True)
+            except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
+                report["capture_failure"] = {"role": role, "sample": report["samples"] + 1,
+                                             "type": type(exc).__name__}
+                # 354: the final host snapshot was unavailable. Preserve only
+                # prior diagnostic counts, never substitute them for current gates.
+                if last_pair is not None:
+                    prior = report["last_complete_film"] = {}
+                    for side, start, end in zip(("host", "guest"), before, last_pair):
+                        film = summarize_film_interval(start, end, include_last=True)
+                        prior[side] = {key: film[key] for key in (
+                            "status", "launches", "post_launch_samples", "playing_bink_intervals",
+                            "playing_bink_scope_intervals", "playing_callback_intervals",
+                            "bink_binding_mask", "playing_source_intervals") if key in film}
+                raise
             data = image.read_bytes()
             view = report.setdefault(role, {"changed_frames": 0, "pause_glyph": 0, "decode_errors": 0})
             if role in previous and data != previous[role]:
@@ -535,6 +552,7 @@ def observe_late_scene(devices, before, progress, summary):
                 view["decode_errors"] += 1
         report["samples"] += 1
         host, guest = map(capture_scene_snapshot, devices)
+        last_pair = host, guest
         progress = summarize_story_pair(before[0], host, before[1], guest)
         if not waiting_for_scene(progress):
             break
