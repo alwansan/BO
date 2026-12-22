@@ -152,26 +152,26 @@ public:
   if(!live(io))return false;
   auto* word=io.MapControllerSource(ctl);
   uint32_t current=0;
-  if(!word||!live(io)||!io.Read32(ctl+0xA8u,current)||current!=first)return false;
+  if(!word||!live(io)||!io.Read32(ctl+0xA8u,current)||current!=first||!live(io))return false;
+  // Once touched, a throwing readback must not permit a second swap.
+  poisoned_=true;
   *word=first?extra:0u;entered_=true;
-  if(!io.Read32(ctl+0xA8u,current)||current!=(first?extra:0u)){
-   poisoned_=true;return false;
-  }
+  if(!io.Read32(ctl+0xA8u,current)||current!=(first?extra:0u)||!live(io))return false;
+  poisoned_=false;
   return true;
  }
  template<class IO>bool Restore(IO& io){
   if(!owner()||!entered_||poisoned_)return false;
+  // Restoration is single-use even if a provider throws before the write.
+  poisoned_=true;
   uint32_t current=0;
-  if(!live(io)||!io.Read32(ctl_+0xA8u,current)||current!=(first_?extra_:0u)){
-   poisoned_=true;return false;
-  }
+  const auto expected=first_?extra_:0u;
+  if(!live(io)||!io.Read32(ctl_+0xA8u,current)||current!=expected||!live(io))return false;
   auto* word=io.MapControllerSource(ctl_);
-  if(!word||!live(io)||!io.Read32(ctl_+0xA8u,current)||current!=(first_?extra_:0u)){
-   poisoned_=true;return false;
-  }
+  if(!word||!live(io)||!io.Read32(ctl_+0xA8u,current)||current!=expected||!live(io))return false;
   *word=first_;
-  if(!io.Read32(ctl_+0xA8u,current)||current!=first_){poisoned_=true;return false;}
-  entered_=false;return true;
+  if(!io.Read32(ctl_+0xA8u,current)||current!=first_||!live(io))return false;
+  entered_=poisoned_=false;return true;
  }
 };
 // Original source +C points to its input component. The pinned BLACK

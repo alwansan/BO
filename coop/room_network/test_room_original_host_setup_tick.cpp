@@ -202,12 +202,41 @@ int main(){
    uint32_t source=0x600000u;
    uint64_t ctlGen=1,firstGen=2,extraGen=3;
    bool owned=true;
-   bool Read32(uint32_t p,uint32_t& v){if(p!=0x7000A8u)return false;v=source;return true;}
+   unsigned reads=0,revokeAt=0,fault=0;
+   bool Read32(uint32_t p,uint32_t& v){
+    if(p!=0x7000A8u)return false;
+    v=source;
+    if(++reads==revokeAt){
+     switch(fault){
+      case 0:++ctlGen;break;
+      case 1:++firstGen;break;
+      case 2:++extraGen;break;
+      case 3:owned=false;break;
+      default:throw 1;
+     }
+    }
+    return true;
+   }
    uint64_t ControllerGeneration(uint32_t p){return p==0x700000u?ctlGen:0;}
    uint64_t InputGeneration(uint32_t p){return p==0x600000u?firstGen:p==0x800000u?extraGen:0;}
    bool OwnsHumanInput(uint32_t p){return owned&&p==0x800000u;}
    uint32_t* MapControllerSource(uint32_t p){return p==0x700000u?&source:nullptr;}
   } io;
+  for(unsigned read=2;read<=6;++read)for(unsigned fault=0;fault<5;++fault){
+   SourceIO probe;probe.revokeAt=read;probe.fault=fault;
+   OriginalHumanControllerSource test;
+   bool accepted=false;
+   try{
+    accepted=test.Enter(probe,0x700000u,0x800000u);
+    if(read>=4){
+     assert(accepted);
+     accepted=false;
+     accepted=test.Restore(probe);
+    }
+   }catch(int){assert(fault==4);}
+   assert(probe.source==((read==2||read==6)?0x600000u:0x800000u));
+   assert(!accepted&&test.Quarantined()==(read>=3));
+  }
   OriginalHumanControllerSource scope;
   io.owned=false;
   assert(!scope.Enter(io,0x700000u,0x800000u)&&io.source==0x600000u);

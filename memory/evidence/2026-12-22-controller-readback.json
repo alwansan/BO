@@ -1,0 +1,12 @@
+{
+  "date":"2026-12-22","base":"c6ecebc5aaa2ee2f03bc82fc389355689e0515b9",
+  "padBindingPassed":[51137967337,51137967243,51137967279,51137967396],
+  "mergeOrder":["2026-12-22-pad-binding.json#mergeOrder","2026-12-22-controller-readback.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_setup_tick.hpp":"aede0b877c6f1b6f51152be0bf743ac412ea38ccf6f738ddffca5b0dc71811ec"},
+  "priorFailure":"Controller generation changed during final pre-entry read; source word changed despite revocation.",
+  "synthetic":{"reads":[2,3,4,5,6],"faults":["controller-generation","donor-generation","extra-generation","ownership","exception"],"cases":25,"asanUbsan":true},
+  "stagingTests":19,"stagedPaths":33,"changedPaths":1,"includedIn353":false,
+  "pair353":51136622147,"job":157921108989,"statusAtCheck":"in_progress",
+  "limits":"Synthetic serial IO. Real generation provider and teardown unverified. Additional ports remain disabled.",
+  "sharedGameplayVerified":false
+}
