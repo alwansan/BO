@@ -1608,6 +1608,29 @@ X86_FUNC(sub_001EBD60) {
     replay=originals[threaded].decode('utf-8').replace('\r\n','\n')
     replay=once(replay,'#include "gpu/backend.h"',
                 '#include "gpu/backend.h"\n#include "coop/room_original_frame_continuity_contract.hpp"\n#include <SDL3/SDL_timer.h>',threaded)
+    replay=once(replay,'    std::atomic<uint64_t> done_{0};',
+                '''    blackcoop::OriginalPresentReplay latestReplay_{}, previousReplay_{};
+    std::atomic<uint64_t> done_{0};''',threaded)
+    replay=once(replay,'            for (const Cmd& c : b->cmds) Execute(*b, c);',
+                '''            blackcoop::OriginalPresentReplay sample{};
+            if (!b->cmds.empty() && b->cmds.back().op == Op::Present) {
+                sample.id = b->id;
+                sample.begin = SDL_GetTicks();
+            }
+            for (const Cmd& c : b->cmds) {
+                if (c.op == Op::Present) {
+                    if (&c != &b->cmds.back()) sample.id = 0;
+                    sample.present = SDL_GetTicks();
+                }
+                Execute(*b, c);
+            }
+            if (sample.id) sample.returned = SDL_GetTicks();''',threaded)
+    replay=once(replay,'                done_.store(id);',
+                '''                if (sample.id) {
+                    previousReplay_ = latestReplay_;
+                    latestReplay_ = sample;
+                }
+                done_.store(id);''',threaded)
     anchor='''        uint64_t id = Submit();
         g_perf_capture_ns += Ns(t);
         // the title records one frame while the one before it draws
@@ -1621,8 +1644,16 @@ X86_FUNC(sub_001EBD60) {
         const auto waitStart = SDL_GetTicks();
         Wait(last_present_, WaitFor::Frame, nullptr);
         const auto waitEnd = SDL_GetTicks();
+        unsigned overlap = 0;
+        if (waitEnd > waitStart && waitEnd - waitStart > 350u) {
+            std::unique_lock lock(m_, std::try_to_lock);
+            if (lock.owns_lock()) {
+                const auto& prior = latestReplay_.id == last_present_ ? latestReplay_ : previousReplay_;
+                overlap = prior.Overlap(last_present_, waitStart, waitEnd);
+            }
+        }
         blackcoop::OriginalLocalFrameGapTrace().PresentQueue(
-            submitStart, submitEnd, waitStart, waitEnd, last_present_ && last_present_ < id);
+            submitStart, submitEnd, waitStart, waitEnd, last_present_ && last_present_ < id, overlap);
         last_present_ = id;''',threaded)
     for name in pending:
         if name not in originals and (root / name).exists():

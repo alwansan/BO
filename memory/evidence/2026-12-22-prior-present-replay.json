@@ -1,0 +1,16 @@
+{
+  "date":"2026-12-22","base":"035f415ad7a0bf2718a9c0894090f8bc2a772471",
+  "basePassed":[51077505968,51077505903],
+  "pair351":{"run":51077025014,"job":157712031748,"statusAt1431UTC":"in_progress","included":false},
+  "mergeOrder":["2026-12-22-pair-pose-order.json#mergeOrder","2026-12-22-prior-present-replay.json#replaceOrAdd"],
+  "replaceOrAdd":{
+    "src/coop/room_original_eye_witness.hpp":"f4afbc8fb636b03c195ef9018802305c438a1b047ae097dfbf27a07d2d485b62",
+    "src/coop/room_original_frame_continuity_contract.hpp":"b4ec108757682e0d33c9c020a15dcdf62374c3766015ab6a969a5b41585a9e53",
+    "src/d3d/render_thread.cpp":"d7d4f5f6cd2d4115beae34737a2fe430ac541a8efbd72fa8f002cbd4309a50da"
+  },
+  "thresholdMs":350,"requires":"Q & 8, same backend, exact previous present batch, ordered marks",
+  "R":{"0":"unresolved or inapplicable","1":"before prior batch replay","2":"replay before final Present","4":"final Present execution","8":"after final Present until wait returned","16":"distributed"},
+  "tests":{"visual":220,"staging":19,"asanUbsanOverlapCombinations":16,"stagedFakeClockCommands":9,"unchangedWorldWindows":[342,343,344,345,346,347,348,349,350]},
+  "limits":"Only elapsed overlap with wait. Scheduling can affect every segment. No GPU causation, fresh pose or frame-specific visibility proof. No change to wait, command order, freshness or engine writes.",
+  "runtimeVerified":false,"sharedGameplayVerified":false
+}

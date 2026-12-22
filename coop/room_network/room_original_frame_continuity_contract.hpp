@@ -77,6 +77,22 @@ public:
     }
 };
 
+// Per backend, under its existing batch lock. The current Present can
+// finish before the waiting thread resumes, so retain its predecessor.
+struct OriginalPresentReplay {
+    uint64_t id=0,begin=0,present=0,returned=0;
+    unsigned Overlap(uint64_t target,uint64_t start,uint64_t end) const noexcept {
+        if(!target || id!=target || end<start || end-start<=350u ||
+           !begin || begin>present || present>returned || returned>end)return 0;
+        const auto a=begin<start?start:begin;
+        const auto b=present<start?start:present;
+        const auto c=returned<start?start:returned;
+        const unsigned bits=(a-start>350u?1u:0u)|(b-a>350u?2u:0u)|
+                            (c-b>350u?4u:0u)|(end-c>350u?8u:0u);
+        return bits?bits:16u;
+    }
+};
+
 // Shadow telemetry for the actual eye/world callbacks. Counts observed
 // entry/post callbacks only, NOT complete lifetime coverage, original frame IDs,
 // elapsed game time, or authorization. Thread-local scope avoids cross-thread
@@ -85,7 +101,7 @@ struct OriginalFrameGapDiagnostic {
     bool report=false;
     unsigned gapBucket=0, entryBucket=0, postBucket=0, faults=0, skips=0;
     unsigned slowSegments=0, gridSegments=0, bodySegments=0, presentSegments=0;
-    unsigned queueSegments=0;
+    unsigned queueSegments=0,replaySegments=0;
 };
 // Missing eye-path sample reasons observed on this same thread. A bit is
 // negative diagnostic evidence only, never a lifetime or readiness token.
@@ -106,6 +122,7 @@ class OriginalFrameGapTrace final {
     unsigned presentStep_=0;
     uint64_t submitStart_=0,submitEnd_=0,frameWaitStart_=0,frameWaitEnd_=0;
     bool queueSeen_=false,queueValid_=false;
+    unsigned replay_=0;
     unsigned reports_=0;
     unsigned entries_=0, posts_=0, faults_=0, skips_=0;
     static unsigned Bucket(unsigned n) noexcept { return n==0?0u:n==1?1u:n<30?2u:3u; }
@@ -147,7 +164,8 @@ public:
         presentStart_=at;
     }
     void PresentQueue(uint64_t start,uint64_t submitted,uint64_t wait,uint64_t waited,
-                      bool priorBatch) noexcept {
+                      bool priorBatch,unsigned replay=0) noexcept {
+        replay_=replay<=16u?replay:0u;
         queueValid_=!queueSeen_ && priorBatch && presentStep_==1 && !entered_ &&
             presentStart_<=start && start<=submitted && submitted<=wait && wait<=waited;
         queueSeen_=true;
@@ -213,6 +231,7 @@ public:
                                     (frameWaitEnd_-frameWaitStart_>350u?8u:0u) |
                                     (presentEnd_-frameWaitEnd_>350u?16u:0u);
                                 if(!out.queueSegments) out.queueSegments=32u;
+                                if(out.queueSegments&8u)out.replaySegments=replay_;
                             }
                         }
                         if(deferred_)out.bodySegments=32u; // queued, no wait or completion claim

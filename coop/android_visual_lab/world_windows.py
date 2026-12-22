@@ -72,18 +72,23 @@ def compare_eye_gaps(summary):
         result = []
         for event in events:
             mask, grid, wait, present, queue = event, None, None, None, None
+            replay = None
             if isinstance(event, list):
-                if len(event) not in (2, 3, 4, 5) or any(type(x) is not int for x in event):
+                if len(event) not in (2, 3, 4, 5, 6) or any(type(x) is not int for x in event):
                     return None
                 mask, grid = event[:2]
                 if len(event) >= 4:
                     present = event[3]
                     if not 0 <= present <= 8 or (present and not grid & 8):
                         return None
-                    if len(event) == 5:
+                    if len(event) >= 5:
                         queue = event[4]
                         if not 0 <= queue <= 32 or (queue and not present & 2):
                             return None
+                        if len(event) == 6:
+                            replay = event[5]
+                            if not 0 <= replay <= 16 or (replay and not queue & 8):
+                                return None
                 if len(event) >= 3:
                     wait = event[2]
                     if wait == 32:
@@ -118,6 +123,12 @@ def compare_eye_gaps(summary):
                 row.extend(label for bit, label in enumerate(parts) if queue & (1 << bit))
             elif queue == 0 and present & 2:
                 row.append("queue-unresolved")
+            if replay:
+                parts = ("before-prior-replay", "prior-replay", "prior-inner-present",
+                         "after-prior-present", "replay-distributed")
+                row.extend(label for bit, label in enumerate(parts) if replay & (1 << bit))
+            elif replay == 0 and queue & 8:
+                row.append("replay-unresolved")
             result.append(row)
         return result
 

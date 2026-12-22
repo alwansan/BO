@@ -429,6 +429,62 @@ public class IsoResult {
             self.assertIn('Transition(im, layout);',probe)
             self.assertIn('Destroy(sample.buffer);',probe)
 
+    def test_prior_present_overlap_from_staged_worker(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=pathlib.Path(directory)
+            self.source(root)
+            prepare(root)
+            text=(root/'src/d3d/render_thread.cpp').read_text()
+            worker=text[text.index('blackcoop::OriginalPresentReplay sample{};'):text.index('uint64_t id = b->id;')]
+            publish=text[text.index('if (sample.id) {'):text.index('done_.store(id);')]
+            read=text[text.index('unsigned overlap = 0;'):text.index('blackcoop::OriginalLocalFrameGapTrace().PresentQueue(')]
+            path=root/'replay.cpp'
+            path.write_text('''#include "src/coop/room_original_frame_continuity_contract.hpp"
+#include <cassert>
+#include <mutex>
+#include <vector>
+enum class Op { Draw, Present };
+struct Cmd { Op op; };
+struct Batch { uint64_t id; std::vector<Cmd> cmds; };
+struct Backend {
+    blackcoop::OriginalPresentReplay latestReplay_{}, previousReplay_{};
+    std::mutex m_;
+    unsigned calls=0;
+    uint64_t clock=100;
+    uint64_t SDL_GetTicks() const { return clock; }
+    void Execute(const Batch&,const Cmd& c){++calls;clock+=c.op==Op::Draw?400:500;}
+    void run(Batch batch){
+        auto* b=&batch;
+        '''+worker+'''
+        std::lock_guard lock(m_);
+        '''+publish+'''
+    }
+    unsigned read(uint64_t last_present_,uint64_t waitStart,uint64_t waitEnd){
+        '''+read+'''
+        return overlap;
+    }
+};
+int main(){
+    Backend b;
+    const Cmd draw{Op::Draw}, present{Op::Present};
+    b.run({1,{draw,present}});
+    assert(b.read(1,100,1000)==6 && b.read(1,500,1000)==4);
+    b.run({2,{}});
+    b.run({3,{draw}});
+    b.run({4,{present}});
+    assert(b.read(1,500,1900)==12 && b.read(3,500,1900)==0);
+    assert(b.read(4,500,1900)==5);
+    b.run({5,{present,draw}});
+    b.run({6,{present,present}});
+    assert(!b.read(5,100,4000) && !b.read(6,100,4000));
+    b.run({7,{present}});
+    assert(!b.read(1,100,4500) && b.calls==9);
+}''')
+            binary=root/('replay.exe' if os.name=='nt' else 'replay')
+            subprocess.run([os.environ.get('CXX','g++'),'-std=c++20','-Wall','-Wextra','-Werror',
+                            str(path),'-o',str(binary)],check=True)
+            subprocess.run([str(binary)],check=True)
+
     def test_paired_layer_retains_storage_only(self):
         with tempfile.TemporaryDirectory() as directory:
             root=pathlib.Path(directory)
@@ -1053,6 +1109,15 @@ int main() {
             for marker in markers:
                 self.assertEqual(replay.count(marker),1)
             self.assertEqual(sorted(markers,key=replay.index),list(markers))
+            worker=replay.split('    void Run() {',1)[1].split('    void Execute(',1)[0]
+            order=('sample.begin = SDL_GetTicks()', 'sample.present = SDL_GetTicks()',
+                   'Execute(*b, c);', 'sample.returned = SDL_GetTicks()', 'b->cmds.clear()',
+                   'std::lock_guard lock(m_);', 'previousReplay_ = latestReplay_',
+                   'latestReplay_ = sample;', 'done_.store(id);', 'done_cv_.notify_all();')
+            self.assertEqual(sorted(order,key=worker.index),list(order))
+            self.assertEqual(worker.count('Execute(*b, c);'),1)
+            self.assertIn('std::unique_lock lock(m_, std::try_to_lock);',replay)
+            self.assertIn('prior.Overlap(last_present_, waitStart, waitEnd)',replay)
             self.assertIn('void blackcoop::DrawOriginalModHumans(',sdkdraw)
             self.assertIn('SubmitModHumanPresentation(*d3d::g_backend',sdkdraw)
             self.assertIn('ReadOriginalModHumanPresentation(env, activity, grid, clock,',sdkdraw)
