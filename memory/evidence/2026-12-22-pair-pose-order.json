@@ -1,0 +1,13 @@
+{
+  "date":"2026-12-22","base":"be76d400194d9ff0c695e6fe644d6a8f1d90ad4d",
+  "passed":[51073142513,51073142444],"visualTests":219,"menuSchedules":30,
+  "build351":{"run":51073866196,"attempt":1,"observer":157701175291,"observerPassed":[18,10],"candidate":157701565498,"statusAtDispatch":"in_progress",
+    "certificateJob":157051726881,"publicKeyContinuity":true,"checks":"2026-12-22-guest-callback-clock.json#mergeOrder"},
+  "mergeOrder":["2026-12-22-guest-callback-clock.json#mergeOrder","2026-12-22-pair-pose-order.json#replaceOrAdd"],
+  "replaceOrAdd":{"app/src/main/java/com/racas/black/coop/RoomSession.java":"e55f485d99fe7dcb94159f82c875c062d1c585a054767c693de20f024dd322da"},
+  "includedIn351":false,"networkFreshnessMs":350,
+  "synthetic":{"before":"older tick accepted after missing recent pose","after":"older and repeated ticks rejected across motion gaps; new episode or ticket accepts tick one",
+    "jvmTlsPassed":["RoomTwoPhoneFirstStageStartTlsTest","RoomFourHumanOriginalStageTlsTest","RoomStoryTlsTest"]},
+  "limits":"Diagnostic only. No replay observed in live transport or identified as the cause of a missing heading.",
+  "sharedGameplayVerified":false
+}

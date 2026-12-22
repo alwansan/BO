@@ -1117,7 +1117,7 @@ public final class RoomSession implements AutoCloseable {
     static final class PairPoseTrace {
         private RoomStoryWire.Ticket scope;
         private RoomWorldSnapshotWire.Snapshot previous;
-        private int episode,reported,initialYaw;
+        private int episode,reported,initialYaw,lastObservedTick;
         private boolean headingSeeded;
         private int expiryReports;
         private long lastExpiryNs;
@@ -1166,10 +1166,13 @@ public final class RoomSession implements AutoCloseable {
             }
             if(scope==null||!t.same(scope)||episode!=localEpisode){
                 scope=t;episode=localEpisode;previous=null;reported=0;headingSeeded=false;
-                expiryReports=0;
+                expiryReports=0;lastObservedTick=0;
             }
             RoomWorldSnapshotWire.Avatar h=w.avatars.get(0),g=w.avatars.get(1);
-            if(previous!=null&&w.tick<=previous.tick)return 0;
+            // A stale pose breaks motion continuity but still consumes its
+            // publication tick for this ticket and local episode.
+            if(w.tick<=lastObservedTick)return 0;
+            lastObservedTick=w.tick;
             if(!h.recentOriginalPose||!g.recentOriginalPose){previous=null;return 0;}
             long separation=horizontal(h,g);
             int observed=separation<=25L*25L?1:2;

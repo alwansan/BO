@@ -170,6 +170,10 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         ok(trace.reportExpiry(t,78,0));
         ok(trace.observe(t,79,facing(t,1,0,199,0,18000,true))==2);
         ok(trace.observe(t,79,facing(t,2,0,200,0,18000,false))==0);
+        // Losing the motion baseline must not let an older or repeated
+        // publication seed heading or report a four-metre separation.
+        ok(trace.observe(t,79,facing(t,1,0,400,0,18000,true))==0);
+        ok(trace.observe(t,79,facing(t,2,0,400,0,18000,true))==0);
         ok(trace.observe(t,79,facing(t,3,0,200,3001,0,true))==16);
         ok(trace.observe(t,79,facing(t,4,0,200,2999,0,true))==32);
         ok(trace.observe(t,79,facing(t,5,0,200,9000,-18000,true))==(64|512|1024|2048));
@@ -183,8 +187,14 @@ public final class RoomTwoPhoneFirstStageStartTlsTest {
         ok(trace.observe(t,82,facing(t,12,0,400,0,-15001,true))==512);
         ok(trace.observe(t,82,facing(t,13,0,400,0,-9001,true))==(32|1024));
         ok(trace.observe(t,82,facing(t,14,0,400,0,-3001,false))==0);
+        ok(trace.observe(t,82,facing(t,13,0,400,0,-3001,true))==0);
+        ok(trace.observe(t,82,facing(t,14,0,400,0,-3001,true))==0);
         ok(trace.observe(t,82,facing(t,15,0,400,0,-3001,true))==2048);
+        ok(trace.observe(t,82,null)==0);
+        ok(trace.observe(t,82,sample(t,1,0,25,true))==0);
         ok(trace.observe(t,83,facing(t,16,0,400,0,0,true))==(2|32|256));
+        ok(trace.observe(t,84,sample(t,1,0,25,true))==1);
+        ok(trace.observe(next,84,sample(next,1,0,25,true))==1);
     }
     public static void main(String[]args)throws Exception{
         SSLContext tls=TlsRoomTest.host(Paths.get(args[0]));
