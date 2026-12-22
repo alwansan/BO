@@ -1,0 +1,10 @@
+{
+  "date":"2026-12-22","base":"fa6781eca9bf48c2b55d475a1e07a3f2bc69efca",
+  "mergeOrder":["2026-12-22-vulkan-overlap.json#mergeOrder","2026-12-22-pad-binding.json#replaceOrAdd"],
+  "replaceOrAdd":{"src/coop/room_original_host_setup_tick.hpp":"af275592f13c3aadac7ba9da98e4c0d9fac475d62b7aefb8a89ae5f7e1fa0aff"},
+  "priorFailure":"Revoking input ownership on the second input word read failed the no-write assertion.",
+  "synthetic":{"ownershipOrGenerationCases":8,"changedRecordTablePeers":[2,3,4],"throwingReadbackQuarantined":true,"asanUbsan":true},
+  "stagingTests":19,"stagedMatches":33,"includedIn353":false,"additionalPortsEnabled":false,
+  "limits":"Requires a genuine lifetime provider and serial engine access. No live input binding or shared gameplay test.",
+  "pair353":51136622147,"job":157921108989,"statusAtCheck":"in_progress","sharedGameplayVerified":false
+}

@@ -227,11 +227,18 @@ int main(){
   struct PadIO {
    std::map<uint32_t,uint32_t> words;
    uint32_t input=0x900000u;
-   uint64_t generation=7;
-   bool Read32(uint32_t a,uint32_t& v){
-    auto it=words.find(a);if(it==words.end())return false;v=it->second;return true;
-   }
-   bool OwnsHumanInput(uint32_t p){return p==input;}
+    uint64_t generation=7;
+    unsigned inputReads=0,revokeAt=0;
+    bool owned=true,reuse=false,throws=false;
+    bool Read32(uint32_t a,uint32_t& v){
+     auto it=words.find(a);if(it==words.end())return false;v=it->second;
+     if(a==input+0xCu&&++inputReads==revokeAt){
+      if(throws)throw 1;
+      if(reuse)++generation;else owned=false;
+     }
+     return true;
+    }
+    bool OwnsHumanInput(uint32_t p){return owned&&p==input;}
    uint64_t InputGeneration(uint32_t p){return p==input?generation:0;}
    uint32_t* MapOwnedPadWord(uint32_t p){return p==input?&words.at(p+0xCu):nullptr;}
   } io;
@@ -254,10 +261,33 @@ int main(){
    assert(bind.Bind(io,io.input,peer));
    io.words[pad+0x118u]=records+0x100u;
    assert(!bind.Active(io,io.input,peer));
-   io.words[pad+0x118u]=records;
+    io.words[pad+0x118u]=records;
+    uint32_t a=0,b=0;
+    assert(bind.Resolve(io,io.input,peer,a,b)&&a==first&&b==pad);
+    auto changed=io;
+    changed.words[pad+0x118u]=changed.words[first+0x118u]=records+0x1000u;
+    changed.words[records+0x1000u+(peer-1u)*32u]=2u;
+    assert(!bind.Active(changed,io.input,peer)&&!bind.Bind(changed,io.input,peer));
    ++io.generation;
    assert(!bind.Bind(io,io.input,peer)&&bind.Quarantined());
   }
+  for(bool reuse:{false,true})for(unsigned read=2;read<=5;++read){
+   auto probe=io;probe.inputReads=0;probe.revokeAt=read;probe.reuse=reuse;
+   auto& word=probe.words[probe.input+0xCu];word=first;
+   OriginalHumanPadBinding binding;
+   const bool bound=binding.Bind(probe,probe.input,4);
+   if(read==2){assert(word==first&&!bound);continue;}
+   if(read==3){assert(!bound&&binding.Quarantined());continue;}
+   assert(bound);
+   if(read==4){assert(!binding.Active(probe,probe.input,4));continue;}
+   uint32_t a=0,b=0;
+   assert(!binding.Resolve(probe,probe.input,4,a,b)&&!a&&!b);
+  }
+  auto failure=io;failure.inputReads=0;failure.revokeAt=3;failure.throws=true;
+  failure.words[failure.input+0xCu]=first;
+  OriginalHumanPadBinding uncertain;
+  try{(void)uncertain.Bind(failure,failure.input,4);assert(false);}catch(int){}
+  assert(uncertain.Quarantined()&&!uncertain.Bind(failure,failure.input,4));
   assert(io.words[first+0x11Cu]==0);
  }
  std::cout<<"ORIGINAL_BLACK_P2_P3_P4_MULTIFRAME_SETUP_CONTRACT_PASS_NO_LIVE_GUEST_CALL\n";

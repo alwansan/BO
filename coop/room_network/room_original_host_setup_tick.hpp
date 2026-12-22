@@ -181,11 +181,12 @@ public:
 class OriginalHumanPadBinding final {
  const std::thread::id thread_=std::this_thread::get_id();
  uint64_t generation_=0;
- uint32_t input_=0;uint8_t peer_=0;
+  uint32_t input_=0,first_=0,pad_=0,records_=0;uint8_t peer_=0;
  bool poisoned_=false;
  bool owner()const noexcept{return thread_==std::this_thread::get_id();}
- template<class IO>static bool topology(IO& io,uint8_t peer,uint32_t& first,uint32_t& pad){
-  uint32_t manager=0,v=0,records=0,other=0,port=0,kind=0;
+  template<class IO>static bool topology(IO& io,uint8_t peer,uint32_t& first,uint32_t& pad,
+                                         uint32_t& records){
+   uint32_t manager=0,v=0,other=0,port=0,kind=0;
   if(peer<2||peer>4||!io.Read32(0x2D45E8u,manager)||manager<0x10000u||
      uint64_t(manager)+0x98u+0x120u*peer>0x100000000ull)return false;
   first=manager+0x98u;pad=first+0x120u*(peer-1u);
@@ -212,28 +213,41 @@ public:
   if(generation_&&(input_!=input||peer_!=peer||generation_!=gen)){
    poisoned_=true;return false;
   }
-  uint32_t first=0,pad=0,current=0,checkFirst=0,checkPad=0;
-  if(!topology(io,peer,first,pad)||!io.Read32(input+0xCu,current)||
+  uint32_t first=0,pad=0,current=0,checkFirst=0,checkPad=0,records=0,checkRecords=0;
+  if(!topology(io,peer,first,pad,records)||
+     (generation_&&(first!=first_||pad!=pad_||records!=records_))||
+     !io.Read32(input+0xCu,current)||
      (current!=first&&current!=pad))return false;
   auto* word=io.MapOwnedPadWord(input);
   if(!word||io.InputGeneration(input)!=gen||!io.OwnsHumanInput(input)||
-     !topology(io,peer,checkFirst,checkPad)||first!=checkFirst||pad!=checkPad||
-     !io.Read32(input+0xCu,current)||(current!=first&&current!=pad))return false;
+     !topology(io,peer,checkFirst,checkPad,checkRecords)||first!=checkFirst||pad!=checkPad||
+     records!=checkRecords||!io.Read32(input+0xCu,current)||(current!=first&&current!=pad)||
+     !io.OwnsHumanInput(input)||io.InputGeneration(input)!=gen)return false;
   input_=input;peer_=peer;generation_=gen;
+  first_=first;pad_=pad;records_=records;
+  // A failed or throwing readback leaves the written binding quarantined.
+  poisoned_=true;
   *word=pad;
   if(!io.Read32(input+0xCu,current)||current!=pad||
-     io.InputGeneration(input)!=gen){poisoned_=true;return false;}
+     !topology(io,peer,checkFirst,checkPad,checkRecords)||first!=checkFirst||
+     pad!=checkPad||records!=checkRecords||!io.OwnsHumanInput(input)||
+     io.InputGeneration(input)!=gen)return false;
+  poisoned_=false;
   return true;
  }
  template<class IO>bool Resolve(IO& io,uint32_t input,uint8_t peer,
      uint32_t& first,uint32_t& pad)const{
-  return Active(io,input,peer)&&topology(io,peer,first,pad);
+  // Both samples must still match the bound manager, records and input word.
+  for(unsigned sample=0;sample<2;++sample)if(!Active(io,input,peer))return false;
+  first=first_;pad=pad_;return true;
  }
  template<class IO>bool Active(IO& io,uint32_t input,uint8_t peer)const{
-  uint32_t first=0,pad=0,current=0;
+  uint32_t first=0,pad=0,current=0,records=0;
   return owner()&&!poisoned_&&generation_&&input==input_&&peer==peer_&&
    io.OwnsHumanInput(input)&&io.InputGeneration(input)==generation_&&
-   topology(io,peer,first,pad)&&io.Read32(input+0xCu,current)&&current==pad;
+   topology(io,peer,first,pad,records)&&first==first_&&pad==pad_&&records==records_&&
+   io.Read32(input+0xCu,current)&&current==pad&&
+   io.OwnsHumanInput(input)&&io.InputGeneration(input)==generation_;
  }
 };
 // Original extra-human update after the genuine 1F1080 world tick.
