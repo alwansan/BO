@@ -46,7 +46,7 @@ def compare_windows(summary):
     if len(samples) > 3:
         raise ValueError("excess settling windows")
     for index, sample in enumerate(samples, 1):
-        rows[f"settle-{index}"] = markers(sample.get("world_hints"))
+        rows[f"settle-{index}"] = markers(_window(sample, "world_hints"))
     return rows
 
 
@@ -62,7 +62,7 @@ def compare_eye_gaps(summary):
             groups[f"{role}-baseline-{i+1}"] = baselines[i] if baselines else None
         groups[role+"-move"] = _window(gate.get("movement_eye_gaps"), role)
     for i, sample in enumerate(summary.get("body_settle", {}).get("samples", []), 1):
-        groups[f"settle-{i}"] = sample.get("eye_gaps")
+        groups[f"settle-{i}"] = _window(sample, "eye_gaps")
 
     def decode(events):
         if not isinstance(events, list) or len(events) > 360:

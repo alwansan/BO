@@ -1,3 +1,6 @@
+## 2026-12-22 — تابع [زوج 347](https://github.com/alwansan/BO/actions/runs/51003265011) عند 2674df2. لا تكرر 304–347. أبقِ مراقبة 294.
+تحققت [الحزمة والبصمات الـ29 وقياس 304](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview347-build.json). عند اكتمال 157461255287 افحص تطابق التثبيت والمنتقي وfixture_picker_launcher_wait_sent وfixture_game_log_confirmed وفتح الصورة وroom_joined. قارن W32 وP وفجوات المصدر والاستلام وتكرار الانتهاء عبر `world_windows.py --present --eye` وغياب طلب الضيف مع 21/33. ثبّت 350ms وأبقِ P2 وتطبيق أحداث الضيف محجوبين.
+
 ## 2026-12-22 — بدأ [بناء 347](https://github.com/alwansan/BO/actions/runs/51001224064) عند 1514a31. لا تكرره أو 304–346. أبقِ مراقبة 294.
 نجحت الفحوص الستة وتطابقت [29 بصمة محليًا](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-preview347-preflight.json). تحقّق من الحزمة وسجل المرشح عبر mergeOrder ثم اقرأ OFFLINE_PREVIEW من 156177589449 مباشرة قبل حجز الزوج مرة واحدة وحدّث المتابعة فورًا. قارن W32 وP عبر `world_windows.py --present --eye` وغياب طلب الضيف مع 21/33. ثبّت 350ms وأبقِ تفعيل P2 وتطبيق أحداث الضيف محجوبين.
 

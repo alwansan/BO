@@ -5,6 +5,23 @@ from world_windows import compare_present, compare_windows, present_counts
 
 
 class WorldWindowsTest(unittest.TestCase):
+    def test_missing_capture_and_invalid_present_preserve_other_samples(self):
+        from world_windows import compare_eye_gaps
+        samples = [None, {"eye_gaps": {"host": [], "guest": [[4, 8, 0, 2]]}},
+                   {"eye_gaps": {"host": [[4, 8, 32, 2]], "guest": []},
+                    "world_hints": {"host": [], "guest": ["PAIR", "guest-world-repeat-expiry"]}}]
+        report = {"body_settle": {"samples": samples}}
+        self.assertEqual(compare_windows(report), {
+            "settle-1": None, "settle-2": None, "settle-3": ["repeat"]})
+        for invalid in ([4, 4, 2, 2], [4, 8, 32, -1], [4, 8, 32, 9], [4, 8, 32, True]):
+            samples[1]["eye_gaps"]["host"] = [invalid]
+            rows = compare_eye_gaps(report)
+            self.assertEqual(rows["settle-1"], {"host": None, "guest": None})
+            prefix = ["between-updates", "after-mod"]
+            self.assertEqual(rows["settle-2"], {"host": None, "guest": [prefix + ["backend-present"]]})
+            self.assertEqual(rows["settle-3"], {
+                "host": [prefix + ["body-deferred", "backend-present"]], "guest": []})
+
     def test_deferred_host_does_not_imply_after_mod_or_completion(self):
         from world_windows import compare_eye_gaps
         samples = [{"eye_gaps": {"host": [[4, grid, 32]], "guest": [[4, 4, 2]]}}
