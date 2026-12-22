@@ -393,6 +393,15 @@ def summarize_motion(active, before, after):
             shifted |= ((head*dy > 0 and abs(head) >= threshold)
                         or (left*right < 0 and width*dy > 0 and abs(width) >= max(2, threshold//3)))
     diagnostic = {}
+    if comparable and not shifted:
+        # Describe the failed endpoint check without exporting pixel geometry
+        # or allowing a partial edge change to count as displacement.
+        horizontal = abs(a[2]-b[2]) >= threshold
+        vertical = abs(dy) >= threshold
+        diagnostic["passive_shift_rejection"] = (
+            "both-uncorroborated" if horizontal and vertical else
+            "edges-uncorroborated" if horizontal else
+            "height-uncorroborated" if vertical else "below-threshold")
     background = background_hint(a, b, diagnostic=diagnostic)
     return {**diagnostic, "both_views_before": len(before) == 2 and all(map(complete, before)),
             "both_views_after": len(after) == 2 and all(map(complete, after)),

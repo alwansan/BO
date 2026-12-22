@@ -353,6 +353,19 @@ class BodyPixels(unittest.TestCase):
                     self.assertEqual(result["passive_background"], "stable-samples")
                     self.assertIs(result["passive_view_shift"], moved)
 
+    def test_failed_shift_reports_only_uncorroborated_axes(self):
+        base = (320, 192, 160, 176, {}, 16, 40)
+        for dx, dy, width, reason in (
+                (3, 3, 40, "below-threshold"), (4, 0, 32, "edges-uncorroborated"),
+                (0, -4, 40, "height-uncorroborated"), (4, -4, 32, "both-uncorroborated")):
+            end = (320, 192, 160+dx, 176+dy, {}, 16, width)
+            for active in (0, 1):
+                hint = summarize_motion(active, [base]*2, [end]*2)
+                self.assertFalse(hint["passive_view_shift"])
+                self.assertEqual(hint["passive_shift_rejection"], reason)
+        for end in (None, base[:5], (321, *base[1:]), (320, 192, 164, 176, {}, 16, 40)):
+            self.assertNotIn("passive_shift_rejection", summarize_motion(1, [base]*2, [end]*2))
+
     def test_only_passive_screen_shift(self):
         def pose(viewer, shift=0):
             geometry = []

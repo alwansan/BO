@@ -1,0 +1,11 @@
+{
+  "date":"2026-12-22","base":"810316b8ad9351b85105360d58a49e7820b42c11",
+  "labOnly":true,"includedIn352":false,"visualTests":223,"syntheticDecisionsUnchanged":22542,
+  "labels":["below-threshold","edges-uncorroborated","height-uncorroborated","both-uncorroborated"],
+  "vulkanParserCombinationsChecked":2210,"vulkanStagedMatches":32,
+  "vulkanPassedAtCheck":[51132683737,51132683556,51132683874,51132683632,51132683617],
+  "vulkanPendingAtCheck":[51132683721],
+  "nextBuildChecks":"2026-12-22-vulkan-overlap.json#mergeOrder",
+  "limits":"Comparable negative passive shifts only. No coordinates or pixel values. No inference for 352 and no change in firing eligibility.",
+  "sharedGameplayVerified":false
+}

@@ -1,3 +1,6 @@
+## 2026-12-22 — تحقق من [ARM64](https://github.com/alwansan/BO/actions/runs/51132683721) عند 810316b وفحوص [تحليل الإزاحة](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-passive-shift.json). لا تكرر 304–352 أو أرشيف 347 و350. أبقِ مراقبة 294.
+نجحت الفحوص الخمسة الأخرى وطابقت 32 بصمة محليًا. راجع الشهادة والفرع والحجوزات قبل بناء 353 مرة واحدة وتحديث المتابعة فورًا. تحقق من `sdk_resource_witness` و`changed_packaging` عبر `2026-12-22-vulkan-overlap.json#mergeOrder`. افحص V عند R4 وسبب رفض الإزاحة دون تخفيف الشروط أو تغيير 350ms أو تعويض النهايات أو تفعيل الكتابات.
+
 ## 2026-12-22 — حُلّل [زوج 352](https://github.com/alwansan/BO/actions/runs/51089041683/job/157753904001) عند 362a1de ونجح فحصا c3f5967. لا تكرر 304–352 أو أرشيف 347 و350. أبقِ مراقبة 294.
 ظهرت الشخصيتان قبل حركة الضيف وبعدها دون إزاحة مثبتة، وتداخل R4 مع 21/21 من Q8 عند المضيف. تحقق من CI [لتوقيت Vulkan](https://github.com/alwansan/BO/blob/experiment/black-coop/memory/evidence/2026-12-22-vulkan-overlap.json) ثم الشهادة والفرع والحجوزات قبل بناء 353 مرة واحدة وتحديث المتابعة فورًا. طابق `sdk_resource_witness` و`changed_packaging` مع سلسلة `2026-12-22-vulkan-overlap.json#mergeOrder`. حافظ على 350ms والنهايات الأصلية ومنع الكتابات.
 
